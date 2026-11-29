@@ -72,7 +72,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
   const orbitCenter = new THREE.Vector3(0, 1.28, 0.1);
-  const DESKTOP_EYE_RISE = .22; // metres above orbitCenter.y for the default desktop pose (see fit())
+  const DESKTOP_EYE_RISE = .30; // metres above orbitCenter.y for the default desktop pose (see fit())
   const requestedView = new URLSearchParams(location.search).get("view");
   let viewTheta = requestedView === "tv" ? Math.PI : requestedView === "entry" ? -Math.PI / 2 : 0;
   let currentView = requestedView === "tv" || requestedView === "entry" ? requestedView : "window";
@@ -219,7 +219,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const W = 5.2, D = 4.6, H = 2.7, BACK = -2.2;
   const FRONT = BACK + D;
   const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
-  const floor = add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 }), 0, 0, BACK + D / 2, false);
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 });
+  const floor = add(new THREE.PlaneGeometry(W, D), floorMat, 0, 0, BACK + D / 2, false);
   floor.rotation.x = -Math.PI / 2;
   // back wall = one shape with the window cut out, so a wallpaper covers the whole wall, around the window too
   const win = { x0: -2.1, x1: -0.95, y0: 0.75, y1: 2.25 };
@@ -246,6 +247,18 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const skirting = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 });
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, BACK + .01, false);
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, FRONT - .015, false).name = "front-skirting";
+  // Skirting cap rail (a thin lip on top) and soft contact shading: the wall base, floor edge and corners read as built, not as flat planes meeting.
+  const skirtCap = add(new THREE.BoxGeometry(W, .014, .03), skirting, 0, .097, BACK + .015, false); skirtCap.name = "skirting-cap";
+  const contactTex = canvasTex(8, 128, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(40,28,20,.55)"); g.addColorStop(1, "rgba(40,28,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+  const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: .5, depthWrite: false });
+  const contactFloor = (len, x, z, rotY) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, .16), contactMat); m.rotation.set(-Math.PI / 2, 0, rotY); m.position.set(x, .004, z); m.renderOrder = 1; m.name = "wall-floor-contact"; scene.add(m); return m; };
+  contactFloor(W, 0, BACK + .105, 0);
+  contactFloor(D, -W / 2 + .105, BACK + D / 2, Math.PI / 2);
+  contactFloor(D, W / 2 - .105, BACK + D / 2, -Math.PI / 2);
+  const cornerTex = canvasTex(128, 8, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(40,28,20,.4)"); g.addColorStop(1, "rgba(40,28,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+  const cornerMat = new THREE.MeshBasicMaterial({ map: cornerTex, transparent: true, opacity: .45, depthWrite: false });
+  const cornerShade = (x, flip) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.22, H - .1), cornerMat); m.position.set(x + (flip ? -.11 : .11), (H + .1) / 2, BACK + .003); if (flip) m.scale.x = -1; m.renderOrder = 1; m.name = "wall-corner-shade"; scene.add(m); return m; };
+  cornerShade(W / 2, true);
   // A slim warm-white corner bead separates the mist-blue side wall from the sofa/window wall.
   const curtainSideCornerTrim = add(new THREE.BoxGeometry(.045, H - .09, .045), skirting, -W / 2 + .0225, (H + .09) / 2, BACK + .0225, false);
   curtainSideCornerTrim.name = "curtain-side-wall-corner-trim";
@@ -3106,6 +3119,7 @@ let lanternMat = null;
   const lights = () => lightForMood(state.mood);
   let standGroup = null, standContact = null, standWall = null, standScarfMat = null, standBrass = null, standBaseMat = null;
   function setLights(v) {
+    floorMat.roughness = ({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceHaloLow.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceMat.emissiveIntensity = .22 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
