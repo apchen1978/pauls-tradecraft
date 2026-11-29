@@ -87,7 +87,7 @@ export const TRACKS = [
   {
     id: "bund-swing", title: { zh: "十里洋場", en: "The Bund Swing" }, rooms: ["Room 01", "Room 04"], engine: "cafe", index: 3, room01NoVinyl: true, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-3-v1.webp",
     mood: { zh: "明亮的舞廳裡，小號與鋼琴輪流上場", en: "In a bright dance hall, trumpet and piano take turns." },
-    made: { zh: "F 大調的 8 小節主題在蘆笛、弱音小號與鋼琴聲部間接續，配上 walking bass 和刷鼓。整首編排為 32 小節。", en: "An eight-bar F-major theme passes between a reed lead, muted-trumpet-like lead and piano, over walking bass and brushed drums. The full arrangement spans 32 bars." },
+    made: { zh: "F 大調的 8 小節主題在蘆笛、弱音小號與鋼琴聲部間接續，中段加入屬七和弦循環的 stop-time 橋段由弱音小號獨奏，最後回到三聲部大合奏並落在 F6 收束。整首編排為 48 小節。", en: "An eight-bar F-major theme passes between reed, muted trumpet and piano, moves into a dominant-seventh stop-time bridge with a muted-trumpet solo, and returns for a full three-voice finale resolving to F6. The full arrangement spans 48 bars." },
   },
   {
     id: "afternoon-ascending", title: { zh: "午後上行", en: "Afternoon Ascending" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "night", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-4-v1.webp",
