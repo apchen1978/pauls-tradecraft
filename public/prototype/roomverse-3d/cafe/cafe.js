@@ -136,7 +136,8 @@ export const LOOK_GROUPS = Object.freeze({
   clock: Object.freeze({ tech: 1, classic: 2, wood: 3 }), // the wall clock (Codex card 49): A futuristic, B classical brass, or the round oak one. The hands show the real time.
   // Room 01's wallpapers, shared from ../tex/: [file, metres per tile]. "none" keeps the painted wall colour.
   lounge: Object.freeze({
-    terracotta: [0x9e604b, 0xb89a5c, 0xd3bca6, 0xdacbb2, 0x536b69],
+    // The default Lounge palette keeps its Shanghai clay roots, but shifts upholstery and brass toward quieter, more tailored tones.
+    terracotta: [0x795650, 0x9d8964, 0xc9bdae, 0xd9cdbb, 0x526561],
     olive: [0x89926c, 0xd1bea0, 0xb97f6b, 0xe2d5bd, 0x9a7448],
     navy: [0x3f5369, 0xbfb39f, 0xb4897b, 0xd9ccba, 0xa25f4d],
     plum: [0x735461, 0xc6a99e, 0xd6c0b2, 0xdfd0bf, 0x677a6c],
@@ -2964,7 +2965,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const poufSegments = 72;
     // Paul 2026-11-22: the cold blue-grey pouf fought the walnut and oxblood around it, so it takes a warm oxblood that
     // ties to the banquette; the mustard one stays as the accent.
-    for (const [pz, tag, color] of [[1.52, "", 0xc4963f], [0.80, "-2", 0x8e5344]]) {
+    for (const [pz, tag, color] of [[1.52, "", 0xa58d63], [0.80, "-2", 0x81584f]]) {
       const px = 1.61;
       const footstoolBase = disc("oakDeep", px, 0.035, pz, 0.177, 0.046);
       footstoolBase.computeBoundingBox();
@@ -4187,7 +4188,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // Paul 2026-11-25: the lounge view cut the wall clock in half at the top of the canvas (measured: the clock's rim sits
     // 17.2 degrees above the eye line, the frame's top edge only 12.1). The target lifts from 0.66 to 1.00 m, which puts the
     // top edge near 19.6 degrees and leaves the clock about two degrees of air without losing the sofa and the rug.
-    lounge: compact ? station([-0.55, 1.57, 2.55], [2.32, 0.86, 1.32], 66) : station([0.15, 1.52, 2.85], [2.42, 1.00, 1.44], 58),
+    lounge: compact ? station([-0.68, 1.57, 2.78], [2.32, 0.86, 1.32], 69) : station([0.05, 1.52, 3.08], [2.42, 1.00, 1.44], 61),
     // On a phone it faces the counter so both robots and both menu boards are whole (Paul, 2026-11-16: the greeter was cut in half; the room now opens in the middle, which shows the windows).
     // Just inside the door (Paul, 2026-11-15: a standing view like Rooms 01 and 03, turning smoothly all the way round): the classic first look, the whole counter ahead,
     // the street window on the left, the lounge on the right and the door behind. It stands 0.6 m clear of the front wall so turning to the door never puts the camera in the glass.
