@@ -49,7 +49,7 @@ const TRACKS = [
       copyBar(BUND_NIGHT[3], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]] }), // G7b9: B, D, F
       copyBar(BUND_NIGHT[0], { ending: true, tune: [[0, 75, 1], [1.5, 72, 1], [2.5, 60, 1.5]] }), // Cm6: Eb, C, and the low C held
     ]) },
-  { title: "十里洋場", bpm: 152, swing: 0.16, filter: 3200, length: 32, strum: 0.012, short: 0.16, kick: 0.16, lead: true, sparse: false,
+  { title: "十里洋場", bpm: 152, swing: 0.16, filter: 3200, length: CLASSIC ? 32 : 48, strum: 0.012, short: 0.16, kick: 0.16, lead: true, sparse: false,
     bass: [], brush: [[0, 0.03], [1, 0.055], [1.5, 0.028, true], [2, 0.03], [3, 0.055], [3.5, 0.028, true]], stabs: [[0, 0.075], [1.5, 0.06]],
     bars: [ // walk: the bass's four quarter notes; tune: [beat, note, beats] (off-beat eighths are swung)
       { chord: [57, 60, 62, 65], bass: 41, walk: [41, 45, 48, 50], melody: [72, 74, 77, 81], tune: [[0, 72, .5], [.5, 74, .5], [1, 77, 1], [2, 81, .5], [2.5, 79, .5], [3, 77, 1]] },   // F6
@@ -60,7 +60,19 @@ const TRACKS = [
       { chord: [53, 57, 60, 63], bass: 41, walk: [41, 45, 48, 51], melody: [75, 77, 81, 84], tune: [[0, 75, .5], [.5, 77, .5], [1, 81, .5], [1.5, 84, .5], [2, 87, 1], [3, 84, 1]] },  // F7
       { chord: [58, 62, 65, 67], bass: 46, walk: [46, 50, 53, 47], melody: [77, 79, 82, 86], tune: [[0, 77, .5], [.5, 79, .5], [1, 82, 1], [2, 86, .5], [2.5, 82, .5], [3, 79, 1]] },   // Bb6
       { chord: [52, 55, 58, 64], bass: 36, walk: [48, 46, 43, 40], melody: [72, 76, 79, 82], tune: [[0, 79, .5], [.5, 76, .5], [1, 72, 1], [2, 70, .5], [2.5, 76, .5], [3, 77, 1]] },   // C7
-    ] },
+    ],
+    bridge: [ // bars 32-39: dominant-seventh cycle (D7-D7-G7-G7 stop-time solo, C7-C7-F7-F7 walking push back to A')
+      { chord: [54, 57, 60, 62], bass: 38, stopTime: true, tune: [[1, 78, .5], [1.5, 81, .5], [2, 84, 1], [3, 81, .5]] },                                                              // D7
+      { chord: [54, 57, 60, 62], bass: 38, stopTime: true, punct: 78, tune: [[1.5, 81, .5], [2, 84, .5], [2.5, 86, 1]] },                                                              // D7
+      { chord: [55, 59, 62, 65], bass: 43, stopTime: true, tune: [[1, 79, .5], [1.5, 83, .5], [2, 86, 1], [3, 83, .5]] },                                                              // G7
+      { chord: [55, 59, 62, 65], bass: 43, stopTime: true, punct: 79, tune: [[1.5, 83, .5], [2, 86, .5], [2.5, 83, .5], [3, 79, 1]] },                                                 // G7
+      { chord: [52, 55, 58, 60], bass: 36, walk: [36, 40, 43, 40], tune: [[0, 76, .5], [.5, 79, .5], [1, 82, 1], [2, 84, .5], [2.5, 82, .5], [3, 79, 1]] },                            // C7
+      { chord: [52, 55, 58, 60], bass: 36, walk: [36, 40, 43, 40], reedGain: 0.032, tune: [[0, 79, .5], [.5, 82, .5], [1, 84, .5], [1.5, 82, .5], [2, 79, 1], [3, 76, 1]] },           // C7
+      { chord: [53, 57, 60, 63], bass: 41, walk: [41, 45, 48, 51], reedGain: 0.045, tune: [[0, 77, .5], [.5, 81, .5], [1, 84, 1], [2, 87, .5], [2.5, 84, .5], [3, 81, 1]] },           // F7
+      { chord: [53, 57, 60, 63], bass: 41, walk: [41, 45, 48, 51], reedGain: 0.055, tune: [[0, 81, .5], [.5, 84, .5], [1, 87, .5], [1.5, 84, .5], [2, 81, 1], [3, 77, .5], [3.5, 74, .5]] }, // F7
+    ],
+    finaleEnd: { chord: [57, 60, 62, 65], bass: 41, tune: [[0, 77, 3.6]] }, // bar 47: resolves to F6 with sustained F5
+  },
 ];
 
 export function createRoomSound() {
@@ -146,20 +158,45 @@ export function createRoomSound() {
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
   const writeBar = () => {
-    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, bar = track.bars[barIndex % track.bars.length], t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC;
-    for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter)); // the strum, and a stab where the loop has one
-    for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, false);
-    if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
-    if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1));
-    for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level, polish);
-    const chorus = Math.floor(barIndex / track.bars.length) % 4; // the written tune: reed, then horn, then a piano chorus, then reed and horn together
+    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC;
+    const totalChoruses = track.bridge && !CLASSIC ? 6 : 4;
+    const chorus = Math.floor(barIndex / track.bars.length) % totalChoruses; // 0 reed, 1 horn, 2 piano, 3 reed+horn; (48-bar default) 4 bridge, 5 finale
+    const inBar = barIndex % track.bars.length;
+    const isBridge = chorus === 4 && Boolean(track.bridge), isFinale = chorus === 5 && Boolean(track.bridge), isFinaleEnd = isFinale && inBar === track.bars.length - 1;
+    const bar = isBridge ? track.bridge[inBar] : isFinaleEnd ? track.finaleEnd : track.bars[inBar];
+    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1; // finale <= +15% louder than chorus 3
+    if (isFinaleEnd) {
+      bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08 * finaleBoost, barLength * 0.92, track.filter));
+      bass(t0, bar.bass, beat * 2.8, polish);
+      if (track.kick) kick(t0, track.kick * finaleBoost);
+    } else if (stopTime) {
+      bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08, barLength * (track.short ?? 0.16), track.filter));
+      bass(t0, bar.bass, beat * 0.92, polish);
+      if (track.kick) kick(t0, track.kick);
+      if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
+    } else {
+      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter)); // the strum, and a stab where the loop has one
+      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, false);
+      if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
+      if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
+      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost, polish);
+    }
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
       const beatBias = at % 1 ? 0.9 : (at === 0 || at === 2 ? 1.08 : 1.0);
       const dyn = polish ? Math.max(0.85, Math.min(1.15, beatBias * (0.94 + 0.12 * Math.sin((barIndex * 3 + idx) * 0.85)))) : 1;
       const t = t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro, len = beats * beat * 0.9;
-      if (chorus !== 1) lead(t, note, 0.06 * dyn, len, "reed", polish, dyn);
-      if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, (chorus === 3 ? 0.04 : 0.055) * dyn, len, "trumpet", polish, dyn);
+      if (isBridge) {
+        lead(t, note, (stopTime ? 0.064 : 0.058) * dyn, len, "trumpet", polish, stopTime ? Math.min(1.25, dyn * 1.12) : dyn);
+        if (bar.reedGain) lead(t, note, bar.reedGain * dyn, len, "reed", polish, dyn);
+      } else if (isFinale) {
+        lead(t, note, 0.06 * dyn * finaleBoost, len, "reed", polish, dyn);
+        lead(t, note - 12, 0.04 * dyn * finaleBoost, len, "trumpet", polish, dyn);
+        piano(t, note, 0.055 * dyn * finaleBoost, beats * beat * 0.95, track.filter);
+      } else {
+        if (chorus !== 1) lead(t, note, 0.06 * dyn, len, "reed", polish, dyn);
+        if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, (chorus === 3 ? 0.04 : 0.055) * dyn, len, "trumpet", polish, dyn);
+      }
     });
     if (bar.ending && bar.tune) for (const [at, note, beats] of bar.tune) piano(t0 + at * beat + (at % 1 ? track.swing * beat : 0), note, 0.075, beats * beat, track.filter); // the cadence is written; it uses the same piano level as the sparse line
     else {

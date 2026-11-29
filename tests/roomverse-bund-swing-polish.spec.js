@@ -1,5 +1,18 @@
 import { test, expect } from "@playwright/test";
 
+// Frozen per-bar note counts from origin/main (f7d538f9) for cafe/sound.js TRACKS[0-3].
+const MAIN_CAFE_BAR_NOTES = {
+  0: [10, 9, 9, 9, 10, 9, 9, 9, 9, 9, 10, 10, 9, 9, 10, 9, 10, 10], // 慢板 (18 bars)
+  1: [16, 16, 16, 16, 16, 16, 16, 17, 16, 16, 16, 16, 16, 16, 16, 16, 17, 17], // 午後弄堂 (18 bars)
+  2: [16, 16, 16, 17, 16, 16, 16, 16, 17, 17, 17, 17, 16, 17, 16, 16, 17, 17], // 夜色外灘 (18 bars)
+  3: [
+    18, 17, 18, 18, 18, 18, 18, 18,
+    18, 17, 18, 18, 18, 18, 18, 18,
+    14, 15, 14, 15, 14, 14, 15, 14,
+    24, 22, 24, 24, 24, 24, 24, 24,
+  ], // 十里洋場 classic (32 bars)
+};
+
 async function stepCafeTrack(page, url, trackIndex, barCount) {
   await page.goto(url);
   return page.evaluate(async ({ idx, count }) => {
@@ -63,19 +76,19 @@ async function stepCafeTrack(page, url, trackIndex, barCount) {
   }, { idx: trackIndex, count: barCount });
 }
 
-test("Bund Swing applies synthesis polish deterministically while keeping ?take=classic and tracks 0-2 identical", async ({ page }) => {
-  // 1. Bund Swing (track 3, 32 bars): default vs ?take=classic
-  const bundDefault1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 3, 32);
-  const bundDefault2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 3, 32);
-  const bundClassic = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 3, 32);
+test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping bars 0-31, ?take=classic (32 bars), and tracks 0-2 identical to main (f7d538f9)", async ({ page }) => {
+  // 1. Bund Swing (track 3): default 48 bars + bar 48 wrap vs ?take=classic 32 bars + bar 32 wrap
+  const bundDefault1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 3, 49);
+  const bundDefault2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 3, 49);
+  const bundClassic = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 3, 33);
 
   // Deterministic across runs.
   expect(bundDefault1).toEqual(bundDefault2);
-  // Same 32-bar note counts (no melody, rhythm, or form changes).
-  expect(bundDefault1.perBarNotes, "32-bar note counts unchanged").toEqual(bundClassic.perBarNotes);
 
-  // Every bar adds +4 oscillators (2nd harmonic triangle on each of the 4 walking bass beats).
-  // And adds +4 click bufferSources (bass) plus +1 breath bufferSource per lead note on choruses 0, 1, 3.
+  // ?take=classic (32 bars) and default bars 0-31 match frozen origin/main (f7d538f9) counts bar-by-bar.
+  expect(bundClassic.perBarNotes.slice(0, 32), "classic 32-bar note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[3]);
+  expect(bundDefault1.perBarNotes.slice(0, 32), "default bars 0-31 note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[3]);
+
   const tuneCounts = [6, 5, 6, 6, 6, 6, 6, 6];
   for (let bar = 0; bar < 32; bar += 1) {
     const chorus = Math.floor(bar / 8) % 4;
@@ -85,10 +98,26 @@ test("Bund Swing applies synthesis polish deterministically while keeping ?take=
     expect(bundDefault1.perBarBufs[bar] - bundClassic.perBarBufs[bar], `bar ${bar} pluck clicks + breath puffs`).toBe(expectedExtraBufs);
   }
 
-  // 2. Tracks 0 (Adagio), 1 (Afternoon Alley), 2 (Bund at Night) must be 100% identical between default and ?take=classic.
+  // Bars 32-35 (stop-time bridge): beat-1 chord(4) + bass(1) + optional punct(0/1) + solo trumpet(4,3,4,4) = 9, 9, 9, 10
+  expect(bundDefault1.perBarNotes.slice(32, 36), "bars 32-35 stop-time bridge note counts").toEqual([9, 9, 9, 10]);
+  // Bars 36-39 (walking push + reed re-entry): stabs(8) + walk(4) + trumpet(6,6,6,7) + reed(0,6,6,7) = 18, 24, 24, 26
+  expect(bundDefault1.perBarNotes.slice(36, 40), "bars 36-39 bridge push note counts").toEqual([18, 24, 24, 26]);
+  // Bars 40-46 (3-voice finale): stabs(8) + walk(4) + 3 voices * tuneCounts[0..6] = 30, 27, 30, 30, 30, 30, 30
+  expect(bundDefault1.perBarNotes.slice(40, 47), "bars 40-46 three-voice finale note counts").toEqual([30, 27, 30, 30, 30, 30, 30]);
+  // Bar 47 (F6 resolving end): chord(4) + bass(1) + 3 sustained F5 voices(3) = 8
+  expect(bundDefault1.perBarNotes[47], "bar 47 F6 resolution note count").toBe(8);
+
+  // Seamless loop wrap: bar 48 -> bar 0 (default), bar 32 -> bar 0 (classic).
+  expect(bundDefault1.perBarNotes[48], "default bar 48 wraps to bar 0").toBe(MAIN_CAFE_BAR_NOTES[3][0]);
+  expect(bundDefault1.perBarOscs[48], "default bar 48 oscs wrap to bar 0").toBe(bundDefault1.perBarOscs[0]);
+  expect(bundClassic.perBarNotes[32], "classic bar 32 wraps to bar 0").toBe(MAIN_CAFE_BAR_NOTES[3][0]);
+
+  // 2. Tracks 0 (Adagio), 1 (Afternoon Alley), 2 (Bund at Night) match frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
   for (const idx of [0, 1, 2]) {
     const defTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh", idx, 18);
     const clsTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", idx, 18);
-    expect(defTrack, `cafe track ${idx} untouched by Bund Swing polish`).toEqual(clsTrack);
+    expect(defTrack.perBarNotes, `cafe track ${idx} default matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
+    expect(clsTrack.perBarNotes, `cafe track ${idx} classic matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
+    expect(defTrack, `cafe track ${idx} default equals classic`).toEqual(clsTrack);
   }
 });
