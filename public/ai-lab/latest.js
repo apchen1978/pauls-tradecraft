@@ -5,6 +5,54 @@
 
 export const LATEST = [
   {
+    date: "2026-11-29",
+    tag: "inUse",
+    zh: {
+      title: "瀏覽器自主驗收（Browser-Native Agents）：AI 直接看截圖、量像素、查 Console",
+      what: "新一代開發與測試工作流不再只靠人工點檢，而是讓 agent 自己開啟桌面（1440px）與手機（390px）視窗，直接量測卡片對齊、檢查橫向捲軸與 Console 錯誤，並實際審視渲染後的截圖。",
+      took: "我們的實戰做法：這個網站近期的作品集與 2030+ 視覺改版，都先經過 agent 自動雙尺寸截圖驗收、修正對齊與對比後，才交給人做最終 Merge 決定（見第 07 章）。",
+    },
+    en: {
+      title: "Browser-native agents: AI inspects screenshots, measures pixels, and audits the console",
+      what: "Modern verification no longer relies only on manual spot checks. Agents open desktop (1440px) and mobile (390px) viewports themselves, measure card alignment, check horizontal overflow and console errors, and inspect rendered screenshots directly.",
+      took: "How we use it: recent portfolio and visual upgrades on this site went through automated dual-viewport screenshot checks and layout fixes before human merge sign-off (see chapter 07).",
+    },
+    source: "#c7",
+    sourceLabel: { zh: "見本頁第 07 章：驗證", en: "See chapter 07: Verification" },
+  },
+  {
+    date: "2026-11-28",
+    tag: "inUse",
+    zh: {
+      title: "多模型分流（Model Routing）：從單一模型崇拜轉向成本與品質紀律",
+      what: "實務團隊越來越少把所有任務都丟給最貴的單一旗艦模型，而是依任務難度分流：架構規劃、規格與審查交給高階推理模型，批次整理、UI 巡檢與重複轉換交給輕量高速模型。",
+      took: "我們的判斷：把 AI 算力當成營運預算管理，而不是玩具。選對模型層級，既能守住品質底線，又能大幅縮短交付週期（見第 04 章）。",
+    },
+    en: {
+      title: "Model routing: moving from single-model worship to cost-and-quality discipline",
+      what: "Practical teams no longer throw every task at the most expensive frontier model. Instead, they route by complexity: heavy reasoning models for architecture, specs and review; fast lightweight models for batch cleanup and UI sweeps.",
+      took: "Our call: treat AI compute like an operating budget, not a toy. Matching model tier to task preserves quality while cutting cycle time (see chapter 04).",
+    },
+    source: "#c4",
+    sourceLabel: { zh: "見本頁第 04 章：多 agent 分工", en: "See chapter 04: Multi-agent workflow" },
+  },
+  {
+    date: "2026-11-25",
+    tag: "inUse",
+    zh: {
+      title: "企業導入的真正瓶頸：不再是模型夠不夠聰明，而是權限治理與稽核軌跡",
+      what: "在跨國企業與受監管團隊中，導入 AI agent 卡關的主因往往不是回答品質，而是最小權限（Least Privilege）如何切分、哪些高風險動作必須人工簽核，以及事後是否留有可追蹤的稽核軌跡（Audit Trail）。",
+      took: "我們的觀察：模型能力越強，「判斷力溢價」與治理邊界越值錢——這也是本頁第二部企業篇把「權限台」放在最前面的原因（見第 13 章）。",
+    },
+    en: {
+      title: "The real enterprise bottleneck: permission governance and audit trails, not raw model IQ",
+      what: "In multinational and regulated teams, AI adoption rarely stalls because models aren't smart enough. It stalls on least-privilege boundaries, human sign-off gates for high-risk actions, and traceable audit logs.",
+      took: "Our take: as models get stronger, human judgment and governance boundaries carry an even higher premium—which is why Part II opens with the Access Desk (see chapter 13).",
+    },
+    source: "#c13",
+    sourceLabel: { zh: "見本頁第 13 章：企業權限台", en: "See chapter 13: Access desk" },
+  },
+  {
     date: "2026-11-20",
     tag: "watching",
     zh: {

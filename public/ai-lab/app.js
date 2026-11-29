@@ -750,7 +750,7 @@ function renderLatest() {
   $("latest-kicker").textContent = x.kicker;
   $("latest-title").textContent = x.title;
   $("latest-lead").textContent = x.lead;
-  $("latest-list").replaceChildren(...LATEST.slice(0, 6).map((item) => {
+  $("latest-list").replaceChildren(...LATEST.slice(0, 8).map((item) => {
     const c = item[state.lang];
     const li = el("li", `obs ${item.tag}`);
     const head = el("p", "obs-head");
@@ -758,10 +758,14 @@ function renderLatest() {
     head.firstChild.setAttribute("datetime", item.date);
     const took = el("p", "obs-took");
     took.append(el("b", null, `${x.took}　`), document.createTextNode(c.took));
-    const src = el("a", "obs-src", `${x.source} ↗`);
+    const isExternal = /^https?:\/\//.test(item.source || "");
+    const srcText = item.sourceLabel ? item.sourceLabel[state.lang] : x.source;
+    const src = el("a", "obs-src", `${srcText} ${isExternal ? "↗" : "↓"}`);
     src.href = item.source;
-    src.target = "_blank";
-    src.rel = "noopener noreferrer";
+    if (isExternal) {
+      src.target = "_blank";
+      src.rel = "noopener noreferrer";
+    }
     li.append(head, el("h3", null, c.title), el("p", null, c.what), took, src);
     if (item.more) { // an optional second link, for a caveat or a critical view
       const more = el("a", "obs-src", `${item.more[state.lang]} ↗`);

@@ -53,6 +53,7 @@ export const DEEP = {
         "每個 agent 開工前先讀規則檔。",
         "Paul 的每個決定寫進專案記憶，不只留在對話裡；對話太長會被壓縮成摘要，只在對話裡的事容易不見。",
         "照順序載入：任務 → 相關規則 → 專案資料 → 需要時才讀其他文件，不一次全部放上去。",
+        "把反覆用到的標準（報價底線、語氣規範、驗收清單）封裝成可重用的 Skills／Playbooks，需要時直接載入，不必每次重打提示。",
       ],
     },
     c7: {
@@ -65,6 +66,7 @@ export const DEEP = {
         "手機寬度不能有橫向捲動。",
         "網站規則：AI 字樣只能出現在允許的地方。",
         "每一盞燈都要站在東西上（下面可以試）。",
+        "把常見錯誤沉澱成固定評測集（Evals / Regression Gate），每次換模型或改版都自動重跑，確保舊能力不退化。",
       ],
       reviewTitle: "另一雙眼睛（看判斷）",
       review: [
@@ -201,6 +203,7 @@ export const DEEP = {
         "Every agent reads the rules file before it starts.",
         "Each of Paul's decisions goes into project memory, not just the chat; long chats get compressed into summaries, and things that live only in the chat get lost.",
         "Load in order: task → the relevant rules → project material → other documents only when needed. Never everything at once.",
+        "Package recurring standards (pricing floors, tone rules, QA checklists) into reusable Skills / Playbooks loaded on demand instead of retyping prompts.",
       ],
     },
     c7: {
@@ -213,6 +216,7 @@ export const DEEP = {
         "No sideways scrolling at phone width.",
         "Site rules: AI wording only where it is allowed.",
         "Every lamp must stand on something (try it below).",
+        "Turn recurring failure modes into fixed Evals / Regression Gates that re-run on every model switch or release so working features never regress.",
       ],
       reviewTitle: "A second pair of eyes (judgment)",
       review: [
