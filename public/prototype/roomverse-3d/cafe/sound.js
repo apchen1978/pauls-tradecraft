@@ -11,14 +11,22 @@ import { createPiano } from "../piano.js?v=auto"; // a real piano (Salamander Gr
 const realPiano = createPiano(), PIANO_K = 3.2; // PIANO_K scales the old synth levels to the louder samples
 const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 12; // playlist fallback: three times through a four-chord loop, used only when a track has no written length
-const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
-// One pass is the four-chord phrase twice, a bridge that starts on the last chord of that phrase, the phrase again, then a two-bar cadence. Gains stay at the old levels.
-const pass = (chords, bridge, cadence) => [...chords, ...chords, ...bridge, ...chords, ...cadence].map((bar) => copyBar(bar));
+const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.soft != null ? { soft: bar.soft } : {}), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
+// One pass is the four-chord phrase twice, a bridge that starts on the last chord of that phrase, the phrase again, an optional extension, then a two-bar cadence. Gains stay at the old levels.
+const pass = (chords, bridge, cadence, extra = []) => [...chords, ...chords, ...bridge, ...chords, ...extra, ...cadence].map((bar) => copyBar(bar));
 const ADAGIO = [
   { chord: [50, 57, 60, 64, 65], bass: 38, melody: [69, 72, 74, 76, 77] },   // Dm9
   { chord: [43, 53, 59, 64, 69], bass: 43, melody: [71, 74, 76, 79, 81] },   // G13
   { chord: [48, 55, 59, 62, 64], bass: 36, melody: [72, 74, 76, 79, 83] },   // Cmaj9
   { chord: [45, 55, 60, 64, 67], bass: 45, melody: [72, 76, 79, 81, 84] },   // Am9
+];
+// 8-bar C-major stepwise descending extension (IV-iii-ii-V softer, then ii-V-I-vi back at full level) inserted before the 2-bar cadence.
+const ADAGIO_EXT = [
+  { chord: [53, 57, 60, 64, 67], bass: 41, melody: [69, 72, 76, 77, 79], soft: 0.86 }, // Fmaj9 (IV)
+  { chord: [52, 55, 59, 62, 64], bass: 40, melody: [71, 74, 76, 79, 83], soft: 0.86 }, // Em7 (iii)
+  copyBar(ADAGIO[0], { soft: 0.86 }), // Dm9 (ii)
+  copyBar(ADAGIO[1], { soft: 0.86 }), // G13 (V)
+  ...ADAGIO,
 ];
 const ALLEY = [
   { chord: [53, 57, 60, 64, 67], bass: 41, melody: [69, 72, 74, 77, 79] },   // Fmaj9
@@ -34,11 +42,11 @@ const BUND_NIGHT = [
 ];
 export const CAFE_ALLEY_BARS = 18; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
-  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: 18, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
+  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
     bars: pass(ADAGIO, [ADAGIO[3], ADAGIO[0], ADAGIO[1], ADAGIO[2]], [
       copyBar(ADAGIO[1], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 79, 1]] }), // G13: B, D, then G
       copyBar(ADAGIO[2], { ending: true, tune: [[0, 76, 1], [1.5, 79, 1], [2.5, 72, 1.5]] }), // Cmaj9: E, G, and C held
-    ]) },
+    ], CLASSIC ? [] : ADAGIO_EXT) },
   { title: "午後弄堂", bpm: 74, swing: 0.08, filter: 2600, length: CAFE_ALLEY_BARS, bass: [[0, 0, 1.0], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, 7, 0.6]], brush: [[0.5, 0.03], [1, 0.045, true], [1.5, 0.03], [2.5, 0.03], [3, 0.045, true], [3.5, 0.03]], stabs: [[0, 0.08], [2.5, 0.05]],
     bars: pass(ALLEY, [ALLEY[1], ALLEY[3], ALLEY[0], ALLEY[3]], [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
@@ -110,7 +118,7 @@ export function createRoomSound() {
     out.connect(filter); filter.connect(outFor(warm)); noteCount += 1;
   };
   const piano = (time, midi, gain, length, filterHz, warm = false) => { if (realPiano.play(ctx, outFor(warm), time, midi, gain * PIANO_K, length)) { noteCount += 1; return; } epiano(time, midi, gain, length, filterHz, warm); }; // a real piano note, or the synth fallback
-  const bass = (time, midi, length, mode = false) => {
+  const bass = (time, midi, length, mode = false, level = 1) => {
     if (!mode) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = "sine"; osc.frequency.value = hz(midi);
@@ -120,7 +128,7 @@ export function createRoomSound() {
     }
     if (mode === "warm") { // Adagio warm bass: gentle 2nd harmonic, softer attack, no pluck click
       const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 420; low.Q.value = 0.6;
-      out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(0.3, time + 0.045); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(0.3 * level, time + 0.045); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
       for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.14, "triangle"]]) {
         const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level;
         osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05);
@@ -184,7 +192,7 @@ export function createRoomSound() {
     const inBar = barIndex % track.bars.length;
     const isBridge = chorus === 4 && Boolean(track.bridge), isFinale = chorus === 5 && Boolean(track.bridge), isFinaleEnd = isFinale && inBar === track.bars.length - 1;
     const bar = isBridge ? track.bridge[inBar] : isFinaleEnd ? track.finaleEnd : track.bars[inBar];
-    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1; // finale <= +15% louder than chorus 3
+    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, barGain = bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio extension bars 16-19
     if (isFinaleEnd) {
       bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08 * finaleBoost, barLength * 0.92, track.filter));
       bass(t0, bar.bass, beat * 2.8, polish);
@@ -195,11 +203,11 @@ export function createRoomSound() {
       if (track.kick) kick(t0, track.kick);
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
     } else {
-      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, warm)); // the strum, and a stab where the loop has one
-      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, warm ? "warm" : false);
+      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, warm)); // the strum, and a stab where the loop has one
+      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, warm ? "warm" : false, barGain);
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
-      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost, polish || warm, warm);
+      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost * barGain, polish || warm, warm);
     }
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
@@ -221,7 +229,7 @@ export function createRoomSound() {
     if (bar.ending && bar.tune) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0;
       const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1;
-      piano(t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro, note, 0.075 * dyn, beats * beat, track.filter, warm);
+      piano(Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro), note, 0.075 * dyn * barGain, beats * beat, track.filter, warm);
     }); // the cadence is written; it uses the same piano level as the sparse line
     else {
       let at = 0.5 + rnd() * 0.5, idx = 0; // a few sparse melody notes, in the gaps
@@ -229,7 +237,7 @@ export function createRoomSound() {
         const note = bar.melody[Math.floor(rnd() * bar.melody.length)];
         const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0; // deterministic +/-6 ms
         const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1; // deterministic +/-10%
-        piano(t0 + at * beat + micro, note, 0.07 * dyn, beat * (1.6 + rnd()), track.filter, warm);
+        piano(Math.max(0, t0 + at * beat + micro), note, 0.07 * dyn * barGain, beat * (1.6 + rnd()), track.filter, warm);
         at += 0.9 + rnd() * 1.6; idx += 1;
       }
     }
