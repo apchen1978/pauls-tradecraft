@@ -138,6 +138,7 @@ export function createRoomSound() {
     barIndex += 1; nextTime += barLength;
   };
   const scheduleBar = () => {
+    if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
     if (playlist && barIndex >= (TRACKS[trackIndex].length || BARS_PER_TRACK)) {
       trackIndex = (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
       const changed = trackIndex;
