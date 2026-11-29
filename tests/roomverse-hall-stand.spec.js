@@ -92,7 +92,8 @@ test("hall stand is clean geometry in the front-left corner", async ({ page }) =
     if (name === "hall-stand-scarf") continue;
     expect(edge, name).toBeLessThan(0.18);
   }
-  expect(rack.vertices).toBeLessThan(4000);
+  // 5000 since 2026-11-30: the scarf gained columns across its width (3 to 10) so folds can run down it; the whole stand is still a small share of the room.
+  expect(rack.vertices).toBeLessThan(5000);
   expect(rack.castShadow).toBe(true);
   expect(rack.contact).toBe(true);
   expect(rack.lightCount).toBe(7);
