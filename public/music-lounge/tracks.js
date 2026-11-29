@@ -77,7 +77,7 @@ export const TRACKS = [
   {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
-    made: { zh: "這首沿用 Room 04《慢板》的音樂資料，在 Room 01 以 100 BPM 播放。Room 01 版本不加黑膠雜音。", en: "This reuses the music written for Room 04’s “Adagio,” played at 100 BPM in Room 01. The Room 01 version leaves out the vinyl crackle." },
+    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含中段 C 大調級進下行延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle." },
   },
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
@@ -112,7 +112,7 @@ export const TRACKS = [
   {
     id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-0-v1.webp",
     mood: { zh: "很慢的 swing，樂句之間留著空", en: "A slow swing, with space left between the phrases." },
-    made: { zh: "這首以 58 BPM 演奏 Dm9、G13、Cmaj9、Am9，樂句走兩遍再經由 Am9 轉回，最後落在 C，一共 18 小節。Room 01 重用這段音樂時，改為 100 BPM 並拿掉黑膠底聲。", en: "At 58 BPM this moves through Dm9, G13, Cmaj9 and Am9, states that phrase twice, turns through Am9, and cadences on C, 18 bars in all. Room 01 reuses it at 100 BPM without the vinyl crackle." },
+    made: { zh: "這首以 58 BPM 演奏 Dm9、G13、Cmaj9、Am9，主樂句走兩遍、經由 Am9 轉回後，再接一段 C 大調級進下行（Fmaj9–Em7–Dm9–G13）延伸並回到原進行，最後落在 C，一共 26 小節。Room 01 重用這段音樂時，改為 100 BPM 並拿掉黑膠底聲。", en: "At 58 BPM this moves through Dm9, G13, Cmaj9 and Am9, states the phrase twice and turns through Am9, then extends with a C-major stepwise descending turn (Fmaj9–Em7–Dm9–G13) back into the main progression before cadencing on C, 26 bars in all. Room 01 reuses it at 100 BPM without the vinyl crackle." },
   },
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-2-v1.webp",
