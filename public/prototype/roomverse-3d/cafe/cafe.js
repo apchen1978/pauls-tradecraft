@@ -129,7 +129,7 @@ export const LOOK_GROUPS = Object.freeze({
   lamp: Object.freeze({ bamboo: 1, rings: 2 }), // Codex card 50: the two designs Paul kept. "bamboo": the bamboo cloud over the window seat and paper rings over the counter; "rings": the other way round
   scarf: Object.freeze({ olive: 0x66763f, terracotta: 0xc4623a, mustard: 0xd6a43a, navy: 0x2f4560, rose: 0xd49a96 }),
   chair: Object.freeze({ bentwood: 0x9a6a3a, black: 0x2a2a2c, natural: 0xc9a06a, forest: 0x2f4a3a, terracotta: 0xa5563b, navy: 0x2f4560 }),
-  gallery: Object.freeze({ a: 1, b: 2, c: 3 }),
+  gallery: Object.freeze({ a: 1, b: 2, c: 3, d: 4 }),
   rug: Object.freeze({ weave: "", jute: "room04-rug-1-jute.webp", wool: "room04-rug-2-wool-lattice.webp", abstract: "room04-rug-3-abstract.webp", stripe: "room04-rug-4-stripe.webp", ivory: "../../tex/rug-ivory-v1.webp", medallion: "../../tex/rug-medallion-v1.webp", slate: "../../bedroom/art/room02-a1-living-rug-v1.webp", arches: "../../bedroom/art/room02-rug-modern-v1.webp", oat: "../../bedroom/art/room02-rug-oat-v1.webp" }), // the round rug at the window seat (Codex card 52 B)
   menu: Object.freeze({ board: ["room04-menu-board-a-v1.webp", "room04-menu-board-b-v1.webp"], chalk: ["room04-menu-a-chalk-art-big.webp", "room04-menu-a-small.webp"], minimal: ["room04-menu-b-minimal-big.webp", "room04-menu-b-small.webp"], script: ["room04-menu-c-script-big.webp", "room04-menu-c-small.webp"] }), // the two chalk menus (Codex card 52 D)
   stool: Object.freeze({ bentwood: 1, leather: 2, metal: 3, arc: 4, none: 0 }), // the four bar stools along the counter (Codex card 52 A)
@@ -158,7 +158,7 @@ export const WINDOW_RUG_RECTS = Object.freeze({
 });
 // The rug each mood brings to the window seat, until the visitor picks a rug themselves. Golden hour keeps the round jute weave.
 export const RUG_BY_MOOD = Object.freeze({ morning: "ivory", noon: "arches", golden: "weave", rain: "oat", closing: "medallion", series: "slate" });
-export const DEFAULT_LOOK = Object.freeze({ brick: "red", counter: "honey", back: "olive", wall: "warm", floor: "herringbone", lamp: "bamboo", scarf: "olive", chair: "black", wallpaper: "none", wainscot: "same", clock: "tech", gallery: "a", rug: "weave", ceiling: "white", lounge: "terracotta", menu: "board", stool: "arc" });
+export const DEFAULT_LOOK = Object.freeze({ brick: "red", counter: "honey", back: "olive", wall: "warm", floor: "herringbone", lamp: "bamboo", scarf: "olive", chair: "black", wallpaper: "none", wainscot: "same", clock: "tech", gallery: "d", rug: "weave", ceiling: "white", lounge: "terracotta", menu: "board", stool: "arc" });
 // What goes well below each of Room 01's wallpapers (the first is the pick a new choice of paper switches to): never simply the green again.
 export const WAINSCOT_FOR_PAPER = Object.freeze({ stripe: ["navy", "charcoal", "walnut"], botanical: ["terracotta", "walnut", "oat"], grasscloth: ["navy", "walnut", "olive"], sagewash: ["cream", "charcoal", "walnut"], planeleaf: ["olive", "walnut", "cream"], windowshadow: ["walnut", "charcoal", "olive"] });
 
@@ -2409,7 +2409,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const PRINT_ASPECT = [0.8, 0.8, 1.25, 1, 1.25, 0.8, 0.8, 1, 16 / 9, 4 / 3, 4 / 3, 4 / 3]; // width / height; the ninth is the AI Lab "open horizon" painting (Paul, 2026-11-15), reused from the AI Gallery
     // The gold frames use the foot-rail brass: the shared gold bleached to pale straw beside the cream wall in the sun and read as a wide cream band, a doubled frame (Paul, 2026-11-19).
     const PRINTS = [ // wall "front": p is x, normal -z. wall "left": p is z, normal +x. h is the picture height in metres.
-      { i: 0, wall: "front", p: 1.8, y: 1.8, h: 0.55, frame: "oak" }, { i: 2, wall: "front", p: 2.7, y: 2.12, h: 0.5, frame: "black" },
+      { i: 0, wall: "front", p: 1.8, y: 1.8, h: 0.55, frame: "oak" }, { i: 2, wall: "front", p: 2.7, y: 2.12, h: 0.56, frame: "black" },
       { i: 3, wall: "front", p: 2.4, y: 1.45, h: 0.3, frame: "oak" }, { i: 5, wall: "front", p: 2.9, y: 1.42, h: 0.375, frame: "brassRail" },
       { i: 1, wall: "left", p: 2.4, y: 1.95, h: 0.55, frame: "brassRail" }, { i: 6, wall: "left", p: 3.15, y: 1.95, h: 0.55, frame: "oak" },
       { i: 4, wall: "left", p: 2.75, y: 1.15, h: 0.4, frame: "black" }, { i: 7, wall: "left", p: 1.8, y: 1.9, h: 0.28, frame: "oak" },
@@ -2443,12 +2443,13 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     };
     PRINT_FILES.push(...LOUNGE_FILES); PRINT_FILES_B.push(...LOUNGE_FILES); // both gallery sets carry the same three Lounge prints
     const PRINT_FILES_C = PRINT_FILES_B.map((file, i) => i === 2 ? "room04-print-rain-lane-v2.webp" : file);
+    const PRINT_FILES_D = PRINT_FILES.map((file, i) => i === 2 ? "room04-print-river-evening-v1.webp" : file);
     const loadImages = (files, then, onError) => { const images = []; let left = files.length; files.forEach((file, i) => { const img = new Image(); img.onload = () => { images[i] = img; loadedArt.add(file); if (--left === 0) then(images); }; img.onerror = onError ?? null; img.src = artUrl(file); }); };
     const atlases = {}, pendingGalleries = new Set(); let wallMaterial = null;
     function setGallery(key) {
       if (!wallMaterial) return;
       if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; render(); return; }
-      const files = key === "b" ? PRINT_FILES_B : key === "c" ? PRINT_FILES_C : null;
+      const files = key === "a" ? PRINT_FILES : key === "b" ? PRINT_FILES_B : key === "c" ? PRINT_FILES_C : key === "d" ? PRINT_FILES_D : null;
       if (!files || pendingGalleries.has(key)) return;
       pendingGalleries.add(key);
       loadImages(files, (images) => {
@@ -2458,8 +2459,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       }, () => pendingGalleries.delete(key));
     }
     galleryRef.apply = (key) => setGallery(key);
-    afterFirstFrame.push(() => loadImages(PRINT_FILES, (images) => {
-      atlases.a = drawAtlas(images);
+    afterFirstFrame.push(() => loadImages(PRINT_FILES_D, (images) => {
+      atlases.d = drawAtlas(images);
       const planes = [];
       for (const pr of PRINTS) {
         const w = pr.h * PRINT_ASPECT[pr.i], r = RECTS[pr.i];

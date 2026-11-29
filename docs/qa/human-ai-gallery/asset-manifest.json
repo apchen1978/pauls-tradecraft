@@ -1362,5 +1362,98 @@
         "sha256": "fdb438601895208ca05577385af25d87495a5da36444bce55b8d7b3e34c526a6"
       }
     ]
+  },
+  {
+    "id": "room01-taipei-xiangshan",
+    "source": "docs/gallery/sources/room01-taipei-xiangshan-source.png",
+    "sourceSha256": "7ce01dc20678137f2082c3724c2073ed541c428c0d6c4f34a3407cad585c504c",
+    "derivatives": [
+      {
+        "file": "room01-taipei-xiangshan.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 334376,
+        "quality": 87,
+        "sha256": "92043d5eda84b7ee257bf668d84891df7b8074e0b8fe292ac8c0721b4c44e32b"
+      },
+      {
+        "file": "room01-taipei-xiangshan-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 108958,
+        "quality": 82,
+        "sha256": "0a5aabe6d43f54432d9bb0086733be765f12ec5c92a3e07be4e19fcd7bd0c9bc"
+      },
+      {
+        "file": "room01-taipei-xiangshan-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 33604,
+        "quality": 80,
+        "sha256": "41ca3e0742e6be306a8bf053c7db334ebf0f7f9b260a19ca2474fe9fb5477e14"
+      }
+    ]
+  },
+  {
+    "id": "room04-shanghai-river-evening",
+    "source": "docs/gallery/sources/room04-shanghai-river-evening-source.png",
+    "sourceSha256": "b22e93ec219ce44b0225e7c3a7ca724ccf7cfbc5ac9ae89fff08918656fc8e20",
+    "derivatives": [
+      {
+        "file": "room04-shanghai-river-evening.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 338738,
+        "quality": 87,
+        "sha256": "9b3bca2998b0a252d82795e30686ce13dbe69faaffda30b06b6dc79124bae869"
+      },
+      {
+        "file": "room04-shanghai-river-evening-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 111224,
+        "quality": 82,
+        "sha256": "02e2005d04bd4f6113818bcf07c1d99f2aa22db4c30830415195721f2c03418b"
+      },
+      {
+        "file": "room04-shanghai-river-evening-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 33072,
+        "quality": 80,
+        "sha256": "a3c5f7776d1683eb4a12c848ef663d2a9759028ae8337c08410bb60c15e7cc9a"
+      }
+    ]
+  },
+  {
+    "id": "room03-golden-gate-mist",
+    "source": "docs/gallery/sources/room03-golden-gate-mist-source.png",
+    "sourceSha256": "52df9fc3f525e14656478ffc525add5a167139576ff862924700eb5c9a926966",
+    "derivatives": [
+      {
+        "file": "room03-golden-gate-mist.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 289858,
+        "quality": 87,
+        "sha256": "36996eb62ed47616cd868290342dd08b7ad3aecc6a8a17bda2c040db11e143d1"
+      },
+      {
+        "file": "room03-golden-gate-mist-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 96914,
+        "quality": 82,
+        "sha256": "38eaad5db4aa177e23ca9baffe29f4594ba3ffd0d08c2be26fc5f4e61b392d2f"
+      },
+      {
+        "file": "room03-golden-gate-mist-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 30152,
+        "quality": 80,
+        "sha256": "959fe7e8b35eab411983986b47da843aa23c55b502998bb315419c3e3daf5c2e"
+      }
+    ]
   }
 ]

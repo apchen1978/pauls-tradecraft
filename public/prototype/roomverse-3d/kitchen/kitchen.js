@@ -3485,6 +3485,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
     "cable-car": {
       "cable-car": "./art/room03-bay-cable-car-v1.webp",
       "fog-bridge": "./art/room03-print-fog-bridge-v1.webp",
+      "golden-gate-mist": "./art/room03-print-golden-gate-mist-v1.webp",
       "marin-hills": "./art/room03-print-marin-hills-v1.webp",
       "poster-sun": "./art/room03-print-poster-sun-v1.webp",
     },

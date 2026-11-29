@@ -149,6 +149,8 @@ test("Room 04 Codex art: the clock hands show the real time, series night has on
   const still = await page.evaluate(() => window.__room04.tvStill()); expect([0, 1, 2]).toContain(still);
   await page.waitForFunction(() => window.__room04.info().art.some((a) => a.startsWith("room04-tv-")), null, { timeout: 30000 });
   for (const file of ["room04-print-p1-plane-street.webp", "room04-print-p8-steam.webp"]) expect((await page.evaluate(() => window.__room04.info().art))).toContain(file);
+  expect(await page.evaluate(() => window.__room04.look().gallery)).toBe("d");
+  expect((await page.evaluate(() => window.__room04.info().art))).toContain("room04-print-river-evening-v1.webp");
   expect(errors).toEqual([]);
 });
 
@@ -653,7 +655,8 @@ test("Room 04 builds with no leftover counter shift, so every wall frame stays o
   const errors = await open(page, 1440);
   const info = await page.evaluate(() => window.__room04.info());
   expect(info.partShiftLeft, "a counter-curve shift left switched on would move frames, doors and rugs").toBe(0);
-  expect(info.art.filter((name) => /room04-print-p[1-8]-/.test(name)).length, "the eight prints have loaded").toBe(8);
+  expect(info.art.filter((name) => /room04-print-p[1-8]-/.test(name)).length, "seven original prints accompany the new Shanghai painting").toBe(7);
+  expect(info.art).toContain("room04-print-river-evening-v1.webp");
   expect(errors).toEqual([]);
 });
 
