@@ -9,6 +9,7 @@
 // beat, a soft kick, swing brushes, and short Charleston piano stabs.
 import { createPiano } from "../piano.js?v=auto"; // a real piano (Salamander Grand Piano, CC BY 3.0, credited on the page): the synthesised keyboard sounded like MIDI
 const realPiano = createPiano(), PIANO_K = 3.2; // PIANO_K scales the old synth levels to the louder samples
+const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 12; // playlist fallback: three times through a four-chord loop, used only when a track has no written length
 const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
 // One pass is the four-chord phrase twice, a bridge that starts on the last chord of that phrase, the phrase again, then a two-bar cadence. Gains stay at the old levels.
@@ -87,28 +88,55 @@ export function createRoomSound() {
     out.connect(filter); filter.connect(master); noteCount += 1;
   };
   const piano = (time, midi, gain, length, filterHz) => { if (realPiano.play(ctx, master, time, midi, gain * PIANO_K, length)) { noteCount += 1; return; } epiano(time, midi, gain, length, filterHz); }; // a real piano note, or the synth fallback
-  const bass = (time, midi, length) => {
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = "sine"; osc.frequency.value = hz(midi);
-    g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(0.34, time + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, time + length);
-    osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + length + 0.05); noteCount += 1;
+  const bass = (time, midi, length, plucked = false) => {
+    if (!plucked) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = hz(midi);
+      g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(0.34, time + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + length + 0.05); noteCount += 1;
+      return;
+    }
+    const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 480; low.Q.value = 0.8;
+    out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(0.28, time + 0.012); out.gain.exponentialRampToValueAtTime(0.085, time + Math.min(length * 0.38, 0.1)); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.22, "triangle"]]) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level;
+      osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05);
+    }
+    const click = ctx.createBufferSource(), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
+    click.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); cf.type = "bandpass"; cf.frequency.value = 950; cf.Q.value = 1.4;
+    cg.gain.setValueAtTime(0.0001, time); cg.gain.exponentialRampToValueAtTime(0.032, time + 0.003); cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.022);
+    click.connect(cf); cf.connect(cg); cg.connect(master); click.start(time); click.stop(time + 0.03);
+    out.connect(low); low.connect(master); noteCount += 1;
   };
-  const brush = (time, gain) => {
+  const brush = (time, gain, polished = false) => {
     const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), g = ctx.createGain();
-    src.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); filter.type = "bandpass"; filter.frequency.value = 5200; filter.Q.value = 0.7;
-    g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
-    src.connect(filter); filter.connect(g); g.connect(master); src.start(time); src.stop(time + 0.3);
+    const heavy = polished && gain >= 0.05;
+    const freq = polished ? (heavy ? 5800 : 4600) : 5200;
+    const decay = polished ? (heavy ? 0.22 : 0.14) : 0.18;
+    src.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); filter.type = "bandpass"; filter.frequency.value = freq; filter.Q.value = 0.7;
+    g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+    src.connect(filter); filter.connect(g); g.connect(master); src.start(time); src.stop(time + decay + 0.12);
   };
-  const lead = (time, midi, gain, length, kind) => { // a clarinet-like reed (square and a little triangle, a soft low-pass, a late vibrato) or a muted-trumpet-like horn (a sawtooth whose filter opens on each note)
+  const lead = (time, midi, gain, length, kind, polished = false, dyn = 1) => { // a clarinet-like reed (square and a little triangle, a soft low-pass, a late vibrato) or a muted-trumpet-like horn (a sawtooth whose filter opens on each note)
     const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter(), g = ctx.createGain(), vib = ctx.createOscillator(), vibDepth = ctx.createGain();
     const trumpet = kind === "trumpet";
     osc.type = trumpet ? "sawtooth" : "square"; osc2.type = "triangle"; osc.frequency.value = hz(midi); osc2.frequency.value = hz(midi) * 2;
     vib.frequency.value = 5.6; vibDepth.gain.setValueAtTime(0, time); vibDepth.gain.linearRampToValueAtTime(hz(midi) * 0.004, time + Math.min(length, 0.25)); vib.connect(vibDepth); vibDepth.connect(osc.frequency);
     filter.type = "lowpass"; filter.Q.value = trumpet ? 2.2 : 0.7;
-    if (trumpet) { filter.frequency.setValueAtTime(700, time); filter.frequency.exponentialRampToValueAtTime(2600, time + 0.05); filter.frequency.exponentialRampToValueAtTime(1500, time + length); } else filter.frequency.value = 2300;
+    if (trumpet) {
+      const topHz = polished ? 2000 + dyn * 650 : 2600;
+      const restHz = polished ? 1300 + dyn * 200 : 1500;
+      filter.frequency.setValueAtTime(700, time); filter.frequency.exponentialRampToValueAtTime(topHz, time + 0.05); filter.frequency.exponentialRampToValueAtTime(restHz, time + length);
+    } else filter.frequency.value = 2300;
     const peak = gain * (trumpet ? 0.8 : 1);
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(peak, time + (trumpet ? 0.018 : 0.03)); g.gain.setValueAtTime(peak * 0.82, time + Math.max(0.04, length - 0.06)); g.gain.exponentialRampToValueAtTime(0.0001, time + length + 0.05);
     const g2 = ctx.createGain(); g2.gain.value = 0.12; osc2.connect(g2); g2.connect(filter); osc.connect(filter); filter.connect(g); g.connect(master);
+    if (polished) {
+      const air = ctx.createBufferSource(), af = ctx.createBiquadFilter(), ag = ctx.createGain();
+      air.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); af.type = "bandpass"; af.frequency.value = trumpet ? 3000 : 2500; af.Q.value = 1.0;
+      ag.gain.setValueAtTime(0.0001, time); ag.gain.exponentialRampToValueAtTime(peak * 0.18, time + 0.008); ag.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+      air.connect(af); af.connect(ag); ag.connect(master); air.start(time); air.stop(time + 0.06);
+    }
     for (const o of [osc, osc2, vib]) { o.start(time); o.stop(time + length + 0.1); } noteCount += 1;
   };
   const kick = (time, gain) => { // a soft feathered bass drum on every beat
@@ -118,18 +146,21 @@ export function createRoomSound() {
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
   const writeBar = () => {
-    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, bar = track.bars[barIndex % track.bars.length], t0 = nextTime;
+    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, bar = track.bars[barIndex % track.bars.length], t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC;
     for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter)); // the strum, and a stab where the loop has one
-    for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length);
-    if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92)); // a walking bass: one note on every beat
+    for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, false);
+    if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
     if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1));
-    for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level);
+    for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level, polish);
     const chorus = Math.floor(barIndex / track.bars.length) % 4; // the written tune: reed, then horn, then a piano chorus, then reed and horn together
-    if (track.lead && bar.tune && chorus !== 2) for (const [at, note, beats] of bar.tune) {
-      const t = t0 + at * beat + (at % 1 ? track.swing * beat : 0), len = beats * beat * 0.9;
-      if (chorus !== 1) lead(t, note, 0.06, len, "reed");
-      if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, chorus === 3 ? 0.04 : 0.055, len, "trumpet");
-    }
+    if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
+      const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
+      const beatBias = at % 1 ? 0.9 : (at === 0 || at === 2 ? 1.08 : 1.0);
+      const dyn = polish ? Math.max(0.85, Math.min(1.15, beatBias * (0.94 + 0.12 * Math.sin((barIndex * 3 + idx) * 0.85)))) : 1;
+      const t = t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro, len = beats * beat * 0.9;
+      if (chorus !== 1) lead(t, note, 0.06 * dyn, len, "reed", polish, dyn);
+      if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, (chorus === 3 ? 0.04 : 0.055) * dyn, len, "trumpet", polish, dyn);
+    });
     if (bar.ending && bar.tune) for (const [at, note, beats] of bar.tune) piano(t0 + at * beat + (at % 1 ? track.swing * beat : 0), note, 0.075, beats * beat, track.filter); // the cadence is written; it uses the same piano level as the sparse line
     else {
       let at = 0.5 + rnd() * 0.5; // a few sparse melody notes, in the gaps
