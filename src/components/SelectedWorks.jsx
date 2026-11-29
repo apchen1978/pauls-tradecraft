@@ -86,7 +86,7 @@ export default function SelectedWorks() {
           </p>
           <h2
             id="selected-works-heading"
-            className="mt-3 text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.03em] text-ink md:text-[2.5rem]"
+            className="headline-metallic mt-3 text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.03em] md:text-[2.5rem]"
           >
             {content.headline}
           </h2>

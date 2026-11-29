@@ -72,7 +72,7 @@ export default function Hero() {
             <span aria-hidden className="hero-gem size-2 rounded-full bg-cyan" />
             {h.kicker}
           </motion.p>
-          <motion.h1 variants={fadeUp} className={`mt-3 max-w-2xl font-semibold tracking-[-0.04em] text-ink md:mt-5 ${headlineClass}`}>
+          <motion.h1 variants={fadeUp} className={`headline-metallic mt-3 max-w-2xl font-semibold tracking-[-0.04em] md:mt-5 ${headlineClass}`}>
             <Clauses text={h.headline} always />
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-4 max-w-[44ch] text-base leading-[1.65] text-ondark md:mt-6 md:text-lg">
@@ -98,13 +98,13 @@ export default function Hero() {
           <motion.div variants={fadeUp} className="mt-8 hidden flex-wrap items-center gap-4 md:flex">
             <a
               href="#showcase"
-              className="rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] shadow-[0_0_24px_-4px_rgba(56,189,248,0.45)] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="btn-primary-tech rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
               {h.ctaPrimary}
             </a>
             <a
               href="#contact"
-              className="rounded-field border border-white/20 bg-white/[0.05] px-7 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-[transform,border-color,background-color] hover:border-amber/60 hover:bg-white/[0.09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-amber active:scale-[0.98]"
+              className="rounded-field border border-white/20 bg-white/[0.04] px-7 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
               {h.ctaSecondary}
             </a>
@@ -131,16 +131,21 @@ export default function Hero() {
                     className="glass-card hairline-gradient group relative flex h-full flex-col items-stretch overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_-18px_rgba(56,189,248,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan"
                   >
                     {HERO_THUMB[work.id] && (
-                      <img
-                        src={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp`}
-                        srcSet={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp 320w, /images/hero-thumb-${HERO_THUMB[work.id]}-${lang}.webp 640w`}
-                        sizes="(min-width: 768px) 33vw, 74vw"
-                        width="640"
-                        height="400"
-                        alt=""
-                        decoding="async"
-                        className="aspect-[2/1] w-full border-b border-white/10 object-cover object-top opacity-90 transition-opacity group-hover:opacity-100"
-                      />
+                      <div className="relative p-2 pb-0">
+                        <div className="relative overflow-hidden rounded-[8px] border border-white/10">
+                          <img
+                            src={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp`}
+                            srcSet={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp 320w, /images/hero-thumb-${HERO_THUMB[work.id]}-${lang}.webp 640w`}
+                            sizes="(min-width: 768px) 33vw, 74vw"
+                            width="640"
+                            height="400"
+                            alt=""
+                            decoding="async"
+                            className="aspect-[2/1] w-full object-cover object-top brightness-[0.92] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-100"
+                          />
+                          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0E131F]/80 to-transparent" />
+                        </div>
+                      </div>
                     )}
                     <span className="min-w-0 flex-1 px-3 py-2.5 md:px-5 md:py-4">
                       <span className="block text-base font-semibold leading-snug text-gold md:text-lg">{copy.title}</span>

@@ -41,7 +41,7 @@ export default function Capabilities() {
 
           <a
             href="#deal-readiness"
-            className="mt-7 inline-flex items-center justify-center gap-2 rounded-field bg-gold px-7 py-3 text-sm font-semibold text-pine transition-all hover:brightness-110 active:scale-[0.98]"
+            className="btn-gold-tech mt-7 inline-flex items-center justify-center gap-2 rounded-field bg-gold px-7 py-3 text-sm font-semibold text-pine transition-all hover:brightness-110 active:scale-[0.98]"
           >
             {engagement.cta}
             <ArrowUpRight size={16} weight="bold" aria-hidden="true" />

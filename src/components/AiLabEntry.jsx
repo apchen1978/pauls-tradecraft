@@ -1,57 +1,96 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
-const topicColors = ["#9EE0C1", "#8ECFF0", "#F08A6E", "#D7C4F2", "#E5C879"];
+const CHAPTER_ANCHORS = ["c0", "c1", "c2", "c3", "c4"];
 
-// AI Lab entry, right after the Showcase. The open-horizon painting gives this
-// creative pillar the same visual weight as the ROOMVERSE showcase above it.
-// SITE_RULES exception (Paul 2026-10-15): this block and the lab page may use AI wording.
+// AI Lab entry: 2030+ Obsidian glassmorphism with clickable chapter Bento tiles
+// and monospace technical keyword chips.
 export default function AiLabEntry() {
   const { lang, t } = useLang();
   const a = t.aiLab;
+  const deeperParts = String(a.deeper || "")
+    .replace(/^深入一層：|^One level deeper:\s*/i, "")
+    .split(/[、,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const deeperLabel = lang === "zh" ? "深入一層" : "One level deeper";
+
   return (
-    <section id="ai-lab" aria-labelledby="ai-lab-heading" className="ai-lab-highlight scroll-mt-24 border-b border-bone/10 text-bone">
+    <section id="ai-lab" aria-labelledby="ai-lab-heading" className="ai-lab-highlight scroll-mt-24 border-b border-line text-bone">
       <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
-        <div className="ai-lab-panel grid items-center gap-8 rounded-card border p-5 md:gap-10 md:p-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:p-12">
+        <div className="ai-lab-panel hairline-gradient grid items-center gap-8 rounded-card border p-5 md:gap-10 md:p-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:p-12">
           <div className="min-w-0">
-            <p className="font-mono text-xs tracking-[0.12em] text-gold md:text-sm">{a.kicker}</p>
-            <h2 id="ai-lab-heading" className="mt-5 max-w-[13ch] text-[2.55rem] font-semibold leading-[1.08] tracking-[-0.035em] text-bone md:text-[3.7rem]">{a.title}</h2>
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan md:text-sm">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-cyan" />
+              {a.kicker}
+            </p>
+            <h2 id="ai-lab-heading" className="headline-metallic mt-5 max-w-[13ch] text-[2.4rem] font-semibold leading-[1.12] tracking-[-0.035em] md:text-[3.4rem]">
+              {a.title}
+            </h2>
             <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-ondark md:text-lg">{a.lead}</p>
             <a
               href={`/ai-lab/?lang=${lang}`}
-              className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-pine transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              className="btn-gold-tech group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:scale-[0.98]"
             >
               <span>{a.cta}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <nav aria-label={a.creativeWorkLabel} className="mt-5 flex flex-wrap gap-2">
-              <a href={`/gallery/?lang=${lang}`} className="rounded-full border border-[#9EE0C1]/45 bg-[#9EE0C1]/10 px-3 py-1.5 text-sm font-medium text-[#C7F2DD] transition-colors hover:bg-[#9EE0C1]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9EE0C1]">{a.galleryLink}</a>
-              <a href={`/music-lounge/?lang=${lang}`} className="rounded-full border border-[#F2B795]/45 bg-[#F2B795]/10 px-3 py-1.5 text-sm font-medium text-[#FFD0B3] transition-colors hover:bg-[#F2B795]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B795]">{a.musicLink}</a>
+              <a href={`/gallery/?lang=${lang}`} className="rounded-full border border-cyan/35 bg-cyan/10 px-3.5 py-1.5 font-mono text-xs font-medium text-cyan transition-colors hover:border-cyan/60 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
+                {a.galleryLink}
+              </a>
+              <a href={`/music-lounge/?lang=${lang}`} className="rounded-full border border-amber/35 bg-amber/10 px-3.5 py-1.5 font-mono text-xs font-medium text-gold transition-colors hover:border-amber/60 hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+                {a.musicLink}
+              </a>
             </nav>
           </div>
 
-          <figure className="ai-lab-art relative min-w-0 overflow-hidden rounded-field border border-bone/25 bg-[#253c4b]">
+          <figure className="ai-lab-art relative min-w-0 overflow-hidden rounded-card border border-white/15 bg-[#07090E] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.85)]">
             <picture>
               <source media="(max-width: 640px)" srcSet="/gallery/assets/ai-lab-open-horizon-mobile.webp?v=1" />
               <img src="/gallery/assets/ai-lab-open-horizon.webp?v=1" width="1024" height="576" alt={a.artAlt} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover sm:aspect-[16/9]" />
             </picture>
             <div aria-hidden="true" className="ai-lab-art-wash absolute inset-0" />
-            <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-[#142C29]/95 via-[#142C29]/78 to-transparent px-4 pb-4 pt-12 text-sm font-medium text-bone md:px-6 md:pb-5">
+            <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-[#07090E]/95 via-[#07090E]/75 to-transparent px-4 pb-4 pt-12 text-sm font-medium text-bone md:px-6 md:pb-5">
               <span>{a.artCaption}</span>
-              <span className="rounded-full border border-bone/25 bg-pine/75 px-3 py-1 text-xs text-ondark">{a.artCredit}</span>
+              <span className="rounded-full border border-white/20 bg-[#07090E]/80 px-3 py-1 font-mono text-xs text-ondark backdrop-blur-md">{a.artCredit}</span>
             </figcaption>
           </figure>
         </div>
 
-        <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5" aria-label={a.topicsLabel}>
-          {a.chapters.map((title, i) => (
-            <li key={title} className="flex min-h-16 items-center gap-3 rounded-field border border-bone/15 bg-bone/[0.055] px-4 py-3 text-sm leading-snug text-ondark">
-              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: topicColors[i % topicColors.length] }} />
-              {title}
-            </li>
-          ))}
+        {/* Clickable 01-05 Chapter Bento Strip */}
+        <ol className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5" aria-label={a.topicsLabel}>
+          {a.chapters.map((title, i) => {
+            const anchor = CHAPTER_ANCHORS[i] || "c0";
+            return (
+              <li key={title} className="flex">
+                <a
+                  href={`/ai-lab/?lang=${lang}#${anchor}`}
+                  className="group flex w-full flex-col justify-between gap-2.5 rounded-field border border-white/12 bg-[#0E131F]/80 px-4 py-3.5 text-sm leading-snug text-ondark backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan/45 hover:bg-[#131B2E]/90 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                >
+                  <span className="flex items-center justify-between font-mono text-[11px] font-semibold text-amber">
+                    <span>//{String(i + 1).padStart(2, "0")}</span>
+                    <ArrowUpRight size={13} weight="bold" aria-hidden="true" className="text-cyan opacity-60 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  </span>
+                  <span>{title}</span>
+                </a>
+              </li>
+            );
+          })}
         </ol>
-        <p className="mt-3 max-w-5xl text-sm leading-relaxed text-ondark-meta">{a.deeper}</p>
+
+        {/* Monospace Technical Topics Bar */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ondark-meta">
+          <span className="font-mono font-semibold uppercase tracking-wider text-cyan/80">{deeperLabel}</span>
+          {deeperParts.map((topic) => (
+            <span
+              key={topic}
+              className="rounded-pill border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-xs text-ondark"
+            >
+              {topic}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -28,15 +28,16 @@ export default function Nav() {
     { href: "#about", label: t.nav.about, tier: "about" },
   ];
 
-  // Restrained 2030+ Executive Tech nav pills: Electric Cyan, Amber Gold, and Frosted Slate Glass.
+  // Decluttered executive nav: top 2 destinations keep subtle Cyan/Amber glass pills;
+  // secondary destinations use clean borderless links with hover glass reveal.
   const TIER_DESKTOP = {
-    featured: "rounded-full border border-amber/50 bg-amber/15 px-2.5 py-1.5 font-semibold text-gold decoration-transparent hover:bg-amber/25 hover:border-gold focus-visible:brightness-110 xl:px-3.5",
-    major: "rounded-full border border-cyan/50 bg-cyan/15 px-2.5 py-1.5 font-semibold text-cyan decoration-transparent hover:bg-cyan/25 hover:border-cyan focus-visible:brightness-110 xl:px-3.5",
-    lab: "rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1.5 font-semibold text-bone decoration-transparent hover:border-cyan/40 hover:bg-white/[0.1] xl:px-3.5",
-    garage: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
-    method: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
-    notes: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
-    about: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
+    featured: "rounded-full border border-amber/45 bg-amber/12 px-3 py-1.5 font-semibold text-gold decoration-transparent transition-all hover:bg-amber/22 hover:border-gold focus-visible:brightness-110 xl:px-3.5",
+    major: "rounded-full border border-cyan/45 bg-cyan/12 px-3 py-1.5 font-semibold text-cyan decoration-transparent transition-all hover:bg-cyan/22 hover:border-cyan focus-visible:brightness-110 xl:px-3.5",
+    lab: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
+    garage: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
+    method: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
+    notes: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
+    about: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
   };
   const TIER_MENU = {
     featured: "border border-amber/50 bg-amber/15 font-semibold text-gold hover:bg-amber/25",
@@ -78,7 +79,7 @@ export default function Nav() {
           </button>
           <a
             href="#contact"
-            className="hidden rounded-field bg-gold px-4 py-2 text-sm font-semibold text-pine transition-[filter] hover:brightness-110 focus-visible:outline-offset-4 sm:inline-block"
+            className="btn-gold-tech hidden rounded-field bg-gold px-4 py-2 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline-offset-4 active:scale-[0.98] sm:inline-block"
             onClick={() => setOpen(false)}
           >
             {t.nav.contact}
