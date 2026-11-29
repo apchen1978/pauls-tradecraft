@@ -37,13 +37,14 @@ export default function Hero() {
   const h = t.hero;
   const picks = HERO_WORKS.map((id) => works.find((work) => work.id === id)).filter(Boolean);
   const headlineClass = lang === "en"
-    ? "text-[1.35rem] leading-[1.2] sm:text-[1.5rem] md:text-[1.75rem] md:leading-[1.15] xl:text-[2.1rem] xl:leading-[1.12]"
-    : "text-[clamp(1.45rem,5.5vw,1.7rem)] leading-[1.25] md:text-[2.25rem] md:leading-[1.2] lg:text-[2.5rem] xl:text-[2.75rem]";
+    ? "text-[1.45rem] leading-[1.18] sm:text-[1.7rem] md:text-[2.1rem] md:leading-[1.12] xl:text-[2.6rem] xl:leading-[1.08]"
+    : "text-[clamp(1.5rem,5.5vw,1.8rem)] leading-[1.24] md:text-[2.45rem] md:leading-[1.18] lg:text-[2.75rem] xl:text-[3.1rem]";
 
   // Phones omit the portrait so the interactive work begins sooner. Desktop keeps
   // the existing portrait; the 1×1 data fallback prevents a mobile image request.
   return (
     <section id="top" className="relative isolate overflow-hidden bg-bone text-ink border-b border-line">
+      <div aria-hidden className="hero-aurora" />
       <div aria-hidden className="absolute inset-0">
         <picture className="hidden md:block">
           <source media="(min-width: 769px)" srcSet="/images/paul-art.webp" type="image/webp" />
@@ -52,28 +53,29 @@ export default function Hero() {
             alt=""
             width={1}
             height={1}
-            className="absolute inset-x-0 top-0 h-[14rem] w-full object-cover object-[55%_18%] opacity-90 md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[50%] md:object-[62%_22%] md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,black_35%,black_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_35%,black_100%)]"
+            className="absolute inset-x-0 top-0 h-[14rem] w-full object-cover object-[55%_18%] opacity-75 md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[50%] md:object-[62%_22%] md:opacity-85 md:[mask-image:linear-gradient(to_right,transparent_0%,black_38%,black_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_38%,black_100%)]"
             fetchPriority="high"
             decoding="sync"
           />
         </picture>
-        {/* the bottom of the photo fades into the page so the three work cards sit on a light surface */}
-        <div className="absolute inset-x-0 bottom-0 hidden h-[45%] bg-[linear-gradient(180deg,rgb(246_243_237/0)_0%,var(--color-bone)_70%)] md:block" />
+        {/* Bottom vignette blends portrait seamlessly into Obsidian Dark #07090E */}
+        <div className="absolute inset-x-0 bottom-0 hidden h-[50%] bg-[linear-gradient(180deg,rgb(7_9_14/0)_0%,var(--color-obsidian)_75%)] md:block" />
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 top-[30%] h-[20rem] w-[20rem] rounded-full bg-[#9EE0C1]/20 blur-3xl" />
+        <div className="absolute -left-24 top-[25%] h-[22rem] w-[22rem] rounded-full bg-cyan/15 blur-3xl" />
+        <div className="absolute right-[15%] top-[10%] h-[18rem] w-[18rem] rounded-full bg-amber/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl gap-4 px-4 pb-2 pt-4 md:gap-10 md:px-6 md:pb-14 md:pt-16 lg:gap-12 lg:pb-14 lg:pt-20">
-        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }} className="relative z-10 min-w-0 max-w-2xl md:max-w-[52%]">
-          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 text-sm font-semibold tracking-[0.06em] text-amber md:text-[0.9375rem]">
-            <span aria-hidden className="hero-gem size-2 rounded-full bg-[#9EE0C1]" />
+      <div className="relative mx-auto grid max-w-7xl gap-6 px-4 pb-4 pt-6 md:gap-12 md:px-6 md:pb-20 md:pt-20 lg:gap-14 lg:pb-24 lg:pt-24">
+        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }} className="relative z-10 min-w-0 max-w-2xl md:max-w-[54%]">
+          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan md:text-sm">
+            <span aria-hidden className="hero-gem size-2 rounded-full bg-cyan" />
             {h.kicker}
           </motion.p>
-          <motion.h1 variants={fadeUp} className={`mt-2 max-w-2xl font-semibold tracking-[-0.04em] text-amber-deep md:mt-5 ${headlineClass}`}>
+          <motion.h1 variants={fadeUp} className={`mt-3 max-w-2xl font-semibold tracking-[-0.04em] text-ink md:mt-5 ${headlineClass}`}>
             <Clauses text={h.headline} always />
           </motion.h1>
-          <motion.p variants={fadeUp} className="mt-3 max-w-[44ch] text-base leading-[1.6] text-ink md:mt-5 md:text-lg">
+          <motion.p variants={fadeUp} className="mt-4 max-w-[44ch] text-base leading-[1.65] text-ondark md:mt-6 md:text-lg">
             <Clauses text={h.sub} />
           </motion.p>
           <motion.p variants={fadeUp} className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</motion.p>
@@ -86,23 +88,23 @@ export default function Hero() {
             <span>{h.ctaPrimary}</span>
             <ArrowUpRight size={20} weight="bold" aria-hidden="true" />
           </motion.a>
-          <motion.ul variants={fadeUp} className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.55] text-moss md:flex">
+          <motion.ul variants={fadeUp} className="mt-5 hidden flex-wrap gap-x-6 gap-y-1.5 text-sm leading-[1.55] text-moss md:flex">
             {h.credentials.map((c) => (
               <li key={c.value} className="whitespace-nowrap">
-                <span className="font-semibold text-ink">{c.value}</span> {c.label}
+                <span className="font-mono font-semibold text-cyan">{c.value}</span> {c.label}
               </li>
             ))}
           </motion.ul>
           <motion.div variants={fadeUp} className="mt-8 hidden flex-wrap items-center gap-4 md:flex">
             <a
               href="#showcase"
-              className="rounded-field bg-ink px-7 py-3.5 text-center text-sm font-semibold text-bone transition-[transform,filter] hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink active:scale-[0.98]"
+              className="rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] shadow-[0_0_24px_-4px_rgba(56,189,248,0.45)] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
               {h.ctaPrimary}
             </a>
             <a
               href="#contact"
-              className="rounded-field border border-ink/30 bg-white/60 px-7 py-3.5 text-center text-sm font-semibold text-ink transition-[transform,border-color] hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink active:scale-[0.98]"
+              className="rounded-field border border-white/20 bg-white/[0.05] px-7 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-[transform,border-color,background-color] hover:border-amber/60 hover:bg-white/[0.09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-amber active:scale-[0.98]"
             >
               {h.ctaSecondary}
             </a>
@@ -115,8 +117,8 @@ export default function Hero() {
           className="relative z-10 w-full"
           data-testid="hero-works"
         >
-          <p id="hero-works-label" className="text-xs font-semibold tracking-[0.12em] text-moss">{h.worksLabel}</p>
-          <ol aria-labelledby="hero-works-label" className="mt-1 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
+          <p id="hero-works-label" className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-moss">{h.worksLabel}</p>
+          <ol aria-labelledby="hero-works-label" className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
             {picks.map((work) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href || withDemoLang(work.link, lang);
@@ -126,7 +128,7 @@ export default function Hero() {
                   <a
                     href={href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group relative flex h-full flex-col items-stretch overflow-hidden rounded-card border border-line bg-white/85 shadow-[0_1px_2px_rgb(25_58_53/0.04),0_16px_40px_-28px_rgb(25_58_53/0.25)] transition-[border-color,transform] hover:-translate-y-0.5 hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink"
+                    className="glass-card hairline-gradient group relative flex h-full flex-col items-stretch overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_-18px_rgba(56,189,248,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan"
                   >
                     {HERO_THUMB[work.id] && (
                       <img
@@ -137,14 +139,14 @@ export default function Hero() {
                         height="400"
                         alt=""
                         decoding="async"
-                        className="aspect-[2/1] w-full border-b border-line object-cover object-top"
+                        className="aspect-[2/1] w-full border-b border-white/10 object-cover object-top opacity-90 transition-opacity group-hover:opacity-100"
                       />
                     )}
                     <span className="min-w-0 flex-1 px-3 py-2.5 md:px-5 md:py-4">
-                      <span className="block text-base font-semibold leading-snug text-amber md:text-lg">{copy.title}</span>
+                      <span className="block text-base font-semibold leading-snug text-gold md:text-lg">{copy.title}</span>
                       <span className="mt-0.5 block text-sm leading-snug text-moss md:mt-1 md:leading-relaxed"><Clauses text={work.decisionQuestion?.[lang]} /></span>
                     </span>
-                    <ArrowUpRight size={18} weight="bold" aria-hidden="true" className="absolute right-2.5 top-2.5 rounded-full bg-white/90 p-1 text-ink transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:right-3 md:top-3" />
+                    <ArrowUpRight size={20} weight="bold" aria-hidden="true" className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-[#07090E]/85 p-1 text-cyan backdrop-blur-sm transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:right-3 md:top-3" />
                   </a>
                 </li>
               );
@@ -153,8 +155,8 @@ export default function Hero() {
           {/* Sits after the cards in the source (so the cards stay the first links of this block) and is placed
               on the label row, top right, so it costs no height. */}
           <p className="absolute -top-[3px] right-0 flex items-center gap-1.5 whitespace-nowrap max-[359px]:hidden">
-            <a href="#ai-lab" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-snug text-pine transition-[filter] group-hover:brightness-95 border-[#8ebeb8] bg-[#8ebeb8]/30">{h.moreAiLab}</span></a>
-            <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-snug text-pine transition-[filter] group-hover:brightness-95 border-[#e59a7a] bg-[#e59a7a]/25">{h.moreGarage}</span></a>
+            <a href="#ai-lab" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cyan rounded-full"><span className="block rounded-full border border-cyan/40 bg-cyan/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-cyan transition-colors group-hover:bg-cyan/25">{h.moreAiLab}</span></a>
+            <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGarage}</span></a>
           </p>
           <p className="mt-3 text-xs leading-relaxed text-moss">{h.worksNote}</p>
         </motion.div>

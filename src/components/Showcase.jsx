@@ -235,7 +235,7 @@ export default function Showcase() {
             );
             return (
             <li key={item.href} className={`flex ${wide.li}`}>
-              <article className={`flex w-full flex-col overflow-hidden rounded-[1.25rem] border-[2.5px] border-ink bg-bone ${wide.row}`}>
+              <article className={`glass-card hairline-gradient flex w-full flex-col overflow-hidden rounded-card ${wide.row}`}>
                 <a
                   href={item.href}
                   target="_blank"

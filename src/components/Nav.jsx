@@ -28,24 +28,24 @@ export default function Nav() {
     { href: "#about", label: t.nav.about, tier: "about" },
   ];
 
-  // Solid fills identify the three main destinations; tinted outlines identify the other sections.
+  // Restrained 2030+ Executive Tech nav pills: Electric Cyan, Amber Gold, and Frosted Slate Glass.
   const TIER_DESKTOP = {
-    featured: "rounded-full border border-gold bg-gold px-2.5 py-1.5 font-semibold text-pine decoration-transparent hover:brightness-110 focus-visible:brightness-110 xl:px-3.5",
-    major: "rounded-full border border-[#d99179] bg-[#d99179] px-2.5 py-1.5 font-semibold text-pine decoration-transparent hover:brightness-110 focus-visible:brightness-110 xl:px-3.5",
-    lab: "rounded-full border border-[#8ebeb8] bg-[#8ebeb8] px-2.5 py-1.5 font-semibold text-pine decoration-transparent hover:brightness-110 focus-visible:brightness-110 xl:px-3.5",
-    garage: "rounded-full border border-[#e59a7a]/80 bg-[#e59a7a]/10 px-2.5 py-1.5 text-bone decoration-transparent hover:bg-[#e59a7a]/20 focus-visible:bg-[#e59a7a]/20 xl:px-3.5",
-    method: "rounded-full border border-[#8fb4dc]/80 bg-[#8fb4dc]/10 px-2.5 py-1.5 text-bone decoration-transparent hover:bg-[#8fb4dc]/20 focus-visible:bg-[#8fb4dc]/20 xl:px-3.5",
-    notes: "rounded-full border border-[#b9a6e0]/80 bg-[#b9a6e0]/10 px-2.5 py-1.5 text-bone decoration-transparent hover:bg-[#b9a6e0]/20 focus-visible:bg-[#b9a6e0]/20 xl:px-3.5",
-    about: "rounded-full border border-[#d9b3c4]/80 bg-[#d9b3c4]/10 px-2.5 py-1.5 text-bone decoration-transparent hover:bg-[#d9b3c4]/20 focus-visible:bg-[#d9b3c4]/20 xl:px-3.5",
+    featured: "rounded-full border border-amber/50 bg-amber/15 px-2.5 py-1.5 font-semibold text-gold decoration-transparent hover:bg-amber/25 hover:border-gold focus-visible:brightness-110 xl:px-3.5",
+    major: "rounded-full border border-cyan/50 bg-cyan/15 px-2.5 py-1.5 font-semibold text-cyan decoration-transparent hover:bg-cyan/25 hover:border-cyan focus-visible:brightness-110 xl:px-3.5",
+    lab: "rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1.5 font-semibold text-bone decoration-transparent hover:border-cyan/40 hover:bg-white/[0.1] xl:px-3.5",
+    garage: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
+    method: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
+    notes: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
+    about: "rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-ondark decoration-transparent hover:border-white/30 hover:text-bone xl:px-3.5",
   };
   const TIER_MENU = {
-    featured: "border border-gold bg-gold font-semibold text-pine hover:brightness-110",
-    major: "border border-[#e8dcc3]/70 bg-[#e8dcc3]/10 text-bone hover:bg-[#e8dcc3]/20",
-    lab: "border border-[#8fbfa8]/80 bg-[#8fbfa8]/10 text-bone hover:bg-[#8fbfa8]/20",
-    garage: "border border-[#e59a7a]/80 bg-[#e59a7a]/10 text-bone hover:bg-[#e59a7a]/20",
-    method: "border border-[#8fb4dc]/80 bg-[#8fb4dc]/10 text-bone hover:bg-[#8fb4dc]/20",
-    notes: "border border-[#b9a6e0]/80 bg-[#b9a6e0]/10 text-bone hover:bg-[#b9a6e0]/20",
-    about: "border border-[#d9b3c4]/80 bg-[#d9b3c4]/10 text-bone hover:bg-[#d9b3c4]/20",
+    featured: "border border-amber/50 bg-amber/15 font-semibold text-gold hover:bg-amber/25",
+    major: "border border-cyan/50 bg-cyan/15 font-semibold text-cyan hover:bg-cyan/25",
+    lab: "border border-white/20 bg-white/[0.06] text-bone hover:bg-white/[0.1]",
+    garage: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
+    method: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
+    notes: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
+    about: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
   };
   const followSectionLink = (href) => {
     if (href === "#garage") openGarageThenScroll();
@@ -53,7 +53,7 @@ export default function Nav() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-bone/15 bg-pine/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07090E]/80 backdrop-blur-xl">
       <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 md:h-[76px] md:px-6">
         <a href="#top" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
           <span className="text-lg font-semibold tracking-[-0.02em] text-bone">{t.brand}</span>

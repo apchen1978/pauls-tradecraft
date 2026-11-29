@@ -13,42 +13,36 @@
 }
 
 @theme {
-  /* Warm paper + deep green system, reusing the slide library's tokens. Token names are
-     legacy (forest/pine/amber/gold come from the earlier green-and-brass palette); read
-     them by ROLE, not by name:
-       forest = headings/links on light, pine = the one dark surface,
-       amber  = accent text on light, gold = accent on dark.
-
-     Brand relationship (decided 2026-10-02): the site reuses the slide library's
-     two gold tokens, split by surface: #8A6A2B for text on light (4.54:1 on bone,
-     5.03:1 on white), #B89966 on dark only (5.48:1 on #142C29; 2.61:1 on light, so never
-     text there). Light sections use warm paper #F6F3ED only, with #DDE7DE as the
-     second-tier fill (ink text only); the dark surface is #142C29 only; dark-surface
-     text roles are #BDCDC3 body / #A9BEB4 meta. Source of truth for the gold tokens:
-     slide library tokens.json (goldOnPaper / goldOnDark). No third gold. */
-  --color-bone: #F6F3ED; /* the only light-section surface (slide-library warm paper) */
-  --color-paper: #DDE7DE; /* "soft": second-tier fill. Use ink text only; moss is 4.05:1 and amber 3.96:1 here (fail) */
-  --color-ink: #193A35;
-  --color-forest: #193A35; /* = ink: the one deep green, so the palette has no value outside the slide-library spec */
-  --color-pine: #142C29; /* the only dark surface */
-  --color-moss: #62716A; /* muted text on bone (4.64:1); do not use on paper/soft */
-  --color-amber: #8A6A2B; /* goldOnPaper: accent text on bone/white (4.54:1 / 5.03:1) */
-  --color-amber-deep: #765A24; /* Paul 2026-11-20: the hero headline only, a gold a step heavier than the kicker's amber (about 6.7:1 on bone). A deliberate, recorded exception to the two-gold rule above: it is the same gold, deepened, and it is not used for anything else. */
-  --color-gold: #B89966; /* goldOnDark: dark surfaces only (5.48:1 on pine; 4.59:1 on forest/ink, fine for large text, use ondark for small) */
-  /* "pop": the one playful accent, coral (decided 2026-10-03). Fills and highlighter
-     bands ONLY, with ink/pine text or borders on top (ink on pop 5.04:1, pine on pop 6.02:1).
-     Never as text colour on bone/paper (1.9-2.2:1), never to carry evidence or status, and it
-     is not a gold, so the two-gold rule is untouched. Scope for now: Digital Garage only.
-     Reserved alternates (previewed 2026-10-03, kept for later use, NOT defined as tokens):
-     lilac #B9A8F4 (ink on it 5.87:1), mint #9EE0C1 (8.18), sky #8ECFF0 (7.26), lime #D6E96E (9.27);
-     same rules apply. */
+  /* 2030+ Executive Futuristic Palette (Obsidian Dark + Electric Cyan + Amber Gold).
+     Semantic token roles are preserved so every component remains contrast-safe:
+       bone      = crisp slate-white text on dark surfaces (#F1F5F9); .bg-bone is overridden to #07090E
+       paper     = second-tier elevated obsidian surface (#131B2E)
+       ink/forest= primary light text on dark surfaces (#F1F5F9)
+       pine      = deep midnight obsidian surface (#0B101B)
+       moss      = muted cool slate text (#94A3B8, >6.5:1 on #07090E & #0E131F)
+       amber     = Amber Gold accent (#F59E0B)
+       gold      = Bright Gold accent (#FBBF24)
+       cyan      = Electric Cyan tech accent (#38BDF8)
+       card      = layered obsidian card (#0E131F)
+       line      = subtle 1px hairline border (rgba(148,163,184,0.16)) */
+  --color-bone: #F1F5F9;
+  --color-paper: #131B2E;
+  --color-ink: #F1F5F9;
+  --color-forest: #F1F5F9;
+  --color-pine: #0B101B;
+  --color-moss: #94A3B8;
+  --color-amber: #F59E0B;
+  --color-amber-deep: #F8FAFC;
+  --color-gold: #FBBF24;
+  --color-cyan: #38BDF8;
   --color-pop: #F08A6E;
-  --color-ondark: #BDCDC3; /* body text on pine (8.92:1) */
-  --color-ondark-meta: #A9BEB4; /* meta text on pine (7.53:1) */
-  --color-research: #4a6fa5;
-  --color-graphite: #3f4654;
-  --color-line: #D4DAD1;
-  --color-card: #ffffff; /* raised card surface on bone */
+  --color-ondark: #CBD5E1;
+  --color-ondark-meta: #94A3B8;
+  --color-research: #38BDF8;
+  --color-graphite: #1E293B;
+  --color-line: rgba(148, 163, 184, 0.16);
+  --color-card: #0E131F;
+  --color-obsidian: #07090E;
 
   /* Shape system (SaaS): cards 12px, fields 8px, chips = full pill */
   --radius-card: 0.75rem;
@@ -79,9 +73,14 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-bone text-ink antialiased;
+    background-color: var(--color-obsidian);
+    color: var(--color-ink);
+    @apply antialiased;
     font-feature-settings: "ss01", "cv01";
     text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(60rem 36rem at 12% -6%, rgba(56, 189, 248, 0.08), transparent 65%),
+      radial-gradient(50rem 32rem at 88% 8%, rgba(245, 158, 11, 0.06), transparent 65%);
   }
   h1,
   h2,
@@ -193,12 +192,36 @@ th {
     background: var(--color-amber);
   }
   .surface-paper {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-line);
-    box-shadow: 0 1px 2px rgb(25 58 53 / 0.04);
+    background-color: rgba(14, 19, 31, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 8px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
   .surface-muted {
-    background-color: rgb(221 231 222 / 0.45);
+    background-color: rgba(19, 27, 46, 0.65);
+  }
+  .glass-card {
+    background: linear-gradient(155deg, rgba(19, 27, 46, 0.78), rgba(14, 19, 31, 0.92));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .hairline-gradient {
+    position: relative;
+  }
+  .hairline-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(245, 158, 11, 0.22), rgba(148, 163, 184, 0.08));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -252,6 +275,35 @@ html.lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
 
+/* Obsidian Dark surface overrides (2030+ Executive Tech). Unlayered so they win
+   over Tailwind utilities while keeping every existing component contrast-safe. */
+.bg-bone {
+  background-color: var(--color-obsidian);
+}
+.bg-white,
+.bg-white\/85,
+.bg-white\/60 {
+  background-color: rgba(14, 19, 31, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.bg-forest {
+  background-color: #131B2E;
+}
+/* Action buttons using bg-ink or bg-forest become crisp Electric Cyan CTAs with dark text. */
+:is(a, button).bg-ink,
+:is(a, button).bg-forest {
+  background-color: var(--color-cyan);
+  color: var(--color-obsidian);
+}
+:is(a, button).bg-ink:hover,
+:is(a, button).bg-forest:hover {
+  background-color: #7DD3FC;
+}
+.text-amber-deep {
+  color: var(--color-ink);
+}
+
 /* Surface-role text overrides. Unlayered on purpose: they must beat the utilities
    layer (text-moss / text-amber) when the text sits on a soft or dark surface. */
 /* Soft (#DDE7DE) fills and 6-10% tints (bg-amber/, bg-forest/, bg-ink/) sit below
@@ -301,24 +353,24 @@ html.lenis.lenis-smooth {
    One tech accent, mint #9EE0C1 (a reserved alternate in the palette notes above): used only as fills, lines and
    glows, never as text on a light surface. Pine and gold stay the main colours. Phones stay as they are;
    everything moves slowly and stops under prefers-reduced-motion (handled by the reduce rule above). */
-:root { --color-mint: #9ee0c1; }
+:root { --color-mint: #38BDF8; }
 
-/* section kickers: the dot becomes a small mint → gold gem with a soft ring */
+/* section kickers: the dot becomes a small cyan → amber gem with a soft ring */
 @media (min-width: 1024px) {
   .eyebrow::before {
     width: 0.5rem;
     height: 0.5rem;
-    background: linear-gradient(135deg, var(--color-mint), var(--color-amber));
-    box-shadow: 0 0 0 0 rgb(158 224 193 / 0.55);
+    background: linear-gradient(135deg, var(--color-cyan), var(--color-amber));
+    box-shadow: 0 0 0 0 rgb(56 189 248 / 0.55);
     animation: eyebrow-ring 3.2s ease-out infinite;
   }
 }
 @keyframes eyebrow-ring {
-  0% { box-shadow: 0 0 0 0 rgb(158 224 193 / 0.55); }
-  70%, 100% { box-shadow: 0 0 0 7px rgb(158 224 193 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0.55); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(56 189 248 / 0); }
 }
 
-/* hero: a slow aurora behind the copy */
+/* hero: a slow obsidian aurora behind the copy */
 .hero-aurora { display: none; }
 @media (min-width: 1024px) {
   .hero-aurora {
@@ -326,13 +378,13 @@ html.lenis.lenis-smooth {
     position: absolute;
     inset: -10% -5%;
     background:
-      radial-gradient(30rem 20rem at 24% 32%, rgb(158 224 193 / 0.26), transparent 70%),
-      radial-gradient(32rem 22rem at 68% 78%, rgb(184 153 102 / 0.22), transparent 70%),
-      radial-gradient(24rem 18rem at 86% 16%, rgb(158 224 193 / 0.18), transparent 70%);
+      radial-gradient(34rem 22rem at 24% 32%, rgb(56 189 248 / 0.16), transparent 70%),
+      radial-gradient(32rem 22rem at 68% 78%, rgb(245 158 11 / 0.14), transparent 70%),
+      radial-gradient(24rem 18rem at 86% 16%, rgb(56 189 248 / 0.12), transparent 70%);
     mix-blend-mode: screen;
     animation: aurora-drift 22s ease-in-out infinite alternate;
   }
-  /* the snapshot card breathes a faint mint edge */
+  /* the snapshot card breathes a faint cyan edge */
   .hero-glow { animation: card-breathe 6s ease-in-out infinite; }
 }
 @keyframes aurora-drift {
@@ -385,18 +437,18 @@ html.lenis.lenis-smooth {
   .flow-line.in > span { transform: translateX(-50%) scaleX(1); }
 }
 
-/* a cool glow in the corners of the white showcase */
+/* a cool cyan/amber glow in the corners of the showcase */
 @media (min-width: 1024px) {
-  #showcase { background-image: radial-gradient(42rem 22rem at 100% 0%, rgb(158 224 193 / 0.18), transparent 70%), radial-gradient(36rem 20rem at 0% 100%, rgb(184 153 102 / 0.10), transparent 70%); }
+  #showcase { background-image: radial-gradient(42rem 22rem at 100% 0%, rgb(56 189 248 / 0.12), transparent 70%), radial-gradient(36rem 20rem at 0% 100%, rgb(245 158 11 / 0.08), transparent 70%); }
 }
 
-/* cards: lift and a mint edge on hover (mouse only) */
+/* cards: lift and a crisp cyan hairline glow on hover (mouse only) */
 @media (hover: hover) and (min-width: 1024px) {
-  #showcase article, #try-it article, #works-catalog article {
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  #showcase article, #try-it article, #works-catalog article, #selected-works article {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
   }
-  #showcase article:hover, #try-it article:hover, #works-catalog article:hover {
+  #showcase article:hover, #try-it article:hover, #works-catalog article:hover, #selected-works article:hover {
     transform: translateY(-4px);
-    box-shadow: 0 22px 44px -24px rgb(20 44 41 / 0.45), 0 0 0 2px rgb(158 224 193 / 0.7);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(56 189 248 / 0.45);
   }
 }

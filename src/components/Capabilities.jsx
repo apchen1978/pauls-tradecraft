@@ -23,18 +23,18 @@ export default function Capabilities() {
           <p className="mt-4 text-base leading-relaxed text-moss">{t.capabilities.tagline}</p>
         </div>
 
-        <div className="mt-12 rounded-card border border-gold/25 bg-pine px-6 py-8 text-bone md:px-8 md:py-10">
-          <p className="text-xs font-semibold text-gold">{engagement.eyebrow}</p>
+        <div className="glass-card hairline-gradient mt-12 rounded-card px-6 py-8 text-bone md:px-8 md:py-10">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan">{engagement.eyebrow}</p>
           <h3 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{engagement.title}</h3>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ondark">{engagement.summary}</p>
 
-          <div className="mt-8 grid gap-6 border-y border-bone/20 py-1 md:grid-cols-3 md:divide-x md:divide-bone/20">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {engagement.offers.map((offer, index) => (
-              <article key={offer.title} className="py-6 md:px-6 md:first:pl-0 md:last:pr-0">
-                <p className="text-xs font-semibold text-gold">{String(index + 1).padStart(2, "0")}</p>
-                <h4 className="mt-2 text-lg font-medium tracking-[-0.02em] text-bone">{offer.title}</h4>
+              <article key={offer.title} className="rounded-card border border-white/10 bg-[#07090E]/60 p-5 backdrop-blur-md transition-colors hover:border-cyan/35 md:p-6">
+                <p className="font-mono text-xs font-semibold text-amber">//{String(index + 1).padStart(2, "0")}</p>
+                <h4 className="mt-2.5 text-lg font-medium tracking-[-0.02em] text-bone">{offer.title}</h4>
                 <p className="mt-3 text-sm font-semibold leading-relaxed text-ondark">{offer.question}</p>
-                <p className="mt-4 text-xs font-medium text-ondark-meta">{offer.proof}</p>
+                <p className="mt-4 font-mono text-xs font-medium text-ondark-meta">{offer.proof}</p>
               </article>
             ))}
           </div>
