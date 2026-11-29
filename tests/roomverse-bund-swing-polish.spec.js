@@ -112,8 +112,21 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(bundDefault1.perBarOscs[48], "default bar 48 oscs wrap to bar 0").toBe(bundDefault1.perBarOscs[0]);
   expect(bundClassic.perBarNotes[32], "classic bar 32 wraps to bar 0").toBe(MAIN_CAFE_BAR_NOTES[3][0]);
 
-  // 2. Tracks 0 (Adagio), 1 (Afternoon Alley), 2 (Bund at Night) match frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
-  for (const idx of [0, 1, 2]) {
+  // 2. Track 0 (Adagio / Morning Light): matches frozen origin/main (f7d538f9) note counts in both default and ?take=classic,
+  // deterministic across runs, adds +2 warm-bass 2nd-harmonic oscillators per bar (no pluck clicks), and keeps ?take=classic untouched.
+  const adagioDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 18);
+  const adagioDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 18);
+  const adagioCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 0, 18);
+  expect(adagioDef1, "Adagio default is deterministic").toEqual(adagioDef2);
+  expect(adagioDef1.perBarNotes, "Adagio default matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[0]);
+  expect(adagioCls.perBarNotes, "Adagio classic matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[0]);
+  for (let bar = 0; bar < 18; bar += 1) {
+    expect(adagioDef1.perBarOscs[bar] - adagioCls.perBarOscs[bar], `Adagio bar ${bar} warm bass 2nd harmonic (+2)`).toBe(2);
+    expect(adagioDef1.perBarBufs[bar] - adagioCls.perBarBufs[bar], `Adagio bar ${bar} no pluck click buffers`).toBe(0);
+  }
+
+  // 3. Tracks 1 (Afternoon Alley) and 2 (Bund at Night) match frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
+  for (const idx of [1, 2]) {
     const defTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh", idx, 18);
     const clsTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", idx, 18);
     expect(defTrack.perBarNotes, `cafe track ${idx} default matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
