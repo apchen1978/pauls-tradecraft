@@ -1,7 +1,10 @@
 // Series night (追劇夜), the epic orchestral piece (Paul, 2026-11-22). It lives here so Rooms 01, 02, 03 and 04 can all play it in their series-night mood: one engine, written note by note, no samples but the
 // shared piano. See TRACKS below for the score and sound.js (Room 01) for the history. Nothing plays until the visitor taps; start() must be called from inside the tap.
 import { createPiano } from "./piano.js?v=auto";
+import { createStrings } from "./strings.js?v=auto";
 const realPiano = createPiano(), PIANO_K = 2.4; // PIANO_K scales the old synth levels to the louder piano samples
+const realStrings = createStrings(), STRINGS_K = 1.0; // STRINGS_K levels the sampled strings against the synthesised STRING_LEAD they replace
+const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 16; // a piece is sixteen bars
 const TRACKS = [
   // Series night: "bass" is a deep pedal and a low pulse under the bar; "chord" feeds the rising ostinato and the string pad.
@@ -129,6 +132,10 @@ function createNightMusic() { // the cinematic engine, for series night
   // v23: a slow tape drift, ±4 cents at about 0.27 Hz, applied per note so the whole piano breathes with the surface
   const wobble = (time) => 5 * Math.sin(time * 1.7) + 2 * Math.sin(time * 0.61 + 1.3); // v27: a gentler drift
   const piano = (time, midi, gain, length, position = 0) => { if (realPiano.play(ctx, bus, time, midi, gain * PIANO_K, length, position, wobble(time))) { noteCount += 1; return; } note(time, midi, EPIANO, gain, length, position); }; // a real piano note, or the synth fallback
+  const stringLead = (time, midi, gain, length, position = 0) => { // real VSCO 2 CE violin section when loaded, or the synthesised STRING_LEAD fallback (and always synth under ?take=classic)
+    if (!CLASSIC && realStrings.ready()) { const dest = ctx.createGain(); dest.gain.value = 1; if (realStrings.play(ctx, dest, time, midi, gain * STRINGS_K, Math.max(0.4, length))) { panned(dest, position).connect(bus); noteCount += 1; return; } }
+    note(time, midi, STRING_LEAD, gain, length, position);
+  };
   const noiseBuffer = () => { // soft noise for the brushes and the ride
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.4); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; data[i] = last; } }
     return noise;
@@ -265,7 +272,7 @@ function createNightMusic() { // the cinematic engine, for series night
       for (const [at, midi, length] of bar.tune) {
         const when = t0 + at * beat + jitter(6);
         piano(when, midi, vary(0.07 * lv), beat * (length + 0.6), 0.15);
-        note(when, midi, STRING_LEAD, 0.018 * lv, beat * (length + 0.7), 0.25);
+        stringLead(when, midi, 0.018 * lv, beat * (length + 0.7), 0.25);
         if (barIndex % 16 >= 4) note(when, midi, HORN, vary((section === 2 ? 0.05 : 0.02) * lv), beat * (length + 0.5), -0.15);
         if (section === 2) note(when, midi - 12, HORN, vary(0.038 * lv), beat * (length + 0.5), 0.2);
       }
@@ -297,7 +304,7 @@ function createNightMusic() { // the cinematic engine, for series night
         hiss.buffer = hissBuffer; hiss.loop = true; const hissFilter = ctx.createBiquadFilter(), hissGain = ctx.createGain(); hissFilter.type = "highpass"; hissFilter.frequency.value = 1200; hissGain.gain.value = 0.09; // v27: Paul said the surface was too loud; back it off // v23: the record surface is part of the sound, not a rumour
         hiss.connect(hissFilter); hissFilter.connect(hissGain); hissGain.connect(master); hiss.start();
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId;
-        realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
+        Promise.all([realPiano.load(ctx), !CLASSIC && trackIndex === 0 ? realStrings.load(ctx) : true]).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // piano (about 1 MB) and strings (about 250 KB, Series Night default only) load on the first tap; the first bar waits for them
         return true;
       } catch { playing = false; return false; }
     },
@@ -311,7 +318,7 @@ function createNightMusic() { // the cinematic engine, for series night
     },
     next() { if (playing) { playlist = true; barIndex = BARS_PER_TRACK; } }, // QA: jump to the end of the piece (it goes round again)
     tracks: () => TRACKS.map((t) => t.title),
-    state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, group: TRACKS[trackIndex].group, playlist, piano: realPiano.ready() }),
+    state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, group: TRACKS[trackIndex].group, playlist, piano: realPiano.ready(), strings: realStrings.ready() }),
   };
 }
 export { createNightMusic };
