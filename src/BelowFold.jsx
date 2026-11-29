@@ -8,6 +8,7 @@ import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
 import Showcase from "./components/Showcase.jsx";
+import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
 import FlowLine from "./components/FlowLine.jsx";
 import Garage from "./components/Garage.jsx";
@@ -29,6 +30,7 @@ export default function BelowFold({ onReady }) {
       {/* Interactive first (Paul 2026-10-17): the hero names the three commercial works, then the interactive works
           and the AI Lab come straight after; the business sections follow unchanged. Nothing removed or folded. */}
       <Showcase />
+      <SelectedWorks />
       <AiLabEntry />
       <TryIt />
       <DecisionMoment />
