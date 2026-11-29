@@ -394,6 +394,33 @@ export const PIECES = [
     caption: { zh: "Room 04 咖啡館門旁的另一組掛畫，描繪想像中的上海街巷。", en: "An imagined Shanghai lane in an alternate set of prints by the Room 04 café door." },
     made: { zh: "AI 參考愚園路的梧桐與紅磚老屋，畫出一間有玻璃店面和電子點單螢幕的當代咖啡館。", en: "AI used Yuyuan Road’s plane trees and brick houses as references and painted a contemporary café with a glass front and digital ordering screen." },
   },
+  {
+    id: "room01-taipei-xiangshan", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    roomHref: "/prototype/roomverse-3d/?print=taipei-xiangshan",
+    image: "assets/room01-taipei-xiangshan.webp", imageSmall: "assets/room01-taipei-xiangshan-mobile.webp", thumbnail: "assets/room01-taipei-xiangshan-thumb.webp",
+    title: { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
+    alt: { zh: "從象山的林間俯瞰雨後台北，台北 101 立在薄霧與城市燈光之間。", en: "Taipei 101 rises through evening mist and city lights, seen through the trees from Xiangshan." },
+    caption: { zh: "Room 01 沙發上方的新掛畫選項，與阿里山林鐵組成兩幅台灣風景。", en: "A new choice above the Room 01 sofa, paired with the Alishan railway painting as two views of Taiwan." },
+    made: { zh: "Paul 提出象山俯瞰台北 101；AI 繪製原創油彩與水粉質感的城市夜景。", en: "Paul proposed a view of Taipei 101 from Xiangshan; AI painted an original city scene in oil and gouache textures." },
+  },
+  {
+    id: "room04-shanghai-river-evening", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    roomHref: "/prototype/roomverse-3d/cafe/?gallery=d",
+    image: "assets/room04-shanghai-river-evening.webp", imageSmall: "assets/room04-shanghai-river-evening-mobile.webp", thumbnail: "assets/room04-shanghai-river-evening-thumb.webp",
+    title: { zh: "黃浦江傍晚", en: "Huangpu at Dusk" },
+    alt: { zh: "傍晚的黃浦江兩岸，外灘石造建築與浦東天際線隔著水霧相望。", en: "The Bund and Pudong skyline face each other across the hazy Huangpu River at dusk." },
+    caption: { zh: "Room 04 上海咖啡廳的新增掛畫組，以江面夜色延續紅磚與暖燈。", en: "A new Room 04 café print set linking the Shanghai river scene with the room's brick and warm light." },
+    made: { zh: "Paul 希望 Room 04 再有一幅上海畫作；AI 繪製原創黃浦江傍晚場景。", en: "Paul asked for another Shanghai work in Room 04; AI painted an original dusk view of the Huangpu." },
+  },
+  {
+    id: "room03-golden-gate-mist", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    roomHref: "/prototype/roomverse-3d/kitchen/",
+    image: "assets/room03-golden-gate-mist.webp", imageSmall: "assets/room03-golden-gate-mist-mobile.webp", thumbnail: "assets/room03-golden-gate-mist-thumb.webp",
+    title: { zh: "晨霧中的金門大橋", en: "Golden Gate at Dawn" },
+    alt: { zh: "從馬林海岬望向晨霧中的金門大橋，海岸草坡與柏樹圍住橋塔。", en: "Golden Gate Bridge emerges from morning fog beyond grasses and cypress on the Marin headland." },
+    caption: { zh: "Room 03 右側牆畫的新選項，延續灣區的光與海霧。", en: "A new right-wall choice in Room 03, continuing its Bay Area light and coastal fog." },
+    made: { zh: "AI 為 Room 03 繪製原創灣區晨霧景色，並輸出畫廊與房間版本。", en: "AI painted an original Bay Area morning fog scene and prepared gallery and room versions." },
+  },
 ];
 
 export function validatePieces(pieces) {

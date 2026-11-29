@@ -7,12 +7,12 @@ const COPY = {
     note: "這是一間受灣區 Eichler 住宅語彙啟發的想像房間，不是實際住宅或施工圖。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", robotLabel: "廚房小機器人：點我看要去哪個房間", robotLine: "我是廚房的小幫手。想去哪個房間？", doorLabel: "房間的門：點一下打開", doorLine: "這扇門通到其他房間。想去哪一間？", robotChoose: "看看其他房間", languageLabel: "切換語言", roomLabel: "Room 03 3D 房間", settingsLabel: "Room 03 設定",
     full: "全螢幕", exit: "退出", lang: "EN", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。",
-    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯與橡樹街畫", customLook: "目前搭配：自訂組合",
+    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
     swaps: {
       wallColor: ["主牆色", { mist: "霧藍", cream: "奶油白", sage: "鼠尾草綠", oat: "燕麥暖灰" }],
       floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土" }],
       rug: ["地毯", { "blue-stripe": "藍米條紋", jute: "粗麻原色", stripe: "低對比條紋", geometric: "柔和幾何" }],
-      "cable-car": ["右側牆的畫", { "cable-car": "舊金山電車", "fog-bridge": "霧中金門大橋", "marin-hills": "馬林海岬", "poster-sun": "山丘與太陽" }],
+      "cable-car": ["右側牆的畫", { "cable-car": "舊金山電車", "fog-bridge": "霧中金門大橋", "golden-gate-mist": "晨霧中的金門大橋", "marin-hills": "馬林海岬", "poster-sun": "山丘與太陽" }],
       "redwood-path": ["入口走廊的畫", { "redwood-path": "紅杉步道", "ferry-building": "渡輪大廈", "oak-street": "橡樹街", "poster-arch": "拱門海報", "poster-leaf": "葉片海報" }],
       wallpaper: ["右側牆壁紙", { "grasscloth-oat": "草織（燕麥）", "grasscloth-sage": "草織（鼠尾草綠）", "grasscloth-charcoal": "草織（炭灰）", none: "無（奶油牆）" }],
       "lamp-wall": ["窗邊燈上方的畫", { "fog-bridge": "霧中金門大橋", "ferry-building": "渡輪大廈", "moon-hills": "丘陵與月", "hills-sun": "丘陵與日", "botanical-window": "窗台花瓶", "blue-plate-lemons": "藍盤上的檸檬" }],
@@ -34,12 +34,12 @@ const COPY = {
     note: "An imagined room inspired by Bay Area Eichler architecture; it is not a real residence or construction plan.",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", otherRooms: "← Other rooms", otherRoomsLabel: "Go to another ROOMVERSE room", robotLabel: "Kitchen robot: tap to choose another room", robotLine: "I look after the kitchen. Where would you like to go?", doorLabel: "Room door: tap to open", doorLine: "This door leads to the other rooms. Where to?", robotChoose: "Explore other rooms", languageLabel: "Switch language", roomLabel: "Room 03 3D room", settingsLabel: "Room 03 settings",
     full: "Full screen", exit: "Exit", lang: "中", loading: "Preparing the room…", failed: "3D could not open on this device.",
-    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug and the oak-street print", customLook: "Current look: Custom mix",
+    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
     swaps: {
       wallColor: ["Main wall colour", { mist: "Mist blue", cream: "Warm cream", sage: "Sage green", oat: "Oat greige" }],
       floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete" }],
       rug: ["Rug", { "blue-stripe": "Blue and cream stripe", jute: "Natural jute", stripe: "Quiet stripe", geometric: "Soft geometry" }],
-      "cable-car": ["Painting, right wall", { "cable-car": "Cable car", "fog-bridge": "Golden Gate in fog", "marin-hills": "Marin headlands", "poster-sun": "Hills and sun" }],
+      "cable-car": ["Painting, right wall", { "cable-car": "Cable car", "fog-bridge": "Golden Gate in fog", "golden-gate-mist": "Golden Gate at dawn", "marin-hills": "Marin headlands", "poster-sun": "Hills and sun" }],
       "redwood-path": ["Painting, entry hall", { "redwood-path": "Redwood path", "ferry-building": "Ferry Building", "oak-street": "Oak street", "poster-arch": "Arch poster", "poster-leaf": "Leaf poster" }],
       wallpaper: ["Right-wall wallpaper", { "grasscloth-oat": "Grasscloth, oat", "grasscloth-sage": "Grasscloth, sage", "grasscloth-charcoal": "Grasscloth, charcoal", none: "None (cream wall)" }],
       "lamp-wall": ["Painting above the lamp", { "fog-bridge": "Golden Gate in fog", "ferry-building": "Ferry Building", "moon-hills": "Hills and moon", "hills-sun": "Hills and sun", "botanical-window": "Window-sill vase", "blue-plate-lemons": "Lemons on a Blue Plate" }],
@@ -70,7 +70,7 @@ function otherRoomsUrl() {
   return url.href;
 }
 
-const artChoice = { "cable-car": "cable-car", "redwood-path": "oak-street", "lamp-wall": "fog-bridge", yard: "auto", wallpaper: "grasscloth-oat" };
+const artChoice = { "cable-car": "golden-gate-mist", "redwood-path": "oak-street", "lamp-wall": "fog-bridge", yard: "auto", wallpaper: "grasscloth-oat" };
 const surfaceChoice = { wall: "mist", floor: "oak", rug: "blue-stripe" };
 const LOOK_PACKS = [
   // Paul 2026-11-04: the shuffle must be able to land back on the oak plank floor.
@@ -418,6 +418,7 @@ start({ stage: $("stage"), onReady: (instance) => {
   $("recordView").hidden = false;
   $("swaps").hidden = false;
   renderCopy();
+  room.setArtwork("cable-car", artChoice["cable-car"]);
   void room.setMood(mood);
 } }).catch((error) => {
   console.error(error);

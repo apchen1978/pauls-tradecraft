@@ -43,5 +43,5 @@ test("Room 04 loads the rainy lane as a third gallery set", async ({ page }) => 
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room04?.info().art.includes("room04-print-rain-lane-v2.webp"));
   expect(await page.evaluate(() => window.__room04.info().look.gallery)).toBe("c");
-  expect(await page.evaluate(() => window.__room04.lookGroups().gallery)).toEqual(["a", "b", "c"]);
+  expect(await page.evaluate(() => window.__room04.lookGroups().gallery)).toEqual(["a", "b", "c", "d"]);
 });

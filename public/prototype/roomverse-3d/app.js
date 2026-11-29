@@ -1292,6 +1292,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     inkmoon: { zh: "墨與金月", en: "Ink and gold moon" },
     "amber-fig": { zh: "夕光裡的無花果", en: "Figs in Amber Light" },
     "alishan-forest-train": { zh: "阿里山・林中列車", en: "Alishan Forest Train" },
+    "taipei-xiangshan": { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
@@ -3161,7 +3162,7 @@ let lanternMat = null;
   const fromUrl = new URLSearchParams(location.search);
   // The painting follows the mood once the visitor changes the feeling (the first view always shows the main painting); a picked or addressed painting wins.
   // Paul 2026-11-26: Room 01 opens as series night with the deep wine wall and the Alishan painting; that painting is the series-night default. The other feelings keep their own prints.
-  const DEFAULT_PRINT_BY_MOOD = { rain: "rain", family: "paper", tech: "moon", chic: "ridge", slow: "paper", golden: "ridge", tv: "alishan-forest-train" };
+  const DEFAULT_PRINT_BY_MOOD = { rain: "rain", family: "paper", tech: "moon", chic: "ridge", slow: "paper", golden: "taipei-xiangshan", tv: "alishan-forest-train" };
   let printWasChosen = Object.hasOwn(PRINTS, fromUrl.get("print") ?? "");
   let wallWasChosen = Object.hasOwn(WALLS, fromUrl.get("wall") ?? "");
   for (const k in CHOICES) { const v = fromUrl.get(k); if (v && Object.hasOwn(CHOICES[k], v)) state[k] = v; }
