@@ -77,6 +77,7 @@ export function createBayRecord() {
     return buffer;
   };
   const scheduleBar = () => {
+    if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
     const section = barIndex % FORM_BARS, local = section < 16 ? section : section - 8, chord = CHORDS[local % 4], t0 = nextTime, at = (i) => t0 + i * STEP + (i % 2 ? SWING * STEP : 0);
     // percussion from bar 2: a soft kick on one and three, a bossa-style rim figure, sixteenth shakers (the accent on the beat)
     if (local >= 2) {
