@@ -34,7 +34,7 @@ const BUND_NIGHT = [
 ];
 export const CAFE_ALLEY_BARS = 18; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
-  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: 18, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
+  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: 18, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
     bars: pass(ADAGIO, [ADAGIO[3], ADAGIO[0], ADAGIO[1], ADAGIO[2]], [
       copyBar(ADAGIO[1], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 79, 1]] }), // G13: B, D, then G
       copyBar(ADAGIO[2], { ending: true, tune: [[0, 76, 1], [1.5, 79, 1], [2.5, 72, 1.5]] }), // Cmaj9: E, G, and C held
@@ -76,9 +76,19 @@ const TRACKS = [
 ];
 
 export function createRoomSound() {
-  let ctx = null, master = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, crackle = null, seed = 7, nseed = 11, trackIndex = 0, rainNode = null, rainBuffer = null, playlist = false, onTrack = null, runId = 0, tempo = 0;
+  let ctx = null, master = null, warmBus = null, warmReverbBuffer = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, crackle = null, seed = 7, nseed = 11, trackIndex = 0, rainNode = null, rainBuffer = null, playlist = false, onTrack = null, runId = 0, tempo = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same melody every time, like a record
   const nrnd = () => (nseed = (nseed * 16807) % 2147483647) / 2147483647; // the noise has its own seed so it never shifts the melody
+  const outFor = (warm) => (warm && warmBus ? warmBus : master);
+  const makeWarmReverb = () => { // 1.0 s small warm room for Adagio only, using its own seed so rnd/nrnd never shift
+    let rseed = 29; const rrnd = () => (rseed = (rseed * 16807) % 2147483647) / 2147483647;
+    const length = Math.floor(ctx.sampleRate * 1.0), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch); let last = 0;
+      for (let i = 0; i < length; i++) { last = last * 0.65 + (rrnd() * 2 - 1) * 0.35; data[i] = last * Math.pow(1 - i / length, 2.8); }
+    }
+    return buffer;
+  };
   const noiseBuffer = (seconds, kind) => {
     const length = Math.floor(ctx.sampleRate * seconds), buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
     let last = 0;
@@ -88,7 +98,7 @@ export function createRoomSound() {
     }
     return buffer;
   };
-  const epiano = (time, midi, gain, length, filterHz) => { // the fallback if the piano samples cannot load: a soft electric piano: a sine, a quiet octave above and a fast decay, through a low-pass filter
+  const epiano = (time, midi, gain, length, filterHz, warm = false) => { // the fallback if the piano samples cannot load: a soft electric piano: a sine, a quiet octave above and a fast decay, through a low-pass filter
     const out = ctx.createGain(), filter = ctx.createBiquadFilter();
     filter.type = "lowpass"; filter.frequency.value = filterHz; filter.Q.value = 0.5;
     out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(gain, time + 0.012); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
@@ -97,15 +107,25 @@ export function createRoomSound() {
       osc.type = type; osc.frequency.value = hz(midi) * ratio; osc.detune.value = (rnd() - 0.5) * 8; g.gain.value = level;
       osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05);
     }
-    out.connect(filter); filter.connect(master); noteCount += 1;
+    out.connect(filter); filter.connect(outFor(warm)); noteCount += 1;
   };
-  const piano = (time, midi, gain, length, filterHz) => { if (realPiano.play(ctx, master, time, midi, gain * PIANO_K, length)) { noteCount += 1; return; } epiano(time, midi, gain, length, filterHz); }; // a real piano note, or the synth fallback
-  const bass = (time, midi, length, plucked = false) => {
-    if (!plucked) {
+  const piano = (time, midi, gain, length, filterHz, warm = false) => { if (realPiano.play(ctx, outFor(warm), time, midi, gain * PIANO_K, length)) { noteCount += 1; return; } epiano(time, midi, gain, length, filterHz, warm); }; // a real piano note, or the synth fallback
+  const bass = (time, midi, length, mode = false) => {
+    if (!mode) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = "sine"; osc.frequency.value = hz(midi);
       g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(0.34, time + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, time + length);
       osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + length + 0.05); noteCount += 1;
+      return;
+    }
+    if (mode === "warm") { // Adagio warm bass: gentle 2nd harmonic, softer attack, no pluck click
+      const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 420; low.Q.value = 0.6;
+      out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(0.3, time + 0.045); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.14, "triangle"]]) {
+        const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level;
+        osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05);
+      }
+      out.connect(low); low.connect(outFor(true)); noteCount += 1;
       return;
     }
     const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 480; low.Q.value = 0.8;
@@ -120,14 +140,14 @@ export function createRoomSound() {
     click.connect(cf); cf.connect(cg); cg.connect(master); click.start(time); click.stop(time + 0.03);
     out.connect(low); low.connect(master); noteCount += 1;
   };
-  const brush = (time, gain, polished = false) => {
+  const brush = (time, gain, polished = false, warm = false) => {
     const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), g = ctx.createGain();
     const heavy = polished && gain >= 0.05;
     const freq = polished ? (heavy ? 5800 : 4600) : 5200;
     const decay = polished ? (heavy ? 0.22 : 0.14) : 0.18;
     src.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); filter.type = "bandpass"; filter.frequency.value = freq; filter.Q.value = 0.7;
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-    src.connect(filter); filter.connect(g); g.connect(master); src.start(time); src.stop(time + decay + 0.12);
+    src.connect(filter); filter.connect(g); g.connect(outFor(warm)); src.start(time); src.stop(time + decay + 0.12);
   };
   const lead = (time, midi, gain, length, kind, polished = false, dyn = 1) => { // a clarinet-like reed (square and a little triangle, a soft low-pass, a late vibrato) or a muted-trumpet-like horn (a sawtooth whose filter opens on each note)
     const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter(), g = ctx.createGain(), vib = ctx.createOscillator(), vibDepth = ctx.createGain();
@@ -158,7 +178,7 @@ export function createRoomSound() {
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
   const writeBar = () => {
-    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC;
+    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC;
     const totalChoruses = track.bridge && !CLASSIC ? 6 : 4;
     const chorus = Math.floor(barIndex / track.bars.length) % totalChoruses; // 0 reed, 1 horn, 2 piano, 3 reed+horn; (48-bar default) 4 bridge, 5 finale
     const inBar = barIndex % track.bars.length;
@@ -175,11 +195,11 @@ export function createRoomSound() {
       if (track.kick) kick(t0, track.kick);
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
     } else {
-      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter)); // the strum, and a stab where the loop has one
-      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, false);
+      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, warm)); // the strum, and a stab where the loop has one
+      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, warm ? "warm" : false);
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
-      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost, polish);
+      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost, polish || warm, warm);
     }
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
@@ -198,10 +218,20 @@ export function createRoomSound() {
         if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, (chorus === 3 ? 0.04 : 0.055) * dyn, len, "trumpet", polish, dyn);
       }
     });
-    if (bar.ending && bar.tune) for (const [at, note, beats] of bar.tune) piano(t0 + at * beat + (at % 1 ? track.swing * beat : 0), note, 0.075, beats * beat, track.filter); // the cadence is written; it uses the same piano level as the sparse line
+    if (bar.ending && bar.tune) bar.tune.forEach(([at, note, beats], idx) => {
+      const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0;
+      const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1;
+      piano(t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro, note, 0.075 * dyn, beats * beat, track.filter, warm);
+    }); // the cadence is written; it uses the same piano level as the sparse line
     else {
-      let at = 0.5 + rnd() * 0.5; // a few sparse melody notes, in the gaps
-      while ((track.sparse !== false || chorus === 2) && at < 3.7) { const note = bar.melody[Math.floor(rnd() * bar.melody.length)]; piano(t0 + at * beat, note, 0.07, beat * (1.6 + rnd()), track.filter); at += 0.9 + rnd() * 1.6; }
+      let at = 0.5 + rnd() * 0.5, idx = 0; // a few sparse melody notes, in the gaps
+      while ((track.sparse !== false || chorus === 2) && at < 3.7) {
+        const note = bar.melody[Math.floor(rnd() * bar.melody.length)];
+        const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0; // deterministic +/-6 ms
+        const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1; // deterministic +/-10%
+        piano(t0 + at * beat + micro, note, 0.07 * dyn, beat * (1.6 + rnd()), track.filter, warm);
+        at += 0.9 + rnd() * 1.6; idx += 1;
+      }
     }
     barIndex += 1; nextTime += barLength;
   };
@@ -268,6 +298,13 @@ export function createRoomSound() {
       try {
         ctx ??= new AudioContextClass(); ctx.resume?.();
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(0.9 * (options.level ?? 1), ctx.currentTime + (options.fade ?? 1.2)); master.connect(ctx.destination);
+        warmBus = null;
+        if (!CLASSIC && ctx.createConvolver) {
+          warmBus = ctx.createGain(); warmBus.connect(master);
+          const room = ctx.createConvolver(), send = ctx.createGain();
+          warmReverbBuffer ??= makeWarmReverb(); room.buffer = warmReverbBuffer; send.gain.value = 0.12; // <= 15% send, small 1.0 s room for Adagio only
+          warmBus.connect(send); send.connect(room); room.connect(master);
+        }
         crackle = options.vinyl === false ? null : ctx.createBufferSource(); if (crackle) { crackle.buffer = noiseBuffer(3, "crackle"); crackle.loop = true; } // vinyl: false (Room 01 borrows this piece) leaves the record crackle out
         if (crackle) { const crackleFilter = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); crackleFilter.type = "highpass"; crackleFilter.frequency.value = 1400; crackleGain.gain.value = 0.126; // 0.55 x 0.7
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
