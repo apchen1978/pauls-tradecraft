@@ -1,15 +1,12 @@
 // Selected Works (Portfolio) data — bilingual (zh-Hant / en).
-// To replace any 16:9 placeholder with a real screenshot:
-// 1. Place the WebP image under `public/images/portfolio/<filename>.webp` (recommended 1280×720, 16:9).
-// 2. Set `coverSrc` to `"/images/portfolio/<filename>.webp"` on the corresponding item below.
+// Note for maintainers: to swap any cover image later, place a 16:9 WebP in `public/images/portfolio/`
+// and update `coverSrc` below. Never render placeholder badges or file paths on the live UI.
 
 export const selectedWorksContent = {
   zh: {
     eyebrow: "精選作品集 · Selected Works",
     headline: "從 3D 空間、AI 情報工作流到高張力互動原型",
     lead: "精選三個代表性專案，涵蓋即時 WebGL 商業展間、跨國 B2B 開發系統與網頁遊戲原型，展現技術實作與商業判斷的整合。",
-    placeholderBadge: "16:9 預覽佔位",
-    replaceHintLabel: "圖片替換路徑",
     hoverPreviewCta: "查看作品詳情",
     items: [
       {
@@ -21,8 +18,8 @@ export const selectedWorksContent = {
         description:
           "以 Three.js 建構的即時 WebGL 空間展演平台，整合動態光影烘培、材質細節與跨裝置流暢運鏡，讓訪客無需安裝即可在瀏覽器中步入沉浸式商業空間。",
         tags: ["Three.js", "WebGL", "即時光影"],
-        placeholderPath: "/images/portfolio/roomverse-3d-cover.webp",
-        coverSrc: null,
+        coverSrc: "/prototype/roomverse-3d/showcase-roomverse-3d-v5.webp?v=5",
+        coverAlt: "ROOMVERSE 3D 互動空間展間實景截圖",
         visualTheme: "roomverse",
         href: "#showcase",
         external: false,
@@ -37,8 +34,8 @@ export const selectedWorksContent = {
         description:
           "將 15 年國際業務開發判斷邏輯系統化，結合 AI 自動化情報蒐集、買家採購角色判讀與跨國供應鏈篩選，協助外銷團隊快速鎖定高契合度海外買家。",
         tags: ["AI Workflow", "跨國供應鏈", "買家情報"],
-        placeholderPath: "/images/portfolio/overseas-lead-discovery-cover.webp",
-        coverSrc: null,
+        coverSrc: "/images/portfolio/overseas-lead-discovery-cover.webp",
+        coverAlt: "海外 B2B 潛在客戶開發系統跨國貿易與買家情報主視覺",
         visualTheme: "lead",
         href: "https://apchen1978.github.io/overseas-lead-discovery-demo/",
         external: true,
@@ -53,8 +50,8 @@ export const selectedWorksContent = {
         description:
           "將音樂節拍判定與高速跑酷動態融為一體的瀏覽器遊戲原型，透過精準的輸入回饋、視覺節奏提示與高幀率渲染，驗證純網頁端的高張力互動體驗。",
         tags: ["Web Game", "節奏打擊", "高速跑酷"],
-        placeholderPath: "/images/portfolio/signal-rift-cover.webp",
-        coverSrc: null,
+        coverSrc: "/images/portfolio/signal-rift-cover.webp",
+        coverAlt: "SIGNAL//RIFT 節奏打擊與高速跑酷網頁遊戲主視覺",
         visualTheme: "signal",
         href: "#garage",
         external: false,
@@ -66,8 +63,6 @@ export const selectedWorksContent = {
     eyebrow: "Portfolio · Selected Works",
     headline: "From 3D Spaces and AI Trade Workflows to High-Tempo Prototypes",
     lead: "Three selected works spanning real-time WebGL showrooms, automated B2B buyer intelligence, and an interactive web game prototype.",
-    placeholderBadge: "16:9 Placeholder",
-    replaceHintLabel: "Image path",
     hoverPreviewCta: "Preview Work",
     items: [
       {
@@ -78,9 +73,9 @@ export const selectedWorksContent = {
         subtitle: "Interactive Three.js 3D commercial showroom with real-time lighting and seamless navigation",
         description:
           "A real-time WebGL spatial showcase built with Three.js, combining dynamic lighting, material detail, and responsive camera choreography right inside the browser.",
-        tags: ["Three.js", "WebGL", "Real-Time Lighting", "Responsive 3D"],
-        placeholderPath: "/images/portfolio/roomverse-3d-cover.webp",
-        coverSrc: null,
+        tags: ["Three.js", "WebGL", "Real-Time Lighting"],
+        coverSrc: "/prototype/roomverse-3d/showcase-roomverse-3d-v5.webp?v=5",
+        coverAlt: "ROOMVERSE interactive 3D showroom preview",
         visualTheme: "roomverse",
         href: "#showcase",
         external: false,
@@ -94,9 +89,9 @@ export const selectedWorksContent = {
         subtitle: "AI-automated cross-border supply chain & overseas buyer intelligence workflow",
         description:
           "Turns 15 years of international sales judgment into an AI-assisted pipeline for supplier mapping, buyer-role qualification, and cross-border lead prioritization.",
-        tags: ["AI Workflow", "Supply Chain", "Buyer Intel", "B2B Sales"],
-        placeholderPath: "/images/portfolio/overseas-lead-discovery-cover.webp",
-        coverSrc: null,
+        tags: ["AI Workflow", "Supply Chain", "Buyer Intel"],
+        coverSrc: "/images/portfolio/overseas-lead-discovery-cover.webp",
+        coverAlt: "Overseas Lead Discovery global trade & buyer intelligence artwork",
         visualTheme: "lead",
         href: "https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=en",
         external: true,
@@ -110,9 +105,9 @@ export const selectedWorksContent = {
         subtitle: "Web interactive game prototype fusing rhythm-action timing with high-speed parkour",
         description:
           "A browser-native game prototype pairing beat-synced action mechanics with high-speed parkour movement, responsive input feedback, and crisp visual cues.",
-        tags: ["Web Game", "Rhythm Action", "Parkour", "Prototype"],
-        placeholderPath: "/images/portfolio/signal-rift-cover.webp",
-        coverSrc: null,
+        tags: ["Web Game", "Rhythm Action", "Parkour"],
+        coverSrc: "/images/portfolio/signal-rift-cover.webp",
+        coverAlt: "SIGNAL//RIFT rhythm-parkour web game key art",
         visualTheme: "signal",
         href: "#garage",
         external: false,

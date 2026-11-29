@@ -1,64 +1,59 @@
-import { ArrowUpRight, Cube, GlobeHemisphereWest, GameController, ImageSquare } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { selectedWorksContent } from "../data/selectedWorks.js";
 import { openGarageThenScroll } from "../sectionLinks.js";
 
-const THEME_ICONS = {
-  roomverse: Cube,
-  lead: GlobeHemisphereWest,
-  signal: GameController,
-};
-
-function PlaceholderVisual({ item, badgeLabel, hoverLabel }) {
-  const Icon = THEME_ICONS[item.visualTheme] || ImageSquare;
-
+// Finished bespoke key-art cover for prototypes without a static photo (e.g., SIGNAL//RIFT).
+function KineticKeyArt({ item }) {
+  const bars = [26, 48, 72, 40, 88, 62, 96, 54, 78, 36, 66, 44, 84, 52, 30];
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#070B14] text-bone">
-      {/* Subtle 2030+ technical grid & Electric Cyan + Amber Gold ambient glow */}
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#060911] px-6 text-bone">
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-30 transition-transform duration-500 ease-out group-hover:scale-105"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.16) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
+            "linear-gradient(to right, rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.12) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
         }}
       />
       <div
         aria-hidden="true"
-        className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-cyan/20 blur-2xl transition-transform duration-500 ease-out group-hover:scale-125"
+        className="absolute -right-12 -top-12 h-52 w-52 rounded-full bg-cyan/20 blur-3xl transition-transform duration-500 ease-out group-hover:scale-125"
       />
       <div
         aria-hidden="true"
-        className="absolute -bottom-12 -left-10 h-40 w-40 rounded-full bg-amber/15 blur-2xl"
+        className="absolute -bottom-14 -left-10 h-44 w-44 rounded-full bg-amber/18 blur-3xl"
       />
 
-      {/* Center emblem */}
-      <div className="relative flex h-full flex-col items-center justify-center px-4 text-center transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-        <div className="flex size-12 items-center justify-center rounded-card border border-cyan/40 bg-[#0E131F]/80 text-cyan shadow-[0_0_24px_-4px_rgba(56,189,248,0.45)] backdrop-blur-md">
-          <Icon size={24} weight="duotone" aria-hidden="true" />
+      {/* Kinetic rhythm-waveform key art */}
+      <div className="relative z-10 flex flex-col items-center text-center transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+        <div className="mb-4 flex h-12 items-end gap-1.5" aria-hidden="true">
+          {bars.map((h, i) => (
+            <span
+              key={i}
+              className="w-1.5 rounded-full"
+              style={{
+                height: `${h}%`,
+                background:
+                  i % 4 === 0
+                    ? "linear-gradient(180deg, #FBBF24 0%, rgba(245,158,11,0.25) 100%)"
+                    : "linear-gradient(180deg, #38BDF8 0%, rgba(56,189,248,0.2) 100%)",
+              }}
+            />
+          ))}
         </div>
-        <span className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ondark">
-          {item.category}
+        <span className="font-mono text-2xl font-bold tracking-[0.18em] text-white drop-shadow-[0_2px_16px_rgba(56,189,248,0.4)] md:text-3xl">
+          {item.title}
+        </span>
+        <span className="mt-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan/85">
+          RHYTHM · PARKOUR · WEBGL PROTOTYPE
         </span>
       </div>
 
-      {/* Top-left 16:9 placeholder badge */}
-      <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-pill border border-cyan/35 bg-[#07090E]/85 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-cyan backdrop-blur-md">
-        <ImageSquare size={12} weight="bold" aria-hidden="true" />
-        {badgeLabel}
-      </span>
-
-      {/* Top-right index */}
       <span className="pointer-events-none absolute right-3 top-3 font-mono text-xs font-semibold text-gold">
         //{item.index}
       </span>
-
-      {/* Hover preview bar */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between bg-gradient-to-t from-[#07090E] via-[#07090E]/85 to-transparent px-4 pb-3 pt-8 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-        <span className="font-mono text-xs font-semibold text-cyan">{hoverLabel}</span>
-        <ArrowUpRight size={14} weight="bold" className="text-cyan" aria-hidden="true" />
-      </div>
     </div>
   );
 }
@@ -113,7 +108,7 @@ export default function SelectedWorks() {
                     isFeatured ? "lg:grid lg:grid-cols-12" : ""
                   }`}
                 >
-                  {/* 16:9 Media Frame */}
+                  {/* 16:9 Real Media / Key-Art Frame */}
                   <a
                     href={item.href}
                     {...linkProps}
@@ -123,20 +118,31 @@ export default function SelectedWorks() {
                     }`}
                   >
                     {item.coverSrc ? (
-                      <img
-                        src={item.coverSrc}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
+                      <>
+                        <img
+                          src={item.coverSrc}
+                          alt={item.coverAlt || item.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07090E]/75 via-transparent to-[#07090E]/20"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-3 rounded-pill border border-white/15 bg-[#07090E]/75 px-2.5 py-0.5 font-mono text-xs font-semibold text-gold backdrop-blur-md">
+                          //{item.index}
+                        </span>
+                      </>
                     ) : (
-                      <PlaceholderVisual
-                        item={item}
-                        badgeLabel={content.placeholderBadge}
-                        hoverLabel={content.hoverPreviewCta}
-                      />
+                      <KineticKeyArt item={item} />
                     )}
+
+                    {/* Subtle hover preview bar */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between bg-gradient-to-t from-[#07090E] via-[#07090E]/85 to-transparent px-4 pb-3 pt-8 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      <span className="font-mono text-xs font-semibold text-cyan">{content.hoverPreviewCta}</span>
+                      <ArrowUpRight size={14} weight="bold" className="text-cyan" aria-hidden="true" />
+                    </div>
                   </a>
 
                   {/* Card Body */}
@@ -176,18 +182,8 @@ export default function SelectedWorks() {
                       </ul>
                     </div>
 
-                    {/* Footer: Image Replacement Path + CTA */}
-                    <div className="mt-auto pt-5">
-                      {!item.coverSrc && (
-                        <div className="mb-3 rounded-field border border-dashed border-white/15 bg-[#07090E]/70 px-3 py-2 font-mono text-[11px] leading-snug text-moss">
-                          <span className="block text-[10px] font-semibold uppercase tracking-wider text-cyan/80">
-                            {content.replaceHintLabel}
-                          </span>
-                          <span className="block truncate whitespace-nowrap" title={item.placeholderPath}>
-                            {item.placeholderPath}
-                          </span>
-                        </div>
-                      )}
+                    {/* Clean CTA Footer */}
+                    <div className="mt-auto pt-6">
                       <div className="border-t border-white/10 pt-4">
                         <a
                           href={item.href}
