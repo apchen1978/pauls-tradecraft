@@ -274,11 +274,11 @@ export function createRoomRecord() {
     const comp = ending && section === FORM_BARS - 1 ? [50, 53, 57, 62] : chord.comp; // the last bar is a plain D minor
     comp.forEach((midi, i) => piano(at(0) + i * 0.028 + jitter(5), midi, vary(0.075), STEP * (ending ? 14 : 9), -0.15 + i * 0.1));
     if (!ending && !pull) for (const [i, gain, length] of [[6, 0.04, 2], [10, 0.045, 3]]) chord.comp.slice(1).forEach((midi, k) => piano(at(i) + k * 0.02, midi, vary(gain), STEP * length, 0.1 - k * 0.08));
-    if (!CLASSIC && !ending && local >= 2) chord.comp.forEach((midi, k) => keys(at(0) + k * 0.03 + jitter(5), midi, vary(0.03), STEP * 9, 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
+    if (!CLASSIC && !ending && section >= 2) chord.comp.forEach((midi, k) => keys(at(0) + k * 0.03 + jitter(5), midi, vary(0.03), STEP * 9, 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
     // the melody, a little behind the beat: absent for the first two bars of each sixteen, then phrase A, phrase B, then A again; the last two bars cadence on D
     if (ending) { const line = section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]; for (const [i, midi, length] of line) { if (CLASSIC) piano(at(i) + 0.014 + jitter(8), midi, vary(0.09), STEP * (length + 1), 0.2); else lead(at(i) + 0.03 + jitter(6), midi, vary(0.09), STEP * (length + 1), 0.2, false); } } // the last two bars land on D, in the chosen voice
     else if (local >= 2 && CLASSIC) { const phrase = local >= 8 && local <= 11 ? MELODY_B : MELODY_A; for (const [i, midi, length] of phrase[local % 4]) piano(at(i) + 0.014 + jitter(8), midi, vary(0.09), STEP * (length + 1), 0.2); }
-    else if (local >= 2) {
+    else if (!CLASSIC && section >= 2) {
       // The organ (or the chosen voice) tells the story above; before bar 8 the room is alone with a faint hint, and a light sustained layer of the chord glues the melody to the harmony.
       SECTION_NOW = section;
       const second = section >= 16, strength = STRENGTH[section] ?? 0.8, lag = 0.032 + 0.012 * Math.sin(barIndex * 0.7);
