@@ -31,7 +31,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#toc a[href='#c17']")).toHaveCount(0);
       await expect(page.locator("#main .chapter[id^='c']")).toHaveCount(NAV_CHAPTERS.filter(({ id }) => /^c\d+$/.test(id)).length);
       await expect(page.locator("#c16").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c17");
-      await expect(page.locator("#c17").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("latest");
+      await expect(page.locator("#c17").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c18");
 
       const rowNames = copy.rows.map(({ tool }) => tool);
       await expect(page.locator("#registry-rows .registry-toggle")).toHaveText(rowNames);
