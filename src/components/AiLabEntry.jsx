@@ -17,25 +17,25 @@ export default function AiLabEntry() {
 
   return (
     <section id="ai-lab" aria-labelledby="ai-lab-heading" className="ai-lab-highlight scroll-mt-24 border-b border-line text-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
-        <div className="ai-lab-panel hairline-gradient grid items-center gap-8 rounded-card border p-5 md:gap-10 md:p-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:p-12">
+      <div className="mx-auto max-w-7xl px-5 py-12 md:px-6 md:py-16">
+        <div className="ai-lab-panel hairline-gradient grid items-center gap-6 rounded-card border p-5 md:gap-8 md:p-7 lg:grid-cols-[0.86fr_1.14fr] lg:gap-9 lg:p-9">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan md:text-sm">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-cyan" />
               {a.kicker}
             </p>
-            <h2 id="ai-lab-heading" className="headline-metallic mt-5 max-w-[13ch] text-[2.4rem] font-semibold leading-[1.12] tracking-[-0.035em] md:text-[3.4rem]">
+            <h2 id="ai-lab-heading" className="headline-metallic mt-3.5 max-w-[14ch] text-[2rem] font-semibold leading-[1.14] tracking-[-0.03em] md:text-[2.75rem]">
               {a.title}
             </h2>
-            <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-ondark md:text-lg">{a.lead}</p>
+            <p className="mt-3.5 max-w-[52ch] text-base leading-relaxed text-ondark md:text-[1.0625rem]">{a.lead}</p>
             <a
               href={`/ai-lab/?lang=${lang}`}
-              className="btn-gold-tech group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:scale-[0.98]"
+              className="btn-gold-tech group mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:scale-[0.98]"
             >
               <span>{a.cta}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <nav aria-label={a.creativeWorkLabel} className="mt-5 flex flex-wrap gap-2">
+            <nav aria-label={a.creativeWorkLabel} className="mt-4 flex flex-wrap gap-2">
               <a href={`/gallery/?lang=${lang}`} className="rounded-full border border-cyan/35 bg-cyan/10 px-3.5 py-1.5 font-mono text-xs font-medium text-cyan transition-colors hover:border-cyan/60 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
                 {a.galleryLink}
               </a>

@@ -16,32 +16,32 @@ export default function Capabilities() {
   const engagement = t.capabilities.engagement;
   return (
     <section id="capabilities" className="scroll-mt-24 border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-36">
-        <div className="max-w-2xl">
+      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-20">
+        <div className="max-w-[66ch]">
           <p className="eyebrow">{t.capabilities.eyebrow}</p>
-          <h2 className="mt-6 text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">{t.capabilities.headline}</h2>
-          <p className="mt-4 text-base leading-relaxed text-moss">{t.capabilities.tagline}</p>
+          <h2 className="headline-metallic mt-4 text-[1.85rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.capabilities.headline}</h2>
+          <p className="mt-3 text-base leading-relaxed text-ondark">{t.capabilities.tagline}</p>
         </div>
 
-        <div className="glass-card hairline-gradient mt-12 rounded-card px-6 py-8 text-bone md:px-8 md:py-10">
+        <div className="glass-card hairline-gradient mt-8 rounded-card px-5 py-6 text-bone md:px-7 md:py-8">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan">{engagement.eyebrow}</p>
-          <h3 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{engagement.title}</h3>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ondark">{engagement.summary}</p>
+          <h3 className="mt-2.5 max-w-[60ch] text-xl font-semibold leading-tight tracking-tight md:text-2xl">{engagement.title}</h3>
+          <p className="mt-3 max-w-[66ch] text-sm leading-relaxed text-ondark md:text-base">{engagement.summary}</p>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
             {engagement.offers.map((offer, index) => (
-              <article key={offer.title} className="rounded-card border border-white/10 bg-[#07090E]/60 p-5 backdrop-blur-md transition-colors hover:border-cyan/35 md:p-6">
+              <article key={offer.title} className="rounded-card border border-white/10 bg-[#07090E]/60 p-4 backdrop-blur-md transition-colors hover:border-cyan/35 md:p-5">
                 <p className="font-mono text-xs font-semibold text-amber">//{String(index + 1).padStart(2, "0")}</p>
-                <h4 className="mt-2.5 text-lg font-medium tracking-[-0.02em] text-bone">{offer.title}</h4>
-                <p className="mt-3 text-sm font-semibold leading-relaxed text-ondark">{offer.question}</p>
-                <p className="mt-4 font-mono text-xs font-medium text-ondark-meta">{offer.proof}</p>
+                <h4 className="mt-2 text-base font-semibold tracking-[-0.02em] text-bone md:text-lg">{offer.title}</h4>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-ondark">{offer.question}</p>
+                <p className="mt-3 font-mono text-xs font-medium text-ondark-meta">{offer.proof}</p>
               </article>
             ))}
           </div>
 
           <a
             href="#deal-readiness"
-            className="btn-gold-tech mt-7 inline-flex items-center justify-center gap-2 rounded-field bg-gold px-7 py-3 text-sm font-semibold text-pine transition-all hover:brightness-110 active:scale-[0.98]"
+            className="btn-gold-tech mt-6 inline-flex items-center justify-center gap-2 rounded-field bg-gold px-6 py-2.5 text-sm font-semibold text-pine transition-all hover:brightness-110 active:scale-[0.98]"
           >
             {engagement.cta}
             <ArrowUpRight size={16} weight="bold" aria-hidden="true" />

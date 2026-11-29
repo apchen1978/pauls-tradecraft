@@ -121,19 +121,19 @@ export default function Garage() {
 
   return (
     <section id="garage" aria-labelledby="garage-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 py-12 md:px-6 md:py-20">
         <p className="inline-block rounded-pill border border-cyan/40 bg-cyan/15 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.06em] text-cyan md:text-sm">{g.eyebrow}</p>
-        <h2 id="garage-heading" className="mt-6 max-w-[12ch] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[4rem]">
+        <h2 id="garage-heading" className="headline-metallic mt-4 max-w-[14ch] text-[2rem] font-semibold leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
-        <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
+        <p className="mt-3.5 max-w-[60ch] text-base leading-relaxed text-ondark">{g.intro}</p>
 
         {/* Light-tech toys stay in their own group, and that group is the first row. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
         {branches.map((branch) => (
-          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-10 md:mt-14">
+          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-8 md:mt-10">
             <h3 className="inline-block rounded-pill border border-white/15 bg-white/[0.05] px-4 py-1.5 font-mono text-sm font-semibold text-ink">{branch.label}</h3>
-            {branch.note ? <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
-            <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-7">
+            {branch.note ? <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-ondark md:text-base">{branch.note}</p> : null}
+            <ol className="mt-5 grid gap-5 md:grid-cols-3">
               {branch.items.map((item, index) => (
                 <li key={item.href} className="flex">
                   <Card item={item} g={g} index={index} titleAs="h4" />

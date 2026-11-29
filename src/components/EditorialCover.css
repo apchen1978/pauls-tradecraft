@@ -3,7 +3,11 @@
   width: 100%;
   padding: 6%;
   color: var(--color-ink);
-  background: var(--color-bone);
+  background:
+    radial-gradient(28rem 18rem at 92% 8%, rgba(56, 189, 248, 0.14), transparent 65%),
+    radial-gradient(24rem 16rem at 8% 92%, rgba(245, 158, 11, 0.12), transparent 65%),
+    linear-gradient(155deg, #101726 0%, #07090E 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 .editorial-cover__brand {
   display: flex;
@@ -35,10 +39,22 @@
   line-height: 1.5;
   text-wrap: balance;
 }
-.editorial-cover--decision { background: var(--color-pine); color: var(--color-bone); }
+.editorial-cover--decision {
+  background:
+    radial-gradient(26rem 18rem at 88% 12%, rgba(245, 158, 11, 0.14), transparent 65%),
+    linear-gradient(155deg, #0D1422 0%, #07090E 100%);
+  color: var(--color-bone);
+}
 .editorial-cover--decision .editorial-cover__brand span { background: var(--color-gold); }
 .editorial-cover--decision .editorial-cover__name { color: var(--color-gold); }
-.editorial-cover__slip { padding: 10%; background: var(--color-bone); color: var(--color-ink); }
+.editorial-cover__slip {
+  padding: 10%;
+  background: rgba(19, 27, 46, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 0.5rem;
+  color: var(--color-ink);
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.75);
+}
 .editorial-cover__payment {
   margin: 0;
   padding-bottom: 12%;
@@ -66,11 +82,11 @@
 .editorial-cover__bridge > .editorial-cover__disclosure:first-child { margin: 0 0 0.75rem; }
 .editorial-cover__cost { display: grid; grid-template-columns: 46% 54%; align-items: center; min-height: 2.25rem; }
 .editorial-cover__cost > span { padding-right: 0.4rem; font-size: clamp(13px, 2.4cqw, 18px); line-height: 1.4; }
-.editorial-cover__bar { height: clamp(24px, 5cqw, 40px); background: var(--color-ink); }
+.editorial-cover__bar { height: clamp(24px, 5cqw, 40px); border-radius: 3px; background: var(--color-cyan); }
 .editorial-cover__bar--1 { width: 38%; background: var(--color-amber); }
 .editorial-cover__bar--2 { width: 20%; margin-left: 38%; background: var(--color-gold); }
-.editorial-cover__bar--3 { width: 18%; margin-left: 58%; background: var(--color-line); }
-.editorial-cover__bar--4 { width: 24%; margin-left: 76%; }
+.editorial-cover__bar--3 { width: 18%; margin-left: 58%; background: #64748B; }
+.editorial-cover__bar--4 { width: 24%; margin-left: 76%; background: var(--color-cyan); }
 .editorial-cover__pet { display: grid; grid-template-columns: 48% 52%; align-items: center; padding-top: 4%; }
 .editorial-cover__mg { margin: 0; font-size: clamp(60px, 23cqw, 190px); font-weight: 750; line-height: 0.95; letter-spacing: -0.04em; }
 .editorial-cover__mg span { color: var(--color-amber); }

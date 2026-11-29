@@ -74,48 +74,38 @@ export default function SelectedWorks() {
       aria-labelledby="selected-works-heading"
       className="relative scroll-mt-24 border-b border-line bg-bone text-ink"
     >
-      <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-24">
-        <div className="max-w-3xl">
+      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
+        <div className="max-w-[66ch]">
           <p className="eyebrow font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan">
             {content.eyebrow}
           </p>
           <h2
             id="selected-works-heading"
-            className="headline-metallic mt-3 text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.03em] md:text-[2.5rem]"
+            className="headline-metallic mt-2.5 text-[1.65rem] font-semibold leading-[1.18] tracking-[-0.03em] md:text-[2.25rem]"
           >
             {content.headline}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-moss md:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-ondark md:text-base">
             {content.lead}
           </p>
         </div>
 
-        {/* Asymmetric 2030+ Bento Grid: Item 01 spans full width as horizontal flagship Bento tile; Items 02 & 03 sit side-by-side */}
-        <ul className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
-          {content.items.map((item, idx) => {
-            const isFeatured = idx === 0;
+        {/* Disciplined equal-height 3-column commercial grid: all 3 flagship works scannable in one desktop screen */}
+        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {content.items.map((item) => {
             const linkProps = item.external
               ? { target: "_blank", rel: "noopener noreferrer" }
               : { onClick: () => handleLinkClick(item.href) };
 
             return (
-              <li
-                key={item.id}
-                className={`flex ${isFeatured ? "lg:col-span-12" : "lg:col-span-6"}`}
-              >
-                <article
-                  className={`glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(56,189,248,0.22)] ${
-                    isFeatured ? "lg:grid lg:grid-cols-12" : ""
-                  }`}
-                >
+              <li key={item.id} className="flex">
+                <article className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]">
                   {/* 16:9 Real Media / Key-Art Frame */}
                   <a
                     href={item.href}
                     {...linkProps}
                     aria-label={`${item.title} — ${item.cta}`}
-                    className={`relative block aspect-video w-full overflow-hidden border-b border-white/10 bg-[#070B14] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan ${
-                      isFeatured ? "lg:col-span-7 lg:h-full lg:border-b-0 lg:border-r lg:border-white/10" : ""
-                    }`}
+                    className="relative block aspect-video w-full overflow-hidden border-b border-white/10 bg-[#070B14] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan"
                   >
                     {item.coverSrc ? (
                       <>
@@ -146,7 +136,7 @@ export default function SelectedWorks() {
                   </a>
 
                   {/* Card Body */}
-                  <div className={`flex flex-1 flex-col p-5 md:p-7 ${isFeatured ? "lg:col-span-5 lg:justify-between" : ""}`}>
+                  <div className="flex flex-1 flex-col p-5">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-amber">
@@ -157,20 +147,20 @@ export default function SelectedWorks() {
                         </span>
                       </div>
 
-                      <h3 className="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.02em] text-ink md:text-2xl">
+                      <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-ink md:text-[1.2rem]">
                         {item.title}
                       </h3>
 
-                      <p className="mt-1.5 text-sm font-medium leading-snug text-cyan">
+                      <p className="mt-1 text-sm font-medium leading-snug text-cyan">
                         {item.subtitle}
                       </p>
 
-                      <p className="mt-3 text-sm leading-relaxed text-moss">
+                      <p className="mt-2.5 text-sm leading-relaxed text-ondark">
                         {item.description}
                       </p>
 
                       {/* Tags */}
-                      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tags">
+                      <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Tags">
                         {item.tags.map((tag) => (
                           <li
                             key={tag}
@@ -183,8 +173,8 @@ export default function SelectedWorks() {
                     </div>
 
                     {/* Clean CTA Footer */}
-                    <div className="mt-auto pt-6">
-                      <div className="border-t border-white/10 pt-4">
+                    <div className="mt-auto pt-4">
+                      <div className="border-t border-white/10 pt-3.5">
                         <a
                           href={item.href}
                           {...linkProps}

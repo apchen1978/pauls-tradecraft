@@ -262,8 +262,8 @@ th {
     left: 1rem;
     top: -4rem;
     z-index: 100;
-    background: var(--color-forest);
-    color: var(--color-bone);
+    background: var(--color-cyan);
+    color: var(--color-obsidian);
     padding: 0.6rem 1.1rem;
     border-radius: 0 0 var(--radius-card) var(--radius-card);
     font-size: 0.875rem;
@@ -315,6 +315,10 @@ html.lenis.lenis-smooth {
 :is(a, button).bg-forest {
   background-color: var(--color-cyan);
   color: var(--color-obsidian);
+}
+:is(a, button).bg-ink :is(.text-amber, .text-ondark, .text-ondark-meta, .text-moss),
+:is(a, button).bg-forest :is(.text-amber, .text-ondark, .text-ondark-meta, .text-moss) {
+  color: #0B1220;
 }
 :is(a, button).bg-ink:hover,
 :is(a, button).bg-forest:hover {

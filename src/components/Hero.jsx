@@ -66,16 +66,16 @@ export default function Hero() {
         <div className="absolute right-[15%] top-[10%] h-[18rem] w-[18rem] rounded-full bg-amber/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl gap-6 px-4 pb-4 pt-6 md:gap-12 md:px-6 md:pb-20 md:pt-20 lg:gap-14 lg:pb-24 lg:pt-24">
+      <div className="relative mx-auto grid max-w-7xl gap-4 px-4 pb-3 pt-4 md:gap-8 md:px-6 md:pb-12 md:pt-12 lg:gap-9 lg:pb-14 lg:pt-14">
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }} className="relative z-10 min-w-0 max-w-2xl md:max-w-[54%]">
           <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan md:text-sm">
             <span aria-hidden className="hero-gem size-2 rounded-full bg-cyan" />
             {h.kicker}
           </motion.p>
-          <motion.h1 variants={fadeUp} className={`headline-metallic mt-3 max-w-2xl font-semibold tracking-[-0.04em] md:mt-5 ${headlineClass}`}>
+          <motion.h1 variants={fadeUp} className={`headline-metallic mt-2.5 max-w-2xl font-semibold tracking-[-0.04em] md:mt-4 ${headlineClass}`}>
             <Clauses text={h.headline} always />
           </motion.h1>
-          <motion.p variants={fadeUp} className="mt-4 max-w-[44ch] text-base leading-[1.65] text-ondark md:mt-6 md:text-lg">
+          <motion.p variants={fadeUp} className="mt-3 max-w-[58ch] text-base leading-[1.6] text-ondark md:mt-4 md:text-[1.0625rem]">
             <Clauses text={h.sub} />
           </motion.p>
           <motion.p variants={fadeUp} className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</motion.p>
@@ -88,14 +88,14 @@ export default function Hero() {
             <span>{h.ctaPrimary}</span>
             <ArrowUpRight size={20} weight="bold" aria-hidden="true" />
           </motion.a>
-          <motion.ul variants={fadeUp} className="mt-5 hidden flex-wrap gap-x-6 gap-y-1.5 text-sm leading-[1.55] text-moss md:flex">
+          <motion.ul variants={fadeUp} className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
             {h.credentials.map((c) => (
               <li key={c.value} className="whitespace-nowrap">
                 <span className="font-mono font-semibold text-cyan">{c.value}</span> {c.label}
               </li>
             ))}
           </motion.ul>
-          <motion.div variants={fadeUp} className="mt-8 hidden flex-wrap items-center gap-4 md:flex">
+          <motion.div variants={fadeUp} className="mt-6 hidden flex-wrap items-center gap-3.5 md:flex">
             <a
               href="#showcase"
               className="btn-primary-tech rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
