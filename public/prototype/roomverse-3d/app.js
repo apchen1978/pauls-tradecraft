@@ -4331,7 +4331,8 @@ let lanternMat = null;
       const z = p.z + side.z * u + bin.z * (v + fold(f));
       positions.push(x, y, z);
       uvs.push(f, t * 4);
-      colors.push(tone, tone, tone);
+      const shade = tone * THREE.MathUtils.clamp(1 + fold(f) * 5, .78, 1.16); // ridges lighter, troughs darker
+      colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
       const t = i / along;
@@ -4353,7 +4354,9 @@ let lanternMat = null;
         side: rotSide, bin: rotBin,
         fold: (f) => Math.sin(t * Math.PI * 5.2) * Math.sin(f * Math.PI) * .028
           + Math.sin(t * Math.PI * 2.3 + .6) * .008
-          + Math.sin(f * Math.PI * 3 + t * 6) * .004,
+          + Math.sin(f * Math.PI * 3 + t * 6) * .004
+          + Math.sin(f * Math.PI * 2.6 + t * 3.1 + .5) * .016 * (.35 + .65 * Math.abs(t * 2 - 1))
+          + Math.sin(f * Math.PI * 5.4 - t * 7.3) * .004 * Math.abs(t * 2 - 1),
       };
       const inner = w / 2 - bevel;          // 前後緣的平面寬度
       for (let j = 0; j < cols; j++) {       // 前緣（外側）
@@ -4469,7 +4472,7 @@ let lanternMat = null;
         // 180 × 30 cm、厚 1 cm；兩條尾巴 85 cm 與 75 cm，兩端各有 8 cm 流蘇。
         const scarfWidth = .30, scarfThick = .01;
         const line = scarfCenterline();
-        const scarf = standPart(knitScarf(line, scarfWidth, scarfThick, 48, 3), standScarfMat, "hall-stand-scarf", pivot);
+        const scarf = standPart(knitScarf(line, scarfWidth, scarfThick, 48, 10), standScarfMat, "hall-stand-scarf", pivot);
         scarf.castShadow = true;
         const fringe = standPart(scarfFringeGeometry(line, scarfWidth, scarfThick), fringeMat, "hall-stand-scarf-fringe", pivot);
         fringe.castShadow = false;
