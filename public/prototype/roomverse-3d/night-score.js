@@ -6,6 +6,7 @@ const realPiano = createPiano(), PIANO_K = 2.4; // PIANO_K scales the old synth 
 const realStrings = createStrings(), STRINGS_K = 1.0; // STRINGS_K levels the sampled strings against the synthesised STRING_LEAD they replace
 const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 16; // a piece is sixteen bars
+export const SERIES_NIGHT_BARS = CLASSIC ? 16 : 28; // one pass of 追劇夜 (16 bars in ?take=classic, 28 bars with the relative-major bridge and finale)
 const TRACKS = [
   // Series night: "bass" is a deep pedal and a low pulse under the bar; "chord" feeds the rising ostinato and the string pad.
   // Paul 2026-11-22: series night was too gentle and its bright piano ostinato with the vibraphone sounded like temple bells. It is now an EPIC piece in D minor, 84 beats a minute: a slow build from a lone low
@@ -13,8 +14,11 @@ const TRACKS = [
   // then a fall back to the opening. No vibraphone, no bell tones. `level` is the loudness of each bar (the dynamics).
   // v36 (DSH 2026-11-24): only TRACKS[1] bars 6-15 right hand was rewritten; chords, bass, drums, tempo and form
   // are untouched, so an A/B against v35 isolates the melody.
-  { title: "追劇夜", group: "night", style: "epic", bpm: 84, swing: 0, send: 0.62,
-    level: [0.4, 0.46, 0.52, 0.6, 0.6, 0.7, 0.8, 0.95, 1.4, 1.45, 1.5, 1.6, 1.25, 1.0, 0.75, 0.55],
+  { title: "追劇夜", group: "night", style: "epic", bpm: 84, swing: 0, formBars: SERIES_NIGHT_BARS, send: 0.62,
+    level: [
+      0.4, 0.46, 0.52, 0.6, 0.6, 0.7, 0.8, 0.95, 1.4, 1.45, 1.5, 1.6, 1.25, 1.0, 0.75, 0.55,
+      ...(CLASSIC ? [] : [0.5, 0.5, 0.6, 0.7, 0.9, 1.1, 1.3, 1.45, 1.6, 1.5, 1.0, 0.6]),
+    ],
     bars: [
       { bass: 38, chord: [50, 53, 57, 61], tune: [[0, 69, 2], [2, 74, 2]] },                          // Dm(maj7): the lone, rising A to D
       { bass: 34, chord: [53, 57, 62, 65], tune: [[0, 73, 1.5], [1.5, 74, 0.5], [2, 77, 2]] },        // Bbmaj7: C# leaning in, up to F
@@ -32,6 +36,23 @@ const TRACKS = [
       { bass: 34, chord: [53, 57, 62, 65], tune: [[0, 82, 2], [2, 79, 2]] },                          // Bb
       { bass: 40, chord: [52, 55, 58, 62], tune: [[0, 76, 2], [2, 79, 2]] },                          // Em7b5: suspended, unresolved
       { bass: 45, chord: [55, 57, 61, 65], tune: [[0, 73, 3], [3, 69, 1]] },                          // A7: back to the opening
+      ...(CLASSIC ? [] : [
+        // 16-19: relative-major bridge (quiet breath, drums and brass out)
+        { bass: 41, chord: [53, 57, 60, 64], tune: [[0, 72, 2], [2, 77, 2]] },                        // Fmaj7: the opening fourth lifted to F (C to F)
+        { bass: 40, chord: [52, 55, 60, 64], tune: [[0, 76, 2], [2, 72, 2]] },                        // C/E: E down to C, settling
+        { bass: 43, chord: [55, 58, 62, 65], tune: [[0, 74, 2], [2, 70, 1], [3, 69, 1]] },            // Gm9: D, Bb, leaning onto the 9th A
+        { bass: 45, chord: [57, 62, 64, 67], tune: [[0, 74, 2.5], [2.5, 76, 1.5]] },                  // A7sus4: D to E, held open
+        // 20-23: second build into the ii-V tension peak
+        { bass: 34, chord: [53, 57, 62, 65], tune: [[0, 77, 2], [2, 81, 2]] },                        // Bbmaj7: F rising to A
+        { bass: 43, chord: [55, 58, 62, 65], tune: [[0, 82, 2], [2, 79, 1], [3, 77, 1]] },            // Gm7: Bb, G, F
+        { bass: 40, chord: [52, 55, 58, 62], tune: [[0, 79, 1.5], [1.5, 81, 0.5], [2, 82, 2]] },      // Em7b5: G, A, climbing to Bb
+        { bass: 45, chord: [55, 57, 61, 65], tune: [[0, 82, 2.5], [2.5, 81, 1.5]] },                  // A7(b9): Bb tension peak to A (timpani roll, noise swell)
+        // 24-27: full-orchestra reprise resolving home to Dm
+        { bass: 38, chord: [50, 57, 62, 65], tune: [[0, 69, 2], [2, 74, 2]] },                        // Dm: exact reprise of bar 0 (A to D), full orchestra
+        { bass: 34, chord: [53, 57, 62, 65], tune: [[0, 77, 2.5], [2.5, 74, 1.5]] },                  // Bbmaj7: F settling to D
+        { bass: 45, chord: [55, 57, 61, 64], tune: [[0, 76, 2], [2, 73, 2]] },                        // A7: E to C#, leading home
+        { bass: 38, chord: [50, 57, 62, 65], tune: [[0, 74, 4]] },                                    // Dm: single sustained D5, natural decay
+      ]),
     ] },
   // Afternoon Ascending: a jazz head, bridge and reprise, in E-flat as played.
   { title: "午後上行", group: "day", style: "sunny", bpm: 100, transpose: -2, formBars: 42, send: 0.58,
@@ -250,9 +271,13 @@ function createNightMusic() { // the cinematic engine, for series night
         }
         if (pos === 24) tick(t0, .09 * level, 3200, 1.9);
       } else {
-      const lv = (track.level || [])[barIndex % track.bars.length] ?? 1, section = barIndex % 16 < 4 ? 0 : barIndex % 16 < 8 ? 1 : barIndex % 16 < 12 ? 2 : 3; // 0 hush, 1 build, 2 climax, 3 fall
+      const formBars = track.formBars ?? BARS_PER_TRACK, local = barIndex % formBars, lv = (track.level || [])[local] ?? 1;
+      const section = local < 16
+        ? (local < 4 ? 0 : local < 8 ? 1 : local < 12 ? 2 : 3)
+        : (local < 20 ? 0 : local < 24 ? 1 : local === 24 ? 2 : local < 27 ? 3 : 0); // 0 hush/bridge/outro, 1 build, 2 climax, 3 fall
+      const isBridge = local >= 16 && local < 20, isOutro = local === 27;
       // the lone piano, deep: a low octave on the first beat, then single low notes (the thriller shade), thickening to pounding octaves in the climax
-      piano(t0 + jitter(4), bar.bass + 12, vary(0.1 * lv), beat * 3.5, -0.1); piano(t0 + jitter(4), bar.bass, vary(0.09 * lv), beat * 3.5, -0.1);
+      piano(t0 + jitter(4), bar.bass + 12, vary(0.1 * lv), beat * (isOutro ? 4.2 : 3.5), -0.1); piano(t0 + jitter(4), bar.bass, vary(0.09 * lv), beat * (isOutro ? 4.2 : 3.5), -0.1);
       if (section >= 1) for (const at of [1.5, 2.5, 3.5]) piano(t0 + at * beat + jitter(5), bar.bass + 12, vary(0.05 * lv), beat * 0.9, -0.1);
       if (section === 2) for (let i = 0; i < 8; i++) { piano(t0 + i * 0.5 * beat + jitter(4), bar.chord[i % 4], vary(0.04 * lv), beat * 0.9, 0.1); piano(t0 + i * 0.5 * beat + jitter(4), bar.chord[i % 4] + 12, vary(0.03 * lv), beat * 0.9, 0.18); }
       // the weight: a sub pedal, and a driving bass pattern (the figure leans on the second half of the bar) from the build onwards
@@ -262,18 +287,18 @@ function createNightMusic() { // the cinematic engine, for series night
       bar.chord.forEach((midi, i) => note(t0, midi, STR_TREM, 0.016 * lv, barLength * 1.15, (i % 2 ? 1 : -1) * (0.35 + 0.1 * i)));
       note(t0, bar.bass + 12, CELLO, 0.03 * lv, barLength * 1.1, -0.35);
       if (section >= 1) bar.chord.forEach((midi, i) => note(t0, midi + 12, STR_TREM, 0.007 * lv, barLength * 1.15, (i % 2 ? -1 : 1) * 0.5));
-      // timpani: a hit every fourth bar in the quiet opening, on every bar from the build, two per bar in the climax; the bar before the climax is a crescendo roll
-      if (section === 0 && barIndex % 4 === 0) drum(t0, 0.11 * lv);
+      // timpani: a hit every fourth bar in the quiet opening, on every bar from the build, two per bar in the climax; the bar before each climax is a crescendo roll
+      if (local < 16 && section === 0 && local % 4 === 0) drum(t0, 0.11 * lv);
       if (section >= 1) drum(t0, 0.2 * lv);
       if (section === 2) drum(t0 + 2 * beat, 0.17 * lv);
-      if (barIndex % 16 === 7) { for (let i = 0; i < 16; i++) drum(t0 + i * 0.25 * beat, (0.03 + 0.1 * (i / 15)) * lv); swell(t0, barLength); }
-      if (barIndex % 16 === 8) tick(t0, 0.09, 6500, 1.4); // the cymbal crash on the downbeat of the climax
-      // the melody: piano plus strings throughout, the horn section from bar 5 (soft) and in full from the climax, with trombones an octave below in the climax
+      if (local === 7 || local === 23) { for (let i = 0; i < 16; i++) drum(t0 + i * 0.25 * beat, (0.03 + 0.1 * (i / 15)) * lv); swell(t0, barLength); }
+      if (local === 8 || local === 24) tick(t0, 0.09, 6500, 1.4); // the cymbal crash on the downbeat of each climax
+      // the melody: piano plus strings throughout, the horn section from bar 5 (soft) and in full from the climax, with trombones an octave below in the climax; silent in the relative-major bridge and final fade
       for (const [at, midi, length] of bar.tune) {
         const when = t0 + at * beat + jitter(6);
         piano(when, midi, vary(0.07 * lv), beat * (length + 0.6), 0.15);
         stringLead(when, midi, 0.018 * lv, beat * (length + 0.7), 0.25);
-        if (barIndex % 16 >= 4) note(when, midi, HORN, vary((section === 2 ? 0.05 : 0.02) * lv), beat * (length + 0.5), -0.15);
+        if (!isBridge && !isOutro && local >= 4) note(when, midi, HORN, vary((section === 2 ? 0.05 : 0.02) * lv), beat * (length + 0.5), -0.15);
         if (section === 2) note(when, midi - 12, HORN, vary(0.038 * lv), beat * (length + 0.5), 0.2);
       }
       }
@@ -316,7 +341,7 @@ function createNightMusic() { // the cinematic engine, for series night
       try { old.gain.cancelScheduledValues(ctx.currentTime); old.gain.setValueAtTime(Math.max(0.0001, old.gain.value), ctx.currentTime); old.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5); } catch { /* the graph may already be gone */ }
       setTimeout(() => { try { oldHiss?.stop(); old?.disconnect(); } catch { /* already stopped */ } }, 1800);
     },
-    next() { if (playing) { playlist = true; barIndex = BARS_PER_TRACK; } }, // QA: jump to the end of the piece (it goes round again)
+    next() { if (playing) { playlist = true; barIndex = TRACKS[trackIndex].formBars ?? BARS_PER_TRACK; } }, // QA: jump to the end of the piece (it goes round again)
     tracks: () => TRACKS.map((t) => t.title),
     state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, group: TRACKS[trackIndex].group, playlist, piano: realPiano.ready(), strings: realStrings.ready() }),
   };

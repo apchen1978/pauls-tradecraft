@@ -82,7 +82,7 @@ export const TRACKS = [
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
     mood: { zh: "低音鋼琴悄悄起，一路推向管弦高峰", en: "Low piano begins quietly, then rises to an orchestral peak." },
-    made: { zh: "這首 D 小調 16 小節作品由低音鋼琴與弦樂開始，逐步加入銅管、定音鼓，最後再回到開場。播放會在 16 小節後回到開頭，直到停止。", en: "This 16-bar piece in D minor begins with low piano and strings, builds with brass and timpani, then returns to its opening. It loops back to the start after 16 bars until stopped." },
+    made: { zh: "這首 D 小調 28 小節作品由低音鋼琴與弦樂開場，逐步加入銅管與定音鼓推向高峰，中段轉入關係大調橋段後再解決回 D 小調收束。主奏弦樂使用真實小提琴取樣，28 小節後回到開頭循環直到停止。", en: "This 28-bar piece in D minor opens with low piano and strings, builds with brass and timpani, passes through a relative-major bridge, and resolves back to D minor. The lead string line uses sampled violins, and the piece loops back to the start after 28 bars until stopped." },
   },
   {
     id: "bund-swing", title: { zh: "十里洋場", en: "The Bund Swing" }, rooms: ["Room 01", "Room 04"], engine: "cafe", index: 3, room01NoVinyl: true, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-3-v1.webp",

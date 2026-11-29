@@ -2,12 +2,14 @@ import { test, expect } from "@playwright/test";
 
 // Exact origin/main 16-bar note counts for Series Night (night-score.js TRACKS[0]).
 const MAIN_SERIES_NIGHT_BAR_NOTES = [13, 14, 14, 12, 26, 26, 29, 42, 45, 45, 49, 45, 26, 26, 26, 26];
-// Tune note count per bar in TRACKS[0] (each synth STRING_LEAD note creates 2 saw oscillators + 2 vibrato LFOs = 4 oscillators).
+// New 12-bar Bridge (16-19), Build 2 (20-23), Finale (24), Wind-down (25-26), Outro (27).
+const EXTENDED_BAR_NOTES = [12, 12, 14, 12, 26, 29, 29, 42, 45, 26, 26, 10];
+// Tune note count per bar in TRACKS[0] bars 0-15 (each synth STRING_LEAD note creates 2 saw oscillators + 2 vibrato LFOs = 4 oscillators).
 const SERIES_NIGHT_TUNE_NOTES = [2, 3, 3, 2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2];
 
-async function stepSeriesNightBars(page, url) {
+async function stepSeriesNightBars(page, url, barCount = 16, trackIndex = 0) {
   await page.goto(url);
-  return page.evaluate(async () => {
+  return page.evaluate(async ({ count, track }) => {
     const nativeSetTimeout = window.setTimeout;
     const origCreateOsc = AudioContext.prototype.createOscillator;
     let oscCount = 0;
@@ -26,9 +28,9 @@ async function stepSeriesNightBars(page, url) {
     };
 
     try {
-      const { createNightMusic } = await import("/prototype/roomverse-3d/night-score.js?v=auto");
+      const { createNightMusic, SERIES_NIGHT_BARS } = await import("/prototype/roomverse-3d/night-score.js?v=auto");
       const engine = createNightMusic();
-      const started = engine.start(0);
+      const started = engine.start(track);
       if (!started) throw new Error("night engine failed to start");
 
       const deadline = Date.now() + 20000;
@@ -39,7 +41,7 @@ async function stepSeriesNightBars(page, url) {
 
       const perBarNotes = [engine.state().notes];
       const perBarOscs = [oscCount];
-      while (engine.state().bars < 16) {
+      while (engine.state().bars < count) {
         if (!nextBarCb) throw new Error(`missing scheduleBar callback at bar ${engine.state().bars}`);
         const cb = nextBarCb;
         nextBarCb = null;
@@ -52,15 +54,15 @@ async function stepSeriesNightBars(page, url) {
 
       const finalState = engine.state();
       engine.stop();
-      return { perBarNotes, perBarOscs, finalState };
+      return { perBarNotes, perBarOscs, finalState, seriesNightBars: SERIES_NIGHT_BARS };
     } finally {
       AudioContext.prototype.createOscillator = origCreateOsc;
       window.setTimeout = nativeSetTimeout;
     }
-  });
+  }, { count: barCount, track: trackIndex });
 }
 
-test("Series Night defers string samples until tap, uses real strings by default, and keeps ?take=classic bar-for-bar identical to main", async ({ page }) => {
+test("Series Night defers string samples until tap, plays 28 bars with real strings by default, and keeps ?take=classic 16-bar identical to main", async ({ page }) => {
   const requests = [];
   page.on("request", (req) => requests.push(new URL(req.url()).pathname));
 
@@ -69,26 +71,39 @@ test("Series Night defers string samples until tap, uses real strings by default
   await expect(page.locator('[data-track="series-night"] .play-button')).toBeVisible({ timeout: 30000 });
   expect(requests.some((u) => u.includes("/audio/strings/"))).toBe(false);
 
-  // 2. Stepping 16 bars in default mode loads real strings and replaces STRING_LEAD synth oscillators.
-  const defaultRun = await stepSeriesNightBars(page, "/music-lounge/?lang=zh");
+  // 2. Default mode plays 28 bars (16 A-section + 12 Bridge/Finale) and wraps bar 28 -> bar 0.
+  const defaultRun = await stepSeriesNightBars(page, "/music-lounge/?lang=zh", 29, 0);
+  expect(defaultRun.seriesNightBars, "default SERIES_NIGHT_BARS is 28").toBe(28);
   expect(defaultRun.finalState.strings, "default mode loads real strings").toBe(true);
-  expect(defaultRun.perBarNotes, "default mode preserves exact 16-bar note counts").toEqual(MAIN_SERIES_NIGHT_BAR_NOTES);
+  expect(defaultRun.perBarNotes.slice(0, 16), "default bars 0-15 preserve exact origin/main note counts").toEqual(MAIN_SERIES_NIGHT_BAR_NOTES);
+  expect(defaultRun.perBarNotes.slice(16, 28), "default bars 16-27 match 12-bar Bridge + Finale note counts").toEqual(EXTENDED_BAR_NOTES);
+  expect(defaultRun.perBarNotes[28], "bar 28 wraps seamlessly back to bar 0").toBe(MAIN_SERIES_NIGHT_BAR_NOTES[0]);
   expect(requests.some((u) => u.includes("/audio/strings/") && u.endsWith(".mp3"))).toBe(true);
 
-  // 3. ?take=classic never fetches /audio/strings/ and matches origin/main bar-by-bar.
+  // 3. ?take=classic stays 16 bars, never fetches /audio/strings/, and matches origin/main bar-by-bar.
   const classicRequests = [];
   page.on("request", (req) => classicRequests.push(new URL(req.url()).pathname));
-  const classicRun = await stepSeriesNightBars(page, "/music-lounge/?lang=zh&take=classic");
+  const classicRun = await stepSeriesNightBars(page, "/music-lounge/?lang=zh&take=classic", 17, 0);
+  expect(classicRun.seriesNightBars, "classic SERIES_NIGHT_BARS is 16").toBe(16);
   expect(classicRun.finalState.strings, "classic mode does not load strings").toBe(false);
   expect(classicRequests.some((u) => u.includes("/audio/strings/"))).toBe(false);
-  expect(classicRun.perBarNotes, "classic mode matches origin/main 16-bar note counts").toEqual(MAIN_SERIES_NIGHT_BAR_NOTES);
+  expect(classicRun.perBarNotes.slice(0, 16), "classic mode matches origin/main 16-bar note counts").toEqual(MAIN_SERIES_NIGHT_BAR_NOTES);
+  expect(classicRun.perBarNotes[16], "classic bar 16 wraps back to bar 0").toBe(MAIN_SERIES_NIGHT_BAR_NOTES[0]);
 
-  // Every bar in default mode uses 4 fewer oscillators per tune note (2 saws + 2 vibrato LFOs replaced by real string sample).
+  // Every bar 0-15 in default mode uses 4 fewer oscillators per tune note (2 saws + 2 vibrato LFOs replaced by real string sample).
   for (let bar = 0; bar < 16; bar += 1) {
     expect(classicRun.perBarOscs[bar] - defaultRun.perBarOscs[bar], `bar ${bar} synth STRING_LEAD replaced by sample`).toBe(
       SERIES_NIGHT_TUNE_NOTES[bar] * 4
     );
   }
+
+  // 4. Afternoon Ascending (TRACKS[1]) remains unaffected (42 bars, no strings fetch).
+  const sunnyRequests = [];
+  page.on("request", (req) => sunnyRequests.push(new URL(req.url()).pathname));
+  const sunnyRun = await stepSeriesNightBars(page, "/music-lounge/?lang=zh", 42, 1);
+  expect(sunnyRun.perBarNotes).toHaveLength(42);
+  expect(sunnyRun.perBarNotes.every((n) => n > 0)).toBe(true);
+  expect(sunnyRequests.some((u) => u.includes("/audio/strings/"))).toBe(false);
 });
 
 test("Series Night falls back to synthesised STRING_LEAD cleanly when string samples fail to load", async ({ page }) => {

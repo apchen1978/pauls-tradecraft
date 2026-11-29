@@ -37,7 +37,7 @@ const TARGETS = [
   { key: "afternoon-alley", id: "afternoon-alley", label: "午後弄堂", bpm: 74, bars: 18, cycleSec: 59, query: "?lang=zh", official: true },
   { key: "late-night-game", id: "late-night-game", label: "夜戰", bpm: 140, bars: 32, cycleSec: 55, query: "?lang=zh", official: true },
   { key: "bund-swing", id: "bund-swing", label: "十里洋場", bpm: 152, bars: 32, cycleSec: 51, query: "?lang=zh", official: true },
-  { key: "series-night", id: "series-night", label: "追劇夜", bpm: 84, bars: 16, cycleSec: 46, query: "?lang=zh", official: true },
+  { key: "series-night", id: "series-night", label: "追劇夜", bpm: 84, bars: 28, cycleSec: 80, query: "?lang=zh", official: true },
   { key: "window-afternoon", id: "window-afternoon", label: "晨曦", bpm: 100, bars: 18, cycleSec: 44, query: "?lang=zh", official: true },
 ];
 
