@@ -82,11 +82,11 @@ export const PIECES = [
   },
   {
     id: "roomverse-room01-concept", date: "2026-10-24", frame: "plain", width: 1122, height: 1402,
-    image: "assets/roomverse-room01-concept.webp", imageSmall: "assets/roomverse-room01-concept-mobile.webp", thumbnail: "assets/roomverse-room01-concept-thumb.webp",
+    image: "assets/roomverse-room01-concept.webp?v=2", imageSmall: "assets/roomverse-room01-concept-mobile.webp?v=2", thumbnail: "assets/roomverse-room01-concept-thumb.webp?v=2",
     title: { zh: "ROOMVERSE 01・暖光客廳", en: "ROOMVERSE 01: Living Room in Warm Light" },
-    alt: { zh: "午後陽光照進客廳，米色沙發、條紋地毯與橡木茶几旁，站著一隻暖白色小機器人；牆上的牌匾完整可見。", en: "Afternoon light fills a living room with a cream sofa, striped rug, oak coffee table and a small warm-white robot; the wall plaque remains fully visible." },
-    caption: { zh: "ROOMVERSE 01 的概念畫作。窗光、布料與小機器人，讓客廳有了想停留的氣氛。", en: "A concept painting for ROOMVERSE 01. Window light, textiles and a small robot give the living room a welcoming mood." },
-    made: { zh: "Paul 選定 Room 01 的畫面，指定增加畫家筆觸並精修小機器人；AI 逐版繪製。", en: "Paul chose the Room 01 scene and asked for painterly brushwork and a refined robot. AI developed the painting through several revisions." },
+    alt: { zh: "午後陽光照進客廳，沙發上方掛著紅色列車穿越雨後山林的阿里山畫；小機器人站在條紋地毯旁，木牌文字清楚可見。", en: "Afternoon light fills the living room; above the sofa hangs an Alishan railway painting with a red train in wet woodland, while a small robot stands beside the striped rug and the wall plaque remains legible." },
+    caption: { zh: "ROOMVERSE 01 的概念封面。沙發上方的畫換成房間裡可選的阿里山林鐵，讓封面與開場掛畫相呼應。", en: "The ROOMVERSE 01 concept cover. Its sofa painting now shows the Alishan forest railway, matching the room's opening wall-art choice." },
+    made: { zh: "Paul 指出舊封面仍是山丘與太陽；AI 依現有封面重畫框內的阿里山列車，保留客廳構圖與木牌。", en: "Paul noticed the old cover still showed hills and a sun. AI repainted the framed artwork as the Alishan train while keeping the room composition and plaque." },
   },
   {
     id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "plain", width: 1122, height: 1402,

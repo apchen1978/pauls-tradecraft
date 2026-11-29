@@ -5,8 +5,8 @@ export const ROOMS = Object.freeze([
     name: Object.freeze({ zh: "Room 01｜客廳", en: "Room 01 · Living Room" }),
     city: Object.freeze({ zh: "家的第一個房間", en: "The first room of home" }),
     cover: Object.freeze({
-      thumb: "/gallery/assets/roomverse-room01-concept-thumb.webp",
-      mobile: "/gallery/assets/roomverse-room01-concept-mobile.webp",
+      thumb: "/gallery/assets/roomverse-room01-concept-thumb.webp?v=2",
+      mobile: "/gallery/assets/roomverse-room01-concept-mobile.webp?v=2",
     }),
     url: "/prototype/roomverse-3d/",
     transitionColor: "#6b5bd8",
