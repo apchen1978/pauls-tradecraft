@@ -6,8 +6,9 @@
 // added. Nothing plays until the visitor taps the record player (browsers allow sound only after a tap); start() must be called from inside that tap.
 import { createPiano } from "../piano.js?v=auto";
 const realPiano = createPiano(), PIANO_K = 3.0;
+const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
-const BPM = 92, STEP = 60 / BPM / 4, SWING = 0.07, BAR_STEPS = 16, FORM_BARS = 24; // the old sixteen bars, then bars 8–15 again (the higher phrase and the cadence home to G)
+const BPM = 92, STEP = 60 / BPM / 4, SWING = 0.07, BAR_STEPS = 16, FORM_BARS = 24; // 24-bar form: bars 0-15 (with a bar-12 breath), then bars 16-23 variation, breath, and slight ritardando cadence home to G
 const CHORDS = [
   { bass: 43, comp: [59, 62, 66, 69] },   // Gmaj9: B D F# A
   { bass: 40, comp: [55, 59, 62, 66] },   // Em9: G B D F#
@@ -31,14 +32,30 @@ const MELODY_B = [ // the lift
   [[0, 81, 2], [3, 78, 2], [6, 76, 2], [8, 78, 2], [10, 81, 2], [12, 83, 3]],   // D6/9: A F# E F# A, the sixth B leads back into the hook
 ];
 const CADENCE = [[0, 74, 2], [2, 76, 2], [4, 78, 2], [7, 81, 2], [10, 78, 2], [12, 76, 1], [14, 78, 2], [16, 79, 8]]; // the last bar (D6/9): up to A, down, F# and home to G on the next downbeat
+const MELODY_B2 = [ // bars 16-19: syncopated variation of the lift, holding B5/C6 before stepping down with space at phrase tails
+  [[0, 79, 2], [3, 81, 2], [6, 83, 4], [11, 81, 2]],
+  [[0, 79, 3], [4, 78, 2], [7, 76, 3], [12, 78, 2]],
+  [[0, 79, 2], [3, 83, 2], [6, 84, 5], [12, 83, 2], [14, 81, 2]],
+  [[0, 79, 3], [4, 78, 2], [7, 76, 3], [11, 74, 3]],
+];
+const BREATH_20 = [[0, 67, 2], [2, 71, 2], [4, 74, 3]]; // bar 20: first half of HOOK only, leaving beats 3-4 open for the comp and bossa groove
+const BREATH_21 = [[2, 71, 4], [8, 67, 5]]; // bar 21: two gentle long answer notes
+const CADENCE_WIDE = [[0, 74, 2], [2, 76, 2], [4, 78, 2], [7, 81, 2], [10, 78, 2], [12, 76, 1], [14, 78, 2], [16, 79, 10]]; // bar 23: widened resolution home to G
+const PHRASE_GAIN = [ // bars 0-11 and 13-15 stay at 1.0 to match main event-for-event; bar 12 gently steps back; bars 16-23 shape the variation, breath, and settling close
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1,
+  1.04, 1.06, 1.1, 1.05, 0.78, 0.76, 0.88, 0.76,
+];
 export const BAY_TITLE = { zh: "灣區晴日", en: "West Coast Sun" };
 export const BAY_BARS = FORM_BARS; // one time through the form, about 63 s at 92 BPM
 
 export function createBayRecord() {
-  let ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 23, noise = null, reverbBuffer = null, runId = 0;
+  let ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 23, vseed = 41, noise = null, reverbBuffer = null, runId = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time, like a record
+  const vrnd = () => (vseed = (vseed * 16807) % 2147483647) / 2147483647; // separate seed for bars 16-23 variation so main rnd() stays untouched
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000;
   const vary = (gain) => gain * (0.9 + rnd() * 0.2);
+  const vjitter = (ms) => (vrnd() - 0.5) * 2 * ms / 1000;
+  const vvary = (gain) => gain * (0.9 + vrnd() * 0.2);
   const noiseBuffer = () => {
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.4); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); for (let i = 0; i < length; i++) data[i] = rnd() * 2 - 1; }
     return noise;
@@ -78,25 +95,46 @@ export function createBayRecord() {
   };
   const scheduleBar = () => {
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
-    const section = barIndex % FORM_BARS, local = section < 16 ? section : section - 8, chord = CHORDS[local % 4], t0 = nextTime, at = (i) => t0 + i * STEP + (i % 2 ? SWING * STEP : 0);
+    const section = barIndex % FORM_BARS, local = section < 16 ? section : section - 8, chord = CHORDS[local % 4], t0 = nextTime;
+    const barScale = !CLASSIC && section === 22 ? 1.04 : !CLASSIC && section === 23 ? 1.1 : 1; // gentle ritardando on the closing two bars
+    const step = STEP * barScale, at = (i) => t0 + i * step + (i % 2 ? SWING * step : 0), pos = (t) => Math.max(0, t);
     // percussion from bar 2: a soft kick on one and three, a bossa-style rim figure, sixteenth shakers (the accent on the beat)
     if (local >= 2) {
-      kick(at(0) + jitter(5), 0.32); kick(at(8) + jitter(5), 0.22);
-      for (const i of (local % 2 ? [2, 6, 12] : [0, 6, 10])) rim(at(i) + jitter(4), 0.05);
-      for (let i = 0; i < BAR_STEPS; i += 1) shaker(at(i) + jitter(3), i % 4 === 0 ? 0.05 : i % 2 ? 0.022 : 0.032);
+      kick(pos(at(0) + jitter(5)), 0.32); kick(pos(at(8) + jitter(5)), 0.22);
+      for (const i of (local % 2 ? [2, 6, 12] : [0, 6, 10])) rim(pos(at(i) + jitter(4)), 0.05);
+      for (let i = 0; i < BAR_STEPS; i += 1) shaker(pos(at(i) + jitter(3)), i % 4 === 0 ? 0.05 : i % 2 ? 0.022 : 0.032);
     }
     // the bass: root, fifth on the "and" of two, root on three, fifth to lead on
-    bass(at(0), chord.bass, 0.3, STEP * 5); bass(at(6), chord.bass + 7, 0.2, STEP * 2); bass(at(8), chord.bass, 0.26, STEP * 5); bass(at(14), chord.bass + 7, 0.18, STEP * 2);
+    bass(pos(at(0)), chord.bass, 0.3, step * 5); bass(pos(at(6)), chord.bass + 7, 0.2, step * 2); bass(pos(at(8)), chord.bass, 0.26, step * 5); bass(pos(at(14)), chord.bass + 7, 0.18, step * 2);
     // the comp: a gently rolled chord on the one, a light push on the "and" of two, an answer on four
-    chord.comp.forEach((midi, i) => piano(at(0) + i * 0.03 + jitter(5), midi, vary(0.062), STEP * 7, -0.2 + i * 0.12));
-    chord.comp.slice(1).forEach((midi, k) => piano(at(6) + k * 0.018, midi, vary(0.034), STEP * 3, 0.12 - k * 0.08));
-    chord.comp.slice(2).forEach((midi, k) => piano(at(12) + k * 0.018, midi, vary(0.03), STEP * 3, 0.1));
-    // the melody: absent for the first two bars, then phrase A, the higher phrase B, then A again ending on the cadence. Bars 16–23 replay bars 8–15, so the piece ends on that same cadence a second time.
+    chord.comp.forEach((midi, i) => piano(pos(at(0) + i * 0.03 + jitter(5)), midi, vary(0.062), step * 7, -0.2 + i * 0.12));
+    chord.comp.slice(1).forEach((midi, k) => piano(pos(at(6) + k * 0.018), midi, vary(0.034), step * 3, 0.12 - k * 0.08));
+    chord.comp.slice(2).forEach((midi, k) => piano(pos(at(12) + k * 0.018), midi, vary(0.03), step * 3, 0.1));
+    // the melody: absent for the first two bars, then phrase A, the higher phrase B, then A again (with a bar-12 breath) ending on the cadence.
+    // Bars 16-23 (default) play a syncopated variation of B, two breathing bars, then a gentle HOOK return and ritardando cadence home to G.
     if (local >= 2) {
-      const row = local === 15 ? CADENCE : (local >= 8 && local <= 11 ? MELODY_B : MELODY_A)[local % 4], hook = local % 2 === 0;
-      for (const [i, midi, length] of row) { const t = at(i) + 0.008 + jitter(5); piano(t, midi, vary(0.095), STEP * (length + 0.6), 0.22); if (hook && i < 8) bell(t, midi + 12, local >= 8 && local <= 11 ? 0.012 : 0.016); }
+      if (CLASSIC || section < 16) {
+        const row = local === 15 ? CADENCE : (local >= 8 && local <= 11 ? MELODY_B : MELODY_A)[local % 4], hook = local % 2 === 0;
+        for (const [i, midi, length] of row) {
+          const t = pos(at(i) + 0.008 + jitter(5)), g = vary(0.095);
+          if (!CLASSIC && section === 12 && i < 4) continue; // breath after bars 8-11 lift; rnd() already consumed so bars 13-15 stay aligned
+          const scale = !CLASSIC && section === 12 ? PHRASE_GAIN[12] : 1;
+          piano(t, midi, g * scale, step * (length + 0.6), 0.22);
+          if (hook && i < 8) bell(t, midi + 12, (local >= 8 && local <= 11 ? 0.012 : 0.016) * scale);
+        }
+      } else {
+        const row = section < 20 ? MELODY_B2[section - 16] : section === 20 ? BREATH_20 : section === 21 ? BREATH_21 : section === 22 ? HOOK : CADENCE_WIDE;
+        const hook = section === 16 || section === 18 || section === 20 || section === 22;
+        const pGain = PHRASE_GAIN[section];
+        row.forEach(([i, midi, length], idx) => {
+          const shape = idx === 0 ? 1.04 : idx === row.length - 1 ? (section === 23 ? 0.94 : 0.92) : 1;
+          const t = pos(at(i) + 0.008 + vjitter(5)), g = vvary(0.095 * pGain * shape);
+          piano(t, midi, g, step * (length + 0.6), 0.22);
+          if (hook && i < 8) bell(t, midi + 12, (section < 20 ? 0.012 : 0.014) * pGain);
+        });
+      }
     }
-    barIndex += 1; nextTime += BAR_STEPS * STEP;
+    barIndex += 1; nextTime += BAR_STEPS * step;
     timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
   };
   return {
@@ -105,7 +143,7 @@ export function createBayRecord() {
       if (playing) return true;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
-        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 23;
+        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 23; vseed = 41;
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(0.62, ctx.currentTime + 0.6); master.connect(ctx.destination);
         const air = ctx.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 8200;
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -18; compressor.knee.value = 8; compressor.ratio.value = 3.5; compressor.attack.value = 0.005; compressor.release.value = 0.16;

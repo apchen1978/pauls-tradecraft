@@ -97,7 +97,7 @@ export const TRACKS = [
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
     mood: { zh: "晴朗的西岸，鋼琴和沙鈴一起亮著", en: "Piano and shaker shine in clear West Coast sun." },
-    made: { zh: "以 G 大調和四和弦循環寫成，前 16 小節之後再奏一次較高的樂句，落回 G，一共 24 小節。Room 03 的唱片機也會播放這首。", en: "A G-major four-chord piece: the first 16 bars, then the higher phrase and the cadence home to G once more, 24 bars in all. Room 03’s record player also plays it." },
+    made: { zh: "以 G 大調和四和弦循環寫成，一共 24 小節；後 8 小節加入高點變奏、呼吸留白與輕微漸慢收束並落回 G。Room 03 的唱片機也會播放這首。", en: "A 24-bar G-major four-chord piece; the final 8 bars introduce a syncopated high-phrase variation, open breathing space, and a slight ritardando cadence home to G. Room 03’s record player also plays it." },
   },
   {
     id: "afternoon-alley", title: { zh: "午後弄堂", en: "Afternoon Alley" }, rooms: ["Room 03", "Room 04"], engine: "cafe", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-1-v1.webp",
