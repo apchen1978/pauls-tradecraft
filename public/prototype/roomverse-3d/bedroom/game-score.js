@@ -7,6 +7,7 @@
 
 const BPM = 140, STEP = 60 / BPM / 4, BAR_STEPS = 16, FORM = 32;
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const LEAD_MODE = (() => { try { const v = new URLSearchParams(location.search).get("lead"); return ["sax", "synth", "both"].includes(v) ? v : "both"; } catch { return "both"; } })(); // QA: ?lead=sax|synth|both
 
 // One chord a bar. Bars 0-3 of each eight: Em C G D; bars 4-7: Em C D B (the B major leans back into Em).
@@ -29,6 +30,7 @@ const HOOK = [
 function createGameMusic() {
   let ctx = null, master = null, mix = null, toneBus = null, duck = null, leadBus = null, drumBus = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, noise = null, reverbBuffer = null, runId = 0, level = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pos = (t) => Math.max(0, t);
   const noiseBuffer = () => noise ??= (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; return b; })();
   const reverb = () => { const length = Math.floor(ctx.sampleRate * 1.6), b = ctx.createBuffer(2, length, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; d[i] = last * Math.pow(1 - i / length, 2.4); } } return b; };
   const panned = (node, pan, bus) => { if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus); } else node.connect(bus); noteCount += 1; };
@@ -70,10 +72,26 @@ function createGameMusic() {
     for (const [type, f, k] of [["sawtooth", hz(midi), 0.85], ["sine", hz(midi), 0.55], ["square", hz(midi) / 2, 0.18]]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f; og.gain.value = k; o.connect(og); og.connect(lp); o.start(t); o.stop(end + 0.05); }
     lp.connect(e); e.connect(toneBus); noteCount += 1;
   };
-  const supersaw = (t, midis, g, len, cutoff, rise = 0) => { // five detuned saws a note: the wide EDM chord; the filter can open across the bar
-    const lp = ctx.createBiquadFilter(), e = ctx.createGain(), end = t + len; lp.type = "lowpass"; lp.Q.value = 0.8; lp.frequency.setValueAtTime(cutoff, t); if (rise) lp.frequency.exponentialRampToValueAtTime(cutoff * rise, end);
-    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.02); e.gain.setValueAtTime(g, Math.max(t + 0.03, end - 0.06)); e.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
-    for (const m of midis) for (const cents of [-15, -7, 0, 7, 15]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = cents; og.gain.value = 0.2 / Math.sqrt(midis.length); o.connect(og); og.connect(lp); o.start(t); o.stop(end + 0.08); }
+  const supersaw = (t, midis, g, len, cutoff, rise = 0, detunes = null) => { // wide EDM chord: 5 detuned saws in ?take=classic; reduced detune & trimmed tail by default for lower oscillator load
+    const t0 = pos(t), lp = ctx.createBiquadFilter(), e = ctx.createGain(), end = t0 + len; lp.type = "lowpass"; lp.Q.value = 0.8; lp.frequency.setValueAtTime(cutoff, t0); if (rise) lp.frequency.exponentialRampToValueAtTime(cutoff * rise, end);
+    const tail = CLASSIC ? 0.08 : 0.02, rel = CLASSIC ? 0.04 : 0.018;
+    const spread = detunes ?? (CLASSIC ? [-15, -7, 0, 7, 15] : [-14, 0, 14]);
+    const oscGain = (0.2 * Math.sqrt(5 / spread.length)) / Math.sqrt(midis.length);
+    e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + 0.02); e.gain.setValueAtTime(g, Math.max(t0 + 0.03, end - 0.06)); e.gain.exponentialRampToValueAtTime(0.0001, end + rel);
+    for (const m of midis) for (const cents of spread) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = cents; og.gain.value = oscGain; o.connect(og); og.connect(lp); o.start(t0); o.stop(end + tail); }
+    lp.connect(e); e.connect(toneBus); noteCount += 1;
+  };
+  const supersawGated = (t, midis, g, pulses, stepDur, gateLen, cutoff) => { // single supersaw instance gated 8x on one shared GainNode (breakdown)
+    const t0 = pos(t), lp = ctx.createBiquadFilter(), e = ctx.createGain(), totalEnd = t0 + (pulses - 1) * stepDur + gateLen;
+    lp.type = "lowpass"; lp.Q.value = 0.8; lp.frequency.setValueAtTime(cutoff, t0);
+    const spread = [-14, 0, 14], oscGain = (0.2 * Math.sqrt(5 / spread.length)) / Math.sqrt(midis.length);
+    e.gain.setValueAtTime(0.0001, t0);
+    for (let k = 0; k < pulses; k++) {
+      const p0 = pos(t0 + k * stepDur), pEnd = p0 + gateLen;
+      e.gain.setValueAtTime(0.0001, p0); e.gain.exponentialRampToValueAtTime(g, p0 + 0.02);
+      e.gain.setValueAtTime(g, Math.max(p0 + 0.03, pEnd - 0.06)); e.gain.exponentialRampToValueAtTime(0.0001, pEnd + 0.018);
+    }
+    for (const m of midis) for (const cents of spread) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = cents; og.gain.value = oscGain; o.connect(og); og.connect(lp); o.start(t0); o.stop(totalEnd + 0.02); }
     lp.connect(e); e.connect(toneBus); noteCount += 1;
   };
   const pluck = (t, midi, g, pan) => { // an arpeggio pluck: a saw and a square, a short filter sweep
@@ -137,9 +155,10 @@ function createGameMusic() {
     // the chords: none in the first four bars; they rise in the build, fill the drops, gate in the breakdown
     const sawTones = chord.tones;
     if (build1 && s >= 5) supersaw(t0, sawTones, 0.22, STEP * 15.5, 800 + (s - 5) * 700, 1.7);
-    if (drop) { supersaw(t0, sawTones, dropB ? 0.34 : 0.3, STEP * 15.5, 5000); supersaw(t0, sawTones.map((m) => m - 12), 0.12, STEP * 15.5, 1800); }
+    if (drop) { supersaw(t0, sawTones, dropB ? 0.34 : 0.3, STEP * 15.5, 5000); supersaw(t0, sawTones.map((m) => m - 12), 0.12, STEP * 15.5, 1800, 0, CLASSIC ? null : [0]); }
     if (brk) { // the gated pad: eight eighth-note pulses, the "pulse" without any kick
-      for (let k = 0; k < 8; k++) supersaw(at(k * 2), sawTones, 0.16, STEP * 1.7, 3000);
+      if (CLASSIC) { for (let k = 0; k < 8; k++) supersaw(at(k * 2), sawTones, 0.16, STEP * 1.7, 3000); }
+      else supersawGated(t0, sawTones, 0.16, 8, STEP * 2, STEP * 1.7, 3000);
     }
     if (build2) supersaw(t0, sawTones, 0.22, STEP * 15.5, 900 + (s - 20) * 800, 1.6);
     // the arpeggio: sixteenths through the chord tones, panned left and right, closed at first and open in the drops
