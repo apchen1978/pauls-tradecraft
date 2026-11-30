@@ -49,12 +49,12 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(previousTime + 0.2);
   expect(await page.evaluate(() => window.__room04.recordState().platterAngle)).toBe(previousAngle);
   await page.evaluate(() => window.mediaActions.nexttrack());
-  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 1, playing: true });
+  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 3, playing: true }); // the second side to play is Bund Swing
   await page.evaluate(() => {
     delete document.hidden;
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-1-v1\.webp/);
+  await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   expect(await page.evaluate(() => window.__room04.recordState().armAngle)).toBeGreaterThan(0.28);
   await page.evaluate(() => window.mediaActions.pause());
   expect((await state()).playing).toBe(false);
@@ -65,7 +65,7 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await page.evaluate(() => window.mediaActions.previoustrack());
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 0, playing: true });
   await page.evaluate(() => window.mediaActions.previoustrack());
-  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 3, playing: true });
+  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 2, playing: true }); // before the first side comes the last one to play, Night on the Bund
   await page.locator("audio").evaluate((audio) => { audio.currentTime = audio.duration - 0.15; });
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 0, playing: true });
   await page.locator("#recordHit").dispatchEvent("click"); // The projected tap target moves as the platter spins.
@@ -76,7 +76,7 @@ test("Room 04 native media survives a page hide and follows the media controls",
 test("Room 04 retries in Opus and retains the synthesizer if both formats fail", async ({ page }) => {
   test.setTimeout(120000);
   await page.route("**/audio/room04-track-0-v3.m4a", (route) => route.fulfill({ status: 503 }));
-  await page.route("**/audio/room04-track-1-v2.*", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/audio/room04-track-3-v2.*", (route) => route.fulfill({ status: 503 })); // the second side to play
   await openRecord(page);
   await page.locator("#recordHit").click();
   await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
@@ -111,4 +111,21 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
     }
   }
   expect(total).toBeLessThanOrEqual(6_000_000);
+});
+
+// Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second. A side keeps its own number (files, cover, lines); only the order changes.
+test("Room 04 plays the sides in the written order and goes round again", async ({ page }) => {
+  test.setTimeout(150000);
+  await openRecord(page);
+  await page.locator("#recordHit").click();
+  const title = () => page.evaluate(() => window.__room04.soundState().title);
+  await expect.poll(title, { timeout: 15000 }).toBe("慢板");
+  const seen = ["慢板"];
+  for (let step = 0; step < 4; step++) {
+    const before = seen[seen.length - 1];
+    await page.evaluate(() => window.__room04.recordNext());
+    await expect.poll(title, { timeout: 15000 }).not.toBe(before);
+    seen.push(await title());
+  }
+  expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "慢板"]);
 });
