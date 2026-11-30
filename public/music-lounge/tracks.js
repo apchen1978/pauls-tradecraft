@@ -102,7 +102,7 @@ export const TRACKS = [
   {
     id: "afternoon-alley", title: { zh: "午後弄堂", en: "Afternoon Alley" }, rooms: ["Room 03", "Room 04"], engine: "cafe", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-1-v1.webp",
     mood: { zh: "午後的弄堂裡，刷鼓陪鋼琴慢慢走", en: "Brushed drums walk with the piano down an afternoon alley." },
-    made: { zh: "這段 F 大調 bossa 循環以 74 BPM 演奏，樂句走兩遍、轉一個橋段再回來，最後落在 F，一共 18 小節；加上小房間殘響、帶泛音的切分低音與輕重拍刷鼓。Room 03 的唱片機也會播放同一段音樂。", en: "This 74 BPM F-major bossa loop states the phrase twice, moves through a short bridge, returns and cadences on F, 18 bars in all, with a small room reverb, overtone-warmed syncopated bass and accented brushes. Room 03’s record player uses the same piece." },
+    made: { zh: "這段 F 大調 bossa 循環以 74 BPM 演奏，樂句走兩遍、經由橋段回到主進行後，再接一段 bossa 風格的半音下行低音鏈與三全音代理屬七延伸段（Am9–Ab13–Gm9–Gb13）滑回 Fmaj9 並落在 F，一共 26 小節；加上小房間殘響、帶泛音的切分低音與輕重拍刷鼓。Room 03 的唱片機也會播放同一段音樂。", en: "This 74 BPM F-major bossa loop states the phrase twice and passes through a short bridge, then extends with a bossa chromatic-descending bass and tritone-substitution turn (Am9–Ab13–Gm9–Gb13) gliding back to Fmaj9 before cadencing on F, 26 bars in all, with a small room reverb, overtone-warmed syncopated bass and accented brushes. Room 03’s record player uses the same piece." },
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/music-lounge/covers/brooklyn-windowsill.webp?v=1",

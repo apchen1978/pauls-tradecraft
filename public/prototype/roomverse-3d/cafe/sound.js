@@ -35,6 +35,14 @@ const ALLEY = [
   { chord: [53, 57, 60, 64, 67], bass: 45, melody: [69, 72, 74, 76, 79] },   // Fmaj9/A
   { chord: [52, 58, 62, 64, 69], bass: 36, melody: [69, 72, 74, 76, 77] },   // C13
 ];
+// 8-bar bossa chromatic-descending bass & tritone-sub extension (iii9-bIII13-ii9-bII13 softer, then I-IV-I6-V13 back at full level).
+const ALLEY_EXT = [
+  { chord: [57, 60, 64, 67, 71], bass: 45, melody: [69, 71, 72, 76, 79], soft: 0.88 }, // Am9 (iii9)
+  { chord: [54, 56, 60, 63, 65], bass: 44, melody: [68, 70, 72, 75, 77], soft: 0.88 }, // Ab13 (bIII13)
+  { chord: [55, 58, 62, 65, 69], bass: 43, melody: [69, 70, 74, 77, 79], soft: 0.88 }, // Gm9 (ii9)
+  { chord: [52, 54, 58, 61, 63], bass: 42, melody: [66, 68, 70, 73, 75], soft: 0.88 }, // Gb13 (bII13)
+  ...ALLEY,
+];
 const BUND_NIGHT = [
   { chord: [48, 55, 60, 63, 69], bass: 36, melody: [72, 75, 77, 79, 81] },   // Cm6
   { chord: [53, 56, 60, 62, 65], bass: 41, melody: [68, 72, 75, 77, 80] },   // Fm6
@@ -63,7 +71,7 @@ const BUND_NIGHT_HORN = {
   23: [[2, 74, 0.9], [3, 71, 0.9]],
   25: [[2.5, 72, 1.5]],
 };
-export const CAFE_ALLEY_BARS = 18; // one pass of 午後弄堂; Room 03 advances its record on this count
+export const CAFE_ALLEY_BARS = CLASSIC ? 18 : 26; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
   { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
     bars: pass(ADAGIO, [ADAGIO[3], ADAGIO[0], ADAGIO[1], ADAGIO[2]], [
@@ -74,7 +82,7 @@ const TRACKS = [
     bars: pass(ALLEY, [ALLEY[1], ALLEY[3], ALLEY[0], ALLEY[3]], [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
       copyBar(ALLEY[0], { ending: true, tune: [[0, 76, 1], [1.5, 77, 1], [2.5, 65, 1.5]] }), // Fmaj9: E, F, and the low F held
-    ]) },
+    ], CLASSIC ? [] : ALLEY_EXT) },
   { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: CLASSIC ? 18 : 26, horn: true, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
     bars: pass(BUND_NIGHT, [BUND_NIGHT[1], BUND_NIGHT[3], BUND_NIGHT[0], BUND_NIGHT[3]], [
       copyBar(BUND_NIGHT[3], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]] }), // G7b9: B, D, F

@@ -153,21 +153,28 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(adagioDef1.perBarOscs[26], "Adagio default bar 26 wraps to bar 0 osc count").toBe(adagioDef1.perBarOscs[0]);
   expect(adagioCls.perBarOscs[18], "Adagio classic bar 18 wraps to bar 0 osc count").toBe(adagioCls.perBarOscs[0]);
 
-  // 3. Track 1 (Afternoon Alley, PR-K2a): ?take=classic matches frozen origin/main (3cad9d1f) bar-by-bar;
-  // default is deterministic, preserves note counts, adds +4 bossa-warm bass 2nd-harmonic oscs per bar (0 pluck click bufs), and wraps at bar 18.
-  const alleyDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 19);
-  const alleyDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 19);
+  // 3. Track 1 (Afternoon Alley, PR-K2b): default 26 bars (bars 0-15 identical to #1267, 8-bar bossa chromatic-descending extension 16-23,
+  // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to pre-#1267 origin/main (3cad9d1f).
+  const alleyDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 27);
+  const alleyDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 27);
   const alleyCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 1, 19);
   expect({ n: alleyDef1.perBarNotes, o: alleyDef1.perBarOscs, b: alleyDef1.perBarBufs }, "Afternoon Alley default is deterministic").toEqual({
     n: alleyDef2.perBarNotes, o: alleyDef2.perBarOscs, b: alleyDef2.perBarBufs,
   });
-  expect(alleyDef1.perBarNotes.slice(0, 18), "cafe track 1 default matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[1]);
-  expect(alleyCls.perBarNotes.slice(0, 18), "cafe track 1 classic matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[1]);
-  for (let bar = 0; bar < 18; bar += 1) {
+  expect(alleyDef1.perBarNotes.slice(0, 16), "Afternoon Alley default bars 0-15 match #1267 note counts").toEqual(MAIN_CAFE_BAR_NOTES[1].slice(0, 16));
+  expect(alleyCls.perBarNotes.slice(0, 18), "Afternoon Alley classic 18-bar note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
+  for (let bar = 0; bar < 16; bar += 1) {
     expect(alleyDef1.perBarOscs[bar] - alleyCls.perBarOscs[bar], `Afternoon Alley bar ${bar} bossa bass 2nd harmonic (+4)`).toBe(4);
     expect(alleyDef1.perBarBufs[bar] - alleyCls.perBarBufs[bar], `Afternoon Alley bar ${bar} no pluck click buffers`).toBe(0);
   }
-  expect(alleyDef1.perBarOscs[18], "Afternoon Alley bar 18 wraps to bar 0 osc count").toBe(alleyDef1.perBarOscs[0]);
+  for (let bar = 16; bar < 24; bar += 1) {
+    expect(alleyDef1.perBarNotes[bar], `Afternoon Alley extension bar ${bar} density >= 15`).toBeGreaterThanOrEqual(15);
+    expect(alleyDef1.perBarNotes[bar], `Afternoon Alley extension bar ${bar} density <= 18`).toBeLessThanOrEqual(18);
+    expect(alleyDef1.perBarOscs[bar], `Afternoon Alley extension bar ${bar} bossa bass oscs (8)`).toBe(8);
+  }
+  expect(alleyDef1.perBarNotes.slice(24, 26), "Afternoon Alley shifted cadence bars 24-25 match origin/main bars 16-17").toEqual(MAIN_CAFE_BAR_NOTES[1].slice(16, 18));
+  expect(alleyDef1.perBarOscs[26], "Afternoon Alley bar 26 wraps to bar 0 osc count").toBe(alleyDef1.perBarOscs[0]);
+  expect(alleyCls.perBarOscs[18], "Afternoon Alley classic bar 18 wraps to bar 0 osc count").toBe(alleyCls.perBarOscs[0]);
 
   // 4. Track 2 (Bund at Night, PR-K1b): default 26 bars (bars 0-15 identical to #1263, 8-bar deceptive/relative-major extension 16-23,
   // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to origin/main before #1263.
