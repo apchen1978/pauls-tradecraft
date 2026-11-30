@@ -1559,14 +1559,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     recordTrack = index;
     for (const listener of recordTrackListeners) listener(index);
   }
+  const ROOM04_TRACK_VERSIONS = ["v3", "v2", "v2", "v2"]; // which generation of each rendered side ships: Slow Tempo is v3 (26 bars, small room, violin pad) and Bund Swing is v2 (48 bars)
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: titles.map((title, index) => ({
       title,
       titleEn: ["Slow Tempo", "Lane in the Afternoon", "Night on the Bund", "Bund Swing"][index],
       sources: [
-        { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${index === 3 ? "v1" : "v2"}.m4a`, import.meta.url).href },
-        { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${index === 3 ? "v1" : "v2"}.ogg`, import.meta.url).href },
+        { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.m4a`, import.meta.url).href },
+        { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.ogg`, import.meta.url).href },
       ],
       artwork: [
         { src: new URL(`./audio/room04-record-cover-${index}-512-v1.jpg`, import.meta.url).href, sizes: "512x512", type: "image/jpeg" },
