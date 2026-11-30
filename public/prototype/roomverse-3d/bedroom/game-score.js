@@ -7,7 +7,9 @@
 
 const BPM = 140, STEP = 60 / BPM / 4, BAR_STEPS = 16, FORM = 32;
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
-const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
+const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
+const CLASSIC = TAKE === "classic";
+const DROP_B_V2 = !CLASSIC && TAKE === "v2-dropb";
 const LEAD_MODE = (() => { try { const v = new URLSearchParams(location.search).get("lead"); return ["sax", "synth", "both"].includes(v) ? v : "both"; } catch { return "both"; } })(); // QA: ?lead=sax|synth|both
 
 // One chord a bar. Bars 0-3 of each eight: Em C G D; bars 4-7: Em C D B (the B major leans back into Em).
@@ -26,10 +28,22 @@ const HOOK = [
   [[0, 86, 4], [4, 81, 2], [6, 78, 2], [8, 74, 4], [12, 78, 4]],         // D: D6 A F# D F#
   [[0, 83, 4], [4, 78, 4], [8, 75, 4], [12, 71, 4]],                     // B: B F# D# B, down onto the chord and round to the start
 ];
+// Opt-in Drop B counter-line and E6 peak (?take=v2-dropb only; HOOK above is untouched; every note is a chord tone of CHORDS[cb]).
+const DROP_B_COUNTER = {
+  24: [[8, 71, 1, "sax"], [9, 76, 1, "sax"]],                            // Em: B4 E5 in rest
+  25: [[8, 72, 1, "sax"], [9, 76, 1, "sax"]],                            // C: C5 E5 in rest
+  26: [[8, 74, 1, "sax"], [9, 79, 1, "sax"]],                            // G: D5 G5 in rest
+  27: [[8, 78, 1, "sax"], [9, 81, 1, "sax"], [14, 81, 2, "sax"]],        // D: F#5 A5 in rest + A5 pickup
+  28: [[6, 67, 2, "sax"], [8, 71, 4, "sax"], [12, 88, 4, "synth"]],      // Em: G4 B4 counter + E6 peak
+  29: [[6, 67, 2, "sax"], [8, 64, 2, "sax"], [10, 67, 2, "sax"]],        // C: G4 E4 G4 counter
+  30: [[6, 69, 2, "sax"], [8, 66, 2, "sax"], [10, 69, 2, "sax"]],        // D: A4 F#4 A4 counter
+  31: [[6, 71, 2, "sax"], [8, 66, 4, "sax"], [12, 66, 4, "sax"]],        // B: B4 F#4 F#4 cadence counter
+};
 
 function createGameMusic() {
-  let ctx = null, master = null, mix = null, toneBus = null, duck = null, leadBus = null, drumBus = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, noise = null, reverbBuffer = null, runId = 0, level = 1;
+  let ctx = null, master = null, mix = null, toneBus = null, duck = null, leadBus = null, drumBus = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, gseed = 73, noise = null, reverbBuffer = null, runId = 0, level = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const grnd = () => (gseed = (gseed * 16807) % 2147483647) / 2147483647;
   const pos = (t) => Math.max(0, t);
   const noiseBuffer = () => noise ??= (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; return b; })();
   const reverb = () => { const length = Math.floor(ctx.sampleRate * 1.6), b = ctx.createBuffer(2, length, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; d[i] = last * Math.pow(1 - i / length, 2.4); } } return b; };
@@ -172,7 +186,18 @@ function createGameMusic() {
     if (s >= 8 && s < 12) hookBar.forEach(([i, m, l]) => lead(at(i), m, 0.22, STEP * (l + 0.5), "synth"));
     if (s >= 12 && s < 16) hookBar.forEach(([i, m, l]) => lead(at(i), m, 0.22, STEP * (l + 0.5), "sax"));
     if (brk) hookBar.forEach(([i, m, l]) => lead(at(i), m, 0.2, STEP * (l + 0.8), "sax"));
-    if (dropB) hookBar.forEach(([i, m, l]) => lead(at(i), m, 0.25, STEP * (l + 0.5), "both"));
+    if (dropB) {
+      hookBar.forEach(([i, m, l]) => lead(at(i), m, 0.25, STEP * (l + 0.5), "both"));
+      if (DROP_B_V2 && DROP_B_COUNTER[s]) {
+        for (const [i, m, l, voice] of DROP_B_COUNTER[s]) {
+          if (voice === "sax" && (LEAD_MODE === "both" || LEAD_MODE === "sax")) {
+            sax(pos(at(i) + (grnd() - 0.5) * 0.004), m, 0.16 * (0.95 + grnd() * 0.1), STEP * (l + 0.35), false);
+          } else if (voice === "synth" && (LEAD_MODE === "both" || LEAD_MODE === "synth")) {
+            synthLead(pos(at(i)), m, 0.11 * (0.95 + grnd() * 0.1), STEP * (l + 0.4));
+          }
+        }
+      }
+    }
     barIndex += 1; nextTime += BAR_STEPS * STEP;
     timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
   };
@@ -182,7 +207,7 @@ function createGameMusic() {
       if (playing) return true;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
-        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11; level = options.level ?? 1;
+        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11; gseed = 73; level = options.level ?? 1;
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(0.24 * level, ctx.currentTime + (options.fade ?? 0.6)); master.connect(ctx.destination);
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -14; compressor.knee.value = 10; compressor.ratio.value = 4; compressor.attack.value = 0.004; compressor.release.value = 0.12;
         mix = ctx.createGain(); mix.connect(compressor); compressor.connect(master);

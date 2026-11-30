@@ -214,3 +214,69 @@ test("Late-Night Game keeps ?take=classic event-for-event identical to origin/ma
   expect(defSax.bars[24][5], "?lead=sax keeps sax lead gain on Drop B").toBe(0.3125);
   expect(defSynth.bars[24][5], "?lead=synth keeps synth lead gain on Drop B").toBe(0.2125);
 });
+
+// Frozen 32-bar default baseline from origin/main (98cccf1d) after PR-L2 load reduction.
+const MAIN_GAME_DEFAULT_98CCCF1D_BARS = [
+  [12, 16, null, null, null, null],
+  [12, 16, null, null, null, null],
+  [28, 48, null, null, null, null],
+  [28, 48, null, null, null, null],
+  [28, 48, null, null, null, null],
+  [31, 57, 0, 0.22, null, null],
+  [40, 58, 0, 0.22, null, null],
+  [40, 53, 0, 0.22, null, null],
+  [48, 82, 0, 0.3, 0, 0.187],
+  [47, 81, 0, 0.3, 0, 0.187],
+  [47, 81, 0, 0.3, 0, 0.187],
+  [47, 81, 0, 0.3, 0, 0.187],
+  [47, 81, 0, 0.3, 0, 0.275],
+  [47, 81, 0, 0.3, 0, 0.275],
+  [47, 81, 0, 0.3, 0, 0.275],
+  [46, 78, 0, 0.3, 0, 0.275],
+  [18, 40, 0, 0.16, 0, 0.25],
+  [10, 24, 0, 0.16, 0, 0.25],
+  [18, 40, 0, 0.16, 0, 0.25],
+  [10, 24, 0, 0.16, 0, 0.25],
+  [39, 57, 0, 0.22, null, null],
+  [43, 61, 0, 0.22, null, null],
+  [48, 66, 0, 0.22, null, null],
+  [44, 57, 0, 0.22, null, null],
+  [53, 97, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [52, 96, 0, 0.34, 0, 0.105],
+  [50, 89, 0, 0.34, 0, 0.105],
+];
+
+test("Late-Night Game ?take=v2-dropb adds 21 chord-tone Drop B notes deterministically, respects ?lead=sax|synth|both, and keeps default identical to origin/main (98cccf1d)", async ({ page }) => {
+  // 1. Default mode matches frozen origin/main (98cccf1d) event-for-event.
+  const def = await stepGame(page, "/music-lounge/?lang=zh", 32);
+  expect(def.bars, "default 32 bars match origin/main (98cccf1d) event-for-event").toEqual(MAIN_GAME_DEFAULT_98CCCF1D_BARS);
+
+  // 2. ?take=v2-dropb is deterministic, leaves bars 0-23 identical to default, adds exact [2,2,2,3,3,3,3,3] notes on bars 24-31, and wraps cleanly.
+  const v2a = await stepGame(page, "/music-lounge/?lang=zh&take=v2-dropb", 33);
+  const v2b = await stepGame(page, "/music-lounge/?lang=zh&take=v2-dropb", 33);
+  expect(v2a.bars, "v2-dropb is deterministic across 2 runs").toEqual(v2b.bars);
+  expect(v2a.bars.slice(0, 24), "bars 0-23 match default event-for-event").toEqual(MAIN_GAME_DEFAULT_98CCCF1D_BARS.slice(0, 24));
+  expect(v2a.bars[32], "bar 32 wraps cleanly to bar 0").toEqual(v2a.bars[0]);
+
+  const expectedAdds = [2, 2, 2, 3, 3, 3, 3, 3];
+  for (let i = 0; i < 8; i++) {
+    const b = 24 + i;
+    expect(v2a.bars[b][0] - MAIN_GAME_DEFAULT_98CCCF1D_BARS[b][0], `bar ${b} adds ${expectedAdds[i]} counter notes`).toBe(expectedAdds[i]);
+    expect(v2a.bars[b][1] - MAIN_GAME_DEFAULT_98CCCF1D_BARS[b][1], `bar ${b} adds ${expectedAdds[i] * 3} oscillators`).toBe(expectedAdds[i] * 3);
+  }
+
+  // 3. Respects ?lead=sax and ?lead=synth without forcing disabled voices.
+  const defSax = await stepGame(page, "/music-lounge/?lang=zh&lead=sax", 32);
+  const v2Sax = await stepGame(page, "/music-lounge/?lang=zh&take=v2-dropb&lead=sax", 32);
+  expect(v2Sax.bars[28][0] - defSax.bars[28][0], "?lead=sax omits synth E6 peak on bar 28 (+2 sax notes only)").toBe(2);
+
+  const defSynth = await stepGame(page, "/music-lounge/?lang=zh&lead=synth", 32);
+  const v2Synth = await stepGame(page, "/music-lounge/?lang=zh&take=v2-dropb&lead=synth", 32);
+  expect(v2Synth.bars[24][0] - defSynth.bars[24][0], "?lead=synth omits sax counter on bar 24").toBe(0);
+  expect(v2Synth.bars[28][0] - defSynth.bars[28][0], "?lead=synth plays only synth E6 peak on bar 28 (+1)").toBe(1);
+});
