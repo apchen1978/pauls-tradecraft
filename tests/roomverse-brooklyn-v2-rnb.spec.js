@@ -72,9 +72,150 @@ const MAIN_BROOKLYN_CLASSIC_BARS = [
   [6, -0.0025, 0.2417, 0.0169, 0.2755],
 ];
 
-async function stepBrooklyn(page, url, barCount) {
+// Frozen per-bar baselines from origin/main (060f3fe2) for Side A v2-rnb / v2-hook and Side B default / classic.
+const MAIN_BROOKLYN_V2_RNB_BARS = [
+  [17, 0.0011, 0.2361, null, null],
+  [19, 0.001, 0.2349, null, null],
+  [21, -0.0022, 0.24, null, null],
+  [24, -0.0013, 0.232, null, null],
+  [21, 0.005, 0.2285, null, null],
+  [23, -0.0048, 0.2305, null, null],
+  [22, 0.0039, 0.2048, null, null],
+  [28, -0.0025, 0.2169, null, null],
+  [23, 0.004, 0.2355, null, null],
+  [28, -0.0043, 0.2356, 2.3771, 0.15],
+  [24, -0.0008, 0.2194, null, null],
+  [28, 0.0049, 0.2371, null, null],
+  [21, -0.0039, 0.2444, 1.4486, 0.18],
+  [25, 0.0029, 0.2263, 2.3771, 0.15],
+  [23, -0.004, 0.2166, 1.4486, 0.18],
+  [15, 0.0018, 0.2107, null, null],
+  [32, 0.003, 0.2227, null, null],
+  [30, -0.0004, 0.2124, null, null],
+  [32, 0.0008, 0.2406, null, null],
+  [40, -0.0018, 0.244, null, null],
+  [35, -0.0045, 0.2386, null, null],
+  [37, 0.0014, 0.243, null, null],
+  [34, 0.0018, 0.233, null, null],
+  [41, 0.0037, 0.2102, 2.3771, 0.15],
+  [31, -0.0022, 0.2131, null, null],
+  [36, 0.0014, 0.224, 2.3771, 0.15],
+  [33, 0.0024, 0.2362, null, null],
+  [38, 0.0026, 0.2147, 2.3771, 0.15],
+  [22, -0.0024, 0.2097, null, null],
+  [26, -0.0025, 0.2042, 2.3771, 0.15],
+  [7, 0.0036, 0.2178, null, null],
+  [8, 0.0008, 0.2294, null, null],
+];
+
+const MAIN_BROOKLYN_V2_HOOK_BARS = [
+  [17, 0.0011, 0.2361, null, null],
+  [19, 0.001, 0.2349, null, null],
+  [25, -0.0022, 0.24, 1.0983, 0.1225],
+  [26, -0.0013, 0.232, 1.4559, 0.1247],
+  [27, 0.005, 0.2285, 0.3878, 0.1606],
+  [29, -0.0048, 0.2305, 0.7367, 0.1606],
+  [28, 0.0039, 0.2048, 0.02, 0.156],
+  [31, -0.0025, 0.2169, 0.7365, 0.1723],
+  [28, 0.004, 0.2355, 0.0214, 0.1594],
+  [30, 0.0004, 0.2201, 0.3855, 0.1457],
+  [28, 0.0042, 0.2457, 0.3892, 0.1767],
+  [29, -0.0026, 0.2031, 0.7499, 0.1432],
+  [28, -0.001, 0.2111, 0.0294, 0.1734],
+  [30, 0.0012, 0.2128, 0.0272, 0.1877],
+  [30, -0.0036, 0.207, 0.0175, 0.2069],
+  [13, -0.0032, 0.2284, 2.5172, 0.172],
+  [42, -0.0042, 0.2446, 0.0133, 0.2166],
+  [41, -0.0002, 0.2422, 0.0142, 0.2054],
+  [45, 0.0034, 0.2105, 0.0212, 0.2259],
+  [49, -0.0022, 0.2264, 0.0252, 0.207],
+  [45, -0.0001, 0.2209, 0.0293, 0.2262],
+  [43, -0.0026, 0.2358, 0.3882, 0.2203],
+  [41, 0.0049, 0.2469, 0.024, 0.1876],
+  [44, 0.0014, 0.2286, 0.3731, 0.173],
+  [37, 0.0037, 0.2102, 0.3717, 0.1562],
+  [36, 0.0032, 0.2308, 1.0843, 0.1464],
+  [34, 0.0042, 0.2098, 0.7291, 0.1514],
+  [37, 0.0012, 0.2218, 1.4502, 0.1492],
+  [24, -0.0017, 0.2087, 0.7423, 0.1417],
+  [26, 0.0025, 0.2414, 1.1039, 0.1185],
+  [9, 0.0031, 0.2085, 0.3896, 0.1993],
+  [10, 0.0012, 0.2395, 0.0293, 0.2075],
+];
+
+const MAIN_FIRE_ESCAPE_DEFAULT_BARS = [
+  [9, -0.0036, 0.1744, null, null],
+  [9, -0.0033, 0.1803, null, null],
+  [15, 0.0024, 0.2035, 0.0259, 0.2556],
+  [16, -0.0024, 0.188, 0.4659, 0.246],
+  [15, -0.0045, 0.1844, 0.0121, 0.2766],
+  [15, -0.0015, 0.2039, 0.468, 0.2501],
+  [15, 0.0048, 0.2027, 0.01, 0.2747],
+  [16, 0.006, 0.1889, 0.4575, 0.2323],
+  [15, -0.0012, 0.1675, 0.0257, 0.2368],
+  [16, 0.0003, 0.2042, 0.025, 0.2321],
+  [15, 0, 0.1907, 0.4632, 0.2559],
+  [16, -0.0005, 0.1686, 0.023, 0.2725],
+  [12, 0.0022, 0.1889, 0.0235, 0.2667],
+  [11, 0.0038, 0.1757, 0.4519, 0.2351],
+  [15, -0.0051, 0.1948, 0.012, 0.2385],
+  [16, 0.0001, 0.1811, 0.4668, 0.2785],
+  [9, -0.001, 0.1814, null, null],
+  [9, 0.0034, 0.1999, null, null],
+  [15, 0.0033, 0.168, 0.0191, 0.2519],
+  [16, -0.0014, 0.1693, 0.461, 0.2472],
+  [15, -0.0024, 0.18, 0.0225, 0.2612],
+  [15, 0.0004, 0.1998, 0.457, 0.2627],
+  [15, 0.0022, 0.1902, 0.0196, 0.2394],
+  [16, -0.0037, 0.1813, 0.4607, 0.2316],
+  [15, -0.0043, 0.1869, 0.025, 0.2356],
+  [16, -0.0055, 0.2025, 0.0098, 0.2547],
+  [15, 0.0046, 0.2017, 0.4573, 0.2591],
+  [16, -0.004, 0.1675, 0.0251, 0.2338],
+  [12, 0.0022, 0.1889, 0.0122, 0.2577],
+  [11, -0.0026, 0.1871, 0.4516, 0.272],
+  [7, -0.0019, 0.2022, 0.4623, 0.2458],
+  [6, -0.0046, 0.1961, 0.0163, 0.2441],
+];
+
+const MAIN_FIRE_ESCAPE_CLASSIC_BARS = [
+  [9, -0.0047, 0.1697, null, null],
+  [9, 0.0046, 0.1813, null, null],
+  [15, 0.0022, 0.1727, 0.0141, 0.2795],
+  [16, 0.0059, 0.1974, 0.4676, 0.2484],
+  [15, -0.0027, 0.2033, 0.0142, 0.2655],
+  [15, 0.0049, 0.1872, 0.4552, 0.2433],
+  [15, -0.0039, 0.1989, 0.0259, 0.2509],
+  [16, 0.0013, 0.1941, 0.4616, 0.2773],
+  [15, -0.0024, 0.1989, 0.024, 0.2438],
+  [16, -0.0007, 0.179, 0.0257, 0.266],
+  [15, 0.0003, 0.1723, 0.4525, 0.2432],
+  [16, 0.0025, 0.1971, 0.0091, 0.2447],
+  [12, -0.0033, 0.1895, 0.0166, 0.2353],
+  [11, -0.0007, 0.2044, 0.4552, 0.2717],
+  [15, 0.0053, 0.1738, 0.0123, 0.2306],
+  [16, 0.0017, 0.2017, 0.4656, 0.2404],
+  [9, -0.0012, 0.2028, null, null],
+  [9, 0.003, 0.192, null, null],
+  [15, 0.0047, 0.1929, 0.0211, 0.2581],
+  [16, -0.0059, 0.1873, 0.4672, 0.2564],
+  [15, -0.0034, 0.1728, 0.0225, 0.2512],
+  [15, -0.002, 0.1962, 0.4557, 0.2368],
+  [15, -0.0056, 0.1884, 0.0143, 0.2476],
+  [16, -0.0008, 0.1705, 0.4645, 0.2387],
+  [15, 0.0001, 0.1993, 0.0224, 0.2448],
+  [16, 0.0041, 0.1743, 0.0175, 0.2796],
+  [15, 0.0038, 0.1956, 0.452, 0.2343],
+  [16, -0.0057, 0.1803, 0.0131, 0.2641],
+  [12, -0.0058, 0.1828, 0.0237, 0.251],
+  [11, 0.0058, 0.1962, 0.4632, 0.2641],
+  [7, 0.0048, 0.1735, 0.4625, 0.2559],
+  [6, -0.0059, 0.1959, 0.013, 0.2367],
+];
+
+async function stepBrooklyn(page, url, barCount, side = 0) {
   await page.goto(url);
-  return page.evaluate(async ({ count }) => {
+  return page.evaluate(async ({ count, side }) => {
     const nativeSetTimeout = window.setTimeout;
     const origSet = AudioParam.prototype.setValueAtTime;
     const origStart = AudioScheduledSourceNode.prototype.start;
@@ -111,7 +252,7 @@ async function stepBrooklyn(page, url, barCount) {
       const { createRoomRecord } = await import("/prototype/roomverse-3d/bedroom/sound.js?v=auto");
       const engine = createRoomRecord();
       const leadVoice = engine.lead();
-      if (!engine.start(0)) throw new Error("Brooklyn record failed to start");
+      if (!engine.start(side)) throw new Error("Brooklyn record failed to start");
 
       const deadline = Date.now() + 20000;
       while (engine.state().bars === 0) {
@@ -119,21 +260,24 @@ async function stepBrooklyn(page, url, barCount) {
         await new Promise((r) => nativeSetTimeout(r, 30));
       }
 
-      const STEP = 60 / 84 / 4;
+      const STEP = 60 / (side === 1 ? 68 : 84) / 4;
       const BAR_LEN = 16 * STEP;
       const isClassic = new URLSearchParams(location.search).get("take") === "classic";
-      const t0Bar0 = oscStarts[4]; // bar 0 bass(at(0)) has zero jitter
+      const t0Bar0 = side === 1 ? oscStarts[0] : oscStarts[4]; // bar 0 bass(at(0)) has zero jitter
+      const norm = (v) => Number(v.toFixed(4)) + 0;
 
       const summarize = (b, notesDelta, pNotes, t0Ref) => {
-        const compCount = (b >= 30 || (!isClassic && b === 15)) ? 4 : 10;
+        const compCount = side === 1
+          ? (b >= 30 ? 4 : 7)
+          : ((b >= 30 || (!isClassic && b === 15)) ? 4 : 10);
         const firstComp = pNotes[0] || null;
         const firstLead = pNotes[compCount] || null;
         return [
           notesDelta,
-          firstComp ? Number((firstComp.time - t0Ref).toFixed(4)) : null,
-          firstComp ? Number(firstComp.gain.toFixed(4)) : null,
-          firstLead ? Number((firstLead.time - t0Ref).toFixed(4)) : null,
-          firstLead ? Number(firstLead.gain.toFixed(4)) : null,
+          firstComp ? norm(firstComp.time - t0Ref) : null,
+          firstComp ? norm(firstComp.gain) : null,
+          firstLead ? norm(firstLead.time - t0Ref) : null,
+          firstLead ? norm(firstLead.gain) : null,
         ];
       };
 
@@ -155,7 +299,7 @@ async function stepBrooklyn(page, url, barCount) {
       AudioScheduledSourceNode.prototype.start = origStart;
       window.setTimeout = nativeSetTimeout;
     }
-  }, { count: barCount });
+  }, { count: barCount, side });
 }
 
 test("Brooklyn Windowsill keeps default and ?take=classic identical to origin/main (f3968f17) while ?take=v2-rnb runs deterministically with Rhodes lead, fills, and low-end cleanup", async ({ page }) => {
@@ -210,4 +354,40 @@ test("Brooklyn Windowsill ?take=v2-hook runs deterministically with vocal-style 
   // ?lead= override works alongside ?take=v2-hook.
   const hookRhodes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook&lead=rhodes", 4);
   expect(hookRhodes.leadVoice, "?lead=rhodes overrides v2-hook lead").toBe("rhodes");
+});
+
+test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserves all Side A & Side B frozen origin/main (060f3fe2) baselines, and locks accompaniment rnd() parity", async ({ page }) => {
+  // 1. Side A variants (v2-rnb, v2-hook) match frozen origin/main (060f3fe2), and ?take=v2-melody leaves Side A identical to default.
+  const sideARnb = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-rnb", 32, 0);
+  const sideAHook = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 32, 0);
+  const sideAMelody = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-melody", 32, 0);
+  expect(sideARnb.bars, "Side A v2-rnb matches origin/main event-for-event").toEqual(MAIN_BROOKLYN_V2_RNB_BARS);
+  expect(sideAHook.bars, "Side A v2-hook matches origin/main event-for-event").toEqual(MAIN_BROOKLYN_V2_HOOK_BARS);
+  expect(sideAMelody.leadVoice, "Side A under ?take=v2-melody keeps default orchestra lead").toBe("orchestra");
+  expect(sideAMelody.bars, "Side A under ?take=v2-melody is identical to Side A default").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
+
+  // 2. Side B default, ?take=classic, ?take=v2-rnb, and ?take=v2-hook match frozen origin/main (060f3fe2).
+  const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32, 1);
+  const sideBCls = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=classic", 32, 1);
+  const sideBRnb = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-rnb", 32, 1);
+  const sideBHook = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 32, 1);
+  expect(sideBDef.bars, "Side B default matches origin/main event-for-event").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
+  expect(sideBCls.bars, "Side B classic matches origin/main event-for-event").toEqual(MAIN_FIRE_ESCAPE_CLASSIC_BARS);
+  expect(sideBRnb.bars, "Side B under ?take=v2-rnb stays identical to Side B default").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
+  expect(sideBHook.bars, "Side B under ?take=v2-hook stays identical to Side B default").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
+
+  // 3. Side B ?take=v2-melody is deterministic, locks comp rnd() timing/gain to default on all 32 bars, and wraps cleanly.
+  const rain1 = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-melody", 33, 1);
+  const rain2 = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-melody", 33, 1);
+  expect(rain1.bars, "Side B v2-melody is deterministic across 2 runs").toEqual(rain2.bars);
+  for (let b = 0; b < 32; b++) {
+    expect(rain1.bars[b][1], `bar ${b} comp timing stays locked to default rnd()`).toBe(MAIN_FIRE_ESCAPE_DEFAULT_BARS[b][1]);
+    expect(rain1.bars[b][2], `bar ${b} comp gain stays locked to default rnd()`).toBe(MAIN_FIRE_ESCAPE_DEFAULT_BARS[b][2]);
+  }
+  // Breath bars 0, 13, 29 have no melody note; spotlight Hook bars 16-17 now have melody notes where default had none.
+  for (const b of [0, 13, 29]) expect(rain1.bars[b][3], `bar ${b} is a breath bar`).toBeNull();
+  expect(rain1.bars[16][3], "bar 16 spotlight Hook enters with lead").not.toBeNull();
+  expect(rain1.bars[17][3], "bar 17 spotlight Hook continues with lead").not.toBeNull();
+  expect(rain1.bars[20], "bar 20 varied Hook differs from default").not.toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS[20]);
+  expect(rain1.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(rain1.bars[0][0]);
 });
