@@ -1562,7 +1562,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The order the four sides play in (Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second): Slow Tempo, Bund Swing, Lane in the Afternoon, Night on the Bund.
   // A side keeps its own number everywhere else (its files, its cover, its lines on the page); only the order they follow one another changes.
   const ROOM04_ORDER = [0, 3, 1, 2];
-  const ROOM04_TRACK_VERSIONS = ["v3", "v3", "v3", "v3"]; // which generation of each rendered side ships: Slow Tempo is v3 (26 bars, small room, violin pad) and Bund Swing is v2 (48 bars)
+  const ROOM04_TRACK_VERSIONS = ["v3", "v3", "v4", "v3"]; // which generation of each rendered side ships: Slow Tempo/Lane/Bund Swing are v3; Night on the Bund is v4 (CC0 muted trumpet, with v3 kept as fallback)
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: ROOM04_ORDER.map((index) => ({
@@ -1571,6 +1571,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       sources: [
         { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.m4a`, import.meta.url).href },
         { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.ogg`, import.meta.url).href },
+        ...(ROOM04_TRACK_VERSIONS[index] === "v4" ? [
+          { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-v3.m4a`, import.meta.url).href },
+          { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-v3.ogg`, import.meta.url).href },
+        ] : []),
       ],
       artwork: [
         { src: new URL(`./audio/room04-record-cover-${index}-512-v1.jpg`, import.meta.url).href, sizes: "512x512", type: "image/jpeg" },

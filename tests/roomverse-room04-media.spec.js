@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const room = "/prototype/roomverse-3d/cafe/";
-const trackPath = /\/cafe\/audio\/room04-track-\d-v3\.(m4a|ogg)$/; // every side ships as v3; the older files are gone from the folder
+const trackPath = /\/cafe\/audio\/room04-track-\d-v[34]\.(m4a|ogg)$/; // sides 0, 1, 3 ship as v3; side 2 (Night on the Bund) ships as v4 with v3 retained as fallback
 
 async function openRecord(page) {
   await page.goto(room + "?lang=zh");
@@ -95,11 +95,30 @@ test("Room 04 retries in Opus and retains the synthesizer if both formats fail",
   expect(hidden.record, "the record player shows stopped").toBe(false);
 });
 
+test("Room 04 Night on the Bund falls back from v4 to v3 when v4 returns 503", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/audio/room04-track-2-v4.*", (route) => route.fulfill({ status: 503 }));
+  await openRecord(page);
+  await page.locator("#recordHit").click();
+  await expect.poll(() => page.evaluate(() => window.__room04.soundState().track), { timeout: 15000 }).toBe(0);
+  // Advance to side 2 (Night on the Bund) via previous track from side 0 (order: 0 -> 3 -> 1 -> 2)
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) window.__room04.recordNext();
+  });
+  await expect.poll(() => page.evaluate(() => window.__room04.soundState().track), { timeout: 15000 }).toBe(2);
+  await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v3\.(m4a|ogg)$/);
+  expect(await page.evaluate(() => window.__room04.soundState().backend)).toBe("media");
+  expect(errors).toEqual([]);
+});
+
 test("Room 04 serves all four tracks in both formats within the audio budget", async ({ request }) => {
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v3", "v3", "v3", "v3"][index];
+      const version = ["v3", "v3", "v4", "v3"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
@@ -110,7 +129,18 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
       await response.dispose();
     }
   }
-  // Paul 2026-11-30: Room 04 may have more room for its music. One file up to 2 MB, the eight files up to 8 MB (they total about 4.1 MB today).
+  // Retained v3 backup for Night on the Bund (track 2) is also counted in the 8 MB folder budget.
+  for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
+    const response = await request.get(`${room}audio/room04-track-2-v3.${extension}`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(mime);
+    const bytes = (await response.body()).length;
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThanOrEqual(2_000_000);
+    total += bytes;
+    await response.dispose();
+  }
+  // Paul 2026-11-30: Room 04 may have more room for its music. One file up to 2 MB, all files up to 8 MB.
   expect(total).toBeLessThanOrEqual(8_000_000);
 });
 
