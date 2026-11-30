@@ -77,7 +77,7 @@ export const TRACKS = [
   {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
-    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含中段 C 大調級進下行延伸段，延伸段鋪一層極輕的真小提琴長音，CC0 取樣），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension with a very soft sustained violin layer from CC0 samples), played at 100 BPM in Room 01 without the vinyl crackle." },
+    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含 C 大調級進下行的延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。延伸段另鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle. The extension carries a very soft sustained violin layer from CC0 samples." },
   },
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
