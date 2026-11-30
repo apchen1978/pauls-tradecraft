@@ -25,16 +25,16 @@ try {
   const blank = new URL(`${room}offline-render`, origin).href;
   await page.route(blank, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
   await page.goto(blank);
-  // Tracks 0–2 grew from a 12-bar loop to an 18-bar form. One pass of that form is the side
-  // (the cadence is the ending, then the player advances). 十里洋場 is unchanged and stays v1.
-  // Two passes of the new form would put the cadence in the middle and push the eight files over 6 MB.
+  // Tracks 0 to 2 are an 18-bar form; one pass is a side (the cadence is the ending, then the player advances).
+  // 2026-11: track 0 (slow tempo) grew to 26 bars with a small-room reverb and a light violin pad: v3.
+  // Track 3 (the Bund swing) grew to 48 bars with a stop-time bridge and a finale that resolves to F6: v2, one pass.
+  // Tracks 1 and 2 are unchanged and keep their v2 files; render them again only if their engine code changes.
   const jobs = [
-    { index: 0, version: "v2", passes: 1 },
-    { index: 1, version: "v2", passes: 1 },
-    { index: 2, version: "v2", passes: 1 },
+    { index: 0, version: "v3", passes: 1 },
+    { index: 3, version: "v2", passes: 1 },
   ];
   for (const { index, version, passes } of jobs) {
-    const { encoded, seconds, peak } = await page.evaluate(async ({ track, passes }) => {
+    const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes }) => {
       const { createRoomSound } = await import("./sound.js");
       const buffer = await createRoomSound().renderTrack(track, 44100, passes);
       const frames = buffer.length, channels = buffer.numberOfChannels;
@@ -53,8 +53,8 @@ try {
       header.setUint16(34, 16, true);
       header.setUint32(40, wav.length - 44, true);
       const samples = Array.from({ length: channels }, (_, ch) => buffer.getChannelData(ch));
-      let peak = 0;
-      for (let i = 0; i < frames; i++) for (const channel of samples) peak = Math.max(peak, Math.abs(channel[i]));
+      let peak = 0, sumSq = 0;
+      for (let i = 0; i < frames; i++) for (const channel of samples) { const v = channel[i]; peak = Math.max(peak, Math.abs(v)); sumSq += v * v; }
       // Short tapers at the encoded boundaries prevent clicks. Leave headroom for lossy encoding.
       const taper = Math.round(buffer.sampleRate * 0.008), gain = Math.min(1, 0.85 / peak);
       for (let i = 0; i < frames; i++) {
@@ -65,7 +65,7 @@ try {
       }
       let binary = "";
       for (let i = 0; i < wav.length; i += 32768) binary += String.fromCharCode(...wav.subarray(i, i + 32768));
-      return { encoded: btoa(binary), seconds: frames / buffer.sampleRate, peak: peak * gain };
+      return { encoded: btoa(binary), seconds: frames / buffer.sampleRate, peak: peak * gain, rmsDb: 20 * Math.log10(Math.sqrt(sumSq / (frames * channels)) * gain) };
     }, { track: index, passes });
     const wav = join(workspace, "track.wav");
     await writeFile(wav, Buffer.from(encoded, "base64"));
@@ -77,7 +77,7 @@ try {
       encode(["-i", wav, ...options, target]);
       const { size } = await stat(target);
       if (size > 1_500_000) throw new Error(`${target} exceeds 1.5 MB`);
-      console.log(`${target}: ${size} bytes, ${seconds.toFixed(2)} s, PCM peak ${peak.toFixed(3)}`);
+      console.log(`${target}: ${size} bytes, ${seconds.toFixed(2)} s, PCM peak ${peak.toFixed(3)}, integrated RMS ${rmsDb.toFixed(2)} dB`);
     }
     const cover = join(destination, `room04-record-cover-${index}-512-v1.jpg`);
     if (!await stat(cover).then(() => true, () => false)) {

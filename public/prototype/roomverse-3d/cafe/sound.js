@@ -273,6 +273,16 @@ export function createRoomSound() {
     try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1); } catch { /* gone */ }
     setTimeout(() => { try { src.stop(); } catch { /* already stopped */ } }, 1200);
   };
+  // The small-room send for Adagio (and Morning Light). Live playback and the offline render both call this,
+  // so the files made for Room 04 carry the same room as the music played in the browser.
+  const buildWarmBus = () => {
+    warmBus = null;
+    if (CLASSIC || !ctx.createConvolver) return;
+    warmBus = ctx.createGain(); warmBus.connect(master);
+    const room = ctx.createConvolver(), send = ctx.createGain();
+    warmReverbBuffer ??= makeWarmReverb(); room.buffer = warmReverbBuffer; send.gain.value = 0.12;
+    warmBus.connect(send); send.connect(room); room.connect(master);
+  };
   return {
     // Render short sections so offline processing has a bounded number of
     // live nodes. Mix their releases into the next section, including the loop.
@@ -282,25 +292,30 @@ export function createRoomSound() {
       const bars = (track.length ?? BARS_PER_TRACK) * passes;
       const frameAt = (bar) => Math.round(bar * 240 / track.bpm * sampleRate);
       const frames = frameAt(bars);
+      // Every section starts a little after time zero: a note placed slightly early (a micro-timing of a few
+      // milliseconds) would otherwise get a negative time, which an offline context refuses.
+      const pre = Math.round(sampleRate * 0.05);
       ctx = new OfflineAudioContext(2, 1, sampleRate);
       if (!await realPiano.load(ctx)) throw new Error("Room 04 piano samples could not be loaded.");
+      if (!CLASSIC && track.warm && !await realStrings.load(ctx)) throw new Error("Room 04 violin samples could not be loaded.");
       const buffer = ctx.createBuffer(2, frames, sampleRate);
       trackIndex = index;
       seed = 7 + index * 31;
       while (barIndex < bars) {
         const start = frameAt(barIndex);
         const end = Math.min(bars, barIndex + 4);
-        ctx = new OfflineAudioContext(2, frameAt(end) - start + sampleRate * 4, sampleRate);
+        ctx = new OfflineAudioContext(2, frameAt(end) - start + sampleRate * 4 + pre, sampleRate);
         master = ctx.createGain();
         master.gain.value = 0.9;
         master.connect(ctx.destination);
-        nextTime = 0;
+        buildWarmBus();
+        nextTime = pre / sampleRate;
         while (barIndex < end) writeBar();
         const section = await ctx.startRendering();
         for (let channel = 0; channel < 2; channel++) {
           const output = buffer.getChannelData(channel);
           const input = section.getChannelData(channel);
-          for (let i = 0; i < input.length; i++) output[(start + i) % frames] += input[i];
+          for (let i = 0; i < input.length; i++) output[(start + i - pre + frames) % frames] += input[i];
         }
       }
       return buffer;
@@ -312,13 +327,7 @@ export function createRoomSound() {
       try {
         ctx ??= new AudioContextClass(); ctx.resume?.();
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(0.9 * (options.level ?? 1), ctx.currentTime + (options.fade ?? 1.2)); master.connect(ctx.destination);
-        warmBus = null;
-        if (!CLASSIC && ctx.createConvolver) {
-          warmBus = ctx.createGain(); warmBus.connect(master);
-          const room = ctx.createConvolver(), send = ctx.createGain();
-          warmReverbBuffer ??= makeWarmReverb(); room.buffer = warmReverbBuffer; send.gain.value = 0.12; // <= 15% send, small 1.0 s room for Adagio only
-          warmBus.connect(send); send.connect(room); room.connect(master);
-        }
+        buildWarmBus();
         crackle = options.vinyl === false ? null : ctx.createBufferSource(); if (crackle) { crackle.buffer = noiseBuffer(3, "crackle"); crackle.loop = true; } // vinyl: false (Room 01 borrows this piece) leaves the record crackle out
         if (crackle) { const crackleFilter = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); crackleFilter.type = "highpass"; crackleFilter.frequency.value = 1400; crackleGain.gain.value = 0.126; // 0.55 x 0.7
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
