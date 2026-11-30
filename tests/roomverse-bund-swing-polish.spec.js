@@ -13,9 +13,15 @@ const MAIN_CAFE_BAR_NOTES = {
   ], // 十里洋場 classic (32 bars)
 };
 
-async function stepCafeTrack(page, url, trackIndex, barCount) {
+// Frozen per-bar note counts from #1250 (3aa0ccf6) for 26-bar Adagio without strings pad.
+const PR_I2_ADAGIO_BAR_NOTES = [
+  10, 9, 9, 9, 10, 9, 9, 9, 9, 9, 10, 10, 9, 9, 10, 9,
+  9, 10, 9, 9, 10, 9, 10, 9, 10, 10,
+];
+
+async function stepCafeTrack(page, url, trackIndex, barCount, { waitForStrings = false } = {}) {
   await page.goto(url);
-  return page.evaluate(async ({ idx, count }) => {
+  return page.evaluate(async ({ idx, count, waitStrings }) => {
     const nativeSetTimeout = window.setTimeout;
     const origOsc = AudioContext.prototype.createOscillator;
     const origBuf = AudioContext.prototype.createBufferSource;
@@ -42,12 +48,22 @@ async function stepCafeTrack(page, url, trackIndex, barCount) {
     try {
       const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto");
       const engine = createRoomSound();
+      const startedAt = performance.now();
       if (!engine.start(idx, false, { vinyl: false })) throw new Error("cafe sound failed to start");
 
       const deadline = Date.now() + 20000;
       while (engine.state().bars === 0) {
         if (Date.now() > deadline) throw new Error("timed out waiting for bar 0");
         await new Promise((r) => nativeSetTimeout(r, 30));
+      }
+      const bar0ElapsedMs = performance.now() - startedAt;
+
+      if (waitStrings) {
+        const sDeadline = Date.now() + 20000;
+        while (!engine.state().strings) {
+          if (Date.now() > sDeadline) throw new Error("timed out waiting for strings");
+          await new Promise((r) => nativeSetTimeout(r, 30));
+        }
       }
 
       const perBarNotes = [engine.state().notes];
@@ -67,13 +83,13 @@ async function stepCafeTrack(page, url, trackIndex, barCount) {
       }
 
       engine.stop();
-      return { perBarNotes, perBarOscs, perBarBufs };
+      return { perBarNotes, perBarOscs, perBarBufs, bar0ElapsedMs };
     } finally {
       AudioContext.prototype.createOscillator = origOsc;
       AudioContext.prototype.createBufferSource = origBuf;
       window.setTimeout = nativeSetTimeout;
     }
-  }, { idx: trackIndex, count: barCount });
+  }, { idx: trackIndex, count: barCount, waitStrings: waitForStrings });
 }
 
 test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping bars 0-31, ?take=classic (32 bars), and tracks 0-2 identical to main (f7d538f9)", async ({ page }) => {
@@ -82,8 +98,10 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   const bundDefault2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 3, 49);
   const bundClassic = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 3, 33);
 
-  // Deterministic across runs.
-  expect(bundDefault1).toEqual(bundDefault2);
+  // Deterministic across runs (compare event arrays, excluding wall-clock bar0ElapsedMs).
+  expect({ n: bundDefault1.perBarNotes, o: bundDefault1.perBarOscs, b: bundDefault1.perBarBufs }).toEqual({
+    n: bundDefault2.perBarNotes, o: bundDefault2.perBarOscs, b: bundDefault2.perBarBufs,
+  });
 
   // ?take=classic (32 bars) and default bars 0-31 match frozen origin/main (f7d538f9) counts bar-by-bar.
   expect(bundClassic.perBarNotes.slice(0, 32), "classic 32-bar note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[3]);
@@ -112,18 +130,19 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(bundDefault1.perBarOscs[48], "default bar 48 oscs wrap to bar 0").toBe(bundDefault1.perBarOscs[0]);
   expect(bundClassic.perBarNotes[32], "classic bar 32 wraps to bar 0").toBe(MAIN_CAFE_BAR_NOTES[3][0]);
 
-  // 2. Track 0 (Adagio / Morning Light): default 26 bars (bars 0-15 identical to origin/main, 8-bar C-major stepwise extension 16-23,
-  // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to origin/main (d5c35f48 / f7d538f9).
-  const adagioDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27);
-  const adagioDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27);
+  // 2. Track 0 (Adagio / Morning Light): default 26 bars (bars 0-15 and 20-25 identical to #1250, bars 16-19 add +2 CC0 violin pad notes,
+  // wrap at 26) vs ?take=classic 18 bars identical to origin/main (d5c35f48 / f7d538f9).
+  const adagioDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
+  const adagioDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
   const adagioCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 0, 19);
-  expect(adagioDef1, "Adagio default is deterministic across runs").toEqual(adagioDef2);
-  expect(adagioDef1.perBarNotes.slice(0, 16), "Adagio default bars 0-15 match origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[0].slice(0, 16));
-  expect(adagioDef1.perBarNotes.slice(24, 26), "Adagio default bars 24-25 cadence matches origin/main bars 16-17").toEqual(MAIN_CAFE_BAR_NOTES[0].slice(16, 18));
-  for (let bar = 16; bar < 24; bar += 1) {
-    expect(adagioDef1.perBarNotes[bar], `Adagio extension bar ${bar} has chord(5)+bass(2)+sparse melody`).toBeGreaterThanOrEqual(8);
-    expect(adagioDef1.perBarNotes[bar], `Adagio extension bar ${bar} sparse density bounded`).toBeLessThanOrEqual(11);
-  }
+  expect({ n: adagioDef1.perBarNotes, o: adagioDef1.perBarOscs, b: adagioDef1.perBarBufs }, "Adagio default is deterministic across runs").toEqual({
+    n: adagioDef2.perBarNotes, o: adagioDef2.perBarOscs, b: adagioDef2.perBarBufs,
+  });
+  expect(adagioDef1.perBarNotes.slice(0, 16), "Adagio default bars 0-15 match #1250 note counts").toEqual(PR_I2_ADAGIO_BAR_NOTES.slice(0, 16));
+  expect(adagioDef1.perBarNotes.slice(16, 20), "Adagio default bars 16-19 add +2 violin pad notes over #1250").toEqual(
+    PR_I2_ADAGIO_BAR_NOTES.slice(16, 20).map((n) => n + 2),
+  );
+  expect(adagioDef1.perBarNotes.slice(20, 26), "Adagio default bars 20-25 match #1250 note counts").toEqual(PR_I2_ADAGIO_BAR_NOTES.slice(20, 26));
   expect(adagioCls.perBarNotes.slice(0, 18), "Adagio classic 18-bar note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[0]);
   for (let bar = 0; bar < 16; bar += 1) {
     expect(adagioDef1.perBarOscs[bar] - adagioCls.perBarOscs[bar], `Adagio bar ${bar} warm bass 2nd harmonic (+2)`).toBe(2);
@@ -140,6 +159,48 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
     const clsTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", idx, 18);
     expect(defTrack.perBarNotes, `cafe track ${idx} default matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
     expect(clsTrack.perBarNotes, `cafe track ${idx} classic matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
-    expect(defTrack, `cafe track ${idx} default equals classic`).toEqual(clsTrack);
+    expect({ n: defTrack.perBarNotes, o: defTrack.perBarOscs, b: defTrack.perBarBufs }, `cafe track ${idx} default equals classic`).toEqual({
+      n: clsTrack.perBarNotes, o: clsTrack.perBarOscs, b: clsTrack.perBarBufs,
+    });
   }
+});
+
+test("Adagio violin pad loads in background after click, never blocks bar 0, degrades cleanly on 503, and stays off for ?take=classic and tracks 1-3", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(String(err)));
+
+  // 1. Zero /audio/strings/ requests before click; requests fire only after clicking Adagio.
+  const stringUrls = [];
+  page.on("request", (req) => {
+    if (req.url().includes("/audio/strings/")) stringUrls.push(req.url());
+  });
+  await page.goto("/music-lounge/?lang=zh");
+  await page.waitForTimeout(400);
+  expect(stringUrls.length, "no /audio/strings/ requests before click").toBe(0);
+
+  await page.locator('[data-track="adagio"] .play-button').click();
+  await page.waitForFunction(() => document.getElementById("player-status")?.textContent === "播放中", { timeout: 20000 });
+  await expect.poll(() => stringUrls.length, { timeout: 10000, message: "strings samples load in background after click" }).toBeGreaterThan(0);
+  await page.locator("#player-stop").click();
+
+  // 2. ?take=classic and tracks 1-3 trigger ZERO /audio/strings/ requests.
+  stringUrls.length = 0;
+  await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 0, 4);
+  for (const idx of [1, 2, 3]) await stepCafeTrack(page, "/music-lounge/?lang=zh", idx, 4);
+  expect(stringUrls.length, "classic and tracks 1-3 never request /audio/strings/").toBe(0);
+
+  // 3. Delayed /audio/strings/ (5s) does NOT delay bar 0 scheduling.
+  await page.route("**/audio/strings/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 5000));
+    await route.fulfill({ status: 503, body: "" });
+  });
+  const delayed = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 2);
+  expect(delayed.bar0ElapsedMs, "bar 0 schedules without waiting for 5s delayed strings").toBeLessThan(4000);
+  await page.unroute("**/audio/strings/**");
+
+  // 4. Blocked /audio/strings/ (503) degrades cleanly: 0 pageerror, all 26 bars match #1250 note counts.
+  await page.route("**/audio/strings/**", (route) => route.fulfill({ status: 503, body: "" }));
+  const fallback = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 26);
+  expect(fallback.perBarNotes, "503 strings fallback matches #1250 26-bar note counts").toEqual(PR_I2_ADAGIO_BAR_NOTES);
+  expect(pageErrors, "0 pageerrors across all strings-pad scenarios").toEqual([]);
 });
