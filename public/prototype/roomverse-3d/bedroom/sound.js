@@ -69,8 +69,9 @@ const TITLES = [{ zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, { zh: "
 // from a semitone below, the way a singer or a horn does (the old semitone grace note on the piano clashed with the chord and is gone).
 const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
 const CLASSIC = TAKE === "classic";
-const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" ? TAKE : null);
+const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" ? TAKE : null);
 const RNB = VARIANT === "v2-rnb";
+const HOOK_V2 = VARIANT === "v2-hook";
 let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
@@ -104,6 +105,44 @@ const LICKS = {
   29: [[6, 67, 2], [8, 64, 6]],                    // G13: G E, then the last two bars land on D
 };
 const STRENGTH = { 8: .7, 9: .75, 10: .8, 11: .85, 13: .75, 15: .8, 16: .9, 17: 1, 18: .95, 19: 1, 20: 1.3, 21: 1.1, 22: .95, 23: .85, 24: .75, 25: .7, 26: .8, 27: .7, 28: .65, 29: .6 }; // how hard each bar is played: a shape with one peak
+// Opt-in vocal-style pop/R&B melody (?take=v2-hook only; mutually exclusive with ?take=v2-rnb; LICKS above is untouched).
+// Range E4 (64) to A5 (81) = 17 semitones (octave + 4th). Every note is a chord tone or diatonic/borrowed extension of its bar.
+// Form: 2-3 motif hint -> 4-11 verse call/response -> 12-15 pre-chorus build + bar-15 breath -> 16-23 chorus (16-17 hook, 18-19 varied repeat, 20 peak A5, 21-23 descent) -> 24-29 memory -> 30-31 cadence to D5.
+const HOOK_V2_LICKS = {
+  2: [[6, 64, 3], [10, 67, 5]],                                       // Cmaj9: short intro motif seed (E4 -> G4)
+  3: [[8, 69, 6]],                                                    // Am7: warm A4 answer
+  4: [[2, 65, 3], [6, 69, 2], [9, 67, 3]],                            // Dm9: Verse call 1 (F4 A4 G4), tail breath
+  5: [[4, 67, 2], [7, 64, 4], [14, 67, 2]],                           // G13: Verse answer 1 (G4 E4) + pickup G4
+  6: [[0, 69, 3], [4, 67, 2], [7, 64, 4]],                            // Cmaj9: Verse call 2 (A4 G4 E4)
+  7: [[4, 67, 2], [7, 69, 4], [14, 72, 2]],                           // Am7: Verse answer 2 (G4 A4) + pickup C5
+  8: [[0, 74, 3], [4, 72, 2], [7, 69, 4]],                            // Dm9: Verse call 3 (D5 C5 A4)
+  9: [[2, 67, 3], [6, 69, 2], [9, 71, 4]],                            // G13: Verse answer 3 (G4 A4 B4)
+  10: [[2, 72, 3], [6, 71, 2], [9, 67, 4]],                           // Cmaj9: Verse call 4 (C5 B4 G4)
+  11: [[4, 69, 4], [14, 69, 2]],                                      // Am7: Verse answer 4 (A4) + pickup A4
+  12: [[0, 72, 2], [3, 74, 3], [8, 72, 2], [11, 69, 3]],              // Dm9: Pre-chorus climb (C5 D5 C5 A4)
+  13: [[0, 71, 2], [3, 74, 2], [6, 76, 4], [12, 74, 2]],              // G13: Pre-chorus lift (B4 D5 E5 D5)
+  14: [[0, 76, 2], [3, 74, 2], [6, 76, 3], [10, 79, 4]],              // Cmaj9: Pre-chorus crest (E5 D5 E5 G5)
+  15: [[14, 76, 2]],                                                  // Am7: breath with riser, single pickup E5 into chorus
+  16: [[0, 77, 3], [4, 76, 2], [7, 74, 3], [12, 72, 3]],              // Dm9: Chorus Core Hook bar 1 (F5 E5 D5 C5)
+  17: [[0, 74, 2], [3, 76, 3], [8, 79, 5], [14, 76, 2]],              // G13: Chorus Core Hook bar 2 (D5 E5 G5) + pickup E5
+  18: [[0, 76, 2], [3, 79, 3], [7, 76, 2], [10, 74, 3], [14, 72, 2]], // Cmaj9: Hook variation bar 1 (E5 G5 E5 D5 C5)
+  19: [[0, 73, 3], [4, 76, 2], [7, 79, 4], [14, 79, 2]],              // A7(b9): Hook variation bar 2 (C#5 E5 G5) + pickup G5
+  20: [[0, 81, 6], [8, 79, 3], [12, 77, 3]],                          // Dm9: Chorus peak A5 (81), gentle fall G5 F5
+  21: [[2, 77, 3], [6, 74, 3], [10, 72, 4]],                          // Bbmaj7: borrowed descent (F5 D5 C5)
+  22: [[0, 74, 3], [4, 72, 3], [8, 71, 4]],                           // Cmaj9: stepwise settle (D5 C5 B4)
+  23: [[2, 72, 2], [6, 69, 6]],                                       // Am7: chorus close (C5 -> A4)
+  24: [[2, 77, 3], [6, 76, 2], [9, 74, 5]],                           // Dm9: Memory echo of hook (F5 E5 D5)
+  25: [[6, 74, 3], [10, 71, 4]],                                      // G13: sparse answer (D5 B4)
+  26: [[4, 67, 3], [8, 69, 6]],                                       // Cmaj9: opening motif echo (G4 A4)
+  27: [[8, 72, 6]],                                                   // Am7: soft held C5
+  28: [[4, 74, 4], [10, 72, 4]],                                      // Dm9: D5 C5
+  29: [[6, 71, 3], [10, 69, 4]],                                      // G13: B4 A4 into cadence
+};
+const HOOK_V2_STRENGTH = {
+  2: .55, 3: .6, 4: .72, 5: .74, 6: .76, 7: .78, 8: .8, 9: .78, 10: .8, 11: .76,
+  12: .84, 13: .88, 14: .94, 15: .82, 16: 1.0, 17: 1.02, 18: 1.04, 19: 1.06, 20: 1.18, 21: 1.0, 22: .9, 23: .84,
+  24: .76, 25: .7, 26: .72, 27: .68, 28: .64, 29: .6,
+};
 // The harmony at the peak (Paul 2026-11-27: borrow a chord there, or add a turnaround). Bar 19 turns Am7 into A7(b9), the dominant that pulls the line up to the high A over Dm9 at bar 20 (the same chord Series Night uses before its wave);
 // bar 21 turns G13 into Bbmaj7, a chord borrowed from the minor key, which falls to C on the next bar and gives the descent a bitter-sweet colour. The beat, the bass pattern and the comp rhythm stay as they were.
 const CLIMAX_CHORDS = { 19: { bass: 45, comp: [55, 58, 61, 64] }, 21: { bass: 46, comp: [58, 62, 65, 69] } }; // A7(b9): G Bb C# E over A; Bbmaj7: Bb D F A
@@ -117,6 +156,7 @@ export function createRoomRecord() {
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000;
   const vary = (gain) => gain * (0.9 + rnd() * 0.2);
   const rjitter = (ms) => (rrnd() - 0.5) * 2 * ms / 1000;
+  const rvary = (gain) => gain * (0.9 + rrnd() * 0.2);
   const pos = (t) => Math.max(0, t);
   const noiseBuffer = () => { // soft noise for the drums
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.5); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); for (let i = 0; i < length; i++) data[i] = rnd() * 2 - 1; }
@@ -310,21 +350,42 @@ export function createRoomRecord() {
     if (!ending && !pull) for (const [i, gain, length] of [[6, 0.04, 2], [10, 0.045, 3]]) chord.comp.slice(1).forEach((midi, k) => piano(pos(at(i) + k * 0.02), midi, vary(gain), STEP * length, 0.1 - k * 0.08));
     if (!CLASSIC && !ending && section >= 2) chord.comp.forEach((midi, k) => keys(pos(at(0) + k * 0.03 + jitter(5)), midi, vary(0.03), STEP * 9, RNB ? -0.28 + k * 0.04 : 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
     // the melody, a little behind the beat: absent for the first two bars of each sixteen, then phrase A, phrase B, then A again; the last two bars cadence on D
-    if (ending) { const line = section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]; for (const [i, midi, length] of line) { if (CLASSIC) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2); else lead(pos(at(i) + 0.03 + jitter(6)), midi, vary(0.09), STEP * (length + 1), 0.2, false); } } // the last two bars land on D, in the chosen voice
+    if (ending) {
+      const line = HOOK_V2
+        ? (section === FORM_BARS - 2 ? [[2, 76, 4], [8, 72, 5]] : [[0, 74, 14]])
+        : (section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]);
+      for (const [i, midi, length] of line) {
+        if (CLASSIC) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2);
+        else if (HOOK_V2) lead(pos(at(i) + 0.028 + rjitter(5)), midi, rvary(0.082), STEP * (length + 1), 0.2, false);
+        else lead(pos(at(i) + 0.03 + jitter(6)), midi, vary(0.09), STEP * (length + 1), 0.2, false);
+      }
+    } // the last two bars land on D, in the chosen voice
     else if (local >= 2 && CLASSIC) { const phrase = local >= 8 && local <= 11 ? MELODY_B : MELODY_A; for (const [i, midi, length] of phrase[local % 4]) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2); }
     else if (!CLASSIC && section >= 2) {
       // The organ (or the chosen voice) tells the story above; before bar 8 the room is alone with a faint hint, and a light sustained layer of the chord glues the melody to the harmony.
       SECTION_NOW = section;
-      const second = section >= 16, strength = STRENGTH[section] ?? 0.8, lag = 0.032 + 0.012 * Math.sin(barIndex * 0.7);
-      (LICKS[section] || []).forEach(([i, midi, length], n) => {
-        const accent = n === 0 ? 1.1 : 1, time = pos(at(i) + lag + jitter(3)), gain = vary(0.09) * strength * accent;
-        lead(time, midi, gain, STEP * (length + 1), 0.2, n === 0); // the melody voice; on a synth voice the first note of a phrase slides up into pitch
-        if (section >= 16 && section <= 23 && length >= 6) lead(time + 0.012, thirdBelow(midi), gain * 0.55, STEP * (length + 1), -0.1, false); // on the long notes of the answer, a third below
-        if (n === 0 && (section === 17 || section === 20 || section === 26)) bell(time + 0.02, midi + 12, 0.03 * strength, STEP * 10, 0.35); // a bell an octave up on the peak and its echoes
-      });
-      if (section === 7) bell(pos(at(8) + 0.03), 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
-      if (!CLASSIC && (section === 12 || section === 14)) piano(pos(at(8) + 0.02), chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
-      else if (!CLASSIC && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(pos(at(13) + 0.02), chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(pos(at(15) + 0.02), chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
+      const second = section >= 16;
+      if (HOOK_V2) {
+        const strength = HOOK_V2_STRENGTH[section] ?? 0.75;
+        const lag = (section >= 4 && section <= 11 ? 0.028 : 0.022) + 0.008 * Math.sin(barIndex * 0.7); // 20-36 ms vocal pocket in verse
+        (HOOK_V2_LICKS[section] || []).forEach(([i, midi, length], n) => {
+          const accent = n === 0 ? 1.06 : 1, time = pos(at(i) + lag + rjitter(3)), gain = rvary(0.08) * strength * accent;
+          lead(time, midi, gain, STEP * (length + 0.8), 0.2, n === 0);
+          if (section >= 16 && section <= 23 && length >= 5) lead(pos(time + 0.012), thirdBelow(midi), gain * 0.5, STEP * (length + 0.8), -0.1, false);
+          if (n === 0 && (section === 20 || section === 24)) bell(pos(time + 0.02), midi + 12, 0.025 * strength, STEP * 10, 0.35);
+        });
+      } else {
+        const strength = STRENGTH[section] ?? 0.8, lag = 0.032 + 0.012 * Math.sin(barIndex * 0.7);
+        (LICKS[section] || []).forEach(([i, midi, length], n) => {
+          const accent = n === 0 ? 1.1 : 1, time = pos(at(i) + lag + jitter(3)), gain = vary(0.09) * strength * accent;
+          lead(time, midi, gain, STEP * (length + 1), 0.2, n === 0); // the melody voice; on a synth voice the first note of a phrase slides up into pitch
+          if (section >= 16 && section <= 23 && length >= 6) lead(time + 0.012, thirdBelow(midi), gain * 0.55, STEP * (length + 1), -0.1, false); // on the long notes of the answer, a third below
+          if (n === 0 && (section === 17 || section === 20 || section === 26)) bell(time + 0.02, midi + 12, 0.03 * strength, STEP * 10, 0.35); // a bell an octave up on the peak and its echoes
+        });
+      }
+      if (!HOOK_V2 && section === 7) bell(pos(at(8) + 0.03), 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
+      if (!CLASSIC && !HOOK_V2 && (section === 12 || section === 14)) piano(pos(at(8) + 0.02), chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
+      else if (!CLASSIC && !HOOK_V2 && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(pos(at(13) + 0.02), chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(pos(at(15) + 0.02), chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
       if (second && section >= 18 && section <= 27) chord.comp.slice(1).forEach((midi, k) => { keys(pos(at(6) + k * 0.018), midi, vary(0.026), STEP * 3, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); keys(pos(at(10) + k * 0.018), midi, vary(0.03), STEP * 4, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); }); // a soft electric piano doubles the comp stabs
       if (section >= 19 && section <= 22) { ooh(pos(at(0) + 0.02), chord.comp[2], 0.022, STEP * 15); ooh(pos(at(0) + 0.03), chord.comp[3], 0.018, STEP * 15); } // a wordless "ooh" under the climb and the peak
       if (section >= 6 && section <= 29) pad(pos(at(0)), chord.comp, section < 8 ? 0.008 : section < 12 ? 0.013 : section < 16 ? 0.022 : section === 16 ? 0.03 : section < 20 ? 0.017 : section < 24 ? 0.024 : 0.014, STEP * 15, RNB ? 0.25 : 0); // the light sustained layer, swelling in each bar and fullest at the peak
