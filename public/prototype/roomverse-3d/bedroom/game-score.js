@@ -5,11 +5,12 @@
 //   The pulse is a side-chain: every kick ducks the bass, the chords and the arpeggio and they swell back, the way an EDM mix breathes. No sound here needs a tap to be loaded; start() must still be called inside one.
 // Nothing here claims how it sounds to anyone: the notes, the levels and the saxophone are for Paul's ear.
 
-const BPM = 140, STEP = 60 / BPM / 4, BAR_STEPS = 16, FORM = 32;
-const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
 const CLASSIC = TAKE === "classic";
 const DROP_B_V2 = !CLASSIC && TAKE === "v2-dropb";
+const EXT_40 = !CLASSIC && TAKE === "v2-40bar";
+const BPM = 140, STEP = 60 / BPM / 4, BAR_STEPS = 16, FORM = EXT_40 ? 40 : 32;
+const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const LEAD_MODE = (() => { try { const v = new URLSearchParams(location.search).get("lead"); return ["sax", "synth", "both"].includes(v) ? v : "both"; } catch { return "both"; } })(); // QA: ?lead=sax|synth|both
 
 // One chord a bar. Bars 0-3 of each eight: Em C G D; bars 4-7: Em C D B (the B major leans back into Em).
@@ -38,6 +39,18 @@ const DROP_B_COUNTER = {
   29: [[6, 67, 2, "sax"], [8, 64, 2, "sax"], [10, 67, 2, "sax"]],        // C: G4 E4 G4 counter
   30: [[6, 69, 2, "sax"], [8, 66, 2, "sax"], [10, 69, 2, "sax"]],        // D: A4 F#4 A4 counter
   31: [[6, 71, 2, "sax"], [8, 66, 4, "sax"], [12, 66, 4, "sax"]],        // B: B4 F#4 F#4 cadence counter
+};
+
+// Opt-in 40-bar extension (?take=v2-40bar only; bars 32-39: half-time bridge Cmaj7-D6-G-B7sus4/B7 + outro reprise Em-C-D-B).
+const EXT_40_BRIDGE = {
+  32: { bass: 36, tones: [60, 64, 67, 71], cutoff: 2400, rise: 0, melody: [[0, 76, 4], [6, 79, 4], [12, 81, 4]] },          // Cmaj7: E5 G5 A5
+  33: { bass: 38, tones: [62, 66, 69, 71], cutoff: 2400, rise: 0, melody: [[0, 81, 4], [6, 78, 4], [12, 74, 4]] },          // D6: A5 F#5 D5
+  34: { bass: 43, tones: [62, 67, 71], cutoff: 2400, rise: 1.5, melody: [[0, 79, 4], [6, 83, 4], [12, 81, 4]] },            // G (pure triad): G5 B5 A5
+  35: { bass: 35, tonesA: [64, 66, 69, 71], tonesB: [63, 66, 69, 71], melody: [[0, 76, 6], [8, 75, 6]] },                   // B7sus4 -> B7: E5 -> D#5
+};
+const EXT_40_OUTRO_MELODY = {
+  38: [[0, 78, 4], [6, 81, 4], [12, 78, 4]], // D: F#5 A5 F#5 (0.75x)
+  39: [[0, 75, 6], [8, 71, 6]],              // B: D#5 B4 (0.70x)
 };
 
 function createGameMusic() {
@@ -139,11 +152,70 @@ function createGameMusic() {
     if (!playing) return;
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause pick up from now instead of piling the missed notes on top of one another
     const s = barIndex % FORM, t0 = nextTime, at = (i) => t0 + i * STEP, cb = s % 8, chord = CHORDS[cb];
-    const intro = s < 4, build1 = s >= 4 && s < 8, dropA = s >= 8 && s < 16, brk = s >= 16 && s < 20, build2 = s >= 20 && s < 24, dropB = s >= 24;
+    if (EXT_40 && s >= 32) {
+      if (s < 36) {
+        // Half-time bridge (bars 32-35): Cmaj7 -> D6 -> G -> B7sus4/B7
+        const b = EXT_40_BRIDGE[s];
+        kick(pos(at(0)), 0.85); pump(pos(at(0)), 0.35, 0.24);
+        if (s < 35) {
+          clap(pos(at(8)), 0.42);
+          for (const i of [2, 6, 10, 14]) hat(pos(at(i)), 0.07, true);
+          supersaw(pos(t0), b.tones, 0.22, STEP * 15.5, b.cutoff, b.rise);
+          const arpTones = [...b.tones, b.tones[0] + 12], order = [0, 1, 2, 3, 2, 1, 2, 3];
+          for (let i = 0; i < BAR_STEPS; i += 2) pluck(pos(at(i)), arpTones[order[i % 8]] + 12, 0.12, i % 2 ? 0.45 : -0.45);
+        } else {
+          for (const i of [2, 6]) hat(pos(at(i)), 0.07, true);
+          [8, 10, 12, 14].forEach((i, k) => snare(pos(at(i)), 0.12 + 0.04 * k));
+          supersaw(pos(t0), b.tonesA, 0.22, STEP * 7.6, 2600);
+          supersaw(pos(at(8)), b.tonesB, 0.24, STEP * 7.6, 3000);
+          const order = [0, 1, 2, 3, 2, 1, 2, 3];
+          for (let i = 0; i < BAR_STEPS; i += 2) {
+            const halfTones = i < 8 ? b.tonesA : b.tonesB;
+            const arpTones = [...halfTones, halfTones[0] + 12];
+            pluck(pos(at(i)), arpTones[order[i % 8]] + 12, 0.12, i % 2 ? 0.45 : -0.45);
+          }
+        }
+        for (const i of [2, 6, 10, 14]) bass(pos(at(i)), b.bass, 0.32, STEP * 3, 550);
+        b.melody.forEach(([i, m, l]) => lead(pos(at(i) + (grnd() - 0.5) * 0.002), m, 0.2, STEP * (l + 0.6), "sax"));
+      } else {
+        // Outro reprise & taper (bars 36-39): Em -> C -> D -> B (seam into bar 0)
+        const c = CHORDS[s === 36 ? 0 : s === 37 ? 1 : s === 38 ? 6 : 7];
+        const reprise = s < 38;
+        for (const i of (s === 39 ? [0, 4, 8] : [0, 4, 8, 12])) {
+          kick(pos(at(i)), reprise ? 0.95 : s === 38 ? 0.85 : 0.8);
+          pump(pos(at(i)), reprise ? 0.14 : s === 38 ? 0.2 : 0.24, 0.24);
+        }
+        for (const i of (s === 39 ? [4] : [4, 12])) clap(pos(at(i)), reprise ? 0.5 : s === 38 ? 0.4 : 0.36);
+        for (let i = 0; i < BAR_STEPS; i++) {
+          if (s === 39 && i >= 12) continue;
+          if (i % 4 === 2) hat(pos(at(i)), reprise ? 0.1 : s === 38 ? 0.08 : 0.07, true);
+          else if (reprise && i % 2 === 1) hat(pos(at(i)), 0.06, false);
+        }
+        if (s === 39) downlifter(pos(at(8)), STEP * 8, 0.06);
+        const bassPat = reprise ? [2, 6, 7, 10, 14, 15] : s === 38 ? [2, 6, 10, 14] : [2, 6, 10];
+        for (const i of bassPat) bass(pos(at(i)), c.bass, reprise ? 0.45 : s === 38 ? 0.36 : 0.32, STEP * (i % 4 === 3 ? 1 : 3), reprise ? 850 : s === 38 ? 650 : 600);
+        supersaw(pos(t0), c.tones, reprise ? 0.28 : s === 38 ? 0.24 : 0.2, STEP * 15.5, reprise ? 3400 : s === 38 ? 2800 : 2200);
+        const arpTones = [...c.tones, c.tones[0] + 12], order = [0, 1, 2, 3, 2, 1, 2, 3];
+        for (let i = 0; i < (s === 39 ? 12 : BAR_STEPS); i += (reprise ? 1 : 2)) {
+          pluck(pos(at(i)), arpTones[order[i % 8]] + 12, reprise ? 0.16 : s === 38 ? 0.12 : 0.1, i % 2 ? 0.45 : -0.45);
+        }
+        if (reprise) {
+          const scale = s === 36 ? 0.85 : 0.8;
+          HOOK[s - 36].forEach(([i, m, l]) => lead(pos(at(i)), m, 0.25 * scale, STEP * (l + 0.5), "both"));
+        } else {
+          const scale = s === 38 ? 0.75 : 0.7;
+          EXT_40_OUTRO_MELODY[s].forEach(([i, m, l]) => lead(pos(at(i) + (grnd() - 0.5) * 0.002), m, 0.25 * scale, STEP * (l + 0.5), "sax"));
+        }
+      }
+      barIndex += 1; nextTime += BAR_STEPS * STEP;
+      timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
+      return;
+    }
+    const intro = s < 4, build1 = s >= 4 && s < 8, dropA = s >= 8 && s < 16, brk = s >= 16 && s < 20, build2 = s >= 20 && s < 24, dropB = s >= 24 && s < 32;
     const drop = dropA || dropB, kicks = !brk, rollBar = s === 7 || (s >= 21 && s <= 23);
     // the beat: four on the floor, each kick ducking the tone bus; the second build starts it again lighter
     if (kicks) for (const i of [0, 4, 8, 12]) {
-      if (s === 7 && i >= 12) continue; if (s === 23 && i >= 12) continue; if (s === 31 && i === 12) continue;
+      if (s === 7 && i >= 12) continue; if (s === 23 && i >= 12) continue; if (!EXT_40 && s === 31 && i === 12) continue;
       kick(at(i), (drop ? 1.0 : intro ? 0.6 : 0.85) * (s === 20 ? 0.8 : 1)); pump(at(i), drop ? 0.1 : intro ? 0.45 : 0.25, drop ? 0.25 : 0.22);
     }
     if (s === 7 || s === 23) { /* the bar before a drop: the last beat falls silent, the riser and the roll carry it */ }
@@ -160,7 +232,7 @@ function createGameMusic() {
     }
     if (s === 6) riser(t0, BAR_STEPS * STEP * 2, 0.07); if (s === 22) riser(t0, BAR_STEPS * STEP * 2, 0.07); // two bars of wash into each drop
     if (s === 8 || s === 24) impact(t0, 0.09);
-    if (s === 31) downlifter(at(8), STEP * 8, 0.06); // the last half bar sweeps down so the loop comes back in softly
+    if (!EXT_40 && s === 31) downlifter(at(8), STEP * 8, 0.06); // the last half bar sweeps down so the loop comes back in softly
     // the bass: a low root on the one under the groove, then offbeat pulses that the kicks duck (the "impulse")
     if (!brk) {
       const pattern = drop ? [2, 6, 7, 10, 14, 15] : [2, 6, 10, 14];

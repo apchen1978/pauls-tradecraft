@@ -280,3 +280,30 @@ test("Late-Night Game ?take=v2-dropb adds 21 chord-tone Drop B notes determinist
   expect(v2Synth.bars[24][0] - defSynth.bars[24][0], "?lead=synth omits sax counter on bar 24").toBe(0);
   expect(v2Synth.bars[28][0] - defSynth.bars[28][0], "?lead=synth plays only synth E6 peak on bar 28 (+1)").toBe(1);
 });
+
+test("Late-Night Game ?take=v2-40bar extends deterministically to 40 bars (bars 32-39), keeps bars 0-30 identical to default, respects ?lead=sax|synth|both, and wraps at bar 40", async ({ page }) => {
+  // 1. Deterministic 40-bar loop wrapping cleanly at bar 40 -> bar 0.
+  const extA = await stepGame(page, "/music-lounge/?lang=zh&take=v2-40bar", 41);
+  const extB = await stepGame(page, "/music-lounge/?lang=zh&take=v2-40bar", 41);
+  expect(extA.bars, "v2-40bar is deterministic across 2 runs").toEqual(extB.bars);
+  expect(extA.bars[40], "bar 40 wraps cleanly to bar 0").toEqual(extA.bars[0]);
+  expect(extA.bars[32], "bar 32 is the new Cmaj7 bridge, not bar 0").not.toEqual(extA.bars[0]);
+
+  // 2. Bars 0-30 match frozen origin/main default event-for-event; bar 31 differs only by +1 kick osc (step 12 kept) and moved downlifter.
+  expect(extA.bars.slice(0, 31), "bars 0-30 match default event-for-event").toEqual(MAIN_GAME_DEFAULT_98CCCF1D_BARS.slice(0, 31));
+  expect(extA.bars[31][0], "bar 31 note count stays 50 (+1 kick, -1 downlifter)").toBe(MAIN_GAME_DEFAULT_98CCCF1D_BARS[31][0]);
+  expect(extA.bars[31][1] - MAIN_GAME_DEFAULT_98CCCF1D_BARS[31][1], "bar 31 adds exactly +1 kick oscillator").toBe(1);
+
+  // 3. Bars 32-39 have expected supersaw & lead gains and respect ?lead=sax and ?lead=synth.
+  expect(extA.bars[32][3], "bar 32 Cmaj7 supersaw gain").toBe(0.22);
+  expect(extA.bars[36][3], "bar 36 Em reprise supersaw gain").toBe(0.28);
+  expect(extA.bars[39][3], "bar 39 B taper supersaw gain").toBe(0.2);
+
+  const extSax = await stepGame(page, "/music-lounge/?lang=zh&take=v2-40bar&lead=sax", 40);
+  const extSynth = await stepGame(page, "/music-lounge/?lang=zh&take=v2-40bar&lead=synth", 40);
+  // Bar 36 is HOOK[0] (5 notes): "both" plays 5 synth + 5 sax = 10 lead notes; "sax" or "synth" plays 5 lead notes (-5 notes, -15 oscs).
+  expect(extA.bars[36][0] - extSax.bars[36][0], "?lead=sax omits synth lead on bar 36 reprise").toBe(5);
+  expect(extA.bars[36][0] - extSynth.bars[36][0], "?lead=synth omits sax lead on bar 36 reprise").toBe(5);
+  expect(extSax.bars[32][5], "?lead=sax plays sax gain (0.2*1.25=0.25) on bar 32").toBe(0.25);
+  expect(extSynth.bars[32][5], "?lead=synth plays synth gain (0.2*0.85=0.17) on bar 32").toBe(0.17);
+});
