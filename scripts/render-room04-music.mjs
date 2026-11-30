@@ -19,22 +19,29 @@ function encode(args) {
   if (result.status !== 0) throw new Error(`FFmpeg exited with ${result.status}`);
 }
 
+// The integrated loudness (EBU R128, in LUFS) of a finished file, read back with ffmpeg. The four sides of Room 04 are kept within about half a LU of each other.
+function loudness(file) {
+  const result = spawnSync(ffmpeg, ["-hide_banner", "-nostats", "-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" });
+  const match = [...String(result.stderr).matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop();
+  return match ? Number(match[1]) : null;
+}
+
 try {
   await mkdir(destination, { recursive: true });
   const page = await browser.newPage();
   const blank = new URL(`${room}offline-render`, origin).href;
   await page.route(blank, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
   await page.goto(blank);
-  // Tracks 0 to 2 are an 18-bar form; one pass is a side (the cadence is the ending, then the player advances).
-  // 2026-11: track 0 (slow tempo) grew to 26 bars with a small-room reverb and a light violin pad: v3.
-  // Track 3 (the Bund swing) grew to 48 bars with a stop-time bridge and a finale that resolves to F6: v2, one pass.
-  // Tracks 1 and 2 are unchanged and keep their v2 files; render them again only if their engine code changes.
+  // The sides that are rendered files, and the generation each one ships (cafe.js ROOM04_TRACK_VERSIONS):
+  //   side 0 slow tempo v3 (26 bars, small room, violin pad), side 1 and side 2 v2 (18 bars each), side 3 Bund Swing v3 (48 bars, one pass, trimmed 1.8 dB).
+  // Only the side whose sound changed is listed below; rendering a side again gives slightly different bytes, so a finished side is left out.
+  // To render a side again, add its job here with a new version name (a replaced file needs a new name, or the CDN keeps serving the old one).
   const jobs = [
-    { index: 0, version: "v3", passes: 1 },
-    { index: 3, version: "v2", passes: 1 },
+    // gainDb trims a side to the loudness of the others, measured in LUFS before the trim: slow tempo -23.0, lane -23.5, night -23.4, Bund Swing -21.6 (Paul 2026-11-30: align the loudness).
+    { index: 3, version: "v3", passes: 1, gainDb: -1.8 },
   ];
-  for (const { index, version, passes } of jobs) {
-    const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes }) => {
+  for (const { index, version, passes, gainDb = 0 } of jobs) {
+    const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes, gainDb }) => {
       const { createRoomSound } = await import("./sound.js");
       const buffer = await createRoomSound().renderTrack(track, 44100, passes);
       const frames = buffer.length, channels = buffer.numberOfChannels;
@@ -56,7 +63,7 @@ try {
       let peak = 0, sumSq = 0;
       for (let i = 0; i < frames; i++) for (const channel of samples) { const v = channel[i]; peak = Math.max(peak, Math.abs(v)); sumSq += v * v; }
       // Short tapers at the encoded boundaries prevent clicks. Leave headroom for lossy encoding.
-      const taper = Math.round(buffer.sampleRate * 0.008), gain = Math.min(1, 0.85 / peak);
+      const taper = Math.round(buffer.sampleRate * 0.008), gain = Math.min(Math.pow(10, gainDb / 20), 0.85 / peak);
       for (let i = 0; i < frames; i++) {
         const edge = Math.min(1, i / taper, (frames - 1 - i) / taper);
         for (let ch = 0; ch < channels; ch++) {
@@ -66,7 +73,7 @@ try {
       let binary = "";
       for (let i = 0; i < wav.length; i += 32768) binary += String.fromCharCode(...wav.subarray(i, i + 32768));
       return { encoded: btoa(binary), seconds: frames / buffer.sampleRate, peak: peak * gain, rmsDb: 20 * Math.log10(Math.sqrt(sumSq / (frames * channels)) * gain) };
-    }, { track: index, passes });
+    }, { track: index, passes, gainDb });
     const wav = join(workspace, "track.wav");
     await writeFile(wav, Buffer.from(encoded, "base64"));
     for (const [extension, options] of [
@@ -78,7 +85,7 @@ try {
       const { size } = await stat(target);
       // One file may be up to 2 MB (Paul 2026-11-30: Room 04 may have more room; the eight files total 4.1 MB today, the limit for all of them is 8 MB in the media spec).
       if (size > 2_000_000) throw new Error(`${target} exceeds 2 MB`);
-      console.log(`${target}: ${size} bytes, ${seconds.toFixed(2)} s, PCM peak ${peak.toFixed(3)}, integrated RMS ${rmsDb.toFixed(2)} dB`);
+      console.log(`${target}: ${size} bytes, ${seconds.toFixed(2)} s, PCM peak ${peak.toFixed(3)}, integrated RMS ${rmsDb.toFixed(2)} dB, ${loudness(target)} LUFS`);
     }
     const cover = join(destination, `room04-record-cover-${index}-512-v1.jpg`);
     if (!await stat(cover).then(() => true, () => false)) {
