@@ -93,9 +93,9 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     orbitCenter.y + radius * Math.cos(phi),
     orbitCenter.z + radius * Math.sin(phi) * Math.cos(theta),
   );
-  // Base framing stays here: 66° on a tall canvas, 44° otherwise. The TV-wall widening is applied
+  // Base framing stays here: 66° on a tall canvas, 46° otherwise. The wider desktop view gives the sofa wall a little more breathing room.
   // later, per drawn frame, so this reset can keep doing one job (size, aspect, pose).
-  const baseFov = () => (camera.aspect < .8 ? 66 : 44);
+  const baseFov = () => (camera.aspect < .8 ? 66 : 46);
   const phoneViewport = matchMedia("(max-width: 600px)");
   const phoneActions = matchMedia("(max-width: 768px)");
   let fovProjectionUpdates = 0;
