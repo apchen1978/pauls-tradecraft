@@ -76,7 +76,8 @@ try {
       const target = join(destination, `room04-track-${index}-${version}.${extension}`);
       encode(["-i", wav, ...options, target]);
       const { size } = await stat(target);
-      if (size > 1_500_000) throw new Error(`${target} exceeds 1.5 MB`);
+      // One file may be up to 2 MB (Paul 2026-11-30: Room 04 may have more room; the eight files total 4.1 MB today, the limit for all of them is 8 MB in the media spec).
+      if (size > 2_000_000) throw new Error(`${target} exceeds 2 MB`);
       console.log(`${target}: ${size} bytes, ${seconds.toFixed(2)} s, PCM peak ${peak.toFixed(3)}, integrated RMS ${rmsDb.toFixed(2)} dB`);
     }
     const cover = join(destination, `room04-record-cover-${index}-512-v1.jpg`);
