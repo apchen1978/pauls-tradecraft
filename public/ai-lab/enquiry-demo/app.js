@@ -1,4 +1,4 @@
-import { ENQUIRY } from "./content.js";
+import { ENQUIRY } from "./content.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -234,6 +234,9 @@ function render() {
   $("risk-lead").textContent = x.riskLead;
   $("risk-list").replaceChildren(...x.risks.map((risk) => el("li", null, risk)));
   $("risk-note").textContent = x.riskNote;
+  $("masking-next").hidden = state.step !== x.steps.length - 1;
+  $("masking-link").textContent = x.maskingNext;
+  $("masking-link").href = `/ai-lab/?lang=${state.lang}#datadesk-masking`;
   $("back-link").textContent = x.back;
   $("back-link").href = `/ai-lab/?lang=${state.lang}#c3`;
   $("footer").textContent = x.footer;

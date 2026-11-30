@@ -95,6 +95,7 @@ export const DATADESK = {
         ["由誰接手", "業務確認客戶需求，供應端查交期。兩邊都有依據後，再由負責人決定能承諾什麼。"],
       ],
       takeaway: "下次交辦時，可以多問一句：「如果換一位同事接手，他能看出哪些有依據、哪些還要查、下一步由誰負責嗎？」",
+      enquiryLink: "資料整理好了，誰能確認交期？試走一封詢盤",
     },
     closing: [
       "資料等級定好，工具怎麼換，都不必重寫規則。",
@@ -197,6 +198,7 @@ export const DATADESK = {
         ["Who takes it next", "Sales confirms the buyer’s needs and the supplier checks lead time. With evidence from both, the decision-maker can decide what to promise."],
       ],
       takeaway: "On your next task, ask: “Could a colleague tell what is supported, what still needs checking, and who owns the next step?”",
+      enquiryLink: "Who can confirm the lead time? Follow an enquiry",
     },
     closing: [
       "Once the classes are set, the tools can change without rewriting the rules.",
@@ -253,6 +255,7 @@ function buildSection() {
   reveal.append(summary, classesTitle, classList, principlesTitle, principles);
 
   const masking = element("section", "datadesk-closing");
+  masking.id = "datadesk-masking";
   const maskingTitle = element("h3"); maskingTitle.id = "datadesk-masking-title";
   masking.setAttribute("aria-labelledby", maskingTitle.id);
   const maskingPrompt = element("p", "sub");
@@ -270,8 +273,11 @@ function buildSection() {
   const handoffSummary = element("summary");
   const handoffSteps = element("ul");
   const handoffTakeaway = element("p", "sub");
+  const enquiryLink = element("a");
+  const handoffLinks = element("p", "datadesk-links");
+  handoffLinks.append(enquiryLink);
   handoffExample.append(handoffSummary, handoffSteps);
-  handoff.append(handoffTitle, handoffIntro, handoffExample, handoffTakeaway);
+  handoff.append(handoffTitle, handoffIntro, handoffExample, handoffTakeaway, handoffLinks);
 
   const closing = element("section", "datadesk-closing");
   const closingBody = element("div", "datadesk-closing-body"); closingBody.id = "datadesk-closing-body";
@@ -279,7 +285,7 @@ function buildSection() {
   closing.append(closingBody, links);
 
   section.append(number, title, opening, demo, desk, reveal, masking, handoff, closing);
-  return { section, items, places, summary, maskingTitle, maskingPrompt, maskingSummary, maskingAnswer, handoffTitle, handoffIntro, handoffSummary, handoffSteps, handoffTakeaway };
+  return { section, items, places, summary, maskingTitle, maskingPrompt, maskingSummary, maskingAnswer, handoffTitle, handoffIntro, handoffSummary, handoffSteps, handoffTakeaway, enquiryLink };
 }
 
 const built = typeof document === "undefined" ? null : buildSection();
@@ -357,6 +363,8 @@ function render() {
     return item;
   }));
   built.handoffTakeaway.textContent = x.handoff.takeaway;
+  built.enquiryLink.textContent = x.handoff.enquiryLink;
+  built.enquiryLink.href = `/ai-lab/enquiry-demo/?lang=${lang}`;
   $("datadesk-closing-body").replaceChildren(...x.closing.map((text) => element("p", "sub", text)));
   const adopt = element("a", null, x.adoptLink); adopt.href = "#adopt";
   const access = element("a", null, x.accessLink); access.href = "#c13";
