@@ -13,7 +13,7 @@ test("chapter numbers stay put, and the five steps stay plain", () => {
   expect(NAV_CHAPTERS.map(({ id, mark }) => `${id}:${mark}`)).toEqual([
     "c0:00", "c1:01", "c2:02", "c3:03", "c4:04", "c5:05", "c6:06", "c7:07", "c8:08",
     "c9:09", "c10:10", "c11:11", "c12:12", "part2:II", "c13:13", "c14:14", "c15:15",
-    "c16:16", "c17:17", "latest:NEW",
+    "c16:16", "c17:17", "c18:18", "latest:NEW",
   ]);
   expect(TEXT.zh.rail).toHaveLength(NAV_CHAPTERS.length);
   expect(TEXT.en.rail).toHaveLength(NAV_CHAPTERS.length);
