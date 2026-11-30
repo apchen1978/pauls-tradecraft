@@ -343,31 +343,31 @@
   {
     "id": "roomverse-room01-concept",
     "source": "roomverse-room01-concept-source.png",
-    "sourceSha256": "818d6a144e0a4fb64632c3afd9f06e216e4a91558cd66809a56f0d44b85b9ecb",
+    "sourceSha256": "d71a85fb99f10816211a75119543bc22995c067cb77e9f3db6361369ea5cb4dd",
     "derivatives": [
       {
         "file": "roomverse-room01-concept.webp",
         "width": 1122,
         "height": 1402,
-        "bytes": 184396,
+        "bytes": 200090,
         "quality": 82,
-        "sha256": "33bee6fca786a745d8de4ce420ae9366ceafa6b1d39dbeaf370e1f885b4644d2"
+        "sha256": "9e07a963bc5e5654dabbad29aac06c7b9af516d35bf5b7b6f8828215cfc984d4"
       },
       {
         "file": "roomverse-room01-concept-mobile.webp",
         "width": 800,
         "height": 1000,
-        "bytes": 92776,
+        "bytes": 91708,
         "quality": 78,
-        "sha256": "c85236c26622869ccf79b80f53b799c90149f45c881ca19c911bd1740290a4df"
+        "sha256": "d2c36b6bac37c7ecb42a1d124653f83e11b0d8e5fc5fd843eb4552853626a332"
       },
       {
         "file": "roomverse-room01-concept-thumb.webp",
         "width": 480,
         "height": 600,
-        "bytes": 36740,
+        "bytes": 31850,
         "quality": 76,
-        "sha256": "cf4a17b4bdb1ee05d38c6bf86d58b4c4f77b26d93c91cbd4230839c4f891abf4"
+        "sha256": "6f86746cb8fe01d4e4549d175b29367b3e392ccd9ed3cec9ba69a153664883b8"
       }
     ]
   },
