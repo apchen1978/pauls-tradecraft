@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const room = "/prototype/roomverse-3d/cafe/";
-const trackPath = /\/cafe\/audio\/room04-track-\d-v[123]\.(m4a|ogg)$/;
+const trackPath = /\/cafe\/audio\/room04-track-\d-v3\.(m4a|ogg)$/; // every side ships as v3; the older files are gone from the folder
 
 async function openRecord(page) {
   await page.goto(room + "?lang=zh");
