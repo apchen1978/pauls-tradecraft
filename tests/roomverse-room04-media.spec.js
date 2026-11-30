@@ -76,7 +76,7 @@ test("Room 04 native media survives a page hide and follows the media controls",
 test("Room 04 retries in Opus and retains the synthesizer if both formats fail", async ({ page }) => {
   test.setTimeout(120000);
   await page.route("**/audio/room04-track-0-v3.m4a", (route) => route.fulfill({ status: 503 }));
-  await page.route("**/audio/room04-track-3-v2.*", (route) => route.fulfill({ status: 503 })); // the second side to play
+  await page.route("**/audio/room04-track-3-v3.*", (route) => route.fulfill({ status: 503 })); // the second side to play
   await openRecord(page);
   await page.locator("#recordHit").click();
   await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
@@ -99,7 +99,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v3", "v2", "v2", "v2"][index];
+      const version = ["v3", "v2", "v2", "v3"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
