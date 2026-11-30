@@ -54,6 +54,53 @@ const MELODY_B_B = [
   [[2, 72, 4], [8, 69, 4], [12, 72, 4]],    // Dm9: C A C
   [[0, 71, 6], [8, 74, 4], [14, 76, 2]],    // G13: B D, then up to E
 ];
+// Opt-in 32-bar hand-written melody for Side B (?take=v2-melody only; MELODY_B_A/B above are untouched).
+// Range F4 (65) to A5 (81) = 16 semitones (octave + major 3rd). Every note is a chord tone or diatonic extension of its bar.
+// Form: 0-3 intro -> 4-11 verse call/response -> 12-15 breakdown breath & climb -> 16-19 Hook statement (16-17 spotlight, 18-19 lift)
+// -> 20-23 Hook varied repeat & A5 peak -> 24-27 memory echo -> 28-31 breath & F cadence.
+const FIRE_ESCAPE_V2_MELODY = {
+  0: [],                                                             // Fmaj9: rain and rolled comp alone
+  1: [[10, 71, 6]],                                                  // Em7: soft B4 sigh before drums enter
+  2: [[0, 72, 4], [6, 69, 4], [12, 67, 4]],                          // Dm9: intro motif C5 A4 G4
+  3: [[2, 69, 6], [10, 67, 5]],                                      // G13: settles A4 G4
+  4: [[2, 69, 4], [8, 72, 4], [14, 74, 2]],                          // Fmaj9: Verse call 1 (A4 C5 + pickup D5)
+  5: [[0, 76, 6], [8, 74, 4], [12, 71, 4]],                          // Em7: Verse answer 1 (E5 D5 B4)
+  6: [[2, 72, 4], [8, 69, 4], [14, 67, 2]],                          // Dm9: Verse call 2 (C5 A4 + pickup G4)
+  7: [[0, 69, 6], [10, 71, 4]],                                      // G13: Verse answer 2 (A4 B4), open breath
+  8: [[0, 72, 4], [6, 74, 2], [8, 76, 6]],                           // Fmaj9: Verse call 3 (C5 D5 E5)
+  9: [[2, 74, 4], [8, 71, 4], [14, 74, 2]],                          // Em7: Verse answer 3 (D5 B4 + pickup D5)
+  10: [[0, 76, 4], [6, 74, 2], [8, 72, 6]],                          // Dm9: Verse call 4 (E5 D5 C5)
+  11: [[2, 71, 6], [12, 69, 4]],                                     // G13: Verse answer 4 (B4 A4)
+  12: [[4, 69, 8]],                                                  // Fmaj9: breakdown, single held A4
+  13: [],                                                            // Em7: pure breath (hats, comp, rain)
+  14: [[4, 72, 4], [10, 74, 4], [14, 76, 2]],                        // Dm9: drums return, climb C5 D5 E5
+  15: [[0, 74, 6], [10, 76, 4], [14, 79, 2]],                        // G13: cresting pickup D5 E5 G5 into Hook
+  16: [[0, 79, 4], [6, 76, 2], [8, 77, 4], [12, 72, 4]],             // Fmaj9: Hook statement bar 1 (G5 E5 F5 C5, spotlight)
+  17: [[0, 74, 6], [8, 71, 4], [14, 76, 2]],                         // Em7: Hook statement bar 2 (D5 B4 + pickup E5)
+  18: [[0, 77, 4], [6, 76, 2], [8, 74, 4], [12, 72, 4]],             // Dm9: Hook statement bar 3 (F5 E5 D5 C5, drums re-enter)
+  19: [[0, 74, 6], [10, 76, 4], [14, 79, 2]],                        // G13: Hook statement bar 4 (D5 E5 + pickup G5)
+  20: [[0, 81, 4], [6, 79, 2], [8, 76, 4], [12, 72, 4]],             // Fmaj9: Hook variation bar 1 (peak A5 G5 E5 C5)
+  21: [[0, 76, 4], [6, 74, 2], [8, 71, 6]],                          // Em7: Hook variation bar 2 (E5 D5 B4)
+  22: [[2, 72, 4], [8, 74, 4], [12, 76, 4]],                         // Dm9: Hook variation bar 3 (syncopated C5 D5 E5)
+  23: [[0, 77, 4], [6, 76, 2], [8, 74, 6]],                          // G13: Hook variation bar 4 (F5 E5 D5)
+  24: [[2, 76, 4], [8, 72, 6]],                                      // Fmaj9: memory echo (E5 C5)
+  25: [[4, 71, 4], [10, 67, 6]],                                     // Em7: memory answer (B4 G4)
+  26: [[2, 69, 4], [8, 72, 4], [14, 74, 2]],                         // Dm9: memory lift (A4 C5 + pickup D5)
+  27: [[0, 71, 6], [10, 69, 4]],                                     // G13: memory settle (B4 A4)
+  28: [[4, 72, 6], [12, 69, 4]],                                     // Fmaj9: outro breakdown (C5 A4)
+  29: [],                                                            // Em7: final breath before cadence
+  30: [[2, 72, 4], [8, 69, 4], [14, 67, 2]],                         // Dm9: cadence approach echoing bar 2 (C5 A4 G4)
+  31: [[0, 69, 4], [6, 65, 10]],                                     // Fmaj7: home resolution (A4 -> F4)
+};
+const FIRE_ESCAPE_V2_STRENGTH = {
+  1: 0.78, 2: 0.84, 3: 0.82,
+  4: 0.88, 5: 0.9, 6: 0.88, 7: 0.86, 8: 0.94, 9: 0.92, 10: 0.94, 11: 0.86,
+  12: 0.78, 14: 0.9, 15: 0.96,
+  16: 1.0, 17: 0.96, 18: 1.02, 19: 1.0,
+  20: 1.08, 21: 1.02, 22: 0.98, 23: 0.96,
+  24: 0.88, 25: 0.84, 26: 0.86, 27: 0.82,
+  28: 0.78, 30: 0.82, 31: 0.78,
+};
 const TITLES = [{ zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, { zh: "防火梯的雨", en: "Fire Escape Rain" }];
 
 // Side A, richer (Paul, 2026-11-26: the beat and comp are good, the melody is thin and plain). The old A-B-A pentatonic loop stays below as the "classic" take
@@ -69,9 +116,10 @@ const TITLES = [{ zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, { zh: "
 // from a semitone below, the way a singer or a horn does (the old semitone grace note on the piano clashed with the chord and is gone).
 const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
 const CLASSIC = TAKE === "classic";
-const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" ? TAKE : null);
+const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" || TAKE === "v2-melody" ? TAKE : null);
 const RNB = VARIANT === "v2-rnb";
 const HOOK_V2 = VARIANT === "v2-hook";
+const MELODY_B_V2 = VARIANT === "v2-melody";
 let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
@@ -414,7 +462,16 @@ export function createRoomRecord() {
     comp.forEach((midi, i) => piano(at(0) + i * 0.035 + jitter(6), midi, vary(0.062), STEPB * (ending ? 14 : 12), -0.15 + i * 0.1));
     if (!ending) chord.comp.slice(1).forEach((midi, k) => piano(at(8) + k * 0.024, midi, vary(0.032), STEPB * 7, 0.1 - k * 0.08));
     // the melody, high and slow: absent for the first two bars of each half, phrase A, then the higher phrase B, then A again; the last two bars cadence on F
-    if (ending) { const line = section === FORM_BARS - 2 ? [[2, 72, 6], [10, 71, 4]] : [[0, 65, 14]]; for (const [i, midi, length] of line) piano(at(i) + 0.018 + jitter(9), midi, vary(0.085), STEPB * (length + 1), 0.2); }
+    if (MELODY_B_V2) {
+      // Preserve rnd() consumption of replaced default melody notes so accompaniment jitter/vary stay locked to default
+      const replaced = ending ? (section === FORM_BARS - 2 ? 2 : 1) : (local >= 2 ? (local >= 8 && local <= 11 ? MELODY_B_B : MELODY_B_A)[local % 4].length : 0);
+      for (let k = 0; k < replaced; k++) { rnd(); rnd(); }
+      const strength = FIRE_ESCAPE_V2_STRENGTH[section] ?? 0.85;
+      (FIRE_ESCAPE_V2_MELODY[section] || []).forEach(([i, midi, length], n) => {
+        const accent = n === 0 ? 1.05 : 1;
+        piano(pos(at(i) + 0.02 + rjitter(7)), midi, rvary(0.082) * strength * accent, STEPB * (length + 1), 0.2);
+      });
+    } else if (ending) { const line = section === FORM_BARS - 2 ? [[2, 72, 6], [10, 71, 4]] : [[0, 65, 14]]; for (const [i, midi, length] of line) piano(at(i) + 0.018 + jitter(9), midi, vary(0.085), STEPB * (length + 1), 0.2); }
     else if (local >= 2) { const phrase = local >= 8 && local <= 11 ? MELODY_B_B : MELODY_B_A; for (const [i, midi, length] of phrase[local % 4]) piano(at(i) + 0.018 + jitter(9), midi, vary(0.085), STEPB * (length + 1), 0.2); }
     barIndex += 1; nextTime += BAR_STEPS * STEPB;
     timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
