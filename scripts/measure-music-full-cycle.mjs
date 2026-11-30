@@ -32,7 +32,7 @@ const TARGETS = [
   { key: "brooklyn-windowsill", id: "brooklyn-windowsill", label: "布魯克林窗台", bpm: 84, bars: 32, cycleSec: 92, query: "?lang=zh", official: true },
   { key: "brooklyn-windowsill-classic", id: "brooklyn-windowsill", label: "布魯克林窗台 (classic)", bpm: 84, bars: 32, cycleSec: 92, query: "?lang=zh&take=classic", official: false },
   { key: "adagio", id: "adagio", label: "慢板", bpm: 58, bars: 26, cycleSec: 108, query: "?lang=zh", official: true },
-  { key: "bund-at-night", id: "bund-at-night", label: "夜色外灘", bpm: 66, bars: 18, cycleSec: 66, query: "?lang=zh", official: true },
+  { key: "bund-at-night", id: "bund-at-night", label: "夜色外灘", bpm: 66, bars: 26, cycleSec: 95, query: "?lang=zh", official: true },
   { key: "bay-area-afternoon", id: "bay-area-afternoon", label: "灣區晴日", bpm: 92, bars: 24, cycleSec: 63, query: "?lang=zh", official: true },
   { key: "afternoon-alley", id: "afternoon-alley", label: "午後弄堂", bpm: 74, bars: 18, cycleSec: 59, query: "?lang=zh", official: true },
   { key: "late-night-game", id: "late-night-game", label: "夜戰", bpm: 140, bars: 32, cycleSec: 55, query: "?lang=zh", official: true },

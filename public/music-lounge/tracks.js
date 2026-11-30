@@ -117,7 +117,7 @@ export const TRACKS = [
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-2-v1.webp",
     mood: { zh: "外灘入夜，弱音小號壓著更重的拍", en: "Night on the Bund, a muted trumpet over a heavier swing." },
-    made: { zh: "這段 C 小調重搖擺循環以 66 BPM 演奏，四個和弦走兩遍、經由 Fm 橋段再回來，最後落在 C，一共 18 小節；弱音小號在樂句尾奏、橋段與收束處加入簡短呼應，並帶一層小房間殘響。播完這一輪才接下一首。", en: "This heavy-swing C-minor loop moves at 66 BPM through four chords twice, a bridge starting on Fm, the chords again, and a cadence on C, 18 bars in all, with short muted-trumpet responses at phrase tails, the bridge and the cadence in a small room reverb. The next record follows after that pass." },
+    made: { zh: "這段 C 小調重搖擺循環以 66 BPM 演奏，四個和弦走兩遍、經由 Fm 橋段再回來後，以假終止轉進關係大調延伸段（Abmaj7–Ebmaj7–Dm7b5–G7b9）再回到主進行並落在 C，一共 26 小節；弱音小號在樂句尾奏、橋段、延伸回場與收束處加入簡短呼應，並帶一層小房間殘響。播完這一輪才接下一首。", en: "This heavy-swing C-minor loop moves at 66 BPM through four chords twice and a bridge starting on Fm, then extends via a deceptive cadence into a relative-major turn (Abmaj7–Ebmaj7–Dm7b5–G7b9) back into the main progression before cadencing on C, 26 bars in all, with short muted-trumpet responses at phrase tails, the bridge, the extension return and the cadence in a small room reverb. The next record follows after that pass." },
   },
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
