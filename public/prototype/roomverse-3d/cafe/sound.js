@@ -70,7 +70,7 @@ const TRACKS = [
       copyBar(ADAGIO[1], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 79, 1]] }), // G13: B, D, then G
       copyBar(ADAGIO[2], { ending: true, tune: [[0, 76, 1], [1.5, 79, 1], [2.5, 72, 1.5]] }), // Cmaj9: E, G, and C held
     ], CLASSIC ? [] : ADAGIO_EXT) },
-  { title: "午後弄堂", bpm: 74, swing: 0.08, filter: 2600, length: CAFE_ALLEY_BARS, bass: [[0, 0, 1.0], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, 7, 0.6]], brush: [[0.5, 0.03], [1, 0.045, true], [1.5, 0.03], [2.5, 0.03], [3, 0.045, true], [3.5, 0.03]], stabs: [[0, 0.08], [2.5, 0.05]],
+  { title: "午後弄堂", bpm: 74, swing: 0.08, filter: 2600, length: CAFE_ALLEY_BARS, bossa: true, bass: [[0, 0, 1.0], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, 7, 0.6]], brush: [[0.5, 0.03], [1, 0.045, true], [1.5, 0.03], [2.5, 0.03], [3, 0.045, true], [3.5, 0.03]], stabs: [[0, 0.08], [2.5, 0.05]],
     bars: pass(ALLEY, [ALLEY[1], ALLEY[3], ALLEY[0], ALLEY[3]], [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
       copyBar(ALLEY[0], { ending: true, tune: [[0, 76, 1], [1.5, 77, 1], [2.5, 65, 1.5]] }), // Fmaj9: E, F, and the low F held
@@ -149,11 +149,18 @@ export function createRoomSound() {
       osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + length + 0.05); noteCount += 1;
       return;
     }
-    if (mode === "warm") { // Adagio warm bass: gentle 2nd harmonic, softer attack, no pluck click
-      const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 420; low.Q.value = 0.6;
-      out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(0.3 * level, time + 0.045); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
-      for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.14, "triangle"]]) {
-        const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level;
+    if (mode === "warm" || mode === "bossa") { // warm bass: Adagio/Bund at Night (45 ms soft attack, 420 Hz) vs Afternoon Alley bossa (16 ms crisp attack, 480 Hz for rhythmic clarity)
+      const isBossa = mode === "bossa", out = ctx.createGain(), low = ctx.createBiquadFilter();
+      low.type = "lowpass"; low.frequency.value = isBossa ? 480 : 420; low.Q.value = isBossa ? 0.65 : 0.6;
+      out.gain.setValueAtTime(0.0001, time);
+      if (isBossa) {
+        out.gain.exponentialRampToValueAtTime(0.32 * level, time + 0.016);
+      } else {
+        out.gain.exponentialRampToValueAtTime(0.3 * level, time + 0.045);
+      }
+      out.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      for (const [ratio, lv, type] of [[1, 1, "sine"], [2, isBossa ? 0.15 : 0.14, "triangle"]]) {
+        const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = lv;
         osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05);
       }
       out.connect(low); low.connect(outFor(true)); noteCount += 1;
@@ -173,7 +180,7 @@ export function createRoomSound() {
   };
   const brush = (time, gain, polished = false, warm = false) => {
     const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), g = ctx.createGain();
-    const heavy = polished && gain >= 0.05;
+    const heavy = polished && gain >= 0.045;
     const freq = polished ? (heavy ? 5800 : 4600) : 5200;
     const decay = polished ? (heavy ? 0.22 : 0.14) : 0.18;
     src.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); filter.type = "bandpass"; filter.frequency.value = freq; filter.Q.value = 0.7;
@@ -209,13 +216,13 @@ export function createRoomSound() {
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
   const writeBar = () => {
-    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC, horn = Boolean(track.horn) && !CLASSIC, room = warm || horn;
+    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC, horn = Boolean(track.horn) && !CLASSIC, bossa = Boolean(track.bossa) && !CLASSIC, room = warm || horn || bossa;
     const totalChoruses = track.bridge && !CLASSIC ? 6 : 4;
     const chorus = Math.floor(barIndex / track.bars.length) % totalChoruses; // 0 reed, 1 horn, 2 piano, 3 reed+horn; (48-bar default) 4 bridge, 5 finale
     const inBar = barIndex % track.bars.length;
     const isBridge = chorus === 4 && Boolean(track.bridge), isFinale = chorus === 5 && Boolean(track.bridge), isFinaleEnd = isFinale && inBar === track.bars.length - 1;
     const bar = isBridge ? track.bridge[inBar] : isFinaleEnd ? track.finaleEnd : track.bars[inBar];
-    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, barGain = bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio extension bars 16-19
+    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, barGain = bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio/Bund at Night extension turns
     if (isFinaleEnd) {
       bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08 * finaleBoost, barLength * 0.92, track.filter));
       bass(t0, bar.bass, beat * 2.8, polish);
@@ -227,7 +234,7 @@ export function createRoomSound() {
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
     } else {
       for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
-      for (const [at, shift, length] of track.bass) bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * length, room ? "warm" : false, barGain);
+      for (const [at, shift, length] of track.bass) bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * length, bossa ? "bossa" : room ? "warm" : false, barGain);
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
       for (const [at, level, swung] of track.brush) brush(Math.max(0, t0 + at * beat + (swung ? track.swing * beat : 0)), level * finaleBoost * barGain, polish || room, room);
