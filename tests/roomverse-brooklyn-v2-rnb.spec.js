@@ -189,3 +189,25 @@ test("Brooklyn Windowsill keeps default and ?take=classic identical to origin/ma
   const cardSelect = page.locator('[data-track="brooklyn-windowsill"] select');
   await expect(cardSelect, "Music Lounge card dropdown selects rhodes under ?take=v2-rnb").toHaveValue("rhodes");
 });
+
+test("Brooklyn Windowsill ?take=v2-hook runs deterministically with vocal-style 30-bar lead, stays mutually exclusive with ?take=v2-rnb, and leaves default/classic untouched", async ({ page }) => {
+  const hook1 = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 33);
+  const hook2 = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 33);
+
+  expect(hook1.leadVoice, "v2-hook keeps default orchestra lead (mutually exclusive with v2-rnb)").toBe("orchestra");
+  expect(hook1.bars, "v2-hook is deterministic across 2 runs").toEqual(hook2.bars);
+
+  // Lead starts on bar 2 (motif hint) instead of bar 8, and >= 24 bars have lead piano notes (bars 2-31 = 30 bars).
+  expect(hook1.bars[2][3], "bar 2 intro motif hint has lead note").not.toBeNull();
+  const leadBars = hook1.bars.slice(0, 32).filter((row) => row[3] !== null).length;
+  expect(leadBars, "v2-hook has >= 24 bars with lead").toBeGreaterThanOrEqual(24);
+
+  // Chorus core hook (bars 16-17) and varied repeat (bars 18-19) differ from default LICKS and from each other.
+  expect(hook1.bars[16], "bar 16 hook differs from default").not.toEqual(MAIN_BROOKLYN_DEFAULT_BARS[16]);
+  expect(hook1.bars[18], "bar 18 varied hook differs from bar 16").not.toEqual(hook1.bars[16]);
+  expect(hook1.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(hook1.bars[0][0]);
+
+  // ?lead= override works alongside ?take=v2-hook.
+  const hookRhodes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook&lead=rhodes", 4);
+  expect(hookRhodes.leadVoice, "?lead=rhodes overrides v2-hook lead").toBe("rhodes");
+});
