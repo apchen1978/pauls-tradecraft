@@ -8,10 +8,11 @@
 // (F6 D7 Gm7 C7 F6 F7 Bb6 C7) on a clarinet-like reed, then a muted-trumpet-like chorus, a piano chorus, and a last chorus with reed and trumpet together; a walking bass on every
 // beat, a soft kick, swing brushes, and short Charleston piano stabs.
 import { createPiano } from "../piano.js?v=auto"; // a real piano (Salamander Grand Piano, CC BY 3.0, credited on the page): the synthesised keyboard sounded like MIDI
-const realPiano = createPiano(), PIANO_K = 3.2; // PIANO_K scales the old synth levels to the louder samples
+import { createStrings } from "../strings.js?v=auto"; // VSCO 2 CE violin section (CC0): very light sustained pad on Adagio extension bars 16-19 only
+const realPiano = createPiano(), realStrings = createStrings(), PIANO_K = 3.2; // PIANO_K scales the old synth levels to the louder samples
 const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 12; // playlist fallback: three times through a four-chord loop, used only when a track has no written length
-const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.soft != null ? { soft: bar.soft } : {}), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
+const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.soft != null ? { soft: bar.soft } : {}), ...(bar.pad ? { pad: bar.pad.slice() } : {}), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
 // One pass is the four-chord phrase twice, a bridge that starts on the last chord of that phrase, the phrase again, an optional extension, then a two-bar cadence. Gains stay at the old levels.
 const pass = (chords, bridge, cadence, extra = []) => [...chords, ...chords, ...bridge, ...chords, ...extra, ...cadence].map((bar) => copyBar(bar));
 const ADAGIO = [
@@ -20,12 +21,12 @@ const ADAGIO = [
   { chord: [48, 55, 59, 62, 64], bass: 36, melody: [72, 74, 76, 79, 83] },   // Cmaj9
   { chord: [45, 55, 60, 64, 67], bass: 45, melody: [72, 76, 79, 81, 84] },   // Am9
 ];
-// 8-bar C-major stepwise descending extension (IV-iii-ii-V softer, then ii-V-I-vi back at full level) inserted before the 2-bar cadence.
+// 8-bar C-major stepwise descending extension (IV-iii-ii-V softer with 2-voice violin pad, then ii-V-I-vi back at full level) inserted before the 2-bar cadence.
 const ADAGIO_EXT = [
-  { chord: [53, 57, 60, 64, 67], bass: 41, melody: [69, 72, 76, 77, 79], soft: 0.86 }, // Fmaj9 (IV)
-  { chord: [52, 55, 59, 62, 64], bass: 40, melody: [71, 74, 76, 79, 83], soft: 0.86 }, // Em7 (iii)
-  copyBar(ADAGIO[0], { soft: 0.86 }), // Dm9 (ii)
-  copyBar(ADAGIO[1], { soft: 0.86 }), // G13 (V)
+  { chord: [53, 57, 60, 64, 67], bass: 41, melody: [69, 72, 76, 77, 79], soft: 0.86, pad: [57, 64] }, // Fmaj9 (IV): A3 + E4
+  { chord: [52, 55, 59, 62, 64], bass: 40, melody: [71, 74, 76, 79, 83], soft: 0.86, pad: [59, 62] }, // Em7 (iii): B3 + D4
+  copyBar(ADAGIO[0], { soft: 0.86, pad: [57, 60] }), // Dm9 (ii): A3 + C4
+  copyBar(ADAGIO[1], { soft: 0.86, pad: [55, 59] }), // G13 (V): G3 + B3
   ...ADAGIO,
 ];
 const ALLEY = [
@@ -209,6 +210,10 @@ export function createRoomSound() {
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
       for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost * barGain, polish || warm, warm);
     }
+    if (warm && bar.pad && realStrings.ready()) bar.pad.forEach((midi, idx) => { // very light CC0 violin pad on Adagio bars 16-19 only; skips silently if not loaded
+      const micro = Math.sin(barIndex * 4.3 + idx * 1.9) * 0.008;
+      if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, 0.015, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
+    });
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
       const beatBias = at % 1 ? 0.9 : (at === 0 || at === 2 ? 1.08 : 1.0);
@@ -247,6 +252,7 @@ export function createRoomSound() {
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
     if (playlist && barIndex >= (TRACKS[trackIndex].length || BARS_PER_TRACK)) {
       trackIndex = (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
+      if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx);
       const changed = trackIndex;
       setTimeout(() => { if (playing) onTrack?.(changed); }, Math.max(0, (nextTime - ctx.currentTime) * 1000));
     }
@@ -317,6 +323,7 @@ export function createRoomSound() {
         if (crackle) { const crackleFilter = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); crackleFilter.type = "highpass"; crackleFilter.frequency.value = 1400; crackleGain.gain.value = 0.126; // 0.55 x 0.7
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
         trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 7 + trackIndex * 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null; tempo = options.bpm ?? 0;
+        if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx); // background-load CC0 violin samples for Adagio/Morning Light only; never blocks bar 0
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId; realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         if (rain) startRain();
         return true;
@@ -349,6 +356,6 @@ export function createRoomSound() {
     },
     next() { if (playing) { playlist = true; barIndex = 9999; } }, // QA: jump to the next piece at the next bar
     tracks: () => TRACKS.map((t) => t.title),
-    state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, rain: Boolean(rainNode), playlist }),
+    state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, rain: Boolean(rainNode), playlist, strings: realStrings.ready() }),
   };
 }
