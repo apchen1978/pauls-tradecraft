@@ -41,7 +41,15 @@ const BUND_NIGHT = [
   { chord: [48, 55, 59, 63, 67], bass: 36, melody: [72, 74, 75, 79, 83] },   // Cm(maj7)
   { chord: [43, 53, 59, 62, 68], bass: 43, melody: [71, 74, 77, 79, 80] },   // G7b9
 ];
-// Short muted-trumpet responses for Bund at Night (phrase tails 3/7/15, bridge 8-11, and final cadence 17); [beat, midi, beats]
+// 8-bar C-minor deceptive-cadence & relative-major extension (bVI-bIII-iiø7-V7b9 softer, then i6-iv6-i(maj7)-V7b9 back at full level).
+const BUND_NIGHT_EXT = [
+  { chord: [48, 51, 55, 60, 68], bass: 44, melody: [72, 75, 79, 80, 82], soft: 0.88 }, // Abmaj7 (bVI)
+  { chord: [50, 55, 58, 63, 67], bass: 39, melody: [70, 74, 75, 79, 82], soft: 0.88 }, // Ebmaj7 (bIII)
+  { chord: [50, 56, 60, 65, 67], bass: 38, melody: [72, 74, 77, 79, 80], soft: 0.88 }, // Dm7b5 (iiø7)
+  copyBar(BUND_NIGHT[3], { soft: 0.88 }),                                               // G7b9 (V7b9)
+  ...BUND_NIGHT,
+];
+// Short muted-trumpet responses for Bund at Night (phrase tails 3/7/15/23, bridge 8-11, extension pull-back 18-19, and final cadence 25); [beat, midi, beats]
 const BUND_NIGHT_HORN = {
   3: [[2, 74, 0.9], [3, 71, 0.9]],
   7: [[1.5, 77, 0.9], [2.5, 74, 0.7], [3.25, 71, 0.7]],
@@ -50,7 +58,10 @@ const BUND_NIGHT_HORN = {
   10: [[0.5, 72, 1.4], [2.5, 75, 1.2]],
   11: [[1.5, 77, 0.8], [2.5, 74, 0.8], [3.5, 71, 0.6]],
   15: [[2, 74, 0.9], [3, 71, 0.9]],
-  17: [[2.5, 72, 1.5]],
+  18: [[1.5, 77, 1.1], [3, 74, 0.9]],
+  19: [[2, 74, 0.9], [3, 71, 0.9]],
+  23: [[2, 74, 0.9], [3, 71, 0.9]],
+  25: [[2.5, 72, 1.5]],
 };
 export const CAFE_ALLEY_BARS = 18; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
@@ -64,11 +75,11 @@ const TRACKS = [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
       copyBar(ALLEY[0], { ending: true, tune: [[0, 76, 1], [1.5, 77, 1], [2.5, 65, 1.5]] }), // Fmaj9: E, F, and the low F held
     ]) },
-  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: 18, horn: true, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
+  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: CLASSIC ? 18 : 26, horn: true, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
     bars: pass(BUND_NIGHT, [BUND_NIGHT[1], BUND_NIGHT[3], BUND_NIGHT[0], BUND_NIGHT[3]], [
       copyBar(BUND_NIGHT[3], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]] }), // G7b9: B, D, F
       copyBar(BUND_NIGHT[0], { ending: true, tune: [[0, 75, 1], [1.5, 72, 1], [2.5, 60, 1.5]] }), // Cm6: Eb, C, and the low C held
-    ]) },
+    ], CLASSIC ? [] : BUND_NIGHT_EXT) },
   { title: "十里洋場", bpm: 152, swing: 0.16, filter: 3200, length: CLASSIC ? 32 : 48, strum: 0.012, short: 0.16, kick: 0.16, lead: true, sparse: false,
     bass: [], brush: [[0, 0.03], [1, 0.055], [1.5, 0.028, true], [2, 0.03], [3, 0.055], [3.5, 0.028, true]], stabs: [[0, 0.075], [1.5, 0.06]],
     bars: [ // walk: the bass's four quarter notes; tune: [beat, note, beats] (off-beat eighths are swung)
@@ -229,7 +240,7 @@ export function createRoomSound() {
       const micro = Math.sin(barIndex * 6.1 + idx * 2.7) * 0.006;
       const dyn = 0.92 + 0.12 * Math.sin(barIndex * 2.9 + idx * 1.5);
       const t = Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro);
-      lead(t, midi, 0.04 * dyn, beats * beat * 0.92, "trumpet", true, dyn, true);
+      lead(t, midi, 0.04 * dyn * barGain, beats * beat * 0.92, "trumpet", true, dyn, true);
     });
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing

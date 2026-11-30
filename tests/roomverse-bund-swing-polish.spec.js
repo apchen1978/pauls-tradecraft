@@ -162,22 +162,31 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
     n: alleyCls.perBarNotes, o: alleyCls.perBarOscs, b: alleyCls.perBarBufs,
   });
 
-  // 4. Track 2 (Bund at Night, PR-K1a): ?take=classic matches frozen origin/main (b0311b7e) bar-by-bar;
-  // default is deterministic, adds warm bass (+4 oscs/bar) and muted-trumpet responses on bars 3,7,8,9,10,11,15,17.
-  const BUND_NIGHT_HORN_COUNTS = { 3: 2, 7: 3, 8: 2, 9: 2, 10: 2, 11: 3, 15: 2, 17: 1 };
-  const nightDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 19);
-  const nightDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 19);
+  // 4. Track 2 (Bund at Night, PR-K1b): default 26 bars (bars 0-15 identical to #1263, 8-bar deceptive/relative-major extension 16-23,
+  // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to origin/main before #1263.
+  const BUND_NIGHT_HORN_COUNTS = { 3: 2, 7: 3, 8: 2, 9: 2, 10: 2, 11: 3, 15: 2, 18: 2, 19: 2, 23: 2, 25: 1 };
+  const nightDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 27);
+  const nightDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 27);
   const nightCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 2, 19);
   expect({ n: nightDef1.perBarNotes, o: nightDef1.perBarOscs, b: nightDef1.perBarBufs }, "Bund at Night default is deterministic").toEqual({
     n: nightDef2.perBarNotes, o: nightDef2.perBarOscs, b: nightDef2.perBarBufs,
   });
   expect(nightCls.perBarNotes.slice(0, 18), "Bund at Night classic matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[2]);
-  for (let bar = 0; bar < 18; bar += 1) {
+  for (let bar = 0; bar < 16; bar += 1) {
     const hornNotes = BUND_NIGHT_HORN_COUNTS[bar] ?? 0;
     expect(nightDef1.perBarNotes[bar], `Bund at Night bar ${bar} note count (+${hornNotes} horn)`).toBe(MAIN_CAFE_BAR_NOTES[2][bar] + hornNotes);
     expect(nightDef1.perBarOscs[bar] - nightCls.perBarOscs[bar], `Bund at Night bar ${bar} warm bass (+4) + horn oscs (+${hornNotes * 3})`).toBe(4 + hornNotes * 3);
   }
-  expect(nightDef1.perBarOscs[18], "Bund at Night bar 18 wraps to bar 0 osc count").toBe(nightDef1.perBarOscs[0]);
+  for (let bar = 16; bar < 24; bar += 1) {
+    const hornNotes = BUND_NIGHT_HORN_COUNTS[bar] ?? 0;
+    expect(nightDef1.perBarNotes[bar] - hornNotes, `Bund at Night extension bar ${bar} base chord+bass+sparse density`).toBeGreaterThanOrEqual(15);
+    expect(nightDef1.perBarNotes[bar] - hornNotes, `Bund at Night extension bar ${bar} base density bounded`).toBeLessThanOrEqual(18);
+    expect(nightDef1.perBarOscs[bar], `Bund at Night extension bar ${bar} warm bass (8) + horn oscs`).toBe(8 + hornNotes * 3);
+  }
+  expect(nightDef1.perBarNotes[24], "Bund at Night shifted cadence bar 24 note count").toBe(MAIN_CAFE_BAR_NOTES[2][16]);
+  expect(nightDef1.perBarNotes[25], "Bund at Night shifted cadence bar 25 note count (+1 horn)").toBe(MAIN_CAFE_BAR_NOTES[2][17] + 1);
+  expect(nightDef1.perBarOscs[26], "Bund at Night bar 26 wraps to bar 0 osc count").toBe(nightDef1.perBarOscs[0]);
+  expect(nightCls.perBarOscs[18], "Bund at Night classic bar 18 wraps to bar 0 osc count").toBe(nightCls.perBarOscs[0]);
 });
 
 // Frozen per-bar baseline from origin/main (b0311b7e) for Bund at Night (cafe/sound.js TRACKS[2], 18 bars):
