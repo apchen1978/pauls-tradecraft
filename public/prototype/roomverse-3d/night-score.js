@@ -215,6 +215,32 @@ function createNightMusic() { // the cinematic engine, for series night
     }
     out.connect(filter); panned(filter, position).connect(bus); noteCount += 1;
   };
+  const sunnySnare = (time, gain, beatAt) => { // Afternoon Ascending brushed snare: light/heavy beat 2 vs 4 timbre + ±10% independent-seed dynamics
+    const t = Math.max(0, time);
+    if (CLASSIC) { snare(t, gain); return; }
+    const heavy = beatAt === 3, g = gain * (heavy ? 1.07 : 0.93) * (0.94 + srnd() * 0.12);
+    const osc = ctx.createOscillator(), og = ctx.createGain(); osc.type = "triangle"; osc.frequency.setValueAtTime(heavy ? 225 : 212, t); osc.frequency.exponentialRampToValueAtTime(165, t + 0.08);
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(g * 0.5, t + 0.004); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(og); og.connect(bus); osc.start(t); osc.stop(t + 0.2);
+    tick(t, g * 0.8, heavy ? 2550 : 2250, heavy ? 0.15 : 0.13);
+    tick(t + 0.003, g * 0.35, heavy ? 5500 : 4800, heavy ? 0.11 : 0.09);
+    noteCount += 1;
+  };
+  const sunnyShaker = (time, gain, accented) => { // Afternoon Ascending shaker: brighter accented offbeats, softer unaccented hits, ±10% independent-seed dynamics
+    const t = Math.max(0, time);
+    if (CLASSIC) { tick(t, gain, 6200, 0.065); return; }
+    const g = gain * (0.9 + srnd() * 0.2);
+    tick(t, g, accented ? 6500 : 5400, accented ? 0.058 : 0.072);
+  };
+  const sunnyBrushSwell = (time, length, peakGain) => { // light brushed-cymbal breath before breath (bar 22) and peak (bar 24)
+    const t = Math.max(0, time);
+    const src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), warm = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuffer(); src.loop = true;
+    band.type = "bandpass"; band.Q.value = 0.7; band.frequency.setValueAtTime(2600, t); band.frequency.exponentialRampToValueAtTime(5400, t + length);
+    warm.type = "lowpass"; warm.frequency.value = 6800; warm.Q.value = 0.4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peakGain, t + length * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.18);
+    src.connect(band); band.connect(warm); warm.connect(g); g.connect(bus); src.start(t); src.stop(t + length + 0.25);
+  };
   const noiseBuffer = () => { // soft noise for the brushes and the ride
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.4); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; data[i] = last; } }
     return noise;
@@ -297,7 +323,7 @@ function createNightMusic() { // the cinematic engine, for series night
         if (!ending) kick(t0, (intro || breath ? .16 : .24) * level * drumGain);
         if (!breath && !ending) {
           if (!intro) kick(t0 + 2 * beat, .15 * level * drumGain);
-          for (const at of [1, 3]) snare(t0 + at * beat + backbeatDelay + jitter(6), (intro ? .033 : .052) * level * drumGain);
+          for (const at of [1, 3]) sunnySnare(t0 + at * beat + backbeatDelay + jitter(6), (intro ? .033 : .052) * level * drumGain, at);
           if (!intro) {
             const clicks = pos % 2 === 0 ? [1.5, 3] : [2.5];
             for (const at of clicks) tick(t0 + at * beat + jitter(5), .068 * level * drumGain, 2400, .05);
@@ -306,10 +332,13 @@ function createNightMusic() { // the cinematic engine, for series night
         if (pos > 0 && !ending) {
           const step = peak || build ? .25 : .5;
           for (let at = .5; at < (breath ? 2 : 4); at += step) {
-            const accent = at === 1.5 || at === 3.5 ? 1.4 : .65;
-            tick(t0 + at * beat + jitter(4), .022 * accent * level * drumGain, 6200, .065);
+            const accented = at === 1.5 || at === 3.5;
+            const accent = accented ? 1.4 : .65;
+            sunnyShaker(t0 + at * beat + jitter(4), .022 * accent * level * drumGain, accented);
           }
         }
+        if (!CLASSIC && pos === 21) sunnyBrushSwell(t0 + 2 * beat, beat * 2, .014 * level);
+        if (!CLASSIC && pos === 23) sunnyBrushSwell(t0 + 2 * beat, beat * 2, .022 * level);
         if (pos > 0) sunnyBass(t0, bar.bass, .18 * level, beat * (ending ? 3.5 : 1.4));
         if (!intro && !breath && !ending) sunnyBass(t0 + 2.5 * beat, bar.bass + 12, .105 * level, beat * .9);
         if (peak || (build && pos % 2 === 1)) eight08(t0 + beat, .088 * level, bar.bass);
