@@ -85,7 +85,7 @@ const TRACKS = [
 ];
 
 export function createRoomSound() {
-  let ctx = null, master = null, warmBus = null, warmReverbBuffer = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, crackle = null, seed = 7, nseed = 11, trackIndex = 0, rainNode = null, rainBuffer = null, playlist = false, onTrack = null, runId = 0, tempo = 0;
+  let ctx = null, master = null, warmBus = null, warmReverbBuffer = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, crackle = null, seed = 7, nseed = 11, trackIndex = 0, rainNode = null, rainBuffer = null, playlist = false, onTrack = null, runId = 0, tempo = 0, playOrder = null;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same melody every time, like a record
   const nrnd = () => (nseed = (nseed * 16807) % 2147483647) / 2147483647; // the noise has its own seed so it never shifts the melody
   const outFor = (warm) => (warm && warmBus ? warmBus : master);
@@ -251,7 +251,7 @@ export function createRoomSound() {
   const scheduleBar = () => {
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
     if (playlist && barIndex >= (TRACKS[trackIndex].length || BARS_PER_TRACK)) {
-      trackIndex = (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
+      trackIndex = playOrder ? playOrder[(playOrder.indexOf(trackIndex) + 1) % playOrder.length] : (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
       if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx);
       const changed = trackIndex;
       setTimeout(() => { if (playing) onTrack?.(changed); }, Math.max(0, (nextTime - ctx.currentTime) * 1000));
@@ -331,7 +331,7 @@ export function createRoomSound() {
         crackle = options.vinyl === false ? null : ctx.createBufferSource(); if (crackle) { crackle.buffer = noiseBuffer(3, "crackle"); crackle.loop = true; } // vinyl: false (Room 01 borrows this piece) leaves the record crackle out
         if (crackle) { const crackleFilter = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); crackleFilter.type = "highpass"; crackleFilter.frequency.value = 1400; crackleGain.gain.value = 0.126; // 0.55 x 0.7
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
-        trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 7 + trackIndex * 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null; tempo = options.bpm ?? 0;
+        trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 7 + trackIndex * 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null; tempo = options.bpm ?? 0; playOrder = options.order ?? null; // options.order: the sides in the order they follow one another (Room 04 plays Bund Swing second); without it the pieces follow their own numbers
         if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx); // background-load CC0 violin samples for Adagio/Morning Light only; never blocks bar 0
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId; realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         if (rain) startRain();

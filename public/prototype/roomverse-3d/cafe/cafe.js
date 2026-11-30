@@ -1559,11 +1559,14 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     recordTrack = index;
     for (const listener of recordTrackListeners) listener(index);
   }
+  // The order the four sides play in (Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second): Slow Tempo, Bund Swing, Lane in the Afternoon, Night on the Bund.
+  // A side keeps its own number everywhere else (its files, its cover, its lines on the page); only the order they follow one another changes.
+  const ROOM04_ORDER = [0, 3, 1, 2];
   const ROOM04_TRACK_VERSIONS = ["v3", "v2", "v2", "v2"]; // which generation of each rendered side ships: Slow Tempo is v3 (26 bars, small room, violin pad) and Bund Swing is v2 (48 bars)
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
-    tracks: titles.map((title, index) => ({
-      title,
+    tracks: ROOM04_ORDER.map((index) => ({
+      title: titles[index],
       titleEn: ["Slow Tempo", "Lane in the Afternoon", "Night on the Bund", "Bund Swing"][index],
       sources: [
         { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.m4a`, import.meta.url).href },
@@ -1574,18 +1577,19 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         { src: new URL(`./art/room04-record-cover-${index}-v1.webp`, import.meta.url).href, sizes: "240x240", type: "image/webp" },
       ],
     })),
-    onTrack: announceRecord,
+    onTrack: (position) => announceRecord(ROOM04_ORDER[position]),
     onState: ({ playing }) => syncRecordPlayback(playing),
-    onError: (index) => {
+    onError: (position) => {
       if (document.hidden) {
         syncRecordPlayback(false);
         return;
       }
-      usingSynth = roomSound.start(index, !document.hidden && currentMood === "rain", {
-        playlist: true, onTrack: announceRecord,
+      const side = ROOM04_ORDER[position];
+      usingSynth = roomSound.start(side, !document.hidden && currentMood === "rain", {
+        playlist: true, order: ROOM04_ORDER, onTrack: announceRecord,
       });
       syncRecordPlayback(usingSynth);
-      if (usingSynth) announceRecord(index);
+      if (usingSynth) announceRecord(side);
     },
   });
   function syncRecordRain() {
@@ -1637,13 +1641,14 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (currentMood === "series") { player.stop(); roomSound.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; } // series night: the epic piece (the Night on the Bund cover stands in for it)
     if (media.index >= 0) player.play();
     else {
-      recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : (recordTrack + 1) % (titles.length + 1);
+      const round = [...ROOM04_ORDER, titles.length]; // the sides in the order they play, then the fifth side
+      recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
       if (recordTrack === titles.length) { // the fifth side: 午後上行 (Room 01's ambient groove), played by the shared synthesis engine (the Lane in the Afternoon cover stands in)
         player.stop(); roomSound.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
-      player.play(recordTrack);
+      player.play(ROOM04_ORDER.indexOf(recordTrack));
     }
     return true;
   };
@@ -1651,7 +1656,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (epicOn) return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
-    const track = Math.max(0, index >= 0 ? index : recordTrack);
+    const track = Math.max(0, index >= 0 ? ROOM04_ORDER[index] : recordTrack);
     return { playing, pending, currentTime, track, title: titles[track], playlist: index >= 0,
       context: "none", bars: 0, notes: Math.floor(currentTime * 100), rain: rainBed.state().rain, backend: "media" };
   }

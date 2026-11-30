@@ -903,9 +903,9 @@ test("Room 04 the record player: a hint to tap it (not in late-night moods), two
   await page.locator("#recordHit").dispatchEvent("click"); // stop
   await expect.poll(async () => (await page.evaluate(() => window.__room04.soundState())).playing).toBe(false);
   await page.locator("#recordHit").dispatchEvent("click"); // start again: the next track
-  await expect(page.locator("#bubble [data-line]")).toContainText("午後弄堂");
-  await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-1-v1\.webp/);
-  expect((await page.evaluate(() => window.__room04.soundState())).title).toBe("午後弄堂");
+  await expect(page.locator("#bubble [data-line]")).toContainText("十里洋場"); // Bund Swing plays second (Paul 2026-11-30)
+  await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
+  expect((await page.evaluate(() => window.__room04.soundState())).title).toBe("十里洋場");
   await page.locator('[data-mood="rain"]').click();
   await expect.poll(async () => (await page.evaluate(() => window.__room04.soundState())).rain, { timeout: 4000, message: "the rain joins in the rain mood" }).toBe(true);
   await page.locator('[data-mood="golden"]').click();
@@ -977,7 +977,8 @@ test("Room 04 the records play on: one tap plays the four one after another with
   await expect.poll(async () => (await state()).playing).toBe(false);
   // The fourth record (Paul 2026-11-18): a joyful old-Shanghai swing with its own cover; it is in the loop, and it plays notes.
   expect(await page.evaluate(() => window.__room04.soundTracks())).toEqual(titles);
-  for (let i = 0; i < 4 && (await state()).title !== "十里洋場"; i++) { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(true); if ((await state()).title !== "十里洋場") { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(false); } }
+  // Since 2026-11-30 Bund Swing plays second, so the record may already rest on it: keep tapping until it is playing.
+  for (let i = 0; i < 6 && !((await state()).playing && (await state()).title === "十里洋場"); i++) { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(true); if ((await state()).title !== "十里洋場") { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(false); } }
   expect((await state()).title).toBe("十里洋場");
   await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   await expect.poll(async () => page.locator("#bubble [data-cover]").evaluate((img) => img.complete && img.naturalWidth > 0), { timeout: 15000, message: "the fourth cover loads" }).toBe(true);
