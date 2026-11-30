@@ -6,8 +6,8 @@ import { expect, test } from "@playwright/test";
 const room = "/prototype/roomverse-3d/cafe/";
 const SIDES = [
   { index: 0, bars: 26, bpm: 58 }, // slow tempo: 26 bars with the small room and the violin pad
-  { index: 1, bars: 18, bpm: 74 },
-  { index: 2, bars: 18, bpm: 66 },
+  { index: 1, bars: 26, bpm: 74 }, // lane in the afternoon: 26 bars with the chromatic bossa turn
+  { index: 2, bars: 26, bpm: 66 }, // night on the Bund: 26 bars with the deceptive cadence and the muted trumpet
   { index: 3, bars: 48, bpm: 152 }, // bund swing: 48 bars with the stop-time bridge and the finale
 ];
 
