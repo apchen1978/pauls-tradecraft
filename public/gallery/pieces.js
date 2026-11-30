@@ -85,8 +85,8 @@ export const PIECES = [
     image: "assets/roomverse-room01-concept.webp?v=2", imageSmall: "assets/roomverse-room01-concept-mobile.webp?v=2", thumbnail: "assets/roomverse-room01-concept-thumb.webp?v=2",
     title: { zh: "ROOMVERSE 01・暖光客廳", en: "ROOMVERSE 01: Living Room in Warm Light" },
     alt: { zh: "午後陽光照進客廳，沙發上方掛著紅色列車穿越雨後山林的阿里山畫；小機器人站在條紋地毯旁，木牌文字清楚可見。", en: "Afternoon light fills the living room; above the sofa hangs an Alishan railway painting with a red train in wet woodland, while a small robot stands beside the striped rug and the wall plaque remains legible." },
-    caption: { zh: "ROOMVERSE 01 的概念封面。沙發上方的畫換成房間裡可選的阿里山林鐵，讓封面與開場掛畫相呼應。", en: "The ROOMVERSE 01 concept cover. Its sofa painting now shows the Alishan forest railway, matching the room's opening wall-art choice." },
-    made: { zh: "Paul 指出舊封面仍是山丘與太陽；AI 依現有封面重畫框內的阿里山列車，保留客廳構圖與木牌。", en: "Paul noticed the old cover still showed hills and a sun. AI repainted the framed artwork as the Alishan train while keeping the room composition and plaque." },
+    caption: { zh: "ROOMVERSE 01 的概念封面。沙發上方的畫換成房間裡可選的阿里山林鐵，較寬的視角讓客廳多了呼吸感。", en: "The ROOMVERSE 01 concept cover. Its sofa painting shows the Alishan forest railway, while a wider view gives the living room more breathing room." },
+    made: { zh: "Paul 指出舊封面仍是山丘與太陽，也希望房間顯得寬敞些；AI 重畫阿里山掛畫並放寬封面視角，保留木牌。", en: "Paul noticed the old cover still showed hills and a sun and asked for more space. AI repainted the Alishan artwork and widened the cover view while keeping the plaque." },
   },
   {
     id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "plain", width: 1122, height: 1402,
