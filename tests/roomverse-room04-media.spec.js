@@ -99,7 +99,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v3", "v2", "v2", "v3"][index];
+      const version = ["v3", "v3", "v3", "v3"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
