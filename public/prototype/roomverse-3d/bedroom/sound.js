@@ -67,10 +67,13 @@ const TITLES = [{ zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, { zh: "
 // The melody voice (Paul, 2026-11-26: the piano on top does not blend with the low, dark beat and comp; try other instruments). ?lead=rhodes (the default), organ, sax, guitar or piano on the page
 // address picks it, so the voices can be compared on the same link. LEAD_K evens the levels out against the piano. On the synthesized voices the first note of a phrase slides up into pitch
 // from a semitone below, the way a singer or a horn does (the old semitone grace note on the piano clashed with the chord and is gone).
-let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : "orchestra"; })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
+const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
+const CLASSIC = TAKE === "classic";
+const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" ? TAKE : null);
+const RNB = VARIANT === "v2-rnb";
+let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
-const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 // The story of the 32 bars (Paul 2026-11-27: it needs a strong sense of narrative and feeling; the organ should come in after the middle; lay a light sustained layer under the melody to glue it to the chords).
 // Bars 0 to 7: the room alone, just the groove and the chords, with one faint bell at bar 7 as a hint. 8 to 11: the organ comes in softly (the question). 12 to 15: the breath, the drums thin out, one long note.
 // 16 to 23: the answer, fuller, climbing to the one high A at bar 20 and then falling. 24 to 29: the memory, the first motif (E G) comes back quietly. 30 and 31 land on D.
@@ -108,10 +111,13 @@ const SCALE = [0, 2, 4, 5, 7, 9, 11]; // C major, the key of all four chords
 const thirdBelow = (midi) => { const pc = ((midi % 12) + 12) % 12, i = SCALE.indexOf(pc); if (i < 0) return midi - 4; const j = i - 2, octave = Math.floor(midi / 12) + (j < 0 ? -1 : 0); return octave * 12 + SCALE[(j + 7) % 7]; };
 
 export function createRoomRecord() {
-  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0;
+  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, rseed = 53, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time, like a record
+  const rrnd = () => (rseed = (rseed * 16807) % 2147483647) / 2147483647; // independent seed for ?take=v2-rnb so default rnd() never shifts
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000;
   const vary = (gain) => gain * (0.9 + rnd() * 0.2);
+  const rjitter = (ms) => (rrnd() - 0.5) * 2 * ms / 1000;
+  const pos = (t) => Math.max(0, t);
   const noiseBuffer = () => { // soft noise for the drums
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.5); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); for (let i = 0; i < length; i++) data[i] = rnd() * 2 - 1; }
     return noise;
@@ -129,11 +135,15 @@ export function createRoomRecord() {
     const src = ctx.createBufferSource(), high = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = noiseBuffer(); high.type = "highpass"; high.frequency.value = 7200;
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, time + (open ? 0.24 : 0.05)); src.connect(high); high.connect(g); g.connect(bus); src.start(time); src.stop(time + 0.3);
   };
-  const bass = (time, midi, gain, length) => { // a round sub bass: a sine with a quiet octave
-    const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 320;
-    out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(gain, time + 0.02); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
-    for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.2, "triangle"]]) { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level; osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05); }
-    out.connect(low); low.connect(bus); noteCount += 1;
+  const bass = (time, midi, gain, length, duck = false) => { // a round sub bass: a sine with a quiet octave; under ?take=v2-rnb high-passed above 60 Hz with kick ducking
+    const t = pos(duck ? time + 0.032 : time), out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 320;
+    out.gain.setValueAtTime(0.0001, t);
+    if (duck) { out.gain.exponentialRampToValueAtTime(gain * 0.32, t + 0.025); out.gain.exponentialRampToValueAtTime(gain * 0.9, t + Math.min(0.135, length * 0.5)); out.gain.exponentialRampToValueAtTime(0.0001, t + length); }
+    else { out.gain.exponentialRampToValueAtTime(gain, t + 0.02); out.gain.exponentialRampToValueAtTime(0.0001, t + length); }
+    for (const [ratio, level, type] of [[1, 1, "sine"], [2, 0.2, "triangle"]]) { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = type; osc.frequency.value = hz(midi) * ratio; g.gain.value = level; osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + length + 0.05); }
+    if (RNB && side === 0) { const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 68; hp.Q.value = 0.7; out.connect(hp); hp.connect(low); }
+    else out.connect(low);
+    low.connect(bus); noteCount += 1;
   };
   const piano = (time, midi, gain, length, pan = 0) => { // a real piano note, or a simple synth if the samples could not load
     if (realPiano.play(ctx, bus, time, midi, gain * PIANO_K, length, pan)) { noteCount += 1; return; }
@@ -160,11 +170,13 @@ export function createRoomRecord() {
     for (const [ratio, level, share] of [[1, 1, 1], [2.76, 0.3, 0.4], [5.4, 0.08, 0.18]]) { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = "sine"; osc.frequency.value = hz(midi) * ratio; g.gain.setValueAtTime(level, time); g.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.1, length * share)); osc.connect(g); g.connect(out); osc.start(time); osc.stop(time + length + 0.05); }
     const place = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (place) { place.pan.value = pan; out.connect(place); place.connect(bus); } else out.connect(bus); noteCount += 1;
   };
-  const pad = (time, midis, gain, length) => { // a slow swell of the chord under the breakdown: two softly detuned triangles a note, a low-pass, a long attack and release
+  const pad = (time, midis, gain, length, pan = 0) => { // a slow swell of the chord under the breakdown: two softly detuned triangles a note, a low-pass, a long attack and release
     const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 900;
     out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(gain, time + length * 0.45); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
     for (const midi of midis) for (const cents of [-5, 5]) { const osc = ctx.createOscillator(); osc.type = "triangle"; osc.frequency.value = hz(midi) * Math.pow(2, cents / 1200); osc.connect(out); osc.start(time); osc.stop(time + length + 0.05); }
-    out.connect(low); low.connect(bus); noteCount += 1;
+    out.connect(low);
+    if (pan && ctx.createStereoPanner) { const place = ctx.createStereoPanner(); place.pan.value = pan; low.connect(place); place.connect(bus); } else low.connect(bus);
+    noteCount += 1;
   };
   const ooh = (time, midi, gain, length) => { // a wordless backing vocal: two softly detuned triangles through a vowel-like band, a slow attack, a little vibrato
     const out = ctx.createGain(), vowel = ctx.createBiquadFilter(); vowel.type = "bandpass"; vowel.frequency.value = 650; vowel.Q.value = 1.1;
@@ -241,9 +253,10 @@ export function createRoomRecord() {
     }
     const voice = leadVoices[LEAD]; if (!voice) { piano(time, midi, gain, length, pan); return; } voice(time, midi, gain * LEAD_K[LEAD], length, pan, scoop); };
   const sub808 = (time, midi, gain, length) => { // an 808-style kick: a sine that drops fast in pitch to the note and then rings on as a sub bass
-    const out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 220;
-    out.gain.setValueAtTime(0.0001, time); out.gain.exponentialRampToValueAtTime(gain, time + 0.006); out.gain.exponentialRampToValueAtTime(gain * 0.6, time + 0.12); out.gain.exponentialRampToValueAtTime(0.0001, time + length);
-    const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.setValueAtTime(hz(midi) * 3, time); osc.frequency.exponentialRampToValueAtTime(hz(midi), time + 0.05); osc.connect(out); osc.start(time); osc.stop(time + length + 0.05);
+    const t = pos(time), out = ctx.createGain(), low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 220;
+    const attack = RNB ? 0.014 : 0.006;
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(gain, t + attack); out.gain.exponentialRampToValueAtTime(gain * 0.6, t + 0.12); out.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.setValueAtTime(hz(midi) * 3, t); osc.frequency.exponentialRampToValueAtTime(hz(midi), t + 0.05); osc.connect(out); osc.start(t); osc.stop(t + length + 0.05);
     out.connect(low); low.connect(bus); noteCount += 1;
   };
   const riser = (time, length, gain) => { // a rising wash of noise: the room breathing in before the drop
@@ -261,47 +274,68 @@ export function createRoomRecord() {
     const section = barIndex % FORM_BARS, local = section < 16 ? section : Math.min(section - 16, 15), ending = section >= FORM_BARS - 2, chord = (!CLASSIC && CLIMAX_CHORDS[section]) || CHORDS[barIndex % 4], t0 = nextTime, at = (i) => t0 + i * STEP + (i % 2 ? SWING * STEP : 0);
     // the beat: a dusty boom-bap, the kick drops out in the breakdown and on the final two bars
     const pull = !CLASSIC && section === 15; // the one bar before the answer: only the piano and the bass, then the drums and strings arrive together
-    if (!ending && !pull && local !== 12 && local !== 13) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) kick(at(i) + jitter(6), i === 0 ? 0.85 : 0.55);
-    if (!CLASSIC && !ending && section >= 16 && local !== 12 && local !== 13) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) sub808(at(i) + jitter(3), chord.bass, (i === 0 ? 0.3 : 0.2) * (section === 20 ? 1.35 : 1), STEP * (i === 0 ? 6 : 3)); // the second half hits harder: an 808-style sub rings under every kick
-    if (!ending && !pull) { snare(at(4) + jitter(5), 0.5); snare(at(12) + jitter(5), 0.55); if (barIndex % 2) snare(at(15), 0.12); } // the backbeat, with a ghost note
+    const hasKick = !ending && !pull && local !== 12 && local !== 13;
+    if (hasKick) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) kick(pos(at(i) + jitter(6)), (i === 0 ? 0.85 : 0.55) * (RNB && section >= 16 && section <= 27 && i === 0 ? 0.84 : 1));
+    if (!CLASSIC && !ending && section >= 16 && local !== 12 && local !== 13) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) sub808(pos(at(i) + jitter(3)), chord.bass, (i === 0 ? 0.3 : 0.2) * (section === 20 ? (RNB ? 1.18 : 1.35) : 1), STEP * (i === 0 ? 6 : 3)); // the second half hits harder: an 808-style sub rings under every kick
+    const snareLag = RNB ? 0.01 : 0; // ?take=v2-rnb: laid-back 10 ms R&B snare pocket
+    if (!ending && !pull) {
+      snare(pos(at(4) + snareLag + jitter(5)), 0.5); snare(pos(at(12) + snareLag + jitter(5)), 0.55);
+      if (barIndex % 2) {
+        const ghostStep = RNB && barIndex % 4 === 1 ? 9 : 15;
+        const ghostGain = RNB ? 0.11 + 0.025 * Math.sin(barIndex * 1.9) : 0.12;
+        snare(pos(at(ghostStep) + (RNB ? snareLag * 0.6 : 0)), ghostGain);
+      }
+    } // the backbeat, with a ghost note
+    if (RNB && (section === 7 || section === 15 || section === 23)) { // soft 2-3 hit R&B turnaround fills at section boundaries
+      if (section === 15) hat(pos(at(13.5) + rjitter(3)), 0.07, false);
+      if (section === 23) hat(pos(at(14.5) + rjitter(3)), 0.08, false);
+      else snare(pos(at(14.5) + snareLag + rjitter(3)), 0.16);
+      snare(pos(at(15.5) + snareLag + rjitter(3)), section === 15 ? 0.22 : 0.19);
+    }
     const lift = section >= 16 && section < FORM_BARS - 4; // the second pass is the fuller chorus: same hat level, sixteenths instead of eighths, then the cadence thins out
-    const hatStep = !ending && (lift || (local >= 8 && local <= 11)) ? 1 : 2; for (let i = 0; i < BAR_STEPS; i += hatStep) if (!pull) hat(at(i) + jitter(4), i % 4 === 0 ? 0.13 : 0.075, false);
-    if (!ending && !pull && barIndex % 4 === 3) hat(at(14), 0.12, true);
-    // the sub bass
-    bass(at(0), ending && section === FORM_BARS - 1 ? 38 : chord.bass, 0.34, STEP * (ending ? 12 : 6)); if (!ending && !pull) { bass(at(7), chord.bass + (barIndex % 2 ? 7 : 0), 0.24, STEP * 2); bass(at(10), chord.bass, 0.28, STEP * 4); }
-    if (!CLASSIC && !ending && barIndex % 4 === 1) slide(at(13), chord.bass, CHORDS[(barIndex + 1) % 4].bass, 0.2, STEP * 3); // the end-of-phrase glide, an 808-style slide to the next root
+    const hatStep = !ending && (lift || (local >= 8 && local <= 11)) ? 1 : 2;
+    for (let i = 0; i < BAR_STEPS; i += hatStep) if (!pull) {
+      const hatExtraSwing = RNB && i % 2 ? 0.03 * STEP : 0;
+      const hatGain = (i % 4 === 0 ? 0.13 : 0.075) * (RNB ? 1 + 0.12 * Math.sin(barIndex * 2.3 + i * 1.1) : 1);
+      hat(pos(at(i) + hatExtraSwing + jitter(4)), hatGain, false);
+    }
+    if (!ending && !pull && barIndex % 4 === 3) hat(pos(at(14)), 0.12, true);
+    // the sub bass (under ?take=v2-rnb on bars 16-27 beat 1, ducks behind kick+sub808 for cleaner low-end headroom)
+    const rnbDuckBeat1 = RNB && hasKick && section >= 16 && section <= 27;
+    bass(pos(at(0)), ending && section === FORM_BARS - 1 ? 38 : chord.bass, 0.34, STEP * (ending ? 12 : 6), rnbDuckBeat1); if (!ending && !pull) { bass(pos(at(7)), chord.bass + (barIndex % 2 ? 7 : 0), 0.24, STEP * 2); bass(pos(at(10)), chord.bass, 0.28, STEP * 4); }
+    if (!CLASSIC && !ending && barIndex % 4 === 1) slide(pos(at(13)), chord.bass, CHORDS[(barIndex + 1) % 4].bass, 0.2, STEP * 3); // the end-of-phrase glide, an 808-style slide to the next root
     // the piano comp: a rolled chord on the one, then two short stabs
     const comp = ending && section === FORM_BARS - 1 ? [50, 53, 57, 62] : chord.comp; // the last bar is a plain D minor
-    comp.forEach((midi, i) => piano(at(0) + i * 0.028 + jitter(5), midi, vary(0.075), STEP * (ending ? 14 : 9), -0.15 + i * 0.1));
-    if (!ending && !pull) for (const [i, gain, length] of [[6, 0.04, 2], [10, 0.045, 3]]) chord.comp.slice(1).forEach((midi, k) => piano(at(i) + k * 0.02, midi, vary(gain), STEP * length, 0.1 - k * 0.08));
-    if (!CLASSIC && !ending && section >= 2) chord.comp.forEach((midi, k) => keys(at(0) + k * 0.03 + jitter(5), midi, vary(0.03), STEP * 9, 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
+    comp.forEach((midi, i) => piano(pos(at(0) + i * 0.028 + jitter(5)), midi, vary(0.075), STEP * (ending ? 14 : 9), -0.15 + i * 0.1));
+    if (!ending && !pull) for (const [i, gain, length] of [[6, 0.04, 2], [10, 0.045, 3]]) chord.comp.slice(1).forEach((midi, k) => piano(pos(at(i) + k * 0.02), midi, vary(gain), STEP * length, 0.1 - k * 0.08));
+    if (!CLASSIC && !ending && section >= 2) chord.comp.forEach((midi, k) => keys(pos(at(0) + k * 0.03 + jitter(5)), midi, vary(0.03), STEP * 9, RNB ? -0.28 + k * 0.04 : 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
     // the melody, a little behind the beat: absent for the first two bars of each sixteen, then phrase A, phrase B, then A again; the last two bars cadence on D
-    if (ending) { const line = section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]; for (const [i, midi, length] of line) { if (CLASSIC) piano(at(i) + 0.014 + jitter(8), midi, vary(0.09), STEP * (length + 1), 0.2); else lead(at(i) + 0.03 + jitter(6), midi, vary(0.09), STEP * (length + 1), 0.2, false); } } // the last two bars land on D, in the chosen voice
-    else if (local >= 2 && CLASSIC) { const phrase = local >= 8 && local <= 11 ? MELODY_B : MELODY_A; for (const [i, midi, length] of phrase[local % 4]) piano(at(i) + 0.014 + jitter(8), midi, vary(0.09), STEP * (length + 1), 0.2); }
+    if (ending) { const line = section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]; for (const [i, midi, length] of line) { if (CLASSIC) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2); else lead(pos(at(i) + 0.03 + jitter(6)), midi, vary(0.09), STEP * (length + 1), 0.2, false); } } // the last two bars land on D, in the chosen voice
+    else if (local >= 2 && CLASSIC) { const phrase = local >= 8 && local <= 11 ? MELODY_B : MELODY_A; for (const [i, midi, length] of phrase[local % 4]) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2); }
     else if (!CLASSIC && section >= 2) {
       // The organ (or the chosen voice) tells the story above; before bar 8 the room is alone with a faint hint, and a light sustained layer of the chord glues the melody to the harmony.
       SECTION_NOW = section;
       const second = section >= 16, strength = STRENGTH[section] ?? 0.8, lag = 0.032 + 0.012 * Math.sin(barIndex * 0.7);
       (LICKS[section] || []).forEach(([i, midi, length], n) => {
-        const accent = n === 0 ? 1.1 : 1, time = at(i) + lag + jitter(3), gain = vary(0.09) * strength * accent;
+        const accent = n === 0 ? 1.1 : 1, time = pos(at(i) + lag + jitter(3)), gain = vary(0.09) * strength * accent;
         lead(time, midi, gain, STEP * (length + 1), 0.2, n === 0); // the melody voice; on a synth voice the first note of a phrase slides up into pitch
         if (section >= 16 && section <= 23 && length >= 6) lead(time + 0.012, thirdBelow(midi), gain * 0.55, STEP * (length + 1), -0.1, false); // on the long notes of the answer, a third below
         if (n === 0 && (section === 17 || section === 20 || section === 26)) bell(time + 0.02, midi + 12, 0.03 * strength, STEP * 10, 0.35); // a bell an octave up on the peak and its echoes
       });
-      if (section === 7) bell(at(8) + 0.03, 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
-      if (!CLASSIC && (section === 12 || section === 14)) piano(at(8) + 0.02, chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
-      else if (!CLASSIC && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(at(13) + 0.02, chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(at(15) + 0.02, chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
-      if (second && section >= 18 && section <= 27) chord.comp.slice(1).forEach((midi, k) => { keys(at(6) + k * 0.018, midi, vary(0.026), STEP * 3, -0.25 + k * 0.12); keys(at(10) + k * 0.018, midi, vary(0.03), STEP * 4, -0.25 + k * 0.12); }); // a soft electric piano doubles the comp stabs
-      if (section >= 19 && section <= 22) { ooh(at(0) + 0.02, chord.comp[2], 0.022, STEP * 15); ooh(at(0) + 0.03, chord.comp[3], 0.018, STEP * 15); } // a wordless "ooh" under the climb and the peak
-      if (section >= 6 && section <= 29) pad(at(0), chord.comp, section < 8 ? 0.008 : section < 12 ? 0.013 : section < 16 ? 0.022 : section === 16 ? 0.03 : section < 20 ? 0.017 : section < 24 ? 0.024 : 0.014, STEP * 15); // the light sustained layer, swelling in each bar and fullest at the peak
+      if (section === 7) bell(pos(at(8) + 0.03), 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
+      if (!CLASSIC && (section === 12 || section === 14)) piano(pos(at(8) + 0.02), chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
+      else if (!CLASSIC && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(pos(at(13) + 0.02), chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(pos(at(15) + 0.02), chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
+      if (second && section >= 18 && section <= 27) chord.comp.slice(1).forEach((midi, k) => { keys(pos(at(6) + k * 0.018), midi, vary(0.026), STEP * 3, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); keys(pos(at(10) + k * 0.018), midi, vary(0.03), STEP * 4, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); }); // a soft electric piano doubles the comp stabs
+      if (section >= 19 && section <= 22) { ooh(pos(at(0) + 0.02), chord.comp[2], 0.022, STEP * 15); ooh(pos(at(0) + 0.03), chord.comp[3], 0.018, STEP * 15); } // a wordless "ooh" under the climb and the peak
+      if (section >= 6 && section <= 29) pad(pos(at(0)), chord.comp, section < 8 ? 0.008 : section < 12 ? 0.013 : section < 16 ? 0.022 : section === 16 ? 0.03 : section < 20 ? 0.017 : section < 24 ? 0.024 : 0.014, STEP * 15, RNB ? 0.25 : 0); // the light sustained layer, swelling in each bar and fullest at the peak
     }
-    if (!CLASSIC && section === 15) riser(at(4), STEP * 12, 0.05); // the breath in, rising through the bar
+    if (!CLASSIC && section === 15) riser(pos(at(4)), STEP * 12, 0.05); // the breath in, rising through the bar
     if (!CLASSIC && section === 16) { // the light comes on: air, a deep sub, and the strings swell in on the chord
-      impact(at(0) + 0.005, 0.07); sub808(at(0), chord.bass - 12, 0.4, STEP * 10);
-      chord.comp.forEach((midi, k) => strings(at(0) + k * 0.02, midi + 12, 0.034, STEP * 30, -0.3 + k * 0.2, false));
+      impact(pos(at(0) + 0.005), 0.07); sub808(pos(at(0) + (RNB ? 0.018 : 0)), chord.bass - 12, RNB ? 0.28 : 0.4, STEP * 10);
+      chord.comp.forEach((midi, k) => strings(pos(at(0) + k * 0.02), midi + 12, 0.034, STEP * 30, -0.3 + k * 0.2, false));
     }
     if (!CLASSIC && section === FORM_BARS - 1) { // the fade out: one soft high D rings on in the hall, a bell far above it, and the groove has left
-      lead(at(6), 74, 0.04, STEP * 40, 0.2, false); bell(at(8), 86, 0.016, STEP * 40, 0.3);
+      lead(pos(at(6)), 74, 0.04, STEP * 40, 0.2, false); bell(pos(at(8)), 86, 0.016, STEP * 40, 0.3);
     }
     barIndex += 1; nextTime += BAR_STEPS * STEP;
     timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
@@ -334,7 +368,7 @@ export function createRoomRecord() {
       side = which === 1 ? 1 : 0;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
-        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11;
+        ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11; rseed = 53;
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(side ? 0.8 : 0.56, ctx.currentTime + 0.6); master.connect(ctx.destination);
         const dusty = ctx.createBiquadFilter(); dusty.type = "lowpass"; dusty.frequency.value = 6500; // a little dust off the top
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -18; compressor.knee.value = 8; compressor.ratio.value = 4; compressor.attack.value = 0.004; compressor.release.value = 0.14;
