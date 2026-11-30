@@ -157,6 +157,20 @@ function createNightMusic() { // the cinematic engine, for series night
     if (!CLASSIC && realStrings.ready()) { const dest = ctx.createGain(); dest.gain.value = 1; if (realStrings.play(ctx, dest, time, midi, gain * STRINGS_K, Math.max(0.4, length))) { panned(dest, position).connect(bus); noteCount += 1; return; } }
     note(time, midi, STRING_LEAD, gain, length, position);
   };
+  const stringPad = (time, midi, gain, length, position = 0) => { // real VSCO 2 CE violin pad for Afternoon Ascending with a ~0.75 s swell; falls back to synth STRINGS (always synth under ?take=classic)
+    const t = Math.max(0, time);
+    if (!CLASSIC && realStrings.ready()) {
+      const swellGain = ctx.createGain(), warm = ctx.createBiquadFilter();
+      warm.type = "lowpass"; warm.frequency.value = 2400; warm.Q.value = 0.5;
+      swellGain.gain.setValueAtTime(0.0001, t);
+      swellGain.gain.exponentialRampToValueAtTime(1, t + Math.min(0.75, length * 0.32));
+      if (realStrings.play(ctx, swellGain, t, midi, gain * STRINGS_K, Math.max(0.4, length))) {
+        rnd(); rnd(); // preserve the 2 detune rnd() calls consumed by synth STRINGS so subsequent piano/drum jitter and vary stay locked
+        swellGain.connect(warm); panned(warm, position).connect(bus); noteCount += 1; return;
+      }
+    }
+    note(t, midi, STRINGS, gain, length, position);
+  };
   const noiseBuffer = () => { // soft noise for the brushes and the ride
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.4); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; data[i] = last; } }
     return noise;
@@ -260,7 +274,7 @@ function createNightMusic() { // the cinematic engine, for series night
         if (climb || build || peak) {
           const stringGain = peak ? .024 : build ? .016 : .010;
           bar.chord.slice(1, 3).forEach((midi, voice) => {
-            note(t0 + .04, midi, STRINGS, stringGain * level, barLength * .97, voice ? .38 : -.38);
+            stringPad(t0 + .04, midi, stringGain * level, barLength * .97, voice ? .38 : -.38);
           });
         }
         if (peak && !bar.tune.length) {
@@ -329,7 +343,8 @@ function createNightMusic() { // the cinematic engine, for series night
         hiss.buffer = hissBuffer; hiss.loop = true; const hissFilter = ctx.createBiquadFilter(), hissGain = ctx.createGain(); hissFilter.type = "highpass"; hissFilter.frequency.value = 1200; hissGain.gain.value = 0.09; // v27: Paul said the surface was too loud; back it off // v23: the record surface is part of the sound, not a rumour
         hiss.connect(hissFilter); hissFilter.connect(hissGain); hissGain.connect(master); hiss.start();
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId;
-        Promise.all([realPiano.load(ctx), !CLASSIC && trackIndex === 0 ? realStrings.load(ctx) : true]).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // piano (about 1 MB) and strings (about 250 KB, Series Night default only) load on the first tap; the first bar waits for them
+        if (!CLASSIC && trackIndex === 1) realStrings.load(ctx); // background non-blocking load for Afternoon Ascending (strings enter at bar 6, ~14.4 s in)
+        Promise.all([realPiano.load(ctx), !CLASSIC && trackIndex === 0 ? realStrings.load(ctx) : true]).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // piano (about 1 MB) and strings (about 250 KB, Series Night blocking / Afternoon Ascending background) load on the first tap
         return true;
       } catch { playing = false; return false; }
     },
