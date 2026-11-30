@@ -1027,7 +1027,7 @@ const dict = {
       ],
       kicker: "Human–AI collaborative work",
       headline: "From your product to your first overseas order",
-      sub: "See how I find buyers, assess margins, and decide when to take an order. Explore the interactive work I make with AI, too.",
+      sub: "See how I find buyers, assess margins, and decide when to take an order—plus the interactive work I build with AI.",
       credentialsLine: "15 years in international sales · NCCU Accounting",
       background: "Background: 15 years in international sales, including mainland China channels and team management. Trade experience plus an AI-native way of working, turning the judgment calls of international sales (finding buyers, working out the profit, closing orders) into tools you can try.",
       youGet: "Start with one important question",
