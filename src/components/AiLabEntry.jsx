@@ -35,6 +35,10 @@ export default function AiLabEntry() {
               <span>{a.cta}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
+            <a href={`/ai-lab/?lang=${lang}#c18`} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ondark underline decoration-white/30 underline-offset-4 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
+              {a.dataDeskLink}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
             <nav aria-label={a.creativeWorkLabel} className="mt-4 flex flex-wrap gap-2">
               <a href={`/gallery/?lang=${lang}`} className="rounded-full border border-cyan/35 bg-cyan/10 px-3.5 py-1.5 font-mono text-xs font-medium text-cyan transition-colors hover:border-cyan/60 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
                 {a.galleryLink}

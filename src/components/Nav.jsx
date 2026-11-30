@@ -55,13 +55,13 @@ export default function Nav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07090E]/80 backdrop-blur-xl">
-      <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 md:h-[76px] md:px-6">
-        <a href="#top" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
+      <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 md:h-[76px] md:px-6">
+        <a href="#top" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap" onClick={() => setOpen(false)}>
           <span className="text-lg font-semibold tracking-[-0.02em] text-bone">{t.brand}</span>
-          <span className="hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline lg:hidden 2xl:inline">{t.brandNote}</span>
+          <span className="hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline xl:hidden">{t.brandNote}</span>
         </a>
 
-        <div className="hidden items-center gap-2.5 text-[13px] font-medium text-ondark lg:flex xl:gap-8 xl:text-sm">
+        <div className="hidden items-center gap-2 text-[13px] font-medium text-ondark xl:flex">
           {links.map((l) => (
             <a key={l.href} href={l.href} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
               {l.label}
@@ -69,7 +69,7 @@ export default function Nav() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
           <button
             onClick={toggle}
             className="rounded-field border border-bone/30 px-3 py-1.5 text-sm font-semibold text-ondark transition-colors hover:border-gold hover:text-gold"
@@ -86,7 +86,7 @@ export default function Nav() {
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="rounded-field border border-bone/30 p-2 text-ondark transition-colors hover:border-gold hover:text-gold lg:hidden"
+            className="rounded-field border border-bone/30 p-2 text-ondark transition-colors hover:border-gold hover:text-gold xl:hidden"
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={open}
           >
@@ -96,7 +96,7 @@ export default function Nav() {
       </nav>
 
       {open && (
-        <div className="border-t border-bone/15 bg-pine px-4 py-4 lg:hidden">
+        <div className="border-t border-bone/15 bg-pine px-4 py-4 xl:hidden">
           <div className="flex flex-col gap-1">
             {links.map((l) => (
               <a

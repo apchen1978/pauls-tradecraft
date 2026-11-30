@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import { motion } from "motion/react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { works } from "../data/works.js";
@@ -18,11 +17,6 @@ function Clauses({ text, always = false }) {
     </Fragment>
   ));
 }
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
-};
 
 // Paul 2026-10-17: the dark hero with stats and long text felt heavy on phones. The hero is now light (bone),
 // keeps one claim and shows the three most important commercial works; the interactive
@@ -67,35 +61,34 @@ export default function Hero() {
       </div>
 
       <div className="relative mx-auto grid max-w-7xl gap-4 px-4 pb-3 pt-4 md:gap-8 md:px-6 md:pb-12 md:pt-12 lg:gap-9 lg:pb-14 lg:pt-14">
-        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }} className="relative z-10 min-w-0 max-w-2xl md:max-w-[54%]">
-          <motion.p variants={fadeUp} className="inline-flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan md:text-sm">
+        <div className="relative z-10 min-w-0 max-w-2xl md:max-w-[54%]">
+          <p className="inline-flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan md:text-sm">
             <span aria-hidden className="hero-gem size-2 rounded-full bg-cyan" />
             {h.kicker}
-          </motion.p>
-          <motion.h1 variants={fadeUp} className={`headline-metallic mt-2.5 max-w-2xl font-semibold tracking-[-0.04em] md:mt-4 ${headlineClass}`}>
+          </p>
+          <h1 className={`headline-metallic mt-2.5 max-w-2xl font-semibold tracking-[-0.04em] md:mt-4 ${headlineClass}`}>
             <Clauses text={h.headline} always />
-          </motion.h1>
-          <motion.p variants={fadeUp} className="mt-3 max-w-[58ch] text-base leading-[1.6] text-ondark md:mt-4 md:text-[1.0625rem]">
+          </h1>
+          <p className="mt-3 max-w-[58ch] text-base leading-[1.6] text-ondark md:mt-4 md:text-[1.0625rem]">
             <Clauses text={h.sub} />
-          </motion.p>
-          <motion.p variants={fadeUp} className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</motion.p>
+          </p>
+          <p className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</p>
           {/* Phones (Paul 2026-11-20): the Immersive Collection is the first thing to tap. A full-width button, dark with a gold edge and gold text, sits right under the headline block. */}
-          <motion.a
-            variants={fadeUp}
+          <a
             href="#showcase"
             className="mt-5 flex w-full items-center justify-between rounded-field border border-gold bg-ink px-5 py-3.5 text-base font-semibold text-gold shadow-[0_8px_22px_-12px_rgba(20,44,41,0.7)] transition-[transform,filter] hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink active:scale-[0.98] md:hidden"
           >
             <span>{h.ctaPrimary}</span>
             <ArrowUpRight size={20} weight="bold" aria-hidden="true" />
-          </motion.a>
-          <motion.ul variants={fadeUp} className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
+          </a>
+          <ul className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
             {h.credentials.map((c) => (
               <li key={c.value} className="whitespace-nowrap">
                 <span className="font-mono font-semibold text-cyan">{c.value}</span> {c.label}
               </li>
             ))}
-          </motion.ul>
-          <motion.div variants={fadeUp} className="mt-6 hidden flex-wrap items-center gap-3.5 md:flex">
+          </ul>
+          <div className="mt-6 hidden flex-wrap items-center gap-3.5 md:flex">
             <a
               href="#showcase"
               className="btn-primary-tech rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
@@ -108,12 +101,10 @@ export default function Hero() {
             >
               {h.ctaSecondary}
             </a>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
-        <motion.div
-          initial={{ y: 12, opacity: 0 }}
-          animate={{ y: 0, opacity: 1, transition: { duration: 0.45, ease: "easeOut" } }}
+        <div
           className="relative z-10 w-full"
           data-testid="hero-works"
         >
@@ -163,8 +154,9 @@ export default function Hero() {
             <a href="#ai-lab" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cyan rounded-full"><span className="block rounded-full border border-cyan/40 bg-cyan/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-cyan transition-colors group-hover:bg-cyan/25">{h.moreAiLab}</span></a>
             <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGarage}</span></a>
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-ondark md:hidden">{h.worksSwipe}</p>
           <p className="mt-3 text-xs leading-relaxed text-moss">{h.worksNote}</p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
