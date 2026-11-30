@@ -1343,7 +1343,7 @@ test("mobile yaw opens the TV wall from the plaque-fit window fov to at least 76
   for (const degrees of [0, 135, 180]) {
     const reading = await readFov(degrees);
     expect(reading.wide).toBe(true);
-    expect(reading.fov).toBeCloseTo(44, 2);
+    expect(reading.fov).toBeCloseTo(46, 2);
   }
   await page.evaluate(() => window.__room.setOrbitAngle(0));
   const desktopPlaque = await page.evaluate(() => window.__room.plaqueView());

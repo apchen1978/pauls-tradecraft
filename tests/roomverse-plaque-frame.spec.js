@@ -84,7 +84,7 @@ for (const lang of ["zh", "en"]) {
 }
 
 for (const lang of ["zh", "en"]) {
-  test(`${lang} desktop 1440 keeps the 44° frame and the whole plaque`, async ({ page }) => {
+  test(`${lang} desktop 1440 keeps the 46° frame and the whole plaque`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`${PAGE}?lang=${lang}&mood=family`);
@@ -95,7 +95,7 @@ for (const lang of ["zh", "en"]) {
         window.__room.setOrbitAngle(value);
         return window.__room.fov();
       }, degrees);
-      expect(reading, `${lang} ${degrees}`).toBeCloseTo(44, 2);
+      expect(reading, `${lang} ${degrees}`).toBeCloseTo(46, 2);
     }
     await page.evaluate(() => window.__room.setOrbitAngle(0));
     const fit = placed(await page.evaluate(() => window.__room.plaqueView()));
