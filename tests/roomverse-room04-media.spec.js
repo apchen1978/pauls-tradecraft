@@ -105,12 +105,13 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
       expect(response.headers()["content-type"]).toContain(mime);
       const bytes = (await response.body()).length;
       expect(bytes).toBeGreaterThan(0);
-      expect(bytes).toBeLessThanOrEqual(1_500_000);
+      expect(bytes).toBeLessThanOrEqual(2_000_000);
       total += bytes;
       await response.dispose();
     }
   }
-  expect(total).toBeLessThanOrEqual(6_000_000);
+  // Paul 2026-11-30: Room 04 may have more room for its music. One file up to 2 MB, the eight files up to 8 MB (they total about 4.1 MB today).
+  expect(total).toBeLessThanOrEqual(8_000_000);
 });
 
 // Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second. A side keeps its own number (files, cover, lines); only the order changes.
