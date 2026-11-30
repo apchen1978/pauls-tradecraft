@@ -32,6 +32,7 @@
 .datadesk-classes li { padding: 10px 14px; border-left: 2px solid var(--mint); border-radius: 0 8px 8px 0; background: rgba(158,224,193,.055); color: var(--body); line-height: 1.55; }
 .datadesk-classes strong { color: var(--bone); }
 .datadesk-closing { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+#datadesk-masking { scroll-margin-top: 72px; }
 .datadesk-closing-body p { margin: 4px 0; color: var(--body); line-height: 1.6; }
 .datadesk-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 0; }
 .datadesk-links a { color: var(--mint); text-underline-offset: 3px; }
