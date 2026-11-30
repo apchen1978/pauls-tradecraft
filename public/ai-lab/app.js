@@ -1,4 +1,4 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, TEXT, TIERS } from "./content.js";
+import { AGENTS, LINKS, NAV_CHAPTERS, TEXT, TIERS } from "./content.js?v=2";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js";
 import { LATEST, LATEST_TEXT } from "./latest.js";
@@ -813,11 +813,24 @@ function renderConsole(animate) {
 
 function renderFastRoute() {
   const x = t();
+  const enquiry = `/ai-lab/enquiry-demo/?lang=${state.lang}`;
+  $("question-route-title").textContent = x.fastRoute.questionTitle;
+  const destinations = ["#c2", "#c18", enquiry];
+  $("question-route-steps").replaceChildren(...destinations.map((href, index) => {
+    const item = el("li");
+    const link = el("a");
+    link.href = href;
+    const arrow = el("span", "fast-arrow", "→");
+    arrow.setAttribute("aria-hidden", "true");
+    link.append(el("span", "fast-label", x.fastRoute.questions[index]), arrow);
+    item.append(link);
+    return item;
+  }));
   $("fast-route-title").textContent = x.fastRoute.title;
   const steps = [
     { href: "#c2", mark: "02", label: x.c2.title },
     { href: "#c3", mark: "03", label: x.c3.title },
-    { href: `/ai-lab/enquiry-demo/?lang=${state.lang}`, mark: "", label: x.fastRoute.enquiry },
+    { href: enquiry, mark: "", label: x.fastRoute.enquiry },
     { href: "#c12", mark: "12", label: d().c12.title },
     { href: `/ai-lab/guide/?lang=${state.lang}`, mark: "", label: x.fastRoute.guide },
     { href: "#adopt", mark: "", label: ADOPTION[state.lang].title },

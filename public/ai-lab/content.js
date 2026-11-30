@@ -119,6 +119,12 @@ export const TEXT = {
     },
     fastRoute: {
       title: "我是負責人：15 分鐘版",
+      questionTitle: "你現在想解決哪一件事？",
+      questions: [
+        "第一次交辦 AI，從哪裡開始？",
+        "手上的工作資料，可以放進 AI 嗎？",
+        "AI 整理完詢價，誰來確認能不能承諾？",
+      ],
       guide: "負責人的 AI 入門：一頁指南",
       enquiry: "一封詢盤的旅程",
     },
@@ -235,6 +241,12 @@ export const TEXT = {
     },
     fastRoute: {
       title: "For decision-makers: the 15-minute route",
+      questionTitle: "What are you trying to work out?",
+      questions: [
+        "How do I delegate my first task to AI?",
+        "Can I share this work data with AI?",
+        "After AI summarizes an enquiry, who checks what we can promise?",
+      ],
       guide: "A decision-maker’s first page on AI",
       enquiry: "One enquiry, start to finish",
     },
