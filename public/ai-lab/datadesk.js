@@ -79,6 +79,17 @@ export const DATADESK = {
       "先改寫、再貼上：去掉名字、金額與編號，很多資料就降了一級。",
       "只下禁令，員工會偷偷用。給一條核准的路，比貼公告有用。",
     ],
+    handoff: {
+      title: "資料可以交給 AI，結論要怎麼交回來？",
+      intro: "想像一封詢價只寫了「下個月需要一批窗簾」。在核准的環境裡，可以請 AI 先做一張給同事接手的摘要。",
+      reveal: "看一張可接手的詢價摘要",
+      steps: [
+        ["已知", "來信提到窗簾，時間寫的是「下個月」。摘要保留原句，讓接手的人可以回查。"],
+        ["待確認", "數量、尺寸、到貨地點，以及「下個月」指的是出貨還是到貨。"],
+        ["由誰接手", "業務確認客戶需求，供應端查交期。兩邊都有依據後，再由負責人決定能承諾什麼。"],
+      ],
+      takeaway: "下次交辦時，可以多問一句：「如果換一位同事接手，他能看出哪些有依據、哪些還要查、下一步由誰負責嗎？」",
+    },
     closing: [
       "資料等級定好，工具怎麼換，都不必重寫規則。",
       "接下來，可以回頭看五步：從一件又痛又重複的事開始。",
@@ -164,6 +175,17 @@ export const DATADESK = {
       "Rewrite first, then paste: remove names, amounts and numbers, and much data drops a level.",
       "A ban alone sends people underground. Give them an approved path; it works better than a notice.",
     ],
+    handoff: {
+      title: "If AI can use the data, what should it hand back?",
+      intro: "Imagine an enquiry that says only, “We need a batch of curtains next month.” In an approved environment, ask AI for a short brief a colleague can pick up.",
+      reveal: "See a brief a colleague can pick up",
+      steps: [
+        ["Known", "The buyer asks for curtains and says “next month.” Keep the exact wording so the next reader can check it."],
+        ["To confirm", "Quantity, dimensions, delivery destination, and whether “next month” means shipment or arrival."],
+        ["Who takes it next", "Sales confirms the buyer’s needs and the supplier checks lead time. With evidence from both, the decision-maker can decide what to promise."],
+      ],
+      takeaway: "On your next task, ask: “Could a colleague tell what is supported, what still needs checking, and who owns the next step?”",
+    },
     closing: [
       "Once the classes are set, the tools can change without rewriting the rules.",
       "Next, go back to the five steps: start with one painful, repetitive task.",
@@ -218,13 +240,24 @@ function buildSection() {
   const principles = element("ul"); principles.id = "datadesk-principles";
   reveal.append(summary, classesTitle, classList, principlesTitle, principles);
 
+  const handoff = element("section", "datadesk-closing");
+  const handoffTitle = element("h3"); handoffTitle.id = "datadesk-handoff-title";
+  handoff.setAttribute("aria-labelledby", handoffTitle.id);
+  const handoffIntro = element("p", "sub");
+  const handoffExample = element("details", "access-reveal datadesk-reveal");
+  const handoffSummary = element("summary");
+  const handoffSteps = element("ul");
+  const handoffTakeaway = element("p", "sub");
+  handoffExample.append(handoffSummary, handoffSteps);
+  handoff.append(handoffTitle, handoffIntro, handoffExample, handoffTakeaway);
+
   const closing = element("section", "datadesk-closing");
   const closingBody = element("div", "datadesk-closing-body"); closingBody.id = "datadesk-closing-body";
   const links = element("p", "datadesk-links"); links.id = "datadesk-links";
   closing.append(closingBody, links);
 
-  section.append(number, title, opening, demo, desk, reveal, closing);
-  return { section, items, places, summary };
+  section.append(number, title, opening, demo, desk, reveal, handoff, closing);
+  return { section, items, places, summary, handoffTitle, handoffIntro, handoffSummary, handoffSteps, handoffTakeaway };
 }
 
 const built = typeof document === "undefined" ? null : buildSection();
@@ -289,6 +322,15 @@ function render() {
   $("datadesk-classes").replaceChildren(...x.classRows.map(([name, note]) => { const li = element("li", null, ""); li.append(element("strong", null, name), document.createTextNode(` · ${note}`)); return li; }));
   $("datadesk-principles-title").textContent = x.principlesTitle;
   $("datadesk-principles").replaceChildren(...x.principles.map((text) => element("li", null, text)));
+  built.handoffTitle.textContent = x.handoff.title;
+  built.handoffIntro.textContent = x.handoff.intro;
+  built.handoffSummary.textContent = x.handoff.reveal;
+  built.handoffSteps.replaceChildren(...x.handoff.steps.map(([label, text]) => {
+    const item = element("li");
+    item.append(element("strong", null, label), document.createTextNode(` · ${text}`));
+    return item;
+  }));
+  built.handoffTakeaway.textContent = x.handoff.takeaway;
   $("datadesk-closing-body").replaceChildren(...x.closing.map((text) => element("p", "sub", text)));
   const adopt = element("a", null, x.adoptLink); adopt.href = "#adopt";
   const access = element("a", null, x.accessLink); access.href = "#c13";
