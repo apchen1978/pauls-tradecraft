@@ -153,16 +153,125 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(adagioDef1.perBarOscs[26], "Adagio default bar 26 wraps to bar 0 osc count").toBe(adagioDef1.perBarOscs[0]);
   expect(adagioCls.perBarOscs[18], "Adagio classic bar 18 wraps to bar 0 osc count").toBe(adagioCls.perBarOscs[0]);
 
-  // 3. Tracks 1 (Afternoon Alley) and 2 (Bund at Night) match frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
-  for (const idx of [1, 2]) {
-    const defTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh", idx, 18);
-    const clsTrack = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", idx, 18);
-    expect(defTrack.perBarNotes, `cafe track ${idx} default matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
-    expect(clsTrack.perBarNotes, `cafe track ${idx} classic matches origin/main`).toEqual(MAIN_CAFE_BAR_NOTES[idx]);
-    expect({ n: defTrack.perBarNotes, o: defTrack.perBarOscs, b: defTrack.perBarBufs }, `cafe track ${idx} default equals classic`).toEqual({
-      n: clsTrack.perBarNotes, o: clsTrack.perBarOscs, b: clsTrack.perBarBufs,
-    });
+  // 3. Track 1 (Afternoon Alley) matches frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
+  const alleyDef = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 18);
+  const alleyCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 1, 18);
+  expect(alleyDef.perBarNotes, "cafe track 1 default matches origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
+  expect(alleyCls.perBarNotes, "cafe track 1 classic matches origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
+  expect({ n: alleyDef.perBarNotes, o: alleyDef.perBarOscs, b: alleyDef.perBarBufs }, "cafe track 1 default equals classic").toEqual({
+    n: alleyCls.perBarNotes, o: alleyCls.perBarOscs, b: alleyCls.perBarBufs,
+  });
+
+  // 4. Track 2 (Bund at Night, PR-K1a): ?take=classic matches frozen origin/main (b0311b7e) bar-by-bar;
+  // default is deterministic, adds warm bass (+4 oscs/bar) and muted-trumpet responses on bars 3,7,8,9,10,11,15,17.
+  const BUND_NIGHT_HORN_COUNTS = { 3: 2, 7: 3, 8: 2, 9: 2, 10: 2, 11: 3, 15: 2, 17: 1 };
+  const nightDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 19);
+  const nightDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 2, 19);
+  const nightCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 2, 19);
+  expect({ n: nightDef1.perBarNotes, o: nightDef1.perBarOscs, b: nightDef1.perBarBufs }, "Bund at Night default is deterministic").toEqual({
+    n: nightDef2.perBarNotes, o: nightDef2.perBarOscs, b: nightDef2.perBarBufs,
+  });
+  expect(nightCls.perBarNotes.slice(0, 18), "Bund at Night classic matches origin/main note counts").toEqual(MAIN_CAFE_BAR_NOTES[2]);
+  for (let bar = 0; bar < 18; bar += 1) {
+    const hornNotes = BUND_NIGHT_HORN_COUNTS[bar] ?? 0;
+    expect(nightDef1.perBarNotes[bar], `Bund at Night bar ${bar} note count (+${hornNotes} horn)`).toBe(MAIN_CAFE_BAR_NOTES[2][bar] + hornNotes);
+    expect(nightDef1.perBarOscs[bar] - nightCls.perBarOscs[bar], `Bund at Night bar ${bar} warm bass (+4) + horn oscs (+${hornNotes * 3})`).toBe(4 + hornNotes * 3);
   }
+  expect(nightDef1.perBarOscs[18], "Bund at Night bar 18 wraps to bar 0 osc count").toBe(nightDef1.perBarOscs[0]);
+});
+
+// Frozen per-bar baseline from origin/main (b0311b7e) for Bund at Night (cafe/sound.js TRACKS[2], 18 bars):
+// [notes, firstChordOffsetSec, firstChordGain, firstMelodyOffsetSec, firstMelodyGain]
+const MAIN_BUND_NIGHT_BARS = [
+  [16, 0, 0.256, 0.4548, 0.224],
+  [16, 0, 0.256, 0.8371, 0.224],
+  [16, 0, 0.256, 0.7677, 0.224],
+  [17, 0, 0.256, 0.6306, 0.224],
+  [16, 0, 0.256, 0.7235, 0.224],
+  [16, 0, 0.256, 0.628, 0.224],
+  [16, 0, 0.256, 0.4615, 0.224],
+  [16, 0, 0.256, 0.6393, 0.224],
+  [17, 0, 0.256, 0.5359, 0.224],
+  [17, 0, 0.256, 0.4949, 0.224],
+  [17, 0, 0.256, 0.5201, 0.224],
+  [17, 0, 0.256, 0.5961, 0.224],
+  [16, 0, 0.256, 0.7556, 0.224],
+  [17, 0, 0.256, 0.6209, 0.224],
+  [16, 0, 0.256, 0.4654, 0.224],
+  [16, 0, 0.256, 0.721, 0.224],
+  [17, 0, 0.256, 0, 0.24],
+  [17, 0, 0.256, 0, 0.24],
+];
+
+test("Bund at Night ?take=classic matches frozen origin/main (b0311b7e) per-bar chord and melody timing/gain to 4 decimals", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=zh&take=classic");
+  const bars = await page.evaluate(async () => {
+    const nativeSetTimeout = window.setTimeout;
+    const origSet = AudioParam.prototype.setValueAtTime;
+    const origStart = AudioScheduledSourceNode.prototype.start;
+    const firstSet = new WeakMap();
+    let pianoNotes = [];
+    let oscStarts = [];
+    let nextBarCb = null;
+
+    AudioParam.prototype.setValueAtTime = function (value, startTime) {
+      if (value > 0.01 && value < 2) {
+        const prev = firstSet.get(this);
+        if (!prev) firstSet.set(this, { value, time: startTime });
+        else if (prev.value === value && startTime > prev.time && !prev.recorded) {
+          prev.recorded = true;
+          pianoNotes.push({ time: prev.time, gain: value });
+        }
+      }
+      return origSet.call(this, value, startTime);
+    };
+    AudioScheduledSourceNode.prototype.start = function (when = 0, ...rest) {
+      if (this.constructor.name === "OscillatorNode") oscStarts.push(when);
+      return origStart.call(this, when, ...rest);
+    };
+    window.setTimeout = (fn, ms, ...args) => {
+      if (typeof fn === "function" && fn.name === "scheduleBar") { nextBarCb = fn; return 1; }
+      return nativeSetTimeout(fn, ms, ...args);
+    };
+
+    try {
+      const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto");
+      const engine = createRoomSound();
+      if (!engine.start(2, false, { vinyl: false })) throw new Error("cafe sound failed to start");
+      const deadline = Date.now() + 20000;
+      while (engine.state().bars === 0) {
+        if (Date.now() > deadline) throw new Error("timed out waiting for bar 0");
+        await new Promise((r) => nativeSetTimeout(r, 30));
+      }
+      const BAR_LEN = (4 * 60) / 66;
+      const t0Bar0 = oscStarts[0];
+      const summarize = (notesDelta, pNotes, t0Ref) => {
+        const c0 = pNotes[0], m0 = pNotes[10];
+        return [
+          notesDelta,
+          Number((c0.time - t0Ref).toFixed(4)) + 0,
+          Number(c0.gain.toFixed(4)) + 0,
+          Number((m0.time - t0Ref).toFixed(4)) + 0,
+          Number(m0.gain.toFixed(4)) + 0,
+        ];
+      };
+      const out = [summarize(engine.state().notes, pianoNotes, t0Bar0)];
+      for (let b = 1; b < 18; b += 1) {
+        pianoNotes = [];
+        const n0 = engine.state().notes;
+        const cb = nextBarCb; nextBarCb = null;
+        cb();
+        out.push(summarize(engine.state().notes - n0, pianoNotes, t0Bar0 + b * BAR_LEN));
+      }
+      engine.stop();
+      return out;
+    } finally {
+      AudioParam.prototype.setValueAtTime = origSet;
+      AudioScheduledSourceNode.prototype.start = origStart;
+      window.setTimeout = nativeSetTimeout;
+    }
+  });
+  expect(bars, "Bund at Night ?take=classic matches frozen origin/main timing & gain").toEqual(MAIN_BUND_NIGHT_BARS);
 });
 
 test("Adagio violin pad loads in background after click, never blocks bar 0, degrades cleanly on 503, and stays off for ?take=classic and tracks 1-3", async ({ page }) => {

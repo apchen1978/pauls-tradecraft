@@ -41,6 +41,17 @@ const BUND_NIGHT = [
   { chord: [48, 55, 59, 63, 67], bass: 36, melody: [72, 74, 75, 79, 83] },   // Cm(maj7)
   { chord: [43, 53, 59, 62, 68], bass: 43, melody: [71, 74, 77, 79, 80] },   // G7b9
 ];
+// Short muted-trumpet responses for Bund at Night (phrase tails 3/7/15, bridge 8-11, and final cadence 17); [beat, midi, beats]
+const BUND_NIGHT_HORN = {
+  3: [[2, 74, 0.9], [3, 71, 0.9]],
+  7: [[1.5, 77, 0.9], [2.5, 74, 0.7], [3.25, 71, 0.7]],
+  8: [[0.5, 72, 1.2], [2, 75, 1.6]],
+  9: [[1, 74, 1.2], [2.5, 71, 1.2]],
+  10: [[0.5, 72, 1.4], [2.5, 75, 1.2]],
+  11: [[1.5, 77, 0.8], [2.5, 74, 0.8], [3.5, 71, 0.6]],
+  15: [[2, 74, 0.9], [3, 71, 0.9]],
+  17: [[2.5, 72, 1.5]],
+};
 export const CAFE_ALLEY_BARS = 18; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
   { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
@@ -53,7 +64,7 @@ const TRACKS = [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
       copyBar(ALLEY[0], { ending: true, tune: [[0, 76, 1], [1.5, 77, 1], [2.5, 65, 1.5]] }), // Fmaj9: E, F, and the low F held
     ]) },
-  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: 18, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
+  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: 18, horn: true, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
     bars: pass(BUND_NIGHT, [BUND_NIGHT[1], BUND_NIGHT[3], BUND_NIGHT[0], BUND_NIGHT[3]], [
       copyBar(BUND_NIGHT[3], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]] }), // G7b9: B, D, F
       copyBar(BUND_NIGHT[0], { ending: true, tune: [[0, 75, 1], [1.5, 72, 1], [2.5, 60, 1.5]] }), // Cm6: Eb, C, and the low C held
@@ -158,9 +169,9 @@ export function createRoomSound() {
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
     src.connect(filter); filter.connect(g); g.connect(outFor(warm)); src.start(time); src.stop(time + decay + 0.12);
   };
-  const lead = (time, midi, gain, length, kind, polished = false, dyn = 1) => { // a clarinet-like reed (square and a little triangle, a soft low-pass, a late vibrato) or a muted-trumpet-like horn (a sawtooth whose filter opens on each note)
+  const lead = (time, midi, gain, length, kind, polished = false, dyn = 1, toRoom = false) => { // a clarinet-like reed (square and a little triangle, a soft low-pass, a late vibrato) or a muted-trumpet-like horn (a sawtooth whose filter opens on each note)
     const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter(), g = ctx.createGain(), vib = ctx.createOscillator(), vibDepth = ctx.createGain();
-    const trumpet = kind === "trumpet";
+    const trumpet = kind === "trumpet", dest = outFor(toRoom);
     osc.type = trumpet ? "sawtooth" : "square"; osc2.type = "triangle"; osc.frequency.value = hz(midi); osc2.frequency.value = hz(midi) * 2;
     vib.frequency.value = 5.6; vibDepth.gain.setValueAtTime(0, time); vibDepth.gain.linearRampToValueAtTime(hz(midi) * 0.004, time + Math.min(length, 0.25)); vib.connect(vibDepth); vibDepth.connect(osc.frequency);
     filter.type = "lowpass"; filter.Q.value = trumpet ? 2.2 : 0.7;
@@ -171,12 +182,12 @@ export function createRoomSound() {
     } else filter.frequency.value = 2300;
     const peak = gain * (trumpet ? 0.8 : 1);
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(peak, time + (trumpet ? 0.018 : 0.03)); g.gain.setValueAtTime(peak * 0.82, time + Math.max(0.04, length - 0.06)); g.gain.exponentialRampToValueAtTime(0.0001, time + length + 0.05);
-    const g2 = ctx.createGain(); g2.gain.value = 0.12; osc2.connect(g2); g2.connect(filter); osc.connect(filter); filter.connect(g); g.connect(master);
+    const g2 = ctx.createGain(); g2.gain.value = 0.12; osc2.connect(g2); g2.connect(filter); osc.connect(filter); filter.connect(g); g.connect(dest);
     if (polished) {
       const air = ctx.createBufferSource(), af = ctx.createBiquadFilter(), ag = ctx.createGain();
       air.buffer = brush.buffer ??= noiseBuffer(0.4, "noise"); af.type = "bandpass"; af.frequency.value = trumpet ? 3000 : 2500; af.Q.value = 1.0;
       ag.gain.setValueAtTime(0.0001, time); ag.gain.exponentialRampToValueAtTime(peak * 0.18, time + 0.008); ag.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-      air.connect(af); af.connect(ag); ag.connect(master); air.start(time); air.stop(time + 0.06);
+      air.connect(af); af.connect(ag); ag.connect(dest); air.start(time); air.stop(time + 0.06);
     }
     for (const o of [osc, osc2, vib]) { o.start(time); o.stop(time + length + 0.1); } noteCount += 1;
   };
@@ -187,7 +198,7 @@ export function createRoomSound() {
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
   const writeBar = () => {
-    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC;
+    const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC, horn = Boolean(track.horn) && !CLASSIC, room = warm || horn;
     const totalChoruses = track.bridge && !CLASSIC ? 6 : 4;
     const chorus = Math.floor(barIndex / track.bars.length) % totalChoruses; // 0 reed, 1 horn, 2 piano, 3 reed+horn; (48-bar default) 4 bridge, 5 finale
     const inBar = barIndex % track.bars.length;
@@ -204,15 +215,21 @@ export function createRoomSound() {
       if (track.kick) kick(t0, track.kick);
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
     } else {
-      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, warm)); // the strum, and a stab where the loop has one
-      for (const [at, shift, length] of track.bass) bass(t0 + at * beat, bar.bass + shift, beat * length, warm ? "warm" : false, barGain);
+      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
+      for (const [at, shift, length] of track.bass) bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * length, room ? "warm" : false, barGain);
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
-      for (const [at, level, swung] of track.brush) brush(t0 + at * beat + (swung ? track.swing * beat : 0), level * finaleBoost * barGain, polish || warm, warm);
+      for (const [at, level, swung] of track.brush) brush(Math.max(0, t0 + at * beat + (swung ? track.swing * beat : 0)), level * finaleBoost * barGain, polish || room, room);
     }
     if (warm && bar.pad && realStrings.ready()) bar.pad.forEach((midi, idx) => { // very light CC0 violin pad on Adagio bars 16-19 only; skips silently if not loaded
       const micro = Math.sin(barIndex * 4.3 + idx * 1.9) * 0.008;
       if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, 0.015, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
+    });
+    if (horn && BUND_NIGHT_HORN[inBar]) BUND_NIGHT_HORN[inBar].forEach(([at, midi, beats], idx) => { // smoky muted-trumpet echoes on Bund at Night phrase tails, bridge, and cadence
+      const micro = Math.sin(barIndex * 6.1 + idx * 2.7) * 0.006;
+      const dyn = 0.92 + 0.12 * Math.sin(barIndex * 2.9 + idx * 1.5);
+      const t = Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro);
+      lead(t, midi, 0.04 * dyn, beats * beat * 0.92, "trumpet", true, dyn, true);
     });
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
@@ -232,17 +249,17 @@ export function createRoomSound() {
       }
     });
     if (bar.ending && bar.tune) bar.tune.forEach(([at, note, beats], idx) => {
-      const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0;
-      const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1;
-      piano(Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro), note, 0.075 * dyn * barGain, beats * beat, track.filter, warm);
+      const micro = room ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0;
+      const dyn = room ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1;
+      piano(Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro), note, 0.075 * dyn * barGain, beats * beat, track.filter, room);
     }); // the cadence is written; it uses the same piano level as the sparse line
     else {
       let at = 0.5 + rnd() * 0.5, idx = 0; // a few sparse melody notes, in the gaps
       while ((track.sparse !== false || chorus === 2) && at < 3.7) {
         const note = bar.melody[Math.floor(rnd() * bar.melody.length)];
-        const micro = warm ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0; // deterministic +/-6 ms
-        const dyn = warm ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1; // deterministic +/-10%
-        piano(Math.max(0, t0 + at * beat + micro), note, 0.07 * dyn * barGain, beat * (1.6 + rnd()), track.filter, warm);
+        const micro = room ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0; // deterministic +/-6 ms
+        const dyn = room ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1; // deterministic +/-10%
+        piano(Math.max(0, t0 + at * beat + micro), note, 0.07 * dyn * barGain, beat * (1.6 + rnd()), track.filter, room);
         at += 0.9 + rnd() * 1.6; idx += 1;
       }
     }
