@@ -128,10 +128,14 @@ const ORGAN = { partials: [[1, 0.6, "sine", 1], [2, 0.35, "sine", 1], [3, 0.18, 
 const RHODES = { partials: [[1, 0.6, "sine", 1], [2, 0.26, "sine", 0.55], [3, 0.07, "sine", 0.2], [6, 0.035, "sine", 0.08]], attack: 0.012, lowpass: 3300, tremolo: 0.32, tremRate: 4.6 }; // a Rhodes-like electric piano: a round tone with a quickly fading bell partial and a slow tremolo
 const CELLO = { partials: [[1, 0.6, "sawtooth", 1], [1.005, 0.4, "sawtooth", 1]], lowpass: 650, attack: 0.3, vibrato: 8 };
 const STRING_LEAD = { partials: [[1, 0.6, "sawtooth", 1], [1.005, 0.4, "sawtooth", 1]], lowpass: 1300, attack: 0.25, vibrato: 9 };
+// Afternoon Ascending (TRACKS[1]) dedicated voices: never modify BASS or HORN shared with Series Night.
+const SUNNY_BASS = { partials: [[1, 1, "sine", 1], [2, 0.34, "triangle", 0.22], [3, 0.08, "sine", 0.14]], attack: 0.012, lowpass: 780 };
+const SUNNY_HORN = { partials: [[1, 0.58, "sawtooth", 1], [1.004, 0.42, "sawtooth", 1], [0.5, 0.08, "square", 1]], attack: 0.1, vibrato: 5 };
 
 function createNightMusic() { // the cinematic engine, for series night
-  let ritNext = 1, ctx = null, bus = null, master = null, hiss = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, trackIndex = 0, seed = 5, noise = null, swellNoise = null, reverbBuffer = null, playlist = false, onTrack = null, runId = 0;
+  let ritNext = 1, ctx = null, bus = null, master = null, hiss = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, trackIndex = 0, seed = 5, sseed = 31, noise = null, swellNoise = null, reverbBuffer = null, playlist = false, onTrack = null, runId = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time
+  const srnd = () => (sseed = (sseed * 16807) % 2147483647) / 2147483647; // independent seed for Afternoon Ascending voice details so rnd() never shifts
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000; // a human's small timing differences
   const vary = (gain) => gain * (0.88 + rnd() * 0.24); // and small loudness differences
   const panned = (node, position) => { if (!position || !ctx.createStereoPanner) return node; const panner = ctx.createStereoPanner(); panner.pan.value = position; node.connect(panner); return panner; };
@@ -170,6 +174,46 @@ function createNightMusic() { // the cinematic engine, for series night
       }
     }
     note(t, midi, STRINGS, gain, length, position);
+  };
+  const sunnyBass = (time, midi, gain, length) => { // Afternoon Ascending bass: faster-decaying upper harmonics + subtle woody pluck transient; preserves 3 rnd() calls of BASS
+    const t = Math.max(0, time);
+    if (CLASSIC) { note(t, midi, BASS, gain, length); return; }
+    rnd(); rnd(); rnd(); // preserve the 3 detune rnd() calls consumed by BASS
+    const out = ctx.createGain(), filter = ctx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = SUNNY_BASS.lowpass; filter.Q.value = 0.5;
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(gain, t + SUNNY_BASS.attack); out.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    for (const [ratio, level, wave, lasts] of SUNNY_BASS.partials) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = wave; osc.detune.value = (srnd() - 0.5) * 6; osc.frequency.value = hz(midi) * ratio;
+      g.gain.setValueAtTime(level, t); if (lasts < 1) g.gain.exponentialRampToValueAtTime(level * 0.002, t + length * lasts);
+      osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + length + 0.05);
+    }
+    const pluck = ctx.createBufferSource(), pluckBand = ctx.createBiquadFilter(), pluckGain = ctx.createGain();
+    pluck.buffer = noiseBuffer(); pluckBand.type = "bandpass"; pluckBand.frequency.value = 1100; pluckBand.Q.value = 1.2;
+    pluckGain.gain.setValueAtTime(0.0001, t); pluckGain.gain.exponentialRampToValueAtTime(gain * 0.14, t + 0.004); pluckGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
+    pluck.connect(pluckBand); pluckBand.connect(pluckGain); pluckGain.connect(bus); pluck.start(t); pluck.stop(t + 0.04);
+    out.connect(filter); filter.connect(bus); noteCount += 1;
+  };
+  const sunnyHorn = (time, midi, gain, length, position = 0) => { // Afternoon Ascending peak brass answer: dynamic lowpass bloom (650 -> 2100 -> 1450 Hz) & lighter sub-square; preserves 6 rnd() calls of HORN
+    const t = Math.max(0, time);
+    if (CLASSIC) { note(t, midi, HORN, gain, length, position); return; }
+    for (let k = 0; k < 6; k++) rnd(); // preserve the 3 detune + 3 vibrato rnd() calls consumed by HORN
+    const out = ctx.createGain(), filter = ctx.createBiquadFilter();
+    filter.type = "lowpass"; filter.Q.value = 0.65;
+    filter.frequency.setValueAtTime(650, t);
+    filter.frequency.exponentialRampToValueAtTime(2100, t + Math.min(0.12, length * 0.25));
+    filter.frequency.exponentialRampToValueAtTime(1450, t + Math.min(0.55, length * 0.7));
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(gain, t + SUNNY_HORN.attack); out.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    for (const [ratio, level, wave] of SUNNY_HORN.partials) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = wave; osc.detune.value = (srnd() - 0.5) * 8; osc.frequency.value = hz(midi) * ratio;
+      g.gain.setValueAtTime(level, t);
+      const lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 5.2 + srnd() * 0.6; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(SUNNY_HORN.vibrato, t + 0.3);
+      lfo.connect(depth); depth.connect(osc.detune); lfo.start(t); lfo.stop(t + length + 0.05);
+      osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + length + 0.05);
+    }
+    out.connect(filter); panned(filter, position).connect(bus); noteCount += 1;
   };
   const noiseBuffer = () => { // soft noise for the brushes and the ride
     if (!noise) { const length = Math.floor(ctx.sampleRate * 0.4); noise = ctx.createBuffer(1, length, ctx.sampleRate); const data = noise.getChannelData(0); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.6 + (rnd() * 2 - 1) * 0.4; data[i] = last; } }
@@ -266,8 +310,8 @@ function createNightMusic() { // the cinematic engine, for series night
             tick(t0 + at * beat + jitter(4), .022 * accent * level * drumGain, 6200, .065);
           }
         }
-        if (pos > 0) note(t0, bar.bass, BASS, .18 * level, beat * (ending ? 3.5 : 1.4));
-        if (!intro && !breath && !ending) note(t0 + 2.5 * beat, bar.bass + 12, BASS, .105 * level, beat * .9);
+        if (pos > 0) sunnyBass(t0, bar.bass, .18 * level, beat * (ending ? 3.5 : 1.4));
+        if (!intro && !breath && !ending) sunnyBass(t0 + 2.5 * beat, bar.bass + 12, .105 * level, beat * .9);
         if (peak || (build && pos % 2 === 1)) eight08(t0 + beat, .088 * level, bar.bass);
 
         // Strings enter at the climb. Brass answers the piano in the peak's open bars.
@@ -280,7 +324,8 @@ function createNightMusic() { // the cinematic engine, for series night
         if (peak && !bar.tune.length) {
           const voices = bar.chord.slice(1);
           voices.forEach((midi, voice) => {
-            note(t0 + (.7 + voice * .035) * beat, midi, HORN, .027 * level, beat * (2 - voice * .15), (voice - 1) * .32);
+            const stagger = CLASSIC ? voice * .035 * beat : voice * (0.015 + srnd() * 0.015);
+            sunnyHorn(t0 + .7 * beat + stagger, midi, .027 * level, beat * (2 - voice * .15), (voice - 1) * .32);
           });
         }
         if (pos === 24) tick(t0, .09 * level, 3200, 1.9);
@@ -328,7 +373,7 @@ function createNightMusic() { // the cinematic engine, for series night
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
         ctx ??= new AudioContextClass(); ctx.resume?.();
-        trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 5 + trackIndex * 17; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null;
+        trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 5 + trackIndex * 17; sseed = 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null;
         master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(0.8, ctx.currentTime + (options.fade ?? 1.5)); master.connect(ctx.destination);
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -20; compressor.knee.value = 12; compressor.ratio.value = 3; compressor.attack.value = 0.012; compressor.release.value = 0.28;
         bus = ctx.createGain();
