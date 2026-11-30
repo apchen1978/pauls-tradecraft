@@ -35,7 +35,7 @@ export const DATADESK = {
       { id: "quote", name: "某客戶的窗簾報價單（含客戶名與價格）", cls: "confidential", why: "價格與客戶往來屬於商業機密。", fix: "先把客戶名換成代號、金額改成區間，只貼要處理的部分。" },
       { id: "cost", name: "工廠底價與成本表", cls: "confidential", why: "底價與成本，是最不該外流的資料。", fix: "預設不貼；要分析時，只貼去掉數字的結構，或放在私有環境。" },
       { id: "contacts", name: "展覽收來的客戶名單（姓名、信箱、電話）", cls: "personal", why: "含有可以辨識個人的資料。", fix: "預設不貼；需要時改用代號版本，並先確認公司規定與當地規定。" },
-      { id: "masked", name: "把詢盤改成代號的練習版（客戶名換成 A 公司、金額換成區間）", cls: "internal", why: "已經去識別，風險降了一級。", fix: "這是「先改寫、再貼上」的示範：用公司帳號就夠。" },
+      { id: "masked", name: "只保留一般需求的詢盤練習版", cls: "internal", why: "這個練習版本已把客戶、價格與可辨認訂單的細節換成一般描述。", fix: "實際資料仍須按公司規則分類，並確認工具核准處理該類資料。" },
     ],
     // The place-specific line for each data class: status and sentence.
     matrix: {
@@ -76,9 +76,15 @@ export const DATADESK = {
     principles: [
       "規則依資料等級訂，不依工具訂。工具會換，等級不會。",
       "用公司帳號，不用個人帳號：離職能收回、有紀錄、有條款。",
-      "先改寫、再貼上：去掉名字、金額與編號，很多資料就降了一級。",
+      "先改寫，再分類：看看剩下的細節合在一起，會不會指向特定客戶或訂單。",
       "只下禁令，員工會偷偷用。給一條核准的路，比貼公告有用。",
     ],
+    masking: {
+      title: "拿掉客戶名，還猜得出是哪筆訂單嗎？",
+      prompt: "虛構例：「A 公司要一批深綠色防火窗簾，十一月送到港區新開幕的旅館。」如果是你，會先刪掉或改寫哪幾個細節？",
+      reveal: "看看哪些線索合在一起會露出答案",
+      answer: "特殊規格、交貨地點和時間合在一起，可能讓熟悉案子的同事認出訂單。若只想請 AI 整理待確認事項，可改成「旅宿客戶詢問有防火要求的窗簾，交貨時間待確認」。先確認剩下的內容能否辨認個案，再按公司規則決定能否分享。",
+    },
     handoff: {
       title: "資料可以交給 AI，結論要怎麼交回來？",
       intro: "想像一封詢價只寫了「下個月需要一批窗簾」。在核准的環境裡，可以請 AI 先做一張給同事接手的摘要。",
@@ -132,7 +138,7 @@ export const DATADESK = {
       { id: "quote", name: "A curtain quote for one customer (customer name and price)", cls: "confidential", why: "Prices and customer dealings are business secrets.", fix: "Replace the customer with a code and the amounts with ranges, and paste only the part you need." },
       { id: "cost", name: "Factory floor prices and a cost sheet", cls: "confidential", why: "Floor prices and costs are the last thing to leak.", fix: "Do not paste by default; to analyse, paste the structure without numbers, or use a private setup." },
       { id: "contacts", name: "A customer list collected at a trade fair (names, emails, phone numbers)", cls: "personal", why: "It contains data that identifies people.", fix: "Do not paste by default; if needed, use a coded version and check company and local rules first." },
-      { id: "masked", name: "A practice enquiry rewritten with codes (Company A, amounts as ranges)", cls: "internal", why: "It is already de-identified, so the risk drops a level.", fix: "This is \"rewrite first, then paste\": the company account is enough." },
+      { id: "masked", name: "A practice enquiry with only general requirements", cls: "internal", why: "This practice version replaces the customer, price and distinctive order details with general descriptions.", fix: "For real material, check your company’s data classification and whether the tool is approved for it." },
     ],
     matrix: {
       public: {
@@ -172,9 +178,15 @@ export const DATADESK = {
     principles: [
       "Rules follow the data class, not the tool. Tools change; classes do not.",
       "Use the company account, not a personal one: it can be recovered, it keeps a record, and it has terms.",
-      "Rewrite first, then paste: remove names, amounts and numbers, and much data drops a level.",
+      "Rewrite, then classify: check if the remaining details together point to a particular buyer or order.",
       "A ban alone sends people underground. Give them an approved path; it works better than a notice.",
     ],
+    masking: {
+      title: "With the buyer’s name removed, can you still recognize the order?",
+      prompt: "Fictional example: “Company A needs dark green fire-rated curtains delivered in November to the newly opened hotel near the port.” Which details would you remove or rewrite first?",
+      reveal: "See which clues give the order away",
+      answer: "A distinctive specification, delivery location and date can identify an order to a colleague who knows the business. If you only want AI to list open questions, try: “A hospitality buyer needs curtains with a fire-rating requirement. Delivery timing is unconfirmed.” Check whether the remaining detail still identifies the order, then apply your company’s rules before sharing.",
+    },
     handoff: {
       title: "If AI can use the data, what should it hand back?",
       intro: "Imagine an enquiry that says only, “We need a batch of curtains next month.” In an approved environment, ask AI for a short brief a colleague can pick up.",
@@ -240,6 +252,16 @@ function buildSection() {
   const principles = element("ul"); principles.id = "datadesk-principles";
   reveal.append(summary, classesTitle, classList, principlesTitle, principles);
 
+  const masking = element("section", "datadesk-closing");
+  const maskingTitle = element("h3"); maskingTitle.id = "datadesk-masking-title";
+  masking.setAttribute("aria-labelledby", maskingTitle.id);
+  const maskingPrompt = element("p", "sub");
+  const maskingExample = element("details", "access-reveal datadesk-reveal");
+  const maskingSummary = element("summary");
+  const maskingAnswer = element("p", "sub");
+  maskingExample.append(maskingSummary, maskingAnswer);
+  masking.append(maskingTitle, maskingPrompt, maskingExample);
+
   const handoff = element("section", "datadesk-closing");
   const handoffTitle = element("h3"); handoffTitle.id = "datadesk-handoff-title";
   handoff.setAttribute("aria-labelledby", handoffTitle.id);
@@ -256,8 +278,8 @@ function buildSection() {
   const links = element("p", "datadesk-links"); links.id = "datadesk-links";
   closing.append(closingBody, links);
 
-  section.append(number, title, opening, demo, desk, reveal, handoff, closing);
-  return { section, items, places, summary, handoffTitle, handoffIntro, handoffSummary, handoffSteps, handoffTakeaway };
+  section.append(number, title, opening, demo, desk, reveal, masking, handoff, closing);
+  return { section, items, places, summary, maskingTitle, maskingPrompt, maskingSummary, maskingAnswer, handoffTitle, handoffIntro, handoffSummary, handoffSteps, handoffTakeaway };
 }
 
 const built = typeof document === "undefined" ? null : buildSection();
@@ -322,6 +344,10 @@ function render() {
   $("datadesk-classes").replaceChildren(...x.classRows.map(([name, note]) => { const li = element("li", null, ""); li.append(element("strong", null, name), document.createTextNode(` · ${note}`)); return li; }));
   $("datadesk-principles-title").textContent = x.principlesTitle;
   $("datadesk-principles").replaceChildren(...x.principles.map((text) => element("li", null, text)));
+  built.maskingTitle.textContent = x.masking.title;
+  built.maskingPrompt.textContent = x.masking.prompt;
+  built.maskingSummary.textContent = x.masking.reveal;
+  built.maskingAnswer.textContent = x.masking.answer;
   built.handoffTitle.textContent = x.handoff.title;
   built.handoffIntro.textContent = x.handoff.intro;
   built.handoffSummary.textContent = x.handoff.reveal;
