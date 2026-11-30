@@ -43,7 +43,7 @@ const GROUPS = [
 
 // Brooklyn Windowsill lets the visitor pick the melody voice on its card (Paul 2026-11-27); ?lead= in the address still works.
 const musicTake = new URLSearchParams(location.search).get("take");
-let brooklynLead = ["orchestra", "sax", "guitar", "rhodes", "piano"].includes(new URLSearchParams(location.search).get("lead")) ? new URLSearchParams(location.search).get("lead") : (musicTake === "v2-rnb" ? "rhodes" : "orchestra");
+let brooklynLead = ["orchestra", "sax", "guitar", "rhodes", "piano"].includes(new URLSearchParams(location.search).get("lead")) ? new URLSearchParams(location.search).get("lead") : (["classic", "v1", "v2-hook", "v2-melody"].includes(musicTake) ? "orchestra" : "rhodes"); // the default and ?take=v2-rnb play the Rhodes; classic, v1, v2-hook and v2-melody keep the orchestral voice
 let audioUnlockContext = null;
 let intent = 0;
 let pendingId = null;

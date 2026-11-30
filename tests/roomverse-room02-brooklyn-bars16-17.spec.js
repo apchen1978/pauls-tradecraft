@@ -50,7 +50,7 @@ async function stepBrooklynBars(page, url, barCount = 19) {
 }
 
 test("Brooklyn Windowsill schedules LICKS, keys, pad, and bell on bars 16-17 while keeping ?take=classic untouched", async ({ page }) => {
-  const defaultRun = await stepBrooklynBars(page, "/music-lounge/?lang=zh", 19);
+  const defaultRun = await stepBrooklynBars(page, "/music-lounge/?lang=zh&take=v1", 19); // ?take=v1 is the version that was the default when this bug was fixed
   const classicRun = await stepBrooklynBars(page, "/music-lounge/?lang=zh&take=classic", 19);
 
   // Pre-fix dead-code counts on bars 16 and 17 were 25 (kick 2 + sub808 2 + snare 2 + bass 3 +

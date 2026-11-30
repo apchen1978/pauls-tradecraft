@@ -302,9 +302,9 @@ async function stepBrooklyn(page, url, barCount, side = 0) {
   }, { count: barCount, side });
 }
 
-test("Brooklyn Windowsill keeps default and ?take=classic identical to origin/main (f3968f17) while ?take=v2-rnb runs deterministically with Rhodes lead, fills, and low-end cleanup", async ({ page }) => {
-  // 1. Default and ?take=classic match frozen origin/main (f3968f17) bar-by-bar.
-  const defRes = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32);
+test("Brooklyn Windowsill keeps ?take=v1 (the former default) and ?take=classic identical to origin/main (f3968f17) while ?take=v2-rnb runs deterministically with Rhodes lead, fills, and low-end cleanup", async ({ page }) => {
+  // 1. ?take=v1 (the default until 2026-12-01) and ?take=classic match frozen origin/main (f3968f17) bar-by-bar.
+  const defRes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v1", 32);
   const clsRes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=classic", 32);
   expect(defRes.leadVoice, "default lead voice remains orchestra").toBe("orchestra");
   expect(defRes.bars, "default 32 bars match origin/main event-for-event").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
@@ -367,7 +367,7 @@ test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserve
   expect(sideAMelody.bars, "Side A under ?take=v2-melody is identical to Side A default").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
 
   // 2. Side B default, ?take=classic, ?take=v2-rnb, and ?take=v2-hook match frozen origin/main (060f3fe2).
-  const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32, 1);
+  const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v1", 32, 1);
   const sideBCls = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=classic", 32, 1);
   const sideBRnb = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-rnb", 32, 1);
   const sideBHook = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 32, 1);
@@ -390,4 +390,36 @@ test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserve
   expect(rain1.bars[17][3], "bar 17 spotlight Hook continues with lead").not.toBeNull();
   expect(rain1.bars[20], "bar 20 varied Hook differs from default").not.toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS[20]);
   expect(rain1.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(rain1.bars[0][0]);
+});
+
+// Paul 2026-12-01: the R&B production (v2-rnb) and the sung melody (v2-hook) become the default on side A, and the hand-written melody (v2-melody) the default on side B.
+test("Brooklyn Windowsill and Fire Escape Rain: the default is the full v2 take, ?take=v1 is the former default, and every part runs deterministically", async ({ page }) => {
+  // Side A: the new default is deterministic, plays the Rhodes, wraps cleanly, and is neither the former default nor either single change.
+  const a1 = await stepBrooklyn(page, "/music-lounge/?lang=zh", 33, 0);
+  const a2 = await stepBrooklyn(page, "/music-lounge/?lang=zh", 33, 0);
+  const aRnb = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-rnb", 32, 0);
+  const aHook = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 32, 0);
+  expect(a1.leadVoice, "the default plays the Rhodes (the v2-rnb voice)").toBe("rhodes");
+  expect(a1.bars, "the default is deterministic across 2 runs").toEqual(a2.bars);
+  expect(a1.bars.slice(0, 32), "the default is not the former default").not.toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
+  expect(a1.bars.slice(0, 32), "the default is not v2-rnb alone").not.toEqual(aRnb.bars);
+  expect(a1.bars.slice(0, 32), "the default is not v2-hook alone").not.toEqual(aHook.bars);
+  expect(a1.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(a1.bars[0][0]);
+  // The sung melody starts at bar 2, where the former default is silent. The default's lead is the Rhodes, a synth voice that the piano-note capture does not list,
+  // so the proof is the note count of the bar.
+  expect(MAIN_BROOKLYN_DEFAULT_BARS[2][3], "the former default has no melody note at bar 2").toBeNull();
+  expect(a1.bars[2][0], "bar 2 has more notes than the former default: the sung line has begun").toBeGreaterThan(MAIN_BROOKLYN_DEFAULT_BARS[2][0]);
+  // ?lead= still overrides the default voice.
+  const aSax = await stepBrooklyn(page, "/music-lounge/?lang=zh&lead=sax", 4, 0);
+  expect(aSax.leadVoice, "?lead=sax overrides the default voice").toBe("sax");
+  // Side B: the new default is exactly the ?take=v2-melody take (the R&B production does not touch side B).
+  const bDef = await stepBrooklyn(page, "/music-lounge/?lang=zh", 33, 1);
+  const bMel = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-melody", 33, 1);
+  expect(bDef.bars, "side B default equals ?take=v2-melody event-for-event").toEqual(bMel.bars);
+  expect(bDef.bars.slice(0, 32), "side B default is not the former default").not.toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
+  // The card follows: the Rhodes is selected by default, the orchestral voice under ?take=v1.
+  await page.goto("/music-lounge/?lang=zh");
+  await expect(page.locator('[data-track="brooklyn-windowsill"] select'), "the card selects the Rhodes by default").toHaveValue("rhodes");
+  await page.goto("/music-lounge/?lang=zh&take=v1");
+  await expect(page.locator('[data-track="brooklyn-windowsill"] select'), "the card selects the orchestral voice under ?take=v1").toHaveValue("orchestra");
 });

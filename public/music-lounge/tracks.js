@@ -106,8 +106,8 @@ export const TRACKS = [
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/music-lounge/covers/brooklyn-windowsill.webp?v=1",
-    mood: { zh: "窗臺上，R&B 的節拍與和弦，旋律只做點綴", en: "On the windowsill: an R&B beat and chords, with the melody as an ornament." },
-    made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音。旋律不是一條連續的線，而是短短的點綴與呼應，兩遍用不同的音並刻意慢半拍，主奏音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, and the bass glides to the next root every fourth bar. The melody is short ornaments and answers rather than a continuous line, with different notes on each pass played a little behind the beat, and the lead voice can be changed on the card. Two bars land on D, 32 bars in all." },
+    mood: { zh: "窗臺上，R&B 的節拍與和弦，一條會唱的旋律", en: "On the windowsill: an R&B beat and chords, with a melody that sings." },
+    made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音，小鼓略微落後拍點，並在第 7、15、23 小節末尾有簡短的過門。旋律寫成一條會唱的線：短前奏、主歌的問答、預副歌、一個兩小節的副歌 Hook（第二次略有變化）和全曲唯一的高點，主奏預設為電鋼琴，音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, the bass glides to the next root every fourth bar, the snare sits a little behind the beat, and short fills close bars 7, 15 and 23. The melody is written as a line that sings: a short intro, a call-and-response verse, a pre-chorus, a two-bar chorus hook (a little changed the second time) and one high point, with an electric piano as the default voice, which can be changed on the card. Two bars land on D, 32 bars in all." },
   },
   {
     id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-0-v1.webp",
@@ -122,7 +122,7 @@ export const TRACKS = [
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
     mood: { zh: "深夜，雨打在紐約的鐵窗上", en: "Late at night, rain strikes an iron window in New York." },
-    made: { zh: "68 BPM 的刷鼓與鋼琴走過 Fmaj9、Em7、Dm9、G13，16 小節再走一遍，最後兩小節落在 F，一共 32 小節。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "At 68 BPM, brushed drums and piano move through Fmaj9, Em7, Dm9 and G13. Those 16 bars play again, then two bars land on F, 32 bars in all. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
+    made: { zh: "68 BPM 的刷鼓與鋼琴走過 Fmaj9、Em7、Dm9、G13，一共 32 小節。旋律逐小節寫成：短前奏、主歌的問答、一次抽空換氣再爬升、兩遍 Hook 和全曲唯一的高音，最後落在 F。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "At 68 BPM, brushed drums and piano move through Fmaj9, Em7, Dm9 and G13, 32 bars in all. The melody is written bar by bar: a short intro, a call-and-response verse, a breath and a climb, two statements of the hook and one high note, landing on F. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
   },
   {
     id: "late-night-game", title: { zh: "夜戰", en: "Late-Night Game" }, rooms: ["Room 02"], engine: "game", index: 0, cover: "/music-lounge/covers/late-night-game.webp?v=2",

@@ -116,10 +116,15 @@ const TITLES = [{ zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, { zh: "
 // from a semitone below, the way a singer or a horn does (the old semitone grace note on the piano clashed with the chord and is gone).
 const TAKE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("take") : null;
 const CLASSIC = TAKE === "classic";
-const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" || TAKE === "v2-melody" ? TAKE : null);
-const RNB = VARIANT === "v2-rnb";
-const HOOK_V2 = VARIANT === "v2-hook";
-const MELODY_B_V2 = VARIANT === "v2-melody";
+// Since 2026-12-01 (Paul) the default is the full v2 take: on side A the R&B production (what ?take=v2-rnb played) together with the sung melody (?take=v2-hook), on side B the hand-written melody
+// (?take=v2-melody). ?take=v1 plays the version that was the default before, ?take=classic the first one, and ?take=v2-rnb, ?take=v2-hook and ?take=v2-melody still play one change at a time.
+const LEGACY = TAKE === "v1";
+const SINGLE = TAKE === "v2-rnb" || TAKE === "v2-hook" || TAKE === "v2-melody";
+const FULL = !CLASSIC && !LEGACY && !SINGLE;
+const VARIANT = CLASSIC || LEGACY ? null : (SINGLE ? TAKE : "v2");
+const RNB = FULL || VARIANT === "v2-rnb";
+const HOOK_V2 = FULL || VARIANT === "v2-hook";
+const MELODY_B_V2 = FULL || VARIANT === "v2-melody";
 let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
