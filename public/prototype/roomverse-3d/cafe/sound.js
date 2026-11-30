@@ -9,7 +9,8 @@
 // beat, a soft kick, swing brushes, and short Charleston piano stabs.
 import { createPiano } from "../piano.js?v=auto"; // a real piano (Salamander Grand Piano, CC BY 3.0, credited on the page): the synthesised keyboard sounded like MIDI
 import { createStrings } from "../strings.js?v=auto"; // VSCO 2 CE violin section (CC0): very light sustained pad on Adagio extension bars 16-19 only
-const realPiano = createPiano(), realStrings = createStrings(), PIANO_K = 3.2; // PIANO_K scales the old synth levels to the louder samples
+import { createHorn } from "../horn.js?v=auto"; // VSCO 2 CE Harmon muted trumpet (CC0): Bund at Night horn echoes only
+const realPiano = createPiano(), realStrings = createStrings(), realHorn = createHorn(), PIANO_K = 3.2, HORN_K = 4.2; // PIANO_K and HORN_K scale the old synth levels to the louder samples
 const CLASSIC = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "classic";
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK = 12; // playlist fallback: three times through a four-chord loop, used only when a track has no written length
 const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.soft != null ? { soft: bar.soft } : {}), ...(bar.pad ? { pad: bar.pad.slice() } : {}), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
@@ -255,7 +256,7 @@ export function createRoomSound() {
       const micro = Math.sin(barIndex * 6.1 + idx * 2.7) * 0.006;
       const dyn = 0.92 + 0.12 * Math.sin(barIndex * 2.9 + idx * 1.5);
       const t = Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro);
-      lead(t, midi, 0.04 * dyn * barGain, beats * beat * 0.92, "trumpet", true, dyn, true);
+      if (realHorn.play(ctx, outFor(true), t, midi, 0.04 * dyn * barGain * HORN_K, beats * beat * 0.92, dyn)) { noteCount += 1; } else { lead(t, midi, 0.04 * dyn * barGain, beats * beat * 0.92, "trumpet", true, dyn, true); }
     });
     if (track.lead && bar.tune && chorus !== 2) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = polish ? Math.sin(barIndex * 7.3 + idx * 2.1) * 0.004 : 0; // deterministic +/-4 ms phrasing micro-timing
@@ -296,6 +297,7 @@ export function createRoomSound() {
     if (playlist && barIndex >= (TRACKS[trackIndex].length || BARS_PER_TRACK)) {
       trackIndex = playOrder ? playOrder[(playOrder.indexOf(trackIndex) + 1) % playOrder.length] : (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
       if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx);
+      if (!CLASSIC && TRACKS[trackIndex].horn) realHorn.load(ctx);
       const changed = trackIndex;
       setTimeout(() => { if (playing) onTrack?.(changed); }, Math.max(0, (nextTime - ctx.currentTime) * 1000));
     }
@@ -341,6 +343,7 @@ export function createRoomSound() {
       ctx = new OfflineAudioContext(2, 1, sampleRate);
       if (!await realPiano.load(ctx)) throw new Error("Room 04 piano samples could not be loaded.");
       if (!CLASSIC && track.warm && !await realStrings.load(ctx)) throw new Error("Room 04 violin samples could not be loaded.");
+      if (!CLASSIC && track.horn && !await realHorn.load(ctx)) throw new Error("Room 04 horn samples could not be loaded.");
       const buffer = ctx.createBuffer(2, frames, sampleRate);
       trackIndex = index;
       seed = 7 + index * 31;
@@ -376,6 +379,7 @@ export function createRoomSound() {
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
         trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 7 + trackIndex * 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null; tempo = options.bpm ?? 0; playOrder = options.order ?? null; // options.order: the sides in the order they follow one another (Room 04 plays Bund Swing second); without it the pieces follow their own numbers
         if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx); // background-load CC0 violin samples for Adagio/Morning Light only; never blocks bar 0
+        if (!CLASSIC && TRACKS[trackIndex].horn) realHorn.load(ctx); // background-load CC0 muted-trumpet samples for Bund at Night only; never blocks bar 0
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId; realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         if (rain) startRain();
         return true;
