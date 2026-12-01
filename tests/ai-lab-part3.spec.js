@@ -124,9 +124,9 @@ for (const lang of ["zh", "en"]) {
     // chapter 20 points the first step at the existing five steps
     await expect(page.locator("#c20 .p3-start a")).toHaveAttribute("href", "#adopt");
 
-    // chapter 21: four classes, four rules, one masking example, a link to the detailed desk
-    await expect(page.locator("#p3-data .p3-classes li")).toHaveCount(4);
-    await expect(page.locator("#p3-data .p3-principles li")).toHaveCount(4);
+    // chapter 21: five classes, five rules, one masking example, a link to the detailed desk
+    await expect(page.locator("#p3-data .p3-classes li")).toHaveCount(5);
+    await expect(page.locator("#p3-data .p3-principles li")).toHaveCount(5);
     await expect(page.locator("#p3-data details summary")).toHaveText(copy.c21.maskTitle);
     await expect(page.locator("#p3-data .p3-inline-link")).toHaveAttribute("href", "#c18");
 
