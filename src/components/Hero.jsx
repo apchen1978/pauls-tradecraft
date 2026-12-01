@@ -132,7 +132,7 @@ export default function Hero() {
                             height="400"
                             alt=""
                             decoding="async"
-                            className="aspect-[2/1] w-full object-cover object-top brightness-[0.92] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-100"
+                            className="aspect-[9/4] w-full object-cover object-top brightness-[0.92] md:aspect-[2/1] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-100"
                           />
                           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0E131F]/80 to-transparent" />
                         </div>
@@ -154,7 +154,10 @@ export default function Hero() {
             <a href="#ai-lab" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cyan rounded-full"><span className="block rounded-full border border-cyan/40 bg-cyan/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-cyan transition-colors group-hover:bg-cyan/25">{h.moreAiLab}</span></a>
             <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGarage}</span></a>
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-ondark md:hidden">{h.worksSwipe}</p>
+          {/* The swipe hint is a small pill on the first card's corner, so it costs no height (the first screen has a budget);
+              the full sentence stays for screen readers. */}
+          <p aria-hidden="true" className="pointer-events-none absolute right-1 top-[3.4rem] rounded-full border border-white/25 bg-[#07090E]/85 px-2.5 py-1 text-[11px] font-medium leading-none text-cyan backdrop-blur-sm md:hidden">{h.worksSwipeShort} ›</p>
+          <p className="sr-only md:hidden">{h.worksSwipe}</p>
           <p className="mt-3 text-xs leading-relaxed text-moss">{h.worksNote}</p>
         </div>
       </div>
