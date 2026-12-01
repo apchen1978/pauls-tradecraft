@@ -7,8 +7,8 @@ const ROOM_TITLE = "Room 04｜Shanghai, Slowly";
 const COPY = {
   zh: {
     title: ROOM_TITLE, subtitle: "上海·慢板",
-    lead: "上海街角的紅磚咖啡廳，午後的光斜斜落在磚牆和橡木吧台上，窗邊的位子留給你。拖曳轉頭，點點黑板、機器人、唱片機和冰滴塔，再換個時段，看光怎麼變。",
-    note: "這是想像的房間，不是實際店面。封面和窗外的新天地街景，是 Paul 與 AI 一起畫的概念畫。",
+    lead: "上海街角的紅磚慢板咖啡館，窗邊光影與橡木吧台靜候入座。拖曳環顧空間，輕點黑板、唱機與冰滴塔，隨不同時段感受光線流轉。",
+    note: "概念空間習作｜非實際營業店面。封面與窗外新天地街景皆為 Paul 與 AI 協作繪製之氛圍概念畫。",
     otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", lang: "EN", languageLabel: "切換為英文",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁",
     fullScreen: "全螢幕", exitFullScreen: "退出", portal: "傳送門", viewsLabel: "選擇視角",

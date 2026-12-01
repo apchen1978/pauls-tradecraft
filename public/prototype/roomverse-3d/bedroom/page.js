@@ -4,9 +4,9 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "Room 02｜Brooklyn Studio",
-    lead: "ROOMVERSE 像 universe 一樣，不會只有一個房間。第一間是客廳，這是第二間：一個人住的套房，睡覺、工作、打電動、窩沙發，各有各的角落。選一個感覺，拖一下或按按鈕轉頭看。",
+    lead: "布魯克林的一人公寓——工作、閱讀、夜戲與小憩各有安放之處。切換六種光影時序，拖曳或點擊視角，細看城市在窗外緩慢轉場。",
     enter: "進來房間待一會", size: "六種感覺：專注工作日、週末宅在家、傍晚金色時光、深夜遊戲、週日賴床、追劇夜", loading: "房間準備中…", failed: "這台裝置打不開 3D。",
-    note: "這是 ROOMVERSE 的第二個房間：一間在紐約租的套房，一件一件搬進來。下方可以換主牆、地毯、窗飾、寢具和海報，也可以按「隨機搭一間」。窗外景色和海報是插畫示意（人機協作完成），不是真實地點。不是真實商品，實際顏色與質感仍要看樣品和現場光線。",
+    note: "插畫示意｜人機協作空間習作。下方可自由替換主牆、織品、窗飾與掛畫，或一鍵隨機重組；窗景與海報皆為概念創作，非實際地點或商品。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", home: "← 其他房間", lang: "EN", portal: "看看其他房間", portalHint: "選一間繼續逛。", robotLine: "我是這間套房的小幫手。想去哪裡看看？", doorHint: "這扇門通往其他房間，想去哪一間？", fullScreen: "全螢幕", exitFullScreen: "退出", shuffle: "隨機搭一間", moodsLabel: "選一個感覺", swapsLabel: "換什麼", viewsLabel: "看哪裡", views: { work: "書桌與窗邊", tv: "電視牆", bed: "床邊", sofa: "沙發區", center: "站到房間中間", record: "看唱片機" },
     swaps: {
       posters: ["電視上方海報", { A: "運動", B: "幾何", C: "太空" }],

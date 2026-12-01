@@ -3,8 +3,8 @@ import { start, ROOM_TITLE } from "./kitchen.js?v=auto";
 const COPY = {
   zh: {
     title: ROOM_TITLE,
-    lead: "灣區中世紀現代風的開放廚房與餐區。拖曳畫面，從室內看看木樑、玻璃門與小院。",
-    note: "這是一間受灣區 Eichler 住宅語彙啟發的想像房間，不是實際住宅或施工圖。",
+    lead: "致敬灣區中世紀現代主義的開放餐廚。拖曳視角，看斜陽穿過落地玻璃門，在木樑、中島與庭園之間流轉。",
+    note: "建築語彙習作｜靈感源自舊金山灣區 Eichler 中世紀現代住宅，屬概念空間創作，非實際建案或施工圖。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", robotLabel: "廚房小機器人：點我看要去哪個房間", robotLine: "我是廚房的小幫手。想去哪個房間？", doorLabel: "房間的門：點一下打開", doorLine: "這扇門通到其他房間。想去哪一間？", robotChoose: "看看其他房間", languageLabel: "切換語言", roomLabel: "Room 03 3D 房間", settingsLabel: "Room 03 設定",
     full: "全螢幕", exit: "退出", lang: "EN", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。",
     center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
