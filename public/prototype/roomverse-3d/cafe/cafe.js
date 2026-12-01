@@ -2840,7 +2840,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     boxPart("oak", 0.07, 0.47, 2.2, bx + 0.23, 0.615, bz, 0.025);
     const addCushion = (width, height, depth, x, y, z, sag, tone) => {
       part("loungeSeat", colorize(cushionGeometry(width, height, depth, sag).translate(x, y, z), tone));
-      detail(cushionWeltGeometry(width, depth, y + 0.003, x, z, 0.0038), 0xb88a68);
+      detail(cushionWeltGeometry(width, depth, y + 0.003, x, z, 0.0038), 0x8f6758);
     };
     [
       [-0.700, 0.590, 0.108, 0.566, 0.010, 0xe5d9cd],
