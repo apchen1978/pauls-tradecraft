@@ -5,6 +5,13 @@ import { openGarageThenScroll } from "../sectionLinks.js";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
 
+// On the homepage a hash scrolls in place. Anywhere else, the same item returns home.
+function sectionHref(hash) {
+  const path = window.location.pathname;
+  const onHome = path === "/" || path === "/index.html";
+  return onHome ? hash : `/${hash}`;
+}
+
 export default function Nav() {
   const { lang, t, toggle } = useLang();
   const [open, setOpen] = useState(false);
@@ -20,6 +27,8 @@ export default function Nav() {
   }, [open]);
 
   const links = [
+    // Right after the brand (home). Compact, so the two existing pills still lead the bar.
+    { href: sectionHref("#selected-works"), label: t.nav.selectedWorks, tier: "selected" },
     // The three main destinations lead the desktop navigation.
     { href: "#showcase", label: t.nav.showcase, tier: "featured" },
     { href: "#works", label: t.nav.works, tier: "major" },
@@ -35,14 +44,15 @@ export default function Nav() {
   // Decluttered executive nav: top 2 destinations keep subtle Cyan/Amber glass pills;
   // secondary destinations use clean borderless links with hover glass reveal.
   const TIER_DESKTOP = {
-    featured: "rounded-full border border-amber/45 bg-amber/12 px-3 py-1.5 font-semibold text-gold decoration-transparent transition-all hover:bg-amber/22 hover:border-gold focus-visible:brightness-110 xl:px-3.5",
-    major: "rounded-full border border-cyan/45 bg-cyan/12 px-3 py-1.5 font-semibold text-cyan decoration-transparent transition-all hover:bg-cyan/22 hover:border-cyan focus-visible:brightness-110 xl:px-3.5",
-    lab: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
-    garage: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
-    method: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
-    notes: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
-    about: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
-    english: "rounded-full border border-teal-300/35 bg-teal-300/10 px-2.5 py-1.5 font-medium text-teal-200 decoration-transparent transition-all hover:border-teal-200 hover:bg-teal-300/20 xl:px-3",
+    featured: "rounded-full border border-amber/45 bg-amber/12 px-2.5 py-1.5 font-semibold text-gold decoration-transparent transition-all hover:bg-amber/22 hover:border-gold focus-visible:brightness-110",
+    major: "rounded-full border border-cyan/45 bg-cyan/12 px-2.5 py-1.5 font-semibold text-cyan decoration-transparent transition-all hover:bg-cyan/22 hover:border-cyan focus-visible:brightness-110",
+    lab: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    garage: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    method: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    notes: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    about: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    english: "rounded-full border border-teal-300/35 bg-teal-300/10 px-2 py-1.5 font-medium text-teal-200 decoration-transparent transition-all hover:border-teal-200 hover:bg-teal-300/20",
+    selected: "rounded-full border border-transparent px-2 py-1.5 font-medium text-bone decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-gold",
   };
   const TIER_MENU = {
     featured: "border border-amber/50 bg-amber/15 font-semibold text-gold hover:bg-amber/25",
@@ -53,6 +63,7 @@ export default function Nav() {
     notes: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
     about: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
     english: "border border-teal-300/40 bg-teal-300/10 text-teal-200 hover:bg-teal-300/20",
+    selected: "border border-white/20 bg-white/[0.06] font-semibold text-bone hover:bg-white/[0.1]",
   };
   const followSectionLink = (href) => {
     if (href === "#garage") openGarageThenScroll();
@@ -67,7 +78,7 @@ export default function Nav() {
           <span className="hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline xl:hidden">{t.brandNote}</span>
         </a>
 
-        <div className="hidden items-center gap-2 text-[13px] font-medium text-ondark xl:flex">
+        <div className="hidden items-center gap-1 text-[12.5px] font-medium text-ondark xl:flex">
           {links.map((l) => (
             <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
               {l.label}
