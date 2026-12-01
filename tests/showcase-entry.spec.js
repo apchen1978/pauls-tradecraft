@@ -37,7 +37,7 @@ for (const width of [390, 768, 1440]) {
         if (destination === "well-said") {
           // An outside work: its cover leaves the site, so it opens in a new tab with a safe rel.
           const outside = card.locator("a:has(img)");
-          await expect(outside).toHaveAttribute("href", /^https:\/\/apchen1978\.github\.io\/toeic-950-challenge\//);
+          await expect(outside).toHaveAttribute("href", /^https:\/\/apchen1978\.github\.io\/well-said\//);
           await expect(outside).toHaveAttribute("rel", /noopener/);
           continue;
         }

@@ -3,6 +3,8 @@ import { List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { openGarageThenScroll } from "../sectionLinks.js";
 
+const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
+
 export default function Nav() {
   const { lang, t, toggle } = useLang();
   const [open, setOpen] = useState(false);
@@ -25,6 +27,8 @@ export default function Nav() {
     { href: "#garage", label: t.nav.garage, tier: "garage" },
     { href: "#capabilities", label: t.nav.services, tier: "method" },
     { href: "#trade-notes", label: t.nav.notes, tier: "notes" },
+    // English sits next to the trade part; it opens the Well Said practice site.
+    { href: ENGLISH_URL, label: t.nav.english, tier: "english", external: true },
     { href: "#about", label: t.nav.about, tier: "about" },
   ];
 
@@ -38,6 +42,7 @@ export default function Nav() {
     method: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
     notes: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
     about: "rounded-full border border-transparent px-2.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone xl:px-3",
+    english: "rounded-full border border-teal-300/35 bg-teal-300/10 px-2.5 py-1.5 font-medium text-teal-200 decoration-transparent transition-all hover:border-teal-200 hover:bg-teal-300/20 xl:px-3",
   };
   const TIER_MENU = {
     featured: "border border-amber/50 bg-amber/15 font-semibold text-gold hover:bg-amber/25",
@@ -47,6 +52,7 @@ export default function Nav() {
     method: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
     notes: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
     about: "border border-white/15 bg-white/[0.03] text-ondark hover:bg-white/[0.08]",
+    english: "border border-teal-300/40 bg-teal-300/10 text-teal-200 hover:bg-teal-300/20",
   };
   const followSectionLink = (href) => {
     if (href === "#garage") openGarageThenScroll();
@@ -63,7 +69,7 @@ export default function Nav() {
 
         <div className="hidden items-center gap-2 text-[13px] font-medium text-ondark xl:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
+            <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
               {l.label}
             </a>
           ))}
@@ -102,6 +108,7 @@ export default function Nav() {
               <a
                 key={l.href}
                 href={l.href}
+                {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
                 onClick={() => followSectionLink(l.href)}
                 className={`rounded-field px-3 py-2.5 text-sm font-medium transition-colors ${l.tier ? TIER_MENU[l.tier] : "text-ondark hover:bg-bone/10 hover:text-bone"}`}
               >
