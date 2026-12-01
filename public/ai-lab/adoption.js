@@ -362,6 +362,141 @@ export const PART_THREE = {
 };
 
 const LEAD_URL = "https://apchen1978.github.io/overseas-lead-discovery-demo/";
+const P3_UI = {
+  zh: {
+    jump: ["個人與公司", "階段與沙盤", "記憶與飛輪", "風險與下一步"],
+    jumpLabel: "本篇章節快捷",
+    replay: "▶ 重播星圖",
+    scopeHint: "點一個區塊，看它代表什麼。",
+    scopeGuide: {
+      in: ["這一篇就是為這個位置寫的：一般性的中小型企業。往下讀就好。", "", ""],
+      top: ["業務高度機密（專利、配方）要有自己的做法。資料能不能放，先看資料台。", "看第 18 章資料台", "#c18"],
+      right: ["大型企業通常有專職 IT 與治理要求，要照公司自己的流程。可以先看第二部的導入入口。", "看第二部導入入口", "#adopt"],
+    },
+    simStart: "▶ 模擬一筆案子流過去", simStop: "■ 停止",
+    simIdle: "按下按鈕，看一筆案子怎麼從頭走到尾。",
+    simA: "各做各的：案子傳給下一個人。",
+    simStuck: "卡住了：交接時，資訊要重講一遍。",
+    simB: "串起來：資料跟著案子往下走。",
+    simGate: "人確認 ✓：這裡由人看過才放行。",
+    simDone: "走完了。各做各的，每次交接都卡一下；串起來，只在兩個關卡讓人確認。",
+    wheelHint: "點一個步驟看說明；再點一次取消固定。",
+    wheelDetail: [
+      "每個人先在自己的工作裡用起來，累積第一批真實的使用經驗。",
+      "好用的做法寫回知識庫，下一個人不用從頭摸索。",
+      "知識庫越完整，AI 助手越了解公司的產品、流程和說話方式。",
+      "常常重複的事情，慢慢變成內部的小工具。",
+      "內部穩了，再考慮把一部分做成對客戶的服務介面。",
+      "每一輪都留下更多上下文，下一輪的起點就更高。",
+    ],
+  },
+  en: {
+    jump: ["Person to company", "Stages and sandbox", "Memory and flywheel", "Risks and next step"],
+    jumpLabel: "Shortcuts to the chapters of this part",
+    replay: "▶ Replay the star map",
+    scopeHint: "Tap a zone to see what it means.",
+    scopeGuide: {
+      in: ["This part is written for this spot: ordinary small and mid-sized businesses. Just keep reading.", "", ""],
+      top: ["Highly confidential work (patents, formulas) needs its own way. To decide what data can go in, start with the data desk.", "Open chapter 18, the data desk", "#c18"],
+      right: ["Large firms usually have dedicated IT and governance rules, so follow the company's own process. Start with the entry point in Part II.", "Open the Part II entry", "#adopt"],
+    },
+    simStart: "▶ Simulate one case flowing through", simStop: "■ Stop",
+    simIdle: "Press the button to watch one case go from start to finish.",
+    simA: "Working separately: the case is passed to the next person.",
+    simStuck: "Stuck: at the hand-off, the information has to be explained again.",
+    simB: "Linked up: the data travels with the case.",
+    simGate: "Person confirms ✓: a human looks before it moves on.",
+    simDone: "Done. Separately, every hand-off stalls; linked up, it stops only at two gates for a person to confirm.",
+    wheelHint: "Tap a step to read about it; tap again to unpin.",
+    wheelDetail: [
+      "Everyone starts using it in their own work and builds the first real experience.",
+      "What works is written back to the knowledge base, so the next person does not start from zero.",
+      "The fuller the knowledge base, the better the AI assistant knows the company's products, process and voice.",
+      "Things done again and again slowly become small internal tools.",
+      "Once the inside is steady, consider turning part of it into a service front for customers.",
+      "Each round leaves more context behind, so the next round starts higher.",
+    ],
+  },
+};
+const reduced = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sim = { timers: [], running: false };
+function later(fn, ms) { sim.timers.push(setTimeout(fn, ms)); }
+function clearSim() { sim.timers.forEach(clearTimeout); sim.timers = []; sim.running = false; }
+function resetSim(root) { root.querySelectorAll(".is-active, .is-stuck, .is-checked").forEach((n) => n.classList.remove("is-active", "is-stuck", "is-checked")); }
+function simSteps(root, ui) {
+  const a = [...root.querySelectorAll(".p3-chain-a .p3-node")];
+  const b = [...root.querySelectorAll(".p3-chain-b .p3-node")];
+  const gates = [...root.querySelectorAll(".p3-chain-b .p3-gate")];
+  const steps = [];
+  a.forEach((node, i) => {
+    const stuck = i === 2 || i === 4;
+    steps.push([() => { a.forEach((n) => n.classList.remove("is-active")); node.classList.add(stuck ? "is-stuck" : "is-active"); }, stuck ? ui.simStuck : ui.simA, stuck ? "warn" : ""]);
+  });
+  const seq = [b[0], b[1], gates[0], b[2], b[3], gates[1], b[4], b[5]];
+  seq.forEach((el, k) => {
+    const gate = el.classList.contains("p3-gate");
+    const last = k === seq.length - 1;
+    steps.push([() => {
+      a.forEach((n) => n.classList.remove("is-active"));
+      if (gate) el.classList.add("is-checked");
+      else { b.forEach((n) => n.classList.remove("is-active")); el.classList.add("is-active"); }
+    }, last ? ui.simDone : gate ? ui.simGate : ui.simB, gate ? "warn" : ""]);
+  });
+  return steps;
+}
+function startSim(root, btn, status, ui) {
+  clearSim(); resetSim(root);
+  const steps = simSteps(root, ui);
+  const apply = (s) => { s[0](); status.textContent = s[1]; status.dataset.tone = s[2]; };
+  if (reduced()) { steps.forEach(apply); status.textContent = ui.simDone; status.dataset.tone = ""; return; }
+  sim.running = true; btn.textContent = ui.simStop;
+  steps.forEach((s, k) => later(() => { apply(s); if (k === steps.length - 1) later(() => { sim.running = false; btn.textContent = ui.simStart; }, 900); }, k * 750));
+}
+function stopSim(root, btn, status, ui) { clearSim(); resetSim(root); btn.textContent = ui.simStart; status.textContent = ui.simIdle; status.dataset.tone = ""; }
+
+let wheelTimer = 0, wheelObs = null;
+function clearWheel() { clearInterval(wheelTimer); wheelTimer = 0; if (wheelObs) { wheelObs.disconnect(); wheelObs = null; } }
+function setupWheel(ring, detail, ui, c) {
+  const items = [...ring.children];
+  let cur = -1, pinned = -1, visible = !("IntersectionObserver" in window), hold = false;
+  const show = (i) => {
+    cur = i;
+    items.forEach((li, k) => { li.classList.toggle("is-active", k === i); li.setAttribute("aria-pressed", String(k === pinned)); });
+    detail.setAttribute("aria-live", pinned >= 0 ? "polite" : "off");
+    detail.replaceChildren();
+    if (i < 0) { detail.textContent = ui.wheelHint; return; }
+    add(detail, h("strong", null, (i + 1) + " · " + c.wheel[i]), document.createTextNode(" " + ui.wheelDetail[i]));
+  };
+  items.forEach((li, i) => {
+    li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-pressed", "false");
+    const toggle = () => { pinned = pinned === i ? -1 : i; show(i); };
+    li.addEventListener("click", toggle);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+  ring.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
+  ring.addEventListener("pointerleave", () => { hold = false; });
+  ring.addEventListener("focusin", () => { hold = true; });
+  ring.addEventListener("focusout", () => { hold = false; });
+  show(-1);
+  if (reduced()) return;
+  if ("IntersectionObserver" in window) { wheelObs = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }); wheelObs.observe(ring); }
+  wheelTimer = setInterval(() => { if (visible && !hold && pinned < 0) show((cur + 1) % items.length); }, 2800);
+}
+
+let revealObs = null;
+function applyReveal() {
+  if (revealObs) revealObs.disconnect();
+  if (reduced() || !("IntersectionObserver" in window)) return;
+  revealObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); revealObs.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".p3 .p3-body > .sub, .p3 .p3-card, .p3 .p3-lever, .p3 .p3-step, .p3 .p3-stage-panel").forEach((el) => { el.classList.add("p3-reveal-el"); revealObs.observe(el); });
+}
+function sweepArt() {
+  const stage = document.getElementById("p3-art-stage");
+  if (!stage || reduced()) return;
+  stage.classList.remove("is-sweeping"); void stage.offsetWidth; stage.classList.add("is-sweeping");
+}
+let scopePick = "";
+
 const CHAIN = ["purchasing", "data", "catalog", "design", "sales", "service"];
 
 const $ = (id) => document.getElementById(id);
@@ -403,8 +538,16 @@ function build() {
   const artImg = document.createElement("img");
   artImg.id = "p3-art-img"; artImg.src = "/ai-lab/adoption-art.svg"; artImg.width = 1200; artImg.height = 675; artImg.loading = "lazy"; artImg.decoding = "async";
   const artCap = h("figcaption"); artCap.id = "p3-art-cap";
-  add(art, artImg, artCap);
-  add(partHeader, partKicker, partTitle, art, partIntro, scope);
+  const artStage = h("div", "p3-art-stage"); artStage.id = "p3-art-stage";
+  const artBeam = h("span", "p3-art-beam"); artBeam.setAttribute("aria-hidden", "true");
+  add(artStage, artImg, artBeam);
+  const replay = h("button", "p3-mini-btn"); replay.type = "button"; replay.id = "p3-replay";
+  replay.addEventListener("click", sweepArt);
+  const artBar = h("div", "p3-art-bar"); add(artBar, artCap, replay);
+  add(art, artStage, artBar);
+  const jump = h("nav", "p3-jump-bar"); jump.id = "p3-jump";
+  ["c19", "c20", "c21", "c22"].forEach((id) => { const a = h("a", "p3-jump-btn"); a.href = "#" + id; jump.append(a); });
+  add(partHeader, partKicker, partTitle, art, jump, partIntro, scope);
 
   const banner = h("section", "adopt-entry"); banner.id = "adopt-entry"; banner.setAttribute("aria-labelledby", "adopt-entry-title");
   const bannerCopy = h("div", "adopt-entry-copy");
@@ -462,14 +605,28 @@ function renderScope(x) {
   const s = x.part.scope;
   const fig = $("p3-scope");
   fig.replaceChildren();
-  fig.setAttribute("role", "img"); fig.setAttribute("aria-label", s.alt);
+  const ui = P3_UI[currentLang()];
+  fig.setAttribute("role", "group"); fig.setAttribute("aria-label", s.alt);
   const title = h("figcaption", "p3-scope-title", s.title);
-  const plot = h("div", "p3-plot"); plot.setAttribute("aria-hidden", "true");
-  const inside = h("div", "p3-zone p3-zone-in"); add(inside, h("strong", null, s.inside), h("small", null, s.insideNote));
-  const top = h("div", "p3-zone p3-zone-top"); add(top, h("strong", null, s.top), h("small", null, s.topNote));
-  const right = h("div", "p3-zone p3-zone-right"); add(right, h("strong", null, s.right), h("small", null, s.rightNote));
+  const plot = h("div", "p3-plot");
+  const zone = (key, cls, name, note) => { const b = h("button", "p3-zone " + cls); b.type = "button"; b.dataset.zone = key; add(b, h("strong", null, name), h("small", null, note)); return b; };
+  const inside = zone("in", "p3-zone-in", s.inside, s.insideNote);
+  const top = zone("top", "p3-zone-top", s.top, s.topNote);
+  const right = zone("right", "p3-zone-right", s.right, s.rightNote);
+  const guide = h("div", "p3-scope-guide"); guide.setAttribute("role", "status"); guide.setAttribute("aria-live", "polite");
+  const zones = [inside, top, right];
+  const showGuide = () => {
+    zones.forEach((z) => z.setAttribute("aria-pressed", String(z.dataset.zone === scopePick)));
+    guide.replaceChildren();
+    if (!scopePick) { add(guide, h("p", null, ui.scopeHint)); return; }
+    const [text, label, href] = ui.scopeGuide[scopePick];
+    guide.append(h("p", null, text));
+    if (href) { const a = h("a", null, label + " →"); a.href = href; guide.append(a); }
+  };
+  zones.forEach((z) => z.addEventListener("click", () => { scopePick = scopePick === z.dataset.zone ? "" : z.dataset.zone; showGuide(); }));
   add(plot, top, right, inside, h("span", "p3-axis p3-axis-x", s.x), h("span", "p3-axis p3-axis-y", s.y));
-  add(fig, title, plot);
+  add(fig, title, plot, guide);
+  showGuide();
 }
 
 function renderC19(x) {
@@ -477,7 +634,13 @@ function renderC19(x) {
   $("c19-no").textContent = c.no; $("c19-title").textContent = c.title; $("c19-demo").textContent = c.demo;
   const opening = h("div", "p3-opening"); c.opening.forEach((t) => opening.append(h("p", "sub", t)));
   const chain = h("section", "p3-card"); chain.setAttribute("aria-label", c.chainTitle);
-  add(chain, h("h3", null, c.chainTitle), chainRow(c, "a", false), chainRow(c, "b", true));
+  const ui = P3_UI[currentLang()];
+  const head = h("div", "p3-card-head");
+  const simBtn = h("button", "p3-mini-btn", ui.simStart); simBtn.type = "button"; simBtn.id = "p3-sim-btn";
+  add(head, h("h3", null, c.chainTitle), simBtn);
+  const status = h("p", "p3-sim-status", ui.simIdle); status.id = "p3-sim-status"; status.setAttribute("aria-live", "polite");
+  add(chain, head, chainRow(c, "a", false), chainRow(c, "b", true), status);
+  simBtn.addEventListener("click", () => { if (sim.running) stopSim(chain, simBtn, status, ui); else startSim(chain, simBtn, status, ui); });
   const levers = h("section", "p3-levers"); levers.setAttribute("aria-label", c.leversTitle);
   add(levers, h("h3", null, c.leversTitle));
   const grid = h("div", "p3-lever-grid");
@@ -583,7 +746,9 @@ function renderC21(x) {
   wheel.append(h("h3", null, c.wheelTitle));
   const ring = h("ol", "p3-wheel");
   c.wheel.forEach((t, i) => { const li = h("li", `p3-wheel-item p3-w${i + 1}`); add(li, h("span", "p3-wheel-no", String(i + 1)), h("span", null, t)); ring.append(li); });
-  add(wheel, ring, h("p", "p3-note p3-loop", `↺ ${c.wheelLoop}`));
+  const wheelDetail = h("p", "p3-wheel-detail");
+  add(wheel, ring, wheelDetail, h("p", "p3-note p3-loop", `↺ ${c.wheelLoop}`));
+  setupWheel(ring, wheelDetail, P3_UI[currentLang()], c);
 
   const split = h("div", "p3-split");
   const put = h("div", "p3-list p3-list-put"); put.append(h("h3", null, c.putTitle)); const putUl = h("ul"); c.put.forEach((t) => putUl.append(h("li", null, t))); put.append(putUl);
@@ -643,6 +808,10 @@ function render() {
   $("part3-title").textContent = x.part.title;
   $("p3-art-img").alt = x.art.alt;
   $("p3-art-cap").textContent = x.art.caption;
+  const ui = P3_UI[currentLang()];
+  $("p3-replay").textContent = ui.replay;
+  const jump = $("p3-jump"); jump.setAttribute("aria-label", ui.jumpLabel);
+  [...jump.children].forEach((a, i) => { a.replaceChildren(h("span", null, String(19 + i)), document.createTextNode(ui.jump[i])); });
   if (!built.banner.isConnected) {
     const nav = document.querySelector(".hero-navigation");
     if (nav) nav.before(built.banner);
@@ -654,7 +823,9 @@ function render() {
   $("adopt-entry-run").textContent = x.entry.run;
   $("adopt-entry-run").href = `/ai-lab/orchestration/?lang=${currentLang()}`;
   $("part3-intro").replaceChildren(...x.part.intro.map((t) => h("p", "sub", t)));
+  clearSim(); clearWheel();
   renderScope(x); renderC19(x); renderC20(x); renderC21(x); renderC22(x);
+  applyReveal();
 
   const c18 = $("c18");
   if (c18) {
@@ -667,6 +838,11 @@ function render() {
 if (built) {
   render();
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  const artStage = document.getElementById("p3-art-stage");
+  if (artStage && "IntersectionObserver" in window && !reduced()) {
+    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sweepArt(); once.disconnect(); } }, { threshold: 0.5 });
+    once.observe(artStage);
+  }
   if ("IntersectionObserver" in window) {
     const targets = [["part3", built.partHeader], ["c19", built.c19.section], ["c20", built.c20.section], ["c21", built.c21.section], ["c22", built.c22.section]];
     const observer = new IntersectionObserver((entries) => {
