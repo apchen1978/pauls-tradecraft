@@ -50,7 +50,7 @@ for (const lang of ["zh", "en"]) {
         ["#c12", "12", DEEP[lang].c12.title],
         [`/ai-lab/guide/?lang=${lang}`, "", x.fastRoute.guide],
         ["#adopt", "", ADOPTION[lang].title],
-        ["#c13", "13", PART_TWO[lang].title],
+        ["#part3", "III", x.fastRoute.company],
       ];
       for (const [index, [href, mark, label]] of expected.entries()) {
         await expect(steps.nth(index)).toHaveAttribute("href", href);
