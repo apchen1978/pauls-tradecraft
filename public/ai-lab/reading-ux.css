@@ -218,6 +218,51 @@ html[data-theme="paper"] .part-dock {
 html[data-theme="paper"] .part-tab[data-part="p1"].is-active { background: rgba(154, 101, 24, .12); color: #754a0d; }
 html[data-theme="paper"] .part-tab[data-part="p2"].is-active { background: rgba(31, 98, 142, .12); color: #164b6e; }
 html[data-theme="paper"] .part-tab[data-part="p3"].is-active { background: rgba(22, 106, 80, .12); color: #0f523d; }
+html[data-theme="paper"] h1 {
+  background: linear-gradient(102deg, #151c18 0%, #1b2c25 46%, #8a5614 82%, #1d4e6b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme="paper"] h2,
+html[data-theme="paper"] h3,
+html[data-theme="paper"] h4 {
+  color: #151c18;
+}
+html[data-theme="paper"] .deep,
+html[data-theme="paper"] .closing,
+html[data-theme="paper"] .access-desk,
+html[data-theme="paper"] .obs,
+html[data-theme="paper"] .rules,
+html[data-theme="paper"] .nextword,
+html[data-theme="paper"] .ctx-window,
+html[data-theme="paper"] .fr,
+html[data-theme="paper"] .start-scene {
+  background: #ffffff;
+  border-color: rgba(37, 43, 39, .15);
+  box-shadow: 0 2px 12px rgba(30, 26, 18, .05);
+}
+/* Keep intentionally dark visual portal cards crisp white text on their dark artwork backgrounds */
+html[data-theme="paper"] .feature-portals #gallery-front #gallery-link,
+html[data-theme="paper"] .feature-portals #gallery-front .music-lounge-entry {
+  color: #f4f1ea;
+}
+html[data-theme="paper"] .feature-portals #gallery-front #gallery-link .gallery-entry-title,
+html[data-theme="paper"] .feature-portals #gallery-front .music-lounge-entry .gallery-entry-title,
+html[data-theme="paper"] .feature-portals #gallery-front #gallery-link .gallery-entry-cta,
+html[data-theme="paper"] .feature-portals #gallery-front .music-lounge-entry .gallery-entry-cta {
+  color: #fff8ee;
+}
+html[data-theme="paper"] .feature-portals #gallery-front #gallery-link .gallery-entry-description,
+html[data-theme="paper"] .feature-portals #gallery-front .music-lounge-entry .gallery-entry-description {
+  color: #d6dfd9;
+}
+/* High-contrast status colors on warm paper */
+html[data-theme="paper"] .datadesk-result[data-state="better"] { border-left-color: #9a4d16; }
+html[data-theme="paper"] .datadesk-result[data-state="better"] .datadesk-status { color: #9a4d16; }
+html[data-theme="paper"] .datadesk-result[data-state="no"] { border-left-color: #a82d24; background: rgba(168, 45, 36, .06); }
+html[data-theme="paper"] .datadesk-result[data-state="no"] .datadesk-status { color: #a82d24; }
+html[data-theme="paper"] .access-result[data-state="broad"] .access-result-status { color: #8a5a12; }
 html[data-theme="paper"] .panel,
 html[data-theme="paper"] .p3-card,
 html[data-theme="paper"] .p3-sandbox,
