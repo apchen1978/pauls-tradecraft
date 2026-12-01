@@ -951,7 +951,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     g.computeVertexNormals(); return g;
   };
   // A pillow is two soft sheets sewn along a rounded outline: plump in the middle, pinched at the corners,
-  // a flatter underside so it rests on an area, a gentle head dent, and a short pillowcase flange at the seam.
+  // a slightly rounded underside so it rests on an area, a gentle head dent, and piping on the seam.
+  // The pillowcase flange was removed (Paul 2026-12-02): from the record-player view it read as a flat slab
+  // sticking out in front of the near sleeping pillow, which no real pillow does.
   // A narrow band closes the rim so the pillow casts a solid shadow. (A smooth ellipsoid reads as a stone;
   // a rectangular plan reads as a box.) seed shifts the dent and the wrinkles so the two sleeping pillows
   // and the accent are not copies of one shape.
@@ -966,14 +968,14 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     return [pu * (w / 2) * (1 + bow * (1 - pv * pv)), pv * (d / 2) * (1 + bow * (1 - pu * pu) * .6)];
   };
   const pillowGeo = (w, h, d, dent = .02, seed = 0) => {
-    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1), welt = .016, flange = .007;
+    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1), welt = .016, flange = 0;
     const pos = [], uv = [], idx = [];
     for (const side of [1, -1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const u = i / nx * 2 - 1, v = j / nz * 2 - 1;
       const t = Math.pow(Math.max(1 - u * u, 0), .55) * Math.pow(Math.max(1 - v * v, 0), .55);
       const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .28); // 0 at the corners, 1 along the flats
       // The underside is flatter than the crown, so a pillow rests over an area instead of touching on a point.
-      const prof = side > 0 ? t : Math.min(1, t * 2.25);
+      const prof = side > 0 ? t : Math.min(1, t * 1.55); // a little rounded on the underside, not a flat board
       let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .16));
       const back = Math.max(0, -v);
       if (side > 0) y -= .007 * back * back * (1 - u * u); // a slight sag where the pillow leans on the headboard
@@ -1000,8 +1002,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const band = (i0, j0, i1, j1) => idx.push(F(i0, j0), B(i0, j0), F(i1, j1), F(i1, j1), B(i0, j0), B(i1, j1));
     for (let i = 0; i < nx; i++) { band(i, 0, i + 1, 0); band(i + 1, nz, i, nz); }
     for (let j = 0; j < nz; j++) { band(0, j, 0, j + 1); band(nx, j + 1, nx, j); }
-    // Pillowcase flange: an 11 mm hem sticking out of the seam, about 3.6 mm thick, stitched to the rim.
+    // Optional pillowcase flange (0 on the bed pillows: a hem here read as a flat slab from the side).
     const rim = [];
+    if (flange > 0) {
     for (let i = 0; i <= nx; i++) rim.push([i, 0]);
     for (let j = 1; j <= nz; j++) rim.push([nx, j]);
     for (let i = nx - 1; i >= 0; i--) rim.push([i, nz]);
@@ -1022,6 +1025,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       idx.push(F(i, j), F(i1, j1), fTop(k1), F(i, j), fTop(k1), fTop(k));
       idx.push(B(i, j), fBot(k), fBot(k1), B(i, j), fBot(k1), B(i1, j1));
       idx.push(fTop(k), fTop(k1), fBot(k1), fTop(k), fBot(k1), fBot(k));
+    }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
@@ -1142,11 +1146,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // resting, not placed. The grey cushion is still gone (Paul: it looked fake); this accent uses the same sewn
   // pillow shape, just smaller and at a casual angle. A mild tilt leans them on the headboard.
   const pillowSeat = (h, embed) => BED.top + h / 2 - embed;
-  const bedPillow = part(pillowGeo(.7, .185, .46, .036, 0), pillowMat, "bed-pillow", BED.x - .34, pillowSeat(.185, .005), north + .24);
-  bedPillow.rotation.set(-.04, .05, .015);
+  const bedPillow = part(pillowGeo(.7, .185, .46, .036, 0), pillowMat, "bed-pillow", BED.x - .34, pillowSeat(.185, .008), north + .24);
+  bedPillow.rotation.set(0, .05, .012);
   pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#8a8074", roughness: 1 }));
-  const bedPillowB = part(pillowGeo(.68, .2, .44, .028, 1), pillowMatB, "bed-pillow-2", BED.x + .34, pillowSeat(.2, .005), north + .235);
-  bedPillowB.rotation.set(-.035, -.08, -.02);
+  const bedPillowB = part(pillowGeo(.68, .2, .44, .028, 1), pillowMatB, "bed-pillow-2", BED.x + .34, pillowSeat(.2, .008), north + .235);
+  bedPillowB.rotation.set(0, -.08, -.02);
   pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#b8896a", roughness: 1 }));
   const bedPillowC = part(pillowGeo(.5, .105, .24, .01, 2), pillowMatC, "bed-pillow-accent", BED.x + .1, pillowSeat(.105, .004) + .03, north + .58);
   bedPillowC.rotation.set(-.06, .14, .02); // leans back onto the sleeping pair, sits on the turned-back duvet fold
@@ -1594,30 +1598,43 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const pairGeo = mergeGeometries([put(.72, .36, 1.75, false), put(.66, .58, 2.35, true)], false); pairGeo.computeVertexNormals();
     const slippers = new THREE.Mesh(pairGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); slippers.name = "sofa-rug-slippers"; slippers.castShadow = slippers.receiveShadow = true; root.add(slippers);
   }
-  // Keep the two loose cushions inside the seat/back corner. The same sewn-pillow construction as the bed
-  // pillows (Paul 2026-12-02): a rounded plan, pinched corners, a short flange and piping on the seam, soft
-  // wrinkles and a cotton sheen. A slight lean and uneven roll still read as fabric at rest; the previous
-  // 45-degree yaw made the square cushion show mostly its thin side from the room. The GLB pair is gone;
-  // the anchors (name and local position) stay put so the sofa cover swap keeps the same cushions.
-  const sofaPillowAt = (name, w, h, d, dent, seed, mat, pipeColor, position, rotation, targetBottom) => {
-    const g = new THREE.Group(); g.name = name; g.position.set(...position); g.rotation.set(...rotation);
-    const mesh = new THREE.Mesh(pillowGeo(w, h, d, dent, seed), mat);
-    mesh.castShadow = mesh.receiveShadow = true;
-    pillowPiping(mesh, w, d, new THREE.MeshStandardMaterial({ color: pipeColor, roughness: 1 }));
-    g.add(mesh); sofa.add(g);
-    for (let i = 0; i < 5; i++) { // press the underside into the seat in world Y without moving the group's locked anchor
-      sofa.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(g), dy = targetBottom - box.min.y;
-      if (Math.abs(dy) < .0008) break;
-      const world = mesh.getWorldPosition(new THREE.Vector3()); world.y += dy;
-      g.updateMatrixWorld(true); mesh.position.copy(g.worldToLocal(world));
-    }
+  // Keep the two loose cushions inside the seat/back corner. A slight lean and uneven roll read as fabric at rest;
+  // the previous 45-degree yaw made the square cushion show mostly its thin side from the room.
+  // Paul 2026-12-02: the sewn-pillow swap (#1324) made them look too tilted, so the original GLBs are back;
+  // only the right oat lumbar is a little puffier around its centre, still on the same anchor, still in the seat.
+  const sofaCushions = [
+    { file: "diamond-cushion-v1.glb", name: "sofa-cushion-diamond", position: [-.4, .62, -.11], rotation: [-.25, .38, -.06], scale: [.96, 1, .96] },
+    { file: "lumbar-cushion-v1.glb", name: "sofa-cushion-lumbar", position: [.34, .55, -.11], rotation: [-.25, -.03, .08], scale: [.98, 1, 1] },
+  ];
+  const puffLumbarCentre = (g) => { // ~1.25x thickness around the centre; the seat and back contact stay put
+    sofa.updateMatrixWorld(true);
+    const box0 = new THREE.Box3().setFromObject(g), span = Math.max(1e-4, box0.max.y - box0.min.y);
+    const v = new THREE.Vector3(), nrm = new THREE.Vector3(), inv = new THREE.Matrix4();
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position; o.geometry.computeVertexNormals(); const nor = o.geometry.attributes.normal;
+      o.updateWorldMatrix(true, false); inv.copy(o.matrixWorld).invert();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        const cy = (v.y - box0.min.y) / span;
+        if (cy < .08) continue; // leave the ring that sits in the seat
+        const mid = Math.exp(-Math.pow((cy - .55) / .4, 2));
+        nrm.fromBufferAttribute(nor, i).transformDirection(o.matrixWorld);
+        if (nrm.y < 0) nrm.y *= .15; // almost no downward push
+        nrm.multiplyScalar(.028 * mid); // ~28 mm at the heart (~1.25x on an ~11 cm lumbar)
+        v.add(nrm).applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      pos.needsUpdate = true; o.geometry.computeVertexNormals();
+    });
   };
-  const sofaDiamondMat = pillowCloth(); sofaDiamondMat.color.set("#b8c4cc");
-  const sofaLumbarMat = pillowCloth(); sofaLumbarMat.color.set("#e2d6c0"); // the old lumbar's oat cover; the diamond is a cool grey so it is not another white hotel pillow
-  // pillowGeo already stands in Y, so there is no extra PI/2 the GLBs needed. Target bottoms sit in the seat (above the frame, below the seat top).
-  sofaPillowAt("sofa-cushion-diamond", .40, .15, .38, .02, 3, sofaDiamondMat, "#9aa3aa", [-.4, .62, -.11], [-1.00, .38, -.06], .40);
-  sofaPillowAt("sofa-cushion-lumbar", .50, .13, .32, .014, 4, sofaLumbarMat, "#cfc3ae", [.34, .55, -.11], [-1.05, -.03, .08], .405);
+  for (const { file, name, position, rotation, scale } of sofaCushions) {
+    loadGlb(new URL(`./models/${file}`, import.meta.url).href, { anchor: "center", roughness: 1, weave: true }).then((g) => {
+      g.name = name; if (name.endsWith("lumbar")) g.traverse((o) => { if (o.isMesh) { o.material.vertexColors = false; o.material.color.set("#e2d6c0"); o.material.needsUpdate = true; } }); /* the stripes came out as grey smudges: a plain oat cover */
+      g.position.set(...position); g.rotation.set(Math.PI / 2 + rotation[0], rotation[1], rotation[2]); g.scale.set(...scale); sofa.add(g);
+      if (name.endsWith("lumbar")) puffLumbarCentre(g);
+      redraw();
+    }).catch(() => {});
+  }
   // Round coffee table (72 cm, 38 cm high): a travertine top on a dark metal ring base (Codex's D2 reference), plus a small side table.
   const travertine = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "#cdbc9c"; ctx.fillRect(0, 0, w, h);
