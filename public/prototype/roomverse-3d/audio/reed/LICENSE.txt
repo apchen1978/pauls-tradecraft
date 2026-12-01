@@ -1,0 +1,16 @@
+Clarinet samples used by Room 04's "The Bund Swing" (十里洋場)
+==============================================================
+
+Source: VS Chamber Orchestra: Community Edition (VSCO 2 CE), Woodwinds / Clarinet / susLong (Clarinet sustained long, velocity layer 2).
+Recorded by Sam Gossner and Simon Dalzell; sample cutting by Elan Hickler (Soundemote).
+Project: https://github.com/sgossner/VSCO-2-CE (LICENSE file: CC0 1.0 Universal, a public-domain dedication).
+Library home: https://versilian-studios.com/vsco-community/
+
+Original files (Yamaha C3 = MIDI 60 naming; verified by DFT fundamental peak; leading silence trimmed right up to natural attack onset for tight 152 BPM swing articulation):
+- Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v2_rr1_sum.wav  -> D5.mp3  (MIDI 74, 587.3 Hz; trimmed -ss 0.015)
+- Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav  -> F5.mp3  (MIDI 77, 698.5 Hz; trimmed -ss 0.163)
+- Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v2_rr1_sum.wav -> Bb5.mp3 (MIDI 82, 932.3 Hz; trimmed -ss 0.042)
+- Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v2_rr1_sum.wav  -> D6.mp3  (MIDI 86, 1174.7 Hz; trimmed -ss 0.077)
+
+What was done here: each WAV was trimmed to 2.4 s from attack onset, mixed to mono at 44.1 kHz, levelled with FFmpeg loudnorm (I=-18:TP=-2:LRA=7), given an 8 ms fade-in and 30 ms end fade-out, and encoded as 64 kbps CBR MP3 (libmp3lame, ~19.2 KB each, ~76.9 KB total).
+CC0 asks for no credit; it is given anyway, with thanks to the people who recorded and released them.
