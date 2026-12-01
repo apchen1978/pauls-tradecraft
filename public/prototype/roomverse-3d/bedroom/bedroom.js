@@ -880,7 +880,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Bedding tones: the duvet reads ~4-5 % darker and ~3 % warmer than the sheet, so the two do not merge into one white slab.
   const DUVET_TINT = [1.03, .995, .94];
   const sheetMat = new THREE.MeshStandardMaterial({ color: "#efe8dd", roughness: .95 });
-  const duvetMat = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const duvetMat = new THREE.MeshPhysicalMaterial({ roughness: .9, sheen: .28, sheenRoughness: .8, sheenColor: new THREE.Color("#efe6d4") });
   duvetMat.color.setRGB(...DUVET_TINT);
   const throwMat = new THREE.MeshStandardMaterial({ map: weaveTexture("#4b5059", "#33373d"), roughness: 1 });
   const beddingArt = {};
@@ -899,12 +899,31 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   duvetMat.map = linenNoise();
   art("room02-throw-knit-v1.webp", { repeat: [3.3, 3.3], apply: (t) => { beddingArt.throw = t; if (chosen.bedding === "stone" || chosen.bedding === "olive") useBeddingArt(); } });
   art("room02-duvet-linen-v1.webp", { repeat: [5.7, 5.7], apply: (t) => { beddingArt.duvet = t; if (chosen.bedding === "stone" || chosen.bedding === "olive") useBeddingArt(); } }); // Codex's plain greige linen, about 30 cm a tile
-  const pillowMat = new THREE.MeshStandardMaterial({ color: "#f3eee3", roughness: .95, side: THREE.DoubleSide });
-  const pillowMatB = pillowMat.clone(); // two pillows, two colours (Paul 2026-10-24: two white ones looked like a hotel): an American pair, each bedding set has its own
-  const PILLOWS = { olive: ["#2f4258", "#c0703f"], stone: ["#2f4258", "#c0703f"], mist: ["#f1ede4", "#b9573f"], clay: ["#e8dfcf", "#2f3b52"] }; // navy + rust, cream + rust, oat + navy
-  const setPillows = (set) => { const [a, b] = PILLOWS[set] ?? PILLOWS.olive; pillowMat.color.set(a); pillowMatB.color.set(b); pillowMat.needsUpdate = pillowMatB.needsUpdate = true; };
+  // Cotton wrinkle bump, shared; not sRGB (it is a height field). A soft sheen keeps the cloth from reading as plastic or paper.
+  const pillowBump = canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#747474"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 58; i++) {
+      const light = i % 2, a = .07 + (i % 5) * .025, y0 = (i * 53) % h;
+      ctx.strokeStyle = `rgba(${light ? 255 : 36},${light ? 255 : 36},${light ? 255 : 36},${a})`;
+      ctx.lineWidth = 1.1 + (i % 5);
+      ctx.beginPath(); ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(w * .3, y0 + ((i * 17) % 36) - 18, w * .65, y0 + ((i * 11) % 36) - 18, w, y0 + ((i * 7) % 24) - 12);
+      ctx.stroke();
+    }
+  }, { repeat: [2.2, 1.4], srgb: false });
+  const pillowCloth = () => new THREE.MeshPhysicalMaterial({
+    color: "#f3eee3", roughness: .84, metalness: 0, sheen: .3, sheenRoughness: .85,
+    sheenColor: new THREE.Color("#f4ead6"), bumpMap: pillowBump, bumpScale: .65, side: THREE.DoubleSide,
+  });
+  const pillowMat = pillowCloth(), pillowMatB = pillowCloth(), pillowMatC = pillowCloth(); // two sleeping pillows and a smaller accent in front
+  const PILLOWS = { olive: ["#2f4258", "#c0703f", "#e6dfd0"], stone: ["#2f4258", "#c0703f", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#2f4258"], clay: ["#e8dfcf", "#2f3b52", "#c0703f"] }; // navy + rust + oat, cream + rust + navy, oat + navy + rust
+  const setPillows = (set) => {
+    const [a, b, c] = PILLOWS[set] ?? PILLOWS.olive;
+    pillowMat.color.set(a); pillowMatB.color.set(b); pillowMatC.color.set(c);
+    pillowMat.needsUpdate = pillowMatB.needsUpdate = pillowMatC.needsUpdate = true;
+  };
   setPillows(chosen.bedding);
-  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMat.map = pillowMatB.map = t; setPillows(chosen.bedding); } });
+  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMat.map = pillowMatB.map = pillowMatC.map = t; setPillows(chosen.bedding); } });
   const bed = new THREE.Group(); bed.name = "bed"; root.add(bed);
   const part = (geo, mat, name, x, y, z) => {
     const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; bed.add(m); return m;
@@ -931,27 +950,47 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     }
     g.computeVertexNormals(); return g;
   };
-  // A pillow is two soft sheets sewn along a square outline: plump in the middle, pinched at the seam — but the seam keeps a
-  // 1.8 cm welt so the rim reads as fabric rather than paper, and the corners taper to a point. A narrow band joins the two sheets
-  // along the rim, so the pillow is closed and casts a solid shadow. (A smooth ellipsoid reads as a stone.)
-  const pillowGeo = (w, h, d, dent = .02) => {
-    const nx = 16, nz = 11, row = nx + 1, n = row * (nz + 1), welt = .018;
+  // A pillow is two soft sheets sewn along a rounded outline: plump in the middle, pinched at the corners,
+  // a flatter underside so it rests on an area, a gentle head dent, and a short pillowcase flange at the seam.
+  // A narrow band closes the rim so the pillow casts a solid shadow. (A smooth ellipsoid reads as a stone;
+  // a rectangular plan reads as a box.) seed shifts the dent and the wrinkles so the two sleeping pillows
+  // and the accent are not copies of one shape.
+  const pillowOutline = (u, v, w, d) => { // u,v in [-1,1] → x,z on a rounded plan that bows a little at mid-edge
+    const radius = .28, au = Math.abs(u), av = Math.abs(v), sx = 1 - radius, sz = 1 - radius;
+    let pu = u, pv = v;
+    if (au > sx && av > sz) {
+      const du = (au - sx) / radius, dv = (av - sz) / radius, len = Math.hypot(du, dv);
+      if (len > 1) { pu = Math.sign(u) * (sx + radius * du / len); pv = Math.sign(v) * (sz + radius * dv / len); }
+    }
+    const bow = .03; // mid-edge bow, so the sides are not a ruler line
+    return [pu * (w / 2) * (1 + bow * (1 - pv * pv)), pv * (d / 2) * (1 + bow * (1 - pu * pu) * .6)];
+  };
+  const pillowGeo = (w, h, d, dent = .02, seed = 0) => {
+    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1), welt = .016, flange = .007;
     const pos = [], uv = [], idx = [];
     for (const side of [1, -1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const u = i / nx * 2 - 1, v = j / nz * 2 - 1;
-      const t = Math.pow(Math.max(1 - u * u, 0), .5) * Math.pow(Math.max(1 - v * v, 0), .5);
-      const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .22); // 0 at the corners, 1 along the edges
-      // The underside is flatter than the crown, so a pillow rests on the one under it over an area instead of touching on a single
-      // point: two dome-to-dome surfaces read as floating however close they are.
-      const prof = side > 0 ? t : Math.min(1, t * 2.1);
-      let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .12));
+      const t = Math.pow(Math.max(1 - u * u, 0), .55) * Math.pow(Math.max(1 - v * v, 0), .55);
+      const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .28); // 0 at the corners, 1 along the flats
+      // The underside is flatter than the crown, so a pillow rests over an area instead of touching on a point.
+      const prof = side > 0 ? t : Math.min(1, t * 2.25);
+      let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .16));
+      const back = Math.max(0, -v);
+      if (side > 0) y -= .007 * back * back * (1 - u * u); // a slight sag where the pillow leans on the headboard
+      const du = u + .13 + seed * .04, dv = v - .06;
       if (side > 0) {
-        // The head rests off centre; short wrinkles pull toward the sewn corners.
-        y -= dent * Math.exp(-Math.pow((u + .13) / .38, 2) - Math.pow((v - .08) / .65, 2));
-        y += .009 * Math.sin(12 * u + 5 * v) * Math.exp(-Math.pow((Math.abs(u) - .76) / .2, 2)) * (1 - v * v);
-        y -= .006 * Math.exp(-Math.pow((Math.max(Math.abs(u), Math.abs(v)) - .86) / .055, 2)) * corner;
+        // The head rests off centre; wrinkles gather toward that dent and toward the sewn corners.
+        y -= dent * Math.exp(-Math.pow(du / .36, 2) - Math.pow(dv / .62, 2));
+        y += .007 * Math.sin(11 * u + 5 * v + seed * 2.1) * Math.exp(-Math.pow((Math.abs(u) - .72) / .22, 2)) * (1 - v * v);
+        y += .004 * Math.sin(17 * u - 9 * v + seed) * t * t;
+        const ang = Math.atan2(dv, du), dentR = Math.hypot(du / .36, dv / .62);
+        y += .0035 * Math.sin(14 * ang + seed) * Math.exp(-Math.pow((dentR - .5) / .28, 2));
+        y -= .007 * Math.exp(-Math.pow((Math.max(Math.abs(u), Math.abs(v)) - .88) / .05, 2)) * corner;
+      } else {
+        y += .003 * Math.sin(9 * u + 4 * v + seed) * t;
       }
-      pos.push(u * w / 2, y, v * d / 2); uv.push(i / nx, j / nz);
+      const [x, z] = pillowOutline(u, v, w, d);
+      pos.push(x, y, z); uv.push(i / nx, j / nz);
     }
     for (const [side, b] of [[1, 0], [-1, n]]) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const a = b + j * row + i, c = a + row, bb = a + 1, e = c + 1;
@@ -961,17 +1000,43 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const band = (i0, j0, i1, j1) => idx.push(F(i0, j0), B(i0, j0), F(i1, j1), F(i1, j1), B(i0, j0), B(i1, j1));
     for (let i = 0; i < nx; i++) { band(i, 0, i + 1, 0); band(i + 1, nz, i, nz); }
     for (let j = 0; j < nz; j++) { band(0, j, 0, j + 1); band(nx, j + 1, nx, j); }
+    // Pillowcase flange: an 11 mm hem sticking out of the seam, about 3.6 mm thick, stitched to the rim.
+    const rim = [];
+    for (let i = 0; i <= nx; i++) rim.push([i, 0]);
+    for (let j = 1; j <= nz; j++) rim.push([nx, j]);
+    for (let i = nx - 1; i >= 0; i--) rim.push([i, nz]);
+    for (let j = nz - 1; j >= 1; j--) rim.push([0, j]);
+    const fBase = 2 * n, fCount = rim.length;
+    for (let k = 0; k < fCount; k++) {
+      const [i, j] = rim[k], [i1, j1] = rim[(k + 1) % fCount], [i0, j0] = rim[(k - 1 + fCount) % fCount];
+      const [x, z] = pillowOutline(i / nx * 2 - 1, j / nz * 2 - 1, w, d);
+      const [x1, z1] = pillowOutline(i1 / nx * 2 - 1, j1 / nz * 2 - 1, w, d);
+      const [x0, z0] = pillowOutline(i0 / nx * 2 - 1, j0 / nz * 2 - 1, w, d);
+      let ox = z0 - z1, oz = x1 - x0, len = Math.hypot(ox, oz) || 1;
+      ox = x + ox / len * flange; oz = z + oz / len * flange;
+      pos.push(ox, .0012, oz, ox, -.0012, oz); uv.push(i / nx, j / nz, i / nx, j / nz);
+    }
+    const fTop = (k) => fBase + k * 2, fBot = (k) => fBase + k * 2 + 1;
+    for (let k = 0; k < fCount; k++) {
+      const k1 = (k + 1) % fCount, [i, j] = rim[k], [i1, j1] = rim[k1];
+      idx.push(F(i, j), F(i1, j1), fTop(k1), F(i, j), fTop(k1), fTop(k));
+      idx.push(B(i, j), fBot(k), fBot(k1), B(i, j), fBot(k1), B(i1, j1));
+      idx.push(fTop(k), fTop(k1), fBot(k1), fTop(k), fBot(k1), fBot(k));
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
   const pillowPiping = (pillow, w, d, material) => {
-    const x = w / 2 - .006, z = d / 2 - .006, r = .035;
-    const outline = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-x + r, .02, -z), new THREE.Vector3(x - r, .02, -z),
-      new THREE.Vector3(x, .02, -z + r), new THREE.Vector3(x, .02, z - r),
-      new THREE.Vector3(x - r, .02, z), new THREE.Vector3(-x + r, .02, z),
-      new THREE.Vector3(-x, .02, z - r), new THREE.Vector3(-x, .02, -z + r),
-    ], true, "centripetal");
-    const seam = new THREE.Mesh(new THREE.TubeGeometry(outline, 72, .004, 4, true), material);
+    const pts = [];
+    const steps = 64;
+    for (let s = 0; s < steps; s++) {
+      const p = s / steps * 4;
+      const u = p < 1 ? -1 + 2 * p : p < 2 ? 1 : p < 3 ? 1 - 2 * (p - 2) : -1;
+      const v = p < 1 ? -1 : p < 2 ? -1 + 2 * (p - 1) : p < 3 ? 1 : 1 - 2 * (p - 3);
+      const [x, z] = pillowOutline(u, v, w, d);
+      pts.push(new THREE.Vector3(x, 0, z));
+    }
+    const outline = new THREE.CatmullRomCurve3(pts, true, "centripetal");
+    const seam = new THREE.Mesh(new THREE.TubeGeometry(outline, 80, .0035, 5, true), material);
     seam.name = "pillow-piping"; seam.castShadow = true; pillow.add(seam);
   };
   // The duvet is one sheet laid over the bed: flat on top with soft folds, rolled over the mattress edges and hanging 15 cm down the sides
@@ -999,8 +1064,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const corner = Math.exp(-Math.pow(ex - ez, 2) / .0016) * Math.min(1, hang / .08);
         if (corner > .01) { const push = .010 * Math.sin((ex + ez) * 42 + 1.3) * corner; z += push; } // fold in depth only: keeps the duvet inside the bed width
       } else {
-        y += .011 * Math.sin(a * 9 + 1.3) * Math.sin(b * 5.5) + .007 * Math.sin(b * 13 + a * 3) + .018 * Math.exp(-Math.pow((b - (hzHead + .1)) / .07, 2)) // a turned-back head fold
-          - .014 * Math.exp(-Math.pow((b - hzHead) / .035, 2));
+        y += .011 * Math.sin(a * 9 + 1.3) * Math.sin(b * 5.5) + .007 * Math.sin(b * 13 + a * 3)
+          + .026 * Math.exp(-Math.pow((b - (hzHead + .12)) / .08, 2)) // a fuller turned-back fold at the head
+          - .016 * Math.exp(-Math.pow((b - hzHead) / .04, 2));
+        // light quilting on the top, faded at the fold so the turn-down stays a soft roll
+        const quilt = .0032 * (1 - Math.abs(Math.cos(a * 22))) * (1 - Math.abs(Math.cos(b * 18)));
+        y -= quilt * (1 - Math.exp(-Math.pow((b - (hzHead + .12)) / .08, 2)));
       }
       pos.push(x, y, z); uv.push((a + A) / (2 * A), (b - hzHead) / (Bmax - hzHead));
     }
@@ -1026,7 +1095,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const fold = (.008 * Math.sin(Math.PI * 2 * (3 * u + .8 * v) + .3) + .005 * Math.sin(Math.PI * 2 * (4.6 * v - 1.15 * u) + .9)) * inset * top;
         const hemWave = (.013 * Math.sin(Math.PI * 2 * (2.8 * u + .35 * v) + .5)
           + .006 * Math.sin(Math.PI * 2 * (5.2 * v - .7 * u))) * hem;
-        pos.setY(i, y + fold + hemWave);
+        const quilt = .0028 * Math.abs(Math.sin(Math.PI * 7 * u)) * Math.abs(Math.sin(Math.PI * 9 * v)) * inset * top;
+        // a slightly fuller turn-down along the head edge of the painted sheet (low v)
+        const turn = .01 * Math.exp(-Math.pow((v - .08) / .07, 2)) * inset * top;
+        pos.setY(i, y + fold + hemWave - quilt + turn);
       }
       pos.needsUpdate = true; o.geometry.computeVertexNormals();
       for (let i = 0; i < uv.array.length; i++) uv.array[i] /= 1.7;
@@ -1065,13 +1137,20 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     throwMat.side = THREE.DoubleSide;
     part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
     part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
-  // Two pillows with slightly different lofts. The grey cushion that leaned on them is gone (Paul: it looked fake).
-  const bedPillow = part(pillowGeo(.7, .19, .46, .034), pillowMat, "bed-pillow", BED.x - .38, BED.top + .082, north + .34);
-  bedPillow.rotation.set(0, .05, .012);
-  pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#b1a99c", roughness: 1 }));
-  const bedPillowB = part(pillowGeo(.68, .225, .44, .026), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .07, north + .34);
-  bedPillowB.rotation.set(0, -.075, -.025); // two pillows have different loft and a slightly lived-in arrangement
-  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#77808d", roughness: 1 }));
+  // Two sleeping pillows against the headboard, slightly different lofts, and a smaller accent pillow in front.
+  // Each one is pressed a few millimetres into the mattress (or the duvet fold, for the accent) so it reads as
+  // resting, not placed. The grey cushion is still gone (Paul: it looked fake); this accent uses the same sewn
+  // pillow shape, just smaller and at a casual angle. A mild tilt leans them on the headboard.
+  const pillowSeat = (h, embed) => BED.top + h / 2 - embed;
+  const bedPillow = part(pillowGeo(.7, .185, .46, .036, 0), pillowMat, "bed-pillow", BED.x - .34, pillowSeat(.185, .005), north + .24);
+  bedPillow.rotation.set(-.04, .05, .015);
+  pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#8a8074", roughness: 1 }));
+  const bedPillowB = part(pillowGeo(.68, .2, .44, .028, 1), pillowMatB, "bed-pillow-2", BED.x + .34, pillowSeat(.2, .005), north + .235);
+  bedPillowB.rotation.set(-.035, -.08, -.02);
+  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#b8896a", roughness: 1 }));
+  const bedPillowC = part(pillowGeo(.5, .105, .24, .01, 2), pillowMatC, "bed-pillow-accent", BED.x + .1, pillowSeat(.105, .004) + .03, north + .58);
+  bedPillowC.rotation.set(-.06, .14, .02); // leans back onto the sleeping pair, sits on the turned-back duvet fold
+  pillowPiping(bedPillowC, .5, .24, new THREE.MeshStandardMaterial({ color: "#d4cdc0", roughness: 1 }));
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
@@ -2155,7 +2234,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Soft goods rest on each other, so each one gets a faint shadow on the surface under it: the pillow on the mattress, the throw on the
   // duvet. The cushion is deliberately not in this list any more: it now sinks ~2 cm into the pillow, so a flat plane at the pillow's
   // surface would be buried inside it. Its own cast shadow (part() enables castShadow) lands on the pillow instead.
-  for (const [name, surfaceY, op, grow, shift] of [["bed-pillow", BED.top + .004, .55, .07, .02]]) {
+  for (const [name, surfaceY, op, grow, shift] of [["bed-pillow", BED.top + .004, .55, .07, .02], ["bed-pillow-2", BED.top + .004, .5, .07, -.02]]) {
     const o = root.getObjectByName(name); if (!o) continue;
     const b = new THREE.Box3().setFromObject(o), m = new THREE.Mesh(new THREE.PlaneGeometry(b.max.x - b.min.x + grow * 2, b.max.z - b.min.z + grow * 2), footprintMat(op));
     m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2;
@@ -2610,7 +2689,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     },
     bedSoft() { // local QA only
       const bx = (n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return { min: b.min.toArray(), max: b.max.toArray() }; };
-      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
+      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), pillow2: root.getObjectByName("bed-pillow-2") ? bx("bed-pillow-2") : null, accent: root.getObjectByName("bed-pillow-accent") ? bx("bed-pillow-accent") : null, cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
     },
     batch4() { // local QA only: the ceiling, console skins and night foreground
       const bx = (n) => { const o = root.getObjectByName(n) ?? scene.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { min: b.min.toArray(), max: b.max.toArray() }; };

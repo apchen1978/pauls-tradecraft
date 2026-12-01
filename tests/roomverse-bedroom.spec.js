@@ -689,6 +689,11 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
   expect(b.pillow.min[1]).toBeGreaterThan(b.mattress.max[1] - .03); expect(b.pillow.max[1]).toBeLessThan(b.mattress.max[1] + .2);
   expect(b.pillow.max[2]).toBeLessThan(b.duvet.min[2] + .32); // the pillow is at the head end; Codex's duvet turns back 25 cm at the head, so its fold begins under the pillow's front edge (the pillow crown is above the fold)
   expect(b.cushion).toBeNull(); // the grey cushion on the pillow was taken out
+  expect(b.pillow2, "the second sleeping pillow is present").toBeTruthy();
+  expect(b.pillow2.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  expect(b.accent, "a smaller accent pillow sits in front of the sleeping pair").toBeTruthy();
+  expect(b.accent.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  expect(b.accent.max[1]).toBeLessThan(b.pillow.max[1] + .05); // shorter than the sleeping pillows
   expect(b.throw.min[1]).toBeGreaterThan(b.frame.max[1] + .02); // the throw hangs over the mattress edge but stays clear above the frame
   expect(b.throw.max[1]).toBeLessThan(b.duvet.max[1] + .06); // it lies on the duvet, not a slab above it
   expect(b.throw.min[0]).toBeGreaterThan(b.mattress.min[0] - .12); expect(b.throw.max[0]).toBeLessThan(b.mattress.max[0] + .12); // hangs at the sides
