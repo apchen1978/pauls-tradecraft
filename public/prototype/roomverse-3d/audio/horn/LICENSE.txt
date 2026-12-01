@@ -1,15 +1,18 @@
-Muted trumpet samples used by Room 04's "Bund at Night" (夜色外灘)
-==================================================================
+Muted trumpet samples used by Room 04's "Bund at Night" (夜色外灘) and "The Bund Swing" (十里洋場)
+==================================================================================================
 
 Source: VS Chamber Orchestra: Community Edition (VSCO 2 CE), Brass / Trumpet / harmonM-sus (Harmon muted trumpet sustained, velocity layer 1).
 Recorded by Sam Gossner and Simon Dalzell; sample cutting by Elan Hickler (Soundemote).
 Project: https://github.com/sgossner/VSCO-2-CE (LICENSE file: CC0 1.0 Universal, a public-domain dedication).
 Library home: https://versilian-studios.com/vsco-community/
 
-Original files (Yamaha C3 = MIDI 60 naming; verified by FFT to sound one octave higher in concert pitch):
-- Brass/Trumpet/harmonM-sus/LDTpt_susHM_A#3_v1_rr1.wav -> Bb4.mp3 (MIDI 70, 465.7 Hz)
-- Brass/Trumpet/harmonM-sus/LDTpt_susHM_D4_v1_rr1.wav  -> D5.mp3  (MIDI 74, 586.8 Hz)
-- Brass/Trumpet/harmonM-sus/LDTpt_susHM_F4_v1_rr1.wav  -> F5.mp3  (MIDI 77, 699.8 Hz)
+Original files (Yamaha C3 = MIDI 60 naming; verified by FFT/DFT to sound one octave higher in concert pitch):
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_C3_v1_rr1.wav  -> C4.mp3  (MIDI 60, 260.9 Hz)
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D#3_v1_rr1.wav -> Eb4.mp3 (MIDI 63, 310.6 Hz)
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A#3_v1_rr1.wav -> Bb4.mp3 (MIDI 70, 465.7 Hz)
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v1_rr1.wav  -> D5.mp3  (MIDI 74, 586.8 Hz)
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_F4_v1_rr1.wav  -> F5.mp3  (MIDI 77, 699.8 Hz)
+- Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v1_rr1.wav  -> A5.mp3  (MIDI 81, 882.0 Hz)
 
-What was done here: each WAV was trimmed to 2.4 s preserving the natural attack, mixed to mono at 44.1 kHz, levelled with FFmpeg loudnorm (I=-18:TP=-2:LRA=7), given a 30 ms end fade-out (afade=t=out:st=2.37:d=0.03), and encoded as 64 kbps CBR MP3 (libmp3lame, ~19.2 KB each, ~57.7 KB total).
+What was done here: each WAV was trimmed to 2.4 s preserving the natural attack, mixed to mono at 44.1 kHz, levelled with FFmpeg loudnorm (I=-18:TP=-2:LRA=7), given a 30 ms end fade-out (afade=t=out:st=2.37:d=0.03), and encoded as 64 kbps CBR MP3 (libmp3lame, ~19.2 KB each, ~115.4 KB total).
 CC0 asks for no credit; it is given anyway, with thanks to the people who recorded and released them.
