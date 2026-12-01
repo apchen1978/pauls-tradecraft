@@ -1,4 +1,4 @@
-// Part III. Fixed, fictional examples. These are design models, not statistics, and no claim about results is made.
+// Part III. Fixed example scenarios. These are design models, not statistics, and no claim about results is made.
 // The chapters keep no state beyond the current page, and nothing is sent anywhere.
 export const PART_THREE = {
   zh: {
@@ -22,7 +22,7 @@ export const PART_THREE = {
     c19: {
       no: "19",
       title: "一個人用 AI，公司看見了什麼？",
-      demo: "示範／虛構情境；設計模型，不是統計。",
+      demo: "範例情境；設計模型，不是統計，成效未驗證。",
       opening: [
         "員工自己用 AI，報表快了、簡報漂亮了。負責人看到的是結果，看不到做法。",
         "於是 AI 變成「某個人的好工具」：做法留在他的視窗裡，換人就斷了，同事也學不到。",
@@ -45,7 +45,7 @@ export const PART_THREE = {
       no: "20",
       title: "導入的階段，與每一關的卡點",
       lead: "從一個人用，到整間公司一起用、還能累積下來，通常會經過幾關。點一關看看。",
-      demo: "示範／虛構情境；設計模型，不是統計。",
+      demo: "範例情境；設計模型，不是統計，成效未驗證。",
       startTitle: "怎麼開始：先走一個小迴圈",
       start: "不必一次導入整間公司。先挑一件又痛又重複的事，走完一輪五步，再決定下一件。",
       startLink: "看企業導入五步",
@@ -93,7 +93,7 @@ export const PART_THREE = {
     c21: {
       no: "21",
       title: "讓公司有記憶",
-      demo: "示範／虛構情境；設計模型，不是統計。",
+      demo: "範例情境；設計模型，不是統計，成效未驗證。",
       opening: [
         "新人報到，會先讀公司手冊、看前輩留下的案例。agent 也一樣：開工前先讀公司的資料，才知道你賣什麼、做什麼服務、過去踩過什麼雷。",
         "員工每次用 AI，如果把經驗寫回去，公司的上下文就一點一點累積起來。這是導入最大的價值：數位資產。",
@@ -144,7 +144,7 @@ export const PART_THREE = {
     c22: {
       no: "22",
       title: "萬一？先想好 Plan A 和 Plan B",
-      demo: "示範／虛構情境；設計模型，不是統計。",
+      demo: "範例情境；設計模型，不是統計，成效未驗證。",
       lead: "負責人常問：「我的資料和經驗，放在別人的系統裡怎麼辦？」不用等出事才想，先把常見的情境排一排。",
       legend: "選一個情境",
       labels: { a: "Plan A：先做的預防", b: "Plan B：發生後怎麼辦", limit: "限制" },
@@ -163,6 +163,7 @@ export const PART_THREE = {
       closing: "先把 AI 放進一件小事，讓大家看得見，再讓它慢慢累積。",
       dataLink: "回到第 18 章資料台",
       leadLink: "看一個 AI 補短板的例子：海外客戶開發",
+      orchLink: "看一次真實的多 agent 流水線：Orchestration Lab",
     },
     rail: ["第三部・導入篇", "個人與公司", "階段與卡點", "公司的記憶", "萬一與更後面"],
   },
@@ -187,7 +188,7 @@ export const PART_THREE = {
     c19: {
       no: "19",
       title: "One person uses AI. What does the company see?",
-      demo: "Illustrative, fictional setting; a design model, not statistics.",
+      demo: "Example scenario; a design model, not statistics; results unverified.",
       opening: [
         "A colleague uses AI and the report gets quicker, the slides get nicer. The decision-maker sees the result, not the method.",
         "So AI stays one person’s good tool: the method lives in their own window, disappears when they leave, and colleagues never learn it.",
@@ -210,7 +211,7 @@ export const PART_THREE = {
       no: "20",
       title: "The stages of adoption, and what snags at each",
       lead: "From one person using AI to a whole company using it together and keeping what it learns, there are usually a few stages. Tap one.",
-      demo: "Illustrative, fictional setting; a design model, not statistics.",
+      demo: "Example scenario; a design model, not statistics; results unverified.",
       startTitle: "How to start: one small loop",
       start: "You do not bring in the whole company at once. Pick one painful, repetitive task, go through the five steps once, then decide on the next.",
       startLink: "See the five steps of adoption",
@@ -258,7 +259,7 @@ export const PART_THREE = {
     c21: {
       no: "21",
       title: "Giving the company a memory",
-      demo: "Illustrative, fictional setting; a design model, not statistics.",
+      demo: "Example scenario; a design model, not statistics; results unverified.",
       opening: [
         "A new hire starts by reading the company handbook and the cases earlier colleagues left. An agent works the same way: before it starts, it reads the company’s material, so it knows what you sell, what you offer and what went wrong before.",
         "If each use of AI writes what it learned back, the company’s context builds up bit by bit. That is the biggest value of adoption: a digital asset.",
@@ -309,7 +310,7 @@ export const PART_THREE = {
     c22: {
       no: "22",
       title: "What if? Plan A and Plan B first",
-      demo: "Illustrative, fictional setting; a design model, not statistics.",
+      demo: "Example scenario; a design model, not statistics; results unverified.",
       lead: "Decision-makers often ask: “What if my data and experience sit in someone else’s system?” No need to wait for trouble; line up the usual cases first.",
       legend: "Pick a case",
       labels: { a: "Plan A: prevent first", b: "Plan B: if it happens", limit: "Limit" },
@@ -328,6 +329,7 @@ export const PART_THREE = {
       closing: "Put AI into one small task, let people see it, then let it build up slowly.",
       dataLink: "Back to chapter 18, the data desk",
       leadLink: "An example of AI covering a gap: overseas lead discovery",
+      orchLink: "See a real multi-agent run: Orchestration Lab",
     },
     rail: ["Part III · Adoption", "One person vs the company", "Stages and snags", "Company memory", "What if, and later"],
   },
@@ -574,7 +576,8 @@ function renderC22(x) {
   const links = h("p", "p3-links");
   const a1 = h("a", null, c.dataLink); a1.href = "#c18";
   const a2 = h("a", null, c.leadLink); a2.href = LEAD_URL; a2.rel = "noopener"; a2.target = "_blank";
-  add(links, a1, document.createTextNode(" · "), a2);
+  const a3 = h("a", null, c.orchLink); a3.href = `/ai-lab/orchestration/?lang=${currentLang()}`; a3.className = "p3-orch-link";
+  add(links, a1, document.createTextNode(" · "), a2, document.createTextNode(" · "), a3);
   body.replaceChildren(h("p", "sub", c.lead), set, scenario, later, closing, links);
   renderScenario(x);
 }
