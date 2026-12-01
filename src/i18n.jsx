@@ -387,6 +387,7 @@ const dict = {
         { value: "NCCU", label: "會計與財務風控底子" },
         { value: "AI 協作", label: "商業系統 × 3D 全端實作" },
       ],
+      playbookCta: "閱讀：從 0 到 1 建置跨區業務中心（營運與採購框架）",
     },
     how: {
       eyebrow: "工作方式",
@@ -1408,6 +1409,7 @@ const dict = {
         { value: "NCCU", label: "Accounting & financial risk" },
         { value: "AI-Native", label: "Commercial tools & 3D builds" },
       ],
+      playbookCta: "Read: Building a Global Business Hub from Zero (Playbook)",
     },
     how: {
       eyebrow: "How I Work",
