@@ -1389,14 +1389,35 @@ let lanternMat = null;
   // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
   const LANTERN = { x: .05, z: -1.4, radius: .17, bottom: 2.0 };
   { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
-    const paper = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#f4e6c8"; ctx.fillRect(0, 0, w, h); let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let n = 0; n < 150; n++) { ctx.strokeStyle = `rgba(190,150,90,${.06 + rnd() * .12})`; ctx.lineWidth = .6 + rnd() * .8; ctx.beginPath(); const x = rnd() * w, y = rnd() * h; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (rnd() - .5) * 90, y + (rnd() - .5) * 90, x + (rnd() - .5) * 120, y + (rnd() - .5) * 120); ctx.stroke(); } });
+    const paper = canvasTex(256, 256, (ctx, w, h) => {
+      const tone = ctx.createLinearGradient(0, 0, 0, h);
+      tone.addColorStop(0, "#e6d2ad");
+      tone.addColorStop(.48, "#f7ebd3");
+      tone.addColorStop(1, "#ead6b3");
+      ctx.fillStyle = tone;
+      ctx.fillRect(0, 0, w, h);
+      let seed = 77;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let n = 0; n < 700; n++) {
+        const x = rnd() * w, y = rnd() * h;
+        const dx = (rnd() - .5) * 13, dy = 2 + rnd() * 9;
+        ctx.strokeStyle = `rgba(134,103,64,${.06 + rnd() * .1})`;
+        ctx.lineWidth = .45 + rnd() * .5;
+        // Wrap fibers across the UV seam so the globe has no vertical break.
+        ctx.beginPath();
+        for (const offset of [-w, 0, w]) {
+          ctx.moveTo(x + offset, y);
+          ctx.lineTo(x + offset + dx, y + dy);
+        }
+        ctx.stroke();
+      }
+    });
     lanternMat = new THREE.MeshStandardMaterial({ map: paper, emissive: "#ffd9a0", emissiveMap: paper, emissiveIntensity: .8, roughness: .95 });
     const globe = add(new THREE.SphereGeometry(R, 28, 18), lanternMat, LANTERN.x, cy, LANTERN.z, false); globe.name = "living-room-lantern";
     const rings = [];
-    for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.012, .0035, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
-    for (const yaw of [0, Math.PI / 2]) { const rib = new THREE.TorusGeometry(R * 1.012, .0035, 5, 36); rib.rotateY(yaw); rings.push(rib); }
-    const bamboo = add(mergeGeometries(rings), new THREE.MeshStandardMaterial({ color: "#d9b87a", roughness: .6 }), LANTERN.x, cy, LANTERN.z, false); bamboo.name = "living-room-lantern-rings";
+    for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.006, .0025, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
+    for (const yaw of [0, Math.PI / 2]) { const rib = new THREE.TorusGeometry(R * 1.006, .0025, 5, 36); rib.rotateY(yaw); rings.push(rib); }
+    const bamboo = add(mergeGeometries(rings), new THREE.MeshStandardMaterial({ color: "#dcc59b", roughness: .78 }), LANTERN.x, cy, LANTERN.z, false); bamboo.name = "living-room-lantern-rings";
     const cordLength = ceilingY - .025 - (cy + R);
     const fittings = mergeGeometries([
       new THREE.CylinderGeometry(.07, .07, .025, 24).translate(0, ceilingY - .0125 - cy, 0), // the round canopy on the ceiling
