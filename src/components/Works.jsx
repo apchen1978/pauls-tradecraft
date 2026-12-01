@@ -37,7 +37,10 @@ const WIDE_CARDS = {
   "overseas-lead-discovery": { balance: true },
   "global-business-development": { balance: true },
   "trade-profit-navigator": { balance: true },
+  // MORI sits above the catalog sections so it is visible without opening More work.
+  "mori-soft-furnishing-website": { balance: false },
 };
+const CATALOG_LEAD_ID = "mori-soft-furnishing-website";
 
 // Public narrative top-3 (C): the Commercial Decision Desk is featured separately; the flagship wall is GBD + Trade Profit Navigator.
 // The market-entry research stays on this wall as GBD's evidence case so
@@ -799,16 +802,10 @@ export default function Works() {
     label: t.works.sections[id],
     note: t.works.sections.notes[id],
     works: [...works]
-      .filter((w) => w.section === id && w.id !== featuredSystem.id && w.id !== "overseas-lead-discovery" && (id !== "commercial" || PUBLIC_COMMERCIAL_WALL_IDS.has(w.id)))
+      .filter((w) => w.section === id && w.id !== featuredSystem.id && w.id !== "overseas-lead-discovery" && w.id !== CATALOG_LEAD_ID && (id !== "commercial" || PUBLIC_COMMERCIAL_WALL_IDS.has(w.id)))
       .sort((a, b) => {
         if (a.id === "architecture-decision") return 1;
         if (b.id === "architecture-decision") return -1;
-        // MORI is the client-facing website showcase for this section. Keep it
-        // first without rewriting the evidence/order data owned in works.js.
-        if (id === "operations") {
-          if (a.id === "mori-soft-furnishing-website") return -1;
-          if (b.id === "mori-soft-furnishing-website") return 1;
-        }
         return (a.featuredRank ?? Number.MAX_SAFE_INTEGER) - (b.featuredRank ?? Number.MAX_SAFE_INTEGER);
       }),
   }));
@@ -1011,8 +1008,15 @@ export default function Works() {
     </div>
   );
 
+  const catalogLead = works.find((work) => work.id === CATALOG_LEAD_ID);
+
   return (
     <section id="works-catalog" aria-label={t.works.sub} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-6 md:py-28">
+      {catalogLead && (
+        <div className="mb-12 grid grid-cols-1 gap-x-6 md:grid-cols-3">
+          {renderCard(catalogLead)}
+        </div>
+      )}
       {sections.slice(0, 1).map((sec, si) => renderSection(sec, si))}
       {sections.length > 1 && (
         <details className="group/more mt-16 border-t border-line">
