@@ -1,4 +1,4 @@
-// One fictional enquiry. Written copy, not model output. Nothing is sent or stored.
+// One example enquiry. Written copy, not model output. Nothing is sent or stored.
 export const ENQUIRY = {
   zh: {
     htmlLang: "zh-Hant",
@@ -6,10 +6,10 @@ export const ENQUIRY = {
     skip: "跳至內容",
     home: "回 AI Lab",
     kicker: "AI LAB",
-    badge: "示範・虛構資料",
-    fiction: "公司、人名和數量都是虛構的。價格是空白，不是報價。",
+    badge: "示範・範例資料",
+    fiction: "公司、人名和數量都是範例資料。價格是空白，不是報價。",
     title: "一封詢盤的旅程",
-    lead: "跟著一封虛構的詢盤，從信進來走到負責人決定要不要寄出。這頁講的是貿易裡的步驟。AI 只準備草稿。",
+    lead: "跟著一封範例詢盤，從信進來走到負責人決定要不要寄出。這頁講的是貿易裡的步驟。AI 只準備草稿。",
     back: "回第 03 章",
     next: "下一步",
     prev: "上一步",
@@ -24,14 +24,14 @@ export const ENQUIRY = {
     ],
     email: {
       fromLabel: "寄件人",
-      from: "萊拉・哈達德（虛構人物）",
+      from: "萊拉・哈達德（範例人物）",
       companyLabel: "公司",
-      company: "流明庭酒店（虛構），杜拜",
+      company: "流明庭酒店（範例），杜拜",
       subjectLabel: "主旨",
       subject: "客房軟裝：遮光簾、壁布與地毯",
       paragraphs: [
         "流明庭酒店要更新客房的軟裝。想一次問三類室內產品：遮光簾、壁布的樣冊，以及地毯。",
-        "大約八十間客房，壁布樣冊四本。這兩個數量都是虛構的。地毯要波斯風格的塊毯，還是走廊的滿鋪，信裡沒選。請告訴我們交期，以及報價長什麼樣子。我們希望下個月底前做決定。",
+        "大約八十間客房，壁布樣冊四本。這兩個數量都是範例數字。地毯要波斯風格的塊毯，還是走廊的滿鋪，信裡沒選。請告訴我們交期，以及報價長什麼樣子。我們希望下個月底前做決定。",
         "寬度、顏色、要不要防火等級、地毯的尺寸，這封信都沒寫。",
       ],
       signoff: "萊拉・哈達德",
@@ -40,7 +40,7 @@ export const ENQUIRY = {
     summaryTitle: "這封信裡，目前看得到的",
     fields: [
       { id: "product", label: "產品", value: "軟裝三類：遮光簾、壁布樣冊、地毯。" },
-      { id: "quantity", label: "數量", value: "約八十間客房，壁布樣冊四本。兩者都是虛構數量。簾子要幾直米、地毯要幾塊或走廊要鋪多大，信裡沒寫。" },
+      { id: "quantity", label: "數量", value: "約八十間客房，壁布樣冊四本。兩者都是範例數量。簾子要幾直米、地毯要幾塊或走廊要鋪多大，信裡沒寫。" },
       { id: "destination", label: "目的地", value: "杜拜。" },
       { id: "deadline", label: "期限", value: "希望下個月底前做決定。這是決定的時間，不是出貨日。" },
       { id: "missing", label: "還沒寫的", value: "顏色、寬度、防火等級、直米數、地毯是波斯風格塊毯還是走廊滿鋪、尺寸、包裝、運費誰付。" },
@@ -97,7 +97,7 @@ export const ENQUIRY = {
     riskLead: "和第 03 章一樣：沒有人看，報價就直接寄出。可能發生：",
     risks: ["價格低於底價，也照樣寄出。", "答應了工廠做不到的交期。", "把「還要確認」寫成「確定」。"],
     riskNote: "這裡只把風險攤開。這頁仍然不會寄出任何東西。",
-    footer: "示範・虛構資料。不是真實模型的輸出，不宣稱任何成效。",
+    footer: "示範・範例資料。不是真實模型的輸出，不宣稱任何成效。",
   },
   en: {
     htmlLang: "en",
@@ -105,10 +105,10 @@ export const ENQUIRY = {
     skip: "Skip to content",
     home: "Back to AI Lab",
     kicker: "AI LAB",
-    badge: "Demo · fictional data",
-    fiction: "The company, the person and the quantities are fictional. Prices are blanks, not a quote.",
+    badge: "Demo · example data",
+    fiction: "The company, the person and the quantities are example figures. Prices are blanks, not a quote.",
     title: "One enquiry, start to finish",
-    lead: "Follow one fictional enquiry from the email to the point where a decision-maker chooses whether anything is sent. This page teaches the steps of a trade. AI only prepares drafts.",
+    lead: "Follow one example enquiry from the email to the point where a decision-maker chooses whether anything is sent. This page teaches the steps of a trade. AI only prepares drafts.",
     back: "Back to chapter 03",
     next: "Next",
     prev: "Back",
@@ -123,14 +123,14 @@ export const ENQUIRY = {
     ],
     email: {
       fromLabel: "From",
-      from: "Layla Haddad (fictional)",
+      from: "Layla Haddad (example)",
       companyLabel: "Company",
-      company: "Lumen Court Hotel (fictional), Dubai",
+      company: "Lumen Court Hotel (example), Dubai",
       subjectLabel: "Subject",
       subject: "Guest-room soft furnishings: blackout curtains, 54-inch fabric-backed wallcovering and rugs",
       paragraphs: [
         "Lumen Court Hotel is refreshing the soft furnishings in its guest rooms. Please look at three indoor products together: blackout curtains, sample books of fabric-backed wallcovering, and rugs.",
-        "The hotel has about eighty guest rooms, and is asking for four fabric-backed wallcovering sample books. Both quantities are fictional. The note does not choose between a Persian-style area rug and wall-to-wall carpet for the corridors. Please tell us the lead time and the shape of a price. We hope to decide before the end of next month.",
+        "The hotel has about eighty guest rooms, and is asking for four fabric-backed wallcovering sample books. Both quantities are example figures. The note does not choose between a Persian-style area rug and wall-to-wall carpet for the corridors. Please tell us the lead time and the shape of a price. We hope to decide before the end of next month.",
         "Width, colour, whether a fire rating is required, and the rug size are not in this note.",
       ],
       signoff: "Layla Haddad",
@@ -139,7 +139,7 @@ export const ENQUIRY = {
     summaryTitle: "What the email actually says",
     fields: [
       { id: "product", label: "Product", value: "Three soft furnishings: blackout curtains, fabric-backed wallcovering sample books, and rugs." },
-      { id: "quantity", label: "Quantity", value: "About eighty guest rooms, and four fabric-backed wallcovering sample books. Both quantities are fictional. Curtain length in linear metres, and how many rugs or how much corridor carpet, are not stated." },
+      { id: "quantity", label: "Quantity", value: "About eighty guest rooms, and four fabric-backed wallcovering sample books. Both quantities are example figures. Curtain length in linear metres, and how many rugs or how much corridor carpet, are not stated." },
       { id: "destination", label: "Destination", value: "Dubai." },
       { id: "deadline", label: "Deadline", value: "They hope to decide before the end of next month. That is a decision date, not a ship date." },
       { id: "missing", label: "Missing", value: "Colour, width, fire rating, linear metres, whether the floor covering is a Persian-style area rug or wall-to-wall carpet for the corridors, size, packing, and who pays the freight." },
@@ -196,6 +196,6 @@ export const ENQUIRY = {
     riskLead: "As in chapter 03: if no one reviews it, the quote goes straight out. What can happen:",
     risks: ["A price below the floor goes out anyway.", "A lead time the factory can't meet gets promised.", "\"Still to confirm\" turns into \"confirmed\"."],
     riskNote: "This only lays out the risk. This page still sends nothing.",
-    footer: "Demo · fictional data. Not output from a real model, and it claims no results.",
+    footer: "Demo · example data. Not output from a real model, and it claims no results.",
   },
 };

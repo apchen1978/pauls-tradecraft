@@ -1,4 +1,4 @@
-// Fixed, fictional examples. The rule follows the data class, not the tool. This chapter keeps no state beyond the current page.
+// Fixed example scenarios. The rule follows the data class, not the tool. This chapter keeps no state beyond the current page.
 // It is a thinking framework, not legal advice: company policy, vendor contracts and local rules decide the real answer.
 export const DATADESK = {
   zh: {
@@ -9,7 +9,7 @@ export const DATADESK = {
       "是哪一份資料？貼到哪裡才合適？",
       "這是資料分級的細版，給負責動手設規則的人。負責人想先看簡版，請看第 21 章。",
     ],
-    demo: "示範／虛構情境。預先寫好的回應，不代表任何實際公司、產品或法規；實際做法以公司規定、廠商合約與當地法規為準，這不是法律意見。",
+    demo: "示範／範例情境。預先寫好的回應，不代表任何實際公司、產品或法規；實際做法以公司規定、廠商合約與當地法規為準，這不是法律意見。",
     deskTitle: "資料台",
     deskLead: "先選一份資料，再選一個地方，結果會立刻出現。",
     itemLabel: "選一份資料",
@@ -81,7 +81,7 @@ export const DATADESK = {
     ],
     masking: {
       title: "拿掉客戶名，還猜得出是哪筆訂單嗎？",
-      prompt: "虛構例：「A 公司要一批深綠色防火窗簾，十一月送到港區新開幕的旅館。」如果是你，會先刪掉或改寫哪幾個細節？",
+      prompt: "範例：「A 公司要一批深綠色防火窗簾，十一月送到港區新開幕的旅館。」如果是你，會先刪掉或改寫哪幾個細節？",
       reveal: "看看哪些線索合在一起會露出答案",
       answer: "特殊規格、交貨地點和時間合在一起，可能讓熟悉案子的同事認出訂單。若只想請 AI 整理待確認事項，可改成「旅宿客戶詢問有防火要求的窗簾，交貨時間待確認」。先確認剩下的內容能否辨認個案，再按公司規則決定能否分享。",
     },
@@ -112,7 +112,7 @@ export const DATADESK = {
       "Which document is it, and where should it go?",
       "This is the detailed version of data classes, for whoever sets the rules. Decision-makers who want the short version can read chapter 21.",
     ],
-    demo: "Illustration only: fictional, with pre-written responses. It does not describe any real company, product or law; company policy, vendor contracts and local rules decide the real answer, and this is not legal advice.",
+    demo: "Illustration only: an example, with pre-written responses. It does not describe any real company, product or law; company policy, vendor contracts and local rules decide the real answer, and this is not legal advice.",
     deskTitle: "Data desk",
     deskLead: "Pick a document, then a place. The result appears at once.",
     itemLabel: "Pick a document",
@@ -183,7 +183,7 @@ export const DATADESK = {
     ],
     masking: {
       title: "With the buyer’s name removed, can you still recognize the order?",
-      prompt: "Fictional example: “Company A needs dark green fire-rated curtains delivered in November to the newly opened hotel near the port.” Which details would you remove or rewrite first?",
+      prompt: "Example: “Company A needs dark green fire-rated curtains delivered in November to the newly opened hotel near the port.” Which details would you remove or rewrite first?",
       reveal: "See which clues give the order away",
       answer: "A distinctive specification, delivery location and date can identify an order to a colleague who knows the business. If you only want AI to list open questions, try: “A hospitality buyer needs curtains with a fire-rating requirement. Delivery timing is unconfirmed.” Check whether the remaining detail still identifies the order, then apply your company’s rules before sharing.",
     },

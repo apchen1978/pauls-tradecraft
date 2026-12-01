@@ -1,11 +1,11 @@
-// Fixed, fictional packaging path. Nothing is sent or saved.
+// Fixed, example packaging path. Nothing is sent or saved.
 export const TOOLPATH = {
   zh: {
     bridge: "知道什麼時候輪到 agent 之後，還有一件事：一句好用的話，怎麼慢慢變成大家都能用的工具。",
     no: "15",
     title: "一句話怎麼變成工具？",
     lead: "示範公司有一句常用的交辦話。試著一級級打包，看看方便了什麼，也看看每升一級要多照顧什麼。",
-    demo: "示範／虛構情境",
+    demo: "示範／範例情境",
     deskTitle: "打包台",
     deskLead: "從原句出發。條件沒齊時，就讓它留在目前這一級。",
     previewTitle: "工具預覽",
@@ -57,8 +57,8 @@ export const TOOLPATH = {
     bridge: "Once you know when an agent takes its turn, there is one more thing: how one useful sentence gradually becomes a tool everyone can use.",
     no: "15",
     title: "From one sentence to a tool",
-    lead: "A fictional company has a useful instruction. Package it one level at a time and see what becomes easier—and what each level adds to maintain.",
-    demo: "Illustration / fictional scenario",
+    lead: "An example company has a useful instruction. Package it one level at a time and see what becomes easier—and what each level adds to maintain.",
+    demo: "Illustration / example scenario",
     deskTitle: "Packaging desk",
     deskLead: "Start with the sentence. If the reasons are not there yet, stay at this level.",
     previewTitle: "Tool preview",

@@ -25,8 +25,8 @@ test("enquiry copy matches in both languages and echoes chapter 03", () => {
   expect(ENQUIRY.zh.fields.map((field) => field.id)).toEqual(["product", "quantity", "destination", "deadline", "missing"]);
   expect(ENQUIRY.zh.risks).toEqual(TEXT.zh.c3.risks);
   expect(ENQUIRY.en.risks).toEqual(TEXT.en.c3.risks);
-  expect(ENQUIRY.zh.badge).toBe("示範・虛構資料");
-  expect(ENQUIRY.en.badge).toBe("Demo · fictional data");
+  expect(ENQUIRY.zh.badge).toBe("示範・範例資料");
+  expect(ENQUIRY.en.badge).toBe("Demo · example data");
   expect(ENQUIRY.en.toggle).toBe("What if no one reviews it?");
   expect(ENQUIRY.zh.title).toBe("一封詢盤的旅程");
   expect(ENQUIRY.en.title).toBe("One enquiry, start to finish");
