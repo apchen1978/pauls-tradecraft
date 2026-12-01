@@ -2092,7 +2092,7 @@ let lanternMat = null;
     PROPS.sideTable = { coaster, glass, water, COASTER, MUG, NB };
 
     // ---- 2a. the oatmeal scuffs on the rug (right of the coffee table, in front of the sofa's right end): a soft wool upper on a deep-brown sole ----
-    const slipper = (side) => { // a soft scuff: an oat-wool upper over the toes on a deep-brown sole, a cream footbed; local +x is toward the toe; 265 mm long, 100 mm wide
+    const slipper = () => { // a soft scuff: an oat-wool upper over the toes on a deep-brown sole, a cream footbed; local +x is toward the toe; 265 mm long, 100 mm wide
       const L0 = .265, W0 = .1, shape = new THREE.Shape(); shape.moveTo(-L0 / 2 + .045, -W0 * .36);
       shape.bezierCurveTo(-L0 / 2 + .005, -W0 * .34, -L0 / 2 - .004, -W0 * .1, -L0 / 2 + .002, W0 * .08); shape.bezierCurveTo(-L0 / 2 + .01, W0 * .36, -L0 / 2 + .05, W0 * .42, -L0 / 2 + .09, W0 * .46);
       shape.bezierCurveTo(L0 / 2 - .07, W0 * .56, L0 / 2 - .005, W0 * .34, L0 / 2, 0); shape.bezierCurveTo(L0 / 2 - .005, -W0 * .4, L0 / 2 - .07, -W0 * .5, -L0 / 2 + .09, -W0 * .44); shape.bezierCurveTo(-L0 / 2 + .06, -W0 * .4, -L0 / 2 + .05, -W0 * .37, -L0 / 2 + .045, -W0 * .36);
@@ -2100,13 +2100,29 @@ let lanternMat = null;
       const footbed = new THREE.ShapeGeometry(shape, 20).rotateX(-Math.PI / 2).scale(.93, 1, .9).translate(0, .0185, 0);
       const upper = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(.098, .043, .056).translate(.052, .0185, 0);
       const rim = new THREE.TorusGeometry(1, .0045, 8, 30).rotateX(Math.PI / 2).scale(.094, 1, .052).translate(.052 - .004, .0215, 0); // a soft folded edge round the opening
+      const crown = upper.attributes.position;
+      for (let i = 0; i < crown.count; i++) {
+        const x = crown.getX(i), z = crown.getZ(i), arch = Math.exp(-Math.pow((x - .065) / .047, 2));
+        crown.setY(i, crown.getY(i) + .006 * arch * (1 - Math.min(1, Math.abs(z) / .056)) - .003 * Math.max(0, (x - .105) / .045));
+      }
+      upper.computeVertexNormals();
+      const lip = rim.attributes.position;
+      for (let i = 0; i < lip.count; i++) lip.setY(i, lip.getY(i) + .0025 * Math.sin((lip.getX(i) - .048) * 24) + .0015 * lip.getZ(i) / .052);
+      rim.computeVertexNormals();
       const parts = [[sole, 0x4a2c1a], [footbed, 0xc9b08a], [upper, 0xe2d6bd], [rim, 0xd1c3a6]];
-      return mergeGeometries(parts.map(([geo, hex]) => col(geo, hex)), false);
+      const layers = parts.map(([geo, hex]) => col(geo, hex));
+      const wool = layers[2], p = wool.attributes.position, c = wool.attributes.color;
+      for (let i = 0; i < p.count; i++) {
+        const grain = Math.sin(p.getX(i) * 1351 + p.getZ(i) * 1837) * Math.sin(p.getX(i) * 2189 - p.getY(i) * 1307);
+        const shade = 1 + .035 * grain;
+        c.setXYZ(i, c.getX(i) * shade, c.getY(i) * shade, c.getZ(i) * shade);
+      }
+      return mergeGeometries(layers, false);
     };
     {
       const place = (geo, x, z, yaw, flip) => { const g = geo.clone(); if (flip) { g.scale(1, 1, -1); const pa = g.attributes.position, ca = g.attributes.color; for (let i = 0; i < pa.count; i += 3) for (const att of [pa, ca]) { const x1 = att.getX(i + 1), y1 = att.getY(i + 1), z1 = att.getZ(i + 1); att.setXYZ(i + 1, att.getX(i + 2), att.getY(i + 2), att.getZ(i + 2)); att.setXYZ(i + 2, x1, y1, z1); } } /* a mirrored copy turns every triangle inside out: swap two corners of each */ const m = new THREE.Matrix4().compose(new THREE.Vector3(x, .0143, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)); g.applyMatrix4(m); return g; };
       const base = slipper();
-      const left = place(base, 1.16, -.80, -1.02, false), right = place(base, 1.30, -.60, -1.58, true); // the left stands as it was kicked off, the right a little askew
+      const left = place(base, 1.03, -.80, -1.02, false), right = place(base, 1.17, -.60, -1.58, true); // keep both shoes visible at the narrow phone angle
       const g = mergeGeometries([left, right], false); g.computeVertexNormals();
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); m.name = "rug-slippers"; m.castShadow = true; m.receiveShadow = true; scene.add(m); PROPS.slippers = m;
     }
