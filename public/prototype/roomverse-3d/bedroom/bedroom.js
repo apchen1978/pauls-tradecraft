@@ -963,6 +963,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     for (let j = 0; j < nz; j++) { band(0, j, 0, j + 1); band(nx, j + 1, nx, j); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
+  const pillowPiping = (pillow, w, d, material) => {
+    const x = w / 2 - .006, z = d / 2 - .006, r = .035;
+    const outline = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-x + r, .02, -z), new THREE.Vector3(x - r, .02, -z),
+      new THREE.Vector3(x, .02, -z + r), new THREE.Vector3(x, .02, z - r),
+      new THREE.Vector3(x - r, .02, z), new THREE.Vector3(-x + r, .02, z),
+      new THREE.Vector3(-x, .02, z - r), new THREE.Vector3(-x, .02, -z + r),
+    ], true, "centripetal");
+    const seam = new THREE.Mesh(new THREE.TubeGeometry(outline, 72, .004, 4, true), material);
+    seam.name = "pillow-piping"; seam.castShadow = true; pillow.add(seam);
+  };
   // The duvet is one sheet laid over the bed: flat on top with soft folds, rolled over the mattress edges and hanging 15 cm down the sides
   // and the foot, with the head end turned back in a fold. Real sizes: 106 cm across the top, covering from the foot to 30 cm from the head.
   // The hanging part sags in a low wave (~1.8 cm, 40 cm wavelength), the hem is not a straight line, and the foot/side corner gets soft
@@ -1055,9 +1066,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
     part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
   // Two pillows with slightly different lofts. The grey cushion that leaned on them is gone (Paul: it looked fake).
-  const bedPillow = part(pillowGeo(.7, .19, .46, .034), pillowMat, "bed-pillow", BED.x - .38, BED.top + .082, north + .36);
+  const bedPillow = part(pillowGeo(.7, .19, .46, .034), pillowMat, "bed-pillow", BED.x - .38, BED.top + .082, north + .34);
   bedPillow.rotation.set(0, .05, .012);
-  part(pillowGeo(.68, .205, .44, .026), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .075, north + .34).rotation.set(0, -.075, -.025); // two pillows have different loft and a slightly lived-in arrangement
+  pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#b1a99c", roughness: 1 }));
+  const bedPillowB = part(pillowGeo(.68, .225, .44, .026), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .07, north + .34);
+  bedPillowB.rotation.set(0, -.075, -.025); // two pillows have different loft and a slightly lived-in arrangement
+  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#ac8875", roughness: 1 }));
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
