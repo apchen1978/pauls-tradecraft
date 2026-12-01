@@ -19,12 +19,12 @@ export const DATADESK = {
     classLabel: "資料等級",
     whyLabel: "為什麼",
     fixLabel: "怎麼做比較穩",
-    classes: { public: "公開", internal: "內部", confidential: "機密", personal: "個人資料" },
+    classes: { public: "公開", internal: "內部", confidential: "機密", personal: "個人資料", secret: "帳號密碼與金鑰" },
     statuses: { ok: "可以・風險低", cond: "可以・有條件", better: "不建議・有更好的地方", no: "不可以" },
     places: [
       { id: "personal", name: "個人免費帳號", note: "員工自己註冊的" },
       { id: "company", name: "公司核准的商業帳號", note: "公司統一管理" },
-      { id: "private", name: "公司自管的私有環境", note: "資料留在公司掌握的範圍" },
+      { id: "private", name: "公司自管的私有環境", note: "公司自己管的雲端或伺服器，不交給外面的公開服務" },
       { id: "none", name: "不放進 AI", note: "自己處理" },
     ],
     items: [
@@ -36,6 +36,14 @@ export const DATADESK = {
       { id: "cost", name: "工廠底價與成本表", cls: "confidential", why: "底價與成本，是最不該外流的資料。", fix: "預設不貼；要分析時，只貼去掉數字的結構，或放在私有環境。" },
       { id: "contacts", name: "展覽收來的客戶名單（姓名、信箱、電話）", cls: "personal", why: "含有可以辨識個人的資料。", fix: "預設不貼；需要時改用代號版本，並先確認公司規定與當地規定。" },
       { id: "masked", name: "只保留一般需求的詢盤練習版", cls: "internal", why: "這個練習版本已把客戶、價格與可辨認訂單的細節換成一般描述。", fix: "實際資料仍須按公司規則分類，並確認工具核准處理該類資料。" },
+      { id: "contract", name: "合約草稿（含條款與金額）", cls: "confidential", why: "條款與金額是談判的籌碼，也是雙方的約定。", fix: "先拿掉當事人名稱與金額，只貼要潤飾或檢查的那幾段條文。" },
+      { id: "transcript", name: "會議逐字稿（有客戶名，還談到報價）", cls: "confidential", why: "逐字稿常夾帶沒注意到的細節：客戶名、價格、內部的看法。", fix: "先刪掉客戶名與數字，再請 AI 整理重點。" },
+      { id: "paysheet", name: "員工薪資與考績表", cls: "personal", why: "薪資與考績是員工的個人資料，也是公司裡最敏感的資料之一。", fix: "預設不貼；要做統計，只貼去掉姓名的數字或區間。" },
+      { id: "enquiry", name: "客戶寄來的詢盤 email（有公司名、姓名與電話）", cls: "personal", why: "這是日常最容易不小心整封貼出去的一種。", fix: "把姓名、電話和公司名換成代號再貼，或只貼需求的那幾句。" },
+      { id: "photos", name: "展覽現場拍的未發布樣品照片", cls: "internal", why: "圖片也是資料，而且樣品還沒公開。", fix: "只在公司帳號上傳，並避免拍到客戶、名牌或價格牌。" },
+      { id: "complaint", name: "去識別後的客戶抱怨摘要（沒有姓名、沒有訂單號）", cls: "internal", why: "已經拿掉能指到特定人的資訊，風險低很多。", fix: "貼之前再看一次，確認沒有殘留的名字或訂單號。" },
+      { id: "keys", name: "設定檔裡的密碼與 API 金鑰", cls: "secret", why: "密碼與金鑰就是鑰匙；貼出去，等於把鑰匙交給別人。", fix: "不要貼。需要幫忙時，把密碼換成「（密碼）」這樣的占位字再貼。" },
+      { id: "login", name: "客戶系統的登入連結與一次性驗證碼", cls: "secret", why: "拿到登入連結與驗證碼的人，可以直接進去。", fix: "不要貼。只描述問題，不貼連結和驗證碼；已經貼出去，就立刻登出並換密碼。" },
     ],
     // The place-specific line for each data class: status and sentence.
     matrix: {
@@ -63,21 +71,35 @@ export const DATADESK = {
         private: ["cond", "有條件可以。先確認公司規定與當地規定，只貼必要欄位，並留下處理紀錄。"],
         none: ["ok", "合理，這是最穩的預設。要分析時，改用去識別的代號版本。"],
       },
+      secret: {
+        personal: ["no", "不可以。密碼與金鑰，不管貼到哪個 AI 都不行；貼出去，就等於把鑰匙交給別人。"],
+        company: ["no", "不可以。就算是公司帳號，密碼與金鑰也不該貼進去；需要時，用公司的密碼管理工具。"],
+        private: ["no", "不可以。即使是公司自己管的環境，也不要把密碼與金鑰貼進去。"],
+        none: ["ok", "對，這是唯一正確的做法。如果已經貼出去，立刻換掉那組密碼或金鑰，並告訴負責人。"],
+      },
     },
     classRows: [
       ["公開", "已對外發布的資料"],
       ["內部", "還沒對外，但外洩影響不大"],
       ["機密", "價格、成本、合約、客戶往來"],
       ["個人資料", "客戶或員工的姓名、聯絡方式、薪資"],
+      ["帳號密碼與金鑰", "密碼、API 金鑰、登入連結、驗證碼。沒有例外：任何地方都不貼"],
     ],
-    reveal: "查看「剛好夠用」的四句話",
-    classesTitle: "四個資料等級",
-    principlesTitle: "四句話",
+    reveal: "不確定時怎麼想？看這幾句話",
+    quickTitle: "不確定時，先問自己三句",
+    quick: [
+      "外面的人看到這份資料，會怎樣？（沒關係就是公開；會麻煩就是內部或機密）",
+      "裡面有沒有人名、金額、電話，或密碼？（有，就先改寫或不要貼）",
+      "這個帳號是公司的嗎？（不是，就不要貼公司的資料）",
+    ],
+    classesTitle: "五個資料等級",
+    principlesTitle: "五句話",
     principles: [
       "規則依資料等級訂，不依工具訂。工具會換，等級不會。",
       "用公司帳號，不用個人帳號：離職能收回、有紀錄、有條款。",
       "先改寫，再分類：看看剩下的細節合在一起，會不會指向特定客戶或訂單。",
       "只下禁令，員工會偷偷用。給一條核准的路，比貼公告有用。",
+      "密碼與金鑰，不管放在哪裡都不行；只有「不放」是對的。",
     ],
     masking: {
       title: "拿掉客戶名，還猜得出是哪筆訂單嗎？",
@@ -122,12 +144,12 @@ export const DATADESK = {
     classLabel: "Data class",
     whyLabel: "Why",
     fixLabel: "A steadier way",
-    classes: { public: "Public", internal: "Internal", confidential: "Confidential", personal: "Personal data" },
+    classes: { public: "Public", internal: "Internal", confidential: "Confidential", personal: "Personal data", secret: "Passwords and keys" },
     statuses: { ok: "Fine, low risk", cond: "Fine, with a condition", better: "Not advised, a better place exists", no: "Not allowed" },
     places: [
       { id: "personal", name: "A personal free account", note: "signed up by the employee" },
       { id: "company", name: "A company-approved business account", note: "managed by the company" },
-      { id: "private", name: "A company-managed private setup", note: "data stays under company control" },
+      { id: "private", name: "A company-managed private setup", note: "a cloud or server the company runs itself, not a public service" },
       { id: "none", name: "Do not put it in AI", note: "handle it yourself" },
     ],
     items: [
@@ -139,6 +161,14 @@ export const DATADESK = {
       { id: "cost", name: "Factory floor prices and a cost sheet", cls: "confidential", why: "Floor prices and costs are the last thing to leak.", fix: "Do not paste by default; to analyse, paste the structure without numbers, or use a private setup." },
       { id: "contacts", name: "A customer list collected at a trade fair (names, emails, phone numbers)", cls: "personal", why: "It contains data that identifies people.", fix: "Do not paste by default; if needed, use a coded version and check company and local rules first." },
       { id: "masked", name: "A practice enquiry with only general requirements", cls: "internal", why: "This practice version replaces the customer, price and distinctive order details with general descriptions.", fix: "For real material, check your company’s data classification and whether the tool is approved for it." },
+      { id: "contract", name: "A contract draft (terms and amounts)", cls: "confidential", why: "Terms and amounts are bargaining chips, and they bind both sides.", fix: "Remove the party names and amounts first, and paste only the clauses you want polished or checked." },
+      { id: "transcript", name: "A meeting transcript (customer names, and a quote was discussed)", cls: "confidential", why: "Transcripts carry details nobody notices: customer names, prices, internal opinions.", fix: "Delete the customer names and numbers first, then ask the AI for the key points." },
+      { id: "paysheet", name: "A staff pay and review sheet", cls: "personal", why: "Pay and reviews are personal data, and among the most sensitive records in a company.", fix: "Do not paste by default; for statistics, paste only numbers or ranges without names." },
+      { id: "enquiry", name: "A customer enquiry email (company name, person and phone)", cls: "personal", why: "This is the kind people most easily paste whole without thinking.", fix: "Replace the name, phone and company with codes, or paste only the sentences that state the need." },
+      { id: "photos", name: "Unreleased sample photos taken at a trade fair", cls: "internal", why: "Pictures are data too, and the samples are not public yet.", fix: "Upload only in the company account, and avoid capturing customers, name badges or price tags." },
+      { id: "complaint", name: "A de-identified customer complaint summary (no names, no order numbers)", cls: "internal", why: "Anything that points to a specific person is gone, so the risk is much lower.", fix: "Read it once more before pasting to be sure no name or order number is left." },
+      { id: "keys", name: "A config file with passwords and an API key", cls: "secret", why: "A password or key is a door key; pasting it hands the key to someone else.", fix: "Do not paste it. When you need help, replace the password with a placeholder such as (password) first." },
+      { id: "login", name: "A customer system login link and a one-time code", cls: "secret", why: "Whoever holds the login link and code can walk straight in.", fix: "Do not paste them. Describe the problem only; if already pasted, log out at once and change the password." },
     ],
     matrix: {
       public: {
@@ -165,21 +195,35 @@ export const DATADESK = {
         private: ["cond", "Fine with a condition. Check company and local rules first, paste only the needed fields, and keep a record of the handling."],
         none: ["ok", "Reasonable, and the steadiest default. To analyse, use a de-identified, coded version."],
       },
+      secret: {
+        personal: ["no", "Not allowed. Passwords and keys do not go into any AI; pasting one hands the key to someone else."],
+        company: ["no", "Not allowed. Even in the company account, passwords and keys should not be pasted; use the company's password manager."],
+        private: ["no", "Not allowed. Even in a company-managed setup, do not paste passwords or keys."],
+        none: ["ok", "Right, this is the only correct choice. If it has already been pasted, change that password or key at once and tell the person in charge."],
+      },
     },
     classRows: [
       ["Public", "Already published"],
       ["Internal", "Not outside yet, limited harm if it leaks"],
       ["Confidential", "Prices, costs, contracts, customer dealings"],
       ["Personal data", "Names, contact details or pay of customers or staff"],
+      ["Passwords and keys", "Passwords, API keys, login links, one-time codes. No exceptions: paste them nowhere"],
     ],
-    reveal: "See the four plain statements",
-    classesTitle: "Four data classes",
-    principlesTitle: "Four statements",
+    reveal: "Not sure? Read these few lines",
+    quickTitle: "When unsure, ask yourself three questions",
+    quick: [
+      "What happens if an outsider sees it? (Nothing much: public. Trouble: internal or confidential.)",
+      "Does it contain names, amounts, phone numbers or passwords? (If yes, rewrite it first or do not paste.)",
+      "Is this account the company's? (If not, do not paste company data.)",
+    ],
+    classesTitle: "Five data classes",
+    principlesTitle: "Five statements",
     principles: [
       "Rules follow the data class, not the tool. Tools change; classes do not.",
       "Use the company account, not a personal one: it can be recovered, it keeps a record, and it has terms.",
       "Rewrite, then classify: check if the remaining details together point to a particular buyer or order.",
       "A ban alone sends people underground. Give them an approved path; it works better than a notice.",
+      "Passwords and keys do not go anywhere; the only right place is nowhere.",
     ],
     masking: {
       title: "With the buyer’s name removed, can you still recognize the order?",
@@ -246,11 +290,13 @@ function buildSection() {
 
   const reveal = element("details", "access-reveal datadesk-reveal"); reveal.id = "datadesk-reveal";
   const summary = element("summary", null, "");
+  const quickTitle = element("h3", null, ""); quickTitle.id = "datadesk-quick-title";
+  const quickList = element("ul", "datadesk-classes"); quickList.id = "datadesk-quick";
   const classesTitle = element("h3", null, ""); classesTitle.id = "datadesk-classes-title";
   const classList = element("ul", "datadesk-classes"); classList.id = "datadesk-classes";
   const principlesTitle = element("h3", null, ""); principlesTitle.id = "datadesk-principles-title";
   const principles = element("ul"); principles.id = "datadesk-principles";
-  reveal.append(summary, classesTitle, classList, principlesTitle, principles);
+  reveal.append(summary, quickTitle, quickList, classesTitle, classList, principlesTitle, principles);
 
   const masking = element("section", "datadesk-closing");
   const maskingTitle = element("h3"); maskingTitle.id = "datadesk-masking-title";
@@ -340,6 +386,8 @@ function render() {
   places.replaceChildren(...x.places.map((place) => radio("datadesk-place", `datadesk-place-${place.id}`, place.id, picked.place === place.id, place.name, place.note, () => { picked.place = place.id; renderResult(x); })));
   renderResult(x);
   summary.textContent = x.reveal;
+  $("datadesk-quick-title").textContent = x.quickTitle;
+  $("datadesk-quick").replaceChildren(...x.quick.map((text) => element("li", null, text)));
   $("datadesk-classes-title").textContent = x.classesTitle;
   $("datadesk-classes").replaceChildren(...x.classRows.map(([name, note]) => { const li = element("li", null, ""); li.append(element("strong", null, name), document.createTextNode(` · ${note}`)); return li; }));
   $("datadesk-principles-title").textContent = x.principlesTitle;
