@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 
 async function openFlow(page, lang = "zh") {
   await page.goto(`/?lang=${lang}`);
+  // The market-signal figure now lives in the folded "deep read" section; it plays once the fold is open.
+  const fold = page.locator("details:has(.decision-flow)").first();
+  await fold.locator("summary").first().click();
+  await expect(fold).toHaveJSProperty("open", true);
   const figure = page.locator(".decision-flow").first();
   await figure.scrollIntoViewIfNeeded();
   return figure;
