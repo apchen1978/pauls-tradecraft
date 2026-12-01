@@ -576,15 +576,15 @@ para(c, MARGIN, PAGE_H - 141,
 
 proof_items = [
     ('01', 'ROOMVERSE 3D · 空間幻境',
-     '轉一轉視角，換牆面、地毯、窗簾與掛畫，看看光下的房間。示範／虛構情境；插畫轉 3D 的示意，顏色與質感以樣品和現場光線為準。', GOLD, PALE_GOLD),
+     '轉一轉視角，換牆面、地毯、窗簾與掛畫，看看光下的房間。示範／範例情境；插畫轉 3D 的示意，顏色與質感以樣品和現場光線為準。', GOLD, PALE_GOLD),
     ('02', 'Trade Street · 貿易街',
      '一櫃貨明天要出海。沿著港口走，在接力途中做幾個決定。教學示意，不含具體天數、費用或比例。', TEAL, PALE_TEAL),
     ('03', 'Which Step Holds? · 先走哪一步，才踩得住？',
-     '一間示範公司想用 AI。先走哪站，哪些基礎不能跳？示範／虛構情境，回應預先寫好。', BLUE, PALE_BLUE),
+     '一間示範公司想用 AI。先走哪站，哪些基礎不能跳？示範／範例情境，回應預先寫好。', BLUE, PALE_BLUE),
     ('04', 'Commercial Decision Desk · 商務決策工作台',
-     '承諾前，把淨貢獻、付款與未知放在同一張桌上，由負責人決定。示範／虛構資料。', ORANGE, PALE_ORANGE),
+     '承諾前，把淨貢獻、付款與未知放在同一張桌上，由負責人決定。示範／範例資料。', ORANGE, PALE_ORANGE),
     ('05', 'AI Lab',
-     '從個人到企業的 AI 實務十七章，附可操作的小互動，例如「要開幾個 agent？」。示範／虛構情境。', GOLD, CARD_BG),
+     '從個人到企業導入的 AI 實務，附可操作的小互動，如「要開幾個 agent？」。示範／範例情境。', GOLD, CARD_BG),
 ]
 proof_y = PAGE_H - 164
 for number, title, body, accent, bg in proof_items:
@@ -597,12 +597,12 @@ c.rect(MARGIN, 151, 4, 67, stroke=0, fill=1)
 c.setFont(JHB, 8.5)
 c.setFillColor(WHITE)
 para(c, MARGIN + 16, 198,
-     '五件作品都標示示範／虛構情境，不代表任何企業的實際成效。',
+     '五件作品都標示示範／範例情境，不代表任何企業的實際成效。',
      JHB, 8.5, WHITE, CONTENT_W - 32, leading=11)
 c.setFont(JH, 7.1)
 c.setFillColor(HexColor('#C2CEDB'))
 para(c, MARGIN + 16, 178,
-     "All five works are demonstrations on fictional scenarios; they do not represent any company's results.",
+     "All five works are demonstrations on example scenarios; they do not represent any company's results.",
      JH, 7.1, HexColor('#C2CEDB'), CONTENT_W - 32, leading=9)
 footer(c, 5)
 c.showPage()
