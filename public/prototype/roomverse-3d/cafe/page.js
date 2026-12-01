@@ -183,10 +183,18 @@ function renderCopy() {
 
 // Room tap targets and one shared bubble float over the 3D view and follow their anchors on screen.
 function placeTarget(button, rect) {
-  if (!rect) { button.hidden = true; return; }
-  const width = Math.max(44, rect.right - rect.left), height = Math.max(44, rect.bottom - rect.top), stageRect = $("stage").getBoundingClientRect();
+  if (!rect) { button.hidden = true; button.dataset.box = ""; return; }
+  const stageRect = $("stage").getBoundingClientRect();
+  const width = Math.max(44, rect.right - rect.left), height = Math.max(44, rect.bottom - rect.top);
+  const left = rect.left - stageRect.left + (rect.right - rect.left) / 2 - width / 2;
+  const top = rect.top - stageRect.top + (rect.bottom - rect.top) / 2 - height / 2;
   button.hidden = false;
-  Object.assign(button.style, { left: `${rect.left - stageRect.left + (rect.right - rect.left) / 2 - width / 2}px`, top: `${rect.top - stageRect.top + (rect.bottom - rect.top) / 2 - height / 2}px`, width: `${width}px`, height: `${height}px` });
+  // The platter's projected box jitters by a fraction of a pixel as it turns, and rewriting
+  // left/top every frame keeps the button "moving", so a tap never counts as a stable click.
+  const prev = button.dataset.box ? button.dataset.box.split(",").map(Number) : null;
+  if (prev && Math.abs(prev[0] - left) < 2 && Math.abs(prev[1] - top) < 2 && Math.abs(prev[2] - width) < 2 && Math.abs(prev[3] - height) < 2) return;
+  button.dataset.box = [left, top, width, height].join(",");
+  Object.assign(button.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 }
 
 // The record-player hint (Paul, 2026-11-16: visitors should know there is music): once per visit, when the record player has been on screen for about a second and it is not late night
