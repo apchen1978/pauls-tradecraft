@@ -815,7 +815,7 @@ function renderFastRoute() {
   const x = t();
   const enquiry = `/ai-lab/enquiry-demo/?lang=${state.lang}`;
   $("question-route-title").textContent = x.fastRoute.questionTitle;
-  const destinations = ["#c2", "#c18", enquiry];
+  const destinations = ["#c2", "#p3-data", enquiry];
   $("question-route-steps").replaceChildren(...destinations.map((href, index) => {
     const item = el("li");
     const link = el("a");
@@ -834,7 +834,7 @@ function renderFastRoute() {
     { href: "#c12", mark: "12", label: d().c12.title },
     { href: `/ai-lab/guide/?lang=${state.lang}`, mark: "", label: x.fastRoute.guide },
     { href: "#adopt", mark: "", label: ADOPTION[state.lang].title },
-    { href: "#c13", mark: "13", label: PART_TWO[state.lang].title },
+    { href: "#part3", mark: "III", label: x.fastRoute.company },
   ];
   $("fast-route-steps").replaceChildren(...steps.map((step) => {
     const li = el("li");

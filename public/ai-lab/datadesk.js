@@ -7,7 +7,7 @@ export const DATADESK = {
     opening: [
       "員工正要把一份資料貼進 AI 工具。",
       "是哪一份資料？貼到哪裡才合適？",
-      "規則依資料等級訂，不依工具訂。",
+      "這是資料分級的細版，給負責動手設規則的人。負責人想先看簡版，請看第 21 章。",
     ],
     demo: "示範／虛構情境。預先寫好的回應，不代表任何實際公司、產品或法規；實際做法以公司規定、廠商合約與當地法規為準，這不是法律意見。",
     deskTitle: "資料台",
@@ -110,7 +110,7 @@ export const DATADESK = {
     opening: [
       "An employee is about to paste a document into an AI tool.",
       "Which document is it, and where should it go?",
-      "The rule follows the data class, not the tool.",
+      "This is the detailed version of data classes, for whoever sets the rules. Decision-makers who want the short version can read chapter 21.",
     ],
     demo: "Illustration only: fictional, with pre-written responses. It does not describe any real company, product or law; company policy, vendor contracts and local rules decide the real answer, and this is not legal advice.",
     deskTitle: "Data desk",
