@@ -75,6 +75,11 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "morning-pour", title: { zh: "早安咖啡", en: "Morning Pour" }, rooms: ["Music Lounge"], engine: "morning", index: 0, cover: "/music-lounge/covers/morning-pour.webp?v=1",
+    mood: { zh: "114 BPM 陽光 D 大調，木箱鼓、鋼琴與鐵琴輕快開場", en: "114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove." },
+    made: { zh: "這首 114 BPM、D 大調的 40 小節原創早晨曲，以開放清亮的平台鋼琴主旋律搭配真實木箱鼓、Hi-Hat、小沙鈴與軟槌鐵琴（VCSL CC0 取樣）推動輕巧切分律動。副歌與半拍橋段鋪上立體聲暖墊音與真實小提琴弦樂，約 84 秒後順滑循環回開頭。", en: "An original 40-bar D-major morning track at 114 BPM: bright grand piano leads over a breezy syncopated groove built from real cajon, hi-hat, small shaker and soft-mallet vibraphone (VCSL CC0 samples). A stereo pad and sampled violin section lift the chorus and half-time bridge, looping after about 84 seconds." },
+  },
+  {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
     made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含 C 大調級進下行的延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。延伸段另鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle. The extension carries a very soft sustained violin layer from CC0 samples." },

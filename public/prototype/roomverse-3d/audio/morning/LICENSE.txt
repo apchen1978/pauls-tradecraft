@@ -1,0 +1,21 @@
+Percussion & Vibraphone samples used by "Morning Pour" (早安咖啡)
+=================================================================
+
+Source: Versilian Community Sample Library (VCSL), Struck Idiophones.
+Project: https://github.com/sgossner/VCSL (LICENSE file: CC0 1.0 Universal, a public-domain dedication).
+
+Original files (all CC0 1.0):
+- Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav -> cajon_bass.mp3
+- Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr1.wav -> cajon_slap.mp3
+- Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr1.wav -> cajon_ghost.mp3
+- Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav -> hat_closed.mp3
+- Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_rr1_Mid.wav -> hat_open.mp3
+- Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav -> shaker_dn.mp3
+- Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav -> shaker_up.mp3
+- Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_D4_v2_rr1_Main.wav -> vibe_D4.mp3 (MIDI 74, D5)
+- Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav -> vibe_F4.mp3 (MIDI 77, F5)
+- Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A4_v2_rr1_Main.wav -> vibe_A4.mp3 (MIDI 81, A5)
+- Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v2_rr1_Main.wav -> vibe_C5.mp3 (MIDI 84, C6)
+
+What was done here: leading silence trimmed to attack onset, mixed to mono at 44.1 kHz, levelled with FFmpeg loudnorm (I=-16:TP=-1.5:LRA=7), given a 30 ms end fade-out, and encoded as 64 kbps CBR MP3 (~95.1 KB total).
+CC0 asks for no credit; it is given anyway, with thanks to the Versilian Studios community.

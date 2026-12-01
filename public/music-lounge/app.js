@@ -36,7 +36,7 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "morning", ids: ["window-afternoon"] },
+  { id: "morning", ids: ["morning-pour", "window-afternoon"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
@@ -190,6 +190,11 @@ async function makePlayer(track) {
     const { createRoomRecord } = await import("/prototype/roomverse-3d/bedroom/sound.js?v=auto");
     const player = createRoomRecord();
     if (track.id === "brooklyn-windowsill") player.setLead?.(brooklynLead); // the voice chosen on the card
+    return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
+  }
+  if (track.engine === "morning") {
+    const { createMorningMusic } = await import("/prototype/roomverse-3d/morning-score.js?v=auto");
+    const player = createMorningMusic();
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   if (track.engine === "game") {
