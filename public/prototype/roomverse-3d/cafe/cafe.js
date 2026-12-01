@@ -765,22 +765,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
-  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close" }) => {
+  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close", service = false, yaw = 0 }) => {
     const s = scale, small = detail === "small", points = [[0, 0.002], [0.021, 0.002], [0.024, 0.004], [0.025, 0.008], [0.031, 0.051], [0.0325, 0.054], [0.034, 0.054], [0.034, 0.051], [0.029, 0.05], [0.023, 0.012], [0.019, 0.008], [0, 0.008]];
-    const base = y + (saucer ? 0.009 * s : 0);
+    // The counter set has a tulip bowl, recessed foot ring, and integrated rolled lip nested in a sculpted saucer well.
+    const profile = service ? [[0, 0.0025], [0.017, 0.0025], [0.0185, 0.0005], [0.0215, 0.0005], [0.023, 0.003], [0.0235, 0.007], [0.0278, 0.0135], [0.032, 0.024], [0.0352, 0.036], [0.037, 0.048], [0.0375, 0.0535], [0.0368, 0.0562], [0.0352, 0.0572], [0.0335, 0.056], [0.033, 0.051], [0.0318, 0.040], [0.0292, 0.028], [0.0245, 0.018], [0.0185, 0.013], [0, 0.012]] : points;
+    const base = y + (saucer ? (service ? 0.010 : 0.009) * s : 0);
+    const segs = small ? 12 : (service ? 36 : 24);
     if (saucer) {
-      const dish = [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
-      part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), 20).translate(x, y, z), { tile: 1 });
-      part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
+      const dish = service
+        ? [[0, 0.002], [0.024, 0.002], [0.026, 0], [0.030, 0], [0.033, 0.0025], [0.047, 0.006], [0.0575, 0.0115], [0.0635, 0.0158], [0.0626, 0.0176], [0.0598, 0.0172], [0.050, 0.0124], [0.035, 0.009], [0.027, 0.0085], [0.024, 0.0105], [0, 0.0105]]
+        : [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
+      part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), service ? 36 : 20).translate(x, y, z), { tile: 1 });
+      if (!service) part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
     }
-    part(material, new THREE.LatheGeometry(points.map(([r, h]) => new THREE.Vector2(r * s, h * s)), small ? 12 : 24).translate(x, base, z), { tile: 1 });
-    part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
-    const handle = new THREE.CatmullRomCurve3([[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]].map(([dx, dy]) => new THREE.Vector3(x + dx * s, base + dy * s, z)));
-    part(material, new THREE.TubeGeometry(handle, small ? 8 : 12, 0.0045 * s, small ? 5 : 6, false), { tile: 1 });
+    part(material, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * s, h * s)), segs).translate(x, base, z), { tile: 1 });
+    if (!service) part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
+    const grip = service ? [[0.0335, 0.046], [0.0455, 0.0485], [0.0545, 0.0425], [0.053, 0.0305], [0.0435, 0.022], [0.0295, 0.0215]] : [[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]];
+    const handle = new THREE.CatmullRomCurve3(grip.map(([dx, dy]) => new THREE.Vector3(x + dx * s * Math.cos(yaw), base + dy * s, z + dx * s * Math.sin(yaw))));
+    part(material, new THREE.TubeGeometry(handle, small ? 8 : (service ? 18 : 12), (service ? 0.0034 : 0.0045) * s, small ? 5 : (service ? 10 : 6), false), { tile: 1 });
     if (coffee) {
-      const surface = base + 0.047 * s;
-      part("coffee", new THREE.CircleGeometry(0.0285 * s, 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
-      part("kraft", new THREE.TorusGeometry(0.027 * s, 0.0015 * s, 5, 20).rotateX(Math.PI / 2).translate(x, surface + 0.0005 * s, z), { tile: 1 });
+      const surface = base + (service ? 0.0495 : 0.047) * s;
+      part("coffee", new THREE.CircleGeometry((service ? 0.033 : 0.0285) * s, service ? 32 : 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
+      part("kraft", new THREE.TorusGeometry((service ? 0.0317 : 0.027) * s, (service ? 0.0013 : 0.0015) * s, 5, service ? 32 : 20).rotateX(Math.PI / 2).translate(x, surface + 0.0004 * s, z), { tile: 1 });
       if (latte) {
         const heart = new THREE.Shape(); heart.moveTo(0, -0.009); heart.bezierCurveTo(-0.018, 0.002, -0.009, 0.013, 0, 0.006); heart.bezierCurveTo(0.009, 0.013, 0.018, 0.002, 0, -0.009);
         part("ceramic", new THREE.ShapeGeometry(heart).rotateX(-Math.PI / 2).translate(x, surface + 0.0015 * s, z), { tile: 1 });
@@ -2089,18 +2095,20 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // front edge. It is now turned to follow the edge (its yaw is the slope of the shift curve) and each cup takes the shift of its own x.
     {
       const bx0 = -1.14, bx1 = -0.69, bxm = (bx0 + bx1) / 2, slope = (counterShift(bx1) - counterShift(bx0)) / (bx1 - bx0);
+      const boardAngle = -Math.atan(slope);
       partShift = counterShift(bxm);
-      part("oak", new THREE.BoxGeometry(bx1 - bx0, 0.018, 0.21).rotateY(-Math.atan(slope)).translate(bxm, top + 0.009, c.z1 - 0.175), { tile: 1 });
-      // Paul 2026-11-23: three identical cups in an even row along this board, like a cupping set: repetition reads as
-      // order and the row carries the rhythm. Old -> new: two cups at -1.03 / -0.81 -> three at -1.06 / -0.92 / -0.78,
-      // 140 mm apart. They take the BOARD's shift (its middle), not each cup's own: the board is one rigid box turned to
-      // follow the curved edge, so a per-cup shift left two of them up to 100 mm off the board, which the construction
-      // audit caught the moment they were registered.
-      const boardTop = top + 0.018, boardZ = c.z1 - 0.175 + counterShift(bxm);
-      const boardSurface = { shape: "rect", x0: bx0, x1: bx1, z0: boardZ - 0.105, z1: boardZ + 0.105, y: boardTop };
-      for (const [index, x] of [-1.06, -0.92, -0.78].entries()) {
-        ceramicCup({ x, y: boardTop, z: c.z1 - 0.175, coffee: true });
-        registerSupport(`bar-cupping-cup-${index}`, "rest", { base: { x, y: boardTop, z: boardZ, radius: 0.062 }, surface: boardSurface });
+      part("oak", new THREE.BoxGeometry(bx1 - bx0, 0.018, 0.21).rotateY(boardAngle).translate(bxm, top + 0.009, c.z1 - 0.175), { tile: 1 });
+      // Paul 2026-11-23 / 2026-12-01: three matching cups spaced evenly along the rotated oak board's own centerline,
+      // with subtle natural handle and spoon variations so the cupping row reads as calm and hand-placed.
+      const boardTop = top + 0.018, boardZLocal = c.z1 - 0.175;
+      for (const [index, offset] of [-0.142, 0, 0.142].entries()) {
+        const cx = bxm + offset * Math.cos(boardAngle), cz = boardZLocal - offset * Math.sin(boardAngle);
+        const yaw = boardAngle + [0.18, 0.42, 0.26][index];
+        ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, spoon: false, service: true, yaw });
+        registerSupport(`bar-cupping-cup-${index}`, "rest", {
+          base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.0635 },
+          surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(0.105, 0.225 - Math.abs(offset)), y: boardTop },
+        });
       }
     }
     partShift = counterShift(-0.57); // Paul 2026-11-22: the biscuit plate was built with the shift of the board beside it (x -0.92, 19 cm towards the guests) but stands at x -0.57, where the counter edge has swung 12 cm the other way: it hung over the front edge. It now follows the counter at its own x.
@@ -2817,10 +2825,13 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       for (const [bx2, by2, bz2] of [[0.016, 0.152, 0.006], [0.026, 0.139, 0.012], [0.007, 0.139, 0.0]]) part("loungeDetail", colorize(new THREE.SphereGeometry(0.0062, 8, 6).scale(1, 1.3, 1).translate(SX + bx2, T + by2, zc + bz2), 0xe86a55), { tile: 1 });
     }
 
-    partShift = counterShift(-0.9);
+    // Moved off x -0.90 (where the pin and slips pierced the middle cupping cup on the oak board) to beside the checkout terminal.
+    partShift = 0;
+    const spikeX = 1.09, spikeZ = -0.76;
     // receipt spike: a steel disc, a pin and a few white slips
-    part("steel", new THREE.CylinderGeometry(0.03, 0.03, 0.008, 20).translate(-0.9, T + 0.004, zc), { tile: 1 }); part("steel", new THREE.CylinderGeometry(0.0025, 0.0025, 0.12, 6).translate(-0.9, T + 0.068, zc), { tile: 1 });
-    for (let i = 0; i < 4; i++) slab("paper", [-0.9 - 0.025, -0.9 + 0.025], [T + 0.012 + i * 0.012, T + 0.0138 + i * 0.012], [zc - 0.02 + (i % 2) * 0.006, zc + 0.02 + (i % 2) * 0.006], { tile: 1 });
+    part("steel", new THREE.CylinderGeometry(0.03, 0.03, 0.008, 20).translate(spikeX, T + 0.004, spikeZ), { tile: 1 }); part("steel", new THREE.CylinderGeometry(0.0025, 0.0025, 0.12, 6).translate(spikeX, T + 0.068, spikeZ), { tile: 1 });
+    for (let i = 0; i < 4; i++) slab("paper", [spikeX - 0.025, spikeX + 0.025], [T + 0.012 + i * 0.012, T + 0.0138 + i * 0.012], [spikeZ - 0.02 + (i % 2) * 0.006, spikeZ + 0.02 + (i % 2) * 0.006], { tile: 1 });
+    registerSupport("bar-receipt-spike", "rest", { base: { x: spikeX, y: T, z: spikeZ, radius: 0.03 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
   }
   partShift = 0;
 
