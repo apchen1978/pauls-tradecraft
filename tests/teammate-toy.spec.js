@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { loose } from "./helpers/zh-text.js";
 
 const OUT = "/opt/cursor/artifacts/screenshots";
 mkdirSync(OUT, { recursive: true });
@@ -179,8 +180,8 @@ test.describe("nav names", () => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/?lang=${lang}`);
         const nav = page.locator("header nav");
-        const showcaseLink = nav.getByRole("link", { name: showcase, exact: true });
-        const worksLink = nav.getByRole("link", { name: works, exact: true });
+        const showcaseLink = nav.getByRole("link", { name: loose(showcase, { exact: true }) });
+        const worksLink = nav.getByRole("link", { name: loose(works, { exact: true }) });
         const labLink = nav.getByRole("link", { name: "AI Lab", exact: true });
         await expect(showcaseLink).toHaveAttribute("href", "#showcase");
         await expect(worksLink).toHaveAttribute("href", "#works");

@@ -2,9 +2,10 @@ import { mkdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve, extname } from "node:path";
 import { expect, test } from "@playwright/test";
+import { loose } from "./helpers/zh-text.js";
 
 const destinations = [
-  "roomverse-3d", "trade-street", "ai-funnel", "enterprise-ai-path", "feeling-to-room", "teammate-type", "secrets-on-the-corner",
+  "roomverse-3d", "trade-street", "well-said", "ai-funnel", "enterprise-ai-path", "feeling-to-room", "teammate-type", "secrets-on-the-corner",
   "take-the-lantern-apart", "match-the-approved-lamp", "room-mode-remote",
 ];
 mkdirSync("output/showcase-entry", { recursive: true });
@@ -15,22 +16,29 @@ for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.goto(`/?lang=${lang}#showcase`);
       const section = page.locator("#showcase");
-      await expect(section.getByRole("heading", { level: 2 })).toHaveText(lang === "zh" ? "沉浸典藏" : "Immersive Collection");
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(lang === "zh" ? loose("沉浸典藏", { exact: true }) : "Immersive Collection");
       await expect(section.locator("article")).toHaveCount(destinations.length);
       for (const [index, destination] of destinations.entries()) {
         const card = section.locator("article").nth(index);
         if (destination === "roomverse-3d") {
-          // ROOMVERSE is a series card: one cover and one button per open room, in order Room 01, Room 02, Room 03.
+          // ROOMVERSE is a series card: one cover and one button per open room, in order Room 01 to Room 04.
           const covers = card.locator("a:has(img)"), buttons = card.locator("a:not(:has(img))");
-          await expect(covers).toHaveCount(3); await expect(buttons).toHaveCount(3);
-          for (const [i, path] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/kitchen/"].entries()) {
+          await expect(covers).toHaveCount(4); await expect(buttons).toHaveCount(4);
+          for (const [i, path] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/kitchen/", "/prototype/roomverse-3d/cafe/"].entries()) {
             await expect(covers.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`); // the home cover marks the entry route; each room owns its default mood
             await expect(buttons.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`);
             await expect(covers.nth(i).locator("img")).toHaveCount(1);
           }
-          await expect(card.getByRole("heading", { level: 4 })).toHaveCount(3);
+          await expect(card.getByRole("heading", { level: 4 })).toHaveCount(4);
           await expect(card.locator("h3 + p")).not.toBeEmpty();
-          await expect(card.locator("h3 + p + p")).not.toBeEmpty();
+          await expect(card.locator("ul + p")).not.toBeEmpty(); // the line under the room list
+          continue;
+        }
+        if (destination === "well-said") {
+          // An outside work: its cover leaves the site, so it opens in a new tab with a safe rel.
+          const outside = card.locator("a:has(img)");
+          await expect(outside).toHaveAttribute("href", /^https:\/\/apchen1978\.github\.io\/toeic-950-challenge\//);
+          await expect(outside).toHaveAttribute("rel", /noopener/);
           continue;
         }
         const cover = card.locator("a:has(img)");
@@ -46,17 +54,17 @@ for (const width of [390, 768, 1440]) {
         await expect(card.locator("h3 + p")).not.toBeEmpty();
         await expect(card.locator("h3 + p + p")).not.toBeEmpty();
       }
-      const feelingFirst = section.locator("article").nth(4);
-      await expect(feelingFirst.locator("h3 + p")).toHaveText(lang === "zh"
+      const feelingFirst = section.locator("article").filter({ has: page.locator('a[href^="/prototype/feeling-to-room/"]') });
+      await expect(feelingFirst.locator("h3 + p")).toHaveText(loose(lang === "zh"
         ? "先認識一位女生今天的處境，再替她選一個回家的方向。"
-        : "Meet one woman’s day, then pick a direction for her to come home to.");
-      await expect(feelingFirst.locator("h3 + p + p")).toHaveText(lang === "zh"
+        : "Meet one woman’s day, then pick a direction for her to come home to.", { exact: true }));
+      await expect(feelingFirst.locator("h3 + p + p")).toHaveText(loose(lang === "zh"
         ? "看見 AI 如何快速給三個方向，也看見人如何取捨、深化成能生活的細節。"
-        : "See how AI can offer three directions quickly, and how a person chooses and deepens them into details you can live with.");
+        : "See how AI can offer three directions quickly, and how a person chooses and deepens them into details you can live with.", { exact: true }));
       await section.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `output/showcase-entry/after-${lang}-${width}.png` });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      const start = section.getByRole("link", { name: lang === "zh" ? "從《街角的秘密》開始" : "Try Secrets on the Corner" });
+      const start = section.getByRole("link", { name: loose(lang === "zh" ? "從《街角的秘密》開始" : "Try Secrets on the Corner") });
       const popupPromise = page.waitForEvent("popup");
       await start.click();
       const popup = await popupPromise;

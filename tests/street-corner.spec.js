@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loose } from "./helpers/zh-text.js";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
@@ -15,12 +16,14 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/?lang=${lang}#showcase`);
       const showcase = page.locator("#showcase");
       const title = lang === "zh" ? "街角的秘密" : "Secrets on the Corner · 街角的秘密";
-      const card = showcase.getByRole("heading", { name: title }).locator("xpath=ancestor::article[1]");
+      const card = showcase.getByRole("heading", { name: loose(title) }).locator("xpath=ancestor::article[1]");
       await expect(card).toBeVisible();
-      await expect(showcase.locator("article").nth(4)).toContainText(title);
+      await expect(showcase.locator("article").filter({ has: page.locator(`a[href^="/prototype/secrets-on-the-corner/"]`) })).toContainText(loose(title));
+      // Showcase pictures start as a 1x1 placeholder and take their real source when the card scrolls into view.
+      await card.scrollIntoViewIfNeeded();
       await expect(card.locator("img")).toHaveAttribute("src", "/prototype/secrets-on-the-corner/assets/queue-mobile.webp");
-      await expect(page.locator("#garage").getByRole("heading", { name: title })).toHaveCount(0);
-      const link = card.getByRole("link", { name: lang === "zh" ? "走進街角" : "Enter the street" });
+      await expect(page.locator("#garage").getByRole("heading", { name: loose(title) })).toHaveCount(0);
+      const link = card.getByRole("link", { name: loose(lang === "zh" ? "走進街角" : "Enter the street") });
       await expect(link).toHaveAttribute("href", new RegExp(`/prototype/secrets-on-the-corner/\\?lang=${lang}$`));
 
       await page.goto(`/prototype/secrets-on-the-corner/?lang=${lang}`);
