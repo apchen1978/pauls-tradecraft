@@ -378,7 +378,7 @@ c.circle(cx + 9, cy - 55, 4, stroke=0, fill=1)
 
 y = PAGE_H - 148
 c.setFillColor(WHITE)
-for ln in ['把 15 年國際業務總監的判斷，', '做成人和 AI 一起用的工具。']:
+for ln in ['把 15 年國際業務總監的判斷，', '轉化為人和 AI 一起用的工具。']:
     c.setFont(JHB, 25)
     c.drawString(MARGIN, snap(y), ln)
     y -= 38
