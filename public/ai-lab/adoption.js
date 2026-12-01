@@ -163,6 +163,7 @@ export const PART_THREE = {
       closing: "先把 AI 放進一件小事，讓大家看得見，再讓它慢慢累積。",
       dataLink: "回到第 18 章資料台",
       leadLink: "看一個 AI 補短板的例子：海外客戶開發",
+      orchLink: "看一次真實的多 agent 流水線：Orchestration Lab",
     },
     rail: ["第三部・導入篇", "個人與公司", "階段與卡點", "公司的記憶", "萬一與更後面"],
   },
@@ -328,6 +329,7 @@ export const PART_THREE = {
       closing: "Put AI into one small task, let people see it, then let it build up slowly.",
       dataLink: "Back to chapter 18, the data desk",
       leadLink: "An example of AI covering a gap: overseas lead discovery",
+      orchLink: "See a real multi-agent run: Orchestration Lab",
     },
     rail: ["Part III · Adoption", "One person vs the company", "Stages and snags", "Company memory", "What if, and later"],
   },
@@ -574,7 +576,8 @@ function renderC22(x) {
   const links = h("p", "p3-links");
   const a1 = h("a", null, c.dataLink); a1.href = "#c18";
   const a2 = h("a", null, c.leadLink); a2.href = LEAD_URL; a2.rel = "noopener"; a2.target = "_blank";
-  add(links, a1, document.createTextNode(" · "), a2);
+  const a3 = h("a", null, c.orchLink); a3.href = `/ai-lab/orchestration/?lang=${currentLang()}`; a3.className = "p3-orch-link";
+  add(links, a1, document.createTextNode(" · "), a2, document.createTextNode(" · "), a3);
   body.replaceChildren(h("p", "sub", c.lead), set, scenario, later, closing, links);
   renderScenario(x);
 }
