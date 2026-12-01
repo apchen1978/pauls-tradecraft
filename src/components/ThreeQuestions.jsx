@@ -54,7 +54,7 @@ const copy = {
         takeaway: "卡住承諾的條件、還要補的文件，以及付款保障（信用狀、信保）和匯率風險。",
         cta: "試兩分鐘：看這筆訂單卡在哪裡",
         value: "降風險",
-        evidence: "證據：示範。判斷規則可以重跑檢查；資料是虛構的，商業成效尚未驗證。",
+        evidence: "證據：示範。判斷規則可以重跑檢查；資料是範例，商業成效尚未驗證。",
         deep: "看完整案例：商務決策工作台",
       },
       {
@@ -103,7 +103,7 @@ const copy = {
         takeaway: "The conditions holding back the commitment, the documents still needed, and the payment-security (L/C, credit insurance) and currency risk.",
         cta: "Try two minutes: see where an order is stuck",
         value: "Reduce risk",
-        evidence: "Evidence: demo. The decision rules can be rerun and checked; the data is fictional and business results are not yet verified.",
+        evidence: "Evidence: demo. The decision rules can be rerun and checked; the data is example and business results are not yet verified.",
         deep: "Read the full case: Commercial Decision Desk",
       },
       {

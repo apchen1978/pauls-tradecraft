@@ -7,14 +7,14 @@ const COPY = {
     title: "Quote Lens — 賺錢不等於現金夠用",
     question: "這張報價賺錢，但你要先墊多少現金、什麼時候墊？",
     cta: "試用互動示範",
-    labels: ["虛構情境", "互動原型"],
+    labels: ["範例情境", "互動原型"],
     href: DEMO,
   },
   en: {
     title: "Quote Lens — Profit Is Not Cash",
     question: "This quote is profitable, but how much cash do you have to front, and when?",
     cta: "Try the interactive demo",
-    labels: ["Fictional scenarios", "Interactive prototype"],
+    labels: ["Example scenarios", "Interactive prototype"],
     href: `${DEMO}?lang=en`,
   },
 };
@@ -24,7 +24,7 @@ for (const width of [390, 1440]) {
     test.use({ viewport: { width, height: width === 390 ? 844 : 1000 } });
 
     for (const lang of ["zh", "en"]) {
-      test(`${lang}: the card states the business problem first, labels itself a fictional prototype, and links to the demo`, async ({ page }) => {
+      test(`${lang}: the card states the business problem first, labels itself an example prototype, and links to the demo`, async ({ page }) => {
         const external = [];
         page.on("request", (request) => {
           if (!request.url().startsWith("http://127.0.0.1:4173")) external.push(request.url());

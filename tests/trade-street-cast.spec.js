@@ -52,7 +52,7 @@ for (const width of [390, 1440]) {
       page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
       await page.goto(`${base}/cast/index.html?lang=zh`);
       await expect(page.getByRole("heading", { level: 1, name: "貿易街的人" })).toBeVisible();
-      await expect(page.locator("#boundary")).toContainText("人物與名字都是虛構");
+      await expect(page.locator("#boundary")).toContainText("人物與名字都是範例");
       await expect(page.locator("#grid article")).toHaveCount(8);
       await expect(page.locator("#roster a")).toHaveCount(8);
       for (const id of CAST_ORDER) {

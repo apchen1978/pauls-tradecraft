@@ -27,7 +27,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("h1")).toHaveText(lang === "zh" ? "街角的秘密" : "Secrets on the Corner");
       await expect(page.locator(".hero-prompt")).toHaveAttribute("href", "#first-impression");
       await expect(page.locator(".draft-label")).toHaveText(lang === "zh" ? "示意玩具，不是店家分析。" : "A toy, not a shop analysis.");
-      await expect(page.locator(".disclosure")).toContainText(lang === "zh" ? "示意玩具，虛構情境" : "A toy set in a fictional scene");
+      await expect(page.locator(".disclosure")).toContainText(lang === "zh" ? "示意玩具，範例情境" : "A toy set in an example scene");
       await expect(page.locator("#trade-bridge-link")).toHaveAttribute("href", `/prototype/take-the-lantern-apart/?lang=${lang}`);
       await expect(page.locator("#route-progress")).toBeEmpty();
       await expect(page.locator("#decision")).toBeHidden();

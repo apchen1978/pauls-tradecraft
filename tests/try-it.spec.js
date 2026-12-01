@@ -31,13 +31,13 @@ for (const width of [390, 1440]) {
       });
     }
 
-    test("both entries are reachable by keyboard and show a fictional-data note", async ({ page }) => {
+    test("both entries are reachable by keyboard and show an example-data note", async ({ page }) => {
       await page.goto("/?lang=zh");
       const entry = page.locator("#try-it");
       await expect(entry.getByRole("button")).toHaveCount(2);
       await entry.getByRole("button").first().focus();
       await expect(entry.getByRole("button").first()).toBeFocused();
-      await expect(entry.getByText("虛構")).toBeVisible();
+      await expect(entry.getByText("範例")).toBeVisible();
     });
   });
 }
