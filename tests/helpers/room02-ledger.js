@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 84181, meshes: 337 }),
+  scene: Object.freeze({ vertices: 84121, meshes: 339 }),
   // The bedside pocket set (glasses case, matchbox, cable, charge puck, two vitamin bottles) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 1079, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 83102, meshes: 335 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 83042, meshes: 337 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 165, phone: 162 }),
   // Draw calls after switching to each mood.
@@ -35,6 +35,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-11-19", change: "a second recessed downlight on the bed side, the desk downlight mirrored (shared trim geometry and material, the track lens material), with one shadowless SpotLight on the bed switch. Measured unchanged: its two meshes sit on the scene outside the counted room group, like the desk downlight, and are above the opening view", vertices: 65540, meshes: 306, desktopCalls: 159, phoneCalls: 156 },
     { date: "2026-11-28", change: "the sofa area (Paul): a deeper sofa frame, a stone pedestal table (Room 04's lounge table) with two hardbacks, a pen, Room 04's brick-red mug and steam, and Room 01's slippers in charcoal. The ledger had drifted from its record (the caps passed at about 75,000); this line re-measures the scene at 81,237 vertices and 332 meshes, and the vertex headroom goes from 9,600 to 15,000 on Paul's word", vertices: 81237, meshes: 332, desktopCalls: 160, phoneCalls: 157 },
     { date: "2026-12-02", change: "Room 02 pillows (Paul): a softer sewn silhouette (rounded plan, pinched corners, a short pillowcase flange, subtler wrinkles and a cotton sheen), the two sleeping pillows lean on the headboard and are pressed into the mattress, and a smaller accent pillow sits in front on the turned-back duvet. Light quilting and a fuller head fold on the duvet. The record also picks up #1319's pillow piping, which had not been written here. Headroom unchanged.", vertices: 84181, meshes: 337, desktopCalls: 165, phoneCalls: 162 },
+    { date: "2026-12-02", change: "Room 02 sofa throw cushions (Paul): the diamond and lumbar GLBs are replaced with the same sewn-pillow construction as the bed pillows (rounded plan, pinched corners, flange and piping, soft wrinkles and a cotton sheen), leaning in the seat/back corner and pressed into the seat. Anchors and the oat lumbar colour stay put. Vertices fall slightly (the GLBs were heavier); two piping meshes are added. Draw calls and headroom unchanged.", vertices: 84121, meshes: 339, desktopCalls: 165, phoneCalls: 162 },
   ]),
 });
 

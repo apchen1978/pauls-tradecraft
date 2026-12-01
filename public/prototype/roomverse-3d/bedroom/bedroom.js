@@ -1594,15 +1594,30 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const pairGeo = mergeGeometries([put(.72, .36, 1.75, false), put(.66, .58, 2.35, true)], false); pairGeo.computeVertexNormals();
     const slippers = new THREE.Mesh(pairGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); slippers.name = "sofa-rug-slippers"; slippers.castShadow = slippers.receiveShadow = true; root.add(slippers);
   }
-  // Keep the two loose cushions inside the seat/back corner. A slight lean and uneven roll read as fabric at rest;
-  // the previous 45-degree yaw made the square cushion show mostly its thin side from the room.
-  const sofaCushions = [
-    { file: "diamond-cushion-v1.glb", name: "sofa-cushion-diamond", position: [-.4, .62, -.11], rotation: [-.25, .38, -.06], scale: [.96, 1, .96] },
-    { file: "lumbar-cushion-v1.glb", name: "sofa-cushion-lumbar", position: [.34, .55, -.11], rotation: [-.25, -.03, .08], scale: [.98, 1, 1] },
-  ];
-  for (const { file, name, position, rotation, scale } of sofaCushions) {
-    loadGlb(new URL(`./models/${file}`, import.meta.url).href, { anchor: "center", roughness: 1, weave: true }).then((g) => { g.name = name; if (name.endsWith("lumbar")) g.traverse((o) => { if (o.isMesh) { o.material.vertexColors = false; o.material.color.set("#e2d6c0"); o.material.needsUpdate = true; } }); /* the stripes came out as grey smudges: a plain oat cover */ g.position.set(...position); g.rotation.set(Math.PI / 2 + rotation[0], rotation[1], rotation[2]); g.scale.set(...scale); sofa.add(g); redraw(); }).catch(() => {});
-  }
+  // Keep the two loose cushions inside the seat/back corner. The same sewn-pillow construction as the bed
+  // pillows (Paul 2026-12-02): a rounded plan, pinched corners, a short flange and piping on the seam, soft
+  // wrinkles and a cotton sheen. A slight lean and uneven roll still read as fabric at rest; the previous
+  // 45-degree yaw made the square cushion show mostly its thin side from the room. The GLB pair is gone;
+  // the anchors (name and local position) stay put so the sofa cover swap keeps the same cushions.
+  const sofaPillowAt = (name, w, h, d, dent, seed, mat, pipeColor, position, rotation, targetBottom) => {
+    const g = new THREE.Group(); g.name = name; g.position.set(...position); g.rotation.set(...rotation);
+    const mesh = new THREE.Mesh(pillowGeo(w, h, d, dent, seed), mat);
+    mesh.castShadow = mesh.receiveShadow = true;
+    pillowPiping(mesh, w, d, new THREE.MeshStandardMaterial({ color: pipeColor, roughness: 1 }));
+    g.add(mesh); sofa.add(g);
+    for (let i = 0; i < 5; i++) { // press the underside into the seat in world Y without moving the group's locked anchor
+      sofa.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g), dy = targetBottom - box.min.y;
+      if (Math.abs(dy) < .0008) break;
+      const world = mesh.getWorldPosition(new THREE.Vector3()); world.y += dy;
+      g.updateMatrixWorld(true); mesh.position.copy(g.worldToLocal(world));
+    }
+  };
+  const sofaDiamondMat = pillowCloth(); sofaDiamondMat.color.set("#b8c4cc");
+  const sofaLumbarMat = pillowCloth(); sofaLumbarMat.color.set("#e2d6c0"); // the old lumbar's oat cover; the diamond is a cool grey so it is not another white hotel pillow
+  // pillowGeo already stands in Y, so there is no extra PI/2 the GLBs needed. Target bottoms sit in the seat (above the frame, below the seat top).
+  sofaPillowAt("sofa-cushion-diamond", .40, .15, .38, .02, 3, sofaDiamondMat, "#9aa3aa", [-.4, .62, -.11], [-1.00, .38, -.06], .40);
+  sofaPillowAt("sofa-cushion-lumbar", .50, .13, .32, .014, 4, sofaLumbarMat, "#cfc3ae", [.34, .55, -.11], [-1.05, -.03, .08], .405);
   // Round coffee table (72 cm, 38 cm high): a travertine top on a dark metal ring base (Codex's D2 reference), plus a small side table.
   const travertine = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "#cdbc9c"; ctx.fillRect(0, 0, w, h);
