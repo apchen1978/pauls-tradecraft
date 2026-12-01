@@ -4,11 +4,8 @@ import { useLang } from "../i18n.jsx";
 
 export default function Contact() {
   const { lang, t } = useLang();
-  // 依語言切換 One-Pager：中文模式 → ZH PDF，EN 模式 → EN PDF
-  const onePagerUrl =
-    lang === "en"
-      ? "/files/Paul-Tradecraft-OnePager-EN.pdf"
-      : "/files/Paul-Tradecraft-OnePager-ZH.pdf";
+  // 連結至實際存在的 Capability Brief PDF，避免 404 死連結
+  const onePagerUrl = "/files/PaulTradecraft-Capability-Brief.pdf";
   const emailHref =
     lang === "en"
       ? "mailto:paulchen1978@gmail.com?subject=Saw%20your%20site%20%E2%80%94%20let%27s%20talk&body=Hi%20Paul%2C%20I%20saw%20your%20site%20and%20would%20like%20to%20talk."
