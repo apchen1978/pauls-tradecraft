@@ -3,54 +3,54 @@
   "lang": "en",
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
-  "kicker": "Human–AI delivery portfolio · International sales",
-  "title": "I turn 15 years of international sales judgment into tools that people and AI can run together.",
-  "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "For decision-makers who want AI to genuinely work inside sales and operations. Background includes mainland China channels (exclusive stores, wholesale, projects) and team management.",
+  "kicker": "Human–AI delivery portfolio · Commercial judgment & craft",
+  "title": "Translating 15 years of international commercial judgment into tools people and AI run together.",
+  "positioning": "Scope · Numbers · Verification · Delivery",
+  "subtitle": "Grounded in global sales, mainland China multi-channel leadership (retail, wholesale, projects), and accounting—bringing disciplined AI into real operations and interactive work.",
   "stats": [
     {
-      "value": "955",
-      "label": "TOEIC (2019)"
+      "value": "15+ yrs",
+      "label": "Global sales & team leadership"
     },
     {
       "value": "NCCU",
-      "label": "Accounting: numbers first, then commitments"
+      "label": "Accounting: numbers before commitments"
     },
     {
-      "value": "Director",
-      "label": "International sales & AI-native building"
+      "value": "AI-Native",
+      "label": "Commercial systems & 3D builds"
     }
   ],
-  "featuredLabel": "FEATURED · HUMAN–AI COLLABORATION",
-  "featuredTitle": "ROOMVERSE 3D: from an AI first draft to a room that feels lived in",
-  "featuredBody": "AI drafts a room fast. A person's judgment makes it feel lived in: how the light falls, which colours sit together, which object does not belong. Rotate the room and see.",
+  "featuredLabel": "FEATURED · HUMAN–AI CRAFT IN ACTION",
+  "featuredTitle": "ROOMVERSE 3D: from an AI first draft to a room with real light and warmth",
+  "featuredBody": "AI sketches a room in seconds; human restraint makes it feel lived in—how light falls across oak, which textures belong together, and what to leave out. Step inside and turn the light.",
   "featuredHref": "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
-  "servicesTitle": "WHAT I HELP MOVE FORWARD",
+  "servicesTitle": "WHERE I CREATE LEVERAGE",
   "services": [
-    "International sales judgment — payment, delivery, responsibility, and unknowns on one surface, with the decision-maker choosing the next step.",
-    "Turning how-to into tools — package one sentence or one judgment into a small tool and process colleagues can use, instead of leaving it in one person's head.",
-    "AI without losing control — people learn it first, agents take over step by step; access, approval, and records are clear from the start."
+    "High-stakes commercial judgment — bring buyer signals, payment terms, delivery duties, and unknowns onto one surface so decisions rest on evidence.",
+    "Turning tacit judgment into tools — translate senior commercial instincts into repeatable, handover-ready workflows instead of leaving them in one person's head.",
+    "AI adoption with guardrails — prove the workflow with humans first, then delegate step by step to agents with explicit permissions, sign-off gates, and audit logs."
   ],
   "deliverablesTitle": "WHAT THE TEAM LEAVES WITH",
   "deliverables": [
     {
-      "title": "A clearer decision question",
-      "body": "Objective, constraints, knowns, and unknowns on one surface, so you can see what is stuck."
+      "title": "A sharper decision frame",
+      "body": "Objectives, constraints, verified facts, and unknowns on one table—making the real bottleneck unmistakable."
     },
     {
-      "title": "Tools the team can pick up",
-      "body": "A sentence or a judgment turned into a small tool or process the team can keep using, with someone responsible for maintaining it."
+      "title": "Handover-ready tools & rhythm",
+      "body": "Lightweight tools and verification checklists the team can operate and maintain independently."
     },
     {
       "title": "A traceable next move",
-      "body": "Evidence to obtain, questions to ask, and the decision that still belongs to the decision-maker."
+      "body": "Explicit evidence gaps, clarifying questions, and the decisions that remain under human accountability."
     }
   ],
   "leverageTitle": "HOW I WORK · JUDGMENT FIRST, EXECUTION WITH DISCIPLINE",
-  "leverage": "AI gives fast direction, organises and drafts; the decision-maker sets the objective and the boundary, and evidence decides what moves forward.",
-  "worksTitle": "Main works you can open and try",
+  "leverage": "AI widens the view, drafts fast, and checks in parallel; humans set the boundary and own the call—so every step forward is backed by evidence.",
+  "worksTitle": "Selected works you can open and try",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Five works, from hands-on play to understanding a flow, to business judgment and practical AI.",
+  "worksLead": "Five interactive pieces spanning 3D spatial craft, trade workflows, commercial judgment, and practical AI.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -72,11 +72,11 @@
     "quote-lens"
   ],
   "works": [
-    "ROOMVERSE 3D — rotate a 3D living room, change the walls and the light.",
-    "Trade Street — an interactive way to see how one container gets to sea, even for non-specialists.",
-    "Which Step Holds? — order an enterprise AI rollout for a fictional company.",
-    "Commercial Decision Desk — before any commitment, net contribution, payment, and unknowns on one table; the decision-maker decides.",
-    "AI Lab — seventeen chapters of practical AI, from individuals to enterprises, with interactive tools such as “How Many Agents?”"
+    "ROOMVERSE 3D — step into four 3D rooms and experience human taste guiding AI craft.",
+    "Trade Street — an interactive relay turning container export into a clear, readable journey.",
+    "Which Step Holds? — sequence a grounded enterprise AI rollout for a fictional company.",
+    "Commercial Decision Desk — net contribution, payment timing, and unknowns on one table before commitment.",
+    "AI Lab — eighteen chapters of practical AI from personal workflows to enterprise governance, with interactive tools."
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
@@ -86,6 +86,6 @@
     "https://paulstradecraft.com/ai-lab/?lang=en"
   ],
   "processTitle": "START WITH ONE QUESTION",
-  "process": "Bring one product, an old catalogue, a stuck process, or a task you want AI to help with. Clarify where it is stuck first, then decide the next step.",
+  "process": "Bring a stuck workflow, a market question, or an idea for human–AI collaboration—clarify the real constraint first, then choose the cleanest next step.",
   "disclaimer": "Demo cases use fictional data; outcomes not verified."
 }
