@@ -7,11 +7,16 @@ const LABELS = {
     toDark: "🌙 深色",
     toPaperAria: "切換為暖紙日間閱讀模式",
     toDarkAria: "切換為深色夜間閱讀模式",
+    audioBtn: "🎧 導讀",
+    audioPlaying: "🔊 播放中",
+    audioAria: "開啟 AI 語音導讀播放器",
+    audioClose: "關閉播放器",
+    audioDisclaimer: "AI 語音導讀",
     dockAria: "快速切換三部",
     parts: [
-      { id: "p1", href: "#c0", label: "一・個人實作" },
-      { id: "p2", href: "#part2", label: "二・企業治理" },
-      { id: "p3", href: "#part3", label: "三・公司導入" },
+      { id: "p1", href: "#c0", label: "一・個人實作", ep: "第一部", title: "個人實作：AI 從聊天到一起工作" },
+      { id: "p2", href: "#part2", label: "二・企業治理", ep: "第二部", title: "企業治理：權限、資料與人工簽核" },
+      { id: "p3", href: "#part3", label: "三・公司導入", ep: "第三部", title: "公司導入：星圖、沙盤與記憶飛輪" },
     ],
   },
   en: {
@@ -19,11 +24,16 @@ const LABELS = {
     toDark: "🌙 Dark",
     toPaperAria: "Switch to Warm Paper reading mode",
     toDarkAria: "Switch to Dark reading mode",
+    audioBtn: "🎧 Audio",
+    audioPlaying: "🔊 Playing",
+    audioAria: "Open AI Audio Brief player",
+    audioClose: "Close player",
+    audioDisclaimer: "AI Audio Brief",
     dockAria: "Jump between Parts I, II, and III",
     parts: [
-      { id: "p1", href: "#c0", label: "I · Practice" },
-      { id: "p2", href: "#part2", label: "II · Governance" },
-      { id: "p3", href: "#part3", label: "III · Rollout" },
+      { id: "p1", href: "#c0", label: "I · Practice", ep: "Part I", title: "Personal Practice: From Chat to Working Together" },
+      { id: "p2", href: "#part2", label: "II · Governance", ep: "Part II", title: "Enterprise Governance: Access, Data & Gates" },
+      { id: "p3", href: "#part3", label: "III · Rollout", ep: "Part III", title: "Company Rollout: Chain, Sandbox & Flywheel" },
     ],
   },
 };
@@ -36,7 +46,13 @@ function initReadingUx() {
   const header = document.querySelector("header.top");
   if (!header || document.getElementById("reading-theme-btn")) return;
 
-  // 1. Warm Paper / Dark toggle button in header
+  // 1. Audio Brief + Warm Paper / Dark toggle buttons in header
+  const audioBtn = document.createElement("button");
+  audioBtn.type = "button";
+  audioBtn.id = "audio-brief-btn";
+  audioBtn.className = "audio-btn";
+  audioBtn.setAttribute("aria-expanded", "false");
+
   const themeBtn = document.createElement("button");
   themeBtn.type = "button";
   themeBtn.id = "reading-theme-btn";
@@ -47,9 +63,9 @@ function initReadingUx() {
     const tools = document.createElement("div");
     tools.className = "top-tools";
     header.insertBefore(tools, langGroup);
-    tools.append(themeBtn, langGroup);
+    tools.append(audioBtn, themeBtn, langGroup);
   } else {
-    header.append(themeBtn);
+    header.append(audioBtn, themeBtn);
   }
 
   let theme = "dark";
@@ -150,8 +166,166 @@ function initReadingUx() {
     });
   };
 
+  // 4. Floating Mini Podcast Audio Brief Player (lazy-loaded MP3s, zero initial payload)
+  const audioEl = new Audio();
+  audioEl.preload = "none";
+  const RATES = [1, 1.25, 1.5];
+  let rateIdx = 0;
+  let audioPart = "p1";
+  let audioOpen = false;
+  let loadedSrc = "";
+
+  const audioDock = document.createElement("aside");
+  audioDock.id = "audio-brief-player";
+  audioDock.className = "audio-dock";
+  audioDock.hidden = true;
+
+  const dockTop = document.createElement("div");
+  dockTop.className = "audio-dock-top";
+  const epTabs = document.createElement("div");
+  epTabs.className = "audio-ep-tabs";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "audio-close";
+  closeBtn.textContent = "×";
+  dockTop.append(epTabs, closeBtn);
+
+  const controls = document.createElement("div");
+  controls.className = "audio-controls";
+  const playBtn = document.createElement("button");
+  playBtn.type = "button";
+  playBtn.className = "audio-play";
+  playBtn.textContent = "▶";
+  const scrub = document.createElement("input");
+  scrub.type = "range";
+  scrub.className = "audio-scrub";
+  scrub.min = "0";
+  scrub.max = "100";
+  scrub.value = "0";
+  scrub.step = "0.5";
+  const timeEl = document.createElement("span");
+  timeEl.className = "audio-time";
+  timeEl.textContent = "0:00 / 1:15";
+  const rateBtn = document.createElement("button");
+  rateBtn.type = "button";
+  rateBtn.className = "audio-rate";
+  rateBtn.textContent = "1.0x";
+  controls.append(playBtn, scrub, timeEl, rateBtn);
+
+  const meta = document.createElement("div");
+  meta.className = "audio-meta";
+  const titleEl = document.createElement("span");
+  titleEl.className = "audio-title";
+  const discEl = document.createElement("span");
+  meta.append(titleEl, discEl);
+
+  audioDock.append(dockTop, controls, meta);
+  document.body.append(audioDock);
+
+  const fmt = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  };
+
+  const trackUrl = () => `/ai-lab/audio/brief-${audioPart}-${langKey()}.mp3`;
+
+  const syncAudioUi = () => {
+    const copy = LABELS[langKey()];
+    const playing = !audioEl.paused && !audioEl.ended;
+    audioBtn.textContent = playing ? copy.audioPlaying : copy.audioBtn;
+    audioBtn.setAttribute("aria-label", copy.audioAria);
+    audioBtn.setAttribute("aria-expanded", String(audioOpen));
+    closeBtn.setAttribute("aria-label", copy.audioClose);
+    playBtn.textContent = playing ? "⏸" : "▶";
+    playBtn.setAttribute("aria-label", playing ? (langKey() === "en" ? "Pause" : "暫停") : (langKey() === "en" ? "Play" : "播放"));
+    const cur = copy.parts.find((p) => p.id === audioPart) || copy.parts[0];
+    titleEl.textContent = cur.title;
+    discEl.textContent = copy.audioDisclaimer;
+    epTabs.replaceChildren(
+      ...copy.parts.map((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "audio-ep";
+        b.textContent = p.ep;
+        b.setAttribute("aria-pressed", String(p.id === audioPart));
+        b.addEventListener("click", () => selectTrack(p.id, true));
+        return b;
+      }),
+    );
+  };
+
+  const selectTrack = (partId, autoPlay = false) => {
+    audioPart = partId;
+    const nextUrl = trackUrl();
+    if (loadedSrc !== nextUrl) {
+      audioEl.pause();
+      audioEl.src = nextUrl;
+      audioEl.playbackRate = RATES[rateIdx];
+      loadedSrc = nextUrl;
+      scrub.value = "0";
+      timeEl.textContent = "0:00 / --:--";
+    }
+    syncAudioUi();
+    if (autoPlay) audioEl.play().catch(() => {});
+  };
+
+  audioBtn.addEventListener("click", () => {
+    audioOpen = !audioOpen;
+    if (audioOpen) {
+      audioDock.hidden = false;
+      requestAnimationFrame(() => audioDock.classList.add("is-open"));
+      if (!loadedSrc) selectTrack(activePart, false);
+    } else {
+      audioDock.classList.remove("is-open");
+      setTimeout(() => { if (!audioOpen) audioDock.hidden = true; }, 220);
+    }
+    syncAudioUi();
+  });
+
+  closeBtn.addEventListener("click", () => {
+    audioEl.pause();
+    audioOpen = false;
+    audioDock.classList.remove("is-open");
+    setTimeout(() => { if (!audioOpen) audioDock.hidden = true; }, 220);
+    syncAudioUi();
+  });
+
+  playBtn.addEventListener("click", () => {
+    if (!loadedSrc) selectTrack(audioPart, true);
+    else if (audioEl.paused) audioEl.play().catch(() => {});
+    else audioEl.pause();
+  });
+
+  rateBtn.addEventListener("click", () => {
+    rateIdx = (rateIdx + 1) % RATES.length;
+    audioEl.playbackRate = RATES[rateIdx];
+    rateBtn.textContent = `${RATES[rateIdx].toFixed(RATES[rateIdx] === 1.25 ? 2 : 1)}x`;
+  });
+
+  scrub.addEventListener("input", () => {
+    if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      audioEl.currentTime = (Number(scrub.value) / 100) * audioEl.duration;
+    }
+  });
+
+  audioEl.addEventListener("loadedmetadata", () => {
+    timeEl.textContent = `${fmt(audioEl.currentTime)} / ${fmt(audioEl.duration)}`;
+  });
+  audioEl.addEventListener("timeupdate", () => {
+    if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      scrub.value = String((audioEl.currentTime / audioEl.duration) * 100);
+      timeEl.textContent = `${fmt(audioEl.currentTime)} / ${fmt(audioEl.duration)}`;
+    }
+  });
+  audioEl.addEventListener("play", syncAudioUi);
+  audioEl.addEventListener("pause", syncAudioUi);
+  audioEl.addEventListener("ended", syncAudioUi);
+
   applyTheme();
   renderDock();
+  syncAudioUi();
   onScroll();
 
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -159,6 +333,12 @@ function initReadingUx() {
   new MutationObserver(() => {
     applyTheme();
     renderDock();
+    if (loadedSrc && loadedSrc !== trackUrl()) {
+      const wasPlaying = !audioEl.paused;
+      selectTrack(audioPart, wasPlaying);
+    } else {
+      syncAudioUi();
+    }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }
 
