@@ -1,0 +1,296 @@
+/* AI Lab Mobile & Long-Form Reading UX Upgrade
+   Inspired by Financial Times (warm paper), Linear (noise-free dark canvas),
+   The Economist (rationed part accents), and Substack (progress bar & pull quotes). */
+
+/* 1. Noise-free dark reading canvas (removes distracting 48px fixed grid over body text) */
+:root {
+  --deep: #0a1514;
+  --body: #e2ebe6;
+  --meta: #a3b9ae;
+  --bone: #f8f6f0;
+  --part1: #d4a459;
+  --part2: #6bb8e8;
+  --part3: #6cd4a8;
+  --active-accent: var(--part1);
+}
+
+body {
+  background-color: var(--deep);
+  background-image:
+    radial-gradient(860px 480px at 10% -4%, rgba(212, 164, 89, .26), transparent 62%),
+    radial-gradient(640px 400px at 96% 6%, rgba(107, 184, 232, .16), transparent 58%),
+    linear-gradient(180deg, #1b221e 0, #101d1c 420px, var(--deep) 880px);
+  background-size: auto, auto, 100% 960px;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  line-height: 1.74;
+}
+
+/* Make Ch.2 standby steps readable on mobile before pressing Play */
+.steps li { opacity: .54; }
+.steps li.on { opacity: 1; }
+
+/* 2. Topbar progress bar & theme toggle */
+.top {
+  flex-wrap: nowrap;
+  padding: 10px 16px;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--bone);
+  font: 600 13px/1 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.theme-btn:hover { border-color: var(--gold); background: rgba(184, 153, 102, .14); }
+.theme-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.read-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  background: rgba(255, 255, 255, .06);
+  pointer-events: none;
+  overflow: hidden;
+}
+.read-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--part1), var(--active-accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: background .3s ease;
+}
+
+/* 3. Compact sticky 3-Part Switcher Dock (solves 70-screen scroll anxiety on mobile) */
+.part-dock {
+  position: sticky;
+  top: 57px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 14px;
+  background: rgba(10, 21, 20, .88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.part-dock.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.part-dock-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.part-dock-tabs::-webkit-scrollbar { display: none; }
+.part-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--meta);
+  font: 600 12.5px/1.2 inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.part-tab:hover { color: var(--bone); border-color: rgba(255, 255, 255, .28); }
+.part-tab[data-part="p1"].is-active { border-color: var(--part1); background: rgba(212, 164, 89, .16); color: #f6e2bc; }
+.part-tab[data-part="p2"].is-active { border-color: var(--part2); background: rgba(107, 184, 232, .16); color: #d8effd; }
+.part-tab[data-part="p3"].is-active { border-color: var(--part3); background: rgba(108, 212, 168, .16); color: #d5f6e7; }
+.part-dock-meter {
+  flex: 0 0 auto;
+  font: 700 11.5px/1 ui-monospace, Consolas, monospace;
+  letter-spacing: .05em;
+  color: var(--meta);
+  padding-left: 6px;
+}
+
+/* 4. Three-Part Chromatic Atmosphere Banding (The Economist rationed accent) */
+.chapter, .part-divider { position: relative; scroll-margin-top: 112px; }
+.chapter::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: var(--part1);
+  opacity: .75;
+}
+#part2, #c13, #c14, #c15, #c16, #c17, #c18, #adopt {
+  --chapter-accent: var(--part2);
+}
+#c13::before, #c14::before, #c15::before, #c16::before, #c17::before, #c18::before, #adopt::before {
+  background: var(--part2);
+}
+#c13 .no, #c14 .no, #c15 .no, #c16 .no, #c17 .no, #c18 .no { color: var(--part2); }
+#part3, #c19, #c20, #c21, #c22 {
+  --chapter-accent: var(--part3);
+}
+#c19::before, #c20::before, #c21::before, #c22::before {
+  background: var(--part3);
+}
+
+/* 5. Editorial Pull-Quote Landmarks (Substack / Economist scannable takeaways) */
+.chapter-bridge,
+.p3-reflect {
+  margin-top: 22px !important;
+  padding: 13px 16px;
+  border-left: 3px solid var(--chapter-accent, var(--part1));
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, .04);
+  color: var(--bone) !important;
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+/* 6. Financial Times–inspired Warm Paper Mode (☀ 暖紙閱讀) */
+html[data-theme="paper"] {
+  color-scheme: light;
+  --pine: #f3ede2;
+  --deep: #f7f3eb;
+  --gold: #8c5c16;
+  --body: #252b27;
+  --meta: #5a645d;
+  --bone: #151b18;
+  --mint: #166a50;
+  --line: rgba(37, 43, 39, .14);
+  --card: #ffffff;
+  --warn: #a64b17;
+  --part1: #9a6518;
+  --part2: #1f628e;
+  --part3: #166a50;
+}
+html[data-theme="paper"] body {
+  background-color: #f7f3eb;
+  background-image:
+    radial-gradient(820px 440px at 8% -4%, rgba(212, 164, 89, .16), transparent 62%),
+    linear-gradient(180deg, #f2eadc 0, #f7f3eb 520px);
+  color: #252b27;
+}
+html[data-theme="paper"] .top {
+  background: rgba(247, 243, 235, .92);
+  border-bottom-color: rgba(140, 92, 22, .22);
+}
+html[data-theme="paper"] .theme-btn {
+  background: #fff;
+  color: #151b18;
+  border-color: rgba(37, 43, 39, .2);
+}
+html[data-theme="paper"] .part-dock {
+  background: rgba(247, 243, 235, .94);
+  border-bottom-color: rgba(37, 43, 39, .14);
+}
+html[data-theme="paper"] .part-tab[data-part="p1"].is-active { background: rgba(154, 101, 24, .12); color: #754a0d; }
+html[data-theme="paper"] .part-tab[data-part="p2"].is-active { background: rgba(31, 98, 142, .12); color: #164b6e; }
+html[data-theme="paper"] .part-tab[data-part="p3"].is-active { background: rgba(22, 106, 80, .12); color: #0f523d; }
+html[data-theme="paper"] .panel,
+html[data-theme="paper"] .p3-card,
+html[data-theme="paper"] .p3-sandbox,
+html[data-theme="paper"] .p3-callout,
+html[data-theme="paper"] .p3-lever,
+html[data-theme="paper"] .p3-list,
+html[data-theme="paper"] .p3-plan,
+html[data-theme="paper"] .tier,
+html[data-theme="paper"] .fast-route a,
+html[data-theme="paper"] .toc a,
+html[data-theme="paper"] .card {
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(30, 26, 18, .05);
+}
+html[data-theme="paper"] .bubble,
+html[data-theme="paper"] .chapter-bridge,
+html[data-theme="paper"] .p3-reflect,
+html[data-theme="paper"] .p3-stage-panel,
+html[data-theme="paper"] .p3-result,
+html[data-theme="paper"] .p3-wheel-detail {
+  background: #efe9dc;
+}
+html[data-theme="paper"] .p3-art,
+html[data-theme="paper"] .adopt-entry,
+html[data-theme="paper"] .adopt-entry-art,
+html[data-theme="paper"] .console {
+  background: #142220;
+  color: #f4f1ea;
+}
+html[data-theme="paper"] .adopt-entry h2,
+html[data-theme="paper"] .adopt-entry-cta,
+html[data-theme="paper"] .p3-art figcaption,
+html[data-theme="paper"] .p3-art .p3-mini-btn {
+  color: #f4f1ea;
+}
+html[data-theme="paper"] .adopt-entry-lead,
+html[data-theme="paper"] .adopt-entry-run {
+  color: #cbd8d1;
+}
+html[data-theme="paper"] .primary,
+html[data-theme="paper"] .lang button[aria-pressed="true"],
+html[data-theme="paper"] .tier .here {
+  color: #fff;
+}
+html[data-theme="paper"] .p3-jump-btn {
+  background: #fff;
+  color: #151b18;
+  border-color: rgba(140, 92, 22, .32);
+}
+html[data-theme="paper"] .p3-jump-btn:hover {
+  background: #efe9dc;
+}
+html[data-theme="paper"] .p3-node,
+html[data-theme="paper"] .p3-option,
+html[data-theme="paper"] .p3-step,
+html[data-theme="paper"] .p3-classes li,
+html[data-theme="paper"] .p3-wheel-item {
+  background: #faf7f0;
+  color: #151b18;
+}
+html[data-theme="paper"] .p3-node.is-active {
+  background: #166a50 !important;
+  color: #fff !important;
+}
+html[data-theme="paper"] .read-progress {
+  background: rgba(37, 43, 39, .08);
+}
+
+@media (max-width: 520px) {
+  .theme-btn { padding: 0 9px; font-size: 12px; }
+  .part-dock { padding: 6px 12px; }
+  .part-tab { padding: 4px 9px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part-dock, .read-progress-fill, .theme-btn, .part-tab { transition: none !important; }
+}
