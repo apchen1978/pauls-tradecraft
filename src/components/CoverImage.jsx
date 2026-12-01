@@ -13,7 +13,7 @@ const COVER_DIMS = {
   "/images/cover-lead-discovery.webp": [1440, 810],
   "/images/cover-lead-discovery-zh.webp": [1440, 810],
   "/images/cover-mg-desktop-pet.webp": [1440, 810],
-  "/images/cover-mori-soft-furnishing.webp": [1200, 675],
+  "/images/cover-mori-soft-furnishing.webp": [1440, 810],
   "/images/cover-payment-concentration.png": [1440, 810],
   "/images/cover-quote-lens.webp": [1600, 900],
   "/images/cover-quote-lens-en.webp": [1600, 900],
@@ -34,16 +34,23 @@ const COVER_DIMS = {
 // ignores <picture> still downloads the small file, which is the one a phone
 // can paint on a slow link. srcset is not used: a 3x phone would otherwise
 // pick the 1600px candidate.
+function splitSrc(src) {
+  const queryAt = src.indexOf("?");
+  if (queryAt === -1) return { path: src, suffix: "" };
+  return { path: src.slice(0, queryAt), suffix: src.slice(queryAt) };
+}
+
 function mobileSrc(src) {
-  return src.replace(/\.(png|webp)$/i, "-800.webp");
+  const { path, suffix } = splitSrc(src);
+  return path.replace(/\.(png|webp)$/i, "-800.webp") + suffix;
 }
 
 function fullType(src) {
-  return src.endsWith(".png") ? "image/png" : "image/webp";
+  return splitSrc(src).path.endsWith(".png") ? "image/png" : "image/webp";
 }
 
 export default function CoverImage({ src, alt, className, eager = false, fetchPriority }) {
-  const size = COVER_DIMS[src];
+  const size = COVER_DIMS[splitSrc(src).path];
   return (
     <picture>
       <source media="(min-width: 769px)" srcSet={src} type={fullType(src)} />
