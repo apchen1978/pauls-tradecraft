@@ -1071,7 +1071,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#b1a99c", roughness: 1 }));
   const bedPillowB = part(pillowGeo(.68, .225, .44, .026), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .07, north + .34);
   bedPillowB.rotation.set(0, -.075, -.025); // two pillows have different loft and a slightly lived-in arrangement
-  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#ac8875", roughness: 1 }));
+  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#77808d", roughness: 1 }));
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
