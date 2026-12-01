@@ -355,7 +355,7 @@ body { overflow-x: clip; }
 @media (max-width: 700px) { #gallery-front { grid-template-columns: minmax(0, 1fr); gap: 0; } #gallery-front .gallery-entry { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px; } .gallery-entry-cover { grid-row: 1; min-height: 190px; grid-template-rows: repeat(2, minmax(70px, 1fr)); padding: 9px; gap: 8px; } .gallery-entry-copy { gap: 8px; } .gallery-entry-title { font-size: 1.55rem; } .music-lounge-mark { grid-row: 1; min-height: 140px; } }
 
 /* Two large human–AI creative destinations anchor the AI Lab cover. */
-.hero { grid-template-areas: "copy" "portals" "console" "navigation" "net"; gap: 24px; }
+.hero { grid-template-areas: "copy" "portals" "console" "adopt" "navigation" "net"; gap: 24px; }
 .hero-copy { grid-area: copy; min-width: 0; }
 .hero-copy > .lead { max-width: 42em; }
 .console { grid-area: console; }
@@ -377,7 +377,7 @@ body { overflow-x: clip; }
 .hero-navigation { grid-area: navigation; min-width: 0; }
 .hero-net { grid-area: net; }
 @media (min-width: 1000px) {
-  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); grid-template-areas: "copy console" "portals portals" "navigation navigation" "net net"; align-items: center; column-gap: 48px; padding-top: 68px; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); grid-template-areas: "copy console" "portals portals" "adopt adopt" "navigation navigation" "net net"; align-items: center; column-gap: 48px; padding-top: 68px; }
 }
 @media (max-width: 700px) {
   .hero { gap: 8px; }

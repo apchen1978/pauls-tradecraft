@@ -19,6 +19,17 @@ export const PART_THREE = {
         right: "大型企業", rightNote: "有專職 IT 與治理要求",
       },
     },
+    art: {
+      alt: "一盞光慢慢連成一條由六個節點串起的鏈，中間有兩個人把關的記號，右邊是一圈人，底下一層層累積的是公司的記憶。",
+      caption: "一個人的光，慢慢連成一群人的星圖；每一次交接，都在底下留下一層記憶。",
+    },
+    entry: {
+      kicker: "COMPANY-LEVEL AI · 整間公司一起用",
+      title: "一個人用 AI，和一整間公司一起用，差在哪裡？",
+      lead: "一個人用，公司只看到成果；一起用，做法被看見、經驗被留下，有機會慢慢長成公司自己的資產。這一部講導入怎麼走、會卡在哪。",
+      cta: "走進導入篇",
+      run: "看一次真實的多 agent 流水線",
+    },
     c19: {
       no: "19",
       title: "一個人用 AI，公司看見了什麼？",
@@ -184,6 +195,17 @@ export const PART_THREE = {
         top: "Highly confidential", topNote: "Patents, formulas: their own ways",
         right: "Large firms", rightNote: "Own IT and governance",
       },
+    },
+    art: {
+      alt: "One light joins into a chain of six nodes with two human check marks, opens into a ring of people on the right, and underneath, layers of memory build up.",
+      caption: "One person’s light grows into a company’s constellation; each hand-off leaves a layer of memory underneath.",
+    },
+    entry: {
+      kicker: "COMPANY-LEVEL AI · A WHOLE COMPANY, TOGETHER",
+      title: "One person using AI, or a whole company: what changes?",
+      lead: "When one person uses AI, the company sees only the result. When everyone does, the method becomes visible, what people learn is kept, and it may slowly become the company’s own asset. This part covers how adoption goes and where it snags.",
+      cta: "Step into Part III",
+      run: "See a real multi-agent run",
     },
     c19: {
       no: "19",
@@ -373,7 +395,28 @@ function build() {
   const partTitle = h("h2"); partTitle.id = "part3-title";
   const partIntro = h("div", "part-intro"); partIntro.id = "part3-intro";
   const scope = h("figure", "p3-scope"); scope.id = "p3-scope";
-  add(partHeader, partKicker, partTitle, partIntro, scope);
+  const art = h("figure", "p3-art");
+  const artImg = document.createElement("img");
+  artImg.id = "p3-art-img"; artImg.src = "/ai-lab/adoption-art.svg"; artImg.width = 1200; artImg.height = 675; artImg.loading = "lazy"; artImg.decoding = "async";
+  const artCap = h("figcaption"); artCap.id = "p3-art-cap";
+  add(art, artImg, artCap);
+  add(partHeader, partKicker, partTitle, art, partIntro, scope);
+
+  const banner = h("section", "adopt-entry"); banner.id = "adopt-entry"; banner.setAttribute("aria-labelledby", "adopt-entry-title");
+  const bannerCopy = h("div", "adopt-entry-copy");
+  const bannerKicker = h("p", "adopt-entry-kicker"); bannerKicker.id = "adopt-entry-kicker";
+  const bannerTitle = h("h2"); bannerTitle.id = "adopt-entry-title";
+  const bannerLead = h("p", "adopt-entry-lead"); bannerLead.id = "adopt-entry-lead";
+  const bannerActions = h("div", "adopt-entry-actions");
+  const bannerCta = h("a", "adopt-entry-cta"); bannerCta.id = "adopt-entry-cta"; bannerCta.href = "#part3";
+  const bannerRun = h("a", "adopt-entry-run"); bannerRun.id = "adopt-entry-run";
+  add(bannerActions, bannerCta, bannerRun);
+  add(bannerCopy, bannerKicker, bannerTitle, bannerLead, bannerActions);
+  const bannerArt = h("figure", "adopt-entry-art"); bannerArt.setAttribute("aria-hidden", "true");
+  const bannerImg = document.createElement("img");
+  bannerImg.id = "adopt-entry-img"; bannerImg.src = "/ai-lab/adoption-art.svg"; bannerImg.alt = ""; bannerImg.width = 1200; bannerImg.height = 675; bannerImg.loading = "lazy"; bannerImg.decoding = "async";
+  bannerArt.append(bannerImg);
+  add(banner, bannerCopy, bannerArt);
 
   const chapter = (id, extra) => {
     const section = h("section", `chapter deeper p3 ${extra || ""}`.trim());
@@ -386,7 +429,7 @@ function build() {
   };
   const c19 = chapter("c19"), c20 = chapter("c20"), c21 = chapter("c21"), c22 = chapter("c22");
   [c19, c20, c21, c22].forEach((c) => c.section.append(c.body));
-  return { partHeader, c19, c20, c21, c22 };
+  return { partHeader, banner, c19, c20, c21, c22 };
 }
 
 const built = typeof document === "undefined" ? null : build();
@@ -594,6 +637,18 @@ function render() {
   }
   $("part3-kicker").textContent = x.part.kicker;
   $("part3-title").textContent = x.part.title;
+  $("p3-art-img").alt = x.art.alt;
+  $("p3-art-cap").textContent = x.art.caption;
+  if (!built.banner.isConnected) {
+    const nav = document.querySelector(".hero-navigation");
+    if (nav) nav.before(built.banner);
+  }
+  $("adopt-entry-kicker").textContent = x.entry.kicker;
+  $("adopt-entry-title").textContent = x.entry.title;
+  $("adopt-entry-lead").textContent = x.entry.lead;
+  $("adopt-entry-cta").textContent = x.entry.cta;
+  $("adopt-entry-run").textContent = x.entry.run;
+  $("adopt-entry-run").href = `/ai-lab/orchestration/?lang=${currentLang()}`;
   $("part3-intro").replaceChildren(...x.part.intro.map((t) => h("p", "sub", t)));
   renderScope(x); renderC19(x); renderC20(x); renderC21(x); renderC22(x);
 
