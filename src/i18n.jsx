@@ -4,7 +4,7 @@ const dict = {
   zh: {
     brand: "Paul's Tradecraft",
     brandNote: "作品集總覽",
-    nav: { questions: "能做什麼", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意實驗／小遊戲", notes: "國貿筆記", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
+    nav: { questions: "能做什麼", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意實驗／小遊戲", notes: "國貿筆記", english: "英文學習", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       credentials: [
         { value: "15 年＋", label: "帶產品打進海外市場" },
@@ -544,8 +544,8 @@ const dict = {
           teaches: "聽美、英、加、澳四種口音，讀商務郵件與公告，再開口說、動筆寫；選了答案立刻看到對錯。",
           cta: "開始練習",
           boundary: "練習示範／成效未驗證；題目皆為原創，僅供個人學習。",
-          href: "https://apchen1978.github.io/toeic-950-challenge/codex/",
-          image: "/images/showcase-toeic-practice.webp",
+          href: "https://apchen1978.github.io/well-said/codex/",
+          image: "/images/showcase-well-said-practice.webp",
           imageAlt: "列車窗邊的耳機、筆記本與顯示聲音波形的手機。",
           imageWidth: 800, imageHeight: 1000, imageRatio: "4 / 5", objectPosition: "center",
         },
@@ -1025,7 +1025,7 @@ const dict = {
   en: {
     brand: "Paul's Tradecraft",
     brandNote: "Portfolio",
-    nav: { questions: "What I do", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage / Games", notes: "Trade Notes", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
+    nav: { questions: "What I do", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage / Games", notes: "Trade Notes", english: "English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       credentials: [
         { value: "15+ years", label: "Taking products into overseas markets" },
@@ -1564,8 +1564,8 @@ const dict = {
           teaches: "Hear American, British, Canadian and Australian accents, read business emails and notices, then speak and write; every answer shows right or wrong at once.",
           cta: "Start practising",
           boundary: "Practice demo / outcomes not validated. All questions are original and made for personal study. The practice interface is in Chinese.",
-          href: "https://apchen1978.github.io/toeic-950-challenge/codex/",
-          image: "/images/showcase-toeic-practice.webp",
+          href: "https://apchen1978.github.io/well-said/codex/",
+          image: "/images/showcase-well-said-practice.webp",
           imageAlt: "Headphones, a notebook and a phone showing an audio waveform by a train window.",
           imageWidth: 800, imageHeight: 1000, imageRatio: "4 / 5", objectPosition: "center",
         },
