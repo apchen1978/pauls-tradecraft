@@ -3,54 +3,54 @@
   "lang": "zh-Hant",
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
-  "kicker": "Paul × AI 協作實戰作品集 · 國際業務",
-  "title": "我把 15 年國際業務的判斷，做成人和 AI 一起用的工具。",
-  "positioning": "選路 · 選人 · 能不能承諾 · 算不算得過",
-  "subtitle": "給想把 AI 真正放進業務與營運的負責人。背景含中國大陸通路（專賣店、批發、工程）與團隊管理。",
+  "kicker": "Paul × AI 協作實戰作品集 · 商業判斷 × 空間與工具",
+  "title": "十五年國際商業判斷，化為人機共用的系統與作品。",
+  "positioning": "定界 · 算帳 · 驗證 · 交付",
+  "subtitle": "跨國業務、大陸全通路管理（專賣店、批發、工程）與會計風控為底，讓 AI 走進真實決策與創作。",
   "stats": [
     {
-      "value": "955",
-      "label": "TOEIC（2019）"
+      "value": "15 年+",
+      "label": "跨國業務與團隊管理"
     },
     {
       "value": "NCCU",
-      "label": "會計系，先算清楚再談承諾"
+      "label": "會計・先算清楚再承諾"
     },
     {
-      "value": "總監",
-      "label": "國際業務 & AI原生打造"
+      "value": "AI 協作",
+      "label": "商業系統 × 3D 全端實作"
     }
   ],
-  "featuredLabel": "FEATURED · 人機協作，看得見",
-  "featuredTitle": "ROOMVERSE 3D：從 AI 初稿，到一間像有人住的房間",
-  "featuredBody": "AI 能很快給出一間房的初稿；真正讓它像有人住，靠的是人一次次的判斷——光怎麼打、顏色怎麼配、哪一件東西不該出現。你可以親手轉動客廳、換牆、換光，看這個人機協作的成品。",
+  "featuredLabel": "FEATURED · 看得見的人機協作",
+  "featuredTitle": "ROOMVERSE 3D：從 AI 草稿，到真有光影溫度的房間",
+  "featuredBody": "AI 能在幾秒內勾勒空間雛形；真正讓它像有人居住的，是人克制的取捨——光線、織品與留白。親手轉動光影，看見人機協作的分寸。",
   "featuredHref": "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
-  "servicesTitle": "WHAT I HELP MOVE FORWARD · 我能一起推進什麼",
+  "servicesTitle": "WHERE I CREATE LEVERAGE · 我能一起推進的三件事",
   "services": [
-    "國際業務判斷 — 把付款、交期、責任與未知放在同一張畫面，由負責人決定下一步。",
-    "把做法變成工具 — 把一句話、一套判斷，包成同事能用的小工具與流程，而不是只留在某個人的腦中。",
-    "用 AI 又不失控 — 先由人用熟，再逐步交給 agent；權限、確認與紀錄，一開始就說清楚。"
+    "高風險商業判斷 — 將買方線索、付款、責任與未知收斂在同一視角，有憑有據。",
+    "隱性經驗產品化 — 把資深判斷轉譯為可重複、可交接的輕量工具與流程。",
+    "有護欄的 AI 導入 — 先由人跑順再交給多代理人；權限、簽核與紀錄全程透明。"
   ],
   "deliverablesTitle": "WHAT THE TEAM LEAVES WITH · 團隊最後帶走什麼",
   "deliverables": [
     {
-      "title": "清楚的決策問題",
-      "body": "目標、限制、已知與未知放在同一張畫面，看得出這一步在卡什麼。"
+      "title": "被問準的決策核心",
+      "body": "目標、限制、已知與未知攤在同一張桌面，看清真正卡點。"
     },
     {
-      "title": "可接手的工具與做法",
-      "body": "一句話、一套判斷，整理成團隊能繼續使用、有人負責維護的小工具或流程。"
+      "title": "可接手的工具與節奏",
+      "body": "把經驗沉澱成團隊能持續運作、好維護的輕量系統與查核流。"
     },
     {
       "title": "可追溯的下一步",
-      "body": "留下要補的證據、該問的問題，以及仍由負責人拍板的決定。"
+      "body": "標註待補證據、必問問題與最終由人拍板的決策邊界。"
     }
   ],
   "leverageTitle": "HOW I WORK · 判斷在人，執行有節奏",
-  "leverage": "AI 負責快速給方向、整理與草擬；負責人決定目標與邊界，證據決定什麼值得繼續。",
-  "worksTitle": "主力作品，可以直接打開試試",
+  "leverage": "AI 擴大視野、草擬與驗證；人負責定界與拍板，讓每一步都有證據。",
+  "worksTitle": "精選實作，點開即可親自體驗",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "五件作品，從親手玩、到看懂流程、到商業判斷與 AI 實務。",
+  "worksLead": "五件代表作：橫跨 3D 空間美學、貿易流程、商業決策與 AI 實務。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -72,11 +72,11 @@
     "quote-lens"
   ],
   "works": [
-    "ROOMVERSE 3D 與「先有fu，再有家」— 轉動 3D 客廳、換牆換光。",
-    "貿易街 — 用互動讓外行看懂，一櫃貨怎麼出海。",
-    "先走哪一步，才踩得住？ — 替示範公司排導入 AI 的順序。",
-    "商務決策工作台 — 承諾前，把淨貢獻、付款與未知放在同一張桌，由負責人決定。",
-    "AI Lab — 從個人到企業的 AI 實務十七章，附互動工具，如「要開幾個 agent？」。"
+    "ROOMVERSE 3D — 走進四間 3D 光影空間，體驗人機共創。",
+    "貿易街 — 把一櫃貨出海的跨角色接力，轉成一目了然的互動旅程。",
+    "先走哪一步，才踩得住？ — 替示範企業排出穩健的 AI 導入順序。",
+    "商務決策工作台 — 承諾前，將淨貢獻、付款與未知收斂於同一判斷桌。",
+    "AI Lab — 從個人工作流到企業治理的十八章實務指南與互動工具。"
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
@@ -85,7 +85,7 @@
     "https://paulstradecraft.com/cases/commercial-decision-desk/",
     "https://paulstradecraft.com/ai-lab/?lang=zh"
   ],
-  "processTitle": "START WITH ONE QUESTION · 從一個問題開始",
-  "process": "帶一項產品、一份舊型錄、一個卡住的流程，或想請 AI 幫忙的事。先看清楚卡在哪，再決定下一步。",
+  "processTitle": "START WITH ONE QUESTION · 從一個真問題開始",
+  "process": "無論是卡住的流程、新市場或 AI 協作構想——先看透問題，再走最穩的下一步。",
   "disclaimer": "示範案例使用虛構資料，成效未驗證。"
 }
