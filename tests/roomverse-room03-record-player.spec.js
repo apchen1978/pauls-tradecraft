@@ -90,6 +90,10 @@ test("Room 03 a glowing ring points at the record player; one tap plays West Coa
   await expect.poll(async () => (await state()).epic.bars, { timeout: 70000, intervals: [1000], message: "午後上行 plays beyond bar 20" }).toBeGreaterThan(20);
   expect((await state()).side, "午後上行 is still the piece that plays").toBe(4);
   expect((await state()).epic.playing).toBe(true);
+  // 早安咖啡 is the last side of the round (RECORD_PIECES side 5); the round then returns to 灣區晴日.
+  expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "早安咖啡 follows 午後上行").toBe(5);
+  await expect.poll(async () => (await state()).morning.playing, { timeout: 8000 }).toBe(true);
+  expect((await state()).morning.title).toBe("早安咖啡");
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "it loops back to the first piece").toBe(0);
   await expect.poll(async () => (await state()).bay.playing, { timeout: 8000 }).toBe(true);
   // The next tap stops it.
@@ -116,11 +120,25 @@ test("Room 03 (Card I) the platter turns and the arm drops onto the vinyl only w
   expect(stopped.restIntoDeckMm).toBeGreaterThanOrEqual(0); expect(stopped.restIntoDeckMm).toBeLessThanOrEqual(2);
   expect(stopped.restTopToTubeMm).toBeGreaterThanOrEqual(-2); expect(stopped.restTopToTubeMm).toBeLessThanOrEqual(0);
   await page.locator("#recordView").click();
-  // Paul 2026-11-22: the record view was widened to take in the small stove (its wall is real zellige now), so the camera
-  // sits farther back. Old -> new: distance cap 1.4 -> 2.4 m (measured 1.68), the new RECORD_VIEW.maxDistance.
-  await expect.poll(async () => (await page.evaluate(() => window.__room03.recordViewInfo()))?.distance ?? 99, { timeout: 8000 }).toBeLessThan(2.4);
-  await page.waitForTimeout(1200);
-  const spot = await page.evaluate(() => { const v = window.__room03.camera; const rect = document.querySelector("canvas").getBoundingClientRect(); const q = new v.position.constructor(2.77, 0.87, 0.475).project(v); return { x: rect.left + (q.x + 1) * rect.width / 2, y: rect.top + (1 - q.y) * rect.height / 2 }; });
+  // The walk passes inside 2.4 m on its way in (about 1.68 m at the closest) and only then settles
+  // at the record, about 2.34 m back. A click aimed during that walk uses a screen point the
+  // record has already left. Wait until the camera has actually stopped, then project the vinyl
+  // (2.77, 0.87, 0.475) with an up-to-date camera matrix.
+  await expect.poll(async () => page.evaluate(() => {
+    const distance = window.__room03.recordViewInfo()?.distance;
+    const now = performance.now();
+    if (distance == null || distance >= 2.4) { window.__recordStable = null; return false; }
+    const mark = window.__recordStable;
+    if (!mark || Math.abs(mark.distance - distance) >= 0.002) { window.__recordStable = { distance, at: now }; return false; }
+    return now - mark.at > 400;
+  }), { timeout: 15000 }).toBe(true);
+  const spot = await page.evaluate(() => {
+    const v = window.__room03.camera;
+    v.updateMatrixWorld();
+    const rect = document.querySelector("canvas").getBoundingClientRect();
+    const q = new v.position.constructor(2.77, 0.87, 0.475).project(v);
+    return { x: rect.left + (q.x + 1) * rect.width / 2, y: rect.top + (1 - q.y) * rect.height / 2 };
+  });
   await page.mouse.click(spot.x, spot.y);
   await expect.poll(async () => (await page.evaluate(() => window.__room03.recordMusicState())).side, { timeout: 8000 }).toBe(0);
   await expect.poll(async () => (await motion()).armAngle, { timeout: 5000, message: "the arm swings onto the record" }).toBeCloseTo(stopped.armPlay, 3);

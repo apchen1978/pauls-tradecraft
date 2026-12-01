@@ -7433,7 +7433,21 @@ export async function start({ stage, onReady = () => {} }) {
     if (p) { const rect = vinylRing.parentElement.getBoundingClientRect(); vinylRing.style.left = `${p.x - rect.left}px`; vinylRing.style.top = `${p.y - rect.top}px`; }
   };
   const vinylTimer = setInterval(positionVinylRing, 1000);
-  const vinylPointerDown = (event) => { if (event.isPrimary) vinylTap = { x: event.clientX, y: event.clientY }; };
+  // A tap is decided where the finger went down. The record-view walk, and the damped orbit
+  // update a press starts, can move the camera before the finger comes up; testing only on
+  // the way up then misses the record the visitor actually touched.
+  const pointHitsRecord = (event) => {
+    camera.updateMatrixWorld();
+    const p = vinylPoint();
+    let nearDeck = false;
+    if (p) {
+      const edge = new THREE.Vector3(2.77, 0.875, 0.53 + 0.14).project(camera), rect = canvas.getBoundingClientRect();
+      const radiusPx = Math.hypot((edge.x - ((p.x - rect.left) / rect.width * 2 - 1)) * rect.width / 2, (edge.y - (1 - (p.y - rect.top) / rect.height * 2)) * rect.height / 2);
+      nearDeck = Math.hypot(event.clientX - p.x, event.clientY - p.y) <= Math.max(34, radiusPx * 1.1);
+    }
+    return nearDeck || onVinylDisc(event) || hitsRecordPlayer(event);
+  };
+  const vinylPointerDown = (event) => { if (event.isPrimary) vinylTap = { x: event.clientX, y: event.clientY, hit: pointHitsRecord(event) }; };
   const recordRaycaster = new THREE.Raycaster();
   const recordNames = new Set(["room03-record-platter", "room03-record-tonearm", "room03-credenza-record-player", "room03-credenza-record-player-gold"]);
   // The glowing ring sits on the deck centre (2.77, 0.875, 0.53). The record and the tonearm sit 5.5 cm toward the room, at z 0.475.
@@ -7460,19 +7474,12 @@ export async function start({ stage, onReady = () => {} }) {
     if (!vinylTap || !event.isPrimary) return;
     const start = vinylTap; vinylTap = null;
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
-    const p = vinylPoint();
-    let nearDeck = false;
-    if (p) {
-      const edge = new THREE.Vector3(2.77, 0.875, 0.53 + 0.14).project(camera), rect = canvas.getBoundingClientRect();
-      const radiusPx = Math.hypot((edge.x - ((p.x - rect.left) / rect.width * 2 - 1)) * rect.width / 2, (edge.y - (1 - (p.y - rect.top) / rect.height * 2)) * rect.height / 2);
-      nearDeck = Math.hypot(event.clientX - p.x, event.clientY - p.y) <= Math.max(34, radiusPx * 1.1);
-    }
-    if (!nearDeck && !onVinylDisc(event) && !hitsRecordPlayer(event)) return;
+    if (!start.hit && !pointHitsRecord(event)) return;
     vinylFound = true; positionVinylRing();
     const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 7 : 6];
     showNookCaption(caption[nookLang], null, now >= 0 ? 6500 : 3500);
   };
-  canvas.addEventListener("pointerdown", vinylPointerDown);
+  canvas.addEventListener("pointerdown", vinylPointerDown, true);
   canvas.addEventListener("pointerup", vinylPointerUp);
   const nookRaycaster = new THREE.Raycaster();
   function nookSpotAt(clientX, clientY) {
@@ -8518,8 +8525,17 @@ export async function start({ stage, onReady = () => {} }) {
   }
   const housePlaque = addHousePlaque(scene, () => render());
   // The loop must survive the first frames after pointer-down (no movement yet, update() is false) and keep gliding after release.
-  let orbitLooping = false, orbitHeld = false;
-  function orbitLoop() { const moving = controls.update(); render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
+  // A press with no drag must not run the damped orbit update: that update rewrites the camera
+  // before pointerup, so a tap aimed at the record lands on whatever swung into that pixel.
+  let orbitLooping = false, orbitHeld = false, orbitDragged = false, orbitPress = null;
+  function orbitLoop() { const moving = orbitDragged ? controls.update() : false; render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
+  const orbitPressDown = (event) => { if (event.isPrimary) { orbitPress = { x: event.clientX, y: event.clientY }; orbitDragged = false; } };
+  const orbitPressMove = (event) => { if (orbitPress && Math.hypot(event.clientX - orbitPress.x, event.clientY - orbitPress.y) > 6) orbitDragged = true; };
+  const orbitPressUp = () => { orbitPress = null; orbitDragged = true; };
+  canvas.addEventListener("pointerdown", orbitPressDown, true);
+  canvas.addEventListener("pointermove", orbitPressMove, true);
+  canvas.addEventListener("pointerup", orbitPressUp, true);
+  canvas.addEventListener("pointercancel", orbitPressUp, true);
   controls.addEventListener("start", () => { orbitHeld = true; if (!orbitLooping) { orbitLooping = true; requestAnimationFrame(orbitLoop); } });
   controls.addEventListener("end", () => { orbitHeld = false; });
   controls.addEventListener("change", () => { if (!orbitLooping) render(); });
@@ -9168,7 +9184,7 @@ export async function start({ stage, onReady = () => {} }) {
     tablePhoneInfo, morningTouchInfo, autumnLeavesInfo,
     outletsInfo: () => outlets.info(),
     recordPlayerInfo: () => ({ ...recordPlayer.info(), ringVisible: !vinylRing.hidden, hintSeen: vinylFound, nookKeepsake: credenzaDecor.keepsake }),
-    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state() , epic: recordEpic.state()}), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
+    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state(), epic: recordEpic.state(), morning: recordMorning.state() }), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
     setMood, resize, render, camera, controls, info, moodSlots, plaqueMesh: housePlaque, setCenterView,
     doorScreen, doorOpen: () => roomDoor.set(true, true, render), doorClose: () => roomDoor.set(false, true, render), doorSnap: (open) => roomDoor.set(open, false, render), doorIsOpen: () => roomDoor.isOpen(), doorInfo: () => roomDoor.info(), doorBounds: () => { const b = roomDoor.bounds(); return { min: b.min.toArray(), max: b.max.toArray() }; }, doorLeafBounds: () => { const b = roomDoor.leafBounds(); return { min: b.min.toArray(), max: b.max.toArray() }; },
     robotScreen, robotHop, onRender: (listener) => { renderListeners.push(listener); },
@@ -9210,7 +9226,9 @@ export async function start({ stage, onReady = () => {} }) {
     dispose: () => {
       stopRecords(); recordPlayer.stop(); document.removeEventListener("visibilitychange", onRecordHidden);
       clearInterval(vinylTimer); vinylRing.remove(); vinylStyle.remove();
-      canvas.removeEventListener("pointerdown", vinylPointerDown); canvas.removeEventListener("pointerup", vinylPointerUp);
+      canvas.removeEventListener("pointerdown", vinylPointerDown, true); canvas.removeEventListener("pointerup", vinylPointerUp);
+      canvas.removeEventListener("pointerdown", orbitPressDown, true); canvas.removeEventListener("pointermove", orbitPressMove, true);
+      canvas.removeEventListener("pointerup", orbitPressUp, true); canvas.removeEventListener("pointercancel", orbitPressUp, true);
       canvas.removeEventListener('pointerdown', centerPointerDown);
       canvas.removeEventListener('pointermove', centerPointerMove);
       canvas.removeEventListener('pointerup', centerPointerEnd);
