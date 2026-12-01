@@ -161,11 +161,20 @@ test("the showcase comes before the business line and garage", async ({ page }) 
   await expect(nav.getByRole("link", { name: "商業作品", exact: true })).toHaveAttribute("href", "#works");
   const images = page.locator("#showcase img");
   expect(await images.count()).toBeGreaterThan(0);
-  for (const img of await images.all()) {
-    const wakeSrc = await img.getAttribute("data-wake-src");
-    await expect(img).toHaveAttribute("loading", wakeSrc ? "eager" : "lazy");
-    if (wakeSrc) await expect(img).toHaveAttribute("src", wakeSrc);
+  // From 769px wide every Showcase picture loads at once (src/components/Showcase.jsx, 2026-10-19), with its real source.
+  // (The paintings-and-music block below the cards is natively lazy on purpose, so only the work cards are checked.)
+  for (const img of await page.locator("#showcase article img").all()) {
+    await expect(img).toHaveAttribute("loading", "eager");
+    await expect(img).not.toHaveAttribute("src", /^data:image\/gif/);
   }
+  // On a phone only the first card loads; the others start as a 1x1 placeholder and load when they scroll near.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=zh");
+  await expect(page.locator("#showcase article").first().locator("img").first()).toHaveAttribute("loading", "eager");
+  const tradeStreetImage = page.locator('#showcase article:has(a[href^="/prototype/trade-street/"]) img');
+  await expect(tradeStreetImage).toHaveAttribute("loading", "lazy");
+  await expect(tradeStreetImage).toHaveAttribute("src", /^data:image\/gif/);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?lang=en");
   await expect(page.locator("header nav").getByRole("link", { name: "Immersive Collection", exact: true })).toHaveAttribute("href", "#showcase");
   await expect(page.locator("header nav").getByRole("link", { name: "Business Works", exact: true })).toHaveAttribute("href", "#works");
