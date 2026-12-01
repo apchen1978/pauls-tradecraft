@@ -30,14 +30,24 @@
 @keyframes travel-door-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 .travel-door-head { position: sticky; top: 0; z-index: 1; background: #fbfaf6; display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 22px 22px 14px; }
 .travel-door-head h2 { margin: 0; font-size: clamp(22px, 5vw, 28px); line-height: 1.2; }
-.travel-door-close { flex: 0 0 44px; width: 44px; height: 44px; border: 1px solid #d5d8ce; border-radius: 50%; background: #fff; color: #24302c; font: inherit; font-size: 25px; line-height: 1; cursor: pointer; }
+.travel-door-close { flex: 0 0 44px; width: 44px; height: 44px; border: 1px solid #d5d8ce; border-radius: 50%; background: #fff; color: #24302c; font: inherit; font-size: 25px; line-height: 1; cursor: pointer; transition: background-color .16s ease, border-color .16s ease; }
+.travel-door-close:hover { background: #eef2e9; border-color: #9ba79b; }
 .travel-door-list { display: grid; gap: 14px; padding: 0 22px 22px; }
-.travel-door-card { overflow: hidden; border: 1px solid #ddd8cc; border-radius: 16px; background: #fff; }
+.travel-door-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ddd8cc; border-radius: 16px; background: #fff; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.travel-door-card:hover { transform: translateY(-2px); border-color: #b7c2b7; box-shadow: 0 12px 28px #15130f1a; }
 .travel-door-card img { display: block; width: 100%; max-height: 40dvh; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 50%; background: #e9e4d8; }
-.travel-door-meta { padding: 15px 16px 0; }
+.travel-door-meta { padding: 15px 16px 0; flex: 1; }
 .travel-door-meta h3 { margin: 0; font-size: 19px; line-height: 1.3; }
 .travel-door-meta p { margin: 4px 0 0; color: #5b665f; font-size: 14px; }
-.travel-door-go { display: block; width: calc(100% - 32px); min-height: 48px; margin: 14px 16px 16px; padding: 11px 16px; border: 0; border-radius: 999px; background: #315c5d; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.travel-door-go { display: block; width: calc(100% - 32px); min-height: 48px; margin: 14px 16px 16px; padding: 11px 16px; border: 0; border-radius: 999px; background: #315c5d; color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: background-color .16s ease; }
+.travel-door-go:hover { background: #244748; }
+@media (min-width: 720px) {
+  .travel-door-dialog { width: min(820px, calc(100vw - 40px)); }
+  .travel-door-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .travel-door-card img { max-height: none; aspect-ratio: 4 / 3; }
+  .travel-door-meta h3 { font-size: 16px; }
+  .travel-door-meta p { font-size: 13px; }
+}
 @media (max-width: 520px) {
   .travel-door-dialog { width: calc(100vw - 24px); border-radius: 18px; }
   .travel-door-head { padding: 15px 16px 10px; }

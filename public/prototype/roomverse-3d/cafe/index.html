@@ -16,7 +16,8 @@
     header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; padding:14px clamp(16px,3vw,40px); }
     .brand { font-size:12px; letter-spacing:.12em; font-weight:800; color:var(--brick); }
     .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; margin-left:auto; max-width:100%; }
-    #portfolioHome, #otherRooms, #lang { min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:7px 14px; border:1px solid #a9a38f; border-radius:999px; background:transparent; color:var(--brick); font:700 14px system-ui,sans-serif; text-decoration:none; white-space:nowrap; cursor:pointer; }
+    #portfolioHome, #otherRooms, #lang { min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:7px 14px; border:1px solid #a9a38f; border-radius:999px; background:transparent; color:var(--brick); font:700 14px system-ui,sans-serif; text-decoration:none; white-space:nowrap; cursor:pointer; transition:background-color .18s ease, border-color .18s ease; }
+    #portfolioHome:hover, #otherRooms:hover, #lang:hover { background:#e9dfd2; border-color:var(--brick); }
     #lang { min-width:44px; justify-content:center; }
     .intro { max-width:950px; padding:4px clamp(16px,3vw,40px) 14px; }
     h1 { margin:0; font-size:clamp(26px,4vw,42px); line-height:1.12; letter-spacing:-.025em; color:#3d2a1f; }
@@ -65,6 +66,8 @@
     .is-immersive.controls-collapsed .immersive-controls > * { display:none; }
     .status { position:absolute; z-index:4; top:50%; left:50%; transform:translate(-50%,-50%); padding:9px 14px; border-radius:999px; background:#fffE; font-size:14px; }
     .note { padding:12px clamp(16px,3vw,40px) 34px; max-width:900px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .note a { color:var(--brick); font-weight:600; text-underline-offset:3px; text-decoration-thickness:1px; }
+    .note a:hover { color:#3d2a1f; }
     .toolbar { margin:12px clamp(12px,2vw,28px) 0; }
     .moods { display:flex; flex-wrap:wrap; gap:8px; }
     .moods button { min-height:44px; padding:9px 14px; border:1px solid #a9a38f; border-radius:999px; background:var(--paper); color:var(--brick); font:700 14px system-ui,"Noto Sans TC",sans-serif; cursor:pointer; }
