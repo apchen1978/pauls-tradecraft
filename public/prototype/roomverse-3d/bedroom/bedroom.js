@@ -1571,7 +1571,24 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const footbed = new THREE.ShapeGeometry(shape, 10).rotateX(-Math.PI / 2).scale(.93, 1, .9).translate(0, .0185, 0);
     const upper = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(.098, .043, .056).translate(.052, .0185, 0);
     const rim = new THREE.TorusGeometry(1, .0045, 6, 20).rotateX(Math.PI / 2).scale(.094, 1, .052).translate(.052 - .004, .0215, 0);
-    const base = mergeGeometries([[sole, 0x3b2a20], [footbed, 0xd9cdb6], [upper, 0x6f7378], [rim, 0x5d6166]].map(([geo, hex]) => colour(geo, hex)), false);
+    // Same instep rise, opening-lip variation and wool grain as Room 01's oatmeal pair; charcoal colours and this room's placement stay as they were.
+    const crown = upper.attributes.position;
+    for (let i = 0; i < crown.count; i++) {
+      const x = crown.getX(i), z = crown.getZ(i), arch = Math.exp(-Math.pow((x - .065) / .047, 2));
+      crown.setY(i, crown.getY(i) + .006 * arch * (1 - Math.min(1, Math.abs(z) / .056)) - .003 * Math.max(0, (x - .105) / .045));
+    }
+    upper.computeVertexNormals();
+    const lip = rim.attributes.position;
+    for (let i = 0; i < lip.count; i++) lip.setY(i, lip.getY(i) + .0025 * Math.sin((lip.getX(i) - .048) * 24) + .0015 * lip.getZ(i) / .052);
+    rim.computeVertexNormals();
+    const layers = [[sole, 0x3b2a20], [footbed, 0xd9cdb6], [upper, 0x6f7378], [rim, 0x5d6166]].map(([geo, hex]) => colour(geo, hex));
+    const wool = layers[2], p = wool.attributes.position, c = wool.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      const grain = Math.sin(p.getX(i) * 1351 + p.getZ(i) * 1837) * Math.sin(p.getX(i) * 2189 - p.getY(i) * 1307);
+      const shade = 1 + .035 * grain;
+      c.setXYZ(i, c.getX(i) * shade, c.getY(i) * shade, c.getZ(i) * shade);
+    }
+    const base = mergeGeometries(layers, false);
     const put = (x, z, yaw, flip) => { const g = base.clone(); if (flip) { g.scale(1, 1, -1); const pa = g.attributes.position, ca = g.attributes.color; for (let i = 0; i < pa.count; i += 3) for (const att of [pa, ca]) { const x1 = att.getX(i + 1), y1 = att.getY(i + 1), z1 = att.getZ(i + 1); att.setXYZ(i + 1, att.getX(i + 2), att.getY(i + 2), att.getZ(i + 2)); att.setXYZ(i + 2, x1, y1, z1); } } /* a mirrored copy turns every triangle inside out: swap two corners of each */
       g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, .0088, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1))); return g; };
     const pairGeo = mergeGeometries([put(.72, .36, 1.75, false), put(.66, .58, 2.35, true)], false); pairGeo.computeVertexNormals();
