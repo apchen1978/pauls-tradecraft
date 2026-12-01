@@ -27,8 +27,8 @@ test("prerequisite data and bilingual content stay in parity", () => {
   expect(STATIONS).toHaveLength(7);
   expect(COPY.zh.stations.collaborate.imageAlt).toBe("三個部門由一座橋連成一體。");
   expect(COPY.en.stations.collaborate.imageAlt).toBe("Three department blocks joined by one bridge.");
-  expect(COPY.zh.label).toBe("示範／虛構情境，成效未驗證。所有回應預先寫好，不代表實際企業或模型表現。");
-  expect(COPY.en.label).toBe("Demo / fictional scenario; outcomes not validated. Every response is prewritten; it does not show a real company or model result.");
+  expect(COPY.zh.label).toBe("示範／範例情境，成效未驗證。所有回應預先寫好，不代表實際企業或模型表現。");
+  expect(COPY.en.label).toBe("Demo / example scenario; outcomes not validated. Every response is prewritten; it does not show a real company or model result.");
   for (const id of STATIONS) {
     expect(PREREQUISITES[id]).toBeDefined();
     for (const lang of ["zh", "en"]) {
@@ -38,7 +38,7 @@ test("prerequisite data and bilingual content stay in parity", () => {
   }
 });
 
-test("each fictional starting point has a stable first move", async ({ page }) => {
+test("each example starting point has a stable first move", async ({ page }) => {
   const first = { scattered: "data", individual: "learn", underused: "tools" };
   for (const scenario of SCENARIOS) {
     await start(page, "zh", scenario);

@@ -413,7 +413,7 @@ test("cast page: style, stops and catchphrase come from the game, so the two can
 test("cast page: public copy keeps the boundary and skips banned words, numbers with units and real names", () => {
   const html = read("../prototype/trade-street/cast/index.html");
   const blob = everyString([BIO, ALT, CAST_UI]).join("\n") + html;
-  assert.match(CAST_UI.zh.boundary, /人物與名字都是虛構/);
+  assert.match(CAST_UI.zh.boundary, /人物與名字都是範例/);
   assert.match(CAST_UI.zh.boundary, /不含具體天數、費用或比例/);
   assert.match(CAST_UI.en.boundary, /made up/);
   assert.equal(/魔法|法師|咒|巫|\bmage\b|\bmagic\b/i.test(blob), false);

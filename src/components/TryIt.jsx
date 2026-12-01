@@ -7,7 +7,7 @@ const copy = {
     kicker: "兩分鐘試玩",
     headline: "先動手，看一張單怎麼判斷。",
     firstLook: "Paul 會先看",
-    note: "示範用虛構資料，成效未驗證。",
+    note: "示範用範例資料，成效未驗證。",
     items: [
       {
         key: "profit",
@@ -33,7 +33,7 @@ const copy = {
     kicker: "Two-minute try",
     headline: "Hands on first: see how one order gets judged.",
     firstLook: "What Paul looks at first",
-    note: "Demo with fictional data. Results not verified.",
+    note: "Demo with example data. Results not verified.",
     items: [
       {
         key: "profit",

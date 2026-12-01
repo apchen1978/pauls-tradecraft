@@ -18,7 +18,7 @@ const copy = {
     decisionIntro: "你已經看過街角細節。選一件最想弄清楚的事，其他可以之後再問。",
     resultLabel: "你的觀察卡", youSaw: "你看到了", nextStep: "明天的小動作",
     boundaryTitle: "還不能說", download: "下載觀察卡", again: "換個問題再看",
-    disclosure: "示意玩具，虛構情境；不是真實店家的營運分析，你的選擇不預測生意結果。",
+    disclosure: "示意玩具，範例情境；不是真實店家的營運分析，你的選擇不預測生意結果。",
     tradeBridgeLabel: "把方法帶到貿易街", tradeBridgeTitle: "一櫃貨出海，也要先問對問題。",
     tradeBridgeBody: "剛才練習分清線索與結論。接著看看一櫃貨經過十二站時，哪些事情要由誰接力確認。",
     tradeBridgeLink: "走進貿易街 ↗",
@@ -71,10 +71,10 @@ const copy = {
     need: () => "",
     ready: "可以選一件想問小葵的事；其他光點也能之後再看。",
     imageAlt: "十二月黃昏的街角麵包店，店內透著暖光，幾個人在門口等候，旁邊路燈亮起。",
-    resultBoundary: "這是虛構情境；排隊不能證明穩定需求或擴店可行。",
+    resultBoundary: "這是範例情境；排隊不能證明穩定需求或擴店可行。",
     cardCaption: "一段隊伍，是線索，不是結論。", cardFirst: "第一眼想到",
     cardSeen: "看到的線索", cardNext: "下一個問題", cardAction: "先做的小觀察",
-    cardBoundary: "這是虛構情境；排隊不能證明穩定需求或擴店可行。",
+    cardBoundary: "這是範例情境；排隊不能證明穩定需求或擴店可行。",
     clues: {
       window: { name: "櫥窗", seen: "架上還有好幾盤麵包，一位店員正忙著服務。", possible: "排隊也可能與服務速度有關。", unknown: "平均要等多久？忙碌只發生在這一刻嗎？" },
       bags: { name: "紙袋", seen: "櫃檯放著幾個已包好的紙袋。", possible: "有些人也許是來取預訂，而非臨時購買。", unknown: "預訂佔多少？這些人還會再來嗎？" },
@@ -106,7 +106,7 @@ const copy = {
     decisionIntro: "You've looked around the corner. Choose what you most want to know; the rest can wait.",
     resultLabel: "Your field card", youSaw: "You observed", nextStep: "A small move tomorrow",
     boundaryTitle: "What you cannot claim yet", download: "Download field card", again: "Try another question",
-    disclosure: "A toy set in a fictional scene. Not an analysis of a real shop; your choices don't predict business outcomes.",
+    disclosure: "A toy set in an example scene. Not an analysis of a real shop; your choices don't predict business outcomes.",
     tradeBridgeLabel: "Take the method to Trade Street", tradeBridgeTitle: "A container journey starts with better questions, too.",
     tradeBridgeBody: "You just separated clues from conclusions. Now see who needs to confirm what as one container passes through twelve stops.",
     tradeBridgeLink: "Explore Trade Street ↗",
@@ -159,10 +159,10 @@ const copy = {
     need: () => "",
     ready: "You can choose one question for Sunny now. The other details can wait.",
     imageAlt: "A warm bakery window on a December evening, several people waiting outside, and a streetlamp lighting the lane.",
-    resultBoundary: "This is a fictional scenario; a queue cannot establish steady demand or whether expansion would work.",
+    resultBoundary: "This is an example scenario; a queue cannot establish steady demand or whether expansion would work.",
     cardCaption: "A line is a clue, not a conclusion.", cardFirst: "First thought",
     cardSeen: "Observed clues", cardNext: "Next question", cardAction: "Small observation",
-    cardBoundary: "This is a fictional scenario; a queue cannot establish steady demand or whether expansion would work.",
+    cardBoundary: "This is an example scenario; a queue cannot establish steady demand or whether expansion would work.",
     clues: {
       window: { name: "The window", seen: "Several trays still hold bread while one baker serves customers.", possible: "The line may partly reflect service speed.", unknown: "How long is the wait? Is it busy only now?" },
       bags: { name: "Paper bags", seen: "Several packed paper bags wait on the counter.", possible: "Some people may be picking up pre-orders rather than shopping on impulse.", unknown: "What share is pre-ordered? Do they return?" },
@@ -188,7 +188,7 @@ copy.zh.letter = {
     ["費用的部分，", {id:"pay"}, "。"], ["期待合作！"], ["河對岸的咖啡館　小葵"],
     ["附註：聽說這條街上，有一間晚上總亮著暖燈的工作室？"]
   ],
-  hints: "點信裡有底線的說法，看看哪些事還不清楚。", possible: "可能意味 · 猜測", ask: "可以回問 · 問法示例", source: "這些是虛構情境中的問法示例，供你整理問題。", voice: "來信很熱情；實際需要的量、時間與合作方式，仍要問清楚。", noteClose: "放回信裡", progress: "還有說法可以看看", progressDone: "信裡的說法都看過了", compose: "回信要先問什麼", composeTitle: "挑兩件一定要先問的事", composeHint: "先把要確認的事說清楚。寫進回信，也還要等對方回答。空格代表這封回信能先放的問題。", emptySlot: "留給想先問的事", capacity: "回信空格已滿。可以先移除問題，再換別的。", tones: ["謝謝您喜歡我們的麵包！", "很高興收到您的信。"], toneLabel: "回信開頭", draft: "回信草稿", picked: "一定要先問", unasked: "之後再問", waiting: "等小葵的回信", waitingHint: "寫進回信，也還沒問到答案。其他疑問先留在筆記裡。", thanks: "期待您的回覆，我們再一起確認。", feedback: "這個問題想先釐清：", up: "往前移", down: "往後移", remove: "移除", save: "收好回信草稿", back: "回頭讀信", edit: "修改回信草稿", resultTitle: "外地來信：還要問清楚", boundary: "一封熱情的信是線索，不是訂單。", tradeLine: "排隊不等於買單，就像詢盤不等於訂單。",
+  hints: "點信裡有底線的說法，看看哪些事還不清楚。", possible: "可能意味 · 猜測", ask: "可以回問 · 問法示例", source: "這些是範例情境中的問法示例，供你整理問題。", voice: "來信很熱情；實際需要的量、時間與合作方式，仍要問清楚。", noteClose: "放回信裡", progress: "還有說法可以看看", progressDone: "信裡的說法都看過了", compose: "回信要先問什麼", composeTitle: "挑兩件一定要先問的事", composeHint: "先把要確認的事說清楚。寫進回信，也還要等對方回答。空格代表這封回信能先放的問題。", emptySlot: "留給想先問的事", capacity: "回信空格已滿。可以先移除問題，再換別的。", tones: ["謝謝您喜歡我們的麵包！", "很高興收到您的信。"], toneLabel: "回信開頭", draft: "回信草稿", picked: "一定要先問", unasked: "之後再問", waiting: "等小葵的回信", waitingHint: "寫進回信，也還沒問到答案。其他疑問先留在筆記裡。", thanks: "期待您的回覆，我們再一起確認。", feedback: "這個問題想先釐清：", up: "往前移", down: "往後移", remove: "移除", save: "收好回信草稿", back: "回頭讀信", edit: "修改回信草稿", resultTitle: "外地來信：還要問清楚", boundary: "一封熱情的信是線索，不是訂單。", tradeLine: "排隊不等於買單，就像詢盤不等於訂單。",
   notes: {
     some: {phrase:"送一些", name:"每次的量", seen:"送一些過來", possible:"對方可能有持續購買的興趣。", unknown:"需要多少、每次是否相同，都還不知道。", question:"每次大概需要多少？會不會有時多、有時少？", learn:"每次需要準備多少"},
     regular: {phrase:"固定", name:"送達的頻率", seen:"固定送來", possible:"對方可能希望反覆收到麵包。", unknown:"多久送、哪些時候送、遇到假日怎麼辦？", question:"希望多久送一次、固定在哪些時候？", learn:"希望送達的時機與頻率"},
@@ -206,7 +206,7 @@ copy.en.letter = {
     ["Could you ",{id:"some"}," ",{id:"regular"},"? ",{id:"same"}," would be fine, and we could ",{id:"trial"},"."],
     ["We'd love ",{id:"spec"},". ",{id:"delivery"},"."], ["As for payment, ",{id:"pay"},"."], ["Looking forward to working together!"], ["Sunny, the café across the river"], ["P.S. I hear there's a workshop on your street whose warm light stays on at night?"]
   ],
-  hints:"Select the underlined phrases to explore what is still unclear.", possible:"Might mean · A guess", ask:"Could ask · Example wording", source:"These are question examples written for this fictional scene.", voice:"The letter sounds warm. The amount, timing and arrangements still need asking.", noteClose:"Back to the letter", progress:"There are more phrases to explore", progressDone:"You've explored the phrases in the letter", compose:"What would you ask first?", composeTitle:"Pick what you must ask first", composeHint:"Make clear what needs checking. Writing a question doesn't confirm its answer. The spaces show what fits in this reply.", emptySlot:"Room for a question", capacity:"The reply spaces are full. Remove a question to choose another.", tones:["Thank you for enjoying our bread!", "So glad to get your letter."], toneLabel:"Opening line", draft:"Reply draft", picked:"Ask first", unasked:"Ask later", waiting:"Waiting for Sunny's letter", waitingHint:"A question on the page isn't an answer yet. The other questions stay in your notes.", thanks:"We look forward to your reply, so we can check the details together.", feedback:"This question aims to clarify: ", up:"Move earlier", down:"Move later", remove:"Remove", save:"Keep this reply draft", back:"Read the letter again", edit:"Edit the reply draft", resultTitle:"The letter: still to ask", boundary:"A warm letter is a clue, not an order.", tradeLine:"A queue is not a sale, just as an inquiry is not an order.",
+  hints:"Select the underlined phrases to explore what is still unclear.", possible:"Might mean · A guess", ask:"Could ask · Example wording", source:"These are question examples written for this example scene.", voice:"The letter sounds warm. The amount, timing and arrangements still need asking.", noteClose:"Back to the letter", progress:"There are more phrases to explore", progressDone:"You've explored the phrases in the letter", compose:"What would you ask first?", composeTitle:"Pick what you must ask first", composeHint:"Make clear what needs checking. Writing a question doesn't confirm its answer. The spaces show what fits in this reply.", emptySlot:"Room for a question", capacity:"The reply spaces are full. Remove a question to choose another.", tones:["Thank you for enjoying our bread!", "So glad to get your letter."], toneLabel:"Opening line", draft:"Reply draft", picked:"Ask first", unasked:"Ask later", waiting:"Waiting for Sunny's letter", waitingHint:"A question on the page isn't an answer yet. The other questions stay in your notes.", thanks:"We look forward to your reply, so we can check the details together.", feedback:"This question aims to clarify: ", up:"Move earlier", down:"Move later", remove:"Remove", save:"Keep this reply draft", back:"Read the letter again", edit:"Edit the reply draft", resultTitle:"The letter: still to ask", boundary:"A warm letter is a clue, not an order.", tradeLine:"A queue is not a sale, just as an inquiry is not an order.",
   notes:{
     some:{phrase:"deliver some", name:"Amount each time", seen:"Deliver some", possible:"She may be interested in buying regularly.", unknown:"How much would she need, and would it vary?", question:"Roughly how much would you need each time? Would it vary?", learn:"How much to prepare each time"},
     regular:{phrase:"regularly", name:"Delivery frequency", seen:"Regularly", possible:"She may want recurring deliveries.", unknown:"How often, at what times, and what about holidays?", question:"How often would you like deliveries, and on which days?", learn:"When and how often to deliver"},
@@ -217,16 +217,16 @@ copy.en.letter = {
     pay:{phrase:"let's settle up after a few deliveries", name:"Payment and stopping", seen:"Settle up after deliveries", possible:"She may prefer to settle the costs later.", unknown:"How costs are worked out, when payment is due, and what happens if deliveries stop are unknown.", question:"How will payment be worked out and when? If either of us wants to stop, how should we agree that?", learn:"Payment timing and arrangements for stopping"}
   }
 };
-Object.assign(copy.zh, { draft:"示意玩具，不是店家分析。", disclosure:"示意玩具，虛構情境；不是真實店家的營運分析，你的選擇不預測生意結果。", count: n => n === clueOrder.length ? "細節都看過了" : "還有細節沒看", need: () => "再多看幾處，就能選個問題。", routeProgress: n => n ? "你已經試過不同的追查方向。" : "", more:"再多看一點", tradeBridgeLabel:"下一站 · 一盞燈的約定", tradeBridgeTitle:"把想要的，慢慢說清楚。", tradeBridgeBody:"帶著想問的問題，走進工作室，試著把材質、尺寸與包裝的期待講清楚。", tradeBridgeLink:"走進一盞燈的約定 ↗", tradeSecondary:"或前往：貿易街 ↗" });
-Object.assign(copy.en, { draft:"A toy, not a shop analysis.", disclosure:"A toy set in a fictional scene. Not an analysis of a real shop; your choices don't predict business outcomes.", count: n => n === clueOrder.length ? "You've explored the details" : "More details to explore", need: () => "Look at a few more details to choose a question.", routeProgress: n => n ? "You've tried different ways to follow a clue." : "", more:"See more", tradeBridgeLabel:"Next · A Lamp, As Promised", tradeBridgeTitle:"Make clear what you have in mind.", tradeBridgeBody:"Take your questions into the workshop and explore how to agree on materials, size and packaging.", tradeBridgeLink:"Explore A Lamp, As Promised ↗", tradeSecondary:"Or visit: Trade Street ↗" });
+Object.assign(copy.zh, { draft:"示意玩具，不是店家分析。", disclosure:"示意玩具，範例情境；不是真實店家的營運分析，你的選擇不預測生意結果。", count: n => n === clueOrder.length ? "細節都看過了" : "還有細節沒看", need: () => "再多看幾處，就能選個問題。", routeProgress: n => n ? "你已經試過不同的追查方向。" : "", more:"再多看一點", tradeBridgeLabel:"下一站 · 一盞燈的約定", tradeBridgeTitle:"把想要的，慢慢說清楚。", tradeBridgeBody:"帶著想問的問題，走進工作室，試著把材質、尺寸與包裝的期待講清楚。", tradeBridgeLink:"走進一盞燈的約定 ↗", tradeSecondary:"或前往：貿易街 ↗" });
+Object.assign(copy.en, { draft:"A toy, not a shop analysis.", disclosure:"A toy set in an example scene. Not an analysis of a real shop; your choices don't predict business outcomes.", count: n => n === clueOrder.length ? "You've explored the details" : "More details to explore", need: () => "Look at a few more details to choose a question.", routeProgress: n => n ? "You've tried different ways to follow a clue." : "", more:"See more", tradeBridgeLabel:"Next · A Lamp, As Promised", tradeBridgeTitle:"Make clear what you have in mind.", tradeBridgeBody:"Take your questions into the workshop and explore how to agree on materials, size and packaging.", tradeBridgeLink:"Explore A Lamp, As Promised ↗", tradeSecondary:"Or visit: Trade Street ↗" });
 
 
 // Owner steering: story first, light questions on the surface, optional depth in notes.
 Object.assign(copy.zh.letter, {
-  arrival:"晚風把店門吹得輕響。信箱裡有張摺得很整齊的信紙，署名是河對岸的小葵。", compose:"你會怎麼回這封信？", composeTitle:"挑兩件一定要先問的事", composeHint:"不用問完所有事情。先選你最想知道的，也可以回頭讀信。", emptySlot:"在這裡留個想問的問題", capacity:"信紙先留這些。想換個問題，可以把原來的拿掉。", source:"信與筆記都是虛構故事；這裡提供問法示例。", waiting:"等小葵的回信", waitingHint:"寫進回信，也還沒問到答案。其他疑問先留在筆記裡。", unasked:"之後再問", feedback:"這句想問的是：", resultTitle:"信折好了，故事還沒結束", savedStory:"你把照片壓在信紙旁，替回信留好位置。",
+  arrival:"晚風把店門吹得輕響。信箱裡有張摺得很整齊的信紙，署名是河對岸的小葵。", compose:"你會怎麼回這封信？", composeTitle:"挑兩件一定要先問的事", composeHint:"不用問完所有事情。先選你最想知道的，也可以回頭讀信。", emptySlot:"在這裡留個想問的問題", capacity:"信紙先留這些。想換個問題，可以把原來的拿掉。", source:"信與筆記都是範例故事；這裡提供問法示例。", waiting:"等小葵的回信", waitingHint:"寫進回信，也還沒問到答案。其他疑問先留在筆記裡。", unasked:"之後再問", feedback:"這句想問的是：", resultTitle:"信折好了，故事還沒結束", savedStory:"你把照片壓在信紙旁，替回信留好位置。",
 });
 Object.assign(copy.en.letter, {
-  arrival:"The evening breeze rattles the shop door. In the mailbox is a neatly folded letter, signed by Sunny from across the river.", compose:"How would you reply?", composeTitle:"Pick what you must ask first", composeHint:"You don't have to ask everything. Pick what you're curious about, or read the letter again.", emptySlot:"Leave room for a question", capacity:"Let's leave these on the page for now. Remove a question if you'd like to swap it.", source:"The letter and notes belong to a fictional story. The questions are examples.", waiting:"Waiting for Sunny's letter", waitingHint:"A question on the page isn't an answer yet. The other questions stay in your notes.", unasked:"Ask later", feedback:"This line asks about: ", resultTitle:"The letter is folded. The story isn't over.", savedStory:"You set the photo beside the paper and make room for a reply.",
+  arrival:"The evening breeze rattles the shop door. In the mailbox is a neatly folded letter, signed by Sunny from across the river.", compose:"How would you reply?", composeTitle:"Pick what you must ask first", composeHint:"You don't have to ask everything. Pick what you're curious about, or read the letter again.", emptySlot:"Leave room for a question", capacity:"Let's leave these on the page for now. Remove a question if you'd like to swap it.", source:"The letter and notes belong to an example story. The questions are examples.", waiting:"Waiting for Sunny's letter", waitingHint:"A question on the page isn't an answer yet. The other questions stay in your notes.", unasked:"Ask later", feedback:"This line asks about: ", resultTitle:"The letter is folded. The story isn't over.", savedStory:"You set the photo beside the paper and make room for a reply.",
 });
 const lightLetter = {
   zh: {

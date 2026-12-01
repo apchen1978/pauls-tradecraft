@@ -32,7 +32,7 @@ test("number input and slider update the margin, then reset restores it", async 
   const panel = await openCalculator(page);
 
   await expect(panel.getByRole("heading", { name: "先試算這張單的毛利" })).toBeVisible();
-  await expect(panel.getByText("示範／虛構數字").first()).toBeVisible();
+  await expect(panel.getByText("示範／範例數字").first()).toBeVisible();
   await expect(panel.locator("[data-gross-profit]")).toHaveAttribute("data-gross-profit", "18000");
   await expect(panel.locator("[data-revenue]")).toHaveAttribute("data-revenue", "50000");
   await expect(panel.locator("[data-total-cost]")).toHaveAttribute("data-total-cost", "32000");
@@ -40,7 +40,7 @@ test("number input and slider update the margin, then reset restores it", async 
   await expect(panel.locator("[data-margin]")).toHaveAttribute("data-margin", "0.36");
   await expect(panel.locator("[data-margin-warning]")).toHaveAttribute("data-margin-warning", "false");
   await expect(panel.getByText("毛利仍在本示範設定的 35% 之上")).toBeVisible();
-  await expect(panel.getByText("虛構的美國壁紙第一櫃：FOB 上海每卷 USD 10–15，MOQ 1,000 直米（約 122 卷），20 呎櫃估算 3,000–5,000 卷，訂金 30%，餘款出貨前付清。")).toBeVisible();
+  await expect(panel.getByText("範例美國壁紙第一櫃：FOB 上海每卷 USD 10–15，MOQ 1,000 直米（約 122 卷），20 呎櫃估算 3,000–5,000 卷，訂金 30%，餘款出貨前付清。")).toBeVisible();
   await expect(panel.getByText("售價取這個區間的中間")).toHaveCount(0);
   await expect(panel.getByText("出口前費用（內陸運輸、報關、港雜）")).toBeVisible();
   await expect(panel.getByText("運費")).toHaveCount(0);
@@ -80,13 +80,13 @@ test("number input and slider update the margin, then reset restores it", async 
   await panel.screenshot({ path: `${ARTIFACTS}/zh-desktop.png` });
 });
 
-test("english copy, fictional label, and the full navigator link", async ({ page }) => {
+test("english copy, example label, and the full navigator link", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/?lang=en#trade-profit-navigator");
   const panel = await openCalculator(page);
   await expect(panel.getByRole("heading", { name: "Try this order's margin" })).toBeVisible();
-  await expect(panel.getByText("Demo with fictional numbers").first()).toBeVisible();
-  await expect(panel.getByText("Fictional first container of 27-inch (American-roll) wallpaper: FOB Shanghai USD 10–15 per roll, MOQ 1,000 linear meters (直米, about 122 rolls), a 20-foot container estimated at 3,000–5,000 rolls, 30% deposit, balance before shipment.")).toBeVisible();
+  await expect(panel.getByText("Demo with example numbers").first()).toBeVisible();
+  await expect(panel.getByText("Example first container of 27-inch (American-roll) wallpaper: FOB Shanghai USD 10–15 per roll, MOQ 1,000 linear meters (直米, about 122 rolls), a 20-foot container estimated at 3,000–5,000 rolls, 30% deposit, balance before shipment.")).toBeVisible();
   await expect(panel.getByText("middle of that band")).toHaveCount(0);
   await expect(panel.getByText("Pre-export costs (inland haulage, customs, port charges)")).toBeVisible();
   await expect(panel.getByText("Freight", { exact: true })).toHaveCount(0);

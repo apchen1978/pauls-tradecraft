@@ -45,7 +45,7 @@ async function reachComparisonResult(page, lang, width) {
       if (!(await page.locator("#result-more").getAttribute("open") !== null)) await page.locator("#result-more > summary").click();
   await expect(page.locator("#result")).toBeVisible();
   await expect(page.locator("#result-boundary")).toBeVisible();
-  await expect(page.locator("#result-boundary")).toContainText(lang === "zh" ? "虛構情境" : "fictional scenario");
+  await expect(page.locator("#result-boundary")).toContainText(lang === "zh" ? "範例情境" : "example scenario");
   await expect(page.locator("#result .result-boundary")).toHaveCount(1);
 }
 
@@ -78,7 +78,7 @@ for (const lang of ["zh", "en"]) {
 
       const canvasText = await page.evaluate(() => window.__cardText);
       expect(canvasText.join(lang === "zh" ? "" : " ")).toContain(lang === "zh" ? "兩個時段的對照" : "Two moments compared");
-      expect(canvasText.join(" ").match(lang === "zh" ? /這是虛構情境/g : /This is a fictional scenario/g)).toHaveLength(1);
+      expect(canvasText.join(" ").match(lang === "zh" ? /這是範例情境/g : /This is an example scenario/g)).toHaveLength(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });
   }
