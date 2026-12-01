@@ -229,7 +229,7 @@ function initReadingUx() {
     return `${m}:${String(s).padStart(2, "0")}`;
   };
 
-  const trackUrl = () => `/ai-lab/audio/brief-${audioPart}-${langKey()}.mp3`;
+  const trackUrl = () => `/ai-lab/audio/brief-${audioPart}-${langKey()}.mp3?v=2`;
 
   const syncAudioUi = () => {
     const copy = LABELS[langKey()];
