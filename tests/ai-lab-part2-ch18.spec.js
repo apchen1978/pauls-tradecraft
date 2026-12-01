@@ -16,7 +16,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#datadesk-title")).toHaveText(copy.title);
       await expect(page.locator("#datadesk-demo")).toHaveText(copy.demo);
       await expect(page.locator("#datadesk-opening p")).toHaveCount(3);
-      await expect(page.locator("#datadesk-items input[type=radio]")).toHaveCount(8);
+      await expect(page.locator("#datadesk-items input[type=radio]")).toHaveCount(16);
       await expect(page.locator("#datadesk-places input[type=radio]")).toHaveCount(4);
       await expect(page.locator("#datadesk-result")).toHaveAttribute("data-state", "idle");
       await expect(page.locator("#datadesk-result-body")).toContainText(copy.initial);
@@ -52,10 +52,24 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#datadesk-result")).toHaveAttribute("data-state", "cond");
       await expect(page.locator("#datadesk-result-body")).toContainText(copy.items.find((item) => item.id === "quote").fix);
 
+      // passwords and keys: no place is fine except not putting them in AI at all
+      for (const id of ["keys", "login"]) {
+        await page.locator(`#datadesk-item-${id}`).check();
+        for (const place of ["personal", "company", "private"]) {
+          await page.locator(`#datadesk-place-${place}`).check();
+          await expect(page.locator("#datadesk-result")).toHaveAttribute("data-state", "no");
+        }
+        await page.locator("#datadesk-place-none").check();
+        await expect(page.locator("#datadesk-result")).toHaveAttribute("data-state", "ok");
+      }
+      expect(Object.keys(copy.classes)).toEqual(["public", "internal", "confidential", "personal", "secret"]);
+
       // reveal
       await page.locator("#datadesk-reveal > summary").click();
       await expect(page.locator("#datadesk-reveal > summary")).toHaveText(copy.reveal);
-      await expect(page.locator("#datadesk-classes li")).toHaveCount(4);
+      await expect(page.locator("#datadesk-classes li")).toHaveCount(5);
+      await expect(page.locator("#datadesk-quick li")).toHaveCount(3);
+      await expect(page.locator("#datadesk-quick-title")).toHaveText(copy.quickTitle);
       await expect(page.locator("#datadesk-principles li")).toHaveText(copy.principles);
       await expect(page.locator("#datadesk-links a")).toHaveCount(2);
 
