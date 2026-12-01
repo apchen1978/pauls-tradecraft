@@ -83,6 +83,35 @@ export default function AiLabEntry() {
           })}
         </ol>
 
+        {/* Company-level adoption: one light grows into a company, leaving memory underneath */}
+        <section aria-labelledby="ai-lab-adopt-heading" className="ai-lab-adopt hairline-gradient mt-5 grid items-center gap-5 overflow-hidden rounded-card border border-gold/40 bg-[#0E131F]/80 p-4 backdrop-blur-md md:grid-cols-[0.9fr_1.1fr] md:gap-8 md:p-6">
+          <div className="min-w-0">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-gold">{a.adoptKicker}</p>
+            <h3 id="ai-lab-adopt-heading" className="mt-2.5 max-w-[22ch] text-[1.45rem] font-semibold leading-[1.25] tracking-[-0.02em] text-bone md:text-[1.75rem]">
+              {a.adoptTitle}
+            </h3>
+            <p className="mt-3 max-w-[46ch] text-[0.95rem] leading-relaxed text-ondark">{a.adoptLead}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={`/ai-lab/?lang=${lang}#part3`}
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/60 bg-gold/10 px-5 py-2 text-sm font-semibold text-bone transition-colors hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              >
+                <span>{a.adoptCta}</span>
+                <ArrowUpRight size={15} weight="bold" aria-hidden="true" className="text-gold transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+              <a
+                href={`/ai-lab/orchestration/?lang=${lang}`}
+                className="flex min-h-11 items-center text-sm font-medium text-ondark underline decoration-white/30 underline-offset-4 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              >
+                {a.adoptRun}
+              </a>
+            </div>
+          </div>
+          <div className="m-0 min-w-0 overflow-hidden rounded-field border border-gold/25 bg-[#07090E]">
+            <img src="/ai-lab/adoption-art.svg" width="1200" height="675" alt={a.adoptAlt} loading="lazy" decoding="async" className="block aspect-[16/9] w-full object-cover" />
+          </div>
+        </section>
+
         {/* Monospace Technical Topics Bar */}
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ondark-meta">
           <span className="font-mono font-semibold uppercase tracking-wider text-cyan/80">{deeperLabel}</span>
