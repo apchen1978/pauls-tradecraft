@@ -5,8 +5,8 @@
 export const selectedWorksContent = {
   zh: {
     eyebrow: "精選作品集 · Selected Works",
-    headline: "從 3D 空間、AI 情報工作流到高張力互動原型",
-    lead: "精選三個代表性專案，涵蓋即時 WebGL 商業展間、跨國 B2B 開發系統與網頁遊戲原型，展現技術實作與商業判斷的整合。",
+    headline: "從 3D 空間、品牌官網、AI 情報工作流到高張力互動原型",
+    lead: "精選四個代表性專案，涵蓋即時 WebGL 商業展間、軟裝品牌官網、跨國 B2B 開發系統與網頁遊戲原型，展現技術實作與商業判斷的整合。",
     hoverPreviewCta: "查看作品詳情",
     items: [
       {
@@ -42,8 +42,24 @@ export const selectedWorksContent = {
         cta: "開啟互動展示",
       },
       {
-        id: "portfolio-signal-rift",
+        id: "portfolio-mori",
         index: "03",
+        category: "Brand Landing Page",
+        title: "MORI 軟裝品牌官網",
+        subtitle: "軟裝品牌官網 · 從第一眼到詢價",
+        description:
+          "窗簾與軟裝的品牌示範頁：低飽和的窗邊畫面、日照與遮光對比，以及只留在瀏覽器的空間需求 Brief。示範／成效未驗證。",
+        tags: ["品牌官網", "窗簾軟裝", "空間 Brief"],
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverAlt: "MORI v2 客廳裡的深綠窗簾、白紗與單椅",
+        visualTheme: "mori",
+        href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
+        external: true,
+        cta: "開啟示範頁",
+      },
+      {
+        id: "portfolio-signal-rift",
+        index: "04",
         category: "Interactive Game Prototype",
         title: "SIGNAL//RIFT",
         subtitle: "結合節奏打擊與高速跑酷的網頁互動遊戲原型",
@@ -61,8 +77,8 @@ export const selectedWorksContent = {
   },
   en: {
     eyebrow: "Portfolio · Selected Works",
-    headline: "From 3D Spaces and AI Trade Workflows to High-Tempo Prototypes",
-    lead: "Three selected works spanning real-time WebGL showrooms, automated B2B buyer intelligence, and an interactive web game prototype.",
+    headline: "From 3D Spaces and Brand Sites to AI Workflows and High-Tempo Prototypes",
+    lead: "Four selected works spanning a real-time WebGL showroom, a soft-furnishing brand site, automated B2B buyer intelligence, and an interactive web game prototype.",
     hoverPreviewCta: "Preview Work",
     items: [
       {
@@ -98,8 +114,24 @@ export const selectedWorksContent = {
         cta: "Open Live Demo",
       },
       {
-        id: "portfolio-signal-rift",
+        id: "portfolio-mori",
         index: "03",
+        category: "Brand Landing Page",
+        title: "MORI Soft-Furnishing Site",
+        subtitle: "Soft-Furnishing Brand Site · From First Look to Inquiry",
+        description:
+          "A soft-furnishing brand demo: a quiet window scene, a daylight and blackout comparison, and a space brief that stays in the browser. Demo; outcomes not verified.",
+        tags: ["Brand Site", "Soft Furnishing", "Space Brief"],
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverAlt: "MORI v2 living room with deep green drapes, sheer curtains, and a chair",
+        visualTheme: "mori",
+        href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
+        external: true,
+        cta: "Open the Demo",
+      },
+      {
+        id: "portfolio-signal-rift",
+        index: "04",
         category: "Interactive Game Prototype",
         title: "SIGNAL//RIFT",
         subtitle: "Web interactive game prototype fusing rhythm-action timing with high-speed parkour",
