@@ -1,4 +1,4 @@
-// Fixed, fictional examples. This chapter keeps no state beyond the current page.
+// Fixed example scenarios. This chapter keeps no state beyond the current page.
 export const REGISTRY = {
   zh: {
     no: "17",
@@ -8,7 +8,7 @@ export const REGISTRY = {
       "過了一段時間，大家還是回到原本的做法。",
       "工具未必不好；只是負責人、資料來源或回頭檢視的安排，可能還沒說清楚。",
     ],
-    demo: "示範／虛構情境",
+    demo: "示範／範例情境",
     registerTitle: "示範公司的工具登記冊",
     registerNote: "這是一張團隊自己維護的表，不是特定軟體。",
     columns: ["工具名稱", "負責人", "能碰的系統", "資料來源", "回頭檢視", "目前狀態"],
@@ -69,12 +69,12 @@ export const REGISTRY = {
     no: "17",
     title: "Built is not the same as used",
     opening: [
-      "A fictional company built several small tools.",
+      "An example company built several small tools.",
       "After a while, people went back to their old ways of working.",
       "The tools may be fine; ownership, data sources or a review plan may simply be unclear.",
     ],
-    demo: "Illustration / fictional scenario",
-    registerTitle: "A fictional tool register",
+    demo: "Illustration / example scenario",
+    registerTitle: "An example tool register",
     registerNote: "A team-maintained table, not a dedicated software product.",
     columns: ["Tool", "Owner", "Systems it can access", "Data source", "Review", "Current status"],
     detailLabels: ["What needs attention", "One way to address it"],
