@@ -945,7 +945,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       // point: two dome-to-dome surfaces read as floating however close they are.
       const prof = side > 0 ? t : Math.min(1, t * 2.1);
       let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .12));
-      if (side > 0) y -= dent * Math.exp(-Math.pow(u / .3, 2)) * (1 - v * v);
+      if (side > 0) {
+        // The head rests off centre; short wrinkles pull toward the sewn corners.
+        y -= dent * Math.exp(-Math.pow((u + .13) / .38, 2) - Math.pow((v - .08) / .65, 2));
+        y += .009 * Math.sin(12 * u + 5 * v) * Math.exp(-Math.pow((Math.abs(u) - .76) / .2, 2)) * (1 - v * v);
+        y -= .006 * Math.exp(-Math.pow((Math.max(Math.abs(u), Math.abs(v)) - .86) / .055, 2)) * corner;
+      }
       pos.push(u * w / 2, y, v * d / 2); uv.push(i / nx, j / nz);
     }
     for (const [side, b] of [[1, 0], [-1, n]]) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -1008,7 +1013,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const inset = t * t * (3 - 2 * t), top = Math.max(0, Math.min(1, (y + .01) / .035));
         const hem = Math.max(0, Math.min(1, (-y - .105) / .05));
         const fold = (.008 * Math.sin(Math.PI * 2 * (3 * u + .8 * v) + .3) + .005 * Math.sin(Math.PI * 2 * (4.6 * v - 1.15 * u) + .9)) * inset * top;
-        const hemWave = .008 * Math.sin(Math.PI * 2 * (3.6 * u + .55 * v) + .5) * hem;
+        const hemWave = (.013 * Math.sin(Math.PI * 2 * (2.8 * u + .35 * v) + .5)
+          + .006 * Math.sin(Math.PI * 2 * (5.2 * v - .7 * u))) * hem;
         pos.setY(i, y + fold + hemWave);
       }
       pos.needsUpdate = true; o.geometry.computeVertexNormals();
@@ -1048,10 +1054,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     throwMat.side = THREE.DoubleSide;
     part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
     part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
-  // 19 cm pillow. The grey cushion that leaned on it is gone (Paul: it looked fake); the pillow alone reads cleaner.
+  // Two pillows with slightly different lofts. The grey cushion that leaned on them is gone (Paul: it looked fake).
   const bedPillow = part(pillowGeo(.7, .19, .46, .034), pillowMat, "bed-pillow", BED.x - .38, BED.top + .082, north + .36);
   bedPillow.rotation.set(0, .05, .012);
-  part(pillowGeo(.7, .19, .46, .034), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .082, north + .36).rotation.set(0, -.04, -.01); // a double bed: two pillows
+  part(pillowGeo(.68, .205, .44, .026), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .075, north + .34).rotation.set(0, -.075, -.025); // two pillows have different loft and a slightly lived-in arrangement
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
