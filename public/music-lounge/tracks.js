@@ -126,7 +126,7 @@ export const TRACKS = [
   },
   {
     id: "late-night-game", title: { zh: "夜戰", en: "Late-Night Game" }, rooms: ["Room 02"], engine: "game", index: 0, cover: "/music-lounge/covers/late-night-game.webp?v=2",
-    mood: { zh: "深夜開局，脈衝、低音和薩克斯風一路推高", en: "Game on at midnight: a pulse, a bass line and a saxophone, building." },
-    made: { zh: "這首 140 BPM、E 小調的 32 小節電子曲，專為 Room 02 的深夜遊戲而寫：四拍底鼓每一下都壓低低音與和弦，讓它們隨拍子起伏，像一道脈衝。兩次推進與落下之間，夾著一段只有脈動和聲與薩克斯風的緩衝。全曲約 55 秒，播完直接回到開頭，一直循環。", en: "A 32-bar electronic piece at 140 BPM in E minor, written for Room 02’s late-night games: every kick ducks the bass and chords so they swell back like a pulse. Two builds and drops are split by a breakdown of gated chords and saxophone. It lasts about 55 seconds and loops straight back to the start until stopped." },
+    mood: { zh: "深夜開局，脈衝、808 低音與鋼琴弦樂一路推高", en: "Game on at midnight: a pulse, deep 808 bass, and piano with strings, building." },
+    made: { zh: "這首 140 BPM、E 小調的 48 小節電子曲專為 Room 02 的深夜遊戲而寫：四拍底鼓與 808 低音帶動側鏈脈動，中段以寬廣墊音包裹鋼琴與小提琴弦樂（CC BY 3.0／CC0 取樣）流暢銜接。全曲經由半拍橋段推向終極高潮再現再漸收，約 82 秒後循環回開頭。", en: "A 48-bar electronic piece at 140 BPM in E minor, written for Room 02’s late-night games: four-on-the-floor kicks and deep 808 bass drive the side-chain pulse while a wide pad wraps sampled piano and violin strings (CC BY 3.0 / CC0). A half-time bridge leads into a final reprise and taper, looping after about 82 seconds." },
   },
 ];
