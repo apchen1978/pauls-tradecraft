@@ -132,10 +132,13 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     // Verify the actual homepage card, including the artwork and its language parameter.
     await page.goto(`/?lang=${lang}#showcase`);
     const cards = page.locator("#showcase article");
-    await expect(cards.nth(0).locator("a:has(img)")).toHaveAttribute("href", `/prototype/roomverse-3d/?lang=${lang}`);
-    await expect(cards.nth(1).locator("a:has(img)")).toHaveAttribute("href", `/prototype/trade-street/?lang=${lang}`);
-    await expect(cards.nth(2).locator("a:has(img)")).toHaveAttribute("href", `${PAGE}?lang=${lang}`);
-    const image = cards.nth(2).locator("img");
+    // The cards are found by where they lead, so a new card or a reorder does not break this check.
+    await expect(cards.nth(0).locator("a:has(img)").first()).toHaveAttribute("href", new RegExp(`^/prototype/roomverse-3d/\\?(from=home&)?lang=${lang}$`));
+    await expect(cards.filter({ has: page.locator(`a[href="/prototype/trade-street/?lang=${lang}"]`) })).toHaveCount(1);
+    const funnelCard = cards.filter({ has: page.locator(`a[href="${PAGE}?lang=${lang}"]`) });
+    await expect(funnelCard).toHaveCount(1);
+    await expect(funnelCard.locator("a:has(img)")).toHaveAttribute("href", `${PAGE}?lang=${lang}`);
+    const image = funnelCard.locator("img");
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth)).toBe(800);
     await noOverflow(page);

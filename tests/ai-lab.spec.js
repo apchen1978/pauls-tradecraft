@@ -103,19 +103,19 @@ test("switching language keeps your choices and updates the address", async ({ p
   expect(page.url()).toContain("lang=en");
 });
 
-test("homepage: the AI Lab entry sits right after the Showcase and links to the lab", async ({ page }) => {
+test("homepage: the AI Lab entry comes after the Showcase and links to the lab", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}`);
     const entry = page.locator("#ai-lab");
     await entry.scrollIntoViewIfNeeded();
     await expect(entry.getByRole("heading", { level: 2 })).toBeVisible();
-    await expect(entry.locator("ol li")).toHaveCount(6);
-    await expect(entry.getByRole("link")).toHaveAttribute("href", `/ai-lab/?lang=${lang}`);
-    const order = await page.evaluate(() => {
-      const s = document.getElementById("showcase");
-      return s.nextElementSibling?.id;
-    });
-    expect(order).toBe("ai-lab");
+    // The entry shows five chapter cards (the homepage list was trimmed from six).
+    await expect(entry.locator("ol li")).toHaveCount(5);
+    // The card has several links (chapters, data desk, company-level entry); exactly one is the main "enter the lab" button.
+    await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
+    // Another section ("selected works") now sits between the two, so the check is order, not adjacency.
+    const follows = await page.evaluate(() => Boolean(document.getElementById("showcase").compareDocumentPosition(document.getElementById("ai-lab")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(follows).toBe(true);
   }
 });
 
@@ -279,15 +279,16 @@ test("latest observations: dated, tagged, sourced, zh and en match", async ({ pa
   for (const item of LATEST) {
     expect(item.date).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);
     expect(["inUse", "watching"]).toContain(item.tag);
-    expect(item.source).toMatch(/^https:\/\//);
+    // An observation cites an outside page, or one of our own chapters (shown with a down arrow, not an external one).
+    expect(item.source).toMatch(/^https:\/\/|^#c\d+$/);
     expect(Object.keys(item.zh).sort()).toEqual(Object.keys(item.en).sort());
   }
   for (const lang of ["zh", "en"]) {
     await page.goto(`${PAGE}?lang=${lang}`);
     await expect(page.locator("#latest-title")).toHaveText(LATEST_TEXT[lang].title);
-    await expect(page.locator("#latest-list .obs")).toHaveCount(Math.min(6, LATEST.length));
+    await expect(page.locator("#latest-list .obs")).toHaveCount(Math.min(8, LATEST.length));
     await expect(page.locator("#latest-list .obs").first().locator("h3")).toHaveText(LATEST[0][lang].title);
     await expect(page.locator("#latest-list .obs-src").first()).toHaveAttribute("href", LATEST[0].source);
-    await expect(page.locator("#latest-list .obs-src").first()).toHaveAttribute("rel", "noopener noreferrer");
+    if (/^https:\/\//.test(LATEST[0].source)) await expect(page.locator("#latest-list .obs-src").first()).toHaveAttribute("rel", "noopener noreferrer");
   }
 });
