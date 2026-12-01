@@ -5,6 +5,7 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { LOUNGE_THROW_POSITIONS_B64 } from "./lounge-throw-baked.js";
 import { createRoomRecord, RECORD_A_BARS } from "../bedroom/sound.js?v=auto"; // Room 02's "布魯克林窗台" (side A)
 import { createNightMusic, SERIES_NIGHT_BARS } from "../night-score.js?v=auto"; // Paul 2026-11-22: movie night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createRoomSound, CAFE_ALLEY_BARS } from "../cafe/sound.js?v=auto"; // Room 04's records; track 1 is "午後弄堂"
 import { createBayRecord, BAY_BARS } from "./sound.js?v=auto"; // Room 03's own piece "灣區晴日", played first
 
@@ -7380,10 +7381,10 @@ export async function start({ stage, onReady = () => {} }) {
   // The record player (Paul, 2026-11-18): Room 03's own piece "灣區晴日" plays first, then Room 02's "布魯克林窗台" and Room 04's "午後弄堂", each once through, round and round
   // like Room 04's playlist, until the next tap stops it. Sound can only start inside a tap, and the piano samples (about 1 MB) are fetched on the first tap, never before. After the first tap the
   // next piece starts from a timer, which browsers allow once the page has made sound.
-  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic();
+  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic(), recordMorning = createMorningMusic();
   // [engine, bars to play once through, how to start it]. 午後弄堂 is about 5 dB softer than the others (measured), so it plays 1.4x louder here (+3 dB), as before.
-  // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); a count of 16 cut it off after about 38 s of its 101 s.
-  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })]]; // SERIES_NIGHT_BARS is 追劇夜 (28, or 16 in ?take=classic), 42 is 午後上行 v36
+  // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); 早安咖啡 (side 5) is 40 bars.
+  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })], [recordMorning, 40, () => recordMorning.start(0)]];
   let recordSide = -1; // -1 stopped, 0 灣區晴日, 1 布魯克林窗台, 2 午後弄堂, 3 追劇夜 (the epic orchestral piece; it is the first piece when the mood is movie night), 4 晨曦 (Room 01's day piece, Paul 2026-11-22; the same night engine, its second piece)
   let syncRecordMotion = null; // Card I: set once the record player is built; turns the platter and drops the arm while a piece plays
   let recordTimer = 0;
@@ -7407,6 +7408,7 @@ export async function start({ stage, onReady = () => {} }) {
     { zh: "♪ 午後弄堂　再點停止", en: "♪ Afternoon Lane · tap to stop" },
     { zh: "♪ 追劇夜　再點停止", en: "♪ Series Night · tap to stop" },
     { zh: "♪ 午後上行　再點停止", en: "♪ Afternoon Ascending · tap to stop" },
+    { zh: "♪ 早安咖啡　再點停止", en: "♪ Morning Pour · tap to stop" },
     { zh: "唱片收起來了", en: "Record put away" },
     { zh: "這台裝置放不出聲音", en: "No sound on this device" },
   ];
@@ -7467,7 +7469,7 @@ export async function start({ stage, onReady = () => {} }) {
     }
     if (!nearDeck && !onVinylDisc(event) && !hitsRecordPlayer(event)) return;
     vinylFound = true; positionVinylRing();
-    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 6 : 5];
+    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 7 : 6];
     showNookCaption(caption[nookLang], null, now >= 0 ? 6500 : 3500);
   };
   canvas.addEventListener("pointerdown", vinylPointerDown);

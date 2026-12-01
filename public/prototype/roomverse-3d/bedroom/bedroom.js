@@ -6,6 +6,7 @@ import * as THREE from "../vendor/three.module.min.js"; // same self-hosted thre
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 import { loadModel, loadGlb } from "./models.js?v=5";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createRoomRecord } from "./sound.js?v=auto"; // the record by the window plays one piece (Brooklyn Windowsill)
 import { createGameMusic } from "./game-score.js?v=auto"; // Paul 2026-11-28: in the late-night game mood the record plays the 夜戰 EDM loop
 
@@ -540,7 +541,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (story === "vinyl-corner") { // the record corner: a tap starts a piece, every next tap goes to the next one (round the four), a tap on the tonearm stops it
       if (recordMusic.state().playing && armTapped()) { recordMusic.stop(); deckSync(); showPropStory("vinyl-lifted"); return; } // a tap on the tonearm lifts the needle
       const now = recordMusic.next(); if (now >= 0) vinylFound = true; deckSync();
-      showPropStory(now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
+      showPropStory(now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
     if (story) showPropStory(story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
@@ -554,7 +555,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "vinyl-corner": { zh: "黑膠一次只放一張，A 面放完才翻面。", en: "One record at a time; flip it only when side A ends." },
     "vinyl-music": { zh: "♪ 布魯克林窗台（A 面）。🎹 鋼琴和老派節拍。點唱片換下一首，點唱針停止。", en: "♪ Brooklyn Windowsill (side A). 🎹 Piano over a dusty beat. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-night": { zh: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。點唱片換下一首，點唱針停止。", en: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film’s opening titles. Tap the record for the next piece, tap the needle to stop." },
-    "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、低音和薩克斯風，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, bass and saxophone building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、808 低音和鋼琴弦樂，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, deep 808 bass and piano with strings building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-morning": { zh: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。點唱片換下一首，點唱針停止。", en: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-lifted": { zh: "唱針抬起來了。再點唱片，從頭開始。", en: "The needle is lifted. Tap the record to start again." },
     "vinyl-music-b": { zh: "♪ 防火梯的雨（B 面）。🎹 慢一點的深夜鋼琴，窗外下著雨。點唱片換下一首，點唱針停止。", en: "♪ Fire Escape Rain (side B). 🎹 A slower late-night piano, rain at the window. Tap the record for the next piece, tap the needle to stop." },
     "hint-vinyl": { zh: "點一下發光圈裡的唱片機，有音樂喔 🎵", en: "Tap the record player in the glowing ring for some music 🎵" },
@@ -573,15 +575,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Paul 2026-11-28: every tap on the record goes to the NEXT piece, and after the last it comes round to the first; the tonearm is what stops it (a tap on the arm lifts the needle). One playlist of four,
   // 0 = side A (Brooklyn Windowsill), 1 = side B (Fire Escape Rain), 2 = Series Night, 3 = Late-Night Game. The first tap starts the piece that matches the mood (series night: 2, late-night game: 3, else 0).
   const recordMusic = (() => {
-    const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(); let current = -1;
-    const stopAll = () => { base.stop(); epic.stop(); game.stop(); };
-    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : game.start(0); current = ok ? i : -1; return current; };
+    const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(), morning = createMorningMusic(); let current = -1;
+    const stopAll = () => { base.stop(); epic.stop(); game.stop(); morning.stop(); };
+    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : morning.start(0); current = ok ? i : -1; return current; };
     return {
       start: (w) => startAt(w === 1 ? 1 : 0) >= 0,
       stop() { stopAll(); current = -1; },
-      resume() { base.resume?.(); epic.resume?.(); game.resume?.(); },
-      next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : (current + 1) % 4); }, // returns the piece now playing, or -1
+      resume() { base.resume?.(); epic.resume?.(); game.resume?.(); morning.resume?.(); },
+      next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : (current + 1) % 5); }, // returns the piece now playing, or -1
       state() {
+        if (current === 4) { const m = morning.state(); return { ...m, side: 4, title: "早安咖啡", titleEn: "Morning Pour", morning: true }; }
         if (current === 3) { const g = game.state(); return { ...g, side: 3, title: "夜戰", titleEn: "Late-Night Game", game: true }; }
         if (current === 2) { const e = epic.state(); return { ...e, side: 2, title: "追劇夜", titleEn: "Series Night", epic: true }; }
         return base.state();

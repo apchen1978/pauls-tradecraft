@@ -5,6 +5,7 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { loadModel } from "../bedroom/models.js?v=auto";
 import { auditRoom04 } from "./physics-audit.js?v=auto";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createRoomSound } from "./sound.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
 
@@ -1557,7 +1558,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const ARM_REST = 0.28, ARM_PLAY = 3.45;
   const setArm = (value) => { armPivot.rotation.y = value; };
   const recordTrackListeners = [], recordStateListeners = [];
-  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic();
+  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic(), morningPour = createMorningMusic();
   let epicOn = false, synthKind = "epic"; // synthKind: which piece the shared night engine plays, "epic" (series night) or "day" (晨曦, Paul 2026-11-22: Room 01's day piece joins this record's round as its fifth side). Series night: the record plays the epic orchestral piece (its own synthesis, like the synth fallback) instead of the record files
   const titles = roomSound.tracks();
   let recordTrack = -1, usingSynth = false;
@@ -1642,19 +1643,24 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
   const stopRecordPlayback = () => {
     if (!recordPlaying && player.state().index < 0 && !epicOn) return false;
-    roomSound.stop(); epicNight.stop(); epicOn = false; usingSynth = false; player.stop();
+    roomSound.stop(); epicNight.stop(); morningPour.stop(); epicOn = false; usingSynth = false; player.stop();
     return true;
   };
   const playRecord = () => {
     const media = player.state();
     if (recordPlaying || media.pending) return false;
-    if (currentMood === "series") { player.stop(); roomSound.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; } // series night: the epic piece (the Night on the Bund cover stands in for it)
+    if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...ROOM04_ORDER, titles.length]; // the sides in the order they play, then the fifth side
+      const round = [...ROOM04_ORDER, titles.length, titles.length + 1]; // four rendered sides, then Afternoon Ascending, then Morning Pour
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
-      if (recordTrack === titles.length) { // the fifth side: 午後上行 (Room 01's ambient groove), played by the shared synthesis engine (the Lane in the Afternoon cover stands in)
-        player.stop(); roomSound.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
+      if (recordTrack === titles.length) {
+        player.stop(); roomSound.stop(); morningPour.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
+        if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
+        return epicOn;
+      }
+      if (recordTrack === titles.length + 1) {
+        player.stop(); roomSound.stop(); epicNight.stop(); synthKind = "morning"; epicOn = morningPour.start(0); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
@@ -1663,7 +1669,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     return true;
   };
   function soundState() {
-    if (epicOn) return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
+    if (epicOn) {
+      if (synthKind === "morning") return { ...morningPour.state(), title: "早安咖啡", titleEn: "Morning Pour", track: 5, morning: true, backend: "synth" };
+      return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
+    }
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
     const track = Math.max(0, index >= 0 ? ROOM04_ORDER[index] : recordTrack);
