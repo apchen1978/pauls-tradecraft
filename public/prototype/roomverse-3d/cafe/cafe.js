@@ -765,17 +765,22 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
-  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close" }) => {
+  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close", service = false, yaw = 0 }) => {
     const s = scale, small = detail === "small", points = [[0, 0.002], [0.021, 0.002], [0.024, 0.004], [0.025, 0.008], [0.031, 0.051], [0.0325, 0.054], [0.034, 0.054], [0.034, 0.051], [0.029, 0.05], [0.023, 0.012], [0.019, 0.008], [0, 0.008]];
-    const base = y + (saucer ? 0.009 * s : 0);
+    // The counter set has a rounded bowl, a recessed underside and an integrated rolled lip.
+    const profile = service ? [[0, 0.003], [0.018, 0.003], [0.019, 0.001], [0.022, 0.001], [0.024, 0.003], [0.024, 0.007], [0.027, 0.010], [0.030, 0.017], [0.033, 0.028], [0.035, 0.041], [0.0355, 0.050], [0.035, 0.0535], [0.0335, 0.055], [0.032, 0.054], [0.0315, 0.050], [0.030, 0.039], [0.028, 0.028], [0.024, 0.017], [0.019, 0.013], [0, 0.012]] : points;
+    const base = y + (saucer ? (service ? 0.010 : 0.009) * s : 0);
     if (saucer) {
-      const dish = [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
+      const dish = service
+        ? [[0, 0.002], [0.025, 0.002], [0.027, 0], [0.031, 0], [0.034, 0.003], [0.048, 0.005], [0.058, 0.009], [0.0625, 0.012], [0.062, 0.014], [0.059, 0.014], [0.051, 0.011], [0.036, 0.008], [0.030, 0.008], [0.026, 0.011], [0, 0.011]]
+        : [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
       part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), 20).translate(x, y, z), { tile: 1 });
-      part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
+      if (!service) part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
     }
-    part(material, new THREE.LatheGeometry(points.map(([r, h]) => new THREE.Vector2(r * s, h * s)), small ? 12 : 24).translate(x, base, z), { tile: 1 });
-    part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
-    const handle = new THREE.CatmullRomCurve3([[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]].map(([dx, dy]) => new THREE.Vector3(x + dx * s, base + dy * s, z)));
+    part(material, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * s, h * s)), small ? 12 : 24).translate(x, base, z), { tile: 1 });
+    if (!service) part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
+    const grip = service ? [[0.032, 0.044], [0.045, 0.046], [0.056, 0.039], [0.056, 0.026], [0.045, 0.017], [0.029, 0.020]] : [[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]];
+    const handle = new THREE.CatmullRomCurve3(grip.map(([dx, dy]) => new THREE.Vector3(x + dx * s * Math.cos(yaw), base + dy * s, z + dx * s * Math.sin(yaw))));
     part(material, new THREE.TubeGeometry(handle, small ? 8 : 12, 0.0045 * s, small ? 5 : 6, false), { tile: 1 });
     if (coffee) {
       const surface = base + 0.047 * s;
@@ -2099,8 +2104,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const boardTop = top + 0.018, boardZ = c.z1 - 0.175 + counterShift(bxm);
       const boardSurface = { shape: "rect", x0: bx0, x1: bx1, z0: boardZ - 0.105, z1: boardZ + 0.105, y: boardTop };
       for (const [index, x] of [-1.06, -0.92, -0.78].entries()) {
-        ceramicCup({ x, y: boardTop, z: c.z1 - 0.175, coffee: true });
-        registerSupport(`bar-cupping-cup-${index}`, "rest", { base: { x, y: boardTop, z: boardZ, radius: 0.062 }, surface: boardSurface });
+        ceramicCup({ x, y: boardTop, z: c.z1 - 0.175, coffee: true, service: true, yaw: [0.46, 0.84, 1.15][index] });
+        registerSupport(`bar-cupping-cup-${index}`, "rest", { base: { x, y: boardTop, z: boardZ, radius: 0.0625 }, surface: boardSurface });
       }
     }
     partShift = counterShift(-0.57); // Paul 2026-11-22: the biscuit plate was built with the shift of the board beside it (x -0.92, 19 cm towards the guests) but stands at x -0.57, where the counter edge has swung 12 cm the other way: it hung over the front edge. It now follows the counter at its own x.
