@@ -2,7 +2,7 @@ import { AGENTS, LINKS, NAV_CHAPTERS, TEXT, TIERS } from "./content.js?v=2";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js";
 import { LATEST, LATEST_TEXT } from "./latest.js";
-import { SPIRIT } from "./spirit.js?v=6";
+import { SPIRIT } from "./spirit.js?v=7";
 import { START } from "./start.js?v=1";
 import { ADOPTION, PART_TWO, SYSTEMS, TASK_REQUIREMENTS } from "./enterprise.js";
 import { LADDER } from "./ladder.js";
@@ -295,7 +295,7 @@ function renderLessons() {
   guideLink.textContent = state.lang === "zh" ? "開啟一頁指南" : "Open the one-page guide";
   guideLink.href = `/ai-lab/guide/?lang=${state.lang}`;
   $("c12-howmade-link-title").textContent = state.lang === "zh" ? "看製作過程：這是怎麼做出來的" : "See the process: how this was made";
-  $("c12-howmade-link-copy").textContent = state.lang === "zh" ? "ROOMVERSE 三間房裡，誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。" : "Who decided, who built, where things went wrong and how they were fixed, across the three ROOMVERSE rooms.";
+  $("c12-howmade-link-copy").textContent = state.lang === "zh" ? "ROOMVERSE 四間房裡，誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。" : "Who decided, who built, where things went wrong and how they were fixed, across the four ROOMVERSE rooms.";
   const madeLink = $("c12-howmade-link-anchor");
   madeLink.textContent = state.lang === "zh" ? "打開製作記錄" : "Open the making-of";
   madeLink.href = `/ai-lab/how-made/?lang=${state.lang}`;
