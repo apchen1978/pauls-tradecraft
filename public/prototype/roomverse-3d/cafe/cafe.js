@@ -765,45 +765,36 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
-  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close", service = false, yaw = 0, spoonYaw = 0 }) => {
+  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close", service = false, yaw = 0 }) => {
     const s = scale, small = detail === "small", points = [[0, 0.002], [0.021, 0.002], [0.024, 0.004], [0.025, 0.008], [0.031, 0.051], [0.0325, 0.054], [0.034, 0.054], [0.034, 0.051], [0.029, 0.05], [0.023, 0.012], [0.019, 0.008], [0, 0.008]];
-    // The counter set has a tulip bowl, recessed foot ring, and integrated rolled lip nested in a smooth saucer well.
-    const profile = service ? [[0, 0.0025], [0.017, 0.0025], [0.0185, 0.0005], [0.0215, 0.0005], [0.023, 0.003], [0.0235, 0.007], [0.0275, 0.013], [0.0315, 0.023], [0.0345, 0.035], [0.0365, 0.047], [0.0372, 0.053], [0.0366, 0.0558], [0.035, 0.0568], [0.0334, 0.0558], [0.0328, 0.051], [0.0315, 0.040], [0.029, 0.028], [0.0245, 0.018], [0.0185, 0.013], [0, 0.012]] : points;
+    // The counter set has a tulip bowl, recessed foot ring, and integrated rolled lip nested in a sculpted saucer well.
+    const profile = service ? [[0, 0.0025], [0.017, 0.0025], [0.0185, 0.0005], [0.0215, 0.0005], [0.023, 0.003], [0.0235, 0.007], [0.0278, 0.0135], [0.032, 0.024], [0.0352, 0.036], [0.037, 0.048], [0.0375, 0.0535], [0.0368, 0.0562], [0.0352, 0.0572], [0.0335, 0.056], [0.033, 0.051], [0.0318, 0.040], [0.0292, 0.028], [0.0245, 0.018], [0.0185, 0.013], [0, 0.012]] : points;
     const base = y + (saucer ? (service ? 0.010 : 0.009) * s : 0);
     const segs = small ? 12 : (service ? 36 : 24);
     if (saucer) {
       const dish = service
-        ? [[0, 0.002], [0.024, 0.002], [0.026, 0], [0.030, 0], [0.033, 0.0025], [0.048, 0.0055], [0.059, 0.010], [0.063, 0.0132], [0.0622, 0.015], [0.0595, 0.0148], [0.050, 0.0112], [0.035, 0.0085], [0.027, 0.0085], [0.024, 0.0105], [0, 0.0105]]
+        ? [[0, 0.002], [0.024, 0.002], [0.026, 0], [0.030, 0], [0.033, 0.0025], [0.047, 0.006], [0.0575, 0.0115], [0.0635, 0.0158], [0.0626, 0.0176], [0.0598, 0.0172], [0.050, 0.0124], [0.035, 0.009], [0.027, 0.0085], [0.024, 0.0105], [0, 0.0105]]
         : [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
       part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), service ? 36 : 20).translate(x, y, z), { tile: 1 });
       if (!service) part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
     }
     part(material, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * s, h * s)), segs).translate(x, base, z), { tile: 1 });
     if (!service) part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
-    const grip = service ? [[0.033, 0.045], [0.045, 0.0475], [0.055, 0.041], [0.054, 0.029], [0.044, 0.021], [0.029, 0.021]] : [[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]];
+    const grip = service ? [[0.0335, 0.046], [0.0455, 0.0485], [0.0545, 0.0425], [0.053, 0.0305], [0.0435, 0.022], [0.0295, 0.0215]] : [[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]];
     const handle = new THREE.CatmullRomCurve3(grip.map(([dx, dy]) => new THREE.Vector3(x + dx * s * Math.cos(yaw), base + dy * s, z + dx * s * Math.sin(yaw))));
-    part(material, new THREE.TubeGeometry(handle, small ? 8 : (service ? 18 : 12), (service ? 0.0035 : 0.0045) * s, small ? 5 : (service ? 10 : 6), false), { tile: 1 });
+    part(material, new THREE.TubeGeometry(handle, small ? 8 : (service ? 18 : 12), (service ? 0.0034 : 0.0045) * s, small ? 5 : (service ? 10 : 6), false), { tile: 1 });
     if (coffee) {
-      const surface = base + (service ? 0.048 : 0.047) * s;
-      part("coffee", new THREE.CircleGeometry((service ? 0.0326 : 0.0285) * s, service ? 32 : 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
-      part("kraft", new THREE.TorusGeometry((service ? 0.0312 : 0.027) * s, (service ? 0.0014 : 0.0015) * s, 5, service ? 32 : 20).rotateX(Math.PI / 2).translate(x, surface + 0.0005 * s, z), { tile: 1 });
+      const surface = base + (service ? 0.0495 : 0.047) * s;
+      part("coffee", new THREE.CircleGeometry((service ? 0.033 : 0.0285) * s, service ? 32 : 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
+      part("kraft", new THREE.TorusGeometry((service ? 0.0317 : 0.027) * s, (service ? 0.0013 : 0.0015) * s, 5, service ? 32 : 20).rotateX(Math.PI / 2).translate(x, surface + 0.0004 * s, z), { tile: 1 });
       if (latte) {
         const heart = new THREE.Shape(); heart.moveTo(0, -0.009); heart.bezierCurveTo(-0.018, 0.002, -0.009, 0.013, 0, 0.006); heart.bezierCurveTo(0.009, 0.013, 0.018, 0.002, 0, -0.009);
         part("ceramic", new THREE.ShapeGeometry(heart).rotateX(-Math.PI / 2).translate(x, surface + 0.0015 * s, z), { tile: 1 });
       }
     }
     if (spoon) {
-      if (service) {
-        const cs = Math.cos(spoonYaw), sn = Math.sin(spoonYaw);
-        const pt = (lx, ly, lz) => [x + (lx * cs + lz * sn) * s, y + ly * s, z + (-lx * sn + lz * cs) * s];
-        part("steel", rodGeometry(pt(-0.024, 0.0132, 0.044), pt(0.042, 0.0156, 0.044), 0.0014 * s, 8), { tile: 1 });
-        const bowl = new THREE.SphereGeometry(0.0085 * s, 12, 8).scale(1.35, 0.22, 0.78).rotateY(spoonYaw);
-        const [bx, by, bz] = pt(-0.026, 0.0132, 0.044);
-        part("steel", bowl.translate(bx, by, bz), { tile: 1 });
-      } else {
-        part("steel", rodGeometry([x - 0.025 * s, y + 0.016 * s, z + 0.045 * s], [x + 0.045 * s, y + 0.016 * s, z + 0.045 * s], 0.0018 * s, 6), { tile: 1 });
-        part("steel", new THREE.SphereGeometry(0.009 * s, 10, 6).scale(1.3, 0.25, 0.8).translate(x - 0.026 * s, y + 0.016 * s, z + 0.045 * s), { tile: 1 });
-      }
+      part("steel", rodGeometry([x - 0.025 * s, y + 0.016 * s, z + 0.045 * s], [x + 0.045 * s, y + 0.016 * s, z + 0.045 * s], 0.0018 * s, 6), { tile: 1 });
+      part("steel", new THREE.SphereGeometry(0.009 * s, 10, 6).scale(1.3, 0.25, 0.8).translate(x - 0.026 * s, y + 0.016 * s, z + 0.045 * s), { tile: 1 });
     }
   };
   const takeawayCup = ({ x, y, z, lid = false, sleeve = false }) => {
@@ -2113,10 +2104,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       for (const [index, offset] of [-0.142, 0, 0.142].entries()) {
         const cx = bxm + offset * Math.cos(boardAngle), cz = boardZLocal - offset * Math.sin(boardAngle);
         const yaw = boardAngle + [0.18, 0.42, 0.26][index];
-        const spoonYaw = boardAngle + [-0.06, 0.03, -0.04][index];
-        ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, service: true, yaw, spoonYaw });
+        ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, spoon: false, service: true, yaw });
         registerSupport(`bar-cupping-cup-${index}`, "rest", {
-          base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.063 },
+          base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.0635 },
           surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(0.105, 0.225 - Math.abs(offset)), y: boardTop },
         });
       }
