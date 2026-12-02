@@ -52,6 +52,8 @@ function text() {
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
+  if ($("worksExitPrefix")) $("worksExitPrefix").textContent = lang === "en" ? "Part of Paul Chen’s portfolio · " : "這是 Paul Chen 作品集的一部分 · ";
+  if ($("worksExitLink")) { $("worksExitLink").textContent = lang === "en" ? "See his international business works" : "看他的國際業務判斷作品"; $("worksExitLink").href = `/?lang=${lang}#works`; }
   $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint;
   $("travelDoorBtn").textContent = TRAVEL_COPY[lang].button;
   document.querySelectorAll("[data-travel-door-action]").forEach((button) => { button.textContent = TRAVEL_COPY[lang].bubble; });
