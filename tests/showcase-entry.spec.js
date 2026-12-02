@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { loose } from "./helpers/zh-text.js";
 
 const destinations = [
-  "roomverse-3d", "trade-street", "well-said", "ai-funnel", "enterprise-ai-path", "feeling-to-room", "teammate-type", "secrets-on-the-corner",
+  "roomverse-3d", "trade-street", "well-said", "human-ai-gallery", "music-lounge", "ai-funnel", "enterprise-ai-path", "feeling-to-room", "teammate-type", "secrets-on-the-corner",
   "take-the-lantern-apart", "match-the-approved-lamp", "room-mode-remote",
 ];
 mkdirSync("output/showcase-entry", { recursive: true });
@@ -39,6 +39,17 @@ for (const width of [390, 768, 1440]) {
           const outside = card.locator("a:has(img)");
           await expect(outside).toHaveAttribute("href", /^https:\/\/apchen1978\.github\.io\/well-said\//);
           await expect(outside).toHaveAttribute("rel", /noopener/);
+          continue;
+        }
+        if (destination === "human-ai-gallery" || destination === "music-lounge") {
+          // The gallery and the Music Lounge are our own pages (not under /prototype/): a cover and one button, both keeping the language.
+          const path = destination === "music-lounge" ? "/music-lounge/" : "/gallery/";
+          const own = card.locator("a:has(img)"), ownCta = card.locator("a:not(:has(img))");
+          await expect(own).toHaveAttribute("href", `${path}?lang=${lang}`);
+          await expect(ownCta).toHaveCount(1);
+          await expect(ownCta).toHaveAttribute("href", `${path}?lang=${lang}`);
+          await expect(card.locator("h3 + p")).not.toBeEmpty();
+          await expect(card.locator("h3 + p + p")).not.toBeEmpty();
           continue;
         }
         const cover = card.locator("a:has(img)");
