@@ -1028,7 +1028,7 @@ const dict = {
   en: {
     brand: "Paul's Tradecraft",
     brandNote: "Portfolio",
-    nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage / Games", notes: "Trade Notes", english: "English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
+    nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage / Games", notes: "Trade Notes", english: "English Learning", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       credentials: [
         { value: "15+ years", label: "Taking products into overseas markets" },

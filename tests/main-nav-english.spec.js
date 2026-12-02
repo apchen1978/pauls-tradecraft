@@ -12,7 +12,7 @@ for (const lang of ["zh", "en"]) {
     expect(trade).toBeGreaterThan(-1);
     expect(hrefs[trade + 1]).toBe(WELL_SAID);
     const english = page.locator(`header nav a[href="${WELL_SAID}"]`).first();
-    await expect(english).toHaveText(lang === "zh" ? "英文學習" : "English");
+    await expect(english).toHaveText(lang === "zh" ? "英文學習" : "English Learning");
     await expect(english).toHaveAttribute("target", "_blank");
     await expect(english).toHaveAttribute("rel", /noopener/);
     // the desktop bar must not overflow horizontally

@@ -51,7 +51,7 @@ export default function Nav() {
     method: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
     notes: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
     about: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    english: "rounded-full border border-teal-300/35 bg-teal-300/10 px-2 py-1.5 font-medium text-teal-200 decoration-transparent transition-all hover:border-teal-200 hover:bg-teal-300/20",
+    english: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
     selected: "rounded-full border border-transparent px-2 py-1.5 font-medium text-bone decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-gold",
   };
   const TIER_MENU = {
@@ -78,7 +78,7 @@ export default function Nav() {
           <span className="hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline xl:hidden">{t.brandNote}</span>
         </a>
 
-        <div className="hidden items-center gap-1 text-[12.5px] font-medium text-ondark xl:flex">
+        <div className="hidden items-center gap-1 text-[13px] font-medium text-ondark xl:flex">
           {links.map((l) => (
             <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
               {l.label}
