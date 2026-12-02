@@ -8,31 +8,31 @@ import { withDemoLang } from "../demoLinks.js";
 // wide card, sit under one toggle. Palette stays inside the site
 // tokens (bone / white / soft, ink borders). The highlighter band and the headline mark use
 // the coral "pop" accent; the "featured" and "latest" badges stay gold.
-const TILT = ["", "", ""];
-const FILL = ["glass-card hairline-gradient", "glass-card hairline-gradient", "glass-card hairline-gradient"];
-const SHADOW = "hover:-translate-y-1 hover:shadow-[0_20px_44px_-18px_rgba(56,189,248,0.22)]";
+const TILT = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]"];
+const FILL = ["bg-white", "bg-paper", "bg-white"];
+const SHADOW = "shadow-[5px_5px_0_var(--color-ink)] hover:shadow-[8px_10px_0_var(--color-ink)]";
 
 function Card({ item, g, index, titleAs: Title = "h3" }) {
   return (
     <article
-      className={`flex w-full flex-col rounded-card p-5 transition-all duration-300 md:p-6 ${TILT[index % 3]} ${FILL[index % 3]} ${SHADOW}`}
+      className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % 3]} ${FILL[index % 3]} ${SHADOW}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="rounded-pill border border-white/15 bg-white/[0.05] px-2.5 py-1 font-mono text-xs font-semibold text-cyan">{item.tag}</p>
+        <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
         {item.featured || item.latest ? (
           <div className="flex flex-wrap gap-2">
             {item.featured ? (
-              <p className="rounded-pill border border-amber/40 bg-amber/15 px-2.5 py-1 font-mono text-xs font-semibold text-gold">{g.featuredMark}</p>
+              <p className="rounded-full border-2 border-ink bg-gold px-2.5 py-1 text-xs font-semibold text-pine">{g.featuredMark}</p>
             ) : null}
             {item.latest ? (
-              <p className="rounded-pill border border-amber/40 bg-amber/15 px-2.5 py-1 font-mono text-xs font-semibold text-gold">{g.latestMark}</p>
+              <p className="rounded-full border-2 border-ink bg-gold px-2.5 py-1 text-xs font-semibold text-pine">{g.latestMark}</p>
             ) : null}
           </div>
         ) : null}
       </div>
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
       <p className="mt-4 text-base font-semibold leading-[1.55] text-ink">
-        <span className="border-b-2 border-cyan/50 pb-0.5">{item.spark}</span>
+        <span className="box-decoration-clone bg-[linear-gradient(transparent_58%,var(--color-pop)_58%,var(--color-pop)_92%,transparent_92%)]">{item.spark}</span>
       </p>
       <p className="mt-4 hidden text-base leading-relaxed text-moss md:block">{item.note}</p>
       <div className="mt-auto pt-6">
@@ -45,7 +45,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           <span>{item.cta}</span>
           <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
-        <p className="mt-4 border-t border-dashed border-white/15 pt-3 text-xs leading-relaxed text-moss">{item.boundary}</p>
+        <p className="mt-4 border-t-2 border-dashed border-ink/25 pt-3 text-xs leading-relaxed text-moss">{item.boundary}</p>
       </div>
     </article>
   );
@@ -53,18 +53,18 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
 
 function WideCard({ item, g }) {
   return (
-    <article className="glass-card hairline-gradient flex w-full flex-col rounded-card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_-18px_rgba(56,189,248,0.22)] md:p-8">
+    <article className="flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0 max-w-3xl">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="rounded-pill border border-white/15 bg-white/[0.05] px-2.5 py-1 font-mono text-xs font-semibold text-cyan">{item.tag}</p>
+            <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
             {item.latest ? (
-              <p className="rounded-pill border border-amber/40 bg-amber/15 px-2.5 py-1 font-mono text-xs font-semibold text-gold">{g.latestMark}</p>
+              <p className="rounded-full border-2 border-ink bg-gold px-2.5 py-1 text-xs font-semibold text-pine">{g.latestMark}</p>
             ) : null}
           </div>
           <h3 className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.75rem]">{item.title}</h3>
           <p className="mt-4 text-base font-semibold leading-[1.55] text-ink">
-            <span className="border-b-2 border-cyan/50 pb-0.5">{item.spark}</span>
+            <span className="box-decoration-clone bg-[linear-gradient(transparent_58%,var(--color-pop)_58%,var(--color-pop)_92%,transparent_92%)]">{item.spark}</span>
           </p>
           <p className="mt-4 text-base leading-relaxed text-moss">{item.note}</p>
         </div>
@@ -121,19 +121,19 @@ export default function Garage() {
 
   return (
     <section id="garage" aria-labelledby="garage-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-12 md:px-6 md:py-20">
-        <p className="inline-block rounded-pill border border-cyan/40 bg-cyan/15 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.06em] text-cyan md:text-sm">{g.eyebrow}</p>
-        <h2 id="garage-heading" className="headline-metallic mt-4 max-w-[14ch] text-[2rem] font-semibold leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">
+      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-32">
+        <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
+        <h2 id="garage-heading" className="mt-6 max-w-[12ch] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[4rem]">
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
-        <p className="mt-3.5 max-w-[60ch] text-base leading-relaxed text-ondark">{g.intro}</p>
+        <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
 
         {/* Light-tech toys stay in their own group, and that group is the first row. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
         {branches.map((branch) => (
-          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-8 md:mt-10">
-            <h3 className="inline-block rounded-pill border border-white/15 bg-white/[0.05] px-4 py-1.5 font-mono text-sm font-semibold text-ink">{branch.label}</h3>
-            {branch.note ? <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-ondark md:text-base">{branch.note}</p> : null}
-            <ol className="mt-5 grid gap-5 md:grid-cols-3">
+          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-10 md:mt-14">
+            <h3 className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-sm font-semibold text-ink shadow-[3px_3px_0_var(--color-ink)]">{branch.label}</h3>
+            {branch.note ? <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
+            <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-7">
               {branch.items.map((item, index) => (
                 <li key={item.href} className="flex">
                   <Card item={item} g={g} index={index} titleAs="h4" />
@@ -151,7 +151,7 @@ export default function Garage() {
         </ol>
         {storyItems.length ? (
           <div className="mt-14 md:mt-20">
-            <p className="inline-block rounded-pill border border-white/15 bg-white/[0.05] px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.04em] text-ink md:text-sm">{g.storyLabel}</p>
+            <p className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-xs font-semibold tracking-[0.04em] text-ink md:text-sm">{g.storyLabel}</p>
             <ol className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
               {storyItems.map((item, index) => (
                 <li key={item.href} className="flex">
@@ -163,7 +163,7 @@ export default function Garage() {
         ) : null}
         {rest.length || wideItem ? (
           <details id="garage-more" className="group/more mt-6">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-3 rounded-full border border-cyan/40 bg-cyan/10 px-5 py-3 text-sm font-semibold text-cyan backdrop-blur-md transition-colors hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-3 rounded-full border-[2.5px] border-ink bg-white px-5 py-3 text-sm font-semibold text-ink shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber [&::-webkit-details-marker]:hidden">
               <span>{g.moreLabel}</span>
               <span aria-hidden="true" className="text-lg leading-none transition-transform duration-200 group-open/more:rotate-45">+</span>
             </summary>
