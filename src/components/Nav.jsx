@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { openGarageThenScroll } from "../sectionLinks.js";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
+const SPY_IDS = ["showcase", "selected-works", "ai-lab", "works", "garage", "capabilities", "trade-notes", "about"];
 
 // On the homepage a hash scrolls in place. Anywhere else, the same item returns home.
 function sectionHref(hash) {
@@ -15,6 +16,72 @@ function sectionHref(hash) {
 export default function Nav() {
   const { lang, t, toggle } = useLang();
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState("");
+  const progressRef = useRef(null);
+
+  // Reading progress bar (GPU scaleX, zero React re-renders) + Scroll Spy (IntersectionObserver).
+  useEffect(() => {
+    let raf = 0;
+    const updateProgress = () => {
+      raf = 0;
+      const bar = progressRef.current;
+      if (!bar) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      if (window.scrollY < 260) setActiveId("");
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    const observed = new Set();
+    const io = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0 && window.scrollY >= 260) {
+              setActiveId(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-18% 0px -65% 0px", threshold: 0 }
+        )
+      : null;
+
+    const attachSections = () => {
+      if (!io) return true;
+      for (const id of SPY_IDS) {
+        if (observed.has(id)) continue;
+        const el = document.getElementById(id);
+        if (el) {
+          io.observe(el);
+          observed.add(id);
+        }
+      }
+      return observed.size === SPY_IDS.length;
+    };
+
+    let mo = null;
+    if (!attachSections() && typeof MutationObserver !== "undefined") {
+      mo = new MutationObserver(() => {
+        if (attachSections()) mo?.disconnect();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      io?.disconnect();
+      mo?.disconnect();
+    };
+  }, []);
 
   // Close the mobile menu with the Escape key (P0-A accessibility).
   useEffect(() => {
@@ -79,11 +146,26 @@ export default function Nav() {
         </a>
 
         <div className="hidden items-center gap-1 text-[13px] font-medium text-ondark xl:flex">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => followSectionLink(l.href)} className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}`}>
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) => {
+            const isActive = Boolean(activeId && !l.external && l.href.endsWith(`#${activeId}`));
+            const activeClass = isActive
+              ? l.tier === "featured" || l.tier === "major"
+                ? " ring-1 ring-white/40 brightness-110"
+                : " !border-gold/55 !bg-white/[0.1] !text-bone"
+              : "";
+            return (
+              <a
+                key={l.href}
+                href={l.href}
+                aria-current={isActive ? "location" : undefined}
+                {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
+                onClick={() => followSectionLink(l.href)}
+                className={`whitespace-nowrap transition-colors ${l.tier ? TIER_DESKTOP[l.tier] : "border border-transparent py-1.5 underline decoration-transparent decoration-2 underline-offset-8 hover:text-bone hover:decoration-gold focus-visible:text-bone focus-visible:decoration-gold"}${activeClass}`}
+              >
+                {l.label}
+              </a>
+            );
+          })}
         </div>
 
         <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
@@ -136,6 +218,13 @@ export default function Nav() {
           </div>
         </div>
       )}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/[0.04]">
+        <span
+          ref={progressRef}
+          className="block h-full w-full origin-left bg-gradient-to-r from-cyan via-amber to-gold will-change-transform"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
     </header>
   );
 }
