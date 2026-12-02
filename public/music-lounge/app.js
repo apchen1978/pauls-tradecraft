@@ -36,7 +36,7 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "morning", ids: ["morning-pour", "window-afternoon"] },
+  { id: "morning", ids: ["window-afternoon", "morning-pour"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];

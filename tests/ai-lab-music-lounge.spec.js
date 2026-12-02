@@ -69,8 +69,8 @@ test("lists twelve tracks and defers all music modules and piano samples until p
   await expect(page.locator(".track-card")).toHaveCount(12);
   await expect(page.locator(".track-cover")).toHaveCount(12);
   await expect(page.locator(".track-cover img")).toHaveCount(12);
-  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("早安咖啡");
-  await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("晨曦");
+  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("晨曦");
+  await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("早安咖啡");
   await expect(page.locator(".track-card").nth(2).locator("h3")).toHaveText("追劇夜");
   await expect(page.locator(".track-card").nth(3).locator("h3")).toHaveText("十里洋場");
   await expect(page.locator(".track-card").nth(10).locator("h3")).toHaveText("防火梯的雨");
@@ -96,7 +96,7 @@ test("lists twelve tracks and defers all music modules and piano samples until p
   await page.goto("/music-lounge/?lang=en");
   await expect(page.locator(".track-card")).toHaveCount(12);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Human–AI Music Lounge");
-  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("Morning Pour");
+  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("Morning Light");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(evidence, "mobile-en.png"), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
