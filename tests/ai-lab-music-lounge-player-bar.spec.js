@@ -60,7 +60,7 @@ test("switching tracks replaces the bar's text and keeps one track playing", asy
   await expect(page.locator("#player-title")).toHaveText("晨曦");
   await page.waitForTimeout(300);
   await buttons.nth(3).click();
-  await expect(page.locator("#player-title")).toHaveText("午後上行", { timeout: 15000 });
+  await expect(page.locator("#player-title")).toHaveText("十里洋場", { timeout: 15000 });
   // Only one card may be live at a time.
   const live = await page.evaluate(() => document.querySelectorAll(".track-card.is-live").length);
   expect(live).toBe(1);
