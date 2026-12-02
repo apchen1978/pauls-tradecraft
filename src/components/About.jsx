@@ -5,6 +5,7 @@ import CoverImage from "./CoverImage.jsx";
 export default function About() {
   const { lang, t } = useLang();
   const playbookHref = lang === "en" ? "/cases/global-hub-playbook/?lang=en" : "/cases/global-hub-playbook/";
+  const gtmHref = lang === "en" ? "/cases/brand-gtm-playbook/?lang=en" : "/cases/brand-gtm-playbook/";
   return (
     <section id="about" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 md:px-6 md:py-36">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
@@ -46,15 +47,26 @@ export default function About() {
                 ))}
               </p>
             )}
-            {t.about.playbookCta && (
-              <div className="mt-7">
-                <a
-                  href={playbookHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-card px-5 py-2.5 text-sm font-medium text-forest transition-colors hover:border-forest hover:bg-forest hover:text-white"
-                >
-                  <span>{t.about.playbookCta}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
+            {(t.about.playbookCta || t.about.gtmCta) && (
+              <div className="mt-7 flex flex-wrap gap-3">
+                {t.about.playbookCta && (
+                  <a
+                    href={playbookHref}
+                    className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-card px-5 py-2.5 text-sm font-medium text-forest transition-colors hover:border-forest hover:bg-forest hover:text-white"
+                  >
+                    <span>{t.about.playbookCta}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                )}
+                {t.about.gtmCta && (
+                  <a
+                    href={gtmHref}
+                    className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-card px-5 py-2.5 text-sm font-medium text-forest transition-colors hover:border-forest hover:bg-forest hover:text-white"
+                  >
+                    <span>{t.about.gtmCta}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </div>
             )}
           </div>
