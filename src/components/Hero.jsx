@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, MusicNotes, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { works } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
@@ -88,6 +88,20 @@ export default function Hero() {
               <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
+            <a
+              href={withDemoLang("/gallery/", lang)}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-white/20 bg-white/[0.04] px-3 py-2.5 text-center text-sm font-semibold text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              <span>{h.ctaGallery}</span>
+            </a>
+            <a
+              href={withDemoLang("/music-lounge/", lang)}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-white/20 bg-white/[0.04] px-3 py-2.5 text-center text-sm font-semibold text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <MusicNotes size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              <span>{h.ctaMusic}</span>
+            </a>
           </div>
           <ul className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
             {h.credentials.map((c) => (
@@ -110,10 +124,18 @@ export default function Hero() {
               {h.ctaPrimary}
             </a>
             <a
-              href="#contact"
-              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              href={withDemoLang("/gallery/", lang)}
+              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98] inline-flex items-center gap-2"
             >
-              {h.ctaSecondary}
+              <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              {h.ctaGallery}
+            </a>
+            <a
+              href={withDemoLang("/music-lounge/", lang)}
+              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98] inline-flex items-center gap-2"
+            >
+              <MusicNotes size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              {h.ctaMusic}
             </a>
           </div>
         </div>
