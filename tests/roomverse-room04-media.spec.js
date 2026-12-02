@@ -178,3 +178,28 @@ test("Room 04 plays the sides in the written order and goes round again", async 
   }
   expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "慢板"]);
 });
+
+test("Room 04 the record round continues with Morning Pour and ends with Sunday Waltz, with its own line and cover", async ({ page }) => {
+  test.setTimeout(150000);
+  await openRecord(page);
+  const seen = [];
+  for (let i = 0; i < 9; i++) {
+    const side = await page.evaluate(async () => {
+      window.__room04.stopRecordPlayback();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      window.__room04.playRecord();
+      await new Promise((resolve) => setTimeout(resolve, 2200));
+      const s = window.__room04.soundState();
+      return { title: s.title, waltz: Boolean(s.waltz), morning: Boolean(s.morning), notes: s.notes };
+    });
+    seen.push(side.title);
+    if (side.waltz) {
+      expect(side.notes, "the waltz is sounding").toBeGreaterThan(0);
+      await expect(page.locator("#bubble [data-line]")).toContainText("週日華爾滋");
+      await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /sunday-waltz\.webp/);
+      break;
+    }
+  }
+  expect(seen.slice(-3)).toEqual(["午後上行", "早安咖啡", "週日華爾滋"]);
+  await page.evaluate(() => window.__room04.stopRecordPlayback());
+});

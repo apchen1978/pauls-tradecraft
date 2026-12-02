@@ -90,17 +90,20 @@ test("Room 03 a glowing ring points at the record player; one tap plays West Coa
   await expect.poll(async () => (await state()).epic.bars, { timeout: 70000, intervals: [1000], message: "午後上行 plays beyond bar 20" }).toBeGreaterThan(20);
   expect((await state()).side, "午後上行 is still the piece that plays").toBe(4);
   expect((await state()).epic.playing).toBe(true);
-  // 早安咖啡 is the last side of the round (RECORD_PIECES side 5); the round then returns to 灣區晴日.
+  // 早安咖啡 is side 5 and 週日華爾滋 the last side (side 6) of the round; the round then returns to 灣區晴日.
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "早安咖啡 follows 午後上行").toBe(5);
   await expect.poll(async () => (await state()).morning.playing, { timeout: 8000 }).toBe(true);
   expect((await state()).morning.title).toBe("早安咖啡");
+  expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "週日華爾滋 follows 早安咖啡").toBe(6);
+  await expect.poll(async () => (await state()).waltz.playing, { timeout: 8000 }).toBe(true);
+  expect((await state()).waltz.title).toBe("週日華爾滋");
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "it loops back to the first piece").toBe(0);
   await expect.poll(async () => (await state()).bay.playing, { timeout: 8000 }).toBe(true);
   // The next tap stops it.
   await page.waitForTimeout(1200);
   await page.mouse.click(spot.x, spot.y);
   await expect.poll(async () => (await state()).side, { timeout: 8000 }).toBe(-1);
-  for (const piece of ["bay", "windowsill", "lane"]) expect((await state())[piece].playing).toBe(false);
+  for (const piece of ["bay", "windowsill", "lane", "morning", "waltz"]) expect((await state())[piece].playing).toBe(false);
   // Leaving the close view (here by the entry-wall button) restores the normal orbit.
   await page.locator("#plaqueView").click();
   expect(await page.evaluate(() => window.__room03.recordViewInfo())).toBeNull();

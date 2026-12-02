@@ -137,7 +137,7 @@ export const TRACKS = [
     made: { zh: "這首 140 BPM、E 小調的 48 小節電子曲專為 Room 02 的深夜遊戲而寫：四拍底鼓與 808 低音帶動側鏈脈動，中段以寬廣墊音包裹鋼琴與小提琴弦樂（CC BY 3.0／CC0 取樣）流暢銜接。全曲經由半拍橋段推向終極高潮再現再漸收，約 82 秒後循環回開頭。", en: "A 48-bar electronic piece at 140 BPM in E minor, written for Room 02’s late-night games: four-on-the-floor kicks and deep 808 bass drive the side-chain pulse while a wide pad wraps sampled piano and violin strings (CC BY 3.0 / CC0). A half-time bridge leads into a final reprise and taper, looping after about 82 seconds." },
   },
   {
-    id: "sunday-waltz", title: { zh: "週日華爾滋", en: "Sunday Waltz" }, rooms: [], loungeOnly: true, engine: "waltz", index: 0, cover: "/music-lounge/covers/sunday-waltz.webp?v=1",
+    id: "sunday-waltz", title: { zh: "週日華爾滋", en: "Sunday Waltz" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "waltz", index: 0, cover: "/music-lounge/covers/sunday-waltz.webp?v=1",
     mood: { zh: "週日午後，三拍子的鋼琴慢慢轉圈", en: "A Sunday afternoon: a piano turns slowly in three." },
     made: { zh: "這首 84 BPM、降 E 大調的華爾滋共 32 小節：低音落在第一拍，鋼琴和弦在第二、三拍，刷鼓輕輕走拍，旋律用真實鋼琴取樣（CC BY 3.0）。第二遍把旋律抬高並加一顆小鈴，中段退成長音和一層輕柔的墊音，再回到主題，慢慢落在降 E 上。", en: "A 32-bar waltz in E-flat major at 84 beats a minute: a bass note on one, soft piano chords on two and three, and quiet brushes, with the tune on a real piano (CC BY 3.0). The second time through, the tune lifts and gains a small bell; the middle part settles into long notes over a soft pad before the theme returns and slows onto E-flat." },
   }
