@@ -81,7 +81,7 @@ body {
 /* 3. Compact sticky 3-Part Switcher Dock (solves 70-screen scroll anxiety on mobile) */
 .part-dock {
   position: sticky;
-  top: 57px;
+  top: var(--top-h, 57px);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -331,8 +331,39 @@ html[data-theme="paper"] .read-progress {
   background: rgba(37, 43, 39, .08);
 }
 
-@media (max-width: 520px) {
-  .theme-btn, .audio-btn { padding: 0 9px; font-size: 12px; }
+@media (max-width: 600px) {
+  .top {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 8px;
+    padding: 8px 12px;
+  }
+  .top .back-pill {
+    padding: 0 11px;
+    min-height: 36px;
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .top-tools {
+    margin-left: auto;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+  .top .lang {
+    gap: 4px;
+  }
+  .top .lang button {
+    min-width: 38px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .theme-btn, .audio-btn {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
   .part-dock { padding: 6px 12px; }
   .part-tab { padding: 4px 9px; font-size: 12px; }
 }
