@@ -13,6 +13,11 @@ $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("lounge").href = `/music-lounge/?lang=${lang}`;
 $("lounge").textContent = copy.lounge;
+const worksLink = $("works-link");
+if (worksLink) {
+  worksLink.href = `/?lang=${lang}#works`;
+  worksLink.textContent = lang === "en" ? "See Paul’s international business works" : "看 Paul 的國際業務判斷作品";
+}
 document.querySelectorAll(".languages a").forEach((a) => {
   if (a.getAttribute("lang") === document.documentElement.lang) a.setAttribute("aria-current", "page");
   else a.removeAttribute("aria-current");

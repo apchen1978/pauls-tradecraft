@@ -24,6 +24,11 @@ for (const [id, key] of Object.entries({
 $("home").href = `/?lang=${lang}`;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("gallery-link").href = `/gallery/?lang=${lang}`;
+const worksLink = $("works-link");
+if (worksLink) {
+  worksLink.href = `/?lang=${lang}#works`;
+  worksLink.textContent = lang === "en" ? "See Paul’s international business works" : "看 Paul 的國際業務判斷作品";
+}
 document.querySelectorAll(".languages a").forEach((link) => {
   if (link.getAttribute("lang") === document.documentElement.lang) link.setAttribute("aria-current", "page");
   else link.removeAttribute("aria-current");
