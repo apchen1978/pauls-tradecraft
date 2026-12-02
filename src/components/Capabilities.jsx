@@ -49,7 +49,7 @@ export default function Capabilities() {
           <p className="mt-4 max-w-3xl text-xs leading-relaxed text-ondark-meta">{engagement.boundary}</p>
         </div>
 
-        <details className="group mt-16">
+        <details open className="group mt-16">
           <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 rounded-card border border-line surface-paper px-5 py-4 text-sm font-semibold text-forest transition-colors hover:border-forest/35 md:px-6 [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">{t.capabilities.detailExpand}</span>
             <span className="hidden group-open:inline">{t.capabilities.detailCollapse}</span>
