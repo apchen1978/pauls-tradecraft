@@ -436,7 +436,7 @@ function makeSkyTexture(night, day = false) {
 function makeRugTexture(style = "jute") {
   if (style === "blue-stripe") {
     // Reuse Room 01's blue-and-cream woven rug artwork for the dining rug.
-    const texture = new THREE.TextureLoader().load(new URL("../tex/rug-stripe-v1.webp", import.meta.url).href);
+    const texture = new THREE.TextureLoader().load(new URL(window.innerWidth < 500 ? "../tex/rug-stripe-mobile-v1.webp" : "../tex/rug-stripe-v1.webp", import.meta.url).href);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     return texture;
@@ -3481,7 +3481,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
   let cableCarImageGain = 1;
   // Swappable prints for the two frames (Paul 2026-10-29). Each option is fetched only when chosen, painted into the same atlas
   // region as the original and then released, so vertices, meshes and draw calls never change and nothing extra loads up front.
-  const choice = { "cable-car": "cable-car", "redwood-path": "oak-street", "lamp-wall": "fog-bridge" };
+  const choice = { "cable-car": "golden-gate-mist", "redwood-path": "oak-street", "lamp-wall": "fog-bridge" };
   const ART_OPTIONS = {
     "cable-car": {
       "cable-car": "./art/room03-bay-cable-car-v1.webp",
@@ -3506,6 +3506,8 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       "blue-plate-lemons": "./art/room03-lamp-wall-blue-plate-lemons-v1.webp",
     },
   };
+  const phoneArtUrl = (url) => window.innerWidth < 500 && url === "./art/room03-print-golden-gate-mist-v1.webp"
+    ? "./art/room03-print-golden-gate-mist-mobile-v1.webp" : url;
   const frameAssetByKey = { "cable-car": cableCar, "redwood-path": redwoodPath, "lamp-wall": lampWall };
   // Paint a picture into a frame's atlas region, cover-fitted (centre crop) to the region's aspect.
   const paintRegion = (asset, source) => {
@@ -3576,7 +3578,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       const asset = frameAssetByKey[frameKey];
       if (!urls || !urls[optionKey] || !asset) return false;
       choice[frameKey] = optionKey;
-      new THREE.TextureLoader().load(new URL(urls[optionKey], import.meta.url).href, (texture) => {
+      new THREE.TextureLoader().load(new URL(phoneArtUrl(urls[optionKey]), import.meta.url).href, (texture) => {
         // A later click may have replaced this one while it was loading.
         if (choice[frameKey] === optionKey) {
           asset.sourceImage = texture.image;
@@ -3595,7 +3597,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       startedAfterFirstRender = true;
       const loader = new THREE.TextureLoader();
       const urls = {
-        cableCar: new URL("./art/room03-bay-cable-car-v1.webp", import.meta.url).href,
+        cableCar: new URL(phoneArtUrl(ART_OPTIONS["cable-car"][choice["cable-car"]]), import.meta.url).href,
         redwoodPath: new URL(ART_OPTIONS["redwood-path"][choice["redwood-path"]], import.meta.url).href,
         lampWall: new URL("./art/room03-print-fog-bridge-v1.webp", import.meta.url).href,
       };
@@ -5711,7 +5713,7 @@ function buildLemonLeafCards(crown) {
   const canvas = document.createElement("canvas");
   canvas.width = CELL * COLS; canvas.height = CELL * ROWS;
   const context = canvas.getContext("2d");
-  const SOURCE_PATCHES = [[1150, 126, 260, 260], [638, 126, 260, 260], [1150, 638, 260, 260]];
+  const SOURCE_PATCHES = [[0, 0, 260, 260], [260, 0, 260, 260], [520, 0, 260, 260]];
   const paintAtlas = (source) => {
     context.clearRect(0, 0, canvas.width, canvas.height);
     let seed = 11;
@@ -5753,7 +5755,7 @@ function buildLemonLeafCards(crown) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  new THREE.TextureLoader().load(new URL("./art/room03-lemon-leaf-atlas-v2.webp", import.meta.url).href, (loaded) => {
+  new THREE.TextureLoader().load(new URL("./art/room03-lemon-leaf-patches-v1.webp", import.meta.url).href, (loaded) => {
     paintAtlas(loaded.image); texture.needsUpdate = true; loaded.dispose();
   }, undefined, () => { /* keep the canvas atlas */ });
   const material = new THREE.MeshStandardMaterial({ map: texture, alphaTest: 0.5, roughness: 0.95, metalness: 0, side: THREE.FrontSide, vertexColors: true, emissive: 0x2c3b1b, emissiveMap: texture, emissiveIntensity: 0.2 });
@@ -8060,20 +8062,25 @@ export async function start({ stage, onReady = () => {} }) {
     movieScreenTexture = texture;
     reloadMoodPicture();
   });
-  new THREE.TextureLoader().load(new URL("./art/screen-thanksgiving-parade-v1.webp", import.meta.url).href, (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
-    texture.name = "screen-thanksgiving-parade-v1";
-    thanksgivingScreenTexture = texture;
-    reloadMoodPicture();
-  });
-  new THREE.TextureLoader().load(new URL("./art/courtyard-autumn-v1.webp", import.meta.url).href, (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.name = "courtyard-autumn-v1";
-    autumnCourtyardTexture = texture;
-    reloadMoodPicture();
-  });
+  let thanksgivingPicturesRequested = false;
+  const requestThanksgivingPictures = () => {
+    if (thanksgivingPicturesRequested) return;
+    thanksgivingPicturesRequested = true;
+    new THREE.TextureLoader().load(new URL("./art/screen-thanksgiving-parade-v1.webp", import.meta.url).href, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      texture.name = "screen-thanksgiving-parade-v1";
+      thanksgivingScreenTexture = texture;
+      reloadMoodPicture();
+    });
+    new THREE.TextureLoader().load(new URL("./art/courtyard-autumn-v1.webp", import.meta.url).href, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      texture.name = "courtyard-autumn-v1";
+      autumnCourtyardTexture = texture;
+      reloadMoodPicture();
+    });
+  };
   // The real night yard (full moon, hills, oaks; Codex 2026-10-30) is only fetched the first time Night or Movie is chosen.
   const requestNightYard = () => {
     if (nightYardRequested) return;
@@ -8378,6 +8385,7 @@ export async function start({ stage, onReady = () => {} }) {
   function setMood(name) {
     const look = MOOD_LOOK[name]; if (!look) return;
     currentMood = name;
+    if (name === "thanksgiving") requestThanksgivingPictures();
     applyTablePhone(name);
     applyMorningTouches(name);
     applyAutumnLeaves(name);
