@@ -73,14 +73,22 @@ export default function Hero() {
             <Clauses text={h.sub} />
           </p>
           <p className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</p>
-          {/* Phones (Paul 2026-11-20): the Immersive Collection is the first thing to tap. A full-width button, dark with a gold edge and gold text, sits right under the headline block. */}
-          <a
-            href="#showcase"
-            className="mt-5 flex w-full items-center justify-between rounded-field border border-gold bg-ink px-5 py-3.5 text-base font-semibold text-gold shadow-[0_8px_22px_-12px_rgba(20,44,41,0.7)] transition-[transform,filter] hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink active:scale-[0.98] md:hidden"
-          >
-            <span>{h.ctaPrimary}</span>
-            <ArrowUpRight size={20} weight="bold" aria-hidden="true" />
-          </a>
+          <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
+            <a
+              href="#works"
+              className="btn-primary-tech flex min-h-[44px] items-center justify-center gap-1.5 rounded-field bg-cyan px-3 py-2.5 text-center text-sm font-semibold text-[#07090E] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+            >
+              <span>{h.ctaWorksMobile || h.ctaWorks}</span>
+              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+            </a>
+            <a
+              href="#showcase"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-gold/60 bg-amber/10 px-3 py-2.5 text-center text-sm font-semibold text-gold transition-[transform,filter] hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
+            >
+              <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
+              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+            </a>
+          </div>
           <ul className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
             {h.credentials.map((c) => (
               <li key={c.value} className="whitespace-nowrap">
@@ -88,16 +96,22 @@ export default function Hero() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 hidden flex-wrap items-center gap-3.5 md:flex">
+          <div className="mt-6 hidden flex-wrap items-center gap-3 md:flex">
+            <a
+              href="#works"
+              className="btn-primary-tech rounded-field bg-cyan px-6 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+            >
+              {h.ctaWorks}
+            </a>
             <a
               href="#showcase"
-              className="btn-primary-tech rounded-field bg-cyan px-7 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="rounded-field border border-gold/55 bg-amber/10 px-5 py-3.5 text-center text-sm font-semibold text-gold backdrop-blur-md transition-all hover:border-gold hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
             >
               {h.ctaPrimary}
             </a>
             <a
               href="#contact"
-              className="rounded-field border border-white/20 bg-white/[0.04] px-7 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
               {h.ctaSecondary}
             </a>
