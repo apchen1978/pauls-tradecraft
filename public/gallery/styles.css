@@ -41,10 +41,22 @@ h1 { margin: 0; color: #fffaf3; font-size: clamp(32px, 4.4vw, 58px); line-height
 .solo-grid .painting { width: calc((100% - 22px) / 2); }
 @media (min-width: 1000px) { #roomverse { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .painting { min-width: 0; padding: 12px 12px 16px; border: 1px solid rgba(240, 195, 106, .34); border-radius: 18px; background: linear-gradient(180deg, rgba(255, 244, 220, .08), rgba(8, 10, 22, .38)); box-shadow: 0 16px 36px rgba(0, 0, 0, .28); }
-.art-button { display: block; width: 100%; padding: 8px; border: 1px solid #e7c27a; border-radius: 12px; background: #2a2116; box-shadow: inset 0 0 0 3px #6a4c28, 0 12px 28px rgba(0, 0, 0, .35); transition: border-color .18s ease, box-shadow .18s ease; }
-.art-button:hover { border-color: #ffe1a4; box-shadow: inset 0 0 0 3px #8a6230, 0 0 0 1px rgba(255, 214, 140, .45), 0 16px 32px rgba(0, 0, 0, .4); }
-.art-button img { display: block; width: 100%; height: auto; border-radius: 7px; }
-.frame-plain { padding: 6px; background: #24323a; border: 1px solid #8eacb8; border-radius: 12px; box-shadow: inset 0 0 0 3px #1b2830, 0 10px 24px rgba(0, 0, 0, .32); }
+/* Real frames: six 9-slice SVGs (frames/). The card is a size container, so the frame band scales with the painting: thin on the small five-up row, fuller on the wide cards. */
+.painting { container-type: inline-size; }
+.art-button { --frame-w: 14px; display: block; width: 100%; padding: 0; border: var(--frame-w) solid transparent; border-image-slice: 160; border-image-repeat: round; border-radius: 0; background: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .38); transition: transform .18s ease, filter .18s ease; }
+@container (min-width: 1px) { .art-button { --frame-w: clamp(8px, 5.2cqw, 28px); } }
+.art-button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.art-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+.art-button img { display: block; width: 100%; height: auto; border-radius: 0; }
+.frame-gilt-classic { border-image-source: url("frames/gilt-classic.svg"); }
+.frame-walnut-gold { border-image-source: url("frames/walnut-gold.svg"); }
+.frame-ebony-brass { border-image-source: url("frames/ebony-brass.svg"); }
+.frame-pale-oak { border-image-source: url("frames/pale-oak.svg"); }
+.frame-poster-black { border-image-source: url("frames/poster-black.svg"); }
+.frame-bezel-dark { border-image-source: url("frames/bezel-dark.svg"); }
+/* Very wide pictures (the TV screens) take a thinner band so the frame does not crowd them. */
+.art-button.frame-bezel-dark { --frame-w: 9px; }
+@container (min-width: 300px) { .art-button.frame-bezel-dark { --frame-w: clamp(9px, 2.6cqw, 14px); } }
 .painting h3, .painting h4 { font-size: 21px; line-height: 1.45; font-weight: 620; margin: 14px 4px 6px; color: #fff6ea; }
 .painting p { margin: 0 4px; color: #eadcc8; line-height: 1.7; font-size: 16px; max-width: 35em; }
 .collection .painting:nth-child(n+3) .art-button { width: min(100%, 400px); margin-inline: auto; }
@@ -63,8 +75,13 @@ dialog::backdrop { background: #080f0de8; }
 dialog button { background: transparent; border: 1px solid #7d8a7e; padding: 11px 16px; min-height: 44px; min-width: 44px; border-radius: 2px; }
 dialog button:hover { background: #35443c; }
 .viewer-layout { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(220px, 1fr); gap: 30px; align-items: center; }
-.viewer-art { border: 5px solid #8b7350; background: #101a16; padding: 4px; box-shadow: inset 0 0 0 1px #d2bb82; }
-.viewer-art.frame-plain { border: 2px solid #718073; padding: 3px; box-shadow: none; }
+.viewer-art { --viewer-frame: clamp(14px, 2.6vw, 30px); border: var(--viewer-frame) solid transparent; border-image-slice: 160; border-image-repeat: round; background: none; padding: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.viewer-art.frame-gilt-classic { border-image-source: url("frames/gilt-classic.svg"); }
+.viewer-art.frame-walnut-gold { border-image-source: url("frames/walnut-gold.svg"); }
+.viewer-art.frame-ebony-brass { border-image-source: url("frames/ebony-brass.svg"); }
+.viewer-art.frame-pale-oak { border-image-source: url("frames/pale-oak.svg"); }
+.viewer-art.frame-poster-black { border-image-source: url("frames/poster-black.svg"); }
+.viewer-art.frame-bezel-dark { border-image-source: url("frames/bezel-dark.svg"); --viewer-frame: clamp(8px, 1.4vw, 16px); }
 .viewer-art picture { display: block; }
 .viewer-art img { display: block; width: 100%; height: auto; max-height: 65dvh; object-fit: contain; }
 .viewer-copy h2 { font-size: 25px; line-height: 1.4; margin: 0 0 18px; font-weight: 550; text-wrap: balance; }

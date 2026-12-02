@@ -372,3 +372,28 @@ test("bay area section: three imagined Room 03 candidates with provenance, budge
     }
   }
 });
+
+test("every painting names one of the six drawn frames, and the page applies that frame image", async ({ page }) => {
+  const { FRAMES } = await import("../public/gallery/pieces.js");
+  expect(FRAMES).toEqual(["gilt-classic", "walnut-gold", "ebony-brass", "pale-oak", "poster-black", "bezel-dark"]);
+  for (const piece of PIECES) expect(FRAMES, piece.id).toContain(piece.frame);
+  for (const name of FRAMES) expect(PIECES.some((piece) => piece.frame === name), `${name} is used`).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url("en"));
+  const frames = await page.locator("article.painting").evaluateAll((articles) => articles.map((article) => {
+    const button = article.querySelector(".art-button");
+    return { id: article.dataset.piece, cls: [...button.classList].find((c) => c.startsWith("frame-")), image: getComputedStyle(button).borderImageSource, band: parseFloat(getComputedStyle(button).borderTopWidth) };
+  }));
+  expect(frames).toHaveLength(PIECES.length);
+  for (const item of frames) {
+    const piece = PIECES.find((p) => p.id === item.id);
+    expect(item.cls).toBe(`frame-${piece.frame}`);
+    expect(item.image).toContain(`frames/${piece.frame}.svg`);
+    expect(item.band).toBeGreaterThanOrEqual(8);
+    expect(item.band).toBeLessThanOrEqual(30);
+  }
+  // the lightbox frame follows the painting too
+  await page.locator(".art-button").first().click();
+  await expect(page.locator("#viewer-art")).toHaveClass(/frame-gilt-classic/);
+  expect(await page.locator("#viewer-art").evaluate((el) => getComputedStyle(el).borderImageSource)).toContain("frames/gilt-classic.svg");
+});
