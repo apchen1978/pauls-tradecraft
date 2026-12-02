@@ -33,3 +33,20 @@ for (const width of [390, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("every Garage card, including the ones under the toggle, has its own hand-marker stroke (no two rows stamped alike)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/?lang=en");
+  await page.evaluate(() => { document.getElementById("garage-more").open = true; });
+  const info = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#garage article")];
+    const strokes = cards.map((card) => { const s = card.querySelector("span.mark"); return s ? getComputedStyle(s).backgroundImage : ""; });
+    const slants = new Set(strokes.map((image) => (image.match(/(\d+)deg/) || [])[1]).filter(Boolean));
+    return { cards: cards.length, marked: strokes.filter(Boolean).length, distinct: new Set(strokes.filter(Boolean)).size, slants: slants.size, borders: cards.map((card) => parseFloat(getComputedStyle(card).borderTopWidth)) };
+  });
+  expect(info.cards).toBeGreaterThanOrEqual(20);
+  expect(info.marked).toBe(info.cards); // every card, wide card included
+  expect(info.distinct).toBeGreaterThanOrEqual(5); // six marker styles in use
+  expect(info.slants).toBeGreaterThanOrEqual(4); // and several different angles
+  for (const border of info.borders) expect(border).toBeGreaterThanOrEqual(2);
+});
