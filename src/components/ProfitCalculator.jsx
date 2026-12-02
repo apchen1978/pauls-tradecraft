@@ -140,7 +140,13 @@ export default function ProfitCalculator({ href }) {
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-moss"><NoBreakNumbers text={copy.intro} /></p>
       <p className="mt-1 max-w-3xl text-xs leading-relaxed text-moss">{copy.scope}</p>
 
-      <div className="mt-4 rounded-card border border-line bg-card px-3 py-3" aria-live="polite" data-profit-live={summary}>
+      <div
+        className={`mt-4 rounded-card border px-3 py-3 motion-safe:transition-[border-color,background-color] motion-safe:duration-150 ${
+          result.belowFloor ? "border-amber/60 bg-amber/[0.06]" : "border-line bg-card"
+        }`}
+        aria-live="polite"
+        data-profit-live={summary}
+      >
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <p className="min-w-0">
             <span className="block text-xs font-semibold text-moss">{copy.profitLabel}</span>
@@ -151,7 +157,7 @@ export default function ProfitCalculator({ href }) {
             <strong className="mt-0.5 block text-xl tabular-nums text-forest" data-margin={result.grossMargin ?? ""}>{formatPercent(result.grossMargin) ?? copy.unknown}</strong>
           </p>
         </div>
-        <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-ink" data-margin-warning={result.belowFloor ? "true" : "false"}>
+        <p key={`${result.status}-${result.belowFloor}`} className="causal-panel mt-3 flex items-start gap-2 text-sm font-semibold text-ink" data-margin-warning={result.belowFloor ? "true" : "false"}>
           {result.belowFloor && <Warning size={18} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0" />}
           <span>{floorText}</span>
         </p>
