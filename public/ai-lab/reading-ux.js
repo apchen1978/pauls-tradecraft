@@ -323,16 +323,25 @@ function initReadingUx() {
   audioEl.addEventListener("pause", syncAudioUi);
   audioEl.addEventListener("ended", syncAudioUi);
 
+  const syncTopHeight = () => {
+    document.documentElement.style.setProperty("--top-h", `${header.offsetHeight}px`);
+  };
+
   applyTheme();
   renderDock();
   syncAudioUi();
+  syncTopHeight();
   onScroll();
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    syncTopHeight();
+    onScroll();
+  }, { passive: true });
   new MutationObserver(() => {
     applyTheme();
     renderDock();
+    syncTopHeight();
     if (loadedSrc && loadedSrc !== trackUrl()) {
       const wasPlaying = !audioEl.paused;
       selectTrack(audioPart, wasPlaying);
