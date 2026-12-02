@@ -2167,13 +2167,13 @@ let lanternMat = null;
       scene.add(doormat); PROPS.doormat = doormat;
       // The living room's door opens on a shared passage, so no street shoes here. Paul's beige clogs (Codex's model) stand between the door frame (it ends at z 1.775) and the umbrella stand (z 1.98 and up), toes to the wall; the oatmeal house slippers stay where they were, on the rug in front of the coffee table.
       PROPS.shoes = new THREE.Group(); PROPS.shoes.name = "entry-clogs"; scene.add(PROPS.shoes); PROPS.shoesInfo = { ready: false, placed: false };
-      loader.loadAsync(new URL("./models/room01-clogs-beige-v2.glb", import.meta.url).href).then((asset) => { // Paul's beige clogs (Codex's model): recoloured by material name in sRGB, scaled to fit the slot, toes to the wall
+      PROPS.loadClogs = () => { if (PROPS.clogsRequested) return; PROPS.clogsRequested = true; loader.loadAsync(new URL("./models/room01-clogs-beige-v2.glb", import.meta.url).href).then((asset) => { // Paul's beige clogs (Codex's model): recoloured by material name in sRGB, scaled to fit the slot, toes to the wall
         const clogs = asset.scene, colours = { upper: "#d6c69f", sole: "#c8b88e", lining: "#e6694a", loop: "#d6c69f" };
         clogs.traverse((o) => { if (!o.isMesh) return; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); /* the v2 file carries no normals */ o.castShadow = true; o.receiveShadow = true; const c = colours[o.material.name]; if (c) { o.material = o.material.clone(); o.material.color.set(c); o.material.vertexColors = false; o.material.roughness = Math.max(o.material.roughness, .82); } });
         clogs.scale.multiplyScalar(.93); { const b = new THREE.Box3().setFromObject(clogs), c = b.getCenter(new THREE.Vector3()); clogs.position.set(-c.x, -b.min.y, -c.z); } // 20 cm wide, so the pair fits between the door frame and the umbrella stand
         PROPS.shoes.position.set(W / 2 - .03 - .1235, 0, 1.883); PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
         PROPS.shoesInfo = { ready: true, placed: true, size: new THREE.Box3().setFromObject(clogs).getSize(new THREE.Vector3()).toArray() };
-      }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; });
+      }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; }); }; // 336 KB: fetched when the camera turns toward the door wall (not on the first screen)
       // The key hooks (Paul's photo): a brushed-aluminium flat bar with four round-capped pegs, hung at coat-hook height on the wall over the thermostat and the light switch, clear of the couplet. One peg holds a ring
       // with two keys (profile-cut bows with holes, toothed blades, tinted caps) and a leather tag, flat against the wall.
       const RAIL = { z: 1.99, y: 1.62, len: .34 }, wallX = W / 2, PEG_Z = [-.12, -.04, .04, .12];
@@ -3231,6 +3231,7 @@ let lanternMat = null;
   }
   function moveToView(view) {
     if (view === "tv") { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); }
+    if (view === "entry" || view === "door") PROPS.loadClogs?.();
     if (view === "record" || view === "door" || currentView === "record" || currentView === "door") { moveRecordView(view); return; }
     if (director) stopDirector(false);
     if (directorPreparing) cancelPreparation();
@@ -4098,7 +4099,7 @@ let lanternMat = null;
   controls.addEventListener("change", () => {
     const offset = camera.position.clone().sub(orbitCenter);
     viewTheta = Math.atan2(offset.x, offset.z);
-    if (Math.sin(viewTheta) < -.45) { void loadDoorTexture(); void loadRightWallArt(); if (!guideHinted && !intro && !director && !still && robotBubble.hidden) { guideHinted = true; showGuideLine(); } } // turning toward the right-hand wall: the door robot says what is behind the door, once
+    if (Math.sin(viewTheta) < -.45) { void loadDoorTexture(); void loadRightWallArt(); PROPS.loadClogs?.(); if (!guideHinted && !intro && !director && !still && robotBubble.hidden) { guideHinted = true; showGuideLine(); } } // turning toward the right-hand wall: the door robot says what is behind the door, once
     const toWindow = Math.abs(Math.atan2(Math.sin(viewTheta), Math.cos(viewTheta)));
     const toTv = Math.abs(Math.atan2(Math.sin(viewTheta - Math.PI), Math.cos(viewTheta - Math.PI)));
     const toEntry = Math.abs(Math.atan2(Math.sin(viewTheta + Math.PI / 2), Math.cos(viewTheta + Math.PI / 2)));
@@ -4986,6 +4987,7 @@ let lanternMat = null;
   fit(); apply();
   // Let the first room frame paint before the optional TV materials request any image bytes.
   if (requestedView === "tv") { void loadTvWallTextures(); void loadDoorTexture(); }
+  if (requestedView === "entry") PROPS.loadClogs?.();
   // on entering, the camera drifts gently within the room (1.8 s). Skipped with reduced motion; a drag or a test view stops it.
   intro = !arriveFromRoom02 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (intro) {

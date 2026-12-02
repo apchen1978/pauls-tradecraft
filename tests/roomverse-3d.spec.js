@@ -404,8 +404,8 @@ for (const width of [390, 1440]) {
       await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
       await expect(page.locator("#panel")).toBeVisible();
       await expect(page.locator("#stage canvas")).toBeVisible();
-      // Eleven models: the nine of the first rooms, the coffee mug (#517, the tenth) and the campus backpack (the eleventh, added since). Named, so the next one is a deliberate edit here and not a surprise count.
-      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-clogs-beige-v2", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
+      // Twelve models on entry: the nine of the first rooms, the coffee mug (#517), the campus backpack and the popcorn bowl. The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
+      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
       expect(glb.some((url) => url.endsWith("/low-chair.glb"))).toBe(true);
       expect(glb.some((url) => url.endsWith("/low-chair-hy21.glb"))).toBe(false);
 

@@ -5,7 +5,9 @@ test("Room 01 entry: doormat and sneakers stand on the floor clear of the door f
   test.setTimeout(150000);
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/prototype/roomverse-3d/?lang=zh&hint=0");
-  await page.locator("#enter").click(); await page.waitForFunction(() => window.__room?.entryShoes?.()?.ready, null, { timeout: 90000 }); await page.waitForTimeout(2000);
+  await page.locator("#enter").click(); await page.waitForFunction(() => window.__room?.entryShoes, null, { timeout: 90000 });
+  await page.evaluate(() => window.__room.doorView()); // the clogs are fetched when the camera turns to the door wall
+  await page.waitForFunction(() => window.__room.entryShoes()?.ready, null, { timeout: 90000 }); await page.waitForTimeout(2000);
   const f = await page.evaluate(() => window.__room.entryFit());
   expect((await page.evaluate(() => window.__room.entryShoes())).placed, "the beige clogs are in the room").toBe(true);
   expect(Math.abs(f.matSeatMm), "mat lies on the floor").toBeLessThanOrEqual(2);
@@ -23,6 +25,20 @@ test("Room 01 entry: doormat and sneakers stand on the floor clear of the door f
   expect((await page.evaluate(() => window.__room.lockLed())).emissive, "green").toBe("2bd96b");
   await expect.poll(async () => (await page.evaluate(() => window.__room.lockLed())).emissive, { timeout: 4000, message: "the light goes back to its idle blue" }).toBe("3a6bff");
   expect(errors).toEqual([]);
+});
+
+// First-screen weight (2026-12-02): the clogs model (336 KB) is not on the first screen; it is fetched when the camera turns toward the door wall.
+test("Room 01 clogs are not downloaded on entry and arrive when the camera turns to the door wall", async ({ page }) => {
+  test.setTimeout(150000);
+  const glb = []; page.on("request", (r) => { if (r.url().includes(".glb")) glb.push(new URL(r.url()).pathname.split("/").pop()); });
+  await page.goto("/prototype/roomverse-3d/?lang=zh&hint=0");
+  await page.locator("#enter").click(); await page.waitForFunction(() => window.__room?.entryShoes, null, { timeout: 90000 }); await page.waitForTimeout(4000);
+  expect(glb, "the room has loaded its models").toContain("sofa.glb");
+  expect(glb, "no clogs on the first screen").not.toContain("room01-clogs-beige-v2.glb");
+  expect((await page.evaluate(() => window.__room.entryShoes())).placed, "not placed yet").toBe(false);
+  await page.evaluate(() => window.__room.doorView());
+  await page.waitForFunction(() => window.__room.entryShoes().placed, null, { timeout: 90000 });
+  expect(glb.filter((n) => n === "room01-clogs-beige-v2.glb"), "fetched once").toHaveLength(1);
 });
 
 // Paul 2026-11-21: a dusty-blush pouf (Room 04's Lounge pouf, slimmed) stands against the left wall between the sideboard and the yellow bag, with an oak tray, a coffee canister and a take-away cup on it; the popcorn bowl
