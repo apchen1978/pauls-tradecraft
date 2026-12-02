@@ -7,7 +7,7 @@ const COPY = {
     note: "建築語彙習作｜靈感源自舊金山灣區 Eichler 中世紀現代住宅，屬概念空間創作，非實際建案或施工圖。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", robotLabel: "廚房小機器人：點我看要去哪個房間", robotLine: "我是廚房的小幫手。想去哪個房間？", doorLabel: "房間的門：點一下打開", doorLine: "這扇門通到其他房間。想去哪一間？", robotChoose: "看看其他房間", languageLabel: "切換語言", roomLabel: "Room 03 3D 房間", settingsLabel: "Room 03 設定",
     full: "全螢幕", exit: "退出", lang: "EN", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。",
-    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
+    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", viewSwipe: "左右滑動看更多視角 →", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
     swaps: {
       wallColor: ["主牆色", { mist: "霧藍", cream: "奶油白", sage: "鼠尾草綠", oat: "燕麥暖灰" }],
       floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土" }],
@@ -34,7 +34,7 @@ const COPY = {
     note: "An imagined room inspired by Bay Area Eichler architecture; it is not a real residence or construction plan.",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", otherRooms: "← Other rooms", otherRoomsLabel: "Go to another ROOMVERSE room", robotLabel: "Kitchen robot: tap to choose another room", robotLine: "I look after the kitchen. Where would you like to go?", doorLabel: "Room door: tap to open", doorLine: "This door leads to the other rooms. Where to?", robotChoose: "Explore other rooms", languageLabel: "Switch language", roomLabel: "Room 03 3D room", settingsLabel: "Room 03 settings",
     full: "Full screen", exit: "Exit", lang: "中", loading: "Preparing the room…", failed: "3D could not open on this device.",
-    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
+    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", viewSwipe: "Swipe for more views →", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
     swaps: {
       wallColor: ["Main wall colour", { mist: "Mist blue", cream: "Warm cream", sage: "Sage green", oat: "Oat greige" }],
       floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete" }],
@@ -214,6 +214,7 @@ function renderCopy() {
   $("plaqueView").textContent = copy.plaque;
   $("nookView").textContent = copy.nook;
   $("recordView").textContent = copy.record;
+  $("viewSwipeHint").textContent = copy.viewSwipe;
   $("randomLook").textContent = copy.randomLook;
   $("randomLook").setAttribute("aria-label", copy.randomLook);
   updateRandomLookStatus();
@@ -302,6 +303,11 @@ $("lang").addEventListener("click", () => {
 });
 
 renderCopy();
+const viewButtons = document.querySelector(".view-buttons");
+const updateViewSwipeHint = () => { $("viewSwipeHint").hidden = innerWidth > 500 || viewButtons.scrollWidth <= viewButtons.clientWidth + 2 || viewButtons.scrollLeft + viewButtons.clientWidth >= viewButtons.scrollWidth - 4; };
+viewButtons.addEventListener("scroll", updateViewSwipeHint, { passive: true });
+addEventListener("resize", updateViewSwipeHint);
+requestAnimationFrame(updateViewSwipeHint);
 $("status").textContent = COPY[lang].loading;
 // The robot's and the door's tap targets and one shared bubble float over the 3D view and follow them on screen.
 const robotHit = document.createElement("button");
@@ -418,6 +424,7 @@ start({ stage: $("stage"), onReady: (instance) => {
   $("recordView").hidden = false;
   $("swaps").hidden = false;
   renderCopy();
+  requestAnimationFrame(updateViewSwipeHint);
   room.setArtwork("cable-car", artChoice["cable-car"]);
   void room.setMood(mood);
 } }).catch((error) => {

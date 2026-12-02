@@ -34,6 +34,7 @@
     .status { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%); padding:9px 14px; border-radius:999px; background:#fffE; font-size:14px; }
     .immersive-enter,.immersive-exit { display:none; }
     .view-buttons { position:absolute; z-index:4; top:10px; left:10px; display:flex; flex-wrap:wrap; gap:8px; }
+    .view-swipe-hint { display:none; }
     .center-view, .plaque-view, .nook-view, .record-view { min-height:44px; padding:9px 14px; border:1px solid #fff9; border-radius:999px; background:#29352de8; color:#fff; font:700 14px system-ui,sans-serif; cursor:pointer; }
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:12px clamp(12px,2vw,28px) 0; }
     .moods { display:flex; flex-wrap:wrap; gap:8px; }
@@ -72,6 +73,7 @@
       .view-buttons { right:10px; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; scrollbar-width:none; touch-action:pan-x; }
       .view-buttons::-webkit-scrollbar { display:none; }
       .view-buttons button { flex:0 0 auto; white-space:nowrap; }
+      .view-swipe-hint:not([hidden]) { display:block; position:absolute; z-index:4; top:62px; right:12px; padding:4px 8px; border-radius:999px; background:#29352dce; color:#fff; font:600 11px system-ui,sans-serif; pointer-events:none; }
       .immersive-enter:not([hidden]) { display:block; position:absolute; z-index:5; right:10px; bottom:10px; background:#29352de8; border-color:#fff9; color:#fff; }
       .toolbar { margin:10px 8px 0; }
       .note { padding-top:10px; }
@@ -136,6 +138,7 @@
         <button class="nook-view" id="nookView" type="button" hidden></button>
         <button class="record-view" id="recordView" type="button" hidden></button>
       </div>
+      <span class="view-swipe-hint" id="viewSwipeHint" hidden></span>
       <button class="immersive-enter" id="immersiveEnter" type="button" hidden></button>
       <button class="immersive-exit" id="immersiveExit" type="button"></button>
       <div class="immersive-controls" id="immersiveControls"></div>
