@@ -387,6 +387,12 @@ function renderSimulator(t) {
         el.setAttribute("aria-selected", String(el.dataset.mode === currentModeId));
       });
       renderModePanel(COPY[currentLang]);
+      const panel = document.querySelector(".sim-panel");
+      if (panel) {
+        panel.classList.remove("is-switching");
+        void panel.offsetWidth;
+        panel.classList.add("is-switching");
+      }
     });
     tabsHost.appendChild(btn);
   });

@@ -165,6 +165,7 @@ export default function TradeDecisionWorkflow() {
         aria-labelledby={`trade-stage-${selected.id}`}
         className="mt-4 min-w-0 rounded-card border border-line bg-card px-3 py-4 md:px-4"
       >
+        <div key={selected.id} className="causal-panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-moss">{String(selected.order).padStart(2, "0")}</p>
@@ -302,6 +303,7 @@ export default function TradeDecisionWorkflow() {
           >
             {copy.resetAction}
           </button>
+        </div>
         </div>
       </div>
     </section>
