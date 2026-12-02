@@ -6,7 +6,7 @@ export const selectedWorksContent = {
   zh: {
     eyebrow: "精選作品集 · Selected Works",
     headline: "從 3D 空間、品牌官網、AI 情報工作流到高張力互動原型",
-    lead: "精選四個代表性專案，涵蓋即時 WebGL 商業展間、軟裝品牌官網、跨國 B2B 開發系統與網頁遊戲原型，展現技術實作與商業判斷的整合。",
+    lead: "精選四個代表性示範與創意實作，涵蓋 3D 空間展示、軟裝品牌頁、海外 B2B 買家篩選與互動原型，讓負責人一眼看清判斷邏輯與人機協作邊界。",
     hoverPreviewCta: "查看作品詳情",
     items: [
       {
@@ -14,10 +14,10 @@ export const selectedWorksContent = {
         index: "01",
         category: "3D Web Experience",
         title: "ROOMVERSE 3D 空間幻境",
-        subtitle: "Three.js 互動式 3D 商業展間，將高單價產品力轉譯為沉浸式品牌行銷與空間體驗",
+        subtitle: "3D 空間習作 · 讓買家在瀏覽器先感受空間與產品氛圍",
         description:
-          "以 Three.js 建構的即時 WebGL 空間展演平台，結合動態光影、材質細節與產品行銷敘事，讓買家無需安裝即可在瀏覽器中步入沉浸式品牌展間。",
-        tags: ["Three.js", "品牌空間行銷", "即時光影"],
+          "給需要展示質感與空間氛圍的負責人看：用即時光影與材質切換，把高單價軟裝與產品從規格表轉成可走進去的數位展間。插畫示意 · 人機協作，非實際販售商品。",
+        tags: ["插畫示意 · 人機協作", "品牌空間展示", "即時光影"],
         coverSrc: "/prototype/roomverse-3d/showcase-roomverse-3d-v5.webp?v=5",
         coverAlt: "ROOMVERSE 3D 互動空間展間實景截圖",
         visualTheme: "roomverse",
@@ -30,10 +30,10 @@ export const selectedWorksContent = {
         index: "02",
         category: "AI Commercial Workflow",
         title: "海外 B2B 潛在客戶開發系統",
-        subtitle: "Overseas Lead Discovery — AI 自動化跨國供應鏈與買家情報工作流",
+        subtitle: "海外客戶開發示範 · 在談條件前，先篩出值得接觸的買家",
         description:
-          "將 15 年國際業務開發判斷邏輯系統化，結合 AI 自動化情報蒐集、買家採購角色判讀與跨國供應鏈篩選，協助外銷團隊快速鎖定高契合度海外買家。",
-        tags: ["AI Workflow", "跨國供應鏈", "買家情報"],
+          "給準備拓銷海外的負責人看：把 15 年國際業務判斷拆成可檢查的步驟，從公開線索整理買家角色、市場契合與待補證據（範例流程：44 候選 → 20 短名單）。示範資料 · 成效未驗證，不自動發信。",
+        tags: ["示範資料 · 成效未驗證", "海外買家篩選", "人工把關"],
         coverSrc: "/images/portfolio/overseas-lead-discovery-cover.webp",
         coverAlt: "海外 B2B 潛在客戶開發系統跨國貿易與買家情報主視覺",
         visualTheme: "lead",
@@ -62,10 +62,10 @@ export const selectedWorksContent = {
         index: "04",
         category: "Interactive Game Prototype",
         title: "SIGNAL//RIFT",
-        subtitle: "結合節奏打擊與高速跑酷的網頁互動遊戲原型",
+        subtitle: "創意原型 · 測試人機協作在瀏覽器裡能做到的互動節奏",
         description:
-          "將音樂節拍判定與高速跑酷動態融為一體的瀏覽器遊戲原型，透過精準的輸入回饋、視覺節奏提示與高幀率渲染，驗證純網頁端的高張力互動體驗。",
-        tags: ["Web Game", "節奏打擊", "高速跑酷"],
+          "給想了解執行上限的負責人看：把音樂節拍判定與高速跑酷做進純網頁端，用來測試人機協作從規格、視覺到互動手感的快速落地能力。創意原型，非商業產品。",
+        tags: ["創意原型", "節奏互動", "瀏覽器實作"],
         coverSrc: "/images/portfolio/signal-rift-cover.webp",
         coverAlt: "SIGNAL//RIFT 節奏打擊與高速跑酷網頁遊戲主視覺",
         visualTheme: "signal",
@@ -78,7 +78,7 @@ export const selectedWorksContent = {
   en: {
     eyebrow: "Portfolio · Selected Works",
     headline: "From 3D Spaces and Brand Sites to AI Workflows and High-Tempo Prototypes",
-    lead: "Four selected works spanning a real-time WebGL showroom, a soft-furnishing brand site, automated B2B buyer intelligence, and an interactive web game prototype.",
+    lead: "Four selected demos and creative builds—spanning a 3D room study, a soft-furnishing site, a human-led B2B buyer-screening demo, and an interactive prototype—showing how commercial judgment and human-AI execution fit together.",
     hoverPreviewCta: "Preview Work",
     items: [
       {
@@ -86,10 +86,10 @@ export const selectedWorksContent = {
         index: "01",
         category: "3D Web Experience",
         title: "ROOMVERSE 3D Showroom",
-        subtitle: "Interactive Three.js 3D showroom turning high-value products into immersive brand storytelling",
+        subtitle: "3D spatial study · letting buyers feel the room before reading a spec sheet",
         description:
-          "A real-time WebGL spatial showcase built with Three.js, combining dynamic lighting, material detail, and brand-GTM storytelling right inside the browser.",
-        tags: ["Three.js", "Brand GTM", "Real-Time Lighting"],
+          "For decision-makers selling products where feel drives value: an interactive browser room that shifts light and materials so buyers can step into the setting first. Illustrated study · human-AI build; not a commercial catalog.",
+        tags: ["Illustrated · Human-AI", "Brand Showcase", "Real-Time Light"],
         coverSrc: "/prototype/roomverse-3d/showcase-roomverse-3d-v5.webp?v=5",
         coverAlt: "ROOMVERSE interactive 3D showroom preview",
         visualTheme: "roomverse",
@@ -102,10 +102,10 @@ export const selectedWorksContent = {
         index: "02",
         category: "AI Commercial Workflow",
         title: "Overseas Lead Discovery",
-        subtitle: "AI-automated cross-border supply chain & overseas buyer intelligence workflow",
+        subtitle: "Overseas buyer-screening demo · deciding who to approach before quoting",
         description:
-          "Turns 15 years of international sales judgment into an AI-assisted pipeline for supplier mapping, buyer-role qualification, and cross-border lead prioritization.",
-        tags: ["AI Workflow", "Supply Chain", "Buyer Intel"],
+          "For decision-makers opening overseas markets: turns 15 years of international sales judgment into a reviewable workflow for buyer roles, fit, and missing evidence (sample flow: 44 candidates → 20 shortlist). Demo data · outcomes not verified; no automated outreach.",
+        tags: ["Demo · Unverified", "Buyer Screening", "Human-Led"],
         coverSrc: "/images/portfolio/overseas-lead-discovery-cover.webp",
         coverAlt: "Overseas Lead Discovery global trade & buyer intelligence artwork",
         visualTheme: "lead",
@@ -134,10 +134,10 @@ export const selectedWorksContent = {
         index: "04",
         category: "Interactive Game Prototype",
         title: "SIGNAL//RIFT",
-        subtitle: "Web interactive game prototype fusing rhythm-action timing with high-speed parkour",
+        subtitle: "Creative prototype · testing interactive craft in a browser with AI",
         description:
-          "A browser-native game prototype pairing beat-synced action mechanics with high-speed parkour movement, responsive input feedback, and crisp visual cues.",
-        tags: ["Web Game", "Rhythm Action", "Parkour"],
+          "For decision-makers gauging hands-on execution speed: a browser rhythm-parkour build used to test how far human-AI collaboration can push timing, visuals, and responsive feel. Creative prototype; not a commercial product.",
+        tags: ["Creative Prototype", "Rhythm Action", "Browser Build"],
         coverSrc: "/images/portfolio/signal-rift-cover.webp",
         coverAlt: "SIGNAL//RIFT rhythm-parkour web game key art",
         visualTheme: "signal",
