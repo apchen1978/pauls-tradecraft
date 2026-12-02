@@ -975,7 +975,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const t = Math.pow(Math.max(1 - u * u, 0), .55) * Math.pow(Math.max(1 - v * v, 0), .55);
       const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .28); // 0 at the corners, 1 along the flats
       // The underside is flatter than the crown, so a pillow rests over an area instead of touching on a point.
-      const prof = side > 0 ? t : Math.min(1, t * 1.55); // a little rounded on the underside, not a flat board
+      const prof = side > 0 ? t : Math.min(1, t * 1.85); // a little rounded on the underside, not a flat board
       let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .16));
       const back = Math.max(0, -v);
       if (side > 0) y -= .007 * back * back * (1 - u * u); // a slight sag where the pillow leans on the headboard
@@ -1102,7 +1102,19 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const quilt = .0028 * Math.abs(Math.sin(Math.PI * 7 * u)) * Math.abs(Math.sin(Math.PI * 9 * v)) * inset * top;
         // a slightly fuller turn-down along the head edge of the painted sheet (low v)
         const turn = .01 * Math.exp(-Math.pow((v - .08) / .07, 2)) * inset * top;
-        pos.setY(i, y + fold + hemWave - quilt + turn);
+        let y2 = y + fold + hemWave - quilt + turn, z2 = pos.getZ(i);
+        // Paul 2026-12-03: the turned-back flap is a flat rectangle with square corners
+        // that stuck out past the near sleeping pillow like a plate. Lower the front lip,
+        // round the corners and pull them back so the fold tucks under the pillows.
+        if (y > .045 && v < .27) {
+          const lip = Math.max(0, Math.min(1, (v - .16) / .10)); // 0 mid-flap, 1 at the front edge
+          const side = Math.max(0, Math.min(1, (Math.abs(u - .5) - .32) / .18));
+          const round = Math.min(1, Math.hypot(lip * 1.05, side));
+          y2 -= Math.max(0, y2 - .042) * (.4 * lip + .55 * round * round);
+          y2 += .006 * Math.sin(u * Math.PI * 7 + .5) * lip * (1 - side); // a soft, uneven hem
+          z2 -= .04 * lip * (.45 + .55 * side); // pull the lip back, more at the corners
+        }
+        pos.setY(i, y2); pos.setZ(i, z2);
       }
       pos.needsUpdate = true; o.geometry.computeVertexNormals();
       for (let i = 0; i < uv.array.length; i++) uv.array[i] /= 1.7;
@@ -1141,10 +1153,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     throwMat.side = THREE.DoubleSide;
     part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
     part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
-  // Two sleeping pillows against the headboard, slightly different lofts, and a smaller accent pillow in front.
-  // Each one is pressed a few millimetres into the mattress (or the duvet fold, for the accent) so it reads as
-  // resting, not placed. The grey cushion is still gone (Paul: it looked fake); this accent uses the same sewn
-  // pillow shape, just smaller and at a casual angle. A mild tilt leans them on the headboard.
+  // Two sleeping pillows against the headboard, slightly different lofts, and a smaller accent pillow in front
+  // of the far sleeping pillow (clear of the near one). Each sleeping pillow is pressed a few millimetres into
+  // the mattress so it reads as resting, not placed; the accent sits on the duvet. The grey cushion is still
+  // gone (Paul: it looked fake); this accent uses the same sewn pillow shape, just smaller and at a casual angle.
   const pillowSeat = (h, embed) => BED.top + h / 2 - embed;
   const bedPillow = part(pillowGeo(.7, .185, .46, .036, 0), pillowMat, "bed-pillow", BED.x - .34, pillowSeat(.185, .008), north + .24);
   bedPillow.rotation.set(0, .05, .012);
@@ -1152,8 +1164,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const bedPillowB = part(pillowGeo(.68, .2, .44, .028, 1), pillowMatB, "bed-pillow-2", BED.x + .34, pillowSeat(.2, .008), north + .235);
   bedPillowB.rotation.set(0, -.08, -.02);
   pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#b8896a", roughness: 1 }));
-  const bedPillowC = part(pillowGeo(.5, .105, .24, .01, 2), pillowMatC, "bed-pillow-accent", BED.x + .1, pillowSeat(.105, .004) + .03, north + .58);
-  bedPillowC.rotation.set(-.06, .14, .02); // leans back onto the sleeping pair, sits on the turned-back duvet fold
+  // Paul 2026-12-03: the rust accent sat tight against the near sleeping pillow (their bounds overlapped).
+  // It now sits in front of the far pillow with a clear gap, on the duvet, not floating.
+  const bedPillowC = part(pillowGeo(.5, .105, .24, .01, 2), pillowMatC, "bed-pillow-accent", BED.x + .4, pillowSeat(.105, .004) + .044, north + .70);
+  bedPillowC.rotation.set(-.05, -.1, -.02);
   pillowPiping(bedPillowC, .5, .24, new THREE.MeshStandardMaterial({ color: "#d4cdc0", roughness: 1 }));
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
