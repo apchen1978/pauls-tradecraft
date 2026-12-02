@@ -41,7 +41,7 @@ export const COLLECTION = {
 
 export const PIECES = [
   {
-    id: "imagined-harbor", date: "2026-10-20", frame: "gilt", width: 1024, height: 683,
+    id: "imagined-harbor", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 683,
     image: "assets/imagined-harbor.webp", imageSmall: "assets/imagined-harbor-mobile.webp", thumbnail: "assets/imagined-harbor-thumb.webp",
     title: { zh: "想像的港口", en: "An Imagined Harbor" },
     alt: { zh: "古典帆船停在晨光中的港口，人與機器人一起整理岸邊貨物，高空有一輛小型飛行車。", en: "Classical sailing ships in a dawn harbour, with people and robots sorting cargo and a small flying vehicle high above." },
@@ -49,7 +49,7 @@ export const PIECES = [
     made: { zh: "Paul 定主題與方向，AI 繪製港口構圖，將人物與機器人一起畫進油畫質感的場景。", en: "Paul chose the theme and direction. AI painted the harbour composition, with people and robots together in an oil-painting setting." },
   },
   {
-    id: "modern-harbor", date: "2026-10-20", frame: "gilt", width: 1024, height: 683,
+    id: "modern-harbor", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 683,
     image: "assets/modern-harbor.webp", imageSmall: "assets/modern-harbor-mobile.webp", thumbnail: "assets/modern-harbor-thumb.webp",
     title: { zh: "晨光裡的港口", en: "A Harbour in Morning Light" },
     alt: { zh: "金色晨光照著現代貨櫃船與岸橋，岸邊的人和機器人協作搬貨，遠處有通用造型的飛行車。", en: "Golden dawn over modern container ships and a gantry crane, with people and robots handling cargo and a generic flying vehicle in the distance." },
@@ -57,7 +57,7 @@ export const PIECES = [
     made: { zh: "Paul 指定改用現代貨船與岸橋；AI 修整構圖與細節，沿用已完成的 ROOMVERSE 掛畫。", en: "Paul asked for modern cargo ships and a gantry crane. AI refined the composition and details; the gallery reuses the completed ROOMVERSE painting." },
   },
   {
-    id: "harbor-dusk", date: "2026-10-20", frame: "gilt", width: 1024, height: 576,
+    id: "harbor-dusk", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 576,
     image: "assets/harbor-dusk.webp", imageSmall: "assets/harbor-dusk-mobile.webp", thumbnail: "assets/harbor-dusk-thumb.webp",
     title: { zh: "黃昏的港口", en: "Harbour at Dusk" },
     alt: { zh: "黃昏的港口，一艘貨櫃船正駛離，岸邊燈籠亮著，遠處有一座燈塔。", en: "A dusk harbour, with a container ship departing, dock lanterns lit, and a distant lighthouse." },
@@ -65,7 +65,7 @@ export const PIECES = [
     made: { zh: "Paul 提議讓這幅與〈晨光裡的港口〉配成一對。AI 以〈晨光裡的港口〉為風格參考繪製這幅畫，再修整細節。", en: "Paul proposed pairing this painting with A Harbour in Morning Light. AI painted it with A Harbour in Morning Light as the style reference, then refined the details." },
   },
   {
-    id: "ai-lab-digital-room", date: "2026-10-21", frame: "plain", width: 1024, height: 576,
+    id: "ai-lab-digital-room", date: "2026-10-21", frame: "gilt-classic", width: 1024, height: 576,
     image: "assets/ai-lab-digital-room.webp", imageSmall: "assets/ai-lab-digital-room-mobile.webp", thumbnail: "assets/ai-lab-digital-room-thumb.webp",
     title: { zh: "當牆也有了風景", en: "When Walls Hold a View" },
     alt: { zh: "霧藍織紋壁布的客廳裡，四格窗各有不同風景；窗上方是薄型冷暖氣機，窗與花園門之間有顯示 23°C 的控制面板，機器人站在沙發旁。", en: "In a room with mist-blue fabric-backed wallcovering, each windowpane has a different view. A slim heating and cooling unit sits above the window, a 23°C control panel between window and garden door, and a robot beside the sofa." },
@@ -73,7 +73,7 @@ export const PIECES = [
     made: { zh: "Paul 保留四格窗，逐步指定家具、數位牆、細金屬門窗框、智能面板、薄型冷暖氣機與正面的霧藍織紋壁布。AI 逐版修整；整幅畫是概念插畫。", en: "Paul kept the four-window idea and directed the furnishings, digital walls, fine metal frames, smart panel, slim climate unit and mist-blue fabric-backed wallcovering. AI refined it version by version; this is a concept illustration." },
   },
   {
-    id: "ai-lab-open-horizon", date: "2026-10-21", frame: "plain", width: 1024, height: 576,
+    id: "ai-lab-open-horizon", date: "2026-10-21", frame: "gilt-classic", width: 1024, height: 576,
     image: "assets/ai-lab-open-horizon.webp", imageSmall: "assets/ai-lab-open-horizon-mobile.webp", thumbnail: "assets/ai-lab-open-horizon-thumb.webp",
     title: { zh: "門外，是更大的世界", en: "A Wider World Beyond the Door" },
     alt: { zh: "明亮工作空間的落地門向海灣與城市敞開。桌上有筆電與書，小機器人站在門邊。", en: "Large glass doors open from a bright workspace toward a bay and city. A laptop and books sit on the table, with a small robot by the doorway." },
@@ -81,7 +81,7 @@ export const PIECES = [
     made: { zh: "Paul 希望 AI Lab 的畫面更遼闊、帶一點可親近的未來感；AI 繪製開放的工作空間、海灣與小機器人。", en: "Paul asked for a wider, gently forward-looking AI Lab scene. AI painted the open workspace, bay and small robot." },
   },
   {
-    id: "roomverse-room01-concept", date: "2026-10-24", frame: "plain", width: 1122, height: 1402,
+    id: "roomverse-room01-concept", date: "2026-10-24", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/roomverse-room01-concept.webp?v=2", imageSmall: "assets/roomverse-room01-concept-mobile.webp?v=2", thumbnail: "assets/roomverse-room01-concept-thumb.webp?v=2",
     title: { zh: "ROOMVERSE 01・暖光客廳", en: "ROOMVERSE 01: Living Room in Warm Light" },
     alt: { zh: "午後陽光照進客廳，沙發上方掛著紅色列車穿越雨後山林的阿里山畫；小機器人站在條紋地毯旁，木牌文字清楚可見。", en: "Afternoon light fills the living room; above the sofa hangs an Alishan railway painting with a red train in wet woodland, while a small robot stands beside the striped rug and the wall plaque remains legible." },
@@ -89,7 +89,7 @@ export const PIECES = [
     made: { zh: "Paul 指出舊封面仍是山丘與太陽，也希望房間顯得寬敞些；AI 重畫阿里山掛畫並放寬封面視角，保留木牌。", en: "Paul noticed the old cover still showed hills and a sun and asked for more space. AI repainted the Alishan artwork and widened the cover view while keeping the plaque." },
   },
   {
-    id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "plain", width: 1122, height: 1402,
+    id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/roomverse-room02-brooklyn-concept.webp", imageSmall: "assets/roomverse-room02-brooklyn-concept-mobile.webp", thumbnail: "assets/roomverse-room02-brooklyn-concept-thumb.webp",
     title: { zh: "ROOMVERSE 02・Brooklyn Studio", en: "ROOMVERSE 02: Brooklyn Studio" },
     alt: { zh: "布魯克林風格的臥室與工作區，窗外是紅磚街屋、屋頂水塔與遠處大橋；床邊有城市掛畫，午後陽光落在橡木地板上。", en: "A Brooklyn-inspired bedroom and workspace overlooks brick rowhouses, a rooftop water tower and a distant bridge; city art hangs by the bed and afternoon light falls on the oak floor." },
@@ -97,7 +97,7 @@ export const PIECES = [
     made: { zh: "Paul 指定更鮮明的 Brooklyn 氣氛與畫家筆觸；AI 重畫城市窗景與室內細節。", en: "Paul asked for a stronger Brooklyn mood and painterly brushwork. AI reworked the city view and interior details." },
   },
   {
-    id: "roomverse-room03-bay-area-kitchen-concept", date: "2026-10-26", frame: "plain", width: 1122, height: 1402,
+    id: "roomverse-room03-bay-area-kitchen-concept", date: "2026-10-26", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/roomverse-room03-bay-area-kitchen-concept.webp", imageSmall: "assets/roomverse-room03-bay-area-kitchen-concept-mobile.webp", thumbnail: "assets/roomverse-room03-bay-area-kitchen-concept-thumb.webp",
     title: { zh: "ROOMVERSE 03・Bay Area Kitchen", en: "ROOMVERSE 03: Bay Area Kitchen" },
     alt: { zh: "灣區風格的開放廚房，落地窗外是庭院與遠山；室內有鼠尾草綠櫃體、橡木餐桌、窗邊圓背椅與琴葉榕，爐上放著赤陶紅鍋。", en: "A Bay Area-inspired open kitchen with a garden and distant hills beyond the glass doors; sage-green cabinetry, an oak dining table, a rounded lounge chair and fiddle-leaf fig sit inside, with a terracotta-red pot on the stove." },
@@ -105,7 +105,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區開放廚房的方向並選定 A-v3；AI 繪製並逐版修整，讓筆觸與 3D 房間方向相呼應。", en: "Paul set the Bay Area open-kitchen direction and selected A-v3. AI painted and refined the image through revisions, aligning its visual direction with the 3D room." },
   },
   {
-    id: "roomverse-room04-shanghai-slowly-concept", date: "2026-11-15", frame: "plain", width: 1122, height: 1402,
+    id: "roomverse-room04-shanghai-slowly-concept", date: "2026-11-15", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/roomverse-room04-shanghai-slowly-concept.webp?v=2", imageSmall: "assets/roomverse-room04-shanghai-slowly-concept-mobile.webp?v=2", thumbnail: "assets/roomverse-room04-shanghai-slowly-concept-thumb.webp?v=2",
     title: { zh: "ROOMVERSE 04・上海慢板", en: "ROOMVERSE 04: Shanghai, Slowly" },
     alt: { zh: "厚塗油畫質感的上海街角紅磚咖啡廳，梧桐樹影落在窗邊熱咖啡和曲木椅上；木吧台後方兩位白色機器人咖啡師正在遞杯，牆上是一塊寫有咖啡品名和價格的黑板。", en: "An impasto-painted red-brick café on a Shanghai corner, with plane-tree shadows over a steaming coffee cup and bentwood chairs; two white robot baristas share a cup behind the oak counter beneath a chalkboard menu." },
@@ -113,7 +113,7 @@ export const PIECES = [
     made: { zh: "Paul 指定上海紅磚咖啡廳與厚塗筆觸方向；AI 繪製三版構圖草稿，選定街角透窗版本，再以兩版局部精修聚焦窗邊熱咖啡與機器人的遞杯瞬間。", en: "Paul set the Shanghai red-brick café and impasto direction. AI created three composition drafts, selected the street-corner view, then refined it in two variants around a steaming window-side coffee and a quiet handoff between the baristas." },
   },
   {
-    id: "roomverse-room04-shanghai-slowly-interior-concept", date: "2026-11-15", frame: "plain", width: 1122, height: 1402,
+    id: "roomverse-room04-shanghai-slowly-interior-concept", date: "2026-11-15", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/roomverse-room04-shanghai-slowly-interior-concept.webp", imageSmall: "assets/roomverse-room04-shanghai-slowly-interior-concept-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-slowly-interior-concept-thumb.webp",
     title: { zh: "ROOMVERSE 04・上海慢板（店內）", en: "ROOMVERSE 04: Shanghai, Slowly (Inside)" },
     alt: { zh: "從上海紅磚咖啡廳店內望向梧桐街口：前景圓桌上的熱咖啡冒出一縷白煙，曲木椅旁的窗玻璃映著老電車，吧台後兩位白色機器人咖啡師正在遞杯，牆上是一塊咖啡價目黑板。", en: "A view from inside a Shanghai red-brick café toward a plane-tree street: steam rises from a coffee cup on the foreground round table, a vintage tram reflects in the window, and two white robot baristas pass a cup behind the oak counter beneath one chalkboard menu." },
@@ -121,7 +121,7 @@ export const PIECES = [
     made: { zh: "Paul 選定店內望向街口的草稿 B；AI 保留原構圖，局部精修咖啡亮點、機器人遞杯、電車倒影與鬆動的畫面邊角。", en: "Paul selected draft B, the view from inside toward the street. AI kept its composition and refined the coffee highlight, the baristas' handoff, the tram reflection and the looser painted edges." },
   },
   {
-    id: "room01-alishan-forest-train", date: "2026-11-25", frame: "plain", width: 1440, height: 960,
+    id: "room01-alishan-forest-train", date: "2026-11-25", frame: "pale-oak", width: 1440, height: 960,
     roomHref: "/prototype/roomverse-3d/?mood=rain&print=alishan-forest-train",
     image: "assets/room01-alishan-forest-train.webp", imageSmall: "assets/room01-alishan-forest-train-mobile.webp", thumbnail: "assets/room01-alishan-forest-train-thumb.webp",
     title: { zh: "阿里山・林中列車", en: "Alishan Forest Train" },
@@ -130,7 +130,7 @@ export const PIECES = [
     made: { zh: "Paul 選了林中版本。AI 參考阿里山林鐵的紅色柴油機關車，畫出雨後彎軌與山林。", en: "Paul chose the woodland version. AI used Alishan’s red diesel locomotives as a reference for the train on the rain-darkened curve." },
   },
   {
-    id: "room02-la-coast-collection", date: "2026-10-23", frame: "plain", width: 1200, height: 1600,
+    id: "room02-la-coast-collection", date: "2026-10-23", frame: "pale-oak", width: 1200, height: 1600,
     image: "assets/roomverse-room02-la-coast.webp", imageSmall: "assets/roomverse-room02-la-coast-mobile.webp", thumbnail: "assets/roomverse-room02-la-coast-thumb.webp",
     title: { zh: "南加州海岸，日落", en: "Southern California Coast at Sunset" },
     alt: { zh: "奶油色紙邊內，海岸公路沿棕櫚樹旁的海岸線延伸，夕陽落在海面與粉橘色天空之間。", en: "Within a cream paper border, a coastal road runs past palm trees along the shoreline as the sun sets over the water beneath a peach sky." },
@@ -138,7 +138,7 @@ export const PIECES = [
     made: { zh: "Paul 提出「適合美式公寓的城市畫」方向並選定這幅；Codex 使用內建 ImageGen 繪製，再按三聯畫規格加入紙邊並輸出 WebP。", en: "Paul set the direction—city art for an American apartment—and selected this image. Codex drew it with built-in ImageGen, then prepared the cream border and WebP for the triptych." },
   },
   {
-    id: "room01-corner-watercolour", date: "2026-10-25", frame: "plain", width: 1200, height: 900,
+    id: "room01-corner-watercolour", date: "2026-10-25", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/roomverse-room01-corner-watercolour.webp", imageSmall: "assets/roomverse-room01-corner-watercolour-mobile.webp", thumbnail: "assets/roomverse-room01-corner-watercolour-thumb.webp",
     title: { zh: "雨後的街角", en: "A Street Corner After the Rain" },
     alt: { zh: "水彩畫中的雨後街角：紅磚與米色石牆的轉角房子、紅色前門、黑色鐵欄杆、街樹與映著光的濕路面。", en: "A watercolour of a street corner after rain: a red-brick and cream-stone corner building, red front door, black iron railings, street tree and wet pavement reflecting the light." },
@@ -146,7 +146,7 @@ export const PIECES = [
     made: { zh: "Paul 提出安靜街角的方向，並選擇將這幅候選畫收進畫廊；Codex 繪製水彩原圖，再等比例輸出畫廊用 WebP。", en: "Paul set the direction for a quiet street corner and chose to place this candidate in the gallery. Codex painted the original watercolour, then prepared proportionally scaled WebP images for the gallery." },
   },
   {
-    id: "trade-street", date: "2026-10-20", frame: "gilt", width: 1024, height: 683,
+    id: "trade-street", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 683,
     image: "assets/trade-street.webp", imageSmall: "assets/trade-street-mobile.webp", thumbnail: "assets/trade-street-thumb.webp",
     title: { zh: "貿易街・向海的一天", en: "Trade Street: A Day Toward the Sea" },
     alt: { zh: "日光中的港口全景：左側工廠與貨車經道路接到右側裝船碼頭，遠處小船駛離，右下岸邊有文件小屋。", en: "A sunlit harbour panorama: a factory and trucks on the left connect by road to the loading quay on the right, a small ship departs in the distance, and a documents office sits on shore at the lower right." },
@@ -154,7 +154,7 @@ export const PIECES = [
     made: { zh: "沿用貿易街的港口設定，由 AI 畫成全景；Paul 保留構圖，再指定增加油彩筆觸與色層。", en: "AI painted a panorama of Trade Street’s existing harbour setting. Paul kept the composition and asked for more oil-paint brushwork and layered colour." },
   },
   {
-    id: "nightglow-together", date: "2026-10-17", frame: "plain", width: 1024, height: 683,
+    id: "nightglow-together", date: "2026-10-17", frame: "ebony-brass", width: 1024, height: 683,
     image: "assets/nightglow-together.webp", imageSmall: "assets/nightglow-together-mobile.webp", thumbnail: "assets/nightglow-together-thumb.webp",
     title: { zh: "照夜鎮・大家都在", en: "Together in Nightglow" },
     alt: { zh: "雪夜廣場上，兩位女王站在中央街燈下，白馬和隊友圍在身邊，MG 坐在腳前，攝影師從前景拍下相聚的一刻。", en: "Two queens stand beneath the central lamp in a snowy square, surrounded by a white horse and teammates, with MG at their feet and a photographer capturing the gathering from the foreground." },
@@ -162,7 +162,7 @@ export const PIECES = [
     made: { zh: "AI 參照既有角色畫成完整群像；Paul 調整攝影師的站位、隊友間距與中央細節。", en: "AI used the existing character designs to paint a complete group scene. Paul refined the photographer’s position, the spacing and the central details." },
   },
   {
-    id: "winter-lamplight", date: "2026-10-15", frame: "plain", width: 1122, height: 1402,
+    id: "winter-lamplight", date: "2026-10-15", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/winter-lamplight.webp", imageSmall: "assets/winter-lamplight-mobile.webp", thumbnail: "assets/winter-lamplight-thumb.webp",
     title: { zh: "街燈下的相遇", en: "A Meeting by Lamplight" },
     alt: { zh: "雪夜的街燈下，一位女子輕撫白馬，攝影者拍下這一刻，橘貓坐在冒熱氣的杯子旁。", en: "Under a street lamp on a snowy night, a woman greets a white horse as a photographer captures the moment and an orange cat sits beside a steaming cup." },
@@ -170,7 +170,7 @@ export const PIECES = [
     made: { zh: "Paul 選定並核可這幅冬夜場景；AI 參照既有角色造型繪成完整畫面。", en: "Paul selected and approved this winter scene. AI used the established character designs to paint it as one complete image." },
   },
   {
-    id: "clocktower-map", date: "2026-10-15", frame: "plain", width: 816, height: 1020,
+    id: "clocktower-map", date: "2026-10-15", frame: "walnut-gold", width: 816, height: 1020,
     image: "assets/clocktower-map.webp", imageSmall: "assets/clocktower-map-mobile.webp", thumbnail: "assets/clocktower-map-thumb.webp",
     title: { zh: "鐘樓下的地圖", en: "A Map Beneath the Clock Tower" },
     alt: { zh: "雪夜鐘樓下，隊友圍著長椅上的地圖，提燈照亮紙面，一條圍巾壓住被風吹動的圖角。", en: "Below a snowy clock tower, teammates gather around a map on a bench, a lantern lighting the paper and a scarf holding its corner against the breeze." },
@@ -178,7 +178,7 @@ export const PIECES = [
     made: { zh: "Paul 定下鐘樓看地圖的日常一幕；AI 參照角色造型，將動作與暖燈光線一起畫成完整場景。", en: "Paul set the everyday scene of studying a map by the clock tower. AI used the character designs to paint the gestures and warm lamplight as one scene." },
   },
   {
-    id: "warm-window", date: "2026-10-15", frame: "plain", width: 816, height: 1020,
+    id: "warm-window", date: "2026-10-15", frame: "walnut-gold", width: 816, height: 1020,
     image: "assets/warm-window.webp", imageSmall: "assets/warm-window-mobile.webp", thumbnail: "assets/warm-window-thumb.webp",
     title: { zh: "暖窗小屋的修補夜", en: "Mending by the Warm Window" },
     alt: { zh: "暖窗小屋裡，戴安娜修一串小燈，隊友扶梯、陪伴並遞來燈泡，窗外是安靜的雪夜。", en: "Inside a warm-windowed cottage, Diana repairs a string of lights while teammates steady the ladder, keep her company and hand her a bulb, with a quiet snowy night outside." },
@@ -186,7 +186,7 @@ export const PIECES = [
     made: { zh: "Paul 指定修燈、扶梯與遞燈泡的互動；AI 沿用既有角色，整幅繪製共同的透視與光線。", en: "Paul chose the actions of fixing lights, steadying a ladder and passing a bulb. AI used the existing characters to paint the scene with shared perspective and lighting." },
   },
   {
-    id: "stage-after-show", date: "2026-10-15", frame: "plain", width: 1122, height: 1402,
+    id: "stage-after-show", date: "2026-10-15", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/stage-after-show.webp", imageSmall: "assets/stage-after-show-mobile.webp", thumbnail: "assets/stage-after-show-thumb.webp",
     title: { zh: "散場以後", en: "After the Show" },
     alt: { zh: "露天舞台散場後，幾個人收拾折椅、掃去台階上的雪，舞台邊留著一杯冒熱氣的飲料。", en: "After an open-air show, a few people fold chairs and clear snow from the steps, with a steaming drink left at the edge of the stage." },
@@ -194,7 +194,7 @@ export const PIECES = [
     made: { zh: "Paul 選定散場後的日常一幕；AI 將收拾舞台的動作畫成同一個冬夜場景。", en: "Paul chose an everyday moment after a show. AI painted the crew tidying the stage as one winter scene." },
   },
   {
-    id: "bayarea-redwood-canopy", date: "2026-10-27", frame: "plain", width: 1200, height: 900,
+    id: "bayarea-redwood-canopy", date: "2026-10-27", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/bay-redwood-canopy.webp", imageSmall: "assets/bay-redwood-canopy-mobile.webp", thumbnail: "assets/bay-redwood-canopy-thumb.webp",
     title: { zh: "仰望紅木林", en: "Looking Up into the Redwoods" },
     alt: { zh: "由下往上仰望的紅木林，高大的赤褐色樹幹向上延伸，陽光穿過樹冠，前景有蕨類。", en: "A view looking up into a redwood grove, with tall reddish trunks rising toward a sunlit canopy and ferns in the foreground." },
@@ -202,7 +202,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區經典景色的方向，這幅原本是 Room 03 牆畫的候選；AI 繪製仰視構圖，最後沒有掛上牆，改放在這裡。", en: "Paul set the direction of classic Bay Area scenery, and this began as a Room 03 wall-art candidate. AI painted the upward-looking view; it was not hung in the room, so it lives here." },
   },
   {
-    id: "bayarea-foggy-harbor", date: "2026-10-27", frame: "plain", width: 1200, height: 900,
+    id: "bayarea-foggy-harbor", date: "2026-10-27", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/bay-foggy-harbor.webp", imageSmall: "assets/bay-foggy-harbor-mobile.webp", thumbnail: "assets/bay-foggy-harbor-thumb.webp",
     title: { zh: "晨霧小港", en: "A Small Harbour in Morning Fog" },
     alt: { zh: "晨霧繞著丘陵的小海灣，木棧橋連著一間小木屋，兩艘帆船與一艘小艇停在平靜的水面，朝陽把水面染成金色。", en: "A small bay with fog wrapped around the hills, a wooden pier leading to a little cabin, two sailboats and a rowboat on calm water, and the rising sun turning the surface gold." },
@@ -210,7 +210,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區經典景色的方向，這幅原本是 Room 03 牆畫的候選；AI 繪製晨霧海灣，最後沒有掛上牆，改放在這裡。", en: "Paul set the direction of classic Bay Area scenery, and this began as a Room 03 wall-art candidate. AI painted the foggy bay; it was not hung in the room, so it lives here." },
   },
   {
-    id: "bayarea-golden-oaks", date: "2026-10-27", frame: "plain", width: 1200, height: 900,
+    id: "bayarea-golden-oaks", date: "2026-10-27", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/california-golden-oaks.webp", imageSmall: "assets/california-golden-oaks-mobile.webp", thumbnail: "assets/california-golden-oaks-thumb.webp",
     title: { zh: "金黃山丘與橡樹", en: "Golden Hills and Oaks" },
     alt: { zh: "金黃色草坡與起伏的丘陵，一棵老橡樹立在左側，一條小徑沿坡面蜿蜒，遠方有淡藍色山脈。", en: "Golden grassy slopes and rolling hills, an old oak on the left, a path winding down the hillside and pale blue mountains in the distance." },
@@ -218,7 +218,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區經典景色的方向，這幅原本是 Room 03 牆畫的候選；AI 繪製金黃丘陵與橡樹，最後沒有掛上牆，改放在這裡。", en: "Paul set the direction of classic Bay Area scenery, and this began as a Room 03 wall-art candidate. AI painted the golden hills and oaks; it was not hung in the room, so it lives here." },
   },
   {
-    id: "room02-city-new-york", date: "2026-11-21", frame: "plain", width: 1200, height: 1600,
+    id: "room02-city-new-york", date: "2026-11-21", frame: "pale-oak", width: 1200, height: 1600,
     image: "assets/roomverse-room02-city-new-york.webp", imageSmall: "assets/roomverse-room02-city-new-york-mobile.webp", thumbnail: "assets/roomverse-room02-city-new-york-thumb.webp",
     title: { zh: "紐約・窗外的城市", en: "New York, Out the Window" },
     alt: { zh: "一幅直式的紐約城市海報：高樓、橋與傍晚的光。", en: "A portrait New York city poster: towers, a bridge and evening light." },
@@ -226,7 +226,7 @@ export const PIECES = [
     made: { zh: "Paul 定下「一面牆三座城市」的方向，AI 繪製畫面，再掛進 Room 02；這裡是同一幅的畫廊版。", en: "Paul set the three-cities-on-one-wall direction and AI painted the picture, which hangs in Room 02. This is the gallery copy of the same piece." },
   },
   {
-    id: "room02-city-san-francisco", date: "2026-11-21", frame: "plain", width: 1200, height: 1600,
+    id: "room02-city-san-francisco", date: "2026-11-21", frame: "pale-oak", width: 1200, height: 1600,
     image: "assets/roomverse-room02-city-san-francisco.webp", imageSmall: "assets/roomverse-room02-city-san-francisco-mobile.webp", thumbnail: "assets/roomverse-room02-city-san-francisco-thumb.webp",
     title: { zh: "舊金山・霧與紅橋", en: "San Francisco, Fog and Red Bridge" },
     alt: { zh: "一幅直式的舊金山城市海報：霧、山坡街道與紅色吊橋。", en: "A portrait San Francisco poster: fog, hillside streets and a red suspension bridge." },
@@ -234,7 +234,7 @@ export const PIECES = [
     made: { zh: "Paul 要一面牆三座城市；AI 繪製舊金山這一幅，放進 Room 02 後再複製到畫廊。", en: "Paul asked for three cities on one wall. AI painted this San Francisco piece for Room 02, and it was then copied into the gallery." },
   },
   {
-    id: "room02-city-brooklyn", date: "2026-11-21", frame: "plain", width: 1200, height: 1600,
+    id: "room02-city-brooklyn", date: "2026-11-21", frame: "pale-oak", width: 1200, height: 1600,
     image: "assets/roomverse-room02-city-brooklyn.webp", imageSmall: "assets/roomverse-room02-city-brooklyn-mobile.webp", thumbnail: "assets/roomverse-room02-city-brooklyn-thumb.webp",
     title: { zh: "布魯克林・磚牆與天際線", en: "Brooklyn, Brick and Skyline" },
     alt: { zh: "一幅直式的布魯克林城市海報：暖色磚牆、水塔與遠方天際線。", en: "A portrait Brooklyn poster: warm brick, a water tower and a distant skyline." },
@@ -242,7 +242,7 @@ export const PIECES = [
     made: { zh: "Paul 定下三城方向，AI 繪製布魯克林這幅；掛在 Room 02，也複製一份放在這裡。", en: "Paul set the three-city direction and AI painted this Brooklyn piece. It hangs in Room 02 and a copy lives here." },
   },
   {
-    id: "room03-bay-cable-car", date: "2026-11-21", frame: "plain", width: 800, height: 616,
+    id: "room03-bay-cable-car", date: "2026-11-21", frame: "pale-oak", width: 800, height: 616,
     image: "assets/roomverse-room03-bay-cable-car.webp", imageSmall: "assets/roomverse-room03-bay-cable-car-mobile.webp", thumbnail: "assets/roomverse-room03-bay-cable-car-thumb.webp",
     title: { zh: "灣區・纜車與坡道", en: "Bay Area, Cable Car on the Hill" },
     alt: { zh: "一輛復古纜車爬上坡道，遠方是海灣與薄霧。", en: "A vintage cable car climbing a hill, with the bay and a thin haze behind it." },
@@ -250,7 +250,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區經典景色；AI 繪製纜車這幅，掛進 Room 03，再複製到畫廊。", en: "Paul set the direction of classic Bay Area scenery. AI painted this cable car piece for Room 03, and it was copied into the gallery." },
   },
   {
-    id: "room03-ferry-building", date: "2026-11-21", frame: "plain", width: 1200, height: 900,
+    id: "room03-ferry-building", date: "2026-11-21", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/roomverse-room03-ferry-building.webp", imageSmall: "assets/roomverse-room03-ferry-building-mobile.webp", thumbnail: "assets/roomverse-room03-ferry-building-thumb.webp",
     title: { zh: "灣區・渡輪大樓的早晨", en: "Bay Area, Ferry Building Morning" },
     alt: { zh: "清晨的海濱鐘塔建築與水面，天空帶一點粉色。", en: "A waterfront clock-tower building at dawn, with water and a faintly pink sky." },
@@ -258,7 +258,7 @@ export const PIECES = [
     made: { zh: "Paul 要灣區經典景色；AI 繪製這幅，掛在 Room 03，也複製一份放在畫廊。", en: "Paul asked for classic Bay Area scenery. AI painted this piece, which hangs in Room 03 and has a copy here." },
   },
   {
-    id: "room03-marin-hills", date: "2026-11-21", frame: "plain", width: 1200, height: 900,
+    id: "room03-marin-hills", date: "2026-11-21", frame: "pale-oak", width: 1200, height: 900,
     image: "assets/roomverse-room03-marin-hills.webp", imageSmall: "assets/roomverse-room03-marin-hills-mobile.webp", thumbnail: "assets/roomverse-room03-marin-hills-thumb.webp",
     title: { zh: "灣區・馬林的丘陵", en: "Bay Area, Marin Hills" },
     alt: { zh: "起伏的綠色丘陵與海灣，上方是柔和的天光。", en: "Rolling green hills above the bay under soft sky light." },
@@ -266,7 +266,7 @@ export const PIECES = [
     made: { zh: "Paul 指定灣區景色；AI 繪製這幅丘陵，掛進 Room 03，再複製到畫廊。", en: "Paul set the Bay Area direction. AI painted these hills for Room 03, and they were copied into the gallery." },
   },
   {
-    id: "room02-sports-basketball", date: "2026-11-21", frame: "plain", width: 720, height: 1020,
+    id: "room02-sports-basketball", date: "2026-11-21", frame: "poster-black", width: 720, height: 1020,
     image: "assets/roomverse-room02-sports-basketball.webp", imageSmall: "assets/roomverse-room02-sports-basketball-mobile.webp", thumbnail: "assets/roomverse-room02-sports-basketball-thumb.webp",
     title: { zh: "夜色裡的扣籃", en: "Slam Dunk at Dusk" },
     alt: { zh: "一名球員在暮色的城市天際線前騰空扣籃，籃框在畫面右上。", en: "A player leaps for a dunk against a dusk city skyline, the hoop at upper right." },
@@ -274,7 +274,7 @@ export const PIECES = [
     made: { zh: "Paul 想讓臥室牆上有運動的活力；AI 繪製這張，掛進 Room 02 後再複製到畫廊。", en: "Paul wanted some sporting energy on the bedroom wall. AI painted this piece for Room 02, and it was copied into the gallery." },
   },
   {
-    id: "room02-sports-football", date: "2026-11-21", frame: "plain", width: 720, height: 1020,
+    id: "room02-sports-football", date: "2026-11-21", frame: "poster-black", width: 720, height: 1020,
     image: "assets/roomverse-room02-sports-football.webp", imageSmall: "assets/roomverse-room02-sports-football-mobile.webp", thumbnail: "assets/roomverse-room02-sports-football-thumb.webp",
     title: { zh: "黃昏的草地射門", en: "Evening Strike on the Pitch" },
     alt: { zh: "一名球員在落日下的草地球場起腳射門，遠處是山。", en: "A player strikes the ball on a grass pitch at sunset, mountains behind." },
@@ -282,7 +282,7 @@ export const PIECES = [
     made: { zh: "Paul 指定足球這個題材；AI 繪製畫面，掛進 Room 02，也放一份在這裡。", en: "Paul chose football as the subject. AI painted it for Room 02, and a copy lives here." },
   },
   {
-    id: "room02-sports-running", date: "2026-11-21", frame: "plain", width: 720, height: 1020,
+    id: "room02-sports-running", date: "2026-11-21", frame: "poster-black", width: 720, height: 1020,
     image: "assets/roomverse-room02-sports-running.webp", imageSmall: "assets/roomverse-room02-sports-running-mobile.webp", thumbnail: "assets/roomverse-room02-sports-running-thumb.webp",
     title: { zh: "日落跑道", en: "Sunset Track" },
     alt: { zh: "一名跑者沿著橘紅色跑道朝落日跑去，兩旁是草地與遠山。", en: "A runner heads toward the sunset along an orange-red track, grass and hills on both sides." },
@@ -290,7 +290,7 @@ export const PIECES = [
     made: { zh: "Paul 想要跑步的海報；AI 繪製這張日落跑道，掛進 Room 02，再複製到畫廊。", en: "Paul asked for a running poster. AI painted this sunset track for Room 02, and it was copied into the gallery." },
   },
   {
-    id: "room04-shanghai-bund-dawn", date: "2026-11-21", frame: "plain", width: 1020, height: 816,
+    id: "room04-shanghai-bund-dawn", date: "2026-11-21", frame: "ebony-brass", width: 1020, height: 816,
     image: "assets/roomverse-room04-shanghai-bund-dawn.webp", imageSmall: "assets/roomverse-room04-shanghai-bund-dawn-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-bund-dawn-thumb.webp",
     title: { zh: "黎明的外灘", en: "Bund at Dawn" },
     alt: { zh: "粉橘色的黎明天空下，江面平靜，對岸是上海的天際線。", en: "A calm river under a pink-orange dawn sky, the Shanghai skyline on the far bank." },
@@ -298,7 +298,7 @@ export const PIECES = [
     made: { zh: "Paul 要一間上海咖啡廳；AI 繪製這幅黎明江景，掛在 Room 04，也複製到畫廊。", en: "Paul asked for a Shanghai café. AI painted this dawn river view, which hangs in Room 04 and has a copy here." },
   },
   {
-    id: "room04-shanghai-ferry-night", date: "2026-11-21", frame: "plain", width: 1020, height: 816,
+    id: "room04-shanghai-ferry-night", date: "2026-11-21", frame: "ebony-brass", width: 1020, height: 816,
     image: "assets/roomverse-room04-shanghai-ferry-night.webp", imageSmall: "assets/roomverse-room04-shanghai-ferry-night-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-ferry-night-thumb.webp",
     title: { zh: "夜渡江面", en: "Night Ferry on the River" },
     alt: { zh: "夜色中的渡輪亮著燈，滿月高掛，遠處是閃爍的天際線。", en: "A lit ferry on the night river, a full moon above and a glittering skyline beyond." },
@@ -306,7 +306,7 @@ export const PIECES = [
     made: { zh: "Paul 定下上海的氣味；AI 繪製這幅夜渡，掛在 Room 04，再複製一份放這裡。", en: "Paul set the Shanghai mood. AI painted this night ferry for Room 04, and a copy lives here." },
   },
   {
-    id: "room04-shanghai-shikumen-door", date: "2026-11-21", frame: "plain", width: 816, height: 1020,
+    id: "room04-shanghai-shikumen-door", date: "2026-11-21", frame: "ebony-brass", width: 816, height: 1020,
     image: "assets/roomverse-room04-shanghai-shikumen-door.webp", imageSmall: "assets/roomverse-room04-shanghai-shikumen-door-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-shikumen-door-thumb.webp",
     title: { zh: "石庫門的深色門", en: "A Dark Shikumen Door" },
     alt: { zh: "一扇有石框與銅門環的深色門，旁邊有一盆小植物與紅磚牆。", en: "A dark door with a stone frame and brass ring handles, a small plant and red brick beside it." },
@@ -314,7 +314,7 @@ export const PIECES = [
     made: { zh: "Paul 想要老上海的細節；AI 繪製這扇門，掛在 Room 04，也放一份在畫廊。", en: "Paul wanted old-Shanghai detail. AI painted this door for Room 04, and a copy lives here." },
   },
   {
-    id: "roomtv-room01-canal-night", date: "2026-11-22", frame: "plain", width: 1024, height: 428,
+    id: "roomtv-room01-canal-night", date: "2026-11-22", frame: "bezel-dark", width: 1024, height: 428,
     image: "assets/roomverse-roomtv-room01-canal-night.webp", imageSmall: "assets/roomverse-roomtv-room01-canal-night-mobile.webp", thumbnail: "assets/roomverse-roomtv-room01-canal-night-thumb.webp",
     title: { zh: "雨後運河的夜", en: "Canal at Night, After Rain" },
     alt: { zh: "雨後的河岸石板路映著暖黃路燈，一座拱橋橫過藍色的運河，遠處有教堂尖塔。", en: "A lamplit canal-side street after rain, amber lights on the wet stones, an arched bridge over blue water and a church spire beyond." },
@@ -322,7 +322,7 @@ export const PIECES = [
     made: { zh: "Paul 想讓客廳的電視牆有一幅能讓人停下來的夜景；AI 繪製這幅雨夜運河，放進電視裡，這裡是同一幅的畫廊版。", en: "Paul wanted the living-room TV wall to hold a picture worth pausing for. AI painted this rainy canal night for the screen, and this is the gallery copy." },
   },
   {
-    id: "roomtv-room04-rain-street", date: "2026-11-22", frame: "plain", width: 1024, height: 472,
+    id: "roomtv-room04-rain-street", date: "2026-11-22", frame: "bezel-dark", width: 1024, height: 472,
     image: "assets/roomverse-roomtv-room04-rain-street.webp", imageSmall: "assets/roomverse-roomtv-room04-rain-street-mobile.webp", thumbnail: "assets/roomverse-roomtv-room04-rain-street-thumb.webp",
     title: { zh: "梧桐街的雨夜", en: "Rainy Plane-Tree Street" },
     alt: { zh: "雨夜裡的林蔭街道，濕亮的路面反著燈光，遠處有人撐著一把傘走過。", en: "A tree-lined street on a rainy night, the wet road mirroring lamplight, a lone figure with an umbrella in the distance." },
@@ -330,7 +330,7 @@ export const PIECES = [
     made: { zh: "Paul 要追劇夜的電視有上海雨夜的感覺；AI 繪製這幅梧桐街，放進 Room 04 的電視，也放一份在畫廊。", en: "Paul wanted a rainy Shanghai night on the café TV for series night. AI painted this tree-lined street for Room 04, and a copy lives here." },
   },
   {
-    id: "roomtv-room04-rooftop", date: "2026-11-22", frame: "plain", width: 1024, height: 472,
+    id: "roomtv-room04-rooftop", date: "2026-11-22", frame: "bezel-dark", width: 1024, height: 472,
     image: "assets/roomverse-roomtv-room04-rooftop.webp", imageSmall: "assets/roomverse-roomtv-room04-rooftop-mobile.webp", thumbnail: "assets/roomverse-roomtv-room04-rooftop-thumb.webp",
     title: { zh: "屋頂上看天際線", en: "Skyline from the Rooftop" },
     alt: { zh: "黃昏的屋頂上，有人坐在矮牆邊，對岸是閃著燈的城市天際線與一座塔。", en: "At dusk, someone sits on a low rooftop wall facing a glittering skyline and a tall tower across the water." },
@@ -338,7 +338,7 @@ export const PIECES = [
     made: { zh: "Paul 想要屋頂與天際線的一幕；AI 繪製這幅，放進 Room 04 的電視，也複製到畫廊。", en: "Paul asked for a rooftop-and-skyline scene. AI painted it for the Room 04 TV, and it was copied into the gallery." },
   },
   {
-    id: "roomtv-room04-window-lamp", date: "2026-11-22", frame: "plain", width: 1024, height: 472,
+    id: "roomtv-room04-window-lamp", date: "2026-11-22", frame: "bezel-dark", width: 1024, height: 472,
     image: "assets/roomverse-roomtv-room04-window-lamp.webp", imageSmall: "assets/roomverse-roomtv-room04-window-lamp-mobile.webp", thumbnail: "assets/roomverse-roomtv-room04-window-lamp-thumb.webp",
     title: { zh: "雨夜窗裡的燈", en: "Lamp in a Rainy Window" },
     alt: { zh: "雨夜裡，一扇窗後亮著一盞桌燈，窗簾和書架被照得暖暖的。", en: "On a rainy night, a desk lamp glows behind a window, warming the curtain and the bookshelf." },
@@ -346,7 +346,7 @@ export const PIECES = [
     made: { zh: "Paul 想要一幅安靜的雨夜；AI 繪製這扇亮燈的窗，放進 Room 04 的電視，也放一份在這裡。", en: "Paul wanted a quiet rainy night. AI painted this lit window for the Room 04 TV, and a copy lives here." },
   },
   {
-    id: "roomtv-room03-city-night", date: "2026-11-22", frame: "plain", width: 640, height: 360,
+    id: "roomtv-room03-city-night", date: "2026-11-22", frame: "bezel-dark", width: 640, height: 360,
     image: "assets/roomverse-roomtv-room03-city-night.webp", imageSmall: "assets/roomverse-roomtv-room03-city-night-mobile.webp", thumbnail: "assets/roomverse-roomtv-room03-city-night-thumb.webp",
     title: { zh: "紫藍色的夜城", en: "Violet City at Night" },
     alt: { zh: "河岸欄杆旁有兩個人影，對岸高樓閃著紫藍色的光，水面倒映著燈。", en: "Two figures beside a riverside railing, violet-blue towers across the water and lights reflected below." },
@@ -354,7 +354,7 @@ export const PIECES = [
     made: { zh: "Paul 要追劇夜有電影感；AI 繪製這幅夜城，放進 Room 03 的電視，也複製到畫廊。", en: "Paul wanted movie night to feel cinematic. AI painted this night city for the Room 03 TV, and it was copied into the gallery." },
   },
   {
-    id: "roomtv-room03-parade", date: "2026-11-22", frame: "plain", width: 640, height: 360,
+    id: "roomtv-room03-parade", date: "2026-11-22", frame: "bezel-dark", width: 640, height: 360,
     image: "assets/roomverse-roomtv-room03-parade.webp", imageSmall: "assets/roomverse-roomtv-room03-parade-mobile.webp", thumbnail: "assets/roomverse-roomtv-room03-parade-thumb.webp",
     title: { zh: "秋日的遊行", en: "Autumn Parade" },
     alt: { zh: "金黃的樹與一條擠滿人群的大街，彩色氣球飄在空中，遠處是海灣與橋。", en: "Golden trees over a crowded avenue, coloured balloons in the air and a bay and bridge in the distance." },
@@ -362,7 +362,7 @@ export const PIECES = [
     made: { zh: "Paul 想讓感恩節的電視有遊行的熱鬧；AI 繪製這幅秋日大街，放進 Room 03 的電視，這裡是畫廊版。", en: "Paul wanted Thanksgiving on the TV to feel like a parade. AI painted this autumn avenue for the Room 03 TV, and this is the gallery copy." },
   },
   {
-    id: "room01-amber-fig", date: "2026-11-25", frame: "plain", width: 1120, height: 1400,
+    id: "room01-amber-fig", date: "2026-11-25", frame: "pale-oak", width: 1120, height: 1400,
     image: "assets/room01-amber-fig.webp", imageSmall: "assets/room01-amber-fig-mobile.webp", thumbnail: "assets/room01-amber-fig-thumb.webp",
     title: { zh: "夕光裡的無花果", en: "Figs in Amber Light" },
     alt: { zh: "夕光照著陶壺、無花果葉和桌上的藍布。", en: "Late sun on an earthenware jug, fig leaves and blue linen." },
@@ -370,7 +370,7 @@ export const PIECES = [
     made: { zh: "AI 繪製這幅畫。以陶壺與枝葉做大色塊，讓畫掛遠了仍看得清。", en: "AI painted this piece. Broad shapes make the jug and leaves readable from across the room." },
   },
   {
-    id: "room02-blue-hour", date: "2026-11-25", frame: "plain", width: 1440, height: 810,
+    id: "room02-blue-hour", date: "2026-11-25", frame: "pale-oak", width: 1440, height: 810,
     image: "assets/room02-blue-hour.webp", imageSmall: "assets/room02-blue-hour-mobile.webp", thumbnail: "assets/room02-blue-hour-thumb.webp",
     title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },
     alt: { zh: "暮色中的紅磚屋頂、逃生梯、月牙和一扇暖色窗。", en: "Brick rooftops, a fire escape, a crescent and a warm window at dusk." },
@@ -378,7 +378,7 @@ export const PIECES = [
     made: { zh: "AI 繪製這幅畫。畫廊保留橫幅，房間取暖窗和逃生梯配合直式畫框。", en: "AI painted this piece. The gallery shows the panorama. The portrait crop in the room keeps the warm window and fire escape." },
   },
   {
-    id: "room03-lemons", date: "2026-11-25", frame: "plain", width: 1280, height: 960,
+    id: "room03-lemons", date: "2026-11-25", frame: "pale-oak", width: 1280, height: 960,
     image: "assets/room03-lemons.webp", imageSmall: "assets/room03-lemons-mobile.webp", thumbnail: "assets/room03-lemons-thumb.webp",
     title: { zh: "藍盤上的檸檬", en: "Lemons on a Blue Plate" },
     alt: { zh: "鈷藍盤上有三顆檸檬和幾片葉子，旁邊是條紋布巾。", en: "Three lemons and loose leaves on a cobalt plate beside a striped tea towel." },
@@ -386,7 +386,7 @@ export const PIECES = [
     made: { zh: "AI 繪製這幅畫。以鈷藍襯明黃，並保留厚塗筆觸。", en: "AI painted this piece. Cobalt sets off the yellow fruit, with thick strokes left visible." },
   },
   {
-    id: "room04-rain-lane", date: "2026-11-25", frame: "plain", width: 1280, height: 960,
+    id: "room04-rain-lane", date: "2026-11-25", frame: "ebony-brass", width: 1280, height: 960,
     roomHref: "/prototype/roomverse-3d/cafe/?gallery=c",
     image: "assets/room04-rain-lane-v2.webp", imageSmall: "assets/room04-rain-lane-v2-mobile.webp", thumbnail: "assets/room04-rain-lane-v2-thumb.webp",
     title: { zh: "雨後弄堂", en: "Lane After the Rain" },
@@ -395,7 +395,7 @@ export const PIECES = [
     made: { zh: "AI 參考愚園路的梧桐與紅磚老屋，畫出一間有玻璃店面和電子點單螢幕的當代咖啡館。", en: "AI used Yuyuan Road’s plane trees and brick houses as references and painted a contemporary café with a glass front and digital ordering screen." },
   },
   {
-    id: "room01-taipei-xiangshan", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    id: "room01-taipei-xiangshan", date: "2026-11-30", frame: "pale-oak", width: 1440, height: 960,
     roomHref: "/prototype/roomverse-3d/?print=taipei-xiangshan",
     image: "assets/room01-taipei-xiangshan.webp", imageSmall: "assets/room01-taipei-xiangshan-mobile.webp", thumbnail: "assets/room01-taipei-xiangshan-thumb.webp",
     title: { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
@@ -404,7 +404,7 @@ export const PIECES = [
     made: { zh: "Paul 提出象山俯瞰台北 101；AI 繪製原創油彩與水粉質感的城市夜景。", en: "Paul proposed a view of Taipei 101 from Xiangshan; AI painted an original city scene in oil and gouache textures." },
   },
   {
-    id: "room04-shanghai-river-evening", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    id: "room04-shanghai-river-evening", date: "2026-11-30", frame: "ebony-brass", width: 1440, height: 960,
     roomHref: "/prototype/roomverse-3d/cafe/?gallery=d",
     image: "assets/room04-shanghai-river-evening.webp", imageSmall: "assets/room04-shanghai-river-evening-mobile.webp", thumbnail: "assets/room04-shanghai-river-evening-thumb.webp",
     title: { zh: "黃浦江傍晚", en: "Huangpu at Dusk" },
@@ -413,7 +413,7 @@ export const PIECES = [
     made: { zh: "Paul 希望 Room 04 再有一幅上海畫作；AI 繪製原創黃浦江傍晚場景。", en: "Paul asked for another Shanghai work in Room 04; AI painted an original dusk view of the Huangpu." },
   },
   {
-    id: "room03-golden-gate-mist", date: "2026-11-30", frame: "plain", width: 1440, height: 960,
+    id: "room03-golden-gate-mist", date: "2026-11-30", frame: "pale-oak", width: 1440, height: 960,
     roomHref: "/prototype/roomverse-3d/kitchen/",
     image: "assets/room03-golden-gate-mist.webp", imageSmall: "assets/room03-golden-gate-mist-mobile.webp", thumbnail: "assets/room03-golden-gate-mist-thumb.webp",
     title: { zh: "晨霧中的金門大橋", en: "Golden Gate at Dawn" },
@@ -422,6 +422,9 @@ export const PIECES = [
     made: { zh: "AI 為 Room 03 繪製原創灣區晨霧景色，並輸出畫廊與房間版本。", en: "AI painted an original Bay Area morning fog scene and prepared gallery and room versions." },
   },
 ];
+
+// Frame styles drawn as 9-slice SVGs in frames/; each painting names one in `frame`.
+export const FRAMES = ["gilt-classic", "walnut-gold", "ebony-brass", "pale-oak", "poster-black", "bezel-dark"];
 
 export function validatePieces(pieces) {
   if (!Array.isArray(pieces) || !pieces.length) throw new Error("An exhibition needs paintings.");
@@ -437,6 +440,6 @@ export function validatePieces(pieces) {
     for (const field of ["image", "imageSmall", "thumbnail"]) {
       if (!/^assets\/[a-z0-9-]+\.webp(?:\?v=\d+)?$/.test(piece[field])) throw new Error(`${piece.id}: invalid ${field}`);
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(piece.date) || !["gilt", "plain"].includes(piece.frame) || !(piece.width > 0 && piece.height > 0)) throw new Error(`${piece.id}: invalid painting metadata`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(piece.date) || !FRAMES.includes(piece.frame) || !(piece.width > 0 && piece.height > 0)) throw new Error(`${piece.id}: invalid painting metadata`);
   }
 }
