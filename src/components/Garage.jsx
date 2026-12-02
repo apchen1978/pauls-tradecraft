@@ -8,14 +8,18 @@ import { withDemoLang } from "../demoLinks.js";
 // wide card, sit under one toggle. Palette stays inside the site
 // tokens (bone / white / soft, ink borders). The highlighter band and the headline mark use
 // the coral "pop" accent; the "featured" and "latest" badges stay gold.
-const TILT = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]"];
-const FILL = ["bg-white", "bg-paper", "bg-white"];
+const TILT = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]", "rotate-[1.1deg]", "-rotate-[0.9deg]", "rotate-[0.4deg]"];
+const FILL = ["bg-white", "bg-paper", "bg-white", "bg-white", "bg-paper", "bg-white"];
+// Each card's one-line spark is marked with a highlighter, and no two strokes are quite alike: the angle, the thickness, the height and the colour change from card to card
+// (six marker styles in index.css, #garage .mark-a to .mark-f), picked from the title so a card keeps its own stroke. It should feel like creative thinking caught on paper, a little casual. (Paul, 2026-12-03)
+const MARKS = ["mark-a", "mark-b", "mark-c", "mark-d", "mark-e", "mark-f"];
+const markFor = (item) => MARKS[[...String(item.title)].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % MARKS.length];
 const SHADOW = "shadow-[5px_5px_0_var(--color-ink)] hover:shadow-[8px_10px_0_var(--color-ink)]";
 
 function Card({ item, g, index, titleAs: Title = "h3" }) {
   return (
     <article
-      className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % 3]} ${FILL[index % 3]} ${SHADOW}`}
+      className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
@@ -32,7 +36,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
       </div>
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
       <p className="mt-4 text-base font-semibold leading-[1.55] text-ink">
-        <span className="box-decoration-clone bg-[linear-gradient(transparent_58%,var(--color-pop)_58%,var(--color-pop)_92%,transparent_92%)]">{item.spark}</span>
+        <span className={`mark box-decoration-clone ${markFor(item)}`}>{item.spark}</span>
       </p>
       <p className="mt-4 hidden text-base leading-relaxed text-moss md:block">{item.note}</p>
       <div className="mt-auto pt-6">
@@ -64,7 +68,7 @@ function WideCard({ item, g }) {
           </div>
           <h3 className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.75rem]">{item.title}</h3>
           <p className="mt-4 text-base font-semibold leading-[1.55] text-ink">
-            <span className="box-decoration-clone bg-[linear-gradient(transparent_58%,var(--color-pop)_58%,var(--color-pop)_92%,transparent_92%)]">{item.spark}</span>
+            <span className={`mark box-decoration-clone ${markFor(item)}`}>{item.spark}</span>
           </p>
           <p className="mt-4 text-base leading-relaxed text-moss">{item.note}</p>
         </div>
