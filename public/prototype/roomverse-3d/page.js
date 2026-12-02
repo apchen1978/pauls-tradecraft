@@ -50,6 +50,7 @@ function renderOriginHint() {
 function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
   $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint;
