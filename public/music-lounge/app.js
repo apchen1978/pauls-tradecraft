@@ -42,7 +42,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "morning", ids: ["window-afternoon", "morning-pour"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill"] },
+  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
@@ -206,6 +206,11 @@ async function makePlayer(track) {
     const { createGameMusic } = await import("/prototype/roomverse-3d/bedroom/game-score.js?v=auto");
     const player = createGameMusic();
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
+  }
+  if (track.engine === "waltz") {
+    const { createSundayWaltz } = await import("/music-lounge/sunday-waltz.js?v=1");
+    const player = createSundayWaltz();
+    return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
   }
   const { createBayRecord } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto");
   const player = createBayRecord();
@@ -427,6 +432,7 @@ function makeTrackCard(track) {
     tag.append(link);
     roomTags.append(tag);
   }
+  if (!roomTags.children.length && track.loungeOnly) { const only = document.createElement("li"); only.textContent = copy.loungeOnly; roomTags.append(only); }
   roomBlock.append(roomLabel, roomTags);
 
   const notes = document.createElement("details");

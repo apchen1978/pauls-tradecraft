@@ -37,7 +37,7 @@ export const SPIRIT = {
       galleryCta: "走進畫廊",
       musicLoungeKicker: "音樂 × AI",
       musicLoungeTitle: "人機協作 Music Lounge",
-      musicLoungeDescription: "Paul × AI 共同創作十二首曲子，從午後聽到深夜。最新一首《夜戰》，是給遊戲夜的電子脈衝。",
+      musicLoungeDescription: "Paul × AI 共同創作十三首曲子，從午後聽到深夜。最新一首《週日華爾滋》，是三拍子的午後鋼琴。",
       musicLoungeCta: "走進 Music Lounge",
       blocks: [
         {
@@ -113,7 +113,7 @@ export const SPIRIT = {
       galleryCta: "Enter the gallery",
       musicLoungeKicker: "Music × AI",
       musicLoungeTitle: "The Human–AI Music Lounge",
-      musicLoungeDescription: "Twelve tracks created by Paul and AI, from afternoon to late night. The newest, Late-Night Game, is an electronic pulse for game night.",
+      musicLoungeDescription: "Thirteen tracks created by Paul and AI, from afternoon to late night. The newest, Sunday Waltz, is an afternoon piano in three.",
       musicLoungeCta: "Enter the Music Lounge",
       blocks: [
         {
