@@ -78,14 +78,14 @@ export default function Hero() {
               href="#works"
               className="btn-primary-tech flex min-h-[44px] items-center justify-center gap-1.5 rounded-field bg-cyan px-3 py-2.5 text-center text-sm font-semibold text-[#07090E] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
-              <span className="truncate">{h.ctaWorks}</span>
+              <span>{h.ctaWorksMobile || h.ctaWorks}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
             <a
               href="#showcase"
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-gold/60 bg-ink px-3 py-2.5 text-center text-sm font-semibold text-gold transition-[transform,filter] hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-gold/60 bg-amber/10 px-3 py-2.5 text-center text-sm font-semibold text-gold transition-[transform,filter] hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
             >
-              <span className="truncate">{h.ctaPrimary}</span>
+              <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
           </div>
