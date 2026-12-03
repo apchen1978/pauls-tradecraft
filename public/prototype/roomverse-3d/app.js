@@ -3867,10 +3867,20 @@ let lanternMat = null;
     const rect = stage.getBoundingClientRect();
     const half = robotBubble.offsetWidth / 2;
     const bubbleHeight = robotBubble.offsetHeight;
-    const left = THREE.MathUtils.clamp((head.x + 1) * rect.width / 2, half + 8, rect.width - half - 8);
-    const top = THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
+    // A speaker who is behind the camera or outside the picture (the mood line is spoken by the window-side robot even while the TV wall is in view) would pin the bubble
+    // to a corner with a mirrored projection: speak from the lower middle of the picture instead.
+    const offScreen = head.z > 1 || Math.abs(head.x) > 1.1 || Math.abs(head.y) > 1.1;
+    const left = offScreen ? rect.width / 2 : THREE.MathUtils.clamp((head.x + 1) * rect.width / 2, half + 8, rect.width - half - 8);
+    let top = offScreen ? rect.height - bubbleHeight - 76 : THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
+    // Keep clear of the picture's own controls (Full screen, Tap to restyle): lift the bubble above a control it would cover, or drop it below one at the top.
+    for (const control of stage.querySelectorAll(".immersive-enter, #panelToggle")) {
+      if (control.hidden || !control.offsetParent) continue;
+      const c = control.getBoundingClientRect(), cl = c.left - rect.left, cr = c.right - rect.left, ct = c.top - rect.top, cb = c.bottom - rect.top;
+      if (left + half <= cl - 4 || left - half >= cr + 4 || top + bubbleHeight <= ct - 4 || top >= cb + 4) continue;
+      top = ct > rect.height / 2 ? ct - bubbleHeight - 8 : cb + 8;
+    }
     robotBubble.style.left = `${left}px`;
-    robotBubble.style.top = `${top}px`;
+    robotBubble.style.top = `${THREE.MathUtils.clamp(top, 8, rect.height - bubbleHeight - 8)}px`;
   }
   function showGuideLine() {
     bubbleTarget = guidePivot;
