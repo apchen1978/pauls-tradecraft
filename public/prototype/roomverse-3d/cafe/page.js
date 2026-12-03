@@ -417,13 +417,20 @@ document.addEventListener("keydown", (event) => {
 
 renderCopy();
 let entering = false;
+async function waitForFirstLook(scene) {
+ const deadline = performance.now() + 9000;
+ while (!scene.firstLookReady() && performance.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 80));
+}
 async function enterRoom() {
  if (entering || room) return;
- entering = true; $("poster").hidden = true; document.documentElement.classList.remove("arriving"); $("status").hidden = false; $("status").textContent = COPY[lang].loading;
+ entering = true; $("poster").classList.add("is-loading"); document.documentElement.classList.remove("arriving"); $("status").hidden = false; $("status").textContent = COPY[lang].loading;
  performance.mark("room04-enter");
  try {
   const { start } = await import("./cafe.js?v=auto");
   room = await start({ stage: $("stage"), onMenuTap: () => { room?.pokeRobot?.(); openBubble("menu", 7000); } });
+  for (const group of LOOK_KEYS) { const key = params.get(group); if (key) room.setLook(group, key, group === "rug"); }
+  await waitForFirstLook(room);
+  $("poster").hidden = true; $("poster").classList.remove("is-loading");
   room.onRecordTrack?.((index) => { recordTrackShown = index; if (!document.hidden && room.recordPlaying() && ($("bubble").hidden || bubbleOwner === "record")) openBubble("record", 7000); });
   room.onRecordPlayback?.((playing) => { if (!playing && bubbleOwner === "record") closeBubble(); });
   const canvas = $("stage").querySelector("canvas");
@@ -433,13 +440,12 @@ async function enterRoom() {
   $("immersiveEnter").hidden = false;
   $("status").hidden = true; $("roomControls").hidden = false; $("moodNote").hidden = false; $("swapActions").hidden = false;
   for (const b of document.querySelectorAll("[data-view]")) b.hidden = false;
-  for (const group of LOOK_KEYS) { const key = params.get(group); if (key) room.setLook(group, key, group === "rug"); }
   look = room.look(); $("randomLook").disabled = false; $("swaps").hidden = false; renderCopy(); syncLookUrl();
   placeUi();
   window.__room04 = room; // test hook
 } catch (error) {
   console.error(error);
-  $("status").textContent = COPY[lang].failed; $("poster").hidden = false; entering = false;
+  $("status").textContent = COPY[lang].failed; $("poster").hidden = false; $("poster").classList.remove("is-loading"); entering = false;
  }
 }
 $("enter").addEventListener("click", enterRoom);
