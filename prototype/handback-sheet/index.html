@@ -141,6 +141,8 @@
     .plainlist li { padding: 5px 0; }
     @media (max-width: 700px) { .cards.three { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .brow { grid-template-columns: 1fr; gap: 2px; } }
+    .hero-art { display:block; width:100%; height:auto; aspect-ratio:16/6; object-fit:cover; border-radius:8px; margin:18px 0 22px; }
+    @media (max-width:560px){ .hero-art { aspect-ratio:4/2.6; object-position:50% 50%; } }
   </style>
 </head>
 <body>
@@ -153,6 +155,7 @@
       </div>
     </div>
     <span class="tag" id="tag"></span>
+    <img class="hero-art" src="/prototype/handback-sheet-hero.svg" alt="" width="1600" height="600">
     <h1 id="h1"></h1>
     <p class="lede" id="lede"></p>
 
