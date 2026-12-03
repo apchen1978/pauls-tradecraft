@@ -174,6 +174,7 @@ export default function Showcase() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>
+                {item.lens ? <p data-lens className="mt-4 max-w-[40em] text-base leading-snug text-[#d3ad62]"><b className="mr-2 rounded-full border border-[#d3ad62]/50 px-2.5 py-0.5 text-xs font-semibold">{s.lensLabel}</b>{item.lens}</p> : null}
                 <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4">
                   {item.rooms.map((room, roomIndex) => {
                     const href = withDemoLang(room.href, lang);
@@ -250,6 +251,7 @@ export default function Showcase() {
                 </a>
                 <div className="flex flex-1 flex-col p-5 md:p-6">
                   <p className="text-xs font-semibold text-moss">{item.tag}</p>
+                  {item.lens ? <p data-lens className="mt-2 text-[0.8125rem] leading-snug text-amber"><b className="mr-1.5 rounded-pill border border-amber/40 bg-amber/15 px-2 py-0.5 text-xs font-semibold text-gold">{s.lensLabel}</b>{item.lens}</p> : null}
                   <h3 className="mt-3 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</h3>
                   <p className="mt-3 text-base leading-relaxed text-ink">{item.hook}</p>
                   <p className="mt-3 text-base leading-relaxed text-ink">{item.teaches}</p>

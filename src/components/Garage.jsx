@@ -35,6 +35,11 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
         ) : null}
       </div>
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
+      {item.lens ? (
+        <p data-lens className="mt-3 text-sm leading-snug text-moss">
+          <span className="mark mark-c box-decoration-clone font-semibold text-ink">{g.lensLabel}</span> {item.lens}
+        </p>
+      ) : null}
       <p className="mt-4 text-base font-semibold leading-[1.55] text-ink">
         <span className={`mark box-decoration-clone ${markFor(item)}`}>{item.spark}</span>
       </p>
