@@ -754,6 +754,17 @@ const dict = {
       ],
       items: [
         {
+          title: "Read the Numbers · 同一份數字，兩種讀法",
+          lens: "衡量：不被虛榮數字騙，沿著鏈子看哪一段斷了。",
+          tag: "示意情境 · 虛構數據 · 雙語原型",
+          spark: "曝光漲了 4 倍，不代表你往前走了。",
+          note: "同一份虛構的上市數字，兩種讀法：看最大的數字，還是沿著鏈子看哪一段斷了。選一週，看結論怎麼變。",
+          cta: "看兩種讀法",
+          boundary: "虛構商品與示範數據，不是真實成效，也不代表任何行業的水準。",
+          href: "/prototype/read-the-numbers/",
+          latest: true,
+        },
+        {
           title: "Four Pitches · 四種說法",
           lens: "核心的行銷動作：對不同的人，先講不同的那一條。",
           tag: "示意情境 · 虛構商品 · 雙語原型",
@@ -762,7 +773,6 @@ const dict = {
           cta: "看四種說法",
           boundary: "虛構商品與示範資料，不是真實產品，也沒有成效數字。",
           href: "/prototype/four-pitches/",
-          latest: true,
         },
         {
           title: "歌詞生成器 · Lyrics Generator",
@@ -1827,6 +1837,17 @@ const dict = {
       ],
       items: [
         {
+          title: "Read the Numbers",
+          lens: "Measurement: do not be fooled by vanity numbers; follow the chain to see which link broke.",
+          tag: "Illustrative · fictional data · bilingual prototype",
+          spark: "Reach up fourfold does not mean you moved forward.",
+          note: "One set of fictional launch numbers, two readings: look at the biggest number, or follow the chain to see which link broke. Pick a week and watch the verdict change.",
+          cta: "See the two readings",
+          boundary: "A fictional product and sample data, not real results, and not a benchmark for any industry.",
+          href: "/prototype/read-the-numbers/",
+          latest: true,
+        },
+        {
           title: "Four Pitches",
           lens: "The core marketing move: say a different fact first to a different listener.",
           tag: "Illustrative · fictional product · bilingual prototype",
@@ -1835,7 +1856,6 @@ const dict = {
           cta: "See the four pitches",
           boundary: "A fictional product and sample data, not a real product, with no results figures.",
           href: "/prototype/four-pitches/",
-          latest: true,
         },
         {
           title: "Lyrics Generator",

@@ -106,6 +106,8 @@ jobs:
           cp prototype/concession-map/index.html dist/prototype/concession-map/index.html
           mkdir -p dist/prototype/four-pitches
           cp prototype/four-pitches/index.html dist/prototype/four-pitches/index.html
+          mkdir -p dist/prototype/read-the-numbers
+          cp prototype/read-the-numbers/index.html dist/prototype/read-the-numbers/index.html
           mkdir -p dist/prototype/handback-sheet
           cp prototype/handback-sheet/index.html dist/prototype/handback-sheet/index.html
           mkdir -p dist/prototype/teammate-type

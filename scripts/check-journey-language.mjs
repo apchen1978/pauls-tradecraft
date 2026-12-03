@@ -13,13 +13,13 @@ for (const page of ["ai-native-overseas-customer-roadmap", "ai-native-commercial
     checks += 3;
   }
 }
-for (const lang of ["zh", "en"]) { // the marketing demo keeps the visitor's language, and its inline script parses
-  assert.equal(withDemoLang("/prototype/four-pitches/", lang), `/prototype/four-pitches/?lang=${lang}`);
+for (const page of ["four-pitches", "read-the-numbers"]) for (const lang of ["zh", "en"]) { // the marketing demos keep the visitor's language, and their inline scripts parse
+  assert.equal(withDemoLang(`/prototype/${page}/`, lang), `/prototype/${page}/?lang=${lang}`);
   checks++;
 }
-{
-  const html = readFileSync(new URL("../prototype/four-pitches/index.html", import.meta.url), "utf8");
-  for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) { new Script(match[1], { filename: "four-pitches/index.html" }); checks++; }
+for (const page of ["four-pitches", "read-the-numbers"]) {
+  const html = readFileSync(new URL(`../prototype/${page}/index.html`, import.meta.url), "utf8");
+  for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) { new Script(match[1], { filename: `${page}/index.html` }); checks++; }
 }
 for (const url of ["#contact", "/files/guide.pdf", "/prototype/the-witness-tag/", "https://example.com/prototype/decision-adversary/", "mailto:paul@example.com"]) {
   assert.equal(withDemoLang(url, "en"), url);
