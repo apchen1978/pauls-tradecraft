@@ -143,7 +143,7 @@ export const TEXT = {
     docTitle: "AI Lab · Paul's Tradecraft",
     skip: "Skip to content",
     home: "Back to the portfolio",
-    kicker: "AI LAB · AI 人工智慧實驗室",
+    kicker: "AI LAB · WORKING WITH AI",
     title: "AI doesn't just answer.\nIt works with you to get things done.",
     lead: "Ten minutes to see how AI moves from chatting to working alongside you, and where the human stands. Told with trade examples; no technical background needed.",
     toc: ["Which tier", "What AI does", "Chat vs delegate", "Where the human is", "My AI team"],
