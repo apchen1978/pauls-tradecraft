@@ -947,9 +947,12 @@ test("the page switches between Chinese and English", async ({ page }) => {
   await expect(page).toHaveTitle(/ROOMVERSE 3D｜空間幻境/);
   await expect(page.locator("#roomNo")).toHaveText("Room 02 · Brooklyn Studio");
   await expect(page.locator("#title")).toHaveText("Room 02｜Brooklyn Studio");
+  await expect(page.locator("#size")).toHaveCount(0);
   await page.locator("#lang").click();
   await expect(page.locator("#roomNo")).toHaveText("Room 02 · Brooklyn Studio");
   await expect(page.locator("#title")).toHaveText("Room 02 · Brooklyn Studio");
+  await expect(page).toHaveTitle("ROOMVERSE 3D · Room 02 Brooklyn Studio");
+  await expect(page.locator("#lead")).toContainText("Switch between six moods");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
