@@ -46,6 +46,8 @@
       .poster::after { background:linear-gradient(#0002,#0005), url("/gallery/assets/roomverse-room04-shanghai-slowly-cover-v3-wide.webp?v=2") center / cover no-repeat; }
     }
     .poster > * { position:relative; z-index:1; }
+    .poster.is-loading button { display:none; }
+    .poster[hidden] { display:none; }
     .arriving .poster { display:none; }
     .poster:not([hidden]) + .status { top:68%; }
     .poster button { min-height:48px; padding:12px 28px; border:1px solid #fffb; border-radius:999px; background:#3a2a1fd9; color:#fff; font:700 17px system-ui,"Noto Sans TC",sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:0 6px 22px #0006; backdrop-filter:blur(6px); transition:transform .2s ease, background .2s ease; }

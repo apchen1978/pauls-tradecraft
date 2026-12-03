@@ -2482,7 +2482,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const atlases = {}, pendingGalleries = new Set(); let wallMaterial = null;
     function setGallery(key) {
       if (!wallMaterial) return;
-      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; render(); return; }
+      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; galleryRef.readyKey = key; render(); return; }
       const files = key === "a" ? PRINT_FILES : key === "b" ? PRINT_FILES_B : key === "c" ? PRINT_FILES_C : key === "d" ? PRINT_FILES_D : null;
       if (!files || pendingGalleries.has(key)) return;
       pendingGalleries.add(key);
@@ -4318,6 +4318,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
 
   const instance = {
+    firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
     camera, controls, render, resize, setMood,
     moods: () => Object.keys(MOODS),
     benchmark: (frames = 120) => {
