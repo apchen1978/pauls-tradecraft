@@ -745,6 +745,16 @@ const dict = {
       ],
       items: [
         {
+          title: "Four Pitches · 四種說法",
+          tag: "示意情境 · 虛構商品 · 雙語原型",
+          spark: "同一份事實，先講哪一條，看對方怕什麼。",
+          note: "經銷商、設計師、屋主、專案採購：同一份虛構窗簾的事實，重新排出四種說法，看開頭、證據和請對方做的事怎麼變。",
+          cta: "看四種說法",
+          boundary: "虛構商品與示範資料，不是真實產品，也沒有成效數字。",
+          href: "/prototype/four-pitches/",
+          latest: true,
+        },
+        {
           title: "歌詞生成器 · Lyrics Generator",
           tag: "早期作品 · 示範",
           spark: "我很喜歡的第一個 AI 人機協作作品：看一首歌怎麼被寫出來、挑毛病、再改一輪。",
@@ -1794,6 +1804,16 @@ const dict = {
         },
       ],
       items: [
+        {
+          title: "Four Pitches",
+          tag: "Illustrative · fictional product · bilingual prototype",
+          spark: "One set of facts: which one you say first depends on what the listener fears.",
+          note: "A distributor, a designer, a homeowner and a project buyer: the same fictional curtain's facts, re-ordered into four pitches, to see how the opening, the proof and the ask change.",
+          cta: "See the four pitches",
+          boundary: "A fictional product and sample data, not a real product, with no results figures.",
+          href: "/prototype/four-pitches/",
+          latest: true,
+        },
         {
           title: "Lyrics Generator",
           tag: "Early work · demo",
