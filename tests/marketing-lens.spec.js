@@ -1,0 +1,26 @@
+import { expect, test } from "@playwright/test";
+
+// The marketing thinking in each work is made visible with one honest line and a small "Marketing lens" label, in the Showcase and in the Garage.
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`marketing lens ${lang} ${width}px: the Showcase and the Garage name the marketing idea in the works that have one`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+      await page.goto(`/?lang=${lang}`);
+      const label = lang === "zh" ? "行銷視角" : "Marketing lens";
+      const showcase = page.locator("#showcase [data-lens]");
+      await expect(showcase).toHaveCount(7);
+      for (const line of await showcase.all()) {
+        await expect(line).toContainText(label);
+        expect((await line.innerText()).replace(label, "").trim().length).toBeGreaterThan(12);
+      }
+      await page.evaluate(() => { document.getElementById("garage-more")?.setAttribute("open", ""); });
+      const garage = page.locator("#garage [data-lens]");
+      await expect(garage).toHaveCount(4);
+      for (const line of await garage.all()) await expect(line).toContainText(label);
+      // the lines are about marketing ideas and carry no result claims
+      const text = (await showcase.allInnerTexts()).concat(await garage.allInnerTexts()).join(" ");
+      expect(text).not.toMatch(/\d+\s*%|ROI|轉換率|conversion rate|guarantee|保證/i);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+}

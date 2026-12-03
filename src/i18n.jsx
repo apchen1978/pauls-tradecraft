@@ -443,10 +443,12 @@ const dict = {
       intro: "選一個你想走進去的場景，親手體驗人機協作的光影與節奏。",
       startLabel: "不知道選哪個？",
       startCta: "從《街角的秘密》開始",
+      lensLabel: "行銷視角",
       startHref: "/prototype/secrets-on-the-corner/",
       items: [
         {
           title: "一間房，一種光。",
+          lens: "情境行銷：先讓人感受房間的氣氛，再談裡面的東西。",
           tag: "ROOMVERSE · 空間幻境　館藏",
           hook: "光一轉，房間就換了心情！",
           bridge: "看一筆生意，和做一個房間，是同一個習慣：先看清楚，再動手。",
@@ -545,6 +547,7 @@ const dict = {
         },
         {
           title: "Well Said · 商務英文，隨時開始",
+          lens: "做成別人願意每天打開的內容：把專業變成可以反覆練習的東西。",
           tag: "互動學習 · 四種口音的聽力與商務閱讀",
           hook: "搭車、等飛機，或只有半小時：選一段適合自己的英文練習。",
           teaches: "聽美、英、加、澳四種口音，讀商務郵件與公告，再開口說、動筆寫；選了答案立刻看到對錯。",
@@ -557,6 +560,7 @@ const dict = {
         },
         {
           title: "想像入框 · 人機協作畫廊",
+          lens: "品牌氛圍：畫、框與文字不叫賣，也讓人記住這個地方的味道。",
           tag: "概念畫 · 四十多幅，每幅都有專屬畫框",
           hook: "從一個 idea，到一幅能停下來看的畫。",
           teaches: "港口的鍍金框、房間的胡桃木、上海的黑漆與黃銅……每幅畫都裱上合適的框；點開可以放大，也能讀到 Paul 定方向、AI 作畫的製作說明。",
@@ -569,6 +573,7 @@ const dict = {
         },
         {
           title: "AI Music Lounge · 聽見房間",
+          lens: "聲音也是品牌：同一個空間，換一首曲子，感受就換了。",
           tag: "原創音樂 · 十三首，程式即時演奏",
           hook: "挑一首，點了再聽；一次只放一首。",
           teaches: "從晨曦的鋼琴、午後的爵士，到夜晚的慢板。最新一首是《週日華爾滋》：三拍子的鋼琴，在午後慢慢轉圈。",
@@ -611,6 +616,7 @@ const dict = {
         },
         {
           title: "先有fu，再有家 · Feeling First",
+          lens: "從感受開始，不從規格開始：先懂人想要什麼感覺，再選方向。",
           tag: "人機共創示範 · 雙語作品",
           hook: "先認識一位女生今天的處境，再替她選一個回家的方向。",
           teaches: "看見 AI 如何快速給三個方向，也看見人如何取捨、深化成能生活的細節。",
@@ -626,6 +632,7 @@ const dict = {
         },
         {
           title: "十二月的燈",
+          lens: "用一個好玩的小測驗讓人記住你：互動式內容。",
           tag: "示意玩具 · 雙語原型",
           hook: "走進照夜鎮，選選你的反應，遇見和你合拍的隊友。",
           teaches: "看看自己在團隊裡，會怎麼陪大家完成一件事。",
@@ -686,6 +693,7 @@ const dict = {
         },
         {
           title: "軟裝遙控器",
+          lens: "讓人自己換、自己看：比說明書更有說服力的體驗。",
           tag: "房間探索 · 雙語示範",
           hook: "挑一間喜歡的房間，再到樣板房試換牆面與地毯。",
           teaches: "看見：織物、家具與光如何一起改變房間氣氛",
@@ -734,6 +742,7 @@ const dict = {
       seeAll: "看所有實驗",
       featuredMark: "精選",
       latestMark: "最新",
+      lensLabel: "行銷視角",
       moreLabel: "看其餘實驗",
       storyLabel: "從現場經驗長出來的故事與樣本",
       branches: [
@@ -746,6 +755,7 @@ const dict = {
       items: [
         {
           title: "Four Pitches · 四種說法",
+          lens: "核心的行銷動作：對不同的人，先講不同的那一條。",
           tag: "示意情境 · 虛構商品 · 雙語原型",
           spark: "同一份事實，先講哪一條，看對方怕什麼。",
           note: "經銷商、設計師、屋主、專案採購：同一份虛構窗簾的事實，重新排出四種說法，看開頭、證據和請對方做的事怎麼變。",
@@ -840,6 +850,7 @@ const dict = {
         },
         {
           title: "Worth Reading · 哪一封值得讀下去",
+          lens: "第一眼決定一切：一則陌生訊息，值不值得讀下去。",
           tag: "示範實驗 · 雙語原型",
           spark: "兩封範例陌生開發信。你先選哪一封值得讀下去。",
           note: "選完才看到讀法：一封寫給這個人，一封像群發。沒有回覆率，也沒有成交。",
@@ -879,6 +890,7 @@ const dict = {
         },
         {
           title: "The Project Buyer · 專案型貿易商",
+          lens: "客群畫像：先懂這種買家怎麼做決定，再決定怎麼說。",
           tag: "示意畫像 · 雙語原型",
           spark: "他不怕樣品不好，怕的是大貨和樣品不一樣。",
           note: "沿著專案型貿易商的決策鏈走六關：找工廠、確認能不能做、設計師與業主確認，到最後那一關。",
@@ -909,6 +921,7 @@ const dict = {
         },
         {
           title: "The Handback Sheet · 交接單",
+          lens: "定位：每一種買家，各有一個切入點與理由。",
           tag: "示範樣本 · 雙語原型",
           spark: "不是一份名單，是一張知道該先找誰、為什麼的單子。",
           note: "一個範例產品的交接單：能力邊界、三種有理由的買家、接觸角度，以及還不知道的事。",
@@ -1503,10 +1516,12 @@ const dict = {
       intro: "Step into a scene that draws you in and experience human–AI craft firsthand.",
       startLabel: "Not sure where to start?",
       startCta: "Try Secrets on the Corner",
+      lensLabel: "Marketing lens",
       startHref: "/prototype/secrets-on-the-corner/",
       items: [
         {
           title: "One room, one light.",
+          lens: "Scene-led marketing: let people feel the room first, then talk about what is in it.",
           tag: "ROOMVERSE 3D · Gallery",
           hook: "Turn the light, and the room changes its mood!",
           bridge: "Reading a deal and building a room come from the same habit: look closely first, then build.",
@@ -1605,6 +1620,7 @@ const dict = {
         },
         {
           title: "Well Said · Business English, anytime",
+          lens: "Content people open every day: turning expertise into something they can practise again and again.",
           tag: "Interactive learning · four accents and business reading",
           hook: "On a train, between flights, or with half an hour to spare: choose an English practice that fits.",
           teaches: "Hear American, British, Canadian and Australian accents, read business emails and notices, then speak and write; every answer shows right or wrong at once.",
@@ -1617,6 +1633,7 @@ const dict = {
         },
         {
           title: "Imagination, Framed · The Human–AI Gallery",
+          lens: "Brand atmosphere: pictures, frames and words that do not hard-sell, yet leave a taste of the place.",
           tag: "Concept paintings · forty-plus, each in its own frame",
           hook: "From a first idea, to a picture worth pausing for.",
           teaches: "A gilt frame for the harbours, walnut for the rooms, black lacquer and brass for Shanghai: every picture is framed to suit it. Open one to enlarge it and read how Paul set the direction and AI painted.",
@@ -1629,6 +1646,7 @@ const dict = {
         },
         {
           title: "AI Music Lounge · Hear the Room",
+          lens: "Sound is part of a brand: change the track and the same space feels different.",
           tag: "Original music · thirteen tracks, played live by code",
           hook: "Choose a track and press play; one at a time.",
           teaches: "From morning piano and afternoon jazz to slow music after dark. The newest is Sunday Waltz: a piano turning slowly in three, on a Sunday afternoon.",
@@ -1671,6 +1689,7 @@ const dict = {
         },
         {
           title: "Feeling First · 先有fu，再有家",
+          lens: "Start from the feeling, not the spec: understand what the person wants to feel, then choose a direction.",
           tag: "Human–AI co-design demo · bilingual work",
           hook: "Meet one woman’s day, then pick a direction for her to come home to.",
           teaches: "See how AI can offer three directions quickly, and how a person chooses and deepens them into details you can live with.",
@@ -1686,6 +1705,7 @@ const dict = {
         },
         {
           title: "December Lights",
+          lens: "A small playful quiz that makes you memorable: interactive content.",
           tag: "Illustrative toy · bilingual prototype",
           hook: "Step into Nightglow, choose how you would respond, and meet your teammates.",
           teaches: "Explore how you might help a team get something done.",
@@ -1746,6 +1766,7 @@ const dict = {
         },
         {
           title: "ROOM MODE REMOTE · 軟裝遙控器",
+          lens: "Let people swap and see for themselves: an experience that persuades more than a spec sheet.",
           tag: "Room explorer · bilingual demo",
           hook: "Choose a room you like, then try changing walls and rugs in the sample room.",
           teaches: "Explore how textiles, furniture and light shift the room together",
@@ -1794,6 +1815,7 @@ const dict = {
       seeAll: "See all sparks",
       featuredMark: "Featured",
       latestMark: "Latest",
+      lensLabel: "Marketing lens",
       moreLabel: "More experiments",
       storyLabel: "Stories and samples grown from hands-on trade experience",
       branches: [
@@ -1806,6 +1828,7 @@ const dict = {
       items: [
         {
           title: "Four Pitches",
+          lens: "The core marketing move: say a different fact first to a different listener.",
           tag: "Illustrative · fictional product · bilingual prototype",
           spark: "One set of facts: which one you say first depends on what the listener fears.",
           note: "A distributor, a designer, a homeowner and a project buyer: the same fictional curtain's facts, re-ordered into four pitches, to see how the opening, the proof and the ask change.",
@@ -1900,6 +1923,7 @@ const dict = {
         },
         {
           title: "Worth Reading",
+          lens: "The first glance decides everything: is a message from a stranger worth reading?",
           tag: "Demo experiment · bilingual prototype",
           spark: "Two example cold emails. You choose which one is more worth reading.",
           note: "The reading comes after your pick: one is written to this person; one reads like a blast. No reply rates, and no deals.",
@@ -1939,6 +1963,7 @@ const dict = {
         },
         {
           title: "The Project Buyer",
+          lens: "Buyer profile: understand how this kind of buyer decides, then decide what to say.",
           tag: "Illustrative portrait · bilingual prototype",
           spark: "He doesn't fear a bad sample. He fears bulk that doesn't match it.",
           note: "Six gates along a project trader's decision chain: finding a factory, checking it can be made, designer and owner sign-off, and the last gate.",
@@ -1969,6 +1994,7 @@ const dict = {
         },
         {
           title: "The Handback Sheet",
+          lens: "Positioning: each kind of buyer gets its own angle and its own reason.",
           tag: "Demo sample · bilingual prototype",
           spark: "Not a list: a sheet that says who to approach first, and why.",
           note: "An example product's handback sheet: capability boundary, three kinds of buyer with reasons, an angle for each, and what is still unknown.",
