@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { FlowArrow, Rocket, GlobeHemisphereWest, Network, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
+import MarketingMap from "./MarketingMap.jsx";
 
 const icons = [FlowArrow, Rocket, GlobeHemisphereWest, Network];
 const workflowLinks = {
@@ -48,6 +49,8 @@ export default function Capabilities() {
           </a>
           <p className="mt-4 max-w-3xl text-xs leading-relaxed text-ondark-meta">{engagement.boundary}</p>
         </div>
+
+        <MarketingMap />
 
         <details open className="group mt-16">
           <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 rounded-card border border-line surface-paper px-5 py-4 text-sm font-semibold text-forest transition-colors hover:border-forest/35 md:px-6 [&::-webkit-details-marker]:hidden">
