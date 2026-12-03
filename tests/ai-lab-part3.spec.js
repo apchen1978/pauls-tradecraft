@@ -6,14 +6,14 @@ const PAGE = "/ai-lab/";
 
 test("Part III: both languages carry the same structure and no rule-breaking words", () => {
   expect(Object.keys(PART_THREE.zh)).toEqual(Object.keys(PART_THREE.en));
-  for (const id of ["c19", "c20", "c21", "c22"]) {
+  for (const id of ["c20", "c21", "c22", "c23"]) {
     expect(Object.keys(PART_THREE.zh[id]).sort()).toEqual(Object.keys(PART_THREE.en[id]).sort());
   }
-  expect(PART_THREE.zh.c20.stages).toHaveLength(5);
-  expect(PART_THREE.en.c20.stages).toHaveLength(5);
-  expect(PART_THREE.zh.c20.next).toHaveLength(5);
-  expect(PART_THREE.zh.c22.scenarios).toHaveLength(PART_THREE.en.c22.scenarios.length);
-  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-6)).toEqual(["part3", "c19", "c20", "c21", "c22", "latest"]);
+  expect(PART_THREE.zh.c21.stages).toHaveLength(5);
+  expect(PART_THREE.en.c21.stages).toHaveLength(5);
+  expect(PART_THREE.zh.c21.next).toHaveLength(5);
+  expect(PART_THREE.zh.c23.scenarios).toHaveLength(PART_THREE.en.c23.scenarios.length);
+  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-7)).toEqual(["c19", "part3", "c20", "c21", "c22", "c23", "latest"]);
   expect(TEXT.zh.rail).toHaveLength(NAV_CHAPTERS.length);
   expect(TEXT.en.rail).toHaveLength(NAV_CHAPTERS.length);
 
@@ -31,28 +31,28 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`${PAGE}?lang=${lang}`);
       const copy = PART_THREE[lang];
 
-      // placement: chapter 18 -> Part III -> 19..22 -> latest, each with a rail dot
-      await expect(page.locator("#c18").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("part3");
-      await expect(page.locator("#part3").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c19");
-      await expect(page.locator("#c22").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("latest");
-      for (const id of ["part3", "c19", "c20", "c21", "c22"]) await expect(page.locator(`#rail [data-target='${id}']`)).toHaveCount(1);
+      // placement: chapter 19 -> Part III -> 20..23 -> latest, each with a rail dot
+      await expect(page.locator("#c19").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("part3");
+      await expect(page.locator("#part3").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c20");
+      await expect(page.locator("#c23").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("latest");
+      for (const id of ["part3", "c20", "c21", "c22", "c23"]) await expect(page.locator(`#rail [data-target='${id}']`)).toHaveCount(1);
       await expect(page.locator("#part3-title")).toHaveText(copy.part.title);
-      await expect(page.locator("#c19-title")).toHaveText(copy.c19.title);
-      await expect(page.locator("#c19-demo")).toHaveText(copy.c19.demo);
-      await expect(page.locator("#c18-to-part3")).toHaveCount(1);
+      await expect(page.locator("#c20-title")).toHaveText(copy.c20.title);
+      await expect(page.locator("#c20-demo")).toHaveText(copy.c20.demo);
+      await expect(page.locator("#c19-to-part3")).toHaveCount(1);
       await expect(page.locator("#main .chapter[id^='c']")).toHaveCount(NAV_CHAPTERS.filter(({ id }) => /^c\d+$/.test(id)).length);
 
-      // chapter 19: the same chain in two states, two human-check gates on the connected one
-      await expect(page.locator("#c19 .p3-chain-a .p3-node")).toHaveCount(copy.c19.roles.length);
-      await expect(page.locator("#c19 .p3-chain-b .p3-node")).toHaveCount(copy.c19.roles.length);
-      await expect(page.locator("#c19 .p3-chain-b .p3-gate")).toHaveCount(2);
-      await expect(page.locator("#c19 .p3-lever")).toHaveCount(3);
+      // chapter 21: the same chain in two states, two human-check gates on the connected one
+      await expect(page.locator("#c20 .p3-chain-a .p3-node")).toHaveCount(copy.c20.roles.length);
+      await expect(page.locator("#c20 .p3-chain-b .p3-node")).toHaveCount(copy.c20.roles.length);
+      await expect(page.locator("#c20 .p3-chain-b .p3-gate")).toHaveCount(2);
+      await expect(page.locator("#c20 .p3-lever")).toHaveCount(3);
 
-      // chapter 20: stage panel follows the chosen stage
-      await expect(page.locator("#p3-stage-panel h4")).toContainText(copy.c20.stages[0].name);
+      // chapter 22: stage panel follows the chosen stage
+      await expect(page.locator("#p3-stage-panel h4")).toContainText(copy.c21.stages[0].name);
       await page.locator("#p3-stage-3").check({ force: true });
-      await expect(page.locator("#p3-stage-panel h4")).toContainText(copy.c20.stages[3].name);
-      await expect(page.locator("#p3-stage-panel")).toContainText(copy.c20.stages[3].snag);
+      await expect(page.locator("#p3-stage-panel h4")).toContainText(copy.c21.stages[3].name);
+      await expect(page.locator("#p3-stage-panel")).toContainText(copy.c21.stages[3].snag);
 
       // sandbox: idle first, then a rule-based walk-through
       await expect(page.locator("#p3-result")).toHaveAttribute("data-state", "idle");
@@ -60,33 +60,33 @@ for (const lang of ["zh", "en"]) {
       await page.locator("#p3-func-data").check({ force: true });
       await page.locator("#p3-now-2").check({ force: true });
       await expect(page.locator("#p3-result")).toHaveAttribute("data-state", "done");
-      await expect(page.locator("#p3-result")).toContainText(copy.c20.next[2].title);
-      await expect(page.locator("#p3-result")).toContainText(copy.c20.pairTips["purchasing-data"]);
+      await expect(page.locator("#p3-result")).toContainText(copy.c21.next[2].title);
+      await expect(page.locator("#p3-result")).toContainText(copy.c21.pairTips["purchasing-data"]);
       await expect(page.locator("#p3-result li")).toHaveCount(3);
       // an early stage does not push a hand-off yet
       await page.locator("#p3-now-0").check({ force: true });
-      await expect(page.locator("#p3-result")).toContainText(copy.c20.handoffEarly);
+      await expect(page.locator("#p3-result")).toContainText(copy.c21.handoffEarly);
       // non-adjacent functions get the plain fallback
       await page.locator("#p3-now-3").check({ force: true });
       await page.locator("#p3-func-data").uncheck({ force: true });
       await page.locator("#p3-func-design").check({ force: true });
-      await expect(page.locator("#p3-result")).toContainText(copy.c20.handoffNone);
+      await expect(page.locator("#p3-result")).toContainText(copy.c21.handoffNone);
 
-      // chapter 21: three levels, six loop steps, put/keep lists, link to chapter 18
-      await expect(page.locator("#c21 .p3-step")).toHaveCount(3);
-      await expect(page.locator("#c21 .p3-wheel-item")).toHaveCount(6);
-      await expect(page.locator("#c21 .p3-list-put li")).toHaveCount(copy.c21.put.length);
-      await expect(page.locator("#c21 .p3-list-keep li")).toHaveCount(copy.c21.keep.length);
-      await expect(page.locator("#c21 .p3-inline-link")).toHaveAttribute("href", "#c18");
+      // chapter 23: three levels, six loop steps, put/keep lists, link to chapter 18
+      await expect(page.locator("#c22 .p3-step")).toHaveCount(3);
+      await expect(page.locator("#c22 .p3-wheel-item")).toHaveCount(6);
+      await expect(page.locator("#c22 .p3-list-put li")).toHaveCount(copy.c22.put.length);
+      await expect(page.locator("#c22 .p3-list-keep li")).toHaveCount(copy.c22.keep.length);
+      await expect(page.locator("#c22 .p3-inline-link")).toHaveAttribute("href", "#c18");
 
-      // chapter 22: every scenario shows Plan A, Plan B and the limit
-      for (const scenario of copy.c22.scenarios) {
+      // chapter 23: every scenario shows Plan A, Plan B and the limit
+      for (const scenario of copy.c23.scenarios) {
         await page.locator(`#p3-scn-${scenario.id}`).check({ force: true });
         await expect(page.locator("#p3-scenario .p3-plan-a")).toContainText(scenario.a);
         await expect(page.locator("#p3-scenario .p3-plan-b")).toContainText(scenario.b);
         await expect(page.locator("#p3-scenario .p3-plan-limit")).toContainText(scenario.limit);
       }
-      await expect(page.locator("#c22 .p3-open")).toHaveCount(1);
+      await expect(page.locator("#c23 .p3-open")).toHaveCount(1);
 
       // no horizontal overflow
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -100,8 +100,8 @@ test("Part III: language switch rewrites the chapters without losing the sandbox
   await page.locator("#p3-now-1").check({ force: true });
   await expect(page.locator("#p3-result")).toHaveAttribute("data-state", "done");
   await page.evaluate(() => { document.documentElement.lang = "en"; });
-  await expect(page.locator("#c19-title")).toHaveText(PART_THREE.en.c19.title);
-  await expect(page.locator("#p3-result")).toContainText(PART_THREE.en.c20.next[1].title);
+  await expect(page.locator("#c20-title")).toHaveText(PART_THREE.en.c20.title);
+  await expect(page.locator("#p3-result")).toContainText(PART_THREE.en.c21.next[1].title);
 });
 
 for (const lang of ["zh", "en"]) {
@@ -121,16 +121,16 @@ for (const lang of ["zh", "en"]) {
     await expect(page.locator("#part3-intro p").first()).toHaveText(copy.part.intro[0]);
     await expect(page.locator("#part2-intro p").nth(1)).toContainText(lang === "zh" ? "第三部" : "Part III");
 
-    // chapter 20 points the first step at the existing five steps
-    await expect(page.locator("#c20 .p3-start a")).toHaveAttribute("href", "#adopt");
+    // chapter 22 points the first step at the existing five steps
+    await expect(page.locator("#c21 .p3-start a")).toHaveAttribute("href", "#adopt");
 
-    // chapter 21: five classes, five rules, one masking example, a link to the detailed desk
+    // chapter 23: five classes, five rules, one masking example, a link to the detailed desk
     await expect(page.locator("#p3-data .p3-classes li")).toHaveCount(5);
     await expect(page.locator("#p3-data .p3-principles li")).toHaveCount(5);
-    await expect(page.locator("#p3-data details summary")).toHaveText(copy.c21.maskTitle);
+    await expect(page.locator("#p3-data details summary")).toHaveText(copy.c22.maskTitle);
     await expect(page.locator("#p3-data .p3-inline-link")).toHaveAttribute("href", "#c18");
 
     // chapter 18 keeps the detailed desk and says it is the detailed version
-    await expect(page.locator("#datadesk-opening p").nth(2)).toContainText(lang === "zh" ? "第 21 章" : "chapter 21");
+    await expect(page.locator("#datadesk-opening p").nth(2)).toContainText(lang === "zh" ? "第 22 章" : "chapter 22");
   });
 }

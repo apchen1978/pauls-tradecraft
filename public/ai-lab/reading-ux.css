@@ -157,10 +157,10 @@ body {
   background: var(--part2);
 }
 #c13 .no, #c14 .no, #c15 .no, #c16 .no, #c17 .no, #c18 .no { color: var(--part2); }
-#part3, #c19, #c20, #c21, #c22 {
+#part3, #c20, #c21, #c22, #c23 {
   --chapter-accent: var(--part3);
 }
-#c19::before, #c20::before, #c21::before, #c22::before {
+#c20::before, #c21::before, #c22::before, #c23::before {
   background: var(--part3);
 }
 

@@ -158,7 +158,7 @@ function initReadingUx() {
       dock.classList.toggle("is-visible", window.scrollY > showAfter);
 
       const p2 = document.getElementById("part2") || document.getElementById("c13");
-      const p3 = document.getElementById("part3") || document.getElementById("c19");
+      const p3 = document.getElementById("part3") || document.getElementById("c20");
       const y = window.scrollY + window.innerHeight * 0.35;
       if (p3 && y >= p3.offsetTop) setActivePart("p3");
       else if (p2 && y >= p2.offsetTop) setActivePart("p2");
