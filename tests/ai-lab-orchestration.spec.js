@@ -102,7 +102,7 @@ for (const lang of ["zh", "en"]) {
   }
 }
 
-test("Orchestration page: language links switch the page, and the AI Lab chapter 22 links here", async ({ page }) => {
+test("Orchestration page: language links switch the page, and the AI Lab chapter 23 links here", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh`);
   await expect(page.locator('[data-language-link="zh"]')).toHaveAttribute("aria-current", "page");
   await page.locator('[data-language-link="en"]').click();
@@ -110,7 +110,7 @@ test("Orchestration page: language links switch the page, and the AI Lab chapter
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await page.goto("/ai-lab/?lang=en");
-  await expect(page.locator("#c22 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=en");
+  await expect(page.locator("#c23 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=en");
   await page.goto("/ai-lab/?lang=zh");
-  await expect(page.locator("#c22 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=zh");
+  await expect(page.locator("#c23 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=zh");
 });

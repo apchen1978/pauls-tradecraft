@@ -39,10 +39,11 @@ SCRIPTS = [
         "text": (
             "歡迎收聽 A.I. Lab 第二部語音導讀：企業治理篇。"
             "當 A.I. 從個人工具走進公司團隊，卡關的原因通常不是模型不夠聰明，而是負責人不敢放手——大家最擔心的，往往是權限失控與機密外洩。"
-            "第二部把企業導入前最關鍵的三道防線，做成可以直接動手試的互動工作台。"
+            "第二部把企業導入前最關鍵的四道防線，做成可以直接動手試的互動工作台。"
             "第一道是權限台：區分讀取、寫入與對外送出。整理資料可以開放唯讀，但只要碰到財務系統寫入或對外寄信，就必須設下明確的人工簽核點。"
             "第二道是資料台：並不是所有公司文件都能丟進外部模型。公開型錄、內部流程、客戶報價、合約個資到密碼金鑰，必須先分類、再決定哪些能去識別化處理、哪些絕對不能上雲。"
-            "第三道是驗收與稽核軌跡：每一次交接都留下「已知事實、推論、未知缺口」與可回退紀錄。"
+            "第三道是宣稱台：A.I. 起草的行銷文案、影片與帳號貼文，每一句承諾都要對照事實表，再由人簽核，真實性才有人負責。"
+            "第四道是驗收與稽核軌跡：每一次交接都留下「已知事實、推論、未知缺口」與可回退紀錄。"
             "把護欄先立好，團隊用起 A.I. 才會既快又安心。"
         ),
     },
@@ -53,9 +54,9 @@ SCRIPTS = [
             "歡迎收聽 A.I. Lab 第三部語音導讀：公司導入篇。"
             "一個人自己用 A.I.，公司只看到報表變快、簡報變漂亮，但做法留在個人視窗裡，換人就斷了。"
             "公司級的導入，核心不在買一套昂貴的大系統，而在讓一個人的微光，慢慢連成一群人的星圖，並且在每一次交接底下，留下一層屬於公司的記憶。"
-            "在第三部裡，你可以先從第 19 章模擬同一條跨部門交接鏈：看看「各做各的」為什麼總在格式與口頭確認卡住，而「串起來加上人把關」怎麼讓採購、商品資料、設計、業務與客服順暢接力。"
-            "接著在第 20 章，用導入沙盤推演你的公司目前在哪一關、最值得先試哪一個小試點；"
-            "最後在第 21 與 22 章，認識記憶階梯與六步知識飛輪——從一件又痛又重複的小事開始，跑順了、沉澱下來，再一步步擴大。"
+            "在第三部裡，你可以先從第 20 章模擬同一條跨部門交接鏈：看看「各做各的」為什麼總在格式與口頭確認卡住，而「串起來加上人把關」怎麼讓採購、商品資料、設計、業務與客服順暢接力。"
+            "接著在第 21 章，用導入沙盤推演你的公司目前在哪一關、最值得先試哪一個小試點；"
+            "最後在第 22 與 23 章，認識記憶階梯與六步知識飛輪——從一件又痛又重複的小事開始，跑順了、沉澱下來，再一步步擴大。"
         ),
     },
     {
@@ -79,10 +80,11 @@ SCRIPTS = [
             "Welcome to the AI Lab Part Two Audio Brief: Enterprise Governance. "
             "When AI moves from individual use into a company, adoption rarely stalls because models are not smart enough. "
             "It stalls because leaders need to know permissions will not drift and sensitive data will not leak. "
-            "Part Two turns the three essential enterprise guardrails into hands-on desks you can test directly. "
+            "Part Two turns the four essential enterprise guardrails into hands-on desks you can test directly. "
             "First, the Access Desk: separate read-only lookup from system writes and external sends, keeping mandatory human sign-off on high-impact actions. "
             "Second, the Data Desk: classify every document—from public catalogues and internal SOPs to client quotes, contracts, and credentials—so teams know what can be masked and what never leaves the building. "
-            "Third, verifiable audit trails: keep verified facts, inferences, and unknowns apart with clean rollback. "
+            "Third, the Claim Desk: every promise in AI-drafted copy, video and account posts is checked against a fact sheet and signed off by a person, so someone answers for the truth. "
+            "Fourth, verifiable audit trails: keep verified facts, inferences, and unknowns apart with clean rollback. "
             "With clear guardrails in place, teams can move fast without losing control."
         ),
     },
@@ -93,9 +95,9 @@ SCRIPTS = [
             "Welcome to the AI Lab Part Three Audio Brief: Company Rollout. "
             "When one employee uses AI privately, the company sees faster slides, but the method stays trapped in one chat window and disappears when roles change. "
             "Company-level adoption is not about buying a massive platform overnight. It is about connecting one person's spark into a shared constellation—leaving behind a layer of durable company memory at every hand-off. "
-            "In Part Three, simulate a cross-functional chain in Chapter 19 to contrast fragmented hand-offs against a connected workflow with two human gates. "
-            "Use the Chapter 20 sandbox to map where your team stands today and pick one high-friction pilot. "
-            "Then explore the Memory Ladder and six-step flywheel in Chapters 21 and 22: start with one painful, repetitive task, prove the rhythm, and let company knowledge compound."
+            "In Part Three, simulate a cross-functional chain in Chapter 20 to contrast fragmented hand-offs against a connected workflow with two human gates. "
+            "Use the Chapter 21 sandbox to map where your team stands today and pick one high-friction pilot. "
+            "Then explore the Memory Ladder and six-step flywheel in Chapters 22 and 23: start with one painful, repetitive task, prove the rhythm, and let company knowledge compound."
         ),
     },
 ]
@@ -123,7 +125,11 @@ async def synth(item):
 
 
 async def main():
+    import sys
+    only = set(sys.argv[1:])
     for item in SCRIPTS:
+        if only and item["id"] not in only:
+            continue
         await synth(item)
 
 

@@ -14,6 +14,7 @@ export const EVIDENCE = {
   lounge: { zh: "AI Music Lounge", en: "AI Music Lounge", path: "/music-lounge/" },
   roomverse: { zh: "ROOMVERSE · 空間幻境", en: "ROOMVERSE", path: "/prototype/roomverse-3d/" },
   feeling: { zh: "先有 fu，再有家", en: "Feeling First", path: "/prototype/feeling-to-room/" },
+  claims: { zh: "AI Lab 第 19 章 · 宣稱台", en: "AI Lab chapter 19 · the claim desk", path: "/ai-lab/", hash: "#c19" },
   desk: { zh: "AI Lab 第 18 章 · 資料台", en: "AI Lab chapter 18 · the data desk", path: "/ai-lab/", hash: "#c18" },
 };
 
@@ -32,7 +33,7 @@ export const MARKETING_MAP = {
       { id: "channels", name: "通路與內容", ask: "訊息放在哪裡、做成什麼形式？", status: "built", proof: ["wellSaid", "worth", "launch"], remark: "內容有作品；通路怎麼配（哪個管道、什麼順序），在 90 天計畫裡排。" },
       { id: "brand", name: "品牌與氛圍", ask: "怎麼讓人記住這個地方的味道？", status: "built", proof: ["gallery", "lounge", "roomverse"], remark: "" },
       { id: "measure", name: "衡量與判斷", ask: "怎麼知道有沒有效，不被虛榮數字騙？", status: "built", proof: ["numbers"], remark: "示範用虛構數據：同一份數字，看最大的數字與沿著鏈子看，結論相反。" },
-      { id: "ai", name: "AI 協作流程", ask: "AI 做什麼，人定什麼？", status: "partial", proof: ["feeling", "desk"], remark: "「AI 寫行銷文案，誰對真實性負責」這一章，還在概念階段。" },
+      { id: "ai", name: "AI 協作流程", ask: "AI 做什麼，人定什麼？", status: "built", proof: ["feeling", "desk", "claims"], remark: "文案、影片、做帳號都有：AI 起草，對照事實表，人簽核。" },
     ],
   },
   en: {
@@ -49,7 +50,7 @@ export const MARKETING_MAP = {
       { id: "channels", name: "Channels and content", ask: "Where does the message go, and in what form?", status: "built", proof: ["wellSaid", "worth", "launch"], remark: "Content is built; how to combine channels (which one, in what order) is worked out in the 90-day plan." },
       { id: "brand", name: "Brand and atmosphere", ask: "How do people remember the feel of a place?", status: "built", proof: ["gallery", "lounge", "roomverse"], remark: "" },
       { id: "measure", name: "Measurement and judgment", ask: "How do you know it worked, without being fooled by vanity numbers?", status: "built", proof: ["numbers"], remark: "A demo on fictional data: the same numbers read two ways, by the biggest number and by following the chain, give opposite verdicts." },
-      { id: "ai", name: "AI collaboration", ask: "What does AI do, and what does a person decide?", status: "partial", proof: ["feeling", "desk"], remark: "The chapter on who answers for the truth of AI-written marketing copy is still at the concept stage." },
+      { id: "ai", name: "AI collaboration", ask: "What does AI do, and what does a person decide?", status: "built", proof: ["feeling", "desk", "claims"], remark: "Copy, video and account running are all covered: AI drafts, the fact sheet is checked, a person signs off." },
     ],
   },
 };

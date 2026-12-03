@@ -7,7 +7,7 @@ test("the map data: six rows in both languages, statuses match the evidence, eve
   for (const lang of ["zh", "en"]) {
     const { rows, status } = MARKETING_MAP[lang];
     expect(rows).toHaveLength(6);
-    expect(rows.map((row) => row.status)).toEqual(["built", "built", "built", "built", "built", "partial"]);
+    expect(rows.map((row) => row.status)).toEqual(["built", "built", "built", "built", "built", "built"]);
     for (const row of rows) {
       expect(status[row.status], `${row.id} status label`).toBeTruthy();
       if (row.status === "concept") expect(row.proof, `${row.id} claims no work`).toEqual([]);
@@ -35,7 +35,7 @@ for (const lang of ["zh", "en"]) {
       await expect(map).toBeVisible();
       await expect(map.locator("[data-row]")).toHaveCount(6);
       const statuses = await map.locator("[data-row]").evaluateAll((rows) => rows.map((row) => row.dataset.status));
-      expect(statuses).toEqual(["built", "built", "built", "built", "built", "partial"]);
+      expect(statuses).toEqual(["built", "built", "built", "built", "built", "built"]);
       // every row shows at least one work (a row with no work would say concept stage and link nothing)
       for (const id of ["positioning", "audience", "channels", "brand", "measure", "ai"]) expect(await map.locator(`[data-row="${id}"] a`).count(), id).toBeGreaterThan(0);
       const hrefs = await map.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -47,6 +47,7 @@ for (const lang of ["zh", "en"]) {
       expect(hrefs).toContain(`/prototype/read-the-numbers/?lang=${lang}`);
       expect(hrefs).toContain(`/prototype/launch-plan/?lang=${lang}`);
       expect(hrefs).toContain(`/ai-lab/?lang=${lang}#c18`);
+      expect(hrefs).toContain(`/ai-lab/?lang=${lang}#c19`);
       // no result claims
       expect(await map.innerText()).not.toMatch(/\d+\s*%|ROI|轉換率|conversion rate|guarantee|保證/i);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
