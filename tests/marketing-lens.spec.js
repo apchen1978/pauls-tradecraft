@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
       }
       await page.evaluate(() => { document.getElementById("garage-more")?.setAttribute("open", ""); });
       const garage = page.locator("#garage [data-lens]");
-      await expect(garage).toHaveCount(5);
+      await expect(garage).toHaveCount(6);
       for (const line of await garage.all()) await expect(line).toContainText(label);
       // the lines are about marketing ideas and carry no result claims
       const text = (await showcase.allInnerTexts()).concat(await garage.allInnerTexts()).join(" ");

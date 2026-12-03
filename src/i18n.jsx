@@ -754,6 +754,17 @@ const dict = {
       ],
       items: [
         {
+          title: "Ninety Days · 90 天，先開哪個管道",
+          lens: "通路：管道不是越多越好，先有落地、再有人流、最後有人接住。",
+          tag: "示意情境 · 虛構商品 · 雙語原型",
+          spark: "三個月、一個人：管道的順序，比數量重要。",
+          note: "把 90 天排成三段，每段開哪些管道：產品頁、內容、樣品、廣告……。頁面即時指出哪裡接不住：沒落地、超載、沒人跟進。",
+          cta: "排一份 90 天計畫",
+          boundary: "虛構商品、虛構單位與簡化規則，不是行銷預算建議，也沒有成效數字。",
+          href: "/prototype/launch-plan/",
+          latest: true,
+        },
+        {
           title: "Read the Numbers · 同一份數字，兩種讀法",
           lens: "衡量：不被虛榮數字騙，沿著鏈子看哪一段斷了。",
           tag: "示意情境 · 虛構數據 · 雙語原型",
@@ -762,7 +773,6 @@ const dict = {
           cta: "看兩種讀法",
           boundary: "虛構商品與示範數據，不是真實成效，也不代表任何行業的水準。",
           href: "/prototype/read-the-numbers/",
-          latest: true,
         },
         {
           title: "Four Pitches · 四種說法",
@@ -1837,6 +1847,17 @@ const dict = {
       ],
       items: [
         {
+          title: "Ninety Days",
+          lens: "Channels: more is not better; first somewhere to land, then people, then someone to catch them.",
+          tag: "Illustrative · fictional product · bilingual prototype",
+          spark: "Three months, one person: the order of channels matters more than their number.",
+          note: "Lay 90 days out in three phases and choose which channels run in each: the product page, content, samples, ads. The page points out what would not hold: nowhere to land, overload, nobody following up.",
+          cta: "Plan 90 days",
+          boundary: "A fictional product, made-up units and simplified rules: not budget advice, and no results figures.",
+          href: "/prototype/launch-plan/",
+          latest: true,
+        },
+        {
           title: "Read the Numbers",
           lens: "Measurement: do not be fooled by vanity numbers; follow the chain to see which link broke.",
           tag: "Illustrative · fictional data · bilingual prototype",
@@ -1845,7 +1866,6 @@ const dict = {
           cta: "See the two readings",
           boundary: "A fictional product and sample data, not real results, and not a benchmark for any industry.",
           href: "/prototype/read-the-numbers/",
-          latest: true,
         },
         {
           title: "Four Pitches",
