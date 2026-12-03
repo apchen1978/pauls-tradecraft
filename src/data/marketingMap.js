@@ -4,6 +4,7 @@
 
 export const EVIDENCE = {
   handback: { zh: "The Handback Sheet · 交接單", en: "The Handback Sheet", path: "/prototype/handback-sheet/" },
+  launch: { zh: "Ninety Days · 90 天，先開哪個管道", en: "Ninety Days", path: "/prototype/launch-plan/" },
   numbers: { zh: "Read the Numbers · 同一份數字，兩種讀法", en: "Read the Numbers", path: "/prototype/read-the-numbers/" },
   pitches: { zh: "Four Pitches · 四種說法", en: "Four Pitches", path: "/prototype/four-pitches/" },
   buyer: { zh: "The Project Buyer · 專案型貿易商", en: "The Project Buyer", path: "/prototype/project-buyer/" },
@@ -28,7 +29,7 @@ export const MARKETING_MAP = {
     rows: [
       { id: "positioning", name: "定位", ask: "這個產品，對誰、為什麼不一樣？", status: "built", proof: ["handback", "pitches"], remark: "兩個都是虛構情境的示範。" },
       { id: "audience", name: "客群與訊息", ask: "對不同的買家，先講哪一條？", status: "built", proof: ["pitches", "buyer"], remark: "" },
-      { id: "channels", name: "通路與內容", ask: "訊息放在哪裡、做成什麼形式？", status: "partial", proof: ["wellSaid", "worth"], remark: "內容有作品；通路怎麼配（哪個管道、什麼順序），還在概念階段。" },
+      { id: "channels", name: "通路與內容", ask: "訊息放在哪裡、做成什麼形式？", status: "built", proof: ["wellSaid", "worth", "launch"], remark: "內容有作品；通路怎麼配（哪個管道、什麼順序），在 90 天計畫裡排。" },
       { id: "brand", name: "品牌與氛圍", ask: "怎麼讓人記住這個地方的味道？", status: "built", proof: ["gallery", "lounge", "roomverse"], remark: "" },
       { id: "measure", name: "衡量與判斷", ask: "怎麼知道有沒有效，不被虛榮數字騙？", status: "built", proof: ["numbers"], remark: "示範用虛構數據：同一份數字，看最大的數字與沿著鏈子看，結論相反。" },
       { id: "ai", name: "AI 協作流程", ask: "AI 做什麼，人定什麼？", status: "partial", proof: ["feeling", "desk"], remark: "「AI 寫行銷文案，誰對真實性負責」這一章，還在概念階段。" },
@@ -45,7 +46,7 @@ export const MARKETING_MAP = {
     rows: [
       { id: "positioning", name: "Positioning", ask: "Who is this product for, and why is it different?", status: "built", proof: ["handback", "pitches"], remark: "Both are demos on fictional situations." },
       { id: "audience", name: "Audience and message", ask: "To different buyers, which fact goes first?", status: "built", proof: ["pitches", "buyer"], remark: "" },
-      { id: "channels", name: "Channels and content", ask: "Where does the message go, and in what form?", status: "partial", proof: ["wellSaid", "worth"], remark: "Content is built; how to combine channels (which one, in what order) is still at the concept stage." },
+      { id: "channels", name: "Channels and content", ask: "Where does the message go, and in what form?", status: "built", proof: ["wellSaid", "worth", "launch"], remark: "Content is built; how to combine channels (which one, in what order) is worked out in the 90-day plan." },
       { id: "brand", name: "Brand and atmosphere", ask: "How do people remember the feel of a place?", status: "built", proof: ["gallery", "lounge", "roomverse"], remark: "" },
       { id: "measure", name: "Measurement and judgment", ask: "How do you know it worked, without being fooled by vanity numbers?", status: "built", proof: ["numbers"], remark: "A demo on fictional data: the same numbers read two ways, by the biggest number and by following the chain, give opposite verdicts." },
       { id: "ai", name: "AI collaboration", ask: "What does AI do, and what does a person decide?", status: "partial", proof: ["feeling", "desk"], remark: "The chapter on who answers for the truth of AI-written marketing copy is still at the concept stage." },
