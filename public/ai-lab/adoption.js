@@ -30,8 +30,8 @@ export const PART_THREE = {
       cta: "走進導入篇",
       run: "看一次真實的多 agent 流水線",
     },
-    c19: {
-      no: "19",
+    c20: {
+      no: "20",
       title: "一個人用 AI，公司看見了什麼？",
       demo: "範例情境；設計模型，不是統計，成效未驗證。",
       opening: [
@@ -52,8 +52,8 @@ export const PART_THREE = {
       reflect: "一個人一天能回的海外信有限；有 agent 起草、人確認，能處理的量可能增加。實際差多少，要試了才知道，這裡不預設數字。",
       bridge: "看得見，才談得上串起來。接下來看，這條路要經過哪幾關。",
     },
-    c20: {
-      no: "20",
+    c21: {
+      no: "21",
       title: "導入的階段，與每一關的卡點",
       lead: "從一個人用，到整間公司一起用、還能累積下來，通常會經過幾關。點一關看看。",
       demo: "範例情境；設計模型，不是統計，成效未驗證。",
@@ -70,7 +70,7 @@ export const PART_THREE = {
         { n: "4", name: "累積成資產", state: "經驗寫回知識庫，做出內部小工具，甚至對客戶的服務介面。", sees: "看得到累積的上下文與成效。", snag: "人員流動、維護，以及舊資料變成錯誤的記憶。" },
       ],
       later: "更後面：自己的模型",
-      laterLink: "見第 22 章",
+      laterLink: "見第 23 章",
       sandboxTitle: "沙盤：推演你的下一步",
       sandboxLead: "選你有哪些職能、現在在哪一關。結果只是推演，不會送出任何資料。",
       funcsLegend: "你的公司有哪些職能？",
@@ -101,8 +101,8 @@ export const PART_THREE = {
       },
       bridge: "每一關都有人把關；累積到後面，最值錢的是公司的記憶。",
     },
-    c21: {
-      no: "21",
+    c22: {
+      no: "22",
       title: "讓公司有記憶",
       demo: "範例情境；設計模型，不是統計，成效未驗證。",
       opening: [
@@ -154,8 +154,8 @@ export const PART_THREE = {
       dataLink: "想看更細的分法：第 18 章資料台",
       bridge: "有了記憶，就會有人問：萬一這些放在別人的系統裡呢？",
     },
-    c22: {
-      no: "22",
+    c23: {
+      no: "23",
       title: "萬一？先想好 Plan A 和 Plan B",
       demo: "範例情境；設計模型，不是統計，成效未驗證。",
       lead: "負責人常問：「我的資料和經驗，放在別人的系統裡怎麼辦？」不用等出事才想，先把常見的情境排一排。",
@@ -209,8 +209,8 @@ export const PART_THREE = {
       cta: "Step into Part III",
       run: "See a real multi-agent run",
     },
-    c19: {
-      no: "19",
+    c20: {
+      no: "20",
       title: "One person uses AI. What does the company see?",
       demo: "Example scenario; a design model, not statistics; results unverified.",
       opening: [
@@ -231,8 +231,8 @@ export const PART_THREE = {
       reflect: "One person can only answer so many overseas emails a day. With an agent drafting and a person confirming, the volume they can handle may rise. How much, only a trial will show; no figure is assumed here.",
       bridge: "You can only connect what you can see. Next: the steps this road passes through.",
     },
-    c20: {
-      no: "20",
+    c21: {
+      no: "21",
       title: "The stages of adoption, and what snags at each",
       lead: "From one person using AI to a whole company using it together and keeping what it learns, there are usually a few stages. Tap one.",
       demo: "Example scenario; a design model, not statistics; results unverified.",
@@ -249,7 +249,7 @@ export const PART_THREE = {
         { n: "4", name: "Building an asset", state: "Experience is written back to a knowledge base; small internal tools appear, even a service front for customers.", sees: "The built-up context and its effects.", snag: "Staff turnover, upkeep, and old data turning into wrong memory." },
       ],
       later: "Further on: your own model",
-      laterLink: "See chapter 22",
+      laterLink: "See chapter 23",
       sandboxTitle: "Sandbox: work out your next step",
       sandboxLead: "Pick the functions you have and where you are now. The result is only a walk-through; nothing is sent anywhere.",
       funcsLegend: "Which functions does your company have?",
@@ -280,8 +280,8 @@ export const PART_THREE = {
       },
       bridge: "A person checks at every stage; further on, what is worth most is the company’s memory.",
     },
-    c21: {
-      no: "21",
+    c22: {
+      no: "22",
       title: "Giving the company a memory",
       demo: "Example scenario; a design model, not statistics; results unverified.",
       opening: [
@@ -333,8 +333,8 @@ export const PART_THREE = {
       dataLink: "A finer split: chapter 18, the data desk",
       bridge: "Once there is a memory, someone asks: what if it all sits in someone else’s system?",
     },
-    c22: {
-      no: "22",
+    c23: {
+      no: "23",
       title: "What if? Plan A and Plan B first",
       demo: "Example scenario; a design model, not statistics; results unverified.",
       lead: "Decision-makers often ask: “What if my data and experience sit in someone else’s system?” No need to wait for trouble; line up the usual cases first.",
@@ -546,7 +546,7 @@ function build() {
   const artBar = h("div", "p3-art-bar"); add(artBar, artCap, replay);
   add(art, artStage, artBar);
   const jump = h("nav", "p3-jump-bar"); jump.id = "p3-jump";
-  ["c19", "c20", "c21", "c22"].forEach((id) => { const a = h("a", "p3-jump-btn"); a.href = "#" + id; jump.append(a); });
+  ["c20", "c21", "c22", "c23"].forEach((id) => { const a = h("a", "p3-jump-btn"); a.href = "#" + id; jump.append(a); });
   add(partHeader, partKicker, partTitle, art, jump, partIntro, scope);
 
   const banner = h("section", "adopt-entry"); banner.id = "adopt-entry"; banner.setAttribute("aria-labelledby", "adopt-entry-title");
@@ -574,9 +574,9 @@ function build() {
     add(section, no, title, demo);
     return { section, body: h("div", "p3-body") };
   };
-  const c19 = chapter("c19"), c20 = chapter("c20"), c21 = chapter("c21"), c22 = chapter("c22");
-  [c19, c20, c21, c22].forEach((c) => c.section.append(c.body));
-  return { partHeader, banner, c19, c20, c21, c22 };
+  const c20 = chapter("c20"), c21 = chapter("c21"), c22 = chapter("c22"), c23 = chapter("c23");
+  [c20, c21, c22, c23].forEach((c) => c.section.append(c.body));
+  return { partHeader, banner, c20, c21, c22, c23 };
 }
 
 const built = typeof document === "undefined" ? null : build();
@@ -630,8 +630,8 @@ function renderScope(x) {
 }
 
 function renderC19(x) {
-  const c = x.c19; const { section, body } = built.c19;
-  $("c19-no").textContent = c.no; $("c19-title").textContent = c.title; $("c19-demo").textContent = c.demo;
+  const c = x.c20; const { section, body } = built.c20;
+  $("c20-no").textContent = c.no; $("c20-title").textContent = c.title; $("c20-demo").textContent = c.demo;
   const opening = h("div", "p3-opening"); c.opening.forEach((t) => opening.append(h("p", "sub", t)));
   const chain = h("section", "p3-card"); chain.setAttribute("aria-label", c.chainTitle);
   const ui = P3_UI[currentLang()];
@@ -650,7 +650,7 @@ function renderC19(x) {
 }
 
 function renderStagePanel(x) {
-  const c = x.c20; const stage = c.stages.find((s) => s.n === picked.stage) || c.stages[0];
+  const c = x.c21; const stage = c.stages.find((s) => s.n === picked.stage) || c.stages[0];
   const panel = $("p3-stage-panel");
   panel.replaceChildren();
   add(panel, h("h4", null, `${stage.n} · ${stage.name}`));
@@ -660,7 +660,7 @@ function renderStagePanel(x) {
 }
 
 function renderSandboxResult(x) {
-  const c = x.c20; const out = $("p3-result");
+  const c = x.c21; const out = $("p3-result");
   out.replaceChildren();
   if (picked.now === "") { out.dataset.state = "idle"; out.append(h("p", null, c.idle)); return; }
   out.dataset.state = "done";
@@ -685,8 +685,8 @@ function renderSandboxResult(x) {
 }
 
 function renderC20(x) {
-  const c = x.c20; const { body } = built.c20;
-  $("c20-no").textContent = c.no; $("c20-title").textContent = c.title; $("c20-demo").textContent = c.demo;
+  const c = x.c21; const { body } = built.c21;
+  $("c21-no").textContent = c.no; $("c21-title").textContent = c.title; $("c21-demo").textContent = c.demo;
   const lead = h("p", "sub", c.lead);
 
   const track = h("fieldset", "p3-set"); track.append(h("legend", null, c.stageLegend));
@@ -697,7 +697,7 @@ function renderC20(x) {
     add(text, h("span", "p3-stage-n", s.n), h("span", "p3-stage-name", s.name));
     row.append(opt);
   });
-  const later = h("div", "p3-later-chip"); add(later, h("span", null, c.later), h("a", null, c.laterLink)); later.querySelector("a").href = "#c22";
+  const later = h("div", "p3-later-chip"); add(later, h("span", null, c.later), h("a", null, c.laterLink)); later.querySelector("a").href = "#c23";
   row.append(later);
   const panel = h("div", "p3-stage-panel"); panel.id = "p3-stage-panel";
   track.append(row);
@@ -721,8 +721,8 @@ function renderC20(x) {
 }
 
 function renderC21(x) {
-  const c = x.c21; const { body } = built.c21;
-  $("c21-no").textContent = c.no; $("c21-title").textContent = c.title; $("c21-demo").textContent = c.demo;
+  const c = x.c22; const { body } = built.c22;
+  $("c22-no").textContent = c.no; $("c22-title").textContent = c.title; $("c22-demo").textContent = c.demo;
   const opening = h("div", "p3-opening"); c.opening.forEach((t) => opening.append(h("p", "sub", t)));
   const terms = h("details", "access-reveal p3-reveal"); terms.append(h("summary", null, c.termsReveal));
   const dl = h("dl", "p3-dl"); c.terms.forEach(([k, v]) => add(dl, h("dt", null, k), h("dd", null, v))); terms.append(dl);
@@ -767,7 +767,7 @@ function renderC21(x) {
 }
 
 function renderScenario(x) {
-  const c = x.c22; const s = c.scenarios.find((item) => item.id === picked.scenario) || c.scenarios[0];
+  const c = x.c23; const s = c.scenarios.find((item) => item.id === picked.scenario) || c.scenarios[0];
   const out = $("p3-scenario"); out.replaceChildren();
   const cardA = h("div", "p3-plan p3-plan-a"); add(cardA, h("strong", null, c.labels.a), h("p", null, s.a));
   const cardB = h("div", "p3-plan p3-plan-b"); add(cardB, h("strong", null, c.labels.b), h("p", null, s.b));
@@ -776,8 +776,8 @@ function renderScenario(x) {
 }
 
 function renderC22(x) {
-  const c = x.c22; const { body } = built.c22;
-  $("c22-no").textContent = c.no; $("c22-title").textContent = c.title; $("c22-demo").textContent = c.demo;
+  const c = x.c23; const { body } = built.c23;
+  $("c23-no").textContent = c.no; $("c23-title").textContent = c.title; $("c23-demo").textContent = c.demo;
   const set = h("fieldset", "p3-set"); set.append(h("legend", null, c.legend));
   const opts = h("div", "p3-options"); opts.setAttribute("role", "radiogroup");
   c.scenarios.forEach((s) => opts.append(radioOption("p3-scn", `p3-scn-${s.id}`, s.id, picked.scenario === s.id, s.name, () => { picked.scenario = s.id; renderScenario(PART_THREE[currentLang()]); })));
@@ -801,7 +801,7 @@ function render() {
   if (!built.partHeader.isConnected) {
     const latest = $("latest");
     const anchor = latest || null;
-    const nodes = [built.partHeader, built.c19.section, built.c20.section, built.c21.section, built.c22.section];
+    const nodes = [built.partHeader, built.c20.section, built.c21.section, built.c22.section, built.c23.section];
     if (anchor) nodes.forEach((n) => anchor.before(n)); else $("main")?.append(...nodes);
   }
   $("part3-kicker").textContent = x.part.kicker;
@@ -811,7 +811,7 @@ function render() {
   const ui = P3_UI[currentLang()];
   $("p3-replay").textContent = ui.replay;
   const jump = $("p3-jump"); jump.setAttribute("aria-label", ui.jumpLabel);
-  [...jump.children].forEach((a, i) => { a.replaceChildren(h("span", null, String(19 + i)), document.createTextNode(ui.jump[i])); });
+  [...jump.children].forEach((a, i) => { a.replaceChildren(h("span", null, String(20 + i)), document.createTextNode(ui.jump[i])); });
   if (!built.banner.isConnected) {
     const nav = document.querySelector(".hero-navigation");
     if (nav) nav.before(built.banner);
@@ -827,12 +827,6 @@ function render() {
   renderScope(x); renderC19(x); renderC20(x); renderC21(x); renderC22(x);
   applyReveal();
 
-  const c18 = $("c18");
-  if (c18) {
-    let bridge = $("c18-to-part3");
-    if (!bridge) { bridge = h("p", "sub chapter-bridge"); bridge.id = "c18-to-part3"; c18.append(bridge); }
-    bridge.textContent = currentLang() === "en" ? "The data is clear. Next: how the whole company uses it together." : "資料說清楚了。接下來看，整間公司怎麼一起用。";
-  }
 }
 
 if (built) {
@@ -844,7 +838,7 @@ if (built) {
     once.observe(artStage);
   }
   if ("IntersectionObserver" in window) {
-    const targets = [["part3", built.partHeader], ["c19", built.c19.section], ["c20", built.c20.section], ["c21", built.c21.section], ["c22", built.c22.section]];
+    const targets = [["part3", built.partHeader], ["c20", built.c20.section], ["c21", built.c21.section], ["c22", built.c22.section], ["c23", built.c23.section]];
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;

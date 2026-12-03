@@ -10,7 +10,7 @@ for (const lang of ["zh", "en"]) {
     // jump buttons and replay
     const jumps = page.locator("#p3-jump a");
     await expect(jumps).toHaveCount(4);
-    for (const [i, id] of ["c19", "c20", "c21", "c22"].entries()) await expect(jumps.nth(i)).toHaveAttribute("href", `#${id}`);
+    for (const [i, id] of ["c20", "c21", "c22", "c23"].entries()) await expect(jumps.nth(i)).toHaveAttribute("href", `#${id}`);
     await expect(page.locator("#p3-replay")).toBeVisible();
     await page.locator("#p3-replay").click();
     await expect(page.locator("#p3-art-stage")).toHaveClass(/is-sweeping/);
@@ -28,24 +28,24 @@ for (const lang of ["zh", "en"]) {
     await zone("in").click();
     await expect(page.locator("#p3-scope .p3-scope-guide a")).toHaveCount(0);
 
-    // chapter 19 simulation
+    // chapter 21 simulation
     await page.locator("#p3-sim-btn").scrollIntoViewIfNeeded();
     await page.locator("#p3-sim-btn").click();
-    await expect(page.locator("#c19 .p3-chain-a .p3-node.is-stuck").first()).toBeVisible({ timeout: 6000 });
-    await expect(page.locator("#c19 .p3-chain-b .p3-gate.is-checked")).toHaveCount(2, { timeout: 12000 });
+    await expect(page.locator("#c20 .p3-chain-a .p3-node.is-stuck").first()).toBeVisible({ timeout: 6000 });
+    await expect(page.locator("#c20 .p3-chain-b .p3-gate.is-checked")).toHaveCount(2, { timeout: 12000 });
     await expect(page.locator("#p3-sim-status")).not.toHaveText("");
     // language switch in the middle of nothing running must leave the page working
     await page.locator("#p3-sim-btn").click();
-    await expect(page.locator("#c19 .is-checked, #c19 .is-stuck, #c19 .is-active")).toHaveCount(0);
+    await expect(page.locator("#c20 .is-checked, #c20 .is-stuck, #c20 .is-active")).toHaveCount(0);
 
-    // chapter 21 flywheel: tabbable, pin by keyboard, unpin
-    const items = page.locator("#c21 .p3-wheel-item");
+    // chapter 23 flywheel: tabbable, pin by keyboard, unpin
+    const items = page.locator("#c22 .p3-wheel-item");
     await expect(items).toHaveCount(6);
     await items.nth(2).focus();
     await page.keyboard.press("Enter");
     await expect(items.nth(2)).toHaveAttribute("aria-pressed", "true");
     await expect(items.nth(2)).toHaveClass(/is-active/);
-    await expect(page.locator("#c21 .p3-wheel-detail")).not.toBeEmpty();
+    await expect(page.locator("#c22 .p3-wheel-detail")).not.toBeEmpty();
     await page.keyboard.press("Enter");
     await expect(items.nth(2)).toHaveAttribute("aria-pressed", "false");
 
@@ -61,10 +61,10 @@ test("Part III: reduced motion shows everything at once and does not sweep or ro
   await expect(page.locator("#p3-art-stage")).not.toHaveClass(/is-sweeping/);
   await expect(page.locator(".p3-reveal-el")).toHaveCount(0);
   await page.locator("#p3-sim-btn").click();
-  await expect(page.locator("#c19 .p3-chain-b .p3-gate.is-checked")).toHaveCount(2);
-  const before = await page.locator("#c21 .p3-wheel-item.is-active").count();
+  await expect(page.locator("#c20 .p3-chain-b .p3-gate.is-checked")).toHaveCount(2);
+  const before = await page.locator("#c22 .p3-wheel-item.is-active").count();
   await page.waitForTimeout(3200);
-  expect(await page.locator("#c21 .p3-wheel-item.is-active").count()).toBe(before);
+  expect(await page.locator("#c22 .p3-wheel-item.is-active").count()).toBe(before);
 });
 
 test("Part III: switching language rebuilds the controls without stacking timers", async ({ page }) => {
@@ -72,7 +72,7 @@ test("Part III: switching language rebuilds the controls without stacking timers
   await page.locator("#p3-sim-btn").click();
   await page.evaluate(() => document.documentElement.setAttribute("lang", "en"));
   await expect(page.locator("#p3-sim-btn")).toContainText("Simulate");
-  await expect(page.locator("#c19 .is-checked, #c19 .is-stuck, #c19 .is-active")).toHaveCount(0);
+  await expect(page.locator("#c20 .is-checked, #c20 .is-stuck, #c20 .is-active")).toHaveCount(0);
   await expect(page.locator("#p3-jump a").first()).toContainText("Person to company");
   await expect(page.locator("#p3-scope button.p3-zone")).toHaveCount(3);
 });

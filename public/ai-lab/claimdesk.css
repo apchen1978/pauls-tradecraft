@@ -1,0 +1,59 @@
+.claimdesk { --claimdesk-accent: var(--gold); }
+.claimdesk-opening { max-width: 760px; margin-top: 14px; }
+.claimdesk-opening p { margin: 5px 0; color: var(--body); line-height: 1.65; }
+.claimdesk-desk { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.claimdesk-desk h3 { margin: 0; color: var(--bone); font-size: clamp(1.08rem, 2.4vw, 1.3rem); }
+.claimdesk-facts { margin-top: 14px; padding: 10px 14px; border-left: 2px solid var(--gold); border-radius: 0 8px 8px 0; background: rgba(226,193,128,.07); color: var(--body); font-size: 14px; line-height: 1.6; }
+.claimdesk-facts strong { color: var(--bone); }
+.claimdesk-set { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.claimdesk-set legend { padding: 0; margin: 0 0 10px; color: var(--meta); font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.claimdesk-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.claimdesk-verdicts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.claimdesk-option { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); color: var(--body); cursor: pointer; }
+.claimdesk-option input { margin: 3px 0 0; accent-color: var(--gold); flex: 0 0 auto; }
+.claimdesk-option:has(input:checked) { border-color: rgba(226,193,128,.6); background: rgba(226,193,128,.09); }
+.claimdesk-option:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+.claimdesk-option-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.claimdesk-option-text strong { color: var(--bone); font-weight: 600; font-size: 14px; line-height: 1.5; }
+.claimdesk-option-text small { color: var(--gold); font-size: 12px; letter-spacing: .06em; }
+.claimdesk-result { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--meta); border-radius: 0 12px 12px 0; background: rgba(255,255,255,.035); }
+.claimdesk-result h4 { margin: 0 0 8px; color: var(--bone); font-size: 1rem; }
+.claimdesk-result-body p { margin: 6px 0; color: var(--body); line-height: 1.6; }
+.claimdesk-result-body strong { color: var(--bone); }
+.claimdesk-status { display: inline-block; padding: 3px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.claimdesk-result[data-state="ok"] { border-left-color: var(--mint); }
+.claimdesk-result[data-state="ok"] .claimdesk-status { color: var(--mint); }
+.claimdesk-result[data-state="limit"] { border-left-color: var(--gold); }
+.claimdesk-result[data-state="limit"] .claimdesk-status { color: var(--gold); }
+.claimdesk-result[data-state="no"] { border-left-color: #ee9a8f; background: rgba(238,154,143,.07); }
+.claimdesk-result[data-state="no"] .claimdesk-status { color: #ee9a8f; }
+.claimdesk-list, .claimdesk-steps, .claimdesk-fixes { display: grid; gap: 8px; margin: 12px 0 18px; padding: 0; list-style: none; counter-reset: claim; }
+.claimdesk-list li, .claimdesk-steps li, .claimdesk-fixes li { padding: 10px 14px; border-left: 2px solid var(--gold); border-radius: 0 8px 8px 0; background: rgba(226,193,128,.055); color: var(--body); line-height: 1.55; }
+.claimdesk-list strong, .claimdesk-steps strong { color: var(--bone); }
+.claimdesk-fixes li { counter-increment: claim; }
+.claimdesk-fixes li::before { content: counter(claim) ". "; color: var(--gold); font-weight: 700; }
+.claimdesk-closing { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.claimdesk-closing h4 { margin: 18px 0 8px; color: var(--bone); font-size: 1rem; }
+.claimdesk-closing-body p { margin: 4px 0; color: var(--body); line-height: 1.6; }
+.claimdesk-ledger-rows { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.claimdesk-ledger-rows li { display: grid; grid-template-columns: 1.3fr 1.2fr .8fr 1fr; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }
+.claimdesk-cell { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.claimdesk-cell small { color: var(--meta); font-size: 11.5px; letter-spacing: .06em; }
+.claimdesk-cell b { color: var(--bone); font-weight: 600; font-size: 14px; line-height: 1.5; }
+.claimdesk-formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.claimdesk-format { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }
+.claimdesk-format strong { color: var(--gold); }
+.claimdesk-format p { margin: 8px 0 0; color: var(--body); font-size: 14px; line-height: 1.6; }
+.claimdesk-spirit { margin-top: 16px; color: var(--bone); }
+.claimdesk-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 0; }
+.claimdesk-links a { color: var(--gold); text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .claimdesk-formats { grid-template-columns: 1fr; }
+  .claimdesk-ledger-rows li { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .claimdesk-desk { padding: 16px 12px; }
+  .claimdesk-options, .claimdesk-verdicts { grid-template-columns: 1fr; }
+  .claimdesk-ledger-rows li { grid-template-columns: 1fr; }
+}

@@ -27,7 +27,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#rail [data-target='c18']").evaluate((node) => node.previousElementSibling?.dataset.target)).resolves.toBe("c17");
       await expect(page.locator("#c17").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c18");
       // Part III now sits between chapter 18 and the latest notes
-      await expect(page.locator("#c18").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("part3");
+      await expect(page.locator("#c18").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c19");
       await expect(page.locator("#c17-to-c18")).toHaveText(copy.bridge);
       await expect(page.locator("#main .chapter[id^='c']")).toHaveCount(NAV_CHAPTERS.filter(({ id }) => /^c\d+$/.test(id)).length);
 
