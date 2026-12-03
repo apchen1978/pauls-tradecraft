@@ -165,6 +165,8 @@
       .face { width: 56px; height: 56px; }
       .faces .face { width: 56px; height: 56px; }
     }
+    .hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; margin: 18px 0 22px; border-radius: 8px; }
+    @media (max-width: 560px) { .hero-art { aspect-ratio: 16 / 10; } }
   </style>
 </head>
 <body>
@@ -177,6 +179,7 @@
         <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
+    <img class="hero-art" src="/prototype/code-words/hero-800.webp" srcset="/prototype/code-words/hero-800.webp 800w, /prototype/code-words/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="700" decoding="async">
     <p class="boundary" id="boundary"></p>
     <h1 id="title" tabindex="-1"></h1>
     <p class="lede" id="lede"></p>
