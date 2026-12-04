@@ -223,10 +223,10 @@ export default function Showcase() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${room.cta}: ${room.name}`}
-                            className="group mt-3 inline-flex min-h-11 items-center gap-2 self-start border-b border-[#d3ad62] pb-1 text-base text-[#f1e9da] transition-colors hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]"
+                            className="link-pill room-entry-pill group mt-3 self-start text-base"
                           >
                             <span aria-hidden="true">{room.cta}</span>
-                            <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
                           </a>
                         </div>
                       </li>
