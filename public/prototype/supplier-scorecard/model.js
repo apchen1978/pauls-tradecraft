@@ -171,10 +171,12 @@ export function decide(profile, suppliers) {
   const trial = trialScore ? {
     supplierId: trialScore.id,
     evidenceRefs: trialScore.evidenceRefs,
-    reason: pendingEvidence
-      ? { zh: `先以${byId.get(trialScore.id).type.zh}小量試單，補齊${unresolved.map((entry) => entry.evidence.zh).join("、")}再評估。`, en: `Use a small trial order with ${byId.get(trialScore.id).type.en} to gather ${unresolved.map((entry) => entry.evidence.en).join(" and ")} before reassessment.` }
+    reason: trialScore.eligibility === "conditional"
+      ? { zh: `${byId.get(trialScore.id).type.zh}仍有條件式門檻；先打樣與驗證，不下正式採購單。`, en: `${byId.get(trialScore.id).type.en} still has conditional gates; sample and verify first, with no formal purchase order.` }
       : { zh: `先以${byId.get(trialScore.id).type.zh}小量試單，查驗品質與交付紀錄。`, en: `Use a small trial order with ${byId.get(trialScore.id).type.en} to check quality and delivery records.` },
-    scope: { zh: "先小量；核對樣品、交期、認證與付款條件，不推定量產結果。", en: "Start small; verify samples, delivery, certification and payment terms without assuming production outcomes." },
+    scope: trialScore.eligibility === "conditional"
+      ? { zh: "只做打樣與證據查核；門檻轉為通過前不下正式採購單。", en: "Limit this step to samples and evidence checks; place no formal purchase order until the gates pass." }
+      : { zh: "先小量試單；核對品質、交期與付款條件，不推定量產結果。", en: "Start with a small trial order; check quality, delivery and payment terms without assuming production outcomes." },
   } : null;
   const reevaluateWhen = sensitivity(profile, suppliers).filter((entry) => entry.flipsTop).map((entry) => ({
     supplierId: entry.supplierId,

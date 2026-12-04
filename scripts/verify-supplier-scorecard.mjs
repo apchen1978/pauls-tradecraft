@@ -160,6 +160,10 @@ test("naive ranking promotes C on price while the formal decision withholds a pr
   assert.match(formal.pendingEvidence.reason.en, /certification evidence.*lacks|lacks.*certification evidence/i);
   assert.equal(formal.pendingEvidence.missing[0].evidenceRef, null);
   assert.equal(formal.trial.supplierId, "C");
+  assert.match(formal.trial.reason.zh, /條件式門檻.*不下正式採購單/);
+  assert.match(formal.trial.reason.en, /conditional gates.*no formal purchase order/);
+  assert.match(formal.trial.scope.zh, /只做打樣.*不下正式採購單/);
+  assert.match(formal.trial.scope.en, /Limit this step to samples.*no formal purchase order/);
   assert.equal(formal.backup.id, "A");
   assertLocales(formal.trial.reason);
   assertLocales(formal.trial.scope);
