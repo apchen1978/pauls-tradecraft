@@ -90,7 +90,7 @@ function WideCard({ item, g }) {
           {item.caseHref ? (
             <a
               href={item.caseHref}
-              className="text-sm font-semibold text-moss underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="link-pill text-sm font-semibold text-moss transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               {item.caseLabel}
             </a>

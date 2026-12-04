@@ -27,7 +27,7 @@ export default function HeroOutcomes() {
               <div className="mt-5 border-t border-forest/10 pt-4">
                 <p className="text-xs font-semibold text-moss">{t.hero.outcomesTakeaway}</p>
                 <p className="mt-1.5 text-sm font-medium leading-relaxed text-ink">{outcome.takeaway}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors group-hover:text-amber">
+                <span className="link-pill mt-4 inline-flex items-center gap-1 text-sm font-semibold text-forest transition-colors group-hover:text-amber">
                   {outcome.linkLabel}
                   <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
                 </span>

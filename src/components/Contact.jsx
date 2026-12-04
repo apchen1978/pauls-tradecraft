@@ -43,7 +43,7 @@ export default function Contact() {
           <a
             href={onePagerUrl}
             download
-            className="inline-flex items-center gap-2 text-sm font-medium text-ondark underline decoration-bone/30 underline-offset-4 transition-colors hover:text-gold"
+            className="link-pill inline-flex items-center gap-2 text-sm font-medium text-ondark transition-colors hover:text-gold"
           >
             <FilePdf size={16} weight="bold" />
             {t.contact.onePager}

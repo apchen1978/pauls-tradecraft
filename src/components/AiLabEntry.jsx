@@ -35,7 +35,7 @@ export default function AiLabEntry() {
               <span>{a.cta}</span>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <a href={`/ai-lab/?lang=${lang}#c18`} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ondark underline decoration-white/30 underline-offset-4 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
+            <a href={`/ai-lab/?lang=${lang}#c18`} className="link-pill mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ondark hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
               {a.dataDeskLink}
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
@@ -101,7 +101,7 @@ export default function AiLabEntry() {
               </a>
               <a
                 href={`/ai-lab/orchestration/?lang=${lang}`}
-                className="flex min-h-11 items-center text-sm font-medium text-ondark underline decoration-white/30 underline-offset-4 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                className="link-pill flex w-fit min-h-11 items-center text-sm font-medium text-ondark hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
               >
                 {a.adoptRun}
               </a>

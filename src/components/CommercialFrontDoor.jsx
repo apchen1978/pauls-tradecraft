@@ -80,11 +80,11 @@ export default function CommercialFrontDoor() {
               <p className="text-xs font-semibold text-amber">{step.label}</p>
               <h3 className="mt-6 max-w-[26ch] text-xl font-semibold leading-snug tracking-tight text-forest md:text-2xl">{step.title}</h3>
               <p className="mt-3 max-w-[50ch] text-sm leading-relaxed text-moss">{step.body}</p>
-              <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 group-hover:text-amber">{step.link}<ArrowUpRight size={16} weight="bold" aria-hidden="true" /></span>
+              <span className="link-pill mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-forest group-hover:text-amber">{step.link}<ArrowUpRight size={16} weight="bold" aria-hidden="true" /></span>
             </a>
           ))}
         </div>
-        <a href={routes.guide} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+        <a href={routes.guide} target="_blank" rel="noreferrer" className="link-pill mt-4 inline-flex items-center gap-1 text-xs font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
           {c.guideLink}<ArrowUpRight size={13} weight="bold" aria-hidden="true" />
         </a>
         <div className="mt-6 border-t border-line pt-6 md:flex md:items-start md:justify-between md:gap-8">
@@ -95,7 +95,7 @@ export default function CommercialFrontDoor() {
           </div>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 md:mt-1 md:max-w-sm">
             {[routes.discovery, routes.rfq, routes.decision].map((href, index) => (
-              <a key={href} href={withDemoLang(href, lang)} className="inline-flex items-center gap-1 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{c.proofLinks[index]}<ArrowUpRight size={14} weight="bold" aria-hidden="true" /></a>
+              <a key={href} href={withDemoLang(href, lang)} className="link-pill inline-flex items-center gap-1 text-sm font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{c.proofLinks[index]}<ArrowUpRight size={14} weight="bold" aria-hidden="true" /></a>
             ))}
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function CommercialFrontDoor() {
             <p className="text-sm font-semibold text-forest">{c.productStartTitle}</p>
             <p className="mt-1 text-sm leading-relaxed text-moss">{c.productStartBody}</p>
           </div>
-          <a href="#capabilities" className="inline-flex shrink-0 self-start items-center gap-1 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:self-auto">
+          <a href="#capabilities" className="link-pill inline-flex shrink-0 self-start items-center gap-1 text-sm font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:self-auto">
             {c.productStartLink}<ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           </a>
         </div>

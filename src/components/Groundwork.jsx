@@ -22,7 +22,7 @@ export default function Groundwork() {
             <p className="mt-2 text-sm font-semibold leading-relaxed text-forest md:text-base">{content.outcome}</p>
           </div>
 
-          <a href="#outcomes" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-forest underline decoration-forest/30 underline-offset-4 transition-colors hover:text-amber">
+          <a href="#outcomes" className="link-pill mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors hover:text-amber">
             {content.cta}
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           </a>

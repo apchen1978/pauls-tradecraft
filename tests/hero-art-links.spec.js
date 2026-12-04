@@ -9,7 +9,7 @@ for (const lang of ["zh", "en"]) {
       const hero = page.locator("section").first();
       const gallery = hero.locator(`a[href="/gallery/?lang=${lang}"]`).filter({ visible: true });
       await expect(gallery).toHaveCount(1);
-      await expect(gallery).toHaveText(lang === "zh" ? "藝文專區" : "Arts");
+      await expect(gallery).toHaveText(lang === "zh" ? "AI 藝文特區" : "AI Arts");
       // Paul 2026-12-04: the music zone is no longer a button of its own; it is reached from inside the Arts zone
       await expect(hero.locator('a[href^="/music-lounge/"]')).toHaveCount(0);
       // the old third button is gone from the hero; the Contact entry stays in the top bar
@@ -35,6 +35,6 @@ for (const lang of ["zh", "en"]) {
     const link = page.locator("#sound-link");
     await expect(link).toHaveAttribute("href", `/music-lounge/?lang=${lang}`);
     await expect(page.locator("#sound-title")).toHaveText(lang === "zh" ? "畫的聲音" : "The sound of the rooms");
-    await expect(link).toHaveText(lang === "zh" ? "聽聽房間的聲音" : "Hear the rooms");
+    await expect(link).toHaveText("AI Music Lounge");
   });
 }
