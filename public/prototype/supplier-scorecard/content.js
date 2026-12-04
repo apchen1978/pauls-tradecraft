@@ -1,0 +1,123 @@
+// Synthetic example data and paired public copy for the supplier scorecard.
+const supplierExamples = [
+  {
+    id: "A",
+    type: { zh: "大廠", en: "Large manufacturer" },
+    data: {
+      quality: { score: 4, level: "verified", note: { zh: "有可查的品質紀錄。", en: "Quality records are available for review." } },
+      delivery: { score: 5, level: "verified", note: { zh: "交期紀錄完整。", en: "Delivery records are complete." } },
+      cost: { score: 3, level: "verified", note: { zh: "出口前費用明細可查；最小訂量較高。", en: "The pre-export cost breakdown is available; minimum order quantity is high." } },
+      compliance: { score: 4, level: "verified", note: { zh: "認證資料可查。", en: "Certification records are available." } },
+      finance: { score: 4, level: "verified", note: { zh: "付款條件已提供。", en: "Payment terms have been provided." } },
+      cooperation: { score: 3, level: "verified", note: { zh: "溝通與配合紀錄可查。", en: "Cooperation records are available." } },
+    },
+    gates: {
+      certification: { status: "pass", note: { zh: "認證路徑已查證。", en: "Certification path has been checked." } },
+      capacity: { status: "pass", note: { zh: "最低可交付量已確認。", en: "Minimum deliverable capacity has been confirmed." } },
+      traceability: { status: "pass", note: { zh: "資料來源可查。", en: "Source records can be traced." } },
+    },
+    flags: ["highMoq"],
+  },
+  {
+    id: "B",
+    type: { zh: "中型專業廠", en: "Mid-sized specialist" },
+    data: {
+      quality: { score: 5, level: "verified", note: { zh: "品質紀錄完整。", en: "Quality records are complete." } },
+      delivery: { score: 3, level: "claimed", note: { zh: "交期由供應商自述；產能偏緊。", en: "Delivery timing is supplier-reported; capacity is tight." } },
+      cost: { score: 2, level: "verified", note: { zh: "出口前費用明細可查，價格中上。", en: "The pre-export cost breakdown is available; pricing is above average in this example." } },
+      compliance: { score: 5, level: "verified", note: { zh: "認證資料可查。", en: "Certification records are available." } },
+      finance: { score: 3, level: "verified", note: { zh: "付款條件已提供。", en: "Payment terms have been provided." } },
+      cooperation: { score: 4, level: "verified", note: { zh: "溝通紀錄可查。", en: "Communication records are available." } },
+    },
+    gates: {
+      certification: { status: "pass", note: { zh: "認證路徑已查證。", en: "Certification path has been checked." } },
+      capacity: { status: "pass", note: { zh: "可達最低交付量，但產能偏緊。", en: "Minimum volume can be delivered, though capacity is tight." } },
+      traceability: { status: "pass", note: { zh: "資料來源可查。", en: "Source records can be traced." } },
+    },
+    flags: ["capacityTight"],
+  },
+  {
+    id: "C",
+    type: { zh: "新廠", en: "New manufacturer" },
+    data: {
+      quality: { score: 4, level: "claimed", note: { zh: "品質由供應商自述，待打樣。", en: "Quality is supplier-reported and needs a sample check." } },
+      delivery: { score: null, level: "unknown", note: { zh: "尚無交期證據。", en: "No delivery evidence is available yet." } },
+      cost: { score: 5, level: "verified", note: { zh: "本次示範報價最低，出口前費用明細可查。", en: "The sample quote is lowest; the pre-export cost breakdown is available." } },
+      compliance: { score: null, level: "unknown", note: { zh: "認證仍在辦理，尚無正式證據。", en: "Certification is in progress; no formal evidence is available yet." } },
+      finance: { score: 4, level: "claimed", note: { zh: "付款條件由供應商自述。", en: "Payment terms are supplier-reported." } },
+      cooperation: { score: 4, level: "claimed", note: { zh: "配合度由供應商自述。", en: "Cooperation is supplier-reported." } },
+    },
+    gates: {
+      certification: { status: "path", note: { zh: "認證辦理中，下單前要查證。", en: "Certification is in progress and needs verification before an order." } },
+      capacity: { status: "pass", note: { zh: "最低可交付量已確認。", en: "Minimum deliverable capacity has been confirmed." } },
+      traceability: { status: "pass", note: { zh: "現有資料來源可查。", en: "Available source records can be traced." } },
+    },
+    flags: ["dataGaps", "singleSource"],
+  },
+];
+
+// Fictional reference IDs make each displayed claim traceable without implying a real audit.
+const evidenceLabels = {
+  quality: { zh: "品質紀錄", en: "quality record" },
+  delivery: { zh: "交期紀錄", en: "delivery record" },
+  cost: { zh: "出口前費用明細", en: "pre-export cost record" },
+  compliance: { zh: "認證資料", en: "certification record" },
+  finance: { zh: "付款條件紀錄", en: "payment-term record" },
+  cooperation: { zh: "溝通紀錄", en: "communication record" },
+};
+const evidenceCodes = { quality: "QUA", delivery: "DEL", cost: "CST", compliance: "CER", finance: "FIN", cooperation: "COO" };
+const reference = (id, label, level) => ({
+  id,
+  description: {
+    zh: `${level === "claimed" ? "供應商自述" : "示範"}${label.zh} ${id}（示範）`,
+    en: `${level === "claimed" ? "Supplier-reported" : "Sample"} ${label.en} ${id} (sample)`,
+  },
+});
+export const suppliers = supplierExamples.map((supplier) => ({
+  ...supplier,
+  data: Object.fromEntries(Object.entries(supplier.data).map(([dim, datum]) => [dim, {
+    ...datum,
+    evidenceRef: datum.level === "unknown" ? null : reference(`R-${supplier.id}-${evidenceCodes[dim]}`, evidenceLabels[dim], datum.level),
+  }])),
+  gates: Object.fromEntries(Object.entries(supplier.gates).map(([gate, value]) => [gate, {
+    ...value,
+    evidenceRef: value.status === "pass" ? reference(`G-${supplier.id}-${gate.slice(0, 3).toUpperCase()}`, { zh: `${gate === "certification" ? "認證路徑" : gate === "capacity" ? "最低交付量" : "資料來源"}`, en: `${gate === "certification" ? "certification path" : gate === "capacity" ? "minimum capacity" : "traceability"}` }, "verified") : null,
+  }])),
+}));
+
+export const profiles = [
+  {
+    id: "stable-replenishment",
+    name: { zh: "穩定補貨型", en: "Steady replenishment" },
+    weights: { quality: 20, delivery: 30, cost: 10, compliance: 18, finance: 12, cooperation: 10 },
+  },
+  {
+    id: "new-product-trial",
+    name: { zh: "新品試單型", en: "New-product trial" },
+    weights: { quality: 28, delivery: 12, cost: 10, compliance: 14, finance: 8, cooperation: 28 },
+  },
+  {
+    id: "price-sensitive",
+    name: { zh: "價格敏感型", en: "Price-sensitive" },
+    weights: { quality: 12, delivery: 10, cost: 42, compliance: 17, finance: 10, cooperation: 9 },
+  },
+];
+
+export const copy = {
+  title: { zh: "供應商評級台", en: "Supplier Scorecard" },
+  subtitle: { zh: "誰值得當第一家供應商？", en: "Which supplier deserves the first order?" },
+  notice: { zh: "示範／成效未驗證；資料為合成範例，排序不是採購決定。", en: "Sample / outcomes unverified. Data is synthetic; the ranking is not a purchasing decision." },
+  gatesFirst: { zh: "先看必備門檻，再看分數。", en: "Check required gates before scores." },
+  evidence: { zh: "已驗證／供應商自述／未知", en: "Verified / supplier-reported / unknown" },
+  overlap: { zh: "現在分不出高下。", en: "The current evidence cannot separate these suppliers." },
+  humanDecision: { zh: "由負責人確認並決定。", en: "The decision-maker reviews and decides." },
+  costBasis: { zh: "成本以出口前費用為準。", en: "Cost uses pre-export expenses." },
+  dimensions: {
+    quality: { zh: "品質穩定度", en: "Quality consistency" },
+    delivery: { zh: "交期與產能", en: "Delivery and capacity" },
+    cost: { zh: "成本結構", en: "Cost structure" },
+    compliance: { zh: "合規與認證", en: "Compliance and certification" },
+    finance: { zh: "財務與付款條件", en: "Finance and payment terms" },
+    cooperation: { zh: "配合度與溝通", en: "Cooperation and communication" },
+  },
+};
