@@ -174,11 +174,12 @@ export default function Showcase() {
           </a>
         </p>
         <ol className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-14 lg:gap-8 xl:grid-cols-6 max-[768px]:mt-3">
-          {items.map((item, index) => {
+          {items.filter((item) => item.rooms).map((item) => {
+            const index = items.indexOf(item);
             const wide = wideAt(index, items.length, item);
             if (item.rooms) return (
             <Fragment key={item.href}>
-            <li className={`flex flex-col ${wide.li}`}>
+            <li className={`flex min-w-0 flex-col ${wide.li}`}>
               <p className="mx-auto mb-6 max-w-[34em] text-center text-base leading-relaxed text-moss md:mb-8 md:text-lg">{item.bridge}</p>
               {/* Gallery panel (Paul 2026-11-11): a dark warm band that breaks from the pale cards around it, covers as the main thing, museum-label captions. */}
               <article className="w-full rounded-[1.25rem] bg-[#1d1915] px-5 py-12 text-[#f1e9da] md:px-12 md:py-20">
@@ -186,11 +187,12 @@ export default function Showcase() {
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>
                 {item.lens ? <p data-lens className="mt-4 max-w-[40em] text-base leading-snug text-[#d3ad62]"><b className="mr-2 rounded-full border border-[#d3ad62]/50 px-2.5 py-0.5 text-xs font-semibold">{s.lensLabel}</b>{item.lens}</p> : null}
-                <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4">
+                {/* Phones (Paul 2026-12-04, "vivid but comfortable"): the rooms sit in one sideways row and the next one peeks in, instead of four stacked screens. */}
+                <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
                   {item.rooms.map((room, roomIndex) => {
                     const href = withDemoLang(room.href, lang);
                     return (
-                      <li key={room.href} className="flex">
+                      <li key={room.href} className="flex max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start">
                         <div className="flex w-full flex-col">
                           <div className="relative">
                             <a
@@ -245,8 +247,15 @@ export default function Showcase() {
             )}
             </Fragment>
             );
+          })}
+          {/* Phones: the works after ROOMVERSE form one sideways row (the next card peeks in). From sm up both wrappers are display:contents, so the cards are grid items as before. */}
+          <li className="max-sm:block max-sm:min-w-0 sm:contents">
+            <ol className="sm:contents max-sm:relative max-sm:scroll-px-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+          {items.map((item, index) => {
+            if (item.rooms) return null;
+            const wide = wideAt(index, items.length, item);
             return (
-            <li key={item.href} className={`flex ${wide.li}`}>
+            <li key={item.href} className={`flex ${wide.li} max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start`}>
               <article className={`glass-card hairline-gradient flex w-full flex-col overflow-hidden rounded-card ${wide.row}`}>
                 <a
                   href={item.href}
@@ -283,6 +292,8 @@ export default function Showcase() {
             </li>
             );
           })}
+            </ol>
+          </li>
         </ol>
       </div>
     </section>
