@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ArrowUpRight, FilePdf, PaintBrush } from "@phosphor-icons/react";
+import { ArrowUpRight, FilePdf } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { works } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
@@ -24,8 +24,8 @@ function Clauses({ text, always = false }) {
 // works follow right below it (see BelowFold). Paul 2026-10-30: the two buttons duplicated the work cards and the
 // nav's contact link on phones, so like the credentials line they show from md up only.
 const HERO_WORKS = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator"];
-// Small cover for each of the three works (hero-thumb-<key>-<lang>.webp, 640 px, and a 320 px copy for phones).
-const HERO_THUMB = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "cdd", "trade-profit-navigator": "tpn" };
+// Word-free paintings share one responsive pair in both languages.
+const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit" };
 
 export default function Hero() {
   const { lang, t } = useLang();
@@ -77,21 +77,20 @@ export default function Hero() {
           <div className="mt-4 grid grid-cols-3 gap-2 md:hidden">
             <a
               href="#works"
-              className="btn-primary-tech flex min-h-[44px] items-center justify-center gap-1 rounded-field bg-cyan px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-[#07090E] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="hero-zone-action hero-zone-action--business"
             >
               <span>{h.ctaWorksMobile || h.ctaWorks}</span>
             </a>
             <a
               href="#showcase"
-              className="flex min-h-[44px] items-center justify-center gap-1 rounded-field border border-gold/60 bg-amber/10 px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-gold transition-[transform,filter] hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
+              className="link-pill hero-zone-action hero-zone-action--immersive"
             >
               <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
             </a>
             <a
               href={withDemoLang("/gallery/", lang)}
-              className="btn-arts-tech flex min-h-[44px] items-center justify-center gap-1 rounded-field px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-[#F5EEFF] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4B5FD]"
+              className="link-pill hero-zone-action hero-zone-action--arts"
             >
-              <PaintBrush size={14} weight="fill" aria-hidden="true" className="shrink-0 text-[#D8C8FF] max-[379px]:hidden" />
               <span>{h.ctaGallery}</span>
             </a>
           </div>
@@ -105,21 +104,20 @@ export default function Hero() {
           <div className="mt-6 hidden flex-wrap items-center gap-3 md:flex">
             <a
               href="#works"
-              className="btn-primary-tech rounded-field bg-cyan px-6 py-3.5 text-center text-sm font-semibold text-[#07090E] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="hero-zone-action hero-zone-action--business"
             >
               {h.ctaWorks}
             </a>
             <a
               href="#showcase"
-              className="rounded-field border border-gold/55 bg-amber/10 px-5 py-3.5 text-center text-sm font-semibold text-gold backdrop-blur-md transition-all hover:border-gold hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
+              className="link-pill hero-zone-action hero-zone-action--immersive"
             >
               {h.ctaPrimary}
             </a>
             <a
               href={withDemoLang("/gallery/", lang)}
-              className="btn-arts-tech rounded-field px-5 py-3.5 text-center text-sm font-semibold text-[#F5EEFF] backdrop-blur-md transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C4B5FD] active:scale-[0.98] inline-flex items-center gap-2"
+              className="link-pill hero-zone-action hero-zone-action--arts"
             >
-              <PaintBrush size={16} weight="fill" aria-hidden="true" className="shrink-0 text-[#D8C8FF]" />
               {h.ctaGallery}
             </a>
             <a
@@ -151,20 +149,19 @@ export default function Hero() {
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="glass-card hairline-gradient group relative flex h-full flex-col items-stretch overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_-18px_rgba(56,189,248,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan"
                   >
-                    {HERO_THUMB[work.id] && (
+                    {HERO_ART[work.id] && (
                       <div className="relative p-2 pb-0">
                         <div className="relative overflow-hidden rounded-[8px] border border-white/10">
                           <img
-                            src={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp`}
-                            srcSet={`/images/hero-thumb-${HERO_THUMB[work.id]}-${lang}-320.webp 320w, /images/hero-thumb-${HERO_THUMB[work.id]}-${lang}.webp 640w`}
+                            src={`/images/cover-biz-${HERO_ART[work.id]}-800.webp`}
+                            srcSet={`/images/cover-biz-${HERO_ART[work.id]}-800.webp 800w, /images/cover-biz-${HERO_ART[work.id]}.webp 1200w`}
                             sizes="(min-width: 768px) 33vw, 74vw"
-                            width="640"
-                            height="400"
+                            width="800"
+                            height="356"
                             alt=""
                             decoding="async"
-                            className="aspect-[9/4] w-full object-cover object-top brightness-[0.92] md:aspect-[2/1] transition-all duration-300 group-hover:scale-[1.02] group-hover:brightness-100"
+                            className="aspect-[9/4] w-full object-cover object-top md:aspect-[2/1] transition-transform duration-300 group-hover:scale-[1.02]"
                           />
-                          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0E131F]/80 to-transparent" />
                         </div>
                       </div>
                     )}
