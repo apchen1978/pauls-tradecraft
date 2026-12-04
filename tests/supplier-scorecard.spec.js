@@ -1,0 +1,97 @@
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { extname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { expect, test } from "@playwright/test";
+
+const ROOT = resolve("public");
+const SHOTS = resolve(tmpdir(), "supplier-scorecard-page-2026-12-05");
+const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".webp":"image/webp", ".png":"image/png" };
+let server, base;
+test.beforeAll(async () => {
+  server = createServer((req, res) => {
+    const url = new URL(req.url || "/", "http://localhost"); let path = decodeURIComponent(url.pathname); if (path.endsWith("/")) path += "index.html";
+    const file = resolve(ROOT, `.${path}`);
+    if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.statusCode=404;res.end("not found");return; }
+    res.setHeader("Content-Type", TYPES[extname(file)] || "application/octet-stream");res.end(readFileSync(file));
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done)); base=`http://127.0.0.1:${server.address().port}/prototype/supplier-scorecard/`;
+});
+test.afterAll(() => server.close());
+
+const profiles = [
+  ["steady-replenishment", "A", "B"],
+  ["new-product-trial", "B", "A"],
+  ["price-sensitive", null, "A"],
+];
+
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`supplier scorecard ${lang} ${width}: first-screen contrast and responsive sections`, async ({ page }) => {
+      const problems=[];
+      page.on("pageerror",error=>problems.push(error.message));
+      page.on("console",message=>{if(message.type()==="error")problems.push(message.text());});
+      page.on("response",response=>{if(response.status()>=400&&!/favicon/.test(response.url()))problems.push(`${response.status()} ${response.url()}`);});
+      await page.setViewportSize({width,height:width===390?844:900});
+      await page.goto(`${base}?lang=${lang}`);
+      await expect(page.locator("html")).toHaveAttribute("lang",lang==="zh"?"zh-Hant":"en");
+      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator(".contrast-card.naive")).toContainText("C");
+      await expect(page.locator(".contrast-card.formal")).toContainText(lang==="zh"?"待補證據":"Evidence pending");
+      await expect(page.locator("#contrast-context")).toHaveText(lang==="zh"?"（以價格敏感型為例）":"(Price-sensitive scenario shown)");
+      await expect(page.locator("#hero-primary")).toContainText("A");
+      const bounds=await page.locator("#hero-backup").boundingBox();
+      expect(bounds.y+bounds.height).toBeLessThanOrEqual(width===390?844:900);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+      expect(await page.locator(".hero-art img").evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+      await expect(page.locator("#flip-title")).toContainText(lang==="zh"?"翻盤":"change");
+      expect(await page.locator("#sensitivity-list .sensitivity-item").count()).toBeGreaterThan(0);
+      expect(problems).toEqual([]);
+      mkdirSync(SHOTS,{recursive:true});
+      await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-hero.png`)});
+      await page.locator("#flip").scrollIntoViewIfNeeded();
+      await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-flip.png`)});
+    });
+  }
+}
+
+test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence references work", async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});await page.goto(`${base}?lang=zh`);
+  for(const [id,primary,backup] of profiles){
+    await page.locator(".profile-button").filter({hasText:id==="steady-replenishment"?"穩定補貨型":id==="new-product-trial"?"新品試單型":"價格敏感型"}).click();
+    await expect(page.locator(".profile-button[aria-pressed=true]")).toHaveCount(1);
+    await expect(page.locator("#hero-primary")).toContainText(primary??"待補證據");
+    await expect(page.locator("#hero-backup")).toContainText(backup);
+  }
+  await page.locator(".profile-button").first().click();
+  await page.locator(".weights summary").click();
+  await page.locator(".weight-row input").first().focus();await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".profile-button[aria-pressed=true]")).toHaveCount(0);
+  await page.locator(".profile-button").filter({hasText:"價格敏感型"}).click();
+  const flip=page.locator(".sensitivity-item").first();
+  await flip.locator("input").first().check();
+  await expect(page.locator("#hero-primary")).toContainText("C");
+  await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
+  await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("未知");
+  await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
+  await expect(page.locator("#evidence-dialog")).toContainText("尚無證據");
+  await page.locator("#evidence-dialog [value=close]").click();
+});
+
+test("supplier scorecard: human confirmation, conditional trial scope and hidden Paul card",async({page})=>{
+  await page.goto(`${base}?lang=zh`);
+  await page.locator(".profile-button").filter({hasText:"價格敏感型"}).click();
+  await expect(page.locator("#decision-summary")).toContainText("只做打樣與證據查核；門檻轉為通過前不下正式採購單。");
+  await page.locator("#human-confirm").click();
+  await expect(page.locator("#confirm-status")).toContainText("已由人決定");
+  await expect(page.locator("#paul-judgment")).toBeHidden();
+  await page.locator('[data-lang="en"]').click();
+  await expect(page).toHaveURL(/lang=en/);
+  await expect(page.locator("#decision-summary")).toContainText("place no formal purchase order");
+});
+
+test("supplier scorecard: public copy stays within site rules",async({page})=>{
+  await page.goto(`${base}?lang=en`);const text=await page.locator("body").innerText();
+  expect(text).not.toMatch(/\bROI\b|\bguarantee(?:d)?\b|former role|老板|老闆|中间层|中間層|A2A|CDD|延米/i);
+  expect(text).toMatch(/decision-maker/i);
+});
