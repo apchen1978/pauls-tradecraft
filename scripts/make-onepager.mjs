@@ -58,6 +58,9 @@ export function renderOnePagerHtml(data, locale = "zh") {
   const leverage = data.leverage
     ? `<section class="leverage"><p class="leverage-label">${esc(data.leverageTitle || "")}</p><p>${esc(data.leverage)}</p></section>`
     : "";
+  const garage = data.garageBody
+    ? `<section class="garage"><p class="garage-label">${data.garageHref ? link(data.garageHref, data.garageLabel || "") : esc(data.garageLabel || "")}</p><h3>${esc(data.garageTitle || "")}</h3><p class="garage-body">${esc(data.garageBody)}</p></section>`
+    : "";
   const featured = data.featuredTitle
     ? `<section class="featured"><p class="featured-label">${esc(data.featuredLabel || "")}</p><h3>${data.featuredHref ? link(data.featuredHref, data.featuredTitle) : esc(data.featuredTitle)}</h3><p class="featured-body">${esc(data.featuredBody || "")}</p></section>`
     : "";
@@ -112,6 +115,13 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .leverage { margin-top: 4mm; padding: 2.8mm 3.5mm; border-left: 0.8mm solid #B89966; background: #193A35; }
   .leverage-label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.1pt; color: #B89966; text-transform: uppercase; }
   .leverage p:last-child { margin-top: 0.8mm; font-size: 8.5pt; line-height: 1.45; color: #F6F3ED; }
+  .garage { padding: 2.8mm 3.5mm; border-left: 0.8mm solid #6FC2AE; background: #1B3F3A; }
+  .garage-label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.1pt; color: #7ED0BB; text-transform: uppercase; }
+  .garage-label a { color: inherit; text-decoration-color: #6FC2AE; }
+  .garage h3 { margin-top: 0.8mm; font-size: 9.8pt; line-height: 1.35; font-weight: 800; color: #F6F3ED; }
+  .garage-body { margin-top: 0.8mm; font-size: 8.4pt; line-height: 1.5; color: #E6EBE5; }
+  .duo { display: flex; gap: 3.5mm; margin-top: 4mm; align-items: stretch; }
+  .duo > section, .cjk .duo > section, .latin .duo > section { flex: 1 1 0; min-width: 0; margin-top: 0; }
   .featured { margin-top: 4.5mm; padding: 3.2mm 4mm; border-left: 0.9mm solid #B89966; background: rgba(184, 153, 102, 0.12); }
   .featured-label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2pt; color: #B89966; text-transform: uppercase; }
   .featured h3 { font-size: 11.5pt; line-height: 1.35; margin-top: 1.2mm; font-weight: 800; color: #F6F3ED; }
@@ -132,10 +142,14 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .latin .topline { margin-bottom: 5mm; }
   .latin h1 { font-size: 17pt; line-height: 1.22; margin-top: 3.2mm; }
   .latin .sub { font-size: 10pt; line-height: 1.5; margin-top: 2.8mm; }
-  .latin .stats { margin-top: 3.8mm; }
-  .latin h2 { margin: 3.8mm 0 1.6mm; font-size: 10.5pt; }
+  .latin .stats { margin-top: 3.2mm; }
+  .latin h2 { margin: 3.2mm 0 1.4mm; font-size: 10.5pt; }
   .latin li { font-size: 9pt; line-height: 1.46; }
   .latin .deliverable p { font-size: 7.8pt; line-height: 1.42; }
+  .latin .duo { margin-top: 3mm; }
+  .latin .garage { padding: 2.2mm 3.2mm; }
+  .latin .garage h3 { font-size: 9.4pt; }
+  .latin .garage-body { font-size: 8pt; line-height: 1.42; }
   .latin .leverage { margin-top: 3mm; padding: 2.4mm 3.5mm; }
   .latin .leverage p:last-child { font-size: 8.6pt; line-height: 1.45; }
   .latin .featured { margin-top: 3.2mm; padding: 2.2mm 3.5mm; }
@@ -143,16 +157,19 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .latin .featured-body { font-size: 8.5pt; line-height: 1.42; }
   .latin .works-lead { font-size: 8.8pt; margin-bottom: 2mm; }
   .latin .works { gap: 1.2mm; }
-  .latin .works li { font-size: 8.8pt; line-height: 1.42; }
+  .latin .works li { font-size: 8.8pt; line-height: 1.38; }
   .latin .process { font-size: 10.2pt; line-height: 1.5; }
-  .cjk .topline { margin-bottom: 8mm; }
+  .cjk .topline { margin-bottom: 5.5mm; }
   .cjk h1 { margin-top: 4mm; }
   .cjk .sub { line-height: 1.65; }
   .cjk .stats { margin-top: 5.5mm; }
-  .cjk h2 { margin: 6.8mm 0 2.6mm; }
-  .cjk li { line-height: 1.68; }
+  .cjk h2 { margin: 5.2mm 0 2.2mm; }
+  .cjk li { line-height: 1.55; }
+  .cjk .duo { margin-top: 3.5mm; }
+  .cjk .garage { padding: 2.6mm 3.2mm; }
+  .cjk .garage-body { line-height: 1.55; }
   .cjk .leverage { margin-top: 4mm; padding: 3mm 3.5mm; }
-  .cjk .works { gap: 2.2mm 7mm; }
+  .cjk .works { gap: 1.4mm 7mm; }
   .cjk .works-lead { margin-bottom: 2.4mm; line-height: 1.6; }
   .cjk .process { font-size: 11pt; line-height: 1.7; }
 </style>
@@ -169,7 +186,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   <h2>${esc(data.servicesTitle || "")}</h2>
   <ul>${servicesList}</ul>
   ${deliverables ? `<h2>${esc(data.deliverablesTitle || "")}</h2><section class="deliverables">${deliverables}</section>` : ""}
-  ${leverage}
+  ${garage ? `<div class="duo">${leverage}${garage}</div>` : leverage}
 
   <h2>${worksHeading}</h2>
   ${worksLead}
