@@ -170,21 +170,22 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("#room-collection-title")).toHaveText(COLLECTION[lang].roomCollectionTitle);
       await expect(page.locator("#room-collection article")).toHaveCount(ROOM_IDS.length);
       await expect(page.locator("#room-collection article").first()).toHaveAttribute("data-piece", "room01-alishan-forest-train");
-      await expect(page.locator("#room-collection article").last()).toHaveAttribute("data-piece", "room04-rain-lane");
+      // the last room painting follows the data (paintings are added over time; #1252 appended one after the rain lane)
+      await expect(page.locator("#room-collection article").last()).toHaveAttribute("data-piece", PIECES.filter((piece) => ROOM_IDS.includes(piece.id)).at(-1).id);
       await expect(page.locator("#room-collection article h4")).toHaveText(PIECES.filter((piece) => ROOM_IDS.includes(piece.id)).map((piece) => piece.title[lang]));
       const roomverseBoxes = await page.locator("#roomverse article").evaluateAll((articles) => articles.map((article) => article.getBoundingClientRect().toJSON()));
       if (width >= 1000) expect(roomverseBoxes.map(({ top }) => top)).toEqual(roomverseBoxes.map(() => roomverseBoxes[0].top));
       if (width === 390) {
-        expect(roomverseBoxes[2].top).toBeGreaterThan(roomverseBoxes[1].bottom);
-        expect(roomverseBoxes[3].top).toBeGreaterThan(roomverseBoxes[2].bottom);
-        expect(roomverseBoxes[4].top).toBeGreaterThan(roomverseBoxes[3].bottom);
+        // Phones (2026-12-04): each theme is one sideways row; the cards share a top and the second one peeks in at the right edge.
+        expect(roomverseBoxes.map(({ top }) => Math.round(top))).toEqual(roomverseBoxes.map(() => Math.round(roomverseBoxes[0].top)));
+        expect(roomverseBoxes[1].left).toBeLessThan(390);
+        expect(roomverseBoxes[1].right).toBeGreaterThan(390);
+        expect(await page.locator("#roomverse").evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
       }
       const collectionBoxes = await page.locator("#room-collection article").evaluateAll((articles) => articles.map((article) => article.getBoundingClientRect().toJSON()));
-      if (width === 390) expect(collectionBoxes[1].top).toBeGreaterThan(collectionBoxes[0].bottom);
-      else expect(Math.abs(collectionBoxes[1].top - collectionBoxes[0].top)).toBeLessThan(2);
+      expect(Math.abs(collectionBoxes[1].top - collectionBoxes[0].top)).toBeLessThan(2);
       const doorBoxes = await page.locator("#doors article").evaluateAll((articles) => articles.map((article) => ({ left: article.getBoundingClientRect().left, top: article.getBoundingClientRect().top })));
-      if (width === 390) expect(doorBoxes[1].top).toBeGreaterThan(doorBoxes[0].top);
-      else expect(Math.abs(doorBoxes[1].top - doorBoxes[0].top)).toBeLessThan(2);
+      expect(Math.abs(doorBoxes[1].top - doorBoxes[0].top)).toBeLessThan(2);
       await noOverflow(page);
       const before = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name));
       expect(before.filter((r) => /gallery\/assets\/.*\.webp/.test(r)).every((r) => r.endsWith("-thumb.webp"))).toBe(true);
