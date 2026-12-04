@@ -110,6 +110,8 @@ jobs:
           cp prototype/read-the-numbers/index.html dist/prototype/read-the-numbers/index.html
           mkdir -p dist/prototype/launch-plan
           cp prototype/launch-plan/index.html dist/prototype/launch-plan/index.html
+          mkdir -p dist/prototype/rfq-90-seconds
+          cp prototype/rfq-90-seconds/index.html dist/prototype/rfq-90-seconds/index.html
           mkdir -p dist/prototype/handback-sheet
           cp prototype/handback-sheet/index.html dist/prototype/handback-sheet/index.html
           mkdir -p dist/prototype/teammate-type

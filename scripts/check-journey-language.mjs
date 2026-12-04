@@ -13,11 +13,11 @@ for (const page of ["ai-native-overseas-customer-roadmap", "ai-native-commercial
     checks += 3;
   }
 }
-for (const page of ["four-pitches", "read-the-numbers", "launch-plan"]) for (const lang of ["zh", "en"]) { // the marketing demos keep the visitor's language, and their inline scripts parse
+for (const page of ["four-pitches", "read-the-numbers", "launch-plan", "rfq-90-seconds"]) for (const lang of ["zh", "en"]) { // the marketing demos keep the visitor's language, and their inline scripts parse
   assert.equal(withDemoLang(`/prototype/${page}/`, lang), `/prototype/${page}/?lang=${lang}`);
   checks++;
 }
-for (const page of ["four-pitches", "read-the-numbers", "launch-plan"]) {
+for (const page of ["four-pitches", "read-the-numbers", "launch-plan", "rfq-90-seconds"]) {
   const html = readFileSync(new URL(`../prototype/${page}/index.html`, import.meta.url), "utf8");
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) { new Script(match[1], { filename: `${page}/index.html` }); checks++; }
 }

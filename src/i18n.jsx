@@ -756,6 +756,16 @@ const dict = {
       ],
       items: [
         {
+          title: "90 秒看懂 · 這張海外訂單，現在該不該報價？",
+          tag: "示範情境 · 範例資料 · 雙語原型",
+          spark: "資料還不齊的詢價：判斷了什麼、為什麼先不報價、交給誰。",
+          note: "同一筆新加坡經銷商詢價，三件證據一次讀完：買家判斷卡、暫緩報價的決定、一頁交接紀錄。AI 整理資料與交接，決定留給人。",
+          cta: "90 秒讀完",
+          boundary: "範例資料與簡化情境，不是真實客戶或訂單，沒有成效數字。",
+          href: "/prototype/rfq-90-seconds/",
+          latest: true,
+        },
+        {
           title: "Ninety Days · 90 天，先開哪個管道",
           lens: "通路：管道不是越多越好，先有落地、再有人流、最後有人接住。",
           tag: "示意情境 · 虛構商品 · 雙語原型",
@@ -764,7 +774,6 @@ const dict = {
           cta: "排一份 90 天計畫",
           boundary: "虛構商品、虛構單位與簡化規則，不是行銷預算建議，也沒有成效數字。",
           href: "/prototype/launch-plan/",
-          latest: true,
         },
         {
           title: "Read the Numbers · 同一份數字，兩種讀法",
@@ -1851,6 +1860,16 @@ const dict = {
       ],
       items: [
         {
+          title: "90-Second Read",
+          tag: "Illustrative · example data · bilingual prototype",
+          spark: "An inquiry with missing facts: what was judged, why no quote yet, who picks it up.",
+          note: "One Singapore distributor inquiry, three pieces of evidence in one read: the buyer judgment card, the hold on quoting, and a one-page handover record. AI organizes and hands off; people decide.",
+          cta: "Read it in 90 seconds",
+          boundary: "Example data and a simplified scenario, not a real customer or order, and no results figures.",
+          href: "/prototype/rfq-90-seconds/",
+          latest: true,
+        },
+        {
           title: "Ninety Days",
           lens: "Channels: more is not better; first somewhere to land, then people, then someone to catch them.",
           tag: "Illustrative · fictional product · bilingual prototype",
@@ -1859,7 +1878,6 @@ const dict = {
           cta: "Plan 90 days",
           boundary: "A fictional product, made-up units and simplified rules: not budget advice, and no results figures.",
           href: "/prototype/launch-plan/",
-          latest: true,
         },
         {
           title: "Read the Numbers",
