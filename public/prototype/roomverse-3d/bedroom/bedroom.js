@@ -225,10 +225,20 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (!bubble || bubble.hidden) return;
     // The bubble is centred on its left value, so keep half its own width (plus 8 px) inside the stage: at 390 px a 152 px bubble anchored at 34 px used to hang 42 px off the left edge and lose its first characters.
     const bubbleHalf = bubble.offsetWidth / 2 + 8;
-    bubble.style.left = `${Math.max(bubbleHalf, Math.min(rect.width - bubbleHalf, x))}px`;
     const bubbleHeight = bubble.offsetHeight;
+    // A speaker behind the camera or outside the picture projects to a mirrored corner: speak from the lower middle of the picture instead (as Room 01 does).
+    const offScreen = center.z >= 1 || Math.abs(center.x) > 1.1 || Math.abs(center.y) > 1.1;
+    const left = offScreen ? rect.width / 2 : Math.max(bubbleHalf, Math.min(rect.width - bubbleHalf, x));
     const headY = (1 - head.y) * rect.height / 2;
-    bubble.style.top = `${Math.max(8, Math.min(rect.height - bubbleHeight - 8, headY - bubbleHeight - 10))}px`;
+    let top = offScreen ? rect.height - bubbleHeight - 76 : Math.max(8, Math.min(rect.height - bubbleHeight - 8, headY - bubbleHeight - 10));
+    // Keep clear of the Full screen button: lift the bubble above it if it would cover it.
+    const enter = stage.querySelector(".immersive-enter");
+    if (enter && !enter.hidden && enter.offsetParent) {
+      const c = enter.getBoundingClientRect(), cl = c.left - rect.left, cr = c.right - rect.left, ct = c.top - rect.top, cb = c.bottom - rect.top, half = bubble.offsetWidth / 2;
+      if (!(left + half <= cl - 4 || left - half >= cr + 4 || top + bubbleHeight <= ct - 4 || top >= cb + 4)) top = ct - bubbleHeight - 8;
+    }
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${Math.max(8, Math.min(rect.height - bubbleHeight - 8, top))}px`;
   }
 
   function showRobotBubble(message) {
