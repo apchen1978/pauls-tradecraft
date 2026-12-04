@@ -1,0 +1,237 @@
+import { copy, profiles, suppliers } from "./content.js";
+import { decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const state = {
+  lang: ["zh", "en"].includes(params.get("lang")) ? params.get("lang") : (navigator.language.startsWith("zh") ? "zh" : "en"),
+  profileId: profiles[0].id,
+  weights: { ...profiles[0].weights },
+  evidenceOverrides: new Map(),
+  confirmed: false,
+};
+const SHOW_PAUL_JUDGMENT = false;
+const locales = {
+  zh: {
+    skip:"跳至內容",projectName:"供應商評級台 · Supplier Scorecard",sample:"示範情境 · 合成資料 · 成效未驗證",headline:"這筆單交給哪家工廠？",lead:"同一份採購需求、三家範例工廠：先判資格，再看分數。證據沒齊，就標示待補。",contrastEyebrow:"先看差別",contrastTitle:"便宜，能直接當主力嗎？",naiveLabel:"只看價格與分數",naiveWinner:"新廠 · 天真排名第一",naiveReason:"報價最低，未知資料暫以中間值代入。",formalLabel:"先判資格、看證據",formalWinner:"C · 待補證據",formalReason:"認證與交付證據未齊；暫不能列為主廠。",defaultScenario:"穩定補貨型 · 預設",defaultTitle:"目前建議",primaryLabel:"主力",backupLabel:"備援",conditionalLabel:"有條件",step1Label:"買方情境",step1Title:"這次最在乎什麼？",weightsSummary:"自己調權重",weightsHint:"調整比重後會自動正規化；各面向總和仍相同。",step2Label:"資格與證據",step2Title:"先確認能不能比",evidenceHint:"點資料標籤，可查看這筆範例證據。",step3Label:"互動核心",step3Title:"排名為什麼會翻盤？",flipHint:"區間越寬，未知越多。試著補一項證據，看看第一名如何改變。",rangeTitle:"分數可能範圍",sensitivityTitle:"先查這項，可能改變第一名",sensitivityIntro:"用開關假設證據偏好或偏弱；正式排序隨即重算。",step4Label:"交辦決策",step4Title:"一頁決策紀錄",reevaluateTitle:"哪些證據到手後重評",checksTitle:"下單前要查",leversTitle:"三個議價點",humanGate:"人決定",humanCopy:"AI 只整理與提醒；最後由人確認排序。",confirmButton:"我決定採用這個排序",confirmed:"已由人決定（示範，未對外送出）",paulTitle:"Paul 的判斷卡",paulPending:"待 Paul 口述後填入。",suppliersEyebrow:"三家範例工廠",suppliersTitle:"同一需求，不同取捨",boundary:"示範情境 · 合成資料 · 成效未驗證 · 不構成採購建議。",home:"回作品集首頁",evidenceDialogLabel:"範例證據",close:"關閉",eligible:"可比較",conditional:"有條件",excluded:"不進比較",pass:"通過",path:"辦理中",unknown:"未知",fail:"未通過",verified:"已驗證",claimed:"供應商自述",unknownLevel:"未知",noEvidence:"尚無證據",noEvidenceDetail:"尚無可查證的範例證據。",score:"分數",worst:"最壞",best:"最好",mid:"中點",overlap:"現在分不出高下。",clearLead:"區間下限高於其他來源上限。",pending:"待補證據",primary:"主力",backup:"備援",trial:"先試單",notConsidered:"暫不考慮",checksGate:"門檻查核",checksEvidence:"證據查核",owner:"負責",procurement:"採購",qualityOwner:"品保",finance:"財務",business:"業務",decisionMaker:"負責人",sampleOnly:"此處只做打樣與驗證，不下正式採購單。",tryScope:"試單範圍",sensitivityGood:"假設補到較好的證據",sensitivityBad:"假設證據偏弱",flipChange:"這項證據會改變第一名。",flipNoChange:"在目前情境下，這項證據不會改變第一名。",assumption:"這是情境推演，不是已取得的證據。",scoreUnit:"／100",profileCustom:"自訂權重",relatedOverseas:"海外客戶開發",relatedCDD:"商務決策工作台",relatedProfit:"利潤導航",relatedGarage:"第二貨源課",gateFirst:"門檻先於分數",evidenceScale:"證據等級",scenarioSummary:"排序依本次權重與目前證據；最後由人決定。",judge:"目前不能指定主力。",noBackup:"沒有合適備援來源。",primaryReason:"排序中點最高且門檻通過。",trialEligibleScope:"先小量試單並查驗品質、交付與付款條件。",language:"語言",expand:"展開",collapse:"收合",low:"低",high:"高"
+  },
+  en: {
+    skip:"Skip to content",projectName:"供應商評級台 · Supplier Scorecard",sample:"Sample scenario · Synthetic data · Outcomes unverified",headline:"Which factory gets this order?",lead:"One sample buying brief, three example factories: check eligibility first, then compare. Missing evidence stays marked as missing.",contrastEyebrow:"See the difference",contrastTitle:"Can the lowest quote become the primary?",naiveLabel:"Price and scores only",naiveWinner:"New factory · naive rank #1",naiveReason:"Lowest quote; unknowns are temporarily treated as midpoint values.",formalLabel:"Eligibility and evidence first",formalWinner:"C · Evidence pending",formalReason:"Certification and delivery evidence are incomplete; C cannot yet be the primary.",defaultScenario:"Steady replenishment · default",defaultTitle:"Current recommendation",primaryLabel:"Primary",backupLabel:"Backup",conditionalLabel:"Conditional",step1Label:"Buyer profile",step1Title:"What matters most this time?",weightsSummary:"Adjust weights",weightsHint:"Weights are normalized automatically; the total stays constant.",step2Label:"Gates and evidence",step2Title:"Check eligibility first",evidenceHint:"Select an evidence label to inspect its sample reference.",step3Label:"Interactive core",step3Title:"Why can the ranking change?",flipHint:"Wider ranges mean more unknowns. Test one piece of evidence and see how the leader changes.",rangeTitle:"Possible score ranges",sensitivityTitle:"Check this first; it may change the leader",sensitivityIntro:"Use the switches to assume stronger or weaker evidence. The formal ranking recalculates immediately.",step4Label:"Decision handoff",step4Title:"One-page decision record",reevaluateTitle:"Evidence that triggers a new review",checksTitle:"Check before ordering",leversTitle:"Three negotiation topics",humanGate:"Human decision",humanCopy:"AI organizes and reminds; the decision-maker makes the final decision.",confirmButton:"I decide to use this ranking",confirmed:"Decision recorded by a person (sample; not sent externally)",paulTitle:"Paul's judgment card",paulPending:"To be filled after Paul provides his own wording.",suppliersEyebrow:"Three example factories",suppliersTitle:"One brief, different trade-offs",boundary:"Sample scenario · Synthetic data · Outcomes unverified · Not purchasing advice.",home:"Portfolio home",evidenceDialogLabel:"Sample evidence",close:"Close",eligible:"Eligible",conditional:"Conditional",excluded:"Excluded",pass:"Pass",path:"In progress",unknown:"Unknown",fail:"Fail",verified:"Verified",claimed:"Supplier-reported",unknownLevel:"Unknown",noEvidence:"No evidence yet",noEvidenceDetail:"No verifiable sample evidence is available yet.",score:"Score",worst:"Worst case",best:"Best case",mid:"Midpoint",overlap:"The current evidence cannot separate these suppliers.",clearLead:"The lower bound is above every other supplier's upper bound.",pending:"Evidence pending",primary:"Primary",backup:"Backup",trial:"Trial first",notConsidered:"Not prioritized",checksGate:"Gate check",checksEvidence:"Evidence check",owner:"Owner",procurement:"Procurement",qualityOwner:"Quality assurance",finance:"Finance",business:"Business",decisionMaker:"Decision-maker",sampleOnly:"Samples and verification only; place no formal purchase order.",tryScope:"Trial scope",sensitivityGood:"Assume stronger evidence",sensitivityBad:"Assume weaker evidence",flipChange:"This evidence can change the top-ranked supplier.",flipNoChange:"This evidence does not change the top-ranked supplier in this scenario.",assumption:"This is a scenario, not evidence already obtained.",scoreUnit:"/100",profileCustom:"Custom weights",relatedOverseas:"Overseas customer development",relatedCDD:"Commercial decision workbench",relatedProfit:"Profit navigation",relatedGarage:"Second-source lesson",gateFirst:"Gates before scores",evidenceScale:"Evidence levels",scenarioSummary:"Rankings reflect current weights and evidence; the decision-maker makes the final decision.",judge:"No primary can be named yet.",noBackup:"No suitable backup source is available.",primaryReason:"Highest midpoint among sources that pass the gates.",trialEligibleScope:"Start with a small trial; check quality, delivery and payment terms.",language:"Language",expand:"Expand",collapse:"Collapse",low:"Low",high:"High"
+  },
+};
+const dimKeys = ["quality", "delivery", "cost", "compliance", "finance", "cooperation"];
+const gateKeys = ["certification", "capacity", "traceability"];
+const gateLabels = { zh: { certification:"認證", capacity:"產能", traceability:"可查證" }, en: { certification:"Certification", capacity:"Capacity", traceability:"Traceability" } };
+const $t = () => locales[state.lang];
+const supplierName = (id) => suppliers.find((item) => item.id === id)?.type[state.lang] ?? id;
+const activeProfile = () => profiles.find((item) => item.id === state.profileId) ?? profiles[0];
+const profileForMath = () => ({ ...activeProfile(), weights: state.weights });
+const displayEvidence = (supplier) => ({ ...supplier, data: Object.fromEntries(dimKeys.map((dim) => {
+  const override = state.evidenceOverrides.get(`${supplier.id}:${dim}`);
+  return [dim, override === undefined ? supplier.data[dim] : { score: override, level: "verified", assumed: true, note: { zh: "互動假設，不是新證據。", en: "Interactive assumption, not new evidence." }, evidenceRef: supplier.data[dim].evidenceRef }];
+})) });
+const currentSuppliers = () => suppliers.map(displayEvidence);
+const currentDecision = () => decide(profileForMath(), currentSuppliers());
+const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+
+function setLanguage(lang) {
+  state.lang = lang;
+  const url = new URL(location.href); url.searchParams.set("lang", lang); history.replaceState(null, "", url);
+  render();
+}
+
+function renderStaticCopy() {
+  const t = $t();
+  document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+  document.title = `${t.projectName} · Paul's Tradecraft`;
+  document.querySelectorAll("[data-copy]").forEach((node) => {
+    const value = t[node.dataset.copy]; if (value !== undefined) node.textContent = value;
+  });
+  document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang)));
+  document.querySelector(".contrast-card.naive .winner-id").textContent = naiveRank(profiles[2], suppliers)[0].id;
+  $("portfolio").href = `/?lang=${state.lang}`; $("footer-home").href = `/?lang=${state.lang}`;
+}
+
+function updateDefaultAnswer() {
+  const decision = currentDecision();
+  document.querySelector("[data-copy=defaultScenario]").textContent = state.profileId === "custom" ? $t().profileCustom : activeProfile().name[state.lang];
+  $("hero-primary").textContent = decision.primary ? `${decision.primary.id} · ${supplierName(decision.primary.id)}` : $t().pending;
+  $("hero-backup").textContent = decision.backup ? `${decision.backup.id} · ${supplierName(decision.backup.id)}` : $t().noBackup;
+  const conditional = decision.pendingEvidence?.supplierId ?? decision.ranking.find((entry) => entry.eligibility === "conditional")?.id;
+  $("hero-conditional").textContent = conditional ? `${conditional} · ${$t().pending}` : $t().eligible;
+}
+
+function renderProfiles() {
+  const t = $t(); const root = $("profile-controls"); root.replaceChildren();
+  for (const profile of profiles) {
+    const button = document.createElement("button"); button.type = "button"; button.className = "profile-button";
+    button.textContent = profile.name[state.lang]; button.setAttribute("aria-pressed", String(profile.id === state.profileId));
+    button.addEventListener("click", () => { state.profileId = profile.id; state.weights = { ...profile.weights }; state.evidenceOverrides.clear(); render(); });
+    root.append(button);
+  }
+  const result = currentDecision();
+  $("scenario-result").textContent = result.pendingEvidence ? result.pendingEvidence.reason[state.lang] : `${t.scenarioSummary} ${result.primary?.id ?? "—"} · ${supplierName(result.primary?.id)}`;
+  const weights = $("weight-controls"); weights.replaceChildren();
+  const normalized = normalizeWeights(state.weights);
+  for (const dim of dimKeys) {
+    const row = document.createElement("label"); row.className = "weight-row";
+    const name = document.createElement("span"); name.textContent = copy.dimensions[dim][state.lang];
+    const input = document.createElement("input"); input.type = "range"; input.min = "0"; input.max = "50"; input.step = "1"; input.value = String(state.weights[dim]); input.setAttribute("aria-label", name.textContent);
+    const value = document.createElement("output"); value.textContent = `${Math.round(normalized[dim] * 100)}%`;
+    input.addEventListener("input", () => { state.weights[dim] = Number(input.value); state.profileId = "custom"; state.evidenceOverrides.clear(); render(); document.querySelector(".weights").open = true; });
+    row.append(name, input, value); weights.append(row);
+  }
+}
+
+function evidenceControl(supplier, dim, datum) {
+  const t = $t(); const button = document.createElement("button"); button.type = "button"; button.className = `evidence-tag ${datum.level}`;
+  const label = datum.assumed ? t.assumption : datum.level === "unknown" ? t.unknownLevel : datum.level === "claimed" ? t.claimed : t.verified;
+  button.textContent = label; button.setAttribute("aria-label", `${copy.dimensions[dim][state.lang]}: ${label}`);
+  button.addEventListener("click", () => showEvidence(datum.evidenceRef, datum.note[state.lang], datum.level)); return button;
+}
+
+function showEvidence(reference, note, level) {
+  const t = $t(); $("evidence-dialog-title").textContent = reference ? reference.description[state.lang] : t.noEvidence;
+  $("evidence-dialog-copy").textContent = level === "unknown" ? `${note} ${t.noEvidenceDetail}` : note;
+  $("evidence-dialog").showModal();
+}
+
+function renderEvidenceCards() {
+  const root = $("evidence-cards"); root.replaceChildren(); const t = $t();
+  for (const supplier of currentSuppliers()) {
+    const original = suppliers.find((item) => item.id === supplier.id);
+    const gate = gateStatusLabel(original);
+    const article = document.createElement("article"); article.className = "supplier-card";
+    const heading = document.createElement("div"); heading.className = "supplier-card-heading";
+    heading.innerHTML = `<span class="supplier-letter">${supplier.id}</span><div><h3>${escapeHTML(supplierName(supplier.id))}</h3><span class="eligibility ${gate.kind}">${escapeHTML(gate.text)}</span></div>`;
+    const portrait = document.createElement("img"); portrait.src = `supplier-${supplier.id.toLowerCase()}.webp`; portrait.srcset = `supplier-${supplier.id.toLowerCase()}-800.webp 480w, supplier-${supplier.id.toLowerCase()}.webp 800w`; portrait.sizes = "(max-width: 700px) calc(100vw - 48px), 340px"; portrait.alt = ""; portrait.loading = "lazy"; portrait.onerror = () => portrait.remove();
+    const gateList = document.createElement("ul"); gateList.className = "gate-list";
+    for (const key of gateKeys) {
+      const item = original.gates[key]; const li = document.createElement("li");
+      const statusClass = item.status; li.innerHTML = `<span>${escapeHTML(gateLabels[state.lang][key])}</span><button class="gate-status ${statusClass}" type="button">${escapeHTML(t[item.status])}</button>`;
+      li.querySelector("button").addEventListener("click", () => showEvidence(item.evidenceRef, item.note[state.lang], item.status === "path" || item.status === "unknown" ? "unknown" : "verified"));
+      gateList.append(li);
+    }
+    const dims = document.createElement("dl"); dims.className = "dimension-list";
+    for (const dim of dimKeys) {
+      const datum = supplier.data[dim]; const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = copy.dimensions[dim][state.lang]; dd.append(document.createTextNode(datum.score === null ? "—" : `${datum.score}/5 `), evidenceControl(supplier, dim, datum)); dims.append(dt, dd);
+    }
+    const note = document.createElement("p"); note.className = "card-note"; note.textContent = t.gateFirst;
+    article.append(heading, portrait, gateList, dims, note); root.append(article);
+  }
+}
+function gateStatusLabel(supplier) {
+  return { text: $t()[gateEligibility(supplier)], kind: gateEligibility(supplier) };
+}
+function gateEligibility(supplier) {
+  return supplier.gates.certification.status === "fail" || Object.values(supplier.gates).some((item) => item.status === "fail") ? "excluded" : Object.values(supplier.gates).some((item) => item.status === "path" || item.status === "unknown") ? "conditional" : "eligible";
+}
+
+function renderRankBars() {
+  const t = $t(); const root = $("rank-bars"); root.replaceChildren();
+  const { ranked, excluded } = rankSuppliers(profileForMath(), currentSuppliers());
+  for (const result of ranked) {
+    const row = document.createElement("div"); row.className = "rank-row";
+    const title = document.createElement("div"); title.className = "rank-label"; title.innerHTML = `<strong>${result.id} · ${escapeHTML(supplierName(result.id))}</strong><span>${Math.round(result.low)}–${Math.round(result.high)} ${t.scoreUnit}</span>`;
+    const track = document.createElement("div"); track.className = "range-track"; track.setAttribute("role", "img"); track.setAttribute("aria-label", `${result.id}: ${Math.round(result.low)}–${Math.round(result.high)} ${t.scoreUnit}`);
+    const span = document.createElement("span"); span.className = "range-span"; span.style.left = `${result.low}%`; span.style.width = `${Math.max(1, result.high - result.low)}%`;
+    const mid = document.createElement("span"); mid.className = "range-mid"; mid.style.left = `${result.mid}%`; track.append(span, mid); row.append(title, track); root.append(row);
+  }
+  for (const result of excluded) { const row = document.createElement("p"); row.className = "excluded-row"; row.textContent = `${result.id} · ${supplierName(result.id)} · ${t.excluded}`; root.append(row); }
+  const hasOverlap = ranked.some((item) => item.tie);
+  $("overlap-note").textContent = hasOverlap ? t.overlap : (ranked[0]?.clearLead ? t.clearLead : "");
+}
+
+function renderSensitivity() {
+  const t = $t(); const root = $("sensitivity-list"); root.replaceChildren();
+  const previewProfile = profileForMath();
+  const items = (sensitivity(previewProfile, suppliers).filter((item) => item.flipsTop).length
+    ? sensitivity(previewProfile, suppliers) : sensitivity(profiles[2], suppliers)).filter((item) => item.flipsTop).slice(0, 4);
+  if (!items.length) { const p = document.createElement("p"); p.textContent = t.flipNoChange; root.append(p); return; }
+  for (const item of items) {
+    const row = document.createElement("article"); row.className = "sensitivity-item";
+    const title = document.createElement("h4"); title.textContent = `${item.supplierId} · ${copy.dimensions[item.dim][state.lang]}`;
+    const reason = document.createElement("p"); reason.textContent = item.evidence[state.lang];
+    const switches = document.createElement("div"); switches.className = "scenario-switches";
+    for (const [kind, score] of [["good", 5], ["bad", 0]]) {
+      const label = document.createElement("label"); label.className = "assumption-switch";
+      const input = document.createElement("input"); input.type = "checkbox"; input.checked = state.evidenceOverrides.get(`${item.supplierId}:${item.dim}`) === score; input.setAttribute("aria-label", `${item.supplierId}: ${t[kind === "good" ? "sensitivityGood" : "sensitivityBad"]}`);
+      input.addEventListener("change", () => { state.profileId = profiles[2].id; state.weights = { ...profiles[2].weights }; if (input.checked) state.evidenceOverrides.set(`${item.supplierId}:${item.dim}`, score); else state.evidenceOverrides.delete(`${item.supplierId}:${item.dim}`); render(); });
+      label.append(input, document.createTextNode(t[kind === "good" ? "sensitivityGood" : "sensitivityBad"])); switches.append(label);
+    }
+    const result = document.createElement("p"); result.className = "flip-result"; result.textContent = `${t.flipChange} ${t.assumption} ${t.primaryLabel}: ${item.winnerIfWorst} → ${item.winnerIfBest}.`;
+    const ref = document.createElement("button"); ref.type = "button"; ref.className = "evidence-link"; ref.textContent = item.evidenceRef?.description[state.lang] ?? t.noEvidence; ref.addEventListener("click", () => showEvidence(item.evidenceRef, item.evidence[state.lang], item.evidenceRef ? "claimed" : "unknown"));
+    row.append(title, reason, switches, result, ref); root.append(row);
+  }
+}
+
+function roleCard(title, id, reason, refs = []) {
+  const article = document.createElement("article"); article.className = "role-card";
+  const h = document.createElement("h3"); h.textContent = title;
+  const name = document.createElement("p"); name.className = "role-name"; name.textContent = id ? `${id} · ${supplierName(id)}` : $t().pending;
+  const body = document.createElement("p"); body.textContent = reason;
+  article.append(h, name, body);
+  for (const ref of refs.filter(Boolean)) { const link = document.createElement("button"); link.type = "button"; link.className = "evidence-link"; link.textContent = ref.description[state.lang]; link.addEventListener("click", () => showEvidence(ref, ref.description[state.lang], "verified")); article.append(link); }
+  return article;
+}
+function renderDecision() {
+  const t = $t(); const decision = currentDecision(); const root = $("decision-summary"); root.replaceChildren();
+  if (decision.pendingEvidence) root.append(roleCard(t.primary, null, decision.pendingEvidence.reason[state.lang], decision.pendingEvidence.missing.map((item) => item.evidenceRef)));
+  else if (decision.primary) root.append(roleCard(t.primary, decision.primary.id, decision.primary.reason[state.lang], Object.values(decision.primary.evidenceRefs)));
+  if (decision.trial) {
+    const trial = roleCard(t.trial, decision.trial.supplierId, decision.trial.reason[state.lang], Object.values(decision.trial.evidenceRefs));
+    const scope = document.createElement("p"); scope.className = "trial-scope"; scope.textContent = decision.trial.scope[state.lang]; trial.append(scope); root.append(trial);
+  }
+  if (decision.backup) root.append(roleCard(t.backup, decision.backup.id, decision.backup.reason[state.lang], Object.values(decision.backup.evidenceRefs)));
+  else { const p = document.createElement("p"); p.textContent = decision.backupReason?.[state.lang] ?? t.noBackup; root.append(p); }
+  for (const entry of decision.notConsidered) root.append(roleCard(t.notConsidered, entry.id, entry.reason[state.lang], Object.values(entry.evidenceRefs)));
+  const reevaluate = $("reevaluate-list"); reevaluate.replaceChildren();
+  for (const item of decision.reevaluateWhen) {
+    const li = document.createElement("li"); const text = document.createElement("span"); text.textContent = item.condition[state.lang]; li.append(text);
+    if (item.evidenceRef) { const ref = document.createElement("button"); ref.type = "button"; ref.className = "evidence-link"; ref.textContent = item.evidenceRef.description[state.lang]; ref.addEventListener("click", () => showEvidence(item.evidenceRef, item.condition[state.lang], "verified")); li.append(ref); }
+    else { const missing = document.createElement("span"); missing.className = "no-evidence"; missing.textContent = t.noEvidence; li.append(missing); }
+    reevaluate.append(li);
+  }
+  const checks = $("checks-list"); checks.replaceChildren();
+  for (const item of preOrderChecks(profileForMath(), currentSuppliers())) {
+    const li = document.createElement("li"); const task = document.createElement("span"); task.textContent = `${item.task[state.lang]} ${t.owner}: ${item.owner[state.lang]}.`; li.append(task);
+    if (item.evidenceRef) { const ref = document.createElement("button"); ref.type = "button"; ref.className = "evidence-link"; ref.textContent = item.evidenceRef.description[state.lang]; ref.addEventListener("click", () => showEvidence(item.evidenceRef, item.task[state.lang], "verified")); li.append(ref); }
+    else { const missing = document.createElement("span"); missing.className = "no-evidence"; missing.textContent = t.noEvidence; li.append(missing); }
+    checks.append(li);
+  }
+  const leversRoot = $("levers-list"); leversRoot.replaceChildren();
+  for (const supplier of suppliers) {
+    const group = document.createElement("div"); const title = document.createElement("h4"); title.textContent = `${supplier.id} · ${supplierName(supplier.id)}`;
+    const list = document.createElement("ul");
+    for (const entry of levers(supplier)) { const li = document.createElement("li"); li.textContent = entry.topic[state.lang]; list.append(li); }
+    group.append(title, list); leversRoot.append(group);
+  }
+  $("confirm-status").hidden = !state.confirmed; $("confirm-status").textContent = state.confirmed ? t.confirmed : "";
+}
+function renderPortraits() {
+  const root = $("portrait-grid"); root.replaceChildren();
+  for (const supplier of suppliers) {
+    const figure = document.createElement("figure"); const image = document.createElement("img"); image.src = `supplier-${supplier.id.toLowerCase()}.webp`; image.srcset = `supplier-${supplier.id.toLowerCase()}-800.webp 480w, supplier-${supplier.id.toLowerCase()}.webp 800w`; image.sizes = "(max-width: 700px) 80vw, 360px"; image.alt = ""; image.loading = "lazy"; image.onerror = () => image.remove();
+    const caption = document.createElement("figcaption"); caption.innerHTML = `<strong>${supplier.id} · ${escapeHTML(supplierName(supplier.id))}</strong>`; figure.append(image, caption); root.append(figure);
+  }
+}
+
+function renderRelatedLinks() {
+  const labels = $t(); const links = [
+    [labels.relatedOverseas, "https://apchen1978.github.io/overseas-lead-discovery-demo/"],
+    [labels.relatedCDD, "https://apchen1978.github.io/commercial-decision-desk/#mode-sample"],
+    [labels.relatedProfit, "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001"],
+    [labels.relatedGarage, `/prototype/second-source-light-lesson/?lang=${state.lang}`],
+  ];
+  const root = $("related-links"); root.replaceChildren();
+  for (const [text, href] of links) { const link = document.createElement("a"); link.textContent = text; link.href = href; root.append(link); }
+}
+
+function render() {
+  renderStaticCopy(); updateDefaultAnswer(); renderProfiles(); renderEvidenceCards(); renderRankBars(); renderSensitivity(); renderDecision(); renderPortraits(); renderRelatedLinks();
+  $("paul-judgment").hidden = !SHOW_PAUL_JUDGMENT;
+}
+document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
+$("human-confirm").addEventListener("click", () => { state.confirmed = true; renderDecision(); });
+render();
