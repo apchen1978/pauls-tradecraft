@@ -1,0 +1,216 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { copy, profiles, suppliers } from "../public/prototype/supplier-scorecard/content.js";
+import {
+  DIMS, GATES, decide, dimensionRange, gateStatus, levers, naiveRank, normalizeWeights,
+  preOrderChecks, rankSuppliers, scoreSupplier, sensitivity,
+} from "../public/prototype/supplier-scorecard/model.js";
+
+const [stable, trial, price] = profiles;
+const [a, b, c] = suppliers;
+const freeze = (value) => {
+  if (value && typeof value === "object") {
+    for (const nested of Object.values(value)) freeze(nested);
+    Object.freeze(value);
+  }
+  return value;
+};
+const assertLocales = (value) => {
+  if (!value || typeof value !== "object") return;
+  if (Object.hasOwn(value, "zh") || Object.hasOwn(value, "en")) {
+    assert.deepEqual(Object.keys(value).sort(), ["en", "zh"]);
+    assert.equal(typeof value.zh, "string");
+    assert.equal(typeof value.en, "string");
+    assert.ok(value.zh.length && value.en.length);
+    return;
+  }
+  for (const nested of Object.values(value)) assertLocales(nested);
+};
+
+test("example data has six dimensions, three suppliers and three buyer profiles with paired language", () => {
+  assert.deepEqual(suppliers.map((supplier) => supplier.id), ["A", "B", "C"]);
+  assert.equal(profiles.length, 3);
+  for (const supplier of suppliers) {
+    assert.deepEqual(Object.keys(supplier.data), DIMS);
+    assert.deepEqual(Object.keys(supplier.gates), GATES);
+    for (const datum of Object.values(supplier.data)) {
+      if (datum.level === "unknown") {
+        assert.equal(datum.evidenceRef, null);
+        assert.match(datum.note.zh, /尚無.*證據/);
+        assert.match(datum.note.en, /no .*evidence/i);
+      } else {
+        assert.match(datum.evidenceRef.id, /^R-/);
+        assertLocales(datum.evidenceRef.description);
+      }
+    }
+    assertLocales(supplier);
+  }
+  for (const profile of profiles) {
+    assert.deepEqual(Object.keys(profile.weights), DIMS);
+    assertLocales(profile);
+  }
+  const referenceIds = suppliers.flatMap((supplier) => [
+    ...Object.values(supplier.data).map((datum) => datum.evidenceRef?.id),
+    ...Object.values(supplier.gates).map((gate) => gate.evidenceRef?.id),
+  ]).filter(Boolean);
+  assert.equal(new Set(referenceIds).size, referenceIds.length, "sample evidence IDs must be unique");
+  assertLocales(copy);
+  assert.match(copy.notice.zh, /示範.*成效未驗證/);
+  assert.match(copy.notice.en, /synthetic/i);
+});
+
+test("public copy avoids banned language, percentage claims and email addresses", () => {
+  const text = JSON.stringify({ suppliers, profiles, copy });
+  assert.doesNotMatch(text, /ROI|老闆|前職|中間層|A2A|延米|%|％|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+  assert.match(text, /出口前費用/);
+  assert.match(text, /負責人/);
+  assert.doesNotMatch(text, /Paul 的判斷|Paul 會先看/);
+});
+
+test("gates take precedence over scores; path and unknown remain conditional", () => {
+  assert.equal(gateStatus(c).eligibility, "conditional");
+  assert.deepEqual(gateStatus(c).conditionalGates, ["certification"]);
+  const unknown = structuredClone(c);
+  unknown.gates.certification.status = "unknown";
+  assert.equal(gateStatus(unknown).eligibility, "conditional");
+  const failed = structuredClone(c);
+  failed.gates.certification.status = "fail";
+  assert.equal(gateStatus(failed).eligibility, "excluded");
+  assert.deepEqual(rankSuppliers(price, [a, b, failed]).ranked.map((entry) => entry.id), ["A", "B"]);
+  assert.deepEqual(rankSuppliers(price, [a, b, failed]).excluded.map((entry) => entry.id), ["C"]);
+});
+
+test("evidence levels produce exact, bounded and unknown intervals without imputing a point", () => {
+  assert.deepEqual(dimensionRange({ level: "verified", score: 4 }), { low: 4, high: 4 });
+  assert.deepEqual(dimensionRange({ level: "claimed", score: 4 }), { low: 3, high: 4 });
+  assert.deepEqual(dimensionRange({ level: "claimed", score: 0.4 }), { low: 0, high: 0.4 });
+  assert.deepEqual(dimensionRange({ level: "unknown", score: null }), { low: 0, high: 5 });
+  assert.throws(() => dimensionRange({ level: "unknown", score: 0 }));
+  assert.throws(() => dimensionRange({ level: "unknown", score: 2.5 }));
+  assert.throws(() => dimensionRange({ level: "verified", score: 6 }));
+});
+
+test("weights normalize and total score retains interval bounds on a 0–100 scale", () => {
+  const weights = normalizeWeights({ quality: 1, delivery: 1, cost: 1, compliance: 1, finance: 1, cooperation: 1 });
+  assert.ok(Math.abs(Object.values(weights).reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+  assert.throws(() => normalizeWeights(Object.fromEntries(DIMS.map((dim) => [dim, 0]))));
+  const scored = scoreSupplier(stable, a);
+  assert.equal(scored.low, scored.high);
+  assert.equal(scored.mid, scored.low);
+  assert.ok(scored.low >= 0 && scored.high <= 100);
+  const uncertain = scoreSupplier(price, c);
+  assert.ok(uncertain.low < uncertain.mid && uncertain.mid < uncertain.high);
+  assert.deepEqual(uncertain.ranges.compliance, { low: 0, high: 5 });
+  assert.equal(uncertain.evidenceRefs.compliance, null);
+  assert.match(scored.evidenceRefs.quality.id, /^R-A-/);
+});
+
+test("ranking uses midpoint order but calls overlapping intervals unresolved", () => {
+  const stableRanking = rankSuppliers(stable, suppliers).ranked;
+  assert.deepEqual(stableRanking.map((entry) => entry.id), ["A", "B", "C"]);
+  const priceRanking = rankSuppliers(price, suppliers).ranked;
+  assert.equal(priceRanking[0].id, "C");
+  assert.equal(priceRanking[0].tie, true);
+  assert.equal(priceRanking[0].clearLead, false);
+  assert.ok(priceRanking[0].low <= priceRanking[1].high);
+  const nonAdjacent = rankSuppliers(stable, suppliers).ranked;
+  assert.equal(nonAdjacent[0].tie, true, "A overlaps C even though B is between them by midpoint");
+});
+
+test("sensitivity puts certification first for price-sensitive buyer and identifies a possible first-place change", () => {
+  const list = sensitivity(price, suppliers);
+  assert.deepEqual([list[0].supplierId, list[0].dim], ["C", "compliance"]);
+  assert.deepEqual(list[0].evidence, { zh: "認證證據", en: "certification evidence" });
+  assert.equal(list[0].flipsTop, true);
+  assert.equal(list[0].winnerIfWorst, "A");
+  assert.equal(list[0].winnerIfBest, "C");
+  assert.ok(list.every((entry, index) => index === 0 || list[index - 1].impact >= entry.impact));
+});
+
+test("scenario decisions match the requested primary and backup roles", () => {
+  const replenishment = decide(stable, suppliers);
+  assert.equal(replenishment.primary.id, "A");
+  assert.equal(replenishment.backup.id, "B");
+  assert.equal(replenishment.ranking.find((entry) => entry.id === "C").eligibility, "conditional");
+  assert.equal(decide(trial, suppliers).primary.id, "B");
+  assert.equal(decide(price, suppliers).primary, null);
+  assert.equal(decide(price, suppliers).pendingEvidence.status, "pending-evidence");
+  assert.equal(decide(price, suppliers).backup.id, "A");
+  assertLocales(replenishment.primary.reason);
+  assertLocales(replenishment.backup.reason);
+  assert.ok(replenishment.notConsidered.some((entry) => entry.id === "C"));
+});
+
+test("verified high values can promote the new factory; this is not a large-factory preference", () => {
+  const improved = structuredClone(suppliers);
+  for (const datum of Object.values(improved[2].data)) {
+    if (datum.level === "unknown") { datum.level = "verified"; datum.score = 5; }
+  }
+  improved[2].gates.certification.status = "pass";
+  assert.equal(decide(stable, improved).primary.id, "C");
+});
+
+test("naive ranking promotes C on price while the formal decision withholds a primary pending certification evidence", () => {
+  assert.equal(naiveRank(price, suppliers)[0].id, "C");
+  const formal = decide(price, suppliers);
+  assert.equal(formal.ranking[0].id, "C", "the midpoint ranking still shows C and its uncertainty");
+  assert.equal(formal.primary, null);
+  assert.equal(formal.pendingEvidence.supplierId, "C");
+  assert.match(formal.pendingEvidence.reason.zh, /認證證據.*尚無足夠證據/);
+  assert.match(formal.pendingEvidence.reason.en, /certification evidence.*lacks|lacks.*certification evidence/i);
+  assert.equal(formal.pendingEvidence.missing[0].evidenceRef, null);
+  assert.equal(formal.trial.supplierId, "C");
+  assert.match(formal.trial.reason.zh, /條件式門檻.*不下正式採購單/);
+  assert.match(formal.trial.reason.en, /conditional gates.*no formal purchase order/);
+  assert.match(formal.trial.scope.zh, /只做打樣.*不下正式採購單/);
+  assert.match(formal.trial.scope.en, /Limit this step to samples.*no formal purchase order/);
+  assert.equal(formal.backup.id, "A");
+  assertLocales(formal.trial.reason);
+  assertLocales(formal.trial.scope);
+  assert.ok(formal.reevaluateWhen.some((item) => item.supplierId === "C" && item.dim === "compliance" && item.evidenceRef === null));
+  formal.reevaluateWhen.forEach((item) => assertLocales(item.condition));
+});
+
+test("all three scenarios retain naive/formal rankings for a reviewable contrast table", () => {
+  assert.deepEqual(profiles.map((profile) => naiveRank(profile, suppliers)[0].id), ["A", "B", "C"]);
+  assert.deepEqual(profiles.map((profile) => decide(profile, suppliers).primary?.id ?? null), ["A", "B", null]);
+});
+
+test("backup avoids the primary's tight-capacity or single-source flag, or reports no independent option", () => {
+  const trialDecision = decide(trial, suppliers);
+  assert.equal(trialDecision.primary.id, "B");
+  assert.equal(trialDecision.backup.id, "A");
+  const onlySharedRisk = structuredClone(suppliers);
+  onlySharedRisk[0].flags.push("capacityTight");
+  onlySharedRisk[2].flags.push("capacityTight");
+  assert.equal(decide(trial, onlySharedRisk).backup, null);
+  assert.match(decide(trial, onlySharedRisk).backupReason.en, /same risk/);
+});
+
+test("pre-order checks cover conditional gates and rank-changing evidence with bilingual owners", () => {
+  const checks = preOrderChecks(price, suppliers);
+  assert.ok(checks.some((item) => item.supplierId === "C" && item.kind === "gate" && item.key === "certification"));
+  assert.ok(checks.some((item) => item.supplierId === "C" && item.kind === "evidence" && item.key === "compliance"));
+  for (const item of checks) { assertLocales(item.owner); assertLocales(item.task); assert.equal(item.evidenceRef, null); }
+});
+
+test("each supplier has three negotiation topics with no invented deal outcome", () => {
+  for (const supplier of suppliers) {
+    const topics = levers(supplier);
+    assert.deepEqual(topics.map((item) => item.id), ["moq", "payment", "tooling"]);
+    topics.forEach((item) => assertLocales(item.topic));
+    assert.doesNotMatch(JSON.stringify(topics), /成交|agreed|secured|discounted/i);
+  }
+});
+
+test("rules are deterministic and do not mutate frozen inputs", () => {
+  const frozenSuppliers = freeze(structuredClone(suppliers));
+  const frozenProfile = freeze(structuredClone(price));
+  const run = () => ({
+    decision: decide(frozenProfile, frozenSuppliers),
+    sensitivity: sensitivity(frozenProfile, frozenSuppliers),
+    checks: preOrderChecks(frozenProfile, frozenSuppliers),
+    levers: levers(frozenSuppliers[0]),
+  });
+  assert.deepEqual(run(), run());
+});
