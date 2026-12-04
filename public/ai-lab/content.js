@@ -4,7 +4,7 @@
 // Demos are written examples, not live model output.
 
 export const TIERS = ["none", "chat", "work", "lab"];
-export const AGENTS = ["cc", "codex", "grokbot", "dsh"];
+export const AGENTS = ["cc", "antigravity", "codex", "grokbot", "dsh"];
 export const NAV_CHAPTERS = [
   { id: "c0", mark: "00" }, { id: "c1", mark: "01" }, { id: "c2", mark: "02" },
   { id: "c3", mark: "03" }, { id: "c4", mark: "04" }, { id: "c5", mark: "05" },
@@ -92,10 +92,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "這個網站本身就是例子。我負責決定和驗收，四個 AI agents 各有分工，而且互相檢查。點一個看看。",
+      lead: "這個網站本身就是例子。我負責決定和驗收，目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH 各司其職、互相檢查。點一個看看。",
       paul: ["Paul", "受訪、決定、試玩、驗收；說「merge」才上線。"],
       agents: {
         cc: { name: "CC", full: "Claude Code", role: "寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        antigravity: { name: "Antigravity", full: "Google Antigravity", role: "前端實作、互動微動效、手繪風格插畫與多媒體協作、上線前實機驗收。", example: "作品集的雙語策略手冊頁、捲動閱讀進度條與微動效，以及四件車庫作品的水彩墨線插畫。" },
         codex: { name: "Codex", full: "Codex", role: "畫場景與封面、做原型、獨立審圖。", example: "同一件作品的試產桌場景、玻璃櫃、封存展台與首頁封面。" },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "寫角色文字、提互動方案、寫上架文案、審查。", example: "〈十二月的燈〉十六個角色的「代價」文字；這件燈作品的三個互動方案。" },
         dsh: { name: "DSH", full: "DeepSeek Harness", role: "寫規格、整理流程規則、上線後獨立複驗。", example: "〈十二月的燈〉卡面改版的規格：四項變更與驗收條件。" },
@@ -215,10 +216,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "How I build this site with a team of AI agents",
-      lead: "The site itself is the example. I decide and sign off; four AI agents each have a role, and they check each other. Tap one.",
+      lead: "The site itself is the example. I decide and sign off; CC, Antigravity and Codex carry the main workload alongside GrokBot and DSH, each with a role and checking each other. Tap one.",
       paul: ["Paul", "Interviewed, decides, plays, signs off; nothing goes live until he says \"merge\"."],
       agents: {
         cc: { name: "CC", full: "Claude Code", role: "Writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        antigravity: { name: "Antigravity", full: "Google Antigravity", role: "Front-end builds, subtle interaction transitions, illustrated visual assets and pre-release browser checks.", example: "The bilingual strategy playbook pages, the scroll progress bar and micro-transitions, and the watercolour-and-ink illustrations for four Garage works." },
         codex: { name: "Codex", full: "Codex", role: "Paints scenes and covers, builds prototypes, reviews art independently.", example: "The same work's trial-table scene, glass case, sealed stand and homepage cover." },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "Writes character lines, proposes interaction designs, writes listing copy, reviews.", example: "The \"cost\" lines for the sixteen December Lights characters; the three interaction options for the lamp work." },
         dsh: { name: "DSH", full: "DeepSeek Harness", role: "Writes specs, keeps the workflow rules, re-verifies independently after release.", example: "The spec for the December Lights card redesign: four changes and their acceptance checks." },
