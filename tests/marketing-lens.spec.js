@@ -8,7 +8,8 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/?lang=${lang}`);
       const label = lang === "zh" ? "行銷視角" : "Marketing lens";
       const showcase = page.locator("#showcase [data-lens]");
-      await expect(showcase).toHaveCount(7);
+      // 5 since 2026-12-04: the gallery and Music Lounge cards (each with a lens line) left the works row; they live in the AI Arts block under the rooms
+      await expect(showcase).toHaveCount(5);
       for (const line of await showcase.all()) {
         await expect(line).toContainText(label);
         expect((await line.innerText()).replace(label, "").trim().length).toBeGreaterThan(12);
