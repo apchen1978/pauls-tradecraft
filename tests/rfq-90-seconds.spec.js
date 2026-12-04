@@ -1,0 +1,78 @@
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+
+// prototype/rfq-90-seconds/ is copied into dist by the deploy workflow, so serve the repository folder directly.
+const ROOT = resolve(".");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
+let server, base;
+test.beforeAll(async () => {
+  server = createServer((req, res) => {
+    const url = new URL(req.url || "/", "http://localhost");
+    let path = decodeURIComponent(url.pathname); if (path.endsWith("/")) path += "index.html";
+    const file = resolve(ROOT, `.${path}`);
+    if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.statusCode = 404; res.end("not found"); return; }
+    res.setHeader("Content-Type", TYPES[extname(file)] || "application/octet-stream"); res.end(readFileSync(file));
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  base = `http://127.0.0.1:${server.address().port}/prototype/rfq-90-seconds/`;
+});
+test.afterAll(() => server.close());
+
+const FORBIDDEN = /ROI|老闆|前職|中間層|A2A|延米|@[a-z0-9-]+\.[a-z]{2,}/i;
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`90-second read ${lang} ${width}px: the conclusion and the three pieces of evidence are readable without clicking`, async ({ page }) => {
+      const problems = [];
+      page.on("pageerror", (error) => problems.push(error.message));
+      page.on("response", (response) => { if (response.status() >= 400 && !/favicon/.test(response.url())) problems.push(`${response.status()} ${response.url()}`); });
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.goto(`${base}?lang=${lang}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang === "en" ? "en" : "zh-Hant");
+      await expect(page.locator("h1")).toHaveText(lang === "en" ? "Should this overseas order be quoted right now?" : "這張海外訂單，現在該不該報價？");
+      // the conclusion sits above the evidence and is visible without any interaction
+      await expect(page.locator(".answer")).toBeVisible();
+      await expect(page.locator(".answer")).toContainText(lang === "en" ? "No formal quote yet" : "先不發正式報價");
+      // three pieces of evidence, in order
+      await expect(page.locator("#path > .ev")).toHaveCount(3);
+      expect(await page.locator("#path > .ev").evaluateAll((items) => items.map((item) => item.dataset.ev))).toEqual(["judgment", "hold", "handover"]);
+      await expect(page.locator('[data-ev="judgment"] .box').first().locator("li")).toHaveCount(3);
+      await expect(page.locator('[data-ev="judgment"] .box.open li')).toHaveCount(5);
+      await expect(page.locator('[data-ev="hold"] .badge')).toHaveText(lang === "en" ? "Conditional hold" : "有條件暫緩");
+      await expect(page.locator('[data-ev="hold"] .gaps li')).toHaveCount(3);
+      await expect(page.locator('[data-ev="handover"] .box')).toHaveCount(3);
+      await expect(page.locator('[data-ev="handover"] .quote')).toBeVisible();
+      // honest labelling: example data, no results claims
+      await expect(page.locator(".tag")).toContainText(lang === "en" ? "example data" : "範例資料");
+      await expect(page.locator(".boundary")).toContainText(lang === "en" ? "not a real customer" : "不是真實客戶");
+      const text = await page.locator("main").innerText();
+      expect(text).not.toMatch(FORBIDDEN);
+      // links keep the language and the original walkthrough is still reachable
+      await expect(page.locator("#full")).toHaveAttribute("href", `/prototype/garage-rfq-workflow-001/?lang=${lang}`);
+      // nothing overflows and nothing is clipped sideways
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+      expect(problems).toEqual([]);
+    });
+  }
+}
+
+test("90-second read: the language switch changes every part and the two languages carry the same structure", async ({ page }) => {
+  await page.goto(`${base}?lang=zh`);
+  const shape = async () => page.evaluate(() => ({ ev: document.querySelectorAll("#path > .ev").length, lis: [...document.querySelectorAll("#path li")].length, boxes: document.querySelectorAll(".box").length, gaps: document.querySelectorAll(".gaps li").length }));
+  const zh = await shape();
+  await page.locator('.lang button[data-lang="en"]').click();
+  await expect(page.locator("h1")).toHaveText("Should this overseas order be quoted right now?");
+  expect(await shape()).toEqual(zh);
+  await expect(page).toHaveURL(/lang=en/);
+});
+
+test("home: the Garage has an entry to the 90-second read, in both languages", async ({ page }) => {
+  for (const lang of ["zh", "en"]) {
+    await page.goto(`/?lang=${lang}`);
+    const link = page.locator(`#garage a[href="/prototype/rfq-90-seconds/?lang=${lang}"]`).first();
+    await expect(link).toHaveCount(1);
+    await expect(link).toBeVisible();
+  }
+});
