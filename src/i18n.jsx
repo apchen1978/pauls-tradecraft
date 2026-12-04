@@ -499,6 +499,8 @@ const dict = {
           ],
           roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
           collection: {
+            zoneLabel: "AI 藝文特區",
+            zoneCounts: "四十多幅畫 · 十三首曲子",
             tag: "ROOMVERSE · 畫與聲音　典藏",
             title: "房間裡的畫，房間裡的聲音。",
             lead: "牆上的每一幅畫、唱片機裡的每一首曲子，都是 Paul 和 AI 彼此丟靈感、一起腦力激盪做出來的，和 ROOMVERSE 的每一間房密不可分。",
@@ -1592,6 +1594,8 @@ const dict = {
           ],
           roomsNote: "Four rooms are open for now; more will open.",
           collection: {
+            zoneLabel: "AI Arts",
+            zoneCounts: "40+ paintings · 13 tracks",
             tag: "ROOMVERSE · Paintings & Music　Collection",
             title: "Paintings on the walls. Music in the rooms.",
             lead: "Every picture on a wall and every tune on a record player came out of Paul and AI sparking ideas off each other and brainstorming together, and each belongs to the ROOMVERSE rooms it was made for.",
