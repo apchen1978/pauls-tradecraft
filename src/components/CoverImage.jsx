@@ -3,6 +3,7 @@
 // request never starts. CSS aspect-ratio covers current Safari; the attributes
 // cover the versions that ignore it on unloaded images.
 const COVER_DIMS = {
+  "/images/cover-biz-supplier.webp": [1200, 600],
   "/images/cover-business-spending-insight.webp": [1600, 900],
   "/images/cover-commercial-decision-desk.webp": [1600, 1200],
   "/images/cover-commercial-decision-desk-en.webp": [1600, 1200],

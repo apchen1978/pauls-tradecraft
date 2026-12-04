@@ -1385,6 +1385,67 @@ export const works = [
       },
     },
   },
+  {
+    id: "supplier-scorecard",
+    featuredRank: 3,
+    section: "commercial",
+    cover: "/images/cover-biz-supplier.webp",
+    imageAlt: {
+      zh: "供應商評級台封面：以證據、資格門檻與敏感度比較候選供應商的水彩示意圖",
+      en: "Supplier Scorecard cover: a watercolor illustration of evidence, eligibility gates, and sensitivity across supplier candidates",
+    },
+    icon: "briefcase",
+    link: "/prototype/supplier-scorecard/",
+    linkLabel: { zh: "試用供應商評級台", en: "Try the Supplier Scorecard" },
+    linkType: "internal",
+    decisionQuestion: {
+      zh: "這家供應商，值不值得當第一家？",
+      en: "Is this supplier worth being the first?",
+    },
+    related: {
+      id: "trade-profit-navigator",
+      label: { zh: "延伸：檢查交易利潤與條件", en: "Next: check deal economics and terms" },
+      note: {
+        zh: "供應商資格與證據看清後，再把價格、數量與付款條件帶入交易判斷。",
+        en: "Once supplier eligibility and evidence are clear, assess price, volume, and payment terms in the deal.",
+      },
+    },
+    zh: {
+      title: "供應商評級台",
+      desc: "先看資格與證據，再比較分數和價格；用區間排名與敏感度找出下一步該補的證據。",
+      tag: "供應商判斷 · 示範 · 成效未驗證",
+      caseSummary: "以示範資料對照只看價格與分數的排名，以及先判資格、看證據的決策。建議保留待補證據與由人拍板的邊界。",
+    },
+    en: {
+      title: "Supplier Scorecard",
+      desc: "Check eligibility and evidence before comparing scores and price; use rank ranges and sensitivity to identify the next evidence to gather.",
+      tag: "Supplier decision · Demo · Outcomes unverified",
+      caseSummary: "Illustrative data contrasts a score-and-price ranking with a decision that checks eligibility and evidence first. Open evidence and the human decision remain visible.",
+    },
+    case: {
+      stage: { zh: "示範案例 · 成效未驗證", en: "Demo case · Outcomes unverified" },
+      problem: {
+        zh: "只看分數與價格容易讓證據不足的候選供應商排在前面，掩蓋資格門檻與尚待確認的風險。",
+        en: "Scores and price alone can put a supplier with insufficient evidence first, hiding eligibility gates and unresolved risks.",
+      },
+      approach: {
+        zh: "先檢查門檻與證據等級，再看區間排名和敏感度；指出補到哪項證據可能改變排序。",
+        en: "Check gates and evidence grades first, then inspect rank ranges and sensitivity to see which new evidence could change the order.",
+      },
+      tools: {
+        zh: "互動式示範頁 · 可重跑的規則模型 · 中英文內容",
+        en: "Interactive demo · Rerunnable rules model · Bilingual content",
+      },
+      result: {
+        zh: "示範情境中，天真排名的第一名尚缺足夠認證證據，不能直接當主廠；試單如仍有條件式門檻，先做打樣與驗證，不下正式採購單。",
+        en: "In the illustrative scenario, the naive leader lacks sufficient certification evidence and cannot be chosen as the primary supplier. If a trial candidate still has conditional gates, proceed with sampling and validation rather than a formal purchase order.",
+      },
+      evidence: {
+        zh: "公開互動示範與可重跑規則。使用示意資料，未驗證真實採購成效、ROI 或商業採用。",
+        en: "Public interactive demo and rerunnable rules. The data is illustrative; procurement outcomes, ROI, and commercial adoption have not been verified.",
+      },
+    },
+  },
 ];
 
 // Reading path for the four flagship works. The prototypes stay separate:
