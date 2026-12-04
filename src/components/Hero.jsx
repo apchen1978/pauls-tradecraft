@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ArrowUpRight, MusicNotes, PaintBrush } from "@phosphor-icons/react";
+import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { works } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
@@ -73,34 +73,24 @@ export default function Hero() {
             <Clauses text={h.sub} />
           </p>
           <p className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
+          <div className="mt-4 grid grid-cols-3 gap-2 md:hidden">
             <a
               href="#works"
-              className="btn-primary-tech flex min-h-[44px] items-center justify-center gap-1.5 rounded-field bg-cyan px-3 py-2.5 text-center text-sm font-semibold text-[#07090E] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
+              className="btn-primary-tech flex min-h-[44px] items-center justify-center gap-1 rounded-field bg-cyan px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-[#07090E] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98]"
             >
               <span>{h.ctaWorksMobile || h.ctaWorks}</span>
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
             <a
               href="#showcase"
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-gold/60 bg-amber/10 px-3 py-2.5 text-center text-sm font-semibold text-gold transition-[transform,filter] hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-field border border-gold/60 bg-amber/10 px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-gold transition-[transform,filter] hover:bg-amber/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold active:scale-[0.98]"
             >
               <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
             <a
               href={withDemoLang("/gallery/", lang)}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-white/20 bg-white/[0.04] px-3 py-2.5 text-center text-sm font-semibold text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-field border border-white/20 bg-white/[0.04] px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
               <span>{h.ctaGallery}</span>
-            </a>
-            <a
-              href={withDemoLang("/music-lounge/", lang)}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-field border border-white/20 bg-white/[0.04] px-3 py-2.5 text-center text-sm font-semibold text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <MusicNotes size={16} weight="bold" aria-hidden="true" className="shrink-0" />
-              <span>{h.ctaMusic}</span>
             </a>
           </div>
           <ul className="mt-4 hidden flex-wrap gap-x-5 gap-y-1 text-sm leading-[1.5] text-ondark md:flex">
@@ -129,13 +119,6 @@ export default function Hero() {
             >
               <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
               {h.ctaGallery}
-            </a>
-            <a
-              href={withDemoLang("/music-lounge/", lang)}
-              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98] inline-flex items-center gap-2"
-            >
-              <MusicNotes size={16} weight="bold" aria-hidden="true" className="shrink-0" />
-              {h.ctaMusic}
             </a>
           </div>
         </div>

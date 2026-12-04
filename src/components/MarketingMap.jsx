@@ -44,7 +44,7 @@ export default function MarketingMap() {
                         <a
                           href={hrefOf(item, lang)}
                           {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className="group inline-flex items-center gap-1.5 font-semibold text-cyan underline decoration-cyan/30 underline-offset-4 transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                          className="link-pill group inline-flex items-center gap-1.5 font-semibold text-cyan transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
                         >
                           <span>{item[lang] || item.zh}</span>
                           <ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

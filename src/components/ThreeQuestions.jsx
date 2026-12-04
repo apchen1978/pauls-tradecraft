@@ -166,7 +166,7 @@ function QuestionCard({ card, index, c, lang }) {
             <p className="mt-3 text-sm leading-relaxed text-moss">{card.evidence}</p>
             <a
               href={DEEP[card.key].startsWith("#") ? DEEP[card.key] : `${DEEP[card.key]}${lang === "en" ? "#en" : ""}`}
-              className="mt-3 inline-block text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+              className="link-pill mt-3 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
             >
               {card.deep} →
             </a>
@@ -175,7 +175,7 @@ function QuestionCard({ card, index, c, lang }) {
                 href={withDemoLang(`${LINKS[card.key]}#mode-gap`, lang)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+                className="link-pill mt-4 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
               >
                 {card.cta2} →
               </a>
@@ -222,7 +222,7 @@ export default function ThreeQuestions() {
         <p className="mt-10">
           <a
             href="#one-deal"
-            className="inline-flex items-center gap-2 text-base font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+            className="link-pill inline-flex items-center gap-2 text-base font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
           >
             {c.next} ↓
           </a>

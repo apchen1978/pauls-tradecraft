@@ -93,7 +93,7 @@ export default function TradeDecisionWorkflow() {
       <div className="mt-4 border-l-2 border-amber/70 bg-amber/[0.06] px-3 py-3">
         <p className="text-xs font-semibold text-amber">{copy.scenarioTitle}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink"><NoBreakNumbers text={copy.scenarioBody} /></p>
-        <a href={storyHref} className="mt-2 inline-flex text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber">
+        <a href={storyHref} className="link-pill mt-2 inline-flex text-sm font-semibold text-forest hover:text-amber">
           {copy.storyLink}
         </a>
       </div>
