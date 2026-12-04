@@ -1,10 +1,11 @@
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { extname, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { expect, test } from "@playwright/test";
 
 const ROOT = resolve("public");
-const SHOTS = resolve("audit/supplier-scorecard-page-2026-12-05");
+const SHOTS = resolve(tmpdir(), "supplier-scorecard-page-2026-12-05");
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".webp":"image/webp", ".png":"image/png" };
 let server, base;
 test.beforeAll(async () => {
@@ -37,6 +38,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator(".contrast-card.naive")).toContainText("C");
       await expect(page.locator(".contrast-card.formal")).toContainText(lang==="zh"?"待補證據":"Evidence pending");
+      await expect(page.locator("#contrast-context")).toHaveText(lang==="zh"?"（以價格敏感型為例）":"(Price-sensitive scenario shown)");
       await expect(page.locator("#hero-primary")).toContainText("A");
       const bounds=await page.locator("#hero-backup").boundingBox();
       expect(bounds.y+bounds.height).toBeLessThanOrEqual(width===390?844:900);

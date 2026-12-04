@@ -151,7 +151,7 @@ export function decide(profile, suppliers) {
     status: "pending-evidence",
     missing: unresolved.map(({ dim, evidence, evidenceRef }) => ({ dim, evidence, evidenceRef })),
     reason: {
-      zh: `${byId.get(midpointLeader.id).type.zh}的${unresolved.map((entry) => entry.evidence.zh).join("、")}尚無足夠證據，且必備門檻仍待查證；暫不能定為主廠。`,
+      zh: `${byId.get(midpointLeader.id).type.zh}的${unresolved.map((entry) => entry.evidence.zh.replace(/證據$/, "")).join("、")}尚無足夠證據，且必備門檻仍待查證；暫不能定為主廠。`,
       en: `${byId.get(midpointLeader.id).type.en} lacks sufficient ${unresolved.map((entry) => entry.evidence.en).join(" and ")}, and a required gate still needs verification; it cannot yet be named the primary.`,
     },
   } : null;

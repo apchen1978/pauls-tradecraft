@@ -49,6 +49,7 @@ function renderStaticCopy() {
   });
   document.querySelectorAll("[data-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang)));
   document.querySelector(".contrast-card.naive .winner-id").textContent = naiveRank(profiles[2], suppliers)[0].id;
+  $("contrast-context").textContent = state.lang === "zh" ? "（以價格敏感型為例）" : "(Price-sensitive scenario shown)";
   $("portfolio").href = `/?lang=${state.lang}`; $("footer-home").href = `/?lang=${state.lang}`;
 }
 

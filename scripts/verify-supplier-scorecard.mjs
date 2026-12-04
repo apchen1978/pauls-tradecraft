@@ -156,7 +156,9 @@ test("naive ranking promotes C on price while the formal decision withholds a pr
   assert.equal(formal.ranking[0].id, "C", "the midpoint ranking still shows C and its uncertainty");
   assert.equal(formal.primary, null);
   assert.equal(formal.pendingEvidence.supplierId, "C");
-  assert.match(formal.pendingEvidence.reason.zh, /認證證據.*尚無足夠證據/);
+  assert.match(formal.pendingEvidence.reason.zh, /新廠的認證尚無足夠證據/);
+  assert.doesNotMatch(formal.pendingEvidence.reason.zh, /證據尚無足夠證據/);
+  assert.doesNotMatch(formal.pendingEvidence.reason.en, /evidence evidence/i);
   assert.match(formal.pendingEvidence.reason.en, /certification evidence.*lacks|lacks.*certification evidence/i);
   assert.equal(formal.pendingEvidence.missing[0].evidenceRef, null);
   assert.equal(formal.trial.supplierId, "C");

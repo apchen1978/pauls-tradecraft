@@ -7,3 +7,5 @@
 @media(max-width:760px){.hero-art{height:108px;aspect-ratio:auto}.hero-copy .eyebrow{margin-bottom:4px}.hero h1{font-size:33px}.lead{font-size:15px;line-height:1.45}.contrast-card{padding:9px 12px}.winner{margin-top:4px}.winner p{line-height:1.25}.default-answer{padding:8px}.default-answer p{padding:5px 8px}}
 @media(max-width:760px){.hero-art{height:92px}.hero-copy{margin-top:11px}}
 .gate-status,.evidence-tag,.evidence-link{min-height:44px}
+.contrast-context{margin:3px 0 0;color:var(--muted);font-size:14px}
+@media(max-width:760px){.hero-art{height:72px}}
