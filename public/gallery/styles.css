@@ -122,6 +122,21 @@ dialog button:hover { background: #35443c; }
   .viewer-copy p { font-size: 17px; }
   .making p { font-size: 15px; }
 }
+/* Phones (Paul 2026-12-04, "vivid but comfortable"): the paintings carry the colour. The first screen opens on a painting with the title over it;
+   each theme is one row that scrolls sideways, the next picture peeking at the edge; the cards lose their outline so only the frames and the art show. */
+@media (max-width: 650px) {
+  .intro { margin: 0 -18px; padding: 220px 18px 30px; background: linear-gradient(180deg, rgba(24, 16, 8, 0) 0%, rgba(24, 16, 8, .2) 38%, rgba(40, 28, 15, .9) 76%, #33241a 100%), url("assets/imagined-harbor-thumb.webp") center 32% / cover no-repeat; }
+  .intro h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
+  .art-grid:not(.solo-grid) { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 4px 18px 12px; scroll-padding-inline: 18px; scrollbar-width: none; }
+  .art-grid:not(.solo-grid)::-webkit-scrollbar { display: none; }
+  .art-grid:not(.solo-grid) > .painting { flex: 0 0 80%; scroll-snap-align: start; }
+  .art-grid:not(.solo-grid) > .painting:only-child { flex-basis: 100%; }
+  .room-collection .painting { width: auto; }
+  .painting { padding: 0; border-color: transparent; background: none; box-shadow: none; }
+  .painting h3, .painting h4 { font-size: 18px; margin: 12px 2px 4px; }
+  .painting p { font-size: 15px; line-height: 1.6; margin: 0 2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .exhibition { margin-bottom: 36px; }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .painting { transition: transform .22s ease, border-color .22s ease; }
   .painting:hover { transform: translateY(-3px); border-color: rgba(255, 214, 140, .75); }
