@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
@@ -70,7 +70,18 @@ function Collection({ data, lang }) {
   const serif = { fontFamily: '"Noto Serif TC","Songti TC",serif' };
   return (
     <div id="showcase-collection" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-12 text-[#f1e9da] md:px-12 md:py-20">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{data.tag}</p>
+      {/* The same name and colour as the Arts zone button in the hero, so the two read as one place (Paul 2026-12-04). */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          href={galleryHref}
+          className="btn-arts-tech inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#F5EEFF] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4B5FD]"
+        >
+          <PaintBrush size={16} weight="fill" aria-hidden="true" className="shrink-0 text-[#D8C8FF]" />
+          {data.zoneLabel}
+        </a>
+        <span className="text-sm font-semibold tracking-[0.08em] text-[#d3ad62]">{data.zoneCounts}</span>
+      </div>
+      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{data.tag}</p>
       <h3 className="mt-3 max-w-[18em] text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={serif}>{data.title}</h3>
       <p className="mt-4 max-w-[36em] text-[1.15rem] leading-[1.6] tracking-[0.03em] text-[#f2c48a] md:text-[1.5rem]">{data.lead}</p>
 
