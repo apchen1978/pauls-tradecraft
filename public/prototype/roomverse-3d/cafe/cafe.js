@@ -485,8 +485,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const clockHands = []; // {pivot, kind} for the wall clock; updated on every render so the hands show the real time
   const textureLoader = new THREE.TextureLoader();
   const artBase = new URL("./art/", import.meta.url).href;
-  const MOBILE_ART = new Set(["room04-brick-red-v1.webp", "room04-oak-panel-v1.webp", "room04-counter-stone-v1.webp", "room04-menu-board-b-v1.webp"]);
-  const artUrl = (file) => artBase + (compact && MOBILE_ART.has(file) ? file.replace(/-v(\d+)\.webp$/, "-mobile-v$1.webp") : file);
+  // Phone-size copies (about 70 percent of the width, same pictures). A file without a -vN suffix gets "-mobile-v1" before .webp.
+  const MOBILE_ART = new Set(["room04-brick-red-v1.webp", "room04-oak-panel-v1.webp", "room04-counter-stone-v1.webp", "room04-menu-board-b-v1.webp",
+    "room04-print-river-evening-v1.webp", "room04-floor-herringbone.webp", "room04-print-p2-shikumen-door.webp", "room04-clock-a-dial.webp", "room04-print-p5-river-boat.webp", "room04-print-p8-steam.webp", "room04-print-p7-bicycle.webp", "room04-print-p4-coffee-cup.webp", "room04-print-p6-window-shadow.webp", "room04-print-ai-open-horizon.webp", "room04-tv-s1-rain-street.webp", "room04-tv-s3-window.webp"]);
+  const mobileName = (file) => /-v\d+\.webp$/.test(file) ? file.replace(/-v(\d+)\.webp$/, "-mobile-v$1.webp") : file.replace(/\.webp$/, "-mobile-v1.webp");
+  const artUrl = (file) => artBase + (compact && MOBILE_ART.has(file) ? mobileName(file) : file);
   const loadedArt = new Set();
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   function paint(file, { srgb = true, repeat = [1, 1], then } = {}) {
