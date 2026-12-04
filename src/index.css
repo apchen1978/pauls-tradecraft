@@ -239,6 +239,16 @@ th {
     background: color-mix(in srgb, currentColor 15%, transparent);
     border-color: color-mix(in srgb, currentColor 60%, transparent);
   }
+  /* The Arts zone button: a soft violet-to-rose wash, its own colour next to the cyan and gold buttons. */
+  .btn-arts-tech {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.3), rgba(244, 114, 182, 0.2));
+    border: 1px solid rgba(196, 181, 253, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 26px -12px rgba(167, 139, 250, 0.6);
+  }
+  .btn-arts-tech:hover {
+    border-color: rgba(221, 214, 254, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 32px -10px rgba(192, 132, 252, 0.7);
+  }
   .btn-gold-tech:hover {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 14px 32px -8px rgba(245, 158, 11, 0.62);
   }

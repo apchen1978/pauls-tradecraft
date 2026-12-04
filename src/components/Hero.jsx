@@ -89,8 +89,9 @@ export default function Hero() {
             </a>
             <a
               href={withDemoLang("/gallery/", lang)}
-              className="flex min-h-[44px] items-center justify-center gap-1 rounded-field border border-white/20 bg-white/[0.04] px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-ink transition-[transform,filter] hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="btn-arts-tech flex min-h-[44px] items-center justify-center gap-1 rounded-field px-1.5 py-2.5 text-center text-[13px] font-semibold leading-tight text-[#F5EEFF] transition-[transform,filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4B5FD]"
             >
+              <PaintBrush size={14} weight="fill" aria-hidden="true" className="shrink-0 text-[#D8C8FF] max-[379px]:hidden" />
               <span>{h.ctaGallery}</span>
             </a>
           </div>
@@ -116,9 +117,9 @@ export default function Hero() {
             </a>
             <a
               href={withDemoLang("/gallery/", lang)}
-              className="rounded-field border border-white/20 bg-white/[0.04] px-5 py-3.5 text-center text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan/50 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan active:scale-[0.98] inline-flex items-center gap-2"
+              className="btn-arts-tech rounded-field px-5 py-3.5 text-center text-sm font-semibold text-[#F5EEFF] backdrop-blur-md transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C4B5FD] active:scale-[0.98] inline-flex items-center gap-2"
             >
-              <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              <PaintBrush size={16} weight="fill" aria-hidden="true" className="shrink-0 text-[#D8C8FF]" />
               {h.ctaGallery}
             </a>
             <a
