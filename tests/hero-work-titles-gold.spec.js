@@ -15,7 +15,7 @@ for (const sample of samples) {
     await page.setViewportSize({ width: sample.width, height: sample.height });
     await page.goto(`/?lang=${sample.lang}`, { waitUntil: "networkidle" });
     const titles = page.locator('[data-testid="hero-works"] a > span > span:first-child');
-    await expect(titles).toHaveCount(3);
+    await expect(titles).toHaveCount(4);
     await expect(page.locator("#top > div.relative p.text-amber")).toBeVisible();
 
     // Restore the exact previous utility class for a reviewable before/after pair.
@@ -40,7 +40,7 @@ for (const sample of samples) {
         scrollWidth: document.documentElement.scrollWidth,
       };
     });
-    expect(colors.titles).toEqual([colors.kicker, colors.kicker, colors.kicker]);
+    expect(colors.titles).toEqual([colors.kicker, colors.kicker, colors.kicker, colors.kicker]);
     expect(colors.cardClass).toContain("bg-white/85");
     expect(colors.scrollWidth).toBeLessThanOrEqual(sample.width);
   });

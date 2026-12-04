@@ -20,12 +20,12 @@ function Clauses({ text, always = false }) {
 }
 
 // Paul 2026-10-17: the dark hero with stats and long text felt heavy on phones. The hero is now light (bone),
-// keeps one claim and shows the three most important commercial works; the interactive
+// keeps one claim and shows the four commercial works; the interactive
 // works follow right below it (see BelowFold). Paul 2026-10-30: the two buttons duplicated the work cards and the
 // nav's contact link on phones, so like the credentials line they show from md up only.
-const HERO_WORKS = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator"];
+const HERO_WORKS = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator", "supplier-scorecard"];
 // Word-free paintings share one responsive pair in both languages.
-const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit" };
+const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 export default function Hero() {
   const { lang, t } = useLang();
@@ -137,11 +137,11 @@ export default function Hero() {
           data-testid="hero-works"
         >
           <p id="hero-works-label" className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-moss">{h.worksLabel}</p>
-          <ol aria-labelledby="hero-works-label" className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0">
+          <ol aria-labelledby="hero-works-label" className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
             {picks.map((work) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href || withDemoLang(work.link, lang);
-              const external = !work.casePage?.href;
+              const external = !work.casePage?.href && work.linkType !== "internal";
               return (
                 <li key={work.id} className="w-[74%] max-w-[22rem] shrink-0 snap-start md:w-auto md:max-w-none md:shrink">
                   <a
@@ -155,7 +155,7 @@ export default function Hero() {
                           <img
                             src={`/images/cover-biz-${HERO_ART[work.id]}-800.webp`}
                             srcSet={`/images/cover-biz-${HERO_ART[work.id]}-800.webp 800w, /images/cover-biz-${HERO_ART[work.id]}.webp 1200w`}
-                            sizes="(min-width: 768px) 33vw, 74vw"
+                            sizes="(min-width: 768px) 25vw, 74vw"
                             width="800"
                             height="356"
                             alt=""

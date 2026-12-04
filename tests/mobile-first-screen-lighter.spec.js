@@ -80,12 +80,12 @@ for (const { width, height, lang } of MOBILE_CASES) {
     expect(metrics.showcase.top).toBeLessThanOrEqual(700);
     expect(metrics.suggestedLink.height).toBeGreaterThanOrEqual(44);
     expect(metrics.suggestedLink.width).toBeGreaterThanOrEqual(44);
-    // Since 2026-11-26 the hero itself carries three cover cards, so the colourful work that "arrives sooner" is a hero card:
+    // The hero carries four cover cards, so the colourful work that "arrives sooner" is a hero card:
     // it must be on the first screen. (The ROOMVERSE cover now sits below the Showcase header, as the series card is a tall one.)
     expect(metrics.heroCoverOnScreen).toBe(true);
 
     const workLinks = page.locator('[data-testid="hero-works"] li a'); // the AI Lab and Garage pills sit in the same block
-    await expect(workLinks).toHaveCount(3);
+    await expect(workLinks).toHaveCount(4);
     const businessCopy = (await workLinks.allTextContents()).map((text) => text.replaceAll("\u200b", ""));
     expect(businessCopy).toEqual(expect.arrayContaining([
       expect.stringContaining(lang === "zh" ? "商務決策" : "Commercial Decision Desk"),

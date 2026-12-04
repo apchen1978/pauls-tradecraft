@@ -49,6 +49,7 @@ const PUBLIC_COMMERCIAL_WALL_IDS = new Set([
   "overseas-lead-discovery",
   "global-business-development",
   "trade-profit-navigator",
+  "supplier-scorecard",
   "ai-native-market-entry",
 ]);
 
@@ -834,7 +835,7 @@ export default function Works() {
     const Wrapper = w.link ? "a" : "div";
     const wrapperProps = w.link
       ? {
-          href: w.linkType === "internal" ? w.link : withDemoLang(w.link, lang),
+          href: withDemoLang(w.link, lang),
           ...(w.linkType === "internal" ? {} : { target: "_blank", rel: "noopener noreferrer" }),
           "aria-label": copy.title,
         }
