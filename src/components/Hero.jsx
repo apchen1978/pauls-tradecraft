@@ -1,8 +1,9 @@
 import { Fragment } from "react";
-import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
+import { ArrowUpRight, FilePdf, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { works } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
+import { onePagerUrl } from "../data/onePager.js";
 import { openGarageThenScroll } from "../sectionLinks.js";
 
 // Phones: keep each comma-separated clause on one line, so a line breaks after the comma instead of
@@ -119,6 +120,15 @@ export default function Hero() {
             >
               <PaintBrush size={16} weight="bold" aria-hidden="true" className="shrink-0" />
               {h.ctaGallery}
+            </a>
+            <a
+              href={onePagerUrl(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-pill gap-1.5 text-sm font-semibold text-ondark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+            >
+              <FilePdf size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              {h.ctaOnePager}
             </a>
           </div>
         </div>
