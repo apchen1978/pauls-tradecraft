@@ -120,6 +120,7 @@
   .room.is-immersive .views button[aria-pressed="true"], .room.is-immersive .moods button[aria-pressed="true"] { background: #315c5d; color: #fff; }
   .room.is-immersive .moods button.shuffle { border-color: #bd9848; background: #f0d48d; color: #34280f; font-weight: 800; box-shadow: 0 2px 8px #0003; }
   .room.is-immersive .moods p { display: none; }
+  @media (max-width: 640px) { .room:has(#immersiveEnter:not([hidden])) #propStory { bottom: 66px !important; } } /* on a phone the hint line lifts above the Full screen button instead of covering it */
   .room.is-immersive #propStory { bottom: calc(var(--r02-dock, 0px) + 14px) !important; } /* like the page view, the hint line sits 14 px above the chip rows instead of under them */
   html.room-immersive, html.room-immersive body { overflow: hidden; overscroll-behavior: none; }
   .portal .travel-door-trigger { border-color: #aab5aa; background: #fbfaf6; color: #315c5d; }
