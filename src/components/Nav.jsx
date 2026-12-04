@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { List, X } from "@phosphor-icons/react";
+import { FilePdf, List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { openGarageThenScroll } from "../sectionLinks.js";
+import { onePagerUrl } from "../data/onePager.js";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
 const SPY_IDS = ["showcase", "selected-works", "ai-lab", "works", "garage", "capabilities", "trade-notes", "about"];
@@ -208,6 +209,16 @@ export default function Nav() {
                 {l.label}
               </a>
             ))}
+            <a
+              href={onePagerUrl(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="link-pill mt-1 justify-center gap-1.5 text-sm font-medium text-ondark focus-visible:outline-offset-4"
+            >
+              <FilePdf size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+              {t.hero.ctaOnePager}
+            </a>
             <a
               href="#contact"
               onClick={() => setOpen(false)}

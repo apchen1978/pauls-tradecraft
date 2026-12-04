@@ -38,3 +38,24 @@ for (const lang of ["zh", "en"]) {
     await expect(link).toHaveText("AI Music Lounge");
   });
 }
+
+// 2026-12-04: the One-Pager download sits next to the hero buttons on a desktop and in the menu on a phone, in the visitor's language.
+for (const lang of ["zh", "en"]) {
+  const file = lang === "zh" ? "/files/Paul-Tradecraft-OnePager-ZH.pdf" : "/files/Paul-Tradecraft-OnePager-EN.pdf";
+  test(`one-pager link ${lang}: next to the hero buttons on desktop`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?lang=${lang}`);
+    const link = page.locator("section").first().locator(`a[href="${file}"]`);
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText(lang === "zh" ? "一頁簡介" : "One-pager");
+    await expect(link).toHaveAttribute("target", "_blank");
+  });
+  test(`one-pager link ${lang}: in the menu on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/?lang=${lang}`);
+    await page.locator("header button[aria-expanded]").click();
+    const link = page.locator(`header a[href="${file}"]`);
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText(lang === "zh" ? "一頁簡介" : "One-pager");
+  });
+}
