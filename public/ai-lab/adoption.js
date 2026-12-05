@@ -81,6 +81,39 @@ export const PART_THREE = {
       nowLegend: "你現在在哪一關？",
       idle: "選一個現況，看推演結果。",
       resultLabels: { next: "你的下一關", handoff: "先串哪個交接點", pilot: "建議的第一個試點", gate: "人把關放哪裡", snags: "這一關常遇到" },
+      sheet: {
+        title: "第一個 AI 試點：一頁決策單",
+        context: "示範填寫 · 製造業 Rev B 詢價 · 範例資料，成效未驗證；不是真實客戶或訂單。",
+        lead: "會議先定試什麼、誰負責、怎樣算過，再決定第一筆預算與是否擴大。",
+        summary: [
+          ["試什麼", "從收到 Rev B 詢價，到人能判斷「報價／暫緩」。"],
+          ["誰負責", "業務主責；工程、生產、財務交證據；負責人核准試點範圍、預算與日後的正式承諾。"],
+          ["怎樣算過", "先記原本作業時間與漏項；再看判斷時間、缺件、越權阻擋，以及第二位同事能否獨立跑完。"],
+        ],
+        handoffTitle: "四個交接點",
+        handoffs: [
+          ["業務", "記下詢價與 Rev B 變更，彙整待決問題；不自行發正式報價。"],
+          ["工程", "確認 Rev B 規格、認證要求與試樣驗收方式；結果仍待實際查證。"],
+          ["生產", "回覆產能與交期是否可行，不把估算當承諾。"],
+          ["財務", "核對付款條件與成本假設；買方確認帳期不等於我方接受。"],
+        ],
+        ai: "AI 整理 Rev A／Rev B 差異、比對缺件、留下交接紀錄；不代替工程確認、付款接受或商務拍板。",
+        budgetTitle: "第一筆預算怎麼花",
+        budget: [
+          "先盤點公司現有 Microsoft 365、Google Workspace 或混合工具環境，不預設換平台。",
+          "員工席位：只買跑完試點需要的席位。",
+          "Agent 用量：另列執行用量與上限。",
+          "系統串接：單獨估算；第一輪不接 ERP。",
+          "三筆分開核准；不把席位月費當成全部成本，也不在這張單填易變動的價格。",
+        ],
+        reviewTitle: "驗收、暫停與擴大",
+        review: "試前記錄原本作業時間與漏項。試後看判斷所需時間、缺件是否浮現、未授權動作是否被擋下；再請第二位同事在無導入人員盯場下跑完。業務試點主責或工程／生產／財務關卡負責人發現缺件或越權時可暫停；負責人決定修正後是否重啟、是否擴大。沒過就先修流程，不加席位、不接 ERP。",
+        boundary: "第一輪只用範例資料；沒有寄信、改系統或正式報價權限。",
+        rfqLink: "看 Rev B 詢價示範", dataLink: "權限與資料細節：第 18 章資料台",
+        blankTitle: "可複製的空白版", blankHint: "沿用同一張單，填入自己的流程與責任人。",
+        copy: "複製空白版", copied: "已複製空白版", copyFailed: "無法自動複製，請選取下方文字。",
+        blank: "第一個 AI 試點：一頁決策單\n試什麼／流程起點與終點：＿＿＿＿\n誰負責與誰核准：＿＿＿＿\n業務交付：＿＿＿＿\n工程交付：＿＿＿＿\n生產交付：＿＿＿＿\n財務交付：＿＿＿＿\nAI 只整理與比對什麼：＿＿＿＿\n現有工具環境（Microsoft 365／Google Workspace／混合）：＿＿＿＿\n員工席位預算：＿＿＿＿\nAgent 用量預算與上限：＿＿＿＿\n系統串接預算：＿＿＿＿\n試前作業時間與漏項：＿＿＿＿\n合格門檻（時間／缺件／越權／接手）：＿＿＿＿\n試後判斷時間、缺件與越權阻擋：＿＿＿＿\n第二位同事獨立跑完了嗎：＿＿＿＿\n誰可暫停、誰決定重啟／擴大：＿＿＿＿\n第一輪資料與權限邊界：＿＿＿＿\n沒過時先修什麼：＿＿＿＿",
+      },
       next: [
         { title: "共享做法", pilot: "挑一件大家都常做的小事（例如整理詢價），請兩三位同事各自試，再開一次十五分鐘的分享。", gate: "對外送出前，由負責人或指定的人看過。", snags: ["分享變成形式：指定一個人整理成一頁。", "大家用的方式不同：把共用的提示詞放在同一個地方。", "不知道什麼資料能放：先看第 18 章資料台。"] },
         { title: "部門流程", pilot: "選一個部門的一段固定流程，做成範本，寫下輸入、輸出與人把關的點。", gate: "範本上線前，與每次改版後，由部門負責人確認。", snags: ["品質不穩：用幾份舊案例當測試。", "責任不清：每個範本指定一位維護者。", "範本越做越多：定期回頭看哪些還有人用（第 17 章）。"] },
@@ -260,6 +293,39 @@ export const PART_THREE = {
       nowLegend: "Where are you now?",
       idle: "Pick where you are to see a walk-through.",
       resultLabels: { next: "Your next stage", handoff: "Which hand-off to connect first", pilot: "Suggested first pilot", gate: "Where a person checks", snags: "Common at this stage" },
+      sheet: {
+        title: "First AI pilot: one-page decision sheet",
+        context: "Filled example · manufacturing Rev B enquiry · example data, outcomes unverified; no real customer or order.",
+        lead: "In the meeting, decide what to try, who owns it, and what counts as a pass before approving the first spend or expansion.",
+        summary: [
+          ["What to try", "From receiving a Rev B enquiry to a person's quote-or-hold judgment."],
+          ["Who owns it", "Sales owns the pilot; engineering, production, and finance provide evidence; the decision-maker approves the pilot scope, budget, and any later formal commitment."],
+          ["What counts as a pass", "Record the original time and omissions first; then check decision time, missing items, blocked unauthorized actions, and whether a second colleague can finish independently."],
+        ],
+        handoffTitle: "Four hand-offs",
+        handoffs: [
+          ["Sales", "Records the enquiry and Rev B changes, gathers open questions; does not send a formal quote alone."],
+          ["Engineering", "Confirms the Rev B specification, certification requirements, and sample acceptance method; results still need actual checking."],
+          ["Production", "Checks capacity and delivery feasibility without treating an estimate as a commitment."],
+          ["Finance", "Checks payment terms and cost assumptions; buyer confirmation does not mean we accept those terms."],
+        ],
+        ai: "AI organizes Rev A/Rev B differences, compares missing items, and leaves a hand-off record; it does not replace engineering confirmation, acceptance of payment terms, or the commercial decision.",
+        budgetTitle: "How to use the first budget",
+        budget: [
+          "Check the existing Microsoft 365, Google Workspace, or mixed-tool environment first; do not assume a platform change.",
+          "Employee seats: buy only those needed to complete the pilot.",
+          "Agent usage: budget execution and a usage cap separately.",
+          "System integration: estimate separately; do not connect ERP in the first round.",
+          "Approve these as three separate lines; a seat subscription is not the total cost. This sheet gives no time-sensitive prices.",
+        ],
+        reviewTitle: "Acceptance, pause, and expansion",
+        review: "Before the pilot, record the original handling time and omissions. Afterwards, check time to judgment, surfaced gaps, and whether unauthorized actions were blocked; ask a second colleague to finish without the implementation lead watching. The sales pilot owner or an engineering, production, or finance gate owner may pause when evidence is missing or an unauthorized action occurs. The decision-maker decides whether to restart after a fix and whether to expand. If it fails, fix the process first; add no seats and no ERP connection.",
+        boundary: "The first round uses example data only; it has no permission to send messages, change systems, or issue a formal quote.",
+        rfqLink: "See the Rev B RFQ example", dataLink: "Data and access details: chapter 18, the data desk",
+        blankTitle: "Copyable blank version", blankHint: "Use the same sheet for your own workflow and named owners.",
+        copy: "Copy blank version", copied: "Blank version copied", copyFailed: "Automatic copy is unavailable; select the text below.",
+        blank: "First AI pilot: one-page decision sheet\nWhat to try / process start and end: ______\nWho owns and who approves: ______\nSales delivers: ______\nEngineering delivers: ______\nProduction delivers: ______\nFinance delivers: ______\nWhat AI only organizes and compares: ______\nExisting tools (Microsoft 365 / Google Workspace / mixed): ______\nEmployee seat budget: ______\nAgent usage budget and cap: ______\nSystem integration budget: ______\nBaseline handling time and omissions: ______\nPass threshold (time / gaps / unauthorized actions / hand-off): ______\nAfter-pilot decision time, gaps, and blocked actions: ______\nCould a second colleague finish independently: ______\nWho may pause; who decides restart / expansion: ______\nFirst-round data and permission boundary: ______\nWhat to fix if it fails: ______",
+      },
       next: [
         { title: "Shared habits", pilot: "Pick one small task everyone does (say, sorting enquiries), ask two or three colleagues to try it each, then hold a fifteen-minute share.", gate: "Before anything goes out, the decision-maker or a named person looks at it.", snags: ["Sharing becomes a formality: name one person to boil it down to a page.", "Everyone does it differently: keep the shared prompts in one place.", "Unsure what data may go in: see chapter 18, the data desk."] },
         { title: "A team process", pilot: "Take one fixed step in one team, make it a template, and write down the input, the output and where a person checks.", gate: "The team lead confirms a template before it goes live and after each change.", snags: ["Uneven quality: test against a few past cases.", "Unclear ownership: name one maintainer per template.", "Templates multiply: look back regularly at which are still used (chapter 17)."] },
@@ -684,6 +750,44 @@ function renderSandboxResult(x) {
   add(out, row(c.resultLabels.next, `${index + 1 <= 4 ? index + 1 : 4} · ${nx.title}`), row(c.resultLabels.handoff, handoff), row(c.resultLabels.pilot, nx.pilot), row(c.resultLabels.gate, nx.gate), row(c.resultLabels.snags, nx.snags));
 }
 
+function renderPilotSheet(c) {
+  const sheet = h("article", "p3-pilot-sheet"); sheet.id = "p3-pilot-sheet";
+  add(sheet, h("p", "p3-sheet-context", c.context), h("h4", "p3-sheet-title", c.title), h("p", "p3-sheet-lead", c.lead));
+  const summary = h("div", "p3-sheet-summary");
+  c.summary.forEach(([label, value]) => add(summary, add(h("div", "p3-sheet-summary-item"), h("h5", null, label), h("p", null, value))));
+  sheet.append(summary);
+
+  const handoffs = h("section", "p3-sheet-block");
+  add(handoffs, h("h5", null, c.handoffTitle));
+  const handoffList = h("dl", "p3-sheet-handoffs");
+  c.handoffs.forEach(([role, delivery]) => add(handoffList, h("dt", null, role), h("dd", null, delivery)));
+  add(handoffs, handoffList, h("p", "p3-sheet-ai", c.ai));
+
+  const budget = h("section", "p3-sheet-block");
+  add(budget, h("h5", null, c.budgetTitle));
+  const budgetList = h("ul"); c.budget.forEach((line) => budgetList.append(h("li", null, line)));
+  budget.append(budgetList);
+
+  const review = h("section", "p3-sheet-block");
+  add(review, h("h5", null, c.reviewTitle), h("p", null, c.review), h("p", "p3-sheet-boundary", c.boundary));
+  const links = h("p", "p3-sheet-links");
+  const rfq = h("a", null, c.rfqLink); rfq.href = `/prototype/garage-rfq-workflow-001/?lang=${currentLang()}`;
+  const data = h("a", null, c.dataLink); data.href = "#c18";
+  add(links, rfq, data);
+
+  const blank = h("details", "p3-sheet-blank");
+  add(blank, h("summary", null, c.blankTitle), h("p", null, c.blankHint), h("pre", null, c.blank));
+  const copy = h("button", "p3-sheet-copy", c.copy); copy.type = "button";
+  const feedback = h("span", "p3-sheet-feedback"); feedback.setAttribute("role", "status");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(c.blank); feedback.textContent = c.copied; }
+    catch { blank.open = true; feedback.textContent = c.copyFailed; }
+  });
+  const copyRow = add(h("div", "p3-sheet-copy-row"), copy, feedback);
+  add(sheet, handoffs, budget, review, links, copyRow, blank);
+  return sheet;
+}
+
 function renderC20(x) {
   const c = x.c21; const { body } = built.c21;
   $("c21-no").textContent = c.no; $("c21-title").textContent = c.title; $("c21-demo").textContent = c.demo;
@@ -713,7 +817,7 @@ function renderC20(x) {
   c.stages.forEach((s) => nowWrap.append(radioOption("p3-now", `p3-now-${s.n}`, s.n, picked.now === s.n, `${s.n} · ${s.name}`, () => { picked.now = s.n; renderSandboxResult(PART_THREE[currentLang()]); })));
   now.append(nowWrap);
   const result = h("div", "p3-result"); result.id = "p3-result"; result.setAttribute("role", "status"); result.setAttribute("aria-live", "polite"); result.setAttribute("aria-atomic", "true");
-  add(sandbox, sTitle, h("p", "sub", c.sandboxLead), funcs, now, result);
+  add(sandbox, sTitle, h("p", "sub", c.sandboxLead), funcs, now, result, renderPilotSheet(c.sheet));
   const start = h("section", "p3-callout p3-start"); add(start, h("h3", null, c.startTitle), h("p", null, c.start));
   const startLink = h("a", "p3-inline-link", c.startLink); startLink.href = "#adopt"; start.append(startLink);
   body.replaceChildren(lead, start, track, panel, sandbox, h("p", "sub chapter-bridge", c.bridge));
