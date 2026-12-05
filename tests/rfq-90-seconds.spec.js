@@ -55,6 +55,7 @@ for (const lang of ["zh", "en"]) {
       for (const term of lang === "en" ? ["Price", "margin", "payment terms", "capacity", "delivery"] : ["價格", "毛利", "帳期", "產能", "交期"]) expect(cannot).toContain(term);
       await expect(hold.locator('.sample-boundary')).toHaveText(lang === "en" ? "A passed sample is not agreement on price or production delivery." : "樣品通過也不等於同意價格或量產交期。");
       await expect(hold.locator('.note')).toContainText(lang === "en" ? "a person decides again" : "由人用最新證據重新判斷");
+      await expect(hold.locator('.note')).toContainText(lang === "en" ? "payment terms" : "帳期");
       expect(await hold.locator(':scope > *').evaluateAll((nodes) => nodes.map((node) => node.className).filter((name) => /stale|after-revb-title|after-revb|sample-boundary|note/.test(name)))).toEqual(["stale", "after-revb-title", "cols after-revb", "sample-boundary", "note"]);
       expect(await hold.innerText()).not.toMatch(lang === "en" ? /sample (has )?(passed|approved|confirmed)/i : /樣品(已通過|已確認|已核准)/);
       await expect(page.locator('[data-ev="handover"] .box')).toHaveCount(3);
@@ -64,6 +65,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".boundary")).toContainText(lang === "en" ? "not a real customer" : "不是真實客戶");
       const text = await page.locator("main").innerText();
       expect(text).not.toMatch(FORBIDDEN);
+      expect(text).not.toMatch(/付款接受|payment acceptance/i);
       // links keep the language and the original walkthrough is still reachable
       await expect(page.locator("#full")).toHaveAttribute("href", `/prototype/garage-rfq-workflow-001/?lang=${lang}`);
       // nothing overflows and nothing is clipped sideways
