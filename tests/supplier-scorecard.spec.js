@@ -6,6 +6,23 @@ import { expect, test } from "@playwright/test";
 
 const ROOT = resolve("public");
 const SHOTS = resolve(tmpdir(), "supplier-scorecard-copy-structure-2026-12-06");
+const JUDGMENT = {
+  zh: [
+    "品質、交期、價格是基本面，缺一不用談；其中品質放最前面，因為我最怕退換貨和賠償。",
+    "品牌力不是和品質並列的一項，而是把品質、交期、價格全包進去、再往上的一層；品質不好的東西，做不出品牌，因為沒有口碑。",
+    "真的品牌力，是功能與特色明顯高於同規格的產品；行銷包裝不算，要有獨特的地方。",
+    "品牌還要有願景：是開創者，不是追隨者。",
+    "要不要重押，看我自己的位置：做通路或高精尖的產品，遇到真品牌就重押；做中低階的生意，品牌力的要求會低一些，因為品牌通常代表溢價，要看我能不能把價格往外賣得更貴。",
+  ],
+  en: [
+    "Quality, delivery and price are the baseline; if one is missing, there is nothing to discuss. Quality comes first, because returns and compensation are what I fear most.",
+    "Brand strength is not one more item next to quality. It is the layer above, with quality, delivery and price all inside it; without quality there is no reputation, so no brand.",
+    "Real brand strength means features and functions clearly ahead of same-spec products. Marketing packaging does not count; there has to be something genuinely different.",
+    "A brand also needs a vision: a pioneer, not a follower.",
+    "Whether to bet heavily depends on where I stand: as a channel, or when the product is high-end, I bet heavily on a real brand; in a mid- or low-end business the bar is lower, because a brand usually carries a premium, and it depends on whether I can sell for more further down the line.",
+  ],
+};
+
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".webp":"image/webp", ".png":"image/png" };
 let server, base;
 test.beforeAll(async () => {
@@ -60,12 +77,18 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#decision-summary")).toContainText(lang==="zh"?"押注程度":"Commitment");
       await expect(page.locator("#reevaluate-list li")).toHaveCount(1);
       await expect(page.locator("#reevaluate-list")).toContainText(lang==="zh"?"目前情境沒有會改變第一名的待補證據。":"No pending evidence changes the leader in this scenario.");
+      await expect(page.locator("#paul-judgment")).toBeVisible();
+      await expect(page.locator("#paul-judgment-title")).toHaveText(lang==="zh"?"Paul 的經驗判斷":"Paul's judgment");
+      await expect(page.locator("#paul-judgment-label")).toHaveText(lang==="zh"?"經驗判斷，不是數據":"Experience-based judgment, not data");
+      await expect(page.locator("#paul-judgment-statements li")).toHaveText(JUDGMENT[lang]);
+      expect(await page.locator("#paul-judgment").evaluate((node) => node.previousElementSibling?.id === "decision" && node.nextElementSibling?.classList.contains("supplier-contact"))).toBe(true);
       expect(await page.locator("#sensitivity-list .sensitivity-item").count()).toBeGreaterThan(0);
       expect(problems).toEqual([]);
       mkdirSync(SHOTS,{recursive:true});
       await page.locator("img").evaluateAll((images) => images.forEach((image) => { image.loading = "eager"; }));
       await page.locator("img").evaluateAll((images) => Promise.all(images.map((image) => image.decode().catch(() => {}))));
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-full.png`),fullPage:true});
+      await page.locator("#paul-judgment").screenshot({path:resolve(SHOTS,`${lang}-${width}-judgment-card.png`)});
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-hero.png`)});
       await page.locator("#flip").scrollIntoViewIfNeeded();
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-flip.png`)});
@@ -138,11 +161,15 @@ test("supplier scorecard: three default negotiation topics exist before JavaScri
 test("supplier scorecard: buyer position, premium and irreplaceable switches update the decision", async ({page}) => {
   await page.setViewportSize({width:390,height:844}); await page.goto(`${base}?lang=zh`);
   await expect(page.locator(".commitment-line").first()).toContainText("一般");
+  await expect(page.locator(".commitment-line").first()).toContainText("切換到『通路或高精尖』，這裡會變成重押。");
+  await expect(page.locator(".role-card").filter({hasText:"B ·"}).first()).not.toContainText("切換到『通路或高精尖』");
   await page.locator("#premium-pass-through").check();
   await expect(page.locator(".commitment-line").first()).toContainText("重押");
+  await expect(page.locator(".commitment-tip")).toHaveCount(0);
   await page.locator('[data-position="channel_or_high_end"]').click();
   await expect(page.locator("#premium-option")).toBeHidden();
   await expect(page.locator(".commitment-line").first()).toContainText("重押");
+  await expect(page.locator(".commitment-tip")).toHaveCount(0);
   await page.locator("#irreplaceable-demo").check();
   await expect(page.locator("#hero-backup")).toContainText("沒有合適備援");
   await expect(page.locator("#decision-summary")).toContainText("庫存與替代方案");
@@ -150,16 +177,32 @@ test("supplier scorecard: buyer position, premium and irreplaceable switches upd
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
 });
 
-test("supplier scorecard: human confirmation, conditional trial scope and hidden Paul card",async({page})=>{
+for (const lang of ["zh", "en"]) {
+  test(`supplier scorecard: A commitment tip follows buyer position in ${lang}`, async ({ page }) => {
+    await page.goto(`${base}?lang=${lang}`);
+    const tip = lang === "zh" ? "切換到『通路或高精尖』，這裡會變成重押。" : "Switch to 'Channel or high-end' and this becomes a heavy bet.";
+    await expect(page.locator(".commitment-tip")).toHaveCount(1);
+    await expect(page.locator(".commitment-tip")).toHaveText(tip);
+    await page.locator('[data-position="channel_or_high_end"]').click();
+    await expect(page.locator(".commitment-tip")).toHaveCount(0);
+    await page.locator('[data-position="mid_low_end"]').click();
+    await expect(page.locator(".commitment-tip")).toHaveText(tip);
+    await page.locator("#premium-pass-through").check();
+    await expect(page.locator(".commitment-tip")).toHaveCount(0);
+  });
+}
+
+test("supplier scorecard: human confirmation, conditional trial scope and visible Paul card",async({page})=>{
   await page.goto(`${base}?lang=zh`);
   await page.locator(".profile-button").filter({hasText:"價格敏感型"}).click();
   await expect(page.locator("#decision-summary")).toContainText("只做打樣與證據查核；門檻轉為通過前不下正式採購單。");
   await page.locator("#human-confirm").click();
   await expect(page.locator("#confirm-status")).toContainText("已由人決定");
-  await expect(page.locator("#paul-judgment")).toBeHidden();
+  await expect(page.locator("#paul-judgment")).toBeVisible();
   await page.locator('[data-lang="en"]').click();
   await expect(page).toHaveURL(/lang=en/);
   await expect(page.locator("#decision-summary")).toContainText("place no formal purchase order");
+  await expect(page.locator("#paul-judgment-statements li")).toHaveText(JUDGMENT.en);
 });
 
 test("supplier scorecard: public copy stays within site rules",async({page})=>{
