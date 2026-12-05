@@ -1,5 +1,5 @@
 import { copy, profiles, suppliers } from "./content.js";
-import { decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
+import { brandTier, commitment, decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -9,8 +9,14 @@ const state = {
   weights: { ...profiles[0].weights },
   evidenceOverrides: new Map(),
   confirmed: false,
+  position: { kind: "mid_low_end", premiumPassThrough: false },
+  irreplaceableDemo: false,
 };
 const SHOW_PAUL_JUDGMENT = false;
+const v2Copy = {
+  zh: { position: "你的位置", channel_or_high_end: "通路或高精尖", mid_low_end: "中低階", premium: "能把較高的價格賣出去嗎？", irreplaceable: "示範：目前領先來源不可替代", brand: "品牌力", strong: "強", standard: "一般", unknown: "待補證據", brandNote: "品牌力不另外計分：它把品質、交期、價格全包進去、再往上一層，這裡只用來決定要押多重。", differentiation: "功能與特色", track: "長期品質與支援", vision: "開創能力", commitment: "押注程度", heavy: "重押", baseline: "只看基本面" },
+  en: { position: "Your position", channel_or_high_end: "Channel or high-end", mid_low_end: "Mid-to-low-end", premium: "Can you pass a higher price on to buyers?", irreplaceable: "Demo: current leader is irreplaceable", brand: "Brand strength", strong: "Strong", standard: "Standard", unknown: "Evidence pending", brandNote: "Brand strength is not scored separately: it builds on quality, delivery and price, then looks beyond them. Here it only guides the level of commitment.", differentiation: "Functional difference", track: "Long-term quality and support", vision: "Pioneering capability", commitment: "Commitment", heavy: "Heavy", baseline: "Baseline only" },
+};
 const locales = {
   zh: {
     skip:"跳至內容",projectName:"供應商評級台 · Supplier Scorecard",sample:"示範情境 · 合成資料 · 成效未驗證",headline:"這筆單交給哪家工廠？",lead:"同一份採購需求、三家範例工廠：先判資格，再看分數。證據沒齊，就標示待補。",contrastEyebrow:"先看差別",contrastTitle:"便宜，能直接當主力嗎？",naiveLabel:"只看價格與分數",naiveWinner:"新廠 · 天真排名第一",naiveReason:"報價最低，未知資料暫以中間值代入。",formalLabel:"先判資格、看證據",formalWinner:"C · 待補證據",formalReason:"認證與交付證據未齊；暫不能列為主廠。",defaultScenario:"穩定補貨型 · 預設",defaultTitle:"目前建議",primaryLabel:"主力",backupLabel:"備援",conditionalLabel:"有條件",step1Label:"買方情境",step1Title:"這次最在乎什麼？",weightsSummary:"自己調權重",weightsHint:"調整比重後會自動正規化；各面向總和仍相同。",step2Label:"資格與證據",step2Title:"先確認能不能比",evidenceHint:"點資料標籤，可查看這筆範例證據。",step3Label:"互動核心",step3Title:"排名為什麼會翻盤？",flipHint:"區間越寬，未知越多。試著補一項證據，看看第一名如何改變。",rangeTitle:"分數可能範圍",sensitivityTitle:"先查這項，可能改變第一名",sensitivityIntro:"用開關假設證據偏好或偏弱；正式排序隨即重算。",step4Label:"交辦決策",step4Title:"一頁決策紀錄",reevaluateTitle:"哪些證據到手後重評",checksTitle:"下單前要查",leversTitle:"三個議價點",humanGate:"人決定",humanCopy:"AI 只整理與提醒；最後由人確認排序。",confirmButton:"我決定採用這個排序",confirmed:"已由人決定（示範，未對外送出）",paulTitle:"Paul 的判斷卡",paulPending:"待 Paul 口述後填入。",suppliersEyebrow:"三家範例工廠",suppliersTitle:"同一需求，不同取捨",boundary:"示範情境 · 合成資料 · 成效未驗證 · 不構成採購建議。",home:"回作品集首頁",evidenceDialogLabel:"範例證據",close:"關閉",eligible:"可比較",conditional:"有條件",excluded:"不進比較",pass:"通過",path:"辦理中",unknown:"未知",fail:"未通過",verified:"已驗證",claimed:"供應商自述",unknownLevel:"未知",noEvidence:"尚無證據",noEvidenceDetail:"尚無可查證的範例證據。",score:"分數",worst:"最壞",best:"最好",mid:"中點",overlap:"現在分不出高下。",clearLead:"區間下限高於其他來源上限。",pending:"待補證據",primary:"主力",backup:"備援",trial:"先試單",notConsidered:"暫不考慮",checksGate:"門檻查核",checksEvidence:"證據查核",owner:"負責",procurement:"採購",qualityOwner:"品保",finance:"財務",business:"業務",decisionMaker:"負責人",sampleOnly:"此處只做打樣與驗證，不下正式採購單。",tryScope:"試單範圍",sensitivityGood:"假設補到較好的證據",sensitivityBad:"假設證據偏弱",flipChange:"這項證據會改變第一名。",flipNoChange:"在目前情境下，這項證據不會改變第一名。",assumption:"這是情境推演，不是已取得的證據。",scoreUnit:"／100",profileCustom:"自訂權重",relatedOverseas:"海外客戶開發",relatedCDD:"商務決策工作台",relatedProfit:"利潤導航",relatedGarage:"第二貨源課",gateFirst:"門檻先於分數",evidenceScale:"證據等級",scenarioSummary:"排序依本次權重與目前證據；最後由人決定。",judge:"目前不能指定主力。",noBackup:"沒有合適備援來源。",primaryReason:"排序中點最高且門檻通過。",trialEligibleScope:"先小量試單並查驗品質、交付與付款條件。",language:"語言",expand:"展開",collapse:"收合",low:"低",high:"高"
@@ -30,7 +36,12 @@ const displayEvidence = (supplier) => ({ ...supplier, data: Object.fromEntries(d
   const override = state.evidenceOverrides.get(`${supplier.id}:${dim}`);
   return [dim, override === undefined ? supplier.data[dim] : { score: override, level: "verified", assumed: true, note: { zh: "互動假設，不是新證據。", en: "Interactive assumption, not new evidence." }, evidenceRef: supplier.data[dim].evidenceRef }];
 })) });
-const currentSuppliers = () => suppliers.map(displayEvidence);
+const currentSuppliers = () => {
+  const displayed = suppliers.map(displayEvidence);
+  if (!state.irreplaceableDemo) return displayed;
+  const leader = rankSuppliers(profileForMath(), displayed).ranked[0]?.id;
+  return displayed.map((supplier) => supplier.id === leader ? { ...supplier, irreplaceable: true } : supplier);
+};
 const currentDecision = () => decide(profileForMath(), currentSuppliers());
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 
@@ -64,6 +75,12 @@ function updateDefaultAnswer() {
 
 function renderProfiles() {
   const t = $t(); const root = $("profile-controls"); root.replaceChildren();
+  const v = v2Copy[state.lang];
+  $("position-title").textContent = v.position;
+  document.querySelectorAll("[data-position]").forEach((button) => { button.textContent = v[button.dataset.position]; button.setAttribute("aria-pressed", String(state.position.kind === button.dataset.position)); });
+  $("premium-label").textContent = v.premium; $("premium-pass-through").checked = state.position.premiumPassThrough;
+  $("premium-option").hidden = state.position.kind !== "mid_low_end";
+  $("irreplaceable-label").textContent = v.irreplaceable; $("irreplaceable-demo").checked = state.irreplaceableDemo;
   for (const profile of profiles) {
     const button = document.createElement("button"); button.type = "button"; button.className = "profile-button";
     button.textContent = profile.name[state.lang]; button.setAttribute("aria-pressed", String(profile.id === state.profileId));
@@ -119,7 +136,17 @@ function renderEvidenceCards() {
       dt.textContent = copy.dimensions[dim][state.lang]; dd.append(document.createTextNode(datum.score === null ? "—" : `${datum.score}/5 `), evidenceControl(supplier, dim, datum)); dims.append(dt, dd);
     }
     const note = document.createElement("p"); note.className = "card-note"; note.textContent = t.gateFirst;
-    article.append(heading, portrait, gateList, dims, note); root.append(article);
+    const brand = brandTier(original); const v = v2Copy[state.lang];
+    const brandBox = document.createElement("section"); brandBox.className = "brand-box";
+    const brandHeading = document.createElement("h4"); brandHeading.textContent = `${v.brand} · ${v[brand.tier]}`; brandBox.append(brandHeading);
+    for (const key of ["differentiation", "track", "vision"]) {
+      const datum = original.brand[key]; const row = document.createElement("div"); row.className = "brand-row";
+      const label = document.createElement("span"); label.textContent = v[key];
+      const button = document.createElement("button"); button.type = "button"; button.className = `evidence-tag ${datum.level}`; button.textContent = t[datum.level === "unknown" ? "unknownLevel" : datum.level];
+      button.addEventListener("click", () => showEvidence(datum.evidenceRef, datum.note[state.lang], datum.level)); row.append(label, button); brandBox.append(row);
+    }
+    const brandNote = document.createElement("p"); brandNote.className = "card-note"; brandNote.textContent = v.brandNote; brandBox.append(brandNote);
+    article.append(heading, portrait, gateList, dims, brandBox, note); root.append(article);
   }
 }
 function gateStatusLabel(supplier) {
@@ -167,26 +194,31 @@ function renderSensitivity() {
   }
 }
 
-function roleCard(title, id, reason, refs = []) {
+function roleCard(title, id, reason, refs = [], commitmentById = null, commitmentId = id) {
   const article = document.createElement("article"); article.className = "role-card";
   const h = document.createElement("h3"); h.textContent = title;
   const name = document.createElement("p"); name.className = "role-name"; name.textContent = id ? `${id} · ${supplierName(id)}` : $t().pending;
   const body = document.createElement("p"); body.textContent = reason;
   article.append(h, name, body);
+  if (commitmentId && commitmentById?.has(commitmentId)) {
+    const item = commitmentById.get(commitmentId); const line = document.createElement("p"); line.className = "commitment-line";
+    const v = v2Copy[state.lang]; line.textContent = `${v.commitment}：${v[item.level] ?? $t()[item.level]}。${item.reason[state.lang]}`; article.append(line);
+  }
   for (const ref of refs.filter(Boolean)) { const link = document.createElement("button"); link.type = "button"; link.className = "evidence-link"; link.textContent = ref.description[state.lang]; link.addEventListener("click", () => showEvidence(ref, ref.description[state.lang], "verified")); article.append(link); }
   return article;
 }
 function renderDecision() {
   const t = $t(); const decision = currentDecision(); const root = $("decision-summary"); root.replaceChildren();
-  if (decision.pendingEvidence) root.append(roleCard(t.primary, null, decision.pendingEvidence.reason[state.lang], decision.pendingEvidence.missing.map((item) => item.evidenceRef)));
-  else if (decision.primary) root.append(roleCard(t.primary, decision.primary.id, decision.primary.reason[state.lang], Object.values(decision.primary.evidenceRefs)));
+  const commitmentById = new Map(commitment(profileForMath(), currentSuppliers(), state.position).map((item) => [item.supplierId, item]));
+  if (decision.pendingEvidence) root.append(roleCard(t.primary, null, decision.pendingEvidence.reason[state.lang], decision.pendingEvidence.missing.map((item) => item.evidenceRef), commitmentById, decision.pendingEvidence.supplierId));
+  else if (decision.primary) root.append(roleCard(t.primary, decision.primary.id, decision.primary.reason[state.lang], Object.values(decision.primary.evidenceRefs), commitmentById));
   if (decision.trial) {
-    const trial = roleCard(t.trial, decision.trial.supplierId, decision.trial.reason[state.lang], Object.values(decision.trial.evidenceRefs));
+    const trial = roleCard(t.trial, decision.trial.supplierId, decision.trial.reason[state.lang], Object.values(decision.trial.evidenceRefs), commitmentById);
     const scope = document.createElement("p"); scope.className = "trial-scope"; scope.textContent = decision.trial.scope[state.lang]; trial.append(scope); root.append(trial);
   }
-  if (decision.backup) root.append(roleCard(t.backup, decision.backup.id, decision.backup.reason[state.lang], Object.values(decision.backup.evidenceRefs)));
-  else { const p = document.createElement("p"); p.textContent = decision.backupReason?.[state.lang] ?? t.noBackup; root.append(p); }
-  for (const entry of decision.notConsidered) root.append(roleCard(t.notConsidered, entry.id, entry.reason[state.lang], Object.values(entry.evidenceRefs)));
+  if (decision.backup) root.append(roleCard(t.backup, decision.backup.id, decision.backup.reason[state.lang], Object.values(decision.backup.evidenceRefs), commitmentById));
+  else { const p = document.createElement("p"); p.textContent = decision.backupPlan?.[state.lang] ?? decision.backupReason?.[state.lang] ?? t.noBackup; root.append(p); }
+  for (const entry of decision.notConsidered) root.append(roleCard(t.notConsidered, entry.id, entry.reason[state.lang], Object.values(entry.evidenceRefs), commitmentById));
   const reevaluate = $("reevaluate-list"); reevaluate.replaceChildren();
   for (const item of decision.reevaluateWhen) {
     const li = document.createElement("li"); const text = document.createElement("span"); text.textContent = item.condition[state.lang]; li.append(text);
@@ -235,4 +267,7 @@ function render() {
 }
 document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 $("human-confirm").addEventListener("click", () => { state.confirmed = true; renderDecision(); });
+document.querySelectorAll("[data-position]").forEach((button) => button.addEventListener("click", () => { state.position.kind = button.dataset.position; render(); }));
+$("premium-pass-through").addEventListener("change", (event) => { state.position.premiumPassThrough = event.target.checked; render(); });
+$("irreplaceable-demo").addEventListener("change", (event) => { state.irreplaceableDemo = event.target.checked; render(); });
 render();

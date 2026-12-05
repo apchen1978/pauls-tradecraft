@@ -2,6 +2,53 @@
 export const DIMS = Object.freeze(["quality", "delivery", "cost", "compliance", "finance", "cooperation"]);
 export const LEVELS = Object.freeze(["verified", "claimed", "unknown"]);
 export const GATES = Object.freeze(["certification", "capacity", "traceability"]);
+export const BRAND_SIGNALS = Object.freeze(["differentiation", "track", "vision"]);
+// A score below 3 is a weak foundation; differentiation needs at least 4 to be distinctive.
+export const BRAND_FOUNDATION_MIN = 3;
+export const BRAND_DIFFERENTIATION_MIN = 4;
+const brandNames = {
+  quality: { zh: "品質紀錄", en: "quality records" },
+  delivery: { zh: "交期與產能紀錄", en: "delivery and capacity records" },
+  cost: { zh: "出口前費用明細", en: "pre-export cost breakdown" },
+  differentiation: { zh: "功能與特色差異", en: "functional differentiation" },
+  track: { zh: "長期品質與支援紀錄", en: "long-term quality and support record" },
+  vision: { zh: "開創能力", en: "pioneering capability" },
+};
+
+export function brandTier(supplier) {
+  const missingEvidence = [];
+  for (const dim of ["quality", "delivery", "cost"]) {
+    if (supplier.data[dim]?.level === "unknown") missingEvidence.push({ key: dim, evidenceRef: null });
+  }
+  for (const key of BRAND_SIGNALS) {
+    const datum = supplier.brand?.[key];
+    if (datum) dimensionRange(datum);
+    if (!datum || datum.level === "unknown") missingEvidence.push({ key, evidenceRef: null });
+  }
+  const claimedOnly = BRAND_SIGNALS.every((key) => supplier.brand?.[key]?.level !== "verified");
+  const foundation = ["quality", "delivery", "cost"].every((dim) => supplier.data[dim].level !== "unknown" && supplier.data[dim].score >= BRAND_FOUNDATION_MIN);
+  const differentiation = supplier.brand?.differentiation;
+  const verifiedDistinction = differentiation?.level === "verified" && differentiation.score >= BRAND_DIFFERENTIATION_MIN;
+  const verifiedRecord = ["track", "vision"].some((key) => supplier.brand?.[key]?.level === "verified");
+  const tier = missingEvidence.length ? "unknown" : foundation && verifiedDistinction && verifiedRecord ? "strong" : "standard";
+  return { tier, claimedOnly, missingEvidence, evidenceRefs: BRAND_SIGNALS.map((key) => supplier.brand?.[key]?.evidenceRef ?? null).filter(Boolean) };
+}
+
+export function commitment(profile, suppliers, position = { kind: "mid_low_end", premiumPassThrough: false }) {
+  if (!["channel_or_high_end", "mid_low_end"].includes(position.kind) || typeof position.premiumPassThrough !== "boolean") throw new TypeError("Invalid buyer position");
+  return suppliers.map((supplier) => {
+    const brand = brandTier(supplier);
+    const level = brand.tier === "unknown" ? "baseline" : brand.tier === "strong" && (position.kind === "channel_or_high_end" || position.premiumPassThrough) ? "heavy" : "standard";
+    const reason = brand.tier === "unknown"
+      ? { zh: `關鍵證據未齊（${brand.missingEvidence.map(({ key }) => brandNames[key]?.zh ?? key).join("、")}）；先補證據，只看基本面。`, en: `Critical evidence is missing (${brand.missingEvidence.map(({ key }) => brandNames[key]?.en ?? key).join(", ")}); obtain it before committing beyond the baseline.` }
+      : level === "heavy"
+        ? { zh: "品牌力有可查證的差異；買方位置可承接較高投入，仍須由人確認。", en: "Verifiable differentiation supports a heavier commitment for this buyer position; a person still decides." }
+        : brand.tier === "strong"
+          ? { zh: "品牌力強，但中低階買方尚不能轉嫁溢價；維持一般投入。", en: "Brand strength is evident, but this mid-to-low-end buyer cannot pass on the premium; keep a standard commitment." }
+          : { zh: `品牌力為一般；${position.kind === "mid_low_end" ? "中低階買方須留意價格權重；" : ""}${brand.claimedOnly ? "品牌訊號僅供應商自述；" : ""}維持一般投入。`, en: `Brand strength is standard; ${position.kind === "mid_low_end" ? "watch the price weight; " : ""}${brand.claimedOnly ? "brand claims are supplier-reported; " : ""}keep a standard commitment.` };
+    return { supplierId: supplier.id, level, reason, evidenceRef: brand.evidenceRefs, missingEvidence: brand.missingEvidence, claimedOnly: brand.claimedOnly };
+  });
+}
 
 const evidenceNames = {
   quality: { zh: "品質紀錄", en: "quality records" },
@@ -159,10 +206,12 @@ export function decide(profile, suppliers) {
   const primary = primaryScore ? { ...primaryScore, reason: roleReason(byId.get(primaryScore.id), primaryScore, "primary") } : null;
   const risks = ["capacityTight", "singleSource"].filter((flag) => byId.get(midpointLeader?.id)?.flags.includes(flag));
   const candidates = ranked.slice(1);
-  const backupScore = risks.length ? candidates.find((entry) => risks.every((flag) => !byId.get(entry.id).flags.includes(flag))) : candidates[0];
+  const irreplaceable = byId.get(midpointLeader?.id)?.irreplaceable === true;
+  const backupScore = irreplaceable ? null : risks.length ? candidates.find((entry) => risks.every((flag) => !byId.get(entry.id).flags.includes(flag))) : candidates[0];
   const backup = backupScore ? { ...backupScore, reason: roleReason(byId.get(backupScore.id), backupScore, "backup") } : null;
   const notConsidered = [...ranked.filter((entry) => entry.id !== primary?.id && entry.id !== backup?.id && entry.id !== pendingEvidence?.supplierId), ...excluded]
     .map((entry) => ({ ...entry, reason: roleReason(byId.get(entry.id), entry, "other") }));
+  const backupPlan = irreplaceable ? { zh: "不可替代的來源無同質第二家；先規劃安全庫存與替代方案，由負責人確認風險。", en: "No like-for-like second source exists for an irreplaceable supplier; plan safety stock and alternatives, then have the decision-maker review the risk." } : null;
   const backupReason = backup ? null : {
     zh: risks.length ? "沒有能避開主力相同風險的第二來源。" : "沒有其他通過必備門檻的來源。",
     en: risks.length ? "No second source avoids the primary's same risk flag." : "No other source passes the required gates.",
@@ -184,7 +233,7 @@ export function decide(profile, suppliers) {
     evidenceRef: entry.evidenceRef,
     condition: { zh: `取得${byId.get(entry.supplierId).type.zh}的${entry.evidence.zh}後重新評分。`, en: `Rescore after obtaining ${byId.get(entry.supplierId).type.en}'s ${entry.evidence.en}.` },
   }));
-  return { primary, backup, backupReason, trial, reevaluateWhen, pendingEvidence, notConsidered, ranking: ranked };
+  return { primary, backup, backupReason, backupPlan, trial, reevaluateWhen, pendingEvidence, notConsidered, ranking: ranked };
 }
 
 export function preOrderChecks(profile, suppliers) {

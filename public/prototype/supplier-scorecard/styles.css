@@ -9,3 +9,5 @@
 .gate-status,.evidence-tag,.evidence-link{min-height:44px}
 .contrast-context{margin:3px 0 0;color:var(--muted);font-size:14px}
 @media(max-width:760px){.hero-art{height:72px}}
+
+.buyer-position{margin:1.2rem 0;padding:1.1rem;border:1px solid #cad3d1;border-radius:14px;background:#f8faf8}.buyer-position h3{margin:0 0 .8rem}.position-options{display:flex;flex-wrap:wrap;gap:.55rem}.position-options button{min-height:44px;padding:.55rem .9rem;border:1px solid #9aaea8;border-radius:9px;background:#fff;color:#244239;cursor:pointer}.position-options button[aria-pressed="true"]{background:#244239;color:#fff}.buyer-position label{display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.45rem;cursor:pointer}.buyer-position input{width:20px;height:20px;flex:none}.brand-box{margin-top:1rem;padding:1rem;border:1px solid #d7ded7;border-radius:10px;background:#f7f9f7}.brand-box h4{margin:0 0 .65rem}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}.brand-row button{min-height:44px;min-width:44px}.brand-box .card-note{margin:.7rem 0 0}.commitment-line{padding-top:.55rem;border-top:1px solid #d7ded7;font-weight:600}

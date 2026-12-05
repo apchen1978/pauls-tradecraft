@@ -17,6 +17,11 @@ const supplierExamples = [
       traceability: { status: "pass", note: { zh: "資料來源可查。", en: "Source records can be traced." } },
     },
     flags: ["highMoq"],
+    brand: {
+      differentiation: { score: 4, level: "verified", note: { zh: "範例功能差異有可查的測試紀錄。", en: "Sample functional differences have test records." } },
+      track: { score: 4, level: "verified", note: { zh: "長期品質與支援紀錄可查。", en: "Long-term quality and support records are available." } },
+      vision: { score: 3, level: "claimed", note: { zh: "開創能力由供應商自述。", en: "Pioneering capability is supplier-reported." } },
+    },
   },
   {
     id: "B",
@@ -35,6 +40,11 @@ const supplierExamples = [
       traceability: { status: "pass", note: { zh: "資料來源可查。", en: "Source records can be traced." } },
     },
     flags: ["capacityTight"],
+    brand: {
+      differentiation: { score: 4, level: "claimed", note: { zh: "特色差異僅供應商自述。", en: "Differentiation is supplier-reported only." } },
+      track: { score: 4, level: "verified", note: { zh: "長期支援紀錄可查。", en: "Long-term support records are available." } },
+      vision: { score: 3, level: "claimed", note: { zh: "開創能力由供應商自述。", en: "Pioneering capability is supplier-reported." } },
+    },
   },
   {
     id: "C",
@@ -53,6 +63,11 @@ const supplierExamples = [
       traceability: { status: "pass", note: { zh: "現有資料來源可查。", en: "Available source records can be traced." } },
     },
     flags: ["dataGaps", "singleSource"],
+    brand: {
+      differentiation: { score: 4, level: "claimed", note: { zh: "特色差異僅供應商自述。", en: "Differentiation is supplier-reported only." } },
+      track: { score: null, level: "unknown", note: { zh: "尚無長期品質與支援證據。", en: "No long-term quality and support evidence is available yet." } },
+      vision: { score: 4, level: "claimed", note: { zh: "開創能力由供應商自述。", en: "Pioneering capability is supplier-reported." } },
+    },
   },
 ];
 
@@ -66,6 +81,8 @@ const evidenceLabels = {
   cooperation: { zh: "溝通紀錄", en: "communication record" },
 };
 const evidenceCodes = { quality: "QUA", delivery: "DEL", cost: "CST", compliance: "CER", finance: "FIN", cooperation: "COO" };
+const brandCodes = { differentiation: "DIF", track: "TRK", vision: "VIS" };
+const brandLabels = { differentiation: { zh: "功能特色差異", en: "functional differentiation" }, track: { zh: "長期品質支援", en: "long-term quality and support" }, vision: { zh: "開創能力", en: "pioneering capability" } };
 const reference = (id, label, level) => ({
   id,
   description: {
@@ -78,6 +95,10 @@ export const suppliers = supplierExamples.map((supplier) => ({
   data: Object.fromEntries(Object.entries(supplier.data).map(([dim, datum]) => [dim, {
     ...datum,
     evidenceRef: datum.level === "unknown" ? null : reference(`R-${supplier.id}-${evidenceCodes[dim]}`, evidenceLabels[dim], datum.level),
+  }])),
+  brand: Object.fromEntries(Object.entries(supplier.brand).map(([key, datum]) => [key, {
+    ...datum,
+    evidenceRef: datum.level === "unknown" ? null : reference(`B-${supplier.id}-${brandCodes[key]}`, brandLabels[key], datum.level),
   }])),
   gates: Object.fromEntries(Object.entries(supplier.gates).map(([gate, value]) => [gate, {
     ...value,

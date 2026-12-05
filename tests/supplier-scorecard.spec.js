@@ -45,9 +45,17 @@ for (const lang of ["zh", "en"]) {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
       expect(await page.locator(".hero-art img").evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
       await expect(page.locator("#flip-title")).toContainText(lang==="zh"?"翻盤":"change");
+      await expect(page.locator(".position-options button[aria-pressed=true]")).toHaveCount(1);
+      await expect(page.locator(".brand-box")).toHaveCount(3);
+      await expect(page.locator(".brand-box").first()).toContainText(lang==="zh"?"強":"Strong");
+      await expect(page.locator(".brand-box").last()).toContainText(lang==="zh"?"待補證據":"Evidence pending");
+      await expect(page.locator("#decision-summary")).toContainText(lang==="zh"?"押注程度":"Commitment");
       expect(await page.locator("#sensitivity-list .sensitivity-item").count()).toBeGreaterThan(0);
       expect(problems).toEqual([]);
       mkdirSync(SHOTS,{recursive:true});
+      await page.locator("img").evaluateAll((images) => images.forEach((image) => { image.loading = "eager"; }));
+      await page.locator("img").evaluateAll((images) => Promise.all(images.map((image) => image.decode().catch(() => {}))));
+      await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-v2-full.png`),fullPage:true});
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-hero.png`)});
       await page.locator("#flip").scrollIntoViewIfNeeded();
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-flip.png`)});
@@ -78,6 +86,21 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
   await page.locator("#evidence-dialog [value=close]").click();
 });
 
+test("supplier scorecard: buyer position, premium and irreplaceable switches update the decision", async ({page}) => {
+  await page.setViewportSize({width:390,height:844}); await page.goto(`${base}?lang=zh`);
+  await expect(page.locator(".commitment-line").first()).toContainText("一般");
+  await page.locator("#premium-pass-through").check();
+  await expect(page.locator(".commitment-line").first()).toContainText("重押");
+  await page.locator('[data-position="channel_or_high_end"]').click();
+  await expect(page.locator("#premium-option")).toBeHidden();
+  await expect(page.locator(".commitment-line").first()).toContainText("重押");
+  await page.locator("#irreplaceable-demo").check();
+  await expect(page.locator("#hero-backup")).toContainText("沒有合適備援");
+  await expect(page.locator("#decision-summary")).toContainText("庫存與替代方案");
+  await expect(page.locator("#decision-summary .role-card").filter({hasText:"備援"})).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+});
+
 test("supplier scorecard: human confirmation, conditional trial scope and hidden Paul card",async({page})=>{
   await page.goto(`${base}?lang=zh`);
   await page.locator(".profile-button").filter({hasText:"價格敏感型"}).click();
@@ -93,5 +116,6 @@ test("supplier scorecard: human confirmation, conditional trial scope and hidden
 test("supplier scorecard: public copy stays within site rules",async({page})=>{
   await page.goto(`${base}?lang=en`);const text=await page.locator("body").innerText();
   expect(text).not.toMatch(/\bROI\b|\bguarantee(?:d)?\b|former role|老板|老闆|中间层|中間層|A2A|CDD|延米/i);
+  expect(text).not.toMatch(/\b(?:Apple|Microsoft|Google|OpenAI|Samsung|Nvidia|TSMC|Intel|Sony)\b|蘋果|微軟|谷歌|三星|台積電/i);
   expect(text).toMatch(/decision-maker/i);
 });
