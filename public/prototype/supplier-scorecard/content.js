@@ -51,7 +51,7 @@ const supplierExamples = [
     type: { zh: "新廠", en: "New manufacturer" },
     data: {
       quality: { score: 4, level: "claimed", note: { zh: "品質由供應商自述，待打樣。", en: "Quality is supplier-reported and needs a sample check." } },
-      delivery: { score: null, level: "unknown", note: { zh: "尚無交期證據。", en: "No delivery evidence is available yet." } },
+      delivery: { score: null, level: "unknown", note: { zh: "尚無可核實的交期實績證據。", en: "No independently checkable delivery history is available yet." } },
       cost: { score: 5, level: "verified", note: { zh: "本次示範報價最低，出口前費用明細可查。", en: "The sample quote is lowest; the pre-export cost breakdown is available." } },
       compliance: { score: null, level: "unknown", note: { zh: "認證仍在辦理，尚無正式證據。", en: "Certification is in progress; no formal evidence is available yet." } },
       finance: { score: 4, level: "claimed", note: { zh: "付款條件由供應商自述。", en: "Payment terms are supplier-reported." } },
@@ -83,26 +83,57 @@ const evidenceLabels = {
 const evidenceCodes = { quality: "QUA", delivery: "DEL", cost: "CST", compliance: "CER", finance: "FIN", cooperation: "COO" };
 const brandCodes = { differentiation: "DIF", track: "TRK", vision: "VIS" };
 const brandLabels = { differentiation: { zh: "功能特色差異", en: "functional differentiation" }, track: { zh: "長期品質支援", en: "long-term quality and support" }, vision: { zh: "開創能力", en: "pioneering capability" } };
-const reference = (id, label, level) => ({
+// These are synthetic record shapes, not documents from actual suppliers.
+const recordFields = {
+  quality: { zh: "批次代號、抽檢項目、異常處置、品保複核", en: "lot code, inspection item, exception action and QA review" },
+  delivery: { zh: "承諾交日、實交日、最低可交付量", en: "promised date, actual date and minimum deliverable volume" },
+  cost: { zh: "原料、加工、包裝與出口前費用明細", en: "materials, processing, packing and pre-export cost lines" },
+  compliance: { zh: "認證類別、文件編號、發證單位與效期", en: "certificate type, document ID, issuing body and expiry" },
+  finance: { zh: "付款條件草案、帳期與簽核紀錄", en: "draft payment terms, payment period and sign-off" },
+  cooperation: { zh: "需求回覆、修改版次、回覆人與日期", en: "request response, revision, respondent and date" },
+  differentiation: { zh: "同規格產品對照、功能測試與差異結論", en: "same-spec comparison, function test and difference finding" },
+  track: { zh: "跨批次品質、客訴結案與持續支援紀錄", en: "cross-lot quality, complaint closure and continuing support" },
+  vision: { zh: "產品路線圖、版本節點與研發驗證", en: "product roadmap, release milestones and development checks" },
+  certification: { zh: "申請進度、核准文件與效期查核", en: "application progress, approval document and expiry check" },
+  capacity: { zh: "最低可交付量、排程與緩衝", en: "minimum deliverable volume, schedule and buffer" },
+  traceability: { zh: "批次追溯碼、來源文件與交接紀錄", en: "lot trace code, source document and handoff log" },
+};
+const pendingSamples = {
+  "R-C-DEL": { zh: "範例詢價回覆寫預計交期 20–25 天；尚無完成出貨與簽收紀錄。", en: "The sample RFQ reply estimates 20–25 days; no completed shipment or receipt record is included." },
+  "R-C-CER": { zh: "範例申請追蹤顯示文件已送審；核准文件與效期欄仍待正式文件。", en: "The sample application tracker shows a submission; approval and expiry still require the issued document." },
+  "B-C-TRK": { zh: "範例檔只有首批抽檢與一次回覆；沒有跨批次品質與長期支援紀錄。", en: "The sample file contains an initial-lot check and one response, but no cross-lot quality or long-term support record." },
+  "G-C-CER": { zh: "範例門檻表記錄申請已送審，核准文件欄待補；目前不能當作認證通過。", en: "The sample gate sheet records an application submission with the approval field pending; certification cannot be treated as passed." },
+};
+const reference = (id, label, level, note, fields, score = null) => ({
   id,
+  sourceType: "synthetic",
+  level,
   description: {
-    zh: `${level === "claimed" ? "供應商自述" : "示範"}${label.zh} ${id}（示範）`,
-    en: `${level === "claimed" ? "Supplier-reported" : "Sample"} ${label.en} ${id} (sample)`,
+    zh: `${level === "unknown" ? "合成待核實紀錄" : level === "claimed" ? "供應商自述樣張" : "合成示範紀錄"}：${label.zh} ${id}`,
+    en: `${level === "unknown" ? "Synthetic review-pending record" : level === "claimed" ? "Supplier-reported sample" : "Synthetic sample record"}: ${label.en} ${id}`,
+  },
+  record: {
+    zh: level === "unknown"
+      ? `合成紀錄 ${id}：${pendingSamples[id].zh} 應核對${fields.zh}。${note.zh} 此項尚待獨立核實，不能視為通過證據。`
+      : `合成資料摘錄 ${id}：示範欄位含${fields.zh}。${note.zh}${Number.isFinite(score) ? ` 示範分數 ${score}/5。` : ""} ${level === "claimed" ? "來源為供應商自述，獨立複核欄待填。" : "範例複核欄標為已填；真實採購仍須核對原件。"}`,
+    en: level === "unknown"
+      ? `Synthetic record ${id}: ${pendingSamples[id].en} Check ${fields.en}. ${note.en} This is not independently verified or passing evidence.`
+      : `Synthetic record excerpt ${id}: sample fields cover ${fields.en}. ${note.en}${Number.isFinite(score) ? ` Sample score ${score}/5.` : ""} ${level === "claimed" ? "The source is supplier-reported; independent review is pending." : "The sample review field is filled; check the original before a real purchase."}`,
   },
 });
 export const suppliers = supplierExamples.map((supplier) => ({
   ...supplier,
   data: Object.fromEntries(Object.entries(supplier.data).map(([dim, datum]) => [dim, {
     ...datum,
-    evidenceRef: datum.level === "unknown" ? null : reference(`R-${supplier.id}-${evidenceCodes[dim]}`, evidenceLabels[dim], datum.level),
+    evidenceRef: reference(`R-${supplier.id}-${evidenceCodes[dim]}`, evidenceLabels[dim], datum.level, datum.note, recordFields[dim], datum.score),
   }])),
   brand: Object.fromEntries(Object.entries(supplier.brand).map(([key, datum]) => [key, {
     ...datum,
-    evidenceRef: datum.level === "unknown" ? null : reference(`B-${supplier.id}-${brandCodes[key]}`, brandLabels[key], datum.level),
+    evidenceRef: reference(`B-${supplier.id}-${brandCodes[key]}`, brandLabels[key], datum.level, datum.note, recordFields[key], datum.score),
   }])),
   gates: Object.fromEntries(Object.entries(supplier.gates).map(([gate, value]) => [gate, {
     ...value,
-    evidenceRef: value.status === "pass" ? reference(`G-${supplier.id}-${gate.slice(0, 3).toUpperCase()}`, { zh: `${gate === "certification" ? "認證路徑" : gate === "capacity" ? "最低交付量" : "資料來源"}`, en: `${gate === "certification" ? "certification path" : gate === "capacity" ? "minimum capacity" : "traceability"}` }, "verified") : null,
+    evidenceRef: reference(`G-${supplier.id}-${gate.slice(0, 3).toUpperCase()}`, { zh: `${gate === "certification" ? "認證路徑" : gate === "capacity" ? "最低交付量" : "資料來源"}`, en: `${gate === "certification" ? "certification path" : gate === "capacity" ? "minimum capacity" : "traceability"}` }, value.status === "pass" ? "verified" : "unknown", value.note, recordFields[gate]),
   }])),
 }));
 
