@@ -36,9 +36,9 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
     for (const datum of Object.values(supplier.data)) {
       if (datum.level === "unknown") {
         assert.equal(datum.evidenceRef.level, "unknown");
-        assert.match(datum.evidenceRef.record.zh, /合成缺件紀錄/);
+        assert.match(datum.evidenceRef.record.zh, /合成紀錄/);
         assert.match(datum.note.zh, /尚無.*證據/);
-        assert.match(datum.note.en, /no .*evidence/i);
+        assert.match(datum.note.en, /no .*(evidence|history)/i);
       } else {
         assert.match(datum.evidenceRef.id, /^R-/);
       }
@@ -59,6 +59,10 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
   ]).filter(Boolean);
   assert.equal(referenceIds.length, 36, "every dimension, gate and brand signal needs a synthetic record");
   assert.equal(new Set(referenceIds).size, referenceIds.length, "sample evidence IDs must be unique");
+  assert.equal(suppliers.flatMap((supplier) => [...Object.values(supplier.data), ...Object.values(supplier.brand)]).filter((datum) => datum.level === "unknown").length, 3, "only three sample data points may remain unresolved");
+  assert.match(suppliers[2].data.delivery.evidenceRef.record.zh, /20–25 天/);
+  assert.match(suppliers[2].data.compliance.evidenceRef.record.en, /submission/);
+  assert.match(suppliers[2].brand.track.evidenceRef.record.zh, /首批抽檢/);
   for (const supplier of suppliers) for (const item of [...Object.values(supplier.gates), ...Object.values(supplier.brand)]) {
     assert.equal(item.evidenceRef.sourceType, "synthetic");
     assertLocales(item.evidenceRef.record);
@@ -75,7 +79,7 @@ test("brand datums are paired, synthetic and independent of scoring", () => {
     for (const datum of Object.values(supplier.brand)) {
       assertLocales(datum.note);
       assert.match(datum.evidenceRef.id, /^B-/);
-      if (datum.level === "unknown") assert.match(datum.evidenceRef.record.en, /not passing evidence/);
+      if (datum.level === "unknown") assert.match(datum.evidenceRef.record.en, /not independently verified or passing evidence/);
     }
   }
   for (const profile of profiles) {

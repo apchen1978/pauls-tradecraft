@@ -94,10 +94,10 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
   await flip.locator("input").first().check();
   await expect(page.locator("#hero-primary")).toContainText("C");
   await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
-  await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("未知");
+  await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("待核實");
   await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
-  await expect(page.locator("#evidence-dialog")).toContainText("合成缺件紀錄");
-  await expect(page.locator("#evidence-dialog")).toContainText("仍為未知，不能視為通過證據");
+  await expect(page.locator("#evidence-dialog")).toContainText("合成待核實紀錄");
+  await expect(page.locator("#evidence-dialog")).toContainText("尚待獨立核實，不能視為通過證據");
   await page.locator("#evidence-dialog [value=close]").click();
 });
 
@@ -115,7 +115,7 @@ for (const lang of ["zh", "en"]) {
     }
     const unknown = page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first();
     await unknown.click();
-    await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "不能視為通過證據" : "not passing evidence");
+    await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "不能視為通過證據" : "not independently verified or passing evidence");
     mkdirSync(SHOTS,{recursive:true});
     await page.locator("#evidence-dialog").screenshot({path:resolve(SHOTS,`${lang}-missing-evidence.png`)});
     await page.locator("#evidence-dialog [value=close]").click();
