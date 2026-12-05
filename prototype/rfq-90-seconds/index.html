@@ -49,6 +49,9 @@
     .gaps small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; }
     .gaps b { font-weight: 600; }
     .stale { margin: 16px 0 0; padding: 12px 14px; border: 1px dashed var(--ink); border-radius: 12px; }
+    .after-revb-title { margin-top: 18px; }
+    .after-revb .box p { margin: 0; }
+    .sample-boundary { margin: 12px 0 0; font-weight: 600; }
     .quote { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--brass); background: var(--soft); border-radius: 0 10px 10px 0; font-size: 15px; }
     .quote small { display: block; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
     .role { margin: 30px 0 0; padding: 18px 20px; border-radius: 14px; background: var(--pine); color: var(--paper); }
@@ -110,6 +113,8 @@
             cols: ["還沒齊的條件", "誰來確認", "何時可往下走"],
             gaps: [["Rev B 對防火要求的影響", "買方確認；工程審查", "買方回覆之後"], ["付款條件（90 天 OA）", "買方財務確認；由人決定能不能接受", "買方確認、人決定之後"], ["交期規劃", "工程與生產確認可行性", "工程與生產確認之後"]],
             stale: "先前有一個「可報價」的決定（依據舊證據，上午 09:40）。新證據進來後它已過期，需要重新審查：當時有效，現在不是。",
+            afterRevB: "Rev B 之後", canStartH: "可先做", canStart: "先談 Rev B 試樣與驗收方式（看什麼、怎樣算過）；範圍與費用經人核准後才安排。",
+            cannotH: "不能承諾", cannot: "價格、毛利、帳期、產能、交期。", sampleBoundary: "樣品通過也不等於同意價格或量產交期。",
             note: "三項都有確認後，由人用最新證據重新判斷。在那之前，不承諾價格、毛利、付款接受、產能或交期。" },
           { label: "證據 3 · 一頁交接紀錄", title: "下一位同事接手，不用重頭問",
             cols: ["AI 整理了什麼", "人確認或否決了什麼", "下一位同事要做什麼"],
@@ -143,6 +148,8 @@
             cols: ["What is not yet in place", "Who confirms", "When it can move on"],
             gaps: [["Impact of Rev B on the fire-rating requirement", "Buyer confirms; engineering reviews", "After the buyer replies"], ["Payment terms (90-day open account)", "Buyer's finance confirms; a person decides if it is acceptable", "After the buyer confirms and a person decides"], ["Delivery planning", "Engineering and production confirm feasibility", "After engineering and production confirm"]],
             stale: "An earlier decision said “quote ready” (based on the earlier evidence, 09:40). Once the new evidence arrived it went stale and needs review: valid then, not valid now.",
+            afterRevB: "After Rev B", canStartH: "Can start now", canStart: "Talk through Rev B samples and how they will be judged (what is checked, what counts as a pass); scope and cost are arranged only after a person approves.",
+            cannotH: "Cannot be promised", cannot: "Price, margin, payment terms, capacity, delivery.", sampleBoundary: "A passed sample is not agreement on price or production delivery.",
             note: "When all three are confirmed, a person decides again on the latest evidence. Until then, nothing is promised on price, margin, payment acceptance, capacity or delivery." },
           { label: "Evidence 3 · One-page handover record", title: "The next colleague can pick it up without starting over",
             cols: ["What AI prepared", "What a person confirmed or rejected", "What the next colleague does"],
@@ -178,7 +185,10 @@
         '<li class="ev" data-ev="hold">' + head(b, 2) +
           '<span class="badge">' + esc(b.badge) + '</span><p class="why">' + esc(b.why) + "</p>" +
           '<ul class="gaps">' + b.gaps.map(function (g) { return "<li>" + g.map(function (cell, i) { return "<span><small>" + esc(b.cols[i]) + "</small><b>" + esc(cell) + "</b></span>"; }).join("") + "</li>"; }).join("") + "</ul>" +
-          '<p class="stale">' + esc(b.stale) + '</p><p class="note">' + esc(b.note) + "</p></li>" +
+          '<p class="stale">' + esc(b.stale) + '</p><h3 class="after-revb-title">' + esc(b.afterRevB) + '</h3>' +
+          '<div class="cols after-revb"><div class="box"><h3>' + esc(b.canStartH) + '</h3><p>' + esc(b.canStart) + '</p></div>' +
+          '<div class="box open"><h3>' + esc(b.cannotH) + '</h3><p>' + esc(b.cannot) + '</p></div></div>' +
+          '<p class="sample-boundary">' + esc(b.sampleBoundary) + '</p><p class="note">' + esc(b.note) + "</p></li>" +
         '<li class="ev" data-ev="handover">' + head(d, 3) +
           '<div class="cols three"><div class="box"><h3>' + esc(d.cols[0]) + "</h3>" + list(d.ai) + '</div><div class="box open"><h3>' + esc(d.cols[1]) + "</h3>" + list(d.person) + '</div><div class="box"><h3>' + esc(d.cols[2]) + "</h3>" + list(d.next) + "</div></div>" +
           '<p class="quote"><small>' + esc(d.draftL) + "</small>" + esc(d.draft) + "</p></li>";
