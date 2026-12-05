@@ -210,6 +210,7 @@ export const PART_THREE = {
       dataLink: "回到第 18 章資料台",
       leadLink: "看一個 AI 補短板的例子：海外客戶開發",
       orchLink: "看一次真實的多 agent 流水線：Orchestration Lab",
+      orchestratorLink: "看 AI Orchestrator：我怎麼編排 AI",
     },
     rail: ["第三部・導入篇", "個人與公司", "階段與卡點", "公司的記憶", "萬一與更後面"],
   },
@@ -422,6 +423,7 @@ export const PART_THREE = {
       dataLink: "Back to chapter 18, the data desk",
       leadLink: "An example of AI covering a gap: overseas lead discovery",
       orchLink: "See a real multi-agent run: Orchestration Lab",
+      orchestratorLink: "AI Orchestrator: how I direct the work",
     },
     rail: ["Part III · Adoption", "One person vs the company", "Stages and snags", "Company memory", "What if, and later"],
   },
@@ -893,7 +895,8 @@ function renderC22(x) {
   const a1 = h("a", null, c.dataLink); a1.href = "#c18";
   const a2 = h("a", null, c.leadLink); a2.href = LEAD_URL; a2.rel = "noopener"; a2.target = "_blank";
   const a3 = h("a", null, c.orchLink); a3.href = `/ai-lab/orchestration/?lang=${currentLang()}`; a3.className = "p3-orch-link";
-  add(links, a1, document.createTextNode(" · "), a2, document.createTextNode(" · "), a3);
+  const a4 = h("a", null, c.orchestratorLink); a4.href = `/ai-lab/ai-orchestrator/?lang=${currentLang()}`; a4.className = "p3-orchestrator-link";
+  add(links, a1, document.createTextNode(" · "), a2, document.createTextNode(" · "), a3, document.createTextNode(" · "), a4);
   body.replaceChildren(h("p", "sub", c.lead), set, scenario, later, closing, links);
   renderScenario(x);
 }
