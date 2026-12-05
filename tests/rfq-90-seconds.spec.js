@@ -41,6 +41,22 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator('[data-ev="judgment"] .box.open li')).toHaveCount(5);
       await expect(page.locator('[data-ev="hold"] .badge')).toHaveText(lang === "en" ? "Conditional hold" : "有條件暫緩");
       await expect(page.locator('[data-ev="hold"] .gaps li')).toHaveCount(3);
+      const hold = page.locator('[data-ev="hold"]');
+      await expect(hold.locator('.stale')).toBeVisible();
+      await expect(hold.locator('.after-revb-title')).toHaveText(lang === "en" ? "After Rev B" : "Rev B 之後");
+      await expect(hold.locator('.after-revb .box')).toHaveCount(2);
+      await expect(hold.locator('.after-revb .box').first().locator('h3')).toHaveText(lang === "en" ? "Can start now" : "可先做");
+      await expect(hold.locator('.after-revb .box').last().locator('h3')).toHaveText(lang === "en" ? "Cannot be promised" : "不能承諾");
+      const canStart = await hold.locator('.after-revb .box').first().innerText();
+      expect(canStart).toContain(lang === "en" ? "samples and how they will be judged" : "試樣與驗收方式");
+      expect(canStart).toContain(lang === "en" ? "scope and cost" : "範圍與費用");
+      expect(canStart).not.toMatch(lang === "en" ? /price|margin|payment terms|capacity|delivery/i : /價格|毛利|帳期|產能|交期/);
+      const cannot = await hold.locator('.after-revb .box').last().innerText();
+      for (const term of lang === "en" ? ["Price", "margin", "payment terms", "capacity", "delivery"] : ["價格", "毛利", "帳期", "產能", "交期"]) expect(cannot).toContain(term);
+      await expect(hold.locator('.sample-boundary')).toHaveText(lang === "en" ? "A passed sample is not agreement on price or production delivery." : "樣品通過也不等於同意價格或量產交期。");
+      await expect(hold.locator('.note')).toContainText(lang === "en" ? "a person decides again" : "由人用最新證據重新判斷");
+      expect(await hold.locator(':scope > *').evaluateAll((nodes) => nodes.map((node) => node.className).filter((name) => /stale|after-revb-title|after-revb|sample-boundary|note/.test(name)))).toEqual(["stale", "after-revb-title", "cols after-revb", "sample-boundary", "note"]);
+      expect(await hold.innerText()).not.toMatch(lang === "en" ? /sample (has )?(passed|approved|confirmed)/i : /樣品(已通過|已確認|已核准)/);
       await expect(page.locator('[data-ev="handover"] .box')).toHaveCount(3);
       await expect(page.locator('[data-ev="handover"] .quote')).toBeVisible();
       // honest labelling: example data, no results claims
