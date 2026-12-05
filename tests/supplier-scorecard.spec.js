@@ -58,6 +58,8 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".brand-box").first()).toContainText(lang==="zh"?"強":"Strong");
       await expect(page.locator(".brand-box").last()).toContainText(lang==="zh"?"待補證據":"Evidence pending");
       await expect(page.locator("#decision-summary")).toContainText(lang==="zh"?"押注程度":"Commitment");
+      await expect(page.locator("#reevaluate-list li")).toHaveCount(1);
+      await expect(page.locator("#reevaluate-list")).toContainText(lang==="zh"?"目前情境沒有會改變第一名的待補證據。":"No pending evidence changes the leader in this scenario.");
       expect(await page.locator("#sensitivity-list .sensitivity-item").count()).toBeGreaterThan(0);
       expect(problems).toEqual([]);
       mkdirSync(SHOTS,{recursive:true});
@@ -94,9 +96,31 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
   await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
   await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("未知");
   await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
-  await expect(page.locator("#evidence-dialog")).toContainText("尚無證據");
+  await expect(page.locator("#evidence-dialog")).toContainText("合成缺件紀錄");
+  await expect(page.locator("#evidence-dialog")).toContainText("仍為未知，不能視為通過證據");
   await page.locator("#evidence-dialog [value=close]").click();
 });
+
+for (const lang of ["zh", "en"]) {
+  test(`supplier scorecard: synthetic evidence records stay populated and distinguish missing proof in ${lang}`, async ({page}) => {
+    await page.goto(`${base}?lang=${lang}`);
+    const tags = page.locator("#evidence-cards .evidence-tag, #evidence-cards .gate-status");
+    await expect(tags).toHaveCount(36);
+    for (const index of [0, 6, 20, 29, 35]) {
+      await tags.nth(index).click();
+      await expect(page.locator("#evidence-dialog-title")).not.toBeEmpty();
+      await expect(page.locator("#evidence-dialog-copy")).not.toBeEmpty();
+      await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "合成" : "Synthetic");
+      await page.locator("#evidence-dialog [value=close]").click();
+    }
+    const unknown = page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first();
+    await unknown.click();
+    await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "不能視為通過證據" : "not passing evidence");
+    mkdirSync(SHOTS,{recursive:true});
+    await page.locator("#evidence-dialog").screenshot({path:resolve(SHOTS,`${lang}-missing-evidence.png`)});
+    await page.locator("#evidence-dialog [value=close]").click();
+  });
+}
 
 test("supplier scorecard: three default negotiation topics exist before JavaScript runs", async ({browser}) => {
   const context = await browser.newContext({javaScriptEnabled:false});

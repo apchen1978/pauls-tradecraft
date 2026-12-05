@@ -35,13 +35,16 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
     assert.deepEqual(Object.keys(supplier.gates), GATES);
     for (const datum of Object.values(supplier.data)) {
       if (datum.level === "unknown") {
-        assert.equal(datum.evidenceRef, null);
+        assert.equal(datum.evidenceRef.level, "unknown");
+        assert.match(datum.evidenceRef.record.zh, /合成缺件紀錄/);
         assert.match(datum.note.zh, /尚無.*證據/);
         assert.match(datum.note.en, /no .*evidence/i);
       } else {
         assert.match(datum.evidenceRef.id, /^R-/);
-        assertLocales(datum.evidenceRef.description);
       }
+      assert.equal(datum.evidenceRef.sourceType, "synthetic");
+      assertLocales(datum.evidenceRef.description);
+      assertLocales(datum.evidenceRef.record);
     }
     assertLocales(supplier);
   }
@@ -54,7 +57,12 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
     ...Object.values(supplier.gates).map((gate) => gate.evidenceRef?.id),
     ...Object.values(supplier.brand).map((datum) => datum.evidenceRef?.id),
   ]).filter(Boolean);
+  assert.equal(referenceIds.length, 36, "every dimension, gate and brand signal needs a synthetic record");
   assert.equal(new Set(referenceIds).size, referenceIds.length, "sample evidence IDs must be unique");
+  for (const supplier of suppliers) for (const item of [...Object.values(supplier.gates), ...Object.values(supplier.brand)]) {
+    assert.equal(item.evidenceRef.sourceType, "synthetic");
+    assertLocales(item.evidenceRef.record);
+  }
   assertLocales(copy);
   assert.match(copy.notice.zh, /示範.*成效未驗證/);
   assert.match(copy.notice.en, /synthetic/i);
@@ -66,8 +74,8 @@ test("brand datums are paired, synthetic and independent of scoring", () => {
     assert.deepEqual(Object.keys(supplier.brand), BRAND_SIGNALS);
     for (const datum of Object.values(supplier.brand)) {
       assertLocales(datum.note);
-      assert.equal(datum.level === "unknown", datum.evidenceRef === null);
-      if (datum.evidenceRef) assert.match(datum.evidenceRef.id, /^B-/);
+      assert.match(datum.evidenceRef.id, /^B-/);
+      if (datum.level === "unknown") assert.match(datum.evidenceRef.record.en, /not passing evidence/);
     }
   }
   for (const profile of profiles) {
@@ -143,7 +151,8 @@ test("weights normalize and total score retains interval bounds on a 0–100 sca
   const uncertain = scoreSupplier(price, c);
   assert.ok(uncertain.low < uncertain.mid && uncertain.mid < uncertain.high);
   assert.deepEqual(uncertain.ranges.compliance, { low: 0, high: 5 });
-  assert.equal(uncertain.evidenceRefs.compliance, null);
+  assert.match(uncertain.evidenceRefs.compliance.id, /^R-C-/);
+  assert.equal(uncertain.evidenceRefs.compliance.level, "unknown");
   assert.match(scored.evidenceRefs.quality.id, /^R-A-/);
 });
 
@@ -202,7 +211,7 @@ test("naive ranking promotes C on price while the formal decision withholds a pr
   assert.doesNotMatch(formal.pendingEvidence.reason.zh, /證據尚無足夠證據/);
   assert.doesNotMatch(formal.pendingEvidence.reason.en, /evidence evidence/i);
   assert.match(formal.pendingEvidence.reason.en, /certification evidence.*lacks|lacks.*certification evidence/i);
-  assert.equal(formal.pendingEvidence.missing[0].evidenceRef, null);
+  assert.equal(formal.pendingEvidence.missing[0].evidenceRef.level, "unknown");
   assert.equal(formal.trial.supplierId, "C");
   assert.match(formal.trial.reason.zh, /條件式門檻.*不下正式採購單/);
   assert.match(formal.trial.reason.en, /conditional gates.*no formal purchase order/);
@@ -211,7 +220,7 @@ test("naive ranking promotes C on price while the formal decision withholds a pr
   assert.equal(formal.backup.id, "A");
   assertLocales(formal.trial.reason);
   assertLocales(formal.trial.scope);
-  assert.ok(formal.reevaluateWhen.some((item) => item.supplierId === "C" && item.dim === "compliance" && item.evidenceRef === null));
+  assert.ok(formal.reevaluateWhen.some((item) => item.supplierId === "C" && item.dim === "compliance" && item.evidenceRef?.level === "unknown"));
   formal.reevaluateWhen.forEach((item) => assertLocales(item.condition));
 });
 
@@ -235,7 +244,7 @@ test("pre-order checks cover conditional gates and rank-changing evidence with b
   const checks = preOrderChecks(price, suppliers);
   assert.ok(checks.some((item) => item.supplierId === "C" && item.kind === "gate" && item.key === "certification"));
   assert.ok(checks.some((item) => item.supplierId === "C" && item.kind === "evidence" && item.key === "compliance"));
-  for (const item of checks) { assertLocales(item.owner); assertLocales(item.task); assert.equal(item.evidenceRef, null); }
+  for (const item of checks) { assertLocales(item.owner); assertLocales(item.task); assert.equal(item.evidenceRef.sourceType, "synthetic"); }
 });
 
 test("each supplier has three negotiation topics with no invented deal outcome", () => {
