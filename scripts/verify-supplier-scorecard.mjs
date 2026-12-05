@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { copy, profiles, suppliers } from "../public/prototype/supplier-scorecard/content.js";
 import {
-  DIMS, GATES, decide, dimensionRange, gateStatus, levers, naiveRank, normalizeWeights,
+  BRAND_SIGNALS, DIMS, GATES, brandTier, commitment, decide, dimensionRange, gateStatus, levers, naiveRank, normalizeWeights,
   preOrderChecks, rankSuppliers, scoreSupplier, sensitivity,
 } from "../public/prototype/supplier-scorecard/model.js";
 
@@ -52,6 +52,7 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
   const referenceIds = suppliers.flatMap((supplier) => [
     ...Object.values(supplier.data).map((datum) => datum.evidenceRef?.id),
     ...Object.values(supplier.gates).map((gate) => gate.evidenceRef?.id),
+    ...Object.values(supplier.brand).map((datum) => datum.evidenceRef?.id),
   ]).filter(Boolean);
   assert.equal(new Set(referenceIds).size, referenceIds.length, "sample evidence IDs must be unique");
   assertLocales(copy);
@@ -59,9 +60,50 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
   assert.match(copy.notice.en, /synthetic/i);
 });
 
+test("brand datums are paired, synthetic and independent of scoring", () => {
+  assert.deepEqual(suppliers.map((supplier) => brandTier(supplier).tier), ["strong", "standard", "unknown"]);
+  for (const supplier of suppliers) {
+    assert.deepEqual(Object.keys(supplier.brand), BRAND_SIGNALS);
+    for (const datum of Object.values(supplier.brand)) {
+      assertLocales(datum.note);
+      assert.equal(datum.level === "unknown", datum.evidenceRef === null);
+      if (datum.evidenceRef) assert.match(datum.evidenceRef.id, /^B-/);
+    }
+  }
+  for (const profile of profiles) {
+    assert.deepEqual(rankSuppliers(profile, suppliers), rankSuppliers(profile, suppliers.map(({ brand, ...supplier }) => supplier)));
+  }
+  const claims = structuredClone(a);
+  for (const datum of Object.values(claims.brand)) datum.level = "claimed";
+  assert.equal(brandTier(claims).tier, "standard");
+  assert.equal(brandTier(claims).claimedOnly, true);
+  assert.ok(brandTier(c).missingEvidence.some((item) => item.key === "track"));
+});
+
+test("commitment matrix covers all six cells and premium pass-through", () => {
+  const high = { kind: "channel_or_high_end", premiumPassThrough: false };
+  const low = { kind: "mid_low_end", premiumPassThrough: false };
+  const premium = { kind: "mid_low_end", premiumPassThrough: true };
+  assert.deepEqual(commitment(stable, suppliers, high).map((item) => item.level), ["heavy", "standard", "baseline"]);
+  assert.deepEqual(commitment(stable, suppliers, low).map((item) => item.level), ["standard", "standard", "baseline"]);
+  assert.deepEqual(commitment(stable, suppliers, premium).map((item) => item.level), ["heavy", "standard", "baseline"]);
+  for (const item of commitment(stable, suppliers, low)) { assertLocales(item.reason); assert.ok(Array.isArray(item.evidenceRef)); }
+});
+
+test("irreplaceable leader gets an inventory and alternatives plan, not a second supplier", () => {
+  const example = structuredClone(suppliers);
+  example[0].irreplaceable = true;
+  const decision = decide(stable, example);
+  assert.equal(decision.backup, null);
+  assert.match(decision.backupPlan.zh, /庫存與替代方案/);
+  assert.match(decision.backupPlan.en, /stock and alternatives/);
+  assert.equal(decide(stable, suppliers).backup.id, "B");
+});
+
 test("public copy avoids banned language, percentage claims and email addresses", () => {
   const text = JSON.stringify({ suppliers, profiles, copy });
   assert.doesNotMatch(text, /ROI|老闆|前職|中間層|A2A|延米|%|％|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+  assert.doesNotMatch(text, /\b(?:Apple|Microsoft|Google|OpenAI|Samsung|Nvidia|TSMC|Intel|Sony)\b|蘋果|微軟|谷歌|三星|台積電/i);
   assert.match(text, /出口前費用/);
   assert.match(text, /負責人/);
   assert.doesNotMatch(text, /Paul 的判斷|Paul 會先看/);
