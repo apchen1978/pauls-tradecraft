@@ -410,8 +410,8 @@ for (const width of [390, 1440]) {
       expect(glb.some((url) => url.endsWith("/low-chair-hy21.glb"))).toBe(false);
 
       const groups = page.locator("#panel .opts");
-      await expect(groups).toHaveCount(5);
-      for (const [g, i] of [[0, 1], [1, 3], [2, 2], [3, 2], [4, 1]]) {
+      await expect(groups).toHaveCount(6);
+      for (const [g, i] of [[0, 1], [1, 3], [2, 2], [3, 2], [4, 1], [5, 1]]) {
         const button = groups.nth(g).locator("button").nth(i);
         await button.click();
         await expect(button).toHaveAttribute("aria-pressed", "true");
