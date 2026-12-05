@@ -12,7 +12,33 @@ const state = {
   position: { kind: "mid_low_end", premiumPassThrough: false },
   irreplaceableDemo: false,
 };
-const SHOW_PAUL_JUDGMENT = false;
+const SHOW_PAUL_JUDGMENT = true;
+const judgment = {
+  zh: {
+    title: "Paul 的經驗判斷",
+    label: "經驗判斷，不是數據",
+    statements: [
+      "品質、交期、價格是基本面，缺一不用談；其中品質放最前面，因為我最怕退換貨和賠償。",
+      "品牌力不是和品質並列的一項，而是把品質、交期、價格全包進去、再往上的一層；品質不好的東西，做不出品牌，因為沒有口碑。",
+      "真的品牌力，是功能與特色明顯高於同規格的產品；行銷包裝不算，要有獨特的地方。",
+      "品牌還要有願景：是開創者，不是追隨者。",
+      "要不要重押，看我自己的位置：做通路或高精尖的產品，遇到真品牌就重押；做中低階的生意，品牌力的要求會低一些，因為品牌通常代表溢價，要看我能不能把價格往外賣得更貴。",
+    ],
+    tip: "切換到『通路或高精尖』，這裡會變成重押。",
+  },
+  en: {
+    title: "Paul's judgment",
+    label: "Experience-based judgment, not data",
+    statements: [
+      "Quality, delivery and price are the baseline; if one is missing, there is nothing to discuss. Quality comes first, because returns and compensation are what I fear most.",
+      "Brand strength is not one more item next to quality. It is the layer above, with quality, delivery and price all inside it; without quality there is no reputation, so no brand.",
+      "Real brand strength means features and functions clearly ahead of same-spec products. Marketing packaging does not count; there has to be something genuinely different.",
+      "A brand also needs a vision: a pioneer, not a follower.",
+      "Whether to bet heavily depends on where I stand: as a channel, or when the product is high-end, I bet heavily on a real brand; in a mid- or low-end business the bar is lower, because a brand usually carries a premium, and it depends on whether I can sell for more further down the line.",
+    ],
+    tip: "Switch to 'Channel or high-end' and this becomes a heavy bet.",
+  },
+};
 const v2Copy = {
   zh: { position: "你的位置", channel_or_high_end: "通路或高精尖", mid_low_end: "中低階", premium: "能把較高的價格賣出去嗎？", irreplaceable: "示範：目前領先來源不可替代", brand: "品牌力", strong: "強", standard: "一般", unknown: "待補證據", brandNote: "品牌力不另外計分：它把品質、交期、價格全包進去、再往上一層，這裡只用來決定要押多重。", differentiation: "功能與特色", track: "長期品質與支援", vision: "開創能力", commitment: "押注程度", heavy: "重押", baseline: "只看基本面" },
   en: { position: "Your position", channel_or_high_end: "Channel or high-end", mid_low_end: "Mid-to-low-end", premium: "Can you pass a higher price on to buyers?", irreplaceable: "Demo: current leader is irreplaceable", brand: "Brand strength", strong: "Strong", standard: "Standard", unknown: "Evidence pending", brandNote: "Brand strength is not scored separately: it builds on quality, delivery and price, then looks beyond them. Here it only guides the level of commitment.", differentiation: "Functional difference", track: "Long-term quality and support", vision: "Pioneering capability", commitment: "Commitment", heavy: "Heavy", baseline: "Baseline only" },
@@ -203,6 +229,9 @@ function roleCard(title, id, reason, refs = [], commitmentById = null, commitmen
   if (commitmentId && commitmentById?.has(commitmentId)) {
     const item = commitmentById.get(commitmentId); const line = document.createElement("p"); line.className = "commitment-line";
     const v = v2Copy[state.lang]; line.textContent = `${v.commitment}：${v[item.level] ?? $t()[item.level]}。${item.reason[state.lang]}`; article.append(line);
+    if (commitmentId === "A" && brandTier(suppliers[0]).tier === "strong" && state.position.kind === "mid_low_end" && item.level !== "heavy") {
+      const tip = document.createElement("span"); tip.className = "commitment-tip"; tip.textContent = judgment[state.lang].tip; line.append(document.createTextNode(" "), tip);
+    }
   }
   for (const ref of refs.filter(Boolean)) { const link = document.createElement("button"); link.type = "button"; link.className = "evidence-link"; link.textContent = ref.description[state.lang]; link.addEventListener("click", () => showEvidence(ref, ref.description[state.lang], "verified")); article.append(link); }
   return article;
@@ -261,9 +290,21 @@ function renderRelatedLinks() {
   for (const [text, href] of links) { const link = document.createElement("a"); link.textContent = text; link.href = href; root.append(link); }
 }
 
+function renderJudgment() {
+  const card = $("paul-judgment");
+  card.hidden = !SHOW_PAUL_JUDGMENT;
+  if (card.hidden) return;
+  const selected = judgment[state.lang];
+  $("paul-judgment-title").textContent = selected.title;
+  $("paul-judgment-label").textContent = selected.label;
+  const list = $("paul-judgment-statements"); list.replaceChildren();
+  for (const statement of selected.statements) {
+    const item = document.createElement("li"); item.textContent = statement; list.append(item);
+  }
+}
+
 function render() {
-  renderStaticCopy(); updateDefaultAnswer(); renderProfiles(); renderEvidenceCards(); renderRankBars(); renderSensitivity(); renderDecision(); renderPortraits(); renderRelatedLinks();
-  $("paul-judgment").hidden = !SHOW_PAUL_JUDGMENT;
+  renderStaticCopy(); updateDefaultAnswer(); renderProfiles(); renderEvidenceCards(); renderRankBars(); renderSensitivity(); renderDecision(); renderJudgment(); renderPortraits(); renderRelatedLinks();
 }
 document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 $("human-confirm").addEventListener("click", () => { state.confirmed = true; renderDecision(); });
