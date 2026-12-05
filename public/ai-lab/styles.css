@@ -356,9 +356,18 @@ body { overflow-x: clip; }
 @media (max-width: 700px) { #gallery-front { grid-template-columns: minmax(0, 1fr); gap: 0; } #gallery-front .gallery-entry { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px; } .gallery-entry-cover { grid-row: 1; min-height: 190px; grid-template-rows: repeat(2, minmax(70px, 1fr)); padding: 9px; gap: 8px; } .gallery-entry-copy { gap: 8px; } .gallery-entry-title { font-size: 1.55rem; } .music-lounge-mark { grid-row: 1; min-height: 140px; } }
 
 /* Two large human–AI creative destinations anchor the AI Lab cover. */
-.hero { grid-template-areas: "copy" "portals" "console" "adopt" "navigation" "net"; gap: 24px; }
+.hero { grid-template-areas: "copy" "orchestrator" "portals" "console" "adopt" "navigation" "net"; gap: 24px; }
 .hero-copy { grid-area: copy; min-width: 0; }
 .hero-copy > .lead { max-width: 42em; }
+.orchestrator-entry { grid-area: orchestrator; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 0; padding: clamp(18px, 3vw, 28px); border: 1px solid rgba(184,153,102,.58); border-radius: 20px; background: #17372f; }
+.orchestrator-entry > div { min-width: 0; }
+.orchestrator-entry-kicker { margin: 0; color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .09em; }
+.orchestrator-entry h2 { margin: 7px 0 0; color: var(--bone); font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.25; }
+.orchestrator-entry-lead { margin: 8px 0 0; max-width: 48ch; color: var(--body); line-height: 1.55; }
+.orchestrator-entry-cta { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 46px; padding: 8px 17px; border: 1px solid var(--gold); border-radius: 999px; color: var(--bone); font-weight: 650; text-decoration: none; }
+.orchestrator-entry-cta:hover { background: rgba(184,153,102,.16); }
+.orchestrator-entry-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (max-width: 639px) { .orchestrator-entry { display: grid; padding: 18px; } .orchestrator-entry-cta { justify-self: start; } }
 .console { grid-area: console; }
 .feature-portals { grid-area: portals; min-width: 0; }
 .feature-portals-kicker { margin: 0 0 6px; color: var(--gold); font-size: 13px; letter-spacing: .08em; }
@@ -378,7 +387,7 @@ body { overflow-x: clip; }
 .hero-navigation { grid-area: navigation; min-width: 0; }
 .hero-net { grid-area: net; }
 @media (min-width: 1000px) {
-  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); grid-template-areas: "copy console" "portals portals" "adopt adopt" "navigation navigation" "net net"; align-items: center; column-gap: 48px; padding-top: 68px; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); grid-template-areas: "copy console" "orchestrator orchestrator" "portals portals" "adopt adopt" "navigation navigation" "net net"; align-items: center; column-gap: 48px; padding-top: 68px; }
 }
 @media (max-width: 700px) {
   .hero { gap: 8px; }

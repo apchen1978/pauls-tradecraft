@@ -5,6 +5,10 @@
 
 export const TIERS = ["none", "chat", "work", "lab"];
 export const AGENTS = ["cc", "antigravity", "codex", "grokbot", "dsh"];
+export const ORCHESTRATOR_ENTRY = {
+  zh: { kicker: "AI LAB · 主打工作方法", title: "AI Orchestrator · 人機編排", lead: "看我怎麼分工、交叉覆核，並在證據足夠時作最後決定。", cta: "看我怎麼編排 AI" },
+  en: { kicker: "AI LAB · FEATURED WORKING METHOD", title: "AI Orchestrator · Human–AI orchestration", lead: "See how I assign roles, cross-check evidence, and make the final call.", cta: "See how I orchestrate AI" },
+};
 export const NAV_CHAPTERS = [
   { id: "c0", mark: "00" }, { id: "c1", mark: "01" }, { id: "c2", mark: "02" },
   { id: "c3", mark: "03" }, { id: "c4", mark: "04" }, { id: "c5", mark: "05" },
