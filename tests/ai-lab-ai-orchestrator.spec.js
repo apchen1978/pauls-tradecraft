@@ -1,6 +1,19 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const codes = ["url_unreachable", "claim_not_on_page", "page_contradicts", "overstated", "wrong_entity", "inference_as_fact", "personal_data", "invented_in_letter"];
+const trace = readFileSync(resolve("public/ai-lab/orchestration/trace.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+const dataChecks = trace.filter((row) => row.agent === "qa");
+const letterChecks = trace.filter((row) => row.agent === "qa-letter");
+const dataRejects = trace.filter((row) => row.agent === "qa" && row.result === "reject").map((row) => row.rejected);
+const letterRejects = trace.filter((row) => row.agent === "qa-letter" && row.result === "reject").map((row) => row.rejected);
+test("public run record has the exact rejected counts and later passes", () => {
+  expect(dataRejects).toEqual([12, 7]);
+  expect(letterRejects).toEqual([2]);
+  expect(trace.some((row) => row.agent === "qa" && row.round === 3 && row.result === "pass")).toBe(true);
+  expect(trace.some((row) => row.agent === "qa-letter" && row.round === 2 && row.result === "pass")).toBe(true);
+});
 const samples = [
   { lang: "zh", width: 390, height: 844 }, { lang: "en", width: 390, height: 844 },
   { lang: "zh", width: 1440, height: 900 }, { lang: "en", width: 1440, height: 900 },
@@ -19,7 +32,32 @@ for (const { lang, width, height } of samples) {
     expect((await dek.boundingBox()).y + (await dek.boundingBox()).height).toBeLessThan(height);
     await expect(page.locator("#decisions .orchestrator-card")).toHaveCount(3);
     await expect(page.locator("#roles .orchestrator-panel")).toHaveCount(2);
-    for (const code of codes) await expect(page.locator("#cross-check")).toContainText(code);
+    await expect(page.locator(".orchestrator-flow li")).toHaveCount(3);
+    await expect(page.locator(".orchestrator-example")).toContainText(lang === "zh" ? "領先供應商" : "leading supplier");
+    const expectedRecord = lang === "zh"
+      ? `一次真實執行：資料檢查退回兩輪（${dataRejects[0]} 筆、${dataRejects[1]} 筆）後才通過；寫信檢查退回一次（${letterRejects[0]} 處）後通過。`
+      : `In one real run, the data check sent work back twice (${dataRejects[0]} items, then ${dataRejects[1]}) before passing; the letter check sent it back once (${letterRejects[0]} points) before passing.`;
+    await expect(page.locator(".orchestrator-run-record")).toHaveText(expectedRecord);
+    await expect(page.locator(".orchestrator-details")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".orchestrator-codes")).toBeHidden();
+    expect(await page.locator("#cross-check").innerText()).not.toContain("inference_as_fact");
+    await page.locator(".orchestrator-details summary").click();
+    await expect(page.locator(".orchestrator-codes")).toBeVisible();
+    for (const code of codes) await expect(page.locator(".orchestrator-codes")).toContainText(code);
+    const expectedRounds = lang === "zh"
+      ? [
+          `資料檢查第 ${dataChecks[0].round} 輪：退回 ${dataChecks[0].rejected} 筆。`,
+          `資料檢查第 ${dataChecks[1].round} 輪：退回 ${dataChecks[1].rejected} 筆；第 ${dataChecks[2].round} 輪通過。`,
+          `寫信檢查第 ${letterChecks[0].round} 輪：退回 ${letterChecks[0].rejected} 處；第 ${letterChecks[1].round} 輪通過。`,
+        ]
+      : [
+          `Data check, round ${dataChecks[0].round}: ${dataChecks[0].rejected} items sent back.`,
+          `Data check, round ${dataChecks[1].round}: ${dataChecks[1].rejected} items sent back; round ${dataChecks[2].round} passed.`,
+          `Letter check, round ${letterChecks[0].round}: ${letterChecks[0].rejected} points sent back; round ${letterChecks[1].round} passed.`,
+        ];
+    await expect(page.locator(".orchestrator-rounds li")).toHaveText(expectedRounds);
+    expect(await page.locator("#cross-check").innerText()).not.toMatch(/準確率|省時|accuracy rate|time saved|\d+\s*%/i);
+    await expect(page.locator("#task-card dl > div")).toHaveCount(5);
     await expect(page.locator("#boundary")).toContainText(lang === "zh" ? "範例資料" : "example data");
     const publicCopy = await page.locator("main").innerText();
     expect(publicCopy).not.toMatch(/ROI|老闆|前職|中間層|A2A|延米|email|企業導入|提升\s*\d+%/i);

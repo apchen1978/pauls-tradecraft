@@ -21,8 +21,29 @@
 .orchestrator-panel ul, .orchestrator-codes { display: grid; gap: 10px; padding-left: 1.2rem; margin: 0; color: var(--body); line-height: 1.5; }
 .orchestrator-panel strong { color: var(--bone); }
 .orchestrator-evidence { border-left: 3px solid var(--gold); padding-left: 18px; }
+.orchestrator-analogy { font-size: 1.05rem; color: var(--bone) !important; }
+.orchestrator-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; list-style: none; counter-reset: check; padding: 0; margin: 22px 0; }
+.orchestrator-flow li { position: relative; min-width: 0; min-height: 108px; padding: 18px; border: 1px solid rgba(184,153,102,.46); border-radius: 14px; background: var(--card); color: var(--bone); line-height: 1.5; }
+.orchestrator-flow li::before { counter-increment: check; content: counter(check, decimal-leading-zero); display: block; margin-bottom: 8px; color: var(--gold); font: 700 .8rem/1.3 ui-monospace, Consolas, monospace; }
+.orchestrator-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 1.25rem; }
+.orchestrator-example, .orchestrator-task-example { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
+.orchestrator-example h3, .orchestrator-task-example h3 { margin: 0 0 9px; color: var(--gold); font-size: 1rem; }
+.orchestrator-example p { margin: 0; color: var(--body); line-height: 1.6; }
+.orchestrator-run-record { margin: 18px 0 0; color: var(--meta) !important; font-size: .88rem; }
+.orchestrator-closing { margin: 16px 0 0; color: var(--bone) !important; font-weight: 650; }
+.orchestrator-for-you { margin-top: 7px; }
+.orchestrator-details { margin-top: 18px; padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 14px; color: var(--body); }
+.orchestrator-details summary { display: flex; align-items: center; min-height: 48px; color: var(--bone); font-weight: 650; cursor: pointer; }
+.orchestrator-details summary::before { content: "+"; margin-right: 10px; color: var(--gold); font-size: 1.2rem; }
+.orchestrator-details[open] summary::before { content: "−"; }
+.orchestrator-details > p { margin: 8px 0 0; line-height: 1.6; }
+.orchestrator-rounds { display: grid; gap: 7px; padding-left: 1.2rem; margin: 16px 0; }
 .orchestrator-codes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin-top: 18px; }
 .orchestrator-codes code { display: block; overflow-wrap: anywhere; color: var(--gold); font-size: .83rem; }
+.orchestrator-task-example dl { display: grid; gap: 0; margin: 0; }
+.orchestrator-task-example dl > div { display: grid; grid-template-columns: minmax(110px, .25fr) minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.orchestrator-task-example dt { color: var(--bone); font-weight: 650; }
+.orchestrator-task-example dd { min-width: 0; margin: 0; color: var(--body); }
 .orchestrator-boundary { padding: 22px; border: 1px solid rgba(184,153,102,.5); border-radius: 16px; background: rgba(184,153,102,.07); }
 .orchestrator-boundary h2 { color: var(--gold); }
 .orchestrator-links { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; }
@@ -30,5 +51,9 @@
   .orchestrator-main { padding-top: 18px; }
   .orchestrator-hero { padding-top: 12px; }
   .orchestrator-grid, .orchestrator-two, .orchestrator-codes { grid-template-columns: minmax(0, 1fr); }
+  .orchestrator-flow { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .orchestrator-flow li { min-height: 0; }
+  .orchestrator-flow li:not(:last-child)::after { content: "↓"; left: 50%; right: auto; top: auto; bottom: -25px; transform: translateX(-50%); }
+  .orchestrator-task-example dl > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .orchestrator-section { padding: 26px 0; }
 }

@@ -24,7 +24,17 @@ const COPY = {
         ["qa", "獨立打開來源，檢查主張與信件草稿的事實；給出 PASS 或 REJECT。"],
         ["orchestrator", "由我分派與決定。"]
       ] },
-    check: { title: "怎麼交叉覆核", intro: "qa 沒有參與產出，也不依賴產出者的推理；它逐筆打開引用來源，對每項主張給 PASS 或 REJECT，退件時附原因代碼。",
+    check: { title: "怎麼交叉覆核",
+      analogy: "新同事交來一份報告，你不會直接拿去用；會請另一個人自己查來源，對不上就退回重寫。AI 做的工作也一樣。",
+      steps: ["AI 先整理，說出結論", "另一個 AI 獨立查來源；對不上就退回", "人看過，才使用"],
+      exampleLabel: "這類錯誤長這樣 · 規格檔中的範例",
+      example: "AI 寫「領先供應商」，來源頁只說「供應商」。這句話說得比證據更滿，所以要退回修改；這不是某次執行中的真實退件。",
+      record: "一次真實執行：資料檢查退回兩輪（12 筆、7 筆）後才通過；寫信檢查退回一次（2 處）後通過。",
+      closing: "每一次被退回，都是因為說得比證據更滿。",
+      forYou: "你自己也可以這樣做：重要的結論，先找另一個人獨立核對。",
+      detailLabel: "給想看細節的人",
+      detailIntro: "獨立檢查者沒有參與產出，也不沿用產出者的推理；它逐筆打開引用來源。對得上才通過，對不上就退回，並附原因。",
+      rounds: ["資料檢查第 1 輪：退回 12 筆。", "資料檢查第 2 輪：退回 7 筆；第 3 輪通過。", "寫信檢查第 1 輪：退回 2 處；第 2 輪通過。"],
       evidence: "Orchestration Lab 公開了已去識別的執行紀錄，可逐步查看研究、覆核與退件。", view: "看公開執行紀錄",
       codes: [
         ["url_unreachable", "來源頁打不開，不能當成已核實。"],
@@ -35,6 +45,16 @@ const COPY = {
         ["inference_as_fact", "把推測寫成事實。"],
         ["personal_data", "資料含不應保留的個人聯絡資訊。"],
         ["invented_in_letter", "信件中的事實找不到依據。"]
+      ] },
+    taskCard: { title: "需求寫清楚，是人的工作",
+      intro: "很多事做不好，不是 AI 不夠強，是需求沒寫清楚。我的做法是先寫任務卡：要做什麼、範圍到哪、不要做什麼、怎樣才算完成，再交給 AI。",
+      exampleTitle: "一張任務卡長什麼樣 · 公開作品的去識別範例",
+      fields: [
+        ["背景", "同一份示範採購需求，要比較三家範例供應商。"],
+        ["要做什麼", "整理門檻、證據與排序，留下可交辦的決策紀錄。"],
+        ["規則", "先過門檻再比較；未知保留未知，不替人拍板。"],
+        ["驗收", "中英文都能讀懂，手機可用，既有情境結論不變。"],
+        ["回報", "交代做了什麼、查過什麼，以及還不知道的事。"]
       ] },
     boundary: { title: "誠實的邊界", text: "詢價與供應商評級使用範例資料，只演示判斷流程；不是企業正式導入或實際成交，也沒有量化成果。案例沒有記錄哪個具名 AI 工具負責範例中的哪一步，因此不替它們分配工作。未知的事就寫未知。" },
     links: { title: "延伸看看", items: [
@@ -68,8 +88,18 @@ const COPY = {
         ["qa", "Independently opens sources to check claims and draft facts; returns PASS or REJECT."],
         ["orchestrator", "I assign and decide."]
       ] },
-    check: { title: "How the work is cross-checked", intro: "qa did not produce the work it checks and does not rely on the producer's reasoning. It opens each cited source and marks each claim PASS or REJECT, with a reason code for rejections.",
-      evidence: "Orchestration Lab publishes a de-identified run log so you can inspect the sequence of sourcing, checks, and rejections.", view: "Inspect the public run log",
+    check: { title: "How the work is cross-checked",
+      analogy: "When a new colleague hands you a report, you do not use it straight away. You ask someone else to check the sources independently and send back anything that does not match. AI work deserves the same check.",
+      steps: ["One AI organizes the facts and states a conclusion", "Another AI checks the sources independently and sends back mismatches", "A person reviews it before use"],
+      exampleLabel: "What this kind of mistake looks like · an example from the checking rules",
+      example: "An AI writes “leading supplier”, but the source page only says “supplier”. The claim says more than the evidence supports, so it goes back for revision. This is an example in the checker specification, not an event from the run.",
+      record: "In one real run, the data check sent work back twice (12 items, then 7) before passing; the letter check sent it back once (2 points) before passing.",
+      closing: "Each rejection was for saying more than the evidence supported.",
+      forYou: "You can use the same habit: ask another person to check an important conclusion independently before you use it.",
+      detailLabel: "For those who want the detail",
+      detailIntro: "The independent checker did not produce the work and does not reuse the producer's reasoning. It opens each cited source itself, accepts what matches, and returns mismatches with a reason.",
+      rounds: ["Data check, round 1: 12 items sent back.", "Data check, round 2: 7 items sent back; round 3 passed.", "Letter check, round 1: 2 points sent back; round 2 passed."],
+      evidence: "Orchestration Lab publishes a de-identified run log so you can inspect the sequence of research, checks, and rejections.", view: "Inspect the public run log",
       codes: [
         ["url_unreachable", "The cited page could not be opened."],
         ["claim_not_on_page", "The page opens but does not state the claim."],
@@ -79,6 +109,16 @@ const COPY = {
         ["inference_as_fact", "A guess was presented as a fact."],
         ["personal_data", "The claim includes personal contact data that must not be kept."],
         ["invented_in_letter", "A factual statement in the draft has no basis."]
+      ] },
+    taskCard: { title: "Writing the requirement is a human job",
+      intro: "Much goes wrong not because the AI is too weak, but because the requirement was never written down clearly. My habit is to write a task card first: what to do, how far it goes, what not to do, and what counts as done, and only then hand it to an AI.",
+      exampleTitle: "What a task card looks like · a de-identified example for a public work",
+      fields: [
+        ["Context", "One sample purchasing brief calls for comparing three example suppliers."],
+        ["What to do", "Organize gates, evidence, and ranking into a decision record someone can pick up."],
+        ["Rules", "Check gates before comparison; keep unknowns unknown and leave the final call to a person."],
+        ["Acceptance", "Readable in both languages and on a phone; existing scenario conclusions stay intact."],
+        ["Report back", "Say what changed, what was checked, and what is still unknown."]
       ] },
     boundary: { title: "The honest boundary", text: "The enquiry and supplier scorecard use example data to demonstrate a decision process. They are not a company rollout or actual deals, and there are no quantified results. The cases do not record which named AI tool did each example step, so no tool is assigned a step here. Unknowns remain unknown." },
     links: { title: "Explore the evidence", items: [
@@ -124,14 +164,28 @@ function render() {
   roles.append(roleGrid);
 
   const check = section(c.check.title); check.id = "cross-check";
-  check.append(h("p", null, c.check.intro));
+  check.append(h("p", "orchestrator-analogy", c.check.analogy));
+  const flow = h("ol", "orchestrator-flow");
+  c.check.steps.forEach((step) => flow.append(h("li", null, step))); check.append(flow);
+  const example = h("div", "orchestrator-example");
+  example.append(h("h3", null, c.check.exampleLabel), h("p", null, c.check.example)); check.append(example);
+  check.append(h("p", "orchestrator-run-record", c.check.record));
+  check.append(h("p", "orchestrator-closing", c.check.closing), h("p", "orchestrator-for-you", c.check.forYou));
   const evidence = h("p", "orchestrator-evidence", c.check.evidence + " "); evidence.append(link(c.check.view, "/ai-lab/orchestration/", lang)); check.append(evidence);
+  const details = h("details", "orchestrator-details"); details.append(h("summary", null, c.check.detailLabel), h("p", null, c.check.detailIntro));
+  const rounds = h("ol", "orchestrator-rounds"); c.check.rounds.forEach((round) => rounds.append(h("li", null, round))); details.append(rounds);
   const codes = h("ul", "orchestrator-codes");
-  c.check.codes.forEach(([code, meaning]) => { const li = h("li"); li.append(h("code", null, code), document.createTextNode(meaning)); codes.append(li); }); check.append(codes);
+  c.check.codes.forEach(([code, meaning]) => { const li = h("li"); li.append(h("code", null, code), document.createTextNode(meaning)); codes.append(li); }); details.append(codes); check.append(details);
+
+  const taskCard = section(c.taskCard.title); taskCard.id = "task-card";
+  taskCard.append(h("p", null, c.taskCard.intro));
+  const taskExample = h("div", "orchestrator-task-example"); taskExample.append(h("h3", null, c.taskCard.exampleTitle));
+  const fields = h("dl"); c.taskCard.fields.forEach(([name, summary]) => { const row = h("div"); row.append(h("dt", null, name), h("dd", null, summary)); fields.append(row); });
+  taskExample.append(fields); taskCard.append(taskExample);
 
   const boundary = section(c.boundary.title); boundary.id = "boundary"; boundary.classList.add("orchestrator-boundary"); boundary.append(h("p", null, c.boundary.text));
   const more = section(c.links.title); const moreList = h("ul", "orchestrator-links"); c.links.items.forEach(([label, path]) => { const li = h("li"); li.append(link(label, path, lang)); moreList.append(li); }); more.append(moreList);
-  $("#main").replaceChildren(hero, decisions, roles, check, boundary, more);
+  $("#main").replaceChildren(hero, decisions, roles, check, taskCard, boundary, more);
 }
 
 document.querySelectorAll("[data-language-link]").forEach((a) => a.addEventListener("click", (event) => {
