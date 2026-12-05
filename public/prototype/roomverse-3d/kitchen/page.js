@@ -10,7 +10,7 @@ const COPY = {
     center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", viewSwipe: "左右滑動看更多視角 →", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
     swaps: {
       wallColor: ["主牆色", { mist: "霧藍", cream: "奶油白", sage: "鼠尾草綠", oat: "燕麥暖灰" }],
-      floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土" }],
+      floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土", moshizi: "磨石子" }],
       rug: ["地毯", { "blue-stripe": "藍米條紋", jute: "粗麻原色", stripe: "低對比條紋", geometric: "柔和幾何" }],
       "cable-car": ["右側牆的畫", { "cable-car": "舊金山電車", "fog-bridge": "霧中金門大橋", "golden-gate-mist": "晨霧中的金門大橋", "marin-hills": "馬林海岬", "poster-sun": "山丘與太陽" }],
       "redwood-path": ["入口走廊的畫", { "redwood-path": "紅杉步道", "ferry-building": "渡輪大廈", "oak-street": "橡樹街", "poster-arch": "拱門海報", "poster-leaf": "葉片海報" }],
@@ -37,7 +37,7 @@ const COPY = {
     center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", viewSwipe: "Swipe for more views →", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
     swaps: {
       wallColor: ["Main wall colour", { mist: "Mist blue", cream: "Warm cream", sage: "Sage green", oat: "Oat greige" }],
-      floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete" }],
+      floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete", moshizi: "Terrazzo" }],
       rug: ["Rug", { "blue-stripe": "Blue and cream stripe", jute: "Natural jute", stripe: "Quiet stripe", geometric: "Soft geometry" }],
       "cable-car": ["Painting, right wall", { "cable-car": "Cable car", "fog-bridge": "Golden Gate in fog", "golden-gate-mist": "Golden Gate at dawn", "marin-hills": "Marin headlands", "poster-sun": "Hills and sun" }],
       "redwood-path": ["Painting, entry hall", { "redwood-path": "Redwood path", "ferry-building": "Ferry Building", "oak-street": "Oak street", "poster-arch": "Arch poster", "poster-leaf": "Leaf poster" }],

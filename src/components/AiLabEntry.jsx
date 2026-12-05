@@ -39,6 +39,10 @@ export default function AiLabEntry() {
               {a.dataDeskLink}
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
+            <a href={`/ai-lab/ai-orchestrator/?lang=${lang}`} className="link-pill mt-1 flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ondark hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
+              {a.orchestratorLink}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
             <nav aria-label={a.creativeWorkLabel} className="mt-4 flex flex-wrap gap-2">
               <a href={`/gallery/?lang=${lang}`} className="rounded-full border border-cyan/35 bg-cyan/10 px-3.5 py-1.5 font-mono text-xs font-medium text-cyan transition-colors hover:border-cyan/60 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
                 {a.galleryLink}

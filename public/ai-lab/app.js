@@ -1,4 +1,4 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, TEXT, TIERS } from "./content.js?v=3";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=4";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js";
 import { LATEST, LATEST_TEXT } from "./latest.js";
@@ -972,6 +972,12 @@ function renderSpirit() {
 
 function render() {
   const x = t();
+  const featured = ORCHESTRATOR_ENTRY[state.lang];
+  $("orchestrator-entry-kicker").textContent = featured.kicker;
+  $("orchestrator-entry-title").textContent = featured.title;
+  $("orchestrator-entry-lead").textContent = featured.lead;
+  $("orchestrator-entry-cta").textContent = featured.cta;
+  $("orchestrator-entry-cta").href = `/ai-lab/ai-orchestrator/?lang=${state.lang}`;
   document.documentElement.lang = x.htmlLang;
   document.title = x.docTitle;
   $("skip").textContent = x.skip;

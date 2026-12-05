@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { expect, test } from "@playwright/test";
 
 const ROOT = resolve("public");
-const SHOTS = resolve(tmpdir(), "supplier-scorecard-judgment-card-2026-12-06");
+const SHOTS = resolve(tmpdir(), "supplier-scorecard-copy-structure-2026-12-06");
 const JUDGMENT = {
   zh: [
     "品質、交期、價格是基本面，缺一不用談；其中品質放最前面，因為我最怕退換貨和賠償。",
@@ -22,6 +22,7 @@ const JUDGMENT = {
     "Whether to bet heavily depends on where I stand: as a channel, or when the product is high-end, I bet heavily on a real brand; in a mid- or low-end business the bar is lower, because a brand usually carries a premium, and it depends on whether I can sell for more further down the line.",
   ],
 };
+
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".webp":"image/webp", ".png":"image/png" };
 let server, base;
 test.beforeAll(async () => {
@@ -53,9 +54,17 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("html")).toHaveAttribute("lang",lang==="zh"?"zh-Hant":"en");
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator(".contrast-card.naive")).toContainText("C");
+      await expect(page.locator("[data-copy=naiveWinner]")).toHaveText(lang==="zh"?"新廠 · 只看分數排第一":"New factory · #1 on score alone");
       await expect(page.locator(".contrast-card.formal")).toContainText(lang==="zh"?"待補證據":"Evidence pending");
       await expect(page.locator("#contrast-context")).toHaveText(lang==="zh"?"（以價格敏感型為例）":"(Price-sensitive scenario shown)");
       await expect(page.locator("#hero-primary")).toContainText("A");
+      await expect(page.locator("[data-copy=defaultScenario]")).toHaveText(lang==="zh"?"目前情境：穩定補貨型（預設）":"Current scenario: Steady replenishment (default)");
+      await expect(page.locator("#position-title")).toHaveText(lang==="zh"?"你的市場定位":"Your market position");
+      await expect(page.locator("#levers-list li")).toHaveCount(3);
+      await expect(page.locator("#levers-list h4")).toContainText("A");
+      await expect(page.locator("#supplier-contact-link")).toHaveText(lang==="zh"?"想用你自己的供應商資料試試？":"Want to try it with your own supplier data?");
+      await expect(page.locator("#supplier-contact-link")).toHaveAttribute("href",`/?lang=${lang}#contact`);
+      await expect(page.locator(".supplier-portraits")).toHaveCount(0);
       const bounds=await page.locator("#hero-backup").boundingBox();
       expect(bounds.y+bounds.height).toBeLessThanOrEqual(width===390?844:900);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
@@ -66,17 +75,19 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".brand-box").first()).toContainText(lang==="zh"?"強":"Strong");
       await expect(page.locator(".brand-box").last()).toContainText(lang==="zh"?"待補證據":"Evidence pending");
       await expect(page.locator("#decision-summary")).toContainText(lang==="zh"?"押注程度":"Commitment");
+      await expect(page.locator("#reevaluate-list li")).toHaveCount(1);
+      await expect(page.locator("#reevaluate-list")).toContainText(lang==="zh"?"目前情境沒有會改變第一名的待補證據。":"No pending evidence changes the leader in this scenario.");
       await expect(page.locator("#paul-judgment")).toBeVisible();
       await expect(page.locator("#paul-judgment-title")).toHaveText(lang==="zh"?"Paul 的經驗判斷":"Paul's judgment");
       await expect(page.locator("#paul-judgment-label")).toHaveText(lang==="zh"?"經驗判斷，不是數據":"Experience-based judgment, not data");
       await expect(page.locator("#paul-judgment-statements li")).toHaveText(JUDGMENT[lang]);
-      expect(await page.locator("#paul-judgment").evaluate((node) => node.previousElementSibling?.id === "decision" && node.nextElementSibling?.classList.contains("supplier-portraits"))).toBe(true);
+      expect(await page.locator("#paul-judgment").evaluate((node) => node.previousElementSibling?.id === "decision" && node.nextElementSibling?.classList.contains("supplier-contact"))).toBe(true);
       expect(await page.locator("#sensitivity-list .sensitivity-item").count()).toBeGreaterThan(0);
       expect(problems).toEqual([]);
       mkdirSync(SHOTS,{recursive:true});
       await page.locator("img").evaluateAll((images) => images.forEach((image) => { image.loading = "eager"; }));
       await page.locator("img").evaluateAll((images) => Promise.all(images.map((image) => image.decode().catch(() => {}))));
-      await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-v2-full.png`),fullPage:true});
+      await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-full.png`),fullPage:true});
       await page.locator("#paul-judgment").screenshot({path:resolve(SHOTS,`${lang}-${width}-judgment-card.png`)});
       await page.screenshot({path:resolve(SHOTS,`${lang}-${width}-hero.png`)});
       await page.locator("#flip").scrollIntoViewIfNeeded();
@@ -92,20 +103,59 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
     await expect(page.locator(".profile-button[aria-pressed=true]")).toHaveCount(1);
     await expect(page.locator("#hero-primary")).toContainText(primary??"待補證據");
     await expect(page.locator("#hero-backup")).toContainText(backup);
+    await expect(page.locator("[data-copy=defaultScenario]")).toContainText(id==="steady-replenishment"?"穩定補貨型（預設）":id==="new-product-trial"?"新品試單型":"價格敏感型");
+    await expect(page.locator("#levers-list li")).toHaveCount(3);
+    await expect(page.locator("#levers-list h4")).toContainText(primary??backup);
   }
   await page.locator(".profile-button").first().click();
   await page.locator(".weights summary").click();
   await page.locator(".weight-row input").first().focus();await page.keyboard.press("ArrowRight");
   await expect(page.locator(".profile-button[aria-pressed=true]")).toHaveCount(0);
+  await expect(page.locator("[data-copy=defaultScenario]")).toHaveText("目前情境：自訂權重");
   await page.locator(".profile-button").filter({hasText:"價格敏感型"}).click();
   const flip=page.locator(".sensitivity-item").first();
   await flip.locator("input").first().check();
   await expect(page.locator("#hero-primary")).toContainText("C");
   await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
-  await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("未知");
+  await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("待核實");
   await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
-  await expect(page.locator("#evidence-dialog")).toContainText("尚無證據");
+  await expect(page.locator("#evidence-dialog")).toContainText("合成待核實紀錄");
+  await expect(page.locator("#evidence-dialog")).toContainText("尚待獨立核實，不能視為通過證據");
   await page.locator("#evidence-dialog [value=close]").click();
+});
+
+for (const lang of ["zh", "en"]) {
+  test(`supplier scorecard: synthetic evidence records stay populated and distinguish missing proof in ${lang}`, async ({page}) => {
+    await page.goto(`${base}?lang=${lang}`);
+    const tags = page.locator("#evidence-cards .evidence-tag, #evidence-cards .gate-status");
+    await expect(tags).toHaveCount(36);
+    for (const index of [0, 6, 20, 29, 35]) {
+      await tags.nth(index).click();
+      await expect(page.locator("#evidence-dialog-title")).not.toBeEmpty();
+      await expect(page.locator("#evidence-dialog-copy")).not.toBeEmpty();
+      await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "合成" : "Synthetic");
+      await page.locator("#evidence-dialog [value=close]").click();
+    }
+    const unknown = page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first();
+    await unknown.click();
+    await expect(page.locator("#evidence-dialog-copy")).toContainText(lang === "zh" ? "不能視為通過證據" : "not independently verified or passing evidence");
+    mkdirSync(SHOTS,{recursive:true});
+    await page.locator("#evidence-dialog").screenshot({path:resolve(SHOTS,`${lang}-missing-evidence.png`)});
+    await page.locator("#evidence-dialog [value=close]").click();
+  });
+}
+
+test("supplier scorecard: three default negotiation topics exist before JavaScript runs", async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false});
+  const page = await context.newPage();
+  await page.goto(`${base}?lang=zh`);
+  await expect(page.locator("[data-copy=leversTitle]")).toHaveText("三個議價點");
+  await expect(page.locator("#levers-list li")).toHaveText([
+    "與大廠談最小訂量與試單安排。",
+    "與大廠談付款條件。",
+    "與大廠確認模具歸屬。",
+  ]);
+  await context.close();
 });
 
 test("supplier scorecard: buyer position, premium and irreplaceable switches update the decision", async ({page}) => {

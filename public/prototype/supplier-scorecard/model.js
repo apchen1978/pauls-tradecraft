@@ -18,12 +18,12 @@ const brandNames = {
 export function brandTier(supplier) {
   const missingEvidence = [];
   for (const dim of ["quality", "delivery", "cost"]) {
-    if (supplier.data[dim]?.level === "unknown") missingEvidence.push({ key: dim, evidenceRef: null });
+    if (supplier.data[dim]?.level === "unknown") missingEvidence.push({ key: dim, evidenceRef: supplier.data[dim].evidenceRef });
   }
   for (const key of BRAND_SIGNALS) {
     const datum = supplier.brand?.[key];
     if (datum) dimensionRange(datum);
-    if (!datum || datum.level === "unknown") missingEvidence.push({ key, evidenceRef: null });
+    if (!datum || datum.level === "unknown") missingEvidence.push({ key, evidenceRef: datum?.evidenceRef ?? null });
   }
   const claimedOnly = BRAND_SIGNALS.every((key) => supplier.brand?.[key]?.level !== "verified");
   const foundation = ["quality", "delivery", "cost"].every((dim) => supplier.data[dim].level !== "unknown" && supplier.data[dim].score >= BRAND_FOUNDATION_MIN);

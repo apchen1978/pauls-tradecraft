@@ -9,6 +9,7 @@ import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour
 import { createSundayWaltz, WALTZ_BARS } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createRoomSound, CAFE_ALLEY_BARS } from "../cafe/sound.js?v=auto"; // Room 04's records; track 1 is "午後弄堂"
 import { createBayRecord, BAY_BARS } from "./sound.js?v=auto"; // Room 03's own piece "灣區晴日", played first
+import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "../taiwan-terrazzo.js?v=1";
 
 export const ROOM_TITLE = "Room 03｜Bay Area Kitchen";
 const ROOM = Object.freeze({ width: 6, depth: 4.8, height: 2.7 });
@@ -323,6 +324,13 @@ function makeFloorTexture(seed, strength = 0.23) {
     for (let i = 0; i < image.data.length; i += 4) for (let c = 0; c < 3; c++) image.data[i + c] = Math.max(0, Math.min(255, Math.round(image.data[i + c] + target[c] - mean[c])));
   }
   ctx.putImageData(image, 0, 0); reference.dispose(); texture.needsUpdate = true;
+  return texture;
+}
+
+function makeTaiwanMoshiziTexture() {
+  // Classic old-Taiwan coarse 磨石子, a new floor option beside the existing cream terrazzo.
+  const texture = makeTexture((ctx, w, h) => paintTaiwanTerrazzo(ctx, w, h), TAIWAN_TERRAZZO_SIZE, TAIWAN_TERRAZZO_SIZE);
+  texture.repeat.set(ROOM.width / TAIWAN_TERRAZZO_TILE_M, ROOM.depth / TAIWAN_TERRAZZO_TILE_M);
   return texture;
 }
 
@@ -7582,10 +7590,11 @@ export async function start({ stage, onReady = () => {} }) {
   };
   const FLOOR_FINISHES = Object.freeze({
     // lift: the Room 02 oak photo is darker than terrazzo and the mood floor colours were tuned for terrazzo, so oak is lifted in linear light (Paul 2026-11-04: brighten the floor a little).
-    oak: { make: makeOakPlankTexture, tint: 0xfff6ea, lift: 1.25 },
-    terrazzo: { make: makeTerrazzoTexture, tint: 0xffffff },
-    cork: { make: makeCorkFloorTexture, tint: 0xfff4df },
-    concrete: { make: () => makeFloorTexture(31, 0.18), tint: 0xf0f1ef },
+    oak: { make: makeOakPlankTexture, tint: 0xfff6ea, lift: 1.25, roughness: 0.88, metalness: 0.01 },
+    terrazzo: { make: makeTerrazzoTexture, tint: 0xffffff, roughness: 0.88, metalness: 0.01 },
+    cork: { make: makeCorkFloorTexture, tint: 0xfff4df, roughness: 0.88, metalness: 0.01 },
+    concrete: { make: () => makeFloorTexture(31, 0.18), tint: 0xf0f1ef, roughness: 0.88, metalness: 0.01 },
+    moshizi: { make: makeTaiwanMoshiziTexture, tint: 0xffffff, roughness: TAIWAN_TERRAZZO_ROUGHNESS, metalness: TAIWAN_TERRAZZO_METALNESS },
   });
   const RUG_FINISHES = Object.freeze({ "blue-stripe": "blue-stripe", jute: "jute", stripe: "stripe", geometric: "geometric" });
   const surfaceFinish = { wall: "mist", floor: "oak", rug: "blue-stripe" };
@@ -7604,7 +7613,11 @@ export async function start({ stage, onReady = () => {} }) {
     if (!(wall in WALL_FINISHES) || !(floor in FLOOR_FINISHES) || !(rug in RUG_FINISHES)) return false;
     if (floor !== surfaceFinish.floor) {
       const previous = materials.floor.map;
-      materials.floor.map = FLOOR_FINISHES[floor].make();
+      const finish = FLOOR_FINISHES[floor];
+      materials.floor.map = finish.make();
+      // Each maker already sets its own repeat (oak is width/1.2, 磨石子 is the 1.8 m tile). Do not overwrite it.
+      materials.floor.roughness = finish.roughness ?? 0.88;
+      materials.floor.metalness = finish.metalness ?? 0.01;
       previous?.dispose();
       materials.floor.needsUpdate = true;
     }

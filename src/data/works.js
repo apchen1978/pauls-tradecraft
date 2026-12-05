@@ -811,13 +811,13 @@ export const works = [
     },
     zh: {
       title: "海外客戶開發",
-      desc: "先找到該接觸的海外買家：把公開網路訊號收斂成有來源、可檢視的名單，再談能不能接單。",
+      desc: "名單不是越長越好：每個值得談的買家，都要說得出理由。",
       tag: "客戶開發 · 先找到該接觸的人",
       caseSummary: "不只是替業務找更多名單，而是把公開線索轉成可檢視、可質疑、可決定的潛在客戶短名單。",
     },
     en: {
       title: "Overseas Lead Discovery",
-      desc: "Find the overseas buyers worth reaching first: public-web signals turned into a sourced, inspectable list, before anyone asks whether the order can be taken.",
+      desc: "A longer list isn't a better one: every buyer worth approaching needs a reason.",
       tag: "Lead discovery · reach first",
       caseSummary: "It doesn't just find more leads. It turns public signals into a shortlist people can inspect, challenge, and act on.",
     },
@@ -1269,13 +1269,13 @@ export const works = [
     imageAlt: { zh: "Trade Profit Navigator 商業價值槓桿原型", en: "Trade Profit Navigator value-capture prototype" },
     zh: {
       title: "貿易利潤導航",
-      desc: "把一筆貿易拆成價值鏈與利潤槓桿——在下一個決策之前，先看見值得測試的數字，並算出扣掉運費、資金成本與關稅後還剩多少，以及哪個假設最先打穿。",
+      desc: "利潤不是一個數字：拆開成本，再測最有影響的條件。",
       tag: "價值捕捉 · Economics · Trade",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
       title: "Trade Profit Navigator",
-      desc: "Break a trade into its value chain and profit levers — see the number worth testing before the next decision, what is left after freight, funding cost and duty, and which assumption breaks it first.",
+      desc: "Margin isn't one number: unpack the costs, then test the term that moves it most.",
       tag: "Value capture · Economics · Trade",
       caseSummary: "Not who captures the most value, but where the next credible lever is and what must be risked, proven, or changed to capture it.",
     },
@@ -1350,13 +1350,13 @@ export const works = [
     },
     zh: {
       title: "商務決策工作台",
-      desc: "在承諾之前，把這筆交易的淨貢獻、卡點與未知放到同一張桌——讓承諾建立在算得清的事實上。",
+      desc: "承諾不是憑感覺：先找出這筆交易還缺哪個答案。",
       tag: "商業決策 · 決策支援",
       caseSummary: "不是替人拍板，而是讓承諾前真正需要確認的事實浮現：付款、交易責任、互相矛盾的資訊、尚未確認的事項與下一步。工作台只建議，人做最終決定。",
     },
     en: {
       title: "Commercial Decision Desk",
-      desc: "Before committing, put a deal's net contribution, blockers, and unknowns on one table — so commitment rests on what can actually be verified.",
+      desc: "Commitment needs an answer, not a hunch: surface what this deal still lacks.",
       tag: "Commercial decision · Decision support",
       caseSummary: "It does not decide for people. It makes the facts that matter before commitment visible: payment, trade responsibility, contradictory information, open questions, and the next step. The desk recommends; the human decides.",
     },
@@ -1412,13 +1412,13 @@ export const works = [
     },
     zh: {
       title: "供應商評級台",
-      desc: "先看資格與證據，再比較分數和價格；用區間排名與敏感度找出下一步該補的證據。",
+      desc: "價格只是起點：先過資格、看證據，才決定誰能當主力。",
       tag: "供應商判斷 · 示範 · 成效未驗證",
       caseSummary: "以示範資料對照只看價格與分數的排名，以及先判資格、看證據的決策。建議保留待補證據與由人拍板的邊界。",
     },
     en: {
       title: "Supplier Scorecard",
-      desc: "Check eligibility and evidence before comparing scores and price; use rank ranges and sensitivity to identify the next evidence to gather.",
+      desc: "Price is only a starting point: check eligibility and evidence before naming a primary supplier.",
       tag: "Supplier decision · Demo · Outcomes unverified",
       caseSummary: "Illustrative data contrasts a score-and-price ranking with a decision that checks eligibility and evidence first. Open evidence and the human decision remain visible.",
     },
