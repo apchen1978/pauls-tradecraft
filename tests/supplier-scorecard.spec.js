@@ -37,7 +37,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("html")).toHaveAttribute("lang",lang==="zh"?"zh-Hant":"en");
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator(".contrast-card.naive")).toContainText("C");
-      await expect(page.locator("[data-copy=naiveWinner]")).toHaveText(lang==="zh"?"新廠 · 只看價格排第一":"New factory · #1 on price alone");
+      await expect(page.locator("[data-copy=naiveWinner]")).toHaveText(lang==="zh"?"新廠 · 只看分數排第一":"New factory · #1 on score alone");
       await expect(page.locator(".contrast-card.formal")).toContainText(lang==="zh"?"待補證據":"Evidence pending");
       await expect(page.locator("#contrast-context")).toHaveText(lang==="zh"?"（以價格敏感型為例）":"(Price-sensitive scenario shown)");
       await expect(page.locator("#hero-primary")).toContainText("A");
