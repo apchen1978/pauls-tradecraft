@@ -452,7 +452,7 @@ export const COPY = {
     part2Kicker: "PART 02 · 商品與規則資料庫",
     part2Title: "AI 不靠「硬背」，而是先查這張乾淨的商品表",
     part2Desc:
-      "對小生意來說，最容易出事的就是讓 AI 憑印象報價。只要把 6 款茶的品種、海拔、克數、價格、庫存與 4 條店規整理成結構化資料，改價時只要改這張表，客服就會同步更新。",
+      "要做一套不會亂報價的 AI 客服，事前需要準備好「商品資料庫、商品圖片、常見 FAQ 與商戶規則」——把 6 款茶的品種、海拔、克數、價格、庫存與圖片整理成結構化資料，改價時只要改這張表就會同步更新。這一步也不用全靠人工從零整理，AI Agent 可以直接協助你把舊價目表、過往對話與商品照片整理成乾淨資料，再由負責人核對確認即可。",
     filterAll: "全部 6 款茶",
     filterGift: "送禮主力",
     filterStarter: "入門清香烏龍",
@@ -470,9 +470,9 @@ export const COPY = {
     steps: [
       {
         num: "STEP 01",
-        title: "準備兩份乾淨資料",
-        body: "一份「商品價格表」（Excel、Google Sheets 或 JSON，含品種、規格、價格、庫存、圖片網址），加上一份「客人最常問的 15 題 FAQ」與禁區清單（哪些事不能自動承諾）。",
-        tip: "這一步完全不需要寫程式，由最懂生意的負責人整理最準確。",
+        title: "準備商品資料庫、圖片與 FAQ",
+        body: "正式上線前需要備妥三樣基礎素材：① 結構化「商品資料庫」（Excel、Google Sheets 或 JSON，含品種、規格、價格、庫存）；② 對應的「商品圖片」（實拍圖或統一風格示意圖）；③ 客人最常問的 15 題 FAQ 與禁區規則（哪些事不能自動承諾）。",
+        tip: "這一步不需要自己從零硬扛——可以請 AI Agent 協助把現有的價目表、粉專貼文、LINE 歷史問答整理成乾淨表格與 JSON，甚至協助整理或生成商品圖；負責人只要把關最後的真實價格、庫存與承諾邊界。",
       },
       {
         num: "STEP 02",
@@ -545,7 +545,7 @@ export const COPY = {
     part2Kicker: "PART 02 · PRODUCT & RULE DATABASE",
     part2Title: "AI Shouldn't Memorize Prices—It Should Read This Clean Table",
     part2Desc:
-      "The fastest way an AI chatbot hurts a small business is guessing a price or stock count. Put your 6 teas and 4 store policies in structured data once; update the sheet and every customer reply updates automatically.",
+      "A reliable AI concierge starts with three prepared assets: a structured product database, product photos, and clear store policies. Put your 6 teas, prices, stock, and image paths in one clean table so updates stay in sync—and you don't have to build it from scratch: an AI agent can help turn existing price sheets, past chats, and photos into structured records for the decision-maker to verify.",
     filterAll: "All 6 Teas",
     filterGift: "Gifting Picks",
     filterStarter: "Light Oolongs",
@@ -563,9 +563,9 @@ export const COPY = {
     steps: [
       {
         num: "STEP 01",
-        title: "Prepare Two Clean Files",
-        body: "One structured Product Catalog (Excel, Google Sheets, or JSON with SKU, price, stock, specs, and image URL) plus your Top 15 Customer FAQs and a clear list of off-limits promises.",
-        tip: "Zero coding needed—the person who knows the business best writes the best source data.",
+        title: "Prepare Your Database, Photos & FAQs",
+        body: "Before going live, gather three foundational assets: (1) a structured Product Database (Excel, Google Sheets, or JSON with SKU, specs, price, and stock); (2) matching Product Images (real photos or cohesive catalog visuals); and (3) your Top 15 Customer FAQs plus off-limits promises.",
+        tip: "You don't need to build this manually from zero—an AI agent can help structure your existing price lists, social posts, past customer Q&As, and even assist with catalog visuals, while the decision-maker verifies the real prices, stock, and boundaries.",
       },
       {
         num: "STEP 02",
