@@ -1377,6 +1377,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     "amber-fig": { zh: "夕光裡的無花果", en: "Figs in Amber Light" },
     "alishan-forest-train": { zh: "阿里山・林中列車", en: "Alishan Forest Train" },
     "taipei-xiangshan": { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
+    "alishan-tea-mist": { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
+    "alishan-tea-garden": { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
