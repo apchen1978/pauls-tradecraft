@@ -1185,7 +1185,7 @@ const dict = {
       ctaOnePager: "One-pager",
       worksLabel: "Four commercial works",
       worksSwipe: "Swipe to see more business projects",
-      worksSwipeShort: "Swipe for more",
+      worksSwipeShort: "Swipe",
       worksNote: "Demos use example data; outcomes not verified.",
       moreAiLab: "AI Lab",
       moreGarage: "Garage",
@@ -1820,7 +1820,7 @@ const dict = {
       ],
     },
     aiLab: {
-      kicker: "AI LAB · AI 人工智慧實驗室",
+      kicker: "AI LAB · HUMAN–AI WORKFLOW",
       title: "AI doesn't just answer. It works with you to get things done.",
       lead: "Ten minutes to see how AI moves from chatting to working alongside you, and where the human stands. Told with trade examples; no technical background needed.",
       chapters: ["Which tier of the funnel are you in?", "What is AI actually doing?", "Chatting vs delegating", "In an AI workflow, where does the human stand?", "How I build this site with a team of AI agents"],

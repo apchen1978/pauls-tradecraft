@@ -173,7 +173,10 @@ export default function Nav() {
 
         <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
           <button
-            onClick={toggle}
+            onClick={() => {
+              toggle();
+              setOpen(false);
+            }}
             className="rounded-field border border-bone/30 px-3 py-1.5 text-sm font-semibold text-ondark transition-colors hover:border-gold hover:text-gold"
             aria-label={lang === "zh" ? "切換語言" : "Switch language"}
           >
