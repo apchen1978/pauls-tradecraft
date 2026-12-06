@@ -702,6 +702,28 @@ for i, (num, title, body, accent, bg) in enumerate(areas):
                 area_w, 154, num, title, body, accent=accent, bg=bg,
                 body_size=8.0, title_size=9.1)
 
+# Digital Garage · creative incubator (Paul 2026-12-07): the same idea as the One-Pager block, in the gap between the tiles and the contact panel.
+GARAGE_Y, GARAGE_H = 338, 80
+c.setFillColor(PALE_TEAL)
+c.roundRect(MARGIN, GARAGE_Y, CONTENT_W, GARAGE_H, 5, stroke=0, fill=1)
+c.setFillColor(TEAL)
+c.rect(MARGIN, GARAGE_Y, 4, GARAGE_H, stroke=0, fill=1)
+c.setFont(JHB, 8)
+c.setFillColor(TEAL)
+c.drawString(MARGIN + 16, GARAGE_Y + GARAGE_H - 15, 'DIGITAL GARAGE · 創意孵化器')
+c.setFont(JHB, 10.5)
+c.setFillColor(NAVY)
+c.drawString(MARGIN + 16, GARAGE_Y + GARAGE_H - 31, '想法先有個地方住，再等人來碰一碰。')
+c.setFont(JH, 7.8)
+c.setFillColor(INK)
+y = GARAGE_Y + GARAGE_H - 45
+for ln in wrap('我把還沒定型的商業判斷、現場觀察與一閃而過的念頭，先做成小實驗放進這座車庫。每一個都可能長成更大的主題，只是需要更多朋友一起碰撞，也需要時間慢慢養成。', JH, 7.8, CONTENT_W - 32):
+    c.drawString(MARGIN + 16, y, ln)
+    y -= 11
+c.setFont(JH, 6.9)
+c.setFillColor(MUTED)
+c.drawString(MARGIN + 16, y - 1, 'Ideas need a home, then collisions: unfinished judgments live here as small experiments, waiting for more friends and time.')
+
 # Closing panel creates one clear destination and a confident finish.
 c.setFillColor(NAVY)
 c.roundRect(MARGIN, 211, CONTENT_W, 114, 5, stroke=0, fill=1)
