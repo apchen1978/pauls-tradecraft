@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+// order matters: the spotlight card first, then the four others
+const GAMES = [
+  { key: "wordforge", needle: "wordforge.html" },
+  { key: "jumpverse", needle: "jumpverse.html" },
+  { key: "wastetime", needle: "/wastetime/" },
+  { key: "mg", needle: "mg-desktop-pet-demo" },
+  { key: "lyrics", needle: "ai-lyrics-generator-demo" },
+];
+
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`Gaming World ${lang} ${width}px: one band with the five playable pieces, and a tag to reach it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      const band = page.locator("#gaming-world");
+      await expect(band).toHaveCount(1);
+      await expect(band.locator("h2")).toBeVisible();
+
+      // five links, in this order, each to the right game
+      const links = band.locator("article a[href^='http']");
+      await expect(links).toHaveCount(5);
+      const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+      GAMES.forEach((game, i) => expect(hrefs[i], game.key).toContain(game.needle));
+      await expect(band.locator("article").first()).toContainText("WordForge");
+
+      // the games moved out of the Garage, so each one is shown once
+      for (const game of GAMES) await expect(page.locator(`#garage a[href*="${game.needle}"]`), game.key).toHaveCount(0);
+
+      // it sits right after the Garage
+      expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("garage");
+
+      // the tag in the hero (phone and desktop) and the nav link lead to it
+      const pill = page.locator('section#top a[href="#gaming-world"]');
+      await expect(pill).toHaveCount(1);
+      await expect(pill).toBeVisible();
+      // the tag must sit inside the screen (on English phones the hero used to be wider than the viewport and push it off)
+      const box = await pill.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(await page.locator("section#top h1").evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+      await expect(page.locator('header a[href="#gaming-world"]').first()).toBeAttached();
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    });
+  }
+}

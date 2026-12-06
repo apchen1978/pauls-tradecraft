@@ -61,7 +61,7 @@ export default function Hero() {
         <div className="absolute right-[15%] top-[10%] h-[18rem] w-[18rem] rounded-full bg-amber/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl gap-4 px-4 pb-3 pt-4 md:gap-8 md:px-6 md:pb-12 md:pt-12 lg:gap-9 lg:pb-14 lg:pt-14">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 px-4 pb-3 pt-4 md:gap-8 md:px-6 md:pb-12 md:pt-12 lg:gap-9 lg:pb-14 lg:pt-14">
         <div className="relative z-10 min-w-0 max-w-2xl md:max-w-[54%]">
           <p className="inline-flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan md:text-sm">
             <span aria-hidden className="hero-gem size-2 rounded-full bg-cyan" />
@@ -179,7 +179,8 @@ export default function Hero() {
               on the label row, top right, so it costs no height. */}
           <p className="absolute -top-[3px] right-0 flex items-center gap-1.5 whitespace-nowrap max-[359px]:hidden">
             <a href="#ai-lab" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-cyan rounded-full"><span className="block rounded-full border border-cyan/40 bg-cyan/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-cyan transition-colors group-hover:bg-cyan/25">{h.moreAiLab}</span></a>
-            <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGarage}</span></a>
+            <a href="#garage" onClick={() => openGarageThenScroll()} className="-my-3 inline-block py-3 group max-[399px]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGarage}</span></a>
+            <a href="#gaming-world" className="-my-3 inline-block py-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber rounded-full"><span className="block rounded-full border border-amber/40 bg-amber/15 px-2.5 py-0.5 font-mono text-xs font-semibold leading-snug text-gold transition-colors group-hover:bg-amber/25">{h.moreGames}</span></a>
           </p>
           {/* The swipe hint is a small pill on the first card's corner, so it costs no height (the first screen has a budget);
               the full sentence stays for screen readers. */}

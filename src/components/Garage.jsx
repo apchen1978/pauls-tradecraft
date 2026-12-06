@@ -194,3 +194,33 @@ export default function Garage() {
     </section>
   );
 }
+
+// Creative games, shown as its own band right after the Garage: one spotlight card (WordForge, typing that doubles as English practice),
+// then the other playable pieces. It reuses the Garage card look and the same paper palette (see #gaming-world in index.css).
+export function GamingWorld() {
+  const { lang, t } = useLang();
+  const g = t.gamingWorld;
+  const items = g.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
+  const [lead, ...others] = items;
+  return (
+    <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
+      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
+        <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
+        <h2 id="gaming-world-heading" className="mt-6 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.5rem]">
+          <Headline text={g.headline} mark={g.headlineMark} />
+        </h2>
+        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
+        <div className="mt-10 md:mt-14">
+          <WideCard item={lead} g={g} />
+        </div>
+        <ol className="mt-8 grid gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
+          {others.map((item, index) => (
+            <li key={item.href} className="flex">
+              <Card item={item} g={g} index={index + 1} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
