@@ -28,9 +28,9 @@ export const ROOMS = Object.freeze([
 
 export const LEDGER = Object.freeze({
   // Bytes at desktop 1440 px, after entering the room, default mood.
-  baselineBytes: Object.freeze({ room01: 3048280, room02: 4623920, room03: 2266312, room04: 3838451 }),
+  baselineBytes: Object.freeze({ room01: 3127633, room02: 4623920, room03: 2266312, room04: 3838451 }),
   // Bytes at a 390 x 844 phone window, same rules. Room 02 starts lower than its desktop number because it loads phone-size pictures there.
-  baselineBytesPhone: Object.freeze({ room01: 2978676, room02: 3675532, room03: 2117068, room04: 2650241 }),
+  baselineBytesPhone: Object.freeze({ room01: 3058029, room02: 3675532, room03: 2117068, room04: 2650241 }),
   history: Object.freeze([
     Object.freeze({ date: "2026-11-17", note: "Ledger created from the first measurement (main a63f0af1, after #938)." }),
     Object.freeze({ date: "2026-11-17", note: "Room 02 phone-size pictures (19 smaller copies, about 70 percent of the width, same pictures) plus the striped rug and the night balcony picture fetched only when used: Room 02 phone 4.66 -> 3.44 MB, desktop 4.91 -> 4.55 MB. Phone baselines added for all four rooms (measured, no change to Rooms 01, 03, 04)." }),
@@ -40,5 +40,6 @@ export const LEDGER = Object.freeze({
     Object.freeze({ date: "2026-12-07", note: "Paul decided two baselines. Room 04 desktop: accept the weight of the new paintings (#1252) and raise the baseline to the measured 3838451 bytes (phone stays 2650241). Room 01: the TV wall, door and wall art must appear as fast as possible when the visitor turns, so they stay preloaded (1.8 s after the room is ready, then on idle) rather than loaded only on use. That preload lands inside or outside the 6 s window by chance (desktop 2.52 to 3.05 MB between runs), so the baselines are set to the full measured load: desktop 3048280, phone 2978676 bytes." }),
     Object.freeze({ date: "2026-12-07", note: "Room 02: Paul accepts the current weight (about 1.6 percent over on desktop, 2 percent on a phone, from features added since the phone-picture pass of 2026-11-17). Baselines raised to the measured values, the same in two runs: desktop 4623920, phone 3675532 bytes." }),
     Object.freeze({ date: "2026-12-07", note: "Room 03: the carved Shepherd plaque (#1415: picture 62 KB, bump map 12 KB, script 3 KB) and the terrazzo floor-option script (#1395, 2 KB) joined the first screen. Paul: craft and story come first, weight second. Baselines raised to the measured desktop 2266312, phone 2117068 bytes." }),
+    Object.freeze({ date: "2026-12-07", note: "Room 01: the same plaque (#1415) is on Room 01's first screen too (77 KB). Same decision; baselines raised to the full measured load, desktop 3127633, phone 3058029 bytes." }),
   ]),
 });
