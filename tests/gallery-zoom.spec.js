@@ -92,3 +92,38 @@ test("Gallery zoom: two fingers pinch the picture, and the layer is closed when 
   await page.locator("#viewer").evaluate((dialog) => dialog.close());
   await expect(page.locator("#zoom")).toBeHidden();
 });
+
+test("Gallery zoom: the zoom stops before a painting turns soft (3x at most, less for small files and sharp screens)", async ({ browser }) => {
+  // a big file on a normal screen: reaches the 3x ceiling at most
+  const normal = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await normal.goto("/gallery/?lang=en", { waitUntil: "networkidle" });
+  await normal.locator(".art-button").first().click();
+  await normal.locator("#zoom-open").click();
+  await expect.poll(() => normal.locator("#zoom-image").evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
+  const fit = await width(normal);
+  for (let i = 0; i < 8 && !(await normal.locator("#zoom-in").isDisabled()); i++) await normal.locator("#zoom-in").click();
+  await expect(normal.locator("#zoom-in")).toBeDisabled();
+  const top = await width(normal);
+  expect(top / fit).toBeLessThanOrEqual(3.02);
+  expect(top / fit).toBeGreaterThanOrEqual(1.5);
+  await normal.close();
+
+  // a small file on a phone with a sharp screen (3 device pixels per pixel): stops earlier
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  const phone = await context.newPage();
+  await phone.goto("/gallery/?lang=en", { waitUntil: "networkidle" });
+  const small = await phone.evaluate(async () => {
+    const pieces = (await import("/gallery/pieces.js")).PIECES;
+    const piece = pieces.reduce((least, next) => (next.width < least.width ? next : least));
+    return { id: piece.id, title: piece.title.en, width: piece.width };
+  });
+  await phone.locator(".painting", { has: phone.locator(`[aria-label*="${small.title}"]`) }).locator(".art-button").click();
+  await phone.locator("#zoom-open").click();
+  await expect.poll(() => phone.locator("#zoom-image").evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
+  const smallFit = await width(phone);
+  for (let i = 0; i < 8 && !(await phone.locator("#zoom-in").isDisabled()); i++) await phone.locator("#zoom-in").click();
+  const smallTop = await width(phone);
+  expect(smallTop / smallFit).toBeLessThan(2.2);
+  expect(smallTop / smallFit).toBeGreaterThanOrEqual(1.45);
+  await context.close();
+});

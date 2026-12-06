@@ -105,24 +105,29 @@ $("previous").addEventListener("click", () => showPainting(selected - 1));
 $("next").addEventListener("click", () => showPainting(selected + 1));
 // ---- enlarge: pan and zoom a painting on a full-screen layer
 const ZOOM_MIN = 1;
-const ZOOM_MAX = 4;
 const ZOOM_STEP = 1.5;
+// How far a painting may be stretched past its own pixels before it turns soft: each painting gets the zoom
+// that keeps its picture within this many device pixels per file pixel, never below 1.5x and never above 3x.
+const UPSCALE_BUDGET = 3;
 let zoomLevel = 1;
 let fitWidth = 0;
+let zoomMax = 3;
 function computeFit() {
   const nw = zoomImage.naturalWidth || 1;
   const nh = zoomImage.naturalHeight || 1;
   fitWidth = Math.min(stage.clientWidth / nw, stage.clientHeight / nh) * nw;
+  const density = window.devicePixelRatio || 1;
+  zoomMax = Math.min(3, Math.max(1.5, (UPSCALE_BUDGET * nw) / (fitWidth * density)));
 }
 function syncZoomUi() {
   stage.classList.toggle("is-zoomed", zoomLevel > 1.01);
-  $("zoom-in").disabled = zoomLevel >= ZOOM_MAX - 0.01;
+  $("zoom-in").disabled = zoomLevel >= zoomMax - 0.01;
   $("zoom-out").disabled = zoomLevel <= ZOOM_MIN + 0.01;
   $("zoom-fit").disabled = zoomLevel <= ZOOM_MIN + 0.01;
 }
 // Keeps the point under (focusX, focusY), in stage coordinates, where it is.
 function applyZoom(level, focusX, focusY) {
-  const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, level));
+  const next = Math.min(zoomMax, Math.max(ZOOM_MIN, level));
   const stageBox = stage.getBoundingClientRect();
   const before = zoomImage.getBoundingClientRect();
   const fx = focusX === undefined ? stage.clientWidth / 2 : focusX;
@@ -201,7 +206,7 @@ function endPointer(event) {
   stage.classList.remove("is-dragging");
   if (wasTap) {
     const box = stage.getBoundingClientRect();
-    applyZoom(zoomLevel > 1.01 ? 1 : 2.5, event.clientX - box.left, event.clientY - box.top);
+    applyZoom(zoomLevel > 1.01 ? 1 : Math.min(2.5, zoomMax), event.clientX - box.left, event.clientY - box.top);
   }
 }
 stage.addEventListener("pointerup", endPointer);
