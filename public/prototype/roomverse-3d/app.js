@@ -1133,14 +1133,49 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         const mesh = new THREE.Mesh(geo, mat); mesh.name = name; mesh.position.set(x, y, z);
         mesh.castShadow = false; mesh.receiveShadow = false; leftWallArtGroup.add(mesh); return mesh;
       };
-      const gold = new THREE.MeshStandardMaterial({ color: "#c49a52", metalness: .78, roughness: .28 });
-      const goldEdge = new THREE.MeshStandardMaterial({ color: "#e2c27a", metalness: .82, roughness: .18 });
-      const goldShade = new THREE.MeshStandardMaterial({ color: "#8a6a3c", metalness: .55, roughness: .48 });
-      piece(new THREE.BoxGeometry(paintW + leftFrameMargin, paintH + leftFrameMargin, .018), goldShade, 0, 0, .015, "left-wall-frame-backing");
-      [[paintW + .14, paintH + .14, .04, .038, .034, gold], [paintW + .09, paintH + .09, .026, .025, .061, goldShade], [paintW + .04, paintH + .04, .018, .014, .079, goldEdge]].forEach(([w, h, t, depth, z, mat], layer) => {
+      // Paul 2026-12-07: upgrade the harbor painting's frame from flat metallic gold to a real gallery
+      // dark walnut-mahogany wood frame (grain aligned along each rail + fine bump) with a recessed dark
+      // shadow step and a subtle antique brushed-brass inner fillet, matching the Shepherd plaque below.
+      const frameWoodTex = (vertical, baseHex, darkHex, hiHex) => {
+        const tex = canvasTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = baseHex; ctx.fillRect(0, 0, w, h);
+          for (let k = 0; k < 68; k++) {
+            const p = (k * 37.7) % (vertical ? w : h);
+            const alpha = .12 + ((k * 7919) % 17) / 68;
+            ctx.strokeStyle = k % 5 === 0 ? hiHex : darkHex;
+            ctx.globalAlpha = k % 5 === 0 ? alpha * .45 : alpha;
+            ctx.lineWidth = .8 + (k % 3) * .9;
+            ctx.beginPath();
+            if (vertical) {
+              ctx.moveTo(p, 0);
+              for (let y = 0; y <= h; y += 16) ctx.lineTo(p + Math.sin(y * .045 + k) * 1.9 + Math.sin(y * .018 + k * 2) * 1.4, y);
+            } else {
+              ctx.moveTo(0, p);
+              for (let x = 0; x <= w; x += 16) ctx.lineTo(x, p + Math.sin(x * .045 + k) * 1.9 + Math.sin(x * .018 + k * 2) * 1.4);
+            }
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        });
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(vertical ? 1 : 3, vertical ? 2 : 1);
+        return tex;
+      };
+      const woodH = frameWoodTex(false, "#5c2f21", "#2c120b", "#7a4431");
+      const woodV = frameWoodTex(true, "#5c2f21", "#2c120b", "#7a4431");
+      const deepH = frameWoodTex(false, "#3c1c13", "#1d0c08", "#552b1d");
+      const deepV = frameWoodTex(true, "#3c1c13", "#1d0c08", "#552b1d");
+      const outerH = new THREE.MeshStandardMaterial({ map: woodH, bumpMap: woodH, bumpScale: .0035, color: "#ffffff", roughness: .56, metalness: .04 });
+      const outerV = new THREE.MeshStandardMaterial({ map: woodV, bumpMap: woodV, bumpScale: .0035, color: "#ffffff", roughness: .56, metalness: .04 });
+      const recessH = new THREE.MeshStandardMaterial({ map: deepH, bumpMap: deepH, bumpScale: .0025, color: "#ffffff", roughness: .68, metalness: .02 });
+      const recessV = new THREE.MeshStandardMaterial({ map: deepV, bumpMap: deepV, bumpScale: .0025, color: "#ffffff", roughness: .68, metalness: .02 });
+      const giltFillet = new THREE.MeshStandardMaterial({ color: "#b99555", roughness: .42, metalness: .42, emissive: "#3a2810", emissiveIntensity: .18 });
+      const backingMat = new THREE.MeshStandardMaterial({ color: "#2d150e", roughness: .76, metalness: .02 });
+      piece(new THREE.BoxGeometry(paintW + leftFrameMargin, paintH + leftFrameMargin, .018), backingMat, 0, 0, .015, "left-wall-frame-backing");
+      [[paintW + .14, paintH + .14, .042, .040, .034, outerH, outerV], [paintW + .09, paintH + .09, .026, .026, .061, recessH, recessV], [paintW + .022, paintH + .022, .011, .013, .078, giltFillet, giltFillet]].forEach(([w, h, t, depth, z, matH, matV], layer) => {
         for (const side of [-1, 1]) {
-          piece(new THREE.BoxGeometry(w, t, depth), mat, 0, side * (h - t) / 2, z, `left-wall-frame-${layer}-horizontal`);
-          piece(new THREE.BoxGeometry(t, h - t * 2, depth), mat, side * (w - t) / 2, 0, z, `left-wall-frame-${layer}-vertical`);
+          piece(new THREE.BoxGeometry(w, t, depth), matH, 0, side * (h - t) / 2, z, `left-wall-frame-${layer}-horizontal`);
+          piece(new THREE.BoxGeometry(t, h - t * 2, depth), matV, side * (w - t) / 2, 0, z, `left-wall-frame-${layer}-vertical`);
         }
       });
       leftPaintingMat = new THREE.MeshStandardMaterial({ color: "#c7b896", roughness: 1, emissive: "#ffffff", emissiveIntensity: 0 });
