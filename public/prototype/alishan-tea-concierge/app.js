@@ -84,6 +84,12 @@ function updateStaticCopy() {
   if (jsonPanel && jsonLabel) {
     jsonLabel.textContent = jsonPanel.hidden ? c.jsonToggleClosed : c.jsonToggleOpen;
   }
+
+  const codePanel = document.getElementById("code-panel");
+  const codeLabel = document.getElementById("code-toggle-label");
+  if (codePanel && codeLabel) {
+    codeLabel.textContent = codePanel.hidden ? c.codeToggleClosed : c.codeToggleOpen;
+  }
 }
 
 function renderScenarios() {
@@ -184,8 +190,8 @@ function buildInspectSection(answer, msgId, defaultOpen = false) {
   panel.appendChild(grid);
 
   if (answer.payload) {
-    const pay = el("div", "inspect-payload");
-    pay.appendChild(el("h4", "", c.inspectApiTitle));
+    const pay = el("details", "inspect-payload");
+    pay.appendChild(el("summary", "inspect-payload-summary", c.inspectApiTitle));
     pay.appendChild(el("pre", "", answer.payload));
     panel.appendChild(pay);
   }
@@ -517,6 +523,16 @@ document.addEventListener("DOMContentLoaded", () => {
     jsonPanel.hidden = !opening;
     jsonToggle.setAttribute("aria-expanded", String(opening));
     jsonLabel.textContent = opening ? t().jsonToggleOpen : t().jsonToggleClosed;
+  });
+
+  const codeToggle = document.getElementById("code-toggle");
+  const codePanel = document.getElementById("code-panel");
+  const codeLabel = document.getElementById("code-toggle-label");
+  codeToggle?.addEventListener("click", () => {
+    const opening = codePanel.hidden;
+    codePanel.hidden = !opening;
+    codeToggle.setAttribute("aria-expanded", String(opening));
+    codeLabel.textContent = opening ? t().codeToggleOpen : t().codeToggleClosed;
   });
 
   document.getElementById("copy-json-btn")?.addEventListener("click", (e) => {
