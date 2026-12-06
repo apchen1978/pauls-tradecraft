@@ -28,9 +28,9 @@ export const ROOMS = Object.freeze([
 
 export const LEDGER = Object.freeze({
   // Bytes at desktop 1440 px, after entering the room, default mood.
-  baselineBytes: Object.freeze({ room01: 3048280, room02: 4550656, room03: 2175394, room04: 3838451 }),
+  baselineBytes: Object.freeze({ room01: 3048280, room02: 4623920, room03: 2175394, room04: 3838451 }),
   // Bytes at a 390 x 844 phone window, same rules. Room 02 starts lower than its desktop number because it loads phone-size pictures there.
-  baselineBytesPhone: Object.freeze({ room01: 2978676, room02: 3610426, room03: 2026150, room04: 2650241 }),
+  baselineBytesPhone: Object.freeze({ room01: 2978676, room02: 3675532, room03: 2026150, room04: 2650241 }),
   history: Object.freeze([
     Object.freeze({ date: "2026-11-17", note: "Ledger created from the first measurement (main a63f0af1, after #938)." }),
     Object.freeze({ date: "2026-11-17", note: "Room 02 phone-size pictures (19 smaller copies, about 70 percent of the width, same pictures) plus the striped rug and the night balcony picture fetched only when used: Room 02 phone 4.66 -> 3.44 MB, desktop 4.91 -> 4.55 MB. Phone baselines added for all four rooms (measured, no change to Rooms 01, 03, 04)." }),
@@ -38,5 +38,6 @@ export const LEDGER = Object.freeze({
     Object.freeze({ date: "2026-12-02", note: "Room 03: crop the three used lemon-leaf source patches into one atlas; load Thanksgiving pictures only when chosen; use smaller Golden Gate mist and striped-rug images on phones; skip the cable-car picture superseded by the default art. Desktop 2879754 -> 2175394 bytes; phone 2879754 -> 2026150 bytes in local first-screen measurements." }),
     Object.freeze({ date: "2026-12-04", note: "Room 04 phone: phone-size copies of 11 more pictures (river-evening print, herringbone floor, six wall prints, clock dial, two TV stills; about 70 percent of the width) and the poster page no longer names the phone cover on a desktop. Phone 3245376 -> 2650241 bytes (baselineBytesPhone lowered to the new number). Desktop 3946828 -> 3838451 bytes from the poster change only; still above its baseline (new paintings from #1252): not raised." }),
     Object.freeze({ date: "2026-12-07", note: "Paul decided two baselines. Room 04 desktop: accept the weight of the new paintings (#1252) and raise the baseline to the measured 3838451 bytes (phone stays 2650241). Room 01: the TV wall, door and wall art must appear as fast as possible when the visitor turns, so they stay preloaded (1.8 s after the room is ready, then on idle) rather than loaded only on use. That preload lands inside or outside the 6 s window by chance (desktop 2.52 to 3.05 MB between runs), so the baselines are set to the full measured load: desktop 3048280, phone 2978676 bytes." }),
+    Object.freeze({ date: "2026-12-07", note: "Room 02: Paul accepts the current weight (about 1.6 percent over on desktop, 2 percent on a phone, from features added since the phone-picture pass of 2026-11-17). Baselines raised to the measured values, the same in two runs: desktop 4623920, phone 3675532 bytes." }),
   ]),
 });
