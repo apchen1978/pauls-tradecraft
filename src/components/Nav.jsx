@@ -101,12 +101,12 @@ export default function Nav() {
     { href: "#showcase", label: t.nav.showcase, tier: "featured" },
     { href: "#works", label: t.nav.works, tier: "major" },
     { href: "#ai-lab", label: t.nav.aiLab, tier: "lab" },
+    // Business English sits next to AI Lab (it opens the Well Said practice site).
+    { href: ENGLISH_URL, label: t.nav.english, tier: "english", external: true },
     { href: "#garage", label: t.nav.garage, tier: "garage" },
     { href: "#gaming-world", label: t.nav.games, tier: "garage" },
     { href: "#capabilities", label: t.nav.services, tier: "method" },
     { href: "#trade-notes", label: t.nav.notes, tier: "notes" },
-    // English sits next to the trade part; it opens the Well Said practice site.
-    { href: ENGLISH_URL, label: t.nav.english, tier: "english", external: true },
     { href: "#about", label: t.nav.about, tier: "about" },
   ];
 
