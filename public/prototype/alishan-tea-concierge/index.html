@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="雲霧茶室｜一間阿里山茶行，怎麼做出自己的 AI 客服？前台 5 情境 Demo、茶葉商品與規則資料庫、以及接上 Gemini API 上線三步教學。">
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/">
+  <meta property="og:title" content="雲霧茶室｜阿里山茶行 AI 客服與小生意實作課 · Paul's Tradecraft">
+  <meta property="og:description" content="前台先玩阿里山茶行 AI 客服，掀開看背後商品資料庫與規則，三步看懂如何接上 Gemini API 上線。">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/alishan-tea-concierge/hero.webp">
+  <title>雲霧茶室｜阿里山茶行 AI 客服與小生意實作課 · Paul's Tradecraft</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">跳至主要內容</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" id="back-link" href="/?lang=zh">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>PAUL'S TRADECRAFT</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub" data-copy="backToPortfolio">回到作品集</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">繁中</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="page-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="eyebrow" data-copy="heroEyebrow">雲霧茶室 · 阿里山高山茶示範商戶</span>
+            <span class="sample-pill" data-copy="heroSamplePill">示範情境 · 範例價格 · 零 API 消耗</span>
+          </div>
+          <h1 id="page-title" data-copy="heroTitle">一間阿里山茶行，怎麼做出自己的 AI 客服？</h1>
+          <p class="hero-lead" data-copy="heroLead"></p>
+          <nav class="jump-pills" aria-label="Page sections">
+            <a class="jump-pill primary" href="#demo" data-copy="jumpDemo">① 先玩客服 Demo</a>
+            <a class="jump-pill" href="#catalog" data-copy="jumpDb">② 看茶葉資料庫</a>
+            <a class="jump-pill" href="#api-guide" data-copy="jumpApi">③ 接 Gemini API 上線</a>
+          </nav>
+          <p class="hero-meta" data-copy="heroMeta"></p>
+        </div>
+        <figure class="hero-media">
+          <img
+            src="hero.webp"
+            srcset="hero-800.webp 800w, hero.webp 1400w"
+            sizes="(max-width: 860px) calc(100vw - 32px), 560px"
+            width="1400"
+            height="788"
+            fetchpriority="high"
+            decoding="sync"
+            alt="雲霧茶室窗邊茶席與阿里山霧中茶園"
+          >
+        </figure>
+      </div>
+    </section>
+
+    <!-- Part 1: Frontstage Chat + Under-the-Hood Inspection -->
+    <section id="demo" class="band band-chat" aria-labelledby="part1-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-copy="part1Kicker"></p>
+          <h2 id="part1-title" data-copy="part1Title"></h2>
+          <p class="section-desc" data-copy="part1Desc"></p>
+        </header>
+
+        <div class="chat-shell">
+          <div class="chat-topbar">
+            <div class="chat-identity">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div>
+                <p class="chat-name" data-copy="chatHeaderName"></p>
+                <p class="chat-status" data-copy="chatHeaderStatus"></p>
+              </div>
+            </div>
+            <button type="button" id="chat-reset" class="ghost-btn" data-copy="chatReset">重設對話</button>
+          </div>
+
+          <div class="scenario-bar">
+            <p class="scenario-label" data-copy="chatPromptLabel"></p>
+            <div id="scenario-list" class="scenario-list"></div>
+          </div>
+
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+          <form id="chat-form" class="chat-composer" autocomplete="off">
+            <label class="sr-only" for="chat-input" data-copy="chatInputPlaceholder"></label>
+            <input id="chat-input" class="chat-input" type="text" maxlength="160">
+            <button type="submit" class="send-btn" data-copy="chatSend">送出提問</button>
+          </form>
+
+          <p class="chat-footnote" data-copy="chatModeNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Product & Policy Database -->
+    <section id="catalog" class="band band-catalog" aria-labelledby="part2-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-copy="part2Kicker"></p>
+          <h2 id="part2-title" data-copy="part2Title"></h2>
+          <p class="section-desc" data-copy="part2Desc"></p>
+        </header>
+
+        <div id="catalog-filters" class="filter-bar" role="tablist"></div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+
+        <div class="rules-panel">
+          <h3 class="subhead" data-copy="rulesTitle"></h3>
+          <div id="rules-grid" class="rules-grid"></div>
+        </div>
+
+        <div class="json-drawer-wrap">
+          <button type="button" id="json-toggle" class="drawer-toggle" aria-expanded="false" aria-controls="json-panel">
+            <span id="json-toggle-label"></span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div id="json-panel" class="code-panel" hidden>
+            <div class="code-bar">
+              <span class="code-tag">alishan-tea-catalog.json</span>
+              <button type="button" id="copy-json-btn" class="copy-btn" data-copy="copyJson"></button>
+            </div>
+            <pre id="json-preview" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3: 3-Step Guide to Gemini API Production -->
+    <section id="api-guide" class="band band-guide" aria-labelledby="part3-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-copy="part3Kicker"></p>
+          <h2 id="part3-title" data-copy="part3Title"></h2>
+          <p class="section-desc" data-copy="part3Desc"></p>
+        </header>
+
+        <ol id="steps-grid" class="steps-grid"></ol>
+
+        <div class="arch-card" aria-labelledby="arch-title">
+          <h3 id="arch-title" class="subhead" data-copy="archTitle"></h3>
+          <div id="arch-diagram" class="arch-diagram"></div>
+        </div>
+
+        <div class="code-panel code-panel-open">
+          <div class="code-bar">
+            <div>
+              <p class="code-title" data-copy="codeTitle"></p>
+              <p class="code-desc" data-copy="codeDesc"></p>
+            </div>
+            <button type="button" id="copy-code-btn" class="copy-btn" data-copy="copyCode"></button>
+          </div>
+          <pre id="code-preview" class="code-block"></pre>
+        </div>
+
+        <aside class="cost-note">
+          <h3 data-copy="costNoteTitle"></h3>
+          <p data-copy="costNoteBody"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p data-copy="footerNote"></p>
+      <a id="footer-back-link" href="/?lang=zh" data-copy="footerBack"></a>
+    </div>
+  </footer>
+</body>
+</html>

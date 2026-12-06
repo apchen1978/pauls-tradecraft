@@ -10,6 +10,7 @@ import BuiltWithAi from "./components/BuiltWithAi.jsx";
 import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
+import PracticalWorks from "./components/PracticalWorks.jsx";
 import Showcase from "./components/Showcase.jsx";
 import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
@@ -52,7 +53,8 @@ export default function BelowFold({ onReady }) {
   }, [onReady]);
   return (
     <>
-      {/* Interactive first: Showcase, Selected Works, AI Lab, and the transparent Built With AI model. */}
+      {/* Practical business works sit right above Showcase (ROOMVERSE) without altering the existing order below. */}
+      <PracticalWorks />
       <Showcase />
       <SelectedWorks />
       <AiLabEntry />
