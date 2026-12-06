@@ -10,6 +10,7 @@ import { createSundayWaltz, WALTZ_BARS } from "/music-lounge/sunday-waltz.js?v=1
 import { createRoomSound, CAFE_ALLEY_BARS } from "../cafe/sound.js?v=auto"; // Room 04's records; track 1 is "午後弄堂"
 import { createBayRecord, BAY_BARS } from "./sound.js?v=auto"; // Room 03's own piece "灣區晴日", played first
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "../taiwan-terrazzo.js?v=1";
+import { buildShepherdPlaque } from "../shepherd-plaque.js?v=1";
 
 export const ROOM_TITLE = "Room 03｜Bay Area Kitchen";
 const ROOM = Object.freeze({ width: 6, depth: 4.8, height: 2.7 });
@@ -7710,6 +7711,24 @@ export async function start({ stage, onReady = () => {} }) {
   credenza = buildRightWallCredenza(scene, materials);
   const credenzaDecor = buildRoom03CredenzaDecor(scene);
   const recordPlayer = buildRoom03RecordPlayer(scene);
+  // Paul 2026-12-07: desktop carved wooden plaque ("The Lord is my Shepherd") on the credenza front strip
+  // beside the record-player corner, angled toward the room and record view with clear margin from the plates and cup.
+  const shepherdPlaque = buildShepherdPlaque({
+    THREE,
+    mergeGeometries,
+    scene,
+    renderer,
+    x: 2.58,
+    topY: 0.815,
+    z: -0.11,
+    yaw: -Math.PI / 2 + 0.56,
+    width: 0.275,
+    height: 0.123,
+    namePrefix: "room03-shepherd-plaque",
+    texBase: "../tex",
+    category: "credenza",
+    onReady: () => render(),
+  });
   const outlets = buildRoom03Outlets(scene); // a counter GFCI and the floor lamp's outlet with its cord (Paul, 2026-11-19)
   syncRecordMotion = () => recordPlayer.setPlaying(recordSide >= 0, render);
   // Paul 2026-11-18, a desktop-only easter egg: the mist-blue "Shanghai Slowly Cafe" cup by the record player is a way to Room 04. With a mouse (fine pointer that can hover),
@@ -9233,6 +9252,7 @@ export async function start({ stage, onReady = () => {} }) {
     setArtwork: (frameKey, optionKey, onDone) => wallArt.setArtwork(frameKey, optionKey, (result) => { render(); onDone?.(result); }),
     artOptions: () => Object.fromEntries(Object.entries(wallArt.artOptions).map(([frame, options]) => [frame, Object.keys(options)])),
     setRecordView, recordViewInfo: () => recordSaved ? { target: [...RECORD_VIEW.target], position: [...RECORD_VIEW.position], distance: camera.position.distanceTo(controls.target), fov: camera.fov } : null,
+    shepherdPlaqueInfo: () => shepherdPlaque.info(),
     setNookView, nookViewInfo: () => nookSaved ? { target: [...NOOK_VIEW.target], position: [...NOOK_VIEW.position], azimuthHalfRange: NOOK_VIEW.azimuthHalfRange, minDistance: NOOK_VIEW.minDistance } : null,
     nookAnimating: () => Boolean(nookTween), nookTvCutHidden, nookHotspotInfo, sinkStation: () => (sinkStationInfoRef ? sinkStationInfoRef() : null),
 
