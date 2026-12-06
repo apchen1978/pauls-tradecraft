@@ -14,7 +14,7 @@ import Showcase from "./components/Showcase.jsx";
 import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
 import FlowLine from "./components/FlowLine.jsx";
-import Garage, { GamingWorld } from "./components/Garage.jsx";
+import Garage, { GamingWorld, EverydayWorkshop } from "./components/Garage.jsx";
 import Capabilities from "./components/Capabilities.jsx";
 import CommercialOutcomes from "./components/CommercialOutcomes.jsx";
 import Library from "./components/Library.jsx";
@@ -79,6 +79,7 @@ export default function BelowFold({ onReady }) {
       <FlowLine />
       <Garage />
       <GamingWorld />
+      <EverydayWorkshop />
       <FlowLine />
       <Capabilities />
       <FoldDrawer

@@ -105,6 +105,7 @@ export default function Nav() {
     { href: ENGLISH_URL, label: t.nav.english, tier: "english", external: true },
     { href: "#garage", label: t.nav.garage, tier: "garage" },
     { href: "#gaming-world", label: t.nav.games, tier: "garage" },
+    { href: "#everyday-workshop", label: t.nav.workshop, tier: "garage" },
     { href: "#capabilities", label: t.nav.services, tier: "method" },
     { href: "#trade-notes", label: t.nav.notes, tier: "notes" },
     { href: "#about", label: t.nav.about, tier: "about" },
@@ -113,15 +114,15 @@ export default function Nav() {
   // Decluttered executive nav: top 2 destinations keep subtle Cyan/Amber glass pills;
   // secondary destinations use clean borderless links with hover glass reveal.
   const TIER_DESKTOP = {
-    featured: "rounded-full border border-amber/45 bg-amber/12 px-2.5 py-1.5 font-semibold text-gold decoration-transparent transition-all hover:bg-amber/22 hover:border-gold focus-visible:brightness-110",
-    major: "rounded-full border border-cyan/45 bg-cyan/12 px-2.5 py-1.5 font-semibold text-cyan decoration-transparent transition-all hover:bg-cyan/22 hover:border-cyan focus-visible:brightness-110",
-    lab: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    garage: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    method: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    notes: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    about: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    english: "rounded-full border border-transparent px-2 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
-    selected: "rounded-full border border-transparent px-2 py-1.5 font-medium text-bone decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-gold",
+    featured: "rounded-full border border-amber/45 bg-amber/12 px-1.5 py-1.5 font-semibold text-gold decoration-transparent transition-all hover:bg-amber/22 hover:border-gold focus-visible:brightness-110",
+    major: "rounded-full border border-cyan/45 bg-cyan/12 px-1.5 py-1.5 font-semibold text-cyan decoration-transparent transition-all hover:bg-cyan/22 hover:border-cyan focus-visible:brightness-110",
+    lab: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    garage: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    method: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    notes: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    about: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    english: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-ondark decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-bone",
+    selected: "rounded-full border border-transparent px-1.5 py-1.5 font-medium text-bone decoration-transparent transition-all hover:border-white/15 hover:bg-white/[0.06] hover:text-gold",
   };
   const TIER_MENU = {
     featured: "border border-amber/50 bg-amber/15 font-semibold text-gold hover:bg-amber/25",
@@ -144,10 +145,10 @@ export default function Nav() {
       <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 md:h-[76px] md:px-6">
         <a href="#top" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap" onClick={() => setOpen(false)}>
           <span className="text-lg font-semibold tracking-[-0.02em] text-bone">{t.brand}</span>
-          <span className="hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline xl:hidden">{t.brandNote}</span>
+          <span className={`hidden border-l border-bone/25 pl-2 text-xs font-medium text-ondark-meta sm:inline xl:hidden`}>{t.brandNote}</span>
         </a>
 
-        <div className="hidden items-center gap-1 text-[13px] font-medium text-ondark xl:flex">
+        <div className={`hidden items-center gap-0 text-[12px] font-medium text-ondark 2xl:gap-1 2xl:text-[13px] xl:flex`}>
           {links.map((l) => {
             const isActive = Boolean(activeId && !l.external && l.href.endsWith(`#${activeId}`));
             const activeClass = isActive
@@ -187,7 +188,7 @@ export default function Nav() {
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="rounded-field border border-bone/30 p-2 text-ondark transition-colors hover:border-gold hover:text-gold xl:hidden"
+            className={`rounded-field border border-bone/30 p-2 text-ondark transition-colors hover:border-gold hover:text-gold xl:hidden`}
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={open}
           >
@@ -197,7 +198,7 @@ export default function Nav() {
       </nav>
 
       {open && (
-        <div className="border-t border-bone/15 bg-pine px-4 py-4 xl:hidden">
+        <div className={`border-t border-bone/15 bg-pine px-4 py-4 xl:hidden`}>
           <div className="flex flex-col gap-1">
             {links.map((l) => (
               <a

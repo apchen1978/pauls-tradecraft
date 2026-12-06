@@ -4,7 +4,7 @@ const dict = {
   zh: {
     brand: "Paul's Tradecraft",
     brandNote: "作品集總覽",
-    nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意孵化", games: "創意遊戲", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
+    nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       credentials: [
         { value: "15 年＋", label: "帶產品打進海外市場" },
@@ -58,6 +58,7 @@ const dict = {
       moreAiLab: "人工智慧實驗室",
       moreGarage: "創意孵化",
       moreGames: "創意遊戲",
+      moreWorkshop: "日常工坊",
       moreEnglish: "商務英文",
       imgCaption: "Pilot 追蹤器 · 實際畫面",
       featuredKicker: "Featured business proof",
@@ -710,6 +711,36 @@ const dict = {
       adoptRun: "看一次真實的多 agent 流水線",
       adoptAlt: "一盞光慢慢連成一條由六個節點串起的鏈，右邊是一圈人，底下一層層累積的是公司的記憶。",
     },
+    everydayWorkshop: {
+      eyebrow: "日常工坊 · Everyday Workshop",
+      headline: "幾分鐘就用得上的日常小工具。",
+      headlineMark: "日常小工具",
+      intro: "不用註冊、不用安裝，打開就是答案。每一個，都是生活裡的一個小問題，做成一眼就看懂的小工具。",
+      ask: "想自己做一個？來問我。",
+      askLink: "聊聊怎麼做",
+      latestMark: "最新",
+      featuredMark: "精選",
+      items: [
+        {
+          title: "下課前做得完嗎？",
+          tag: "日常小工具 · 時間",
+          spark: "剩下的時間，放得下哪些事？",
+          note: "填你還剩幾分鐘、要做哪些事，一條時間尺告訴你哪些做得完；改一個數字，答案立刻重算。",
+          cta: "試試看",
+          boundary: "只算你填的時間，是你自己的估計，不存任何資料。",
+          href: "/prototype/time-fit/",
+        },
+        {
+          title: "用幾次才回本？",
+          tag: "日常小工具 · 金錢",
+          spark: "買之前，先算它值不值得。",
+          note: "填價錢和每次省下多少，拖一拖就看到用幾次回本；小圓點一個個填滿。",
+          cta: "算算看",
+          boundary: "只算錢，不含耐用度與喜好；不是投資或消費建議，也不存任何資料。",
+          href: "/prototype/payback/",
+        },
+      ],
+    },
     gamingWorld: {
       eyebrow: "創意遊戲 · Gaming World",
       headline: "認真玩，也順便學點東西。",
@@ -1105,7 +1136,7 @@ const dict = {
   en: {
     brand: "Paul's Tradecraft",
     brandNote: "Portfolio",
-    nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage", games: "Games", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
+    nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       credentials: [
         { value: "15+ years", label: "Taking products into overseas markets" },
@@ -1159,6 +1190,7 @@ const dict = {
       moreAiLab: "AI Lab",
       moreGarage: "Garage",
       moreGames: "Games",
+      moreWorkshop: "Workshop",
       moreEnglish: "Business English",
       imgCaption: "Pilot tracker · live view",
       featuredKicker: "Featured business proof",
@@ -1809,6 +1841,36 @@ const dict = {
       adoptCta: "Step into Part III",
       adoptRun: "See a real multi-agent run",
       adoptAlt: "One light joins into a chain of six nodes, opens into a ring of people on the right, and underneath, layers of memory build up.",
+    },
+    everydayWorkshop: {
+      eyebrow: "Everyday Workshop",
+      headline: "Small everyday tools that work in minutes.",
+      headlineMark: "Small everyday tools",
+      intro: "No sign-up, nothing to install: open it and the answer is there. Each one is a small question from daily life, turned into a tool you understand at a glance.",
+      ask: "Want to build one yourself? Ask me.",
+      askLink: "Let's talk about how",
+      latestMark: "Latest",
+      featuredMark: "Featured",
+      items: [
+        {
+          title: "Will it all fit before class ends?",
+          tag: "Everyday tool · time",
+          spark: "With the time you have left, what fits?",
+          note: "Enter the minutes left and what you need to do. A time ruler shows what fits; change one number and the answer redraws at once.",
+          cta: "Try it",
+          boundary: "It only adds up the time you type, your own estimate; nothing is saved. Chinese only for now.",
+          href: "/prototype/time-fit/",
+        },
+        {
+          title: "How many uses until it pays back?",
+          tag: "Everyday tool · money",
+          spark: "Before you buy, work out if it is worth it.",
+          note: "Enter the price and what each use saves; drag to see how many uses pay it back, with dots filling one by one.",
+          cta: "Work it out",
+          boundary: "Only arithmetic on money, not durability or taste; not investment or buying advice; nothing is saved. Chinese only for now.",
+          href: "/prototype/payback/",
+        },
+      ],
     },
     gamingWorld: {
       eyebrow: "Creative games · Gaming World",
