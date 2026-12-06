@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // The small tags on the hero label row (AI Lab, Business English, Garage, Games) sit to the right of the
 // "Four commercial works" label. They must never run into the label, never leave the screen, and the ones
 // that cannot fit on a narrow phone must be hidden (they stay reachable from the menu).
-const WIDTHS = [360, 390, 430, 600, 640, 1024, 1440];
+const WIDTHS = [360, 390, 412, 430, 440, 480, 600, 640, 1024, 1440];
 
 for (const lang of ["zh", "en"]) {
   for (const width of WIDTHS) {
