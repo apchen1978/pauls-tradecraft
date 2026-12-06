@@ -8,13 +8,13 @@ const dict = {
     hero: {
       credentials: [
         { value: "15 年＋", label: "帶產品打進海外市場" },
-        { value: "會計底子", label: "先算清楚，再談承諾" },
+        { value: "政大會計 NCCU", label: "先算清楚，再談承諾" },
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
       kicker: "Paul × AI 協作實戰作品集",
       headline: "從產品到買家，走向第一張海外訂單",
       sub: "國際商業與會計風控的判斷，和 AI 一起做成可體驗、可驗證的工具與空間。",
-      credentialsLine: "15 年國際業務 · NCCU 會計",
+      credentialsLine: "15 年國際業務 · 政大會計 NCCU",
       background: "背景：15 年國際業務，含中國大陸通路與團隊管理。貿易經驗加上 AI 原生的做法，把找買家、算利潤、談成訂單的判斷，做成能試玩的工具。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
@@ -372,7 +372,7 @@ const dict = {
     about: {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
-      intro: "政大會計系畢業，十五年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
+      intro: "政大會計系（NCCU）畢業，十五年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
       narrative: [
         "二十多年來，我始終站在真實的商業現場。",
         "曾把歐美、日本與俄羅斯品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與大型工程專案。",
@@ -387,7 +387,7 @@ const dict = {
       },
       stats: [
         { value: "15 年+", label: "跨國業務與團隊管理" },
-        { value: "NCCU", label: "會計與財務風控底子" },
+        { value: "NCCU", label: "政大會計與財務風控底子" },
         { value: "AI 協作", label: "商業系統 × 3D 全端實作" },
       ],
       playbookCta: "跨區業務中心營運框架（0→1 與採購）",
@@ -1088,7 +1088,7 @@ const dict = {
     hero: {
       credentials: [
         { value: "15+ years", label: "Taking products into overseas markets" },
-        { value: "Accounting roots", label: "Numbers first, then commitments" },
+        { value: "NCCU Accounting", label: "Numbers first, then commitments" },
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
       kicker: "Human–AI delivery portfolio",
