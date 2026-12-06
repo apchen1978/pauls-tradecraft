@@ -53,12 +53,9 @@ export default function BelowFold({ onReady }) {
   }, [onReady]);
   return (
     <>
-      {/* Practical business works sit right above Showcase (ROOMVERSE) without altering the existing order below. */}
+      {/* Order (task card P1-3, move only): business body first, then AI Lab, then the immersive Showcase and selected works. */}
       <CollaborationStrip />
       <PracticalWorks />
-      <Showcase />
-      <SelectedWorks />
-      <AiLabEntry />
       <TryIt />
       <ThreeQuestions />
       <OneDeal />
@@ -78,6 +75,9 @@ export default function BelowFold({ onReady }) {
         <DecisionMoment />
         <SemanticaCaseStudy />
       </FoldDrawer>
+      <AiLabEntry />
+      <Showcase />
+      <SelectedWorks />
       <FlowLine />
       <Garage />
       <GamingWorld />
