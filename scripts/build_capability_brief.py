@@ -43,6 +43,12 @@ GRID = 8
 def snap(y):
     return float(int(y) // GRID * GRID)
 
+
+def snap_text(y):
+    # Text baselines: half-point rounding keeps every line at its own leading. Flooring each line to the 8 pt grid made
+    # lines inside one paragraph jump between 8 and 16 pt apart (Paul 2026-12-07: uneven line spacing in the tiles).
+    return round(y * 2) / 2
+
 JH = 'JH'
 JHB = 'JHB'
 LATIN = 'Latin'
@@ -57,6 +63,8 @@ os.makedirs(OUT, exist_ok=True)
 PDF = os.path.join(OUT, 'PaulTradecraft-Capability-Brief.pdf')
 
 import re
+CLOSING = set('，。、；：！？）」』〉》,.;:!?)')  # hangs at the end of a line instead of starting the next
+OPENING = set('（「『〈《(')    # moves to the next line instead of ending this one
 _TOKEN = re.compile(r'\s+|[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*|[^\s]')
 
 def wrap(text, font, size, max_w):
@@ -67,9 +75,13 @@ def wrap(text, font, size, max_w):
             pending_space = bool(cur)
             continue
         t = cur + (' ' if pending_space and cur else '') + tok
-        if cur and pdfmetrics.stringWidth(t, font, size) > max_w:
-            lines.append(cur)
-            cur = tok
+        if cur and pdfmetrics.stringWidth(t, font, size) > max_w and tok not in CLOSING:
+            if cur[-1] in OPENING and len(cur) > 1:
+                lines.append(cur[:-1])
+                cur = cur[-1] + tok
+            else:
+                lines.append(cur)
+                cur = tok
         else:
             cur = t
         pending_space = False
@@ -87,7 +99,7 @@ def para(c, x, y, text, font, size, color, max_w, leading=None):
     for ln in wrap(text, font, size, max_w):
         c.setFont(font, size)
         c.setFillColor(color)
-        c.drawString(x, snap(y), ln)
+        c.drawString(x, snap_text(y), ln)
         y -= leading
     return y
 
@@ -138,17 +150,17 @@ def light_card(c, x, y_top, w, title, body, min_h=64, body_size=9.5, title_size=
     if tag:
         c.setFont(JH, 7)
         c.setFillColor(tag_color)
-        c.drawString(x + pad, snap(ty), tag)
+        c.drawString(x + pad, snap_text(ty), tag)
         ty -= 14
     ty -= 2
     c.setFont(JHB, title_size)
     c.setFillColor(title_color)
-    c.drawString(x + pad, snap(ty), title)
+    c.drawString(x + pad, snap_text(ty), title)
     ty -= 16
     c.setFont(JH, body_size)
     c.setFillColor(body_color)
     for ln in lines:
-        c.drawString(x + pad, snap(ty), ln)
+        c.drawString(x + pad, snap_text(ty), ln)
         ty -= body_size * 1.62
     return y_bottom
 
@@ -169,16 +181,16 @@ def dark_card(c, x, y_top, w, title, body, min_h=64, body_size=9.5, title_size=1
     if tag:
         c.setFont(JH, 7)
         c.setFillColor(tag_color)
-        c.drawString(x + pad, snap(ty), tag)
+        c.drawString(x + pad, snap_text(ty), tag)
         ty -= 11
     c.setFont(JHB, title_size)
     c.setFillColor(WHITE)
-    c.drawString(x + pad, snap(ty), title)
+    c.drawString(x + pad, snap_text(ty), title)
     ty -= 15
     c.setFont(JH, body_size)
     c.setFillColor(body_color)
     for ln in lines:
-        c.drawString(x + pad, snap(ty), ln)
+        c.drawString(x + pad, snap_text(ty), ln)
         ty -= body_size * 1.62
     return y_bottom
 
@@ -198,7 +210,7 @@ def stat_card_light(c, x, y_top, w, h, big, label, big_color=NAVY):
 def status_line(c, x, y, text, color=GOLD):
     c.setFont(JHB, 7.3)
     c.setFillColor(color)
-    c.drawString(x, snap(y), text)
+    c.drawString(x, snap_text(y), text)
 
 def draw_pill(c, x, y, text, fill, ink, font_size=7.2, pad_x=9, pad_y=5):
     c.setFont(JHB, font_size)
@@ -229,7 +241,7 @@ def number_tile(c, x, y_top, w, h, number, title, body, accent=GOLD,
     for line in title_lines:
         c.setFont(JHB, title_size)
         c.setFillColor(NAVY)
-        c.drawString(x + 15, snap(title_y), line)
+        c.drawString(x + 15, snap_text(title_y), line)
         title_y -= title_size * 1.25
     body_y = title_y - 3
     para(c, x + 15, body_y, body, JH, body_size, INK, w - 30,
@@ -276,13 +288,13 @@ def evidence_row(c, y_top, number, title, body, accent, bg):
     for line in title_lines:
         c.setFont(JHB, title_size)
         c.setFillColor(NAVY)
-        c.drawString(text_x, snap(y), line)
+        c.drawString(text_x, snap_text(y), line)
         y -= title_leading
     y -= 3
     for line in body_lines:
         c.setFont(JH, body_size)
         c.setFillColor(INK)
-        c.drawString(text_x, snap(y), line)
+        c.drawString(text_x, snap_text(y), line)
         y -= body_leading
     if y < bottom + 6:
         raise ValueError(f"Evidence row {number} copy exceeds its panel by {bottom + 6 - y:.1f}pt")
@@ -304,21 +316,21 @@ def compact_topic_card(c, x, y_top, w, h, number, title_zh, title_en, body, acce
     for line in title_lines:
         c.setFont(JHB, 9.2)
         c.setFillColor(NAVY)
-        c.drawString(x + 34, snap(title_y), line)
+        c.drawString(x + 34, snap_text(title_y), line)
         title_y -= 11.0
     en_lines = wrap(title_en, JH, 7.4, w - pad * 2)
     en_y = title_y - 1
     for line in en_lines:
         c.setFont(JH, 7.4)
         c.setFillColor(MUTED)
-        c.drawString(x + pad, snap(en_y), line)
+        c.drawString(x + pad, snap_text(en_y), line)
         en_y -= 9.0
     body_lines = wrap(body, JH, 8.2, w - pad * 2)
     body_y = en_y - 8
     for line in body_lines:
         c.setFont(JH, 8.2)
         c.setFillColor(INK)
-        c.drawString(x + pad, snap(body_y), line)
+        c.drawString(x + pad, snap_text(body_y), line)
         body_y -= 10.3
     if body_y < bottom + 5:
         raise ValueError(f"AI Lab topic {number} copy exceeds its panel by {bottom + 5 - body_y:.1f}pt")
@@ -338,14 +350,14 @@ def example_card(c, x, y_top, w, h, title, body, english, accent, bg):
     for line in body_lines:
         c.setFont(JH, 8.0)
         c.setFillColor(INK)
-        c.drawString(x + pad, snap(y), line)
+        c.drawString(x + pad, snap_text(y), line)
         y -= 9.5
     en_lines = wrap(english, JH, 7.2, w - pad * 2)
     y -= 10
     for line in en_lines:
         c.setFont(JH, 7.2)
         c.setFillColor(MUTED)
-        c.drawString(x + pad, snap(y), line)
+        c.drawString(x + pad, snap_text(y), line)
         y -= 8.6
     if y < bottom + 4:
         raise ValueError(f"Example '{title}' copy exceeds its panel by {bottom + 4 - y:.1f}pt")
@@ -380,30 +392,30 @@ y = PAGE_H - 148
 c.setFillColor(WHITE)
 for ln in ['把 15 年國際業務總監的判斷，', '轉化為人和 AI 一起用的工具。']:
     c.setFont(JHB, 25)
-    c.drawString(MARGIN, snap(y), ln)
+    c.drawString(MARGIN, snap_text(y), ln)
     y -= 38
 y -= 7
 c.setFillColor(HexColor('#D9E1E9'))
 for ln in wrap('I turn 15 years of international sales judgment into tools that people and AI can run together.', JH, 10.2, 430):
     c.setFont(JH, 10.2)
-    c.drawString(MARGIN, snap(y), ln)
+    c.drawString(MARGIN, snap_text(y), ln)
     y -= 14
 y -= 8
 c.setFont(JHB, 11.2)
 c.setFillColor(GOLD)
 for ln in wrap('Paul × AI 協作作品集 · 判斷在人，執行有節奏。', JHB, 11.2, 430):
-    c.drawString(MARGIN, snap(y), ln)
+    c.drawString(MARGIN, snap_text(y), ln)
     y -= 17
 c.setFont(JH, 8.7)
 c.setFillColor(HexColor('#C2CEDB'))
 for ln in wrap('Human–AI collaborative work · Judgment stays human; execution has a rhythm.', JH, 8.7, 430):
-    c.drawString(MARGIN, snap(y), ln)
+    c.drawString(MARGIN, snap_text(y), ln)
     y -= 12
 y -= 6
 c.setFont(JH, 9.2)
 c.setFillColor(HexColor('#C2CEDB'))
 for ln in wrap('15 年國際業務總監，含中國大陸通路與團隊管理  |  TOEIC 955', JH, 9.2, 430):
-    c.drawString(MARGIN, snap(y), ln)
+    c.drawString(MARGIN, snap_text(y), ln)
     y -= 15
 
 # Three capability marks provide an energetic but restrained cover spine.
