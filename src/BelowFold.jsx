@@ -6,7 +6,7 @@ import DecisionMoment from "./components/DecisionMoment.jsx";
 import ThreeQuestions from "./components/ThreeQuestions.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
-import BuiltWithAi from "./components/BuiltWithAi.jsx";
+import CollaborationStrip from "./components/CollaborationStrip.jsx";
 import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
@@ -54,11 +54,11 @@ export default function BelowFold({ onReady }) {
   return (
     <>
       {/* Practical business works sit right above Showcase (ROOMVERSE) without altering the existing order below. */}
+      <CollaborationStrip />
       <PracticalWorks />
       <Showcase />
       <SelectedWorks />
       <AiLabEntry />
-      <BuiltWithAi />
       <TryIt />
       <ThreeQuestions />
       <OneDeal />

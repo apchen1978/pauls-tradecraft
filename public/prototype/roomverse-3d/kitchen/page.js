@@ -220,6 +220,7 @@ function renderCopy() {
   updateRandomLookStatus();
   renderSwaps();
   document.querySelector('#stage canvas')?.setAttribute('aria-label', copy.canvasLabel);
+  { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } 
   for (const id of ["portfolioHome", "immersivePortfolioHome"]) {
     const link = $(id);
     link.textContent = copy.portfolioHome;
