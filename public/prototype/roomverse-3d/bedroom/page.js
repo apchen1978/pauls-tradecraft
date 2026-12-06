@@ -118,7 +118,7 @@ function text() {
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   document.title = lang === "zh" ? "ROOMVERSE 3D｜空間幻境 · Room 02 Brooklyn Studio" : "ROOMVERSE 3D · Room 02 Brooklyn Studio";
-  $("note").textContent = c.note; $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint; $("portfolioHome").textContent = c.portfolioHome; $("portfolioHome").href = `/?lang=${lang}`; $("portfolioHome").setAttribute("aria-label", c.portfolioHomeLabel); $("home").textContent = c.home; $("home").href = `../?lang=${lang}`; $("lang").textContent = c.lang;
+  $("note").textContent = c.note; $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint; { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } $("portfolioHome").textContent = c.portfolioHome; $("portfolioHome").href = `/?lang=${lang}`; $("portfolioHome").setAttribute("aria-label", c.portfolioHomeLabel); $("home").textContent = c.home; $("home").href = `../?lang=${lang}`; $("lang").textContent = c.lang;
   $("travelDoorBtn").textContent = TRAVEL_COPY[lang].button;
   document.querySelectorAll("[data-travel-door-action]").forEach((button) => { button.textContent = TRAVEL_COPY[lang].bubble; });
   $("immersiveEnter").textContent = c.fullScreen; $("immersiveExit").textContent = c.exitFullScreen; $("immersiveDoor").textContent = c.portal;
