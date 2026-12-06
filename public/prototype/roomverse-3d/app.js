@@ -626,6 +626,83 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const shelfDecor = new THREE.Group(); shelfDecor.name = "tv-inset-shelf-decor"; scene.add(shelfDecor);
   let shelfDecorReady = false, shelfArtFile = null, consoleArtTexture = null;
   const pictureFile = (texture) => texture?.image?.src?.split("?")[0].split("/").pop() ?? texture?.userData?.file ?? null; // the rain view is redrawn on a canvas, which has no src
+  // Two original jars, relocated from the left sideboard to the front-right TV-console strip.
+  // Keep the original geometry and painted labels; raycast the actual console top for seating.
+  const relocatedVitamins = (() => {
+    const consoleTop = tvWall.getObjectByName("tv-console");
+    const ray = new THREE.Raycaster();
+    const consoleTopAt = (x, z) => {
+      consoleTop.updateMatrixWorld(true);
+      ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0));
+      const y = ray.intersectObject(consoleTop, false)[0]?.point.y;
+      if (y == null) throw new Error("TV console top unavailable for vitamin jar");
+      return y;
+    };
+    const TV_EYE = { x: 0, z: 0 }, LABEL_FRONT = .75 * Math.PI, faceView = (x, z) => Math.atan2(TV_EYE.x - x, TV_EYE.z - z) - LABEL_FRONT;
+    const bottleAt = { x: .22, z: 2.23 }; bottleAt.yaw = faceView(bottleAt.x, bottleAt.z);
+    const bottleY = consoleTopAt(bottleAt.x, bottleAt.z) - .001;
+    const bottleParts = [];
+    // The front label reads "roomverse 3d😋" (our own name, Paul; no brand or logo). If the emoji font draws nothing in colour, a small drawn smiley stands in.
+    const labelTex = canvasTex(512, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#f7f6f1"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#b5382e"; ctx.fillRect(0, 0, w, 20); ctx.fillRect(0, h - 22, w, 22);
+      const cx = w * .375, text = "roomverse 3d";
+      ctx.font = "bold 25px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      const tw = Math.min(ctx.measureText(text).width, 132), face = 24, x0 = cx - (tw + 6 + face) / 2, y = h / 2 - 2;
+      ctx.fillStyle = "#9a2f28"; ctx.fillText(text, x0, y, 132);
+      const fx = x0 + tw + 6 + face / 2;
+      const probe = document.createElement("canvas"); probe.width = probe.height = 24; const p2 = probe.getContext("2d");
+      p2.font = "20px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"; p2.textBaseline = "middle"; p2.fillText("😋", 1, 12);
+      const px = p2.getImageData(0, 0, 24, 24).data; let colour = false;
+      for (let k = 0; k < px.length; k += 4) if (px[k + 3] > 100 && Math.abs(px[k] - px[k + 2]) > 60) { colour = true; break; }
+      if (colour) { ctx.font = `${face}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`; ctx.textAlign = "center"; ctx.fillText("😋", fx, y + 1); }
+      else { // a simple yum face: yellow disc, two happy closed eyes, a smile and a little tongue
+        ctx.fillStyle = "#f6c430"; ctx.beginPath(); ctx.arc(fx, y, face / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#5a3a12"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        for (const ex of [-4.5, 4.5]) { ctx.beginPath(); ctx.arc(fx + ex, y - 2, 2.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(fx, y + 2, 6, Math.PI * .15, Math.PI * .85); ctx.stroke();
+        ctx.fillStyle = "#e0475a"; ctx.beginPath(); ctx.ellipse(fx + 2.5, y + 8, 2.6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(60,40,40,.3)"; ctx.fillRect(cx - 50, h - 36, 100, 3);
+    });
+    {
+      // Body: flat base, 27.5 mm radius wall with a soft heel, rounded shoulder into a 22 mm neck. v runs with height so the label maps flat.
+      const prof = [[0, 0], [.024, 0], [.0272, .003], [.0275, .008], [.0275, .0119], [.0275, .012], ...[.016, .020, .024, .028, .032, .036, .040, .044, .048, .052, .056, .060, .064].map((y) => [.0275, y]), [.0275, .068], [.0275, .0681], [.0275, .070], [.0268, .076], [.0245, .080], [.0225, .082], [.0222, .086], [0, .086]];
+      const body = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 40);
+      const pos = body.attributes.position, uv = body.attributes.uv;
+      for (let k = 0; k < pos.count; k++) { const y = pos.getY(k); uv.setY(k, THREE.MathUtils.clamp((y - .012) / (.068 - .012), 0, 1) * .98 + .01); if (y < .012 || y > .068) uv.setXY(k, .97, .5); }
+      bottleParts.push(body);
+      // Cap: 30 mm radius, 25 mm tall, fine vertical ribs, a slightly domed top; it sits over the neck (1 mm overlap).
+      const capProf = [[.0222, .081], [.030, .081], [.0302, .083], [.0302, .1035], [.0295, .105], [.012, .1055], [0, .1056]];
+      const cap = new THREE.LatheGeometry(capProf.map(([r, y]) => new THREE.Vector2(r, y)), 96);
+      const cp = cap.attributes.position;
+      for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), y = cp.getY(k), r = Math.hypot(x, z); if (r > .0299 && y > .0835 && y < .103) { const a = Math.atan2(z, x), f = 1 + .025 * (Math.cos(a * 48) > 0 ? 1 : 0); cp.setXYZ(k, x * f, y, z * f); } }
+      const cuv = cap.attributes.uv; for (let k = 0; k < cuv.count; k++) cuv.setXY(k, .97, .5);
+      bottleParts.push(cap);
+    }
+    const bottleGeometry = mergeGeometries(bottleParts.map((g) => g.index ? g.toNonIndexed() : g), false);
+    bottleParts.forEach((g) => g.dispose());
+    bottleGeometry.computeVertexNormals();
+    const bottle = new THREE.Mesh(bottleGeometry, new THREE.MeshStandardMaterial({ map: labelTex, color: "#ffffff", roughness: .42 }));
+    bottle.position.set(bottleAt.x, bottleY, bottleAt.z); bottle.rotation.y = bottleAt.yaw;
+    bottle.name = "relocated-red-vitamin"; bottle.castShadow = true; bottle.receiveShadow = true; scene.add(bottle);
+    // An orange flip-top vitamin bottle, inspired by Paul's reference photo, without branding.
+    const orangeBottleAt = { x: .305, z: 2.23 };
+    const orangeBottleY = consoleTopAt(orangeBottleAt.x, orangeBottleAt.z) - .001;
+    const orangeLabel = canvasTex(256, 128, (ctx, w, h) => { // plain: cream with an orange band and a thin sage line
+      ctx.fillStyle = '#f6f4ed'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#dc8532'; ctx.fillRect(0, h * .34, w, h * .3);
+      ctx.fillStyle = '#79976b'; ctx.fillRect(0, h * .7, w, 4);
+      // our own name on the stout orange jar (Paul, 2026-11-20): the label's front is at u .375, like the red jar's
+      ctx.fillStyle = '#f6f4ed'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "italic 700 19px Georgia, serif"; ctx.fillText("paul's", w * .375, h * .49);
+    });
+    const orangeBody = new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.03,0],[.0345,.005],[.0355,.012],[.0355,.075],[.033,.083],[.028,.088],[0,.088]].map(([r,y]) => new THREE.Vector2(r,y)),32), new THREE.MeshStandardMaterial({map:orangeLabel,roughness:.65}));
+    orangeBody.position.set(orangeBottleAt.x, orangeBottleY, orangeBottleAt.z); orangeBody.rotation.y = faceView(orangeBottleAt.x, orangeBottleAt.z); orangeBody.castShadow=true; orangeBody.name='relocated-orange-vitamin-body'; scene.add(orangeBody);
+    const orangeCap = new THREE.Mesh(new THREE.CylinderGeometry(.0305,.0305,.022,32),new THREE.MeshStandardMaterial({color:0xdc8532,roughness:.42}));
+    orangeCap.position.set(orangeBottleAt.x, orangeBottleY+.0985, orangeBottleAt.z); orangeCap.castShadow=true; orangeCap.name='relocated-orange-vitamin-lid'; scene.add(orangeCap);
+    return { surface: "tv-console", red: bottle, orange: orangeBody, lid: orangeCap, redAt: bottleAt, orangeAt: orangeBottleAt, consoleTopAt };
+  })();
+
   function buildShelfDecor(art, surface) {
     if (shelfDecorReady) return;
     shelfArtFile = pictureFile(art);
@@ -5090,6 +5167,18 @@ let lanternMat = null;
     entryFit() { const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), mat = bx(PROPS.doormat), shoes = PROPS.shoes ? bx(PROPS.shoes) : null, rail = bx(scene.getObjectByName("entry-hook-rail")), stand = bx(umbrellaStand.children[0]), frameZ = doorZ + doorOuterWidth / 2, wall = W / 2; const ovXZ = (a, b) => a.min.x < b.max.x && a.max.x > b.min.x && a.min.z < b.max.z && a.max.z > b.min.z; return { matSeatMm: mm(mat.min.y), matThickMm: mm(mat.max.y - mat.min.y), shoesSeatMm: shoes ? mm(shoes.min.y) : null, shoesToStandMm: !shoes ? null : ovXZ(shoes, stand) ? -1 : mm(Math.max(stand.min.z - shoes.max.z, stand.min.x - shoes.max.x, shoes.min.x - stand.max.x)), shoesToFrameMm: shoes ? mm(shoes.min.z - frameZ) : null, shoesToWallMm: shoes ? mm(wall - shoes.max.x) : null, shoesToMatMm: !shoes ? null : ovXZ(shoes, mat) ? -1 : mm(shoes.min.z - mat.max.z), railToWallMm: mm(wall - rail.max.x), railBackMm: mm(rail.max.x - Math.min(rail.max.x, wall)), railToFrameMm: mm(rail.min.z - frameZ), railHeightM: +rail.min.y.toFixed(2) }; },
     doorProbe() { camera.updateMatrixWorld(); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = {}; scene.traverse((o) => { if (o.isMesh && o.visible && /sofa|side-table|floor-lamp|coffee|window|lamp|console/i.test(o.name || "")) { const b = new THREE.Box3().setFromObject(o); (seen[o.name] = fr.intersectsBox(b)); } }); return { view: currentView, fov: camera.fov, eye: camera.position.toArray(), seen }; },
     consoleProbe() { scene.updateMatrixWorld(true); const out = []; const add = (o, n) => { const q = new THREE.Box3().setFromObject(o, true); out.push({ n: n || o.name, min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }); }; consoleDecor.children.forEach((c) => add(c)); tvWall.traverse((o) => { if (o.name === "tv-console" || o.name === "tv-laptop") add(o); }); return out; },
+    relocatedVitaminsFit() {
+      scene.updateMatrixWorld(true);
+      const v = relocatedVitamins, box = (o) => new THREE.Box3().setFromObject(o, true);
+      const red = box(v.red), orange = box(v.orange).union(box(v.lid));
+      const gap = (a, b) => Math.hypot(Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x), Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z));
+      const neighbours = [...consoleDecor.children, tvWall.getObjectByName("tv-laptop")].filter(Boolean).map((o) => ({ name: o.name, bounds: box(o) }));
+      const fit = (name, at, bounds) => {
+        const nearest = neighbours.map((o) => ({ name: o.name, gapMm: Math.round(gap(bounds, o.bounds) * 1000) })).sort((a, b) => a.gapMm - b.gapMm)[0] ?? null;
+        return { name, position: [at.x, +(bounds.min.y).toFixed(4), at.z], seatMm: Math.round((bounds.min.y - v.consoleTopAt(at.x, at.z)) * 1000), dimensionsMm: bounds.getSize(new THREE.Vector3()).toArray().map((x) => Math.round(x * 1000)), nearest, gapMm: nearest?.gapMm ?? null };
+      };
+      return { surface: v.surface, red: fit("roomverse 3d", v.redAt, red), orange: fit("paul's", v.orangeAt, orange), pairGapMm: Math.round(gap(red, orange) * 1000) };
+    },
     propVerts: () => Object.fromEntries(Object.entries(PROPS).filter(([, o]) => o && o.geometry).map(([k, o]) => [k, o.geometry.attributes.position.count])),
     propFit: () => PROPS.fit(),
     qaLook(p, t, fov) { intro = false; controls.enabled = false; camera.position.set(...p); controls.target.set(...t); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...t); render(); },
