@@ -142,3 +142,19 @@ dialog button:hover { background: #35443c; }
   .painting:hover { transform: translateY(-3px); border-color: rgba(255, 214, 140, .75); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+/* Enlarge: a full-screen layer on top of the viewer, with pan and zoom */
+.viewer-art { position: relative; }
+.viewer-art img { cursor: zoom-in; }
+.zoom-open { position: absolute; right: 10px; bottom: 10px; z-index: 2; background: rgba(15, 24, 21, .82); border: 1px solid #b9c2b3; color: #f6f0e2; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: zoom-in; }
+.zoom-open:hover { background: rgba(53, 68, 60, .95); }
+.zoom { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #080f0d; color: #eee8db; }
+.zoom[hidden] { display: none; }
+.zoom-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px 4px; justify-content: space-between; }
+.zoom-bar button { min-width: 48px; font-size: 18px; }
+.zoom-bar button:disabled { opacity: .4; cursor: not-allowed; }
+.zoom-hint { margin: 0; padding: 4px 14px 8px; font-size: 13px; color: #b7c0b1; }
+.zoom-stage { flex: 1; min-height: 0; display: flex; overflow: auto; touch-action: pan-x pan-y; overscroll-behavior: contain; outline-offset: -3px; }
+.zoom-stage img { display: block; flex: none; margin: auto; max-width: none; height: auto; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.zoom-stage.is-zoomed img { cursor: grab; }
+.zoom-stage.is-dragging img { cursor: grabbing; }
+@media (max-width: 650px) { .zoom-bar { gap: 6px; } .zoom-bar button { padding: 10px 12px; font-size: 16px; } .zoom-open { right: 6px; bottom: 6px; } }

@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://paulstradecraft.com/gallery/assets/imagined-harbor.webp">
   <link rel="canonical" href="https://paulstradecraft.com/gallery/">
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=rows1">
-  <script type="module" src="app.js?v=2026120402"></script>
+  <link rel="stylesheet" href="styles.css?v=zoom1">
+  <script type="module" src="app.js?v=zoom1"></script>
 </head>
 <body>
   <a class="skip" href="#main" id="skip">跳至畫作</a>
@@ -112,7 +112,7 @@
   <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-caption">
     <div class="viewer-top"><button id="close" type="button" autofocus>關閉大圖 ×</button></div>
     <div class="viewer-layout">
-      <div class="viewer-art" id="viewer-art"><picture id="viewer-picture"><source id="viewer-source" media="(max-width: 650px)"><img id="viewer-image" alt=""></picture></div>
+      <div class="viewer-art" id="viewer-art"><picture id="viewer-picture"><source id="viewer-source" media="(max-width: 650px)"><img id="viewer-image" alt=""></picture><button id="zoom-open" class="zoom-open" type="button"></button></div>
       <div class="viewer-copy" aria-live="polite" aria-atomic="true">
         <h2 id="viewer-title"></h2>
         <p id="viewer-caption"></p>
@@ -121,6 +121,16 @@
       </div>
     </div>
     <div class="viewer-nav"><button id="previous" type="button">← 上一幅</button><button id="next" type="button">下一幅 →</button></div>
+    <div id="zoom" class="zoom" role="group" aria-labelledby="zoom-hint" hidden>
+      <div class="zoom-bar">
+        <button id="zoom-out" type="button"></button>
+        <button id="zoom-in" type="button"></button>
+        <button id="zoom-fit" type="button"></button>
+        <button id="zoom-close" type="button"></button>
+      </div>
+      <p id="zoom-hint" class="zoom-hint"></p>
+      <div id="zoom-stage" class="zoom-stage" tabindex="0"><img id="zoom-image" alt="" draggable="false"></div>
+    </div>
   </dialog>
 </body>
 </html>
