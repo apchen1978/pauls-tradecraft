@@ -759,11 +759,17 @@ input {
   max-width: 100%;
 }
 
-.inspect-payload h4 {
-  margin: 0 0 0.4rem;
+.inspect-payload-summary {
+  cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: var(--dark-gold);
+  user-select: none;
+}
+
+.inspect-payload[open] .inspect-payload-summary {
+  margin-bottom: 0.5rem;
 }
 
 .inspect-payload pre {

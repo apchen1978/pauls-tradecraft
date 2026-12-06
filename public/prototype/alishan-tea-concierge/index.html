@@ -154,15 +154,21 @@
           <div id="arch-diagram" class="arch-diagram"></div>
         </div>
 
-        <div class="code-panel code-panel-open">
-          <div class="code-bar">
-            <div>
-              <p class="code-title" data-copy="codeTitle"></p>
-              <p class="code-desc" data-copy="codeDesc"></p>
+        <div class="json-drawer-wrap">
+          <button type="button" id="code-toggle" class="drawer-toggle" aria-expanded="false" aria-controls="code-panel">
+            <span id="code-toggle-label"></span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div id="code-panel" class="code-panel" hidden>
+            <div class="code-bar">
+              <div>
+                <p class="code-title" data-copy="codeTitle"></p>
+                <p class="code-desc" data-copy="codeDesc"></p>
+              </div>
+              <button type="button" id="copy-code-btn" class="copy-btn" data-copy="copyCode"></button>
             </div>
-            <button type="button" id="copy-code-btn" class="copy-btn" data-copy="copyCode"></button>
+            <pre id="code-preview" class="code-block"></pre>
           </div>
-          <pre id="code-preview" class="code-block"></pre>
         </div>
 
         <aside class="cost-note">
