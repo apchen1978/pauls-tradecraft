@@ -47,6 +47,18 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           className="mt-4 aspect-[2/1] w-full rounded-xl border-2 border-ink object-cover"
         />
       ) : null}
+      {item.image ? (
+        // A character picture (Paul 2026-12-07: the cute MG goes on top of its card), shown whole on a warm paper panel.
+        <img
+          src={item.image.src}
+          width={item.image.width}
+          height={item.image.height}
+          alt={item.image.alt}
+          loading="lazy"
+          decoding="async"
+          className="mt-4 aspect-[4/3] w-full rounded-xl border-2 border-ink bg-[#fbeedf] object-contain p-2"
+        />
+      ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
       {item.lens ? (
         <p data-lens className="mt-3 text-sm leading-snug text-moss">
