@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>下課前做得完嗎？· Paul's Tradecraft</title>
+  <meta name="description" content="先看排不排得下，再開始。填你剩下的時間和要做的事，一條時間尺告訴你哪些做得完。">
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #5a6b64; --line: #d4dad1; --card: #ffffff; --ok: #1f6b4a; --ok-soft: #cfe6d6; --over: #a2402a; --over-soft: #f4d8cf; --gold: #f2cb4f; --pine: #142c29; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid #bf7a2f; outline-offset: 2px; }
+    .wrap { width: min(100% - 32px, 560px); margin: 0 auto; padding: 22px 0 56px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+    h1 { margin: 6px 0 4px; font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(28px, 8vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
+    .sub { margin: 0 0 18px; color: var(--muted); }
+    .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 16px; }
+    .left { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .left label { font-weight: 700; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper input { width: 86px; min-height: 48px; text-align: center; font-size: 26px; font-weight: 800; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
+    .stepper .unit { font-weight: 700; }
+    .step-btn { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--ink); background: var(--card); font-size: 24px; font-weight: 800; cursor: pointer; }
+    .step-btn:active { background: var(--gold); }
+    .ruler-card { padding-bottom: 12px; }
+    .ruler-title { margin: 0 0 10px; font-weight: 700; }
+    .ruler { position: relative; height: 46px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); overflow: hidden; display: flex; }
+    .seg { position: relative; height: 100%; border-right: 2px solid var(--ink); display: flex; flex: none; overflow: hidden; }
+    .seg:last-child { border-right: 0; }
+    .seg .fit { background: var(--ok-soft); height: 100%; }
+    .seg .over { height: 100%; background: repeating-linear-gradient(135deg, var(--over-soft) 0 6px, #fff 6px 12px); }
+    .seg .lab { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; pointer-events: none; white-space: nowrap; }
+    .limit { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 3px solid var(--ink); }
+    .ticks { position: relative; height: 20px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+    .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .ticks .end { font-weight: 800; color: var(--ink); }
+    .verdict { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--ink); }
+    .verdict strong { display: block; font-size: 24px; line-height: 1.25; }
+    .verdict small { display: block; margin-top: 2px; color: inherit; font-size: 14px; }
+    .verdict.ok { background: var(--ok-soft); }
+    .verdict.over { background: var(--over-soft); }
+    .verdict.idle { background: var(--paper); }
+    .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .task { display: grid; grid-template-columns: 1fr 76px 44px; gap: 8px; align-items: center; }
+    .task input { min-height: 46px; width: 100%; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); }
+    .task input.min { text-align: center; font-weight: 700; }
+    .task input[aria-invalid="true"] { border-color: var(--over); background: #fff6f3; }
+    .task .del { width: 44px; height: 46px; border-radius: 10px; border: 2px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px; }
+    .task .del:hover { border-color: var(--over); color: var(--over); }
+    .badge { grid-column: 1 / -1; margin: -4px 0 0; font-size: 13px; font-weight: 700; }
+    .badge.ok { color: var(--ok); }
+    .badge.over { color: var(--over); }
+    .badge.bad { color: var(--over); }
+    .row-actions { margin-top: 12px; }
+    .add { min-height: 46px; padding: 8px 16px; border: 2px dashed var(--ink); border-radius: 12px; background: transparent; font-weight: 700; cursor: pointer; }
+    .primary { width: 100%; min-height: 56px; margin: 4px 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 var(--gold); }
+    .primary:disabled { background: #cfd6d1; color: #54625b; border-color: #9aa59f; box-shadow: none; cursor: not-allowed; }
+    .timer { text-align: center; }
+    .timer .name { margin: 0; font-weight: 700; }
+    .timer .clock { margin: 2px 0 8px; font: 800 56px/1.1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: -.02em; }
+    .timer .clock.done { color: var(--ok); }
+    .timer .controls { display: flex; gap: 10px; justify-content: center; }
+    .ghost { min-height: 48px; min-width: 120px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font-weight: 800; cursor: pointer; }
+    .note { margin: 14px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">生活小工具</p>
+    <h1>下課前做得完嗎？</h1>
+    <p class="sub">先看排不排得下，再開始。</p>
+
+    <section class="card" aria-labelledby="left-label">
+      <div class="left">
+        <label id="left-label" for="left">我還剩</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="left-minus" aria-label="少 5 分鐘">−</button>
+          <input id="left" type="text" inputmode="numeric" autocomplete="off" value="40" aria-describedby="left-hint">
+          <button type="button" class="step-btn" id="left-plus" aria-label="多 5 分鐘">＋</button>
+          <span class="unit">分鐘</span>
+        </div>
+      </div>
+      <p id="left-hint" class="note" style="text-align:left;margin-top:6px" hidden></p>
+    </section>
+
+    <section class="card ruler-card" aria-labelledby="ruler-title">
+      <p class="ruler-title" id="ruler-title">時間尺：照清單順序排</p>
+      <div class="ruler" id="ruler" role="img" aria-label=""></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="verdict idle" id="verdict" role="status" aria-live="polite"><strong id="verdict-main"></strong><small id="verdict-detail"></small></div>
+    </section>
+
+    <section class="card" aria-labelledby="tasks-title">
+      <p class="ruler-title" id="tasks-title">要做的事（可以改名字和分鐘）</p>
+      <ul class="tasks" id="tasks"></ul>
+      <div class="row-actions"><button type="button" class="add" id="add">＋ 加一件事</button></div>
+    </section>
+
+    <button type="button" class="primary" id="start"></button>
+
+    <section class="card timer" id="timer" aria-labelledby="timer-name" hidden>
+      <p class="name" id="timer-name"></p>
+      <p class="clock" id="clock" role="timer" aria-live="off">00:00</p>
+      <div class="controls">
+        <button type="button" class="ghost" id="pause">暫停</button>
+        <button type="button" class="ghost" id="reset">重設</button>
+      </div>
+    </section>
+
+    <p class="note">時間是你估的，可以隨時調整。</p>
+  </main>
+
+  <script>
+  (function () {
+    var STEP = 5;
+    var state = {
+      left: 40,
+      tasks: [
+        { id: 1, name: "寫作業", min: "15" },
+        { id: 2, name: "複習單字", min: "15" },
+        { id: 3, name: "整理書包", min: "15" }
+      ],
+      nextId: 4,
+      running: null // { index, name, total, endAt, remaining, paused }
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    var tasksEl = $("tasks");
+
+    // A minutes value counts only when it is a whole number of 1 or more.
+    function parseMin(text) {
+      var s = String(text == null ? "" : text).trim();
+      if (!/^[0-9]+$/.test(s)) return null;
+      var n = parseInt(s, 10);
+      return n >= 1 && n <= 1440 ? n : null;
+    }
+
+    function buildRow(task) {
+      var li = document.createElement("li");
+      li.className = "task";
+      li.dataset.id = String(task.id);
+      var name = document.createElement("input");
+      name.type = "text"; name.value = task.name; name.maxLength = 30; name.placeholder = "做什麼？"; name.setAttribute("aria-label", "事情名稱");
+      var min = document.createElement("input");
+      min.type = "text"; min.className = "min"; min.inputMode = "numeric"; min.value = task.min; min.setAttribute("aria-label", "要花幾分鐘");
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label", "刪掉這件事");
+      var badge = document.createElement("p");
+      badge.className = "badge"; badge.dataset.role = "badge";
+      li.append(name, min, del, badge);
+      name.addEventListener("input", function () { task.name = name.value; update(); });
+      min.addEventListener("input", function () { task.min = min.value; update(); });
+      del.addEventListener("click", function () {
+        state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
+        li.remove();
+        update();
+      });
+      return li;
+    }
+    function renderRows() {
+      tasksEl.replaceChildren.apply(tasksEl, state.tasks.map(buildRow));
+    }
+
+    function nameOf(task) { return (task.name || "").trim() || "這件事"; }
+
+    function compute() {
+      var left = parseMin($("left").value);
+      var rows = [];
+      var start = 0;
+      state.tasks.forEach(function (task) {
+        var m = parseMin(task.min);
+        if (m === null) { rows.push({ task: task, valid: false }); return; }
+        rows.push({ task: task, valid: true, min: m, start: start, end: start + m });
+        start += m;
+      });
+      return { left: left, rows: rows, total: start };
+    }
+
+    function update() {
+      var c = compute();
+      var hint = $("left-hint");
+      var leftInput = $("left");
+      state.left = c.left;
+      leftInput.setAttribute("aria-invalid", c.left === null ? "true" : "false");
+      hint.hidden = c.left !== null;
+      if (c.left === null) hint.textContent = "先填你還剩幾分鐘（1 以上的整數）。";
+
+      // per-task status
+      var rowEls = tasksEl.querySelectorAll(".task");
+      c.rows.forEach(function (row, i) {
+        var li = rowEls[i];
+        if (!li) return;
+        var badge = li.querySelector("[data-role=badge]");
+        var minInput = li.querySelector("input.min");
+        minInput.setAttribute("aria-invalid", row.valid ? "false" : "true");
+        if (!row.valid) {
+          badge.className = "badge bad";
+          badge.textContent = "分鐘要填 1 以上的整數，這一項先不排。";
+        } else if (c.left === null) {
+          badge.className = "badge"; badge.textContent = "";
+        } else if (row.end <= c.left) {
+          badge.className = "badge ok";
+          badge.textContent = "✓ 放得下（第 " + row.start + "–" + row.end + " 分鐘）";
+        } else {
+          badge.className = "badge over";
+          badge.textContent = "✗ 這輪放不下（要到第 " + row.end + " 分鐘，超出 " + (row.end - Math.max(c.left, row.start)) + " 分鐘）";
+        }
+      });
+
+      // ruler
+      var ruler = $("ruler");
+      var ticks = $("ticks");
+      ruler.replaceChildren();
+      ticks.replaceChildren();
+      var verdict = $("verdict");
+      var main = $("verdict-main");
+      var detail = $("verdict-detail");
+      var valid = c.rows.filter(function (r) { return r.valid; });
+      if (c.left === null || valid.length === 0) {
+        verdict.className = "verdict idle";
+        main.textContent = c.left === null ? "先填剩下的時間" : "先加一件要做的事";
+        detail.textContent = "";
+        ruler.setAttribute("aria-label", "時間尺還是空的");
+      } else {
+        var span = Math.max(c.left, c.total);
+        valid.forEach(function (row) {
+          var seg = document.createElement("div");
+          seg.className = "seg";
+          seg.style.width = (row.min / span * 100) + "%";
+          var fitMin = Math.max(0, Math.min(row.min, c.left - row.start));
+          var fit = document.createElement("div"); fit.className = "fit"; fit.style.width = (fitMin / row.min * 100) + "%";
+          var over = document.createElement("div"); over.className = "over"; over.style.width = ((row.min - fitMin) / row.min * 100) + "%";
+          seg.append(fit, over);
+          if (row.min / span > 0.12) {
+            var lab = document.createElement("span"); lab.className = "lab";
+            lab.textContent = (row.end <= c.left ? "✓ " : "✗ ") + row.min;
+            seg.append(lab);
+          }
+          ruler.append(seg);
+        });
+        var limit = document.createElement("div");
+        limit.className = "limit"; limit.style.left = (c.left / span * 100) + "%";
+        ruler.append(limit);
+        // ticks every 10 minutes, plus the end of the time you have
+        for (var t = 0; t <= span; t += 10) {
+          if (Math.abs(t - c.left) < span * 0.06) continue;
+          var tick = document.createElement("span"); tick.style.left = (t / span * 100) + "%"; tick.textContent = t;
+          ticks.append(tick);
+        }
+        var end = document.createElement("span"); end.className = "end"; end.style.left = (c.left / span * 100) + "%"; end.textContent = "下課 " + c.left;
+        if (c.left / span > 0.8) end.style.transform = "translateX(-100%)";
+        ticks.append(end);
+
+        var firstOver = valid.filter(function (r) { return r.end > c.left; })[0];
+        if (c.total > c.left) {
+          verdict.className = "verdict over";
+          main.textContent = "超出 " + (c.total - c.left) + " 分鐘";
+          detail.textContent = "「" + nameOf(firstOver.task) + "」這輪放不下。你來決定縮短哪一件，或之後再做。";
+          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，比剩下的 " + c.left + " 分鐘多 " + (c.total - c.left) + " 分鐘");
+        } else if (c.total === c.left) {
+          verdict.className = "verdict ok";
+          main.textContent = "剛好排得下";
+          detail.textContent = "全部 " + c.total + " 分鐘，剛好用完。";
+          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，剛好排得下");
+        } else {
+          verdict.className = "verdict ok";
+          main.textContent = "排得下，還多 " + (c.left - c.total) + " 分鐘";
+          detail.textContent = "全部 " + c.total + " 分鐘，留一點緩衝也不錯。";
+          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，排得下，還多 " + (c.left - c.total) + " 分鐘");
+        }
+      }
+
+      // primary button: start the first task that has a good number
+      var start = $("start");
+      var first = valid[0];
+      if (state.running) { start.hidden = true; }
+      else {
+        start.hidden = false;
+        if (first) { start.disabled = false; start.textContent = "開始" + nameOf(first.task) + " · " + first.min + " 分鐘"; start.dataset.index = String(state.tasks.indexOf(first.task)); }
+        else { start.disabled = true; start.textContent = "先加一件要做的事"; }
+      }
+    }
+
+    // ---- timer
+    var tick = null;
+    function fmt(ms) {
+      var s = Math.max(0, Math.ceil(ms / 1000));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+    function paintTimer() {
+      var run = state.running;
+      if (!run) return;
+      var left = run.paused ? run.remaining : run.endAt - Date.now();
+      $("clock").textContent = fmt(left);
+      if (!run.paused && left <= 0) {
+        clearInterval(tick); tick = null;
+        run.paused = true; run.remaining = 0;
+        $("clock").classList.add("done");
+        $("clock").textContent = "00:00";
+        $("pause").hidden = true;
+        $("timer-name").textContent = run.name + " · 時間到";
+      }
+    }
+    function startTask() {
+      var c = compute();
+      var firstValid = c.rows.filter(function (r) { return r.valid; })[0];
+      if (!firstValid) return;
+      var total = firstValid.min * 60000;
+      state.running = { name: nameOf(firstValid.task), total: total, endAt: Date.now() + total, remaining: total, paused: false };
+      $("timer").hidden = false;
+      $("timer-name").textContent = "進行中：" + state.running.name;
+      $("clock").classList.remove("done");
+      $("pause").hidden = false; $("pause").textContent = "暫停";
+      $("start").hidden = true;
+      clearInterval(tick);
+      tick = setInterval(paintTimer, 250);
+      paintTimer();
+    }
+    function pauseResume() {
+      var run = state.running;
+      if (!run || run.remaining === 0) return;
+      if (run.paused) {
+        run.paused = false; run.endAt = Date.now() + run.remaining;
+        $("pause").textContent = "暫停";
+        $("timer-name").textContent = "進行中：" + run.name;
+        clearInterval(tick); tick = setInterval(paintTimer, 250);
+      } else {
+        run.remaining = Math.max(0, run.endAt - Date.now()); run.paused = true;
+        $("pause").textContent = "繼續";
+        $("timer-name").textContent = "暫停中：" + run.name;
+        clearInterval(tick); tick = null;
+      }
+      paintTimer();
+    }
+    function resetTimer() {
+      clearInterval(tick); tick = null;
+      state.running = null;
+      $("timer").hidden = true;
+      update();
+    }
+
+    $("left").addEventListener("input", update);
+    $("left-minus").addEventListener("click", function () { var v = parseMin($("left").value); $("left").value = String(Math.max(1, (v === null ? STEP : v) - STEP)); update(); });
+    $("left-plus").addEventListener("click", function () { var v = parseMin($("left").value); $("left").value = String(Math.min(1440, (v === null ? 0 : v) + STEP)); update(); });
+    $("add").addEventListener("click", function () {
+      var task = { id: state.nextId++, name: "", min: "10" };
+      state.tasks.push(task);
+      var li = buildRow(task);
+      tasksEl.append(li);
+      li.querySelector("input").focus();
+      update();
+    });
+    $("start").addEventListener("click", startTask);
+    $("pause").addEventListener("click", pauseResume);
+    $("reset").addEventListener("click", resetTimer);
+
+    renderRows();
+    update();
+  })();
+  </script>
+</body>
+</html>
