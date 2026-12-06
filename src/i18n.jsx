@@ -55,7 +55,7 @@ const dict = {
       worksSwipe: "左右滑動看更多商務作品",
       worksSwipeShort: "滑動看更多",
       worksNote: "示範用範例資料，成效未驗證。",
-      moreAiLab: "AI Lab",
+      moreAiLab: "人工智慧實驗室",
       moreGarage: "創意實驗",
       moreGames: "創意遊戲",
       moreEnglish: "商務英文",
