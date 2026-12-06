@@ -34,6 +34,19 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           </div>
         ) : null}
       </div>
+      {item.cover ? (
+        <img
+          src={`${item.cover}hero-800.webp`}
+          srcSet={`${item.cover}hero-800.webp 800w, ${item.cover}hero.webp 1600w`}
+          sizes="(min-width: 768px) 40vw, 90vw"
+          width="800"
+          height="400"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="mt-4 aspect-[2/1] w-full rounded-xl border-2 border-ink object-cover"
+        />
+      ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
       {item.lens ? (
         <p data-lens className="mt-3 text-sm leading-snug text-moss">
@@ -220,6 +233,36 @@ export function GamingWorld() {
             </li>
           ))}
         </ol>
+      </div>
+    </section>
+  );
+}
+
+// Everyday Workshop: small life tools that explain themselves. Two cards side by side, same sticker look and paper palette as the Garage;
+// a line at the end invites people who want to build one themselves to get in touch.
+export function EverydayWorkshop() {
+  const { lang, t } = useLang();
+  const g = t.everydayWorkshop;
+  const items = g.items.map((item) => ({ ...item, cover: item.href, href: withDemoLang(item.href, lang) }));
+  return (
+    <section id="everyday-workshop" aria-labelledby="everyday-workshop-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
+      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
+        <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
+        <h2 id="everyday-workshop-heading" className="mt-6 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.5rem]">
+          <Headline text={g.headline} mark={g.headlineMark} />
+        </h2>
+        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
+        <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-2 md:gap-7">
+          {items.map((item, index) => (
+            <li key={item.href} className="flex">
+              <Card item={item} g={g} index={index} />
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 text-base font-semibold text-ink md:text-lg">
+          {g.ask}{" "}
+          <a href={`/?lang=${lang}#contact`} className="link-pill underline decoration-2 underline-offset-4">{g.askLink}</a>
+        </p>
       </div>
     </section>
   );
