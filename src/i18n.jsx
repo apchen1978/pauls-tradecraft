@@ -4,7 +4,7 @@ const dict = {
   zh: {
     brand: "Paul's Tradecraft",
     brandNote: "作品集總覽",
-    nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意實驗", games: "創意遊戲", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
+    nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意孵化", games: "創意遊戲", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       credentials: [
         { value: "15 年＋", label: "帶產品打進海外市場" },
@@ -56,7 +56,7 @@ const dict = {
       worksSwipeShort: "滑動看更多",
       worksNote: "示範用範例資料，成效未驗證。",
       moreAiLab: "人工智慧實驗室",
-      moreGarage: "創意實驗",
+      moreGarage: "創意孵化",
       moreGames: "創意遊戲",
       moreEnglish: "商務英文",
       imgCaption: "Pilot 追蹤器 · 實際畫面",
