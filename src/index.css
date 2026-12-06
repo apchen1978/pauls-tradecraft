@@ -557,7 +557,7 @@ html.lenis.lenis-smooth {
 
 /* Digital Garage keeps its hand-drawn "sticker wall" look (Paul 2026-12-03: the older cards, with the highlighter-marked lines, suit digital creation better than the dark glass cards).
    It is a warm paper band inside the dark site: the earlier palette applies only inside #garage, so every other section keeps the dark theme. */
-#garage {
+:is(#garage, #gaming-world) {
   --color-bone: #F6F3ED;
   --color-paper: #DDE7DE;
   --color-ink: #193A35;
@@ -569,17 +569,17 @@ html.lenis.lenis-smooth {
   color: var(--color-ink);
 }
 /* The dark theme rewrites .bg-bone, .bg-white and the ink buttons globally; inside the Garage they go back to paper, white and ink. */
-#garage.bg-bone { background-color: #F6F3ED; }
-#garage .bg-white { background-color: #FFFFFF; backdrop-filter: none; -webkit-backdrop-filter: none; }
-#garage :is(a, button).bg-ink,
-#garage :is(a, button).bg-ink:hover { background-color: #193A35; color: #F6F3ED; }
-#garage .bg-bone { background-color: #F6F3ED; }
+:is(#garage, #gaming-world).bg-bone { background-color: #F6F3ED; }
+:is(#garage, #gaming-world) .bg-white { background-color: #FFFFFF; backdrop-filter: none; -webkit-backdrop-filter: none; }
+:is(#garage, #gaming-world) :is(a, button).bg-ink,
+:is(#garage, #gaming-world) :is(a, button).bg-ink:hover { background-color: #193A35; color: #F6F3ED; }
+:is(#garage, #gaming-world) .bg-bone { background-color: #F6F3ED; }
 
 /* Six hand-marker strokes for the Garage sparks. Same family, different hand: the slant (172 to 186 degrees), the height and thickness of the band, the colour (mostly the coral pop, one yellow, one mint) and the rounded ends all change, so a row of cards never shows one stamped band. */
-#garage .mark { padding: 0 0.14em; margin: 0 -0.07em; border-radius: 0.28em 0.1em 0.34em 0.12em; }
-#garage .mark-a { background-image: linear-gradient(176deg, transparent 54%, var(--color-pop) 54%, var(--color-pop) 90%, transparent 90%); }
-#garage .mark-b { background-image: linear-gradient(184deg, transparent 50%, rgb(240 138 110 / 0.88) 50%, rgb(240 138 110 / 0.88) 86%, transparent 86%); border-radius: 0.1em 0.3em 0.12em 0.36em; }
-#garage .mark-c { background-image: linear-gradient(178deg, transparent 58%, #F2CB4F 58%, #F2CB4F 94%, transparent 94%); }
-#garage .mark-d { background-image: linear-gradient(172deg, transparent 44%, var(--color-pop) 44%, var(--color-pop) 80%, transparent 80%); border-radius: 0.34em 0.08em 0.3em 0.1em; }
-#garage .mark-e { background-image: linear-gradient(181deg, transparent 56%, #A9D9BB 56%, #A9D9BB 92%, transparent 92%); border-radius: 0.2em 0.36em 0.1em 0.28em; }
-#garage .mark-f { background-image: linear-gradient(186deg, transparent 70%, var(--color-pop) 70%, var(--color-pop) 96%, transparent 96%); }
+:is(#garage, #gaming-world) .mark { padding: 0 0.14em; margin: 0 -0.07em; border-radius: 0.28em 0.1em 0.34em 0.12em; }
+:is(#garage, #gaming-world) .mark-a { background-image: linear-gradient(176deg, transparent 54%, var(--color-pop) 54%, var(--color-pop) 90%, transparent 90%); }
+:is(#garage, #gaming-world) .mark-b { background-image: linear-gradient(184deg, transparent 50%, rgb(240 138 110 / 0.88) 50%, rgb(240 138 110 / 0.88) 86%, transparent 86%); border-radius: 0.1em 0.3em 0.12em 0.36em; }
+:is(#garage, #gaming-world) .mark-c { background-image: linear-gradient(178deg, transparent 58%, #F2CB4F 58%, #F2CB4F 94%, transparent 94%); }
+:is(#garage, #gaming-world) .mark-d { background-image: linear-gradient(172deg, transparent 44%, var(--color-pop) 44%, var(--color-pop) 80%, transparent 80%); border-radius: 0.34em 0.08em 0.3em 0.1em; }
+:is(#garage, #gaming-world) .mark-e { background-image: linear-gradient(181deg, transparent 56%, #A9D9BB 56%, #A9D9BB 92%, transparent 92%); border-radius: 0.2em 0.36em 0.1em 0.28em; }
+:is(#garage, #gaming-world) .mark-f { background-image: linear-gradient(186deg, transparent 70%, var(--color-pop) 70%, var(--color-pop) 96%, transparent 96%); }
