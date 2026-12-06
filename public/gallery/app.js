@@ -1,9 +1,9 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=zoom1";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=auto";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COLLECTION[lang];
-const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
+const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;

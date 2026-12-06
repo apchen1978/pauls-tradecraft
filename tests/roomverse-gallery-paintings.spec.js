@@ -4,7 +4,7 @@ const roomverse = "/prototype/roomverse-3d/";
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
-for (const [print, mood] of [["amber-fig", "golden"], ["alishan-forest-train", "rain"]]) {
+for (const [print, mood] of [["amber-fig", "golden"], ["alishan-forest-train", "rain"], ["alishan-tea-mist", "rain"], ["alishan-tea-garden", "rain"]]) {
   test(`Room 01 opens ${print} from a shared room link`, async ({ page }) => {
     const file = `wall-print-${print}-v1.webp`;
     const image = page.waitForResponse((response) => response.url().endsWith(`/${file}`));

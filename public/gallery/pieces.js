@@ -421,6 +421,24 @@ export const PIECES = [
     caption: { zh: "Room 03 右側牆畫的新選項，延續灣區的光與海霧。", en: "A new right-wall choice in Room 03, continuing its Bay Area light and coastal fog." },
     made: { zh: "AI 為 Room 03 繪製原創灣區晨霧景色，並輸出畫廊與房間版本。", en: "AI painted an original Bay Area morning fog scene and prepared gallery and room versions." },
   },
+  {
+    id: "room01-alishan-tea-mist", date: "2026-12-07", frame: "pale-oak", width: 1440, height: 960,
+    roomHref: "/prototype/roomverse-3d/?print=alishan-tea-mist",
+    image: "assets/room01-alishan-tea-mist.webp", imageSmall: "assets/room01-alishan-tea-mist-mobile.webp", thumbnail: "assets/room01-alishan-tea-mist-thumb.webp",
+    title: { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
+    alt: { zh: "現代木質茶席上有茶壺、茶杯與精緻茶禮盒，遠方阿里山茶園、山巒和雲海沐浴在晨光中。", en: "A teapot, cups and tea gift box sit on a contemporary wooden table overlooking misty Alishan tea fields in the morning light." },
+    caption: { zh: "Room 01 的可選掛畫，從茶席望向想像中的阿里山茶園與雲海。", en: "An optional Room 01 painting, imagining a tea table overlooking Alishan's tea fields and sea of clouds." },
+    made: { zh: "Paul 希望以雲霧茶室與阿里山茶葉為靈感再添一幅畫；AI 參考茶室封面及 Room 01 的林鐵畫，創作這幅晨光茶園。", en: "Paul asked for another Alishan painting inspired by the Cloud Mist Tea House and its tea. AI used the tea house cover and Room 01 railway painting as references for this imagined morning scene." },
+  },
+  {
+    id: "room01-alishan-tea-garden", date: "2026-12-07", frame: "pale-oak", width: 1440, height: 960,
+    roomHref: "/prototype/roomverse-3d/?print=alishan-tea-garden",
+    image: "assets/room01-alishan-tea-garden.webp", imageSmall: "assets/room01-alishan-tea-garden-mobile.webp", thumbnail: "assets/room01-alishan-tea-garden-thumb.webp",
+    title: { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
+    alt: { zh: "低矮整齊的茶樹沿阿里山坡延伸，山林和薄霧圍繞著茶園小徑。", en: "Low, neatly trimmed tea bushes follow Alishan's slopes around a path, with forest and mist beyond." },
+    caption: { zh: "Room 01 阿里山系列的可選掛畫，以石棹茶園與山霧為靈感。", en: "An optional Room 01 painting in the Alishan series, inspired by the tea fields and mist of Shizhuo." },
+    made: { zh: "Paul 希望將茶園另畫成系列第三幅；AI 參考石棹茶園照片裡的茶樹、山坡與霧氣，創作這幅想像的景色。", en: "Paul asked for a third painting devoted to the tea fields. AI used photographs of Shizhuo's tea bushes, slopes and mist as references for this imagined scene." },
+  },
 ];
 
 // Frame styles drawn as 9-slice SVGs in frames/; each painting names one in `frame`.

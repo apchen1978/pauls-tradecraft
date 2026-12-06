@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist"];
+const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -30,6 +30,10 @@ for (const lang of ["zh", "en"]) {
       const evidence = process.env.GALLERY_LINK_QA;
       if (evidence) await page.locator("#viewer").screenshot({ path: resolve(evidence, `after-${lang}-${width}.png`) });
       await page.keyboard.press("Escape");
+      await open("room01-alishan-tea-mist");
+      await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?print=alishan-tea-mist&lang=${lang}`);
+      await loaded(page);
+      await page.keyboard.press("Escape");
       await open("imagined-harbor"); // a painting that has no room: its room link goes away
       await expect(roomLink).toHaveCount(0);
       await expect(page.locator("#viewer-room-link")).not.toHaveAttribute("href");
@@ -52,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(47);
+  expect(PIECES).toHaveLength(49);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
