@@ -128,7 +128,7 @@ export default function SelectedWorks() {
                           alt={item.coverAlt || item.title}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className={`h-full w-full ${item.coverFit === "contain" ? "object-contain p-3" : "object-cover object-center"} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
                         />
                         <div
                           aria-hidden="true"

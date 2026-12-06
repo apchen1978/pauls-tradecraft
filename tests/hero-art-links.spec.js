@@ -16,7 +16,7 @@ for (const lang of ["zh", "en"]) {
       await expect(hero.getByText(lang === "zh" ? "一起腦力激盪" : "Let’s brainstorm", { exact: true })).toHaveCount(0);
       if (width >= 640) await expect(page.locator(`header a[href="#contact"]`).first()).toBeVisible(); // on a phone the Contact entry lives in the menu
       // the working-tools button still goes to the works section
-      await expect(hero.locator('a[href="#works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "商務工具箱" : "Business toolbox");
+      await expect(hero.locator('a[href="#works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "看商業作品" : "Business works");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       if (width === 390) { // the three phone buttons sit in one row (first-screen height) and none of their labels is cut off
         const row = await page.evaluate(() => { const r = [...document.querySelectorAll("section")[0].querySelectorAll("div")].find((d) => String(d.className).includes("grid-cols-3")); return [...r.querySelectorAll("a")].map((a) => { const b = a.getBoundingClientRect(); return { top: Math.round(b.top), clipped: a.scrollWidth > a.clientWidth + 1 }; }); });

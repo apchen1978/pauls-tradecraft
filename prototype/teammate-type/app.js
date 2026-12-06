@@ -846,7 +846,7 @@ export const UI = {
     share: "分享",
     download: "下載角色卡",
     downloadFail: "這次沒畫成圖片，連結一樣能分享。",
-    back: "回到 Digital Garage",
+    back: "回到沉浸典藏",
     nextWorkLabel: "下一站 · 一盞燈的約定",
     nextWorkBody: "鎮上的燈亮了。再走進工作室，陪大家把想做的那盞燈說清楚。",
     nextWorkLink: "走進工作室 ↗",
@@ -908,7 +908,7 @@ export const UI = {
     share: "Share",
     download: "Download card",
     downloadFail: "The picture didn't save this time. The link still shares the card.",
-    back: "Back to the Digital Garage",
+    back: "Back to the Immersive Collection",
     nextWorkLabel: "Next stop · A Lamp, As Promised",
     nextWorkBody: "The town's lamp is lit. Visit the workshop and help put the lamp everyone wants into words.",
     nextWorkLink: "Step into the workshop ↗",
@@ -1569,7 +1569,7 @@ function boot() {
     $("next-work-link").textContent = ui.nextWorkLink;
     $("next-work-link").href = `/prototype/take-the-lantern-apart/?lang=${state.lang}`;
     const back = $("back");
-    const home = `/?lang=${state.lang}#garage`;
+    const home = `/?lang=${state.lang}#showcase`; // the home page shows this work in the Showcase, not the Garage
     back.textContent = ui.back;
     back.href = home;
     $("cover-home").textContent = ui.coverHome;
