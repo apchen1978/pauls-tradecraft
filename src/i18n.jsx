@@ -12,9 +12,9 @@ const dict = {
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
       kicker: "Paul × AI 協作實戰作品集",
-      headline: "從產品到買家，走向第一張海外訂單",
-      sub: "國際商業與會計風控的判斷，和 AI 一起做成可體驗、可驗證的工具與空間。",
-      credentialsLine: "15 年國際業務 · 政大會計 NCCU",
+      headline: "從產品到市場，讓判斷看得見",
+      sub: "業務、行銷與會計風控的判斷，和 AI 一起做成可體驗、可驗證的工具與空間。",
+      credentialsLine: "15 年國際業務與行銷 · 政大會計 NCCU",
       background: "背景：15 年國際業務，含中國大陸通路與團隊管理。貿易經驗加上 AI 原生的做法，把找買家、算利潤、談成訂單的判斷，做成能試玩的工具。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
@@ -375,7 +375,7 @@ const dict = {
     about: {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
-      intro: "政大會計系（NCCU）畢業，十五年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
+      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，十五年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
       narrative: [
         "二十多年來，我始終站在真實的商業現場。",
         "曾把歐美、日本與俄羅斯品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與大型工程專案。",
@@ -1144,9 +1144,9 @@ const dict = {
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
       kicker: "Human–AI delivery portfolio",
-      headline: "From your product to your first overseas order",
-      sub: "Commercial and accounting judgment, turned into AI tools you can verify.",
-      credentialsLine: "15 years in international sales · NCCU Accounting",
+      headline: "Product to market: judgment you can see",
+      sub: "Sales, marketing and finance judgment, as AI tools you can verify.",
+      credentialsLine: "15 years in sales and marketing · NCCU Accounting",
       background: "Background: 15 years in international sales, including mainland China channels and team management. Trade experience plus an AI-native way of working, turning the judgment calls of international sales (finding buyers, working out the profit, closing orders) into tools you can try.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",
@@ -1507,7 +1507,7 @@ const dict = {
     about: {
       eyebrow: "About Me",
       headline: "My background in international sales",
-      intro: "Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, Japan, Korea, the Middle East, Europe, and the US.",
+      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, Japan, Korea, the Middle East, Europe, and the US.",
       narrative: [
         "For more than two decades, I’ve worked on the commercial front line.",
         "I brought European, American, Japanese, and Russian brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
@@ -2271,12 +2271,12 @@ const LangContext = createContext({ lang: "zh", t: dict.zh, toggle: () => {} });
 // 語言切換時同步 <html lang>、title 與分享用描述（SEO / a11y）。
 // 用字跟首頁 hero 對齊：中文「賺不賺得到」；英文 "whether it is profitable"。
 const titles = {
-  zh: "Paul's Tradecraft｜國際業務的商業判斷作品集",
+  zh: "Paul's Tradecraft｜從產品到市場的商業判斷作品集",
   en: "Paul's Tradecraft | Commercial Judgment Portfolio",
 };
 const ogDescriptions = {
-  zh: "從產品到買家這一段，我把判斷過程做成看得見的作品。Paul Chen：15 年國際業務，含中國大陸通路與團隊管理，把找買家、算利潤、談成訂單的判斷做成能試玩的工具。",
-  en: "From product to buyer, I make the judgment visible as work you can inspect. Paul Chen: 15 years in international sales, including mainland China channels and team management, turning the judgment calls of finding buyers, working out profit and closing orders into tools you can try.",
+  zh: "從產品到市場，我把商業判斷做成看得見的作品。Paul Chen：15 年國際業務與行銷，含中國大陸通路與團隊管理，把找買家、算利潤、談成訂單的判斷做成能試玩的工具。",
+  en: "From product to market, I make commercial judgment visible as work you can inspect. Paul Chen: 15 years in international sales and marketing, including mainland China channels and team management, turning the judgment calls of finding buyers, working out profit and closing orders into tools you can try.",
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。
