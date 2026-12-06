@@ -2471,7 +2471,7 @@ function buildThanksgivingDecor(scene) {
     const NEAR_Z = row === 0 ? 0.72 : 0.28;
     // Burgundy-style wine bottle: dark green glass, a blank cream label band, a burgundy foil capsule.
     const bottleProfile = [[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]];
-    if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0x5a1a22 : y > 0.06 && y < 0.14 ? 0xd8ceba : n > 0.9 ? 0x2c3a2f : 0x1f2b22)), 0.17, NEAR_Z, 0.038);
+    if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0xb02a42 : y > 0.06 && y < 0.14 ? 0xf2e8cf : n > 0.9 ? 0x4fb078 : 0x2f8a55)), 0.17, NEAR_Z, 0.038);
     // Two brass candlesticks with cream taper candles (unlit, so no new light source).
     const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
     for (const [index0, x] of [-0.28, 0.28].entries()) {
@@ -6538,10 +6538,10 @@ function buildWokOliveOil(scene, paperNapkinPack) {
     for (let i = 0; i < position.count; i++) {
       const y = position.getY(i), x0 = position.getX(i);
       let tint = hex;
-      if (y >= 0.215) tint = 0x292b25; // dark screw cap
-      else if (y >= 0.198 && y < 0.215) tint = 0x786b44; // narrow olive-gold neck ring
-      else if (y >= 0.085 && y <= 0.125) tint = 0xb7a979; // blank paper label band
-      else if (Math.abs(x0) > 0.027 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19) tint = 0x718044; // restrained glass highlight
+      if (y >= 0.215) tint = 0x3b5a28; // deep green screw cap
+      else if (y >= 0.198 && y < 0.215) tint = 0xc9a45a; // narrow gold neck ring
+      else if (y >= 0.085 && y <= 0.125) tint = 0xe6cf7a; // blank golden paper label band
+      else if (Math.abs(x0) > 0.027 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19) tint = 0x8fc457; // leaf-green glass highlight
       color.setHex(tint).toArray(colors, i * 3);
     }
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -6553,11 +6553,11 @@ function buildWokOliveOil(scene, paperNapkinPack) {
     [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.205],
     [0.014, 0.209], [0.014, 0.215], [0, 0.215],
   ].map(([radius, y]) => new THREE.Vector2(radius, y)), 20);
-  add(body, 0x263b2b);
+  add(body, 0x5f9a3a);
   const cap = new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16);
-  cap.translate(0, 0.2295, 0); add(cap, 0x292b25);
+  cap.translate(0, 0.2295, 0); add(cap, 0x3b5a28);
   const capRim = new THREE.TorusGeometry(0.0145, 0.0015, 4, 16);
-  capRim.rotateX(Math.PI / 2); capRim.translate(0, 0.218, 0); add(capRim, 0x81734a);
+  capRim.rotateX(Math.PI / 2); capRim.translate(0, 0.218, 0); add(capRim, 0xd2ae5e);
   const geometry = mergeGeometries(parts, false);
   parts.forEach((part) => part.dispose());
   geometry.computeVertexNormals();
