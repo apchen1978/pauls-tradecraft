@@ -51,8 +51,8 @@ for (const width of [390, 1440]) {
         await expect(img).toHaveAttribute("width", "408");
         await expect(img).toHaveAttribute("height", "510");
         await expect(showcase.getByText(lang === "zh"
-          ? "挑一個感興趣的故事，進去試試。"
-          : "Pick a story that catches your eye, and give it a try.")).toBeVisible();
+          ? "選一個你想走進去的場景，親手體驗人機協作的光影與節奏。"
+          : "Step into a scene that draws you in and experience human–AI craft firsthand.")).toBeVisible();
         // exact: a card's own boundary line may contain this sentence; only a standalone header line counts
         await expect(showcase.getByText(lang === "zh" ? "示範／成效未驗證。" : "Demo / outcomes not validated.", { exact: true })).toHaveCount(0);
         // promoted: it no longer appears among the Garage experiments
@@ -69,6 +69,8 @@ for (const width of [390, 1440]) {
       await page.goto("/?lang=zh#garage");
       const branch = page.locator("#garage-branch-light-tech");
       await expect(branch.getByRole("heading", { name: "AI agent 聽得懂你的暗號嗎？" })).toBeVisible();
+      const garageMore = page.locator("#garage-more");
+      if (await garageMore.count()) await garageMore.locator("summary").click();
       await expect(page.locator("#garage").getByRole("heading", { name: "How I Approach a Problem · 我怎麼拆解問題" })).toBeVisible();
       await expect(page.locator("#garage")).toContainText("這裡放還在進行中的實驗。");
       for (const name of ["The Project Buyer · 專案型貿易商", "How Far to Bend · 保住客戶，讓到哪裡", "The Handback Sheet · 交接單"]) {

@@ -495,11 +495,11 @@ test("the English story-origin prompt matches all six stories; ordinary and inva
   await expect(page.locator("#originHint")).toBeHidden();
 });
 
-test("the Garage light-tech shelf links to the 3D room in the visitor's language", async ({ page }) => {
+test("ROOMVERSE 3D is promoted to Showcase (no longer in Garage) and links in the visitor's language", async ({ page }) => {
   await page.goto("/?lang=en");
-  const link = page.locator('#garage a[href^="/prototype/roomverse-3d/"]');
-  await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute("href", "/prototype/roomverse-3d/?lang=en");
+  await expect(page.locator('#garage a[href^="/prototype/roomverse-3d/"]')).toHaveCount(0);
+  const link = page.locator('#showcase a[href^="/prototype/roomverse-3d/"]').first();
+  await expect(link).toHaveAttribute("href", "/prototype/roomverse-3d/?from=home&lang=en");
 });
 
 test("homepage Showcase: ROOMVERSE 3D is a formal work with its tag, cover and a link in the visitor's language", async ({ page }) => {
@@ -511,7 +511,7 @@ test("homepage Showcase: ROOMVERSE 3D is a formal work with its tag, cover and a
       await expect(card).toHaveCount(1);
       await expect(card).toContainText(tag);
       await expect(card.locator("a").first()).toHaveAttribute("href", `/prototype/roomverse-3d/?from=home&lang=${lang}`);
-      const img = card.locator('img[src*="roomverse-3d/showcase-roomverse-3d-v4.webp"]');
+      const img = card.locator('img[src*="roomverse-3d/showcase-roomverse-3d-v5.webp"]');
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(816);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

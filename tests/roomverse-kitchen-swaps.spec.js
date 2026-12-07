@@ -28,8 +28,9 @@ for (const width of [1440, 390]) {
     page.on("request", (request) => { // The entry-hall Oak Street and lamp-wall Golden Gate defaults load with the room; other prints wait until chosen.
     if (request.url().includes("room03-print-") || /room03-lamp-wall-(hills|botanical)/.test(request.url())) printRequests.push(request.url()); });
     await loadRoom(page, width);
-    // Oak Street and the lamp-wall print remain; the new Golden Gate scene is selected for the right wall.
-    expect(printRequests.map((url) => url.split("/").pop()).sort(), "selected default prints load with the room").toEqual(["room03-print-fog-bridge-v1.webp", "room03-print-golden-gate-mist-v1.webp", "room03-print-oak-street-v1.webp"]);
+    // Oak Street and the lamp-wall print remain; the Golden Gate scene uses its mobile asset on phones.
+    const expectedGoldenGate = width <= 768 ? "room03-print-golden-gate-mist-mobile-v1.webp" : "room03-print-golden-gate-mist-v1.webp";
+    expect(printRequests.map((url) => url.split("/").pop()).sort(), "selected default prints load with the room").toEqual(["room03-print-fog-bridge-v1.webp", expectedGoldenGate, "room03-print-oak-street-v1.webp"]);
     const base = await page.evaluate(() => window.__room03.info());
     expect(await page.evaluate(() => window.__room03.artOptions())).toEqual(FRAMES);
     expect(base.wallArtChoice).toEqual({ "cable-car": "golden-gate-mist", "redwood-path": "oak-street", "lamp-wall": "fog-bridge" });
