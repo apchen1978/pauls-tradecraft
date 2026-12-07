@@ -87,10 +87,10 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   ].join("\n");
   check(data.stats?.length === 3, `${locale} should show three stat cells`);
   check(!JSON.stringify(data.stats || []).includes("23/23"), `${locale} still includes the removed 23/23 figure`);
-  check(data.stats?.[1]?.value === "NCCU", `${locale} second stat is not the NCCU accounting card`);
+  // Paul 2026-12-07: the three stat cells are TOEIC 955, 15 years of international sales and trade, and the NCCU accounting base (risk control and business logic).
   check(data.stats?.[0]?.value === "955", `${locale} missing TOEIC 955`);
-  check(data.stats?.[2]?.value === (locale === "ZH" ? "總監" : "Director"), `${locale} third stat value is not the director title`);
-  check(data.stats?.[2]?.label === (locale === "ZH" ? "國際業務 & AI原生打造" : "International sales & AI-native building"), `${locale} third stat label is not the approved line`);
+  check(data.stats?.[1]?.value === (locale === "ZH" ? "15年" : "15 yrs"), `${locale} second stat is not the 15 years of international sales`);
+  check(data.stats?.[2]?.value === "NCCU", `${locale} third stat is not the NCCU accounting card`);
   check(!/前職|Former role/i.test(JSON.stringify(data)), `${locale} still says former role`);
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
