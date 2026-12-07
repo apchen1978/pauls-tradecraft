@@ -96,7 +96,7 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，互相檢查。點一個看看。",
+      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，用鉗形戰術：從不同角度逼近同一個目標，方法的光譜更廣、力道更強，也長出更多新的可能。點一個看看。",
       paul: ["Paul", "願景與方向從我出發：想做什麼、想讓訪客學到什麼、被什麼啟發。我先做原型，再和 AI agents（最常是 CC）一輪輪腦力激盪、微調，把過去的經驗放進去。驗收標準由我定，看過、說可以才上線；需要細推導的作品，才另外做訪談。"],
       agents: {
         cc: { name: "CC", full: "Claude Code", role: "最常和 Paul 腦力激盪、推演想法；寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
@@ -220,7 +220,7 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "How I build this site with a team of AI agents",
-      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH, all checking each other. Tap one.",
+      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH. We work like a pincer: different angles closing on the same goal, which widens the range of methods, adds force and opens up new possibilities. Tap one.",
       paul: ["Paul", "The vision and direction start with me: what to build, what visitors should learn, what should inspire them. I prototype first, then brainstorm and refine with AI agents (most often CC) round after round, putting my past experience in. I set the bar for sign-off, and nothing goes live until I have looked and said yes. Only works that need finer reasoning get a separate interview."],
       agents: {
         cc: { name: "CC", full: "Claude Code", role: "Paul's most frequent brainstorming partner, pushing ideas through; writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
