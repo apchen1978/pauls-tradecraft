@@ -1181,6 +1181,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (const p of [[zf, base], [zb, base + Hh], [zf, base + Hh - R]]) part("black", rodGeometry([x0 + 0.012, p[1], p[0]], [x1 - 0.012, p[1], p[0]], 0.006), { tile: 1 });
     const shelfY = base + 0.28;
     slab("glass", [x0 + 0.014, x1 - 0.014], [shelfY - 0.003, shelfY + 0.003], [zb + 0.01, zf - 0.015], { tile: 1 });
+    // A thin smoked-clay display liner leaves the glass edge visible and gives the pale pastries a quiet backdrop.
+    part("loungeDetail", colorize(new THREE.BoxGeometry(x1 - x0 - 0.09, 0.002, zf - zb - 0.10)
+      .translate(cx, shelfY + 0.0025, (zb + zf) / 2), 0x80685b), { tile: 1 });
     part("steel", rodGeometry([x0 + 0.014, shelfY + 0.006, zf - 0.015], [x1 - 0.014, shelfY + 0.006, zf - 0.015], 0.0045), { tile: 1 });
     for (const x of [x0 + 0.014, x1 - 0.014]) slab("black", [x - 0.006, x + 0.006], [shelfY - 0.012, shelfY], [zb + 0.01, zf - 0.015], { tile: 1 });
     // Warm strip light under the top front edge.
@@ -1189,7 +1192,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const pz = (zb + zf) / 2 + 0.01;
     for (const [px, py] of plates) {
       if (py > shelfY + 0.01) part("ceramic", new THREE.CylinderGeometry(0.052, 0.06, py - shelfY, 16).translate(px, shelfY + (py - shelfY) / 2, pz), { tile: 1 });
-      part("ceramic", new THREE.CylinderGeometry(0.09, 0.083, 0.009, 24).translate(px, py + 0.0045, pz), { tile: 1 });
+      // Muted clay dishes separate the pale pastries from the glass shelf while the light ceramic risers keep the display airy.
+      part("loungeDetail", colorize(new THREE.CylinderGeometry(0.094, 0.087, 0.009, 24).translate(px, py + 0.0045, pz), 0x776054), { tile: 1 });
     }
     const croissant = (x, y, z, turn) => { // one curved, tapered body with six folded ridges and baked vertex colours
       const positions = [], colors = [], indices = [], baked = new THREE.Color(), golden = new THREE.Color(0xf2b85f), toasted = new THREE.Color(0xa85b23);
@@ -1321,6 +1325,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       }
     }
     // A compact bottle tray: four generic green sparkling waters and two clear mineral waters.
+    // The lower pastries sit on a matching thin liner; the bottle tray keeps its own lighter finish.
+    part("loungeDetail", colorize(new THREE.BoxGeometry(0.58, 0.0015, 0.36)
+      .translate(1.53, base - 0.00025, pz), 0x80685b), { tile: 1 });
     slab("kraft", [1.87, 2.27], [base + 0.0088, base + 0.018], [pz - 0.105, pz + 0.105], { tile: 1 }); // bottom 0.2 mm into the plate under it (it hung 1 mm over)
     // Four green sparkling waters, then (Paul 2026-11-18) two small still waters in place of the plain clear ones: Room 03's Evian-style bottle by its record player
     // (the same lathe profile, grip ribs, water to the shoulder and fluted cap) at 0.8 scale, so its 248 mm fits under the glass shelf with 11 mm to spare, with a
@@ -1379,7 +1386,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         slab("paper", [1.224 + col * 0.021 + px * 0.0026, 1.226 + col * 0.021 + px * 0.0026], [shelfY + 0.141 - row * 0.025 - py * 0.0028, shelfY + 0.143 - row * 0.025 - py * 0.0028], [zf - 0.041, zf - 0.039], { tile: 1 });
       }
     }
-    const caseLight = new THREE.PointLight(0xffd7a0, 0.9, 1.3, 2); caseLight.position.set(cx, base + Hh - 0.05, (zb + zf) / 2); scene.add(caseLight);
+    const caseLight = new THREE.PointLight(0xffd7a0, 0.72, 1.3, 2); caseLight.position.set(cx, base + Hh - 0.05, (zb + zf) / 2); scene.add(caseLight);
   }
 
   // Two ROOMVERSE robots work the bar (Paul, 2026-11-13). Paul did not want them floating on the counter: each one now stands on its own FLOOR PEDESTAL (a dark column on a
