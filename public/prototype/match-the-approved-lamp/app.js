@@ -1,4 +1,4 @@
-import { AGREEMENTS, ASSET, BASKETS, LAMPS, MISSED, NAMES, SAMPLE, TEXT } from "./content.js";
+import { AGREEMENTS, ASSET, BASKETS, LAMPS, MISSED, NAMES, SAMPLE, TEXT } from "./content.js?v=auto";
 
 // Match the Lamp on the Shelf. Nothing is stored: no storage, no cookie, no address change beyond the language.
 // Reactions are fixed per choice (never random). No score, no right or wrong.
@@ -117,6 +117,9 @@ function applyStatic() {
   document.title = x.docTitle;
   $("skip").textContent = x.skip;
   $("toy-label").textContent = x.label;
+  $("credit-text").textContent = x.credit;
+  $("credit-link").textContent = x.creditLink;
+  $("credit-link").href = `/ai-lab/?lang=${state.lang}#c4`;
   $("tagbtn").setAttribute("aria-label", x.tagLabel);
   $("tagnote").textContent = x.tagNote;
   $("lang-group").setAttribute("aria-label", x.lang);

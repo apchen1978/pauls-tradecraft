@@ -53,6 +53,8 @@ function text() {
   document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
+  { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } }
+  { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets direction and taste and gives the final yes · Claude Code writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定方向與品味、最後說好 · Claude Code 寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
   if ($("worksExitPrefix")) $("worksExitPrefix").textContent = lang === "en" ? "Part of Paul Chen’s portfolio · " : "這是 Paul Chen 作品集的一部分 · ";
   if ($("worksExitLink")) { $("worksExitLink").textContent = lang === "en" ? "See his international business works" : "看他的國際業務判斷作品"; $("worksExitLink").href = `/?lang=${lang}#works`; }
   $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint;
