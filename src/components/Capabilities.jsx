@@ -1,15 +1,16 @@
 import { motion } from "motion/react";
 import { FlowArrow, Rocket, GlobeHemisphereWest, Network, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { withDemoLang } from "../demoLinks.js";
 import MarketingMap from "./MarketingMap.jsx";
 
 const icons = [FlowArrow, Rocket, GlobeHemisphereWest, Network];
+// Task card P2-3 (2026-12-07): the demos are already one click away in Hero and the works
+// section, so this section links to the case pages instead; payment has no case page, so it
+// points at its own card in the works section.
 const workflowLinks = {
-  source: "https://apchen1978.github.io/overseas-lead-discovery-demo/",
-  // 交付路徑的主要 CTA 先帶訪客看完成範例（#mode-sample）。
-  cdd: "https://apchen1978.github.io/commercial-decision-desk/#mode-sample",
-  payment: "https://apchen1978.github.io/payment-concentration-demo/",
+  source: "/cases/overseas-lead-discovery/",
+  cdd: "/cases/commercial-decision-desk/",
+  payment: "#payment-concentration",
 };
 
 export default function Capabilities() {
@@ -66,9 +67,9 @@ export default function Capabilities() {
             <p className="mt-3 text-sm leading-relaxed text-moss md:text-base">{t.capabilities.delivery.intro}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-forest">
-            <a href={withDemoLang(workflowLinks.source, lang)} target="_blank" rel="noopener noreferrer" className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.sourceCta} ↗</a>
-            <a href={withDemoLang(workflowLinks.cdd, lang)} target="_blank" rel="noopener noreferrer" className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.cddCta} ↗</a>
-            <a href={workflowLinks.payment} target="_blank" rel="noopener noreferrer" className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.paymentCta} ↗</a>
+            <a href={`${workflowLinks.source}?lang=${lang}`} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.sourceCta} →</a>
+            <a href={`${workflowLinks.cdd}?lang=${lang}`} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.cddCta} →</a>
+            <a href={workflowLinks.payment} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.paymentCta} →</a>
           </div>
           <div className="mt-8 grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
             <div className="border-l-2 border-forest/20 pl-5">
