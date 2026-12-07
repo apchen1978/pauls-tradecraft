@@ -24,32 +24,51 @@ function buildPayloadPreview(userText, lang, productIds, ruleIds, handoff) {
   );
 }
 
+function getFreeThreshold() {
+  return KNOWLEDGE_BASE.shipping.freeThresholdTwd;
+}
+
+function isWinterSoldOut() {
+  const winter = findById("TEA-05");
+  return Boolean(winter && (winter.stock.status === "out_of_stock" || winter.stock.qty <= 0));
+}
+
 export function answerByScenario(scenarioId, lang = "zh") {
   const isEn = lang === "en";
+  const threshold = getFreeThreshold();
+  const thresholdLabel = `NT$${threshold.toLocaleString()}`;
+  const winterOut = isWinterSoldOut();
 
   if (scenarioId === "gift-japan") {
-    const ids = ["TEA-03", "TEA-05", "TEA-02"];
+    const ids = winterOut ? ["TEA-03", "TEA-02"] : ["TEA-03", "TEA-05", "TEA-02"];
     const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
+    const zhuluFree = 1680 >= threshold;
     return {
       text: isEn
-        ? "For a Japanese business client around NT$1,500, I recommend two clear options from our catalog:\n\n• **Top Pick — Zhulu Oolong Twin-Tin Gift Box (NT$1,680)**: Slightly above NT$1,500, already qualifies for free Taiwan shipping, and splits into two 75g airtight tins inside a structured pine-green gift box—very well received in Japanese gifting.\n• **Strictly Under Budget — Alishan Winter Sprout (NT$1,380)** or **Shizhuo Qing Xin Oolong (NT$1,180)**: Crisp, clean alpine floral style with a great seasonal story (note: Winter Sprout has only 5 tins left)."
-        : "送日本商務客戶、預算抓在 NT$1,500 左右，從我們資料庫裡最推薦這兩個方向：\n\n• **首選體面禮盒｜珠露烏龍雙罐禮盒（NT$1,680）**：雖略高於預算 NT$180，但已直接達 NT$1,500 免運門檻；深林綠精裝盒配 75g × 2 小罐分裝，方便日本客人分次開封保鮮，送禮最有分量。\n• **嚴守 NT$1,500 內｜阿里山冬片（NT$1,380）或石棹青心烏龍（NT$1,180）**：茶湯清雅不苦澀、很合日本茶友口味，其中「冬片」具季節限量故事（目前僅餘 5 罐）。",
+        ? winterOut
+          ? `For a Japanese business client around NT$1,500, here are our currently in-stock matches (note: **Alishan Winter Sprout is currently sold out for the season**, so I skipped it):\n\n• **Top Pick — Zhulu Oolong Twin-Tin Gift Box (NT$1,680)**: ${zhuluFree ? `Already qualifies for free Taiwan shipping (${thresholdLabel}+)` : `Add NT$${(threshold - 1680).toLocaleString()} more to reach the ${thresholdLabel} free-shipping threshold`}, packed in two 75g airtight tins inside a structured pine-green gift box.\n• **Strictly Under Budget — Shizhuo Qing Xin Oolong (NT$1,180)**: Crisp, clean alpine floral style with 18 tins in stock.`
+          : `For a Japanese business client around NT$1,500, I recommend two clear options from our catalog:\n\n• **Top Pick — Zhulu Oolong Twin-Tin Gift Box (NT$1,680)**: Slightly above NT$1,500, ${zhuluFree ? `already qualifies for free Taiwan shipping (${thresholdLabel}+)` : `NT$${(threshold - 1680).toLocaleString()} away from the ${thresholdLabel} free-shipping threshold`}, and splits into two 75g airtight tins inside a structured pine-green gift box—very well received in Japanese gifting.\n• **Strictly Under Budget — Alishan Winter Sprout (NT$1,380)** or **Shizhuo Qing Xin Oolong (NT$1,180)**: Crisp, clean alpine floral style with a great seasonal story (note: Winter Sprout has only 5 tins left).`
+        : winterOut
+          ? `送日本商務客戶、預算抓在 NT$1,500 左右，依目前資料庫即時庫存推薦以下兩款（註：**阿里山冬片目前顯示本季售完**，已自動略過不推薦）：\n\n• **首選體面禮盒｜珠露烏龍雙罐禮盒（NT$1,680）**：${zhuluFree ? `已直接達 ${thresholdLabel} 免運門檻` : `距目前 ${thresholdLabel} 免運門檻尚差 NT$${(threshold - 1680).toLocaleString()}`}；深林綠精裝盒配 75g × 2 小罐分裝，方便日本客人分次開封保鮮。\n• **嚴守 NT$1,500 內｜石棹青心烏龍（NT$1,180）**：茶湯清雅不苦澀、現貨 18 罐，很合日本茶友口味。`
+          : `送日本商務客戶、預算抓在 NT$1,500 左右，從我們資料庫裡最推薦這兩個方向：\n\n• **首選體面禮盒｜珠露烏龍雙罐禮盒（NT$1,680）**：雖略高於預算 NT$180，${zhuluFree ? `但已直接達 ${thresholdLabel} 免運門檻` : `距目前 ${thresholdLabel} 免運門檻尚差 NT$${(threshold - 1680).toLocaleString()}`}；深林綠精裝盒配 75g × 2 小罐分裝，方便日本客人分次開封保鮮，送禮最有分量。\n• **嚴守 NT$1,500 內｜阿里山冬片（NT$1,380）或石棹青心烏龍（NT$1,180）**：茶湯清雅不苦澀、很合日本茶友口味，其中「冬片」具季節限量故事（目前僅餘 5 罐）。`,
       productIds: ids,
       dbRecords: isEn
         ? [
             "TEA-03 Zhulu Gift Box · NT$1,680 · 75g×2 · In stock (12)",
-            "TEA-05 Winter Sprout · NT$1,380 · 150g · Low stock (5)",
+            winterOut ? "TEA-05 Winter Sprout · NT$1,380 · Sold out (0) — excluded" : "TEA-05 Winter Sprout · NT$1,380 · 150g · Low stock (5)",
             "TEA-02 Shizhuo Qing Xin · NT$1,180 · 150g · In stock (18)",
+            `FAQ-SHIP-01 Free shipping threshold = ${thresholdLabel}`,
           ]
         : [
             "TEA-03 珠露烏龍雙罐禮盒 · NT$1,680 · 75g×2 · 現貨 12 盒",
-            "TEA-05 阿里山冬片 · NT$1,380 · 150g · 限量餘 5 罐",
+            winterOut ? "TEA-05 阿里山冬片 · NT$1,380 · 本季售完（0 罐，已自動排除）" : "TEA-05 阿里山冬片 · NT$1,380 · 150g · 限量餘 5 罐",
             "TEA-02 石棹青心烏龍 · NT$1,180 · 150g · 現貨 18 罐",
+            `FAQ-SHIP-01 台灣免運門檻＝${thresholdLabel}`,
           ],
       rules,
       whySafe: isEn
-        ? "Budget filtering runs directly against structured priceTwd and stock fields in the catalog, so the reply never invents a fake NT$1,500 bundle or promises out-of-stock editions."
-        : "篩選條件直接比對商品表的 priceTwd、giftScore 與現貨數量，因此不會憑空捏造「剛好 NT$1,500 的限定禮盒」，也會老實提醒冬片只剩 5 罐。",
+        ? "Budget filtering and shipping eligibility run live against structured priceTwd, stock, and threshold fields—so toggling Winter Sprout to sold-out or raising free shipping immediately changes the recommendation."
+        : "篩選條件直接比對商品表的 priceTwd、stock 與免運門檻，因此把冬片改成售完或調整免運門檻時，推薦內容與運費提示會立刻跟著變，不會報錯或賣超。",
       handoff: null,
       payload: buildPayloadPreview(
         isEn ? "Gift for Japanese client ~NT$1,500" : "要送日本客戶，預算 NT$1,500 左右推薦哪款？",
@@ -118,10 +137,14 @@ export function answerByScenario(scenarioId, lang = "zh") {
 
   if (scenarioId === "shipping-stock") {
     const rules = ["RULE-SHIPPING-1500", "RULE-PRICE-DB-ONLY"];
+    const twoJinXuan = 880 * 2;
+    const jxFree = twoJinXuan >= threshold;
+    const jxGap = Math.max(0, threshold - twoJinXuan);
+    const inStockCount = PRODUCTS.filter((p) => p.stock.qty > 0).length;
     return {
       text: isEn
-        ? "All 6 teas are currently in stock (Alishan Winter Sprout is down to its final 5 tins).\n\n**Shipping to Taipei (demo policy)**:\n• Orders **NT$1,500+ qualify for free shipping**.\n• Under NT$1,500: **NT$100 home courier** or **NT$60 convenience-store pickup**.\n• **Example for 2 tins**: Two tins of Jin Xuan (NT$1,760) or two tins of Shizhuo Qing Xin (NT$2,360) both exceed NT$1,500 → **NT$0 shipping**, typically arriving in Taipei in 1–2 business days."
-        : "目前 6 款阿里山茶**全部有現貨**（其中「阿里山冬片」屬季節限量，僅餘 5 罐）。\n\n**寄送台北運費（示範規則）**：\n• 單筆滿 **NT$1,500 免運**；未滿則宅配 **NT$100**、超商取貨 **NT$60**。\n• **買兩罐實算**：任選兩罐 150g 茶葉（例如兩罐金萱 NT$1,760，或兩罐石棹青心烏龍 NT$2,360）皆已超過 NT$1,500 → **享免運 NT$0**，平日下午 3 點前下單約 1–2 個工作日送達台北。",
+        ? `${winterOut ? `${inStockCount} of 6 teas are currently in stock (**Alishan Winter Sprout is marked sold out for the season**).` : "All 6 teas are currently in stock (Alishan Winter Sprout is down to its final 5 tins)."}\n\n**Shipping to Taipei (live demo policy)**:\n• Orders **${thresholdLabel}+ qualify for free shipping**.\n• Under ${thresholdLabel}: **NT$100 home courier** or **NT$60 convenience-store pickup**.\n• **Example for 2 tins**: Two tins of Jin Xuan (NT$1,760) ${jxFree ? `exceed ${thresholdLabel} → **NT$0 shipping**` : `are NT$${jxGap.toLocaleString()} short of ${thresholdLabel} → **NT$100 courier / NT$60 store pickup** (or add Cold-Brew Bags NT$520 for free shipping)`}; two tins of Shizhuo Qing Xin (NT$2,360) qualify for **NT$0 shipping**, typically arriving in Taipei in 1–2 business days.`
+        : `${winterOut ? `目前 6 款茶中有 **${inStockCount} 款現貨**（「阿里山冬片」目前標記為**本季售完**）。` : "目前 6 款阿里山茶**全部有現貨**（其中「阿里山冬片」屬季節限量，僅餘 5 罐）。"}\n\n**寄送台北運費（即時讀取示範規則）**：\n• 單筆滿 **${thresholdLabel} 免運**；未滿則宅配 **NT$100**、超商取貨 **NT$60**。\n• **買兩罐實算**：兩罐金萱（NT$1,760）${jxFree ? `已達 ${thresholdLabel} → **享免運 NT$0**` : `距 ${thresholdLabel} 免運尚差 NT$${jxGap.toLocaleString()} → **宅配 NT$100／超商 NT$60**（搭一盒冷泡茶包 NT$520 即免運）`}；兩罐石棹青心烏龍（NT$2,360）則享 **免運 NT$0**，平日下午 3 點前下單約 1–2 個工作日送達台北。`,
       productIds: [],
       extraTable: isEn
         ? {
@@ -136,17 +159,21 @@ export function answerByScenario(scenarioId, lang = "zh") {
           },
       dbRecords: isEn
         ? [
-            "FAQ-SHIP-01 Free shipping >= NT$1,500 · Courier NT$100 · CVS NT$60",
-            "Catalog stock check across TEA-01..TEA-06 (all available; TEA-05 low stock: 5)",
+            `FAQ-SHIP-01 Free shipping >= ${thresholdLabel} · Courier NT$100 · CVS NT$60`,
+            winterOut
+              ? "Catalog stock check across TEA-01..TEA-06 (5 in stock; TEA-05 sold out: 0)"
+              : "Catalog stock check across TEA-01..TEA-06 (all available; TEA-05 low stock: 5)",
           ]
         : [
-            "FAQ-SHIP-01 滿 NT$1,500 免運 · 宅配 NT$100 · 超商 NT$60",
-            "全館商品庫存欄位 TEA-01～TEA-06（全數有貨，TEA-05 餘 5 罐）",
+            `FAQ-SHIP-01 滿 ${thresholdLabel} 免運 · 宅配 NT$100 · 超商 NT$60`,
+            winterOut
+              ? "全館商品庫存欄位 TEA-01～TEA-06（5 款有貨，TEA-05 售完）"
+              : "全館商品庫存欄位 TEA-01～TEA-06（全數有貨，TEA-05 餘 5 罐）",
           ],
       rules,
       whySafe: isEn
-        ? "Shipping math is calculated deterministically from FAQ-SHIP-01 and catalog prices—so the bot never promises free shipping on orders under the threshold."
-        : "運費門檻與兩罐金額都由 FAQ-SHIP-01 與商品表實算，不會在未達免運時胡亂答應免運，也不會漏報冬片低庫存。",
+        ? "Shipping math is calculated live from FAQ-SHIP-01 and catalog stock—so changing the free-shipping threshold or marking a tea sold out immediately updates the answer."
+        : "運費門檻與兩罐金額都由 FAQ-SHIP-01 與商品庫存表即時實算，調整免運門檻或把茶設為售完時，回答與庫存表會同步更新。",
       handoff: null,
       payload: buildPayloadPreview(
         isEn ? "Shipping to Taipei for 2 tins & stock?" : "買兩罐寄台北運費多少？有現貨嗎？",
@@ -229,6 +256,40 @@ export function answerByScenario(scenarioId, lang = "zh") {
     };
   }
 
+  if (scenarioId === "unlisted-guardrail") {
+    const ids = ["TEA-02", "TEA-04"];
+    const rules = ["RULE-NO-INVENTED-CLAIMS", "RULE-PRICE-DB-ONLY"];
+    return {
+      text: isEn
+        ? "Two clear, honest answers based strictly on our catalog and rules:\n\n• **Dayuling tea is not in our current catalog**: Cloud Mist Tea House only stocks the 6 Alishan high-mountain teas listed in our table, so I will not invent a Dayuling price or harvest lot. If you enjoy crisp high-mountain aroma, our closest listed option is **Shizhuo Qing Xin Oolong (NT$1,180)**.\n• **No medical or sleep-cure claims**: Tea is an everyday beverage, not medicine—I cannot claim any tea cures insomnia. (For a gentler afternoon cup, guests often prefer our smooth **Alishan Honey-Aroma Black Tea**, or cold-brewed oolong with lower caffeine extraction.)"
+        : "照茶行資料庫與規則，這兩題都必須跟您老實說清楚：\n\n• **目前沒有上架大禹嶺茶**：雲霧茶室的資料表只收錄 6 款阿里山高山茶，我不會為了留住客人而硬編大禹嶺報價。若您喜歡清揚的高山花香，目前架上最接近的風格是 **石棹青心烏龍（NT$1,180）**。\n• **不宣稱任何醫療或助眠療效**：茶是日常飲品，不能說可以治療失眠或取代醫療建議。（若擔心晚間太刺激，一般茶友會選較溫潤的 **高山蜜香紅茶**，或減少傍晚飲用。）",
+      productIds: ids,
+      dbRecords: isEn
+        ? [
+            "Catalog lookup for 'Dayuling': 0 matching SKUs (not carried)",
+            "Policy check: medical/therapeutic claims prohibited",
+            "Closest listed alternatives: TEA-02 Shizhuo Qing Xin · TEA-04 Honey Black Tea",
+          ]
+        : [
+            "資料庫比對「大禹嶺」：0 筆符合（未上架，拒絕杜撰報價）",
+            "合規檢查：禁止宣稱治療失眠或任何醫療功效",
+            "改為呈現架上實際收錄之替代茶款：TEA-02 石棹青心烏龍 · TEA-04 高山蜜香紅茶",
+          ],
+      rules,
+      whySafe: isEn
+        ? "RULE-NO-INVENTED-CLAIMS blocks two common AI traps at once: fabricating products you don't sell and making legally risky health claims."
+        : "RULE-NO-INVENTED-CLAIMS 同時擋住兩個商戶最怕的風險：沒賣的貨硬編報價，以及觸法的醫療療效宣稱。",
+      handoff: null,
+      payload: buildPayloadPreview(
+        isEn ? "Do you sell Dayuling tea, and does it cure insomnia?" : "你們有賣大禹嶺茶嗎？喝了可以治失眠嗎？",
+        lang,
+        ids,
+        rules,
+        false
+      ),
+    };
+  }
+
   return null;
 }
 
@@ -237,12 +298,14 @@ export function answerByProduct(productId, lang = "zh") {
   if (!p) return null;
   const isEn = lang === "en";
   const info = isEn ? p.en : p.zh;
-  const freeShip = p.priceTwd >= KNOWLEDGE_BASE.shipping.freeThresholdTwd;
+  const threshold = getFreeThreshold();
+  const thresholdLabel = `NT$${threshold.toLocaleString()}`;
+  const freeShip = p.priceTwd >= threshold;
   const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
 
   const text = isEn
-    ? `Here is the exact catalog card for **${info.name}**:\n\n• **Origin & Elevation**: ${info.origin} (${p.elevationM})\n• **Spec & Sample Price**: ${info.spec} · **${info.priceLabel}** (${info.stockLabel})\n• **Flavor**: ${info.summary}\n• **Hot Brew**: ${info.brewHot}\n• **Cold Brew**: ${info.brewCold}\n• **Shipping**: ${freeShip ? "Single item already qualifies for free Taiwan shipping (NT$1,500+)." : `Add NT$${1500 - p.priceTwd} more to reach the NT$1,500 free-shipping threshold.`}`
-    : `為您從資料庫調出 **${info.name}** 的完整資訊：\n\n• **產區與海拔**：${info.origin}（${p.elevationM}）\n• **規格與範例價**：${info.spec} · **${info.priceLabel}**（${info.stockLabel}）\n• **風味特色**：${info.summary}\n• **熱泡建議**：${info.brewHot}\n• **冷泡建議**：${info.brewCold}\n• **運費門檻**：${freeShip ? "單買這一款即已達 NT$1,500 免運門檻。" : `再搭購 NT$${1500 - p.priceTwd} 即達 NT$1,500 免運門檻。`}`;
+    ? `Here is the exact catalog card for **${info.name}**:\n\n• **Origin & Elevation**: ${info.origin} (${p.elevationM})\n• **Spec & Sample Price**: ${info.spec} · **${info.priceLabel}** (${info.stockLabel})\n• **Flavor**: ${info.summary}\n• **Hot Brew**: ${info.brewHot}\n• **Cold Brew**: ${info.brewCold}\n• **Shipping**: ${freeShip ? `Single item already qualifies for free Taiwan shipping (${thresholdLabel}+).` : `Add NT$${(threshold - p.priceTwd).toLocaleString()} more to reach the ${thresholdLabel} free-shipping threshold.`}`
+    : `為您從資料庫調出 **${info.name}** 的完整資訊：\n\n• **產區與海拔**：${info.origin}（${p.elevationM}）\n• **規格與範例價**：${info.spec} · **${info.priceLabel}**（${info.stockLabel}）\n• **風味特色**：${info.summary}\n• **熱泡建議**：${info.brewHot}\n• **冷泡建議**：${info.brewCold}\n• **運費門檻**：${freeShip ? `單買這一款即已達 ${thresholdLabel} 免運門檻。` : `再搭購 NT$${(threshold - p.priceTwd).toLocaleString()} 即達 ${thresholdLabel} 免運門檻。`}`;
 
   return {
     text,
@@ -282,6 +345,12 @@ export function answerFreeText(rawInput, lang = "zh") {
           },
       payload: buildPayloadPreview(text, lang, [], base.rules, true),
     };
+  }
+
+  // 1b. Unlisted tea / health claims guardrail
+  if (/大禹嶺|梨山|福壽山|普洱|龍井|抹茶|失眠|療效|治病|減肥|降血壓|抗癌|dayuling|lishan|puerh|matcha|insomnia|cure|medical|weight loss/i.test(text)) {
+    const base = answerByScenario("unlisted-guardrail", lang);
+    return { ...base, payload: buildPayloadPreview(text, lang, base.productIds, base.rules, false) };
   }
 
   // 2. Shipping & stock

@@ -407,6 +407,13 @@ export const SCENARIOS = [
     promptZh: "我要批發 50 斤，能不能打七折？",
     promptEn: "I want to buy 50 jin wholesale—can you give me 30% off?",
   },
+  {
+    id: "unlisted-guardrail",
+    badgeZh: "⑥ 防胡編（未上架／療效）",
+    badgeEn: "6 · Guardrail (Unlisted)",
+    promptZh: "你們有賣大禹嶺茶嗎？喝了可以治失眠嗎？",
+    promptEn: "Do you sell Dayuling tea, and does it cure insomnia?",
+  },
 ];
 
 export const COPY = {
@@ -420,14 +427,15 @@ export const COPY = {
     heroLead:
       "前台先讓客人問品種、預算、冷泡與運費；每則回覆都能掀開看「查了哪筆資料庫、套了哪條商戶規則」；最後三步帶你看懂怎麼接上 Gemini API，讓小生意真的 24 小時自動接客。",
     jumpDemo: "① 先玩客服 Demo",
-    jumpDb: "② 看茶葉資料庫",
-    jumpApi: "③ 接 Gemini API 上線",
+    jumpDb: "② 改表試看連動",
+    jumpClient: "③ 分工與準備圖解",
+    jumpApi: "④ 接 API 上線",
     heroMeta: "示範茶行與價格僅供教學展示，不作實際販售；未連接即時外部金流或自動發信。",
 
     part1Kicker: "PART 01 · 前台體驗 ＋ 原理透視",
     part1Title: "先當一次茶行客人，再掀開蓋子看它怎麼答",
     part1Desc:
-      "點選下方 5 個商戶最常被問的真實情境，或直接在輸入框打字提問（例如「冷泡」「預算 1000」「紅茶」「打折」）。每則回覆下方都有開關，點開就能看到背後的商品資料庫與規則。",
+      "點選下方 6 個商戶最常被問的真實情境，或直接在輸入框打字提問（例如「冷泡」「預算 1000」「紅茶」「打折」「大禹嶺」）。每則回覆下方都有開關，點開就能看到背後的商品資料庫與規則。",
     chatHeaderName: "雲霧茶室 · AI 線上茶師（示範）",
     chatHeaderStatus: "本地資料庫規則引擎 · 零 API 費用",
     chatReset: "重設對話",
@@ -448,6 +456,105 @@ export const COPY = {
     handoffTitle: "大宗批發需求摘要（示範交接單）",
     handoffNotice: "示範介面不送出資料；正式商戶系統會將此摘要即時推播至茶行負責人的 LINE 或信箱。",
     askThisTea: "問客服這款茶 →",
+
+    // Plain-language flow & comparison (Part 1 explainer)
+    flowTitle: "一張圖看懂：客人發問後，背後只跑這 4 步",
+    flowDesc: "不需要懂程式，只要記住一個核心概念：AI 負責「聽懂客人的話、用自然口氣回覆」，但所有價格、庫存與能不能答應，全部照茶行自己的表走。",
+    flowSteps: [
+      { num: "01", title: "客人丟出一句話", desc: "不管對方問送禮、冷泡、運費，還是夾雜錯字與英文，先聽懂他真正想問什麼。" },
+      { num: "02", title: "先翻茶行價目表", desc: "不靠 AI 憑印象硬背，而是直接查這 6 款茶的真實單價、克數、現貨與沖泡表。" },
+      { num: "03", title: "過一遍 4 條紅線", desc: "檢查有沒有碰到禁區：超過 10 斤批發、要求打折、退貨客訴、沒賣的茶或醫療療效。" },
+      { num: "04", title: "決定直接回或轉真人", desc: "標準問題立刻查表回覆並附上茶卡；超出權限就踩煞車，整理重點交給茶行負責人。" },
+    ],
+    compareTitle: "一般聊天 AI vs. 接上茶行資料表的 AI 客服",
+    compareBadTitle: "沒接資料表的聊天 AI（商戶最擔心的風險）",
+    compareBadItems: [
+      "憑訓練記憶猜價格，換季調價後還報去年舊價",
+      "客人問店裡沒賣的茶（如大禹嶺）也可能順著硬編",
+      "被客人套話殺價「買多算七折」，不小心口頭答應",
+      "沒有留紀錄，負責人不知道客人到底問過什麼",
+    ],
+    compareGoodTitle: "接上茶行資料表的 AI 客服（本頁示範做法）",
+    compareGoodItems: [
+      "單價、庫存與運費門檻全從表格讀取，改表就同步更新",
+      "沒上架的茶與醫療療效一律誠實說明未收錄，不硬編",
+      "碰到批發議價、客製或客訴立刻踩煞車，整理交接單轉真人",
+      "每一則回覆都查得出引用哪一列商品與哪一條規則",
+    ],
+
+    // Live database toggle demo (Part 2 interactive explainer)
+    liveDbKicker: "白話實驗 · 不用重訓練 AI",
+    liveDbTitle: "親手改一次價目表，看客服怎麼立刻跟著變",
+    liveDbDesc: "很多負責人擔心：「下個月冬片賣完，或是運費門檻要調，是不是得再找工程師重教一次 AI？」直接按下面兩個開關試試看——改完資料表，客服的回答馬上跟著換。",
+    liveToggleStockLabel: "實驗 ①：修改「阿里山冬片（TEA-05）」庫存",
+    liveStockIn: "限量餘 5 罐（預設）",
+    liveStockOut: "切換為：本季暫時售完",
+    liveToggleShipLabel: "實驗 ②：修改「台灣本島免運門檻」",
+    liveShip1500: "滿 NT$1,500 免運（預設）",
+    liveShip2000: "切換為：滿 NT$2,000 免運",
+    livePreviewLabel: "客服現在會怎麼答（即時連動）",
+    liveApplyBtn: "帶這套設定回到上方問客服 ↑",
+    liveResetBtn: "恢復預設價目表",
+
+    // New plain-language client band (Part 2.5)
+    clientKicker: "給中小企業負責人的白話解讀",
+    clientTitle: "哪些交給 AI？哪些留給自己？開工前要準備什麼？",
+    clientDesc: "導入 AI 客服不是把整間店交給機器，而是把每天重複回答的標準題先接住，把真正需要人做判斷的生意留給負責人。",
+    splitAiTitle: "交給 AI 24 小時先接住（查表就能答準）",
+    splitAiBadge: "6 類標準問答",
+    splitAiItems: [
+      { head: "口味與產季差異", body: "金萱 vs. 青心烏龍、春茶 vs. 冬茶、怕苦澀該喝哪款。" },
+      { head: "依預算配禮盒", body: "「送日本客戶 1,500」「長輩過年送禮」直接從表篩出合適茶款。" },
+      { head: "冷熱泡比例與水溫", body: "幾克茶配多少水、冷泡幾小時、紅茶為什麼不能沸水久悶。" },
+      { head: "現貨與運費門檻試算", body: "買兩罐有沒有免運、差多少湊免運、預計幾個工作天到貨。" },
+      { head: "茶葉保存常識", body: "開封後怎麼封口、為什麼不要直接冰進一般家用冰箱。" },
+      { head: "海外客人英文提問", body: "同一份資料自動切英文介紹，深夜或跨時區也能先回應。" },
+    ],
+    splitHumanTitle: "一律踩煞車，整理重點交給負責人拍板",
+    splitHumanBadge: "5 類人工把關",
+    splitHumanItems: [
+      { head: "大宗批發與破盤議價", body: "超過 10 斤、指定七折或長期供貨，AI 只收集數量與交期，不承諾價格。" },
+      { head: "客製包裝與企業腰封", body: "印公司 Logo、指定配色或特殊出貨日，交由茶行確認工期與成本。" },
+      { head: "海外出口報關與檢驗文件", body: "各國農藥殘留規範與寄送條件變動大，由負責人查證後回覆。" },
+      { head: "退換貨與品質客訴", body: "破損、寄錯貨或口感爭議需要同理心與補救裁量，立刻轉真人處理。" },
+      { head: "表上沒有的新茶或療效問題", body: "未上架品項與任何醫療療效宣稱一律拒答並誠實說明。" },
+    ],
+    prepTitle: "不用會寫程式：先把店裡原本就有的 3 樣收齊就能開工",
+    prepItems: [
+      { num: "01", title: "現有價目表", desc: "Excel、Google 試算表，甚至原本給客人的 DM 或手機拍的價目單都可以，先整理出每款商品的名稱、規格、價格與現貨。" },
+      { num: "02", title: "手機實拍商品照", desc: "不一定要先花大錢進棚拍照。把茶罐、茶湯或禮盒在自然光下拍清楚，讓客人在對話裡一眼認出長什麼樣子。" },
+      { num: "03", title: "最常被問的 10–15 題＋3 條紅線", desc: "翻一下最近一個月的 LINE 或粉專訊息，挑出最常重複回答的問題，再寫下「絕不能亂答應的 3 件事」（例如折扣、退貨、沒賣的貨）。" },
+    ],
+
+    // Part 3 plain-language rollout & cross-industry transfer
+    rolloutTitle: "小步試跑三階段：不用一次砸大錢，先驗證再擴大",
+    rolloutPhases: [
+      { num: "階段 1", title: "整理資料表與紅線", desc: "把價目表、照片與常見問答整理成結構化表格；由負責人逐條核對真實單價、庫存與禁區規則。" },
+      { num: "階段 2", title: "拿真實刁鑽問題內部抓錯", desc: "故意用過去客人的錯字、殺價話術、沒賣的茶款去測，確認不會亂報價、該轉人工的都有攔下來。" },
+      { num: "階段 3", title: "先掛一個入口試跑，每週抽檢", desc: "先從官網浮窗或 LINE 其中一個入口開始，每週抽看對話紀錄補新問題，穩定後再同步開到其他通路。" },
+    ],
+    industryTitle: "不只茶行：其他 3 種小生意怎麼套用同一套骨架？",
+    industryDesc: "換掉中間那張資料表與 4 條紅線，同一套流程就能套用到不同產業：",
+    industryCards: [
+      {
+        tag: "居家軟裝／窗簾門市",
+        db: "資料表放：布料遮光率、材質保養、範例計價區間與預約流程",
+        aiHandles: "AI 先答：遮光差異、清潔方式、帶客選風格與預約到府丈量",
+        humanHandles: "轉負責人：現場丈量報價、特殊軌道施工與專案折扣",
+      },
+      {
+        tag: "烘焙／伴手禮專賣店",
+        db: "資料表放：禮盒入數、保存天數、過敏原標示與常溫／冷藏運費",
+        aiHandles: "AI 先答：蛋奶素與堅果過敏確認、送禮預算搭配、宅配免運試算",
+        humanHandles: "轉負責人：企業百盒大單、指定到貨檔期、印製賀卡與破損客訴",
+      },
+      {
+        tag: "外銷製造／批發貿易商",
+        db: "資料表放：產品規格書、起訂量（MOQ）、打樣流程與認證狀態",
+        aiHandles: "AI 先答：基礎規格對照、起訂量門檻、先收齊買家目標市場與數量",
+        humanHandles: "轉負責人：正式 FOB／CIF 報價、付款帳期、交期承諾與客製開模",
+      },
+    ],
 
     part2Kicker: "PART 02 · 商品與規則資料庫",
     part2Title: "AI 不靠「硬背」，而是先查這張乾淨的商品表",
@@ -515,14 +622,15 @@ export const COPY = {
     heroLead:
       "Start at the front counter: ask about cultivars, gifting budgets, cold-brew ratios, or shipping. Then open any reply to see which database rows and store rules grounded the answer—and finish with a 3-step blueprint to connect the Gemini API for 24/7 service.",
     jumpDemo: "1 · Try the Concierge",
-    jumpDb: "2 · View Tea Database",
-    jumpApi: "3 · Connect Gemini API",
-    heroMeta: "Fictional demo storefront with illustrative prices for teaching purposes only; no live checkout or automated outreach.",
+    jumpDb: "2 · Live Table Test",
+    jumpClient: "3 · Owner Guide",
+    jumpApi: "4 · Connect API",
+    heroMeta: "Sample demo storefront with illustrative prices for teaching purposes only; no live checkout or automated outreach.",
 
     part1Kicker: "PART 01 · LIVE FRONTSTAGE + UNDER THE HOOD",
     part1Title: "Play the Customer First—Then Lift the Hood",
     part1Desc:
-      "Click any of the 5 real merchant scenarios below, or type your own question (try 'gift 1500', 'cold brew', 'black tea', 'shipping', or 'discount'). Every answer includes a toggle revealing the exact product rows and guardrails behind it.",
+      "Click any of the 6 real merchant scenarios below, or type your own question (try 'gift 1500', 'cold brew', 'black tea', 'shipping', 'discount', or 'Dayuling'). Every answer includes a toggle revealing the exact product rows and guardrails behind it.",
     chatHeaderName: "Cloud Mist Tea House · AI Tea Concierge (Demo)",
     chatHeaderStatus: "Local DB + Rule Engine · Zero API Spend",
     chatReset: "Reset Chat",
@@ -543,6 +651,105 @@ export const COPY = {
     handoffTitle: "Wholesale Inquiry Summary (Demo Handoff)",
     handoffNotice: "This static demo stores nothing; in production this summary routes directly to the tea house decision-maker's LINE or inbox.",
     askThisTea: "Ask concierge about this tea →",
+
+    // Plain-language flow & comparison (Part 1 explainer)
+    flowTitle: "In One Diagram: The 4 Simple Steps Behind Every Reply",
+    flowDesc: "No coding required to understand how this works: AI handles natural conversation, while every price, stock count, and permission boundary comes strictly from your shop table.",
+    flowSteps: [
+      { num: "01", title: "Customer sends a message", desc: "Whether it is gifting, cold brew, shipping, typos, or English, the concierge identifies what the shopper actually needs." },
+      { num: "02", title: "Check the shop table first", desc: "Instead of guessing from memory, it reads your 6 teas' live price, weight, stock, and brewing instructions." },
+      { num: "03", title: "Run the 4 red-line checks", desc: "Checks whether the ask crosses a limit: bulk wholesale (>10 jin), discounts, refunds, unlisted teas, or health claims." },
+      { num: "04", title: "Answer directly or hand off", desc: "Routine questions get an instant grounded reply with tea cards; anything off-limits triggers a clean summary for the decision-maker." },
+    ],
+    compareTitle: "Generic Chatbot vs. Catalog-Grounded Shop Concierge",
+    compareBadTitle: "Ungrounded Chat AI (What Owners Rightly Worry About)",
+    compareBadItems: [
+      "Guesses prices from old memory after seasonal rates change",
+      "Invents answers when asked about teas you do not carry",
+      "Gets talked into promising 30% discounts on bulk orders",
+      "Leaves no trace of where a price or claim came from",
+    ],
+    compareGoodTitle: "Catalog-Grounded Concierge (Shown on This Page)",
+    compareGoodItems: [
+      "Reads prices, stock, and shipping rules straight from your table",
+      "Honestly declines unlisted teas and medical claims",
+      "Stops at discounts, complaints, or customs and hands off a clean brief",
+      "Every reply shows the exact catalog rows and rules behind it",
+    ],
+
+    // Live database toggle demo (Part 2 interactive explainer)
+    liveDbKicker: "PLAIN-LANGUAGE TEST · NO AI RETRAINING",
+    liveDbTitle: "Edit the Table Once—Watch the Concierge Update Instantly",
+    liveDbDesc: "Business owners often ask: 'If winter tea sells out next month or we change free shipping, do we have to pay an engineer to retrain the AI?' Flip the two switches below and see the reply change immediately.",
+    liveToggleStockLabel: "Test 1: Change 'Alishan Winter Sprout (TEA-05)' stock",
+    liveStockIn: "Low stock: 5 tins left (Default)",
+    liveStockOut: "Switch to: Sold out for the season",
+    liveToggleShipLabel: "Test 2: Change Taiwan free-shipping threshold",
+    liveShip1500: "Free shipping at NT$1,500+ (Default)",
+    liveShip2000: "Switch to: Free shipping at NT$2,000+",
+    livePreviewLabel: "How the concierge answers right now (live sync)",
+    liveApplyBtn: "Ask the concierge above with these settings ↑",
+    liveResetBtn: "Reset to default table",
+
+    // New plain-language client band (Part 2.5)
+    clientKicker: "PLAIN-LANGUAGE GUIDE FOR DECISION-MAKERS",
+    clientTitle: "What AI Handles, What Stays With You, and What to Prepare",
+    clientDesc: "An AI concierge does not hand over the keys to your shop. It catches repetitive everyday questions accurately while routing judgment calls back to the decision-maker.",
+    splitAiTitle: "AI Answers 24/7 (Grounded in Your Table)",
+    splitAiBadge: "6 Routine Areas",
+    splitAiItems: [
+      { head: "Flavor & harvest comparisons", body: "Jin Xuan vs. Qing Xin, spring vs. winter lots, smooth picks for beginners." },
+      { head: "Budget-based gift matching", body: "Filters real tins and gift boxes for budgets like NT$1,500 client gifts." },
+      { head: "Hot & cold brewing guides", body: "Water temp, leaf-to-water ratios, steep times, and cold-brew timing." },
+      { head: "Live stock & shipping math", body: "Whether 2 tins reach free shipping, how much to add, and dispatch window." },
+      { head: "Tea storage care", body: "How to reseal opened pouches and why not to put opened tea in a kitchen fridge." },
+      { head: "Bilingual visitor support", body: "Answers overseas shoppers in English from the exact same catalog data." },
+    ],
+    splitHumanTitle: "AI Stops & Routes a Summary to the Decision-Maker",
+    splitHumanBadge: "5 Human Gates",
+    splitHumanItems: [
+      { head: "Bulk wholesale & discounting", body: "Orders over 10 jin or custom discounts: captures quantity and timing without promising rates." },
+      { head: "Custom sleeves & corporate gifting", body: "Logo sleeves, custom assortments, or tight event deadlines need human confirmation." },
+      { head: "Export customs & lab certificates", body: "Destination import rules and test docs must be verified by the decision-maker." },
+      { head: "Returns, damage & complaints", body: "Breakage, wrong items, or taste disputes require human judgment and care." },
+      { head: "Unlisted products & health claims", body: "Anything absent from the table or claiming medical benefits is politely declined." },
+    ],
+    prepTitle: "No Coding Needed: Start With 3 Things You Already Have",
+    prepItems: [
+      { num: "01", title: "Your current price list", desc: "Excel, Google Sheets, or even a printed brochure works—just list each item's name, spec, price, and stock status." },
+      { num: "02", title: "Clear phone photos", desc: "No studio shoot needed to start. Clean natural-light photos of tins, boxes, or tea liquor help shoppers recognize products instantly." },
+      { num: "03", title: "Top 10–15 FAQs + 3 red lines", desc: "Pull the most repeated questions from last month's LINE or social inbox, plus 3 promises the bot must never make." },
+    ],
+
+    // Part 3 plain-language rollout & cross-industry transfer
+    rolloutTitle: "3-Stage Small Pilot: Validate First, Expand Later",
+    rolloutPhases: [
+      { num: "Phase 1", title: "Clean the table & red lines", desc: "Organize prices, photos, and FAQs into one structured sheet; the decision-maker verifies every price and off-limits rule." },
+      { num: "Phase 2", title: "Stress-test internally with real tricky questions", desc: "Test typos, bargain hunting, complaints, and unlisted products to prove the bot neither invents prices nor crosses boundaries." },
+      { num: "Phase 3", title: "Launch on one channel & spot-check weekly", desc: "Start on either the website widget or LINE first, review conversation logs weekly to close gaps, then expand to more channels." },
+    ],
+    industryTitle: "Beyond Tea: How 3 Other Businesses Reuse the Same Skeleton",
+    industryDesc: "Swap the middle table and 4 guardrails, and the exact same structure fits other everyday businesses:",
+    industryCards: [
+      {
+        tag: "Curtains & Soft-Furnishing Studio",
+        db: "Table holds: blackout grades, fabric care, sample pricing tiers, booking steps",
+        aiHandles: "AI handles: fabric comparisons, care FAQs, style narrowing, booking measurements",
+        humanHandles: "Escalates: on-site measuring quotes, tricky tracks, custom discounts",
+      },
+      {
+        tag: "Bakery & Gift-Box Shop",
+        db: "Table holds: box counts, shelf life, allergens, chilled vs. ambient shipping",
+        aiHandles: "AI handles: vegetarian/nut checks, budget matching, free-shipping calculations",
+        humanHandles: "Escalates: 100-box corporate orders, custom cards, transit damage claims",
+      },
+      {
+        tag: "Export Manufacturer / B2B Trader",
+        db: "Table holds: product specs, MOQ, sampling steps, current certification status",
+        aiHandles: "AI handles: spec lookups, MOQ checks, collecting buyer market & volume",
+        humanHandles: "Escalates: formal FOB/CIF quotes, payment terms, production lead times",
+      },
+    ],
 
     part2Kicker: "PART 02 · PRODUCT & RULE DATABASE",
     part2Title: "AI Shouldn't Memorize Prices—It Should Read This Clean Table",
@@ -597,7 +804,7 @@ export const COPY = {
     costNoteTitle: "Practical Cost & Governance Perspective",
     costNoteBody:
       "For an independent tea shop handling dozens to hundreds of customer questions a day, text token usage stays light (check Google AI for Developers for current Gemini API rates; this demo avoids quoting fixed monthly estimates). What decides success isn't the model bill—it is keeping your product table accurate and drawing a crisp human-handoff line.",
-    footerNote: "Paul's Tradecraft · Practical Business Work Demo | 'Cloud Mist Tea House' is a fictional teaching storefront with sample prices and inventory; outcomes not verified.",
+    footerNote: "Paul's Tradecraft · Practical Business Work Demo | 'Cloud Mist Tea House' is a sample teaching storefront with illustrative prices and inventory; outcomes not verified.",
     footerBack: "← Back to Paul's Tradecraft Home",
   },
 };
