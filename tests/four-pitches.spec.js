@@ -12,7 +12,8 @@ test.beforeAll(async () => {
   server = createServer((req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
     let path = decodeURIComponent(url.pathname); if (path.endsWith("/")) path += "index.html";
-    const file = resolve(ROOT, `.${path}`);
+    let file = resolve(ROOT, `.${path}`);
+    if (!existsSync(file) || statSync(file).isDirectory()) file = resolve(ROOT, "public", `.${path}`);
     if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.statusCode = 404; res.end("not found"); return; }
     res.setHeader("Content-Type", TYPES[extname(file)] || "application/octet-stream"); res.end(readFileSync(file));
   });

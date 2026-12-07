@@ -44,7 +44,7 @@ for (const sample of samples) {
       e: getComputedStyle(document.querySelector("#showcase p")).color,
       h: getComputedStyle(document.querySelector("#showcase-heading")).color,
     }));
-    expect(colors.e).toBe("rgb(138, 106, 43)");
-    expect(colors.h).toBe("rgb(138, 106, 43)");
+    expect(colors.e).toBe("rgb(245, 158, 11)");
+    expect(colors.h).toBe("rgb(245, 158, 11)");
   });
 }

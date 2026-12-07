@@ -180,7 +180,7 @@ test("the nook view tells its small stories on click, in the reader's language",
   await page.locator("#nookView").click();
   await settleNook(page);
   const info = await page.evaluate(() => window.__room03.nookHotspotInfo());
-  expect(info.keys).toEqual(["totes", "note", "corkboard", "keyShelf", "puppy"]);
+  expect(info.keys).toEqual(["totes", "note", "corkboard", "keyShelf", "puppy", "cableCar"]);
   expect(info.hintShown, "the first visit shows where to look").toBe(true);
   expect(info.caption, "the hint names the three things").toContain("點一下");
   expect(info.tvCutHidden, "the panel end stays hidden while the stories are reachable").toBe(true);
@@ -190,6 +190,7 @@ test("the nook view tells its small stories on click, in the reader's language",
     corkboard: "軟木板上的蠟筆畫，是小姪女畫的。",
     keyShelf: "鑰匙層板：回家先把鑰匙放下。",
     puppy: "小狗在等誰回家，等到睡著了。",
+    cableCar: "從餐櫃搬來的小纜車，現在住在這個角落。",
   };
   for (const key of info.keys) {
     const [x, y] = info.screen[key];

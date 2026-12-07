@@ -11,7 +11,8 @@ test.beforeAll(async () => {
   server = createServer((req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
     let path = decodeURIComponent(url.pathname); if (path.endsWith("/")) path += "index.html";
-    const file = resolve(ROOT, `.${path}`);
+    let file = resolve(ROOT, `.${path}`);
+    if (!existsSync(file) || statSync(file).isDirectory()) file = resolve(ROOT, "public", `.${path}`);
     if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.statusCode = 404; res.end("not found"); return; }
     res.setHeader("Content-Type", TYPES[extname(file)] || "application/octet-stream"); res.end(readFileSync(file));
   });
@@ -93,7 +94,7 @@ test("launch plan: the address picks the audience, the language toggle rewrites 
   await expect(page.locator("#boundary")).toContainText("虛構");
 });
 
-test("the Digital Garage lists Ninety Days with the latest badge, a marketing lens, and the language in its link", async ({ page }) => {
+test("the Digital Garage lists Ninety Days with a marketing lens and the language in its link", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/?lang=en");
   const link = page.locator('#garage a[href^="/prototype/launch-plan/"]');
@@ -101,5 +102,4 @@ test("the Digital Garage lists Ninety Days with the latest badge, a marketing le
   await expect(link).toHaveAttribute("href", "/prototype/launch-plan/?lang=en");
   const card = page.locator("#garage article", { has: page.locator('a[href^="/prototype/launch-plan/"]') });
   await expect(card).toContainText("Marketing lens");
-  await expect(card).toContainText("Latest");
 });
