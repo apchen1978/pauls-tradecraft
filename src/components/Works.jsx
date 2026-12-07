@@ -17,7 +17,7 @@ import TradeDecisionWorkflow from "./TradeDecisionWorkflow.jsx";
 import ProfitCalculator from "./ProfitCalculator.jsx";
 import { workflowEntry } from "../data/tradeDecisionWorkflow.js";
 import { calculatorEntry } from "../data/profitCalculator.js";
-import { FoldToggle, firstSentence, foldClass, useFold } from "./FoldedIntro.jsx";
+import { firstSentence, foldClass, useFold } from "./FoldedIntro.jsx";
 import CoverImage from "./CoverImage.jsx";
 import EditorialCover, { editorialCoverIds } from "./EditorialCover.jsx";
 
@@ -38,6 +38,28 @@ const WIDE_CARDS = {
   "global-business-development": { balance: true },
   "trade-profit-navigator": { balance: true },
 };
+const WORK_FOLD_LABELS = {
+  related: {
+    zh: { more: "看相關作品", less: "收起相關作品" },
+    en: { more: "Explore related works", less: "Hide related works" },
+  },
+  process: {
+    zh: { more: "看運作流程", less: "收起運作流程" },
+    en: { more: "See how it works", less: "Hide how it works" },
+  },
+};
+
+function WorkFoldToggle({ open, onToggle, controls, labels, className = "mt-4" }) {
+  const { lang } = useLang();
+  const label = labels[lang] ?? labels.en;
+  return (
+    <button type="button" aria-expanded={open} aria-controls={controls} onClick={onToggle}
+      className={`${className} inline-flex items-center gap-2 text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber`}>
+      <span>{open ? label.less : label.more}</span>
+      <CaretDown size={16} weight="bold" aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+    </button>
+  );
+}
 // MORI is shown in Selected Works. Keep the record in works.js, but do not
 // render a second card in this catalog.
 const CATALOG_OMIT_IDS = new Set(["mori-soft-furnishing-website"]);
@@ -670,8 +692,8 @@ function FeaturedSystem({ work }) {
 
   return (
     <article ref={featuredRef} id={work.id} className="scroll-mt-28 overflow-hidden rounded-card border border-forest/25 bg-pine text-bone">
-      <div className="grid lg:grid-cols-[0.88fr_1.12fr]">
-        <div className="flex flex-col px-6 py-8 md:px-10 md:py-11 lg:px-9 lg:py-9">
+      <div className="grid lg:grid-cols-[0.88fr_1.12fr] lg:grid-rows-[auto_1fr]">
+        <div className="px-6 pb-6 pt-8 md:px-10 md:pt-11 lg:col-start-1 lg:row-start-1 lg:px-9 lg:pb-0 lg:pt-9">
           <div data-featured-copy className="flex flex-wrap items-center gap-2 text-xs font-medium  text-gold">
             <span>{copy.tag}</span>
             {work.verified && work.link && <LiveChip t={t} tone="dark" />}
@@ -679,7 +701,22 @@ function FeaturedSystem({ work }) {
           </div>
           <h3 data-featured-copy className="mt-5 max-w-md text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-bone md:text-4xl">{copy.title}</h3>
           <p data-featured-copy className="mt-5 max-w-[43ch] text-base leading-relaxed text-ondark-meta">{copy.desc}</p>
-          <FoldToggle open={fold.open} onToggle={fold.toggle} controls={moreId} className="mt-5 text-gold" />
+        </div>
+        <a data-featured-visual href={withDemoLang(work.link, lang)} target="_blank" rel="noopener noreferrer" aria-label={copy.title} className="focus-visible:outline-offset-[-4px] group relative flex items-center border-t border-bone/10 bg-pine lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0">
+          {editorialCoverIds.has(work.id) ? <EditorialCover work={work} lang={lang} /> : (
+            <div className="w-full overflow-hidden rounded-field border border-bone/15 bg-bone">
+              <div className="flex items-center gap-1.5 border-b border-ink/10 bg-paper px-4 py-2.5" aria-hidden="true">
+                <span className="size-2 rounded-full bg-ink/15" />
+                <span className="size-2 rounded-full bg-ink/15" />
+                <span className="size-2 rounded-full bg-ink/15" />
+              </div>
+              <CoverImage src={cover} alt={work.imageAlt[lang]} className={`aspect-[16/9] w-full ${work.imageFit === "contain" ? "bg-paper object-contain" : "object-cover object-top"} transition-transform duration-700 group-hover:scale-[1.015]`} />
+            </div>
+          )}
+          <span className="absolute bottom-7 right-7 rounded-field bg-ink/90 px-3 py-2 text-xs font-semibold text-bone opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">{linkLabel} →</span>
+        </a>
+        <div className="flex flex-col px-6 pb-8 pt-6 md:px-10 md:pb-11 lg:col-start-1 lg:row-start-2 lg:px-9 lg:pb-9 lg:pt-0">
+          <WorkFoldToggle open={fold.open} onToggle={fold.toggle} controls={moreId} className="text-gold" labels={WORK_FOLD_LABELS.process} />
           <div id={moreId} className={foldClass(fold.open)}>
           {copy.caseSummary && (
             <p data-featured-copy className="mt-7 border-l border-gold pl-4 text-sm leading-relaxed text-ondark">{copy.caseSummary}</p>
@@ -702,19 +739,6 @@ function FeaturedSystem({ work }) {
           )}
           {work.demoNote && <p className="mt-4 text-xs leading-relaxed text-ondark-meta">{work.demoNote[lang]}</p>}
         </div>
-        <a data-featured-visual href={withDemoLang(work.link, lang)} target="_blank" rel="noopener noreferrer" aria-label={copy.title} className="focus-visible:outline-offset-[-4px] group relative flex items-center border-t border-bone/10 bg-pine lg:border-l lg:border-t-0">
-          {editorialCoverIds.has(work.id) ? <EditorialCover work={work} lang={lang} /> : (
-            <div className="w-full overflow-hidden rounded-field border border-bone/15 bg-bone">
-              <div className="flex items-center gap-1.5 border-b border-ink/10 bg-paper px-4 py-2.5" aria-hidden="true">
-                <span className="size-2 rounded-full bg-ink/15" />
-                <span className="size-2 rounded-full bg-ink/15" />
-                <span className="size-2 rounded-full bg-ink/15" />
-              </div>
-              <CoverImage src={cover} alt={work.imageAlt[lang]} className={`aspect-[16/9] w-full ${work.imageFit === "contain" ? "bg-paper object-contain" : "object-cover object-top"} transition-transform duration-700 group-hover:scale-[1.015]`} />
-            </div>
-          )}
-          <span className="absolute bottom-7 right-7 rounded-field bg-ink/90 px-3 py-2 text-xs font-semibold text-bone opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">{linkLabel} →</span>
-        </a>
       </div>
       {work.id === "commercial-decision-desk" && (
         <figure data-cdd-snapshot className="border-t border-bone/15 px-4 py-4 md:px-10 md:py-7">
@@ -774,7 +798,7 @@ export function WorksFlagship() {
           </a>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-moss">{firstContainerStory.note[lang]}</p>
         </div>
-        <FoldToggle open={open} onToggle={toggle} controls="works-also-explore-nav" />
+        <WorkFoldToggle open={open} onToggle={toggle} controls="works-also-explore-nav" labels={WORK_FOLD_LABELS.related} />
         <nav id="works-also-explore-nav" aria-labelledby="works-also-explore" className={`mt-7 flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5 ${open ? "flex" : "hidden md:flex"}`}>
           <span id="works-also-explore" className="text-xs font-semibold text-moss">{t.works.alsoExplore}</span>
           {adjacentWorks.map((work) => (
