@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>從一件事開始學會 AI · AI Learning</title>
+<meta name="description" content="一支約 35 秒的示意動畫：沒有技術背景，如何先挑一件瑣事、從聊天跨進交辦、分清可不可逆、設好護欄，最後留下團隊的記憶。">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/ai-learning-story/">
+<link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/ai-learning-story/">
+<link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/ai-learning-story/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/ai-learning-story/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="從一件事開始學會 AI · Paul's Tradecraft">
+<meta property="og:description" content="35 秒看懂如何把 AI 變成學得會的工作習慣：先挑小事、拆開檢查、守住不可逆的那一關。">
+<meta property="og:url" content="https://paulstradecraft.com/prototype/ai-learning-story/">
+<meta property="og:image" content="https://paulstradecraft.com/prototype/ai-learning-story/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://paulstradecraft.com/prototype/ai-learning-story/og.jpg">
+<link rel="icon" href="data:,">
+<script src="/seo-lang.js?v=1" defer></script>
+<style>
+:root{
+  --bg:#05070d; --ink:#e8eef8; --muted:#9fb0c8; --line:rgba(255,255,255,.12);
+  --gold:#fbbf24; --gold2:#f7dd9a; --cyan:#38bdf8; --violet:#a78bfa; --rose:#fb7185; --green:#34d399; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;
+  background:
+   radial-gradient(1100px 700px at 50% 38%, rgba(56,189,248,.11), transparent 60%),
+   radial-gradient(900px 600px at 82% 88%, rgba(251,191,36,.08), transparent 60%),
+   radial-gradient(800px 500px at 12% 78%, rgba(52,211,153,.07), transparent 60%),
+   #05070d;}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 20px 0;position:relative;z-index:3}
+.brand{font:600 12px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.16em;color:var(--muted)}
+.brand b{color:var(--gold);font-weight:600}
+.lang{display:flex;gap:6px}
+.lang button,.ctl button,.cta a,.cta button{font:inherit;cursor:pointer}
+.lang button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600}
+.lang button[aria-pressed="true"]{color:#0b1020;background:var(--gold);border-color:var(--gold)}
+main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:6px 16px 0;z-index:2;min-height:0}
+.stage{position:relative;aspect-ratio:1/1;height:100%;max-height:min(92vw, 640px);max-width:100%;align-self:center}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s .9s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.scene:not(.active) *{animation:none!important}
+.caption{width:min(760px,100%);text-align:center;padding:4px 8px 6px;min-height:118px}
+.kicker{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.title{font-weight:700;font-size:clamp(22px,3.6vw,38px);line-height:1.2;letter-spacing:-.02em;background:linear-gradient(95deg,#fff 0%,var(--gold2) 60%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:10px;font-size:clamp(14px,1.9vw,17px);line-height:1.6;color:var(--muted)}
+.cap-in{animation:capIn .9s .25s both}
+@keyframes capIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 20px max(16px,env(safe-area-inset-bottom))}
+.cta{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.cta.show{display:flex;animation:capIn .8s both}
+.cta a,.cta button{border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.05)}
+.cta a.primary{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.ctl{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:4px;border-radius:4px;border:0;background:rgba(255,255,255,.16);position:relative;overflow:hidden;padding:0}
+.dots button i{position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.dots button.done i{transform:scaleX(1)}
+.dots button.cur i{animation:fill var(--dur,6s) linear forwards}
+.paused .dots button.cur i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;text-decoration:none;cursor:pointer}
+.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ctl .snd[aria-pressed="true"]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.ctl .pp{flex-shrink:0}
+.aura{animation:aura 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes aura{0%,100%{transform:scale(.96);opacity:.18}50%{transform:scale(1.12);opacity:.34}}
+.note{font-size:11px;color:rgba(159,176,200,.72);text-align:center;line-height:1.4}
+
+/* ---------- shared motion ---------- */
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .9s cubic-bezier(.2,.9,.25,1.15) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.fade{opacity:0;animation:fadeIn 1s ease var(--d,0s) both}
+@keyframes fadeIn{to{opacity:1}}
+.draw{stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300);animation:draw 1.4s ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.breathe{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.18);opacity:.9}}
+.ring{fill:none;stroke-width:1.2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ring 4.2s ease-out var(--d,0s) infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.chip{position:absolute;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;font-size:clamp(11px,1.7vw,14px);font-weight:600;white-space:nowrap;color:var(--ink);border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.10);backdrop-filter:blur(6px);opacity:0;animation:chip 1s cubic-bezier(.2,.9,.25,1.1) var(--d,0s) both, bob 4.5s ease-in-out calc(var(--d,0s) + 1s) infinite}
+@keyframes chip{from{opacity:0;transform:translate(-50%,-30%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+.name{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;fill:var(--ink)}
+.role{font:500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--muted)}
+.spark{offset-rotate:0deg;offset-distance:0%;animation:travel var(--t,2.6s) cubic-bezier(.45,0,.55,1) var(--d,0s) infinite}
+@keyframes travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.dust circle{animation:dust var(--t,14s) linear var(--d,0s) infinite;opacity:0}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translateY(-120px)}}
+
+/* scene 1: focus lock on one chore */
+.slip{opacity:0;transform-box:fill-box;transform-origin:center;animation:slipCalm 4.8s ease var(--d,0s) both}
+@keyframes slipCalm{0%{opacity:0;transform:scale(.85)}20%{opacity:.85;transform:scale(1)}55%{opacity:.85}100%{opacity:.28;transform:scale(.94)}}
+.focusBox{opacity:0;transform-box:fill-box;transform-origin:center;animation:focusLock 1.2s cubic-bezier(.2,.9,.25,1.15) 1.4s both}
+@keyframes focusLock{from{opacity:0;transform:scale(1.22)}to{opacity:1;transform:scale(1)}}
+
+/* scene 2: chat vs delegation */
+.stepPulse{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .75s cubic-bezier(.2,.9,.25,1.15) var(--d,0s) both}
+.packetOnce{offset-rotate:0deg;offset-distance:0%;opacity:0;animation:packetRun 4.6s cubic-bezier(.4,0,.2,1) .7s forwards}
+@keyframes packetRun{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:.95}}
+
+/* scene 3: undoable rewind vs irreversible gate */
+.undoToken{offset-rotate:0deg;offset-distance:0%;opacity:0;animation:undoArc 5.4s ease-in-out .6s infinite}
+@keyframes undoArc{0%{offset-distance:0%;opacity:0}10%{opacity:1}48%{offset-distance:100%;opacity:1}56%{offset-distance:100%;opacity:.9}92%{offset-distance:0%;opacity:1}100%{offset-distance:0%;opacity:0}}
+.gateToken{offset-rotate:0deg;offset-distance:0%;opacity:0;animation:gateRun 5.8s cubic-bezier(.45,0,.3,1) .5s forwards}
+@keyframes gateRun{0%{offset-distance:0%;opacity:0}10%{opacity:1}52%{offset-distance:66%;opacity:1}70%{offset-distance:66%;opacity:1}94%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:1}}
+.warnBadge{opacity:0;transform-box:fill-box;transform-origin:center;animation:warnShow 5.8s linear .5s forwards}
+@keyframes warnShow{0%,46%{opacity:0;transform:scale(.5)}54%,68%{opacity:1;transform:scale(1)}76%,100%{opacity:0}}
+.okBadge{opacity:0;transform-box:fill-box;transform-origin:center;animation:okShow 5.8s linear .5s forwards}
+@keyframes okShow{0%,74%{opacity:0;transform:scale(.5)}82%,100%{opacity:1;transform:scale(1)}}
+.gateGlow{opacity:.28;animation:gateLight 5.8s linear .5s forwards}
+@keyframes gateLight{0%,72%{opacity:.28}84%,100%{opacity:1}}
+
+/* scene 4: three guardrails lock */
+.fence{stroke-dasharray:170;stroke-dashoffset:170;animation:drawFence 1.3s ease var(--d,0s) forwards}
+@keyframes drawFence{to{stroke-dashoffset:0}}
+
+/* scene 5: ascending shared memory slabs */
+.slab{opacity:0;animation:slabUp .95s cubic-bezier(.2,.8,.25,1.08) var(--d,0s) both}
+@keyframes slabUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.flick{animation:flick 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flick{0%,100%{opacity:.78}45%{opacity:1}60%{opacity:.86}}
+.float{animation:float 5.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+@media (max-width:560px){
+  .brand{font-size:10px}
+  .caption{min-height:128px}
+  .stage{max-height:min(96vw,60vh)}
+  .ctl{gap:10px}
+  .dots{gap:6px}
+  .dots button{width:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <div class="brand"><b>PAUL'S TRADECRAFT</b> · AI LEARNING</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="kicker" id="kicker"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </main>
+  <footer>
+    <div class="cta" id="cta">
+      <a class="primary" id="ctaGuide" href="/ai-lab/guide/"></a>
+      <a id="ctaLab" href="/ai-lab/"></a>
+      <button type="button" id="replay"></button>
+    </div>
+    <div class="ctl">
+      <a class="pp" id="back" href="/">←</a>
+      <button type="button" class="pp" id="pp" aria-label="pause">❚❚</button>
+      <button type="button" class="pp snd" id="snd" aria-pressed="false"></button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="note" id="note"></p>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const T = {
+  zh: {
+    scenes: [
+      ["01 / 05", "先砍瑣事，不是先學全部。", "整理、草擬、比對、追蹤——一次只挑一件最煩的小事開始，其餘先靜下來。"],
+      ["02 / 05", "從聊天，跨進看得到的交辦。", "問一句只回一段話；交辦給 agent，會讀資料、找缺口、檢查，再停下來問你。"],
+      ["03 / 05", "先問：做錯了，收得回來嗎？", "草稿與程式可以回到上一版；寄信、出貨、付款不行——收不回來的事，永遠由負責人點頭。"],
+      ["04 / 05", "規矩先寫好，權限只開剛好。", "能唯讀就別寫入，先訂預算與來回上限；自己先試順手，再帶團隊一起用。"],
+      ["05 / 05", "把小實驗，存成帶得走的記憶。", "工具會一直換；但一起校對過的行業用語與判斷，會留下來成為團隊的方法。"],
+    ],
+    s1Chips: ["整理報價", "比對規格", "草擬追蹤"],
+    s1Core: "一件最煩的瑣事",
+    s2Chat: "聊天：問一句，回一段",
+    s2Del: "交辦：步驟看得到",
+    s2Steps: ["讀資料", "找缺口", "草擬檢查", "等你決定"],
+    s3Origin: "AI 草稿",
+    s3Undo: "可回到上一版",
+    s3UndoSub: "草稿 · 程式 · 筆記",
+    s3Gate: "收不回來",
+    s3GateSub: "寄信 · 出貨 · 付款",
+    s3Hold: "先停下來",
+    s3Sign: "負責人點頭",
+    s4Human: "負責人定規矩",
+    s4Core: "試一週再擴展",
+    s4Fences: ["唯讀優先", "預算上限", "來回上限"],
+    s5Layers: ["自己先用一週", "團隊對齊用語", "留下的記憶與方法"],
+    s5Ai: "agent 協作",
+    guide: "看《一頁入門指南》",
+    lab: "走進 AI Lab 實驗室",
+    replay: "再看一次",
+    pause: "暫停",
+    play: "播放",
+    snd: "♪ 音樂",
+    back: "回 AI Lab 介紹",
+    note: "示範用示意動畫（內容取材自 AI Lab 與負責人入門指南，成效未驗證）。",
+  },
+  en: {
+    scenes: [
+      ["01 / 05", "Start with one chore, not all of AI.", "Organizing, drafting, comparing, tracking — pick the one messy chore that slows you down first."],
+      ["02 / 05", "Move from chatting to visible delegation.", "Chatting gives one quick paragraph. Delegating reads files, flags gaps, checks work, and pauses for you."],
+      ["03 / 05", "Ask first: can you undo a mistake?", "Drafts and code roll back cleanly; sent emails, shipments, and payments do not — a human signs those off."],
+      ["04 / 05", "Set the rules first. Grant only what is needed.", "Prefer read-only over writing, and cap budget and back-and-forth. Try it yourself before sharing with the team."],
+      ["05 / 05", "Turn small trials into shared team memory.", "Tools keep changing. The industry language, rules, and judgment you verify stay as your team's method."],
+    ],
+    s1Chips: ["Organize quotes", "Compare specs", "Draft follow-ups"],
+    s1Core: "One real chore first",
+    s2Chat: "Chat: one prompt, one blurb",
+    s2Del: "Delegate: every step visible",
+    s2Steps: ["Read files", "Spot gaps", "Draft & check", "Pause for you"],
+    s3Origin: "AI draft",
+    s3Undo: "Easy to undo",
+    s3UndoSub: "drafts · code · notes",
+    s3Gate: "Hard to undo",
+    s3GateSub: "email · shipping · pay",
+    s3Hold: "Hold here",
+    s3Sign: "Human sign-off",
+    s4Human: "Set the boundaries",
+    s4Core: "Try a week first",
+    s4Fences: ["Read-only first", "Budget cap", "Turn cap"],
+    s5Layers: ["Try it yourself first", "Align team wording", "Lasting shared memory"],
+    s5Ai: "AI helpers",
+    guide: "Read the 1-page guide",
+    lab: "Enter the AI Lab",
+    replay: "Watch again",
+    pause: "Pause",
+    play: "Play",
+    snd: "♪ Music",
+    back: "Back to AI Lab section",
+    note: "An illustrative story following the AI Lab and one-page guide (no verified outcomes claimed).",
+  },
+};
+
+const DUR = [5600, 7200, 7400, 7400, 7800];
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+let cur = -1, timer = null, paused = false, startAt = 0, remaining = 0;
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+
+const defs = `
+<defs>
+  <radialGradient id="gGold" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff2c8"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+  <radialGradient id="gCyan" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0b5d8a"/></radialGradient>
+  <radialGradient id="gMint" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/></radialGradient>
+  <radialGradient id="glowGold"><stop offset="0" stop-color="#fbbf24" stop-opacity=".75"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowCyan"><stop offset="0" stop-color="#38bdf8" stop-opacity=".7"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowMint"><stop offset="0" stop-color="#34d399" stop-opacity=".65"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <radialGradient id="gLamp" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".8"/><stop offset=".6" stop-color="#ffe3a0" stop-opacity=".2"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+  <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>`;
+
+const orb = (cx, cy, r, grad, glow, d = 0) => `
+  <g class="pop" style="--d:${d}s">
+    <circle cx="${cx}" cy="${cy}" r="${r * 2.6}" fill="url(#${glow})" class="breathe"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" filter="url(#shadow)"/>
+    <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+  </g>`;
+
+function scene1(t) {
+  const slips = [
+    [118, 178, -12, .1], [486, 172, 10, .2], [96, 336, 7, .3], [504, 344, -9, .4],
+    [164, 466, -6, .5], [438, 468, 8, .6], [234, 146, 5, .35], [374, 144, -7, .45]
+  ];
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <g class="dust">${Array.from({length:12},(_,i)=>`<circle cx="${70+((i*83)%460)}" cy="${390+((i*47)%180)}" r="${1.3+(i%3)*.6}" fill="#f7dd9a" style="--d:${(i*.8)%5}s;--t:${10+(i%4)*2}s"/>`).join("")}</g>
+    ${[0, 1.5, 3].map(d=>`<circle class="ring" cx="300" cy="296" r="118" stroke="#fbbf24" style="--d:${d}s"/>`).join("")}
+    <circle cx="300" cy="296" r="142" fill="none" stroke="rgba(251,191,36,.15)" stroke-dasharray="3 8"/>
+    <circle cx="300" cy="296" r="215" fill="none" stroke="rgba(56,189,248,.10)" stroke-dasharray="2 10"/>
+    ${slips.map(([x,y,rot,d])=>`
+      <g class="slip" style="--d:${d}s">
+        <g transform="translate(${x} ${y}) rotate(${rot})">
+          <rect x="-34" y="-22" width="68" height="44" rx="8" fill="#10182b" stroke="rgba(159,176,200,.34)" stroke-width="1.2"/>
+          <line x1="-22" y1="-7" x2="18" y2="-7" stroke="rgba(159,176,200,.45)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="-22" y1="3" x2="10" y2="3" stroke="rgba(159,176,200,.3)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="-22" y1="12" x2="-4" y2="12" stroke="rgba(159,176,200,.25)" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </g>`).join("")}
+    <g class="focusBox">
+      <circle cx="300" cy="296" r="118" fill="url(#glowGold)" opacity=".45" class="breathe"/>
+      <rect x="214" y="244" width="172" height="104" rx="14" fill="#161412" stroke="#fbbf24" stroke-width="2" filter="url(#shadow)"/>
+      <circle cx="242" cy="276" r="10" fill="#2c2210" stroke="#fbbf24" stroke-width="1.6"/>
+      <polyline points="237,276 241,280 248,272" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="264" y1="274" x2="362" y2="274" stroke="#f7dd9a" stroke-width="3" stroke-linecap="round"/>
+      <line x1="234" y1="304" x2="348" y2="304" stroke="#9fb0c8" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+      <line x1="234" y1="321" x2="318" y2="321" stroke="#9fb0c8" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+      <text class="name fade" x="300" y="382" text-anchor="middle" style="--d:1.8s;fill:#fbbf24">${t.s1Core}</text>
+    </g>
+  </svg>
+  <div class="chip" style="left:21%;top:26%;--d:1.8s">${t.s1Chips[0]}</div>
+  <div class="chip" style="left:80%;top:29%;--d:2.6s">${t.s1Chips[1]}</div>
+  <div class="chip" style="left:50%;top:80%;--d:3.4s">${t.s1Chips[2]}</div>`;
+}
+
+function scene2(t) {
+  const xs = [110, 236, 362, 490];
+  const clrs = ["#38bdf8", "#f59e0b", "#34d399", "#fbbf24"];
+  const stepIcons = [
+    `<rect x="-9" y="-11" width="18" height="22" rx="3"/><line x1="-5" y1="-4" x2="5" y2="-4"/><line x1="-5" y1="2" x2="5" y2="2"/>`,
+    `<circle cx="-2" cy="-2" r="7"/><line x1="3" y1="3" x2="10" y2="10"/>`,
+    `<polyline points="-8,0 -2,6 9,-6"/>`,
+    `<path d="M-10,10 C-10,2 10,2 10,10"/><circle cx="0" cy="-5" r="5"/>`,
+  ];
+  const delPath = "M110,364 L490,364";
+  const chatPath = "M130,174 L390,174";
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <!-- Top lane: Chat -->
+    <g class="fade" style="--d:.15s" opacity=".62">
+      <text class="role" x="92" y="136" text-anchor="start">${t.s2Chat}</text>
+      <rect x="86" y="150" width="428" height="52" rx="14" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.10)" stroke-dasharray="4 6"/>
+      <circle cx="130" cy="176" r="12" fill="#131c2e" stroke="#64748b" stroke-width="1.4"/>
+      <circle class="spark" r="4" fill="#9fb0c8" style="offset-path:path('${chatPath}');--d:.3s;--t:2.2s"/>
+      <rect x="394" y="160" width="96" height="32" rx="10" fill="#131c2e" stroke="#64748b" stroke-width="1.4"/>
+      <line x1="410" y1="173" x2="464" y2="173" stroke="#9fb0c8" stroke-width="2" stroke-linecap="round"/>
+      <line x1="410" y1="181" x2="444" y2="181" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+      <text class="name" x="476" y="180" text-anchor="middle" style="fill:#9fb0c8">?</text>
+    </g>
+
+    <!-- Dividing hint -->
+    <line x1="86" y1="252" x2="514" y2="252" stroke="rgba(255,255,255,.07)"/>
+
+    <!-- Bottom lane: Delegate step by step -->
+    <text class="role fade" x="92" y="298" text-anchor="start" style="--d:.4s;fill:#f7dd9a">${t.s2Del}</text>
+    <line class="draw" x1="110" y1="364" x2="490" y2="364" stroke="rgba(251,191,36,.35)" stroke-width="2.2" style="--len:380;--d:.5s"/>
+    <circle class="packetOnce" r="6" fill="#fff2c8" filter="url(#shadow)" style="offset-path:path('${delPath}')"/>
+    ${xs.map((x,i)=>`
+      <g class="stepPulse" style="--d:${.6+i*1.15}s">
+        <circle cx="${x}" cy="364" r="${i===3?48:36}" fill="${clrs[i]}" class="aura"/>
+        <circle cx="${x}" cy="364" r="${i===3?30:25}" fill="#0c1424" stroke="${clrs[i]}" stroke-width="1.8" filter="url(#shadow)"/>
+        <g transform="translate(${x} 364)" fill="none" stroke="${clrs[i]}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${stepIcons[i]}</g>
+        <text class="role" x="${x}" y="424" text-anchor="middle" style="fill:${i===3?"#fbbf24":"#e8eef8"};font-weight:${i===3?700:500}">${t.s2Steps[i]}</text>
+      </g>`).join("")}
+  </svg>`;
+}
+
+function scene3(t) {
+  const topPath = "M138,284 C216,184 342,184 426,204";
+  const botPath = "M138,316 C216,416 336,416 490,396";
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <!-- Origin AI node -->
+    ${orb(106, 300, 26, "gCyan", "glowCyan", .1)}
+    <text class="name fade" x="106" y="348" text-anchor="middle" style="--d:.5s">${t.s3Origin}</text>
+
+    <!-- Upper Reversible Path -->
+    <path class="draw" d="${topPath}" fill="none" stroke="rgba(52,211,153,.45)" stroke-width="2" style="--len:340;--d:.4s"/>
+    <path class="fade" d="M426,216 C350,256 236,256 154,290" fill="none" stroke="rgba(52,211,153,.28)" stroke-width="1.6" stroke-dasharray="4 6" style="--d:1.2s"/>
+    <g class="pop" style="--d:.8s">
+      <circle cx="448" cy="206" r="38" fill="url(#glowMint)" opacity=".4" class="breathe"/>
+      <rect x="420" y="180" width="56" height="52" rx="12" fill="#0f2822" stroke="#34d399" stroke-width="1.8" filter="url(#shadow)"/>
+      <path d="M448,194 a12,12 0 1 1 -10,6" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>
+      <polyline points="434,193 438,200 445,198" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="name" x="448" y="252" text-anchor="middle" style="fill:#34d399">${t.s3Undo}</text>
+      <text class="role" x="448" y="268" text-anchor="middle">${t.s3UndoSub}</text>
+    </g>
+    <circle class="undoToken" r="6" fill="#34d399" style="offset-path:path('${topPath}')"/>
+
+    <!-- Lower Irreversible Path + Gate -->
+    <path class="draw" d="${botPath}" fill="none" stroke="rgba(251,113,133,.42)" stroke-width="2" style="--len:370;--d:.5s"/>
+    <g class="pop" style="--d:.9s">
+      <circle cx="490" cy="396" r="76" fill="url(#glowGold)" class="gateGlow"/>
+      <path d="M462,438 V382 a28,28 0 0 1 56,0 V438 Z" fill="#0c1424" stroke="#fbbf24" stroke-width="1.8" filter="url(#shadow)"/>
+      <path d="M473,438 V384 a17,17 0 0 1 34,0 V438 Z" fill="url(#gWin)" class="gateGlow"/>
+      <text class="name" x="490" y="458" text-anchor="middle" style="fill:#fbbf24">${t.s3Gate}</text>
+      <text class="role" x="490" y="474" text-anchor="middle">${t.s3GateSub}</text>
+    </g>
+
+    <!-- Moving outbound packet & Pause / Sign-off marks (wrapped so CSS scale preserves SVG translate) -->
+    <g class="gateToken" style="offset-path:path('${botPath}')">
+      <rect x="-14" y="-10" width="28" height="20" rx="5" fill="#231826" stroke="#fb7185" stroke-width="1.6"/>
+      <polyline points="-12,-7 0,2 12,-7" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(362 346)"><g class="warnBadge">
+      <circle r="15" fill="#3a1620" stroke="#fb7185" stroke-width="1.6"/>
+      <line x1="0" y1="-6" x2="0" y2="2" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="0" cy="7" r="1.5" fill="#fb7185"/>
+      <text class="role" y="-22" text-anchor="middle" style="fill:#fb7185;font-weight:700">${t.s3Hold}</text>
+    </g></g>
+    <g transform="translate(490 326)"><g class="okBadge">
+      <circle r="15" fill="#0f3a2e" stroke="#34d399" stroke-width="1.6"/>
+      <polyline points="-6,0 -2,5 7,-5" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="role" y="-22" text-anchor="middle" style="fill:#34d399;font-weight:700">${t.s3Sign}</text>
+    </g></g>
+  </svg>`;
+}
+
+function scene4(t) {
+  const cx = 300, cy = 310, R = 132;
+  const fPts = [
+    [cx - 122, cy - 66, "#38bdf8", t.s4Fences[0], `<path d="M-11,0 C-7,-7 7,-7 11,0 C7,7 -7,7 -11,0 Z"/><circle cx="0" cy="0" r="3"/>`],
+    [cx + 122, cy - 66, "#a78bfa", t.s4Fences[1], `<rect x="-10" y="-8" width="20" height="16" rx="3"/><line x1="-5" y1="0" x2="5" y2="0"/><line x1="2" y1="-4" x2="2" y2="4"/>`],
+    [cx, cy + 142, "#34d399", t.s4Fences[2], `<circle cx="0" cy="0" r="10"/><line x1="-4" y1="-4" x2="-4" y2="4"/><line x1="4" y1="-4" x2="4" y2="4"/>`],
+  ];
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <!-- Three safety boundary arcs -->
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 8"/>
+    <path class="fence" d="M180,256 A132,132 0 0 1 286,178" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" style="--d:.6s"/>
+    <path class="fence" d="M314,178 A132,132 0 0 1 420,256" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" style="--d:1.5s"/>
+    <path class="fence" d="M402,395 A132,132 0 0 1 198,395" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" style="--d:2.4s"/>
+
+    <!-- Human anchor at top -->
+    <line class="draw" x1="300" y1="142" x2="300" y2="256" stroke="rgba(251,191,36,.35)" stroke-width="1.6" stroke-dasharray="3 6" style="--len:120;--d:.4s"/>
+    ${orb(300, 128, 22, "gGold", "glowGold", .15)}
+    <text class="name fade" x="300" y="92" text-anchor="middle" style="--d:.5s;fill:#fbbf24">${t.s4Human}</text>
+
+    <!-- Core AI orb inside safety ring -->
+    <circle cx="${cx}" cy="${cy}" r="66" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.22)" stroke-dasharray="2 6" class="fade" style="--d:.3s"/>
+    ${orb(cx, cy, 22, "gCyan", "glowCyan", .4)}
+    <text class="role fade" x="${cx}" y="${cy+46}" text-anchor="middle" style="--d:.9s;fill:#e8eef8">${t.s4Core}</text>
+
+    <!-- Guardrail badges -->
+    ${fPts.map(([x,y,c,lbl,ic],i)=>`
+      <g class="pop" style="--d:${.8+i*.9}s">
+        <circle cx="${x}" cy="${y}" r="28" fill="#0c1424" stroke="${c}" stroke-width="1.8" filter="url(#shadow)"/>
+        <g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</g>
+        <text class="role" x="${x}" y="${y+44}" text-anchor="middle" style="fill:${c};font-weight:700">${lbl}</text>
+      </g>`).join("")}
+  </svg>`;
+}
+
+/* isometric helpers matching CC's Scene 5 palette & projection */
+const P = (u, v, z = 0) => [300 + 190 * u - 190 * v, 286 + 108 * u + 108 * v - z];
+const pts = (a) => a.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+function isoBox(u, v, du, dv, h, z0, top, left, right) {
+  const A = P(u, v, z0 + h), B = P(u + du, v, z0 + h), C = P(u + du, v + dv, z0 + h), D = P(u, v + dv, z0 + h);
+  const b = P(u + du, v, z0), c = P(u + du, v + dv, z0), d = P(u, v + dv, z0);
+  const st = 'stroke="rgba(40,22,6,.28)" stroke-width=".9" stroke-linejoin="round"';
+  return `<polygon points="${pts([D, C, c, d])}" fill="${left}" ${st}/><polygon points="${pts([B, C, c, b])}" fill="${right}" ${st}/><polygon points="${pts([A, B, C, D])}" fill="${top}" ${st}/>`;
+}
+
+function scene5(t) {
+  const floor = [P(0,0), P(1,0), P(1,1), P(0,1)];
+  const botP = P(.80,.78,0), lampP = P(.18,.18,0);
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <ellipse cx="300" cy="398" rx="260" ry="132" fill="url(#glowGold)" opacity=".28" filter="url(#blur10)" class="fade" style="--d:.2s"/>
+    <g class="fade" style="--d:.2s">
+      <polygon points="${pts(floor)}" fill="#131c30" stroke="rgba(255,255,255,.12)" stroke-width="1.2"/>
+      ${[0.25,0.5,0.75].map(k=>`<polyline points="${pts([P(k,0), P(k,1)])}" stroke="rgba(255,255,255,.05)"/><polyline points="${pts([P(0,k), P(1,k)])}" stroke="rgba(255,255,255,.05)"/>`).join("")}
+    </g>
+
+    <!-- Tier 1: Try it yourself -->
+    <g class="slab" style="--d:.7s">
+      ${isoBox(.18,.22,.62,.62,18,0,"#1f4d43","#13342c","#184037")}
+      <text class="role" x="${P(.50,.88,8)[0]-12}" y="${P(.50,.88,8)[1]+18}" text-anchor="end" style="fill:#34d399;font-weight:700">${t.s5Layers[0]}</text>
+    </g>
+
+    <!-- Tier 2: Shared language & rules -->
+    <g class="slab" style="--d:1.5s">
+      ${isoBox(.24,.28,.50,.50,20,18,"#3a527a","#243554","#2e4369")}
+      <text class="role" x="${P(.50,.80,30)[0]-18}" y="${P(.50,.80,30)[1]+12}" text-anchor="end" style="fill:#7dd3fc;font-weight:700">${t.s5Layers[1]}</text>
+    </g>
+
+    <!-- Tier 3: Lasting team playbook -->
+    <g class="slab" style="--d:2.3s">
+      ${isoBox(.30,.34,.38,.38,22,38,"#e8bf6a","#b38333","#cc9c46")}
+      ${isoBox(.35,.38,.18,.24,6,60,"#f7dd9a","#c99a4b","#dfb15f")}
+      <text class="name" x="${P(.49,.53,68)[0]}" y="128" text-anchor="middle" style="fill:#fbbf24">${t.s5Layers[2]}</text>
+    </g>
+
+    <!-- Warm guiding lamp on left -->
+    <g class="slab" style="--d:2.9s">
+      <ellipse cx="${lampP[0]}" cy="${lampP[1]-70}" rx="56" ry="72" fill="url(#gLamp)" class="flick"/>
+      <line x1="${lampP[0]}" y1="${lampP[1]}" x2="${lampP[0]}" y2="${lampP[1]-88}" stroke="#d8b48a" stroke-width="3.2" stroke-linecap="round"/>
+      <polygon points="${lampP[0]-15},${lampP[1]-88} ${lampP[0]+15},${lampP[1]-88} ${lampP[0]+10},${lampP[1]-110} ${lampP[0]-10},${lampP[1]-110}" fill="#ffe3a0" stroke="#d8b48a" stroke-width="1.2"/>
+    </g>
+
+    <!-- AI helper bot on right -->
+    <g class="slab" style="--d:3.4s"><g class="float">
+      <ellipse cx="${botP[0]}" cy="${botP[1]+2}" rx="17" ry="7" fill="rgba(0,0,0,.35)"/>
+      <rect x="${botP[0]-13}" y="${botP[1]-34}" width="26" height="26" rx="12" fill="#e8eef8"/>
+      <circle cx="${botP[0]}" cy="${botP[1]-44}" r="13" fill="#f4f7fb"/>
+      <circle cx="${botP[0]-4.5}" cy="${botP[1]-45}" r="2.3" fill="#38bdf8"/><circle cx="${botP[0]+4.5}" cy="${botP[1]-45}" r="2.3" fill="#38bdf8"/>
+      <text class="role" x="${botP[0]}" y="${botP[1]+22}" text-anchor="middle" style="fill:#7dd3fc">${t.s5Ai}</text>
+    </g></g>
+
+    <g class="dust">${Array.from({length:10},(_,i)=>`<circle cx="${180+((i*61)%240)}" cy="${310+((i*37)%96)}" r="${1.2+(i%3)*.5}" fill="#ffe9a8" style="--d:${(i*.7)%5}s;--t:${9+(i%4)*2}s"/>`).join("")}</g>
+  </svg>`;
+}
+
+const builders = [scene1, scene2, scene3, scene4, scene5];
+
+function build() {
+  const t = T[lang];
+  stage.innerHTML = builders.map((b, i) => `<div class="scene" data-i="${i}">${b(t)}</div>`).join("");
+  $("dots").innerHTML = DUR.map((d, i) => `<button type="button" aria-label="${i + 1}" data-i="${i}" style="--dur:${d}ms"><i></i></button>`).join("");
+  $("dots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+  $("ctaGuide").textContent = t.guide; $("ctaLab").textContent = t.lab; $("replay").textContent = t.replay;
+  const q = lang === "en" ? "?lang=en" : "";
+  $("ctaGuide").href = "/ai-lab/guide/" + q;
+  $("ctaLab").href = "/ai-lab/" + q;
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.title = lang === "en" ? "Start with One Chore · AI Learning" : "從一件事開始學會 AI · AI Learning";
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
+  $("snd").textContent = t.snd; $("snd").title = t.snd;
+  $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
+  $("back").href = "/" + (lang === "en" ? "?lang=en" : "?lang=zh") + "#ai-lab";
+  $("note").textContent = t.note;
+}
+
+function setCaption(i) {
+  const [k, ti, su] = T[lang].scenes[i];
+  const cap = $("caption");
+  cap.querySelectorAll("#kicker,#title,#sub").forEach(el => { el.classList.remove("cap-in"); void el.offsetWidth; el.classList.add("cap-in"); });
+  $("kicker").textContent = k; $("title").textContent = ti; $("sub").textContent = su;
+}
+
+function go(i) {
+  clearTimeout(timer);
+  cur = i;
+  document.querySelectorAll(".scene").forEach((s, n) => s.classList.toggle("active", n === i));
+  document.querySelectorAll(".dots button").forEach((b, n) => {
+    b.classList.toggle("done", n < i); b.classList.toggle("cur", n === i);
+    if (n === i) { b.classList.remove("cur"); void b.offsetWidth; b.classList.add("cur"); }
+  });
+  setCaption(i);
+  $("cta").classList.toggle("show", i === DUR.length - 1);
+  remaining = DUR[i]; startAt = performance.now();
+  if (!paused && i < DUR.length - 1) timer = setTimeout(() => go(i + 1), remaining);
+}
+
+function setPaused(p) {
+  paused = p;
+  $("page").classList.toggle("paused", p);
+  $("pp").textContent = p ? "▶" : "❚❚";
+  $("pp").setAttribute("aria-label", p ? T[lang].play : T[lang].pause);
+  document.querySelectorAll(".scene.active, .scene.active *").forEach(el => { try { el.style.animationPlayState = p ? "paused" : "running"; } catch (e) {} });
+  if (p) { clearTimeout(timer); remaining -= performance.now() - startAt; }
+  else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
+}
+
+/* Optional music: reuses Room 04's "Alley Afternoon" synth/sampled loop ONLY after visitor tap. */
+let music = null, musicOn = false, musicBusy = false;
+async function setMusic(on) {
+  if (musicBusy) return; musicBusy = true;
+  try {
+    if (on) {
+      if (!music) { const m = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto"); music = m.createRoomSound(); }
+      await music.start(1, false, { vinyl: false, bpm: 88 });
+      musicOn = true;
+    } else { music && music.stop(); musicOn = false; }
+  } catch (e) { musicOn = false; $("snd").hidden = true; }
+  $("snd").setAttribute("aria-pressed", String(musicOn)); musicBusy = false;
+}
+$("snd").addEventListener("click", () => setMusic(!musicOn));
+window.addEventListener("pagehide", () => { if (musicOn) music.stop(); });
+$("pp").addEventListener("click", () => setPaused(!paused));
+$("replay").addEventListener("click", () => { setPaused(false); go(0); });
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+  const keep = cur; build(); go(Math.max(0, keep));
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!paused) setPaused(true); if (musicOn) setMusic(false); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+  if (e.key === "ArrowRight" && cur < DUR.length - 1) go(cur + 1);
+  if (e.key === "ArrowLeft" && cur > 0) go(cur - 1);
+});
+
+build();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) paused = true;
+const startParam = parseInt(new URLSearchParams(location.search).get("scene") || "0", 10);
+go(Number.isFinite(startParam) ? Math.min(Math.max(startParam, 0), DUR.length - 1) : 0);
+if (reduce) setPaused(true);
+window.__aiLearning = { go, setPaused };
+})();
+</script>
+</body>
+</html>

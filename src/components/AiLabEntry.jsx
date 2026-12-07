@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, Play } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
 const CHAPTER_ANCHORS = ["c0", "c1", "c2", "c3", "c4"];
@@ -28,13 +28,22 @@ export default function AiLabEntry() {
               {a.title}
             </h2>
             <p className="mt-3.5 max-w-[52ch] text-base leading-relaxed text-ondark md:text-[1.0625rem]">{a.lead}</p>
-            <a
-              href={`/ai-lab/?lang=${lang}`}
-              className="btn-gold-tech group mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:scale-[0.98]"
-            >
-              <span>{a.cta}</span>
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href={`/ai-lab/?lang=${lang}`}
+                className="btn-gold-tech group inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold active:scale-[0.98]"
+              >
+                <span>{a.cta}</span>
+                <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+              <a
+                href={`/prototype/ai-learning-story/?from=home&lang=${lang}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/55 bg-gold/10 px-5 py-2.5 text-sm font-semibold text-bone transition-colors hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              >
+                <Play size={14} weight="fill" aria-hidden="true" className="text-gold" />
+                <span>{a.ctaStory}</span>
+              </a>
+            </div>
             <a href={`/ai-lab/?lang=${lang}#c18`} className="link-pill mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-ondark hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
               {a.dataDeskLink}
               <ArrowUpRight size={14} aria-hidden="true" />
