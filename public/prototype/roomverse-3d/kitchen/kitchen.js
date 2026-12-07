@@ -2404,7 +2404,7 @@ function buildThanksgivingDecor(scene) {
     if (!hit) throw new Error(`Cannot measure the dining tabletop under ${x}, ${z}`);
     return hit.point.y;
   };
-  const parts = { decor: [], glass: [], liquid: [], paperNapkin: [] };
+  const parts = { decor: [], glass: [], liquid: [], paperNapkin: [], flame: [] };
   const items = [], paperNapkinItems = [];
   const paint = (geometry, colorAt) => {
     const position = geometry.attributes.position;
@@ -2472,7 +2472,7 @@ function buildThanksgivingDecor(scene) {
     // Burgundy-style wine bottle: dark green glass, a blank cream label band, a burgundy foil capsule.
     const bottleProfile = [[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]];
     if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0xb02a42 : y > 0.06 && y < 0.14 ? 0xf2e8cf : n > 0.9 ? 0x4fb078 : 0x2f8a55)), 0.17, NEAR_Z, 0.038);
-    // Two brass candlesticks with cream taper candles (unlit, so no new light source).
+    // Four lit tapers share one flame mesh; each small light stays with its wick.
     const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
     for (const [index0, x] of [-0.28, 0.28].entries()) {
       const index = index0 + row * 2;
@@ -2483,6 +2483,14 @@ function buildThanksgivingDecor(scene) {
       const wick = new THREE.CylinderGeometry(0.0009, 0.0009, 0.012, 4);
       wick.translate(x, y + 0.096 + 0.19 + 0.004, NEAR_Z);
       parts.decor.push(paint(wick, () => 0x2b2b2b));
+      const flameBase = y + 0.096 + 0.19 + 0.007;
+      const flame = lathe([[0, 0], [0.002, 0], [0.0047, 0.006], [0.0037, 0.014], [0.0017, 0.025], [0, 0.031]], 9);
+      flame.translate(x, flameBase, NEAR_Z);
+      parts.flame.push(paint(flame, (yy) => yy < flameBase + 0.009 ? 0xff9b3a : yy < flameBase + 0.023 ? 0xffd477 : 0xfff0bd));
+      const light = new THREE.PointLight(0xffbd6c, 0.38, 0.36, 2);
+      light.name = `room03-thanksgiving-candle-light-${index}`;
+      light.position.set(x, flameBase + 0.010, NEAR_Z);
+      group.add(light);
     }
     // Stoneware bowl heaped with cranberries (muted deep red; the berries are the only red on the table).
     if (row === 0) {
@@ -2531,8 +2539,9 @@ function buildThanksgivingDecor(scene) {
     paper: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, vertexColors: true }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.18, transparent: true, opacity: 0.30, depthWrite: false, vertexColors: true }),
     liquid: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, transparent: true, opacity: 0.78, depthWrite: false, vertexColors: true }),
+    flame: new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: false }),
   };
-  const renderOrder = { liquid: 1, glass: 2, decor: 3 };
+  const renderOrder = { liquid: 1, glass: 2, decor: 3, flame: 4 };
   let vertices = 0;
   let paperNapkinVertices = 0;
   for (const [kind, list] of Object.entries(parts)) {
