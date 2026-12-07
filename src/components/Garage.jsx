@@ -251,7 +251,7 @@ export function GamingWorld() {
 }
 
 // Everyday Workshop: small life tools that explain themselves. Cards side by side (two by two on tablets, four across on wide screens), same sticker look and paper palette as the Garage;
-// a line at the end invites people who want to build one themselves to get in touch.
+// (the closing "want to build one yourself?" line was removed at Paul's request, 2026-12-08).
 export function EverydayWorkshop() {
   const { lang, t } = useLang();
   const g = t.everydayWorkshop;
@@ -271,10 +271,6 @@ export function EverydayWorkshop() {
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-base font-semibold text-ink md:text-lg">
-          {g.ask}{" "}
-          <a href={`/?lang=${lang}#contact`} className="link-pill underline decoration-2 underline-offset-4">{g.askLink}</a>
-        </p>
       </div>
     </section>
   );

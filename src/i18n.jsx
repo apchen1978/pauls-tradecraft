@@ -734,8 +734,6 @@ const dict = {
       headline: "幾分鐘就用得上的日常小工具。",
       headlineMark: "日常小工具",
       intro: "不用註冊、不用安裝，打開就是答案。每一個，都是生活裡的一個小問題，做成一眼就看懂的小工具。",
-      ask: "想自己做一個？來問我。",
-      askLink: "聊聊怎麼做",
       latestMark: "最新",
       featuredMark: "精選",
       items: [
@@ -1891,8 +1889,6 @@ const dict = {
       headline: "Small everyday tools that work in minutes.",
       headlineMark: "Small everyday tools",
       intro: "No sign-up, nothing to install: open it and the answer is there. Each one is a small question from daily life, turned into a tool you understand at a glance.",
-      ask: "Want to build one yourself? Ask me.",
-      askLink: "Let's talk about how",
       latestMark: "Latest",
       featuredMark: "Featured",
       items: [
