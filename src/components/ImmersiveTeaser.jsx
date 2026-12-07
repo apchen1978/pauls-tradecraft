@@ -8,7 +8,7 @@ const copy = {
   zh: {
     eyebrow: "沉浸典藏 · IMMERSIVE",
     headline: "商業，也可以被走進去。",
-    body: "把一個行業的經驗，包裝成讓人走進去、看得到、聽得到的場景。ROOMVERSE 四間房來自我做過的家居行業，也是在展示：AI 人機協作能畫、能作曲，把腦中的想法具象化。換成別的行業，包裝方式也會跟著換：製程、品牌故事、互動問答，或一支微電影。",
+    body: "我把待過的行業的底層思維，做成工具鏈和展示。ROOMVERSE 四間房是其中一個例子：它來自我做過的家居行業，也展示 AI 人機協作能畫、能作曲，把腦中的想法具象化。看的時候可以想想：換成你的行業，這套思維會長成什麼樣子？",
     open: "走進 ROOMVERSE",
     all: "看完整沉浸典藏",
     note: "插畫示意 · 人機協作，非實際販售商品。",
@@ -16,7 +16,7 @@ const copy = {
   en: {
     eyebrow: "IMMERSIVE COLLECTION",
     headline: "Business you can walk into.",
-    body: "One industry's experience, packaged as scenes you can step into, see and hear. The four ROOMVERSE rooms come from the home-decor trade I worked in, and they also show what human-AI collaboration can do: paint, compose, and make an idea in my head something you can see. In another industry the packaging changes too: a production process, a brand story, an interactive quiz, or a short film.",
+    body: "I turned how I think in the trades I worked in into a toolchain and showcases. The four ROOMVERSE rooms are one example: they come from the home-decor trade, and they also show what human-AI collaboration can paint and compose, making an idea in my head something you can see. As you look, ask yourself: in your industry, what would this way of thinking turn into?",
     open: "Step into ROOMVERSE",
     all: "See the full collection",
     note: "Illustrated study · human-AI build; not products for sale.",
