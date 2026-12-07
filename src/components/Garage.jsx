@@ -250,7 +250,7 @@ export function GamingWorld() {
   );
 }
 
-// Everyday Workshop: small life tools that explain themselves. Cards side by side (three across on wide screens), same sticker look and paper palette as the Garage;
+// Everyday Workshop: small life tools that explain themselves. Cards side by side (two by two on tablets, four across on wide screens), same sticker look and paper palette as the Garage;
 // a line at the end invites people who want to build one themselves to get in touch.
 export function EverydayWorkshop() {
   const { lang, t } = useLang();
@@ -264,7 +264,7 @@ export function EverydayWorkshop() {
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
-        <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
           {items.map((item, index) => (
             <li key={item.href} className="flex">
               <Card item={item} g={g} index={index} />
