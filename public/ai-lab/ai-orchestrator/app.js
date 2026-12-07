@@ -12,8 +12,8 @@ const COPY = {
     roles: { title: "誰做什麼", intro: "兩種不同的證據：作品集的實際製作過程，以及 Orchestration Lab 的公開多 agent 流水線。",
       portfolio: "這個作品集 · 真實做法", lab: "Orchestration Lab · 公開流程",
       people: [
-        ["Paul", "定方向與品味，最後決定是否合併與上線。"],
-        ["Claude Code", "把想法寫成任務卡，查證資料、檢查截圖與測試，有問題就退件。"],
+        ["Paul", "定願景、方向與品味，和 AI 腦力激盪；看過、說可以，才合併與上線。"],
+        ["Claude Code", "最常和 Paul 腦力激盪；把想法寫成任務卡，查證資料、檢查截圖與測試，有問題就退件。"],
         ["Codex", "照任務卡畫圖、建模、寫程式。"],
         ["Antigravity", "照任務卡畫插畫，例如 Garage 作品的水彩圖。"]
       ],
@@ -76,8 +76,8 @@ const COPY = {
     roles: { title: "Who does what", intro: "Two different kinds of evidence: how this portfolio was actually made, and the published multi-agent pipeline in Orchestration Lab.",
       portfolio: "This portfolio · real practice", lab: "Orchestration Lab · published process",
       people: [
-        ["Paul", "Sets direction and taste; makes the final decision to merge and publish."],
-        ["Claude Code", "Turns ideas into task cards, verifies facts, checks screenshots and tests, and sends flawed work back."],
+        ["Paul", "Sets the vision, direction and taste, and brainstorms with the AIs; merges and publishes only after looking and saying yes."],
+        ["Claude Code", "Paul's most frequent brainstorming partner; turns ideas into task cards, verifies facts, checks screenshots and tests, and sends flawed work back."],
         ["Codex", "Follows task cards to draw, model, and write code."],
         ["Antigravity", "Follows task cards to paint illustrations, including watercolors for Garage works."]
       ],

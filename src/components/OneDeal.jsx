@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 import { FoldToggle, foldClass, useFold } from "./FoldedIntro.jsx";
+import { scrollToElement } from "../calmScroll.js";
 
 // One deal, walked through the questions in order. The figures are the ones the live
 // demos produce for baseline 2026-10-05.1; steps 2
@@ -43,6 +44,11 @@ const copy = {
     ],
     closing: "每一步各自獨立，也可以只用其中一步。帶一筆你正在談的商機來，我們用同樣的方式走一遍。",
     cta: "帶一筆商機來聊",
+    quick: "想先動手？",
+    quickTools: [
+      { key: "profit", cta: "30 秒試算毛利", trigger: "open-profit-calculator", panel: "profit-calculator" },
+      { key: "gates", cta: "2 分鐘走六道關卡", trigger: "open-trade-decision-workflow", panel: "trade-decision-workflow" },
+    ],
   },
   en: {
     eyebrow: "One deal, walked through",
@@ -73,6 +79,11 @@ const copy = {
     ],
     closing: "Each step works on its own, and you can use just one. Bring a deal you are negotiating and we will walk it through the same way.",
     cta: "Bring a deal to discuss",
+    quick: "Want to start hands on?",
+    quickTools: [
+      { key: "profit", cta: "30-second margin check", trigger: "open-profit-calculator", panel: "profit-calculator" },
+      { key: "gates", cta: "2-minute six-gate walk", trigger: "open-trade-decision-workflow", panel: "trade-decision-workflow" },
+    ],
   },
 };
 
@@ -115,6 +126,20 @@ function DealStep({ step, index, c, href }) {
   );
 }
 
+// The quick-start entry presses the work card's own button (which opens the case details and focuses the panel), then aligns
+// the page to the panel. Nothing is duplicated (Paul 2026-12-07: keep the quick start, but light).
+function openTool(item) {
+  const trigger = document.getElementById(item.trigger);
+  if (!trigger) return;
+  trigger.click();
+  requestAnimationFrame(() => {
+    const panel = document.getElementById(item.panel);
+    if (!panel) return;
+    scrollToElement(panel);
+    panel.focus({ preventScroll: true });
+  });
+}
+
 export default function OneDeal() {
   const { lang } = useLang();
   const c = copy[lang];
@@ -131,7 +156,17 @@ export default function OneDeal() {
         <FoldToggle open={open} onToggle={toggle} controls="one-deal-note" />
         <p id="one-deal-note" className={`mt-3 max-w-[62ch] text-xs leading-relaxed text-moss md:text-sm ${foldClass(open)}`}>{c.note}</p>
 
-        <ol className="mt-8 grid border-t border-ink md:mt-20 md:grid-cols-3">
+        <div id="one-deal-quick" className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-8">
+          <span className="text-sm font-medium text-moss">{c.quick}</span>
+          {c.quickTools.map((tool) => (
+            <button key={tool.key} type="button" onClick={() => openTool(tool)} className="inline-flex items-center gap-1.5 rounded-field bg-forest px-4 py-2.5 text-sm font-semibold text-bone transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+              {tool.cta}
+              <ArrowDown size={14} weight="bold" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+
+        <ol className="mt-8 grid border-t border-ink md:mt-12 md:grid-cols-3">
           {c.steps.map((step, index) => (
             <DealStep key={step.key} step={step} index={index} c={c} href={href(step.key)} />
           ))}
