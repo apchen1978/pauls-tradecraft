@@ -65,9 +65,8 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
 .dots button.cur i{animation:fill var(--dur,6s) linear forwards}
 .paused .dots button.cur i{animation-play-state:paused}
 @keyframes fill{to{transform:scaleX(1)}}
-.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px}
-.ctl .pp{text-decoration:none;cursor:pointer}
-.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em}
+.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
 .ctl .snd[aria-pressed="true"]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -134,9 +133,13 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
   .brand{font-size:10px}
   .caption{min-height:128px}
   .stage{max-height:min(96vw,60vh)}
+  .ctl{gap:10px}
+  .dots{gap:6px}
+  .dots button{width:22px}
 }
 @media (prefers-reduced-motion:reduce){
   .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
 }
 </style>
 </head>
@@ -178,7 +181,7 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
 const T = {
   zh: {
     scenes: [
-      ["01 / 05", "一切，從一個想法開始。", "願景、累積的經驗，和想讓看的人帶走什麼。"],
+      ["01 / 05", "一個作品，怎麼分工才不會重做？", "願景、累積的經驗，和想讓看的人帶走什麼——先把邊界定好，再一起動手。"],
       ["02 / 05", "先和 AI 腦力激盪。", "你丟出一個點子，它丟回一個；彼此激出更多。"],
       ["03 / 05", "再組成團隊，各司其職。", "寫程式、畫圖、寫文字、寫規格；每個 agent 專心做一件事。"],
       ["04 / 05", "一個做，另一個審。", "做錯就退件、修正；最後由我看過、說可以，才上線。"],
@@ -193,7 +196,7 @@ const T = {
   },
   en: {
     scenes: [
-      ["01 / 05", "It all starts with one idea.", "A vision, hard-won experience, and what I want people to take away."],
+      ["01 / 05", "How do you split work so it doesn't get redone?", "A vision, hard-won experience, and what I want people to take away — set the boundary before building together."],
       ["02 / 05", "First, brainstorm with AI.", "You throw out an idea, it throws one back; each sparks more."],
       ["03 / 05", "Then form a team, each with a role.", "Code, pictures, words, specs; every agent focuses on one job."],
       ["04 / 05", "One builds, another reviews.", "Wrong work is sent back and fixed; nothing goes live until I have looked and said yes."],

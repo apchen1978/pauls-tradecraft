@@ -45,7 +45,7 @@ const copy = {
     closing: "每一步各自獨立，也可以只用其中一步。帶一筆你正在談的商機來，我們用同樣的方式走一遍。",
     cta: "帶一筆商機來聊",
     quick: "想先動手？",
-    storyCta: "看 35 秒動畫",
+    storyCta: "看一筆生意怎麼判斷",
     quickTools: [
       { key: "profit", cta: "30 秒試算毛利", trigger: "open-profit-calculator", panel: "profit-calculator" },
       { key: "gates", cta: "2 分鐘走六道關卡", trigger: "open-trade-decision-workflow", panel: "trade-decision-workflow" },
@@ -81,7 +81,7 @@ const copy = {
     closing: "Each step works on its own, and you can use just one. Bring a deal you are negotiating and we will walk it through the same way.",
     cta: "Bring a deal to discuss",
     quick: "Want to start hands on?",
-    storyCta: "Watch the 35s story",
+    storyCta: "See how one deal is judged",
     quickTools: [
       { key: "profit", cta: "30-second margin check", trigger: "open-profit-calculator", panel: "profit-calculator" },
       { key: "gates", cta: "2-minute six-gate walk", trigger: "open-trade-decision-workflow", panel: "trade-decision-workflow" },

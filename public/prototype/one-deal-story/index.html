@@ -121,6 +121,7 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
 }
 @media (prefers-reduced-motion:reduce){
   .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
 }
 </style>
 </head>
@@ -165,8 +166,8 @@ const T = {
     scenes: [
       ["01 / 05 · 還沒有訂單", "12 個示例裡，現在值得先開發的只有 4 家。", "其中 3 家是高進入門檻的大型買方；門檻最低的 2 家反而還沒資格——一家證據只有第三方來源，一家品類只部分契合。"],
       ["02 / 05 · 有一筆訂單了", "這筆 14.4 萬美元的示範訂單，現在還不能接。", "付款條件互相矛盾、訂單量未確認、付款保障未定；走到承諾閘門前，亮起紅燈停下來。"],
-      ["03 / 05 · 補齊確認", "要補 5 項確認，判斷才會前進。", "其中只有解決付款矛盾能單獨讓判斷往前；五項到位後，閘門轉成金色放行。"],
-      ["04 / 05 · 算過之後", "扣掉成本後，還剩 33,144 美元。", "帳面預期淨貢獻 3.6 萬美元；計入資金成本後，只比最低要求 28,800 美元高 4,344——讓價約 3% 即碰線。"],
+      ["03 / 05 · 補齊確認", "要補 5 項確認，才進下一步重審。", "先解開付款矛盾；五項證據齊全後，才由人重審，還沒答應接單。"],
+      ["04 / 05 · 算過之後", "只剩 4,344 美元讓價空間。", "扣掉資金成本後還剩 33,144 美元，只比最低要求 28,800 美元高 4,344；若其他條件不變，相對 14.4 萬訂單金額讓價約 3% 即碰線。"],
       ["05 / 05 · 同一套節奏", "每一步各自獨立，也可以只用其中一步。", "開發 → 承諾 → 利潤；帶一筆你正在談的商機來，我們用同樣的方式走一遍。"],
     ],
     route: ["1 開發", "2 承諾", "3 利潤"],
@@ -175,13 +176,16 @@ const T = {
     s2Deal: "USD 144,000",
     s2Gate: "還不能接",
     s2Blockers: ["付款條件互相矛盾", "訂單量未確認", "付款保障未定"],
-    s3Title: "補齊 5 項確認",
-    s3Items: ["1. 解開付款矛盾（關鍵）", "2. 確認訂單量", "3. 確認付款保障", "4. 確認交期條件", "5. 確認規格條款"],
-    s3Pass: "判斷往前 · 放行",
+    s3Title: "補齊 5 項確認 · 缺一不可",
+    s3Items: ["[關鍵] 1. 解開付款矛盾", "[必備] 2. 確認訂單量", "[必備] 3. 確認付款保障", "[必備] 4. 確認交期條件", "[必備] 5. 確認規格條款"],
+    s3Hold: "? 暫停補件",
+    s3Pass: "◎ 可重審 · 未接單",
     s4Cols: ["帳面淨貢獻", "扣資金成本後", "最低要求"],
     s4Vals: ["$36,000", "$33,144", "$28,800"],
-    s4Gap: "+$4,344 緩衝（讓價約 3% 碰線）",
-    s5Sub: ["4 / 12 優先名單", "5 項確認閘門", "$33,144 淨貢獻"],
+    s4HeroNum: "+$4,344",
+    s4HeroTitle: "只剩 4,344 美元讓價空間",
+    s4HeroSub: "其他條件不變 · 相對 14.4 萬訂單讓價約 3% 即碰線",
+    s5Sub: ["4 / 12 優先名單", "5 項證據 · 可重審", "只多 4,344 緩衝"],
     ctaContact: "帶一筆商機來聊",
     ctaOneDeal: "看完整示範與工具",
     replay: "再看一次",
@@ -195,8 +199,8 @@ const T = {
     scenes: [
       ["01 / 05 · NO ORDER YET", "Of 12 examples, only 4 deserve sales time now.", "Three are large, high-barrier buyers. The two easiest doors are not yet qualified: one has only third-party evidence, the other only a partial category fit."],
       ["02 / 05 · AN ORDER ARRIVES", "This USD 144,000 demo order cannot be taken yet.", "Payment terms contradict each other, order volume is unconfirmed, and payment security is undecided — held at the gate."],
-      ["03 / 05 · FIVE CHECKS", "Five confirmations move the judgment forward.", "Only resolving the payment contradiction moves the call on its own; once all five land, the gate turns gold."],
-      ["04 / 05 · NEXT STEP", "After costs, USD 33,144 is left.", "Paper net contribution is USD 36,000; after funding cost it clears your USD 28,800 floor by only USD 4,344 — a ~3% price cut hits the line."],
+      ["03 / 05 · FIVE CHECKS", "Five confirmations unlock human review.", "Resolve the payment contradiction first; only after all five confirmations arrive does it move to human review — not yet accepted."],
+      ["04 / 05 · NEXT STEP", "Only USD 4,344 of price-cut room left.", "USD 33,144 remains after funding cost — only USD 4,344 above your USD 28,800 floor; with all else held equal, a ~3% cut on the USD 144k order hits the line."],
       ["05 / 05 · EACH WORKS ALONE", "Each step works on its own, and you can use just one.", "Prospecting → Commitment → Profit. Bring a deal you are negotiating and walk it through the same way."],
     ],
     route: ["1 Prospect", "2 Commit", "3 Profit"],
@@ -205,13 +209,16 @@ const T = {
     s2Deal: "USD 144,000",
     s2Gate: "Cannot take yet",
     s2Blockers: ["Terms contradict", "Volume unconfirmed", "Security undecided"],
-    s3Title: "5 confirmations needed",
-    s3Items: ["1. Resolve payment (key)", "2. Confirm volume", "3. Payment security", "4. Delivery timing", "5. Terms alignment"],
-    s3Pass: "Gate open · Proceed",
+    s3Title: "5 confirmations · all required",
+    s3Items: ["[KEY] 1. Resolve payment", "[REQ] 2. Confirm volume", "[REQ] 3. Payment security", "[REQ] 4. Delivery timing", "[REQ] 5. Terms alignment"],
+    s3Hold: "? Hold for checks",
+    s3Pass: "◎ Ready for review",
     s4Cols: ["Paper net", "After funding", "Floor req."],
     s4Vals: ["$36,000", "$33,144", "$28,800"],
-    s4Gap: "+$4,344 headroom (~3% cut hits floor)",
-    s5Sub: ["4 / 12 worth time", "5 checks gate", "$33,144 net left"],
+    s4HeroNum: "+$4,344",
+    s4HeroTitle: "USD 4,344 price-cut room left",
+    s4HeroSub: "All else equal · ~3% cut on USD 144k order hits floor",
+    s5Sub: ["4 / 12 worth time", "5 checks -> review", "+$4,344 headroom"],
     ctaContact: "Bring a deal to discuss",
     ctaOneDeal: "Open full deal walkthrough",
     replay: "Watch again",
@@ -342,29 +349,35 @@ function scene3(t) {
     ${defs}
     <text class="kicker fade" x="210" y="106" text-anchor="middle" style="--d:.2s;fill:#f7dd9a">${t.s3Title}</text>
 
-    <!-- 5 confirmation slots -->
+    <!-- 5 confirmation slots (differentiated by icon, bracketed label, and stroke pattern — never color alone) -->
     ${t.s3Items.map((txt,i)=>{
       const y = 132 + i * 39, key = i === 0;
       return `<g transform="translate(210 ${y})"><g class="pop" style="--d:${.45+i*.65}s">
-        <rect x="-132" y="-15" width="264" height="30" rx="9" fill="${key?"#221b0f":"#0f2621"}" stroke="${key?"#fbbf24":"#34d399"}" stroke-width="${key?1.6:1.2}"/>
-        <circle cx="-112" cy="0" r="8" fill="${key?"#fbbf24":"#34d399"}"/>
-        <polyline points="-116,0 -113,3 -108,-3" fill="none" stroke="#081018" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <text class="role" x="-95" y="4" text-anchor="start" style="fill:${key?"#fde68a":"#d1fae5"};font-weight:${key?700:500}">${txt}</text>
+        <rect x="-134" y="-15" width="268" height="30" rx="9" fill="${key?"#221b0f":"#0f2621"}" stroke="${key?"#fbbf24":"#34d399"}" stroke-width="${key?2:1.2}" ${key?"":'stroke-dasharray="4 2"'}/>
+        <circle cx="-114" cy="0" r="8" fill="${key?"#fbbf24":"#34d399"}"/>
+        ${key
+          ? `<polygon points="-114,-5 -112.6,-1.6 -109,-1.2 -111.8,1.2 -111,4.6 -114,2.8 -117,4.6 -116.2,1.2 -119,-1.2 -115.4,-1.6" fill="#081018"/>`
+          : `<polyline points="-118,0 -115,3 -110,-3" fill="none" stroke="#081018" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`}
+        <text class="role" x="-98" y="4" text-anchor="start" style="fill:${key?"#fde68a":"#d1fae5"};font-weight:${key?700:500}">${txt}</text>
       </g></g>`;
     }).join("")}
 
-    <!-- Gate switching from Red ? to Gold Open -->
+    <!-- Gate switching from Red ? Hold to Gold Eye Ready-for-Review -->
     <line class="draw" x1="96" y1="388" x2="504" y2="388" stroke="rgba(251,191,36,.4)" stroke-width="2.2" style="--len:410;--d:.3s"/>
     <g transform="translate(462 246)">
       <g class="gateSwitchRed">
         <circle r="76" fill="url(#glowRose)"/>
-        <path d="M-32,48 V-18 a32,32 0 0 1 64,0 V48 Z" fill="#1b0f18" stroke="#fb7185" stroke-width="2" filter="url(#shadow)"/>
+        <path d="M-32,48 V-18 a32,32 0 0 1 64,0 V48 Z" fill="#1b0f18" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3" filter="url(#shadow)"/>
         <text x="0" y="16" text-anchor="middle" style="font:700 28px ui-monospace,Menlo,sans-serif;fill:#fb7185">?</text>
+        <text class="role" y="68" text-anchor="middle" style="fill:#fda4af;font-weight:700">${t.s3Hold}</text>
       </g>
       <g class="gateSwitchGold">
         <circle r="86" fill="url(#glowGold)" class="aura"/>
         <path d="M-32,48 V-18 a32,32 0 0 1 64,0 V48 Z" fill="#18140d" stroke="#fbbf24" stroke-width="2" filter="url(#shadow)"/>
         <path d="M-20,48 V-14 a20,20 0 0 1 40,0 V48 Z" fill="url(#gWin)"/>
+        <g transform="translate(0 8)" fill="none" stroke="#0b1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-11,0 C-7,-7 7,-7 11,0 C7,7 -7,7 -11,0 Z"/><circle cx="0" cy="0" r="3" fill="#0b1020"/>
+        </g>
         <text class="role" y="68" text-anchor="middle" style="fill:#fbbf24;font-weight:700">${t.s3Pass}</text>
       </g>
     </g>
@@ -380,32 +393,43 @@ function scene3(t) {
 }
 
 function scene4(t) {
-  // Base y=378, bar max height 210 for $36k => $33,144 ~193px, $28,800 ~168px
-  const base = 378;
+  // Base y=412, bar heights slightly lower so hero callout of +$4,344 dominates visually above $33,144
+  const base = 412;
   const cols = [
-    { x: 162, h: 210, fill: "#1b3a5c", stroke: "#38bdf8", valColor: "#7dd3fc", d: .4 },
-    { x: 300, h: 193, fill: "#12382e", stroke: "#34d399", valColor: "#6ee7b7", d: 1.4 },
-    { x: 438, h: 168, fill: "#281e10", stroke: "#fbbf24", valColor: "#fde68a", d: 2.3 },
+    { x: 156, h: 174, fill: "#142942", stroke: "#38bdf8", valColor: "#7dd3fc", d: .35 },
+    { x: 300, h: 160, fill: "#0f2e26", stroke: "#34d399", valColor: "#6ee7b7", d: 1.0 },
+    { x: 444, h: 139, fill: "#241b0e", stroke: "#fbbf24", valColor: "#fde68a", d: 1.6 },
   ];
-  const floorY = base - 168; // y=210
+  const netTop = base - 160;   // y=252 ($33,144)
+  const floorY = base - 139;   // y=273 ($28,800)
   return `<svg viewBox="0 0 600 600" role="img">
     ${defs}
     <line x1="88" y1="${base}" x2="512" y2="${base}" stroke="rgba(255,255,255,.16)" stroke-width="1.4"/>
 
     ${cols.map((c,i)=>`
       <g>
-        <rect class="barGrow" x="${c.x-36}" y="${base-c.h}" width="72" height="${c.h}" rx="8" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8" style="--d:${c.d}s" filter="url(#shadow)"/>
-        <text class="num fade" x="${c.x}" y="${base-c.h-14}" text-anchor="middle" style="--d:${c.d+.7}s;fill:${c.valColor}">${t.s4Vals[i]}</text>
-        <text class="role fade" x="${c.x}" y="${base+22}" text-anchor="middle" style="--d:${c.d+.4}s">${t.s4Cols[i]}</text>
+        <rect class="barGrow" x="${c.x-34}" y="${base-c.h}" width="68" height="${c.h}" rx="8" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.6" style="--d:${c.d}s" filter="url(#shadow)"/>
+        <text class="role fade" x="${c.x}" y="${base-c.h-12}" text-anchor="middle" style="--d:${c.d+.6}s;fill:${c.valColor};font-weight:600">${t.s4Vals[i]}</text>
+        <text class="role fade" x="${c.x}" y="${base+20}" text-anchor="middle" style="--d:${c.d+.35}s">${t.s4Cols[i]}</text>
       </g>`).join("")}
 
     <!-- Dashed minimum requirement floor line -->
-    <line class="draw" x1="94" y1="${floorY}" x2="508" y2="${floorY}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 5" style="--len:420;--d:2.6s"/>
+    <line class="draw" x1="94" y1="${floorY}" x2="508" y2="${floorY}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 5" style="--len:420;--d:1.9s"/>
 
-    <!-- Thin +$4,344 headroom highlight badge -->
-    <g transform="translate(300 120)"><g class="pop" style="--d:3.4s">
-      <rect x="-124" y="-17" width="248" height="34" rx="17" fill="#21190c" stroke="#fbbf24" stroke-width="1.4"/>
-      <text class="role" y="4" text-anchor="middle" style="fill:#fbbf24;font-weight:700">${t.s4Gap}</text>
+    <!-- Explicit bracket showing thin +$4,344 gap above floor line -->
+    <g class="fade" style="--d:2.4s">
+      <line x1="346" y1="${netTop}" x2="358" y2="${netTop}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="358" y1="${netTop}" x2="358" y2="${floorY}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="346" y1="${floorY}" x2="358" y2="${floorY}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="358" y1="${(netTop+floorY)/2}" x2="314" y2="176" stroke="rgba(251,191,36,.65)" stroke-width="1.4" stroke-dasharray="3 4"/>
+    </g>
+
+    <!-- Hero Spotlight on +$4,344 Price-Cut Room (larger & brighter than bars) -->
+    <g transform="translate(300 116)"><g class="pop" style="--d:2.6s">
+      <ellipse rx="212" ry="58" fill="url(#glowGold)" class="aura"/>
+      <rect x="-212" y="-44" width="424" height="88" rx="16" fill="#1e170a" stroke="#fbbf24" stroke-width="2.2" filter="url(#shadow)"/>
+      <text x="0" y="-12" text-anchor="middle" style="font:700 18px ui-monospace,Menlo,sans-serif;fill:#fbbf24;letter-spacing:.01em">${t.s4HeroNum} · ${t.s4HeroTitle}</text>
+      <text class="role" x="0" y="20" text-anchor="middle" style="fill:#fde68a;font-size:12px;font-weight:600">${t.s4HeroSub}</text>
     </g></g>
 
     ${routeRail(t, 2)}
@@ -450,7 +474,7 @@ function build() {
   document.title = lang === "en" ? "One Deal: Prospecting -> Commitment -> Profit · Paul's Tradecraft" : "一筆生意：開發 → 承諾 → 利潤 · Paul's Tradecraft";
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
-  $("snd").textContent = t.snd; $("snd").title = t.snd;
+  $("snd").textContent = t.snd; $("snd").title = lang === "en" ? "♪ West Coast Sun (tap to play)" : "♪ 灣區晴日（點擊播放）";
   $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
   $("back").href = "/" + q + "#one-deal";
   $("note").textContent = t.note;
@@ -487,14 +511,14 @@ function setPaused(p) {
   else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
 }
 
-/* Optional music: reuses Room 04's "Slow Lane" piano piece ONLY when visitor clicks. */
+/* Optional music: reuses Music Lounge's "West Coast Sun" (灣區晴日) ONLY when visitor clicks. */
 let music = null, musicOn = false, musicBusy = false;
 async function setMusic(on) {
   if (musicBusy) return; musicBusy = true;
   try {
     if (on) {
-      if (!music) { const m = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto"); music = m.createRoomSound(); }
-      await music.start(0, false, { vinyl: false, bpm: 84 });
+      if (!music) { const m = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto"); music = m.createBayRecord(); }
+      await music.start();
       musicOn = true;
     } else { music && music.stop(); musicOn = false; }
   } catch (e) { musicOn = false; $("snd").hidden = true; }

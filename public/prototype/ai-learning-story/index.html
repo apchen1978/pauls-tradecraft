@@ -139,6 +139,7 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
 }
 @media (prefers-reduced-motion:reduce){
   .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
 }
 </style>
 </head>
@@ -516,7 +517,7 @@ function build() {
   document.title = lang === "en" ? "Start with One Chore · AI Learning" : "從一件事開始學會 AI · AI Learning";
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
-  $("snd").textContent = t.snd; $("snd").title = t.snd;
+  $("snd").textContent = t.snd; $("snd").title = lang === "en" ? "♪ Morning Pour (tap to play)" : "♪ 早安咖啡（點擊播放）";
   $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
   $("back").href = "/" + (lang === "en" ? "?lang=en" : "?lang=zh") + "#ai-lab";
   $("note").textContent = t.note;
@@ -553,14 +554,14 @@ function setPaused(p) {
   else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
 }
 
-/* Optional music: reuses Room 04's "Alley Afternoon" synth/sampled loop ONLY after visitor tap. */
+/* Optional music: reuses Music Lounge's "Morning Pour" (早安咖啡) ONLY when visitor clicks. */
 let music = null, musicOn = false, musicBusy = false;
 async function setMusic(on) {
   if (musicBusy) return; musicBusy = true;
   try {
     if (on) {
-      if (!music) { const m = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto"); music = m.createRoomSound(); }
-      await music.start(1, false, { vinyl: false, bpm: 88 });
+      if (!music) { const m = await import("/prototype/roomverse-3d/morning-score.js?v=auto"); music = m.createMorningMusic(); }
+      await music.start(0);
       musicOn = true;
     } else { music && music.stop(); musicOn = false; }
   } catch (e) { musicOn = false; $("snd").hidden = true; }

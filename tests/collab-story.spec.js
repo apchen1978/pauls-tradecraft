@@ -30,7 +30,7 @@ for (const width of [390, 1440]) {
 
     test("the first scene plays on its own and the scene dots move on", async ({ page }) => {
       await page.goto("/prototype/collab-story/?lang=zh");
-      await expect(page.locator("#title")).toHaveText("一切，從一個想法開始。");
+      await expect(page.locator("#title")).toHaveText("一個作品，怎麼分工才不會重做？");
       await expect(page.locator(".scene.active")).toHaveCount(1);
       await page.keyboard.press("ArrowRight");
       await expect(page.locator("#title")).toHaveText("先和 AI 腦力激盪。");
@@ -40,6 +40,6 @@ for (const width of [390, 1440]) {
 
 test("home: the collaboration strip links to the story in the page language", async ({ page }) => {
   await page.goto("/?lang=en");
-  const link = page.locator("#human-ai-model").getByRole("link", { name: "Watch the 35-second story" });
+  const link = page.locator("#human-ai-model").getByRole("link", { name: "See how human & AI split work" });
   await expect(link).toHaveAttribute("href", /\/prototype\/collab-story\/\?from=home&lang=en/);
 });
