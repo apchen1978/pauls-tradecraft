@@ -12,8 +12,8 @@
   <meta property="og:image" content="https://paulstradecraft.com/prototype/alishan-tea-concierge/hero.webp">
   <title>雲霧茶室｜阿里山茶行 AI 客服與小生意實作課 · Paul's Tradecraft</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=auto">
+  <script type="module" src="app.js?v=auto"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/">
@@ -50,8 +50,9 @@
           <p class="hero-lead" data-copy="heroLead"></p>
           <nav class="jump-pills" aria-label="Page sections">
             <a class="jump-pill primary" href="#demo" data-copy="jumpDemo">① 先玩客服 Demo</a>
-            <a class="jump-pill" href="#catalog" data-copy="jumpDb">② 看茶葉資料庫</a>
-            <a class="jump-pill" href="#api-guide" data-copy="jumpApi">③ 接 Gemini API 上線</a>
+            <a class="jump-pill" href="#catalog" data-copy="jumpDb">② 改表試看連動</a>
+            <a class="jump-pill" href="#client-guide" data-copy="jumpClient">③ 分工與準備圖解</a>
+            <a class="jump-pill" href="#api-guide" data-copy="jumpApi">④ 接 API 上線</a>
           </nav>
           <p class="hero-meta" data-copy="heroMeta"></p>
         </div>
@@ -106,6 +107,20 @@
 
           <p class="chat-footnote" data-copy="chatModeNote"></p>
         </div>
+
+        <!-- Plain-language visual flow + Generic vs Grounded comparison -->
+        <div class="visual-block" aria-labelledby="flow-title">
+          <div class="visual-head">
+            <h3 id="flow-title" class="subhead" data-copy="flowTitle"></h3>
+            <p class="visual-desc" data-copy="flowDesc"></p>
+          </div>
+          <ol id="flow-diagram" class="flow-diagram"></ol>
+        </div>
+
+        <div class="visual-block" aria-labelledby="compare-title">
+          <h3 id="compare-title" class="subhead" data-copy="compareTitle"></h3>
+          <div id="compare-ai-grid" class="compare-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -117,6 +132,41 @@
           <h2 id="part2-title" data-copy="part2Title"></h2>
           <p class="section-desc" data-copy="part2Desc"></p>
         </header>
+
+        <!-- Interactive Live Table-to-Reply Lab -->
+        <div class="live-db-lab" aria-labelledby="live-db-title">
+          <div class="live-db-head">
+            <p class="kicker" data-copy="liveDbKicker"></p>
+            <h3 id="live-db-title" class="live-db-title" data-copy="liveDbTitle"></h3>
+            <p class="visual-desc" data-copy="liveDbDesc"></p>
+          </div>
+          <div class="live-db-grid">
+            <div class="live-db-controls">
+              <div class="live-control-group">
+                <p class="live-control-label" data-copy="liveToggleStockLabel"></p>
+                <div class="live-btn-row" role="group" aria-label="Winter Sprout stock toggle">
+                  <button type="button" id="toggle-stock-in" class="live-toggle-btn" aria-pressed="true" data-copy="liveStockIn"></button>
+                  <button type="button" id="toggle-stock-out" class="live-toggle-btn" aria-pressed="false" data-copy="liveStockOut"></button>
+                </div>
+              </div>
+              <div class="live-control-group">
+                <p class="live-control-label" data-copy="liveToggleShipLabel"></p>
+                <div class="live-btn-row" role="group" aria-label="Free shipping threshold toggle">
+                  <button type="button" id="toggle-ship-1500" class="live-toggle-btn" aria-pressed="true" data-copy="liveShip1500"></button>
+                  <button type="button" id="toggle-ship-2000" class="live-toggle-btn" aria-pressed="false" data-copy="liveShip2000"></button>
+                </div>
+              </div>
+              <div class="live-action-row">
+                <button type="button" id="live-apply-btn" class="send-btn" data-copy="liveApplyBtn"></button>
+                <button type="button" id="live-reset-btn" class="ghost-btn-light" data-copy="liveResetBtn"></button>
+              </div>
+            </div>
+            <div class="live-db-preview">
+              <p class="live-preview-label" data-copy="livePreviewLabel"></p>
+              <div id="live-preview-body" class="live-preview-body" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
 
         <div id="catalog-filters" class="filter-bar" role="tablist"></div>
         <div id="catalog-grid" class="catalog-grid"></div>
@@ -142,6 +192,24 @@
       </div>
     </section>
 
+    <!-- Part 2.5: Plain-Language Owner Guide (Split + Prep) -->
+    <section id="client-guide" class="band band-client" aria-labelledby="client-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-copy="clientKicker"></p>
+          <h2 id="client-title" data-copy="clientTitle"></h2>
+          <p class="section-desc" data-copy="clientDesc"></p>
+        </header>
+
+        <div id="split-board" class="split-board"></div>
+
+        <div class="visual-block" aria-labelledby="prep-title">
+          <h3 id="prep-title" class="subhead" data-copy="prepTitle"></h3>
+          <ol id="prep-grid" class="prep-grid"></ol>
+        </div>
+      </div>
+    </section>
+
     <!-- Part 3: 3-Step Guide to Gemini API Production -->
     <section id="api-guide" class="band band-guide" aria-labelledby="part3-title">
       <div class="wrap">
@@ -151,11 +219,24 @@
           <p class="section-desc" data-copy="part3Desc"></p>
         </header>
 
+        <div class="visual-block rollout-block" aria-labelledby="rollout-title">
+          <h3 id="rollout-title" class="subhead" data-copy="rolloutTitle"></h3>
+          <ol id="rollout-track" class="rollout-track"></ol>
+        </div>
+
         <ol id="steps-grid" class="steps-grid"></ol>
 
         <div class="arch-card" aria-labelledby="arch-title">
           <h3 id="arch-title" class="subhead" data-copy="archTitle"></h3>
           <div id="arch-diagram" class="arch-diagram"></div>
+        </div>
+
+        <div class="visual-block" aria-labelledby="industry-title">
+          <div class="visual-head">
+            <h3 id="industry-title" class="subhead" data-copy="industryTitle"></h3>
+            <p class="visual-desc" data-copy="industryDesc"></p>
+          </div>
+          <div id="industry-grid" class="industry-grid"></div>
         </div>
 
         <div class="json-drawer-wrap">

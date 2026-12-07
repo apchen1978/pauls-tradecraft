@@ -6,6 +6,10 @@ let currentLang = new URLSearchParams(window.location.search).get("lang") === "e
 let currentFilter = "all";
 let messages = [];
 let msgCounter = 0;
+const DEFAULT_WINTER_QTY = 5;
+const DEFAULT_SHIP_THRESHOLD = 1500;
+let liveWinterSoldOut = false;
+let liveShipThreshold = DEFAULT_SHIP_THRESHOLD;
 
 function t() {
   return COPY[currentLang];
@@ -369,7 +373,12 @@ function renderCatalog() {
     img.alt = info.alt;
     media.appendChild(img);
     media.appendChild(el("span", "sku-badge", p.id));
-    media.appendChild(el("span", `stock-badge${p.stock.status === "low_stock" ? " low" : ""}`, info.stockLabel));
+    const badgeClass = p.stock.status === "out_of_stock"
+      ? "stock-badge sold-out"
+      : p.stock.status === "low_stock"
+        ? "stock-badge low"
+        : "stock-badge";
+    media.appendChild(el("span", badgeClass, info.stockLabel));
     card.appendChild(media);
 
     const body = el("div", "tea-card-body");
@@ -429,8 +438,148 @@ function renderRulesAndJson() {
   document.getElementById("json-preview").textContent = JSON.stringify(sampleSchema, null, 2);
 }
 
+function applyLiveDbOverrides() {
+  const winter = PRODUCTS.find((p) => p.id === "TEA-05");
+  if (winter) {
+    winter.stock.qty = liveWinterSoldOut ? 0 : DEFAULT_WINTER_QTY;
+    winter.stock.status = liveWinterSoldOut ? "out_of_stock" : "low_stock";
+    winter.zh.stockLabel = liveWinterSoldOut ? "本季暫時售完（0 罐）" : "限量餘 5 罐";
+    winter.en.stockLabel = liveWinterSoldOut ? "Sold out (0 left)" : "Low stock (5 tins left)";
+  }
+  KNOWLEDGE_BASE.shipping.freeThresholdTwd = liveShipThreshold;
+}
+
+function renderFlowAndComparison() {
+  const c = t();
+  const flow = document.getElementById("flow-diagram");
+  if (flow) {
+    flow.textContent = "";
+    c.flowSteps.forEach((step, idx) => {
+      const li = el("li", "flow-step");
+      li.appendChild(el("span", "flow-num", step.num));
+      li.appendChild(el("h4", "flow-step-title", step.title));
+      li.appendChild(el("p", "flow-step-desc", step.desc));
+      flow.appendChild(li);
+      if (idx < c.flowSteps.length - 1) {
+        const arrow = el("li", "flow-arrow", "→");
+        arrow.setAttribute("aria-hidden", "true");
+        flow.appendChild(arrow);
+      }
+    });
+  }
+
+  const compare = document.getElementById("compare-ai-grid");
+  if (compare) {
+    compare.textContent = "";
+    const makeCol = (title, items, variant) => {
+      const card = el("article", `compare-card compare-${variant}`);
+      card.appendChild(el("h4", "compare-head", title));
+      const ul = el("ul", "compare-list");
+      for (const item of items) ul.appendChild(el("li", "", item));
+      card.appendChild(ul);
+      return card;
+    };
+    compare.appendChild(makeCol(c.compareBadTitle, c.compareBadItems, "risk"));
+    compare.appendChild(makeCol(c.compareGoodTitle, c.compareGoodItems, "safe"));
+  }
+}
+
+function renderLiveDbPreview() {
+  const inBtn = document.getElementById("toggle-stock-in");
+  const outBtn = document.getElementById("toggle-stock-out");
+  const ship1500 = document.getElementById("toggle-ship-1500");
+  const ship2000 = document.getElementById("toggle-ship-2000");
+  if (inBtn && outBtn) {
+    inBtn.setAttribute("aria-pressed", String(!liveWinterSoldOut));
+    outBtn.setAttribute("aria-pressed", String(liveWinterSoldOut));
+  }
+  if (ship1500 && ship2000) {
+    ship1500.setAttribute("aria-pressed", String(liveShipThreshold === 1500));
+    ship2000.setAttribute("aria-pressed", String(liveShipThreshold === 2000));
+  }
+
+  const preview = document.getElementById("live-preview-body");
+  if (!preview) return;
+  preview.textContent = "";
+  const isEn = currentLang === "en";
+  const thresholdLabel = `NT$${liveShipThreshold.toLocaleString()}`;
+  const twoJx = 1760;
+  const free = twoJx >= liveShipThreshold;
+  const gap = Math.max(0, liveShipThreshold - twoJx);
+
+  const lines = isEn
+    ? [
+        liveWinterSoldOut
+          ? "• **Gift query (~NT$1,500)**: Automatically skips Alishan Winter Sprout (0 left) and recommends **Zhulu Gift Box (NT$1,680)** or **Shizhuo Qing Xin (NT$1,180)**."
+          : "• **Gift query (~NT$1,500)**: Includes **Alishan Winter Sprout (NT$1,380, 5 left)** alongside Zhulu Gift Box and Shizhuo Qing Xin.",
+        free
+          ? `• **Shipping for 2 tins of Jin Xuan (NT$1,760)**: Exceeds ${thresholdLabel} → replies **NT$0 free shipping**.`
+          : `• **Shipping for 2 tins of Jin Xuan (NT$1,760)**: NT$${gap.toLocaleString()} short of ${thresholdLabel} → replies **NT$100 courier / NT$60 store pickup** (suggests adding Cold-Brew Bags).`,
+      ]
+    : [
+        liveWinterSoldOut
+          ? "• **客人問送禮（預算 NT$1,500）**：自動跳過「阿里山冬片（0 罐）」，只推薦有現貨的 **珠露禮盒（NT$1,680）** 與 **石棹青心烏龍（NT$1,180）**。"
+          : "• **客人問送禮（預算 NT$1,500）**：會推薦 **阿里山冬片（NT$1,380，餘 5 罐）**、珠露禮盒與石棹青心烏龍。",
+        free
+          ? `• **客人問買兩罐金萱（NT$1,760）運費**：已達 ${thresholdLabel} 門檻 → 回覆 **享免運 NT$0**。`
+          : `• **客人問買兩罐金萱（NT$1,760）運費**：距 ${thresholdLabel} 門檻尚差 NT$${gap.toLocaleString()} → 改回覆 **宅配 NT$100／超商 NT$60**（並提醒可搭冷泡茶包湊免運）。`,
+      ];
+
+  appendRichParagraphs(preview, lines.join("\n\n"));
+}
+
+function renderClientGuide() {
+  const c = t();
+  const board = document.getElementById("split-board");
+  if (board) {
+    board.textContent = "";
+    const makePanel = (title, badge, items, variant) => {
+      const panel = el("article", `split-panel split-${variant}`);
+      const head = el("div", "split-head");
+      head.appendChild(el("h3", "split-title", title));
+      head.appendChild(el("span", "split-badge", badge));
+      panel.appendChild(head);
+      const ul = el("ul", "split-list");
+      for (const it of items) {
+        const li = document.createElement("li");
+        li.appendChild(el("strong", "split-item-head", it.head));
+        li.appendChild(el("span", "split-item-body", it.body));
+        ul.appendChild(li);
+      }
+      panel.appendChild(ul);
+      return panel;
+    };
+    board.appendChild(makePanel(c.splitAiTitle, c.splitAiBadge, c.splitAiItems, "ai"));
+    board.appendChild(makePanel(c.splitHumanTitle, c.splitHumanBadge, c.splitHumanItems, "human"));
+  }
+
+  const prep = document.getElementById("prep-grid");
+  if (prep) {
+    prep.textContent = "";
+    for (const item of c.prepItems) {
+      const li = el("li", "prep-card");
+      li.appendChild(el("span", "prep-num", item.num));
+      li.appendChild(el("h4", "prep-card-title", item.title));
+      li.appendChild(el("p", "prep-card-desc", item.desc));
+      prep.appendChild(li);
+    }
+  }
+}
+
 function renderGuide() {
   const c = t();
+  const rollout = document.getElementById("rollout-track");
+  if (rollout) {
+    rollout.textContent = "";
+    for (const phase of c.rolloutPhases) {
+      const li = el("li", "rollout-card");
+      li.appendChild(el("span", "rollout-num", phase.num));
+      li.appendChild(el("h4", "rollout-card-title", phase.title));
+      li.appendChild(el("p", "rollout-card-desc", phase.desc));
+      rollout.appendChild(li);
+    }
+  }
+
   const stepsGrid = document.getElementById("steps-grid");
   stepsGrid.textContent = "";
   for (const st of c.steps) {
@@ -460,6 +609,19 @@ function renderGuide() {
   arch.appendChild(el("div", "arch-arrow", "→"));
   arch.appendChild(makeNode(c.archCol3, c.archCol3Items));
 
+  const ind = document.getElementById("industry-grid");
+  if (ind) {
+    ind.textContent = "";
+    for (const cardData of c.industryCards) {
+      const card = el("article", "industry-card");
+      card.appendChild(el("h4", "industry-tag", cardData.tag));
+      card.appendChild(el("p", "industry-row", cardData.db));
+      card.appendChild(el("p", "industry-row industry-ai", cardData.aiHandles));
+      card.appendChild(el("p", "industry-row industry-human", cardData.humanHandles));
+      ind.appendChild(card);
+    }
+  }
+
   document.getElementById("code-preview").textContent = GEMINI_WORKER_SNIPPET;
 }
 
@@ -474,10 +636,14 @@ function copyText(text, button, defaultKey) {
 }
 
 function renderAll(resetConversation = false) {
+  applyLiveDbOverrides();
   updateStaticCopy();
   renderScenarios();
+  renderFlowAndComparison();
+  renderLiveDbPreview();
   renderCatalog();
   renderRulesAndJson();
+  renderClientGuide();
   renderGuide();
   if (resetConversation) {
     resetChat(true);
@@ -542,5 +708,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("copy-code-btn")?.addEventListener("click", (e) => {
     copyText(GEMINI_WORKER_SNIPPET, e.currentTarget, "copyCode");
+  });
+
+  const syncAfterToggle = () => {
+    applyLiveDbOverrides();
+    renderLiveDbPreview();
+    renderCatalog();
+    renderRulesAndJson();
+  };
+
+  document.getElementById("toggle-stock-in")?.addEventListener("click", () => {
+    liveWinterSoldOut = false;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-stock-out")?.addEventListener("click", () => {
+    liveWinterSoldOut = true;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-ship-1500")?.addEventListener("click", () => {
+    liveShipThreshold = 1500;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-ship-2000")?.addEventListener("click", () => {
+    liveShipThreshold = 2000;
+    syncAfterToggle();
+  });
+
+  document.getElementById("live-reset-btn")?.addEventListener("click", () => {
+    liveWinterSoldOut = false;
+    liveShipThreshold = DEFAULT_SHIP_THRESHOLD;
+    syncAfterToggle();
+  });
+
+  document.getElementById("live-apply-btn")?.addEventListener("click", () => {
+    applyLiveDbOverrides();
+    const scenarioId = liveShipThreshold !== DEFAULT_SHIP_THRESHOLD ? "shipping-stock" : "gift-japan";
+    handleScenario(scenarioId);
+    document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
