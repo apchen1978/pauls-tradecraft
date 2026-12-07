@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, CaretDown, Play } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, CaretDown, Play } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 import { FoldToggle, foldClass, useFold } from "./FoldedIntro.jsx";
@@ -42,8 +42,7 @@ const copy = {
         detail: "帳面預期淨貢獻是 3.6 萬美元；計入付款時程的資金成本後，只比你的最低要求 28,800 美元高 4,344。最弱的一環是售價：讓價約 3% 即到最低要求（在預設假設下）。",
       },
     ],
-    closing: "每一步各自獨立，也可以只用其中一步。帶一筆你正在談的商機來，我們用同樣的方式走一遍。",
-    cta: "帶一筆商機來聊",
+    closing: "每一步各自獨立，也可以只用其中一步。換成你自己的生意，這條路會怎麼走？",
     quick: "想先動手？",
     storyCta: "看一筆生意怎麼判斷",
     quickTools: [
@@ -78,8 +77,7 @@ const copy = {
         detail: "Paper net contribution is USD 36,000; after the funding cost of the payment timeline it clears your USD 28,800 minimum by only USD 4,344. The weakest link is price: a concession of about 3% reaches the minimum requirement (under the default assumptions).",
       },
     ],
-    closing: "Each step works on its own, and you can use just one. Bring a deal you are negotiating and we will walk it through the same way.",
-    cta: "Bring a deal to discuss",
+    closing: "Each step works on its own, and you can use just one. In your own business, how would this path run?",
     quick: "Want to start hands on?",
     storyCta: "See how one deal is judged",
     quickTools: [
@@ -181,15 +179,8 @@ export default function OneDeal() {
           ))}
         </ol>
 
-        <div className="mt-10 flex flex-col gap-6 border-t border-line pt-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10">
+        <div className="mt-10 border-t border-line pt-8 md:mt-20">
           <p className="max-w-[62ch] text-base leading-relaxed text-moss md:text-lg">{c.closing}</p>
-          <a
-            href="#contact"
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-field bg-gold px-6 py-3.5 text-sm font-semibold text-pine transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:self-auto"
-          >
-            {c.cta}
-            <ArrowRight size={16} weight="bold" aria-hidden="true" />
-          </a>
         </div>
       </div>
     </section>
