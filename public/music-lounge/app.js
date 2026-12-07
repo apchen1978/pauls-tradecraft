@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=game2";
+import { COPY, TRACKS } from "./tracks.js?v=golden1";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COPY[lang];
@@ -42,7 +42,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "morning", ids: ["window-afternoon", "morning-pour"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz"] },
+  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz", "golden-tide"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
@@ -211,6 +211,11 @@ async function makePlayer(track) {
     const { createSundayWaltz } = await import("/music-lounge/sunday-waltz.js?v=1");
     const player = createSundayWaltz();
     return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
+  }
+  if (track.engine === "golden") {
+    const { createGoldenTideMusic } = await import("/prototype/roomverse-3d/golden-tide-score.js?v=auto");
+    const player = createGoldenTideMusic();
+    return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   const { createBayRecord } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto");
   const player = createBayRecord();

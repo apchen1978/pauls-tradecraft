@@ -1687,7 +1687,7 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the third piece is Room 04's Bund swing" }).toBe("十里洋場");
   await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   await expect.poll(async () => (await state()).notes, { timeout: 10000, message: "the swing plays" }).toBeGreaterThan(20);
-  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋"]);
+  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐"]);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the fourth piece is the ambient groove" }).toBe("午後上行"); // old -> new: 微光慢拍 -> 午後上行 (renamed 2026-11-24)
@@ -1700,6 +1700,12 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /sunday-waltz\.webp/);
   await expect(page.locator("#robotBubble [data-bubble-copy]")).toContainText("週日華爾滋");
   await expect.poll(async () => (await state()).notes, { timeout: 12000, message: "the waltz plays" }).toBeGreaterThan(8);
+  await page.waitForTimeout(1800);
+  await tapRobot();
+  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the seventh piece is Golden Tide" }).toBe("金色潮汐");
+  await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /golden-tide\.webp/);
+  await expect(page.locator("#robotBubble [data-bubble-copy]")).toContainText("金色潮汐");
+  await expect.poll(async () => (await state()).notes, { timeout: 12000, message: "Golden Tide plays" }).toBeGreaterThan(8);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "and back" }).toBe("晨曦");

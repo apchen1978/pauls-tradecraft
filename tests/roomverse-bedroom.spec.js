@@ -1153,7 +1153,7 @@ test("Room 02 the record player by the window plays side A on a real piano when 
   await expect(page.locator("#propStory")).toContainText("防火梯的雨");
   await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).notes, { timeout: 15000, message: "side B plays notes" }).toBeGreaterThan(12);
   await page.waitForTimeout(1500);
-  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [4, "早安咖啡"], [0, "布魯克林窗台"]]) { // taps round the five pieces and back to the first
+  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [4, "早安咖啡"], [5, "金色潮汐"], [0, "布魯克林窗台"]]) { // taps round the six pieces and back to the first
     await page.mouse.click(spot.x, spot.y);
     await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "every tap goes to the next piece" }).toBe(side);
     expect((await page.evaluate(() => window.__bedroom.recordState())).title).toBe(title);

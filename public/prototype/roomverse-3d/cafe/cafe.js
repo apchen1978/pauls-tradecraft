@@ -7,6 +7,7 @@ import { auditRoom04 } from "./physics-audit.js?v=auto";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 import { createRoomSound } from "./sound.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
 
@@ -1595,7 +1596,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const ARM_REST = 0.28, ARM_PLAY = 3.45;
   const setArm = (value) => { armPivot.rotation.y = value; };
   const recordTrackListeners = [], recordStateListeners = [];
-  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic(), morningPour = createMorningMusic(), waltz = createSundayWaltz();
+  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic(), morningPour = createMorningMusic(), waltz = createSundayWaltz(), goldenTide = createGoldenTideMusic();
   let epicOn = false, synthKind = "epic"; // synthKind: which piece the shared night engine plays, "epic" (series night) or "day" (晨曦, Paul 2026-11-22: Room 01's day piece joins this record's round as its fifth side). Series night: the record plays the epic orchestral piece (its own synthesis, like the synth fallback) instead of the record files
   const titles = roomSound.tracks();
   let recordTrack = -1, usingSynth = false;
@@ -1680,29 +1681,34 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
   const stopRecordPlayback = () => {
     if (!recordPlaying && player.state().index < 0 && !epicOn) return false;
-    roomSound.stop(); epicNight.stop(); morningPour.stop(); waltz.stop(); epicOn = false; usingSynth = false; player.stop();
+    roomSound.stop(); epicNight.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); epicOn = false; usingSynth = false; player.stop();
     return true;
   };
   const playRecord = () => {
     const media = player.state();
     if (recordPlaying || media.pending) return false;
-    if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
+    if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...ROOM04_ORDER, titles.length, titles.length + 1, titles.length + 2]; // four rendered sides, then Afternoon Ascending, then Morning Pour, then Sunday Waltz
+      const round = [...ROOM04_ORDER, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // four rendered sides, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
       if (recordTrack === titles.length) {
-        player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
+        player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
       if (recordTrack === titles.length + 1) {
-        player.stop(); roomSound.stop(); epicNight.stop(); waltz.stop(); synthKind = "morning"; epicOn = morningPour.start(0); usingSynth = epicOn;
+        player.stop(); roomSound.stop(); epicNight.stop(); waltz.stop(); goldenTide.stop(); synthKind = "morning"; epicOn = morningPour.start(0); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
       if (recordTrack === titles.length + 2) {
-        player.stop(); roomSound.stop(); epicNight.stop(); morningPour.stop(); synthKind = "waltz"; epicOn = waltz.start(); usingSynth = epicOn;
+        player.stop(); roomSound.stop(); epicNight.stop(); morningPour.stop(); goldenTide.stop(); synthKind = "waltz"; epicOn = waltz.start(); usingSynth = epicOn;
+        if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
+        return epicOn;
+      }
+      if (recordTrack === titles.length + 3) {
+        player.stop(); roomSound.stop(); epicNight.stop(); morningPour.stop(); waltz.stop(); synthKind = "golden"; epicOn = goldenTide.start(0); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
@@ -1712,6 +1718,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   };
   function soundState() {
     if (epicOn) {
+      if (synthKind === "golden") return { ...goldenTide.state(), title: "金色潮汐", titleEn: "Golden Tide", track: 7, golden: true, backend: "synth" };
       if (synthKind === "waltz") return { ...waltz.state(), title: "週日華爾滋", titleEn: "Sunday Waltz", track: 6, waltz: true, backend: "synth" };
       if (synthKind === "morning") return { ...morningPour.state(), title: "早安咖啡", titleEn: "Morning Pour", track: 5, morning: true, backend: "synth" };
       return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
