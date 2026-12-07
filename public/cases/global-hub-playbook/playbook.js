@@ -304,7 +304,7 @@ const COPY = {
     ],
     boundaryEyebrow: "SCOPE & HONESTY",
     boundaryP1:
-      "This page presents an anonymized operating framework distilled from hands-on cross-border hub setup, HQ sourcing coordination, BD/marketing, financial risk review, and AI management advisory. In keeping with confidentiality and evidence discipline, no specific company names, client identities, or unverified financial metrics are disclosed.",
+      "This page presents an anonymized operating framework distilled from hands-on cross-border hub setup, HQ sourcing coordination, BD/marketing, financial risk review, and AI management decision support. In keeping with confidentiality and evidence discipline, no specific company names, client identities, or unverified financial metrics are disclosed.",
     boundaryP2:
       "The interactive scenarios and brief template are structural demonstrations of how I organize cross-functional decisions. Formal tax, legal, and contractual sign-off always remains with qualified professionals.",
     footerNote: "Paul's Tradecraft · Judgment defines the boundary. Evidence determines action.",

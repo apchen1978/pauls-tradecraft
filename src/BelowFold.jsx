@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import { useLang } from "./i18n.jsx";
-import TryIt from "./components/TryIt.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import ThreeQuestions from "./components/ThreeQuestions.jsx";
 import OneDeal from "./components/OneDeal.jsx";
@@ -56,7 +55,6 @@ export default function BelowFold({ onReady }) {
       {/* Order (task card P1-3, move only): business body first, then AI Lab, then the immersive Showcase and selected works. */}
       <CollaborationStrip />
       <PracticalWorks />
-      <TryIt />
       <ThreeQuestions />
       <OneDeal />
       <FlowLine />

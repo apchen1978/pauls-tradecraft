@@ -16,7 +16,7 @@ const LINKS = {
 const copy = {
   zh: {
     eyebrow: "一筆生意走一遍",
-    title: "同一筆生意，從開發走到承諾",
+    title: "同一筆生意：開發 → 承諾 → 利潤",
     intro: "第二、三步用的是同一筆示範案例：一筆 14.4 萬美元的訂單。",
     note: "示範中的「米」指一米成品寬度，為成品供貨，不含現場安裝；商品成本為示意假設，不代表任何供應商報價。",
     open: "開啟示範",
@@ -46,7 +46,7 @@ const copy = {
   },
   en: {
     eyebrow: "One deal, walked through",
-    title: "One deal, from first contact to commitment",
+    title: "One deal: prospecting → commitment → profit",
     intro: "Steps two and three use the same demo case: a USD 144,000 order.",
     note: "In the demos, 'metre' means one metre of finished width, supplied as finished goods and excluding on-site installation; the goods cost is an illustrative assumption, not a supplier quote.",
     open: "Open the demo",
@@ -121,7 +121,9 @@ export default function OneDeal() {
   const href = (key) => withDemoLang(LINKS[key], lang);
   const { open, toggle } = useFold();
   return (
-    <section id="one-deal" aria-labelledby="one-deal-heading" className="scroll-mt-24 border-b border-line bg-paper">
+    <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line bg-paper">
+      {/* The old "two-minute try" entry was folded into this storyline (task card P2-3); its anchor stays so old links land here. */}
+      <span id="try-it" aria-hidden="true" className="absolute top-0 scroll-mt-24" />
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-36">
         <p className="eyebrow">{c.eyebrow}</p>
         <h2 id="one-deal-heading" className="mt-6 max-w-[22ch] text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">{c.title}</h2>
