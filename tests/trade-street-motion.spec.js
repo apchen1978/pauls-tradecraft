@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 const ROOT = resolvePath(fileURLToPath(new URL("../prototype/trade-street", import.meta.url)));
+const PUBLIC_ROOT = resolvePath(fileURLToPath(new URL("../public", import.meta.url)));
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webp": "image/webp" };
 let server;
 let base;
@@ -12,9 +13,15 @@ let base;
 test.beforeAll(async () => {
   server = createServer((req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
-    let file = resolvePath(join(ROOT, decodeURIComponent(url.pathname)));
+    const pathname = decodeURIComponent(url.pathname);
+    let file = resolvePath(join(ROOT, pathname));
+    let root = ROOT;
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-    if (!file.startsWith(ROOT) || !existsSync(file)) { res.writeHead(404); res.end("not found"); return; }
+    if (!existsSync(file) || statSync(file).isDirectory()) {
+      file = resolvePath(join(PUBLIC_ROOT, pathname));
+      root = PUBLIC_ROOT;
+    }
+    if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); res.end("not found"); return; }
     res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     createReadStream(file).pipe(res);
   });

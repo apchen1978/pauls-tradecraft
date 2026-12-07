@@ -144,7 +144,8 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     await page.waitForFunction(() => window.__room03.info().furniture.table === "glb" && window.__room03.info().furniture.pendant === "tiered-paper");
     const golden = await page.evaluate(() => window.__room03.info());
     expect(golden.viewport).toEqual([1384, 700]);
-    expect(golden.pixelRatio).toBe(1.5);
+    const expectedPixelRatio = Math.min(await page.evaluate(() => window.devicePixelRatio || 1), 1.5);
+    expect(golden.pixelRatio).toBe(expectedPixelRatio);
     expect(golden.furniture.chair).toBe("procedural-v2");
     expect(golden.vertices).toBeLessThanOrEqual(ROOM_VERTEX_CAP);
     expect(golden.vertices).toBeLessThanOrEqual(CAPS.vertices);

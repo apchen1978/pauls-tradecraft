@@ -185,9 +185,13 @@ test("left-wall QA: three moods, two widths, front, side and detail", async ({ p
     await page.evaluate(() => __room.setOrbitAngle(0));
     expect((await page.evaluate(() => __room.plaqueView())).firstHit).toBe("house-plaque");
   }
-  execFileSync("python3", ["-c", `
-from PIL import Image
+  execFileSync(process.platform === "win32" ? "python" : "python3", ["-c", `
 from pathlib import Path
+try:
+  from PIL import Image
+except ImportError:
+  print("Skipping optional side-by-side QA montage: Pillow (PIL) is not installed")
+  raise SystemExit(0)
 d = Path(${JSON.stringify(QA)})
 for mood in ["tv", "rain", "family"]:
   for width in [390, 1440]:
