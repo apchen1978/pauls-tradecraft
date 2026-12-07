@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, Play } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
 // Human × AI collaboration strip (Paul 2026-12-07, replaces the old three-pillar "Built With AI" block).
@@ -32,6 +32,10 @@ export default function CollaborationStrip() {
         <div className="mt-6 flex flex-col gap-4 rounded-field border border-line bg-paper/50 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <p className="text-xs leading-relaxed text-moss">{s.boundary}</p>
           <div className="flex shrink-0 flex-wrap gap-3">
+            <a href={`/prototype/collab-story/?from=home&lang=${lang}`} className="inline-flex items-center gap-2 rounded-field bg-gold px-5 py-2.5 text-sm font-semibold text-pine transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <Play size={15} weight="fill" aria-hidden="true" />
+              <span>{s.ctaStory}</span>
+            </a>
             <a href={`/ai-lab/?lang=${lang}#c4`} className="link-pill gap-1.5 text-sm font-semibold text-cyan">
               <span>{s.ctaTeam}</span>
               <ArrowUpRight size={15} weight="bold" aria-hidden="true" />

@@ -427,4 +427,11 @@
     <loc>https://paulstradecraft.com/spend-two-clocks/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
+  <url>
+    <loc>https://paulstradecraft.com/prototype/collab-story/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/collab-story/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/collab-story/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/collab-story/"/>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>
