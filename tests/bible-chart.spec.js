@@ -67,3 +67,17 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test("the blank printable chart (A4 PDF) is offered as a download and the file is a real PDF", async ({ page }) => {
+  await page.goto(PAGE);
+  const link = page.locator("#blankPdf");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("download", /.+/);
+  const href = await link.getAttribute("href");
+  const res = await page.request.get(href);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-type"]).toContain("pdf");
+  const body = await res.body();
+  expect(body.subarray(0, 5).toString()).toBe("%PDF-");
+  expect(body.length).toBeGreaterThan(20000);
+});
