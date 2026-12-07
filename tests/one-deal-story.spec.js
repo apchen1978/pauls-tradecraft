@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // The 35-second One Deal story (Prospecting -> Commitment -> Profit). Audio stays unloaded until tap.
 const LANGS = [
-  { lang: "zh", last: "每一步各自獨立，也可以只用其中一步。", contact: "帶一筆商機來聊", music: "♪ 音樂", note: "示範用範例資料，成效未驗證。" },
-  { lang: "en", last: "Each step works on its own, and you can use just one.", contact: "Bring a deal to discuss", music: "♪ Music", note: "Demo cases use example data; outcomes not verified." },
+  { lang: "zh", last: "每一步各自獨立，也可以只用其中一步。", music: "♪ 音樂", note: "示範用範例資料，成效未驗證。" },
+  { lang: "en", last: "Each step works on its own, and you can use just one.", music: "♪ Music", note: "Demo cases use example data; outcomes not verified." },
 ];
 
 for (const width of [390, 1440]) {
@@ -11,15 +11,15 @@ for (const width of [390, 1440]) {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 } });
 
     for (const c of LANGS) {
-      test(`${c.lang}: the last scene shows the closing line, disclaimer and contact CTA with no overflow or errors`, async ({ page }) => {
+      test(`${c.lang}: the last scene shows the closing line, disclaimer and no contact push with no overflow or errors`, async ({ page }) => {
         const errors = [];
         const audio = [];
         page.on("pageerror", (e) => errors.push(String(e)));
         page.on("request", (r) => { if (/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(r.url())) audio.push(r.url()); });
         await page.goto(`/prototype/one-deal-story/?scene=4&lang=${c.lang}`);
         await expect(page.locator("#title")).toHaveText(c.last);
-        await expect(page.locator("#ctaContact")).toHaveText(c.contact);
-        await expect(page.locator("#ctaContact")).toBeVisible();
+        await expect(page.locator("#ctaContact")).toHaveCount(0); // Paul 2026-12-08: no "bring a deal" push at the end of a block
+        await expect(page.locator("#ctaOneDeal")).toBeVisible();
         await expect(page.locator("#note")).toHaveText(c.note);
         await expect(page.locator("#snd")).toHaveText(c.music);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -144,8 +144,7 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
   </main>
   <footer>
     <div class="cta" id="cta">
-      <a class="primary" id="ctaContact" href="/?lang=zh#contact"></a>
-      <a id="ctaOneDeal" href="/?lang=zh#one-deal"></a>
+      <a class="primary" id="ctaOneDeal" href="/?lang=zh#one-deal"></a>
       <button type="button" id="replay"></button>
     </div>
     <div class="ctl">
@@ -168,7 +167,7 @@ const T = {
       ["02 / 05 · 有一筆訂單了", "這筆 14.4 萬美元的示範訂單，現在還不能接。", "付款條件互相矛盾、訂單量未確認、付款保障未定；走到承諾閘門前，亮起紅燈停下來。"],
       ["03 / 05 · 補齊確認", "要補 5 項確認，才進下一步重審。", "先解開付款矛盾；五項證據齊全後，才由人重審，還沒答應接單。"],
       ["04 / 05 · 算過之後", "只剩 4,344 美元讓價空間。", "扣掉資金成本後還剩 33,144 美元，只比最低要求 28,800 美元高 4,344；若其他條件不變，相對 14.4 萬訂單金額讓價約 3% 即碰線。"],
-      ["05 / 05 · 同一套節奏", "每一步各自獨立，也可以只用其中一步。", "開發 → 承諾 → 利潤；帶一筆你正在談的商機來，我們用同樣的方式走一遍。"],
+      ["05 / 05 · 同一套節奏", "每一步各自獨立，也可以只用其中一步。", "開發 → 承諾 → 利潤；換成你自己的生意，這條路會怎麼走？"],
     ],
     route: ["1 開發", "2 承諾", "3 利潤"],
     s1Badge: "4 / 12 值得先開發（3 大型）",
@@ -186,7 +185,6 @@ const T = {
     s4HeroTitle: "只剩 4,344 美元讓價空間",
     s4HeroSub: "其他條件不變 · 相對 14.4 萬訂單讓價約 3% 即碰線",
     s5Sub: ["4 / 12 優先名單", "5 項證據 · 可重審", "只多 4,344 緩衝"],
-    ctaContact: "帶一筆商機來聊",
     ctaOneDeal: "看完整示範與工具",
     replay: "再看一次",
     pause: "暫停",
@@ -201,7 +199,7 @@ const T = {
       ["02 / 05 · AN ORDER ARRIVES", "This USD 144,000 demo order cannot be taken yet.", "Payment terms contradict each other, order volume is unconfirmed, and payment security is undecided — held at the gate."],
       ["03 / 05 · FIVE CHECKS", "Five confirmations unlock human review.", "Resolve the payment contradiction first; only after all five confirmations arrive does it move to human review — not yet accepted."],
       ["04 / 05 · NEXT STEP", "Only USD 4,344 of price-cut room left.", "USD 33,144 remains after funding cost — only USD 4,344 above your USD 28,800 floor; with all else held equal, a ~3% cut on the USD 144k order hits the line."],
-      ["05 / 05 · EACH WORKS ALONE", "Each step works on its own, and you can use just one.", "Prospecting → Commitment → Profit. Bring a deal you are negotiating and walk it through the same way."],
+      ["05 / 05 · EACH WORKS ALONE", "Each step works on its own, and you can use just one.", "Prospecting → Commitment → Profit. In your own business, how would this path run?"],
     ],
     route: ["1 Prospect", "2 Commit", "3 Profit"],
     s1Badge: "4 / 12 prioritized (3 large)",
@@ -219,7 +217,6 @@ const T = {
     s4HeroTitle: "USD 4,344 price-cut room left",
     s4HeroSub: "All else equal · ~3% cut on USD 144k order hits floor",
     s5Sub: ["4 / 12 worth time", "5 checks -> review", "+$4,344 headroom"],
-    ctaContact: "Bring a deal to discuss",
     ctaOneDeal: "Open full deal walkthrough",
     replay: "Watch again",
     pause: "Pause",
@@ -466,9 +463,8 @@ function build() {
   stage.innerHTML = builders.map((b, i) => `<div class="scene" data-i="${i}">${b(t)}</div>`).join("");
   $("dots").innerHTML = DUR.map((d, i) => `<button type="button" aria-label="${i + 1}" data-i="${i}" style="--dur:${d}ms"><i></i></button>`).join("");
   $("dots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
-  $("ctaContact").textContent = t.ctaContact; $("ctaOneDeal").textContent = t.ctaOneDeal; $("replay").textContent = t.replay;
+  $("ctaOneDeal").textContent = t.ctaOneDeal; $("replay").textContent = t.replay;
   const q = lang === "en" ? "?lang=en" : "?lang=zh";
-  $("ctaContact").href = "/" + q + "#contact";
   $("ctaOneDeal").href = "/" + q + "#one-deal";
   document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
   document.title = lang === "en" ? "One Deal: Prospecting -> Commitment -> Profit · Paul's Tradecraft" : "一筆生意：開發 → 承諾 → 利潤 · Paul's Tradecraft";
