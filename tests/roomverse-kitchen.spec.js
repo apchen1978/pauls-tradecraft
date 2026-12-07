@@ -532,12 +532,13 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(errors).toEqual([]);
   });
 
-  test("loads the direct noindex room with a rendered scene within the geometry budget", async ({ page }) => {
+  test("loads the direct room with a rendered scene within the geometry budget", async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     await loadRoom(page);
     await expect(page).toHaveTitle("Room 03｜Bay Area Kitchen");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    // Paul 2026-12-07: the rooms are portfolio entrances and are indexable (they are in the sitemap).
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
     const info = await page.evaluate(() => window.__room03.info());
     console.log("Room 03 measured scene:", JSON.stringify(info));
