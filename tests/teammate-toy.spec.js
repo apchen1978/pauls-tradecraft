@@ -136,7 +136,7 @@ async function shootShowcaseAndGarage(page, name) {
   });
 }
 
-test("the showcase comes before the business line and garage", async ({ page }) => {
+test("the showcase sits after the business line and before the garage", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?lang=zh");
   await expect(page.locator("#showcase")).toBeVisible();
@@ -146,12 +146,12 @@ test("the showcase comes before the business line and garage", async ({ page }) 
     const showcase = node("showcase");
     return {
       questionsThenOneDeal: follows(node("three-questions"), node("one-deal")),
-      showcaseBeforeWorks: follows(showcase, node("works")),
+      worksBeforeShowcase: follows(node("works"), showcase),
       beforeGarage: follows(showcase, node("garage")),
     };
   });
   expect(order.questionsThenOneDeal).toBe(true);
-  expect(order.showcaseBeforeWorks).toBe(true);
+  expect(order.worksBeforeShowcase).toBe(true);
   expect(order.beforeGarage).toBe(true);
   const nav = page.locator("header nav");
   const hrefs = await nav.locator('a[href^="#"]').evaluateAll((els) => els.map((el) => el.getAttribute("href")));
@@ -181,7 +181,8 @@ test("the showcase comes before the business line and garage", async ({ page }) 
 });
 
 test.describe("nav names", () => {
-  for (const width of [1024, 1440]) {
+  // Desktop nav uses xl:flex (1280px+); below 1280px links move into the mobile menu.
+  for (const width of [1280, 1440]) {
     for (const lang of ["zh", "en"]) {
       const showcase = lang === "zh" ? "沉浸典藏" : "Immersive Collection";
       const works = lang === "zh" ? "商業作品" : "Business Works";
@@ -195,9 +196,10 @@ test.describe("nav names", () => {
         await expect(showcaseLink).toHaveAttribute("href", "#showcase");
         await expect(worksLink).toHaveAttribute("href", "#works");
         await expect(labLink).toHaveAttribute("href", "#ai-lab");
-        await expect(showcaseLink).toHaveCSS("background-color", "rgb(184, 153, 102)");
-        await expect(worksLink).toHaveCSS("background-color", "rgb(217, 145, 121)");
-        await expect(labLink).toHaveCSS("background-color", "rgb(142, 190, 184)");
+        // Decluttered executive nav (src/components/Nav.jsx): amber/cyan glass pills for top 2 destinations, borderless for AI Lab.
+        await expect(showcaseLink).toHaveClass(/bg-amber\/12/);
+        await expect(worksLink).toHaveClass(/bg-cyan\/12/);
+        await expect(labLink).toHaveClass(/border-transparent/);
         const fit = await showcaseLink.evaluate((el) => {
           const row = el.parentElement;
           const links = [...row.querySelectorAll(":scope > a")];
@@ -254,13 +256,14 @@ test.describe("garage listing", () => {
       const card = showcase.getByRole("heading", { name: "十二月的燈" });
       await expect(card).toBeVisible();
       await expect(showcase.getByRole("heading", { level: 2 })).toHaveText("沉浸典藏");
-      await expect(showcase.getByText("挑一個感興趣的故事，進去試試。")).toBeVisible();
+      await expect(showcase.getByText("選一個你想走進去的場景，親手體驗人機協作的光影與節奏。")).toBeVisible();
       await expect(showcase.getByText("從《街角的秘密》開始")).toBeVisible();
       await expect(showcase.getByText("示範／成效未驗證。", { exact: true })).toHaveCount(0);
       await expect(showcase.getByText("走進照夜鎮，選選你的反應，遇見和你合拍的隊友。")).toBeVisible();
       await expect(showcase.getByText("看看自己在團隊裡，會怎麼陪大家完成一件事。")).toBeVisible();
       await expect(card.locator("..").getByText("示意玩具 · 雙語原型")).toBeVisible();
       await expect(showcase.getByText("示意玩具，不是心理測驗。")).toBeVisible();
+      await card.scrollIntoViewIfNeeded();
       await expect(showcase.locator('img[src="/images/showcase-december-cover.webp"]')).toHaveCount(1);
       await expect(showcase.locator('img[src="/images/showcase-december-cover.webp"]')).toHaveAttribute("alt", /銀河之女/);
       const href = await card.locator("..").getByRole("link", { name: "玩一次", exact: true }).getAttribute("href");
@@ -277,13 +280,14 @@ test.describe("garage listing", () => {
       const enCard = enShowcase.getByRole("heading", { name: "December Lights" });
       await expect(enCard).toBeVisible();
       await expect(enShowcase.getByRole("heading", { level: 2 })).toHaveText("Immersive Collection");
-      await expect(enShowcase.getByText("Pick a story that catches your eye, and give it a try.")).toBeVisible();
+      await expect(enShowcase.getByText("Step into a scene that draws you in and experience human–AI craft firsthand.")).toBeVisible();
       await expect(enShowcase.getByText("Try Secrets on the Corner")).toBeVisible();
       await expect(enShowcase.getByText("Demo / outcomes not validated.", { exact: true })).toHaveCount(0);
       await expect(enShowcase.getByText("Step into Nightglow, choose how you would respond, and meet your teammates.")).toBeVisible();
       await expect(enShowcase.getByText("Explore how you might help a team get something done.")).toBeVisible();
       await expect(enCard.locator("..").getByText("Illustrative toy · bilingual prototype")).toBeVisible();
       await expect(enShowcase.getByText("A toy, not a personality test.")).toBeVisible();
+      await enCard.scrollIntoViewIfNeeded();
       await expect(enShowcase.locator('img[src="/images/showcase-december-cover.webp"]')).toHaveAttribute("alt", /Daughter of the Galaxy/);
       const enHref = await enCard.locator("..").getByRole("link", { name: "Play", exact: true }).getAttribute("href");
       expect(enHref).toContain("/prototype/teammate-type/");

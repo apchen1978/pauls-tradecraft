@@ -9,6 +9,7 @@ import { SHORT, UI } from "../prototype/trade-street/app.js";
 
 // The page is a single folder, served here on its own (the shared preview does not copy it yet).
 const ROOT = resolvePath(fileURLToPath(new URL("../prototype/trade-street", import.meta.url)));
+const PUBLIC_ROOT = resolvePath(fileURLToPath(new URL("../public", import.meta.url)));
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 let server;
 let base;
@@ -18,8 +19,13 @@ test.beforeAll(async () => {
     const url = new URL(req.url || "/", "http://localhost");
     let pathname = decodeURIComponent(url.pathname);
     if (pathname === "/") pathname = "/index.html";
-    const file = resolvePath(join(ROOT, pathname));
-    if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
+    let file = resolvePath(join(ROOT, pathname));
+    let root = ROOT;
+    if (!existsSync(file) || statSync(file).isDirectory()) {
+      file = resolvePath(join(PUBLIC_ROOT, pathname));
+      root = PUBLIC_ROOT;
+    }
+    if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
     res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     createReadStream(file).pipe(res);
   });

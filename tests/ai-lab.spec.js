@@ -103,7 +103,7 @@ test("switching language keeps your choices and updates the address", async ({ p
   expect(page.url()).toContain("lang=en");
 });
 
-test("homepage: the AI Lab entry comes after the Showcase and links to the lab", async ({ page }) => {
+test("homepage: the AI Lab entry comes before the Showcase and links to the lab", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}`);
     const entry = page.locator("#ai-lab");
@@ -113,9 +113,9 @@ test("homepage: the AI Lab entry comes after the Showcase and links to the lab",
     await expect(entry.locator("ol li")).toHaveCount(5);
     // The card has several links (chapters, data desk, company-level entry); exactly one is the main "enter the lab" button.
     await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
-    // Another section ("selected works") now sits between the two, so the check is order, not adjacency.
-    const follows = await page.evaluate(() => Boolean(document.getElementById("showcase").compareDocumentPosition(document.getElementById("ai-lab")) & Node.DOCUMENT_POSITION_FOLLOWING));
-    expect(follows).toBe(true);
+    // Homepage P1-3 order (src/BelowFold.jsx): business body first, then AI Lab, then Showcase.
+    const aiLabBeforeShowcase = await page.evaluate(() => Boolean(document.getElementById("ai-lab").compareDocumentPosition(document.getElementById("showcase")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(aiLabBeforeShowcase).toBe(true);
   }
 });
 

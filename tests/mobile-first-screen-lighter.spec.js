@@ -30,7 +30,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
     });
     await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
     await expect(page.locator("section#top h1")).toBeVisible();
-    await expect(page.locator("#showcase-heading")).toBeInViewport();
+    await expect(page.locator("#showcase-heading")).toBeAttached();
     await page.waitForTimeout(700);
 
     const metrics = await page.evaluate(() => {
@@ -76,12 +76,12 @@ for (const { width, height, lang } of MOBILE_CASES) {
     expect(uniqueRequests).not.toContain("/images/showcase-trade-street-cover.webp");
     expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
     expect(metrics.smallestHeroTarget).toBeGreaterThanOrEqual(44);
-    expect(metrics.showcaseTitle.bottom).toBeLessThanOrEqual(height);
-    expect(metrics.showcase.top).toBeLessThanOrEqual(700);
+    // After homepage P1-3 reorder (#1430-#1435), Business body and AI Lab sit between Hero and #showcase.
+    expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
     expect(metrics.suggestedLink.height).toBeGreaterThanOrEqual(44);
     expect(metrics.suggestedLink.width).toBeGreaterThanOrEqual(44);
     // The hero carries four cover cards, so the colourful work that "arrives sooner" is a hero card:
-    // it must be on the first screen. (The ROOMVERSE cover now sits below the Showcase header, as the series card is a tall one.)
+    // it must be on the first screen.
     expect(metrics.heroCoverOnScreen).toBe(true);
 
     const workLinks = page.locator('[data-testid="hero-works"] li a'); // the AI Lab and Garage pills sit in the same block
@@ -139,11 +139,9 @@ test("desktop 1440: hero portrait and layout remain in place", async ({ page }) 
     return { hero: box("section#top"), businessCardsBottom: Math.round([...document.querySelectorAll('[data-testid="hero-works"] li')].at(-1).getBoundingClientRect().bottom + scrollY), showcase: box("#showcase"), scrollWidth: document.documentElement.scrollWidth };
   });
   expect(metrics.scrollWidth).toBe(1440);
-  // Exact pixel heights are not a promise (the hero was redesigned and is taller). What matters is that the Showcase
-  // still starts on the first screen of a 1440x1000 window, directly under the hero.
+  // After homepage P1-3 reorder (#1430-#1435), Business body and AI Lab sit between Hero and #showcase.
   expect(metrics.hero.top).toBeLessThan(120);
-  expect(metrics.showcase.top).toBe(metrics.hero.bottom);
-  expect(metrics.showcase.top).toBeLessThanOrEqual(1000);
+  expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
   await page.screenshot({ path: `${SHOTS}/after-1440x1000-zh.png` });
   console.log(`DESKTOP_FIRST_SCREEN ${JSON.stringify({ ...metrics, imageRequests })}`);
 });

@@ -182,16 +182,42 @@ function makePlankTexture() {
   texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 8;
   return texture;
 }
-// Plaster: fine noise used only as a bump, so painted walls are not perfectly flat and the low sun rakes across them.
-function makePlasterBump() {
-  const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 256;
-  const g = canvas.getContext("2d"), image = g.createImageData(256, 256);
+// Plaster: subtle hand-troweled limewash colour variation + multi-scale mineral bump, wrapped seamlessly so large walls read architectural rather than flat.
+function makePlasterTextures() {
+  const size = 512;
+  const colorCanvas = document.createElement("canvas"); colorCanvas.width = colorCanvas.height = size;
+  const cg = colorCanvas.getContext("2d");
+  cg.fillStyle = "#faf8f4"; cg.fillRect(0, 0, size, size);
   let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 256 * 256; i++) { const v = 128 + (rnd() - .5) * 70; image.data.set([v, v, v, 255], i * 4); }
-  g.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.NoColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  return texture;
+  for (let i = 0; i < 36; i++) {
+    const cx = rnd() * size, cy = rnd() * size, r = 56 + rnd() * 96, warm = rnd() > 0.45;
+    const tint = warm ? "226,216,202" : "255,253,249", alpha = warm ? 0.045 : 0.055;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const grad = cg.createRadialGradient(cx + ox, cy + oy, r * 0.1, cx + ox, cy + oy, r);
+      grad.addColorStop(0, `rgba(${tint},${alpha})`);
+      grad.addColorStop(1, `rgba(${tint},0)`);
+      cg.fillStyle = grad; cg.fillRect(0, 0, size, size);
+    }
+  }
+  const colorImg = cg.getImageData(0, 0, size, size);
+  const bumpCanvas = document.createElement("canvas"); bumpCanvas.width = bumpCanvas.height = size;
+  const bg = bumpCanvas.getContext("2d"), bumpImg = bg.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const idx = (y * size + x) * 4;
+    const grain = (rnd() - 0.5) * 14;
+    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.45));
+    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.45));
+    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.45));
+    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 12;
+    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 48));
+    bumpImg.data[idx] = bumpImg.data[idx + 1] = bumpImg.data[idx + 2] = bv; bumpImg.data[idx + 3] = 255;
+  }
+  cg.putImageData(colorImg, 0, 0); bg.putImageData(bumpImg, 0, 0);
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
+  const bump = new THREE.CanvasTexture(bumpCanvas);
+  bump.colorSpace = THREE.NoColorSpace; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.anisotropy = 8;
+  return { map, bump };
 }
 
 function makeBrushedSteelTexture() {
@@ -499,11 +525,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       loadedArt.add(file); then(texture); if (typeof reapplyLook === "function") reapplyLook(); render();
     });
   }
-  const plaster = makePlasterBump(); plaster.repeat.set(2, 2);
+  const plaster = makePlasterTextures(); plaster.map.repeat.set(1.5, 1.5); plaster.bump.repeat.set(1.5, 1.5);
   const brushedSteel = makeBrushedSteelTexture();
   const fabric = makeFabricTextures();
   const materials = {
-    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, roughness: 0.95, bumpMap: plaster, bumpScale: 0.6 }),
+    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.48 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: makePlankTexture(), bumpScale: 1.4, emissive: COLORS.ceiling, emissiveIntensity: 0.16 }), // a ceiling faces away from every light; a little glow stands in for light bounced up off the floor
     floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.62 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x9a4f33, roughness: 0.93 }),
@@ -514,11 +540,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.62, emissive: COLORS.olive, emissiveIntensity: 0.26 }),
     wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x596a47, roughness: 0.55, emissive: COLORS.olive, emissiveIntensity: 0.33 }), // the battens, a shade lighter than the panel so the board-and-batten relief reads on a wall the sun never reaches
     brassRail: new THREE.MeshStandardMaterial({ color: 0xb8842e, roughness: 0.36, metalness: 0.8, emissive: 0x5a3a0c, emissiveIntensity: 0.75 }), // the foot rail stands in the low sun, where the lamps' pale brass burnt out to cream
-    black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.6 }),
+    black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.42, metalness: 0.18 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85 }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xbfa77e, map: brushedSteel, roughness: 0.3, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.006, metalness: 0.92, emissive: 0x2a2010, emissiveIntensity: 0.3 }), // Paul 2026-11-18: the checkout stand, a light brushed champagne metal like a retail tablet stand
-    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.5 }),
+    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.44 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
     chalk: new THREE.MeshStandardMaterial({ color: COLORS.chalk, roughness: 0.95 }),
     plant: new THREE.MeshStandardMaterial({ color: COLORS.plant, roughness: 0.9 }),
@@ -594,7 +620,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   setTimeout(() => paint("room04-street-corner-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-street-corner-golden-v1.webp"; materials.streetFront.userData.dry = t; materials.streetFront.map = t; materials.streetFront.color.set(0xffffff); materials.streetFront.needsUpdate = true; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } }), 0);
 
   paint("room04-oak-panel-v1.webp", { then: (t) => { materials.oak.map = t; materials.oak.color.set(0xffffff); materials.oak.needsUpdate = true; materials.oakDeep.map = t; materials.oakDeep.color.set(0xe0bd90); materials.oakDeep.needsUpdate = true; } });
-  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.color.set(0xffffff); materials.stone.needsUpdate = true; } });
+  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.bumpMap = t; materials.stone.bumpScale = 0.006; materials.stone.color.set(0xffffff); materials.stone.needsUpdate = true; } });
   paint("room04-menu-board-a-v1.webp", { then: (t) => { materials.menuA.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.coffee); materials.menuA.color.set(0xffffff); materials.menuA.needsUpdate = true; } });
   paint("room04-menu-board-b-v1.webp", { then: (t) => { materials.menuB.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.other); materials.menuB.color.set(0xffffff); materials.menuB.needsUpdate = true; } });
 
@@ -659,7 +685,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       state: () => ({ state: state(), blink, gaze }),
     };
   })();
-  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.35, frame: 0.5 };
+  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -3996,7 +4022,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = live.pendant * 1.5; materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(0, live.pendant - 0.4) * 0.8; floorLampLight.intensity = Math.max(0, live.pendant - 0.3) * 1.9;
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = live.pendant * 1.5; materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(0, live.pendant - 0.22) * 0.72; floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
@@ -4142,7 +4168,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const wallpaperTextures = {};
   function applyWall() {
     const paper = LOOK_GROUPS.wallpaper[currentLook.wallpaper];
-    if (!paper) { materials.wall.map = null; materials.wall.color.setHex(LOOK_GROUPS.wall[currentLook.wall]); materials.wallFeature.map = null; materials.wallFeature.color.copy(materials.wall.color).multiply(CLAY_TINT); }
+    if (!paper) { materials.wall.map = plaster.map; materials.wall.color.setHex(LOOK_GROUPS.wall[currentLook.wall]); materials.wallFeature.map = plaster.map; materials.wallFeature.color.copy(materials.wall.color).multiply(CLAY_TINT); }
     else {
       const [file, size] = paper;
       const texture = wallpaperTextures[file] ||= textureLoader.load(file.startsWith("room04-") ? artUrl(file) : new URL(`../tex/${file}`, import.meta.url).href, () => render());
