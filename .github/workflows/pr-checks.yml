@@ -1,0 +1,38 @@
+name: PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/verify-export-check.mjs
+      - run: node scripts/check-journey-language.mjs
+      - run: python3 scripts/check-onepager-sync.py
+      - run: node scripts/check-document-parity.mjs
+      - run: npm run build
+
+  first-screen-weight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: npx playwright test tests/roomverse-first-screen-weight.spec.js
