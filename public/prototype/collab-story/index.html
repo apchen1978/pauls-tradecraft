@@ -352,7 +352,8 @@ const pts = (a) => a.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
 function box(u, v, du, dv, h, z0, top, left, right) {
   const A = P(u, v, z0 + h), B = P(u + du, v, z0 + h), C = P(u + du, v + dv, z0 + h), D = P(u, v + dv, z0 + h);
   const b = P(u + du, v, z0), c = P(u + du, v + dv, z0), d = P(u, v + dv, z0);
-  return `<polygon points="${pts([D, C, c, d])}" fill="${left}"/><polygon points="${pts([B, C, c, b])}" fill="${right}"/><polygon points="${pts([A, B, C, D])}" fill="${top}"/>`;
+  const st = 'stroke="rgba(40,22,6,.28)" stroke-width=".8" stroke-linejoin="round"';
+  return `<polygon points="${pts([D, C, c, d])}" fill="${left}" ${st}/><polygon points="${pts([B, C, c, b])}" fill="${right}" ${st}/><polygon points="${pts([A, B, C, D])}" fill="${top}" ${st}/>`;
 }
 function scene5(t) {
   const Wl = [P(0,1,0), P(0,0,0), P(0,0,160), P(0,1,160)];
@@ -389,7 +390,7 @@ function scene5(t) {
       <circle cx="${P(0,.66,110)[0]}" cy="${P(0,.66,110)[1]}" r="6" fill="#f59e0b"/>
     </g>
     <g class="obj" style="--d:1.5s"><polygon points="${pts(rug)}" fill="#6b4a3a"/>${rugStripes}</g>
-    <g class="obj" style="--d:2.2s">${box(.1,.3,.07,.42,66,0,"#e9d0a8","#a37a4f","#c39a6c")}${box(.17,.3,.24,.42,30,0,"#efd9b6","#a98259","#cda676")}${box(.17,.26,.24,.05,46,0,"#e6c79c","#a37a4f","#c39a6c")}${box(.17,.71,.24,.05,46,0,"#e6c79c","#a37a4f","#c39a6c")}</g>
+    <g class="obj" style="--d:2.2s">${box(0.13,0.32,0.26,0.38,5,0,"#6b4a2e","#4e341f","#5d3f27")}${box(0.11,0.26,0.3,0.06,34,5,"#e4cba5","#a98259","#c79f6f")}${box(0.1,0.3,0.07,0.42,56,5,"#ecd6b3","#b58d62","#d0a877")}${box(0.15,0.315,0.045,0.19,30,21,"#f6e6c8","#bf966a","#dcb680")}${box(0.15,0.515,0.045,0.19,30,21,"#f6e6c8","#bf966a","#dcb680")}${box(0.17,0.31,0.24,0.4,14,5,"#ecd6b3","#b58d62","#d0a877")}${box(0.17,0.315,0.23,0.19,10,19,"#f6e6c8","#bf966a","#dcb680")}${box(0.17,0.515,0.23,0.19,10,19,"#f6e6c8","#bf966a","#dcb680")}${box(0.2,0.54,0.035,0.11,22,29,"#e08a60","#a85530","#c26a40")}${box(0.11,0.71,0.3,0.06,34,5,"#e4cba5","#a98259","#c79f6f")}</g>
     <g class="obj" style="--d:2.7s">${box(.5,.42,.16,.16,2,22,"#e7c995","#c79a62","#d9ad78")}${box(.55,.47,.06,.06,22,0,"#8c5a2b","#6a4220","#7a4d2a")}</g>
     <g class="obj" style="--d:3.2s">
       <ellipse cx="${lampTop[0]}" cy="${lampTop[1]+40}" rx="62" ry="86" fill="url(#gLamp)" class="flick"/>
