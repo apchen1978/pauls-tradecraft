@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>讀經進度表 · Paul's Tradecraft</title>
+  <meta name="description" content="全本聖經 66 卷、1189 章，一章一格：讀完劃一斜線，讀第二遍畫成交叉。設定完成日期，看每天約讀幾章。進度只存在你的裝置。">
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/bible-chart/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="讀經進度表 · Paul's Tradecraft">
+  <meta property="og:description" content="一章一格，讀完劃一斜線。66 卷、1189 章，進度只存在你的裝置。">
+  <meta property="og:url" content="https://paulstradecraft.com/prototype/bible-chart/">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/bible-chart/hero.webp">
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #5a6b64; --line: #cfd6cd; --card: #fffdf8; --gold: #bf7a2f; --ok: #1f6b4a; --ok-soft: #cfe6d6;
+            --p0: #1d4ed8; --p1: #1f2937; --p2: #b91c1c; --p3: #15803d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .wrap { width: min(100% - 28px, 1100px); margin: 0 auto; padding: 22px 0 56px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+    h1 { margin: 6px 0 4px; font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(28px, 7vw, 40px); line-height: 1.2; letter-spacing: -.02em; }
+    .sub { margin: 0 0 16px; color: var(--muted); max-width: 62ch; }
+    .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 16px; }
+    details.tool > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+    details.tool > summary::-webkit-details-marker { display: none; }
+    details.tool > summary::after { content: "＋"; font-weight: 800; }
+    details.tool[open] > summary::after { content: "－"; }
+    details.tool > summary h2 { margin: 0; }
+    details.tool[open] > summary { margin-bottom: 8px; }
+    .card h2 { margin: 0 0 8px; font-size: 17px; font-family: "Noto Serif TC", Georgia, serif; }
+    .total { display: grid; gap: 10px; }
+    .total .big { font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(30px, 8vw, 44px); line-height: 1.1; font-weight: 800; }
+    .total .big small { font-size: .45em; font-weight: 700; color: var(--muted); margin-left: 6px; }
+    .strip { height: 16px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; overflow: hidden; }
+    .strip i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--ok) 0 6px, #2b8a60 6px 12px); transition: width .35s ease; }
+    .total .row { margin: 2px 0 0; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
+    .stats b { color: var(--ink); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+    .row label { font-weight: 700; font-size: 14px; }
+    input[type=date], input[type=number], select, textarea { min-height: 44px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
+    input[type=number] { width: 84px; text-align: center; font-weight: 700; }
+    textarea { width: 100%; min-height: 64px; font-size: 13px; }
+    .btn { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+    .btn.primary { background: var(--ink); color: #fff; }
+    .btn:active { transform: translateY(1px); }
+    .pens { display: inline-flex; gap: 6px; }
+    .pen { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; padding: 0; }
+    .pen[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .plan-msg { margin: 6px 0 0; font-size: 15px; }
+    .plan-msg strong { font-size: 17px; }
+    .hint { margin: 0; color: var(--muted); font-size: 13px; }
+    .tools { display: grid; gap: 12px; margin-bottom: 4px; }
+    @media (min-width: 900px) { .tools { grid-template-columns: 1fr 1fr; } .tools .card { margin-bottom: 0; } }
+
+    .testament { margin: 22px 0 10px; display: flex; align-items: baseline; gap: 12px; }
+    .testament h2 { margin: 0; font-family: "Noto Serif TC", Georgia, serif; font-size: 22px; background: var(--ink); color: #fff; padding: 2px 14px; border-radius: 8px; }
+    .testament span { color: var(--muted); font-size: 14px; }
+    .books { display: grid; gap: 10px; }
+    @media (min-width: 900px) { .books { grid-template-columns: 1fr 1fr; align-items: start; } }
+    details.book { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; }
+    details.book > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; min-height: 52px; }
+    details.book > summary::-webkit-details-marker { display: none; }
+    .bname { font-weight: 800; font-size: 17px; }
+    .bbar { grid-column: 1 / -1; height: 8px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; overflow: hidden; }
+    .bbar i { display: block; height: 100%; width: 0; background: var(--ok); }
+    .bcount { justify-self: end; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .sticker { width: 26px; height: 26px; display: none; }
+    details.book.done .sticker { display: inline-block; }
+    details.book.done { background: #f1f8f2; }
+    .caret { font-size: 12px; color: var(--muted); transition: transform .15s; }
+    details[open] .caret { transform: rotate(90deg); }
+    .cells { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 12px 14px; }
+    .cell { position: relative; width: 30px; height: 30px; padding: 0; border: 1.5px solid #8c978f; border-radius: 3px; background: #fff; font-size: 11px; color: #44524b; cursor: pointer; font-variant-numeric: tabular-nums; --pen: var(--p0); }
+    .cell:hover { background: #fff8e8; }
+    .cell[data-s] { color: #8a948e; }
+    .cell[data-s]::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top right, transparent calc(50% - 1.4px), var(--pen) calc(50% - 1.4px), var(--pen) calc(50% + 1.4px), transparent calc(50% + 1.4px)); }
+    .cell[data-s="2"]::after { background:
+      linear-gradient(to top right, transparent calc(50% - 1.4px), var(--pen) calc(50% - 1.4px), var(--pen) calc(50% + 1.4px), transparent calc(50% + 1.4px)),
+      linear-gradient(to bottom right, transparent calc(50% - 1.4px), var(--pen) calc(50% - 1.4px), var(--pen) calc(50% + 1.4px), transparent calc(50% + 1.4px)); }
+    .cell[data-pen="1"] { --pen: var(--p1); } .cell[data-pen="2"] { --pen: var(--p2); } .cell[data-pen="3"] { --pen: var(--p3); }
+    .verse { margin: 26px 0 0; padding: 14px 18px; border-left: 4px solid var(--gold); background: var(--card); font-family: "Noto Serif TC", Georgia, serif; }
+    .verse small { display: block; margin-top: 6px; color: var(--muted); font-family: system-ui, sans-serif; }
+    .msg { margin: 6px 0 0; font-size: 14px; font-weight: 700; min-height: 1.4em; }
+    .msg.bad { color: #a2402a; }
+    .foot { margin: 22px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    @media print {
+      body { background: #fff; } .wrap { width: 100%; padding: 0; } .noprint, .tools, .cover, .foot .btn { display: none !important; }
+      .card, details.book { box-shadow: none; break-inside: avoid; } .books { grid-template-columns: 1fr 1fr; }
+      .cell { width: 20px; height: 20px; font-size: 8px; } .cells { gap: 2px; padding: 2px 8px 8px; }
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">日常工坊 · 日常小工具 · 習慣</p>
+  <h1>讀經進度表</h1>
+  <p class="sub">全本聖經 66 卷、1189 章，一章一格：讀完點一下，劃一斜線；讀第二遍再點一下，畫成交叉。照著紙本進度表做的。</p>
+
+  <section class="card total" aria-label="總進度">
+    <div class="big"><span id="readN">0</span> / 1189 章<small id="readPct">0%</small></div>
+    <div class="strip" role="progressbar" aria-valuemin="0" aria-valuemax="1189" aria-valuenow="0" id="strip"><i id="stripBar"></i></div>
+    <ul class="stats">
+      <li>舊約 <b id="otN">0</b> / 929</li><li>新約 <b id="ntN">0</b> / 260</li><li>讀過第二遍 <b id="twoN">0</b> 章</li><li id="doneBooks">完成 <b>0</b> 卷</li>
+    </ul>
+    <p class="msg" id="finishMsg" role="status"></p>
+    <div class="row noprint"><label id="penLabel">筆色</label>
+      <span class="pens" role="group" aria-labelledby="penLabel">
+        <button class="pen" type="button" data-pen="0" style="background:var(--p0)" aria-label="藍筆" aria-pressed="true"></button>
+        <button class="pen" type="button" data-pen="1" style="background:var(--p1)" aria-label="黑筆" aria-pressed="false"></button>
+        <button class="pen" type="button" data-pen="2" style="background:var(--p2)" aria-label="紅筆" aria-pressed="false"></button>
+        <button class="pen" type="button" data-pen="3" style="background:var(--p3)" aria-label="綠筆" aria-pressed="false"></button>
+      </span>
+      <span class="hint">點一格：已讀（斜線）→ 第二遍（交叉）→ 清除。</span></div>
+  </section>
+
+  <div class="tools noprint">
+    <details class="card tool" aria-label="每天讀多少">
+      <summary><h2>我的計畫：每天約讀幾章</h2></summary>
+      <div class="row"><label for="start">開始</label><input type="date" id="start"><label for="end">預計完成</label><input type="date" id="end"></div>
+      <div class="row"><span class="hint">快速設定：</span>
+        <button class="btn" type="button" data-months="10">十個月</button><button class="btn" type="button" data-months="12">一年</button><button class="btn" type="button" data-months="24">兩年</button></div>
+      <p class="plan-msg" id="planMsg" role="status">選好開始與完成日期，就知道每天約讀幾章。</p>
+    </details>
+    <details class="card tool" aria-label="快速標記">
+      <summary><h2>一次標好幾章</h2></summary>
+      <div class="row"><label for="qBook">哪一卷</label><select id="qBook"></select></div>
+      <div class="row"><label for="qFrom">從第</label><input type="number" id="qFrom" min="1" value="1" inputmode="numeric"><label for="qTo">到第</label><input type="number" id="qTo" min="1" value="1" inputmode="numeric"><span>章</span></div>
+      <div class="row"><button class="btn primary" type="button" id="qRead">標為已讀</button><button class="btn" type="button" id="qTwo">標為第二遍</button><button class="btn" type="button" id="qClear">清除這幾章</button></div>
+      <p class="msg" id="qMsg" role="status"></p>
+    </details>
+  </div>
+
+
+  <div class="testament"><h2>舊約</h2><span>39 卷 · 929 章</span></div>
+  <div class="books" id="booksOT"></div>
+  <div class="testament"><h2>新約</h2><span>27 卷 · 260 章</span></div>
+  <div class="books" id="booksNT"></div>
+
+  <blockquote class="verse">「聖經都是神所默示的，於教訓、督責、使人歸正、教導人學義，都是有益的；叫屬神的人得以完全，預備行各樣的善事。」<small>提摩太後書 3:16–17（和合本）</small></blockquote>
+
+  <section class="card noprint" style="margin-top:22px" aria-label="帶走或清除">
+    <h2>帶走你的進度</h2>
+    <p class="hint">進度只存在這台裝置的瀏覽器裡，不會上傳。換手機或電腦時，複製進度碼，到另一台貼上。</p>
+    <div class="row"><button class="btn" type="button" id="exportBtn">複製進度碼</button><button class="btn" type="button" id="printBtn">列印 / 存成 PDF</button><button class="btn" type="button" id="resetBtn">清除全部進度</button></div>
+    <textarea id="code" readonly hidden aria-label="進度碼"></textarea>
+    <label for="importBox" class="hint" style="display:block;margin-top:10px">貼上另一台的進度碼：</label>
+    <textarea id="importBox" placeholder="貼在這裡"></textarea>
+    <div class="row"><button class="btn" type="button" id="importBtn">匯入</button></div>
+    <p class="msg" id="ioMsg" role="status"></p>
+  </section>
+
+  <img class="cover" src="hero.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(max-width: 600px) 100vw, 1100px" width="1600" height="800" alt="" loading="lazy" decoding="async">
+  <p class="foot">示範工具 · 只在你的瀏覽器裡運作 · 不連網、不上傳、不含廣告 · <a href="/?lang=zh#everyday-workshop" style="color:inherit">回日常工坊</a></p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="balloons" viewBox="0 0 32 32"><circle cx="11" cy="10" r="7" fill="#f472b6"/><circle cx="21" cy="8" r="6" fill="#fbbf24"/><circle cx="17" cy="18" r="5.5" fill="#38bdf8"/><path d="M11 17l5 8M21 14l-3 4M17 23.5l-1 3" stroke="#193a35" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol></svg>
+
+<script>
+(() => {
+"use strict";
+const BOOKS = [
+ ["創世記",50],["出埃及記",40],["利未記",27],["民數記",36],["申命記",34],["約書亞記",24],["士師記",21],["路得記",4],["撒母耳記上",31],["撒母耳記下",24],
+ ["列王紀上",22],["列王紀下",25],["歷代志上",29],["歷代志下",36],["以斯拉記",10],["尼希米記",13],["以斯帖記",10],["約伯記",42],["詩篇",150],["箴言",31],
+ ["傳道書",12],["雅歌",8],["以賽亞書",66],["耶利米書",52],["耶利米哀歌",5],["以西結書",48],["但以理書",12],["何西阿書",14],["約珥書",3],["阿摩司書",9],
+ ["俄巴底亞書",1],["約拿書",4],["彌迦書",7],["那鴻書",3],["哈巴谷書",3],["西番雅書",3],["哈該書",2],["撒迦利亞書",14],["瑪拉基書",4],
+ ["馬太福音",28],["馬可福音",16],["路加福音",24],["約翰福音",21],["使徒行傳",28],["羅馬書",16],["哥林多前書",16],["哥林多後書",13],["加拉太書",6],["以弗所書",6],
+ ["腓立比書",4],["歌羅西書",4],["帖撒羅尼迦前書",5],["帖撒羅尼迦後書",3],["提摩太前書",6],["提摩太後書",4],["提多書",3],["腓利門書",1],["希伯來書",13],["雅各書",5],
+ ["彼得前書",5],["彼得後書",3],["約翰一書",5],["約翰二書",1],["約翰三書",1],["猶大書",1],["啟示錄",22]
+];
+const OT = 39, TOTAL = BOOKS.reduce((a, b) => a + b[1], 0), OT_TOTAL = BOOKS.slice(0, OT).reduce((a, b) => a + b[1], 0);
+const KEY = "paulsTradecraft.bibleChart.v1";
+const $ = (id) => document.getElementById(id);
+let state = fresh(), canStore = true;
+function fresh() { return { pen: 0, start: "", end: "", books: BOOKS.map((b) => "0".repeat(b[1])) }; }
+// a cell is one character: 0 = unread, otherwise (pen * 2 + pass) with pass 1 = read, 2 = second time
+const val = (pen, pass) => String(pen * 2 + pass);
+const penOf = (c) => Math.floor((+c - 1) / 2), passOf = (c) => ((+c - 1) % 2) + 1;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return;
+    const s = JSON.parse(raw); if (valid(s)) state = s;
+  } catch { canStore = false; }
+}
+function valid(s) {
+  return s && Array.isArray(s.books) && s.books.length === BOOKS.length && s.books.every((t, i) => typeof t === "string" && t.length === BOOKS[i][1] && /^[0-8]+$/.test(t))
+    && (s.pen === undefined || [0, 1, 2, 3].includes(s.pen))
+    && (s.start === undefined || typeof s.start === "string") && (s.end === undefined || typeof s.end === "string");
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { canStore = false; $("finishMsg").textContent = "這個瀏覽器無法儲存，重新整理後進度會歸零。可以先複製進度碼留著。"; } }
+
+/* ---------- build ---------- */
+function build() {
+  const sel = $("qBook"); sel.innerHTML = "";
+  const og1 = document.createElement("optgroup"); og1.label = "舊約"; const og2 = document.createElement("optgroup"); og2.label = "新約";
+  BOOKS.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `${b[0]}（${b[1]} 章）`; (i < OT ? og1 : og2).appendChild(o); });
+  sel.append(og1, og2);
+  BOOKS.forEach((b, i) => {
+    const d = document.createElement("details"); d.className = "book"; d.dataset.i = i; d.id = "book" + i;
+    d.innerHTML = `<summary><span class="bname">${b[0]}</span><span class="bcount"><svg class="sticker" aria-hidden="true"><use href="#balloons"/></svg> <span class="n">0</span>/${b[1]}</span><span class="caret" aria-hidden="true">▶</span><span class="bbar"><i></i></span></summary><div class="cells"></div>`;
+    const cells = d.querySelector(".cells");
+    for (let c = 1; c <= b[1]; c++) { const x = document.createElement("button"); x.type = "button"; x.className = "cell"; x.dataset.c = c; x.textContent = c; cells.appendChild(x); }
+    cells.addEventListener("click", (e) => { const t = e.target.closest(".cell"); if (t) tap(i, +t.dataset.c - 1); });
+    (i < OT ? $("booksOT") : $("booksNT")).appendChild(d);
+  });
+}
+
+/* ---------- state changes ---------- */
+function tap(i, c) {
+  const t = state.books[i], cur = t[c];
+  const next = cur === "0" ? val(state.pen, 1) : passOf(cur) === 1 ? val(penOf(cur), 2) : "0";
+  state.books[i] = t.slice(0, c) + next + t.slice(c + 1);
+  paintBook(i); paintTotal(); save();
+}
+function setRange(i, from, to, how) {
+  let t = state.books[i];
+  for (let c = from - 1; c < to; c++) t = t.slice(0, c) + (how === 0 ? "0" : val(state.pen, how)) + t.slice(c + 1);
+  state.books[i] = t; paintBook(i); paintTotal(); save();
+}
+
+/* ---------- paint ---------- */
+function paintBook(i) {
+  const d = $("book" + i), t = state.books[i], cells = d.querySelectorAll(".cell");
+  let n = 0;
+  cells.forEach((el, c) => {
+    const v = t[c];
+    if (v === "0") { el.removeAttribute("data-s"); el.removeAttribute("data-pen"); el.setAttribute("aria-label", `${BOOKS[i][0]} 第 ${c + 1} 章，未讀`); }
+    else { n++; el.dataset.s = passOf(v); el.dataset.pen = penOf(v); el.setAttribute("aria-label", `${BOOKS[i][0]} 第 ${c + 1} 章，${passOf(v) === 1 ? "已讀" : "第二遍"}`); }
+  });
+  d.querySelector(".n").textContent = n; d.querySelector(".bbar i").style.width = (100 * n / BOOKS[i][1]) + "%";
+  d.classList.toggle("done", n === BOOKS[i][1]);
+}
+function counts() {
+  let read = 0, two = 0, ot = 0, done = 0;
+  state.books.forEach((t, i) => { let n = 0; for (const ch of t) if (ch !== "0") { n++; if (passOf(ch) === 2) two++; } read += n; if (i < OT) ot += n; if (n === t.length) done++; });
+  return { read, two, ot, nt: read - ot, done };
+}
+function paintTotal() {
+  const k = counts();
+  $("readN").textContent = k.read; $("readPct").textContent = Math.round(1000 * k.read / TOTAL) / 10 + "%";
+  $("stripBar").style.width = (100 * k.read / TOTAL) + "%"; $("strip").setAttribute("aria-valuenow", k.read);
+  $("otN").textContent = k.ot; $("ntN").textContent = k.nt; $("twoN").textContent = k.two; $("doneBooks").innerHTML = `完成 <b>${k.done}</b> 卷`;
+  if (canStore) $("finishMsg").textContent = k.read === TOTAL ? "全本讀完一遍了。願這段日子，成為你的祝福。" : "";
+  paintPlan(k);
+}
+function parseDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function paintPlan(k = counts()) {
+  const a = parseDate(state.start), b = parseDate(state.end), el = $("planMsg");
+  if (!a || !b) { el.textContent = "選好開始與完成日期，就知道每天約讀幾章。"; return; }
+  const day = 86400000, days = Math.round((b - a) / day) + 1;
+  if (days < 1) { el.textContent = "完成日期要在開始日期之後。"; return; }
+  const per = TOTAL / days, now = new Date(); now.setHours(0, 0, 0, 0);
+  const idx = Math.min(Math.max(Math.round((now - a) / day) + 1, 0), days);
+  const should = Math.round(per * idx), diff = k.read - should;
+  const left = Math.max(Math.round((b - now) / day) + 1, 0);
+  let line = `全本 ${TOTAL} 章，共 ${days} 天，平均每天約 <strong>${per.toFixed(1)}</strong> 章。`;
+  if (idx === 0) line += " 還沒開始，從開始日期起算。";
+  else if (idx >= days && k.read < TOTAL) line += ` 預計完成日已到，還剩 ${TOTAL - k.read} 章。`;
+  else line += ` 按計畫，到今天約該讀完 ${should} 章；你讀了 ${k.read} 章，${diff >= 0 ? `超前約 ${diff} 章` : `落後約 ${-diff} 章`}。` + (diff < 0 && left > 0 && k.read < TOTAL ? ` 往後每天約 ${((TOTAL - k.read) / left).toFixed(1)} 章可以趕上。` : "");
+  el.innerHTML = line;
+}
+function paintPens() { document.querySelectorAll(".pen").forEach((p) => p.setAttribute("aria-pressed", String(+p.dataset.pen === state.pen))); }
+function openCurrent() {
+  const i = state.books.findIndex((t) => /0/.test(t)); const d = $("book" + (i < 0 ? 0 : i)); if (d) d.open = true;
+}
+
+/* ---------- wiring ---------- */
+function fmt(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function init() {
+  build(); load();
+  if (matchMedia("(min-width: 900px)").matches) document.querySelectorAll("details.tool").forEach((d) => (d.open = true));
+  state.books.forEach((_, i) => paintBook(i)); paintTotal(); paintPens(); openCurrent();
+  $("start").value = state.start || ""; $("end").value = state.end || "";
+  $("start").addEventListener("change", () => { state.start = $("start").value; save(); paintPlan(); });
+  $("end").addEventListener("change", () => { state.end = $("end").value; save(); paintPlan(); });
+  document.querySelectorAll("[data-months]").forEach((b) => b.addEventListener("click", () => {
+    const s = parseDate(state.start) || new Date(); s.setHours(0, 0, 0, 0);
+    const e = new Date(s); e.setMonth(e.getMonth() + (+b.dataset.months)); e.setDate(e.getDate() - 1);
+    state.start = fmt(s); state.end = fmt(e); $("start").value = state.start; $("end").value = state.end; save(); paintPlan();
+  }));
+  document.querySelectorAll(".pen").forEach((p) => p.addEventListener("click", () => { state.pen = +p.dataset.pen; paintPens(); save(); }));
+  const syncQ = () => { const i = +$("qBook").value, n = BOOKS[i][1]; $("qFrom").max = n; $("qTo").max = n; $("qFrom").value = 1; $("qTo").value = n; };
+  $("qBook").addEventListener("change", syncQ); syncQ();
+  const quick = (how) => {
+    const i = +$("qBook").value, n = BOOKS[i][1], f = parseInt($("qFrom").value, 10), t = parseInt($("qTo").value, 10), m = $("qMsg");
+    if (!(f >= 1 && t >= f && t <= n)) { m.className = "msg bad"; m.textContent = `章數要在 1 到 ${n} 之間，而且「到」不能小於「從」。`; return; }
+    setRange(i, f, t, how); m.className = "msg"; m.textContent = `${BOOKS[i][0]} 第 ${f}–${t} 章，已${how === 0 ? "清除" : how === 1 ? "標為已讀" : "標為第二遍"}。`; $("book" + i).open = true;
+  };
+  $("qRead").addEventListener("click", () => quick(1)); $("qTwo").addEventListener("click", () => quick(2)); $("qClear").addEventListener("click", () => quick(0));
+  $("exportBtn").addEventListener("click", async () => {
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state)))); const box = $("code"); box.hidden = false; box.value = code; box.select();
+    let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch {}
+    $("ioMsg").className = "msg"; $("ioMsg").textContent = ok ? "進度碼已複製。到另一台貼上並按「匯入」。" : "請手動複製上面的進度碼。";
+  });
+  $("importBtn").addEventListener("click", () => {
+    const m = $("ioMsg");
+    try { const s = JSON.parse(decodeURIComponent(escape(atob($("importBox").value.trim())))); if (!valid(s)) throw new Error("bad");
+      state = { pen: s.pen || 0, start: s.start || "", end: s.end || "", books: s.books }; save(); state.books.forEach((_, i) => paintBook(i)); paintTotal(); paintPens();
+      $("start").value = state.start; $("end").value = state.end; m.className = "msg"; m.textContent = "已匯入。";
+    } catch { m.className = "msg bad"; m.textContent = "這不是有效的進度碼，請確認有完整複製。"; }
+  });
+  let armed = 0;
+  $("resetBtn").addEventListener("click", () => {
+    const b = $("resetBtn");
+    if (!armed) { b.textContent = "再按一次，確定清除"; armed = setTimeout(() => { armed = 0; b.textContent = "清除全部進度"; }, 4000); return; }
+    clearTimeout(armed); armed = 0; b.textContent = "清除全部進度"; const keepPen = state.pen; state = fresh(); state.pen = keepPen; save();
+    state.books.forEach((_, i) => paintBook(i)); paintTotal(); $("start").value = ""; $("end").value = ""; $("ioMsg").className = "msg"; $("ioMsg").textContent = "已清除。";
+  });
+  $("printBtn").addEventListener("click", () => { document.querySelectorAll("details.book").forEach((d) => (d.open = true)); window.print(); });
+}
+init();
+window.__bible = { total: TOTAL, otTotal: OT_TOTAL, books: BOOKS.length };
+})();
+</script>
+</body>
+</html>

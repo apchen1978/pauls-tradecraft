@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`everyday workshop ${lang} ${width}px: three cards with covers, after the games, nothing scrolls sideways`, async ({ page }) => {
+    test(`everyday workshop ${lang} ${width}px: four cards with covers, after the games, nothing scrolls sideways`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?lang=${lang}`);
       const section = page.locator("#everyday-workshop");
@@ -14,14 +14,14 @@ for (const lang of ["zh", "en"]) {
       });
       expect(order).toBe(true);
       const links = section.locator("ol a");
-      await expect(links).toHaveCount(3);
+      await expect(links).toHaveCount(4);
       const hrefs = await links.evaluateAll((nodes) => nodes.map((n) => new URL(n.href).pathname));
-      expect(hrefs).toEqual(["/prototype/time-fit/", "/prototype/payback/", "/prototype/stock-left/"]);
+      expect(hrefs).toEqual(["/prototype/time-fit/", "/prototype/payback/", "/prototype/stock-left/", "/prototype/bible-chart/"]);
       // each card has a decorative cover that loads
       const covers = section.locator("ol img");
-      await expect(covers).toHaveCount(3);
+      await expect(covers).toHaveCount(4);
       await section.scrollIntoViewIfNeeded();
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         await covers.nth(i).scrollIntoViewIfNeeded();
         await expect.poll(() => covers.nth(i).evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
       }
@@ -31,7 +31,7 @@ for (const lang of ["zh", "en"]) {
 }
 
 test("everyday workshop: the prototype pages load their cover", async ({ page }) => {
-  for (const name of ["time-fit", "payback", "stock-left"]) {
+  for (const name of ["time-fit", "payback", "stock-left", "bible-chart"]) {
     await page.goto(`/prototype/${name}/`);
     const img = page.locator("img.cover");
     await img.scrollIntoViewIfNeeded();
