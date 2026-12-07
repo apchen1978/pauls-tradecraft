@@ -96,10 +96,10 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "這個網站本身就是例子。我負責決定和驗收，目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH 各司其職、互相檢查。點一個看看。",
-      paul: ["Paul", "受訪、決定、試玩、驗收；看過、說可以，才上線。"],
+      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，互相檢查。點一個看看。",
+      paul: ["Paul", "願景與方向從我出發：想做什麼、想讓訪客學到什麼、被什麼啟發。我先做原型，再和 AI agents（最常是 CC）一輪輪腦力激盪、微調，把過去的經驗放進去。驗收標準由我定，看過、說可以才上線；需要細推導的作品，才另外做訪談。"],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        cc: { name: "CC", full: "Claude Code", role: "最常和 Paul 腦力激盪、推演想法；寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
         antigravity: { name: "Antigravity", full: "Google Antigravity", role: "前端實作、互動微動效、手繪風格插畫與多媒體協作、上線前實機驗收。", example: "作品集的雙語策略手冊頁、捲動閱讀進度條與微動效，以及四件車庫作品的水彩墨線插畫。" },
         codex: { name: "Codex", full: "Codex", role: "畫場景與封面、做原型、獨立審圖。", example: "同一件作品的試產桌場景、玻璃櫃、封存展台與首頁封面。" },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "寫角色文字、提互動方案、寫上架文案、審查。", example: "〈十二月的燈〉十六個角色的「代價」文字；這件燈作品的三個互動方案。" },
@@ -109,7 +109,7 @@ export const TEXT = {
       pick: "點一個 agent，看它真的做過什麼。",
       storyTitle: "一件作品的真實流程：〈說好的那一盞〉",
       story: [
-        ["Paul", "受訪：專案型的貨，色差在試產時就要跟買家講。"],
+        ["Paul", "先定方向，再受訪：專案型的貨，色差在試產時就要跟買家講。"],
         ["CC", "查燈飾的一般做法，和 Paul 的話分開標，請 Paul 逐條確認。"],
         ["GrokBot", "提三個互動方案，推薦其中一個。"],
         ["Codex", "畫場景、道具和封面。"],
@@ -220,10 +220,10 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "How I build this site with a team of AI agents",
-      lead: "The site itself is the example. I decide and sign off; CC, Antigravity and Codex carry the main workload alongside GrokBot and DSH, each with a role and checking each other. Tap one.",
-      paul: ["Paul", "Interviewed, decides, plays, signs off; nothing goes live until he has looked and said yes."],
+      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH, all checking each other. Tap one.",
+      paul: ["Paul", "The vision and direction start with me: what to build, what visitors should learn, what should inspire them. I prototype first, then brainstorm and refine with AI agents (most often CC) round after round, putting my past experience in. I set the bar for sign-off, and nothing goes live until I have looked and said yes. Only works that need finer reasoning get a separate interview."],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "Writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        cc: { name: "CC", full: "Claude Code", role: "Paul's most frequent brainstorming partner, pushing ideas through; writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
         antigravity: { name: "Antigravity", full: "Google Antigravity", role: "Front-end builds, subtle interaction transitions, illustrated visual assets and pre-release browser checks.", example: "The bilingual strategy playbook pages, the scroll progress bar and micro-transitions, and the watercolour-and-ink illustrations for four Garage works." },
         codex: { name: "Codex", full: "Codex", role: "Paints scenes and covers, builds prototypes, reviews art independently.", example: "The same work's trial-table scene, glass case, sealed stand and homepage cover." },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "Writes character lines, proposes interaction designs, writes listing copy, reviews.", example: "The \"cost\" lines for the sixteen December Lights characters; the three interaction options for the lamp work." },
@@ -233,7 +233,7 @@ export const TEXT = {
       pick: "Tap an agent to see what it really did.",
       storyTitle: "One work, the real path: Match the Lamp on the Shelf",
       story: [
-        ["Paul", "Interviewed: for project goods, colour difference is raised with the buyer at the trial run."],
+        ["Paul", "Set the direction, then was interviewed: for project goods, colour difference is raised with the buyer at the trial run."],
         ["CC", "Researched general lighting practice, labelled it apart from Paul's words, and had Paul confirm each point."],
         ["GrokBot", "Proposed three interaction designs and recommended one."],
         ["Codex", "Painted the scenes, props and cover."],

@@ -6,6 +6,7 @@ import ThreeQuestions from "./components/ThreeQuestions.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
 import CollaborationStrip from "./components/CollaborationStrip.jsx";
+import ImmersiveTeaser from "./components/ImmersiveTeaser.jsx";
 import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
@@ -55,6 +56,7 @@ export default function BelowFold({ onReady }) {
       {/* Order (task card P1-3, move only): business body first, then AI Lab, then the immersive Showcase and selected works. */}
       <CollaborationStrip />
       <PracticalWorks />
+      <ImmersiveTeaser />
       <ThreeQuestions />
       <OneDeal />
       <FlowLine />

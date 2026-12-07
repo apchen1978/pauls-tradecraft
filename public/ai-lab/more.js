@@ -110,7 +110,7 @@ export const MORE = {
       ours: [
         "這一頁能寫 AI 這個字，是 Paul 決定、寫進網站規則之後才開始的。",
         "Codex 想在瀏覽器裡預覽自己的作品，被權限審查擋下；它沒有繞過，而是照實回報，改由 CC 在另一個環境驗收。",
-        "上線一定要 Paul 同意：他說「merge」，或明確交給某個審查者代為合併。",
+        "上線一定要 Paul 同意：他看過、說可以，或明確交給某個審查者代為合併。",
       ],
     },
     c11: {
@@ -234,7 +234,7 @@ export const MORE = {
       ours: [
         "This page may say \"AI\" only because Paul decided so and it was written into the site rules.",
         "Codex tried to preview its own work in a browser and a permission check stopped it; it didn't work around it, it reported it, and CC verified it in another environment.",
-        "Nothing goes live without Paul's approval: he says \"merge\", or explicitly lets a named reviewer merge for him.",
+        "Nothing goes live without Paul's approval: he has looked and said yes, or explicitly lets a named reviewer merge for him.",
       ],
     },
     c11: {
