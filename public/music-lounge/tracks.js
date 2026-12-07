@@ -140,5 +140,10 @@ export const TRACKS = [
     id: "sunday-waltz", title: { zh: "週日華爾滋", en: "Sunday Waltz" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "waltz", index: 0, cover: "/music-lounge/covers/sunday-waltz.webp?v=1",
     mood: { zh: "週日午後，三拍子的鋼琴慢慢轉圈", en: "A Sunday afternoon: a piano turns slowly in three." },
     made: { zh: "這首 84 BPM、降 E 大調的華爾滋共 32 小節：低音落在第一拍，鋼琴和弦在第二、三拍，刷鼓輕輕走拍，旋律用真實鋼琴取樣（CC BY 3.0）。第二遍把旋律抬高並加一顆小鈴，中段退成長音和一層輕柔的墊音，再回到主題，慢慢落在降 E 上。", en: "A 32-bar waltz in E-flat major at 84 beats a minute: a bass note on one, soft piano chords on two and three, and quiet brushes, with the tune on a real piano (CC BY 3.0). The second time through, the tune lifts and gains a small bell; the middle part settles into long notes over a soft pad before the theme returns and slows onto E-flat." },
+  },
+  {
+    id: "golden-tide", title: { zh: "金色潮汐", en: "Golden Tide" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "golden", index: 0, cover: "/music-lounge/covers/golden-tide.webp?v=1",
+    mood: { zh: "112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與乾淨 808 一起推開海光", en: "112 BPM sunlit F major: grand piano, concert flute, wide sunset pad and tuned 808 over a crisp groove." },
+    made: { zh: "這首 112 BPM、F 大調的 40 小節原創夕陽律動，以真實平台鋼琴與真實長笛（VSCO 2 CE CC0 取樣）交替唱出純大調旋律與華彩，並加上康加鼓、邦哥鼓與鐵琴（VCSL CC0 取樣）。寬廣立體聲墊音與真實小提琴弦樂托著整段編曲，搭配緊實零拖拍的調音 808 低音，約 86 秒後順滑循環回開頭。", en: "An original 40-bar sunlit F-major groove at 112 BPM where sampled grand piano and concert flute (VSCO 2 CE CC0) trade bright major phrases and flourishes alongside real congas, bongos and vibraphone (VCSL CC0). A wide stereo sunset pad and sampled violins float above a tight, zero-drag tuned 808 pocket, looping smoothly after about 86 seconds." },
   }
 ];

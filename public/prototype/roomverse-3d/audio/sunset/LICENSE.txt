@@ -1,0 +1,22 @@
+Flute, Conga & Bongo samples used by "Golden Tide" (金色潮汐)
+=============================================================
+
+Sources (all CC0 1.0 Universal, public-domain dedication):
+1. Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE):
+   https://github.com/sgossner/VSCO-2-CE
+   - Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav -> flute_A4.mp3 (measured 438.6 Hz, MIDI 68.94)
+   - Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav -> flute_C5.mp3 (measured 524.9 Hz, MIDI 72.06)
+   - Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav -> flute_E5.mp3 (measured 661.7 Hz, MIDI 76.06)
+   - Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav -> flute_A5.mp3 (measured 882.1 Hz, MIDI 81.04)
+   - Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav -> flute_C6.mp3 (measured 1041.3 Hz, MIDI 83.91)
+
+2. Versilian Community Sample Library (VCSL):
+   https://github.com/sgossner/VCSL
+   - Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav -> conga_low.mp3
+   - Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav -> conga_open.mp3
+   - Membranophones/Struck Membranophones/Conga/Quinto_HitFM1_v2_rr1_Sum.wav -> conga_slap.mp3
+   - Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav -> bongo_low.mp3
+   - Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav -> bongo_high.mp3
+
+What was done here: onset-trimmed, high-passed, peak-normalized to -1.5 to -2.0 dB, given smooth fade-out tails, mixed to mono at 44.1 kHz, and encoded at 96 kbps MP3 (~171 KB total). Shared piano, violin, shaker, hi-hat and vibraphone samples come from audio/piano/, audio/strings/, and audio/morning/.
+CC0 asks for no credit; it is given anyway, with thanks to Versilian Studios and the VCSL community.

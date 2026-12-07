@@ -15,14 +15,16 @@ import { createRoomSound } from "./cafe/sound.js?v=auto"; // Room 04's music eng
 import { createNightMusic } from "./night-score.js?v=auto"; // the series-night engine is shared with Rooms 02, 03 and 04
 import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
-// Room 01's music: six pieces (the sixth is Sunday Waltz, added 2026-12-03).
+// Room 01's music: seven pieces (the seventh is Golden Tide, added 2026-12-08).
 export function createRoomMusic() {
-  const night = createNightMusic(), day = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), piano = createPiano();
+  const night = createNightMusic(), day = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), golden = createGoldenTideMusic(), piano = createPiano();
   let active = "day";
   return {
     start(track = 0, options = {}) {
-      night.stop(); day.stop(); morning.stop(); waltz.stop();
+      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop();
+      if (track === 6) { active = "golden"; return golden.start(0, { fade: options.fade }); }
       if (track === 5) { active = "waltz"; return waltz.start(); }
       if (track === 0) { active = "day"; return day.start(0, false, { vinyl: false, bpm: 100, fade: options.fade }); }
       if (track === 4) { active = "morning"; return morning.start(0, { fade: options.fade }); }
@@ -30,10 +32,11 @@ export function createRoomMusic() {
       if (track === 2) { active = "swing"; return day.start(3, false, { vinyl: false, fade: options.fade }); }
       active = "night"; return night.start(0, options);
     },
-    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); },
+    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); },
     next() { if (active === "night" || active === "groove") night.next(); },
-    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋"],
+    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐"],
     state() {
+      if (active === "golden") return { ...golden.state(), track: 6, group: "day", playlist: false, piano: piano.ready() };
       if (active === "waltz") return { ...waltz.state(), track: 5, group: "day", playlist: false, piano: piano.ready() };
       if (active === "morning") return { ...morning.state(), track: 4, group: "day", playlist: false, piano: piano.ready() };
       if (active === "night" || active === "groove") return { ...night.state(), ...(active === "groove" ? { track: 3, group: "day" } : { group: "night" }), piano: piano.ready() };
