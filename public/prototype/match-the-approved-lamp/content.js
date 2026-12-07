@@ -35,6 +35,9 @@ export const TEXT = {
     tagline: "大貨在工廠做好了。出貨前，拿起來跟留下來的那一盞比。",
     scope: "這是專案型的情況：買家的專案要用一整批燈。賣標準品的買賣，多半不會遇到這個問題。",
     startNote: "沒有分數，也沒有標準答案。你只要看，然後說說你會怎麼做。",
+    // Who did what: only the published path from AI Lab chapter 04 (task card P2-2).
+    credit: "Paul 受訪與驗收 · CC 查證與實作 · GrokBot 提方案並審查 · Codex 美術並審查",
+    creditLink: "看完整流程 →",
     start: "走進工廠",
     s1title: "試產：先把尺說好",
     s1narr: "試產的燈做好了，小葵來看。玻璃櫃裡是工廠留下來的核准樣，桌上是這次試產的燈。顏色有一點點不同。",
@@ -149,6 +152,8 @@ export const TEXT = {
     tagline: "The bulk is finished at the factory. Before it ships, hold it against the one the factory kept.",
     scope: "This is a project case: the buyer's project needs a whole batch of lamps. Standard catalogue items rarely run into this.",
     startNote: "No scores, no answer key. Just look, and say what you would do.",
+    credit: "Paul: interview and sign-off · CC: research and build · GrokBot: concept and review · Codex: art and review",
+    creditLink: "See the full path →",
     start: "Step into the factory",
     s1title: "Trial run: agree the yardstick first",
     s1narr: "The trial lamp is ready and Sunny comes to look. In the glass case is the approved sample the factory kept; on the table is this trial lamp. The colour is a little different.",
