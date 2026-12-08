@@ -5,8 +5,8 @@ import { withDemoLang } from "../demoLinks.js";
 const CONTENT = {
   zh: {
     eyebrow: "PRACTICAL BUSINESS WORKS · 實用商業作品",
-    headline: "商戶今天就能看懂、明天就能套用的三套實作",
-    lead: "一組讓客人從第一眼走到詢價的品牌官網；一組以阿里山茶行為例、可試玩的 AI 自動客服；一組讓接案與小店老闆填完就能列印的報價單。",
+    headline: "商戶今天就能看懂、明天就能套用的四套實作",
+    lead: "從客人看到（品牌官網）、客人來問（AI 客服）、客人來談（報價單），到把商品整理好發出去（團購圖冊）：一間小生意會用到的四個環節，每一件都能親手試。",
     items: [
       {
         id: "practical-mori",
@@ -58,12 +58,29 @@ const CONTENT = {
         external: false,
         cta: "試填一張報價單",
       },
+      {
+        id: "practical-group-buy-catalog",
+        index: "04",
+        category: "商品圖冊 × 照片整理",
+        title: "團購圖冊產生器",
+        subtitle: "丟進商品照片 → 整批整理成一致 → 一本可存成 PDF 的圖冊",
+        description:
+          "團主、社群賣家與小店都能試：照片大小、亮度、色調不一，整批自動整理成同一個樣子，再排成封面、商品頁與訂購清單，存成 PDF 或每頁一張圖。照片只在你的瀏覽器裡處理、不會上傳。示範商品與數字，成效未驗證。",
+        tags: ["整批修圖", "存成 PDF", "照片不上傳"],
+        coverSrc: "/prototype/group-buy-catalog/hero.webp",
+        coverSrcSet:
+          "/prototype/group-buy-catalog/hero-800.webp 800w, /prototype/group-buy-catalog/hero.webp 1400w",
+        coverAlt: "桌上攤開的商品圖冊，旁邊有蠟燭、乾燥花、馬克杯與手機",
+        href: "/prototype/group-buy-catalog/",
+        external: false,
+        cta: "試做一本圖冊",
+      },
     ],
   },
   en: {
     eyebrow: "PRACTICAL BUSINESS WORKS",
-    headline: "Three Practical Builds Any Shop Can Understand and Adapt",
-    lead: "A brand website that walks visitors to a clean inquiry, an Alishan tea house AI concierge you can try, and a quote builder that freelancers and small shops can fill in and print.",
+    headline: "Four Practical Builds Any Shop Can Understand and Adapt",
+    lead: "A brand site where customers look, an AI concierge where they ask, a quote builder where they talk it through, and a catalog maker to send the products out: four steps a small business uses, each one you can try yourself.",
     items: [
       {
         id: "practical-mori",
@@ -115,6 +132,23 @@ const CONTENT = {
         external: false,
         cta: "Fill in a sample quote",
       },
+      {
+        id: "practical-group-buy-catalog",
+        index: "04",
+        category: "Product Catalog × Photo Tidy-Up",
+        title: "Group-Buy Catalog Maker",
+        subtitle: "Drop in product photos → tidy them as a batch → a catalog you can save as PDF",
+        description:
+          "For group-buy hosts, social sellers and small shops: photos in mixed sizes, brightness and colour are tidied into one consistent look, then laid out as a cover, product pages and an order list, saved as a PDF or one image per page. Photos stay in your browser and are never uploaded. Sample products and numbers; outcomes not verified.",
+        tags: ["Batch Photo Tidy", "Save as PDF", "Photos Stay Local"],
+        coverSrc: "/prototype/group-buy-catalog/hero.webp",
+        coverSrcSet:
+          "/prototype/group-buy-catalog/hero-800.webp 800w, /prototype/group-buy-catalog/hero.webp 1400w",
+        coverAlt: "An open product catalog on a desk beside a candle, dried flowers, a mug and a phone",
+        href: "/prototype/group-buy-catalog/",
+        external: false,
+        cta: "Make a sample catalog",
+      },
     ],
   },
 };
@@ -146,7 +180,7 @@ export default function PracticalWorks() {
           </p>
         </div>
 
-        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
           {c.items.map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
