@@ -5,8 +5,8 @@ import { withDemoLang } from "../demoLinks.js";
 const CONTENT = {
   zh: {
     eyebrow: "PRACTICAL BUSINESS WORKS · 實用商業作品",
-    headline: "商戶今天就能看懂、明天就能套用的兩套實作",
-    lead: "一組是讓客人從第一眼走到詢價的品牌官網；一組是以阿里山茶行為例、把商品資料庫與規則做成可試玩的 AI 自動客服與 Gemini API 上線課。",
+    headline: "商戶今天就能看懂、明天就能套用的三套實作",
+    lead: "一組讓客人從第一眼走到詢價的品牌官網；一組以阿里山茶行為例、可試玩的 AI 自動客服；一組讓接案與小店老闆填完就能列印的報價單。",
     items: [
       {
         id: "practical-mori",
@@ -41,12 +41,28 @@ const CONTENT = {
         external: false,
         cta: "進入茶室試玩客服",
       },
+      {
+        id: "practical-quote-builder",
+        index: "03",
+        category: "小生意報價單 × 跟進訊息",
+        title: "小生意報價單產生器",
+        subtitle: "填項目與數量 → 一張可列印的報價單 → 溫和的跟進訊息",
+        description:
+          "接案、修繕、花藝、設計工作室都能試：換一個行業範本，看報價單怎麼跟著變；旁邊附上送出當天與三天後的兩則跟進訊息，可直接複製。全在你的瀏覽器內計算，示範數字，成效未驗證。",
+        tags: ["行業範本", "可存成 PDF", "跟進訊息"],
+        coverSrc: undefined,
+        coverSrcSet: undefined,
+        coverAlt: "",
+        href: "/prototype/quote-builder/",
+        external: false,
+        cta: "試填一張報價單",
+      },
     ],
   },
   en: {
     eyebrow: "PRACTICAL BUSINESS WORKS",
-    headline: "Two Practical Builds Any Shop Can Understand and Adapt",
-    lead: "One is a live soft-furnishing brand website that guides visitors to a clean inquiry brief; the other is an Alishan tea house AI concierge with a product database, store guardrails, and a 3-step Gemini API guide.",
+    headline: "Three Practical Builds Any Shop Can Understand and Adapt",
+    lead: "A brand website that walks visitors to a clean inquiry, an Alishan tea house AI concierge you can try, and a quote builder that freelancers and small shops can fill in and print.",
     items: [
       {
         id: "practical-mori",
@@ -81,6 +97,22 @@ const CONTENT = {
         external: false,
         cta: "Try the Tea Concierge",
       },
+      {
+        id: "practical-quote-builder",
+        index: "03",
+        category: "Small-Business Quote × Follow-up",
+        title: "Small-Business Quote Builder",
+        subtitle: "Items and quantities → a printable quote → a gentle follow-up message",
+        description:
+          "Try it as a freelancer, repair crew, florist or design studio: switch the industry template and watch the quote change, with two copy-ready follow-up messages beside it, one for the day you send and one three days later. Everything is calculated in your browser; sample numbers, outcomes not verified.",
+        tags: ["Industry Templates", "Save as PDF", "Follow-up Messages"],
+        coverSrc: undefined,
+        coverSrcSet: undefined,
+        coverAlt: "",
+        href: "/prototype/quote-builder/",
+        external: false,
+        cta: "Fill in a sample quote",
+      },
     ],
   },
 };
@@ -112,7 +144,7 @@ export default function PracticalWorks() {
           </p>
         </div>
 
-        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {c.items.map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
@@ -128,15 +160,34 @@ export default function PracticalWorks() {
                     aria-label={`${item.title} — ${item.cta}`}
                     className="relative block aspect-video w-full overflow-hidden border-b border-white/10 bg-[#070B14] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan"
                   >
-                    <img
-                      src={item.coverSrc}
-                      srcSet={item.coverSrcSet}
-                      sizes="(max-width: 768px) 94vw, 600px"
-                      alt={item.coverAlt}
-                      loading="eager"
-                      decoding="async"
-                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
+                    {item.coverSrc ? (
+                      <img
+                        src={item.coverSrc}
+                        srcSet={item.coverSrcSet}
+                        sizes="(max-width: 768px) 94vw, 600px"
+                        alt={item.coverAlt}
+                        loading="eager"
+                        decoding="async"
+                        className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0d1f1c] to-[#14302b] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      >
+                        <div className="w-[46%] min-w-[150px] rotate-[-2deg] rounded-[3px] bg-[#f6f3ed] px-4 py-4 shadow-[0_18px_30px_-12px_rgba(0,0,0,0.55)]">
+                          <div className="h-2 w-1/2 rounded-sm bg-[#193a35]" />
+                          <div className="mt-2 h-px w-full bg-[#193a35]/60" />
+                          <div className="mt-3 space-y-2">
+                            <div className="flex justify-between gap-3"><span className="h-1.5 w-2/5 rounded-sm bg-[#193a35]/25" /><span className="h-1.5 w-1/5 rounded-sm bg-[#193a35]/25" /></div>
+                            <div className="flex justify-between gap-3"><span className="h-1.5 w-1/3 rounded-sm bg-[#193a35]/25" /><span className="h-1.5 w-1/5 rounded-sm bg-[#193a35]/25" /></div>
+                            <div className="flex justify-between gap-3"><span className="h-1.5 w-2/5 rounded-sm bg-[#193a35]/25" /><span className="h-1.5 w-1/5 rounded-sm bg-[#193a35]/25" /></div>
+                          </div>
+                          <div className="mt-3 h-px w-full bg-[#193a35]/60" />
+                          <div className="mt-2 flex justify-end"><span className="h-2.5 w-1/3 rounded-sm bg-[#f2cb4f]" /></div>
+                        </div>
+                      </div>
+                    )}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07090E]/75 via-transparent to-[#07090E]/20"
