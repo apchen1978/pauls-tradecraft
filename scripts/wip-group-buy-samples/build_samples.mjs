@@ -85,7 +85,7 @@ for (const item of items) {
   const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
   const b64 = `data:${mime};base64,${srcBuf.toString('base64')}`;
 
-  const processed = await page.evaluate(async ({ src, w, h, flaw, inset, shiftX, shiftY }) => {
+  const processed = await page.evaluate(async ({ src, w, h, flaw, inset, shiftX, shiftY, zoomOut }) => {
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -113,7 +113,30 @@ for (const item of items) {
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    if (zoomOut && zoomOut > 0) {
+      // Draw seamless mirrored outer strips on a temporary canvas, then center the scaled image
+      const padX = Math.round(w * zoomOut);
+      const padY = Math.round(h * zoomOut);
+      const dw = w - 2 * padX, dh = h - 2 * padY;
+      // Draw mirrored background tiles around the inset destination
+      const base = document.createElement('canvas');
+      base.width = dw; base.height = dh;
+      base.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+      for (let ty = -1; ty <= 1; ty++) {
+        for (let tx = -1; tx <= 1; tx++) {
+          ctx.save();
+          const ox = padX + tx * dw;
+          const oy = padY + ty * dh;
+          ctx.translate(ox + (tx !== 0 ? dw : 0), oy + (ty !== 0 ? dh : 0));
+          ctx.scale(tx !== 0 ? -1 : 1, ty !== 0 ? -1 : 1);
+          ctx.drawImage(base, 0, 0);
+          ctx.restore();
+        }
+      }
+      ctx.drawImage(base, padX, padY);
+    } else {
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    }
 
     const imgData = ctx.getImageData(0, 0, w, h);
     const orig = new Uint8ClampedArray(imgData.data);
@@ -239,7 +262,8 @@ for (const item of items) {
     flaw: item.flaw,
     inset: item.inset ?? 0.006,
     shiftX: item.shiftX ?? 0,
-    shiftY: item.shiftY ?? 0
+    shiftY: item.shiftY ?? 0,
+    zoomOut: item.zoomOut ?? 0
   });
 
   const pngPath = path.join(TMP_PNG_DIR, item.file.replace(/\.webp$/, '.png'));
