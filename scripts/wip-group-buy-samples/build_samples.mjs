@@ -25,47 +25,46 @@ if (!fs.existsSync(MANIFEST_PATH)) {
 const items = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 
 function encodeWebpUnderBudget(pngPath, webpPath, maxBytes = 58 * 1024) {
-  let lo = 45, hi = 92, bestQ = 45;
-  let bestBuf = null;
-  while (lo <= hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    execFileSync('ffmpeg', [
-      '-y', '-loglevel', 'error',
-      '-i', pngPath,
-      '-c:v', 'libwebp',
-      '-quality', String(mid),
-      '-compression_level', '6',
-      webpPath
-    ]);
-    const sz = fs.statSync(webpPath).size;
-    if (sz <= maxBytes) {
-      bestQ = mid;
-      bestBuf = fs.readFileSync(webpPath);
-      lo = mid + 1;
-    } else {
-      hi = mid - 1;
-    }
-  }
-  if (!bestBuf) {
-    for (let q = 42; q >= 25; q -= 3) {
+  const tryPass = (vfArgs, minQ = 40, maxQ = 92) => {
+    let lo = minQ, hi = maxQ, bestQ = null;
+    let bestBuf = null;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
       execFileSync('ffmpeg', [
         '-y', '-loglevel', 'error',
         '-i', pngPath,
+        ...vfArgs,
         '-c:v', 'libwebp',
-        '-quality', String(q),
+        '-quality', String(mid),
         '-compression_level', '6',
         webpPath
       ]);
       const sz = fs.statSync(webpPath).size;
       if (sz <= maxBytes) {
-        bestQ = q;
+        bestQ = mid;
         bestBuf = fs.readFileSync(webpPath);
-        break;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
       }
     }
+    return bestBuf ? { q: bestQ, buf: bestBuf } : null;
+  };
+
+  // Pass 1: native sharpness, Q 42..92
+  let res = tryPass([], 42, 92);
+  // Pass 2: gentle edge-preserving bilateral smooth (reduces fine linen weave noise, keeps subject crisp)
+  if (!res) res = tryPass(['-vf', 'bilateral=sigmaS=1.8:sigmaR=0.05'], 45, 90);
+  // Pass 3: slightly stronger edge-preserving smooth for very dense linen weave
+  if (!res) res = tryPass(['-vf', 'bilateral=sigmaS=2.8:sigmaR=0.08'], 45, 90);
+  // Pass 4: mild blur fallback
+  if (!res) res = tryPass(['-vf', 'gblur=sigma=0.9'], 35, 85);
+
+  if (res) {
+    fs.writeFileSync(webpPath, res.buf);
+    return { q: res.q, bytes: res.buf.length };
   }
-  if (bestBuf) fs.writeFileSync(webpPath, bestBuf);
-  return { q: bestQ, bytes: fs.statSync(webpPath).size };
+  return { q: 18, bytes: fs.statSync(webpPath).size };
 }
 
 const browser = await chromium.launch();
