@@ -56,7 +56,9 @@ input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
 <div class="layout">
 <section class="panel editor" aria-labelledby="edit-title"><h2 id="edit-title" data-i="editTitle">整理你的圖冊</h2>
  <div class="block"><h3 data-i="s1">① 放照片</h3>
-  <div class="drop" id="drop"><p data-i="drop">把照片拖到這裡，或從相簿選擇</p><div class="row" style="justify-content:center"><button type="button" class="btn primary" id="choose" data-i="choose">選擇照片</button><button type="button" class="btn" id="samples" data-i="useSamples">改用示範商品</button><button type="button" class="btn" id="clear" data-i="clear">清空</button></div><input id="files" class="sr" type="file" accept="image/*" multiple aria-label="照片"></div>
+  <div class="drop" id="drop"><p data-i="drop">把照片拖到這裡，或從相簿選擇</p><div class="row" style="justify-content:center"><button type="button" class="btn primary" id="choose" data-i="choose">選擇照片</button><button type="button" class="btn" id="clear" data-i="clear">清空</button></div><input id="files" class="sr" type="file" accept="image/*" multiple aria-label="照片"></div>
+  <p class="small" style="margin:14px 0 6px" id="sets-label" data-i="sets">示範商品（換一組試試看）</p>
+  <div class="row" id="sets" role="group" aria-labelledby="sets-label"><button type="button" class="chip" data-set="home" aria-pressed="true" data-i="setHome">家居小物</button><button type="button" class="chip" data-set="plants" aria-pressed="false" data-i="setPlants">花草植物</button><button type="button" class="chip" data-set="stationery" aria-pressed="false" data-i="setStat">文具紙品</button><button type="button" class="chip" data-set="accessories" aria-pressed="false" data-i="setAcc">服飾配件</button></div>
   <p class="hint" data-i="limits">支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。</p></div>
  <div class="block"><h3 data-i="s2">② 整批整理</h3>
   <div class="small" data-i="ratio">統一比例</div><div class="row" id="ratios" role="group"><button type="button" class="chip" data-ratio="1" aria-pressed="true">1:1</button><button type="button" class="chip" data-ratio="1.3333" aria-pressed="false">4:3</button><button type="button" class="chip" data-ratio="0.75" aria-pressed="false">3:4</button></div>
@@ -85,22 +87,25 @@ input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
 <script>
 "use strict";
 const COPY={
-zh:{home:"← 回到作品集",title:"團購圖冊產生器",intro:"放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。",editTitle:"整理你的圖冊",s1:"① 放照片",drop:"把照片拖到這裡，或從相簿選擇",choose:"選擇照片",useSamples:"改用示範商品",clear:"清空",limits:"支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。",s2:"② 整批整理",ratio:"統一比例",auto:"自動整理（色階、色調、亮度統一、輕度銳化）",before:"整理前",after:"整理後",focus:"裁切位置（拖曳，或用方向鍵）",beforeHint:"先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。",s3:"③ 圖冊資料",bookTitle:"圖冊標題",bookSub:"副標",currency:"貨幣符號（只改顯示）",deadline:"截止日（選填）",note:"備註（選填）",s4:"④ 版型",clean:"乾淨白",warmT:"暖紙感",festive:"柔和節慶",perPage:"每頁",s5:"⑤ 商品資料",print:"列印／存成 PDF",copy:"複製訂購清單",copied:"已複製訂購清單。",preview:"圖冊預覽",footer:"照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。",
+zh:{home:"← 回到作品集",title:"團購圖冊產生器",intro:"放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。",editTitle:"整理你的圖冊",s1:"① 放照片",drop:"把照片拖到這裡，或從相簿選擇",choose:"選擇照片",sets:"示範商品（換一組試試看）",setHome:"家居小物",setPlants:"花草植物",setStat:"文具紙品",setAcc:"服飾配件",errSample:"示範圖載入失敗，請再試一次。",clear:"清空",limits:"支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。",s2:"② 整批整理",ratio:"統一比例",auto:"自動整理（色階、色調、亮度統一、輕度銳化）",before:"整理前",after:"整理後",focus:"裁切位置（拖曳，或用方向鍵）",beforeHint:"先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。",s3:"③ 圖冊資料",bookTitle:"圖冊標題",bookSub:"副標",currency:"貨幣符號（只改顯示）",deadline:"截止日（選填）",note:"備註（選填）",s4:"④ 版型",clean:"乾淨白",warmT:"暖紙感",festive:"柔和節慶",perPage:"每頁",s5:"⑤ 商品資料",print:"列印／存成 PDF",copy:"複製訂購清單",copied:"已複製訂購清單。",preview:"圖冊預覽",footer:"照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。",
  name:"品名",spec:"規格",price:"價格",bright:"亮度",temp:"色溫",remove:"移除",dl:"下載這一頁圖片",pageN:"第 {n} / {t} 頁",spreadT:"各張亮度差（標準差）：整理前 {b} → 整理後 {a}",spreadOff:"自動整理已關閉，亮度差 {b}。",
  errBig:"「{f}」超過 12 MB，已略過。",errType:"「{f}」這個格式瀏覽器打不開，請先轉成 JPG 或 PNG。",errMany:"最多放 24 張，其餘已略過。",busy:"正在整理 {i} / {n}…",loadingSamples:"正在載入示範商品…",ready:"已放入 {n} 件商品。",
  defTitle:"本週選物",defSub:"日常裡的手作好物",pagesCover:"{n} 件選物",orderList:"訂購清單",deadlineLine:"截止日：{d}",demoNote:"示範商品與示範數字",empty:"還沒有商品，請先放入照片。",
- samples:{candle:["手作香氛蠟燭","玻璃罐 180g"],tote:["帆布托特袋","米白，35×40cm"],mug:["陶製馬克杯","手工釉，300ml"],napkins:["亞麻餐巾組","一組 4 條"],tray:["木質小托盤","櫸木，28cm"],flowers:["乾燥花束","一束"],soap:["手工皂","100g"],notebook:["筆記本與鉛筆組","A5，附鉛筆 2 枝"]}},
-en:{home:"← Back to portfolio",title:"Group-Buy Catalog Maker",intro:"Drop in product photos and tidy them into one catalog, then save it as a PDF or images. Try the sample products first, then switch to your own photos.",editTitle:"Tidy your catalog",s1:"① Add photos",drop:"Drag photos here, or pick from your gallery",choose:"Choose photos",useSamples:"Use sample products",clear:"Clear",limits:"JPG, PNG or WebP; up to 12 MB each, up to 24 photos.",s2:"② Tidy as a batch",ratio:"Same shape for all",auto:"Auto-tidy (levels, colour, matched brightness, light sharpen)",before:"Before",after:"After",focus:"Crop position (drag, or use arrow keys)",beforeHint:"Tap a product thumbnail below to see its before and after here.",s3:"③ Catalog details",bookTitle:"Catalog title",bookSub:"Subtitle",currency:"Currency symbol (display only)",deadline:"Deadline (optional)",note:"Note (optional)",s4:"④ Layout",clean:"Clean white",warmT:"Warm paper",festive:"Soft festive",perPage:"Per page",s5:"⑤ Products",print:"Print / Save as PDF",copy:"Copy order list",copied:"Order list copied.",preview:"Catalog preview",footer:"Photos are processed only in your browser and are never uploaded; closing the page clears everything. Sample products and prices are illustrative, not market rates; results not verified.",
+ samples:{succulent:["陶盆多肉","7cm 陶盆"],wreath:["乾燥花圈","直徑 25cm"],wateringcan:["手工小噴壺","容量 500ml"],seeds:["手繪種子紙袋組","一組 3 包"],shears:["園藝剪刀","不鏽鋼"],potset:["小陶盆三件組","一組 3 個"],planner:["手帳本","A5，附束帶"],pen:["鋼筆與墨水組","一組"],stickers:["貼紙片","一張"],washi:["紙膠帶組","一組 4 捲"],cards:["卡片與信封組","一組 3 套"],stamp:["木柄小印章","含印泥盒"],scarf:["絲巾","70×70cm"],hat:["帆布漁夫帽","均碼"],socks:["針織襪二入","均碼"],earrings:["手作耳環","一對"],cardholder:["皮革卡夾","6 卡位"],hairties:["布面髮圈組","一組 4 個"],candle:["手作香氛蠟燭","玻璃罐 180g"],tote:["帆布托特袋","米白，35×40cm"],mug:["陶製馬克杯","手工釉，300ml"],napkins:["亞麻餐巾組","一組 4 條"],tray:["木質小托盤","櫸木，28cm"],flowers:["乾燥花束","一束"],soap:["手工皂","100g"],notebook:["筆記本與鉛筆組","A5，附鉛筆 2 枝"]}},
+en:{home:"← Back to portfolio",title:"Group-Buy Catalog Maker",intro:"Drop in product photos and tidy them into one catalog, then save it as a PDF or images. Try the sample products first, then switch to your own photos.",editTitle:"Tidy your catalog",s1:"① Add photos",drop:"Drag photos here, or pick from your gallery",choose:"Choose photos",sets:"Sample products (try another set)",setHome:"Home goods",setPlants:"Plants",setStat:"Stationery",setAcc:"Accessories",errSample:"Couldn't load the sample images. Please try again.",clear:"Clear",limits:"JPG, PNG or WebP; up to 12 MB each, up to 24 photos.",s2:"② Tidy as a batch",ratio:"Same shape for all",auto:"Auto-tidy (levels, colour, matched brightness, light sharpen)",before:"Before",after:"After",focus:"Crop position (drag, or use arrow keys)",beforeHint:"Tap a product thumbnail below to see its before and after here.",s3:"③ Catalog details",bookTitle:"Catalog title",bookSub:"Subtitle",currency:"Currency symbol (display only)",deadline:"Deadline (optional)",note:"Note (optional)",s4:"④ Layout",clean:"Clean white",warmT:"Warm paper",festive:"Soft festive",perPage:"Per page",s5:"⑤ Products",print:"Print / Save as PDF",copy:"Copy order list",copied:"Order list copied.",preview:"Catalog preview",footer:"Photos are processed only in your browser and are never uploaded; closing the page clears everything. Sample products and prices are illustrative, not market rates; results not verified.",
  name:"Name",spec:"Details",price:"Price",bright:"Brightness",temp:"Warmth",remove:"Remove",dl:"Download this page as image",pageN:"Page {n} / {t}",spreadT:"Brightness spread (std dev): before {b} → after {a}",spreadOff:"Auto-tidy is off; brightness spread {b}.",
  errBig:"\"{f}\" is over 12 MB and was skipped.",errType:"Your browser can't open \"{f}\". Please convert it to JPG or PNG first.",errMany:"Up to 24 photos; the rest were skipped.",busy:"Tidying {i} / {n}…",loadingSamples:"Loading sample products…",ready:"{n} products added.",
  defTitle:"This Week's Picks",defSub:"Handmade things for everyday",pagesCover:"{n} picks",orderList:"Order list",deadlineLine:"Deadline: {d}",demoNote:"Sample products and sample numbers",empty:"No products yet. Add some photos first.",
- samples:{candle:["Hand-poured scented candle","Glass jar, 180 g"],tote:["Canvas tote bag","Off-white, 35×40 cm"],mug:["Ceramic mug","Hand glazed, 300 ml"],napkins:["Linen napkin set","Set of 4"],tray:["Small wooden tray","Beech, 28 cm"],flowers:["Dried flower bunch","One bunch"],soap:["Handmade soap","100 g"],notebook:["Notebook & pencil set","A5, with 2 pencils"]}}
+ samples:{succulent:["Potted succulent","7 cm clay pot"],wreath:["Dried flower wreath","25 cm across"],wateringcan:["Handmade watering can","500 ml"],seeds:["Illustrated seed packets","Set of 3"],shears:["Garden shears","Stainless steel"],potset:["Mini clay pot set","Set of 3"],planner:["Planner notebook","A5, with strap"],pen:["Fountain pen & ink set","One set"],stickers:["Sticker sheet","One sheet"],washi:["Washi tape set","Set of 4 rolls"],cards:["Card & envelope set","Set of 3"],stamp:["Wooden stamp","With ink pad"],scarf:["Silk scarf","70×70 cm"],hat:["Canvas bucket hat","One size"],socks:["Knit socks, 2 pairs","One size"],earrings:["Handmade earrings","One pair"],cardholder:["Leather card holder","6 card slots"],hairties:["Fabric hair ties","Set of 4"],candle:["Hand-poured scented candle","Glass jar, 180 g"],tote:["Canvas tote bag","Off-white, 35×40 cm"],mug:["Ceramic mug","Hand glazed, 300 ml"],napkins:["Linen napkin set","Set of 4"],tray:["Small wooden tray","Beech, 28 cm"],flowers:["Dried flower bunch","One bunch"],soap:["Handmade soap","100 g"],notebook:["Notebook & pencil set","A5, with 2 pencils"]}}
 };
-const SAMPLES=[["candle","sample-01-candle.webp",380],["tote","sample-02-tote.webp",450],["mug","sample-03-mug.webp",320],["napkins","sample-04-napkins.webp",520],["tray","sample-05-tray.webp",680],["flowers","sample-06-dried-flowers.webp",290],["soap","sample-07-soap.webp",160],["notebook","sample-08-notebook.webp",240]];
+const SETS={home:[["candle","sample-01-candle.webp",380],["tote","sample-02-tote.webp",450],["mug","sample-03-mug.webp",320],["napkins","sample-04-napkins.webp",520],["tray","sample-05-tray.webp",680],["flowers","sample-06-dried-flowers.webp",290],["soap","sample-07-soap.webp",160],["notebook","sample-08-notebook.webp",240]],
+ plants:[["succulent","plants-01-succulent.webp",180],["wreath","plants-02-wreath.webp",520],["wateringcan","plants-03-watering-can.webp",360],["seeds","plants-04-seed-packets.webp",150],["shears","plants-05-pruning-shears.webp",420],["potset","plants-06-pot-set.webp",260]],
+ stationery:[["planner","stationery-01-planner.webp",380],["pen","stationery-02-fountain-pen.webp",650],["stickers","stationery-03-stickers.webp",80],["washi","stationery-04-washi-tapes.webp",190],["cards","stationery-05-cards.webp",150],["stamp","stationery-06-stamp.webp",240]],
+ accessories:[["scarf","accessories-01-scarf.webp",480],["hat","accessories-02-bucket-hat.webp",390],["socks","accessories-03-knit-socks.webp",260],["earrings","accessories-04-earrings.webp",320],["cardholder","accessories-05-card-holder.webp",580],["hairties","accessories-06-hair-ties.webp",140]]};
 const TARGET_LUMA=166,MAX_SIDE=1600,TILE=720,MAX_ITEMS=24,MAX_BYTES=12*1024*1024,PW=1240,PH=1754;
 const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh";
-const S={ratio:1,auto:true,style:"clean",per:4,sel:0,items:[],edited:{title:false,sub:false}};
+const S={set:"home",ratio:1,auto:true,style:"clean",per:4,sel:0,items:[],edited:{title:false,sub:false}};
 let nextId=1,redrawTimer=0,busy=false;
 const t=(k,v)=>{let s=COPY[lang][k]??k;if(v)for(const a in v)s=s.replace("{"+a+"}",v[a]);return s};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -116,11 +121,15 @@ async function decodeFile(file){
   catch(e){throw new Error(t("errType",{f:file.name}))}
 }
 function newItem(src,extra){return Object.assign({id:nextId++,src,name:"",spec:"",price:"",fx:.5,fy:.5,bright:0,temp:0,cache:{},key:null,demo:false,nameEdited:false,specEdited:false},extra)}
-async function loadSamples(){
+function markSet(key){document.querySelectorAll("#sets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.set===key)))}
+async function loadSamples(setKey){
+  if(busy)return;busy=true;setKey=SETS[setKey]?setKey:"home";
   say(t("loadingSamples"));
-  const out=[];
-  for(const [key,file,price] of SAMPLES){const img=new Image();img.src="samples/"+file;await img.decode();out.push(newItem(toSource(img),{key,price:String(price),demo:true}))}
-  S.items=out;S.sel=0;rebuildRows();redraw();say("");
+  try{
+    const out=[];
+    for(const [key,file,price] of SETS[setKey]){const img=new Image();img.src="samples/"+file;await img.decode();out.push(newItem(toSource(img),{key,price:String(price),demo:true}))}
+    S.items=out;S.sel=0;S.set=setKey;markSet(setKey);rebuildRows();redraw();say("");
+  }catch(e){say(t("errSample"),true)}finally{busy=false}
 }
 async function addFiles(fileList){
   if(busy)return;busy=true;const files=[...fileList];let msgs=[];
@@ -132,7 +141,7 @@ async function addFiles(fileList){
     try{const src=await decodeFile(files[i]);S.items.push(newItem(src,{name:files[i].name.replace(/\.[^.]+$/,"").slice(0,40),nameEdited:true}))}
     catch(e){msgs.push(e.message)}
   }
-  busy=false;rebuildRows();redraw();
+  busy=false;markSet(null);rebuildRows();redraw();
   say(msgs.length?msgs.join(" "):t("ready",{n:S.items.length}),msgs.length>0);
 }
 
@@ -307,7 +316,8 @@ $("auto").onchange=e=>{S.auto=e.target.checked;redraw()};
 $("bookTitle").oninput=()=>{S.edited.title=true;redraw()};$("bookSub").oninput=()=>{S.edited.sub=true;redraw()};
 ["cur","deadline","note"].forEach(id=>$(id).addEventListener("input",redraw));
 $("choose").onclick=()=>$("files").click();$("files").onchange=e=>{addFiles(e.target.files);e.target.value=""};
-$("samples").onclick=()=>loadSamples();$("clear").onclick=()=>{S.items=[];S.sel=0;rebuildRows();redraw();say("")};
+document.querySelectorAll("#sets button").forEach(b=>b.onclick=()=>loadSamples(b.dataset.set));
+$("clear").onclick=()=>{S.items=[];S.sel=0;markSet(null);rebuildRows();redraw();say("")};
 const drop=$("drop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
 drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
@@ -319,7 +329,7 @@ $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}
   say(t("copied"));
 };
-window.addEventListener("load",()=>{setLang(lang);setTimeout(loadSamples,0)});
+window.addEventListener("load",()=>{setLang(lang);setTimeout(()=>loadSamples("home"),0)});
 </script>
 </body>
 </html>
