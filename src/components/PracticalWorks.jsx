@@ -50,9 +50,10 @@ const CONTENT = {
         description:
           "接案、修繕、花藝、設計工作室都能試：換一個行業範本，看報價單怎麼跟著變；旁邊附上送出當天與三天後的兩則跟進訊息，可直接複製。全在你的瀏覽器內計算，示範數字，成效未驗證。",
         tags: ["行業範本", "可存成 PDF", "跟進訊息"],
-        coverSrc: undefined,
-        coverSrcSet: undefined,
-        coverAlt: "",
+        coverSrc: "/prototype/quote-builder/hero.webp",
+        coverSrcSet:
+          "/prototype/quote-builder/hero-800.webp 800w, /prototype/quote-builder/hero.webp 1400w",
+        coverAlt: "溫暖光線下的工作桌，攤開的紙本報價單旁有鉛筆、計算機、膠帶、花剪與色票卡",
         href: "/prototype/quote-builder/",
         external: false,
         cta: "試填一張報價單",
@@ -106,9 +107,10 @@ const CONTENT = {
         description:
           "Try it as a freelancer, repair crew, florist or design studio: switch the industry template and watch the quote change, with two copy-ready follow-up messages beside it, one for the day you send and one three days later. Everything is calculated in your browser; sample numbers, outcomes not verified.",
         tags: ["Industry Templates", "Save as PDF", "Follow-up Messages"],
-        coverSrc: undefined,
-        coverSrcSet: undefined,
-        coverAlt: "",
+        coverSrc: "/prototype/quote-builder/hero.webp",
+        coverSrcSet:
+          "/prototype/quote-builder/hero-800.webp 800w, /prototype/quote-builder/hero.webp 1400w",
+        coverAlt: "A workshop desk in warm window light: an open paper quote beside a pencil, calculator, masking tape, flower shears and a colour swatch card",
         href: "/prototype/quote-builder/",
         external: false,
         cta: "Fill in a sample quote",
