@@ -52,40 +52,40 @@
     "w": 1200,
     "h": 900,
     "flaw": "yellow",
-    "src": "",
-    "status": "pending"
+    "src": "stationery_01_planner_1796748736220.jpg",
+    "status": "done"
   },
   {
     "file": "stationery-02-fountain-pen.webp",
     "w": 1200,
     "h": 800,
     "flaw": "dark_under",
-    "src": "",
-    "status": "pending"
+    "src": "stationery_02_fountain_pen_1796748887041.jpg",
+    "status": "done"
   },
   {
     "file": "stationery-03-stickers.webp",
     "w": 1200,
     "h": 1200,
     "flaw": "bright_washed",
-    "src": "",
-    "status": "pending"
+    "src": "stationery_03_stickers_1796748926629.jpg",
+    "status": "done"
   },
   {
     "file": "stationery-04-washi-tapes.webp",
     "w": 1200,
     "h": 675,
     "flaw": "blue",
-    "src": "",
-    "status": "pending"
+    "src": "stationery_04_washi_tapes_1796749059953.jpg",
+    "status": "done"
   },
   {
     "file": "stationery-05-cards.webp",
     "w": 900,
     "h": 1200,
     "flaw": "normal",
-    "src": "",
-    "status": "pending"
+    "src": "stationery_05_cards_1796749136761.jpg",
+    "status": "done"
   },
   {
     "file": "stationery-06-stamp.webp",
