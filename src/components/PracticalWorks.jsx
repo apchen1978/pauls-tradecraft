@@ -5,8 +5,8 @@ import { withDemoLang } from "../demoLinks.js";
 const CONTENT = {
   zh: {
     eyebrow: "PRACTICAL BUSINESS WORKS · 實用商業作品",
-    headline: "商戶今天就能看懂、明天就能套用的四套實作",
-    lead: "從客人看到（品牌官網）、客人來問（AI 客服）、客人來談（報價單），到把商品整理好發出去（團購圖冊）：一間小生意會用到的四個環節，每一件都能親手試。",
+    headline: "商戶今天就能看懂、明天就能套用的五套實作",
+    lead: "從客人看到（品牌官網）、來問（AI 客服）、來談（報價單），到把商品發出去（團購圖冊）、把約好的時間留住（預約提醒）：一間小生意會用到的五個環節，每一件都能親手試。",
     items: [
       {
         id: "practical-mori",
@@ -75,12 +75,29 @@ const CONTENT = {
         external: false,
         cta: "試做一本圖冊",
       },
+      {
+        id: "practical-booking-reminders",
+        index: "05",
+        category: "預約排程 × 提醒訊息",
+        title: "預約與提醒小幫手",
+        subtitle: "排出可約時段 → 寫好提醒訊息 → 存進行事曆",
+        description:
+          "美容美甲、家教、到府丈量都能試：換一個行業範本，看可約時段怎麼跟著變；每筆預約附上前一天與當天的提醒訊息，可直接複製，也能存成行事曆檔。這是示範頁，不會替你發訊息，成效未驗證。",
+        tags: ["可約時段", "提醒訊息", "行事曆檔"],
+        coverSrc: "/prototype/booking-reminders/hero.webp",
+        coverSrcSet:
+          "/prototype/booking-reminders/hero-800.webp 800w, /prototype/booking-reminders/hero.webp 1400w",
+        coverAlt: "桌上攤開的預約簿，旁邊有手機提醒鈴鐺、沙漏、乾燥花與熱茶",
+        href: "/prototype/booking-reminders/",
+        external: false,
+        cta: "試排一個預約",
+      },
     ],
   },
   en: {
     eyebrow: "PRACTICAL BUSINESS WORKS",
-    headline: "Four Practical Builds Any Shop Can Understand and Adapt",
-    lead: "A brand site where customers look, an AI concierge where they ask, a quote builder where they talk it through, and a catalog maker to send the products out: four steps a small business uses, each one you can try yourself.",
+    headline: "Five Practical Builds Any Shop Can Understand and Adapt",
+    lead: "A brand site where customers look, an AI concierge where they ask, a quote builder where they talk it through, a catalog maker to send the products out, and a booking helper to keep the agreed time: five steps a small business uses, each one you can try yourself.",
     items: [
       {
         id: "practical-mori",
@@ -149,6 +166,23 @@ const CONTENT = {
         external: false,
         cta: "Make a sample catalog",
       },
+      {
+        id: "practical-booking-reminders",
+        index: "05",
+        category: "Booking × Reminders",
+        title: "Booking & Reminder Helper",
+        subtitle: "Open slots → draft reminders → save to your calendar",
+        description:
+          "Try it as a beauty studio, a tutor or a home-measure visit: switch the template and watch the open slots change. Every booking comes with a day-before and a same-day reminder you can copy, plus a calendar file. A demo page that never sends messages; outcomes not verified.",
+        tags: ["Open Slots", "Reminder Drafts", "Calendar File"],
+        coverSrc: "/prototype/booking-reminders/hero.webp",
+        coverSrcSet:
+          "/prototype/booking-reminders/hero-800.webp 800w, /prototype/booking-reminders/hero.webp 1400w",
+        coverAlt: "An open appointment book on a desk beside a phone with a bell icon, an hourglass, dried flowers and tea",
+        href: "/prototype/booking-reminders/",
+        external: false,
+        cta: "Try a booking",
+      },
     ],
   },
 };
@@ -180,7 +214,7 @@ export default function PracticalWorks() {
           </p>
         </div>
 
-        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+        <ul className="mt-7 flex flex-wrap justify-center gap-5 lg:gap-6">
           {c.items.map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
@@ -188,7 +222,7 @@ export default function PracticalWorks() {
               : {};
 
             return (
-              <li key={item.id} className="flex">
+              <li key={item.id} className="flex w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]">
                 <article className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]">
                   <a
                     href={href}
