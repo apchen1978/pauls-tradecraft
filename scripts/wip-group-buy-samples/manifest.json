@@ -108,39 +108,39 @@
     "w": 1200,
     "h": 1200,
     "flaw": "dark_half",
-    "src": "",
-    "status": "pending"
+    "src": "accessories_02_bucket_hat_1796757329101.jpg",
+    "status": "done"
   },
   {
     "file": "accessories-03-knit-socks.webp",
     "w": 900,
     "h": 1200,
     "flaw": "green_low_sat",
-    "src": "",
-    "status": "pending"
+    "src": "accessories_03_knit_socks_1796757369320.jpg",
+    "status": "done"
   },
   {
     "file": "accessories-04-earrings.webp",
     "w": 1200,
     "h": 800,
     "flaw": "bright",
-    "src": "",
-    "status": "pending"
+    "src": "accessories_04_earrings_1796757416236.jpg",
+    "status": "done"
   },
   {
     "file": "accessories-05-card-holder.webp",
     "w": 1200,
     "h": 1200,
     "flaw": "normal",
-    "src": "",
-    "status": "pending"
+    "src": "accessories_05_card_holder_1796757461779.jpg",
+    "status": "done"
   },
   {
     "file": "accessories-06-hair-ties.webp",
     "w": 1200,
     "h": 675,
     "flaw": "blue",
-    "src": "",
-    "status": "pending"
+    "src": "accessories_06_hair_ties_1796757505676.jpg",
+    "status": "done"
   }
 ]
