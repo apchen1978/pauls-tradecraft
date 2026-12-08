@@ -14,6 +14,7 @@ const MANIFEST_PATH = path.join(__dirname, 'manifest.json');
 const RAW_DIR = process.env.GROUP_BUY_RAW_DIR || process.argv[2] || '';
 const SCRATCH = process.env.GROUP_BUY_SCRATCH_DIR || path.join(REPO_ROOT, '.tmp-group-buy-qa');
 const TMP_PNG_DIR = path.join(SCRATCH, 'graded_png');
+const FORCE_REBUILD = process.env.GROUP_BUY_FORCE === '1';
 
 fs.mkdirSync(TMP_PNG_DIR, { recursive: true });
 
@@ -73,6 +74,7 @@ const page = await browser.newPage();
 const report = [];
 
 for (const item of items) {
+  const webpPath = path.join(OUT_DIR, item.file);
   const srcPath = item.src
     ? (path.isAbsolute(item.src) ? item.src : (RAW_DIR ? path.join(RAW_DIR, item.src) : ''))
     : '';
@@ -80,174 +82,179 @@ for (const item of items) {
     console.log('SKIP (missing src):', item.file);
     continue;
   }
-  const srcBuf = fs.readFileSync(srcPath);
-  const ext = path.extname(srcPath).slice(1).toLowerCase();
-  const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
-  const b64 = `data:${mime};base64,${srcBuf.toString('base64')}`;
 
-  const processed = await page.evaluate(async ({ src, w, h, flaw, inset, shiftX, shiftY }) => {
-    const img = new Image();
-    img.src = src;
-    await img.decode();
+  let enc = { q: 'cached', bytes: 0 };
+  if (FORCE_REBUILD || !fs.existsSync(webpPath)) {
+    const srcBuf = fs.readFileSync(srcPath);
+    const ext = path.extname(srcPath).slice(1).toLowerCase();
+    const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
+    const b64 = `data:${mime};base64,${srcBuf.toString('base64')}`;
 
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const effW = iw * (1 - 2 * inset), effH = ih * (1 - 2 * inset);
-    const targetAspect = w / h;
-    const effAspect = effW / effH;
+    const processed = await page.evaluate(async ({ src, w, h, flaw, inset, shiftX, shiftY }) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
 
-    let sw, sh;
-    if (effAspect > targetAspect) {
-      sh = effH;
-      sw = sh * targetAspect;
-    } else {
-      sw = effW;
-      sh = sw / targetAspect;
-    }
-    let sx = (iw - sw) / 2 + (shiftX || 0) * (iw - sw) / 2;
-    let sy = (ih - sh) / 2 + (shiftY || 0) * (ih - sh) / 2;
-    sx = Math.max(0, Math.min(iw - sw, sx));
-    sy = Math.max(0, Math.min(ih - sh, sy));
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const effW = iw * (1 - 2 * inset), effH = ih * (1 - 2 * inset);
+      const targetAspect = w / h;
+      const effAspect = effW / effH;
 
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const orig = new Uint8ClampedArray(imgData.data);
-    const out = imgData.data;
-    const n = w * h;
-    const clamp = (v) => v < 0 ? 0 : (v > 255 ? 255 : v);
-
-    function measureBuf(buf) {
-      let sR = 0, sG = 0, sB = 0, sY = 0, sY2 = 0, sSat = 0;
-      for (let i = 0; i < buf.length; i += 4) {
-        const r = buf[i], g = buf[i + 1], b = buf[i + 2];
-        const y = 0.299 * r + 0.587 * g + 0.114 * b;
-        sR += r; sG += g; sB += b; sY += y; sY2 += y * y;
-        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-        sSat += mx === 0 ? 0 : (mx - mn) / mx;
+      let sw, sh;
+      if (effAspect > targetAspect) {
+        sh = effH;
+        sw = sh * targetAspect;
+      } else {
+        sw = effW;
+        sh = sw / targetAspect;
       }
-      const mR = sR / n, mG = sG / n, mB = sB / n, mY = sY / n;
-      const stdY = Math.sqrt(Math.max(0, sY2 / n - mY * mY));
-      return {
-        mR, mG, mB, mY, stdY,
-        rMinusB: mR - mB,
-        bMinusR: mB - mR,
-        gMinusRB: mG - (mR + mB) / 2,
-        sat: (sSat / n) * 100
-      };
-    }
+      let sx = (iw - sw) / 2 + (shiftX || 0) * (iw - sw) / 2;
+      let sy = (ih - sh) / 2 + (shiftY || 0) * (ih - sh) / 2;
+      sx = Math.max(0, Math.min(iw - sw, sx));
+      sy = Math.max(0, Math.min(ih - sh, sy));
 
-    function applyParams({ gainR = 1, gainG = 1, gainB = 1, gamma = 1, contrast = 1, sat = 1, lift = 0, addR = 0, addG = 0, addB = 0 }) {
-      const mOrig = measureBuf(orig);
-      const midY = mOrig.mY;
-      for (let i = 0; i < orig.length; i += 4) {
-        let r = orig[i], g = orig[i + 1], b = orig[i + 2];
-        if (gamma !== 1) {
-          r = 255 * Math.pow(r / 255, gamma);
-          g = 255 * Math.pow(g / 255, gamma);
-          b = 255 * Math.pow(b / 255, gamma);
-        }
-        if (contrast !== 1) {
-          r = midY + (r - midY) * contrast;
-          g = midY + (g - midY) * contrast;
-          b = midY + (b - midY) * contrast;
-        }
-        if (sat !== 1) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const orig = new Uint8ClampedArray(imgData.data);
+      const out = imgData.data;
+      const n = w * h;
+      const clamp = (v) => v < 0 ? 0 : (v > 255 ? 255 : v);
+
+      function measureBuf(buf) {
+        let sR = 0, sG = 0, sB = 0, sY = 0, sY2 = 0, sSat = 0;
+        for (let i = 0; i < buf.length; i += 4) {
+          const r = buf[i], g = buf[i + 1], b = buf[i + 2];
           const y = 0.299 * r + 0.587 * g + 0.114 * b;
-          r = y + (r - y) * sat;
-          g = y + (g - y) * sat;
-          b = y + (b - y) * sat;
+          sR += r; sG += g; sB += b; sY += y; sY2 += y * y;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          sSat += mx === 0 ? 0 : (mx - mn) / mx;
         }
-        r = r * gainR + lift + addR;
-        g = g * gainG + lift + addG;
-        b = b * gainB + lift + addB;
-
-        out[i] = clamp(r);
-        out[i + 1] = clamp(g);
-        out[i + 2] = clamp(b);
-        out[i + 3] = 255;
+        const mR = sR / n, mG = sG / n, mB = sB / n, mY = sY / n;
+        const stdY = Math.sqrt(Math.max(0, sY2 / n - mY * mY));
+        return {
+          mR, mG, mB, mY, stdY,
+          rMinusB: mR - mB,
+          bMinusR: mB - mR,
+          gMinusRB: mG - (mR + mB) / 2,
+          sat: (sSat / n) * 100
+        };
       }
-      return measureBuf(out);
-    }
 
-    const p = { gainR: 1, gainG: 1, gainB: 1, gamma: 1, contrast: 1, sat: 1, lift: 0, addR: 0, addG: 0, addB: 0 };
-    let st = applyParams(p);
+      function applyParams({ gainR = 1, gainG = 1, gainB = 1, gamma = 1, contrast = 1, sat = 1, lift = 0, addR = 0, addG = 0, addB = 0 }) {
+        const mOrig = measureBuf(orig);
+        const midY = mOrig.mY;
+        for (let i = 0; i < orig.length; i += 4) {
+          let r = orig[i], g = orig[i + 1], b = orig[i + 2];
+          if (gamma !== 1) {
+            r = 255 * Math.pow(r / 255, gamma);
+            g = 255 * Math.pow(g / 255, gamma);
+            b = 255 * Math.pow(b / 255, gamma);
+          }
+          if (contrast !== 1) {
+            r = midY + (r - midY) * contrast;
+            g = midY + (g - midY) * contrast;
+            b = midY + (b - midY) * contrast;
+          }
+          if (sat !== 1) {
+            const y = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = y + (r - y) * sat;
+            g = y + (g - y) * sat;
+            b = y + (b - y) * sat;
+          }
+          r = r * gainR + lift + addR;
+          g = g * gainG + lift + addG;
+          b = b * gainB + lift + addB;
 
-    for (let iter = 0; iter < 18; iter++) {
-      if (flaw === 'normal') {
-        if (st.mY < 168) p.gamma *= 0.96;
-        else if (st.mY > 178) p.gamma *= 1.04;
-        if (st.stdY < 32) p.contrast = Math.min(1.25, p.contrast + 0.03);
-      } else if (flaw === 'dark_half') {
-        if (st.mY > 136) p.gamma *= 1.06;
-        else if (st.mY < 120) p.gamma *= 0.95;
-      } else if (flaw === 'dark_under') {
-        if (st.mY > 126) p.gamma *= 1.07;
-        else if (st.mY < 105) p.gamma *= 0.95;
-      } else if (flaw === 'bright') {
-        if (st.mY < 220) { p.gamma *= 0.94; p.lift += 2.5; }
-        else if (st.mY > 228) { p.gamma *= 1.03; p.lift -= 1.5; }
-      } else if (flaw === 'bright_washed') {
-        if (st.mY < 222) { p.lift += 4; p.gamma *= 0.96; }
-        else if (st.mY > 230) { p.lift -= 2; }
-        if (st.stdY > 22) p.contrast = Math.max(0.62, p.contrast - 0.04);
-        p.sat = Math.min(p.sat, 0.80);
-      } else if (flaw === 'bright_low_contrast') {
-        if (st.mY < 220) { p.lift += 4; p.gamma *= 0.96; }
-        else if (st.mY > 228) { p.lift -= 2; }
-        if (st.stdY > 20) p.contrast = Math.max(0.55, p.contrast - 0.05);
-        p.sat = Math.min(p.sat, 0.82);
-      } else if (flaw === 'yellow') {
-        if (st.rMinusB < 58) { p.gainR *= 1.03; p.gainB *= 0.95; p.addR += 1.5; p.addB -= 2.0; }
-        else if (st.rMinusB > 78) { p.gainR *= 0.99; p.gainB *= 1.02; }
-        if (st.mY < 160) p.gamma *= 0.96;
-        else if (st.mY > 188) p.gamma *= 1.03;
-      } else if (flaw === 'blue') {
-        if (st.bMinusR < 48) { p.gainB *= 1.04; p.gainR *= 0.95; p.addB += 2.0; p.addR -= 2.0; }
-        else if (st.bMinusR > 62) { p.gainB *= 0.99; p.gainR *= 1.02; }
-        if (st.mY < 150) p.gamma *= 0.96;
-        else if (st.mY > 180) p.gamma *= 1.03;
-      } else if (flaw === 'green_low_sat') {
-        p.sat = 0.45;
-        if (st.gMinusRB < 18.5) { p.gainG *= 1.025; p.gainR *= 0.985; p.gainB *= 0.98; p.addG += 1.2; p.addR -= 0.7; p.addB -= 0.8; }
-        else if (st.gMinusRB > 24) { p.gainG *= 0.99; }
-        if (st.mY < 158) p.gamma *= 0.97;
-        else if (st.mY > 184) p.gamma *= 1.03;
-      } else if (flaw === 'low_contrast_grey') {
-        p.sat = 0.55;
-        if (st.stdY > 19.5) p.contrast = Math.max(0.45, p.contrast - 0.05);
-        else if (st.stdY < 15) p.contrast = Math.min(1.0, p.contrast + 0.03);
-        if (st.mY < 168) p.lift += 2.5;
-        else if (st.mY > 180) p.lift -= 2.5;
+          out[i] = clamp(r);
+          out[i + 1] = clamp(g);
+          out[i + 2] = clamp(b);
+          out[i + 3] = 255;
+        }
+        return measureBuf(out);
       }
-      st = applyParams(p);
-    }
 
-    ctx.putImageData(imgData, 0, 0);
-    return {
-      pngDataUrl: c.toDataURL('image/png'),
-      params: p
-    };
-  }, {
-    src: b64,
-    w: item.w,
-    h: item.h,
-    flaw: item.flaw,
-    inset: item.inset ?? 0.006,
-    shiftX: item.shiftX ?? 0,
-    shiftY: item.shiftY ?? 0
-  });
+      const p = { gainR: 1, gainG: 1, gainB: 1, gamma: 1, contrast: 1, sat: 1, lift: 0, addR: 0, addG: 0, addB: 0 };
+      let st = applyParams(p);
 
-  const pngPath = path.join(TMP_PNG_DIR, item.file.replace(/\.webp$/, '.png'));
-  const webpPath = path.join(OUT_DIR, item.file);
-  const rawPng = Buffer.from(processed.pngDataUrl.split(',')[1], 'base64');
-  fs.writeFileSync(pngPath, rawPng);
+      for (let iter = 0; iter < 18; iter++) {
+        if (flaw === 'normal') {
+          if (st.mY < 168) p.gamma *= 0.96;
+          else if (st.mY > 178) p.gamma *= 1.04;
+          if (st.stdY < 32) p.contrast = Math.min(1.25, p.contrast + 0.03);
+        } else if (flaw === 'dark_half') {
+          if (st.mY > 136) p.gamma *= 1.06;
+          else if (st.mY < 120) p.gamma *= 0.95;
+        } else if (flaw === 'dark_under') {
+          if (st.mY > 126) p.gamma *= 1.07;
+          else if (st.mY < 105) p.gamma *= 0.95;
+        } else if (flaw === 'bright') {
+          if (st.mY < 220) { p.gamma *= 0.94; p.lift += 2.5; }
+          else if (st.mY > 228) { p.gamma *= 1.03; p.lift -= 1.5; }
+        } else if (flaw === 'bright_washed') {
+          if (st.mY < 222) { p.lift += 4; p.gamma *= 0.96; }
+          else if (st.mY > 230) { p.lift -= 2; }
+          if (st.stdY > 22) p.contrast = Math.max(0.62, p.contrast - 0.04);
+          p.sat = Math.min(p.sat, 0.80);
+        } else if (flaw === 'bright_low_contrast') {
+          if (st.mY < 220) { p.lift += 4; p.gamma *= 0.96; }
+          else if (st.mY > 228) { p.lift -= 2; }
+          if (st.stdY > 20) p.contrast = Math.max(0.55, p.contrast - 0.05);
+          p.sat = Math.min(p.sat, 0.82);
+        } else if (flaw === 'yellow') {
+          if (st.rMinusB < 58) { p.gainR *= 1.03; p.gainB *= 0.95; p.addR += 1.5; p.addB -= 2.0; }
+          else if (st.rMinusB > 78) { p.gainR *= 0.99; p.gainB *= 1.02; }
+          if (st.mY < 160) p.gamma *= 0.96;
+          else if (st.mY > 188) p.gamma *= 1.03;
+        } else if (flaw === 'blue') {
+          if (st.bMinusR < 48) { p.gainB *= 1.04; p.gainR *= 0.95; p.addB += 2.0; p.addR -= 2.0; }
+          else if (st.bMinusR > 62) { p.gainB *= 0.99; p.gainR *= 1.02; }
+          if (st.mY < 150) p.gamma *= 0.96;
+          else if (st.mY > 180) p.gamma *= 1.03;
+        } else if (flaw === 'green_low_sat') {
+          p.sat = 0.45;
+          if (st.gMinusRB < 18.5) { p.gainG *= 1.025; p.gainR *= 0.985; p.gainB *= 0.98; p.addG += 1.2; p.addR -= 0.7; p.addB -= 0.8; }
+          else if (st.gMinusRB > 24) { p.gainG *= 0.99; }
+          if (st.mY < 158) p.gamma *= 0.97;
+          else if (st.mY > 184) p.gamma *= 1.03;
+        } else if (flaw === 'low_contrast_grey') {
+          p.sat = 0.55;
+          if (st.stdY > 19.5) p.contrast = Math.max(0.45, p.contrast - 0.05);
+          else if (st.stdY < 15) p.contrast = Math.min(1.0, p.contrast + 0.03);
+          if (st.mY < 168) p.lift += 2.5;
+          else if (st.mY > 180) p.lift -= 2.5;
+        }
+        st = applyParams(p);
+      }
 
-  const enc = encodeWebpUnderBudget(pngPath, webpPath, 58 * 1024);
+      ctx.putImageData(imgData, 0, 0);
+      return {
+        pngDataUrl: c.toDataURL('image/png'),
+        params: p
+      };
+    }, {
+      src: b64,
+      w: item.w,
+      h: item.h,
+      flaw: item.flaw,
+      inset: item.inset ?? 0.006,
+      shiftX: item.shiftX ?? 0,
+      shiftY: item.shiftY ?? 0
+    });
+
+    const pngPath = path.join(TMP_PNG_DIR, item.file.replace(/\.webp$/, '.png'));
+    const rawPng = Buffer.from(processed.pngDataUrl.split(',')[1], 'base64');
+    fs.writeFileSync(pngPath, rawPng);
+
+    enc = encodeWebpUnderBudget(pngPath, webpPath, 58 * 1024);
+  } else {
+    enc = { q: 'cached', bytes: fs.statSync(webpPath).size };
+  }
 
   const finalBuf = fs.readFileSync(webpPath);
   const finalB64 = `data:image/webp;base64,${finalBuf.toString('base64')}`;
