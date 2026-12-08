@@ -1,0 +1,146 @@
+[
+  {
+    "file": "plants-01-succulent.webp",
+    "w": 1200,
+    "h": 1200,
+    "flaw": "yellow",
+    "src": "plants_01_succulent_1796739253363.jpg",
+    "status": "done"
+  },
+  {
+    "file": "plants-02-wreath.webp",
+    "w": 900,
+    "h": 1200,
+    "flaw": "dark_half",
+    "src": "plants_02_wreath_1796739390771.jpg",
+    "status": "done"
+  },
+  {
+    "file": "plants-03-watering-can.webp",
+    "w": 1200,
+    "h": 900,
+    "flaw": "blue",
+    "src": "plants_03_watering_can_1796739438724.jpg",
+    "status": "done"
+  },
+  {
+    "file": "plants-04-seed-packets.webp",
+    "w": 1200,
+    "h": 675,
+    "flaw": "bright_low_contrast",
+    "src": "plants_04_seed_packets_1796739464140.jpg",
+    "status": "done"
+  },
+  {
+    "file": "plants-05-pruning-shears.webp",
+    "w": 1200,
+    "h": 800,
+    "flaw": "normal",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "plants-06-pot-set.webp",
+    "w": 900,
+    "h": 1200,
+    "flaw": "green_low_sat",
+    "src": "plants_06_pot_set_1796739497390.jpg",
+    "status": "done"
+  },
+  {
+    "file": "stationery-01-planner.webp",
+    "w": 1200,
+    "h": 900,
+    "flaw": "yellow",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "stationery-02-fountain-pen.webp",
+    "w": 1200,
+    "h": 800,
+    "flaw": "dark_under",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "stationery-03-stickers.webp",
+    "w": 1200,
+    "h": 1200,
+    "flaw": "bright_washed",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "stationery-04-washi-tapes.webp",
+    "w": 1200,
+    "h": 675,
+    "flaw": "blue",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "stationery-05-cards.webp",
+    "w": 900,
+    "h": 1200,
+    "flaw": "normal",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "stationery-06-stamp.webp",
+    "w": 1200,
+    "h": 1200,
+    "flaw": "low_contrast_grey",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-01-scarf.webp",
+    "w": 1200,
+    "h": 900,
+    "flaw": "yellow",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-02-bucket-hat.webp",
+    "w": 1200,
+    "h": 1200,
+    "flaw": "dark_half",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-03-knit-socks.webp",
+    "w": 900,
+    "h": 1200,
+    "flaw": "green_low_sat",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-04-earrings.webp",
+    "w": 1200,
+    "h": 800,
+    "flaw": "bright",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-05-card-holder.webp",
+    "w": 1200,
+    "h": 1200,
+    "flaw": "normal",
+    "src": "",
+    "status": "pending"
+  },
+  {
+    "file": "accessories-06-hair-ties.webp",
+    "w": 1200,
+    "h": 675,
+    "flaw": "blue",
+    "src": "",
+    "status": "pending"
+  }
+]
