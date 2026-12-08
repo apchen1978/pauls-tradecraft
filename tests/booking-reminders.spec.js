@@ -140,3 +140,42 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await page.screenshot({ path: join(shots, `${lang}-${width}-print.png`), fullPage: true });
   });
 }
+
+test("edited opening hours are respected, including around the beauty lunch break", async ({ page }) => {
+  await open(page);
+  const wed = page.locator(".day").nth(3);
+  await wed.locator("[data-start]").fill("15:00");
+  await wed.locator("[data-end]").fill("19:00");
+  const late = (await slots(page)).filter((d) => d[2] === 9).map((d) => d[3]);
+  expect(late.length).toBeGreaterThan(0);
+  expect(late.every((t) => t >= "15:00"), `no slot before the 15:00 opening: ${late}`).toBe(true);
+  await page.locator("#notice").selectOption("0");
+  await wed.locator("[data-start]").fill("10:00");
+  await wed.locator("[data-end]").fill("12:00");
+  const morning = (await slots(page)).filter((d) => d[2] === 9).map((d) => d[3]);
+  // a 60 minute service plus the 10 minute buffer must finish by 12:00, so 11:00 is too late
+  expect(morning).toEqual(["10:00", "10:30"]);
+});
+
+test("a message with no place and no note has no empty line", async ({ page }) => {
+  await open(page);
+  const texts = await page.evaluate(() => {
+    const out = [];
+    for (const lg of ["zh", "en"]) { lang = lg; for (const tone of ["warm", "brief", "formal"]) { $("tone").value = tone; for (const kind of ["confirm", "beforeDay", "sameDay", "after"]) out.push(message({ client: "示範客戶 A", service: "凝膠美甲", start: new Date(2026, 11, 15, 14, 0).toISOString(), duration: 60, place: "", note: "" }, kind)); } }
+    return out;
+  });
+  for (const text of texts) { expect(text).not.toMatch(/\n\s*\n/); expect(text.trim()).toBe(text); }
+});
+
+test("slot list scrolls inside its own panel and keeps its place after a choice", async ({ page }) => {
+  await open(page);
+  await page.locator("#horizon").selectOption("30");
+  const box = page.locator("#slots");
+  const sizes = await box.evaluate((e) => [e.scrollHeight, e.clientHeight]);
+  expect(sizes[0]).toBeGreaterThan(sizes[1]);
+  await box.evaluate((e) => { e.scrollTop = 300; });
+  await page.locator("#slots [data-slot]").nth(24).click();
+  await expect(page.locator('#slots [aria-pressed="true"]')).toHaveCount(1);
+  expect(await box.evaluate((e) => e.scrollTop)).toBeGreaterThan(250);
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.dataset.slot)).toBeTruthy();
+});
