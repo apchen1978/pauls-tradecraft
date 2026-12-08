@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>團購圖冊產生器 · Paul's Tradecraft</title>
+<meta name="description" content="放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。照片只在你的瀏覽器裡處理。">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/group-buy-catalog/">
+<style>
+:root{--paper:#f6f3ed;--ink:#193a35;--muted:#59675f;--line:#d9d5ca;--gold:#bd965d;--white:#fffdf9;--soft:#ece8df;--bad:#9c4939;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0;line-height:1.55}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.shell{max-width:1240px;margin:auto;padding:20px 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.back{font-size:14px;text-decoration:none;border-bottom:1px solid}
+.lang{display:flex;gap:6px}.lang button,.btn,.chip{border:1px solid var(--line);background:var(--white);border-radius:9px;padding:8px 13px;min-height:40px}
+.lang button[aria-pressed=true],.chip[aria-pressed=true],.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{margin:30px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#806542;font-weight:700}
+.hero h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(32px,5vw,54px);line-height:1.13;margin:10px 0}.hero p{color:var(--muted);margin:0;max-width:56ch}
+.hero img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block}
+.layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 12px 35px #51483d0b;min-width:0}
+.panel h2{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;margin:0 0 14px}.panel h3{font-size:15px;margin:0 0 9px}
+.block{padding:16px 0;border-top:1px solid var(--line)}.block:first-of-type{border-top:0;padding-top:0}
+.drop{border:2px dashed #b9b3a4;border-radius:12px;padding:18px;text-align:center;background:var(--paper)}.drop.over{border-color:var(--ink);background:var(--soft)}
+.drop p{margin:0 0 10px;color:var(--muted)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}.bad{color:var(--bad)}
+.field{display:grid;gap:4px;min-width:0;margin-bottom:10px}.field label,.small{font-size:13px;font-weight:600}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;min-height:42px}
+input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cmp figure{margin:0}.cmp canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}.cmp figcaption{font-size:12px;color:var(--muted);margin-top:3px}
+.focusbox{position:relative;margin-top:12px;max-width:260px;border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair}
+.focusbox canvas{display:block;width:100%;height:auto}.focusbox .rect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2px var(--ink),0 0 0 999px #193a3555;pointer-events:none}
+.spread{margin-top:10px;font-size:13px;background:var(--soft);border-radius:9px;padding:8px 10px}
+.items{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;background:#fff}
+.item.sel{border-color:var(--ink);box-shadow:0 0 0 2px #193a3522}.thumb{border:1px solid var(--line);padding:0;border-radius:8px;overflow:hidden;background:var(--soft);width:64px;height:64px}.thumb canvas{width:100%;height:100%;object-fit:cover;display:block}
+.item .grid{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}.item .grid .f-name{grid-column:1/-1}.item .sliders{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:end}
+.item label{font-size:11px;color:var(--muted);display:block}.item .del{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:36px}
+.pages{display:grid;gap:16px}.pagewrap canvas{width:100%;height:auto;display:block;border:1px solid #d7d2c8;box-shadow:0 14px 36px #362d1a16;background:#fff}
+.pagebar{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;font-size:13px;color:var(--muted)}
+#status{min-height:24px;font-size:14px;margin:10px 0 0}.footer{margin-top:26px;font-size:13px;color:var(--muted);max-width:90ch}
+@media(max-width:900px){.layout,.hero{grid-template-columns:1fr}}
+@media(max-width:520px){.shell{padding:16px 12px 40px}.panel{padding:14px}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:#fff}.shell{max-width:none;padding:0}.top,.hero,.editor,.footer,#status,.pagebar,.preview>h2{display:none!important}.layout{display:block}.preview.panel{padding:0;border:0;box-shadow:none;background:none}.pages{display:block}.pagewrap canvas{width:210mm;height:297mm;border:0;box-shadow:none;break-after:page;page-break-after:always}.pagewrap:last-child canvas{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<main class="shell">
+<nav class="top"><a class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+<header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">團購圖冊產生器</h1><p data-i="intro">放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。</p></div>
+<img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:900px) 94vw, 420px" width="800" height="450" alt="" id="heroimg"></header>
+<div class="layout">
+<section class="panel editor" aria-labelledby="edit-title"><h2 id="edit-title" data-i="editTitle">整理你的圖冊</h2>
+ <div class="block"><h3 data-i="s1">① 放照片</h3>
+  <div class="drop" id="drop"><p data-i="drop">把照片拖到這裡，或從相簿選擇</p><div class="row" style="justify-content:center"><button type="button" class="btn primary" id="choose" data-i="choose">選擇照片</button><button type="button" class="btn" id="samples" data-i="useSamples">改用示範商品</button><button type="button" class="btn" id="clear" data-i="clear">清空</button></div><input id="files" class="sr" type="file" accept="image/*" multiple aria-label="照片"></div>
+  <p class="hint" data-i="limits">支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。</p></div>
+ <div class="block"><h3 data-i="s2">② 整批整理</h3>
+  <div class="small" data-i="ratio">統一比例</div><div class="row" id="ratios" role="group"><button type="button" class="chip" data-ratio="1" aria-pressed="true">1:1</button><button type="button" class="chip" data-ratio="1.3333" aria-pressed="false">4:3</button><button type="button" class="chip" data-ratio="0.75" aria-pressed="false">3:4</button></div>
+  <p style="margin:10px 0 0"><label><input type="checkbox" id="auto" checked> <span data-i="auto">自動整理（色階、色調、亮度統一、輕度銳化）</span></label></p>
+  <div class="spread" id="spread" role="status" data-before="0" data-after="0"></div>
+  <div class="cmp"><figure><canvas id="cmp-before" width="10" height="10"></canvas><figcaption data-i="before">整理前</figcaption></figure><figure><canvas id="cmp-after" width="10" height="10"></canvas><figcaption data-i="after">整理後</figcaption></figure></div>
+  <p class="small" style="margin:12px 0 0" id="focus-label" data-i="focus">裁切位置（拖曳，或用方向鍵）</p>
+  <div class="focusbox" id="focusbox" tabindex="0" role="group" aria-labelledby="focus-label"><canvas id="focus-src" width="10" height="10"></canvas><div class="rect" id="focus-rect"></div></div>
+  <p class="hint" data-i="beforeHint">先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。</p></div>
+ <div class="block"><h3 data-i="s3">③ 圖冊資料</h3>
+  <div class="field"><label for="bookTitle" data-i="bookTitle">圖冊標題</label><input type="text" id="bookTitle" maxlength="40"></div>
+  <div class="field"><label for="bookSub" data-i="bookSub">副標</label><input type="text" id="bookSub" maxlength="60"></div>
+  <div class="two"><div class="field"><label for="cur" data-i="currency">貨幣符號（只改顯示）</label><select id="cur"><option>NT$</option><option>US$</option><option>RM</option><option>S$</option></select></div><div class="field"><label for="deadline" data-i="deadline">截止日（選填）</label><input type="date" id="deadline"></div></div>
+  <div class="field"><label for="note" data-i="note">備註（選填）</label><textarea id="note" rows="2" maxlength="120"></textarea></div></div>
+ <div class="block"><h3 data-i="s4">④ 版型</h3>
+  <div class="row" id="styles" role="group"><button type="button" class="chip" data-style="clean" aria-pressed="true" data-i="clean">乾淨白</button><button type="button" class="chip" data-style="warm" aria-pressed="false" data-i="warmT">暖紙感</button><button type="button" class="chip" data-style="festive" aria-pressed="false" data-i="festive">柔和節慶</button></div>
+  <div class="row" style="margin-top:10px" id="pers" role="group"><span class="small" data-i="perPage">每頁</span><button type="button" class="chip" data-per="4" aria-pressed="true">4</button><button type="button" class="chip" data-per="6" aria-pressed="false">6</button></div></div>
+ <div class="block"><h3 data-i="s5">⑤ 商品資料</h3><div class="items" id="items"></div></div>
+ <div class="row"><button type="button" class="btn primary" id="print" data-i="print">列印／存成 PDF</button><button type="button" class="btn" id="copy" data-i="copy">複製訂購清單</button></div>
+</section>
+<section class="panel preview" aria-labelledby="pv-title"><h2 id="pv-title" data-i="preview">圖冊預覽</h2><div class="pages" id="pages"></div></section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<footer class="footer" data-i="footer">照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。</footer>
+</main>
+<script>
+"use strict";
+const COPY={
+zh:{home:"← 回到作品集",title:"團購圖冊產生器",intro:"放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。",editTitle:"整理你的圖冊",s1:"① 放照片",drop:"把照片拖到這裡，或從相簿選擇",choose:"選擇照片",useSamples:"改用示範商品",clear:"清空",limits:"支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。",s2:"② 整批整理",ratio:"統一比例",auto:"自動整理（色階、色調、亮度統一、輕度銳化）",before:"整理前",after:"整理後",focus:"裁切位置（拖曳，或用方向鍵）",beforeHint:"先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。",s3:"③ 圖冊資料",bookTitle:"圖冊標題",bookSub:"副標",currency:"貨幣符號（只改顯示）",deadline:"截止日（選填）",note:"備註（選填）",s4:"④ 版型",clean:"乾淨白",warmT:"暖紙感",festive:"柔和節慶",perPage:"每頁",s5:"⑤ 商品資料",print:"列印／存成 PDF",copy:"複製訂購清單",copied:"已複製訂購清單。",preview:"圖冊預覽",footer:"照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。",
+ name:"品名",spec:"規格",price:"價格",bright:"亮度",temp:"色溫",remove:"移除",dl:"下載這一頁圖片",pageN:"第 {n} / {t} 頁",spreadT:"各張亮度差（標準差）：整理前 {b} → 整理後 {a}",spreadOff:"自動整理已關閉，亮度差 {b}。",
+ errBig:"「{f}」超過 12 MB，已略過。",errType:"「{f}」這個格式瀏覽器打不開，請先轉成 JPG 或 PNG。",errMany:"最多放 24 張，其餘已略過。",busy:"正在整理 {i} / {n}…",loadingSamples:"正在載入示範商品…",ready:"已放入 {n} 件商品。",
+ defTitle:"本週選物",defSub:"日常裡的手作好物",pagesCover:"{n} 件選物",orderList:"訂購清單",deadlineLine:"截止日：{d}",demoNote:"示範商品與示範數字",empty:"還沒有商品，請先放入照片。",
+ samples:{candle:["手作香氛蠟燭","玻璃罐 180g"],tote:["帆布托特袋","米白，35×40cm"],mug:["陶製馬克杯","手工釉，300ml"],napkins:["亞麻餐巾組","一組 4 條"],tray:["木質小托盤","櫸木，28cm"],flowers:["乾燥花束","一束"],soap:["手工皂","100g"],notebook:["筆記本與鉛筆組","A5，附鉛筆 2 枝"]}},
+en:{home:"← Back to portfolio",title:"Group-Buy Catalog Maker",intro:"Drop in product photos and tidy them into one catalog, then save it as a PDF or images. Try the sample products first, then switch to your own photos.",editTitle:"Tidy your catalog",s1:"① Add photos",drop:"Drag photos here, or pick from your gallery",choose:"Choose photos",useSamples:"Use sample products",clear:"Clear",limits:"JPG, PNG or WebP; up to 12 MB each, up to 24 photos.",s2:"② Tidy as a batch",ratio:"Same shape for all",auto:"Auto-tidy (levels, colour, matched brightness, light sharpen)",before:"Before",after:"After",focus:"Crop position (drag, or use arrow keys)",beforeHint:"Tap a product thumbnail below to see its before and after here.",s3:"③ Catalog details",bookTitle:"Catalog title",bookSub:"Subtitle",currency:"Currency symbol (display only)",deadline:"Deadline (optional)",note:"Note (optional)",s4:"④ Layout",clean:"Clean white",warmT:"Warm paper",festive:"Soft festive",perPage:"Per page",s5:"⑤ Products",print:"Print / Save as PDF",copy:"Copy order list",copied:"Order list copied.",preview:"Catalog preview",footer:"Photos are processed only in your browser and are never uploaded; closing the page clears everything. Sample products and prices are illustrative, not market rates; results not verified.",
+ name:"Name",spec:"Details",price:"Price",bright:"Brightness",temp:"Warmth",remove:"Remove",dl:"Download this page as image",pageN:"Page {n} / {t}",spreadT:"Brightness spread (std dev): before {b} → after {a}",spreadOff:"Auto-tidy is off; brightness spread {b}.",
+ errBig:"\"{f}\" is over 12 MB and was skipped.",errType:"Your browser can't open \"{f}\". Please convert it to JPG or PNG first.",errMany:"Up to 24 photos; the rest were skipped.",busy:"Tidying {i} / {n}…",loadingSamples:"Loading sample products…",ready:"{n} products added.",
+ defTitle:"This Week's Picks",defSub:"Handmade things for everyday",pagesCover:"{n} picks",orderList:"Order list",deadlineLine:"Deadline: {d}",demoNote:"Sample products and sample numbers",empty:"No products yet. Add some photos first.",
+ samples:{candle:["Hand-poured scented candle","Glass jar, 180 g"],tote:["Canvas tote bag","Off-white, 35×40 cm"],mug:["Ceramic mug","Hand glazed, 300 ml"],napkins:["Linen napkin set","Set of 4"],tray:["Small wooden tray","Beech, 28 cm"],flowers:["Dried flower bunch","One bunch"],soap:["Handmade soap","100 g"],notebook:["Notebook & pencil set","A5, with 2 pencils"]}}
+};
+const SAMPLES=[["candle","sample-01-candle.webp",380],["tote","sample-02-tote.webp",450],["mug","sample-03-mug.webp",320],["napkins","sample-04-napkins.webp",520],["tray","sample-05-tray.webp",680],["flowers","sample-06-dried-flowers.webp",290],["soap","sample-07-soap.webp",160],["notebook","sample-08-notebook.webp",240]];
+const TARGET_LUMA=166,MAX_SIDE=1600,TILE=720,MAX_ITEMS=24,MAX_BYTES=12*1024*1024,PW=1240,PH=1754;
+const $=id=>document.getElementById(id);
+let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh";
+const S={ratio:1,auto:true,style:"clean",per:4,sel:0,items:[],edited:{title:false,sub:false}};
+let nextId=1,redrawTimer=0,busy=false;
+const t=(k,v)=>{let s=COPY[lang][k]??k;if(v)for(const a in v)s=s.replace("{"+a+"}",v[a]);return s};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function say(msg,bad){const e=$("status");e.textContent=msg||"";e.className=bad?"bad":""}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* ---------- image handling ---------- */
+function toSource(bitmapOrImg){const w=bitmapOrImg.width,h=bitmapOrImg.height,k=Math.min(1,MAX_SIDE/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bitmapOrImg,0,0,c.width,c.height);if(bitmapOrImg.close)bitmapOrImg.close();return c}
+async function decodeFile(file){
+  if(file.size>MAX_BYTES)throw new Error(t("errBig",{f:file.name}));
+  if(/heic|heif/i.test(file.type)||/\.(heic|heif)$/i.test(file.name))throw new Error(t("errType",{f:file.name}));
+  try{return toSource(await createImageBitmap(file,{imageOrientation:"from-image"}))}
+  catch(e){throw new Error(t("errType",{f:file.name}))}
+}
+function newItem(src,extra){return Object.assign({id:nextId++,src,name:"",spec:"",price:"",fx:.5,fy:.5,bright:0,temp:0,cache:{},key:null,demo:false,nameEdited:false,specEdited:false},extra)}
+async function loadSamples(){
+  say(t("loadingSamples"));
+  const out=[];
+  for(const [key,file,price] of SAMPLES){const img=new Image();img.src="samples/"+file;await img.decode();out.push(newItem(toSource(img),{key,price:String(price),demo:true}))}
+  S.items=out;S.sel=0;rebuildRows();redraw();say("");
+}
+async function addFiles(fileList){
+  if(busy)return;busy=true;const files=[...fileList];let msgs=[];
+  const demoOnly=S.items.length>0&&S.items.every(i=>i.demo);
+  if(demoOnly){S.items=[];S.sel=0}
+  for(let i=0;i<files.length;i++){
+    if(S.items.length>=MAX_ITEMS){msgs.push(t("errMany"));break}
+    say(t("busy",{i:i+1,n:files.length}));await tick();
+    try{const src=await decodeFile(files[i]);S.items.push(newItem(src,{name:files[i].name.replace(/\.[^.]+$/,"").slice(0,40),nameEdited:true}))}
+    catch(e){msgs.push(e.message)}
+  }
+  busy=false;rebuildRows();redraw();
+  say(msgs.length?msgs.join(" "):t("ready",{n:S.items.length}),msgs.length>0);
+}
+
+/* ---------- tidy ---------- */
+function lumaOf(r,g,b){return .2126*r+.7152*g+.0722*b}
+function meanLuma(c){const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let s=0,n=0;for(let i=0;i<d.length;i+=16){s+=lumaOf(d[i],d[i+1],d[i+2]);n++}return s/n}
+function tidyCanvas(c,auto,bright,temp){
+  const x=c.getContext("2d",{willReadFrequently:true}),im=x.getImageData(0,0,c.width,c.height),d=im.data,n=d.length/4;
+  if(auto){
+    const hist=new Uint32Array(256);let sr=0,sg=0,sb=0;
+    for(let i=0;i<d.length;i+=4){sr+=d[i];sg+=d[i+1];sb+=d[i+2];hist[lumaOf(d[i],d[i+1],d[i+2])|0]++}
+    let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.01){hi=v;break}}
+    const gain=1+(clamp(255/Math.max(hi-lo,50),1,1.4)-1)*.7,off=Math.min(lo,30)*.7;
+    const mr=sr/n,mg=sg/n,mb=sb/n,avg=(mr+mg+mb)/3,wb=v=>1+(clamp(avg/v,.9,1.1)-1)*.6,gr=wb(mr),gg=wb(mg),gb=wb(mb);
+    let ls=0;
+    for(let i=0;i<d.length;i+=4){const r=clamp((d[i]-off)*gain*gr,0,255),g=clamp((d[i+1]-off)*gain*gg,0,255),b=clamp((d[i+2]-off)*gain*gb,0,255);d[i]=r;d[i+1]=g;d[i+2]=b;ls+=lumaOf(r,g,b)}
+    // match overall brightness: exposure multiplier first, then a gentle gamma for the remainder
+    const k=Math.pow(clamp(TARGET_LUMA/Math.max(ls/n,1),.6,1.7),.66);let ls2=0;
+    for(let i=0;i<d.length;i+=4){const r=clamp(d[i]*k,0,255),g=clamp(d[i+1]*k,0,255),b=clamp(d[i+2]*k,0,255);d[i]=r;d[i+1]=g;d[i+2]=b;ls2+=lumaOf(r,g,b)}
+    const m=clamp(ls2/n/255,.05,.95),gam=1+(clamp(Math.log(TARGET_LUMA/255)/Math.log(m),.8,1.3)-1)*.85,lut=new Uint8ClampedArray(256);
+    for(let v=0;v<256;v++)lut[v]=255*Math.pow(v/255,gam);
+    for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+  }
+  if(bright||temp){const bm=1+bright/100,tr=1+temp/200,tb=1-temp/200;for(let i=0;i<d.length;i+=4){d[i]=clamp(d[i]*bm*tr,0,255);d[i+1]=clamp(d[i+1]*bm,0,255);d[i+2]=clamp(d[i+2]*bm*tb,0,255)}}
+  if(auto){ // light unsharp mask (3x3 box blur)
+    const w=c.width,h=c.height,src=new Uint8ClampedArray(d);
+    for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const p=(y*w+xx)*4;for(let ch=0;ch<3;ch++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=src[((y+dy)*w+xx+dx)*4+ch];d[p+ch]=clamp(src[p+ch]+.35*(src[p+ch]-s/9),0,255)}}
+  }
+  x.putImageData(im,0,0);
+}
+function tileSize(){const r=S.ratio;return r>=1?[TILE,Math.round(TILE/r)]:[Math.round(TILE*r),TILE]}
+function cropRect(it,r){const sw=it.src.width,sh=it.src.height;let cw,ch;if(sw/sh>r){ch=sh;cw=sh*r}else{cw=sw;ch=sw/r}return{cw,ch,sx:(sw-cw)*it.fx,sy:(sh-ch)*it.fy}}
+function tile(it,processed){
+  const key=[S.ratio,it.fx.toFixed(3),it.fy.toFixed(3),processed?[S.auto,it.bright,it.temp].join():"raw"].join("|");
+  if(it.cache[key])return it.cache[key];
+  if(Object.keys(it.cache).length>12)it.cache={};
+  const [w,h]=tileSize(),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.imageSmoothingQuality="high";
+  const r=cropRect(it,S.ratio);x.drawImage(it.src,r.sx,r.sy,r.cw,r.ch,0,0,w,h);
+  if(processed)tidyCanvas(c,S.auto,it.bright,it.temp);
+  return it.cache[key]=c;
+}
+function spreadStats(){
+  if(!S.items.length)return[0,0];
+  const b=S.items.map(i=>meanLuma(tile(i,false))),a=S.items.map(i=>meanLuma(tile(i,true)));
+  const sd=v=>{const m=v.reduce((p,q)=>p+q,0)/v.length;return Math.sqrt(v.reduce((p,q)=>p+(q-m)*(q-m),0)/v.length)};
+  return[sd(b),sd(a)];
+}
+
+/* ---------- text helpers ---------- */
+const SANS='"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif',SERIF='Georgia,"Noto Serif TC","Songti TC",serif';
+function fit(ctx,str,maxW){if(ctx.measureText(str).width<=maxW)return str;let s=str;while(s.length>1&&ctx.measureText(s+"…").width>maxW)s=s.slice(0,-1);return s+"…"}
+function wrap(ctx,str,maxW,maxLines){const lines=[];let cur="";for(const ch of str){if(ch==="\n"){lines.push(cur);cur="";continue}if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch}else cur+=ch}if(cur)lines.push(cur);if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=fit(ctx,lines[maxLines-1]+"…",maxW)}return lines}
+const THEMES={clean:{bg:"#fffdf9",ink:"#193a35",muted:"#6a746d",accent:"#a9803f",band:null,line:"#e4dfd3"},warm:{bg:"#f3ebdc",ink:"#3a2f22",muted:"#7a6a58",accent:"#a5652f",band:null,line:"#dccfb8"},festive:{bg:"#f2f1e4",ink:"#193a35",muted:"#5f6d62",accent:"#b08a3c",band:"#2c5a4f",line:"#d6d9c3"}};
+const cur=()=>$("cur").value;
+const price=it=>it.price===""||isNaN(Number(it.price))?"":cur()+" "+Number(it.price).toLocaleString("en-US");
+const nameOf=it=>it.key&&!it.nameEdited?COPY[lang].samples[it.key][0]:it.name;
+const specOf=it=>it.key&&!it.specEdited?COPY[lang].samples[it.key][1]:it.spec;
+const bookTitle=()=>$("bookTitle").value||"";const bookSub=()=>$("bookSub").value||"";
+const demoAny=()=>S.items.some(i=>i.demo);
+function roundRect(x,r,X,Y,w,h){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function drawTile(x,it,X,Y,w,h){const c=tile(it,true);x.save();roundRect(x,14,X,Y,w,h);x.clip();x.drawImage(c,X,Y,w,h);x.restore();roundRect(x,14,X,Y,w,h);x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=2;x.stroke()}
+function pageBase(canvas,th){canvas.width=PW;canvas.height=PH;const x=canvas.getContext("2d");x.fillStyle=th.bg;x.fillRect(0,0,PW,PH);x.textBaseline="alphabetic";if(th.band){x.fillStyle=th.band;x.fillRect(0,0,PW,150)}return x}
+function footerNote(x,th,n,total){x.font="24px "+SANS;x.fillStyle=th.muted;x.textAlign="left";if(demoAny())x.fillText(t("demoNote"),100,PH-60);x.textAlign="right";x.fillText(n+" / "+total,PW-100,PH-60);x.textAlign="left"}
+function drawCover(canvas,total){
+  const th=THEMES[S.style],x=pageBase(canvas,th);
+  x.fillStyle=th.ink;x.font="700 96px "+SERIF;
+  const tl=wrap(x,bookTitle()||t("defTitle"),PW-240,2);let y=th.band?330:260;
+  tl.forEach(l=>{x.fillText(l,100,y);y+=112});
+  x.font="40px "+SANS;x.fillStyle=th.muted;wrap(x,bookSub(),PW-240,2).forEach(l=>{x.fillText(l,100,y);y+=56});
+  x.fillStyle=th.accent;x.fillRect(100,y+10,140,6);
+  const show=S.items.slice(0,4),[tw,th2]=tileSize(),gap=36,areaW=PW-200,cw=(areaW-gap)/2;
+  const s=Math.min(cw/tw,430/th2),dw=tw*s,dh=th2*s,startY=Math.max(y+90,PH-120-2*dh-gap-60);
+  show.forEach((it,i)=>{const col=i%2,row=Math.floor(i/2);drawTile(x,it,100+col*(cw+gap)+(cw-dw)/2,startY+row*(dh+gap),dw,dh)});
+  x.font="30px "+SANS;x.fillStyle=th.muted;x.fillText(t("pagesCover",{n:S.items.length}),100,PH-110);
+  footerNote(x,th,1,total);
+}
+function drawProducts(canvas,pageNo,total,idx){
+  const th=THEMES[S.style],x=pageBase(canvas,th),per=S.per,rows=per/2,list=S.items.slice(idx*per,idx*per+per);
+  x.font="700 40px "+SERIF;x.fillStyle=th.band?"#f6f3ed":th.ink;x.fillText(fit(x,bookTitle()||t("defTitle"),PW-300),100,th.band?96:120);
+  if(!th.band){x.fillStyle=th.line;x.fillRect(100,150,PW-200,3)}
+  const top=200,bottom=PH-130,gapX=60,cw=(PW-200-gapX)/2,rh=(bottom-top)/rows,textH=150,[tw,th2]=tileSize();
+  list.forEach((it,i)=>{
+    const col=i%2,row=Math.floor(i/2),cx=100+col*(cw+gapX),cy=top+row*rh,maxH=rh-textH-20,s=Math.min(cw/tw,maxH/th2),dw=tw*s,dh=th2*s,lx=cx+(cw-dw)/2;
+    drawTile(x,it,lx,cy,dw,dh);
+    const ty=cy+dh+44;x.textAlign="left";x.font="700 34px "+SANS;x.fillStyle=th.ink;x.fillText(fit(x,nameOf(it),dw),lx,ty);
+    x.font="26px "+SANS;x.fillStyle=th.muted;x.fillText(fit(x,specOf(it),dw),lx,ty+38);
+    x.font="700 32px "+SANS;x.fillStyle=th.accent;x.fillText(price(it),lx,ty+82);
+  });
+  footerNote(x,th,pageNo,total);
+}
+function drawEnd(canvas,total){
+  const th=THEMES[S.style],x=pageBase(canvas,th);
+  x.font="700 64px "+SERIF;x.fillStyle=th.band?"#f6f3ed":th.ink;x.fillText(t("orderList"),100,th.band?98:150);
+  let y=240;x.font="34px "+SANS;
+  const dl=$("deadline").value;
+  if(dl){x.fillStyle=th.accent;x.font="700 38px "+SANS;x.fillText(t("deadlineLine",{d:dl.replace(/-/g,"/")}),100,y);y+=64}
+  const note=$("note").value.trim();
+  if(note){x.fillStyle=th.muted;x.font="30px "+SANS;wrap(x,note,PW-200,3).forEach(l=>{x.fillText(l,100,y);y+=44});y+=16}
+  x.fillStyle=th.line;x.fillRect(100,y,PW-200,3);y+=56;
+  const room=PH-140-y,step=Math.min(54,room/Math.max(S.items.length,1));x.font=Math.round(step*.6)+"px "+SANS;
+  S.items.forEach(it=>{x.fillStyle=th.ink;x.textAlign="left";x.fillText(fit(x,nameOf(it)+"　"+specOf(it),PW-200-260),100,y);x.textAlign="right";x.fillStyle=th.accent;x.fillText(price(it),PW-100,y);y+=step});
+  x.textAlign="left";footerNote(x,th,total,total);
+}
+function renderPages(){
+  const host=$("pages");host.replaceChildren();
+  if(!S.items.length){const p=document.createElement("p");p.className="hint";p.textContent=t("empty");host.append(p);return}
+  const pp=Math.ceil(S.items.length/S.per),total=pp+2;
+  for(let n=1;n<=total;n++){
+    const wrapEl=document.createElement("div"),bar=document.createElement("div"),cv=document.createElement("canvas"),btn=document.createElement("button");
+    wrapEl.className="pagewrap";bar.className="pagebar";cv.className="page-canvas";cv.setAttribute("role","img");cv.setAttribute("aria-label",t("pageN",{n,t:total}));
+    const lab=document.createElement("span");lab.textContent=t("pageN",{n,t:total});btn.type="button";btn.className="btn";btn.textContent=t("dl");
+    btn.onclick=()=>cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="catalog-page-"+n+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png");
+    bar.append(lab,btn);wrapEl.append(bar,cv);host.append(wrapEl);
+    if(n===1)drawCover(cv,total);else if(n===total)drawEnd(cv,total);else drawProducts(cv,n,total,n-2);
+  }
+}
+
+/* ---------- editor ui ---------- */
+function paintTo(dst,srcCanvas){dst.width=srcCanvas.width;dst.height=srcCanvas.height;dst.getContext("2d").drawImage(srcCanvas,0,0)}
+function updateCompare(){
+  const it=S.items[S.sel];if(!it)return;
+  paintTo($("cmp-before"),tile(it,false));paintTo($("cmp-after"),tile(it,true));
+  const fs=$("focus-src"),k=260/it.src.width;fs.width=260;fs.height=Math.max(1,Math.round(it.src.height*k));fs.getContext("2d").drawImage(it.src,0,0,fs.width,fs.height);
+  const r=cropRect(it,S.ratio),el=$("focus-rect");el.style.left=r.sx/it.src.width*100+"%";el.style.top=r.sy/it.src.height*100+"%";el.style.width=r.cw/it.src.width*100+"%";el.style.height=r.ch/it.src.height*100+"%";
+  document.querySelectorAll(".item").forEach((e,i)=>e.classList.toggle("sel",i===S.sel));
+}
+function updateThumbs(){document.querySelectorAll(".item").forEach((e,i)=>{const it=S.items[i];if(!it)return;paintTo(e.querySelector(".thumb canvas"),tile(it,true))})}
+function updateSpread(){const [b,a]=spreadStats(),el=$("spread");el.dataset.before=b.toFixed(1);el.dataset.after=a.toFixed(1);el.textContent=S.auto?t("spreadT",{b:b.toFixed(1),a:a.toFixed(1)}):t("spreadOff",{b:b.toFixed(1)})}
+function redraw(){clearTimeout(redrawTimer);redrawTimer=setTimeout(()=>{S.sel=clamp(S.sel,0,Math.max(S.items.length-1,0));updateThumbs();updateCompare();updateSpread();renderPages()},60)}
+function rebuildRows(){
+  const host=$("items");host.replaceChildren();
+  S.items.forEach((it,i)=>{
+    const row=document.createElement("div");row.className="item";
+    const th=document.createElement("button");th.type="button";th.className="thumb";th.setAttribute("aria-label",nameOf(it));th.append(document.createElement("canvas"));th.onclick=()=>{S.sel=i;updateCompare()};
+    const g=document.createElement("div");
+    g.innerHTML='<div class="grid"><div class="f-name"><label>'+t("name")+'</label><input type="text" class="n" maxlength="40"></div><div><label>'+t("spec")+'</label><input type="text" class="s" maxlength="40"></div><div><label>'+t("price")+'</label><input type="number" class="p" min="0" step="1" inputmode="numeric"></div></div><div class="sliders"><div><label>'+t("bright")+'</label><input type="range" class="b" min="-40" max="40" step="1" aria-label="'+t("bright")+'"></div><div><label>'+t("temp")+'</label><input type="range" class="w" min="-40" max="40" step="1" aria-label="'+t("temp")+'"></div><button type="button" class="del" aria-label="'+t("remove")+'">✕</button></div>';
+    const q=s=>g.querySelector(s);q(".n").value=nameOf(it);q(".s").value=specOf(it);q(".p").value=it.price;q(".b").value=it.bright;q(".w").value=it.temp;
+    q(".n").oninput=e=>{it.name=e.target.value;it.nameEdited=true;redraw()};q(".s").oninput=e=>{it.spec=e.target.value;it.specEdited=true;redraw()};q(".p").oninput=e=>{it.price=e.target.value;redraw()};
+    q(".b").oninput=e=>{it.bright=Number(e.target.value);S.sel=i;redraw()};q(".w").oninput=e=>{it.temp=Number(e.target.value);S.sel=i;redraw()};
+    q(".del").onclick=()=>{S.items.splice(i,1);rebuildRows();redraw()};
+    row.append(th,g);host.append(row);
+  });
+}
+function setFocusFromPointer(e){
+  const it=S.items[S.sel];if(!it)return;const box=$("focusbox").getBoundingClientRect(),r=cropRect(it,S.ratio);
+  const px=clamp((e.clientX-box.left)/box.width,0,1)*it.src.width,py=clamp((e.clientY-box.top)/box.height,0,1)*it.src.height;
+  if(it.src.width>r.cw+1)it.fx=clamp((px-r.cw/2)/(it.src.width-r.cw),0,1);
+  if(it.src.height>r.ch+1)it.fy=clamp((py-r.ch/2)/(it.src.height-r.ch),0,1);
+  redraw();
+}
+const fb=$("focusbox");let dragging=false;
+fb.addEventListener("pointerdown",e=>{dragging=true;fb.setPointerCapture(e.pointerId);setFocusFromPointer(e)});
+fb.addEventListener("pointermove",e=>{if(dragging)setFocusFromPointer(e)});
+fb.addEventListener("pointerup",()=>{dragging=false});fb.addEventListener("pointercancel",()=>{dragging=false});
+fb.addEventListener("keydown",e=>{const it=S.items[S.sel];if(!it)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();it.fx=clamp(it.fx+d[0]*.05,0,1);it.fy=clamp(it.fy+d[1]*.05,0,1);redraw()});
+
+/* ---------- language & controls ---------- */
+function setLang(v){
+  lang=v;document.documentElement.lang=v==="zh"?"zh-Hant":"en";document.title=(v==="zh"?"團購圖冊產生器":"Group-Buy Catalog Maker")+" · Paul's Tradecraft";
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t(e.dataset.i)});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===v)));
+  $("home").href="/?lang="+v;$("files").setAttribute("aria-label",t("choose"));
+  if(!S.edited.title)$("bookTitle").value=t("defTitle");
+  if(!S.edited.sub)$("bookSub").value=t("defSub");
+  const u=new URL(location.href);u.searchParams.set("lang",v);history.replaceState(null,"",u);
+  rebuildRows();redraw();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+function group(sel,attr,fn){document.querySelectorAll(sel+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll(sel+" button").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));fn(b.dataset[attr])})}
+group("#ratios","ratio",v=>{S.ratio=Number(v);redraw()});group("#styles","style",v=>{S.style=v;redraw()});group("#pers","per",v=>{S.per=Number(v);redraw()});
+$("auto").onchange=e=>{S.auto=e.target.checked;redraw()};
+$("bookTitle").oninput=()=>{S.edited.title=true;redraw()};$("bookSub").oninput=()=>{S.edited.sub=true;redraw()};
+["cur","deadline","note"].forEach(id=>$(id).addEventListener("input",redraw));
+$("choose").onclick=()=>$("files").click();$("files").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+$("samples").onclick=()=>loadSamples();$("clear").onclick=()=>{S.items=[];S.sel=0;rebuildRows();redraw();say("")};
+const drop=$("drop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$("print").onclick=()=>window.print();
+$("copy").onclick=async()=>{
+  const lines=[bookTitle()];if($("deadline").value)lines.push(t("deadlineLine",{d:$("deadline").value.replace(/-/g,"/")}));lines.push("");
+  S.items.forEach(it=>lines.push([nameOf(it),specOf(it),price(it)].filter(Boolean).join("　")));
+  const text=lines.join("\n");
+  try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}
+  say(t("copied"));
+};
+window.addEventListener("load",()=>{setLang(lang);setTimeout(loadSamples,0)});
+</script>
+</body>
+</html>
