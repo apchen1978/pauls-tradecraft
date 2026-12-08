@@ -87,3 +87,47 @@ test("print media keeps only the catalog pages", async ({ page }) => {
   expect(size).toBeGreaterThan(1.38);
   expect(size).toBeLessThan(1.45);
 });
+
+const SET_CASES = [
+  ["plants", 6, { zh: "陶盆多肉", en: "Potted succulent" }],
+  ["stationery", 6, { zh: "手帳本", en: "Planner notebook" }],
+  ["accessories", 6, { zh: "絲巾", en: "Silk scarf" }],
+  ["home", 8, { zh: "手作香氛蠟燭", en: "Hand-poured scented candle" }],
+];
+for (const lang of ["zh", "en"]) {
+  test(`sample sets ${lang}: each set loads, is localised, evens out brightness, and fits 390px`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pageUrl(lang));
+    await ready(page);
+    await expect(page.locator('#sets [data-set="home"]')).toHaveAttribute("aria-pressed", "true");
+    for (const [set, count, first] of SET_CASES) {
+      await page.locator(`#sets [data-set="${set}"]`).click();
+      await page.waitForFunction((k) => S.set === k && S.items.length > 0 && document.querySelectorAll(".page-canvas").length >= 3, set);
+      await expect(page.locator(`#sets [data-set="${set}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator('#sets [aria-pressed="true"]')).toHaveCount(1);
+      const info = await page.evaluate(() => ({ n: S.items.length, first: nameOf(S.items[0]), pages: document.querySelectorAll(".page-canvas").length, sp: [Number(document.getElementById("spread").dataset.before), Number(document.getElementById("spread").dataset.after)], demo: S.items.every((i) => i.demo), allNamed: S.items.every((i) => nameOf(i) && specOf(i) && price(i)) }));
+      expect(info.n).toBe(count);
+      expect(info.first).toBe(first[lang]);
+      expect(info.pages).toBe(2 + Math.ceil(count / 4));
+      expect(info.demo).toBe(true);
+      expect(info.allNamed).toBe(true);
+      expect(info.sp[0]).toBeGreaterThan(15);
+      expect(info.sp[1], `${set} brightness spread`).toBeLessThan(info.sp[0] * 0.4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("choosing your own photos clears the sample set highlight", async ({ page }) => {
+  await page.goto(pageUrl("zh"));
+  await ready(page);
+  await page.locator("#clear").click();
+  await expect(page.locator('#sets [aria-pressed="true"]')).toHaveCount(0);
+  await page.locator('#sets [data-set="stationery"]').click();
+  await page.waitForFunction(() => S.set === "stationery" && S.items.length === 6);
+  await expect(page.locator('#sets [data-set="stationery"]')).toHaveAttribute("aria-pressed", "true");
+});
