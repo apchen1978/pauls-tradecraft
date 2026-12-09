@@ -51,7 +51,7 @@ export const selectedWorksContent = {
         description:
           "窗簾與軟裝的品牌示範頁：低飽和的窗邊畫面、日照與遮光對比，以及只留在瀏覽器的空間需求 Brief。示範／成效未驗證。",
         tags: ["品牌官網", "窗簾軟裝", "空間 Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverAlt: "MORI v2 客廳裡的深綠窗簾、白紗與單椅",
         visualTheme: "mori",
         href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
@@ -124,7 +124,7 @@ export const selectedWorksContent = {
         description:
           "A soft-furnishing brand demo: a quiet window scene, a daylight and blackout comparison, and a space brief that stays in the browser. Demo; outcomes not verified.",
         tags: ["Brand Site", "Soft Furnishing", "Space Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverAlt: "MORI v2 living room with deep green drapes, sheer curtains, and a chair",
         visualTheme: "mori",
         href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
