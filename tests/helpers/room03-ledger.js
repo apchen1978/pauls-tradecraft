@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 168240, meshes: 158 }), // Paul 2026-11-24: the oven's touch panel is real geometry, not a printed patch
+  scene: Object.freeze({ vertices: 169896, meshes: 161 }), // Paul 2026-11-24: the oven's touch panel is real geometry, not a printed patch
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 104, phone: 101 }), // +1 each: the oven panel face is its own textured mesh
+  openingDrawCalls: Object.freeze({ desktop: 105, phone: 102 }), // +1 each: the oven panel face is its own textured mesh
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 104, golden: 104, movie: 105, night: 104, dinner: 106, sunday: 105, thanksgiving: 110 }),
-    phone: Object.freeze({ daylight: 101, golden: 101, movie: 102, night: 101, dinner: 103, sunday: 102, thanksgiving: 107 }),
+    desktop: Object.freeze({ daylight: 105, golden: 105, movie: 106, night: 105, dinner: 107, sunday: 106, thanksgiving: 112 }),
+    phone: Object.freeze({ daylight: 102, golden: 102, movie: 103, night: 102, dinner: 104, sunday: 103, thanksgiving: 109 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -108,6 +108,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-11-24", change: "oven touch panel (Paul): the three glowing rectangles become an inset panel - a glass slab, a brushed chrome frame, "
       + "a recessed display well carrying a seven-segment clock, six key wells with thin amber icons (power, mode, temperature, timer, light, lock), "
       + "two indicators on their own base plates and a printed sheet at the front of the stack (+28 vertices, +1 mesh)", vertices: 168240, meshes: 158, desktopCalls: 104, phoneCalls: 101 },
+    { date: "2026-12-09", change: "sink towel (Paul): three stacked boxes become a folded waffle-weave cloth (three rounded layers, a lifted corner, a terracotta stripe) with its own matte material: +1112 vertices, +1 mesh, +1 draw call measured against clean main (168784 / 160 / 104 / 101); the older record above had already drifted from main by 544 vertices and 2 meshes", vertices: 169896, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
   ]),
 });
 
