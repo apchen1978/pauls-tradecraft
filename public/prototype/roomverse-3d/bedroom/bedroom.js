@@ -1575,7 +1575,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint reflection of the window and the room
     ctx.fillStyle = "#0c0e12"; ctx.fillRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgba(190,205,225,.20)"); g.addColorStop(.45, "rgba(190,205,225,.05)"); g.addColorStop(1, "rgba(255,230,200,.03)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(205,220,240,.10)"; ctx.fillRect(18, 14, 62, 44); ctx.fillStyle = "rgba(12,14,18,.5)"; ctx.fillRect(48, 14, 2, 44); ctx.fillRect(18, 35, 62, 2); // the window, as a ghost
+    // The window's ghost used to be a pale rectangle cut by one upright and one cross bar: four panes, which read as a Windows logo on a dark screen (Paul 2026-12-10).
+    // Now it is only soft light with no corners and no bars: a wide slanted sheen and one blurred glow, the way glass really smears a bright window.
+    const sheen = ctx.createLinearGradient(w * .05, h * .95, w * .55, h * .05); sheen.addColorStop(0, "rgba(205,220,240,0)"); sheen.addColorStop(.42, "rgba(205,220,240,.085)"); sheen.addColorStop(.62, "rgba(205,220,240,.03)"); sheen.addColorStop(1, "rgba(205,220,240,0)");
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * .26, h * .30, 2, w * .26, h * .30, w * .30); glow.addColorStop(0, "rgba(205,220,240,.10)"); glow.addColorStop(1, "rgba(205,220,240,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
   });
   const tvScreen = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tvReflect, roughness: .12, metalness: .3 });
   // A fully procedural, source-clean two-seater: soft rounded volumes, woven cover, and four tapered oak feet.
