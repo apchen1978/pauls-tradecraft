@@ -132,11 +132,11 @@ $("originClose").onclick = () => { storyHintDismissed = true; $("originHint").hi
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || travelDoor?.element?.open) return; if (immersive) { e.preventDefault(); $("immersiveExit").click(); } else if (document.querySelector(".room").classList.contains("panel-open") && !$("panelToggle").hidden) { setPanelOpen(false); $("panelToggle").focus(); } });
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(history.state, "", u); text(); };
 $("enter").onclick = async () => {
-  $("poster").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
+  $("enter").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
   try {
     const { start } = await import("./app.js?v=auto");
     room = await start({ stage: $("stage"), panel: $("panel"), lang, arriveFromRoom02: arrivedFromRoom02, onTravelChoice: () => travelDoor?.open(immersive ? $("immersiveDoor") : $("portalBtn")) });
-    $("status").hidden = true; $("panel").hidden = false; $("panelToggle").hidden = false; $("portalRow").hidden = false;
+    $("poster").hidden = true; $("status").hidden = true; $("panel").hidden = false; $("panelToggle").hidden = false; $("portalRow").hidden = false;
     $("roomToolbar").hidden = !matchMedia("(max-width: 768px)").matches;
     $("immersiveEnter").hidden = false;
     setPanelOpen(false);
@@ -146,7 +146,7 @@ $("enter").onclick = async () => {
     setTimeout(() => room?.scheduleTvWallTextures(), 1800);
   } catch (e) {
     console.error(e);
-    $("poster").hidden = false; $("status").textContent = COPY[lang].failed;
+    $("poster").hidden = false; $("enter").hidden = false; $("status").textContent = COPY[lang].failed;
   }
 };
 text();
