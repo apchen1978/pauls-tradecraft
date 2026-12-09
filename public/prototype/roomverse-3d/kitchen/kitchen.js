@@ -1366,6 +1366,126 @@ function makeLinenTexture() {
   return texture;
 }
 
+// Waffle weave for the folded sink towel: a 64 px canvas tile (no download), deterministic. Used as colour map and as a faint bump map.
+function makeWaffleTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, 64, 64);
+  const hash = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+  for (let cx = 0; cx < 8; cx++) for (let cy = 0; cy < 8; cy++) {
+    // each cell is a small raised square: a light centre, a darker pocket along its left and top edge
+    context.fillStyle = `rgba(110, 88, 62, ${0.13 + 0.05 * hash(cx * 8 + cy)})`;
+    context.fillRect(cx * 8, cy * 8, 8, 1.6);
+    context.fillRect(cx * 8, cy * 8, 1.6, 8);
+    context.fillStyle = "rgba(255, 255, 255, 0.35)";
+    context.fillRect(cx * 8 + 2.6, cy * 8 + 2.6, 4, 4);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+// A folded hand towel made of soft cloth (Paul 2026-12-09: the old one was three stacked boxes). Three layers of a rounded slab whose
+// edges are rounded like a fold, each one turned a hair and pulled a little off the one below; every vertex is nudged by a low wave
+// (so the cloth is never flat and the outline is never straight), the top layer has one corner that lifts off the pile, and a terracotta
+// stripe lies in the weave near the front edge of the top layer. Returns one indexed geometry with vertex colours and planar UVs.
+function buildFoldedTowelGeometry() {
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smooth = (edge0, edge1, value) => { const t = clamp((value - edge0) / (edge1 - edge0), 0, 1); return t * t * (3 - 2 * t); };
+  const LAYERS = [
+    { w: 0.190, d: 0.132, h: 0.0125, x: 0, z: 0, yaw: 0.10, color: 0xe6dfcf, phase: 0.0 },
+    { w: 0.184, d: 0.127, h: 0.0125, x: 0.004, z: 0.003, yaw: -0.05, color: 0xe1d9c7, phase: 1.7 },
+    { w: 0.176, d: 0.121, h: 0.0125, x: -0.003, z: -0.002, yaw: 0.15, color: 0xebe4d5, phase: 3.1 },
+  ];
+  const STRIPES = [[0.0215, 0.0125], [0.0105, 0.0075]]; // distances from the front edge of the top layer: [from, to] (m)
+  const parts = [];
+  let baseY = 0;
+  LAYERS.forEach((layer, index) => {
+    const { w, d, h } = layer;
+    const radius = h * 0.46;
+    const hw = w / 2, hd = d / 2;
+    const puff = (x, z) => 0.0012 * Math.sin(x * 41 + layer.phase) * Math.sin(z * 53 + layer.phase * 0.7)
+      + 0.0008 * Math.sin(x * 17 + z * 23 + layer.phase * 1.3)
+      + 0.0022 * (1 - (x / hw) ** 2) * (1 - (z / hd) ** 2); // the pile swells a little towards the middle
+    const wobbleX = (z) => 0.0018 * Math.sin(z * 37 + layer.phase);
+    const wobbleZ = (x) => 0.0014 * Math.sin(x * 29 + layer.phase * 0.8);
+    const lift = (x, z) => (index === LAYERS.length - 1 ? 0.0075 * smooth(0.40, 0.95, (x / hw) * 0.5 - (z / hd) * 0.5 + 0.2) * smooth(0.4, 0.9, x / hw) : 0); // one corner of the top layer rises
+    const box = new THREE.BoxGeometry(w, h, d, 20, 3, 14);
+    const position = box.attributes.position;
+    const inner = new THREE.Vector3(hw - radius, h / 2 - radius, hd - radius);
+    const v = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i);
+      // cluster the grid towards the edges, so the rounded rim has real vertices
+      v.x = hw * Math.sin((v.x / hw) * Math.PI / 2);
+      v.z = hd * Math.sin((v.z / hd) * Math.PI / 2);
+      c.set(clamp(v.x, -inner.x, inner.x), clamp(v.y, -inner.y, inner.y), clamp(v.z, -inner.z, inner.z));
+      v.sub(c);
+      if (v.lengthSq() > 1e-12) v.setLength(radius);
+      v.add(c);
+      const topFactor = clamp(v.y / (h / 2), 0, 1);
+      v.y += topFactor * (puff(v.x, v.z) + lift(v.x, v.z));
+      v.x += wobbleX(v.z);
+      v.z += wobbleZ(v.x);
+      position.setXYZ(i, v.x, v.y, v.z);
+    }
+    box.deleteAttribute("normal");
+    box.deleteAttribute("uv");
+    const welded = mergeVertices(box, 1e-5);
+    // planar weave UVs (one 64 px tile per 3.2 cm), world-ish so the cell size is the same on every layer
+    const wp = welded.attributes.position;
+    const uv = new Float32Array(wp.count * 2);
+    const colors = new Float32Array(wp.count * 3);
+    const tint = new THREE.Color(layer.color);
+    for (let i = 0; i < wp.count; i++) {
+      uv[i * 2] = (wp.getX(i) + layer.x) / 0.032;
+      uv[i * 2 + 1] = (wp.getZ(i) + layer.z) / 0.032;
+      colors.set([tint.r, tint.g, tint.b], i * 3);
+    }
+    welded.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    welded.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const placeLayer = (geometry, y) => {
+      geometry.rotateY(layer.yaw);
+      geometry.translate(layer.x, y, layer.z);
+      return geometry;
+    };
+    parts.push(placeLayer(welded, baseY + h / 2));
+    if (index === LAYERS.length - 1) {
+      // terracotta stripes lying on the weave of the top layer (same wave, 0.4 mm proud), cut short of the rounded rim
+      const stripeColor = new THREE.Color(0xb0533c);
+      for (const [from, to] of STRIPES) {
+        const ribbon = new THREE.PlaneGeometry(w - radius * 2.2, from - to, 22, 2);
+        ribbon.rotateX(-Math.PI / 2);
+        const rp = ribbon.attributes.position;
+        for (let i = 0; i < rp.count; i++) {
+          const x = rp.getX(i), z = hd - (from + to) / 2 + rp.getZ(i);
+          let y = h / 2 + puff(x, z) + 0.0004;
+          rp.setXYZ(i, x + wobbleX(z), y, z + wobbleZ(x));
+        }
+        ribbon.deleteAttribute("normal");
+        ribbon.deleteAttribute("uv");
+        const rw = mergeVertices(ribbon, 1e-5);
+        const rpos = rw.attributes.position;
+        const ruv = new Float32Array(rpos.count * 2);
+        const rcol = new Float32Array(rpos.count * 3);
+        for (let i = 0; i < rpos.count; i++) {
+          ruv[i * 2] = (rpos.getX(i) + layer.x) / 0.032; ruv[i * 2 + 1] = (rpos.getZ(i) + layer.z) / 0.032;
+          rcol.set([stripeColor.r, stripeColor.g, stripeColor.b], i * 3);
+        }
+        rw.setAttribute("uv", new THREE.BufferAttribute(ruv, 2));
+        rw.setAttribute("color", new THREE.BufferAttribute(rcol, 3));
+        parts.push(placeLayer(rw, baseY + h / 2));
+      }
+    }
+    baseY += h - 0.0013; // each layer sinks 1.3 mm into the one below: cloth presses, it does not hover
+  });
+  return mergeGeometries(parts, false);
+}
+
 function buildTableware(scene) {
   const group = new THREE.Group();
   group.name = "mood-slot-dinner-tableware";
@@ -5288,13 +5408,14 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     box(m.leafGreen, [0.080, 0.022, 0.052], [0.005, 0.027, 0.002], [0, 0.14, 0]); // the sponge sits in the dish, one corner proud
     box(m.porcelain, [0.080, 0.008, 0.052], [0.005, 0.042, 0.002], [0, 0.14, 0]); // cream scrub face on top
   });
-  buildPropGroup(scene, "sink-folded-towel", [-0.79, counterY, -1.79], ({ box, shape }) => {
-    // Three folded layers, each nudged and turned a hair, with a terracotta hem top and bottom, so it reads as folded cloth on a counter.
-    box(m.porcelain, [0.188, 0.012, 0.132], [0, 0.006, 0], [0, 0.12, 0]);
-    box(m.porcelain, [0.181, 0.012, 0.128], [0.005, 0.018, 0.004], [0, 0.07, 0]);
-    box(m.porcelain, [0.174, 0.011, 0.122], [-0.004, 0.029, -0.003], [0, 0.16, 0]);
-    box(m.mugGlaze, [0.188, 0.0135, 0.014], [0, 0.006, 0.069], [0, 0.12, 0]); // front hem
-    box(m.mugGlaze, [0.181, 0.0135, 0.012], [0.005, 0.018, -0.062], [0, 0.07, 0]); // back hem, offset like a real fold
+  // A real cloth, not stacked boxes (Paul 2026-12-09): a matte waffle-weave towel with rounded folds, a lifted corner and a terracotta stripe.
+  // It keeps its own matte material (the shared hardware batch is glossy, 0.42 roughness), so it is one extra mesh and one extra draw call.
+  const towelCloth = new THREE.MeshStandardMaterial({ name: "sink-towel-waffle", color: 0xffffff, roughness: 0.96, metalness: 0, vertexColors: true });
+  towelCloth.map = makeWaffleTexture();
+  towelCloth.bumpMap = towelCloth.map;
+  towelCloth.bumpScale = 0.7;
+  buildPropGroup(scene, "sink-folded-towel", [-0.79, counterY, -1.79], ({ shape }) => {
+    shape(buildFoldedTowelGeometry(), towelCloth);
   });
   // sits 4.5 mm lower than the counter top, so the tilted bristle tips actually rest on the stone
   buildPropGroup(scene, "sink-dish-brush", [-1.34, counterY - 0.0045, -1.735], ({ box, shape }) => {
