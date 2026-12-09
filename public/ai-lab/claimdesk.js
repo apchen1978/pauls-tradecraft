@@ -1,4 +1,4 @@
-// Chapter 19: the claim desk. Fixed example drafts, written as if an AI had produced them for a fictional product (the Haze Linen Curtain of the Four Pitches page).
+// Chapter 19: the claim desk. Fixed example drafts, written as if an AI had produced them for a virtual product (the Haze Linen Curtain of the Four Pitches page).
 // The desk does not keep state beyond the current page. It is a thinking framework, not legal advice: advertising rules and platform rules differ by place and by platform,
 // and the real answer comes from the rules that apply, the platform's terms and the company's own policy.
 export const CLAIMDESK = {
@@ -10,7 +10,7 @@ export const CLAIMDESK = {
       "哪些句子站得住？哪些要改？改成什麼才合理？",
       "資料台管的是什麼可以放進去，宣稱台管的是什麼可以說出去。說出口的人，要拿得出依據。",
     ],
-    demo: "示範／範例情境。句子與影片情境都是虛構的，沿用 Four Pitches 的虛構商品與事實欄；不代表任何真實產品。各地的廣告規定與平台規則不同，這不是法律意見，實際做法以適用的規定、平台條款與公司規範為準。",
+    demo: "示範／範例情境。句子與影片情境都是虛擬的，沿用 Four Pitches 的虛擬商品與事實欄；不代表任何真實產品。各地的廣告規定與平台規則不同，這不是法律意見，實際做法以適用的規定、平台條款與公司規範為準。",
     deskTitle: "宣稱台",
     deskLead: "先選一句 AI 的草稿，再選你的判斷，看建議怎麼改。",
     itemLabel: "選一句 AI 的草稿",
@@ -32,7 +32,7 @@ export const CLAIMDESK = {
       { id: "cert", format: "copy", text: "已通過國際防火認證。", verdict: "no", why: "事實欄沒有任何認證。AI 為了讓句子有說服力，常會順手補上認證、獎項或檢測。", fix: "拿掉。客人問起時，回「需要特定認證的話，請先告訴我們規格，確認後再回覆」。" },
       { id: "soft", format: "copy", text: "亞麻質地，光線透進來會柔和一些。", verdict: "limit", why: "這是質地帶來的感受，不是量過的數字。寫成感受可以；寫成「遮光率 80%」就不行。", fix: "保持感受的說法，並分清兩種厚度：輕薄款透光、加襯款較暗。不要補上沒有的數字。" },
       { id: "stat", format: "copy", text: "九成客戶回購。", verdict: "no", why: "數字是 AI 編的。沒有來源、期間與樣本，就不能說。", fix: "拿掉。等真的有資料，再寫「某段期間內，N 位客戶中有 M 位再次下單」，並附上來源。" },
-      { id: "fake", format: "video", text: "AI 生成一位微笑的「客戶」說：「掛上去，客廳變漂亮了。」影片標成客戶見證。", verdict: "no", why: "這是虛構的人與假的見證，會讓觀眾以為是真客戶的真實感受。", fix: "拿掉見證的說法。要見證，請真的客戶同意後拍；要示意畫面，就改成「示意畫面，AI 製作」。" },
+      { id: "fake", format: "video", text: "AI 生成一位微笑的「客戶」說：「掛上去，客廳變漂亮了。」影片標成客戶見證。", verdict: "no", why: "這是虛擬人物與假的見證，會讓觀眾以為是真客戶的真實感受。", fix: "拿掉見證的說法。要見證，請真的客戶同意後拍；要示意畫面，就改成「示意畫面，AI 製作」。" },
       { id: "scene", format: "video", text: "AI 製作的陽光客廳場景，角落標示「示意畫面，AI 製作」。", verdict: "limit", why: "標示清楚、不假裝是實拍，就可以。但窗簾的顏色與質感要貼近真品。", fix: "保留標示；用真實色票校色，並避免畫出商品沒有的功能。" },
       { id: "reply", format: "account", text: "客人在留言問：「這款可以防火嗎？」AI 自動回覆：「可以！」", verdict: "no", why: "事實欄沒有答案時，AI 傾向給一個讓人安心的答案。這樣的回覆，等於替公司承諾。", fix: "事實欄沒有的，一律回「這個我們確認後回覆你」，並交給人。把「哪些問題一定轉人工」寫成清單。" },
       { id: "post", format: "account", text: "排程貼文：「六個低彩度色，每色 200 公尺起訂。」", verdict: "ok", why: "事實欄裡有，內容一致。", fix: "照排。貼出前，仍由人看過一次。" },
@@ -96,7 +96,7 @@ export const CLAIMDESK = {
       "Which lines hold up? Which need changing? And what is a reasonable change?",
       "The data desk is about what may go in; the claim desk is about what may be said out loud. Whoever says it must be able to show the basis.",
     ],
-    demo: "Illustrative scenario. The lines and the video situations are made up, using the fictional product and fact sheet of the Four Pitches page; they stand for no real product. Advertising rules and platform rules differ by place and by platform; this is not legal advice. The real answer comes from the rules that apply, the platform's terms and company policy.",
+    demo: "Illustrative scenario. The lines and the video situations are made up, using the virtual product and fact sheet of the Four Pitches page; they stand for no real product. Advertising rules and platform rules differ by place and by platform; this is not legal advice. The real answer comes from the rules that apply, the platform's terms and company policy.",
     deskTitle: "Claim desk",
     deskLead: "Pick one of the AI's drafts, then your own verdict, and see how it would be fixed.",
     itemLabel: "Pick a draft from the AI",
