@@ -1770,3 +1770,9 @@ input {
     align-items: flex-start;
   }
 }
+
+[hidden]{display:none!important}
+.stage-line{margin:0 0 12px;font-size:15px;color:var(--ink-soft)}
+.stage-line strong{display:inline-block;background:var(--forest);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-right:6px}
+.demo-contact{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.demo-contact-note{margin:0;font-size:13px;color:var(--ink-soft)}

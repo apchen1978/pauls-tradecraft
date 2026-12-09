@@ -10,6 +10,8 @@ async function open(page, lang = "zh") {
   await page.clock.install({ time: frozen });
   await page.clock.pauseAt(frozen);
   await page.goto(`/prototype/booking-reminders/?lang=${lang}`);
+  // advanced settings are collapsed by default; tests that edit them open the panel first
+  await page.locator("#advanced").evaluate((e) => { e.open = true; });
 }
 const slots = (page) => page.evaluate(() => slotList(chosenService()).map((d) => [d.getFullYear(), d.getMonth() + 1, d.getDate(), hm(d)]));
 
@@ -178,4 +180,46 @@ test("slot list scrolls inside its own panel and keeps its place after a choice"
   await expect(page.locator('#slots [aria-pressed="true"]')).toHaveCount(1);
   expect(await box.evaluate((e) => e.scrollTop)).toBeGreaterThan(250);
   expect(await page.evaluate(() => document.activeElement && document.activeElement.dataset.slot)).toBeTruthy();
+});
+
+test("advanced settings start collapsed", async ({ page }) => {
+  await page.clock.install({ time: frozen });
+  await page.goto("/prototype/booking-reminders/");
+  await expect(page.locator("#advanced")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#buffer")).toBeHidden();
+});
+
+test("status flow: no-show and cancel free the slot, reschedule offers moves, share link and shop contact are in the text", async ({ page }) => {
+  await open(page);
+  await page.locator("#shop-contact").fill("示範：LINE @demo-shop");
+  const before = await slots(page);
+  await page.locator('#slots [data-slot]').first().click();
+  await page.locator("#client").fill("示範客戶 Z");
+  await page.locator("#add-booking").click();
+  const article = page.locator("#booking-list article").filter({ hasText: "示範客戶 Z" });
+  const afterAdd = await slots(page);
+  expect(afterAdd.length).toBeLessThan(before.length);
+  await article.getByLabel(/狀態/).selectOption("noshow");
+  expect(await slots(page)).toEqual(before);
+  const text = await article.locator(".reminder p").first().textContent();
+  expect(text).toContain("示範：LINE @demo-shop");
+  // body, up to three open slots, then the shop contact line
+  expect(text.split("\n").length).toBeLessThanOrEqual(5);
+  expect(await article.locator('a.linkbtn').first().getAttribute("href")).toMatch(/^https:\/\/line\.me\/R\/share\?text=/);
+  await expect(article.locator(".rbtns button").first()).toBeVisible();
+  await article.getByLabel(/狀態/).selectOption("cancelled");
+  expect(await slots(page)).toEqual(before);
+  await article.getByLabel(/狀態/).selectOption("reschedule");
+  await article.locator(".rbtns button").first().click();
+  await expect(article.getByLabel(/狀態/)).toHaveValue("confirmed");
+});
+
+test("print shows one list only, on a white page, and counts are labelled", async ({ page }) => {
+  await open(page);
+  await page.emulateMedia({ media: "print" });
+  expect(await page.locator("#ledger").isVisible()).toBe(false);
+  expect(await page.locator(".print-only article").count()).toBe(await page.locator("#booking-list article").count());
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(255, 255, 255)");
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.locator("#count")).toContainText("示範");
 });

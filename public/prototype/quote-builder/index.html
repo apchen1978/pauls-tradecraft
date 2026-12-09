@@ -15,50 +15,328 @@
     .panel{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 12px 35px #51483d0b}.panel h2{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;margin:0 0 17px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:5px;min-width:0}.field.wide{grid-column:1/-1}.field label,.row label{font-size:13px;font-weight:700}.field input,.field select,.field textarea,.row input{width:100%;min-width:0;min-height:44px;border:1px solid #bfc8bf;border-radius:8px;background:#fff;padding:9px 10px}.field textarea{min-height:95px;resize:vertical}.section-label{font-size:14px;font-weight:700;margin:24px 0 9px}.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,1fr) 44px;gap:7px;align-items:end;margin-bottom:8px}.row button{height:44px;border:1px solid var(--line);border-radius:8px;background:#fff}.hint{font-size:12px;color:var(--bad);min-height:1.2em;margin:1px 0 8px}.add{min-height:44px;border:1px dashed var(--ink);border-radius:8px;background:transparent;padding:8px 13px}.discount{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.primary{min-height:44px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:9px;padding:9px 16px}.secondary{font-size:14px}
     .quote{background:#fff;border:1px solid #d7d2c8;padding:34px;box-shadow:0 18px 48px #362d1a16;min-width:0}.quote-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:18px}.quote h2{font-family:Georgia,"Noto Serif TC",serif;font-size:30px;margin:0}.quote .mark{font-size:11px;letter-spacing:.12em;color:var(--muted)}.quote-meta{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0;font-size:14px}.quote-meta strong{display:block}.quote table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.quote th,.quote td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:right;overflow-wrap:anywhere}.quote th:first-child,.quote td:first-child{text-align:left;width:29%}.quote th:nth-child(2){width:13%}.quote th:nth-child(3){width:10%}.quote th:nth-child(4),.quote th:nth-child(5){width:24%}.quote td:nth-child(n+3){white-space:nowrap}.quote-summary{margin:18px 0 0 auto;max-width:310px}.quote-summary div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.quote-summary .total{font-size:20px;font-weight:750;border-top:2px solid var(--ink);margin-top:7px;padding-top:10px}.quote-notes{border-top:1px solid var(--line);padding-top:14px;margin-top:24px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.sample{font-size:11px;color:var(--muted);margin:0}
     .follow{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.follow article{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:18px}.follow h3{margin:0 0 8px;font-size:16px}.follow p{white-space:pre-wrap;overflow-wrap:anywhere}.footer{margin-top:28px;color:var(--muted);font-size:13px}#status{min-height:1.5em;font-size:13px;color:var(--muted)}
+
+    [hidden]{display:none!important}
+    .stage{margin-top:12px!important;font-size:15px!important;color:var(--ink)!important}.stage strong{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-right:6px}
+    .section-label.first{margin-top:0}.check{margin:14px 0 0;font-size:13px}.check input{width:auto;min-height:0;margin-right:6px}
+    .quote-id{text-align:right}.quote-issuer{margin-top:16px;font-size:14px;display:grid;gap:2px}.quote-issuer span{color:var(--muted);font-size:13px}
+    .quote-summary .sub{font-size:14px;color:var(--muted);padding:2px 0}.quote-notes p{margin:0 0 6px}
+    .demo-contact{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mini{font-size:12px;color:var(--muted);margin:0}
     @media(max-width:850px){.grid,.follow,.hero{grid-template-columns:1fr}}@media(max-width:520px){.shell{padding:16px 14px 40px}.panel{padding:16px}.row{grid-template-columns:repeat(2,minmax(0,1fr)) 44px;padding:11px 0;border-top:1px solid var(--line)}.row .item-name{grid-column:1/-1}.row .price{grid-column:1/3}.row button{grid-column:3;grid-row:2}.quote{padding:20px}.quote-head{display:block}.quote-meta{grid-template-columns:1fr}.quote table{font-size:12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-    @media print{@page{size:A4;margin:14mm}body{background:#fff}.shell{max-width:none;padding:0}.top,.hero,.templates,.editor,.follow,.footer,#status{display:none!important}.grid{display:block}.preview.panel{padding:0;border:0;box-shadow:none}.preview>h2,.actions{display:none!important}.quote{padding:0;border:0;box-shadow:none;break-inside:avoid;color:#000}.quote table,.quote-summary,.quote-notes{break-inside:avoid}}
+    @media print{@page{size:A4;margin:14mm}html,body{background:#fff!important}.shell{max-width:none;padding:0}.top,.hero,.templates,.editor,.follow,.footer,#status,.demo-contact{display:none!important}.grid{display:block}.preview.panel{padding:0;border:0;box-shadow:none}.preview>h2,.actions{display:none!important}.quote{padding:0;border:0;box-shadow:none;break-inside:avoid;color:#000}.quote table,.quote-summary,.quote-notes{break-inside:avoid}}
   </style>
 </head>
 <body>
 <main class="shell">
   <nav class="top"><a class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
-  <header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">小生意報價單產生器</h1><p data-i="intro">填項目與數量，立刻得到一張可列印的報價單，和兩則溫和的跟進訊息。</p></div><img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:850px) 94vw, 420px" width="800" height="450" alt=""></header>
-  <div class="templates" role="group" aria-label="Examples"><button class="template" type="button" data-template="paint" aria-pressed="true" data-i="paint">修繕粉刷</button><button class="template" type="button" data-template="flowers" aria-pressed="false" data-i="flowers">花藝佈置</button><button class="template" type="button" data-template="design" aria-pressed="false" data-i="design">AI／設計接案</button><button class="template" type="button" data-template="blank" aria-pressed="false" data-i="blank">清空自己填</button></div>
+  <header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">小生意報價單產生器</h1><p data-i="intro">填項目與數量，立刻得到一張可列印、可存成圖片的報價單，和兩則溫和的跟進訊息。</p><p class="stage"><strong data-i="stage">第 3 步 · 客人來談</strong> <span data-i="stageNote">客人問完價，你要有一張清楚的報價單，並在對的時間跟進。</span></p></div><img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:850px) 94vw, 420px" width="800" height="450" alt=""></header>
+  <div class="templates" role="group" aria-label="Examples"><button class="template" type="button" data-template="paint" aria-pressed="true" data-i="paint">修繕粉刷</button><button class="template" type="button" data-template="flowers" aria-pressed="false" data-i="flowers">花藝佈置</button><button class="template" type="button" data-template="design" aria-pressed="false" data-i="design">AI／設計接案</button><button class="template" type="button" data-template="curtain" aria-pressed="false" data-i="curtain">窗簾／軟裝</button><button class="template" type="button" data-template="blank" aria-pressed="false" data-i="blank">清空自己填</button></div>
   <div class="grid">
     <section class="panel editor" aria-labelledby="edit-title"><h2 id="edit-title" data-i="edit">填你的報價</h2>
-      <div class="fields"><div class="field"><label for="client" data-i="client">客戶名稱</label><input id="client" maxlength="80"></div><div class="field"><label for="project" data-i="project">案名</label><input id="project" maxlength="100"></div><div class="field"><label for="days" data-i="days">有效天數</label><input id="days" type="number" min="1" max="365" step="1" value="14"></div><div class="field"><label for="currency" data-i="currency">貨幣（只改顯示）</label><select id="currency"><option>NT$</option><option>US$</option><option>RM</option><option>S$</option></select></div></div>
+      <p class="section-label first" data-i="issuerTitle">報價方（你的店）</p>
+      <div class="fields"><div class="field"><label for="issuer" data-i="issuer">店名／工作室名稱</label><input id="issuer" maxlength="60"></div><div class="field"><label for="taxid" data-i="taxid">統一編號（選填）</label><input id="taxid" maxlength="12" inputmode="numeric"></div><div class="field"><label for="phone" data-i="phone">電話</label><input id="phone" maxlength="30" inputmode="tel"></div><div class="field"><label for="line" data-i="line">LINE ID</label><input id="line" maxlength="40"></div></div>
+      <p class="section-label" data-i="quoteTitleSec">這張報價單</p>
+      <div class="fields"><div class="field"><label for="client" data-i="client">客戶名稱</label><input id="client" maxlength="80"></div><div class="field"><label for="project" data-i="project">案名</label><input id="project" maxlength="100"></div><div class="field"><label for="qno" data-i="qno">報價單號（可自行修改）</label><input id="qno" maxlength="30"></div><div class="field"><label for="days" data-i="days">有效天數</label><input id="days" type="number" min="1" max="365" step="1" value="14"></div><div class="field"><label for="currency" data-i="currency">貨幣（只改顯示）</label><select id="currency"><option>NT$</option><option>US$</option><option>RM</option><option>S$</option></select></div></div>
       <p class="section-label" data-i="items">品項與示範數字</p><div id="rows"></div><button class="add" id="add" type="button" data-i="add">＋ 增加品項</button>
       <div class="discount"><div class="field"><label for="discount-type" data-i="discountType">折扣方式</label><select id="discount-type"><option value="percent" data-i="percent">百分比</option><option value="fixed" data-i="fixed">固定金額</option></select></div><div class="field"><label for="discount" data-i="discount">折扣</label><input id="discount" type="number" min="0" step="any" value="0"></div></div>
-      <div class="fields"><div class="field"><label for="tax" data-i="taxRate">示範稅率</label><select id="tax"><option value="0">0%</option><option value="5">5%</option></select></div><div class="field wide"><label for="notes" data-i="notes">備註</label><textarea id="notes" maxlength="600"></textarea></div></div>
+      <div class="fields"><div class="field"><label for="tax" data-i="taxRate">營業稅</label><select id="tax"><option value="0" data-i="tax0">不另計稅</option><option value="5" data-i="tax5">另加 5%</option></select></div><div class="field"><label for="deposit" data-i="deposit">訂金比例（%，0 = 不收訂金）</label><input id="deposit" type="number" min="0" max="100" step="1" value="0"></div><div class="field wide"><label for="payment" data-i="payment">付款條件</label><input id="payment" maxlength="120"></div><div class="field wide"><label for="delivery" data-i="delivery">交期</label><input id="delivery" maxlength="120"></div><div class="field wide"><label for="notes" data-i="notes">備註</label><textarea id="notes" maxlength="600"></textarea></div></div>
+      <p class="check"><label><input type="checkbox" id="show-sample" checked> <span data-i="showSample">在報價單上顯示「範例資料 · 示範數字」標記</span></label></p>
       <p class="hint" id="warning" role="status"></p>
     </section>
-    <section class="panel preview" aria-labelledby="preview-title"><h2 id="preview-title" data-i="preview">報價單預覽</h2><div class="quote" id="quote"><div class="quote-head"><div><p class="mark" data-i="sample">範例資料 · 示範數字</p><h2 data-i="quoteTitle">報價單</h2></div><div class="mark" id="quote-date"></div></div><div class="quote-meta"><div><strong data-i="to">客戶</strong><span id="out-client"></span></div><div><strong data-i="for">案名</strong><span id="out-project"></span></div></div><table><thead><tr><th data-i="item">品項</th><th data-i="unit">單位</th><th data-i="qty">數量</th><th data-i="price">單價</th><th data-i="amount">金額</th></tr></thead><tbody id="out-rows"></tbody></table><div class="quote-summary"><div><span data-i="subtotal">小計</span><span id="out-subtotal"></span></div><div><span data-i="discount">折扣</span><span id="out-discount"></span></div><div><span data-i="tax">稅</span><span id="out-tax"></span></div><div class="total"><span data-i="total">合計</span><span id="out-total"></span></div></div><div class="quote-notes"><strong data-i="valid">有效期限</strong> <span id="out-valid"></span><br><strong data-i="notes">備註</strong><br><span id="out-notes"></span></div></div><div class="actions"><button class="primary" id="print" type="button" data-i="print">列印／存成 PDF</button><button class="secondary" id="copy-quote" type="button" data-i="copyQuote">複製為純文字</button></div></section>
+    <section class="panel preview" aria-labelledby="preview-title"><h2 id="preview-title" data-i="preview">報價單預覽</h2><div class="quote" id="quote"><div class="quote-head"><div><p class="mark" id="out-sample" data-i="sample">範例資料 · 示範數字</p><h2 data-i="quoteTitle">報價單</h2></div><div class="quote-id"><div class="mark" id="out-no"></div><div class="mark" id="quote-date"></div></div></div><div class="quote-issuer" id="out-issuer-box"><strong id="out-issuer"></strong><span id="out-issuer-meta"></span></div><div class="quote-meta"><div><strong data-i="to">客戶</strong><span id="out-client"></span></div><div><strong data-i="for">案名</strong><span id="out-project"></span></div></div><table><thead><tr><th data-i="item">品項</th><th data-i="unit">單位</th><th data-i="qty">數量</th><th data-i="price">單價</th><th data-i="amount">金額</th></tr></thead><tbody id="out-rows"></tbody></table><div class="quote-summary"><div><span data-i="subtotal">小計</span><span id="out-subtotal"></span></div><div id="row-discount"><span data-i="discount">折扣</span><span id="out-discount"></span></div><div id="row-tax"><span data-i="tax">稅</span><span id="out-tax"></span></div><div class="total"><span data-i="total">合計</span><span id="out-total"></span></div><div id="row-deposit" class="sub"><span data-i="depositAmt">訂金</span><span id="out-deposit"></span></div><div id="row-balance" class="sub"><span data-i="balance">尾款</span><span id="out-balance"></span></div></div><div class="quote-notes"><p id="line-valid"><strong data-i="valid">有效期限</strong> <span id="out-valid"></span></p><p id="line-pay"><strong data-i="payment">付款條件</strong> <span id="out-pay"></span></p><p id="line-delivery"><strong data-i="delivery">交期</strong> <span id="out-delivery"></span></p><p id="line-notes"><strong data-i="notes">備註</strong><br><span id="out-notes"></span></p></div></div><div class="actions"><button class="primary" id="print" type="button" data-i="print">列印／存成 PDF</button><button class="secondary" id="download-png" type="button" data-i="downloadPng">下載成圖片</button><button class="secondary" id="copy-quote" type="button" data-i="copyQuote">複製為純文字</button></div></section>
   </div>
   <section class="follow" aria-label="Follow-up drafts"><article><h3 data-i="today">送出報價當天</h3><p id="follow-today"></p><button class="secondary" type="button" data-copy="today" data-i="copy">複製跟進訊息</button></article><article><h3 data-i="later">三天後的溫和提醒</h3><p id="follow-later"></p><button class="secondary" type="button" data-copy="later" data-i="copy">複製跟進訊息</button></article></section>
-  <p id="status" role="status" aria-live="polite"></p><footer class="footer" data-i="footer">示範用範例數字，不代表市場行情或建議定價。沒有資料送出；所有計算都在你的瀏覽器內。先扣折扣，再計稅，最後四捨五入至整數。貨幣切換只改符號，不換匯。這份報價單是範本，非法律文件。示範／成效未驗證。</footer>
+  <div class="demo-contact"><button class="secondary" id="contact-demo" type="button" data-i="contactBtn">加 LINE 聯絡我們</button><p class="mini" id="contact-note" role="status" data-i="contactNote" hidden>示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。</p></div>
+  <p id="status" role="status" aria-live="polite"></p><footer class="footer" data-i="footer">示範用範例數字，不代表市場行情或建議定價。沒有資料送出；所有計算與圖片都在你的瀏覽器內完成。每列金額四捨五入至整數後加總；先扣折扣，再計稅。貨幣切換只改符號，不換匯。這份報價單是範本，非法律文件。示範／成效未驗證。</footer>
 </main>
+
 <script>
-const copy={
- zh:{home:"← 回到作品集",title:"小生意報價單產生器",intro:"填項目與數量，立刻得到一張可列印的報價單，和兩則溫和的跟進訊息。",paint:"修繕粉刷",flowers:"花藝佈置",design:"AI／設計接案",blank:"清空自己填",edit:"填你的報價",client:"客戶名稱",project:"案名",days:"有效天數",currency:"貨幣（只改顯示）",items:"品項與示範數字",add:"＋ 增加品項",discountType:"折扣方式",taxRate:"示範稅率",percent:"百分比",fixed:"固定金額",discount:"折扣",tax:"稅",notes:"備註",preview:"報價單預覽",sample:"範例資料 · 示範數字",quoteTitle:"報價單",to:"客戶",for:"案名",item:"品項",unit:"單位",qty:"數量",price:"單價",amount:"金額",subtotal:"小計",total:"合計",valid:"有效期限",print:"列印／存成 PDF",copyQuote:"複製為純文字",today:"送出報價當天",later:"三天後的溫和提醒",copy:"複製跟進訊息",footer:"示範用範例數字，不代表市場行情或建議定價。沒有資料送出；所有計算都在你的瀏覽器內。先扣折扣，再計稅，最後四捨五入至整數。貨幣切換只改符號，不換匯。這份報價單是範本，非法律文件。示範／成效未驗證。",invalid:"有品項的數量或單價未填妥，該列暫不計入。",cap:"折扣已限制在小計以內。",empty:"請自行填寫",removed:"刪除品項",copied:"已複製。",copyFail:"無法自動複製，請選取文字後複製。"},
- en:{home:"← Back to portfolio",title:"Small-Business Quote Builder",intro:"Add items and quantities to make a printable quote and two gentle follow-up drafts.",paint:"Painting & repairs",flowers:"Floral styling",design:"AI / design work",blank:"Start with a blank quote",edit:"Build your quote",client:"Client name",project:"Project",days:"Valid for (days)",currency:"Currency (display only)",items:"Items and sample figures",add:"+ Add item",discountType:"Discount type",taxRate:"Sample tax rate",percent:"Percent",fixed:"Fixed amount",discount:"Discount",tax:"Tax",notes:"Notes",preview:"Quote preview",sample:"Sample data · illustrative figures",quoteTitle:"Quotation",to:"Client",for:"Project",item:"Item",unit:"Unit",qty:"Qty",price:"Unit price",amount:"Amount",subtotal:"Subtotal",total:"Total",valid:"Valid through",print:"Print / save as PDF",copyQuote:"Copy as plain text",today:"When sending the quote",later:"A gentle note three days later",copy:"Copy follow-up",footer:"Illustrative figures only; not market rates or suggested prices. Nothing is sent anywhere; calculations run in your browser. Discount is deducted before tax, then the total is rounded to a whole unit. Currency changes the symbol only; there is no conversion. This is a template, not a legal document. Demo / outcomes unverified.",invalid:"An item has an empty or invalid quantity or price; that row is excluded.",cap:"Discount is capped at the subtotal.",empty:"Add your details",removed:"Remove item",copied:"Copied.",copyFail:"Automatic copy failed; please select and copy the text."}
+const copy = {
+  zh: {
+    home: "← 回到作品集", title: "小生意報價單產生器",
+    intro: "填項目與數量，立刻得到一張可列印、可存成圖片的報價單，和兩則溫和的跟進訊息。",
+    stage: "第 3 步 · 客人來談", stageNote: "客人問完價，你要有一張清楚的報價單，並在對的時間跟進。",
+    paint: "修繕粉刷", flowers: "花藝佈置", design: "AI／設計接案", curtain: "窗簾／軟裝", blank: "清空自己填",
+    edit: "填你的報價", issuerTitle: "報價方（你的店）", issuer: "店名／工作室名稱", taxid: "統一編號（選填）", phone: "電話", line: "LINE ID",
+    quoteTitleSec: "這張報價單", client: "客戶名稱", project: "案名", qno: "報價單號（可自行修改）", days: "有效天數", currency: "貨幣（只改顯示）",
+    items: "品項與示範數字", add: "＋ 增加品項", discountType: "折扣方式", percent: "百分比", fixed: "固定金額", discount: "折扣",
+    taxRate: "營業稅", tax0: "不另計稅", tax5: "另加 5%", deposit: "訂金比例（%，0 = 不收訂金）", payment: "付款條件", delivery: "交期", notes: "備註",
+    showSample: "在報價單上顯示「範例資料 · 示範數字」標記",
+    tax: "營業稅", preview: "報價單預覽", sample: "範例資料 · 示範數字", quoteTitle: "報價單", to: "客戶", for: "案名",
+    item: "品項", unit: "單位", qty: "數量", price: "單價", amount: "金額", subtotal: "小計", total: "合計", depositAmt: "訂金", balance: "尾款", valid: "有效期限",
+    no: "單號", phoneL: "電話", lineL: "LINE", taxidL: "統編",
+    print: "列印／存成 PDF", downloadPng: "下載成圖片", copyQuote: "複製為純文字",
+    today: "送出報價當天", later: "三天後的溫和提醒", copy: "複製跟進訊息",
+    footer: "示範用範例數字，不代表市場行情或建議定價。沒有資料送出；所有計算與圖片都在你的瀏覽器內完成。每列金額四捨五入至整數後加總；先扣折扣，再計稅。貨幣切換只改符號，不換匯。這份報價單是範本，非法律文件。示範／成效未驗證。",
+    invalid: "有品項的數量或單價未填妥，該列暫不計入。", cap: "折扣已限制在小計以內。", empty: "請自行填寫",
+    removed: "刪除品項", copied: "已複製。", copyFail: "無法自動複製，請選取文字後複製。", pngFail: "圖片產生失敗，請改用列印／存成 PDF。", pngOk: "已下載報價單圖片。",
+    contactBtn: "加 LINE 聯絡我們", contactNote: "示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。",
+  },
+  en: {
+    home: "← Back to portfolio", title: "Small-Business Quote Builder",
+    intro: "Add items and quantities to get a printable quote you can also save as an image, plus two gentle follow-up drafts.",
+    stage: "Step 3 · The customer wants to talk price", stageNote: "Once a customer asks for a price, you need a clear quote and a well-timed follow-up.",
+    paint: "Painting & repairs", flowers: "Floral styling", design: "AI / design work", curtain: "Curtains & soft furnishings", blank: "Start with a blank quote",
+    edit: "Build your quote", issuerTitle: "Issued by (your shop)", issuer: "Shop / studio name", taxid: "Tax ID (optional)", phone: "Phone", line: "LINE ID",
+    quoteTitleSec: "This quote", client: "Client name", project: "Project", qno: "Quote number (editable)", days: "Valid for (days)", currency: "Currency (display only)",
+    items: "Items and sample figures", add: "+ Add item", discountType: "Discount type", percent: "Percent", fixed: "Fixed amount", discount: "Discount",
+    taxRate: "Sales tax", tax0: "No tax added", tax5: "Add 5%", deposit: "Deposit (%, 0 = none)", payment: "Payment terms", delivery: "Lead time", notes: "Notes",
+    showSample: "Show the “Sample data · illustrative figures” mark on the quote",
+    tax: "Tax", preview: "Quote preview", sample: "Sample data · illustrative figures", quoteTitle: "Quotation", to: "Client", for: "Project",
+    item: "Item", unit: "Unit", qty: "Qty", price: "Unit price", amount: "Amount", subtotal: "Subtotal", total: "Total", depositAmt: "Deposit", balance: "Balance", valid: "Valid through",
+    no: "No.", phoneL: "Phone", lineL: "LINE", taxidL: "Tax ID",
+    print: "Print / save as PDF", downloadPng: "Download as image", copyQuote: "Copy as plain text",
+    today: "When sending the quote", later: "A gentle note three days later", copy: "Copy follow-up",
+    footer: "Illustrative figures only; not market rates or suggested prices. Nothing is sent anywhere; calculations and images are made in your browser. Each line is rounded to a whole unit before adding up; the discount comes off first, then tax. Currency changes the symbol only; there is no conversion. This is a template, not a legal document. Demo / outcomes unverified.",
+    invalid: "An item has an empty or invalid quantity or price; that row is excluded.", cap: "Discount is capped at the subtotal.", empty: "Add your details",
+    removed: "Remove item", copied: "Copied.", copyFail: "Automatic copy failed; please select and copy the text.", pngFail: "Could not make the image; please use Print / save as PDF.", pngOk: "Quote image downloaded.",
+    contactBtn: "Add us on LINE", contactNote: "Demo: this is where your LINE Official Account or smart assistant would connect. The button sends nothing.",
+  },
 };
-const templates={
- paint:{client:["範例客戶","Sample client"],project:["室內牆面整理","Interior wall refresh"],notes:["範例：施工範圍與顏色以雙方確認為準。","Sample: confirm the scope and colors together."],rows:[[["牆面準備","Wall preparation"],["項","job"],1,1200],[["底漆","Primer"],["桶","tin"],2,350],[["面漆施工","Finish coat"],["平方公尺","m²"],20,80],[["收尾清潔","Final cleanup"],["項","job"],1,500]],tone:["施工範圍","the work scope"]},
- flowers:{client:["範例客戶","Sample client"],project:["小型活動花藝","Small event florals"],notes:["範例：花材與配色可依現場條件調整，定案前再確認。","Sample: confirm flowers and colors together before finalizing."],rows:[[["桌花","Table arrangement"],["組","set"],3,1200],[["迎賓花束","Welcome bouquet"],["束","bouquet"],2,800],[["現場佈置","On-site styling"],["次","visit"],1,1500],[["撤場整理","Pack-down"],["次","visit"],1,350]],tone:["花材與佈置方向","the flowers and styling"]},
- design:{client:["範例客戶","Sample client"],project:["品牌視覺與 AI 素材","Brand visuals and AI assets"],notes:["範例：交付內容、修改輪次與使用範圍以雙方確認為準。","Sample: confirm deliverables, revision rounds and usage scope together."],rows:[[["需求整理","Brief and scope"],["項","phase"],1,1200],[["視覺提案","Visual concepts"],["組","set"],2,1500],[["AI 素材整理","AI asset curation"],["批","batch"],1,800],[["交付檔案","Final files"],["套","set"],1,350]],tone:["交付範圍與修改方式","the deliverables and revisions"]}
+const templates = {
+  paint: {
+    client: ["範例客戶", "Sample client"], project: ["室內牆面整理", "Interior wall refresh"], issuer: ["範例工作室", "Sample Studio"],
+    notes: ["範例：施工範圍與顏色以雙方確認為準。", "Sample: confirm the scope and colors together."],
+    payment: ["範例：完工驗收後付清尾款", "Sample: balance due after the final walk-through"],
+    delivery: ["範例：確認訂金後 7 個工作天內施工", "Sample: work starts within 7 working days of the deposit"], deposit: 30,
+    rows: [[["牆面準備", "Wall preparation"], ["項", "job"], 1, 1200], [["底漆", "Primer"], ["桶", "tin"], 2, 350], [["面漆施工", "Finish coat"], ["平方公尺", "m²"], 20, 80], [["收尾清潔", "Final cleanup"], ["項", "job"], 1, 500]],
+    tone: ["施工範圍", "the work scope"],
+  },
+  flowers: {
+    client: ["範例客戶", "Sample client"], project: ["小型活動花藝", "Small event florals"], issuer: ["範例花藝工作室", "Sample Floral Studio"],
+    notes: ["範例：花材與配色可依現場條件調整，定案前再確認。", "Sample: confirm flowers and colors together before finalizing."],
+    payment: ["範例：活動前三天付清尾款", "Sample: balance due three days before the event"],
+    delivery: ["範例：活動當天提前 2 小時進場佈置", "Sample: set-up starts 2 hours before the event"], deposit: 50,
+    rows: [[["桌花", "Table arrangement"], ["組", "set"], 3, 1200], [["迎賓花束", "Welcome bouquet"], ["束", "bouquet"], 2, 800], [["現場佈置", "On-site styling"], ["次", "visit"], 1, 1500], [["撤場整理", "Pack-down"], ["次", "visit"], 1, 350]],
+    tone: ["花材與佈置方向", "the flowers and styling"],
+  },
+  design: {
+    client: ["範例客戶", "Sample client"], project: ["品牌視覺與 AI 素材", "Brand visuals and AI assets"], issuer: ["範例設計工作室", "Sample Design Studio"],
+    notes: ["範例：交付內容、修改輪次與使用範圍以雙方確認為準。", "Sample: confirm deliverables, revision rounds and usage scope together."],
+    payment: ["範例：交付檔案前付清尾款", "Sample: balance due before the final files are released"],
+    delivery: ["範例：確認需求後 10 個工作天交付第一版", "Sample: first draft within 10 working days of the brief"], deposit: 30,
+    rows: [[["需求整理", "Brief and scope"], ["項", "phase"], 1, 1200], [["視覺提案", "Visual concepts"], ["組", "set"], 2, 1500], [["AI 素材整理", "AI asset curation"], ["批", "batch"], 1, 800], [["交付檔案", "Final files"], ["套", "set"], 1, 350]],
+    tone: ["交付範圍與修改方式", "the deliverables and revisions"],
+  },
+  curtain: {
+    client: ["範例客戶", "Sample client"], project: ["客廳與主臥窗簾", "Living room and bedroom curtains"], issuer: ["範例窗簾軟裝", "Sample Curtain Studio"],
+    notes: ["範例：尺寸以現場丈量為準，訂製品下單後不退換。", "Sample: sizes are confirmed on site; made-to-order items cannot be returned once ordered."],
+    payment: ["範例：下單付訂金，安裝完成當天付清尾款", "Sample: deposit when ordering, balance on installation day"],
+    delivery: ["範例：確認訂金後約 14–21 個工作天製作，完成後預約安裝", "Sample: about 14–21 working days to make after the deposit; installation is booked once ready"], deposit: 30,
+    rows: [[["現場丈量", "On-site measuring"], ["項", "visit"], 1, 500], [["遮光窗簾（含布料與車工）", "Blackout curtain (fabric and sewing)"], ["窗", "window"], 2, 6800], [["透光白紗", "Sheer curtain"], ["窗", "window"], 2, 2200], [["軌道與安裝", "Track and installation"], ["窗", "window"], 2, 1500], [["舊窗簾拆除", "Old curtain removal"], ["項", "job"], 1, 600]],
+    tone: ["布料與安裝方式", "the fabric and installation"],
+  },
 };
-let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh",active="paint",rows=[];
-const $=id=>document.getElementById(id), pick=v=>v?.[lang==="zh"?0:1]||"", num=v=>{if(v===""||v==null)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null};
-const fmt=n=>$("currency").value+Math.round(n).toLocaleString(lang==="zh"?"zh-TW":"en-US");
-function row(data=["","",1,0]){const el=document.createElement("div");el.className="row";const values=[data[0],data[1],data[2],data[3]];for(let i=0;i<4;i++){const box=document.createElement("div");box.className=i===0?"item-name":i===3?"price":"";const label=document.createElement("label");label.textContent=copy[lang][["item","unit","qty","price"][i]];const input=document.createElement("input");input.value=values[i];input.dataset.field=["name","unit","qty","price"][i];input.id="row-"+crypto.randomUUID();label.htmlFor=input.id;if(i>=2){input.type="number";input.min="0";input.step="any";input.inputMode="decimal"}else input.maxLength=100;box.append(label,input);el.append(box)}const del=document.createElement("button");del.type="button";del.textContent="×";del.setAttribute("aria-label",copy[lang].removed);del.addEventListener("click",()=>{el.remove();render()});el.append(del);$("rows").append(el)}
-function setTemplate(key){active=key;const t=templates[key];$("client").value=t?pick(t.client):"";$("project").value=t?pick(t.project):"";$("notes").value=t?pick(t.notes):"";$("days").value=14;$("discount").value=0;$("discount-type").value="percent";$("tax").value="0";$("rows").replaceChildren();(t?t.rows.map(r=>[pick(r[0]),pick(r[1]),r[2],r[3]]):[["","",1,0]]).forEach(row);document.querySelectorAll("[data-template]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.template===key)));render()}
-function setLang(next){const previous=lang;lang=next;document.documentElement.lang=lang==="zh"?"zh-Hant":"en";history.replaceState(null,"",location.pathname+"?lang="+lang);document.querySelectorAll("[data-i]").forEach(el=>{if(copy[lang][el.dataset.i])el.textContent=copy[lang][el.dataset.i]});document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));$("home").href="/?lang="+lang;document.title=copy[lang].title+" · Paul's Tradecraft";if(active!=="blank"){const t=templates[active];if($("client").value===t.client[previous==="zh"?0:1])$("client").value=pick(t.client);if($("project").value===t.project[previous==="zh"?0:1])$("project").value=pick(t.project);if($("notes").value===t.notes[previous==="zh"?0:1])$("notes").value=pick(t.notes);[...$("rows").children].forEach((el,i)=>{const source=t.rows[i];if(!source)return;for(const [f,j] of [["name",0],["unit",1]]){const input=el.querySelector('[data-field="'+f+'"]');if(input.value===source[j][previous==="zh"?0:1])input.value=pick(source[j])}})}document.querySelectorAll(".row").forEach(el=>{el.querySelectorAll("label").forEach((label,i)=>label.textContent=copy[lang][["item","unit","qty","price"][i]]);el.querySelector("button").setAttribute("aria-label",copy[lang].removed)});render()}
-function calculate(){let subtotal=0,invalid=false;const lines=[];document.querySelectorAll(".row").forEach(el=>{const get=f=>el.querySelector('[data-field="'+f+'"]').value;const name=get("name").trim(),unit=get("unit").trim(),qty=num(get("qty")),price=num(get("price"));const valid=qty!==null&&price!==null&&name!=="";for(const f of ["qty","price"])el.querySelector('[data-field="'+f+'"]').setAttribute("aria-invalid",String(!valid));if(!valid){invalid=true;return}const amount=qty*price;if(!Number.isFinite(amount)){invalid=true;return}subtotal+=amount;lines.push({name,unit,qty,price,amount})});subtotal=Number.isFinite(subtotal)?subtotal:0;const raw=num($("discount").value)??0;let discount=$("discount-type").value==="percent"?subtotal*Math.min(raw,100)/100:raw;const capped=raw>0&&($("discount-type").value==="percent"?raw>100:discount>subtotal);discount=Math.min(discount,subtotal);const taxable=subtotal-discount;const tax=taxable*Number($("tax").value)/100;return{lines,subtotal,discount,tax,total:taxable+tax,invalid,capped}}
-function follow(){const client=$("client").value.trim()||copy[lang].empty,project=$("project").value.trim()||copy[lang].quoteTitle,tone=templates[active]?.tone?.[lang==="zh"?0:1]||(lang==="zh"?"內容":"scope");if(lang==="zh")return{today:`${client}您好，附上「${project}」的報價單，方便時請看看${tone}是否符合您的想法；如有需要調整的地方，回覆我即可。謝謝！`,later:`${client}您好，想溫和確認一下「${project}」的報價單是否已收到。若對${tone}有疑問或想調整，方便時告訴我，我再整理給您。謝謝！`};return{today:`Hello ${client}, here's the quote for ${project}. When convenient, please let me know whether ${tone} looks right. I'm happy to adjust anything you'd like to discuss. Thank you!`,later:`Hello ${client}, just checking that the quote for ${project} reached you. If you'd like to discuss ${tone} or make a change, reply whenever convenient. Thank you!`}}
-function render(){const c=calculate(),t=copy[lang];$("warning").textContent=[c.invalid?t.invalid:"",c.capped?t.cap:""].filter(Boolean).join(" ");$("out-client").textContent=$("client").value.trim()||"—";$("out-project").textContent=$("project").value.trim()||"—";$("out-rows").replaceChildren();for(const line of c.lines){const tr=document.createElement("tr");for(const value of [line.name,line.unit,String(line.qty),fmt(line.price),fmt(line.amount)]){const td=document.createElement("td");td.textContent=value;tr.append(td)}$("out-rows").append(tr)}for(const [id,value] of [["out-subtotal",c.subtotal],["out-discount",c.discount],["out-tax",c.tax],["out-total",c.total]])$(id).textContent=(id==="out-discount"?"−":"")+fmt(value);const now=new Date(),days=Math.max(1,Math.min(365,Math.floor(num($("days").value)??14))),valid=new Date(now);valid.setDate(valid.getDate()+days);$("quote-date").textContent=now.toLocaleDateString(lang==="zh"?"zh-TW":"en-US");$("out-valid").textContent=valid.toLocaleDateString(lang==="zh"?"zh-TW":"en-US");$("out-notes").textContent=$("notes").value.trim()||"—";const f=follow();$("follow-today").textContent=f.today;$("follow-later").textContent=f.later;return c}
-async function copyText(value){try{await navigator.clipboard.writeText(value);$("status").textContent=copy[lang].copied}catch{$("status").textContent=copy[lang].copyFail}}
-document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>setTemplate(b.dataset.template)));document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));document.querySelectorAll("input,select,textarea").forEach(el=>el.addEventListener("input",render));$("rows").addEventListener("input",render);$("add").addEventListener("click",()=>{row(["","",1,0]);render()});$("print").addEventListener("click",()=>window.print());$("copy-quote").addEventListener("click",()=>{const c=render(),t=copy[lang];copyText([t.quoteTitle,$("out-client").textContent,$("out-project").textContent,...c.lines.map(x=>`${x.name} · ${x.qty} ${x.unit} × ${fmt(x.price)} = ${fmt(x.amount)}`),`${t.subtotal}: ${fmt(c.subtotal)}`,`${t.discount}: −${fmt(c.discount)}`,`${t.tax}: ${fmt(c.tax)}`,`${t.total}: ${fmt(c.total)}`,`${t.valid}: ${$("out-valid").textContent}`,$("out-notes").textContent].join("\n"))});document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText($("follow-"+b.dataset.copy).textContent)));setTemplate("paint");setLang(lang);
+const SHOP_PHONE = "0900-000-000", SHOP_LINE = "@sample";
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh", active = "paint", rows = [];
+const $ = (id) => document.getElementById(id), pick = (v) => v?.[lang === "zh" ? 0 : 1] || "";
+const num = (v) => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+const locale = () => (lang === "zh" ? "zh-TW" : "en-US");
+const fmt = (n) => $("currency").value + Math.round(n).toLocaleString(locale());
+const fmtPrice = (n) => $("currency").value + (Number.isInteger(n) ? n.toLocaleString(locale()) : n.toLocaleString(locale(), { maximumFractionDigits: 2 }));
+const lineAmount = (qty, price) => Math.round(Math.round(qty * price * 100 + 1e-7) / 100 + 1e-9);
+const pad2 = (n) => String(n).padStart(2, "0");
+const autoNo = () => { const d = new Date(); return "Q-" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "-01"; };
+const isDefaultClient = (v) => !v || v === templates.paint.client[0] || v === templates.paint.client[1];
+
+function row(data = ["", "", 1, 0]) {
+  const el = document.createElement("div"); el.className = "row";
+  const values = [data[0], data[1], data[2], data[3]];
+  for (let i = 0; i < 4; i++) {
+    const box = document.createElement("div"); box.className = i === 0 ? "item-name" : i === 3 ? "price" : "";
+    const label = document.createElement("label"); label.textContent = copy[lang][["item", "unit", "qty", "price"][i]];
+    const input = document.createElement("input"); input.value = values[i]; input.dataset.field = ["name", "unit", "qty", "price"][i]; input.id = "row-" + crypto.randomUUID(); label.htmlFor = input.id;
+    if (i >= 2) { input.type = "number"; input.min = "0"; input.step = "any"; input.inputMode = "decimal"; } else input.maxLength = 100;
+    box.append(label, input); el.append(box);
+  }
+  const del = document.createElement("button"); del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", copy[lang].removed);
+  del.addEventListener("click", () => { el.remove(); render(); }); el.append(del); $("rows").append(el);
+}
+const FIELD_MAP = [["client", "client"], ["project", "project"], ["issuer", "issuer"], ["notes", "notes"], ["payment", "payment"], ["delivery", "delivery"]];
+function setTemplate(key) {
+  active = key; const t = templates[key];
+  for (const [id, k] of FIELD_MAP) $(id).value = t ? pick(t[k]) : "";
+  $("phone").value = t ? SHOP_PHONE : ""; $("line").value = t ? SHOP_LINE : ""; $("taxid").value = "";
+  $("qno").value = autoNo(); $("days").value = 14; $("discount").value = 0; $("discount-type").value = "percent"; $("tax").value = "0"; $("deposit").value = t ? t.deposit : 0;
+  $("show-sample").checked = !!t;
+  $("rows").replaceChildren(); (t ? t.rows.map((r) => [pick(r[0]), pick(r[1]), r[2], r[3]]) : [["", "", 1, 0]]).forEach(row);
+  document.querySelectorAll("[data-template]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.template === key)));
+  render();
+}
+function setLang(next) {
+  const previous = lang; lang = next; document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  history.replaceState(null, "", location.pathname + "?lang=" + lang);
+  document.querySelectorAll("[data-i]").forEach((el) => { if (copy[lang][el.dataset.i]) el.textContent = copy[lang][el.dataset.i]; });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("home").href = "/?lang=" + lang; document.title = copy[lang].title + " · Paul's Tradecraft";
+  if (active !== "blank") {
+    const t = templates[active], pi = previous === "zh" ? 0 : 1;
+    for (const [id, k] of FIELD_MAP) if ($(id).value === t[k][pi]) $(id).value = pick(t[k]);
+    [...$("rows").children].forEach((el, i) => {
+      const source = t.rows[i]; if (!source) return;
+      for (const [f, j] of [["name", 0], ["unit", 1]]) { const input = el.querySelector('[data-field="' + f + '"]'); if (input.value === source[j][pi]) input.value = pick(source[j]); }
+    });
+  }
+  document.querySelectorAll(".row").forEach((el) => {
+    el.querySelectorAll("label").forEach((label, i) => (label.textContent = copy[lang][["item", "unit", "qty", "price"][i]]));
+    el.querySelector("button").setAttribute("aria-label", copy[lang].removed);
+  });
+  render();
+}
+function calculate() {
+  let subtotal = 0, invalid = false; const lines = [];
+  document.querySelectorAll(".row").forEach((el) => {
+    const get = (f) => el.querySelector('[data-field="' + f + '"]').value;
+    const name = get("name").trim(), unit = get("unit").trim(), qty = num(get("qty")), price = num(get("price"));
+    const valid = qty !== null && price !== null && name !== "";
+    for (const f of ["qty", "price"]) el.querySelector('[data-field="' + f + '"]').setAttribute("aria-invalid", String(!valid));
+    if (!valid) { invalid = true; return; }
+    const amount = lineAmount(qty, price);
+    if (!Number.isFinite(amount)) { invalid = true; return; }
+    subtotal += amount; lines.push({ name, unit, qty, price, amount });
+  });
+  subtotal = Number.isFinite(subtotal) ? subtotal : 0;
+  const raw = num($("discount").value) ?? 0;
+  let discount = $("discount-type").value === "percent" ? Math.round((subtotal * Math.min(raw, 100)) / 100) : Math.round(raw);
+  const capped = raw > 0 && ($("discount-type").value === "percent" ? raw > 100 : discount > subtotal);
+  discount = Math.min(discount, subtotal);
+  const taxable = subtotal - discount, tax = Math.round((taxable * Number($("tax").value)) / 100), total = taxable + tax;
+  const dep = Math.min(100, Math.max(0, num($("deposit").value) ?? 0)), depositAmt = Math.round((total * dep) / 100);
+  return { lines, subtotal, discount, tax, total, invalid, capped, dep, depositAmt, balance: total - depositAmt };
+}
+function greet(client) {
+  const named = !isDefaultClient(client.trim());
+  return named ? (lang === "zh" ? client.trim() + "您好，" : "Hello " + client.trim() + ", ") : lang === "zh" ? "您好，" : "Hello, ";
+}
+function signoff() {
+  const shop = $("issuer").value.trim(), bits = [];
+  if ($("phone").value.trim()) bits.push((lang === "zh" ? "電話 " : "Phone ") + $("phone").value.trim());
+  if ($("line").value.trim()) bits.push("LINE " + $("line").value.trim());
+  if (!shop && !bits.length) return "";
+  return "\n" + [shop, bits.join(lang === "zh" ? "　" : " · ")].filter(Boolean).join("　");
+}
+function follow() {
+  const project = $("project").value.trim() || copy[lang].quoteTitle, tone = templates[active]?.tone?.[lang === "zh" ? 0 : 1] || (lang === "zh" ? "內容" : "scope");
+  const hi = greet($("client").value), end = signoff();
+  if (lang === "zh") return {
+    today: `${hi}附上「${project}」的報價單，方便時請看看${tone}是否符合您的想法；如有需要調整的地方，回覆我即可。謝謝！${end}`,
+    later: `${hi}想溫和確認一下「${project}」的報價單是否已收到。若對${tone}有疑問或想調整，方便時告訴我，我再整理給您。謝謝！${end}`,
+  };
+  return {
+    today: `${hi}here's the quote for ${project}. When convenient, please let me know whether ${tone} looks right. I'm happy to adjust anything you'd like to discuss. Thank you!${end}`,
+    later: `${hi}just checking that the quote for ${project} reached you. If you'd like to discuss ${tone} or make a change, reply whenever convenient. Thank you!${end}`,
+  };
+}
+function issuerMeta() {
+  const t = copy[lang], b = [];
+  if ($("phone").value.trim()) b.push(t.phoneL + " " + $("phone").value.trim());
+  if ($("line").value.trim()) b.push(t.lineL + " " + $("line").value.trim());
+  if ($("taxid").value.trim()) b.push(t.taxidL + " " + $("taxid").value.trim());
+  return b.join(" · ");
+}
+const show = (id, on) => { $(id).hidden = !on; };
+function render() {
+  const c = calculate(), t = copy[lang];
+  $("warning").textContent = [c.invalid ? t.invalid : "", c.capped ? t.cap : ""].filter(Boolean).join(" ");
+  $("out-client").textContent = $("client").value.trim() || "—"; $("out-project").textContent = $("project").value.trim() || "—";
+  $("out-rows").replaceChildren();
+  for (const line of c.lines) {
+    const tr = document.createElement("tr");
+    for (const value of [line.name, line.unit, String(line.qty), fmtPrice(line.price), fmt(line.amount)]) { const td = document.createElement("td"); td.textContent = value; tr.append(td); }
+    $("out-rows").append(tr);
+  }
+  for (const [id, value] of [["out-subtotal", c.subtotal], ["out-discount", c.discount], ["out-tax", c.tax], ["out-total", c.total], ["out-deposit", c.depositAmt], ["out-balance", c.balance]])
+    $(id).textContent = (id === "out-discount" ? "−" : "") + fmt(value);
+  show("row-discount", c.discount > 0); show("row-tax", c.tax > 0); show("row-deposit", c.dep > 0 && c.total > 0); show("row-balance", c.dep > 0 && c.total > 0);
+  const now = new Date(), days = Math.max(1, Math.min(365, Math.floor(num($("days").value) ?? 14))), valid = new Date(now); valid.setDate(valid.getDate() + days);
+  $("quote-date").textContent = now.toLocaleDateString(locale()); $("out-valid").textContent = valid.toLocaleDateString(locale());
+  $("out-no").textContent = $("qno").value.trim() ? t.no + " " + $("qno").value.trim() : "";
+  $("out-sample").hidden = !$("show-sample").checked;
+  const shop = $("issuer").value.trim(), meta = issuerMeta();
+  $("out-issuer").textContent = shop; $("out-issuer-meta").textContent = meta; show("out-issuer-box", !!(shop || meta));
+  const pay = $("payment").value.trim(), del = $("delivery").value.trim(), notes = $("notes").value.trim();
+  $("out-pay").textContent = pay; $("out-delivery").textContent = del; $("out-notes").textContent = notes;
+  show("line-pay", !!pay); show("line-delivery", !!del); show("line-notes", !!notes);
+  const f = follow(); $("follow-today").textContent = f.today; $("follow-later").textContent = f.later;
+  return c;
+}
+function quoteText() {
+  const c = render(), t = copy[lang], L = [];
+  const shop = $("issuer").value.trim(); if (shop) L.push(shop); if (issuerMeta()) L.push(issuerMeta());
+  L.push(t.quoteTitle + ($("qno").value.trim() ? "  " + $("qno").value.trim() : ""), $("out-client").textContent, $("out-project").textContent);
+  c.lines.forEach((x) => L.push(`${x.name} · ${x.qty} ${x.unit} × ${fmtPrice(x.price)} = ${fmt(x.amount)}`));
+  L.push(`${t.subtotal}: ${fmt(c.subtotal)}`);
+  if (c.discount > 0) L.push(`${t.discount}: −${fmt(c.discount)}`);
+  if (c.tax > 0) L.push(`${t.tax}: ${fmt(c.tax)}`);
+  L.push(`${t.total}: ${fmt(c.total)}`);
+  if (c.dep > 0 && c.total > 0) L.push(`${t.depositAmt}: ${fmt(c.depositAmt)}`, `${t.balance}: ${fmt(c.balance)}`);
+  L.push(`${t.valid}: ${$("out-valid").textContent}`);
+  if ($("payment").value.trim()) L.push(`${t.payment}: ${$("payment").value.trim()}`);
+  if ($("delivery").value.trim()) L.push(`${t.delivery}: ${$("delivery").value.trim()}`);
+  if ($("notes").value.trim()) L.push($("notes").value.trim());
+  return L.join("\n");
+}
+async function copyText(value) { try { await navigator.clipboard.writeText(value); $("status").textContent = copy[lang].copied; } catch { $("status").textContent = copy[lang].copyFail; } }
+
+/* ---- PNG export: drawn straight onto a canvas, no libraries ---- */
+function wrapLines(ctx, str, maxW) {
+  const out = []; for (const para of String(str).split("\n")) { let cur = ""; for (const ch of para) { if (ctx.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; } else cur += ch; } out.push(cur); } return out;
+}
+function drawQuote(ctx, W, dry) {
+  const c = calculate(), t = copy[lang], P = 80, INK = "#193a35", MUTED = "#59675f", LINE = "#d9d5ca";
+  const SANS = 'system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif', SERIF = 'Georgia,"Noto Serif TC",serif';
+  let y = P; const txt = (s, x, yy, font, color, align = "left") => { if (dry) return; ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, yy); };
+  const rule = (yy, w = 2, color = INK) => { if (!dry) { ctx.fillStyle = color; ctx.fillRect(P, yy, W - 2 * P, w); } };
+  const para = (s, x, font, color, lh, maxW) => { ctx.font = font; for (const l of wrapLines(ctx, s, maxW)) { txt(l, x, y, font, color); y += lh; } };
+  if (!dry) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, 99999); }
+  ctx.textBaseline = "alphabetic";
+  if ($("show-sample").checked) { txt(t.sample, P, y, "22px " + SANS, MUTED); }
+  const no = $("qno").value.trim() ? t.no + " " + $("qno").value.trim() : "";
+  txt(no, W - P, y, "22px " + SANS, MUTED, "right"); y += 12;
+  txt($("quote-date").textContent, W - P, y + 18, "22px " + SANS, MUTED, "right");
+  y += 56; txt(t.quoteTitle, P, y, "700 58px " + SERIF, INK); y += 36; rule(y); y += 52;
+  const shop = $("issuer").value.trim(), meta = issuerMeta();
+  if (shop) { txt(shop, P, y, "700 32px " + SANS, INK); y += 40; }
+  if (meta) { txt(meta, P, y, "24px " + SANS, MUTED); y += 40; }
+  if (shop || meta) y += 14;
+  txt(t.to, P, y, "700 24px " + SANS, INK); txt(t.for, W / 2, y, "700 24px " + SANS, INK); y += 38;
+  ctx.font = "28px " + SANS; txt(($("client").value.trim() || "—").slice(0, 30), P, y, "28px " + SANS, INK); txt(($("project").value.trim() || "—").slice(0, 30), W / 2, y, "28px " + SANS, INK); y += 56;
+  const cols = { name: P, unit: W * 0.46, qty: W * 0.58, price: W * 0.78, amount: W - P };
+  txt(t.item, cols.name, y, "700 24px " + SANS, INK); txt(t.unit, cols.unit, y, "700 24px " + SANS, INK, "right"); txt(t.qty, cols.qty, y, "700 24px " + SANS, INK, "right"); txt(t.price, cols.price, y, "700 24px " + SANS, INK, "right"); txt(t.amount, cols.amount, y, "700 24px " + SANS, INK, "right"); y += 18; rule(y, 2, LINE); y += 44;
+  for (const l of c.lines) {
+    ctx.font = "26px " + SANS; let nm = l.name; while (nm.length > 1 && ctx.measureText(nm).width > W * 0.46 - P - 150) nm = nm.slice(0, -1); if (nm !== l.name) nm += "…";
+    txt(nm, cols.name, y, "26px " + SANS, INK); txt(l.unit, cols.unit, y, "24px " + SANS, MUTED, "right"); txt(String(l.qty), cols.qty, y, "26px " + SANS, INK, "right"); txt(fmtPrice(l.price), cols.price, y, "26px " + SANS, INK, "right"); txt(fmt(l.amount), cols.amount, y, "26px " + SANS, INK, "right"); y += 18; rule(y, 1, LINE); y += 44;
+  }
+  y += 8; const sx = W * 0.55;
+  const sum = (label, val, big) => { txt(label, sx, y, (big ? "700 34px " : "26px ") + SANS, INK); txt(val, W - P, y, (big ? "700 34px " : "26px ") + SANS, INK, "right"); y += big ? 50 : 42; };
+  sum(t.subtotal, fmt(c.subtotal)); if (c.discount > 0) sum(t.discount, "−" + fmt(c.discount)); if (c.tax > 0) sum(t.tax, fmt(c.tax));
+  if (!dry) { ctx.fillStyle = INK; ctx.fillRect(sx, y - 30, W - P - sx, 3); } y += 12; sum(t.total, fmt(c.total), true);
+  if (c.dep > 0 && c.total > 0) { sum(t.depositAmt + " " + c.dep + "%", fmt(c.depositAmt)); sum(t.balance, fmt(c.balance)); }
+  y += 20; rule(y, 1, LINE); y += 44;
+  const lineKV = (k, v) => { if (!v) return; ctx.font = "700 24px " + SANS; const kw = ctx.measureText(k + "　").width; txt(k, P, y, "700 24px " + SANS, INK); ctx.font = "24px " + SANS; const ls = wrapLines(ctx, v, W - 2 * P - kw); ls.forEach((l, i) => { txt(l, P + kw, y, "24px " + SANS, INK); y += 34; }); y += 4; };
+  lineKV(t.valid, $("out-valid").textContent); lineKV(t.payment, $("payment").value.trim()); lineKV(t.delivery, $("delivery").value.trim()); lineKV(t.notes, $("notes").value.trim());
+  return y + P - 20;
+}
+function downloadPng() {
+  try {
+    const W = 1240, probe = document.createElement("canvas").getContext("2d"), H = Math.ceil(drawQuote(probe, W, true));
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; drawQuote(cv.getContext("2d"), W, false);
+    cv.toBlob((b) => { if (!b) { $("status").textContent = copy[lang].pngFail; return; } const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ($("qno").value.trim() || "quote") + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); $("status").textContent = copy[lang].pngOk; }, "image/png");
+  } catch (e) { $("status").textContent = copy[lang].pngFail; }
+}
+document.querySelectorAll("[data-template]").forEach((b) => b.addEventListener("click", () => setTemplate(b.dataset.template)));
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll("input,select,textarea").forEach((el) => el.addEventListener("input", render));
+document.querySelectorAll("select,input[type=checkbox]").forEach((el) => el.addEventListener("change", render));
+$("rows").addEventListener("input", render);
+$("add").addEventListener("click", () => { row(["", "", 1, 0]); render(); });
+$("print").addEventListener("click", () => window.print());
+$("download-png").addEventListener("click", downloadPng);
+$("copy-quote").addEventListener("click", () => copyText(quoteText()));
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copyText($("follow-" + b.dataset.copy).textContent)));
+$("contact-demo").addEventListener("click", () => { $("contact-note").hidden = false; });
+setTemplate("paint"); setLang(lang);
 </script>
 </body>
 </html>
