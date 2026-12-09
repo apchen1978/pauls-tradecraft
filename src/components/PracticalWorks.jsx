@@ -5,18 +5,18 @@ import { withDemoLang } from "../demoLinks.js";
 const CONTENT = {
   zh: {
     eyebrow: "PRACTICAL BUSINESS WORKS · 實用商業作品",
-    headline: "商戶今天就能看懂、明天就能套用的五套實作",
-    lead: "從客人看到（品牌官網）、來問（AI 客服）、來談（報價單），到把商品發出去（團購圖冊）、把約好的時間留住（預約提醒）：一間小生意會用到的五個環節，每一件都能親手試。",
+    headline: "客人從看到你，到再回來：六個環節都能親手試",
+    lead: "六件實作接成一段完整的旅程：客人看到、來問、來談，你把商品發出去、留住約好的時間，最後讓客人再回來。每件都是可試玩的示範，資料不上傳、成效未驗證。",
     items: [
       {
         id: "practical-mori",
         index: "01",
-        category: "品牌官網交付",
+        category: "第 1 步 · 客人看到",
         title: "MORI 窗簾軟裝品牌官網",
-        subtitle: "品牌氛圍 → 日照與遮光對比 → 客戶空間詢價 Brief",
+        subtitle: "實景氛圍 → 日照與遮光對比 → 整理成需求單",
         description:
-          "為軟裝與窗簾商戶設計的品牌示範官網：先用實景畫面建立信任，再讓客人親手切換日照與遮光效果，最後把需求整理成可直接報價的空間 Brief。示範頁，成效未驗證。",
-        tags: ["品牌官網", "實景對比", "空間詢價 Brief"],
+          "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的 Brief。示範頁，成效未驗證。",
+        tags: ["品牌官網", "日照遮光對比", "空間詢價 Brief"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
         coverSrcSet: undefined,
         coverAlt: "MORI 軟裝品牌官網的窗簾、白紗與單椅實景畫面",
@@ -27,11 +27,11 @@ const CONTENT = {
       {
         id: "practical-tea-concierge",
         index: "02",
-        category: "AI 自動客服 × 小生意實作課",
+        category: "第 2 步 · 客人來問",
         title: "雲霧茶室｜阿里山茶行 AI 客服",
-        subtitle: "6 款茶葉資料庫 → 5 情境對話 Demo → 接 Gemini API 三步教學",
+        subtitle: "6 款茶葉資料庫 → 5 個常見提問 → 三步接上 AI",
         description:
-          "前台先玩送禮推薦、冷泡沖泡、運費庫存與批發議價防呆；每則回覆都能掀開看背後資料庫與商戶規則，最後三步看懂怎麼接上 Gemini API 與 LINE／官網共用。示範商戶，範例價格。",
+          "你得到：一位先接住客人提問的 AI 客服。試問送禮推薦、冷泡沖泡、運費庫存與批發議價；每則回覆都能掀開看背後的資料與店家規則。示範店家，範例價格，成效未驗證。",
         tags: ["茶葉資料庫", "防呆不亂報價", "Gemini API 教學"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
@@ -39,17 +39,17 @@ const CONTENT = {
         coverAlt: "雲霧茶室窗邊阿里山茶席與霧中茶園",
         href: "/prototype/alishan-tea-concierge/",
         external: false,
-        cta: "進入茶室試玩客服",
+        cta: "進入茶室試問客服",
       },
       {
         id: "practical-quote-builder",
         index: "03",
-        category: "小生意報價單 × 跟進訊息",
+        category: "第 3 步 · 客人來談",
         title: "小生意報價單產生器",
-        subtitle: "填項目與數量 → 一張可列印的報價單 → 溫和的跟進訊息",
+        subtitle: "填項目與數量 → 一張可列印的報價單 → 跟進訊息",
         description:
-          "接案、修繕、花藝、設計工作室都能試：換一個行業範本，看報價單怎麼跟著變；旁邊附上送出當天與三天後的兩則跟進訊息，可直接複製。全在你的瀏覽器內計算，示範數字，成效未驗證。",
-        tags: ["行業範本", "可存成 PDF", "跟進訊息"],
+          "你得到：一張清楚的報價單，加上送出當天與三天後的兩則跟進訊息。換個行業範本就是一份新的，可存成 PDF 或圖片，數字都在瀏覽器內計算。示範數字，成效未驗證。",
+        tags: ["行業範本", "存成 PDF／圖片", "跟進訊息"],
         coverSrc: "/prototype/quote-builder/hero.webp",
         coverSrcSet:
           "/prototype/quote-builder/hero-800.webp 800w, /prototype/quote-builder/hero.webp 1400w",
@@ -61,28 +61,28 @@ const CONTENT = {
       {
         id: "practical-group-buy-catalog",
         index: "04",
-        category: "商品圖冊 × 照片整理",
+        category: "第 4 步 · 把商品發出去",
         title: "團購圖冊產生器",
-        subtitle: "丟進商品照片 → 整批整理成一致 → 一本可存成 PDF 的圖冊",
+        subtitle: "丟進商品照片 → 整理成一致 → LINE／IG 圖與接龍文字",
         description:
-          "團主、社群賣家與小店都能試：照片大小、亮度、色調不一，整批自動整理成同一個樣子，再排成封面、商品頁與訂購清單，存成 PDF 或每頁一張圖。照片只在你的瀏覽器裡處理、不會上傳。示範商品與數字，成效未驗證。",
-        tags: ["整批修圖", "存成 PDF", "照片不上傳"],
+          "你得到：能直接發到 LINE 群組或 IG 的方形商品圖（1080×1080）、一本可存成 PDF 的圖冊，和一段接龍「+1」文字。照片只在你的瀏覽器裡處理、不會上傳。示範商品與數字，成效未驗證。",
+        tags: ["整批修圖", "LINE／IG 方形圖", "接龍文字"],
         coverSrc: "/prototype/group-buy-catalog/hero.webp",
         coverSrcSet:
           "/prototype/group-buy-catalog/hero-800.webp 800w, /prototype/group-buy-catalog/hero.webp 1400w",
         coverAlt: "桌上攤開的商品圖冊，旁邊有蠟燭、乾燥花、馬克杯與手機",
         href: "/prototype/group-buy-catalog/",
         external: false,
-        cta: "試做一本圖冊",
+        cta: "試做一份商品圖",
       },
       {
         id: "practical-booking-reminders",
         index: "05",
-        category: "預約排程 × 提醒訊息",
+        category: "第 5 步 · 留住約好的時間",
         title: "預約與提醒小幫手",
-        subtitle: "排出可約時段 → 寫好提醒訊息 → 存進行事曆",
+        subtitle: "排出可約時段 → 提醒訊息 → 改期與未到處理",
         description:
-          "美容美甲、家教、到府丈量都能試：換一個行業範本，看可約時段怎麼跟著變；每筆預約附上前一天與當天的提醒訊息，可直接複製，也能存成行事曆檔。這是示範頁，不會替你發訊息，成效未驗證。",
+          "你得到：可約時段、每筆預約前一天與當天的提醒，以及改期、取消、未到時的訊息；可複製或分享到 LINE，也能存成行事曆檔。不會替你發訊息，成效未驗證。",
         tags: ["可約時段", "提醒訊息", "行事曆檔"],
         coverSrc: "/prototype/booking-reminders/hero.webp",
         coverSrcSet:
@@ -92,21 +92,38 @@ const CONTENT = {
         external: false,
         cta: "試排一個預約",
       },
+      {
+        id: "practical-repeat-customers",
+        index: "06",
+        category: "第 6 步 · 讓客人再回來",
+        title: "售後回購小幫手",
+        subtitle: "誰買過什麼 → 多久該聯絡 → 一則關心訊息",
+        description:
+          "你得到：一份「今天該聯絡誰」的名單，每位附一則可複製、可分享到 LINE 的關心訊息；回訪週期依商品或服務自行設定。示範資料，不會自動發訊息，成效未驗證。",
+        tags: ["回訪週期", "到期名單", "分享到 LINE"],
+        coverSrc: "/prototype/repeat-customers/hero.webp",
+        coverSrcSet:
+          "/prototype/repeat-customers/hero-800.webp 800w, /prototype/repeat-customers/hero.webp 1400w",
+        coverAlt: "桌上攤開的客人名冊，旁邊有熱茶、包好的小禮盒、乾燥花與顯示愛心對話框的手機",
+        href: "/prototype/repeat-customers/",
+        external: false,
+        cta: "試排回訪名單",
+      },
     ],
   },
   en: {
     eyebrow: "PRACTICAL BUSINESS WORKS",
-    headline: "Five Practical Builds Any Shop Can Understand and Adapt",
-    lead: "A brand site where customers look, an AI concierge where they ask, a quote builder where they talk it through, a catalog maker to send the products out, and a booking helper to keep the agreed time: five steps a small business uses, each one you can try yourself.",
+    headline: "From First Look to Coming Back: Six Steps You Can Try",
+    lead: "Six tools make one journey: customers look, ask and talk it through; you send the products out, hold the booked time, and bring them back. Each is a demo you can try; nothing is uploaded and outcomes are unverified.",
     items: [
       {
         id: "practical-mori",
         index: "01",
-        category: "Brand Website Delivery",
+        category: "Step 1 · Customers look",
         title: "MORI Soft-Furnishing Brand Site",
-        subtitle: "Room atmosphere → daylight & blackout toggle → space inquiry brief",
+        subtitle: "Room atmosphere → daylight & blackout toggle → a ready inquiry brief",
         description:
-          "A residential soft-furnishing demo website: calm room framing builds trust, visitors test daylight versus blackout drapes interactively, and their room notes turn into a structured inquiry brief. Demo; outcomes not verified.",
+          "You get: a brand site that earns trust first, then helps visitors say what they need. They test daylight versus blackout drapes and end with a room brief they can send straight to the shop. Demo; outcomes not verified.",
         tags: ["Brand Website", "Daylight Toggle", "Inquiry Brief"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
         coverSrcSet: undefined,
@@ -118,11 +135,11 @@ const CONTENT = {
       {
         id: "practical-tea-concierge",
         index: "02",
-        category: "AI Concierge × Small-Business Guide",
+        category: "Step 2 · Customers ask",
         title: "Cloud Mist Tea House · Alishan AI Concierge",
-        subtitle: "6-tea product database → 5 live shop scenarios → 3-step Gemini API guide",
+        subtitle: "6-tea database → 5 common questions → 3 steps to connect AI",
         description:
-          "Try gifting recommendations, cold-brew ratios, shipping math, and wholesale discount guardrails—then lift the hood on every reply to see the underlying catalog, store rules, and Gemini API blueprint. Demo storefront; sample prices.",
+          "You get: an AI concierge that picks up customer questions first. Try gift picks, cold-brew ratios, shipping and stock, and wholesale discount guardrails; open any reply to see the data and shop rules behind it. Demo shop, sample prices, outcomes not verified.",
         tags: ["Tea Database", "Price Guardrails", "Gemini API Guide"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
@@ -130,17 +147,17 @@ const CONTENT = {
         coverAlt: "Cloud Mist Tea House wooden tea table overlooking misty Alishan tea terraces",
         href: "/prototype/alishan-tea-concierge/",
         external: false,
-        cta: "Try the Tea Concierge",
+        cta: "Ask the Tea Concierge",
       },
       {
         id: "practical-quote-builder",
         index: "03",
-        category: "Small-Business Quote × Follow-up",
+        category: "Step 3 · Customers talk it through",
         title: "Small-Business Quote Builder",
-        subtitle: "Items and quantities → a printable quote → a gentle follow-up message",
+        subtitle: "Items and quantities → a printable quote → follow-up messages",
         description:
-          "Try it as a freelancer, repair crew, florist or design studio: switch the industry template and watch the quote change, with two copy-ready follow-up messages beside it, one for the day you send and one three days later. Everything is calculated in your browser; sample numbers, outcomes not verified.",
-        tags: ["Industry Templates", "Save as PDF", "Follow-up Messages"],
+          "You get: a clear quote plus two follow-up messages, one for the day you send it and one three days later. Switch the industry template for a new quote; save as PDF or image, all calculated in your browser. Sample numbers, outcomes not verified.",
+        tags: ["Industry Templates", "PDF / Image", "Follow-up Messages"],
         coverSrc: "/prototype/quote-builder/hero.webp",
         coverSrcSet:
           "/prototype/quote-builder/hero-800.webp 800w, /prototype/quote-builder/hero.webp 1400w",
@@ -152,28 +169,28 @@ const CONTENT = {
       {
         id: "practical-group-buy-catalog",
         index: "04",
-        category: "Product Catalog × Photo Tidy-Up",
+        category: "Step 4 · Send the products out",
         title: "Group-Buy Catalog Maker",
-        subtitle: "Drop in product photos → tidy them as a batch → a catalog you can save as PDF",
+        subtitle: "Drop in photos → tidy them → a LINE / IG image and order text",
         description:
-          "For group-buy hosts, social sellers and small shops: photos in mixed sizes, brightness and colour are tidied into one consistent look, then laid out as a cover, product pages and an order list, saved as a PDF or one image per page. Photos stay in your browser and are never uploaded. Sample products and numbers; outcomes not verified.",
-        tags: ["Batch Photo Tidy", "Save as PDF", "Photos Stay Local"],
+          "You get: a square product image (1080×1080) ready for a LINE group or IG, a catalog you can save as PDF, and a paste-ready “+1” order text. Photos stay in your browser and are never uploaded. Sample products and numbers, outcomes not verified.",
+        tags: ["Batch Photo Tidy", "LINE / IG Square", "Order Text"],
         coverSrc: "/prototype/group-buy-catalog/hero.webp",
         coverSrcSet:
           "/prototype/group-buy-catalog/hero-800.webp 800w, /prototype/group-buy-catalog/hero.webp 1400w",
         coverAlt: "An open product catalog on a desk beside a candle, dried flowers, a mug and a phone",
         href: "/prototype/group-buy-catalog/",
         external: false,
-        cta: "Make a sample catalog",
+        cta: "Make a sample product image",
       },
       {
         id: "practical-booking-reminders",
         index: "05",
-        category: "Booking × Reminders",
+        category: "Step 5 · Hold the booked time",
         title: "Booking & Reminder Helper",
-        subtitle: "Open slots → draft reminders → save to your calendar",
+        subtitle: "Open slots → reminder messages → reschedule and no-show handling",
         description:
-          "Try it as a beauty studio, a tutor or a home-measure visit: switch the template and watch the open slots change. Every booking comes with a day-before and a same-day reminder you can copy, plus a calendar file. A demo page that never sends messages; outcomes not verified.",
+          "You get: open slots, a day-before and a same-day reminder for each booking, and messages for reschedules, cancellations and no-shows; copy them or share to LINE, or save a calendar file. It never sends messages; outcomes not verified.",
         tags: ["Open Slots", "Reminder Drafts", "Calendar File"],
         coverSrc: "/prototype/booking-reminders/hero.webp",
         coverSrcSet:
@@ -182,6 +199,23 @@ const CONTENT = {
         href: "/prototype/booking-reminders/",
         external: false,
         cta: "Try a booking",
+      },
+      {
+        id: "practical-repeat-customers",
+        index: "06",
+        category: "Step 6 · Bring them back",
+        title: "Repeat-Customer Helper",
+        subtitle: "Who bought what → when to reach out → a caring message",
+        description:
+          "You get: a “who to contact today” list, each with a caring message you can copy or share to LINE; set the follow-up cycle per product or service. Sample data, never sends automatically, outcomes not verified.",
+        tags: ["Follow-up Cycles", "Due List", "Share to LINE"],
+        coverSrc: "/prototype/repeat-customers/hero.webp",
+        coverSrcSet:
+          "/prototype/repeat-customers/hero-800.webp 800w, /prototype/repeat-customers/hero.webp 1400w",
+        coverAlt: "An open customer notebook on a desk beside tea, a small wrapped gift box, dried flowers and a phone showing a heart chat bubble",
+        href: "/prototype/repeat-customers/",
+        external: false,
+        cta: "Plan a follow-up list",
       },
     ],
   },

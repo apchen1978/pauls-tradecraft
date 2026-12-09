@@ -131,3 +131,36 @@ test("choosing your own photos clears the sample set highlight", async ({ page }
   await page.waitForFunction(() => S.set === "stationery" && S.items.length === 6);
   await expect(page.locator('#sets [data-set="stationery"]')).toHaveAttribute("aria-pressed", "true");
 });
+
+test("LINE/IG square images, +1 order text with pickup, shipping, deadline and contact, order list quantity column", async ({ page }) => {
+  await page.goto(pageUrl("zh"));
+  await ready(page);
+  await page.locator('#outs [data-out="sq"]').click();
+  await expect(page.locator("#squares")).toBeVisible();
+  await expect(page.locator("#pages")).toBeHidden();
+  const dims = () => page.locator("#squares canvas").evaluateAll((cs) => cs.map((c) => [c.width, c.height]));
+  expect((await dims())[0]).toEqual([1080, 1080]);
+  expect((await dims()).length).toBe(2); // 8 sample items, 4 per image
+  await page.locator('#sqper [data-sqper="6"]').click();
+  await expect.poll(async () => (await dims()).length).toBe(2); // 6 + 2
+  await page.locator('#sqfmt [data-fmt="45"]').click();
+  await expect.poll(async () => (await dims())[0]).toEqual([1080, 1350]);
+  await page.locator("#pickup").fill("週六下午到店取貨");
+  await page.locator("#shipping").fill("宅配運費 NT$100");
+  await page.locator("#contact").fill("示範：LINE @demo-host");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator("#copy").click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  for (const part of ["週六下午到店取貨", "宅配運費 NT$100", "示範：LINE @demo-host", "接龍", "截止"]) expect(text).toContain(part);
+  // an uploaded photo gets an editable placeholder name, never its file name
+  await page.setInputFiles("#files", { name: "IMG_1234.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+  await page.waitForFunction(() => S.items.length === 1);
+  await page.locator("#copy").click();
+  const own = await page.evaluate(() => navigator.clipboard.readText());
+  expect(own).not.toContain("IMG_1234");
+  expect(own).toContain("商品 1");
+  await page.locator("#contact-demo").click();
+  await expect(page.locator("#contact-note")).toBeVisible();
+  expect(await page.locator("a[href*='contact']").count()).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});

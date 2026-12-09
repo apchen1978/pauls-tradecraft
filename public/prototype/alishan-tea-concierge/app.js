@@ -750,3 +750,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
+
+// Demo-only shop contact button: reveals a note, sends nothing.
+document.getElementById("contact-demo")?.addEventListener("click", () => {
+  const note = document.getElementById("contact-note");
+  if (note) note.hidden = false;
+});

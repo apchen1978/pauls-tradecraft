@@ -41,17 +41,19 @@ input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
 .pages{display:grid;gap:16px}.pagewrap canvas{width:100%;height:auto;display:block;border:1px solid #d7d2c8;box-shadow:0 14px 36px #362d1a16;background:#fff}
 .pagebar{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;font-size:13px;color:var(--muted)}
 #status{min-height:24px;font-size:14px;margin:10px 0 0}.footer{margin-top:26px;font-size:13px;color:var(--muted);max-width:90ch}
+.sqwrap{display:grid;gap:16px}.sqwrap canvas{width:100%;height:auto;display:block;border:1px solid #d7d2c8;box-shadow:0 14px 36px #362d1a16;background:#fff}
+.outbar{margin:0 0 12px}.stage{margin:0 0 10px!important;font-size:15px;color:var(--ink)!important}.stage strong{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-right:6px}.demo-contact{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.demo-contact .hint{margin:0}.item .nm{font-size:11px;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:900px){.layout,.hero{grid-template-columns:1fr}}
 @media(max-width:520px){.shell{padding:16px 12px 40px}.panel{padding:14px}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @page{size:A4 portrait;margin:0}
-@media print{body{background:#fff}.shell{max-width:none;padding:0}.top,.hero,.editor,.footer,#status,.pagebar,.preview>h2{display:none!important}.layout{display:block}.preview.panel{padding:0;border:0;box-shadow:none;background:none}.pages{display:block}.pagewrap canvas{width:210mm;height:297mm;border:0;box-shadow:none;break-after:page;page-break-after:always}.pagewrap:last-child canvas{break-after:auto;page-break-after:auto}}
+@media print{body{background:#fff}.shell{max-width:none;padding:0}.top,.hero,.editor,.footer,#status,.pagebar,.preview>h2,.demo-contact{display:none!important}.layout{display:block}.preview.panel{padding:0;border:0;box-shadow:none;background:none}.pages,.pages[hidden]{display:block!important}#squares,.outbar{display:none!important}.pagewrap canvas{width:210mm;height:297mm;border:0;box-shadow:none;break-after:page;page-break-after:always}.pagewrap:last-child canvas{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
 <main class="shell">
 <nav class="top"><a class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
-<header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">團購圖冊產生器</h1><p data-i="intro">放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。</p></div>
+<header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">團購圖冊產生器</h1><p class="stage"><strong data-i="stage">第 4 步 · 把商品發出去</strong> <span data-i="stageNote">商品要發到 LINE 群組、IG 或印出來，需要一張整齊好看的圖與一段接龍文字。</span></p><p data-i="intro">放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。</p></div>
 <img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:900px) 94vw, 420px" width="800" height="450" alt="" id="heroimg"></header>
 <div class="layout">
 <section class="panel editor" aria-labelledby="edit-title"><h2 id="edit-title" data-i="editTitle">整理你的圖冊</h2>
@@ -72,27 +74,36 @@ input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
   <div class="field"><label for="bookTitle" data-i="bookTitle">圖冊標題</label><input type="text" id="bookTitle" maxlength="40"></div>
   <div class="field"><label for="bookSub" data-i="bookSub">副標</label><input type="text" id="bookSub" maxlength="60"></div>
   <div class="two"><div class="field"><label for="cur" data-i="currency">貨幣符號（只改顯示）</label><select id="cur"><option>NT$</option><option>US$</option><option>RM</option><option>S$</option></select></div><div class="field"><label for="deadline" data-i="deadline">截止日（選填）</label><input type="date" id="deadline"></div></div>
+  <div class="field"><label for="deadlineTime" data-i="deadlineTime">截止時間（選填）</label><input type="time" id="deadlineTime" style="width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;min-height:42px"></div>
+  <div class="field"><label for="pickup" data-i="pickup">取貨方式與時間地點</label><input type="text" id="pickup" maxlength="80"></div>
+  <div class="field"><label for="shipping" data-i="shipping">運費說明</label><input type="text" id="shipping" maxlength="60"></div>
+  <div class="field"><label for="contact" data-i="contact">團主聯絡與訂購方式</label><input type="text" id="contact" maxlength="80"></div>
   <div class="field"><label for="note" data-i="note">備註（選填）</label><textarea id="note" rows="2" maxlength="120"></textarea></div></div>
  <div class="block"><h3 data-i="s4">④ 版型</h3>
   <div class="row" id="styles" role="group"><button type="button" class="chip" data-style="clean" aria-pressed="true" data-i="clean">乾淨白</button><button type="button" class="chip" data-style="warm" aria-pressed="false" data-i="warmT">暖紙感</button><button type="button" class="chip" data-style="festive" aria-pressed="false" data-i="festive">柔和節慶</button></div>
   <div class="row" style="margin-top:10px" id="pers" role="group"><span class="small" data-i="perPage">每頁</span><button type="button" class="chip" data-per="4" aria-pressed="true">4</button><button type="button" class="chip" data-per="6" aria-pressed="false">6</button></div></div>
  <div class="block"><h3 data-i="s5">⑤ 商品資料</h3><div class="items" id="items"></div></div>
- <div class="row"><button type="button" class="btn primary" id="print" data-i="print">列印／存成 PDF</button><button type="button" class="btn" id="copy" data-i="copy">複製訂購清單</button></div>
+ <div class="block"><h3 data-i="s6">⑥ LINE／IG 單張圖</h3>
+  <div class="small" data-i="sqFormat">尺寸</div><div class="row" id="sqfmt" role="group"><button type="button" class="chip" data-fmt="11" aria-pressed="true" data-i="sq11">方形 1080×1080</button><button type="button" class="chip" data-fmt="45" aria-pressed="false" data-i="sq45">直式 4:5 1080×1350</button></div>
+  <div class="row" style="margin-top:10px" id="sqper" role="group"><span class="small" data-i="sqPer">每張商品數</span><button type="button" class="chip" data-sqper="4" aria-pressed="true">4</button><button type="button" class="chip" data-sqper="6" aria-pressed="false">6</button></div>
+  <p class="hint" data-i="sqHintEditor">到右邊預覽切換「LINE／IG 方圖」，每張都能單獨下載。</p></div>
+ <div class="row"><button type="button" class="btn primary" id="print" data-i="print">列印／存成 PDF</button><button type="button" class="btn" id="copy" data-i="copy">複製接龍文字（+1）</button></div>
 </section>
-<section class="panel preview" aria-labelledby="pv-title"><h2 id="pv-title" data-i="preview">圖冊預覽</h2><div class="pages" id="pages"></div></section>
+<section class="panel preview" aria-labelledby="pv-title"><h2 id="pv-title" data-i="preview">圖冊預覽</h2><div class="row outbar" id="outs" role="group"><button type="button" class="chip" data-out="a4" aria-pressed="true" data-i="outA4">A4 圖冊／PDF</button><button type="button" class="chip" data-out="sq" aria-pressed="false" data-i="outSq">LINE／IG 方圖</button></div><div class="pages" id="pages"></div><div class="sqwrap" id="squares" hidden></div></section>
 </div>
+<div class="demo-contact"><button type="button" class="btn" id="contact-demo" data-i="contactBtn">加 LINE 聯絡我們</button><p class="mini hint" id="contact-note" role="status" data-i="contactNote" hidden>示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。</p></div>
 <p id="status" role="status" aria-live="polite"></p>
 <footer class="footer" data-i="footer">照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。</footer>
 </main>
 <script>
 "use strict";
 const COPY={
-zh:{home:"← 回到作品集",title:"團購圖冊產生器",intro:"放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。",editTitle:"整理你的圖冊",s1:"① 放照片",drop:"把照片拖到這裡，或從相簿選擇",choose:"選擇照片",sets:"示範商品（換一組試試看）",setHome:"家居小物",setPlants:"花草植物",setStat:"文具紙品",setAcc:"服飾配件",errSample:"示範圖載入失敗，請再試一次。",clear:"清空",limits:"支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。",s2:"② 整批整理",ratio:"統一比例",auto:"自動整理（色階、色調、亮度統一、輕度銳化）",before:"整理前",after:"整理後",focus:"裁切位置（拖曳，或用方向鍵）",beforeHint:"先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。",s3:"③ 圖冊資料",bookTitle:"圖冊標題",bookSub:"副標",currency:"貨幣符號（只改顯示）",deadline:"截止日（選填）",note:"備註（選填）",s4:"④ 版型",clean:"乾淨白",warmT:"暖紙感",festive:"柔和節慶",perPage:"每頁",s5:"⑤ 商品資料",print:"列印／存成 PDF",copy:"複製訂購清單",copied:"已複製訂購清單。",preview:"圖冊預覽",footer:"照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。",
+zh:{stage:"第 4 步 · 把商品發出去",stageNote:"商品要發到 LINE 群組、IG 或印出來，需要一張整齊好看的圖與一段接龍文字。",contactBtn:"加 LINE 聯絡我們",contactNote:"示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。",pickup:"取貨方式與時間地點",shipping:"運費說明",contact:"團主聯絡與訂購方式",deadlineTime:"截止時間（選填）",pickupLine:"取貨：{v}",shippingLine:"運費：{v}",contactLine:"聯絡：{v}",itemN:"商品 {n}",qtyCol:"數量",outA4:"A4 圖冊／PDF",outSq:"LINE／IG 方圖",s6:"⑥ LINE／IG 單張圖",sqFormat:"尺寸",sq11:"方形 1080×1080",sq45:"直式 4:5 1080×1350",sqPer:"每張商品數",sqHintEditor:"到右邊預覽切換「LINE／IG 方圖」，每張都能單獨下載。",copy:"複製接龍文字（+1）",copied:"已複製接龍文字。",plusHow:"接龍方式：回覆「姓名 品項編號×數量」",plusEx:"範例：王小明 1×2、3×1",plusJoin:"接龍：",sqHint:"留言「編號 +1」跟團",sqDl:"下載這張圖片",sqN:"第 {n} / {t} 張",errHeic:"「{f}」是 HEIC（iPhone 預設格式），這個格式瀏覽器打不開。請改用 JPG：iPhone 到「設定 → 相機 → 格式 → 最相容」，或把照片轉成 JPG／PNG 再放進來。",demoPickup:"示範：週五 19:00 後到店自取",demoShip:"示範：滿 NT$1,000 免運",demoContact:"示範：LINE @示範團主",orderer:"訂購人：＿＿＿＿＿＿　聯絡方式：＿＿＿＿＿＿＿＿",home:"← 回到作品集",title:"團購圖冊產生器",intro:"放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。",editTitle:"整理你的圖冊",s1:"① 放照片",drop:"把照片拖到這裡，或從相簿選擇",choose:"選擇照片",sets:"示範商品（換一組試試看）",setHome:"家居小物",setPlants:"花草植物",setStat:"文具紙品",setAcc:"服飾配件",errSample:"示範圖載入失敗，請再試一次。",clear:"清空",limits:"支援 JPG、PNG、WebP；單張最多 12 MB，最多 24 張。",s2:"② 整批整理",ratio:"統一比例",auto:"自動整理（色階、色調、亮度統一、輕度銳化）",before:"整理前",after:"整理後",focus:"裁切位置（拖曳，或用方向鍵）",beforeHint:"先點下方商品縮圖選一件，上面就會顯示它整理前後的樣子。",s3:"③ 圖冊資料",bookTitle:"圖冊標題",bookSub:"副標",currency:"貨幣符號（只改顯示）",deadline:"截止日（選填）",note:"備註（選填）",s4:"④ 版型",clean:"乾淨白",warmT:"暖紙感",festive:"柔和節慶",perPage:"每頁",s5:"⑤ 商品資料",print:"列印／存成 PDF",preview:"圖冊預覽",footer:"照片只在你的瀏覽器裡處理，不會上傳；關閉頁面後就清空。示範商品與價格都是示範資料，不代表市場行情；成效未驗證。",
  name:"品名",spec:"規格",price:"價格",bright:"亮度",temp:"色溫",remove:"移除",dl:"下載這一頁圖片",pageN:"第 {n} / {t} 頁",spreadT:"各張亮度差（標準差）：整理前 {b} → 整理後 {a}",spreadOff:"自動整理已關閉，亮度差 {b}。",
  errBig:"「{f}」超過 12 MB，已略過。",errType:"「{f}」這個格式瀏覽器打不開，請先轉成 JPG 或 PNG。",errMany:"最多放 24 張，其餘已略過。",busy:"正在整理 {i} / {n}…",loadingSamples:"正在載入示範商品…",ready:"已放入 {n} 件商品。",
  defTitle:"本週選物",defSub:"日常裡的手作好物",pagesCover:"{n} 件選物",orderList:"訂購清單",deadlineLine:"截止日：{d}",demoNote:"示範商品與示範數字",empty:"還沒有商品，請先放入照片。",
  samples:{succulent:["陶盆多肉","7cm 陶盆"],wreath:["乾燥花圈","直徑 25cm"],wateringcan:["手工小噴壺","容量 500ml"],seeds:["手繪種子紙袋組","一組 3 包"],shears:["園藝剪刀","不鏽鋼"],potset:["小陶盆三件組","一組 3 個"],planner:["手帳本","A5，附束帶"],pen:["鋼筆與墨水組","一組"],stickers:["貼紙片","一張"],washi:["紙膠帶組","一組 4 捲"],cards:["卡片與信封組","一組 3 套"],stamp:["木柄小印章","含印泥盒"],scarf:["絲巾","70×70cm"],hat:["帆布漁夫帽","均碼"],socks:["針織襪二入","均碼"],earrings:["手作耳環","一對"],cardholder:["皮革卡夾","6 卡位"],hairties:["布面髮圈組","一組 4 個"],candle:["手作香氛蠟燭","玻璃罐 180g"],tote:["帆布托特袋","米白，35×40cm"],mug:["陶製馬克杯","手工釉，300ml"],napkins:["亞麻餐巾組","一組 4 條"],tray:["木質小托盤","櫸木，28cm"],flowers:["乾燥花束","一束"],soap:["手工皂","100g"],notebook:["筆記本與鉛筆組","A5，附鉛筆 2 枝"]}},
-en:{home:"← Back to portfolio",title:"Group-Buy Catalog Maker",intro:"Drop in product photos and tidy them into one catalog, then save it as a PDF or images. Try the sample products first, then switch to your own photos.",editTitle:"Tidy your catalog",s1:"① Add photos",drop:"Drag photos here, or pick from your gallery",choose:"Choose photos",sets:"Sample products (try another set)",setHome:"Home goods",setPlants:"Plants",setStat:"Stationery",setAcc:"Accessories",errSample:"Couldn't load the sample images. Please try again.",clear:"Clear",limits:"JPG, PNG or WebP; up to 12 MB each, up to 24 photos.",s2:"② Tidy as a batch",ratio:"Same shape for all",auto:"Auto-tidy (levels, colour, matched brightness, light sharpen)",before:"Before",after:"After",focus:"Crop position (drag, or use arrow keys)",beforeHint:"Tap a product thumbnail below to see its before and after here.",s3:"③ Catalog details",bookTitle:"Catalog title",bookSub:"Subtitle",currency:"Currency symbol (display only)",deadline:"Deadline (optional)",note:"Note (optional)",s4:"④ Layout",clean:"Clean white",warmT:"Warm paper",festive:"Soft festive",perPage:"Per page",s5:"⑤ Products",print:"Print / Save as PDF",copy:"Copy order list",copied:"Order list copied.",preview:"Catalog preview",footer:"Photos are processed only in your browser and are never uploaded; closing the page clears everything. Sample products and prices are illustrative, not market rates; results not verified.",
+en:{stage:"Step 4 · Send the products out",stageNote:"To post products in a LINE group, on IG or in print, you need one tidy image and a ready-to-paste order text.",contactBtn:"Add us on LINE",contactNote:"Demo: this is where your LINE Official Account or smart assistant would connect. The button sends nothing.",pickup:"Pickup details (time and place)",shipping:"Shipping note",contact:"Organiser contact and how to order",deadlineTime:"Deadline time (optional)",pickupLine:"Pickup: {v}",shippingLine:"Shipping: {v}",contactLine:"Contact: {v}",itemN:"Item {n}",qtyCol:"Qty",outA4:"A4 catalog / PDF",outSq:"LINE / IG square",s6:"⑥ LINE / IG single image",sqFormat:"Size",sq11:"Square 1080×1080",sq45:"Portrait 4:5 1080×1350",sqPer:"Items per image",sqHintEditor:"Switch the preview on the right to “LINE / IG square”; every image downloads on its own.",copy:"Copy +1 order text",copied:"Order text copied.",plusHow:"How to join: reply “name item-number×qty”",plusEx:"Example: Amy 1×2, 3×1",plusJoin:"Orders:",sqHint:"Comment “item no. +1” to join",sqDl:"Download this image",sqN:"Image {n} / {t}",errHeic:"\"{f}\" is a HEIC photo (the iPhone default) and this browser cannot open it. Please use JPG: on iPhone go to Settings → Camera → Formats → Most Compatible, or convert the photo to JPG/PNG first.",demoPickup:"Sample: pick up at the shop after 7 pm on Friday",demoShip:"Sample: free shipping over NT$1,000",demoContact:"Sample: LINE @sample-host",orderer:"Name: ______   Contact: ________",home:"← Back to portfolio",title:"Group-Buy Catalog Maker",intro:"Drop in product photos and tidy them into one catalog, then save it as a PDF or images. Try the sample products first, then switch to your own photos.",editTitle:"Tidy your catalog",s1:"① Add photos",drop:"Drag photos here, or pick from your gallery",choose:"Choose photos",sets:"Sample products (try another set)",setHome:"Home goods",setPlants:"Plants",setStat:"Stationery",setAcc:"Accessories",errSample:"Couldn't load the sample images. Please try again.",clear:"Clear",limits:"JPG, PNG or WebP; up to 12 MB each, up to 24 photos.",s2:"② Tidy as a batch",ratio:"Same shape for all",auto:"Auto-tidy (levels, colour, matched brightness, light sharpen)",before:"Before",after:"After",focus:"Crop position (drag, or use arrow keys)",beforeHint:"Tap a product thumbnail below to see its before and after here.",s3:"③ Catalog details",bookTitle:"Catalog title",bookSub:"Subtitle",currency:"Currency symbol (display only)",deadline:"Deadline (optional)",note:"Note (optional)",s4:"④ Layout",clean:"Clean white",warmT:"Warm paper",festive:"Soft festive",perPage:"Per page",s5:"⑤ Products",print:"Print / Save as PDF",preview:"Catalog preview",footer:"Photos are processed only in your browser and are never uploaded; closing the page clears everything. Sample products and prices are illustrative, not market rates; results not verified.",
  name:"Name",spec:"Details",price:"Price",bright:"Brightness",temp:"Warmth",remove:"Remove",dl:"Download this page as image",pageN:"Page {n} / {t}",spreadT:"Brightness spread (std dev): before {b} → after {a}",spreadOff:"Auto-tidy is off; brightness spread {b}.",
  errBig:"\"{f}\" is over 12 MB and was skipped.",errType:"Your browser can't open \"{f}\". Please convert it to JPG or PNG first.",errMany:"Up to 24 photos; the rest were skipped.",busy:"Tidying {i} / {n}…",loadingSamples:"Loading sample products…",ready:"{n} products added.",
  defTitle:"This Week's Picks",defSub:"Handmade things for everyday",pagesCover:"{n} picks",orderList:"Order list",deadlineLine:"Deadline: {d}",demoNote:"Sample products and sample numbers",empty:"No products yet. Add some photos first.",
@@ -105,7 +116,7 @@ const SETS={home:[["candle","sample-01-candle.webp",380],["tote","sample-02-tote
 const TARGET_LUMA=166,MAX_SIDE=1600,TILE=720,MAX_ITEMS=24,MAX_BYTES=12*1024*1024,PW=1240,PH=1754;
 const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"zh";
-const S={set:"home",ratio:1,auto:true,style:"clean",per:4,sel:0,items:[],edited:{title:false,sub:false}};
+const S={set:"home",ratio:1,auto:true,style:"clean",per:4,sel:0,items:[],out:"a4",sqFmt:"11",sqPer:4,edited:{title:false,sub:false,pickup:false,shipping:false,contact:false}};
 let nextId=1,redrawTimer=0,busy=false;
 const t=(k,v)=>{let s=COPY[lang][k]??k;if(v)for(const a in v)s=s.replace("{"+a+"}",v[a]);return s};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -116,9 +127,9 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 function toSource(bitmapOrImg){const w=bitmapOrImg.width,h=bitmapOrImg.height,k=Math.min(1,MAX_SIDE/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bitmapOrImg,0,0,c.width,c.height);if(bitmapOrImg.close)bitmapOrImg.close();return c}
 async function decodeFile(file){
   if(file.size>MAX_BYTES)throw new Error(t("errBig",{f:file.name}));
-  if(/heic|heif/i.test(file.type)||/\.(heic|heif)$/i.test(file.name))throw new Error(t("errType",{f:file.name}));
+  const heic=/heic|heif/i.test(file.type)||/\.(heic|heif)$/i.test(file.name);
   try{return toSource(await createImageBitmap(file,{imageOrientation:"from-image"}))}
-  catch(e){throw new Error(t("errType",{f:file.name}))}
+  catch(e){throw new Error(t(heic?"errHeic":"errType",{f:file.name}))}
 }
 function newItem(src,extra){return Object.assign({id:nextId++,src,name:"",spec:"",price:"",fx:.5,fy:.5,bright:0,temp:0,cache:{},key:null,demo:false,nameEdited:false,specEdited:false},extra)}
 function markSet(key){document.querySelectorAll("#sets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.set===key)))}
@@ -134,11 +145,11 @@ async function loadSamples(setKey){
 async function addFiles(fileList){
   if(busy)return;busy=true;const files=[...fileList];let msgs=[];
   const demoOnly=S.items.length>0&&S.items.every(i=>i.demo);
-  if(demoOnly){S.items=[];S.sel=0}
+  if(demoOnly){S.items=[];S.sel=0;for(const k of["pickup","shipping","contact"])if(!S.edited[k]){$(k).value="";S.edited[k]=true}}
   for(let i=0;i<files.length;i++){
     if(S.items.length>=MAX_ITEMS){msgs.push(t("errMany"));break}
     say(t("busy",{i:i+1,n:files.length}));await tick();
-    try{const src=await decodeFile(files[i]);S.items.push(newItem(src,{name:files[i].name.replace(/\.[^.]+$/,"").slice(0,40),nameEdited:true}))}
+    try{const src=await decodeFile(files[i]);S.items.push(newItem(src,{}))}
     catch(e){msgs.push(e.message)}
   }
   busy=false;markSet(null);rebuildRows();redraw();
@@ -197,10 +208,14 @@ function wrap(ctx,str,maxW,maxLines){const lines=[];let cur="";for(const ch of s
 const THEMES={clean:{bg:"#fffdf9",ink:"#193a35",muted:"#6a746d",accent:"#a9803f",band:null,line:"#e4dfd3"},warm:{bg:"#f3ebdc",ink:"#3a2f22",muted:"#7a6a58",accent:"#a5652f",band:null,line:"#dccfb8"},festive:{bg:"#f2f1e4",ink:"#193a35",muted:"#5f6d62",accent:"#b08a3c",band:"#2c5a4f",line:"#d6d9c3"}};
 const cur=()=>$("cur").value;
 const price=it=>it.price===""||isNaN(Number(it.price))?"":cur()+" "+Number(it.price).toLocaleString("en-US");
-const nameOf=it=>it.key&&!it.nameEdited?COPY[lang].samples[it.key][0]:it.name;
+const itemNo=it=>S.items.indexOf(it)+1;
+const nameOf=it=>it.key&&!it.nameEdited?COPY[lang].samples[it.key][0]:(it.name.trim()||t("itemN",{n:itemNo(it)}));
 const specOf=it=>it.key&&!it.specEdited?COPY[lang].samples[it.key][1]:it.spec;
 const bookTitle=()=>$("bookTitle").value||"";const bookSub=()=>$("bookSub").value||"";
 const demoAny=()=>S.items.some(i=>i.demo);
+const WK={zh:["日","一","二","三","四","五","六"],en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]};
+function deadlineStr(){const v=$("deadline").value;if(!v)return"";const [y,m,d]=v.split("-").map(Number),w=WK[lang][new Date(y,m-1,d).getDay()],tm=$("deadlineTime").value;return y+"/"+String(m).padStart(2,"0")+"/"+String(d).padStart(2,"0")+(lang==="zh"?"（"+w+"）":" ("+w+")")+(tm?" "+tm:"")}
+function infoLines(){const o=[];const pk=$("pickup").value.trim(),sh=$("shipping").value.trim(),ct=$("contact").value.trim();if(pk)o.push(t("pickupLine",{v:pk}));if(sh)o.push(t("shippingLine",{v:sh}));if(ct)o.push(t("contactLine",{v:ct}));return o}
 function roundRect(x,r,X,Y,w,h){x.beginPath();x.roundRect(X,Y,w,h,r)}
 function drawTile(x,it,X,Y,w,h){const c=tile(it,true);x.save();roundRect(x,14,X,Y,w,h);x.clip();x.drawImage(c,X,Y,w,h);x.restore();roundRect(x,14,X,Y,w,h);x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=2;x.stroke()}
 function pageBase(canvas,th){canvas.width=PW;canvas.height=PH;const x=canvas.getContext("2d");x.fillStyle=th.bg;x.fillRect(0,0,PW,PH);x.textBaseline="alphabetic";if(th.band){x.fillStyle=th.band;x.fillRect(0,0,PW,150)}return x}
@@ -236,18 +251,74 @@ function drawEnd(canvas,total){
   const th=THEMES[S.style],x=pageBase(canvas,th);
   x.font="700 64px "+SERIF;x.fillStyle=th.band?"#f6f3ed":th.ink;x.fillText(t("orderList"),100,th.band?98:150);
   let y=240;x.font="34px "+SANS;
-  const dl=$("deadline").value;
-  if(dl){x.fillStyle=th.accent;x.font="700 38px "+SANS;x.fillText(t("deadlineLine",{d:dl.replace(/-/g,"/")}),100,y);y+=64}
+  const dl=deadlineStr();
+  if(dl){x.fillStyle=th.accent;x.font="700 38px "+SANS;x.fillText(t("deadlineLine",{d:dl}),100,y);y+=64}
+  x.fillStyle=th.ink;x.font="30px "+SANS;
+  infoLines().forEach(l=>{wrap(x,l,PW-200,2).forEach(w=>{x.fillText(w,100,y);y+=42});y+=4});
   const note=$("note").value.trim();
   if(note){x.fillStyle=th.muted;x.font="30px "+SANS;wrap(x,note,PW-200,3).forEach(l=>{x.fillText(l,100,y);y+=44});y+=16}
-  x.fillStyle=th.line;x.fillRect(100,y,PW-200,3);y+=56;
-  const room=PH-140-y,step=Math.min(54,room/Math.max(S.items.length,1));x.font=Math.round(step*.6)+"px "+SANS;
-  S.items.forEach(it=>{x.fillStyle=th.ink;x.textAlign="left";x.fillText(fit(x,nameOf(it)+"　"+specOf(it),PW-200-260),100,y);x.textAlign="right";x.fillStyle=th.accent;x.fillText(price(it),PW-100,y);y+=step});
-  x.textAlign="left";footerNote(x,th,total,total);
+  x.fillStyle=th.line;x.fillRect(100,y,PW-200,3);y+=50;
+  const qx=PW-100-170,px=qx-24,hasOrd=S.items.length>0;
+  x.font="600 26px "+SANS;x.fillStyle=th.muted;x.textAlign="right";x.fillText(t("price"),px,y);x.fillText(t("qtyCol"),PW-100-85,y);x.textAlign="left";y+=58;
+  const room=PH-250-y,step=Math.min(56,room/Math.max(S.items.length,1));x.font=Math.round(step*.58)+"px "+SANS;
+  S.items.forEach((it,i)=>{x.fillStyle=th.muted;x.textAlign="left";x.fillText(String(i+1)+".",100,y);x.fillStyle=th.ink;x.fillText(fit(x,nameOf(it)+"　"+specOf(it),px-100-60-210),150,y);x.textAlign="right";x.fillStyle=th.accent;x.fillText(price(it),px,y);
+    x.fillStyle=th.line;x.fillRect(qx,y+8,170,2);y+=step});
+  x.textAlign="left";
+  if(hasOrd){x.font="26px "+SANS;x.fillStyle=th.muted;x.fillText(t("orderer"),100,PH-130)}
+  footerNote(x,th,total,total);
 }
+
+/* ---------- LINE / IG square images ---------- */
+const sqSize=()=>[1080,S.sqFmt==="45"?1350:1080];
+function drawSquare(canvas,list,start,pageNo,total){
+  const [W,H]=sqSize(),th=THEMES[S.style];canvas.width=W;canvas.height=H;
+  const x=canvas.getContext("2d");x.fillStyle=th.bg;x.fillRect(0,0,W,H);x.textBaseline="alphabetic";x.textAlign="left";
+  const bandH=th.band?132:0;if(th.band){x.fillStyle=th.band;x.fillRect(0,0,W,bandH)}
+  x.fillStyle=th.band?"#f6f3ed":th.ink;x.font="700 58px "+SERIF;x.fillText(fit(x,bookTitle()||t("defTitle"),W-120),60,th.band?88:98);
+  const row2=th.band?190:148,dl=deadlineStr();let pillW=0;
+  if(dl){x.font="700 28px "+SANS;const txt=t("deadlineLine",{d:dl}).replace("截止日：","截止 ");pillW=Math.min(W-120,x.measureText(txt).width+40);x.fillStyle=th.accent;roundRect(x,24,W-60-pillW,row2-34,pillW,48);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText(fit(x,txt,pillW-30),W-60-pillW/2,row2);x.textAlign="left"}
+  x.font="28px "+SANS;x.fillStyle=th.muted;x.fillText(fit(x,bookSub(),W-120-pillW-20),60,row2);
+  // footer lines
+  const lines=infoLines();lines.push(t("sqHint"));
+  x.font="26px "+SANS;const flines=[];lines.forEach((l,i)=>wrap(x,l,W-120,2).forEach(w=>flines.push([w,i===lines.length-1])));
+  const lh=36,footH=22+flines.length*lh+50,fy=H-footH;
+  x.fillStyle=th.line;x.fillRect(60,fy,W-120,3);
+  let ty=fy+22+26;flines.forEach(([w,hint])=>{x.fillStyle=hint?th.accent:th.ink;x.font=(hint?"700 ":"")+"26px "+SANS;x.fillText(w,60,ty);ty+=lh});
+  x.font="22px "+SANS;x.fillStyle=th.muted;if(demoAny())x.fillText(t("demoNote"),60,H-30);x.textAlign="right";x.fillText(pageNo+" / "+total,W-60,H-30);x.textAlign="left";
+  // grid
+  const n=list.length,cols=n<=2?2:n===3?3:n===4?2:3,rows=Math.ceil(n/cols),gap=24;
+  const top=row2+34,areaH=fy-20-top,cellW=(W-120-gap*(cols-1))/cols,cellH=(areaH-gap*(rows-1))/rows,[tw,th2]=tileSize(),horiz=cols===2;
+  list.forEach((it,i)=>{
+    const col=i%cols,rw=Math.floor(i/cols),cx=60+col*(cellW+gap),cy=top+rw*(cellH+gap);
+    let dw,dh,lx,tyy;
+    if(horiz){const s2=Math.min(cellW*.55/tw,cellH/th2);dw=tw*s2;dh=th2*s2;drawTile(x,it,cx,cy,dw,dh);lx=cx+dw+18;tyy=cy+40;
+      const tw2=cellW-dw-18;x.fillStyle=th.ink;x.font="700 30px "+SANS;wrap(x,nameOf(it),tw2,3).forEach(l=>{x.fillText(l,lx,tyy);tyy+=38});
+      x.font="23px "+SANS;x.fillStyle=th.muted;if(specOf(it)){x.fillText(fit(x,specOf(it),tw2),lx,tyy);tyy+=34}
+      x.font="700 34px "+SANS;x.fillStyle=th.accent;x.fillText(fit(x,price(it),tw2),lx,tyy+6)}
+    else{const textH=100,s2=Math.min(cellW/tw,(cellH-textH)/th2);dw=tw*s2;dh=th2*s2;lx=cx+(cellW-dw)/2;drawTile(x,it,lx,cy,dw,dh);
+      x.fillStyle=th.ink;x.font="700 26px "+SANS;x.fillText(fit(x,nameOf(it),dw),lx,cy+dh+36);
+      x.font="700 28px "+SANS;x.fillStyle=th.accent;x.fillText(fit(x,price(it),dw),lx,cy+dh+72)}
+    // item number badge
+    const bx=(horiz?cx:lx)+26,by=cy+26;x.fillStyle=th.ink;x.beginPath();x.arc(bx,by,20,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.font="700 22px "+SANS;x.textAlign="center";x.fillText(String(start+i+1),bx,by+8);x.textAlign="left";
+  });
+}
+function renderSquares(){
+  const host=$("squares");host.replaceChildren();
+  if(!S.items.length){const p=document.createElement("p");p.className="hint";p.textContent=t("empty");host.append(p);return}
+  const per=S.sqPer,total=Math.ceil(S.items.length/per);
+  for(let n=1;n<=total;n++){
+    const wrapEl=document.createElement("div"),bar=document.createElement("div"),cv=document.createElement("canvas"),btn=document.createElement("button");
+    wrapEl.className="pagewrap";bar.className="pagebar";cv.className="sq-canvas";cv.setAttribute("role","img");cv.setAttribute("aria-label",t("sqN",{n,t:total}));
+    const lab=document.createElement("span");lab.textContent=t("sqN",{n,t:total});btn.type="button";btn.className="btn";btn.textContent=t("sqDl");
+    btn.onclick=()=>cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="line-ig-"+n+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png");
+    bar.append(lab,btn);wrapEl.append(bar,cv);host.append(wrapEl);
+    drawSquare(cv,S.items.slice((n-1)*per,n*per),(n-1)*per,n,total);
+  }
+}
+function applyOut(){$("pages").hidden=S.out==="sq";$("squares").hidden=S.out!=="sq";document.querySelectorAll("#outs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.out===S.out)))}
 function renderPages(){
   const host=$("pages");host.replaceChildren();
-  if(!S.items.length){const p=document.createElement("p");p.className="hint";p.textContent=t("empty");host.append(p);return}
+  if(!S.items.length){const p=document.createElement("p");p.className="hint";p.textContent=t("empty");host.append(p);renderSquares();return}
   const pp=Math.ceil(S.items.length/S.per),total=pp+2;
   for(let n=1;n<=total;n++){
     const wrapEl=document.createElement("div"),bar=document.createElement("div"),cv=document.createElement("canvas"),btn=document.createElement("button");
@@ -257,6 +328,7 @@ function renderPages(){
     bar.append(lab,btn);wrapEl.append(bar,cv);host.append(wrapEl);
     if(n===1)drawCover(cv,total);else if(n===total)drawEnd(cv,total);else drawProducts(cv,n,total,n-2);
   }
+  renderSquares();
 }
 
 /* ---------- editor ui ---------- */
@@ -278,7 +350,7 @@ function rebuildRows(){
     const th=document.createElement("button");th.type="button";th.className="thumb";th.setAttribute("aria-label",nameOf(it));th.append(document.createElement("canvas"));th.onclick=()=>{S.sel=i;updateCompare()};
     const g=document.createElement("div");
     g.innerHTML='<div class="grid"><div class="f-name"><label>'+t("name")+'</label><input type="text" class="n" maxlength="40"></div><div><label>'+t("spec")+'</label><input type="text" class="s" maxlength="40"></div><div><label>'+t("price")+'</label><input type="number" class="p" min="0" step="1" inputmode="numeric"></div></div><div class="sliders"><div><label>'+t("bright")+'</label><input type="range" class="b" min="-40" max="40" step="1" aria-label="'+t("bright")+'"></div><div><label>'+t("temp")+'</label><input type="range" class="w" min="-40" max="40" step="1" aria-label="'+t("temp")+'"></div><button type="button" class="del" aria-label="'+t("remove")+'">✕</button></div>';
-    const q=s=>g.querySelector(s);q(".n").value=nameOf(it);q(".s").value=specOf(it);q(".p").value=it.price;q(".b").value=it.bright;q(".w").value=it.temp;
+    const q=s=>g.querySelector(s);q(".n").value=it.key&&!it.nameEdited?nameOf(it):it.name;q(".n").placeholder=t("itemN",{n:i+1});q(".s").value=specOf(it);q(".p").value=it.price;q(".b").value=it.bright;q(".w").value=it.temp;
     q(".n").oninput=e=>{it.name=e.target.value;it.nameEdited=true;redraw()};q(".s").oninput=e=>{it.spec=e.target.value;it.specEdited=true;redraw()};q(".p").oninput=e=>{it.price=e.target.value;redraw()};
     q(".b").oninput=e=>{it.bright=Number(e.target.value);S.sel=i;redraw()};q(".w").oninput=e=>{it.temp=Number(e.target.value);S.sel=i;redraw()};
     q(".del").onclick=()=>{S.items.splice(i,1);rebuildRows();redraw()};
@@ -306,6 +378,7 @@ function setLang(v){
   $("home").href="/?lang="+v;$("files").setAttribute("aria-label",t("choose"));
   if(!S.edited.title)$("bookTitle").value=t("defTitle");
   if(!S.edited.sub)$("bookSub").value=t("defSub");
+  if(!S.edited.pickup)$("pickup").value=t("demoPickup");if(!S.edited.shipping)$("shipping").value=t("demoShip");if(!S.edited.contact)$("contact").value=t("demoContact");
   const u=new URL(location.href);u.searchParams.set("lang",v);history.replaceState(null,"",u);
   rebuildRows();redraw();
 }
@@ -314,22 +387,34 @@ function group(sel,attr,fn){document.querySelectorAll(sel+" button").forEach(b=>
 group("#ratios","ratio",v=>{S.ratio=Number(v);redraw()});group("#styles","style",v=>{S.style=v;redraw()});group("#pers","per",v=>{S.per=Number(v);redraw()});
 $("auto").onchange=e=>{S.auto=e.target.checked;redraw()};
 $("bookTitle").oninput=()=>{S.edited.title=true;redraw()};$("bookSub").oninput=()=>{S.edited.sub=true;redraw()};
-["cur","deadline","note"].forEach(id=>$(id).addEventListener("input",redraw));
+["cur","deadline","deadlineTime","note"].forEach(id=>$(id).addEventListener("input",redraw));
+["pickup","shipping","contact"].forEach(id=>$(id).addEventListener("input",()=>{S.edited[id]=true;redraw()}));
+group("#sqfmt","fmt",v=>{S.sqFmt=v;redraw()});group("#sqper","sqper",v=>{S.sqPer=Number(v);redraw()});group("#outs","out",v=>{S.out=v;applyOut()});
 $("choose").onclick=()=>$("files").click();$("files").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 document.querySelectorAll("#sets button").forEach(b=>b.onclick=()=>loadSamples(b.dataset.set));
 $("clear").onclick=()=>{S.items=[];S.sel=0;markSet(null);rebuildRows();redraw();say("")};
 const drop=$("drop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
 drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
-$("print").onclick=()=>window.print();
+$("print").onclick=()=>window.print();$("contact-demo").onclick=()=>{$("contact-note").hidden=false};
+function plusText(){
+  const L=[],sub=bookSub(),dl=deadlineStr();
+  L.push("【"+(bookTitle()||t("defTitle"))+"】"+(sub?" "+sub:""));
+  if(dl)L.push(t("deadlineLine",{d:dl}));
+  infoLines().forEach(l=>L.push(l));
+  const note=$("note").value.trim();if(note)L.push(note);
+  L.push("────────");
+  S.items.forEach((it,i)=>L.push((i+1)+". "+[nameOf(it),specOf(it)].filter(Boolean).join(" ")+(price(it)?"　"+price(it):"")));
+  L.push("────────");
+  L.push(t("plusHow"));L.push(t("plusEx"));L.push(t("plusJoin"));L.push("1. ");
+  return L.join("\n");
+}
 $("copy").onclick=async()=>{
-  const lines=[bookTitle()];if($("deadline").value)lines.push(t("deadlineLine",{d:$("deadline").value.replace(/-/g,"/")}));lines.push("");
-  S.items.forEach(it=>lines.push([nameOf(it),specOf(it),price(it)].filter(Boolean).join("　")));
-  const text=lines.join("\n");
+  const text=plusText();
   try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}
   say(t("copied"));
 };
-window.addEventListener("load",()=>{setLang(lang);setTimeout(()=>loadSamples("home"),0)});
+window.addEventListener("load",()=>{const d=new Date();d.setDate(d.getDate()+7);$("deadline").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("deadlineTime").value="23:00";setLang(lang);setTimeout(()=>loadSamples("home"),0)});
 </script>
 </body>
 </html>

@@ -431,6 +431,10 @@ export const COPY = {
     jumpClient: "③ 分工與準備圖解",
     jumpApi: "④ 接 API 上線",
     heroMeta: "示範茶行與價格僅供教學展示，不作實際販售；未連接即時外部金流或自動發信。",
+    stage: "第 2 步 · 客人來問",
+    stageNote: "客人來問時，先有人接住、答得準，該轉給負責人的才轉。",
+    contactBtn: "加 LINE 聯絡我們",
+    contactNote: "示範：這裡可接你的 LINE 官方帳號，讓同一位 AI 客服在 LINE 上接客人的提問；按鈕不會真的送出任何東西。",
 
     part1Kicker: "PART 01 · 前台體驗 ＋ 原理透視",
     part1Title: "先當一次茶行客人，再掀開蓋子看它怎麼答",
@@ -626,6 +630,10 @@ export const COPY = {
     jumpClient: "3 · Owner Guide",
     jumpApi: "4 · Connect API",
     heroMeta: "Sample demo storefront with illustrative prices for teaching purposes only; no live checkout or automated outreach.",
+    stage: "Step 2 · Customers ask",
+    stageNote: "When customers ask, someone answers first and accurately; only what needs the owner is handed over.",
+    contactBtn: "Add us on LINE",
+    contactNote: "Demo: this is where your LINE Official Account would connect, so the same AI concierge can take questions on LINE. The button sends nothing.",
 
     part1Kicker: "PART 01 · LIVE FRONTSTAGE + UNDER THE HOOD",
     part1Title: "Play the Customer First—Then Lift the Hood",
