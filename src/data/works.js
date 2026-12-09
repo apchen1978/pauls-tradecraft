@@ -39,7 +39,7 @@ export const works = [
     id: "mori-soft-furnishing-website",
     section: "operations",
     featuredRank: 4,
-    cover: "/images/cover-mori-soft-furnishing.webp?v=3",
+    cover: "/images/cover-mori-soft-furnishing.webp?v=4",
     imageAlt: { zh: "MORI v2 客廳裡的深綠窗簾、白紗與單椅", en: "MORI v2 living room with deep green drapes, sheer curtains, and a chair" },
     span: "col-span-1",
     icon: "briefcase",

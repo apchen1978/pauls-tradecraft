@@ -17,7 +17,7 @@ const CONTENT = {
         description:
           "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的 Brief。示範頁，成效未驗證。",
         tags: ["品牌官網", "日照遮光對比", "空間詢價 Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverSrcSet: undefined,
         coverAlt: "MORI 軟裝品牌官網的窗簾、白紗與單椅實景畫面",
         href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
@@ -125,7 +125,7 @@ const CONTENT = {
         description:
           "You get: a brand site that earns trust first, then helps visitors say what they need. They test daylight versus blackout drapes and end with a room brief they can send straight to the shop. Demo; outcomes not verified.",
         tags: ["Brand Website", "Daylight Toggle", "Inquiry Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=3",
+        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverSrcSet: undefined,
         coverAlt: "MORI soft-furnishing site featuring deep green drapes, sheer curtains, and an armchair",
         href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
