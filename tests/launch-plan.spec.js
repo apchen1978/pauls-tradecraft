@@ -91,7 +91,9 @@ test("launch plan: the address picks the audience, the language toggle rewrites 
   expect(await flags(page)).toEqual(["ok"]);
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/ROI|guarantee|保證成效|平均成效/i);
-  await expect(page.locator("#boundary")).toContainText("虛構");
+  await expect(page.locator("#boundary")).toContainText("虛擬");
+  expect(await page.locator("body").innerText()).not.toMatch(/虛構/);
+  expect(await page.content()).not.toMatch(/虛構|fictional/i);
 });
 
 test("the Digital Garage lists Ninety Days with a marketing lens and the language in its link", async ({ page }) => {

@@ -70,7 +70,9 @@ test("read the numbers: the address picks the week, the language toggle rewrites
   expect(page.url()).toContain("lang=zh");
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/ROI|guarantee|保證|benchmark of|平均成效/i);
-  await expect(page.locator("#boundary")).toContainText("虛構");
+  await expect(page.locator("#boundary")).toContainText("虛擬");
+  expect(await page.locator("body").innerText()).not.toMatch(/虛構/);
+  expect(await page.content()).not.toMatch(/虛構|fictional/i);
 });
 
 test("the Digital Garage lists Read the Numbers with a marketing lens and the language in its link", async ({ page }) => {
