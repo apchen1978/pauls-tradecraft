@@ -430,7 +430,7 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(floorLamp.size[1]).toBeLessThanOrEqual(1.55);
     expect(golden.info.lightMetrics.shadowType).toBe("PCF"); // P0: VSM 512 blurred every edge away; PCF 2048 keeps a readable shadow
     expect(golden.info.lightMetrics.shadowMapSize).toEqual([2048, 2048]);
-    expect(golden.info.lightMetrics.shadowRadius).toBe(4);
+    expect(golden.info.lightMetrics.shadowRadius).toBe(2); // was 4: the window-bar shadows stepped into streaks on the counter front
     expect(golden.info.lightMetrics.shadowNormalBias).toBe(0.02);
     // Old ceiling 8. Three new point lights bring the count to 9, which is the Room 03 cap.
     expect(golden.info.lightMetrics.lightCount).toBeLessThanOrEqual(9);
