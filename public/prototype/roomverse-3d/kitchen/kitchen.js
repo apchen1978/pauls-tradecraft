@@ -7911,7 +7911,9 @@ export async function start({ stage, onReady = () => {} }) {
   // per-frame depth pass stays cheap (no real-device numbers yet — Paul measures iPhone FPS/heat).
   sun.shadow.mapSize.set(compact ? 1024 : 2048, compact ? 1024 : 2048);
   sun.shadow.camera.left = -4; sun.shadow.camera.right = 4; sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
+  // Radius 4 -> 2 (Paul 2026-12-11, streaks on the counter front and cabinet doors): PCF takes a few taps spread `radius` texels apart, so at 4 a window-bar
+  // shadow falling on a vertical face came out as 3-4 hard-edged steps of different brightness. At 2 the steps are half as wide and read as one soft edge.
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 2; scene.add(sun);
   const hemi = new THREE.HemisphereLight(0xfff0d4, 0x6f6658, 0.68); scene.add(hemi);
   const ambient = new THREE.AmbientLight(0xffffff, 0.28); scene.add(ambient);
   const pendantLight = buildPendant(scene, materials);

@@ -21,7 +21,7 @@ test("P0a: the sun uses PCF with a 2048 map on desktop and 1024 on phones", asyn
   let lights = await page.evaluate(() => window.__room03.info().lightMetrics);
   expect(lights.shadowType).toBe("PCF");
   expect(lights.shadowMapSize).toEqual([2048, 2048]);
-  expect(lights.shadowRadius).toBeGreaterThanOrEqual(3);
+  expect(lights.shadowRadius).toBeGreaterThanOrEqual(2); // was 3: radius 4 made the window-bar shadows step into streaks on the counter front
 
   // Phones load at 390 px, so the shadow map is sized at creation there; a desktop resize keeps the desktop map.
   const phone = await page.context().browser().newPage({ viewport: { width: 390, height: 844 } });
