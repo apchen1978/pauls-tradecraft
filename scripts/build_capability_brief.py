@@ -414,7 +414,7 @@ for ln in wrap('Human–AI collaborative work · Judgment stays human; execution
 y -= 6
 c.setFont(JH, 9.2)
 c.setFillColor(HexColor('#C2CEDB'))
-for ln in wrap('15 年國際業務總監，含中國大陸通路與團隊管理  |  TOEIC 955', JH, 9.2, 430):
+for ln in wrap('15 年國際業務總監，含中國大陸通路與團隊管理  |  TOEIC 955（2019）', JH, 9.2, 430):
     c.drawString(MARGIN, snap_text(y), ln)
     y -= 15
 
