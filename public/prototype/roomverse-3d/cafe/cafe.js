@@ -1754,7 +1754,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   materials.windowChair.map = grainMap;
   materials.windowChair.bumpMap = grainMap;
   materials.windowChair.bumpScale = 0.001;
-  materials.windowChair.roughness = 0.49;
+  // The black chairs read as flat cut-outs (Paul 2026-12-11): black has almost no diffuse light to show a shape, so a little room reflection is added, on this material only,
+  // the way a lacquered bentwood chair catches the window. Roughness 0.49 -> 0.32 and an environment reflection of 0.7 (the same baked probe the gold, ceramic and steel use).
+  materials.windowChair.roughness = 0.32;
+  materials.windowChair.envMap = reflectionEnv; materials.windowChair.envMapIntensity = 0.7; reflectiveBase.windowChair = 0.7;
 
   const chair = (x, z, yaw) => {
     const vector = (xyz) => new THREE.Vector3(...xyz);
