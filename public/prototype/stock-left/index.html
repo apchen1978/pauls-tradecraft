@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>還夠用幾天？· Paul's Tradecraft</title>
+  <meta name="description" content="家裡的咖啡豆、貓砂、衛生紙：看它還能撐幾天，最晚哪一天要下單。">
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #5a6b64; --line: #d4dad1; --card: #ffffff; --ok: #1f6b4a; --ok-soft: #cfe6d6; --short: #a2402a; --short-soft: #f4d8cf; --gold: #f2cb4f; --buffer: #e8d9a8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid #bf7a2f; outline-offset: 2px; }
+    .wrap { width: min(100% - 32px, 560px); margin: 0 auto; padding: 22px 0 56px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+    h1 { margin: 6px 0 4px; font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(28px, 8vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
+    .sub { margin: 0 0 18px; color: var(--muted); }
+    .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 16px; }
+    .field { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 10px 0; }
+    .field:first-child { margin-top: 0; }
+    .field label { font-weight: 700; }
+    .field .help { grid-column: 1 / -1; margin: -2px 0 0; color: var(--muted); font-size: 13px; }
+    .field .help.bad { color: var(--short); font-weight: 700; }
+    .field input { width: 118px; min-height: 48px; padding: 6px 10px; text-align: center; font-size: 22px; font-weight: 800; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
+    .field input.name { width: 150px; font-size: 18px; font-weight: 700; }
+    .pair { display: flex; gap: 6px; }
+    .pair input:first-child { width: 96px; }
+    .field input.unit { width: 64px; font-size: 18px; font-weight: 700; }
+    .field input[aria-invalid="true"] { border-color: var(--short); background: #fff6f3; }
+    .answer { margin: 0 0 16px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 16px; background: var(--ok-soft); box-shadow: 4px 4px 0 var(--gold); }
+    .answer.idle { background: var(--paper); box-shadow: none; }
+    .answer.urgent { background: var(--short-soft); }
+    .answer strong { display: block; font-size: 30px; line-height: 1.2; font-family: "Noto Serif TC", Georgia, serif; }
+    .answer small { display: block; margin-top: 4px; font-size: 15px; }
+    .try { margin: 0 0 6px; font-weight: 700; }
+    .slider { width: 100%; min-height: 44px; accent-color: var(--ink); }
+    .days { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 8px; }
+    .day { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); background: var(--ok); }
+    .day.buffer { background: var(--buffer); }
+    .day.out { background: var(--card); border-color: var(--short); border-style: dashed; }
+    .day.past { opacity: .28; }
+    .day.order { outline: 3px solid var(--gold); outline-offset: 1px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 4px; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+    .legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .legend .day { display: inline-block; }
+    .state { margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); font-weight: 800; font-size: 18px; background: var(--ok-soft); }
+    .state.short { background: var(--short-soft); }
+    .state.order { background: #fbecc0; }
+    .state small { display: block; font-weight: 500; font-size: 14px; }
+    .note { margin: 14px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+    .story { margin: 10px 0 0; color: var(--ink); font-size: 14px; text-align: center; font-style: italic; }
+    .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/stock-left/">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/stock-left/hero.webp">
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow"><a href="/#everyday-workshop" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
+    <h1>還夠用幾天？</h1>
+    <p class="sub">家裡的咖啡豆、貓砂、衛生紙：看它還能撐幾天，最晚哪一天要下單。</p>
+
+    <section class="card" aria-label="填數字">
+      <div class="field"><label for="name">快用完的東西</label><input id="name" class="name" type="text" value="咖啡豆" maxlength="16" autocomplete="off"></div>
+      <div class="field"><label for="left">還剩多少</label><span class="pair"><input id="left" type="text" inputmode="decimal" value="500" autocomplete="off" aria-describedby="left-help"><input id="unit" class="unit" type="text" value="克" maxlength="4" autocomplete="off" aria-label="單位"></span><p class="help" id="left-help">右邊是單位：克、包、捲都可以。</p></div>
+      <div class="field"><label for="daily">每天大概用多少</label><input id="daily" type="text" inputmode="decimal" value="30" autocomplete="off" aria-describedby="daily-help"><p class="help" id="daily-help">和上面同一個單位。例如每天兩杯，約 30 克。</p></div>
+      <div class="field"><label for="lead">下單後幾天到貨</label><input id="lead" type="text" inputmode="numeric" value="3" autocomplete="off" aria-describedby="lead-help"><p class="help" id="lead-help">天。網購、宅配、去店裡買都算。</p></div>
+      <div class="field"><label for="buffer">想多留幾天緩衝</label><input id="buffer" type="text" inputmode="numeric" value="2" autocomplete="off" aria-describedby="buffer-help"><p class="help" id="buffer-help">天。怕延遲、怕忘記，就多留一點。</p></div>
+    </section>
+
+    <div class="answer idle" id="answer" role="status" aria-live="polite"><strong id="answer-main"></strong><small id="answer-detail"></small></div>
+
+    <section class="card" aria-labelledby="try-title">
+      <p class="try" id="try-title">拖一拖看：<span id="day-label">今天</span></p>
+      <input class="slider" id="day" type="range" min="0" max="30" step="1" value="0" aria-label="往後看幾天" aria-describedby="state">
+      <ul class="legend" aria-hidden="true">
+        <li><span class="day"></span>夠用</li>
+        <li><span class="day buffer"></span>緩衝</li>
+        <li><span class="day out"></span>用完了</li>
+        <li><span class="day order"></span>最晚下單日</li>
+      </ul>
+      <div class="days" id="days" aria-hidden="true"></div>
+      <div class="state" id="state" role="status" aria-live="polite"></div>
+    </section>
+
+    <p class="note">只算你填的數字，是你自己的估計；不含價格、折扣或口味，也不存任何資料。</p>
+    <p class="story">這是業務口中的「補貨點」：用量 × 到貨天數，再多留一點緩衝。搬回家裡，一樣好用。</p>
+    <img class="cover" src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(min-width: 600px) 560px, 92vw" width="800" height="400" alt="" loading="lazy" decoding="async">
+  </main>
+
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    // amounts: a number above 0 with at most 2 decimals; days: a whole number from 0 to 90
+    function amount(text) {
+      var s = String(text == null ? "" : text).trim();
+      if (!/^[0-9]+(\.[0-9]{1,2})?$/.test(s)) return null;
+      var n = parseFloat(s);
+      return n > 0 && n <= 1000000 ? n : null;
+    }
+    function days(text) {
+      var s = String(text == null ? "" : text).trim();
+      if (!/^[0-9]+$/.test(s)) return null;
+      var n = parseInt(s, 10);
+      return n >= 0 && n <= 90 ? n : null;
+    }
+    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("zh-Hant", { maximumFractionDigits: 2 }); }
+    function nameOf() { return ($("name").value || "").trim() || "這個東西"; }
+    function unitOf() { return ($("unit").value || "").trim(); }
+    var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+    function dateOf(offset) {
+      var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset);
+      return (d.getMonth() + 1) + "/" + d.getDate() + "（週" + WEEK[d.getDay()] + "）";
+    }
+    function when(offset) { return offset === 0 ? "今天" : offset === 1 ? "明天" : offset + " 天後"; }
+    function setHelp(id, ok, good, bad) {
+      $(id).setAttribute("aria-invalid", ok ? "false" : "true");
+      $(id + "-help").className = ok ? "help" : "help bad";
+      $(id + "-help").textContent = ok ? good : bad;
+    }
+    function line(el, cls, big, small) {
+      el.className = cls; el.replaceChildren(document.createTextNode(big));
+      if (small) { var s = document.createElement("small"); s.textContent = small; el.append(s); }
+    }
+
+    var slider = $("day");
+    var touched = false;
+
+    function update() {
+      var left = amount($("left").value), daily = amount($("daily").value), lead = days($("lead").value), buffer = days($("buffer").value);
+      setHelp("left", left !== null, "右邊是單位：克、包、捲都可以。", "請填大於 0 的數字。");
+      setHelp("daily", daily !== null, "和上面同一個單位。例如每天兩杯，約 30 克。", "請填大於 0 的數字。");
+      setHelp("lead", lead !== null, "天。網購、宅配、去店裡買都算。", "請填 0 到 90 的整數。");
+      setHelp("buffer", buffer !== null, "天。怕延遲、怕忘記，就多留一點。", "請填 0 到 90 的整數。");
+
+      var answer = $("answer"), main = $("answer-main"), detail = $("answer-detail"), state = $("state"), strip = $("days");
+      strip.replaceChildren();
+      if (left === null || daily === null || lead === null || buffer === null) {
+        answer.className = "answer idle"; main.textContent = "先把四個數字填好"; detail.textContent = "";
+        slider.disabled = true; state.className = "state"; state.textContent = ""; $("day-label").textContent = "今天";
+        return;
+      }
+      // full days it lasts: on day `last` there is still a whole day's use; on day last + 1 it runs short
+      var last = Math.floor(left / daily + 1e-9);
+      var orderBy = last - lead - buffer; // the latest day to order so it arrives with `buffer` days still in hand
+      main.textContent = "還能用 " + last + " 天";
+      if (orderBy <= 0) {
+        answer.className = "answer urgent";
+        var spare = last - lead;
+        detail.textContent = "今天就該下單了。" + (spare >= 0
+          ? "今天訂，" + lead + " 天後到貨時還剩 " + spare + " 天份，比你想留的 " + buffer + " 天少。"
+          : "今天訂也會先斷貨 " + (-spare) + " 天，可以先去店裡買一點撐著。");
+      } else {
+        answer.className = "answer";
+        detail.textContent = "用到 " + dateOf(last) + "。最晚 " + when(orderBy) + "，" + dateOf(orderBy) + "下單，到貨時還剩 " + buffer + " 天份。";
+      }
+
+      // the strip: one square per day, from today to a little past the run-out day
+      slider.disabled = false;
+      var span = Math.min(60, Math.max(14, last + lead + 3));
+      slider.max = String(span);
+      if (!touched) slider.value = "0";
+      if (Number(slider.value) > span) slider.value = String(span);
+      var day = Number(slider.value);
+      $("day-label").textContent = day === 0 ? "今天" : "第 " + day + " 天，" + dateOf(day);
+      for (var i = 1; i <= span; i++) {
+        var cell = document.createElement("span");
+        var kind = i > last ? " out" : (i > last - buffer ? " buffer" : "");
+        cell.className = "day" + kind + (i < day ? " past" : "") + (orderBy > 0 && i === orderBy ? " order" : "");
+        strip.append(cell);
+      }
+
+      var leftThen = Math.round((left - daily * day) * 100) / 100;
+      if (leftThen < daily && day > last) {
+        line(state, "state short", "已經用完 " + (day - last) + " 天了", "到 " + dateOf(day) + "，" + nameOf() + "在第 " + last + " 天之後就不夠一天用了。");
+      } else if (orderBy > 0 && day === orderBy) {
+        line(state, "state order", "就是今天：該下單了", "這天訂，" + lead + " 天後到貨，那時還剩 " + buffer + " 天份的" + nameOf() + "。");
+      } else if (orderBy > 0 && day > orderBy) {
+        var arrive = day + lead;
+        line(state, "state short", "已經過了最晚下單日", "這天才訂，要到第 " + arrive + " 天才到貨" + (arrive > last ? "，中間會斷貨 " + (arrive - last) + " 天。" : "，緩衝只剩 " + (last - arrive) + " 天。"));
+      } else {
+        line(state, "state", "還剩 " + fmt(Math.max(leftThen, 0)) + (unitOf() ? " " + unitOf() : "") + "（約 " + Math.max(last - day, 0) + " 天份）",
+          day === 0 ? "這是今天的" + nameOf() + "。往右拖，看看每一天還剩多少。" : "到 " + dateOf(day) + " 為止，照你填的用量。");
+      }
+    }
+
+    ["name", "unit", "left", "daily", "lead", "buffer"].forEach(function (id) { $(id).addEventListener("input", update); });
+    slider.addEventListener("input", function () { touched = true; update(); });
+    update();
+  })();
+  </script>
+</body>
+</html>

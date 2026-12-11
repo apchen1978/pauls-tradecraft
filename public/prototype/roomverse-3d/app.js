@@ -8,10 +8,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { createRoomMusic } from "./sound.js?v=auto";
+import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
+import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
 
 export const TEXT = {
-  zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
-  en: { mood: "Feeling", wall: "Wall", rug: "Rug", curtain: "Curtains", print: "Wall print", hint: "Drag to turn the room, or tap ‘Turn to the TV wall’. The address remembers your room, so a copied link opens the same one.", windowView: "Back to the window", doorView: "From the doorway", tvView: "Turn to the TV wall", entryView: "Explore the entry", recordView: "The record player", canvas: "A 3D living room; drag to turn it", save: "Save as a postcard", shuffle: "Surprise me with a room", director: "Watch the 8-second room tour", stop: "Stop the tour", close: "Close comparison", preparing: "Preparing the tour…", unavailable: "The window view could not load. Please try again.", previewTitle: "Your postcard is ready", previewLongPress: "Press and hold the picture to save it to your photos", previewOpenBrowser: "Or tap “⋯” in the upper-right menu and choose “Open in browser”, then tap Save as a postcard", previewClose: "Close postcard preview", previewAlt: "ROOMVERSE 3D postcard", directorPhases: ["Rain · warm lamps", "Daylight", "Night · warm and cool"], directorStill: "One room: warm lamps on a rainy day, daylight, then a cool-and-warm evening. The little robot turns to greet you at the end.", directorDone: "Tour finished. Your room is back as you left it.", file: "ROOMVERSE-3D-postcard.png", artFile: "ROOMVERSE-3D-illustrated-postcard.webp" },
+  zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", floor: "地板", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
+  en: { mood: "Feeling", wall: "Wall", rug: "Rug", curtain: "Curtains", print: "Wall print", floor: "Floor", hint: "Drag to turn the room, or tap ‘Turn to the TV wall’. The address remembers your room, so a copied link opens the same one.", windowView: "Back to the window", doorView: "From the doorway", tvView: "Turn to the TV wall", entryView: "Explore the entry", recordView: "The record player", canvas: "A 3D living room; drag to turn it", save: "Save as a postcard", shuffle: "Surprise me with a room", director: "Watch the 8-second room tour", stop: "Stop the tour", close: "Close comparison", preparing: "Preparing the tour…", unavailable: "The window view could not load. Please try again.", previewTitle: "Your postcard is ready", previewLongPress: "Press and hold the picture to save it to your photos", previewOpenBrowser: "Or tap “⋯” in the upper-right menu and choose “Open in browser”, then tap Save as a postcard", previewClose: "Close postcard preview", previewAlt: "ROOMVERSE 3D postcard", directorPhases: ["Rain · warm lamps", "Daylight", "Night · warm and cool"], directorStill: "One room: warm lamps on a rainy day, daylight, then a cool-and-warm evening. The little robot turns to greet you at the end.", directorDone: "Tour finished. Your room is back as you left it.", file: "ROOMVERSE-3D-postcard.png", artFile: "ROOMVERSE-3D-illustrated-postcard.webp" },
 };
 // Short labels for the single-row phone toolbar. The accessible name stays the full phrase above.
 const PHONE_BAR = {
@@ -217,6 +219,11 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
 
   // ---------- room ----------
   const W = 5.2, D = 4.6, H = 2.7, BACK = -2.2;
+  // Paul 2026-12-05: Taiwan-style 磨石子 is one finish option; oak planks stay the default. Paint the canvas only when chosen.
+  const FLOORS = {
+    oak: { zh: "橡木地板", en: "Oak planks", tex: () => floorTex, repeat: [2.6, 2.6], roughness: .55, metalness: 0 },
+    moshizi: { zh: "磨石子", en: "Terrazzo", tex: () => { const t = canvasTex(TAIWAN_TERRAZZO_SIZE, TAIWAN_TERRAZZO_SIZE, paintTaiwanTerrazzo); t.repeat.set(W / TAIWAN_TERRAZZO_TILE_M, D / TAIWAN_TERRAZZO_TILE_M); return t; }, repeat: [W / TAIWAN_TERRAZZO_TILE_M, D / TAIWAN_TERRAZZO_TILE_M], roughness: TAIWAN_TERRAZZO_ROUGHNESS, metalness: TAIWAN_TERRAZZO_METALNESS },
+  };
   const FRONT = BACK + D;
   const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
   const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 });
@@ -619,6 +626,83 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const shelfDecor = new THREE.Group(); shelfDecor.name = "tv-inset-shelf-decor"; scene.add(shelfDecor);
   let shelfDecorReady = false, shelfArtFile = null, consoleArtTexture = null;
   const pictureFile = (texture) => texture?.image?.src?.split("?")[0].split("/").pop() ?? texture?.userData?.file ?? null; // the rain view is redrawn on a canvas, which has no src
+  // Two original jars, relocated from the left sideboard to the front-right TV-console strip.
+  // Keep the original geometry and painted labels; raycast the actual console top for seating.
+  const relocatedVitamins = (() => {
+    const consoleTop = tvWall.getObjectByName("tv-console");
+    const ray = new THREE.Raycaster();
+    const consoleTopAt = (x, z) => {
+      consoleTop.updateMatrixWorld(true);
+      ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0));
+      const y = ray.intersectObject(consoleTop, false)[0]?.point.y;
+      if (y == null) throw new Error("TV console top unavailable for vitamin jar");
+      return y;
+    };
+    const TV_EYE = { x: 0, z: 0 }, LABEL_FRONT = .75 * Math.PI, faceView = (x, z) => Math.atan2(TV_EYE.x - x, TV_EYE.z - z) - LABEL_FRONT;
+    const bottleAt = { x: .22, z: 2.23 }; bottleAt.yaw = faceView(bottleAt.x, bottleAt.z);
+    const bottleY = consoleTopAt(bottleAt.x, bottleAt.z) - .001;
+    const bottleParts = [];
+    // The front label reads "roomverse 3d😋" (our own name, Paul; no brand or logo). If the emoji font draws nothing in colour, a small drawn smiley stands in.
+    const labelTex = canvasTex(512, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#f7f6f1"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#b5382e"; ctx.fillRect(0, 0, w, 20); ctx.fillRect(0, h - 22, w, 22);
+      const cx = w * .375, text = "roomverse 3d";
+      ctx.font = "bold 25px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      const tw = Math.min(ctx.measureText(text).width, 132), face = 24, x0 = cx - (tw + 6 + face) / 2, y = h / 2 - 2;
+      ctx.fillStyle = "#9a2f28"; ctx.fillText(text, x0, y, 132);
+      const fx = x0 + tw + 6 + face / 2;
+      const probe = document.createElement("canvas"); probe.width = probe.height = 24; const p2 = probe.getContext("2d");
+      p2.font = "20px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"; p2.textBaseline = "middle"; p2.fillText("😋", 1, 12);
+      const px = p2.getImageData(0, 0, 24, 24).data; let colour = false;
+      for (let k = 0; k < px.length; k += 4) if (px[k + 3] > 100 && Math.abs(px[k] - px[k + 2]) > 60) { colour = true; break; }
+      if (colour) { ctx.font = `${face}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`; ctx.textAlign = "center"; ctx.fillText("😋", fx, y + 1); }
+      else { // a simple yum face: yellow disc, two happy closed eyes, a smile and a little tongue
+        ctx.fillStyle = "#f6c430"; ctx.beginPath(); ctx.arc(fx, y, face / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#5a3a12"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        for (const ex of [-4.5, 4.5]) { ctx.beginPath(); ctx.arc(fx + ex, y - 2, 2.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(fx, y + 2, 6, Math.PI * .15, Math.PI * .85); ctx.stroke();
+        ctx.fillStyle = "#e0475a"; ctx.beginPath(); ctx.ellipse(fx + 2.5, y + 8, 2.6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(60,40,40,.3)"; ctx.fillRect(cx - 50, h - 36, 100, 3);
+    });
+    {
+      // Body: flat base, 27.5 mm radius wall with a soft heel, rounded shoulder into a 22 mm neck. v runs with height so the label maps flat.
+      const prof = [[0, 0], [.024, 0], [.0272, .003], [.0275, .008], [.0275, .0119], [.0275, .012], ...[.016, .020, .024, .028, .032, .036, .040, .044, .048, .052, .056, .060, .064].map((y) => [.0275, y]), [.0275, .068], [.0275, .0681], [.0275, .070], [.0268, .076], [.0245, .080], [.0225, .082], [.0222, .086], [0, .086]];
+      const body = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 40);
+      const pos = body.attributes.position, uv = body.attributes.uv;
+      for (let k = 0; k < pos.count; k++) { const y = pos.getY(k); uv.setY(k, THREE.MathUtils.clamp((y - .012) / (.068 - .012), 0, 1) * .98 + .01); if (y < .012 || y > .068) uv.setXY(k, .97, .5); }
+      bottleParts.push(body);
+      // Cap: 30 mm radius, 25 mm tall, fine vertical ribs, a slightly domed top; it sits over the neck (1 mm overlap).
+      const capProf = [[.0222, .081], [.030, .081], [.0302, .083], [.0302, .1035], [.0295, .105], [.012, .1055], [0, .1056]];
+      const cap = new THREE.LatheGeometry(capProf.map(([r, y]) => new THREE.Vector2(r, y)), 96);
+      const cp = cap.attributes.position;
+      for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), y = cp.getY(k), r = Math.hypot(x, z); if (r > .0299 && y > .0835 && y < .103) { const a = Math.atan2(z, x), f = 1 + .025 * (Math.cos(a * 48) > 0 ? 1 : 0); cp.setXYZ(k, x * f, y, z * f); } }
+      const cuv = cap.attributes.uv; for (let k = 0; k < cuv.count; k++) cuv.setXY(k, .97, .5);
+      bottleParts.push(cap);
+    }
+    const bottleGeometry = mergeGeometries(bottleParts.map((g) => g.index ? g.toNonIndexed() : g), false);
+    bottleParts.forEach((g) => g.dispose());
+    bottleGeometry.computeVertexNormals();
+    const bottle = new THREE.Mesh(bottleGeometry, new THREE.MeshStandardMaterial({ map: labelTex, color: "#ffffff", roughness: .42 }));
+    bottle.position.set(bottleAt.x, bottleY, bottleAt.z); bottle.rotation.y = bottleAt.yaw;
+    bottle.name = "relocated-red-vitamin"; bottle.castShadow = true; bottle.receiveShadow = true; scene.add(bottle);
+    // An orange flip-top vitamin bottle, inspired by Paul's reference photo, without branding.
+    const orangeBottleAt = { x: .305, z: 2.23 };
+    const orangeBottleY = consoleTopAt(orangeBottleAt.x, orangeBottleAt.z) - .001;
+    const orangeLabel = canvasTex(256, 128, (ctx, w, h) => { // plain: cream with an orange band and a thin sage line
+      ctx.fillStyle = '#f6f4ed'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#dc8532'; ctx.fillRect(0, h * .34, w, h * .3);
+      ctx.fillStyle = '#79976b'; ctx.fillRect(0, h * .7, w, 4);
+      // our own name on the stout orange jar (Paul, 2026-11-20): the label's front is at u .375, like the red jar's
+      ctx.fillStyle = '#f6f4ed'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "italic 700 19px Georgia, serif"; ctx.fillText("paul's", w * .375, h * .49);
+    });
+    const orangeBody = new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.03,0],[.0345,.005],[.0355,.012],[.0355,.075],[.033,.083],[.028,.088],[0,.088]].map(([r,y]) => new THREE.Vector2(r,y)),32), new THREE.MeshStandardMaterial({map:orangeLabel,roughness:.65}));
+    orangeBody.position.set(orangeBottleAt.x, orangeBottleY, orangeBottleAt.z); orangeBody.rotation.y = faceView(orangeBottleAt.x, orangeBottleAt.z); orangeBody.castShadow=true; orangeBody.name='relocated-orange-vitamin-body'; scene.add(orangeBody);
+    const orangeCap = new THREE.Mesh(new THREE.CylinderGeometry(.0305,.0305,.022,32),new THREE.MeshStandardMaterial({color:0xdc8532,roughness:.42}));
+    orangeCap.position.set(orangeBottleAt.x, orangeBottleY+.0985, orangeBottleAt.z); orangeCap.castShadow=true; orangeCap.name='relocated-orange-vitamin-lid'; scene.add(orangeCap);
+    return { surface: "tv-console", red: bottle, orange: orangeBody, lid: orangeCap, redAt: bottleAt, orangeAt: orangeBottleAt, consoleTopAt };
+  })();
+
   function buildShelfDecor(art, surface) {
     if (shelfDecorReady) return;
     shelfArtFile = pictureFile(art);
@@ -1049,14 +1133,49 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         const mesh = new THREE.Mesh(geo, mat); mesh.name = name; mesh.position.set(x, y, z);
         mesh.castShadow = false; mesh.receiveShadow = false; leftWallArtGroup.add(mesh); return mesh;
       };
-      const gold = new THREE.MeshStandardMaterial({ color: "#c49a52", metalness: .78, roughness: .28 });
-      const goldEdge = new THREE.MeshStandardMaterial({ color: "#e2c27a", metalness: .82, roughness: .18 });
-      const goldShade = new THREE.MeshStandardMaterial({ color: "#8a6a3c", metalness: .55, roughness: .48 });
-      piece(new THREE.BoxGeometry(paintW + leftFrameMargin, paintH + leftFrameMargin, .018), goldShade, 0, 0, .015, "left-wall-frame-backing");
-      [[paintW + .14, paintH + .14, .04, .038, .034, gold], [paintW + .09, paintH + .09, .026, .025, .061, goldShade], [paintW + .04, paintH + .04, .018, .014, .079, goldEdge]].forEach(([w, h, t, depth, z, mat], layer) => {
+      // Paul 2026-12-07: upgrade the harbor painting's frame from flat metallic gold to a real gallery
+      // dark walnut-mahogany wood frame (grain aligned along each rail + fine bump) with a recessed dark
+      // shadow step and a subtle antique brushed-brass inner fillet, matching the Shepherd plaque below.
+      const frameWoodTex = (vertical, baseHex, darkHex, hiHex) => {
+        const tex = canvasTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = baseHex; ctx.fillRect(0, 0, w, h);
+          for (let k = 0; k < 68; k++) {
+            const p = (k * 37.7) % (vertical ? w : h);
+            const alpha = .12 + ((k * 7919) % 17) / 68;
+            ctx.strokeStyle = k % 5 === 0 ? hiHex : darkHex;
+            ctx.globalAlpha = k % 5 === 0 ? alpha * .45 : alpha;
+            ctx.lineWidth = .8 + (k % 3) * .9;
+            ctx.beginPath();
+            if (vertical) {
+              ctx.moveTo(p, 0);
+              for (let y = 0; y <= h; y += 16) ctx.lineTo(p + Math.sin(y * .045 + k) * 1.9 + Math.sin(y * .018 + k * 2) * 1.4, y);
+            } else {
+              ctx.moveTo(0, p);
+              for (let x = 0; x <= w; x += 16) ctx.lineTo(x, p + Math.sin(x * .045 + k) * 1.9 + Math.sin(x * .018 + k * 2) * 1.4);
+            }
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        });
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(vertical ? 1 : 3, vertical ? 2 : 1);
+        return tex;
+      };
+      const woodH = frameWoodTex(false, "#5c2f21", "#2c120b", "#7a4431");
+      const woodV = frameWoodTex(true, "#5c2f21", "#2c120b", "#7a4431");
+      const deepH = frameWoodTex(false, "#3c1c13", "#1d0c08", "#552b1d");
+      const deepV = frameWoodTex(true, "#3c1c13", "#1d0c08", "#552b1d");
+      const outerH = new THREE.MeshStandardMaterial({ map: woodH, bumpMap: woodH, bumpScale: .0035, color: "#ffffff", roughness: .56, metalness: .04 });
+      const outerV = new THREE.MeshStandardMaterial({ map: woodV, bumpMap: woodV, bumpScale: .0035, color: "#ffffff", roughness: .56, metalness: .04 });
+      const recessH = new THREE.MeshStandardMaterial({ map: deepH, bumpMap: deepH, bumpScale: .0025, color: "#ffffff", roughness: .68, metalness: .02 });
+      const recessV = new THREE.MeshStandardMaterial({ map: deepV, bumpMap: deepV, bumpScale: .0025, color: "#ffffff", roughness: .68, metalness: .02 });
+      const giltFillet = new THREE.MeshStandardMaterial({ color: "#b99555", roughness: .42, metalness: .42, emissive: "#3a2810", emissiveIntensity: .18 });
+      const backingMat = new THREE.MeshStandardMaterial({ color: "#2d150e", roughness: .76, metalness: .02 });
+      piece(new THREE.BoxGeometry(paintW + leftFrameMargin, paintH + leftFrameMargin, .018), backingMat, 0, 0, .015, "left-wall-frame-backing");
+      [[paintW + .14, paintH + .14, .042, .040, .034, outerH, outerV], [paintW + .09, paintH + .09, .026, .026, .061, recessH, recessV], [paintW + .022, paintH + .022, .011, .013, .078, giltFillet, giltFillet]].forEach(([w, h, t, depth, z, matH, matV], layer) => {
         for (const side of [-1, 1]) {
-          piece(new THREE.BoxGeometry(w, t, depth), mat, 0, side * (h - t) / 2, z, `left-wall-frame-${layer}-horizontal`);
-          piece(new THREE.BoxGeometry(t, h - t * 2, depth), mat, side * (w - t) / 2, 0, z, `left-wall-frame-${layer}-vertical`);
+          piece(new THREE.BoxGeometry(w, t, depth), matH, 0, side * (h - t) / 2, z, `left-wall-frame-${layer}-horizontal`);
+          piece(new THREE.BoxGeometry(t, h - t * 2, depth), matV, side * (w - t) / 2, 0, z, `left-wall-frame-${layer}-vertical`);
         }
       });
       leftPaintingMat = new THREE.MeshStandardMaterial({ color: "#c7b896", roughness: 1, emissive: "#ffffff", emissiveIntensity: 0 });
@@ -1293,6 +1412,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     "amber-fig": { zh: "夕光裡的無花果", en: "Figs in Amber Light" },
     "alishan-forest-train": { zh: "阿里山・林中列車", en: "Alishan Forest Train" },
     "taipei-xiangshan": { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
+    "alishan-tea-mist": { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
+    "alishan-tea-garden": { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
@@ -1304,8 +1425,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     return prints[name];
   }
   const AX = .35, AY = 1.70, AW = 1.07, AH = .76; // a larger frame for the 3:2 paintings; its bottom edge stays where it was (1.29 m), above the LED strip
-  add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#a8784c", roughness: .55 }), AX, AY, BACK + .02);
-  add(new THREE.BoxGeometry(AW, AH, .006), new THREE.MeshStandardMaterial({ color: "#f7f3ea", roughness: .9 }), AX, AY, BACK + .038, false);
+  add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#896347", roughness: .76 }), AX, AY, BACK + .02);
+  add(new THREE.BoxGeometry(AW, AH, .006), new THREE.MeshStandardMaterial({ color: "#eee6d6", roughness: .96 }), AX, AY, BACK + .038, false);
   const PW = AW - .08, PH = PW / 1.5; // the painting fills more of the frame: about 4 cm of cream mat at the sides and 5 cm above and below, down from 7 cm all round (Paul, 2026-11-26: a little less white edge); it stays 3:2
   const sofaPrint = add(new THREE.PlaneGeometry(PW, PH), printMat, AX, AY, BACK + .042, false);
   const rugMat = new THREE.MeshStandardMaterial({ roughness: 1 });
@@ -1389,14 +1510,35 @@ let lanternMat = null;
   // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
   const LANTERN = { x: .05, z: -1.4, radius: .17, bottom: 2.0 };
   { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
-    const paper = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#f4e6c8"; ctx.fillRect(0, 0, w, h); let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let n = 0; n < 150; n++) { ctx.strokeStyle = `rgba(190,150,90,${.06 + rnd() * .12})`; ctx.lineWidth = .6 + rnd() * .8; ctx.beginPath(); const x = rnd() * w, y = rnd() * h; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (rnd() - .5) * 90, y + (rnd() - .5) * 90, x + (rnd() - .5) * 120, y + (rnd() - .5) * 120); ctx.stroke(); } });
+    const paper = canvasTex(256, 256, (ctx, w, h) => {
+      const tone = ctx.createLinearGradient(0, 0, 0, h);
+      tone.addColorStop(0, "#e6d2ad");
+      tone.addColorStop(.48, "#f7ebd3");
+      tone.addColorStop(1, "#ead6b3");
+      ctx.fillStyle = tone;
+      ctx.fillRect(0, 0, w, h);
+      let seed = 77;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let n = 0; n < 700; n++) {
+        const x = rnd() * w, y = rnd() * h;
+        const dx = (rnd() - .5) * 13, dy = 2 + rnd() * 9;
+        ctx.strokeStyle = `rgba(134,103,64,${.06 + rnd() * .1})`;
+        ctx.lineWidth = .45 + rnd() * .5;
+        // Wrap fibers across the UV seam so the globe has no vertical break.
+        ctx.beginPath();
+        for (const offset of [-w, 0, w]) {
+          ctx.moveTo(x + offset, y);
+          ctx.lineTo(x + offset + dx, y + dy);
+        }
+        ctx.stroke();
+      }
+    });
     lanternMat = new THREE.MeshStandardMaterial({ map: paper, emissive: "#ffd9a0", emissiveMap: paper, emissiveIntensity: .8, roughness: .95 });
     const globe = add(new THREE.SphereGeometry(R, 28, 18), lanternMat, LANTERN.x, cy, LANTERN.z, false); globe.name = "living-room-lantern";
     const rings = [];
-    for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.012, .0035, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
-    for (const yaw of [0, Math.PI / 2]) { const rib = new THREE.TorusGeometry(R * 1.012, .0035, 5, 36); rib.rotateY(yaw); rings.push(rib); }
-    const bamboo = add(mergeGeometries(rings), new THREE.MeshStandardMaterial({ color: "#d9b87a", roughness: .6 }), LANTERN.x, cy, LANTERN.z, false); bamboo.name = "living-room-lantern-rings";
+    for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.006, .0025, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
+    for (const yaw of [0, Math.PI / 2]) { const rib = new THREE.TorusGeometry(R * 1.006, .0025, 5, 36); rib.rotateY(yaw); rings.push(rib); }
+    const bamboo = add(mergeGeometries(rings), new THREE.MeshStandardMaterial({ color: "#dcc59b", roughness: .78 }), LANTERN.x, cy, LANTERN.z, false); bamboo.name = "living-room-lantern-rings";
     const cordLength = ceilingY - .025 - (cy + R);
     const fittings = mergeGeometries([
       new THREE.CylinderGeometry(.07, .07, .025, 24).translate(0, ceilingY - .0125 - cy, 0), // the round canopy on the ceiling
@@ -2071,7 +2213,7 @@ let lanternMat = null;
     PROPS.sideTable = { coaster, glass, water, COASTER, MUG, NB };
 
     // ---- 2a. the oatmeal scuffs on the rug (right of the coffee table, in front of the sofa's right end): a soft wool upper on a deep-brown sole ----
-    const slipper = (side) => { // a soft scuff: an oat-wool upper over the toes on a deep-brown sole, a cream footbed; local +x is toward the toe; 265 mm long, 100 mm wide
+    const slipper = () => { // a soft scuff: an oat-wool upper over the toes on a deep-brown sole, a cream footbed; local +x is toward the toe; 265 mm long, 100 mm wide
       const L0 = .265, W0 = .1, shape = new THREE.Shape(); shape.moveTo(-L0 / 2 + .045, -W0 * .36);
       shape.bezierCurveTo(-L0 / 2 + .005, -W0 * .34, -L0 / 2 - .004, -W0 * .1, -L0 / 2 + .002, W0 * .08); shape.bezierCurveTo(-L0 / 2 + .01, W0 * .36, -L0 / 2 + .05, W0 * .42, -L0 / 2 + .09, W0 * .46);
       shape.bezierCurveTo(L0 / 2 - .07, W0 * .56, L0 / 2 - .005, W0 * .34, L0 / 2, 0); shape.bezierCurveTo(L0 / 2 - .005, -W0 * .4, L0 / 2 - .07, -W0 * .5, -L0 / 2 + .09, -W0 * .44); shape.bezierCurveTo(-L0 / 2 + .06, -W0 * .4, -L0 / 2 + .05, -W0 * .37, -L0 / 2 + .045, -W0 * .36);
@@ -2079,13 +2221,29 @@ let lanternMat = null;
       const footbed = new THREE.ShapeGeometry(shape, 20).rotateX(-Math.PI / 2).scale(.93, 1, .9).translate(0, .0185, 0);
       const upper = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(.098, .043, .056).translate(.052, .0185, 0);
       const rim = new THREE.TorusGeometry(1, .0045, 8, 30).rotateX(Math.PI / 2).scale(.094, 1, .052).translate(.052 - .004, .0215, 0); // a soft folded edge round the opening
+      const crown = upper.attributes.position;
+      for (let i = 0; i < crown.count; i++) {
+        const x = crown.getX(i), z = crown.getZ(i), arch = Math.exp(-Math.pow((x - .065) / .047, 2));
+        crown.setY(i, crown.getY(i) + .006 * arch * (1 - Math.min(1, Math.abs(z) / .056)) - .003 * Math.max(0, (x - .105) / .045));
+      }
+      upper.computeVertexNormals();
+      const lip = rim.attributes.position;
+      for (let i = 0; i < lip.count; i++) lip.setY(i, lip.getY(i) + .0025 * Math.sin((lip.getX(i) - .048) * 24) + .0015 * lip.getZ(i) / .052);
+      rim.computeVertexNormals();
       const parts = [[sole, 0x4a2c1a], [footbed, 0xc9b08a], [upper, 0xe2d6bd], [rim, 0xd1c3a6]];
-      return mergeGeometries(parts.map(([geo, hex]) => col(geo, hex)), false);
+      const layers = parts.map(([geo, hex]) => col(geo, hex));
+      const wool = layers[2], p = wool.attributes.position, c = wool.attributes.color;
+      for (let i = 0; i < p.count; i++) {
+        const grain = Math.sin(p.getX(i) * 1351 + p.getZ(i) * 1837) * Math.sin(p.getX(i) * 2189 - p.getY(i) * 1307);
+        const shade = 1 + .035 * grain;
+        c.setXYZ(i, c.getX(i) * shade, c.getY(i) * shade, c.getZ(i) * shade);
+      }
+      return mergeGeometries(layers, false);
     };
     {
       const place = (geo, x, z, yaw, flip) => { const g = geo.clone(); if (flip) { g.scale(1, 1, -1); const pa = g.attributes.position, ca = g.attributes.color; for (let i = 0; i < pa.count; i += 3) for (const att of [pa, ca]) { const x1 = att.getX(i + 1), y1 = att.getY(i + 1), z1 = att.getZ(i + 1); att.setXYZ(i + 1, att.getX(i + 2), att.getY(i + 2), att.getZ(i + 2)); att.setXYZ(i + 2, x1, y1, z1); } } /* a mirrored copy turns every triangle inside out: swap two corners of each */ const m = new THREE.Matrix4().compose(new THREE.Vector3(x, .0143, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)); g.applyMatrix4(m); return g; };
       const base = slipper();
-      const left = place(base, 1.16, -.80, -1.02, false), right = place(base, 1.30, -.60, -1.58, true); // the left stands as it was kicked off, the right a little askew
+      const left = place(base, 1.03, -.80, -1.02, false), right = place(base, 1.17, -.60, -1.58, true); // keep both shoes visible at the narrow phone angle
       const g = mergeGeometries([left, right], false); g.computeVertexNormals();
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); m.name = "rug-slippers"; m.castShadow = true; m.receiveShadow = true; scene.add(m); PROPS.slippers = m;
     }
@@ -2130,13 +2288,13 @@ let lanternMat = null;
       scene.add(doormat); PROPS.doormat = doormat;
       // The living room's door opens on a shared passage, so no street shoes here. Paul's beige clogs (Codex's model) stand between the door frame (it ends at z 1.775) and the umbrella stand (z 1.98 and up), toes to the wall; the oatmeal house slippers stay where they were, on the rug in front of the coffee table.
       PROPS.shoes = new THREE.Group(); PROPS.shoes.name = "entry-clogs"; scene.add(PROPS.shoes); PROPS.shoesInfo = { ready: false, placed: false };
-      loader.loadAsync(new URL("./models/room01-clogs-beige-v2.glb", import.meta.url).href).then((asset) => { // Paul's beige clogs (Codex's model): recoloured by material name in sRGB, scaled to fit the slot, toes to the wall
+      PROPS.loadClogs = () => { if (PROPS.clogsRequested) return; PROPS.clogsRequested = true; loader.loadAsync(new URL("./models/room01-clogs-beige-v2.glb", import.meta.url).href).then((asset) => { // Paul's beige clogs (Codex's model): recoloured by material name in sRGB, scaled to fit the slot, toes to the wall
         const clogs = asset.scene, colours = { upper: "#d6c69f", sole: "#c8b88e", lining: "#e6694a", loop: "#d6c69f" };
         clogs.traverse((o) => { if (!o.isMesh) return; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); /* the v2 file carries no normals */ o.castShadow = true; o.receiveShadow = true; const c = colours[o.material.name]; if (c) { o.material = o.material.clone(); o.material.color.set(c); o.material.vertexColors = false; o.material.roughness = Math.max(o.material.roughness, .82); } });
         clogs.scale.multiplyScalar(.93); { const b = new THREE.Box3().setFromObject(clogs), c = b.getCenter(new THREE.Vector3()); clogs.position.set(-c.x, -b.min.y, -c.z); } // 20 cm wide, so the pair fits between the door frame and the umbrella stand
         PROPS.shoes.position.set(W / 2 - .03 - .1235, 0, 1.883); PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
         PROPS.shoesInfo = { ready: true, placed: true, size: new THREE.Box3().setFromObject(clogs).getSize(new THREE.Vector3()).toArray() };
-      }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; });
+      }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; }); }; // 336 KB: fetched when the camera turns toward the door wall (not on the first screen)
       // The key hooks (Paul's photo): a brushed-aluminium flat bar with four round-capped pegs, hung at coat-hook height on the wall over the thermostat and the light switch, clear of the couplet. One peg holds a ring
       // with two keys (profile-cut bows with holes, toothed blades, tinted caps) and a leather tag, flat against the wall.
       const RAIL = { z: 1.99, y: 1.62, len: .34 }, wallX = W / 2, PEG_Z = [-.12, -.04, .04, .12];
@@ -2831,7 +2989,7 @@ let lanternMat = null;
     // The profile now ends the lining at the rim top and starts the outer shell on a duplicate ring at the same point, so the colours meet in a clean line: green inside, light blue outside. The profile also runs bottom-up on the outside (it ran
     // from the inside floor before, which turned every face inside out: the near wall was culled and the far wall's lining showed through it, the ghost Paul saw).
     const MUG = { radius: .040, profile: [[0, 0], [.037, 0], [.0395, .004], [.040, .010], [.0399, .0935], [.0388, .0952], [.0388, .0952], [.0372, .0948], [.0365, .093], [.0365, .007], [0, .006]], innerCount: 5 };
-    const mugAt = { x: -2.39, z: .80 };
+    const mugAt = { x: -2.35, z: .58 };
     const mugY = topAt(mugAt.x, mugAt.z);
     {
       const body = new THREE.LatheGeometry(MUG.profile.map(([r, y]) => new THREE.Vector2(r, y)), 32);
@@ -2929,72 +3087,25 @@ let lanternMat = null;
       result.translate(packAt.x, packY - result.boundingBox.min.y, packAt.z);
       return result;
     })();
-    // Generic vitamin bottle beside the mug (Paul's photo, 2026-10-31): white HDPE, 55 mm across, a ribbed white screw cap 60 x 25 mm, 105 mm
-    // overall. Wrap label: white with bold red bands top and bottom and a big red block in the middle. No words, brand or logo.
-    // Paul 2026-11-19 (t255u): the three supplement bottles stand in a tidy row against the wall, 10 mm apart edge to edge, and every label front (u = .375 on
-    // each lathe, phi .75 pi) is turned to face the record-player view camera, which looks from about x -1.965, z .974. The orange-cap one is 18 % taller.
-    const REC_EYE = { x: -1.965, z: .974 }, LABEL_FRONT = .75 * Math.PI, faceView = (x, z) => Math.atan2(REC_EYE.x - x, REC_EYE.z - z) - LABEL_FRONT;
-    const bottleAt = { x: -2.34, z: .72 }; // Paul 2026-11-19: the roomverse 3d bottle stands forward beside the ivory mug (10 mm clear of it), off the record camera's line past the mug so its label is not hidden; the green and orange vitamins and the two waters stay in the back row bottleAt.yaw = faceView(bottleAt.x, bottleAt.z);
-    const bottleY = topAt(bottleAt.x, bottleAt.z);
-    const bottleParts = [];
-    // The front label reads "roomverse 3d😋" (our own name, Paul; no brand or logo). If the emoji font draws nothing in colour, a small drawn smiley stands in.
-    const labelTex = canvasTex(512, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#f7f6f1"; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#b5382e"; ctx.fillRect(0, 0, w, 20); ctx.fillRect(0, h - 22, w, 22);
-      const cx = w * .375, text = "roomverse 3d";
-      ctx.font = "bold 25px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      const tw = Math.min(ctx.measureText(text).width, 132), face = 24, x0 = cx - (tw + 6 + face) / 2, y = h / 2 - 2;
-      ctx.fillStyle = "#9a2f28"; ctx.fillText(text, x0, y, 132);
-      const fx = x0 + tw + 6 + face / 2;
-      const probe = document.createElement("canvas"); probe.width = probe.height = 24; const p2 = probe.getContext("2d");
-      p2.font = "20px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"; p2.textBaseline = "middle"; p2.fillText("😋", 1, 12);
-      const px = p2.getImageData(0, 0, 24, 24).data; let colour = false;
-      for (let k = 0; k < px.length; k += 4) if (px[k + 3] > 100 && Math.abs(px[k] - px[k + 2]) > 60) { colour = true; break; }
-      if (colour) { ctx.font = `${face}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`; ctx.textAlign = "center"; ctx.fillText("😋", fx, y + 1); }
-      else { // a simple yum face: yellow disc, two happy closed eyes, a smile and a little tongue
-        ctx.fillStyle = "#f6c430"; ctx.beginPath(); ctx.arc(fx, y, face / 2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#5a3a12"; ctx.lineWidth = 2; ctx.lineCap = "round";
-        for (const ex of [-4.5, 4.5]) { ctx.beginPath(); ctx.arc(fx + ex, y - 2, 2.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(fx, y + 2, 6, Math.PI * .15, Math.PI * .85); ctx.stroke();
-        ctx.fillStyle = "#e0475a"; ctx.beginPath(); ctx.ellipse(fx + 2.5, y + 8, 2.6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = "rgba(60,40,40,.3)"; ctx.fillRect(cx - 50, h - 36, 100, 3);
+    // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
+    // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
+    // foreground occlusion on both desktop and phone record views.
+    const plaqueAt = { x: -2.42, z: .815, yaw: Math.PI / 2 - .14 };
+    const shepherdPlaque = buildShepherdPlaque({
+      THREE,
+      mergeGeometries,
+      scene,
+      renderer,
+      x: plaqueAt.x,
+      topY: topAt(plaqueAt.x, plaqueAt.z),
+      z: plaqueAt.z,
+      yaw: plaqueAt.yaw,
+      width: .255,
+      height: .114,
+      namePrefix: "room01-shepherd-plaque",
+      texBase: "./tex",
+      onReady: () => render(),
     });
-    {
-      // Body: flat base, 27.5 mm radius wall with a soft heel, rounded shoulder into a 22 mm neck. v runs with height so the label maps flat.
-      const prof = [[0, 0], [.024, 0], [.0272, .003], [.0275, .008], [.0275, .0119], [.0275, .012], ...[.016, .020, .024, .028, .032, .036, .040, .044, .048, .052, .056, .060, .064].map((y) => [.0275, y]), [.0275, .068], [.0275, .0681], [.0275, .070], [.0268, .076], [.0245, .080], [.0225, .082], [.0222, .086], [0, .086]];
-      const body = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 40);
-      const pos = body.attributes.position, uv = body.attributes.uv;
-      for (let k = 0; k < pos.count; k++) { const y = pos.getY(k); uv.setY(k, THREE.MathUtils.clamp((y - .012) / (.068 - .012), 0, 1) * .98 + .01); if (y < .012 || y > .068) uv.setXY(k, .97, .5); }
-      bottleParts.push(body);
-      // Cap: 30 mm radius, 25 mm tall, fine vertical ribs, a slightly domed top; it sits over the neck (1 mm overlap).
-      const capProf = [[.0222, .081], [.030, .081], [.0302, .083], [.0302, .1035], [.0295, .105], [.012, .1055], [0, .1056]];
-      const cap = new THREE.LatheGeometry(capProf.map(([r, y]) => new THREE.Vector2(r, y)), 96);
-      const cp = cap.attributes.position;
-      for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), y = cp.getY(k), r = Math.hypot(x, z); if (r > .0299 && y > .0835 && y < .103) { const a = Math.atan2(z, x), f = 1 + .025 * (Math.cos(a * 48) > 0 ? 1 : 0); cp.setXYZ(k, x * f, y, z * f); } }
-      const cuv = cap.attributes.uv; for (let k = 0; k < cuv.count; k++) cuv.setXY(k, .97, .5);
-      bottleParts.push(cap);
-    }
-    const bottleGeometry = mergeGeometries(bottleParts.map((g) => g.index ? g.toNonIndexed() : g), false);
-    bottleParts.forEach((g) => g.dispose());
-    bottleGeometry.computeVertexNormals();
-    const bottle = new THREE.Mesh(bottleGeometry, new THREE.MeshStandardMaterial({ map: labelTex, color: "#ffffff", roughness: .42 }));
-    bottle.position.set(bottleAt.x, bottleY, bottleAt.z); bottle.rotation.y = bottleAt.yaw;
-    bottle.name = "left-sideboard-supplement"; bottle.castShadow = true; bottle.receiveShadow = true; scene.add(bottle);
-    // An orange flip-top vitamin bottle, inspired by Paul's reference photo, without branding.
-    const orangeBottleAt = { x: -2.52, z: .60 }; // Paul 2026-11-20: of the two jars behind, only this one stays, and it is fatter (a stout 71 mm round tub, 108 mm with the cap)
-    const orangeBottleY = topAt(orangeBottleAt.x, orangeBottleAt.z);
-    const orangeLabel = canvasTex(256, 128, (ctx, w, h) => { // plain: cream with an orange band and a thin sage line
-      ctx.fillStyle = '#f6f4ed'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#dc8532'; ctx.fillRect(0, h * .34, w, h * .3);
-      ctx.fillStyle = '#79976b'; ctx.fillRect(0, h * .7, w, 4);
-      // our own name on the stout orange jar (Paul, 2026-11-20): the label's front is at u .375, like the red jar's
-      ctx.fillStyle = '#f6f4ed'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "italic 700 19px Georgia, serif"; ctx.fillText("paul's", w * .375, h * .49);
-    });
-    const orangeBody = new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.03,0],[.0345,.005],[.0355,.012],[.0355,.075],[.033,.083],[.028,.088],[0,.088]].map(([r,y]) => new THREE.Vector2(r,y)),32), new THREE.MeshStandardMaterial({map:orangeLabel,roughness:.65}));
-    orangeBody.position.set(orangeBottleAt.x, orangeBottleY-.001, orangeBottleAt.z); orangeBody.rotation.y = faceView(orangeBottleAt.x, orangeBottleAt.z); orangeBody.castShadow=true; orangeBody.name='orange-cap-vitamin-body'; scene.add(orangeBody);
-    const orangeCap = new THREE.Mesh(new THREE.CylinderGeometry(.0305,.0305,.022,32),new THREE.MeshStandardMaterial({color:0xdc8532,roughness:.42}));
-    orangeCap.position.set(orangeBottleAt.x, orangeBottleY+.0985, orangeBottleAt.z); orangeCap.castShadow=true; orangeCap.name='orange-cap-vitamin-lid'; scene.add(orangeCap);
     for (const g of propParts) { if (!g.attributes.uv) continue; g.deleteAttribute("uv"); }
     for (const g of propParts) if (g.attributes.normal) g.deleteAttribute("normal");
     const propGeometry = mergeGeometries(propParts.map((g) => g.index ? g.toNonIndexed() : g), false);
@@ -3005,11 +3116,6 @@ let lanternMat = null;
     pack.name = "coffee-table-napkin-pack"; pack.castShadow = true; pack.receiveShadow = true; scene.add(pack);
     // The record player stands on the far end of the top (toward the coat stand), its front and gold pinstripe toward the room, its feet 2.5 mm into the oak.
     const recordAt = { x: -2.405, z: 1.17 }, recordPlayer = buildRoom01RecordPlayer(scene, { ...recordAt, top: topAt(recordAt.x, recordAt.z), yaw: Math.PI });
-    { // turn the two label fronts to the record-player view's real eye (the same framing as recordShot), now that the deck exists
-      const b = new THREE.Box3().setFromObject(recordPlayer.group), c = b.getCenter(new THREE.Vector3()), d = new THREE.Vector3(.6, .75, -.28).normalize();
-      const ex = c.x + .02 + d.x * .7, ez = c.z + d.z * .7;
-      for (const m of [bottle, orangeBody]) m.rotation.y = Math.atan2(ex - m.position.x, ez - m.position.z) - LABEL_FRONT + (m === orangeBody ? .62 : 0);
-      bottleAt.yaw = bottle.rotation.y; }
     // Paul 2026-11-18: a record player needs power. The sideboard top runs right to the plaster, so the cord cannot drop behind it: a white outlet sits on the wall just
     // above the top behind the player's far corner (centre 165 mm above the top, 0.5 mm into the plaster), and a thin black cord leaves the back of the deck, drops onto the
     // oak, lies along it in a loose curve and climbs the wall into the plug. Two meshes: the cord, and the outlet with its plug.
@@ -3041,7 +3147,7 @@ let lanternMat = null;
     // Paul 2026-11-20: keep the bottles' original footprint, lift them slightly, and give each a distinct vivid label.
     // Paul 2026-11-20 (second pass): the two waters were twins. One is clear water with a thin cream label; the other is a cola-style drink: dark brown liquid, a tall cream label with an orange and
     // a brown stripe (no words, no brand) and a dark cap, a little shorter and plumper. The same shell profile, so no new modelling; the palette is cream, deep brown and orange.
-    const waterAt = { x: -2.54, z: .83 }, water2At = { x: -2.548, z: .915 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
+    const waterAt = { x: -2.54, z: .555 }, water2At = { x: -2.548, z: .64 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
     const shellProfile = [[0, .001], [.030, .001], [.038, .004], [.0415, .012], [.042, .030], [.0395, .040], [.042, .050], [.042, .150], [.0395, .160], [.042, .170],
       [.042, .196], [.039, .214], [.031, .236], [.022, .256], [.0165, .272], [.0155, .280], [.018, .283], [.018, .286], [.0155, .288], [0, .288]];
     const makeWater = ({ at, sR, sV, fillColor, fillOpacity, label, capColor, tag }) => { // sR scales the radii, sV the heights; label bands are { y, h } in profile units
@@ -3080,11 +3186,11 @@ let lanternMat = null;
     const clear = makeWater({ at: waterAt, sR: .8, sV: .88, fillColor: 0x86c3cf, fillOpacity: .62, label: [{ y: .13, h: .034, color: CREAM, grow: -.0007 }, { y: .13, h: .075, map: clearLabel }], capColor: 0xe1ddd2, tag: "" });
     const cola = makeWater({ at: water2At, sR: .88, sV: .78, fillColor: 0x3a1c10, fillOpacity: .9, label: [{ y: .125, h: .115, map: colaLabel }], capColor: 0x3a2418, tag: "-2" });
     const water = { glass: clear.glass, fill: clear.fill, labelCap: clear.labelCap, at: waterAt, y: clear.y, radius: clear.radius, labelMm: clear.labelMm, second: { glass: cola.glass, water: cola.fill, labelCap: cola.labelCap, label: cola.labelMesh, at: water2At, radius: cola.radius, labelMm: cola.labelMm } };
-    return { oak, pulls, props, bottle, bottleAt, mugAt, mugY, pack, packAt, packY, packSpot, coffeeObj, recordPlayer, recordAt, mugRadius: MUG.radius, cord, cordCurve, cordRadius: CORD_R, outlet, water, topY: top };
+    return { oak, pulls, props, shepherdPlaque, plaqueAt, mugAt, mugY, pack, packAt, packY, packSpot, coffeeObj, recordPlayer, recordAt, mugRadius: MUG.radius, cord, cordCurve, cordRadius: CORD_R, outlet, water, topY: top };
   })();
 
   // ---------- state + panel ----------
-  const state = { mood: "tv", wall: "wine", rug: "stripe", curtain: "linen", print: "alishan-forest-train", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
+  const state = { mood: "tv", wall: "wine", rug: "stripe", curtain: "linen", print: "alishan-forest-train", floor: "oak", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
   robotBubble = document.getElementById("robotBubble");
   let robotSleeping = false, robotIdleTimer = 0, robotBubbleTimer = 0, robotTurnTimer = 0, robotTurnFrame = 0, robotCustomLine = null;
   let directorStillOpen = false;
@@ -3120,7 +3226,8 @@ let lanternMat = null;
   const lights = () => lightForMood(state.mood);
   let standGroup = null, standContact = null, standWall = null, standScarfMat = null, standBrass = null, standBaseMat = null;
   function setLights(v) {
-    floorMat.roughness = ({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55;
+    if (state.floor === "oak") floorMat.roughness = ({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55;
+    else floorMat.roughness = FLOORS[state.floor].roughness;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceHaloLow.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceMat.emissiveIntensity = .22 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
@@ -3153,7 +3260,7 @@ let lanternMat = null;
     requestAnimationFrame(step);
   }
   // the visitor's room lives in the address, so a copied link opens the same room (unknown values are ignored)
-  const CHOICES = { mood: MOODS, wall: WALLS, rug: RUGS, curtain: CURTAINS, print: PRINTS };
+  const CHOICES = { mood: MOODS, wall: WALLS, rug: RUGS, curtain: CURTAINS, print: PRINTS, floor: FLOORS };
   // Each feeling starts with a matching existing finish; an explicit URL or visitor pick wins.
   // Soft neutral walls pair with the mist-blue side walls in golden and chic moods.
   const DEFAULT_WALL_BY_MOOD = { rain: "grasscloth", family: "olive", tech: "mist", chic: "blush", slow: "sand", golden: "botanical", tv: "wine" }; // golden hour opens with the soft leaf wallpaper behind the sofa (Paul, 2026-11-17: a plain wall looked pale in long sunlight)
@@ -3194,6 +3301,7 @@ let lanternMat = null;
   }
   function moveToView(view) {
     if (view === "tv") { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); }
+    if (view === "entry" || view === "door") PROPS.loadClogs?.();
     if (view === "record" || view === "door" || currentView === "record" || currentView === "door") { moveRecordView(view); return; }
     if (director) stopDirector(false);
     if (directorPreparing) cancelPreparation();
@@ -3233,7 +3341,7 @@ let lanternMat = null;
     const b = new THREE.Box3().setFromObject(sideboard.recordPlayer.group), c = b.getCenter(new THREE.Vector3());
     // Paul 2026-11-22: the whole turntable comes first, and both sides of the sideboard stay in the picture (the way Room 02's record view is framed: straight on from the room side, about 20 degrees
     // down, the deck in the middle with its neighbours either side): the eye stands in front of the deck, not above and to one side, and pulls back far enough to hold the whole sideboard.
-    const phone = camera.aspect < .8, focus = new THREE.Vector3(c.x, b.max.y - .03, c.z - (phone ? .0 : .16)), dist = phone ? .72 : .95; // Paul 2026-11-23: closer, so the record is seen turning (the phone view was too far)
+    const phone = camera.aspect < .8, focus = new THREE.Vector3(c.x, b.max.y - .03, c.z - (phone ? .13 : .16)), dist = phone ? .84 : .95; // Paul 2026-12-07: keep both the record player and the Shepherd plaque clear in frame on phone too
     return { focus, eye: focus.clone().addScaledVector(new THREE.Vector3(.93, .36, -.04).normalize(), dist) };
   };
   function moveRecordView(view) {
@@ -3285,6 +3393,13 @@ let lanternMat = null;
     wallMat.needsUpdate = true;
     for (const material of [sideMat, entrySideMat]) { const map = state.wall === "botanical" && state.mood !== "golden" ? sideWallPaper() : null; if (material.map !== map) { material.map = map; material.needsUpdate = true; } } // stripes on both side walls with the leaf wallpaper
     rugMat.map = cache["rug-" + state.rug] ||= RUGS[state.rug].tex(); rugMat.needsUpdate = true;
+    const floorFinish = FLOORS[state.floor];
+    floorMat.map = cache["floor-" + state.floor] ||= floorFinish.tex();
+    floorMat.map.repeat.set(...floorFinish.repeat);
+    floorMat.color.set("#ffffff");
+    floorMat.roughness = state.floor === "oak" ? (({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55) : floorFinish.roughness;
+    floorMat.metalness = floorFinish.metalness;
+    floorMat.needsUpdate = true;
     drawPanel();
     render();
   }
@@ -3314,7 +3429,7 @@ let lanternMat = null;
     doorButton.setAttribute("aria-label", t.doorView); doorButton.setAttribute("aria-pressed", String(currentView === "door"));
     cameraGroup.append(windowButton, tvButton, entryButton, doorButton, recordButton);
     const headings = document.createElement("h2"); headings.className = "camera-heading"; headings.textContent = state.lang === "zh" ? "轉換視角" : "Change view";
-    panel.replaceChildren(headings, cameraGroup, ...[["mood", MOODS], ["wall", WALLS], ["rug", RUGS], ["curtain", CURTAINS], ["print", PRINTS]].flatMap(([key, table]) => {
+    panel.replaceChildren(headings, cameraGroup, ...[["mood", MOODS], ["wall", WALLS], ["rug", RUGS], ["curtain", CURTAINS], ["print", PRINTS], ["floor", FLOORS]].flatMap(([key, table]) => {
       const h = document.createElement("h2"); h.textContent = t[key];
       const box = document.createElement("div"); box.className = "opts"; box.setAttribute("role", "group"); box.setAttribute("aria-label", t[key]);
       const choices = Object.entries(table).map(([k, v]) => {
@@ -3397,12 +3512,12 @@ let lanternMat = null;
     if (director) stopDirector(false);
     if (directorPreparing) cancelPreparation();
     const pick = (table, now) => { const ks = Object.keys(table).filter((k) => k !== now); return ks[Math.floor(Math.random() * ks.length)]; };
-    const before = { wall: state.wall, rug: state.rug, curtain: state.curtain, print: state.print };
-    const draw = () => ({ wall: pick(WALLS, before.wall), rug: pick(RUGS, before.rug), curtain: pick(CURTAINS, before.curtain), print: pick(PRINTS, before.print) });
+    const before = { wall: state.wall, rug: state.rug, curtain: state.curtain, print: state.print, floor: state.floor };
+    const draw = () => ({ wall: pick(WALLS, before.wall), rug: pick(RUGS, before.rug), curtain: pick(CURTAINS, before.curtain), print: pick(PRINTS, before.print), floor: pick(FLOORS, before.floor) });
     let next = draw();
-    if (next.wall === before.wall && next.rug === before.rug && next.curtain === before.curtain && next.print === before.print) next = draw();
+    if (next.wall === before.wall && next.rug === before.rug && next.curtain === before.curtain && next.print === before.print && next.floor === before.floor) next = draw();
     wallWasChosen = true; printWasChosen = true;
-    state.wall = next.wall; state.rug = next.rug; state.curtain = next.curtain; state.print = next.print;
+    state.wall = next.wall; state.rug = next.rug; state.curtain = next.curtain; state.print = next.print; state.floor = next.floor;
     apply(); musicSync?.(); toUrl();
   }
 
@@ -3829,10 +3944,20 @@ let lanternMat = null;
     const rect = stage.getBoundingClientRect();
     const half = robotBubble.offsetWidth / 2;
     const bubbleHeight = robotBubble.offsetHeight;
-    const left = THREE.MathUtils.clamp((head.x + 1) * rect.width / 2, half + 8, rect.width - half - 8);
-    const top = THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
+    // A speaker who is behind the camera or outside the picture (the mood line is spoken by the window-side robot even while the TV wall is in view) would pin the bubble
+    // to a corner with a mirrored projection: speak from the lower middle of the picture instead.
+    const offScreen = head.z > 1 || Math.abs(head.x) > 1.1 || Math.abs(head.y) > 1.1;
+    const left = offScreen ? rect.width / 2 : THREE.MathUtils.clamp((head.x + 1) * rect.width / 2, half + 8, rect.width - half - 8);
+    let top = offScreen ? rect.height - bubbleHeight - 76 : THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
+    // Keep clear of the picture's own controls (Full screen, Tap to restyle): lift the bubble above a control it would cover, or drop it below one at the top.
+    for (const control of stage.querySelectorAll(".immersive-enter, #panelToggle")) {
+      if (control.hidden || !control.offsetParent) continue;
+      const c = control.getBoundingClientRect(), cl = c.left - rect.left, cr = c.right - rect.left, ct = c.top - rect.top, cb = c.bottom - rect.top;
+      if (left + half <= cl - 4 || left - half >= cr + 4 || top + bubbleHeight <= ct - 4 || top >= cb + 4) continue;
+      top = ct > rect.height / 2 ? ct - bubbleHeight - 8 : cb + 8;
+    }
     robotBubble.style.left = `${left}px`;
-    robotBubble.style.top = `${top}px`;
+    robotBubble.style.top = `${THREE.MathUtils.clamp(top, 8, rect.height - bubbleHeight - 8)}px`;
   }
   function showGuideLine() {
     bubbleTarget = guidePivot;
@@ -3920,16 +4045,15 @@ let lanternMat = null;
   let musicTrack = -1, musicTimer = 0, musicHinted = false, lastTouch = performance.now(), musicStopped = false, musicAuto = false;
   const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } }; // the two pieces follow one another; each change shows its line
   const MUSIC_LINES = {
-    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！"],
-    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!"],
+    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！"],
+    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!"],
     auto: { zh: "♪ 電視喇叭輕輕放著音樂。點喇叭可以關掉。", en: "♪ Music from the TV speakers. Tap a speaker to turn it off." },
     hint: { zh: "這邊有唱片機，點一下就能聽音樂 🎵", en: "There's a record player here — tap it for music 🎵" }, // Paul 2026-11-19: the music lives on the record player now
   };
-  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp"]; // Paul 2026-11-23: 晨曦 (慢板 cover), 追劇夜, 十里洋場, 午後上行 (the golden hillside); // Paul 2026-11-22: 晨曦 and 追劇夜 now have covers of their own (a golden hillside and a violet night city, made from gallery pictures); // Room 04's covers: 慢板 (the day piece), 夜色外灘 (for series night) and 十里洋場 (the swing)
-  // Paul 2026-11-18: started from the record player, the same card (cover and line) pops up over the record player instead, with the piece now playing and the next one.
+  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1"];
   const RECORD_LINES = {
-    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：晨曦。再點唱片機就停。"],
-    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Afternoon at the window. Tap the record player again to stop."],
+    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：早安咖啡。再點唱片機就停。", "♪ 正在播放：早安咖啡 ☕ 陽光 D 大調輕快律動。下一首：週日華爾滋。再點唱片機就停。", "♪ 正在播放：週日華爾滋 🎹 三拍子的午後鋼琴。下一首：金色潮汐。再點唱片機就停。", "♪ 正在播放：金色潮汐 🌅 陽光 F 大調鋼琴長笛與 808。下一首：晨曦。再點唱片機就停。"],
+    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Morning Pour. Tap the record player again to stop.", "♪ Now playing: Morning Pour ☕ Sunlit D-major morning groove. Next: Sunday Waltz. Tap the record player again to stop.", "♪ Now playing: Sunday Waltz 🎹 A Sunday-afternoon piano in three. Next: Golden Tide. Tap the record player again to stop.", "♪ Now playing: Golden Tide 🌅 Sunlit F-major piano, flute and 808 groove. Next: Afternoon at the window. Tap the record player again to stop."],
   };
   let musicFromRecord = false; // who started the music: the record player's card follows the pieces it started; everything else keeps the robot's
   function recordPlayerInView() {
@@ -4062,7 +4186,7 @@ let lanternMat = null;
   controls.addEventListener("change", () => {
     const offset = camera.position.clone().sub(orbitCenter);
     viewTheta = Math.atan2(offset.x, offset.z);
-    if (Math.sin(viewTheta) < -.45) { void loadDoorTexture(); void loadRightWallArt(); if (!guideHinted && !intro && !director && !still && robotBubble.hidden) { guideHinted = true; showGuideLine(); } } // turning toward the right-hand wall: the door robot says what is behind the door, once
+    if (Math.sin(viewTheta) < -.45) { void loadDoorTexture(); void loadRightWallArt(); PROPS.loadClogs?.(); if (!guideHinted && !intro && !director && !still && robotBubble.hidden) { guideHinted = true; showGuideLine(); } } // turning toward the right-hand wall: the door robot says what is behind the door, once
     const toWindow = Math.abs(Math.atan2(Math.sin(viewTheta), Math.cos(viewTheta)));
     const toTv = Math.abs(Math.atan2(Math.sin(viewTheta - Math.PI), Math.cos(viewTheta - Math.PI)));
     const toEntry = Math.abs(Math.atan2(Math.sin(viewTheta + Math.PI / 2), Math.cos(viewTheta + Math.PI / 2)));
@@ -4950,6 +5074,7 @@ let lanternMat = null;
   fit(); apply();
   // Let the first room frame paint before the optional TV materials request any image bytes.
   if (requestedView === "tv") { void loadTvWallTextures(); void loadDoorTexture(); }
+  if (requestedView === "entry") PROPS.loadClogs?.();
   // on entering, the camera drifts gently within the room (1.8 s). Skipped with reduced motion; a drag or a test view stops it.
   intro = !arriveFromRoom02 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (intro) {
@@ -5020,23 +5145,17 @@ let lanternMat = null;
     sideboardDetails() { // local QA only: floor/wall contact, props on the top, clearances (mm)
       scene.updateMatrixWorld(true);
       const S = SIDEBOARD, bb = (o) => new THREE.Box3().setFromObject(o);
-      const oakBox = bb(sideboard.oak), propBox = bb(sideboard.props).union(bb(sideboard.bottle)).union(bb(sideboard.recordPlayer.group)).union(bb(sideboard.water.glass)), ray = new THREE.Raycaster();
+      const oakBox = bb(sideboard.oak), plaqueBox = bb(sideboard.shepherdPlaque.group);
+      const propBox = bb(sideboard.props).union(plaqueBox).union(bb(sideboard.recordPlayer.group)).union(bb(sideboard.water.glass)), ray = new THREE.Raycaster();
       const topY = (x, z) => { ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)); return ray.intersectObject(sideboard.oak, false)[0]?.point.y ?? null; };
       const lowest = (geometry, test) => { const p = geometry.attributes.position; let y = Infinity; for (let k = 0; k < p.count; k++) if (test(p.getX(k), p.getZ(k))) y = Math.min(y, p.getY(k)); return y; };
       const g = sideboard.props.geometry;
       const mugBase = lowest(g, (x, z) => Math.hypot(x - sideboard.mugAt.x, z - sideboard.mugAt.z) < sideboard.mugRadius + .001);
       const packBase = new THREE.Box3().setFromObject(sideboard.pack).min.y; // the pack now stands on the coffee table (Paul 2026-11-18)
       const mm = (v) => Number((v * 1000).toFixed(2));
-      const bottleBox = new THREE.Box3().setFromObject(sideboard.bottle, true), // precise: the bottle is turned to face the record view
-        bottleBase = bottleBox.min.y;
-      // Horizontal clearances from the bottle's cap circle (30 mm) to the mug (body 40 mm + handle) and to the pack's footprint box.
-      const propPts = sideboard.props.geometry.attributes.position;
-      let mugGap = Infinity, packGap = Infinity;
-      for (let k = 0; k < propPts.count; k++) {
-        const x = propPts.getX(k), z = propPts.getZ(k), dist = Math.hypot(x - sideboard.bottleAt.x, z - sideboard.bottleAt.z) - .0306;
-        if (Math.hypot(x - sideboard.mugAt.x, z - sideboard.mugAt.z) < .09) mugGap = Math.min(mugGap, dist); else packGap = Math.min(packGap, dist);
-      }
-      { const rb = bb(sideboard.recordPlayer.group); packGap = Math.min(packGap, Math.max(rb.min.z - sideboard.bottleAt.z, sideboard.bottleAt.z - rb.max.z) - .0306); } // the pack moved to the coffee table; the record player is now the bottle's far neighbour
+      const boxGap = (a, b) => Math.hypot(Math.max(b.min.x - a.max.x, a.min.x - b.max.x, 0), Math.max(b.min.z - a.max.z, a.min.z - b.max.z, 0));
+      const mugBox = bb(sideboard.props), recordBox = bb(sideboard.recordPlayer.group);
+      const plaqueInfo = sideboard.shepherdPlaque.info();
       const paintingBottom = leftWallArtPlace.y - leftPaintSize.h / 2 - leftFrameMargin / 2;
       const stand = standGroup ? bb(standGroup) : null;
       return {
@@ -5044,13 +5163,13 @@ let lanternMat = null;
         floorEmbedMm: mm(-oakBox.min.y), plasterEmbedMm: mm(S.wallX - oakBox.min.x), carcassToSkirtingMm: mm(S.backX - (S.wallX + .02)),
         heightMm: mm(oakBox.max.y), lengthMm: mm(oakBox.max.z - oakBox.min.z), depthMm: mm(oakBox.max.x - S.wallX),
         mugSeatMm: mm(mugBase - topY(sideboard.mugAt.x, sideboard.mugAt.z)), packSeatMm: mm(packBase - (sideboard.packSpot ? sideboard.packSpot.y : topY(sideboard.packAt.x, sideboard.packAt.z))),
-        bottleSeatMm: mm(bottleBase - topY(sideboard.bottleAt.x, sideboard.bottleAt.z)), bottleSizeMm: [mm(bottleBox.max.x - bottleBox.min.x), mm(bottleBox.max.y - bottleBox.min.y)], bottleMugGapMm: mm(mugGap), bottlePackGapMm: mm(packGap),
+        plaqueSeatMm: plaqueInfo.seatMm, plaqueSizeMm: plaqueInfo.dimensionsMm, plaqueMugGapMm: mm(boxGap(plaqueBox, mugBox)), plaqueRecordGapMm: mm(boxGap(plaqueBox, recordBox)), plaque: plaqueInfo,
         pulls: { color: `#${sideboard.pulls.material.color.getHexString()}`, metalness: sideboard.pulls.material.metalness, roughness: sideboard.pulls.material.roughness },
         propsInsideTop: propBox.min.x > oakBox.min.x && propBox.max.x < oakBox.max.x && propBox.min.z > oakBox.min.z && propBox.max.z < oakBox.max.z,
         paintingClearMm: mm(paintingBottom - Math.max(oakBox.max.y, propBox.max.y)), paintingBottomY: paintingBottom,
         standClearMm: stand ? mm(stand.min.z - Math.max(oakBox.max.z, propBox.max.z)) : null,
-        meshes: [sideboard.oak, sideboard.pulls, sideboard.props, sideboard.bottle].filter((m) => m.parent).length,
-        vertices: [sideboard.oak, sideboard.pulls, sideboard.props, sideboard.bottle].reduce((n, m) => n + m.geometry.attributes.position.count, 0),
+        meshes: [sideboard.oak, sideboard.pulls, sideboard.props, sideboard.shepherdPlaque.woodMesh, sideboard.shepherdPlaque.faceMesh].filter((m) => m.parent).length,
+        vertices: [sideboard.oak, sideboard.pulls, sideboard.props, sideboard.shepherdPlaque.woodMesh, sideboard.shepherdPlaque.faceMesh].reduce((n, m) => n + m.geometry.attributes.position.count, 0),
       };
     },
     recordView: () => { moveToView("record"); return currentView; },
@@ -5085,6 +5204,18 @@ let lanternMat = null;
     entryFit() { const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), mat = bx(PROPS.doormat), shoes = PROPS.shoes ? bx(PROPS.shoes) : null, rail = bx(scene.getObjectByName("entry-hook-rail")), stand = bx(umbrellaStand.children[0]), frameZ = doorZ + doorOuterWidth / 2, wall = W / 2; const ovXZ = (a, b) => a.min.x < b.max.x && a.max.x > b.min.x && a.min.z < b.max.z && a.max.z > b.min.z; return { matSeatMm: mm(mat.min.y), matThickMm: mm(mat.max.y - mat.min.y), shoesSeatMm: shoes ? mm(shoes.min.y) : null, shoesToStandMm: !shoes ? null : ovXZ(shoes, stand) ? -1 : mm(Math.max(stand.min.z - shoes.max.z, stand.min.x - shoes.max.x, shoes.min.x - stand.max.x)), shoesToFrameMm: shoes ? mm(shoes.min.z - frameZ) : null, shoesToWallMm: shoes ? mm(wall - shoes.max.x) : null, shoesToMatMm: !shoes ? null : ovXZ(shoes, mat) ? -1 : mm(shoes.min.z - mat.max.z), railToWallMm: mm(wall - rail.max.x), railBackMm: mm(rail.max.x - Math.min(rail.max.x, wall)), railToFrameMm: mm(rail.min.z - frameZ), railHeightM: +rail.min.y.toFixed(2) }; },
     doorProbe() { camera.updateMatrixWorld(); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = {}; scene.traverse((o) => { if (o.isMesh && o.visible && /sofa|side-table|floor-lamp|coffee|window|lamp|console/i.test(o.name || "")) { const b = new THREE.Box3().setFromObject(o); (seen[o.name] = fr.intersectsBox(b)); } }); return { view: currentView, fov: camera.fov, eye: camera.position.toArray(), seen }; },
     consoleProbe() { scene.updateMatrixWorld(true); const out = []; const add = (o, n) => { const q = new THREE.Box3().setFromObject(o, true); out.push({ n: n || o.name, min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }); }; consoleDecor.children.forEach((c) => add(c)); tvWall.traverse((o) => { if (o.name === "tv-console" || o.name === "tv-laptop") add(o); }); return out; },
+    relocatedVitaminsFit() {
+      scene.updateMatrixWorld(true);
+      const v = relocatedVitamins, box = (o) => new THREE.Box3().setFromObject(o, true);
+      const red = box(v.red), orange = box(v.orange).union(box(v.lid));
+      const gap = (a, b) => Math.hypot(Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x), Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z));
+      const neighbours = [...consoleDecor.children, tvWall.getObjectByName("tv-laptop")].filter(Boolean).map((o) => ({ name: o.name, bounds: box(o) }));
+      const fit = (name, at, bounds) => {
+        const nearest = neighbours.map((o) => ({ name: o.name, gapMm: Math.round(gap(bounds, o.bounds) * 1000) })).sort((a, b) => a.gapMm - b.gapMm)[0] ?? null;
+        return { name, position: [at.x, +(bounds.min.y).toFixed(4), at.z], seatMm: Math.round((bounds.min.y - v.consoleTopAt(at.x, at.z)) * 1000), dimensionsMm: bounds.getSize(new THREE.Vector3()).toArray().map((x) => Math.round(x * 1000)), nearest, gapMm: nearest?.gapMm ?? null };
+      };
+      return { surface: v.surface, red: fit("roomverse 3d", v.redAt, red), orange: fit("paul's", v.orangeAt, orange), pairGapMm: Math.round(gap(red, orange) * 1000) };
+    },
     propVerts: () => Object.fromEntries(Object.entries(PROPS).filter(([, o]) => o && o.geometry).map(([k, o]) => [k, o.geometry.attributes.position.count])),
     propFit: () => PROPS.fit(),
     qaLook(p, t, fov) { intro = false; controls.enabled = false; camera.position.set(...p); controls.target.set(...t); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...t); render(); },
@@ -5092,13 +5223,12 @@ let lanternMat = null;
       scene.updateMatrixWorld(true); const bx = (o) => { const q = new THREE.Box3().setFromObject(o, true); return { min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }; };
       return { SX, SZ, TX, TZ, sideTable: bx(tableObj), lamp: bx(tableLampObj), coffee: bx(coffeeObj), sofa: bx(sofaObj), rug: { bounds: bx(rug), yaw: rug.rotation.y, centre: rug.position.toArray() }, sideTop, coffeeTop, lampFoot: (() => { const q = new THREE.Box3(), v = new THREE.Vector3(); tableLampObj.traverse((m) => { if (!m.isMesh) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); if (v.y < sideTop + .05) q.expandByPoint(v); } }); return { min: q.min.toArray().map((x) => +x.toFixed(3)), max: q.max.toArray().map((x) => +x.toFixed(3)) }; })(), coffeeItems: [laptopObj, mugObj, coffeeBook, sideboard.pack].map((o) => ({ n: o.name, ...bx(o) })) };
     },
-    sideboardTopItems() { // local QA only (Paul 2026-11-19): every free-standing thing on the left sideboard top, its seat on the oak and its gap to its nearest neighbour (mm, footprint boxes)
+    sideboardTopItems() { // local QA only: every free-standing thing on the left sideboard top, its seat on the oak and its gap to its nearest neighbour (mm, footprint boxes)
       scene.updateMatrixWorld(true);
       const ray = new THREE.Raycaster(), topY = (x, z) => { ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)); return ray.intersectObject(sideboard.oak, false)[0]?.point.y ?? null; };
-      const items = { mug: sideboard.props, redVitamin: sideboard.bottle, orangeVitamin: scene.getObjectByName("orange-cap-vitamin-body"), water1: sideboard.water.glass, water2: sideboard.water.second.glass, recordPlayer: sideboard.recordPlayer.group, outlet: sideboard.outlet };
-      const boxes = Object.fromEntries(Object.entries(items).map(([k, o]) => [k, new THREE.Box3().setFromObject(o, true)])); // precise: the turned bottles' loose boxes would grow by their rotation
+      const items = { mug: sideboard.props, shepherdPlaque: sideboard.shepherdPlaque.group, water1: sideboard.water.glass, water2: sideboard.water.second.glass, recordPlayer: sideboard.recordPlayer.group, outlet: sideboard.outlet };
+      const boxes = Object.fromEntries(Object.entries(items).map(([k, o]) => [k, new THREE.Box3().setFromObject(o, true)]));
       { const rb = sideboard.recordPlayer.info().bounds; boxes.recordPlayer = new THREE.Box3(new THREE.Vector3(...rb.min), new THREE.Vector3(...rb.max)); } // the deck itself, not its invisible tap target
-      boxes.orangeVitamin.union(new THREE.Box3().setFromObject(scene.getObjectByName("orange-cap-vitamin-lid"), true)); // the whole orange bottle, cap included
       const gap = (a, b) => { const dx = Math.max(b.min.x - a.max.x, a.min.x - b.max.x, 0), dz = Math.max(b.min.z - a.max.z, a.min.z - b.max.z, 0); return Math.round(Math.hypot(dx, dz) * 1000); };
       const out = {};
       for (const [k, b] of Object.entries(boxes)) {
@@ -5118,7 +5248,7 @@ let lanternMat = null;
       scene.updateMatrixWorld(true);
       const rp = sideboard.recordPlayer, box = new THREE.Box3().setFromObject(rp.group), oakBox = new THREE.Box3().setFromObject(sideboard.oak), packBox = new THREE.Box3().setFromObject(sideboard.pack);
       const ray = new THREE.Raycaster(), down = (obj, x, z) => { ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)); return ray.intersectObject(obj, true)[0]?.point.y ?? null; };
-      const others = [sideboard.props, sideboard.bottle].map((o) => new THREE.Box3().setFromObject(o));
+      const others = [sideboard.props, sideboard.shepherdPlaque.group].map((o) => new THREE.Box3().setFromObject(o));
       const mm = (v) => Math.round(v * 10000) / 10;
       const packOverlaps = Object.entries({ laptop: laptopObj, mug: mugObj, book: coffeeBook }).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(packBox)).map(([k]) => k).concat(soft.propBounds.some((b) => b.intersectsBox(packBox)) ? ["bookStack"] : []);
       return { ...rp.info(), footIntoSideboardMm: mm(down(sideboard.oak, sideboard.recordAt.x, sideboard.recordAt.z) - box.min.y), insideTop: box.min.x > oakBox.min.x && box.max.x < oakBox.max.x && box.min.z > oakBox.min.z && box.max.z < oakBox.max.z,

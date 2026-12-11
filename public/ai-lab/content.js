@@ -4,14 +4,18 @@
 // Demos are written examples, not live model output.
 
 export const TIERS = ["none", "chat", "work", "lab"];
-export const AGENTS = ["cc", "codex", "grokbot", "dsh"];
+export const AGENTS = ["cc", "antigravity", "codex", "grokbot", "dsh"];
+export const ORCHESTRATOR_ENTRY = {
+  zh: { kicker: "AI LAB · 主打工作方法", title: "AI Orchestrator · 人機編排", lead: "看我怎麼分工、交叉覆核，並在證據足夠時作最後決定。", cta: "看我怎麼編排 AI" },
+  en: { kicker: "AI LAB · FEATURED WORKING METHOD", title: "AI Orchestrator · Human–AI orchestration", lead: "See how I assign roles, cross-check evidence, and make the final call.", cta: "See how I orchestrate AI" },
+};
 export const NAV_CHAPTERS = [
   { id: "c0", mark: "00" }, { id: "c1", mark: "01" }, { id: "c2", mark: "02" },
   { id: "c3", mark: "03" }, { id: "c4", mark: "04" }, { id: "c5", mark: "05" },
   { id: "c6", mark: "06" }, { id: "c7", mark: "07" }, { id: "c8", mark: "08" },
   { id: "c9", mark: "09" }, { id: "c10", mark: "10" }, { id: "c11", mark: "11" },
   { id: "c12", mark: "12" }, { id: "part2", mark: "II" }, { id: "c13", mark: "13" }, { id: "c14", mark: "14" }, { id: "c15", mark: "15" },
-  { id: "c16", mark: "16" }, { id: "c17", mark: "17" }, { id: "c18", mark: "18" }, { id: "latest", mark: "NEW" },
+  { id: "c16", mark: "16" }, { id: "c17", mark: "17" }, { id: "c18", mark: "18" }, { id: "c19", mark: "19" }, { id: "part3", mark: "III" }, { id: "c20", mark: "20" }, { id: "c21", mark: "21" }, { id: "c22", mark: "22" }, { id: "c23", mark: "23" }, { id: "latest", mark: "NEW" },
 ];
 
 export const TEXT = {
@@ -35,7 +39,7 @@ export const TEXT = {
       ["wait", "停下來：等負責人確認價格和交期"],
     ],
     consoleCap: "示範畫面，不是真實模型的輸出。",
-    rail: ["你在哪一層", "AI 在做什麼", "聊天和交辦", "人在哪裡", "我的 AI 團隊", "上下文", "工具", "驗證", "多 agent", "治理", "怎麼錯", "前沿", "教負責人", "第二部・企業篇", "權限台", "交辦階梯", "打包台", "寫下判斷", "工具有人用嗎？", "資料放哪裡", "最新觀察"],
+    rail: ["你在哪一層", "AI 在做什麼", "聊天和交辦", "人在哪裡", "我的 AI 團隊", "上下文", "工具", "驗證", "多 agent", "治理", "怎麼錯", "前沿", "教負責人", "第二部・企業篇", "權限台", "交辦階梯", "打包台", "寫下判斷", "工具有人用嗎？", "資料放哪裡", "宣稱台", "第三部・導入篇", "個人與公司", "階段與卡點", "公司的記憶", "萬一與更後面", "最新觀察"],
     c0: {
       no: "00",
       title: "你在漏斗的哪一層？",
@@ -92,10 +96,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "這個網站本身就是例子。我負責決定和驗收，四個 AI agents 各有分工，而且互相檢查。點一個看看。",
-      paul: ["Paul", "受訪、決定、試玩、驗收；說「merge」才上線。"],
+      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，用鉗形戰術：從不同角度逼近同一個目標，方法的光譜更廣、力道更強，也長出更多新的可能。點一個看看。",
+      paul: ["Paul", "願景與方向從我出發：想做什麼、想讓訪客學到什麼、被什麼啟發。我先做原型，再和 AI agents（最常是 CC）一輪輪腦力激盪、微調，把過去的經驗放進去。驗收標準由我定，看過、說可以才上線；需要細推導的作品，才另外做訪談。"],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        cc: { name: "CC", full: "Claude Code", role: "最常和 Paul 腦力激盪、推演想法；寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        antigravity: { name: "Antigravity", full: "Google Antigravity", role: "前端實作、互動微動效、手繪風格插畫與多媒體協作、上線前實機驗收。", example: "作品集的雙語策略手冊頁、捲動閱讀進度條與微動效，以及四件車庫作品的水彩墨線插畫。" },
         codex: { name: "Codex", full: "Codex", role: "畫場景與封面、做原型、獨立審圖。", example: "同一件作品的試產桌場景、玻璃櫃、封存展台與首頁封面。" },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "寫角色文字、提互動方案、寫上架文案、審查。", example: "〈十二月的燈〉十六個角色的「代價」文字；這件燈作品的三個互動方案。" },
         dsh: { name: "DSH", full: "DeepSeek Harness", role: "寫規格、整理流程規則、上線後獨立複驗。", example: "〈十二月的燈〉卡面改版的規格：四項變更與驗收條件。" },
@@ -104,23 +109,30 @@ export const TEXT = {
       pick: "點一個 agent，看它真的做過什麼。",
       storyTitle: "一件作品的真實流程：〈說好的那一盞〉",
       story: [
-        ["Paul", "受訪：專案型的貨，色差在試產時就要跟買家講。"],
+        ["Paul", "先定方向，再受訪：專案型的貨，色差在試產時就要跟買家講。"],
         ["CC", "查燈飾的一般做法，和 Paul 的話分開標，請 Paul 逐條確認。"],
         ["GrokBot", "提三個互動方案，推薦其中一個。"],
         ["Codex", "畫場景、道具和封面。"],
         ["CC", "寫程式、量每盞燈有沒有站穩、加測試。"],
         ["GrokBot · Codex", "分別審查，各自指出要改的地方。"],
-        ["Paul", "自己試玩，說「merge」，才上線。"],
+        ["Paul", "自己試玩，看過、說可以，才上線。"],
       ],
       rulesTitle: "幾條規矩",
-      rules: ["一件事一個分支，先開草稿。", "上線要 Paul 同意：他說「merge」，或明確交給審查者代為合併。", "不確定就寫「未知」，不編數字。", "一個做，另一個審。", "依任務難度分流模型（Model Routing）：規格與審查用高階推理模型，批次整理用輕量高速模型。"],
+      rules: ["一件事一個分支，先開草稿。", "上線要 Paul 同意：他看過、說可以，或明確交給審查者代為合併。", "不確定就寫「未知」，不編數字。", "一個做，另一個審。", "依任務難度分流模型（Model Routing）：規格與審查用高階推理模型，批次整理用輕量高速模型。"],
       playWork: "玩這件作品",
       method: "我的工作方法",
     },
     fastRoute: {
       title: "我是負責人：15 分鐘版",
+      questionTitle: "你現在想解決哪一件事？",
+      questions: [
+        "第一次交辦 AI，從哪裡開始？",
+        "手上的工作資料，可以放進 AI 嗎？",
+        "AI 整理完詢價，誰來確認能不能承諾？",
+      ],
       guide: "負責人的 AI 入門：一頁指南",
       enquiry: "一封詢盤的旅程",
+      company: "整間公司怎麼一起導入",
     },
     closingTitle: "這一頁想說的幾件事",
     closingPoints: [
@@ -136,7 +148,7 @@ export const TEXT = {
     docTitle: "AI Lab · Paul's Tradecraft",
     skip: "Skip to content",
     home: "Back to the portfolio",
-    kicker: "AI LAB · AI 人工智慧實驗室",
+    kicker: "AI LAB · WORKING WITH AI",
     title: "AI doesn't just answer.\nIt works with you to get things done.",
     lead: "Ten minutes to see how AI moves from chatting to working alongside you, and where the human stands. Told with trade examples; no technical background needed.",
     toc: ["Which tier", "What AI does", "Chat vs delegate", "Where the human is", "My AI team"],
@@ -151,7 +163,7 @@ export const TEXT = {
       ["wait", "Stop: waiting for the person in charge to confirm price and lead time"],
     ],
     consoleCap: "An illustration, not output from a real model.",
-    rail: ["Which tier", "What AI does", "Chat vs delegate", "The human", "My AI team", "Context", "Tools", "Verification", "Agents", "Governance", "Mistakes", "Frontier", "Teaching", "Part II · Enterprise", "Access desk", "Delegation ladder", "Packaging desk", "Write the judgment", "Is anyone using it?", "Where data goes", "Latest"],
+    rail: ["Which tier", "What AI does", "Chat vs delegate", "The human", "My AI team", "Context", "Tools", "Verification", "Agents", "Governance", "Mistakes", "Frontier", "Teaching", "Part II · Enterprise", "Access desk", "Delegation ladder", "Packaging desk", "Write the judgment", "Is anyone using it?", "Where data goes", "Claim desk", "Part III · Adoption", "One person vs the company", "Stages and snags", "Company memory", "What if, and later", "Latest"],
     c0: {
       no: "00",
       title: "Which tier of the funnel are you in?",
@@ -208,10 +220,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "How I build this site with a team of AI agents",
-      lead: "The site itself is the example. I decide and sign off; four AI agents each have a role, and they check each other. Tap one.",
-      paul: ["Paul", "Interviewed, decides, plays, signs off; nothing goes live until he says \"merge\"."],
+      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH. We work like a pincer: different angles closing on the same goal, which widens the range of methods, adds force and opens up new possibilities. Tap one.",
+      paul: ["Paul", "The vision and direction start with me: what to build, what visitors should learn, what should inspire them. I prototype first, then brainstorm and refine with AI agents (most often CC) round after round, putting my past experience in. I set the bar for sign-off, and nothing goes live until I have looked and said yes. Only works that need finer reasoning get a separate interview."],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "Writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        cc: { name: "CC", full: "Claude Code", role: "Paul's most frequent brainstorming partner, pushing ideas through; writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        antigravity: { name: "Antigravity", full: "Google Antigravity", role: "Front-end builds, subtle interaction transitions, illustrated visual assets and pre-release browser checks.", example: "The bilingual strategy playbook pages, the scroll progress bar and micro-transitions, and the watercolour-and-ink illustrations for four Garage works." },
         codex: { name: "Codex", full: "Codex", role: "Paints scenes and covers, builds prototypes, reviews art independently.", example: "The same work's trial-table scene, glass case, sealed stand and homepage cover." },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "Writes character lines, proposes interaction designs, writes listing copy, reviews.", example: "The \"cost\" lines for the sixteen December Lights characters; the three interaction options for the lamp work." },
         dsh: { name: "DSH", full: "DeepSeek Harness", role: "Writes specs, keeps the workflow rules, re-verifies independently after release.", example: "The spec for the December Lights card redesign: four changes and their acceptance checks." },
@@ -220,23 +233,30 @@ export const TEXT = {
       pick: "Tap an agent to see what it really did.",
       storyTitle: "One work, the real path: Match the Lamp on the Shelf",
       story: [
-        ["Paul", "Interviewed: for project goods, colour difference is raised with the buyer at the trial run."],
+        ["Paul", "Set the direction, then was interviewed: for project goods, colour difference is raised with the buyer at the trial run."],
         ["CC", "Researched general lighting practice, labelled it apart from Paul's words, and had Paul confirm each point."],
         ["GrokBot", "Proposed three interaction designs and recommended one."],
         ["Codex", "Painted the scenes, props and cover."],
         ["CC", "Wrote the code, measured that every lamp stands on something, added tests."],
         ["GrokBot · Codex", "Each reviewed it and named what to fix."],
-        ["Paul", "Played it himself, said \"merge\", and only then it went live."],
+        ["Paul", "Played it himself, looked and said yes, and only then it went live."],
       ],
       rulesTitle: "A few rules",
-      rules: ["One change, one branch, a draft first.", "Live only with Paul's approval: he says \"merge\", or explicitly lets a reviewer merge.", "If unsure, write \"unknown\"; never invent a number.", "One builds, another reviews.", "Route by task complexity (Model Routing): top reasoning models for specs and review, fast lightweight models for batch cleanup."],
+      rules: ["One change, one branch, a draft first.", "Live only with Paul's approval: he has looked and said yes, or explicitly lets a reviewer merge.", "If unsure, write \"unknown\"; never invent a number.", "One builds, another reviews.", "Route by task complexity (Model Routing): top reasoning models for specs and review, fast lightweight models for batch cleanup."],
       playWork: "Play the work",
       method: "How I work",
     },
     fastRoute: {
       title: "For decision-makers: the 15-minute route",
+      questionTitle: "What are you trying to work out?",
+      questions: [
+        "How do I delegate my first task to AI?",
+        "Can I share this work data with AI?",
+        "After AI summarizes an enquiry, who checks what we can promise?",
+      ],
       guide: "A decision-maker’s first page on AI",
       enquiry: "One enquiry, start to finish",
+      company: "Bringing it in across the company",
     },
     closingTitle: "What this page is meant to say",
     closingPoints: [

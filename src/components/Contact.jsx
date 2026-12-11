@@ -4,7 +4,7 @@ import { useLang } from "../i18n.jsx";
 
 export default function Contact() {
   const { lang, t } = useLang();
-  // 依語言切換 One-Pager：中文模式 → ZH PDF，EN 模式 → EN PDF
+  // GitHub Actions 部署時由 scripts/make-onepager.mjs 自動生成雙語 One-Pager PDF
   const onePagerUrl =
     lang === "en"
       ? "/files/Paul-Tradecraft-OnePager-EN.pdf"
@@ -43,7 +43,7 @@ export default function Contact() {
           <a
             href={onePagerUrl}
             download
-            className="inline-flex items-center gap-2 text-sm font-medium text-ondark underline decoration-bone/30 underline-offset-4 transition-colors hover:text-gold"
+            className="link-pill inline-flex items-center gap-2 text-sm font-medium text-ondark transition-colors hover:text-gold"
           >
             <FilePdf size={16} weight="bold" />
             {t.contact.onePager}

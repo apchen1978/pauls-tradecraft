@@ -5,8 +5,13 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { LOUNGE_THROW_POSITIONS_B64 } from "./lounge-throw-baked.js";
 import { createRoomRecord, RECORD_A_BARS } from "../bedroom/sound.js?v=auto"; // Room 02's "布魯克林窗台" (side A)
 import { createNightMusic, SERIES_NIGHT_BARS } from "../night-score.js?v=auto"; // Paul 2026-11-22: movie night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
+import { createSundayWaltz, WALTZ_BARS } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 import { createRoomSound, CAFE_ALLEY_BARS } from "../cafe/sound.js?v=auto"; // Room 04's records; track 1 is "午後弄堂"
 import { createBayRecord, BAY_BARS } from "./sound.js?v=auto"; // Room 03's own piece "灣區晴日", played first
+import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "../taiwan-terrazzo.js?v=1";
+import { buildShepherdPlaque } from "../shepherd-plaque.js?v=1";
 
 export const ROOM_TITLE = "Room 03｜Bay Area Kitchen";
 const ROOM = Object.freeze({ width: 6, depth: 4.8, height: 2.7 });
@@ -324,6 +329,13 @@ function makeFloorTexture(seed, strength = 0.23) {
   return texture;
 }
 
+function makeTaiwanMoshiziTexture() {
+  // Classic old-Taiwan coarse 磨石子, a new floor option beside the existing cream terrazzo.
+  const texture = makeTexture((ctx, w, h) => paintTaiwanTerrazzo(ctx, w, h), TAIWAN_TERRAZZO_SIZE, TAIWAN_TERRAZZO_SIZE);
+  texture.repeat.set(ROOM.width / TAIWAN_TERRAZZO_TILE_M, ROOM.depth / TAIWAN_TERRAZZO_TILE_M);
+  return texture;
+}
+
 function makeTerrazzoTexture() {
   return makeTexture((ctx, w, h) => {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
@@ -435,7 +447,7 @@ function makeSkyTexture(night, day = false) {
 function makeRugTexture(style = "jute") {
   if (style === "blue-stripe") {
     // Reuse Room 01's blue-and-cream woven rug artwork for the dining rug.
-    const texture = new THREE.TextureLoader().load(new URL("../tex/rug-stripe-v1.webp", import.meta.url).href);
+    const texture = new THREE.TextureLoader().load(new URL(window.innerWidth < 500 ? "../tex/rug-stripe-mobile-v1.webp" : "../tex/rug-stripe-v1.webp", import.meta.url).href);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     return texture;
@@ -1352,6 +1364,126 @@ function makeLinenTexture() {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+// Waffle weave for the folded sink towel: a 64 px canvas tile (no download), deterministic. Used as colour map and as a faint bump map.
+function makeWaffleTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, 64, 64);
+  const hash = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+  for (let cx = 0; cx < 8; cx++) for (let cy = 0; cy < 8; cy++) {
+    // each cell is a small raised square: a light centre, a darker pocket along its left and top edge
+    context.fillStyle = `rgba(110, 88, 62, ${0.13 + 0.05 * hash(cx * 8 + cy)})`;
+    context.fillRect(cx * 8, cy * 8, 8, 1.6);
+    context.fillRect(cx * 8, cy * 8, 1.6, 8);
+    context.fillStyle = "rgba(255, 255, 255, 0.35)";
+    context.fillRect(cx * 8 + 2.6, cy * 8 + 2.6, 4, 4);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+// A folded hand towel made of soft cloth (Paul 2026-12-09: the old one was three stacked boxes). Three layers of a rounded slab whose
+// edges are rounded like a fold, each one turned a hair and pulled a little off the one below; every vertex is nudged by a low wave
+// (so the cloth is never flat and the outline is never straight), the top layer has one corner that lifts off the pile, and a terracotta
+// stripe lies in the weave near the front edge of the top layer. Returns one indexed geometry with vertex colours and planar UVs.
+function buildFoldedTowelGeometry() {
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const smooth = (edge0, edge1, value) => { const t = clamp((value - edge0) / (edge1 - edge0), 0, 1); return t * t * (3 - 2 * t); };
+  const LAYERS = [
+    { w: 0.190, d: 0.132, h: 0.0125, x: 0, z: 0, yaw: 0.10, color: 0xe6dfcf, phase: 0.0 },
+    { w: 0.184, d: 0.127, h: 0.0125, x: 0.004, z: 0.003, yaw: -0.05, color: 0xe1d9c7, phase: 1.7 },
+    { w: 0.176, d: 0.121, h: 0.0125, x: -0.003, z: -0.002, yaw: 0.15, color: 0xebe4d5, phase: 3.1 },
+  ];
+  const STRIPES = [[0.0215, 0.0125], [0.0105, 0.0075]]; // distances from the front edge of the top layer: [from, to] (m)
+  const parts = [];
+  let baseY = 0;
+  LAYERS.forEach((layer, index) => {
+    const { w, d, h } = layer;
+    const radius = h * 0.46;
+    const hw = w / 2, hd = d / 2;
+    const puff = (x, z) => 0.0012 * Math.sin(x * 41 + layer.phase) * Math.sin(z * 53 + layer.phase * 0.7)
+      + 0.0008 * Math.sin(x * 17 + z * 23 + layer.phase * 1.3)
+      + 0.0022 * (1 - (x / hw) ** 2) * (1 - (z / hd) ** 2); // the pile swells a little towards the middle
+    const wobbleX = (z) => 0.0018 * Math.sin(z * 37 + layer.phase);
+    const wobbleZ = (x) => 0.0014 * Math.sin(x * 29 + layer.phase * 0.8);
+    const lift = (x, z) => (index === LAYERS.length - 1 ? 0.0075 * smooth(0.40, 0.95, (x / hw) * 0.5 - (z / hd) * 0.5 + 0.2) * smooth(0.4, 0.9, x / hw) : 0); // one corner of the top layer rises
+    const box = new THREE.BoxGeometry(w, h, d, 20, 3, 14);
+    const position = box.attributes.position;
+    const inner = new THREE.Vector3(hw - radius, h / 2 - radius, hd - radius);
+    const v = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i);
+      // cluster the grid towards the edges, so the rounded rim has real vertices
+      v.x = hw * Math.sin((v.x / hw) * Math.PI / 2);
+      v.z = hd * Math.sin((v.z / hd) * Math.PI / 2);
+      c.set(clamp(v.x, -inner.x, inner.x), clamp(v.y, -inner.y, inner.y), clamp(v.z, -inner.z, inner.z));
+      v.sub(c);
+      if (v.lengthSq() > 1e-12) v.setLength(radius);
+      v.add(c);
+      const topFactor = clamp(v.y / (h / 2), 0, 1);
+      v.y += topFactor * (puff(v.x, v.z) + lift(v.x, v.z));
+      v.x += wobbleX(v.z);
+      v.z += wobbleZ(v.x);
+      position.setXYZ(i, v.x, v.y, v.z);
+    }
+    box.deleteAttribute("normal");
+    box.deleteAttribute("uv");
+    const welded = mergeVertices(box, 1e-5);
+    // planar weave UVs (one 64 px tile per 3.2 cm), world-ish so the cell size is the same on every layer
+    const wp = welded.attributes.position;
+    const uv = new Float32Array(wp.count * 2);
+    const colors = new Float32Array(wp.count * 3);
+    const tint = new THREE.Color(layer.color);
+    for (let i = 0; i < wp.count; i++) {
+      uv[i * 2] = (wp.getX(i) + layer.x) / 0.032;
+      uv[i * 2 + 1] = (wp.getZ(i) + layer.z) / 0.032;
+      colors.set([tint.r, tint.g, tint.b], i * 3);
+    }
+    welded.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    welded.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const placeLayer = (geometry, y) => {
+      geometry.rotateY(layer.yaw);
+      geometry.translate(layer.x, y, layer.z);
+      return geometry;
+    };
+    parts.push(placeLayer(welded, baseY + h / 2));
+    if (index === LAYERS.length - 1) {
+      // terracotta stripes lying on the weave of the top layer (same wave, 0.4 mm proud), cut short of the rounded rim
+      const stripeColor = new THREE.Color(0xb0533c);
+      for (const [from, to] of STRIPES) {
+        const ribbon = new THREE.PlaneGeometry(w - radius * 2.2, from - to, 22, 2);
+        ribbon.rotateX(-Math.PI / 2);
+        const rp = ribbon.attributes.position;
+        for (let i = 0; i < rp.count; i++) {
+          const x = rp.getX(i), z = hd - (from + to) / 2 + rp.getZ(i);
+          let y = h / 2 + puff(x, z) + 0.0004;
+          rp.setXYZ(i, x + wobbleX(z), y, z + wobbleZ(x));
+        }
+        ribbon.deleteAttribute("normal");
+        ribbon.deleteAttribute("uv");
+        const rw = mergeVertices(ribbon, 1e-5);
+        const rpos = rw.attributes.position;
+        const ruv = new Float32Array(rpos.count * 2);
+        const rcol = new Float32Array(rpos.count * 3);
+        for (let i = 0; i < rpos.count; i++) {
+          ruv[i * 2] = (rpos.getX(i) + layer.x) / 0.032; ruv[i * 2 + 1] = (rpos.getZ(i) + layer.z) / 0.032;
+          rcol.set([stripeColor.r, stripeColor.g, stripeColor.b], i * 3);
+        }
+        rw.setAttribute("uv", new THREE.BufferAttribute(ruv, 2));
+        rw.setAttribute("color", new THREE.BufferAttribute(rcol, 3));
+        parts.push(placeLayer(rw, baseY + h / 2));
+      }
+    }
+    baseY += h - 0.0013; // each layer sinks 1.3 mm into the one below: cloth presses, it does not hover
+  });
+  return mergeGeometries(parts, false);
 }
 
 function buildTableware(scene) {
@@ -2393,7 +2525,7 @@ function buildThanksgivingDecor(scene) {
     if (!hit) throw new Error(`Cannot measure the dining tabletop under ${x}, ${z}`);
     return hit.point.y;
   };
-  const parts = { decor: [], glass: [], liquid: [], paperNapkin: [] };
+  const parts = { decor: [], glass: [], liquid: [], paperNapkin: [], flame: [] };
   const items = [], paperNapkinItems = [];
   const paint = (geometry, colorAt) => {
     const position = geometry.attributes.position;
@@ -2460,8 +2592,8 @@ function buildThanksgivingDecor(scene) {
     const NEAR_Z = row === 0 ? 0.72 : 0.28;
     // Burgundy-style wine bottle: dark green glass, a blank cream label band, a burgundy foil capsule.
     const bottleProfile = [[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]];
-    if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0x5a1a22 : y > 0.06 && y < 0.14 ? 0xd8ceba : n > 0.9 ? 0x2c3a2f : 0x1f2b22)), 0.17, NEAR_Z, 0.038);
-    // Two brass candlesticks with cream taper candles (unlit, so no new light source).
+    if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0xb02a42 : y > 0.06 && y < 0.14 ? 0xf2e8cf : n > 0.9 ? 0x4fb078 : 0x2f8a55)), 0.17, NEAR_Z, 0.038);
+    // Four lit tapers share one flame mesh; each small light stays with its wick.
     const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
     for (const [index0, x] of [-0.28, 0.28].entries()) {
       const index = index0 + row * 2;
@@ -2472,6 +2604,14 @@ function buildThanksgivingDecor(scene) {
       const wick = new THREE.CylinderGeometry(0.0009, 0.0009, 0.012, 4);
       wick.translate(x, y + 0.096 + 0.19 + 0.004, NEAR_Z);
       parts.decor.push(paint(wick, () => 0x2b2b2b));
+      const flameBase = y + 0.096 + 0.19 + 0.007;
+      const flame = lathe([[0, 0], [0.002, 0], [0.0047, 0.006], [0.0037, 0.014], [0.0017, 0.025], [0, 0.031]], 9);
+      flame.translate(x, flameBase, NEAR_Z);
+      parts.flame.push(paint(flame, (yy) => yy < flameBase + 0.009 ? 0xff9b3a : yy < flameBase + 0.023 ? 0xffd477 : 0xfff0bd));
+      const light = new THREE.PointLight(0xffbd6c, 0.38, 0.36, 2);
+      light.name = `room03-thanksgiving-candle-light-${index}`;
+      light.position.set(x, flameBase + 0.010, NEAR_Z);
+      group.add(light);
     }
     // Stoneware bowl heaped with cranberries (muted deep red; the berries are the only red on the table).
     if (row === 0) {
@@ -2520,8 +2660,9 @@ function buildThanksgivingDecor(scene) {
     paper: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, vertexColors: true }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.18, transparent: true, opacity: 0.30, depthWrite: false, vertexColors: true }),
     liquid: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, transparent: true, opacity: 0.78, depthWrite: false, vertexColors: true }),
+    flame: new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: false }),
   };
-  const renderOrder = { liquid: 1, glass: 2, decor: 3 };
+  const renderOrder = { liquid: 1, glass: 2, decor: 3, flame: 4 };
   let vertices = 0;
   let paperNapkinVertices = 0;
   for (const [kind, list] of Object.entries(parts)) {
@@ -3480,7 +3621,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
   let cableCarImageGain = 1;
   // Swappable prints for the two frames (Paul 2026-10-29). Each option is fetched only when chosen, painted into the same atlas
   // region as the original and then released, so vertices, meshes and draw calls never change and nothing extra loads up front.
-  const choice = { "cable-car": "cable-car", "redwood-path": "oak-street", "lamp-wall": "fog-bridge" };
+  const choice = { "cable-car": "golden-gate-mist", "redwood-path": "oak-street", "lamp-wall": "fog-bridge" };
   const ART_OPTIONS = {
     "cable-car": {
       "cable-car": "./art/room03-bay-cable-car-v1.webp",
@@ -3505,6 +3646,8 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       "blue-plate-lemons": "./art/room03-lamp-wall-blue-plate-lemons-v1.webp",
     },
   };
+  const phoneArtUrl = (url) => window.innerWidth < 500 && url === "./art/room03-print-golden-gate-mist-v1.webp"
+    ? "./art/room03-print-golden-gate-mist-mobile-v1.webp" : url;
   const frameAssetByKey = { "cable-car": cableCar, "redwood-path": redwoodPath, "lamp-wall": lampWall };
   // Paint a picture into a frame's atlas region, cover-fitted (centre crop) to the region's aspect.
   const paintRegion = (asset, source) => {
@@ -3575,7 +3718,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       const asset = frameAssetByKey[frameKey];
       if (!urls || !urls[optionKey] || !asset) return false;
       choice[frameKey] = optionKey;
-      new THREE.TextureLoader().load(new URL(urls[optionKey], import.meta.url).href, (texture) => {
+      new THREE.TextureLoader().load(new URL(phoneArtUrl(urls[optionKey]), import.meta.url).href, (texture) => {
         // A later click may have replaced this one while it was loading.
         if (choice[frameKey] === optionKey) {
           asset.sourceImage = texture.image;
@@ -3594,7 +3737,7 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
       startedAfterFirstRender = true;
       const loader = new THREE.TextureLoader();
       const urls = {
-        cableCar: new URL("./art/room03-bay-cable-car-v1.webp", import.meta.url).href,
+        cableCar: new URL(phoneArtUrl(ART_OPTIONS["cable-car"][choice["cable-car"]]), import.meta.url).href,
         redwoodPath: new URL(ART_OPTIONS["redwood-path"][choice["redwood-path"]], import.meta.url).href,
         lampWall: new URL("./art/room03-print-fog-bridge-v1.webp", import.meta.url).href,
       };
@@ -4240,20 +4383,20 @@ function buildRoom03CredenzaDecor(scene) {
         add(lathe([[0, 0], [r * 0.92, 0], [r, 0.008], [r, h * 0.58], [r * 0.9, h * 0.7], [r * 0.62, h * 0.8], [r * neck, h * 0.88], [r * neck, h * 0.97], [0, h * 0.97]], 26), body, [tx2, y0, z]);
         add(new THREE.CylinderGeometry(r * neck + 0.004, r * neck + 0.006, 0.026, 16), cap, [tx2, y0 + h * 0.97 + 0.01, z]);
       };
-      bottle(tz2 - 0.135, 0.040, 0.235, 0x1b2b1e, 0x1b1b1b, 0xe8dcc0, 0.3);   // balsamic vinegar
+      bottle(tz2 - 0.135, 0.040, 0.235, 0x9a3b1c, 0xd2ae5e, 0xe8dcc0, 0.3);   // balsamic vinegar
       { const oz = tz2 - 0.045; // the olive oil copied from the oven-side counter: dark green glass, a blank olive-gold paper band, a narrow gold neck ring and a dark screw cap
-        add(lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.085]], 24), 0x263b2b, [tx2, y0, oz]);
-        add(lathe([[0, 0.085], [0.034, 0.085], [0.034, 0.125], [0, 0.125]], 24), 0xb7a979, [tx2, y0, oz]);
-        add(lathe([[0, 0.125], [0.034, 0.125], [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.198], [0, 0.198]], 24), 0x263b2b, [tx2, y0, oz]);
-        add(lathe([[0, 0.198], [0.013, 0.198], [0.013, 0.205], [0.014, 0.209], [0.014, 0.215], [0, 0.215]], 24), 0x786b44, [tx2, y0, oz]);
-        add(new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16), 0x292b25, [tx2, y0 + 0.2295, oz]);
-        add(new THREE.TorusGeometry(0.0145, 0.0015, 4, 16).rotateX(Math.PI / 2), 0x81734a, [tx2, y0 + 0.218, oz]); }
-      bottle(tz2 + 0.045, 0.042, 0.17, 0x2a1a12, 0xc6362a, 0xf2ece0, 0.5);    // soy sauce
+        add(lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.085]], 24), 0x5f9a3a, [tx2, y0, oz]);
+        add(lathe([[0, 0.085], [0.034, 0.085], [0.034, 0.125], [0, 0.125]], 24), 0xe6cf7a, [tx2, y0, oz]);
+        add(lathe([[0, 0.125], [0.034, 0.125], [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.198], [0, 0.198]], 24), 0x5f9a3a, [tx2, y0, oz]);
+        add(lathe([[0, 0.198], [0.013, 0.198], [0.013, 0.205], [0.014, 0.209], [0.014, 0.215], [0, 0.215]], 24), 0xc9a45a, [tx2, y0, oz]);
+        add(new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16), 0x3b5a28, [tx2, y0 + 0.2295, oz]);
+        add(new THREE.TorusGeometry(0.0145, 0.0015, 4, 16).rotateX(Math.PI / 2), 0xd2ae5e, [tx2, y0 + 0.218, oz]); }
+      bottle(tz2 + 0.045, 0.042, 0.17, 0x8a2f1a, 0xe0402e, 0xf2ece0, 0.5);    // soy sauce
       { const wz = tz2 + 0.135; // the burgundy wine bottle copied from the Thanksgiving table: dark green glass, a cream label band, a burgundy foil capsule
-        add(lathe([[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.06], [0, 0.06]], 20), 0x1f2b22, [tx2, y0, wz]);
-        add(lathe([[0, 0.06], [0.038, 0.06], [0.038, 0.14], [0, 0.14]], 20), 0xd8ceba, [tx2, y0, wz]);
-        add(lathe([[0, 0.14], [0.038, 0.14], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.255], [0, 0.255]], 20), 0x1f2b22, [tx2, y0, wz]);
-        add(lathe([[0, 0.255], [0.015, 0.255], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]], 20), 0x5a1a22, [tx2, y0, wz]); }
+        add(lathe([[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.06], [0, 0.06]], 20), 0x2f8a55, [tx2, y0, wz]);
+        add(lathe([[0, 0.06], [0.038, 0.06], [0.038, 0.14], [0, 0.14]], 20), 0xf2e8cf, [tx2, y0, wz]);
+        add(lathe([[0, 0.14], [0.038, 0.14], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.255], [0, 0.255]], 20), 0x2f8a55, [tx2, y0, wz]);
+        add(lathe([[0, 0.255], [0.015, 0.255], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]], 20), 0xb02a42, [tx2, y0, wz]); }
     }
     { const plateStack = (px2, pz2, withMug) => { // a stack of four dinner plates, 16 cm across
         for (let i = 0; i < 4; i++) add(lathe([[0, 0], [0.05, 0], [0.076, 0.009], [0.08, 0.013], [0.074, 0.013], [0.048, 0.004], [0, 0.003]], 28), i % 2 ? 0xf1ece0 : 0xe9e3d4, [px2, TOP_Y + i * 0.0125, pz2]);
@@ -5265,13 +5408,14 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     box(m.leafGreen, [0.080, 0.022, 0.052], [0.005, 0.027, 0.002], [0, 0.14, 0]); // the sponge sits in the dish, one corner proud
     box(m.porcelain, [0.080, 0.008, 0.052], [0.005, 0.042, 0.002], [0, 0.14, 0]); // cream scrub face on top
   });
-  buildPropGroup(scene, "sink-folded-towel", [-0.79, counterY, -1.79], ({ box, shape }) => {
-    // Three folded layers, each nudged and turned a hair, with a terracotta hem top and bottom, so it reads as folded cloth on a counter.
-    box(m.porcelain, [0.188, 0.012, 0.132], [0, 0.006, 0], [0, 0.12, 0]);
-    box(m.porcelain, [0.181, 0.012, 0.128], [0.005, 0.018, 0.004], [0, 0.07, 0]);
-    box(m.porcelain, [0.174, 0.011, 0.122], [-0.004, 0.029, -0.003], [0, 0.16, 0]);
-    box(m.mugGlaze, [0.188, 0.0135, 0.014], [0, 0.006, 0.069], [0, 0.12, 0]); // front hem
-    box(m.mugGlaze, [0.181, 0.0135, 0.012], [0.005, 0.018, -0.062], [0, 0.07, 0]); // back hem, offset like a real fold
+  // A real cloth, not stacked boxes (Paul 2026-12-09): a matte waffle-weave towel with rounded folds, a lifted corner and a terracotta stripe.
+  // It keeps its own matte material (the shared hardware batch is glossy, 0.42 roughness), so it is one extra mesh and one extra draw call.
+  const towelCloth = new THREE.MeshStandardMaterial({ name: "sink-towel-waffle", color: 0xffffff, roughness: 0.96, metalness: 0, vertexColors: true });
+  towelCloth.map = makeWaffleTexture();
+  towelCloth.bumpMap = towelCloth.map;
+  towelCloth.bumpScale = 0.7;
+  buildPropGroup(scene, "sink-folded-towel", [-0.79, counterY, -1.79], ({ shape }) => {
+    shape(buildFoldedTowelGeometry(), towelCloth);
   });
   // sits 4.5 mm lower than the counter top, so the tilted bristle tips actually rest on the stone
   buildPropGroup(scene, "sink-dish-brush", [-1.34, counterY - 0.0045, -1.735], ({ box, shape }) => {
@@ -5710,7 +5854,7 @@ function buildLemonLeafCards(crown) {
   const canvas = document.createElement("canvas");
   canvas.width = CELL * COLS; canvas.height = CELL * ROWS;
   const context = canvas.getContext("2d");
-  const SOURCE_PATCHES = [[1150, 126, 260, 260], [638, 126, 260, 260], [1150, 638, 260, 260]];
+  const SOURCE_PATCHES = [[0, 0, 260, 260], [260, 0, 260, 260], [520, 0, 260, 260]];
   const paintAtlas = (source) => {
     context.clearRect(0, 0, canvas.width, canvas.height);
     let seed = 11;
@@ -5752,7 +5896,7 @@ function buildLemonLeafCards(crown) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  new THREE.TextureLoader().load(new URL("./art/room03-lemon-leaf-atlas-v2.webp", import.meta.url).href, (loaded) => {
+  new THREE.TextureLoader().load(new URL("./art/room03-lemon-leaf-patches-v1.webp", import.meta.url).href, (loaded) => {
     paintAtlas(loaded.image); texture.needsUpdate = true; loaded.dispose();
   }, undefined, () => { /* keep the canvas atlas */ });
   const material = new THREE.MeshStandardMaterial({ map: texture, alphaTest: 0.5, roughness: 0.95, metalness: 0, side: THREE.FrontSide, vertexColors: true, emissive: 0x2c3b1b, emissiveMap: texture, emissiveIntensity: 0.2 });
@@ -6525,10 +6669,10 @@ function buildWokOliveOil(scene, paperNapkinPack) {
     for (let i = 0; i < position.count; i++) {
       const y = position.getY(i), x0 = position.getX(i);
       let tint = hex;
-      if (y >= 0.215) tint = 0x292b25; // dark screw cap
-      else if (y >= 0.198 && y < 0.215) tint = 0x786b44; // narrow olive-gold neck ring
-      else if (y >= 0.085 && y <= 0.125) tint = 0xb7a979; // blank paper label band
-      else if (Math.abs(x0) > 0.027 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19) tint = 0x718044; // restrained glass highlight
+      if (y >= 0.215) tint = 0x3b5a28; // deep green screw cap
+      else if (y >= 0.198 && y < 0.215) tint = 0xc9a45a; // narrow gold neck ring
+      else if (y >= 0.085 && y <= 0.125) tint = 0xe6cf7a; // blank golden paper label band
+      else if (Math.abs(x0) > 0.027 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19) tint = 0x8fc457; // leaf-green glass highlight
       color.setHex(tint).toArray(colors, i * 3);
     }
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -6540,11 +6684,11 @@ function buildWokOliveOil(scene, paperNapkinPack) {
     [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.205],
     [0.014, 0.209], [0.014, 0.215], [0, 0.215],
   ].map(([radius, y]) => new THREE.Vector2(radius, y)), 20);
-  add(body, 0x263b2b);
+  add(body, 0x5f9a3a);
   const cap = new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16);
-  cap.translate(0, 0.2295, 0); add(cap, 0x292b25);
+  cap.translate(0, 0.2295, 0); add(cap, 0x3b5a28);
   const capRim = new THREE.TorusGeometry(0.0145, 0.0015, 4, 16);
-  capRim.rotateX(Math.PI / 2); capRim.translate(0, 0.218, 0); add(capRim, 0x81734a);
+  capRim.rotateX(Math.PI / 2); capRim.translate(0, 0.218, 0); add(capRim, 0xd2ae5e);
   const geometry = mergeGeometries(parts, false);
   parts.forEach((part) => part.dispose());
   geometry.computeVertexNormals();
@@ -7380,10 +7524,10 @@ export async function start({ stage, onReady = () => {} }) {
   // The record player (Paul, 2026-11-18): Room 03's own piece "灣區晴日" plays first, then Room 02's "布魯克林窗台" and Room 04's "午後弄堂", each once through, round and round
   // like Room 04's playlist, until the next tap stops it. Sound can only start inside a tap, and the piano samples (about 1 MB) are fetched on the first tap, never before. After the first tap the
   // next piece starts from a timer, which browsers allow once the page has made sound.
-  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic();
+  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic(), recordMorning = createMorningMusic(), recordWaltz = createSundayWaltz(), recordGolden = createGoldenTideMusic();
   // [engine, bars to play once through, how to start it]. 午後弄堂 is about 5 dB softer than the others (measured), so it plays 1.4x louder here (+3 dB), as before.
-  // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); a count of 16 cut it off after about 38 s of its 101 s.
-  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })]]; // SERIES_NIGHT_BARS is 追劇夜 (28, or 16 in ?take=classic), 42 is 午後上行 v36
+  // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); 早安咖啡 (side 5) is 40 bars; 週日華爾滋 (side 6) is 32 bars of three; 金色潮汐 (side 7) is 40 bars.
+  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })], [recordMorning, 40, () => recordMorning.start(0)], [recordWaltz, WALTZ_BARS, () => recordWaltz.start()], [recordGolden, 40, () => recordGolden.start(0)]];
   let recordSide = -1; // -1 stopped, 0 灣區晴日, 1 布魯克林窗台, 2 午後弄堂, 3 追劇夜 (the epic orchestral piece; it is the first piece when the mood is movie night), 4 晨曦 (Room 01's day piece, Paul 2026-11-22; the same night engine, its second piece)
   let syncRecordMotion = null; // Card I: set once the record player is built; turns the platter and drops the arm while a piece plays
   let recordTimer = 0;
@@ -7407,6 +7551,9 @@ export async function start({ stage, onReady = () => {} }) {
     { zh: "♪ 午後弄堂　再點停止", en: "♪ Afternoon Lane · tap to stop" },
     { zh: "♪ 追劇夜　再點停止", en: "♪ Series Night · tap to stop" },
     { zh: "♪ 午後上行　再點停止", en: "♪ Afternoon Ascending · tap to stop" },
+    { zh: "♪ 早安咖啡　再點停止", en: "♪ Morning Pour · tap to stop" },
+    { zh: "♪ 週日華爾滋　再點停止", en: "♪ Sunday Waltz · tap to stop" },
+    { zh: "♪ 金色潮汐　再點停止", en: "♪ Golden Tide · tap to stop" },
     { zh: "唱片收起來了", en: "Record put away" },
     { zh: "這台裝置放不出聲音", en: "No sound on this device" },
   ];
@@ -7431,7 +7578,21 @@ export async function start({ stage, onReady = () => {} }) {
     if (p) { const rect = vinylRing.parentElement.getBoundingClientRect(); vinylRing.style.left = `${p.x - rect.left}px`; vinylRing.style.top = `${p.y - rect.top}px`; }
   };
   const vinylTimer = setInterval(positionVinylRing, 1000);
-  const vinylPointerDown = (event) => { if (event.isPrimary) vinylTap = { x: event.clientX, y: event.clientY }; };
+  // A tap is decided where the finger went down. The record-view walk, and the damped orbit
+  // update a press starts, can move the camera before the finger comes up; testing only on
+  // the way up then misses the record the visitor actually touched.
+  const pointHitsRecord = (event) => {
+    camera.updateMatrixWorld();
+    const p = vinylPoint();
+    let nearDeck = false;
+    if (p) {
+      const edge = new THREE.Vector3(2.77, 0.875, 0.53 + 0.14).project(camera), rect = canvas.getBoundingClientRect();
+      const radiusPx = Math.hypot((edge.x - ((p.x - rect.left) / rect.width * 2 - 1)) * rect.width / 2, (edge.y - (1 - (p.y - rect.top) / rect.height * 2)) * rect.height / 2);
+      nearDeck = Math.hypot(event.clientX - p.x, event.clientY - p.y) <= Math.max(34, radiusPx * 1.1);
+    }
+    return nearDeck || onVinylDisc(event) || hitsRecordPlayer(event);
+  };
+  const vinylPointerDown = (event) => { if (event.isPrimary) vinylTap = { x: event.clientX, y: event.clientY, hit: pointHitsRecord(event) }; };
   const recordRaycaster = new THREE.Raycaster();
   const recordNames = new Set(["room03-record-platter", "room03-record-tonearm", "room03-credenza-record-player", "room03-credenza-record-player-gold"]);
   // The glowing ring sits on the deck centre (2.77, 0.875, 0.53). The record and the tonearm sit 5.5 cm toward the room, at z 0.475.
@@ -7458,19 +7619,12 @@ export async function start({ stage, onReady = () => {} }) {
     if (!vinylTap || !event.isPrimary) return;
     const start = vinylTap; vinylTap = null;
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
-    const p = vinylPoint();
-    let nearDeck = false;
-    if (p) {
-      const edge = new THREE.Vector3(2.77, 0.875, 0.53 + 0.14).project(camera), rect = canvas.getBoundingClientRect();
-      const radiusPx = Math.hypot((edge.x - ((p.x - rect.left) / rect.width * 2 - 1)) * rect.width / 2, (edge.y - (1 - (p.y - rect.top) / rect.height * 2)) * rect.height / 2);
-      nearDeck = Math.hypot(event.clientX - p.x, event.clientY - p.y) <= Math.max(34, radiusPx * 1.1);
-    }
-    if (!nearDeck && !onVinylDisc(event) && !hitsRecordPlayer(event)) return;
+    if (!start.hit && !pointHitsRecord(event)) return;
     vinylFound = true; positionVinylRing();
-    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 6 : 5];
+    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 9 : 8];
     showNookCaption(caption[nookLang], null, now >= 0 ? 6500 : 3500);
   };
-  canvas.addEventListener("pointerdown", vinylPointerDown);
+  canvas.addEventListener("pointerdown", vinylPointerDown, true);
   canvas.addEventListener("pointerup", vinylPointerUp);
   const nookRaycaster = new THREE.Raycaster();
   function nookSpotAt(clientX, clientY) {
@@ -7569,10 +7723,11 @@ export async function start({ stage, onReady = () => {} }) {
   };
   const FLOOR_FINISHES = Object.freeze({
     // lift: the Room 02 oak photo is darker than terrazzo and the mood floor colours were tuned for terrazzo, so oak is lifted in linear light (Paul 2026-11-04: brighten the floor a little).
-    oak: { make: makeOakPlankTexture, tint: 0xfff6ea, lift: 1.25 },
-    terrazzo: { make: makeTerrazzoTexture, tint: 0xffffff },
-    cork: { make: makeCorkFloorTexture, tint: 0xfff4df },
-    concrete: { make: () => makeFloorTexture(31, 0.18), tint: 0xf0f1ef },
+    oak: { make: makeOakPlankTexture, tint: 0xfff6ea, lift: 1.25, roughness: 0.88, metalness: 0.01 },
+    terrazzo: { make: makeTerrazzoTexture, tint: 0xffffff, roughness: 0.88, metalness: 0.01 },
+    cork: { make: makeCorkFloorTexture, tint: 0xfff4df, roughness: 0.88, metalness: 0.01 },
+    concrete: { make: () => makeFloorTexture(31, 0.18), tint: 0xf0f1ef, roughness: 0.88, metalness: 0.01 },
+    moshizi: { make: makeTaiwanMoshiziTexture, tint: 0xffffff, roughness: TAIWAN_TERRAZZO_ROUGHNESS, metalness: TAIWAN_TERRAZZO_METALNESS },
   });
   const RUG_FINISHES = Object.freeze({ "blue-stripe": "blue-stripe", jute: "jute", stripe: "stripe", geometric: "geometric" });
   const surfaceFinish = { wall: "mist", floor: "oak", rug: "blue-stripe" };
@@ -7591,7 +7746,11 @@ export async function start({ stage, onReady = () => {} }) {
     if (!(wall in WALL_FINISHES) || !(floor in FLOOR_FINISHES) || !(rug in RUG_FINISHES)) return false;
     if (floor !== surfaceFinish.floor) {
       const previous = materials.floor.map;
-      materials.floor.map = FLOOR_FINISHES[floor].make();
+      const finish = FLOOR_FINISHES[floor];
+      materials.floor.map = finish.make();
+      // Each maker already sets its own repeat (oak is width/1.2, 磨石子 is the 1.8 m tile). Do not overwrite it.
+      materials.floor.roughness = finish.roughness ?? 0.88;
+      materials.floor.metalness = finish.metalness ?? 0.01;
       previous?.dispose();
       materials.floor.needsUpdate = true;
     }
@@ -7684,6 +7843,24 @@ export async function start({ stage, onReady = () => {} }) {
   credenza = buildRightWallCredenza(scene, materials);
   const credenzaDecor = buildRoom03CredenzaDecor(scene);
   const recordPlayer = buildRoom03RecordPlayer(scene);
+  // Paul 2026-12-07: desktop carved wooden plaque ("The Lord is my Shepherd") on the credenza front strip
+  // beside the record-player corner, angled toward the room and record view with clear margin from the plates and cup.
+  const shepherdPlaque = buildShepherdPlaque({
+    THREE,
+    mergeGeometries,
+    scene,
+    renderer,
+    x: 2.58,
+    topY: 0.815,
+    z: -0.11,
+    yaw: -Math.PI / 2 + 0.56,
+    width: 0.275,
+    height: 0.123,
+    namePrefix: "room03-shepherd-plaque",
+    texBase: "../tex",
+    category: "credenza",
+    onReady: () => render(),
+  });
   const outlets = buildRoom03Outlets(scene); // a counter GFCI and the floor lamp's outlet with its cord (Paul, 2026-11-19)
   syncRecordMotion = () => recordPlayer.setPlaying(recordSide >= 0, render);
   // Paul 2026-11-18, a desktop-only easter egg: the mist-blue "Shanghai Slowly Cafe" cup by the record player is a way to Room 04. With a mouse (fine pointer that can hover),
@@ -7734,7 +7911,9 @@ export async function start({ stage, onReady = () => {} }) {
   // per-frame depth pass stays cheap (no real-device numbers yet — Paul measures iPhone FPS/heat).
   sun.shadow.mapSize.set(compact ? 1024 : 2048, compact ? 1024 : 2048);
   sun.shadow.camera.left = -4; sun.shadow.camera.right = 4; sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
+  // Radius 4 -> 2 (Paul 2026-12-11, streaks on the counter front and cabinet doors): PCF takes a few taps spread `radius` texels apart, so at 4 a window-bar
+  // shadow falling on a vertical face came out as 3-4 hard-edged steps of different brightness. At 2 the steps are half as wide and read as one soft edge.
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 2; scene.add(sun);
   const hemi = new THREE.HemisphereLight(0xfff0d4, 0x6f6658, 0.68); scene.add(hemi);
   const ambient = new THREE.AmbientLight(0xffffff, 0.28); scene.add(ambient);
   const pendantLight = buildPendant(scene, materials);
@@ -8051,20 +8230,25 @@ export async function start({ stage, onReady = () => {} }) {
     movieScreenTexture = texture;
     reloadMoodPicture();
   });
-  new THREE.TextureLoader().load(new URL("./art/screen-thanksgiving-parade-v1.webp", import.meta.url).href, (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
-    texture.name = "screen-thanksgiving-parade-v1";
-    thanksgivingScreenTexture = texture;
-    reloadMoodPicture();
-  });
-  new THREE.TextureLoader().load(new URL("./art/courtyard-autumn-v1.webp", import.meta.url).href, (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.name = "courtyard-autumn-v1";
-    autumnCourtyardTexture = texture;
-    reloadMoodPicture();
-  });
+  let thanksgivingPicturesRequested = false;
+  const requestThanksgivingPictures = () => {
+    if (thanksgivingPicturesRequested) return;
+    thanksgivingPicturesRequested = true;
+    new THREE.TextureLoader().load(new URL("./art/screen-thanksgiving-parade-v1.webp", import.meta.url).href, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      texture.name = "screen-thanksgiving-parade-v1";
+      thanksgivingScreenTexture = texture;
+      reloadMoodPicture();
+    });
+    new THREE.TextureLoader().load(new URL("./art/courtyard-autumn-v1.webp", import.meta.url).href, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      texture.name = "courtyard-autumn-v1";
+      autumnCourtyardTexture = texture;
+      reloadMoodPicture();
+    });
+  };
   // The real night yard (full moon, hills, oaks; Codex 2026-10-30) is only fetched the first time Night or Movie is chosen.
   const requestNightYard = () => {
     if (nightYardRequested) return;
@@ -8369,6 +8553,7 @@ export async function start({ stage, onReady = () => {} }) {
   function setMood(name) {
     const look = MOOD_LOOK[name]; if (!look) return;
     currentMood = name;
+    if (name === "thanksgiving") requestThanksgivingPictures();
     applyTablePhone(name);
     applyMorningTouches(name);
     applyAutumnLeaves(name);
@@ -8516,8 +8701,17 @@ export async function start({ stage, onReady = () => {} }) {
   }
   const housePlaque = addHousePlaque(scene, () => render());
   // The loop must survive the first frames after pointer-down (no movement yet, update() is false) and keep gliding after release.
-  let orbitLooping = false, orbitHeld = false;
-  function orbitLoop() { const moving = controls.update(); render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
+  // A press with no drag must not run the damped orbit update: that update rewrites the camera
+  // before pointerup, so a tap aimed at the record lands on whatever swung into that pixel.
+  let orbitLooping = false, orbitHeld = false, orbitDragged = false, orbitPress = null;
+  function orbitLoop() { const moving = orbitDragged ? controls.update() : false; render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
+  const orbitPressDown = (event) => { if (event.isPrimary) { orbitPress = { x: event.clientX, y: event.clientY }; orbitDragged = false; } };
+  const orbitPressMove = (event) => { if (orbitPress && Math.hypot(event.clientX - orbitPress.x, event.clientY - orbitPress.y) > 6) orbitDragged = true; };
+  const orbitPressUp = () => { orbitPress = null; orbitDragged = true; };
+  canvas.addEventListener("pointerdown", orbitPressDown, true);
+  canvas.addEventListener("pointermove", orbitPressMove, true);
+  canvas.addEventListener("pointerup", orbitPressUp, true);
+  canvas.addEventListener("pointercancel", orbitPressUp, true);
   controls.addEventListener("start", () => { orbitHeld = true; if (!orbitLooping) { orbitLooping = true; requestAnimationFrame(orbitLoop); } });
   controls.addEventListener("end", () => { orbitHeld = false; });
   controls.addEventListener("change", () => { if (!orbitLooping) render(); });
@@ -9166,7 +9360,7 @@ export async function start({ stage, onReady = () => {} }) {
     tablePhoneInfo, morningTouchInfo, autumnLeavesInfo,
     outletsInfo: () => outlets.info(),
     recordPlayerInfo: () => ({ ...recordPlayer.info(), ringVisible: !vinylRing.hidden, hintSeen: vinylFound, nookKeepsake: credenzaDecor.keepsake }),
-    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state() , epic: recordEpic.state()}), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
+    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state(), epic: recordEpic.state(), morning: recordMorning.state(), waltz: recordWaltz.state(), golden: recordGolden.state() }), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
     setMood, resize, render, camera, controls, info, moodSlots, plaqueMesh: housePlaque, setCenterView,
     doorScreen, doorOpen: () => roomDoor.set(true, true, render), doorClose: () => roomDoor.set(false, true, render), doorSnap: (open) => roomDoor.set(open, false, render), doorIsOpen: () => roomDoor.isOpen(), doorInfo: () => roomDoor.info(), doorBounds: () => { const b = roomDoor.bounds(); return { min: b.min.toArray(), max: b.max.toArray() }; }, doorLeafBounds: () => { const b = roomDoor.leafBounds(); return { min: b.min.toArray(), max: b.max.toArray() }; },
     robotScreen, robotHop, onRender: (listener) => { renderListeners.push(listener); },
@@ -9192,6 +9386,7 @@ export async function start({ stage, onReady = () => {} }) {
     setArtwork: (frameKey, optionKey, onDone) => wallArt.setArtwork(frameKey, optionKey, (result) => { render(); onDone?.(result); }),
     artOptions: () => Object.fromEntries(Object.entries(wallArt.artOptions).map(([frame, options]) => [frame, Object.keys(options)])),
     setRecordView, recordViewInfo: () => recordSaved ? { target: [...RECORD_VIEW.target], position: [...RECORD_VIEW.position], distance: camera.position.distanceTo(controls.target), fov: camera.fov } : null,
+    shepherdPlaqueInfo: () => shepherdPlaque.info(),
     setNookView, nookViewInfo: () => nookSaved ? { target: [...NOOK_VIEW.target], position: [...NOOK_VIEW.position], azimuthHalfRange: NOOK_VIEW.azimuthHalfRange, minDistance: NOOK_VIEW.minDistance } : null,
     nookAnimating: () => Boolean(nookTween), nookTvCutHidden, nookHotspotInfo, sinkStation: () => (sinkStationInfoRef ? sinkStationInfoRef() : null),
 
@@ -9208,7 +9403,9 @@ export async function start({ stage, onReady = () => {} }) {
     dispose: () => {
       stopRecords(); recordPlayer.stop(); document.removeEventListener("visibilitychange", onRecordHidden);
       clearInterval(vinylTimer); vinylRing.remove(); vinylStyle.remove();
-      canvas.removeEventListener("pointerdown", vinylPointerDown); canvas.removeEventListener("pointerup", vinylPointerUp);
+      canvas.removeEventListener("pointerdown", vinylPointerDown, true); canvas.removeEventListener("pointerup", vinylPointerUp);
+      canvas.removeEventListener("pointerdown", orbitPressDown, true); canvas.removeEventListener("pointermove", orbitPressMove, true);
+      canvas.removeEventListener("pointerup", orbitPressUp, true); canvas.removeEventListener("pointercancel", orbitPressUp, true);
       canvas.removeEventListener('pointerdown', centerPointerDown);
       canvas.removeEventListener('pointermove', centerPointerMove);
       canvas.removeEventListener('pointerup', centerPointerEnd);

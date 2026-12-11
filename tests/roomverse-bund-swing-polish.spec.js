@@ -153,14 +153,28 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(adagioDef1.perBarOscs[26], "Adagio default bar 26 wraps to bar 0 osc count").toBe(adagioDef1.perBarOscs[0]);
   expect(adagioCls.perBarOscs[18], "Adagio classic bar 18 wraps to bar 0 osc count").toBe(adagioCls.perBarOscs[0]);
 
-  // 3. Track 1 (Afternoon Alley) matches frozen origin/main (f7d538f9) bar-by-bar in both default and ?take=classic.
-  const alleyDef = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 18);
-  const alleyCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 1, 18);
-  expect(alleyDef.perBarNotes, "cafe track 1 default matches origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
-  expect(alleyCls.perBarNotes, "cafe track 1 classic matches origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
-  expect({ n: alleyDef.perBarNotes, o: alleyDef.perBarOscs, b: alleyDef.perBarBufs }, "cafe track 1 default equals classic").toEqual({
-    n: alleyCls.perBarNotes, o: alleyCls.perBarOscs, b: alleyCls.perBarBufs,
+  // 3. Track 1 (Afternoon Alley, PR-K2b): default 26 bars (bars 0-15 identical to #1267, 8-bar bossa chromatic-descending extension 16-23,
+  // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to pre-#1267 origin/main (3cad9d1f).
+  const alleyDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 27);
+  const alleyDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 1, 27);
+  const alleyCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 1, 19);
+  expect({ n: alleyDef1.perBarNotes, o: alleyDef1.perBarOscs, b: alleyDef1.perBarBufs }, "Afternoon Alley default is deterministic").toEqual({
+    n: alleyDef2.perBarNotes, o: alleyDef2.perBarOscs, b: alleyDef2.perBarBufs,
   });
+  expect(alleyDef1.perBarNotes.slice(0, 16), "Afternoon Alley default bars 0-15 match #1267 note counts").toEqual(MAIN_CAFE_BAR_NOTES[1].slice(0, 16));
+  expect(alleyCls.perBarNotes.slice(0, 18), "Afternoon Alley classic 18-bar note counts match origin/main").toEqual(MAIN_CAFE_BAR_NOTES[1]);
+  for (let bar = 0; bar < 16; bar += 1) {
+    expect(alleyDef1.perBarOscs[bar] - alleyCls.perBarOscs[bar], `Afternoon Alley bar ${bar} bossa bass 2nd harmonic (+4)`).toBe(4);
+    expect(alleyDef1.perBarBufs[bar] - alleyCls.perBarBufs[bar], `Afternoon Alley bar ${bar} no pluck click buffers`).toBe(0);
+  }
+  for (let bar = 16; bar < 24; bar += 1) {
+    expect(alleyDef1.perBarNotes[bar], `Afternoon Alley extension bar ${bar} density >= 15`).toBeGreaterThanOrEqual(15);
+    expect(alleyDef1.perBarNotes[bar], `Afternoon Alley extension bar ${bar} density <= 18`).toBeLessThanOrEqual(18);
+    expect(alleyDef1.perBarOscs[bar], `Afternoon Alley extension bar ${bar} bossa bass oscs (8)`).toBe(8);
+  }
+  expect(alleyDef1.perBarNotes.slice(24, 26), "Afternoon Alley shifted cadence bars 24-25 match origin/main bars 16-17").toEqual(MAIN_CAFE_BAR_NOTES[1].slice(16, 18));
+  expect(alleyDef1.perBarOscs[26], "Afternoon Alley bar 26 wraps to bar 0 osc count").toBe(alleyDef1.perBarOscs[0]);
+  expect(alleyCls.perBarOscs[18], "Afternoon Alley classic bar 18 wraps to bar 0 osc count").toBe(alleyCls.perBarOscs[0]);
 
   // 4. Track 2 (Bund at Night, PR-K1b): default 26 bars (bars 0-15 identical to #1263, 8-bar deceptive/relative-major extension 16-23,
   // shifted 2-bar cadence 24-25, wrap at 26) vs ?take=classic 18 bars identical to origin/main before #1263.
@@ -281,6 +295,100 @@ test("Bund at Night ?take=classic matches frozen origin/main (b0311b7e) per-bar 
     }
   });
   expect(bars, "Bund at Night ?take=classic matches frozen origin/main timing & gain").toEqual(MAIN_BUND_NIGHT_BARS);
+});
+
+// Frozen per-bar baseline from origin/main (3cad9d1f) for Afternoon Alley (cafe/sound.js TRACKS[1], 18 bars):
+// [notes, firstChordOffsetSec, firstChordGain, firstMelodyOffsetSec, firstMelodyGain]
+const MAIN_ALLEY_BARS = [
+  [16, 0, 0.256, 0.4055, 0.224],
+  [16, 0, 0.256, 0.7285, 0.224],
+  [16, 0, 0.256, 0.4182, 0.224],
+  [16, 0, 0.256, 0.4449, 0.224],
+  [16, 0, 0.256, 0.733, 0.224],
+  [16, 0, 0.256, 0.5971, 0.224],
+  [16, 0, 0.256, 0.5923, 0.224],
+  [17, 0, 0.256, 0.642, 0.224],
+  [16, 0, 0.256, 0.5276, 0.224],
+  [16, 0, 0.256, 0.4514, 0.224],
+  [16, 0, 0.256, 0.6993, 0.224],
+  [16, 0, 0.256, 0.5907, 0.224],
+  [16, 0, 0.256, 0.6347, 0.224],
+  [16, 0, 0.256, 0.5928, 0.224],
+  [16, 0, 0.256, 0.722, 0.224],
+  [16, 0, 0.256, 0.5307, 0.224],
+  [17, 0, 0.256, 0, 0.24],
+  [17, 0, 0.256, 0, 0.24],
+];
+
+test("Afternoon Alley ?take=classic matches frozen origin/main (3cad9d1f) per-bar chord and melody timing/gain to 4 decimals", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=zh&take=classic");
+  const bars = await page.evaluate(async () => {
+    const nativeSetTimeout = window.setTimeout;
+    const origSet = AudioParam.prototype.setValueAtTime;
+    const origStart = AudioScheduledSourceNode.prototype.start;
+    const firstSet = new WeakMap();
+    let pianoNotes = [];
+    let oscStarts = [];
+    let nextBarCb = null;
+
+    AudioParam.prototype.setValueAtTime = function (value, startTime) {
+      if (value > 0.01 && value < 2) {
+        const prev = firstSet.get(this);
+        if (!prev) firstSet.set(this, { value, time: startTime });
+        else if (prev.value === value && startTime > prev.time && !prev.recorded) {
+          prev.recorded = true;
+          pianoNotes.push({ time: prev.time, gain: value });
+        }
+      }
+      return origSet.call(this, value, startTime);
+    };
+    AudioScheduledSourceNode.prototype.start = function (when = 0, ...rest) {
+      if (this.constructor.name === "OscillatorNode") oscStarts.push(when);
+      return origStart.call(this, when, ...rest);
+    };
+    window.setTimeout = (fn, ms, ...args) => {
+      if (typeof fn === "function" && fn.name === "scheduleBar") { nextBarCb = fn; return 1; }
+      return nativeSetTimeout(fn, ms, ...args);
+    };
+
+    try {
+      const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto");
+      const engine = createRoomSound();
+      if (!engine.start(1, false, { vinyl: false })) throw new Error("cafe sound failed to start");
+      const deadline = Date.now() + 20000;
+      while (engine.state().bars === 0) {
+        if (Date.now() > deadline) throw new Error("timed out waiting for bar 0");
+        await new Promise((r) => nativeSetTimeout(r, 30));
+      }
+      const BAR_LEN = (4 * 60) / 74;
+      const t0Bar0 = oscStarts[0];
+      const summarize = (notesDelta, pNotes, t0Ref) => {
+        const c0 = pNotes[0], m0 = pNotes[10];
+        return [
+          notesDelta,
+          Number((c0.time - t0Ref).toFixed(4)) + 0,
+          Number(c0.gain.toFixed(4)) + 0,
+          Number((m0.time - t0Ref).toFixed(4)) + 0,
+          Number(m0.gain.toFixed(4)) + 0,
+        ];
+      };
+      const out = [summarize(engine.state().notes, pianoNotes, t0Bar0)];
+      for (let b = 1; b < 18; b += 1) {
+        pianoNotes = [];
+        const n0 = engine.state().notes;
+        const cb = nextBarCb; nextBarCb = null;
+        cb();
+        out.push(summarize(engine.state().notes - n0, pianoNotes, t0Bar0 + b * BAR_LEN));
+      }
+      engine.stop();
+      return out;
+    } finally {
+      AudioParam.prototype.setValueAtTime = origSet;
+      AudioScheduledSourceNode.prototype.start = origStart;
+      window.setTimeout = nativeSetTimeout;
+    }
+  });
+  expect(bars, "Afternoon Alley ?take=classic matches frozen origin/main timing & gain").toEqual(MAIN_ALLEY_BARS);
 });
 
 test("Adagio violin pad loads in background after click, never blocks bar 0, degrades cleanly on 503, and stays off for ?take=classic and tracks 1-3", async ({ page }) => {

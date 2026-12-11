@@ -8,9 +8,9 @@ for (const lang of ["zh", "en"]) {
       const card = page.locator("#showcase article").first();
       const links = card.locator('a[href*="/prototype/roomverse-3d/cafe/"]');
       await expect(links).toHaveCount(2);
-      for (let i = 0; i < 2; i++) await expect(links.nth(i)).toHaveAttribute("href", "/prototype/roomverse-3d/cafe/?from=home");
+      for (let i = 0; i < 2; i++) await expect(links.nth(i)).toHaveAttribute("href", `/prototype/roomverse-3d/cafe/?from=home&lang=${lang}`); // the room link keeps the visitor's language (BILINGUAL_JOURNEY)
       await expect(card.getByRole("link", { name: lang === "zh" ? "走進去看: 上海·慢板" : "Step inside: Shanghai, Slowly" }))
-        .toHaveAttribute("href", "/prototype/roomverse-3d/cafe/?from=home");
+        .toHaveAttribute("href", `/prototype/roomverse-3d/cafe/?from=home&lang=${lang}`);
       const room04Image = card.locator(lang === "zh"
         ? 'img[alt*="上海紅磚咖啡廳窗邊的年輕人"]'
         : 'img[alt^="A young person works at a laptop by the window of a red-brick Shanghai cafe"]');

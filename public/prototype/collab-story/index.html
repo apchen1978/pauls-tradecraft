@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一個人想得到，一群人做得更好 · Human × AI</title>
+<meta name="description" content="一支約 35 秒的示意動畫：一個想法，如何和 AI agents 腦力激盪、組成團隊、從不同角度逼近同一個目標，最後做出一間房。角色分工取自 AI Lab 第 04 章。">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/collab-story/">
+<link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/collab-story/">
+<link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/collab-story/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/collab-story/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一個人想得到，一群人做得更好 · Paul's Tradecraft">
+<meta property="og:description" content="35 秒看一個想法，如何和 AI agents 一起變成作品。">
+<meta property="og:url" content="https://paulstradecraft.com/prototype/collab-story/">
+<meta property="og:image" content="https://paulstradecraft.com/prototype/collab-story/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://paulstradecraft.com/prototype/collab-story/og.jpg">
+<link rel="icon" href="data:,">
+<script src="/seo-lang.js?v=1" defer></script>
+<style>
+:root{
+  --bg:#05070d; --ink:#e8eef8; --muted:#9fb0c8; --line:rgba(255,255,255,.12);
+  --gold:#fbbf24; --gold2:#f7dd9a; --cyan:#38bdf8; --violet:#a78bfa; --rose:#fb7185; --green:#34d399; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;
+  background:
+   radial-gradient(1100px 700px at 50% 38%, rgba(56,189,248,.10), transparent 60%),
+   radial-gradient(900px 600px at 80% 90%, rgba(251,191,36,.08), transparent 60%),
+   radial-gradient(800px 500px at 10% 80%, rgba(167,139,250,.08), transparent 60%),
+   #05070d;}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 20px 0;position:relative;z-index:3}
+.brand{font:600 12px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.16em;color:var(--muted)}
+.brand b{color:var(--gold);font-weight:600}
+.lang{display:flex;gap:6px}
+.lang button,.ctl button,.cta a,.cta button{font:inherit;cursor:pointer}
+.lang button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600}
+.lang button[aria-pressed="true"]{color:#0b1020;background:var(--gold);border-color:var(--gold)}
+main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:6px 16px 0;z-index:2;min-height:0}
+.stage{position:relative;aspect-ratio:1/1;height:100%;max-height:min(92vw, 640px);max-width:100%;align-self:center}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s .9s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.scene:not(.active) *{animation:none!important}
+.caption{width:min(760px,100%);text-align:center;padding:4px 8px 6px;min-height:118px}
+.kicker{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.title{font-weight:700;font-size:clamp(22px,3.6vw,38px);line-height:1.2;letter-spacing:-.02em;background:linear-gradient(95deg,#fff 0%,var(--gold2) 60%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:10px;font-size:clamp(14px,1.9vw,17px);line-height:1.6;color:var(--muted)}
+.cap-in{animation:capIn .9s .25s both}
+@keyframes capIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 20px max(16px,env(safe-area-inset-bottom))}
+.cta{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.cta.show{display:flex;animation:capIn .8s both}
+.cta a,.cta button{border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.05)}
+.cta a.primary{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.ctl{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:4px;border-radius:4px;border:0;background:rgba(255,255,255,.16);position:relative;overflow:hidden;padding:0}
+.dots button i{position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.dots button.done i{transform:scaleX(1)}
+.dots button.cur i{animation:fill var(--dur,6s) linear forwards}
+.paused .dots button.cur i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ctl .snd[aria-pressed="true"]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- shared motion ---------- */
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .9s cubic-bezier(.2,.9,.25,1.15) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.fade{opacity:0;animation:fadeIn 1s ease var(--d,0s) both}
+@keyframes fadeIn{to{opacity:1}}
+.rise{opacity:0;animation:rise .9s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+@keyframes rise{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300);animation:draw 1.4s ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.breathe{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.18);opacity:.9}}
+.ring{fill:none;stroke-width:1.2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ring 4.2s ease-out var(--d,0s) infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.chip{position:absolute;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;font-size:clamp(11px,1.7vw,14px);font-weight:600;white-space:nowrap;color:var(--ink);border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.10);backdrop-filter:blur(6px);opacity:0;animation:chip 1s cubic-bezier(.2,.9,.25,1.1) var(--d,0s) both, bob 4.5s ease-in-out calc(var(--d,0s) + 1s) infinite}
+@keyframes chip{from{opacity:0;transform:translate(-50%,-30%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+.name{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;fill:var(--ink)}
+.role{font:500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--muted)}
+
+/* scene 2 sparks */
+.spark{offset-rotate:0deg;offset-distance:0%;animation:travel var(--t,2.6s) cubic-bezier(.45,0,.55,1) var(--d,0s) infinite}
+@keyframes travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+
+/* scene 4 review loop */
+.card{animation:cardMove 6.2s cubic-bezier(.5,0,.3,1) .4s forwards;transform:translate(70px,258px)}
+@keyframes cardMove{
+  0%{transform:translate(70px,258px)}
+  22%{transform:translate(270px,258px)}
+  34%{transform:translate(270px,258px)}
+  52%{transform:translate(70px,258px)}
+  60%{transform:translate(70px,258px)}
+  76%{transform:translate(270px,258px)}
+  84%{transform:translate(270px,258px)}
+  96%{transform:translate(500px,258px);opacity:1}
+  100%{transform:translate(500px,258px);opacity:1}}
+.cardbody{animation:cardTint 6.2s linear .4s forwards}
+@keyframes cardTint{0%,52%{fill:#1b2740;stroke:#4b6a99}60%,100%{fill:#12342c;stroke:#34d399}}
+.mark{opacity:0}
+.mark.x{animation:markX 6.2s linear .4s forwards}
+.mark.ok{animation:markOk 6.2s linear .4s forwards}
+@keyframes markX{0%,24%{opacity:0;transform:scale(.4)}28%{opacity:1;transform:scale(1.12)}34%{opacity:1;transform:scale(1)}46%,100%{opacity:0}}
+@keyframes markOk{0%,78%{opacity:0;transform:scale(.4)}82%{opacity:1;transform:scale(1.15)}88%,100%{opacity:1;transform:scale(1)}}
+.mark{transform-box:fill-box;transform-origin:center}
+.gate{animation:gate 6.2s linear .4s forwards}
+@keyframes gate{0%,82%{opacity:.35}90%,100%{opacity:1}}
+.rays{opacity:0;animation:rays 6.2s linear .4s forwards;transform-box:fill-box;transform-origin:center}
+@keyframes rays{0%,86%{opacity:0;transform:scale(.6)}96%,100%{opacity:1;transform:scale(1)}}
+
+/* scene 5 room */
+.obj{opacity:0;animation:obj .9s cubic-bezier(.2,.8,.25,1.05) var(--d,0s) both}
+@keyframes obj{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
+.flick{animation:flick 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flick{0%,100%{opacity:.8}45%{opacity:1}60%{opacity:.88}}
+.float{animation:float 5.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+.dust circle{animation:dust var(--t,14s) linear var(--d,0s) infinite;opacity:0}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translateY(-120px)}}
+
+@media (max-width:560px){
+  .brand{font-size:10px}
+  .caption{min-height:128px}
+  .stage{max-height:min(96vw,60vh)}
+  .ctl{gap:10px}
+  .dots{gap:6px}
+  .dots button{width:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <div class="brand"><b>PAUL'S TRADECRAFT</b> · HUMAN × AI</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="kicker" id="kicker"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </main>
+  <footer>
+    <div class="cta" id="cta">
+      <a class="primary" id="ctaRoom" href="/prototype/roomverse-3d/"></a>
+      <a id="ctaTeam" href="/ai-lab/#c4"></a>
+      <button type="button" id="replay"></button>
+    </div>
+    <div class="ctl">
+      <a class="pp" id="back" href="/">←</a>
+      <button type="button" class="pp" id="pp" aria-label="pause">❚❚</button>
+      <button type="button" class="pp snd" id="snd" aria-pressed="false"></button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const T = {
+  zh: {
+    scenes: [
+      ["01 / 05", "一個作品，怎麼分工才不會重做？", "願景、累積的經驗，和想讓看的人帶走什麼——先把邊界定好，再一起動手。"],
+      ["02 / 05", "先和 AI 腦力激盪。", "你丟出一個點子，它丟回一個；彼此激出更多。"],
+      ["03 / 05", "再組成團隊，各司其職。", "寫程式、畫圖、寫文字、寫規格；每個 agent 專心做一件事。"],
+      ["04 / 05", "一個做，另一個審。", "做錯就退件、修正；最後由我看過、說可以，才上線。"],
+      ["05 / 05", "一個人想得到，一群人做得更好。", "這就是 AI+：「+」後面，可以是各行各業、各種能力。換成你的行業，會長成什麼樣子？"],
+    ],
+    chips: ["我想做什麼", "我累積的經驗", "想讓訪客學到什麼"],
+    names: ["CC", "Codex", "Antigravity", "GrokBot", "DSH"],
+    roles: ["程式 · 測試 · 審查", "場景 · 原型", "前端 · 插畫", "文字 · 方案", "規格 · 複驗"],
+    paul: "Paul", you: "Paul", build: "一個做", review: "另一個審", ok: "看過、說可以", back: "退件，修正", pass: "通過",
+    room: "走進 ROOMVERSE", team: "看他們怎麼分工", replay: "再看一次",
+    pause: "暫停", play: "播放", snd: "♪ 音樂", back: "回作品集", doc: "這是一支示意動畫；角色分工取自 AI Lab 第 04 章。",
+  },
+  en: {
+    scenes: [
+      ["01 / 05", "How do you split work so it doesn't get redone?", "A vision, hard-won experience, and what I want people to take away — set the boundary before building together."],
+      ["02 / 05", "First, brainstorm with AI.", "You throw out an idea, it throws one back; each sparks more."],
+      ["03 / 05", "Then form a team, each with a role.", "Code, pictures, words, specs; every agent focuses on one job."],
+      ["04 / 05", "One builds, another reviews.", "Wrong work is sent back and fixed; nothing goes live until I have looked and said yes."],
+      ["05 / 05", "One person can imagine it. A team does it better.", "That is AI+: the “+” can be any industry, any skill. In yours, what would it turn into?"],
+    ],
+    chips: ["What I want to build", "My experience", "What visitors should learn"],
+    names: ["CC", "Codex", "Antigravity", "GrokBot", "DSH"],
+    roles: ["code · tests · review", "scenes · prototypes", "front end · art", "words · options", "specs · re-check"],
+    paul: "Paul", you: "Paul", build: "builds", review: "reviews", ok: "looks, says yes", back: "sent back, fixed", pass: "passed",
+    room: "Step into ROOMVERSE", team: "See how they split the work", replay: "Watch again",
+    pause: "Pause", play: "Play", snd: "♪ Music", back: "Back to the portfolio", doc: "An illustrative animation; roles follow AI Lab chapter 04.",
+  },
+};
+const DUR = [5400, 7000, 7200, 7800, 9000];
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+let cur = -1, timer = null, paused = false, startAt = 0, remaining = 0;
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- reusable SVG pieces ---------- */
+const defs = `
+<defs>
+  <radialGradient id="gGold" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff2c8"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+  <radialGradient id="gCyan" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0b5d8a"/></radialGradient>
+  <radialGradient id="glowGold"><stop offset="0" stop-color="#fbbf24" stop-opacity=".75"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowCyan"><stop offset="0" stop-color="#38bdf8" stop-opacity=".7"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gWall1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3550"/><stop offset="1" stop-color="#1a2237"/></linearGradient>
+  <linearGradient id="gWall2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34405f"/><stop offset="1" stop-color="#202a42"/></linearGradient>
+  <linearGradient id="gFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9743f"/><stop offset="1" stop-color="#7a4d2a"/></linearGradient>
+  <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <radialGradient id="gLamp" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".8"/><stop offset=".6" stop-color="#ffe3a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+  <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>`;
+
+const orb = (cx, cy, r, grad, glow, d = 0) => `
+  <g class="pop" style="--d:${d}s">
+    <circle cx="${cx}" cy="${cy}" r="${r * 2.8}" fill="url(#${glow})" class="breathe"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" filter="url(#shadow)"/>
+    <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+  </g>`;
+
+const icons = {
+  code:   `<polyline points="-8,-7 -15,0 -8,7" /><polyline points="8,-7 15,0 8,7"/><line x1="3" y1="-10" x2="-3" y2="10"/>`,
+  frame:  `<rect x="-13" y="-10" width="26" height="20" rx="3"/><polyline points="-13,6 -4,-2 2,4 7,-1 13,6"/><circle cx="6" cy="-4" r="2"/>`,
+  pen:    `<path d="M-10,11 L-11,5 L6,-12 L12,-6 L-5,11 Z"/><line x1="3" y1="-9" x2="9" y2="-3"/>`,
+  words:  `<path d="M-13,-9 h26 a2 2 0 0 1 2 2 v10 a2 2 0 0 1 -2 2 h-14 l-8 7 v-7 h-4 a2 2 0 0 1 -2 -2 v-10 a2 2 0 0 1 2 -2z"/><line x1="-8" y1="-3" x2="8" y2="-3"/><line x1="-8" y1="2" x2="3" y2="2"/>`,
+  check:  `<rect x="-12" y="-12" width="24" height="24" rx="4"/><polyline points="-6,0 -2,5 7,-5"/>`,
+};
+const satColors = ["#38bdf8", "#fbbf24", "#a78bfa", "#fb7185", "#34d399"];
+const satIcons = ["code", "frame", "pen", "words", "check"];
+
+function scene1(t) {
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <g class="dust">${Array.from({length:14},(_, i)=>`<circle cx="${60+((i*83)%480)}" cy="${380+((i*47)%190)}" r="${1.4+(i%3)*.6}" fill="#f7dd9a" style="--d:${(i*.9)%6}s;--t:${10+(i%5)*2}s"/>`).join("")}</g>
+    ${[0, 1.4, 2.8].map(d => `<circle class="ring" cx="300" cy="290" r="120" stroke="#fbbf24" style="--d:${d}s"/>`).join("")}
+    <circle cx="300" cy="290" r="120" fill="none" stroke="rgba(251,191,36,.14)" stroke-dasharray="2 8"/>
+    <circle cx="300" cy="290" r="190" fill="none" stroke="rgba(56,189,248,.10)" stroke-dasharray="2 10"/>
+    <circle class="spark" r="4.5" fill="#fff0bf" style="offset-path:path('M300,170 a120,120 0 1 1 -0.1,0');--d:.6s;--t:9s;animation-timing-function:linear"/>
+    <circle class="spark" r="3.5" fill="#bfe9ff" style="offset-path:path('M300,100 a190,190 0 1 0 0.1,0');--d:1.4s;--t:14s;animation-timing-function:linear"/>
+    ${orb(300, 290, 30, "gGold", "glowGold", .2)}
+    <text class="name fade" x="300" y="352" text-anchor="middle" style="--d:1s">${t.paul}</text>
+  </svg>
+  <div class="chip" style="left:19%;top:27%;--d:1.2s">${t.chips[0]}</div>
+  <div class="chip" style="left:81%;top:34%;--d:2.4s">${t.chips[1]}</div>
+  <div class="chip" style="left:50%;top:80%;--d:3.6s">${t.chips[2]}</div>`;
+}
+
+function scene2(t) {
+  const A = "M150,282 C220,150 380,150 450,282";
+  const B = "M450,318 C380,450 220,450 150,318";
+  const cluster = [[300,300,9],[262,262,5],[342,258,6],[286,338,6],[330,336,4],[300,226,5],[236,302,4],[366,300,5],[268,214,3],[336,208,3],[300,380,3.5],[214,336,3]];
+  const links = [[0,1],[0,2],[0,3],[0,4],[1,5],[2,5],[0,6],[0,7],[1,8],[2,9],[3,10],[3,11],[6,11]];
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <path d="${A}" fill="none" stroke="rgba(251,191,36,.22)" stroke-width="1.2" stroke-dasharray="3 7" style="--len:520"/>
+    <path d="${B}" fill="none" stroke="rgba(56,189,248,.22)" stroke-width="1.2" stroke-dasharray="3 7"/>
+    ${links.map(([a,b],i)=>`<line x1="${cluster[a][0]}" y1="${cluster[a][1]}" x2="${cluster[b][0]}" y2="${cluster[b][1]}" stroke="rgba(247,221,154,.32)" stroke-width="1" class="fade" style="--d:${1.2+i*.28}s"/>`).join("")}
+    ${cluster.map(([x,y,r],i)=>`<g class="pop" style="--d:${1.2+i*.28}s"><circle cx="${x}" cy="${y}" r="${r*3}" fill="url(#glowGold)" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="${i%3===1?"#7dd3fc":"#fde68a"}"/></g>`).join("")}
+    ${orb(120, 300, 24, "gGold", "glowGold", .1)}
+    ${orb(480, 300, 24, "gCyan", "glowCyan", .4)}
+    <text class="name fade" x="120" y="352" text-anchor="middle" style="--d:.8s">${t.you}</text>
+    <text class="name fade" x="480" y="352" text-anchor="middle" style="--d:1s">CC</text>
+    ${[0,1,2].map(i=>`<circle class="spark" r="5.5" fill="#fff0bf" style="offset-path:path('${A}');--d:${.8+i*.85}s;--t:2.6s"/><circle class="spark" r="5.5" fill="#bfe9ff" style="offset-path:path('${B}');--d:${1.2+i*.85}s;--t:2.6s"/>`).join("")}
+  </svg>`;
+}
+
+function scene3(t) {
+  const cx = 300, cy = 296, R = 188;
+  const pos = [0,1,2,3,4].map(k => { const a = (-90 + k * 72) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-dasharray="2 9"/>
+    ${pos.map(([x,y],k)=>{ const len = Math.round(Math.hypot(x-cx,y-cy)); return `<line class="draw" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${satColors[k]}" stroke-opacity=".55" stroke-width="1.6" style="--len:${len};--d:${.9+k*.7}s"/>`;}).join("")}
+    ${orb(cx, cy, 24, "gGold", "glowGold", .1)}
+    <text class="name fade" x="${cx}" y="${cy+50}" text-anchor="middle" style="--d:.7s">${t.paul}</text>
+    ${pos.map(([x,y],k)=>`
+      <g class="pop" style="--d:${1.1+k*.7}s">
+        <circle cx="${x}" cy="${y}" r="52" fill="${satColors[k]}" opacity=".12" class="breathe"/>
+        <circle cx="${x}" cy="${y}" r="34" fill="#0c1424" stroke="${satColors[k]}" stroke-width="1.6" filter="url(#shadow)"/>
+        <g transform="translate(${x} ${y})" fill="none" stroke="${satColors[k]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[satIcons[k]]}</g>
+        <text class="name" x="${x}" y="${y+54}" text-anchor="middle">${t.names[k]}</text>
+        <text class="role" x="${x}" y="${y+70}" text-anchor="middle">${t.roles[k]}</text>
+      </g>`).join("")}
+  </svg>`;
+}
+
+function scene4(t) {
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <line x1="110" y1="290" x2="490" y2="290" stroke="rgba(255,255,255,.10)" stroke-width="1.4" stroke-dasharray="3 8"/>
+    <!-- builder -->
+    <g class="pop" style="--d:.1s">
+      <circle cx="100" cy="290" r="46" fill="#38bdf8" opacity=".10" class="breathe"/>
+      <circle cx="100" cy="290" r="32" fill="#0c1424" stroke="#38bdf8" stroke-width="1.6" filter="url(#shadow)"/>
+      <g transform="translate(100 290)" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons.code}</g>
+      <text class="name" x="100" y="350" text-anchor="middle">${t.names[0]}</text>
+      <text class="role" x="100" y="367" text-anchor="middle">${t.build}</text>
+    </g>
+    <!-- reviewer -->
+    <g class="pop" style="--d:.3s">
+      <circle cx="300" cy="290" r="46" fill="#fbbf24" opacity=".10" class="breathe"/>
+      <circle cx="300" cy="290" r="32" fill="#0c1424" stroke="#fbbf24" stroke-width="1.6" filter="url(#shadow)"/>
+      <g transform="translate(300 290)" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons.frame}</g>
+      <text class="name" x="300" y="350" text-anchor="middle">${t.names[1]}</text>
+      <text class="role" x="300" y="367" text-anchor="middle">${t.review}</text>
+    </g>
+    <!-- gate -->
+    <g class="gate">
+      <circle cx="500" cy="290" r="96" fill="url(#glowGold)" class="rays"/>
+      <path d="M470,336 V272 a30,30 0 0 1 60,0 V336 Z" fill="#0c1424" stroke="#fbbf24" stroke-width="1.8" filter="url(#shadow)"/>
+      <path d="M482,336 V274 a18,18 0 0 1 36,0 V336 Z" fill="url(#gWin)" opacity=".9" class="rays"/>
+      <text class="name" x="500" y="358" text-anchor="middle">${t.you}</text>
+      <text class="role" x="500" y="375" text-anchor="middle">${t.ok}</text>
+    </g>
+    <!-- marks -->
+    <g transform="translate(300 226)"><g class="mark x"><circle r="16" fill="#3a1620" stroke="#fb7185" stroke-width="1.6"/><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round"/><text class="role" y="-26" text-anchor="middle" fill="#fb7185" style="fill:#fb7185;font-weight:700">${t.back}</text></g></g>
+    <g transform="translate(300 226)"><g class="mark ok"><circle r="16" fill="#0f3a2e" stroke="#34d399" stroke-width="1.6"/><path d="M-6,0 L-2,5 L7,-5" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text class="role" y="-26" text-anchor="middle" style="fill:#34d399;font-weight:700">${t.pass}</text></g></g>
+    <!-- travelling document -->
+    <g class="card"><g transform="translate(-22 -28)" filter="url(#shadow)">
+      <rect class="cardbody" width="44" height="56" rx="6" fill="#1b2740" stroke="#4b6a99" stroke-width="1.6"/>
+      <line x1="9" y1="14" x2="35" y2="14" stroke="#9fb0c8" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="9" y1="24" x2="35" y2="24" stroke="#9fb0c8" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="9" y1="34" x2="24" y2="34" stroke="#9fb0c8" stroke-width="2.2" stroke-linecap="round"/>
+    </g></g>
+  </svg>`;
+}
+
+/* isometric helpers for the final room */
+const P = (u, v, z = 0) => [300 + 200 * u - 200 * v, 262 + 115 * u + 115 * v - z];
+const pts = (a) => a.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+function box(u, v, du, dv, h, z0, top, left, right) {
+  const A = P(u, v, z0 + h), B = P(u + du, v, z0 + h), C = P(u + du, v + dv, z0 + h), D = P(u, v + dv, z0 + h);
+  const b = P(u + du, v, z0), c = P(u + du, v + dv, z0), d = P(u, v + dv, z0);
+  const st = 'stroke="rgba(40,22,6,.28)" stroke-width=".8" stroke-linejoin="round"';
+  return `<polygon points="${pts([D, C, c, d])}" fill="${left}" ${st}/><polygon points="${pts([B, C, c, b])}" fill="${right}" ${st}/><polygon points="${pts([A, B, C, D])}" fill="${top}" ${st}/>`;
+}
+function scene5(t) {
+  const Wl = [P(0,1,0), P(0,0,0), P(0,0,160), P(0,1,160)];
+  const Wr = [P(0,0,0), P(1,0,0), P(1,0,160), P(0,0,160)];
+  const floor = [P(0,0), P(1,0), P(1,1), P(0,1)];
+  const win = [P(.3,0,60), P(.7,0,60), P(.7,0,132), P(.3,0,132)];
+  const pic1 = [P(0,.22,72), P(0,.46,72), P(0,.46,132), P(0,.22,132)];
+  const pic2 = [P(0,.58,88), P(0,.74,88), P(0,.74,128), P(0,.58,128)];
+  const rug = [P(.28,.3), P(.72,.3), P(.72,.72), P(.28,.72)];
+  const lampBase = P(.86,.12,0), lampTop = P(.86,.12,112);
+  const plantBase = P(.91,.81,0);
+  const gx = (p, dx = 0, dy = 0) => [p[0] + dx, p[1] + dy];
+  const rugStripes = [0,1,2,3,4].map(i => { const a = .3 + i * .084; return `<polygon points="${pts([P(.28,a), P(.72,a), P(.72,a+.042), P(.28,a+.042)])}" fill="#c98f5a" opacity=".55"/>`; }).join("");
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <ellipse cx="300" cy="392" rx="270" ry="140" fill="url(#glowGold)" opacity=".28" filter="url(#blur10)" class="fade" style="--d:.2s"/>
+    <g class="fade" style="--d:.2s">
+      <polygon points="${pts(Wl)}" fill="url(#gWall1)" stroke="rgba(255,255,255,.10)"/>
+      <polygon points="${pts(Wr)}" fill="url(#gWall2)" stroke="rgba(255,255,255,.10)"/>
+      <polygon points="${pts(floor)}" fill="url(#gFloor)" stroke="rgba(0,0,0,.35)"/>
+      <polygon points="${pts([P(0,0,0), P(1,0,0), P(1,0,8), P(0,0,8)])}" fill="#1a2237" opacity=".5"/>
+    </g>
+    <g class="fade" style="--d:.9s">
+      <polygon points="${pts(win)}" fill="url(#gWin)" class="flick"/>
+      <polyline points="${pts([P(.5,0,60), P(.5,0,132)])}" stroke="#7a4d2a" stroke-width="3"/>
+      <polyline points="${pts([P(.3,0,96), P(.7,0,96)])}" stroke="#7a4d2a" stroke-width="3"/>
+      <polygon points="${pts([P(.3,0,60), P(.7,0,60), P(.7,0,132), P(.3,0,132)])}" fill="none" stroke="#7a4d2a" stroke-width="4"/>
+      <polygon points="${pts([P(.3,0,60), P(.7,0,60), [P(.7,0,60)[0]+10, P(.7,0,60)[1]+150], [P(.3,0,60)[0]+10, P(.3,0,60)[1]+150]])}" fill="url(#gLamp)" opacity=".30"/>
+    </g>
+    <g class="fade" style="--d:1.2s">
+      <polygon points="${pts(pic1)}" fill="#6aa7c8" stroke="#c99a5b" stroke-width="3"/>
+      <polygon points="${pts([P(0,.22,72), P(0,.46,72), P(0,.46,96), P(0,.22,96)])}" fill="#3f7f9e"/>
+      <polygon points="${pts(pic2)}" fill="#e8b46a" stroke="#c99a5b" stroke-width="3"/>
+      <circle cx="${P(0,.66,110)[0]}" cy="${P(0,.66,110)[1]}" r="6" fill="#f59e0b"/>
+    </g>
+    <g class="obj" style="--d:1.5s"><polygon points="${pts(rug)}" fill="#6b4a3a"/>${rugStripes}</g>
+    <g class="obj" style="--d:2.2s">${box(0.13,0.32,0.26,0.38,5,0,"#6b4a2e","#4e341f","#5d3f27")}${box(0.11,0.26,0.3,0.06,34,5,"#e4cba5","#a98259","#c79f6f")}${box(0.1,0.3,0.07,0.42,56,5,"#ecd6b3","#b58d62","#d0a877")}${box(0.15,0.315,0.045,0.19,30,21,"#f6e6c8","#bf966a","#dcb680")}${box(0.15,0.515,0.045,0.19,30,21,"#f6e6c8","#bf966a","#dcb680")}${box(0.17,0.31,0.24,0.4,14,5,"#ecd6b3","#b58d62","#d0a877")}${box(0.17,0.315,0.23,0.19,10,19,"#f6e6c8","#bf966a","#dcb680")}${box(0.17,0.515,0.23,0.19,10,19,"#f6e6c8","#bf966a","#dcb680")}${box(0.2,0.54,0.035,0.11,22,29,"#e08a60","#a85530","#c26a40")}${box(0.11,0.71,0.3,0.06,34,5,"#e4cba5","#a98259","#c79f6f")}</g>
+    <g class="obj" style="--d:2.7s">${box(.5,.42,.16,.16,2,22,"#e7c995","#c79a62","#d9ad78")}${box(.55,.47,.06,.06,22,0,"#8c5a2b","#6a4220","#7a4d2a")}</g>
+    <g class="obj" style="--d:3.2s">
+      <ellipse cx="${lampTop[0]}" cy="${lampTop[1]+40}" rx="62" ry="86" fill="url(#gLamp)" class="flick"/>
+      <line x1="${lampBase[0]}" y1="${lampBase[1]}" x2="${lampTop[0]}" y2="${lampTop[1]}" stroke="#d8b48a" stroke-width="3.4" stroke-linecap="round"/>
+      <polygon points="${gx(lampTop,-17,0)} ${gx(lampTop,17,0)} ${gx(lampTop,12,-26)} ${gx(lampTop,-12,-26)}" fill="#ffe3a0" stroke="#d8b48a" stroke-width="1.2"/>
+    </g>
+    <g class="obj" style="--d:3.6s">
+      ${box(.86,.76,.1,.1,24,0,"#c98a5b","#8f5a37","#a96f47")}
+      <path d="M${plantBase[0]-4},${P(.91,.81,24)[1]} q-6,-36 -30,-54 q28,0 34,32 q6,-34 26,-46 q-8,32 -4,68z" fill="#3f9b6a"/>
+      <path d="M${plantBase[0]-4},${P(.91,.81,24)[1]} q2,-44 30,-64 q0,38 -14,68z" fill="#5fc08a"/>
+    </g>
+    <g class="obj" style="--d:4.1s"><g class="float">
+      <ellipse cx="${P(.5,.9)[0]}" cy="${P(.5,.9)[1]+2}" rx="17" ry="7" fill="rgba(0,0,0,.3)"/>
+      <rect x="${P(.5,.9)[0]-13}" y="${P(.5,.9)[1]-34}" width="26" height="26" rx="12" fill="#e8eef8"/>
+      <circle cx="${P(.5,.9)[0]}" cy="${P(.5,.9)[1]-44}" r="13" fill="#f4f7fb"/>
+      <circle cx="${P(.5,.9)[0]-4.5}" cy="${P(.5,.9)[1]-45}" r="2.3" fill="#38bdf8"/><circle cx="${P(.5,.9)[0]+4.5}" cy="${P(.5,.9)[1]-45}" r="2.3" fill="#38bdf8"/>
+    </g></g>
+    <g class="dust">${Array.from({length:10},(_, i)=>`<circle cx="${190+((i*61)%230)}" cy="${300+((i*37)%100)}" r="${1.2+(i%3)*.5}" fill="#ffe9a8" style="--d:${(i*.7)%5}s;--t:${9+(i%4)*2}s"/>`).join("")}</g>
+  </svg>`;
+}
+
+const builders = [scene1, scene2, scene3, scene4, scene5];
+
+/* ---------- player ---------- */
+function build() {
+  const t = T[lang];
+  stage.innerHTML = builders.map((b, i) => `<div class="scene" data-i="${i}">${b(t)}</div>`).join("");
+  $("dots").innerHTML = DUR.map((d, i) => `<button type="button" aria-label="${i + 1}" data-i="${i}" style="--dur:${d}ms"><i></i></button>`).join("");
+  $("dots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+  $("ctaRoom").textContent = t.room; $("ctaTeam").textContent = t.team; $("replay").textContent = t.replay;
+  const q = lang === "en" ? "?lang=en" : "";
+  $("ctaRoom").href = "/prototype/roomverse-3d/" + (lang === "en" ? "?lang=en" : "");
+  $("ctaTeam").href = "/ai-lab/" + q + "#c4";
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
+  $("snd").textContent = t.snd; $("snd").title = t.snd;
+  $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
+  $("back").href = "/" + (lang === "en" ? "?lang=en" : "?lang=zh") + "#human-ai-model";
+}
+
+function setCaption(i) {
+  const [k, ti, su] = T[lang].scenes[i];
+  const cap = $("caption");
+  cap.querySelectorAll("#kicker,#title,#sub").forEach(el => { el.classList.remove("cap-in"); void el.offsetWidth; el.classList.add("cap-in"); });
+  $("kicker").textContent = k; $("title").textContent = ti; $("sub").textContent = su;
+}
+
+function go(i) {
+  clearTimeout(timer);
+  cur = i;
+  document.querySelectorAll(".scene").forEach((s, n) => s.classList.toggle("active", n === i));
+  document.querySelectorAll(".dots button").forEach((b, n) => {
+    b.classList.toggle("done", n < i); b.classList.toggle("cur", n === i);
+    if (n === i) { b.classList.remove("cur"); void b.offsetWidth; b.classList.add("cur"); }
+  });
+  setCaption(i);
+  $("cta").classList.toggle("show", i === DUR.length - 1);
+  remaining = DUR[i]; startAt = performance.now();
+  if (!paused && i < DUR.length - 1) timer = setTimeout(() => go(i + 1), remaining);
+}
+
+function setPaused(p) {
+  paused = p;
+  $("page").classList.toggle("paused", p);
+  $("pp").textContent = p ? "▶" : "❚❚";
+  $("pp").setAttribute("aria-label", p ? T[lang].play : T[lang].pause);
+  document.querySelectorAll(".scene.active, .scene.active *").forEach(el => { try { el.style.animationPlayState = p ? "paused" : "running"; } catch (e) {} });
+  if (p) { clearTimeout(timer); remaining -= performance.now() - startAt; }
+  else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
+}
+
+/* Optional music (Paul 2026-12-07): the "Morning Light" piece from the Music Lounge, made in code. Nothing is downloaded until the visitor taps the button. */
+let music = null, musicOn = false, musicBusy = false;
+async function setMusic(on) {
+  if (musicBusy) return; musicBusy = true;
+  try {
+    if (on) {
+      if (!music) { const m = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto"); music = m.createRoomSound(); }
+      await music.start(0, false, { vinyl: false, bpm: 100 });
+      musicOn = true;
+    } else { music && music.stop(); musicOn = false; }
+  } catch (e) { musicOn = false; $("snd").hidden = true; }
+  $("snd").setAttribute("aria-pressed", String(musicOn)); musicBusy = false;
+}
+$("snd").addEventListener("click", () => setMusic(!musicOn));
+window.addEventListener("pagehide", () => { if (musicOn) music.stop(); });
+$("pp").addEventListener("click", () => setPaused(!paused));
+$("replay").addEventListener("click", () => { setPaused(false); go(0); });
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+  const keep = cur; build(); go(Math.max(0, keep));
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!paused) setPaused(true); if (musicOn) setMusic(false); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+  if (e.key === "ArrowRight" && cur < DUR.length - 1) go(cur + 1);
+  if (e.key === "ArrowLeft" && cur > 0) go(cur - 1);
+});
+
+build();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) paused = true;
+const startParam = parseInt(new URLSearchParams(location.search).get("scene") || "0", 10);
+go(Number.isFinite(startParam) ? Math.min(Math.max(startParam, 0), DUR.length - 1) : 0);
+if (reduce) setPaused(true);
+window.__collab = { go, setPaused };
+})();
+</script>
+</body>
+</html>

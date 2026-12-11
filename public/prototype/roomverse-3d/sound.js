@@ -13,27 +13,32 @@
 import { createPiano } from "./piano.js?v=auto";
 import { createRoomSound } from "./cafe/sound.js?v=auto"; // Room 04's music engine plays the day piece
 import { createNightMusic } from "./night-score.js?v=auto"; // the series-night engine is shared with Rooms 02, 03 and 04
+import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
+import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
-// Room 01's music: two pieces. The day piece (every mood except series night) is Room 04's first record, 慢板, played by Room 04's own music engine on the real piano, without the vinyl crackle, and
-// at 100 beats a minute instead of 58 (Paul, 2026-11-17: the café is Shanghai, slowly, but the living room at golden hour wants a brisker, brighter tempo; the Room 04 records themselves are unchanged).
-// In this room it keeps the name 晨曦. The visitor may have heard it in the Shanghai café: a small echo between the rooms. Series night plays the cinematic piece above.
+// Room 01's music: seven pieces (the seventh is Golden Tide, added 2026-12-08).
 export function createRoomMusic() {
-  const night = createNightMusic(), day = createRoomSound(), piano = createPiano();
+  const night = createNightMusic(), day = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), golden = createGoldenTideMusic(), piano = createPiano();
   let active = "day";
   return {
-    // Call from inside a tap. Paul 2026-11-23: track 0 is 晨曦 again (Room 04's 慢板 at a brisk 100 bpm, as it was), 1 is series night (追劇夜), 2 is Room 04's Bund swing (十里洋場), 3 is 午後上行 (the ambient lo-fi groove,
-    // a practice piece, from night-score.js). Returns true if it started.
     start(track = 0, options = {}) {
-      night.stop(); day.stop();
-      if (track === 0) { active = "day"; return day.start(0, false, { vinyl: false, bpm: 100, fade: options.fade }); } // Room 04's first record (慢板) at a brisk 100 beats a minute; it goes round until stopped
-      if (track === 3) { active = "groove"; return night.start(1, { playlist: true, fade: options.fade }); } // 午後上行, the ambient lo-fi groove
-      if (track === 2) { active = "swing"; return day.start(3, false, { vinyl: false, fade: options.fade }); } // Paul 2026-11-18: Room 01's third piece is Room 04's joyful Bund swing, shared from cafe/sound.js; it goes round until stopped
+      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop();
+      if (track === 6) { active = "golden"; return golden.start(0, { fade: options.fade }); }
+      if (track === 5) { active = "waltz"; return waltz.start(); }
+      if (track === 0) { active = "day"; return day.start(0, false, { vinyl: false, bpm: 100, fade: options.fade }); }
+      if (track === 4) { active = "morning"; return morning.start(0, { fade: options.fade }); }
+      if (track === 3) { active = "groove"; return night.start(1, { playlist: true, fade: options.fade }); }
+      if (track === 2) { active = "swing"; return day.start(3, false, { vinyl: false, fade: options.fade }); }
       active = "night"; return night.start(0, options);
     },
-    stop() { day.stop(); night.stop(); },
-    next() { if (active === "night" || active === "groove") night.next(); }, // QA: the cinematic piece goes round again; the day piece simply keeps going
-    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行"],
+    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); },
+    next() { if (active === "night" || active === "groove") night.next(); },
+    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐"],
     state() {
+      if (active === "golden") return { ...golden.state(), track: 6, group: "day", playlist: false, piano: piano.ready() };
+      if (active === "waltz") return { ...waltz.state(), track: 5, group: "day", playlist: false, piano: piano.ready() };
+      if (active === "morning") return { ...morning.state(), track: 4, group: "day", playlist: false, piano: piano.ready() };
       if (active === "night" || active === "groove") return { ...night.state(), ...(active === "groove" ? { track: 3, group: "day" } : { group: "night" }), piano: piano.ready() };
       const d = day.state(), swing = active === "swing"; return { playing: d.playing, context: d.context, bars: d.bars, notes: d.notes, track: swing ? 2 : 0, title: swing ? "十里洋場" : "晨曦", group: "day", playlist: false, piano: piano.ready() };
     },

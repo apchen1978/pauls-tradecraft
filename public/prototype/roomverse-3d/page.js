@@ -4,9 +4,9 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "換一道光，房間就換了心情",
-    lead: "先選感覺，再換牆、地毯、窗簾和掛畫。光會跟著變，房間的表情也是。拖一下轉動房間，或點「看電視牆」。",
+    lead: "光線是空間的第一層情緒。自由切換牆面、織品與掛畫，看同一個客廳換上不同表情；拖一下轉動房間，或點「看電視牆」。",
     enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D，先看看上面的房間圖。",
-    note: "插畫示意。以 AI 人機協作完成：家具（沙發、茶几、邊桌、桌燈、落地燈、植物和小機器人）先畫成插畫，再轉成 3D 形狀，顏色取自原插畫；小矮椅和筆電的形狀則由程式生成（小矮椅依插畫的側面輪廓）；窗外景色、掛畫、地毯和壁紙也是插畫；房間、光與互動由程式完成。不是真實商品，實際顏色與質感仍要看樣品和現場光線。",
+    note: "插畫示意｜人機協作空間習作。家具、畫作與織品先以插畫定調，再轉譯為 3D 幾何與即時光影互動；非實際販售商品，真實色澤與質感以現場樣品與光線為準。",
     home: "⌂ 作品集首頁", homeLabel: "回到作品集首頁", portal: "看看其他房間", portalHint: "選一間繼續逛。", lang: "EN", open: "點我變風格 ▸", close: "收起 ◂", fullScreen: "全螢幕", exitFullScreen: "退出",
   },
   en: {
@@ -50,8 +50,13 @@ function renderOriginHint() {
 function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
+  { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } }
+  { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
+  if ($("worksExitPrefix")) $("worksExitPrefix").textContent = lang === "en" ? "Part of Paul Chen’s portfolio · " : "這是 Paul Chen 作品集的一部分 · ";
+  if ($("worksExitLink")) { $("worksExitLink").textContent = lang === "en" ? "See his international business works" : "看他的國際業務判斷作品"; $("worksExitLink").href = `/?lang=${lang}#works`; }
   $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint;
   $("travelDoorBtn").textContent = TRAVEL_COPY[lang].button;
   document.querySelectorAll("[data-travel-door-action]").forEach((button) => { button.textContent = TRAVEL_COPY[lang].bubble; });
@@ -127,11 +132,11 @@ $("originClose").onclick = () => { storyHintDismissed = true; $("originHint").hi
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || travelDoor?.element?.open) return; if (immersive) { e.preventDefault(); $("immersiveExit").click(); } else if (document.querySelector(".room").classList.contains("panel-open") && !$("panelToggle").hidden) { setPanelOpen(false); $("panelToggle").focus(); } });
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(history.state, "", u); text(); };
 $("enter").onclick = async () => {
-  $("poster").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
+  $("enter").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
   try {
     const { start } = await import("./app.js?v=auto");
     room = await start({ stage: $("stage"), panel: $("panel"), lang, arriveFromRoom02: arrivedFromRoom02, onTravelChoice: () => travelDoor?.open(immersive ? $("immersiveDoor") : $("portalBtn")) });
-    $("status").hidden = true; $("panel").hidden = false; $("panelToggle").hidden = false; $("portalRow").hidden = false;
+    $("poster").hidden = true; $("status").hidden = true; $("panel").hidden = false; $("panelToggle").hidden = false; $("portalRow").hidden = false;
     $("roomToolbar").hidden = !matchMedia("(max-width: 768px)").matches;
     $("immersiveEnter").hidden = false;
     setPanelOpen(false);
@@ -141,7 +146,7 @@ $("enter").onclick = async () => {
     setTimeout(() => room?.scheduleTvWallTextures(), 1800);
   } catch (e) {
     console.error(e);
-    $("poster").hidden = false; $("status").textContent = COPY[lang].failed;
+    $("poster").hidden = false; $("enter").hidden = false; $("status").textContent = COPY[lang].failed;
   }
 };
 text();

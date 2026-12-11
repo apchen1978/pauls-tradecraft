@@ -14,6 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="3D 軟裝房間：米白沙發、兩個抱枕、條紋地毯和窗邊的落地燈。">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/roomverse-3d/">
 <link rel="stylesheet" href="travel-door.css?v=3">
 <style>
   :root { --ink: #24302c; --paper: #fbfaf6; --moss: #315c5d; --muted: #5b665f; --line: #cfd8d1; --bg: #ecebe5; }
@@ -22,14 +23,16 @@
   [hidden] { display: none !important; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(16px, 3vw, 40px); }
   .left { display: flex; align-items: center; gap: 14px; }
-  .home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--moss); text-decoration: none; font-weight: 700; font-size: 14px; padding: 0 12px; border: 1px solid #a8afa5; border-radius: 999px; white-space: nowrap; }
+  .home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--moss); text-decoration: none; font-weight: 700; font-size: 14px; padding: 0 12px; border: 1px solid #a8afa5; border-radius: 999px; white-space: nowrap; transition: background-color .18s ease, border-color .18s ease; }
+  .home:hover { background: color-mix(in srgb, var(--moss) 8%, transparent); border-color: var(--moss); }
   .home:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
   .mark { font-weight: 800; letter-spacing: .14em; font-size: 13px; line-height: 1.3; }
   .room-no { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
-  #lang { position: relative; border: 1px solid #a8afa5; background: none; border-radius: 999px; padding: 7px 12px; font-weight: 700; color: var(--moss); cursor: pointer; }
+  #lang { position: relative; border: 1px solid #a8afa5; background: none; border-radius: 999px; padding: 7px 12px; font-weight: 700; color: var(--moss); cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
+  #lang:hover { background: color-mix(in srgb, var(--moss) 8%, transparent); border-color: var(--moss); }
   #lang::before { content: ""; position: absolute; inset: -7px -3px; border-radius: inherit; }
   .intro { padding: 4px clamp(16px, 3vw, 40px) 16px; max-width: 900px; }
-  .intro h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.15; margin: 0 0 10px; color: #0086c8; background: linear-gradient(90deg, #0086c8 0%, #3a5cff 52%, #7b4dff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .intro h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.14; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--ink); }
   .intro p { margin: 0; color: var(--muted); line-height: 1.7; font-size: clamp(15px, 1.4vw, 17px); }
   .origin-hint { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin: 0 clamp(16px, 3vw, 40px) 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #977b42; border-radius: 10px; background: color-mix(in srgb, var(--paper) 92%, transparent); }
   .origin-hint[hidden] { display: none; }
@@ -49,13 +52,14 @@
   .portal button { font: inherit; font-weight: 700; font-size: 15px; min-height: 48px; padding: 12px 20px; border: 1px solid #5a4cc8; border-radius: 999px; background: linear-gradient(90deg, #f6f3ff 0%, #ece6ff 100%); color: #3a2f9e; cursor: pointer; }
   .portal button:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
   .portal span { color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .robot-bubble { pointer-events: none; position: absolute; z-index: 2; transform: translateX(-50%); max-width: min(220px, calc(100% - 24px)); padding: 7px 11px; border: 1px solid #d6c6a3; border-radius: 13px 13px 13px 4px; background: #fffaf0f2; color: #443d30; font-size: 12px; line-height: 1.45; text-align: center; box-shadow: 0 3px 12px #0002; pointer-events: none; }
+  .robot-bubble { pointer-events: none; position: absolute; z-index: 2; transform: translateX(-50%); width: max-content; max-width: min(220px, calc(100% - 24px)); padding: 7px 11px; border: 1px solid #d6c6a3; border-radius: 13px 13px 13px 4px; background: #fffaf0f2; color: #443d30; font-size: 12px; line-height: 1.45; text-align: center; box-shadow: 0 3px 12px #0002; pointer-events: none; }
   .director-stop { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 9px 14px; border: 1px solid #7e683d; border-radius: 999px; background: #fff9ec; color: #42351c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px #0003; }
   .director-stop[hidden] { display: none; }
   .director-stop:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
   .poster { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat url("poster-desktop.webp"); }
-  .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 22px; border: 0; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0003; }
-  .panel { position: absolute; right: 14px; top: 14px; width: 290px; max-height: calc(100% - 28px); overflow: auto; background: color-mix(in srgb, var(--paper) 93%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 28px #0002; }
+  .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 24px; border: 1px solid #fff5; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0004; transition: transform .18s ease, background-color .18s ease; }
+  .poster button:hover { background: #264a4b; transform: translateY(-2px); }
+  .panel { position: absolute; right: 14px; top: 14px; z-index: 5; width: 290px; max-height: calc(100% - 28px); overflow: auto; background: color-mix(in srgb, var(--paper) 93%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 28px #0002; }
   .panel h2 { font-size: 12px; letter-spacing: .08em; margin: 10px 0 6px; color: var(--muted); }
   .panel h2:first-child { margin-top: 0; }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -93,6 +97,8 @@
   .director-still p { margin: 7px 0 0; font-size: 12px; line-height: 1.55; }
   .status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fffd; padding: 10px 16px; border-radius: 999px; font-size: 14px; }
   .note { padding: 14px clamp(16px, 3vw, 40px) 40px; color: var(--muted); font-size: 13px; line-height: 1.7; max-width: 900px; }
+  .note a { color: var(--moss); font-weight: 600; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .note a:hover { color: var(--ink); }
   .panel-toggle { position: absolute; z-index: 3; right: 14px; top: 14px; padding: 9px 14px; border: 1px solid var(--moss); border-radius: 999px; background: color-mix(in srgb, var(--paper) 93%, transparent); color: var(--moss); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px #0002; transition: right .25s ease; }
   .panel-toggle:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
   .room-toolbar { display: none; }
@@ -166,6 +172,10 @@
   .robot-bubble [data-cover][hidden] { display: none; }
 </style>
 
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/roomverse-3d/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
 <header>
@@ -193,7 +203,9 @@
   <div class="immersive-controls" id="immersiveControls"></div>
 </section>
 <p class="portal" id="portalRow" hidden><button id="portalBtn" data-travel-door-trigger type="button"></button><button id="travelDoorBtn" data-travel-door-trigger type="button"></button><span id="portalHint"></span></p>
+<p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
 <p class="note" id="note"></p>
+<p class="note" id="worksExit"><span id="worksExitPrefix">這是 Paul Chen 作品集的一部分 · </span><a id="worksExitLink" href="/?lang=zh#works">看他的國際業務判斷作品</a></p>
 <p class="note" lang="en">鋼琴音色 Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
 <script type="module" src="page.js?v=auto"></script>
 </body>

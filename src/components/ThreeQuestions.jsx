@@ -54,7 +54,7 @@ const copy = {
         takeaway: "卡住承諾的條件、還要補的文件，以及付款保障（信用狀、信保）和匯率風險。",
         cta: "試兩分鐘：看這筆訂單卡在哪裡",
         value: "降風險",
-        evidence: "證據：示範。判斷規則可以重跑檢查；資料是虛構的，商業成效尚未驗證。",
+        evidence: "證據：示範。判斷規則可以重跑檢查；資料是範例，商業成效尚未驗證。",
         deep: "看完整案例：商務決策工作台",
       },
       {
@@ -103,7 +103,7 @@ const copy = {
         takeaway: "The conditions holding back the commitment, the documents still needed, and the payment-security (L/C, credit insurance) and currency risk.",
         cta: "Try two minutes: see where an order is stuck",
         value: "Reduce risk",
-        evidence: "Evidence: demo. The decision rules can be rerun and checked; the data is fictional and business results are not yet verified.",
+        evidence: "Evidence: demo. The decision rules can be rerun and checked; the data is example and business results are not yet verified.",
         deep: "Read the full case: Commercial Decision Desk",
       },
       {
@@ -166,7 +166,7 @@ function QuestionCard({ card, index, c, lang }) {
             <p className="mt-3 text-sm leading-relaxed text-moss">{card.evidence}</p>
             <a
               href={DEEP[card.key].startsWith("#") ? DEEP[card.key] : `${DEEP[card.key]}${lang === "en" ? "#en" : ""}`}
-              className="mt-3 inline-block text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+              className="link-pill mt-3 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
             >
               {card.deep} →
             </a>
@@ -175,7 +175,7 @@ function QuestionCard({ card, index, c, lang }) {
                 href={withDemoLang(`${LINKS[card.key]}#mode-gap`, lang)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+                className="link-pill mt-4 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
               >
                 {card.cta2} →
               </a>
@@ -222,7 +222,7 @@ export default function ThreeQuestions() {
         <p className="mt-10">
           <a
             href="#one-deal"
-            className="inline-flex items-center gap-2 text-base font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+            className="link-pill inline-flex items-center gap-2 text-base font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
           >
             {c.next} ↓
           </a>

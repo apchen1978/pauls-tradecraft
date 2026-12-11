@@ -2,7 +2,7 @@ const COPY = {
   zh: {
     no: "16", title: "把判斷寫下來，agent 才接得住",
     lead: "人的經驗要先寫成具體做法，agent 才能照著做；寫得含糊，它就只能猜。",
-    demo: "示範／虛構情境", prompt: "一句含糊的經驗", seed: "報價要小心。",
+    demo: "示範／範例情境", prompt: "一句含糊的經驗", seed: "報價要小心。",
     desk: "把經驗組成一條規則", deskLead: "每格選一項，看看 agent 會怎麼照著做。",
     fields: ["什麼時候", "做什麼", "什麼情況要停下問人", "誰更新、何時回頭看"],
     options: [
@@ -40,7 +40,7 @@ const COPY = {
   en: {
     no: "16", title: "Write the judgment down so an agent can use it",
     lead: "People's experience needs to become a concrete way of working before an agent can follow it. If it is vague, the agent can only guess.",
-    demo: "Illustration / fictional scenario", prompt: "A vague piece of experience", seed: "Be careful with quotes.",
+    demo: "Illustration / example scenario", prompt: "A vague piece of experience", seed: "Be careful with quotes.",
     desk: "Build a rule from experience", deskLead: "Choose one option in each field and see how the agent would follow it.",
     fields: ["When", "What to do", "When to stop and ask", "Who updates it, and when to review"],
     options: [

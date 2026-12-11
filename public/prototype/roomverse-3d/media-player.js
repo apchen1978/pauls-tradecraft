@@ -38,7 +38,20 @@ export function createTrackPlayer({ tracks, album, onState, onTrack, onError }) 
     if (index < 0) return;
     const token = ++attempt;
     pending = true;
-    audio.play().catch(() => fail(token));
+    let tries = 0;
+    const start = () => {
+      if (token !== attempt || index < 0 || audio.error || tries > 4) return;
+      tries += 1;
+      // play() from the side's ended event is ignored (NotAllowedError, and the
+      // element stays paused). A missing file is different: the error event moves
+      // on to the next source, so those are not retried here.
+      const result = audio.play();
+      if (result && result.then) result.then(() => {}, (error) => {
+        if (token === attempt && !audio.error && error && error.name === "NotAllowedError") setTimeout(start, 200);
+      });
+      setTimeout(() => { if (token === attempt && audio.paused && !audio.error) start(); }, 250);
+    };
+    start();
   }
   function loadSource() {
     pending = true;
@@ -100,7 +113,9 @@ export function createTrackPlayer({ tracks, album, onState, onTrack, onError }) 
     playing = false;
     publish();
   });
-  audio.addEventListener("ended", next);
+  // play() inside the ended handler is ignored. Current Chrome also ignores a play() queued
+  // with setTimeout(0) from that handler, so the next side was selected and then sat silent.
+  audio.addEventListener("ended", () => { setTimeout(next, 50); });
   audio.addEventListener("error", () => { if (audio.error) fail(attempt); });
   const actions = { play: () => play(), pause, nexttrack: next, previoustrack: previous };
   function bindActions(clear = false) {

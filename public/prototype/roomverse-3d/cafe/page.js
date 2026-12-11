@@ -7,13 +7,13 @@ const ROOM_TITLE = "Room 04｜Shanghai, Slowly";
 const COPY = {
   zh: {
     title: ROOM_TITLE, subtitle: "上海·慢板",
-    lead: "上海街角的紅磚咖啡廳，午後的光斜斜落在磚牆和橡木吧台上，窗邊的位子留給你。拖曳轉頭，點點黑板、機器人、唱片機和冰滴塔，再換個時段，看光怎麼變。",
-    note: "這是想像的房間，不是實際店面。封面和窗外的新天地街景，是 Paul 與 AI 一起畫的概念畫。",
+    lead: "上海街角的紅磚慢板咖啡館，窗邊光影與橡木吧台靜候入座。拖曳環顧空間，輕點黑板、機器人、唱機與冰滴塔，還有角落那隻愛曬太陽的橘貓，隨不同時段感受光線流轉。",
+    note: "概念空間習作｜非實際營業店面。封面與窗外新天地街景皆為 Paul 與 AI 協作繪製之氛圍概念畫。",
     otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", lang: "EN", languageLabel: "切換為英文",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁",
     fullScreen: "全螢幕", exitFullScreen: "退出", portal: "傳送門", viewsLabel: "選擇視角",
     enter: "進來咖啡廳坐坐", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。", canvas: "Room 04 上海咖啡廳的 3D 房間", moodsLabel: "選擇時段與天氣",
-    robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", recordLabel: "唱機：點一下播放，再點一下停止", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "早安，歡迎光臨。要來一杯嗎？", robotChoose: "看看其他房間",
+    robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", recordLabel: "唱機：點一下播放，再點一下停止", morningLine: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。再點一下就停。", waltzLine: "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點一下就換下一首。", goldenLine: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點一下就停。", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "早安，歡迎光臨。要來一杯嗎？", robotChoose: "看看其他房間",
     randomLook: "隨機搭一間咖啡廳", resetLook: "回到預設搭配", swapsTitle: "換搭配", randomDone: "已幫你搭了一間新的咖啡廳。",
     groups: {
       brick: ["磚牆", { red: "老紅磚", umber: "赭褐磚", grey: "灰磚", dusty: "灰粉磚", white: "白磚（刷白老磚）", dark: "深色老磚" }],
@@ -54,13 +54,13 @@ const COPY = {
   },
   en: {
     title: ROOM_TITLE, subtitle: "A cafe in Shanghai",
-    lead: "A red-brick cafe on a Shanghai corner. The afternoon light slants across the brick and the oak counter, and the window seat is saved for you. Drag to look around, tap the menu boards, the robots, the record player and the cold-drip tower, then change the time of day and watch the light change.",
+    lead: "A red-brick cafe on a Shanghai corner. The afternoon light slants across the brick and the oak counter, and the window seat is saved for you. Drag to look around, tap the menu boards, the robots, the record player and the cold-drip tower, say hello to the ginger cat sunbathing in the corner, then change the time of day and watch the light change.",
     note: "An imagined room, not a real shop. The cover and the Xintiandi street outside the window are concept paintings made by Paul together with AI.",
     otherRooms: "← Other rooms", otherRoomsLabel: "Go to the other ROOMVERSE rooms", lang: "中文", languageLabel: "Switch to Chinese",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home",
     fullScreen: "Full screen", exitFullScreen: "Exit", portal: "Travel", viewsLabel: "Choose a view",
     enter: "Come sit in the cafe", loading: "Preparing the room…", failed: "This device cannot open the 3D scene.", canvas: "3D room of the Room 04 Shanghai cafe", moodsLabel: "Choose a time and weather",
-    robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", recordLabel: "Record player: tap to play, tap again to stop", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Good morning, welcome. Can I get you something?", robotChoose: "See the other rooms",
+    robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", recordLabel: "Record player: tap to play, tap again to stop", morningLine: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone. Tap again to stop.", waltzLine: "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap again for the next one.", goldenLine: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808. Tap again to stop.", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Good morning, welcome. Can I get you something?", robotChoose: "See the other rooms",
     randomLook: "Build me a random cafe", resetLook: "Back to the default look", swapsTitle: "Swap the look", randomDone: "A new cafe, just for you.",
     groups: {
       brick: ["Brick wall", { red: "Old red brick", umber: "Umber brick", grey: "Grey brick", dusty: "Dusty pink brick", white: "Whitewashed brick", dark: "Dark old brick" }],
@@ -172,6 +172,7 @@ function renderCopy() {
   $("title").textContent = copy.title; $("subtitle").textContent = copy.subtitle; $("lead").textContent = copy.lead; $("note").textContent = copy.note;
   $("lang").textContent = copy.lang; $("lang").setAttribute("aria-label", copy.languageLabel);
   const others = $("otherRooms"); others.textContent = copy.otherRooms; others.setAttribute("aria-label", copy.otherRoomsLabel); others.href = `/prototype/roomverse-3d/?lang=${lang}`;
+  { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
   const home = $("portfolioHome"); home.textContent = copy.portfolioHome; home.setAttribute("aria-label", copy.portfolioHomeLabel); home.href = `/?lang=${lang}`;
   $("stage").querySelector("canvas")?.setAttribute("aria-label", copy.canvas);
   for (const b of document.querySelectorAll("[data-view]")) { b.textContent = copy.views[b.dataset.view]; b.setAttribute("aria-pressed", String(b.dataset.view === currentView)); }
@@ -183,10 +184,18 @@ function renderCopy() {
 
 // Room tap targets and one shared bubble float over the 3D view and follow their anchors on screen.
 function placeTarget(button, rect) {
-  if (!rect) { button.hidden = true; return; }
-  const width = Math.max(44, rect.right - rect.left), height = Math.max(44, rect.bottom - rect.top), stageRect = $("stage").getBoundingClientRect();
+  if (!rect) { button.hidden = true; button.dataset.box = ""; return; }
+  const stageRect = $("stage").getBoundingClientRect();
+  const width = Math.max(44, rect.right - rect.left), height = Math.max(44, rect.bottom - rect.top);
+  const left = rect.left - stageRect.left + (rect.right - rect.left) / 2 - width / 2;
+  const top = rect.top - stageRect.top + (rect.bottom - rect.top) / 2 - height / 2;
   button.hidden = false;
-  Object.assign(button.style, { left: `${rect.left - stageRect.left + (rect.right - rect.left) / 2 - width / 2}px`, top: `${rect.top - stageRect.top + (rect.bottom - rect.top) / 2 - height / 2}px`, width: `${width}px`, height: `${height}px` });
+  // The platter's projected box jitters by a fraction of a pixel as it turns, and rewriting
+  // left/top every frame keeps the button "moving", so a tap never counts as a stable click.
+  const prev = button.dataset.box ? button.dataset.box.split(",").map(Number) : null;
+  if (prev && Math.abs(prev[0] - left) < 2 && Math.abs(prev[1] - top) < 2 && Math.abs(prev[2] - width) < 2 && Math.abs(prev[3] - height) < 2) return;
+  button.dataset.box = [left, top, width, height].join(",");
+  Object.assign(button.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 }
 
 // The record-player hint (Paul, 2026-11-16: visitors should know there is music): once per visit, when the record player has been on screen for about a second and it is not late night
@@ -244,9 +253,9 @@ function placeUi() {
 }
 function renderBubble() {
   const copy = COPY[lang], bubble = $("bubble");
-  bubble.querySelector("[data-line]").textContent = bubbleOwner === "note" ? copy.noteLine : bubbleOwner === "record" ? (room.soundState?.().epic ? copy.epicLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]) : bubbleOwner === "recordHint" ? copy.recordHint : bubbleOwner === "drip" ? copy.dripLine : bubbleOwner === "phone" ? (phoneLineShown ?? copy.tabletDay[0]) : bubbleOwner === "tablet" ? (mood === "closing" || mood === "series" ? copy.tabletNight[tabletLine % copy.tabletNight.length] : copy.tabletDay[tabletLine % copy.tabletDay.length]) : bubbleOwner === "barista" ? copy.baristaLines[baristaLine % copy.baristaLines.length] : bubbleOwner === "cat" ? copy.catLines[catLine % copy.catLines.length] : bubbleOwner === "menu" ? copy.menuPick[mood] : bubbleOwner === "mood" ? copy.robotMood[moodLineKey] : copy.robotLine;
+  bubble.querySelector("[data-line]").textContent = bubbleOwner === "note" ? copy.noteLine : bubbleOwner === "record" ? (room.soundState?.().epic ? copy.epicLine : room.soundState?.().golden ? copy.goldenLine : room.soundState?.().waltz ? copy.waltzLine : room.soundState?.().morning ? copy.morningLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]) : bubbleOwner === "recordHint" ? copy.recordHint : bubbleOwner === "drip" ? copy.dripLine : bubbleOwner === "phone" ? (phoneLineShown ?? copy.tabletDay[0]) : bubbleOwner === "tablet" ? (mood === "closing" || mood === "series" ? copy.tabletNight[tabletLine % copy.tabletNight.length] : copy.tabletDay[tabletLine % copy.tabletDay.length]) : bubbleOwner === "barista" ? copy.baristaLines[baristaLine % copy.baristaLines.length] : bubbleOwner === "cat" ? copy.catLines[catLine % copy.catLines.length] : bubbleOwner === "menu" ? copy.menuPick[mood] : bubbleOwner === "mood" ? copy.robotMood[moodLineKey] : copy.robotLine;
   const cover = bubble.querySelector("[data-cover]"); // the record's cover (Codex card 69, C1 to C3) shows while a record plays
-  cover.hidden = bubbleOwner !== "record"; if (!cover.hidden) { { const live = room.soundState?.(); cover.src = new URL(`./art/room04-record-cover-${live?.epic ? 5 : live?.day ? 4 : Math.min(recordTrackShown, 3)}-v1.webp`, import.meta.url).href; } cover.alt = (room.soundState?.().epic ? copy.epicLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]).replace(/^♪ /, "").split("。")[0]; }
+  cover.hidden = bubbleOwner !== "record"; if (!cover.hidden) { { const live = room.soundState?.(); cover.src = live?.golden ? "/music-lounge/covers/golden-tide.webp?v=1" : live?.waltz ? "/music-lounge/covers/sunday-waltz.webp?v=1" : live?.morning ? "/music-lounge/covers/morning-pour.webp?v=1" : new URL(`./art/room04-record-cover-${live?.epic ? 5 : live?.day ? 4 : Math.min(recordTrackShown, 3)}-v1.webp`, import.meta.url).href; } cover.alt = (room.soundState?.().epic ? copy.epicLine : room.soundState?.().golden ? copy.goldenLine : room.soundState?.().waltz ? copy.waltzLine : room.soundState?.().morning ? copy.morningLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]).replace(/^♪ /, "").split("。")[0]; }
   const title = bubble.querySelector("[data-title]"); title.textContent = bubbleOwner === "phone" ? copy.phoneTitle : copy.noteTitle; title.hidden = bubbleOwner !== "note" && bubbleOwner !== "phone";
   const link = bubble.querySelector("[data-travel]"); link.textContent = copy.robotChoose; link.href = `/prototype/roomverse-3d/?lang=${lang}`; link.hidden = bubbleOwner !== "robot";
   bubble.querySelector("[data-close]").setAttribute("aria-label", copy.close);
@@ -409,13 +418,20 @@ document.addEventListener("keydown", (event) => {
 
 renderCopy();
 let entering = false;
+async function waitForFirstLook(scene) {
+ const deadline = performance.now() + 9000;
+ while (!scene.firstLookReady() && performance.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 80));
+}
 async function enterRoom() {
  if (entering || room) return;
- entering = true; $("poster").hidden = true; document.documentElement.classList.remove("arriving"); $("status").hidden = false; $("status").textContent = COPY[lang].loading;
+ entering = true; $("poster").classList.add("is-loading"); document.documentElement.classList.remove("arriving"); $("status").hidden = false; $("status").textContent = COPY[lang].loading;
  performance.mark("room04-enter");
  try {
   const { start } = await import("./cafe.js?v=auto");
   room = await start({ stage: $("stage"), onMenuTap: () => { room?.pokeRobot?.(); openBubble("menu", 7000); } });
+  for (const group of LOOK_KEYS) { const key = params.get(group); if (key) room.setLook(group, key, group === "rug"); }
+  await waitForFirstLook(room);
+  $("poster").hidden = true; $("poster").classList.remove("is-loading");
   room.onRecordTrack?.((index) => { recordTrackShown = index; if (!document.hidden && room.recordPlaying() && ($("bubble").hidden || bubbleOwner === "record")) openBubble("record", 7000); });
   room.onRecordPlayback?.((playing) => { if (!playing && bubbleOwner === "record") closeBubble(); });
   const canvas = $("stage").querySelector("canvas");
@@ -425,13 +441,12 @@ async function enterRoom() {
   $("immersiveEnter").hidden = false;
   $("status").hidden = true; $("roomControls").hidden = false; $("moodNote").hidden = false; $("swapActions").hidden = false;
   for (const b of document.querySelectorAll("[data-view]")) b.hidden = false;
-  for (const group of LOOK_KEYS) { const key = params.get(group); if (key) room.setLook(group, key, group === "rug"); }
   look = room.look(); $("randomLook").disabled = false; $("swaps").hidden = false; renderCopy(); syncLookUrl();
   placeUi();
   window.__room04 = room; // test hook
 } catch (error) {
   console.error(error);
-  $("status").textContent = COPY[lang].failed; $("poster").hidden = false; entering = false;
+  $("status").textContent = COPY[lang].failed; $("poster").hidden = false; $("poster").classList.remove("is-loading"); entering = false;
  }
 }
 $("enter").addEventListener("click", enterRoom);

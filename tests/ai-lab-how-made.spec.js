@@ -33,6 +33,7 @@ for (const lang of ["zh", "en"]) {
       for (const word of BANNED) expect(text, `banned wording: ${word}`).not.toContain(word);
       expect(text).toContain("Claude Code");
       expect(text).toContain("Codex");
+      expect(text).toContain("Antigravity");
       expect(text).toContain("Rucker Park");
       expect(text).toContain("Eichler");
       expect(text).toContain("Bed-Stuy");

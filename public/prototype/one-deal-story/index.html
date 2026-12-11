@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一筆生意：開發 → 承諾 → 利潤 · Paul's Tradecraft</title>
+<meta name="description" content="一支約 35 秒的示意動畫：用一筆 14.4 萬美元示範訂單，看懂開發篩選、承諾閘門、5 項確認與 33,144 美元利潤底線。">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/one-deal-story/">
+<link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/one-deal-story/">
+<link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/one-deal-story/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/one-deal-story/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一筆生意：開發 → 承諾 → 利潤 · Paul's Tradecraft">
+<meta property="og:description" content="35 秒走過一筆示範訂單：開發篩選、承諾閘門與資金成本後的淨貢獻。">
+<meta property="og:url" content="https://paulstradecraft.com/prototype/one-deal-story/">
+<meta property="og:image" content="https://paulstradecraft.com/prototype/one-deal-story/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://paulstradecraft.com/prototype/one-deal-story/og.jpg">
+<link rel="icon" href="data:,">
+<script src="/seo-lang.js?v=1" defer></script>
+<style>
+:root{
+  --bg:#05070d; --ink:#e8eef8; --muted:#9fb0c8; --line:rgba(255,255,255,.12);
+  --gold:#fbbf24; --gold2:#f7dd9a; --cyan:#38bdf8; --violet:#a78bfa; --rose:#fb7185; --green:#34d399; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;
+  background:
+   radial-gradient(1100px 700px at 50% 38%, rgba(56,189,248,.10), transparent 60%),
+   radial-gradient(900px 600px at 80% 90%, rgba(251,191,36,.09), transparent 60%),
+   radial-gradient(800px 500px at 14% 78%, rgba(251,113,133,.06), transparent 60%),
+   #05070d;}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 20px 0;position:relative;z-index:3}
+.brand{font:600 12px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.16em;color:var(--muted)}
+.brand b{color:var(--gold);font-weight:600}
+.lang{display:flex;gap:6px}
+.lang button,.ctl button,.cta a,.cta button{font:inherit;cursor:pointer}
+.lang button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600}
+.lang button[aria-pressed="true"]{color:#0b1020;background:var(--gold);border-color:var(--gold)}
+main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:6px 16px 0;z-index:2;min-height:0}
+.stage{position:relative;aspect-ratio:1/1;height:100%;max-height:min(92vw, 640px);max-width:100%;align-self:center}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s .9s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.scene:not(.active) *{animation:none!important}
+.caption{width:min(760px,100%);text-align:center;padding:4px 8px 6px;min-height:118px}
+.kicker{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.title{font-weight:700;font-size:clamp(21px,3.5vw,36px);line-height:1.22;letter-spacing:-.02em;background:linear-gradient(95deg,#fff 0%,var(--gold2) 60%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:10px;font-size:clamp(13px,1.85vw,16.5px);line-height:1.58;color:var(--muted)}
+.cap-in{animation:capIn .9s .25s both}
+@keyframes capIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 20px max(16px,env(safe-area-inset-bottom))}
+.cta{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.cta.show{display:flex;animation:capIn .8s both}
+.cta a,.cta button{border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.05)}
+.cta a.primary{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.ctl{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:4px;border-radius:4px;border:0;background:rgba(255,255,255,.16);position:relative;overflow:hidden;padding:0}
+.dots button i{position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.dots button.done i{transform:scaleX(1)}
+.dots button.cur i{animation:fill var(--dur,6s) linear forwards}
+.paused .dots button.cur i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ctl .snd[aria-pressed="true"]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.note{font-size:11px;color:rgba(247,221,154,.78);text-align:center;line-height:1.4}
+
+/* ---------- shared motion ---------- */
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .85s cubic-bezier(.2,.9,.25,1.15) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
+.fade{opacity:0;animation:fadeIn .95s ease var(--d,0s) both}
+@keyframes fadeIn{to{opacity:1}}
+.draw{stroke-dasharray:var(--len,360);stroke-dashoffset:var(--len,360);animation:draw 1.4s ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.aura{animation:aura 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes aura{0%,100%{transform:scale(.96);opacity:.22}50%{transform:scale(1.12);opacity:.38}}
+.ring{fill:none;stroke-width:1.2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ring 4.2s ease-out var(--d,0s) infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+.name{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;fill:var(--ink)}
+.role{font:500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--muted)}
+.num{font:700 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;fill:var(--ink)}
+.dust circle{animation:dust var(--t,14s) linear var(--d,0s) infinite;opacity:0}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.65}100%{opacity:0;transform:translateY(-110px)}}
+
+/* scene 1: 12 prospects filter down to 4 */
+.pDim{opacity:0;animation:pDim 4.2s ease var(--d,0s) both}
+@keyframes pDim{0%{opacity:0}22%{opacity:.9}60%{opacity:.9}100%{opacity:.22}}
+.pWeak{opacity:0;animation:pWeak 4.4s ease var(--d,0s) both}
+@keyframes pWeak{0%{opacity:0}24%{opacity:.95}65%{opacity:.95}100%{opacity:.48}}
+
+/* scene 2: USD 144k deal hits red ? gate */
+.dealStop{offset-rotate:0deg;offset-distance:0%;opacity:0;animation:dealStop 4.2s cubic-bezier(.35,0,.2,1) .5s forwards}
+@keyframes dealStop{0%{offset-distance:0%;opacity:0}12%{opacity:1}82%{offset-distance:74%;opacity:1}100%{offset-distance:74%;opacity:1}}
+.pulseRed{animation:pulseRed 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulseRed{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+
+/* scene 3: 5 confirmations turn gate from red ? to gold OK */
+.gateSwitchRed{animation:gateRed 5.6s linear .3s forwards}
+@keyframes gateRed{0%,66%{opacity:1}76%,100%{opacity:0}}
+.gateSwitchGold{opacity:0;animation:gateGold 5.6s linear .3s forwards}
+@keyframes gateGold{0%,68%{opacity:0}78%,100%{opacity:1}}
+.dealPass{offset-rotate:0deg;offset-distance:20%;opacity:0;animation:dealPass 5.8s cubic-bezier(.4,0,.2,1) .3s forwards}
+@keyframes dealPass{0%{offset-distance:16%;opacity:0}14%{opacity:1}66%{offset-distance:46%;opacity:1}92%{offset-distance:94%;opacity:1}100%{offset-distance:94%;opacity:1}}
+
+/* scene 4: waterfall margin bars grow upward */
+.barGrow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:barGrow 1.1s cubic-bezier(.2,.85,.25,1.04) var(--d,0s) forwards}
+@keyframes barGrow{to{transform:scaleY(1)}}
+
+@media (max-width:560px){
+  .brand{font-size:10px}
+  .caption{min-height:132px}
+  .stage{max-height:min(96vw,58vh)}
+  .ctl{gap:10px}
+  .dots{gap:6px}
+  .dots button{width:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <div class="brand"><b>PAUL'S TRADECRAFT</b> · ONE DEAL</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="kicker" id="kicker"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </main>
+  <footer>
+    <div class="cta" id="cta">
+      <a class="primary" id="ctaOneDeal" href="/?lang=zh#one-deal"></a>
+      <button type="button" id="replay"></button>
+    </div>
+    <div class="ctl">
+      <a class="pp" id="back" href="/">←</a>
+      <button type="button" class="pp" id="pp" aria-label="pause">❚❚</button>
+      <button type="button" class="pp snd" id="snd" aria-pressed="false"></button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="note" id="note"></p>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const T = {
+  zh: {
+    scenes: [
+      ["01 / 05 · 還沒有訂單", "12 個示例裡，現在值得先開發的只有 4 家。", "其中 3 家是高進入門檻的大型買方；門檻最低的 2 家反而還沒資格——一家證據只有第三方來源，一家品類只部分契合。"],
+      ["02 / 05 · 有一筆訂單了", "這筆 14.4 萬美元的示範訂單，現在還不能接。", "付款條件互相矛盾、訂單量未確認、付款保障未定；走到承諾閘門前，亮起紅燈停下來。"],
+      ["03 / 05 · 補齊確認", "要補 5 項確認，才進下一步重審。", "先解開付款矛盾；五項證據齊全後，才由人重審，還沒答應接單。"],
+      ["04 / 05 · 算過之後", "只剩 4,344 美元讓價空間。", "扣掉資金成本後還剩 33,144 美元，只比最低要求 28,800 美元高 4,344；若其他條件不變，相對 14.4 萬訂單金額讓價約 3% 即碰線。"],
+      ["05 / 05 · 同一套節奏", "每一步各自獨立，也可以只用其中一步。", "開發 → 承諾 → 利潤；換成你自己的生意，這條路會怎麼走？"],
+    ],
+    route: ["1 開發", "2 承諾", "3 利潤"],
+    s1Badge: "4 / 12 值得先開發（3 大型）",
+    s1Weak: "2 家尚未具資格",
+    s2Deal: "USD 144,000",
+    s2Gate: "還不能接",
+    s2Blockers: ["付款條件互相矛盾", "訂單量未確認", "付款保障未定"],
+    s3Title: "補齊 5 項確認 · 缺一不可",
+    s3Items: ["[關鍵] 1. 解開付款矛盾", "[必備] 2. 確認訂單量", "[必備] 3. 確認付款保障", "[必備] 4. 確認交期條件", "[必備] 5. 確認規格條款"],
+    s3Hold: "? 暫停補件",
+    s3Pass: "◎ 可重審 · 未接單",
+    s4Cols: ["帳面淨貢獻", "扣資金成本後", "最低要求"],
+    s4Vals: ["$36,000", "$33,144", "$28,800"],
+    s4HeroNum: "+$4,344",
+    s4HeroTitle: "只剩 4,344 美元讓價空間",
+    s4HeroSub: "其他條件不變 · 相對 14.4 萬訂單讓價約 3% 即碰線",
+    s5Sub: ["4 / 12 優先名單", "5 項證據 · 可重審", "只多 4,344 緩衝"],
+    ctaOneDeal: "看完整示範與工具",
+    replay: "再看一次",
+    pause: "暫停",
+    play: "播放",
+    snd: "♪ 音樂",
+    back: "回一筆生意介紹",
+    note: "示範用範例資料，成效未驗證。",
+  },
+  en: {
+    scenes: [
+      ["01 / 05 · NO ORDER YET", "Of 12 examples, only 4 deserve sales time now.", "Three are large, high-barrier buyers. The two easiest doors are not yet qualified: one has only third-party evidence, the other only a partial category fit."],
+      ["02 / 05 · AN ORDER ARRIVES", "This USD 144,000 demo order cannot be taken yet.", "Payment terms contradict each other, order volume is unconfirmed, and payment security is undecided — held at the gate."],
+      ["03 / 05 · FIVE CHECKS", "Five confirmations unlock human review.", "Resolve the payment contradiction first; only after all five confirmations arrive does it move to human review — not yet accepted."],
+      ["04 / 05 · NEXT STEP", "Only USD 4,344 of price-cut room left.", "USD 33,144 remains after funding cost — only USD 4,344 above your USD 28,800 floor; with all else held equal, a ~3% cut on the USD 144k order hits the line."],
+      ["05 / 05 · EACH WORKS ALONE", "Each step works on its own, and you can use just one.", "Prospecting → Commitment → Profit. In your own business, how would this path run?"],
+    ],
+    route: ["1 Prospect", "2 Commit", "3 Profit"],
+    s1Badge: "4 / 12 prioritized (3 large)",
+    s1Weak: "2 easiest unqualified",
+    s2Deal: "USD 144,000",
+    s2Gate: "Cannot take yet",
+    s2Blockers: ["Terms contradict", "Volume unconfirmed", "Security undecided"],
+    s3Title: "5 confirmations · all required",
+    s3Items: ["[KEY] 1. Resolve payment", "[REQ] 2. Confirm volume", "[REQ] 3. Payment security", "[REQ] 4. Delivery timing", "[REQ] 5. Terms alignment"],
+    s3Hold: "? Hold for checks",
+    s3Pass: "◎ Ready for review",
+    s4Cols: ["Paper net", "After funding", "Floor req."],
+    s4Vals: ["$36,000", "$33,144", "$28,800"],
+    s4HeroNum: "+$4,344",
+    s4HeroTitle: "USD 4,344 price-cut room left",
+    s4HeroSub: "All else equal · ~3% cut on USD 144k order hits floor",
+    s5Sub: ["4 / 12 worth time", "5 checks -> review", "+$4,344 headroom"],
+    ctaOneDeal: "Open full deal walkthrough",
+    replay: "Watch again",
+    pause: "Pause",
+    play: "Play",
+    snd: "♪ Music",
+    back: "Back to One Deal",
+    note: "Demo cases use example data; outcomes not verified.",
+  },
+};
+
+const DUR = [6200, 7400, 7400, 7200, 7200];
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+let cur = -1, timer = null, paused = false, startAt = 0, remaining = 0;
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+
+const defs = `
+<defs>
+  <radialGradient id="gGold" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff2c8"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+  <radialGradient id="gCyan" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0b5d8a"/></radialGradient>
+  <radialGradient id="gRose" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffe4e6"/><stop offset=".45" stop-color="#fb7185"/><stop offset="1" stop-color="#881337"/></radialGradient>
+  <radialGradient id="glowGold"><stop offset="0" stop-color="#fbbf24" stop-opacity=".75"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowRose"><stop offset="0" stop-color="#fb7185" stop-opacity=".68"/><stop offset="1" stop-color="#fb7185" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <radialGradient id="gLamp" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".75"/><stop offset=".6" stop-color="#ffe3a0" stop-opacity=".18"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>`;
+
+function routeRail(t, activeIdx) {
+  const xs = [130, 300, 470], y = 492;
+  return `
+    <line x1="130" y1="${y}" x2="470" y2="${y}" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-dasharray="4 6"/>
+    ${activeIdx > 0 ? `<line class="draw" x1="130" y1="${y}" x2="${xs[activeIdx]}" y2="${y}" stroke="#fbbf24" stroke-width="2.4" style="--len:340;--d:.2s"/>` : ""}
+    ${xs.map((x,i)=>{
+      const done = i < activeIdx, curStop = i === activeIdx;
+      const stroke = done ? "#34d399" : curStop ? "#fbbf24" : "rgba(159,176,200,.32)";
+      const fill = done ? "#0f3a2e" : curStop ? "#2a2010" : "#0b1220";
+      return `<g transform="translate(${x} ${y})">
+        ${curStop ? `<circle r="22" fill="url(#glowGold)" class="aura"/>` : ""}
+        <circle r="12" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        ${done ? `<polyline points="-4,0 -1,4 5,-4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>` : `<circle r="3.5" fill="${stroke}"/>`}
+        <text class="role" y="28" text-anchor="middle" style="fill:${curStop?"#fbbf24":done?"#34d399":"#9fb0c8"};font-weight:${curStop?700:500}">${t.route[i]}</text>
+      </g>`;
+    }).join("")}`;
+}
+
+function scene1(t) {
+  // 12 buyer nodes in a clean 4x3 grid: top-left 4 glow gold/cyan (3 large + 1 fit), 2 bottom-left weak amber dashed, 6 dimmed slate.
+  const pts12 = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) pts12.push([150 + c * 100, 148 + r * 86]);
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <g class="dust">${Array.from({length:10},(_,i)=>`<circle cx="${70+((i*83)%460)}" cy="${360+((i*47)%160)}" r="${1.3+(i%3)*.5}" fill="#f7dd9a" style="--d:${(i*.8)%5}s;--t:${10+(i%4)*2}s"/>`).join("")}</g>
+    ${pts12.map(([x,y],i)=>{
+      const isStrong = i === 0 || i === 1 || i === 2 || i === 4; // 3 large + 1 qualified
+      const isLarge = i < 3;
+      const isWeak = i === 8 || i === 9;
+      if (isStrong) {
+        return `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${1.0+i*.25}s">
+          <circle r="${isLarge?32:26}" fill="url(#glowGold)" class="aura"/>
+          <rect x="${isLarge?-24:-20}" y="${isLarge?-20:-16}" width="${isLarge?48:40}" height="${isLarge?40:32}" rx="10" fill="#21190c" stroke="#fbbf24" stroke-width="2" filter="url(#shadow)"/>
+          <line x1="-11" y1="-4" x2="11" y2="-4" stroke="#f7dd9a" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="-11" y1="5" x2="5" y2="5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        </g></g>`;
+      }
+      if (isWeak) {
+        return `<g transform="translate(${x} ${y})"><g class="pWeak" style="--d:${.2+i*.06}s">
+          <rect x="-20" y="-16" width="40" height="32" rx="9" fill="#181520" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text class="role" y="4" text-anchor="middle" style="fill:#f59e0b;font-weight:700">!</text>
+        </g></g>`;
+      }
+      return `<g transform="translate(${x} ${y})"><g class="pDim" style="--d:${.15+i*.05}s">
+        <rect x="-19" y="-15" width="38" height="30" rx="8" fill="#0f1729" stroke="rgba(159,176,200,.35)" stroke-width="1.2"/>
+      </g></g>`;
+    }).join("")}
+    <g class="fade" style="--d:1.9s">
+      <rect x="118" y="378" width="234" height="30" rx="15" fill="rgba(251,191,36,.12)" stroke="rgba(251,191,36,.5)"/>
+      <text class="role" x="235" y="397" text-anchor="middle" style="fill:#fbbf24;font-weight:700">${t.s1Badge}</text>
+      <rect x="364" y="378" width="128" height="30" rx="15" fill="rgba(245,158,11,.10)" stroke="rgba(245,158,11,.42)" stroke-dasharray="3 3"/>
+      <text class="role" x="428" y="397" text-anchor="middle" style="fill:#f59e0b">${t.s1Weak}</text>
+    </g>
+    ${routeRail(t, 0)}
+  </svg>`;
+}
+
+function scene2(t) {
+  const path = "M108,292 L454,292";
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <line class="draw" x1="108" y1="292" x2="424" y2="292" stroke="rgba(251,113,133,.35)" stroke-width="2.2" style="--len:320;--d:.3s"/>
+
+    <!-- Prospecting done orb -->
+    <g transform="translate(108 292)"><g class="pop" style="--d:.1s">
+      <circle r="24" fill="#0f3a2e" stroke="#34d399" stroke-width="1.8" filter="url(#shadow)"/>
+      <polyline points="-7,0 -2,6 8,-6" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+
+    <!-- Commitment Gate in RED HOLD state -->
+    <g transform="translate(460 292)"><g class="pop" style="--d:.4s">
+      <circle r="84" fill="url(#glowRose)" class="pulseRed"/>
+      <path d="M-32,46 V-18 a32,32 0 0 1 64,0 V46 Z" fill="#1b0f18" stroke="#fb7185" stroke-width="2" filter="url(#shadow)"/>
+      <text x="0" y="14" text-anchor="middle" style="font:700 28px ui-monospace,Menlo,sans-serif;fill:#fb7185">?</text>
+      <text class="role" y="68" text-anchor="middle" style="fill:#fb7185;font-weight:700">${t.s2Gate}</text>
+    </g></g>
+
+    <!-- Travelling USD 144,000 order halted before gate -->
+    <g class="dealStop" style="offset-path:path('${path}')">
+      <rect x="-56" y="-22" width="112" height="44" rx="10" fill="#171f34" stroke="#fbbf24" stroke-width="1.8" filter="url(#shadow)"/>
+      <text class="num" y="5" text-anchor="middle" style="fill:#fbbf24">${t.s2Deal}</text>
+    </g>
+
+    <!-- Three blocker pills -->
+    ${t.s2Blockers.map((txt,i)=>`
+      <g transform="translate(${156 + i*144} 166)"><g class="pop" style="--d:${1.5+i*.55}s">
+        <rect x="-66" y="-17" width="132" height="34" rx="17" fill="#25121d" stroke="rgba(251,113,133,.55)" stroke-width="1.2"/>
+        <text class="role" y="4" text-anchor="middle" style="fill:#fda4af;font-weight:600">${txt}</text>
+      </g></g>`).join("")}
+
+    ${routeRail(t, 1)}
+  </svg>`;
+}
+
+function scene3(t) {
+  const path = "M96,388 L504,388";
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <text class="kicker fade" x="210" y="106" text-anchor="middle" style="--d:.2s;fill:#f7dd9a">${t.s3Title}</text>
+
+    <!-- 5 confirmation slots (differentiated by icon, bracketed label, and stroke pattern — never color alone) -->
+    ${t.s3Items.map((txt,i)=>{
+      const y = 132 + i * 39, key = i === 0;
+      return `<g transform="translate(210 ${y})"><g class="pop" style="--d:${.45+i*.65}s">
+        <rect x="-134" y="-15" width="268" height="30" rx="9" fill="${key?"#221b0f":"#0f2621"}" stroke="${key?"#fbbf24":"#34d399"}" stroke-width="${key?2:1.2}" ${key?"":'stroke-dasharray="4 2"'}/>
+        <circle cx="-114" cy="0" r="8" fill="${key?"#fbbf24":"#34d399"}"/>
+        ${key
+          ? `<polygon points="-114,-5 -112.6,-1.6 -109,-1.2 -111.8,1.2 -111,4.6 -114,2.8 -117,4.6 -116.2,1.2 -119,-1.2 -115.4,-1.6" fill="#081018"/>`
+          : `<polyline points="-118,0 -115,3 -110,-3" fill="none" stroke="#081018" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`}
+        <text class="role" x="-98" y="4" text-anchor="start" style="fill:${key?"#fde68a":"#d1fae5"};font-weight:${key?700:500}">${txt}</text>
+      </g></g>`;
+    }).join("")}
+
+    <!-- Gate switching from Red ? Hold to Gold Eye Ready-for-Review -->
+    <line class="draw" x1="96" y1="388" x2="504" y2="388" stroke="rgba(251,191,36,.4)" stroke-width="2.2" style="--len:410;--d:.3s"/>
+    <g transform="translate(462 246)">
+      <g class="gateSwitchRed">
+        <circle r="76" fill="url(#glowRose)"/>
+        <path d="M-32,48 V-18 a32,32 0 0 1 64,0 V48 Z" fill="#1b0f18" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3" filter="url(#shadow)"/>
+        <text x="0" y="16" text-anchor="middle" style="font:700 28px ui-monospace,Menlo,sans-serif;fill:#fb7185">?</text>
+        <text class="role" y="68" text-anchor="middle" style="fill:#fda4af;font-weight:700">${t.s3Hold}</text>
+      </g>
+      <g class="gateSwitchGold">
+        <circle r="86" fill="url(#glowGold)" class="aura"/>
+        <path d="M-32,48 V-18 a32,32 0 0 1 64,0 V48 Z" fill="#18140d" stroke="#fbbf24" stroke-width="2" filter="url(#shadow)"/>
+        <path d="M-20,48 V-14 a20,20 0 0 1 40,0 V48 Z" fill="url(#gWin)"/>
+        <g transform="translate(0 8)" fill="none" stroke="#0b1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-11,0 C-7,-7 7,-7 11,0 C7,7 -7,7 -11,0 Z"/><circle cx="0" cy="0" r="3" fill="#0b1020"/>
+        </g>
+        <text class="role" y="68" text-anchor="middle" style="fill:#fbbf24;font-weight:700">${t.s3Pass}</text>
+      </g>
+    </g>
+
+    <!-- USD 144k pill sliding cleanly onward once unlocked -->
+    <g class="dealPass" style="offset-path:path('${path}')">
+      <rect x="-54" y="-20" width="108" height="40" rx="10" fill="#132238" stroke="#34d399" stroke-width="1.8" filter="url(#shadow)"/>
+      <text class="num" y="5" text-anchor="middle" style="fill:#a7f3d0">${t.s2Deal}</text>
+    </g>
+
+    ${routeRail(t, 1)}
+  </svg>`;
+}
+
+function scene4(t) {
+  // Base y=412, bar heights slightly lower so hero callout of +$4,344 dominates visually above $33,144
+  const base = 412;
+  const cols = [
+    { x: 156, h: 174, fill: "#142942", stroke: "#38bdf8", valColor: "#7dd3fc", d: .35 },
+    { x: 300, h: 160, fill: "#0f2e26", stroke: "#34d399", valColor: "#6ee7b7", d: 1.0 },
+    { x: 444, h: 139, fill: "#241b0e", stroke: "#fbbf24", valColor: "#fde68a", d: 1.6 },
+  ];
+  const netTop = base - 160;   // y=252 ($33,144)
+  const floorY = base - 139;   // y=273 ($28,800)
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <line x1="88" y1="${base}" x2="512" y2="${base}" stroke="rgba(255,255,255,.16)" stroke-width="1.4"/>
+
+    ${cols.map((c,i)=>`
+      <g>
+        <rect class="barGrow" x="${c.x-34}" y="${base-c.h}" width="68" height="${c.h}" rx="8" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.6" style="--d:${c.d}s" filter="url(#shadow)"/>
+        <text class="role fade" x="${c.x}" y="${base-c.h-12}" text-anchor="middle" style="--d:${c.d+.6}s;fill:${c.valColor};font-weight:600">${t.s4Vals[i]}</text>
+        <text class="role fade" x="${c.x}" y="${base+20}" text-anchor="middle" style="--d:${c.d+.35}s">${t.s4Cols[i]}</text>
+      </g>`).join("")}
+
+    <!-- Dashed minimum requirement floor line -->
+    <line class="draw" x1="94" y1="${floorY}" x2="508" y2="${floorY}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 5" style="--len:420;--d:1.9s"/>
+
+    <!-- Explicit bracket showing thin +$4,344 gap above floor line -->
+    <g class="fade" style="--d:2.4s">
+      <line x1="346" y1="${netTop}" x2="358" y2="${netTop}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="358" y1="${netTop}" x2="358" y2="${floorY}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="346" y1="${floorY}" x2="358" y2="${floorY}" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="358" y1="${(netTop+floorY)/2}" x2="314" y2="176" stroke="rgba(251,191,36,.65)" stroke-width="1.4" stroke-dasharray="3 4"/>
+    </g>
+
+    <!-- Hero Spotlight on +$4,344 Price-Cut Room (larger & brighter than bars) -->
+    <g transform="translate(300 116)"><g class="pop" style="--d:2.6s">
+      <ellipse rx="212" ry="58" fill="url(#glowGold)" class="aura"/>
+      <rect x="-212" y="-44" width="424" height="88" rx="16" fill="#1e170a" stroke="#fbbf24" stroke-width="2.2" filter="url(#shadow)"/>
+      <text x="0" y="-12" text-anchor="middle" style="font:700 18px ui-monospace,Menlo,sans-serif;fill:#fbbf24;letter-spacing:.01em">${t.s4HeroNum} · ${t.s4HeroTitle}</text>
+      <text class="role" x="0" y="20" text-anchor="middle" style="fill:#fde68a;font-size:12px;font-weight:600">${t.s4HeroSub}</text>
+    </g></g>
+
+    ${routeRail(t, 2)}
+  </svg>`;
+}
+
+function scene5(t) {
+  const nodes = [
+    [130, 276, "#38bdf8", "#0c1b2e", t.route[0], t.s5Sub[0], .3],
+    [300, 276, "#fbbf24", "#21190c", t.route[1], t.s5Sub[1], 1.1],
+    [470, 276, "#34d399", "#0f2c24", t.route[2], t.s5Sub[2], 1.9],
+  ];
+  return `<svg viewBox="0 0 600 600" role="img">
+    ${defs}
+    <g class="dust">${Array.from({length:12},(_,i)=>`<circle cx="${80+((i*83)%440)}" cy="${350+((i*47)%150)}" r="${1.3+(i%3)*.5}" fill="#ffe9a8" style="--d:${(i*.7)%5}s;--t:${10+(i%4)*2}s"/>`).join("")}</g>
+    <ellipse cx="300" cy="276" rx="236" ry="86" fill="url(#gLamp)" opacity=".45" class="fade" style="--d:.2s"/>
+    <line class="draw" x1="130" y1="276" x2="470" y2="276" stroke="rgba(251,191,36,.45)" stroke-width="2.2" stroke-dasharray="5 7" style="--len:340;--d:.4s"/>
+
+    ${nodes.map(([x,y,c,bg,lbl,sub,d])=>`
+      <g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s">
+        <circle r="62" fill="${c}" class="aura"/>
+        <circle r="44" fill="${bg}" stroke="${c}" stroke-width="2" filter="url(#shadow)"/>
+        <circle r="52" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 6"/>
+        <text class="name" y="4" text-anchor="middle" style="fill:${c}">${lbl}</text>
+        <text class="role" y="72" text-anchor="middle" style="fill:#e8eef8;font-weight:600">${sub}</text>
+      </g></g>`).join("")}
+  </svg>`;
+}
+
+const builders = [scene1, scene2, scene3, scene4, scene5];
+
+function build() {
+  const t = T[lang];
+  stage.innerHTML = builders.map((b, i) => `<div class="scene" data-i="${i}">${b(t)}</div>`).join("");
+  $("dots").innerHTML = DUR.map((d, i) => `<button type="button" aria-label="${i + 1}" data-i="${i}" style="--dur:${d}ms"><i></i></button>`).join("");
+  $("dots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+  $("ctaOneDeal").textContent = t.ctaOneDeal; $("replay").textContent = t.replay;
+  const q = lang === "en" ? "?lang=en" : "?lang=zh";
+  $("ctaOneDeal").href = "/" + q + "#one-deal";
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.title = lang === "en" ? "One Deal: Prospecting -> Commitment -> Profit · Paul's Tradecraft" : "一筆生意：開發 → 承諾 → 利潤 · Paul's Tradecraft";
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
+  $("snd").textContent = t.snd; $("snd").title = lang === "en" ? "♪ West Coast Sun (tap to play)" : "♪ 灣區晴日（點擊播放）";
+  $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
+  $("back").href = "/" + q + "#one-deal";
+  $("note").textContent = t.note;
+}
+
+function setCaption(i) {
+  const [k, ti, su] = T[lang].scenes[i];
+  const cap = $("caption");
+  cap.querySelectorAll("#kicker,#title,#sub").forEach(el => { el.classList.remove("cap-in"); void el.offsetWidth; el.classList.add("cap-in"); });
+  $("kicker").textContent = k; $("title").textContent = ti; $("sub").textContent = su;
+}
+
+function go(i) {
+  clearTimeout(timer);
+  cur = i;
+  document.querySelectorAll(".scene").forEach((s, n) => s.classList.toggle("active", n === i));
+  document.querySelectorAll(".dots button").forEach((b, n) => {
+    b.classList.toggle("done", n < i); b.classList.toggle("cur", n === i);
+    if (n === i) { b.classList.remove("cur"); void b.offsetWidth; b.classList.add("cur"); }
+  });
+  setCaption(i);
+  $("cta").classList.toggle("show", i === DUR.length - 1);
+  remaining = DUR[i]; startAt = performance.now();
+  if (!paused && i < DUR.length - 1) timer = setTimeout(() => go(i + 1), remaining);
+}
+
+function setPaused(p) {
+  paused = p;
+  $("page").classList.toggle("paused", p);
+  $("pp").textContent = p ? "▶" : "❚❚";
+  $("pp").setAttribute("aria-label", p ? T[lang].play : T[lang].pause);
+  document.querySelectorAll(".scene.active, .scene.active *").forEach(el => { try { el.style.animationPlayState = p ? "paused" : "running"; } catch (e) {} });
+  if (p) { clearTimeout(timer); remaining -= performance.now() - startAt; }
+  else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
+}
+
+/* Optional music: reuses Music Lounge's "West Coast Sun" (灣區晴日) ONLY when visitor clicks. */
+let music = null, musicOn = false, musicBusy = false;
+async function setMusic(on) {
+  if (musicBusy) return; musicBusy = true;
+  try {
+    if (on) {
+      if (!music) { const m = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto"); music = m.createBayRecord(); }
+      await music.start();
+      musicOn = true;
+    } else { music && music.stop(); musicOn = false; }
+  } catch (e) { musicOn = false; $("snd").hidden = true; }
+  $("snd").setAttribute("aria-pressed", String(musicOn)); musicBusy = false;
+}
+$("snd").addEventListener("click", () => setMusic(!musicOn));
+window.addEventListener("pagehide", () => { if (musicOn) music.stop(); });
+$("pp").addEventListener("click", () => setPaused(!paused));
+$("replay").addEventListener("click", () => { setPaused(false); go(0); });
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+  const keep = cur; build(); go(Math.max(0, keep));
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!paused) setPaused(true); if (musicOn) setMusic(false); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+  if (e.key === "ArrowRight" && cur < DUR.length - 1) go(cur + 1);
+  if (e.key === "ArrowLeft" && cur > 0) go(cur - 1);
+});
+
+build();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) paused = true;
+const startParam = parseInt(new URLSearchParams(location.search).get("scene") || "0", 10);
+go(Number.isFinite(startParam) ? Math.min(Math.max(startParam, 0), DUR.length - 1) : 0);
+if (reduce) setPaused(true);
+window.__oneDealStory = { go, setPaused };
+})();
+</script>
+</body>
+</html>

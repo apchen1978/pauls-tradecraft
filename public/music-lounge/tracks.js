@@ -12,6 +12,7 @@ export const COPY = {
     night: "夜晚",
     nightNote: "慢板、雨、夜色裡的旋律，和一場深夜的遊戲。",
     rooms: "房間",
+    loungeOnly: "只在 Music Lounge 聽得到",
     roomsLabel: "在哪些房間聽得到",
     notes: "製作筆記",
     play: "播放",
@@ -48,6 +49,7 @@ export const COPY = {
     night: "Night",
     nightNote: "Slow swing, rain, music after dark, and a late-night game.",
     rooms: "Rooms",
+    loungeOnly: "Only here in the Lounge",
     roomsLabel: "Hear it in",
     notes: "Production notes",
     play: "Play",
@@ -75,9 +77,14 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "morning-pour", title: { zh: "早安咖啡", en: "Morning Pour" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "morning", index: 0, cover: "/music-lounge/covers/morning-pour.webp?v=1",
+    mood: { zh: "114 BPM 陽光 D 大調，木箱鼓、鋼琴與鐵琴輕快開場", en: "114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove." },
+    made: { zh: "這首 114 BPM、D 大調的 40 小節原創早晨曲，以開放清亮的平台鋼琴主旋律搭配真實木箱鼓、Hi-Hat、小沙鈴與軟槌鐵琴（VCSL CC0 取樣）推動輕巧切分律動。副歌與半拍橋段鋪上立體聲暖墊音與真實小提琴弦樂，約 84 秒後順滑循環回開頭。", en: "An original 40-bar D-major morning track at 114 BPM: bright grand piano leads over a breezy syncopated groove built from real cajon, hi-hat, small shaker and soft-mallet vibraphone (VCSL CC0 samples). A stereo pad and sampled violin section lift the chorus and half-time bridge, looping after about 84 seconds." },
+  },
+  {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
-    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含中段 C 大調級進下行延伸段，延伸段鋪一層極輕的真小提琴長音，CC0 取樣），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension with a very soft sustained violin layer from CC0 samples), played at 100 BPM in Room 01 without the vinyl crackle." },
+    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含 C 大調級進下行的延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。延伸段另鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle. The extension carries a very soft sustained violin layer from CC0 samples." },
   },
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
@@ -87,12 +94,12 @@ export const TRACKS = [
   {
     id: "bund-swing", title: { zh: "十里洋場", en: "The Bund Swing" }, rooms: ["Room 01", "Room 04"], engine: "cafe", index: 3, room01NoVinyl: true, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-3-v1.webp",
     mood: { zh: "明亮的舞廳裡，小號與鋼琴輪流上場", en: "In a bright dance hall, trumpet and piano take turns." },
-    made: { zh: "F 大調的 8 小節主題在蘆笛、弱音小號與鋼琴聲部間接續，中段加入屬七和弦循環的 stop-time 橋段由弱音小號獨奏，最後回到三聲部大合奏並落在 F6 收束。整首編排為 48 小節。", en: "An eight-bar F-major theme passes between reed, muted trumpet and piano, moves into a dominant-seventh stop-time bridge with a muted-trumpet solo, and returns for a full three-voice finale resolving to F6. The full arrangement spans 48 bars." },
+    made: { zh: "F 大調的 8 小節主題在單簧管、弱音小號與鋼琴聲部間接續，中段加入屬七和弦循環的 stop-time 橋段由弱音小號獨奏，最後回到三聲部大合奏並落在 F6 收束，一共 48 小節。弱音小號與單簧管改用 CC0 真實取樣，其餘節奏與低音仍為程式合成。", en: "An eight-bar F-major theme passes between clarinet, muted trumpet and piano, moves into a dominant-seventh stop-time bridge with a muted-trumpet solo, and returns for a full three-voice finale resolving to F6 across 48 bars. The muted trumpet and clarinet use CC0 real samples while the rhythm section remains synthesized." },
   },
   {
     id: "afternoon-ascending", title: { zh: "午後上行", en: "Afternoon Ascending" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "night", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-4-v1.webp",
     mood: { zh: "鬆弛的爵士鼓上，右手即興慢慢上行", en: "The right hand climbs over a laid-back jazz groove." },
-    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主。v36 只重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums. Version 36 rewrote only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
+    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主，推進與高潮段鋪一層小提琴取樣長音（CC0 取樣）。v36 只重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums, with a sustained violin layer (CC0 samples) through the build and peak. Version 36 rewrote only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
   },
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
@@ -102,7 +109,7 @@ export const TRACKS = [
   {
     id: "afternoon-alley", title: { zh: "午後弄堂", en: "Afternoon Alley" }, rooms: ["Room 03", "Room 04"], engine: "cafe", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-1-v1.webp",
     mood: { zh: "午後的弄堂裡，刷鼓陪鋼琴慢慢走", en: "Brushed drums walk with the piano down an afternoon alley." },
-    made: { zh: "這段 F 大調循環以 74 BPM 演奏，樂句走兩遍、轉一個橋段再回來，最後落在 F，一共 18 小節。Room 03 的唱片機也會播放同一段音樂。", en: "This F-major loop moves at 74 BPM: the phrase twice, a short bridge, the phrase again, then a cadence on F, 18 bars in all. Room 03’s record player uses the same piece." },
+    made: { zh: "這段 F 大調 bossa 循環以 74 BPM 演奏，樂句走兩遍、經由橋段回到主進行後，再接一段 bossa 風格的半音下行低音鏈與三全音代理屬七延伸段（Am9–Ab13–Gm9–Gb13）滑回 Fmaj9 並落在 F，一共 26 小節；加上小房間殘響、帶泛音的切分低音與輕重拍刷鼓。Room 03 的唱片機也會播放同一段音樂。", en: "This 74 BPM F-major bossa loop states the phrase twice and passes through a short bridge, then extends with a bossa chromatic-descending bass and tritone-substitution turn (Am9–Ab13–Gm9–Gb13) gliding back to Fmaj9 before cadencing on F, 26 bars in all, with a small room reverb, overtone-warmed syncopated bass and accented brushes. Room 03’s record player uses the same piece." },
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/music-lounge/covers/brooklyn-windowsill.webp?v=1",
@@ -117,7 +124,7 @@ export const TRACKS = [
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-2-v1.webp",
     mood: { zh: "外灘入夜，弱音小號壓著更重的拍", en: "Night on the Bund, a muted trumpet over a heavier swing." },
-    made: { zh: "這段 C 小調重搖擺循環以 66 BPM 演奏，四個和弦走兩遍、經由 Fm 橋段再回來後，以假終止轉進關係大調延伸段（Abmaj7–Ebmaj7–Dm7b5–G7b9）再回到主進行並落在 C，一共 26 小節；弱音小號在樂句尾奏、橋段、延伸回場與收束處加入簡短呼應，並帶一層小房間殘響。播完這一輪才接下一首。", en: "This heavy-swing C-minor loop moves at 66 BPM through four chords twice and a bridge starting on Fm, then extends via a deceptive cadence into a relative-major turn (Abmaj7–Ebmaj7–Dm7b5–G7b9) back into the main progression before cadencing on C, 26 bars in all, with short muted-trumpet responses at phrase tails, the bridge, the extension return and the cadence in a small room reverb. The next record follows after that pass." },
+    made: { zh: "這段 C 小調重搖擺循環以 66 BPM 演奏，四個和弦走兩遍、經由 Fm 橋段再回來後，以假終止轉進關係大調延伸段（Abmaj7–Ebmaj7–Dm7b5–G7b9）再回到主進行並落在 C，一共 26 小節；弱音小號在樂句尾奏、橋段、延伸回場與收束處加入簡短呼應，並帶一層小房間殘響。弱音小號改用 CC0 真實取樣，其餘聲部仍為程式合成；播完這一輪才接下一首。", en: "This heavy-swing C-minor loop moves at 66 BPM through four chords twice and a bridge starting on Fm, then extends via a deceptive cadence into a relative-major turn (Abmaj7–Ebmaj7–Dm7b5–G7b9) back into the main progression before cadencing on C, 26 bars in all, with short muted-trumpet responses at phrase tails, the bridge, the extension return and the cadence in a small room reverb. The muted trumpet uses CC0 real samples while the rest remains synthesized. The next record follows after that pass." },
   },
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
@@ -126,7 +133,17 @@ export const TRACKS = [
   },
   {
     id: "late-night-game", title: { zh: "夜戰", en: "Late-Night Game" }, rooms: ["Room 02"], engine: "game", index: 0, cover: "/music-lounge/covers/late-night-game.webp?v=2",
-    mood: { zh: "深夜開局，脈衝、低音和薩克斯風一路推高", en: "Game on at midnight: a pulse, a bass line and a saxophone, building." },
-    made: { zh: "這首 140 BPM、E 小調的 32 小節電子曲，專為 Room 02 的深夜遊戲而寫：四拍底鼓每一下都壓低低音與和弦，讓它們隨拍子起伏，像一道脈衝。兩次推進與落下之間，夾著一段只有脈動和聲與薩克斯風的緩衝。全曲約 55 秒，播完直接回到開頭，一直循環。", en: "A 32-bar electronic piece at 140 BPM in E minor, written for Room 02’s late-night games: every kick ducks the bass and chords so they swell back like a pulse. Two builds and drops are split by a breakdown of gated chords and saxophone. It lasts about 55 seconds and loops straight back to the start until stopped." },
+    mood: { zh: "深夜開局，脈衝、808 低音與鋼琴弦樂一路推高", en: "Game on at midnight: a pulse, deep 808 bass, and piano with strings, building." },
+    made: { zh: "這首 140 BPM、E 小調的 48 小節電子曲專為 Room 02 的深夜遊戲而寫：四拍底鼓與 808 低音帶動側鏈脈動，中段以寬廣墊音包裹鋼琴與小提琴弦樂（CC BY 3.0／CC0 取樣）流暢銜接。全曲經由半拍橋段推向終極高潮再現再漸收，約 82 秒後循環回開頭。", en: "A 48-bar electronic piece at 140 BPM in E minor, written for Room 02’s late-night games: four-on-the-floor kicks and deep 808 bass drive the side-chain pulse while a wide pad wraps sampled piano and violin strings (CC BY 3.0 / CC0). A half-time bridge leads into a final reprise and taper, looping after about 82 seconds." },
   },
+  {
+    id: "sunday-waltz", title: { zh: "週日華爾滋", en: "Sunday Waltz" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "waltz", index: 0, cover: "/music-lounge/covers/sunday-waltz.webp?v=1",
+    mood: { zh: "週日午後，三拍子的鋼琴慢慢轉圈", en: "A Sunday afternoon: a piano turns slowly in three." },
+    made: { zh: "這首 84 BPM、降 E 大調的華爾滋共 32 小節：低音落在第一拍，鋼琴和弦在第二、三拍，刷鼓輕輕走拍，旋律用真實鋼琴取樣（CC BY 3.0）。第二遍把旋律抬高並加一顆小鈴，中段退成長音和一層輕柔的墊音，再回到主題，慢慢落在降 E 上。", en: "A 32-bar waltz in E-flat major at 84 beats a minute: a bass note on one, soft piano chords on two and three, and quiet brushes, with the tune on a real piano (CC BY 3.0). The second time through, the tune lifts and gains a small bell; the middle part settles into long notes over a soft pad before the theme returns and slows onto E-flat." },
+  },
+  {
+    id: "golden-tide", title: { zh: "金色潮汐", en: "Golden Tide" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "golden", index: 0, cover: "/music-lounge/covers/golden-tide.webp?v=1",
+    mood: { zh: "112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與乾淨 808 一起推開海光", en: "112 BPM sunlit F major: grand piano, concert flute, wide sunset pad and tuned 808 over a crisp groove." },
+    made: { zh: "這首 112 BPM、F 大調的 40 小節原創夕陽律動，以真實平台鋼琴與真實長笛（VSCO 2 CE CC0 取樣）交替唱出純大調旋律與華彩，並加上康加鼓、邦哥鼓與鐵琴（VCSL CC0 取樣）。寬廣立體聲墊音與真實小提琴弦樂托著整段編曲，搭配緊實零拖拍的調音 808 低音，約 86 秒後順滑循環回開頭。", en: "An original 40-bar sunlit F-major groove at 112 BPM where sampled grand piano and concert flute (VSCO 2 CE CC0) trade bright major phrases and flourishes alongside real congas, bongos and vibraphone (VCSL CC0). A wide stereo sunset pad and sampled violins float above a tight, zero-drag tuned 808 pocket, looping smoothly after about 86 seconds." },
+  }
 ];

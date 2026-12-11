@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="這張海外訂單，現在該不該報價？三件證據、90 秒看懂：買家判斷卡、暫緩報價的決定、一頁交接紀錄。範例資料。 Should this overseas order be quoted right now? Three pieces of evidence in 90 seconds. Example data." />
+  <title>90 秒看懂：這張海外訂單，現在該不該報價？ — Paul's Tradecraft</title>
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #596a63; --line: #d4dad1; --pine: #142c29; --brass: #8a6a2b; --pop: #d6623f; --surface: #ffffff; --soft: #e8eee6; --gold: #f2cb4f; --warn: #fbeee0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    button, a { font: inherit; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+    .page { width: min(100% - 32px, 880px); margin: 0 auto; padding: 32px 0 72px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .lang { display: flex; gap: 6px; }
+    .lang button { min-width: 44px; min-height: 36px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--paper); }
+    .tag { display: inline-block; margin-top: 20px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1, h2, h3 { margin: 0; font-family: "Noto Serif TC", "PMingLiU", Georgia, serif; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+    h1 { margin-top: 16px; font-size: clamp(30px, 6vw, 48px); }
+    h2 { font-size: clamp(21px, 3.6vw, 27px); }
+    h3 { font-size: 16px; letter-spacing: 0; }
+    .lede { margin: 16px 0 0; max-width: 38em; color: var(--muted); font-size: 16.5px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+    .meta li { padding: 4px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; }
+    .answer { margin: 26px 0 0; padding: 18px 20px; border-left: 5px solid var(--pop); border-radius: 0 12px 12px 0; background: var(--warn); }
+    .answer small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .08em; }
+    .answer p { margin: 6px 0 0; font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(19px, 3.4vw, 24px); font-weight: 600; line-height: 1.4; }
+    .path { margin: 34px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+    .ev { position: relative; padding: 22px 20px 22px 22px; border: 1.5px solid var(--ink); border-radius: 16px; background: var(--surface); }
+    .ev-head { display: flex; gap: 14px; align-items: flex-start; }
+    .no { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pine); color: var(--paper); font-weight: 700; }
+    .ev-label { margin: 0; color: var(--brass); font-size: 12.5px; font-weight: 700; letter-spacing: .1em; }
+    .ev p.note { margin: 14px 0 0; color: var(--muted); }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .box { padding: 14px 16px; border-radius: 12px; background: var(--soft); min-width: 0; }
+    .box.open { background: var(--warn); }
+    .box ul { margin: 8px 0 0; padding-left: 18px; }
+    .box li { margin: 3px 0; overflow-wrap: anywhere; }
+    .badge { display: inline-block; margin-top: 14px; padding: 5px 14px; border: 2px solid var(--pop); border-radius: 999px; color: var(--pop); font-weight: 700; }
+    .why { margin: 12px 0 0; }
+    .gaps { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .gaps li { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .gaps span { display: block; min-width: 0; overflow-wrap: anywhere; }
+    .gaps small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; }
+    .gaps b { font-weight: 600; }
+    .stale { margin: 16px 0 0; padding: 12px 14px; border: 1px dashed var(--ink); border-radius: 12px; }
+    .after-revb-title { margin-top: 18px; }
+    .after-revb .box p { margin: 0; }
+    .sample-boundary { margin: 12px 0 0; font-weight: 600; }
+    .quote { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--brass); background: var(--soft); border-radius: 0 10px 10px 0; font-size: 15px; }
+    .quote small { display: block; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .role { margin: 30px 0 0; padding: 18px 20px; border-radius: 14px; background: var(--pine); color: var(--paper); }
+    .role p { margin: 0; font-size: 17px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 2px solid var(--pine); background: var(--pine); color: var(--paper); font-weight: 700; text-decoration: none; }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    .boundary { margin: 26px 0 0; padding-top: 12px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) {
+      .cols, .cols.three { grid-template-columns: 1fr; }
+      .gaps li { grid-template-columns: 1fr; gap: 6px; }
+      .ev { padding: 18px 14px; }
+    }
+  </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/rfq-90-seconds/">
+  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/rfq-90-seconds/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/rfq-90-seconds/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/rfq-90-seconds/">
+  <script src="/seo-lang.js?v=1" defer></script>
+</head>
+<body>
+  <main class="page">
+    <div class="top">
+      <p class="eyebrow" id="eyebrow"></p>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <span class="tag" id="tag"></span>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+    <ul class="meta" id="meta"></ul>
+    <div class="answer" role="note"><small id="answer-l"></small><p id="answer"></p></div>
+    <ol class="path" id="path"></ol>
+    <div class="role"><p id="role"></p></div>
+    <div class="actions">
+      <a class="btn" id="full" href="/prototype/garage-rfq-workflow-001/"></a>
+      <a class="btn ghost" id="back" href="https://paulstradecraft.com/#garage"></a>
+    </div>
+    <p class="boundary" id="boundary"></p>
+  </main>
+
+  <script>
+  (function () {
+    var COPY = {
+      zh: {
+        title: "90 秒看懂：這張海外訂單，現在該不該報價？",
+        eyebrow: "DIGITAL GARAGE · 90 秒看懂",
+        tag: "示範情境 · 範例資料 · 非實際業績",
+        h1: "這張海外訂單，現在該不該報價？",
+        lede: "一封英文詢價進來：先判斷客戶值不值得跟進，再核對交付能力、條件與風險，最後留下一份團隊能接手的決策紀錄。新加坡經銷商，資料還不齊。三件證據，90 秒讀完。AI 負責整理與交接，決定留給人。",
+        meta: ["約 90 秒", "三件證據", "不用操作也看得懂"],
+        answerL: "目前結論",
+        answer: "先不發正式報價。繼續技術釐清，等買方確認三件事，再由人重新判斷。",
+        ev: [
+          { label: "證據 1 · 買家判斷卡", title: "值得跟進，但還不是能報價的訂單",
+            worthH: "為什麼值得跟進", worth: ["區域經銷商，產品類別合理", "估計數量約 2,400 m²，份量不小", "技術上可能適合，但規格還沒定"],
+            openH: "哪些仍未確認", open: ["最終規格與防火要求", "買方或簽約主體，以及角色", "是否強制認證、適用哪個標準", "付款條件", "10 月底交期是「必須」還是「偏好」"],
+            note: "要投入的資源：工程審查、樣品準備、產線可行性，還有資深人員的注意力。相關，不等於準備好。" },
+          { label: "證據 2 · 暫緩報價的決定", title: "有條件暫緩：不發正式報價",
+            badge: "有條件暫緩",
+            why: "買方後來的新訊息改了關鍵條件：付款條件從 30/70 變成 90 天 OA，規格從 Rev A 變成 Rev B。",
+            cols: ["還沒齊的條件", "誰來確認", "何時可往下走"],
+            gaps: [["Rev B 對防火要求的影響", "買方確認；工程審查", "買方回覆之後"], ["付款條件（90 天 OA）", "買方財務確認；由人決定能不能接受", "買方確認、人決定之後"], ["交期規劃", "工程與生產確認可行性", "工程與生產確認之後"]],
+            stale: "先前有一個「可報價」的決定（依據舊證據，上午 09:40）。新證據進來後它已過期，需要重新審查：當時有效，現在不是。",
+            afterRevB: "Rev B 之後", canStartH: "可先做", canStart: "先談 Rev B 試樣與驗收方式（看什麼、怎樣算過）；範圍與費用經人核准後才安排。",
+            cannotH: "不能承諾", cannot: "價格、毛利、帳期、產能、交期。", sampleBoundary: "樣品通過也不等於同意價格或量產交期。",
+            note: "三項都有確認後，由人用最新證據重新判斷。在那之前，不承諾價格、毛利、帳期、產能或交期。" },
+          { label: "證據 3 · 一頁交接紀錄", title: "下一位同事接手，不用重頭問",
+            cols: ["AI 整理了什麼", "人確認或否決了什麼", "下一位同事要做什麼"],
+            ai: ["讀信，抽出已知與未知", "標出衝突：10 月底交期對上還沒定的防火規格", "起草要向買方確認的問題", "記錄證據版本，把舊決定標成過期"],
+            person: ["曾決定「可報價」，新證據進來後已過期", "現在決定「有條件暫緩」", "否決：現在不承諾價格、毛利、付款、產能與交期", "尚未對外送出任何訊息"],
+            next: ["看過 AI 起草的確認信，經人核准後才寄出", "等買方確認 Rev B 影響、付款條件與交期", "收到後用最新證據重新判斷，不沿用舊決定"],
+            draftL: "已起草，等人核准（未寄出）",
+            draft: "「謝謝。我們可以繼續技術審查。在準備有條件的商務回覆之前，能否請您確認 Rev B 對所需防火標準、付款條件與交期規劃的影響？」" }
+        ],
+        role: "AI 的位置：把資料整理好、把交接寫清楚。要不要報價、承擔什麼風險，由人決定。",
+        full: "看完整七步 →", back: "回作品集",
+        boundary: "範例資料與簡化情境，不是真實客戶、詢價或訂單，沒有成效數字；內容取自「RFQ → 報價決策工作流」示範。示範，成效未驗證。"
+      },
+      en: {
+        title: "Understand it in 90 seconds: should this overseas order be quoted right now? — Paul's Tradecraft",
+        eyebrow: "DIGITAL GARAGE · 90-SECOND READ",
+        tag: "Illustrative · example data · not real results",
+        h1: "Should this overseas order be quoted right now?",
+        lede: "An English inquiry comes in: first judge whether the customer is worth following, then check delivery ability, terms and risk, and finally leave a decision record the team can pick up. A distributor in Singapore, with the facts still incomplete. Three pieces of evidence, read in 90 seconds. AI organizes and hands off; people decide.",
+        meta: ["About 90 seconds", "Three pieces of evidence", "No clicking needed"],
+        answerL: "CURRENT CONCLUSION",
+        answer: "No formal quote yet. Keep clarifying the technical side, wait for the buyer to confirm three things, then a person decides again.",
+        ev: [
+          { label: "Evidence 1 · Buyer judgment card", title: "Worth following, but not yet an order that can be quoted",
+            worthH: "Why it is worth following", worth: ["A regional distributor with a plausible product category", "Estimated quantity of about 2,400 m², not small", "Possibly a technical fit, but the specification is not final"],
+            openH: "What is still unconfirmed", open: ["Final specification and fire-rating requirement", "The buyer or contracting entity, and their role", "Whether certification is mandatory, and which standard", "Payment terms", "Whether late-October delivery is required or preferred"],
+            note: "What it would take: engineering review, sample preparation, production feasibility and senior attention. Relevant is not the same as ready." },
+          { label: "Evidence 2 · The hold on quoting", title: "Conditional hold: no formal quote",
+            badge: "Conditional hold",
+            why: "A later message from the buyer changed key terms: payment moved from 30/70 to 90-day open account, and the specification moved from Rev A to Rev B.",
+            cols: ["What is not yet in place", "Who confirms", "When it can move on"],
+            gaps: [["Impact of Rev B on the fire-rating requirement", "Buyer confirms; engineering reviews", "After the buyer replies"], ["Payment terms (90-day open account)", "Buyer's finance confirms; a person decides if it is acceptable", "After the buyer confirms and a person decides"], ["Delivery planning", "Engineering and production confirm feasibility", "After engineering and production confirm"]],
+            stale: "An earlier decision said “quote ready” (based on the earlier evidence, 09:40). Once the new evidence arrived it went stale and needs review: valid then, not valid now.",
+            afterRevB: "After Rev B", canStartH: "Can start now", canStart: "Talk through Rev B samples and how they will be judged (what is checked, what counts as a pass); scope and cost are arranged only after a person approves.",
+            cannotH: "Cannot be promised", cannot: "Price, margin, payment terms, capacity, delivery.", sampleBoundary: "A passed sample is not agreement on price or production delivery.",
+            note: "When all three are confirmed, a person decides again on the latest evidence. Until then, nothing is promised on price, margin, payment terms, capacity or delivery." },
+          { label: "Evidence 3 · One-page handover record", title: "The next colleague can pick it up without starting over",
+            cols: ["What AI prepared", "What a person confirmed or rejected", "What the next colleague does"],
+            ai: ["Read the email and pulled out the known and the unknown", "Flagged the conflict: late-October delivery against a fire-rating specification that is not settled", "Drafted the questions to confirm with the buyer", "Recorded the evidence versions and marked the old decision stale"],
+            person: ["Once decided “quote ready”; stale after the new evidence", "Now decided: “conditional hold”", "Rejected: promising price, margin, payment, capacity or delivery for now", "Nothing has been sent outside"],
+            next: ["Review the AI-drafted confirmation message, and send it only once a person approves", "Wait for the buyer to confirm the Rev B impact, payment terms and delivery", "Then decide again on the latest evidence, not the old decision"],
+            draftL: "Drafted, awaiting approval (not sent)",
+            draft: "“Thank you. We can continue the technical review. Before we prepare a conditional commercial response, could you confirm the impact of Rev B on the required fire-rating standard, payment terms, and delivery planning?”" }
+        ],
+        role: "AI's place: get the information organized and the handover written clearly. Whether to quote, and what risk to take, is for a person to decide.",
+        full: "See the full seven steps →", back: "Back to the portfolio",
+        boundary: "Example data and a simplified scenario, not a real customer, inquiry or order, and no results figures. The content comes from the “RFQ → Quote Decision Walkthrough” demo. Demo, results not validated."
+      }
+    };
+    var lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function list(items) { return "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+    function head(e, n) { return '<div class="ev-head"><span class="no" aria-hidden="true">' + n + '</span><div><p class="ev-label">' + esc(e.label) + "</p><h2>" + esc(e.title) + "</h2></div></div>"; }
+    function render() {
+      var c = COPY[lang];
+      document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+      document.title = c.title;
+      $("eyebrow").textContent = c.eyebrow; $("tag").textContent = c.tag;
+      $("h1").textContent = c.h1; $("lede").textContent = c.lede;
+      $("meta").innerHTML = c.meta.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("");
+      $("answer-l").textContent = c.answerL; $("answer").textContent = c.answer;
+      var e = c.ev, a = e[0], b = e[1], d = e[2];
+      $("path").innerHTML =
+        '<li class="ev" data-ev="judgment">' + head(a, 1) +
+          '<div class="cols"><div class="box"><h3>' + esc(a.worthH) + "</h3>" + list(a.worth) + '</div><div class="box open"><h3>' + esc(a.openH) + "</h3>" + list(a.open) + "</div></div>" +
+          '<p class="note">' + esc(a.note) + "</p></li>" +
+        '<li class="ev" data-ev="hold">' + head(b, 2) +
+          '<span class="badge">' + esc(b.badge) + '</span><p class="why">' + esc(b.why) + "</p>" +
+          '<ul class="gaps">' + b.gaps.map(function (g) { return "<li>" + g.map(function (cell, i) { return "<span><small>" + esc(b.cols[i]) + "</small><b>" + esc(cell) + "</b></span>"; }).join("") + "</li>"; }).join("") + "</ul>" +
+          '<p class="stale">' + esc(b.stale) + '</p><h3 class="after-revb-title">' + esc(b.afterRevB) + '</h3>' +
+          '<div class="cols after-revb"><div class="box"><h3>' + esc(b.canStartH) + '</h3><p>' + esc(b.canStart) + '</p></div>' +
+          '<div class="box open"><h3>' + esc(b.cannotH) + '</h3><p>' + esc(b.cannot) + '</p></div></div>' +
+          '<p class="sample-boundary">' + esc(b.sampleBoundary) + '</p><p class="note">' + esc(b.note) + "</p></li>" +
+        '<li class="ev" data-ev="handover">' + head(d, 3) +
+          '<div class="cols three"><div class="box"><h3>' + esc(d.cols[0]) + "</h3>" + list(d.ai) + '</div><div class="box open"><h3>' + esc(d.cols[1]) + "</h3>" + list(d.person) + '</div><div class="box"><h3>' + esc(d.cols[2]) + "</h3>" + list(d.next) + "</div></div>" +
+          '<p class="quote"><small>' + esc(d.draftL) + "</small>" + esc(d.draft) + "</p></li>";
+      $("role").textContent = c.role;
+      $("full").textContent = c.full; $("full").href = "/prototype/garage-rfq-workflow-001/?lang=" + lang;
+      $("back").textContent = c.back; $("boundary").textContent = c.boundary;
+      document.querySelectorAll(".lang button").forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang)); });
+    }
+    document.addEventListener("click", function (ev) {
+      var l = ev.target.closest(".lang button");
+      if (l) { lang = l.dataset.lang; render(); var u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u); }
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>

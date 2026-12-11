@@ -112,6 +112,8 @@ h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; } h2 { mar
 p { margin: 0; overflow-wrap: anywhere; }
 .tagline { font-size: 1.1rem; color: var(--gold); }
 .soft { font-size: 14px; color: var(--soft); }
+.credit { font-size: 12.5px; line-height: 1.6; }
+.credit a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .note-card { padding: 10px 14px; border-radius: 12px; background: #F4EEDF; color: #2A2418; transform: rotate(-.6deg); }
 .ask { font-weight: 700; }
 .choices { display: grid; gap: 10px; }

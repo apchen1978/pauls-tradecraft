@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>售後回購小幫手 · Paul's Tradecraft</title>
+<meta name="description" content="列出誰買過什麼、多久該回頭聯絡，並寫好可貼到 LINE 的關心訊息的純前端示範。">
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:#213b35;background:#f5f2eb;--ink:#213b35;--muted:#596b61;--line:#d8d4c9;--paper:#fffdfa;--accent:#b58e5b}*{box-sizing:border-box}body{margin:0;line-height:1.55}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.shell{max-width:1180px;margin:auto;padding:20px 20px 70px}.top,.headrow,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.top a{text-decoration:none;border-bottom:1px solid;font-size:14px}.lang,.templates,.choice{display:flex;flex-wrap:wrap;gap:8px}button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:8px 13px}button[aria-pressed=true],.primary{background:var(--ink);color:white;border-color:var(--ink)}.hero{padding:45px 0 30px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:center}.hero>div{min-width:0}.hero img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block}.eyebrow{font-size:12px;letter-spacing:.14em;color:#806748;font-weight:700}.hero h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(34px,5vw,58px);line-height:1.1;margin:12px 0}.hero p{font-size:18px;max-width:680px;margin:0 0 12px}.boundary,.hint,.footer{color:var(--muted);font-size:13px}.boundary{border-left:3px solid var(--accent);padding-left:12px}.templates{padding:25px 0}.col{display:grid;gap:24px;min-width:0}#slots{max-height:min(46vh,380px);overflow-y:auto;padding-right:4px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:24px;min-width:0}.panel h2,.ledger h2{font-family:Georgia,"Noto Serif TC",serif;font-size:25px;margin:0 0 15px}.panel h3{font-size:15px;margin:20px 0 8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px;min-width:0}.field.wide{grid-column:1/-1}.field label,.service label,.day label{font-size:13px;font-weight:700}.field input,.field select,.field textarea,.service input,.day input{width:100%;min-width:0;border:1px solid #b9c5bb;background:white;border-radius:7px;padding:8px;min-height:44px}.field textarea{min-height:72px}.service{display:grid;grid-template-columns:minmax(0,1fr) 100px 44px;gap:7px;margin-bottom:7px}.service button{padding:0}.days{display:grid;gap:7px}.day{display:grid;grid-template-columns:50px 72px minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center}.day input[type=checkbox]{width:20px;height:20px;min-height:0}.slot-day{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.slot-day h3{margin:0 0 8px}.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:7px}.slot-grid button{min-height:46px}.ledger{background:#fffdf9;border:1px solid #cfc7b7;border-radius:3px;padding:26px;box-shadow:0 12px 32px #3c32200e}.ledger article{border-top:1px solid var(--line);padding:18px 0;break-inside:avoid}.ledger article h3{margin:0 0 3px;font-size:18px}.ledger .meta{font-size:13px;color:var(--muted);margin:0 0 12px}.reminder{border-left:2px solid #d8c5a4;padding:0 0 0 10px;margin:11px 0}.reminder strong{font-size:13px}.reminder p{white-space:pre-line;margin:4px 0 6px;overflow-wrap:anywhere}.skip{font-size:13px;color:#865644}.actions{justify-content:flex-start;margin:16px 0}#status{min-height:1.5em;color:#765637;font-size:13px}.footer{border-top:1px solid var(--line);padding-top:20px}.print-only{display:none}[hidden]{display:none!important}.stage{margin:0 0 12px!important;font-size:15px!important}.stage strong{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-right:6px}details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}details.adv summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px}details.adv .fields{margin-top:12px}.linkbtn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:8px 13px;text-decoration:none;margin-left:6px}.status-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.status-row select{min-height:44px;border:1px solid #b9c5bb;border-radius:7px;background:#fff;padding:6px 8px}.rbtns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.st-cancelled h3,.st-noshow h3{text-decoration:line-through;color:var(--muted)}.demo-contact{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mini{font-size:12px;color:var(--muted);margin:0}@media(max-width:790px){.layout,.hero{grid-template-columns:1fr}}@media(max-width:520px){.shell{padding:16px 14px 45px}.panel,.ledger{padding:16px}.fields{grid-template-columns:1fr}.day{grid-template-columns:45px 58px minmax(0,1fr) minmax(0,1fr)}.day input{padding:3px;font-size:12px}.service{grid-template-columns:minmax(0,1fr) 75px 44px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.prow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 90px 44px;gap:7px;margin-bottom:10px;align-items:end}.brow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 150px 44px;gap:7px;margin-bottom:10px;align-items:end}.prow button,.brow button{padding:0}.prow label,.brow label{font-size:13px;font-weight:700}.prow input,.prow select,.brow input,.brow select{width:100%;min-width:0;min-height:44px;border:1px solid #b9c5bb;border-radius:7px;background:#fff;padding:8px}.later{margin:0;padding-left:20px;color:var(--muted);font-size:14px}.ledger>h3{font-size:15px;margin:22px 0 8px}#due-list{margin-top:6px}@media(max-width:790px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 80px 44px}.brow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 140px 44px}}@media(max-width:520px){.prow,.brow{grid-template-columns:minmax(0,1fr) 44px}.prow .field:nth-child(1),.brow .field:nth-child(1){grid-column:1/-1}.prow .field,.brow .field{grid-column:auto}.prow button,.brow button{grid-column:2}}@media print{@page{size:A4;margin:14mm}html,body{background:white!important}#ledger,.demo-contact{display:none!important}.panel{display:none!important}.shell{max-width:none;padding:0}.top,.hero,.templates,.layout,.actions,.footer,#status{display:none!important}.print-only{display:block!important}.ledger{padding:0;border:0;box-shadow:none}.ledger button{display:none!important}.ledger article{padding:10px 0}.reminder{display:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<nav class="top"><a id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+<header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">售後回購小幫手</h1><p class="stage"><strong data-i="stage">第 6 步 · 讓客人再回來</strong> <span data-i="stageNote">第一單做完不是結束：該聯絡誰、說什麼，這裡幫你排好。</span></p><p data-i="intro">列出誰買過什麼，設定每樣東西多久該回頭聯絡；到期的客人會排在最上面，並附上一則可直接貼到 LINE 的關心訊息。</p><div class="boundary" data-i="boundary">這裡不會替你發訊息，也不會存任何資料；關掉頁面就清空。訊息由你複製或分享到 LINE。</div></div><img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:790px) 94vw, 420px" width="800" height="450" alt=""></header>
+<div class="templates" role="group" aria-label="Examples"><button type="button" data-template="beauty" data-i="beauty">美容美甲工作室</button><button type="button" data-template="tea" data-i="tea">茶行／食品小店</button><button type="button" data-template="curtain" data-i="curtain">窗簾／軟裝</button><button type="button" data-template="blank" data-i="blank">清空自己填</button></div>
+<div class="layout"><div>
+<section class="panel" id="settings"><h2 data-i="settings">① 你的店與回訪週期</h2>
+<div class="fields"><div class="field"><label for="shop" data-i="shop">店名</label><input id="shop" maxlength="60"></div><div class="field"><label for="shop-contact" data-i="shopContact">店家聯絡方式（會寫進每則訊息）</label><input id="shop-contact" maxlength="80"></div></div>
+<h3 data-i="products">商品或服務，與多久該回頭聯絡</h3><div id="products"></div><button id="add-product" type="button" data-i="addProduct">＋ 增加商品／服務</button>
+<div class="fields" style="margin-top:14px"><div class="field"><label for="window" data-i="window">提前幾天開始提醒</label><select id="window"><option>0</option><option>3</option><option selected>7</option><option>14</option></select></div><div class="field"><label for="tone" data-i="tone">訊息語氣</label><select id="tone"><option value="warm" data-i="warm">親切</option><option value="brief" data-i="brief">簡潔</option><option value="formal" data-i="formal">正式</option></select></div><div class="field"><label for="today" data-i="today">今天的日期（可改來預演）</label><input id="today" type="date"></div></div>
+</section></div><div class="col">
+<section class="panel" id="buys-panel"><h2 data-i="buysTitle">② 誰買過什麼</h2><div id="buys"></div><button id="add-buy" type="button" data-i="addBuy">＋ 增加一筆購買紀錄</button></section>
+</div></div>
+<section class="ledger" id="ledger"><div class="headrow"><div><span class="eyebrow" data-i="demo">示範名單</span><h2 data-i="dueTitle">③ 該回頭聯絡的客人</h2></div><span id="count"></span></div><div id="due-list"></div><h3 id="later-title" data-i="laterTitle">之後會到期</h3><ul id="later-list" class="later"></ul></section>
+<div class="actions"><button id="copy-list" type="button" data-i="copyList">複製跟進清單</button><button id="print" type="button" data-i="print">列印跟進清單</button></div>
+<div class="demo-contact"><button type="button" id="contact-demo" data-i="contactBtn">加 LINE 聯絡我們</button><p class="mini" id="contact-note" role="status" data-i="contactNote" hidden>示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。</p></div>
+<p id="status" role="status" aria-live="polite"></p><footer class="footer" data-i="footer">示範資料／成效未驗證。沒有資料送出，也不儲存：關掉頁面就清空。不會自動發訊息；只有你按「分享到 LINE」時，那一則文字才會交給 LINE。日期依瀏覽器本地時區。</footer>
+</main>
+<div class="print-only"><div class="ledger"><h2 data-i="dueTitle">③ 該回頭聯絡的客人</h2><div id="print-list"></div></div></div>
+<script>
+const C = {
+  zh: {
+    home: "← 回到作品集", title: "售後回購小幫手", stage: "第 6 步 · 讓客人再回來", stageNote: "第一單做完不是結束：該聯絡誰、說什麼，這裡幫你排好。",
+    intro: "列出誰買過什麼，設定每樣東西多久該回頭聯絡；到期的客人會排在最上面，並附上一則可直接貼到 LINE 的關心訊息。",
+    boundary: "這裡不會替你發訊息，也不會存任何資料；關掉頁面就清空。訊息由你複製或分享到 LINE。",
+    beauty: "美容美甲工作室", tea: "茶行／食品小店", curtain: "窗簾／軟裝", blank: "清空自己填",
+    settings: "① 你的店與回訪週期", shop: "店名", shopContact: "店家聯絡方式（會寫進每則訊息）", products: "商品或服務，與多久該回頭聯絡",
+    addProduct: "＋ 增加商品／服務", window: "提前幾天開始提醒", tone: "訊息語氣", warm: "親切", brief: "簡潔", formal: "正式", today: "今天的日期（可改來預演）",
+    buysTitle: "② 誰買過什麼", addBuy: "＋ 增加一筆購買紀錄", demo: "示範名單", dueTitle: "③ 該回頭聯絡的客人", laterTitle: "之後會到期",
+    copyList: "複製跟進清單", print: "列印跟進清單", contactBtn: "加 LINE 聯絡我們", contactNote: "示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。",
+    footer: "示範資料／成效未驗證。沒有資料送出，也不儲存：關掉頁面就清空。不會自動發訊息；只有你按「分享到 LINE」時，那一則文字才會交給 LINE。日期依瀏覽器本地時區。",
+    prodName: "商品／服務", kind: "類型", goods: "商品（回購）", service: "服務（再約）", days: "週期（天）", customer: "客戶", item: "買了什麼", date: "購買日", remove: "刪除",
+    copy: "複製訊息", shareLine: "分享到 LINE", repurchased: "客人回購了", snooze: "先放一週", overdue: "已逾期 {n} 天", dueToday: "今天到期", dueIn: "{n} 天後到期", lastBought: "上次購買",
+    noDue: "目前沒有需要聯絡的客人。", noLater: "沒有了。", copied: "已複製。", copyFail: "請選取文字自行複製。", nothing: "（這個商品不在清單裡）", noProducts: "請先在左邊新增商品或服務。",
+    count: "{d} 位該聯絡／共 {t} 筆", unit_d: "{n} 天", unit_w: "約 {n} 週", unit_m: "約 {n} 個月", sample: "示範客戶", shopSample: "示範小店", contactSample: "LINE @示範店家",
+    msg: {
+      goods: { warm: (c, p, a) => `${c}你好，上次的${p}已經過了${a}，差不多該補了。需要我幫你留一份嗎？`, brief: (c, p) => `${c}你好，${p}該補了嗎？需要的話回我一聲。`, formal: (c, p, a) => `${c}您好，您上次購買的${p}已過${a}，如需再訂購，請隨時告知。` },
+      service: { warm: (c, p, a) => `${c}你好，上次的${p}已經過了${a}，要不要再約一次？我這邊有空的時段可以幫你留。`, brief: (c, p) => `${c}你好，${p}該再約了，要幫你排時間嗎？`, formal: (c, p, a) => `${c}您好，您上次的${p}已隔${a}，如需再預約，請隨時告知。` },
+    },
+  },
+  en: {
+    home: "← Back to portfolio", title: "Repeat-Customer Helper", stage: "Step 6 · Bring the customer back", stageNote: "The first order is not the end: this works out who to contact and what to say.",
+    intro: "List who bought what and how long until each item is worth a follow-up. Customers who are due rise to the top, each with a caring message ready to paste into LINE.",
+    boundary: "This page sends no messages and stores nothing; closing it clears everything. You copy or share each message yourself.",
+    beauty: "Beauty / nail studio", tea: "Tea or food shop", curtain: "Curtains & soft furnishings", blank: "Start blank",
+    settings: "① Your shop and follow-up cycles", shop: "Shop name", shopContact: "Shop contact (added to every message)", products: "Products or services, and how long until a follow-up",
+    addProduct: "+ Add product / service", window: "Start reminding this many days early", tone: "Message tone", warm: "Warm", brief: "Brief", formal: "Formal", today: "Today's date (change it to preview)",
+    buysTitle: "② Who bought what", addBuy: "+ Add a purchase", demo: "Sample list", dueTitle: "③ Customers to follow up with", laterTitle: "Due later",
+    copyList: "Copy follow-up list", print: "Print follow-up list", contactBtn: "Add us on LINE", contactNote: "Demo: this is where your LINE Official Account or smart assistant would connect. The button sends nothing.",
+    footer: "Sample data / outcomes unverified. Nothing is sent or stored; closing the page clears everything. Messages are never sent automatically; only when you press “Share to LINE” is that one message handed to LINE. Dates use your browser's local time zone.",
+    prodName: "Product / service", kind: "Type", goods: "Product (reorder)", service: "Service (rebook)", days: "Cycle (days)", customer: "Customer", item: "Bought", date: "Purchase date", remove: "Delete",
+    copy: "Copy message", shareLine: "Share to LINE", repurchased: "Customer reordered", snooze: "Snooze a week", overdue: "{n} days overdue", dueToday: "Due today", dueIn: "Due in {n} days", lastBought: "Last bought",
+    noDue: "Nobody needs a follow-up right now.", noLater: "None.", copied: "Copied.", copyFail: "Please select and copy the text.", nothing: "(product not in the list)", noProducts: "Add a product or service on the left first.",
+    count: "{d} to contact / {t} records", unit_d: "{n} days", unit_w: "about {n} weeks", unit_m: "about {n} months", sample: "Sample client", shopSample: "Sample Shop", contactSample: "LINE @sample-shop",
+    msg: {
+      goods: { warm: (c, p, a) => `Hi ${c}, it has been ${a} since your ${p}, so it may be time for a refill. Shall I set one aside for you?`, brief: (c, p) => `Hi ${c}, running low on ${p}? Reply and I'll set one aside.`, formal: (c, p, a) => `Hello ${c}, it has been ${a} since your ${p}. If you would like to order again, please let me know.` },
+      service: { warm: (c, p, a) => `Hi ${c}, it has been ${a} since your ${p}. Would you like to book another? I can hold a time for you.`, brief: (c, p) => `Hi ${c}, time for another ${p}? Want me to find you a slot?`, formal: (c, p, a) => `Hello ${c}, it has been ${a} since your ${p}. If you would like to book again, please let me know.` },
+    },
+  },
+};
+// d = days before "today" for the sample purchase
+const T = {
+  beauty: { products: [["凝膠美甲", "Gel nails", "service", 28], ["基礎保養", "Basic care", "service", 21], ["護手護甲組", "Hand & nail care set", "goods", 60]], buys: [[0, 30], [1, 15], [2, 20], [0, 10], [1, 25]] },
+  tea: { products: [["阿里山高山茶 150g", "Alishan tea 150 g", "goods", 45], ["冷泡茶包組", "Cold-brew tea bags", "goods", 30], ["手作茶具組", "Handmade tea set", "goods", 365]], buys: [[0, 50], [1, 26], [0, 10], [1, 40]] },
+  curtain: { products: [["窗簾訂製與安裝", "Custom curtains and installation", "service", 330], ["抱枕與靠墊", "Cushions", "goods", 180], ["遮光襯布加購", "Blackout lining add-on", "goods", 270]], buys: [[0, 340], [1, 170], [0, 300], [1, 185]] },
+};
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh", template = "beauty", products = [], buys = [], nextId = 1;
+const $ = (id) => document.getElementById(id), tr = (k) => C[lang][k], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const utc = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (s, n) => { const d = new Date(utc(s) + n * 86400000); return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); };
+const diffDays = (a, b) => Math.round((utc(a) - utc(b)) / 86400000);
+const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+const today = () => (validDate($("today").value) ? $("today").value : ymd(new Date()));
+const labelDate = (s) => { const [y, m, d] = s.split("-").map(Number); return lang === "zh" ? `${m}/${d}` : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d))); };
+function ago(n) {
+  if (n < 14) return fill(tr("unit_d"), { n: Math.max(n, 0) });
+  if (n < 60) return fill(tr("unit_w"), { n: Math.round(n / 7) });
+  return fill(tr("unit_m"), { n: Math.round(n / 30) });
+}
+function tail() { const shop = $("shop").value.trim(), c = $("shop-contact").value.trim(); return [shop, c].filter(Boolean).join(lang === "zh" ? "　" : " · "); }
+function messageFor(entry) {
+  const p = entry.product, tone = $("tone").value, make = C[lang].msg[p.kind][tone] || C[lang].msg[p.kind].warm;
+  const body = make(entry.b.customer.trim() || tr("sample"), p.name, ago(entry.since));
+  const t = tail(); return t ? body + "\n" + t : body;
+}
+function compute() {
+  const t0 = today(), win = Number($("window").value), out = [];
+  for (const b of buys) {
+    const product = products.find((p) => String(p.id) === String(b.productId)); if (!product || !validDate(b.date)) continue;
+    const base = addDays(b.date, Math.max(1, Number(product.days) || 1)), due = b.snooze && b.snooze > base ? b.snooze : base, left = diffDays(due, t0);
+    out.push({ b, product, due, left, since: diffDays(t0, b.date), isDue: left <= win && !(b.snooze && b.snooze > t0) });
+  }
+  return out.sort((x, y) => x.left - y.left);
+}
+function statusText(e) { return e.left < 0 ? fill(tr("overdue"), { n: -e.left }) : e.left === 0 ? tr("dueToday") : fill(tr("dueIn"), { n: e.left }); }
+function lineHref(text) { return "https://line.me/R/share?text=" + encodeURIComponent(text); }
+async function copyText(v) { try { await navigator.clipboard.writeText(v); $("status").textContent = tr("copied"); } catch { $("status").textContent = tr("copyFail"); } }
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; }
+function labelled(text, input) { const id = "f-" + nextId++; input.id = id; return el("div", { className: "field" }, el("label", { htmlFor: id, textContent: text }), input); }
+function renderProducts() {
+  const host = $("products"); host.replaceChildren();
+  for (const p of products) {
+    const name = el("input", { value: p.name, maxLength: 60 }), kind = el("select"), days = el("input", { type: "number", value: p.days, min: 1, max: 1000, step: 1 }), del = el("button", { type: "button", textContent: "×" });
+    for (const k of ["goods", "service"]) kind.append(el("option", { value: k, textContent: tr(k) })); kind.value = p.kind;
+    name.addEventListener("input", () => { p.name = name.value; renderBuys(true); renderDue(); }); kind.addEventListener("change", () => { p.kind = kind.value; renderDue(); });
+    days.addEventListener("input", () => { p.days = days.value; renderDue(); });
+    del.setAttribute("aria-label", tr("remove")); del.addEventListener("click", () => { products = products.filter((x) => x !== p); buys = buys.filter((b) => String(b.productId) !== String(p.id)); renderProducts(); renderBuys(); renderDue(); });
+    host.append(el("div", { className: "prow" }, labelled(tr("prodName"), name), labelled(tr("kind"), kind), labelled(tr("days"), days), del));
+  }
+}
+function renderBuys(keepFocus) {
+  const host = $("buys"); if (keepFocus && host.contains(document.activeElement)) return;
+  host.replaceChildren();
+  if (!products.length) host.append(el("p", { className: "hint", textContent: tr("noProducts") }));
+  for (const b of buys) {
+    const cust = el("input", { value: b.customer, maxLength: 40 }), sel = el("select"), date = el("input", { type: "date", value: b.date }), del = el("button", { type: "button", textContent: "×" });
+    for (const p of products) sel.append(el("option", { value: p.id, textContent: p.name || tr("nothing") })); sel.value = b.productId;
+    cust.addEventListener("input", () => { b.customer = cust.value; renderDue(); }); sel.addEventListener("change", () => { b.productId = sel.value; renderDue(); }); date.addEventListener("input", () => { b.date = date.value; b.snooze = null; renderDue(); });
+    del.setAttribute("aria-label", tr("remove")); del.addEventListener("click", () => { buys = buys.filter((x) => x !== b); renderBuys(); renderDue(); });
+    host.append(el("div", { className: "brow" }, labelled(tr("customer"), cust), labelled(tr("item"), sel), labelled(tr("date"), date), del));
+  }
+}
+function renderDue() {
+  const all = compute(), due = all.filter((e) => e.isDue), later = all.filter((e) => !e.isDue), list = $("due-list"), printed = $("print-list");
+  list.replaceChildren(); printed.replaceChildren(); $("later-list").replaceChildren();
+  if (!due.length) list.append(el("p", { className: "hint", textContent: tr("noDue") }));
+  for (const e of due) {
+    const text = messageFor(e), name = e.b.customer.trim() || tr("sample");
+    const art = el("article", {}, el("h3", { textContent: name + " · " + e.product.name }), el("p", { className: "meta", textContent: tr("lastBought") + " " + labelDate(e.b.date) + " · " + statusText(e) }));
+    const block = el("div", { className: "reminder" }, el("p", { textContent: text }));
+    const copyB = el("button", { type: "button", textContent: tr("copy") }); copyB.addEventListener("click", () => copyText(text));
+    const share = el("a", { className: "linkbtn", href: lineHref(text), target: "_blank", rel: "noopener noreferrer", textContent: tr("shareLine") });
+    const re = el("button", { type: "button", textContent: tr("repurchased") }); re.addEventListener("click", () => { e.b.date = today(); e.b.snooze = null; renderBuys(); renderDue(); });
+    const sn = el("button", { type: "button", textContent: tr("snooze") }); sn.addEventListener("click", () => { e.b.snooze = addDays(today(), 7); renderDue(); });
+    block.append(copyB, share, re, sn); art.append(block); list.append(art);
+    const simple = el("article", {}, el("h3", { textContent: name + " · " + e.product.name }), el("p", { className: "meta", textContent: tr("lastBought") + " " + labelDate(e.b.date) + " · " + statusText(e) })); printed.append(simple);
+  }
+  if (!later.length) $("later-list").append(el("li", { textContent: tr("noLater") }));
+  for (const e of later) $("later-list").append(el("li", { textContent: (e.b.customer.trim() || tr("sample")) + " · " + e.product.name + " · " + labelDate(e.due) + " · " + statusText(e) }));
+  $("count").textContent = fill(tr("count"), { d: due.length, t: all.length });
+}
+function setTemplate(key) {
+  template = key; const t = T[key]; $("today").value = ymd(new Date());
+  products = (t ? t.products : []).map((a) => ({ id: nextId++, name: a[lang === "zh" ? 0 : 1], kind: a[2], days: a[3] }));
+  $("shop").value = t ? tr("shopSample") : ""; $("shop-contact").value = t ? tr("contactSample") : ""; $("tone").value = "warm"; $("window").value = "7";
+  const now = ymd(new Date());
+  buys = t ? t.buys.map((a, i) => ({ id: nextId++, customer: tr("sample") + " " + String.fromCharCode(65 + i), productId: products[a[0]].id, date: addDays(now, -a[1]), snooze: null })) : [];
+  document.querySelectorAll("[data-template]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.template === key)));
+  renderProducts(); renderBuys(); renderDue();
+}
+function setLang(next) {
+  if (lang === next) return; const prev = lang; lang = next;
+  const t = T[template];
+  if (t) {
+    for (const a of t.products) for (const p of products) if (p.name === a[prev === "zh" ? 0 : 1]) p.name = a[next === "zh" ? 0 : 1];
+    const swap = (id, from, to) => { if ($(id).value === from) $(id).value = to; };
+    swap("shop", C[prev].shopSample, C[next].shopSample); swap("shop-contact", C[prev].contactSample, C[next].contactSample);
+    for (const b of buys) b.customer = b.customer.replace(C[prev].sample + " ", C[next].sample + " ");
+  }
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en"; history.replaceState(null, "", location.pathname + "?lang=" + lang);
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof tr(e.dataset.i) === "string") e.textContent = tr(e.dataset.i); });
+  document.querySelectorAll("[data-lang]").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.lang === lang)));
+  $("home").href = "/?lang=" + lang; document.title = tr("title") + " · Paul's Tradecraft";
+  renderProducts(); renderBuys(); renderDue();
+}
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll("[data-template]").forEach((b) => b.addEventListener("click", () => setTemplate(b.dataset.template)));
+for (const id of ["shop", "shop-contact", "tone", "window", "today"]) $(id).addEventListener("input", () => { renderDue(); });
+$("add-product").addEventListener("click", () => { products.push({ id: nextId++, name: "", kind: "goods", days: 30 }); renderProducts(); renderBuys(); });
+$("add-buy").addEventListener("click", () => { if (!products.length) { $("status").textContent = tr("noProducts"); return; } buys.push({ id: nextId++, customer: "", productId: products[0].id, date: today(), snooze: null }); renderBuys(); renderDue(); });
+$("copy-list").addEventListener("click", () => copyText(compute().filter((e) => e.isDue).map((e) => `${e.b.customer.trim() || tr("sample")} · ${e.product.name} · ${statusText(e)}`).join("\n")));
+$("print").addEventListener("click", () => window.print());
+$("contact-demo").addEventListener("click", () => { $("contact-note").hidden = false; });
+document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+setTemplate("beauty");
+document.querySelectorAll("[data-i]").forEach((e) => { if (typeof tr(e.dataset.i) === "string") e.textContent = tr(e.dataset.i); });
+document.querySelectorAll("[data-lang]").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.lang === lang)));
+$("home").href = "/?lang=" + lang; document.title = tr("title") + " · Paul's Tradecraft";
+</script>
+</body>
+</html>

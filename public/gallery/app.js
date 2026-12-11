@@ -1,18 +1,23 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=2026113002";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=auto";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COLLECTION[lang];
-const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
+const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
-for (const [id, key] of Object.entries({ title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
+for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
 $("home").href = `/?lang=${lang}`;
 $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
-$("lounge").href = `/music-lounge/?lang=${lang}`;
-$("lounge").textContent = copy.lounge;
+$("sound-link").href = `/music-lounge/?lang=${lang}`;
+$("sound-link").textContent = copy.soundCta;
+const worksLink = $("works-link");
+if (worksLink) {
+  worksLink.href = `/?lang=${lang}#works`;
+  worksLink.textContent = lang === "en" ? "See Paul’s international business works" : "看 Paul 的國際業務判斷作品";
+}
 document.querySelectorAll(".languages a").forEach((a) => {
   if (a.getAttribute("lang") === document.documentElement.lang) a.setAttribute("aria-current", "page");
   else a.removeAttribute("aria-current");
@@ -21,6 +26,18 @@ document.querySelectorAll(".languages a").forEach((a) => {
 const dialog = $("viewer");
 const roomLink = $("viewer-room-link");
 roomLink.textContent = copy.viewInRoom;
+const zoom = $("zoom");
+const stage = $("zoom-stage");
+const zoomImage = $("zoom-image");
+$("zoom-open").textContent = "\u2922 " + copy.zoomOpen;
+$("zoom-open").setAttribute("aria-label", copy.zoomOpenLabel);
+$("zoom-in").textContent = "+";
+$("zoom-in").setAttribute("aria-label", copy.zoomIn);
+$("zoom-out").textContent = "\u2212";
+$("zoom-out").setAttribute("aria-label", copy.zoomOut);
+$("zoom-fit").textContent = copy.zoomFit;
+$("zoom-close").textContent = copy.zoomClose;
+$("zoom-hint").textContent = copy.zoomHint;
 let selected = 0;
 let trigger;
 function showPainting(index) {
@@ -86,9 +103,127 @@ $("solo-section").hidden = false;
 $("close").addEventListener("click", () => dialog.close());
 $("previous").addEventListener("click", () => showPainting(selected - 1));
 $("next").addEventListener("click", () => showPainting(selected + 1));
+// ---- enlarge: pan and zoom a painting on a full-screen layer
+const ZOOM_MIN = 1;
+const ZOOM_STEP = 1.5;
+// How far a painting may be stretched past its own pixels before it turns soft: each painting gets the zoom
+// that keeps its picture within this many device pixels per file pixel, never below 1.5x and never above 3x.
+const UPSCALE_BUDGET = 3;
+let zoomLevel = 1;
+let fitWidth = 0;
+let zoomMax = 3;
+function computeFit() {
+  const nw = zoomImage.naturalWidth || 1;
+  const nh = zoomImage.naturalHeight || 1;
+  fitWidth = Math.min(stage.clientWidth / nw, stage.clientHeight / nh) * nw;
+  const density = window.devicePixelRatio || 1;
+  zoomMax = Math.min(3, Math.max(1.5, (UPSCALE_BUDGET * nw) / (fitWidth * density)));
+}
+function syncZoomUi() {
+  stage.classList.toggle("is-zoomed", zoomLevel > 1.01);
+  $("zoom-in").disabled = zoomLevel >= zoomMax - 0.01;
+  $("zoom-out").disabled = zoomLevel <= ZOOM_MIN + 0.01;
+  $("zoom-fit").disabled = zoomLevel <= ZOOM_MIN + 0.01;
+}
+// Keeps the point under (focusX, focusY), in stage coordinates, where it is.
+function applyZoom(level, focusX, focusY) {
+  const next = Math.min(zoomMax, Math.max(ZOOM_MIN, level));
+  const stageBox = stage.getBoundingClientRect();
+  const before = zoomImage.getBoundingClientRect();
+  const fx = focusX === undefined ? stage.clientWidth / 2 : focusX;
+  const fy = focusY === undefined ? stage.clientHeight / 2 : focusY;
+  const fracX = before.width ? (stage.scrollLeft + fx - (before.left - stageBox.left + stage.scrollLeft)) / before.width : 0.5;
+  const fracY = before.height ? (stage.scrollTop + fy - (before.top - stageBox.top + stage.scrollTop)) / before.height : 0.5;
+  zoomLevel = next;
+  zoomImage.style.width = Math.round(fitWidth * zoomLevel) + "px";
+  const after = zoomImage.getBoundingClientRect();
+  stage.scrollLeft = after.left - stageBox.left + stage.scrollLeft + fracX * after.width - fx;
+  stage.scrollTop = after.top - stageBox.top + stage.scrollTop + fracY * after.height - fy;
+  if (zoomLevel <= ZOOM_MIN + 0.01) { stage.scrollLeft = 0; stage.scrollTop = 0; }
+  syncZoomUi();
+}
+function openZoom() {
+  const piece = PIECES[selected];
+  zoom.hidden = false;
+  zoomLevel = 1;
+  zoomImage.alt = piece.alt[lang];
+  const ready = () => { computeFit(); applyZoom(1); };
+  zoomImage.onload = ready;
+  zoomImage.src = piece.image;
+  if (zoomImage.complete && zoomImage.naturalWidth > 0) ready();
+  $("zoom-close").focus();
+}
+function closeZoom() {
+  if (zoom.hidden) return;
+  zoom.hidden = true;
+  zoomImage.removeAttribute("src");
+  $("zoom-open").focus({ preventScroll: true });
+}
+$("zoom-open").addEventListener("click", openZoom);
+$("viewer-image").addEventListener("click", openZoom);
+$("zoom-close").addEventListener("click", closeZoom);
+$("zoom-in").addEventListener("click", () => applyZoom(zoomLevel * ZOOM_STEP));
+$("zoom-out").addEventListener("click", () => applyZoom(zoomLevel / ZOOM_STEP));
+$("zoom-fit").addEventListener("click", () => applyZoom(1));
+// pointer: click toggles the zoom, a mouse drag pans, two fingers pinch
+const pointers = new Map();
+let pinchDistance = 0;
+let dragFrom = null;
+let moved = 0;
+stage.addEventListener("pointerdown", (event) => {
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
+  moved = 0;
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+  } else if (event.pointerType === "mouse" && zoomLevel > 1.01) {
+    dragFrom = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.classList.add("is-dragging");
+  }
+});
+stage.addEventListener("pointermove", (event) => {
+  const known = pointers.get(event.pointerId);
+  if (!known) return;
+  moved += Math.abs(event.clientX - known.x) + Math.abs(event.clientY - known.y);
+  known.x = event.clientX;
+  known.y = event.clientY;
+  if (pointers.size === 2 && pinchDistance > 0) {
+    const [a, b] = [...pointers.values()];
+    const distance = Math.hypot(a.x - b.x, a.y - b.y);
+    const box = stage.getBoundingClientRect();
+    applyZoom(zoomLevel * (distance / pinchDistance), (a.x + b.x) / 2 - box.left, (a.y + b.y) / 2 - box.top);
+    pinchDistance = distance;
+  } else if (dragFrom) {
+    stage.scrollLeft = dragFrom.left - (event.clientX - dragFrom.x);
+    stage.scrollTop = dragFrom.top - (event.clientY - dragFrom.y);
+  }
+});
+function endPointer(event) {
+  const wasTap = pointers.size === 1 && moved < 6 && event.type === "pointerup" && event.target === zoomImage;
+  pointers.delete(event.pointerId);
+  if (pointers.size < 2) pinchDistance = 0;
+  dragFrom = null;
+  stage.classList.remove("is-dragging");
+  if (wasTap) {
+    const box = stage.getBoundingClientRect();
+    applyZoom(zoomLevel > 1.01 ? 1 : Math.min(2.5, zoomMax), event.clientX - box.left, event.clientY - box.top);
+  }
+}
+stage.addEventListener("pointerup", endPointer);
+stage.addEventListener("pointercancel", endPointer);
+window.addEventListener("resize", () => { if (!zoom.hidden && zoomImage.naturalWidth) { computeFit(); applyZoom(zoomLevel); } });
+zoom.addEventListener("keydown", (event) => {
+  if (event.key === "+" || event.key === "=") { event.preventDefault(); applyZoom(zoomLevel * ZOOM_STEP); }
+  else if (event.key === "-" || event.key === "_") { event.preventDefault(); applyZoom(zoomLevel / ZOOM_STEP); }
+  else if (event.key === "0") { event.preventDefault(); applyZoom(1); }
+});
+dialog.addEventListener("cancel", (event) => {
+  if (!zoom.hidden) { event.preventDefault(); closeZoom(); }
+});
+
 dialog.addEventListener("keydown", (event) => {
   if (event.key === "Tab") {
-    const controls = [...dialog.querySelectorAll("button:not([disabled]), a[href]")];
+    const controls = [...dialog.querySelectorAll("button:not([disabled]), a[href]")].filter((control) => control.offsetParent !== null);
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -99,12 +234,14 @@ dialog.addEventListener("keydown", (event) => {
       first.focus();
     }
   }
+  if (!zoom.hidden) return;
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     showPainting(selected + (event.key === "ArrowRight" ? 1 : -1));
   }
 });
 dialog.addEventListener("close", () => {
+  if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
   trigger?.focus({ preventScroll: true });
 });

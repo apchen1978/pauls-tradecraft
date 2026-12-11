@@ -41,10 +41,22 @@ h1 { margin: 0; color: #fffaf3; font-size: clamp(32px, 4.4vw, 58px); line-height
 .solo-grid .painting { width: calc((100% - 22px) / 2); }
 @media (min-width: 1000px) { #roomverse { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .painting { min-width: 0; padding: 12px 12px 16px; border: 1px solid rgba(240, 195, 106, .34); border-radius: 18px; background: linear-gradient(180deg, rgba(255, 244, 220, .08), rgba(8, 10, 22, .38)); box-shadow: 0 16px 36px rgba(0, 0, 0, .28); }
-.art-button { display: block; width: 100%; padding: 8px; border: 1px solid #e7c27a; border-radius: 12px; background: #2a2116; box-shadow: inset 0 0 0 3px #6a4c28, 0 12px 28px rgba(0, 0, 0, .35); transition: border-color .18s ease, box-shadow .18s ease; }
-.art-button:hover { border-color: #ffe1a4; box-shadow: inset 0 0 0 3px #8a6230, 0 0 0 1px rgba(255, 214, 140, .45), 0 16px 32px rgba(0, 0, 0, .4); }
-.art-button img { display: block; width: 100%; height: auto; border-radius: 7px; }
-.frame-plain { padding: 6px; background: #24323a; border: 1px solid #8eacb8; border-radius: 12px; box-shadow: inset 0 0 0 3px #1b2830, 0 10px 24px rgba(0, 0, 0, .32); }
+/* Real frames: six 9-slice SVGs (frames/). The card is a size container, so the frame band scales with the painting: thin on the small five-up row, fuller on the wide cards. */
+.painting { container-type: inline-size; }
+.art-button { --frame-w: 14px; display: block; width: 100%; padding: 0; border: var(--frame-w) solid transparent; border-image-slice: 160; border-image-repeat: round; border-radius: 0; background: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .38); transition: transform .18s ease, filter .18s ease; }
+@container (min-width: 1px) { .art-button { --frame-w: clamp(8px, 5.2cqw, 28px); } }
+.art-button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.art-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+.art-button img { display: block; width: 100%; height: auto; border-radius: 0; }
+.frame-gilt-classic { border-image-source: url("frames/gilt-classic.svg"); }
+.frame-walnut-gold { border-image-source: url("frames/walnut-gold.svg"); }
+.frame-ebony-brass { border-image-source: url("frames/ebony-brass.svg"); }
+.frame-pale-oak { border-image-source: url("frames/pale-oak.svg"); }
+.frame-poster-black { border-image-source: url("frames/poster-black.svg"); }
+.frame-bezel-dark { border-image-source: url("frames/bezel-dark.svg"); }
+/* Very wide pictures (the TV screens) take a thinner band so the frame does not crowd them. */
+.art-button.frame-bezel-dark { --frame-w: 9px; }
+@container (min-width: 300px) { .art-button.frame-bezel-dark { --frame-w: clamp(9px, 2.6cqw, 14px); } }
 .painting h3, .painting h4 { font-size: 21px; line-height: 1.45; font-weight: 620; margin: 14px 4px 6px; color: #fff6ea; }
 .painting p { margin: 0 4px; color: #eadcc8; line-height: 1.7; font-size: 16px; max-width: 35em; }
 .collection .painting:nth-child(n+3) .art-button { width: min(100%, 400px); margin-inline: auto; }
@@ -54,17 +66,32 @@ h1 { margin: 0; color: #fffaf3; font-size: clamp(32px, 4.4vw, 58px); line-height
 .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 /* The way over to the other half of the pair: a quiet gold pill, so a visitor who likes the pictures finds the music. */
 .foot .cross-link { gap: 8px; padding: 0 18px; border: 1px solid rgba(240, 195, 106, .6); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
+.sound-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1px solid rgba(240, 195, 106, .6); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
+.sound-link::after { content: "→"; transition: transform .2s ease; }
+.sound-link:hover, .sound-link:focus-visible { background: rgba(240, 195, 106, .2); }
+.sound-link:hover::after { transform: translateX(3px); }
 .foot .cross-link::after { content: "→"; transition: transform .2s ease; }
 .foot .cross-link:hover, .foot .cross-link:focus-visible { background: rgba(240, 195, 106, .2); }
 .foot .cross-link:hover::after { transform: translateX(3px); }
+/* The way back to AI Lab: the same pill shape, in a quiet neutral, with the arrow on the left. */
+.foot .cross-link--quiet { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .05); color: inherit; }
+.foot .cross-link--quiet::before { content: "\2190"; transition: transform .2s ease; }
+.foot .cross-link--quiet::after { content: none; }
+.foot .cross-link--quiet:hover, .foot .cross-link--quiet:focus-visible { background: rgba(255, 255, 255, .14); }
+.foot .cross-link--quiet:hover::before { transform: translateX(-3px); }
 dialog { padding: 20px 26px 24px; background: #1e2b27; border: 1px solid #697466; color: #eee8db; width: min(1200px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: auto; }
 dialog::backdrop { background: #080f0de8; }
 .viewer-top { display: flex; justify-content: flex-end; margin-bottom: 18px; }
 dialog button { background: transparent; border: 1px solid #7d8a7e; padding: 11px 16px; min-height: 44px; min-width: 44px; border-radius: 2px; }
 dialog button:hover { background: #35443c; }
 .viewer-layout { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(220px, 1fr); gap: 30px; align-items: center; }
-.viewer-art { border: 5px solid #8b7350; background: #101a16; padding: 4px; box-shadow: inset 0 0 0 1px #d2bb82; }
-.viewer-art.frame-plain { border: 2px solid #718073; padding: 3px; box-shadow: none; }
+.viewer-art { --viewer-frame: clamp(14px, 2.6vw, 30px); border: var(--viewer-frame) solid transparent; border-image-slice: 160; border-image-repeat: round; background: none; padding: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.viewer-art.frame-gilt-classic { border-image-source: url("frames/gilt-classic.svg"); }
+.viewer-art.frame-walnut-gold { border-image-source: url("frames/walnut-gold.svg"); }
+.viewer-art.frame-ebony-brass { border-image-source: url("frames/ebony-brass.svg"); }
+.viewer-art.frame-pale-oak { border-image-source: url("frames/pale-oak.svg"); }
+.viewer-art.frame-poster-black { border-image-source: url("frames/poster-black.svg"); }
+.viewer-art.frame-bezel-dark { border-image-source: url("frames/bezel-dark.svg"); --viewer-frame: clamp(8px, 1.4vw, 16px); }
 .viewer-art picture { display: block; }
 .viewer-art img { display: block; width: 100%; height: auto; max-height: 65dvh; object-fit: contain; }
 .viewer-copy h2 { font-size: 25px; line-height: 1.4; margin: 0 0 18px; font-weight: 550; text-wrap: balance; }
@@ -95,8 +122,39 @@ dialog button:hover { background: #35443c; }
   .viewer-copy p { font-size: 17px; }
   .making p { font-size: 15px; }
 }
+/* Phones (Paul 2026-12-04, "vivid but comfortable"): the paintings carry the colour. The first screen opens on a painting with the title over it;
+   each theme is one row that scrolls sideways, the next picture peeking at the edge; the cards lose their outline so only the frames and the art show. */
+@media (max-width: 650px) {
+  .intro { margin: 0 -18px; padding: 220px 18px 30px; background: linear-gradient(180deg, rgba(24, 16, 8, 0) 0%, rgba(24, 16, 8, .2) 38%, rgba(40, 28, 15, .9) 76%, #33241a 100%), url("assets/imagined-harbor-thumb.webp") center 32% / cover no-repeat; }
+  .intro h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
+  .art-grid:not(.solo-grid) { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 4px 18px 12px; scroll-padding-inline: 18px; scrollbar-width: none; }
+  .art-grid:not(.solo-grid)::-webkit-scrollbar { display: none; }
+  .art-grid:not(.solo-grid) > .painting { flex: 0 0 80%; scroll-snap-align: start; }
+  .art-grid:not(.solo-grid) > .painting:only-child { flex-basis: 100%; }
+  .room-collection .painting { width: auto; }
+  .painting { padding: 0; border-color: transparent; background: none; box-shadow: none; }
+  .painting h3, .painting h4 { font-size: 18px; margin: 12px 2px 4px; }
+  .painting p { font-size: 15px; line-height: 1.6; margin: 0 2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .exhibition { margin-bottom: 36px; }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .painting { transition: transform .22s ease, border-color .22s ease; }
   .painting:hover { transform: translateY(-3px); border-color: rgba(255, 214, 140, .75); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+/* Enlarge: a full-screen layer on top of the viewer, with pan and zoom */
+.viewer-art { position: relative; }
+.viewer-art img { cursor: zoom-in; }
+.zoom-open { position: absolute; right: 10px; bottom: 10px; z-index: 2; background: rgba(15, 24, 21, .82); border: 1px solid #b9c2b3; color: #f6f0e2; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: zoom-in; }
+.zoom-open:hover { background: rgba(53, 68, 60, .95); }
+.zoom { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #080f0d; color: #eee8db; }
+.zoom[hidden] { display: none; }
+.zoom-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px 4px; justify-content: space-between; }
+.zoom-bar button { min-width: 48px; font-size: 18px; }
+.zoom-bar button:disabled { opacity: .4; cursor: not-allowed; }
+.zoom-hint { margin: 0; padding: 4px 14px 8px; font-size: 13px; color: #b7c0b1; }
+.zoom-stage { flex: 1; min-height: 0; display: flex; overflow: auto; touch-action: pan-x pan-y; overscroll-behavior: contain; outline-offset: -3px; }
+.zoom-stage img { display: block; flex: none; margin: auto; max-width: none; height: auto; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.zoom-stage.is-zoomed img { cursor: grab; }
+.zoom-stage.is-dragging img { cursor: grabbing; }
+@media (max-width: 650px) { .zoom-bar { gap: 6px; } .zoom-bar button { padding: 10px 12px; font-size: 16px; } .zoom-open { right: 6px; bottom: 6px; } }

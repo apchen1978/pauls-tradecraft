@@ -141,7 +141,16 @@
     .plainlist li { padding: 5px 0; }
     @media (max-width: 700px) { .cards.three { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .brow { grid-template-columns: 1fr; gap: 2px; } }
+    .hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 6; object-fit: cover; margin: 18px 0 22px; border-radius: 8px; mix-blend-mode: multiply; }
+    @media (max-width: 560px) { .hero-art { aspect-ratio: 4 / 2.6; } }
   </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/handback-sheet/">
+  <meta name="description" content="把產品交給 Paul，你拿回的是一張看得懂該先找誰、為什麼、從哪個角度切入的交接單。示範樣本，非真實客戶。">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/handback-sheet/hero.webp">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/handback-sheet/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/handback-sheet/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/handback-sheet/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <main class="page">
@@ -153,6 +162,7 @@
       </div>
     </div>
     <span class="tag" id="tag"></span>
+    <img class="hero-art" src="/prototype/handback-sheet/hero-800.webp" srcset="/prototype/handback-sheet/hero-800.webp 800w, /prototype/handback-sheet/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="600" decoding="async">
     <h1 id="h1"></h1>
     <p class="lede" id="lede"></p>
 
@@ -203,11 +213,11 @@
       zh: {
         title: "The Handback Sheet · 交接單",
         eyebrow: "Digital Garage · 交付樣本",
-        tag: "示範樣本 · 虛構產品與買家類型 · 非真實客戶",
+        tag: "示範樣本 · 範例產品與買家類型 · 非真實客戶",
         h1: "把產品交給 Paul，你拿回的是一張這樣的單子。",
-        lede: "不是一份很長的名單，也不是一封寫好的信。是一張讓你看得懂「該先找誰、為什麼、先從哪個角度」的單子。這一頁用一個虛構的產品，示範它長什麼樣。",
-        prodH: "示範產品（虛構）",
-        prodBody: "一個虛構的產品 X：已經有穩定出貨給少數長期客戶，想找新市場的第一批買家。以下是交接單上會有的三塊內容。",
+        lede: "不是一份很長的名單，也不是一封寫好的信。是一張讓你看得懂「該先找誰、為什麼、先從哪個角度」的單子。這一頁用一個範例產品，示範它長什麼樣。",
+        prodH: "示範產品（範例）",
+        prodBody: "一個範例產品 X：已經有穩定出貨給少數長期客戶，想找新市場的第一批買家。以下是交接單上會有的三塊內容。",
         bH: "1 · 能力邊界：能說什麼，不能說什麼",
         bIntro: "先講清楚這個產品目前站得住的地方，再講還站不住的地方。買家問起時，你才知道哪句話可以說。",
         bounds: [
@@ -234,16 +244,16 @@
         closeLine: "你拿回的不是名單，是一個可以動手的判斷。",
         cta: "帶一個產品來聊",
         back: "回到 Digital Garage",
-        boundary: "示範樣本，產品與買家類型都是虛構，不是真實客戶，也不代表任何成果、回覆率或成交。內容沒有公司名、品類、數字或信件範本。是否聯絡、怎麼開口，仍由你和 Paul 一起決定。不儲存任何內容。"
+        boundary: "示範樣本，產品與買家類型都是範例，不是真實客戶，也不代表任何成果、回覆率或成交。內容沒有公司名、品類、數字或信件範本。是否聯絡、怎麼開口，仍由你和 Paul 一起決定。不儲存任何內容。"
       },
       en: {
         title: "The Handback Sheet",
         eyebrow: "Digital Garage · Sample deliverable",
-        tag: "Demo sample · fictional product and buyer types · not a real client",
+        tag: "Demo sample · example product and buyer types · not a real client",
         h1: "Hand a product to Paul, and this is the sheet you get back.",
-        lede: "Not a long list, and not a letter already written. A sheet that lets you see who to approach first, why, and from what angle. This page shows what it looks like, using a fictional product.",
-        prodH: "The sample product (fictional)",
-        prodBody: "A fictional product X: already shipping steadily to a few long-standing customers, and looking for its first buyers in a new market. Here are the three parts of the sheet.",
+        lede: "Not a long list, and not a letter already written. A sheet that lets you see who to approach first, why, and from what angle. This page shows what it looks like, using an example product.",
+        prodH: "The sample product (example)",
+        prodBody: "An example product X: already shipping steadily to a few long-standing customers, and looking for its first buyers in a new market. Here are the three parts of the sheet.",
         bH: "1 · Capability boundary: what you can and cannot say",
         bIntro: "First, where the product stands firm today, and where it does not yet. So when a buyer asks, you know which sentences you can say.",
         bounds: [
@@ -270,7 +280,7 @@
         closeLine: "What you get back is not a list. It is a judgment you can act on.",
         cta: "Bring a product to talk about",
         back: "Back to Digital Garage",
-        boundary: "A demo sample. The product and buyer types are fictional, not a real client, and do not stand for any result, reply rate or sale. It has no company names, categories, numbers or letter templates. Whether to make contact, and how, is decided together by you and Paul. Nothing is stored."
+        boundary: "A demo sample. The product and buyer types are example, not a real client, and do not stand for any result, reply rate or sale. It has no company names, categories, numbers or letter templates. Whether to make contact, and how, is decided together by you and Paul. Nothing is stored."
       }
     };
 

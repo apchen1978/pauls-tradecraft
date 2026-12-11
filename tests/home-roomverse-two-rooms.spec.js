@@ -27,13 +27,18 @@ for (const lang of ["zh", "en"]) {
       await page.waitForTimeout(500);
       // all covers load (images are lazy on phones)
       for (const i of [0, 1, 2, 3]) { await card.locator("a:has(img) img").nth(i).scrollIntoViewIfNeeded(); }
-      await page.waitForFunction(() => [...document.querySelectorAll("#showcase ol > li:first-child img")].every((im) => im.complete && im.naturalWidth > 100));
+      // the ROOMVERSE card itself (the works after it now sit in their own nested list, whose first item is another card)
+      await expect.poll(() => card.locator("img").evaluateAll((list) => list.every((im) => im.complete && im.naturalWidth > 100)), { timeout: 60000 }).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      // Layout: one column on phones, two across from 768px, four across from 1024px.
+      // Layout: one sideways row on phones under 640px (Paul 2026-12-04, the next room peeks in), one column up to 767px, two across from 768px, four across from 1024px.
       const tops = await card.locator("h4").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
       if (width >= 1024) expect(new Set(tops).size).toBe(1);
       else if (width >= 768) expect(new Set(tops).size).toBe(2);
-      else expect(new Set(tops).size).toBe(4);
+      else if (width >= 640) expect(new Set(tops).size).toBe(4);
+      else {
+        expect(new Set(tops).size).toBe(1);
+        expect(await card.locator("ul").first().evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
+      }
       if (out) await card.screenshot({ path: `${out}/home-${lang}-${width}.png` });
     });
   }

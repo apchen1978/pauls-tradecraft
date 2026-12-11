@@ -39,49 +39,49 @@ export const works = [
     id: "mori-soft-furnishing-website",
     section: "operations",
     featuredRank: 4,
-    cover: "/images/cover-mori-soft-furnishing.webp",
-    imageAlt: { zh: "MORI 品牌網站首頁", en: "MORI brand website homepage" },
+    cover: "/images/cover-mori-soft-furnishing.webp?v=4",
+    imageAlt: { zh: "MORI v2 客廳裡的深綠窗簾、白紗與單椅", en: "MORI v2 living room with deep green drapes, sheer curtains, and a chair" },
     span: "col-span-1",
     icon: "briefcase",
     verified: true,
-    link: "https://apchen1978.github.io/mori-soft-furnishing-demo/",
+    link: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
     linkLabel: { zh: "觀看示範網站", en: "View demo site" },
-    secondaryLink: "https://apchen1978.github.io/mori-soft-furnishing-demo/brief/",
-    secondaryLinkLabel: { zh: "體驗互動空間 Brief", en: "Try the interactive space brief" },
+    secondaryLink: "https://apchen1978.github.io/mori-soft-furnishing-v2/#brief",
+    secondaryLinkLabel: { zh: "打開空間需求 Brief", en: "Open the space brief" },
     hidePendingLink: false,
     zh: {
       title: "MORI 品牌網站與工作流程",
-      desc: "一場現場示範：用語音指揮 AI 編碼代理，當場搭出一個軟裝品牌網站，並預留諮詢入口與表單狀態。案例圖為情境示意，非客戶案場。",
-      tag: "現場示範 · 語音建置 · 品牌網站",
-      caseSummary: "品牌網站的價值不在於「有沒有做」，而在於能否把品牌信任、諮詢入口、案例佐證與後續跟進，串成一條可推進的客戶路徑。",
+      desc: "教學示範：用 AI 協作改出 MORI v2 軟裝品牌頁。空間需求 Brief 只留在瀏覽器，沒有 LINE、Email、電話或表單送出。畫面是情境示意，不是客戶案場。",
+      tag: "教學示範 · 品牌網站 · 成效未驗證",
+      caseSummary: "這一頁把採光、布料與還不確定的空間需求放在一起。Brief 用來整理討論，不是報價、收件，也不是已驗證的成交。",
     },
     en: {
       title: "MORI Brand Website & Workflow",
-      desc: "A live demonstration: directing an AI coding agent by voice to build a soft-furnishing brand site on the spot, with a consultation entry and form states left in place. Project images are illustrative, not client sites.",
-      tag: "Live demo · Voice build · Brand website",
-      caseSummary: "The value of a brand website is not that it exists; it is whether it connects brand trust, consultation, proof of work, and follow-up into a customer path that can move forward.",
+      desc: "A teaching demonstration: an AI collaboration redesign of the MORI v2 soft-furnishing page. The space brief stays in the browser. There is no LINE, email, phone, or form submission. The scenes are illustrative, not a client project.",
+      tag: "Teaching demo · Brand website · Outcomes not verified",
+      caseSummary: "The page puts daylight, fabric, and still-unknown space needs together. The brief organizes a conversation. It is not a quote, a receiving service, or a proven sale.",
     },
     case: {
       stage: { zh: "創意建置", en: "Creative Build" },
       problem: {
-        zh: "核心問題不是缺少一個網站，而是缺少把「審美偏好」轉譯成「可以開始對話的商業訊號」的結構。當品牌品味、服務說明、案例證明與聯絡入口彼此斷裂，訪客無法快速判斷是否適合自己，也沒有清楚的下一步；行銷投入便容易停在注意力，而不是進入可管理的諮詢、報價與跟進節奏。對第一版而言，真正要解的是客戶路徑，而不是頁面數量。",
-        en: "The core issue is not the absence of a website, but the lack of a structure that translates aesthetic preference into a commercial signal worth acting on. When brand expression, service explanation, proof of work, and contact entry points are disconnected, visitors cannot quickly judge fit or see a clear next step; marketing attention can then stop short of manageable consultation, quoting, and follow-up. For a first version, the customer path matters more than the number of pages.",
+        zh: "示範要看的是：一個軟裝品牌頁能不能讓人看懂採光與織品節奏，並把尚未確認的需求留成可複製的筆記。沒有真實客戶資料，所以頁上不放聯絡方式，也不做會送出的表單。",
+        en: "The demo asks whether a soft-furnishing page can show a daylight and fabric rhythm, and leave unconfirmed needs as a note the visitor can copy. There is no real client data, so the page has no contact channel and no form that submits.",
       },
       approach: {
-        zh: "策略上先做兩個取捨。第一，不以功能堆疊為目標，而是先打通最短可行客戶路徑：以室內情境建立第一信任，以服務與案例協助訪客定位需求，再以諮詢與 LINE 預留接到下一步。第二，不在缺少真實資料時虛構聯絡方式或收件服務；把未配置項目明確保留，避免把展示效果誤寫成已可運作的銷售系統。最後，將素材、前端表單狀態、GitHub 交付與上線檢查模組化，讓網站日後可接續報價與跟進工具。",
-        en: "The strategy made two deliberate choices. First, it avoided feature accumulation and opened the shortest viable customer path: interior scenes establish initial trust, services and work help visitors locate their need, and consultation plus a LINE placeholder connect the next step. Second, it does not invent contact destinations or receiving services when real data is missing; unconfigured items remain explicit so a showcase is not misrepresented as a live sales system. Assets, front-end form states, GitHub delivery, and launch checks were then modularized so the site can later connect to quoting and follow-up tools.",
+        zh: "v2 在同一頁呈現窗邊情境、日照與遮光對比，以及空間需求 Brief。Brief 的選擇只留在這台瀏覽器，可以複製摘要，不會傳到伺服器。價格、交期與任何承諾仍待現場人工確認。",
+        en: "v2 shows the window scene, a daylight and blackout comparison, and a space brief on one page. Brief choices stay in this browser and can be copied. They are not sent to a server. Price, timing, and any commitment still wait for a person on site.",
       },
       tools: {
-        zh: "客戶路徑與內容架構 · 品牌視覺方向 · 響應式 HTML／CSS／JavaScript · 前端表單狀態 · 安全 LINE 預留 · 原始碼交付 · 手機版檢視",
-        en: "Customer-path and content architecture · Brand visual direction · Responsive HTML/CSS/JavaScript · Front-end form states · Safe LINE placeholder · Source-code delivery · Mobile review",
+        zh: "React／TypeScript 靜態頁 · 本機圖片與字型 · 空間需求 Brief（僅瀏覽器） · 響應式版面 · 公開示範頁",
+        en: "React/TypeScript static page · Local images and fonts · Space brief (browser only) · Responsive layout · Public demo page",
       },
       result: {
-        zh: "在培訓現場，以語音指揮 Codex 搭出 MORI 第一版品牌網站，作為教學示範，不是客戶專案。LINE、Email、表單收件與正式網域刻意不虛構，留待真實情境再補上。它不是對即時詢問、轉換或訂單成果的承諾。",
-        en: "During a training session, the first MORI brand site was built by directing Codex by voice, as a teaching demonstration rather than a client project. LINE, email, form receiving, and a formal domain are deliberately not invented and are left for a real engagement to supply. It makes no claim of inquiries, conversion, or orders.",
+        zh: "公開的是教學示範頁，不是客戶專案。沒有 LINE、Email、電話、表單送出或成效數字。它不承諾詢問量、轉換或訂單。",
+        en: "What is public is a teaching demo, not a client project. There is no LINE, email, phone, form submission, or outcome figure. It promises no inquiries, conversion, or orders.",
       },
       evidence: {
-        zh: "已驗證：公開展示頁可開啟 https://apchen1978.github.io/mori-soft-furnishing-demo/（HTTP 200，線上實測）。尚未證明：真實客戶、LINE、表單收件服務、自有網域、真實流量、詢問量、轉換率或訂單成果。這是教學示範，不是客戶專案，也不證明市場成效。",
-        en: "Verified: the public demo page opens at https://apchen1978.github.io/mori-soft-furnishing-demo/ (HTTP 200, verified live). Not proven: a real client, live LINE, form-receiving service, custom domain, real traffic, inquiry volume, conversion rate, or orders. This is a teaching demonstration, not a client project, and it does not prove market results.",
+        zh: "已驗證：公開示範頁可開啟 https://apchen1978.github.io/mori-soft-furnishing-v2/（HTTP 200，線上實測）。空間需求 Brief 在同一頁的 #brief，內容只留在瀏覽器。尚未證明：真實客戶、收件服務、自有網域、真實流量、詢問量、轉換率或訂單成果。這是教學示範，成效未驗證。",
+        en: "Verified: the public demo opens at https://apchen1978.github.io/mori-soft-furnishing-v2/ (HTTP 200, checked live). The space brief is on the same page at #brief and stays in the browser. Not proven: a real client, a receiving service, a custom domain, real traffic, inquiry volume, conversion rate, or orders. This is a teaching demonstration; outcomes are not verified.",
       },
     },
   },
@@ -270,8 +270,8 @@ export const works = [
       id: "payment-concentration",
       label: { zh: "下一步：這個決策會如何影響 7 天付款高峰？", en: "Next: how does this decision move your 7-day payment peak?" },
       note: {
-        zh: "用同一個虛構情境，把決策接到付款承諾的影響。兩者皆為示範模擬。",
-        en: "One fictional scenario links the decision to its payment-commitment impact. Both are demo simulations.",
+        zh: "用同一個範例情境，把決策接到付款承諾的影響。兩者皆為示範模擬。",
+        en: "One example scenario links the decision to its payment-commitment impact. Both are demo simulations.",
       },
     },
     cover: "/images/cover-trade-deal-desk.webp",
@@ -610,35 +610,35 @@ export const works = [
     zh: {
       title: "Quote Lens — 賺錢不等於現金夠用",
       desc: "一個互動式商業決策原型，讓你同時看見專案獲利、資金缺口與損益兩平緩衝。",
-      tag: "商業決策原型 · 虛構情境",
+      tag: "商業決策原型 · 範例情境",
     },
     en: {
       title: "Quote Lens — Profit Is Not Cash",
       desc: "An interactive business decision prototype that separates project profitability, cash exposure, and break-even resilience.",
-      tag: "Business decision prototype · Fictional scenarios",
+      tag: "Business decision prototype · Example scenarios",
     },
     case: {
       stage: { zh: "互動原型", en: "Interactive prototype" },
-      stageTag: { zh: "虛構情境 · 靜態頁面", en: "Fictional scenarios · static page" },
+      stageTag: { zh: "範例情境 · 靜態頁面", en: "Example scenarios · static page" },
       problem: {
         zh: "一張報價賺錢，不代表現金夠用：材料與人力要先付，客戶卻分期付款，有時還會晚付。只看報價單上的毛利，看不出要先墊多少錢、墊多久，也看不出成本超出多少會讓利潤歸零。",
         en: "A profitable quote does not mean cash is sufficient: materials and labor are paid first while the client pays in instalments, sometimes late. A quote sheet's margin does not show how much you must front, for how long, or how far costs can overrun before profit reaches zero.",
       },
       approach: {
-        zh: "把同一張報價拆成收入、直接成本、預估資金成本與利潤四組，並列「預估利潤」與「最大現金缺口」；再給出損益兩平緩衝，以及對利潤影響最大的項目。兩個虛構情境（專案型服務、本地窗簾／軟裝報價）都可以即時調整假設；缺少的資料保留 UNKNOWN，不用猜的補上。",
-        en: "Split one quote into revenue, direct costs, estimated financing cost, and profit; show estimated profit beside the maximum cash gap; then show the break-even cushion and what affects profit the most. Two fictional scenarios (a project-based service and a local curtain / soft-furnishing order) can be adjusted live; missing inputs stay UNKNOWN rather than being guessed.",
+        zh: "把同一張報價拆成收入、直接成本、預估資金成本與利潤四組，並列「預估利潤」與「最大現金缺口」；再給出損益兩平緩衝，以及對利潤影響最大的項目。兩個範例情境（專案型服務、本地窗簾／軟裝報價）都可以即時調整假設；缺少的資料保留 UNKNOWN，不用猜的補上。",
+        en: "Split one quote into revenue, direct costs, estimated financing cost, and profit; show estimated profit beside the maximum cash gap; then show the break-even cushion and what affects profit the most. Two example scenarios (a project-based service and a local curtain / soft-furnishing order) can be adjusted live; missing inputs stay UNKNOWN rather than being guessed.",
       },
       tools: {
-        zh: "Vanilla HTML/CSS/JS · 靜態頁面（不需登入、不存資料）· 繁中／英文 · 虛構情境",
-        en: "Vanilla HTML/CSS/JS · static page (no login, nothing stored) · Traditional Chinese / English · fictional scenarios",
+        zh: "Vanilla HTML/CSS/JS · 靜態頁面（不需登入、不存資料）· 繁中／英文 · 範例情境",
+        en: "Vanilla HTML/CSS/JS · static page (no login, nothing stored) · Traditional Chinese / English · example scenarios",
       },
       result: {
         zh: "一個可以直接操作的互動原型：調整價格、成本、收款時間與風險假設，立即看見利潤、最大現金缺口與它出現的日期、損益兩平緩衝，並可用網址還原同一組設定。",
         en: "A hands-on interactive prototype: adjust price, cost, payment timing and risk assumptions and immediately see profit, the maximum cash gap and the day it occurs, the break-even cushion, and a link that restores the same settings.",
       },
       evidence: {
-        zh: "數字全是虛構；結果是模型估算，不是財務建議或已驗證的報價。現金缺口是單一專案模型（完全分攤成本、不含期初現金與其他營運支出），不代表公司實際的流動性。計算邏輯有自動測試與獨立的參考計算比對，但商業實用性尚未與真實使用者驗證。",
-        en: "All figures are fictional. Results are model-based estimates, not financial advice or validated quotations. The cash gap is a single-project model (fully allocated costs, excluding opening cash and other business expenses) and does not represent a company's actual liquidity. The calculation logic has automated tests and an independent reference calculation, but its commercial usefulness has not yet been validated with real users.",
+        zh: "數字全是範例；結果是模型估算，不是財務建議或已驗證的報價。現金缺口是單一專案模型（完全分攤成本、不含期初現金與其他營運支出），不代表公司實際的流動性。計算邏輯有自動測試與獨立的參考計算比對，但商業實用性尚未與真實使用者驗證。",
+        en: "All figures are example. Results are model-based estimates, not financial advice or validated quotations. The cash gap is a single-project model (fully allocated costs, excluding opening cash and other business expenses) and does not represent a company's actual liquidity. The calculation logic has automated tests and an independent reference calculation, but its commercial usefulness has not yet been validated with real users.",
       },
     },
   },
@@ -811,13 +811,13 @@ export const works = [
     },
     zh: {
       title: "海外客戶開發",
-      desc: "先找到該接觸的海外買家：把公開網路訊號收斂成有來源、可檢視的名單，再談能不能接單。",
+      desc: "名單不是越長越好：每個值得談的買家，都要說得出理由。",
       tag: "客戶開發 · 先找到該接觸的人",
       caseSummary: "不只是替業務找更多名單，而是把公開線索轉成可檢視、可質疑、可決定的潛在客戶短名單。",
     },
     en: {
       title: "Overseas Lead Discovery",
-      desc: "Find the overseas buyers worth reaching first: public-web signals turned into a sourced, inspectable list, before anyone asks whether the order can be taken.",
+      desc: "A longer list isn't a better one: every buyer worth approaching needs a reason.",
       tag: "Lead discovery · reach first",
       caseSummary: "It doesn't just find more leads. It turns public signals into a shortlist people can inspect, challenge, and act on.",
     },
@@ -1269,13 +1269,13 @@ export const works = [
     imageAlt: { zh: "Trade Profit Navigator 商業價值槓桿原型", en: "Trade Profit Navigator value-capture prototype" },
     zh: {
       title: "貿易利潤導航",
-      desc: "把一筆貿易拆成價值鏈與利潤槓桿——在下一個決策之前，先看見值得測試的數字，並算出扣掉運費、資金成本與關稅後還剩多少，以及哪個假設最先打穿。",
+      desc: "利潤不是一個數字：拆開成本，再測最有影響的條件。",
       tag: "價值捕捉 · Economics · Trade",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
       title: "Trade Profit Navigator",
-      desc: "Break a trade into its value chain and profit levers — see the number worth testing before the next decision, what is left after freight, funding cost and duty, and which assumption breaks it first.",
+      desc: "Margin isn't one number: unpack the costs, then test the term that moves it most.",
       tag: "Value capture · Economics · Trade",
       caseSummary: "Not who captures the most value, but where the next credible lever is and what must be risked, proven, or changed to capture it.",
     },
@@ -1350,13 +1350,13 @@ export const works = [
     },
     zh: {
       title: "商務決策工作台",
-      desc: "在承諾之前，把這筆交易的淨貢獻、卡點與未知放到同一張桌——讓承諾建立在算得清的事實上。",
+      desc: "承諾不是憑感覺：先找出這筆交易還缺哪個答案。",
       tag: "商業決策 · 決策支援",
       caseSummary: "不是替人拍板，而是讓承諾前真正需要確認的事實浮現：付款、交易責任、互相矛盾的資訊、尚未確認的事項與下一步。工作台只建議，人做最終決定。",
     },
     en: {
       title: "Commercial Decision Desk",
-      desc: "Before committing, put a deal's net contribution, blockers, and unknowns on one table — so commitment rests on what can actually be verified.",
+      desc: "Commitment needs an answer, not a hunch: surface what this deal still lacks.",
       tag: "Commercial decision · Decision support",
       caseSummary: "It does not decide for people. It makes the facts that matter before commitment visible: payment, trade responsibility, contradictory information, open questions, and the next step. The desk recommends; the human decides.",
     },
@@ -1385,10 +1385,71 @@ export const works = [
       },
     },
   },
+  {
+    id: "supplier-scorecard",
+    featuredRank: 3,
+    section: "commercial",
+    cover: "/images/cover-biz-supplier.webp",
+    imageAlt: {
+      zh: "供應商評級台封面：以證據、資格門檻與敏感度比較候選供應商的水彩示意圖",
+      en: "Supplier Scorecard cover: a watercolor illustration of evidence, eligibility gates, and sensitivity across supplier candidates",
+    },
+    icon: "briefcase",
+    link: "/prototype/supplier-scorecard/",
+    linkLabel: { zh: "試用供應商評級台", en: "Try the Supplier Scorecard" },
+    linkType: "internal",
+    decisionQuestion: {
+      zh: "這家供應商，值不值得當第一家？",
+      en: "Is this supplier worth being the first?",
+    },
+    related: {
+      id: "trade-profit-navigator",
+      label: { zh: "延伸：檢查交易利潤與條件", en: "Next: check deal economics and terms" },
+      note: {
+        zh: "供應商資格與證據看清後，再把價格、數量與付款條件帶入交易判斷。",
+        en: "Once supplier eligibility and evidence are clear, assess price, volume, and payment terms in the deal.",
+      },
+    },
+    zh: {
+      title: "供應商評級台",
+      desc: "價格只是起點：先過資格、看證據，才決定誰能當主力。",
+      tag: "供應商判斷 · 示範 · 成效未驗證",
+      caseSummary: "以示範資料對照只看價格與分數的排名，以及先判資格、看證據的決策。建議保留待補證據與由人拍板的邊界。",
+    },
+    en: {
+      title: "Supplier Scorecard",
+      desc: "Price is only a starting point: check eligibility and evidence before naming a primary supplier.",
+      tag: "Supplier decision · Demo · Outcomes unverified",
+      caseSummary: "Illustrative data contrasts a score-and-price ranking with a decision that checks eligibility and evidence first. Open evidence and the human decision remain visible.",
+    },
+    case: {
+      stage: { zh: "示範案例 · 成效未驗證", en: "Demo case · Outcomes unverified" },
+      problem: {
+        zh: "只看分數與價格容易讓證據不足的候選供應商排在前面，掩蓋資格門檻與尚待確認的風險。",
+        en: "Scores and price alone can put a supplier with insufficient evidence first, hiding eligibility gates and unresolved risks.",
+      },
+      approach: {
+        zh: "先檢查門檻與證據等級，再看區間排名和敏感度；指出補到哪項證據可能改變排序。",
+        en: "Check gates and evidence grades first, then inspect rank ranges and sensitivity to see which new evidence could change the order.",
+      },
+      tools: {
+        zh: "互動式示範頁 · 可重跑的規則模型 · 中英文內容",
+        en: "Interactive demo · Rerunnable rules model · Bilingual content",
+      },
+      result: {
+        zh: "示範情境中，天真排名的第一名尚缺足夠認證證據，不能直接當主廠；試單如仍有條件式門檻，先做打樣與驗證，不下正式採購單。",
+        en: "In the illustrative scenario, the naive leader lacks sufficient certification evidence and cannot be chosen as the primary supplier. If a trial candidate still has conditional gates, proceed with sampling and validation rather than a formal purchase order.",
+      },
+      evidence: {
+        zh: "公開互動示範與可重跑規則。使用示意資料，未驗證真實採購成效、ROI 或商業採用。",
+        en: "Public interactive demo and rerunnable rules. The data is illustrative; procurement outcomes, ROI, and commercial adoption have not been verified.",
+      },
+    },
+  },
 ];
 
 // Reading path for the four flagship works. The prototypes stay separate:
-// this page links them with one fictional storyline and does not make them exchange data.
+// this page links them with one example storyline and does not make them exchange data.
 export const firstContainerStory = {
   href: "/cases/first-container/",
   label: {

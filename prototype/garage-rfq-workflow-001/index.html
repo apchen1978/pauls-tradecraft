@@ -171,10 +171,28 @@
     .resource h4 { margin: 0 0 9px; color: var(--forest); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
     .resource p { margin: 0; color: var(--ink); font-size: 13px; }
     .resource span { color: var(--moss); }
+    .glance { margin-top: 24px; padding: 20px; border: 1px solid var(--forest); background: var(--white); }
+    .glance h2 { margin: 0 0 12px; font-size: 20px; }
+    .glance .row { margin: 8px 0; font-size: 14px; }
+    .glance .row b { color: var(--forest); }
+    .glance .branch { margin: 14px 0 0; padding: 10px 12px; border-left: 4px solid var(--forest); background: var(--bone); font-size: 14px; }
+    .glance .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .glance h3 { margin: 0 0 6px; color: var(--forest); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .glance ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+    .glance .who { margin-top: 14px; }
+    .glance .cannot-note { margin: 8px 0 0; font-size: 13.5px; }
+    .glance .note { margin: 14px 0 0; color: var(--moss); font-size: 12px; }
+    .glance .handover { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); scroll-margin-top: 16px; }
+    @media (max-width: 590px) { .glance .cols { grid-template-columns: 1fr; } }
     .footer { margin-top: 20px; color: var(--moss); font-size: 11px; }
     @media (max-width: 590px) { .workstrip { grid-template-columns: 1fr; } .workstrip > div { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); } .workstrip > div:last-child { border-bottom: 0; } .topline { align-items: flex-start; flex-direction: column; gap: 7px; } .stage-tab { flex: 1 0 33.333%; padding-inline: 6px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
   </style>
+  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/garage-rfq-workflow-001/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/garage-rfq-workflow-001/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/garage-rfq-workflow-001/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -182,6 +200,20 @@
     <h1 id="page-title">RFQ → Quote Decision Walkthrough</h1>
     <p class="intro" id="page-intro">See how an incomplete foreign-trade RFQ is reconstructed into evidence, judged by a person, and returned to review when new information changes the case.</p>
     <p class="synthetic" id="synthetic-label">Built and operationally red-teamed · not field validated</p>
+
+    <section class="glance" id="glance" aria-labelledby="glance-title">
+      <h2 id="glance-title"></h2>
+      <p class="row" id="glance-v1"></p>
+      <p class="row" id="glance-v2"></p>
+      <p class="row" id="glance-stale"></p>
+      <p class="branch" id="glance-branch"></p>
+      <div class="who"><h3 id="glance-who-t"></h3><ul id="glance-who"></ul></div>
+      <div class="cols"><div><h3 id="glance-can-t"></h3><p id="glance-can"></p></div><div><h3 id="glance-cannot-t"></h3><ul id="glance-cannot"></ul><p class="cannot-note" id="glance-cannot-note"></p></div></div>
+      <p class="row" id="glance-review"></p>
+      <div class="handover" id="handover"><h3 id="glance-hand-t"></h3><ul id="glance-hand"></ul></div>
+      <p class="row" id="glance-ai"></p>
+      <p class="note" id="glance-note"></p>
+    </section>
 
     <section class="workflow" aria-label="Demo RFQ workflow">
       <header class="workflow-head"><h2 id="workflow-title">Singapore distributor inquiry</h2><p id="workflow-subtitle">Regional distributor · commercial interior / building-material product · no live customer or external communication</p></header>
@@ -300,6 +332,48 @@
         }
       };
 
+      const glanceCopy = {
+        zh: {
+          title: '先讀這段：為什麼要重審',
+          v1: ['V1', '人工判斷「可報價」，但沒有對外發送任何報價。'],
+          v2: ['V2', '買方把規格改成 Rev B、付款改為 90-day OA。原判斷失效，須由人重審。'],
+          stale: ['不再適用', '以 Rev A 取得的規格與認證確認，不能直接視為涵蓋 Rev B，需重新確認；付款 30/70 的假設也不再適用。'],
+          branch: '示範分支之一：有條件暫緩。繼續技術釐清，不發正式報價。這不是唯一結果：第 07 步仍可選「可報價」或「不可報價」。',
+          whoT: '誰要重查', who: ['規格 Rev B 對防火要求的影響：買方確認，工程審查', '付款 90-day OA：買方財務確認，由人決定能不能接受', '交付條件：工程與生產確認可行性'],
+          canT: '可先做', can: '先談 Rev B 試樣與驗收方式；範圍與費用經人核准後才安排。',
+          cannotT: '現在不能承諾', cannot: ['價格', '毛利', '帳期', '產能', '交期'], cannotNote: '樣品通過也不等於同意價格或量產交期。',
+          review: ['拿到什麼才能重審', '工程對 Rev B 規格與試樣結果的確認、買方確認付款條件、工程與生產確認交期可行。三項到手是「可以重審」，不是自動放行：業務仍要決定我方是否接受帳期、是否正式報價，以及何時承諾量產交期。'],
+          handT: '怎麼驗收、誰接手', hand: ['驗收：每個決定都附上它依據的證據版本與時間；證據變了，舊決定標成過期', '接手：下一位同事看一頁紀錄，確認信經人核准後才寄出', '系統只整理與起草；承諾與對外發送由人授權'],
+          ai: ['AI 在這裡', '整理 Rev A 與 Rev B 的差異、交叉核對缺件；不代替工程確認，也不代替商務拍板。'],
+          note: 'D1 仍保留在紀錄裡，只是不再是現行批准。示範／成效未驗證，只用範例資料。'
+        },
+        en: {
+          title: 'Read this first: why a re-review is needed',
+          v1: ['V1', 'A person judged “quote ready”, but no quote was sent outside.'],
+          v2: ['V2', 'The buyer changed the specification to Rev B and payment to 90-day open account. The earlier judgment no longer holds and a person must review again.'],
+          stale: ['No longer applicable', 'The specification and certification checks made on Rev A cannot simply be taken to cover Rev B and need reconfirming; the 30/70 payment assumption no longer holds either.'],
+          branch: 'One demo branch: conditional hold. Keep clarifying the technical side and send no formal quote. This is not the only outcome: step 07 still lets you choose “quote ready” or “not quote-ready”.',
+          whoT: 'Who re-checks', who: ['Impact of Rev B on the fire-rating requirement: the buyer confirms, engineering reviews', 'Payment on 90-day open account: the buyer’s finance confirms, a person decides if it is acceptable', 'Delivery conditions: engineering and production confirm feasibility'],
+          canT: 'Can start now', can: 'Talk through Rev B samples and how they will be judged; arrange them only after a person approves scope and cost.',
+          cannotT: 'What cannot be promised now', cannot: ['Price', 'Margin', 'Payment terms', 'Capacity', 'Delivery'], cannotNote: 'A passed sample is not agreement on price or production delivery.',
+          review: ['What is needed for re-review', "Engineering's confirmation of the Rev B specification and sample results, the buyer's confirmation of payment terms, and engineering and production confirming delivery is feasible. With all three in, the case can be reviewed again; it is not released automatically. Sales still decides whether we accept the payment terms, whether to quote formally, and when to commit to a production delivery date."],
+          handT: 'How it is checked, and who picks it up', hand: ['Checked: every decision carries the evidence version and time it rests on; when the evidence changes, the old decision is marked stale', 'Pick-up: the next colleague reads a one-page record, and the confirmation message goes out only after a person approves', 'The system only organizes and drafts; commitments and sending outside stay with a person'],
+          ai: ['AI here', "Lines up the Rev A and Rev B differences and cross-checks what is missing; it does not stand in for engineering's confirmation or the commercial decision."],
+          note: 'D1 stays in the record; it is just no longer the current approval. Demo, results not validated, example data only.'
+        }
+      };
+      function renderGlance(lang) {
+        const g = glanceCopy[lang];
+        const set = (id, v) => { document.querySelector(id).textContent = v; };
+        const list = (id, items) => { document.querySelector(id).replaceChildren(...items.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; })); };
+        set('#glance-title', g.title);
+        [['#glance-v1', g.v1], ['#glance-v2', g.v2], ['#glance-stale', g.stale], ['#glance-review', g.review], ['#glance-ai', g.ai]].forEach(([id, [k, v]]) => { const el = document.querySelector(id); const b = document.createElement('b'); b.textContent = k + '：'; el.replaceChildren(b, document.createTextNode(v)); });
+        set('#glance-branch', g.branch); set('#glance-who-t', g.whoT); list('#glance-who', g.who);
+        set('#glance-can-t', g.canT); set('#glance-can', g.can);
+        set('#glance-cannot-t', g.cannotT); list('#glance-cannot', g.cannot); set('#glance-cannot-note', g.cannotNote);
+        set('#glance-hand-t', g.handT); list('#glance-hand', g.hand); set('#glance-note', g.note);
+      }
+
       function setLanguage(next) {
         language = next;
         const pageUrl = new URL(window.location.href);
@@ -307,6 +381,7 @@
         window.history.replaceState(window.history.state, '', pageUrl);
         document.querySelector('.back-link').href = 'https://paulstradecraft.com/?lang=' + language;
         const copy = translations[language];
+        renderGlance(language);
         document.title = copy.title;
         document.documentElement.lang = language === 'zh' ? 'zh-Hant' : 'en';
         document.querySelector('#eyebrow').textContent = copy.eyebrow;
@@ -467,6 +542,7 @@
       }
       document.querySelector('#lang-toggle').addEventListener('click', () => setLanguage(language === 'en' ? 'zh' : 'en'));
 
+      let shownOnce = false;
       function show(next, unlock = false) {
         stage = Math.max(0, Math.min(panels.length - 1, next));
         if (unlock) unlockedStage = Math.max(unlockedStage, stage);
@@ -479,7 +555,9 @@
           tab.disabled = !available;
           tab.setAttribute('aria-disabled', available ? 'false' : 'true');
         });
-        document.querySelector('.workflow').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // the first call is the page opening, so stay at the top (the summary is there); later calls are the visitor moving between steps
+        if (shownOnce) document.querySelector('.workflow').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        shownOnce = true;
       }
 
       document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.next), true)));

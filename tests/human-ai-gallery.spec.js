@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist"];
+const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -30,6 +30,10 @@ for (const lang of ["zh", "en"]) {
       const evidence = process.env.GALLERY_LINK_QA;
       if (evidence) await page.locator("#viewer").screenshot({ path: resolve(evidence, `after-${lang}-${width}.png`) });
       await page.keyboard.press("Escape");
+      await open("room01-alishan-tea-mist");
+      await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?print=alishan-tea-mist&lang=${lang}`);
+      await loaded(page);
+      await page.keyboard.press("Escape");
       await open("imagined-harbor"); // a painting that has no room: its room link goes away
       await expect(roomLink).toHaveCount(0);
       await expect(page.locator("#viewer-room-link")).not.toHaveAttribute("href");
@@ -52,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(47);
+  expect(PIECES).toHaveLength(49);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -170,21 +174,22 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("#room-collection-title")).toHaveText(COLLECTION[lang].roomCollectionTitle);
       await expect(page.locator("#room-collection article")).toHaveCount(ROOM_IDS.length);
       await expect(page.locator("#room-collection article").first()).toHaveAttribute("data-piece", "room01-alishan-forest-train");
-      await expect(page.locator("#room-collection article").last()).toHaveAttribute("data-piece", "room04-rain-lane");
+      // the last room painting follows the data (paintings are added over time; #1252 appended one after the rain lane)
+      await expect(page.locator("#room-collection article").last()).toHaveAttribute("data-piece", PIECES.filter((piece) => ROOM_IDS.includes(piece.id)).at(-1).id);
       await expect(page.locator("#room-collection article h4")).toHaveText(PIECES.filter((piece) => ROOM_IDS.includes(piece.id)).map((piece) => piece.title[lang]));
       const roomverseBoxes = await page.locator("#roomverse article").evaluateAll((articles) => articles.map((article) => article.getBoundingClientRect().toJSON()));
       if (width >= 1000) expect(roomverseBoxes.map(({ top }) => top)).toEqual(roomverseBoxes.map(() => roomverseBoxes[0].top));
       if (width === 390) {
-        expect(roomverseBoxes[2].top).toBeGreaterThan(roomverseBoxes[1].bottom);
-        expect(roomverseBoxes[3].top).toBeGreaterThan(roomverseBoxes[2].bottom);
-        expect(roomverseBoxes[4].top).toBeGreaterThan(roomverseBoxes[3].bottom);
+        // Phones (2026-12-04): each theme is one sideways row; the cards share a top and the second one peeks in at the right edge.
+        expect(roomverseBoxes.map(({ top }) => Math.round(top))).toEqual(roomverseBoxes.map(() => Math.round(roomverseBoxes[0].top)));
+        expect(roomverseBoxes[1].left).toBeLessThan(390);
+        expect(roomverseBoxes[1].right).toBeGreaterThan(390);
+        expect(await page.locator("#roomverse").evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
       }
       const collectionBoxes = await page.locator("#room-collection article").evaluateAll((articles) => articles.map((article) => article.getBoundingClientRect().toJSON()));
-      if (width === 390) expect(collectionBoxes[1].top).toBeGreaterThan(collectionBoxes[0].bottom);
-      else expect(Math.abs(collectionBoxes[1].top - collectionBoxes[0].top)).toBeLessThan(2);
+      expect(Math.abs(collectionBoxes[1].top - collectionBoxes[0].top)).toBeLessThan(2);
       const doorBoxes = await page.locator("#doors article").evaluateAll((articles) => articles.map((article) => ({ left: article.getBoundingClientRect().left, top: article.getBoundingClientRect().top })));
-      if (width === 390) expect(doorBoxes[1].top).toBeGreaterThan(doorBoxes[0].top);
-      else expect(Math.abs(doorBoxes[1].top - doorBoxes[0].top)).toBeLessThan(2);
+      expect(Math.abs(doorBoxes[1].top - doorBoxes[0].top)).toBeLessThan(2);
       await noOverflow(page);
       const before = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name));
       expect(before.filter((r) => /gallery\/assets\/.*\.webp/.test(r)).every((r) => r.endsWith("-thumb.webp"))).toBe(true);
@@ -371,4 +376,29 @@ test("bay area section: three imagined Room 03 candidates with provenance, budge
       await noOverflow(page);
     }
   }
+});
+
+test("every painting names one of the six drawn frames, and the page applies that frame image", async ({ page }) => {
+  const { FRAMES } = await import("../public/gallery/pieces.js");
+  expect(FRAMES).toEqual(["gilt-classic", "walnut-gold", "ebony-brass", "pale-oak", "poster-black", "bezel-dark"]);
+  for (const piece of PIECES) expect(FRAMES, piece.id).toContain(piece.frame);
+  for (const name of FRAMES) expect(PIECES.some((piece) => piece.frame === name), `${name} is used`).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url("en"));
+  const frames = await page.locator("article.painting").evaluateAll((articles) => articles.map((article) => {
+    const button = article.querySelector(".art-button");
+    return { id: article.dataset.piece, cls: [...button.classList].find((c) => c.startsWith("frame-")), image: getComputedStyle(button).borderImageSource, band: parseFloat(getComputedStyle(button).borderTopWidth) };
+  }));
+  expect(frames).toHaveLength(PIECES.length);
+  for (const item of frames) {
+    const piece = PIECES.find((p) => p.id === item.id);
+    expect(item.cls).toBe(`frame-${piece.frame}`);
+    expect(item.image).toContain(`frames/${piece.frame}.svg`);
+    expect(item.band).toBeGreaterThanOrEqual(8);
+    expect(item.band).toBeLessThanOrEqual(30);
+  }
+  // the lightbox frame follows the painting too
+  await page.locator(".art-button").first().click();
+  await expect(page.locator("#viewer-art")).toHaveClass(/frame-gilt-classic/);
+  expect(await page.locator("#viewer-art").evaluate((el) => getComputedStyle(el).borderImageSource)).toContain("frames/gilt-classic.svg");
 });

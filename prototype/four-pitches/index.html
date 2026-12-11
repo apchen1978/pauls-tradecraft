@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="同一份產品事實，對經銷商、設計師、屋主、專案採購，要怎麼說？One set of product facts, four pitches. A virtual product, a bilingual demo." />
+  <title>Four Pitches · 同一個產品，四種說法 — Paul's Tradecraft</title>
+  <style>
+    :root {
+      --paper: #f6f3ed; --ink: #193a35; --muted: #62716a; --line: #d4dad1; --pine: #142c29;
+      --brass: #8a6a2b; --pop: #f08a6e; --surface: #ffffff; --soft: #dde7de;
+      --sand: #d8c7a5; --fog: #c9cdcb; --olive: #8e9a6b; --clay: #b5755a; --night: #34414b; --oat: #e8ddc8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    button, a { font: inherit; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+    .page { width: min(100% - 40px, 820px); margin: 0 auto; padding: 36px 0 72px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .lang { display: flex; gap: 6px; }
+    .lang button { min-width: 44px; min-height: 36px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--paper); }
+    .tag { display: inline-block; margin-top: 22px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+    h1, h2, h3 { margin: 0; font-family: "Noto Serif TC", "PMingLiU", Georgia, serif; font-weight: 600; letter-spacing: -.03em; line-height: 1.22; }
+    h1 { margin-top: 18px; font-size: clamp(34px, 6.4vw, 54px); }
+    h2 { font-size: clamp(24px, 4.2vw, 32px); }
+    .lede { margin: 18px 0 0; max-width: 36em; color: var(--muted); font-size: 17px; }
+    /* hand-marker strokes, the same family as the Digital Garage cards */
+    .mk { padding: 0 .14em; margin: 0 -.07em; border-radius: .28em .1em .34em .12em; box-decoration-clone: clone; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .mk-a { background-image: linear-gradient(176deg, transparent 54%, var(--pop) 54%, var(--pop) 90%, transparent 90%); }
+    .mk-b { background-image: linear-gradient(184deg, transparent 50%, rgb(240 138 110 / .88) 50%, rgb(240 138 110 / .88) 86%, transparent 86%); }
+    .mk-c { background-image: linear-gradient(178deg, transparent 58%, #f2cb4f 58%, #f2cb4f 94%, transparent 94%); }
+    .mk-d { background-image: linear-gradient(181deg, transparent 56%, #a9d9bb 56%, #a9d9bb 92%, transparent 92%); }
+
+    section { margin-top: 56px; }
+    section > p.intro { margin: 10px 0 0; color: var(--muted); max-width: 38em; }
+
+    /* the one fact sheet */
+    .sheet { margin-top: 22px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 18px; padding: 20px 20px 16px; box-shadow: 5px 5px 0 var(--ink); }
+    .sheet h3 { font-size: 20px; }
+    .sheet .sub { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
+    .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .fact { border: 2px solid var(--ink); border-radius: 12px; padding: 9px 12px; background: var(--paper); font-size: 14.5px; line-height: 1.5; transition: opacity .25s ease, background-color .25s ease, transform .25s ease; }
+    .fact b { display: block; font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+    .fact[data-used="true"] { background: #fff3c9; transform: rotate(-.5deg); }
+    .fact[data-used="false"] { opacity: .38; }
+    .fact .no { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700; }
+    .fact[data-used="false"] .no { background: var(--muted); }
+
+    /* the four listeners */
+    .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    @media (max-width: 560px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tab { min-height: 56px; padding: 8px 10px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; line-height: 1.25; }
+    .tab small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .tab:hover { transform: translateY(-2px) rotate(-.6deg); box-shadow: 5px 6px 0 var(--ink); }
+    .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); transform: rotate(-.8deg); box-shadow: 5px 5px 0 var(--pop); }
+    .tab[aria-selected="true"] small { color: #cfd9d2; }
+
+    /* the pitch */
+    .pitch { margin-top: 20px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+    .pitch .art { background: var(--soft); border-bottom: 2.5px solid var(--ink); }
+    .pitch .art svg { display: block; width: 100%; max-width: 520px; max-height: 300px; height: auto; margin: 0 auto; }
+    .pitch .body { padding: 22px 22px 24px; }
+    .pitch .for { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+    .pitch h2 { margin-top: 8px; font-size: clamp(24px, 4.6vw, 34px); }
+    .pitch ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .pitch li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; font-size: 16.5px; }
+    .pitch li i { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--ink); font-style: normal; font-size: 12px; font-weight: 700; background: var(--paper); }
+    .ask { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 11px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; }
+    .demo-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+    .pitch.swap { animation: swap .38s ease; }
+    @keyframes swap { from { opacity: .35; transform: translateY(8px) rotate(.4deg); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .pitch.swap { animation: none; } .fact, .tab { transition: none; } }
+
+    /* what changed */
+    .changed { margin-top: 22px; display: grid; gap: 12px; }
+    .change { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 14px 16px; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; }
+    .change dt { font-weight: 700; font-size: 13px; letter-spacing: .08em; color: var(--muted); padding-top: 2px; }
+    .change dd { margin: 0; }
+    @media (max-width: 520px) { .change { grid-template-columns: 1fr; gap: 4px; } }
+
+    .rule, .swap-box { margin-top: 22px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 5px 5px 0 var(--ink); }
+    .rule p { margin: 8px 0 0; }
+    .qs { margin: 12px 0 0; padding-left: 22px; }
+    .qs li { margin-top: 8px; }
+    .close { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--ink); font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(22px, 3.8vw, 30px); line-height: 1.35; letter-spacing: -.02em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 22px; border-radius: 999px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 700; border: 2.5px solid var(--ink); }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    .boundary { margin: 26px 0 0; color: var(--muted); font-size: 12.5px; border-top: 2px dashed var(--line); padding-top: 12px; }
+  </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/four-pitches/">
+  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/four-pitches/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/four-pitches/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/four-pitches/">
+  <script src="/seo-lang.js?v=1" defer></script>
+</head>
+<body>
+  <main class="page" id="top">
+    <div class="top">
+      <p class="eyebrow" id="eyebrow"></p>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <span class="tag" id="tag"></span>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+
+    <section aria-labelledby="sheet-h">
+      <div class="sheet">
+        <h3 id="sheet-h"></h3>
+        <p class="sub" id="sheet-sub"></p>
+        <ul class="facts" id="facts"></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="who-h">
+      <h2 id="who-h"></h2>
+      <p class="intro" id="who-intro"></p>
+      <div class="tabs" role="tablist" id="tabs" aria-labelledby="who-h"></div>
+      <article class="pitch" id="pitch" role="tabpanel" aria-live="polite"></article>
+      <dl class="changed" id="changed"></dl>
+    </section>
+
+    <section aria-labelledby="ai-h">
+      <div class="rule">
+        <h2 id="ai-h"></h2>
+        <p id="ai-body"></p>
+      </div>
+      <div class="swap-box">
+        <h2 id="swap-h"></h2>
+        <ol class="qs" id="swap-qs"></ol>
+      </div>
+    </section>
+
+    <p class="close" id="close"></p>
+    <div class="actions">
+      <a class="btn" id="cta" href="https://paulstradecraft.com/#contact"></a>
+      <a class="btn ghost" id="back" href="https://paulstradecraft.com/#garage"></a>
+    </div>
+    <p class="boundary" id="boundary"></p>
+  </main>
+
+  <script>
+  (function () {
+    var COPY = {
+      zh: {
+        title: "Four Pitches · 同一個產品，四種說法 — Paul's Tradecraft",
+        eyebrow: "Digital Garage · 四種說法",
+        tag: "示意情境 · 虛擬商品 · 雙語原型",
+        h1: "同一份事實，[[四種說法]]。",
+        lede: "產品的事實只有一份，但經銷商、設計師、屋主、專案採購，怕的事不一樣。行銷不是把事實講得更漂亮，是先選對先講哪一條。",
+        sheetH: "Haze 亞麻窗簾 · 產品事實",
+        sheetSub: "虛擬商品，示範資料。點下面的對象，看每種人只會用到哪幾條。",
+        factTag: "事實",
+        facts: [
+          ["材質", "亞麻棉混紡，亞麻為主"],
+          ["顏色", "六個低彩度色：沙、霧、橄欖、陶、墨、燕麥"],
+          ["厚度", "兩種：輕薄透光、加襯遮光"],
+          ["保養", "冷水機洗，已預洗縮"],
+          ["訂購", "每色 200 公尺起訂，交期 35 天"],
+          ["文件", "色票樣本、批號、文件清單，可索取"]
+        ],
+        whoH: "先問：他聽到什麼，才會想繼續？",
+        whoIntro: "選一種人。同一份事實會重新排：先講什麼、拿什麼當證據、請他下一步做什麼。",
+        usedNote: "亮起來的，是這個版本用到的事實。",
+        forL: "給",
+        worryL: "他最怕",
+        demoNote: "示範按鈕，不會送出任何東西。",
+        changeH: ["開頭先講", "拿什麼當證據", "請他做什麼"],
+        auds: [
+          { name: "經銷商", sub: "Distributor", worry: "貨賣不賣得掉、補貨穩不穩、陳列好不好做", uses: [4, 1, 5],
+            h: "六個好賣的色，[[35 天補貨]]，色票跟著寄",
+            pts: ["每色 200 公尺起訂，交期 35 天：你可以排下一檔。", "六個低彩度色，放得進大多數店面的陳列。", "色票與批號可索取，陳列和客訴都有依據。"],
+            cta: "索取價格表與色卡",
+            ch: ["你的庫存風險，不是布料有多美", "條件與數字：起訂量、交期、色數", "拿價格表與色卡，不是馬上下單"] },
+          { name: "設計師", sub: "Designer", worry: "質感對不對、顏色在我的光裡好不好看、指定後會不會出錯", uses: [0, 2, 1, 5],
+            h: "亞麻的[[垂墜]]，六個低彩度的色",
+            pts: ["亞麻棉混紡，亞麻為主：垂得下來，也有自然的皺。", "輕薄透光與加襯遮光兩種，同一色系可以搭著用。", "色票樣本可索取，指定前先看顏色在你的光裡的樣子。"],
+            cta: "申請色票樣本",
+            ch: ["材質與手感", "樣本與色彩：讓他親手摸、親眼看", "先拿樣，不是先報價"] },
+          { name: "屋主", sub: "Homeowner", worry: "掛在我家好不好看、好不好顧、值不值得", uses: [2, 3, 1],
+            h: "讓午後的光，[[軟一點]]地走進房間",
+            pts: ["輕薄款讓光柔和地進來，加襯款讓夜裡暗一點。", "冷水就能機洗，掛了不用小心翼翼。", "六個低彩度色，選你家牆和地板旁邊最舒服的那一個。"],
+            cta: "看看掛在你家的樣子",
+            ch: ["他的生活：光、房間、日常", "畫面與感受，規格退到後面", "先想像，再選一個色"] },
+          { name: "專案採購", sub: "Project buyer", worry: "分批到貨顏色對不對、交期能不能承諾、文件齊不齊", uses: [4, 5, 2, 0],
+            h: "同批同色，[[交期寫進報價]]",
+            pts: ["批號可追溯：同一案場分批到貨，顏色對得上。", "每色 200 公尺起訂，交期 35 天，寫進報價單。", "需要特定認證時，請先告訴我們規格，確認後再回覆，不先承諾。"],
+            cta: "取得報價與文件清單",
+            ch: ["風險與承諾", "批號、交期、文件清單", "給規格，換正式報價"] }
+        ],
+        aiH: "AI 能幫上哪裡，邊界在哪裡",
+        aiBody: "AI 可以把同一份事實，改寫成四個版本的初稿，也可以檢查有沒有講得太滿。邊界：事實那一欄由人確認；AI 不能替你新增規格、認證或數字。",
+        swapH: "換成你的產品，先回答三題",
+        qs: ["你的買家有哪幾種？各自最怕什麼？", "同一份事實裡，哪幾條是這種買家真正在意的？", "你想請他下一步做什麼：拿樣、拿價格表，還是下單？"],
+        close: "同樣的事實，不同的人聽到的是不同的問題。先問清楚他怕什麼，再決定先講哪一條。",
+        cta: "聊聊你的產品，要先對誰說",
+        back: "回到 Digital Garage",
+        boundary: "示範用虛擬商品與資料，不是真實產品，也沒有成效數字。圖為示意插畫。"
+      },
+      en: {
+        title: "Four Pitches · One product, four ways to say it — Paul's Tradecraft",
+        eyebrow: "Digital Garage · Four pitches",
+        tag: "Illustrative · virtual product · bilingual prototype",
+        h1: "One set of facts, [[four pitches]].",
+        lede: "The product facts stay the same, but a distributor, a designer, a homeowner and a project buyer each worry about something different. Marketing is not making the facts prettier; it is choosing which one to say first.",
+        sheetH: "Haze Linen Curtain · product facts",
+        sheetSub: "A virtual product with sample data. Pick a listener below to see which facts each one actually hears.",
+        factTag: "Fact",
+        facts: [
+          ["Material", "Linen-cotton blend, mostly linen"],
+          ["Colours", "Six muted colours: sand, fog, olive, clay, ink, oat"],
+          ["Weights", "Two: a sheer, and a lined one for darker rooms"],
+          ["Care", "Cold machine wash, pre-washed"],
+          ["Ordering", "200 m per colour minimum, 35-day lead time"],
+          ["Documents", "Swatches, lot numbers and a document list on request"]
+        ],
+        whoH: "First ask: what does he need to hear to keep listening?",
+        whoIntro: "Pick a listener. The same facts are re-ordered: what comes first, what counts as proof, and what you ask him to do next.",
+        usedNote: "The lit-up facts are the ones this version uses.",
+        forL: "For",
+        worryL: "He worries about",
+        demoNote: "A demo button; it sends nothing.",
+        changeH: ["Opens with", "Proof is", "The ask"],
+        auds: [
+          { name: "Distributor", sub: "經銷商", worry: "whether it sells through, whether restocking holds, whether it is easy to display", uses: [4, 1, 5],
+            h: "Six colours that sell, a [[35-day restock]], swatches included",
+            pts: ["200 m per colour minimum, 35-day lead time: you can plan the next season.", "Six muted colours that fit most store displays.", "Swatches and lot numbers on request, so displays and complaints have a record."],
+            cta: "Request the price list and swatch card",
+            ch: ["His stock risk, not how lovely the cloth is", "Terms and numbers: minimum, lead time, colour count", "Take the price list and card, not an order today"] },
+          { name: "Designer", sub: "設計師", worry: "whether the feel is right, how the colour looks in my light, whether specifying it goes wrong", uses: [0, 2, 1, 5],
+            h: "The [[drape]] of linen, in six muted colours",
+            pts: ["A linen-cotton blend, mostly linen: it hangs well and creases naturally.", "A sheer and a lined weight, to use together in one colour family.", "Swatches on request: see the colour in your own light before you specify."],
+            cta: "Request swatches",
+            ch: ["Material and hand-feel", "Samples and colour: let him touch and look", "Samples first, not a quote"] },
+          { name: "Homeowner", sub: "屋主", worry: "how it looks in my home, whether it is easy to live with, whether it is worth it", uses: [2, 3, 1],
+            h: "Let the afternoon light come in a little [[softer]]",
+            pts: ["The sheer lets light in gently; the lined one makes the night a little darker.", "Cold machine wash, so you can hang it without fuss.", "Six muted colours: pick the one that sits best by your walls and floor."],
+            cta: "See it in your home",
+            ch: ["His life: light, the room, an ordinary day", "A picture and a feeling; specs step back", "Imagine first, then pick one colour"] },
+          { name: "Project buyer", sub: "專案採購", worry: "whether batches match in colour, whether the dates can be promised, whether the documents are complete", uses: [4, 5, 2, 0],
+            h: "Same batch, same colour, [[delivery dates in the quote]]",
+            pts: ["Lot numbers can be traced: a site delivered in batches still matches.", "200 m per colour minimum, 35-day lead time, written into the quote.", "If you need a specific certificate, tell us the spec first; we confirm before we reply, and promise nothing before that."],
+            cta: "Get the quote and document list",
+            ch: ["Risk and commitment", "Lot numbers, dates, the document list", "Send the spec, get a formal quote"] }
+        ],
+        aiH: "Where AI helps, and where it stops",
+        aiBody: "AI can rewrite the same facts into four first drafts, and check whether anything is said too strongly. The limit: a person confirms the fact column. AI may not add a spec, a certificate or a number.",
+        swapH: "Now your own product: three questions first",
+        qs: ["Which kinds of buyers do you have, and what does each fear most?", "Which of your facts does each kind actually care about?", "What do you want him to do next: take a sample, take the price list, or order?"],
+        close: "The same facts answer different questions for different people. Ask what he fears, then decide which fact to say first.",
+        cta: "Talk about who your product should speak to first",
+        back: "Back to the Digital Garage",
+        boundary: "A virtual product and sample data, not a real product, with no results figures. Pictures are illustrations."
+      }
+    };
+
+    var ART = [
+      // distributor: a swatch rail and a spec sheet
+      '<svg viewBox="0 0 360 200" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="200" fill="#dde7de"/><rect x="18" y="26" width="214" height="6" rx="3" fill="#193a35"/><g stroke="#193a35" stroke-width="2.5"><rect x="26" y="34" width="28" height="92" rx="3" fill="#d8c7a5"/><rect x="62" y="34" width="28" height="92" rx="3" fill="#c9cdcb"/><rect x="98" y="34" width="28" height="92" rx="3" fill="#8e9a6b"/><rect x="134" y="34" width="28" height="92" rx="3" fill="#b5755a"/><rect x="170" y="34" width="28" height="92" rx="3" fill="#34414b"/><rect x="206" y="34" width="28" height="92" rx="3" fill="#e8ddc8"/></g><g fill="#193a35" font-family="sans-serif" font-size="9"><text x="30" y="144">sand</text><text x="68" y="144">fog</text><text x="100" y="144">olive</text><text x="140" y="144">clay</text><text x="176" y="144">ink</text><text x="212" y="144">oat</text></g><g transform="rotate(3 296 100)"><rect x="252" y="38" width="94" height="124" rx="6" fill="#fff" stroke="#193a35" stroke-width="2.5"/><rect x="262" y="50" width="54" height="7" rx="3" fill="#193a35"/><rect x="262" y="68" width="72" height="5" rx="2.5" fill="#d4dad1"/><rect x="262" y="82" width="64" height="5" rx="2.5" fill="#d4dad1"/><rect x="262" y="96" width="72" height="5" rx="2.5" fill="#d4dad1"/><rect x="262" y="118" width="40" height="22" rx="4" fill="#f2cb4f" stroke="#193a35" stroke-width="2"/><text x="268" y="133" font-family="sans-serif" font-size="9" font-weight="700" fill="#193a35">35 d</text></g><path d="M22 168 q60 14 120 2" stroke="#f08a6e" stroke-width="5" stroke-linecap="round" fill="none"/></svg>',
+      // designer: a moodboard of overlapping swatches
+      '<svg viewBox="0 0 360 200" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="200" fill="#dde7de"/><rect x="26" y="20" width="308" height="160" rx="8" fill="#f6f3ed" stroke="#193a35" stroke-width="2.5"/><g stroke="#193a35" stroke-width="2.5"><rect x="46" y="44" width="92" height="104" rx="4" fill="#e8ddc8" transform="rotate(-6 92 96)"/><rect x="110" y="50" width="88" height="100" rx="4" fill="#8e9a6b" transform="rotate(5 154 100)"/><rect x="176" y="38" width="84" height="96" rx="4" fill="#c9cdcb" transform="rotate(-3 218 86)"/><rect x="236" y="58" width="78" height="92" rx="4" fill="#b5755a" transform="rotate(7 275 104)"/></g><g stroke="#193a35" stroke-width="1.2" opacity=".35"><path d="M120 60v82M132 56v86M144 60v82M156 56v86"/></g><rect x="90" y="30" width="34" height="12" fill="#f2cb4f" opacity=".85" transform="rotate(-8 107 36)"/><rect x="250" y="146" width="34" height="12" fill="#f2cb4f" opacity=".85" transform="rotate(6 267 152)"/><path d="M52 168 q70 -22 150 -6 t110 -4" stroke="#f08a6e" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+      // homeowner: a window, curtains, a patch of light on the floor
+      '<svg viewBox="0 0 360 200" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="200" fill="#e8ddc8"/><rect y="150" width="360" height="50" fill="#d8c7a5"/><rect x="96" y="22" width="168" height="118" rx="4" fill="#f6efe0" stroke="#193a35" stroke-width="2.5"/><rect x="104" y="30" width="152" height="102" fill="#fbe9bd"/><path d="M180 30v102M104 80h152" stroke="#193a35" stroke-width="2.5"/><path d="M84 18 q-8 62 -2 128 h40 q8 -62 0 -128 z" fill="#8e9a6b" stroke="#193a35" stroke-width="2.5"/><path d="M276 18 q8 62 2 128 h-40 q-8 -62 0 -128 z" fill="#8e9a6b" stroke="#193a35" stroke-width="2.5"/><g stroke="#193a35" stroke-width="1.4" opacity=".4"><path d="M92 30v110M102 28v112M112 30v108M268 30v110M258 28v112M248 30v108"/></g><path d="M130 150 L230 150 L270 196 L150 196 z" fill="#fff3c9" opacity=".85"/><rect x="40" y="130" width="52" height="36" rx="10" fill="#b5755a" stroke="#193a35" stroke-width="2.5"/><rect x="292" y="120" width="10" height="46" fill="#34414b"/><circle cx="297" cy="112" r="16" fill="#8e9a6b" stroke="#193a35" stroke-width="2.5"/><path d="M110 176 q50 10 120 0" stroke="#f08a6e" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+      // project buyer: a document with a lot stamp and a 35 day arrow
+      '<svg viewBox="0 0 360 200" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="200" fill="#dde7de"/><g transform="rotate(-2 120 100)"><rect x="30" y="20" width="190" height="160" rx="6" fill="#fff" stroke="#193a35" stroke-width="2.5"/><rect x="44" y="34" width="86" height="8" rx="4" fill="#193a35"/><g fill="#d4dad1"><rect x="44" y="58" width="160" height="6" rx="3"/><rect x="44" y="74" width="160" height="6" rx="3"/><rect x="44" y="90" width="160" height="6" rx="3"/><rect x="44" y="106" width="120" height="6" rx="3"/></g><circle cx="168" cy="146" r="22" fill="none" stroke="#f08a6e" stroke-width="3.5"/><text x="168" y="144" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#f08a6e">LOT</text><text x="168" y="154" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#f08a6e">0724</text></g><g transform="translate(244 28)"><rect width="88" height="76" rx="6" fill="#fff" stroke="#193a35" stroke-width="2.5"/><rect width="88" height="18" rx="6" fill="#193a35"/><g fill="#d4dad1"><rect x="8" y="26" width="14" height="10" rx="2"/><rect x="28" y="26" width="14" height="10" rx="2"/><rect x="48" y="26" width="14" height="10" rx="2"/><rect x="68" y="26" width="14" height="10" rx="2"/><rect x="8" y="42" width="14" height="10" rx="2"/><rect x="28" y="42" width="14" height="10" rx="2"/><rect x="48" y="42" width="14" height="10" rx="2" fill="#f2cb4f"/><rect x="68" y="42" width="14" height="10" rx="2"/><rect x="8" y="58" width="14" height="10" rx="2"/></g></g><path d="M246 140 h74 m-10 -8 l10 8 l-10 8" stroke="#193a35" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="250" y="166" font-family="sans-serif" font-size="12" font-weight="700" fill="#193a35">35 d</text></svg>'
+    ];
+
+    var lang = "zh", aud = 0;
+    var qs = new URLSearchParams(location.search);
+    if (qs.get("lang") === "en") lang = "en";
+    var a = qs.get("for"); if (a !== null && /^[0-3]$/.test(a)) aud = Number(a);
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    var MK = ["mk-a", "mk-b", "mk-c", "mk-d"];
+    function hl(s, n) { return esc(s).replace(/\[\[(.+?)\]\]/g, function (_, t) { return '<mark class="mk ' + MK[n % MK.length] + '" style="background-color:transparent;color:inherit">' + t + "</mark>"; }); }
+
+    function renderStatic() {
+      var c = COPY[lang];
+      document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+      document.title = c.title;
+      $("eyebrow").textContent = c.eyebrow; $("tag").textContent = c.tag;
+      $("h1").innerHTML = hl(c.h1, 0); $("lede").textContent = c.lede;
+      $("sheet-h").textContent = c.sheetH; $("sheet-sub").textContent = c.sheetSub;
+      $("who-h").textContent = c.whoH; $("who-intro").textContent = c.whoIntro;
+      $("ai-h").textContent = c.aiH; $("ai-body").textContent = c.aiBody;
+      $("swap-h").textContent = c.swapH;
+      $("swap-qs").innerHTML = c.qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
+      $("close").textContent = c.close; $("cta").textContent = c.cta; $("back").textContent = c.back;
+      $("boundary").textContent = c.boundary;
+      $("tabs").innerHTML = c.auds.map(function (u, i) {
+        return '<button type="button" class="tab" role="tab" id="tab-' + i + '" data-aud="' + i + '" aria-selected="' + (i === aud) + '" aria-controls="pitch" tabindex="' + (i === aud ? 0 : -1) + '">' + esc(u.name) + "<small>" + esc(u.sub) + "</small></button>";
+      }).join("");
+      document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+      renderPitch(false);
+    }
+
+    function renderPitch(animate) {
+      var c = COPY[lang], u = c.auds[aud];
+      $("facts").innerHTML = c.facts.map(function (f, i) {
+        var pos = u.uses.indexOf(i);
+        return '<li class="fact" data-used="' + (pos >= 0) + '"><b>' + (pos >= 0 ? '<span class="no">' + (pos + 1) + "</span>" : "") + esc(f[0]) + "</b>" + esc(f[1]) + "</li>";
+      }).join("");
+      var art = ART[aud].replace('aria-label=""', 'aria-label="' + esc(u.name) + '"');
+      $("pitch").setAttribute("aria-labelledby", "tab-" + aud);
+      $("pitch").innerHTML = '<div class="art">' + art + '</div><div class="body"><p class="for">' + esc(c.forL) + " · " + esc(u.name) + " — " + esc(c.worryL) + " " + esc(u.worry) + "</p><h2>" + hl(u.h, aud + 1) + "</h2><ul>" + u.pts.map(function (p, i) { return "<li><i>" + (i + 1) + "</i><span>" + esc(p) + "</span></li>"; }).join("") + '</ul><span class="ask">' + esc(u.cta) + ' →</span><p class="demo-note">' + esc(c.demoNote) + " " + esc(c.usedNote) + "</p></div>";
+      $("changed").innerHTML = c.changeH.map(function (h, i) { return "<div class=\"change\"><dt>" + esc(h) + "</dt><dd>" + esc(u.ch[i]) + "</dd></div>"; }).join("");
+      if (animate) { var p = $("pitch"); p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
+    }
+
+    function pick(i, focus) {
+      aud = i;
+      document.querySelectorAll(".tab").forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      renderPitch(true);
+      if (focus) $("tab-" + i).focus();
+      var url = new URL(location.href); url.searchParams.set("for", String(i)); history.replaceState(null, "", url);
+    }
+
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest(".tab"); if (t) { pick(Number(t.dataset.aud), false); return; }
+      var l = e.target.closest(".lang button");
+      if (l) { lang = l.dataset.lang; renderStatic(); var url = new URL(location.href); url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!e.target.classList || !e.target.classList.contains("tab")) return;
+      var n = 4, i = Number(e.target.dataset.aud);
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); pick((i + 1) % n, true); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); pick((i + n - 1) % n, true); }
+      else if (e.key === "Home") { e.preventDefault(); pick(0, true); }
+      else if (e.key === "End") { e.preventDefault(); pick(n - 1, true); }
+    });
+    renderStatic();
+  })();
+  </script>
+</body>
+</html>

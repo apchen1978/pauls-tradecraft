@@ -33,12 +33,13 @@ try {
   await page.route(blank, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
   await page.goto(blank);
   // The sides that are rendered files, and the generation each one ships (cafe.js ROOM04_TRACK_VERSIONS):
-  //   side 0 slow tempo v3 (26 bars, small room, violin pad), side 1 and side 2 v2 (18 bars each), side 3 Bund Swing v3 (48 bars, one pass, trimmed 1.8 dB).
-  // Only the side whose sound changed is listed below; rendering a side again gives slightly different bytes, so a finished side is left out.
+  //   side 0 slow tempo v3 (26 bars, small room, violin pad), side 1 Lane in the Afternoon v3 (26 bars, bossa bass, chromatic turn),
+  //   side 2 Night on the Bund v4 (26 bars, CC0 Harmon muted trumpet, deceptive cadence), side 3 Bund Swing v4 (48 bars, CC0 Harmon muted trumpet + clarinet, trimmed 1.1 dB).
+  // Only the sides whose sound changed are listed below; rendering a side again gives slightly different bytes, so a finished side is left out.
   // To render a side again, add its job here with a new version name (a replaced file needs a new name, or the CDN keeps serving the old one).
   const jobs = [
-    // gainDb trims a side to the loudness of the others, measured in LUFS before the trim: slow tempo -23.0, lane -23.5, night -23.4, Bund Swing -21.6 (Paul 2026-11-30: align the loudness).
-    { index: 3, version: "v3", passes: 1, gainDb: -1.8 },
+    // gainDb trims a side to the loudness of the others, measured in LUFS (see loudness() below): slow tempo -23.0, Night on the Bund v4 -23.4, Bund Swing v4 -23.4 after its trim.
+    { index: 3, version: "v4", passes: 1, gainDb: -1.1 },
   ];
   for (const { index, version, passes, gainDb = 0 } of jobs) {
     const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes, gainDb }) => {

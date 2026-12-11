@@ -116,7 +116,16 @@
     @media (max-width: 520px) {
       .rows li { grid-template-columns: 1fr; gap: 4px; }
     }
+    .hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; margin: 18px 0 22px; border-radius: 8px; mix-blend-mode: multiply; }
+    @media (max-width: 560px) { .hero-art { aspect-ratio: 16 / 9; } }
   </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
+  <meta name="description" content="週一寄出報價，週四沒有回音。看看這三天的幾種讀法；示範情境，不是買家行為預測。">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/three-days-of-quiet/hero.webp">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/three-days-of-quiet/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <main class="page">
@@ -128,6 +137,7 @@
       </div>
     </div>
     <span class="synthetic" id="synthetic"></span>
+    <img class="hero-art" src="/prototype/three-days-of-quiet/hero-800.webp" srcset="/prototype/three-days-of-quiet/hero-800.webp 800w, /prototype/three-days-of-quiet/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="900" decoding="async">
     <p class="progress" id="progress" aria-live="polite"></p>
 
     <section class="stage" id="stage">
@@ -143,13 +153,13 @@
       zh: {
         title: "Three Days of Quiet · 三天沒回",
         eyebrow: "Digital Garage · 示範實驗",
-        synthetic: "示範情境 · 虛構報價與買家",
+        synthetic: "示範情境 · 範例報價與買家",
         step: function (n) { return n + " / 5"; },
         boundary: "示範情境，不是買家行為預測；每種讀法只是可能，沒有任何一種被證明。不儲存任何內容。",
         s1: {
           h: "週一寄出報價。週四，沒有回音。",
-          lede: "一份給海灣區飯店採購的報價（虛構）。你寄出後，信箱很安靜。",
-          mailHead: ["寄件：你", "收件：採購經理（虛構）"],
+          lede: "一份給海灣區飯店採購的報價（範例）。你寄出後，信箱很安靜。",
+          mailHead: ["寄件：你", "收件：採購經理（範例）"],
           mailSent: "已寄出 · 3 天前",
           mailBody: "附上報價與交期，請您參考。",
           empty: "（沒有回覆）",
@@ -216,13 +226,13 @@
       en: {
         title: "Three Days of Quiet",
         eyebrow: "Digital Garage · Demo experiment",
-        synthetic: "Demo scenario · fictional quote and buyer",
+        synthetic: "Demo scenario · example quote and buyer",
         step: function (n) { return n + " / 5"; },
         boundary: "Demo scenario, not a prediction of buyer behaviour. Each reading is a possibility; none is proven. Nothing is stored.",
         s1: {
           h: "Quote sent Monday. By Thursday, nothing.",
-          lede: "A quote to a Gulf hospitality buyer (fictional). You hit send, and the inbox goes quiet.",
-          mailHead: ["From: you", "To: Procurement Manager (fictional)"],
+          lede: "A quote to a Gulf hospitality buyer (example). You hit send, and the inbox goes quiet.",
+          mailHead: ["From: you", "To: Procurement Manager (example)"],
           mailSent: "Sent · 3 days ago",
           mailBody: "Quote and lead time attached for your review.",
           empty: "(no reply)",

@@ -1455,5 +1455,67 @@
         "sha256": "959fe7e8b35eab411983986b47da843aa23c55b502998bb315419c3e3daf5c2e"
       }
     ]
+  },
+  {
+    "id": "room01-alishan-tea-mist",
+    "source": "docs/gallery/sources/room01-alishan-tea-mist-source.png",
+    "sourceSha256": "2f7e848aba88e438af60da3510ee04743af5ce161eb061d4d8d1cbbfd4cf30d5",
+    "derivatives": [
+      {
+        "file": "room01-alishan-tea-mist.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 273566,
+        "quality": 85,
+        "sha256": "ba8ee9e04bd2a6103a50f7138e833d1285da1d14f4900291d15da842239c519d"
+      },
+      {
+        "file": "room01-alishan-tea-mist-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 92000,
+        "quality": 81,
+        "sha256": "c38a367d83eb63f1af03bb1a932e48728cbef360bd4781d4856e0f8a3f0b24e7"
+      },
+      {
+        "file": "room01-alishan-tea-mist-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 33430,
+        "quality": 78,
+        "sha256": "ecd0b55108f9bf9d573d38eee45de976eacaa23e61183c69978848957ff9cd04"
+      }
+    ]
+  },
+  {
+    "id": "room01-alishan-tea-garden",
+    "source": "docs/gallery/sources/room01-alishan-tea-garden-source.png",
+    "sourceSha256": "8e45892457db4108f215c8466b7a934226e0642cf0af4e8cb326e1e5f43d3cff",
+    "derivatives": [
+      {
+        "file": "room01-alishan-tea-garden.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 299646,
+        "quality": 85,
+        "sha256": "7c708407a4e5136a7ad503ba72e800ff153d45bd35b158d64fea45b7c05b6ff8"
+      },
+      {
+        "file": "room01-alishan-tea-garden-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 95268,
+        "quality": 81,
+        "sha256": "7d6f72b1c0dadbbc8fabb57fb01252a8c0a1929a3cb06256038eb80e5d72875b"
+      },
+      {
+        "file": "room01-alishan-tea-garden-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 32764,
+        "quality": 78,
+        "sha256": "1c7e7d11a0ea0952a4e54de9e9c78259a3ccac739a137569ff5579d53f7ea177"
+      }
+    ]
   }
 ]

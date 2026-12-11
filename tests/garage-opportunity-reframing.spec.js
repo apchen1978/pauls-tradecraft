@@ -27,8 +27,8 @@ test.afterAll(async () => {
 });
 
 const CARD = {
-  zh: { title: "機會重構：看見更多可能，少做一點承諾", boundary: "虛構公司、腳本式互動，不是市場證據。" },
-  en: { title: "Opportunity Reframing: see more, commit to less", boundary: "A fictional company and a scripted interaction, not market evidence." },
+  zh: { title: "機會重構：看見更多可能，少做一點承諾", boundary: "範例公司、腳本式互動，不是市場證據。" },
+  en: { title: "Opportunity Reframing: see more, commit to less", boundary: "An example company and a scripted interaction, not market evidence." },
 };
 
 for (const width of [390, 1440]) {

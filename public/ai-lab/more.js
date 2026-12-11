@@ -110,7 +110,7 @@ export const MORE = {
       ours: [
         "這一頁能寫 AI 這個字，是 Paul 決定、寫進網站規則之後才開始的。",
         "Codex 想在瀏覽器裡預覽自己的作品，被權限審查擋下；它沒有繞過，而是照實回報，改由 CC 在另一個環境驗收。",
-        "上線一定要 Paul 同意：他說「merge」，或明確交給某個審查者代為合併。",
+        "上線一定要 Paul 同意：他看過、說可以，或明確交給某個審查者代為合併。",
       ],
     },
     c11: {
@@ -150,7 +150,7 @@ export const MORE = {
         agent: ["Agent", "會自己拆步驟、用工具、檢查結果的 AI（第 02 章）。", "讀信、查資料、找缺口、草擬，最後停下來問人。"],
         tools: ["工具使用", "agent 讀檔、跑程式、開網頁的能力（第 06 章）。", "開瀏覽器，量每盞燈有沒有站穩。和 skill 是不同職責層，不是誰取代誰；見 skill 小卡。"],
         mcp: ["MCP", "讓工具用同一種方式接上 agent 的共通規格，像萬用插座（第 06 章）。", "瀏覽器、文件、桌面操作，用同一種方式接上。和 skill 是不同職責層，不是誰取代誰；見 skill 小卡。"],
-        skill: ["Skill", "把某件事該怎麼做，連同說明、步驟和必要時的腳本，整理成可重複用的做法包；agent 需要時才讀取。", "用固定步驟整理一封虛構詢價。"],
+        skill: ["Skill", "把某件事該怎麼做，連同說明、步驟和必要時的腳本，整理成可重複用的做法包；agent 需要時才讀取。", "用固定步驟整理一封範例詢價。"],
         harness: ["Harness（工作環境）", "包住 agent 的那一層：能用哪些工具、哪些事要先問人。", "能改程式，但不能自己上線。"],
         hitl: ["Human in the loop", "關鍵的決定點留給人（第 03、09 章）。", "報價的價格和交期，要負責人點頭才寄出。"],
         eval: ["驗證／評估", "檢查 AI 做得對不對的方法（第 07 章）。", "自動掃過每一句，不能有數字和禁用字。"],
@@ -234,7 +234,7 @@ export const MORE = {
       ours: [
         "This page may say \"AI\" only because Paul decided so and it was written into the site rules.",
         "Codex tried to preview its own work in a browser and a permission check stopped it; it didn't work around it, it reported it, and CC verified it in another environment.",
-        "Nothing goes live without Paul's approval: he says \"merge\", or explicitly lets a named reviewer merge for him.",
+        "Nothing goes live without Paul's approval: he has looked and said yes, or explicitly lets a named reviewer merge for him.",
       ],
     },
     c11: {
@@ -274,7 +274,7 @@ export const MORE = {
         agent: ["Agent", "An AI that plans steps, uses tools and checks results (chapter 02).", "Read, look up, find gaps, draft, then stop and ask."],
         tools: ["Tool use", "An agent's ability to read files, run code, open web pages (chapter 06).", "Open a browser and check that each lamp stands on something. A different responsibility layer from skills, not a replacement; see the skill card."],
         mcp: ["MCP", "A shared standard for plugging tools into agents, like a universal socket (chapter 06).", "Browser, documents, desktop control, all connected the same way. A different responsibility layer from skills, not a replacement; see the skill card."],
-        skill: ["Skill", "A reusable package for how to do a task, with instructions, steps and, when needed, scripts; an agent reads it when useful.", "A repeatable process for organising a fictional enquiry."],
+        skill: ["Skill", "A reusable package for how to do a task, with instructions, steps and, when needed, scripts; an agent reads it when useful.", "A repeatable process for organising an example enquiry."],
         harness: ["Harness", "The layer around an agent: which tools it may use, what it must ask first.", "It may change code, but may not put it live."],
         hitl: ["Human in the loop", "Key decision points stay with a person (chapters 03 and 09).", "A quote's price and lead time go out only once the person in charge agrees."],
         eval: ["Evaluation / verification", "Ways of checking whether AI got it right (chapter 07).", "Scan every line automatically: no digits, no banned words."],

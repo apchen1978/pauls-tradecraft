@@ -689,6 +689,11 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
   expect(b.pillow.min[1]).toBeGreaterThan(b.mattress.max[1] - .03); expect(b.pillow.max[1]).toBeLessThan(b.mattress.max[1] + .2);
   expect(b.pillow.max[2]).toBeLessThan(b.duvet.min[2] + .32); // the pillow is at the head end; Codex's duvet turns back 25 cm at the head, so its fold begins under the pillow's front edge (the pillow crown is above the fold)
   expect(b.cushion).toBeNull(); // the grey cushion on the pillow was taken out
+  expect(b.pillow2, "the second sleeping pillow is present").toBeTruthy();
+  expect(b.pillow2.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  expect(b.accent, "a smaller accent pillow sits in front of the sleeping pair").toBeTruthy();
+  expect(b.accent.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  expect(b.accent.max[1]).toBeLessThan(b.pillow.max[1] + .05); // shorter than the sleeping pillows
   expect(b.throw.min[1]).toBeGreaterThan(b.frame.max[1] + .02); // the throw hangs over the mattress edge but stays clear above the frame
   expect(b.throw.max[1]).toBeLessThan(b.duvet.max[1] + .06); // it lies on the duvet, not a slab above it
   expect(b.throw.min[0]).toBeGreaterThan(b.mattress.min[0] - .12); expect(b.throw.max[0]).toBeLessThan(b.mattress.max[0] + .12); // hangs at the sides
@@ -942,9 +947,12 @@ test("the page switches between Chinese and English", async ({ page }) => {
   await expect(page).toHaveTitle(/ROOMVERSE 3D｜空間幻境/);
   await expect(page.locator("#roomNo")).toHaveText("Room 02 · Brooklyn Studio");
   await expect(page.locator("#title")).toHaveText("Room 02｜Brooklyn Studio");
+  await expect(page.locator("#size")).toHaveCount(0);
   await page.locator("#lang").click();
   await expect(page.locator("#roomNo")).toHaveText("Room 02 · Brooklyn Studio");
   await expect(page.locator("#title")).toHaveText("Room 02 · Brooklyn Studio");
+  await expect(page).toHaveTitle("ROOMVERSE 3D · Room 02 Brooklyn Studio");
+  await expect(page.locator("#lead")).toContainText("Switch between six moods");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
@@ -1145,7 +1153,7 @@ test("Room 02 the record player by the window plays side A on a real piano when 
   await expect(page.locator("#propStory")).toContainText("防火梯的雨");
   await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).notes, { timeout: 15000, message: "side B plays notes" }).toBeGreaterThan(12);
   await page.waitForTimeout(1500);
-  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [0, "布魯克林窗台"]]) { // the third, fourth and fifth taps: the next piece each time, and after the last one it comes round to the first
+  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [4, "早安咖啡"], [5, "金色潮汐"], [0, "布魯克林窗台"]]) { // taps round the six pieces and back to the first
     await page.mouse.click(spot.x, spot.y);
     await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "every tap goes to the next piece" }).toBe(side);
     expect((await page.evaluate(() => window.__bedroom.recordState())).title).toBe(title);
@@ -1216,7 +1224,7 @@ test("Room 02 late-night game: the record starts with the 夜戰 EDM loop in the
   await expect(page.locator("#propStory")).toContainText("夜戰");
   await page.waitForTimeout(1500);
   await page.mouse.click(spot.x, spot.y);
-  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, the Brooklyn side A" }).toBe(0);
+  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, Morning Pour" }).toBe(4);
   await page.evaluate(() => window.__bedroom.stopRecord());
   expect(errors).toEqual([]);
 });

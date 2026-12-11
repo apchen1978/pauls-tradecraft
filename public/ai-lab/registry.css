@@ -35,9 +35,9 @@
 .registry-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 @media (max-width: 700px) {
-  .registry-board { padding: 16px 12px; }
+  .registry-board { position: relative; padding: 16px 12px; }
   .registry-table, .registry-table tbody { display: block; width: 100%; }
-  .registry-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .registry-table thead { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
   .registry-item { display: grid; gap: 0; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.02); }
   .registry-item td { display: grid; grid-template-columns: minmax(5.6em, .72fr) minmax(0, 1.4fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
   .registry-item td:first-child { display: block; padding: 8px 0 10px; }

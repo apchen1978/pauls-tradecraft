@@ -47,7 +47,7 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`${PAGE}?lang=${lang}`);
       const x = COPY[lang];
       await expect(page.locator("#rulebench-title")).toHaveText(x.title);
-      await expect(page.locator("#rulebench-demo")).toContainText(lang === "zh" ? "示範／虛構情境" : "Illustration / fictional scenario");
+      await expect(page.locator("#rulebench-demo")).toContainText(lang === "zh" ? "示範／範例情境" : "Illustration / example scenario");
       await expect(page.locator("#rail [data-target='c16']")).toHaveCount(1);
       await expect(page.locator("#rail .rail-dot")).toHaveCount(NAV_CHAPTERS.length);
       await expect(page.locator("#rail [data-target='c16']").evaluate((node) => node.previousElementSibling?.dataset.target)).resolves.toBe("c15");

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="同一份數字，兩種讀法：曝光漲了 4 倍，就是往前走嗎？One set of numbers, two readings: reach is up fourfold, but are you moving forward? A virtual launch, a bilingual demo." />
+  <title>Read the Numbers · 同一份數字，兩種讀法 — Paul's Tradecraft</title>
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #62716a; --line: #d4dad1; --pine: #142c29; --brass: #8a6a2b; --pop: #f08a6e; --surface: #ffffff; --soft: #dde7de; --gold: #f2cb4f; --mint: #a9d9bb; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    button, a, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+    .page { width: min(100% - 40px, 820px); margin: 0 auto; padding: 36px 0 72px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .lang { display: flex; gap: 6px; }
+    .lang button { min-width: 44px; min-height: 36px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--paper); }
+    .tag { display: inline-block; margin-top: 22px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+    h1, h2, h3 { margin: 0; font-family: "Noto Serif TC", "PMingLiU", Georgia, serif; font-weight: 600; letter-spacing: -.03em; line-height: 1.22; }
+    h1 { margin-top: 18px; font-size: clamp(34px, 6.4vw, 54px); }
+    h2 { font-size: clamp(24px, 4.2vw, 32px); }
+    h3 { font-size: 20px; }
+    .lede { margin: 18px 0 0; max-width: 36em; color: var(--muted); font-size: 17px; }
+    /* hand-marker strokes, the same family as the Digital Garage cards */
+    .mk { padding: 0 .14em; margin: 0 -.07em; border-radius: .28em .1em .34em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: inherit; background-color: transparent; }
+    .mk-a { background-image: linear-gradient(176deg, transparent 54%, var(--pop) 54%, var(--pop) 90%, transparent 90%); }
+    .mk-c { background-image: linear-gradient(178deg, transparent 58%, var(--gold) 58%, var(--gold) 94%, transparent 94%); }
+    .mk-d { background-image: linear-gradient(181deg, transparent 56%, var(--mint) 56%, var(--mint) 92%, transparent 92%); }
+
+    section { margin-top: 56px; }
+    section > p.intro { margin: 10px 0 0; color: var(--muted); max-width: 38em; }
+    .card { margin-top: 20px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 18px; padding: 20px; box-shadow: 5px 5px 0 var(--ink); }
+
+    /* the week slider and the funnel */
+    .weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .week { min-height: 52px; padding: 8px 10px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; line-height: 1.25; }
+    .week small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .week:hover { transform: translateY(-2px) rotate(-.6deg); box-shadow: 5px 6px 0 var(--ink); }
+    .week[aria-pressed="true"] { background: var(--ink); color: var(--paper); transform: rotate(-.8deg); box-shadow: 5px 5px 0 var(--pop); }
+    .week[aria-pressed="true"] small { color: #cfd9d2; }
+    .stage { display: grid; grid-template-columns: 150px 1fr 150px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .stage:last-child { border-bottom: 0; }
+    .stage .name b { display: block; font-size: 15px; }
+    .stage .name span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+    .bar { position: relative; height: 26px; background: #eef0ea; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+    .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--mint); border-right: 2px solid var(--ink); transition: width .45s ease; }
+    .bar i.up { background: var(--pop); }
+    .bar i.flat { background: var(--gold); }
+    .bar .mark { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--ink); opacity: .55; }
+    .val { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+    .val b { display: block; font-size: 16px; }
+    .val span { color: var(--muted); font-size: 12.5px; }
+    .cost { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
+    .cost b { font-family: "Noto Serif TC", Georgia, serif; font-size: 26px; font-variant-numeric: tabular-nums; }
+    .cost small { color: var(--muted); font-size: 13px; }
+    .legend { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+    @media (max-width: 600px) { .stage { grid-template-columns: 1fr; gap: 6px; } .val { text-align: left; } }
+
+    /* two readings */
+    .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    @media (max-width: 700px) { .readings { grid-template-columns: 1fr; } }
+    .reading { background: var(--surface); border: 2.5px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 5px 5px 0 var(--ink); }
+    .reading.b { background: var(--soft); }
+    .reading .who { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+    .reading h3 { margin-top: 6px; }
+    .reading p.say { margin: 12px 0 0; font-size: 16.5px; }
+    .reading p.do { margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed var(--line); font-weight: 700; }
+
+    .habits { margin-top: 22px; display: grid; gap: 12px; }
+    .habit { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 16px; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; }
+    .habit i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-style: normal; font-weight: 700; font-size: 13px; }
+    .habit b { display: block; }
+    .habit span { color: var(--muted); font-size: 15px; }
+    .rule, .swap-box { margin-top: 22px; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 18px; padding: 18px 20px; box-shadow: 5px 5px 0 var(--ink); }
+    .rule p { margin: 8px 0 0; }
+    .qs { margin: 12px 0 0; padding-left: 22px; }
+    .qs li { margin-top: 8px; }
+    .close { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--ink); font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(22px, 3.8vw, 30px); line-height: 1.35; letter-spacing: -.02em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 22px; border-radius: 999px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 700; border: 2.5px solid var(--ink); }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    .boundary { margin: 26px 0 0; color: var(--muted); font-size: 12.5px; border-top: 2px dashed var(--line); padding-top: 12px; }
+    @media (prefers-reduced-motion: reduce) { .bar i, .week { transition: none; } }
+  </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/read-the-numbers/">
+  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/read-the-numbers/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/read-the-numbers/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/read-the-numbers/">
+  <script src="/seo-lang.js?v=1" defer></script>
+</head>
+<body>
+  <main class="page" id="top">
+    <div class="top">
+      <p class="eyebrow" id="eyebrow"></p>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <span class="tag" id="tag"></span>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+
+    <section aria-labelledby="dash-h">
+      <h2 id="dash-h"></h2>
+      <p class="intro" id="dash-intro"></p>
+      <div class="weeks" id="weeks" role="group" aria-labelledby="dash-h"></div>
+      <div class="card" id="funnel" aria-live="polite"></div>
+      <p class="legend" id="legend"></p>
+    </section>
+
+    <section aria-labelledby="read-h">
+      <h2 id="read-h"></h2>
+      <p class="intro" id="read-intro"></p>
+      <div class="readings" id="readings" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="habit-h">
+      <h2 id="habit-h"></h2>
+      <div class="habits" id="habits"></div>
+      <div class="rule">
+        <h3 id="ai-h"></h3>
+        <p id="ai-body"></p>
+      </div>
+      <div class="swap-box">
+        <h3 id="swap-h"></h3>
+        <ol class="qs" id="swap-qs"></ol>
+      </div>
+    </section>
+
+    <p class="close" id="close"></p>
+    <div class="actions">
+      <a class="btn" id="cta" href="https://paulstradecraft.com/#contact"></a>
+      <a class="btn ghost" id="back" href="https://paulstradecraft.com/#garage"></a>
+    </div>
+    <p class="boundary" id="boundary"></p>
+  </main>
+
+  <script>
+  (function () {
+    // Sample data for a virtual launch (the Haze Linen Curtain of the Four Pitches page): four weeks, one paid campaign.
+    var WEEKS = [
+      { imp: 12000, clk: 360, smp: 9, quo: 4, ord: 1, spend: 300 },
+      { imp: 18000, clk: 520, smp: 11, quo: 5, ord: 1, spend: 450 },
+      { imp: 31000, clk: 900, smp: 12, quo: 4, ord: 1, spend: 700 },
+      { imp: 48000, clk: 1300, smp: 10, quo: 3, ord: 0, spend: 1100 }
+    ];
+    var KEYS = ["imp", "clk", "smp", "quo", "ord"];
+    var COPY = {
+      zh: {
+        title: "Read the Numbers · 同一份數字，兩種讀法 — Paul's Tradecraft",
+        eyebrow: "Digital Garage · 讀數字",
+        tag: "示意情境 · 虛擬數據 · 雙語原型",
+        h1: "曝光漲了 4 倍，[[就是往前走嗎]]？",
+        lede: "同一份數字，可以讀出完全相反的結論。差別不在數學，在你問了什麼：這個數字，改變了我的哪個決定？",
+        dashH: "一場虛擬上市：四週的數字",
+        dashIntro: "一款虛擬窗簾，打了四週的廣告。點選週次，看每一段相對第 1 週變了多少（虛線是第 1 週的水準）。",
+        weekL: "第 {n} 週", spendL: "廣告花費", weekSub: "累積到這週",
+        stages: [
+          ["曝光", "多少人看到", "它改變：要不要換版位"],
+          ["點擊", "多少人想看更多", "它改變：文案與圖要不要換"],
+          ["索樣", "多少人願意開口要樣品", "它改變：樣品政策與價格"],
+          ["報價", "多少人進到談條件", "它改變：報價怎麼給"],
+          ["訂單", "多少人真的下單", "它改變：要不要加碼"]
+        ],
+        legendUp: "紅：漲得比第 1 週多", legendFlat: "黃：差不多", legendDown: "綠：沒有跟上或下降",
+        costL: "每份索樣的廣告成本", costSub: "廣告花費 ÷ 索樣數",
+        legend: "條的長度是相對第 1 週的比例，不是絕對數字。數字為虛擬示範資料。",
+        readH: "同一週，兩種讀法",
+        readIntro: "選到的這一週，兩個人看同一張表，得到不同的結論。",
+        readA: { who: "讀法 A", h: "看最大的那個數字" },
+        readB: { who: "讀法 B", h: "沿著鏈子，看哪一段斷了" },
+        start: "這是起點，還沒有可以比的東西。先把鏈子上每一段的數字記下來，下一週再比。",
+        a: "曝光是第 1 週的 {imp} 倍，點擊也是 {clk} 倍。最大的數字在往上，看起來很順。",
+        aDo: "結論：成長很快，加碼。",
+        b: "曝光 {imp} 倍，索樣是第 1 週的 {smp}%，訂單是 {ord}%。每份索樣的廣告成本，從 {c1} 變成 {cw}。",
+        bDo: "結論：先別加碼。去看斷在哪一段：是來的人不對，還是樣品與報價出了問題。",
+        bWatch: "曝光 {imp} 倍，索樣是第 1 週的 {smp}%，訂單是 {ord}%。每份索樣的成本從 {c1} 變成 {cw}：還沒壞，但效率開始往下掉。",
+        bWatchDo: "結論：先不加碼，再看一週，並確認來的人是不是對的人。",
+        habitH: "三個讀數字的習慣",
+        habits: [
+          ["沿著鏈子看，不看單一個數字", "曝光、點擊、索樣、報價、訂單是一條鏈。前面漲、後面沒跟上，問題就在中間。"],
+          ["看比率與成本，不看總量", "總量只會漲。每份索樣花多少、每一百次點擊有幾個索樣，才看得出效率。"],
+          ["先問：它會改變我的哪個決定？", "一個數字如果漲跌都不會改變任何決定，它就只是裝飾。"]
+        ],
+        aiH: "AI 能幫上哪裡，邊界在哪裡",
+        aiBody: "AI 可以把數字整理成表、算出比率、寫成一段話。邊界：怎麼讀、要不要加碼，由人決定；AI 的每一個算式都要攤開讓人檢查；兩週的數字也說不出「為什麼」，不能當作因果。",
+        swapH: "換成你的數字，先回答三題",
+        qs: ["你的「鏈子」有哪幾段？從看到你，到付錢給你。", "哪一段最容易斷？斷了，你會做什麼不同的決定？", "你現在最常看的那個數字，漲了跌了，會改變你的哪個決定？"],
+        close: "一個數字漲了，不代表你往前走了。先問它離付錢有多遠。",
+        cta: "聊聊你的數字，該怎麼讀",
+        back: "回到 Digital Garage",
+        boundary: "示範用虛擬商品與數據，不是真實成效，也不代表任何行業的水準。"
+      },
+      en: {
+        title: "Read the Numbers · One set of numbers, two readings — Paul's Tradecraft",
+        eyebrow: "Digital Garage · Read the numbers",
+        tag: "Illustrative · virtual data · bilingual prototype",
+        h1: "Reach is up fourfold. [[Are you moving forward]]?",
+        lede: "One set of numbers can support opposite conclusions. The difference is not the maths; it is the question you asked: which of my decisions does this number change?",
+        dashH: "A virtual launch: four weeks of numbers",
+        dashIntro: "A virtual curtain, four weeks of ads. Pick a week to see how each stage moved against week 1 (the dashed line is the week 1 level).",
+        weekL: "Week {n}", spendL: "Ad spend", weekSub: "so far",
+        stages: [
+          ["Impressions", "how many saw it", "Changes: whether to switch placements"],
+          ["Clicks", "how many wanted more", "Changes: whether to change copy and picture"],
+          ["Sample requests", "how many asked for a sample", "Changes: sample policy and price"],
+          ["Quotes", "how many got to terms", "Changes: how the quote is given"],
+          ["Orders", "how many really ordered", "Changes: whether to put in more"]
+        ],
+        legendUp: "Red: up more than week 1", legendFlat: "Yellow: about the same", legendDown: "Green: not keeping up, or down",
+        costL: "Ad cost per sample request", costSub: "ad spend ÷ sample requests",
+        legend: "The bars are a proportion of week 1, not absolute numbers. The numbers are virtual sample data.",
+        readH: "The same week, two readings",
+        readIntro: "For the week you picked, two people look at the same table and reach different conclusions.",
+        readA: { who: "Reading A", h: "Look at the biggest number" },
+        readB: { who: "Reading B", h: "Follow the chain: which link broke?" },
+        start: "This is the starting point; there is nothing to compare yet. Note every link of the chain, and compare next week.",
+        a: "Impressions are {imp} times week 1, and clicks {clk} times. The biggest numbers are rising; it all looks smooth.",
+        aDo: "Verdict: growing fast, put in more.",
+        b: "Impressions {imp} times; sample requests are {smp}% of week 1 and orders {ord}%. The ad cost per sample request went from {c1} to {cw}.",
+        bDo: "Verdict: do not scale yet. First find which link broke: the wrong people arriving, or a problem with samples and quotes.",
+        bWatch: "Impressions {imp} times; sample requests are {smp}% of week 1 and orders {ord}%. Cost per sample request went from {c1} to {cw}: not broken yet, but efficiency is starting to slip.",
+        bWatchDo: "Verdict: do not put in more yet; watch one more week and check that the right people are arriving.",
+        habitH: "Three habits for reading numbers",
+        habits: [
+          ["Follow the chain, not one number", "Impressions, clicks, sample requests, quotes, orders form a chain. If the front rises and the back does not follow, the problem is in the middle."],
+          ["Read ratios and cost, not totals", "Totals only rise. Cost per sample request, or sample requests per hundred clicks, show efficiency."],
+          ["First ask: which decision does it change?", "If a number rising or falling changes no decision, it is decoration."]
+        ],
+        aiH: "Where AI helps, and where it stops",
+        aiBody: "AI can put the numbers in a table, work out the ratios and write a paragraph. The limit: a person decides how to read it and whether to put in more; every AI calculation must be laid out to be checked; and two weeks of numbers cannot say why, so they are not proof of a cause.",
+        swapH: "Now your own numbers: three questions first",
+        qs: ["What are the links of your own chain, from seeing you to paying you?", "Which link breaks most easily, and what would you do differently if it did?", "The number you watch most: if it rises or falls, which decision does it change?"],
+        close: "A number going up does not mean you moved forward. First ask how far it is from being paid.",
+        cta: "Talk about how to read your numbers",
+        back: "Back to the Digital Garage",
+        boundary: "A virtual product and sample data, not real results, and not a benchmark for any industry."
+      }
+    };
+
+    var lang = "zh", week = 3;
+    var qs = new URLSearchParams(location.search);
+    if (qs.get("lang") === "en") lang = "en";
+    var w = qs.get("week"); if (w !== null && /^[1-4]$/.test(w)) week = Number(w) - 1;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    var MK = ["mk-a", "mk-c", "mk-d"];
+    function hl(s, n) { return esc(s).replace(/\[\[(.+?)\]\]/g, function (_, t) { return '<mark class="mk ' + MK[n % MK.length] + '">' + t + "</mark>"; }); }
+    function fmt(n) { return Number(n).toLocaleString(lang === "en" ? "en-US" : "zh-Hant-TW"); }
+    function times(n) { var r = Math.round(n * 10) / 10; return (r % 1 === 0 ? r.toFixed(0) : r.toFixed(1)); }
+    function money(n) { return "$" + (Math.round(n * 10) / 10).toFixed(0); }
+    function fill(t, v) { return t.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
+    function costOf(i) { var d = WEEKS[i]; return d.spend / d.smp; }
+
+    function renderStatic() {
+      var c = COPY[lang];
+      document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+      document.title = c.title;
+      $("eyebrow").textContent = c.eyebrow; $("tag").textContent = c.tag;
+      $("h1").innerHTML = hl(c.h1, 0); $("lede").textContent = c.lede;
+      $("dash-h").textContent = c.dashH; $("dash-intro").textContent = c.dashIntro;
+      $("legend").textContent = c.legendUp + " · " + c.legendFlat + " · " + c.legendDown + ". " + c.legend;
+      $("read-h").textContent = c.readH; $("read-intro").textContent = c.readIntro;
+      $("habit-h").textContent = c.habitH;
+      $("habits").innerHTML = c.habits.map(function (h, i) { return '<div class="habit"><i>' + (i + 1) + "</i><div><b>" + esc(h[0]) + "</b><span>" + esc(h[1]) + "</span></div></div>"; }).join("");
+      $("ai-h").textContent = c.aiH; $("ai-body").textContent = c.aiBody;
+      $("swap-h").textContent = c.swapH;
+      $("swap-qs").innerHTML = c.qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
+      $("close").textContent = c.close; $("cta").textContent = c.cta; $("back").textContent = c.back; $("boundary").textContent = c.boundary;
+      $("weeks").innerHTML = WEEKS.map(function (d, i) {
+        return '<button type="button" class="week" data-week="' + i + '" aria-pressed="' + (i === week) + '">' + esc(fill(c.weekL, { n: i + 1 })) + "<small>" + esc(c.spendL) + " " + money(d.spend) + "</small></button>";
+      }).join("");
+      document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+      renderWeek(false);
+    }
+
+    function renderWeek(animate) {
+      var c = COPY[lang], d = WEEKS[week], base = WEEKS[0];
+      var maxIdx = 4.6; // the bar is full at 4.6 times week 1
+      $("funnel").innerHTML = KEYS.map(function (k, i) {
+        var idx = base[k] ? d[k] / base[k] : 0;
+        var cls = idx >= 1.25 ? "up" : idx >= 0.8 ? "flat" : "";
+        var pct = Math.min(100, (idx / maxIdx) * 100), mark = (1 / maxIdx) * 100;
+        return '<div class="stage"><div class="name"><b>' + esc(c.stages[i][0]) + "</b><span>" + esc(c.stages[i][1]) + "<br>" + esc(c.stages[i][2]) + '</span></div><div class="bar" role="img" aria-label="' + esc(c.stages[i][0]) + " " + times(idx) + '×"><i class="' + cls + '" data-w="' + pct.toFixed(1) + '" style="width:' + (animate ? "0" : pct.toFixed(1)) + '%"></i><span class="mark" style="left:' + mark.toFixed(1) + '%"></span></div><div class="val"><b>' + fmt(d[k]) + "</b><span>" + times(idx) + "× " + (lang === "en" ? "of week 1" : "第 1 週") + "</span></div></div>";
+      }).join("") + '<div class="cost"><b>' + money(costOf(week)) + "</b><small>" + esc(c.costL) + " · " + esc(c.costSub) + " · " + money(costOf(0)) + " → " + money(costOf(week)) + "</small></div>";
+      if (animate) requestAnimationFrame(function () { requestAnimationFrame(function () { document.querySelectorAll("#funnel .bar i").forEach(function (el) { el.style.width = el.dataset.w + "%"; }); }); });
+      var r = $("readings");
+      if (week === 0) {
+        r.innerHTML = '<div class="reading b" style="grid-column:1/-1"><p class="who">' + esc(c.readB.who) + "</p><p class=\"say\">" + esc(c.start) + "</p></div>";
+      } else {
+        var watching = costOf(week) / costOf(0) < 1.3; // a mild slip is something to watch, a large one is a reason to stop
+        var v = { imp: times(d.imp / base.imp), clk: times(d.clk / base.clk), smp: Math.round(d.smp / base.smp * 100), ord: Math.round(d.ord / base.ord * 100), c1: money(costOf(0)), cw: money(costOf(week)) };
+        r.innerHTML =
+          '<div class="reading a"><p class="who">' + esc(c.readA.who) + "</p><h3>" + esc(c.readA.h) + '</h3><p class="say">' + esc(fill(c.a, v)) + '</p><p class="do">' + esc(c.aDo) + "</p></div>" +
+          '<div class="reading b"><p class="who">' + esc(c.readB.who) + "</p><h3>" + esc(c.readB.h) + '</h3><p class="say">' + esc(fill(watching ? c.bWatch : c.b, v)) + '</p><p class="do">' + esc(watching ? c.bWatchDo : c.bDo) + "</p></div>";
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".week");
+      if (b) {
+        week = Number(b.dataset.week);
+        document.querySelectorAll(".week").forEach(function (x, i) { x.setAttribute("aria-pressed", String(i === week)); });
+        renderWeek(true);
+        var url = new URL(location.href); url.searchParams.set("week", String(week + 1)); history.replaceState(null, "", url);
+        return;
+      }
+      var l = e.target.closest(".lang button");
+      if (l) { lang = l.dataset.lang; renderStatic(); var u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u); }
+    });
+    renderStatic();
+  })();
+  </script>
+</body>
+</html>

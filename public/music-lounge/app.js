@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=game2";
+import { COPY, TRACKS } from "./tracks.js?v=golden1";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COPY[lang];
@@ -24,6 +24,11 @@ for (const [id, key] of Object.entries({
 $("home").href = `/?lang=${lang}`;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("gallery-link").href = `/gallery/?lang=${lang}`;
+const worksLink = $("works-link");
+if (worksLink) {
+  worksLink.href = `/?lang=${lang}#works`;
+  worksLink.textContent = lang === "en" ? "See Paul’s international business works" : "看 Paul 的國際業務判斷作品";
+}
 document.querySelectorAll(".languages a").forEach((link) => {
   if (link.getAttribute("lang") === document.documentElement.lang) link.setAttribute("aria-current", "page");
   else link.removeAttribute("aria-current");
@@ -36,8 +41,8 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "morning", ids: ["window-afternoon"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill"] },
+  { id: "morning", ids: ["window-afternoon", "morning-pour"] },
+  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz", "golden-tide"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
@@ -192,9 +197,24 @@ async function makePlayer(track) {
     if (track.id === "brooklyn-windowsill") player.setLead?.(brooklynLead); // the voice chosen on the card
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
+  if (track.engine === "morning") {
+    const { createMorningMusic } = await import("/prototype/roomverse-3d/morning-score.js?v=auto");
+    const player = createMorningMusic();
+    return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
+  }
   if (track.engine === "game") {
     const { createGameMusic } = await import("/prototype/roomverse-3d/bedroom/game-score.js?v=auto");
     const player = createGameMusic();
+    return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
+  }
+  if (track.engine === "waltz") {
+    const { createSundayWaltz } = await import("/music-lounge/sunday-waltz.js?v=1");
+    const player = createSundayWaltz();
+    return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
+  }
+  if (track.engine === "golden") {
+    const { createGoldenTideMusic } = await import("/prototype/roomverse-3d/golden-tide-score.js?v=auto");
+    const player = createGoldenTideMusic();
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   const { createBayRecord } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto");
@@ -417,6 +437,7 @@ function makeTrackCard(track) {
     tag.append(link);
     roomTags.append(tag);
   }
+  if (!roomTags.children.length && track.loungeOnly) { const only = document.createElement("li"); only.textContent = copy.loungeOnly; roomTags.append(only); }
   roomBlock.append(roomLabel, roomTags);
 
   const notes = document.createElement("details");

@@ -221,26 +221,29 @@ figcaption  {
   position:absolute;
   inset:0;
   z-index:-1;
-  background:#e4e9db;
-  clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)
+  background:url(./tier-1-800.webp) center/100% 100% no-repeat;
+  background-image:image-set(url(./tier-1-800.webp) 1x,url(./tier-1.webp) 2x)
 }
 .tier:nth-child(2)  {
   width:91%
 }
 .tier:nth-child(2)::before  {
-  background:#d4deca
+  background:url(./tier-2-800.webp) center/100% 100% no-repeat;
+  background-image:image-set(url(./tier-2-800.webp) 1x,url(./tier-2.webp) 2x)
 }
 .tier:nth-child(3)  {
   width:82%
 }
 .tier:nth-child(3)::before  {
-  background:#c3d1b8
+  background:url(./tier-3-800.webp) center/100% 100% no-repeat;
+  background-image:image-set(url(./tier-3-800.webp) 1x,url(./tier-3.webp) 2x)
 }
 .tier:nth-child(4)  {
   width:73%
 }
 .tier:nth-child(4)::before  {
-  background:#b1c4a3
+  background:url(./tier-4-800.webp) center/100% 100% no-repeat;
+  background-image:image-set(url(./tier-4-800.webp) 1x,url(./tier-4.webp) 2x)
 }
 .tier strong  {
   font-size:17px;
@@ -253,10 +256,12 @@ figcaption  {
   transform:translateX(-6px)
 }
 .tier[aria-pressed=true]::before  {
-  background:var(--ink)
+  filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) saturate(1.25) brightness(.93)
 }
-.tier[aria-pressed=true]  {
-  color:var(--white)
+.tier[aria-pressed=true] strong  {
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:4px
 }
 .diagram-note  {
   font-size:14px;

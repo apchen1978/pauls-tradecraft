@@ -93,7 +93,7 @@ export default function TradeDecisionWorkflow() {
       <div className="mt-4 border-l-2 border-amber/70 bg-amber/[0.06] px-3 py-3">
         <p className="text-xs font-semibold text-amber">{copy.scenarioTitle}</p>
         <p className="mt-1 text-sm leading-relaxed text-ink"><NoBreakNumbers text={copy.scenarioBody} /></p>
-        <a href={storyHref} className="mt-2 inline-flex text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber">
+        <a href={storyHref} className="link-pill mt-2 inline-flex text-sm font-semibold text-forest hover:text-amber">
           {copy.storyLink}
         </a>
       </div>
@@ -165,6 +165,7 @@ export default function TradeDecisionWorkflow() {
         aria-labelledby={`trade-stage-${selected.id}`}
         className="mt-4 min-w-0 rounded-card border border-line bg-card px-3 py-4 md:px-4"
       >
+        <div key={selected.id} className="causal-panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-moss">{String(selected.order).padStart(2, "0")}</p>
@@ -302,6 +303,7 @@ export default function TradeDecisionWorkflow() {
           >
             {copy.resetAction}
           </button>
+        </div>
         </div>
       </div>
     </section>

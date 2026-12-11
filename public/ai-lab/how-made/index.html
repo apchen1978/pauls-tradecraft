@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>這是怎麼做出來的：一個人與幾個 AI · AI Lab</title>
-  <meta name="description" content="ROOMVERSE 的三間房怎麼做出來：誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。">
+  <meta name="description" content="ROOMVERSE 的四間房怎麼做出來：誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。">
   <link rel="canonical" href="https://paulstradecraft.com/ai-lab/how-made/">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../guide/styles.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
+  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/ai-lab/how-made/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/ai-lab/how-made/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/ai-lab/how-made/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#guide-main" id="skip-link">跳至內容</a>
@@ -27,16 +32,17 @@
       <header class="guide-heading">
         <p class="guide-kicker">AI LAB · 製作記錄</p>
         <h1><span class="no-break">這是怎麼做出來的</span>：<span class="no-break">一個人與幾個 AI</span></h1>
-        <p class="guide-dek">ROOMVERSE 的三間房，是我（Paul）和幾個 AI 一起做出來的。這一頁不是要展示 AI 有多會畫，而是把過程攤開：誰決定什麼、誰負責什麼、哪裡出過差錯，以及怎麼修回來。</p>
+        <p class="guide-dek">ROOMVERSE 的四間房，是我（Paul）和幾個 AI 一起做出來的。這一頁不是要展示 AI 有多會畫，而是把過程攤開：誰決定什麼、誰負責什麼、哪裡出過差錯，以及怎麼修回來。</p>
       </header>
 
       <div class="guide-principles">
         <section class="guide-principle">
           <h2>一、誰做什麼</h2>
           <ul class="made-list">
-            <li><strong>我（Paul）</strong>：決定方向與品味。這間房像不像真的有人住？顏色對不對？哪一幅畫該留下？最後說「好」，才會上線。</li>
-            <li><strong>規劃與審核的 AI（Claude Code）</strong>：把想法寫成任務卡，檢查截圖與測試，查證資料，發現問題就退件。</li>
+            <li><strong>我（Paul）</strong>：定願景、方向與品味，並每天和 AI 腦力激盪。這間房像不像真的有人住？顏色對不對？哪一幅畫該留下？最後說「好」，才會上線。</li>
+            <li><strong>規劃與審核的 AI（Claude Code）</strong>：最常和我腦力激盪；把想法寫成任務卡，檢查截圖與測試，查證資料，發現問題就退件。</li>
             <li><strong>繪圖與建模的 AI（Codex）</strong>：照任務卡畫概念圖、做 3D 模型、寫程式。</li>
+            <li><strong>插畫的 AI（Antigravity）</strong>：照任務卡畫插畫，例如 Garage 作品的水彩圖。</li>
             <li><strong>規則</strong>：一次只改一小步；先查證再動手；事實、推測、未知分開寫；沒有我的同意，不會合併或上線。</li>
           </ul>
           <p class="made-quote">沒有人說「好」，什麼都不會上線。</p>
@@ -77,7 +83,7 @@
             <li><strong>Room 01 客廳：</strong>一間可以被讀成上海或台北的家。牆上的福字春聯、家庭白板、港口油畫，都照華人家庭的日常來放；美式落地燈也是合理的選擇。</li>
             <li><strong>Room 02 Brooklyn：</strong>研究的是本地人的日常，不是觀光客的 Brooklyn。褐石排屋（brownstone）與門前台階（stoop）是 Bed-Stuy 一帶的典型街景；Bushwick 以壁畫與街頭藝術聞名；Brooklyn 有許多社區籃球場。也因此發現 Rucker Park 在 Harlem，不是 Brooklyn。住戶設定成年輕的基督徒，所以牆上有「Christ is the Head of this House」，畫作選擇偏安靜；金門大橋留作住戶出差帶回的紀念，說得通。</li>
             <li><strong>Room 03 灣區：</strong>房子選了 Eichler 風：1950–60 年代的中世紀現代住宅，單層、外露木樑、大片玻璃，廚房常常小而呈直線，常見圓球吊燈。炒鍋廚房來自一個真實例子，也牽涉到中式爆炒需要更寬、外排式的抽油煙機。我們也查過旋轉桌面的歷史，但只找到單一個人的軼事，所以拿掉了，沒有拿它當事實。</li>
-            <li><strong>色彩與光：</strong>三間房都用「中性底色上的一點紅」：Room 01 的紅圍巾、Room 02 的紅色毯子、Room 03 爐上的赤陶紅鍋。我們也看了 2026 的廚房趨勢，例如暖木、深綠櫥櫃、石灰泥牆，這些是全美國的趨勢，不一定是灣區專屬，所以只當參考。</li>
+            <li><strong>色彩與光：</strong>前三間房都用「中性底色上的一點紅」：Room 01 的紅圍巾、Room 02 的紅色毯子、Room 03 爐上的赤陶紅鍋。我們也看了 2026 的廚房趨勢，例如暖木、深綠櫥櫃、石灰泥牆，這些是全美國的趨勢，不一定是灣區專屬，所以只當參考。</li>
             <li><strong>設計師的眼睛：</strong>我們請 AI 以專業室內設計師的視角看兩間房，找出問題：牆上的畫太多、被子表面太平、窗簾缺少垂褶，再一項一項改。</li>
             <li><strong>沒查到的：</strong>舊金山老房子的廚房、灣區華人家庭的餐桌擺設、院子的植物。這些保持空白，等有可靠資料再補。</li>
           </ul>
@@ -91,6 +97,7 @@
             <li><strong>Room 02</strong>：Brooklyn Studio，金色時光與夜晚。</li>
             <li><strong>畫作</strong>：Brooklyn 的畫換上牆，被換下的畫收進畫廊。</li>
             <li><strong>Room 03</strong>：灣區廚房，第一版已能開啟，仍在精修。</li>
+            <li><strong>Room 04</strong>：上海·慢板，街角的紅磚咖啡廳，2026 年 11 月 13 日接在 Room 03 之後做出第一版。</li>
           </ol>
         </section>
       </div>
@@ -119,16 +126,17 @@
       <header class="guide-heading">
         <p class="guide-kicker">AI LAB · HOW IT WAS MADE</p>
         <h1>How this was made: one person and a few AIs</h1>
-        <p class="guide-dek">The three ROOMVERSE rooms were made by me (Paul) together with several AIs. This page is not about how well an AI can draw. It lays out the process: who decided what, who did what, where things went wrong, and how they were fixed.</p>
+        <p class="guide-dek">The four ROOMVERSE rooms were made by me (Paul) together with several AIs. This page is not about how well an AI can draw. It lays out the process: who decided what, who did what, where things went wrong, and how they were fixed.</p>
       </header>
 
       <div class="guide-principles">
         <section class="guide-principle">
           <h2>1. Who does what</h2>
           <ul class="made-list">
-            <li><strong>Me (Paul):</strong> I set direction and taste. Does this room feel like someone really lives there? Is the colour right? Which picture stays? I say “good” last, and only then does anything go live.</li>
-            <li><strong>The planning and review AI (Claude Code):</strong> turns ideas into task cards, checks screenshots and tests, verifies facts, and sends work back when something is wrong.</li>
+            <li><strong>Me (Paul):</strong> I set the vision, direction and taste, and brainstorm with the AIs every day. Does this room feel like someone really lives there? Is the colour right? Which picture stays? I say “good” last, and only then does anything go live.</li>
+            <li><strong>The planning and review AI (Claude Code):</strong> my most frequent brainstorming partner; turns ideas into task cards, checks screenshots and tests, verifies facts, and sends work back when something is wrong.</li>
             <li><strong>The drawing and modelling AI (Codex):</strong> follows the task cards to draw concept art, build 3D models and write code.</li>
+            <li><strong>The illustration AI (Antigravity):</strong> follows task cards to paint illustrations, for example the watercolours for the Garage works.</li>
             <li><strong>Rules:</strong> one small change at a time; verify before building; facts, guesses and unknowns written separately; nothing is merged or published without my approval.</li>
           </ul>
           <p class="made-quote">Nothing goes live until a person says “good”.</p>
@@ -169,7 +177,7 @@
             <li><strong>Room 01, the living room:</strong> a home that can be read as Shanghai or Taipei. The red blessing couplet, the family whiteboard and the harbour painting on the wall follow the daily life of a Chinese household; American-style floor lamps are a reasonable choice too.</li>
             <li><strong>Room 02, Brooklyn:</strong> we studied the everyday life of locals, not a visitor’s Brooklyn. Brownstones and their stoops are typical of the Bed-Stuy streetscape; Bushwick is known for murals and street art; Brooklyn has many neighbourhood basketball courts. That is also how we found that Rucker Park is in Harlem, not Brooklyn. The resident is a young Christian, so the wall carries “Christ is the Head of this House” and the pictures lean quiet; the Golden Gate Bridge stays as a souvenir from a business trip, which makes sense.</li>
             <li><strong>Room 03, the Bay Area:</strong> the house is Eichler-style: a 1950s–60s mid-century modern home, single storey, with exposed timber beams and large glass walls, a small linear kitchen and often a globe pendant. The wok kitchen comes from a real example, and ties into the fact that Chinese high-heat cooking needs a wider, ducted range hood. We also looked into the history of the lazy Susan, but found only a single personal anecdote, so it was removed rather than treated as fact.</li>
-            <li><strong>Colour and light:</strong> all three rooms use “one touch of red on a neutral base”: the red scarf in Room 01, the red throw in Room 02, the terracotta-red pot on the stove in Room 03. We also read 2026 kitchen trends, such as warm wood, deep green cabinets and limewash walls. These are nationwide trends, not necessarily Bay Area ones, so they serve as reference only.</li>
+            <li><strong>Colour and light:</strong> the first three rooms all use “one touch of red on a neutral base”: the red scarf in Room 01, the red throw in Room 02, the terracotta-red pot on the stove in Room 03. We also read 2026 kitchen trends, such as warm wood, deep green cabinets and limewash walls. These are nationwide trends, not necessarily Bay Area ones, so they serve as reference only.</li>
             <li><strong>A designer’s eye:</strong> we asked an AI to look at two rooms as a professional interior designer would and list the problems: too many pictures on the wall, a bed cover that is too flat, curtains without folds. Then we fixed them one by one.</li>
             <li><strong>What we could not find:</strong> kitchens in older San Francisco houses, how Chinese-American families in the Bay Area set their tables, and garden plants. These stay blank until reliable sources turn up.</li>
           </ul>
@@ -183,6 +191,7 @@
             <li><strong>Room 02:</strong> Brooklyn Studio, in golden hour and at night.</li>
             <li><strong>Paintings:</strong> Brooklyn pictures on the wall, replaced ones moved into the gallery.</li>
             <li><strong>Room 03:</strong> the Bay Area kitchen; a first version opens and is still being refined.</li>
+            <li><strong>Room 04:</strong> Shanghai, Slowly, a red-brick cafe on a street corner. The first version was made on 13 November 2026, after Room 03.</li>
           </ol>
         </section>
       </div>

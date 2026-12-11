@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>用幾次才回本？· Paul's Tradecraft</title>
+  <meta name="description" content="買之前先算：這個東西要用幾次，才比你原本的做法划算。">
+  <style>
+    :root { --paper: #f6f3ed; --ink: #193a35; --muted: #5a6b64; --line: #d4dad1; --card: #ffffff; --ok: #1f6b4a; --ok-soft: #cfe6d6; --short: #a2402a; --short-soft: #f4d8cf; --gold: #f2cb4f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid #bf7a2f; outline-offset: 2px; }
+    .wrap { width: min(100% - 32px, 560px); margin: 0 auto; padding: 22px 0 56px; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+    h1 { margin: 6px 0 4px; font-family: "Noto Serif TC", Georgia, serif; font-size: clamp(28px, 8vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
+    .sub { margin: 0 0 18px; color: var(--muted); }
+    .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 16px; }
+    .field { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 10px 0; }
+    .field:first-child { margin-top: 0; }
+    .field label { font-weight: 700; }
+    .field .help { grid-column: 1 / -1; margin: -2px 0 0; color: var(--muted); font-size: 13px; }
+    .field .help.bad { color: var(--short); font-weight: 700; }
+    .field input { width: 118px; min-height: 48px; padding: 6px 10px; text-align: center; font-size: 22px; font-weight: 800; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
+    .field input.name { width: 150px; font-size: 18px; font-weight: 700; }
+    .field input[aria-invalid="true"] { border-color: var(--short); background: #fff6f3; }
+    .answer { margin: 0 0 16px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 16px; background: var(--ok-soft); box-shadow: 4px 4px 0 var(--gold); }
+    .answer.idle { background: var(--paper); box-shadow: none; }
+    .answer strong { display: block; font-size: 30px; line-height: 1.2; font-family: "Noto Serif TC", Georgia, serif; }
+    .answer small { display: block; margin-top: 4px; font-size: 15px; }
+    .try { margin: 0 0 6px; font-weight: 700; }
+    .slider { width: 100%; min-height: 44px; accent-color: var(--ink); }
+    .dots { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 8px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); }
+    .dot.used { background: var(--ok); border-color: var(--ok); }
+    .dot.edge { outline: 3px solid var(--gold); outline-offset: 1px; }
+    .state { margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
+    .state.short { background: var(--short-soft); }
+    .state.even, .state.gain { background: var(--ok-soft); }
+    .state small { display: block; font-weight: 500; font-size: 14px; }
+    .note { margin: 14px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+    .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/payback/">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/payback/hero.webp">
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow"><a href="/#everyday-workshop" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
+    <h1>用幾次才回本？</h1>
+    <p class="sub">買之前先算：這個東西要用幾次，才比你原本的做法划算。</p>
+
+    <section class="card" aria-label="填數字">
+      <div class="field"><label for="name">想買的東西</label><input id="name" class="name" type="text" value="保溫瓶" maxlength="16" autocomplete="off"></div>
+      <div class="field"><label for="price">它要多少錢</label><input id="price" type="text" inputmode="decimal" value="1200" autocomplete="off" aria-describedby="price-help"><p class="help" id="price-help">元</p></div>
+      <div class="field"><label for="per">每次用它，省下多少</label><input id="per" type="text" inputmode="decimal" value="20" autocomplete="off" aria-describedby="per-help"><p class="help" id="per-help">元。例如：不用再每次買一杯飲料，省 20 元。</p></div>
+      <div class="field"><label for="week">我大概每週用幾次</label><input id="week" type="text" inputmode="numeric" value="3" autocomplete="off" aria-describedby="week-help"><p class="help" id="week-help">次（不填也可以）</p></div>
+    </section>
+
+    <div class="answer idle" id="answer" role="status" aria-live="polite"><strong id="answer-main"></strong><small id="answer-detail"></small></div>
+
+    <section class="card" aria-labelledby="try-title">
+      <p class="try" id="try-title">拖一拖看：如果我用了 <span id="uses-label">0</span> 次</p>
+      <input class="slider" id="uses" type="range" min="0" max="100" step="1" value="0" aria-label="假設用了幾次" aria-describedby="state">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="state short" id="state" role="status" aria-live="polite"></div>
+    </section>
+
+    <p class="note">這是你自己的估計，只算錢，不含耐用度、喜歡程度或其他因素。</p>
+    <img class="cover" src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(min-width: 600px) 560px, 92vw" width="800" height="400" alt="" loading="lazy" decoding="async">
+  </main>
+
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    // money: a number above 0 with at most 2 decimals; weekly uses: a whole number of 1 or more
+    function money(text) {
+      var s = String(text == null ? "" : text).trim();
+      if (!/^[0-9]+(\.[0-9]{1,2})?$/.test(s)) return null;
+      var n = parseFloat(s);
+      return n > 0 && n <= 100000000 ? n : null;
+    }
+    function whole(text) {
+      var s = String(text == null ? "" : text).trim();
+      if (!/^[0-9]+$/.test(s)) return null;
+      var n = parseInt(s, 10);
+      return n >= 1 && n <= 1000 ? n : null;
+    }
+    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("zh-Hant", { maximumFractionDigits: 2 }); }
+    function nameOf() { return ($("name").value || "").trim() || "這個東西"; }
+
+    var slider = $("uses");
+    var userTouchedSlider = false;
+
+    function weeksText(breakEven, perWeek) {
+      var weeks = Math.ceil(breakEven / perWeek);
+      var months = Math.round(weeks / 4.345 * 10) / 10;
+      return "每週用 " + perWeek + " 次，大約 " + weeks + " 週" + (weeks >= 5 ? "（約 " + months + " 個月）" : "") + "回本。";
+    }
+
+    function update() {
+      var price = money($("price").value);
+      var per = money($("per").value);
+      var perWeek = whole($("week").value);
+      $("price").setAttribute("aria-invalid", price === null ? "true" : "false");
+      $("per").setAttribute("aria-invalid", per === null ? "true" : "false");
+      $("week").setAttribute("aria-invalid", ($("week").value.trim() !== "" && perWeek === null) ? "true" : "false");
+      $("price-help").className = price === null ? "help bad" : "help";
+      $("price-help").textContent = price === null ? "請填大於 0 的數字（元）。" : "元";
+      $("per-help").className = per === null ? "help bad" : "help";
+      $("per-help").textContent = per === null ? "請填大於 0 的數字（元）。" : "元。例如：不用再每次買一杯飲料，省 20 元。";
+      $("week-help").className = ($("week").value.trim() !== "" && perWeek === null) ? "help bad" : "help";
+      $("week-help").textContent = ($("week").value.trim() !== "" && perWeek === null) ? "請填 1 以上的整數，或留空。" : "次（不填也可以）";
+
+      var answer = $("answer");
+      var main = $("answer-main");
+      var detail = $("answer-detail");
+      var state = $("state");
+      var dots = $("dots");
+      dots.replaceChildren();
+      if (price === null || per === null) {
+        answer.className = "answer idle";
+        main.textContent = "先填價錢和每次省多少";
+        detail.textContent = "";
+        slider.disabled = true;
+        state.className = "state short"; state.textContent = "";
+        $("uses-label").textContent = "0";
+        return;
+      }
+      var breakEven = Math.ceil(price / per - 1e-9);
+      answer.className = "answer";
+      main.textContent = "要用 " + breakEven + " 次才回本";
+      detail.textContent = (perWeek ? weeksText(breakEven, perWeek) : "填上你每週大概用幾次，就知道要多久。");
+
+      // the slider reaches twice the break-even point (at least 10), and starts at the break-even point once the user has not moved it
+      slider.disabled = false;
+      var max = Math.min(200, Math.max(10, breakEven * 2));
+      slider.max = String(max);
+      if (!userTouchedSlider) slider.value = "0";
+      if (Number(slider.value) > max) slider.value = String(max);
+      var uses = Number(slider.value);
+      $("uses-label").textContent = String(uses);
+      var saved = Math.round(uses * per * 100) / 100;
+      var diff = Math.round((saved - price) * 100) / 100;
+      for (var i = 1; i <= Math.min(max, 200); i++) {
+        var dot = document.createElement("span");
+        dot.className = "dot" + (i <= uses ? " used" : "") + (i === breakEven ? " edge" : "");
+        dots.append(dot);
+      }
+      if (uses < breakEven) {
+        state.className = "state short";
+        state.innerHTML = "還差 " + fmt(-diff) + " 元回本<small>用 " + uses + " 次，" + nameOf() + "已經幫你省了 " + fmt(saved) + " 元（它花了 " + fmt(price) + " 元）。</small>";
+      } else if (diff === 0 || uses === breakEven && diff < per) {
+        state.className = "state even";
+        state.innerHTML = (diff === 0 ? "剛好回本" : "回本了") + "<small>用 " + uses + " 次，省下 " + fmt(saved) + " 元，" + nameOf() + "的 " + fmt(price) + " 元就算回來了。從下一次開始，省的都是你的。</small>";
+      } else {
+        state.className = "state gain";
+        state.innerHTML = "多省 " + fmt(diff) + " 元<small>用 " + uses + " 次，省下 " + fmt(saved) + " 元，扣掉 " + nameOf() + "的 " + fmt(price) + " 元之後還有剩。</small>";
+      }
+    }
+
+    ["name", "price", "per", "week"].forEach(function (id) { $(id).addEventListener("input", update); });
+    slider.addEventListener("input", function () { userTouchedSlider = true; update(); });
+    update();
+  })();
+  </script>
+</body>
+</html>

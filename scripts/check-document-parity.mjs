@@ -28,7 +28,9 @@ for (const [index, locale] of [[0, "ZH"], [1, "EN"]]) {
   siteKickers[locale] = kickers[0][1];
 }
 
-// One-pager facts approved 2026-10-08; refreshed 2026-10-19 at Paul's direction (AI-first positioning, five main works). The 23/23 pilot figure stays out:
+// One-pager facts approved 2026-10-08; refreshed 2026-10-19 at Paul's direction (AI-first positioning, five main works).
+// 2026-12-01: Paul asked to keep the plain approved lines and add only some new elements, so the kicker may carry a short descriptor
+// after the approved prefix, and the works intro is no longer pinned word for word. The 23/23 pilot figure stays out:
 // it was removed from the site on 2026-10-05 because it had no run record.
 const expected = {
   positioningEn: "Path · People · Commitment · Numbers",
@@ -38,12 +40,8 @@ const expected = {
     EN: `${siteKickers.EN} · International sales`,
   },
   disclaimer: {
-    ZH: "示範案例使用虛構資料，成效未驗證。",
-    EN: "Demo cases use fictional data; outcomes not verified.",
-  },
-  worksLead: {
-    ZH: "五件作品，從親手玩、到看懂流程、到商業判斷與 AI 實務。",
-    EN: "Five works, from hands-on play to understanding a flow, to business judgment and practical AI.",
+    ZH: "示範案例使用範例資料，成效未驗證。",
+    EN: "Demo cases use example data; outcomes not verified.",
   },
   capabilities: {
     ZH: ["國際業務判斷", "把做法變成工具", "用 AI 又不失控"],
@@ -89,15 +87,15 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   ].join("\n");
   check(data.stats?.length === 3, `${locale} should show three stat cells`);
   check(!JSON.stringify(data.stats || []).includes("23/23"), `${locale} still includes the removed 23/23 figure`);
-  check(data.stats?.[1]?.value === "NCCU", `${locale} second stat is not the NCCU accounting card`);
+  // Paul 2026-12-07: the three stat cells are TOEIC 955, 15 years of international sales and trade, and the NCCU accounting base (risk control and business logic).
   check(data.stats?.[0]?.value === "955", `${locale} missing TOEIC 955`);
-  check(data.stats?.[2]?.value === (locale === "ZH" ? "總監" : "Director"), `${locale} third stat value is not the director title`);
-  check(data.stats?.[2]?.label === (locale === "ZH" ? "國際業務 & AI原生打造" : "International sales & AI-native building"), `${locale} third stat label is not the approved line`);
+  check(data.stats?.[1]?.value === (locale === "ZH" ? "15年" : "15 yrs"), `${locale} second stat is not the 15 years of international sales`);
+  check(data.stats?.[2]?.value === "NCCU", `${locale} third stat is not the NCCU accounting card`);
   check(!/前職|Former role/i.test(JSON.stringify(data)), `${locale} still says former role`);
-  check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker === expected.kicker[locale],
-    `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (expected="${expected.kicker[locale]}")`);
+  check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
+    `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
-  check(data.worksLead === expected.worksLead[locale], `${locale} works intro is not the approved line`);
+  check(Boolean(data.worksLead), `${locale} missing works intro`);
   check(!/各自獨立|stay separate/i.test(data.worksLead || ""), `${locale} works intro still says the works stay separate`);
   check(!data.email && !/@gmail|@/.test(JSON.stringify(data)), `${locale} still prints an email address`);
   check(!data.lineLabel && !data.lineUrl && !/line\.me|\bLINE\b/.test(JSON.stringify(data)), `${locale} still carries the removed LINE contact`);
@@ -106,6 +104,8 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(Boolean(data.leverage), `${locale} missing how-I-work explanation`);
   check(!data.worksSecondary?.length, `${locale} one-pager should not regress into a secondary work inventory`);
   check(!/中間層|A2A|\bCDD\b|ROI|轉換率|成交率|老闆|老板|\bboss\b|\bowner\b/i.test(narrative), `${locale} public copy breaks a standing rule`);
+  check(!/虛構|fictional|fictitious/i.test(narrative), `${locale} public copy uses the word for "fictional"; say example, demo or synthetic data`);
+  check(!/做成人/.test(narrative), `${locale} contains a phrase that reads as "adult" (做成人); reword it`);
 }
 
 // The AI Lab (public/ai-lab/ and the homepage aiLab block) keeps its own block, separate from the Showcase header.

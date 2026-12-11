@@ -404,14 +404,14 @@ for (const width of [390, 1440]) {
       await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
       await expect(page.locator("#panel")).toBeVisible();
       await expect(page.locator("#stage canvas")).toBeVisible();
-      // Eleven models: the nine of the first rooms, the coffee mug (#517, the tenth) and the campus backpack (the eleventh, added since). Named, so the next one is a deliberate edit here and not a surprise count.
-      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-clogs-beige-v2", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
+      // Twelve models on entry: the nine of the first rooms, the coffee mug (#517), the campus backpack and the popcorn bowl. The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
+      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
       expect(glb.some((url) => url.endsWith("/low-chair.glb"))).toBe(true);
       expect(glb.some((url) => url.endsWith("/low-chair-hy21.glb"))).toBe(false);
 
       const groups = page.locator("#panel .opts");
-      await expect(groups).toHaveCount(5);
-      for (const [g, i] of [[0, 1], [1, 3], [2, 2], [3, 2], [4, 1]]) {
+      await expect(groups).toHaveCount(6);
+      for (const [g, i] of [[0, 1], [1, 3], [2, 2], [3, 2], [4, 1], [5, 1]]) {
         const button = groups.nth(g).locator("button").nth(i);
         await button.click();
         await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -495,11 +495,11 @@ test("the English story-origin prompt matches all six stories; ordinary and inva
   await expect(page.locator("#originHint")).toBeHidden();
 });
 
-test("the Garage light-tech shelf links to the 3D room in the visitor's language", async ({ page }) => {
+test("ROOMVERSE 3D is promoted to Showcase (no longer in Garage) and links in the visitor's language", async ({ page }) => {
   await page.goto("/?lang=en");
-  const link = page.locator('#garage a[href^="/prototype/roomverse-3d/"]');
-  await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute("href", "/prototype/roomverse-3d/?lang=en");
+  await expect(page.locator('#garage a[href^="/prototype/roomverse-3d/"]')).toHaveCount(0);
+  const link = page.locator('#showcase a[href^="/prototype/roomverse-3d/"]').first();
+  await expect(link).toHaveAttribute("href", "/prototype/roomverse-3d/?from=home&lang=en");
 });
 
 test("homepage Showcase: ROOMVERSE 3D is a formal work with its tag, cover and a link in the visitor's language", async ({ page }) => {
@@ -511,7 +511,7 @@ test("homepage Showcase: ROOMVERSE 3D is a formal work with its tag, cover and a
       await expect(card).toHaveCount(1);
       await expect(card).toContainText(tag);
       await expect(card.locator("a").first()).toHaveAttribute("href", `/prototype/roomverse-3d/?from=home&lang=${lang}`);
-      const img = card.locator('img[src*="roomverse-3d/showcase-roomverse-3d-v4.webp"]');
+      const img = card.locator('img[src*="roomverse-3d/showcase-roomverse-3d-v5.webp"]');
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(816);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -1687,10 +1687,25 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the third piece is Room 04's Bund swing" }).toBe("十里洋場");
   await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   await expect.poll(async () => (await state()).notes, { timeout: 10000, message: "the swing plays" }).toBeGreaterThan(20);
-  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行"]);
+  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐"]);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the fourth piece is the ambient groove" }).toBe("午後上行"); // old -> new: 微光慢拍 -> 午後上行 (renamed 2026-11-24)
+  await page.waitForTimeout(1800);
+  await tapRobot();
+  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the fifth piece is Morning Pour" }).toBe("早安咖啡");
+  await page.waitForTimeout(1800);
+  await tapRobot();
+  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the sixth piece is Sunday Waltz" }).toBe("週日華爾滋");
+  await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /sunday-waltz\.webp/);
+  await expect(page.locator("#robotBubble [data-bubble-copy]")).toContainText("週日華爾滋");
+  await expect.poll(async () => (await state()).notes, { timeout: 12000, message: "the waltz plays" }).toBeGreaterThan(8);
+  await page.waitForTimeout(1800);
+  await tapRobot();
+  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the seventh piece is Golden Tide" }).toBe("金色潮汐");
+  await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /golden-tide\.webp/);
+  await expect(page.locator("#robotBubble [data-bubble-copy]")).toContainText("金色潮汐");
+  await expect.poll(async () => (await state()).notes, { timeout: 12000, message: "Golden Tide plays" }).toBeGreaterThan(8);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "and back" }).toBe("晨曦");

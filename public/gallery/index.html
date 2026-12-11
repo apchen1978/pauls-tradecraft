@@ -13,8 +13,12 @@
   <meta property="og:image" content="https://paulstradecraft.com/gallery/assets/imagined-harbor.webp">
   <link rel="canonical" href="https://paulstradecraft.com/gallery/">
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=xlink">
-  <script type="module" src="app.js?v=2026113002"></script>
+  <link rel="stylesheet" href="styles.css?v=zoom1">
+  <script type="module" src="app.js?v=auto"></script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/gallery/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/gallery/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/gallery/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main" id="skip">跳至畫作</a>
@@ -93,19 +97,26 @@
       </div>
       <div class="art-grid" id="tv"></div>
     </section>
+    <section class="exhibition sound" aria-labelledby="sound-title">
+      <div class="section-heading">
+        <h2 id="sound-title">畫的聲音</h2>
+        <p id="sound-note"></p>
+      </div>
+      <a id="sound-link" class="sound-link" href="/music-lounge/?lang=zh">聽聽房間的聲音</a>
+    </section>
     <noscript><p>請啟用 JavaScript 瀏覽畫作與大圖。Enable JavaScript to browse the paintings.</p></noscript>
   </main>
   <footer class="foot">
     <div class="foot-links">
-      <a id="back" href="/ai-lab/?lang=zh#gallery-front">回到 AI Lab</a>
-      <a id="lounge" class="cross-link" href="/music-lounge/?lang=zh">去聽 Music Lounge</a>
+      <a id="back" class="cross-link cross-link--quiet" href="/ai-lab/?lang=zh#gallery-front">回到 AI Lab</a>
+      <a id="works-link" class="cross-link" href="/?lang=zh#works">看 Paul 的國際業務判斷作品</a>
     </div>
     <p>Paul × AI · Paul’s Tradecraft</p>
   </footer>
   <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-caption">
     <div class="viewer-top"><button id="close" type="button" autofocus>關閉大圖 ×</button></div>
     <div class="viewer-layout">
-      <div class="viewer-art" id="viewer-art"><picture id="viewer-picture"><source id="viewer-source" media="(max-width: 650px)"><img id="viewer-image" alt=""></picture></div>
+      <div class="viewer-art" id="viewer-art"><picture id="viewer-picture"><source id="viewer-source" media="(max-width: 650px)"><img id="viewer-image" alt=""></picture><button id="zoom-open" class="zoom-open" type="button"></button></div>
       <div class="viewer-copy" aria-live="polite" aria-atomic="true">
         <h2 id="viewer-title"></h2>
         <p id="viewer-caption"></p>
@@ -114,6 +125,16 @@
       </div>
     </div>
     <div class="viewer-nav"><button id="previous" type="button">← 上一幅</button><button id="next" type="button">下一幅 →</button></div>
+    <div id="zoom" class="zoom" role="group" aria-labelledby="zoom-hint" hidden>
+      <div class="zoom-bar">
+        <button id="zoom-out" type="button"></button>
+        <button id="zoom-in" type="button"></button>
+        <button id="zoom-fit" type="button"></button>
+        <button id="zoom-close" type="button"></button>
+      </div>
+      <p id="zoom-hint" class="zoom-hint"></p>
+      <div id="zoom-stage" class="zoom-stage" tabindex="0"><img id="zoom-image" alt="" draggable="false"></div>
+    </div>
   </dialog>
 </body>
 </html>

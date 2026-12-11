@@ -3,14 +3,14 @@ import { start, ROOM_TITLE } from "./kitchen.js?v=auto";
 const COPY = {
   zh: {
     title: ROOM_TITLE,
-    lead: "灣區中世紀現代風的開放廚房與餐區。拖曳畫面，從室內看看木樑、玻璃門與小院。",
-    note: "這是一間受灣區 Eichler 住宅語彙啟發的想像房間，不是實際住宅或施工圖。",
+    lead: "致敬灣區中世紀現代主義的開放餐廚。拖曳視角，看斜陽穿過落地玻璃門，在木樑、中島與庭園之間流轉。",
+    note: "建築語彙習作｜靈感源自舊金山灣區 Eichler 中世紀現代住宅，屬概念空間創作，非實際建案或施工圖。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", robotLabel: "廚房小機器人：點我看要去哪個房間", robotLine: "我是廚房的小幫手。想去哪個房間？", doorLabel: "房間的門：點一下打開", doorLine: "這扇門通到其他房間。想去哪一間？", robotChoose: "看看其他房間", languageLabel: "切換語言", roomLabel: "Room 03 3D 房間", settingsLabel: "Room 03 設定",
     full: "全螢幕", exit: "退出", lang: "EN", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。",
-    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
+    center: "站在房間中間", orbit: "回到環繞視角", plaque: "看入口牆", nook: "走近小角落", record: "看唱片機", viewSwipe: "左右滑動看更多視角 →", swapsLabel: "換搭配", randomLook: "隨機搭一間", defaultLook: "預設搭配：霧藍牆、橡木地板、藍米條紋地毯、橡樹街與金門大橋晨霧畫", customLook: "目前搭配：自訂組合",
     swaps: {
       wallColor: ["主牆色", { mist: "霧藍", cream: "奶油白", sage: "鼠尾草綠", oat: "燕麥暖灰" }],
-      floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土" }],
+      floor: ["地板表面", { oak: "橡木地板", terrazzo: "奶油水磨石", cork: "天然軟木", concrete: "霧面混凝土", moshizi: "磨石子" }],
       rug: ["地毯", { "blue-stripe": "藍米條紋", jute: "粗麻原色", stripe: "低對比條紋", geometric: "柔和幾何" }],
       "cable-car": ["右側牆的畫", { "cable-car": "舊金山電車", "fog-bridge": "霧中金門大橋", "golden-gate-mist": "晨霧中的金門大橋", "marin-hills": "馬林海岬", "poster-sun": "山丘與太陽" }],
       "redwood-path": ["入口走廊的畫", { "redwood-path": "紅杉步道", "ferry-building": "渡輪大廈", "oak-street": "橡樹街", "poster-arch": "拱門海報", "poster-leaf": "葉片海報" }],
@@ -34,10 +34,10 @@ const COPY = {
     note: "An imagined room inspired by Bay Area Eichler architecture; it is not a real residence or construction plan.",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", otherRooms: "← Other rooms", otherRoomsLabel: "Go to another ROOMVERSE room", robotLabel: "Kitchen robot: tap to choose another room", robotLine: "I look after the kitchen. Where would you like to go?", doorLabel: "Room door: tap to open", doorLine: "This door leads to the other rooms. Where to?", robotChoose: "Explore other rooms", languageLabel: "Switch language", roomLabel: "Room 03 3D room", settingsLabel: "Room 03 settings",
     full: "Full screen", exit: "Exit", lang: "中", loading: "Preparing the room…", failed: "3D could not open on this device.",
-    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
+    center: "Stand in the room", orbit: "Return to orbit", plaque: "Entry wall", nook: "Closer to the nook", record: "Record player", viewSwipe: "Swipe for more views →", swapsLabel: "Swap the look", randomLook: "Randomize the room", defaultLook: "Default: mist-blue walls, oak plank floor, blue-and-cream rug, oak-street and Golden Gate mist prints", customLook: "Current look: Custom mix",
     swaps: {
       wallColor: ["Main wall colour", { mist: "Mist blue", cream: "Warm cream", sage: "Sage green", oat: "Oat greige" }],
-      floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete" }],
+      floor: ["Floor finish", { oak: "Oak planks", terrazzo: "Cream terrazzo", cork: "Natural cork", concrete: "Matte concrete", moshizi: "Terrazzo" }],
       rug: ["Rug", { "blue-stripe": "Blue and cream stripe", jute: "Natural jute", stripe: "Quiet stripe", geometric: "Soft geometry" }],
       "cable-car": ["Painting, right wall", { "cable-car": "Cable car", "fog-bridge": "Golden Gate in fog", "golden-gate-mist": "Golden Gate at dawn", "marin-hills": "Marin headlands", "poster-sun": "Hills and sun" }],
       "redwood-path": ["Painting, entry hall", { "redwood-path": "Redwood path", "ferry-building": "Ferry Building", "oak-street": "Oak street", "poster-arch": "Arch poster", "poster-leaf": "Leaf poster" }],
@@ -214,11 +214,13 @@ function renderCopy() {
   $("plaqueView").textContent = copy.plaque;
   $("nookView").textContent = copy.nook;
   $("recordView").textContent = copy.record;
+  $("viewSwipeHint").textContent = copy.viewSwipe;
   $("randomLook").textContent = copy.randomLook;
   $("randomLook").setAttribute("aria-label", copy.randomLook);
   updateRandomLookStatus();
   renderSwaps();
   document.querySelector('#stage canvas')?.setAttribute('aria-label', copy.canvasLabel);
+  { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
   for (const id of ["portfolioHome", "immersivePortfolioHome"]) {
     const link = $(id);
     link.textContent = copy.portfolioHome;
@@ -302,6 +304,11 @@ $("lang").addEventListener("click", () => {
 });
 
 renderCopy();
+const viewButtons = document.querySelector(".view-buttons");
+const updateViewSwipeHint = () => { $("viewSwipeHint").hidden = innerWidth > 500 || viewButtons.scrollWidth <= viewButtons.clientWidth + 2 || viewButtons.scrollLeft + viewButtons.clientWidth >= viewButtons.scrollWidth - 4; };
+viewButtons.addEventListener("scroll", updateViewSwipeHint, { passive: true });
+addEventListener("resize", updateViewSwipeHint);
+requestAnimationFrame(updateViewSwipeHint);
 $("status").textContent = COPY[lang].loading;
 // The robot's and the door's tap targets and one shared bubble float over the 3D view and follow them on screen.
 const robotHit = document.createElement("button");
@@ -418,6 +425,7 @@ start({ stage: $("stage"), onReady: (instance) => {
   $("recordView").hidden = false;
   $("swaps").hidden = false;
   renderCopy();
+  requestAnimationFrame(updateViewSwipeHint);
   room.setArtwork("cable-car", artChoice["cable-car"]);
   void room.setMood(mood);
 } }).catch((error) => {

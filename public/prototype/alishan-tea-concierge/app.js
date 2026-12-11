@@ -1,0 +1,758 @@
+// 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
+import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js";
+
+let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
+let currentFilter = "all";
+let messages = [];
+let msgCounter = 0;
+const DEFAULT_WINTER_QTY = 5;
+const DEFAULT_SHIP_THRESHOLD = 1500;
+let liveWinterSoldOut = false;
+let liveShipThreshold = DEFAULT_SHIP_THRESHOLD;
+
+function t() {
+  return COPY[currentLang];
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Render simple **bold** spans safely without innerHTML
+function appendRichParagraphs(container, text) {
+  const paragraphs = String(text || "").split(/\n\n+/);
+  for (const para of paragraphs) {
+    const p = document.createElement("p");
+    const lines = para.split("\n");
+    lines.forEach((line, lineIdx) => {
+      if (lineIdx > 0) p.appendChild(document.createElement("br"));
+      const parts = line.split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          const strong = document.createElement("strong");
+          strong.textContent = part.slice(2, -2);
+          p.appendChild(strong);
+        } else if (part) {
+          p.appendChild(document.createTextNode(part));
+        }
+      }
+    });
+    container.appendChild(p);
+  }
+}
+
+function syncUrlLang() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("lang", currentLang);
+  window.history.replaceState({}, "", url.toString());
+}
+
+function updateStaticCopy() {
+  const c = t();
+  document.documentElement.lang = currentLang === "en" ? "en" : "zh-Hant";
+  document.title = c.pageTitle;
+
+  document.querySelectorAll("[data-copy]").forEach((node) => {
+    const key = node.getAttribute("data-copy");
+    if (key && typeof c[key] === "string") {
+      node.textContent = c[key];
+    }
+  });
+
+  const input = document.getElementById("chat-input");
+  if (input) input.placeholder = c.chatInputPlaceholder;
+
+  const backHref = `/?lang=${currentLang}`;
+  const backLink = document.getElementById("back-link");
+  const footerBack = document.getElementById("footer-back-link");
+  if (backLink) backLink.href = backHref;
+  if (footerBack) footerBack.href = backHref;
+
+  const heroImg = document.querySelector(".hero-media img");
+  if (heroImg) {
+    heroImg.alt = currentLang === "en"
+      ? "Cloud Mist Tea House wooden tea table overlooking misty Alishan tea terraces"
+      : "雲霧茶室窗邊茶席與阿里山霧中茶園";
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === currentLang));
+  });
+
+  const jsonPanel = document.getElementById("json-panel");
+  const jsonLabel = document.getElementById("json-toggle-label");
+  if (jsonPanel && jsonLabel) {
+    jsonLabel.textContent = jsonPanel.hidden ? c.jsonToggleClosed : c.jsonToggleOpen;
+  }
+
+  const codePanel = document.getElementById("code-panel");
+  const codeLabel = document.getElementById("code-toggle-label");
+  if (codePanel && codeLabel) {
+    codeLabel.textContent = codePanel.hidden ? c.codeToggleClosed : c.codeToggleOpen;
+  }
+}
+
+function renderScenarios() {
+  const list = document.getElementById("scenario-list");
+  list.textContent = "";
+  for (const s of SCENARIOS) {
+    const btn = el("button", "scenario-btn");
+    btn.type = "button";
+    btn.dataset.scenarioId = s.id;
+    btn.appendChild(el("span", "scenario-badge", currentLang === "en" ? s.badgeEn : s.badgeZh));
+    btn.appendChild(el("span", "scenario-text", currentLang === "en" ? s.promptEn : s.promptZh));
+    btn.addEventListener("click", () => handleScenario(s.id));
+    list.appendChild(btn);
+  }
+}
+
+function buildMiniProductCard(product) {
+  const info = currentLang === "en" ? product.en : product.zh;
+  const card = el("article", "mini-card");
+
+  const img = document.createElement("img");
+  img.src = product.image800;
+  img.srcset = `${product.image800} 800w, ${product.image} 1000w`;
+  img.sizes = "(max-width: 640px) 90vw, 260px";
+  img.width = 800;
+  img.height = 600;
+  img.loading = "eager";
+  img.decoding = "async";
+  img.alt = info.alt;
+  card.appendChild(img);
+
+  const body = el("div", "mini-card-body");
+  const top = el("div", "mini-card-top");
+  top.appendChild(el("span", "mini-card-title", info.shortName));
+  top.appendChild(el("span", "mini-card-price", info.priceLabel));
+  body.appendChild(top);
+
+  body.appendChild(el("span", "mini-card-meta", `${info.origin} · ${product.elevationM}`));
+  body.appendChild(el("span", "mini-card-meta", `${info.spec} · ${info.stockLabel}`));
+
+  const tags = el("div", "mini-card-tags");
+  for (const tag of info.tags.slice(0, 3)) {
+    tags.appendChild(el("span", "mini-tag", tag));
+  }
+  body.appendChild(tags);
+  card.appendChild(body);
+  return card;
+}
+
+function buildInspectSection(answer, msgId, defaultOpen = false) {
+  const c = t();
+  const wrap = el("div", "inspect-wrap");
+  const panelId = `inspect-${msgId}`;
+
+  const btn = el("button", "inspect-toggle");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", String(defaultOpen));
+  btn.setAttribute("aria-controls", panelId);
+  btn.textContent = defaultOpen ? `▾ ${c.inspectBtnOpen}` : `▸ ${c.inspectBtnClosed}`;
+
+  const panel = el("div", "inspect-panel");
+  panel.id = panelId;
+  panel.hidden = !defaultOpen;
+
+  const grid = el("div", "inspect-grid");
+
+  // 1. DB records
+  const b1 = el("div", "inspect-block");
+  b1.appendChild(el("h4", "", c.inspectDbTitle));
+  const ul = document.createElement("ul");
+  for (const rec of answer.dbRecords || []) {
+    ul.appendChild(el("li", "", rec));
+  }
+  b1.appendChild(ul);
+  grid.appendChild(b1);
+
+  // 2. Rules
+  const b2 = el("div", "inspect-block");
+  b2.appendChild(el("h4", "", c.inspectRuleTitle));
+  const ruleWrap = document.createElement("div");
+  for (const rid of answer.rules || []) {
+    const ruleObj = MERCHANT_RULES.find((r) => r.id === rid);
+    ruleWrap.appendChild(el("span", "rule-chip", rid));
+    if (ruleObj) {
+      const rText = currentLang === "en" ? ruleObj.en.title : ruleObj.zh.title;
+      ruleWrap.appendChild(el("p", "", rText));
+    }
+  }
+  b2.appendChild(ruleWrap);
+  grid.appendChild(b2);
+
+  // 3. Why safe
+  const b3 = el("div", "inspect-block");
+  b3.appendChild(el("h4", "", c.inspectWhyTitle));
+  b3.appendChild(el("p", "", answer.whySafe));
+  grid.appendChild(b3);
+
+  panel.appendChild(grid);
+
+  if (answer.payload) {
+    const pay = el("details", "inspect-payload");
+    pay.appendChild(el("summary", "inspect-payload-summary", c.inspectApiTitle));
+    pay.appendChild(el("pre", "", answer.payload));
+    panel.appendChild(pay);
+  }
+
+  btn.addEventListener("click", () => {
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    btn.setAttribute("aria-expanded", String(opening));
+    btn.textContent = opening ? `▾ ${t().inspectBtnOpen}` : `▸ ${t().inspectBtnClosed}`;
+  });
+
+  wrap.appendChild(btn);
+  wrap.appendChild(panel);
+  return wrap;
+}
+
+function renderChatLog() {
+  const log = document.getElementById("chat-log");
+  log.textContent = "";
+  const c = t();
+
+  for (const msg of messages) {
+    const row = el("div", `msg ${msg.role === "user" ? "msg-user" : "msg-bot"}`);
+    const bubble = el("div", "bubble");
+    appendRichParagraphs(bubble, msg.text);
+
+    if (msg.role === "bot" && msg.answer) {
+      const ans = msg.answer;
+
+      // Product cards
+      if (ans.productIds && ans.productIds.length > 0) {
+        const cards = el("div", "reply-cards");
+        for (const pid of ans.productIds) {
+          const prod = PRODUCTS.find((p) => p.id === pid);
+          if (prod) cards.appendChild(buildMiniProductCard(prod));
+        }
+        bubble.appendChild(cards);
+      }
+
+      // Structured table (comparison or inventory)
+      if (ans.extraTable) {
+        const tw = el("div", "table-wrap");
+        tw.appendChild(el("p", "table-caption", ans.extraTable.title));
+        const table = el("table", "data-table");
+        const thead = document.createElement("thead");
+        const htr = document.createElement("tr");
+        for (const h of ans.extraTable.headers) htr.appendChild(el("th", "", h));
+        thead.appendChild(htr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (const r of ans.extraTable.rows) {
+          const tr = document.createElement("tr");
+          for (const cell of r) tr.appendChild(el("td", "", cell));
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        tw.appendChild(table);
+        bubble.appendChild(tw);
+      }
+
+      // Human handoff card
+      if (ans.handoff) {
+        const hb = el("div", "handoff-box");
+        hb.appendChild(el("span", "handoff-badge", c.handoffBadge));
+        hb.appendChild(el("p", "handoff-title", c.handoffTitle));
+        const ul = el("ul", "handoff-list");
+        Object.values(ans.handoff).forEach((val) => {
+          ul.appendChild(el("li", "", val));
+        });
+        hb.appendChild(ul);
+        hb.appendChild(el("p", "handoff-notice", c.handoffNotice));
+        bubble.appendChild(hb);
+      }
+    }
+
+    row.appendChild(bubble);
+
+    if (msg.role === "bot" && msg.answer) {
+      row.appendChild(buildInspectSection(msg.answer, msg.id, Boolean(msg.openInspect)));
+    }
+
+    log.appendChild(row);
+  }
+
+  log.scrollTop = log.scrollHeight;
+}
+
+function resetChat(withInitialDemo = true) {
+  messages = [
+    { id: ++msgCounter, role: "bot", text: t().chatWelcome, answer: null },
+  ];
+  if (withInitialDemo) {
+    const first = SCENARIOS[0];
+    const prompt = currentLang === "en" ? first.promptEn : first.promptZh;
+    const answer = answerByScenario(first.id, currentLang);
+    messages.push({ id: ++msgCounter, role: "user", text: prompt });
+    messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
+  }
+  renderChatLog();
+}
+
+function handleScenario(scenarioId) {
+  const s = SCENARIOS.find((item) => item.id === scenarioId);
+  if (!s) return;
+  const prompt = currentLang === "en" ? s.promptEn : s.promptZh;
+  const answer = answerByScenario(scenarioId, currentLang);
+
+  document.querySelectorAll(".scenario-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.dataset.scenarioId === scenarioId);
+  });
+
+  messages.push({ id: ++msgCounter, role: "user", text: prompt });
+  messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
+  renderChatLog();
+}
+
+function handleProductAsk(productId) {
+  const prod = PRODUCTS.find((p) => p.id === productId);
+  if (!prod) return;
+  const info = currentLang === "en" ? prod.en : prod.zh;
+  const prompt = currentLang === "en"
+    ? `Tell me about ${info.name} — price, flavor, and how to brew it.`
+    : `請介紹「${info.name}」的價格、風味跟沖泡方式。`;
+  const answer = answerByProduct(productId, currentLang);
+
+  messages.push({ id: ++msgCounter, role: "user", text: prompt });
+  messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
+  renderChatLog();
+
+  document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderCatalog() {
+  const c = t();
+  const filterBar = document.getElementById("catalog-filters");
+  filterBar.textContent = "";
+  const filterDefs = [
+    { id: "all", label: c.filterAll },
+    { id: "gift", label: c.filterGift },
+    { id: "starter", label: c.filterStarter },
+    { id: "black_cold", label: c.filterBlackCold },
+  ];
+  for (const f of filterDefs) {
+    const btn = el("button", "filter-btn", f.label);
+    btn.type = "button";
+    btn.role = "tab";
+    btn.setAttribute("aria-selected", String(currentFilter === f.id));
+    btn.addEventListener("click", () => {
+      currentFilter = f.id;
+      renderCatalog();
+    });
+    filterBar.appendChild(btn);
+  }
+
+  const grid = document.getElementById("catalog-grid");
+  grid.textContent = "";
+  const filtered = currentFilter === "all"
+    ? PRODUCTS
+    : PRODUCTS.filter((p) => p.category === currentFilter);
+
+  for (const p of filtered) {
+    const info = currentLang === "en" ? p.en : p.zh;
+    const card = el("article", "tea-card");
+
+    const media = el("div", "tea-card-media");
+    const img = document.createElement("img");
+    img.src = p.image800;
+    img.srcset = `${p.image800} 800w, ${p.image} 1000w`;
+    img.sizes = "(max-width: 640px) 94vw, (max-width: 960px) 46vw, 350px";
+    img.width = 800;
+    img.height = 600;
+    img.loading = "eager";
+    img.decoding = "async";
+    img.alt = info.alt;
+    media.appendChild(img);
+    media.appendChild(el("span", "sku-badge", p.id));
+    const badgeClass = p.stock.status === "out_of_stock"
+      ? "stock-badge sold-out"
+      : p.stock.status === "low_stock"
+        ? "stock-badge low"
+        : "stock-badge";
+    media.appendChild(el("span", badgeClass, info.stockLabel));
+    card.appendChild(media);
+
+    const body = el("div", "tea-card-body");
+    body.appendChild(el("p", "tea-origin", `${info.origin} · ${p.elevationM}`));
+    const titleRow = el("div", "tea-title-row");
+    titleRow.appendChild(el("h3", "tea-title", info.name));
+    titleRow.appendChild(el("span", "tea-price", info.priceLabel));
+    body.appendChild(titleRow);
+    body.appendChild(el("p", "tea-spec", `${info.roast} · ${info.spec}`));
+    body.appendChild(el("p", "tea-summary", info.summary));
+
+    const tags = el("div", "tea-tags");
+    for (const tag of info.tags) {
+      tags.appendChild(el("span", "mini-tag", tag));
+    }
+    body.appendChild(tags);
+
+    const askBtn = el("button", "tea-ask-btn", c.askThisTea);
+    askBtn.type = "button";
+    askBtn.addEventListener("click", () => handleProductAsk(p.id));
+    body.appendChild(askBtn);
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  }
+}
+
+function renderRulesAndJson() {
+  const grid = document.getElementById("rules-grid");
+  grid.textContent = "";
+  for (const r of MERCHANT_RULES) {
+    const info = currentLang === "en" ? r.en : r.zh;
+    const card = el("article", "rule-card");
+    card.appendChild(el("span", "rule-id", r.id));
+    card.appendChild(el("h4", "", info.title));
+    card.appendChild(el("p", "", info.desc));
+    grid.appendChild(card);
+  }
+
+  const sampleSchema = {
+    storefront: currentLang === "en" ? "Cloud Mist Tea House (Demo)" : "雲霧茶室（示範商戶）",
+    currency: "TWD",
+    freeShippingThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
+    products: PRODUCTS.map((p) => ({
+      id: p.id,
+      name: currentLang === "en" ? p.en.name : p.zh.name,
+      elevation: p.elevationM,
+      priceTwd: p.priceTwd,
+      weightGrams: p.weightGrams,
+      stockQty: p.stock.qty,
+      coldBrewFriendly: p.coldBrewFriendly,
+      image: `/prototype/alishan-tea-concierge/${p.image}`,
+    })),
+    guardrails: MERCHANT_RULES.map((r) => r.id),
+  };
+
+  document.getElementById("json-preview").textContent = JSON.stringify(sampleSchema, null, 2);
+}
+
+function applyLiveDbOverrides() {
+  const winter = PRODUCTS.find((p) => p.id === "TEA-05");
+  if (winter) {
+    winter.stock.qty = liveWinterSoldOut ? 0 : DEFAULT_WINTER_QTY;
+    winter.stock.status = liveWinterSoldOut ? "out_of_stock" : "low_stock";
+    winter.zh.stockLabel = liveWinterSoldOut ? "本季暫時售完（0 罐）" : "限量餘 5 罐";
+    winter.en.stockLabel = liveWinterSoldOut ? "Sold out (0 left)" : "Low stock (5 tins left)";
+  }
+  KNOWLEDGE_BASE.shipping.freeThresholdTwd = liveShipThreshold;
+}
+
+function renderFlowAndComparison() {
+  const c = t();
+  const flow = document.getElementById("flow-diagram");
+  if (flow) {
+    flow.textContent = "";
+    c.flowSteps.forEach((step, idx) => {
+      const li = el("li", "flow-step");
+      li.appendChild(el("span", "flow-num", step.num));
+      li.appendChild(el("h4", "flow-step-title", step.title));
+      li.appendChild(el("p", "flow-step-desc", step.desc));
+      flow.appendChild(li);
+      if (idx < c.flowSteps.length - 1) {
+        const arrow = el("li", "flow-arrow", "→");
+        arrow.setAttribute("aria-hidden", "true");
+        flow.appendChild(arrow);
+      }
+    });
+  }
+
+  const compare = document.getElementById("compare-ai-grid");
+  if (compare) {
+    compare.textContent = "";
+    const makeCol = (title, items, variant) => {
+      const card = el("article", `compare-card compare-${variant}`);
+      card.appendChild(el("h4", "compare-head", title));
+      const ul = el("ul", "compare-list");
+      for (const item of items) ul.appendChild(el("li", "", item));
+      card.appendChild(ul);
+      return card;
+    };
+    compare.appendChild(makeCol(c.compareBadTitle, c.compareBadItems, "risk"));
+    compare.appendChild(makeCol(c.compareGoodTitle, c.compareGoodItems, "safe"));
+  }
+}
+
+function renderLiveDbPreview() {
+  const inBtn = document.getElementById("toggle-stock-in");
+  const outBtn = document.getElementById("toggle-stock-out");
+  const ship1500 = document.getElementById("toggle-ship-1500");
+  const ship2000 = document.getElementById("toggle-ship-2000");
+  if (inBtn && outBtn) {
+    inBtn.setAttribute("aria-pressed", String(!liveWinterSoldOut));
+    outBtn.setAttribute("aria-pressed", String(liveWinterSoldOut));
+  }
+  if (ship1500 && ship2000) {
+    ship1500.setAttribute("aria-pressed", String(liveShipThreshold === 1500));
+    ship2000.setAttribute("aria-pressed", String(liveShipThreshold === 2000));
+  }
+
+  const preview = document.getElementById("live-preview-body");
+  if (!preview) return;
+  preview.textContent = "";
+  const isEn = currentLang === "en";
+  const thresholdLabel = `NT$${liveShipThreshold.toLocaleString()}`;
+  const twoJx = 1760;
+  const free = twoJx >= liveShipThreshold;
+  const gap = Math.max(0, liveShipThreshold - twoJx);
+
+  const lines = isEn
+    ? [
+        liveWinterSoldOut
+          ? "• **Gift query (~NT$1,500)**: Automatically skips Alishan Winter Sprout (0 left) and recommends **Zhulu Gift Box (NT$1,680)** or **Shizhuo Qing Xin (NT$1,180)**."
+          : "• **Gift query (~NT$1,500)**: Includes **Alishan Winter Sprout (NT$1,380, 5 left)** alongside Zhulu Gift Box and Shizhuo Qing Xin.",
+        free
+          ? `• **Shipping for 2 tins of Jin Xuan (NT$1,760)**: Exceeds ${thresholdLabel} → replies **NT$0 free shipping**.`
+          : `• **Shipping for 2 tins of Jin Xuan (NT$1,760)**: NT$${gap.toLocaleString()} short of ${thresholdLabel} → replies **NT$100 courier / NT$60 store pickup** (suggests adding Cold-Brew Bags).`,
+      ]
+    : [
+        liveWinterSoldOut
+          ? "• **客人問送禮（預算 NT$1,500）**：自動跳過「阿里山冬片（0 罐）」，只推薦有現貨的 **珠露禮盒（NT$1,680）** 與 **石棹青心烏龍（NT$1,180）**。"
+          : "• **客人問送禮（預算 NT$1,500）**：會推薦 **阿里山冬片（NT$1,380，餘 5 罐）**、珠露禮盒與石棹青心烏龍。",
+        free
+          ? `• **客人問買兩罐金萱（NT$1,760）運費**：已達 ${thresholdLabel} 門檻 → 回覆 **享免運 NT$0**。`
+          : `• **客人問買兩罐金萱（NT$1,760）運費**：距 ${thresholdLabel} 門檻尚差 NT$${gap.toLocaleString()} → 改回覆 **宅配 NT$100／超商 NT$60**（並提醒可搭冷泡茶包湊免運）。`,
+      ];
+
+  appendRichParagraphs(preview, lines.join("\n\n"));
+}
+
+function renderClientGuide() {
+  const c = t();
+  const board = document.getElementById("split-board");
+  if (board) {
+    board.textContent = "";
+    const makePanel = (title, badge, items, variant) => {
+      const panel = el("article", `split-panel split-${variant}`);
+      const head = el("div", "split-head");
+      head.appendChild(el("h3", "split-title", title));
+      head.appendChild(el("span", "split-badge", badge));
+      panel.appendChild(head);
+      const ul = el("ul", "split-list");
+      for (const it of items) {
+        const li = document.createElement("li");
+        li.appendChild(el("strong", "split-item-head", it.head));
+        li.appendChild(el("span", "split-item-body", it.body));
+        ul.appendChild(li);
+      }
+      panel.appendChild(ul);
+      return panel;
+    };
+    board.appendChild(makePanel(c.splitAiTitle, c.splitAiBadge, c.splitAiItems, "ai"));
+    board.appendChild(makePanel(c.splitHumanTitle, c.splitHumanBadge, c.splitHumanItems, "human"));
+  }
+
+  const prep = document.getElementById("prep-grid");
+  if (prep) {
+    prep.textContent = "";
+    for (const item of c.prepItems) {
+      const li = el("li", "prep-card");
+      li.appendChild(el("span", "prep-num", item.num));
+      li.appendChild(el("h4", "prep-card-title", item.title));
+      li.appendChild(el("p", "prep-card-desc", item.desc));
+      prep.appendChild(li);
+    }
+  }
+}
+
+function renderGuide() {
+  const c = t();
+  const rollout = document.getElementById("rollout-track");
+  if (rollout) {
+    rollout.textContent = "";
+    for (const phase of c.rolloutPhases) {
+      const li = el("li", "rollout-card");
+      li.appendChild(el("span", "rollout-num", phase.num));
+      li.appendChild(el("h4", "rollout-card-title", phase.title));
+      li.appendChild(el("p", "rollout-card-desc", phase.desc));
+      rollout.appendChild(li);
+    }
+  }
+
+  const stepsGrid = document.getElementById("steps-grid");
+  stepsGrid.textContent = "";
+  for (const st of c.steps) {
+    const li = el("li", "step-card");
+    li.appendChild(el("span", "step-num", st.num));
+    li.appendChild(el("h3", "", st.title));
+    li.appendChild(el("p", "step-body", st.body));
+    li.appendChild(el("p", "step-tip", st.tip));
+    stepsGrid.appendChild(li);
+  }
+
+  const arch = document.getElementById("arch-diagram");
+  arch.textContent = "";
+
+  const makeNode = (title, items, isCenter = false) => {
+    const box = el("div", `arch-node${isCenter ? " center" : ""}`);
+    box.appendChild(el("h4", "", title));
+    const ul = document.createElement("ul");
+    for (const item of items) ul.appendChild(el("li", "", item));
+    box.appendChild(ul);
+    return box;
+  };
+
+  arch.appendChild(makeNode(c.archCol1, c.archCol1Items));
+  arch.appendChild(el("div", "arch-arrow", "→"));
+  arch.appendChild(makeNode(c.archCol2, c.archCol2Items, true));
+  arch.appendChild(el("div", "arch-arrow", "→"));
+  arch.appendChild(makeNode(c.archCol3, c.archCol3Items));
+
+  const ind = document.getElementById("industry-grid");
+  if (ind) {
+    ind.textContent = "";
+    for (const cardData of c.industryCards) {
+      const card = el("article", "industry-card");
+      card.appendChild(el("h4", "industry-tag", cardData.tag));
+      card.appendChild(el("p", "industry-row", cardData.db));
+      card.appendChild(el("p", "industry-row industry-ai", cardData.aiHandles));
+      card.appendChild(el("p", "industry-row industry-human", cardData.humanHandles));
+      ind.appendChild(card);
+    }
+  }
+
+  document.getElementById("code-preview").textContent = GEMINI_WORKER_SNIPPET;
+}
+
+function copyText(text, button, defaultKey) {
+  if (!navigator.clipboard) return;
+  navigator.clipboard.writeText(text).then(() => {
+    button.textContent = t().copied;
+    setTimeout(() => {
+      button.textContent = t()[defaultKey];
+    }, 1800);
+  });
+}
+
+function renderAll(resetConversation = false) {
+  applyLiveDbOverrides();
+  updateStaticCopy();
+  renderScenarios();
+  renderFlowAndComparison();
+  renderLiveDbPreview();
+  renderCatalog();
+  renderRulesAndJson();
+  renderClientGuide();
+  renderGuide();
+  if (resetConversation) {
+    resetChat(true);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderAll(true);
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("data-lang");
+      if (next && next !== currentLang) {
+        currentLang = next;
+        syncUrlLang();
+        renderAll(true);
+      }
+    });
+  });
+
+  document.getElementById("chat-reset")?.addEventListener("click", () => {
+    document.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("is-active"));
+    resetChat(false);
+  });
+
+  document.getElementById("chat-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = document.getElementById("chat-input");
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = "";
+    const answer = answerFreeText(val, currentLang);
+    messages.push({ id: ++msgCounter, role: "user", text: val });
+    messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
+    renderChatLog();
+  });
+
+  const jsonToggle = document.getElementById("json-toggle");
+  const jsonPanel = document.getElementById("json-panel");
+  const jsonLabel = document.getElementById("json-toggle-label");
+  jsonToggle?.addEventListener("click", () => {
+    const opening = jsonPanel.hidden;
+    jsonPanel.hidden = !opening;
+    jsonToggle.setAttribute("aria-expanded", String(opening));
+    jsonLabel.textContent = opening ? t().jsonToggleOpen : t().jsonToggleClosed;
+  });
+
+  const codeToggle = document.getElementById("code-toggle");
+  const codePanel = document.getElementById("code-panel");
+  const codeLabel = document.getElementById("code-toggle-label");
+  codeToggle?.addEventListener("click", () => {
+    const opening = codePanel.hidden;
+    codePanel.hidden = !opening;
+    codeToggle.setAttribute("aria-expanded", String(opening));
+    codeLabel.textContent = opening ? t().codeToggleOpen : t().codeToggleClosed;
+  });
+
+  document.getElementById("copy-json-btn")?.addEventListener("click", (e) => {
+    const text = document.getElementById("json-preview").textContent;
+    copyText(text, e.currentTarget, "copyJson");
+  });
+
+  document.getElementById("copy-code-btn")?.addEventListener("click", (e) => {
+    copyText(GEMINI_WORKER_SNIPPET, e.currentTarget, "copyCode");
+  });
+
+  const syncAfterToggle = () => {
+    applyLiveDbOverrides();
+    renderLiveDbPreview();
+    renderCatalog();
+    renderRulesAndJson();
+  };
+
+  document.getElementById("toggle-stock-in")?.addEventListener("click", () => {
+    liveWinterSoldOut = false;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-stock-out")?.addEventListener("click", () => {
+    liveWinterSoldOut = true;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-ship-1500")?.addEventListener("click", () => {
+    liveShipThreshold = 1500;
+    syncAfterToggle();
+  });
+
+  document.getElementById("toggle-ship-2000")?.addEventListener("click", () => {
+    liveShipThreshold = 2000;
+    syncAfterToggle();
+  });
+
+  document.getElementById("live-reset-btn")?.addEventListener("click", () => {
+    liveWinterSoldOut = false;
+    liveShipThreshold = DEFAULT_SHIP_THRESHOLD;
+    syncAfterToggle();
+  });
+
+  document.getElementById("live-apply-btn")?.addEventListener("click", () => {
+    applyLiveDbOverrides();
+    const scenarioId = liveShipThreshold !== DEFAULT_SHIP_THRESHOLD ? "shipping-stock" : "gift-japan";
+    handleScenario(scenarioId);
+    document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+
+// Demo-only shop contact button: reveals a note, sends nothing.
+document.getElementById("contact-demo")?.addEventListener("click", () => {
+  const note = document.getElementById("contact-note");
+  if (note) note.hidden = false;
+});

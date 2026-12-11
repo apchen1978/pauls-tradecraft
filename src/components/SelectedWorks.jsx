@@ -3,6 +3,15 @@ import { useLang } from "../i18n.jsx";
 import { selectedWorksContent } from "../data/selectedWorks.js";
 import { openGarageThenScroll } from "../sectionLinks.js";
 
+// Four works: a phone stays one column. A tablet stays two. Desktop is two-by-two
+// so the last row is not a single card, and each card keeps room for its theme line.
+// `row` is the four-across alternative; the class stays in source for comparison shots.
+const desktopGrids = {
+  pair: "md:grid-cols-2",
+  row: "md:grid-cols-2 xl:grid-cols-4",
+};
+const desktopGrid = desktopGrids.pair;
+
 // Finished bespoke key-art cover for prototypes without a static photo (e.g., SIGNAL//RIFT).
 function KineticKeyArt({ item }) {
   const bars = [26, 48, 72, 40, 88, 62, 96, 54, 78, 36, 66, 44, 84, 52, 30];
@@ -90,8 +99,10 @@ export default function SelectedWorks() {
           </p>
         </div>
 
-        {/* Disciplined equal-height 3-column commercial grid: all 3 flagship works scannable in one desktop screen */}
-        <ul className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {/* Four cards: one column on a phone, two on a tablet. Desktop is either
+            two-by-two (desktopGrid.pair) or four across (desktopGrid.row).
+            Both class strings stay in source so either layout can be previewed. */}
+        <ul className={`mt-7 grid grid-cols-1 gap-5 lg:gap-6 ${desktopGrid}`}>
           {content.items.map((item) => {
             const linkProps = item.external
               ? { target: "_blank", rel: "noopener noreferrer" }
@@ -99,7 +110,10 @@ export default function SelectedWorks() {
 
             return (
               <li key={item.id} className="flex">
-                <article className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]">
+                <article
+                  id={item.id === "portfolio-mori" ? "mori-soft-furnishing-website" : undefined}
+                  className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]"
+                >
                   {/* 16:9 Real Media / Key-Art Frame */}
                   <a
                     href={item.href}
@@ -114,7 +128,7 @@ export default function SelectedWorks() {
                           alt={item.coverAlt || item.title}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className={`h-full w-full ${item.coverFit === "contain" ? "object-contain p-3" : "object-cover object-center"} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
                         />
                         <div
                           aria-hidden="true"

@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ROOMVERSE 3D｜空間幻境 · Room 02 Brooklyn Studio</title>
 <meta name="description" content="ROOMVERSE 像 universe 一樣不只一個房間。第二個房間：Brooklyn Studio 的一人套房，六種感覺、處處可以換。">
-<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROOMVERSE 3D｜Room 02 · Brooklyn Studio">
+<meta property="og:description" content="ROOMVERSE 第二個房間：Brooklyn Studio 一人套房，六種感覺與即時光影互動習作。">
+<meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/poster-night-desktop.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/">
 <meta name="theme-color" content="#ecebe5">
 <script>if (new URLSearchParams(location.search).get("from") === "room01") document.documentElement.classList.add("arriving");</script>
 <link rel="stylesheet" href="../travel-door.css?v=3">
@@ -20,15 +25,17 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(16px, 3vw, 40px); }
   .left { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .exits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--moss); text-decoration: none; font-weight: 700; font-size: 14px; padding: 0 12px; border: 1px solid #a8afa5; border-radius: 999px; white-space: nowrap; }
+  .home { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--moss); text-decoration: none; font-weight: 700; font-size: 14px; padding: 0 12px; border: 1px solid #a8afa5; border-radius: 999px; white-space: nowrap; transition: background-color .18s ease, border-color .18s ease; }
+  .home:hover { background: color-mix(in srgb, var(--moss) 8%, transparent); border-color: var(--moss); }
   .home:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
   .mark { font-weight: 800; letter-spacing: .14em; font-size: 13px; }
-  #lang { position: relative; border: 1px solid #a8afa5; background: none; border-radius: 999px; padding: 7px 12px; font-weight: 700; color: var(--moss); cursor: pointer; }
+  #lang { position: relative; border: 1px solid #a8afa5; background: none; border-radius: 999px; padding: 7px 12px; font-weight: 700; color: var(--moss); cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
+  #lang:hover { background: color-mix(in srgb, var(--moss) 8%, transparent); border-color: var(--moss); }
   #lang::before { content: ""; position: absolute; inset: -7px -3px; border-radius: inherit; }
   .intro { padding: 4px clamp(16px, 3vw, 40px) 16px; max-width: 900px; }
   .mark { line-height: 1.3; }
   .room-no { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
-  .intro h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.15; margin: 0 0 10px; color: #0086c8; background: linear-gradient(90deg, #0086c8 0%, #3a5cff 52%, #7b4dff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .intro h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.14; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--ink); }
   .intro p { margin: 0; color: var(--muted); line-height: 1.7; font-size: clamp(15px, 1.4vw, 17px); }
   .room { position: relative; margin: 0 clamp(16px, 3vw, 40px); height: min(72vh, 760px); border-radius: 18px; overflow: hidden; background: #ddd6c8; }
   #stage { position: absolute; inset: 0; }
@@ -36,9 +43,9 @@
   .room::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 50% 46%, transparent 58%, rgba(30,20,12,.22) 100%); } /* a soft lens vignette, like a photograph */
   .poster { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, #0003 0%, #0000 35%, #0006 100%), url("poster-night-desktop.webp") center / cover no-repeat, #1b1c22; }
   .poster > div { text-align: center; }
-  .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 22px; border: 0; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0003; }
+  .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 24px; border: 1px solid #fff5; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0004; transition: transform .18s ease, background-color .18s ease; }
+  .poster button:hover { background: #264a4b; transform: translateY(-2px); }
   .poster button:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
-  .poster small { display: block; width: fit-content; max-width: 88%; margin: 10px auto 0; padding: 5px 12px; border-radius: 999px; background: #fffc; text-align: center; color: #24302c; font-size: 13px; line-height: 1.4; }
   .robot-hit { position: absolute; z-index: 4; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); cursor: pointer; touch-action: manipulation; }
   .robot-hit:focus-visible { outline: 3px solid #5a4cc8; outline-offset: 2px; }
   .robot-bubble { position: absolute; z-index: 5; transform: translateX(-50%); width: max-content; max-width: min(260px, 78%); padding: 9px 13px; border-radius: 14px; background: #fffc; color: #24302c; box-shadow: 0 5px 18px #0003; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; pointer-events: none; cursor: default; }
@@ -74,6 +81,8 @@
   .swaps button[aria-pressed="true"] { background: var(--moss); color: #fff; border-color: var(--moss); }
   .swaps button:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
   .note { padding: 14px clamp(16px, 3vw, 40px) 40px; color: var(--muted); font-size: 13px; line-height: 1.7; max-width: 900px; }
+  .note a { color: var(--moss); font-weight: 600; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .note a:hover { color: var(--ink); }
   @media (max-width: 768px) {
     .views .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .views button { width: 100%; padding: 10px 4px; border-radius: 14px; font-size: 13px; }
@@ -110,6 +119,7 @@
   .room.is-immersive .views button[aria-pressed="true"], .room.is-immersive .moods button[aria-pressed="true"] { background: #315c5d; color: #fff; }
   .room.is-immersive .moods button.shuffle { border-color: #bd9848; background: #f0d48d; color: #34280f; font-weight: 800; box-shadow: 0 2px 8px #0003; }
   .room.is-immersive .moods p { display: none; }
+  @media (max-width: 640px) { .room:has(#immersiveEnter:not([hidden])) #propStory { bottom: 66px !important; } } /* on a phone the hint line lifts above the Full screen button instead of covering it */
   .room.is-immersive #propStory { bottom: calc(var(--r02-dock, 0px) + 14px) !important; } /* like the page view, the hint line sits 14 px above the chip rows instead of under them */
   html.room-immersive, html.room-immersive body { overflow: hidden; overscroll-behavior: none; }
   .portal .travel-door-trigger { border-color: #aab5aa; background: #fbfaf6; color: #315c5d; }
@@ -117,6 +127,10 @@
   .robot-bubble [data-travel-door-action] { display: block; min-height: 44px; margin: 7px auto 0; pointer-events: auto; padding: 8px 12px; border: 1px solid #aab5aa; border-radius: 999px; background: #fbfaf6; color: #315c5d; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
   .robot-bubble [data-travel-door-action]:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
 </style>
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
 <header>
@@ -129,7 +143,7 @@
 </section>
 <section class="room" aria-labelledby="title">
   <div id="stage"></div>
-  <div class="poster" id="poster"><div><button id="enter" type="button"></button><small id="size"></small></div></div>
+  <div class="poster" id="poster"><div><button id="enter" type="button"></button></div></div>
   <p class="status" id="status" hidden></p>
   <button class="robot-hit" id="robotHitTarget" type="button" hidden></button>
   <div class="robot-bubble" id="robotBubble" hidden><span data-bubble-copy aria-live="polite"></span><button class="travel-door-trigger" data-travel-door-trigger data-travel-door-action type="button" hidden></button></div>
@@ -142,6 +156,7 @@
 <section class="views" id="views" hidden aria-label="views"><div class="row" id="viewRow" role="group"></div></section>
 <section class="moods" id="moods" hidden aria-labelledby="moodsLabel"><p id="moodsLabel" hidden></p><div class="row" id="moodRow" role="group"></div><p id="why" aria-live="polite"></p></section>
 <details class="swaps" id="swaps" hidden><summary id="swapsTitle"></summary><div id="swapGroups"></div></details>
+<p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
 <p class="note" id="note"></p>
 <p class="note" lang="en">弦樂音色 Strings sound: the violin section of <a href="https://github.com/sgossner/VSCO-2-CE">VS Chamber Orchestra: Community Edition</a> by Sam Gossner and Simon Dalzell, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
 <p class="note" lang="en">鋼琴音色 Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>

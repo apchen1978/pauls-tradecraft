@@ -304,6 +304,12 @@ h1 {
 .foot .cross-link::after { content: "→"; transition: transform .2s ease; }
 .foot .cross-link:hover, .foot .cross-link:focus-visible { background: rgba(255, 215, 138, .2); }
 .foot .cross-link:hover::after { transform: translateX(3px); }
+/* The way back to AI Lab: the same pill shape, in a quiet neutral, with the arrow on the left. */
+.foot .cross-link--quiet { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .05); color: inherit; }
+.foot .cross-link--quiet::before { content: "\2190"; transition: transform .2s ease; }
+.foot .cross-link--quiet::after { content: none; }
+.foot .cross-link--quiet:hover, .foot .cross-link--quiet:focus-visible { background: rgba(255, 255, 255, .14); }
+.foot .cross-link--quiet:hover::before { transform: translateX(-3px); }
 body.lounge-live .track-card:not(.is-live) { opacity: .4; filter: saturate(.62) brightness(.75); }
 .track-card.is-live {
   opacity: 1;

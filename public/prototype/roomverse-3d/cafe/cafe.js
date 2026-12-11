@@ -5,6 +5,9 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { loadModel } from "../bedroom/models.js?v=auto";
 import { auditRoom04 } from "./physics-audit.js?v=auto";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
+import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 import { createRoomSound } from "./sound.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
 
@@ -180,16 +183,42 @@ function makePlankTexture() {
   texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 8;
   return texture;
 }
-// Plaster: fine noise used only as a bump, so painted walls are not perfectly flat and the low sun rakes across them.
-function makePlasterBump() {
-  const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 256;
-  const g = canvas.getContext("2d"), image = g.createImageData(256, 256);
+// Plaster: subtle hand-troweled limewash colour variation + multi-scale mineral bump, wrapped seamlessly so large walls read architectural rather than flat.
+function makePlasterTextures() {
+  const size = 512;
+  const colorCanvas = document.createElement("canvas"); colorCanvas.width = colorCanvas.height = size;
+  const cg = colorCanvas.getContext("2d");
+  cg.fillStyle = "#faf8f4"; cg.fillRect(0, 0, size, size);
   let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 256 * 256; i++) { const v = 128 + (rnd() - .5) * 70; image.data.set([v, v, v, 255], i * 4); }
-  g.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.NoColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  return texture;
+  for (let i = 0; i < 36; i++) {
+    const cx = rnd() * size, cy = rnd() * size, r = 56 + rnd() * 96, warm = rnd() > 0.45;
+    const tint = warm ? "226,216,202" : "255,253,249", alpha = warm ? 0.045 : 0.055;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const grad = cg.createRadialGradient(cx + ox, cy + oy, r * 0.1, cx + ox, cy + oy, r);
+      grad.addColorStop(0, `rgba(${tint},${alpha})`);
+      grad.addColorStop(1, `rgba(${tint},0)`);
+      cg.fillStyle = grad; cg.fillRect(0, 0, size, size);
+    }
+  }
+  const colorImg = cg.getImageData(0, 0, size, size);
+  const bumpCanvas = document.createElement("canvas"); bumpCanvas.width = bumpCanvas.height = size;
+  const bg = bumpCanvas.getContext("2d"), bumpImg = bg.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const idx = (y * size + x) * 4;
+    const grain = (rnd() - 0.5) * 14;
+    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.45));
+    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.45));
+    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.45));
+    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 12;
+    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 48));
+    bumpImg.data[idx] = bumpImg.data[idx + 1] = bumpImg.data[idx + 2] = bv; bumpImg.data[idx + 3] = 255;
+  }
+  cg.putImageData(colorImg, 0, 0); bg.putImageData(bumpImg, 0, 0);
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
+  const bump = new THREE.CanvasTexture(bumpCanvas);
+  bump.colorSpace = THREE.NoColorSpace; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.anisotropy = 8;
+  return { map, bump };
 }
 
 function makeBrushedSteelTexture() {
@@ -483,8 +512,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const clockHands = []; // {pivot, kind} for the wall clock; updated on every render so the hands show the real time
   const textureLoader = new THREE.TextureLoader();
   const artBase = new URL("./art/", import.meta.url).href;
-  const MOBILE_ART = new Set(["room04-brick-red-v1.webp", "room04-oak-panel-v1.webp", "room04-counter-stone-v1.webp", "room04-menu-board-b-v1.webp"]);
-  const artUrl = (file) => artBase + (compact && MOBILE_ART.has(file) ? file.replace(/-v(\d+)\.webp$/, "-mobile-v$1.webp") : file);
+  // Phone-size copies (about 70 percent of the width, same pictures). A file without a -vN suffix gets "-mobile-v1" before .webp.
+  const MOBILE_ART = new Set(["room04-brick-red-v1.webp", "room04-oak-panel-v1.webp", "room04-counter-stone-v1.webp", "room04-menu-board-b-v1.webp",
+    "room04-print-river-evening-v1.webp", "room04-floor-herringbone.webp", "room04-print-p2-shikumen-door.webp", "room04-clock-a-dial.webp", "room04-print-p5-river-boat.webp", "room04-print-p8-steam.webp", "room04-print-p7-bicycle.webp", "room04-print-p4-coffee-cup.webp", "room04-print-p6-window-shadow.webp", "room04-print-ai-open-horizon.webp", "room04-tv-s1-rain-street.webp", "room04-tv-s3-window.webp"]);
+  const mobileName = (file) => /-v\d+\.webp$/.test(file) ? file.replace(/-v(\d+)\.webp$/, "-mobile-v$1.webp") : file.replace(/\.webp$/, "-mobile-v1.webp");
+  const artUrl = (file) => artBase + (compact && MOBILE_ART.has(file) ? mobileName(file) : file);
   const loadedArt = new Set();
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   function paint(file, { srgb = true, repeat = [1, 1], then } = {}) {
@@ -494,11 +526,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       loadedArt.add(file); then(texture); if (typeof reapplyLook === "function") reapplyLook(); render();
     });
   }
-  const plaster = makePlasterBump(); plaster.repeat.set(2, 2);
+  const plaster = makePlasterTextures(); plaster.map.repeat.set(1.5, 1.5); plaster.bump.repeat.set(1.5, 1.5);
   const brushedSteel = makeBrushedSteelTexture();
   const fabric = makeFabricTextures();
   const materials = {
-    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, roughness: 0.95, bumpMap: plaster, bumpScale: 0.6 }),
+    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.48 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: makePlankTexture(), bumpScale: 1.4, emissive: COLORS.ceiling, emissiveIntensity: 0.16 }), // a ceiling faces away from every light; a little glow stands in for light bounced up off the floor
     floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.62 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x9a4f33, roughness: 0.93 }),
@@ -509,11 +541,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.62, emissive: COLORS.olive, emissiveIntensity: 0.26 }),
     wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x596a47, roughness: 0.55, emissive: COLORS.olive, emissiveIntensity: 0.33 }), // the battens, a shade lighter than the panel so the board-and-batten relief reads on a wall the sun never reaches
     brassRail: new THREE.MeshStandardMaterial({ color: 0xb8842e, roughness: 0.36, metalness: 0.8, emissive: 0x5a3a0c, emissiveIntensity: 0.75 }), // the foot rail stands in the low sun, where the lamps' pale brass burnt out to cream
-    black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.6 }),
+    black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.42, metalness: 0.18 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85 }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xbfa77e, map: brushedSteel, roughness: 0.3, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.006, metalness: 0.92, emissive: 0x2a2010, emissiveIntensity: 0.3 }), // Paul 2026-11-18: the checkout stand, a light brushed champagne metal like a retail tablet stand
-    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.5 }),
+    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.44 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
     chalk: new THREE.MeshStandardMaterial({ color: COLORS.chalk, roughness: 0.95 }),
     plant: new THREE.MeshStandardMaterial({ color: COLORS.plant, roughness: 0.9 }),
@@ -589,7 +621,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   setTimeout(() => paint("room04-street-corner-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-street-corner-golden-v1.webp"; materials.streetFront.userData.dry = t; materials.streetFront.map = t; materials.streetFront.color.set(0xffffff); materials.streetFront.needsUpdate = true; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } }), 0);
 
   paint("room04-oak-panel-v1.webp", { then: (t) => { materials.oak.map = t; materials.oak.color.set(0xffffff); materials.oak.needsUpdate = true; materials.oakDeep.map = t; materials.oakDeep.color.set(0xe0bd90); materials.oakDeep.needsUpdate = true; } });
-  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.color.set(0xffffff); materials.stone.needsUpdate = true; } });
+  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.bumpMap = t; materials.stone.bumpScale = 0.006; materials.stone.color.set(0xffffff); materials.stone.needsUpdate = true; } });
   paint("room04-menu-board-a-v1.webp", { then: (t) => { materials.menuA.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.coffee); materials.menuA.color.set(0xffffff); materials.menuA.needsUpdate = true; } });
   paint("room04-menu-board-b-v1.webp", { then: (t) => { materials.menuB.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.other); materials.menuB.color.set(0xffffff); materials.menuB.needsUpdate = true; } });
 
@@ -654,7 +686,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       state: () => ({ state: state(), blink, gaze }),
     };
   })();
-  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.35, frame: 0.5 };
+  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -765,22 +797,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
-  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close" }) => {
+  const ceramicCup = ({ x, y, z, scale = 1, saucer = true, spoon = saucer, coffee = false, latte = false, material = "ceramic", detail = "close", service = false, yaw = 0 }) => {
     const s = scale, small = detail === "small", points = [[0, 0.002], [0.021, 0.002], [0.024, 0.004], [0.025, 0.008], [0.031, 0.051], [0.0325, 0.054], [0.034, 0.054], [0.034, 0.051], [0.029, 0.05], [0.023, 0.012], [0.019, 0.008], [0, 0.008]];
-    const base = y + (saucer ? 0.009 * s : 0);
+    // The counter set has a tulip bowl, recessed foot ring, and integrated rolled lip nested in a sculpted saucer well.
+    const profile = service ? [[0, 0.0025], [0.017, 0.0025], [0.0185, 0.0005], [0.0215, 0.0005], [0.023, 0.003], [0.0235, 0.007], [0.0278, 0.0135], [0.032, 0.024], [0.0352, 0.036], [0.037, 0.048], [0.0375, 0.0535], [0.0368, 0.0562], [0.0352, 0.0572], [0.0335, 0.056], [0.033, 0.051], [0.0318, 0.040], [0.0292, 0.028], [0.0245, 0.018], [0.0185, 0.013], [0, 0.012]] : points;
+    const base = y + (saucer ? (service ? 0.010 : 0.009) * s : 0);
+    const segs = small ? 12 : (service ? 36 : 24);
     if (saucer) {
-      const dish = [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
-      part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), 20).translate(x, y, z), { tile: 1 });
-      part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
+      const dish = service
+        ? [[0, 0.002], [0.024, 0.002], [0.026, 0], [0.030, 0], [0.033, 0.0025], [0.047, 0.006], [0.0575, 0.0115], [0.0635, 0.0158], [0.0626, 0.0176], [0.0598, 0.0172], [0.050, 0.0124], [0.035, 0.009], [0.027, 0.0085], [0.024, 0.0105], [0, 0.0105]]
+        : [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
+      part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), service ? 36 : 20).translate(x, y, z), { tile: 1 });
+      if (!service) part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
     }
-    part(material, new THREE.LatheGeometry(points.map(([r, h]) => new THREE.Vector2(r * s, h * s)), small ? 12 : 24).translate(x, base, z), { tile: 1 });
-    part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
-    const handle = new THREE.CatmullRomCurve3([[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]].map(([dx, dy]) => new THREE.Vector3(x + dx * s, base + dy * s, z)));
-    part(material, new THREE.TubeGeometry(handle, small ? 8 : 12, 0.0045 * s, small ? 5 : 6, false), { tile: 1 });
+    part(material, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * s, h * s)), segs).translate(x, base, z), { tile: 1 });
+    if (!service) part(material, new THREE.TorusGeometry(0.0318 * s, 0.002 * s, small ? 5 : 7, small ? 12 : 20).rotateX(Math.PI / 2).translate(x, base + 0.053 * s, z), { tile: 1 });
+    const grip = service ? [[0.0335, 0.046], [0.0455, 0.0485], [0.0545, 0.0425], [0.053, 0.0305], [0.0435, 0.022], [0.0295, 0.0215]] : [[0.031, 0.044], [0.046, 0.045], [0.058, 0.038], [0.059, 0.023], [0.048, 0.015], [0.030, 0.018]];
+    const handle = new THREE.CatmullRomCurve3(grip.map(([dx, dy]) => new THREE.Vector3(x + dx * s * Math.cos(yaw), base + dy * s, z + dx * s * Math.sin(yaw))));
+    part(material, new THREE.TubeGeometry(handle, small ? 8 : (service ? 18 : 12), (service ? 0.0034 : 0.0045) * s, small ? 5 : (service ? 10 : 6), false), { tile: 1 });
     if (coffee) {
-      const surface = base + 0.047 * s;
-      part("coffee", new THREE.CircleGeometry(0.0285 * s, 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
-      part("kraft", new THREE.TorusGeometry(0.027 * s, 0.0015 * s, 5, 20).rotateX(Math.PI / 2).translate(x, surface + 0.0005 * s, z), { tile: 1 });
+      const surface = base + (service ? 0.0495 : 0.047) * s;
+      part("coffee", new THREE.CircleGeometry((service ? 0.033 : 0.0285) * s, service ? 32 : 20).rotateX(-Math.PI / 2).translate(x, surface, z), { tile: 1 });
+      part("kraft", new THREE.TorusGeometry((service ? 0.0317 : 0.027) * s, (service ? 0.0013 : 0.0015) * s, 5, service ? 32 : 20).rotateX(Math.PI / 2).translate(x, surface + 0.0004 * s, z), { tile: 1 });
       if (latte) {
         const heart = new THREE.Shape(); heart.moveTo(0, -0.009); heart.bezierCurveTo(-0.018, 0.002, -0.009, 0.013, 0, 0.006); heart.bezierCurveTo(0.009, 0.013, 0.018, 0.002, 0, -0.009);
         part("ceramic", new THREE.ShapeGeometry(heart).rotateX(-Math.PI / 2).translate(x, surface + 0.0015 * s, z), { tile: 1 });
@@ -1144,6 +1182,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (const p of [[zf, base], [zb, base + Hh], [zf, base + Hh - R]]) part("black", rodGeometry([x0 + 0.012, p[1], p[0]], [x1 - 0.012, p[1], p[0]], 0.006), { tile: 1 });
     const shelfY = base + 0.28;
     slab("glass", [x0 + 0.014, x1 - 0.014], [shelfY - 0.003, shelfY + 0.003], [zb + 0.01, zf - 0.015], { tile: 1 });
+    // A thin smoked-clay display liner leaves the glass edge visible and gives the pale pastries a quiet backdrop.
+    part("loungeDetail", colorize(new THREE.BoxGeometry(x1 - x0 - 0.09, 0.002, zf - zb - 0.10)
+      .translate(cx, shelfY + 0.0025, (zb + zf) / 2), 0x80685b), { tile: 1 });
     part("steel", rodGeometry([x0 + 0.014, shelfY + 0.006, zf - 0.015], [x1 - 0.014, shelfY + 0.006, zf - 0.015], 0.0045), { tile: 1 });
     for (const x of [x0 + 0.014, x1 - 0.014]) slab("black", [x - 0.006, x + 0.006], [shelfY - 0.012, shelfY], [zb + 0.01, zf - 0.015], { tile: 1 });
     // Warm strip light under the top front edge.
@@ -1152,7 +1193,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const pz = (zb + zf) / 2 + 0.01;
     for (const [px, py] of plates) {
       if (py > shelfY + 0.01) part("ceramic", new THREE.CylinderGeometry(0.052, 0.06, py - shelfY, 16).translate(px, shelfY + (py - shelfY) / 2, pz), { tile: 1 });
-      part("ceramic", new THREE.CylinderGeometry(0.09, 0.083, 0.009, 24).translate(px, py + 0.0045, pz), { tile: 1 });
+      // Muted clay dishes separate the pale pastries from the glass shelf while the light ceramic risers keep the display airy.
+      part("loungeDetail", colorize(new THREE.CylinderGeometry(0.094, 0.087, 0.009, 24).translate(px, py + 0.0045, pz), 0x776054), { tile: 1 });
     }
     const croissant = (x, y, z, turn) => { // one curved, tapered body with six folded ridges and baked vertex colours
       const positions = [], colors = [], indices = [], baked = new THREE.Color(), golden = new THREE.Color(0xf2b85f), toasted = new THREE.Color(0xa85b23);
@@ -1284,6 +1326,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       }
     }
     // A compact bottle tray: four generic green sparkling waters and two clear mineral waters.
+    // The lower pastries sit on a matching thin liner; the bottle tray keeps its own lighter finish.
+    part("loungeDetail", colorize(new THREE.BoxGeometry(0.58, 0.0015, 0.36)
+      .translate(1.53, base - 0.00025, pz), 0x80685b), { tile: 1 });
     slab("kraft", [1.87, 2.27], [base + 0.0088, base + 0.018], [pz - 0.105, pz + 0.105], { tile: 1 }); // bottom 0.2 mm into the plate under it (it hung 1 mm over)
     // Four green sparkling waters, then (Paul 2026-11-18) two small still waters in place of the plain clear ones: Room 03's Evian-style bottle by its record player
     // (the same lathe profile, grip ribs, water to the shoulder and fluted cap) at 0.8 scale, so its 248 mm fits under the glass shelf with 11 mm to spare, with a
@@ -1342,7 +1387,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         slab("paper", [1.224 + col * 0.021 + px * 0.0026, 1.226 + col * 0.021 + px * 0.0026], [shelfY + 0.141 - row * 0.025 - py * 0.0028, shelfY + 0.143 - row * 0.025 - py * 0.0028], [zf - 0.041, zf - 0.039], { tile: 1 });
       }
     }
-    const caseLight = new THREE.PointLight(0xffd7a0, 0.9, 1.3, 2); caseLight.position.set(cx, base + Hh - 0.05, (zb + zf) / 2); scene.add(caseLight);
+    const caseLight = new THREE.PointLight(0xffd7a0, 0.72, 1.3, 2); caseLight.position.set(cx, base + Hh - 0.05, (zb + zf) / 2); scene.add(caseLight);
   }
 
   // Two ROOMVERSE robots work the bar (Paul, 2026-11-13). Paul did not want them floating on the counter: each one now stands on its own FLOOR PEDESTAL (a dark column on a
@@ -1551,7 +1596,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const ARM_REST = 0.28, ARM_PLAY = 3.45;
   const setArm = (value) => { armPivot.rotation.y = value; };
   const recordTrackListeners = [], recordStateListeners = [];
-  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic();
+  const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic(), morningPour = createMorningMusic(), waltz = createSundayWaltz(), goldenTide = createGoldenTideMusic();
   let epicOn = false, synthKind = "epic"; // synthKind: which piece the shared night engine plays, "epic" (series night) or "day" (晨曦, Paul 2026-11-22: Room 01's day piece joins this record's round as its fifth side). Series night: the record plays the epic orchestral piece (its own synthesis, like the synth fallback) instead of the record files
   const titles = roomSound.tracks();
   let recordTrack = -1, usingSynth = false;
@@ -1562,7 +1607,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The order the four sides play in (Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second): Slow Tempo, Bund Swing, Lane in the Afternoon, Night on the Bund.
   // A side keeps its own number everywhere else (its files, its cover, its lines on the page); only the order they follow one another changes.
   const ROOM04_ORDER = [0, 3, 1, 2];
-  const ROOM04_TRACK_VERSIONS = ["v3", "v2", "v2", "v3"]; // which generation of each rendered side ships: Slow Tempo is v3 (26 bars, small room, violin pad) and Bund Swing is v2 (48 bars)
+  const ROOM04_TRACK_VERSIONS = ["v3", "v3", "v4", "v4"]; // which generation of each rendered side ships: Slow Tempo/Lane are v3; Night on the Bund & Bund Swing are v4 (CC0 real wind/brass, with v3 kept as fallback)
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: ROOM04_ORDER.map((index) => ({
@@ -1571,6 +1616,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       sources: [
         { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.m4a`, import.meta.url).href },
         { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.ogg`, import.meta.url).href },
+        ...(ROOM04_TRACK_VERSIONS[index] === "v4" ? [
+          { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-v3.m4a`, import.meta.url).href },
+          { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-v3.ogg`, import.meta.url).href },
+        ] : []),
       ],
       artwork: [
         { src: new URL(`./audio/room04-record-cover-${index}-512-v1.jpg`, import.meta.url).href, sizes: "512x512", type: "image/jpeg" },
@@ -1632,19 +1681,34 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
   const stopRecordPlayback = () => {
     if (!recordPlaying && player.state().index < 0 && !epicOn) return false;
-    roomSound.stop(); epicNight.stop(); epicOn = false; usingSynth = false; player.stop();
+    roomSound.stop(); epicNight.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); epicOn = false; usingSynth = false; player.stop();
     return true;
   };
   const playRecord = () => {
     const media = player.state();
     if (recordPlaying || media.pending) return false;
-    if (currentMood === "series") { player.stop(); roomSound.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; } // series night: the epic piece (the Night on the Bund cover stands in for it)
+    if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...ROOM04_ORDER, titles.length]; // the sides in the order they play, then the fifth side
+      const round = [...ROOM04_ORDER, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // four rendered sides, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
-      if (recordTrack === titles.length) { // the fifth side: 午後上行 (Room 01's ambient groove), played by the shared synthesis engine (the Lane in the Afternoon cover stands in)
-        player.stop(); roomSound.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
+      if (recordTrack === titles.length) {
+        player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
+        if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
+        return epicOn;
+      }
+      if (recordTrack === titles.length + 1) {
+        player.stop(); roomSound.stop(); epicNight.stop(); waltz.stop(); goldenTide.stop(); synthKind = "morning"; epicOn = morningPour.start(0); usingSynth = epicOn;
+        if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
+        return epicOn;
+      }
+      if (recordTrack === titles.length + 2) {
+        player.stop(); roomSound.stop(); epicNight.stop(); morningPour.stop(); goldenTide.stop(); synthKind = "waltz"; epicOn = waltz.start(); usingSynth = epicOn;
+        if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
+        return epicOn;
+      }
+      if (recordTrack === titles.length + 3) {
+        player.stop(); roomSound.stop(); epicNight.stop(); morningPour.stop(); waltz.stop(); synthKind = "golden"; epicOn = goldenTide.start(0); usingSynth = epicOn;
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
@@ -1653,7 +1717,12 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     return true;
   };
   function soundState() {
-    if (epicOn) return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
+    if (epicOn) {
+      if (synthKind === "golden") return { ...goldenTide.state(), title: "金色潮汐", titleEn: "Golden Tide", track: 7, golden: true, backend: "synth" };
+      if (synthKind === "waltz") return { ...waltz.state(), title: "週日華爾滋", titleEn: "Sunday Waltz", track: 6, waltz: true, backend: "synth" };
+      if (synthKind === "morning") return { ...morningPour.state(), title: "早安咖啡", titleEn: "Morning Pour", track: 5, morning: true, backend: "synth" };
+      return synthKind === "day" ? { ...epicNight.state(), title: "午後上行", titleEn: "Afternoon Ascending", track: 1, day: true, backend: "synth" } : { ...epicNight.state(), title: "追劇夜", titleEn: "Series Night", track: 2, epic: true, backend: "synth" };
+    }
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
     const track = Math.max(0, index >= 0 ? ROOM04_ORDER[index] : recordTrack);
@@ -2085,18 +2154,20 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // front edge. It is now turned to follow the edge (its yaw is the slope of the shift curve) and each cup takes the shift of its own x.
     {
       const bx0 = -1.14, bx1 = -0.69, bxm = (bx0 + bx1) / 2, slope = (counterShift(bx1) - counterShift(bx0)) / (bx1 - bx0);
+      const boardAngle = -Math.atan(slope);
       partShift = counterShift(bxm);
-      part("oak", new THREE.BoxGeometry(bx1 - bx0, 0.018, 0.21).rotateY(-Math.atan(slope)).translate(bxm, top + 0.009, c.z1 - 0.175), { tile: 1 });
-      // Paul 2026-11-23: three identical cups in an even row along this board, like a cupping set: repetition reads as
-      // order and the row carries the rhythm. Old -> new: two cups at -1.03 / -0.81 -> three at -1.06 / -0.92 / -0.78,
-      // 140 mm apart. They take the BOARD's shift (its middle), not each cup's own: the board is one rigid box turned to
-      // follow the curved edge, so a per-cup shift left two of them up to 100 mm off the board, which the construction
-      // audit caught the moment they were registered.
-      const boardTop = top + 0.018, boardZ = c.z1 - 0.175 + counterShift(bxm);
-      const boardSurface = { shape: "rect", x0: bx0, x1: bx1, z0: boardZ - 0.105, z1: boardZ + 0.105, y: boardTop };
-      for (const [index, x] of [-1.06, -0.92, -0.78].entries()) {
-        ceramicCup({ x, y: boardTop, z: c.z1 - 0.175, coffee: true });
-        registerSupport(`bar-cupping-cup-${index}`, "rest", { base: { x, y: boardTop, z: boardZ, radius: 0.062 }, surface: boardSurface });
+      part("oak", new THREE.BoxGeometry(bx1 - bx0, 0.018, 0.21).rotateY(boardAngle).translate(bxm, top + 0.009, c.z1 - 0.175), { tile: 1 });
+      // Paul 2026-11-23 / 2026-12-01: three matching cups spaced evenly along the rotated oak board's own centerline,
+      // with subtle natural handle and spoon variations so the cupping row reads as calm and hand-placed.
+      const boardTop = top + 0.018, boardZLocal = c.z1 - 0.175;
+      for (const [index, offset] of [-0.142, 0, 0.142].entries()) {
+        const cx = bxm + offset * Math.cos(boardAngle), cz = boardZLocal - offset * Math.sin(boardAngle);
+        const yaw = boardAngle + [0.18, 0.42, 0.26][index];
+        ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, spoon: false, service: true, yaw });
+        registerSupport(`bar-cupping-cup-${index}`, "rest", {
+          base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.0635 },
+          surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(0.105, 0.225 - Math.abs(offset)), y: boardTop },
+        });
       }
     }
     partShift = counterShift(-0.57); // Paul 2026-11-22: the biscuit plate was built with the shift of the board beside it (x -0.92, 19 cm towards the guests) but stands at x -0.57, where the counter edge has swung 12 cm the other way: it hung over the front edge. It now follows the counter at its own x.
@@ -2454,7 +2525,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const atlases = {}, pendingGalleries = new Set(); let wallMaterial = null;
     function setGallery(key) {
       if (!wallMaterial) return;
-      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; render(); return; }
+      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; galleryRef.readyKey = key; render(); return; }
       const files = key === "a" ? PRINT_FILES : key === "b" ? PRINT_FILES_B : key === "c" ? PRINT_FILES_C : key === "d" ? PRINT_FILES_D : null;
       if (!files || pendingGalleries.has(key)) return;
       pendingGalleries.add(key);
@@ -2813,10 +2884,13 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       for (const [bx2, by2, bz2] of [[0.016, 0.152, 0.006], [0.026, 0.139, 0.012], [0.007, 0.139, 0.0]]) part("loungeDetail", colorize(new THREE.SphereGeometry(0.0062, 8, 6).scale(1, 1.3, 1).translate(SX + bx2, T + by2, zc + bz2), 0xe86a55), { tile: 1 });
     }
 
-    partShift = counterShift(-0.9);
+    // Moved off x -0.90 (where the pin and slips pierced the middle cupping cup on the oak board) to beside the checkout terminal.
+    partShift = 0;
+    const spikeX = 1.09, spikeZ = -0.76;
     // receipt spike: a steel disc, a pin and a few white slips
-    part("steel", new THREE.CylinderGeometry(0.03, 0.03, 0.008, 20).translate(-0.9, T + 0.004, zc), { tile: 1 }); part("steel", new THREE.CylinderGeometry(0.0025, 0.0025, 0.12, 6).translate(-0.9, T + 0.068, zc), { tile: 1 });
-    for (let i = 0; i < 4; i++) slab("paper", [-0.9 - 0.025, -0.9 + 0.025], [T + 0.012 + i * 0.012, T + 0.0138 + i * 0.012], [zc - 0.02 + (i % 2) * 0.006, zc + 0.02 + (i % 2) * 0.006], { tile: 1 });
+    part("steel", new THREE.CylinderGeometry(0.03, 0.03, 0.008, 20).translate(spikeX, T + 0.004, spikeZ), { tile: 1 }); part("steel", new THREE.CylinderGeometry(0.0025, 0.0025, 0.12, 6).translate(spikeX, T + 0.068, spikeZ), { tile: 1 });
+    for (let i = 0; i < 4; i++) slab("paper", [spikeX - 0.025, spikeX + 0.025], [T + 0.012 + i * 0.012, T + 0.0138 + i * 0.012], [spikeZ - 0.02 + (i % 2) * 0.006, spikeZ + 0.02 + (i % 2) * 0.006], { tile: 1 });
+    registerSupport("bar-receipt-spike", "rest", { base: { x: spikeX, y: T, z: spikeZ, radius: 0.03 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
   }
   partShift = 0;
 
@@ -2836,7 +2910,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     boxPart("oak", 0.07, 0.47, 2.2, bx + 0.23, 0.615, bz, 0.025);
     const addCushion = (width, height, depth, x, y, z, sag, tone) => {
       part("loungeSeat", colorize(cushionGeometry(width, height, depth, sag).translate(x, y, z), tone));
-      detail(cushionWeltGeometry(width, depth, y + 0.003, x, z, 0.0038), 0xb88a68);
+      detail(cushionWeltGeometry(width, depth, y + 0.003, x, z, 0.0038), 0x8f6758);
     };
     [
       [-0.700, 0.590, 0.108, 0.566, 0.010, 0xe5d9cd],
@@ -3955,7 +4029,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = live.pendant * 1.5; materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(0, live.pendant - 0.4) * 0.8; floorLampLight.intensity = Math.max(0, live.pendant - 0.3) * 1.9;
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = live.pendant * 1.5; materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(0, live.pendant - 0.22) * 0.72; floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
@@ -4101,7 +4175,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const wallpaperTextures = {};
   function applyWall() {
     const paper = LOOK_GROUPS.wallpaper[currentLook.wallpaper];
-    if (!paper) { materials.wall.map = null; materials.wall.color.setHex(LOOK_GROUPS.wall[currentLook.wall]); materials.wallFeature.map = null; materials.wallFeature.color.copy(materials.wall.color).multiply(CLAY_TINT); }
+    if (!paper) { materials.wall.map = plaster.map; materials.wall.color.setHex(LOOK_GROUPS.wall[currentLook.wall]); materials.wallFeature.map = plaster.map; materials.wallFeature.color.copy(materials.wall.color).multiply(CLAY_TINT); }
     else {
       const [file, size] = paper;
       const texture = wallpaperTextures[file] ||= textureLoader.load(file.startsWith("room04-") ? artUrl(file) : new URL(`../tex/${file}`, import.meta.url).href, () => render());
@@ -4287,6 +4361,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
 
   const instance = {
+    firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
     camera, controls, render, resize, setMood,
     moods: () => Object.keys(MOODS),
     benchmark: (frames = 120) => {

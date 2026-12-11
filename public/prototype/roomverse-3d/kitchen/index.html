@@ -3,10 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f0e8dc">
   <link rel="stylesheet" href="../travel-door.css?v=3">
-  <title>ROOMVERSE 3D</title>
+  <title>ROOMVERSE 3D · Room 03 Bay Area Kitchen</title>
+  <meta name="description" content="ROOMVERSE 第三個房間：灣區家庭廚房的建築語彙與即時光影互動習作，插畫示意，非實際建案。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ROOMVERSE 3D · Room 03 Bay Area Kitchen">
+  <meta property="og:description" content="ROOMVERSE 第三個房間：灣區家庭廚房的建築語彙與即時光影互動習作，插畫示意。">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/og-roomverse-3d.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/">
   <style>
     :root { color-scheme: light; --ink:#292c26; --muted:#66685e; --paper:#faf8f2; --olive:#596043; --line:#d4cebf; }
     * { box-sizing:border-box; }
@@ -15,7 +21,8 @@
     header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; padding:14px clamp(16px,3vw,40px); }
     .brand { font-size:12px; letter-spacing:.12em; font-weight:800; color:#596043; }
     .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; margin-left:auto; max-width:100%; }
-    #lang { min-width:44px; min-height:44px; padding:7px 14px; border:1px solid #a9a38f; border-radius:999px; background:transparent; color:var(--olive); font:700 14px system-ui,sans-serif; cursor:pointer; }
+    #lang { min-width:44px; min-height:44px; padding:7px 14px; border:1px solid #a9a38f; border-radius:999px; background:transparent; color:var(--olive); font:700 14px system-ui,sans-serif; cursor:pointer; transition:background-color .18s ease, border-color .18s ease; }
+    #lang:hover { background:#e7e2d4; border-color:var(--olive); }
     .intro { max-width:950px; padding:4px clamp(16px,3vw,40px) 14px; }
     h1 { margin:0 0 8px; font-size:clamp(26px,4vw,42px); line-height:1.12; letter-spacing:-.025em; color:#3b4130; }
     .lead { margin:0; max-width:820px; color:var(--muted); font-size:clamp(14px,1.5vw,17px); line-height:1.65; }
@@ -26,11 +33,13 @@
     .status { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%); padding:9px 14px; border-radius:999px; background:#fffE; font-size:14px; }
     .immersive-enter,.immersive-exit { display:none; }
     .view-buttons { position:absolute; z-index:4; top:10px; left:10px; display:flex; flex-wrap:wrap; gap:8px; }
+    .view-swipe-hint { display:none; }
     .center-view, .plaque-view, .nook-view, .record-view { min-height:44px; padding:9px 14px; border:1px solid #fff9; border-radius:999px; background:#29352de8; color:#fff; font:700 14px system-ui,sans-serif; cursor:pointer; }
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:12px clamp(12px,2vw,28px) 0; }
     .moods { display:flex; flex-wrap:wrap; gap:8px; }
     @media (max-width:500px) {
-      .toolbar .moods button { flex:1 1 30%; }
+      .toolbar .moods { gap:6px; }
+      .toolbar .moods button { padding:8px 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .moods, .moods button, .mood-note { transition:none; scroll-behavior:auto; }
@@ -52,12 +61,18 @@
     #randomLookStatus { color:var(--muted); font-size:13px; line-height:1.4; }
     .mood-note { min-height:1.4em; margin:8px clamp(12px,2vw,28px) 0; color:var(--muted); font-size:13px; line-height:1.5; }
     .note { padding:12px clamp(16px,3vw,40px) 34px; max-width:900px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .note a { color:var(--olive); font-weight:600; text-underline-offset:3px; text-decoration-thickness:1px; }
+    .note a:hover { color:var(--ink); }
     html.room-immersive,html.room-immersive body { overflow:hidden; overscroll-behavior:none; }
     .immersive-enter:not([hidden]) { display:block; position:absolute; z-index:5; right:10px; bottom:10px; background:#29352de8; border-color:#fff9; color:#fff; } /* the full-screen button shows at every width (Paul, 2026-11-17) */
     @media (max-width:768px) {
       header { padding:10px 14px; }
       .intro { padding:4px 14px 12px; }
       .room { margin:0 8px; height:clamp(360px,100vw,450px); min-height:360px; border-radius:14px; }
+      .view-buttons { right:10px; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; scrollbar-width:none; touch-action:pan-x; }
+      .view-buttons::-webkit-scrollbar { display:none; }
+      .view-buttons button { flex:0 0 auto; white-space:nowrap; }
+      .view-swipe-hint:not([hidden]) { display:block; position:absolute; z-index:4; top:62px; right:12px; padding:4px 8px; border-radius:999px; background:#29352dce; color:#fff; font:600 11px system-ui,sans-serif; pointer-events:none; }
       .immersive-enter:not([hidden]) { display:block; position:absolute; z-index:5; right:10px; bottom:10px; background:#29352de8; border-color:#fff9; color:#fff; }
       .toolbar { margin:10px 8px 0; }
       .note { padding-top:10px; }
@@ -78,7 +93,8 @@
     .room.is-immersive .moods button { flex:0 0 auto; background:#faf8f2ee; white-space:nowrap; scroll-snap-align:start; }
     .room.is-immersive .moods button[aria-pressed="true"] { background:#596043; color:#fff; }
     header .brand { margin-right:auto; }
-    .exit-nav { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:8px 13px; border:1px solid #a9a38f; border-radius:999px; background:var(--paper); color:var(--olive); font:700 13px system-ui,sans-serif; text-decoration:none; white-space:nowrap; cursor:pointer; }
+    .exit-nav { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:8px 13px; border:1px solid #a9a38f; border-radius:999px; background:var(--paper); color:var(--olive); font:700 13px system-ui,sans-serif; text-decoration:none; white-space:nowrap; cursor:pointer; transition:background-color .18s ease, border-color .18s ease; }
+    .exit-nav:hover { background:#e7e2d4; border-color:var(--olive); }
     .exit-nav:focus-visible { outline:3px solid #b57943; outline-offset:3px; }
     .immersive-exits { display:none; }
     .room.is-immersive .immersive-exits { display:flex; flex-wrap:nowrap; justify-content:flex-end; align-items:center; gap:6px; position:absolute; z-index:5; top:calc(8px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:max-content; max-width:calc(100% - 16px - 5.5rem); pointer-events:none; }
@@ -97,6 +113,10 @@
     .robot-links .travel-door-trigger { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border-radius:999px; background:#38463a; color:#fffaf0; font-weight:700; font-size:13px; }
     .robot-links .travel-door-trigger:focus-visible { outline:3px solid #e3b23c; outline-offset:2px; }
   </style>
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/">
+  <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/">
+  <script src="/seo-lang.js?v=1" defer></script>
 </head>
 <body>
   <header>
@@ -121,6 +141,7 @@
         <button class="nook-view" id="nookView" type="button" hidden></button>
         <button class="record-view" id="recordView" type="button" hidden></button>
       </div>
+      <span class="view-swipe-hint" id="viewSwipeHint" hidden></span>
       <button class="immersive-enter" id="immersiveEnter" type="button" hidden></button>
       <button class="immersive-exit" id="immersiveExit" type="button"></button>
       <div class="immersive-controls" id="immersiveControls"></div>
@@ -140,6 +161,7 @@
     </div>
     <p class="mood-note" id="why" aria-live="polite"></p>
     <details class="swaps" id="swaps" hidden><summary id="swapsTitle"></summary><div id="swapGroups"></div></details>
+    <p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
     <p class="note" id="note"></p>
   </main>
   <script type="module" src="page.js?v=auto"></script>

@@ -6,6 +6,8 @@ import * as THREE from "../vendor/three.module.min.js"; // same self-hosted thre
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 import { loadModel, loadGlb } from "./models.js?v=5";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
+import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
+import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 import { createRoomRecord } from "./sound.js?v=auto"; // the record by the window plays one piece (Brooklyn Windowsill)
 import { createGameMusic } from "./game-score.js?v=auto"; // Paul 2026-11-28: in the late-night game mood the record plays the 夜戰 EDM loop
 
@@ -147,7 +149,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // on the left, and the bed side on the right. On a phone the screen is too narrow to hold the whole room, so the buttons below the
   // room turn the head for you; dragging still works within the same limits.
   // The fourth look, "centre", is absolute: the camera walks to the middle of the room at eye height and the head can turn a full circle.
-  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .1, 1.4] : [.22, .12, 1.35], tv: [.43, .01], bed: compact ? [-.4, .03, 1.9] : [-.4, .08, 1.45] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
+  // The bed look is tilted up by 0.12 (phones 0.14) and zoomed in a little more than before (2026-12-09): from this high corner the sofa back sat in the middle of the bottom edge,
+  // a large, faceted blue-grey shape that read as unfinished, and on a phone it also covered the tap hint. Looking slightly higher keeps the bed, nightstand and record cabinet and drops the sofa out of the frame.
+  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .1, 1.4] : [.22, .12, 1.35], tv: [.43, .01], bed: compact ? [-.4, .17, 2.13] : [-.4, .20, 1.71] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
   // The "Sofa corner" look (Paul 2026-11-28: the sofa, its stone table and the rug were hardly visible from any look): an absolute look like "Stand in the middle", the camera walks to the middle of the room and
   // turns east to the sofa from about 1.8 m, about 30 degrees down, so the sofa, the table with its mug and books, and the rug with the slippers are all in the picture. Any other look button walks back out.
   { const from = compact ? new THREE.Vector3(-.4, 1.35, .55) : new THREE.Vector3(-.75, 1.4, .5), to = compact ? new THREE.Vector3(1.0, .3, .95) : new THREE.Vector3(1.0, .42, .95), d = to.clone().sub(from);
@@ -224,10 +228,20 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (!bubble || bubble.hidden) return;
     // The bubble is centred on its left value, so keep half its own width (plus 8 px) inside the stage: at 390 px a 152 px bubble anchored at 34 px used to hang 42 px off the left edge and lose its first characters.
     const bubbleHalf = bubble.offsetWidth / 2 + 8;
-    bubble.style.left = `${Math.max(bubbleHalf, Math.min(rect.width - bubbleHalf, x))}px`;
     const bubbleHeight = bubble.offsetHeight;
+    // A speaker behind the camera or outside the picture projects to a mirrored corner: speak from the lower middle of the picture instead (as Room 01 does).
+    const offScreen = center.z >= 1 || Math.abs(center.x) > 1.1 || Math.abs(center.y) > 1.1;
+    const left = offScreen ? rect.width / 2 : Math.max(bubbleHalf, Math.min(rect.width - bubbleHalf, x));
     const headY = (1 - head.y) * rect.height / 2;
-    bubble.style.top = `${Math.max(8, Math.min(rect.height - bubbleHeight - 8, headY - bubbleHeight - 10))}px`;
+    let top = offScreen ? rect.height - bubbleHeight - 76 : Math.max(8, Math.min(rect.height - bubbleHeight - 8, headY - bubbleHeight - 10));
+    // Keep clear of the Full screen button: lift the bubble above it if it would cover it.
+    const enter = stage.querySelector(".immersive-enter");
+    if (enter && !enter.hidden && enter.offsetParent) {
+      const c = enter.getBoundingClientRect(), cl = c.left - rect.left, cr = c.right - rect.left, ct = c.top - rect.top, cb = c.bottom - rect.top, half = bubble.offsetWidth / 2;
+      if (!(left + half <= cl - 4 || left - half >= cr + 4 || top + bubbleHeight <= ct - 4 || top >= cb + 4)) top = ct - bubbleHeight - 8;
+    }
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${Math.max(8, Math.min(rect.height - bubbleHeight - 8, top))}px`;
   }
 
   function showRobotBubble(message) {
@@ -540,7 +554,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (story === "vinyl-corner") { // the record corner: a tap starts a piece, every next tap goes to the next one (round the four), a tap on the tonearm stops it
       if (recordMusic.state().playing && armTapped()) { recordMusic.stop(); deckSync(); showPropStory("vinyl-lifted"); return; } // a tap on the tonearm lifts the needle
       const now = recordMusic.next(); if (now >= 0) vinylFound = true; deckSync();
-      showPropStory(now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
+      showPropStory(now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
     if (story) showPropStory(story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
@@ -554,7 +568,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "vinyl-corner": { zh: "黑膠一次只放一張，A 面放完才翻面。", en: "One record at a time; flip it only when side A ends." },
     "vinyl-music": { zh: "♪ 布魯克林窗台（A 面）。🎹 鋼琴和老派節拍。點唱片換下一首，點唱針停止。", en: "♪ Brooklyn Windowsill (side A). 🎹 Piano over a dusty beat. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-night": { zh: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。點唱片換下一首，點唱針停止。", en: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film’s opening titles. Tap the record for the next piece, tap the needle to stop." },
-    "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、低音和薩克斯風，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, bass and saxophone building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、808 低音和鋼琴弦樂，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, deep 808 bass and piano with strings building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-morning": { zh: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。點唱片換下一首，點唱針停止。", en: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-golden": { zh: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。點唱片換下一首，點唱針停止。", en: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808 groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-lifted": { zh: "唱針抬起來了。再點唱片，從頭開始。", en: "The needle is lifted. Tap the record to start again." },
     "vinyl-music-b": { zh: "♪ 防火梯的雨（B 面）。🎹 慢一點的深夜鋼琴，窗外下著雨。點唱片換下一首，點唱針停止。", en: "♪ Fire Escape Rain (side B). 🎹 A slower late-night piano, rain at the window. Tap the record for the next piece, tap the needle to stop." },
     "hint-vinyl": { zh: "點一下發光圈裡的唱片機，有音樂喔 🎵", en: "Tap the record player in the glowing ring for some music 🎵" },
@@ -573,15 +589,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Paul 2026-11-28: every tap on the record goes to the NEXT piece, and after the last it comes round to the first; the tonearm is what stops it (a tap on the arm lifts the needle). One playlist of four,
   // 0 = side A (Brooklyn Windowsill), 1 = side B (Fire Escape Rain), 2 = Series Night, 3 = Late-Night Game. The first tap starts the piece that matches the mood (series night: 2, late-night game: 3, else 0).
   const recordMusic = (() => {
-    const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(); let current = -1;
-    const stopAll = () => { base.stop(); epic.stop(); game.stop(); };
-    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : game.start(0); current = ok ? i : -1; return current; };
+    const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(), morning = createMorningMusic(), golden = createGoldenTideMusic(); let current = -1;
+    const stopAll = () => { base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
+    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : golden.start(0); current = ok ? i : -1; return current; };
     return {
       start: (w) => startAt(w === 1 ? 1 : 0) >= 0,
       stop() { stopAll(); current = -1; },
-      resume() { base.resume?.(); epic.resume?.(); game.resume?.(); },
-      next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : (current + 1) % 4); }, // returns the piece now playing, or -1
+      resume() { base.resume?.(); epic.resume?.(); game.resume?.(); morning.resume?.(); golden.resume?.(); },
+      next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : (current + 1) % 6); }, // returns the piece now playing, or -1
       state() {
+        if (current === 5) { const gt = golden.state(); return { ...gt, side: 5, title: "金色潮汐", titleEn: "Golden Tide", golden: true }; }
+        if (current === 4) { const m = morning.state(); return { ...m, side: 4, title: "早安咖啡", titleEn: "Morning Pour", morning: true }; }
         if (current === 3) { const g = game.state(); return { ...g, side: 3, title: "夜戰", titleEn: "Late-Night Game", game: true }; }
         if (current === 2) { const e = epic.state(); return { ...e, side: 2, title: "追劇夜", titleEn: "Series Night", epic: true }; }
         return base.state();
@@ -877,7 +895,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Bedding tones: the duvet reads ~4-5 % darker and ~3 % warmer than the sheet, so the two do not merge into one white slab.
   const DUVET_TINT = [1.03, .995, .94];
   const sheetMat = new THREE.MeshStandardMaterial({ color: "#efe8dd", roughness: .95 });
-  const duvetMat = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const duvetMat = new THREE.MeshPhysicalMaterial({ roughness: .9, sheen: .28, sheenRoughness: .8, sheenColor: new THREE.Color("#efe6d4") });
   duvetMat.color.setRGB(...DUVET_TINT);
   const throwMat = new THREE.MeshStandardMaterial({ map: weaveTexture("#4b5059", "#33373d"), roughness: 1 });
   const beddingArt = {};
@@ -896,12 +914,31 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   duvetMat.map = linenNoise();
   art("room02-throw-knit-v1.webp", { repeat: [3.3, 3.3], apply: (t) => { beddingArt.throw = t; if (chosen.bedding === "stone" || chosen.bedding === "olive") useBeddingArt(); } });
   art("room02-duvet-linen-v1.webp", { repeat: [5.7, 5.7], apply: (t) => { beddingArt.duvet = t; if (chosen.bedding === "stone" || chosen.bedding === "olive") useBeddingArt(); } }); // Codex's plain greige linen, about 30 cm a tile
-  const pillowMat = new THREE.MeshStandardMaterial({ color: "#f3eee3", roughness: .95, side: THREE.DoubleSide });
-  const pillowMatB = pillowMat.clone(); // two pillows, two colours (Paul 2026-10-24: two white ones looked like a hotel): an American pair, each bedding set has its own
-  const PILLOWS = { olive: ["#2f4258", "#c0703f"], stone: ["#2f4258", "#c0703f"], mist: ["#f1ede4", "#b9573f"], clay: ["#e8dfcf", "#2f3b52"] }; // navy + rust, cream + rust, oat + navy
-  const setPillows = (set) => { const [a, b] = PILLOWS[set] ?? PILLOWS.olive; pillowMat.color.set(a); pillowMatB.color.set(b); pillowMat.needsUpdate = pillowMatB.needsUpdate = true; };
+  // Cotton wrinkle bump, shared; not sRGB (it is a height field). A soft sheen keeps the cloth from reading as plastic or paper.
+  const pillowBump = canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#747474"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 58; i++) {
+      const light = i % 2, a = .07 + (i % 5) * .025, y0 = (i * 53) % h;
+      ctx.strokeStyle = `rgba(${light ? 255 : 36},${light ? 255 : 36},${light ? 255 : 36},${a})`;
+      ctx.lineWidth = 1.1 + (i % 5);
+      ctx.beginPath(); ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(w * .3, y0 + ((i * 17) % 36) - 18, w * .65, y0 + ((i * 11) % 36) - 18, w, y0 + ((i * 7) % 24) - 12);
+      ctx.stroke();
+    }
+  }, { repeat: [2.2, 1.4], srgb: false });
+  const pillowCloth = () => new THREE.MeshPhysicalMaterial({
+    color: "#f3eee3", roughness: .84, metalness: 0, sheen: .3, sheenRoughness: .85,
+    sheenColor: new THREE.Color("#f4ead6"), bumpMap: pillowBump, bumpScale: .65, side: THREE.DoubleSide,
+  });
+  const pillowMat = pillowCloth(), pillowMatB = pillowCloth(), pillowMatC = pillowCloth(); // two sleeping pillows and a smaller accent in front
+  const PILLOWS = { olive: ["#2f4258", "#c0703f", "#e6dfd0"], stone: ["#2f4258", "#c0703f", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#2f4258"], clay: ["#e8dfcf", "#2f3b52", "#c0703f"] }; // navy + rust + oat, cream + rust + navy, oat + navy + rust
+  const setPillows = (set) => {
+    const [a, b, c] = PILLOWS[set] ?? PILLOWS.olive;
+    pillowMat.color.set(a); pillowMatB.color.set(b); pillowMatC.color.set(c);
+    pillowMat.needsUpdate = pillowMatB.needsUpdate = pillowMatC.needsUpdate = true;
+  };
   setPillows(chosen.bedding);
-  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMat.map = pillowMatB.map = t; setPillows(chosen.bedding); } });
+  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMat.map = pillowMatB.map = pillowMatC.map = t; setPillows(chosen.bedding); } });
   const bed = new THREE.Group(); bed.name = "bed"; root.add(bed);
   const part = (geo, mat, name, x, y, z) => {
     const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; bed.add(m); return m;
@@ -928,22 +965,49 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     }
     g.computeVertexNormals(); return g;
   };
-  // A pillow is two soft sheets sewn along a square outline: plump in the middle, pinched at the seam — but the seam keeps a
-  // 1.8 cm welt so the rim reads as fabric rather than paper, and the corners taper to a point. A narrow band joins the two sheets
-  // along the rim, so the pillow is closed and casts a solid shadow. (A smooth ellipsoid reads as a stone.)
-  const pillowGeo = (w, h, d, dent = .02) => {
-    const nx = 16, nz = 11, row = nx + 1, n = row * (nz + 1), welt = .018;
+  // A pillow is two soft sheets sewn along a rounded outline: plump in the middle, pinched at the corners,
+  // a slightly rounded underside so it rests on an area, a gentle head dent, and piping on the seam.
+  // The pillowcase flange was removed (Paul 2026-12-02): from the record-player view it read as a flat slab
+  // sticking out in front of the near sleeping pillow, which no real pillow does.
+  // A narrow band closes the rim so the pillow casts a solid shadow. (A smooth ellipsoid reads as a stone;
+  // a rectangular plan reads as a box.) seed shifts the dent and the wrinkles so the two sleeping pillows
+  // and the accent are not copies of one shape.
+  const pillowOutline = (u, v, w, d) => { // u,v in [-1,1] → x,z on a rounded plan that bows a little at mid-edge
+    const radius = .28, au = Math.abs(u), av = Math.abs(v), sx = 1 - radius, sz = 1 - radius;
+    let pu = u, pv = v;
+    if (au > sx && av > sz) {
+      const du = (au - sx) / radius, dv = (av - sz) / radius, len = Math.hypot(du, dv);
+      if (len > 1) { pu = Math.sign(u) * (sx + radius * du / len); pv = Math.sign(v) * (sz + radius * dv / len); }
+    }
+    const bow = .03; // mid-edge bow, so the sides are not a ruler line
+    return [pu * (w / 2) * (1 + bow * (1 - pv * pv)), pv * (d / 2) * (1 + bow * (1 - pu * pu) * .6)];
+  };
+  const pillowGeo = (w, h, d, dent = .02, seed = 0) => {
+    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1), welt = .016, flange = 0;
     const pos = [], uv = [], idx = [];
     for (const side of [1, -1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const u = i / nx * 2 - 1, v = j / nz * 2 - 1;
-      const t = Math.pow(Math.max(1 - u * u, 0), .5) * Math.pow(Math.max(1 - v * v, 0), .5);
-      const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .22); // 0 at the corners, 1 along the edges
-      // The underside is flatter than the crown, so a pillow rests on the one under it over an area instead of touching on a single
-      // point: two dome-to-dome surfaces read as floating however close they are.
-      const prof = side > 0 ? t : Math.min(1, t * 2.1);
-      let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .12));
-      if (side > 0) y -= dent * Math.exp(-Math.pow(u / .3, 2)) * (1 - v * v);
-      pos.push(u * w / 2, y, v * d / 2); uv.push(i / nx, j / nz);
+      const t = Math.pow(Math.max(1 - u * u, 0), .55) * Math.pow(Math.max(1 - v * v, 0), .55);
+      const corner = Math.min(1, Math.min(1 - Math.abs(u), 1 - Math.abs(v)) / .28); // 0 at the corners, 1 along the flats
+      // The underside is flatter than the crown, so a pillow rests over an area instead of touching on a point.
+      const prof = side > 0 ? t : Math.min(1, t * 1.85); // a little rounded on the underside, not a flat board
+      let y = side * Math.max((h / 2) * prof, welt * Math.max(corner, .16));
+      const back = Math.max(0, -v);
+      if (side > 0) y -= .007 * back * back * (1 - u * u); // a slight sag where the pillow leans on the headboard
+      const du = u + .13 + seed * .04, dv = v - .06;
+      if (side > 0) {
+        // The head rests off centre; wrinkles gather toward that dent and toward the sewn corners.
+        y -= dent * Math.exp(-Math.pow(du / .36, 2) - Math.pow(dv / .62, 2));
+        y += .007 * Math.sin(11 * u + 5 * v + seed * 2.1) * Math.exp(-Math.pow((Math.abs(u) - .72) / .22, 2)) * (1 - v * v);
+        y += .004 * Math.sin(17 * u - 9 * v + seed) * t * t;
+        const ang = Math.atan2(dv, du), dentR = Math.hypot(du / .36, dv / .62);
+        y += .0035 * Math.sin(14 * ang + seed) * Math.exp(-Math.pow((dentR - .5) / .28, 2));
+        y -= .007 * Math.exp(-Math.pow((Math.max(Math.abs(u), Math.abs(v)) - .88) / .05, 2)) * corner;
+      } else {
+        y += .003 * Math.sin(9 * u + 4 * v + seed) * t;
+      }
+      const [x, z] = pillowOutline(u, v, w, d);
+      pos.push(x, y, z); uv.push(i / nx, j / nz);
     }
     for (const [side, b] of [[1, 0], [-1, n]]) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const a = b + j * row + i, c = a + row, bb = a + 1, e = c + 1;
@@ -953,7 +1017,46 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const band = (i0, j0, i1, j1) => idx.push(F(i0, j0), B(i0, j0), F(i1, j1), F(i1, j1), B(i0, j0), B(i1, j1));
     for (let i = 0; i < nx; i++) { band(i, 0, i + 1, 0); band(i + 1, nz, i, nz); }
     for (let j = 0; j < nz; j++) { band(0, j, 0, j + 1); band(nx, j + 1, nx, j); }
+    // Optional pillowcase flange (0 on the bed pillows: a hem here read as a flat slab from the side).
+    const rim = [];
+    if (flange > 0) {
+    for (let i = 0; i <= nx; i++) rim.push([i, 0]);
+    for (let j = 1; j <= nz; j++) rim.push([nx, j]);
+    for (let i = nx - 1; i >= 0; i--) rim.push([i, nz]);
+    for (let j = nz - 1; j >= 1; j--) rim.push([0, j]);
+    const fBase = 2 * n, fCount = rim.length;
+    for (let k = 0; k < fCount; k++) {
+      const [i, j] = rim[k], [i1, j1] = rim[(k + 1) % fCount], [i0, j0] = rim[(k - 1 + fCount) % fCount];
+      const [x, z] = pillowOutline(i / nx * 2 - 1, j / nz * 2 - 1, w, d);
+      const [x1, z1] = pillowOutline(i1 / nx * 2 - 1, j1 / nz * 2 - 1, w, d);
+      const [x0, z0] = pillowOutline(i0 / nx * 2 - 1, j0 / nz * 2 - 1, w, d);
+      let ox = z0 - z1, oz = x1 - x0, len = Math.hypot(ox, oz) || 1;
+      ox = x + ox / len * flange; oz = z + oz / len * flange;
+      pos.push(ox, .0012, oz, ox, -.0012, oz); uv.push(i / nx, j / nz, i / nx, j / nz);
+    }
+    const fTop = (k) => fBase + k * 2, fBot = (k) => fBase + k * 2 + 1;
+    for (let k = 0; k < fCount; k++) {
+      const k1 = (k + 1) % fCount, [i, j] = rim[k], [i1, j1] = rim[k1];
+      idx.push(F(i, j), F(i1, j1), fTop(k1), F(i, j), fTop(k1), fTop(k));
+      idx.push(B(i, j), fBot(k), fBot(k1), B(i, j), fBot(k1), B(i1, j1));
+      idx.push(fTop(k), fTop(k1), fBot(k1), fTop(k), fBot(k1), fBot(k));
+    }
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  };
+  const pillowPiping = (pillow, w, d, material) => {
+    const pts = [];
+    const steps = 64;
+    for (let s = 0; s < steps; s++) {
+      const p = s / steps * 4;
+      const u = p < 1 ? -1 + 2 * p : p < 2 ? 1 : p < 3 ? 1 - 2 * (p - 2) : -1;
+      const v = p < 1 ? -1 : p < 2 ? -1 + 2 * (p - 1) : p < 3 ? 1 : 1 - 2 * (p - 3);
+      const [x, z] = pillowOutline(u, v, w, d);
+      pts.push(new THREE.Vector3(x, 0, z));
+    }
+    const outline = new THREE.CatmullRomCurve3(pts, true, "centripetal");
+    const seam = new THREE.Mesh(new THREE.TubeGeometry(outline, 80, .0035, 5, true), material);
+    seam.name = "pillow-piping"; seam.castShadow = true; pillow.add(seam);
   };
   // The duvet is one sheet laid over the bed: flat on top with soft folds, rolled over the mattress edges and hanging 15 cm down the sides
   // and the foot, with the head end turned back in a fold. Real sizes: 106 cm across the top, covering from the foot to 30 cm from the head.
@@ -980,8 +1083,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const corner = Math.exp(-Math.pow(ex - ez, 2) / .0016) * Math.min(1, hang / .08);
         if (corner > .01) { const push = .010 * Math.sin((ex + ez) * 42 + 1.3) * corner; z += push; } // fold in depth only: keeps the duvet inside the bed width
       } else {
-        y += .011 * Math.sin(a * 9 + 1.3) * Math.sin(b * 5.5) + .007 * Math.sin(b * 13 + a * 3) + .018 * Math.exp(-Math.pow((b - (hzHead + .1)) / .07, 2)) // a turned-back head fold
-          - .014 * Math.exp(-Math.pow((b - hzHead) / .035, 2));
+        y += .011 * Math.sin(a * 9 + 1.3) * Math.sin(b * 5.5) + .007 * Math.sin(b * 13 + a * 3)
+          + .026 * Math.exp(-Math.pow((b - (hzHead + .12)) / .08, 2)) // a fuller turned-back fold at the head
+          - .016 * Math.exp(-Math.pow((b - hzHead) / .04, 2));
+        // light quilting on the top, faded at the fold so the turn-down stays a soft roll
+        const quilt = .0032 * (1 - Math.abs(Math.cos(a * 22))) * (1 - Math.abs(Math.cos(b * 18)));
+        y -= quilt * (1 - Math.exp(-Math.pow((b - (hzHead + .12)) / .08, 2)));
       }
       pos.push(x, y, z); uv.push((a + A) / (2 * A), (b - hzHead) / (Bmax - hzHead));
     }
@@ -1005,8 +1112,24 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const inset = t * t * (3 - 2 * t), top = Math.max(0, Math.min(1, (y + .01) / .035));
         const hem = Math.max(0, Math.min(1, (-y - .105) / .05));
         const fold = (.008 * Math.sin(Math.PI * 2 * (3 * u + .8 * v) + .3) + .005 * Math.sin(Math.PI * 2 * (4.6 * v - 1.15 * u) + .9)) * inset * top;
-        const hemWave = .008 * Math.sin(Math.PI * 2 * (3.6 * u + .55 * v) + .5) * hem;
-        pos.setY(i, y + fold + hemWave);
+        const hemWave = (.013 * Math.sin(Math.PI * 2 * (2.8 * u + .35 * v) + .5)
+          + .006 * Math.sin(Math.PI * 2 * (5.2 * v - .7 * u))) * hem;
+        const quilt = .0028 * Math.abs(Math.sin(Math.PI * 7 * u)) * Math.abs(Math.sin(Math.PI * 9 * v)) * inset * top;
+        // a slightly fuller turn-down along the head edge of the painted sheet (low v)
+        const turn = .01 * Math.exp(-Math.pow((v - .08) / .07, 2)) * inset * top;
+        let y2 = y + fold + hemWave - quilt + turn, z2 = pos.getZ(i);
+        // Paul 2026-12-03: the turned-back flap is a flat rectangle with square corners
+        // that stuck out past the near sleeping pillow like a plate. Lower the front lip,
+        // round the corners and pull them back so the fold tucks under the pillows.
+        if (y > .045 && v < .27) {
+          const lip = Math.max(0, Math.min(1, (v - .16) / .10)); // 0 mid-flap, 1 at the front edge
+          const side = Math.max(0, Math.min(1, (Math.abs(u - .5) - .32) / .18));
+          const round = Math.min(1, Math.hypot(lip * 1.05, side));
+          y2 -= Math.max(0, y2 - .042) * (.4 * lip + .55 * round * round);
+          y2 += .006 * Math.sin(u * Math.PI * 7 + .5) * lip * (1 - side); // a soft, uneven hem
+          z2 -= .04 * lip * (.45 + .55 * side); // pull the lip back, more at the corners
+        }
+        pos.setY(i, y2); pos.setZ(i, z2);
       }
       pos.needsUpdate = true; o.geometry.computeVertexNormals();
       for (let i = 0; i < uv.array.length; i++) uv.array[i] /= 1.7;
@@ -1045,10 +1168,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     throwMat.side = THREE.DoubleSide;
     part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
     part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
-  // 19 cm pillow. The grey cushion that leaned on it is gone (Paul: it looked fake); the pillow alone reads cleaner.
-  const bedPillow = part(pillowGeo(.7, .19, .46, .034), pillowMat, "bed-pillow", BED.x - .38, BED.top + .082, north + .36);
+  // Two sleeping pillows against the headboard, slightly different lofts, and a smaller accent pillow in front
+  // of the far sleeping pillow (clear of the near one). Each sleeping pillow is pressed a few millimetres into
+  // the mattress so it reads as resting, not placed; the accent sits on the duvet. The grey cushion is still
+  // gone (Paul: it looked fake); this accent uses the same sewn pillow shape, just smaller and at a casual angle.
+  const pillowSeat = (h, embed) => BED.top + h / 2 - embed;
+  const bedPillow = part(pillowGeo(.7, .185, .46, .036, 0), pillowMat, "bed-pillow", BED.x - .34, pillowSeat(.185, .008), north + .24);
   bedPillow.rotation.set(0, .05, .012);
-  part(pillowGeo(.7, .19, .46, .034), pillowMatB, "bed-pillow-2", BED.x + .38, BED.top + .082, north + .36).rotation.set(0, -.04, -.01); // a double bed: two pillows
+  pillowPiping(bedPillow, .7, .46, new THREE.MeshStandardMaterial({ color: "#8a8074", roughness: 1 }));
+  const bedPillowB = part(pillowGeo(.68, .2, .44, .028, 1), pillowMatB, "bed-pillow-2", BED.x + .34, pillowSeat(.2, .008), north + .235);
+  bedPillowB.rotation.set(0, -.08, -.02);
+  pillowPiping(bedPillowB, .68, .44, new THREE.MeshStandardMaterial({ color: "#b8896a", roughness: 1 }));
+  // Paul 2026-12-03: the rust accent sat tight against the near sleeping pillow (their bounds overlapped).
+  // It now sits in front of the far pillow with a clear gap, on the duvet, not floating.
+  const bedPillowC = part(pillowGeo(.5, .105, .24, .01, 2), pillowMatC, "bed-pillow-accent", BED.x + .4, pillowSeat(.105, .004) + .044, north + .70);
+  bedPillowC.rotation.set(-.05, -.1, -.02);
+  pillowPiping(bedPillowC, .5, .24, new THREE.MeshStandardMaterial({ color: "#d4cdc0", roughness: 1 }));
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
@@ -1440,7 +1575,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint reflection of the window and the room
     ctx.fillStyle = "#0c0e12"; ctx.fillRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgba(190,205,225,.20)"); g.addColorStop(.45, "rgba(190,205,225,.05)"); g.addColorStop(1, "rgba(255,230,200,.03)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(205,220,240,.10)"; ctx.fillRect(18, 14, 62, 44); ctx.fillStyle = "rgba(12,14,18,.5)"; ctx.fillRect(48, 14, 2, 44); ctx.fillRect(18, 35, 62, 2); // the window, as a ghost
+    // The window's ghost used to be a pale rectangle cut by one upright and one cross bar: four panes, which read as a Windows logo on a dark screen (Paul 2026-12-10).
+    // Now it is only soft light with no corners and no bars: a wide slanted sheen and one blurred glow, the way glass really smears a bright window.
+    const sheen = ctx.createLinearGradient(w * .05, h * .95, w * .55, h * .05); sheen.addColorStop(0, "rgba(205,220,240,0)"); sheen.addColorStop(.42, "rgba(205,220,240,.085)"); sheen.addColorStop(.62, "rgba(205,220,240,.03)"); sheen.addColorStop(1, "rgba(205,220,240,0)");
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * .26, h * .30, 2, w * .26, h * .30, w * .30); glow.addColorStop(0, "rgba(205,220,240,.10)"); glow.addColorStop(1, "rgba(205,220,240,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
   });
   const tvScreen = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tvReflect, roughness: .12, metalness: .3 });
   // A fully procedural, source-clean two-seater: soft rounded volumes, woven cover, and four tapered oak feet.
@@ -1469,7 +1609,24 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const footbed = new THREE.ShapeGeometry(shape, 10).rotateX(-Math.PI / 2).scale(.93, 1, .9).translate(0, .0185, 0);
     const upper = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(.098, .043, .056).translate(.052, .0185, 0);
     const rim = new THREE.TorusGeometry(1, .0045, 6, 20).rotateX(Math.PI / 2).scale(.094, 1, .052).translate(.052 - .004, .0215, 0);
-    const base = mergeGeometries([[sole, 0x3b2a20], [footbed, 0xd9cdb6], [upper, 0x6f7378], [rim, 0x5d6166]].map(([geo, hex]) => colour(geo, hex)), false);
+    // Same instep rise, opening-lip variation and wool grain as Room 01's oatmeal pair; charcoal colours and this room's placement stay as they were.
+    const crown = upper.attributes.position;
+    for (let i = 0; i < crown.count; i++) {
+      const x = crown.getX(i), z = crown.getZ(i), arch = Math.exp(-Math.pow((x - .065) / .047, 2));
+      crown.setY(i, crown.getY(i) + .006 * arch * (1 - Math.min(1, Math.abs(z) / .056)) - .003 * Math.max(0, (x - .105) / .045));
+    }
+    upper.computeVertexNormals();
+    const lip = rim.attributes.position;
+    for (let i = 0; i < lip.count; i++) lip.setY(i, lip.getY(i) + .0025 * Math.sin((lip.getX(i) - .048) * 24) + .0015 * lip.getZ(i) / .052);
+    rim.computeVertexNormals();
+    const layers = [[sole, 0x3b2a20], [footbed, 0xd9cdb6], [upper, 0x6f7378], [rim, 0x5d6166]].map(([geo, hex]) => colour(geo, hex));
+    const wool = layers[2], p = wool.attributes.position, c = wool.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      const grain = Math.sin(p.getX(i) * 1351 + p.getZ(i) * 1837) * Math.sin(p.getX(i) * 2189 - p.getY(i) * 1307);
+      const shade = 1 + .035 * grain;
+      c.setXYZ(i, c.getX(i) * shade, c.getY(i) * shade, c.getZ(i) * shade);
+    }
+    const base = mergeGeometries(layers, false);
     const put = (x, z, yaw, flip) => { const g = base.clone(); if (flip) { g.scale(1, 1, -1); const pa = g.attributes.position, ca = g.attributes.color; for (let i = 0; i < pa.count; i += 3) for (const att of [pa, ca]) { const x1 = att.getX(i + 1), y1 = att.getY(i + 1), z1 = att.getZ(i + 1); att.setXYZ(i + 1, att.getX(i + 2), att.getY(i + 2), att.getZ(i + 2)); att.setXYZ(i + 2, x1, y1, z1); } } /* a mirrored copy turns every triangle inside out: swap two corners of each */
       g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, .0088, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1))); return g; };
     const pairGeo = mergeGeometries([put(.72, .36, 1.75, false), put(.66, .58, 2.35, true)], false); pairGeo.computeVertexNormals();
@@ -1477,12 +1634,40 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   }
   // Keep the two loose cushions inside the seat/back corner. A slight lean and uneven roll read as fabric at rest;
   // the previous 45-degree yaw made the square cushion show mostly its thin side from the room.
+  // Paul 2026-12-02: the sewn-pillow swap (#1324) made them look too tilted, so the original GLBs are back;
+  // only the right oat lumbar is a little puffier around its centre, still on the same anchor, still in the seat.
   const sofaCushions = [
     { file: "diamond-cushion-v1.glb", name: "sofa-cushion-diamond", position: [-.4, .62, -.11], rotation: [-.25, .38, -.06], scale: [.96, 1, .96] },
     { file: "lumbar-cushion-v1.glb", name: "sofa-cushion-lumbar", position: [.34, .55, -.11], rotation: [-.25, -.03, .08], scale: [.98, 1, 1] },
   ];
+  const puffLumbarCentre = (g) => { // ~1.25x thickness around the centre; the seat and back contact stay put
+    sofa.updateMatrixWorld(true);
+    const box0 = new THREE.Box3().setFromObject(g), span = Math.max(1e-4, box0.max.y - box0.min.y);
+    const v = new THREE.Vector3(), nrm = new THREE.Vector3(), inv = new THREE.Matrix4();
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position; o.geometry.computeVertexNormals(); const nor = o.geometry.attributes.normal;
+      o.updateWorldMatrix(true, false); inv.copy(o.matrixWorld).invert();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        const cy = (v.y - box0.min.y) / span;
+        if (cy < .08) continue; // leave the ring that sits in the seat
+        const mid = Math.exp(-Math.pow((cy - .55) / .4, 2));
+        nrm.fromBufferAttribute(nor, i).transformDirection(o.matrixWorld);
+        if (nrm.y < 0) nrm.y *= .15; // almost no downward push
+        nrm.multiplyScalar(.028 * mid); // ~28 mm at the heart (~1.25x on an ~11 cm lumbar)
+        v.add(nrm).applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      pos.needsUpdate = true; o.geometry.computeVertexNormals();
+    });
+  };
   for (const { file, name, position, rotation, scale } of sofaCushions) {
-    loadGlb(new URL(`./models/${file}`, import.meta.url).href, { anchor: "center", roughness: 1, weave: true }).then((g) => { g.name = name; if (name.endsWith("lumbar")) g.traverse((o) => { if (o.isMesh) { o.material.vertexColors = false; o.material.color.set("#e2d6c0"); o.material.needsUpdate = true; } }); /* the stripes came out as grey smudges: a plain oat cover */ g.position.set(...position); g.rotation.set(Math.PI / 2 + rotation[0], rotation[1], rotation[2]); g.scale.set(...scale); sofa.add(g); redraw(); }).catch(() => {});
+    loadGlb(new URL(`./models/${file}`, import.meta.url).href, { anchor: "center", roughness: 1, weave: true }).then((g) => {
+      g.name = name; if (name.endsWith("lumbar")) g.traverse((o) => { if (o.isMesh) { o.material.vertexColors = false; o.material.color.set("#e2d6c0"); o.material.needsUpdate = true; } }); /* the stripes came out as grey smudges: a plain oat cover */
+      g.position.set(...position); g.rotation.set(Math.PI / 2 + rotation[0], rotation[1], rotation[2]); g.scale.set(...scale); sofa.add(g);
+      if (name.endsWith("lumbar")) puffLumbarCentre(g);
+      redraw();
+    }).catch(() => {});
   }
   // Round coffee table (72 cm, 38 cm high): a travertine top on a dark metal ring base (Codex's D2 reference), plus a small side table.
   const travertine = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (ctx, w, h) => {
@@ -2132,7 +2317,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Soft goods rest on each other, so each one gets a faint shadow on the surface under it: the pillow on the mattress, the throw on the
   // duvet. The cushion is deliberately not in this list any more: it now sinks ~2 cm into the pillow, so a flat plane at the pillow's
   // surface would be buried inside it. Its own cast shadow (part() enables castShadow) lands on the pillow instead.
-  for (const [name, surfaceY, op, grow, shift] of [["bed-pillow", BED.top + .004, .55, .07, .02]]) {
+  for (const [name, surfaceY, op, grow, shift] of [["bed-pillow", BED.top + .004, .55, .07, .02], ["bed-pillow-2", BED.top + .004, .5, .07, -.02]]) {
     const o = root.getObjectByName(name); if (!o) continue;
     const b = new THREE.Box3().setFromObject(o), m = new THREE.Mesh(new THREE.PlaneGeometry(b.max.x - b.min.x + grow * 2, b.max.z - b.min.z + grow * 2), footprintMat(op));
     m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2;
@@ -2587,7 +2772,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     },
     bedSoft() { // local QA only
       const bx = (n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return { min: b.min.toArray(), max: b.max.toArray() }; };
-      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
+      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), pillow2: root.getObjectByName("bed-pillow-2") ? bx("bed-pillow-2") : null, accent: root.getObjectByName("bed-pillow-accent") ? bx("bed-pillow-accent") : null, cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
     },
     batch4() { // local QA only: the ceiling, console skins and night foreground
       const bx = (n) => { const o = root.getObjectByName(n) ?? scene.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { min: b.min.toArray(), max: b.max.toArray() }; };

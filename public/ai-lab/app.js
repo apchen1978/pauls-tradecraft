@@ -1,8 +1,8 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, TEXT, TIERS } from "./content.js";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=8";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
-import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js";
+import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=2";
 import { LATEST, LATEST_TEXT } from "./latest.js";
-import { SPIRIT } from "./spirit.js?v=6";
+import { SPIRIT } from "./spirit.js?v=8";
 import { START } from "./start.js?v=1";
 import { ADOPTION, PART_TWO, SYSTEMS, TASK_REQUIREMENTS } from "./enterprise.js";
 import { LADDER } from "./ladder.js";
@@ -295,7 +295,7 @@ function renderLessons() {
   guideLink.textContent = state.lang === "zh" ? "開啟一頁指南" : "Open the one-page guide";
   guideLink.href = `/ai-lab/guide/?lang=${state.lang}`;
   $("c12-howmade-link-title").textContent = state.lang === "zh" ? "看製作過程：這是怎麼做出來的" : "See the process: how this was made";
-  $("c12-howmade-link-copy").textContent = state.lang === "zh" ? "ROOMVERSE 三間房裡，誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。" : "Who decided, who built, where things went wrong and how they were fixed, across the three ROOMVERSE rooms.";
+  $("c12-howmade-link-copy").textContent = state.lang === "zh" ? "ROOMVERSE 四間房裡，誰決定、誰製作、哪裡出過差錯，以及怎麼修回來。" : "Who decided, who built, where things went wrong and how they were fixed, across the four ROOMVERSE rooms.";
   const madeLink = $("c12-howmade-link-anchor");
   madeLink.textContent = state.lang === "zh" ? "打開製作記錄" : "Open the making-of";
   madeLink.href = `/ai-lab/how-made/?lang=${state.lang}`;
@@ -813,15 +813,28 @@ function renderConsole(animate) {
 
 function renderFastRoute() {
   const x = t();
+  const enquiry = `/ai-lab/enquiry-demo/?lang=${state.lang}`;
+  $("question-route-title").textContent = x.fastRoute.questionTitle;
+  const destinations = ["#c2", "#p3-data", enquiry];
+  $("question-route-steps").replaceChildren(...destinations.map((href, index) => {
+    const item = el("li");
+    const link = el("a");
+    link.href = href;
+    const arrow = el("span", "fast-arrow", "→");
+    arrow.setAttribute("aria-hidden", "true");
+    link.append(el("span", "fast-label", x.fastRoute.questions[index]), arrow);
+    item.append(link);
+    return item;
+  }));
   $("fast-route-title").textContent = x.fastRoute.title;
   const steps = [
     { href: "#c2", mark: "02", label: x.c2.title },
     { href: "#c3", mark: "03", label: x.c3.title },
-    { href: `/ai-lab/enquiry-demo/?lang=${state.lang}`, mark: "", label: x.fastRoute.enquiry },
+    { href: enquiry, mark: "", label: x.fastRoute.enquiry },
     { href: "#c12", mark: "12", label: d().c12.title },
     { href: `/ai-lab/guide/?lang=${state.lang}`, mark: "", label: x.fastRoute.guide },
     { href: "#adopt", mark: "", label: ADOPTION[state.lang].title },
-    { href: "#c13", mark: "13", label: PART_TWO[state.lang].title },
+    { href: "#part3", mark: "III", label: x.fastRoute.company },
   ];
   $("fast-route-steps").replaceChildren(...steps.map((step) => {
     const li = el("li");
@@ -959,6 +972,12 @@ function renderSpirit() {
 
 function render() {
   const x = t();
+  const featured = ORCHESTRATOR_ENTRY[state.lang];
+  $("orchestrator-entry-kicker").textContent = featured.kicker;
+  $("orchestrator-entry-title").textContent = featured.title;
+  $("orchestrator-entry-lead").textContent = featured.lead;
+  $("orchestrator-entry-cta").textContent = featured.cta;
+  $("orchestrator-entry-cta").href = `/ai-lab/ai-orchestrator/?lang=${state.lang}`;
   document.documentElement.lang = x.htmlLang;
   document.title = x.docTitle;
   $("skip").textContent = x.skip;

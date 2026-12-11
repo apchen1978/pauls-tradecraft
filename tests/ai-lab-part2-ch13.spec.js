@@ -7,8 +7,8 @@ import { PART_TWO } from "../public/ai-lab/enterprise.js";
 const PAGE = "/ai-lab/";
 const screenshotDir = join(process.cwd(), "docs", "qa", "ai-lab-part2-ch13");
 const PART_TWO_EXTENSION = {
-  zh: "這是一套思考框架，不是任何一家公司的案例；第二部是延伸閱讀，想深入再往下讀，不看也不影響前面的內容。",
-  en: "This is a thinking framework, not a case study of any one company. Part II is optional further reading; the earlier chapters stand on their own.",
+  zh: "這是一套思考框架，不是任何一家公司的案例；第二部是進階參考，給負責動手的人。負責人想先看整間公司怎麼導入，請從第三部（第 19 章）開始。",
+  en: "This is a thinking framework, not a case study of any one company. Part II is advanced reference for whoever does the hands-on work. Decision-makers who want to see how a whole company brings AI in can start at Part III (chapter 19).",
 };
 mkdirSync(screenshotDir, { recursive: true });
 

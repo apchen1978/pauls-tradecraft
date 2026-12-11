@@ -3,33 +3,33 @@
   "lang": "en",
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
-  "kicker": "Human–AI collaborative work · International sales",
+  "kicker": "Human–AI delivery portfolio · International sales & craft",
   "title": "I turn 15 years of international sales judgment into tools that people and AI can run together.",
   "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "For decision-makers who want AI to genuinely work inside sales and operations. Background includes mainland China channels (exclusive stores, wholesale, projects) and team management.",
+  "subtitle": "For decision-makers who want AI inside real sales and operations. Accounting (NCCU) taught me to count and spot risk first; I add team management and mainland China channels (stores, wholesale, projects).",
   "stats": [
     {
       "value": "955",
       "label": "TOEIC (2019)"
     },
     {
-      "value": "NCCU",
-      "label": "Accounting: numbers first, then commitments"
+      "value": "15 yrs",
+      "label": "International sales and trade"
     },
     {
-      "value": "Director",
-      "label": "International sales & AI-native building"
+      "value": "NCCU",
+      "label": "Accounting: risk and business logic"
     }
   ],
-  "featuredLabel": "FEATURED · HUMAN–AI COLLABORATION",
+  "featuredLabel": "FEATURED · HUMAN–AI CRAFT IN ACTION",
   "featuredTitle": "ROOMVERSE 3D: from an AI first draft to a room that feels lived in",
-  "featuredBody": "AI drafts a room fast. A person's judgment makes it feel lived in: how the light falls, which colours sit together, which object does not belong. Rotate the room and see.",
+  "featuredBody": "AI drafts a room fast. A person's judgment makes it feel lived in: how the light falls, which colours sit together, which object does not belong. Step into four rooms, rotate them, change the walls and the light.",
   "featuredHref": "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
   "servicesTitle": "WHAT I HELP MOVE FORWARD",
   "services": [
     "International sales judgment — payment, delivery, responsibility, and unknowns on one surface, with the decision-maker choosing the next step.",
     "Turning how-to into tools — package one sentence or one judgment into a small tool and process colleagues can use, instead of leaving it in one person's head.",
-    "AI without losing control — people learn it first, agents take over step by step; access, approval, and records are clear from the start."
+    "AI without losing control — people learn it first, agents take over step by step; access, sign-off, and records are clear from the start."
   ],
   "deliverablesTitle": "WHAT THE TEAM LEAVES WITH",
   "deliverables": [
@@ -47,10 +47,14 @@
     }
   ],
   "leverageTitle": "HOW I WORK · JUDGMENT FIRST, EXECUTION WITH DISCIPLINE",
-  "leverage": "AI gives fast direction, organises and drafts; the decision-maker sets the objective and the boundary, and evidence decides what moves forward.",
+  "leverage": "The vision and direction start with me. I prototype, then brainstorm with AI agents, split the work and come at one goal from different angles; nothing goes live until I have looked and said yes.",
+  "garageLabel": "DIGITAL GARAGE · CREATIVE INCUBATOR",
+  "garageTitle": "Ideas need a home, then collisions.",
+  "garageBody": "Unfinished judgments, field observations and hunches live here as small experiments. Each could grow into a much bigger theme, given more friends to collide with and time to mature. Bring yours and knock.",
+  "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "Main works you can open and try",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Five works, from hands-on play to understanding a flow, to business judgment and practical AI.",
+  "worksLead": "Five works, from hands-on play with 3D space, to understanding a trade flow, to business judgment and practical AI.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -69,14 +73,15 @@
     "ai-native-market-entry",
     "business-spending-insight",
     "global-business-development",
-    "quote-lens"
+    "quote-lens",
+    "supplier-scorecard"
   ],
   "works": [
-    "ROOMVERSE 3D — rotate a 3D living room, change the walls and the light.",
+    "ROOMVERSE 3D — step into four 3D rooms, change the walls and light, see the paintings, hear the music.",
     "Trade Street — an interactive way to see how one container gets to sea, even for non-specialists.",
-    "Which Step Holds? — order an enterprise AI rollout for a fictional company.",
+    "Which Step Holds? — order an enterprise AI rollout for an example company.",
     "Commercial Decision Desk — before any commitment, net contribution, payment, and unknowns on one table; the decision-maker decides.",
-    "AI Lab — seventeen chapters of practical AI, from individuals to enterprises, with interactive tools such as “How Many Agents?”"
+    "AI Lab — practical AI from individuals to company-wide adoption, with interactive tools and an adoption sandbox."
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
@@ -86,6 +91,6 @@
     "https://paulstradecraft.com/ai-lab/?lang=en"
   ],
   "processTitle": "START WITH ONE QUESTION",
-  "process": "Bring one product, an old catalogue, a stuck process, or a task you want AI to help with. Clarify where it is stuck first, then decide the next step.",
-  "disclaimer": "Demo cases use fictional data; outcomes not verified."
+  "process": "Start from one question: a stuck process, a new market, or something you would like AI to think through with you. Clarify where it is stuck first, then decide the next step.",
+  "disclaimer": "Demo cases use example data; outcomes not verified."
 }
