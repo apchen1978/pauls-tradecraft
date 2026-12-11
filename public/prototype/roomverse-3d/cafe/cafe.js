@@ -686,7 +686,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       state: () => ({ state: state(), blink, gaze }),
     };
   })();
-  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32 };
+  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32, iron: 0.55 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -1380,12 +1380,25 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (const [x, z] of BACK_MUFFINS) onLower(`pastry-seat-muffin-back-${x}`, x, base - 0.0005, z, 0.026, oakFloor);
     for (const [i, x] of WATER_X.entries()) onLower(`pastry-seat-slowly-water-${i + 1}`, x, base + 0.018 - 0.0005, pz + 0.055, 0.024, { shape: "circle", x: 2.07, y: base + 0.018, z: pz, radius: 0.2 });
     // PROVISIONAL Today card, rendered as tiny strokes within the existing chalk/paper batches.
+    // Paul 2026-12-11: the card stood upright 4.4 cm behind the front and 7 cm above the shelf, so its top edge came 11-17 mm out through the curved glass (the glass leans back above
+    // base + 0.30) and it read as a grey plate stuck on the pane. It is built where it was, then every slab of it is turned and moved together: it now stands on the shelf liner and
+    // leans back 20 degrees, so the whole card is inside the glass (top edge about 25 mm clear of the inner face).
+    const signStart = { chalk: (parts.get("chalk") || []).length, paper: (parts.get("paper") || []).length };
     slab("chalk", [1.215, 1.345], [shelfY + 0.069, shelfY + 0.161], [zf - 0.047, zf - 0.041], { tile: 1 });
     const glyphs = { T:["11111","00100","00100","00100","00100"], O:["01110","10001","10001","10001","01110"], D:["11110","10001","10001","10001","11110"], A:["01110","10001","11111","10001","10001"], Y:["10001","01010","00100","00100","00100"], R:["11110","10001","11110","10100","10010"], C:["01111","10000","10000","10000","01111"], K:["10001","10010","11100","10010","10001"], E:["11111","10000","11110","10000","11111"] };
     for (const [row, word] of ["TODAY", "TART", "CAKE"].entries()) for (const [col, letter] of [...word].entries()) {
       for (const [py, bits] of glyphs[letter].entries()) for (const [px, bit] of [...bits].entries()) if (bit === "1") {
         slab("paper", [1.224 + col * 0.021 + px * 0.0026, 1.226 + col * 0.021 + px * 0.0026], [shelfY + 0.141 - row * 0.025 - py * 0.0028, shelfY + 0.143 - row * 0.025 - py * 0.0028], [zf - 0.041, zf - 0.039], { tile: 1 });
       }
+    }
+    {
+      const lean = 20 * Math.PI / 180, halfHeight = 0.046, centre = { y: shelfY + 0.115, z: zf - 0.044 };
+      const lift = 0.012, target = { y: shelfY + 0.0035 + 0.003 + lift + halfHeight * Math.cos(lean), z: zf - 0.038 };
+      const turn = new THREE.Matrix4().makeTranslation(0, target.y, target.z)
+        .multiply(new THREE.Matrix4().makeRotationX(-lean))
+        .multiply(new THREE.Matrix4().makeTranslation(0, -centre.y, -centre.z));
+      for (const key of ["chalk", "paper"]) for (const geometry of parts.get(key).slice(signStart[key])) geometry.applyMatrix4(turn);
+      slab("oak", [1.225, 1.335], [shelfY + 0.0035, shelfY + 0.0035 + lift + 0.004], [zf - 0.052, zf - 0.030], { tile: 1 }); // a small wooden wedge under the card, so it stands on something
     }
     const caseLight = new THREE.PointLight(0xffd7a0, 0.72, 1.3, 2); caseLight.position.set(cx, base + Hh - 0.05, (zb + zf) / 2); scene.add(caseLight);
   }
@@ -1851,7 +1864,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   part("oak", place(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 48).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
   part("oak", place(new THREE.TorusGeometry(0.3, 0.0105, 8, 48).rotateX(Math.PI / 2).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
   part("iron", place(new THREE.LatheGeometry([[0.0005, 0.7], [0.04, 0.7], [0.026, 0.64], [0.02, 0.4], [0.034, 0.12], [0.06, 0.05], [0.0005, 0.05]].map((p) => new THREE.Vector2(p[0], p[1])), 24), SEAT.x, SEAT.z), { tile: 1 });
-  const windowTableBase = part("iron", place(new THREE.CylinderGeometry(0.21, 0.23, 0.02, 40).translate(0, 0.01, 0), SEAT.x, SEAT.z), { tile: 1 });
+  // Paul 2026-12-11: the base was a flat black disc (a 2 cm cylinder) that read as a hole in the rug. It is now a cast-iron foot: a rolled rim, a shoulder and a low dome up to the column,
+  // turned from one profile (same 23 cm radius, same 0 floor line, 5 cm tall at the column).
+  const windowTableBase = part("iron", place(new THREE.LatheGeometry([[0.0005, 0], [0.214, 0], [0.228, 0.003], [0.234, 0.01], [0.231, 0.018], [0.218, 0.023], [0.17, 0.027], [0.11, 0.036], [0.065, 0.05], [0.0005, 0.052]].map((q) => new THREE.Vector2(q[0], q[1])), 48), SEAT.x, SEAT.z), { tile: 1 });
   windowTableBase.computeBoundingBox(); registerSupport("window-table-base-ground", "ground", { bottomY: windowTableBase.boundingBox.min.y });
   const tableTop = 0.74, tx = (dx) => SEAT.x + dx, tz = (dz) => SEAT.z + dz;
   // The window-seat cup uses the same ceramic form as the counter and machine.
