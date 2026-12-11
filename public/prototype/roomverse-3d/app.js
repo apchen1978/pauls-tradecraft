@@ -5918,6 +5918,18 @@ function buildRoom01RecordPlayer(scene, at) {
   add(new THREE.CylinderGeometry(0.025, 0.025, 0.001, 20).translate(platter.x, 0.8695, platter.z), 0xc5a778, platterParts);
   // One small dark print block on the label, off centre (no words): the record and its rings are round, so without it a turning record looks still.
   add(new THREE.BoxGeometry(0.014, 0.0004, 0.004).translate(platter.x + 0.011, 0.87, platter.z - 0.006), 0x6b4a2c, platterParts);
+  // Seen turning, the whole record has to show it, not only the label: concentric rings look the same at every angle, so the disc also carries things that
+  // are not round. Four open track-gap arcs of different length and start (the pale bands between tracks on a real LP), a bolder off-centre label design
+  // (a bar and a dot beside the print block) and two hairline scuffs. All of it is part of the platter mesh and turns with it; about 100 extra vertices.
+  for (const [r, arc, phase] of [[0.052, 1.7, 0.4], [0.066, 2.6, 2.3], [0.080, 1.4, 4.1], [0.100, 3.2, 1.0], [0.121, 2.0, 5.0]]) {
+    add(new THREE.TorusGeometry(r, 0.0009, 3, 36, arc).rotateZ(phase).rotateX(Math.PI / 2).translate(platter.x, 0.8693, platter.z), 0x7b807c, platterParts);
+  }
+  for (const [r, ang, len] of [[0.091, 0.9, 0.014], [0.112, 3.9, 0.011]]) {
+    const scuff = new THREE.BoxGeometry(len, 0.0003, 0.0006).rotateY(ang + Math.PI / 2).translate(platter.x + Math.cos(ang) * r, 0.8693, platter.z + Math.sin(ang) * r);
+    add(scuff, 0x8a8f8b, platterParts);
+  }
+  add(new THREE.BoxGeometry(0.016, 0.0004, 0.0035).translate(platter.x - 0.004, 0.8703, platter.z + 0.010), 0x7c4a34, platterParts);
+  add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.0004, 14).translate(platter.x - 0.013, 0.8703, platter.z - 0.007), 0x9a5a3a, platterParts);
   add(new THREE.CylinderGeometry(0.003, 0.003, 0.011, 8).translate(platter.x, 0.875, platter.z), 0xc6c6bb, platterParts);
   const pivot = [C.x + 0.113, 0.881, C.z + 0.151], elbow = [C.x + 0.11, 0.889, C.z + 0.106], tip = [C.x + 0.072, 0.873, C.z + 0.022];
   add(new THREE.CylinderGeometry(0.012, 0.012, 0.024, 12).translate(pivot[0], 0.87, pivot[2]), 0x46494a);
