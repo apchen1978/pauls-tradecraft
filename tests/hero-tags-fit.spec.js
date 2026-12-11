@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // The small tags on the hero label row (AI Lab, Business English, Garage, Games) sit to the right of the
 // "Four commercial works" label. They must never run into the label, never leave the screen, and the ones
 // that cannot fit on a narrow phone must be hidden (they stay reachable from the menu).
-const WIDTHS = [360, 390, 412, 430, 440, 480, 520, 600, 640, 720, 800, 1024, 1440];
+const WIDTHS = [360, 375, 380, 390, 412, 430, 440, 480, 520, 600, 640, 720, 800, 1024, 1440];
 
 for (const lang of ["zh", "en"]) {
   for (const width of WIDTHS) {
@@ -33,6 +33,8 @@ for (const lang of ["zh", "en"]) {
       // the Business English tag sits right after AI Lab, wherever it fits
       const eng = hrefs.findIndex((href) => href.includes("well-said"));
       if (eng >= 0) expect(eng).toBe(hrefs.indexOf("#ai-lab") + 1);
+      // Chinese phones (390 and up) show Business English right next to the AI tag
+      if (lang === "zh" && width >= 390) expect(hrefs.some((href) => href.includes("well-said")), "Business English tag on Chinese phones").toBe(true);
       // desktop shows all four
       if (width >= 1024) expect(m.tags).toHaveLength(5);
       expect(m.scroll).toBeLessThanOrEqual(1);
