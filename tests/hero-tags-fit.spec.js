@@ -25,16 +25,16 @@ for (const lang of ["zh", "en"]) {
       });
       const hrefs = m.tags.map((tag) => tag.href);
       expect(hrefs).toContain("#gaming-world");
-      expect(hrefs).toContain("#ai-lab");
+      // on narrow phones the AI tag yields its place to Business English
+      if (width >= (lang === "en" ? 560 : 388)) expect(hrefs).toContain("#ai-lab");
       for (const tag of m.tags) {
         expect(tag.right, `${tag.href} stays on screen`).toBeLessThanOrEqual(width);
         expect(tag.left, `${tag.href} clears the label`).toBeGreaterThanOrEqual(m.labelRight + 4);
       }
-      // the Business English tag sits right after AI Lab, wherever it fits
+      // Business English has priority: always on the row (the row itself is hidden under 360px) and always first
       const eng = hrefs.findIndex((href) => href.includes("well-said"));
-      if (eng >= 0) expect(eng).toBe(hrefs.indexOf("#ai-lab") + 1);
-      // Chinese phones (390 and up) show Business English right next to the AI tag
-      if (lang === "zh" && width >= 390) expect(hrefs.some((href) => href.includes("well-said")), "Business English tag on Chinese phones").toBe(true);
+      expect(eng, "Business English tag is on every phone").toBeGreaterThanOrEqual(0);
+      expect(eng, "and comes first").toBe(0);
       // desktop shows all four
       if (width >= 1024) expect(m.tags).toHaveLength(5);
       expect(m.scroll).toBeLessThanOrEqual(1);
