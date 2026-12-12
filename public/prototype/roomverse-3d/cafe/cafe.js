@@ -4325,7 +4325,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const aim = (position, target) => { const dx = target[0] - position[0], dy = target[1] - position[1], dz = target[2] - position[2]; return { yaw: Math.atan2(dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
   const station = (position, target, fov) => ({ position: new THREE.Vector3(...position), ...aim(position, target), fov });
   const STATIONS = {
-    counter: compact ? station([1.9, 1.5, 1.55], [0.65, 1.52, -0.7], 62) : station([1.7, 1.5, 1.45], [0.2, 1.52, -0.7], 50),
+    // Paul 2026-12-13 (polish): the two paper-ring pendants over the counter were cut by the top edge (desktop) or hidden behind the view buttons (phone). The target lifts a few
+    // centimetres (1.52 to 1.70 desktop, 1.78 phone), about 3.5 and 5.4 degrees, so each pendant shows whole with its cord; the counter, robots and both menu boards stay in frame.
+    counter: compact ? station([1.9, 1.5, 1.55], [0.65, 1.78, -0.7], 62) : station([1.7, 1.5, 1.45], [0.2, 1.70, -0.7], 50),
     // A close look at the turntable and the cup beside it (Paul 2026-11-17, like Room 03's "Record player" view): the camera comes round to the visitor side of the counter.
     record: compact ? station([0.92, 1.42, 0.12], [0.52, 1.12, -0.68], 50) : station([0.88, 1.40, 0.06], [0.52, 1.12, -0.68], 34),
     window: compact ? station([0.3, 1.35, 2.1], [-2.5, 1.0, 0.5], 66) : station([-0.1, 1.4, 2.0], [-2.5, 1.0, 0.5], 54),
