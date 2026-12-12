@@ -595,7 +595,31 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     loungePillow: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][2], vertexColors: true, roughness: 0.94, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.2, sheen: 0.4 }),
     loungeThrow: new THREE.MeshStandardMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][3], roughness: 0.97, map: fabric.map, bumpMap: fabric.bump, bumpScale: 1.8 }),
     matWeave: new THREE.MeshStandardMaterial({ color: 0x756b60, roughness: 0.97, bumpMap: makeMatRibTexture(), bumpScale: 9 }),
-    loungeDetail: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 }),
+    loungeDetail: (() => {
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vDetailVN;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvDetailVN = normalize(normalMatrix * objectNormal);");
+        sh.fragmentShader = "varying vec3 vDetailVN;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _isBottle = step(vColor.r, .05) * step(vColor.r * 2.2, vColor.g) * step(vColor.b, vColor.g);
+            float _fres = pow(1. - clamp(abs(dot(normalize(vDetailVN), normalize(vViewPosition))), 0., 1.), 2.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(.76, 1.48, _fres), _isBottle);`)
+          .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+            float _bottleMetalMask = step(vColor.r, .05) * step(vColor.r * 2.2, vColor.g) * step(vColor.b, vColor.g);
+            metalnessFactor = mix(metalnessFactor, .14, _bottleMetalMask);
+            roughnessFactor = mix(roughnessFactor, .08, _bottleMetalMask);`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            float _bottleRimMask = step(vColor.r, .05) * step(vColor.r * 2.2, vColor.g) * step(vColor.b, vColor.g);
+            vec3 _bN = normalize(vDetailVN);
+            vec3 _bV = normalize(vViewPosition);
+            float _bFres = pow(1. - clamp(abs(dot(_bN, _bV)), 0., 1.), 2.2);
+            float _bSpec = pow(max(dot(reflect(-_bV, _bN), normalize(vec3(-.55, .45, .7))), 0.), 24.);
+            totalEmissiveRadiance += _bottleRimMask * (vec3(.24, .46, .34) * _bFres * .55 + vec3(.88, .96, .92) * _bSpec * .42);`);
+      };
+      mat.customProgramCacheKey = () => "room04-lounge-detail-bottle-glass-v1";
+      return mat;
+    })(),
     paper: new THREE.MeshStandardMaterial({ color: 0xf6f0e2, roughness: 0.9 }),
     cover: new THREE.MeshStandardMaterial({ color: 0x5c4630, roughness: 0.8 }),
     leaf: new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.78, side: THREE.DoubleSide }),
