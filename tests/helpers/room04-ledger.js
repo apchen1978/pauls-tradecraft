@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 239721, meshes: 130 }),
+  scene: Object.freeze({ vertices: 240479, meshes: 130 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 71, phone: 64 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -136,5 +136,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-01", change: "the three counter cups and saucers use 36-segment tulip porcelain profiles with integrated lips, foot rings, sculpted saucer rims, smooth ear handles and wall-flush coffee discs along the rotated oak board (spoons removed for a cleaner cupping row); the receipt spike moves off the middle cup (x -0.90) to beside the checkout terminal (x 1.09, z -0.76)", vertices: 239403, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
     { date: "2026-12-07", change: "pastry display contrast: muted clay plates and two thin smoked-clay liners sit inside the existing case batches (+48 vertices, no new mesh or opening draw call); the case light is softer", vertices: 239451, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
     { date: "2026-12-11", change: "display-case Today card leans back inside the curved glass on a small oak wedge, and the window table gets a turned cast-iron foot instead of a flat disc (+270 vertices measured against clean main at 239,451, no new mesh or draw call; the iron material now takes the baked room reflection)", vertices: 239721, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
+    { date: "2026-12-13", change: "window-seat floor lamp: the drum shade gets its own linen weave map with soft vertical fold shading, and the foot gains a stepped top, a brass edge ring, a ferrule on the pole and a brass ball under the collar (+758 vertices measured against clean main at 239,721, no new mesh; the shade material already existed)", vertices: 240479, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
   ]),
 });
