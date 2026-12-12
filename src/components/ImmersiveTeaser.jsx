@@ -38,7 +38,7 @@ export default function ImmersiveTeaser() {
             <li key={room.no} className="max-md:w-[58%] max-md:shrink-0 max-md:snap-start">
               <a href={room.href} className="group block overflow-hidden rounded-card border border-line bg-card/90 transition-colors hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
                 <div className="aspect-[4/3] overflow-hidden bg-[#070B14]">
-                  <img src={room.image} alt={room.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" style={{ objectPosition: room.objectPosition }} />
+                  <img src={room.image} alt={room.imageAlt} width="800" height="600" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" style={{ objectPosition: room.objectPosition }} />
                 </div>
                 <div className="px-3.5 py-3">
                   <p className="font-mono text-xs font-semibold text-gold">{room.no}</p>
