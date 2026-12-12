@@ -1962,21 +1962,44 @@ let lanternMat = null;
   prepare(tableObj, () => oakMat);
   const lampObj = place(floorLamp, { height: 1.55, x: SX - 1.3, z: SZ - .05 });
   const lb = new THREE.Box3().setFromObject(lampObj);
+  const floorShadeRange = new THREE.Vector2(lb.min.y + (lb.max.y - lb.min.y) * .7, lb.max.y);
+  const applyLinenShadeShader = (material, glowUniform, yRangeUniform, glowTint, { brassPole = false, cacheKey }) => {
+    material.onBeforeCompile = (sh) => {
+      sh.uniforms.uShadeGlow = glowUniform;
+      sh.uniforms.uShadeYRange = yRangeUniform;
+      sh.uniforms.uShadeGlowTint = { value: new THREE.Color(glowTint) };
+      sh.vertexShader = "varying vec3 vShadeWP;\n" + sh.vertexShader
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvShadeWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+      let frag = "uniform float uShadeGlow;\nuniform vec2 uShadeYRange;\nuniform vec3 uShadeGlowTint;\nvarying vec3 vShadeWP;\n" + sh.fragmentShader
+        .replace("#include <color_fragment>", `#include <color_fragment>
+          float _shadeMask = step(.6, vColor.b);
+          float _h = clamp((vShadeWP.y - uShadeYRange.x) / max(uShadeYRange.y - uShadeYRange.x, .001), 0., 1.);
+          float _slub = .5 + .5 * sin(vShadeWP.y * 270. + vShadeWP.x * 19. + vShadeWP.z * 11.) * (.75 + .25 * sin(vShadeWP.x * 210. + vShadeWP.z * 210.));
+          float _trim = smoothstep(0., .08, _h) * smoothstep(1., .92, _h);
+          vec3 _linenTone = mix(vec3(.84, .76, .66), vec3(.98, .94, .88), .65 * _trim + .35 * _slub);
+          diffuseColor.rgb *= mix(vec3(1.), _linenTone * (.94 + .06 * _slub), _shadeMask);`)
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+          float _bulbH = clamp((vShadeWP.y - uShadeYRange.x) / max(uShadeYRange.y - uShadeYRange.x, .001), 0., 1.);
+          float _bulbCore = exp(-pow((_bulbH - .40) * 2.15, 2.));
+          float _weave = .94 + .06 * sin(vShadeWP.y * 270. + vShadeWP.x * 19.);
+          vec3 _glowHue = mix(uShadeGlowTint * vec3(.78, .56, .34), uShadeGlowTint, _bulbCore);
+          totalEmissiveRadiance += step(.6, vColor.b) * _glowHue * uShadeGlow * (.26 + 1.04 * _bulbCore) * _weave;`);
+      if (brassPole) {
+        frag = frag.replace("#include <metalnessmap_fragment>",
+          "#include <metalnessmap_fragment>\nfloat brass = 1. - step(.6, vColor.b); metalnessFactor = mix(metalnessFactor, .45, brass); roughnessFactor = mix(roughnessFactor, .32, brass);");
+      }
+      sh.fragmentShader = frag;
+    };
+    material.customProgramCacheKey = () => cacheKey;
+  };
   const shadeGlow = { value: 0 };
   prepare(lampObj, (m) => {
     // shade starts at 70% of the height (measured on the model: radius jumps from 0.035 to 0.34 there)
     const pos = m.geometry.attributes.position, col = new Float32Array(pos.count * 3), v = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); col.set((v.y - lb.min.y) / (lb.max.y - lb.min.y) > .7 ? [.95, .9, .8] : [.5, .33, .12], i * 3); } // linen shade; brass pole and base (linear)
     m.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .1 });
-    // the shade glows when the lamp is on: shade vertices are the pale ones (blue channel .8 vs .28 on the pole)
-    mat.onBeforeCompile = (sh) => {
-      sh.uniforms.shadeGlow = shadeGlow;
-      sh.fragmentShader = "uniform float shadeGlow;\n" + sh.fragmentShader
-        // brass = the dark vertices (pole and base): a little metallic sheen
-        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nfloat brass = 1. - step(.6, vColor.b); metalnessFactor = mix(metalnessFactor, .45, brass); roughnessFactor = mix(roughnessFactor, .32, brass);")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += step(.6, vColor.b) * vec3(1., .78, .5) * shadeGlow;");
-    };
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, metalness: .04 });
+    applyLinenShadeShader(mat, shadeGlow, { value: floorShadeRange }, 0xffc780, { brassPole: true, cacheKey: "room01-floor-linen-shade-v1" });
     return mat;
   });
   // coffee table, table lamp, plant: Codex's single-item drawings → image-to-3D → colours from the drawing
@@ -2096,13 +2119,10 @@ let lanternMat = null;
   const sideTop = new THREE.Box3().setFromObject(tableObj).max.y;
   const tableLampObj = place(tableLamp, { height: .45, x: TX, z: TZ, baseY: sideTop });
   const tableGlow = { value: .45 };
+  const tableShadeYRange = { value: new THREE.Vector2(sideTop + .18, sideTop + .45) };
   prepare(tableLampObj, () => {
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
-    // shade = the pale linen vertices (blue channel ~.67 linear vs ~.47 on the ceramic base)
-    mat.onBeforeCompile = (sh) => {
-      sh.uniforms.tableGlow = tableGlow;
-      sh.fragmentShader = "uniform float tableGlow;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += step(.6, vColor.b) * vec3(1., .81, .54) * tableGlow;");
-    };
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84 });
+    applyLinenShadeShader(mat, tableGlow, tableShadeYRange, 0xffcf8a, { cacheKey: "room01-table-linen-shade-v1" });
     return mat;
   });
   // Measure the actual pale shade vertices in world space, rather than guessing from the whole lamp.
@@ -2117,6 +2137,7 @@ let lanternMat = null;
     }
   });
   if (tableShadeBounds.isEmpty()) throw new Error("Table lamp shade geometry is missing");
+  tableShadeYRange.value.set(tableShadeBounds.min.y, tableShadeBounds.max.y);
   const tableShadeCenter = tableShadeBounds.getCenter(new THREE.Vector3());
   const tableShadeSize = tableShadeBounds.getSize(new THREE.Vector3());
   const tableBulb = tableShadeCenter.clone();
