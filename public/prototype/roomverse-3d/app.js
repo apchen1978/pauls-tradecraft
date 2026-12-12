@@ -4232,18 +4232,27 @@ let lanternMat = null;
     const make = () => { const c = document.createElement("canvas"); c.width = c.height = size; return c; };
     const albedo = make(), bump = make();
     const actx = albedo.getContext("2d"), bctx = bump.getContext("2d");
-    actx.fillStyle = "#a83234"; actx.fillRect(0, 0, size, size);
+    actx.fillStyle = "#b43c40"; actx.fillRect(0, 0, size, size);
     bctx.fillStyle = "#808080"; bctx.fillRect(0, 0, size, size);
     const step = 8;
-    for (let row = 0; row * step < size + step; row++) {
-      const dir = row % 2 ? 1 : -1;
-      for (let col = 0; col * step < size + step; col++) {
-        const x = col * step + (row % 2 ? step / 2 : 0), y = row * step;
-        const light = (col + row) % 3 === 0;
-        for (const [ctx, a, b] of [[actx, "#c14a4c", "#8f2528"], [bctx, "#d6d6d6", "#585858"]]) {
-          ctx.strokeStyle = light ? a : b;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dir * step * .9, y + step * .55); ctx.stroke();
+    // Paired loops catch light on one strand, with a tighter rib at each selvedge.
+    for (let row = -1; row <= size / step; row++) {
+      for (let col = 0; col < size / step; col++) {
+        const x = (col + .5) * step, y = row * step;
+        const rib = col < 2 || col >= size / step - 2;
+        for (const ctx of [actx, bctx]) {
+          ctx.lineCap = "round";
+          ctx.lineWidth = rib ? 3.5 : 2.8;
+          ctx.strokeStyle = ctx === actx ? "#982c36" : "#686868";
+          ctx.beginPath();
+          ctx.moveTo(x - 3, y);
+          ctx.quadraticCurveTo(x - 3, y + 4, x, y + 7);
+          ctx.stroke();
+          ctx.strokeStyle = ctx === actx ? (rib ? "#dc7062" : "#ca514e") : "#a6a6a6";
+          ctx.beginPath();
+          ctx.moveTo(x + 2.8, y);
+          ctx.quadraticCurveTo(x + 3, y + 4, x, y + 7);
+          ctx.stroke();
         }
       }
     }
@@ -4253,9 +4262,9 @@ let lanternMat = null;
     }
     const map = new THREE.CanvasTexture(albedo);
     map.colorSpace = THREE.SRGBColorSpace;
-    map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(3, 7); map.anisotropy = 8;
+    map.wrapT = THREE.RepeatWrapping; map.repeat.set(1, 1.5); map.anisotropy = 8;
     const bumpMap = new THREE.CanvasTexture(bump);
-    bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.set(3, 7); bumpMap.anisotropy = 8;
+    bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.copy(map.repeat); bumpMap.anisotropy = 8;
     return { map, bumpMap };
   }
   // 兩端流蘇：一條一條的細線、長度略有不齊，線與線之間是透明的。
@@ -4477,7 +4486,7 @@ let lanternMat = null;
       const z = p.z + side.z * u + bin.z * (v + fold(f));
       positions.push(x, y, z);
       uvs.push(f, t * 4);
-      const shade = tone * THREE.MathUtils.clamp(1 + fold(f) * 5, .78, 1.16); // ridges lighter, troughs darker
+      const shade = tone * THREE.MathUtils.clamp(1 + fold(f) * 11, .62, 1.36);
       colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
@@ -4586,6 +4595,16 @@ let lanternMat = null;
       color: "#ffffff", roughness: .96, metalness: 0, side: THREE.DoubleSide, vertexColors: true,
       map: knit.map, bumpMap: knit.bumpMap, bumpScale: .0035,
     });
+    // A soft pile picks up grazing light along the folds, even in the dim entrance.
+    standScarfMat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+        float nap = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.0);
+        outgoingLight += diffuseColor.rgb * vec3(0.065, 0.085, 0.10)
+          + sqrt(diffuseColor.rgb) * vec3(0.13, 0.09, 0.08) * nap;
+        #include <opaque_fragment>
+      `);
+    };
+    standScarfMat.customProgramCacheKey = () => "room01-scarf-wool-v1";
     const fringeMat = new THREE.MeshStandardMaterial({
       color: "#ffffff", roughness: .96, metalness: 0, side: THREE.DoubleSide,
       map: scarfFringeTexture(), transparent: true, alphaTest: .35, depthWrite: false,
