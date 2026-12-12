@@ -270,7 +270,9 @@ export default function PracticalWorks() {
                         srcSet={item.coverSrcSet}
                         sizes="(max-width: 768px) 94vw, 600px"
                         alt={item.coverAlt}
-                        loading="eager"
+                        width="800"
+                        height="450"
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
@@ -338,7 +340,7 @@ export default function PracticalWorks() {
                       <a
                         href={href}
                         {...linkProps}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        className="tap-target inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                       >
                         <span>{item.cta}</span>
                         <ArrowUpRight

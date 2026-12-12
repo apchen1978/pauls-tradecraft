@@ -126,6 +126,8 @@ export default function SelectedWorks() {
                         <img
                           src={item.coverSrc}
                           alt={item.coverAlt || item.title}
+                          width="1600"
+                          height="900"
                           loading="lazy"
                           decoding="async"
                           className={`h-full w-full ${item.coverFit === "contain" ? "object-contain p-3" : "object-cover object-center"} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}

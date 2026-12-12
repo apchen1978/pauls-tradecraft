@@ -54,7 +54,7 @@ function WorkFoldToggle({ open, onToggle, controls, labels, className = "mt-4" }
   const label = labels[lang] ?? labels.en;
   return (
     <button type="button" aria-expanded={open} aria-controls={controls} onClick={onToggle}
-      className={`${className} inline-flex items-center gap-2 text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber`}>
+      className={`${className} tap-target inline-flex items-center gap-2 text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber`}>
       <span>{open ? label.less : label.more}</span>
       <CaretDown size={16} weight="bold" aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
     </button>
