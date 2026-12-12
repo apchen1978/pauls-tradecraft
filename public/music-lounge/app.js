@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=golden2";
+import { COPY, TRACKS } from "./tracks.js?v=golden3";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COPY[lang];
@@ -12,6 +12,8 @@ for (const [id, key] of Object.entries({
   split: "split",
   credit: "credit",
   hint: "hint",
+  "featured-title": "featured",
+  "featured-note": "featuredNote",
   "morning-title": "morning",
   "morning-note": "morningNote",
   "afternoon-title": "afternoon",
@@ -41,8 +43,9 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
+  { id: "featured", ids: ["golden-tide"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz", "golden-tide"] },
+  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
