@@ -21,10 +21,6 @@
       "label": "Accounting: risk and business logic"
     }
   ],
-  "featuredLabel": "FEATURED · HUMAN–AI CRAFT IN ACTION",
-  "featuredTitle": "ROOMVERSE 3D: from an AI first draft to a room that feels lived in",
-  "featuredBody": "AI drafts a room fast. A person's judgment makes it feel lived in: how the light falls, which colours sit together, which object does not belong. Step into four rooms, rotate them, change the walls and the light.",
-  "featuredHref": "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
   "servicesTitle": "WHAT I HELP MOVE FORWARD",
   "services": [
     "International sales judgment — payment, delivery, responsibility, and unknowns on one surface, with the decision-maker choosing the next step.",
@@ -54,7 +50,7 @@
   "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "Main works you can open and try",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Five main works; also open to try: customer discovery, profit navigator, supplier scorecard, Business English.",
+  "worksLead": "Start with the four commercial works, then the 3D space and applied AI; all open to try, plus Business English and creative games.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -77,17 +73,19 @@
     "supplier-scorecard"
   ],
   "works": [
-    "ROOMVERSE 3D — step into four 3D rooms, change the walls and light, see the paintings, hear the music.",
-    "Trade Street — an interactive way to see how one container gets to sea, even for non-specialists.",
-    "Which Step Holds? — order an enterprise AI rollout for an example company.",
+    "Overseas Lead Discovery — from one product, find who is worth pursuing, rule out the rest, and say what evidence is still missing.",
     "Commercial Decision Desk — before any commitment, net contribution, payment, and unknowns on one table; the decision-maker decides.",
+    "Trade Profit Navigator — test pre-export costs, cost of funds and duties to see which assumption moves profit most.",
+    "Supplier Scorecard — which factory gets this order? Pass the gates, then compare quality, cost and delivery; no main supplier until the evidence is in.",
+    "ROOMVERSE 3D — step into four 3D rooms, change the walls and light, see the paintings, hear the music.",
     "AI Lab — practical AI from individuals to company-wide adoption, incl. AI Orchestrator: I set the AI roles and cross-checks; I decide to quote or hold."
   ],
   "workLinks": [
-    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
-    "https://paulstradecraft.com/prototype/trade-street/?lang=en",
-    "https://paulstradecraft.com/prototype/enterprise-ai-path/?lang=en",
+    "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=en",
     "https://paulstradecraft.com/cases/commercial-decision-desk/#en",
+    "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001",
+    "https://paulstradecraft.com/prototype/supplier-scorecard/?lang=en",
+    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
     "https://paulstradecraft.com/ai-lab/?lang=en"
   ],
   "processTitle": "START WITH ONE QUESTION",
