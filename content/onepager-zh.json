@@ -6,7 +6,7 @@
   "kicker": "Paul × AI 協作實戰作品集 · 國際業務 × 空間與工具",
   "title": "我把 15 年國際業務的判斷，化為人和 AI 一起用的工具。",
   "positioning": "選路 · 選人 · 能不能承諾 · 算不算得過",
-  "subtitle": "給想把 AI 真正放進業務與營運的負責人。政大會計的底層思維，讓我先算清楚、先看風險，再談承諾；加上團隊管理與中國大陸通路（專賣店、批發、工程）經驗，讓 AI 走進真實決策。",
+  "subtitle": "給想把 AI 真正放進業務與營運的負責人。國際業務暨行銷總監出身；政大會計讓我先算清楚、先看風險再談承諾，加上團隊管理與中國大陸通路（專賣店、批發、工程）經驗，讓 AI 走進真實決策。",
   "stats": [
     {
       "value": "955",
@@ -14,7 +14,7 @@
     },
     {
       "value": "15年",
-      "label": "國際業務與貿易，含總監角色"
+      "label": "國際業務與行銷，含總監角色"
     },
     {
       "value": "NCCU",
@@ -54,7 +54,7 @@
   "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "主力作品，可以直接打開試試",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "五件作品，從親手玩 3D 空間、到看懂貿易流程、到商業判斷與 AI 實務。",
+  "worksLead": "五件作品，涵蓋 3D 空間、貿易流程、商業判斷與 AI 實務；另有海外客戶開發、利潤導航、供應商評級台、商務英文可試。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -81,7 +81,7 @@
     "貿易街 — 用互動讓外行看懂，一櫃貨怎麼出海。",
     "先走哪一步，才踩得住？ — 替示範公司排導入 AI 的順序。",
     "商務決策工作台 — 承諾前，把淨貢獻、付款與未知放在同一張桌，由負責人決定。",
-    "AI Lab — 從個人到企業導入的 AI 實務，附互動工具與企業導入沙盤。"
+    "AI Lab — 從個人到企業導入的 AI 實務，含 AI Orchestrator 人機編排：分工與覆核由我設定，報價或暫緩由我決定。"
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
