@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "motion/react";
 import { FlowArrow, Rocket, GlobeHemisphereWest, Network, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
@@ -16,6 +17,9 @@ const workflowLinks = {
 export default function Capabilities() {
   const { lang, t } = useLang();
   const engagement = t.capabilities.engagement;
+  // The long detail block (delivery flow, demand validation, supporting capabilities) is about 3,400px tall on a phone.
+  // It starts folded below the tablet breakpoint and open on larger screens; the summary shows what is inside.
+  const [detailOpen, setDetailOpen] = useState(() => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 768px)").matches);
   return (
     <section id="capabilities" className="scroll-mt-24 border-b border-line bg-bone">
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-20">
@@ -53,7 +57,7 @@ export default function Capabilities() {
 
         <MarketingMap />
 
-        <details open className="group mt-16">
+        <details open={detailOpen} onToggle={(e) => setDetailOpen(e.currentTarget.open)} className="group mt-16">
           <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 rounded-card border border-line surface-paper px-5 py-4 text-sm font-semibold text-forest transition-colors hover:border-forest/35 md:px-6 [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">{t.capabilities.detailExpand}</span>
             <span className="hidden group-open:inline">{t.capabilities.detailCollapse}</span>
