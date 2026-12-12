@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://paulstradecraft.com/music-lounge/">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="styles.css?v=voice">
-  <script type="module" src="app.js?v=golden2"></script>
+  <script type="module" src="app.js?v=golden3"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/music-lounge/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/music-lounge/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/music-lounge/">
@@ -40,6 +40,13 @@
       <p class="hint" id="hint">挑一首，點了再聽。一次播放一首。</p>
     </section>
     <div id="tracks">
+      <section class="feel feel-morning feel-featured" aria-labelledby="featured-title">
+        <div class="section-heading">
+          <h2 id="featured-title">主打</h2>
+          <p id="featured-note"></p>
+        </div>
+        <ol class="track-list" id="featured-list"></ol>
+      </section>
       <section class="feel feel-morning" aria-labelledby="morning-title">
         <div class="section-heading">
           <h2 id="morning-title">早晨</h2>

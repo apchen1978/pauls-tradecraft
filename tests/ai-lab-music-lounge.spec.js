@@ -69,11 +69,11 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   await expect(page.locator(".track-card")).toHaveCount(14);
   await expect(page.locator(".track-cover")).toHaveCount(14);
   await expect(page.locator(".track-cover img")).toHaveCount(14);
-  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("晨曦");
-  await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("早安咖啡");
-  await expect(page.locator(".track-card").nth(2).locator("h3")).toHaveText("追劇夜");
-  await expect(page.locator(".track-card").nth(3).locator("h3")).toHaveText("十里洋場");
-  await expect(page.locator(".track-card").nth(9).locator("h3")).toHaveText("金色潮汐");
+  await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("晨曦");
+  await expect(page.locator(".track-card").nth(2).locator("h3")).toHaveText("早安咖啡");
+  await expect(page.locator(".track-card").nth(3).locator("h3")).toHaveText("追劇夜");
+  await expect(page.locator(".track-card").nth(4).locator("h3")).toHaveText("十里洋場");
+  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("金色潮汐");
   await expect(page.locator(".track-card").nth(12).locator("h3")).toHaveText("防火梯的雨");
   const coverImages = page.locator(".track-cover img");
   for (let index = 0; index < 14; index += 1) {
@@ -99,7 +99,7 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   await page.goto("/music-lounge/?lang=en");
   await expect(page.locator(".track-card")).toHaveCount(14);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Human–AI Music Lounge");
-  await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("Morning Light");
+  await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("Morning Light");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(evidence, "mobile-en.png"), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
