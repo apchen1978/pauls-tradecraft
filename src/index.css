@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Shared reading rhythm below the hero. The light creative band keeps its
+   intended paper palette; only its section spacing joins the site rhythm. */
+:root {
+  --home-section-space: 4rem;
+  --home-heading-gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  :root { --home-section-space: 6rem; --home-heading-gap: 1rem; }
+}
+:is(#practical-works, #ai-lab, #showcase, #selected-works, #garage, #gaming-world, #everyday-workshop, #capabilities) > div:first-child {
+  padding-block: var(--home-section-space);
+}
+:is(#practical-works, #ai-lab, #showcase, #selected-works, #garage, #gaming-world, #everyday-workshop, #capabilities) :is(.section-kicker, [class*="tracking-"]) + h2 {
+  margin-top: var(--home-heading-gap);
+}
+#garage {
+  background-image: linear-gradient(to bottom, #e8eee8, #f6f3ed 2.5rem);
+}
+#everyday-workshop {
+  background-image: linear-gradient(to bottom, #f6f3ed calc(100% - 2.5rem), #e8eee8);
+}
+
 /* Geist Variable — 只載 latin 子集（省 ~30KB；cyrillic/vietnamese 不必要） */
 @font-face {
   font-family: "Geist Variable";
