@@ -25,6 +25,40 @@ def oak_texture():
             px[x,y]=(max(0,min(255,int(183+k))),max(0,min(255,int(126+k*.78))),max(0,min(255,int(69+k*.55))))
     return im
 
+# Softer table-top oak: the regular 24-cycle stripe of oak_texture() read as corduroy on the dining table.
+# Same mean colour; grain lines wander (phase noise), vary in strength and are lower in contrast.
+def _hash2(ix, iy):
+    n = (ix * 374761393 + iy * 668265263) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return ((n ^ (n >> 16)) & 0xffff) / 65535.0
+
+def _vnoise(x, y, px, py):
+    x0 = int(math.floor(x)); y0 = int(math.floor(y)); fx = x - x0; fy = y - y0
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+    a = _hash2(x0 % px, y0 % py); b = _hash2((x0 + 1) % px, y0 % py)
+    c = _hash2(x0 % px, (y0 + 1) % py); d = _hash2((x0 + 1) % px, (y0 + 1) % py)
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy
+
+def oak_texture_soft():
+    w = h = 256; im = Image.new('RGB', (w, h)); px = im.load()
+    for y in range(h):
+        v = y / h
+        for x in range(w):
+            u = x / w
+            warp = (_vnoise(u * 4, v * 6, 4, 6) - .5) * 1.6
+            strength = .45 + .55 * _vnoise(u * 3, v * 24, 3, 24)
+            fine = math.sin(v * 2 * math.pi * 24 + warp * 2.4 + math.sin(u * 2 * math.pi * 3) * 1.2) * 3.8 * strength
+            fibre = (_vnoise(u * 6, v * 128, 6, 128) - .5) * 8.5
+            slow = (_vnoise(u * 2, v * 5, 2, 5) - .5) * 7.0
+            knot = 0
+            for ku, kv in ((.31, .32), (.72, .71)):
+                d = ((u - ku) / .13) ** 2 + ((v - kv) / .035) ** 2
+                knot += 3.2 * math.exp(-d) * math.sin(d * 12)
+            n = ((x * 17 + y * 31) % 11 - 5) * .25
+            k = fine + fibre + slow + knot + n
+            px[x, y] = (max(0, min(255, int(183 + k))), max(0, min(255, int(126 + k * .78))), max(0, min(255, int(69 + k * .55))))
+    return im
+
 def linen_texture():
     w=h=128; im=Image.new('RGB',(w,h)); p=im.load()
     for y in range(h):
@@ -289,7 +323,7 @@ for z in (-.37,.37): t.box((-.84,.61,z-.028),(.84,.69,z+.028),grain_vertical=Tru
 for x in (-.86,.86): t.box((x-.028,.61,-.35),(x+.028,.69,.35),grain_vertical=True)
 # A central, recessed stretcher preserves the concept's light under-table structure.
 t.box((-.66,.57,-.025),(.66,.615,.025),grain_vertical=True)
-table=GLB(); oak=table.add_texture('directional-oak',png_bytes(oak_texture())); wm=table.add_material('matte-oiled-oak',[1,1,1,1],.78,.02,oak)
+table=GLB(); oak=table.add_texture('directional-oak-soft',png_bytes(oak_texture_soft())); wm=table.add_material('matte-oiled-oak',[1,1,1,1],.78,.02,oak)
 # t currently carries previous builder's material index; rebuild material binding by matching the same geometry.
 # material index 0 exists in both builders, so reuse t data.
 print('TABLE',table.finish(OUT/'dining-table-v2.glb','room03-dining-table',[(t,wm)]))
