@@ -415,6 +415,22 @@ function makeBambooTexture() {
   g.strokeStyle = "rgba(90,60,30,.35)"; g.lineWidth = 1.2; for (let i = -8; i < 24; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke(); }
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(3, 2); texture.anisotropy = 8; return texture;
 }
+// A linen drum shade for the standing lamp: near-white weave (threads in both directions, a little slub) with soft vertical shading so it reads as cloth stretched on a frame, not paper.
+function makeLinenShadeTexture() {
+  const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 256;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, 512, 256);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let x = 0; x < 512; x += 2) { g.fillStyle = `rgba(120,95,60,${0.035 + rnd() * 0.05})`; g.fillRect(x, 0, 1, 256); }
+  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(120,95,60,${0.03 + rnd() * 0.045})`; g.fillRect(0, y, 512, 1); }
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(150,120,80,${0.08 + rnd() * 0.1})`; g.fillRect(rnd() * 512, rnd() * 256, 6 + rnd() * 18, 1); }
+  const fold = g.createLinearGradient(0, 0, 512, 0);
+  for (let i = 0; i <= 8; i++) { fold.addColorStop(i / 8, i % 2 ? "rgba(255,244,222,0)" : "rgba(110,80,45,.07)"); }
+  g.fillStyle = fold; g.fillRect(0, 0, 512, 256);
+  const hem = g.createLinearGradient(0, 0, 0, 256); hem.addColorStop(0, "rgba(110,80,45,.10)"); hem.addColorStop(0.08, "rgba(110,80,45,0)"); hem.addColorStop(0.92, "rgba(110,80,45,0)"); hem.addColorStop(1, "rgba(110,80,45,.12)");
+  g.fillStyle = hem; g.fillRect(0, 0, 512, 256);
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 8; return texture;
+}
 // Paint a geometry one colour with vertex colours (the lamp glow material takes its colours from them).
 // A lathe duplicates its seam vertices (different UVs, so two normals): weld them so the body shades as one smooth surface with no vertical line (shared skill lathe-mug-and-granular-pile).
 // The UV is zeroed rather than removed, so the geometry still merges with its batch; part() writes the real UVs afterwards.
@@ -577,7 +593,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   Object.assign(materials, {
     // The new lamps: one translucent glowing material coloured per part with vertex colours (leaves, globes, rings), and a woven bamboo one.
     lampGlow: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.55, emissive: 0xffc77a, emissiveIntensity: 0.12, transparent: true, opacity: 0.93, side: THREE.DoubleSide, depthWrite: false }),
-    floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
+    floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
     sconceGlow: new THREE.MeshStandardMaterial({ color: 0xf3e2c2, roughness: 0.8, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
@@ -2659,6 +2675,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     lp("oak", new THREE.CylinderGeometry(0.17, 0.18, 0.025, 36).translate(fx, 0.0125, fz));
     lp("oak", new THREE.CylinderGeometry(0.011, 0.014, 1.38, 12).translate(fx, 0.72, fz));
     lp("gold", new THREE.CylinderGeometry(0.03, 0.03, 0.03, 16).translate(fx, 1.4, fz));
+    // Turned details: a rounded top to the foot with a brass ring at its edge, a brass ferrule low on the pole and a small brass ball under the collar.
+    lp("oak", new THREE.CylinderGeometry(0.1, 0.15, 0.014, 32).translate(fx, 0.032, fz));
+    lp("gold", new THREE.TorusGeometry(0.18, 0.0035, 8, 40).rotateX(Math.PI / 2).translate(fx, 0.022, fz));
+    lp("gold", new THREE.CylinderGeometry(0.016, 0.016, 0.04, 12).translate(fx, 0.12, fz));
+    lp("gold", new THREE.SphereGeometry(0.02, 12, 8).translate(fx, 1.37, fz));
     lp("floorShade", new THREE.CylinderGeometry(0.15, 0.19, 0.3, 40, 1, true).translate(fx, 1.56, fz));
     lp("gold", new THREE.TorusGeometry(0.19, 0.004, 8, 40).rotateX(Math.PI / 2).translate(fx, 1.41, fz)); lp("gold", new THREE.TorusGeometry(0.15, 0.004, 8, 40).rotateX(Math.PI / 2).translate(fx, 1.71, fz));
     // The track light heads get a thin brass ring each, so the rail matches the brass of the lamps.
