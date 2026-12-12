@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=golden1";
+import { COPY, TRACKS } from "./tracks.js?v=golden2";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COPY[lang];

@@ -1,14 +1,30 @@
-Flute, Conga & Bongo samples used by "Golden Tide" (金色潮汐)
-=============================================================
+Orchestral & Percussion samples used by "Golden Tide" (金色潮汐)
+================================================================
 
 Sources (all CC0 1.0 Universal, public-domain dedication):
 1. Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE):
    https://github.com/sgossner/VSCO-2-CE
-   - Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav -> flute_A4.mp3 (measured 438.6 Hz, MIDI 68.94)
-   - Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav -> flute_C5.mp3 (measured 524.9 Hz, MIDI 72.06)
-   - Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav -> flute_E5.mp3 (measured 661.7 Hz, MIDI 76.06)
-   - Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav -> flute_A5.mp3 (measured 882.1 Hz, MIDI 81.04)
-   - Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav -> flute_C6.mp3 (measured 1041.3 Hz, MIDI 83.91)
+   - Woodwinds/Flute/susvib/:
+     * LDFlute_susvib_A3_v1_1.wav -> flute_A4.mp3 (measured 438.6 Hz, MIDI 68.94)
+     * LDFlute_susvib_C4_v1_1.wav -> flute_C5.mp3 (measured 524.9 Hz, MIDI 72.06)
+     * LDFlute_susvib_E4_v1_1.wav -> flute_E5.mp3 (measured 661.7 Hz, MIDI 76.06)
+     * LDFlute_susvib_A4_v1_1.wav -> flute_A5.mp3 (measured 882.1 Hz, MIDI 81.04)
+     * LDFlute_susvib_C5_v1_1.wav -> flute_C6.mp3 (measured 1041.3 Hz, MIDI 83.91)
+   - Strings/Cello Section/susvib/:
+     * susvib_G1_v1_1.wav -> cello_G2.mp3 (measured 98.1 Hz, MIDI 43.02)
+     * susvib_D2_v1_1.wav -> cello_D3.mp3 (measured 147.0 Hz, MIDI 50.02)
+     * susvib_A2_v1_1.wav -> cello_A3.mp3 (measured 220.2 Hz, MIDI 57.02)
+     * susvib_E3_v1_1.wav -> cello_E4.mp3 (measured 328.8 Hz, MIDI 63.96)
+   - Brass/F Horn/sus/:
+     * MOHorn_sus_F2_v1_1.wav -> horn_F3.mp3 (measured 174.3 Hz, MIDI 52.97)
+     * MOHorn_sus_A2_v1_1.wav -> horn_A3.mp3 (measured 219.1 Hz, MIDI 56.93)
+     * MOHorn_sus_C3_v1_1.wav -> horn_C4.mp3 (measured 262.1 Hz, MIDI 60.03)
+   - Strings/Harp/:
+     * KSHarp_F4_mf.wav -> harp_F4.mp3 (measured 349.3 Hz, MIDI 65.00)
+     * KSHarp_A4_mf.wav -> harp_A4.mp3 (measured 437.4 Hz, MIDI 68.90)
+     * KSHarp_C5_mf.wav -> harp_C5.mp3 (measured 520.2 Hz, MIDI 71.90)
+     * KSHarp_E5_mf.wav -> harp_E5.mp3 (measured 655.2 Hz, MIDI 75.89)
+     * KSHarp_G5_mf.wav -> harp_G5.mp3 (measured 781.4 Hz, MIDI 78.94)
 
 2. Versilian Community Sample Library (VCSL):
    https://github.com/sgossner/VCSL
@@ -18,5 +34,5 @@ Sources (all CC0 1.0 Universal, public-domain dedication):
    - Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav -> bongo_low.mp3
    - Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav -> bongo_high.mp3
 
-What was done here: onset-trimmed, high-passed, peak-normalized to -1.5 to -2.0 dB, given smooth fade-out tails, mixed to mono at 44.1 kHz, and encoded at 96 kbps MP3 (~171 KB total). Shared piano, violin, shaker, hi-hat and vibraphone samples come from audio/piano/, audio/strings/, and audio/morning/.
+What was done here: onset/bow-trimmed, high-passed, peak-normalized to -1.5 to -2.0 dB, given smooth fade-out tails, mixed to mono at 44.1 kHz, and encoded at 80-96 kbps MP3 (~469 KB total across 22 files, fetched only on playback). Shared piano, violin, shaker, hi-hat and vibraphone samples come from audio/piano/, audio/strings/, and audio/morning/.
 CC0 asks for no credit; it is given anyway, with thanks to Versilian Studios and the VCSL community.

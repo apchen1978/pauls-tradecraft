@@ -143,7 +143,7 @@ export const TRACKS = [
   },
   {
     id: "golden-tide", title: { zh: "金色潮汐", en: "Golden Tide" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "golden", index: 0, cover: "/music-lounge/covers/golden-tide.webp?v=1",
-    mood: { zh: "112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與乾淨 808 一起推開海光", en: "112 BPM sunlit F major: grand piano, concert flute, wide sunset pad and tuned 808 over a crisp groove." },
-    made: { zh: "這首 112 BPM、F 大調的 40 小節原創夕陽律動，以真實平台鋼琴與真實長笛（VSCO 2 CE CC0 取樣）交替唱出純大調旋律與華彩，並加上康加鼓、邦哥鼓與鐵琴（VCSL CC0 取樣）。寬廣立體聲墊音與真實小提琴弦樂托著整段編曲，搭配緊實零拖拍的調音 808 低音，約 86 秒後順滑循環回開頭。", en: "An original 40-bar sunlit F-major groove at 112 BPM where sampled grand piano and concert flute (VSCO 2 CE CC0) trade bright major phrases and flourishes alongside real congas, bongos and vibraphone (VCSL CC0). A wide stereo sunset pad and sampled violins float above a tight, zero-drag tuned 808 pocket, looping smoothly after about 86 seconds." },
+    mood: { zh: "112 BPM 陽光 F 大調，平台鋼琴、雙長笛、大提琴、法國號、豎琴與 808 交織海光", en: "112 BPM sunlit F major: grand piano, dual flutes, cellos, French horns, harp and tuned 808 in a symphonic groove." },
+    made: { zh: "這首 112 BPM、F 大調的 40 小節交響律動曲，以真實平台鋼琴、雙長笛三度重奏、小提琴與大提琴聲部、溫暖法國號與音樂會豎琴滑奏（VSCO 2 CE CC0 取樣）鋪展豐盛的大調光景，並融合康加鼓、邦哥鼓與鐵琴（VCSL CC0 取樣）。寬廣立體聲墊音與室內管弦聲場托在緊實零拖拍的調音 808 律動之上，約 86 秒後順滑循環回開頭。", en: "An original 40-bar sunlit F-major symphonic groove at 112 BPM weaving sampled grand piano, harmonized dual flutes, violin and cello sections, mellow French horns and concert harp glissandos (VSCO 2 CE CC0) with real congas, bongos and vibraphone (VCSL CC0). A wide stereo sunset pad and chamber orchestra float above a tight, zero-drag tuned 808 pocket, looping smoothly after about 86 seconds." },
   }
 ];
