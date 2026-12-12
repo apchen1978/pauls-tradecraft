@@ -6,7 +6,7 @@
   "kicker": "Human–AI delivery portfolio · International sales & craft",
   "title": "I turn 15 years of international sales judgment into tools that people and AI can run together.",
   "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "For decision-makers who want AI inside real sales and operations. Accounting (NCCU) taught me to count and spot risk first; I add team management and mainland China channels (stores, wholesale, projects).",
+  "subtitle": "For leaders putting AI into real sales and operations. A former international sales and marketing director; NCCU accounting taught me to count and spot risk first, and I add team management and mainland China channels.",
   "stats": [
     {
       "value": "955",
@@ -14,7 +14,7 @@
     },
     {
       "value": "15 yrs",
-      "label": "International sales and trade"
+      "label": "International sales and marketing"
     },
     {
       "value": "NCCU",
@@ -54,7 +54,7 @@
   "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "Main works you can open and try",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Five works, from hands-on play with 3D space, to understanding a trade flow, to business judgment and practical AI.",
+  "worksLead": "Five main works; also open to try: customer discovery, profit navigator, supplier scorecard, Business English.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -81,7 +81,7 @@
     "Trade Street — an interactive way to see how one container gets to sea, even for non-specialists.",
     "Which Step Holds? — order an enterprise AI rollout for an example company.",
     "Commercial Decision Desk — before any commitment, net contribution, payment, and unknowns on one table; the decision-maker decides.",
-    "AI Lab — practical AI from individuals to company-wide adoption, with interactive tools and an adoption sandbox."
+    "AI Lab — practical AI from individuals to company-wide adoption, incl. AI Orchestrator: I set the AI roles and cross-checks; I decide to quote or hold."
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
