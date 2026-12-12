@@ -21,10 +21,6 @@
       "label": "政大會計：風控與商務邏輯的底層"
     }
   ],
-  "featuredLabel": "FEATURED · 看得見的人機協作",
-  "featuredTitle": "ROOMVERSE 3D：從 AI 初稿，到一間像有人住的房間",
-  "featuredBody": "AI 能很快給出一間房的初稿；真正讓它像有人住，靠的是人一次次的判斷——光怎麼打、顏色怎麼配、哪一件東西不該出現。走進四間 3D 房間，親手轉動、換牆、換光。",
-  "featuredHref": "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
   "servicesTitle": "WHAT I HELP MOVE FORWARD · 我能一起推進什麼",
   "services": [
     "國際業務判斷 — 把付款、交期、責任與未知放在同一張畫面，由負責人決定下一步。",
@@ -54,7 +50,7 @@
   "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "主力作品，可以直接打開試試",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "五件作品，涵蓋 3D 空間、貿易流程、商業判斷與 AI 實務；另有海外客戶開發、利潤導航、供應商評級台、商務英文可試。",
+  "worksLead": "先看四個商務作品，再看 3D 空間與 AI 實務；全都能直接打開試，另有商務英文與創意遊戲。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -77,17 +73,19 @@
     "supplier-scorecard"
   ],
   "works": [
-    "ROOMVERSE 3D — 走進四間 3D 光影空間，轉動、換牆、換光，也能看畫、聽音樂。",
-    "貿易街 — 用互動讓外行看懂，一櫃貨怎麼出海。",
-    "先走哪一步，才踩得住？ — 替示範公司排導入 AI 的順序。",
+    "海外客戶開發 — 從一個產品出發，找出誰值得追查、排除誰，並標明還缺哪些證據。",
     "商務決策工作台 — 承諾前，把淨貢獻、付款與未知放在同一張桌，由負責人決定。",
+    "貿易利潤導航 — 試算出口前費用、資金成本與關稅，找出哪個假設最影響利潤。",
+    "供應商評級台 — 這筆單交給哪家工廠？先過門檻，再比品質、成本與交期；證據沒齊就不指定主廠。",
+    "ROOMVERSE 3D — 走進四間 3D 光影空間，轉動、換牆、換光，也能看畫、聽音樂。",
     "AI Lab — 從個人到企業導入的 AI 實務，含 AI Orchestrator 人機編排：分工與覆核由我設定，報價或暫緩由我決定。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
-    "https://paulstradecraft.com/prototype/trade-street/?lang=zh",
-    "https://paulstradecraft.com/prototype/enterprise-ai-path/?lang=zh",
+    "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=zh",
     "https://paulstradecraft.com/cases/commercial-decision-desk/",
+    "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001",
+    "https://paulstradecraft.com/prototype/supplier-scorecard/?lang=zh",
+    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
     "https://paulstradecraft.com/ai-lab/?lang=zh"
   ],
   "processTitle": "START WITH ONE QUESTION · 從一個問題開始",

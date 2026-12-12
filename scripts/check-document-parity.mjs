@@ -47,9 +47,11 @@ const expected = {
     ZH: ["國際業務判斷", "把做法變成工具", "用 AI 又不失控"],
     EN: ["International sales judgment", "Turning how-to into tools", "AI without losing control"],
   },
+  // Paul 2026-12-13: the four commercial works lead, in the order of the home page (customer development, decision desk,
+  // profit navigator, supplier scorecard); ROOMVERSE 3D and AI Lab follow. Trade Street and "Which Step Holds?" left the one-pager.
   proofWorks: {
-    ZH: ["主力作品，可以直接打開試試", "ROOMVERSE 3D", "貿易街", "先走哪一步，才踩得住？", "商務決策工作台", "AI Lab"],
-    EN: ["Main works you can open and try", "ROOMVERSE 3D", "Trade Street", "Which Step Holds?", "Commercial Decision Desk", "AI Lab"],
+    ZH: ["主力作品，可以直接打開試試", "海外客戶開發", "商務決策工作台", "貿易利潤導航", "供應商評級台", "ROOMVERSE 3D", "AI Lab"],
+    EN: ["Main works you can open and try", "Overseas Lead Discovery", "Commercial Decision Desk", "Trade Profit Navigator", "Supplier Scorecard", "ROOMVERSE 3D", "AI Lab"],
   },
 };
 
