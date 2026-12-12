@@ -2260,7 +2260,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // A ring lamp: a slim round tube with a thinner ring inside it, hung on three wires 30 cm below the ceiling, the kind of light younger people
   // choose. It is the real light of the room: the fill light sits at its centre, and a warm pool of light lies on the ceiling above it.
   const ring = new THREE.Group(); ring.name = "ring-lamp"; ring.position.set(0, ROOM.h - .3, .2); root.add(ring);
-  const ringMat = new THREE.MeshStandardMaterial({ color: "#f4efe6", emissive: "#ffe9c4", emissiveIntensity: 1, roughness: .4 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: "#f4efe6", emissive: "#ffe9c4", emissiveIntensity: 1, roughness: .38, metalness: .08 });
+  ringMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = "varying vec3 vRingWN;\n" + sh.vertexShader
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvRingWN = normalize(mat3(modelMatrix) * objectNormal);");
+    sh.fragmentShader = "varying vec3 vRingWN;\n" + sh.fragmentShader
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat _diffuser = smoothstep(-.16, -.52, vRingWN.y);\ndiffuseColor.rgb = mix(vec3(.14, .145, .165), diffuseColor.rgb, _diffuser);")
+      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nfloat _rimMetal = 1. - smoothstep(-.16, -.52, vRingWN.y);\nmetalnessFactor = mix(metalnessFactor, .52, _rimMetal);\nroughnessFactor = mix(.28, .36, _rimMetal);")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= smoothstep(-.16, -.52, vRingWN.y) * 1.12;");
+  };
+  ringMat.customProgramCacheKey = () => "room02-ring-pendant-housing-v1";
   const ringTube = new THREE.Mesh(new THREE.TorusGeometry(.3, .02, 8, 48), ringMat); ringTube.name = "ceiling-light"; ringTube.rotation.x = Math.PI / 2; ring.add(ringTube);
   const ringInner = new THREE.Mesh(new THREE.TorusGeometry(.2, .011, 6, 40), ringMat); ringInner.rotation.x = Math.PI / 2; ring.add(ringInner);
   for (let i = 0; i < 3; i++) { const an = i * Math.PI * 2 / 3 + .5; const w = new THREE.Mesh(new THREE.CylinderGeometry(.0025, .0025, .3, 4), blackMat); w.position.set(Math.cos(an) * .3, .15, Math.sin(an) * .3); ring.add(w); }
