@@ -5495,9 +5495,32 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   centerpieceSlot.userData.moodSlot = "tabletop-centerpiece";
   const centerpieceMaterial = m.porcelain.clone();
   centerpieceMaterial.color.setHex(0xffffff);
-  centerpieceMaterial.roughness = 0.88;
+  centerpieceMaterial.roughness = 0.34;
+  centerpieceMaterial.envMapIntensity = 0.72;
   centerpieceMaterial.vertexColors = true;
   centerpieceMaterial.name = "room03-lemon-bowl-vertex-color";
+  centerpieceMaterial.onBeforeCompile = (sh) => {
+    sh.vertexShader = "varying vec3 vBowlLP;\n" + sh.vertexShader
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvBowlLP = position;");
+    sh.fragmentShader = "varying vec3 vBowlLP;\n" + sh.fragmentShader
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        float _isBowl = step(.36, vColor.b);
+        float _isLemon = (1. - _isBowl) * step(vColor.g, vColor.r * 1.08);
+        float _bowlDepth = mix(.78, 1.05, smoothstep(.018, .092, vBowlLP.y));
+        float _speck = sin(vBowlLP.x * 410. + vBowlLP.z * 190.) * sin(vBowlLP.z * 430. - vBowlLP.y * 230.);
+        vec3 _stoneware = diffuseColor.rgb * _bowlDepth * (.97 + .04 * smoothstep(.55, .92, _speck));
+        float _peelPore = sin(vBowlLP.x * 680. + vBowlLP.y * 510.) * cos(vBowlLP.z * 640. - vBowlLP.y * 470.);
+        float _sunCap = mix(.88, 1.08, smoothstep(.02, .085, vBowlLP.y));
+        vec3 _citrus = diffuseColor.rgb * _sunCap * (.96 + .045 * _peelPore);
+        diffuseColor.rgb = mix(diffuseColor.rgb, _stoneware, _isBowl);
+        diffuseColor.rgb = mix(diffuseColor.rgb, _citrus, _isLemon);`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+        float _bowlMask = step(.36, vColor.b);
+        float _lemonMask = (1. - _bowlMask) * step(vColor.g, vColor.r * 1.08);
+        roughnessFactor = mix(roughnessFactor, .36, _bowlMask);
+        roughnessFactor = mix(roughnessFactor, .24, _lemonMask);`);
+  };
+  centerpieceMaterial.customProgramCacheKey = () => "room03-lemon-bowl-v2";
   const centerpieceGeometries = [];
   const lemonSupportSamples = [];
   const addCenterpieceGeometry = (geometry, colorHex, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) => {
@@ -5517,7 +5540,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     [0.121, 0.066], [0.130, 0.095], [0.125, 0.100], [0.116, 0.092], [0.098, 0.055],
     [0.074, 0.024], [0.055, 0.018], [0, 0.018],
   ].map(([radius, y]) => new THREE.Vector2(radius, y)), 16);
-  addCenterpieceGeometry(bowlGeometry, 0xb8a891);
+  addCenterpieceGeometry(bowlGeometry, 0xe7dfd1);
   const lemonPlacements = [
     { x: -0.05, z: 0, support: "bowl" }, { x: 0, z: 0, support: "bowl" }, { x: 0.05, z: 0, support: "bowl" },
     { x: -0.025, z: 0, support: "fruit" }, { x: 0.025, z: 0, support: "fruit" },
@@ -5547,7 +5570,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     positions.needsUpdate = true;
     lemonGeometry.computeVertexNormals();
     const lemonCenterY = supportY + 0.034 - 0.002;
-    const transformed = addCenterpieceGeometry(lemonGeometry, [0xd6a53b, 0xd2a13a, 0xd9aa42][index % 3],
+    const transformed = addCenterpieceGeometry(lemonGeometry, [0xf0b828, 0xe8ab20, 0xf4c236][index % 3],
       [placement.x, lemonCenterY, placement.z], [0, index * 0.47, 0], [0.038, 0.034, 0.030]);
     let minY = Infinity;
     for (let vertex = 0; vertex < transformed.attributes.position.count; vertex++) minY = Math.min(minY, transformed.attributes.position.getY(vertex));
@@ -5556,7 +5579,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   }
   const leafGeometry = new THREE.SphereGeometry(1, 6, 4);
   for (const [index, placement] of [[-0.017, 0.045], [0.018, 0.046]].entries()) {
-    addCenterpieceGeometry(leafGeometry.clone(), 0x687451, [placement[0], 0.084, placement[1]], [0.12, index ? -0.5 : 0.45, index ? 0.18 : -0.14], [0.020, 0.004, 0.009]);
+    addCenterpieceGeometry(leafGeometry.clone(), 0x4d6b38, [placement[0], 0.084, placement[1]], [0.12, index ? -0.5 : 0.45, index ? 0.18 : -0.14], [0.020, 0.004, 0.009]);
   }
   leafGeometry.dispose();
   const lemonBowlGeometry = mergeGeometries(centerpieceGeometries, false);
