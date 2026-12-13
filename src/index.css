@@ -775,3 +775,31 @@ details[data-collection][open] > :not(summary) { animation: collection-open 0.5s
   }
   .flow-line.in > span { transform: translateX(-50%) scaleX(1); }
 }
+
+/* ===== Animated stories band (Paul 2026-12-14): poster drift, light sheen and a pulsing play badge ===== */
+.story-card__poster { aspect-ratio: 1200 / 630; background: #070B14; }
+.story-card__img { transform-origin: 50% 60%; animation: story-drift 16s ease-in-out infinite alternate; }
+@keyframes story-drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+.story-card__sheen {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: story-sheen 6.5s ease-in-out 1.2s infinite;
+}
+@keyframes story-sheen { 0%, 60% { transform: translateX(-120%); } 90%, 100% { transform: translateX(120%); } }
+.story-card__play {
+  position: absolute; left: 50%; top: 50%; width: 3.25rem; height: 3.25rem; margin: -1.625rem 0 0 -1.625rem;
+  display: flex; align-items: center; justify-content: center; border-radius: 999px;
+  background: rgb(7 9 14 / 0.62); color: #F5B73B; border: 1px solid rgb(245 183 59 / 0.7);
+  backdrop-filter: blur(6px); transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.story-card__ring { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgb(245 183 59 / 0.7); animation: story-ring 2.8s ease-out infinite; }
+@keyframes story-ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.7); opacity: 0; } }
+.story-card__time {
+  position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+  font: 600 0.7rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #E7ECF3; background: rgb(7 9 14 / 0.7); border: 1px solid rgb(255 255 255 / 0.18);
+}
+@media (hover: hover) {
+  .story-card:hover .story-card__play { transform: scale(1.12); background: rgb(245 183 59 / 0.9); color: #07090E; }
+  .story-card:hover .story-card__img { animation-duration: 8s; }
+}
