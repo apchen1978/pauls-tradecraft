@@ -377,9 +377,9 @@ const dict = {
     about: {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
-      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
+      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，足跡橫跨東南亞、中東與歐美。",
       narrative: [
-        "曾把歐美、日本與俄羅斯品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與大型工程專案。",
+        "曾把歐美與日本品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與工程專案。",
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
         "如今，我把這套現場判斷與 AI 協作做成能親手試用的工具與作品，讓每一步推論都留有可回頭檢驗的依據。",
         "懂商業與財務風險的人來帶 AI 導入，不會為了技術而堆疊系統，而是看清哪裡值得提速、哪裡必須由人把關。",
@@ -1535,9 +1535,9 @@ const dict = {
     about: {
       eyebrow: "About Me",
       headline: "My background in international sales",
-      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, Japan, Korea, the Middle East, Europe, and the US.",
+      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, the Middle East, Europe, and the US.",
       narrative: [
-        "I brought European, American, Japanese, and Russian brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
+        "I brought European, American, and Japanese brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
         "Across manufacturing, finance, international trade, and supply chains, I’ve dealt with costs, quotations, customers, suppliers, payments, risk, and decisions made with incomplete information.",
         "I’ve turned that experience into tools you can try to find buyers, assess margins, and review the evidence behind each decision.",
         "Bringing real commercial and accounting judgment to AI adoption means knowing where automation creates leverage—and where human accountability must stay in the loop.",
