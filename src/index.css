@@ -680,3 +680,98 @@ html.lenis.lenis-smooth {
 :is(#garage, #gaming-world, #everyday-workshop) .mark-d { background-image: linear-gradient(172deg, transparent 44%, var(--color-pop) 44%, var(--color-pop) 80%, transparent 80%); border-radius: 0.34em 0.08em 0.3em 0.1em; }
 :is(#garage, #gaming-world, #everyday-workshop) .mark-e { background-image: linear-gradient(181deg, transparent 56%, #A9D9BB 56%, #A9D9BB 92%, transparent 92%); border-radius: 0.2em 0.36em 0.1em 0.28em; }
 :is(#garage, #gaming-world, #everyday-workshop) .mark-f { background-image: linear-gradient(186deg, transparent 70%, var(--color-pop) 70%, var(--color-pop) 96%, transparent 96%); }
+
+/* ===== Motion pass (Paul 2026-12-14: "show the animations, the page is too plain") =====
+   Everything here is transform / opacity / background-position only (no layout shift), and the global
+   prefers-reduced-motion rule above stops all of it. */
+
+/* 1. scroll reveal (src/reveal.js adds .reveal-ready to <html> only when it runs) */
+.reveal-ready .reveal-wait { opacity: 0; transform: translateY(16px); }
+.reveal-ready h2.reveal-wait { filter: blur(4px); }
+.reveal-ready .reveal-wait.reveal-in {
+  opacity: 1; transform: none; filter: none;
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+    filter 0.7s ease var(--reveal-delay, 0ms);
+}
+
+/* 2. a soft light passes once across the metallic headlines */
+.headline-metallic {
+  background-image: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%),
+    linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 72%, #94A3B8 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 130% 0, 0 0;
+  animation: headline-sheen 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.6s 1 both;
+}
+@keyframes headline-sheen {
+  from { background-position: 130% 0, 0 0; }
+  to { background-position: -30% 0, 0 0; }
+}
+
+/* 3. the gold call-to-action catches the light every few seconds */
+.btn-gold-tech { position: relative; overflow: hidden; isolation: isolate; }
+.btn-gold-tech::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: gold-sheen 7s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+@keyframes gold-sheen {
+  0%, 72% { transform: translateX(-130%); }
+  92%, 100% { transform: translateX(130%); }
+}
+
+/* 4. the Immersive button breathes a warm glow (the featured-chip pulse from 2026-10, brought back) */
+.hero-zone-action--immersive { animation: immersive-pulse 3.6s ease-in-out infinite; }
+@keyframes immersive-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(244 211 144 / 0); }
+  50% { box-shadow: 0 0 0 4px rgb(244 211 144 / 0.18), 0 0 20px rgb(244 211 144 / 0.35); }
+}
+
+/* 5. card edges: the hairline gradient flows while a mouse rests on the card */
+@media (hover: hover) {
+  .hairline-gradient::before { background-size: 220% 220%; }
+  .hairline-gradient:hover::before { animation: hairline-flow 2.4s linear infinite; }
+}
+@keyframes hairline-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 6. a fold slides its content in when it opens */
+details[data-collection][open] > :not(summary) { animation: collection-open 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes collection-open {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 7. phones get the same quiet motion, a little lighter (they used to be static) */
+@media (max-width: 1023.98px) {
+  .eyebrow::before { box-shadow: 0 0 0 0 rgb(56 189 248 / 0.5); animation: eyebrow-ring 3.6s ease-out infinite; }
+  .hero-gem { animation: eyebrow-ring 3.6s ease-out infinite; }
+  .hero-aurora {
+    display: block;
+    position: absolute;
+    inset: -10% -30%;
+    background:
+      radial-gradient(18rem 14rem at 20% 28%, rgb(56 189 248 / 0.13), transparent 70%),
+      radial-gradient(16rem 14rem at 78% 70%, rgb(245 158 11 / 0.11), transparent 70%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: aurora-drift 26s ease-in-out infinite alternate;
+  }
+  .flow-line { display: block; position: relative; height: 0; }
+  .flow-line > span {
+    position: absolute; left: 50%; top: -1px; width: calc(100% - 2rem); height: 2px;
+    transform: translateX(-50%) scaleX(0); transform-origin: left center;
+    background: linear-gradient(90deg, rgb(20 44 41 / 0), var(--color-forest) 12%, var(--color-mint) 50%, var(--color-amber) 88%, rgb(138 106 43 / 0));
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+  }
+  .flow-line.in > span { transform: translateX(-50%) scaleX(1); }
+}
