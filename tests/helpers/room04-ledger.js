@@ -8,9 +8,9 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 244285, meshes: 131 }),
+  scene: Object.freeze({ vertices: 247141, meshes: 134 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
-  openingDrawCalls: Object.freeze({ desktop: 71, phone: 64 }),
+  openingDrawCalls: Object.freeze({ desktop: 74, phone: 64 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   caps: Object.freeze({ vertices: 250000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
@@ -138,5 +138,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-11", change: "display-case Today card leans back inside the curved glass on a small oak wedge, and the window table gets a turned cast-iron foot instead of a flat disc (+270 vertices measured against clean main at 239,451, no new mesh or draw call; the iron material now takes the baked room reflection)", vertices: 239721, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
     { date: "2026-12-13", change: "window-seat floor lamp: the drum shade gets its own linen weave map with soft vertical fold shading, and the foot gains a stepped top, a brass edge ring, a ferrule on the pole and a brass ball under the collar (+758 vertices measured against clean main at 239,721, no new mesh; the shade material already existed)", vertices: 240479, meshes: 130, desktopCalls: 71, phoneCalls: 64 },
     { date: "2026-12-13", change: "pastry case: 8 mm curved glass in a dedicated single-pass batch, piped cream, fluted shells and wrappers, layered berry slice and visible chocolate chips (+3806 vertices, +1 mesh, unchanged opening calls, +1 counter call)", vertices: 244285, meshes: 131, desktopCalls: 71, phoneCalls: 64 },
+    { date: "2026-12-14", change: "the cat corner gets a ball of yarn with a trailing thread, a felt mouse, a pot of cat grass and a treat jar with a paw (one vertex-coloured mesh plus the existing terracotta, soil and leaf batches), a soft sun patch on the cushion and floor that follows the mood sun, and a little warmth on the cat; the phone opening steps closer to the corner (+2,856 vertices, +3 meshes and +3 desktop opening draw calls (71 to 74, phone unchanged at 64) measured against clean main at 244,285 and 131, same method)", vertices: 247141, meshes: 134, desktopCalls: 74, phoneCalls: 64 },
   ]),
 });
