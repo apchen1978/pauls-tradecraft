@@ -4424,7 +4424,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // On a phone it faces the counter so both robots and both menu boards are whole (Paul, 2026-11-16: the greeter was cut in half; the room now opens in the middle, which shows the windows).
     // Just inside the door (Paul, 2026-11-15: a standing view like Rooms 01 and 03, turning smoothly all the way round): the classic first look, the whole counter ahead,
     // the street window on the left, the lounge on the right and the door behind. It stands 0.6 m clear of the front wall so turning to the door never puts the camera in the glass.
-    entry: compact ? station([0.5, 1.55, 1.75], [-0.2, 1.18, -0.7], 72) : station([0.5, 1.55, 1.75], [-0.4, 1.22, -0.7], 64),
+    // Paul 2026-12-14 (polish, as the counter view): the two paper-ring pendants were cut by the top edge or hidden behind the view buttons. The target lifts (1.22 to 1.45 desktop,
+    // 1.18 to 1.62 phone), about 5 and 10 degrees, so each pendant shows whole; the counter, both robots and both menu boards stay in frame.
+    entry: compact ? station([0.5, 1.55, 1.75], [-0.2, 1.62, -0.7], 72) : station([0.5, 1.55, 1.75], [-0.4, 1.45, -0.7], 64),
     middle: { position: new THREE.Vector3(compact ? -0.08 : 0.1, compact ? 1.48 : 1.55, compact ? 1.12 : 1.2), yaw: Math.PI * (compact ? 1.30 : 1.28), pitch: compact ? -0.25 : -0.22, fov: compact ? 80 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
   };
   const DEFAULT_STATION = "middle"; // Paul, 2026-11-16: the room opens on the corner with the cat, both street windows and the window seat
