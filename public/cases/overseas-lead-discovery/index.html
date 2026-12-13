@@ -29,11 +29,11 @@
   }
   </script>
   <style>
-    :root { --pine:#143329; --bone:#f4efe6; --gold:#d4a017; --ink:#1c241f; --line:rgba(20,51,41,.14); --muted:rgba(28,36,31,.68); }
+    :root { --pine:#143329; --bone:#f4efe6; --gold:#9a6b0d; --gold-fill:#d4a017; --ink:#1c241f; --line:rgba(20,51,41,.14); --muted:rgba(28,36,31,.68); }
     * { box-sizing: border-box; }
     body { margin:0; font-family: "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif; background: var(--bone); color: var(--ink); line-height: 1.65; }
     a { color: var(--pine); }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
     .crumb { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .crumb a { color: var(--muted); text-decoration: none; }
     .eyebrow { margin-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
@@ -41,22 +41,49 @@
     .lede { margin-top: 14px; font-size: 1.05rem; color: var(--muted); }
     .theme-line { margin: 14px 0 0; font-size: 1.1rem; font-weight: 650; color: var(--pine); }
     .badge { display:inline-block; margin-top: 14px; margin-right: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--pine); background: #fff; }
-    .ctas { display:flex; flex-wrap:wrap; gap:10px; margin-top: 22px; }
+    .decision-readout { margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .decision-readout h2 { margin: 0 0 8px; font-size: 1rem; }
+    .decision-list { display:grid; gap:0; }
+    .decision-item { padding: 10px 0; border-top: 1px solid var(--line); }
+    .decision-item:first-child { border-top:0; }
+    .decision-item strong { display:block; color:var(--gold); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+    .decision-item .decision-title { margin:4px 0 0; color:var(--pine); font-size:15px; font-weight:700; line-height:1.4; }
+    .decision-item .decision-note { margin:6px 0 0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+    .ctas { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top: 20px; }
     .btn { display:inline-block; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration:none; }
-    .btn-primary { background: var(--gold); color: var(--pine); }
+    .btn-primary { background: var(--gold-fill); color: var(--pine); }
     .btn-secondary { border: 1px solid var(--line); background: #fff; color: var(--pine); }
-    .grid { display:grid; gap: 12px; margin-top: 28px; }
-    @media (min-width:700px){ .grid { grid-template-columns: 1fr 1fr; } .grid .wide { grid-column: 1 / -1; } }
+    .text-cta { font-size: 13.5px; font-weight: 600; color: var(--pine); margin-left: 4px; }
+    .grid { display:grid; gap: 12px; margin-top: 22px; }
+    @media (min-width:700px){
+      .grid { grid-template-columns: 1fr 1fr; }
+      .grid .wide { grid-column: 1 / -1; }
+      .decision-list { grid-template-columns:repeat(3, 1fr); }
+      .decision-item { padding:4px 14px 4px 0; border-top:0; }
+      .decision-item + .decision-item { padding-left:14px; border-left:1px solid var(--line); }
+    }
     .card { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: #fff; }
     .card h3 { margin:0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
     .card p { margin: 8px 0 0; font-size: 14px; }
-    h2 { margin: 40px 0 12px; font-size: 1.25rem; color: var(--pine); }
+    .card-keep { border-left: 4px solid var(--pine); }
+    .card-skip { border-left: 4px solid #8a4b2b; }
+    h2 { margin: 36px 0 12px; font-size: 1.25rem; color: var(--pine); }
     ol.method { margin: 0; padding-left: 1.2rem; }
     ol.method li { margin: 8px 0; }
-    table { width:100%; border-collapse: collapse; font-size: 14px; background:#fff; border:1px solid var(--line); border-radius: 12px; overflow:hidden; }
+    table { width:100%; border-collapse: collapse; font-size: 14px; background:#fff; border:1px solid var(--line); border-radius: 12px; overflow:hidden; margin-top: 10px; }
     th, td { border-top: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
     th { background: rgba(20,51,41,.06); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-    .boundary { border-left: 3px solid var(--gold); padding: 8px 0 8px 14px; color: var(--muted); }
+    .boundary { border-left: 3px solid var(--gold-fill); padding: 6px 0 6px 14px; color: var(--muted); margin-top: 16px; font-size: 14px; }
+    .audit-drawer { margin-top: 32px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.72); padding: 14px 18px; }
+    .audit-drawer summary { cursor: pointer; font-weight: 700; color: var(--pine); font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .audit-drawer summary::-webkit-details-marker { display: none; }
+    .audit-drawer summary::after { content: "展開檢視 ↓"; font-size: 12px; color: var(--gold); font-weight: 600; flex-shrink: 0; }
+    .audit-drawer[open] summary::after { content: "收合 ↑"; }
+    html[data-lang="en"] .audit-drawer summary::after { content: "Expand ↓"; }
+    html[data-lang="en"] .audit-drawer[open] summary::after { content: "Collapse ↑"; }
+    .audit-drawer-body { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .audit-drawer h3 { margin: 18px 0 8px; font-size: 1rem; color: var(--pine); }
+    .audit-drawer h3:first-child { margin-top: 0; }
     .en { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
     footer { margin-top: 48px; font-size: 12px; color: var(--muted); }
     .lang-switch { display:inline-flex; gap:4px; margin-left:12px; vertical-align:middle; text-transform:none; letter-spacing:0; }
@@ -77,121 +104,197 @@
     <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
     <h1>還沒談條件之前，你該先接觸誰？</h1>
     <p class="theme-line">名單不是越長越好：每個值得談的買家，都要說得出理由。</p>
-    <p class="lede">大多數中小企業不是不會報價，而是不知道該先找誰。Lead Discovery 把公開網路上的訊號，整理成一份有來源、可質疑的買家名單，並標出第一次接觸之前還要確認的事。能不能接單，是名單之後、交給商務決策工作台的下一個問題。</p>
+    <p class="lede">大多數中小企業不是不會報價，而是不知道該先找誰。Lead Discovery 把公開網路訊號整理成「先開發 / 先查證 / 暫緩 / 排除」四層名單，每家附來源、矛盾點與第一次開口前要先確認的問題。能不能接單，再交給商務決策工作台接手。</p>
     <span class="badge">示範案例 · 紀錄為脫敏代表性與示意資料</span>
     <span class="badge">未進行任何主動接觸</span>
+
+    <section class="decision-readout" aria-labelledby="lead-readout-title-zh">
+      <h2 id="lead-readout-title-zh">示範篩選輸出預覽（會篩出什麼結果）</h2>
+      <div class="decision-list">
+        <div class="decision-item">
+          <strong>先開發 · 英國室內材料商</strong>
+          <p class="decision-title">具備壁材與地板進口資格，且公開資料確認採購亞洲成品</p>
+          <p class="decision-note">下一步：準備品類專屬切入角度，並同步核對英國合規清單後再聯繫。</p>
+        </div>
+        <div class="decision-item">
+          <strong>先查證 · 加拿大工程壁材商</strong>
+          <p class="decision-title">品類高度吻合，但「是否開放進口／亞洲採購」查無公開資料</p>
+          <p class="decision-note">下一步：先補齊進口與亞洲採購來源兩項證據，未確認前不急著耗時寫完整報價。</p>
+        </div>
+        <div class="decision-item">
+          <strong>直接排除 · 波蘭地板製造商</strong>
+          <p class="decision-title">垂直整合自產工廠且無進口意願——名義同行，實為競爭者</p>
+          <p class="decision-note">下一步：不投入、不匯出進決策工作台，避開「寄信給對手」的無效開發。</p>
+        </div>
+      </div>
+    </section>
+
     <div class="ctas">
-      <a class="btn btn-primary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/" target="_blank" rel="noopener noreferrer">試用 Lead Discovery Demo</a>
-      <a class="btn btn-secondary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/#mode-own" target="_blank" rel="noopener noreferrer">帶入我的產品與市場</a>
-      <a class="btn btn-secondary" href="/#contact">帶一個你想開發的市場來談</a>
+      <a class="btn btn-primary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/" target="_blank" rel="noopener noreferrer">打開示範名單與證據 Demo</a>
+      <a class="btn btn-secondary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/#mode-own" target="_blank" rel="noopener noreferrer">帶入我的產品與 20 家公司</a>
+      <a class="text-cta" href="/#contact">帶一個你想開發的市場來談 →</a>
     </div>
 
+    <h2>實例速覽：名單出來後，先談哪一家、誰先不碰？</h2>
+    <p>以美國壁紙代工（FOB Shanghai 每卷 USD 10–15、目標 20 呎首櫃）為示範情境，工具篩出名單後，人工會這樣下判斷——看更多細節可讀 <a href="/cases/overseas-lead-discovery/paul-takeover/?lang=zh">Paul 接手挑選示範（Kensington / Harbor &amp; Vine / Redwood 等 6 家案例）</a>：</p>
     <div class="grid">
-      <div class="card"><h3>先找到人</h3><p>不是先問「這單能不能做」，而是先問「哪些買家值得我主動開口」。</p></div>
-      <div class="card"><h3>每家都有理由</h3><p>每個帳戶都附來源、值得與不值得的理由，以及查無公開資料之處，讓人能質疑，而不是只看到一個分數。</p></div>
-      <div class="card wide"><h3>接觸之前先想清楚</h3><p>名單不是終點。每家都列出第一次接觸前要先確認的問題，例如進口是否開放、是否已在亞洲採購、有沒有合規門檻。</p></div>
-    </div>
-    <p class="boundary">名單出來後，人會怎麼選？<a href="/cases/overseas-lead-discovery/paul-takeover/?lang=zh">看 Paul 接手挑選與準備接觸角度的示範</a>。這不是上述示範名單的後續成果。</p>
-    <p class="boundary">四件主力作品如何串成一條故事線，見<a href="/cases/first-container/?lang=zh">帶一項產品，走到第一櫃</a>。這頁是第二站：選人。</p>
-
-    <h2>為什麼先從「找到人」開始</h2>
-    <p>以前找一個海外客戶，要花一場展會的錢：付費等詢盤，或飛去參展，再祈禱對的人走進攤位。大品牌、大廠靠名聲，客人會自己找上門；中小企業沒有這個本錢，只能主動出擊，而主動出擊最缺的不是實力，是效率：誰來查、怎麼排、信怎麼寫、誰有時間追。</p>
-    <p>現在查資料、排順序、起草信件都可以先做好，再由人決定要不要投入。很多人聽說過這些工具，卻不知道該從哪裡開始。這頁想讓你看到「原來可以這樣做」，再決定要不要走下一步。</p>
-    <p>現成的名單與寄信工具，原本是為有業務團隊的公司設計的：要先設定、要天天跟進、信要用英文寫。對一位同時兼業務、採購和出貨的負責人，這三件事很難一個人做完；這不是你不夠努力，而是工具預設了一個團隊。所以合作時我會把它拆開：設定與核對先做好，英文信先起草好、你看中文摘要核准，跟進排成你做得完的節奏，最後那通電話才由人來。</p>
-
-    <h2>方法：從公開訊號到有理由的短名單</h2>
-    <ol class="method">
-      <li><strong>找出候選</strong> — 從多個公開來源找出候選買家（44 家候選）</li>
-      <li><strong>逐項檢視</strong> — 依 買方契合、品類契合、進口開放度、亞洲採購、證據品質逐項檢視（20 家入選短名單）</li>
-      <li><strong>分層</strong> — 用確定性規則分成「先開發／先查證／暫緩／排除」四層。沒有加權分數，最差的條件決定層級</li>
-      <li><strong>市場層</strong> — 每個國家列出賣方報價前通常要先清的檢查類型，屬領域學習，需逐項查證</li>
-      <li><strong>交接</strong> — 人確認後，才以「提案」形式交給商務決策工作台，不會自動成為工作台的證據</li>
-    </ol>
-
-    <h2>市面上的名單可以給你名字，但不告訴你對方買不買</h2>
-    <p>這類名單給你的是公司名和職稱，不會告訴你這家公司到底是不是買家。名單常見的情況是：有的公司其實是製造商，有的是設計事務所，兩者都不會向你進貨。所以觸達的第一步不是找聯絡方式，而是先確認這家公司是誰、做什麼、會不會買你這一類東西。</p>
-    <p>接著要找的是缺口。一家公司的產品線往往集中在同一個價位帶，空著的那一段，才是你有機會補上的地方。這種缺口列在名單上看不見，要把對方的產品線讀過一遍、再問對的人，才看得到。</p>
-    <p>付款條件也一起問。第一次合作，對方偏好什麼條件，會直接影響這筆單能不能做；這一步和商務決策工作台接在一起，先弄清楚對方的偏好與風險，再決定怎麼開始。</p>
-    <p class="boundary">這一節描述的是我目前的做法與觀察，不是 demo 已經涵蓋的功能，也不代表任何回覆、會議或訂單。</p>
-    <h2>證據清單</h2>
-    <table>
-      <thead><tr><th>可複核的事實</th><th>來源</th><th>未驗證／查無公開資料</th></tr></thead>
-      <tbody>
-        <tr><td>44 家候選經證據式資格篩選，20 家入選短名單</td><td>凍結的基準版本、第二版評分規則迭代</td><td>真實準確度：尚未驗證</td></tr>
-        <tr><td>互動 demo 含 12 筆紀錄：8 筆脫敏代表性、4 筆示範用的被篩除典型</td><td>overseas-lead-discovery-demo</td><td>這些紀錄不代表真實買家的意願或回覆</td></tr>
-        <tr><td>資格規則 59/59、市場層 129/129、工作台提案匯出 42/42、帶入名單 61/61、名單簡報 62/62，共 353 項自動檢查通過</td><td>demo repo 的測試檔</td><td>測試證明規則行為，不證明市場成效</td></tr>
-        <tr><td>demo 可帶入最多 20 家你自己的名單，用同一套規則分層，並產出可列印、存成 PDF 或下載的名單簡報；資料只留在瀏覽器，不儲存、不上傳</td><td>demo repo 的程式與測試</td><td>尚未用真實公司驗證；demo 不會上網搜尋或找出新公司</td></tr>
-        <tr><td>被排除的帳戶不提供匯出給商務決策工作台</td><td>工作台提案格式 v0.1</td><td>尚未做過真實的工作台匯入端整合</td></tr>
-      </tbody>
-    </table>
-
-    <h2>設計主張與用途（不是事實）</h2>
-    <table>
-      <thead><tr><th>主張</th><th>來源</th><th>這欄不證明</th></tr></thead>
-      <tbody>
-        <tr><td>層級是給人的閱讀順序，不是成交機率</td><td>資格篩選規則文件</td><td>任何一家會回覆或成交</td></tr>
-        <tr><td>市場層不會改變層級（測試會移除市場後重新分層並要求結果相同）</td><td>資格篩選測試</td><td>國家資訊本身正確或最新</td></tr>
-        <tr><td>先找到人再判斷能不能接單，對中小企業更有用</td><td>設計判斷</td><td>需求與付費意願，尚未驗證</td></tr>
-      </tbody>
-    </table>
-
-    <h2>完整路線：demo 已做的，與合作時的做法</h2>
-    <p>一條完整的客戶開發路線有六步。demo 已經能做到的有三件事：用同一套規則替名單分層（看示範名單，或帶入你自己的）、記錄每一家的切入點、產出一份可帶走的名單簡報。其餘是我目前自己使用、也是合作時會採用的做法與原則：找出新的公司、初步查核、逐家掃描切入點、起草信、最後一哩接觸，<strong>demo 不會替你做</strong>。</p>
-    <table>
-      <thead><tr><th>步驟</th><th>負責人得到什麼</th><th>狀態</th></tr></thead>
-      <tbody>
-        <tr><td>1 · 找對的人</td><td>依產品與市場，列出該接觸的公司與職能，並說明理由</td><td>demo 已展示：示範名單，也能帶入你自己的名單分層（公開網頁證據、分層、為什麼值得／為什麼不值得）。找出新的公司不在 demo 內</td></tr>
-        <tr><td>2 · 查公司與收款風險</td><td>在投入時間前先做初步背景查核：公司背景、可能的付款方式（例如 OA、LC）風險</td><td>合作時的做法。初步查核，不是信用報告；正式判斷交給商務決策工作台</td></tr>
-        <tr><td>3 · 逐家找切入點</td><td>對要主動出擊的 10 到 20 家，各做一次全面掃描：是否在換供應商、內部有沒有人事或權力更迭、需要的是打包組合還是產品更新。每一家都有自己的切入點</td><td>合作時的做法。demo 提供記錄切入點的表格，掃描本身不在 demo 內。只看公開訊號，查不到就標「查無公開資料」，不用猜的</td></tr>
-        <tr><td>4 · 起草多輪 Email</td><td>依每一家的切入點起草首信與後續跟進，保留你的語氣。每一封信都有根據，不是同一套模板</td><td>合作時的做法，demo 尚未涵蓋</td></tr>
-        <tr><td>5 · 負責人把關</td><td>內容與寄出都由你確認，系統不代寄</td><td>原則，適用於所有步驟</td></tr>
-        <tr><td>6 · 最後一哩真人接觸</td><td>電話、視訊會議，必要時才參展；參展前可先挑展、整理資料、邀請目標客戶</td><td>合作時的做法</td></tr>
-      </tbody>
-    </table>
-    <p>名單與寄信可以用現成的名單與多輪寄信工具，這是我目前使用的做法；demo 本身只使用公開網頁研究，沒有接入這些工具的資料。</p>
-    <p class="boundary">對具名個人整理背景或寄送開發信，各地隱私與商業郵件規定不同（例如歐盟與中國），實際操作前要先確認當地規定；頁面上的 demo 不處理任何真實個人資料。</p>
-
-    <h2>第一單不是終點，是第二單的起點</h2>
-    <p>我的做法是：貨由供應方直接出，款由買方直接付給供應方，我不經手貨，也不經手錢。我先把交付前後最容易出事的判斷點排好；第一單結束後，用實際的成本和實際的收款日重算一次。這筆單實際賺多少、雙方有沒有照約定做，這份紀錄決定第二單怎麼談。</p>
-    <p class="boundary">目前還沒有一單完整走完這一段；這是做法，不是成果。</p>
-
-    <h2>這頁不主張</h2>
-    <div class="boundary">
-      <p>不保證回覆率、會議、訂單、營收或 ROI；沒有進行任何主動接觸。</p>
-      <p>不是 CRM、不含自動發信、不是買家資料庫或市場規模估算。</p>
-      <p>代表性與示範紀錄 ≠ 真實買家；國家為代表性標示，市場層為領域學習。</p>
-    </div>
-
-    <h2>主線位置</h2>
-    <p>在<a href="/cases/first-container/?lang=zh">「帶一項產品，走到第一櫃」</a>這條故事線裡，這一頁是第二站（選人）。前面是<a href="/?lang=zh#global-business-development">海外商業開發</a>的選路，後面是<a href="/cases/commercial-decision-desk/">商務決策工作台</a>看能不能承諾，再來是<a href="/?lang=zh#trade-profit-navigator">貿易利潤導航</a>看算不算得過。</p>
-    <p>這四件仍是各自獨立的原型，由同一條故事線串在一起。它們不交換資料，也不共用資料模型。</p>
-
-    <div class="en" lang="en" id="english-summary">
-      <p class="eyebrow">ENGLISH SUMMARY</p>
-      <h2 style="margin-top:10px">Lead Discovery — who should we reach first?</h2>
-      <p class="theme-line">A longer list isn't a better one: every buyer worth approaching needs a reason.</p>
-      <p class="badge">demo case · records: anonymized representative and illustrative · no outreach performed</p>
-      <p>Off-the-shelf list and email tools were built for companies that have a sales team: set the account up, follow up every day, write in English. For a business owner who is also sales, purchasing and shipping, that is more than one person can do. The tool assumes a team, and that is no reflection on your effort. So, when we work together, I split it up: setup and evidence checks first, the English is drafted for you and you approve a Chinese summary, follow-up fitted to what you can actually do, and a person makes the last call.</p>
-      <p>Most small exporters can quote; they do not know whom to approach first. Lead Discovery turns public-web signals into a sourced, challengeable list of buyers and states what to confirm before first contact. Whether an order can be taken is the next question, handled downstream in the Commercial Decision Desk.</p>
-      <p><strong>A list can give you a name, but not whether they buy.</strong> Companies on a list are often manufacturers or design studios, neither of which would buy from you. So reach starts by confirming who the company is and whether it buys what you make, then looking for the gap in its range, and asking about first-order payment terms at the same time, which connects to the Commercial Decision Desk. This describes how I work, not what the demo covers, and it claims no replies, meetings or orders.</p>
-      <p><strong>Fact:</strong> 44 candidates evaluated, 20 evidence-qualified; an interactive demo of 12 records (8 anonymized representative, 4 illustrative screened-out); 353 automated checks pass (59 qualification, 129 market layer, 42 decision-desk intake export, 61 bring-your-own list, 62 list brief). The demo also takes up to 20 companies you bring, sorts them with the same rules, and produces a brief you can print, save as PDF or download; data stays in the browser. Excluded accounts are not exportable to the Commercial Decision Desk.<br/>
-      <strong>Design claim, not a fact:</strong> tiers are a reading order for people, not a probability of winning an account; the market layer never changes a tier.<br/>
-      <strong>Not verified:</strong> real-world precision not yet measured, buyer reply, meetings, RFQs, orders, revenue, ROI, willingness to pay.</p>
-      <p><strong>Full route (the demo covers step 1, a worksheet for the angle in step 3, and a take-away brief):</strong> 1 find the right people (demonstrated, including a list you bring yourself; finding new companies is not in the demo); 2 check the company and payment risk, a preliminary check that is not a credit report, with the formal judgment left to the Commercial Decision Desk (how I work, not in the demo); 3 find an angle for each company: scan each of the 10 to 20 targets for signals such as a supplier change, internal changes, or a need for a bundle versus a product update, using public signals only and marking what cannot be found as “Not public” (the scan is not in the demo; a worksheet to record it is); 4 draft multi-round emails from each angle in your voice, so every message has a basis and none is a template (not in the demo); 5 you approve everything, and nothing is sent on its own; 6 the last mile is human contact, such as a call or video meeting, and a trade fair only if needed, with the fair chosen, materials prepared, and target buyers invited in advance. Off-the-shelf list and email tools can be used; the demo itself uses public-web research only. Naming or emailing individuals is subject to local privacy and commercial-email rules.</p>
-      <p><strong>The first order isn't the finish line. It's the start of the second.</strong> How I work: goods ship straight from the supplier, and the buyer pays the supplier directly. I never handle the goods or the money. I line up the checkpoints where a first deal usually breaks, and once it is done I rework the numbers with the real costs and the real payment dates. What the deal actually made, and whether both sides kept to the terms, shapes how the second order is negotiated.</p>
-      <p class="boundary">No order has gone all the way through this stage yet; this is how I work, not a result.</p>
-      <p class="boundary">What happens after a list is prepared? <a href="/cases/overseas-lead-discovery/paul-takeover/?lang=en">See an example of Paul selecting accounts and preparing first-contact angles</a>. It is not an outcome from the list above.</p>
-      <p class="boundary">How the four flagship works sit on one storyline: <a href="/cases/first-container/?lang=en">From one product to the first container</a>. This page is station two, choosing the people.</p>
-      <p><strong>Where this sits:</strong> on that storyline, Lead Discovery is the second station. Global Business Development chooses the path first; the <a href="/cases/commercial-decision-desk/">Commercial Decision Desk</a> asks whether a commitment is possible; <a href="/?lang=en#trade-profit-navigator">Trade Profit Navigator</a> asks whether the numbers hold. The four works remain separate prototypes, linked by one storyline. They do not exchange data or share a data model.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/" target="_blank" rel="noopener noreferrer">Open Lead Discovery demo</a>
-        <a class="btn btn-secondary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/#mode-own" target="_blank" rel="noopener noreferrer">Bring my product and market</a>
-        <a class="btn btn-secondary" href="/#contact">Bring one market you want to open</a>
+      <div class="card card-keep">
+        <h3>先開口 · 品牌兼進口商（倫敦範例）</h3>
+        <p><strong>為什麼挑它：</strong>正在找純紙基材代工，重視印刷品質、量體有機會達整櫃。<strong>開口不談低價，改先談</strong>「較小批量也能訂製不同花色」，並先核對認證與打樣交期。</p>
+      </div>
+      <div class="card card-skip">
+        <h3>先不投入 · 過低目標價買方（Atlas 範例）</h3>
+        <p><strong>為什麼先放一邊：</strong>要求每卷低於 USD 8，還要交貨後 90 天付款，兩項都超出售價與付款風險邊界。這家留在名單裡只會拖累開發節奏。</p>
       </div>
     </div>
 
+    <h2>為什麼先從「找到人」開始</h2>
+    <p>以前找一個海外客戶，要花一場展會的錢：付費等詢盤，或飛去參展，再祈禱對的人走進攤位。中小企業沒有大品牌的來客量，只能主動出擊；而主動出擊最缺的往往不是工廠實力，而是效率——誰來查、怎麼排先後、信怎麼寫、誰有時間追。</p>
+    <p>市面上的現成名單與自動化寄信工具，是為「有專職業務團隊」的公司設計的：信要用英文寫、每天要盯系統跟進。但對一位同時兼業務、採購和出貨的負責人，這三件事很難一個人做完。這不是你不夠努力，而是工具預設了一支團隊；所以合作時我會把工作拆開——查核與英文草稿先準備好，負責人看中文摘要拍板，跟進排成你做得完的節奏，最後那通關鍵電話再由人親自談。</p>
+
+    <h2>市面上的名單只給公司名，不告訴你對方買不買</h2>
+    <div class="grid">
+      <div class="card"><h3>1. 先確認他是不是買家</h3><p>名單常混著製造商與設計事務所，兩者都不一定向你進貨。觸達第一步不是找 Email，而是先看清楚對方自己做還是對外買。</p></div>
+      <div class="card"><h3>2. 讀懂產品線的價格缺口</h3><p>一家公司商品往往集中在同一價位帶，空出來的那一段才是你有機會補上的地方。缺口在名單上看不見，讀過對方產品線才看得到。</p></div>
+    </div>
+    <p class="boundary">以上為實際合作時的開發切入觀察，demo 本身專注示範「資格分層、證據紀錄與市場檢查清單」，不會自動上網搜公司或代寄開發信。</p>
+
+    <h2>方法：從公開訊號到有理由的短名單（44 家 → 20 家）</h2>
+    <ol class="method">
+      <li><strong>找出候選</strong> — 從公開網頁與產業來源找出候選買家（示範基準為 44 家候選）。</li>
+      <li><strong>逐項檢視</strong> — 依買方契合、品類契合、進口開放度、亞洲採購與證據品質逐項核對（20 家入選短名單）。</li>
+      <li><strong>規則分層</strong> — 用確定性規則分成「先開發／先查證／暫緩／排除」。不用加權分數掩蓋缺點，最弱的必要條件直接決定層級。</li>
+      <li><strong>市場檢查層</strong> — 針對 17 個市場列出報價前通常要先清的合規／進口確認項（屬領域學習，使用前須逐項查證）。</li>
+      <li><strong>交接下游</strong> — 經人確認值得推進的名單，才匯出提案交給商務決策工作台，判斷這筆單該不該承諾。</li>
+    </ol>
+
+    <h2>完整路線：Demo 已涵蓋的，與實際合作的六步</h2>
+    <table>
+      <thead><tr><th>步驟</th><th>負責人得到什麼</th><th>目前狀態</th></tr></thead>
+      <tbody>
+        <tr><td>1 · 找對的人</td><td>依產品與市場，整理該接觸的公司與角色並說明理由</td><td>demo 已展示：12 筆示範名單，也可帶入你自己的 20 家公司直接分層並匯出簡報（不含自動上網搜公司）</td></tr>
+        <tr><td>2 · 查公司與收款風險</td><td>投入前做初步背景與付款方式（OA / LC）風險查核</td><td>合作時做法；正式承諾判斷交給商務決策工作台</td></tr>
+        <tr><td>3 · 逐家找切入點</td><td>掃描對方是否在換供應商、產品線缺哪一段、或要打包方案；查不到就標「查無公開資料」</td><td>demo 提供切入點走查與紀錄表；掃描本身為合作時作業</td></tr>
+        <tr><td>4 · 起草多輪 Email</td><td>依每家切入點起草首信與跟進，保留你的語氣，不寄罐頭模板</td><td>合作時做法，demo 尚未涵蓋</td></tr>
+        <tr><td>5 · 負責人把關</td><td>所有對外內容與是否寄出都由負責人拍板，系統不代寄</td><td>貫穿所有步驟的核心原則</td></tr>
+        <tr><td>6 · 最後一哩真人接觸</td><td>電話、視訊會議，必要時挑展前先邀目標買家約見</td><td>合作時做法</td></tr>
+      </tbody>
+    </table>
+
+    <h2>第一單不是終點，是第二單的起點</h2>
+    <p>合作時貨由供應方直出、款由買方直付供應方，我不經手貨也不經手錢；但會先把交付前後最容易出事的檢查點排好。第一單走完後，用真實成本與實際收款日重算一次——這張實戰帳本決定第二單怎麼放大或改條件。</p>
+    <p class="boundary">目前還沒有真實商單完整走完這一段；這是流程設計與執行做法，不是已驗證的成交成果。</p>
+
+    <details class="audit-drawer">
+      <summary>方法論與測試透明紀錄（給技術／稽核參考：44 → 20 紀錄、353 項檢查與邊界聲明）</summary>
+      <div class="audit-drawer-body">
+        <h3>證據清單（可複核事實 vs. 未驗證項目）</h3>
+        <table>
+          <thead><tr><th>可複核的事實</th><th>來源</th><th>未驗證／查無公開資料</th></tr></thead>
+          <tbody>
+            <tr><td>44 家候選經證據式資格篩選，20 家入選短名單</td><td>凍結的基準版本、第二版規則迭代</td><td>真實市場準確度：尚未驗證</td></tr>
+            <tr><td>互動 demo 含 12 筆紀錄：8 筆脫敏代表性、4 筆示範用被篩除典型</td><td>overseas-lead-discovery-demo</td><td>不代表真實買家的採購意願或回覆率</td></tr>
+            <tr><td>資格規則 59/59、市場層 129/129、工作台提案匯出 42/42、帶入名單 61/61、名單簡報 62/62，共 353 項自動檢查通過</td><td>demo repo 測試檔</td><td>測試驗證規則行為正確，不證明市場成交成效</td></tr>
+            <tr><td>demo 可帶入最多 20 家自訂名單分層並輸出列印／PDF／Markdown 簡報（全程留在本機瀏覽器）</td><td>demo repo 程式與測試</td><td>尚未用真實企業驗證；demo 不上網搜尋新公司</td></tr>
+            <tr><td>被排除帳戶不開放匯出給商務決策工作台</td><td>工作台提案格式 v0.1</td><td>尚未做真實端對端系統直連匯入</td></tr>
+          </tbody>
+        </table>
+
+        <h3>設計主張與用途（不是事實）</h3>
+        <table>
+          <thead><tr><th>主張</th><th>來源</th><th>這欄不證明</th></tr></thead>
+          <tbody>
+            <tr><td>層級代表給人的閱讀順序，不是成交機率</td><td>資格篩選規則文件</td><td>任何一家會回覆或下單</td></tr>
+            <tr><td>市場層不會改變層級（測試會移除市場後重跑並要求層級一致）</td><td>資格篩選測試</td><td>各國合規資訊本身永遠最新</td></tr>
+            <tr><td>先找到人再判斷能不能接單，對中小企業更實用</td><td>設計判斷</td><td>商業需求與付費意願，尚未驗證</td></tr>
+          </tbody>
+        </table>
+
+        <h3>這頁不主張</h3>
+        <div class="boundary">
+          <p>不保證回覆率、會議數、訂單、營收或 ROI；沒有對示範對象進行任何主動接觸，也不處理真實個人資料。</p>
+          <p>不是 CRM、不含自動發信、不是買家資料庫或市場規模估算。代表性與示範紀錄 ≠ 真實買家。</p>
+        </div>
+      </div>
+    </details>
+
+    <h2>主線位置</h2>
+    <p>在<a href="/cases/first-container/?lang=zh">「帶一項產品，走到第一櫃」</a>主線裡，這頁是第二站（選人）。前面是<a href="/?lang=zh#global-business-development">海外商業開發</a>選路，往後接<a href="/cases/commercial-decision-desk/">商務決策工作台</a>看能不能承諾，再接<a href="/?lang=zh#trade-profit-navigator">貿易利潤導航</a>算毛利與現金。四件維持獨立原型，由同一故事線串聯。</p>
+
+    <div class="en" lang="en" id="english-summary">
+      <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
+      <h2 style="margin-top:10px; font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.2;">Lead Discovery — who should we reach first?</h2>
+      <p class="theme-line">A longer list isn't a better one: every buyer worth approaching needs a reason.</p>
+      <p class="lede">Most small exporters know how to quote; what slows them down is knowing whom to approach first. Lead Discovery sorts public-web signals into four clear tiers (Reach First / Verify First / Hold / Exclude), showing sources, contradictions, and pre-contact questions before any order reaches the Commercial Decision Desk.</p>
+      <span class="badge">demo case · records: anonymized representative and illustrative</span>
+      <span class="badge">no outreach performed</span>
+
+      <section class="decision-readout" aria-labelledby="lead-readout-title-en">
+        <h2 id="lead-readout-title-en">Illustrative output preview</h2>
+        <div class="decision-list">
+          <div class="decision-item">
+            <strong>Reach first · UK interior distributor</strong>
+            <p class="decision-title">Confirmed importer of wallcoverings &amp; flooring with Asian sourcing records</p>
+            <p class="decision-note">Next: prepare a category-specific opening angle and clear UK market checks before outreach.</p>
+          </div>
+          <div class="decision-item">
+            <strong>Verify first · Canada contract wallcoverings</strong>
+            <p class="decision-title">Strong product match, but import openness &amp; Asian sourcing are Not Public</p>
+            <p class="decision-note">Next: fill those two evidence gaps first rather than spending time drafting a full quote blind.</p>
+          </div>
+          <div class="decision-item">
+            <strong>Exclude · Poland flooring manufacturer</strong>
+            <p class="decision-title">Vertically integrated producer with no import intent — actually a competitor</p>
+            <p class="decision-note">Next: excluded from outreach and blocked from Decision Desk export.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=en" target="_blank" rel="noopener noreferrer">Open Lead Discovery demo</a>
+        <a class="btn btn-secondary" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=en#mode-own" target="_blank" rel="noopener noreferrer">Bring my own 20 companies</a>
+        <a class="text-cta" href="/?lang=en#contact">Bring one market to discuss →</a>
+      </div>
+
+      <h2>Concrete example: after a list, who gets priority vs. skipped?</h2>
+      <p>Using an illustrative US wallpaper OEM scenario (FOB Shanghai USD 10–15/roll, aiming for a 20ft container), see how judgment separates accounts in <a href="/cases/overseas-lead-discovery/paul-takeover/?lang=en">Paul's handoff example (6 illustrative accounts)</a>:</p>
+      <div class="grid">
+        <div class="card card-keep">
+          <h3>Reach first · Brand &amp; importer (London example)</h3>
+          <p><strong>Why prioritize:</strong> actively looking for paper-backed OEM supply with container-scale volume potential. Open on lower-MOQ custom colorways rather than cutting price first, while verifying print standards and lead time.</p>
+        </div>
+        <div class="card card-skip">
+          <h3>Set aside · Below-cost terms (Atlas example)</h3>
+          <p><strong>Why skip for now:</strong> requires under USD 8/roll and 90-day open credit — both outside target price and payment-risk boundaries. Leaving it off the first wave protects sales focus.</p>
+        </div>
+      </div>
+
+      <h2>Why start with finding the right people</h2>
+      <p>Off-the-shelf list and email tools assume a dedicated sales team setting rules, chasing daily follow-ups, and writing fluent English. For an owner wearing sales, sourcing, and shipping hats at once, that setup breaks down. When working together, the prep is split: evidence checks and English drafts are prepared upfront, the owner approves a Chinese summary, follow-up fits real capacity, and a human handles the final call.</p>
+
+      <h2>A list gives you company names, not whether they buy</h2>
+      <p>Raw lists often mix in manufacturers and design studios that will never buy from you. Reach starts by confirming buyer role, then reading product lines for price-tier gaps you can fill, and asking about first-order payment preferences early enough to hand off cleanly to the Commercial Decision Desk. (Workflow observation; the demo itself does not search the live web or send email.)</p>
+
+      <h2>Full 6-step route (3 in the demo, 3 in real collaboration)</h2>
+      <p><strong>In the demo:</strong> (1) tier 12 illustrative records or up to 20 companies you enter locally with 17 market checklists, (3) worksheet &amp; walkthrough for finding an opening angle, and downloadable/printable list briefs. <strong>In real engagement:</strong> (2) preliminary payment &amp; background checks, (4) multi-round custom emails drafted in your voice, (5) human approval on every send, and (6) human calls, video meetings, or targeted fairs. Privacy and commercial-email laws vary by region; the demo collects no personal data.</p>
+
+      <h2>The first order isn't the finish line — it's the baseline for the second</h2>
+      <p>Goods ship direct from supplier to buyer and funds pay direct; I handle neither goods nor money. Pre-delivery checkpoints are structured upfront, then recalculated with actual costs and payment dates once completed to guide order #2. No real deal has completed this full loop yet — this documents the operating method, not proven returns.</p>
+
+      <details class="audit-drawer">
+        <summary>Methodology, Verification &amp; Boundaries (44 → 20 pool, 353 automated checks)</summary>
+        <div class="audit-drawer-body">
+          <p><strong>Facts:</strong> 44 candidates evaluated, 20 evidence-qualified; demo contains 12 anonymized records (8 representative, 4 screened-out archetypes); 353 automated checks pass (59 qualification, 129 market layer, 42 intake export, 61 bring-your-own list, 62 list brief). Excluded accounts cannot export to the Decision Desk. Bring-your-own mode accepts up to 20 companies locally in the browser.</p>
+          <p><strong>Design claims (not facts):</strong> tiers represent human reading order, not win probability; market checks never override tier logic.</p>
+          <p><strong>Not verified / not claimed:</strong> real-world precision, reply rates, meetings, orders, revenue, ROI, or willingness to pay. Not a CRM, auto-mailer, or buyer database.</p>
+        </div>
+      </details>
+
+      <p class="boundary">In <a href="/cases/first-container/?lang=en">From one product to the first container</a>, this page is station two (people), sitting between Global Business Development and the <a href="/cases/commercial-decision-desk/">Commercial Decision Desk</a>, followed by <a href="/?lang=en#trade-profit-navigator">Trade Profit Navigator</a>.</p>
+    </div>
+
     <footer>
-      <p>Paul's Tradecraft · Case page v0.1 · Last reviewed 2026-10-01</p>
+      <p>Paul's Tradecraft · Case page v0.2 · Polished for scannability &amp; practical clarity</p>
       <p><a href="/">← Back to portfolio</a></p>
     </footer>
   </main>
