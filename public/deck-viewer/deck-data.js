@@ -76,8 +76,8 @@ export const DECK_META = {
         tag: "空間與體驗",
         title: "不只看算盤：把規格表轉譯成空間敘事",
         speakerNote: "高單價或軟裝產品打進國際通路，客戶買的不只是規格表，還包括體驗與氛圍；ROOMVERSE 與 GTM Playbook 展示這段轉譯能力。",
-        actionLabel: "走進 ROOMVERSE 3D 展間",
-        actionHref: "/prototype/roomverse-3d/?lang=zh",
+        actionLabel: "看空間 GTM 旗艦視覺提案",
+        actionHref: "/editorial-pitch/?lang=zh",
       },
       {
         no: "08",
@@ -165,8 +165,8 @@ export const DECK_META = {
         tag: "Spatial Story",
         title: "Beyond spreadsheets: turning specs into spatial experience",
         speakerNote: "For high-value B2B goods and interiors, buyers buy atmosphere and fit—not just a spec sheet. ROOMVERSE shows how we translate product into space.",
-        actionLabel: "Enter ROOMVERSE 3D",
-        actionHref: "/prototype/roomverse-3d/?lang=en",
+        actionLabel: "View 10-Slide Editorial Pitch",
+        actionHref: "/editorial-pitch/?lang=en",
       },
       {
         no: "08",
