@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>從規格表，走進買家心中的空間｜旗艦視覺提案簡報 · Paul's Tradecraft</title>
+    <meta name="description" content="高單價製造業與軟裝品牌的海外品牌提案：10 頁建築空間攝影敘事、三通路定位與商務交接紀律。" />
+    <link rel="canonical" href="https://paulstradecraft.com/editorial-pitch/" />
+    <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/editorial-pitch/?lang=zh" />
+    <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/editorial-pitch/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/editorial-pitch/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Paul's Tradecraft" />
+    <meta property="og:title" content="從規格表，走進買家心中的空間｜旗艦視覺提案簡報" />
+    <meta property="og:description" content="高單價製造業與軟裝品牌的海外突圍提案：以空間氛圍與通路定錨取代低價比較。" />
+    <meta property="og:url" content="https://paulstradecraft.com/editorial-pitch/" />
+    <meta property="og:image" content="https://paulstradecraft.com/editorial-pitch/page-01.png" />
+    <meta property="og:image:width" content="1467" />
+    <meta property="og:image:height" content="826" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="從規格表，走進買家心中的空間｜旗艦視覺提案簡報" />
+    <meta name="twitter:description" content="10 頁建築美學 × 商務 GTM 旗艦簡報，支援中英雙語與 PDF 下載。" />
+    <meta name="twitter:image" content="https://paulstradecraft.com/editorial-pitch/page-01.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <script type="module" src="app.js?v=1"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-links">
+        <a class="back" id="backLink" href="/?lang=zh">← 回作品集</a>
+        <a class="back secondary" id="gtmBackLink" href="/cases/brand-gtm-playbook/?lang=zh">← Brand &amp; GTM 框架</a>
+      </div>
+      <h1 class="title">
+        <span id="headingText">從規格表，走進買家心中的空間</span>
+        <span class="sub" id="subHeadingText">Editorial Photo-Story Pitch · Brand &amp; GTM Edition</span>
+      </h1>
+      <div class="bar-tools">
+        <button type="button" class="pill-btn cinema-btn" id="cinemaBtn" aria-pressed="false">
+          <span id="cinemaBtnLabel">純淨鑑賞</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="dl" id="dlLink" href="./paul-tradecraft-editorial-pitch-zh.pdf" download>下載 16:9 PDF</a>
+      </div>
+    </header>
+
+    <section class="intro" id="introBanner" aria-label="簡報導讀">
+      <div class="intro-main">
+        <p class="kicker" id="introKicker">FLAGSHIP EDITORIAL PITCH · 10 頁建築美學提案</p>
+        <p class="intro-copy" id="introCopy"></p>
+      </div>
+      <div class="signals" id="signals" aria-label="閱讀提示"></div>
+    </section>
+
+    <main class="cinema" aria-label="旗艦簡報鑑賞舞台">
+      <div class="stage" id="stage">
+        <button class="nav prev" id="prev" type="button" aria-label="上一頁">‹</button>
+        <figure class="slide-frame" id="slideFrame">
+          <img class="slide-img is-active" id="imgA" alt="" />
+          <img class="slide-img" id="imgB" alt="" aria-hidden="true" />
+        </figure>
+        <button class="nav next" id="next" type="button" aria-label="下一頁">›</button>
+      </div>
+
+      <div class="deck-strip" aria-label="章節與策展控台">
+        <ol class="chapters" id="chapters"></ol>
+        <div class="stage-actions">
+          <button type="button" class="pill-btn" id="autoBtn" aria-pressed="false">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="autoLabel">自動播放</span>
+          </button>
+          <button type="button" class="pill-btn" id="noteBtn" aria-expanded="false" aria-controls="noteDrawer">
+            <span id="noteBtnLabel">看這頁策展視角</span>
+          </button>
+          <a class="action-link" id="slideAction" href="/cases/brand-gtm-playbook/?lang=zh">看 Brand &amp; GTM 完整框架 →</a>
+        </div>
+      </div>
+
+      <aside class="note-drawer" id="noteDrawer" hidden aria-live="polite">
+        <p class="note-kicker" id="noteKicker">CURATOR &amp; PITCH NOTE</p>
+        <p class="note-text" id="noteText"></p>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span id="counter">01 / 10</span>
+      <div class="progress" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <span class="footnote" id="footnote">Architectural Photo-Story Format · Paul's Tradecraft</span>
+    </footer>
+  </body>
+</html>

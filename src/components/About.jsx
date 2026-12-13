@@ -6,6 +6,7 @@ export default function About() {
   const { lang, t } = useLang();
   const playbookHref = lang === "en" ? "/cases/global-hub-playbook/?lang=en" : "/cases/global-hub-playbook/";
   const gtmHref = lang === "en" ? "/cases/brand-gtm-playbook/?lang=en" : "/cases/brand-gtm-playbook/";
+  const editorialPitchHref = lang === "en" ? "/editorial-pitch/?lang=en" : "/editorial-pitch/?lang=zh";
   return (
     <section id="about" className="scroll-mt-24 border-b border-line bg-bone text-ink">
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-20">
@@ -48,7 +49,7 @@ export default function About() {
                   ))}
                 </p>
               )}
-              {(t.about.playbookCta || t.about.gtmCta) && (
+              {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
                 <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/10 pt-4">
                   {t.about.playbookCta && (
                     <a
@@ -65,6 +66,15 @@ export default function About() {
                       className="inline-flex items-center gap-2 rounded-field border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-ondark transition-colors hover:border-gold/55 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     >
                       <span>{t.about.gtmCta}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                  {t.about.editorialPitchCta && (
+                    <a
+                      href={editorialPitchHref}
+                      className="inline-flex items-center gap-2 rounded-field border border-gold/35 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:border-gold/65 hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    >
+                      <span>{t.about.editorialPitchCta}</span>
                       <span aria-hidden="true">→</span>
                     </a>
                   )}

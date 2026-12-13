@@ -396,6 +396,7 @@ const dict = {
       ],
       playbookCta: "跨區業務中心營運框架（0→1 與採購）",
       gtmCta: "品牌行銷與 GTM 轉譯框架",
+      editorialPitchCta: "10 頁旗艦視覺提案簡報",
     },
     how: {
       eyebrow: "工作方式",
@@ -1552,6 +1553,7 @@ const dict = {
       ],
       playbookCta: "0→1 Global Hub & Sourcing Playbook",
       gtmCta: "Brand & B2B GTM Playbook",
+      editorialPitchCta: "10-Slide Editorial Pitch Deck",
     },
     how: {
       eyebrow: "How I Work",

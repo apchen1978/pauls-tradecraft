@@ -13,6 +13,7 @@ const COPY = {
       "行銷注意力 → 業務可推進訊號",
     ],
     ctaSim: "操作「同一產品，三種賣法」沙盤 ↓",
+    ctaPitch: "翻閱 10 頁旗艦視覺提案 →",
     ctaHome: "回到作品集首頁",
     layersEyebrow: "GTM ARCHITECTURE · 四層行銷轉譯骨架",
     layersH2: "把「好產品」變成「買家願意展開對話」的 4 層結構",
@@ -157,6 +158,7 @@ const COPY = {
       "Attention → Actionable Commercial Signals",
     ],
     ctaSim: "Compare 3 Ways to Sell the Same Product ↓",
+    ctaPitch: "View 10-Slide Editorial Pitch →",
     ctaHome: "Back to Portfolio",
     layersEyebrow: "GTM ARCHITECTURE · FOUR TRANSLATION LAYERS",
     layersH2: "Four Layers That Turn Product Strength Into Commercial Conversations",
@@ -440,6 +442,11 @@ function renderPage() {
   });
 
   document.getElementById("cta-sim").textContent = t.ctaSim;
+  const ctaPitch = document.getElementById("cta-pitch");
+  if (ctaPitch) {
+    ctaPitch.textContent = t.ctaPitch;
+    ctaPitch.href = currentLang === "en" ? "/editorial-pitch/?lang=en" : "/editorial-pitch/?lang=zh";
+  }
   document.getElementById("cta-home").textContent = t.ctaHome;
 
   document.getElementById("layers-eyebrow").textContent = t.layersEyebrow;
