@@ -1058,7 +1058,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     slab("steel", [mx - 0.34, mx + 0.34], [y0 + H - 0.028, y0 + H - 0.022], [front + 0.006, front + 0.014], { tile: 1 }); // pressed upper edge
     for (const sign of [-1, 1]) part("black", roundedBox(D, H + 0.02, 0.03, 0.035, 0.005).rotateY(Math.PI / 2).translate(mx + sign * (W / 2 - 0.015), y0 + H / 2, mz), { tile: 1 });
     slab("steel", [mx - 0.345, mx + 0.345], [y0 + H, y0 + H + 0.012], [mz - 0.22, mz + 0.22], { tile: 1 }); // the cup-warmer plate
-    for (const row of [-0.09, 0.09]) for (let i = 0; i < 3; i++) ceramicCup({ x: mx - 0.22 + i * 0.22 + (row > 0 && i === 1 ? 0.008 : 0), y: y0 + H + 0.012, z: mz + row, saucer: false, spoon: false, detail: "small" });
+    // Paul 2026-12-14: the six warming cups stood in a perfect grid with every handle the same way. Each is now a few mm off its mark and the handles turn (a barista sets them down by hand).
+    { const WY = [0.5, -0.35, 0.2, -0.55, 0.35, -0.15], WDX = [0, 0.004, -0.003, 0.002, -0.004, 0.003], WDZ = [0.004, -0.003, 0.002, -0.004, 0.003, -0.002]; let k = 0;
+      for (const row of [-0.09, 0.09]) for (let i = 0; i < 3; i++, k++) ceramicCup({ x: mx - 0.22 + i * 0.22 + (row > 0 && i === 1 ? 0.008 : 0) + WDX[k], y: y0 + H + 0.012, z: mz + row + WDZ[k], saucer: false, spoon: false, detail: "small", yaw: WY[k] }); }
     for (const dz of [-0.19, 0.19]) {
       part("steel", rodGeometry([mx - 0.33, y0 + H + 0.085, mz + dz], [mx + 0.33, y0 + H + 0.085, mz + dz], 0.005), { tile: 1 });
       for (const dx of [-0.33, 0.33]) part("steel", rodGeometry([mx + dx, y0 + H + 0.012, mz + dz], [mx + dx, y0 + H + 0.085, mz + dz], 0.005), { tile: 1 });
@@ -1164,8 +1166,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     part("glass", new THREE.CylinderGeometry(0.038, 0.044, 0.08, 14, 1, true).translate(0.36, y + 0.04, z), { tile: 1 });
     part("steel", new THREE.ConeGeometry(0.052, 0.07, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.125, z), { tile: 1 });
     part("paper", new THREE.ConeGeometry(0.044, 0.063, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.13, z), { tile: 1 });
-    // Cups progress from espresso to mug; the third is glass. Handles all face right.
-    for (const [x, scale, material] of [[0.58, 0.9, "ceramic"], [0.72, 1.1, "ceramic"], [0.88, 1.22, "glass"], [1.05, 1.32, "ceramic"]]) ceramicCup({ x, y, z, scale, saucer: false, spoon: false, material, detail: "small" });
+    // Cups progress from espresso to mug; the third is glass. Handles face right but each leans its own few degrees (Paul 2026-12-14: more natural), and no two are on the same line.
+    for (const [x, scale, material, yaw, dz] of [[0.58, 0.9, "ceramic", 0.2, 0.004], [0.72, 1.1, "ceramic", -0.3, -0.005], [0.88, 1.22, "glass", 0.35, 0.003], [1.05, 1.32, "ceramic", -0.15, -0.004]]) ceramicCup({ x, y, z: z + dz, scale, saucer: false, spoon: false, material, detail: "small", yaw });
     for (let i = 0; i < 3; i++) part("ceramic", new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.061, 0.008], [0.062, 0.012]].map(([r, h]) => new THREE.Vector2(r, h)), 16).translate(1.2, y + i * 0.012, z), { tile: 1 });
     part("ceramic", new THREE.CylinderGeometry(0.023, 0.023, 0.075, 12, 1, true).translate(1.34, y + 0.038, z), { tile: 1 });
     for (let i = 0; i < 5; i++) part("steel", rodGeometry([1.33 + i * 0.004, y + 0.015, z], [1.30 + i * 0.01, y + 0.13, z + 0.006], 0.0015, 5), { tile: 1 });
@@ -2092,46 +2094,50 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   {
     const lower = 1.75 + 0.035, upper = 2.15 + 0.035, zS = BACK + 0.13;
     const shelfSupport = (y) => ({ shape: "rect", x0: -2.5, x1: -1, z0: BACK, z1: BACK + 0.24, y });
-    for (const [x, y, radius] of [[-2.34, upper, 0.056], [-2.17, upper, 0.056], [-2.02, upper, 0.056],
-      [-1.68, upper, 0.043], [-1.54, upper, 0.043], [-2.14, lower, 0.043], [-2.0, lower, 0.043]]) {
-      registerSupport(`shelf-cup-or-canister-${x}-${y}`, "rest", { base: { x, y, z: zS, radius }, surface: shelfSupport(y) });
+    // Paul 2026-12-14 (cups, more natural): nothing on the shelves stands on one dead-straight line any more. Each piece sits 1 to 3 cm nearer or further from the wall (the fourth number),
+    // and the mugs turn on their own axis so the handles point different ways. The shelf board is 24 cm deep, so every piece stays well inside it.
+    for (const [x, y, radius, dz] of [[-2.34, upper, 0.056, 0], [-2.17, upper, 0.056, 0.02], [-2.02, upper, 0.056, -0.012],
+      [-1.68, upper, 0.043, 0.025], [-1.54, upper, 0.043, -0.015], [-2.14, lower, 0.043, 0.02], [-2.0, lower, 0.043, -0.012]]) {
+      registerSupport(`shelf-cup-or-canister-${x}-${y}`, "rest", { base: { x, y, z: zS + dz, radius }, surface: shelfSupport(y) });
     }
     // The shelves, dressed like a real international cafe (Paul: fewer identical white cups; mugs, canisters and colourful tumblers, a few cute things). Everything is vertex-coloured into
     // the existing batch. No brand names or logos anywhere: the souvenir-style mugs carry a city skyline and a wave band only.
     const tint = (g, hex) => part("loungeDetail", colorize(g, hex), { tile: 1 });
     const mugProfile = [[0.0005, 0], [0.033, 0], [0.036, 0.004], [0.037, 0.05], [0.0385, 0.058], [0.0345, 0.058], [0.0325, 0.05], [0.032, 0.006], [0.0005, 0.006]];
     // A squat mug with a handle, in one glaze colour. With skyline: a navy wave band round the foot and a mustard Pearl Tower and two towers on the front (a city souvenir mug, no lettering).
-    const mug = (x, y, color, { skyline = false, handle = 1 } = {}) => {
-      tint(new THREE.LatheGeometry(mugProfile.map(([r, h]) => new THREE.Vector2(r * 1.15, h * 1.15)), 22).translate(x, y, zS), color);
-      tint(new THREE.TorusGeometry(0.0235, 0.0045, 6, 14, Math.PI).rotateZ(-Math.PI / 2 * handle).translate(x + handle * 0.043, y + 0.032, zS), color);
+    const mug = (x, y, color, { skyline = false, handle = 1, yaw = 0, dz = 0 } = {}) => {
+      const z = zS + dz, put = (g, hex) => tint(yaw ? g.translate(-x, 0, -z).rotateY(yaw).translate(x, 0, z) : g, hex); // turn the whole mug about its own vertical axis
+      put(new THREE.LatheGeometry(mugProfile.map(([r, h]) => new THREE.Vector2(r * 1.15, h * 1.15)), 22).translate(x, y, z), color);
+      put(new THREE.TorusGeometry(0.0235, 0.0045, 6, 14, Math.PI).rotateZ(-Math.PI / 2 * handle).translate(x + handle * 0.043, y + 0.032, z), color);
       if (skyline) {
-        tint(new THREE.CylinderGeometry(0.0384, 0.0384, 0.012, 22, 1, true).translate(x, y + 0.008, zS), 0x24364f);
-        tint(new THREE.BoxGeometry(0.0016, 0.026, 0.0035).translate(x - 0.002, y + 0.034, zS + 0.0432), 0xe0a52c); tint(new THREE.SphereGeometry(0.0045, 8, 6).translate(x - 0.002, y + 0.0345, zS + 0.0436), 0xe0a52c);
-        tint(new THREE.SphereGeometry(0.0028, 6, 5).translate(x - 0.002, y + 0.0455, zS + 0.0436), 0xe0a52c);
-        for (const [dx, h] of [[0.012, 0.018], [0.02, 0.026], [-0.014, 0.014]]) tint(new THREE.BoxGeometry(0.0016, h, 0.006).translate(x + dx, y + 0.014 + h / 2, zS + 0.0428), 0xe0a52c);
+        put(new THREE.CylinderGeometry(0.0384, 0.0384, 0.012, 22, 1, true).translate(x, y + 0.008, z), 0x24364f);
+        put(new THREE.BoxGeometry(0.0016, 0.026, 0.0035).translate(x - 0.002, y + 0.034, z + 0.0432), 0xe0a52c); put(new THREE.SphereGeometry(0.0045, 8, 6).translate(x - 0.002, y + 0.0345, z + 0.0436), 0xe0a52c);
+        put(new THREE.SphereGeometry(0.0028, 6, 5).translate(x - 0.002, y + 0.0455, z + 0.0436), 0xe0a52c);
+        for (const [dx, h] of [[0.012, 0.018], [0.02, 0.026], [-0.014, 0.014]]) put(new THREE.BoxGeometry(0.0016, h, 0.006).translate(x + dx, y + 0.014 + h / 2, z + 0.0428), 0xe0a52c);
       }
     };
     // A reusable tumbler with a coloured lid and a straw: tall tapered body, lid, a drinking hole's rim and a straw standing in it.
-    const tumbler = (x, y, color, lidColor, h = 0.15) => {
-      tint(new THREE.CylinderGeometry(0.036, 0.029, h, 20).translate(x, y + h / 2, zS), color);
-      tint(new THREE.CylinderGeometry(0.0375, 0.0365, 0.012, 20).translate(x, y + h + 0.006, zS), lidColor);
-      tint(new THREE.TorusGeometry(0.0125, 0.0028, 6, 14).rotateX(Math.PI / 2).translate(x + 0.01, y + h + 0.012, zS), lidColor);
-      tint(rodGeometry([x + 0.01, y + h + 0.002, zS], [x + 0.016, y + h + 0.07, zS - 0.004], 0.0028, 6), 0xf4efe4);
+    const tumbler = (x, y, color, lidColor, h = 0.15, dz = 0) => {
+      const z = zS + dz;
+      tint(new THREE.CylinderGeometry(0.036, 0.029, h, 20).translate(x, y + h / 2, z), color);
+      tint(new THREE.CylinderGeometry(0.0375, 0.0365, 0.012, 20).translate(x, y + h + 0.006, z), lidColor);
+      tint(new THREE.TorusGeometry(0.0125, 0.0028, 6, 14).rotateX(Math.PI / 2).translate(x + 0.01, y + h + 0.012, z), lidColor);
+      tint(rodGeometry([x + 0.01, y + h + 0.002, z], [x + 0.016, y + h + 0.07, z - 0.004], 0.0028, 6), 0xf4efe4);
     };
-    const canister = (x, y, h, color, lidColor) => { tint(new THREE.CylinderGeometry(0.052, 0.056, h, 24).translate(x, y + h / 2, zS), color); tint(new THREE.CylinderGeometry(0.05, 0.05, 0.026, 24).translate(x, y + h + 0.013, zS), lidColor); tint(new THREE.SphereGeometry(0.01, 8, 6).translate(x, y + h + 0.03, zS), lidColor); };
+    const canister = (x, y, h, color, lidColor, dz = 0) => { const z = zS + dz; tint(new THREE.CylinderGeometry(0.052, 0.056, h, 24).translate(x, y + h / 2, z), color); tint(new THREE.CylinderGeometry(0.05, 0.05, 0.026, 24).translate(x, y + h + 0.013, z), lidColor); tint(new THREE.SphereGeometry(0.01, 8, 6).translate(x, y + h + 0.03, z), lidColor); };
     // lower shelf: a stack of coloured plates, then the mugs and tumblers in a row, a canister, a small ceramic cat
-    [0xc4623a, 0xf0e6d2, 0x6f8a5a, 0xf0e6d2, 0xd9a43a].forEach((c, i) => tint(new THREE.CylinderGeometry(0.092 - i * 0.002, 0.074, 0.013, 28).translate(-2.34, lower + 0.0065 + i * 0.014, zS), c));
-    mug(-2.14, lower, 0xf4f0e6, { skyline: true }); mug(-2.0, lower, 0xc4623a, { handle: -1 }); tumbler(-1.84, lower, 0xe8745a, 0xf6e3c4); tumbler(-1.7, lower, 0x7cc4b0, 0xffffff, 0.165);
-    mug(-1.55, lower, 0xe0a52c); mug(-1.41, lower, 0xf4f0e6, { skyline: true, handle: -1 }); canister(-1.26, lower, 0.1, 0x8aa88f, 0x5a3d2b);
+    [0xc4623a, 0xf0e6d2, 0x6f8a5a, 0xf0e6d2, 0xd9a43a].forEach((c, i) => tint(new THREE.CylinderGeometry(0.092 - i * 0.002, 0.074, 0.013, 28).translate(-2.34 + [0, 0.004, -0.003, 0.005, -0.002][i], lower + 0.0065 + i * 0.014, zS + [0, -0.003, 0.004, -0.002, 0.003][i]), c)); // a hand-stacked pile: each plate a few mm off the one below
+    mug(-2.14, lower, 0xf4f0e6, { skyline: true, yaw: 0.3, dz: 0.02 }); mug(-2.0, lower, 0xc4623a, { handle: -1, yaw: -0.45, dz: -0.012 }); tumbler(-1.84, lower, 0xe8745a, 0xf6e3c4, 0.15, -0.015); tumbler(-1.7, lower, 0x7cc4b0, 0xffffff, 0.165, 0.02);
+    mug(-1.55, lower, 0xe0a52c, { yaw: 0.55, dz: 0.03 }); mug(-1.41, lower, 0xf4f0e6, { skyline: true, handle: -1, yaw: -0.25, dz: -0.005 }); canister(-1.26, lower, 0.1, 0x8aa88f, 0x5a3d2b, 0.012);
     { const cx = -1.1; // the cat: a rounded body, a head with two ears, a tail
       tint(new THREE.SphereGeometry(0.03, 14, 10).scale(1, 1.1, 0.9).translate(cx, lower + 0.033, zS), 0xf4f0e6); tint(new THREE.SphereGeometry(0.02, 12, 9).translate(cx, lower + 0.073, zS + 0.004), 0xf4f0e6);
       for (const sx of [-1, 1]) tint(new THREE.ConeGeometry(0.0075, 0.016, 6).translate(cx + sx * 0.012, lower + 0.093, zS + 0.002), 0xf4f0e6);
       tint(new THREE.TorusGeometry(0.018, 0.0045, 6, 12, Math.PI * 1.2).translate(cx - 0.022, lower + 0.03, zS - 0.012), 0xf4f0e6);
       tint(new THREE.SphereGeometry(0.0028, 6, 5).translate(cx - 0.007, lower + 0.075, zS + 0.0235), 0x3a2f2a); tint(new THREE.SphereGeometry(0.0028, 6, 5).translate(cx + 0.009, lower + 0.075, zS + 0.0235), 0x3a2f2a); }
     // upper shelf: three canisters in different glazes and heights, a short stack of books, two more mugs, a tumbler with a lid beside the pothos
-    canister(-2.34, upper, 0.2, 0x8aa88f, 0x5a3d2b); canister(-2.17, upper, 0.15, 0xd68b6a, 0x3a2f2a); canister(-2.02, upper, 0.11, 0x34424f, 0xd9a43a);
+    canister(-2.34, upper, 0.2, 0x8aa88f, 0x5a3d2b); canister(-2.17, upper, 0.15, 0xd68b6a, 0x3a2f2a, 0.02); canister(-2.02, upper, 0.11, 0x34424f, 0xd9a43a, -0.012);
     [[0x2f4f6a, 0.2], [0xc4623a, 0.17], [0xe0b64a, 0.19]].forEach(([c, w], i) => tint(new THREE.BoxGeometry(w, 0.026, 0.15).rotateY(i * 0.08 - 0.06).translate(-1.82, upper + 0.013 + i * 0.027, zS), c));
-    mug(-1.68, upper, 0x6f8a5a); mug(-1.54, upper, 0xf0c9c0, { handle: -1 });
+    mug(-1.68, upper, 0x6f8a5a, { yaw: -0.35, dz: 0.025 }); mug(-1.54, upper, 0xf0c9c0, { handle: -1, yaw: 0.5, dz: -0.015 });
     tumbler(-1.24, upper, 0xf2c230, 0xffffff, 0.14); tint(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 18).translate(-1.1, upper + 0.05, zS), 0xe8745a);
     // The pothos on the upper shelf (Paul: the leaves did not obey physics; vines hung straight down THROUGH the shelf board). A real trailing pothos stands in an open pot with soil, and its
     // vines climb out of the soil, drape over the FRONT rim, clear the shelf's front edge (the board is 0.24 m deep, the pot centre 0.13 m in, so the edge is 0.11 m in front of the
@@ -2256,14 +2262,23 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   {
     // Counter details on the customer side: two stacks of open kraft takeaway cups and a small stock of white lids.
     partShift = counterShift(-0.3); // the cups and the tip jar stand on the backward lobe of the wave
-    const cupStack = (x, z, n) => { for (let i = 0; i < n; i++) takeawayCup({ x, y: top + i * 0.03, z, lid: false, sleeve: i === n - 1 }); };
+    // Paul 2026-12-14: the two stacks were two perfect upright columns. Each now leans its own degree or so, like cups nested by hand. The whole stack turns as one piece about its foot (the cups
+    // nest with only about a millimetre to spare, so moving one cup alone would push it through the next): every new part of the stack and of its sticker is rotated after it is built.
+    const STACK_LEAN = { "-0.42": [0.021, -0.014], "-0.3": [-0.016, 0.019] }; // [about x, about z] in radians, 1.2 and 1.1 degrees
+    const leanAbout = (x, z, lean, build) => {
+      const mark = new Map([...parts].map(([key, list]) => [key, list.length])); build();
+      for (const [key, list] of parts) for (let i = mark.get(key) ?? 0; i < list.length; i++) list[i].translate(-x, -top, -(z + partShift)).rotateX(lean[0]).rotateZ(lean[1]).translate(x, top, z + partShift);
+    };
+    const cupStack = (x, z, n) => leanAbout(x, z, STACK_LEAN[x], () => { for (let i = 0; i < n; i++) takeawayCup({ x, y: top + i * 0.03, z, lid: false, sleeve: i === n - 1 }); });
     cupStack(-0.42, c.z1 - 0.14, 5); cupStack(-0.3, c.z1 - 0.16, 4);
     // Card G (Paul 2026-11-18): a sticker on each top cup, facing the visitor, on the band that shows above the cup it is nested in (local 66 to 84 mm; the sleeve
     // below sits inside that cup): a cream patch 19 mm wide with a terracotta mark, curved just outside the tapered wall (0.3 to 1.3 mm), in the existing detail batch.
     for (const [x, z, n] of [[-0.42, c.z1 - 0.14, 5], [-0.3, c.z1 - 0.16, 4]]) {
       const y = top + (n - 1) * 0.03 + 0.075;
+      leanAbout(x, z, STACK_LEAN[x], () => { // the sticker leans with the stack
       part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0376, 0.0372, 0.018, 10, 1, true, -0.25, 0.5).translate(x, y, z), 0xf3e6cc), { tile: 1 });
       part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0379, 0.0376, 0.008, 8, 1, true, -0.13, 0.26).translate(x, y + 0.002, z), 0xc0573a), { tile: 1 });
+      });
     }
     takeawayLidStock = { x: -0.53, z: c.z1 - 0.14, count: 7, radius: 0.041, thickness: 0.006, baseY: top,
       nearestCupClearanceMm: Math.round((0.11 - 0.041 - 0.041) * 1000) };
