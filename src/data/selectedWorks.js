@@ -34,9 +34,8 @@ export const selectedWorksContent = {
         description:
           "給要拍板接單的負責人看：把商機、付款條件、資金成本與證據缺口放在同一頁，缺的資料維持未知，不會被補成事實。示範案例使用示意資料 · 成效未驗證。",
         tags: ["示範資料 · 成效未驗證", "承諾前判斷", "證據缺口"],
-        coverSrc: "/images/cover-commercial-decision-desk.webp",
-        coverFit: "contain",
-        coverAlt: "商務決策工作台的示範高階摘要",
+        coverSrc: "/images/portfolio/commercial-decision-desk-cover.webp",
+        coverAlt: "商務決策工作台：夜間港口書桌上的黃銅天秤、合約卷宗與風險弧線筆電",
         visualTheme: "lead",
         href: "https://apchen1978.github.io/commercial-decision-desk/#mode-sample",
         external: true,
@@ -107,9 +106,8 @@ export const selectedWorksContent = {
         description:
           "For decision-makers about to commit to an order: the opportunity, payment terms, financing cost and evidence gaps on one page; missing data stays unknown and is never filled in as fact. The case uses illustrative data · outcomes not verified.",
         tags: ["Demo · Unverified", "Before Committing", "Evidence Gaps"],
-        coverSrc: "/images/cover-commercial-decision-desk-en.webp",
-        coverFit: "contain",
-        coverAlt: "Commercial Decision Desk demo executive reading",
+        coverSrc: "/images/portfolio/commercial-decision-desk-cover.webp",
+        coverAlt: "Commercial Decision Desk: brass balance scale, bound ledger, and laptop on an evening harbor desk",
         visualTheme: "lead",
         href: "https://apchen1978.github.io/commercial-decision-desk/#mode-sample",
         external: true,
