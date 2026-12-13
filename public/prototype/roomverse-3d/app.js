@@ -2440,6 +2440,100 @@ let lanternMat = null;
         night: { visible: PROPS.night.visible, laptopOpenVisible: laptopObj.visible, steamVisible: PROPS.steam.visible, bounds: { min: nb.min.toArray(), max: nb.max.toArray() }, popcornBowlInsideTable: PB.x - .1 > -.18 && PB.x + .1 < .88 && PB.z - .1 > -.911 && PB.z + .1 < -.289, laptopStandsOnTable: mm(nb.min.y - coffeeTop), remoteSeat: { seatY: +seatY.toFixed(3) } },
       };
     };
+
+    // ---- Window-sill corner (GrokBot 2026-12-14, Paul: "find where Room 01 can be more refined, free rein") ----
+    // The window had no sill. A slim oak sill now sits under the frame, between the two curtains (it ends 15 mm inside each curtain's inner edge, so no
+    // pleat passes through it), and four small finds stand on it: a postcard home to Taipei leaning on the frame, a terracotta pot with a succulent
+    // rosette, a round cream ceramic cat with a big soft belly, and a tea light in amber glass that is lit in the evening and night moods
+    // (rain, golden hour, light-tech, series night) and unlit by day. Every piece stands on the sill top; the numbers are in PROPS.fit().sill.
+    {
+      const SILL = Object.freeze({ x0: -1.995, x1: -1.055, top: win.y0 - .03, th: .028, z0: BACK - .005, z1: BACK + .15, frameFront: BACK + .02, frameTop: win.y0 + .03 });
+      const sy = SILL.top;
+      // the sill, the pot and succulent, the cat and the tea light's wax share one vertex-coloured mesh (one draw call, one shadow pass)
+      const POT = { x: -1.62, z: BACK + .085 }, CAT = { x: -1.38, z: BACK + .085, yaw: .35, k: 1.3 }, CANDLE = { x: -1.18, z: BACK + .09 };
+      const parts = [], groupBox = {}, mark = (key, from) => { const b = new THREE.Box3(); for (let i = from; i < parts.length; i++) { parts[i][0].computeBoundingBox(); b.union(parts[i][0].boundingBox); } groupBox[key] = b; };
+      parts.push([new THREE.BoxGeometry(SILL.x1 - SILL.x0, SILL.th, SILL.z1 - SILL.z0).translate((SILL.x0 + SILL.x1) / 2, SILL.top - SILL.th / 2, (SILL.z0 + SILL.z1) / 2), 0xc89a66]); mark("sill", 0);
+      const potStart = parts.length;
+      const potProfile = [[0, 0], [.026, 0], [.028, .003], [.034, .05], [.037, .05], [.037, .058], [.0335, .058], [.0335, .054], [.03, .054], [0, .054]].map(([r, y]) => new THREE.Vector2(r, y));
+      parts.push([new THREE.LatheGeometry(potProfile, 28).translate(POT.x, sy, POT.z), 0xb8653f]);
+      parts.push([new THREE.CircleGeometry(.0302, 24).rotateX(-Math.PI / 2).translate(POT.x, sy + .0545, POT.z), 0x4a3424]); // soil
+      for (let ring = 0; ring < 3; ring++) { // a rosette: three rings of plump leaves, smaller and more upright toward the centre
+        const n = [8, 6, 4][ring], len = [.03, .022, .014][ring], tilt = [1.05, .7, .35][ring], green = [0x7fa37a, 0x8fb38a, 0xa3c49c][ring];
+        for (let i = 0; i < n; i++) {
+          const a = (i + ring * .5) / n * Math.PI * 2;
+          const leaf = new THREE.SphereGeometry(1, 8, 6).scale(.009 - ring * .0015, len / 2, .0055).translate(0, len / 2, 0).rotateX(tilt).rotateY(a).translate(POT.x, sy + .054, POT.z);
+          parts.push([leaf, green]);
+        }
+      }
+      mark("pot", potStart);
+      const catStart = parts.length;
+      { // the cat: a round sitting body (the belly is the widest part), a head, two ears, a tail curled around the front paws
+        const cream = 0xf1e6d2, ginger = 0xd59a5e, dir = (dx, dz) => [CAT.x + dx * Math.cos(CAT.yaw) + dz * Math.sin(CAT.yaw), CAT.z - dx * Math.sin(CAT.yaw) + dz * Math.cos(CAT.yaw)];
+        const body = new THREE.SphereGeometry(1, 20, 14).scale(.03, .028, .027); body.translate(CAT.x, sy + .028, CAT.z); parts.push([body, cream]);
+        const [hx, hz] = dir(0, .006); parts.push([new THREE.SphereGeometry(.0185, 16, 12).translate(hx, sy + .067, hz), cream]);
+        for (const s of [-1, 1]) { const [ex, ez] = dir(s * .011, .004); parts.push([new THREE.ConeGeometry(.0065, .013, 8).rotateZ(-s * .25).translate(ex, sy + .085, ez), ginger]); }
+        const [px, pz] = dir(0, .021); parts.push([new THREE.SphereGeometry(1, 12, 8).scale(.017, .007, .009).translate(px, sy + .007, pz), cream]); // front paws, resting on the sill
+        const tail = new THREE.TorusGeometry(.026, .0045, 6, 18, Math.PI * .9).rotateX(Math.PI / 2).rotateY(-CAT.yaw + .4).translate(CAT.x, sy + .0045, CAT.z); parts.push([tail, ginger]);
+        const [nx, nz] = dir(0, .023); parts.push([new THREE.SphereGeometry(.0028, 8, 6).translate(nx, sy + .064, nz), 0xc77a6c]); // a pink nose
+        for (const s of [-1, 1]) { const [ex, ez] = dir(s * .0075, .0165); parts.push([new THREE.SphereGeometry(.0022, 8, 6).translate(ex, sy + .071, ez), 0x2a211b]); }
+        const [bx2, bz2] = dir(0, .006); parts.push([new THREE.SphereGeometry(1, 12, 8).scale(.017, .015, .004).translate(bx2, sy + .03, bz2 + .022 * Math.cos(CAT.yaw)), 0xfaf3e6]); // a paler belly patch
+      }
+      for (let i = catStart; i < parts.length; i++) parts[i][0].translate(-CAT.x, -sy, -CAT.z).scale(CAT.k, CAT.k, CAT.k).translate(CAT.x, sy, CAT.z); // scaled up about its base so it reads on a phone
+      mark("cat", catStart);
+      const waxStart = parts.length;
+      parts.push([new THREE.CylinderGeometry(.019, .019, .016, 24).translate(CANDLE.x, sy + .006 + .008, CANDLE.z), 0xf4ecdc], [new THREE.CylinderGeometry(.0009, .0009, .006, 6).translate(CANDLE.x, sy + .025, CANDLE.z), 0x2b2219]); mark("wax", waxStart);
+      const finds = solid(parts, "window-sill-corner"); finds.material.roughness = .55;
+      // tea light in an amber glass cup: the metal cup and wax are opaque, the glass is see-through, the flame and halo show only in the lit moods
+      const cup = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.027, 0], [.03, .004], [.031, .046], [.0285, .046], [.0275, .006], [0, .006]].map(([r, y]) => new THREE.Vector2(r, y)), 28).translate(CANDLE.x, sy, CANDLE.z),
+        new THREE.MeshPhysicalMaterial({ color: 0xd08a3a, roughness: .15, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }));
+      cup.name = "window-sill-tealight-glass"; cup.renderOrder = 2; cup.castShadow = false; scene.add(cup);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8).scale(.0045, .011, .0045).translate(CANDLE.x, sy + .036, CANDLE.z), new THREE.MeshBasicMaterial({ color: 0xffc46b }));
+      flame.name = "window-sill-tealight-flame"; flame.raycast = () => {};
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0xffb35c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .85 }));
+      glow.position.set(CANDLE.x, sy + .036, CANDLE.z); glow.scale.setScalar(.22); glow.name = "window-sill-tealight-glow"; glow.raycast = () => {};
+      const lit = new THREE.Group(); lit.name = "window-sill-tealight-lit"; lit.add(flame, glow); scene.add(lit);
+      // the postcard: a little painted Taipei evening on the front (no real brand), cream back; it leans on the frame's front-top edge
+      const PC = { x: -1.80, w: .14, h: .095, t: .002, tilt: .32 };
+      const cardTex = canvasTex(256, 174, (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#f2a66b"); sky.addColorStop(.55, "#f6d39a"); sky.addColorStop(1, "#7aa6b8"); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#6f7f8e"; ctx.beginPath(); ctx.moveTo(0, h * .62); ctx.quadraticCurveTo(w * .25, h * .42, w * .5, h * .58); ctx.quadraticCurveTo(w * .78, h * .44, w, h * .6); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+        ctx.fillStyle = "#3e4a57"; for (let i = 0; i < 14; i++) { const bw = 10 + (i * 7) % 9, bh = 14 + (i * 13) % 22; ctx.fillRect(i * 19, h * .78 - bh, bw, bh + h); }
+        ctx.fillRect(w * .62, h * .2, 12, h); ctx.beginPath(); ctx.moveTo(w * .62 + 6, h * .08); ctx.lineTo(w * .62 + 2, h * .2); ctx.lineTo(w * .62 + 10, h * .2); ctx.fill(); // a tall tower
+        ctx.fillStyle = "#ffe7a8"; for (let i = 0; i < 26; i++) ctx.fillRect((i * 37) % w, h * .7 + (i * 11) % 22, 2, 2);
+        ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 6; ctx.strokeRect(3, 3, w - 6, h - 6);
+        ctx.fillStyle = "#fffaf0"; ctx.font = "italic 700 26px Georgia, serif"; ctx.fillText("Taipei", 16, 36); ctx.font = "600 16px sans-serif"; ctx.fillText("回家真好", 18, 58);
+      });
+      const cardFront = new THREE.MeshStandardMaterial({ map: cardTex, roughness: .7 });
+      const card = new THREE.Mesh(new THREE.BoxGeometry(PC.w, PC.h, PC.t), cardFront); // one material, one draw call: its back faces the window glass, where no one sees it
+      const st = Math.sin(PC.tilt), ct = Math.cos(PC.tilt);
+      const cy = sy + ct * PC.h / 2 + st * PC.t / 2; // the bottom-back edge rests on the sill
+      const cz = SILL.frameFront + (st * (SILL.frameTop - cy) + PC.t / 2) / ct; // the back face touches the frame's front-top edge
+      card.position.set(PC.x, cy, cz); card.rotation.x = -PC.tilt; card.name = "window-sill-postcard"; card.castShadow = false; card.receiveShadow = true; scene.add(card);
+      PROPS.sill = { finds, cup, lit, card, groupBox, SILL, POT, CAT, CANDLE, PC };
+      PROPS.sillLitMoods = ["rain", "golden", "tech", "tv"];
+      const baseApply = PROPS.apply; PROPS.apply = (mood) => { baseApply(mood); lit.visible = PROPS.sillLitMoods.includes(mood); };
+      lit.visible = false;
+      const baseFit = PROPS.fit;
+      PROPS.fit = () => {
+        const out = baseFit(); scene.updateMatrixWorld(true);
+        const box = (o) => new THREE.Box3().setFromObject(o, true), mm = (v) => Math.round(v * 10000) / 10;
+        const gb = groupBox, cb = box(cup), kb = box(card), sb = gb.sill;
+        const n = new THREE.Vector3(0, st, ct); // the card's back-face normal points into the room; distance from the frame edge to the back face
+        const back = card.position.clone().addScaledVector(n, -PC.t / 2), corner = new THREE.Vector3(PC.x, SILL.frameTop, SILL.frameFront);
+        const curtainInner = [win.x0 - .14 + .23, win.x1 + .14 - .23]; // the curtain panels are 46 cm wide, hung 14 cm outside the frame
+        const inside = (b) => b.min.x >= SILL.x0 + .005 && b.max.x <= SILL.x1 - .005 && b.min.z >= SILL.frameFront && b.max.z <= SILL.z1 - .005;
+        let plantGap = null; try { const pb = box(plantObj); plantGap = Math.round(Math.max(sb.min.x - pb.max.x, sb.min.z - pb.max.z, pb.min.y - sb.max.y, 0) * 1000); } catch { /* plant not yet placed */ }
+        return { ...out, sill: {
+          topY: +SILL.top.toFixed(3), embedInWallMm: mm(BACK - sb.min.z), underFrameMm: mm(SILL.frameTop - .06 - sb.max.y),
+          curtainClearMm: { left: Math.round((sb.min.x - curtainInner[0]) * 1000), right: Math.round((curtainInner[1] - sb.max.x) * 1000) },
+          seatMm: { pot: mm(gb.pot.min.y - SILL.top), cat: mm(gb.cat.min.y - SILL.top), teaGlass: mm(cb.min.y - SILL.top), teaLight: mm(gb.wax.min.y - (SILL.top + .006)), postcard: mm(kb.min.y - SILL.top) },
+          inside: { pot: inside(gb.pot), cat: inside(gb.cat), teaGlass: inside(cb), postcard: kb.min.x >= SILL.x0 + .005 && kb.max.x <= SILL.x1 - .005 && kb.max.z <= SILL.z1 },
+          postcardLeanMm: mm(Math.abs(corner.sub(back).dot(n))), postcardFootFromFrameMm: mm(card.position.z + st * PC.h / 2 - ct * PC.t / 2 - SILL.frameFront), postcardTopFromGlassMm: mm(card.position.z - st * PC.h / 2 - ct * PC.t / 2 - (BACK - .06)),
+          gapsMm: { potToCat: Math.round(((CAT.x - .031 * CAT.k) - (POT.x + .037)) * 1000), catToTeaLight: Math.round(((CANDLE.x - .031) - (CAT.x + .031 * CAT.k)) * 1000), postcardToPot: Math.round(((POT.x - .037) - (PC.x + PC.w / 2)) * 1000) },
+          lit: lit.visible, plantGapMm: plantGap, meshes: [finds, cup, card, flame, glow].filter((o) => o.parent).map((o) => o.name),
+        } };
+      };
+    }
   }
   const plantObj = place(plant, { height: 1.35, x: PX, z: PZ });
   // Note 1/3 of the three-room note set (Paul 2026-11-11, set A): a yellow sticky note wrapped to the front curve of the plant's pot.
