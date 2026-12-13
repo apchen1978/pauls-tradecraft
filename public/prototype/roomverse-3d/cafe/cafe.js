@@ -517,7 +517,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     decorPieces.push(geometry);
   };
   const afterFirstFrame = [];
-  const catRef = { group: null }; // the cat, once it has loaded
+  const catRef = { group: null, setSun: null }; // the cat, once it has loaded; setSun(level 0..1) is set by the cat corner and called by the mood code
   let tabletRig = null; // its lit screen and pulse, built with the lounge
   let phoneScreen = null; // the phone on the side table: one lit line per mood, and nothing to tap (Paul: keep it lighter than the tablet)
   const atlasRef = { mesh: null, scan: null, half: null }; // the scan-code and latte atlas: its latte half is drawn on the marble Lounge cup (set when the Lounge is built)
@@ -3762,9 +3762,73 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     // water: a clear disc 8 mm under the rim of the water bowl
     part("water", new THREE.CylinderGeometry(0.066 * NS, 0.066 * NS, 0.004, 20).translate(waterBowl.x, MAT_TOP + 0.046 * waterBowl.scale * NS - 0.008, waterBowl.z), { tile: 1 });
+    // ---------- the cat's corner, richer (Paul, 2026-12-14: "how to make the cat area richer") ----------
+    // A ball of rust-red yarn with a loose thread trailing towards the basket, a small grey felt mouse, a pot of cat grass against the left wall and a cream treat jar with a paw on it beside the
+    // mat. They share one vertex-coloured mesh (+1 draw call), except the pot and the grass, which join the existing terracotta, soil and leaf batches. Every piece stands on the floor (registered
+    // for the ground audit). Plus a soft warm patch of sun on the cushion and the floor round the basket, and a little warmth on the cat, both following the mood's sun: the intro says the cat
+    // is "sunbathing", and the basket sits in the corner away from the window light.
+    { const F0 = NOOK_FLOOR, things = [];
+      const tint = (geometry, hex) => { things.push(colorize(geometry, hex)); };
+      // yarn ball (r 42 mm) with three tilted wound bands, and its loose thread lying on the floor
+      const BALL = { x: -2.50, z: 2.60, r: 0.042 }, ballY = F0 + BALL.r;
+      tint(new THREE.SphereGeometry(BALL.r, 20, 14).translate(BALL.x, ballY, BALL.z), 0xb8553a);
+      for (const [rx, ry] of [[0.5, 0.2], [-0.7, 1.1], [0.2, 2.1]]) tint(new THREE.TorusGeometry(BALL.r + 0.0006, 0.0017, 5, 28).rotateX(Math.PI / 2 + rx).rotateY(ry).translate(BALL.x, ballY, BALL.z), 0xd9805c);
+      { const dir = new THREE.Vector3(-0.35, -0.45, 0.82).normalize(), start = new THREE.Vector3(BALL.x, ballY, BALL.z).addScaledVector(dir, BALL.r - 0.0005), yT = F0 + 0.0035;
+        const curve = new THREE.CatmullRomCurve3([start, new THREE.Vector3(-2.548, yT, 2.682), new THREE.Vector3(-2.598, yT, 2.722), new THREE.Vector3(-2.626, yT, 2.704), new THREE.Vector3(-2.668, yT, 2.752)]);
+        tint(new THREE.TubeGeometry(curve, 30, 0.0035, 5), 0xb8553a); }
+      registerSupport("cat-yarn-ball-ground", "ground", { bottomY: ballY - BALL.r, floorY: F0 });
+      // a small grey felt mouse (about 10 cm nose to tail tip), turned a little away from the ball
+      { const parts = [], MOUSE = { x: -2.30, z: 2.50, yaw: 0.7 };
+        parts.push(new THREE.SphereGeometry(1, 16, 10).scale(0.052, 0.026, 0.030).translate(0, 0.026, 0));
+        for (const side of [-1, 1]) parts.push(new THREE.SphereGeometry(1, 10, 8).scale(0.013, 0.015, 0.0035).rotateX(side * 0.5).translate(0.020, 0.046, side * 0.019));
+        const body = parts.map((g) => colorize(g, 0x9a9fa8)), ear = body.splice(1, 2).map((g) => g);
+        const nose = colorize(new THREE.SphereGeometry(0.0052, 8, 6).translate(0.051, 0.025, 0), 0xe3a09c);
+        const tail = colorize(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.050, 0.014, 0), new THREE.Vector3(-0.086, 0.007, 0.022), new THREE.Vector3(-0.118, 0.0035, -0.012)]), 12, 0.0022, 5), 0xd1928f);
+        for (const g of [...body, nose, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
+        for (const g of ear) { const pink = colorize(g, 0xd9a6a2); things.push(pink.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z)); }
+        registerSupport("cat-felt-mouse-ground", "ground", { bottomY: F0, floorY: F0 }); }
+      // the treat jar: a cream stoneware body, a teal band, a wooden lid with a knob and a small paw print facing the room
+      { const J = { x: -1.62, z: 3.34, yaw: 2.356 };
+        tint(new THREE.LatheGeometry([[0, 0], [0.046, 0], [0.052, 0.010], [0.054, 0.070], [0.050, 0.115], [0.040, 0.125], [0, 0.125]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xefe3cc);
+        tint(new THREE.CylinderGeometry(0.0548, 0.0548, 0.022, 24, 1, true).translate(J.x, F0 + 0.044, J.z), 0x4f7f7a);
+        tint(new THREE.LatheGeometry([[0, 0.125], [0.043, 0.125], [0.045, 0.133], [0.036, 0.139], [0, 0.139]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xb07a45);
+        tint(new THREE.SphereGeometry(0.0105, 10, 8).translate(J.x, F0 + 0.148, J.z), 0xb07a45);
+        const paw = [[0, 0.0, 0.0085, 0.0062], [-0.0105, 0.0105, 0.0042, 0.0042], [-0.0035, 0.0145, 0.0042, 0.0042], [0.0035, 0.0145, 0.0042, 0.0042], [0.0105, 0.0105, 0.0042, 0.0042]];
+        for (const [dx, dy, sx, sy] of paw) tint(new THREE.SphereGeometry(1, 8, 6).scale(sx, sy, 0.0016).translate(dx, dy - 0.004, 0.0552).rotateY(J.yaw).translate(J.x, F0 + 0.090, J.z), 0x3d3a36);
+        registerSupport("cat-treat-jar-ground", "ground", { bottomY: F0, floorY: F0 }); }
+      add("cat-corner-things", mergeGeometries(things), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), 0, 0, 0, { cast: false });
+      // the pot of cat grass: a small terracotta pot on the floor against the left wall, soil and about forty blades
+      { const P = { x: -3.02, z: 2.62 }, soilY = F0 + 0.096;
+        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0, P.z), { tile: 0.5 });
+        part("soil", new THREE.CylinderGeometry(0.069, 0.069, 0.004, 20).translate(P.x, soilY, P.z), { tile: 0.5 });
+        let seed = 4107; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 40; i++) {
+          const a = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * 0.056, h = 0.12 + rnd() * 0.09, lean = 0.10 + rnd() * 0.22, w = 0.0034;
+          const bx = P.x + Math.cos(a) * rad, bz = P.z + Math.sin(a) * rad, ox = Math.cos(a), oz = Math.sin(a), px = -oz * w, pz = ox * w;
+          const y0 = soilY + 0.002, mid = h * 0.55, tipOut = lean * h * 1.6, midOut = lean * h * 0.55;
+          const verts = [bx - px, y0, bz - pz, bx + px, y0, bz + pz, bx + ox * midOut - px * 0.7, y0 + mid, bz + oz * midOut - pz * 0.7, bx + ox * midOut + px * 0.7, y0 + mid, bz + oz * midOut + pz * 0.7, bx + ox * tipOut, y0 + h, bz + oz * tipOut];
+          const blade = new THREE.BufferGeometry(); blade.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3)); blade.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blade.computeVertexNormals();
+          blade.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(10).fill(0), 2));
+          part(i % 3 ? "leaf" : "leafDark", blade, { tile: 1 });
+        }
+        registerSupport("cat-grass-pot-ground", "ground", { bottomY: F0, floorY: F0 }); }
+    }
+    // the sun on the basket: two soft additive patches (cushion height and floor) and a little warmth on the cat; hidden until a mood with sun asks for them
+    { const canvas = document.createElement("canvas"); canvas.width = 128; canvas.height = 128; const g = canvas.getContext("2d");
+      const wash = g.createRadialGradient(64, 64, 0, 64, 64, 64); wash.addColorStop(0, "rgba(255,255,255,1)"); wash.addColorStop(0.45, "rgba(255,255,255,0.55)"); wash.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = wash; g.fillRect(0, 0, 128, 128);
+      const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+      const onCushion = new THREE.PlaneGeometry(0.60, 0.60).rotateX(-Math.PI / 2).translate(CAT_NOOK.x, CUSHION_TOP + 0.002, CAT_NOOK.z);
+      const onFloor = new THREE.PlaneGeometry(1.25, 0.80).rotateX(-Math.PI / 2).rotateY(-0.35).translate(CAT_NOOK.x + 0.25, NOOK_FLOOR + 0.002, CAT_NOOK.z - 0.05);
+      const patch = new THREE.Mesh(mergeGeometries([onCushion, onFloor].map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry))), new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.5, 1.0, 0.55), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      patch.name = "cat-sun-patch"; patch.renderOrder = 2; patch.visible = false; patch.castShadow = false; patch.receiveShadow = false; patch.raycast = () => {}; scene.add(patch);
+      let level = 0;
+      const warmCat = () => { const m = catRef.group?.userData.sunMaterial; if (m) { m.emissive.setRGB(1.0, 0.55, 0.22); m.emissiveIntensity = level * 0.2; } };
+      catRef.setSun = (next, instant) => { level = next; patch.visible = next > 0.03; patch.material.opacity = next * 0.55; warmCat(); if (instant) render(); };
+      catRef.warmCat = warmCat; }
     // the cat itself: one mesh, loaded after the first frame
     afterFirstFrame.push(() => import("./cat.js?v=auto").then(({ loadCat }) => loadCat()).then((cat) => {
-      cat.position.set(CAT_NOOK.x, CAT_BOTTOM, CAT_NOOK.z); cat.rotation.y = CAT_YAW; cat.scale.setScalar(NS); scene.add(cat); catRef.group = cat; catRef.cushionTop = CUSHION_TOP; catRef.scale = NS; dirtyShadows(); render();
+      cat.position.set(CAT_NOOK.x, CAT_BOTTOM, CAT_NOOK.z); cat.rotation.y = CAT_YAW; cat.scale.setScalar(NS); scene.add(cat); catRef.group = cat; cat.traverse((o) => { if (o.isMesh && !cat.userData.sunMaterial) cat.userData.sunMaterial = o.material; }); catRef.warmCat?.(); catRef.cushionTop = CUSHION_TOP; catRef.scale = NS; dirtyShadows(); render();
     }).catch((error) => console.warn("the cat did not load", error)));
 
     rugRef.loungeDefault = makeRugTexture(true);
@@ -4175,6 +4239,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   materials.cane.color.copy(live.caneSeat); materials.leather.color.copy(live.leatherSeat); // and so do the seat surfaces
   applyStoolTint(); // a tint chosen with 隨機搭一間 wins over the mood's own
   sunShafts.material.opacity = live.shaft; sunShafts.material.color.copy(live.sunColor);
+    catRef.setSun?.(Math.min(1, Math.max(0, live.sun / 3.6)));
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
@@ -4427,7 +4492,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // Paul 2026-12-14 (polish, as the counter view): the two paper-ring pendants were cut by the top edge or hidden behind the view buttons. The target lifts (1.22 to 1.45 desktop,
     // 1.18 to 1.62 phone), about 5 and 10 degrees, so each pendant shows whole; the counter, both robots and both menu boards stay in frame.
     entry: compact ? station([0.5, 1.55, 1.75], [-0.2, 1.62, -0.7], 72) : station([0.5, 1.55, 1.75], [-0.4, 1.45, -0.7], 64),
-    middle: { position: new THREE.Vector3(compact ? -0.08 : 0.1, compact ? 1.48 : 1.55, compact ? 1.12 : 1.2), yaw: Math.PI * (compact ? 1.30 : 1.28), pitch: compact ? -0.25 : -0.22, fov: compact ? 80 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
+    // Paul 2026-12-14: on a phone the room opens here and the cat's corner (now with its yarn, mouse, cat grass and treat jar) was small with half the picture bare floor. The phone camera
+    // steps half a metre along its own line of sight towards the corner, tips up about 4 degrees and narrows by 2 degrees; the desktop view is unchanged.
+    middle: { position: new THREE.Vector3(compact ? -0.48 : 0.1, compact ? 1.48 : 1.55, compact ? 1.41 : 1.2), yaw: Math.PI * (compact ? 1.30 : 1.28), pitch: compact ? -0.18 : -0.22, fov: compact ? 78 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
   };
   const DEFAULT_STATION = "middle"; // Paul, 2026-11-16: the room opens on the corner with the cat, both street windows and the window seat
   let viewName = DEFAULT_STATION, viewRun = 0, centerDrag = null, centerQueued = false, glideRun = 0; // glideRun: a new drag or view ends the glide after a swipe
