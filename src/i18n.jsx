@@ -716,7 +716,7 @@ const dict = {
     collabStrip: {
       eyebrow: "HUMAN × AI · 人機協作",
       headline: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，用鉗形戰術：從不同角度逼近同一個目標，方法的光譜更廣、力道更強，也長出更多新的可能。",
+      lead: "真正的協作，不是把事情丟給一個 AI 做完，而是組一個各有所長的團隊。這個網站就是例子：方向、判斷與想為訪客留下的價值，從我出發；我和 AI agents 一起發想，再由 CC、Antigravity 與 Codex 分擔實作、視覺與互動打磨，搭配 GrokBot 與 DSH 從另一端提案、定規與獨立複驗。這種「鉗形戰術」讓不同 AI 從不同角度推進同一個目標——有人動手、有人把關，補齊單一視角的盲點，最後由我拍板定案。",
       members: [
         { name: "Paul", position: "願景、方向與最終驗收", role: "願景與方向從我出發：想做什麼、想讓訪客學到什麼。我先做原型，再和 AI agents 腦力激盪、微調；驗收標準由我定，看過、說可以才上線。" },
         { name: "CC", full: "Claude Code", role: "最常和 Paul 腦力激盪、推演想法；寫程式與測試、做研究、整合美術、審查、上線後驗證。" },
@@ -1872,7 +1872,7 @@ const dict = {
     collabStrip: {
       eyebrow: "HUMAN × AI",
       headline: "How I build this site with a team of AI agents",
-      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH. We work like a pincer: different angles closing on the same goal, which widens the range of methods, adds force and opens up new possibilities.",
+      lead: "Real collaboration is not handing everything off to one AI—it is assembling a team where each member brings a distinct strength. This site is the example: direction, judgment, and what a visitor takes away all start with me. I brainstorm with AI agents first, then have CC, Antigravity, and Codex handle implementation, visuals, and interaction polish, while GrokBot and DSH propose alternatives, set rules, and run independent checks from the other side. This pincer approach advances the same goal from multiple angles—one builds, another verifies—catching single-perspective blind spots before I make the final call.",
       members: [
         { name: "Paul", position: "Vision, direction and final sign-off", role: "The vision starts with me: what to build and what visitors should take away. I prototype first, then brainstorm and refine with AI agents. I set the bar for sign-off; nothing goes live until I have looked and said yes." },
         { name: "CC", full: "Claude Code", role: "Paul's most frequent brainstorming partner, pushing ideas through; writes code and tests, researches, integrates art, reviews, verifies after release." },
