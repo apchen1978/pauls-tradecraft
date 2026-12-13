@@ -3,13 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>七頁看懂我怎麼做判斷 · Paul's Tradecraft</title>
-    <meta name="description" content="海外商業開發 × 商業決策：7 頁能力簡報，可直接線上翻閱。" />
+    <meta name="color-scheme" content="dark" />
+    <title>七頁看懂我怎麼做判斷 v2 · Paul's Tradecraft</title>
+    <meta name="description" content="海外商業開發 × 商業決策 × Human × AI：8 頁電影感 Pitch 簡報，支援中英雙語與講者備忘。" />
     <link rel="canonical" href="https://paulstradecraft.com/deck-viewer/" />
+    <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/deck-viewer/?lang=zh" />
+    <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/deck-viewer/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/deck-viewer/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Paul's Tradecraft" />
-    <meta property="og:title" content="七頁看懂我怎麼做判斷 · Paul's Tradecraft" />
-    <meta property="og:description" content="海外商業開發 × 商業決策：7 頁能力簡報，可直接線上翻閱。" />
+    <meta property="og:title" content="商務判斷與人機協作 Pitch Deck · Paul's Tradecraft" />
+    <meta property="og:description" content="從破題痛點、三道判斷順序到 01–04 工具鏈實證：8 頁電影感視覺簡報。" />
     <meta property="og:url" content="https://paulstradecraft.com/deck-viewer/" />
     <meta property="og:image" content="https://paulstradecraft.com/deck-viewer/page-01.png" />
     <meta property="og:image:width" content="1467" />
@@ -17,42 +21,71 @@
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="七頁看懂我怎麼做判斷 · Paul's Tradecraft" />
-    <meta name="twitter:description" content="海外商業開發 × 商業決策：7 頁能力簡報。" />
+    <meta name="twitter:title" content="商務判斷與人機協作 Pitch Deck · Paul's Tradecraft" />
+    <meta name="twitter:description" content="從破題痛點、三道判斷順序到 01–04 工具鏈實證：8 頁視覺簡報。" />
     <meta name="twitter:image" content="https://paulstradecraft.com/deck-viewer/page-01.png" />
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+    <script type="module" src="app.js?v=2"></script>
   </head>
   <body>
     <header class="bar">
-      <a class="back" href="/">← Paul's Tradecraft</a>
-      <h1 class="title">七頁看懂我怎麼做判斷 <span class="sub">Executive capability, in seven pages</span></h1>
+      <a class="back" id="backLink" href="/?lang=zh">← 回作品集</a>
+      <h1 class="title">
+        <span id="headingText">商務判斷與人機協作 Pitch Deck</span>
+        <span class="sub" id="subHeadingText">Executive Capability · 8-Page Visual Edition</span>
+      </h1>
+      <div class="bar-tools">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="dl" id="dlLink" href="./paul-tradecraft-deck-zh.pdf" download>下載 16:9 PDF</a>
+      </div>
     </header>
 
-    <section class="intro" aria-label="作品定位">
-      <p class="kicker">七頁，一次看完</p>
-      <p class="intro-copy">從立場、海外商業開發、重要決策與商業經濟視角，到四個示範作品：我怎麼看一件事，怎麼把它推到下一步。</p>
-      <div class="signals" aria-label="閱讀提示">
-        <span>看立場：判斷先於名單</span>
-        <span>看方法：從問題到下一步</span>
-        <span>看作品：全部是示範原型</span>
+    <section class="intro" aria-label="簡報導讀">
+      <div class="intro-main">
+        <p class="kicker" id="introKicker">八頁精裝 Pitch · 示範原型簡報</p>
+        <p class="intro-copy" id="introCopy"></p>
       </div>
+      <div class="signals" id="signals" aria-label="閱讀提示"></div>
     </section>
 
-    <main class="stage" id="stage" aria-label="簡報翻閱器">
-      <button class="nav prev" id="prev" aria-label="上一頁">‹</button>
-      <figure class="slide">
-        <img id="slideImg" alt="簡報頁面" />
-      </figure>
-      <button class="nav next" id="next" aria-label="下一頁">›</button>
+    <main class="cinema" aria-label="簡報播放器">
+      <div class="stage" id="stage">
+        <button class="nav prev" id="prev" type="button" aria-label="上一頁">‹</button>
+        <figure class="slide-frame" id="slideFrame">
+          <img class="slide-img is-active" id="imgA" alt="" />
+          <img class="slide-img" id="imgB" alt="" aria-hidden="true" />
+        </figure>
+        <button class="nav next" id="next" type="button" aria-label="下一頁">›</button>
+      </div>
+
+      <div class="deck-strip" aria-label="章節與講者控台">
+        <ol class="chapters" id="chapters"></ol>
+        <div class="stage-actions">
+          <button type="button" class="pill-btn" id="autoBtn" aria-pressed="false">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="autoLabel">自動播放</span>
+          </button>
+          <button type="button" class="pill-btn" id="noteBtn" aria-expanded="false" aria-controls="noteDrawer">
+            <span id="noteBtnLabel">看這頁講者口白</span>
+          </button>
+          <a class="action-link" id="slideAction" href="/?lang=zh">看作品集首頁 →</a>
+        </div>
+      </div>
+
+      <aside class="note-drawer" id="noteDrawer" hidden aria-live="polite">
+        <p class="note-kicker" id="noteKicker">PITCH 講者備忘</p>
+        <p class="note-text" id="noteText"></p>
+      </aside>
     </main>
 
     <footer class="foot">
-      <span id="counter">1 / 7</span>
-      <div class="progress"><div class="fill" id="fill"></div></div>
-      <span class="footnote">spec → PPTX → PDF · 可重跑只是底層能力</span>
+      <span id="counter">01 / 08</span>
+      <div class="progress" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <span class="footnote" id="footnote">spec → Playwright 16:9 WebP & PDF · 示範內容未驗證成效</span>
     </footer>
-
-    <script src="app.js"></script>
   </body>
 </html>
