@@ -154,12 +154,9 @@ export default function SelectedWorks() {
                   {/* Card Body */}
                   <div className="flex flex-1 flex-col p-5">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div>
                         <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-amber">
                           {item.category}
-                        </span>
-                        <span className="font-mono text-xs text-moss">
-                          {item.index}
                         </span>
                       </div>
 

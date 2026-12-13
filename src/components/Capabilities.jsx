@@ -2,16 +2,16 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { FlowArrow, Rocket, GlobeHemisphereWest, Network, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
+import { withDemoLang } from "../demoLinks.js";
 import MarketingMap from "./MarketingMap.jsx";
 
 const icons = [FlowArrow, Rocket, GlobeHemisphereWest, Network];
-// Task card P2-3 (2026-12-07): the demos are already one click away in Hero and the works
-// section, so this section links to the case pages instead; payment has no case page, so it
-// points at its own card in the works section.
+// Task card P2-3 (2026-12-07): source and decision desk link to their case pages;
+// payment concentration is omitted from the homepage wall so link directly to its public demo.
 const workflowLinks = {
   source: "/cases/overseas-lead-discovery/",
   cdd: "/cases/commercial-decision-desk/",
-  payment: "#payment-concentration",
+  payment: "https://apchen1978.github.io/payment-concentration-demo/",
 };
 
 export default function Capabilities() {
@@ -73,7 +73,7 @@ export default function Capabilities() {
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-forest">
             <a href={`${workflowLinks.source}?lang=${lang}`} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.sourceCta} →</a>
             <a href={`${workflowLinks.cdd}?lang=${lang}`} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.cddCta} →</a>
-            <a href={workflowLinks.payment} className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.paymentCta} →</a>
+            <a href={withDemoLang(workflowLinks.payment, lang)} target="_blank" rel="noopener noreferrer" className="underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber">{t.capabilities.delivery.paymentCta} →</a>
           </div>
           <div className="mt-8 grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
             <div className="border-l-2 border-forest/20 pl-5">

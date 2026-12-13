@@ -304,11 +304,10 @@ export default function PracticalWorks() {
                   </a>
 
                   <div className="flex flex-1 flex-col p-5 md:p-6">
-                    <div className="flex items-center justify-between gap-2">
+                    <div>
                       <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-amber">
                         {item.category}
                       </span>
-                      <span className="font-mono text-xs text-moss">{item.index}</span>
                     </div>
 
                     <h3 className="mt-2 text-lg font-semibold leading-snug text-gold md:text-xl">
