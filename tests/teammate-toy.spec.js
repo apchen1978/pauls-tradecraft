@@ -145,12 +145,12 @@ test("the showcase sits after the business line and before the garage", async ({
     const follows = (earlier, later) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
     const showcase = node("showcase");
     return {
-      questionsThenOneDeal: follows(node("three-questions"), node("one-deal")),
+      oneDealThenQuestions: follows(node("one-deal"), node("three-questions")),
       worksBeforeShowcase: follows(node("works"), showcase),
       beforeGarage: follows(showcase, node("garage")),
     };
   });
-  expect(order.questionsThenOneDeal).toBe(true);
+  expect(order.oneDealThenQuestions).toBe(true);
   expect(order.worksBeforeShowcase).toBe(true);
   expect(order.beforeGarage).toBe(true);
   const nav = page.locator("header nav");

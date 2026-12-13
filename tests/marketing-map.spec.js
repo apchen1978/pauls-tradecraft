@@ -29,7 +29,7 @@ for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
     test(`the map on the page ${lang} ${width}px: six rows, working links that keep the language, no overflow`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-      await page.goto(`/?lang=${lang}`);
+      await page.goto(`/?lang=${lang}#marketing-map`);
       const map = page.locator("#marketing-map");
       await map.scrollIntoViewIfNeeded();
       await expect(map).toBeVisible();

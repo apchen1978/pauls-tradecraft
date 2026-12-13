@@ -131,6 +131,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     expect(errors).toEqual([]); expect(foreign).toEqual([]);
     // Verify the actual homepage card, including the artwork and its language parameter.
     await page.goto(`/?lang=${lang}#showcase`);
+    await page.locator("#showcase details:has(article) > summary").click();
     const cards = page.locator("#showcase article");
     // The cards are found by where they lead, so a new card or a reorder does not break this check.
     await expect(cards.nth(0).locator("a:has(img)").first()).toHaveAttribute("href", new RegExp(`^/prototype/roomverse-3d/\\?(from=home&)?lang=${lang}$`));

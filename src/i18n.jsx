@@ -7,13 +7,14 @@ const dict = {
     nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       credentials: [
-        { value: "15 年＋", label: "帶產品打進海外市場" },
+        { value: "15 年", label: "帶產品打進海外市場" },
         { value: "政大會計 NCCU", label: "先算清楚，再談承諾" },
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
       kicker: "Paul × AI 協作實戰作品集",
       headline: "從產品到市場，讓判斷看得見",
-      sub: "業務、行銷與會計風控的判斷，和 AI 一起做成可體驗、可驗證的工具與空間。",
+      byline: "Paul Chen · 曾任國際業務暨行銷總監",
+      sub: "先找哪位買家？這筆訂單能賺多少？",
       credentialsLine: "15 年國際業務與行銷 · 政大會計 NCCU",
       background: "背景：15 年國際業務，含中國大陸通路與團隊管理。貿易經驗加上 AI 原生的做法，把找買家、算利潤、談成訂單的判斷，做成能試玩的工具。",
       youGet: "從一個重要問題開始",
@@ -163,16 +164,16 @@ const dict = {
       boundary: "以上為示意情境，用來呈現問題定義方法；不是客戶引述，也不代表已驗證的商業成果。研究與比較可以擴大範圍；方向、證據確認與最後承諾由人負責。",
     },
     works: {
-      eyebrow: "精選作品",
+      eyebrow: "商業作品詳解",
       headline: "作品：怎麼運作，憑什麼可信。",
       sub: "上面的每一項能力，都對應到作品。這裡展開它的產出、判斷邏輯與證據邊界。",
       alsoExplore: "也可直接看",
       sections: {
-        commercial: "核心商業判斷：找買家、算利潤、談承諾",
+        commercial: "商業判斷工具",
         operations: "談成訂單：銷售試點與工作流程",
         labs: "實驗與原型",
         notes: {
-          commercial: "對外主線是找買家、算利潤、談承諾這條商務判斷：從誰該先接觸，到毛利是否撐得住，再到這單能不能承諾。下一段是談成訂單的銷售試點，最後是實驗與原型。",
+          commercial: "比較買家、訂單條件、利潤與供應商。往下還有銷售試點與其他實驗。",
           operations: "把商機推進到能簽的試點與工作流程：銷售 Pilot 案例簡報、追蹤器與決策溝通。這些是方法與試點，不是已驗證的成交成果。",
           labs: "把想法快速做成可運行的軟體並測試：遊戲、桌寵、模擬套件與互動概念。它們不是主要服務，保留下來作為實驗紀錄。",
         },
@@ -322,7 +323,7 @@ const dict = {
           { title: "確認可用證據", body: "由負責人逐項確認哪些訊號可進入商機；其餘保留未知或待驗證。" },
           { title: "評估目前位置", body: "由商務決策工作台整理交易結構、控制因素、目前建議與下一個應取得的證據。" },
           { title: "檢視付款與淨貢獻", body: "把付款條件、承諾暴露、收入、成本與風險準備金拆開，在承諾前確認。" },
-          { title: "留下決策資產", body: "以 Deal Brief 與 Decision Ledger 分開保存系統建議、人的決定與重新評估條件。" },
+          { title: "留下決策資產", body: "用交易摘要和決策紀錄，分別記下系統建議、誰做了什麼決定，以及何時要重新評估。" },
         ],
         sourceCta: "查看客戶開發流程",
         cddCta: "看 14.4 萬美元訂單，為何還不能接",
@@ -376,9 +377,8 @@ const dict = {
     about: {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
-      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，十五年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
+      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，足跡橫跨東南亞、日韓、中東與歐美。",
       narrative: [
-        "二十多年來，我始終站在真實的商業現場。",
         "曾把歐美、日本與俄羅斯品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與大型工程專案。",
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
         "如今，我把這套現場判斷與 AI 協作做成能親手試用的工具與作品，讓每一步推論都留有可回頭檢驗的依據。",
@@ -390,7 +390,7 @@ const dict = {
         secondary: ["HUMAN JUDGMENT.", "EVIDENCE-LED EXECUTION."],
       },
       stats: [
-        { value: "15 年+", label: "跨國業務與團隊管理" },
+        { value: "15 年", label: "跨國業務與團隊管理" },
         { value: "NCCU", label: "政大會計與財務風控底子" },
         { value: "AI 協作", label: "商業系統 × 3D 全端實作" },
       ],
@@ -438,7 +438,7 @@ const dict = {
       onePager: "下載一頁簡介（PDF）",
     },
     footer: {
-      line: "把二十年商業現場的判斷，做成看得見的作品。",
+      line: "把 15 年國際業務的判斷，做成能親手試用的工具。",
       rights: "All rights reserved.",
     },
     showcase: {
@@ -1164,14 +1164,15 @@ const dict = {
     nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       credentials: [
-        { value: "15+ years", label: "Taking products into overseas markets" },
+        { value: "15 years", label: "Taking products into overseas markets" },
         { value: "NCCU Accounting", label: "Numbers first, then commitments" },
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
       kicker: "Human–AI delivery portfolio",
       headline: "Product to market: judgment you can see",
-      sub: "Sales, marketing and finance judgment, as AI tools you can verify.",
-      credentialsLine: "15 years in sales and marketing · NCCU Accounting",
+      byline: "Paul Chen · Former Sales & Marketing Director",
+      sub: "Which buyer comes first? What’s the margin?",
+      credentialsLine: "15 years in international sales · NCCU Accounting",
       background: "Background: 15 years in international sales, including mainland China channels and team management. Trade experience plus an AI-native way of working, turning the judgment calls of international sales (finding buyers, working out the profit, closing orders) into tools you can try.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",
@@ -1320,16 +1321,16 @@ const dict = {
       boundary: "These illustrative situations demonstrate a problem-definition method. They are not client quotations or validated business outcomes. Research and comparison can widen the view; people retain direction, evidence confirmation, and final commitment.",
     },
     works: {
-      eyebrow: "Selected Works",
+      eyebrow: "Business case studies",
       headline: "The works: how they operate and why to trust them.",
       sub: "Each capability above maps to its work. Here is what it produces, how it decides and where its evidence stops.",
       alsoExplore: "Or jump to",
       sections: {
-        commercial: "Core commercial judgment: find buyers, know the profit, decide the commitment",
+        commercial: "Commercial decision tools",
         operations: "Closing orders: sales pilots and workflows",
         labs: "Experiments & prototypes",
         notes: {
-          commercial: "The public line is one commercial judgment: find buyers, know the profit, decide the commitment, from who to reach first, to whether the margin holds, to whether the order can be committed. The next section covers sales pilots for closing orders; the last covers experiments and prototypes.",
+          commercial: "Compare buyers, order terms, margins and suppliers. Sales pilots and experiments follow.",
           operations: "Pilots and workflows that move an opportunity toward a signable deal: a sales pilot case brief, a tracker and decision communication. These are methods and pilots, not proven closed-deal results.",
           labs: "Ideas turned quickly into working software and tested: a game, a desktop pet, simulation kits and interactive concepts. They are not the main service; they stay as a record of experiments.",
         },
@@ -1535,7 +1536,6 @@ const dict = {
       headline: "My background in international sales",
       intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, Japan, Korea, the Middle East, Europe, and the US.",
       narrative: [
-        "For more than two decades, I’ve worked on the commercial front line.",
         "I brought European, American, Japanese, and Russian brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
         "Across manufacturing, finance, international trade, and supply chains, I’ve dealt with costs, quotations, customers, suppliers, payments, risk, and decisions made with incomplete information.",
         "I’ve turned that experience into tools you can try to find buyers, assess margins, and review the evidence behind each decision.",
@@ -1546,7 +1546,7 @@ const dict = {
         support: ["Less automation for its own sake.", "Less guessing. Better decisions."],
       },
       stats: [
-        { value: "15+ yrs", label: "Global commercial & team leadership" },
+        { value: "15 years", label: "Global commercial & team leadership" },
         { value: "NCCU", label: "Accounting & financial risk" },
         { value: "AI-Native", label: "Commercial tools & 3D builds" },
       ],
@@ -1594,7 +1594,7 @@ const dict = {
       onePager: "Download one-pager (PDF)",
     },
     footer: {
-      line: "Two decades of commercial judgment, rendered into living work.",
+      line: "Tools you can try, built on 15 years in international sales.",
       rights: "All rights reserved.",
     },
     showcase: {

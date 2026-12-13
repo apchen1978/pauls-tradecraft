@@ -22,83 +22,68 @@ import Library from "./components/Library.jsx";
 import About from "./components/About.jsx";
 import Contact from "./components/Contact.jsx";
 
-function FoldDrawer({ eyebrow, title, sub, children }) {
+function Collection({ title, summary, children }) {
   return (
-    <div className="border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-        <details className="group rounded-card border border-line bg-card/80 transition-colors open:border-cyan/30">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5 [&::-webkit-details-marker]:hidden">
-            <div className="min-w-0">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan">{eyebrow}</p>
-              <p className="mt-1 text-base font-semibold text-ink md:text-lg">{title}</p>
-              <p className="mt-0.5 text-xs text-moss md:text-sm">{sub}</p>
-            </div>
-            <CaretDown size={18} weight="bold" aria-hidden="true" className="shrink-0 text-cyan transition-transform duration-200 group-open:rotate-180" />
-          </summary>
-          <div className="border-t border-line">{children}</div>
-        </details>
-      </div>
-    </div>
+    <details data-collection className="group/collection border-b border-line">
+      <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-5 hover:bg-white/[0.025] focus-visible:outline-cyan md:px-6 md:py-6 [&::-webkit-details-marker]:hidden">
+        <span className="grid flex-1 items-baseline gap-1 md:grid-cols-[35%_1fr]">
+          <span className="text-lg font-semibold text-bone md:text-xl">{title}</span>
+          <span className="text-sm leading-relaxed text-moss md:text-base">{summary}</span>
+        </span>
+        <CaretDown size={20} aria-hidden="true" className="shrink-0 text-cyan group-open/collection:rotate-180" />
+      </summary>
+      {children}
+    </details>
   );
 }
 
-// Everything below the hero, split into its own chunk so the first paint does
-// not wait on it. onReady fires once these sections are in the DOM, which is
-// when a #hash link can find its target.
 export default function BelowFold({ onReady }) {
   const { lang } = useLang();
-  const isEn = lang === "en";
+  const en = lang === "en";
   useEffect(() => {
     onReady?.();
   }, [onReady]);
   return (
     <>
-      {/* Order (task card P1-3, move only): business body first, then AI Lab, then the immersive Showcase and selected works. */}
-      <CollaborationStrip />
-      <PracticalWorks />
-      <ImmersiveTeaser />
-      <ThreeQuestions />
-      <OneDeal />
-      <FlowLine />
-      <WorksFlagship />
-      <HumanAiEditorial />
-      <Works />
-      <FoldDrawer
-        eyebrow={isEn ? "DEEP DIVE · ARCHITECTURE & DECISION FLOW" : "深度閱讀 · 決策拆解與架構判斷"}
-        title={isEn ? "Expand decision walkthrough & architecture case study" : "展開完整決策拆解與架構取捨案例"}
-        sub={
-          isEn
-            ? "Includes the 5-stage Decision Moment walkthrough and the controlled graph-vs-ledger architecture study."
-            : "包含五段商務決策節點拆解，以及「何時不該加上複雜架構」對照實證案例。"
-        }
-      >
-        <DecisionMoment />
-        <SemanticaCaseStudy />
-      </FoldDrawer>
-      <AiLabEntry />
+      <div id="selected-works" className="scroll-mt-24"><OneDeal /></div>
+      <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
+        <h2 id="explore-heading" className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 text-2xl font-semibold text-gold md:px-6">
+          {en ? "Explore by interest" : "依興趣看更多"}
+        </h2>
+        <Collection title={en ? "Practical tools" : "實用商務工具"} summary={en ? "From the first enquiry to a quote and repeat orders" : "從第一次詢問、開報價單，到讓客戶再回來"}>
+          <PracticalWorks />
+        </Collection>
+        <Collection title={en ? "Business case studies" : "商業作品詳解"} summary={en ? "Buyer research, deal reviews, margin calculations and supplier selection" : "拆解買家篩選、接單條件、利潤試算與選廠依據"}>
+          <ThreeQuestions />
+          <WorksFlagship />
+          <HumanAiEditorial />
+          <Works />
+        </Collection>
+        <Collection title={en ? "How I work" : "我的工作方式"} summary={en ? "How I weigh the evidence before committing to an order" : "從釐清需求到拍板，看看每一步要查哪些證據"}>
+          <Capabilities />
+          <DecisionMoment />
+          <SemanticaCaseStudy />
+          <DealReadiness />
+          <CommercialOutcomes />
+        </Collection>
+        <Collection title={en ? "AI Lab" : "AI 協作實驗室"} summary={en ? "How I assign tasks, review AI output and run a pilot" : "分工、交叉覆核與企業導入試點"}>
+          <CollaborationStrip />
+          <AiLabEntry />
+        </Collection>
+        <Collection title={en ? "Brand & space" : "品牌與空間"} summary={en ? "MORI interiors and a walk through ROOMVERSE" : "MORI 軟裝官網與 ROOMVERSE 空間設計"}>
+          <ImmersiveTeaser />
+          <SelectedWorks />
+        </Collection>
+      </section>
+      <About />
       <Showcase />
-      <SelectedWorks />
-      <FlowLine />
-      <Garage />
-      <GamingWorld />
-      <EverydayWorkshop />
-      <FlowLine />
-      <Capabilities />
-      <FoldDrawer
-        eyebrow={isEn ? "DEEP DIVE · DEAL READINESS & OUTCOMES" : "深度閱讀 · 交易準備度與商務路徑"}
-        title={isEn ? "Expand deal readiness checks & commercial outcome map" : "展開交易準備度檢核與商務情境對照"}
-        sub={
-          isEn
-            ? "For visitors reviewing pre-commitment checks, risk framing, and full commercial decision paths."
-            : "供進一步檢視承諾前風險清單、情境準備度與完整商務決策路徑。"
-        }
-      >
-        <DealReadiness />
-        <CommercialOutcomes />
-      </FoldDrawer>
+      <Collection title={en ? "Creative experiments" : "創意實驗"} summary={en ? "Digital Garage, games and everyday tools" : "創意孵化、遊戲與日常工坊"}>
+        <Garage />
+        <GamingWorld />
+        <EverydayWorkshop />
+      </Collection>
       <Library />
       <FlowLine />
-      <About />
       <Contact />
     </>
   );

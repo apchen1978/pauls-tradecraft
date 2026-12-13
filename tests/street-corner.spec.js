@@ -14,6 +14,7 @@ for (const lang of ["zh", "en"]) {
         };
       });
       await page.goto(`/?lang=${lang}#showcase`);
+      await page.locator("#showcase details:has(article) > summary").click();
       const showcase = page.locator("#showcase");
       const title = lang === "zh" ? "街角的秘密" : "Secrets on the Corner · 街角的秘密";
       const card = showcase.getByRole("heading", { name: loose(title) }).locator("xpath=ancestor::article[1]");

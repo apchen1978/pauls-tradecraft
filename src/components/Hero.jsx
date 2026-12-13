@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { ArrowUpRight, FilePdf } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { works } from "../data/works.js";
+import { featuredWorks } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
@@ -25,14 +25,12 @@ function Clauses({ text, always = false }) {
 // keeps one claim and shows the four commercial works; the interactive
 // works follow right below it (see BelowFold). Paul 2026-10-30: the two buttons duplicated the work cards and the
 // nav's contact link on phones, so like the credentials line they show from md up only.
-const HERO_WORKS = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator", "supplier-scorecard"];
 // Word-free paintings share one responsive pair in both languages.
 const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 export default function Hero() {
   const { lang, t } = useLang();
   const h = t.hero;
-  const picks = HERO_WORKS.map((id) => works.find((work) => work.id === id)).filter(Boolean);
   const headlineClass = lang === "en"
     ? "text-[1.45rem] leading-[1.18] sm:text-[1.7rem] md:text-[2.1rem] md:leading-[1.12] xl:text-[2.6rem] xl:leading-[1.08]"
     : "text-[clamp(1.5rem,5.5vw,1.8rem)] leading-[1.24] md:text-[2.45rem] md:leading-[1.18] lg:text-[2.75rem] xl:text-[3.1rem]";
@@ -75,7 +73,8 @@ export default function Hero() {
               <Clauses text={h.headline} always />
             </h1>
             <p className="mt-2.5 max-w-[54ch] text-base leading-[1.6] text-ondark md:mt-4 md:text-[1.0625rem]">
-              <Clauses text={h.sub} />
+              <span className="block text-[0.9375rem] font-semibold text-bone md:text-[1.0625rem]">{h.byline}</span>
+              {h.sub}
             </p>
             <p className="mt-2 text-[0.8125rem] leading-snug text-moss md:hidden">{h.credentialsLine}</p>
 
@@ -153,7 +152,7 @@ export default function Hero() {
         >
           <p id="hero-works-label" className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ondark/85">{h.worksLabel}</p>
           <ol aria-labelledby="hero-works-label" className="mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3.5 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
-            {picks.map((work, idx) => {
+            {featuredWorks.map((work, idx) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href || withDemoLang(work.link, lang);
               const external = !work.casePage?.href && work.linkType !== "internal";

@@ -38,7 +38,7 @@ for (const lang of ["zh", "en"]) {
       expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))).toBeLessThanOrEqual(0);
 
       // portfolio homepage: the AI Lab card carries a second, company-level entry
-      await page.goto(`/?lang=${lang}`);
+      await page.goto(`/?lang=${lang}#ai-lab`);
       const card = page.locator(".ai-lab-adopt");
       await expect(card).toHaveCount(1);
       await card.scrollIntoViewIfNeeded();

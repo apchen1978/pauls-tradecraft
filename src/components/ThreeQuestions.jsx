@@ -32,7 +32,7 @@ const copy = {
     learnLead: "想先自己學一遍？",
     learnRoadmap: "海外客戶開發路線圖",
     learnGuide: "學習指南 PDF（16 頁繁中）",
-    next: "接著往下：同一筆生意，從開發走到承諾",
+    next: "回到四個商務決定",
     cards: [
       {
         key: "lead",
@@ -81,7 +81,7 @@ const copy = {
     learnLead: "Want to learn the route first?",
     learnRoadmap: "Customer development roadmap",
     learnGuide: "Learning Guide PDF (16 pages, Traditional Chinese)",
-    next: "Next: one deal, from first contact to commitment",
+    next: "Back to the four decisions",
     cards: [
       {
         key: "lead",
@@ -250,7 +250,7 @@ export default function ThreeQuestions() {
             href="#one-deal"
             className="inline-flex w-fit items-center gap-2 rounded-field border border-gold/45 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:border-gold hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
-            {c.next} ↓
+            {c.next} ↑
           </a>
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-moss md:text-sm">
             <span>{c.learnLead}</span>

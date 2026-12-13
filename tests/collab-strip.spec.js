@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 for (const width of [390, 1440]) {
   test(`collaboration strip ${width}px: tapping a card moves the gold frame to it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?lang=zh");
+    await page.goto("/?lang=zh#human-ai-model");
     const strip = page.locator("#human-ai-model");
     await strip.scrollIntoViewIfNeeded();
     const cards = strip.locator("ol button");
@@ -27,7 +27,7 @@ for (const width of [390, 1440]) {
 }
 
 test("collaboration strip: the cards work from the keyboard", async ({ page }) => {
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en#human-ai-model");
   const cards = page.locator("#human-ai-model ol button");
   await cards.nth(2).focus();
   await page.keyboard.press("Enter");

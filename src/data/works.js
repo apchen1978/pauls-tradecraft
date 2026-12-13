@@ -1461,3 +1461,7 @@ export const firstContainerStory = {
     en: "Four stations on one storyline: the path, the people, whether to commit, and whether the numbers hold. The four works are strung along this line.",
   },
 };
+
+// Keep the hero and the demo walkthrough in the same order.
+export const featuredWorks = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator", "supplier-scorecard"]
+  .map(id => works.find(work => work.id === id));

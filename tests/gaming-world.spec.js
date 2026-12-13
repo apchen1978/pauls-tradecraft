@@ -13,7 +13,7 @@ for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
     test(`Gaming World ${lang} ${width}px: one band with the five playable pieces, and a tag to reach it`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      await page.goto(`/?lang=${lang}#gaming-world`, { waitUntil: "networkidle" });
       const band = page.locator("#gaming-world");
       await expect(band).toHaveCount(1);
       await expect(band.locator("h2")).toBeVisible();

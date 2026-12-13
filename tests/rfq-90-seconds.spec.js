@@ -89,7 +89,7 @@ test("90-second read: the language switch changes every part and the two languag
 
 test("home: the Garage has an entry to the 90-second read, in both languages", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
-    await page.goto(`/?lang=${lang}`);
+    await page.goto(`/?lang=${lang}#garage`);
     const link = page.locator(`#garage a[href="/prototype/rfq-90-seconds/?lang=${lang}"]`).first();
     await expect(link).toHaveCount(1);
     await expect(link).toBeVisible();

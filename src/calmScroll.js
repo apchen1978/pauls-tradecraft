@@ -36,8 +36,10 @@ let activeLenis = null;
 // Scroll an element into place, through Lenis when it drives the page so the
 // two never fight over the position (honours scroll-padding and scroll-margin).
 export function scrollToElement(element) {
-  if (activeLenis) activeLenis.scrollTo(element, { immediate: true, force: true });
-  else element.scrollIntoView();
+  if (!activeLenis) return element.scrollIntoView();
+  // The destination may have just expanded a collection beyond the cached scroll limit.
+  activeLenis.resize();
+  activeLenis.scrollTo(element, { immediate: true, force: true });
 }
 
 export function useCalmScroll() {

@@ -79,8 +79,8 @@ export default function SelectedWorks() {
 
   return (
     <section
-      id="selected-works"
-      aria-labelledby="selected-works-heading"
+      id="brand-spaces"
+      aria-labelledby="brand-spaces-heading"
       className="relative scroll-mt-24 border-b border-line bg-bone text-ink"
     >
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
@@ -89,7 +89,7 @@ export default function SelectedWorks() {
             {content.eyebrow}
           </p>
           <h2
-            id="selected-works-heading"
+            id="brand-spaces-heading"
             className="headline-metallic mt-2.5 text-[1.65rem] font-semibold leading-[1.18] tracking-[-0.03em] md:text-[2.25rem]"
           >
             {content.headline}
