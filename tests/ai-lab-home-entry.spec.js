@@ -12,7 +12,7 @@ const samples = [
 for (const sample of samples) {
   test(`AI Lab is a vivid, full-size homepage feature (${sample.name})`, async ({ page }) => {
     await page.setViewportSize({ width: sample.width, height: sample.height });
-    await page.goto(`/?lang=${sample.lang}`, { waitUntil: "networkidle" });
+    await page.goto(`/?lang=${sample.lang}#ai-lab`, { waitUntil: "networkidle" });
     const section = page.locator("#ai-lab");
     await section.evaluate((element) => {
       const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;

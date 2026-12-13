@@ -3,9 +3,6 @@ import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
-// Interactive works sit directly after the three questions, before the
-// one-deal section. The Garage stays further down. Extra cards join this
-// grid instead of stretching one work into a banner.
 // Five works use a three-plus-two layout to keep the two lamp works together.
 // With six or more, the regular three-column grid keeps every card equally legible.
 const wideAt = (index, count, item) => {
@@ -52,8 +49,7 @@ function ShowcaseImage({ item, index }) {
   );
 }
 
-// Paintings and music that live inside the rooms (Paul 2026-11-26): the gallery and the Music Lounge sit directly under
-// the four rooms, large and generous, so a visitor who never scrolls further still sees rooms, paintings and music together.
+// Paintings and music are grouped beneath the four rooms.
 // Images load natively lazy: this block is far below the first screen. A third slot (text, fiction) can join the grid later.
 const paintingCells = [
   "col-span-2 aspect-[4/3] md:col-span-1 md:row-span-2 md:aspect-auto", // tall interior
@@ -242,15 +238,23 @@ export default function Showcase() {
             {/* Its own list item, so the ROOMVERSE card keeps exactly the covers, headings and articles it had. */}
             {item.collection && (
               <li className={`flex ${wide.li}`}>
-                <Collection data={item.collection} lang={lang} />
+                <details className="w-full border-y border-line">
+                  <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
+                    {lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳"}
+                  </summary>
+                  <Collection data={item.collection} lang={lang} />
+                </details>
               </li>
             )}
             </Fragment>
             );
           })}
-          {/* Phones: the works after ROOMVERSE form one sideways row (the next card peeks in). From sm up both wrappers are display:contents, so the cards are grid items as before. */}
-          <li className="max-sm:block max-sm:min-w-0 sm:contents">
-            <ol className="sm:contents max-sm:relative max-sm:scroll-px-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+          <li className="min-w-0 sm:col-span-2 xl:col-span-6">
+            <details>
+              <summary className="cursor-pointer border-b border-line py-5 text-lg font-semibold text-gold">
+                {lang === "en" ? "More interactive works" : "更多互動作品"} · {items.filter(item => !item.rooms).length}
+              </summary>
+              <ol className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-6 max-sm:relative max-sm:scroll-px-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
           {items.map((item, index) => {
             if (item.rooms) return null;
             const wide = wideAt(index, items.length, item);
@@ -292,7 +296,8 @@ export default function Showcase() {
             </li>
             );
           })}
-            </ol>
+              </ol>
+            </details>
           </li>
         </ol>
       </div>

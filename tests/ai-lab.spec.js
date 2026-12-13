@@ -105,7 +105,7 @@ test("switching language keeps your choices and updates the address", async ({ p
 
 test("homepage: the AI Lab entry comes before the Showcase and links to the lab", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
-    await page.goto(`/?lang=${lang}`);
+    await page.goto(`/?lang=${lang}#ai-lab`);
     const entry = page.locator("#ai-lab");
     await entry.scrollIntoViewIfNeeded();
     await expect(entry.getByRole("heading", { level: 2 })).toBeVisible();

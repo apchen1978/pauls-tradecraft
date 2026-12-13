@@ -98,6 +98,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
     // The second list item is now the paintings-and-music block (no article), so the second work is the second article.
     const secondCover = page.locator("#showcase article").nth(1).locator("img");
     await expect(secondCover).toHaveAttribute("src", /^data:image\/gif/);
+    await page.locator("#showcase details").filter({ has: page.locator("article") }).locator("summary").first().click();
     await secondCover.scrollIntoViewIfNeeded();
     await expect(secondCover).toHaveAttribute("src", /showcase-trade-street-cover\.webp/);
     // The source swaps first and the picture arrives a moment later, so wait for it instead of reading it at once.

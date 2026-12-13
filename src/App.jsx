@@ -51,10 +51,15 @@ function revealHash(hash) {
   if (!hash || hash.length < 2) return null;
   const target = document.getElementById(decodeURIComponent(hash.slice(1)));
   if (!target) return null;
+  let expanded = false;
   for (let el = target.parentElement; el; el = el.parentElement) {
-    if (el.tagName === "DETAILS" && !el.open) el.open = true;
+    if (el.tagName === "DETAILS" && !el.open) {
+      el.open = true;
+      expanded = true;
+    }
   }
   if (target.tagName === "DETAILS" && !target.open) target.open = true;
+  if (expanded) requestAnimationFrame(() => scrollToElement(target));
   return target;
 }
 

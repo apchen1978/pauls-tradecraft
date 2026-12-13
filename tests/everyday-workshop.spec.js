@@ -4,7 +4,7 @@ for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
     test(`everyday workshop ${lang} ${width}px: four cards with covers, after the games, nothing scrolls sideways`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/?lang=${lang}`);
+      await page.goto(`/?lang=${lang}#everyday-workshop`);
       const section = page.locator("#everyday-workshop");
       await expect(section).toHaveCount(1);
       // it comes right after the games section

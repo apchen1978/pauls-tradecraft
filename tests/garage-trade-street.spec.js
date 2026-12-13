@@ -34,6 +34,7 @@ for (const width of [390, 1440]) {
       test(`${lang}: the card sits in the Showcase (not the Garage), carries the language, the cover and the teaching-sketch boundary`, async ({ page }) => {
         const c = COPY[lang];
         await page.goto(`/?lang=${lang}#showcase`);
+        await page.locator("#showcase details:has(article) > summary").click();
         const showcase = page.locator("#showcase");
         const heading = showcase.getByRole("heading", { name: c.title });
         await expect(heading).toBeVisible();

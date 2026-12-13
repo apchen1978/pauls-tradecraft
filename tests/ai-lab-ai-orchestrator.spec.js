@@ -90,7 +90,7 @@ for (const { lang, width, height } of samples) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
 
-    await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+    await page.goto(`/?lang=${lang}#ai-lab`, { waitUntil: "networkidle" });
     await expect(page.locator(`#ai-lab a[href="/ai-lab/ai-orchestrator/?lang=${lang}"]`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);

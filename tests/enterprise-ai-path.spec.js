@@ -88,6 +88,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     }
     await noOverflow(page);
     await page.goto(`/?lang=${lang}#showcase`);
+    await page.locator("#showcase details:has(article) > summary").click();
     const card = page.locator('#showcase article').filter({ has: page.locator(`a[href="${PAGE}?lang=${lang}"]`) });
     await expect(card).toHaveCount(1);
     await expect(card.locator("a:not(:has(img))")).toHaveAttribute("href", `${PAGE}?lang=${lang}`);

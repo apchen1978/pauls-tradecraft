@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The three business questions: each names its business value, says its evidence level in plain words,
-// links to the fuller evidence on this site, and the section hands over to "one deal" right below it.
+// links to the fuller evidence on this site, and the section links back to the four featured decisions.
 const CARDS = {
   zh: [["lead", "找客戶", "/cases/overseas-lead-discovery/"], ["decision", "降風險", "/cases/commercial-decision-desk/"], ["margin", "守利潤", "#trade-profit-navigator"]],
   en: [["lead", "Find buyers", "/cases/overseas-lead-discovery/#en"], ["decision", "Reduce risk", "/cases/commercial-decision-desk/#en"], ["margin", "Protect margin", "#trade-profit-navigator"]],
@@ -28,7 +28,7 @@ for (const lang of ["zh", "en"]) {
   test(`${lang} at 1440px: value tags, evidence lines, deeper links, and the hand-over to one deal`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await emulateDesktopPointer(page);
-    await page.goto(`/?lang=${lang}`);
+    await page.goto(`/?lang=${lang}#three-questions`);
     await page.waitForFunction(() => Boolean(window.lenisVersion));
     const section = page.locator("#three-questions");
     const cards = section.locator("ol > li");
@@ -51,7 +51,7 @@ for (const lang of ["zh", "en"]) {
 test("390px zh and en: the margin anchor lands after opening its card", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const lang of ["zh", "en"]) {
-    await page.goto(`/?lang=${lang}`);
+    await page.goto(`/?lang=${lang}#three-questions`);
     const marginDetail = page.locator("#three-questions-margin-detail");
     await marginDetail.locator("xpath=preceding-sibling::button[1]").click();
     await page.locator('#three-questions a[href="#trade-profit-navigator"]').click();
@@ -64,7 +64,7 @@ test("390px zh and en: the margin anchor lands after opening its card", async ({
 
 test("390px: the value tag shows before opening; the evidence and deeper link sit in the opened card", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?lang=zh");
+  await page.goto("/?lang=zh#three-questions");
   const detail = page.locator("#three-questions-lead-detail");
   await expect(page.locator("#three-questions ol > li").first()).toContainText("找客戶");
   await expect(detail).toBeHidden();

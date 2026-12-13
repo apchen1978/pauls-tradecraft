@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 for (const lang of ["zh", "en"]) {
   test(`capabilities detail ${lang}: folded on a phone, one tap opens it, nothing overflows`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+    await page.goto(`/?lang=${lang}#capabilities`, { waitUntil: "networkidle" });
     const detail = page.locator("#capabilities details").first();
     await detail.scrollIntoViewIfNeeded();
     await expect(detail).not.toHaveAttribute("open", "");
@@ -25,7 +25,7 @@ for (const lang of ["zh", "en"]) {
 
   test(`capabilities detail ${lang}: open by default on a desktop screen`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+    await page.goto(`/?lang=${lang}#capabilities`, { waitUntil: "networkidle" });
     await expect(page.locator("#capabilities details").first()).toHaveAttribute("open", "");
   });
 }

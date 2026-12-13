@@ -5,15 +5,21 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [1440
   test(`${lang} ${width}: paintings and music collection sits under the rooms`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/?lang=${lang}#showcase`);
+    await page.locator("#showcase details:has(article) > summary").click();
     const rooms = page.locator("#showcase article").first();
     const collection = page.locator("#showcase-collection");
     await expect(collection).toBeAttached();
+    await expect(collection).toBeHidden();
+    // Once expanded, mediaFailsafe may promote visible images to eager loading.
+    for (const attr of await collection.locator("img").evaluateAll((list) => list.map((i) => i.getAttribute("loading")))) expect(attr).toBe("lazy");
+    await page.locator("#showcase details:has(#showcase-collection) > summary").click();
+    await expect(collection).toBeVisible();
     // Directly after the ROOMVERSE card, before the next work.
     const order = await page.evaluate(() => {
       const a = document.querySelector("#showcase article").getBoundingClientRect().bottom;
       const c = document.querySelector("#showcase-collection").getBoundingClientRect();
       const next = document.querySelectorAll("#showcase article")[1].getBoundingClientRect().top;
-      return { gap: c.top - a, nextAfter: next >= c.bottom };
+      return { gap: document.querySelector("#showcase-collection").closest("details").getBoundingClientRect().top - a, nextAfter: next >= c.bottom };
     });
     expect(order.gap).toBeGreaterThan(0);
     expect(order.gap).toBeLessThan(60);
@@ -28,8 +34,6 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [1440
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進畫廊" : "Enter the Gallery" })).toHaveAttribute("href", `/gallery/?lang=${lang}`);
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進 Music Lounge" : "Enter the Music Lounge" })).toHaveAttribute("href", `/music-lounge/?lang=${lang}`);
 
-    // Far below the first screen: every picture is natively lazy until the visitor gets close.
-    for (const attr of await collection.locator("img").evaluateAll((list) => list.map((i) => i.getAttribute("loading")))) expect(attr).toBe("lazy");
     await collection.scrollIntoViewIfNeeded();
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
     await collection.scrollIntoViewIfNeeded();

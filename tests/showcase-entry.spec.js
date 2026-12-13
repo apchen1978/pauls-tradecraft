@@ -15,6 +15,7 @@ for (const width of [390, 768, 1440]) {
     test(`${lang} ${width}: choose a work directly or follow the suggested start`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.goto(`/?lang=${lang}#showcase`);
+      await page.locator("#showcase details:has(article) > summary").click();
       const section = page.locator("#showcase");
       await expect(section.getByRole("heading", { level: 2 })).toHaveText(lang === "zh" ? loose("沉浸典藏", { exact: true }) : "Immersive Collection");
       await expect(section.locator("article")).toHaveCount(destinations.length);

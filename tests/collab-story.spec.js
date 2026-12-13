@@ -39,7 +39,7 @@ for (const width of [390, 1440]) {
 }
 
 test("home: the collaboration strip links to the story in the page language", async ({ page }) => {
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en#human-ai-model");
   const link = page.locator("#human-ai-model").getByRole("link", { name: "See how human & AI split work" });
   await expect(link).toHaveAttribute("href", /\/prototype\/collab-story\/\?from=home&lang=en/);
 });

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 for (const width of [390, 1440]) {
   test(`the Garage keeps its hand-drawn sticker-wall look at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-    await page.goto("/?lang=zh");
+    await page.goto("/?lang=zh#garage");
     const garage = page.locator("#garage");
     await garage.scrollIntoViewIfNeeded();
     const look = await garage.evaluate((section) => {
@@ -36,7 +36,7 @@ for (const width of [390, 1440]) {
 
 test("every Garage card, including the ones under the toggle, has its own hand-marker stroke (no two rows stamped alike)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en#garage");
   await page.evaluate(() => { document.getElementById("garage-more").open = true; });
   const info = await page.evaluate(() => {
     const cards = [...document.querySelectorAll("#garage article")];

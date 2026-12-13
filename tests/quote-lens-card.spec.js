@@ -54,7 +54,7 @@ for (const width of [390, 1440]) {
 
     for (const lang of ["zh", "en"]) {
       test(`${lang}: the flagship "also explore" row links to the card, and the card leads the experiments`, async ({ page }) => {
-        await page.goto(`/?lang=${lang}`);
+        await page.goto(`/?lang=${lang}#works`);
         const nav = page.locator("#works-also-explore-nav");
         await expect(nav.locator('a[href="#quote-lens"]')).toHaveCount(1);
         // the two existing links are still there
@@ -72,7 +72,7 @@ for (const width of [390, 1440]) {
 
     for (const lang of ["zh", "en"]) {
       test(`${lang}: the Trade Profit Navigator card carries a visible link to the Quote Lens demo`, async ({ page }) => {
-        await page.goto(`/?lang=${lang}`);
+        await page.goto(`/?lang=${lang}#works`);
         const link = page.locator('#trade-profit-navigator a[href^="https://apchen1978.github.io/quote-lens-demo/"]');
         await expect(link).toHaveCount(1);
         await link.scrollIntoViewIfNeeded();
@@ -90,7 +90,7 @@ for (const width of [390, 1440]) {
 
     for (const lang of ["zh", "en"]) {
       test(`${lang}: each "also explore" link carries a one-line question, and the links still work`, async ({ page }) => {
-        await page.goto(`/?lang=${lang}`);
+        await page.goto(`/?lang=${lang}#works`);
         const nav = page.locator("#works-also-explore-nav");
         const expected = lang === "zh"
           ? ["這個商機，值得先投入資源嗎？", "利潤還撐得住嗎？", "現金墊得起嗎？"]
@@ -105,7 +105,7 @@ for (const width of [390, 1440]) {
     }
 
     test("the card does not displace the existing experiments", async ({ page }) => {
-      await page.goto("/?lang=zh");
+      await page.goto("/?lang=zh#works");
       for (const id of ["mg-desktop-pet", "game", "simulations", "expense", "architecture-decision", "quote-lens"]) {
         await expect(page.locator(`#${id}`)).toHaveCount(1);
       }

@@ -39,7 +39,7 @@ for (const width of [390, 1440]) {
 }
 
 test("home: the AI Lab section links to the 35-second AI learning story in the page language", async ({ page }) => {
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en#ai-lab");
   const link = page.locator("#ai-lab").getByRole("link", { name: "See how a team starts with AI" });
   await expect(link).toHaveAttribute("href", /\/prototype\/ai-learning-story\/\?from=home&lang=en/);
 });

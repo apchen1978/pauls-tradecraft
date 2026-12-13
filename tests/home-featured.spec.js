@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`home ${lang} ${width} keeps the same four demos and reveals destinations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.goto("/?lang=" + lang);
+      const selected = page.locator("#selected-works ol > li");
+      await expect(selected).toHaveCount(4);
+      const hero = page.locator('[data-testid="hero-works"] li');
+      const clean = s => s.replace(/[\s\u200b]/g, "");
+      const demos = ["overseas-lead-discovery-demo", "commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard"];
+      for (const [i, slug] of demos.entries()) {
+        const row = selected.nth(i);
+        const title = clean(await row.locator("h3").innerText()).slice(2);
+        expect(clean(await hero.nth(i).innerText())).toContain(title);
+        const link = row.getByRole("link");
+        await expect(link).toBeVisible();
+        const url = new URL(await link.getAttribute("href"), page.url());
+        expect(url.pathname).toContain("/" + slug + "/");
+        expect(url.searchParams.get("lang") || "zh").toBe(lang);
+      }
+      await expect(page.locator("details[data-collection][open]")).toHaveCount(0);
+      expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(10000);
+      await selected.first().locator("summary").click();
+      await expect(selected.first().locator("details p")).toBeVisible();
+      await page.locator('#top a[href="#works"]:visible').click();
+      await expect(page.locator("#works")).toBeInViewport();
+      await page.locator('#top a[href="#gaming-world"]:visible').click();
+      await expect(page.locator("#gaming-world")).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+}
