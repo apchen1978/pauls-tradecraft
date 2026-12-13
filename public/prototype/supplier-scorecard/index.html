@@ -21,6 +21,14 @@
 </head>
 <body>
   <a class="skip" href="#main" data-copy="skip">跳至內容</a>
+  <nav class="portfolio-nav" id="portfolio-nav" aria-label="作品集導覽">
+    <a id="story-home" href="/?lang=zh#three-questions" data-copy="storyHome">← 回作品集</a>
+    <span class="pos" data-copy="storyPos">挑廠評估 · 這筆單交給哪家工廠？</span>
+    <span class="links">
+      <a id="story-prev" href="https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001" data-copy="storyPrev">← 上一個：毛利真的撐得住嗎？</a>
+      <a id="story-next" href="/?lang=zh#contact" data-copy="storyNext">下一步：帶一筆交易來談 →</a>
+    </span>
+  </nav>
   <header class="masthead">
     <a class="brand" id="portfolio" href="/?lang=zh">PAUL'S TRADECRAFT</a>
     <div class="language" role="group" aria-label="Language">
@@ -58,7 +66,7 @@
     </section>
 
     <section class="step evidence-step" id="evidence" aria-labelledby="evidence-title">
-      <header class="section-head"><span class="step-number">02</span><div><p class="eyebrow" data-copy="step2Label">資格與證據</p><h2 id="evidence-title" data-copy="step2Title">先確認能不能比</h2><p data-copy="evidenceHint">點資料標籤，可查看這筆範例證據。</p></div></header>
+      <header class="section-head"><span class="step-number">02</span><div><p class="eyebrow" data-copy="step2Label">資格與證據</p><h2 id="evidence-title" data-copy="step2Title">先確認能不能比</h2><p data-copy="evidenceHint">點資料標籤，可查看這筆範例證據。</p><p class="evidence-subnote" id="brand-scoring-note"></p><p class="judgment-teaser" id="judgment-teaser"></p></div></header>
       <div id="evidence-cards" class="supplier-grid"></div>
     </section>
 
@@ -76,6 +84,10 @@
       <div class="decision-columns"><section><h3 data-copy="reevaluateTitle">哪些證據到手後重評</h3><ul id="reevaluate-list"><li>目前情境沒有會改變第一名的待補證據。</li></ul></section><section><h3 data-copy="checksTitle">下單前要查</h3><ul id="checks-list"></ul></section></div>
       <section class="levers"><h3 data-copy="leversTitle">三個議價點</h3><div id="levers-list" class="lever-grid"><div><h4>A · 大廠</h4><ul><li>與大廠談最小訂量與試單安排。</li><li>與大廠談付款條件。</li><li>與大廠確認模具歸屬。</li></ul></div></div></section>
       <section class="confirm-panel"><div><span class="eyebrow" data-copy="humanGate">人決定</span><p data-copy="humanCopy">AI 只整理與提醒；最後由人確認排序。</p></div><button class="primary" type="button" id="human-confirm" data-copy="confirmButton">我決定採用這個排序</button><p id="confirm-status" role="status" hidden></p></section>
+      <details class="custom-compare" id="custom-compare">
+        <summary id="custom-compare-summary" data-copy="customCompareSummary">帶入你手上的 2–3 家工廠實測看看（本機試算，不取代上方範例）</summary>
+        <div class="custom-compare-body" id="custom-compare-body"></div>
+      </details>
     </section>
 
     <aside id="paul-judgment" class="paul-judgment" aria-labelledby="paul-judgment-title" hidden><p id="paul-judgment-label" class="eyebrow"></p><h2 id="paul-judgment-title"></h2><ol id="paul-judgment-statements"></ol></aside>
