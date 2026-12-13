@@ -2,6 +2,7 @@ import { Component, useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { LangProvider, useLang } from "./i18n.jsx";
 import { scrollToElement, useCalmScroll } from "./calmScroll.js";
+import { useReveal } from "./reveal.js";
 import { useMediaFailsafe } from "./mediaFailsafe.js";
 import ZhPhrase from "./zhPhrase.js";
 import Nav from "./components/Nav.jsx";
@@ -78,7 +79,10 @@ function useHashReveal(belowReady) {
     // before looking for the target.
     const initial = belowReady ? revealHash(window.location.hash) : null;
     if (initial) {
-      const align = () => scrollToElement(initial);
+      // Re-align only while the visitor is still on that anchor: if they have jumped elsewhere in the
+      // meantime, the late align must not pull them back (it used to interrupt the next jump).
+      const initialHash = window.location.hash;
+      const align = () => { if (window.location.hash === initialHash) scrollToElement(initial); };
       requestAnimationFrame(align);
       if (document.readyState !== "complete") window.addEventListener("load", align, { once: true });
       document.fonts?.ready.then(align);
@@ -96,6 +100,7 @@ export default function App() {
   const onBelowReady = useCallback(() => setBelowReady(true), []);
   useHashReveal(belowReady);
   useCalmScroll();
+  useReveal();
   useMediaFailsafe();
   return (
     <LangProvider>

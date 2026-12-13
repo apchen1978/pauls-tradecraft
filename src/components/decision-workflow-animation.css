@@ -693,10 +693,10 @@
   }
 }
 
-/* Phones (below md): only the title and the intro show until the visitor opens the rest. */
+/* Phones (below md): the stage rail and its animation always show (Paul 2026-12-14: animations are not
+   hidden); only the longer note and the closing line wait until the visitor opens the rest. */
 @media (max-width: 767px) {
   .decision-flow[data-folded="true"] .decision-flow__note-row,
-  .decision-flow[data-folded="true"] .decision-flow__stages,
   .decision-flow[data-folded="true"] .decision-flow__close {
     display: none;
   }
