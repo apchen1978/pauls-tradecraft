@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 246256, meshes: 409 }),
+  scene: Object.freeze({ vertices: 248448, meshes: 413 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 130, phone: 99 }),
+  openingDrawCalls: Object.freeze({ desktop: 136, phone: 105 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 124, family: 126, tech: 125, chic: 126, slow: 131, golden: 126, tv: 130 }),
-    phone: Object.freeze({ rain: 93, family: 95, tech: 94, chic: 95, slow: 100, golden: 95, tv: 99 }),
+    desktop: Object.freeze({ rain: 130, family: 130, tech: 135, chic: 130, slow: 135, golden: 132, tv: 138 }),
+    phone: Object.freeze({ rain: 99, family: 100, tech: 100, chic: 97, slow: 104, golden: 101, tv: 105 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -65,6 +65,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-11-24", change: "re-measure the settled latest-main Room 01 baseline before recording the mug refinement: the live room is 246,256 vertices / 406 meshes, 164 vertices and 2 meshes above the prior ledger entry", vertices: 246256, meshes: 406, desktopCalls: 116, phoneCalls: 89 },
     { date: "2026-11-24", change: "coffee-table mug refinement (Codex): a fine crema edge is shader-only; add a drifting 22-point steam wisp matching the red side-table mug; geometry metrics unchanged, opening draw calls +1 on desktop and phone", vertices: 246256, meshes: 406, desktopCalls: 117, phoneCalls: 90 },
     { date: "2026-12-07", change: "restore the two original vitamin jars on the TV console: +3 meshes and 10,156 geometry vertices in the early scene; settled measurement returned 235,786 vertices / 409 meshes, 130 desktop and 99 phone opening draw calls. Keep the larger prior vertex baseline as a conservative cap; record the measured calls and mesh count.", vertices: 235786, meshes: 409, desktopCalls: 130, phoneCalls: 99 },
+    { date: "2026-12-14", change: "window sill corner (GrokBot, Paul: find where Room 01 can be more refined): main re-measured first at 236,686 vertices / 409 meshes / 130 desktop / 99 phone. A slim oak sill under the window between the curtains, with a Taipei postcard leaning on the frame, a terracotta succulent, a round ceramic cat and a tea light in amber glass (lit in rain, golden hour, light-tech and series night). Sill, pot, cat and wax share one vertex-coloured mesh; the postcard, the glass and the flame are one mesh each, plus one halo sprite: +4 meshes, +11,762 vertices, opening draw calls +6 desktop and +6 phone", vertices: 248448, meshes: 413, desktopCalls: 136, phoneCalls: 105 },
   ]),
 });
 
