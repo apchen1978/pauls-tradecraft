@@ -145,11 +145,11 @@ export function renderOnePagerHtml(data, locale = "zh") {
 <head>
 <meta charset="utf-8">
 <style>
-  /* Editorial Photo-Story Monograph aligned with /editorial-pitch/:
-     1) Dark Obsidian Cinematic Hero (#0b0d0c + architectural showroom light)
-     2) Asymmetric Editorial Two-Column Spread (57% Warm Ivory #f8f5ed | 43% Warm Stone #ebe4d5 full-bleed rail)
-     3) Full-Width Gallery Showcase (Serif display anchor + 2x3 elevated ivory cards)
-     4) Dark Obsidian Closing Invitation & Footer Bookend */
+  /* Swiss Architectural Luxury Monograph:
+     1) Deep Cool Obsidian-Slate Cinematic Hero (#090B0E + bespoke architectural light/shadow)
+     2) Asymmetric Editorial Two-Column Spread (55% Crisp Pure White #FFFFFF | 45% Cool Slate #EEF0F2 full-bleed rail)
+     3) Full-Width Gallery Showcase (Cool mist #F6F7F9 + pure white #FFFFFF architectural cards)
+     4) Deep Obsidian Closing Invitation & Footer Bookend — ZERO warm pink/beige/taupe cast */
   @page { size: A4; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -157,8 +157,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
     height: 297mm;
     overflow: hidden;
     font-family: ${sansStack};
-    background: #f8f5ed;
-    color: #171a18;
+    background: #ffffff;
+    color: #12161a;
     display: flex;
     flex-direction: column;
     -webkit-font-smoothing: antialiased;
@@ -169,12 +169,12 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .mono { font-family: ${monoStack}; }
   a { color: inherit; text-decoration: none; }
 
-  /* ===== MOVEMENT 1: DARK OBSIDIAN CINEMATIC HERO ===== */
+  /* ===== MOVEMENT 1: DEEP COOL OBSIDIAN CINEMATIC HERO ===== */
   .hero {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 82% 28%, #1a1e1c 0%, #0b0d0c 72%);
-    color: #f5f1e8;
+    background: radial-gradient(circle at 82% 28%, #161b20 0%, #090b0e 72%);
+    color: #f4f6f8;
     padding: 9.4mm 14.5mm 6mm;
     flex-shrink: 0;
   }
@@ -184,15 +184,15 @@ export function renderOnePagerHtml(data, locale = "zh") {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 82% 52%;
-    opacity: 0.92;
+    object-position: 84% 50%;
+    opacity: 0.94;
   }
   .hero-scrim {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(96deg, rgba(10, 12, 11, 0.96) 0%, rgba(11, 13, 12, 0.89) 46%, rgba(12, 15, 14, 0.36) 74%, rgba(10, 12, 11, 0.14) 100%),
-      linear-gradient(180deg, rgba(10, 12, 11, 0.12) 0%, rgba(10, 12, 11, 0.04) 54%, rgba(10, 12, 11, 0.86) 100%);
+      linear-gradient(96deg, rgba(9, 11, 14, 0.97) 0%, rgba(10, 13, 16, 0.90) 47%, rgba(12, 16, 20, 0.34) 74%, rgba(9, 11, 14, 0.14) 100%),
+      linear-gradient(180deg, rgba(9, 11, 14, 0.14) 0%, rgba(9, 11, 14, 0.04) 54%, rgba(9, 11, 14, 0.88) 100%);
   }
   .hero-inner {
     position: relative;
@@ -205,7 +205,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: 7.4pt;
     font-weight: 700;
     letter-spacing: 1.7pt;
-    color: #d6b265;
+    color: #d4ba7a;
     text-transform: uppercase;
   }
   .kicker::before {
@@ -213,7 +213,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     display: inline-block;
     width: 6.5mm;
     height: 0.35mm;
-    background: #b9934c;
+    background: #b59a58;
   }
   .hero h1 {
     margin-top: 3mm;
@@ -222,18 +222,18 @@ export function renderOnePagerHtml(data, locale = "zh") {
     line-height: ${isCJK ? "1.24" : "1.18"};
     font-weight: 600;
     letter-spacing: ${isCJK ? "0.2pt" : "-0.25pt"};
-    color: #f7f3eb;
+    color: #f7f8fa;
   }
   .hero-rule {
     width: 13mm;
     height: 0.45mm;
-    background: #b9934c;
+    background: #b59a58;
     margin: 2.6mm 0 2.2mm;
   }
   .positioning {
     font-size: 8.8pt;
     font-weight: 600;
-    color: #d6b265;
+    color: #d4ba7a;
     letter-spacing: ${isCJK ? "1.2pt" : "0.9pt"};
   }
   .sub {
@@ -241,14 +241,14 @@ export function renderOnePagerHtml(data, locale = "zh") {
     max-width: 138mm;
     font-size: ${isCJK ? "8.4pt" : "8.15pt"};
     line-height: ${isCJK ? "1.5" : "1.43"};
-    color: rgba(244, 240, 232, 0.86);
+    color: rgba(235, 240, 245, 0.84);
   }
   .stats {
     position: relative;
     z-index: 2;
     margin-top: 3.8mm;
     padding-top: 2.8mm;
-    border-top: 0.3mm solid rgba(214, 178, 101, 0.36);
+    border-top: 0.3mm solid rgba(212, 186, 122, 0.36);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 5mm;
@@ -256,7 +256,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .stat {
     position: relative;
     padding-left: 3.6mm;
-    border-left: 0.3mm solid rgba(244, 240, 232, 0.24);
+    border-left: 0.3mm solid rgba(235, 240, 245, 0.22);
   }
   .stat:first-child {
     padding-left: 0;
@@ -267,7 +267,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: 16.5pt;
     font-weight: 500;
     line-height: 1.05;
-    color: #e6c67c;
+    color: #e4cb8e;
     letter-spacing: 0.2pt;
   }
   .stat span {
@@ -275,26 +275,26 @@ export function renderOnePagerHtml(data, locale = "zh") {
     margin-top: 1.1mm;
     font-size: 7.3pt;
     line-height: 1.32;
-    color: rgba(244, 240, 232, 0.82);
+    color: rgba(235, 240, 245, 0.78);
   }
 
-  /* ===== MOVEMENT 2: ARCHITECTURAL EDITORIAL CANVAS ===== */
+  /* ===== MOVEMENT 2: CRISP COOL ARCHITECTURAL CANVAS ===== */
   .editorial {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    background: #f8f5ed;
+    background: #ffffff;
   }
 
-  /* Upper Asymmetric Magazine Spread: 55% Narrative Ivory | 45% Warm Stone Dossier Rail */
+  /* Upper Asymmetric Magazine Spread: 55% Crisp Pure White | 45% Cool Architectural Slate Rail */
   .spread {
     display: grid;
     grid-template-columns: 1.23fr 1fr;
-    border-bottom: 0.32mm solid rgba(23, 26, 24, 0.12);
+    border-bottom: 0.32mm solid #dce1e6;
     flex: 1 1 auto;
   }
   .col-main {
-    background: linear-gradient(180deg, #faf7f0 0%, #f5f0e5 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
     padding: 6.2mm 7.6mm 5.6mm 14.5mm;
     display: flex;
     flex-direction: column;
@@ -302,8 +302,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 4mm;
   }
   .col-rail {
-    background: linear-gradient(180deg, #efe8da 0%, #e7dfd0 100%);
-    border-left: 0.32mm solid rgba(23, 26, 24, 0.11);
+    background: linear-gradient(180deg, #f0f2f5 0%, #e9edf1 100%);
+    border-left: 0.32mm solid #d8dee4;
     padding: 6.2mm 14.5mm 5.6mm 6.8mm;
     display: flex;
     flex-direction: column;
@@ -322,7 +322,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     display: inline-block;
     width: 4.2mm;
     height: 0.38mm;
-    background: #b9934c;
+    background: #a08648;
     flex-shrink: 0;
   }
   .sec-head h2 {
@@ -330,7 +330,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-weight: 700;
     letter-spacing: 1.25pt;
     text-transform: uppercase;
-    color: #8c6b2d;
+    color: #7d6630;
   }
   .col-rail .sec-head h2 {
     font-size: ${isCJK ? "6.6pt" : "7.1pt"};
@@ -350,10 +350,10 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 2.2mm;
     align-items: baseline;
     padding: 2.4mm 0;
-    border-top: 0.28mm solid rgba(23, 26, 24, 0.12);
+    border-top: 0.28mm solid #e2e6ea;
   }
   .svc-row:first-child {
-    border-top: 0.45mm solid #b9934c;
+    border-top: 0.45mm solid #12161a;
     padding-top: 2.6mm;
   }
   .svc-row:last-child {
@@ -363,46 +363,46 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: 7.2pt;
     font-weight: 700;
     letter-spacing: 0.8pt;
-    color: #8c6b2d;
+    color: #856d36;
   }
   .svc-head {
     display: block;
     font-size: ${isCJK ? "9.5pt" : "9.1pt"};
     font-weight: 700;
     line-height: 1.25;
-    color: #171a18;
+    color: #12161a;
   }
   .svc-body {
     margin-top: 0.9mm;
     font-size: ${isCJK ? "7.95pt" : "7.65pt"};
     line-height: ${isCJK ? "1.5" : "1.4"};
-    color: rgba(23, 26, 24, 0.78);
+    color: #404850;
   }
 
-  /* Left Column Bottom: How I Work editorial manifesto (clean Slide-02 gold vertical rule) */
+  /* Left Column Bottom: How I Work editorial manifesto (clean architectural gold rule) */
   .leverage {
     padding: 0.6mm 0 0.6mm 3.8mm;
-    border-left: 0.55mm solid #b9934c;
+    border-left: 0.55mm solid #a08648;
   }
   .eyebrow {
     font-size: ${isCJK ? "7pt" : "6.7pt"};
     font-weight: 700;
     letter-spacing: ${isCJK ? "1.1pt" : "0.95pt"};
     text-transform: uppercase;
-    color: #8c6b2d;
+    color: #7d6630;
   }
   .eyebrow-link {
-    border-bottom: 0.3mm solid rgba(140, 107, 45, 0.48);
+    border-bottom: 0.3mm solid rgba(125, 102, 48, 0.48);
     padding-bottom: 0.15mm;
   }
   .leverage-body {
     margin-top: 1.2mm;
     font-size: ${isCJK ? "7.95pt" : "7.6pt"};
     line-height: ${isCJK ? "1.52" : "1.42"};
-    color: rgba(23, 26, 24, 0.82);
+    color: #2c333a;
   }
 
-  /* Right Warm-Stone Rail: Deliverables stacked cleanly (no 3-col repetition!) */
+  /* Right Cool-Slate Rail: Deliverables stacked cleanly */
   .deliverables {
     display: flex;
     flex-direction: column;
@@ -413,10 +413,10 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 1.8mm;
     align-items: baseline;
     padding: 2mm 0;
-    border-top: 0.26mm solid rgba(23, 26, 24, 0.11);
+    border-top: 0.26mm solid #d5dbe1;
   }
   .deliverable:first-child {
-    border-top: 0.45mm solid #b9934c;
+    border-top: 0.45mm solid #12161a;
     padding-top: 2.2mm;
   }
   .deliverable:last-child {
@@ -426,62 +426,62 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: 6.8pt;
     font-weight: 700;
     letter-spacing: 0.8pt;
-    color: #8c6b2d;
+    color: #856d36;
   }
   .deliverable h3 {
     font-size: ${isCJK ? "8.7pt" : "8.4pt"};
     font-weight: 700;
     line-height: 1.25;
-    color: #171a18;
+    color: #12161a;
   }
   .deliverable p {
     margin-top: 0.65mm;
     font-size: ${isCJK ? "7.5pt" : "7.25pt"};
     line-height: ${isCJK ? "1.45" : "1.37"};
-    color: rgba(23, 26, 24, 0.74);
+    color: #464f58;
   }
 
-  /* Right Rail Bottom: Digital Garage seamlessly integrated in unified stone/gold palette */
+  /* Right Rail Bottom: Digital Garage in cool slate / charcoal / brass */
   .garage {
     padding-top: 3mm;
-    border-top: 0.4mm solid rgba(185, 147, 76, 0.55);
+    border-top: 0.4mm solid #c5cdd5;
   }
   .garage h3 {
     margin-top: 1.2mm;
     font-size: ${isCJK ? "10.2pt" : "9.8pt"};
     font-weight: 600;
     line-height: 1.28;
-    color: #171a18;
+    color: #12161a;
   }
   .garage-body {
     margin-top: 1.1mm;
     font-size: ${isCJK ? "7.6pt" : "7.35pt"};
     line-height: ${isCJK ? "1.48" : "1.4"};
-    color: rgba(23, 26, 24, 0.76);
+    color: #424b54;
   }
 
   /* Optional featured highlight */
   .featured {
     padding: 2.6mm 3.4mm;
-    border-left: 0.65mm solid #b9934c;
-    background: rgba(185, 147, 76, 0.1);
+    border-left: 0.65mm solid #a08648;
+    background: #f4f6f8;
   }
   .featured h3 {
     margin-top: 0.8mm;
     font-size: 9.8pt;
     font-weight: 600;
-    color: #171a18;
+    color: #12161a;
   }
   .featured-body {
     margin-top: 0.8mm;
     font-size: 7.8pt;
     line-height: 1.44;
-    color: rgba(23, 26, 24, 0.78);
+    color: #404850;
   }
 
-  /* ===== LOWER GALLERY BAND: FULL-WIDTH WORKS SHOWCASE ===== */
+  /* ===== LOWER GALLERY BAND: COOL MIST + PURE WHITE ARCHITECTURAL CARDS ===== */
   .works-band {
-    background: #f8f5ed;
+    background: #f6f7f9;
     padding: 5.4mm 14.5mm 5.8mm;
     flex-shrink: 0;
   }
@@ -499,7 +499,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: ${isCJK ? "12.4pt" : "11.6pt"};
     font-weight: 600;
     line-height: 1.2;
-    color: #171a18;
+    color: #12161a;
     flex-shrink: 0;
   }
   .works-heading::before {
@@ -507,16 +507,16 @@ export function renderOnePagerHtml(data, locale = "zh") {
     display: inline-block;
     width: 5mm;
     height: 0.45mm;
-    background: #b9934c;
+    background: #a08648;
   }
   .works-heading-link {
-    border-bottom: 0.3mm solid rgba(185, 147, 76, 0.52);
+    border-bottom: 0.3mm solid rgba(160, 134, 72, 0.5);
     padding-bottom: 0.25mm;
   }
   .works-lead {
     font-size: ${isCJK ? "7.55pt" : "7.25pt"};
     line-height: 1.35;
-    color: rgba(23, 26, 24, 0.62);
+    color: #5b646e;
     text-align: right;
   }
   .works {
@@ -526,13 +526,13 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 2.4mm 4.2mm;
   }
   .work-card {
-    background: #fdfbf7;
-    border: 0.25mm solid rgba(23, 26, 24, 0.09);
-    border-top: 0.5mm solid #b9934c;
+    background: #ffffff;
+    border: 0.25mm solid #dde2e7;
+    border-top: 0.5mm solid #a08648;
     padding: 2mm 2.7mm 2.1mm;
   }
   .work-studio {
-    border-top-color: rgba(23, 26, 24, 0.34);
+    border-top-color: #2b333b;
   }
   .work-head {
     display: flex;
@@ -543,11 +543,11 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-size: 6.7pt;
     font-weight: 700;
     letter-spacing: 0.8pt;
-    color: #8c6b2d;
+    color: #856d36;
     flex-shrink: 0;
   }
   .work-studio .work-num {
-    color: rgba(23, 26, 24, 0.56);
+    color: #525b64;
   }
   .work-title {
     flex: 1 1 auto;
@@ -557,22 +557,22 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 2mm;
     font-size: ${isCJK ? "8.8pt" : "8.45pt"};
     font-weight: 700;
-    color: #171a18;
+    color: #12161a;
   }
   .work-title .arrow {
     font-size: 7.4pt;
-    color: #8c6b2d;
+    color: #856d36;
     flex-shrink: 0;
   }
   .work-body {
     margin-top: 0.85mm;
     font-size: ${isCJK ? "7.25pt" : "7.15pt"};
     line-height: ${isCJK ? "1.42" : "1.33"};
-    color: rgba(23, 26, 24, 0.76);
+    color: #444d56;
   }
   .works-secondary-label {
     font-size: 7pt;
-    color: rgba(23, 26, 24, 0.56);
+    color: #5b646e;
     letter-spacing: 1pt;
     text-transform: uppercase;
     margin-top: 2.2mm;
@@ -586,17 +586,17 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .works-secondary li {
     font-size: 7pt;
-    color: rgba(23, 26, 24, 0.62);
+    color: #5b646e;
     line-height: 1.4;
   }
 
-  /* ===== MOVEMENT 3: DARK OBSIDIAN CLOSING BOOKEND & FOOTER ===== */
+  /* ===== MOVEMENT 3: DEEP OBSIDIAN CLOSING BOOKEND & FOOTER ===== */
   .closing {
     flex-shrink: 0;
-    background: linear-gradient(155deg, #131615 0%, #0b0d0c 100%);
-    color: #f4f0e8;
+    background: linear-gradient(155deg, #111519 0%, #090b0e 100%);
+    color: #f4f6f8;
     padding: 4.8mm 14.5mm 5.2mm;
-    border-top: 0.5mm solid #b9934c;
+    border-top: 0.5mm solid #b59a58;
   }
   .closing-kicker {
     display: inline-flex;
@@ -606,50 +606,50 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-weight: 700;
     letter-spacing: 1.5pt;
     text-transform: uppercase;
-    color: #d6b265;
+    color: #d4ba7a;
   }
   .closing-kicker::before {
     content: "";
     display: inline-block;
     width: 4.5mm;
     height: 0.35mm;
-    background: #b9934c;
+    background: #b59a58;
   }
   .process {
     margin-top: 1.6mm;
     font-size: ${isCJK ? "9.6pt" : "9.2pt"};
     line-height: ${isCJK ? "1.42" : "1.36"};
     font-weight: 500;
-    color: #f6f2ea;
+    color: #f7f8fa;
   }
   .footer {
     margin-top: 3mm;
     padding-top: 2.2mm;
-    border-top: 0.28mm solid rgba(244, 240, 232, 0.16);
+    border-top: 0.28mm solid rgba(235, 240, 245, 0.16);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 6mm;
     font-size: 7.4pt;
-    color: rgba(244, 240, 232, 0.68);
+    color: rgba(235, 240, 245, 0.68);
   }
   .footer-row {
     display: flex;
     align-items: baseline;
     gap: 4mm;
     letter-spacing: 0.6pt;
-    color: #d6b265;
+    color: #d4ba7a;
     font-weight: 600;
     flex-shrink: 0;
   }
   .footer-site {
-    border-bottom: 0.3mm solid rgba(214, 178, 101, 0.55);
+    border-bottom: 0.3mm solid rgba(212, 186, 122, 0.55);
     padding-bottom: 0.2mm;
   }
   .disclaimer {
     font-size: 7.2pt;
     line-height: 1.35;
-    color: rgba(244, 240, 232, 0.54);
+    color: rgba(235, 240, 245, 0.52);
   }
 
   /* Fine-tuned EN proportions so both locales fit comfortably on 1 A4 page across Windows & Ubuntu */
