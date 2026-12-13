@@ -45,10 +45,10 @@ const v2Copy = {
 };
 const locales = {
   zh: {
-    skip:"跳至內容",projectName:"供應商評級台 · Supplier Scorecard",sample:"示範情境 · 合成資料 · 成效未驗證",headline:"這筆單交給哪家工廠？",lead:"價格只是起點：先過資格、看證據，才決定誰能當主力。",contrastEyebrow:"先看差別",contrastTitle:"便宜，能直接當主力嗎？",naiveLabel:"只看價格與分數",naiveWinner:"新廠 · 只看分數排第一",naiveReason:"報價最低，待核實資料暫以中間值代入。",formalLabel:"先判資格、看證據",formalWinner:"C · 待補證據",formalReason:"認證與交付證據未齊；暫不能列為主廠。",defaultScenario:"目前情境：穩定補貨型（預設）",currentScenario:"目前情境：",defaultSuffix:"（預設）",supplierContact:"想用你自己的供應商資料試試？",defaultTitle:"目前建議",primaryLabel:"主力",backupLabel:"備援",conditionalLabel:"有條件",step1Label:"買方情境",step1Title:"這次最在乎什麼？",weightsSummary:"自己調權重",weightsHint:"調整比重後會自動正規化；各面向總和仍相同。",step2Label:"資格與證據",step2Title:"先確認能不能比",evidenceHint:"點資料標籤，可查看這筆範例證據。",step3Label:"互動核心",step3Title:"排名為什麼會翻盤？",flipHint:"區間越寬，待核實資料越多。試著核實一項證據，看看第一名如何改變。",rangeTitle:"分數可能範圍",sensitivityTitle:"先查這項，可能改變第一名",sensitivityIntro:"用開關假設證據偏好或偏弱；正式排序隨即重算。",step4Label:"交辦決策",step4Title:"一頁決策紀錄",reevaluateTitle:"哪些證據到手後重評",checksTitle:"下單前要查",leversTitle:"三個議價點",humanGate:"人決定",humanCopy:"AI 只整理與提醒；最後由人確認排序。",confirmButton:"我決定採用這個排序",confirmed:"已由人決定（示範，未對外送出）",paulTitle:"Paul 的判斷卡",paulPending:"待 Paul 口述後填入。",suppliersEyebrow:"三家範例工廠",suppliersTitle:"同一需求，不同取捨",boundary:"示範情境 · 合成資料 · 成效未驗證 · 不構成採購建議。",home:"回作品集首頁",evidenceDialogLabel:"範例證據",noReevaluation:"目前情境沒有會改變第一名的待補證據。",close:"關閉",eligible:"可比較",conditional:"有條件",excluded:"不進比較",pass:"通過",path:"辦理中",unknown:"待核實",fail:"未通過",verified:"已驗證",claimed:"供應商自述",unknownLevel:"待核實",noEvidence:"待核實",noEvidenceDetail:"請核對範例紀錄。",score:"分數",worst:"最壞",best:"最好",mid:"中點",overlap:"現在分不出高下。",clearLead:"區間下限高於其他來源上限。",pending:"待補證據",primary:"主力",backup:"備援",trial:"先試單",notConsidered:"暫不考慮",checksGate:"門檻查核",checksEvidence:"證據查核",owner:"負責",procurement:"採購",qualityOwner:"品保",finance:"財務",business:"業務",decisionMaker:"負責人",sampleOnly:"此處只做打樣與驗證，不下正式採購單。",tryScope:"試單範圍",sensitivityGood:"假設補到較好的證據",sensitivityBad:"假設證據偏弱",flipChange:"這項證據會改變第一名。",flipNoChange:"在目前情境下，這項證據不會改變第一名。",assumption:"這是情境推演，不是已取得的證據。",scoreUnit:"／100",profileCustom:"自訂權重",relatedOverseas:"海外客戶開發",relatedCDD:"商務決策工作台",relatedProfit:"利潤導航",relatedGarage:"第二貨源課",gateFirst:"門檻先於分數",evidenceScale:"證據等級",scenarioSummary:"排序依本次權重與目前證據；最後由人決定。",judge:"目前不能指定主力。",noBackup:"沒有合適備援來源。",primaryReason:"排序中點最高且門檻通過。",trialEligibleScope:"先小量試單並查驗品質、交付與付款條件。",language:"語言",expand:"展開",collapse:"收合",low:"低",high:"高"
+    skip:"跳至內容",storyHome:"← 回作品集",storyPos:"挑廠評估 · 這筆單交給哪家工廠？",storyPrev:"← 上一個：毛利真的撐得住嗎？",storyNext:"下一步：帶一筆交易來談 →",projectName:"供應商評級台 · Supplier Scorecard",sample:"示範情境 · 合成資料 · 成效未驗證",headline:"這筆單交給哪家工廠？",lead:"價格只是起點：先過資格、看證據，才決定誰能當主力。",contrastEyebrow:"先看差別",contrastTitle:"便宜，能直接當主力嗎？",naiveLabel:"只看價格與分數",naiveWinner:"新廠 · 只看分數排第一",naiveReason:"報價最低，待核實資料暫以中間值代入。",formalLabel:"先判資格、看證據",formalWinner:"C · 待補證據",formalReason:"認證與交付證據未齊；暫不能列為主廠。",defaultScenario:"目前情境：穩定補貨型（預設）",currentScenario:"目前情境：",defaultSuffix:"（預設）",supplierContact:"想用你自己的供應商資料試試？",defaultTitle:"目前建議",primaryLabel:"主力",backupLabel:"備援",conditionalLabel:"有條件",step1Label:"買方情境",step1Title:"這次最在乎什麼？",weightsSummary:"自己調權重",weightsHint:"調整比重後會自動正規化；各面向總和仍相同。",step2Label:"資格與證據",step2Title:"先確認能不能比",evidenceHint:"點資料標籤，可查看這筆範例證據。",customCompareSummary:"帶入你手上的 2–3 家工廠實測看看（本機試算，不取代上方範例）",step3Label:"互動核心",step3Title:"排名為什麼會翻盤？",flipHint:"區間越寬，待核實資料越多。試著核實一項證據，看看第一名如何改變。",rangeTitle:"分數可能範圍",sensitivityTitle:"先查這項，可能改變第一名",sensitivityIntro:"用開關假設證據偏好或偏弱；正式排序隨即重算。",step4Label:"交辦決策",step4Title:"一頁決策紀錄",reevaluateTitle:"哪些證據到手後重評",checksTitle:"下單前要查",leversTitle:"三個議價點",humanGate:"人決定",humanCopy:"AI 只整理與提醒；最後由人確認排序。",confirmButton:"我決定採用這個排序",confirmed:"已由人決定（示範，未對外送出）",paulTitle:"Paul 的經驗判斷",paulPending:"待 Paul 口述後填入。",suppliersEyebrow:"三家範例工廠",suppliersTitle:"同一需求，不同取捨",boundary:"示範情境 · 合成資料 · 成效未驗證 · 不構成採購建議。",home:"回作品集首頁",evidenceDialogLabel:"範例證據",noReevaluation:"目前情境沒有會改變第一名的待補證據。",close:"關閉",eligible:"可比較",conditional:"有條件",excluded:"不進比較",pass:"通過",path:"辦理中",unknown:"待核實",fail:"未通過",verified:"已驗證",claimed:"供應商自述",unknownLevel:"待核實",noEvidence:"待核實",noEvidenceDetail:"請核對範例紀錄。",score:"分數",worst:"最壞",best:"最好",mid:"中點",overlap:"現在分不出高下。",clearLead:"區間下限高於其他來源上限。",pending:"待補證據",primary:"主力",backup:"備援",trial:"先試單",notConsidered:"暫不考慮",checksGate:"門檻查核",checksEvidence:"證據查核",owner:"負責",procurement:"採購",qualityOwner:"品保",finance:"財務",business:"業務",decisionMaker:"負責人",sampleOnly:"此處只做打樣與驗證，不下正式採購單。",tryScope:"試單範圍",sensitivityGood:"假設補到較好的證據",sensitivityBad:"假設證據偏弱",flipChange:"這項證據會改變第一名。",flipNoChange:"在目前情境下，這項證據不會改變第一名。",assumption:"這是情境推演，不是已取得的證據。",scoreUnit:"／100",profileCustom:"自訂權重",relatedOverseas:"海外客戶開發",relatedCDD:"商務決策工作台",relatedProfit:"利潤導航",relatedGarage:"第二貨源課",gateFirst:"門檻先於分數",evidenceScale:"證據等級",scenarioSummary:"排序依本次權重與目前證據；最後由人決定。",judge:"目前不能指定主力。",noBackup:"沒有合適備援來源。",primaryReason:"排序中點最高且門檻通過。",trialEligibleScope:"先小量試單並查驗品質、交付與付款條件。",language:"語言",expand:"展開",collapse:"收合",low:"低",high:"高"
   },
   en: {
-    skip:"Skip to content",projectName:"供應商評級台 · Supplier Scorecard",sample:"Sample scenario · Synthetic data · Outcomes unverified",headline:"Which factory gets this order?",lead:"Price is only a starting point: check eligibility and evidence before naming a primary supplier.",contrastEyebrow:"See the difference",contrastTitle:"Can the lowest quote become the primary?",naiveLabel:"Price and scores only",naiveWinner:"New factory · #1 on score alone",naiveReason:"Lowest quote; pending items are temporarily treated as midpoint values.",formalLabel:"Eligibility and evidence first",formalWinner:"C · Evidence pending",formalReason:"Certification and delivery evidence are incomplete; C cannot yet be the primary.",defaultScenario:"Current scenario: Steady replenishment (default)",currentScenario:"Current scenario: ",defaultSuffix:" (default)",supplierContact:"Want to try it with your own supplier data?",defaultTitle:"Current recommendation",primaryLabel:"Primary",backupLabel:"Backup",conditionalLabel:"Conditional",step1Label:"Buyer profile",step1Title:"What matters most this time?",weightsSummary:"Adjust weights",weightsHint:"Weights are normalized automatically; the total stays constant.",step2Label:"Gates and evidence",step2Title:"Check eligibility first",evidenceHint:"Select an evidence label to inspect its sample reference.",step3Label:"Interactive core",step3Title:"Why can the ranking change?",flipHint:"Wider ranges mean more to verify. Test one piece of evidence and see how the leader changes.",rangeTitle:"Possible score ranges",sensitivityTitle:"Check this first; it may change the leader",sensitivityIntro:"Use the switches to assume stronger or weaker evidence. The formal ranking recalculates immediately.",step4Label:"Decision handoff",step4Title:"One-page decision record",reevaluateTitle:"Evidence that triggers a new review",checksTitle:"Check before ordering",leversTitle:"Three negotiation topics",humanGate:"Human decision",humanCopy:"AI organizes and reminds; the decision-maker makes the final decision.",confirmButton:"I decide to use this ranking",confirmed:"Decision recorded by a person (sample; not sent externally)",paulTitle:"Paul's judgment card",paulPending:"To be filled after Paul provides his own wording.",suppliersEyebrow:"Three example factories",suppliersTitle:"One brief, different trade-offs",boundary:"Sample scenario · Synthetic data · Outcomes unverified · Not purchasing advice.",home:"Portfolio home",evidenceDialogLabel:"Sample evidence",noReevaluation:"No pending evidence changes the leader in this scenario.",close:"Close",eligible:"Eligible",conditional:"Conditional",excluded:"Excluded",pass:"Pass",path:"In progress",unknown:"Pending review",fail:"Fail",verified:"Verified",claimed:"Supplier-reported",unknownLevel:"Pending review",noEvidence:"Pending review",noEvidenceDetail:"Check the sample record.",score:"Score",worst:"Worst case",best:"Best case",mid:"Midpoint",overlap:"The current evidence cannot separate these suppliers.",clearLead:"The lower bound is above every other supplier's upper bound.",pending:"Evidence pending",primary:"Primary",backup:"Backup",trial:"Trial first",notConsidered:"Not prioritized",checksGate:"Gate check",checksEvidence:"Evidence check",owner:"Owner",procurement:"Procurement",qualityOwner:"Quality assurance",finance:"Finance",business:"Business",decisionMaker:"Decision-maker",sampleOnly:"Samples and verification only; place no formal purchase order.",tryScope:"Trial scope",sensitivityGood:"Assume stronger evidence",sensitivityBad:"Assume weaker evidence",flipChange:"This evidence can change the top-ranked supplier.",flipNoChange:"This evidence does not change the top-ranked supplier in this scenario.",assumption:"This is a scenario, not evidence already obtained.",scoreUnit:"/100",profileCustom:"Custom weights",relatedOverseas:"Overseas customer development",relatedCDD:"Commercial decision workbench",relatedProfit:"Profit navigation",relatedGarage:"Second-source lesson",gateFirst:"Gates before scores",evidenceScale:"Evidence levels",scenarioSummary:"Rankings reflect current weights and evidence; the decision-maker makes the final decision.",judge:"No primary can be named yet.",noBackup:"No suitable backup source is available.",primaryReason:"Highest midpoint among sources that pass the gates.",trialEligibleScope:"Start with a small trial; check quality, delivery and payment terms.",language:"Language",expand:"Expand",collapse:"Collapse",low:"Low",high:"High"
+    skip:"Skip to content",storyHome:"← Back to portfolio",storyPos:"Factory selection · Which factory gets this order?",storyPrev:"← Previous: does the margin hold?",storyNext:"Next: bring a deal to discuss →",projectName:"供應商評級台 · Supplier Scorecard",sample:"Sample scenario · Synthetic data · Outcomes unverified",headline:"Which factory gets this order?",lead:"Price is only a starting point: check eligibility and evidence before naming a primary supplier.",contrastEyebrow:"See the difference",contrastTitle:"Can the lowest quote become the primary?",naiveLabel:"Price and scores only",naiveWinner:"New factory · #1 on score alone",naiveReason:"Lowest quote; pending items are temporarily treated as midpoint values.",formalLabel:"Eligibility and evidence first",formalWinner:"C · Evidence pending",formalReason:"Certification and delivery evidence are incomplete; C cannot yet be the primary.",defaultScenario:"Current scenario: Steady replenishment (default)",currentScenario:"Current scenario: ",defaultSuffix:" (default)",supplierContact:"Want to try it with your own supplier data?",defaultTitle:"Current recommendation",primaryLabel:"Primary",backupLabel:"Backup",conditionalLabel:"Conditional",step1Label:"Buyer profile",step1Title:"What matters most this time?",weightsSummary:"Adjust weights",weightsHint:"Weights are normalized automatically; the total stays constant.",step2Label:"Gates and evidence",step2Title:"Check eligibility first",evidenceHint:"Select an evidence label to inspect its sample reference.",customCompareSummary:"Try your own 2–3 factories (local calculator, does not replace sample above)",step3Label:"Interactive core",step3Title:"Why can the ranking change?",flipHint:"Wider ranges mean more to verify. Test one piece of evidence and see how the leader changes.",rangeTitle:"Possible score ranges",sensitivityTitle:"Check this first; it may change the leader",sensitivityIntro:"Use the switches to assume stronger or weaker evidence. The formal ranking recalculates immediately.",step4Label:"Decision handoff",step4Title:"One-page decision record",reevaluateTitle:"Evidence that triggers a new review",checksTitle:"Check before ordering",leversTitle:"Three negotiation topics",humanGate:"Human decision",humanCopy:"AI organizes and reminds; the decision-maker makes the final decision.",confirmButton:"I decide to use this ranking",confirmed:"Decision recorded by a person (sample; not sent externally)",paulTitle:"Paul's judgment card",paulPending:"To be filled after Paul provides his own wording.",suppliersEyebrow:"Three example factories",suppliersTitle:"One brief, different trade-offs",boundary:"Sample scenario · Synthetic data · Outcomes unverified · Not purchasing advice.",home:"Portfolio home",evidenceDialogLabel:"Sample evidence",noReevaluation:"No pending evidence changes the leader in this scenario.",close:"Close",eligible:"Eligible",conditional:"Conditional",excluded:"Excluded",pass:"Pass",path:"In progress",unknown:"Pending review",fail:"Fail",verified:"Verified",claimed:"Supplier-reported",unknownLevel:"Pending review",noEvidence:"Pending review",noEvidenceDetail:"Check the sample record.",score:"Score",worst:"Worst case",best:"Best case",mid:"Midpoint",overlap:"The current evidence cannot separate these suppliers.",clearLead:"The lower bound is above every other supplier's upper bound.",pending:"Evidence pending",primary:"Primary",backup:"Backup",trial:"Trial first",notConsidered:"Not prioritized",checksGate:"Gate check",checksEvidence:"Evidence check",owner:"Owner",procurement:"Procurement",qualityOwner:"Quality assurance",finance:"Finance",business:"Business",decisionMaker:"Decision-maker",sampleOnly:"Samples and verification only; place no formal purchase order.",tryScope:"Trial scope",sensitivityGood:"Assume stronger evidence",sensitivityBad:"Assume weaker evidence",flipChange:"This evidence can change the top-ranked supplier.",flipNoChange:"This evidence does not change the top-ranked supplier in this scenario.",assumption:"This is a scenario, not evidence already obtained.",scoreUnit:"/100",profileCustom:"Custom weights",relatedOverseas:"Overseas customer development",relatedCDD:"Commercial decision workbench",relatedProfit:"Profit navigation",relatedGarage:"Second-source lesson",gateFirst:"Gates before scores",evidenceScale:"Evidence levels",scenarioSummary:"Rankings reflect current weights and evidence; the decision-maker makes the final decision.",judge:"No primary can be named yet.",noBackup:"No suitable backup source is available.",primaryReason:"Highest midpoint among sources that pass the gates.",trialEligibleScope:"Start with a small trial; check quality, delivery and payment terms.",language:"Language",expand:"Expand",collapse:"Collapse",low:"Low",high:"High"
   },
 };
 const dimKeys = ["quality", "delivery", "cost", "compliance", "finance", "cooperation"];
@@ -89,6 +89,14 @@ function renderStaticCopy() {
   $("contrast-context").textContent = state.lang === "zh" ? "（以價格敏感型為例）" : "(Price-sensitive scenario shown)";
   $("portfolio").href = `/?lang=${state.lang}`; $("footer-home").href = `/?lang=${state.lang}`;
   $("supplier-contact-link").href = `/?lang=${state.lang}#contact`;
+  $("story-home").href = `/?lang=${state.lang}#three-questions`;
+  $("story-prev").href = `https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001${state.lang === "en" ? "&lang=en" : ""}`;
+  $("story-next").href = `/?lang=${state.lang}#contact`;
+  $("portfolio-nav").setAttribute("aria-label", state.lang === "zh" ? "作品集導覽" : "Portfolio navigation");
+  $("brand-scoring-note").textContent = `${t.gateFirst} · ${v2Copy[state.lang].brandNote}`;
+  $("judgment-teaser").innerHTML = state.lang === "zh"
+    ? `「${escapeHTML(judgment.zh.statements[0])}」 <a href="#paul-judgment">↓ 看 Paul 的 5 條經驗判斷</a>`
+    : `“${escapeHTML(judgment.en.statements[0])}” <a href="#paul-judgment">↓ Read Paul’s 5 judgment notes</a>`;
 }
 
 function updateDefaultAnswer() {
@@ -167,7 +175,6 @@ function renderEvidenceCards() {
       const datum = supplier.data[dim]; const dt = document.createElement("dt"), dd = document.createElement("dd");
       dt.textContent = copy.dimensions[dim][state.lang]; dd.append(document.createTextNode(datum.score === null ? "—" : `${datum.score}/5 `), evidenceControl(supplier, dim, datum)); dims.append(dt, dd);
     }
-    const note = document.createElement("p"); note.className = "card-note"; note.textContent = t.gateFirst;
     const brand = brandTier(original); const v = v2Copy[state.lang];
     const brandBox = document.createElement("section"); brandBox.className = "brand-box";
     const brandHeading = document.createElement("h4"); brandHeading.textContent = `${v.brand} · ${v[brand.tier]}`; brandBox.append(brandHeading);
@@ -177,8 +184,7 @@ function renderEvidenceCards() {
       const button = document.createElement("button"); button.type = "button"; button.className = `evidence-tag ${datum.level}`; button.textContent = t[datum.level === "unknown" ? "unknownLevel" : datum.level];
       button.addEventListener("click", () => showEvidence(datum.evidenceRef, datum.note[state.lang], datum.level)); row.append(label, button); brandBox.append(row);
     }
-    const brandNote = document.createElement("p"); brandNote.className = "card-note"; brandNote.textContent = v.brandNote; brandBox.append(brandNote);
-    article.append(heading, portrait, gateList, dims, brandBox, note); root.append(article);
+    article.append(heading, portrait, gateList, dims, brandBox); root.append(article);
   }
 }
 function gateStatusLabel(supplier) {
@@ -239,7 +245,15 @@ function roleCard(title, id, reason, refs = [], commitmentById = null, commitmen
       const tip = document.createElement("span"); tip.className = "commitment-tip"; tip.textContent = judgment[state.lang].tip; line.append(document.createTextNode(" "), tip);
     }
   }
-  for (const ref of refs.filter(Boolean)) { const link = document.createElement("button"); link.type = "button"; link.className = "evidence-link"; link.textContent = ref.description[state.lang]; link.addEventListener("click", () => showEvidence(ref, ref.description[state.lang], ref.level)); article.append(link); }
+  const validRefs = refs.filter(Boolean);
+  if (validRefs.length) {
+    const details = document.createElement("details"); details.className = "role-refs";
+    const summary = document.createElement("summary");
+    summary.textContent = state.lang === "zh" ? `查看證據紀錄明細（${validRefs.length} 筆）` : `View evidence records (${validRefs.length})`;
+    const list = document.createElement("div"); list.className = "role-refs-list";
+    for (const ref of validRefs) { const link = document.createElement("button"); link.type = "button"; link.className = "evidence-link"; link.textContent = ref.description[state.lang]; link.addEventListener("click", () => showEvidence(ref, ref.description[state.lang], ref.level)); list.append(link); }
+    details.append(summary, list); article.append(details);
+  }
   return article;
 }
 function renderDecision() {
@@ -306,8 +320,83 @@ function renderJudgment() {
   }
 }
 
+// ---- Custom 2-3 supplier quick compare (local only; reuses model.js gates & range math) ----
+const customRows = [
+  { id: "F1", name: "工廠甲", cert: "pass", cap: "pass", qScore: 4, qLvl: "verified", dScore: 4, dLvl: "verified", cScore: 3, cLvl: "verified" },
+  { id: "F2", name: "工廠乙（低價）", cert: "unknown", cap: "pass", qScore: 5, qLvl: "claimed", dScore: 5, dLvl: "claimed", cScore: 5, cLvl: "verified" },
+  { id: "F3", name: "工廠丙", cert: "pass", cap: "unknown", qScore: 3, qLvl: "verified", dScore: 3, dLvl: "claimed", cScore: 4, cLvl: "verified" },
+];
+const toCustomSupplier = (row) => {
+  const datum = (score, lvl) => lvl === "unknown" ? { score: null, level: "unknown" } : { score: Number(score), level: lvl };
+  return {
+    id: row.id,
+    gates: { certification: { status: row.cert }, capacity: { status: row.cap }, traceability: { status: "pass" } },
+    data: {
+      quality: datum(row.qScore, row.qLvl),
+      delivery: datum(row.dScore, row.dLvl),
+      cost: datum(row.cScore, row.cLvl),
+      compliance: { score: row.cert === "pass" ? 4 : null, level: row.cert === "pass" ? "verified" : "unknown" },
+      finance: { score: 3, level: "claimed" },
+      cooperation: { score: 4, level: "claimed" },
+    },
+  };
+};
+function renderCustomCompare() {
+  const root = $("custom-compare-body");
+  if (!root) return;
+  const zh = state.lang === "zh";
+  const rowText = (r, i) => `
+    <div class="custom-row" data-custom-i="${i}">
+      <label><span>${zh ? "工廠名稱" : "Factory name"}</span><input type="text" maxlength="40" data-cf="name" value="${escapeHTML(r.name)}"></label>
+      <label><span>${zh ? "認證" : "Cert"}</span><select data-cf="cert"><option value="pass"${r.cert==="pass"?" selected":""}>${zh?"通過":"Pass"}</option><option value="unknown"${r.cert==="unknown"?" selected":""}>${zh?"待核實":"Pending"}</option><option value="fail"${r.cert==="fail"?" selected":""}>${zh?"未通過":"Fail"}</option></select></label>
+      <label><span>${zh ? "產能" : "Cap"}</span><select data-cf="cap"><option value="pass"${r.cap==="pass"?" selected":""}>${zh?"通過":"Pass"}</option><option value="unknown"${r.cap==="unknown"?" selected":""}>${zh?"待核實":"Pending"}</option><option value="fail"${r.cap==="fail"?" selected":""}>${zh?"未通過":"Fail"}</option></select></label>
+      <label><span>${zh ? "品質" : "Quality"}</span><div class="custom-pair"><select data-cf="qScore">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.qScore==n?" selected":""}>${n}/5</option>`).join("")}</select><select data-cf="qLvl"><option value="verified"${r.qLvl==="verified"?" selected":""}>${zh?"已驗證":"Verified"}</option><option value="claimed"${r.qLvl==="claimed"?" selected":""}>${zh?"自述":"Reported"}</option><option value="unknown"${r.qLvl==="unknown"?" selected":""}>${zh?"待查":"Unknown"}</option></select></div></label>
+      <label><span>${zh ? "交期" : "Delivery"}</span><div class="custom-pair"><select data-cf="dScore">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.dScore==n?" selected":""}>${n}/5</option>`).join("")}</select><select data-cf="dLvl"><option value="verified"${r.dLvl==="verified"?" selected":""}>${zh?"已驗證":"Verified"}</option><option value="claimed"${r.dLvl==="claimed"?" selected":""}>${zh?"自述":"Reported"}</option><option value="unknown"${r.dLvl==="unknown"?" selected":""}>${zh?"待查":"Unknown"}</option></select></div></label>
+      <label><span>${zh ? "成本" : "Cost"}</span><div class="custom-pair"><select data-cf="cScore">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.cScore==n?" selected":""}>${n}/5</option>`).join("")}</select><select data-cf="cLvl"><option value="verified"${r.cLvl==="verified"?" selected":""}>${zh?"已驗證":"Verified"}</option><option value="claimed"${r.cLvl==="claimed"?" selected":""}>${zh?"自述":"Reported"}</option><option value="unknown"${r.cLvl==="unknown"?" selected":""}>${zh?"待查":"Unknown"}</option></select></div></label>
+    </div>`;
+  const models = customRows.map(toCustomSupplier);
+  const nameOf = (id) => customRows.find((r) => r.id === id)?.name || id;
+  const naiveTop = naiveRank(profileForMath(), models)[0];
+  const formal = rankSuppliers(profileForMath(), models);
+  const formalEligible = formal.ranked.filter((x) => x.eligibility === "eligible");
+  const formalTop = formalEligible[0] || formal.ranked[0];
+  const rowsListHtml = formal.ranked.map((r) => `<li><strong>${escapeHTML(nameOf(r.id))}</strong> · ${r.eligibility === "eligible" ? (zh ? "合格可為主力" : "Eligible") : (zh ? "有條件（須先補證據）" : "Conditional (verify first)")} · ${Math.round(r.low)}–${Math.round(r.high)} ${$t().scoreUnit}</li>`).join("")
+    + formal.excluded.map((r) => `<li><strong>${escapeHTML(nameOf(r.id))}</strong> · ${zh ? "不進比較（門檻未過）" : "Excluded (gate fail)"}</li>`).join("");
+  root.innerHTML = `
+    <p class="custom-note">${zh ? "依上方買方情境權重與「門檻先於分數」規則即時重算；資料只留在本機瀏覽器。" : "Recalculates locally with your buyer weights and gates-before-scores rules."}</p>
+    <div class="custom-grid">${customRows.map(rowText).join("")}</div>
+    <div class="custom-out">
+      <div><span>${zh ? "只看分數第一名" : "Score-only #1"}</span><strong>${escapeHTML(nameOf(naiveTop.id))} (${Math.round(naiveTop.score)})</strong></div>
+      <div><span>${zh ? "門檻＋證據建議主力" : "Evidence-based primary"}</span><strong>${formalEligible.length ? `${escapeHTML(nameOf(formalTop.id))} (${Math.round(formalTop.low)}–${Math.round(formalTop.high)})` : (zh ? "暫無全過門檻工廠（需先補證據）" : "None fully verified yet")}</strong></div>
+    </div>
+    <ul class="custom-rank-list">${rowsListHtml}</ul>
+    <div class="custom-actions"><button type="button" class="secondary" id="custom-copy-btn">${zh ? "複製自訂比價紀錄" : "Copy comparison"}</button><span id="custom-copy-status" class="custom-copy-status"></span></div>`;
+  root.querySelectorAll("[data-cf]").forEach((el) => {
+    const ev = el.tagName === "INPUT" ? "input" : "change";
+    el.addEventListener(ev, (e) => {
+      const i = Number(e.target.closest("[data-custom-i]").dataset.customI);
+      customRows[i][e.target.dataset.cf] = e.target.value;
+      renderCustomCompare();
+      if (e.target.tagName === "INPUT") {
+        const ref = root.querySelector(`[data-custom-i="${i}"] input[data-cf="name"]`);
+        if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
+      }
+    });
+  });
+  $("custom-copy-btn")?.addEventListener("click", async () => {
+    const lines = [
+      `[Supplier Scorecard] ${activeProfile().name[state.lang]}`,
+      `- Score-only #1: ${nameOf(naiveTop.id)} (${Math.round(naiveTop.score)})`,
+      `- Formal primary: ${formalEligible.length ? `${nameOf(formalTop.id)} (${Math.round(formalTop.low)}-${Math.round(formalTop.high)})` : "None eligible yet"}`,
+      ...formal.ranked.map((r) => `- ${nameOf(r.id)}: ${r.eligibility} (${Math.round(r.low)}-${Math.round(r.high)})`),
+    ];
+    try { await navigator.clipboard.writeText(lines.join("\n")); $("custom-copy-status").textContent = zh ? "已複製" : "Copied"; }
+    catch { $("custom-copy-status").textContent = zh ? "複製受阻" : "Blocked"; }
+  });
+}
+
 function render() {
-  renderStaticCopy(); updateDefaultAnswer(); renderProfiles(); renderEvidenceCards(); renderRankBars(); renderSensitivity(); renderDecision(); renderJudgment(); renderRelatedLinks();
+  renderStaticCopy(); updateDefaultAnswer(); renderProfiles(); renderEvidenceCards(); renderRankBars(); renderSensitivity(); renderDecision(); renderCustomCompare(); renderJudgment(); renderRelatedLinks();
 }
 document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 $("human-confirm").addEventListener("click", () => { state.confirmed = true; renderDecision(); });
