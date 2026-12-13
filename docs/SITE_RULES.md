@@ -76,7 +76,7 @@ node scripts/measure-onepager-fit.mjs      # 改到 OnePager 或 content/onepage
 | 兩分鐘試玩入口 | `src/components/TryIt.jsx` |
 | 首屏以下的區塊組裝 | `src/BelowFold.jsx` |
 | 外部 demo 連結 | `src/demoLinks.js` |
-| HTML 殼、meta、JSON-LD | `index.html`（嚴格 CSP：`script-src 'self'`，不能用 inline script） |
+| HTML 殼、meta、JSON-LD | `index.html`（嚴格 CSP：`script-src 'self'`，另僅允許 Cloudflare 自動注入的 beacon.min.js 與其版本路徑，不能用 inline script；分析回傳限本站） |
 | OnePager 內容 | `content/onepager-zh.json`、`content/onepager-en.json` |
 | 案例頁 | `public/cases/*` |
 | 原型頁 | `prototype/*/` |
