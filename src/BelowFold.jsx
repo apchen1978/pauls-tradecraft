@@ -23,15 +23,33 @@ import Library from "./components/Library.jsx";
 import About from "./components/About.jsx";
 import Contact from "./components/Contact.jsx";
 
-function Collection({ title, summary, children }) {
+function Collection({ title, summary, eyebrow, ctaOpen, ctaClose, accent = false, children }) {
   return (
-    <details data-collection className="group/collection border-b border-line">
-      <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-5 hover:bg-white/[0.025] focus-visible:outline-cyan md:px-6 md:py-6 [&::-webkit-details-marker]:hidden">
-        <span className="grid flex-1 items-baseline gap-1 md:grid-cols-[35%_1fr]">
-          <span className="text-lg font-semibold text-bone md:text-xl">{title}</span>
+    <details data-collection className={`group/collection border-b border-line ${accent ? "border-t border-amber/25 bg-[#0C121D]" : ""}`}>
+      <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-6 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan md:px-6 md:py-7 [&::-webkit-details-marker]:hidden">
+        <span className="grid flex-1 items-baseline gap-1.5 md:grid-cols-[35%_1fr]">
+          <span>
+            {eyebrow && (
+              <span className="mb-1.5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-gold/90">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" />
+                {eyebrow}
+              </span>
+            )}
+            <span className="block text-lg font-semibold text-bone md:text-xl">{title}</span>
+          </span>
           <span className="text-sm leading-relaxed text-moss md:text-base">{summary}</span>
         </span>
-        <CaretDown size={20} aria-hidden="true" className="shrink-0 text-cyan group-open/collection:rotate-180" />
+        {ctaOpen ? (
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-amber/45 bg-amber/15 px-4 py-2 text-xs font-semibold text-gold transition group-hover/collection:border-amber/75 group-hover/collection:bg-amber/25 md:px-5 md:py-2.5 md:text-sm">
+            <span className="group-open/collection:hidden">{ctaOpen}</span>
+            <span className="hidden group-open/collection:inline">{ctaClose}</span>
+            <CaretDown size={15} weight="bold" aria-hidden="true" className="shrink-0 transition-transform group-open/collection:rotate-180" />
+          </span>
+        ) : (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ondark/90 transition group-hover/collection:border-cyan/45 group-hover/collection:bg-cyan/10 group-hover/collection:text-cyan">
+            <CaretDown size={15} weight="bold" aria-hidden="true" className="shrink-0 text-cyan transition-transform group-open/collection:rotate-180" />
+          </span>
+        )}
       </summary>
       {children}
     </details>
@@ -81,7 +99,14 @@ export default function BelowFold({ onReady }) {
       </section>
       <About />
       <Showcase />
-      <Collection title={en ? "Creative experiments" : "創意實驗"} summary={en ? "Digital Garage, games and everyday tools" : "創意孵化、遊戲與日常工坊"}>
+      <Collection
+        accent
+        eyebrow={en ? "Side projects · Interactive Lab" : "作品集彩蛋 · 創意另翼"}
+        title={en ? "Creative experiments" : "創意實驗"}
+        summary={en ? "Digital Garage prototypes, narrative games and everyday tools beyond client work." : "創意孵化、互動遊戲與日常工坊——看看商業專案之外的好玩實驗。"}
+        ctaOpen={en ? "Explore 3 creative spaces" : "展開探索 3 個創意實驗"}
+        ctaClose={en ? "Collapse creative spaces" : "收合創意實驗"}
+      >
         <Garage />
         <GamingWorld />
         <EverydayWorkshop />

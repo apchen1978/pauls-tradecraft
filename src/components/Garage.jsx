@@ -16,7 +16,57 @@ const MARKS = ["mark-a", "mark-b", "mark-c", "mark-d", "mark-e", "mark-f"];
 const markFor = (item) => MARKS[[...String(item.title)].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % MARKS.length];
 const SHADOW = "shadow-[5px_5px_0_var(--color-ink)] hover:shadow-[8px_10px_0_var(--color-ink)]";
 
+const CREATIVE_IMAGES = [
+  ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp"],
+  ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp"],
+  ["wastetime", "/images/creative-waste-time.webp"],
+  ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp"],
+  ["/prototype/code-words/", "/images/creative-code-words.webp"],
+  ["one-listen", "/images/creative-one-listen.webp"],
+  ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp"],
+  ["/prototype/launch-plan/", "/images/creative-launch-plan.webp"],
+  ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp"],
+  ["/prototype/project-buyer/", "/images/creative-project-buyer.webp"],
+  ["/prototype/trade-show-samples/", "/images/creative-trade-show.webp"],
+  ["/prototype/concession-map/", "/images/creative-concession-map.webp"],
+  ["/prototype/handback-sheet/", "/images/creative-handback-sheet.webp"],
+  ["/prototype/decision-adversary/", "/prototype/decision-adversary/hero-800.webp"],
+  ["/prototype/three-days-of-quiet/", "/prototype/three-days-of-quiet/hero-800.webp"],
+  ["/prototype/four-pitches/", "/images/creative-four-pitches.webp"],
+  ["/prototype/bring-paul-into-room/", "/images/creative-bring-paul.webp"],
+  ["ai-trade-deal-desk-demo", "/images/creative-trade-deal-desk.webp"],
+  ["/prototype/second-source-light-lesson/", "/images/creative-second-source.webp"],
+  ["/prototype/the-witness-tag/", "/images/creative-witness-tag.webp"],
+  ["/prototype/worth-reading/", "/images/creative-worth-reading.webp"],
+  ["the-sample", "/images/creative-the-sample.webp"],
+  ["coincidence-detector", "/images/creative-coincidence.webp"],
+  ["/prototype/one-container-12-steps/", "/images/creative-12-steps.webp"],
+  ["quiet-window", "/images/creative-quiet-window.webp"],
+  ["the-box", "/images/creative-the-box.webp"],
+  ["/prototype/same-factory-different-buyer/", "/images/creative-same-factory.webp"],
+  ["/prototype/garage-opportunity-reframing-002/", "/images/creative-reframing.webp"],
+  ["/prototype/factory-secret-menu/", "/images/creative-factory-menu.webp"],
+  ["/prototype/one-send/", "/images/creative-one-send.webp"],
+];
+
+function resolveCardImage(item) {
+  if (item.image) return { ...item.image, fit: "contain" };
+  if (item.cover) return null;
+  const hit = CREATIVE_IMAGES.find(([needle]) => item.href?.includes(needle));
+  if (!hit) return null;
+  const src = hit[1];
+  const isHero = src.endsWith("/hero-800.webp");
+  return {
+    src,
+    width: isHero ? 800 : 640,
+    height: isHero ? 400 : 480,
+    alt: "",
+    fit: isHero ? "cover" : "contain",
+  };
+}
+
 function Card({ item, g, index, titleAs: Title = "h3" }) {
+  const cardImage = resolveCardImage(item);
   return (
     <article
       className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
@@ -47,16 +97,16 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           className="mt-4 aspect-[2/1] w-full rounded-xl border-2 border-ink object-cover"
         />
       ) : null}
-      {item.image ? (
-        // A character picture (Paul 2026-12-07: the cute MG goes on top of its card), shown whole on a warm paper panel.
+      {cardImage ? (
+        // Cute sticker art (matching MG on warm paper #fbeedf) or wide watercolor prototype cover.
         <img
-          src={item.image.src}
-          width={item.image.width}
-          height={item.image.height}
-          alt={item.image.alt}
+          src={cardImage.src}
+          width={cardImage.width}
+          height={cardImage.height}
+          alt={cardImage.alt}
           loading="lazy"
           decoding="async"
-          className="mt-4 aspect-[4/3] w-full rounded-xl border-2 border-ink bg-[#fbeedf] object-contain p-2"
+          className={`mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "cover" ? "aspect-[2/1] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
         />
       ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
@@ -86,10 +136,22 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
 }
 
 function WideCard({ item, g }) {
+  const wideImage = resolveCardImage(item);
   return (
     <article className="flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0 max-w-3xl">
+      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        {wideImage ? (
+          <img
+            src={wideImage.src}
+            width={wideImage.width}
+            height={wideImage.height}
+            alt={wideImage.alt}
+            loading="lazy"
+            decoding="async"
+            className="aspect-[4/3] w-full shrink-0 rounded-xl border-2 border-ink bg-[#fbeedf] object-contain p-1.5 md:w-56"
+          />
+        ) : null}
+        <div className="min-w-0 max-w-2xl flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
             {item.latest ? (
