@@ -15,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 function loadHeroBackdropUri() {
-  // Prefer JPEG so Chrome print-to-pdf embeds native /DCTDecode (~250 KB total PDF instead of ~2 MB lossless Flate)
+  // Prefer JPEG so Chrome print-to-pdf embeds native /DCTDecode (~170 KB EN PDF instead of >1 MB lossless Flate)
   const jpgPath = path.join(__dirname, "assets", "editorial-pitch", "onepager-hero.jpg");
   if (fs.existsSync(jpgPath)) {
     return `data:image/jpeg;base64,${fs.readFileSync(jpgPath).toString("base64")}`;
@@ -66,27 +66,32 @@ export function renderOnePagerHtml(data, locale = "zh") {
   const htmlLang = isCJK ? "zh-Hant" : "en";
   const roman = ["I", "II", "III", "IV", "V", "VI"];
 
-  // services split cleanly into editorial 3-column architectural grid (echoing Photo-Story Pitch Slide 04)
+  // Services: clean editorial rows with left Roman rail inside the primary narrative column
   const servicesList = (data.services || [])
     .map((s, i) => {
       const { head, body } = splitDash(s);
       const num = roman[i] || String(i + 1).padStart(2, "0");
-      if (!head) return `<li class="svc-item"><span class="idx mono">${num}</span><p class="svc-body">${esc(body)}</p></li>`;
-      return `<li class="svc-item"><span class="idx mono">${num}</span><strong class="svc-head">${esc(head)}</strong><p class="svc-body">${esc(body)}</p></li>`;
+      if (!head) {
+        return `<li class="svc-row"><span class="svc-idx mono">${num}</span><div class="svc-copy"><p class="svc-body">${esc(body)}</p></div></li>`;
+      }
+      return `<li class="svc-row"><span class="svc-idx mono">${num}</span><div class="svc-copy"><strong class="svc-head">${esc(head)}</strong><p class="svc-body">${esc(body)}</p></div></li>`;
     })
     .join("");
 
-  // works stay plain strings in JSON (the parity gate reads them); workLinks[i] links the title before "—"
+  // Works stay plain strings in JSON (the parity gate reads them); workLinks[i] links the title before "—"
   const worksList = (data.works || [])
     .map((w, i) => {
       const href = (data.workLinks || [])[i];
       const { head, body } = splitDash(w);
       const num = String(i + 1).padStart(2, "0");
-      if (!head) return `<li><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
+      const tierCls = i < 4 ? "work-card work-flagship" : "work-card work-studio";
+      if (!head) {
+        return `<li class="${tierCls}"><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
+      }
       const titleHtml = href
-        ? `<a class="work-title" href="${esc(href)}">${esc(head)}<span class="arrow" aria-hidden="true">↗</span></a>`
-        : `<span class="work-title">${esc(head)}</span>`;
-      return `<li><div class="work-head"><span class="work-num mono">${num}</span>${titleHtml}</div><p class="work-body">${esc(body)}</p></li>`;
+        ? `<a class="work-title" href="${esc(href)}"><span>${esc(head)}</span><span class="arrow" aria-hidden="true">↗</span></a>`
+        : `<span class="work-title"><span>${esc(head)}</span></span>`;
+      return `<li class="${tierCls}"><div class="work-head"><span class="work-num mono">${num}</span>${titleHtml}</div><p class="work-body">${esc(body)}</p></li>`;
     })
     .join("");
 
@@ -94,8 +99,12 @@ export function renderOnePagerHtml(data, locale = "zh") {
     .map((w) => `<li>${esc(w)}</li>`)
     .join("");
 
+  // Deliverables: quiet stacked dossier items inside the warm-stone right rail
   const deliverables = (data.deliverables || [])
-    .map((item, index) => `<article class="deliverable"><span class="deliv-num mono">${String(index + 1).padStart(2, "0")}</span><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></article>`)
+    .map(
+      (item, index) =>
+        `<article class="deliverable"><span class="deliv-num mono">${String(index + 1).padStart(2, "0")}</span><div class="deliv-copy"><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div></article>`
+    )
     .join("");
 
   const stats = (data.stats || [])
@@ -103,11 +112,11 @@ export function renderOnePagerHtml(data, locale = "zh") {
     .join("");
 
   const leverage = data.leverage
-    ? `<section class="leverage"><p class="eyebrow">${esc(data.leverageTitle || "")}</p><p class="duo-body">${esc(data.leverage)}</p></section>`
+    ? `<section class="leverage"><p class="eyebrow">${esc(data.leverageTitle || "")}</p><p class="leverage-body">${esc(data.leverage)}</p></section>`
     : "";
 
   const garage = data.garageBody
-    ? `<section class="garage"><p class="eyebrow eyebrow-pine">${data.garageHref ? link(data.garageHref, data.garageLabel || "") : esc(data.garageLabel || "")}</p><h3 class="serif">${esc(data.garageTitle || "")}</h3><p class="duo-body">${esc(data.garageBody)}</p></section>`
+    ? `<section class="garage"><p class="eyebrow">${data.garageHref ? link(data.garageHref, data.garageLabel || "", "eyebrow-link") : esc(data.garageLabel || "")}</p><h3 class="serif">${esc(data.garageTitle || "")}</h3><p class="garage-body">${esc(data.garageBody)}</p></section>`
     : "";
 
   const featured = data.featuredTitle
@@ -115,7 +124,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     : "";
 
   const worksHeading = data.worksHref
-    ? link(data.worksHref, data.worksTitle || "", "section-link")
+    ? link(data.worksHref, data.worksTitle || "", "works-heading-link")
     : esc(data.worksTitle || "");
   const worksLead = data.worksLead ? `<p class="works-lead">${esc(data.worksLead)}</p>` : "";
   const disclaimer = data.disclaimer ? `<p class="disclaimer">${esc(data.disclaimer)}</p>` : "";
@@ -136,10 +145,11 @@ export function renderOnePagerHtml(data, locale = "zh") {
 <head>
 <meta charset="utf-8">
 <style>
-  /* Editorial Photo-Story aesthetic aligned with /editorial-pitch/:
-     Obsidian charcoal cinematic hero & closing bookend (#0b0d0c / #121514),
-     warm architectural chalk ivory body (#faf7f0 -> #ece5d7),
-     graphite ink (#171a18), muted champagne/bronze gold (#d6b265 on dark, #8c6b2d on chalk). */
+  /* Editorial Photo-Story Monograph aligned with /editorial-pitch/:
+     1) Dark Obsidian Cinematic Hero (#0b0d0c + architectural showroom light)
+     2) Asymmetric Editorial Two-Column Spread (57% Warm Ivory #f8f5ed | 43% Warm Stone #ebe4d5 full-bleed rail)
+     3) Full-Width Gallery Showcase (Serif display anchor + 2x3 elevated ivory cards)
+     4) Dark Obsidian Closing Invitation & Footer Bookend */
   @page { size: A4; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -147,7 +157,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     height: 297mm;
     overflow: hidden;
     font-family: ${sansStack};
-    background: #f6f2e9;
+    background: #f8f5ed;
     color: #171a18;
     display: flex;
     flex-direction: column;
@@ -165,7 +175,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     overflow: hidden;
     background: radial-gradient(circle at 82% 28%, #1a1e1c 0%, #0b0d0c 72%);
     color: #f5f1e8;
-    padding: 11mm 14.5mm 7mm;
+    padding: 9.4mm 14.5mm 6mm;
     flex-shrink: 0;
   }
   .hero-photo {
@@ -206,9 +216,9 @@ export function renderOnePagerHtml(data, locale = "zh") {
     background: #b9934c;
   }
   .hero h1 {
-    margin-top: 3.4mm;
-    max-width: 134mm;
-    font-size: ${isCJK ? "21pt" : "18pt"};
+    margin-top: 3mm;
+    max-width: ${isCJK ? "126mm" : "136mm"};
+    font-size: ${isCJK ? "20.4pt" : "17.6pt"};
     line-height: ${isCJK ? "1.24" : "1.18"};
     font-weight: 600;
     letter-spacing: ${isCJK ? "0.2pt" : "-0.25pt"};
@@ -218,7 +228,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     width: 13mm;
     height: 0.45mm;
     background: #b9934c;
-    margin: 3.2mm 0 2.6mm;
+    margin: 2.6mm 0 2.2mm;
   }
   .positioning {
     font-size: 8.8pt;
@@ -227,17 +237,17 @@ export function renderOnePagerHtml(data, locale = "zh") {
     letter-spacing: ${isCJK ? "1.2pt" : "0.9pt"};
   }
   .sub {
-    margin-top: 2mm;
-    max-width: ${isCJK ? "132mm" : "136mm"};
-    font-size: ${isCJK ? "8.6pt" : "8.3pt"};
-    line-height: ${isCJK ? "1.56" : "1.46"};
+    margin-top: 1.9mm;
+    max-width: 138mm;
+    font-size: ${isCJK ? "8.4pt" : "8.15pt"};
+    line-height: ${isCJK ? "1.5" : "1.43"};
     color: rgba(244, 240, 232, 0.86);
   }
   .stats {
     position: relative;
     z-index: 2;
-    margin-top: 4.8mm;
-    padding-top: 3.4mm;
+    margin-top: 3.8mm;
+    padding-top: 2.8mm;
     border-top: 0.3mm solid rgba(214, 178, 101, 0.36);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -268,210 +278,261 @@ export function renderOnePagerHtml(data, locale = "zh") {
     color: rgba(244, 240, 232, 0.82);
   }
 
-  /* ===== MOVEMENT 2: WARM EDITORIAL CHALK BODY ===== */
+  /* ===== MOVEMENT 2: ARCHITECTURAL EDITORIAL CANVAS ===== */
   .editorial {
     flex: 1 1 auto;
-    background: radial-gradient(circle at 12% 10%, #faf7f0 0%, #f3eee3 62%, #ece5d7 100%);
-    padding: 7.2mm 14.5mm 6.8mm;
+    display: flex;
+    flex-direction: column;
+    background: #f8f5ed;
+  }
+
+  /* Upper Asymmetric Magazine Spread: 55% Narrative Ivory | 45% Warm Stone Dossier Rail */
+  .spread {
+    display: grid;
+    grid-template-columns: 1.23fr 1fr;
+    border-bottom: 0.32mm solid rgba(23, 26, 24, 0.12);
+    flex: 1 1 auto;
+  }
+  .col-main {
+    background: linear-gradient(180deg, #faf7f0 0%, #f5f0e5 100%);
+    padding: 6.2mm 7.6mm 5.6mm 14.5mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 4.4mm;
+    gap: 4mm;
+  }
+  .col-rail {
+    background: linear-gradient(180deg, #efe8da 0%, #e7dfd0 100%);
+    border-left: 0.32mm solid rgba(23, 26, 24, 0.11);
+    padding: 6.2mm 14.5mm 5.6mm 6.8mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3.6mm;
   }
 
   .sec-head {
     display: flex;
     align-items: center;
-    gap: 2.6mm;
-    margin-bottom: 2.3mm;
+    gap: 2.3mm;
+    margin-bottom: 2.6mm;
   }
   .sec-head::before {
     content: "";
     display: inline-block;
-    width: 4.5mm;
-    height: 0.35mm;
+    width: 4.2mm;
+    height: 0.38mm;
     background: #b9934c;
     flex-shrink: 0;
   }
   .sec-head h2 {
-    font-size: 7.5pt;
+    font-size: 7.2pt;
     font-weight: 700;
-    letter-spacing: 1.35pt;
+    letter-spacing: 1.25pt;
     text-transform: uppercase;
     color: #8c6b2d;
   }
-  .sec-head .section-link {
-    border-bottom: 0.3mm solid rgba(140, 107, 45, 0.48);
-    padding-bottom: 0.25mm;
+  .col-rail .sec-head h2 {
+    font-size: ${isCJK ? "6.6pt" : "7.1pt"};
+    letter-spacing: ${isCJK ? "0.65pt" : "1.2pt"};
+    white-space: nowrap;
   }
 
-  /* Services: 3-column architectural hairline layout (Slide 04 rhythm) */
+  /* Left Column: Services as sleek horizontal numbered rows */
   .services {
     list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .svc-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5.2mm;
+    grid-template-columns: 7.5mm 1fr;
+    gap: 2.2mm;
+    align-items: baseline;
+    padding: 2.4mm 0;
+    border-top: 0.28mm solid rgba(23, 26, 24, 0.12);
   }
-  .svc-item {
-    border-top: 0.35mm solid rgba(23, 26, 24, 0.2);
-    padding-top: 2.1mm;
+  .svc-row:first-child {
+    border-top: 0.45mm solid #b9934c;
+    padding-top: 2.6mm;
   }
-  .svc-item:first-child {
-    border-top: 0.5mm solid #b9934c;
+  .svc-row:last-child {
+    padding-bottom: 0;
   }
-  .idx {
-    display: block;
-    font-size: 6.8pt;
+  .svc-idx {
+    font-size: 7.2pt;
     font-weight: 700;
-    letter-spacing: 1.1pt;
+    letter-spacing: 0.8pt;
     color: #8c6b2d;
   }
   .svc-head {
     display: block;
-    margin-top: 1mm;
-    font-size: ${isCJK ? "9.2pt" : "8.8pt"};
+    font-size: ${isCJK ? "9.5pt" : "9.1pt"};
     font-weight: 700;
-    line-height: 1.28;
+    line-height: 1.25;
     color: #171a18;
   }
   .svc-body {
-    margin-top: 1.1mm;
-    font-size: ${isCJK ? "7.85pt" : "7.55pt"};
+    margin-top: 0.9mm;
+    font-size: ${isCJK ? "7.95pt" : "7.65pt"};
     line-height: ${isCJK ? "1.5" : "1.4"};
     color: rgba(23, 26, 24, 0.78);
   }
 
-  /* Deliverables: quiet warm stone editorial band */
-  .deliverables-wrap {
-    background: rgba(226, 217, 200, 0.48);
-    border-top: 0.3mm solid rgba(23, 26, 24, 0.1);
-    border-bottom: 0.3mm solid rgba(23, 26, 24, 0.1);
-    padding: 3.3mm 4.2mm 3.5mm;
-  }
-  .deliverables-wrap .sec-head {
-    margin-bottom: 2.1mm;
-  }
-  .deliverables {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4.8mm;
-  }
-  .deliverable {
-    padding-left: 2.6mm;
-    border-left: 0.45mm solid rgba(185, 147, 76, 0.58);
-  }
-  .deliv-num {
-    display: block;
-    font-size: 6.8pt;
-    font-weight: 700;
-    letter-spacing: 1pt;
-    color: #8c6b2d;
-  }
-  .deliverable h3 {
-    margin-top: 0.7mm;
-    font-size: ${isCJK ? "8.7pt" : "8.4pt"};
-    font-weight: 700;
-    line-height: 1.28;
-    color: #171a18;
-  }
-  .deliverable p {
-    margin-top: 0.8mm;
-    font-size: ${isCJK ? "7.5pt" : "7.3pt"};
-    line-height: ${isCJK ? "1.46" : "1.37"};
-    color: rgba(23, 26, 24, 0.76);
-  }
-
-  /* Duo: How I Work + Digital Garage editorial asymmetric split */
-  .duo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6mm;
-    align-items: start;
-  }
-  .leverage, .garage {
-    padding: 0.5mm 0 0.5mm 3.4mm;
-  }
+  /* Left Column Bottom: How I Work editorial manifesto (clean Slide-02 gold vertical rule) */
   .leverage {
-    border-left: 0.6mm solid #b9934c;
-  }
-  .garage {
-    border-left: 0.6mm solid #1e4d40;
+    padding: 0.6mm 0 0.6mm 3.8mm;
+    border-left: 0.55mm solid #b9934c;
   }
   .eyebrow {
     font-size: ${isCJK ? "7pt" : "6.7pt"};
     font-weight: 700;
-    letter-spacing: ${isCJK ? "1.15pt" : "0.85pt"};
+    letter-spacing: ${isCJK ? "1.1pt" : "0.95pt"};
     text-transform: uppercase;
     color: #8c6b2d;
   }
-  .eyebrow-pine {
-    color: #1e4d40;
+  .eyebrow-link {
+    border-bottom: 0.3mm solid rgba(140, 107, 45, 0.48);
+    padding-bottom: 0.15mm;
   }
-  .eyebrow-pine a {
-    border-bottom: 0.3mm solid rgba(30, 77, 64, 0.42);
+  .leverage-body {
+    margin-top: 1.2mm;
+    font-size: ${isCJK ? "7.95pt" : "7.6pt"};
+    line-height: ${isCJK ? "1.52" : "1.42"};
+    color: rgba(23, 26, 24, 0.82);
+  }
+
+  /* Right Warm-Stone Rail: Deliverables stacked cleanly (no 3-col repetition!) */
+  .deliverables {
+    display: flex;
+    flex-direction: column;
+  }
+  .deliverable {
+    display: grid;
+    grid-template-columns: 6.5mm 1fr;
+    gap: 1.8mm;
+    align-items: baseline;
+    padding: 2mm 0;
+    border-top: 0.26mm solid rgba(23, 26, 24, 0.11);
+  }
+  .deliverable:first-child {
+    border-top: 0.45mm solid #b9934c;
+    padding-top: 2.2mm;
+  }
+  .deliverable:last-child {
+    padding-bottom: 0;
+  }
+  .deliv-num {
+    font-size: 6.8pt;
+    font-weight: 700;
+    letter-spacing: 0.8pt;
+    color: #8c6b2d;
+  }
+  .deliverable h3 {
+    font-size: ${isCJK ? "8.7pt" : "8.4pt"};
+    font-weight: 700;
+    line-height: 1.25;
+    color: #171a18;
+  }
+  .deliverable p {
+    margin-top: 0.65mm;
+    font-size: ${isCJK ? "7.5pt" : "7.25pt"};
+    line-height: ${isCJK ? "1.45" : "1.37"};
+    color: rgba(23, 26, 24, 0.74);
+  }
+
+  /* Right Rail Bottom: Digital Garage seamlessly integrated in unified stone/gold palette */
+  .garage {
+    padding-top: 3mm;
+    border-top: 0.4mm solid rgba(185, 147, 76, 0.55);
   }
   .garage h3 {
-    margin-top: 1mm;
-    font-size: ${isCJK ? "9.6pt" : "9.3pt"};
+    margin-top: 1.2mm;
+    font-size: ${isCJK ? "10.2pt" : "9.8pt"};
     font-weight: 600;
     line-height: 1.28;
     color: #171a18;
   }
-  .duo-body {
+  .garage-body {
     margin-top: 1.1mm;
-    font-size: ${isCJK ? "7.85pt" : "7.5pt"};
-    line-height: ${isCJK ? "1.5" : "1.4"};
-    color: rgba(23, 26, 24, 0.78);
+    font-size: ${isCJK ? "7.6pt" : "7.35pt"};
+    line-height: ${isCJK ? "1.48" : "1.4"};
+    color: rgba(23, 26, 24, 0.76);
   }
 
   /* Optional featured highlight */
   .featured {
-    padding: 2.8mm 3.6mm;
+    padding: 2.6mm 3.4mm;
     border-left: 0.65mm solid #b9934c;
     background: rgba(185, 147, 76, 0.1);
   }
   .featured h3 {
-    margin-top: 0.9mm;
-    font-size: 10.2pt;
+    margin-top: 0.8mm;
+    font-size: 9.8pt;
     font-weight: 600;
     color: #171a18;
   }
   .featured-body {
-    margin-top: 0.9mm;
-    font-size: 8pt;
-    line-height: 1.45;
+    margin-top: 0.8mm;
+    font-size: 7.8pt;
+    line-height: 1.44;
     color: rgba(23, 26, 24, 0.78);
   }
 
-  /* Works: 2x3 gallery editorial grid */
-  .works-section {
-    display: flex;
-    flex-direction: column;
+  /* ===== LOWER GALLERY BAND: FULL-WIDTH WORKS SHOWCASE ===== */
+  .works-band {
+    background: #f8f5ed;
+    padding: 5.4mm 14.5mm 5.8mm;
+    flex-shrink: 0;
   }
   .works-header {
     display: flex;
-    flex-direction: column;
-    gap: 0.9mm;
-    margin-bottom: 2.4mm;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+    margin-bottom: 3mm;
   }
-  .works-header .sec-head {
-    margin-bottom: 0;
+  .works-heading {
+    display: flex;
+    align-items: center;
+    gap: 2.6mm;
+    font-size: ${isCJK ? "12.4pt" : "11.6pt"};
+    font-weight: 600;
+    line-height: 1.2;
+    color: #171a18;
+    flex-shrink: 0;
+  }
+  .works-heading::before {
+    content: "";
+    display: inline-block;
+    width: 5mm;
+    height: 0.45mm;
+    background: #b9934c;
+  }
+  .works-heading-link {
+    border-bottom: 0.3mm solid rgba(185, 147, 76, 0.52);
+    padding-bottom: 0.25mm;
   }
   .works-lead {
-    font-size: ${isCJK ? "7.65pt" : "7.4pt"};
-    line-height: 1.38;
-    color: rgba(23, 26, 24, 0.66);
-    padding-left: 7.1mm;
+    font-size: ${isCJK ? "7.55pt" : "7.25pt"};
+    line-height: 1.35;
+    color: rgba(23, 26, 24, 0.62);
+    text-align: right;
   }
   .works {
     list-style: none;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2.7mm 6.5mm;
+    gap: 2.4mm 4.2mm;
   }
-  .works li {
-    border-top: 0.3mm solid rgba(23, 26, 24, 0.16);
-    padding-top: 1.8mm;
+  .work-card {
+    background: #fdfbf7;
+    border: 0.25mm solid rgba(23, 26, 24, 0.09);
+    border-top: 0.5mm solid #b9934c;
+    padding: 2mm 2.7mm 2.1mm;
+  }
+  .work-studio {
+    border-top-color: rgba(23, 26, 24, 0.34);
   }
   .work-head {
     display: flex;
@@ -479,36 +540,42 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 2mm;
   }
   .work-num {
-    font-size: 6.8pt;
+    font-size: 6.7pt;
     font-weight: 700;
     letter-spacing: 0.8pt;
     color: #8c6b2d;
     flex-shrink: 0;
   }
+  .work-studio .work-num {
+    color: rgba(23, 26, 24, 0.56);
+  }
   .work-title {
-    font-size: ${isCJK ? "9pt" : "8.6pt"};
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2mm;
+    font-size: ${isCJK ? "8.8pt" : "8.45pt"};
     font-weight: 700;
     color: #171a18;
-    border-bottom: 0.3mm solid rgba(185, 147, 76, 0.55);
-    padding-bottom: 0.15mm;
   }
   .work-title .arrow {
     font-size: 7.4pt;
     color: #8c6b2d;
-    margin-left: 1mm;
+    flex-shrink: 0;
   }
   .work-body {
-    margin-top: 0.9mm;
-    font-size: ${isCJK ? "7.65pt" : "7.35pt"};
-    line-height: ${isCJK ? "1.46" : "1.37"};
-    color: rgba(23, 26, 24, 0.77);
+    margin-top: 0.85mm;
+    font-size: ${isCJK ? "7.25pt" : "7.15pt"};
+    line-height: ${isCJK ? "1.42" : "1.33"};
+    color: rgba(23, 26, 24, 0.76);
   }
   .works-secondary-label {
     font-size: 7pt;
     color: rgba(23, 26, 24, 0.56);
     letter-spacing: 1pt;
     text-transform: uppercase;
-    margin-top: 2.4mm;
+    margin-top: 2.2mm;
   }
   .works-secondary {
     list-style: none;
@@ -528,7 +595,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     flex-shrink: 0;
     background: linear-gradient(155deg, #131615 0%, #0b0d0c 100%);
     color: #f4f0e8;
-    padding: 5.4mm 14.5mm 5.8mm;
+    padding: 4.8mm 14.5mm 5.2mm;
     border-top: 0.5mm solid #b9934c;
   }
   .closing-kicker {
@@ -549,15 +616,15 @@ export function renderOnePagerHtml(data, locale = "zh") {
     background: #b9934c;
   }
   .process {
-    margin-top: 1.8mm;
-    font-size: ${isCJK ? "9.9pt" : "9.4pt"};
-    line-height: ${isCJK ? "1.46" : "1.38"};
+    margin-top: 1.6mm;
+    font-size: ${isCJK ? "9.6pt" : "9.2pt"};
+    line-height: ${isCJK ? "1.42" : "1.36"};
     font-weight: 500;
     color: #f6f2ea;
   }
   .footer {
-    margin-top: 3.2mm;
-    padding-top: 2.3mm;
+    margin-top: 3mm;
+    padding-top: 2.2mm;
     border-top: 0.28mm solid rgba(244, 240, 232, 0.16);
     display: flex;
     justify-content: space-between;
@@ -585,27 +652,26 @@ export function renderOnePagerHtml(data, locale = "zh") {
     color: rgba(244, 240, 232, 0.54);
   }
 
-  /* Fine-tuned rhythm per script so both ZH and EN breathe gracefully on 1 A4 page (with safety buffer for Linux Noto CJK metrics) */
-  .cjk .hero { padding: 9.4mm 14.5mm 6mm; }
-  .cjk .hero h1 { font-size: 20.4pt; max-width: 126mm; margin-top: 3mm; }
-  .cjk .hero-rule { margin: 2.6mm 0 2.2mm; }
-  .cjk .sub { font-size: 8.4pt; line-height: 1.5; max-width: 138mm; }
-  .cjk .stats { margin-top: 3.8mm; padding-top: 2.8mm; }
-  .cjk .editorial { padding: 5.8mm 14.5mm 5.4mm; gap: 3.4mm; }
-  .cjk .deliverables-wrap { padding: 2.9mm 4mm 3.1mm; }
-  .cjk .works { gap: 2.2mm 6.2mm; }
-  .cjk .closing { padding: 4.6mm 14.5mm 5mm; }
-  .cjk .process { font-size: 9.6pt; line-height: 1.42; }
-  .latin .hero { padding: 9.4mm 14mm 6mm; }
-  .latin .hero h1 { font-size: 17.6pt; max-width: 136mm; margin-top: 2.8mm; }
-  .latin .hero-rule { margin: 2.6mm 0 2.2mm; }
-  .latin .sub { font-size: 8.15pt; line-height: 1.43; max-width: 138mm; }
-  .latin .stats { margin-top: 3.8mm; padding-top: 2.8mm; }
-  .latin .editorial { padding: 6mm 14mm 5.8mm; gap: 3.6mm; }
-  .latin .services { gap: 4.8mm; }
-  .latin .deliverables-wrap { padding: 2.8mm 3.9mm 3mm; }
-  .latin .works { gap: 2.2mm 5.8mm; }
-  .latin .closing { padding: 4.6mm 14mm 5mm; }
+  /* Fine-tuned EN proportions so both locales fit comfortably on 1 A4 page across Windows & Ubuntu */
+  .latin .hero { padding: 8.2mm 14mm 5.2mm; }
+  .latin .hero h1 { font-size: 17.2pt; margin-top: 2.6mm; }
+  .latin .hero-rule { margin: 2.3mm 0 2mm; }
+  .latin .stats { margin-top: 3.3mm; padding-top: 2.5mm; }
+  .latin .col-main { padding: 4.8mm 6.8mm 4.4mm 14mm; gap: 2.8mm; }
+  .latin .col-rail { padding: 4.8mm 14mm 4.4mm 6.2mm; gap: 2.6mm; }
+  .latin .sec-head { margin-bottom: 2mm; }
+  .latin .svc-row { padding: 1.7mm 0; }
+  .latin .svc-body { font-size: 7.45pt; line-height: 1.37; }
+  .latin .deliverable { padding: 1.5mm 0; }
+  .latin .deliverable p { font-size: 7.15pt; line-height: 1.34; }
+  .latin .garage { padding-top: 2.4mm; }
+  .latin .works-band { padding: 4.4mm 14mm 4.6mm; }
+  .latin .works-header { flex-direction: column; gap: 0.6mm; margin-bottom: 2.1mm; }
+  .latin .works-lead { text-align: left; padding-left: 7.6mm; }
+  .latin .works { gap: 1.9mm 4mm; }
+  .latin .work-card { padding: 1.8mm 2.6mm 1.9mm; }
+  .latin .closing { padding: 4.1mm 14mm 4.5mm; }
+  .latin .footer { margin-top: 2.5mm; padding-top: 1.9mm; }
 </style>
 </head>
 <body class="${isCJK ? "cjk" : "latin"}">
@@ -623,20 +689,25 @@ export function renderOnePagerHtml(data, locale = "zh") {
   </header>
 
   <main class="editorial">
-    ${featured}
+    <div class="spread">
+      <div class="col-main">
+        ${featured}
+        <section>
+          <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
+          <ul class="services">${servicesList}</ul>
+        </section>
+        ${leverage}
+      </div>
 
-    <section>
-      <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
-      <ul class="services">${servicesList}</ul>
-    </section>
+      <aside class="col-rail">
+        ${deliverables ? `<section><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
+        ${garage}
+      </aside>
+    </div>
 
-    ${deliverables ? `<section class="deliverables-wrap"><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
-
-    ${garage ? `<div class="duo">${leverage}${garage}</div>` : leverage}
-
-    <section class="works-section">
+    <section class="works-band">
       <div class="works-header">
-        <div class="sec-head"><h2>${worksHeading}</h2></div>
+        <h2 class="works-heading serif">${worksHeading}</h2>
         ${worksLead}
       </div>
       <ul class="works">${worksList}</ul>
