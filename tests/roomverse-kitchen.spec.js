@@ -663,6 +663,27 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     }
   });
 
+  test("keeps all five Meyer lemons supported in one centered bowl", async ({ page }) => {
+    await loadRoom(page);
+    const info = await page.evaluate(() => window.__room03.info());
+    const { propBounds } = info;
+    expect(propBounds["tabletop-succulents"]).toBeUndefined(); // Old: three rosettes and a long trough; new: one Meyer lemon bowl.
+    expect(propBounds["tabletop-meyer-lemon-bowl"].size[0]).toBeCloseTo(0.26, 2); // Old width 0.728 m -> bowl diameter 0.26 m.
+    expect(propBounds["tabletop-meyer-lemon-bowl"].size[2]).toBeCloseTo(0.26, 2); // Old depth 0.247 m -> round bowl depth 0.26 m.
+    expect((propBounds["tabletop-meyer-lemon-bowl"].min[2] + propBounds["tabletop-meyer-lemon-bowl"].max[2]) / 2).toBeCloseTo(0.5, 2); // Old z=0.76 m (off-centre, carried over from the succulents) -> 0.5 m, the table centreline, so the runner can run under it.
+    expect(propBounds["tabletop-meyer-lemon-bowl"].max[2]).toBeLessThan(info.furnitureBounds.table.max[2]); // New bowl remains inside the table edge.
+    expect(Math.abs(propBounds["tabletop-meyer-lemon-bowl"].min[1] - 0.75)).toBeLessThanOrEqual(0.02); // Old planter base -> new bowl base still rests on the tabletop.
+    expect(info.centerpieceFit).toHaveLength(5);
+    expect(info.centerpieceFit.filter(({ support }) => support === "bowl")).toHaveLength(3);
+    expect(info.centerpieceFit.filter(({ support }) => support === "fruit")).toHaveLength(2);
+    for (const lemon of info.centerpieceFit) {
+      expect(lemon.gapMm, `${lemon.lemon} bottom to bowl inner floor in mm`).toBeGreaterThanOrEqual(-3);
+      expect(lemon.gapMm, `${lemon.lemon} bottom to bowl inner floor in mm`).toBeLessThanOrEqual(0);
+    }
+    expect(info.propGeometry["tabletop-meyer-lemon-bowl"].vertices).toBeLessThanOrEqual(2079); // Old succulent group: 2,079 vertices -> new bowl group must not exceed it.
+    expect(info.propGeometry["tabletop-meyer-lemon-bowl"].meshes).toBe(1);
+  });
+
   test("adds the requested household objects on existing surfaces within budget", async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
@@ -749,21 +770,6 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     // the horizontal axis (size[2] > size[1]) and whose height is the 19.5 mm thickness.
     expect(propBounds["cutting-board"].size[2]).toBeGreaterThan(propBounds["cutting-board"].size[1]);
     expect(propBounds["cutting-board"].size[1]).toBeLessThan(0.03);
-    expect(propBounds["tabletop-succulents"]).toBeUndefined(); // Old: three rosettes and a long trough; new: one Meyer lemon bowl.
-    expect(propBounds["tabletop-meyer-lemon-bowl"].size[0]).toBeCloseTo(0.26, 2); // Old width 0.728 m -> bowl diameter 0.26 m.
-    expect(propBounds["tabletop-meyer-lemon-bowl"].size[2]).toBeCloseTo(0.26, 2); // Old depth 0.247 m -> round bowl depth 0.26 m.
-    expect((propBounds["tabletop-meyer-lemon-bowl"].min[2] + propBounds["tabletop-meyer-lemon-bowl"].max[2]) / 2).toBeCloseTo(0.5, 2); // Old z=0.76 m (off-centre, carried over from the succulents) -> 0.5 m, the table centreline, so the runner can run under it.
-    expect(propBounds["tabletop-meyer-lemon-bowl"].max[2]).toBeLessThan(info.furnitureBounds.table.max[2]); // New bowl remains inside the table edge.
-    expect(Math.abs(propBounds["tabletop-meyer-lemon-bowl"].min[1] - 0.75)).toBeLessThanOrEqual(0.02); // Old planter base -> new bowl base still rests on the tabletop.
-    expect(info.centerpieceFit).toHaveLength(5);
-    expect(info.centerpieceFit.filter(({ support }) => support === "bowl")).toHaveLength(3);
-    expect(info.centerpieceFit.filter(({ support }) => support === "fruit")).toHaveLength(2);
-    for (const lemon of info.centerpieceFit) {
-      expect(lemon.gapMm, `${lemon.lemon} bottom to bowl inner floor in mm`).toBeGreaterThanOrEqual(-3);
-      expect(lemon.gapMm, `${lemon.lemon} bottom to bowl inner floor in mm`).toBeLessThanOrEqual(0);
-    }
-    expect(info.propGeometry["tabletop-meyer-lemon-bowl"].vertices).toBeLessThanOrEqual(2079); // Old succulent group: 2,079 vertices -> new bowl group must not exceed it.
-    expect(info.propGeometry["tabletop-meyer-lemon-bowl"].meshes).toBeLessThanOrEqual(3); // Old: 3 meshes -> new: one merged vertex-color mesh.
     const floorLamp = info.lamps["floor-reading-lamp"].bounds;
     expect(Math.abs(floorLamp.min[1])).toBeLessThanOrEqual(0.02);
     expect(floorLamp.size[1]).toBeGreaterThanOrEqual(1.45);

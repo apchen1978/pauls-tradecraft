@@ -5504,23 +5504,26 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       .replace("#include <project_vertex>", "#include <project_vertex>\nvBowlLP = position;");
     sh.fragmentShader = "varying vec3 vBowlLP;\n" + sh.fragmentShader
       .replace("#include <color_fragment>", `#include <color_fragment>
-        float _isBowl = step(.36, vColor.b);
+        float _isBowl = step(.10, vColor.b);
         float _isLemon = (1. - _isBowl) * step(vColor.g, vColor.r * 1.08);
         float _bowlDepth = mix(.78, 1.05, smoothstep(.018, .092, vBowlLP.y));
         float _speck = sin(vBowlLP.x * 410. + vBowlLP.z * 190.) * sin(vBowlLP.z * 430. - vBowlLP.y * 230.);
         vec3 _stoneware = diffuseColor.rgb * _bowlDepth * (.97 + .04 * smoothstep(.55, .92, _speck));
-        float _peelPore = sin(vBowlLP.x * 680. + vBowlLP.y * 510.) * cos(vBowlLP.z * 640. - vBowlLP.y * 470.);
-        float _sunCap = mix(.88, 1.08, smoothstep(.02, .085, vBowlLP.y));
-        vec3 _citrus = diffuseColor.rgb * _sunCap * (.96 + .045 * _peelPore);
+        // Fade the fine oil glands before they become subpixel noise.
+        vec3 cell = vBowlLP * 480.;
+        float detail = 1. - smoothstep(.25, .95, length(fwidth(cell)));
+        vec3 seed = fract(floor(cell) * vec3(.1031, .1030, .0973));
+        seed += dot(seed, seed.yzx + 33.33);
+        vec3 offset = fract((seed.xxy + seed.yzz) * seed.zyx) - .5;
+        float pore = detail * (1. - smoothstep(.06, .32, length(fract(cell) - .5 - offset * .55)));
+        vec3 _citrus = diffuseColor.rgb * (1. - .19 * pore);
         diffuseColor.rgb = mix(diffuseColor.rgb, _stoneware, _isBowl);
         diffuseColor.rgb = mix(diffuseColor.rgb, _citrus, _isLemon);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        float _bowlMask = step(.36, vColor.b);
-        float _lemonMask = (1. - _bowlMask) * step(vColor.g, vColor.r * 1.08);
-        roughnessFactor = mix(roughnessFactor, .36, _bowlMask);
-        roughnessFactor = mix(roughnessFactor, .24, _lemonMask);`);
+        roughnessFactor = mix(roughnessFactor, .36, _isBowl);
+        roughnessFactor = mix(roughnessFactor, .29 + .18 * pore, _isLemon);`);
   };
-  centerpieceMaterial.customProgramCacheKey = () => "room03-lemon-bowl-v2";
+  centerpieceMaterial.customProgramCacheKey = () => "room03-lemon-bowl-v3";
   const centerpieceGeometries = [];
   const lemonSupportSamples = [];
   const addCenterpieceGeometry = (geometry, colorHex, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) => {
@@ -5539,11 +5542,14 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     [0, 0.001], [0.045, 0.001], [0.061, 0.003], [0.071, 0.010], [0.101, 0.030],
     [0.121, 0.066], [0.130, 0.095], [0.125, 0.100], [0.116, 0.092], [0.098, 0.055],
     [0.074, 0.024], [0.055, 0.018], [0, 0.018],
-  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 16);
+  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 32);
   addCenterpieceGeometry(bowlGeometry, 0xe7dfd1);
   const lemonPlacements = [
-    { x: -0.05, z: 0, support: "bowl" }, { x: 0, z: 0, support: "bowl" }, { x: 0.05, z: 0, support: "bowl" },
-    { x: -0.025, z: 0, support: "fruit" }, { x: 0.025, z: 0, support: "fruit" },
+    { x: -0.057, z: -0.006, support: "bowl", yaw: 1.19, radius: 0.031, color: 0xf6bc19 },
+    { x: 0, z: 0.026, support: "bowl", yaw: 1.64, radius: 0.032, color: 0xe9980c },
+    { x: 0.059, z: -0.011, support: "bowl", yaw: -1.17, radius: 0.033, color: 0xf8ca33 },
+    { x: -0.032, z: -0.010, support: "fruit", yaw: 0.72, radius: 0.034, color: 0xffce24 },
+    { x: 0.028, z: 0.023, support: "fruit", yaw: -1.31, radius: 0.031, color: 0xf4a310 },
   ];
   const supportRaycaster = new THREE.Raycaster();
   const supportDoubleSide = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
@@ -5561,25 +5567,44 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       supportY = hits.length ? Math.max(...hits.map(({ point }) => point.y)) : null;
     }
     if (supportY === null) throw new Error(`Could not measure support for Meyer lemon ${index + 1}`);
-    const lemonGeometry = new THREE.SphereGeometry(1, 10, 8);
+    const { radius, yaw, color } = placement;
+    const lemonGeometry = new THREE.SphereGeometry(1, 16, 12);
     const positions = lemonGeometry.attributes.position;
     for (let vertex = 0; vertex < positions.count; vertex++) {
-      const x = positions.getX(vertex), taper = Math.abs(x);
-      positions.setXYZ(vertex, x * (1 + 0.13 * taper), positions.getY(vertex) * (1 - 0.10 * taper), positions.getZ(vertex) * (1 - 0.10 * taper));
+      const x = positions.getX(vertex);
+      const tip = Math.pow(Math.abs(x), 8);
+      const shoulder = 1 - 0.07 * x - 0.24 * tip;
+      positions.setXYZ(vertex, x * (1 + (x > 0 ? 0.16 : 0.06) * tip),
+        positions.getY(vertex) * (1 - 0.24 * tip), positions.getZ(vertex) * shoulder);
     }
-    positions.needsUpdate = true;
-    lemonGeometry.computeVertexNormals();
-    const lemonCenterY = supportY + 0.034 - 0.002;
-    const transformed = addCenterpieceGeometry(lemonGeometry, [0xf0b828, 0xe8ab20, 0xf4c236][index % 3],
-      [placement.x, lemonCenterY, placement.z], [0, index * 0.47, 0], [0.038, 0.034, 0.030]);
+    const lemonCenterY = supportY + radius - 0.002;
+    const transformed = addCenterpieceGeometry(lemonGeometry, color,
+      [placement.x, lemonCenterY, placement.z], [0, yaw, 0], [radius * 1.15, radius, radius]);
+    placement.y = lemonCenterY;
     let minY = Infinity;
     for (let vertex = 0; vertex < transformed.attributes.position.count; vertex++) minY = Math.min(minY, transformed.attributes.position.getY(vertex));
     lemonSupportSamples.push({ name: `lemon-${index + 1}`, support: placement.support, bottomY: minY, supportY });
     supportLemonMeshes.push(new THREE.Mesh(transformed, supportDoubleSide));
   }
+  // Bake soft occlusion into the shared mesh once, including the inner bowl.
+  const sample = new THREE.Vector3();
+  for (const [part, geometry] of centerpieceGeometries.entries()) {
+    const { position, color } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      sample.fromBufferAttribute(position, i);
+      let light = 1;
+      for (const [j, fruit] of lemonPlacements.entries()) {
+        const gap = sample.distanceTo(fruit) - fruit.radius;
+        if (part === j + 1) light *= 0.60 + 0.46 * THREE.MathUtils.smoothstep(sample.y - fruit.y, -fruit.radius, fruit.radius);
+        else light *= 0.54 + 0.46 * THREE.MathUtils.smoothstep(gap, 0, 0.032);
+      }
+      color.setXYZ(i, color.getX(i) * light, color.getY(i) * light, color.getZ(i) * light);
+    }
+  }
   const leafGeometry = new THREE.SphereGeometry(1, 6, 4);
-  for (const [index, placement] of [[-0.017, 0.045], [0.018, 0.046]].entries()) {
-    addCenterpieceGeometry(leafGeometry.clone(), 0x4d6b38, [placement[0], 0.084, placement[1]], [0.12, index ? -0.5 : 0.45, index ? 0.18 : -0.14], [0.020, 0.004, 0.009]);
+  for (const [index, placement] of [[-0.017, 0.063], [0.016, 0.066]].entries()) {
+    addCenterpieceGeometry(leafGeometry.clone(), index ? 0x5c7833 : 0x45652a,
+      [placement[0], 0.066, placement[1]], [0.28, index ? -0.68 : 0.49, index ? -0.23 : 0.17], [0.021, 0.002, 0.009]);
   }
   leafGeometry.dispose();
   const lemonBowlGeometry = mergeGeometries(centerpieceGeometries, false);
