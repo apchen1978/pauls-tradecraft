@@ -726,7 +726,20 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       state: () => ({ state: state(), blink, gaze }),
     };
   })();
-  const reflectiveBase = { robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32, iron: 0.55 };
+  // A clear view through both faces, with stronger reflections at grazing angles.
+  materials.caseGlass = materials.glass.clone();
+  materials.caseGlass.forceSinglePass = true;
+  materials.caseGlass.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+      float grazing = 1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.);
+      // A soft ceiling strip sweeps across the bend as the viewer moves.
+      vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+      float strip = 1. - smoothstep(.02, .15, abs(ray.y - .83));
+      outgoingLight += vec3(.52, .46, .37) * strip;
+      diffuseColor.a = .075 + .34 * grazing * grazing + .09 * strip;
+      #include <opaque_fragment>`);
+  };
+  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32, iron: 0.55 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -833,7 +846,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let beansMesh = null; // the grinder's beans (an instanced mesh), counted by the tests
   let posMood = null; // switches the checkout screen between its order face, the morning greeting and the closing goodbye
   let posSync = null; // redraws the checkout screen when the minute changes, so it always shows the wall clock's time
-  const noCast = new Set(["matWeave", "leaf", "leafDark", "bloom", "soil", "water", "paper", "cover", "glass", "muffinCup", "muffin", "croissant", "cookie", "chip", "beans", "coffee", "warm", "eyes", "cane", "kraft", "lid", "tablet", "gold", "pendantShade", "sconceGlow"]);
+  const noCast = new Set(["matWeave", "leaf", "leafDark", "bloom", "soil", "water", "paper", "cover", "glass", "caseGlass", "muffinCup", "muffin", "croissant", "cookie", "chip", "beans", "coffee", "warm", "eyes", "cane", "kraft", "lid", "tablet", "gold", "pendantShade", "sconceGlow"]);
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
@@ -1184,8 +1197,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     part("black", new THREE.CylinderGeometry(0.118, 0.118, 0.018, 16).translate(2.75, 0.349, -1.44), { tile: 1 });
   }
 
-  // Curved glass pastry case, 110 x 50 x 50 cm, on an oak base: steel rods on a quarter-round profile, glass sides, front and top, two glass shelves,
-  // a warm strip light, and eight pastries on four plates (three croissants, two muffins, three cookies).
+  // Curved pastry case on an oak base, with a suspended glass shelf.
   {
     const x0 = 1.2, x1 = 2.3, cx = (x0 + x1) / 2, zb = c.z0 + 0.06, zf = c.z1 - 0.04, base = top + 0.04, Hh = 0.5, R = 0.2, arcSteps = 12;
     slab("oak", [x0, x1], [top, base], [zb - 0.02, zf + 0.02], { grain: "x" });
@@ -1194,16 +1206,22 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     profile.push([zf, base]);
     const sideShape = new THREE.Shape(profile.map((p) => new THREE.Vector2(p[0], p[1])));
     // Eight-millimetre side panes: the edge catches light at oblique angles.
-    for (const x of [x0 + 0.016, x1 - 0.008]) part("glass", new THREE.ExtrudeGeometry(sideShape,
+    for (const x of [x0 + 0.016, x1 - 0.008]) part("caseGlass", new THREE.ExtrudeGeometry(sideShape,
       { depth: 0.008, bevelEnabled: false, curveSegments: 6 }).rotateY(-Math.PI / 2).translate(x, 0, 0), { tile: 1 });
     // The curved front and top: a strip along the profile from the front foot, up and round, to the back top edge.
-    const path = [[zf, base], [zf, base + Hh - R]];
-    for (let i = 1; i <= arcSteps; i++) { const a = (i / arcSteps) * (Math.PI / 2); path.push([zf - R * (1 - Math.cos(a)) - 0, base + Hh - R + R * Math.sin(a)]); }
-    path.push([zb, base + Hh]);
-    const vertices = [], indices = [];
-    path.forEach((p, i) => {
-      vertices.push(x0 + 0.012, p[1], p[0], x1 - 0.012, p[1], p[0],
-        x0 + 0.012, p[1], p[0] - 0.008, x1 - 0.012, p[1], p[0] - 0.008);
+    const path = profile.slice(1).reverse();
+    const vertices = [], normals = [], indices = [];
+    path.forEach(([z, y], i) => {
+      // Offset along the arc normal so the 8 mm pane stays thick over the horizontal top.
+      const angle = THREE.MathUtils.clamp((i - 1) / arcSteps, 0, 1) * Math.PI / 2;
+      const ny = Math.sin(angle), nz = Math.cos(angle);
+      for (const inset of [0, 0.008]) {
+        const sign = inset ? -1 : 1;
+        for (const x of [x0 + 0.016, x1 - 0.016]) {
+          vertices.push(x, y - inset * ny, z - inset * nz);
+          normals.push(0, sign * ny, sign * nz);
+        }
+      }
       if (i) {
         const k = (i - 1) * 4;
         indices.push(k, k + 1, k + 4, k + 1, k + 5, k + 4,
@@ -1214,14 +1232,22 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     });
     const end = (path.length - 1) * 4;
     indices.push(0, 2, 1, 1, 2, 3, end, end + 1, end + 2, end + 1, end + 3, end + 2);
-    const front = new THREE.BufferGeometry(); front.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3)); front.setIndex(indices); front.computeVertexNormals();
-    part("glass", front, { tile: 1 });
+    const front = new THREE.BufferGeometry(); front.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3)); front.setIndex(indices);
+    front.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+    part("caseGlass", front, { tile: 1 });
     // Steel frame: rods along the profile at both ends, plus rods across the front foot, the top front edge and the back top edge.
-    const ring = [[zb, base], [zb, base + Hh], ...path.slice(1, path.length - 1).map((p) => [p[0], p[1]]), [zf, base]];
-    for (const x of [x0 + 0.012, x1 - 0.012]) for (let i = 0; i < ring.length - 1; i++) part("black", rodGeometry([x, ring[i][1], ring[i][0]], [x, ring[i + 1][1], ring[i + 1][0]], 0.006), { tile: 1 });
+    for (const x of [x0 + 0.012, x1 - 0.012]) {
+      for (let i = 1; i < profile.length; i++) {
+        const [z0, y0] = profile[i - 1], [z1, y1] = profile[i];
+        part("black", rodGeometry([x, y0, z0], [x, y1, z1], 0.006), { tile: 1 });
+      }
+    }
     for (const p of [[zf, base], [zb, base + Hh], [zf, base + Hh - R]]) part("black", rodGeometry([x0 + 0.012, p[1], p[0]], [x1 - 0.012, p[1], p[0]], 0.006), { tile: 1 });
     const shelfY = base + 0.28;
-    slab("glass", [x0 + 0.014, x1 - 0.014], [shelfY - 0.003, shelfY + 0.003], [zb + 0.01, zf - 0.015], { tile: 1 });
+    slab("caseGlass", [x0 + 0.016, x1 - 0.016], [shelfY - 0.003, shelfY + 0.003], [zb + 0.01, zf - 0.015], { tile: 1 });
+    // Polished green edge on the exposed 6 mm shelf.
+    part("loungeDetail", colorize(new THREE.BoxGeometry(x1 - x0 - 0.04, 0.006, 0.001)
+      .translate(cx, shelfY, zf - 0.0145), 0x69978a), { tile: 1 });
     // A thin smoked-clay display liner leaves the glass edge visible and gives the pale pastries a quiet backdrop.
     part("loungeDetail", colorize(new THREE.BoxGeometry(x1 - x0 - 0.09, 0.002, zf - zb - 0.10)
       .translate(cx, shelfY + 0.0025, (zb + zf) / 2), 0x80685b), { tile: 1 });
@@ -1266,8 +1292,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     // Fruit tart, two small French tarts and a layered slice fill the raised upper plates.
     const tart = (x, y, z, radius) => {
-      part("cookie", new THREE.CylinderGeometry(radius, radius * 0.86, 0.026, 24).translate(x, y, z), { tile: 1 });
-      part("ceramic", new THREE.CylinderGeometry(radius * 0.83, radius * 0.83, 0.006, 24).translate(x, y + 0.015, z), { tile: 1 });
+      const crust = new THREE.CylinderGeometry(radius, radius * 0.86, 0.026, 48);
+      const pos = crust.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const flute = 1 + 0.045 * Math.cos(12 * Math.atan2(pos.getZ(i), pos.getX(i)));
+        pos.setXYZ(i, pos.getX(i) * flute, pos.getY(i), pos.getZ(i) * flute);
+      }
+      crust.computeVertexNormals();
+      detail(crust.translate(x, y, z), 0xb86529);
+      detail(new THREE.CylinderGeometry(radius * 0.83, radius * 0.83, 0.006, 24).translate(x, y + 0.015, z), 0xffda83);
       const rim = Array.from({ length: 33 }, (_, i) => {
         const a = i * Math.PI / 16, r = radius * (0.93 + 0.035 * Math.cos(a * 12));
         return [x + Math.cos(a) * r, y + 0.014 + 0.0015 * Math.cos(a * 12), z + Math.sin(a) * r];
@@ -1278,40 +1311,93 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const plateTop = (px) => plates.find(([x, y]) => x === px && y > shelfY)[1] + 0.009, seat = (px) => plateTop(px) + 0.013 - 0.0005;
     const bigTartY = seat(1.74), smallTartY = seat(2.17);
     tart(1.75, bigTartY, pz, 0.062);
-    for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9, hex = [0xc53b36, 0x344c81, 0xe9b743][i % 3]; detail(new THREE.SphereGeometry(0.012, 8, 6).translate(1.75 + Math.cos(a) * 0.033, bigTartY + 0.026, pz + Math.sin(a) * 0.033), hex); }
+    // Twisted ridges from a star piping tip. The base sits on custard or icing.
+    const cream = (x, y, z, r) => {
+      const dollop = new THREE.LatheGeometry([[0, 0], [.86, 0], [1, .35], [.73, .8], [.33, 1.13], [0, 1.38]]
+        .map(([u, v]) => new THREE.Vector2(u * r, v * r)), 24);
+      const pos = dollop.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const h = pos.getY(i) / r;
+        const fold = 1 + .16 * Math.cos(6 * Math.atan2(pos.getX(i), pos.getZ(i)) + 4 * h);
+        pos.setXYZ(i, pos.getX(i) * fold + .12 * r * h * h, pos.getY(i), pos.getZ(i) * fold);
+      }
+      dollop.computeVertexNormals();
+      detail(dollop.translate(x, y, z), 0xfff1d8);
+    };
+    cream(1.75, bigTartY + 0.018, pz, 0.018);
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI * 2 / 9, r = [0.012, 0.010, 0.011][i % 3];
+      const height = i % 3 === 0 ? 0.016 : r;
+      detail(new THREE.SphereGeometry(1, 10, 7).scale(r, height, r)
+        .translate(1.75 + Math.cos(a) * 0.036, bigTartY + 0.017 + height, pz + Math.sin(a) * 0.036),
+        [0xc62131, 0x343356, 0xf69917][i % 3]);
+    }
     for (const [x, z] of [[2.13, pz - 0.036], [2.20, pz - 0.036], [2.13, pz + 0.035], [2.20, pz + 0.035]]) {
       tart(x, smallTartY, z, 0.026);
-      part("ceramic", new THREE.SphereGeometry(0.021, 12, 8).scale(1, 0.65, 1).translate(x, smallTartY + 0.02, z), { tile: 1 });
+      cream(x, smallTartY + 0.018, z, 0.015);
     }
     // A cut wedge shows its sponge, cream and fruit layers on both exposed faces.
-    // The wedge sat 10 mm over its plate and its back corner reached the tart stand: it moves to x 2.00 (all of it over the 1.98 plate, whose croissant moved to the
-    // lower shelf) and down so its lowest bevel is 0.5 mm into the plate top (shelfY + 0.012; the lowest layer bottom was shelfY + 0.022).
-    const WEDGE_X = 2.0, WEDGE_DY = -0.0105;
+    const WEDGE_X = 2.0, cakeBase = plateTop(1.98) - 0.0005;
     const cakeOutline = new THREE.Shape();
     cakeOutline.moveTo(-0.057, 0.039); cakeOutline.lineTo(0.057, 0.039);
     cakeOutline.lineTo(0.006, -0.073); cakeOutline.quadraticCurveTo(0, -0.080, -0.006, -0.073);
     cakeOutline.closePath();
-    for (const [y, h, hex] of [[0.029, 0.012, 0xe5b57a], [0.042, 0.009, 0xf4e6cf], [0.052, 0.005, 0xb94b49], [0.06, 0.012, 0xe5b57a]]) {
-      const layer = new THREE.ExtrudeGeometry(cakeOutline, { depth: h, bevelEnabled: true,
-        bevelSize: 0.001, bevelThickness: 0.001, bevelSegments: 1, curveSegments: 4 });
-      detail(layer.rotateX(-Math.PI / 2).translate(WEDGE_X, shelfY + y - h / 2 + WEDGE_DY, pz - 0.01), hex);
+    // Stack from the plate up, counting both bevels in each layer's height.
+    let cakeTop = cakeBase;
+    for (const [height, hex] of [[0.014, 0x91401e], [0.009, 0xffefd7], [0.006, 0x971d36],
+      [0.013, 0xc57232], [0.009, 0xffefd7], [0.005, 0x76202e]]) {
+      const bevel = 0.0007;
+      const layer = new THREE.ExtrudeGeometry(cakeOutline, { depth: height - 2 * bevel, bevelEnabled: true,
+        bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 4 });
+      detail(layer.rotateX(-Math.PI / 2).translate(WEDGE_X, cakeTop + bevel, pz - 0.01), hex);
+      cakeTop += height;
     }
-    detail(new THREE.SphereGeometry(0.012, 8, 6).translate(WEDGE_X, shelfY + 0.077 + WEDGE_DY, pz - 0.01), 0xc53b36);
-    for (const [dx, dz] of [[-0.022, -0.01], [0.022, 0.008]])
-      detail(new THREE.SphereGeometry(0.009, 8, 6).scale(1.3, 0.65, 1).translate(WEDGE_X + dx, shelfY + 0.073 + WEDGE_DY, pz + dz - 0.01), 0xf6ead7);
+    for (const dx of [-0.026, 0.026]) cream(WEDGE_X + dx, cakeTop, pz - 0.026, 0.011);
+    const berry = new THREE.SphereGeometry(0.013, 16, 12);
+    const skin = berry.attributes.position;
+    for (let i = 0; i < skin.count; i++) {
+      const width = 1 + 0.29 * skin.getY(i) / 0.013;
+      skin.setXYZ(i, skin.getX(i) * width, skin.getY(i) * 1.22, skin.getZ(i) * width);
+    }
+    berry.computeVertexNormals();
+    detail(berry.translate(WEDGE_X, cakeTop + 0.014, pz - 0.018), 0xbc1728);
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5;
+      detail(new THREE.SphereGeometry(1, 8, 4).scale(0.007, 0.0014, 0.003)
+        .translate(0.005, 0, 0).rotateZ(-0.31).rotateY(angle)
+        .translate(WEDGE_X, cakeTop + 0.030, pz - 0.018), 0x597134);
+    }
+    for (const [dx, dz] of [[-0.010, 0.005], [0.010, 0.010]]) {
+      detail(new THREE.SphereGeometry(0.008, 10, 8).translate(WEDGE_X + dx, cakeTop + 0.0075, pz + dz), 0x343356);
+    }
     // Contact checks (physics audit, 'rest'): each seated cake's lowest point against its plate top, inside the plate.
     const onPlate = (name, x, y, z, radius, px) => registerSupport(name, "rest", { base: { x, y, z, radius }, surface: { shape: "circle", x: px, y: plateTop(px), z: pz, radius: 0.09 } });
     onPlate("pastry-seat-fruit-tart", 1.75, bigTartY - 0.013, pz, 0.062, 1.74);
     for (const [x, z] of [[2.13, pz - 0.036], [2.20, pz - 0.036], [2.13, pz + 0.035], [2.20, pz + 0.035]]) onPlate(`pastry-seat-small-tart-${x}-${z > pz ? "front" : "back"}`, x, smallTartY - 0.013, z, 0.026, 2.17);
-    onPlate("pastry-seat-cake-wedge", WEDGE_X, shelfY + 0.029 - 0.006 - 0.001 + WEDGE_DY, pz + 0.01, 0.06, 1.98);
+    onPlate("pastry-seat-cake-wedge", WEDGE_X, cakeBase, pz + 0.01, 0.06, 1.98);
     // Pastry polish: the macarons and croissants on the upper plates, and the muffins, bottles and other lower-shelf pieces against what they stand on.
     for (const [mx, mz] of [[1.286, pz - 0.027], [1.344, pz - 0.027], [1.286, pz + 0.031], [1.344, pz + 0.031]]) onPlate(`pastry-seat-macaron-${mx}-${mz > pz ? "front" : "back"}`, mx, shelfY + 0.004 + 0.0075, mz, 0.023, 1.32);
     for (const z of [pz - 0.045, pz + 0.035]) onPlate(`pastry-seat-croissant-${z > pz ? "front" : "back"}`, 1.52, CROISSANT_Y - 0.0078, z - 0.013, 0.02, 1.52);
     const onLower = (name, x, y, z, radius, surface) => registerSupport(name, "rest", { base: { x, y, z, radius }, surface });
     const muffin = (x, y, z) => {
-      part("muffinCup", new THREE.LatheGeometry([[0.026, 0], [0.037, 0.042]].map((p) => new THREE.Vector2(p[0], p[1])), 16).translate(x, y, z), { tile: 1 });
-      const dome = new THREE.SphereGeometry(0.043, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.85, 1); part("muffin", dome.translate(x, y + 0.038, z), { tile: 1 });
-      for (let i = 0; i < 5; i++) { const a = i * 1.3; part("chip", new THREE.SphereGeometry(0.0055, 6, 5).translate(x + Math.cos(a) * 0.026, y + 0.058 + (i % 2) * 0.004, z + Math.sin(a) * 0.026), { tile: 1 }); }
+      const cup = new THREE.CylinderGeometry(0.037, 0.026, 0.042, 40, 1, true).toNonIndexed();
+      const pos = cup.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const fold = 1 + 0.045 * Math.cos(20 * Math.atan2(pos.getZ(i), pos.getX(i)));
+        pos.setXYZ(i, pos.getX(i) * fold, pos.getY(i), pos.getZ(i) * fold);
+      }
+      cup.computeVertexNormals();
+      part("muffinCup", cup.translate(x, y + 0.021, z), { tile: 1 });
+      const dome = new THREE.SphereGeometry(0.043, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      dome.scale(1, 0.85, 1);
+      part("muffin", dome.translate(x, y + 0.038, z), { tile: 1 });
+      // Embed the chips in the actual ellipsoid rather than a flat ring below its crust.
+      for (let i = 0; i < 6; i++) {
+        const a = i * 2.4 + x * 19, r = 0.009 + i * 0.005;
+        const rise = 0.85 * Math.sqrt(0.043 ** 2 - r ** 2);
+        part("chip", new THREE.SphereGeometry(0.005, 6, 5)
+          .translate(x + Math.cos(a) * r, y + 0.038 + rise - 0.002, z + Math.sin(a) * r), { tile: 1 });
+      }
     };
     muffin(1.46, base + 0.0085, pz - 0.015); muffin(1.545, base + 0.0085, pz + 0.028); // on the plate top (base + 9 mm), 0.5 mm in; the second moved 1.6 cm in so its foot no longer hangs past the plate rim
     // Paul 2026-11-18: the bottom shelf looked thin; the muffin is the pastry it already repeats, so four more stand in a back row on the oak (0.5 mm in), clear of the plate
