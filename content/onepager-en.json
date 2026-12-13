@@ -4,53 +4,53 @@
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
   "kicker": "Human–AI delivery portfolio · International sales & craft",
-  "title": "I turn 15 years of international sales judgment into tools that people and AI can run together.",
+  "title": "Fifteen years of international sales judgment, built into tools teams and AI can run tomorrow.",
   "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "For leaders putting AI into real sales and operations. A former international sales and marketing director; NCCU accounting taught me to count and spot risk first, and I add team management and mainland China channels.",
+  "subtitle": "For leaders bringing AI into live commercial operations. International sales and marketing director background with NCCU accounting discipline—counting margin and risk before committing—paired with team leadership across retail, wholesale, and project channels.",
   "stats": [
     {
       "value": "955",
-      "label": "TOEIC (2019)"
+      "label": "TOEIC (2019) · International commercial fluency"
     },
     {
       "value": "15 yrs",
-      "label": "International sales and marketing"
+      "label": "Global sales, channels & director-level leadership"
     },
     {
       "value": "NCCU",
-      "label": "Accounting: risk and business logic"
+      "label": "Accounting · Margin, risk & deal discipline"
     }
   ],
   "servicesTitle": "WHAT I HELP MOVE FORWARD",
   "services": [
-    "International sales judgment — payment, delivery, responsibility, and unknowns on one surface, with the decision-maker choosing the next step.",
-    "Turning how-to into tools — package one sentence or one judgment into a small tool and process colleagues can use, instead of leaving it in one person's head.",
-    "AI without losing control — people learn it first, agents take over step by step; access, sign-off, and records are clear from the start."
+    "International sales judgment — Put net contribution, payment terms, delivery accountability, and missing evidence on one table before any quote or commitment.",
+    "Turning how-to into tools — Distill senior intuition on buyer screening, pricing, and review into repeatable desks and checklists any team member can run.",
+    "AI without losing control — Prove the human workflow first, then hand off step by step—with explicit permissions, review gates, and audit trails from day one."
   ],
   "deliverablesTitle": "WHAT THE TEAM LEAVES WITH",
   "deliverables": [
     {
-      "title": "A clearer decision question",
-      "body": "Objective, constraints, knowns, and unknowns on one surface, so you can see what is stuck."
+      "title": "One-surface decision spec",
+      "body": "Goals, thresholds, knowns, and gaps aligned on one review view so teams spot the bottleneck in minutes."
     },
     {
-      "title": "Tools the team can pick up",
-      "body": "A sentence or a judgment turned into a small tool or process the team can keep using, with someone responsible for maintaining it."
+      "title": "Handover-ready tools",
+      "body": "Not slideware—lightweight working tools with clear fields and designated maintainers that teams run on day one."
     },
     {
-      "title": "A traceable next move",
-      "body": "Evidence to obtain, questions to ask, and the decision that still belongs to the decision-maker."
+      "title": "Traceable next moves",
+      "body": "Missing evidence, exact buyer or factory questions to ask next, and the final call kept cleanly with the decision-maker."
     }
   ],
-  "leverageTitle": "HOW I WORK · JUDGMENT FIRST, EXECUTION WITH DISCIPLINE",
-  "leverage": "The vision and direction start with me. I prototype, then brainstorm with AI agents, split the work and come at one goal from different angles; nothing goes live until I have looked and said yes.",
-  "garageLabel": "DIGITAL GARAGE · CREATIVE INCUBATOR",
-  "garageTitle": "Ideas need a home, then collisions.",
-  "garageBody": "Unfinished judgments, field observations and hunches live here as small experiments. Each could grow into a much bigger theme, given more friends to collide with and time to mature. Bring yours and knock.",
+  "leverageTitle": "HOW I WORK · HUMAN STANDARDS, AI VELOCITY",
+  "leverage": "I set the commercial direction, risk floor, and acceptance bar. I build a clickable prototype first, then deploy AI agents to stress-test it across sales, margin, and execution—nothing ships until verified.",
+  "garageLabel": "DIGITAL GARAGE · APPLIED PROTOTYPE LAB",
+  "garageTitle": "Turn live bottlenecks into working prototypes.",
+  "garageBody": "Early market hypotheses, negotiation observations, and cross-domain ideas live here as interactive micro-tools rather than static notes. Bring a real question and test it together.",
   "garageHref": "https://paulstradecraft.com/#garage",
   "worksTitle": "Main works you can open and try",
   "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Start with the four commercial works, then the 3D space and applied AI; all open to try, plus Business English and creative games.",
+  "worksLead": "Led by four commercial decision tools, followed by 3D spatial storytelling and applied AI—every item opens live.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,12 +73,12 @@
     "supplier-scorecard"
   ],
   "works": [
-    "Overseas Lead Discovery — from one product, find who is worth pursuing, rule out the rest, and say what evidence is still missing.",
-    "Commercial Decision Desk — before any commitment, net contribution, payment, and unknowns on one table; the decision-maker decides.",
-    "Trade Profit Navigator — test pre-export costs, cost of funds and duties to see which assumption moves profit most.",
-    "Supplier Scorecard — which factory gets this order? Pass the gates, then compare quality, cost and delivery; no main supplier until the evidence is in.",
-    "ROOMVERSE 3D — step into four 3D rooms, change the walls and light, see the paintings, hear the music.",
-    "AI Lab — practical AI from individuals to company-wide adoption, incl. AI Orchestrator: I set the AI roles and cross-checks; I decide to quote or hold."
+    "Overseas Lead Discovery — Start from one product to rank priority accounts, filter out poor fits, and flag missing evidence.",
+    "Commercial Decision Desk — Audit net contribution, payment exposure, and open unknowns on one desk before committing.",
+    "Trade Profit Navigator — Stress-test pre-export fees, working-capital cost, and tariffs to isolate the biggest margin lever.",
+    "Supplier Scorecard — Screen hard compliance and lead-time gates first, then weigh quality and cost before awarding primary volume.",
+    "ROOMVERSE 3D — Step into four interactive architectural rooms—swap walls, shift daylight, and translate specs into atmosphere.",
+    "AI Lab — Applied AI from solo workflows to company rollout, including AI Orchestrator: agents cross-check; humans decide to quote or hold."
   ],
   "workLinks": [
     "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=en",
@@ -89,6 +89,6 @@
     "https://paulstradecraft.com/ai-lab/?lang=en"
   ],
   "processTitle": "START WITH ONE QUESTION",
-  "process": "Start from one question: a stuck process, a new market, or something you would like AI to think through with you. Clarify where it is stuck first, then decide the next step.",
+  "process": "Start with one live bottleneck—a quote with unclear margin, a new export market, or a sales workflow ready for AI. Clarify what is stuck first, then ship the smallest working step.",
   "disclaimer": "Demo cases use example data; outcomes not verified."
 }
