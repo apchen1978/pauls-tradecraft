@@ -121,65 +121,88 @@ const copy = {
   },
 };
 
+const CARD_ACCENTS = {
+  lead: {
+    pill: "border-cyan/35 bg-cyan/10 text-cyan",
+    num: "text-cyan",
+    topLine: "via-cyan/50",
+  },
+  decision: {
+    pill: "border-amber/40 bg-amber/12 text-gold",
+    num: "text-gold",
+    topLine: "via-amber/55",
+  },
+  margin: {
+    pill: "border-teal-300/35 bg-teal-300/10 text-teal-200",
+    num: "text-teal-200",
+    topLine: "via-teal-300/50",
+  },
+};
+
 // On phones each card shows its number, stage, question and one line of context;
 // the takeaway and demo links open on tap. From md up the card is always fully open.
 function QuestionCard({ card, index, c, lang }) {
   const [open, setOpen] = useState(false);
   const panelId = `three-questions-${card.key}-detail`;
+  const accent = CARD_ACCENTS[card.key] || CARD_ACCENTS.lead;
+  const numLabel = String(index + 1).padStart(2, "0");
   return (
-    <li className="flex border-b border-line py-6 md:border-b-0 md:py-10 md:border-l md:border-line md:px-8 md:first:border-l-0 md:first:pl-0 md:last:pr-0">
-      <article className="flex w-full flex-col">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="font-serif text-4xl font-medium leading-none tracking-[-0.04em] text-amber md:text-7xl" aria-hidden="true">{index + 1}</span>
-          <span className="flex items-center gap-2 text-sm font-medium text-moss">
-            <span className="rounded-full bg-forest px-2.5 py-0.5 text-xs font-semibold text-bone">{card.value}</span>
-            {card.stage}
+    <li className="flex">
+      <article className="glass-card hairline-gradient relative flex w-full flex-col overflow-hidden rounded-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-20px_rgba(56,189,248,0.22)] md:p-7">
+        <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent ${accent.topLine} to-transparent`} />
+        <div className="flex items-center justify-between gap-3">
+          <span className={`font-mono text-2xl font-semibold tracking-[-0.02em] md:text-3xl ${accent.num}`} aria-hidden="true">{numLabel}</span>
+          <span className="flex items-center gap-2 text-xs font-medium text-moss">
+            <span className={`rounded-pill border px-2.5 py-0.5 text-xs font-semibold ${accent.pill}`}>{card.value}</span>
+            <span>{card.stage}</span>
           </span>
         </div>
-        <h3 className="mt-4 text-[1.375rem] font-medium leading-[1.25] tracking-[-0.02em] text-ink md:mt-10 md:text-[1.75rem]">{card.question}</h3>
-        <p className="mt-3 text-base leading-relaxed text-moss md:mt-4">{card.pain}</p>
+        <h3 className="mt-5 text-[1.35rem] font-semibold leading-[1.28] tracking-[-0.02em] text-bone md:mt-6 md:text-[1.45rem]">{card.question}</h3>
+        <p className="mt-2.5 text-sm leading-relaxed text-ondark/85 md:text-base">{card.pain}</p>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="mt-4 flex w-full items-center justify-between gap-3 border-t border-line pt-4 text-left text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+          className="mt-4 flex w-full items-center justify-between gap-3 border-t border-white/10 pt-4 text-left text-sm font-semibold text-cyan md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
         >
           <span>{c.takeaway}</span>
           <CaretDown size={16} weight="bold" aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         <div id={panelId} className={`${open ? "flex" : "hidden"} flex-col md:flex md:flex-1`}>
-          <div className="mt-4 md:mt-8 md:border-t md:border-line md:pt-5">
-            <p className="hidden text-sm font-medium text-moss md:block">{c.takeaway}</p>
-            <p className="text-base leading-relaxed text-forest md:mt-2">{card.takeaway}</p>
+          <div className="mt-4 rounded-field border border-white/[0.08] bg-[#07090E]/55 p-4 md:mt-5">
+            <p className="hidden font-mono text-xs font-semibold uppercase tracking-[0.08em] text-moss md:block">{c.takeaway}</p>
+            <p className="text-sm leading-relaxed text-ondark md:mt-1.5">{card.takeaway}</p>
           </div>
-          <div className="mt-auto pt-6 md:pt-9">
+          <div className="mt-auto pt-5 md:pt-6">
             <a
               href={withDemoLang(LINKS[card.key], lang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-start justify-between gap-4 border-b border-ink pb-3 text-base font-medium text-ink transition-colors hover:border-amber hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+              className="group flex w-full items-center justify-between gap-3 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2.5 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
             >
               <span>{card.cta}</span>
-              <ArrowUpRight size={18} weight="bold" aria-hidden="true" className="mt-1 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <p className="mt-3 text-sm leading-relaxed text-moss">{card.evidence}</p>
-            <a
-              href={DEEP[card.key].startsWith("#") ? DEEP[card.key] : `${DEEP[card.key]}${lang === "en" ? "#en" : ""}`}
-              className="link-pill mt-3 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
-            >
-              {card.deep} →
-            </a>
-            {card.cta2 && (
+            <p className="mt-3 text-xs leading-relaxed text-moss">{card.evidence}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
               <a
-                href={withDemoLang(`${LINKS[card.key]}#mode-gap`, lang)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-pill mt-4 inline-flex items-center text-sm font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+                href={DEEP[card.key].startsWith("#") ? DEEP[card.key] : `${DEEP[card.key]}${lang === "en" ? "#en" : ""}`}
+                className="inline-flex min-h-10 items-center rounded-field border border-white/15 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-ondark transition-colors hover:border-gold/55 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
               >
-                {card.cta2} →
+                {card.deep} →
               </a>
-            )}
+              {card.cta2 && (
+                <a
+                  href={withDemoLang(`${LINKS[card.key]}#mode-gap`, lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center rounded-field border border-white/15 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-ondark transition-colors hover:border-cyan/50 hover:text-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                >
+                  {card.cta2} →
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </article>
@@ -193,46 +216,49 @@ export default function ThreeQuestions() {
   const { open, toggle } = useFold();
   const [introFirst, introRest] = firstSentence(c.intro);
   return (
-    <section id="three-questions" aria-labelledby="three-questions-heading" className="scroll-mt-24 border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-36">
-        <p className="eyebrow">{c.eyebrow}</p>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
-          <h2 id="three-questions-heading" className="max-w-[20ch] text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">{c.title}</h2>
-          <p className="max-w-[44ch] self-end text-base leading-relaxed text-moss md:text-lg">{introFirst}{introRest && <span className={foldClass(open, "inline")}> {introRest}</span>}</p>
+    <section id="three-questions" aria-labelledby="three-questions-heading" className="scroll-mt-24 border-b border-line bg-bone text-ink">
+      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-20">
+        <p className="eyebrow text-cyan">{c.eyebrow}</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
+          <h2 id="three-questions-heading" className="headline-metallic max-w-[20ch] text-[1.85rem] font-semibold leading-[1.16] tracking-[-0.03em] md:text-[2.5rem]">{c.title}</h2>
+          <p className="max-w-[46ch] self-end text-sm leading-relaxed text-ondark md:text-base">{introFirst}{introRest && <span className={foldClass(open, "inline")}> {introRest}</span>}</p>
         </div>
         <FoldToggle open={open} onToggle={toggle} controls="three-questions-intro-more" />
 
         <div id="three-questions-intro-more" className={foldClass(open)}>
-        <p className="mt-8 max-w-[62ch] border-l-2 border-amber pl-4 text-base font-medium leading-relaxed text-forest md:mt-12">{c.chain}</p>
-        <p className="mt-3 pl-4 text-sm">
-          <a
-            href={`/prototype/export-readiness-check/${lang === "en" ? "?lang=en" : ""}`}
-            className="font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
-          >
-            {c.prep} →
-          </a>
-        </p>
+          <div className="mt-6 rounded-card border border-white/10 border-l-2 border-l-amber bg-[#0E131F]/80 px-5 py-4 backdrop-blur-md">
+            <p className="max-w-[70ch] text-sm font-medium leading-relaxed text-ondark md:text-base">{c.chain}</p>
+            <p className="mt-2 text-sm">
+              <a
+                href={`/prototype/export-readiness-check/${lang === "en" ? "?lang=en" : ""}`}
+                className="inline-flex items-center font-semibold text-gold transition-colors hover:text-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+              >
+                {c.prep} →
+              </a>
+            </p>
+          </div>
         </div>
 
-        <ol className="mt-8 grid border-t border-ink md:mt-12 md:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-5 md:mt-10 md:grid-cols-3 lg:gap-6">
           {c.cards.map((card, index) => (
             <QuestionCard key={card.key} card={card} index={index} c={c} lang={lang} />
           ))}
         </ol>
-        <p className="mt-10">
+
+        <div className="mt-8 flex flex-col gap-4 rounded-card border border-white/10 bg-[#0E131F]/70 px-5 py-4 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
           <a
             href="#one-deal"
-            className="link-pill inline-flex items-center gap-2 text-base font-semibold text-forest transition-colors hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+            className="inline-flex w-fit items-center gap-2 rounded-field border border-gold/45 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:border-gold hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             {c.next} ↓
           </a>
-        </p>
-        <p className="mt-8 max-w-[70ch] text-sm leading-relaxed text-moss">{c.note}</p>
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-moss">
-          <span>{c.learnLead}</span>
-          <a className="font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber" href={withDemoLang("/prototype/ai-native-overseas-customer-roadmap/", lang)}>{c.learnRoadmap}</a>
-          <a className="font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber" href="/files/Paul-Tradecraft-Learning-Guide-001-Overseas-Customer-Development-ZH.pdf" target="_blank" rel="noopener noreferrer">{c.learnGuide}</a>
-        </p>
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-moss md:text-sm">
+            <span>{c.learnLead}</span>
+            <a className="font-semibold text-cyan underline decoration-cyan/30 underline-offset-4 hover:text-bone" href={withDemoLang("/prototype/ai-native-overseas-customer-roadmap/", lang)}>{c.learnRoadmap}</a>
+            <a className="font-semibold text-cyan underline decoration-cyan/30 underline-offset-4 hover:text-bone" href="/files/Paul-Tradecraft-Learning-Guide-001-Overseas-Customer-Development-ZH.pdf" target="_blank" rel="noopener noreferrer">{c.learnGuide}</a>
+          </p>
+        </div>
+        <p className="mt-4 max-w-[74ch] text-xs leading-relaxed text-moss">{c.note}</p>
       </div>
     </section>
   );
