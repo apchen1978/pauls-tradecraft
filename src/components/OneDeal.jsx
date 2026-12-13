@@ -87,38 +87,48 @@ const copy = {
   },
 };
 
+const STEP_ACCENTS = {
+  lead: { badge: "border-cyan/35 bg-cyan/10 text-cyan", topLine: "via-cyan/50" },
+  decision: { badge: "border-amber/40 bg-amber/12 text-gold", topLine: "via-amber/55" },
+  margin: { badge: "border-teal-300/35 bg-teal-300/10 text-teal-200", topLine: "via-teal-300/50" },
+};
+
 // On phones each step shows its number, moment and result; the detail and demo link
 // open on tap. From md up the step is always fully open.
 function DealStep({ step, index, c, href }) {
   const [open, setOpen] = useState(false);
   const panelId = `one-deal-${step.key}-detail`;
+  const accent = STEP_ACCENTS[step.key] || STEP_ACCENTS.lead;
+  const numLabel = `STEP ${String(index + 1).padStart(2, "0")}`;
   return (
-    <li className="flex border-b border-line py-6 md:border-b-0 md:py-10 md:border-l md:border-line md:px-8 md:first:border-l-0 md:first:pl-0 md:last:pr-0">
-      <div className="flex w-full flex-col">
-        <p className="text-sm font-medium text-moss">
-          <span className="mr-2 font-serif text-lg text-amber">{index + 1}</span>{step.when}
-        </p>
-        <h3 className="mt-3 text-[1.375rem] font-medium leading-[1.25] tracking-[-0.02em] text-ink md:mt-6 md:text-[1.75rem]">{step.result}</h3>
+    <li className="flex">
+      <div className="glass-card hairline-gradient relative flex w-full flex-col overflow-hidden rounded-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-20px_rgba(56,189,248,0.22)] md:p-7">
+        <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent ${accent.topLine} to-transparent`} />
+        <div className="flex items-center justify-between gap-3">
+          <span className={`rounded-pill border px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider ${accent.badge}`}>{numLabel}</span>
+          <span className="text-xs font-medium text-moss">{step.when}</span>
+        </div>
+        <h3 className="mt-5 text-[1.35rem] font-semibold leading-[1.28] tracking-[-0.02em] text-gold md:mt-6 md:text-[1.45rem]">{step.result}</h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="tap-target mt-3 flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+          className="tap-target mt-4 flex w-full items-center justify-between gap-3 border-t border-white/10 pt-4 text-left text-sm font-semibold text-cyan md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
         >
           <span>{c.more}</span>
           <CaretDown size={16} weight="bold" aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         <div id={panelId} className={`${open ? "flex" : "hidden"} flex-col md:mt-0 md:flex md:flex-1`}>
-          <p className="mt-3 text-base leading-relaxed text-moss md:mt-4">{step.detail}</p>
+          <p className="mt-3 text-sm leading-relaxed text-ondark/90 md:mt-4 md:text-[0.9375rem]">{step.detail}</p>
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-auto inline-flex w-fit items-center gap-2 border-b border-ink pb-2 pt-6 text-base font-medium text-ink transition-colors hover:border-amber hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber md:pt-8"
+            className="group mt-auto inline-flex w-fit items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2.5 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan md:mt-6"
           >
-            {c.open}
-            <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span>{c.open}</span>
+            <ArrowUpRight size={15} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
       </div>
@@ -146,41 +156,41 @@ export default function OneDeal() {
   const href = (key) => withDemoLang(LINKS[key], lang);
   const { open, toggle } = useFold();
   return (
-    <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line bg-paper">
+    <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line bg-gradient-to-b from-[#0B101B] to-[#07090E] text-ink">
       {/* The old "two-minute try" entry was folded into this storyline (task card P2-3); its anchor stays so old links land here. */}
       <span id="try-it" aria-hidden="true" className="absolute top-0 scroll-mt-24" />
-      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-36">
-        <p className="eyebrow">{c.eyebrow}</p>
-        <h2 id="one-deal-heading" className="mt-6 max-w-[22ch] text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] md:text-[3.25rem]">{c.title}</h2>
-        <p className="mt-6 max-w-[56ch] text-base leading-relaxed text-moss md:text-lg">{c.intro}</p>
+      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-20">
+        <p className="eyebrow text-cyan">{c.eyebrow}</p>
+        <h2 id="one-deal-heading" className="headline-metallic mt-3 max-w-3xl text-[1.85rem] font-semibold leading-[1.18] tracking-[-0.03em] md:text-[2.5rem]">{c.title}</h2>
+        <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-ondark md:text-lg">{c.intro}</p>
         <FoldToggle open={open} onToggle={toggle} controls="one-deal-note" />
-        <p id="one-deal-note" className={`mt-3 max-w-[62ch] text-xs leading-relaxed text-moss md:text-sm ${foldClass(open)}`}>{c.note}</p>
+        <p id="one-deal-note" className={`mt-2.5 max-w-[66ch] text-xs leading-relaxed text-moss md:text-sm ${foldClass(open)}`}>{c.note}</p>
 
-        <div id="one-deal-quick" className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-8">
-          <span className="text-sm font-medium text-moss">{c.quick}</span>
+        <div id="one-deal-quick" className="mt-6 flex flex-wrap items-center gap-2.5 rounded-card border border-white/10 bg-[#0E131F]/80 px-4 py-3.5 backdrop-blur-md md:mt-7 md:px-5">
+          <span className="mr-1 text-sm font-medium text-ondark/85">{c.quick}</span>
           {c.quickTools.map((tool) => (
-            <button key={tool.key} type="button" onClick={() => openTool(tool)} className="inline-flex items-center gap-1.5 rounded-field bg-forest px-4 py-2.5 text-sm font-semibold text-bone transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+            <button key={tool.key} type="button" onClick={() => openTool(tool)} className="inline-flex items-center gap-1.5 rounded-field bg-forest px-4 py-2 text-sm font-semibold text-bone transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
               {tool.cta}
               <ArrowDown size={14} weight="bold" aria-hidden="true" />
             </button>
           ))}
           <a
             href={`/prototype/one-deal-story/?from=home&lang=${lang}`}
-            className="inline-flex items-center gap-1.5 rounded-field border border-amber/60 bg-gold/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            className="btn-gold-tech inline-flex items-center gap-1.5 rounded-field bg-gold px-4 py-2 text-sm font-semibold text-pine transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
-            <Play size={13} weight="fill" aria-hidden="true" className="text-amber" />
+            <Play size={13} weight="fill" aria-hidden="true" />
             {c.storyCta}
           </a>
         </div>
 
-        <ol className="mt-8 grid border-t border-ink md:mt-12 md:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-5 md:mt-10 md:grid-cols-3 lg:gap-6">
           {c.steps.map((step, index) => (
             <DealStep key={step.key} step={step} index={index} c={c} href={href(step.key)} />
           ))}
         </ol>
 
-        <div className="mt-10 border-t border-line pt-8 md:mt-20">
-          <p className="max-w-[62ch] text-base leading-relaxed text-moss md:text-lg">{c.closing}</p>
+        <div className="mt-8 border-l-2 border-cyan/50 pl-4 md:mt-10">
+          <p className="max-w-[66ch] text-sm leading-relaxed text-ondark/90 md:text-base">{c.closing}</p>
         </div>
       </div>
     </section>
