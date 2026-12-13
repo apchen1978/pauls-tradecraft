@@ -537,6 +537,39 @@ function makeBoucleTexture() {
   });
 }
 
+// Clear-glass look without transmission (GrokBot 2026-12-14, Paul: the daylight pitcher and tumblers should look more real). Transmission would
+// re-render the whole room once more (83 -> 156 draw calls when it was tried), so this is a fake that costs no extra pass: the surface is nearly
+// see-through face-on and grows opaque toward the silhouette (Fresnel), thick parts (vertex colour darker than white: rim, base) are denser, and the
+// room reflection and highlights are ADDED on top instead of being faded by the alpha (premultiplied blend), so a thin glass wall still shows a
+// bright reflection. One material, no extra draw call; the same on a phone.
+function makeClearGlass(material, { edge = 0.6, power = 2.4, thick = 0.5, tint = [0.78, 0.9, 0.88] } = {}) {
+  material.blending = THREE.CustomBlending;
+  material.blendEquation = THREE.AddEquation;
+  material.blendSrc = THREE.OneFactor;
+  material.blendDst = THREE.OneMinusSrcAlphaFactor;
+  material.blendSrcAlpha = THREE.OneFactor;
+  material.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  material.userData.clearGlass = { edge, power, thick };
+  const f = (v) => v.toFixed(3);
+  const code = [
+    "float cgNdv = clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);",
+    "float cgFres = pow(1.0 - cgNdv, " + f(power) + ");",
+    "#ifdef USE_COLOR",
+    "  float cgThick = clamp(1.0 - dot(vColor.rgb, vec3(0.3333)), 0.0, 1.0);",
+    "#else",
+    "  float cgThick = 0.0;",
+    "#endif",
+    "float cgSpec = dot(outgoingLight, vec3(0.3333));",
+    "float cgA = clamp(diffuseColor.a + " + f(edge) + " * cgFres + " + f(thick) + " * cgThick + 0.35 * cgSpec, 0.0, 0.92);",
+    "vec3 cgTint = vec3(" + tint.map(f).join(", ") + ");",
+    "outgoingLight = outgoingLight * 0.5 + cgTint * 0.18 * cgA * (0.4 + 0.6 * cgFres) + cgTint * 0.05 * cgThick;",
+    "gl_FragColor = vec4(outgoingLight, cgA);",
+  ].join("\n");
+  material.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", code); };
+  material.customProgramCacheKey = () => "clear-glass-" + [edge, power, thick].join("-");
+  return material;
+}
+
 function makeMaterials() {
   const std = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
   const boucle = makeBoucleTexture();
@@ -588,10 +621,11 @@ function makeMaterials() {
     // (83 -> 156). Instead: low opacity, a tight clearcoat, the baked room env map (waterSetGlass in reflectiveBase,
     // assigned in makeMaterials so it is on the material before the first frame), and vertex colours that darken only
     // the rim and the foot so the outline still reads.
-    waterSetGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false,
-      side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.04, vertexColors: true,
-    }),
+    // 2026-12-14: still no transmission, but a Fresnel fake (makeClearGlass): clear face-on, dense at the silhouette, reflections added on top.
+    waterSetGlass: makeClearGlass(new THREE.MeshPhysicalMaterial({
+      color: 0x203030, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false,
+      side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, vertexColors: true,
+    }), { edge: 0.62, power: 2.2, thick: 0.55 }),
     waterLabel: std(0x78959a, 0.78),
     opal: new THREE.MeshStandardMaterial({ color: COLORS.opal, roughness: 0.22, emissive: 0xffdfa4, emissiveIntensity: 0.24 }),
     porcelain: std(0xe1ddd2, 0.72), mugGlaze: std(0xb0533c, 0.30), mugCoffee: std(0x1b120c, 0.3), coffee: std(0x47372b, 0.78), coffeeBeanLight: std(0x805536, 0.8),
@@ -5653,8 +5687,8 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       list.push(geometry);
     };
     const lathe = (profile, segments = 28) => weldSmooth(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
-    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0x6a918c, GLASS_FOOT = 0x5e827c;
-    const WATER_BODY = 0x8fb8bc, WATER_SURFACE = 0xe8f4f4, WATER_LINE = 0x5e8b90;
+    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0x93b3ad;
+    const WATER_BODY = 0xc4e0e2;
     const colorGlassShell = (geometry, rimY, footY) => {
       const pos = geometry.attributes.position;
       const colors = new Float32Array(pos.count * 3);
@@ -5670,11 +5704,11 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     // a heavy 11 mm floor, a rounded rim about 5.5 mm thick so the lip reads, a pinched pour spout, a D handle with
     // both ends buried and capped.
     const PITCHER_H = 0.219, PITCHER_FILL = 0.168; // 76.7 %
-    const pitcherGlass = lathe([
-      [0, 0], [0.046, 0], [0.052, 0.006], [0.060, 0.020], [0.068, 0.070], [0.066, 0.115], [0.056, 0.160], [0.047, 0.190],
-      [0.046, 0.204], [0.050, 0.214], [0.0490, 0.219], [0.0435, 0.219], [0.0420, 0.214], [0.043, 0.190], [0.052, 0.160],
-      [0.062, 0.115], [0.064, 0.070], [0.056, 0.022], [0.044, 0.011], [0, 0.011],
-    ], 36);
+    // Smooth profile runs (a spline through the old control points, resampled): the belly no longer shows polygon steps.
+    const run = (pts, n) => new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map((q) => [q.x, q.y]);
+    const PITCHER_OUTER_RUN = [[0.046, 0], [0.052, 0.006], [0.060, 0.020], [0.068, 0.070], [0.066, 0.115], [0.056, 0.160], [0.047, 0.190], [0.046, 0.204], [0.050, 0.214]];
+    const PITCHER_INNER_RUN = [[0.0420, 0.214], [0.043, 0.190], [0.052, 0.160], [0.062, 0.115], [0.064, 0.070], [0.056, 0.022], [0.044, 0.011]];
+    const pitcherGlass = lathe([[0, 0], ...run(PITCHER_OUTER_RUN, 40), [0.0490, 0.219], [0.0435, 0.219], ...run(PITCHER_INNER_RUN, 36), [0, 0.011]], 44);
     {
       const pos = pitcherGlass.attributes.position;
       for (let i = 0; i < pos.count; i++) {
@@ -5686,22 +5720,29 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       pos.needsUpdate = true;
       pitcherGlass.computeVertexNormals();
     }
-    bake(glassParts, colorGlassShell(pitcherGlass, 0.208, 0.020), GLASS_WALL);
-    // Heavy glass foot as a dense puck (reads as thickness at the base, not an empty shell).
-    bake(glassParts, colorGlassShell(weldSmooth(new THREE.CylinderGeometry(0.044, 0.046, 0.010, 32)), 1, 0.006), GLASS_FOOT, [0, 0.005, 0]);
-    // D-handle: both ends finish inside the wall, then a sphere caps each buried mouth.
-    const HANDLE_TUBE = 0.0085;
-    const handleStart = new THREE.Vector3(0.044, 0.180, 0), handleEnd = new THREE.Vector3(0.058, 0.066, 0);
+    bake(glassParts, colorGlassShell(pitcherGlass, 0.208, 0.012), GLASS_WALL);
+    // D-handle (2026-12-14: a slimmer 6.2 mm tube; each end is fused into the wall surface and capped with a flattened sphere, 2 mm deep, so nothing
+    // pokes into the hollow): the attachment x comes from the pitcher's own outer profile, so the handle follows the belly.
+    const PITCHER_OUTER = run(PITCHER_OUTER_RUN, 60), PITCHER_INNER = run(PITCHER_INNER_RUN, 60).reverse(); // dense, ascending in height
+    const radiusAt = (pts, y) => { for (let i = 1; i < pts.length; i++) if (y <= pts[i][1]) { const [r0, y0] = pts[i - 1], [r1, y1] = pts[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return pts[pts.length - 1][0]; };
+    const HANDLE_TUBE = 0.0062, HANDLE_TOP_Y = 0.184, HANDLE_LOW_Y = 0.076;
+    const handleStart = new THREE.Vector3(radiusAt(PITCHER_OUTER, HANDLE_TOP_Y) - 0.001, HANDLE_TOP_Y, 0), handleEnd = new THREE.Vector3(radiusAt(PITCHER_OUTER, HANDLE_LOW_Y) - 0.001, HANDLE_LOW_Y, 0);
     bake(glassParts, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      handleStart, new THREE.Vector3(0.080, 0.190, 0), new THREE.Vector3(0.104, 0.145, 0),
-      new THREE.Vector3(0.098, 0.098, 0), new THREE.Vector3(0.078, 0.066, 0), handleEnd,
-    ]), 28, HANDLE_TUBE, 8, false), GLASS_WALL);
-    bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8), GLASS_WALL, handleStart.toArray());
-    bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8), GLASS_WALL, handleEnd.toArray());
-    // Water as a closed solid 1.5 mm inside the glass, filled to 76.7 %, with a flat surface and a darker meniscus ring.
-    bake(waterParts, lathe([[0, 0.012], [0.044, 0.012], [0.0525, 0.022], [0.0625, 0.070], [0.0605, 0.115], [0.0505, 0.160], [0.0468, 0.168], [0, 0.168]], 36), WATER_BODY);
-    bake(waterParts, new THREE.CylinderGeometry(0.0466, 0.0466, 0.0010, 32), WATER_SURFACE, [0, PITCHER_FILL + 0.0006, 0]);
-    bake(waterParts, new THREE.TorusGeometry(0.0462, 0.00115, 8, 32), WATER_LINE, [0, PITCHER_FILL + 0.0006, 0], [Math.PI / 2, 0, 0]);
+      handleStart, new THREE.Vector3(0.078, 0.195, 0), new THREE.Vector3(0.104, 0.152, 0),
+      new THREE.Vector3(0.102, 0.108, 0), new THREE.Vector3(0.090, 0.082, 0), handleEnd,
+    ]), 40, HANDLE_TUBE, 10, false), GLASS_WALL);
+    bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8).scale(0.3, 1, 1), GLASS_WALL, handleStart.toArray());
+    bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8).scale(0.3, 1, 1), GLASS_WALL, handleEnd.toArray());
+    // Water: a closed solid 0.9 mm inside the glass's inner wall (taken from the inner profile), filled to 76.7 %. The top is a real meniscus: the
+    // surface climbs the wall about 1.3 mm and curves down to the flat middle, so the edge catches light like a real water line.
+    const waterLathe = (innerPts, floorY, fill, segments, gap = 0.0009) => {
+      const ys = [floorY, ...innerPts.map((q) => q[1]).filter((y) => y > floorY + 0.004 && y < fill - 0.006)];
+      const r = (y) => radiusAt(innerPts, y) - gap;
+      const wall = ys.map((y) => [r(y), y]);
+      const rTop = radiusAt(innerPts, fill + 0.0013) - 0.0002;
+      return lathe([[0, floorY], ...wall, [r(fill - 0.004), fill - 0.004], [rTop, fill + 0.0013], [rTop - 0.0016, fill + 0.0004], [rTop - 0.0045, fill], [0, fill]], segments);
+    };
+    bake(waterParts, waterLathe(PITCHER_INNER, 0.0125, PITCHER_FILL, 44), WATER_BODY);
     // Two Meyer-lemon slices floating just under the surface, tilted against each other; opaque so they do not wash out in the water.
     const lemonFlesh = (radius = 0.022) => {
       const flesh = new THREE.CylinderGeometry(radius, radius, 0.0038, 20);
@@ -5725,18 +5766,19 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     };
     const LEMON_SLICES = [[0.010, 0.160, 0.012, 0.22, 0.3], [-0.016, 0.164, -0.010, -0.30, 1.4]];
     for (const [x, y, z, tilt, yaw] of LEMON_SLICES) bake(lemonParts, lemonFlesh(), 0xf3d35a, [x, y, z], [tilt, yaw, 0.12]);
-    // Dinner water-glass profile (0.072 m x 0.082 m), both filled about three-quarters, with their own meniscus.
+    // Water tumblers (2026-12-14: 69 mm across the rim, 82 mm tall, straight taper, a 2.4 mm wall and a 9.5 mm heavy base, rolled rim): the old
+    // profile had a 6-7 mm wall and a bulge under a narrower rim, which read as a thick plastic cup. Both filled about three-quarters, each with a meniscus.
     const TUMBLER_H = 0.082;
     const tumblerProfile = [
-      [0, 0], [0.0230, 0], [0.0299, 0.004], [0.0349, 0.012], [0.0360, 0.0640], [0.0349, 0.0800], [0.0334, 0.0820],
-      [0.0298, 0.0820], [0.0286, 0.0800], [0.0299, 0.012], [0.0241, 0.008], [0, 0.008],
+      [0, 0], [0.0255, 0], [0.0278, 0.0015], [0.0285, 0.006], [0.0345, 0.0800], [0.0344, 0.0815], [0.0338, 0.0824], [0.0328, 0.0824], [0.0321, 0.0815],
+      [0.0320, 0.0800], [0.0265, 0.0125], [0.0250, 0.0100], [0, 0.0095],
     ];
+    const TUMBLER_INNER = [[0.0250, 0.0100], [0.0265, 0.0125], [0.0320, 0.0800]];
+    const TUMBLER_OUTER = [[0.0285, 0.006], [0.0345, 0.0800]];
     const TUMBLERS = [[-0.110, 0.080, 0.062], [-0.138, -0.048, 0.058]]; // 75.6 % and 70.7 %
     for (const [x, z, fill] of TUMBLERS) {
-      bake(glassParts, colorGlassShell(lathe(tumblerProfile, 24), 0.076, 0.010), GLASS_WALL, [x, 0, z]);
-      bake(waterParts, lathe([[0, 0.008], [0.0235, 0.008], [0.0294, 0.012], [0.0298, fill], [0, fill]], 24), WATER_BODY, [x, 0, z]);
-      bake(waterParts, new THREE.CylinderGeometry(0.0296, 0.0296, 0.0009, 24), WATER_SURFACE, [x, fill + 0.0005, z]);
-      bake(waterParts, new THREE.TorusGeometry(0.0293, 0.0009, 8, 24), WATER_LINE, [x, fill + 0.0005, z], [Math.PI / 2, 0, 0]);
+      bake(glassParts, colorGlassShell(lathe(tumblerProfile, 36), 0.0795, 0.0095), GLASS_WALL, [x, 0, z]);
+      bake(waterParts, waterLathe(TUMBLER_INNER, 0.0102, fill, 36), WATER_BODY, [x, 0, z]);
     }
     const mergeFor = (list, label) => {
       const merged = mergeGeometries(list, false);
@@ -5745,9 +5787,9 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       list.forEach((geometry) => geometry.dispose());
       return merged;
     };
-    const waterMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.34, depthWrite: false, vertexColors: true,
-    });
+    const waterMaterial = makeClearGlass(new THREE.MeshPhysicalMaterial({
+      color: 0x365a5e, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, vertexColors: true,
+    }), { edge: 0.45, power: 1.8, thick: 0, tint: [0.4, 0.68, 0.7] });
     waterMaterial.name = "room03-water-set-water";
     const lemonMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, vertexColors: true });
     lemonMaterial.name = "room03-water-set-lemon";
@@ -5832,6 +5874,17 @@ function buildHouseholdProps(scene, m, onPropLoad) {
         roughness: m.waterSetGlass.roughness,
         clearcoat: m.waterSetGlass.clearcoat,
         hasEnv: Boolean(m.waterSetGlass.envMap),
+      },
+      // 2026-12-14 realism numbers (mm): thin walls, a heavy base, the handle fused into the wall, a real meniscus, the Fresnel glass.
+      realism: {
+        pitcherWallMm: Number(((radiusAt(PITCHER_OUTER, 0.070) - radiusAt(PITCHER_INNER, 0.070)) * 1000).toFixed(1)),
+        tumblerWallMm: Number(((radiusAt(TUMBLER_OUTER, 0.050) - radiusAt(TUMBLER_INNER, 0.050)) * 1000).toFixed(1)),
+        tumblerBaseMm: 9.5, tumblerTopDiameterMm: 69, tumblerHeightMm: Math.round(TUMBLER_H * 1000),
+        waterGapMm: 0.9, meniscusClimbMm: 1.3,
+        handleTubeDiameterMm: Number((HANDLE_TUBE * 2000).toFixed(1)),
+        handleEndsMm: { topOutsideWall: Number(((handleStart.x - radiusAt(PITCHER_OUTER, HANDLE_TOP_Y)) * 1000).toFixed(1)), lowOutsideWall: Number(((handleEnd.x - radiusAt(PITCHER_OUTER, HANDLE_LOW_Y)) * 1000).toFixed(1)), capDepthMm: Number((HANDLE_TUBE * 0.3 * 1000).toFixed(1)) },
+        fresnelGlass: Boolean(m.waterSetGlass.userData.clearGlass), fresnelWater: Boolean(waterMaterial.userData.clearGlass),
+        blending: m.waterSetGlass.blending === THREE.CustomBlending ? "premultiplied-custom" : "normal",
       },
       hasContactShadow: true,
       vertices: setVertices,
@@ -7734,7 +7787,7 @@ export async function start({ stage, onReady = () => {} }) {
   // Soft reflections (ported from Room 02): a tiny made-up room - pale ceiling, warm floor, one bright window panel - baked into an
   // environment map and given ONLY to the metals and glazes below. scene.environment stays unset, so walls, floor and wood keep their
   // exact lighting and no existing luminance check moves. Zero new meshes, zero draw calls.
-  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterSetGlass: 1.8 };
+  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterSetGlass: 1.1 };
   const reflectionMoodScale = { daylight: 1, golden: 0.8, movie: 0.3, night: 0.3, dinner: 0.6, sunday: 0.9, thanksgiving: 0.6 };
   const reflectionEnv = (() => {
     const room = new THREE.Scene();

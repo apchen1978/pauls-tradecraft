@@ -46,6 +46,36 @@ test("daylight water set is clear glass, three-quarters full, and clear of the c
   expect(info.propBounds["tabletop-water-set"]).toBeTruthy();
 });
 
+// GrokBot 2026-12-14 (Paul: the pitcher and the two water glasses should look more real): thin walls and a heavy base like real glassware, a handle
+// fused into the pitcher wall (nothing poking into the hollow), a meniscus, and a Fresnel glass with no transmission pass.
+test("daylight water set: real-glass proportions, fused handle, meniscus and a no-transmission Fresnel glass", async ({ page }) => {
+  await loadRoom(page, 1440);
+  const info = await page.evaluate(() => window.__room03.info());
+  const r = info.waterSet.realism;
+  expect(r.pitcherWallMm, "a pitcher wall of about 4 mm, not a thick shell").toBeGreaterThanOrEqual(3);
+  expect(r.pitcherWallMm).toBeLessThanOrEqual(5);
+  expect(r.tumblerWallMm, "a tumbler wall of about 2.5 mm (was 6-7 mm)").toBeGreaterThanOrEqual(2);
+  expect(r.tumblerWallMm).toBeLessThanOrEqual(3.5);
+  expect(r.tumblerBaseMm, "heavy base").toBeGreaterThanOrEqual(8);
+  expect(r.tumblerTopDiameterMm).toBeGreaterThanOrEqual(66);
+  expect(r.tumblerTopDiameterMm).toBeLessThanOrEqual(74);
+  expect(info.waterSet.tumblerHeightMm).toBeGreaterThanOrEqual(78);
+  expect(info.waterSet.tumblerHeightMm).toBeLessThanOrEqual(90);
+  expect(r.waterGapMm, "the water sits under 1.5 mm from the glass").toBeLessThanOrEqual(1.5);
+  expect(r.meniscusClimbMm).toBeGreaterThanOrEqual(1);
+  // both handle ends are fused into the wall: slightly inside the outer surface, never outside it, and the flattened cap is shallower than the wall
+  expect(r.handleEndsMm.topOutsideWall).toBeLessThan(0);
+  expect(r.handleEndsMm.lowOutsideWall).toBeLessThan(0);
+  expect(r.handleEndsMm.topOutsideWall + r.handleEndsMm.capDepthMm, "the cap stays inside the wall (top)").toBeLessThan(info.waterSet.realism.pitcherWallMm);
+  expect(r.handleTubeDiameterMm, "a slim 12-13 mm glass handle").toBeLessThanOrEqual(13);
+  expect(r.fresnelGlass).toBe(true);
+  expect(r.fresnelWater).toBe(true);
+  expect(r.blending).toBe("premultiplied-custom");
+  expect(info.waterSet.glass.transmission, "still no transmission pass").toBe(0);
+  expect(info.waterSet.meshes, "still three meshes plus the contact shadow").toBe(4);
+  expect(info.waterSet.vertices, "vertex budget of the set").toBeLessThanOrEqual(15000);
+});
+
 test("dinner and thanksgiving hide the water set with the lemon bowl", async ({ page }) => {
   await loadRoom(page, 1440);
   for (const mood of ["dinner", "thanksgiving"]) {
