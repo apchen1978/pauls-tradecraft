@@ -1,54 +1,235 @@
-/* 簡報翻閱器 — Executive Capability Deck（7 頁） */
-"use strict";
-const TOTAL = 7;
-let current = 1;
+import { DECK_META } from "./deck-data.js";
 
-const img = document.getElementById("slideImg");
+const params = new URLSearchParams(window.location.search);
+let lang = params.get("lang") === "en" ? "en" : "zh";
+let current = Math.min(DECK_META.total, Math.max(1, Number(params.get("slide")) || 1));
+let activeLayer = "A";
+let timerId = null;
+
+const imgA = document.getElementById("imgA");
+const imgB = document.getElementById("imgB");
 const counter = document.getElementById("counter");
 const fill = document.getElementById("fill");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
+const chaptersEl = document.getElementById("chapters");
+const backLink = document.getElementById("backLink");
+const headingText = document.getElementById("headingText");
+const subHeadingText = document.getElementById("subHeadingText");
+const introKicker = document.getElementById("introKicker");
+const introCopy = document.getElementById("introCopy");
+const signalsEl = document.getElementById("signals");
+const dlLink = document.getElementById("dlLink");
+const footnoteEl = document.getElementById("footnote");
+const noteBtn = document.getElementById("noteBtn");
+const noteBtnLabel = document.getElementById("noteBtnLabel");
+const noteDrawer = document.getElementById("noteDrawer");
+const noteKicker = document.getElementById("noteKicker");
+const noteText = document.getElementById("noteText");
+const slideAction = document.getElementById("slideAction");
+const autoBtn = document.getElementById("autoBtn");
+const autoLabel = document.getElementById("autoLabel");
+const langBtns = Array.from(document.querySelectorAll(".lang-switch button"));
 
-function show() {
-  img.src = `page-${String(current).padStart(2, "0")}.png`;
-  counter.textContent = `${current} / ${TOTAL}`;
-  fill.style.width = `${(current / TOTAL) * 100}%`;
-  prev.disabled = current <= 1;
-  next.disabled = current >= TOTAL;
+const preloadCache = new Set();
+function preload(src) {
+  if (preloadCache.has(src)) return;
+  preloadCache.add(src);
+  const im = new Image();
+  im.src = src;
 }
 
-function go(delta) {
-  const target = Math.min(TOTAL, Math.max(1, current + delta));
+function slideSrc(index, targetLang = lang) {
+  return `./slides/${targetLang}-${String(index).padStart(2, "0")}.webp`;
+}
+
+function updateUrl() {
+  const nextParams = new URLSearchParams(window.location.search);
+  nextParams.set("lang", lang);
+  nextParams.set("slide", String(current));
+  const nextUrl = `${window.location.pathname}?${nextParams.toString()}`;
+  window.history.replaceState(null, "", nextUrl);
+}
+
+function renderChrome() {
+  const m = DECK_META[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = m.docTitle;
+  backLink.textContent = m.backLabel;
+  backLink.href = `/?lang=${lang}`;
+  headingText.textContent = m.heading;
+  subHeadingText.textContent = m.subHeading;
+  introKicker.textContent = m.introKicker;
+  introCopy.textContent = m.introCopy;
+  signalsEl.innerHTML = m.signals.map((s) => `<span>${s}</span>`).join("");
+  dlLink.textContent = m.downloadLabel;
+  dlLink.href = m.downloadHref;
+  footnoteEl.textContent = m.footnote;
+  noteKicker.textContent = m.noteLabel;
+  prev.setAttribute("aria-label", m.prevLabel);
+  next.setAttribute("aria-label", m.nextLabel);
+
+  langBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+
+  chaptersEl.innerHTML = m.slides
+    .map((s, idx) => {
+      const no = idx + 1;
+      return `<li><button type="button" class="chapter-btn" data-slide="${no}"><span class="ch-no">${s.no}</span><span>${s.tag}</span></button></li>`;
+    })
+    .join("");
+  chaptersEl.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopAuto();
+      goTo(Number(btn.dataset.slide));
+    });
+  });
+
+  renderAutoLabel();
+  renderNoteLabel();
+}
+
+function renderAutoLabel() {
+  const m = DECK_META[lang];
+  autoBtn.setAttribute("aria-pressed", String(Boolean(timerId)));
+  autoLabel.textContent = timerId ? m.pauseLabel : m.playLabel;
+}
+
+function renderNoteLabel() {
+  const m = DECK_META[lang];
+  const open = !noteDrawer.hidden;
+  noteBtn.setAttribute("aria-expanded", String(open));
+  noteBtnLabel.textContent = open ? m.noteHide : m.noteShow;
+}
+
+function showSlide(instant = false) {
+  const m = DECK_META[lang];
+  const info = m.slides[current - 1];
+  const nextSrc = slideSrc(current);
+
+  if (instant || !imgA.getAttribute("src")) {
+    imgA.src = nextSrc;
+    imgA.alt = `${info.no} · ${info.title}`;
+    imgA.classList.add("is-active");
+    imgB.classList.remove("is-active");
+    activeLayer = "A";
+  } else {
+    const incoming = activeLayer === "A" ? imgB : imgA;
+    const outgoing = activeLayer === "A" ? imgA : imgB;
+    incoming.src = nextSrc;
+    incoming.alt = `${info.no} · ${info.title}`;
+    incoming.removeAttribute("aria-hidden");
+    outgoing.setAttribute("aria-hidden", "true");
+    requestAnimationFrame(() => {
+      incoming.classList.add("is-active");
+      outgoing.classList.remove("is-active");
+      activeLayer = activeLayer === "A" ? "B" : "A";
+    });
+  }
+
+  counter.textContent = `${String(current).padStart(2, "0")} / ${String(DECK_META.total).padStart(2, "0")}`;
+  fill.style.width = `${(current / DECK_META.total) * 100}%`;
+  prev.disabled = current <= 1;
+  next.disabled = current >= DECK_META.total;
+
+  chaptersEl.querySelectorAll("button").forEach((btn) => {
+    const isCur = Number(btn.dataset.slide) === current;
+    if (isCur) {
+      btn.setAttribute("aria-current", "step");
+      btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    } else {
+      btn.removeAttribute("aria-current");
+    }
+  });
+
+  noteText.textContent = info.speakerNote;
+  slideAction.textContent = `${info.actionLabel} →`;
+  slideAction.href = info.actionHref;
+
+  // Preload adjacent slides in background
+  if (current + 1 <= DECK_META.total) preload(slideSrc(current + 1));
+  if (current - 1 >= 1) preload(slideSrc(current - 1));
+  updateUrl();
+}
+
+function goTo(index) {
+  const target = Math.min(DECK_META.total, Math.max(1, index));
   if (target !== current) {
     current = target;
-    show();
+    showSlide(false);
   }
 }
 
-prev.addEventListener("click", () => go(-1));
-next.addEventListener("click", () => go(1));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft") go(-1);
-  if (e.key === "ArrowRight") go(1);
-  if (e.key === "Home") { current = 1; show(); }
-  if (e.key === "End") { current = TOTAL; show(); }
+function go(delta) {
+  goTo(current + delta);
+}
+
+function stopAuto() {
+  if (!timerId) return;
+  clearInterval(timerId);
+  timerId = null;
+  renderAutoLabel();
+}
+
+function toggleAuto() {
+  if (timerId) {
+    stopAuto();
+    return;
+  }
+  if (current >= DECK_META.total) goTo(1);
+  timerId = setInterval(() => {
+    if (current >= DECK_META.total) {
+      stopAuto();
+    } else {
+      go(1);
+    }
+  }, 5500);
+  renderAutoLabel();
+}
+
+prev.addEventListener("click", () => { stopAuto(); go(-1); });
+next.addEventListener("click", () => { stopAuto(); go(1); });
+autoBtn.addEventListener("click", toggleAuto);
+noteBtn.addEventListener("click", () => {
+  noteDrawer.hidden = !noteDrawer.hidden;
+  renderNoteLabel();
 });
 
-/* 手機：點左右半邊翻頁；觸控滑動 */
-const stage = document.getElementById("stage");
+langBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const nextLang = btn.dataset.lang;
+    if (nextLang === lang) return;
+    lang = nextLang;
+    renderChrome();
+    showSlide(true);
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") { stopAuto(); go(-1); }
+  else if (e.key === "ArrowRight") { stopAuto(); go(1); }
+  else if (e.key === "Home") { stopAuto(); goTo(1); }
+  else if (e.key === "End") { stopAuto(); goTo(DECK_META.total); }
+  else if (e.key === "n" || e.key === "N") {
+    noteDrawer.hidden = !noteDrawer.hidden;
+    renderNoteLabel();
+  }
+});
+
+const frame = document.getElementById("slideFrame");
 let touchX = null;
-stage.addEventListener("click", (e) => {
-  if (e.target.closest("button")) return;
-  const rect = stage.getBoundingClientRect();
+frame.addEventListener("click", (e) => {
+  stopAuto();
+  const rect = frame.getBoundingClientRect();
   if (e.clientX > rect.left + rect.width / 2) go(1);
   else go(-1);
 });
-stage.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-stage.addEventListener("touchend", (e) => {
+frame.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+frame.addEventListener("touchend", (e) => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
-  if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 40) { stopAuto(); go(dx < 0 ? 1 : -1); }
   touchX = null;
 }, { passive: true });
 
-show();
+renderChrome();
+showSlide(true);
