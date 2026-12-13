@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
+import AnimatedStories from "./components/AnimatedStories.jsx";
 import ThreeQuestions from "./components/ThreeQuestions.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
@@ -49,6 +50,7 @@ export default function BelowFold({ onReady }) {
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
+      <AnimatedStories />
       <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
         <h2 id="explore-heading" className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 text-2xl font-semibold text-gold md:px-6">
           {en ? "Explore by interest" : "依興趣看更多"}
