@@ -10,7 +10,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 169896, meshes: 161 }), // Paul 2026-11-24: the oven's touch panel is real geometry, not a printed patch
+  scene: Object.freeze({ vertices: 170714, meshes: 161 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
   openingDrawCalls: Object.freeze({ desktop: 105, phone: 102 }), // +1 each: the oven panel face is its own textured mesh
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
@@ -109,6 +109,7 @@ export const LEDGER = Object.freeze({
       + "a recessed display well carrying a seven-segment clock, six key wells with thin amber icons (power, mode, temperature, timer, light, lock), "
       + "two indicators on their own base plates and a printed sheet at the front of the stack (+28 vertices, +1 mesh)", vertices: 168240, meshes: 158, desktopCalls: 104, phoneCalls: 101 },
     { date: "2026-12-09", change: "sink towel (Paul): three stacked boxes become a folded waffle-weave cloth (three rounded layers, a lifted corner, a terracotta stripe) with its own matte material: +1112 vertices, +1 mesh, +1 draw call measured against clean main (168784 / 160 / 104 / 101); the older record above had already drifted from main by 544 vertices and 2 meshes", vertices: 169896, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
+    { date: "2026-12-13", change: "Meyer lemons and rounder bowl rim: +818 vertices in the same merged mesh, unchanged calls", vertices: 170714, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
   ]),
 });
 
