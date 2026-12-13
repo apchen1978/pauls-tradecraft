@@ -29,7 +29,7 @@ const COPY = {
       {
         num: "STEP 02 · CHANNEL POSITIONING",
         title: "多通路定位與價值話術分層",
-        body: "把歐美、日本與俄羅斯品牌帶進大陸，或把亞洲製造帶向全球時，專賣店、區域批發與大型工程專案看的是完全不同的指標——話術、樣冊與價格帶必須分開設計。",
+        body: "把歐美與日本品牌帶進中國大陸，或把亞洲製造帶向東南亞、中東與歐美市場時，專賣店、區域批發與工程專案看的是完全不同的指標——話術、樣冊與價格帶必須分開設計。",
         gate: "核心轉譯：同一產品線，針對三種通路各自鎖定核心利益與風險解答",
       },
       {
@@ -174,7 +174,7 @@ const COPY = {
       {
         num: "STEP 02 · CHANNEL POSITIONING",
         title: "Tailored Value Framing by Channel",
-        body: "When bringing European, US, Japanese, or Russian brands into mainland China—or taking Asian manufacturing global—flagship stores, distributors, and project specifiers evaluate completely different proof points.",
+        body: "When bringing European, US, and Japanese brands into mainland China—or taking Asian manufacturing into Southeast Asia, the Middle East, Europe, and the US—flagship stores, distributors, and project specifiers evaluate completely different proof points.",
         gate: "Core Shift: Separate narrative, collateral, and pricing logic for each channel.",
       },
       {

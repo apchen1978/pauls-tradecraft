@@ -377,7 +377,7 @@ const dict = {
     about: {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
-      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，足跡橫跨東南亞、中東與歐美。",
+      intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，主力深耕東南亞、中東與中國大陸本地市場，並涉足歐美。",
       narrative: [
         "曾把歐美與日本品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與工程專案。",
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
@@ -1535,7 +1535,7 @@ const dict = {
     about: {
       eyebrow: "About Me",
       headline: "My background in international sales",
-      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales, developing markets across Southeast Asia, the Middle East, Europe, and the US.",
+      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales and market development, focused on Southeast Asia, the Middle East, and mainland China, with additional exposure to Europe and the US.",
       narrative: [
         "I brought European, American, and Japanese brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
         "Across manufacturing, finance, international trade, and supply chains, I’ve dealt with costs, quotations, customers, suppliers, payments, risk, and decisions made with incomplete information.",
