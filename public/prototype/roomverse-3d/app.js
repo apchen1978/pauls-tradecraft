@@ -1552,13 +1552,13 @@ let lanternMat = null;
   // The living room's main light (Paul, 2026-11-16: the ceiling had light but no fixture). A round washi-paper lantern on a short cord, after Codex's card 69 drawing (A2): a paper globe with a warm
   // glow, thin bamboo rings and a round canopy. It is built here (no model file): about 600 vertices, three meshes. Its glow follows the room's main light: bright in the day moods, dim at night
   // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
-  const LANTERN = { x: .05, z: -1.4, radius: .17, bottom: 2.0 };
+  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.065 };
   { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
     const paper = canvasTex(256, 256, (ctx, w, h) => {
       const tone = ctx.createLinearGradient(0, 0, 0, h);
-      tone.addColorStop(0, "#e6d2ad");
-      tone.addColorStop(.48, "#f7ebd3");
-      tone.addColorStop(1, "#ead6b3");
+      tone.addColorStop(0, "#d5ab76");
+      tone.addColorStop(.48, "#ffedcc");
+      tone.addColorStop(1, "#d9ae72");
       ctx.fillStyle = tone;
       ctx.fillRect(0, 0, w, h);
       let seed = 77;
@@ -1577,7 +1577,7 @@ let lanternMat = null;
         ctx.stroke();
       }
     });
-    lanternMat = new THREE.MeshStandardMaterial({ map: paper, emissive: "#ffd9a0", emissiveMap: paper, emissiveIntensity: .8, roughness: .95 });
+    lanternMat = new THREE.MeshStandardMaterial({ map: paper, emissive: "#ffaf48", emissiveMap: paper, emissiveIntensity: .8, roughness: .95 });
     const globe = add(new THREE.SphereGeometry(R, 28, 18), lanternMat, LANTERN.x, cy, LANTERN.z, false); globe.name = "living-room-lantern";
     const rings = [];
     for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.006, .0025, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
@@ -1659,9 +1659,23 @@ let lanternMat = null;
   }
   // Paul 2026-11-21: the two billboard sprites were cut by the wall (a hard-edged patch, bright on one side only). The light is now two soft pools lying ON the wall (planes parallel to it, 4 mm off, additive): a wide fan up and down + a small core round the shade, symmetric left and right, fading to nothing before any edge.
   const sconceWallGlow = (tex, w, h, cy) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(SCONCE.x + .004, cy, SCONCE.z), new THREE.MeshBasicMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new THREE.Color(2.2, 2.0, 1.8), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.name = "wall-sconce-pool"; m.renderOrder = 2; scene.add(m); return m; };
-  const sconceFanTex = canvasTex(128, 256, (ctx, w, h) => { const ell = (cy, ry, a) => { ctx.save(); ctx.translate(w / 2, cy); ctx.scale(1, ry / (w / 2)); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w / 2); g.addColorStop(0, `rgba(255,214,150,${a})`); g.addColorStop(.4, `rgba(255,196,120,${a * .45})`); g.addColorStop(.75, `rgba(255,184,110,${a * .12})`); g.addColorStop(1, "rgba(255,180,100,0)"); ctx.fillStyle = g; ctx.fillRect(-w / 2, -h, w, h * 2); ctx.restore(); }; ell(96, 92, .75); ell(128, 92, .6); });
+  // Two pools open away from the shade. Painted once and projected onto the wall.
+  const sconceFanTex = canvasTex(128, 256, (ctx, w, h) => {
+    const pixels = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      const dy = Math.abs((y + .5) / h - .5) * 2;
+      const falloff = Math.exp(-(((dy - .32) / .33) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .72, 1));
+      for (let x = 0; x < w; x++) {
+        const dx = Math.abs((x + .5) / w - .5) * 2;
+        const a = falloff * Math.exp(-((dx / (.19 + .38 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .8, 1));
+        const i = 4 * (y * w + x);
+        pixels.data[i] = 255; pixels.data[i + 1] = 169 + 38 * a; pixels.data[i + 2] = 72 + 46 * a; pixels.data[i + 3] = 255 * a;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+  });
   const sconceCoreTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,224,170,.9)"); g.addColorStop(.3, "rgba(255,206,140,.4)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
-  const sconceHalo = sconceWallGlow(sconceFanTex, 1.4, 1.5, 1.95), sconceHaloLow = sconceWallGlow(sconceCoreTex, .5, .5, SCONCE.y); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
+  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .5, .5, SCONCE.y); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
   const downTrim = add(mergeGeometries(DOWNLIGHTS.map(([x, z]) => new THREE.CylinderGeometry(.05, .05, .012, 24).translate(x, H - .006, z))), new THREE.MeshStandardMaterial({ color: "#f2efe8", roughness: .5 }), 0, 0, 0, false);
   downTrim.name = "ceiling-downlight-trims";
   const downLensMat = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#ffe3bd", emissiveIntensity: 0 });
@@ -1967,6 +1981,24 @@ let lanternMat = null;
     for (let k = 0; k < PILLOW_HALF; k++) { const d = fit.rear[k] / 1000; pos.setY(PILLOW_HALF + k, pos.getY(PILLOW_HALF + k) - d); pos.setY(k, pos.getY(k) - d * .5); }
     const inverse = p.quaternion.clone().invert(), pull = new THREE.Vector3(), local = new THREE.Vector3(), indices = seatIndices();
     indices.forEach((index, n) => { const dy = fit.seat[n] / 1000; if (!dy) return; pull.set(0, dy, 0).applyQuaternion(inverse); local.fromBufferAttribute(pos, index).add(pull); pos.setXYZ(index, local.x, local.y, local.z); });
+    // Roll the two patterned shells in the plane of the cloth. Fade the vertical
+    // displacement at the bottom to keep the fitted seat rows under compression.
+    const angle = p.name === "sofa-pillow-green" ? 14 : p.name === "sofa-pillow-terracotta" ? -12 : 0;
+    if (angle) {
+      const tilt = THREE.MathUtils.degToRad(angle), c = Math.cos(tilt), s = Math.sin(tilt);
+      p.position.x += angle > 0 ? .041 : -.012;
+      p.position.y -= .009;
+      for (let k = 0; k < pos.count; k++) {
+        const u = (k % PILLOW_ROW) / PILLOW_NX * 2 - 1;
+        const v = Math.floor((k % PILLOW_HALF) / PILLOW_ROW) / PILLOW_NZ * 2 - 1;
+        const pinch = (u * v) ** 4;
+        const x = pos.getX(k) * (1 - .084 * pinch), z = pos.getZ(k);
+        const seat = THREE.MathUtils.smoothstep(v, .33, 1);
+        pos.setX(k, x * c + z * s);
+        pos.setZ(k, THREE.MathUtils.lerp(z * (1 - .08 * pinch) * c - x * s, z, seat));
+      }
+      p.updateMatrixWorld(true);
+    }
     pos.needsUpdate = true; p.geometry.computeVertexNormals(); p.geometry.computeBoundingBox(); p.geometry.computeBoundingSphere();
   };
   const pillowBuild = {};
@@ -1983,9 +2015,12 @@ let lanternMat = null;
       if (!color) return;
       for (let i = 0; i < position.count; i++) {
         world.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld);
-        if (world.y < .38 || world.z < sofaBox.min.z + .14) continue;
-        const split = Math.exp(-(((world.x - SX) / .027) ** 2));
-        let shade = 1 - .23 * split * (1 - THREE.MathUtils.smoothstep(world.y, .58, .85));
+        if (world.y < .25 || world.z < sofaBox.min.z + .14) continue;
+        const dx = Math.abs(world.x - SX);
+        const split = Math.exp(-((dx / .025) ** 2));
+        const seat = THREE.MathUtils.smoothstep(world.y, .32, .39) * (1 - THREE.MathUtils.smoothstep(world.y, .59, .72));
+        const under = Math.exp(-(((world.y - .339) / .029) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .76, .82));
+        let shade = (1 - .55 * split * seat) * (1 - .5 * under);
         for (const p of cushions) {
           const dx = (world.x - p.position.x) / .235;
           const dz = (world.z - p.position.z - .032) / .174;
@@ -1996,6 +2031,30 @@ let lanternMat = null;
       }
       color.needsUpdate = true;
     });
+  }
+  // Linen piping. Front profiles measured on the finished sofa in millimetres
+  // (from the centre, floor and front plane). No surface queries at startup.
+  {
+    const seatRim = [
+      [5, 480, 36], [15, 502, 26], [39, 512, 21], [100, 515, 22],
+      [220, 515, 25], [400, 515, 26], [650, 515, 26], [733, 514, 24],
+      [766, 508, 24], [784, 492, 29], [795, 473, 34],
+    ];
+    const armRim = [
+      [821, 303, 15], [821, 410, 13], [821, 550, 14], [822, 668, 13],
+      [833, 711, 9], [855, 739, 11], [890, 748, 10], [924, 742, 11],
+      [948, 719, 12], [956, 682, 12], [958, 530, 12], [958, 316, 9], [956, 192, 10],
+    ];
+    const trims = [];
+    for (const side of [-1, 1]) for (const profile of [seatRim, armRim]) {
+      const points = profile.map(([x, y, depth]) => new THREE.Vector3(SX + side * x / 1000, y / 1000, sofaBox.max.z - depth / 1000));
+      trims.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 56, .0038, 6, false));
+    }
+    const piping = new THREE.Mesh(mergeGeometries(trims), new THREE.MeshStandardMaterial({ color: "#b89976", roughness: .95 }));
+    piping.name = "sofa-linen-welt";
+    piping.receiveShadow = true;
+    scene.add(piping);
+    trims.forEach((g) => g.dispose());
   }
   // the search that produced PILLOW_FIT (QA only, slow): rebuilds each pillow from its definition, searches the pose, shapes it, and returns the numbers to paste
   const bakePillowFit = () => {
@@ -3516,9 +3575,9 @@ let lanternMat = null;
     else floorMat.roughness = FLOORS[state.floor].roughness;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
-    floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceHaloLow.material.opacity = Math.min(.8, v.lanternHalo * 1.5); sconceMat.emissiveIntensity = .22 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
+    floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
     dustPoints.material.opacity = dustAmount(v.win); dustPoints.visible = dustPoints.material.opacity > .02; sunBeamMaterial.opacity = dustAmount(v.win) * .85; sunBeam.visible = sunBeamMaterial.opacity > .01;
-    shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.25, .35 + v.fill * .6); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
+    shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.55, .35 + v.fill * .73); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
     if (tvScreenArtLoaded) tvScreenMat.color.setScalar(v.screenLevel);
     updateRightArtLight(v);
