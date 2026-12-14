@@ -524,6 +524,63 @@ function makeSeatTexture() {
   });
 }
 
+function mineralLabelTexture() {
+  // Three repeats around the bottle keep the little sunrise visible as the view turns.
+  return makeTexture((ctx, w, h) => {
+    ctx.fillStyle = "#fff0ce"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = "#ed7941";
+      ctx.beginPath(); ctx.arc((i + 0.5) * w / 3, 44, 23, 0, 2 * Math.PI); ctx.fill();
+    }
+    for (const [y, phase, color] of [[63, 0, "#86b8b0"], [77, 2, "#387d87"], [91, 4, "#174864"]]) {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x++) {
+        const t = x / w * Math.PI * 6;
+        ctx.lineTo(x, y + 12 * Math.sin(t + phase) + 4 * Math.cos(2 * t + phase));
+      }
+      ctx.lineTo(w, h); ctx.fill();
+    }
+    ctx.fillStyle = "#f1bb74";
+    for (const y of [5, h - 8]) ctx.fillRect(0, y, w, 3);
+  }, 512, 128);
+}
+
+function windowChairTextile(kind) {
+  return makeTexture((ctx, w, h) => {
+    ctx.fillStyle = kind === "throw" ? "#fff0d5" : "#fffdf6";
+    ctx.fillRect(0, 0, w, h);
+    if (kind === "throw") {
+      for (const y of [12, 22, 30, 226, 234, 244]) {
+        ctx.fillStyle = y === 22 || y === 234 ? "#815c43" : "#b38768";
+        ctx.fillRect(0, y, w, 3);
+      }
+      ctx.fillStyle = "#c1956e";
+      for (const x of [6, 248]) ctx.fillRect(x, 0, 2, h);
+    } else if (kind === "pillow") {
+      // A small woven lozenge repeat, framed by the edge of the cushion.
+      ctx.strokeStyle = "#b5be9e";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(7, 7, 242, 242);
+      for (let y = 24; y < h; y += 24) {
+        for (let x = y % 48 ? 32 : 56; x < 240; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 10); ctx.lineTo(x + 7, y);
+          ctx.lineTo(x, y + 10); ctx.lineTo(x - 7, y);
+          ctx.closePath(); ctx.stroke();
+          ctx.fillStyle = "#abb297"; ctx.fillRect(x - 2, y - 2, 4, 4);
+        }
+      }
+    }
+    for (let i = 0; i < w; i += 3) {
+      ctx.fillStyle = "rgba(47,28,16,.13)";
+      ctx.fillRect(i, 0, 1, h);
+      ctx.fillRect(0, i, w, 1);
+      ctx.fillStyle = "rgba(255,255,245,.44)";
+      for (let j = i % 6; j < h; j += 6) ctx.fillRect(i + 1, j, 1, 3);
+    }
+  });
+}
+
 function makeBoucleTexture() {
   return makeTexture((ctx, w, h) => {
     ctx.fillStyle = "#faf8f3"; ctx.fillRect(0, 0, w, h);
@@ -577,10 +634,8 @@ function makeMaterials() {
   const ceiling = std(COLORS.ceiling, 0.86, { map: makeWoodTexture(true, true), emissive: 0x9b6938, emissiveIntensity: 0.34 });
   // The beam over the glass must match the ceiling exactly in every mood.
   const windowBeam = ceiling.clone();
-  const pillowWeave = boucle.clone();
-  pillowWeave.repeat.set(1.7, 1.35);
-  const throwWeave = boucle.clone();
-  throwWeave.repeat.set(1.35, 2.1);
+  const pillowWeave = windowChairTextile("pillow");
+  const throwWeave = windowChairTextile("throw");
   return {
     floor: std(0xcdbb9e, 0.88, { map: makeTerrazzoTexture(), metalness: 0.01 }),
     wall: std(0xd0deea, 0.94, { map: makePlasterTexture() }),
@@ -616,7 +671,10 @@ function makeMaterials() {
     bottleWater: new THREE.MeshStandardMaterial({ color: 0x86c3cf, roughness: 0.06, transparent: true, opacity: 0.62, depthWrite: false }),
     bottleWaterTop: new THREE.MeshStandardMaterial({ color: 0xe4f6f7, roughness: 0.05, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }),
     pebble: std(0x8f8a7e, 0.9),
-    waterBottleGlass: new THREE.MeshPhysicalMaterial({ color: 0xc6d8d5, roughness: 0.19, metalness: 0, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }),
+    waterBottleGlass: makeClearGlass(new THREE.MeshPhysicalMaterial({
+      color: 0x344a51, roughness: 0.11, transparent: true, opacity: 0.13, clearcoat: 0.7,
+      clearcoatRoughness: 0.08, side: THREE.DoubleSide, depthWrite: false,
+    }), { edge: 0.55, power: 2.1 }),
     // Daylight table pitcher and tumblers (Paul 2026-11-11): real clear glass, not a milky shell. Transmission was tried
     // and dropped: three.js renders the whole room into a refraction buffer, which doubled the opening draw calls
     // (83 -> 156). Instead: low opacity, a tight clearcoat, the baked room env map (waterSetGlass in reflectiveBase,
@@ -627,7 +685,7 @@ function makeMaterials() {
       color: 0x203030, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false,
       side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, vertexColors: true,
     }), { edge: 0.62, power: 2.2, thick: 0.55 }),
-    waterLabel: std(0x78959a, 0.78),
+    waterLabel: std(0xffffff, 0.7, { map: mineralLabelTexture() }),
     opal: new THREE.MeshStandardMaterial({ color: COLORS.opal, roughness: 0.22, emissive: 0xffdfa4, emissiveIntensity: 0.24 }),
     porcelain: std(0xe1ddd2, 0.72), mugGlaze: std(0xb0533c, 0.30), mugCoffee: std(0x1b120c, 0.3), coffee: std(0x47372b, 0.78), coffeeBeanLight: std(0x805536, 0.8),
     oilGlass: std(0x526044, 0.4, { metalness: 0.04 }), leafGreen: std(0x405b3d, 0.78, { side: THREE.DoubleSide }), leafGreenLight: std(0x778b53, 0.8, { side: THREE.DoubleSide }), soil: std(0x62513d, 0.98),
@@ -2929,6 +2987,11 @@ const LOUNGE_BACK = Object.freeze({ center: [0, 0.59, -0.26], radii: [0.355, 0.1
 const LOUNGE_ARMS = Object.freeze([-1, 1].map((side) => Object.freeze({
   center: [side * 0.311, 0.52, -0.012], radii: [0.075, 0.138, 0.335], rotation: [-0.12, 0, side * 0.08],
 })));
+// Taper into the seat below the arm, leaving the inside free for the loose textiles.
+const LOUNGE_SIDES = Object.freeze(LOUNGE_ARMS.map(({ center: [x, y, z] }) => ({
+  center: [x * 0.9, (y + LOUNGE_SEAT.center[1]) / 2, z], radii: [0.064, 0.115, 0.245],
+  rotation: [0, 0, -Math.sign(x) * 0.32],
+})));
 const LOUNGE_RIM = Object.freeze([
   [-0.32, 0.55, 0.205], [-0.33, 0.61, -0.115], [-0.25, 0.715, -0.287], [0, 0.775, -0.305],
   [0.25, 0.715, -0.287], [0.33, 0.61, -0.115], [0.32, 0.55, 0.205],
@@ -3097,6 +3160,13 @@ function makeLoungeLegGeometry() {
   legs.forEach((leg) => leg.dispose());
   merged.computeBoundingBox();
   merged.translate(0, -merged.boundingBox.min.y, 0);
+  // Trim the four splayed soles to the same floor plane without moving their tops.
+  const vertices = merged.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    if (vertices.getY(i) < LOUNGE_LEG_TOP_Y / 2) vertices.setY(i, 0);
+  }
+  merged.computeVertexNormals();
+  merged.computeBoundingBox();
   return merged;
 }
 
@@ -3104,7 +3174,7 @@ function measureLoungeFit(chair) {
   if (chair.userData.loungeFit) return chair.userData.loungeFit;
   const seat = loungeSolid(LOUNGE_SEAT);
   const back = loungeSolid(LOUNGE_BACK);
-  const arms = LOUNGE_ARMS.map(loungeSolid);
+  const arms = [...LOUNGE_ARMS, ...LOUNGE_SIDES].map(loungeSolid);
   const rimSamples = new THREE.CatmullRomCurve3(LOUNGE_RIM.map((point) => new THREE.Vector3(...point))).getPoints(120);
   const pointsOf = (name) => {
     const position = chair.getObjectByName(name).geometry.attributes.position;
@@ -3350,7 +3420,33 @@ function buildLoungeChair(scene, m) {
   ];
   const paddedRim = new THREE.CatmullRomCurve3(LOUNGE_RIM.map((point) => new THREE.Vector3(...point)));
   body.push(new THREE.TubeGeometry(paddedRim, 32, 0.047, 7, false));
-  addPart("lounge-upholstery", mergeGeometries(body, false), m.loungeFabric);
+  for (const side of LOUNGE_SIDES) {
+    body.push(placed(new THREE.SphereGeometry(1, 14, 10), side.center, side.radii, side.rotation));
+  }
+  const fabric = m.loungeFabric.clone();
+  fabric.name = "window-peacock-weave";
+  fabric.color.setHex(0x206477);
+  fabric.map = windowChairTextile("chair");
+  fabric.vertexColors = true;
+  const seat = body[0];
+  // Follow the seat's equator so the welt shares the cushion silhouette.
+  const edge = Array.from({ length: 20 }, (_, i) =>
+    new THREE.Vector3().fromBufferAttribute(seat.attributes.position, 7 * 21 + i));
+  const welt = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true), 60, 0.0048, 5, true);
+  body.push(welt);
+  for (const part of body) {
+    const { position: pos, uv } = part.attributes;
+    // The upholstery wraps around the shell, spanning roughly three times its height.
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 3);
+    const colors = [];
+    for (let i = 0; i < pos.count; i++) {
+      const height = THREE.MathUtils.smoothstep(pos.getY(i), 0.31, 0.66);
+      const shade = part === welt ? 1.48 : 0.74 + 0.34 * height;
+      colors.push(shade, shade, shade);
+    }
+    part.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  }
+  addPart("lounge-upholstery", mergeGeometries(body, false), fabric);
   addPart("lounge-oak-legs", makeLoungeLegGeometry(), m.oak);
   addPart("lounge-sage-pillow", placed(makeLoungePillowGeometry(), LOUNGE_PILLOW_POSE.position, [1, 1, 1], LOUNGE_PILLOW_POSE.rotation), m.loungePillow);
   addPart("lounge-draped-throw", makeLoungeThrowGeometry(), m.loungeThrow);
@@ -5212,30 +5308,32 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     shape(new THREE.CylinderGeometry(0.062, 0.061, 0.029, 20), m.oak, [0, 0.1665, 0]);
     shape(new THREE.TorusGeometry(0.060, 0.0025, 5, 20), m.oak, [0, 0.151, 0], [Math.PI / 2, 0, 0]);
   });
-  // Two unbranded 1.5 L-style mineral water bottles beside the takeaway cups.
-  // Approx. 90 mm wide and 310 mm tall, with water below the shoulders.
-  // Paul 2026-11-04: more real, Evian-style PET bottles (no brand text): a slim body with soft grip ribs, a long tapered shoulder, a neck ring
-  // and a ridged cap; water fills to the shoulder and a blank label band wraps the middle. Placed as a loose pair, not a row: one a little
-  // forward and turned, one set back, at uneven spacing.
-  const bottleSpots = [[-1.93, -0.55, -0.7, 0.001]]; // Paul 2026-11-21: the water bottle stands on the floor beside the window lounge chair (whoever sits there may want a drink), which frees the credenza top // Paul 2026-11-21: one bottle is enough, which leaves room for kitchen things (it was a pair)
+  // One unbranded PET bottle at the window chair, with the base ring on the floor.
+  const bottleSpots = [[-1.93, -0.55, -0.7, 0]];
   const waterBottles = bottleSpots.map(([bx, z, yaw, baseY = 0.814], index) => {
     const bottleGroup = buildPropGroup(scene, "mineral-water-bottle-" + (index + 1), [bx, baseY, z], ({ shape }) => {
-      const profile = [[0, 0.001], [0.030, 0.001], [0.038, 0.004], [0.0415, 0.012], [0.042, 0.030], [0.0395, 0.040], [0.042, 0.050], [0.042, 0.150], [0.0395, 0.160], [0.042, 0.170],
-        [0.042, 0.196], [0.039, 0.214], [0.031, 0.236], [0.022, 0.256], [0.0165, 0.272], [0.0155, 0.280], [0.018, 0.283], [0.018, 0.286], [0.0155, 0.288], [0, 0.288]]
+      const profile = [
+        [0, 0.006], [0.026, 0.002], [0.033, 0], [0.038, 0.002], [0.042, 0.012],
+        [0.042, 0.029], [0.040, 0.033], [0.042, 0.037], [0.042, 0.049], [0.040, 0.053], [0.042, 0.057],
+        [0.042, 0.15], [0.040, 0.154], [0.042, 0.158], [0.042, 0.17], [0.040, 0.174], [0.042, 0.178],
+        [0.042, 0.198], [0.039, 0.215], [0.032, 0.232], [0.021, 0.249], [0.015, 0.264],
+        [0.015, 0.277], [0.019, 0.279], [0.019, 0.282], [0.015, 0.283], [0.015, 0.289], [0, 0.289],
+      ].map(([radius, y]) => new THREE.Vector2(radius, y));
+      shape(new THREE.LatheGeometry(profile, 24), m.waterBottleGlass);
+      const fill = [[0, 0.008], [0.033, 0.005], [0.038, 0.013], [0.038, 0.198], [0.036, 0.212]]
         .map(([radius, y]) => new THREE.Vector2(radius, y));
-      shape(new THREE.LatheGeometry(profile, 28), m.waterBottleGlass, [0, 0, 0], [0, yaw, 0]);
-      const fill = [[0, 0.004], [0.039, 0.006], [0.039, 0.194], [0.036, 0.212], [0, 0.212]].map(([radius, y]) => new THREE.Vector2(radius, y));
       shape(new THREE.LatheGeometry(fill, 24), m.bottleWater);
-      shape(new THREE.CircleGeometry(0.0375, 24).rotateX(-Math.PI / 2), m.bottleWaterTop, [0, 0.2125, 0]); // the water surface
-      shape(new THREE.CylinderGeometry(0.0425, 0.0425, 0.062, 28, 1, true), m.waterLabel, [0, 0.105, 0], [0, yaw, 0]);
-      // Ridged screw cap: 28 flutes on the side.
-      const cap = new THREE.CylinderGeometry(0.0175, 0.0175, 0.022, 56, 1);
+      shape(new THREE.CircleGeometry(0.036, 24).rotateX(-Math.PI / 2), m.bottleWaterTop, [0, 0.212, 0]); // the water surface
+      shape(new THREE.CylinderGeometry(0.0425, 0.0425, 0.062, 24, 1, true), m.waterLabel, [0, 0.105, 0], [0, yaw, 0]);
+      // Ridged screw cap: 24 flutes on the side.
+      const cap = new THREE.CylinderGeometry(0.0175, 0.0175, 0.022, 48, 1);
       const cp = cap.attributes.position;
       for (let i = 0; i < cp.count; i++) {
         const x = cp.getX(i), zz = cp.getZ(i), r = Math.hypot(x, zz);
-        if (r > 0.017) { const k = (Math.round(Math.atan2(zz, x) / (Math.PI / 28)) % 2 ? 0.93 : 1); cp.setX(i, x * k); cp.setZ(i, zz * k); }
+        if (r > 0.017) { const k = (Math.round(Math.atan2(zz, x) / (Math.PI / 24)) % 2 ? 0.93 : 1); cp.setX(i, x * k); cp.setZ(i, zz * k); }
       }
       shape(cap, m.porcelain, [0, 0.299, 0]);
+      shape(new THREE.CylinderGeometry(0.017, 0.017, 0.004, 24, 1, true), m.porcelain, [0, 0.2855, 0]);
     });
     return bottleGroup;
   });
@@ -7811,7 +7909,7 @@ export async function start({ stage, onReady = () => {} }) {
   // Soft reflections (ported from Room 02): a tiny made-up room - pale ceiling, warm floor, one bright window panel - baked into an
   // environment map and given ONLY to the metals and glazes below. scene.environment stays unset, so walls, floor and wood keep their
   // exact lighting and no existing luminance check moves. Zero new meshes, zero draw calls.
-  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterSetGlass: 1.1 };
+  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterBottleGlass: 0.88, waterSetGlass: 1.1 };
   const reflectionMoodScale = { daylight: 1, golden: 0.8, movie: 0.3, night: 0.3, dinner: 0.6, sunday: 0.9, thanksgiving: 0.6 };
   const reflectionEnv = (() => {
     const room = new THREE.Scene();
