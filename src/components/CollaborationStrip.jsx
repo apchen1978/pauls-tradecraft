@@ -4,7 +4,7 @@ import { useLang } from "../i18n.jsx";
 
 // Human × AI collaboration strip (Paul 2026-12-07, replaces the old three-pillar "Built With AI" block).
 // Every role line is taken from AI Lab chapter 04 ("How I build this site with a team of AI agents", public/ai-lab/content.js c4);
-// do not write a second description of the roles here. On phones the six cards form one sideways row; the row is its own
+// do not write a second description of the roles here. On phones the seven cards form one sideways row; the row is its own
 // positioning context so nothing inside it can widen the page.
 // Tapping a card moves the gold frame to it (Paul 2026-12-08: more of a feeling that you are choosing who to look at); Paul's card starts selected.
 export default function CollaborationStrip() {
@@ -27,11 +27,11 @@ export default function CollaborationStrip() {
           {s.headline}
         </h2>
         <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-ondark md:text-base">{s.lead}</p>
-        <ol className="relative mt-8 grid grid-cols-6 gap-3 max-lg:-mx-4 max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-2 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden">
-          {s.members.map((m) => {
+        <ol className="relative mt-8 grid grid-cols-12 gap-3 max-lg:-mx-4 max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-2 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden">
+          {s.members.map((m, index) => {
             const on = picked === m.name;
             return (
-              <li key={m.name} className="flex max-lg:w-[68%] max-lg:shrink-0 max-lg:snap-start sm:max-lg:w-[40%]">
+              <li key={m.name} className={`flex max-lg:w-[68%] max-lg:shrink-0 max-lg:snap-start sm:max-lg:w-[40%] ${index < 3 ? "lg:col-span-4" : "lg:col-span-3"}`}>
                 <button
                   type="button"
                   aria-pressed={on}

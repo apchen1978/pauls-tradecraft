@@ -73,11 +73,14 @@ for (const width of [390, 1440]) {
       await page.locator("#remove-human").click();
       await expect(page.locator("#outcome")).toHaveText(x.c3.withHuman);
 
-      // chapter 4: Paul plus four named agents, each with a real example
+      // chapter 4: Paul plus six named agents, each with a real example
       await expect(page.locator(".agent-btn")).toHaveCount(AGENTS.length);
       for (const id of AGENTS) {
         await page.locator(`.agent-btn[data-agent="${id}"]`).click();
         await expect(page.locator("#agent-detail")).toContainText(x.c4.agents[id].example);
+        if (id === "chatgpt") {
+          await expect(page.locator("#agent-detail a")).toHaveAttribute("href", `/prototype/before-sailing/?lang=${lang}`);
+        }
       }
       await expect(page.locator("#story li")).toHaveCount(x.c4.story.length);
       await expect(page.locator("#play-work")).toHaveAttribute("href", `/prototype/match-the-approved-lamp/?lang=${lang}`);

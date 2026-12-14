@@ -34,6 +34,15 @@ for (const width of [390, 1440]) {
       await expect(page.locator(".scene.active")).toHaveCount(1);
       await page.keyboard.press("ArrowRight");
       await expect(page.locator("#title")).toHaveText("先和 AI 腦力激盪。");
+      for (const scene of [1, 2]) {
+        if (scene === 2) await page.keyboard.press("ArrowRight");
+        const labels = page.locator(".scene.active .name");
+        await expect(labels).toHaveCount(scene === 1 ? 3 : 7);
+        for (const member of ["Paul", "CC", "ChatGPT"]) {
+          await expect(labels.filter({ hasText: member })).toHaveCount(1);
+        }
+        expect(await page.locator(".scene.active").innerHTML()).not.toMatch(/undefined|NaN/);
+      }
     });
   });
 }

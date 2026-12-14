@@ -1,4 +1,4 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=8";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=9";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=2";
 import { LATEST, LATEST_TEXT } from "./latest.js";
@@ -179,6 +179,11 @@ function renderTeam() {
   detail.replaceChildren();
   if (state.agent) {
     detail.append(el("b", null, `${x.agents[state.agent].name} · ${x.exampleLabel}`), el("span", null, x.agents[state.agent].example));
+    if (state.agent === "chatgpt") {
+      const link = el("a", null, x.agents.chatgpt.cta + " →");
+      link.href = `/prototype/before-sailing/?lang=${state.lang}`;
+      detail.append(" ", link);
+    }
   } else detail.appendChild(el("span", null, x.pick));
   $("story-title").textContent = x.storyTitle;
   $("story").replaceChildren(...x.story.map(([who, what]) => {

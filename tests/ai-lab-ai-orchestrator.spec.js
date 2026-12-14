@@ -32,6 +32,7 @@ for (const { lang, width, height } of samples) {
     expect((await dek.boundingBox()).y + (await dek.boundingBox()).height).toBeLessThan(height);
     await expect(page.locator("#decisions .orchestrator-card")).toHaveCount(3);
     await expect(page.locator("#roles .orchestrator-panel")).toHaveCount(2);
+    await expect(page.locator("#roles .orchestrator-panel").first().locator("strong")).toHaveText(["Paul", "Claude Code", "ChatGPT", "Codex", "Antigravity"]);
     await expect(page.locator(".orchestrator-flow li")).toHaveCount(3);
     await expect(page.locator(".orchestrator-example")).toContainText(lang === "zh" ? "領先供應商" : "leading supplier");
     const expectedRecord = lang === "zh"

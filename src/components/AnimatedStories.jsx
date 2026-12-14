@@ -8,8 +8,8 @@ const STORIES = [
   {
     id: "collab-story",
     poster: "/prototype/collab-story/og.jpg",
-    zh: { tag: "01 · 人與 AI 怎麼分工", title: "一個人想得到，一群人做得更好", body: "先和 AI 腦力激盪，再分工、互相覆核；沒有我看過、說可以，就不會上線。" },
-    en: { tag: "01 · How human and AI split the work", title: "One person can imagine it. A team does it better.", body: "Brainstorm with AI first, then split the work and cross-check it; nothing goes live until I have looked and said yes." },
+    zh: { tag: "01 · 人與 AI 怎麼分工", title: "一個人想得到，一群人做得更好", body: "我和 CC、ChatGPT 腦力激盪，按任務分工、交叉覆核，最後由我決定是否上線。" },
+    en: { tag: "01 · How human and AI split the work", title: "One person can imagine it. A team does it better.", body: "I brainstorm with CC and ChatGPT, assign the work and arrange a cross-check. I decide when to publish." },
   },
   {
     id: "ai-learning-story",

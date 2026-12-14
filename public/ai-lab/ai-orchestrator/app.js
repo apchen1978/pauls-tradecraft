@@ -12,8 +12,9 @@ const COPY = {
     roles: { title: "誰做什麼", intro: "兩種不同的證據：作品集的實際製作過程，以及 Orchestration Lab 的公開多 agent 流水線。",
       portfolio: "這個作品集 · 真實做法", lab: "Orchestration Lab · 公開流程",
       people: [
-        ["Paul", "定願景、方向與品味，和 AI 腦力激盪；看過、說可以，才合併與上線。"],
-        ["Claude Code", "最常和 Paul 腦力激盪；把想法寫成任務卡，查證資料、檢查截圖與測試，有問題就退件。"],
+        ["Paul", "定方向、提出商務問題並訂驗收標準。合併與發布由我核准。"],
+        ["Claude Code", "核心發想夥伴。和 Paul 推演做法，寫任務卡、查證資料，依截圖與測試結果提出修改。"],
+        ["ChatGPT", "核心發想夥伴。從手機對話梳理商務情境，實作與測試原型。Paul 授權發布後，合併變更並檢查正式網站。"],
         ["Codex", "照任務卡畫圖、建模、寫程式。"],
         ["Antigravity", "照任務卡畫插畫，例如 Garage 作品的水彩圖。"]
       ],
@@ -76,8 +77,9 @@ const COPY = {
     roles: { title: "Who does what", intro: "Two different kinds of evidence: how this portfolio was actually made, and the published multi-agent pipeline in Orchestration Lab.",
       portfolio: "This portfolio · real practice", lab: "Orchestration Lab · published process",
       people: [
-        ["Paul", "Sets the vision, direction and taste, and brainstorms with the AIs; merges and publishes only after looking and saying yes."],
-        ["Claude Code", "Paul's most frequent brainstorming partner; turns ideas into task cards, verifies facts, checks screenshots and tests, and sends flawed work back."],
+        ["Paul", "Sets the direction, frames the business question and defines the acceptance criteria. Approves merges and releases."],
+        ["Claude Code", "Core brainstorming partner. Works through ideas with Paul, writes task cards, verifies facts and reviews screenshots and tests."],
+        ["ChatGPT", "Core brainstorming partner. Turns a conversation on Paul’s phone into a working prototype and tests it. With Paul’s approval, merges the changes and checks the live site."],
         ["Codex", "Follows task cards to draw, model, and write code."],
         ["Antigravity", "Follows task cards to paint illustrations, including watercolors for Garage works."]
       ],
