@@ -15,7 +15,11 @@ export async function loadLoungeCompanion({ x, y, z, yaw }) {
   model.position.sub(new THREE.Vector3(centre.x, scaled.min.y, centre.z));
   pivot.add(model);
   pivot.updateMatrixWorld(true);
-  const body = new THREE.MeshPhysicalMaterial({ color: "#ece6dc", roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.3 });
+  // Keep the Room 01 cream shell readable beside the dark Lounge wall without adding a scene light.
+  const body = new THREE.MeshPhysicalMaterial({
+    color: "#ece6dc", roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.3,
+    emissive: "#ebd5bf", emissiveIntensity: 0.27,
+  });
   const verts = [];
   model.traverse((mesh) => {
     if (!mesh.isMesh) return;
