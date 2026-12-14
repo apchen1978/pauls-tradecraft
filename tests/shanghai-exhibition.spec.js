@@ -23,7 +23,11 @@ for (const lang of ["zh", "en"]) {
       await art.click();
       await page.locator("#viewer-track").click();
       await expect(page.locator("#adagio")).toBeInViewport();
-      await expect(page.locator("#player-bar")).toBeHidden();
+      // The persistent player should cue the painting's track without starting it.
+      await expect(page.locator("#player-bar")).toBeVisible();
+      await expect(page.locator("#player-title")).toHaveText(lang === "en" ? "Adagio" : "慢板");
+      await expect(page.locator("#player-pause")).toHaveAccessibleName(lang === "en" ? "Play: Adagio" : "播放: 慢板");
+      await expect(page.locator("#player-stop")).toBeHidden();
       await page.locator(`.languages a[href*="lang=${other}"]`).click();
       await expect(page).toHaveURL(`/music-lounge/?lang=${other}#adagio`);
       await page.locator("#adagio .painting-link").click();
@@ -32,6 +36,7 @@ for (const lang of ["zh", "en"]) {
       await expect(art).toBeInViewport();
       await page.locator("#shanghai-track").click();
       await expect(page).toHaveURL(`/music-lounge/?lang=${lang}#adagio`);
+      await page.locator("#adagio .notes summary").click();
       await page.locator("#adagio .room-tags a").click();
       await expect(page).toHaveURL(`/prototype/roomverse-3d/cafe/?lang=${lang}`);
       await page.locator("#streetArt").click();

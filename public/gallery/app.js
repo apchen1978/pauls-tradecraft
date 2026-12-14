@@ -24,8 +24,24 @@ document.querySelectorAll(".languages a").forEach((a) => {
 });
 
 const english = lang === "en";
+const night = $("night");
+const lightingKey = "gallery.lighting";
+night.querySelector("span").textContent = english ? "Night" : "夜間展廳";
+function setNight(active) {
+  document.documentElement.classList.toggle("night", active);
+  night.setAttribute("aria-pressed", String(active));
+}
+try { setNight(localStorage.getItem(lightingKey) === "night"); } catch { setNight(false); }
+night.addEventListener("click", () => {
+  const active = night.getAttribute("aria-pressed") !== "true";
+  setNight(active);
+  try { localStorage.setItem(lightingKey, active ? "night" : "day"); } catch { /* Session only. */ }
+});
+
 const exhibitions = {
   "shanghai-slowly": {
+    place: { zh: "上海", en: "Shanghai" }, time: { zh: "午後", en: "Afternoon" },
+    study: { zh: "午間特餐與訂位", en: "Lunch specials" },
     room: "04", piece: "roomverse-room04-shanghai-slowly-concept", track: "adagio",
     title: { zh: "上海・慢板", en: "Shanghai, Slowly" },
     note: {
@@ -37,6 +53,8 @@ const exhibitions = {
     roomHref: `/prototype/roomverse-3d/cafe/?lang=${lang}`,
   },
   "alishan-tea-table": {
+    place: { zh: "阿里山", en: "Alishan" }, time: { zh: "清晨", en: "Dawn" },
+    study: { zh: "聽懂月台變更", en: "Platform changes" },
     room: "01", piece: "room01-alishan-tea-mist", track: "window-afternoon",
     title: { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
     note: {
@@ -48,6 +66,8 @@ const exhibitions = {
     roomHref: `/prototype/roomverse-3d/?lang=${lang}&print=alishan-tea-mist`,
   },
   "bay-area-cable-car": {
+    place: { zh: "灣區", en: "Bay Area" }, time: { zh: "上午", en: "Morning" },
+    study: { zh: "早晨路況報導", en: "Traffic report" },
     room: "03", piece: "room03-bay-cable-car", track: "bay-area-afternoon",
     title: { zh: "灣區・纜車與坡道", en: "Bay Area, Cable Car on the Hill" },
     note: {
@@ -59,6 +79,7 @@ const exhibitions = {
     roomHref: `/prototype/roomverse-3d/kitchen/?lang=${lang}`,
   },
   "brooklyn-blue-hour": {
+    place: { zh: "布魯克林", en: "Brooklyn" }, time: { zh: "入夜", en: "Dusk" },
     room: "02", piece: "room02-blue-hour", track: "brooklyn-windowsill",
     title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },
     note: {
@@ -72,6 +93,20 @@ const exhibitions = {
 };
 const exhibitByPiece = new Map(Object.entries(exhibitions).map(([hash, entry]) => [entry.piece, { ...entry, hash }]));
 const listenHref = (entry) => `/music-lounge/?lang=${lang}#${entry.track}`;
+
+const journey = $("journey");
+$("journey-title").textContent = english ? "Four scenes, one day" : "一日四景";
+$("leave-exhibit").textContent = english ? "Back to all paintings" : "回到全部畫作";
+const itinerary = ["alishan-tea-table", "bay-area-cable-car", "shanghai-slowly", "brooklyn-blue-hour"];
+for (const slug of itinerary) {
+  const exhibit = exhibitions[slug];
+  const link = document.createElement("a");
+  link.href = "#" + slug;
+  const time = document.createElement("small");
+  time.textContent = exhibit.time[lang];
+  link.append(time, exhibit.place[lang]);
+  journey.append(link);
+}
 
 const dialog = $("viewer");
 const roomLink = $("viewer-room-link");
@@ -173,8 +208,15 @@ function showExhibition() {
   const slug = location.hash.slice(1);
   const exhibit = Object.hasOwn(exhibitions, slug) ? exhibitions[slug] : null;
   section.hidden = !exhibit;
+  for (const link of journey.querySelectorAll("a")) {
+    if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
   document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit ? location.hash : ""; });
-  if (!exhibit) return;
+  if (!exhibit) {
+    if (slug === "journey") journey.scrollIntoView();
+    return;
+  }
   const art = $("shanghai-art");
   if (section.dataset.exhibit !== slug) {
     const index = PIECES.findIndex(piece => piece.id === exhibit.piece);
@@ -188,16 +230,25 @@ function showExhibition() {
     art.setAttribute("aria-label", copy.open + piece.title[lang]);
     art.onclick = () => openPainting(index, art);
     $("exhibit-room-number").textContent = "ROOM " + exhibit.room;
-    $("shanghai-label").textContent = english ? "Mini exhibition" : (exhibit.room === "04" ? "街角小展" : "窗邊小展");
+    $("shanghai-label").textContent = exhibit.time[lang] + " · " + exhibit.place[lang];
     $("shanghai-title").textContent = exhibit.title[lang];
     $("shanghai-note").textContent = exhibit.note[lang];
     $("shanghai-track").href = listenHref(exhibit);
     $("shanghai-track").textContent = exhibit.listen[lang];
     $("shanghai-room").href = exhibit.roomHref;
     $("shanghai-room").textContent = exhibit.visit[lang];
+    const study = $("study-link");
+    study.hidden = !exhibit.study;
+    if (exhibit.study) {
+      study.href = `https://apchen1978.github.io/well-said/codex/#gallery/${slug}/${lang}`;
+      study.textContent = english ? `Well Said · ${exhibit.study.en} (EN / 中文) ↗` : `Well Said 聽力 · ${exhibit.study.zh} ↗`;
+    } else {
+      study.removeAttribute("href");
+      study.textContent = "";
+    }
     section.dataset.exhibit = slug;
   }
-  section.scrollIntoView({ block: "start" });
+  journey.scrollIntoView({ block: "start" });
 }
 showExhibition();
 window.addEventListener("hashchange", showExhibition);
