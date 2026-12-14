@@ -19,7 +19,7 @@ export default function BeforeSailingFeature() {
             <p>{en ? "Business pick" : "商務精選"} <span>KEELUNG　/　17:40</span></p>
             <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}{!en && <em lang="en">Before Sailing</em>}</h2>
             <p>{en ? "Change one payment term. How much cash do you need up front?" : "付款條件改一行，你得先墊多少現金？"}<br />
-              {en ? "Compare on time vs. 30 days late." : "先選第一通電話打給誰，再比較準時收款和晚收 30 天的差別。"}</p>
+              {en ? "Interactive: two calls, then change the payment start date. Compare 30 days late." : "互動故事：打兩通電話問清楚，親自改付款起算日，看收款前要墊多少、會不會超額；再比較準時收款和晚收 30 天。"}</p>
             <div>
               <a href={base + "?lang=" + lang}>{en ? "Make a call" : "換你談這一單"} <ArrowRight size={19} aria-hidden="true" /></a>
               <small>{en ? "Demo · Outcomes unverified" : "示範／成效未驗證"}</small>
