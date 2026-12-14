@@ -675,8 +675,8 @@ function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick 
       shader.fragmentShader = shader.fragmentShader.replace("#include <colorspace_fragment>", `
         #include <colorspace_fragment>
         ${windowGlint}
-        gl_FragColor.a *= 0.52;
-        gl_FragColor.rgb *= 0.21 + 0.49 * cgA;
+        gl_FragColor.a *= 0.49 + 0.14 * cgThick;
+        gl_FragColor.rgb *= 0.21 + 0.46 * cgA;
         gl_FragColor.rgb += vec3(0.054, 0.079, 0.086) * (cgThick + cgFres);
         gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * strip * ${f(crystal)};
       `);
@@ -1744,7 +1744,7 @@ function wineVessel(fill, scale = 1) {
 }
 
 function makeDinnerGlass(reflectionEnv) {
-  return makeClearGlass(new THREE.MeshPhysicalMaterial({ color: 0x384344, roughness: 0.08, transparent: true, opacity: 0.13, depthWrite: false, envMap: reflectionEnv, envMapIntensity: 0.72, vertexColors: true }), { crystal: 0.32, edge: 0.54, power: 2.3, thick: 0.43 });
+  return makeClearGlass(new THREE.MeshPhysicalMaterial({ color: 0x384344, roughness: 0.08, transparent: true, opacity: 0.13, depthWrite: false, envMap: reflectionEnv, envMapIntensity: 0.72, vertexColors: true }), { crystal: 0.32, edge: 0.50, power: 2.3, thick: 0.34 });
 }
 
 function buildTableware(scene, reflectionEnv) {
@@ -6034,10 +6034,12 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     const lathe = (profile, segments = 28) => weldSmooth(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
     const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0xaccac5;
     const WATER_BODY = 0xc4e0e2;
-    const colorGlassShell = (geometry, rimY, footY) => {
+    // A faint smoke tint on the carafe only. Keep the thin tumblers clear,
+    // with most of their visible colour at the rolled lip and heavy foot.
+    const colorGlassShell = (geometry, rimY, footY, wallHex = 0xffffff) => {
       const pos = geometry.attributes.position;
       const colors = new Float32Array(pos.count * 3);
-      const wall = new THREE.Color(GLASS_WALL), rim = new THREE.Color(GLASS_RIM), foot = new THREE.Color(GLASS_FOOT);
+      const wall = new THREE.Color(wallHex), rim = new THREE.Color(GLASS_RIM), foot = new THREE.Color(GLASS_FOOT);
       for (let i = 0; i < pos.count; i++) {
         const y = pos.getY(i);
         (y >= rimY ? rim : y <= footY ? foot : wall).toArray(colors, i * 3);
@@ -6065,7 +6067,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       pos.needsUpdate = true;
       pitcherGlass.computeVertexNormals();
     }
-    bake(glassParts, colorGlassShell(pitcherGlass, 0.208, 0.012), GLASS_WALL);
+    bake(glassParts, colorGlassShell(pitcherGlass, 0.208, 0.012, 0xe3ecec), GLASS_WALL);
     // D-handle (2026-12-14: a slimmer 6.2 mm tube; each end is fused into the wall surface and capped with a flattened sphere, 2 mm deep, so nothing
     // pokes into the hollow): the attachment x comes from the pitcher's own outer profile, so the handle follows the belly.
     const PITCHER_OUTER = run(PITCHER_OUTER_RUN, 60), PITCHER_INNER = run(PITCHER_INNER_RUN, 60).reverse(); // dense, ascending in height
