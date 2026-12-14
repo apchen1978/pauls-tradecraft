@@ -19,7 +19,7 @@ const copy = {
         question: "這些海外買家，我該先聯絡誰？",
         see: "看範例短名單：哪些值得跟進、哪些證據還要查。",
         result: "12 家候選買家中，先聯絡 4 家。",
-        detail: "其中 3 家是高進入門檻的大型買方；門檻最低的 2 家反而還沒資格：一家證據只有第三方來源，一家的品類只部分契合。",
+        detail: "其中 3 家是要求很高的大型買家；最容易進門的 2 家反而還沒資格：一家的證據只有第三方來源，一家的產品類別只有部分吻合。",
       },
       "commercial-decision-desk": {
         question: "客戶催你確認，這筆單現在能答應嗎？",
@@ -30,14 +30,14 @@ const copy = {
       "trade-profit-navigator": {
         question: "客戶要你再讓一點，這筆單還賺多少？",
         see: "改一個條件，看利潤還剩多少、哪個假設最容易讓它跌破要求。",
-        result: "計入資金成本後，範例淨貢獻為 33,144 美元。",
-        detail: "未計資金成本時，範例貢獻為 36,000 美元；計入後，比示範門檻 28,800 美元多 4,344 美元。在預設條件下，售價下調約 3% 就會碰到門檻。",
+        result: "把錢被壓住的成本算進去後，這筆示範單實賺 33,144 美元。",
+        detail: "沒算資金成本時，示範單賺 36,000 美元；算進去後實賺 33,144 美元，比示範的最低要求 28,800 美元多 4,344 美元。照預設條件，售價降約 3% 就會碰到這條線。",
       },
       "supplier-scorecard": {
         question: "最低價的工廠，能接這筆單嗎？",
         see: "看為什麼分數再高，關鍵證據沒齊也不能當主廠。",
         result: "價格敏感型範例中，新廠在 3 家中得分最高，證據不足，暫不列為主廠。",
-        detail: "在價格敏感型情境下，先看資格門檻，再檢查認證資料。試著補上證據，看看排名怎麼變。",
+        detail: "在價格敏感型情境下，先看必過的條件，再檢查認證資料。試著補上證據，看看排名怎麼變。",
       },
     },
     quick: "想先動手？",
@@ -59,7 +59,7 @@ const copy = {
         question: "Which overseas buyers should I contact first?",
         see: "Sample shortlist: who to follow, what to verify.",
         result: "Contact 4 of the 12 potential buyers first.",
-        detail: "Three of those four are large, high-barrier buyers. The two easiest doors are not yet qualified: one has only third-party evidence, the other only a partial category fit.",
+        detail: "Three of those four are large buyers with demanding requirements. The two easiest doors are not yet qualified: one has only third-party evidence, the other matches only part of the product category.",
       },
       "commercial-decision-desk": {
         question: "The customer wants a yes. Can I accept this order now?",
@@ -70,14 +70,14 @@ const copy = {
       "trade-profit-navigator": {
         question: "The customer wants a bit more off. How much do I still make?",
         see: "Change one term: see profit left, what breaks first.",
-        result: "In this example, contribution after financing costs is USD 33,144.",
-        detail: "Before financing costs, the example shows USD 36,000 in contribution. After financing costs, it is USD 4,344 above the illustrative threshold of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to that threshold.",
+        result: "After counting the cost of tied-up cash, this example order earns USD 33,144.",
+        detail: "Before the cost of tied-up cash, the example order earns USD 36,000. After it, USD 33,144, which is USD 4,344 above the example minimum of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to that line.",
       },
       "supplier-scorecard": {
         question: "Can the cheapest factory take this order?",
         see: "Why a top score is not enough without evidence.",
         result: "Of 3 factories, the new one scores highest in the price-sensitive case. It still lacks evidence to qualify as the primary supplier.",
-        detail: "In the price-sensitive scenario, check eligibility and certification first. Add evidence to see how the ranking changes.",
+        detail: "In the price-sensitive scenario, check the must-pass conditions and certification first. Add evidence to see how the ranking changes.",
       },
     },
     quick: "Want to start hands on?",

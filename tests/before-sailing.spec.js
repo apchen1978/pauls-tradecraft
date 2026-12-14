@@ -248,3 +248,15 @@ for (const lang of ["zh", "en"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("plain-words glossary: Before Sailing explains FOB, B/L, PO, peak funding and the start date in both languages", async ({ page }) => {
+  for (const lang of ["zh", "en"]) {
+    await page.goto("/prototype/before-sailing/?lang=" + lang);
+    const gloss = page.locator(".pt-gloss");
+    await expect(gloss).toHaveCount(1);
+    await gloss.locator("summary").click();
+    for (const term of lang === "zh" ? ["最高墊款", "FOB", "提單 B/L", "採購單 PO", "起算日"] : ["Peak funding", "FOB", "Bill of lading (B/L)", "Purchase order (PO)", "Start date"]) {
+      await expect(gloss.locator("dt", { hasText: term }).first()).toBeVisible();
+    }
+  }
+});
