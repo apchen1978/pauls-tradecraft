@@ -1969,63 +1969,95 @@ function buildTableware(scene, reflectionEnv) {
   cap.translate(JUICE.x, juiceY + 0.242 + 0.007, JUICE.z);
   setVertexColor(cap, 0xeee6d6);
   geometryParts.ceramic.push(keepBox("juiceCap", cap));
-  const addEllipsoid = (bucket, radii, position, color, yawRad, tilt = 0) => {
-    const geometry = new THREE.SphereGeometry(1, 14, 8);
-    geometry.scale(...radii);
-    geometry.rotateZ(tilt); geometry.rotateY(yawRad);
-    geometry.translate(...position);
-    setVertexColor(geometry, color);
-    geometryParts[bucket].push(geometry);
-    return geometry;
-  };
-  // A scored batard rather than a plain egg (Paul 2026-10-29: the bread and food looked flat): poles along the loaf so its ends taper, a flatter
-  // underside, three slanted scoring grooves cut 4.5 mm into the crust and tinted crumb-gold, and a crust that darkens toward the board and
-  // is dusted with flour on top. Same ceramic material and batch, so no extra draw call.
-  const makeLoafGeometry = (radii) => {
-    const geometry = new THREE.SphereGeometry(1, 28, 18);
-    geometry.rotateZ(Math.PI / 2);
-    const position = geometry.attributes.position;
-    const colors = new Float32Array(position.count * 3);
-    const crustLow = new THREE.Color(0x7d4f26), crustHigh = new THREE.Color(0xb8864a), crumb = new THREE.Color(0xe8cf9b), dust = new THREE.Color(0xd9b982);
-    const tint = new THREE.Color();
-    const grooves = [-0.06, 0.0, 0.06];
-    for (let i = 0; i < position.count; i++) {
-      const ux = position.getX(i), uy = position.getY(i), uz = position.getZ(i);
-      const taper = 1 - 0.28 * Math.pow(Math.abs(ux), 3.5);
-      const x = ux * radii[0], z = uz * radii[2] * taper;
-      let y = uy * (uy < 0 ? 0.30 : 1) * radii[1] * (0.85 + 0.15 * taper);
-      let groove = 0;
-      if (y > radii[1] * 0.25) {
-        for (const centre of grooves) {
-          const distance = Math.abs(x - centre - 0.4 * z);
-          if (distance < 0.0075) groove = Math.max(groove, 1 - (distance / 0.0075) ** 2);
-        }
-        y -= groove * 0.0045;
-      }
-      position.setXYZ(i, x, y, z);
-      const height = THREE.MathUtils.clamp((y / radii[1] + 0.3) / 1.3, 0, 1);
-      tint.copy(crustLow).lerp(crustHigh, height);
-      const noise = Math.abs(Math.sin(x * 271.1 + z * 97.7) * 43758.5453) % 1;
-      if (y > 0) tint.lerp(dust, 0.22 * noise * height);
-      if (groove > 0) tint.lerp(crumb, Math.min(1, groove * 1.3));
-      tint.toArray(colors, i * 3);
+  // One atlas for both dinner moods. Top half: rendered skin. Bottom: crust and crumb.
+  const breadParts = [], roasts = new Set();
+  const scores = [-0.043, 0, 0.043];
+  const scoreX = (centre, z) => centre + 0.44 * z + 0.001 * Math.sin(z * 215 + centre * 90);
+  const foodMap = makeTexture((ctx) => {
+    let seed = 743;
+    const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
+    const spot = (x, y, rx, ry, angle, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2); ctx.fill();
+    };
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 512, 512);
+    // Caramel islands, crisp pinpricks and tiny highlights along the blister rims.
+    for (let i = 0; i < 5200; i++) {
+      const x = 512 * random(), y = 256 * random(), r = 0.38 + 1.4 * random() ** 4;
+      if (i < 500) spot(x, y, r * 10, r * 6, random() * 3, "#8a320913");
+      spot(x, y, r, r * 0.76, 0, i % 9 ? "#75290554" : "#351807c0");
+      spot(x, y + r * 0.7, r * 0.8, r * 0.4, 0, "#fff9cf94");
     }
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geometry.computeVertexNormals();
-    return geometry;
-  };
-  // Loaf pressed 3 mm into the board; two slices cut off the near end, uneven on purpose.
-  const loafGeometry = makeLoafGeometry([0.086, 0.036, 0.042]);
-  loafGeometry.rotateY(0.14);
-  loafGeometry.translate(BOARD.x - 0.020, boardTop - 0.003 + 0.30 * 0.036, CENTRE_Z - 0.004);
-  geometryParts.ceramic.push(keepBox("loaf", loafGeometry));
-  for (const [index, [dx, dz, yawRad]] of [[0.074, 0.020, 0.10], [0.090, -0.012, -0.18]].entries()) {
-    const sliceCentre = [BOARD.x + dx, boardTop + 0.029 - 0.002, CENTRE_Z + dz];
-    const tilt = 0.06 * (index ? -1 : 1);
-    keepBox(`slice-${index}`, addEllipsoid("ceramic", [0.0062, 0.029, 0.034], sliceCentre, 0xa9763f, yawRad, tilt));
-    addEllipsoid("ceramic", [0.0066, 0.0265, 0.0316], sliceCentre, 0xe8cf9b, yawRad, tilt); // crust ring about 2.5 mm, not a donut
-  }
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 20, 20);
+    ctx.fillStyle = "#c47a39"; ctx.fillRect(0, 256, 256, 256);
+    for (const centre of scores) {
+      for (let j = -76; j <= 76; j++) {
+        const x = 128 + scoreX(centre, j * 0.042 / 112) * 112 / 0.086;
+        const width = (1 - (j / 77) ** 2) * (7 + random() * 3);
+        spot(x - 2, 384 - j, width * 1.25, 2, 0, "#844119");
+        spot(x + 1, 384 - j, width, 1.6, 0, "#f5cb85");
+      }
+    }
+    for (let i = 0; i < 3600; i++) {
+      const x = random() * 256, y = 256 + random() * 256;
+      if (i < 160) spot(x, y, 14, 7, -0.7, "#fff7e51c");
+      spot(x, y, random() * 1.6, random() * 2, 0, i % 3 ? "#fff9dc65" : "#58210b65");
+      const r = 0.55 + 6 * random() ** 7, a = random() * 3;
+      spot(x + 256, y, r, r * 0.64, a, "#ac692187");
+      spot(x + 256, y + r * 0.4, r, r * 0.55, a, "#fff5d3a8");
+    }
+  }, 512, 512);
 
+  // Match the scored crust to the same three cuts in the dough.
+  const loaf = new THREE.SphereGeometry(1, 32, 36).rotateZ(Math.PI / 2);
+  const { position: dough, uv: crustUV } = loaf.attributes;
+  const crustColors = [];
+  for (let i = 0; i < dough.count; i++) {
+    const x = dough.getX(i) * 0.086, z = dough.getZ(i) * 0.042;
+    const h = dough.getY(i);
+    let y = Math.max(-0.0108, h * (h < 0 ? 0.018 : 0.036));
+    if (h > 0) for (const centre of scores) {
+      const d = (x - scoreX(centre, z)) / 0.006;
+      y += Math.max(0, 1 - (z / 0.029) ** 2) * (0.003 * Math.exp(-((d + 1.5) ** 2)) - 0.005 * Math.exp(-d * d));
+    }
+    dough.setXYZ(i, x, y, z);
+    crustUV.setXY(i, (128 + 112 * x / 0.086) / 512, (128 + 112 * z / 0.042) / 512);
+    const shade = Math.min(1, 0.62 + h * 0.62);
+    crustColors.push(shade, shade, shade);
+  }
+  loaf.setAttribute("color", new THREE.Float32BufferAttribute(crustColors, 3));
+  loaf.rotateY(0.14).translate(BOARD.x - 0.020, boardTop + 0.0078, CENTRE_Z - 0.004);
+  breadParts.push(keepBox("loaf", loaf));
+
+  // Continuous crust wrapped around two flat cut faces. Flatten the heel before seating.
+  for (const [index, dx] of [0.076, 0.092].entries()) {
+    const points = [], colors = [], uv = [], indices = [], segments = 28;
+    const rings = [[-5, 0], [-5, 0.88], [-5, 0.92], [-4, 1], [4, 1], [5, 0.92], [5, 0.88], [5, 0]];
+    for (const [ring, [x, scale]] of rings.entries()) {
+      const crumb = ring < 2 || ring > 5;
+      const tint = new THREE.Color(crumb ? 0xffe6b0 : 0xb56c30);
+      for (let i = 0; i < segments; i++) {
+        const angle = i * 2 * Math.PI / segments;
+        const radius = scale * (1 + 0.03 * Math.sin(5 * angle + index));
+        const y = radius * Math.max(-0.62, Math.cos(angle)), z = radius * Math.sin(angle);
+        points.push(x / 1000, y * 0.028, z * 0.035);
+        colors.push(tint.r, tint.g, tint.b);
+        uv.push((384 + z * (index ? -105 : 105)) / 512, (112 + y * 102) / 512);
+        const a = ring * segments + i, b = ring * segments + (i + 1) % segments;
+        if (ring) indices.push(a - segments, b - segments, a, a, b - segments, b);
+      }
+    }
+    const slice = new THREE.BufferGeometry();
+    slice.setIndex(indices);
+    slice.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+    slice.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    slice.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    slice.computeVertexNormals();
+    slice.rotateZ(-0.09).rotateY(index ? -0.04 : 0.08);
+    slice.computeBoundingBox();
+    slice.translate(BOARD.x + dx, boardTop - 0.002 - slice.boundingBox.min.y, CENTRE_Z + (index ? 0.012 : -0.009));
+    breadParts.push(keepBox(`slice-${index}`, slice));
+  }
 
   // ---- Roast chicken feast (Paul 2026-10-29: a roast-chicken dinner mood; shared with Thanksgiving) ----
   // Zuni Cafe's roast chicken with bread salad is a San Francisco classic, so the platter carries a golden bird on bread-salad croutons, roasted
@@ -2042,6 +2074,7 @@ function buildTableware(scene, reflectionEnv) {
   const paintFood = (geometry, lowHex, highHex, { speckle = 0.18, burn = 0 } = {}) => {
     geometry.computeBoundingBox();
     const position = geometry.attributes.position;
+    if (burn) roasts.add(geometry);
     const low = new THREE.Color(lowHex), high = new THREE.Color(highHex), burnt = new THREE.Color(0x6a3615), tint = new THREE.Color();
     const floor = geometry.boundingBox.min.y, span = Math.max(1e-6, geometry.boundingBox.max.y - floor);
     const colors = new Float32Array(position.count * 3);
@@ -2084,7 +2117,7 @@ function buildTableware(scene, reflectionEnv) {
     chickenGeometry.computeVertexNormals();
   }
   chickenGeometry.rotateY(0.07);
-  placeFood("chicken", chickenGeometry, BX, 0, 0xa95f26, 0xe0a85a, { speckle: 0.22, burn: 0.75 }, 0.002, FS);
+  placeFood("chicken", chickenGeometry, BX, 0, 0x8a3a12, 0xf3aa4a, { speckle: 0.12, burn: 0.52 }, 0.002, FS);
   const chickenMesh = new THREE.Mesh(chickenGeometry);
   const chickenTopAt = (x, z) => {
     foodRaycaster.set(new THREE.Vector3(x, platterTop + 0.2, z), down);
@@ -2093,12 +2126,14 @@ function buildTableware(scene, reflectionEnv) {
   // Two crossed drumsticks at the tail, with bone ends; the second sits higher so the cross reads.
   const legUp = new THREE.Vector3(0, 1, 0);
   [[-0.034, 1, 0], [0.034, -1, 0.010]].forEach(([baseZ, side, lift], index) => {
-    const direction = new THREE.Vector3(0.9, 0.26, 0.62 * side).normalize();
+    const direction = new THREE.Vector3(0.9, 0.31, 0.62 * side).normalize();
     const matrix = new THREE.Matrix4().compose(new THREE.Vector3(0.050, 0.020 + lift, baseZ), new THREE.Quaternion().setFromUnitVectors(legUp, direction), new THREE.Vector3(1, 1, 1));
-    const meat = new THREE.CylinderGeometry(0.0105, 0.0195, 0.078, 10); meat.translate(0, 0.039, 0);
+    const profile = [[0, -12], [14, -9], [21, -2], [24, 10], [23, 24], [19, 39], [12, 57], [9, 70], [10, 77], [7, 82], [0, 82]];
+    const meat = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 16);
+    meat.scale(1, 1, 0.92);
     const bone = new THREE.CylinderGeometry(0.0055, 0.0065, 0.024, 8); bone.translate(0, 0.078 + 0.012, 0);
     const knob = new THREE.SphereGeometry(0.0088, 8, 6); knob.translate(0, 0.078 + 0.026, 0);
-    for (const [part, low, high, opts] of [[meat, 0xa8602a, 0xdca058, { speckle: 0.2, burn: 0.7 }], [bone, 0xe6dac2, 0xf1e8d4, { speckle: 0.05 }], [knob, 0xe6dac2, 0xf1e8d4, { speckle: 0.05 }]]) {
+    for (const [part, low, high, opts] of [[meat, 0x963f16, 0xf8a541, { speckle: 0.2, burn: 0.7 }], [bone, 0xe6dac2, 0xf1e8d4, { speckle: 0.05 }], [knob, 0xe6dac2, 0xf1e8d4, { speckle: 0.05 }]]) {
       part.applyMatrix4(matrix);
       part.scale(FS, FS, FS);
       part.translate(PLATTER.x + BX, 0, PLATTER.z);
@@ -2120,8 +2155,8 @@ function buildTableware(scene, reflectionEnv) {
   // Wings tucked against the flanks.
   for (const side of [-1, 1]) {
     const wing = new THREE.SphereGeometry(1, 10, 6);
-    wing.scale(0.034, 0.013, 0.017); wing.rotateY(side * 0.45);
-    placeFood(`wing-${side}`, wing, BX - 0.023 * FS, side * 0.042 * FS, 0xa35a24, 0xd6974d, { speckle: 0.2, burn: 0.8 }, 0.001, FS);
+    wing.scale(0.036, 0.018, 0.017); wing.rotateZ(-0.32); wing.rotateY(side * 0.21);
+    placeFood(`wing-${side}`, wing, BX - 0.023 * FS, side * 0.046 * FS, 0xa35a24, 0xd6974d, { speckle: 0.2, burn: 0.8 }, 0.001, FS);
   }
   // Roasted potatoes and carrots along the two long sides, lemon halves at the tail end.
   [[-0.120, 0.076, 0.017, 0.012, 0.014, 0.4], [0.060, 0.076, 0.018, 0.013, 0.015, -0.3], [-0.070, -0.076, 0.016, 0.012, 0.014, 1.1], [0.110, -0.076, 0.018, 0.012, 0.014, 0.7]].forEach(([lx, lz, rx, ry, rz, yaw], index) => {
@@ -2184,7 +2219,7 @@ function buildTableware(scene, reflectionEnv) {
 
   const materials = {
     ceramic: new THREE.MeshStandardMaterial({ color: 0xffffff, map: makePlaceGlaze(), roughness: 0.35, envMap: reflectionEnv, envMapIntensity: 0.23, vertexColors: true }),
-    food: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.46, vertexColors: true }),
+    food: new THREE.MeshStandardMaterial({ map: foodMap, roughness: 0.37, envMap: reflectionEnv, envMapIntensity: 0.12, vertexColors: true }),
     glass: makeDinnerGlass(reflectionEnv),
     liquid: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, transparent: true, opacity: 0.78, depthWrite: false, vertexColors: true }),
     metal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.26, metalness: 0.78, envMap: reflectionEnv, envMapIntensity: 0.48, vertexColors: true }),
@@ -2215,6 +2250,7 @@ function buildTableware(scene, reflectionEnv) {
       const turkeyParts = [], turkeyFit = [];
       const tint = new THREE.Color();
       const roastPaint = (geometry, { deep = 0x7c3c14, gold = 0xc77b34, light = 0xeab36a, crown = 0.6 } = {}) => {
+        roasts.add(geometry);
         geometry.computeBoundingBox();
         const position = geometry.attributes.position, colors = new Float32Array(position.count * 3);
         const floor = geometry.boundingBox.min.y, span = Math.max(1e-6, geometry.boundingBox.max.y - floor);
@@ -2223,8 +2259,7 @@ function buildTableware(scene, reflectionEnv) {
           const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
           const h = THREE.MathUtils.clamp((y - floor) / span, 0, 1), n = foodNoise(x, y, z), mottle = 0.5 + 0.25 * Math.sin(x * 160 + z * 90) + 0.25 * Math.sin(z * 210 - y * 130);
           tint.copy(cGold).lerp(cDeep, THREE.MathUtils.clamp(crown * h * h + 0.35 * mottle - 0.15 + (h < 0.18 ? 0.25 : 0), 0, 1));
-          if (n > 0.9 && h > 0.35) tint.lerp(cLight, 0.55);
-          else tint.multiplyScalar(1 - 0.12 * n);
+          tint.lerp(cLight, h * (0.025 + 0.18 * mottle + 0.075 * n));
           tint.toArray(colors, i * 3);
         }
         geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -2412,19 +2447,36 @@ function buildTableware(scene, reflectionEnv) {
       });
       probeGeometry.dispose(); platterProbe.material.dispose();
       // Match the food mesh's attribute set (position, normal, uv, color; indexed) before merging.
+      const mapSkin = (part, skin) => {
+        const pos = part.attributes.position;
+        const uv = new Float32Array(pos.count * 2);
+        for (let i = 0; i < pos.count; i++) {
+          const h = pos.getY(i) - platterTop;
+          uv[i * 2] = skin ? 0.5 + 2.5 * (pos.getX(i) - T.x + h * 0.31) : 0.02;
+          uv[i * 2 + 1] = skin ? 0.75 + 1.8 * (pos.getZ(i) - T.z - h * 0.5) : 0.98;
+        }
+        part.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      };
+      for (const part of parts) mapSkin(part, roasts.has(part));
       const ready = turkeyParts.map((part) => {
         let g = part.index ? part : mergeVertices(part);
         for (const name of Object.keys(g.attributes)) if (!["position", "color"].includes(name)) g.deleteAttribute(name);
         g.computeVertexNormals();
-        const position = g.attributes.position, uv = new Float32Array(position.count * 2);
-        for (let i = 0; i < position.count; i++) { uv[i * 2] = position.getX(i) * 4; uv[i * 2 + 1] = position.getZ(i) * 4; }
-        g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        mapSkin(g, roasts.has(part));
         return g;
       });
       const template = parts[0];
       for (const g of ready) for (const name of Object.keys(template.attributes)) if (!g.attributes[name]) throw new Error(`Turkey piece missing ${name}`);
       for (const g of ready) for (const name of Object.keys(g.attributes)) if (!template.attributes[name]) g.deleteAttribute(name);
-      turkeyGeometry = mergeGeometries(ready, false);
+      // Keep steam over the platter even though the bread shares this draw call.
+      const turkeyBounds = new THREE.Box3();
+      for (const part of ready) {
+        part.computeBoundingBox();
+        turkeyBounds.union(part.boundingBox);
+      }
+      group.userData.turkeyBounds = turkeyBounds;
+      parts.push(...breadParts);
+      turkeyGeometry = mergeGeometries([...ready, ...breadParts], false);
       ready.forEach((part) => part.dispose());
       if (!turkeyGeometry) throw new Error("Could not merge Thanksgiving roast turkey");
       turkeyGeometry.computeVertexNormals();
@@ -8836,7 +8888,9 @@ export async function start({ stage, onReady = () => {} }) {
     let origins = null, run = 0;
     const findOrigins = () => { // three spots along the top of the bird, from its world box
       const food = tablewareGroup?.getObjectByName("room03-tableware-food"); if (!food) return null;
-      food.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(food), c = box.getCenter(new THREE.Vector3()), sx = (box.max.x - box.min.x) * 0.18, sz = (box.max.z - box.min.z) * 0.18;
+      food.updateMatrixWorld(true);
+      const box = tablewareGroup.userData.turkeyBounds.clone().applyMatrix4(food.matrixWorld);
+      const c = box.getCenter(new THREE.Vector3()), sx = (box.max.x - box.min.x) * 0.18, sz = (box.max.z - box.min.z) * 0.18;
       return [[c.x - sx, box.max.y - 0.01, c.z - sz * 0.4], [c.x + sx * 0.3, box.max.y - 0.004, c.z + sz * 0.5], [c.x + sx, box.max.y - 0.014, c.z - sz * 0.2]];
     };
     const update = (t) => {
