@@ -5311,6 +5311,108 @@ function buildDishDryer(scene, m) {
   };
 }
 
+// Unwrap one continuous strip of underglaze round the bowl. The outer wall
+// faces the bridge at +Z, the hillside at -Z. The top half folds inside the lip.
+function makeBayGlaze() {
+  return makeTexture((ctx, w, h) => {
+    const blue = "#214869", sea = "#387b89", rust = "#c45032", gold = "#d89539";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineJoin = ctx.lineCap = "round";
+    const stroke = (path, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(new Path2D(path));
+    };
+    const wash = (path, color) => {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(path));
+    };
+    const band = (y, height, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, y, w, height);
+    };
+    // Double cobalt rim and a rhythm of brush leaves on the inner wall.
+    for (const y of [91, 113, 128, 234]) band(y, 3, blue);
+    band(118, 8, blue);
+    band(109, 2, gold);
+    for (let i = 0; i < 64; i++) {
+      ctx.save();
+      ctx.translate(8 + i * 16, 102);
+      ctx.rotate(i % 2 ? 0.55 : -0.55);
+      wash("M0 -7 Q8 0 0 7 Q-7 1 0 -7", i % 4 ? blue : sea);
+      ctx.restore();
+    }
+    // Bay, two headlands and broken strokes of reflected sky.
+    wash("M40 199 Q104 136 162 166 T240 182 Q300 149 355 164 T489 199Z", "#b0cace");
+    wash("M55 202 Q126 149 182 179 L228 202 M279 202 Q332 173 388 175 L477 202", "#709c98");
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.arc(286, 154, 11, 0, 2 * Math.PI); ctx.fill();
+    wash("M34 194 Q175 191 254 195 T485 193 L430 225 Q250 230 92 224Z", sea);
+    for (let i = 0; i < 43; i++) {
+      const x = 92 + (i * 89) % 307, y = 197 + (i * 13) % 24;
+      stroke(`M${x} ${y} q5 -2 ${9 + i % 15} 0`, i % 3 ? "#f6fcf4aa" : blue, 1.5);
+    }
+    for (const x of [201, 311]) {
+      stroke(`M${x} 143 V196`, rust, 8);
+      for (const y of [149, 159, 169, 185]) stroke(`M${x} ${y} v5`, "#ffe9bd", 2.4);
+      stroke(`M${x - 6} 196 h12`, blue, 4);
+    }
+    stroke("M117 178 Q168 175 201 143 Q256 202 311 143 Q340 171 401 178", rust, 2.8);
+    for (let i = 1; i < 12; i++) {
+      const t = i / 12;
+      stroke(`M${201 + i * 110 / 12} ${143 + 118 * t * (1 - t)} V178`, rust, 1.2);
+    }
+    stroke("M113 178 H404", rust, 4);
+    stroke("M113 181 H404", blue, 1.4);
+    wash("M23 203 Q80 163 126 171 L181 197Z M334 199 L416 159 L500 204Z", blue);
+    wash("M250 207 l8 -15 v15Z M261 206 v-19 l11 19Z", "#fffdf2");
+    wash("M246 209 h29 l-5 5 h-18Z", rust);
+    // A row of painted houses climbing the reverse side.
+    wash("M531 210 Q643 158 720 175 T926 164 L992 217 L587 225Z", "#a2bfba");
+    wash("M576 215 Q774 197 912 169 L976 209 Q721 240 576 215", sea);
+    for (const [i, paint] of [rust, gold, "#60a590", "#db8461", "#6093ad", gold, rust].entries()) {
+      ctx.save();
+      ctx.translate(654 + 38 * i, 211 - 6 * i);
+      wash("M-16 0 V-35 L0 -50 L16 -35 V0Z", paint);
+      stroke("M-18 -34 L0 -51 L18 -34 M-16 -32 H16", blue, 3);
+      stroke("M-14 -18 H14 M0 -42 v4", "#fff9e8", 3);
+      for (const x of [-10, 0, 10]) stroke(`M${x} -27 v5`, blue, 4);
+      stroke("M-9 -12 v6 M0 -12 v6 M10 -11 V0", blue, 5);
+      ctx.restore();
+    }
+    for (const x of [89, 426, 531, 605, 931, 970]) {
+      const y = 196 + 8 * Math.sin(x);
+      stroke(`M${x} ${y} v-33`, blue, 3);
+      wash(`M${x} ${y - 13} q-20 3 -7 -36 q8 -22 13 2 q12 37 -6 34`, blue);
+    }
+    for (const x of [166, 179, 367, 681, 721]) stroke(`M${x} ${143 + x % 11} q4 -2 7 3 q3 -5 8 -5`, blue, 1.8);
+  }, 1024, 256);
+}
+
+function makeCitrusSlice() {
+  return makeTexture((ctx) => {
+    ctx.translate(64, 64);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-64, -64, 128, 128);
+    ctx.fillStyle = "#fff9df";
+    ctx.beginPath(); ctx.arc(0, 0, 56, 0, 2 * Math.PI); ctx.fill();
+    for (let i = 0; i < 10; i++) {
+      ctx.rotate(Math.PI / 5);
+      ctx.fillStyle = i % 3 ? "#ffd039" : "#ffbb22";
+      ctx.beginPath(); ctx.moveTo(7, 0);
+      ctx.arc(0, 0, 51 + Math.sin(i * 4), -0.285, 0.285);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#fff4ac9c";
+      ctx.lineWidth = 1.6;
+      for (let j = -2; j <= 2; j++) {
+        ctx.beginPath(); ctx.moveTo(13 + (i + j) % 6, j);
+        ctx.lineTo(45 - (i * j) % 4, j * 4.6); ctx.stroke();
+      }
+    }
+  }, 128, 128);
+}
+
 function buildHouseholdProps(scene, m, onPropLoad) {
   const counterY = 0.955;
   // The counter top measures 0.958; the coffee maker, kettle and rice cooker were each 3 mm too low (4 mm embed) and are lifted 3 mm, as the crock was in #731.
@@ -5878,6 +5980,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   centerpieceSlot.userData.moodSlot = "tabletop-centerpiece";
   const centerpieceMaterial = m.porcelain.clone();
   centerpieceMaterial.color.setHex(0xffffff);
+  centerpieceMaterial.map = makeBayGlaze();
   centerpieceMaterial.roughness = 0.34;
   centerpieceMaterial.envMapIntensity = 0.72;
   centerpieceMaterial.vertexColors = true;
@@ -5921,11 +6024,17 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     return geometry;
   };
   // One thin-walled lathed bowl. Its broad, shallow inner floor leaves room for five fruit.
-  const bowlGeometry = new THREE.LatheGeometry([
-    [0, 0.001], [0.045, 0.001], [0.061, 0.003], [0.071, 0.010], [0.101, 0.030],
-    [0.121, 0.066], [0.130, 0.095], [0.125, 0.100], [0.116, 0.092], [0.098, 0.055],
-    [0.074, 0.024], [0.055, 0.018], [0, 0.018],
-  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 32);
+  // Radius, height (mm) and corresponding scanline on the underglaze.
+  const bowlProfile = [
+    [0, 1, 250], [45, 1, 249], [61, 3, 247], [71, 10, 240], [101, 30, 222],
+    [121, 66, 176], [130, 95, 132], [125, 100, 121], [116, 92, 111], [98, 55, 64],
+    [74, 24, 36], [55, 18, 26], [0, 18, 21],
+  ];
+  const bowlGeometry = new THREE.LatheGeometry(bowlProfile.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 32);
+  const bowlUV = bowlGeometry.attributes.uv;
+  for (let i = 0; i < bowlUV.count; i++) {
+    bowlUV.setXY(i, bowlUV.getX(i) + 0.25, 1 - bowlProfile[i % bowlProfile.length][2] / 256);
+  }
   addCenterpieceGeometry(bowlGeometry, 0xe7dfd1);
   const lemonPlacements = [
     { x: -0.057, z: -0.006, support: "bowl", yaw: 1.19, radius: 0.031, color: 0xf6bc19 },
@@ -5951,7 +6060,9 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     }
     if (supportY === null) throw new Error(`Could not measure support for Meyer lemon ${index + 1}`);
     const { radius, yaw, color } = placement;
-    const lemonGeometry = new THREE.SphereGeometry(1, 16, 12);
+    // Untextured peel needs no duplicated poles or UV seam. Keep the
+    // silhouette and triangles, spending the saved vertices on leaf folds.
+    const lemonGeometry = weldSmooth(new THREE.SphereGeometry(1, 16, 12));
     const positions = lemonGeometry.attributes.position;
     for (let vertex = 0; vertex < positions.count; vertex++) {
       const x = positions.getX(vertex);
@@ -5984,15 +6095,37 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       color.setXYZ(i, color.getX(i) * light, color.getY(i) * light, color.getZ(i) * light);
     }
   }
-  const leafGeometry = new THREE.SphereGeometry(1, 6, 4);
-  for (const [index, placement] of [[-0.017, 0.063], [0.016, 0.066]].entries()) {
-    addCenterpieceGeometry(leafGeometry.clone(), index ? 0x5c7833 : 0x45652a,
-      [placement[0], 0.066, placement[1]], [0.28, index ? -0.68 : 0.49, index ? -0.23 : 0.17], [0.021, 0.002, 0.009]);
+  // Two folded leaves share a stem point measured on the upper lemon.
+  const crown = lemonPlacements[3];
+  supportRaycaster.set(new THREE.Vector3(crown.x - 0.009, 0.2, crown.z + 0.006), new THREE.Vector3(0, -1, 0));
+  const root = supportRaycaster.intersectObject(supportLemonMeshes[3], false)[0].point;
+  for (const [yaw, length, width, tint] of [[0.48, 0.052, 0.012, 0x406528], [-0.56, 0.041, 0.010, 0x638335]]) {
+    const leaf = new THREE.SphereGeometry(1, 8, 7);
+    const pos = leaf.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = (1 + pos.getY(i)) * 0.5;
+      const arc = Math.sin(Math.PI * t);
+      const across = pos.getZ(i) * arc;
+      const lift = 0.009 * arc - 0.008 * t * t + 0.003 * Math.abs(across);
+      pos.setXYZ(i, -length * t, lift + pos.getX(i) * 0.0008, width * across);
+    }
+    const blade = addCenterpieceGeometry(leaf, tint, [root.x, root.y - 0.001, root.z], [0, yaw, 0]);
+    const colors = blade.attributes.color;
+    for (let i = 0; i < colors.count; i++) {
+      const vein = Math.abs(leaf.attributes.uv.getX(i) - 0.5) < 0.01;
+      if (vein) colors.setXYZ(i, 0.21, 0.32, 0.044);
+    }
   }
-  leafGeometry.dispose();
+  // The fruit and leaves share the batch but sample an unpainted patch.
+  for (const part of centerpieceGeometries.slice(1)) {
+    const uv = part.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5, 0.84);
+  }
   const lemonBowlGeometry = mergeGeometries(centerpieceGeometries, false);
   if (!lemonBowlGeometry) throw new Error("Could not merge Meyer lemon bowl geometry");
   lemonBowlGeometry.computeVertexNormals();
+  // Keep the lathe's radial normals at the UV seam through the bridge.
+  lemonBowlGeometry.attributes.normal.array.set(bowlGeometry.attributes.normal.array);
   centerpieceGeometries.forEach((geometry) => geometry.dispose());
   const lemonBowl = new THREE.Group();
   lemonBowl.name = "prop-tabletop-meyer-lemon-bowl";
@@ -6103,13 +6236,14 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       const fleshColors = new Float32Array(flesh.attributes.position.count * 3);
       const rindColors = new Float32Array(rind.attributes.position.count * 3);
       const pithColors = new Float32Array(pith.attributes.position.count * 3);
-      const fleshC = new THREE.Color(0xf3d35a), rindC = new THREE.Color(0xd49a1c), pithC = new THREE.Color(0xf7f0d4);
+      const fleshC = new THREE.Color(0xfffce8), rindC = new THREE.Color(0xd49a1c), pithC = new THREE.Color(0xf7f0d4);
       for (let i = 0; i < flesh.attributes.position.count; i++) fleshC.toArray(fleshColors, i * 3);
       for (let i = 0; i < rind.attributes.position.count; i++) rindC.toArray(rindColors, i * 3);
       for (let i = 0; i < pith.attributes.position.count; i++) pithC.toArray(pithColors, i * 3);
       flesh.setAttribute("color", new THREE.Float32BufferAttribute(fleshColors, 3));
       rind.setAttribute("color", new THREE.Float32BufferAttribute(rindColors, 3));
       pith.setAttribute("color", new THREE.Float32BufferAttribute(pithColors, 3));
+      for (const part of [rind, pith]) part.attributes.uv.array.fill(0.035);
       const merged = mergeGeometries([flesh, rind, pith], false);
       flesh.dispose(); rind.dispose(); pith.dispose();
       return merged;
@@ -6141,7 +6275,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       color: 0x365a5e, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, vertexColors: true,
     }), { crystal: 0.045, edge: 0.32, power: 1.8, thick: 0, tint: [0.4, 0.68, 0.7] });
     waterMaterial.name = "room03-water-set-water";
-    const lemonMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, vertexColors: true });
+    const lemonMaterial = new THREE.MeshStandardMaterial({ map: makeCitrusSlice(), color: 0xffffff, roughness: 0.52, vertexColors: true });
     lemonMaterial.name = "room03-water-set-lemon";
     const SET_X = 0.32, SET_Z = 0.42, TABLE_Y = 0.75;
     const waterSet = new THREE.Group();
