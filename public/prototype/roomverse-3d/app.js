@@ -10,6 +10,7 @@ import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { createRoomMusic } from "./sound.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
+import { buildRobotDetail } from "./robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 
 export const TEXT = {
   zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", floor: "地板", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
@@ -2618,62 +2619,17 @@ let lanternMat = null;
   }
   scene.add(screen); robotObj.attach(screen);
   // ---------- the little robot, finer (Paul 2026-12-14: "can the little robot be made more refined?") ----------
-  // Same cute silhouette; the drawn-on look is replaced by real parts: a crisp sage belt band (the vertex-colour belt faded out in ragged, stained edges), a graphite visor bezel with a thin lit edge
-  // (the flat black screen used to stand out of the head like a plank when seen from the side), two ear modules and an antenna with a lit tip, and a glossy clear coat. (A seam round the chest was tried and dropped: the arms hang
-  // at that height, so a ring round the slice crossed them like a wire.)
-  // Everything hangs on robotObj, so the door robot (a clone) gets it too; the lit parts share eyeMat, so they dim when the robot sleeps.
+  // The parts (belt band, visor bezel with a lit edge, ear modules, antenna, see robot-detail.js) are built there for all three rooms; here they hang on robotObj as three meshes, so the door
+  // robot (a clone made below) gets them too. The lit parts share eyeMat, so they dim when the robot sleeps; the belt is its own mesh so the door robot's can be recoloured.
   {
     const verts = [], tv = new THREE.Vector3();
     robotObj.traverse((m) => { if (!m.isMesh || m === screen || m.parent === screen) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(tv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone()); });
-    const band = (y, half) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, n = 0; for (const v of verts) if (Math.abs(v.y - y) < half) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); n++; } return { x0, x1, z0, z1, n }; };
-    // the body's outline at one height: a radius for each of 48 directions round its centre, found from the vertices in a thin slice (smoothed twice), so a ring can follow the real, slightly lumpy shape
-    const outline = (y, half = .012) => {
-      const slice = verts.filter((v) => Math.abs(v.y - y) < half), N = 48;
-      let cx = 0, cz = 0; for (const v of slice) { cx += v.x; cz += v.z; } cx /= slice.length; cz /= slice.length;
-      let r = new Array(N).fill(0);
-      for (const v of slice) { const dx = v.x - cx, dz = v.z - cz, k = Math.round((Math.atan2(dz, dx) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) * N) % N; r[k] = Math.max(r[k], Math.hypot(dx, dz)); }
-      for (let k = 0; k < N; k++) if (!r[k]) r[k] = (r[(k + N - 1) % N] + r[(k + 1) % N]) / 2 || .1;
-      for (let pass = 0; pass < 2; pass++) r = r.map((_, k) => (r[(k + N - 1) % N] + 2 * r[k] + r[(k + 1) % N]) / 4);
-      return { cx, cz, r, N };
-    };
-    const ringPoint = (o, k, grow, y) => { const a = (k % o.N) / o.N * Math.PI * 2; return new THREE.Vector3(o.cx + Math.cos(a) * (o.r[k % o.N] + grow), y, o.cz + Math.sin(a) * (o.r[k % o.N] + grow)); };
-    const detail = [], tint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); detail.push(g.index ? g.toNonIndexed() : g); };
-    const graphite = "#34373c", capCream = "#d6cfc2";
-    // 1) the belt: a band of sage cloth round the lower body, a few mm proud of it, with soft top and bottom edges (five rows: lip, wall, wall, wall, lip)
-    {
-      const y0 = rbb.min.y + rH * .125, y1 = rbb.min.y + rH * .265, rows = [[y0, -.004], [y0 + .006, .0035], [(y0 + y1) / 2, .0045], [y1 - .006, .0035], [y1, -.004]];
-      const profiles = rows.map(([y]) => outline(y)), N = profiles[0].N, pos = [], idx = [];
-      rows.forEach(([y, grow], ri) => { for (let k = 0; k <= N; k++) { const q = ringPoint(profiles[ri], k, grow, y); pos.push(q.x, q.y, q.z); } });
-      for (let ri = 0; ri < rows.length - 1; ri++) for (let k = 0; k < N; k++) { const a = ri * (N + 1) + k, bb = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, bb, bb, c, d); }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const beltMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: sage, roughness: .78, side: THREE.DoubleSide }));
-      beltMesh.name = "robot-belt"; beltMesh.castShadow = false; beltMesh.receiveShadow = true; scene.add(beltMesh); robotObj.attach(beltMesh);
-    }
-    // 3) the ear modules: a graphite disc on each side of the head at visor height, with a lighter centre cap
-    { const hb = band(fy, rH * .045), cx = (hb.x0 + hb.x1) / 2, cz = (hb.z0 + hb.z1) / 2, half = (hb.x1 - hb.x0) / 2;
-      for (const sx of [-1, 1]) {
-        tint(new THREE.CylinderGeometry(.03, .03, .022, 16).rotateZ(Math.PI / 2).translate(cx + sx * (half - .003), fy - fh * .05, cz - .004), graphite);
-        tint(new THREE.CylinderGeometry(.018, .018, .006, 14).rotateZ(Math.PI / 2).translate(cx + sx * (half + .0095), fy - fh * .05, cz - .004), capCream);
-        tint(new THREE.TorusGeometry(.0245, .0018, 4, 16).rotateY(Math.PI / 2).translate(cx + sx * (half + .0085), fy - fh * .05, cz - .004), capCream);
-      } }
-    // 4) the antenna: a small collar, a thin rod and a lit tip, standing on the top of the head (the lit tip is in the glow mesh below)
-    const topY = rbb.max.y; let topZ = zc - rW * .14; { let bestY = -Infinity; for (const v of verts) if (Math.abs(v.x - rcx) < .03 && v.y > bestY) { bestY = v.y; topZ = v.z; } }
-    tint(new THREE.CylinderGeometry(.015, .019, .011, 14).translate(rcx, topY - .001, topZ), graphite);
-    tint(new THREE.CylinderGeometry(.0048, .0048, .06, 6).translate(rcx, topY + .033, topZ), graphite);
-    // 5) the visor bezel: a graphite frame round the screen, following the head's curve like the screen does
-    const frame = (w, h, r) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); sh.lineTo(-w / 2 + r, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return sh; };
-    const wrap = (g, dz) => { const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) - bend * q.getX(i) ** 2 + dz); q.needsUpdate = true; g.computeVertexNormals(); return g; };
-    const ring = (wo, ho, ro, wi, hi, ri) => { const outer = frame(wo, ho, ro), hole = frame(wi, hi, ri); outer.holes.push(new THREE.Path(hole.getPoints(4).reverse())); return outer; };
-    const bezel = new THREE.ExtrudeGeometry(ring(fw + .02, fh + .02, rr + .01, fw + .001, fh + .001, rr + .0005), { depth: .007, bevelEnabled: true, bevelThickness: .0012, bevelSize: .0012, bevelSegments: 1, curveSegments: 4 });
-    tint(wrap(bezel.translate(0, 0, 0), 0).translate(rcx, fy, zc + lift + .0135), graphite);
-    // the lit edge: a 3 mm line between the screen and the bezel, the same warm light as the eyes (and the antenna tip), flat on the front of the bezel
-    const glow = [new THREE.ShapeGeometry(ring(fw + .0065, fh + .0065, rr + .003, fw + .0005, fh + .0005, rr + .0002), 4)];
-    wrap(glow[0], 0); glow[0].translate(rcx, fy, zc + lift + .0228);
-    glow.push(new THREE.SphereGeometry(.0125, 10, 7).translate(rcx, topY + .0705, topZ));
-    // one vertex-coloured mesh for all the graphite and cream parts, one for the lit parts (they use the eyes' material)
-    const detailMesh = new THREE.Mesh(mergeGeometries(detail, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 }));
+    const built = buildRobotDetail(THREE, mergeGeometries, verts, { rH, rW: rbb.max.x - rbb.min.x, rcx, fy, fw, fh, zc, bend, lift, rr, topY: rbb.max.y, minY: rbb.min.y });
+    const beltMesh = new THREE.Mesh(built.belt, new THREE.MeshStandardMaterial({ color: sage, roughness: .78, side: THREE.DoubleSide }));
+    beltMesh.name = "robot-belt"; beltMesh.castShadow = false; beltMesh.receiveShadow = true; scene.add(beltMesh); robotObj.attach(beltMesh);
+    const detailMesh = new THREE.Mesh(built.detail, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 }));
     detailMesh.name = "robot-detail"; detailMesh.castShadow = true; detailMesh.receiveShadow = true; scene.add(detailMesh); robotObj.attach(detailMesh);
-    const glowMesh = new THREE.Mesh(mergeGeometries(glow.map((g) => { const n = g.attributes.position.count; if (!g.attributes.normal) g.computeVertexNormals(); if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); return g.index ? g.toNonIndexed() : g; }), false), eyeMat);
+    const glowMesh = new THREE.Mesh(built.glow, eyeMat);
     glowMesh.name = "robot-glow"; glowMesh.castShadow = false; glowMesh.receiveShadow = false; scene.add(glowMesh); robotObj.attach(glowMesh);
     // a glossy clear coat on the body (the model had a matt, slightly chalky skin)
     robotObj.traverse((m) => { if (m.isMesh && m.geometry.attributes.color && m !== detailMesh) m.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, clearcoat: .55, clearcoatRoughness: .3 }); });
