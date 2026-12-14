@@ -160,3 +160,30 @@ test("direct manipulation: call cards, price track drag, payment-clock pin and c
   expect(Number(await page.locator("#pt-day").inputValue())).toBeGreaterThan(Number(end) * 0.85);
   expect(errors).toEqual([]);
 });
+
+test("ending: the step-by-step review opens one step at a time and survives the language switch", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await act(page, "buy");
+  await act(page, "site");
+  await page.locator("#pt-cost").fill("1240");
+  await act(page, "bid");
+  await act(page, "edited");
+  const items = page.locator(".pt-rv-item");
+  await expect(items).toHaveCount(5);
+  await expect(items.nth(0)).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".pt-rv-body")).toHaveCount(1);
+  await expect(page.locator(".pt-rv-body")).toContainText("$720");
+  await items.nth(3).click();
+  await expect(items.nth(3)).toHaveAttribute("aria-expanded", "true");
+  await expect(items.nth(0)).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".pt-rv-body")).toContainText("第 110 天收款");
+  await items.nth(4).click();
+  await expect(page.locator(".pt-rv-body")).toContainText("你沒問");
+  await act(page, "language");
+  await expect(page.locator(".pt-rv-item").nth(4)).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".pt-rv-body")).toContainText("Unasked");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
