@@ -1,5 +1,5 @@
 import { copy, profiles, suppliers } from "./content.js";
-import { brandTier, commitment, decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
+import { decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -9,8 +9,6 @@ const state = {
   weights: { ...profiles[0].weights },
   evidenceOverrides: new Map(),
   confirmed: false,
-  position: { kind: "mid_low_end", premiumPassThrough: false },
-  irreplaceableDemo: false,
 };
 const SHOW_PAUL_JUDGMENT = true;
 const judgment = {
@@ -19,24 +17,14 @@ const judgment = {
     label: "經驗判斷，不是數據",
     statements: [
       "品質、交期、價格是基本面，缺一不用談；其中品質放最前面，因為我最怕退換貨和賠償。",
-      "品牌力不是和品質並列的一項，而是把品質、交期、價格全包進去、再往上的一層；品質不好的東西，做不出品牌，因為沒有口碑。",
-      "真的品牌力，是功能與特色明顯高於同規格的產品；行銷包裝不算，要有獨特的地方。",
-      "品牌還要有願景：是開創者，不是追隨者。",
-      "要不要重押，看我自己的位置：做通路或高精尖的產品，遇到真品牌就重押；做中低階的生意，品牌力的要求會低一些，因為品牌通常代表溢價，要看我能不能把價格往外賣得更貴。",
     ],
-    tip: "切換到『通路或高精尖』，這裡會變成重押。",
   },
   en: {
     title: "Paul's judgment",
     label: "Experience-based judgment, not data",
     statements: [
       "Quality, delivery and price are the baseline; if one is missing, there is nothing to discuss. Quality comes first, because returns and compensation are what I fear most.",
-      "Brand strength is not one more item next to quality. It is the layer above, with quality, delivery and price all inside it; without quality there is no reputation, so no brand.",
-      "Real brand strength means features and functions clearly ahead of same-spec products. Marketing packaging does not count; there has to be something genuinely different.",
-      "A brand also needs a vision: a pioneer, not a follower.",
-      "Whether to bet heavily depends on where I stand: as a channel, or when the product is high-end, I bet heavily on a real brand; in a mid- or low-end business the bar is lower, because a brand usually carries a premium, and it depends on whether I can sell for more further down the line.",
     ],
-    tip: "Switch to 'Channel or high-end' and this becomes a heavy bet.",
   },
 };
 const v2Copy = {
@@ -62,12 +50,7 @@ const displayEvidence = (supplier) => ({ ...supplier, data: Object.fromEntries(d
   const override = state.evidenceOverrides.get(`${supplier.id}:${dim}`);
   return [dim, override === undefined ? supplier.data[dim] : { score: override, level: "verified", assumed: true, note: { zh: "互動假設，不是新證據。", en: "Interactive assumption, not new evidence." }, evidenceRef: supplier.data[dim].evidenceRef }];
 })) });
-const currentSuppliers = () => {
-  const displayed = suppliers.map(displayEvidence);
-  if (!state.irreplaceableDemo) return displayed;
-  const leader = rankSuppliers(profileForMath(), displayed).ranked[0]?.id;
-  return displayed.map((supplier) => supplier.id === leader ? { ...supplier, irreplaceable: true } : supplier);
-};
+const currentSuppliers = () => suppliers.map(displayEvidence);
 const currentDecision = () => decide(profileForMath(), currentSuppliers());
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 
@@ -93,10 +76,10 @@ function renderStaticCopy() {
   $("story-prev").href = `https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001${state.lang === "en" ? "&lang=en" : ""}`;
   $("story-next").href = `/?lang=${state.lang}#contact`;
   $("portfolio-nav").setAttribute("aria-label", state.lang === "zh" ? "作品集導覽" : "Portfolio navigation");
-  $("brand-scoring-note").textContent = `${t.gateFirst} · ${v2Copy[state.lang].brandNote}`;
+  $("brand-scoring-note").textContent = t.gateFirst;
   $("judgment-teaser").innerHTML = state.lang === "zh"
-    ? `「${escapeHTML(judgment.zh.statements[0])}」 <a href="#paul-judgment">↓ 看 Paul 的 5 條經驗判斷</a>`
-    : `“${escapeHTML(judgment.en.statements[0])}” <a href="#paul-judgment">↓ Read Paul’s 5 judgment notes</a>`;
+    ? `「${escapeHTML(judgment.zh.statements[0])}」 <a href="#paul-judgment">↓ 看 Paul 的經驗判斷</a>`
+    : `“${escapeHTML(judgment.en.statements[0])}” <a href="#paul-judgment">↓ Read Paul’s judgment note</a>`;
 }
 
 function updateDefaultAnswer() {
@@ -114,12 +97,6 @@ function updateDefaultAnswer() {
 
 function renderProfiles() {
   const t = $t(); const root = $("profile-controls"); root.replaceChildren();
-  const v = v2Copy[state.lang];
-  $("position-title").textContent = v.position;
-  document.querySelectorAll("[data-position]").forEach((button) => { button.textContent = v[button.dataset.position]; button.setAttribute("aria-pressed", String(state.position.kind === button.dataset.position)); });
-  $("premium-label").textContent = v.premium; $("premium-pass-through").checked = state.position.premiumPassThrough;
-  $("premium-option").hidden = state.position.kind !== "mid_low_end";
-  $("irreplaceable-label").textContent = v.irreplaceable; $("irreplaceable-demo").checked = state.irreplaceableDemo;
   for (const profile of profiles) {
     const button = document.createElement("button"); button.type = "button"; button.className = "profile-button";
     button.textContent = profile.name[state.lang]; button.setAttribute("aria-pressed", String(profile.id === state.profileId));
@@ -178,16 +155,7 @@ function renderEvidenceCards() {
       const datum = supplier.data[dim]; const dt = document.createElement("dt"), dd = document.createElement("dd");
       dt.textContent = copy.dimensions[dim][state.lang]; dd.append(document.createTextNode(datum.score === null ? "—" : `${datum.score}/5 `), evidenceControl(supplier, dim, datum)); dims.append(dt, dd);
     }
-    const brand = brandTier(original); const v = v2Copy[state.lang];
-    const brandBox = document.createElement("section"); brandBox.className = "brand-box";
-    const brandHeading = document.createElement("h4"); brandHeading.textContent = `${v.brand} · ${v[brand.tier]}`; brandBox.append(brandHeading);
-    for (const key of ["differentiation", "track", "vision"]) {
-      const datum = original.brand[key]; const row = document.createElement("div"); row.className = "brand-row";
-      const label = document.createElement("span"); label.textContent = v[key];
-      const button = document.createElement("button"); button.type = "button"; button.className = `evidence-tag ${datum.level}`; button.textContent = t[datum.level === "unknown" ? "unknownLevel" : datum.level];
-      button.addEventListener("click", () => showEvidence(datum.evidenceRef, datum.note[state.lang], datum.level)); row.append(label, button); brandBox.append(row);
-    }
-    article.append(heading, portrait, gateList, dims, brandBox); root.append(article);
+    article.append(heading, portrait, gateList, dims); root.append(article);
   }
 }
 function gateStatusLabel(supplier) {
@@ -235,19 +203,12 @@ function renderSensitivity() {
   }
 }
 
-function roleCard(title, id, reason, refs = [], commitmentById = null, commitmentId = id) {
+function roleCard(title, id, reason, refs = []) {
   const article = document.createElement("article"); article.className = "role-card";
   const h = document.createElement("h3"); h.textContent = title;
   const name = document.createElement("p"); name.className = "role-name"; name.textContent = id ? `${id} · ${supplierName(id)}` : $t().pending;
   const body = document.createElement("p"); body.textContent = reason;
   article.append(h, name, body);
-  if (commitmentId && commitmentById?.has(commitmentId)) {
-    const item = commitmentById.get(commitmentId); const line = document.createElement("p"); line.className = "commitment-line";
-    const v = v2Copy[state.lang]; line.textContent = `${v.commitment}：${v[item.level] ?? $t()[item.level]}。${item.reason[state.lang]}`; article.append(line);
-    if (commitmentId === "A" && brandTier(suppliers[0]).tier === "strong" && state.position.kind === "mid_low_end" && item.level !== "heavy") {
-      const tip = document.createElement("span"); tip.className = "commitment-tip"; tip.textContent = judgment[state.lang].tip; line.append(document.createTextNode(" "), tip);
-    }
-  }
   const validRefs = refs.filter(Boolean);
   if (validRefs.length) {
     const details = document.createElement("details"); details.className = "role-refs";
@@ -261,16 +222,15 @@ function roleCard(title, id, reason, refs = [], commitmentById = null, commitmen
 }
 function renderDecision() {
   const t = $t(); const decision = currentDecision(); const root = $("decision-summary"); root.replaceChildren();
-  const commitmentById = new Map(commitment(profileForMath(), currentSuppliers(), state.position).map((item) => [item.supplierId, item]));
-  if (decision.pendingEvidence) root.append(roleCard(t.primary, null, decision.pendingEvidence.reason[state.lang], decision.pendingEvidence.missing.map((item) => item.evidenceRef), commitmentById, decision.pendingEvidence.supplierId));
-  else if (decision.primary) root.append(roleCard(t.primary, decision.primary.id, decision.primary.reason[state.lang], Object.values(decision.primary.evidenceRefs), commitmentById));
+  if (decision.pendingEvidence) root.append(roleCard(t.primary, null, decision.pendingEvidence.reason[state.lang], decision.pendingEvidence.missing.map((item) => item.evidenceRef)));
+  else if (decision.primary) root.append(roleCard(t.primary, decision.primary.id, decision.primary.reason[state.lang], Object.values(decision.primary.evidenceRefs)));
   if (decision.trial) {
-    const trial = roleCard(t.trial, decision.trial.supplierId, decision.trial.reason[state.lang], Object.values(decision.trial.evidenceRefs), commitmentById);
+    const trial = roleCard(t.trial, decision.trial.supplierId, decision.trial.reason[state.lang], Object.values(decision.trial.evidenceRefs));
     const scope = document.createElement("p"); scope.className = "trial-scope"; scope.textContent = decision.trial.scope[state.lang]; trial.append(scope); root.append(trial);
   }
-  if (decision.backup) root.append(roleCard(t.backup, decision.backup.id, decision.backup.reason[state.lang], Object.values(decision.backup.evidenceRefs), commitmentById));
+  if (decision.backup) root.append(roleCard(t.backup, decision.backup.id, decision.backup.reason[state.lang], Object.values(decision.backup.evidenceRefs)));
   else { const p = document.createElement("p"); p.textContent = decision.backupPlan?.[state.lang] ?? decision.backupReason?.[state.lang] ?? t.noBackup; root.append(p); }
-  for (const entry of decision.notConsidered) root.append(roleCard(t.notConsidered, entry.id, entry.reason[state.lang], Object.values(entry.evidenceRefs), commitmentById));
+  for (const entry of decision.notConsidered) root.append(roleCard(t.notConsidered, entry.id, entry.reason[state.lang], Object.values(entry.evidenceRefs)));
   const reevaluate = $("reevaluate-list"); reevaluate.replaceChildren();
   for (const item of decision.reevaluateWhen) {
     const li = document.createElement("li"); const text = document.createElement("span"); text.textContent = item.condition[state.lang]; li.append(text);
@@ -403,7 +363,4 @@ function render() {
 }
 document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 $("human-confirm").addEventListener("click", () => { state.confirmed = true; renderDecision(); });
-document.querySelectorAll("[data-position]").forEach((button) => button.addEventListener("click", () => { state.position.kind = button.dataset.position; render(); }));
-$("premium-pass-through").addEventListener("change", (event) => { state.position.premiumPassThrough = event.target.checked; render(); });
-$("irreplaceable-demo").addEventListener("change", (event) => { state.irreplaceableDemo = event.target.checked; render(); });
 render();
