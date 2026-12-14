@@ -93,6 +93,7 @@ test("lists fourteen tracks and defers all music modules and piano samples until
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".track-card")).toHaveCount(14);
+  await expect(page.locator("#featured-list .play-button")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(evidence, "mobile-zh.png"), fullPage: true });
 
