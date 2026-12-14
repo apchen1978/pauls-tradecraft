@@ -62,6 +62,7 @@ const COPY = {
 const $ = (id) => document.getElementById(id);
 const arrivedFromRoom01 = new URLSearchParams(location.search).get("from") === "room01"; // came through the door in Room 01
 const arrivedFromRoom03 = new URLSearchParams(location.search).get("from") === "room03";
+const showBlueHour = new URLSearchParams(location.search).get("scene") === "blue-hour";
 const arrivedFromHome = new URLSearchParams(location.search).get("from") === "home"; // came in from the portfolio home cover (a golden-hour painting)
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 let room = null, mood = "focus", look = "center";
@@ -117,6 +118,8 @@ function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
+  $("roomPainting").href = `/gallery/?lang=${lang}#brooklyn-blue-hour`;
+  $("roomPainting").textContent = lang === "en" ? "View Brooklyn at Blue Hour →" : "看〈布魯克林的藍色時刻〉 →";
   document.title = lang === "zh" ? "ROOMVERSE 3D｜空間幻境 · Room 02 Brooklyn Studio" : "ROOMVERSE 3D · Room 02 Brooklyn Studio";
   $("note").textContent = c.note; $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint; { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } $("portfolioHome").textContent = c.portfolioHome; $("portfolioHome").href = `/?lang=${lang}`; $("portfolioHome").setAttribute("aria-label", c.portfolioHomeLabel); $("home").textContent = c.home; $("home").href = `../?lang=${lang}`; $("lang").textContent = c.lang;
   $("travelDoorBtn").textContent = TRAVEL_COPY[lang].button;
@@ -183,7 +186,11 @@ $("enter").onclick = async () => {
     await room.setChoice("bedding", "clay"); // the oat duvet, terracotta throw and navy pillow are the first look (Paul 2026-10-24, from the shuffle)
     $("portalRow").hidden = false;
     $("immersiveEnter").hidden = false;
-    if (arrivedFromRoom01 || arrivedFromHome) { mood = "golden"; moodButtons(); await room.setMood("golden"); } // coming through the door from the daytime living room, the visitor walks into the low golden sun (Paul 2026-10-24)
+    if (showBlueHour) {
+      mood = "night"; look = "bed";
+      moodButtons(); viewButtons();
+      await room.setMood(mood); await room.lookTo(look);
+    } else if (arrivedFromRoom01 || arrivedFromHome) { mood = "golden"; moodButtons(); await room.setMood("golden"); } // coming through the door from the daytime living room, the visitor walks into the low golden sun (Paul 2026-10-24)
     if (arrivedFromRoom01 || arrivedFromRoom03) { document.documentElement.classList.add("ready"); await room.arrive(); } // Room 03 reuses the established door arrival; only Room 01 switches to golden hour
   } catch (e) {
     console.error(e);
