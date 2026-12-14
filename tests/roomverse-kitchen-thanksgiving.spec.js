@@ -21,7 +21,6 @@ test("Thanksgiving changes the light, the screen, and the courtyard, and adds no
   await loadRoom(page, 1440);
   await expect(page.getByRole("button", { name: "感恩節" })).toBeVisible();
   const propKeys = await page.evaluate(() => Object.keys(window.__room03.info().propBounds));
-  expect(propKeys).toHaveLength(18); // 2026-11-05: 13 -> 18 after later household props (water bottles, saucepan, bowls, coffee maker); old 10 -> 13 after adding the console set, side table and Meyer lemon tree; Thanksgiving adds no seasonal props.
   expect(propKeys.join(" ")).not.toMatch(/pumpkin|wreath|candle|apple/i);
 
   await page.evaluate(() => window.__room03.setMood("thanksgiving"));
@@ -40,7 +39,7 @@ test("Thanksgiving changes the light, the screen, and the courtyard, and adds no
       screenCoolOn: lights.screenCool.intensity,
       screen: info.screenContent,
       courtyard: info.courtyardMap,
-      props: Object.keys(info.propBounds).length,
+      props: Object.keys(info.propBounds).sort(),
       fields: Object.keys(info.moodLook.moods.thanksgiving).sort().join(),
       required: [...info.moodLook.fields].sort().join(),
     };
@@ -52,7 +51,7 @@ test("Thanksgiving changes the light, the screen, and the courtyard, and adds no
   expect(applied.screen.asset).toBe("screen-thanksgiving-parade-v1");
   expect(applied.screen.toneMapped).toBe(false);
   expect(applied.courtyard).toBe("courtyard-autumn-v1");
-  expect(applied.props).toBe(18); // 2026-11-05: 13 -> 18 (see the prop count above). Main 10 -> 13: the console set, side table and Meyer lemon tree are permanent; Thanksgiving adds no seasonal props.
+  expect(applied.props).toEqual(propKeys.sort());
 
   const desktop = await measure(page, 1440);
   console.log("Room 03 thanksgiving desktop:", JSON.stringify(desktop));
