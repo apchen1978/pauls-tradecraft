@@ -33,15 +33,16 @@ try {
   await page.route(blank, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
   await page.goto(blank);
   // The sides that are rendered files, and the generation each one ships (cafe.js ROOM04_TRACK_VERSIONS):
-  //   side 0 slow tempo v3 (26 bars, small room, violin pad), side 1 Lane in the Afternoon v3 (26 bars, bossa bass, chromatic turn),
+  //   side 0 Adagio v4 (26 bars, voiced piano rolls, violin pad), side 1 Lane in the Afternoon v3 (26 bars, bossa bass, chromatic turn),
   //   side 2 Night on the Bund v4 (26 bars, CC0 Harmon muted trumpet, deceptive cadence), side 3 Bund Swing v4 (48 bars, CC0 Harmon muted trumpet + clarinet, trimmed 1.1 dB).
   // Only the sides whose sound changed are listed below; rendering a side again gives slightly different bytes, so a finished side is left out.
   // To render a side again, add its job here with a new version name (a replaced file needs a new name, or the CDN keeps serving the old one).
   const jobs = [
     // gainDb trims a side to the loudness of the others, measured in LUFS (see loudness() below): slow tempo -23.0, Night on the Bund v4 -23.4, Bund Swing v4 -23.4 after its trim.
-    { index: 3, version: "v4", passes: 1, gainDb: -1.1 },
+    // Keep both v3 masters available within the existing 8 MB total.
+    { index: 0, version: "v4", passes: 1, aac: "34k", opus: "30k", aacRate: 24000 },
   ];
-  for (const { index, version, passes, gainDb = 0 } of jobs) {
+  for (const { index, version, passes, gainDb = 0, aac = "56k", opus = "48k", aacRate = 44100 } of jobs) {
     const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes, gainDb }) => {
       const { createRoomSound } = await import("./sound.js");
       const buffer = await createRoomSound().renderTrack(track, 44100, passes);
@@ -78,8 +79,8 @@ try {
     const wav = join(workspace, "track.wav");
     await writeFile(wav, Buffer.from(encoded, "base64"));
     for (const [extension, options] of [
-      ["m4a", ["-c:a", "aac", "-b:a", "56k", "-movflags", "+faststart"]],
-      ["ogg", ["-c:a", "libopus", "-b:a", "48k", "-vbr", "constrained"]],
+      ["m4a", ["-c:a", "aac", "-ar", String(aacRate), "-b:a", aac, "-movflags", "+faststart"]],
+      ["ogg", ["-c:a", "libopus", "-b:a", opus, "-vbr", "constrained"]],
     ]) {
       const target = join(destination, `room04-track-${index}-${version}.${extension}`);
       encode(["-i", wav, ...options, target]);

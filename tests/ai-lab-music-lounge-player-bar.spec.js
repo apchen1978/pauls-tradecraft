@@ -17,7 +17,7 @@ const barText = (page, id) => page.locator(id).innerText();
 test("the bar shows the track and its real status on a desktop, and stopping hides it", async ({ page }) => {
   await openLounge(page);
   await expect(page.locator("#player-bar")).toBeHidden();
-  await page.locator(".track-card .play-button").first().click();
+  await page.locator('[data-track="window-afternoon"] .play-button').click();
   await expect(page.locator("#player-bar")).toBeVisible();
   await expect(page.locator("#player-kicker")).toHaveText("正在播放");
   await expect(page.locator("#player-title")).toHaveText("晨曦");
@@ -29,12 +29,12 @@ test("the bar shows the track and its real status on a desktop, and stopping hid
   await page.locator("#player-stop").click();
   await expect(page.locator("#player-bar")).toBeHidden({ timeout: 8000 });
   expect(await page.evaluate(() => document.body.classList.contains("has-player-bar"))).toBe(false);
-  await expect(page.locator(".track-card .track-status").first()).toHaveText("已停止");
+  await expect(page.locator('[data-track="window-afternoon"] .track-status')).toHaveText("已停止");
 });
 
 test("the bar is the same on a phone, and does not cover the stop button it offers", async ({ page }) => {
   await openLounge(page, { width: 390, height: 844 });
-  await page.locator(".track-card .play-button").first().click();
+  await page.locator('[data-track="window-afternoon"] .play-button').click();
   await expect(page.locator("#player-bar")).toBeVisible();
   await expect(page.locator("#player-title")).toHaveText("晨曦");
   const box = await page.locator("#player-bar").boundingBox();
@@ -47,7 +47,7 @@ test("the bar is the same on a phone, and does not cover the stop button it offe
 
 test("the bar speaks English when the page does", async ({ page }) => {
   await openLounge(page, { lang: "en" });
-  await page.locator(".track-card .play-button").first().click();
+  await page.locator('[data-track="window-afternoon"] .play-button').click();
   await expect(page.locator("#player-kicker")).toHaveText("Now playing");
   await expect(page.locator("#player-title")).toHaveText("Morning Light");
   await expect(page.locator("#player-stop")).toHaveText("Stop");
@@ -55,11 +55,10 @@ test("the bar speaks English when the page does", async ({ page }) => {
 
 test("switching tracks replaces the bar's text and keeps one track playing", async ({ page }) => {
   await openLounge(page);
-  const buttons = page.locator(".track-card .play-button");
-  await buttons.nth(0).click();
+  await page.locator('[data-track="window-afternoon"] .play-button').click();
   await expect(page.locator("#player-title")).toHaveText("晨曦");
   await page.waitForTimeout(300);
-  await buttons.nth(3).click();
+  await page.locator('[data-track="bund-swing"] .play-button').click();
   await expect(page.locator("#player-title")).toHaveText("十里洋場", { timeout: 15000 });
   // Only one card may be live at a time.
   const live = await page.evaluate(() => document.querySelectorAll(".track-card.is-live").length);
@@ -88,4 +87,20 @@ test("a slow network is reported as slow, never as playing", async ({ page }) =>
   expect(await barText(page, "#player-status")).not.toBe("播放中");
   // And once the module arrives and a note is scheduled, it may say playing.
   await expect.poll(async () => barText(page, "#player-status"), { timeout: 60000, intervals: [1000] }).toBe("播放中");
+});
+
+test("Adagio starts on request, pauses, resumes and stops", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=en");
+  const bar = page.locator("#player-bar");
+  const pause = page.locator("#player-pause");
+  await expect(bar).toBeHidden();
+  await page.locator('[data-track="adagio"] .play-button').click();
+  await expect(bar).toContainText("Adagio");
+  await expect(pause).toBeVisible({ timeout: 15000 });
+  await pause.click();
+  await expect(pause).toContainText("Resume");
+  await pause.click();
+  await expect(pause).toContainText("Pause");
+  await page.locator("#player-stop").click();
+  await expect(bar).toBeHidden();
 });

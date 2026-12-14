@@ -17,6 +17,18 @@ const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12); const BARS_PER_TRACK =
 const copyBar = (bar, extra = {}) => ({ chord: bar.chord.slice(), bass: bar.bass, melody: bar.melody.slice(), ...(bar.soft != null ? { soft: bar.soft } : {}), ...(bar.pad ? { pad: bar.pad.slice() } : {}), ...(bar.tune ? { ending: true, tune: bar.tune.map((note) => note.slice()) } : {}), ...extra });
 // One pass is the four-chord phrase twice, a bridge that starts on the last chord of that phrase, the phrase again, an optional extension, then a two-bar cadence. Gains stay at the old levels.
 const pass = (chords, bridge, cadence, extra = []) => [...chords, ...chords, ...bridge, ...chords, ...extra, ...cadence].map((bar) => copyBar(bar));
+// Four bars of left-hand voicing, followed by the two written cadence bars.
+// Milliseconds from the beat, relative weight and sustain as a fraction of a bar.
+// Keep the seed and the choice of melody notes independent of the accompaniment.
+const ADAGIO_TOUCH = [
+  { roll: [0, 48, 71, 119, 163], weight: 0.91, hold: 0.86 },
+  { roll: [0, 34, 57,  85, 117], weight: 0.84, hold: 0.77 },
+  { roll: [0, 55, 93, 137, 192], weight: 0.95, hold: 0.90 },
+  { roll: [0, 39, 65, 103, 141], weight: 0.78, hold: 0.69 },
+  { roll: [0, 33, 59,  90, 123], weight: 0.80, hold: 0.75 },
+  { roll: [0, 60, 96, 145, 201], weight: 0.72, hold: 0.81 },
+];
+const ADAGIO_VOICING = [0.94, 0.8, 0.74, 0.78, 0.92];
 const ADAGIO = [
   { chord: [50, 57, 60, 64, 65], bass: 38, melody: [69, 72, 74, 76, 77] },   // Dm9
   { chord: [43, 53, 59, 64, 69], bass: 43, melody: [71, 74, 76, 79, 81] },   // G13
@@ -247,7 +259,12 @@ export function createRoomSound() {
       if (track.kick) kick(t0, track.kick);
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
     } else {
-      for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
+      // Room 01 borrows the score at 100 bpm. Leave that take and the classic arrangement alone.
+      if (trackIndex === 0 && warm && !tempo) {
+        const touch = bar.ending ? ADAGIO_TOUCH.at(inBar - track.bars.length) : ADAGIO_TOUCH[inBar % 4];
+        bar.chord.forEach((note, i) => piano(t0 + touch.roll[i] / 1000, note,
+          track.stabs[0][1] * barGain * touch.weight * ADAGIO_VOICING[i], barLength * touch.hold, track.filter, room));
+      } else for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
       for (const [at, shift, length] of track.bass) bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * length, bossa ? "bossa" : room ? "warm" : false, barGain);
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
