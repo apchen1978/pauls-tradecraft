@@ -2031,7 +2031,33 @@ let lanternMat = null;
   lowChair.scene.rotation.y = Math.PI / 2; // the chair faces +z; turn it to face +x (toward the table)
   const chairObj = place(lowChair, { height: .5, x: SX - 1.0, z: SZ + .75 });
   // Keep the chair's orange colour, but use the sofa's existing fine weave so the rounded shell reads as upholstered fabric.
-  prepare(chairObj, () => fabricMat);
+  // Paul 2026-12-14 (the chair looked like a toy up close): the chair gets its own cloth instead of the sofa's. A finer weave with shorter slubs (the sofa's long slubs read as brush strokes on the chair's
+  // steep faces), a slow tonal drift so no two panels are quite the same, a soft dark where the base meets the floor, and a thin welt line round the seat edge. The shape is unchanged.
+  const chairBox = new THREE.Box3().setFromObject(chairObj);
+  let seatY = chairBox.min.y + (chairBox.max.y - chairBox.min.y) * .45; // the seat is the upward-facing surface below 70% of the chair's height: take its median height
+  { const ys = [], v = new THREE.Vector3(), nn = new THREE.Vector3(), limit = chairBox.min.y + (chairBox.max.y - chairBox.min.y) * .7;
+    chairObj.updateMatrixWorld(true);
+    chairObj.traverse((m) => { if (!m.isMesh) return; const g = m.geometry; if (!g.attributes.normal) g.computeVertexNormals(); const pos = g.attributes.position, nor = g.attributes.normal;
+      for (let i = 0; i < pos.count; i++) { nn.fromBufferAttribute(nor, i).transformDirection(m.matrixWorld); if (nn.y < .85) continue; v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); if (v.y < limit) ys.push(v.y); } });
+    if (ys.length > 20) { ys.sort((a, b) => a - b); seatY = ys[Math.floor(ys.length / 2)]; } }
+  const chairMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93, side: THREE.DoubleSide });
+  chairMat.onBeforeCompile = (sh) => {
+    sh.uniforms.weave = { value: weave }; sh.uniforms.seatY = { value: seatY }; sh.uniforms.floorY = { value: chairBox.min.y };
+    sh.vertexShader = "varying vec3 vWP; varying vec3 vWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
+    sh.fragmentShader = "uniform sampler2D weave; uniform float seatY; uniform float floorY; varying vec3 vWP; varying vec3 vWN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      vec3 cn = normalize(vWN); vec3 bw = pow(abs(cn), vec3(4.)); bw /= bw.x + bw.y + bw.z;
+      float s = 5.0; // a tile is about 20 cm: a thread about 0.8 mm, a slub 0.8 to 4 cm
+      float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
+      diffuseColor.rgb *= .78 + .44 * wv;
+      float drift = sin(vWP.x * 9. + vWP.y * 5.) * .5 + sin(vWP.z * 7. - vWP.y * 11.) * .5;
+      diffuseColor.rgb *= 1. + .05 * drift;
+      diffuseColor.rgb *= mix(.74, 1., smoothstep(floorY, floorY + .1, vWP.y));
+      float side = 1. - smoothstep(.45, .8, abs(cn.y));
+      float welt = (1. - smoothstep(.0016, .0042, abs(vWP.y - seatY - .004))) * side;
+      float lip = smoothstep(.0042, .0085, abs(vWP.y - seatY - .004)) * (1. - smoothstep(.0085, .014, abs(vWP.y - seatY - .004))) * side;
+      diffuseColor.rgb *= 1. - .34 * welt + .06 * lip;`);
+  };
+  prepare(chairObj, () => chairMat);
   const coffeeTop = new THREE.Box3().setFromObject(coffeeObj).max.y;
   // the laptop is open on the coffee table with its screen turned toward the orange chair (left), and a little toward the viewer,
   // so it reads as if someone sat down to work here. Its front (keyboard side) faces +z, so -90deg points it at the chair.
