@@ -594,7 +594,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // The new lamps: one translucent glowing material coloured per part with vertex colours (leaves, globes, rings), and a woven bamboo one.
     lampGlow: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.55, emissive: 0xffc77a, emissiveIntensity: 0.12, transparent: true, opacity: 0.93, side: THREE.DoubleSide, depthWrite: false }),
     floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
-    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
+    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
     sconceGlow: new THREE.MeshStandardMaterial({ color: 0xf3e2c2, roughness: 0.8, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
     leather: new THREE.MeshStandardMaterial({ color: 0xb5583a, roughness: 0.5 }),
@@ -2779,25 +2779,54 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const lp = (key, geometry) => { const g = indexed(geometry); if (!lists.has(key)) lists.set(key, []); lists.get(key).push(g); };
     return { lp, build: (group) => { for (const [key, list] of lists) { const mesh = new THREE.Mesh(mergeGeometries(list), materials[key]); mesh.name = `lamp-${key}`; mesh.castShadow = key !== "lampGlow" && key !== "floorShade" && key !== "bamboo"; group.add(mesh); } } };
   };
-  const cord = (lp, x, z, y0, y1) => lp("black", new THREE.CylinderGeometry(0.0025, 0.0025, y1 - y0, 6).translate(x, (y0 + y1) / 2, z));
-  const canopy = (lp, x, z, r = 0.04) => lp("black", new THREE.CylinderGeometry(r * 0.7, r, 0.02, 20).translate(x, ROOM.height - 0.01, z));
+  // GrokBot 2026-12-14 (Paul: can the pendant lamps look more three-dimensional?): cords hang with a slight natural sag instead of a ruled line,
+  // and each cord meets its canopy through a small cord grip.
+  const cord = (lp, x, z, y0, y1, x1 = x, z1 = z) => {
+    const pts = [];
+    for (let s = 0; s <= 3; s++) { const t = s / 3; pts.push(new THREE.Vector3(x + (x1 - x) * t + 0.006 * Math.sin(Math.PI * t), y0 + (y1 - y0) * t, z + (z1 - z) * t)); }
+    lp("black", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 3, 0.0025, 4, false));
+    lp("black", new THREE.CylinderGeometry(0.005, 0.006, 0.014, 8).translate(x1, y1 - 0.012, z1));
+  };
+  const canopy = (lp, x, z, r = 0.04) => lp("black", new THREE.LatheGeometry([[0.0005, 0.0], [r * 0.3, 0.0], [r * 0.72, -0.004], [r * 0.96, -0.014], [r, -0.02], [0.0005, -0.02]].map(([a, b]) => new THREE.Vector2(a, b)), 16).translate(x, ROOM.height, z));
   const LX = SEAT.x + 0.05, LZ = SEAT.z + 0.05; // the window seat's lamp hangs over its table
+  // shade the vertices of a paper or bamboo part: the top faces darker, the underside and inner faces lighter (and warmer), so the form reads as solid
+  const shadeByFacing = (g, top, bottom) => {
+    g.computeVertexNormals();
+    const n = g.attributes.normal, c = g.attributes.color, t = new THREE.Color(top), b = new THREE.Color(bottom), o = new THREE.Color();
+    for (let i = 0; i < n.count; i++) { const f = THREE.MathUtils.clamp(0.5 + 0.5 * n.getY(i), 0, 1); o.copy(b).lerp(t, f); c.setXYZ(i, o.r, o.g, o.b); }
+    return g;
+  };
 
   // D: a stack of paper rings, six tilted rings shrinking upward round a soft core, like a roll of paper opened out. k scales it; (dx, dz, dy) is its bottom ring.
+  // Round 2 of the lamps: each ring was a flat RingGeometry sheet. It is now a shallow paper cone with a real wall (about 3 mm), a rolled outer rim and a rolled inner edge,
+  // darker on its upper face and lighter underneath, so the stack reads as layered paper shades.
   const ringsLamp = (lp, dx, dz, dy, k = 1) => {
     [[0.18, 0], [0.16, 0.05], [0.14, 0.1], [0.115, 0.15], [0.09, 0.2], [0.065, 0.25]].forEach(([r, h], i) => {
-      const ring = new THREE.RingGeometry(r * 0.5 * k, r * k, 44, 1); ring.rotateX(-Math.PI / 2 + (i % 2 ? 0.1 : -0.1)); ring.rotateY(i * 0.9);
-      lp("lampGlow", colorize(ring.translate(dx + (i % 3 - 1) * 0.012 * k, dy + h * k, dz + (i % 2 ? 0.012 : -0.012) * k), i % 2 ? 0xf5ecda : 0xefe3cb));
+      const R = r * k, ri = r * 0.5 * k, t = 0.003 * k, rise = 0.022 * k;
+      const prof = [[R, 0], [R + 0.0025 * k, t * 0.9], [R - 0.001 * k, t * 1.9], [ri + 0.004 * k, rise + t * 1.6], [ri, rise + t * 0.8], [ri + 0.002 * k, rise - t * 0.4], [R - 0.004 * k, t * 0.2]];
+      const ring = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 14);
+      const ringC = shadeByFacing(colorize(ring, 0xffffff), i % 2 ? 0xe6dcc6 : 0xdfd3ba, i % 2 ? 0xfff8ea : 0xfbf1de);
+      ringC.rotateX(i % 2 ? 0.1 : -0.1); ringC.rotateY(i * 0.9);
+      lp("lampGlow", ringC.translate(dx + (i % 3 - 1) * 0.012 * k, dy + h * k, dz + (i % 2 ? 0.012 : -0.012) * k));
     });
-    lp("lampGlow", colorize(new THREE.SphereGeometry(0.05 * k, 16, 12).translate(dx, dy + 0.1 * k, dz), 0xfffaf0));
-    cord(lp, dx, dz, dy + 0.3 * k, ROOM.height); canopy(lp, dx, dz, 0.035 * k + 0.005);
+    lp("lampGlow", colorize(new THREE.SphereGeometry(0.05 * k, 12, 9).translate(dx, dy + 0.1 * k, dz), 0xfffaf0));
+    // socket: a small black cup where the cord enters the top of the stack, with the bulb's neck below it
+    lp("black", new THREE.CylinderGeometry(0.011 * k, 0.014 * k, 0.03 * k, 8).translate(dx, dy + 0.3 * k + 0.004, dz));
+    cord(lp, dx, dz, dy + 0.3 * k + 0.018, ROOM.height - 0.018); canopy(lp, dx, dz, 0.035 * k + 0.005);
   };
   // C: the bamboo cloud: four woven flat ovals at different heights, each on its own black cord from one round canopy, glowing through the weave.
+  // Round 2 of the lamps: each oval was a squashed sphere with a knife edge. It is now a lathe lens with a rounded woven rim band (about 8 mm tall at the edge),
+  // a darker top and a lighter, warmer underside, and a small socket where its cord enters.
   const bambooLamp = (lp, cx, cz, k = 1, lift = 0) => {
     canopy(lp, cx, cz, 0.13 * k);
     for (const [dx, dz, y, r] of [[-0.12, 0.05, 1.78, 0.27], [0.14, -0.06, 1.9, 0.2], [0.02, 0.17, 2.02, 0.16], [0.0, -0.12, 2.12, 0.11]]) {
-      const shell = new THREE.SphereGeometry(r * k, 28, 12); shell.scale(1, 0.26, 1); const yy = 2.3 - (2.3 - y) * k + lift; lp("bamboo", shell.translate(cx + dx * k, yy, cz + dz * k));
-      cord(lp, cx + dx * k * 0.4, cz + dz * k * 0.4, yy + r * k * 0.26, ROOM.height - 0.02);
+      const R = r * k, H = r * k * 0.26;
+      const prof = [[0.0005, H], [R * 0.55, H * 0.86], [R * 0.88, H * 0.5], [R, H * 0.12], [R * 1.004, -H * 0.12], [R * 0.97, -H * 0.36], [R * 0.86, -H * 0.58], [R * 0.55, -H * 0.88], [0.0005, -H]];
+      const shell = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 14);
+      const shellC = shadeByFacing(colorize(shell, 0xffffff), 0xd8d0bc, 0xfff4dc);
+      const yy = 2.3 - (2.3 - y) * k + lift; lp("bamboo", shellC.translate(cx + dx * k, yy, cz + dz * k));
+      lp("black", new THREE.CylinderGeometry(0.006, 0.008, 0.014, 8).translate(cx + dx * k, yy + H + 0.005, cz + dz * k));
+      cord(lp, cx + dx * k, cz + dz * k, yy + H + 0.011, ROOM.height - 0.018, cx + dx * k * 0.4, cz + dz * k * 0.4);
     }
   };
   {
