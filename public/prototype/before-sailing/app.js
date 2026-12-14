@@ -16,7 +16,7 @@ const beats = [
   ['條款','PO clause'],
   ['拍板','Outcome']
 ];
-const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false});
+const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false,pin:'receipt'});
 let s = initial();
 const past = [];
 let playTimer = 0;
@@ -28,7 +28,10 @@ const held = () => s.decision==='decline';
 const line = (heading,sub='') => `<div class="pt-line"><span class="pt-question">${heading}</span><span class="pt-caption">${sub}</span></div>`;
 const button = (key,text,cls='pt-action') => `<button type="button" data-do="${key}" class="${cls}">${text}</button>`;
 const choice = (id,name,txt) => button(id,`<span class="pt-who">${name}</span><span>${txt}</span><span class="pt-arrow" aria-hidden="true">›</span>`,'pt-choice');
-const toggle = (id,label) => `<label class="pt-tick"><input type="checkbox" id="${id}" ${s[id]?'checked':''}>${label}</label>`;
+const glyph = {buy:['採','B'],site:['工','S'],mill:['廠','M']};
+const callCard = (k,name,txt) => button(k,`<span class="pt-avatar" aria-hidden="true">${en?glyph[k][1]:glyph[k][0]}<i></i></span><span class="pt-callbody"><span class="pt-who">${name}</span><span>${txt}</span></span><span class="pt-ring" aria-hidden="true">${t('撥出','Call')} ›</span>`,'pt-choice pt-call');
+const callsLeft = () => `<div class="pt-tokens" role="img" aria-label="${t('剩餘通話','Calls left')} ${2-s.calls.length}">${[0,1].map(i=>`<i class="${i<s.calls.length?'is-used':''}"></i>`).join('')}<span>${t('剩 '+(2-s.calls.length)+' 通','Calls left: '+(2-s.calls.length))}</span></div>`;
+const toggle = (id,label) => `<label class="pt-tick pt-switch"><input type="checkbox" id="${id}" ${s[id]?'checked':''}><span class="pt-sw-body"><b>${label}</b><small class="pt-fx" data-fx="${id}"></small></span></label>`;
 
 const phone = {
   intro: {
@@ -92,23 +95,47 @@ function meterSvg(val, max, mark, isGood, dangerAfterMark){
   </svg>`;
 }
 
+function pinUI(){
+  const ship=s.pin==='ship';
+  const a=model(s,false), b=model(s,true);
+  return `<div class="pt-pin" id="pt-pin" data-pin="${s.pin}">
+    <div class="pt-pin-head">${t('拖曳「起算點」，看收款日怎麼移動','Drag the pin to choose when the 90 days start')}</div>
+    <div class="pt-pin-track" id="pt-pin-track">
+      <i class="pt-pin-line"></i>
+      <i class="pt-pin-travel"></i>
+      <button type="button" class="pt-pin-end is-left" data-do="pin-ship"><b>${dayText(0)}</b>${t('提單裝船日','On-board (B/L)')}</button>
+      <button type="button" class="pt-pin-end is-right" data-do="pin-receipt"><b>+20 ${t('天','days')}</b>${t('工地簽收日','Site receipt')}</button>
+      <button type="button" class="pt-pin-thumb" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${ship?0:1}" aria-valuetext="${ship?t('裝船日','On-board date'):t('簽收日','Receipt date')}" aria-label="${t('付款起算點','Payment clock start')}"></button>
+    </div>
+    <div class="pt-pin-read" role="status">${pinRead(a,b)}</div>
+  </div>`;
+}
+function pinRead(a,b){
+  const m=s.pin==='ship'?a:b;
+  const day=s.pin==='ship'?90:110;
+  return `<span><b>${t('收款日','Paid on')}</b> ${dayText(day)}</span><span class="${m.peak>limit?'pt-bad':'pt-good'}"><b>${t('最高墊款','Peak funding')}</b> ${money(m.peak)} · ${m.peak>limit?t('超額','Over'):t('額度內','Within')}</span>`;
+}
+function setPin(pin){
+  if(s.step!==3||s.pin===pin)return;
+  s.pin=pin;
+  $('#scene').innerHTML=message();
+  document.querySelectorAll('#turn .pt-choice').forEach(el=>el.classList.toggle('is-suggested',(pin==='ship'&&el.dataset.do==='edited')||(pin==='receipt'&&el.dataset.do==='signed')));
+  $('#pt-pin-track .pt-pin-thumb')?.focus({preventScroll:true});
+}
 function message() {
   const c=phone[s.step===0?'intro':s.step===3?'po':s.calls.at(-1)];
   const english=s.step===3 ? !s.translated : en!==s.translated;
   if(s.step===3){
     const raw=english?c.voice[1]:c.voice[0];
     const target=english?'received and signed for at the project site':'送達工地並簽收之日起第 90 天';
-    const marked=raw.replace(target,`<mark class="pt-clause-mark">${target}</mark>`);
+    const ship=english?'on board, as shown on the bill of lading':'提單所載裝船日起第 90 天';
+    const marked=raw.replace(target,`<mark class="pt-clause-mark${s.pin==='ship'?' is-fixed':''}">${s.pin==='ship'?ship:target}</mark>`);
     return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
       ${button('translate',english?'中文':'EN','pt-flat')}</div>
       <div class="pt-po-sheet">
         <div class="pt-po-stamp"><span>PO #SG-01 · ${t('付款條款草稿','PAYMENT CLAUSE DRAFT')}</span><span>${t('注意起算日','CHECK TRIGGER DATE')}</span></div>
         <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+marked+'”':'「'+marked+'」'}</div>
-        <div class="pt-clock-strip">
-          <div class="pt-clock-node"><b>${dayText(0)}</b>${t('基隆裝船（提單日）','Keelung on-board (B/L)')}</div>
-          <div class="pt-clock-node is-trap"><b>+20 ${t('天','days')}</b>${t('海運、清關與工地簽收','Sea transit & site sign-off')}</div>
-          <div class="pt-clock-node is-trap"><b>${dayText(110)}</b>${t('若照原單，第 110 天才收款','Original PO pays on Day 110')}</div>
-        </div>
+        ${pinUI()}
       </div>`;
   }
   return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
@@ -133,11 +160,14 @@ function options(){
   if(s.step<2){
     const title=s.step?t('最後一通，打給誰？','One call left. Who gets it?'):t('第一通，你打給誰？','Who gets your first call?');
     return line(title,s.step?t('六點前要回覆','Reply by six'):t('只夠打兩通電話','Only two calls'))+
-      '<div class="pt-choices">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>choice(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
+      callsLeft()+'<div class="pt-choices pt-callgrid">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>callCard(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
   }
   if(s.step===2){
     return line(t('開出你的條件','Make your offer'),t('免訂金 · 每批裝船後 90 天','No deposit · 90 days from shipment'))+
       `<div class="pt-split"><label for="pt-cost">${t('每平方公尺報價','Unit price')}</label><span class="pt-price"><output for="pt-cost" id="quote"></output> <small>/ m²</small></span></div>
+       <div class="pt-track" id="pt-track" aria-hidden="true"><i class="pt-track-fill"></i><i class="pt-track-over"></i><i class="pt-track-mark"></i><i class="pt-track-thumb"></i></div>
+       <div class="pt-track-legend" aria-hidden="true"><span>${t('Mia 開價','Mia’s ask')} $11.50</span><span id="pt-track-cap"></span><span>$12.50</span></div>
+       <p class="pt-hint">${t('拖曳圖上的圓點，或用下方滑桿、± 按鈕。','Drag the dot above, or use the slider and ± buttons.')}</p>
        <div class="pt-slide"><button type="button" data-do="minus" aria-label="${t('減五美分','Minus five cents')}">−</button>
        <input type="range" min="1150" max="1250" step="5" value="${s.price}" id="pt-cost">
        <button type="button" data-do="plus" aria-label="${t('加五美分','Plus five cents')}">+</button></div>
@@ -163,6 +193,34 @@ function book(m){
      <tbody>${m.flows.map(e=>`<tr><td>${e.day}</td><td>${tag[e.lot]} · ${text[e.kind]}</td><td>${e.n>0?'+':''}${money(e.n)}</td><td class="${e.cash===-m.peak?'pt-bad':''}">${money(e.cash)}</td></tr>`).join('')}</tbody></table>`;
 }
 
+const pct = p => Math.max(0,Math.min(100,(p-1150)));
+function updateTrack(){
+  const el=$('#pt-track');
+  if(!el)return;
+  const c=ceiling(s);
+  el.style.setProperty('--pos',pct(s.price)+'%');
+  el.style.setProperty('--cap',pct(c)+'%');
+  el.classList.toggle('is-over',s.price>c);
+  $('#pt-track-cap').textContent=t('目前可談上限 ','Unlocked ceiling ')+rate(c);
+}
+function updateFx(){
+  document.querySelectorAll('.pt-fx').forEach(el=>{
+    const id=el.dataset.fx;
+    const on=model({...s,[id]:true}), off=model({...s,[id]:false});
+    const dPeak=on.peak-off.peak, dNet=on.net-off.net;
+    const sign=n=>(n>0?'+':n<0?'−':'±')+'$'+Math.abs(n).toLocaleString('en-US');
+    el.textContent=t(`打開：最高墊款 ${sign(dPeak)} · 貢獻 ${sign(dNet)}`,`Switch on: peak funding ${sign(dPeak)} · contribution ${sign(dNet)}`);
+    el.classList.toggle('is-good',dPeak<0);
+    el.classList.toggle('is-bad',dPeak>0);
+  });
+}
+function trackPointer(e){
+  const el=$('#pt-track');
+  const r=el.getBoundingClientRect();
+  const raw=1150+Math.round(((e.clientX-r.left)/r.width)*100/5)*5;
+  s.price=Math.max(1150,Math.min(1250,raw));
+  refresh();
+}
 function updateLedger(){
   const m=model(s,signed(),s.delay);
   const drop=held();
@@ -180,6 +238,8 @@ function updateLedger(){
     $('#pt-cost').value=s.price;
     $('#pt-cost').setAttribute('aria-valuetext',rate(s.price)+' / m²');
     $('#reject').textContent='';
+    updateTrack();
+    updateFx();
   }
   const cash=drop?model(s,true,s.delay):m;
   $('#cash').innerHTML=`<div class="pt-fine">
@@ -384,7 +444,7 @@ function endPanel(){
     <section class="pt-film">
       <div class="pt-kicker">01　/　THE PAYMENT CLAUSE</div>
       <h2>${t('同一張單，兩種收款日','One order, two payment dates')}</h2>
-      <p>${t('拖曳日期或點擊播放，看當天還墊著多少錢。線越低，墊款越多。','Scrub or play through time. The lower the line, the more cash is tied up.')}</p>
+      <p>${t('在圖上滑動或拖曳，也可點擊播放，看當天還墊著多少錢。線越低，墊款越多。','Hover or drag across the chart, or press play, to see how much cash is tied up that day. Lower lines mean more cash tied up.')}</p>
       <div id="compare"></div>
       <div class="pt-replay-bar">
         <label for="pt-day">${t('回放日期','Replay date')}</label>
@@ -493,6 +553,9 @@ function act(key) {
     s.price=Math.max(1150,Math.min(1250,s.price+(key==='plus'?5:-5)));
     refresh();return;
   }
+  if(key==='pin-ship'||key==='pin-receipt'){
+    setPin(key.slice(4));return;
+  }
   if(key==='stress'||key==='clear'){
     stopPlayback();
     s.delay=key==='stress'?30:0;
@@ -540,6 +603,40 @@ function act(key) {
 document.addEventListener('click',e=>{
   const key=e.target.closest('button[data-do]')?.dataset.do;
   if(key)act(key);
+});
+/* Direct manipulation: price track, payment-clock pin and the cash chart all answer to pointer drag. */
+let drag='';
+const pinFrom=e=>{
+  const r=$('#pt-pin-track').getBoundingClientRect();
+  setPin((e.clientX-r.left)/r.width<.5?'ship':'receipt');
+};
+const dayFrom=e=>{
+  const svg=document.querySelector('#compare .pt-cashchart');
+  if(!svg)return;
+  const r=svg.getBoundingClientRect();
+  const end=model(s,true,s.delay).flows.at(-1).day;
+  const vx=(e.clientX-r.left)/r.width*320;
+  s.day=Math.max(0,Math.min(end,Math.round((vx-8)/304*end)));
+  stopPlayback();comparison();
+};
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#pt-track')){drag='track';e.target.closest('#pt-track').setPointerCapture?.(e.pointerId);trackPointer(e);e.preventDefault();}
+  else if(e.target.closest('.pt-pin-thumb,.pt-pin-line,.pt-pin-travel')){drag='pin';e.preventDefault();pinFrom(e);}
+  else if(e.target.closest('.pt-cashchart')){drag='chart';dayFrom(e);}
+});
+document.addEventListener('pointermove',e=>{
+  if(drag==='track')trackPointer(e);
+  else if(drag==='pin')pinFrom(e);
+  else if(drag==='chart')dayFrom(e);
+  else if(e.pointerType==='mouse'&&e.target.closest?.('.pt-cashchart'))dayFrom(e);
+});
+const endDrag=()=>{drag='';};
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{
+  if(!e.target.closest?.('.pt-pin-thumb'))return;
+  if(['ArrowLeft','ArrowDown','Home'].includes(e.key)){e.preventDefault();setPin('ship');}
+  if(['ArrowRight','ArrowUp','End'].includes(e.key)){e.preventDefault();setPin('receipt');}
 });
 document.addEventListener('input',({target:el})=>{
   if(el.id==='pt-day'){stopPlayback();s.day=Number(el.value);comparison();return}
