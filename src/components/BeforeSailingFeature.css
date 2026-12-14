@@ -19,9 +19,9 @@
   .sail-story { max-width:53%; padding:24px }
 }
 @media (max-width:760px) {
-  .sail-poster picture { position:relative; display:block; height:auto; aspect-ratio:800/354 }
+  .sail-poster picture { position:relative; display:block; height:auto; aspect-ratio:800/278 }
   .sail-poster picture::after { background:linear-gradient(0deg,#082633 0%,transparent 25%) }
-  .sail-story { max-width:none; padding:0 20px 24px }
+  .sail-story { max-width:none; padding:0 16px 20px; line-height:1.55 }
   .sail-story h2 { font-size:2rem; margin:10px 0 }
   .sail-story em { margin-inline-start:10px }
   .sail-story>div { margin-top:14px; gap:8px 12px }

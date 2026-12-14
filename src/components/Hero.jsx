@@ -81,7 +81,7 @@ export default function Hero() {
             {/* Mobile 3-up zone pills (keeps 1-row, >=44px touch target invariant) */}
             <div className="mt-3.5 grid grid-cols-3 gap-2 md:hidden">
               <a
-                href="#works"
+                href="#selected-works"
                 className="hero-zone-action hero-zone-action--business"
               >
                 <span>{h.ctaWorksMobile || h.ctaWorks}</span>
@@ -93,7 +93,7 @@ export default function Hero() {
                 <span>{lang === "en" ? "Immersive" : h.ctaPrimary}</span>
               </a>
               <a
-                href={withDemoLang("/gallery/", lang)}
+                href={withDemoLang("/gallery/#shanghai-slowly", lang)}
                 className="link-pill hero-zone-action hero-zone-action--arts"
               >
                 <span>{h.ctaGallery}</span>
@@ -113,7 +113,7 @@ export default function Hero() {
             {/* Desktop refined CTA cluster */}
             <div className="mt-5 hidden flex-wrap items-center gap-2.5 md:flex lg:mt-6">
               <a
-                href="#works"
+                href="#selected-works"
                 className="hero-zone-action hero-zone-action--business"
               >
                 {h.ctaWorks}
@@ -125,7 +125,7 @@ export default function Hero() {
                 {h.ctaPrimary}
               </a>
               <a
-                href={withDemoLang("/gallery/", lang)}
+                href={withDemoLang("/gallery/#shanghai-slowly", lang)}
                 className="link-pill hero-zone-action hero-zone-action--arts"
               >
                 {h.ctaGallery}
@@ -150,8 +150,8 @@ export default function Hero() {
           className="relative mt-2 w-full border-t border-white/[0.08] pt-3.5 md:mt-0 md:pt-5"
           data-testid="hero-works"
         >
-          <p id="hero-works-label" className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ondark/85">{h.worksLabel}</p>
-          <ol aria-labelledby="hero-works-label" className="mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-3.5 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
+          <a id="hero-works-label" href="#works" className="-mt-3.5 flex min-h-11 w-fit items-center font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ondark/85 underline underline-offset-4 hover:text-cyan">{h.worksLabel}</a>
+          <ol aria-labelledby="hero-works-label" className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
             {featuredWorks.map((work, idx) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href || withDemoLang(work.link, lang);

@@ -30,6 +30,16 @@
     </nav>
   </header>
   <main id="main" tabindex="-1">
+    <section id="shanghai-slowly" aria-labelledby="shanghai-title" hidden>
+      <button id="shanghai-art" type="button" aria-haspopup="dialog"></button>
+      <div>
+        <p class="eyebrow">ROOM 04　/　<span id="shanghai-label"></span></p>
+        <h2 id="shanghai-title"></h2>
+        <p id="shanghai-note"></p>
+        <a id="shanghai-track"></a>
+        <a id="shanghai-room"></a>
+      </div>
+    </section>
     <div class="intro">
       <p class="eyebrow">PAUL × AI</p>
       <h1 id="title">人機協作畫廊</h1>
@@ -120,6 +130,7 @@
       <div class="viewer-copy" aria-live="polite" aria-atomic="true">
         <h2 id="viewer-title"></h2>
         <p id="viewer-caption"></p>
+        <a id="viewer-track" class="viewer-room-link" hidden></a>
         <a id="viewer-room-link" class="viewer-room-link" hidden></a>
         <div class="making"><h3 id="made-label">怎麼做出來的</h3><p id="viewer-made"></p></div>
       </div>

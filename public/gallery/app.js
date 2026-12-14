@@ -23,6 +23,13 @@ document.querySelectorAll(".languages a").forEach((a) => {
   else a.removeAttribute("aria-current");
 });
 
+const streetView = PIECES.findIndex(piece => piece.id === "roomverse-room04-shanghai-slowly-concept");
+const english = lang === "en";
+const trackHref = `/music-lounge/?lang=${lang}#adagio`;
+const trackLabel = english ? "Find Adagio in Music Lounge →" : "到 Music Lounge 聽《慢板》 →";
+$("viewer-track").href = trackHref;
+$("viewer-track").textContent = trackLabel;
+
 const dialog = $("viewer");
 const roomLink = $("viewer-room-link");
 roomLink.textContent = copy.viewInRoom;
@@ -43,6 +50,7 @@ let trigger;
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
+  $("viewer-track").hidden = selected !== streetView;
   $("viewer-source").srcset = piece.imageSmall;
   const image = $("viewer-image");
   image.width = piece.width;
@@ -93,6 +101,12 @@ function makePainting(piece, index) {
   const caption = document.createElement("p");
   caption.textContent = piece.caption[lang];
   article.append(button, title, caption);
+  if (index === streetView) {
+    const link = document.createElement("a");
+    link.href = "#shanghai-slowly";
+    link.textContent = english ? "Shanghai, Slowly · Mini exhibition →" : "上海・慢板小展 →";
+    article.append(link);
+  }
   return article;
 }
 PIECES.forEach((piece, index) => {
@@ -100,6 +114,38 @@ PIECES.forEach((piece, index) => {
   $(slot).append(makePainting(piece, index));
 });
 $("solo-section").hidden = false;
+
+// The exhibition uses the existing catalogue entry and its zoom viewer.
+function showExhibition() {
+  const section = $("shanghai-slowly");
+  section.hidden = location.hash !== "#shanghai-slowly";
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = section.hidden ? "" : location.hash; });
+  if (section.hidden) return;
+  const art = $("shanghai-art");
+  if (!art.firstElementChild) {
+    const piece = PIECES[streetView];
+    const image = new Image(piece.width, piece.height);
+    image.alt = piece.alt[lang];
+    image.srcset = `${piece.imageSmall} 750w, ${piece.image} ${piece.width}w`;
+    image.sizes = "(max-width: 720px) 75vw, 420px";
+    image.src = piece.image;
+    art.append(image);
+    art.setAttribute("aria-label", copy.open + piece.title[lang]);
+    art.addEventListener("click", () => openPainting(streetView, art));
+    $("shanghai-label").textContent = english ? "Mini exhibition" : "街角小展";
+    $("shanghai-title").textContent = english ? "Shanghai, Slowly" : "上海・慢板";
+    $("shanghai-note").textContent = english
+      ? "Look through the café window. Two robot baristas pass a cup across the counter. In Adagio, listen for the pause between piano phrases before you step inside."
+      : "隔著街角的玻璃窗，看兩位機器人咖啡師在吧台遞杯。聽一段《慢板》，留意鋼琴樂句之間的停頓，再走進畫裡的咖啡廳。";
+    $("shanghai-track").href = trackHref;
+    $("shanghai-track").textContent = trackLabel;
+    $("shanghai-room").href = `/prototype/roomverse-3d/cafe/?lang=${lang}`;
+    $("shanghai-room").textContent = english ? "Visit the 3D café" : "走進 3D 咖啡廳";
+  }
+  section.scrollIntoView({ block: "start" });
+}
+showExhibition();
+window.addEventListener("hashchange", showExhibition);
 $("close").addEventListener("click", () => dialog.close());
 $("previous").addEventListener("click", () => showPainting(selected - 1));
 $("next").addEventListener("click", () => showPainting(selected + 1));
