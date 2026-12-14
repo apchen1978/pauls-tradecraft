@@ -6,7 +6,7 @@ import { loadModel } from "../bedroom/models.js?v=auto";
 import { auditRoom04 } from "./physics-audit.js?v=auto";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
-import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=auto"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 import { createRoomSound } from "./sound.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
@@ -1826,20 +1826,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The order the four sides play in (Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second): Slow Tempo, Bund Swing, Lane in the Afternoon, Night on the Bund.
   // A side keeps its own number everywhere else (its files, its cover, its lines on the page); only the order they follow one another changes.
   const ROOM04_ORDER = [0, 3, 1, 2];
-  const ROOM04_TRACK_VERSIONS = ["v4", "v3", "v4", "v4"]; // Every v4 side retains its original v3 fallback.
+  const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v5", "v4"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: ROOM04_ORDER.map((index) => ({
       title: titles[index],
       titleEn: ["Slow Tempo", "Lane in the Afternoon", "Night on the Bund", "Bund Swing"][index],
-      sources: [
-        { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.m4a`, import.meta.url).href },
-        { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${ROOM04_TRACK_VERSIONS[index]}.ogg`, import.meta.url).href },
-        ...(ROOM04_TRACK_VERSIONS[index] === "v4" ? [
-          { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-v3.m4a`, import.meta.url).href },
-          { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-v3.ogg`, import.meta.url).href },
-        ] : []),
-      ],
+      sources: ROOM04_TRACK_VERSIONS[index].flatMap(version => [
+        { type: 'audio/mp4; codecs="mp4a.40.2"', src: new URL(`./audio/room04-track-${index}-${version}.m4a`, import.meta.url).href },
+        { type: 'audio/ogg; codecs="opus"', src: new URL(`./audio/room04-track-${index}-${version}.ogg`, import.meta.url).href },
+      ]),
       artwork: [
         { src: new URL(`./audio/room04-record-cover-${index}-512-v1.jpg`, import.meta.url).href, sizes: "512x512", type: "image/jpeg" },
         { src: new URL(`./art/room04-record-cover-${index}-v1.webp`, import.meta.url).href, sizes: "240x240", type: "image/webp" },

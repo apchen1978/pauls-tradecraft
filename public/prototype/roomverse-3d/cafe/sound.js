@@ -132,7 +132,7 @@ export function createRoomSound() {
   let ctx = null, master = null, warmBus = null, warmReverbBuffer = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, crackle = null, seed = 7, nseed = 11, trackIndex = 0, rainNode = null, rainBuffer = null, playlist = false, onTrack = null, runId = 0, tempo = 0, playOrder = null;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same melody every time, like a record
   const nrnd = () => (nseed = (nseed * 16807) % 2147483647) / 2147483647; // the noise has its own seed so it never shifts the melody
-  const outFor = (warm) => (warm && warmBus ? warmBus : master);
+  const outFor = (warm) => (warm && warmBus ? (TRACKS[trackIndex].horn && kit ? bundRoom : warmBus) : master);
   const makeWarmReverb = () => { // 1.0 s small warm room for Adagio only, using its own seed so rnd/nrnd never shift
     let rseed = 29; const rrnd = () => (rseed = (rseed * 16807) % 2147483647) / 2147483647;
     const length = Math.floor(ctx.sampleRate * 1.0), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
@@ -241,6 +241,96 @@ export function createRoomSound() {
     g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(gain, time + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
     osc.connect(g); g.connect(master); osc.start(time); osc.stop(time + 0.2);
   };
+  // Bund at Night only. Reuse the site's CC0 cello, cajon, shaker and Harmon sustains.
+  // A missing sample leaves the previous arrangement available, even on a cold start.
+  let kit, kitLoading, bundRoom, bundDry;
+  function loadBundKit() {
+    const paths = ["sunset/cello_G2", "morning/cajon_ghost", "morning/shaker_dn", "morning/shaker_up", "horn/Bb4", "horn/D5", "horn/F5"];
+    kitLoading ??= Promise.all(paths.map(async name => {
+      const response = await fetch(new URL("../audio/" + name + ".mp3", import.meta.url));
+      if (!response.ok) throw Error(name);
+      return ctx.decodeAudioData(await response.arrayBuffer());
+    })).then(samples => { kit = samples; return true; }, () => {
+      kitLoading = null;
+      realHorn.load(ctx);
+      return false;
+    });
+    return kitLoading;
+  }
+  // Match the approved mastering shelf and the other sides' playback level.
+  // Only notes scheduled for this arrangement enter these buses, never rain or vinyl.
+  function bundOutput(destination) {
+    const trim = ctx.createGain(), shelf = ctx.createBiquadFilter();
+    trim.gain.value = Math.pow(10, 5.4 / 20);
+    shelf.type = "highshelf"; shelf.frequency.value = 2350; shelf.gain.value = -2.2;
+    trim.connect(shelf); shelf.connect(destination);
+    return trim;
+  }
+  function bundHit(index, time, rate, level, length, freq, offset = 0) {
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), env = ctx.createGain();
+    src.buffer = kit[index]; src.playbackRate.value = rate;
+    lp.type = "lowpass"; lp.frequency.value = freq; lp.Q.value = 0.55;
+    const peak = time + (index === 0 ? 0.037 : 0.006);
+    env.gain.setValueAtTime(0.0001, time); env.gain.linearRampToValueAtTime(level, peak);
+    env.gain.exponentialRampToValueAtTime(level * 0.43, peak + length * 0.24);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    src.connect(lp); lp.connect(env); env.connect(index === 0 ? bundDry : outFor(true));
+    src.start(time, offset); src.stop(time + length + 0.015); noteCount += 1;
+  }
+  // Take D leaves bars 10 and 20 to the piano and rhythm section.
+  // Each row gives onset, note, breath length (beats) and accent. Hold space before/after replies.
+  const answers = {
+     3: [[2.055,74,.89,.87],[2.97,71,.67,.68]],
+     7: [[1.64,77,.84,.75],[2.535,74,.56,.88],[3.135,71,.6,.67]],
+     8: [[.63,72,1.26,.8],[2.015,75,1.49,.96]],
+    10: [[.57,72,1.52,.86],[2.63,75,1.07,.82]],
+    11: [[1.69,77,.74,.74],[2.485,74,.89,.85],[3.44,71,.39,.59]],
+    15: [[2.03,74,.8,.76],[2.91,71,.84,.66]],
+    18: [[1.68,77,1.13,.79],[2.975,74,.76,.9]],
+    23: [[2.02,74,.94,.79],[3.015,71,.69,.6]],
+    25: [[2.52,72,1.31,.73]]
+  };
+  function playAnswer(bar, start, beat, level) {
+    const notes = answers[bar];
+    if (!notes) return;
+    const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
+    pan.connect(outFor(true));
+    notes.forEach(([at,key,beats,weight], i) => {
+      const root = key <= 72 ? 70 : key <= 75 ? 74 : 77;
+      const sample = kit[root === 70 ? 4 : root === 74 ? 5 : 6];
+      const first = i === 0, last = i === notes.length - 1;
+      const connected = !first && at - notes[i-1][0] - notes[i-1][2] < 0.15;
+      const t = start + at * beat, length = beats * beat;
+      const amount = 0.152 * level * weight * (root === 74 ? 1 : 1.12);
+      const src = ctx.createBufferSource(), env = ctx.createGain(), lp = ctx.createBiquadFilter();
+      src.buffer = sample; src.playbackRate.value = Math.pow(2, (key - root)/12);
+      const cents = src.detune, drift = Math.sin(2.7*bar + 1.8*i);
+      const scoop = connected ? 2 : (bar === 8 || bar === 18 ? -17 : -4);
+      cents.setValueAtTime(scoop + drift*3, t);
+      cents.linearRampToValueAtTime(1 + 1.5*drift, t + 0.09);
+      // Late, narrow lip vibrato on long notes only. The final release relaxes in pitch.
+      if(length > 0.8) for(let x=0.36; x<length-0.11; x+=0.018) {
+        const depth = Math.min(5.5, (x-0.36)*12);
+        cents.linearRampToValueAtTime(drift + depth*Math.sin(6.283*(4.85*x+0.18*x*x)+bar), t+x);
+      }
+      cents.linearRampToValueAtTime(last ? -10 : 0, t+length);
+      cents.linearRampToValueAtTime(last ? -31 + 7*drift : -2, t+length+0.094);
+      const attack = connected ? 0.039 : 0.083 + 0.018*drift;
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(amount*(connected ? 0.72 : 0.88), t+attack);
+      env.gain.linearRampToValueAtTime(amount, t+length*(first ? 0.39 : 0.32));
+      env.gain.linearRampToValueAtTime(amount*(last ? 0.67 : 0.81), t+length*0.72);
+      env.gain.linearRampToValueAtTime(amount*(last ? 0.13 : 0.38), t+length);
+      env.gain.exponentialRampToValueAtTime(0.00003, t+length+(last ? 0.22 : 0.125));
+      lp.type="lowpass"; lp.Q.value = 0.48;
+      lp.frequency.setValueAtTime(1720 + weight*500,t);
+      lp.frequency.linearRampToValueAtTime(2330 + weight*1160,t+length*.38);
+      lp.frequency.exponentialRampToValueAtTime(last ? 1390 : 2090,t+length);
+      src.connect(lp);lp.connect(env);env.connect(pan);
+      src.start(t,connected ? 0.114+0.045*drift : 0);
+      src.stop(t + length + 0.235); noteCount += 1;
+    });
+  }
   const writeBar = () => {
     const track = TRACKS[trackIndex], beat = 60 / (tempo || track.bpm), barLength = beat * 4, t0 = nextTime, polish = Boolean(track.lead) && !CLASSIC, warm = Boolean(track.warm) && !CLASSIC, horn = Boolean(track.horn) && !CLASSIC, bossa = Boolean(track.bossa) && !CLASSIC, room = warm || horn || bossa;
     const totalChoruses = track.bridge && !CLASSIC ? 6 : 4;
@@ -258,6 +348,29 @@ export function createRoomSound() {
       bass(t0, bar.bass, beat * 0.92, polish);
       if (track.kick) kick(t0, track.kick);
       if (bar.punct) piano(t0 + 3.5 * beat + track.swing * beat, bar.punct, 0.042, beat * 0.6, track.filter); // light piano punctuation at phrase tail
+    } else if (horn && kit) {
+      bundRoom ??= bundOutput(warmBus || master);
+      bundDry ??= bundOutput(master);
+      const breathe = [0.96, 0.82, 1, 0.78][inBar % 4], sway = Math.sin(inBar * 2.26);
+      const focus = BUND_NIGHT_HORN[inBar] ? 0.85 : 1;
+      for (const [at, level] of track.stabs) {
+        const roll = (at ? 0.69 : 1) * (1 + sway * 0.13);
+        bar.chord.forEach((note, i) => piano(t0 + at * beat + (at ? 0.067 : 0.01) +
+          [0, 0.046, 0.082, 0.126, 0.17, 0.2][i] * roll, note,
+          level * barGain * breathe * focus * (i === 0 ? 0.94 : 0.81),
+          beat * (at ? 1.16 : 2.65), track.filter, true));
+      }
+      for (const [at, shift, length] of track.bass) {
+        const t = t0 + at * beat + (at ? 0.048 + sway * 0.013 : 0);
+        bundHit(0, t, Math.pow(2, (bar.bass + shift - 43)/12),
+          barGain * (at ? 0.155 : 0.216) * (at === 3.5 ? 0.74 : 1),
+          length * beat * 0.92, 530, 0.195 + 0.04 * sway);
+      }
+      for (const [at, level, back] of track.brush) {
+        const t = t0 + beat * at + (back ? 0.033 : 0.016) + 0.009 * Math.sin(inBar * 2.1 + at);
+        if (back) bundHit(1, t, 0.86 + sway * 0.027, 0.039 * breathe * barGain, 0.21, 2450);
+        bundHit(back ? 2 : 3, t + 0.005, 0.82 - sway * 0.05, level * 1.2 * barGain * breathe, 0.2, 6050);
+      }
     } else {
       // Room 01 borrows the score at 100 bpm. Leave that take and the classic arrangement alone.
       if (trackIndex === 0 && warm && !tempo) {
@@ -274,7 +387,8 @@ export function createRoomSound() {
       const micro = Math.sin(barIndex * 4.3 + idx * 1.9) * 0.008;
       if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, 0.015, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
     });
-    if (horn && BUND_NIGHT_HORN[inBar]) BUND_NIGHT_HORN[inBar].forEach(([at, midi, beats], idx) => { // smoky muted-trumpet echoes on Bund at Night phrase tails, bridge, and cadence
+    if (horn && kit) playAnswer(inBar, t0, beat, barGain);
+    else if (horn && BUND_NIGHT_HORN[inBar]) BUND_NIGHT_HORN[inBar].forEach(([at, midi, beats], idx) => { // smoky muted-trumpet echoes on Bund at Night phrase tails, bridge, and cadence
       const micro = Math.sin(barIndex * 6.1 + idx * 2.7) * 0.006;
       const dyn = 0.92 + 0.12 * Math.sin(barIndex * 2.9 + idx * 1.5);
       const t = Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro);
@@ -319,7 +433,7 @@ export function createRoomSound() {
     if (playlist && barIndex >= (TRACKS[trackIndex].length || BARS_PER_TRACK)) {
       trackIndex = playOrder ? playOrder[(playOrder.indexOf(trackIndex) + 1) % playOrder.length] : (trackIndex + 1) % TRACKS.length; seed = 7 + trackIndex * 31; barIndex = 0;
       if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx);
-      if (!CLASSIC && TRACKS[trackIndex].horn) realHorn.load(ctx);
+      if (!CLASSIC && TRACKS[trackIndex].horn) loadBundKit();
       if (!CLASSIC && TRACKS[trackIndex].lead) { realHorn.load(ctx); realReed.load(ctx); }
       const changed = trackIndex;
       setTimeout(() => { if (playing) onTrack?.(changed); }, Math.max(0, (nextTime - ctx.currentTime) * 1000));
@@ -344,7 +458,7 @@ export function createRoomSound() {
   // The small-room send for Adagio (and Morning Light). Live playback and the offline render both call this,
   // so the files made for Room 04 carry the same room as the music played in the browser.
   const buildWarmBus = () => {
-    warmBus = null;
+    bundRoom = bundDry = warmBus = null;
     if (CLASSIC || !ctx.createConvolver) return;
     warmBus = ctx.createGain(); warmBus.connect(master);
     const room = ctx.createConvolver(), send = ctx.createGain();
@@ -359,14 +473,14 @@ export function createRoomSound() {
       const track = TRACKS[index];
       const bars = (track.length ?? BARS_PER_TRACK) * passes;
       const frameAt = (bar) => Math.round(bar * 240 / track.bpm * sampleRate);
-      const frames = frameAt(bars);
+      const frames = frameAt(bars) + (track.horn && !CLASSIC ? Math.round(1.4 * sampleRate) : 0); // Let the last answer release into silence in the web master.
       // Every section starts a little after time zero: a note placed slightly early (a micro-timing of a few
       // milliseconds) would otherwise get a negative time, which an offline context refuses.
       const pre = Math.round(sampleRate * 0.05);
       ctx = new OfflineAudioContext(2, 1, sampleRate);
       if (!await realPiano.load(ctx)) throw new Error("Room 04 piano samples could not be loaded.");
       if (!CLASSIC && track.warm && !await realStrings.load(ctx)) throw new Error("Room 04 violin samples could not be loaded.");
-      if (!CLASSIC && track.horn && !await realHorn.load(ctx)) throw new Error("Room 04 horn samples could not be loaded.");
+      if (!CLASSIC && track.horn && !await loadBundKit()) throw new Error("Room 04 Bund samples could not be loaded.");
       if (!CLASSIC && track.lead && (!await realHorn.load(ctx) || !await realReed.load(ctx))) throw new Error("Room 04 Bund Swing wind samples could not be loaded.");
       const buffer = ctx.createBuffer(2, frames, sampleRate);
       trackIndex = index;
@@ -403,9 +517,9 @@ export function createRoomSound() {
         crackle.connect(crackleFilter); crackleFilter.connect(crackleGain); crackleGain.connect(master); crackle.start(); }
         trackIndex = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length; seed = 7 + trackIndex * 31; playlist = Boolean(options.playlist); onTrack = options.onTrack ?? null; tempo = options.bpm ?? 0; playOrder = options.order ?? null; // options.order: the sides in the order they follow one another (Room 04 plays Bund Swing second); without it the pieces follow their own numbers
         if (!CLASSIC && TRACKS[trackIndex].warm) realStrings.load(ctx); // background-load CC0 violin samples for Adagio/Morning Light only; never blocks bar 0
-        if (!CLASSIC && TRACKS[trackIndex].horn) realHorn.load(ctx);
-      if (!CLASSIC && TRACKS[trackIndex].lead) { realHorn.load(ctx); realReed.load(ctx); } // background-load CC0 muted-trumpet samples for Bund at Night only; never blocks bar 0
-        playing = true; barIndex = 0; noteCount = 0; const run = ++runId; realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
+        const instruments = !CLASSIC && TRACKS[trackIndex].horn ? loadBundKit() : null;
+        if (!CLASSIC && TRACKS[trackIndex].lead) { realHorn.load(ctx); realReed.load(ctx); }
+        playing = true; barIndex = 0; noteCount = 0; const run = ++runId; Promise.all([realPiano.load(ctx), instruments]).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         if (rain) startRain();
         return true;
       } catch { playing = false; return false; }
