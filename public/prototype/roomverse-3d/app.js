@@ -2706,11 +2706,11 @@ let lanternMat = null;
     return mesh;
   })();
   prepare(plantObj, vcol({ roughness: .75 }));
-  // a small home robot (Codex's drawing, same pipeline) keeps the plant company by the rug; no caption, just there
-  const robotObj = place(robot, { height: .46, x: -1.45, z: SZ + 1.05 });
+  // On portrait phones, step in from the left crop, leaving the plant note and low chair clear.
+  const robotObj = place(robot, { height: .46, x: phoneViewport.matches ? -1.05 : -1.45, z: SZ + 1.05 });
   // Vertex colours cannot hold a crisp screen or small eyes (edges can only fall on vertices: jagged, and the dark
   // screen spilled down the head; DSH review 2026-10-16). So: the dark projected colour becomes body cream, and the
-  // face screen and eyes are their own small meshes with clean edges. Greens from the drawing stay.
+  // face uses a separate rounded screen with its own lit pixels. Greens from the drawing stay.
   const cream = new THREE.Color("#ece6dc");
   // projected greens came out blotchy too, so the body is re-coloured by height: cream, with the sage belt from the drawing
   const sage = new THREE.Color("#8fa083"), rb0 = new THREE.Box3().setFromObject(robotObj), rv = new THREE.Vector3();
@@ -2746,19 +2746,64 @@ let lanternMat = null;
   screenShape.lineTo(fw / 2, fh / 2 - rr); screenShape.quadraticCurveTo(fw / 2, fh / 2, fw / 2 - rr, fh / 2); screenShape.lineTo(-fw / 2 + rr, fh / 2);
   screenShape.quadraticCurveTo(-fw / 2, fh / 2, -fw / 2, fh / 2 - rr); screenShape.lineTo(-fw / 2, -fh / 2 + rr); screenShape.quadraticCurveTo(-fw / 2, -fh / 2, -fw / 2 + rr, -fh / 2);
   const screenGeo = new THREE.ShapeGeometry(screenShape, 12);
-  { const q = screenGeo.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -bend * q.getX(i) ** 2); screenGeo.computeVertexNormals(); }
-  const screen = new THREE.Mesh(screenGeo, new THREE.MeshStandardMaterial({ color: "#2b2d30", roughness: .35, metalness: .1 }));
-  screen.position.set(rcx, fy, zc + lift + .02); // 2 cm proud: the sampled lift alone still let a bump show through the lower middle
+  // Draw the whole expression on the curved visor. One texture replaces the two
+  // eye meshes and is redrawn only when the expression changes.
+  {
+    const { position, uv } = screenGeo.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      position.setZ(i, -bend * x * x);
+      uv.setXY(i, .5 + x / fw, .5 + position.getY(i) / fh);
+    }
+    screenGeo.computeVertexNormals();
+  }
+  function paintVisor(ctx, pose) {
+    const asleep = pose === "sleep", wink = pose === "wink";
+    const glass = ctx.createLinearGradient(0, 0, 45, 160);
+    glass.addColorStop(0, "#354554"); glass.addColorStop(.46, "#101c29"); glass.addColorStop(1, "#08111b");
+    ctx.fillStyle = glass; ctx.fillRect(0, 0, 320, 160);
+    const dot = (x, y, rx, ry, fill) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+    };
+    const arc = (x, y, w, dy, colour, weight) => {
+      ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y + dy, x + w, y);
+      ctx.strokeStyle = colour; ctx.lineWidth = weight; ctx.lineCap = "round"; ctx.stroke();
+    };
+    arc(146, 22, 102, -18, "#ffffff24", 5);
+    for (const side of [-1, 1]) {
+      const x = 160 + side * 64;
+      dot(x + side * 24, 112, 18, 7, asleep ? "#874d46" : "#ec8a72");
+      if (asleep) arc(x, 83, 20, 16, "#c6a87b", 8);
+      else if (wink && side === 1) arc(x, 82, 22, -32, "#ffdf90", 11);
+      else {
+        ctx.shadowColor = "#ffb34f"; ctx.shadowBlur = 14;
+        dot(x, 75, 19, 27, "#ffc765");
+        ctx.shadowBlur = 0;
+        dot(x, 71, 16, 22, "#ffe7a3");
+        dot(x - 6, 62, 7, 8, "#fffef5");
+      }
+    }
+    arc(160, 100, asleep ? 10 : 19, wink ? 31 : 18, asleep ? "#b39170" : "#ffe8b2", 8);
+  }
+  const visor = canvasTex(320, 160, ctx => paintVisor(ctx, "awake"));
+  visor.wrapS = visor.wrapT = THREE.ClampToEdgeWrapping;
+  const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: visor, toneMapped: false }));
+  screen.name = "robot-visor";
+  screen.position.set(rcx, fy, zc + lift + .02);
   const eyeMat = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
   const awakeEyeColor = eyeMat.color.clone();
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.CircleGeometry(fh * .13, 20), eyeMat);
-    const ex = sx * fw * .2; eye.position.set(ex, fh * .05, -bend * ex * ex + .002); screen.add(eye);
+  let expression = "awake", winkTimer;
+  function setExpression(pose) {
+    if (expression === pose) return;
+    expression = pose;
+    paintVisor(visor.image.getContext("2d"), pose);
+    visor.needsUpdate = true;
   }
+  const pinY = rbb.min.y + rH * .39, pinZ = frontZ(rcx, pinY);
   scene.add(screen); robotObj.attach(screen);
   // ---------- the little robot, finer (Paul 2026-12-14: "can the little robot be made more refined?") ----------
   // The parts (belt band, visor bezel with a lit edge, ear modules, antenna, see robot-detail.js) are built there for all three rooms; here they hang on robotObj as three meshes, so the door
-  // robot (a clone made below) gets them too. The lit parts share eyeMat, so they dim when the robot sleeps; the belt is its own mesh so the door robot's can be recoloured.
+  // robot (a clone made below) gets them too. The DJ bezel and antenna dim together when it sleeps; the belt is its own mesh so the door robot's can be recoloured.
   {
     const verts = [], tv = new THREE.Vector3();
     robotObj.traverse((m) => { if (!m.isMesh || m === screen || m.parent === screen) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(tv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone()); });
@@ -2874,6 +2919,32 @@ let lanternMat = null;
     gc.needsUpdate = true;
   });
   guidePivot.position.set(1.40, 0, 1.43); guidePivot.rotation.y = -2.0; scene.add(guidePivot);
+  // The door guide keeps its own friendly, steady face when the DJ reacts.
+  const guideScreen = guidePivot.getObjectByName("robot-visor");
+  guideScreen.material = screen.material.clone();
+  guideScreen.material.map = canvasTex(320, 160, ctx => paintVisor(ctx, "awake"));
+  guidePivot.getObjectByName("robot-glow").material = eyeMat.clone();
+  // A miniature vinyl pin belongs only to the DJ. Measure against the shell,
+  // not the arm or the visor, so the pin stays seated when the robot hops.
+  if (Number.isFinite(pinZ)) {
+    const record = canvasTex(128, 128, ctx => {
+      ctx.fillStyle = "#bc884c"; ctx.fillRect(0, 0, 128, 128);
+      const disc = (radius, colour) => {
+        ctx.beginPath(); ctx.arc(64, 64, radius, 0, Math.PI * 2); ctx.fillStyle = colour; ctx.fill();
+      };
+      disc(62, "#ffdda0"); disc(55, "#172334");
+      for (const r of [49, 42, 35]) {
+        ctx.beginPath(); ctx.arc(64, 64, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "#455568"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      disc(26, "#f08a50"); disc(8, "#fff4d2");
+    });
+    record.wrapS = record.wrapT = THREE.ClampToEdgeWrapping;
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .012, 32).rotateX(Math.PI / 2),
+      new THREE.MeshStandardMaterial({ map: record, roughness: .38, emissiveMap: record, emissive: 0xffffff, emissiveIntensity: .36 }));
+    pin.name = "dj-record-pin"; pin.position.set(rcx, pinY, pinZ + .003);
+    scene.add(pin); robotObj.attach(pin);
+  }
   const guideHome = { y: guidePivot.position.y, r: guidePivot.rotation.y };
   // the floor lamp gets its own light just under the shade (no shadow: a light inside the closed shade mesh would be blocked)
   const shadeY = lb.min.y + (lb.max.y - lb.min.y) * .8, lampX = (lb.min.x + lb.max.x) / 2, lampZ = (lb.min.z + lb.max.z) / 2;
@@ -3462,7 +3533,7 @@ let lanternMat = null;
   })();
 
   // ---------- state + panel ----------
-  const state = { mood: "tv", wall: "wine", rug: "stripe", curtain: "linen", print: "alishan-forest-train", floor: "oak", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
+  const state = { mood: "golden", wall: "botanical", rug: "stripe", curtain: "linen", print: "alishan-forest-train", floor: "oak", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
   robotBubble = document.getElementById("robotBubble");
   let robotSleeping = false, robotIdleTimer = 0, robotBubbleTimer = 0, robotTurnTimer = 0, robotTurnFrame = 0, robotCustomLine = null;
   let directorStillOpen = false;
@@ -3543,12 +3614,11 @@ let lanternMat = null;
   const sideWallPaper = () => { if (!sideStripe) { sideStripe = WALLS.stripe.tex(); sideStripe.repeat.set(D / WALLS.stripe.size, (H + .3) / WALLS.stripe.size); } return sideStripe; }; // its own texture object: the repeat is set per use
   const fromUrl = new URLSearchParams(location.search);
   // The painting follows the mood once the visitor changes the feeling (the first view always shows the main painting); a picked or addressed painting wins.
-  // Paul 2026-11-26: Room 01 opens as series night with the deep wine wall and the Alishan painting; that painting is the series-night default. The other feelings keep their own prints.
+  // Direct and home visits share the same golden-hour opening with the Alishan train. Valid URL choices take precedence.
   const DEFAULT_PRINT_BY_MOOD = { rain: "rain", family: "paper", tech: "moon", chic: "ridge", slow: "paper", golden: "taipei-xiangshan", tv: "alishan-forest-train" };
   let printWasChosen = Object.hasOwn(PRINTS, fromUrl.get("print") ?? "");
   let wallWasChosen = Object.hasOwn(WALLS, fromUrl.get("wall") ?? "");
   for (const k in CHOICES) { const v = fromUrl.get(k); if (v && Object.hasOwn(CHOICES[k], v)) state[k] = v; }
-  if (fromUrl.get("from") === "home" && !Object.hasOwn(MOODS, fromUrl.get("mood") ?? "")) state.mood = "tv"; // Room 01 opens as series night, wine wall and Alishan painting (Paul, 2026-11-26; it was golden hour from 2026-11-17: the drifting light motes and the bright music suit it best), also from the home cover; a valid explicit mood in the address wins
   if (!wallWasChosen) state.wall = DEFAULT_WALL_BY_MOOD[state.mood];
   function choose(key, value) {
     const previous = state[key];
@@ -4280,9 +4350,9 @@ let lanternMat = null;
   }
   function wakeRobot() {
     clearTimeout(robotIdleTimer);
-    if (robotSleeping) { robotSleeping = false; eyeMat.color.copy(awakeEyeColor); render(); }
+    if (robotSleeping) { robotSleeping = false; setExpression("awake"); eyeMat.color.copy(awakeEyeColor); render(); }
     if (!still) robotIdleTimer = setTimeout(() => {
-      robotSleeping = true;
+      robotSleeping = true; setExpression("sleep");
       eyeMat.color.set("#756b5b");
       render();
     }, 20000);
@@ -4315,15 +4385,15 @@ let lanternMat = null;
   Object.assign(noteCaption.style, { position: "absolute", left: "50%", bottom: "14px", transform: "translateX(-50%)", maxWidth: "min(320px, 86%)", padding: "9px 14px", borderRadius: "14px", background: "#fffc", color: "#24302c", boxShadow: "0 5px 18px #0003", fontSize: "14px", fontWeight: "700", lineHeight: "1.45", textAlign: "center", pointerEvents: "none", opacity: "0", transition: "opacity .25s ease", zIndex: "4" });
   stage.append(noteCaption);
   let noteTimer = 0;
-  // The speakers by the TV play music (Paul, 2026-11-16): tap a speaker, quiet original piano pieces made in the browser (sound.js). A second tap stops it; each new start plays the next piece.
+  // Speakers and turntable toggle the music. The DJ advances through the records.
   const roomMusic = createRoomMusic();
   let musicTrack = -1, musicTimer = 0, musicHinted = false, lastTouch = performance.now(), musicStopped = false, musicAuto = false;
-  const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } }; // the two pieces follow one another; each change shows its line
+  const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } };
   const MUSIC_LINES = {
     zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！"],
     en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!"],
     auto: { zh: "♪ 電視喇叭輕輕放著音樂。點喇叭可以關掉。", en: "♪ Music from the TV speakers. Tap a speaker to turn it off." },
-    hint: { zh: "這邊有唱片機，點一下就能聽音樂 🎵", en: "There's a record player here — tap it for music 🎵" }, // Paul 2026-11-19: the music lives on the record player now
+    hint: { zh: "點我選歌，或試試旁邊的唱片機 🎵", en: "Tap me to DJ, or try the record player 🎵" }, // Paul 2026-11-19: the music lives on the record player now
   };
   const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1"];
   const RECORD_LINES = {
@@ -4341,9 +4411,11 @@ let lanternMat = null;
     const copy = { zh: MUSIC_LINES.zh[track], en: MUSIC_LINES.en[track] };
     if (!robotSleeping && robotInView()) showRobotLine(copy, 7000, cover); else showCaption(copy[state.lang] || copy.zh, 6000);
   }
+  // Keep the shared track order: Sunday Waltz (5) is followed by Golden Tide (6).
+  const openingTrack = () => state.mood === "golden" ? 5 : state.mood === "tv" ? 1 : 0;
   function djTap() { // the window-side robot is the DJ (Paul, 2026-11-17): a tap starts the music, and each next tap changes the piece
     musicHinted = true; musicStopped = false; musicAuto = true; musicFromRecord = false;
-    musicTrack = roomMusic.state().playing ? (musicTrack + 1) % MUSIC_COVERS.length : (state.mood === "tv" ? 1 : 0); // the four pieces in turn
+    musicTrack = roomMusic.state().playing ? (musicTrack + 1) % MUSIC_COVERS.length : openingTrack();
     roomMusic.start(musicTrack, musicOptions); announceMusic(musicTrack);
   }
   const showCaption = (text, ms) => { noteCaption.textContent = text; noteCaption.style.opacity = "1"; clearTimeout(noteTimer); noteTimer = setTimeout(() => { noteCaption.style.opacity = "0"; }, ms); };
@@ -4352,14 +4424,13 @@ let lanternMat = null;
     if (roomMusic.state().playing) { roomMusic.stop(); musicStopped = true; /* switched off by hand: it never starts by itself again */ clearTimeout(musicTimer); noteCaption.style.opacity = "0";
       if (bubbleTarget === sideboard.recordPlayer.group) { clearTimeout(robotBubbleTimer); robotBubble.hidden = true; robotCustomLine = null; bubbleTarget = robotObj; } return; }
     musicFromRecord = fromRecord;
-    musicTrack = state.mood === "tv" ? 1 : 0; // series night plays the cinematic piece, every other mood the bright one
+    musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
   }
-  // Series night and the TV wall (Paul, 2026-11-16): when the mood is series night, or the TV wall is the view, the speakers start the quiet piano by themselves, once per visit, from the visitor's
-  // next tap or drag (browsers only allow sound after one). It starts the slow piece, stops after 60 s like the other start, and never starts again once the visitor has switched it off.
+  // Series night and the TV wall can start music on a gesture. Respect a manual stop.
   function autoMusic() {
     if (musicAuto || musicStopped || roomMusic.state().playing || document.hidden || (state.mood !== "tv" && currentView !== "tv")) return;
-    musicAuto = true; musicHinted = true; musicFromRecord = false; musicTrack = state.mood === "tv" ? 1 : 0;
+    musicAuto = true; musicHinted = true; musicFromRecord = false; musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
   }
   window.addEventListener("pointerup", () => autoMusic(), { passive: true });
@@ -4382,8 +4453,16 @@ let lanternMat = null;
     recordRing.hidden = false; Object.assign(recordRing.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${size}px` });
   }
   setInterval(placeRecordRing, 250);
-  let musicNightMood = state.mood === "tv"; // the mood the music last followed
-  musicSync = () => { const night = state.mood === "tv"; if (night === musicNightMood) return; musicNightMood = night; if (!roomMusic.state().playing) return; musicTrack = night ? 1 : 0; roomMusic.start(musicTrack, musicOptions); announceMusic(musicTrack); }; // entering or leaving series night while music plays changes the piece; a piece picked with the robot stays until then
+  let moodTrack = openingTrack();
+  musicSync = () => {
+    const previous = moodTrack;
+    moodTrack = openingTrack();
+    if (previous === moodTrack || !roomMusic.state().playing || musicTrack === moodTrack) return;
+    // Keep a DJ selection across daytime moods. Series night still has its own score.
+    if (previous !== 1 && moodTrack !== 1 && musicTrack !== previous) return;
+    musicTrack = moodTrack;
+    if (roomMusic.start(musicTrack, musicOptions)) announceMusic(musicTrack);
+  };
   window.addEventListener("click", () => autoMusic(), { passive: true }); // the view and mood buttons change the state in their own click handlers, which run before this one
   document.addEventListener("visibilitychange", () => { if (document.hidden) { roomMusic.stop(); clearTimeout(musicTimer); } });
   window.addEventListener("pointerdown", () => { lastTouch = performance.now(); }, { passive: true });
@@ -4440,7 +4519,15 @@ let lanternMat = null;
     const pivot = hitGuide ? guidePivot : robotPivot, home = hitGuide ? guideHome : robotHome;
     hopping = true;
     const hop = ++hopRun;
-    if (hitGuide) showGuideLine(); else djTap();
+    if (hitGuide) showGuideLine();
+    else {
+      djTap();
+      if (!still) {
+        clearTimeout(winkTimer);
+        setExpression("wink");
+        winkTimer = setTimeout(() => { setExpression(robotSleeping ? "sleep" : "awake"); render(); }, 850);
+      }
+    }
     const look = Math.atan2(camera.position.x - pivot.position.x, camera.position.z - pivot.position.z); // the robot faces +z
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now(), T = 1400;
     const step = (now) => {
@@ -5410,7 +5497,7 @@ let lanternMat = null;
     tvScreenPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(tvScreen).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the TV screen on screen
     wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map), sideMap: Boolean(sideMat.map), entrySideMap: Boolean(entrySideMat.map) }),
     dustState: () => ({ visible: dustPoints.visible, opacity: dustPoints.material.opacity, count: DUST_COUNT, beam: sunBeam.visible }),
-    robotState: () => ({ sleeping: robotSleeping, speaking: !robotBubble.hidden, mood: state.mood, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent, yaw: robotPivot.rotation.y, reducedMotion: still }),
+    robotState: () => ({ expression, hopping, sleeping: robotSleeping, speaking: !robotBubble.hidden, mood: state.mood, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent, yaw: robotPivot.rotation.y, reducedMotion: still }),
     guideRobot() { scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(guidePivot), c = b.getCenter(new THREE.Vector3()).project(camera); return { min: b.min.toArray(), max: b.max.toArray(), ndc: { x: c.x, y: c.y, z: c.z }, bubble: !robotBubble.hidden && bubbleTarget === guidePivot, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent }; }, // local QA only
     faceDoorWall() { viewTheta = -Math.PI / 2; camera.position.copy(cameraAt(viewTheta)); camera.lookAt(controls.target); controls.update(); render(); }, // local QA only
     openPortal, closePortal, pauseGuideBubble, resumeGuideBubble,
