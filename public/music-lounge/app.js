@@ -369,6 +369,7 @@ const exhibitTracks = new Map([
   ["adagio", { hash: "shanghai-slowly", zh: "看上海街角原畫", en: "View the street-corner painting" }],
   ["window-afternoon", { hash: "alishan-tea-table", zh: "看阿里山雲海茶席", en: "View Tea Above the Clouds" }],
   ["brooklyn-windowsill", { hash: "brooklyn-blue-hour", zh: "看布魯克林窗邊原畫", en: "View the Brooklyn painting" }],
+  ["bay-area-afternoon", { hash: "bay-area-cable-car", zh: "看灣區纜車原畫", en: "View the Bay Area cable car painting" }],
 ]);
 
 function makeTrackCard(track) {
