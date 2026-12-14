@@ -150,12 +150,37 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
   .dots button.cur i{animation:none!important;transform:scaleX(1)}
 }
 
-.envIn{opacity:0;animation:envIn .8s cubic-bezier(.2,.9,.25,1.1) .1s both}
-@keyframes envIn{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
-.flap{transform-box:fill-box;transform-origin:50% 0%;animation:flap .9s ease-in-out .7s both}
-@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-1)}}
-.letter{opacity:0;animation:letterUp 1s cubic-bezier(.2,.9,.25,1.05) 1.0s both}
-@keyframes letterUp{from{opacity:0;transform:translateY(-90px) scale(.92)}to{opacity:1;transform:none}}
+.envIn{animation:envIn .58s ease-out .1s both}
+@keyframes envIn{
+  from{opacity:0;transform:translateY(-62px)}
+  58%{opacity:1;transform:translateY(7px)}
+  80%{transform:translateY(-3px)}
+  to{opacity:1;transform:none}
+}
+.mailDot{animation:readMail .42s ease-in .55s both}
+@keyframes readMail{to{opacity:0}}
+.flap{transform-box:fill-box;transform-origin:50% 0%;animation:flap .32s ease-in-out .7s both}
+@keyframes flap{
+  from{transform:scale(1)}
+  50%{transform:scale(1.055,0)}
+  to{transform:scale(1,-1)}
+}
+.flapFace{animation:turnMail .16s step-end .7s both}
+@keyframes turnMail{to{visibility:hidden}}
+/* The bottom edge clears the pocket at 1.336s, when the front layer switches behind the letter. */
+.mailShell{animation:mailDip .56s ease-in-out 1s both}
+@keyframes mailDip{60%{transform:translateY(148px)}}
+.mailFront{animation:turnMail .336s step-end 1s both}
+.letter{transform-box:fill-box;transform-origin:50% 0;animation:letterUp .56s ease-in-out 1s both}
+@keyframes letterUp{
+  from{transform:translateY(49px) scaleY(.64)}
+  60%{transform:translateY(-120px) scaleY(.9)}
+  to{transform:none}
+}
+/* Playback starts paused in reduced motion. Seek just this scene to its end. */
+@media (prefers-reduced-motion:reduce){
+  .scene .envIn,.scene .envIn *{animation-delay:-1s!important}
+}
 .blink2{animation:blink2 1.6s ease-in-out infinite}
 @keyframes blink2{0%,100%{opacity:.35}50%{opacity:1}}
 .lockSnap{opacity:0;animation:lockSnap .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
@@ -294,22 +319,60 @@ function scene1(t) {
   return `<svg viewBox="0 0 600 600" role="img">${defs}
     ${dustField(10)}
     <ellipse cx="300" cy="330" rx="260" ry="200" fill="url(#glowCyan)" opacity=".16" class="aura"/>
-    <g transform="translate(300 116)">
-      <g class="envIn">
-        <rect x="-64" y="-32" width="128" height="64" rx="9" fill="#1b2744" stroke="#7aa7e0" stroke-width="1.6" filter="url(#shadow)"/>
-        <g class="flap"><polygon points="-64,-32 64,-32 0,4" fill="#2a3f6c" stroke="#7aa7e0" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <defs>
+      <linearGradient id="mailFold" x2=".25" y2="1">
+        <stop stop-color="#486fa5"/><stop offset=".6" stop-color="#294675"/><stop offset="1" stop-color="#182d51"/>
+      </linearGradient>
+      <linearGradient id="mailLid" x2=".2" y2="1">
+        <stop stop-color="#547eb6"/><stop offset="1" stop-color="#2c4a79"/>
+      </linearGradient>
+      <path id="mailFlap" d="M87 207H513L313 340Q300 349 287 340Z"/>
+      <g id="mailPocket" stroke-linejoin="round">
+        <path d="M87 207L286 327Q300 336 314 327L513 207V423Q513 439 497 439H103Q87 439 87 423Z" fill="url(#mailFold)" stroke="#84b4e3" stroke-width="1.6"/>
+        <path d="M91 434L253 308L286 327Q300 336 314 327L347 308L509 434Q504 439 497 439H103Q96 439 91 434Z" fill="url(#mailFold)" stroke="#14284b" stroke-width="2"/>
+        <path d="M93 434L252 310M348 310L507 434" stroke="#86b7e8" stroke-width="1.5" opacity=".62"/>
+        <path d="M104 438H496" stroke="#7398c8" stroke-width="2"/>
       </g>
+    </defs>
+    <g class="envIn">
+      <g class="mailShell">
+        <path d="M87 207H513V423Q513 439 497 439H103Q87 439 87 423Z" fill="#101f3c" stroke-linejoin="round" stroke="#85b7ea" stroke-width="2" filter="url(#shadow)"/>
+        <g class="flap">
+          <use href="#mailFlap" fill="url(#mailFold)" stroke="#91bce8" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M119 217L289 330Q300 337 311 330L481 217" fill="none" stroke="#94c8f7" stroke-width="1.6" stroke-dasharray="6 5" opacity=".65"/>
+        </g>
+        <use href="#mailPocket"/>
+      </g>
+      <g class="letter">
+        <rect x="110" y="176" width="380" height="316" rx="16" fill="#baab8b" filter="url(#shadow)"/>
+        <rect x="110" y="172" width="380" height="316" rx="16" fill="url(#gPaper)" stroke="#fff9ec" stroke-width="1.6"/>
+        <circle cx="147" cy="199" r="16" fill="#d6d5ca"/>
+        <circle cx="147" cy="195" r="5" fill="#808993"/>
+        <path d="M137 209a10 9 0 0 1 20 0q-10 8-20 0" fill="#808993"/>
+        <path d="M176 194H271" stroke="#858994" stroke-width="6" stroke-linecap="round"/>
+        <path d="M175 206H338M430 194H465" stroke="#b4b3ac" stroke-width="4" stroke-linecap="round"/>
+        <path d="M130 222H470M300 235V468" stroke="#c8c0ae" stroke-width="1.2"/>
+        <text class="lblS" x="205" y="244" text-anchor="middle" style="fill:#2f6b4f;font-size:13px;letter-spacing:.14em">${t.colKnown}</text>
+        <text class="lblS" x="395" y="244" text-anchor="middle" style="fill:#a8651a;font-size:13px;letter-spacing:.14em">${t.colUnknown}</text>
+      </g>
+      <g class="mailFront">
+        <g class="mailShell"><use href="#mailPocket"/></g>
+      </g>
+      <g class="flapFace">
+        <g class="flap">
+          <use href="#mailFlap" fill="url(#mailLid)" stroke="#aacff4" stroke-width="2" stroke-linejoin="round" filter="url(#shadow)"/>
+          <path d="M121 217L288 329Q300 337 312 329L479 217" stroke="#a9d9ff" stroke-width="1.6" opacity=".65" fill="none"/>
+        </g>
+      </g>
+      <g class="mailDot" transform="translate(502 211)">
+        <circle r="44" fill="url(#glowGold)"/>
+        <circle r="14" fill="#fbbf24" stroke="#10203b" stroke-width="4"/>
+        <circle r="10" fill="none" stroke="#ffe5a0" stroke-width="1.5"/>
+      </g>
+      ${t.known.map((l, i) => chipKnown(205, ys[i], l, 1.6 + i * 0.35)).join("")}
+      ${t.unknown.map((l, i) => chipUnknown(395, ys[i], l, 2.1 + i * 0.35)).join("")}
+      <g class="fade" style="--d:3.8s"><text x="300" y="520" text-anchor="middle" style="font:700 30px ui-monospace,Menlo,sans-serif;fill:#fbbf24" class="blink2">?</text></g>
     </g>
-    <g class="letter">
-      <rect x="110" y="172" width="380" height="316" rx="16" fill="url(#gPaper)" stroke="#cdbf9d" stroke-width="1.4" filter="url(#shadow)"/>
-      <rect x="132" y="192" width="120" height="8" rx="4" fill="#9b8f72" opacity=".55"/>
-      <rect x="132" y="210" width="196" height="6" rx="3" fill="#9b8f72" opacity=".35"/>
-      <text class="lblS" x="205" y="244" text-anchor="middle" style="fill:#2f6b4f;font-size:13px;letter-spacing:.14em">${t.colKnown}</text>
-      <text class="lblS" x="395" y="244" text-anchor="middle" style="fill:#a8651a;font-size:13px;letter-spacing:.14em">${t.colUnknown}</text>
-    </g>
-    ${t.known.map((l, i) => chipKnown(205, ys[i], l, 1.6 + i * 0.35)).join("")}
-    ${t.unknown.map((l, i) => chipUnknown(395, ys[i], l, 2.1 + i * 0.35)).join("")}
-    <g class="fade" style="--d:3.8s"><text x="300" y="520" text-anchor="middle" style="font:700 30px ui-monospace,Menlo,sans-serif;fill:#fbbf24" class="blink2">?</text></g>
   </svg>`;
 }
 
