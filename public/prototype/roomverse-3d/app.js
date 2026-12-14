@@ -51,7 +51,7 @@ const MOODS = {
   golden: { zh: "傍晚金色時光", en: "Golden hour",
     why: { zh: "低角度的夕陽把窗影拉長，剛亮起的暖燈讓傍晚更有回家的感覺。", en: "Low golden sunlight stretches the window shadows while newly lit lamps make the evening feel like home." }, hemi: 1.3, win: 8, winCol: "#ffc477", lamp: 2.5, fill: 1.8, out: "#fff0df", exposure: 1.2, floor: 0, glow: .22, sunY: 1.5, shadowRadius: 4 },
   tv: { zh: "追劇夜", en: "Series night",
-    why: { zh: "週五晚上，關掉主燈，只留燈帶和一盞暖燈，沙發就是整個世界。", en: "Friday night: ceiling light off, just the warm strips and one lamp; the sofa is the whole world." }, hemi: .62, win: .7, winCol: "#56647f", lamp: 2.5, fill: .55, out: "#c6cad6", exposure: .98, floor: .45, glow: .48 },
+    why: { zh: "週五晚上，關掉主燈，只留燈帶和一盞暖燈，沙發就是整個世界。", en: "Friday night: ceiling light off, just the warm strips and one lamp; the sofa is the whole world." }, hemi: .72, win: .7, winCol: "#56647f", lamp: 2.5, fill: .68, out: "#c6cad6", exposure: .98, floor: .55, glow: .48 },
 };
 
 export async function start({ stage, panel, lang, onReady, onTravelChoice = () => {}, arriveFromRoom02 = false }) {
@@ -3387,6 +3387,9 @@ let lanternMat = null;
   const COOL_ROOM_TINT = { hemiSky: "#dfe8f0", sideWall: "#dce3e8", entryWall: "#d0deea" };
   const MOOD_ROOM_TINT = {
     golden: { hemiSky: "#ffe6c8", sideWall: "#eadfcf", entryWall: "#ddd9d0" },
+    // 2026-12-14 Paul: series night looked a bit dark and grey on desktop. Its side walls and sky fill were the cool blue-grey of the day moods;
+    // a warmer, slightly lighter tint lifts the grey left wall without touching the lamp pools. Only series night reads this entry.
+    tv: { hemiSky: "#e9e2d8", sideWall: "#e6dfd6", entryWall: "#ddd8d0" },
     slow: { hemiSky: "#f2eee4", sideWall: "#e4ddd0", entryWall: "#d9dcd9" },
     chic: { hemiSky: "#f4e8e4", sideWall: "#e7dedb", entryWall: "#d9dde0" },
   };
