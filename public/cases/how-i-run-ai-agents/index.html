@@ -10,7 +10,7 @@
   <meta property="og:title" content="我的工作方法｜How I Work" />
   <meta property="og:description" content="海外業務開發最貴的錯，常是在證據不夠時就先承諾。這是我找買家、評估機會、報價與交接時固定遵守的做法。" />
   <meta property="og:url" content="https://paulstradecraft.com/cases/how-i-run-ai-agents/" />
-  <meta property="og:image" content="https://paulstradecraft.com/og-image.png" />
+  <meta property="og:image" content="https://paulstradecraft.com/cases/how-i-run-ai-agents/hero.webp" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -41,6 +41,11 @@
     .lede { margin-top: 14px; font-size: 1.05rem; color: var(--muted); }
     .badge { display:inline-block; margin-top: 14px; margin-right: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--pine); background: #fff; }
     .ctas { display:flex; flex-wrap:wrap; gap:10px; margin-top: 22px; }
+    .case-hero { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 22px; align-items: center; margin-top: 16px; }
+    .case-hero .eyebrow { margin-top: 0; }
+    .case-hero-copy { min-width: 0; }
+    .case-hero-art { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: #fff; display: block; box-shadow: 0 10px 26px rgba(20,51,41,.08); }
+    @media (max-width: 720px) { .case-hero { grid-template-columns: 1fr; gap: 16px; } }
     .btn { display:inline-block; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration:none; }
     .btn-primary { background: var(--gold); color: var(--pine); }
     .btn-secondary { border: 1px solid var(--line); background: #fff; color: var(--pine); }
@@ -67,13 +72,18 @@
 <body>
   <main class="wrap">
     <p class="crumb"><a href="/">Paul's Tradecraft</a> · 工作方法 · <a href="#en" lang="en">English version ↓</a></p>
-    <p class="eyebrow">HOW I WORK · 工作方法</p>
-    <h1>我的工作方法</h1>
-    <p class="lede">海外業務開發最貴的錯，通常不是動作太慢，而是在證據還不夠的時候，就先對客戶做了承諾。這頁說明我在找買家、評估機會、報價與交接時，固定遵守的做法。</p>
-    <span class="badge">海外開發 · 報價 · 交接</span>
-    <div class="ctas">
-      <a class="btn btn-primary" href="/#contact">一起腦力激盪</a>
-      <a class="btn btn-secondary" href="/#how">回到工作方式</a>
+    <div class="case-hero">
+      <div class="case-hero-copy">
+        <p class="eyebrow">HOW I WORK · 工作方法</p>
+        <h1>我的工作方法</h1>
+        <p class="lede">海外業務開發最貴的錯，通常不是動作太慢，而是在證據還不夠的時候，就先對客戶做了承諾。這頁說明我在找買家、評估機會、報價與交接時，固定遵守的做法。</p>
+        <span class="badge">海外開發 · 報價 · 交接</span>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/#contact">一起腦力激盪</a>
+          <a class="btn btn-secondary" href="/#how">回到工作方式</a>
+        </div>
+      </div>
+      <img class="case-hero-art" src="/cases/how-i-run-ai-agents/hero-800.webp" srcset="/cases/how-i-run-ai-agents/hero-800.webp 800w, /cases/how-i-run-ai-agents/hero.webp 1400w" sizes="(max-width:720px) 92vw, 300px" width="800" height="450" alt="" decoding="async" />
     </div>
 
     <div class="grid" aria-label="重點">
@@ -131,10 +141,15 @@
     <p>很多團隊在海外開發卡住，不是不夠努力，而是判斷散在各人腦中，承諾在不知不覺中就說出口了。把證據、核准點與紀錄放進同一個流程，團隊才能做得快，也接得起來。</p>
 
     <div class="en" id="en" lang="en">
-      <p class="eyebrow">HOW I WORK</p>
-      <h2 style="margin-top:10px;font-size:1.6rem">How I work</h2>
-      <p class="lede">The most expensive mistake in overseas business development is rarely moving too slowly. It is making a commitment to a customer before the evidence is there. This page sets out the practices I follow when finding buyers, assessing opportunities, quoting, and handing work over.</p>
-      <span class="badge">Business development · Quoting · Handover</span>
+      <div class="case-hero">
+        <div class="case-hero-copy">
+          <p class="eyebrow">HOW I WORK</p>
+          <h2 style="margin-top:10px;font-size:1.6rem">How I work</h2>
+          <p class="lede">The most expensive mistake in overseas business development is rarely moving too slowly. It is making a commitment to a customer before the evidence is there. This page sets out the practices I follow when finding buyers, assessing opportunities, quoting, and handing work over.</p>
+          <span class="badge">Business development · Quoting · Handover</span>
+        </div>
+        <img class="case-hero-art" src="/cases/how-i-run-ai-agents/hero-800.webp" srcset="/cases/how-i-run-ai-agents/hero-800.webp 800w, /cases/how-i-run-ai-agents/hero.webp 1400w" sizes="(max-width:720px) 92vw, 300px" width="800" height="450" alt="" decoding="async" />
+      </div>
 
       <div class="grid" aria-label="Key points">
         <div class="card"><h3>Evidence</h3><p>Every judgment should point to a source. If it cannot, it is marked as unknown.</p></div>

@@ -10,7 +10,7 @@
   <meta property="og:title" content="只寄一次：四個設計選擇｜One Send" />
   <meta property="og:description" content="只能寄一次，每一句才需要認真挑選。產品名稱、不能重來、句子有強有弱、收尾那一句：四個設計選擇。" />
   <meta property="og:url" content="https://paulstradecraft.com/cases/one-send/" />
-  <meta property="og:image" content="https://paulstradecraft.com/og-image.png" />
+  <meta property="og:image" content="https://paulstradecraft.com/cases/one-send/hero.webp" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -43,6 +43,12 @@
     .lede { margin-top: 14px; font-size: 1.05rem; color: var(--muted); }
     .badge { display:inline-block; margin-top: 14px; margin-right: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--pine); background: #fff; }
     .ctas { display:flex; flex-wrap:wrap; gap:10px; margin-top: 22px; }
+    .case-hero { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 22px; align-items: center; margin-top: 16px; }
+    .case-hero .eyebrow { margin-top: 0; }
+    .case-hero h1 { font-size: clamp(1.55rem, 3.1vw, 1.98rem); text-wrap: balance; }
+    .case-hero-copy { min-width: 0; }
+    .case-hero-art { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: #fff; display: block; box-shadow: 0 10px 26px rgba(20,44,41,.08); }
+    @media (max-width: 720px) { .case-hero { grid-template-columns: 1fr; gap: 16px; } }
     .btn { display:inline-block; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration:none; }
     .btn-primary { background: var(--gold-fill); color: var(--pine); }
     .btn-secondary { border: 1px solid var(--line); background: #fff; color: var(--pine); }
@@ -66,14 +72,19 @@
 <body>
   <main class="wrap">
     <p class="crumb"><a href="/">Paul's Tradecraft</a> · Cases · 只寄一次 · <a href="#en" lang="en">English version ↓</a></p>
-    <p class="eyebrow">CASE · ONE SEND</p>
-    <h1>只寄一次：四個設計選擇</h1>
-    <p class="lede">這是一封範例報價信。八句話，信封只裝得下三句，寄出就不能改。下面是這件作品的四個設計選擇，以及背後的原因。</p>
-    <span class="badge">示範情境 · 不預測買家反應</span>
-    <span class="badge">只記在這個瀏覽器</span>
-    <div class="ctas">
-      <a class="btn btn-primary" href="/prototype/one-send/?lang=zh">寫一封只寄一次的信</a>
-      <a class="btn btn-secondary" href="/#contact">聊聊你的報價信</a>
+    <div class="case-hero">
+      <div class="case-hero-copy">
+        <p class="eyebrow">CASE · ONE SEND</p>
+        <h1>只寄一次：四個設計選擇</h1>
+        <p class="lede">這是一封範例報價信。八句話，信封只裝得下三句，寄出就不能改。下面是這件作品的四個設計選擇，以及背後的原因。</p>
+        <span class="badge">示範情境 · 不預測買家反應</span>
+        <span class="badge">只記在這個瀏覽器</span>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/prototype/one-send/?lang=zh">寫一封只寄一次的信</a>
+          <a class="btn btn-secondary" href="/#contact">聊聊你的報價信</a>
+        </div>
+      </div>
+      <img class="case-hero-art" src="/cases/one-send/hero-800.webp" srcset="/cases/one-send/hero-800.webp 800w, /cases/one-send/hero.webp 1400w" sizes="(max-width:720px) 92vw, 300px" width="800" height="450" alt="" decoding="async" />
     </div>
 
     <h2>四個設計選擇</h2>
@@ -119,14 +130,19 @@
     </div>
 
     <div class="en" id="en" lang="en">
-      <p class="eyebrow">CASE · ONE SEND</p>
-      <h2 style="margin-top:10px;font-size:1.6rem">One Send: four design choices</h2>
-      <p class="lede">This is an example quotation letter. Eight sentences, an envelope that holds only three, and no edits after sending. Below are the four design choices behind the piece, and the reasons for each.</p>
-      <span class="badge">Demo scenario · does not predict buyer reactions</span>
-      <span class="badge">Kept in this browser only</span>
-      <div class="ctas">
-        <a class="btn btn-primary" href="/prototype/one-send/?lang=en">Write a letter you can send once</a>
-        <a class="btn btn-secondary" href="/#contact">Talk about your quotation letters</a>
+      <div class="case-hero">
+        <div class="case-hero-copy">
+          <p class="eyebrow">CASE · ONE SEND</p>
+          <h2 style="margin-top:10px;font-size:1.6rem">One Send: four design choices</h2>
+          <p class="lede">This is an example quotation letter. Eight sentences, an envelope that holds only three, and no edits after sending. Below are the four design choices behind the piece, and the reasons for each.</p>
+          <span class="badge">Demo scenario · does not predict buyer reactions</span>
+          <span class="badge">Kept in this browser only</span>
+          <div class="ctas">
+            <a class="btn btn-primary" href="/prototype/one-send/?lang=en">Write a letter you can send once</a>
+            <a class="btn btn-secondary" href="/#contact">Talk about your quotation letters</a>
+          </div>
+        </div>
+        <img class="case-hero-art" src="/cases/one-send/hero-800.webp" srcset="/cases/one-send/hero-800.webp 800w, /cases/one-send/hero.webp 1400w" sizes="(max-width:720px) 92vw, 300px" width="800" height="450" alt="" decoding="async" />
       </div>
 
       <h2>Four design choices</h2>

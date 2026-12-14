@@ -394,9 +394,16 @@ function renderPage() {
   $("skip-link").textContent = c.skip;
   $("brand-link").href = `/ai-lab/?lang=${lang}`;
   document.querySelectorAll("[data-language-link]").forEach((link) => link.setAttribute("aria-current", String(link.dataset.languageLink === lang ? "page" : "false")));
-  const hero = h("section", "orch-hero");
+  const hero = h("section", "orch-hero orch-hero--split");
+  const heroCopy = h("div", "orch-hero-copy");
   const badges = h("ul", "orch-badges"); c.hero.badges.forEach((t) => badges.append(h("li", null, t)));
-  add(hero, h("p", "orch-kicker", c.hero.kicker), h("h1", null, c.hero.title), h("p", "orch-dek", c.hero.dek), h("p", "orch-dek", c.hero.brief), badges);
+  add(heroCopy, h("p", "orch-kicker", c.hero.kicker), h("h1", null, c.hero.title), h("p", "orch-dek", c.hero.dek), h("p", "orch-dek", c.hero.brief), badges);
+  const heroArt = h("img", "orch-hero-art");
+  heroArt.src = "/ai-lab/orchestration/hero-800.webp";
+  heroArt.srcset = "/ai-lab/orchestration/hero-800.webp 800w, /ai-lab/orchestration/hero.webp 1400w";
+  heroArt.sizes = "(max-width:780px) 92vw, 350px";
+  heroArt.width = 800; heroArt.height = 450; heroArt.alt = ""; heroArt.decoding = "async";
+  add(hero, heroCopy, heroArt);
   $("orch-main").replaceChildren(hero, buildArch(c), buildSpecs(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildLinks(c));
   renderSpec(c); renderTimeline(c);
 }

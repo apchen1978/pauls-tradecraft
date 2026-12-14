@@ -10,7 +10,7 @@
   <meta property="og:title" content="海外客戶開發 Lead Discovery｜先找到該接觸的買家" />
   <meta property="og:description" content="先找到人，再談能不能接單。公開訊號 → 有來源的名單 → 交給商務決策工作台判斷。示範案例 · 紀錄為脫敏代表性與示意資料。" />
   <meta property="og:url" content="https://paulstradecraft.com/cases/overseas-lead-discovery/" />
-  <meta property="og:image" content="https://paulstradecraft.com/og-image.png" />
+  <meta property="og:image" content="https://paulstradecraft.com/images/cover-biz-lead.webp" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -41,6 +41,11 @@
     .lede { margin-top: 14px; font-size: 1.05rem; color: var(--muted); }
     .theme-line { margin: 14px 0 0; font-size: 1.1rem; font-weight: 650; color: var(--pine); }
     .badge { display:inline-block; margin-top: 14px; margin-right: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--pine); background: #fff; }
+    .case-hero { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 310px); gap: 22px; align-items: center; margin-top: 16px; }
+    .case-hero .eyebrow { margin-top: 0; }
+    .case-hero-copy { min-width: 0; }
+    .case-hero-art { width: 100%; height: auto; aspect-ratio: 2/1; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: #fff; display: block; box-shadow: 0 10px 26px rgba(20,51,41,.08); }
+    @media (max-width: 720px) { .case-hero { grid-template-columns: 1fr; gap: 16px; } }
     .decision-readout { margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .decision-readout h2 { margin: 0 0 8px; font-size: 1rem; }
     .decision-list { display:grid; gap:0; }
@@ -101,12 +106,17 @@
 <body>
   <main class="wrap">
     <p class="crumb"><a href="/">Paul's Tradecraft</a> · Cases · Lead Discovery <span class="lang-switch" aria-label="Language"><button type="button" data-set-lang="zh" aria-pressed="true">繁中</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></span></p>
-    <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
-    <h1>還沒談條件之前，你該先接觸誰？</h1>
-    <p class="theme-line">名單不是越長越好：每個值得談的買家，都要說得出理由。</p>
-    <p class="lede">大多數中小企業不是不會報價，而是不知道該先找誰。Lead Discovery 把公開網路訊號整理成「先開發 / 先查證 / 暫緩 / 排除」四層名單，每家附來源、矛盾點與第一次開口前要先確認的問題。能不能接單，再交給商務決策工作台接手。</p>
-    <span class="badge">示範案例 · 紀錄為脫敏代表性與示意資料</span>
-    <span class="badge">未進行任何主動接觸</span>
+    <div class="case-hero">
+      <div class="case-hero-copy">
+        <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
+        <h1>還沒談條件之前，你該先接觸誰？</h1>
+        <p class="theme-line">名單不是越長越好：每個值得談的買家，都要說得出理由。</p>
+        <p class="lede">大多數中小企業不是不會報價，而是不知道該先找誰。Lead Discovery 把公開網路訊號整理成「先開發 / 先查證 / 暫緩 / 排除」四層名單，每家附來源、矛盾點與第一次開口前要先確認的問題。能不能接單，再交給商務決策工作台接手。</p>
+        <span class="badge">示範案例 · 紀錄為脫敏代表性與示意資料</span>
+        <span class="badge">未進行任何主動接觸</span>
+      </div>
+      <img class="case-hero-art" src="/images/cover-biz-lead-800.webp" srcset="/images/cover-biz-lead-800.webp 800w, /images/cover-biz-lead.webp 1200w" sizes="(max-width:720px) 92vw, 310px" width="800" height="400" alt="" decoding="async" />
+    </div>
 
     <section class="decision-readout" aria-labelledby="lead-readout-title-zh">
       <h2 id="lead-readout-title-zh">示範篩選輸出預覽（會篩出什麼結果）</h2>
@@ -222,12 +232,17 @@
     <p>在<a href="/cases/first-container/?lang=zh">「帶一項產品，走到第一櫃」</a>主線裡，這頁是第二站（選人）。前面是<a href="/?lang=zh#global-business-development">海外商業開發</a>選路，往後接<a href="/cases/commercial-decision-desk/">商務決策工作台</a>看能不能承諾，再接<a href="/?lang=zh#trade-profit-navigator">貿易利潤導航</a>算毛利與現金。四件維持獨立原型，由同一故事線串聯。</p>
 
     <div class="en" lang="en" id="english-summary">
-      <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
-      <h2 style="margin-top:10px; font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.2;">Lead Discovery — who should we reach first?</h2>
-      <p class="theme-line">A longer list isn't a better one: every buyer worth approaching needs a reason.</p>
-      <p class="lede">Most small exporters know how to quote; what slows them down is knowing whom to approach first. Lead Discovery sorts public-web signals into four clear tiers (Reach First / Verify First / Hold / Exclude), showing sources, contradictions, and pre-contact questions before any order reaches the Commercial Decision Desk.</p>
-      <span class="badge">demo case · records: anonymized representative and illustrative</span>
-      <span class="badge">no outreach performed</span>
+      <div class="case-hero">
+        <div class="case-hero-copy">
+          <p class="eyebrow">CASE · CUSTOMER DEVELOPMENT</p>
+          <h2 style="margin-top:10px; font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.2;">Lead Discovery — who should we reach first?</h2>
+          <p class="theme-line">A longer list isn't a better one: every buyer worth approaching needs a reason.</p>
+          <p class="lede">Most small exporters know how to quote; what slows them down is knowing whom to approach first. Lead Discovery sorts public-web signals into four clear tiers (Reach First / Verify First / Hold / Exclude), showing sources, contradictions, and pre-contact questions before any order reaches the Commercial Decision Desk.</p>
+          <span class="badge">demo case · records: anonymized representative and illustrative</span>
+          <span class="badge">no outreach performed</span>
+        </div>
+        <img class="case-hero-art" src="/images/cover-biz-lead-800.webp" srcset="/images/cover-biz-lead-800.webp 800w, /images/cover-biz-lead.webp 1200w" sizes="(max-width:720px) 92vw, 310px" width="800" height="400" alt="" decoding="async" />
+      </div>
 
       <section class="decision-readout" aria-labelledby="lead-readout-title-en">
         <h2 id="lead-readout-title-en">Illustrative output preview</h2>
