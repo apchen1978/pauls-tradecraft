@@ -23,12 +23,33 @@ document.querySelectorAll(".languages a").forEach((a) => {
   else a.removeAttribute("aria-current");
 });
 
-const streetView = PIECES.findIndex(piece => piece.id === "roomverse-room04-shanghai-slowly-concept");
 const english = lang === "en";
-const trackHref = `/music-lounge/?lang=${lang}#adagio`;
-const trackLabel = english ? "Find Adagio in Music Lounge →" : "到 Music Lounge 聽《慢板》 →";
-$("viewer-track").href = trackHref;
-$("viewer-track").textContent = trackLabel;
+const exhibitions = {
+  "shanghai-slowly": {
+    room: "04", piece: "roomverse-room04-shanghai-slowly-concept", track: "adagio",
+    title: { zh: "上海・慢板", en: "Shanghai, Slowly" },
+    note: {
+      zh: "隔著街角的玻璃窗，看兩位機器人咖啡師在吧台遞杯。聽一段《慢板》，留意鋼琴樂句之間的停頓，再走進畫裡的咖啡廳。",
+      en: "Look through the café window. Two robot baristas pass a cup across the counter. In Adagio, listen for the pause between piano phrases before you step inside.",
+    },
+    listen: { zh: "到 Music Lounge 聽《慢板》 →", en: "Find Adagio in Music Lounge →" },
+    visit: { zh: "走進 3D 咖啡廳", en: "Visit the 3D café" },
+    roomHref: `/prototype/roomverse-3d/cafe/?lang=${lang}`,
+  },
+  "brooklyn-blue-hour": {
+    room: "02", piece: "room02-blue-hour", track: "brooklyn-windowsill",
+    title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },
+    note: {
+      zh: "紅磚屋頂沉入藍色暮光，還有一扇窗亮著。聽《布魯克林窗台》的電鋼琴，再走到 Room 02 床邊，看看這幅橫畫怎麼收進一只直式畫框。",
+      en: "Brick rooftops slip into blue dusk, but one window is still lit. Listen to the electric piano in Brooklyn Windowsill, then step into Room 02 to see how the panorama fits a portrait frame by the bed.",
+    },
+    listen: { zh: "到 Music Lounge 聽《布魯克林窗台》 →", en: "Find Brooklyn Windowsill in Music Lounge →" },
+    visit: { zh: "走進 Room 02", en: "Visit Room 02" },
+    roomHref: `/prototype/roomverse-3d/bedroom/?lang=${lang}&scene=blue-hour`,
+  },
+};
+const exhibitByPiece = new Map(Object.entries(exhibitions).map(([hash, entry]) => [entry.piece, { ...entry, hash }]));
+const listenHref = (entry) => `/music-lounge/?lang=${lang}#${entry.track}`;
 
 const dialog = $("viewer");
 const roomLink = $("viewer-room-link");
@@ -50,7 +71,15 @@ let trigger;
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
-  $("viewer-track").hidden = selected !== streetView;
+  const exhibit = exhibitByPiece.get(piece.id);
+  const track = $("viewer-track");
+  track.hidden = !exhibit;
+  if (exhibit) {
+    track.href = listenHref(exhibit);
+    track.textContent = exhibit.listen[lang];
+  } else {
+    track.removeAttribute("href");
+  }
   $("viewer-source").srcset = piece.imageSmall;
   const image = $("viewer-image");
   image.width = piece.width;
@@ -61,8 +90,8 @@ function showPainting(index) {
   $("viewer-title").textContent = piece.title[lang];
   $("viewer-caption").textContent = piece.caption[lang];
   $("viewer-made").textContent = piece.made[lang];
-  if (piece.roomHref) {
-    const url = new URL(piece.roomHref, location.origin);
+  if (exhibit || piece.roomHref) {
+    const url = new URL(exhibit?.roomHref ?? piece.roomHref, location.origin);
     url.searchParams.set("lang", lang);
     roomLink.href = url.pathname + url.search;
     roomLink.hidden = false;
@@ -101,10 +130,11 @@ function makePainting(piece, index) {
   const caption = document.createElement("p");
   caption.textContent = piece.caption[lang];
   article.append(button, title, caption);
-  if (index === streetView) {
+  const exhibit = exhibitByPiece.get(piece.id);
+  if (exhibit) {
     const link = document.createElement("a");
-    link.href = "#shanghai-slowly";
-    link.textContent = english ? "Shanghai, Slowly · Mini exhibition →" : "上海・慢板小展 →";
+    link.href = "#" + exhibit.hash;
+    link.textContent = english ? `${exhibit.title.en} · Mini exhibition →` : `${exhibit.title.zh}小展 →`;
     article.append(link);
   }
   return article;
@@ -118,29 +148,32 @@ $("solo-section").hidden = false;
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function showExhibition() {
   const section = $("shanghai-slowly");
-  section.hidden = location.hash !== "#shanghai-slowly";
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = section.hidden ? "" : location.hash; });
-  if (section.hidden) return;
+  const slug = location.hash.slice(1);
+  const exhibit = Object.hasOwn(exhibitions, slug) ? exhibitions[slug] : null;
+  section.hidden = !exhibit;
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit ? location.hash : ""; });
+  if (!exhibit) return;
   const art = $("shanghai-art");
-  if (!art.firstElementChild) {
-    const piece = PIECES[streetView];
+  if (section.dataset.exhibit !== slug) {
+    const index = PIECES.findIndex(piece => piece.id === exhibit.piece);
+    const piece = PIECES[index];
     const image = new Image(piece.width, piece.height);
     image.alt = piece.alt[lang];
     image.srcset = `${piece.imageSmall} 750w, ${piece.image} ${piece.width}w`;
     image.sizes = "(max-width: 720px) 75vw, 420px";
     image.src = piece.image;
-    art.append(image);
+    art.replaceChildren(image);
     art.setAttribute("aria-label", copy.open + piece.title[lang]);
-    art.addEventListener("click", () => openPainting(streetView, art));
-    $("shanghai-label").textContent = english ? "Mini exhibition" : "街角小展";
-    $("shanghai-title").textContent = english ? "Shanghai, Slowly" : "上海・慢板";
-    $("shanghai-note").textContent = english
-      ? "Look through the café window. Two robot baristas pass a cup across the counter. In Adagio, listen for the pause between piano phrases before you step inside."
-      : "隔著街角的玻璃窗，看兩位機器人咖啡師在吧台遞杯。聽一段《慢板》，留意鋼琴樂句之間的停頓，再走進畫裡的咖啡廳。";
-    $("shanghai-track").href = trackHref;
-    $("shanghai-track").textContent = trackLabel;
-    $("shanghai-room").href = `/prototype/roomverse-3d/cafe/?lang=${lang}`;
-    $("shanghai-room").textContent = english ? "Visit the 3D café" : "走進 3D 咖啡廳";
+    art.onclick = () => openPainting(index, art);
+    $("exhibit-room-number").textContent = "ROOM " + exhibit.room;
+    $("shanghai-label").textContent = english ? "Mini exhibition" : (exhibit.room === "04" ? "街角小展" : "窗邊小展");
+    $("shanghai-title").textContent = exhibit.title[lang];
+    $("shanghai-note").textContent = exhibit.note[lang];
+    $("shanghai-track").href = listenHref(exhibit);
+    $("shanghai-track").textContent = exhibit.listen[lang];
+    $("shanghai-room").href = exhibit.roomHref;
+    $("shanghai-room").textContent = exhibit.visit[lang];
+    section.dataset.exhibit = slug;
   }
   section.scrollIntoView({ block: "start" });
 }
