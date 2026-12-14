@@ -4,7 +4,7 @@
 // Demos are written examples, not live model output.
 
 export const TIERS = ["none", "chat", "work", "lab"];
-export const AGENTS = ["cc", "antigravity", "codex", "grokbot", "dsh"];
+export const AGENTS = ["cc", "chatgpt", "antigravity", "codex", "grokbot", "dsh"];
 export const ORCHESTRATOR_ENTRY = {
   zh: { kicker: "AI LAB · 主打工作方法", title: "AI Orchestrator · 人機編排", lead: "看我怎麼分工、交叉覆核，並在證據足夠時作最後決定。", cta: "看我怎麼編排 AI" },
   en: { kicker: "AI LAB · FEATURED WORKING METHOD", title: "AI Orchestrator · Human–AI orchestration", lead: "See how I assign roles, cross-check evidence, and make the final call.", cta: "See how I orchestrate AI" },
@@ -96,10 +96,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "我怎麼和一組 AI agents 一起做這個網站",
-      lead: "協作，是組一個團隊，一起把一件事做得比一個人更好。這個網站就是例子：願景、經驗和想讓訪客帶走什麼，從我出發；我和 AI agents 腦力激盪，再由它們各司其職，把想法做成工具、流程與展示。目前以 CC、Antigravity 與 Codex 為主力，搭配 GrokBot 與 DSH，用鉗形戰術：從不同角度逼近同一個目標，方法的光譜更廣、力道更強，也長出更多新的可能。點一個看看。",
-      paul: ["Paul", "願景與方向從我出發：想做什麼、想讓訪客學到什麼、被什麼啟發。我先做原型，再和 AI agents（最常是 CC）一輪輪腦力激盪、微調，把過去的經驗放進去。驗收標準由我定，看過、說可以才上線；需要細推導的作品，才另外做訪談。"],
+      lead: "我和 CC、ChatGPT 一起腦力激盪，再按任務找合適的夥伴。需要多個角度時，我用「鉗形戰術」，讓一方做原型，另一方從不同角度找盲點。點一張卡，看這位夥伴實際做過什麼。",
+      paul: ["Paul", "我決定要解決什麼問題，帶進實務經驗，訂出驗收標準。是否採用、何時上線，由我拍板。"],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "最常和 Paul 腦力激盪、推演想法；寫程式與測試、做研究、整合美術、審查、上線後驗證。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        cc: { name: "CC", full: "Claude Code", role: "和 Paul 腦力激盪，推敲做法。查資料、寫程式與測試，整合美術、審查並在上線後複驗。", example: "〈說好的那一盞〉的程式、每盞燈落點的量測，以及十幾項自動測試。" },
+        chatgpt: { name: "ChatGPT", full: "核心發想夥伴", role: "和 Paul 腦力激盪，把商務情境變成可操作的原型。依授權實作、測試，經 Paul 同意後發布並驗站。", example: "《離港之前》從 Paul 手機上的對話開始。把採購單的付款起算日從工地簽收改成裝船，訪客可以逐日比較兩種條款下要墊多少錢。", cta: "試玩《離港之前》" },
         antigravity: { name: "Antigravity", full: "Google Antigravity", role: "前端實作、互動微動效、手繪風格插畫與多媒體協作、上線前實機驗收。", example: "作品集的雙語策略手冊頁、捲動閱讀進度條與微動效，以及四件車庫作品的水彩墨線插畫。" },
         codex: { name: "Codex", full: "Codex", role: "畫場景與封面、做原型、獨立審圖。", example: "同一件作品的試產桌場景、玻璃櫃、封存展台與首頁封面。" },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "寫角色文字、提互動方案、寫上架文案、審查。", example: "〈十二月的燈〉十六個角色的「代價」文字；這件燈作品的三個互動方案。" },
@@ -220,10 +221,11 @@ export const TEXT = {
     c4: {
       no: "04",
       title: "How I build this site with a team of AI agents",
-      lead: "Collaboration means building a team to do one thing better than any one of us could alone. This site is the example: the vision, the experience and what I want visitors to take away start with me; I brainstorm with AI agents, then each does its part to turn the ideas into tools, workflows and showcases. CC, Antigravity and Codex carry the main workload, with GrokBot and DSH. We work like a pincer: different angles closing on the same goal, which widens the range of methods, adds force and opens up new possibilities. Tap one.",
-      paul: ["Paul", "The vision and direction start with me: what to build, what visitors should learn, what should inspire them. I prototype first, then brainstorm and refine with AI agents (most often CC) round after round, putting my past experience in. I set the bar for sign-off, and nothing goes live until I have looked and said yes. Only works that need finer reasoning get a separate interview."],
+      lead: "I brainstorm with CC and ChatGPT, then choose the right people and tools for each task. When I need a second perspective, one builds a prototype and another looks for blind spots. Pick a card to see an example.",
+      paul: ["Paul", "I bring the business experience, define the problem and set the acceptance criteria. I decide what to keep and when to publish."],
       agents: {
-        cc: { name: "CC", full: "Claude Code", role: "Paul's most frequent brainstorming partner, pushing ideas through; writes code and tests, researches, integrates art, reviews, verifies after release.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        cc: { name: "CC", full: "Claude Code", role: "Brainstorms with Paul and tests ideas. Researches, codes, integrates artwork, reviews changes and checks the live site.", example: "The code for Match the Lamp on the Shelf, measuring where every lamp stands, and a dozen-plus automated tests." },
+        chatgpt: { name: "ChatGPT", full: "Core brainstorming partner", role: "Brainstorms with Paul and turns business scenarios into working prototypes. Builds and tests within scope, then publishes with Paul’s approval and checks the live site.", example: "Before Sailing started in a conversation on Paul’s phone. Visitors can switch the payment clock from site receipt to shipment and compare the cash needed each day.", cta: "Play Before Sailing" },
         antigravity: { name: "Antigravity", full: "Google Antigravity", role: "Front-end builds, subtle interaction transitions, illustrated visual assets and pre-release browser checks.", example: "The bilingual strategy playbook pages, the scroll progress bar and micro-transitions, and the watercolour-and-ink illustrations for four Garage works." },
         codex: { name: "Codex", full: "Codex", role: "Paints scenes and covers, builds prototypes, reviews art independently.", example: "The same work's trial-table scene, glass case, sealed stand and homepage cover." },
         grokbot: { name: "GrokBot", full: "GrokBot", role: "Writes character lines, proposes interaction designs, writes listing copy, reviews.", example: "The \"cost\" lines for the sixteen December Lights characters; the three interaction options for the lamp work." },
