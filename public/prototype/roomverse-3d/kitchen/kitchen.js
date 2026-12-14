@@ -595,12 +595,56 @@ function makeBoucleTexture() {
   });
 }
 
+// A soft window and a narrow mullion reflected in curved glass. World-space
+// directions keep the highlights moving across the surface as the camera orbits.
+const windowGlint = `
+  vec3 pane = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+  float paneX = dot(pane.xz, vec2(0.6, 0.8));
+  float strip = (1.0 - smoothstep(0.018, 0.11, abs(paneX))) +
+                0.65 * (1.0 - smoothstep(0.004, 0.025, abs(paneX - 0.15)));
+  strip *= 1.0 - smoothstep(0.2, 0.72, abs(pane.y - 0.14));
+`;
+
+// The bottle shares the opaque decor mesh. Encode its height in unused UVs
+// so the paper stays matte and the other decorations retain their own finish.
+function makeCellarDecor() {
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.38, vertexColors: true });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = "varying vec2 bottleUV;\n" + shader.vertexShader.replace("#include <begin_vertex>", `
+      #include <begin_vertex>
+      bottleUV = uv;
+    `);
+    shader.fragmentShader = "varying vec2 bottleUV;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
+      if (bottleUV.x < -1.5) {
+        float h = bottleUV.y;
+        if (h > 0.060 && h < 0.140) {
+          float rule = abs(abs(h - 0.10) - 0.035);
+          outgoingLight *= mix(vec3(0.53, 0.32, 0.12), vec3(1.0), smoothstep(0.00035, 0.00095, rule));
+        } else {
+          ${windowGlint}
+          float rim = pow(max(0.0, 1.0 - abs(dot(normal, normalize(vViewPosition)))), 2.0);
+          if (h < 0.255) {
+            outgoingLight *= 0.54;
+            outgoingLight += vec3(0.08, 0.19, 0.042) * rim * (0.32 + smoothstep(0.17, 0.23, h));
+            outgoingLight += vec3(0.063, 0.058, 0.017) * (1.0 - smoothstep(0.0, 0.006, abs(h - 0.009)));
+            outgoingLight += vec3(0.19, 0.21, 0.18) * strip;
+          } else {
+            outgoingLight += vec3(0.14, 0.066, 0.036) * strip;
+          }
+        }
+      }
+      #include <opaque_fragment>
+    `);
+  };
+  return material;
+}
+
 // Clear-glass look without transmission (GrokBot 2026-12-14, Paul: the daylight pitcher and tumblers should look more real). Transmission would
 // re-render the whole room once more (83 -> 156 draw calls when it was tried), so this is a fake that costs no extra pass: the surface is nearly
 // see-through face-on and grows opaque toward the silhouette (Fresnel), thick parts (vertex colour darker than white: rim, base) are denser, and the
 // room reflection and highlights are ADDED on top instead of being faded by the alpha (premultiplied blend), so a thin glass wall still shows a
 // bright reflection. One material, no extra draw call; the same on a phone.
-function makeClearGlass(material, { edge = 0.6, power = 2.4, thick = 0.5, tint = [0.78, 0.9, 0.88] } = {}) {
+function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick = 0.5, tint = [0.78, 0.9, 0.88] } = {}) {
   material.blending = THREE.CustomBlending;
   material.blendEquation = THREE.AddEquation;
   material.blendSrc = THREE.OneFactor;
@@ -623,8 +667,22 @@ function makeClearGlass(material, { edge = 0.6, power = 2.4, thick = 0.5, tint =
     "outgoingLight = outgoingLight * 0.5 + cgTint * 0.18 * cgA * (0.4 + 0.6 * cgFres) + cgTint * 0.05 * cgThick;",
     "gl_FragColor = vec4(outgoingLight, cgA);",
   ].join("\n");
-  material.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", code); };
-  material.customProgramCacheKey = () => "clear-glass-" + [edge, power, thick].join("-");
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", code);
+    if (crystal) {
+      // Premultiply in output space. Otherwise sRGB conversion lifts faint
+      // reflections into a milky veil, especially through paired inner walls.
+      shader.fragmentShader = shader.fragmentShader.replace("#include <colorspace_fragment>", `
+        #include <colorspace_fragment>
+        ${windowGlint}
+        gl_FragColor.a *= 0.52;
+        gl_FragColor.rgb *= 0.21 + 0.49 * cgA;
+        gl_FragColor.rgb += vec3(0.054, 0.079, 0.086) * (cgThick + cgFres);
+        gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * strip * ${f(crystal)};
+      `);
+    }
+  };
+  material.customProgramCacheKey = () => "clear-glass-" + [edge, power, thick, crystal, ...tint].join("-");
   return material;
 }
 
@@ -684,7 +742,7 @@ function makeMaterials() {
     waterSetGlass: makeClearGlass(new THREE.MeshPhysicalMaterial({
       color: 0x203030, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false,
       side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, vertexColors: true,
-    }), { edge: 0.62, power: 2.2, thick: 0.55 }),
+    }), { crystal: 0.17, edge: 0.51, power: 2.2, thick: 0.43 }),
     waterLabel: std(0xffffff, 0.7, { map: mineralLabelTexture() }),
     opal: new THREE.MeshStandardMaterial({ color: COLORS.opal, roughness: 0.22, emissive: 0xffdfa4, emissiveIntensity: 0.24 }),
     porcelain: std(0xe1ddd2, 0.72), mugGlaze: std(0xb0533c, 0.30), mugCoffee: std(0x1b120c, 0.3), coffee: std(0x47372b, 0.78), coffeeBeanLight: std(0x805536, 0.8),
@@ -1657,8 +1715,36 @@ function flatwarePiece(sections, inward, x, y, z, yaw) {
   return g;
 }
 
+// Both sets of stemless glasses share one inner wall. Station pairs are radius and height in mm.
+const wineRadius = 0.044;
+const wineBowl = [[0, 9], [24, 9], [31, 12], [36, 21], [41.5, 55], [41, 79], [37, 99]];
+function wineVessel(fill, scale = 1) {
+  const height = 100 * fill;
+  const outer = [[0, 0], [26, 0], [32, 3], [38.5, 18], [wineRadius * 1000, 55], [43, 80], [39, 98], [38.4, 100], [37.3, 100]];
+  const make = (rows, colors) => {
+    const g = new THREE.LatheGeometry(rows.map(([r, y]) => new THREE.Vector2(r / 1000, scale * y / 1000)), 20);
+    const rgb = new Float32Array(g.attributes.position.count * 3);
+    const bands = colors.map(hex => new THREE.Color(hex));
+    for (let i = 0; i < g.attributes.position.count; i++) bands[i % rows.length].toArray(rgb, 3 * i);
+    g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
+    return g;
+  };
+  const shell = [...outer, ...wineBowl.slice().reverse()];
+  const glass = make(shell, shell.map(([, y]) => y >= 99 ? 0xabc6c5 : y <= 9 ? 0xafcbc6 : 0xfaffff));
+  const radiusAt = (y) => {
+    const i = wineBowl.findIndex(([, h]) => h >= y);
+    const [r0, h0] = wineBowl[i - 1], [r1, h1] = wineBowl[i];
+    return THREE.MathUtils.lerp(r0, r1, (y - h0) / (h1 - h0));
+  };
+  // A dark core and a thin garnet meniscus rising just short of the wall.
+  const liquid = make([[0, 9.3], [23.8, 9.3], [30.7, 12], [35.7, 21],
+    [radiusAt(height) - 0.3, height], [radiusAt(height) - 1.4, height - 1], [0, height - 1]],
+    [0x310719, 0x410614, 0x530a16, 0x5c1823, 0xb32634, 0x761126, 0x400919]);
+  return { glass, liquid };
+}
+
 function makeDinnerGlass(reflectionEnv) {
-  return makeClearGlass(new THREE.MeshPhysicalMaterial({ color: 0x384344, roughness: 0.08, transparent: true, opacity: 0.13, depthWrite: false, envMap: reflectionEnv, envMapIntensity: 0.72, vertexColors: true }), { edge: 0.57, power: 2.3, thick: 0.15 });
+  return makeClearGlass(new THREE.MeshPhysicalMaterial({ color: 0x384344, roughness: 0.08, transparent: true, opacity: 0.13, depthWrite: false, envMap: reflectionEnv, envMapIntensity: 0.72, vertexColors: true }), { crystal: 0.32, edge: 0.54, power: 2.3, thick: 0.43 });
 }
 
 function buildTableware(scene, reflectionEnv) {
@@ -1737,16 +1823,14 @@ function buildTableware(scene, reflectionEnv) {
   const TABLEWARE = Object.freeze({
     plateDiameter: 0.270, plateHeight: 0.014,
     bowlDiameter: 0.160, bowlHeight: 0.070,
-    wineDiameter: 0.088, wineHeight: 0.100,
     waterDiameter: 0.072, waterHeight: 0.082,
     edgeClearance: 0.060,
     accentDiameter: 0.190, accentHeight: 0.012,
   });
   const plateRadius = TABLEWARE.plateDiameter / 2, bowlRadius = TABLEWARE.bowlDiameter / 2;
-  const wineRadius = TABLEWARE.wineDiameter / 2, waterRadius = TABLEWARE.waterDiameter / 2;
+  const waterRadius = TABLEWARE.waterDiameter / 2;
   const plateProfile = [[0, 0], [plateRadius * 0.63, 0], [plateRadius * 0.78, 0.001], [plateRadius * 0.88, 0.003], [plateRadius * 0.96, TABLEWARE.plateHeight * 0.71], [plateRadius, TABLEWARE.plateHeight], [plateRadius * 0.97, TABLEWARE.plateHeight * 0.93], [plateRadius * 0.88, TABLEWARE.plateHeight * 0.64], [plateRadius * 0.78, TABLEWARE.plateHeight * 0.43], [plateRadius * 0.63, TABLEWARE.plateHeight * 0.36], [0, TABLEWARE.plateHeight * 0.36]];
   const bowlProfile = [[0, 0], [bowlRadius * 0.55, 0], [bowlRadius * 0.75, 0.006], [bowlRadius * 0.875, 0.018], [bowlRadius * 0.963, TABLEWARE.bowlHeight * 0.76], [bowlRadius, TABLEWARE.bowlHeight * 0.96], [bowlRadius * 0.95, TABLEWARE.bowlHeight], [bowlRadius * 0.888, TABLEWARE.bowlHeight * 0.853], [bowlRadius * 0.763, TABLEWARE.bowlHeight * 0.4], [bowlRadius * 0.625, 0.014], [0, 0.014]];
-  const wineProfile = [[0, 0.001], [wineRadius * 0.59, 0.001], [wineRadius * 0.77, 0.006], [wineRadius * 0.89, 0.019], [wineRadius, TABLEWARE.wineHeight * 0.55], [wineRadius * 0.977, TABLEWARE.wineHeight * 0.80], [wineRadius * 0.91, TABLEWARE.wineHeight * 0.96], [wineRadius * 0.82, TABLEWARE.wineHeight], [wineRadius * 0.75, TABLEWARE.wineHeight * 0.97], [wineRadius * 0.80, TABLEWARE.wineHeight * 0.78], [wineRadius * 0.77, TABLEWARE.wineHeight * 0.55], [wineRadius * 0.66, 0.025], [wineRadius * 0.50, 0.011], [0, 0.011]];
   const waterProfile = [[0, 0.001], [waterRadius * 0.64, 0.001], [waterRadius * 0.83, 0.004], [waterRadius * 0.97, 0.012], [waterRadius, TABLEWARE.waterHeight * 0.78], [waterRadius * 0.97, TABLEWARE.waterHeight * 0.976], [waterRadius * 0.89, TABLEWARE.waterHeight], [waterRadius * 0.83, TABLEWARE.waterHeight * 0.951], [waterRadius * 0.83, 0.012], [waterRadius * 0.67, 0.008], [0, 0.008]];
   // Bay Area table: a smaller matte-glazed plate (sage and terracotta, diagonal pairs) between the oatmeal dinner plate and the speckled bowl.
   const accentRadius = TABLEWARE.accentDiameter / 2;
@@ -1803,7 +1887,9 @@ function buildTableware(scene, reflectionEnv) {
     const water = [x + outward * layout.water[0], tableY + 0.001, z + inward * layout.water[1]];
     wine[1] = tableY;
     water[1] = tableY;
-    const wineGeometry = addLathe("glass", wineProfile, 20, wine, 0xe8f0ed);
+    const { glass: wineGeometry, liquid } = wineVessel(layout.wineFill, layout.wineScale);
+    geometryParts.glass.push(wineGeometry.translate(...wine));
+    geometryParts.liquid.push(liquid.translate(...wine));
     let waterGeometry, cupRadius = waterRadius;
     if (layout.mug) {
       // Generic coffee-house ceramic mug (no logo or wordmark): 80 mm across, 95 mm tall, 3.5 mm wall, rolled rim, 6 mm foot, a loop handle
@@ -1834,11 +1920,6 @@ function buildTableware(scene, reflectionEnv) {
       waterGeometry = addLathe("glass", waterProfile, 20, water, 0xe8f0ed);
       if (layout.waterScale !== 1) scaleAboutBase(waterGeometry, layout.waterScale, tableY);
     }
-    if (layout.wineScale !== 1) scaleAboutBase(wineGeometry, layout.wineScale, tableY);
-    const wineHeight = TABLEWARE.wineHeight * layout.wineScale * layout.wineFill;
-    const wineFloor = 0.011 * layout.wineScale;
-    addLathe("liquid", [[0, wineFloor], [0.021, wineFloor], [0.028, 0.025 * layout.wineScale],
-      [0.0305, wineHeight], [0.029, wineHeight - 0.0007], [0, wineHeight - 0.0007]], 20, wine, 0x5c1823);
     if (layout.waterFill > 0 && !layout.mug) {
       const fill = TABLEWARE.waterHeight * layout.waterScale * layout.waterFill;
       const bottom = 0.008 * layout.waterScale;
@@ -2854,8 +2935,21 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
   for (const row of [0, 1]) {
     const NEAR_Z = row === 0 ? 0.72 : 0.28;
     // Burgundy-style wine bottle: dark green glass, a blank cream label band, a burgundy foil capsule.
-    const bottleProfile = [[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.059], [0.038, 0.061], [0.038, 0.139], [0.038, 0.141], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.254], [0.015, 0.256], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]];
-    if (row === 0) place("decor", "wine-bottle", paint(lathe(bottleProfile, 20), (y, n) => (y > 0.255 ? 0xb02a42 : y > 0.06 && y < 0.14 ? 0xf2e8cf : n > 0.9 ? 0x3b6144 : 0x1f4137)), 0.17, NEAR_Z, 0.038);
+    if (row === 0) {
+      const profile = [[0, 0.012], [0.027, 0], [0.034, 0], [0.037, 0.003], [0.038, 0.009],
+        [0.038, 0.060], [0.038, 0.0605], [0.038, 0.1395], [0.038, 0.140], [0.038, 0.17],
+        [0.035, 0.19], [0.023, 0.214], [0.017, 0.23], [0.015, 0.242], [0.015, 0.254],
+        [0.0155, 0.255], [0.0155, 0.258], [0.0155, 0.259], [0.0155, 0.260],
+        [0.0155, 0.287], [0.017, 0.289], [0.017, 0.297], [0.016, 0.30], [0, 0.30]];
+      const bottle = paint(lathe(profile, 24), (y) => {
+        if (y > 0.2545) return Math.abs(y - 0.259) < 0.0005 ? 0xe3b069 : 0x77162b;
+        if (y > 0.0602 && y < 0.1398) return 0xf2e8cf;
+        return y > 0.20 ? 0x54632a : 0x183125;
+      });
+      const { uv, position } = bottle.attributes;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, -2, position.getY(i));
+      place("decor", "wine-bottle", bottle, 0.17, NEAR_Z, 0.038);
+    }
     // Four lit tapers share one flame mesh; each small light stays with its wick.
     const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
     // Move the whole holder assembly outside the napkin and fork footprints.
@@ -2895,15 +2989,11 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
     }
     }
     // Two extra wine glasses, the same glass and liquid treatment as the place settings.
-    const wineRadius = 0.044, wineHeight = 0.100;
-    const wineProfile = [[0, 0.001], [wineRadius * 0.59, 0.001], [wineRadius * 0.77, 0.006], [wineRadius * 0.89, 0.019], [wineRadius, wineHeight * 0.55], [wineRadius * 0.977, wineHeight * 0.80], [wineRadius * 0.91, wineHeight * 0.96], [wineRadius * 0.82, wineHeight], [wineRadius * 0.75, wineHeight * 0.97], [wineRadius * 0.80, wineHeight * 0.78], [wineRadius * 0.77, wineHeight * 0.55], [wineRadius * 0.66, 0.025], [wineRadius * 0.50, 0.011], [0, 0.011]];
     for (const [index0, [x0, fill]] of (row === 0 ? [[-0.045, 0.44], [0.065, 0.30]] : [[-0.015, 0.36], [0.10, 0.50]]).entries()) {
       const index = index0 + row * 2, x = x0;
-      const y = place("glass", `wine-glass-${index}`, paint(lathe(wineProfile, 20), () => 0xe8f0ed), x, NEAR_Z, wineRadius);
-      const level = wineHeight * fill;
-      const wine = lathe([[0, 0.011], [0.021, 0.011], [0.028, 0.025], [0.030, level], [0.029, level - 0.0007], [0, level - 0.0007]], 20);
-      wine.translate(x, y, NEAR_Z);
-      parts.liquid.push(paint(wine, () => 0x5c1823));
+      const { glass, liquid } = wineVessel(fill);
+      const y = place("glass", `wine-glass-${index}`, glass, x, NEAR_Z, wineRadius);
+      parts.liquid.push(liquid.translate(x, y, NEAR_Z));
     }
 
     // Second bread course on the far side (Paul 2026-10-30: more abundant): a stoneware plate of five baked dinner rolls where the bottle stands on the other side.
@@ -2922,7 +3012,7 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
     }
   }
   const materials = {
-    decor: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, vertexColors: true }),
+    decor: makeCellarDecor(),
     paper: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, vertexColors: true }),
     glass: makeDinnerGlass(reflectionEnv),
     liquid: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, transparent: true, opacity: 0.78, depthWrite: false, vertexColors: true }),
@@ -4653,24 +4743,37 @@ function buildRoom03CredenzaDecor(scene) {
       add(new THREE.BoxGeometry(0.105, 0.012, 0.36), 0xb88b5b, [tx2, TOP_Y + 0.006, tz2]);
       for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.105, 0.018, 0.008), 0xa27a4c, [tx2, TOP_Y + 0.015, tz2 + sz * 0.176]);
       const y0 = TOP_Y + 0.012;
-      const bottle = (z, r, h, body, cap, labelHex, neck = 0.42) => { // a broad-shouldered bottle with a screw cap (Paul 2026-11-22: no paper label on these two; the olive oil and the wine below are the kitchen's own bottles, copied)
-        add(lathe([[0, 0], [r * 0.92, 0], [r, 0.008], [r, h * 0.58], [r * 0.9, h * 0.7], [r * 0.62, h * 0.8], [r * neck, h * 0.88], [r * neck, h * 0.97], [0, h * 0.97]], 26), body, [tx2, y0, z]);
+      // Muted cellar palette. Bake the window-side glints into the existing decor batch.
+      const brass = 0xc29c63, parchment = 0xeadabd, ink = 0x36372f;
+      const tintedBottle = (geometry, hex, position) => {
+        add(geometry, hex, position);
+        const { color, normal } = geometry.attributes;
+        const tint = new THREE.Color(), base = new THREE.Color(hex), light = new THREE.Color(0xfff1c9);
+        for (let i = 0; i < color.count; i++) {
+          const x = normal.getX(i), z = normal.getZ(i);
+          const glint = Math.pow(Math.max(0, -0.885 * x + 0.465 * z), 96);
+          tint.copy(base).multiplyScalar(0.63 + 0.42 * Math.abs(x)).lerp(light, glint * 0.19);
+          color.setXYZ(i, tint.r, tint.g, tint.b);
+        }
+      };
+      const bottle = (z, r, h, body, cap, neck) => { // a broad-shouldered bottle with a screw cap (Paul 2026-11-22: no paper label on these two; the olive oil and the wine below are the kitchen's own bottles, copied)
+        tintedBottle(lathe([[0, 0], [r * 0.92, 0], [r, 0.008], [r, h * 0.58], [r * 0.9, h * 0.7], [r * 0.62, h * 0.8], [r * neck, h * 0.88], [r * neck, h * 0.97], [0, h * 0.97]], 26), body, [tx2, y0, z]);
         add(new THREE.CylinderGeometry(r * neck + 0.004, r * neck + 0.006, 0.026, 16), cap, [tx2, y0 + h * 0.97 + 0.01, z]);
       };
-      bottle(tz2 - 0.135, 0.040, 0.235, 0x9a3b1c, 0xd2ae5e, 0xe8dcc0, 0.3);   // balsamic vinegar
+      bottle(tz2 - 0.135, 0.040, 0.235, 0x783e24, brass, 0.3);   // balsamic vinegar
       { const oz = tz2 - 0.045; // the olive oil copied from the oven-side counter: dark green glass, a blank olive-gold paper band, a narrow gold neck ring and a dark screw cap
-        add(lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.085]], 24), 0x5f9a3a, [tx2, y0, oz]);
-        add(lathe([[0, 0.085], [0.034, 0.085], [0.034, 0.125], [0, 0.125]], 24), 0xe6cf7a, [tx2, y0, oz]);
-        add(lathe([[0, 0.125], [0.034, 0.125], [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.198], [0, 0.198]], 24), 0x5f9a3a, [tx2, y0, oz]);
-        add(lathe([[0, 0.198], [0.013, 0.198], [0.013, 0.205], [0.014, 0.209], [0.014, 0.215], [0, 0.215]], 24), 0xc9a45a, [tx2, y0, oz]);
-        add(new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16), 0x3b5a28, [tx2, y0 + 0.2295, oz]);
-        add(new THREE.TorusGeometry(0.0145, 0.0015, 4, 16).rotateX(Math.PI / 2), 0xd2ae5e, [tx2, y0 + 0.218, oz]); }
-      bottle(tz2 + 0.045, 0.042, 0.17, 0x8a2f1a, 0xe0402e, 0xf2ece0, 0.5);    // soy sauce
+        tintedBottle(lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.085]], 24), 0x69733c, [tx2, y0, oz]);
+        add(lathe([[0, 0.085], [0.034, 0.085], [0.034, 0.125], [0, 0.125]], 24), parchment, [tx2, y0, oz]);
+        tintedBottle(lathe([[0, 0.125], [0.034, 0.125], [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.198], [0, 0.198]], 24), 0x69733c, [tx2, y0, oz]);
+        add(lathe([[0, 0.198], [0.013, 0.198], [0.013, 0.205], [0.014, 0.209], [0.014, 0.215], [0, 0.215]], 24), brass, [tx2, y0, oz]);
+        add(new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16), ink, [tx2, y0 + 0.2295, oz]);
+        add(new THREE.TorusGeometry(0.0145, 0.0015, 4, 16).rotateX(Math.PI / 2), brass, [tx2, y0 + 0.218, oz]); }
+      bottle(tz2 + 0.045, 0.042, 0.17, 0x532f27, ink, 0.5);    // soy sauce
       { const wz = tz2 + 0.135; // the burgundy wine bottle copied from the Thanksgiving table: dark green glass, a cream label band, a burgundy foil capsule
-        add(lathe([[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.06], [0, 0.06]], 20), 0x2f8a55, [tx2, y0, wz]);
-        add(lathe([[0, 0.06], [0.038, 0.06], [0.038, 0.14], [0, 0.14]], 20), 0xf2e8cf, [tx2, y0, wz]);
-        add(lathe([[0, 0.14], [0.038, 0.14], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.255], [0, 0.255]], 20), 0x2f8a55, [tx2, y0, wz]);
-        add(lathe([[0, 0.255], [0.015, 0.255], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]], 20), 0xb02a42, [tx2, y0, wz]); }
+        tintedBottle(lathe([[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.06], [0, 0.06]], 20), 0x234d41, [tx2, y0, wz]);
+        add(lathe([[0, 0.06], [0.038, 0.06], [0.038, 0.14], [0, 0.14]], 20), parchment, [tx2, y0, wz]);
+        tintedBottle(lathe([[0, 0.14], [0.038, 0.14], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.255], [0, 0.255]], 20), 0x234d41, [tx2, y0, wz]);
+        add(lathe([[0, 0.255], [0.015, 0.255], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]], 20), 0x762639, [tx2, y0, wz]); }
     }
     { const plateStack = (px2, pz2, withMug) => { // a stack of four dinner plates, 16 cm across
         for (let i = 0; i < 4; i++) add(lathe([[0, 0], [0.05, 0], [0.076, 0.009], [0.08, 0.013], [0.074, 0.013], [0.048, 0.004], [0, 0.003]], 28), i % 2 ? 0xf1ece0 : 0xe9e3d4, [px2, TOP_Y + i * 0.0125, pz2]);
@@ -5929,7 +6032,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       list.push(geometry);
     };
     const lathe = (profile, segments = 28) => weldSmooth(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
-    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0x93b3ad;
+    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0xaccac5;
     const WATER_BODY = 0xc4e0e2;
     const colorGlassShell = (geometry, rimY, footY) => {
       const pos = geometry.attributes.position;
@@ -6031,7 +6134,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     };
     const waterMaterial = makeClearGlass(new THREE.MeshPhysicalMaterial({
       color: 0x365a5e, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, vertexColors: true,
-    }), { edge: 0.45, power: 1.8, thick: 0, tint: [0.4, 0.68, 0.7] });
+    }), { crystal: 0.045, edge: 0.32, power: 1.8, thick: 0, tint: [0.4, 0.68, 0.7] });
     waterMaterial.name = "room03-water-set-water";
     const lemonMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, vertexColors: true });
     lemonMaterial.name = "room03-water-set-lemon";
