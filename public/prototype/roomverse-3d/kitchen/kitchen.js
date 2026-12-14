@@ -6268,16 +6268,36 @@ function buildRedPot(scene, m) {
 // stem and canopy, an original piece rather than a copy. It replaces the opal globe. The paper material keeps the name "warm-opal-glass", so every mood's
 // globe glow still drives it. Two meshes: the paper tiers (one lathe each, merged) and the black hardware. The lowest tier hangs at y 1.80, above the 1.64 m eye.
 const PENDANT_TIERS = Object.freeze({ x: 0, z: 0.15, canopyY: 2.46, rimYs: [2.08, 1.97, 1.86], radii: [0.185, 0.23, 0.27], peak: 0.035, depth: 0.06 });
-function makeFibrePaperTexture() {
+function makeFibrePaperTexture(daylight = false) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#f4e8d0"; ctx.fillRect(0, 0, 256, 256);
+  // The lathe runs from one pole to the other. Both faces meet at v = .5.
+  // Share the light falloff, folded edge and warm reed binding across all three tiers.
+  const paper = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  for (const [at, colour] of [
+    [0, "#fff9df"], [.16, "#fff5da"], [.32, "#f7daa4"], [.445, daylight ? "#e4c493" : "#deb079"],
+    [.47, daylight ? "#cda66e" : "#c28b50"], [.478, "#ffe3aa"], [.485, daylight ? "#eaca98" : "#e8b577"], [.49, daylight ? "#a48055" : "#85532e"],
+  ]) {
+    paper.addColorStop(at, colour);
+    paper.addColorStop(1 - at, colour);
+  }
+  ctx.fillStyle = paper; ctx.fillRect(0, 0, 256, 256);
+  // Eight ribs per repeat, tapering into the luminous core at both poles.
+  const ribs = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  ribs.addColorStop(0, "rgba(99,57,26,0)");
+  ribs.addColorStop(.5, "rgba(99,57,26,.34)");
+  ribs.addColorStop(1, "rgba(99,57,26,0)");
+  ctx.fillStyle = ribs;
+  for (let x = 16; x < canvas.width; x += 32) {
+    ctx.fillRect(x - 2, 0, 4, canvas.height);
+    ctx.fillRect(x - .5, 0, 1, canvas.height);
+  }
   let seed = 11;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 170; i++) {
     let x = random() * 256, y = random() * 256, angle = random() * Math.PI * 2;
-    ctx.strokeStyle = `rgba(190, 142, 80, ${0.14 + random() * 0.22})`; ctx.lineWidth = 0.6 + random() * 0.9;
+    ctx.strokeStyle = `rgba(190, 142, 80, ${0.09 + random() * 0.16})`; ctx.lineWidth = 0.6 + random() * 0.9;
     ctx.beginPath(); ctx.moveTo(x, y);
     for (let k = 0; k < 5; k++) { angle += (random() - 0.5) * 1.1; x += Math.cos(angle) * (8 + random() * 14); y += Math.sin(angle) * (8 + random() * 14); ctx.lineTo(x, y); }
     ctx.stroke();
@@ -6305,6 +6325,7 @@ function buildPendant(scene, m) {
   const paperGeometry = mergeGeometries(radii.map((R, i) => lens(R, rimYs[i])), false);
   const texture = makeFibrePaperTexture();
   const paperMaterial = new THREE.MeshStandardMaterial({ name: "warm-opal-glass", color: 0xf2e6cd, roughness: 0.92, side: THREE.DoubleSide, map: texture, emissive: 0xffd9a0, emissiveMap: texture, emissiveIntensity: m.opal.emissiveIntensity });
+  paperMaterial.userData.paper = { warm: texture, day: makeFibrePaperTexture(true) };
   const paper = new THREE.Mesh(paperGeometry, paperMaterial);
   paper.name = "pendant-paper-tiers"; paper.userData.category = "lighting"; paper.userData.furnitureAsset = "pendant";
   paper.castShadow = false; paper.receiveShadow = false;
@@ -8680,7 +8701,11 @@ export async function start({ stage, onReady = () => {} }) {
     scene.traverse((object) => {
       if (!object.isMesh) return;
       for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
-        if (material?.name === "warm-opal-glass") material.emissiveIntensity = look.globe;
+        if (material?.name === "warm-opal-glass") {
+          material.emissiveIntensity = look.globe;
+          const maps = material.userData.paper;
+          if (maps) material.map = material.emissiveMap = name === "daylight" ? maps.day : maps.warm;
+        }
       }
     });
     applySurfaceFinish();
