@@ -278,6 +278,51 @@ function makeContactShadowTexture() {
   return texture;
 }
 
+// Vienna cane. Paired reeds cross the diagonals, leaving a dark octagonal opening.
+// Use the same relief for both seats. The room supplies the colour for each mood.
+function makeWindowCaneTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const g = canvas.getContext("2d");
+  g.translate(256, 256);
+  g.fillStyle = "#594639";
+  g.fillRect(-256, -256, 512, 512);
+  const pitch = 28;
+  function reeds(angle, spacing, paired) {
+    g.save();
+    g.rotate(angle);
+    for (let i = -16; i <= 16; i++) {
+      for (const offset of paired ? [-3, 3] : [spacing / 2]) {
+        const x = i * spacing + offset;
+        g.fillStyle = "rgba(45,27,13,.55)";
+        g.fillRect(x - 3, -300, 7, 600);
+        g.fillStyle = i % 3 ? "#e8d7b9" : "#f5e5cd";
+        g.fillRect(x - 2.5, -300, 5, 600);
+        g.fillStyle = "#fffcec";
+        g.fillRect(x - 1.5, -300, 1.5, 600);
+      }
+    }
+    g.restore();
+  }
+  reeds(0, pitch, true);
+  reeds(Math.PI / 2, pitch, true);
+  reeds(Math.PI / 4, pitch / Math.SQRT2, false);
+  reeds(-Math.PI / 4, pitch / Math.SQRT2, false);
+  // A pressed spline and a narrow shadow where the weave disappears under the wood.
+  const rim = g.createRadialGradient(0, 0, 210, 0, 0, 243);
+  rim.addColorStop(0, "rgba(40,25,12,0)");
+  rim.addColorStop(.44, "#614831");
+  rim.addColorStop(.52, "#fff4d8");
+  rim.addColorStop(.69, "#c9af8d");
+  rim.addColorStop(.9, "#493422");
+  g.fillStyle = rim;
+  g.fillRect(-256, -256, 512, 512);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
 // A very fine cross weave for cane surfaces; the height contrast stays low so it reads as texture, not raised wire.
 function makeCaneBumpTexture() {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 256;
@@ -387,7 +432,7 @@ function cushionWeltGeometry(width, depth, y, x = 0, z = 0, radius = 0.0045) {
   });
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 48, radius, 6, true);
 }
-// A woven jute rug: concentric rings of slightly different tans with a fine cross-weave.
+// Woven backing for the Lounge and a braided jute rug for the window seat.
 function makeRugTexture(rectangular = false) {
   const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
   const g = canvas.getContext("2d");
@@ -401,9 +446,42 @@ function makeRugTexture(rectangular = false) {
     g.strokeStyle = "#9e7c50"; g.lineWidth = 5; g.strokeRect(13, 10, 486, 492);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture;
   }
-  for (let r = 250; r > 4; r -= 5) { const k = rnd(); g.strokeStyle = `rgb(${Math.round(188 + k * 30)},${Math.round(158 + k * 28)},${Math.round(104 + k * 22)})`; g.lineWidth = 5; g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
-  g.strokeStyle = "rgba(95,70,40,.16)"; g.lineWidth = 1; for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(256, 256, 8 + i * 2.7, 0, Math.PI * 2); g.stroke(); }
-  g.strokeStyle = "#8a6a3e"; g.lineWidth = 9; g.beginPath(); g.arc(256, 256, 236, 0, Math.PI * 2); g.stroke();
+  // Keep the braid pitch constant around the disc. Each pair of slanted stitches
+  // meets in a V, with the recessed backing visible between rows.
+  g.fillStyle = "#98714a"; g.fillRect(0, 0, 512, 512);
+  g.translate(256, 256);
+  const jute = ["#c49b66", "#d9b985", "#d1ab73", "#e1c699"];
+  const flax = "#f6dfb9", coffee = "#78513a", clay = "#ae5333";
+  const yarn = new Map(), glints = new Path2D();
+  for (let row = 0; row < 32; row++) {
+    const r = row * 8 + 4;
+    // Align all five patterned rows on the same 24 repeats of 11 stitches.
+    const border = row >= 23 && row <= 27;
+    const count = border ? 24 * 11 : Math.round(2 * Math.PI * r / 5);
+    for (let i = 0; i < count; i++) {
+      const turn = (i + (border ? 0.5 : 0.5 * (row % 2))) / count;
+      const angle = turn * 2 * Math.PI, x = Math.cos(angle), y = Math.sin(angle);
+      let colour = jute[Math.floor(rnd() * jute.length)];
+      // A single band of stepped lozenges between two bound edges.
+      if (row === 21 || row === 29 || row === 31) colour = coffee;
+      if (row === 22 || row === 28) colour = flax;
+      if (border) {
+        const d = Math.abs(i % 11 - 5) * 0.6 + Math.abs(row - 25);
+        colour = d < 0.8 ? clay : d < 2.45 ? flax : coffee;
+      }
+      if (!yarn.has(colour)) yarn.set(colour, new Path2D());
+      const path = yarn.get(colour);
+      path.moveTo(x * (r - 2) + 1.6 * y, y * (r - 2) - 1.6 * x);
+      path.lineTo(x * r - 1.6 * y, y * r + 1.6 * x);
+      path.lineTo(x * (r + 2) + 1.6 * y, y * (r + 2) - 1.6 * x);
+      glints.moveTo(x * (r - 2) + y, y * (r - 2) - x);
+      glints.lineTo(x * r - 1.4 * y, y * r + 1.4 * x);
+    }
+  }
+  g.lineCap = g.lineJoin = "round";
+  g.lineWidth = 3.8;
+  for (const [colour, path] of yarn) { g.strokeStyle = colour; g.stroke(path); }
+  g.strokeStyle = "rgba(255,245,214,.36)"; g.lineWidth = 1; g.stroke(glints);
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; return texture;
 }
 // A diamond weave for the bamboo lamps: tan strands crossing on a darker ground.
@@ -846,7 +924,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let beansMesh = null; // the grinder's beans (an instanced mesh), counted by the tests
   let posMood = null; // switches the checkout screen between its order face, the morning greeting and the closing goodbye
   let posSync = null; // redraws the checkout screen when the minute changes, so it always shows the wall clock's time
-  const noCast = new Set(["matWeave", "leaf", "leafDark", "bloom", "soil", "water", "paper", "cover", "glass", "caseGlass", "muffinCup", "muffin", "croissant", "cookie", "chip", "beans", "coffee", "warm", "eyes", "cane", "kraft", "lid", "tablet", "gold", "pendantShade", "sconceGlow"]);
+  const noCast = new Set(["matWeave", "leaf", "leafDark", "bloom", "soil", "water", "paper", "cover", "glass", "caseGlass", "muffinCup", "muffin", "croissant", "cookie", "chip", "beans", "coffee", "warm", "eyes", "cane", "windowCane", "kraft", "lid", "tablet", "gold", "pendantShade", "sconceGlow"]);
   const flush = (prefix) => { for (const [key, list] of parts) add(`${prefix}-${key}`, mergeGeometries(list), materials[key], 0, 0, 0, { cast: !noCast.has(key) }); parts.clear(); };
 
   // Card 57: shared real-sized cup forms. Every component joins the existing material batches at flush().
@@ -1900,6 +1978,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   materials.windowChair.roughness = 0.32;
   materials.windowChair.envMap = reflectionEnv; materials.windowChair.envMapIntensity = 0.7; reflectiveBase.windowChair = 0.7;
 
+  const weave = makeWindowCaneTexture();
+  materials.windowCane = new THREE.MeshStandardMaterial({ map: weave, bumpMap: weave, bumpScale: 0.003, roughness: 0.76 });
+  materials.windowCane.color = materials.cane.color; // share mood and visitor tint changes with the other cane seats
   const chair = (x, z, yaw) => {
     const vector = (xyz) => new THREE.Vector3(...xyz);
     const axis = new THREE.Vector3(0, 1, 0), origin = new THREE.Vector3(x, 0, z);
@@ -1930,10 +2011,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const frameScaleY = (seatY - frameY) / (frameTube * Math.sin(Math.PI * 0.4));
     wood(bullnose(frameRadius, frameTube, 52, frameY, frameScaleY));
     // The cane wraps into the inner edge of the seat; only the upper face is visible.
-    const caneProfile = [[0, 0.442], [0.174, 0.442], [0.174, 0.451], [0.12, 0.449], [0, 0.446]];
+    const caneRadius = 0.174;
+    const caneProfile = [[0, 0.442], [caneRadius, 0.442], [caneRadius, 0.451], [0.12, 0.449], [0, 0.446]];
     const cane = new THREE.LatheGeometry(caneProfile.map(([r, y]) => new THREE.Vector2(r, y)), 52);
-    part("cane", place(cane, x, z, yaw), { tile: 0.2 });
-    seatJoint("cane-frame", vector([0.174, 0.451, 0]), 0);
+    // Project in chair space so the reeds follow the chair and the spline stays concentric.
+    const { position, uv } = cane.attributes;
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(i, 0.5 + position.getX(i) / (2 * caneRadius), 0.5 + position.getZ(i) / (2 * caneRadius));
+    }
+    part("windowCane", place(cane, x, z, yaw)).setAttribute("uv", uv);
+    seatJoint("cane-frame", vector([caneRadius, 0.451, 0]), 0);
     wood(bullnose(ringRadius, ringTube, 40, ringY));
 
     for (const side of [-1, 1]) {
