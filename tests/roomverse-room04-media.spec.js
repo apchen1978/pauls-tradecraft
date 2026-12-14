@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const room = "/prototype/roomverse-3d/cafe/";
-const trackPath = /\/cafe\/audio\/room04-track-\d-v[34]\.(m4a|ogg)$/; // sides 0, 1, 3 ship as v3; side 2 (Night on the Bund) ships as v4 with v3 retained as fallback
+const trackPath = /\/cafe\/audio\/room04-track-\d-v[34]\.(m4a|ogg)$/; // sides 0, 2 and 3 retain v3 as fallback
 
 async function openRecord(page) {
   await page.goto(room + "?lang=zh");
@@ -46,14 +46,19 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await clickRecord(page);
   const state = () => page.evaluate(() => window.__room04.soundState());
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(0.1);
-  expect(requests.some((url) => /room04-track-0-v3\.(m4a|ogg)$/.test(url))).toBe(true);
-  expect(await page.locator("audio").getAttribute("src")).toMatch(/room04-track-0-v3\.(m4a|ogg)$/);
+  expect(requests.some((url) => /room04-track-0-v4\.(m4a|ogg)$/.test(url))).toBe(true);
+  expect(await page.locator("audio").getAttribute("src")).toMatch(/room04-track-0-v4\.(m4a|ogg)$/);
   expect(await page.evaluate(() => ({
     title: navigator.mediaSession.metadata.title,
     artist: navigator.mediaSession.metadata.artist,
     artwork: navigator.mediaSession.metadata.artwork[0].src,
     playbackState: navigator.mediaSession.playbackState,
   }))).toMatchObject({ title: "慢板", artist: "ROOMVERSE", artwork: /room04-record-cover-0-512-v1\.jpg$/, playbackState: "playing" });
+
+  await page.evaluate(() => window.mediaActions.pause());
+  await expect.poll(async () => (await state()).playing).toBe(false);
+  await page.evaluate(() => window.mediaActions.play());
+  await expect.poll(async () => (await state()).playing, { timeout: 15000 }).toBe(true);
 
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, value: true });
@@ -90,13 +95,13 @@ test("Room 04 native media survives a page hide and follows the media controls",
 
 test("Room 04 retries in Opus and retains the synthesizer if both formats fail", async ({ page }) => {
   test.setTimeout(240000);
-  await page.route("**/audio/room04-track-0-v3.m4a", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/audio/room04-track-0-v4.m4a", (route) => route.fulfill({ status: 503 }));
   await page.route("**/audio/room04-track-3-v*.*", (route) => route.fulfill({ status: 503 })); // the second side to play (block both v4 and v3 fallback to exercise synth)
   await openRecord(page);
   await clickRecord(page);
   // The m4a is forced to 503, so playback waits out that failure and then starts the Opus file.
   await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 45000 }).toBeGreaterThan(0.1);
-  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v3\.ogg$/);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v4\.ogg$/);
   await page.locator("#recordHit").dispatchEvent("click");
   await page.locator("#recordHit").dispatchEvent("click");
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().backend), { timeout: 45000 }).toBe("synth");
@@ -109,6 +114,14 @@ test("Room 04 retries in Opus and retains the synthesizer if both formats fail",
   expect(hidden.sound.playing, "the synth stops when the page hides").toBe(false);
   expect(hidden.sound.backend, "the synth fallback is released").toBe("media");
   expect(hidden.record, "the record player shows stopped").toBe(false);
+});
+
+test("Adagio retains the original take when the new files are unavailable", async ({ page }) => {
+  await page.route("**/audio/room04-track-0-v4.*", route => route.fulfill({ status: 503 }));
+  await openRecord(page);
+  await clickRecord(page);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v3\.(m4a|ogg)$/);
+  await expect.poll(() => page.evaluate(() => window.__room04.soundState().currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
 });
 
 test("Room 04 Night on the Bund falls back from v4 to v3 when v4 returns 503", async ({ page }) => {
@@ -134,7 +147,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v3", "v3", "v4", "v4"][index];
+      const version = ["v4", "v3", "v4", "v4"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
@@ -145,8 +158,8 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
       await response.dispose();
     }
   }
-  // Retained v3 backups for Night on the Bund (track 2) and Bund Swing (track 3) are also counted in the 8 MB folder budget.
-  for (const index of [2, 3]) {
+  // Retained v3 backups for Adagio (track 0), Night on the Bund (track 2) and Bund Swing (track 3) are also counted in the 8 MB folder budget.
+  for (const index of [0, 2, 3]) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
       const response = await request.get(`${room}audio/room04-track-${index}-v3.${extension}`);
       expect(response.status()).toBe(200);
