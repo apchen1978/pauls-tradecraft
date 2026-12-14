@@ -1,7 +1,7 @@
 import { ArrowUpRight, Play } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
-// The four 35-second animated stories (public/prototype/*-story/). Their links used to sit inside the closed
+// The five 35-second animated stories (public/prototype/*-story/). Their links used to sit inside the closed
 // "AI Lab" and "One deal" folds, so most visitors never saw them (Paul 2026-12-14). This band keeps them in the
 // open path: poster, a looping drift and sheen, a pulsing play badge, and one link per story.
 const STORIES = [
@@ -29,11 +29,17 @@ const STORIES = [
     zh: { tag: "04 · 報價最低，能當主力嗎", title: "供應商評級台：價格只是起點", body: "三家示範工廠，報價最低的新廠只看分數排第一；先判門檻、補上證據，名次才算數。" },
     en: { tag: "04 · Cheapest quote, main supplier?", title: "Supplier Scorecard: price is only the start", body: "Three example factories: the cheapest new plant tops a score-only ranking. Gates first, then evidence, and only then does the rank count." },
   },
+  {
+    id: "rfq-story",
+    poster: "/prototype/rfq-story/og.jpg",
+    zh: { tag: "05 · 缺資料的詢價怎麼判斷", title: "這張海外訂單，現在該不該報價？", body: "先標出未知、證據齊了才報價；買方改口後，原決定過期，由人重新判斷。" },
+    en: { tag: "05 · Judging an incomplete inquiry", title: "This overseas order: quote now, or not?", body: "Mark the unknowns first and quote only once the evidence is in; when the buyer changes terms, the old decision goes stale and a person decides again." },
+  },
 ];
 
 const COPY = {
-  zh: { eyebrow: "動畫故事 · ANIMATED STORIES", headline: "四個 35 秒，看人與 AI 怎麼一起把事做好。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
-  en: { eyebrow: "ANIMATED STORIES", headline: "Four 35-second stories of how people and AI get work done.", intro: "No reading required: just watch. Each one can be paused or skipped by scene, and the music is off by default.", play: "Play · 35 s", note: "Example data; outcomes not verified." },
+  zh: { eyebrow: "動畫故事 · ANIMATED STORIES", headline: "五個 35 秒，看人與 AI 怎麼一起把事做好。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
+  en: { eyebrow: "ANIMATED STORIES", headline: "Five 35-second stories of how people and AI get work done.", intro: "No reading required: just watch. Each one can be paused or skipped by scene, and the music is off by default.", play: "Play · 35 s", note: "Example data; outcomes not verified." },
 };
 
 export default function AnimatedStories() {
@@ -45,7 +51,7 @@ export default function AnimatedStories() {
         <p className="eyebrow">{c.eyebrow}</p>
         <h2 id="animated-stories-heading" className="mt-3 max-w-3xl text-[1.6rem] font-semibold leading-[1.2] tracking-[-0.02em] text-bone md:text-[2.25rem]">{c.headline}</h2>
         <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-ondark md:text-base">{c.intro}</p>
-        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
+        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
           {STORIES.map((story) => {
             const s = story[lang] ?? story.zh;
             return (
