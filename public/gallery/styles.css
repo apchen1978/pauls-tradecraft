@@ -194,10 +194,77 @@ dialog button:hover { background: #463b30; }
 #shanghai-art img { display: block; width: 100%; height: auto; }
 #shanghai-title { font: 500 clamp(2rem, 4vw, 3.4rem)/1.15 Georgia, "Songti TC", serif; margin: 12px 0; }
 #shanghai-note { line-height: 1.8; max-width: 36ch; color: var(--muted); }
-#shanghai-slowly a { display: flex; width: fit-content; align-items: center; min-height: 44px; }
+#shanghai-slowly a:not([hidden]) { display: flex; width: fit-content; align-items: center; min-height: 44px; }
 #shanghai-track { color: var(--gold); font-weight: 650; }
 @media (max-width: 720px) {
-  #shanghai-slowly:not([hidden]) { grid-template-columns: 1fr; gap: 22px; padding: 22px 0; scroll-margin-top: 75px; }
+  #shanghai-slowly:not([hidden]) { grid-template-columns: 1fr; gap: 22px; padding: 22px 0; }
   #shanghai-art { width: min(76vw, 35svh); justify-self: center; }
   #shanghai-note { margin: 8px 0; line-height: 1.6; }
+}
+
+/* Gallery lighting changes the wall and frame shadows, never the artwork. */
+:root.night {
+  color-scheme: dark;
+  background: #13191e;
+  color: #f7eee0;
+  --gold: #ecc58b;
+  --muted: #c9c5bd;
+  --line: #d9c29d42;
+}
+.night body { background: radial-gradient(ellipse 95% 650px at 50% 0, #27323a, transparent); }
+.night .painting { position: relative; isolation: isolate; }
+.night .painting::before {
+  content: "";
+  position: absolute;
+  inset: -64px -2% 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 45% at 50% 45%, #ffdc9b32, transparent);
+}
+.night .art-button { box-shadow: 0 16px 24px -8px #000b, 0 0 0 1px #eaca8c55; }
+.night #shanghai-art { box-shadow: 0 16px 24px -8px #000b, 0 0 70px #ffd59729, 0 0 0 1px #eaca8c55; }
+#night {
+  background: transparent; border: 1px solid var(--line); border-radius: 30px;
+  margin-inline-start: auto; min-height: 44px; padding: 0 15px;
+  display: inline-flex; align-items: center; gap: 7px; font-size: 14px;
+}
+#night[aria-pressed="true"] { background: #f1d29d; color: #1d2329; }
+#night:hover { border-color: var(--gold); }
+#journey {
+  display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 8px;
+  padding: 14px 0; border-top: 1px solid var(--line); align-items: center;
+}
+#journey-title { margin-right: 24px; font: 600 17px Georgia, serif; }
+#journey a {
+  display: grid; position: relative; padding: 8px 4px 8px 46px;
+  text-decoration: none; line-height: 1.45; border-radius: 6px;
+}
+#journey a::before {
+  content: ""; width: 22px; height: 22px; position: absolute; top: calc(50% - 11px); left: 14px;
+  border-radius: 50%; background: linear-gradient(#e8ae80, #fce5bc 60%, #73858a 62%, #445e60);
+}
+#journey a:nth-of-type(2)::before { background: linear-gradient(#518cb2, #d1e3e4 68%, #4f858d 70%); }
+#journey a:nth-of-type(3)::before { background: linear-gradient(#e48f6b, #e9b976 55%, #985f4e 56%); }
+#journey a:nth-of-type(4)::before { background: linear-gradient(#273249, #8e82a6 67%, #efb886 78%, #423946 80%); }
+#journey small { color: var(--muted); font-size: 13px; }
+#journey a:is(:hover,[aria-current]) { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+#journey a[aria-current] { box-shadow: inset 0 -2px var(--gold); }
+#shanghai-slowly #leave-exhibit { margin-top: 12px; font-size: 14px; color: var(--muted); }
+#shanghai-slowly #study-link { font-weight: 550; }
+@media (max-width: 800px) {
+  /* Keep the two-row route visible on direct links to the Shanghai anchor. */
+  #shanghai-slowly:not([hidden]) { scroll-margin-top: 120px; }
+  #journey { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px 0; }
+  #journey-title { grid-column: 1 / -1; font-size: 15px; }
+  #journey a { padding: 5px 0; font-size: 14px; text-align: center; }
+  #journey a::before { position: static; margin: 0 auto 4px; width: 17px; height: 17px; }
+  #journey small { font-size: 12px; }
+  .top, .languages { gap: 4px; }
+  #night { padding: 0 9px; gap: 4px; }
+}
+@media (max-width: 370px) {
+  .top { flex-wrap: wrap; }
+  #night { min-width: 44px; justify-content: center; }
+  #night span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #journey a { font-size: 13px; }
 }
