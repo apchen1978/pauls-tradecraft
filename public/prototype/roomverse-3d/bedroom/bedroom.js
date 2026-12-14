@@ -62,6 +62,50 @@ function weaveTexture(base, line, { stripes = false } = {}) {
 }
 
 
+// Loft concentric rounded panels. Each row is [depth, edge inset, fabric shade],
+// in mm from the local centre. The narrow ridges are sewn into the same mesh.
+function sofaPanel(width, height, corner, rows, { lower = corner, steps = 3, bow = 0, centre = rows.at(-1)[0], shade } = {}) {
+  const xyz = [], uv = [], colors = [], indices = [];
+  const count = 4 * (steps + 2);
+  function vertex(x, y, z, value) {
+    xyz.push(x / 1000, y / 1000, z / 1000);
+    uv.push((x + .72 * z) / 220, (y - .65 * z) / 220);
+    const tone = value * (shade ? shade(x, y, z) : 1);
+    colors.push(tone, tone, tone);
+  }
+  for (const [z, inset, tone] of rows) {
+    const w = width / 2 - inset, h = height / 2 - inset;
+    for (let q = 0; q < 4; q++) {
+      const sx = q === 0 || q === 3 ? 1 : -1, sy = q < 2 ? 1 : -1;
+      const radius = Math.min(w, h, Math.max(8, (sy > 0 ? corner : lower) - inset * .6));
+      for (let i = 0; i <= steps; i++) {
+        const angle = (q + i / steps) * Math.PI / 2;
+        vertex(sx * (w - radius) + radius * Math.cos(angle), sy * (h - radius) + radius * Math.sin(angle), z, tone);
+      }
+      if (q % 2) vertex(sx * (w + bow), 0, z, tone);
+      else vertex(0, sy * (h + bow), z, tone);
+    }
+  }
+  const end = xyz.length / 3;
+  vertex(0, 0, rows[0][0], rows[0][2]);
+  vertex(0, 0, centre, rows.at(-1)[2]);
+  for (let i = 0; i < count; i++) {
+    const next = (i + 1) % count;
+    indices.push(end, next, i, end + 1, end - count + i, end - count + next);
+    for (let offset = count; offset < end; offset += count) {
+      const a = offset + i, b = offset + next;
+      indices.push(a - count, b - count, a, b - count, b, a);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setIndex(indices);
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 // A box with softly rounded vertical edges (mattress, duvet, pillows), centred on its middle. Extruded from a rounded rectangle.
 function softBox(w, h, d, r, { bevelSegments = 1, curveSegments = 2 } = {}) {
   const bt = Math.min(r, h / 2) * .8, bs = r * .5; // the bevel adds to the outline and the height, so shrink both to keep the true size
@@ -1567,7 +1611,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // ---------- lounge zone: sofa facing a TV on the west wall, coffee table, bookshelf ----------
   // Real sizes: 2-seater sofa 160 x 85 cm, seat at 44 cm, back at 82 cm; coffee table 90 x 50 x 40 cm, 33 cm in front of the sofa;
   // 43-inch TV 95 x 55 cm on a 45 cm low console, about 3 m from the sofa; bookshelf 75 x 30 x 180 cm. Books carry no text.
-  const sofaMat = new THREE.MeshStandardMaterial({ color: "#8197ab", map: weaveTexture("#f5f1e8", "rgba(55,50,44,.8)"), roughness: .98 });
+  const sofaLinen = canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#f9f6ef"; ctx.fillRect(0, 0, w, h);
+    // Short irregular slubs over the warp and weft. Keep the weave stable across cover swaps.
+    let seed = 271;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < w; i += 3) {
+      ctx.fillStyle = "rgba(64,50,38,.072)";
+      ctx.fillRect(i, 0, 1, h); ctx.fillRect(0, i, w, 1);
+      for (let j = 0; j < 13; j++) {
+        const start = random() * w;
+        ctx.fillStyle = j % 2 ? "rgba(82,68,54,.123)" : "rgba(255,255,255,.86)";
+        ctx.fillRect(i, start, 1.3, 3 + j); ctx.fillRect(random() * w, i, 2 + j, 1);
+      }
+    }
+  }, { repeat: [1, 1] });
+  const sofaMat = new THREE.MeshStandardMaterial({ color: "#8197ab", map: sofaLinen, vertexColors: true, roughness: .94 });
   const sofaFrameMat = sofaMat.clone(); sofaFrameMat.color.multiplyScalar(.84); // Paul 2026-11-28: more depth. The frame (base, arms, back) is a shade deeper than the cushions, so the seat and back cushions stand out of it
   const sofaLegMat = woodMat("#b38759", { rough: .7, tint: "#e3d6cc" });
   const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint reflection of the window and the room
@@ -1584,17 +1643,44 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // A fully procedural, source-clean two-seater: soft rounded volumes, woven cover, and four tapered oak feet.
   const sofa = new THREE.Group(); sofa.name = "sofa"; sofa.userData.source = "procedural";
   const sofaBody = new THREE.Group(); sofaBody.name = "sofa-procedural"; sofaBody.userData.source = "procedural"; sofa.add(sofaBody);
-  const sofaSoftBox = (w, h, d, r) => softBox(w, h, d, r, { bevelSegments: 3, curveSegments: 6 });
   const sofaPart = (geometry, material, name, x, y, z, target = sofaBody) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(x, y, z); mesh.userData.sofaPart = name;
     mesh.castShadow = mesh.receiveShadow = true; target.add(mesh); return mesh;
   };
-  sofaPart(sofaSoftBox(1.5, .2, .84, .1), sofaFrameMat, "sofa-seat-base", 0, .28, .02); // base top at 38 cm
-  for (const x of [-.38, .38]) sofaPart(sofaSoftBox(.72, .08, .66, .09), sofaMat, "sofa-seat-cushion", x, .4, .07); // seated surface at 44 cm
-  sofaPart(sofaSoftBox(1.48, .44, .18, .09), sofaFrameMat, "sofa-back-frame", 0, .60, -.32); // 82 cm overall back
-  const backThickness = .10; // Use the flat face for pillow contact. The rolled edges extend farther.
-  for (const x of [-.36, .36]) sofaPart(sofaSoftBox(.70, .34, backThickness, .075), sofaMat, "sofa-back-cushion", x, .61, -.205).rotation.x = -.09; // leaning back a little, as a cushion does when someone has just sat there
-  for (const x of [-.67, .67]) sofaPart(sofaSoftBox(.26, .31, .80, .12), sofaFrameMat, "sofa-rounded-arm", x, .485, .02);
+  // Pads meet at a narrow centre crease. A shallow dish inside each crown
+  // catches the light without moving the 440 mm seat or the loose pillows.
+  const base = sofaPanel(1550, 830, 57, [
+    [-75, 35, .54], [-69, 14, .72], [-52, 2, .89], [20, 0, .94], [59, 4, .56], [75, 22, .33],
+  ], { steps: 3 }).rotateX(-Math.PI / 2);
+  sofaPart(base, sofaFrameMat, "sofa-seat-base", 0, .25, .015);
+  const frame = sofaPanel(1540, 500, 68, [
+    [-84, 36, .78], [-74, 10, .86], [-52, 0, .96], [52, 0, .97], [75, 11, .86], [84, 36, .66],
+  ], { steps: 4 });
+  sofaPart(frame, sofaFrameMat, "sofa-back-frame", 0, .57, -.326);
+  const backThickness = .10;
+  for (const side of [-1, 1]) {
+    const seat = sofaPanel(530, 650, 42, [
+      [-60, 35, .47], [-55, 12, .59], [-42, 3, .76], [-16, 0, .97], [14, 1, .94],
+      [20, 3, .67], [23, 0, 1.34], [26, 2, 1.19], [28, 6, .77],
+      [39, 13, .96], [49, 33, 1], [56, 68, 1.02], [60, 113, 1.06],
+    ], { bow: 4, centre: side < 0 ? 52 : 55,
+      shade: (x, y) => (1 - .26 * ease(Math.abs(x), 218, 270)) * (1 - .36 * ease(y, 125, 255)) });
+    sofaPart(seat.rotateX(-Math.PI / 2), sofaMat, "sofa-seat-cushion", side * .272, .38, .107);
+    const back = sofaPanel(526, 360, 55, [
+      [-50, 40, .59], [-42, 12, .74], [-26, 1, .85], [0, 0, .89],
+      [13, 4, .65], [16, 0, 1.31], [19, 2, 1.11], [22, 6, .79],
+      [35, 16, 1.02], [45, 40, 1.07], [49, 78, 1.07],
+    ], { bow: 5, centre: backThickness / 2 * 1000,
+      shade: (x, y) => (.58 + .42 * ease(y, -180, -85)) * (1 - .23 * ease(Math.abs(x), 213, 268)) });
+    sofaPart(back, sofaMat, "sofa-back-cushion", side * .272, .609, -.205).rotation.x = -.09;
+    const arm = sofaPanel(256, 322, 98, [
+      [-350, 26, .62], [-329, 6, .78], [-268, 1, .96], [40, 0, 1], [272, 1, 1],
+      [308, 6, .95], [319, 12, .69], [322, 9, 1.38], [326, 11, 1.18],
+      [328, 15, .76], [339, 25, .96], [346, 49, 1],
+    ], { lower: 40, steps: 4, bow: 2, centre: 350,
+      shade: (x, y, z) => (.64 + .36 * ease(y, -163, -94)) * (.74 + .26 * ease(z, -350, -155)) });
+    sofaPart(arm, sofaFrameMat, "sofa-rounded-arm", side * .67, .48, .081);
+  }
   const legGeometry = new THREE.CylinderGeometry(.024, .036, .18, 12, 1);
   for (const x of [-.62, .62]) for (const z of [-.30, .31]) sofaPart(legGeometry, sofaLegMat, "legs", x, .09, z);
   sofa.position.set(1.3, 0, .9); sofa.rotation.y = -Math.PI / 2; root.add(sofa);
