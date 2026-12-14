@@ -509,6 +509,39 @@ function makeLinenShadeTexture() {
   g.fillStyle = hem; g.fillRect(0, 0, 512, 256);
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 8; return texture;
 }
+// Rain on the window glass (Paul 2026-12-15: in the rain mood the glass looked as clean as on a sunny day): a tileable picture of drops and the thin trails they leave. Each drop is a small lens: a pale
+// highlight up in one corner, a faint dark rim on the other side and a clear middle; the trails are pale vertical lines ending in a bigger drop. Drawn into a transparent canvas, one tile is about 2 m of glass, so a drop is 3 to 40 mm across: bigger than real rain on purpose, because a real 3 mm drop is under a pixel from across the room.
+function makeRainGlassTexture() {
+  const N = 1024, canvas = document.createElement("canvas"); canvas.width = canvas.height = N;
+  const g = canvas.getContext("2d");
+  let seed = 2024; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const copies = (x, y, r, draw) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { const px = x + dx, py = y + dy; if (px > -r && px < N + r && py > -r && py < N + r) draw(px, py); } }; // wrapped, so the tile has no seam
+  // 1) the trails: a drop that has run a little way leaves a thin, slightly wavering line of water above it
+  for (let i = 0; i < 40; i++) {
+    const x = rnd() * N, y = rnd() * N, len = 90 + rnd() * 380, w = 2.2 + rnd() * 2.6, wob = (rnd() - .5) * 14;
+    copies(x, y, len, (px, py) => {
+      const lg = g.createLinearGradient(0, py - len, 0, py);
+      lg.addColorStop(0, "rgba(235,245,255,0)"); lg.addColorStop(.55, "rgba(235,245,255,.26)"); lg.addColorStop(1, "rgba(235,245,255,.52)");
+      g.strokeStyle = lg; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(px + wob, py - len); g.quadraticCurveTo(px - wob * .6, py - len * .45, px, py); g.stroke();
+    });
+  }
+  // 2) the drops: many tiny, a few big; a big drop is a little taller than wide and sags at the bottom
+  const drop = (px, py, rx, ry) => {
+    // a lens: an almost clear body, a dark crescent along the lower right (the edge that bends the room's dark into the drop), a pale crescent along the upper left and a sparkle
+    const cy = py + ry * .06;
+    g.fillStyle = "rgba(220,235,250,.10)"; g.beginPath(); g.ellipse(px, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.lineCap = "round";
+    g.strokeStyle = "rgba(14,24,38,.55)"; g.lineWidth = Math.max(1, rx * .3); g.beginPath(); g.ellipse(px, cy, rx * .86, ry * .86, 0, -.12 * Math.PI, .62 * Math.PI); g.stroke();
+    g.strokeStyle = "rgba(246,251,255,.62)"; g.lineWidth = Math.max(.8, rx * .16); g.beginPath(); g.ellipse(px, cy, rx * .86, ry * .86, 0, .86 * Math.PI, 1.46 * Math.PI); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(px - rx * .34, py - ry * .4, Math.max(.9, rx * .2), Math.max(1.1, ry * .16), -.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(240,248,255,.30)"; g.lineWidth = Math.max(.6, rx * .08); g.beginPath(); g.ellipse(px + rx * .05, cy + ry * .08, rx * .5, ry * .5, 0, .2 * Math.PI, .8 * Math.PI); g.stroke(); // a faint bright arc low in the body
+  };
+  for (let i = 0; i < 400; i++) {
+    const r = 2 + Math.pow(rnd(), 2.4) * 17, rx = r, ry = r * (1.02 + rnd() * .4), x = rnd() * N, y = rnd() * N;
+    copies(x, y, ry + 2, (px, py) => drop(px, py, rx, ry));
+  }
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 4; return texture;
+}
 // Paint a geometry one colour with vertex colours (the lamp glow material takes its colours from them).
 // A lathe duplicates its seam vertices (different UVs, so two normals): weld them so the body shades as one smooth surface with no vertical line (shared skill lathe-mug-and-granular-pile).
 // The UV is zeroed rather than removed, so the geometry still merges with its batch; part() writes the real UVs afterwards.
@@ -850,6 +883,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     });
     add("left-wall", mergeGeometries(pieces), materials.wall, 0, 0, 0);
   }
+  // The rain layer's material and mesh (the mesh is built with the front window below); live.rainGlass (0 to 1) fades it with the mood.
+  const rainGlass = { mesh: null, material: new THREE.MeshBasicMaterial({ map: makeRainGlassTexture(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }) }; // unlit: the drops catch the sky outside, not the lamps inside
   // Black steel glazing: an outer frame, two uprights and one rail, 5 cm wide and 6 cm deep, set at the glass plane inside the reveal.
   const wz = WINDOW.z1 - WINDOW.z0, wy = WINDOW.y1 - WINDOW.y0, GLASS_X = X0 - 0.11, bar = 0.05, barDepth = 0.06;
   const bars = [];
@@ -2693,6 +2728,24 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     doorBar(DOOR.x0, DOOR.x0 + 0.04, DOOR.y1 + 0.04, TOPY); doorBar(DOOR.x1 - 0.04, DOOR.x1, DOOR.y1 + 0.04, TOPY);
     part("pane", new THREE.PlaneGeometry(DOOR.x1 - DOOR.x0 - 2 * stile, DOOR.y1 - stile - 0.22).rotateY(Math.PI).translate((DOOR.x0 + DOOR.x1) / 2, (DOOR.y1 - stile + 0.22) / 2, dz), { tile: 1 });
     part("pane", new THREE.PlaneGeometry(DOOR.x1 - DOOR.x0, TOPY - DOOR.y1 - 0.08).rotateY(Math.PI).translate((DOOR.x0 + DOOR.x1) / 2, (DOOR.y1 + 0.04 + TOPY - 0.04) / 2, dz), { tile: 1 });
+    // Rain on the glass (Paul 2026-12-15): one thin layer just inside each pane (the street window, the front window, the door leaf and its transom), all merged into ONE mesh with one picture, shown only in the
+    // rain mood (it fades with the mood change, see applyLive). Each pane starts at its own place in the picture so no two look alike.
+    {
+      const T = 2.0, panes = [
+        { w: wz, h: wy, rotY: Math.PI / 2, at: [GLASS_X + 0.003, (WINDOW.y0 + WINDOW.y1) / 2, (WINDOW.z0 + WINDOW.z1) / 2] },
+        { w: W, h: H, rotY: Math.PI, at: [(WIN.x0 + WIN.x1) / 2, (WIN.y0 + WIN.y1) / 2, zf - 0.003] },
+        { w: DOOR.x1 - DOOR.x0 - 2 * stile, h: DOOR.y1 - stile - 0.22, rotY: Math.PI, at: [(DOOR.x0 + DOOR.x1) / 2, (DOOR.y1 - stile + 0.22) / 2, dz - 0.003] },
+        { w: DOOR.x1 - DOOR.x0, h: TOPY - DOOR.y1 - 0.08, rotY: Math.PI, at: [(DOOR.x0 + DOOR.x1) / 2, (DOOR.y1 + 0.04 + TOPY - 0.04) / 2, dz - 0.003] },
+      ];
+      const geos = panes.map((pane, i) => {
+        const geo = new THREE.PlaneGeometry(pane.w, pane.h), uv = geo.attributes.uv, ox = (i * 0.37) % 1, oy = (i * 0.61) % 1;
+        for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * pane.w / T + ox, uv.getY(k) * pane.h / T + oy);
+        return geo.rotateY(pane.rotY).translate(...pane.at);
+      });
+      rainGlass.mesh = new THREE.Mesh(mergeGeometries(geos, false), rainGlass.material);
+      rainGlass.mesh.name = "rain-on-glass"; rainGlass.mesh.visible = false; rainGlass.mesh.renderOrder = 2; rainGlass.mesh.castShadow = false; rainGlass.mesh.receiveShadow = false; rainGlass.mesh.raycast = () => {}; // rain never catches a tap
+      scene.add(rainGlass.mesh);
+    }
     const hx = DOOR.x1 - stile - 0.045; // a long D-pull bar on the latch side, standing off the glass on two posts
     part("black", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
     for (const y of [0.99, 1.51]) part("black", rodGeometry([hx, y, dz - 0.03], [hx, y, dz - 0.07], 0.01, 8), { tile: 1 });
@@ -4421,6 +4474,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
     steam.material.opacity = live.steam;
+    if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; } // drops on the glass, only in the rain mood
     materials.tvScreen.emissiveIntensity = live.tv; tvLight.intensity = Math.max(0, live.tv - 0.4) * 4; // by day the screen plays dimly (a cafe television is never a black hole) and lights nothing; on series night it lights the lounge
     materials.paleOak.color.copy(live.stoolColor); // the stools' pale oak follows the mood
   materials.cane.color.copy(live.caneSeat); materials.leather.color.copy(live.leatherSeat); // and so do the seat surfaces
@@ -4439,7 +4493,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     applyStreet(name); if (name === "series") applyTvStill();
     const from = { glow: live.glow, tv: live.tv, shaft: live.shaft, neon: live.neon, pendant: live.pendant, sun: live.sun, hemi: live.hemi, ambient: live.ambient, track: live.track, lamp: live.lamp, stoolColor: live.stoolColor.clone(), caneSeat: live.caneSeat.clone(), leatherSeat: live.leatherSeat.clone(), exposure: live.exposure, reflect: live.reflect, steam: live.steam, sunColor: live.sunColor.clone(), sunPosition: live.sunPosition.clone(), hemiSky: live.hemiSky.clone(), hemiGround: live.hemiGround.clone(), trackColor: live.trackColor.clone(), street: live.street.clone() };
     const to = { caneSeat: new THREE.Color(look.caneSeat ?? 0xcaa66b), leatherSeat: new THREE.Color(look.leatherSeat ?? 0xb5583a), stoolColor: new THREE.Color(look.stoolColor ?? 0xd8b886), sunColor: new THREE.Color(look.sunColor), sunPosition: new THREE.Vector3(...look.sunPosition), hemiSky: new THREE.Color(look.hemiSky), hemiGround: new THREE.Color(look.hemiGround), trackColor: new THREE.Color(look.trackColor), street: new THREE.Color(look.street) };
+    const rainFrom = live.rainGlass || 0; // the rain layer on the glass fades in and out with the mood
     const step = (k) => {
+      live.rainGlass = blend(rainFrom, look.rain ? 1 : 0, k);
       for (const key of ["sun", "hemi", "ambient", "track", "lamp", "exposure", "reflect", "steam", "pendant", "shaft", "tv", "neon"]) live[key] = blend(from[key], look[key], k);
       live.glow = blend(from.glow, look.glow ?? 0, k);
       live.sunColor.copy(from.sunColor).lerp(to.sunColor, k); live.sunPosition.copy(from.sunPosition).lerp(to.sunPosition, k);

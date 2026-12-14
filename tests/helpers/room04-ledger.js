@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 257954, meshes: 141 }),
+  scene: Object.freeze({ vertices: 257970, meshes: 142 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -145,5 +145,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "pendant lamps more three-dimensional (GrokBot, Paul: can the pendant lamps look more three-dimensional?): the paper rings were flat RingGeometry sheets and are now shallow paper cones with a real wall, a rolled outer rim and inner edge, darker above and lighter underneath; the bamboo cloud ovals were squashed spheres with a knife edge and are now lathe lenses with a rounded rim band, darker top and lighter underside; cords hang with a slight sag through a small cord grip, the canopies are shallow domes, and each lamp gets a small socket where its cord enters. Same batches, meshes 134 and opening draw calls unchanged (74 desktop, 64 phone); -532 vertices by using 14 lathe segments instead of 44-segment rings and 28x12 spheres", vertices: 249287, meshes: 134, desktopCalls: 74, phoneCalls: 64 },
     { date: "2026-12-14", change: "window seats: dedicated woven cane map and pressed edge on both seats, preserving the cat basket and stool finishes. Braided round rug uses the same canvas size. No new vertices, one additional mesh and opening draw call", vertices: 249287, meshes: 135, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "Lounge companion using the shared Room 01 shell and details (+8,667 vertices, +6 meshes); 390 and 1440 opening draw calls unchanged; Paul approved the 260,000 vertex cap", vertices: 257954, meshes: 141, desktopCalls: 75, phoneCalls: 65 },
+    { date: "2026-12-15", change: "rain on the window glass: one merged mesh of four thin picture planes (the street window, the front window, the door leaf and its transom) with a tileable picture of lens-like drops and trails, drawn only in the rain mood and faded in and out with the mood change (+16 vertices and +1 mesh measured with the same flow against clean main at 257,954 and 141; hidden in the opening mood, so the opening draw calls do not change)", vertices: 257970, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
