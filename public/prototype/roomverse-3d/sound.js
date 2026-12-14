@@ -14,7 +14,7 @@ import { createPiano } from "./piano.js?v=auto";
 import { createRoomSound } from "./cafe/sound.js?v=auto"; // Room 04's music engine plays the day piece
 import { createNightMusic } from "./night-score.js?v=auto"; // the series-night engine is shared with Rooms 02, 03 and 04
 import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
-import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=1"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
+import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=auto"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
 // Room 01's music: seven pieces (the seventh is Golden Tide, added 2026-12-08).

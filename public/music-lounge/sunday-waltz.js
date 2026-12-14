@@ -79,7 +79,7 @@ export function createSundayWaltz() {
   };
   const reverb = () => { // an airy room
     const length = Math.floor(ctx.sampleRate * 2.0), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-    for (let channel = 0; channel < 2; channel++) { const data = buffer.getChannelData(channel); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.4 + (rnd() * 2 - 1) * 0.6; data[i] = last * Math.pow(1 - i / length, 2.3); } }
+    for (let channel = 0; channel < 2; channel++) { const data = buffer.getChannelData(channel); let last = 0; for (let i = 0; i < length; i++) { last = last * 0.66 + (rnd() * 2 - 1) * 0.34; data[i] = last * Math.pow(1 - i / length, 2.65); } }
     return buffer;
   };
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -90,7 +90,7 @@ export function createSundayWaltz() {
     const t0 = ctx.currentTime + 0.25, step = STEP * 1.3, at = (i) => t0 + i * step;
     [[0, 51, 0.05], [1.5, 55, 0.045], [3, 58, 0.052], [4.5, 62, 0.058], [6, 65, 0.064], [7.5, 70, 0.072], [9, 74, 0.082], [10.5, 77, 0.074]]
       .forEach(([i, midi, g], k) => piano(at(i) + jitter(4), midi, g, step * (12 - i), -0.25 + k * 0.07));
-    bass(at(0), 39, 0.27, step * 9);
+    bass(at(0), 39, 0.17, step * 7);
     bell(at(9), 86, 0.013); bell(at(10.5), 89, 0.011);
     CH.Eb.comp.forEach((midi, k) => pad(at(1.5) + k * 0.02, midi, 0.01, step * 11));
     return t0 + BAR_STEPS * step;
@@ -99,23 +99,29 @@ export function createSundayWaltz() {
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause pick up from now instead of piling the missed notes on top of one another
     const section = barIndex % FORM_BARS, chord = CH[FORM[section]], t0 = nextTime, last = section === 31;
     const opening = barIndex < 4; // the first four bars of the first time through get a richer start
-    const step = STEP * rubato(section), at = (i) => t0 + i * step, pos = (t) => Math.max(0, t), boost = opening ? 1.5 : 1.3;
+    const step = STEP * rubato(section), pos = t => Math.max(0, t), boost = opening ? 1.32 : 1.15;
+    // Lean towards two, relax on three and lift the hand just before the next harmony.
+    const breath = Math.sin(section * 1.82);
+    const at = i => t0 + i * step + (i === 0 ? 0 : i < 6 ? -0.012 : i < 9 ? 0.011 : 0.019) * (1 + 0.23 * breath);
+    const same = FORM[(section + 1) % FORM_BARS] === FORM[section];
+    const pedal = last ? 13.2 : same ? 12.32 : section % 4 === 3 ? 11.35 : 11.82;
+    const phrase = [0.98, 0.91, 1, 0.83][section % 4];
     // left hand: the bass note on one, with a piano note an octave above it for body (pedal: it rings through the bar)
-    bass(pos(at(0) + jitter(4)), chord.bass, 0.3, step * (last ? 11 : 5));
-    piano(pos(at(0) + jitter(3)), chord.bass + 12, vary(0.064) * boost, step * (last ? 12 : 11), -0.3);
-    if (last) chord.comp.forEach((midi, i) => piano(pos(at(0) + 0.03 + i * 0.035 + jitter(4)), midi, 0.07, step * 12, -0.2 + i * 0.13)); // the closing bar rolls one long chord
+    bass(pos(at(0) + jitter(4)), chord.bass, 0.18 * phrase, step * (last ? 9 : 4.5));
+    piano(pos(at(0) + jitter(3)), chord.bass + 12, vary(0.053) * boost * phrase, step * pedal, -0.3);
+    if (last) chord.comp.forEach((midi, i) => piano(pos(at(0) + 0.038 + i * 0.043 + jitter(4)), midi, 0.053, step * 13.25, -0.2 + i * 0.13)); // the closing bar rolls one long chord
     else if (section >= 16 && section < 24) { // the middle part: a slowly rolled chord, a soft echo of its top notes, and the pad
-      chord.comp.forEach((midi, k) => piano(pos(at(0) + 0.03 + k * 0.04 + jitter(4)), midi, vary(0.036), step * 11, -0.15 + k * 0.1));
+      chord.comp.forEach((midi, k) => piano(pos(at(0) + 0.03 + k * 0.04 + jitter(4)), midi, vary(0.031) * phrase, step * pedal, -0.15 + k * 0.1));
       piano(pos(at(6) + jitter(5)), chord.comp[3], vary(0.026), step * 5, 0.1); piano(pos(at(9) + jitter(5)), chord.comp[2], vary(0.022), step * 4, 0.08);
       chord.comp.forEach((midi, k) => pad(pos(at(0) + k * 0.02), midi, 0.011, step * 12.5));
     } else { // the A parts: a flowing broken chord up and back down, in eighth notes (the hand moves like a real waltz accompaniment, not blocks)
-      [[2, 1, 0.036], [4, 2, 0.04], [6, 3, 0.046], [8, 2, 0.038], [10, 1, 0.032]].forEach(([i, k, g]) => piano(pos(at(i) + jitter(6)), chord.comp[k], vary(g) * boost, step * 4.5, -0.12 + k * 0.08));
+      [[2, 1, 0.036], [4, 2, 0.04], [6, 3, 0.046], [8, 2, 0.038], [10, 1, 0.032]].forEach(([i, k, g]) => piano(pos(at(i) + jitter(6)), chord.comp[k], vary(g) * boost * phrase * (i === 10 ? 0.79 : 1), step * Math.min(pedal - i, 5.8 + 0.35 * breath), -0.12 + k * 0.08));
       if (opening) chord.comp.forEach((midi, k) => pad(pos(at(0) + k * 0.02), midi, 0.012, step * 12.5)); // a soft pad under the opening bars
     }
     // brushes: a touch on every beat, lighter between (half strength on the very first bar so the start builds)
-    if (!last) { const f = barIndex === 0 ? 0.5 : 1; shaker(pos(at(0) + jitter(3)), 0.04 * f); shaker(pos(at(4) + jitter(3)), 0.03 * f); shaker(pos(at(8) + jitter(3)), 0.032 * f); for (const i of [2, 6, 10]) shaker(pos(at(i) + jitter(3)), 0.012 * f); }
+    if (!last) { const f = barIndex === 0 ? 0.4 : 0.84 * phrase; shaker(pos(at(0) + jitter(3)), 0.04 * f); shaker(pos(at(4) + jitter(3)), 0.03 * f); shaker(pos(at(8) + jitter(3)), 0.032 * f); for (const i of [2, 6, 10]) shaker(pos(at(i) + jitter(3)), 0.012 * f); }
     // the melody: phrase-shaped (higher notes a little louder, an answering bar settles at its end), a hair behind the left hand, notes overlapping a little like a held pedal
-    const gain = GAIN[section] * (opening ? 1.2 : 1), row = MELODY[section];
+    const gain = GAIN[section] * (opening ? 1.12 : 1), row = MELODY[section];
     if (GRACE[section]) piano(pos(at(0) - 0.05 + jitter(3)), GRACE[section], vary(0.05) * gain, 0.12, 0.2);
     row.forEach(([i, midi, length], k) => {
       const contour = 1 + clamp((midi - 72) * 0.012, -0.1, 0.14), settle = k === row.length - 1 && section % 2 === 1 && !last ? 0.92 : 1;
@@ -138,7 +144,13 @@ export function createSundayWaltz() {
         const air = ctx.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 7600;
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -18; compressor.knee.value = 8; compressor.ratio.value = 3.5; compressor.attack.value = 0.005; compressor.release.value = 0.18;
         bus = ctx.createGain(); bus.connect(air); air.connect(compressor); compressor.connect(master);
-        const room = ctx.createConvolver(), send = ctx.createGain(), wet = ctx.createGain(); reverbBuffer ??= reverb(); room.buffer = reverbBuffer; send.gain.value = 0.25; wet.gain.value = 0.85; bus.connect(send); send.connect(room); room.connect(wet); wet.connect(compressor);
+        const room = ctx.createConvolver(), send = ctx.createGain(), wet = ctx.createGain(); reverbBuffer ??= reverb(); room.buffer = reverbBuffer; send.gain.value = 0.22; wet.gain.value = 0.85;
+        const early = ctx.createDelay(0.2), floor = ctx.createBiquadFilter(), top = ctx.createBiquadFilter();
+        early.delayTime.value = 0.019;
+        floor.type = "highpass"; floor.frequency.value = 168; floor.Q.value = 0.61;
+        top.type = "lowpass"; top.frequency.value = 4000; top.Q.value = 0.6;
+        bus.connect(send); send.connect(early); early.connect(floor); floor.connect(room);
+        room.connect(top); top.connect(wet); wet.connect(compressor);
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId;
         realPiano.load(ctx).then(() => { if (!playing || run !== runId) return; nextTime = scheduleIntro(); scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         return true;

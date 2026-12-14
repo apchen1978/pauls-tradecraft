@@ -189,13 +189,13 @@ async function makePlayer(track) {
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   if (track.engine === "cafe") {
-    const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=auto");
+    const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=sessions1");
     const player = createRoomSound();
     const options = track.room01Day ? { vinyl: false, bpm: 100 } : track.room01NoVinyl ? { vinyl: false } : {};
     return { player, start: () => player.start(track.index, false, options), stop: () => player.stop(), state: () => player.state() };
   }
   if (track.engine === "bedroom") {
-    const { createRoomRecord } = await import("/prototype/roomverse-3d/bedroom/sound.js?v=auto");
+    const { createRoomRecord } = await import("/prototype/roomverse-3d/bedroom/sound.js?v=sessions1");
     const player = createRoomRecord();
     if (track.id === "brooklyn-windowsill") player.setLead?.(brooklynLead); // the voice chosen on the card
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
@@ -211,7 +211,7 @@ async function makePlayer(track) {
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   if (track.engine === "waltz") {
-    const { createSundayWaltz } = await import("/music-lounge/sunday-waltz.js?v=1");
+    const { createSundayWaltz } = await import("/music-lounge/sunday-waltz.js?v=2");
     const player = createSundayWaltz();
     return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
   }
