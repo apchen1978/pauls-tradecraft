@@ -369,3 +369,16 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
 #pt-before-sailing .pt-rv-compare small{font-size:12px;color:var(--pt-gray)}
 @media (max-width:520px){#pt-before-sailing .pt-rv-body{padding-left:16px}#pt-before-sailing .pt-rv-compare{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#pt-before-sailing .pt-rv-body{animation:none}#pt-before-sailing .pt-rv-chev{transition:none}}
+
+/* ---------- first screen: the call comes first, the numbers wait below the choices ---------- */
+#pt-before-sailing .pt-room[data-step="0"]{display:flex;flex-direction:column}
+#pt-before-sailing .pt-room[data-step="0"]>*{order:7}
+#pt-before-sailing .pt-room[data-step="0"]>#progress{order:0}
+#pt-before-sailing .pt-room[data-step="0"]>#scene{order:1}
+#pt-before-sailing .pt-room[data-step="0"]>#turn{order:2;margin-top:2px}
+#pt-before-sailing .pt-room[data-step="0"]>#ledger{order:3;margin-top:14px;border-top:1px solid var(--pt-line)}
+#pt-before-sailing .pt-room[data-step="0"]>#dossier{order:4}
+#pt-before-sailing .pt-room[data-step="0"]>#tools{order:5}
+#pt-before-sailing .pt-room[data-step="0"]>#ending{order:6}
+#pt-before-sailing .pt-room[data-step="0"]>.pt-foot{order:8}
+#pt-before-sailing .pt-room[data-step="0"] #ledger .pt-val{font-size:clamp(20px,3.6cqw,26px)}
