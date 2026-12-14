@@ -17,7 +17,7 @@ async function loadRoom(page, width) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
   await page.goto(`${PAGE}?lang=zh`);
   await page.waitForFunction(() => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0);
-  await page.waitForFunction(() => window.__room03.info().furniture.table === "glb");
+  await page.waitForFunction(() => window.__room03.info().furniture.table === "glb" && window.__room03.robotInfo().ready);
 }
 
 test("tableware mood flag is complete and only dinner and Thanksgiving attach it", async ({ page }) => {
@@ -59,8 +59,18 @@ test("tableware mood flag is complete and only dinner and Thanksgiving attach it
         expect(info.tableware.extras.juice.gapMm, `${mood} carafe rests on the table`).toBe(0);
         // Thanksgiving also shows its own table layer (bottle, extra glasses, cranberries, candlesticks): tracked in roomverse-kitchen-thanksgiving-decor.spec.js.
         const decor = mood === "thanksgiving" ? info.thanksgivingDecor : { vertices: 0, meshes: 0 };
-        expect(info.vertices - baselineVertices).toBe(info.tableware.vertices + decor.vertices);
-        expect(info.meshes - baselineMeshes).toBe(info.tableware.meshes + decor.meshes);
+        // The ledger is a budget. Count attached geometry against this loaded room.
+        expect(base.vertices).toBeLessThanOrEqual(baselineVertices);
+        expect(base.meshes).toBeLessThanOrEqual(baselineMeshes + LEDGER.headroom.meshes);
+        for (const candle of (decor.items || []).filter(item => item.name.startsWith("candlestick-"))) {
+          for (const { napkinBounds: { min, max } } of info.tableware.settings) {
+            const dx = Math.max(0, min[0] - candle.x, candle.x - max[0]);
+            const dz = Math.max(0, min[2] - candle.z, candle.z - max[2]);
+            expect(Math.hypot(dx, dz) - candle.radius, "holder clears the folded linen").toBeGreaterThan(0.01);
+          }
+        }
+        expect(info.vertices - base.vertices).toBe(info.tableware.vertices + decor.vertices);
+        expect(info.meshes - base.meshes).toBe(info.tableware.meshes + decor.meshes);
         expect(info.drawCallsLastFrame - baselineCalls).toBeLessThanOrEqual(8 + decor.meshes); // Old +8; Thanksgiving's layer adds up to 3 more meshes.
         // Old: ceramic, glass, liquid, metal (4). Then plus one linen mesh (5). Now plus one glossy food mesh (6); everything else is merged into those.
         expect(info.tableware.meshes).toBeLessThanOrEqual(7);
