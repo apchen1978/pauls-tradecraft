@@ -144,9 +144,16 @@ function render() {
   document.querySelectorAll("[data-language-link]").forEach((a) => a.setAttribute("aria-current", a.dataset.languageLink === lang ? "page" : "false"));
 
   const hero = h("header", "orchestrator-hero");
+  const heroCopy = h("div", "orchestrator-hero-copy");
   const title = h("h1", null, "AI Orchestrator"); title.append(h("span", null, c.subtitle));
   const badges = h("ul", "orchestrator-badges"); c.badges.forEach((item) => badges.append(h("li", null, item)));
-  hero.append(h("p", "orchestrator-kicker", c.kicker), title, h("p", "orchestrator-dek", c.dek), badges);
+  heroCopy.append(h("p", "orchestrator-kicker", c.kicker), title, h("p", "orchestrator-dek", c.dek), badges);
+  const heroArt = h("img", "orchestrator-hero-art");
+  heroArt.src = "/ai-lab/ai-orchestrator/hero-800.webp";
+  heroArt.srcset = "/ai-lab/ai-orchestrator/hero-800.webp 800w, /ai-lab/ai-orchestrator/hero.webp 1400w";
+  heroArt.sizes = "(max-width:760px) 92vw, 340px";
+  heroArt.width = 800; heroArt.height = 450; heroArt.alt = ""; heroArt.decoding = "async";
+  hero.append(heroCopy, heroArt);
 
   const decisions = section(c.decisions.title); decisions.id = "decisions";
   decisions.append(h("p", null, c.decisions.intro));
