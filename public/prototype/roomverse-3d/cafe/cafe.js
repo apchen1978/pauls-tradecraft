@@ -4063,8 +4063,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       cat.position.set(CAT_NOOK.x, CAT_BOTTOM, CAT_NOOK.z); cat.rotation.y = CAT_YAW; cat.scale.setScalar(NS); scene.add(cat); catRef.group = cat; cat.traverse((o) => { if (o.isMesh && !cat.userData.sunMaterial) cat.userData.sunMaterial = o.material; }); catRef.warmCat?.(); catRef.cushionTop = CUSHION_TOP; catRef.scale = NS; dirtyShadows(); render();
     }).catch((error) => console.warn("the cat did not load", error)));
 
-    // Quiet Room 04 companion: reuse the Room 01 parts after the room has painted.
-    const loungeRobotSpot = { x: 2.53, y: 0.012, z: 2.69, yaw: -1.35 };
+    // The quiet companion stands outside the rug, at the Lounge's open edge, clear of the entry path.
+    const loungeRobotSpot = { x: 1.20, y: 0.012, z: 1.68, yaw: -0.90 };
     addContactShadow(loungeRobotSpot.x, loungeRobotSpot.z, 0.33, 0.28, loungeRobotSpot.y + 0.001);
     afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
       .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
