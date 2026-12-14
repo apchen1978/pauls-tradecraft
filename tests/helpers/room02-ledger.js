@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 83106, meshes: 341 }),
+  scene: Object.freeze({ vertices: 86268, meshes: 341 }),
   // The bedside pocket set (glasses case, matchbox, cable, charge puck, two vitamin bottles) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 1079, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 82027, meshes: 339 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 85189, meshes: 339 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 165, phone: 162 }),
   // Draw calls after switching to each mood.
@@ -41,6 +41,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "the little robot, finer (the same parts as Room 01, shared in robot-detail.js): a curved face screen with a graphite bezel and a lit edge, ear modules, an antenna, a clean dusk-blue belt band and a glossy coat; three new meshes on the robot (details, lit parts, belt) = +3 meshes and +3,469 vertices measured with the same flow against 84,446 and 339; the opening draw calls do not change (the robot stands outside the default view)", vertices: 87915, meshes: 342, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "Room 02 sofa: lofted upholstery and integral welts save 8,780 vertices versus the post-pillow room (88,075 vertices, 341 meshes). No extra meshes or draw calls.", vertices: 79295, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "Brooklyn Windowsill: turned lamp, curved monitor, keycaps and mouse (+3,811 vertices). Existing draw calls and headroom unchanged.", vertices: 83106, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
+    { date: "2026-12-15", change: "EP02 finishes: swept chair replaces the oak GLB and seat marker, merged EVA shadows, stitched linen and one cup wisp (+3,162 vertices, no net new meshes or opening draws).", vertices: 86268, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
   ]),
 });
 

@@ -4,6 +4,7 @@
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
+import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=5";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
@@ -1004,7 +1005,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(WINDOW.w, WINDOW.h), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .06, depthWrite: false }));
   glass.name = "window-glass"; glass.position.set(WINDOW.x, WINDOW.sill + WINDOW.h / 2, -HD + .01); root.add(glass);
   const clearGlass = glass.material, rainTime = { value: -1 };
-  const staticGlass = compact || matchMedia("(pointer: coarse)").matches;
+  const staticEffects = compact || matchMedia("(pointer: coarse)").matches;
   let wetGlass;
   // Codex's painted frame (a slim white double casement with a handle and hinges; the glass area is fully transparent). It replaces the
   // five plain boxes once it has loaded, and a little overlap onto the wall hides the seam.
@@ -1176,7 +1177,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     pillowMat.needsUpdate = pillowMatB.needsUpdate = pillowMatC.needsUpdate = true;
   };
   setPillows(chosen.bedding);
-  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMat.map = pillowMatB.map = pillowMatC.map = t; setPillows(chosen.bedding); } });
+  art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => { pillowMatB.map = pillowMatC.map = t; setPillows(chosen.bedding); } });
   const bed = new THREE.Group(); bed.name = "bed"; root.add(bed);
   const part = (geo, mat, name, x, y, z) => {
     const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; bed.add(m); return m;
@@ -1274,7 +1275,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const pillow = part(g, material, name, BED.x + x, BED.top + base + loft, north + z);
     pillow.rotation.y = yaw;
     const path = new THREE.CatmullRomCurve3(seam, true, "centripetal");
-    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, 80, .003, 5, true), new THREE.MeshStandardMaterial({ color: thread, roughness: 1 }));
+    const bedside = seed === 0;
+    const piping = bedside ? linenFinish(material, compact, canvasTex) : new THREE.MeshStandardMaterial({ color: thread, roughness: 1 });
+    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, bedside ? 136 : 80, bedside ? .00365 : .003, 5, true), piping);
     cord.name = "pillow-piping"; cord.castShadow = true; pillow.add(cord);
   };
   bedCovers.forEach(makeBedPillow);
@@ -1761,22 +1764,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     p(new THREE.CylinderGeometry(.035, .032, .09, 14), ceramicWhite, "pen-pot", -.5, .797, -.2);
     for (let i = 0; i < 4; i++) p(new THREE.CylinderGeometry(.004, .004, .07, 5), i % 2 ? accentMat : blackMat, "pen", -.5 + (i - 1.5) * .01, .86, -.2).rotation.z = (i - 1.5) * .12;
   });
-  // A quiet desk chair (Paul: the mesh task chair was loud and its five-star base odd): light oak like the desk, four tapered legs, an oat seat and a low back pad.
+  // The seat and back share one mesh. Walnut and brass share the other.
   const chair = new THREE.Group(); chair.name = "chair"; chair.position.set(-.93, 0, -1.75); chair.rotation.y = -Math.PI / 2 + .1; root.add(chair);
-  const cpart = hold(chair), oatFabric = new THREE.MeshStandardMaterial({ map: weaveTexture("#dcd2bf", "#c5b99f"), roughness: 1 });
-  cpart(softBox(.46, .05, .44, .05), oatFabric, "chair-seat", 0, .455, 0); // top at 48 cm
-  cpart(rb(.42, .03, .4), deskMat, "chair-seat-frame", 0, .415, 0);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cpart(new THREE.CylinderGeometry(.024, .014, .4, 12), deskMat, "chair-leg", sx * .185, .2, sz * .17);
-  for (const sx of [-1, 1]) cpart(rb(.03, .46, .03), deskMat, "chair-back-post", sx * .19, .66, -.21).rotation.x = -.1;
-  cpart(rb(.4, .025, .035), deskMat, "chair-back-rail", 0, .875, -.245).rotation.x = -.1;
-  cpart(rb(.36, .24, .04), oatFabric, "chair-back-pad", 0, .73, -.232).rotation.x = -.1;
-  // Codex's oak desk chair (batch 14) replaces this stand-in once loaded; a tiny invisible marker keeps the 48 cm seat height readable for the checks
-  loadGlb(new URL("./models/oak-desk-chair-v1.glb", import.meta.url).href, { anchor: "none" }).then((g) => {
-    chair.children.slice().forEach((c) => chair.remove(c));
-    g.traverse((o) => { if (!o.isMesh) return; const wood = o.material.name === "wood"; o.material.color.set(wood ? "#c19a68" : "#d8ccb6"); o.material.roughness = wood ? .6 : .95; }); // the file's pale colours washed out to white here: the desk's oak and an oat cloth
-    const marker = new THREE.Mesh(new THREE.BoxGeometry(.01, .002, .01), new THREE.MeshBasicMaterial({ visible: false })); marker.name = "chair-seat"; marker.position.set(0, .479, 0);
-    chair.add(g, marker); redraw();
-  }).catch(() => {});
+  const deskChair = buildDeskChair(chair, compact);
 
   // Lived-in (Paul 2026-10-23: a casual young person really lives here): Codex's sneakers (batch 15) kicked off just inside the door on a small mat, and a
   // campus backpack on the floor beside the desk chair. The files' pale colours wash out here, so the parts are re-coloured in sRGB by material name.
@@ -1804,15 +1794,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
 
   // A pair of flip-flops under the desk, in front of the chair (Paul: it should look like a young person has just slipped them off; Taiwanese blue-and-white
   // thongs, and a casual pair like this is just as American at home). Made here: a foam sole 27 x 10 cm with a rounded edge and a thong of two straps.
-  { const sole = new THREE.Shape(); sole.moveTo(0, -.135); sole.bezierCurveTo(.05, -.135, .052, -.07, .05, -.02); sole.bezierCurveTo(.052, .05, .06, .12, 0, .135); sole.bezierCurveTo(-.06, .12, -.052, .05, -.05, -.02); sole.bezierCurveTo(-.052, -.07, -.05, -.135, 0, -.135);
+  const pair = new THREE.Group(), sole = new THREE.Shape();
+  { sole.moveTo(0, -.135); sole.bezierCurveTo(.05, -.135, .052, -.07, .05, -.02); sole.bezierCurveTo(.052, .05, .06, .12, 0, .135); sole.bezierCurveTo(-.06, .12, -.052, .05, -.05, -.02); sole.bezierCurveTo(-.052, -.07, -.05, -.135, 0, -.135);
     const soleGeo = new THREE.ExtrudeGeometry(sole, { depth: .016, bevelEnabled: true, bevelSize: .004, bevelThickness: .003, bevelSegments: 2, curveSegments: 10 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: "#f1ece3", roughness: .8 }), strapMat = new THREE.MeshStandardMaterial({ color: "#3d5a96", roughness: .7 });
+    const { rubber: soleMat, blue: strapMat } = evaMaterials(soleGeo, compact, canvasTex);
     const strap = (mx) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[mx * .046, .02, -.015], [mx * .04, .043, .01], [mx * .018, .05, .05], [0, .034, .085]].map((q) => new THREE.Vector3(...q))), 14, .0075, 6);
     const makeFlip = () => { const g = new THREE.Group();
       const sl = new THREE.Mesh(soleGeo, soleMat); sl.rotation.x = Math.PI / 2; sl.position.y = .019; sl.castShadow = sl.receiveShadow = true; g.add(sl); // the shape's +y (toe) becomes +z, the thickness points down
       for (const mx of [-1, 1]) { const st = new THREE.Mesh(strap(mx), strapMat); st.scale.y = .7; st.castShadow = true; g.add(st); }
       const post = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .02, 8), strapMat); post.position.set(0, .028, .085); g.add(post); return g; };
-    const pair = new THREE.Group(); pair.name = "flip-flops"; pair.position.set(-1.42, 0, -1.75); root.add(pair); // under the desk's front edge, toes towards the wall
+    pair.name = "flip-flops"; pair.position.set(-1.42, 0, -1.75); root.add(pair); // under the desk's front edge, toes towards the wall
     const l = makeFlip(); l.position.set(0, 0, -.13); l.rotation.y = -Math.PI / 2 + .12; pair.add(l);
     const r = makeFlip(); r.scale.x = -1; r.position.set(.03, 0, .12); r.rotation.y = -Math.PI / 2 - .35; pair.add(r); } // the right one has been kicked a little crooked
 
@@ -2093,7 +2084,14 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // The coffee table is gone (Paul: the middle of the room should breathe). The game pad lies on the TV unit and Codex's mug stands on the bedside table.
   const padG = new THREE.Group(); padG.name = "game-pad-group"; root.add(padG); // moved onto the TV unit below
   const cp = hold(padG);
-  loadGlb(new URL("./models/mug-v1.glb", import.meta.url).href, { height: .095, roughness: .4 }).then((g) => { g.name = "bedside-mug"; g.position.set(tx + .09, .5, tz + .1); g.rotation.y = -.7; root.add(g); redraw(); }).catch(() => {});
+  const steamPhase = { value: 0 };
+  let mugSteam = null;
+  loadGlb(new URL("./models/mug-v1.glb", import.meta.url).href, { height: .095, roughness: .4 }).then((g) => {
+    g.name = "bedside-mug"; g.position.set(tx + .09, .5, tz + .1); g.rotation.y = -.7; root.add(g);
+    mugSteam = bedsideWisp(g, steamPhase);
+    if (mugSteam) root.add(mugSteam);
+    redraw();
+  }).catch(() => {});
   const tv = new THREE.Group(); tv.name = "tv-unit"; tv.position.set(-HW + .2, 0, .95); tv.rotation.y = Math.PI / 2; root.add(tv); // front looks east
   const tp = hold(tv);
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tp(box(.04, .15, .04), oak, "tv-console-leg", dx * .56, .075, dz * .15);
@@ -2333,7 +2331,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       deck.spin -= RPM33 * dt; record.rotation.y = .35 + deck.spin;
       grooveLight.rotation = record.rotation.y;
       if (feltMesh) feltMesh.rotation.y = deck.spin;
-      if (!staticGlass && glass.material === wetGlass) rainTime.value = Math.max(0, rainTime.value) + dt;
+      // One 18-second cycle on the existing music clock. Never wake an idle room.
+      if (!staticEffects && mugSteam && !document.hidden) steamPhase.value = (steamPhase.value + dt / 18) % 1;
+      if (!staticEffects && glass.material === wetGlass) rainTime.value = Math.max(0, rainTime.value) + dt;
     } else rainTime.value = -1;
     render();
     if (deck.playing || k < 1) deck.loop = requestAnimationFrame(deckFrame);
@@ -2696,7 +2696,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const win = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), new THREE.MeshBasicMaterial({ color: "#ffffff" })); win.position.set(0, 0, -3.9); e.add(win);
     const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .04).texture; pm.dispose(); }
   const envLevel = { focus: .26, weekend: .2, golden: .2, night: .08, sunday: .22, series: .12 };
-  const applyEnv = (name) => root.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) m.envMapIntensity = o.name.startsWith("window-") || /^(wall|floor|ceiling)/.test(o.name) ? .08 * (envLevel[name] / .26) : envLevel[name]; });
+  const applyEnv = (name) => root.traverse((o) => {
+    if (!o.isMesh) return;
+    // Keep the walnut and sage readable in the desk shadow, as in the night film.
+    const shell = o.name.startsWith("window-") || /^(wall|floor|ceiling)/.test(o.name);
+    const level = o.parent === chair && name === "night" ? 1 : envLevel[name];
+    for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) m.envMapIntensity = shell ? .08 * (level / .26) : level;
+  });
 
   // Contact shadows: a soft dark footprint under each piece, where a real room is darkest (the renderer's shadows cannot reach there).
   const footprintTex = canvasTex(128, 128, (ctx, w, h) => {
@@ -2728,6 +2734,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   addFootprint("diamond-seat", .33, .57, 1.302, .441, .58, .79);
   addFootprint("lumbar-seat", .33, .70, 1.302, .441, 1.18, .79);
   {
+    pair.updateMatrix();
+    pair.children.forEach((shoe, i) => {
+      footprintParts.push(soleShadow(shoe, sole, footprintColor));
+      footprintNames.push(i === 0 ? "left-flip-flop" : "right-flip-flop");
+    });
     const merged = mergeGeometries(footprintParts, false);
     footprintParts.forEach((g) => g.dispose());
     const m = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ color: "#ffffff", vertexColors: true, alphaMap: footprintTex, transparent: true, depthWrite: false, toneMapped: false }));
@@ -2922,7 +2933,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     switchOverrides.bed = null; switchOverrides.desk = null; // a mood preset restores its own switch defaults
     if (!(await setTime(m.time))) return false;
     const rainy = name === "night";
-    glass.material = rainy ? (wetGlass ??= rainyGlass(staticGlass, rainTime)) : clearGlass;
+    glass.material = rainy ? (wetGlass ??= rainyGlass(staticEffects, rainTime)) : clearGlass;
     glass.renderOrder = rainy ? 3 : 0; sash.renderOrder = rainy ? 4 : 0;
     if (!rainy) rainTime.value = -1;
     applyWallTint();
@@ -3038,7 +3049,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     camera.fov = camera.aspect < .8 ? 82 : 60;
     camera.updateProjectionMatrix();
   }
-  const render = () => { renderer.render(scene, camera); positionRobotBubble(); positionVinylRing(); }; renderSoon = render;
+  const render = () => {
+    if (mugSteam) mugSteam.rotation.y = Math.atan2(camera.position.x - mugSteam.position.x, camera.position.z - mugSteam.position.z);
+    renderer.render(scene, camera); positionRobotBubble(); positionVinylRing();
+  };
+  renderSoon = render;
   new ResizeObserver(() => { resize(); render(); }).observe(stage);
   resize(); render(); ready = true;
   setMood("focus");
@@ -3091,7 +3106,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       zones: ["zone-sleep-rug", "zone-lounge-rug"].map((n) => root.getObjectByName(n)?.name),
       bed: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("bed")), m = new THREE.Box3().setFromObject(root.getObjectByName("bed-mattress")); return { min: b.min.toArray(), max: b.max.toArray(), mattressTop: m.max.y - .0 }; })(),
       work: Object.fromEntries(["desk", "chair"].map((n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return [n, { min: b.min.toArray(), max: b.max.toArray() }]; })),
-      desk: { top: new THREE.Box3().setFromObject(root.getObjectByName("desk-top")).max.y, seat: new THREE.Box3().setFromObject(root.getObjectByName("chair-seat")).max.y,
+      desk: { top: new THREE.Box3().setFromObject(root.getObjectByName("desk-top")).max.y, seat: deskChair.seatHeight,
         takeawayCoffee: (() => { const group = root.getObjectByName("takeaway-coffee"), cup = new THREE.Box3().setFromObject(group), keyboard = new THREE.Box3().setFromObject(root.getObjectByName("keyboard")), mouse = new THREE.Box3().setFromObject(root.getObjectByName("mouse")); const separated = (a, b) => a.max.x <= b.min.x || b.max.x <= a.min.x || a.max.z <= b.min.z || b.max.z <= a.min.z; return { visible: group.visible, meshes: group.children.filter((o) => o.isMesh).length, min: cup.min.toArray(), max: cup.max.toArray(), baseY: cup.min.y, height: cup.max.y - cup.min.y, clearsKeyboard: separated(cup, keyboard), clearsMouse: separated(cup, mouse) }; })(),
         monitor: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("monitor-panel")); return { min: b.min.toArray(), max: b.max.toArray() }; })() },
       lounge: Object.fromEntries(["sofa", "tv-unit", "bookshelf"].map((n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return [n, { min: b.min.toArray(), max: b.max.toArray() }]; })),
@@ -3178,6 +3193,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (now - vinylReadyAt > 6000 && now - vinylHintAt > 32000 && storyKey === null && !vinylRing.hidden) { vinylHintAt = now; showPropStory("hint-vinyl"); }
   }, 1200);
   return {
+    finishFit() {
+      const floor = root.getObjectByName("floor");
+      return { chair: deskChair.measure(floor), soles: fitSoles(pair, floor),
+        pipingRadiusMm: root.getObjectByName("bed-pillow").getObjectByName("pillow-piping").geometry.parameters.radius * 1000,
+        steam: !!mugSteam, phase: steamPhase.value };
+    },
     deskFit() {
       desk.updateWorldMatrix(true, true);
       const bounds = (o) => new THREE.Box3().setFromObject(o, true);

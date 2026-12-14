@@ -211,6 +211,25 @@ test("the work zone: desk at 75 cm, ultrawide monitor above it, chair seat at 48
   expect(vertices).toBeLessThanOrEqual(CAPS.vertices);
 });
 
+test("the walnut chair and EVA soles meet their supports and the bedside pillow keeps its cord", async ({ page }) => {
+  await enter(page);
+  const fit = await page.evaluate(() => window.__bedroom.finishFit());
+  expect(fit.chair.seatMm).toBeCloseTo(480, 1);
+  expect(fit.chair.seatEmbedMm).toBeCloseTo(2, 1);
+  expect(fit.chair.legs).toHaveLength(4);
+  for (const leg of fit.chair.legs) {
+    for (const gap of leg.soleMm) expect(Math.abs(gap)).toBeLessThan(.1);
+    for (const depth of leg.embedMm) expect(depth).toBeCloseTo(15, 1);
+  }
+  expect(fit.soles).toHaveLength(2);
+  for (const sole of fit.soles) {
+    expect(sole.samples).toBeGreaterThan(30);
+    expect(sole.minMm).toBeGreaterThanOrEqual(-.1);
+    expect(sole.maxMm).toBeLessThanOrEqual(.1);
+  }
+  expect(fit.pipingRadiusMm).toBeCloseTo(3.65, 2);
+});
+
 test("the keyboard and mouse sit on the mat and clear every desktop set", async ({ page }) => {
   await enter(page);
   for (const set of ["minimal", "coffee", "gamer", "creative"]) {
@@ -1141,7 +1160,7 @@ test("the vinyl corner keeps all 32 records in one draw call and its deck glows 
   expect(Math.abs(day.turntable.onConsoleTopMm), "the deck sits on the 50 cm console top").toBeLessThanOrEqual(1);
   expect(day.contact, "a soft footprint grounds the deck on the console").toBe(true);
   expect(day.footprints.slice().sort(), "the original contacts and both cushions share one mesh").toEqual([
-    "bed", "desk", "chair", "vinyl-corner", "sofa", "tv-unit", "bookshelf", "floor-plant", "turntable", "diamond-seat", "lumbar-seat",
+    "bed", "desk", "chair", "vinyl-corner", "sofa", "tv-unit", "bookshelf", "floor-plant", "turntable", "diamond-seat", "lumbar-seat", "left-flip-flop", "right-flip-flop",
   ].sort());
   await page.evaluate(() => window.__bedroom.setMood("night"));
   await page.waitForFunction(() => window.__bedroom.info().mood === "night");
