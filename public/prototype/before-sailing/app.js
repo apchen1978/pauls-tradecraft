@@ -261,11 +261,15 @@ function comparison(){
     ${info(t('裝船日起算','Shipment'),aa,a,'pt-solid')}
     ${info(t('簽收日起算','Site receipt'),bb,b,'pt-dash')}</div>
     <svg class="pt-cashchart" role="img" aria-label="${t('兩種起算日的墊款變化。線越低，墊款越多。','Funding under both clauses. Lower lines mean more cash tied up.')}" viewBox="0 0 320 103">
-     <rect x="8" y="${y(-limit)}" width="304" height="${99-y(-limit)}" fill="currentColor" opacity=".09"/>
-     <path d="M8 6 H312 M8 ${y(-limit)} H312" stroke="currentColor" opacity=".4" stroke-width="1"/>
+     <rect class="pt-chart-danger" x="8" y="${y(-limit)}" width="304" height="${99-y(-limit)}"/>
+     <path d="M8 6 H312" stroke="currentColor" opacity=".28" stroke-width="1"/>
+     <path class="pt-chart-limit" d="M8 ${y(-limit)} H312"/>
+     <text class="pt-chart-tag" x="310" y="${(y(-limit)-3).toFixed(1)}" text-anchor="end">$15k</text>
      <path class="pt-bl-line" d="${trace(a)}"/><path class="pt-po-line" d="${trace(b)}"/>
-     <path d="M${x(s.day)} 2 V100" stroke="currentColor" stroke-width="1" opacity=".65"/>
+     <path d="M${x(s.day)} 2 V100" stroke="currentColor" stroke-width="1" opacity=".6"/>
+     <circle cx="${x(s.day)}" cy="${y(-aa)}" r="6.5" fill="#80e8d0" opacity=".24"/>
      <circle cx="${x(s.day)}" cy="${y(-aa)}" r="3.6" fill="#80e8d0"/>
+     <rect x="${x(s.day)-5.5}" y="${y(-bb)-5.5}" width="11" height="11" rx="2" fill="#ffb471" opacity=".22"/>
      <rect x="${x(s.day)-3}" y="${y(-bb)-3}" width="6" height="6" fill="#ffb471"/>
     </svg>
     <div class="pt-rail"><span>${dayText(0)}</span><span>${t('陰影區超過 $15,000','Shaded > $15,000')}</span><span>${dayText(end)}</span></div>
@@ -277,7 +281,12 @@ function comparison(){
   }
   const status=$('#funding-status');
   const funding=fundingStatus(a,b);
-  if(status && status.textContent!==funding) status.textContent=funding;
+  if(status){
+    if(status.textContent!==funding) status.textContent=funding;
+    const bothOver=a.peak>limit && b.peak>limit;
+    status.classList.toggle('is-breach',bothOver);
+    status.classList.toggle('is-safe',!bothOver);
+  }
   const playBtn=$('[data-do="play"]');
   if(playBtn){
     playBtn.textContent=playTimer?t('⏸ 暫停回放','⏸ Pause'):t('▶ 播放現金流','▶ Play timeline');

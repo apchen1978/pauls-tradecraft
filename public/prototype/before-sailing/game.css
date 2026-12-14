@@ -264,3 +264,19 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
  #pt-before-sailing .pt-matrix-box{padding:0 10px}
  #pt-before-sailing .pt-matrix-table{font-size:11.5px}
 }
+
+/* Visual finish: twilight card elevation, chart cliff line, and dynamic funding status callout */
+#pt-before-sailing .pt-board{box-shadow:inset 0 0 0 1px var(--pt-line),0 22px 54px rgba(4,15,24,.42)}
+#pt-before-sailing :is(.pt-choice,.pt-action,.pt-chip,.pt-dye-option,.pt-copy-btn,.pt-play-btn){transition:border-color .16s ease,background-color .16s ease,color .16s ease,transform .12s ease}
+#pt-before-sailing :is(.pt-choice,.pt-action,.pt-chip,.pt-dye-option,.pt-copy-btn,.pt-play-btn):active{transform:translateY(1px)}
+#pt-before-sailing .pt-chip.is-active{background:#ffc18238;border-color:#ffd09b;color:#fffaf0;font-weight:600}
+#pt-before-sailing .pt-chart-danger{fill:#ff9e74;opacity:.11}
+#pt-before-sailing .pt-chart-limit{stroke:#ff9e74;stroke-width:1.1;stroke-dasharray:3 3;opacity:.72;fill:none}
+#pt-before-sailing .pt-chart-tag{fill:#ffc8a6;font:600 8.5px/1 var(--pt-number);letter-spacing:.03em;opacity:.88}
+#pt-before-sailing #funding-status{padding:9px 12px;border-radius:8px;margin:10px 0 8px;line-height:1.5;border-left:3px solid transparent;transition:background-color .18s ease,border-color .18s ease}
+#pt-before-sailing #funding-status.is-safe{background:rgba(128,232,208,.10);border-left-color:#80e8d0;color:#e3fbf4}
+#pt-before-sailing #funding-status.is-breach{background:rgba(255,134,81,.16);border-left-color:#ff9e74;color:#ffe9dc;font-weight:600}
+@media(prefers-reduced-motion:reduce){
+ #pt-before-sailing :is(.pt-choice,.pt-action,.pt-chip,.pt-dye-option,.pt-copy-btn,.pt-play-btn,#funding-status){transition:none}
+ #pt-before-sailing :is(.pt-choice,.pt-action,.pt-chip,.pt-dye-option,.pt-copy-btn,.pt-play-btn):active{transform:none}
+}
