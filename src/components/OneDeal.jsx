@@ -10,7 +10,7 @@ const copy = {
   zh: {
     eyebrow: "精選作品",
     title: "一筆訂單，四個決定",
-    intro: "能不能承諾，看工作台；讓價後還賺多少，看利潤導航；收款前要墊多少，看下方《離港之前》。",
+    intro: "能不能承諾，看工作台；讓價後還賺多少，看利潤導航；收款前要墊多少，看《離港之前》。",
     note: "接單與利潤共用同一筆 14.4 萬美元示範訂單，買家與工廠各用獨立範例。示範中的「米」指一米成品寬度，為成品供貨，不含現場安裝；商品成本為示意假設，不代表任何供應商報價。",
     open: "開啟示範",
     more: "看細節",
@@ -50,7 +50,7 @@ const copy = {
   en: {
     eyebrow: "Selected works",
     title: "Four decisions behind an order",
-    intro: "Yes or no: decision desk. Discount: profit navigator. Cash before payment arrives: Before Sailing, below.",
+    intro: "Yes or no: decision desk. Discount: profit navigator. Cash before payment arrives: Before Sailing.",
     note: "Order and margin share one USD 144,000 example; buyers and factories use separate samples. In the demos, 'metre' means one metre of finished width, supplied as finished goods and excluding on-site installation; the goods cost is an illustrative assumption, not a supplier quote.",
     open: "Open the demo",
     more: "Details",

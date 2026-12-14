@@ -211,3 +211,18 @@ test("supplier scorecard: public copy stays within site rules",async({page})=>{
   expect(text).not.toMatch(/\b(?:Apple|Microsoft|Google|OpenAI|Samsung|Nvidia|TSMC|Intel|Sony)\b|蘋果|微軟|谷歌|三星|台積電/i);
   expect(text).toMatch(/decision-maker/i);
 });
+
+test("supplier scorecard: switching to the price-sensitive scenario updates the label, the recommendation and the hint together", async ({ page }) => {
+  for (const lang of ["zh", "en"]) {
+    await page.goto("/prototype/supplier-scorecard/?lang=" + lang);
+    await expect(page.locator(".answer-hint")).toContainText(lang === "zh" ? "這裡是預設情境" : "this is the default scenario");
+    await page.locator("#profile-controls button").nth(2).click();
+    await expect(page.locator("[data-copy=defaultScenario]")).toContainText(lang === "zh" ? "價格敏感型" : "Price-sensitive");
+    await expect(page.locator("#hero-primary")).toContainText(lang === "zh" ? "尚未定案" : "Undecided");
+    await expect(page.locator("#hero-primary")).toContainText(lang === "zh" ? "待補證據" : "Evidence pending");
+    await expect(page.locator(".answer-hint")).toContainText(lang === "zh" ? "同一個情境" : "the same one as the contrast");
+    await expect(page.locator(".answer-hint")).not.toContainText(lang === "zh" ? "預設情境" : "default scenario");
+    await page.locator("#profile-controls button").nth(1).click();
+    await expect(page.locator(".answer-hint")).toContainText(lang === "zh" ? "你選的情境" : "scenario you picked");
+  }
+});
