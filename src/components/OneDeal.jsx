@@ -76,11 +76,11 @@ const copy = {
 function DealStep({ step, work, index, c, lang }) {
   const title = work[lang].title;
   return (
-    <li className="flex flex-col border-t border-white/20 py-4 md:py-5">
+    <li className="flex flex-col border-t border-white/20 py-2.5 md:py-5">
       <h3 className="flex items-baseline gap-3 text-base font-semibold text-gold">
         <span className="font-mono text-xs text-moss">0{index + 1}</span>{title}
       </h3>
-      <p className="mt-2 text-base leading-relaxed text-bone">{step.result}</p>
+      <p className="mt-1 text-base leading-relaxed text-bone md:mt-2">{step.result}</p>
       <div className="relative mt-auto pt-2">
         <details className="w-full text-sm text-ondark">
           <summary className="min-h-11 w-fit cursor-pointer py-3">{c.more}</summary>
@@ -120,12 +120,12 @@ export default function OneDeal() {
     <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line bg-gradient-to-b from-[#0B101B] to-[#07090E] text-ink">
       {/* The old "two-minute try" entry was folded into this storyline (task card P2-3); its anchor stays so old links land here. */}
       <span id="try-it" aria-hidden="true" className="absolute top-0 scroll-mt-24" />
-      <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:py-12">
         <p className="eyebrow text-cyan">{c.eyebrow}</p>
         <h2 id="one-deal-heading" className="headline-metallic mt-3 max-w-3xl text-[1.85rem] font-semibold leading-[1.18] tracking-[-0.03em] md:text-[2.5rem]">{c.title}</h2>
         <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-ondark md:text-lg">{c.intro}</p>
         <p className="mt-2 text-xs text-moss">{lang === "en" ? "Sample data · Outcomes unverified" : "示範資料 · 成效未驗證"}</p>
-        <ol className="mt-6 grid gap-x-7 md:grid-cols-2 xl:grid-cols-4">
+        <ol className="mt-4 grid gap-x-7 md:mt-6 md:grid-cols-2 xl:grid-cols-4">
           {featuredWorks.map((work, index) => (
             <DealStep key={work.id} work={work} step={c.steps[work.id]} index={index} c={c} lang={lang} />
           ))}
