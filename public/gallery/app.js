@@ -47,6 +47,17 @@ const exhibitions = {
     visit: { zh: "走進 Room 01", en: "Visit Room 01" },
     roomHref: `/prototype/roomverse-3d/?lang=${lang}&print=alishan-tea-mist`,
   },
+  "bay-area-cable-car": {
+    room: "03", piece: "room03-bay-cable-car", track: "bay-area-afternoon",
+    title: { zh: "灣區・纜車與坡道", en: "Bay Area, Cable Car on the Hill" },
+    note: {
+      zh: "一輛纜車沿坡道爬升，遠方的海灣還帶著薄霧。聽一段《灣區晴日》的鋼琴和沙鈴，再走進 Room 03，看陽光怎麼落在餐桌上。",
+      en: "A cable car climbs the hill while the bay lingers in a light haze. Listen to the piano and shaker in West Coast Sun, then visit Room 03 to see where the sunlight falls on the dining table.",
+    },
+    listen: { zh: "到 Music Lounge 聽《灣區晴日》 →", en: "Find West Coast Sun in Music Lounge →" },
+    visit: { zh: "走進 Room 03", en: "Visit Room 03" },
+    roomHref: `/prototype/roomverse-3d/kitchen/?lang=${lang}`,
+  },
   "brooklyn-blue-hour": {
     room: "02", piece: "room02-blue-hour", track: "brooklyn-windowsill",
     title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },

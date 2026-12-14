@@ -201,6 +201,9 @@ function renderCopy() {
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = ROOM_TITLE;
   $("title").textContent = copy.title;
+  $("roomPainting").href = `/gallery/?lang=${lang}#bay-area-cable-car`;
+  $("roomPainting").textContent = lang === "en" ? "View Cable Car on the Hill →" : "看〈灣區・纜車與坡道〉 →";
+  $("roomPainting").hidden = false;
   $("lead").textContent = copy.lead;
   $("note").textContent = copy.note;
   $("lang").textContent = copy.lang;
