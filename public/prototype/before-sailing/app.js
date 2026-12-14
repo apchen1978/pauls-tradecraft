@@ -252,8 +252,9 @@ function updateLedger(){
    ${t('資金需求最高點','Peak funding')} · ${dayText(cash.worst)} · ${money(cash.peak)}</div>`;
 }
 
-function verdict(){
-  const a=model(s),b=model(s,true);
+function verdictParts(){
+  const d=s.delay;
+  const a=model(s,false,d),b=model(s,true,d);
   const diff=money(b.peak-a.peak);
   const shortage=money(b.peak-limit);
   let title,why;
@@ -261,6 +262,15 @@ function verdict(){
     title=t('你決定先保留現金。','You held the order.');
     why=t(`如果照簽，資金缺口會超出額度 ${shortage}。`,`Signing would have put you ${shortage} over your funding limit. `)+
       (a.ok?t('改以裝船日為準，則兩道門檻都能守住。','Switching to the shipment date meets both targets.'):t('只改起算日仍無法同時達標。','Changing the date alone would not meet both targets.'));
+  }else if(d>0){
+    // Late payment: the headline follows the same model as the chart, ledger and status line.
+    const cap=money(limit);
+    if(a.peak>limit&&b.peak>limit) title=t(`晚收 ${d} 天：兩種條款都超出 ${cap} 的資金額度。`,`${d} days late: both clauses exceed the ${cap} funding limit.`);
+    else if(a.peak<=limit&&b.peak<=limit) title=t(`晚收 ${d} 天：兩種條款都在 ${cap} 的資金額度內。`,`${d} days late: both clauses stay within the ${cap} funding limit.`);
+    else title=a.peak<=limit
+      ?t(`晚收 ${d} 天：裝船日起算仍在 ${cap} 額度內，簽收日起算超額。`,`${d} days late: the on-board date clause stays within ${cap}; the receipt clause exceeds it.`)
+      :t(`晚收 ${d} 天：簽收日起算在 ${cap} 額度內，裝船日起算超額。`,`${d} days late: the receipt clause stays within ${cap}; the on-board date clause exceeds it.`);
+    why=t(`最高墊款：裝船日起算 ${money(a.peak)}，簽收日起算 ${money(b.peak)}。兩者差 ${diff}。`,`Peak funding: ${money(a.peak)} from the on-board date, ${money(b.peak)} from site receipt. The gap is ${diff}.`);
   }else if(signed()){
     title=t(`簽到了訂單，周轉金卻差 ${shortage}。`,`Order secured. Funding falls ${shortage} short.`);
     why=b.peak>a.peak?t(`工地簽收晚了 20 天。訂單貢獻沒變，最高墊款卻增加 ${diff}。`,`Site receipt adds 20 days. Contribution stays the same, but peak funding rises by ${diff}.`):
@@ -270,14 +280,32 @@ function verdict(){
     why=a.peak>limit?t('在第一筆收款前就得付清整筆成本。再試試分批或布廠放帳。','You pay all costs before the first receipt. Try two lots or mill credit.'):
         t('分批多付了一筆出口前費用。試著把省下的倉租談回單價裡。','You pay a second export charge. Try negotiating a share of the storage savings.');
   }else{
-    title=t(`成交。若準時收款，改一行少墊 ${diff}。`,`Deal. With on-time payment, one change frees up ${diff}.`);
+    title=t(`成交。準時收款：改一行條款，少墊 ${diff}。`,`Deal. With on-time payment, one change to the clause frees up ${diff}.`);
     why=s.split?t('東翼第 90 天收款，西翼第 105 天才出貨。若從簽收日起算，第一筆款要到第 110 天才來。','The east wing pays on day 90, before the west wing ships on day 105. From site receipt, the first payment arrives on day 110.'):
       t('第 90 天收到客戶付款，第 100 天才付布廠尾款。若從簽收日起算，先後順序就反過來了。','You collect on day 90 and pay the mill balance on day 100. Starting at site receipt reverses that order.');
   }
   const room=ceiling(s)-s.price;
-  if(!held() && room>0) why+=t(`這次問到的預算還有每平方公尺 ${rate(room)} 的空間。`,` The budget you uncovered allows another ${rate(room)} per m².`);
-  return `<div class="pt-head"><div class="pt-name">${held()?t('暫緩承諾','On hold'):signed()?t('照單簽回','Signed as written'):t('Mia 同意改約','Mia accepted the change')}<span>${t('按期收款情境','On-time scenario')}</span></div></div>
-   <h2 class="pt-end">${title}</h2><div class="pt-summary">${why}</div>`;
+  if(!held() && !d && room>0) why+=t(`這次問到的預算還有每平方公尺 ${rate(room)} 的空間。`,` The budget you uncovered allows another ${rate(room)} per m².`);
+  const mode=d?t(`晚收 ${d} 天情境`,`${d} days late`):t('按期收款情境','On-time scenario');
+  return {title,why,mode};
+}
+function updateVerdict(){
+  const v=verdictParts();
+  const h=$('.pt-end'); if(h)h.textContent=v.title;
+  const w=$('.pt-summary'); if(w)w.textContent=v.why;
+  const m=$('.pt-mode'); if(m)m.textContent=v.mode;
+  const on=$('[data-do="stress"]'),off=$('[data-do="clear"]');
+  if(on){on.classList.toggle('is-on',s.delay===30);on.setAttribute('aria-pressed',String(s.delay===30));}
+  if(off){off.classList.toggle('is-on',s.delay===0);off.setAttribute('aria-pressed',String(s.delay===0));}
+}
+function verdict(){
+  const v=verdictParts();
+  return `<div class="pt-head"><div class="pt-name">${held()?t('暫緩承諾','On hold'):signed()?t('照單簽回','Signed as written'):t('Mia 同意改約','Mia accepted the change')}<span class="pt-mode">${v.mode}</span></div></div>
+   <h2 class="pt-end">${v.title}</h2>
+   <div class="pt-when" role="group" aria-label="${t('收款情境','Payment scenario')}"><span class="pt-when-label">${t('客戶怎麼付？','When does the customer pay?')} <output id="wait" for="delay"></output></span>
+     ${button('clear',t('準時收款','On time'),'pt-when-btn')}${button('stress',t('晚收 30 天','30 days late'),'pt-when-btn')}</div>
+   <p id="funding-status" class="pt-comment" role="status"></p>
+   <div class="pt-summary">${v.why}</div>`;
 }
 
 function milestonesFor(b){
@@ -482,10 +510,8 @@ function endPanel(){
       </div>
       <input id="pt-day" type="range" min="0" step="1">
       <div id="milestones" class="pt-milestones" aria-label="${t('關鍵時間點','Key milestones')}"></div>
-      <div class="pt-split"><label for="delay">${t('收款延遲','Extra days to collect')} · <output id="wait" for="delay"></output></label>
-        ${button('stress',t('晚收 30 天','+30 days'),'stress')}${button('clear',t('準時','On time'),'stress')}</div>
+      <div class="pt-split"><label for="delay">${t('收款延遲（也可在此拖曳）','Days late (you can also drag here)')}</label></div>
       <input id="delay" type="range" min="0" max="30" value="${s.delay}">
-      <p id="funding-status" class="pt-comment" role="status"></p>
       <details><summary>${t('核對兩份收支表','Compare both ledgers')}</summary><div id="both"></div></details>
     </section>
     ${letter()}
@@ -503,6 +529,7 @@ function refresh(){
   s.day=Math.min(s.day,model(s,true,s.delay).flows.at(-1).day);
   $('#wait').textContent=s.delay+t(' 天',' days');
   $('#delay').value=s.delay;
+  updateVerdict();
   comparison();
   $('#both').innerHTML=t('裝船日起算','From shipment')+book(model(s,false,s.delay))+t('簽收日起算','From signed receipt')+book(model(s,true,s.delay));
   encore();

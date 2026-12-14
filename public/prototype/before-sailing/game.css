@@ -382,3 +382,15 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
 #pt-before-sailing .pt-room[data-step="0"]>#ending{order:6}
 #pt-before-sailing .pt-room[data-step="0"]>.pt-foot{order:8}
 #pt-before-sailing .pt-room[data-step="0"] #ledger .pt-val{font-size:clamp(20px,3.6cqw,26px)}
+
+/* ---------- ending: the on-time / late switch sits right under the headline ---------- */
+#pt-before-sailing .pt-when{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 10px}
+#pt-before-sailing .pt-when-label{flex:1 1 100%;font-size:13px;color:var(--pt-gray)}
+#pt-before-sailing .pt-when-label output{font-weight:650;color:var(--pt-ink)}
+#pt-before-sailing .pt-when-btn{flex:1 1 0;min-height:44px;padding:8px 12px;border:1px solid var(--pt-line);border-radius:9px;background:var(--pt-paper);font-size:14px;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+#pt-before-sailing .pt-when-btn:hover{border-color:var(--pt-coast);background:var(--pt-hover)}
+#pt-before-sailing .pt-when-btn.is-on{background:var(--pt-ink);color:var(--pt-paper);border-color:var(--pt-ink)}
+#pt-before-sailing #scene #funding-status{margin:0 0 10px}
+#pt-before-sailing #scene #funding-status{padding:9px 12px;border-radius:8px;font-size:13.5px;line-height:1.55}
+#pt-before-sailing #scene #funding-status.is-breach{background:#fde7db;border-left-color:#c8552d;color:#6f2410;font-weight:650}
+#pt-before-sailing #scene #funding-status.is-safe{background:#e2f3ee;border-left-color:#1c8a78;color:#0d4a42}
