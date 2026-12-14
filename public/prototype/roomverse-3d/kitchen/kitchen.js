@@ -679,6 +679,10 @@ function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick 
         gl_FragColor.rgb *= 0.21 + 0.46 * cgA;
         gl_FragColor.rgb += vec3(0.054, 0.079, 0.086) * (cgThick + cgFres);
         gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * strip * ${f(crystal)};
+        // Only the warm opal tumblers scatter ivory light. Cool clear glass
+        // and the polished lip and foot have no red excess.
+        float opal = max(vColor.r - vColor.b, 0.0);
+        gl_FragColor = mix(gl_FragColor, vec4(0.97, 0.92, 0.82, 1.0), opal);
       `);
     }
   };
@@ -6034,9 +6038,8 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     const lathe = (profile, segments = 28) => weldSmooth(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
     const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0xaccac5;
     const WATER_BODY = 0xc4e0e2;
-    // A faint smoke tint on the carafe only. Keep the thin tumblers clear,
-    // with most of their visible colour at the rolled lip and heavy foot.
-    const colorGlassShell = (geometry, rimY, footY, wallHex = 0xffffff) => {
+    // Smoked pitcher and warm opal tumblers share a clear lip and foot.
+    const colorGlassShell = (geometry, rimY, footY, wallHex) => {
       const pos = geometry.attributes.position;
       const colors = new Float32Array(pos.count * 3);
       const wall = new THREE.Color(wallHex), rim = new THREE.Color(GLASS_RIM), foot = new THREE.Color(GLASS_FOOT);
@@ -6124,7 +6127,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     const TUMBLER_OUTER = [[0.0285, 0.006], [0.0345, 0.0800]];
     const TUMBLERS = [[-0.110, 0.080, 0.062], [-0.138, -0.048, 0.058]]; // 75.6 % and 70.7 %
     for (const [x, z, fill] of TUMBLERS) {
-      bake(glassParts, colorGlassShell(lathe(tumblerProfile, 36), 0.0795, 0.0095), GLASS_WALL, [x, 0, z]);
+      bake(glassParts, colorGlassShell(lathe(tumblerProfile, 36), 0.0795, 0.0095, 0xffeed5), GLASS_WALL, [x, 0, z]);
       bake(waterParts, waterLathe(TUMBLER_INNER, 0.0102, fill, 36), WATER_BODY, [x, 0, z]);
     }
     const mergeFor = (list, label) => {
