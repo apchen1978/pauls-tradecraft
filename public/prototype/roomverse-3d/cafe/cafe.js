@@ -4010,6 +4010,14 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       cat.position.set(CAT_NOOK.x, CAT_BOTTOM, CAT_NOOK.z); cat.rotation.y = CAT_YAW; cat.scale.setScalar(NS); scene.add(cat); catRef.group = cat; cat.traverse((o) => { if (o.isMesh && !cat.userData.sunMaterial) cat.userData.sunMaterial = o.material; }); catRef.warmCat?.(); catRef.cushionTop = CUSHION_TOP; catRef.scale = NS; dirtyShadows(); render();
     }).catch((error) => console.warn("the cat did not load", error)));
 
+    // Quiet Room 04 companion: reuse the Room 01 parts after the room has painted.
+    const loungeRobotSpot = { x: 2.53, y: 0.012, z: 2.69, yaw: -1.35 };
+    addContactShadow(loungeRobotSpot.x, loungeRobotSpot.z, 0.33, 0.28, loungeRobotSpot.y + 0.001);
+    afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
+      .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
+      .then((companion) => { scene.add(companion); render(); })
+      .catch((error) => console.warn("Lounge companion did not load", error)));
+
     rugRef.loungeDefault = makeRugTexture(true);
     rugRef.lounge = new THREE.MeshStandardMaterial({ map: rugRef.loungeDefault, roughness: 1 });
     // The Lounge rug opens as the terracotta, olive and cream geometric rug (Paul, 2026-11-16: more colour and a designer's hand): it repeats the wainscot, the pouf and the armchair. It
