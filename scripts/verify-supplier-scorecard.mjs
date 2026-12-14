@@ -36,7 +36,7 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
     for (const datum of Object.values(supplier.data)) {
       if (datum.level === "unknown") {
         assert.equal(datum.evidenceRef.level, "unknown");
-        assert.match(datum.evidenceRef.record.zh, /合成紀錄/);
+        assert.match(datum.evidenceRef.record.zh, /示範紀錄/);
         assert.match(datum.note.zh, /尚無.*證據/);
         assert.match(datum.note.en, /no .*(evidence|history)/i);
       } else {
@@ -69,7 +69,7 @@ test("example data has six dimensions, three suppliers and three buyer profiles 
   }
   assertLocales(copy);
   assert.match(copy.notice.zh, /示範.*成效未驗證/);
-  assert.match(copy.notice.en, /synthetic/i);
+  assert.match(copy.notice.en, /example data/i);
 });
 
 test("brand datums are paired, synthetic and independent of scoring", () => {
