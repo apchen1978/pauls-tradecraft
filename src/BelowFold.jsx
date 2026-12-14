@@ -4,6 +4,7 @@ import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
 import ThreeQuestions from "./components/ThreeQuestions.jsx";
+import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
 import CollaborationStrip from "./components/CollaborationStrip.jsx";
@@ -26,7 +27,7 @@ import Contact from "./components/Contact.jsx";
 function Collection({ title, summary, eyebrow, ctaOpen, ctaClose, accent = false, children }) {
   return (
     <details data-collection className={`group/collection border-b border-line ${accent ? "border-t border-amber/25 bg-[#0C121D]" : ""}`}>
-      <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-6 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan md:px-6 md:py-7 [&::-webkit-details-marker]:hidden">
+      <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 md:py-6 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan md:px-6 md:py-7 [&::-webkit-details-marker]:hidden">
         <span className="grid flex-1 items-baseline gap-1.5 md:grid-cols-[35%_1fr]">
           <span>
             {eyebrow && (
@@ -65,6 +66,7 @@ export default function BelowFold({ onReady }) {
   return (
     <>
       <div id="selected-works" className="scroll-mt-24"><OneDeal /></div>
+      <BeforeSailingFeature />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />

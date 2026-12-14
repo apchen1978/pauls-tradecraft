@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+
+const act = (page, id) => page.locator(`[data-do="${id}"]`).click();
+const fits = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`Before Sailing · ${lang} · ${width}: poster, negotiation, replay and reservation`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", e => errors.push(e.message));
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.goto("/?lang=" + lang);
+      await expect(page.locator("#selected-works + #before-sailing + #decision-moment")).toHaveCount(1);
+      await fits(page);
+      for (const card of await page.locator("#animated-stories article").all()) {
+        const poster = await card.locator(".story-card__poster").boundingBox();
+        const title = await card.locator("h3").boundingBox();
+        expect(poster.x + poster.width <= title.x || poster.y + poster.height <= title.y).toBe(true);
+      }
+      await page.locator("#before-sailing a").click();
+      await expect(page).toHaveURL(new RegExp("/prototype/before-sailing/\\?lang=" + lang + "$"));
+      await expect(page.locator("#ledger")).toContainText("$22,200");
+      await fits(page);
+      await act(page, "buy");
+      await act(page, "site");
+      await page.locator("#pt-cost").fill("1250");
+      await act(page, "bid");
+      await expect(page.locator("#reject")).toContainText("$240");
+      await page.locator("#pt-cost").fill("1240");
+      await act(page, "bid");
+      await expect(page.locator(".pt-voice")).toContainText("project site");
+      await act(page, "translate");
+      await expect(page.locator(".pt-voice")).toContainText("簽收");
+      await act(page, "edited");
+      await expect(page.locator(".pt-end")).toContainText("$11,400");
+      await expect(page.locator("#ledger")).toContainText("$6,960");
+      await expect(page.locator(".pt-delta")).toContainText("$14,880");
+      await page.locator("#pt-day").fill("110");
+      await expect(page.locator(".pt-delta")).toContainText("$0");
+      await page.locator(".pt-act summary").click();
+      await act(page, "dye-lock");
+      await expect(page.locator("#batch")).toContainText("$13,860");
+      await act(page, "stress");
+      await expect(page.locator("#ledger")).toContainText("$22,800");
+      await expect(page.locator("#batch")).toContainText("$23,100");
+      await act(page, "clear");
+      await act(page, "language");
+      await expect(page.locator(".pt-act")).toHaveAttribute("open", "");
+      await expect(page.locator("#batch")).toContainText("$13,860");
+      await expect(page.locator("#pt-day")).toHaveValue("110");
+      await fits(page);
+      await act(page, "again");
+      await expect(page.locator(".pt-choice")).toHaveCount(3);
+      await page.locator("#back").click();
+      await expect(page.locator("#before-sailing")).toBeInViewport();
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test("Credit terms, signing, declining and returning to the quote", async ({ page }) => {
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await act(page, "buy");
+  await act(page, "mill");
+  await expect(page.locator("#ledger")).toContainText("$13,860");
+  await act(page, "bid");
+  await act(page, "signed");
+  await expect(page.locator(".pt-end")).toContainText("$7,500");
+  await act(page, "undo");
+  await act(page, "decline");
+  await expect(page.locator("#ledger .pt-val")).toHaveText(["$0","$0"]);
+  await act(page, "reprice");
+  await expect(page.locator("#pt-cost")).toHaveValue("1180");
+  await page.locator("#credit").uncheck();
+  await expect(page.locator("#ledger")).toContainText("$22,200");
+  await act(page, "undo");
+  await expect(page.locator(".pt-choice")).toHaveCount(2);
+});
