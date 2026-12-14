@@ -1374,23 +1374,65 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   frame(wx, win.y0, ww + .1, .06); frame(wx, win.y1, ww + .1, .06); frame(win.x0, wy, .06, wh); frame(win.x1, wy, .06, wh); frame(wx, wy, .04, wh); frame(wx, wy + .2, ww, .04);
   const curtainRod = add(new THREE.CylinderGeometry(.015, .015, ww + .9, 12), wood, wx, win.y1 + .2, BACK + .12); curtainRod.rotation.z = Math.PI / 2; windowFrameParts.push(curtainRod);
   // curtains: opaque linen, two sewn layers (1.2 cm thick) with side and hem edges in ONE mesh per panel, so draw calls stay at 2.
-  // Pleats mix two wavelengths in panel space (u = -1..1) and get ~40% denser toward the rod, where the cloth is gathered;
-  // the hem hangs 2.5 cm above the floor with a gentle wave.
-  const linen = new THREE.MeshStandardMaterial({ color: "#e6ddcc", roughness: 1, side: THREE.DoubleSide });
+  // The folds run uninterrupted from the gathered heading to the looser hem.
+  // Keep the inner edges clear of the sill and reuse the original two meshes.
+  const drapeCloth = canvasTex(256, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#bcaa9038";
+    ctx.fillRect(0, 0, w, 35); ctx.fillRect(0, h - 45, w, 45);
+    for (const y of [30, 35, h - 45, h - 39]) {
+      ctx.fillStyle = "#80654a80"; ctx.fillRect(0, y, w, 2);
+    }
+    for (const x of [6, w - 10]) {
+      ctx.fillStyle = "#937d6590"; ctx.fillRect(x, 0, 4, h);
+    }
+    ctx.fillStyle = "#6d55380c";
+    for (let x = 0; x < w; x += 3) ctx.fillRect(x, 0, 1, h);
+    for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+  });
+  drapeCloth.wrapS = drapeCloth.wrapT = THREE.ClampToEdgeWrapping;
+  const linen = new THREE.MeshStandardMaterial({ color: "#e6ddcc", map: drapeCloth, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
   const curtainGeo = (phase) => {
-    const NX = 36, NY = 8, TOP = win.y1 + .2 + .005, HEM_W = .46, TH = .006;
-    const pos = [], idx = [];
-    const at = (u, t) => { // t: 0 = hem, 1 = top
-      const y0 = .025 + .008 * Math.sin(u * 2.3 + phase * 1.7), y = y0 + (TOP - y0) * t;
-      const w = HEM_W, k = 1 + .4 * t, amp = .034 - .012 * t; // edges stay plumb; the gather shows as denser, shallower pleats toward the rod
-      const z = amp * (.62 * Math.sin(u * 10.2 * k + phase) + .38 * Math.sin(u * 23 * k + phase * 2.1));
-      return [u * w / 2, y, z];
+    const NX = 36, NY = 8, TOP = win.y1 + .205, TH = .006;
+    const pos = [], idx = [], uv = [], colours = [];
+    const sheet = (dz) => {
+      const base = pos.length / 3;
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+        const u = i / NX * 2 - 1, t = j / NY, drop = 1 - t;
+        const a = u * 12.6 + phase + .46 * Math.sin(5 * u + phase + drop * 2);
+        const fold = Math.cos(a), tuck = Math.cos(2 * a + .4);
+        const hem = .022 + .012 * fold + .005 * Math.sin(4 * u + phase);
+        const x = u * (.23 - .026 * t) + .009 * Math.sin(3 * u + phase) * Math.sin(Math.PI * t);
+        const y = hem + (TOP - hem) * t;
+        const z = (.032 + .012 * drop) * (fold - .22 * tuck) + .014 * drop ** 5;
+        pos.push(x, y, z + dz); uv.push(i / NX, t);
+        const shade = 1 - .24 * (1 - fold) / 2 - .10 * t ** 8;
+        colours.push(shade, shade, shade);
+      }
+      for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+        const p = base + j * (NX + 1) + i, q = p + NX + 1;
+        idx.push(p, q, p + 1, p + 1, q, q + 1);
+      }
+      return base;
     };
-    const sheet = (dz) => { const base = pos.length / 3; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const [x, y, z] = at(i / NX * 2 - 1, j / NY); pos.push(x, y, z + dz); } for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const p = base + j * (NX + 1) + i, q = p + NX + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); } return base; };
     const front = sheet(TH), back = sheet(-TH), row = NX + 1;
-    const strip = (a0, step, n) => { const base = pos.length / 3; for (let k = 0; k <= n; k++) { const ia = (a0 + k * step) * 3; pos.push(pos[front * 3 + ia], pos[front * 3 + ia + 1], pos[front * 3 + ia + 2]); pos.push(pos[back * 3 + ia], pos[back * 3 + ia + 1], pos[back * 3 + ia + 2]); } for (let k = 0; k < n; k++) { const p = base + k * 2; idx.push(p, p + 2, p + 1, p + 1, p + 2, p + 3); } };
+    const strip = (a0, step, n) => {
+      const base = pos.length / 3;
+      for (let k = 0; k <= n; k++) for (const layer of [front, back]) {
+        const i = layer + a0 + k * step;
+        pos.push(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]);
+        uv.push(uv[2 * i], uv[2 * i + 1]); colours.push(.75, .75, .75);
+      }
+      for (let k = 0; k < n; k++) {
+        const p = base + k * 2; idx.push(p, p + 2, p + 1, p + 1, p + 2, p + 3);
+      }
+    };
     strip(0, row, NY); strip(NX, row, NY); strip(0, 1, NX);
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    g.setIndex(idx); g.computeVertexNormals(); return g;
   };
   [[win.x0 - .14, .4], [win.x1 + .14, 2.1]].forEach(([x, phase]) => curtainParts.push(add(curtainGeo(phase), linen, x, 0, BACK + .12)));
   const SX = .35, SZ = BACK + .55, TX = SX + 1.35, TZ = SZ - .1;
@@ -1802,18 +1844,62 @@ let lanternMat = null;
   prepare(sofaObj, () => fabricMat);
   // Scatter cushions: the AI model's two cushions are fused into its mesh and their edges melt into the seat and arm, so two
   // procedural ones (two sewn sheets with a welt, see the procedural-cloth-goods skill) sit on top and cover them. The AI mesh stays unchanged underneath.
-  const pillowGeo = (w, h, d, colour) => {
-    const nx = 24, nz = 22, row = nx + 1, welt = .011, pos = [], col = [], idx = [], c = new THREE.Color(colour);
+  // One atlas for the four covers. The broken border is woven into the rust
+  // cover, with a quieter pair of ticking stripes on the olive one.
+  const pillowCloth = canvasTex(512, 512, (ctx) => {
+    const band = (x, y, w, h, ink) => { ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); };
+    const flax = "#efdbac", gold = "#d5a060", bark = "#794337";
+    for (const [tile, colour] of ["#deceb3", "#8199a6", "#88905a", "#cb6940"].entries()) {
+      ctx.save(); ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256);
+      ctx.beginPath(); ctx.rect(0, 0, 256, 256); ctx.clip();
+      band(0, 0, 256, 256, colour);
+      if (tile === 2) {
+        for (const x of [47, 209]) {
+          band(x - 9, 0, 2, 256, flax); band(x - 3, 0, 6, 256, flax); band(x + 7, 0, 2, 256, flax);
+        }
+      }
+      if (tile === 3) {
+        for (const y of [77, 176]) {
+          band(0, y, 256, 3, flax); band(0, y < 128 ? y - 7 : y + 8, 256, 2, gold);
+        }
+        for (let x = 0; x <= 256; x += 64) {
+          for (let i = -7; i <= 7; i++) {
+            const span = (8 - Math.abs(i)) * 4;
+            band(x - span, 126 + i * 4, span * 2, 4, flax);
+            if (span > 8) band(x - span + 8, 126 + i * 4, 2 * span - 16, 4, bark);
+            if (span > 16) band(x - span + 16, 126 + i * 4, 2 * span - 32, 4, gold);
+          }
+          for (const y of [94, 158]) band(x + 29, y, 6, 6, flax);
+        }
+      }
+      ctx.strokeStyle = "#42291288"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, 244, 244);
+      ctx.strokeStyle = "#ffedc499"; ctx.lineWidth = 2; ctx.strokeRect(4, 4, 248, 248);
+      for (let i = 0; i < 256; i += 2) {
+        band(0, i, 256, 1, "#43250c15"); band(i, 0, 1, 256, "#fff6dd10");
+      }
+      ctx.restore();
+    }
+  });
+  const pillowGeo = (w, h, d, tile) => {
+    const nx = 24, nz = 22, row = nx + 1, welt = .011, pos = [], col = [], idx = [], uv = [];
     for (const side of [1, -1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const u = i / nx * 2 - 1, v = j / nz * 2 - 1;
       const t = Math.pow(Math.max(1 - u * u, 0), .6) * Math.pow(Math.max(1 - v * v, 0), .6); // 0 on the seam, 1 in the middle (round, not a plateau)
       let y = welt + (h / 2 - welt) * t;
       y -= .03 * Math.exp(-Math.pow(u / .32, 2)) * (1 - v * v) * (t > 0 ? 1 : 0); // the pressed middle
       y += .006 * Math.sin((u + v) * 6.5) * t; // a soft crease or two running in from the corners
+      // Change only the visible face above the four fitted seat rows.
+      if (side === 1 && j < nz - 3) {
+        const roll = u * (tile % 2 ? 1 : -1), top = (1 - v) / 2;
+        const pinch = Math.exp(-(((roll - .14 + .28 * v) / .21) ** 2));
+        const fade = t * THREE.MathUtils.smoothstep(nz - j, 3, 7);
+        y += fade * (.025 - .044 * top ** 2 * pinch + .009 * Math.sin(8 * roll + 4 * v + tile));
+      }
+      uv.push((tile % 2 + .016 + .968 * i / nx) / 2, 1 - (Math.floor(tile / 2) + .016 + .968 * j / nz) / 2);
       const grow = 1 + .018 * (1 - t); // the welt bulges slightly outward
       pos.push(u * w / 2 * grow * (1 - .1 * v * v), side * y, v * d / 2 * grow * (1 - .1 * u * u)); // edges bulge in the middle, corners pull in to a point
       const shade = .74 + .26 * Math.pow(t, .5); // the seam sits in a little shadow
-      col.push(c.r * shade, c.g * shade, c.b * shade);
+      col.push(shade, shade, shade);
     }
     const half = (nx + 1) * (nz + 1);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -1830,21 +1916,22 @@ let lanternMat = null;
     for (let k = 0; k < ring.length; k++) { const p = ring[k], q = ring[(k + 1) % ring.length]; idx.push(p, q, half + q, p, half + q, half + p); }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
-  const pillowMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+  const pillowMat = new THREE.MeshStandardMaterial({ map: pillowCloth, vertexColors: true, roughness: .95 });
   pillowMat.onBeforeCompile = fabricMat.onBeforeCompile; // the same fine weave as the sofa
   pillowMat.customProgramCacheKey = () => "sofa-weave-pillow";
   const sofaBox = new THREE.Box3().setFromObject(sofaObj);
-  // [colour, x offset from the sofa centre, lean from upright, yaw, roll] - leaning on the backrest, one a little more turned than the other
+  // [tile, x offset from the sofa centre, lean from upright, yaw, roll] - leaning on the backrest, one a little more turned than the other
   // Paul 2026-11-11: the pillows looked far bigger than the laptop on the coffee table; 40 x 27 x 40 cm is the common 16-inch throw pillow (they were 48 x 32 x 48)
   const PILLOW_DIM = [.40, .27, .40];
-  // Paul 2026-11-11: a second, larger plain pillow sits behind each coloured one, as in many American sofas. It fills the gap and lump the AI backrest leaves
+  // Paul 2026-11-11: a second, larger plain pillow sits behind each tileed one, as in many American sofas. It fills the gap and lump the AI backrest leaves
   // behind a single pillow, so the sofa reads right from the front and from the side. Back pillows are fitted to the sofa first; the front ones then rest on them.
-  const pillowDefs = [["#d6cbb4", -.50, 14, -.08, .03, "sofa-pillow-back-oat", [.48, .30, .48]], ["#8497a6", .50, 12, .10, -.03, "sofa-pillow-back-blue", [.48, .30, .48]], ["#7a8654", -.56, 30, .14, .05, "sofa-pillow-green"], ["#c26036", .535, 27, -.2, -.06, "sofa-pillow-terracotta"]];
-  for (const [colour, dx, lean, yaw, roll, name, size] of pillowDefs) {
-    const p = new THREE.Mesh(pillowGeo(...(size || PILLOW_DIM), colour), pillowMat);
+  const pillowDefs = [[0, -.50, 14, -.08, .03, "sofa-pillow-back-oat", [.48, .30, .48]], [1, .50, 12, .10, -.03, "sofa-pillow-back-blue", [.48, .30, .48]], [2, -.56, 30, .14, .05, "sofa-pillow-green"], [3, .535, 27, -.2, -.06, "sofa-pillow-terracotta"]];
+  for (const [tile, dx, lean, yaw, roll, name, size] of pillowDefs) {
+    const p = new THREE.Mesh(pillowGeo(...(size || PILLOW_DIM), tile), pillowMat);
     p.name = name; p.castShadow = true; p.receiveShadow = true; p.rotation.order = "YXZ";
     p.rotation.set(Math.PI / 2 - lean * Math.PI / 180, yaw, roll);
     p.position.set(SX + dx, sofaBox.min.y + .78, sofaBox.min.z + .72);
@@ -1856,7 +1943,7 @@ let lanternMat = null;
   // 3 mm off the sofa surface along the pillow's back normal (clamped, smoothed, faded toward the rim), the front sheet following by half so the pillow stays
   // plump, and the lower rows settled onto the seat. The search needs ray casts against the whole sofa mesh (about 1 s per pillow), so it is BAKED: the
   // numbers below are applied at load with no ray cast. If the sofa mesh ever changes, run `await __room.bakePillowFit()` in the console and paste its output
-  // here. `__room.pillowFit()` measures how the pillows sit (mm; gap > 0 is air, < 0 is the pillow sunk into the sofa). The sofa mesh and colours are untouched.
+  // here. `__room.pillowFit()` measures how the pillows sit (mm; gap > 0 is air, < 0 is the pillow sunk into the sofa). The sofa mesh and tiles are untouched.
   const PILLOW_NX = 24, PILLOW_NZ = 22, PILLOW_ROW = PILLOW_NX + 1, PILLOW_HALF = PILLOW_ROW * (PILLOW_NZ + 1), PILLOW_SEAT_ROWS = 6; // must match pillowGeo's nx, nz
   const PILLOW_REST = .003, PILLOW_PROBE = .06;
   const PILLOW_FIT = {"sofa-pillow-back-oat":{"leanDeg":24,"x":-0.21,"y":0.801,"z":-1.514,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,33,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,39,39,39,39,38,38,38,39,39,40,39,39,39,39,39,40,40,40,40,40,39,31,24,24,30,36,36,36,35,34,34,35,36,37,38,37,37,36,37,38,39,40,40,40,39,36,21,0,24,24,28,28,28,26,25,26,27,30,32,32,31,30,30,31,34,37,39,40,40,39,35,19,0,1,12,19,20,18,15,14,14,16,19,20,21,20,19,20,23,29,35,38,40,40,39,35,19,0,-15,9,21,22,17,11,7,5,5,6,6,6,5,5,8,13,22,31,37,39,40,39,35,19,0,24,24,32,31,25,19,12,7,3,0,-3,-5,-7,-7,-4,4,14,26,34,38,40,39,34,18,0,0,20,34,37,34,30,25,20,15,8,2,-3,-9,-13,-12,-6,6,19,30,37,39,38,33,17,0,0,18,34,38,39,37,35,33,29,23,18,10,-1,-11,-16,-13,-3,11,24,34,38,38,33,17,0,0,17,33,38,40,39,39,38,36,33,29,22,10,-4,-14,-17,-11,2,17,30,36,38,34,20,0,0,17,33,38,40,40,39,38,36,32,28,23,14,0,-13,-18,-15,-4,11,26,35,38,38,30,24,0,20,34,38,39,38,36,33,28,23,17,13,7,-3,-14,-19,-16,-6,8,23,33,38,39,33,24,24,30,37,38,36,33,28,23,17,11,6,2,-2,-9,-16,-18,-14,-4,9,22,31,35,37,32,24,24,32,37,33,28,23,17,11,5,1,-3,-7,-10,-15,-18,-17,-12,-5,5,15,22,28,31,29,24,24,32,27,18,13,9,6,2,-6,-9,-11,-13,-16,-18,-19,-17,-15,-11,-6,0,5,10,15,21,24,24,24,14,0,0,0,0,0,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-14,-11,-8,-5,-1,3,8],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,0,2,0,-2,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,0,0,-18,0,14,5,-2,-13,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,0,-32,0,0,0,22,5,-10,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-30,0,-45,0,0,0,0,36,12,-34,-36,-35,-35,-36,-37,-37,-37,-37,-36,-35,-34,-33,-32,-31,-30,-26,0,-34,0,0,0,0,0,0,0,0,-1,-1,-1,0,0,-1,-2,-3,-4,-5,-6,-8,-10,-12,-14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-3,-3,-3,0,0,0,0,0,0,4,2,1,0,0,-1,-3,-4,-4,-5,-5,0,-18,-17,-12,-9,-7,-5,0,0,0,0,0,0,0,0,11,6,2,-7,-6,-6,-7,-9,-12,-18,0,-30,-19,-12,-8,0,0,0,0,0,0,0,0,0,0,15,-7,-6,-5,-4,-5,-6,-8,-13,-21,0,-26,-13,-5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-2,-4,-6,-13,0,-18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-2,-3]},"sofa-pillow-back-blue":{"leanDeg":24,"x":0.79,"y":0.8052,"z":-1.514,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,33,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,31,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,0,21,36,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,40,40,40,40,39,40,40,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,40,39,39,38,38,38,39,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,39,38,36,34,34,35,37,39,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,39,38,34,30,27,27,30,34,37,39,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,38,35,29,22,18,18,23,29,34,37,39,33,24,0,19,35,39,40,40,40,40,40,40,40,39,36,30,21,12,8,8,14,21,28,33,37,32,24,0,18,34,39,40,40,40,40,40,40,39,37,32,23,12,2,-3,-2,3,10,17,24,30,29,24,0,16,32,38,40,40,40,40,40,40,38,34,26,14,2,-7,-11,-10,-5,1,6,12,19,23,24,0,14,30,37,39,40,40,40,40,39,35,28,17,4,-7,-13,-13,-9,-3,2,3,4,8,16,24,0,13,29,36,39,40,40,40,39,37,31,21,8,-5,-12,-11,-5,3,11,16,14,10,8,7,3,0,14,30,37,39,40,40,40,39,35,26,13,0,-10,-12,-4,7,18,26,30,28,24,18,6,-15,0,19,33,38,40,40,40,39,38,33,23,10,-4,-12,-10,1,13,23,29,33,34,33,30,17,0,24,30,38,39,39,38,37,37,36,32,23,11,-2,-10,-10,-1,8,15,21,26,29,32,34,28,24,24,32,38,36,34,32,31,29,28,26,21,13,2,-7,-9,-6,-1,4,9,13,17,23,28,28,24,24,30,32,28,24,20,16,14,12,12,10,6,0,-6,-10,-10,-8,-6,-2,1,5,11,17,21,24,24,23,18,12,7,2,-2,-5,-6,-7,-7,-8,-10,-12,-14,-14,-13,-12,-9,-8,-6,2,5,6,0,13,6,2,-3,-6,-10,-12,-15,-15,-15,-15,-15,-15,-15,-15,-14,-13,-12,-10,-11,-15,0,0,0,0],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-4,0,1,2,4,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-9,2,10,14,0,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-7,14,0,0,0,-29,-32,-33,-34,-35,-36,-36,-36,-35,-34,-34,-34,-35,-36,-38,-39,-40,-40,-40,-39,4,0,0,0,0,-16,-14,-11,-9,-7,-6,-4,-3,-2,-1,-1,-1,-1,-1,-2,-3,-4,-5,-6,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-3,-3,-3,-2,-2,-3,-3,0,0,2,3,0,0,0,0,0,0,0,0,0,0,-18,-14,-10,-8,-6,-5,-4,-4,-4,-4,-5,-7,-8,7,14,0,0,0,0,0,0,0,0,0,0,-24,-15,-9,-6,-4,-2,-2,-1,-2,-2,-3,-4,-6,-7,23,0,0,0,0,0,0,0,0,0,0,-17,-8,-4,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"sofa-pillow-green":{"leanDeg":12,"x":-0.27,"y":0.766,"z":-1.274,"rear":[0,0,0,0,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,0,2,7,16,30,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,33,24,0,3,12,25,35,39,40,40,40,40,40,40,40,40,40,40,39,39,38,38,38,38,39,33,24,0,4,14,27,36,39,40,39,39,38,38,38,38,39,39,38,37,35,34,33,33,34,37,32,24,0,5,16,28,36,39,39,38,36,34,34,34,35,35,34,33,30,26,23,22,23,27,32,31,24,0,9,21,31,37,39,38,35,31,27,26,26,27,27,25,22,17,12,8,7,11,18,27,29,24,0,16,29,35,39,39,36,31,25,20,18,18,18,16,13,8,2,-3,-6,-6,0,10,23,28,24,24,29,36,39,39,39,35,29,22,16,13,12,10,6,1,-5,-11,-15,-17,-15,-7,5,19,26,24,24,32,39,40,40,39,35,29,21,15,12,9,5,0,-7,-14,-19,-22,-22,-19,-12,1,17,25,24,24,31,38,39,40,39,36,30,23,17,13,8,3,-4,-12,-18,-22,-24,-24,-21,-14,-1,14,24,24,24,26,33,37,39,39,37,32,25,19,14,8,2,-5,-13,-19,-23,-24,-24,-22,-16,-4,12,23,24,-3,9,22,32,37,39,37,33,27,20,14,9,2,-4,-12,-18,-22,-24,-24,-23,-17,-6,9,21,24,-15,-2,11,25,34,38,37,33,27,21,14,9,3,-3,-9,-15,-20,-23,-24,-23,-18,-8,8,20,24,0,-2,5,19,32,36,36,32,27,21,15,9,5,0,-5,-10,-15,-20,-22,-22,-18,-8,8,20,24,0,-2,2,16,30,35,34,31,26,21,16,12,8,5,1,-4,-10,-16,-20,-20,-16,-5,9,21,24,0,-2,2,16,30,35,33,30,26,23,20,17,15,12,8,3,-4,-10,-15,-16,-11,-1,13,23,24,0,-2,3,18,31,35,33,29,27,26,26,24,23,20,16,10,3,-4,-8,-9,-4,6,19,26,24,0,-1,5,20,32,36,34,31,30,31,32,32,30,28,24,18,11,4,0,1,5,15,25,28,24,0,1,8,23,34,37,35,33,33,34,36,36,35,33,30,25,19,14,11,12,16,23,31,31,24,0,3,13,26,35,37,36,34,33,34,34,34,33,32,29,26,22,19,18,20,23,29,34,31,24,0,4,18,30,36,35,32,28,26,24,22,21,20,19,17,15,14,13,14,16,20,24,29,28,24,0,1,21,29,30,25,18,11,6,2,0,-1,-2,-3,-4,-5,-5,-4,-3,-1,1,4,10,17,24,0,-15,24,24,21,11,2,-6,-11,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-11,-6,-1],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,0,0,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,0,0,-32,-32,-32,-32,-32,-32,-32,-32,-32,-31,-30,-30,-31,-32,-32,-32,-32,-30,-29,-28,-26,-25,-23,0,0,-45,-39,-36,-32,-30,-29,-29,-28,-27,-26,-25,-25,-26,-26,-26,-25,-25,-24,-23,-23,-22,-20,-17,0,-22,-24,-18,-14,-11,-7,-5,-4,-2,0,0,0,0,0,0,0,0,0,0,-1,-3,-4,-5,-7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-3,-1,0,-1,-2,-3,-3,-4,-4,-4,-4,-4,4,-4,-4,-4,-4,-5,-5,-5,0,0,15,-15,-12,-8,-4,-3,-5,-6,-6,-7,-7,-6,-6,-6,-7,-7,-7,-8,-9,-9,-10,-12,-15,0,0,-4,-18,-15,-10,-6,-6,-5,-5,-5,-5,-4,-4,-4,-3,-3,-4,-5,-6,-7,-8,-9,-12,-17,0,0,-14,-15,-10,-6,-4,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,-1,-2,-4,-5,-9,0,0,-11,-8,-5,-3,-1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,-1]},"sofa-pillow-terracotta":{"leanDeg":12,"x":0.825,"y":0.7703,"z":-1.274,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,0,0,0,0,24,33,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,30,16,8,3,0,24,33,39,38,38,38,39,39,39,40,40,39,39,39,39,39,40,40,40,39,36,28,16,5,0,24,32,37,35,34,34,35,36,37,38,38,38,37,37,37,38,39,39,40,40,38,32,22,8,0,24,31,33,29,27,27,28,30,31,32,33,32,32,31,32,33,36,38,39,40,39,35,25,10,0,24,29,29,23,19,17,17,19,20,22,23,24,23,23,24,26,30,34,38,39,39,36,26,10,0,24,28,25,17,10,7,5,6,8,10,13,14,14,14,15,17,22,28,34,38,39,36,27,10,0,24,27,22,11,3,-3,-5,-5,-3,0,3,6,7,7,7,9,14,22,30,36,38,36,27,11,0,24,25,18,6,-4,-11,-14,-14,-12,-8,-3,0,1,1,1,3,8,17,27,35,38,36,28,11,0,24,24,16,2,-10,-17,-20,-20,-17,-13,-8,-5,-3,-3,-2,0,6,16,26,34,38,37,30,14,0,24,23,13,-1,-13,-20,-23,-22,-20,-15,-11,-7,-6,-5,-3,0,7,17,28,35,38,38,33,19,0,24,23,12,-3,-14,-21,-23,-23,-20,-16,-12,-9,-7,-5,-3,2,10,20,30,36,39,39,38,30,24,24,23,13,-2,-13,-19,-21,-21,-19,-16,-12,-9,-7,-4,0,5,13,23,32,38,40,40,40,33,24,24,24,14,1,-10,-16,-18,-18,-16,-13,-10,-7,-4,-1,3,9,18,27,34,38,40,40,40,33,24,24,25,18,5,-4,-10,-13,-13,-12,-9,-6,-3,0,4,9,15,22,30,36,39,40,40,40,33,24,24,27,22,11,2,-4,-7,-7,-6,-3,0,4,8,12,16,21,27,33,37,39,40,40,40,33,24,24,29,26,17,9,3,0,0,2,5,9,13,17,20,24,28,32,36,39,40,40,40,40,33,24,24,30,31,23,16,11,8,8,11,14,18,22,26,29,31,34,36,38,39,40,40,40,40,33,24,24,32,34,29,23,19,17,17,20,23,27,30,32,34,35,37,38,39,39,39,40,40,40,33,24,24,32,35,31,27,24,22,22,24,26,28,30,31,32,33,33,34,35,36,37,38,39,39,33,24,24,29,30,25,21,18,16,15,15,16,16,17,18,18,19,20,21,23,26,29,32,35,37,32,24,24,19,12,6,2,-1,-3,-4,-4,-4,-4,-4,-4,-4,-3,-2,-1,1,4,9,15,21,26,30,24,3,-3,-8,-12,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-13,-9,-3,3,10,19,24],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-24,-26,-27,-29,-30,-31,-32,-32,-32,-31,-30,-30,-30,-31,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-19,-22,-23,-24,-25,-25,-25,-25,-25,-24,-24,-24,-25,-26,-27,-28,-29,-30,-30,-29,-29,-29,-29,-29,-30,-9,-7,-5,-3,-2,0,0,0,0,0,0,0,0,0,0,0,0,-2,-3,-5,-7,-9,-11,-13,-17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-4,-1,0,-4,-4,-4,-4,-4,-4,-4,-4,-4,-3,-4,-4,-4,-4,-5,-5,-5,-5,-15,-12,-10,-9,-8,-8,-7,-7,-6,-6,-6,-6,-6,-6,-6,-6,-6,-7,-7,-8,-10,-11,-13,-16,-18,-18,-13,-10,-8,-7,-5,-5,-4,-4,-3,-3,-3,-3,-3,-3,-3,-4,-5,-6,-7,-9,-12,-14,-19,-26,-10,-6,-4,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-3,-4,-7,-9,-13,-21,-1,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,-2,-3,-4,-7]}};
@@ -1885,12 +1972,37 @@ let lanternMat = null;
   const pillowBuild = {};
   const sofaOnlyCount = sofaMeshes.length;
   for (const [,,,,, name] of pillowDefs) { const p = scene.getObjectByName(name), fit = PILLOW_FIT[name]; if (p && fit) { applyPillowFit(p, fit); pillowBuild[name] = { leanDeg: fit.leanDeg, baked: true }; if (name.includes("-back-")) sofaMeshes.push(p); } } // the back pillows count as sofa for what rests on them
+  // Diffuse occlusion under each fixed cushion and along the seat split.
+  // Bake into the original vertex colours once, without shadow maps or decals.
+  {
+    const world = new THREE.Vector3();
+    const cushions = pillowDefs.map((def) => scene.getObjectByName(def[5]));
+    sofaObj.traverse((m) => {
+      if (!m.isMesh) return;
+      const { position, color } = m.geometry.attributes;
+      if (!color) return;
+      for (let i = 0; i < position.count; i++) {
+        world.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld);
+        if (world.y < .38 || world.z < sofaBox.min.z + .14) continue;
+        const split = Math.exp(-(((world.x - SX) / .027) ** 2));
+        let shade = 1 - .23 * split * (1 - THREE.MathUtils.smoothstep(world.y, .58, .85));
+        for (const p of cushions) {
+          const dx = (world.x - p.position.x) / .235;
+          const dz = (world.z - p.position.z - .032) / .174;
+          const dy = (world.y - p.position.y + .205) / .128;
+          shade *= 1 - .74 * Math.exp(-(dx ** 4 + dz * dz + dy * dy));
+        }
+        color.setXYZ(i, color.getX(i) * shade, color.getY(i) * shade, color.getZ(i) * shade);
+      }
+      color.needsUpdate = true;
+    });
+  }
   // the search that produced PILLOW_FIT (QA only, slow): rebuilds each pillow from its definition, searches the pose, shapes it, and returns the numbers to paste
   const bakePillowFit = () => {
     const out = {}; sofaMeshes.length = sofaOnlyCount;
-    for (const [colour, dx, lean, yaw, roll, name, size] of pillowDefs) {
+    for (const [tile, dx, lean, yaw, roll, name, size] of pillowDefs) {
       const p = scene.getObjectByName(name); if (!p) continue;
-      p.geometry.dispose(); p.geometry = pillowGeo(...(size || PILLOW_DIM), colour);
+      p.geometry.dispose(); p.geometry = pillowGeo(...(size || PILLOW_DIM), tile);
       p.rotation.set(Math.PI / 2 - lean * Math.PI / 180, yaw, roll); p.position.set(SX + dx, sofaBox.min.y + .78, sofaBox.min.z + .72); p.updateMatrixWorld(true);
       const pos = p.geometry.attributes.position, started = performance.now();
       const median = (list) => { const s = list.filter((x) => x !== null).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
