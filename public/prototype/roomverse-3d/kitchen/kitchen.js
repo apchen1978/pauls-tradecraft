@@ -1,7 +1,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
-import { measureRobotFace, buildRobotDetail, paintRobotPart } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
+import { measureRobotFace, buildRobotDetail, paintRobotPart, addCompanion } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { LOUNGE_THROW_POSITIONS_B64 } from "./lounge-throw-baked.js";
 import { createRoomRecord, RECORD_A_BARS } from "../bedroom/sound.js?v=auto"; // Room 02's "布魯克林窗台" (side A)
@@ -3938,48 +3938,21 @@ function loadRoom03Robot(scene, onReady) {
     model.position.set(-centre.x, -box.min.y, -centre.z);
     pivot.add(model);
     pivot.updateMatrixWorld(true);
-    // Face: a dark rounded screen with two warm eyes, fitted to the curve of the head exactly like Room 01 (the model has no face of its own).
-    // Measured with the pivot unturned, so the head's box is the model's own box (a turned box is wider and put the screen too wide and low).
+    // Measure the shell before the opening yaw. Keep the animated visor separate from the static merge.
     pivot.rotation.y = 0; pivot.updateMatrixWorld(true);
     {
-      const bodyBox = new THREE.Box3().setFromObject(model);
       const toLocal = new THREE.Matrix4().copy(pivot.matrixWorld).invert();
-      const rH = bodyBox.max.y - bodyBox.min.y;
-      const local = bodyBox.clone().applyMatrix4(toLocal);
-      const rW = local.max.x - local.min.x, rcx = (local.min.x + local.max.x) / 2, fy = local.max.y - rH * 0.29;
-      const v = new THREE.Vector3();
-      const frontZ = (x, y) => {
-        let z = -Infinity;
-        model.traverse((mesh) => { if (!mesh.isMesh) return; const pos = mesh.geometry.attributes.position;
-          for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(toLocal); if (Math.abs(v.x - x) < rW * 0.06 && Math.abs(v.y - y) < rH * 0.05) z = Math.max(z, v.z); } });
-        return z;
-      };
-      const fw = rW * 0.6, fh = rH * 0.25, zc = frontZ(rcx, fy), ze = frontZ(rcx + fw / 2, fy);
-      const bend = Number.isFinite(ze) && Number.isFinite(zc) ? (zc - ze) / ((fw / 2) ** 2) : 0;
-      let lift = 0;
-      for (const gx of [-0.45, -0.25, 0, 0.25, 0.45]) for (const gy of [-0.5, -0.25, 0, 0.25, 0.5]) {
-        const x = gx * fw, z = frontZ(rcx + x, fy + gy * fh);
-        if (Number.isFinite(z)) lift = Math.max(lift, z - (zc - bend * x * x));
-      }
-      const shape = new THREE.Shape(), rr = fh * 0.35;
-      shape.moveTo(-fw / 2 + rr, -fh / 2); shape.lineTo(fw / 2 - rr, -fh / 2); shape.quadraticCurveTo(fw / 2, -fh / 2, fw / 2, -fh / 2 + rr);
-      shape.lineTo(fw / 2, fh / 2 - rr); shape.quadraticCurveTo(fw / 2, fh / 2, fw / 2 - rr, fh / 2); shape.lineTo(-fw / 2 + rr, fh / 2);
-      shape.quadraticCurveTo(-fw / 2, fh / 2, -fw / 2, fh / 2 - rr); shape.lineTo(-fw / 2, -fh / 2 + rr); shape.quadraticCurveTo(-fw / 2, -fh / 2, -fw / 2 + rr, -fh / 2);
-      const screenGeometry = new THREE.ShapeGeometry(shape, 12);
-      { const q = screenGeometry.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -bend * q.getX(i) ** 2); screenGeometry.computeVertexNormals(); }
-      const face = new THREE.Mesh(screenGeometry, new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.35, metalness: 0.1 }));
-      face.name = "room03-robot-face";
-      face.position.set(rcx, fy, (Number.isFinite(zc) ? zc : local.max.z) + lift + 0.02); // 2 cm proud like Room 01: the head's front bump showed through at 6 mm
-      const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xffe2a8 });
-      for (const sx of [-1, 1]) {
-        const eye = new THREE.Mesh(new THREE.CircleGeometry(fh * 0.13, 20), eyeMaterial);
-        const ex = sx * fw * 0.2; eye.position.set(ex, fh * 0.05, -bend * ex * ex + 0.002); face.add(eye);
-      }
-      pivot.add(face);
-      // Paul 2026-12-14: the same finer little robot as Rooms 01 and 02, built in the pivot's own space (the pivot is unturned here) and baked into the one merged body further down.
-      { const verts = [];
-        model.traverse((mesh) => { if (!mesh.isMesh) return; const pos = mesh.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(toLocal).clone()); });
-        robotExtras = buildRobotDetail(THREE, mergeGeometries, verts, measureRobotFace(THREE, verts, local)); }
+      const local = new THREE.Box3().setFromObject(model).applyMatrix4(toLocal);
+      const verts = [];
+      model.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const pos = mesh.geometry.attributes.position;
+        const matrix = new THREE.Matrix4().multiplyMatrices(toLocal, mesh.matrixWorld);
+        for (let i = 0; i < pos.count; i++) verts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(matrix));
+      });
+      const face = measureRobotFace(THREE, verts, local);
+      state.companion = addCompanion(THREE, pivot, verts, face, "room03-robot-face", onReady);
+      robotExtras = buildRobotDetail(THREE, mergeGeometries, verts, face);
     }
     pivot.rotation.y = ROBOT.yaw; pivot.updateMatrixWorld(true);
     const cream = new THREE.Color("#ece6dc"), belt = new THREE.Color("#e3b23c");
@@ -4000,7 +3973,7 @@ function loadRoom03Robot(scene, onReady) {
       c.needsUpdate = true;
       if (mesh.material) { mesh.material = mesh.material.clone(); mesh.material.vertexColors = true; }
     });
-    // One mesh, one draw call: body, face screen and eyes are baked into pivot space and merged (they were four meshes, +4 opening calls).
+    // Merge the rigid body, belt, antenna, ear modules and bezel in pivot space.
     {
       const toPivot = new THREE.Matrix4().copy(pivot.matrixWorld).invert();
       const parts = [];
@@ -4034,17 +4007,6 @@ function loadRoom03Robot(scene, onReady) {
       const bodyMeshes = [];
       model.traverse((mesh) => { if (mesh.isMesh) bodyMeshes.push(mesh); });
       for (const mesh of bodyMeshes) prepare(mesh.geometry.clone(), new THREE.Matrix4().multiplyMatrices(toPivot, mesh.matrixWorld), cream);
-      const face = pivot.getObjectByName("room03-robot-face");
-      if (face) {
-        face.updateMatrixWorld(true);
-        const faceToPivot = new THREE.Matrix4().multiplyMatrices(toPivot, face.matrixWorld);
-        prepare(face.geometry.clone(), faceToPivot, new THREE.Color(0x2b2d30));
-        for (const eye of [...face.children]) {
-          eye.updateMatrixWorld(true);
-          prepare(eye.geometry.clone(), new THREE.Matrix4().multiplyMatrices(toPivot, eye.matrixWorld), new THREE.Color(0xffe2a8));
-        }
-        pivot.remove(face);
-      }
       if (robotExtras) { // the finer parts are already in pivot space: no matrix. Belt in this room's lemon yellow, the lit edge and antenna tip in the eyes' warm light, the rest keep their graphite and cream.
         prepare(paintRobotPart(THREE, robotExtras.belt, "#e3b23c"), new THREE.Matrix4(), belt);
         prepare(robotExtras.detail, new THREE.Matrix4(), cream);
@@ -8865,6 +8827,7 @@ export async function start({ stage, onReady = () => {} }) {
   };
   // A small hop toward the camera when tapped (no motion if the visitor prefers reduced motion).
   const robotHop = () => {
+    robot.companion?.wink();
     if (!robot.ready || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     const started = performance.now();
     const step = (now) => {
@@ -9512,6 +9475,7 @@ export async function start({ stage, onReady = () => {} }) {
       controls.update(); render();
     },
     dispose: () => {
+      robot.companion?.dispose();
       stopRecords(); recordPlayer.stop(); document.removeEventListener("visibilitychange", onRecordHidden);
       clearInterval(vinylTimer); vinylRing.remove(); vinylStyle.remove();
       canvas.removeEventListener("pointerdown", vinylPointerDown, true); canvas.removeEventListener("pointerup", vinylPointerUp);

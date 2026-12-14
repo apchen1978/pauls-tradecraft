@@ -4,7 +4,7 @@
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
-import { measureRobotFace, robotScreenGeometry, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
+import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=5";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
@@ -192,6 +192,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   let robotHinted = false, bubbleTimer = 0, suppressRobotClick = false;
   const el = renderer.domElement;
   const tapTargets = { robot: null };
+  let companion;
   const lightSwitchHits = [];
   let toggleLightSwitch = () => false;
   const tapRay = new THREE.Raycaster();
@@ -319,6 +320,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     }
     const rb = tapTargets.robot;
     if (!rb || hopping || pendingRobot || leaving) return false;
+    companion?.wink();
 
     const home = { y: rb.position.y, yaw: rb.rotation.y };
     const facing = Math.atan2(camera.position.x - rb.position.x, camera.position.z - rb.position.z);
@@ -2139,10 +2141,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const verts = [], tv = new THREE.Vector3();
     rb.traverse((m) => { if (!m.isMesh) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(tv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone()); });
     const face = measureRobotFace(THREE, verts, b0), eyeMat = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
-    const screen = new THREE.Mesh(robotScreenGeometry(THREE, face), new THREE.MeshStandardMaterial({ color: "#2b2d30", roughness: .35, metalness: .1 })); screen.name = "room02-robot-face";
-    screen.position.set(face.rcx, face.fy, face.zc + face.lift + .02); // 2 cm proud, like Room 01
-    for (const sx of [-1, 1]) { const eye = new THREE.Mesh(new THREE.CircleGeometry(face.fh * .13, 20), eyeMat); const ex = sx * face.fw * .2; eye.position.set(ex, face.fh * .05, -face.bend * ex * ex + .002); screen.add(eye); }
-    rb.add(screen);
+    companion = addCompanion(THREE, rb, verts, face, "room02-robot-face", redraw);
     const built = buildRobotDetail(THREE, mergeGeometries, verts, face);
     const beltMesh = new THREE.Mesh(built.belt, new THREE.MeshStandardMaterial({ color: belt, roughness: .78, side: THREE.DoubleSide })); beltMesh.name = "room02-robot-belt"; beltMesh.receiveShadow = true; rb.add(beltMesh);
     const detailMesh = new THREE.Mesh(built.detail, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 })); detailMesh.name = "room02-robot-detail"; detailMesh.castShadow = detailMesh.receiveShadow = true; rb.add(detailMesh);

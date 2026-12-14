@@ -10,7 +10,7 @@ import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { createRoomMusic } from "./sound.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
-import { buildRobotDetail } from "./robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
+import { buildRobotDetail, makeRobotVisor, showExpression, robotPin } from "./robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 
 export const TEXT = {
   zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", floor: "地板", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
@@ -2741,63 +2741,15 @@ let lanternMat = null;
     const x = gx * fw, z = frontZ(rcx + x, fy + gy * fh);
     if (isFinite(z)) lift = Math.max(lift, z - (zc - bend * x * x));
   }
-  const screenShape = new THREE.Shape(), rr = fh * .35;
-  screenShape.moveTo(-fw / 2 + rr, -fh / 2); screenShape.lineTo(fw / 2 - rr, -fh / 2); screenShape.quadraticCurveTo(fw / 2, -fh / 2, fw / 2, -fh / 2 + rr);
-  screenShape.lineTo(fw / 2, fh / 2 - rr); screenShape.quadraticCurveTo(fw / 2, fh / 2, fw / 2 - rr, fh / 2); screenShape.lineTo(-fw / 2 + rr, fh / 2);
-  screenShape.quadraticCurveTo(-fw / 2, fh / 2, -fw / 2, fh / 2 - rr); screenShape.lineTo(-fw / 2, -fh / 2 + rr); screenShape.quadraticCurveTo(-fw / 2, -fh / 2, -fw / 2 + rr, -fh / 2);
-  const screenGeo = new THREE.ShapeGeometry(screenShape, 12);
-  // Draw the whole expression on the curved visor. One texture replaces the two
-  // eye meshes and is redrawn only when the expression changes.
-  {
-    const { position, uv } = screenGeo.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i);
-      position.setZ(i, -bend * x * x);
-      uv.setXY(i, .5 + x / fw, .5 + position.getY(i) / fh);
-    }
-    screenGeo.computeVertexNormals();
-  }
-  function paintVisor(ctx, pose) {
-    const asleep = pose === "sleep", wink = pose === "wink";
-    const glass = ctx.createLinearGradient(0, 0, 45, 160);
-    glass.addColorStop(0, "#354554"); glass.addColorStop(.46, "#101c29"); glass.addColorStop(1, "#08111b");
-    ctx.fillStyle = glass; ctx.fillRect(0, 0, 320, 160);
-    const dot = (x, y, rx, ry, fill) => {
-      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
-    };
-    const arc = (x, y, w, dy, colour, weight) => {
-      ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y + dy, x + w, y);
-      ctx.strokeStyle = colour; ctx.lineWidth = weight; ctx.lineCap = "round"; ctx.stroke();
-    };
-    arc(146, 22, 102, -18, "#ffffff24", 5);
-    for (const side of [-1, 1]) {
-      const x = 160 + side * 64;
-      dot(x + side * 24, 112, 18, 7, asleep ? "#874d46" : "#ec8a72");
-      if (asleep) arc(x, 83, 20, 16, "#c6a87b", 8);
-      else if (wink && side === 1) arc(x, 82, 22, -32, "#ffdf90", 11);
-      else {
-        ctx.shadowColor = "#ffb34f"; ctx.shadowBlur = 14;
-        dot(x, 75, 19, 27, "#ffc765");
-        ctx.shadowBlur = 0;
-        dot(x, 71, 16, 22, "#ffe7a3");
-        dot(x - 6, 62, 7, 8, "#fffef5");
-      }
-    }
-    arc(160, 100, asleep ? 10 : 19, wink ? 31 : 18, asleep ? "#b39170" : "#ffe8b2", 8);
-  }
-  const visor = canvasTex(320, 160, ctx => paintVisor(ctx, "awake"));
-  visor.wrapS = visor.wrapT = THREE.ClampToEdgeWrapping;
-  const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: visor, toneMapped: false }));
-  screen.name = "robot-visor";
-  screen.position.set(rcx, fy, zc + lift + .02);
+  const rr = fh * .35;
+  const screen = makeRobotVisor(THREE, { fw, fh, rr, bend, rcx, fy, zc, lift }, "robot-visor");
   const eyeMat = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
   const awakeEyeColor = eyeMat.color.clone();
   let expression = "awake", winkTimer;
   function setExpression(pose) {
     if (expression === pose) return;
     expression = pose;
-    paintVisor(visor.image.getContext("2d"), pose);
-    visor.needsUpdate = true;
+    showExpression(screen, pose);
   }
   const pinY = rbb.min.y + rH * .39, pinZ = frontZ(rcx, pinY);
   scene.add(screen); robotObj.attach(screen);
@@ -2922,27 +2874,15 @@ let lanternMat = null;
   // The door guide keeps its own friendly, steady face when the DJ reacts.
   const guideScreen = guidePivot.getObjectByName("robot-visor");
   guideScreen.material = screen.material.clone();
-  guideScreen.material.map = canvasTex(320, 160, ctx => paintVisor(ctx, "awake"));
+  const guideMap = screen.material.map.image.cloneNode();
+  guideMap.getContext("2d").drawImage(screen.material.map.image, 0, 0);
+  guideScreen.material.map = new THREE.CanvasTexture(guideMap);
+  guideScreen.material.map.colorSpace = THREE.SRGBColorSpace;
   guidePivot.getObjectByName("robot-glow").material = eyeMat.clone();
   // A miniature vinyl pin belongs only to the DJ. Measure against the shell,
   // not the arm or the visor, so the pin stays seated when the robot hops.
   if (Number.isFinite(pinZ)) {
-    const record = canvasTex(128, 128, ctx => {
-      ctx.fillStyle = "#bc884c"; ctx.fillRect(0, 0, 128, 128);
-      const disc = (radius, colour) => {
-        ctx.beginPath(); ctx.arc(64, 64, radius, 0, Math.PI * 2); ctx.fillStyle = colour; ctx.fill();
-      };
-      disc(62, "#ffdda0"); disc(55, "#172334");
-      for (const r of [49, 42, 35]) {
-        ctx.beginPath(); ctx.arc(64, 64, r, 0, Math.PI * 2);
-        ctx.strokeStyle = "#455568"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      disc(26, "#f08a50"); disc(8, "#fff4d2");
-    });
-    record.wrapS = record.wrapT = THREE.ClampToEdgeWrapping;
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .012, 32).rotateX(Math.PI / 2),
-      new THREE.MeshStandardMaterial({ map: record, roughness: .38, emissiveMap: record, emissive: 0xffffff, emissiveIntensity: .36 }));
-    pin.name = "dj-record-pin"; pin.position.set(rcx, pinY, pinZ + .003);
+    const pin = robotPin(THREE); pin.position.set(rcx, pinY, pinZ + .003);
     scene.add(pin); robotObj.attach(pin);
   }
   const guideHome = { y: guidePivot.position.y, r: guidePivot.rotation.y };
