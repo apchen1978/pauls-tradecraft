@@ -243,6 +243,18 @@ function applyZoom(level, focusX, focusY) {
   if (zoomLevel <= ZOOM_MIN + 0.01) { stage.scrollLeft = 0; stage.scrollTop = 0; }
   syncZoomUi();
 }
+// Keep the exit visible. Only dim secondary controls after pointer users stop moving.
+let idleTimer;
+function wakeControls(event) {
+  clearTimeout(idleTimer);
+  zoom.classList.remove("is-idle");
+  if (event?.type === "keydown" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  idleTimer = setTimeout(() => zoom.classList.add("is-idle"), 3500);
+}
+zoom.addEventListener("pointermove", wakeControls);
+zoom.addEventListener("pointerdown", wakeControls);
+zoom.addEventListener("keydown", wakeControls);
+
 function openZoom() {
   const piece = PIECES[selected];
   zoom.hidden = false;
@@ -253,9 +265,11 @@ function openZoom() {
   zoomImage.src = piece.image;
   if (zoomImage.complete && zoomImage.naturalWidth > 0) ready();
   $("zoom-close").focus();
+  wakeControls();
 }
 function closeZoom() {
   if (zoom.hidden) return;
+  clearTimeout(idleTimer);
   zoom.hidden = true;
   zoomImage.removeAttribute("src");
   $("zoom-open").focus({ preventScroll: true });
@@ -324,7 +338,8 @@ dialog.addEventListener("cancel", (event) => {
 
 dialog.addEventListener("keydown", (event) => {
   if (event.key === "Tab") {
-    const controls = [...dialog.querySelectorAll("button:not([disabled]), a[href]")].filter((control) => control.offsetParent !== null);
+    const scope = zoom.hidden ? dialog : zoom;
+    const controls = [...scope.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]')].filter((control) => control.offsetParent !== null);
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) {
@@ -342,6 +357,7 @@ dialog.addEventListener("keydown", (event) => {
   }
 });
 dialog.addEventListener("close", () => {
+  clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
   trigger?.focus({ preventScroll: true });
