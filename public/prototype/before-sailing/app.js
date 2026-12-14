@@ -1,0 +1,344 @@
+import { harbor } from './harbor.js?v=auto';
+import { goal,limit,ceiling,quoteAllowed,model,buffer,dye,outstanding } from './economics.js?v=auto';
+
+const $ = selector => document.querySelector(selector);
+const sunset = harbor($('canvas'));
+let en = new URLSearchParams(location.search).get('lang') === 'en';
+const t = (zh,english) => en ? english : zh;
+const money = n => (n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US');
+const rate = p => '$'+(p/100).toFixed(2);
+const dayText = day => t('第 '+day+' 天','Day '+day);
+const times = ['17:40','17:47','17:53','17:58','18:00'];
+const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false});
+let s = initial();
+const past = [];
+const signed = () => s.decision==='signed';
+const held = () => s.decision==='decline';
+const line = (heading,sub='') => `<div class="pt-line"><span class="pt-question">${heading}</span><span class="pt-caption">${sub}</span></div>`;
+const button = (key,text,cls='pt-action') => `<button type="button" data-do="${key}" class="${cls}">${text}</button>`;
+const choice = (id,name,txt) => button(id,`<span class="pt-who">${name}</span><span>${txt}</span><span class="pt-arrow" aria-hidden="true">›</span>`,'pt-choice');
+const toggle = (id,label) => `<label class="pt-tick"><input type="checkbox" id="${id}" ${s[id]?'checked':''}>${label}</label>`;
+const phone = {
+  intro: {
+    name:['Mia Tan','Mia Tan'], job:['新加坡 · 飯店採購經理','Singapore · Purchasing manager'],
+    voice:['Paul，第一間飯店的東、西兩翼要 2,400 m² 壁布。每平方公尺從 $12.50 降到 $11.50，免訂金，裝船後 90 天付。六點前你點頭，我就下單。後面還有四間。', 'Paul, we need 2,400 m² of wallcovering for both wings of our first hotel. Can you do $11.50 per m² instead of $12.50, with no deposit and 90 days from shipment? Say yes by six and the order is yours. Four more hotels could follow.']
+  },
+  buy:{
+    name:['Mia Tan','Mia Tan'], job:['採購經理','Buyer'],
+    ask:['先不算後面四間，這一間還有多少預算？','Leaving the other four hotels aside, how much room is there in this budget?'],
+    voice:['老實說，後面四間還沒核准。這一間我還有 $720 可以調度。工程部省下的錢也可以全數轉進壁布預算。','The other four hotels haven’t been approved. I can add $720 to this order. Any savings on site can go toward the wallcovering too.'],
+    memo:['本單預算可加 $720，後續四館未定。','An extra $720 for this order. Four hotels still unconfirmed.']
+  },
+  site:{
+    name:['林主任','Ms Lin'], job:['工地主任','Site manager'],
+    ask:['東翼和西翼，真的要同一天到貨嗎？','Do both wings really need delivery on the same day?'],
+    voice:['西翼要晚 105 天才開工。分兩批、各出 1,200 m²，剛好能省下 $1,440 倉租。採購同意把這筆錢加進壁布預算。','The west wing starts 105 days later. Two shipments of 1,200 m² each, 105 days apart, save us $1,440 in storage. Purchasing can put that toward the order.'],
+    memo:['分兩批相隔 105 天，可轉入 $1,440 倉租。','Two shipments 105 days apart free up $1,440 in storage costs.']
+  },
+  mill:{
+    name:['許先生','Mr Hsu'], job:['布廠負責人','Mill director'],
+    ask:['這批布款，能留一部分等我收款再付嗎？','Could part of my payment wait until the buyer pays me?'],
+    voice:['交情歸交情，我也要發薪水。每批裝船先付六成布款，四成留到裝船後第 100 天。整單多收 $300，按出貨量分攤。','I have a payroll to meet too, Paul. Pay 60% of each lot on shipment and 40% on day 100. The $300 fee for the whole order is payable in proportion to each shipment.'],
+    memo:['六成現付，四成第 100 天付。整單加 $300。','60% on shipment, 40% on day 100. Total fee $300.']
+  },
+  po:{
+    name:['Mia Tan','Mia Tan'], job:['採購單 · 付款條款','Purchase order · Payment terms'],
+    voice:['買方應於每批貨物送達工地並簽收之日起第 90 天，全額支付該批貨款。','Payment in full is due 90 days from the date each shipment is received and signed for at the project site.']
+  }
+};
+
+function message() {
+  const c=phone[s.step===0?'intro':s.step===3?'po':s.calls.at(-1)];
+  const english=s.step===3 ? !s.translated : en!==s.translated;
+  return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
+    ${button('translate',english?'中文':'EN','pt-flat')}</div>
+    <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+c.voice[1]+'”':'「'+c.voice[0]+'」'}</div>`;
+}
+
+function options(){
+  if(s.step<2){
+    const title=s.step?t('最後一通，打給誰？','One call left. Who gets it?'):t('第一通，你打給誰？','Who gets your first call?');
+    return line(title,s.step?t('六點前要回覆','Reply by six'):t('只夠打兩通電話','Only two calls'))+
+      '<div class="pt-choices">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>choice(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
+  }
+  if(s.step===2){
+    const first=phone[s.calls[0]];
+    return line(t('開出你的條件','Make your offer'),t('免訂金 · 每批裝船後 90 天','No deposit · 90 days from shipment'))+
+      `<div class="pt-facts"><div><strong>${t(...first.name)}</strong>${t(...first.memo)}</div></div>
+       <div class="pt-split"><label for="pt-cost">${t('每平方公尺報價','Unit price')}</label><span class="pt-price"><output for="pt-cost" id="quote"></output> <small>/ m²</small></span></div>
+       <div class="pt-slide"><button type="button" data-do="minus" aria-label="${t('減五美分','Minus five cents')}">−</button>
+       <input type="range" min="1150" max="1250" step="5" value="${s.price}" id="pt-cost">
+       <button type="button" data-do="plus" aria-label="${t('加五美分','Plus five cents')}">+</button></div>
+       ${s.calls.includes('site')?toggle('split',t('分兩批出貨，每批出口前費用 $600','Two shipments, $600 in pre-export costs each')):''}
+       ${s.calls.includes('mill')?toggle('credit',t('採用布廠的延期付款方案，加 $300','Take the mill’s credit terms for $300')):''}
+       <div role="alert" class="pt-bad" id="reject"></div>
+       <div class="pt-rack">${button('bid',t('向 Mia 模擬報價','Simulate offer to Mia'),'pt-action pt-primary')}</div>`;
+  }
+  if(s.step===3){
+    return line(t('採購單來了。你簽嗎？','Would you sign this order?'),t('裝船到工地簽收需 20 天','Site receipt is 20 days after shipment'))+
+      '<div class="pt-choices">'+
+      choice('signed',t('照單簽回','Sign'),t('確認單價與數量，接受採購單條款。','Confirm the price and volume and accept the terms.'))+
+      choice('edited',t('改一行字','Amend'),t('請改為每批提單所載裝船日起算 90 天。','Ask for 90 days from the on-board date on each bill of lading.'))+
+      choice('decline',t('暫不接單','Hold'),t('先不承諾，保留下一次合作機會。','Leave room for another conversation.'))+'</div>';
+  }
+  return '';
+}
+
+function book(m){
+  const text={ship:t('裝船付款','Shipping day'),mill:t('布款尾款','Mill balance'),in:t('收款','Receipt')};
+  const tag=[t('全案','Order'),t('東翼','East'),t('西翼','West')];
+  return `<table aria-label="${t('現金收支明細','Cash movements')}"><thead><tr>${[t('天數','Day'),t('事件','Event'),t('收支','Flow'),t('累計','Balance')].map(l=>'<th scope="col">'+l+'</th>').join('')}</tr></thead>
+     <tbody>${m.flows.map(e=>`<tr><td>${e.day}</td><td>${tag[e.lot]} · ${text[e.kind]}</td><td>${e.n>0?'+':''}${money(e.n)}</td><td class="${e.cash===-m.peak?'pt-bad':''}">${money(e.cash)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function updateLedger(){
+  const m=model(s,signed(),s.delay);
+  const drop=held();
+  const stat=(label,n,ok,sub)=>`<div class="pt-metric"><span class="pt-label">${label}</span><div class="pt-metrics ${ok?'pt-good':'pt-bad'}"><b class="pt-val">${money(n)}</b><span class="pt-goal">${sub}</span></div></div>`;
+  const ok=m.net>=goal, safe=m.peak<=limit;
+  const stage=[t('買方條件','Buyer’s terms'),t('暫估','Estimate'),t('試算','Your offer'),t('原報價 · 裝船日起算','Offer · From shipment'),drop?t('暫緩','On hold'):s.delay?t('壓力測試','Stress test'):t('訂單試算','Order')][s.step];
+  const summary=[stage,rate(s.price)+'/m²',s.split?t('分兩批','Two lots'):t('單批','One lot'),s.credit?t('布廠放帳','Mill credit'):t('布款現付','Cash to mill')].join(' · ');
+  $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
+    ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000')}
+    ${stat(t('最高墊款','Peak funding'),drop?0:m.peak,drop||safe,drop?t('未接單','On hold'):(safe?t('額度內','Within'):t('超額','Over'))+' · ≤ $15,000')}</div>
+    <div class="pt-terms">${t('本局設定 · FOB 基隆，海運由買方負擔。門檻僅供示範。','FOB Keelung · Buyer pays ocean freight. Illustrative limits only.')}</div>`;
+  if(s.step===2){
+    $('#quote').textContent=rate(s.price);
+    $('#pt-cost').value=s.price;
+    $('#pt-cost').setAttribute('aria-valuetext',rate(s.price)+' / m²');
+    $('#reject').textContent='';
+  }
+  const cash=drop?model(s,true,s.delay):m;
+  $('#cash').innerHTML=`<div class="pt-fine">
+   ${drop?t('以下推演照簽原單的結果。','Hypothetical acceptance of the original PO. '):''}
+   ${t(`收入 ${money(cash.sales)}，布款 $21,600（每平方公尺 $9），出口前費用 ${money(cash.handling)}，延期費 ${money(cash.fee)}。訂單貢獻 ${money(cash.net)}，未扣固定費用、稅及資金成本。`,
+      `Revenue ${money(cash.sales)} less $21,600 for material ($9/m²), ${money(cash.handling)} for pre-export costs and ${money(cash.fee)} in credit fees leaves ${money(cash.net)} before overhead, tax and financing costs.`)}
+   <p>${s.credit?t('各批裝船日付六成布款及按量分攤的延期費，四成布款於該批第 100 天付。','60% of material and the pro rata fee are due at shipment, 40% on day 100 of each lot.'):t('每批裝船日付清該批布款。','The mill is paid in full as each lot ships.')}
+   ${t('每批裝船日另付 $600。從首批裝船日算起，同日先付款再收款。未簽約的四館不計入收入。','Each shipment also costs $600. Day 0 is the first shipment. Pay before collecting on the same day. Four unconfirmed hotels are excluded.')}</p>
+   ${book(cash)}
+   ${t('資金需求最高點','Peak funding')} · ${dayText(cash.worst)} · ${money(cash.peak)}</div>`;
+}
+
+function verdict(){
+  const a=model(s),b=model(s,true);
+  const diff=money(b.peak-a.peak);
+  const shortage=money(b.peak-limit);
+  let title,why;
+  if(held()){
+    title=t('你決定先保留現金。','You held the order.');
+    why=t(`如果照簽，資金缺口會超出額度 ${shortage}。`,`Signing would have put you ${shortage} over your funding limit. `)+
+      (a.ok?t('改以裝船日為準，則兩道門檻都能守住。','Switching to the shipment date meets both targets.'):t('只改起算日仍無法同時達標。','Changing the date alone would not meet both targets.'));
+  }else if(signed()){
+    title=t(`簽到了訂單，周轉金卻差 ${shortage}。`,`Order secured. Funding falls ${shortage} short.`);
+    why=b.peak>a.peak?t(`工地簽收晚了 20 天。訂單貢獻沒變，最高墊款卻增加 ${diff}。`,`Site receipt adds 20 days. Contribution stays the same, but peak funding rises by ${diff}.`):
+        t('收款前就要付清布款和出口前費用。可以試著分批或向布廠爭取帳期。','All costs fall due before payment. Try split shipments or credit from the mill.');
+  }else if(!a.ok){
+    title=t('Mia 同意改約，條件仍未達標。','Mia agreed. The order still misses a target.');
+    why=a.peak>limit?t('在第一筆收款前就得付清整筆成本。再試試分批或布廠放帳。','You pay all costs before the first receipt. Try two lots or mill credit.'):
+        t('分批多付了一筆出口前費用。試著把省下的倉租談回單價裡。','You pay a second export charge. Try negotiating a share of the storage savings.');
+  }else{
+    title=t(`成交。改了一行，少墊 ${diff}。`,`Deal. One line frees up ${diff}.`);
+    why=s.split?t('東翼第 90 天收款，西翼第 105 天才出貨。若從簽收日起算，第一筆款要到第 110 天才來。','The east wing pays on day 90, before the west wing ships on day 105. From site receipt, the first payment arrives on day 110.'):
+      t('第 90 天收到客戶付款，第 100 天才付布廠尾款。若從簽收日起算，先後順序就反過來了。','You collect on day 90 and pay the mill balance on day 100. Starting at site receipt reverses that order.');
+  }
+  const room=ceiling(s)-s.price;
+  if(!held() && room>0) why+=t(`這次問到的預算還有每平方公尺 ${rate(room)} 的空間。`,` The budget you uncovered allows another ${rate(room)} per m².`);
+  return `<div class="pt-head"><div class="pt-name">${held()?t('暫緩承諾','On hold'):signed()?t('照單簽回','Signed as written'):t('Mia 同意改約','Mia accepted the change')}<span>${t('按期收款情境','On-time scenario')}</span></div></div>
+   <h2 class="pt-end">${title}</h2><div class="pt-summary">${why}</div>`;
+}
+
+function comparison(){
+  const a=model(s,false,s.delay), b=model(s,true,s.delay);
+  const end=b.flows.at(-1).day;
+  const max=1.08*Math.max(limit,a.peak,b.peak);
+  const x=d=>8+304*d/end, y=cash=>6+90*Math.max(0,-cash)/max;
+  function trace(m) {
+    return m.flows.reduce((d,e)=>d+' H'+x(e.day)+' V'+y(e.cash),'M8 6')+' H312';
+  }
+  const aa=outstanding(a,s.day),bb=outstanding(b,s.day),n=buffer(s);
+  const explanation=n<0?t('即使按裝船日準時收款，墊款也會超額。','Even on-time payment from shipment exceeds your funding limit.'):
+    t(`按裝船日起算，最多能晚收 ${n} 天。再晚一天，即使當日收到款，先付後收也會在日間超額。`,`From shipment you can absorb ${n} days of delay. One more day breaches the limit before that day’s receipt clears.`);
+  $('#pt-day').max=end;
+  $('#pt-day').value=s.day;
+  $('#pt-day').setAttribute('aria-valuetext',dayText(s.day));
+  const info=(name,amount,m,pattern)=>`<div><span class="${pattern}"></span>${name}<b>${money(amount)}</b><small>${t('最高','Peak')} ${money(m.peak)}</small></div>`;
+  $('#compare').innerHTML=`<div class="pt-graph-key">
+    ${info(t('裝船日起算','Shipment'),aa,a,'pt-solid')}
+    ${info(t('簽收日起算','Site receipt'),bb,b,'pt-dash')}</div>
+    <svg class="pt-cashchart" role="img" aria-label="${t('兩種起算日的墊款變化。線越低，墊款越多。','Funding under both clauses. Lower lines mean more cash tied up.')}" viewBox="0 0 320 103">
+     <rect x="8" y="${y(-limit)}" width="304" height="${99-y(-limit)}" fill="currentColor" opacity=".09"/>
+     <path d="M8 6 H312 M8 ${y(-limit)} H312" stroke="currentColor" opacity=".4" stroke-width="1"/>
+     <path class="pt-bl-line" d="${trace(a)}"/><path class="pt-po-line" d="${trace(b)}"/>
+     <path d="M${x(s.day)} 2 V100" stroke="currentColor" stroke-width="1" opacity=".65"/>
+     <circle cx="${x(s.day)}" cy="${y(-aa)}" r="3.6" fill="#80e8d0"/>
+     <rect x="${x(s.day)-3}" y="${y(-bb)-3}" width="6" height="6" fill="#ffb471"/>
+    </svg>
+    <div class="pt-rail"><span>${dayText(0)}</span><span>${t('陰影區超過 $15,000','Shaded > $15,000')}</span><span>${dayText(end)}</span></div>
+    <div class="pt-delta" role="status">${dayText(s.day)} · ${t('日終墊款差額','End-of-day gap')} ${money(Math.abs(bb-aa))}</div>
+    <div class="pt-comment">${explanation}</div>`;
+}
+
+function letter(){
+  const intro = held() ? 'Thank you for considering us. Please hold the order for now. We can revisit it if there is flexibility on payment terms.' :
+    `Thank you for your order for 2,400 m² of wallcovering at US${rate(s.price)} per m² (US${money(s.price*24)} total, FOB Keelung), with no deposit. Ocean freight is for your account. ${s.split?'We will ship 1,200 m² for each wing, 105 days apart, starting with the east wing.':'We will ship the entire order in one lot.'}`;
+  const terms=held()?'I hope we can work together on this project.':signed()?'Payment is due in full 90 days after each shipment is signed for at the project site.':
+    'Please amend the clause to read “Payment for each shipment is due 90 days from the on-board date shown on the corresponding bill of lading.” We can confirm upon receipt of the revised PO.';
+  const zh=held()?'謝謝您考慮與我們合作。這份訂單請先暫緩，若付款條件有調整空間，我們很樂意再談。':
+    `謝謝訂購 2,400 m² 壁布，每平方公尺 ${rate(s.price)}，總價 ${money(s.price*24)}。FOB 基隆，免訂金，海運由貴方負擔。${s.split?'東翼先出，105 天後出西翼，各 1,200 m²。':'本單一次出貨。'}${signed()?'每批工地簽收後 90 天付清。':'請將付款條件改為每批提單所載裝船日起算 90 天付清。收到修訂版採購單後，我們即可確認。'}`;
+  return `<details><summary>${t('看中英回覆範例','Sample reply in English and Chinese')}</summary>
+   <div lang="en" class="pt-letter">Dear Mia,
+
+${intro}
+
+${terms}
+
+Best regards,
+Paul</div><p lang="zh-Hant">${zh}</p><p class="pt-caption">${t('預寫情境對話，不會寄出。','Scripted exercise. No message is sent.')}</p></details>`;
+}
+
+function encore(){
+  const m=s.batch?dye(s.batch,s.delay):null;
+  const option=(key,txt)=>`<button type="button" class="pt-dye-option" data-do="dye-${key}" aria-pressed="${key===s.batch}">${txt}</button>`;
+  const note=s.batch==='hold'?t('先確認批號、封樣、保留數量與期限，再談允收色差。','Get the batch ID, approved sample, reserved quantity, holding period and color tolerance in writing.'):
+    s.batch==='lock'?t('用 $300 換取延後支付 $8,640 的空間。若第一筆款晚到，第二批出貨前仍可能缺現金。','The $300 fee defers $8,640. If the first receipt slips, the second shipment can still strain cash.'):
+    t('兩批布款 $21,600 都在第一天付清，還要加上第一筆出口前費用 $600。','Both lots cost $21,600 up front, plus $600 in pre-export costs on day zero.');
+  $('#batch').innerHTML=`<p class="pt-linequote">${t('「兩翼的牆在大廳接起來。你能保證兩批壁布來自同一染批嗎？」','“The two wings meet in the lobby. Can you reserve one dye lot for both?”')}</p>
+    <div class="pt-swatch" aria-hidden="true"></div>
+    <p>${t('獨立加演。布廠同意同批生產、分批交貨。每平方公尺 $12.40，兩批各 1,200 m²，相隔 105 天。每批出口前費用 $600，裝船後 90 天收款。前一局布廠條件不沿用。','Separate exercise. The mill will make one dye lot for two shipments of 1,200 m² each at $12.40/m², 105 days apart. Each costs $600 before export. Payment is due 90 days from shipment. The previous mill terms do not apply.')}</p>
+    <p class="pt-caption">${t('沿用上方收款延遲設定','Same payment delay as above')} · ${s.delay} ${t('天','days')}</p>
+    <div class="pt-options">
+    ${option('full',t('一次付清兩批布款，免保留費','Pay for both lots now, with no reservation fee'))}
+    ${option('lock',t('首批付清，第二批先付兩成，另付 $300 保留費','Pay for the first lot plus 20% of the second and a $300 fee'))}
+    ${option('hold',t('先不承諾，要求書面確認','Wait for written confirmation'))}</div>
+    <div role="status">${m?`<div class="pt-newresult"><strong>${s.batch==='hold'?t('暫緩接單','On hold'):m.ok?t('兩項門檻都達標','Both targets met'):t('超出額度 ','Over the limit by ')+money(m.peak-limit)}</strong>
+      <div>${t('訂單貢獻','Contribution')} ${money(m.net)} · ${t('最高墊款','Peak funding')} ${money(m.peak)}</div>
+      <p>${note}</p>${m.flows.length?book(m):''}</div>`:''}</div>
+    <p class="pt-caption">${t('同染批仍須確認樣品和允收色差。','Even one dye lot needs an approved sample and agreed color tolerance.')}</p>`;
+}
+
+function endPanel(){
+  return `<div class="pt-contract">
+      <p>${t('買方原文','Buyer’s PO')} · <strong>${t('工地簽收日','Signed receipt on site')}</strong> + 90</p>
+      <p>${t('改約版本','Amendment')} · <strong>${t('提單所載裝船日','On-board date')}</strong> + 90</p>
+    </div>
+    <div class="pt-rack">${button('reprice',t('回到報價','Revise offer'))}${button('again',t('重新談判','Play again'),'pt-action pt-primary')}</div>
+    <section class="pt-film">
+      <div class="pt-kicker">01　/　THE PAYMENT CLAUSE</div>
+      <h2>${t('同一張單，兩種收款日','One order, two payment dates')}</h2>
+      <p>${t('拖曳日期，看當天還墊著多少錢。線越低，墊款越多。','Move through time. The lower the line, the more cash is tied up.')}</p>
+      <div id="compare"></div>
+      <label for="pt-day">${t('回放日期','Replay date')}</label>
+      <input id="pt-day" type="range" min="0" step="1">
+      <div class="pt-split"><label for="delay">${t('收款延遲','Extra days to collect')} · <output id="wait" for="delay"></output></label>
+        ${button('stress',t('晚收 30 天','+30 days'),'stress')}${button('clear',t('準時','On time'),'stress')}</div>
+      <input id="delay" type="range" min="0" max="30" value="${s.delay}">
+      <details><summary>${t('核對兩份收支表','Compare both ledgers')}</summary><div id="both"></div></details>
+    </section>
+    ${letter()}
+    <details class="pt-act"><summary><span class="pt-kicker">02　/　${t('翌日 08:15 · 加演','Next day 08:15 · Encore')}</span>
+    <b>${t('兩翼相連，不能有色差。','Two wings, one dye lot.')}</b></summary><div id="batch"></div></details>
+    <div class="pt-more">${t('試試其他獨立範例','Explore other sample orders')}
+    <a href="https://apchen1978.github.io/commercial-decision-desk/${en?'?lang=en':''}#mode-sample">${t('檢查能否承諾','Check readiness')} ↗</a>
+    <a href="https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001${en?'&amp;lang=en':''}">${t('試算另一筆訂單','Test another order')} ↗</a></div>`;
+}
+
+function refresh(){
+  updateLedger();
+  if(s.step!==4)return;
+  s.day=Math.min(s.day,model(s,true,s.delay).flows.at(-1).day);
+  $('#wait').textContent=s.delay+t(' 天',' days');
+  $('#delay').value=s.delay;
+  comparison();
+  $('#both').innerHTML=t('裝船日起算','From shipment')+book(model(s,false,s.delay))+t('簽收日起算','From signed receipt')+book(model(s,true,s.delay));
+  encore();
+}
+
+function render(){
+  const lang=t('zh','en');
+  document.documentElement.lang=t('zh-Hant','en');
+  document.title=t('離港之前','Before Sailing')+' | Paul’s Tradecraft';
+  $('#back').href='/?lang='+lang+'#before-sailing';
+  $('#back').textContent=t('← 回作品集','← Portfolio');
+  $('[data-do="language"]').textContent=t('English','繁體中文');
+  $('.pt-title').textContent=t('離港之前','Before Sailing');
+  $('time').textContent=times[s.step];
+  $('#route').textContent=t('基隆 → 新加坡','Keelung → Singapore');
+  $('#scene').innerHTML=s.step===4?verdict():message();
+  $('#turn').innerHTML=options();
+  $('#tools').innerHTML=`<div class="pt-tool-row">${s.step?button('undo',t('上一步','Back one step'),'pt-flat'):''}
+    <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>`;
+  $('#ending').innerHTML=s.step===4?endPanel():'';
+  $('.pt-foot').innerHTML=`<a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
+  refresh();
+  sunset(s.step,s.decision==='edited'&&model(s).ok);
+}
+
+function next(){
+  past.push({...s,calls:[...s.calls]});
+  s.step++;
+  s.translated=false;
+}
+function act(key) {
+  if(key==='language'){
+    const open=Array.from(document.querySelectorAll('details'),el=>el.open);
+    en=!en;
+    history.replaceState(null,'',location.pathname+'?lang='+t('zh','en'));
+    render();
+    document.querySelectorAll('details').forEach((el,i)=>el.open=!!open[i]);
+    return;
+  }
+  if(key==='translate'){
+    s.translated=!s.translated;
+    $('#scene').innerHTML=message();
+    $('[data-do="translate"]').focus({preventScroll:true});
+    return;
+  }
+  if(key==='plus'||key==='minus'){
+    s.price=Math.max(1150,Math.min(1250,s.price+(key==='plus'?5:-5)));
+    refresh();return;
+  }
+  if(key==='stress'||key==='clear'){
+    s.delay=key==='stress'?30:0;
+    refresh();return;
+  }
+  if(key.startsWith('dye-')){
+    s.batch=key.slice(4);
+    encore();
+    $('[data-do="'+key+'"]').focus({preventScroll:true});return;
+  }
+  if(key==='undo' && past.length) s=past.pop();
+  else if(key==='again'){s=initial();past.length=0}
+  else if(key==='reprice'){while(s.step>2)s=past.pop()}
+  else if(['buy','site','mill'].includes(key)&&s.step<2&&!s.calls.includes(key)){
+    next();s.calls.push(key);
+    if(key==='buy')s.price=1180;
+    if(key==='site')s.split=true;
+    if(key==='mill')s.credit=true;
+  }else if(key==='bid'&&s.step===2){
+    if(!quoteAllowed(s)){
+      const delta=money((s.price-ceiling(s))*24);
+      $('#reject').textContent=t(`Mia 回覆「這比預算高了 ${delta}，還能調一下嗎？」`,`Mia replies “That’s ${delta} over budget. Can you adjust it?”`);
+      return;
+    }
+    next();
+  }else if(s.step===3&&['signed','edited','decline'].includes(key)){
+    next();s.decision=key;s.day=s.split?105:s.credit?100:90;
+  }else return;
+  render();
+  $('#scene').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click',e=>{
+  const key=e.target.closest('button[data-do]')?.dataset.do;
+  if(key)act(key);
+});
+document.addEventListener('input',({target:el})=>{
+  if(el.id==='pt-day'){s.day=Number(el.value);comparison();return}
+  if(el.id==='pt-cost')s.price=Number(el.value);
+  else if(el.id==='delay')s.delay=Number(el.value);
+  else if(['split','credit'].includes(el.id))s[el.id]=el.checked;
+  else return;
+  refresh();
+});
+render();

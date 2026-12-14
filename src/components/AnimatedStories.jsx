@@ -39,30 +39,30 @@ export default function AnimatedStories() {
         <p className="eyebrow">{c.eyebrow}</p>
         <h2 id="animated-stories-heading" className="mt-3 max-w-3xl text-[1.6rem] font-semibold leading-[1.2] tracking-[-0.02em] text-bone md:text-[2.25rem]">{c.headline}</h2>
         <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-ondark md:text-base">{c.intro}</p>
-        <ul className="mt-7 grid gap-5 md:grid-cols-3 md:gap-6">
+        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-3 md:gap-6">
           {STORIES.map((story) => {
             const s = story[lang] ?? story.zh;
             return (
               <li key={story.id} className="flex">
-                <article className="story-card glass-card hairline-gradient group relative flex w-full flex-col overflow-hidden rounded-card">
+                <article className="story-card glass-card hairline-gradient group relative flex w-full flex-col overflow-hidden rounded-card max-md:grid max-md:grid-cols-[31%_1fr] max-md:gap-x-3 max-md:gap-y-1 max-md:p-3">
                   <a
                     href={`/prototype/${story.id}/?from=home&lang=${lang}`}
                     aria-label={`${s.title} — ${c.play}`}
-                    className="story-card__poster relative block overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan"
+                    className="story-card__poster relative block overflow-hidden max-md:row-span-2 max-md:aspect-auto! max-md:w-full max-md:min-w-0 max-md:min-h-20 max-md:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan"
                   >
-                    <img src={story.poster} width="1200" height="630" alt="" loading="lazy" decoding="async" className="story-card__img block h-full w-full object-cover" />
+                    <img src={story.poster} width="1200" height="630" alt="" loading="lazy" decoding="async" className="story-card__img max-md:absolute max-md:inset-0 block h-full w-full object-cover" />
                     <span aria-hidden="true" className="story-card__sheen" />
                     <span aria-hidden="true" className="story-card__play">
                       <span className="story-card__ring" />
                       <Play size={20} weight="fill" />
                     </span>
-                    <span className="story-card__time">35 s</span>
+                    <span className="story-card__time max-md:hidden">35 s</span>
                   </a>
-                  <div className="flex flex-1 flex-col p-4 md:p-5">
-                    <p className="font-mono text-xs font-semibold text-amber">{s.tag}</p>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-bone md:text-xl">{s.title}</h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ondark">{s.body}</p>
-                    <a href={`/prototype/${story.id}/?from=home&lang=${lang}`} className="tap-target mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-gold transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
+                  <div className="flex flex-1 flex-col p-4 max-md:contents md:p-5">
+                    <p className="font-mono text-xs font-semibold text-amber max-md:self-end">{s.tag}</p>
+                    <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-bone max-md:mt-0 max-md:text-base md:text-xl">{s.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ondark max-md:col-span-2 max-md:mt-1 max-md:leading-snug">{s.body}</p>
+                    <a href={`/prototype/${story.id}/?from=home&lang=${lang}`} className="tap-target mt-4 inline-flex max-md:hidden items-center gap-1.5 self-start text-sm font-semibold text-gold transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
                       <span>{c.play}</span>
                       <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </a>
