@@ -18,11 +18,13 @@ export async function loadLoungeCompanion({ x, y, z, yaw }) {
   // Keep the Room 01 cream shell readable beside the dark Lounge wall without adding a scene light.
   const body = new THREE.MeshPhysicalMaterial({
     color: "#ece6dc", roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.3,
-    emissive: "#ebd5bf", emissiveIntensity: 0.27,
+    emissive: "#ebd5bf", emissiveIntensity: 0.12,
   });
   const verts = [];
   model.traverse((mesh) => {
     if (!mesh.isMesh) return;
+    // The shared GLB ships without normals. The lit shell needs them to retain its shape in shade.
+    if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
     mesh.material = body;
     mesh.receiveShadow = true;
     const pos = mesh.geometry.attributes.position;
