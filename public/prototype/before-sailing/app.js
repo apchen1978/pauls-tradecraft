@@ -564,7 +564,7 @@ function render(){
   $('#tools').innerHTML=`<div class="pt-tool-row">${s.step?button('undo',t('上一步','Back one step'),'pt-flat'):''}
     <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>`;
   $('#ending').innerHTML=s.step===4?endPanel():'';
-  $('.pt-foot').innerHTML=glossary()+`<a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
+  $('.pt-foot').innerHTML=glossary()+`<a href="../before-sailing-food/?lang=${lang}">${t('換個行業看：食品包材版（紙餐盒）','Another trade: paper food boxes')}</a><a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
   refresh();
   sunset(s.step,s.decision==='edited'&&model(s).ok);
 }
