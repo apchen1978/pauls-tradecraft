@@ -8,12 +8,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 249287, meshes: 135 }),
+  scene: Object.freeze({ vertices: 257954, meshes: 141 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
-  caps: Object.freeze({ vertices: 250000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
+  // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
+  caps: Object.freeze({ vertices: 260000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -143,5 +144,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "robot counter round 2 (GrokBot, Paul: next step, free rein): the straw holder is an enamel cup with a foot ring, a rolled rim and a darker inside wall, and its 46 straws are a looser hand-filled bunch with more varied heights and a slight fan, still inside the wall; the sage-green ceramic biscuit jar (kept ceramic, as Paul decided) gets a foot ring, belly and shoulder, a slimmer brass band and a lid with a flange and a knob on a collar; the napkin dispenser gets a tuft of three folded napkins pulled up through the slot. Same batches, meshes 134 and opening draw calls unchanged (74 desktop, 64 phone); +625 vertices", vertices: 249819, meshes: 134, desktopCalls: 74, phoneCalls: 64 },
     { date: "2026-12-14", change: "pendant lamps more three-dimensional (GrokBot, Paul: can the pendant lamps look more three-dimensional?): the paper rings were flat RingGeometry sheets and are now shallow paper cones with a real wall, a rolled outer rim and inner edge, darker above and lighter underneath; the bamboo cloud ovals were squashed spheres with a knife edge and are now lathe lenses with a rounded rim band, darker top and lighter underside; cords hang with a slight sag through a small cord grip, the canopies are shallow domes, and each lamp gets a small socket where its cord enters. Same batches, meshes 134 and opening draw calls unchanged (74 desktop, 64 phone); -532 vertices by using 14 lathe segments instead of 44-segment rings and 28x12 spheres", vertices: 249287, meshes: 134, desktopCalls: 74, phoneCalls: 64 },
     { date: "2026-12-14", change: "window seats: dedicated woven cane map and pressed edge on both seats, preserving the cat basket and stool finishes. Braided round rug uses the same canvas size. No new vertices, one additional mesh and opening draw call", vertices: 249287, meshes: 135, desktopCalls: 75, phoneCalls: 65 },
+    { date: "2026-12-15", change: "Lounge companion using the shared Room 01 shell and details (+8,667 vertices, +6 meshes); 390 and 1440 opening draw calls unchanged; Paul approved the 260,000 vertex cap", vertices: 257954, meshes: 141, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
