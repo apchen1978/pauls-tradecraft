@@ -49,5 +49,5 @@ test("the payment-cash question belongs to Before Sailing, not to the other card
   await expect(sail).toContainText("付款條件改一行，你得先墊多少現金？");
   await expect(sail).toContainText("互動故事");
   await expect(sail.locator("a")).toHaveAttribute("href", /\/prototype\/before-sailing\/\?lang=zh/);
-  await expect(page.locator("#one-deal")).toContainText("收款前要墊多少，看下方《離港之前》");
+  await expect(page.locator("#one-deal")).toContainText("收款前要墊多少，看《離港之前》");
 });
