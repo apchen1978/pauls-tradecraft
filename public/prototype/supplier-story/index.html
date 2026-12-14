@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>供應商評級台：價格只是起點 · Paul's Tradecraft</title>
+<meta name="description" content="一支約 35 秒的示意動畫：用三家範例工廠，看懂為什麼報價最低的新廠不能直接當主力——先判門檻、再看證據，名次才算數。">
+<link rel="canonical" href="https://paulstradecraft.com/prototype/supplier-story/">
+<link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/supplier-story/">
+<link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/supplier-story/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/supplier-story/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="供應商評級台：價格只是起點 · Paul's Tradecraft">
+<meta property="og:description" content="三家範例工廠、一張評級台：先過資格、看證據，再決定誰當主力。">
+<meta property="og:url" content="https://paulstradecraft.com/prototype/supplier-story/">
+<meta property="og:image" content="https://paulstradecraft.com/prototype/supplier-story/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://paulstradecraft.com/prototype/supplier-story/og.jpg">
+<link rel="icon" href="data:,">
+<script src="/seo-lang.js?v=1" defer></script>
+<style>
+:root{
+  --bg:#05070d; --ink:#e8eef8; --muted:#9fb0c8; --line:rgba(255,255,255,.12);
+  --gold:#fbbf24; --gold2:#f7dd9a; --cyan:#38bdf8; --violet:#a78bfa; --rose:#fb7185; --green:#34d399; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;
+  background:
+   radial-gradient(1100px 700px at 50% 38%, rgba(56,189,248,.10), transparent 60%),
+   radial-gradient(900px 600px at 80% 90%, rgba(251,191,36,.09), transparent 60%),
+   radial-gradient(800px 500px at 14% 78%, rgba(251,113,133,.06), transparent 60%),
+   #05070d;}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 20px 0;position:relative;z-index:3}
+.brand{font:600 12px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.16em;color:var(--muted)}
+.brand b{color:var(--gold);font-weight:600}
+.lang{display:flex;gap:6px}
+.lang button,.ctl button,.cta a,.cta button{font:inherit;cursor:pointer}
+.lang button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600}
+.lang button[aria-pressed="true"]{color:#0b1020;background:var(--gold);border-color:var(--gold)}
+main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:6px 16px 0;z-index:2;min-height:0}
+.stage{position:relative;aspect-ratio:1/1;height:100%;max-height:min(92vw, 640px);max-width:100%;align-self:center}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s .9s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.scene:not(.active) *{animation:none!important}
+.caption{width:min(760px,100%);text-align:center;padding:4px 8px 6px;min-height:118px}
+.kicker{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.title{font-weight:700;font-size:clamp(21px,3.5vw,36px);line-height:1.22;letter-spacing:-.02em;background:linear-gradient(95deg,#fff 0%,var(--gold2) 60%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:10px;font-size:clamp(13px,1.85vw,16.5px);line-height:1.58;color:var(--muted)}
+.cap-in{animation:capIn .9s .25s both}
+@keyframes capIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 20px max(16px,env(safe-area-inset-bottom))}
+.cta{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.cta.show{display:flex;animation:capIn .8s both}
+.cta a,.cta button{border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.05)}
+.cta a.primary{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.ctl{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:4px;border-radius:4px;border:0;background:rgba(255,255,255,.16);position:relative;overflow:hidden;padding:0}
+.dots button i{position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.dots button.done i{transform:scaleX(1)}
+.dots button.cur i{animation:fill var(--dur,6s) linear forwards}
+.paused .dots button.cur i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl .pp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ctl .snd{width:auto;padding:0 15px;border-radius:999px;font:700 12px/1 inherit;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ctl .snd[aria-pressed="true"]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.note{font-size:11px;color:rgba(247,221,154,.78);text-align:center;line-height:1.4}
+
+/* ---------- shared motion ---------- */
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .85s cubic-bezier(.2,.9,.25,1.15) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
+.fade{opacity:0;animation:fadeIn .95s ease var(--d,0s) both}
+@keyframes fadeIn{to{opacity:1}}
+.draw{stroke-dasharray:var(--len,360);stroke-dashoffset:var(--len,360);animation:draw 1.4s ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.aura{animation:aura 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes aura{0%,100%{transform:scale(.96);opacity:.22}50%{transform:scale(1.12);opacity:.38}}
+.ring{fill:none;stroke-width:1.2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ring 4.2s ease-out var(--d,0s) infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+.name{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;fill:var(--ink)}
+.role{font:500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--muted)}
+.num{font:700 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;fill:var(--ink)}
+.dust circle{animation:dust var(--t,14s) linear var(--d,0s) infinite;opacity:0}
+@keyframes dust{0%{opacity:0;transform:translateY(0)}20%{opacity:.65}100%{opacity:0;transform:translateY(-110px)}}
+
+
+.lbl{font:700 15px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--ink)}
+.lblS{font:600 13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;fill:var(--muted)}
+.drop{opacity:0;animation:drop 1s cubic-bezier(.25,1.2,.4,1) var(--d,0s) both}
+@keyframes drop{from{opacity:0;transform:translateY(-70px) scale(.92)}to{opacity:1;transform:none}}
+.twinkle{animation:twinkle var(--t,3.4s) ease-in-out var(--d,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:.9}50%{opacity:.4}}
+.smoke{opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke 4s ease-out var(--d,0s) infinite}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.4}100%{opacity:0;transform:translate(16px,-52px) scale(2.3)}}
+.swing{animation:swing 5.5s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+.barX{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:barX 1.25s cubic-bezier(.2,.85,.25,1.02) var(--d,0s) forwards}
+@keyframes barX{to{transform:scaleX(1)}}
+.blink{animation:march 1.1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-18}}
+.crown{opacity:0;transform-box:fill-box;transform-origin:center;animation:crownIn 1.1s cubic-bezier(.2,1.1,.3,1.2) var(--d,0s) both}
+@keyframes crownIn{from{opacity:0;transform:translateY(-46px) scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+.ringSpin{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.crownFloat{opacity:0;animation:crownFloat 3.4s ease-in var(--d,0s) both}
+@keyframes crownFloat{0%{opacity:0;transform:translateY(0)}18%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px) scale(1.25) rotate(-10deg)}}
+.cMove{animation:cMove var(--dur,5.4s) ease-in-out var(--d,0s) both}
+@keyframes cMove{0%,8%{transform:translate(340px,410px)}28%,44%{transform:translate(484px,410px)}66%,80%{transform:translate(212px,410px)}100%{transform:translate(340px,410px)}}
+.rankText .rk0,.rankText .rk1,.rankText .rk2{opacity:0}
+.rankText .rk0{animation:rk0 var(--dur,5.4s) linear var(--d,0s) both}
+.rankText .rk1{animation:rk1 var(--dur,5.4s) linear var(--d,0s) both}
+.rankText .rk2{animation:rk2 var(--dur,5.4s) linear var(--d,0s) both}
+@keyframes rk0{0%,16%{opacity:1}20%,90%{opacity:0}96%,100%{opacity:1}}
+@keyframes rk1{0%,24%{opacity:0}30%,44%{opacity:1}48%,100%{opacity:0}}
+@keyframes rk2{0%,62%{opacity:0}68%,80%{opacity:1}84%,100%{opacity:0}}
+.tog0,.tog1{animation-duration:5.4s;animation-delay:1.3s;animation-fill-mode:both;animation-timing-function:linear}
+.tog0{animation-name:tog0}.tog1{animation-name:tog1}
+@keyframes tog0{0%,24%{opacity:0}28%,46%{opacity:.95}50%,100%{opacity:0}}
+@keyframes tog1{0%,60%{opacity:0}64%,82%{opacity:.95}86%,100%{opacity:0}}
+.knob0,.knob1{animation-duration:5.4s;animation-delay:1.3s;animation-fill-mode:both;animation-timing-function:ease-in-out}
+.knob0{animation-name:knob0}.knob1{animation-name:knob1}
+@keyframes knob0{0%,24%{transform:translateX(0)}30%,46%{transform:translateX(30px)}52%,100%{transform:translateX(0)}}
+@keyframes knob1{0%,60%{transform:translateX(0)}66%,82%{transform:translateX(30px)}88%,100%{transform:translateX(0)}}
+.bandPulse{animation:bandPulse 2.6s ease-in-out infinite}
+@keyframes bandPulse{0%,100%{opacity:.75}50%{opacity:1}}
+.cardIn{opacity:0;animation:cardIn 1s cubic-bezier(.2,.9,.25,1.05) var(--d,0s) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
+.rowIn{opacity:0;animation:rowIn .8s ease var(--d,0s) both}
+@keyframes rowIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.oldBadge{animation:oldB 7s linear 0s both}
+.newBadge{opacity:0;animation:newB 7s linear 0s both}
+@keyframes oldB{0%,52%{opacity:1}58%,100%{opacity:0}}
+@keyframes newB{0%,54%{opacity:0}62%,100%{opacity:1}}
+
+@media (max-width:560px){
+  .brand{font-size:10px}
+  .caption{min-height:132px}
+  .stage{max-height:min(96vw,58vh)}
+  .ctl{gap:10px}
+  .dots{gap:6px}
+  .dots button{width:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .dots button.cur i{animation:none!important;transform:scaleX(1)}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <div class="brand"><b>PAUL'S TRADECRAFT</b> · SUPPLIER</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="kicker" id="kicker"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </main>
+  <footer>
+    <div class="cta" id="cta">
+      <a class="primary" id="ctaScore" href="/prototype/supplier-scorecard/"></a>
+      <a id="ctaStory" href="/prototype/one-deal-story/"></a>
+      <button type="button" id="replay"></button>
+    </div>
+    <div class="ctl">
+      <a class="pp" id="back" href="/#animated-stories">←</a>
+      <button type="button" class="pp" id="pp" aria-label="pause">❚❚</button>
+      <button type="button" class="pp snd" id="snd" aria-pressed="false"></button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="note" id="note"></p>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const T = {
+  zh: {
+    scenes: [
+      ["01 / 05 · 三家範例工廠", "這筆單，交給哪家工廠？", "三家報價差很多。先別急著選最便宜的那家。"],
+      ["02 / 05 · 只看價格與分數", "只看分數，C 排第一。", "報價最低，待核實的資料暫時用中間值代入，所以看起來最好。"],
+      ["03 / 05 · 先判資格，再看證據", "先看門檻，再談價格。", "C 的認證還在辦理，交期也沒有實績，這兩項不能當作通過。"],
+      ["04 / 05 · 名次會翻盤", "補上證據，第一名才算數。", "證據偏好或偏弱，C 的名次都會變。區間越寬，待核實的資料越多。"],
+      ["05 / 05 · 交辦", "價格只是起點，證據才決定誰當主力。", "先打樣、查證，認證到手再重評；通過前不下正式採購單，由負責人確認並決定。"],
+    ],
+    names: ["A · 大廠", "B · 中型專業廠", "C · 新廠"],
+    quote: "報價", levels: ["中", "中上", "最低"],
+    s2Badge: "只看價格與分數", s2Fill: "暫代", s2Rows: ["A", "B", "C"],
+    s3Cols: ["認證路徑", "最低交付量", "資料來源", "交期實績"], s3Gates: "必備門檻", s3Evid: "證據",
+    pass: "通過", pending: "辦理中", unknown: "未知", reported: "自述", verified: "已驗證",
+    legend: ["已驗證", "供應商自述", "未知"],
+    s4Tog: ["證據偏好", "證據偏弱"], s4Rank: ["分不出高下", "第 1 名", "第 3 名"], s4Band: "分數可能範圍", s4Low: "低分", s4High: "高分",
+    s5Title: "一頁決策紀錄", s5Old: "第 1 名", s5New: "待補證據",
+    s5Rows: [["試單", "先打樣與證據查核"], ["備援", "保留"], ["重評", "認證與交期證據到手後"]],
+    s5Foot: "負責人確認並決定",
+    ctaScore: "試用供應商評級台", ctaStory: "看「一筆生意」那一支", replay: "再看一次",
+    pause: "暫停", play: "播放", snd: "♪ 音樂", back: "回首頁的動畫故事",
+    note: "示範資料，成效未驗證。",
+  },
+  en: {
+    scenes: [
+      ["01 / 05 · THREE EXAMPLE FACTORIES", "Which factory gets this order?", "Three quotes, far apart. Do not rush to pick the cheapest."],
+      ["02 / 05 · PRICE AND SCORE ONLY", "Looking only at the score, C comes first.", "The quote is lowest, and unchecked data is filled in with a middle value, so it looks best."],
+      ["03 / 05 · GATES BEFORE SCORES", "Check the gates before the price.", "C’s certification is still in progress and its delivery has no track record. Neither counts as passed."],
+      ["04 / 05 · THE RANKING CAN FLIP", "The top spot only counts once the evidence is in.", "If the evidence turns out strong or weak, C’s rank moves either way. The wider the range, the more is unchecked."],
+      ["05 / 05 · HAND IT OFF", "Price is only the start; evidence decides who leads.", "Sample and verify first, then re-rate once the certificate arrives. No formal purchase order until it passes; the decision-maker confirms and decides."],
+    ],
+    names: ["A · Large", "B · Mid-sized", "C · New"],
+    quote: "Quote", levels: ["Mid", "Mid-high", "Lowest"],
+    s2Badge: "Price and score only", s2Fill: "filled in", s2Rows: ["A", "B", "C"],
+    s3Cols: ["Certification", "Min. capacity", "Source records", "Delivery record"], s3Gates: "Required gates", s3Evid: "Evidence",
+    pass: "Pass", pending: "In progress", unknown: "Unknown", reported: "Reported", verified: "Verified",
+    legend: ["Verified", "Supplier-reported", "Unknown"],
+    s4Tog: ["Evidence strong", "Evidence weak"], s4Rank: ["Too close", "1st", "3rd"], s4Band: "Possible score range", s4Low: "Low", s4High: "High",
+    s5Title: "One-page decision record", s5Old: "1st", s5New: "Needs evidence",
+    s5Rows: [["Trial", "Sample and verify first"], ["Backup", "Keep"], ["Re-rate", "When certification and delivery evidence arrive"]],
+    s5Foot: "The decision-maker confirms and decides",
+    ctaScore: "Try the Supplier Scorecard", ctaStory: "Watch the One Deal story", replay: "Watch again",
+    pause: "Pause", play: "Play", snd: "♪ Music", back: "Back to the animated stories",
+    note: "Demo cases use example data; outcomes not verified.",
+  },
+};
+
+const DUR = [6400, 7000, 7200, 7400, 7000];
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+let cur = -1, timer = null, paused = false, startAt = 0, remaining = 0;
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+
+const defs = `
+<defs>
+  <radialGradient id="glowGold"><stop offset="0" stop-color="#fbbf24" stop-opacity=".7"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowCyan"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowGreen"><stop offset="0" stop-color="#34d399" stop-opacity=".55"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowAmber"><stop offset="0" stop-color="#f59e0b" stop-opacity=".6"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <linearGradient id="gBarA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b5b8a"/><stop offset="1" stop-color="#7aa7e0"/></linearGradient>
+  <linearGradient id="gBarB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c6a73"/><stop offset="1" stop-color="#5fc6c0"/></linearGradient>
+  <linearGradient id="gBarC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a14"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+  <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17203a"/><stop offset="1" stop-color="#0d1426"/></linearGradient>
+  <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>`;
+
+const dustField = (n = 12) => `<g class="dust">${Array.from({ length: n }, (_, i) => `<circle cx="${60 + ((i * 83) % 480)}" cy="${330 + ((i * 47) % 200)}" r="${1.2 + (i % 3) * .5}" fill="#f7dd9a" style="--d:${(i * .8) % 5}s;--t:${10 + (i % 4) * 2}s"/>`).join("")}</g>`;
+
+/* ---------- isometric helpers (2:1-ish projection, unit = s px) ---------- */
+const iso = (x, y, z, s) => [(x - y) * 0.866 * s, (x + y) * 0.5 * s - z * s];
+const P = (arr) => arr.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+
+function building({ w, d, h, s, top, left, right, edge, lit, doors, roof, scaffold }) {
+  const hw = w / 2, hd = d / 2;
+  const A = iso(-hw, -hd, 0, s), B = iso(hw, -hd, 0, s), C = iso(hw, hd, 0, s), D = iso(-hw, hd, 0, s);
+  const A2 = iso(-hw, -hd, h, s), B2 = iso(hw, -hd, h, s), C2 = iso(hw, hd, h, s), D2 = iso(-hw, hd, h, s);
+  const faceL = (u0, v0, u1, v1) => P([iso(-hw + u0 * w, hd, v0 * h, s), iso(-hw + u1 * w, hd, v0 * h, s), iso(-hw + u1 * w, hd, v1 * h, s), iso(-hw + u0 * w, hd, v1 * h, s)]);
+  const faceR = (u0, v0, u1, v1) => P([iso(hw, -hd + u0 * d, v0 * h, s), iso(hw, -hd + u1 * d, v0 * h, s), iso(hw, -hd + u1 * d, v1 * h, s), iso(hw, -hd + u0 * d, v1 * h, s)]);
+  let wins = "";
+  let n = 0;
+  for (const [cols, rows, face] of [[lit.l[0], lit.l[1], "L"], [lit.r[0], lit.r[1], "R"]]) {
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const u0 = (c + 0.2) / cols, u1 = (c + 0.8) / cols;
+      const v0 = 0.2 + (r * 0.7) / rows, v1 = v0 + 0.42 / rows;
+      const on = ((c * 7 + r * 3 + n * 5) % 4) !== 0;
+      const poly = face === "L" ? faceL(u0, v0, u1, v1) : faceR(u0, v0, u1, v1);
+      wins += on
+        ? `<polygon points="${poly}" fill="url(#gWin)" class="twinkle" style="--d:${((n * 0.37) % 3).toFixed(2)}s;--t:${(2.8 + (n % 5) * 0.5).toFixed(1)}s" opacity=".85"/>`
+        : `<polygon points="${poly}" fill="#0d1527" opacity=".9"/>`;
+      n++;
+    }
+  }
+  const door = doors ? `<polygon points="${faceL(0.42, 0, 0.58, 0.34)}" fill="#05080f" stroke="${edge}" stroke-width=".8"/>` : "";
+  let extra = "";
+  if (roof === "stack") { // chimney on the large plant
+    const o = [-hw * 0.45, -hd * 0.1], cw = 0.5, ch = 1.15, base = h;
+    const a = iso(o[0] - cw / 2, o[1] - cw / 2, base, s), b = iso(o[0] + cw / 2, o[1] - cw / 2, base, s), c = iso(o[0] + cw / 2, o[1] + cw / 2, base, s), dd = iso(o[0] - cw / 2, o[1] + cw / 2, base, s);
+    const a2 = iso(o[0] - cw / 2, o[1] - cw / 2, base + ch, s), b2 = iso(o[0] + cw / 2, o[1] - cw / 2, base + ch, s), c2 = iso(o[0] + cw / 2, o[1] + cw / 2, base + ch, s), d2 = iso(o[0] - cw / 2, o[1] + cw / 2, base + ch, s);
+    const tip = iso(o[0], o[1], base + ch, s);
+    extra += `<polygon points="${P([dd, c, c2, d2])}" fill="${left}" stroke="${edge}" stroke-width=".8"/><polygon points="${P([c, b, b2, c2])}" fill="${right}" stroke="${edge}" stroke-width=".8"/><polygon points="${P([a2, b2, c2, d2])}" fill="${top}" stroke="${edge}" stroke-width=".8"/>`;
+    extra += [0, 1.2, 2.4].map((dl) => `<circle class="smoke" cx="${tip[0].toFixed(1)}" cy="${(tip[1] - 4).toFixed(1)}" r="7" fill="#cfe0f5" style="--d:${dl}s"/>`).join("");
+  }
+  if (roof === "units") { // two roof units on the mid-sized plant
+    for (const [ox, oy] of [[-0.4, -0.2], [0.35, 0.25]]) {
+      const bw = 0.55, bh = 0.32;
+      const a2 = iso(ox - bw / 2, oy - bw / 2, h + bh, s), b2 = iso(ox + bw / 2, oy - bw / 2, h + bh, s), c2 = iso(ox + bw / 2, oy + bw / 2, h + bh, s), d2 = iso(ox - bw / 2, oy + bw / 2, h + bh, s);
+      const c = iso(ox + bw / 2, oy + bw / 2, h, s), b = iso(ox + bw / 2, oy - bw / 2, h, s), dd = iso(ox - bw / 2, oy + bw / 2, h, s);
+      extra += `<polygon points="${P([dd, c, c2, d2])}" fill="${left}" stroke="${edge}" stroke-width=".7"/><polygon points="${P([c, b, b2, c2])}" fill="${right}" stroke="${edge}" stroke-width=".7"/><polygon points="${P([a2, b2, c2, d2])}" fill="${top}" stroke="${edge}" stroke-width=".7"/>`;
+    }
+  }
+  if (scaffold) { // new plant: scaffolding on the two visible faces and a small tower crane
+    let g = "";
+    for (let i = 0; i <= 4; i++) {
+      const u = i / 4;
+      g += `<line x1="${iso(-hw + u * w, hd, 0, s)[0].toFixed(1)}" y1="${iso(-hw + u * w, hd, 0, s)[1].toFixed(1)}" x2="${iso(-hw + u * w, hd, h * 1.18, s)[0].toFixed(1)}" y2="${iso(-hw + u * w, hd, h * 1.18, s)[1].toFixed(1)}"/>`;
+      g += `<line x1="${iso(hw, -hd + u * d, 0, s)[0].toFixed(1)}" y1="${iso(hw, -hd + u * d, 0, s)[1].toFixed(1)}" x2="${iso(hw, -hd + u * d, h * 1.18, s)[0].toFixed(1)}" y2="${iso(hw, -hd + u * d, h * 1.18, s)[1].toFixed(1)}"/>`;
+    }
+    for (let k = 1; k <= 3; k++) {
+      const v = (k / 3.4) * 1.18;
+      g += `<line x1="${iso(-hw, hd, v * h, s)[0].toFixed(1)}" y1="${iso(-hw, hd, v * h, s)[1].toFixed(1)}" x2="${iso(hw, hd, v * h, s)[0].toFixed(1)}" y2="${iso(hw, hd, v * h, s)[1].toFixed(1)}"/>`;
+      g += `<line x1="${iso(hw, hd, v * h, s)[0].toFixed(1)}" y1="${iso(hw, hd, v * h, s)[1].toFixed(1)}" x2="${iso(hw, -hd, v * h, s)[0].toFixed(1)}" y2="${iso(hw, -hd, v * h, s)[1].toFixed(1)}"/>`;
+    }
+    const mast = iso(-hw * 0.2, -hd * 0.4, h, s);
+    extra += `<g stroke="#fbbf24" stroke-width="1.1" opacity=".8" stroke-linecap="round">${g}</g>`;
+    extra += `<g class="swing" style="transform-origin:${mast[0].toFixed(1)}px ${(mast[1] - 56).toFixed(1)}px"><line x1="${mast[0].toFixed(1)}" y1="${mast[1].toFixed(1)}" x2="${mast[0].toFixed(1)}" y2="${(mast[1] - 56).toFixed(1)}" stroke="#fde68a" stroke-width="2.2"/><line x1="${(mast[0] - 22).toFixed(1)}" y1="${(mast[1] - 56).toFixed(1)}" x2="${(mast[0] + 44).toFixed(1)}" y2="${(mast[1] - 56).toFixed(1)}" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><line x1="${(mast[0] + 36).toFixed(1)}" y1="${(mast[1] - 56).toFixed(1)}" x2="${(mast[0] + 36).toFixed(1)}" y2="${(mast[1] - 38).toFixed(1)}" stroke="#fde68a" stroke-width="1.2"/><rect x="${(mast[0] + 31).toFixed(1)}" y="${(mast[1] - 38).toFixed(1)}" width="10" height="8" rx="1.5" fill="#fbbf24"/></g>`;
+    extra += `<circle cx="${mast[0].toFixed(1)}" cy="${(mast[1] - 58).toFixed(1)}" r="3.4" fill="#fb7185" class="twinkle" style="--t:1.4s"/>`;
+  }
+  return `
+    <polygon points="${P([iso(-hw - 0.5, -hd - 0.5, 0, s), iso(hw + 0.5, -hd - 0.5, 0, s), iso(hw + 0.5, hd + 0.5, 0, s), iso(-hw - 0.5, hd + 0.5, 0, s)])}" fill="url(#gGround)" stroke="${edge}" stroke-opacity=".28" stroke-width="1"/>
+    <polygon points="${P([D, C, C2, D2])}" fill="${left}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>
+    <polygon points="${P([C, B, B2, C2])}" fill="${right}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>
+    <polygon points="${P([A2, B2, C2, D2])}" fill="${top}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>
+    ${wins}${door}${extra}`;
+}
+
+const FACT = {
+  A: { w: 3.1, d: 2.3, h: 2.5, s: 33, top: "#2c3d5c", left: "#1c2a45", right: "#121b30", edge: "#6f94cc", lit: { l: [5, 2], r: [3, 2] }, doors: true, roof: "stack" },
+  B: { w: 2.5, d: 2.1, h: 1.8, s: 33, top: "#2a4550", left: "#1b3039", right: "#12222a", edge: "#58b8b4", lit: { l: [4, 2], r: [3, 2] }, doors: true, roof: "units" },
+  C: { w: 1.7, d: 1.6, h: 1.25, s: 33, top: "#3d3320", left: "#2a2314", right: "#1d180d", edge: "#fbbf24", lit: { l: [2, 1], r: [2, 1] }, doors: false, scaffold: true },
+};
+
+function chip(cx, cy, label, on) {
+  return `<g transform="translate(${cx} ${cy})">
+    <rect x="-58" y="-17" width="116" height="34" rx="17" fill="${on ? "rgba(251,191,36,.14)" : "rgba(255,255,255,.04)"}" stroke="${on ? "rgba(251,191,36,.7)" : "rgba(159,176,200,.28)"}"/>
+    <text class="lblS" x="0" y="5.5" text-anchor="middle" style="fill:${on ? "#fbbf24" : "#c3d0e6"}">${label}</text>
+  </g>`;
+}
+
+function priceMeter(cx, cy, filled, hot) {
+  return `<g transform="translate(${cx - 40} ${cy})">${[0, 1, 2, 3, 4].map((i) => `<rect class="pop" x="${i * 17}" y="0" width="13" height="9" rx="3" style="--d:${(1.9 + i * 0.1).toFixed(2)}s" fill="${i < filled ? (hot ? "#fbbf24" : "#7aa7e0") : "rgba(159,176,200,.18)"}"/>`).join("")}</g>`;
+}
+
+/* ---------- scene 1: three example factories ---------- */
+function scene1(t) {
+  const xs = [118, 300, 482], letters = ["A", "B", "C"], filled = [3, 4, 1];
+  return `<svg viewBox="0 0 600 600" role="img">${defs}
+    ${dustField()}
+    <ellipse cx="300" cy="402" rx="268" ry="62" fill="url(#glowCyan)" opacity=".16"/>
+    ${letters.map((L, i) => `
+      <g transform="translate(${xs[i]} 372)">
+        <g class="drop" style="--d:${(0.25 + i * 0.6).toFixed(2)}s">${building(FACT[L])}</g>
+      </g>
+      <g class="fade" style="--d:${(1.0 + i * 0.6).toFixed(2)}s">
+        <g transform="translate(${xs[i]} 168)">
+          <rect x="-72" y="-19" width="144" height="38" rx="19" fill="rgba(8,13,26,.82)" stroke="${L === "C" ? "rgba(251,191,36,.7)" : "rgba(122,167,224,.5)"}"/>
+          <circle cx="-50" cy="0" r="12" fill="${L === "C" ? "#2a2010" : "#0f1a2e"}" stroke="${L === "C" ? "#fbbf24" : "#7aa7e0"}" stroke-width="1.6"/>
+          <text class="lbl" x="-50" y="5.5" text-anchor="middle" style="fill:${L === "C" ? "#fbbf24" : "#cfe0f5"}">${L}</text>
+          <text class="lblS" x="8" y="5" text-anchor="middle" style="fill:#e8eef8">${t.names[i].split(" · ")[1]}</text>
+        </g>
+        <line x1="${xs[i]}" y1="190" x2="${xs[i]}" y2="${L === "A" ? 226 : L === "B" ? 258 : 278}" stroke="rgba(159,176,200,.28)" stroke-dasharray="3 4"/>
+      </g>
+      <g class="fade" style="--d:${(1.5 + i * 0.5).toFixed(2)}s">
+        <text class="lblS" x="${xs[i]}" y="468" text-anchor="middle" style="fill:#9fb0c8">${t.quote}</text>
+      </g>
+      ${priceMeter(xs[i], 480, filled[i], L === "C")}
+      <g class="pop" style="--d:${(2.5 + i * 0.15).toFixed(2)}s">${chip(xs[i], 530, t.levels[i], L === "C")}</g>
+    `).join("")}
+    <g transform="translate(482 530)"><g class="pop" style="--d:3.1s"><circle r="46" fill="url(#glowGold)" class="aura"/></g></g>
+  </svg>`;
+}
+
+/* ---------- scene 2: only price and score (C looks first) ---------- */
+function crownPath(x, y, k = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-17,8 L-20,-10 L-8,-2 L0,-15 L8,-2 L20,-10 L17,8 Z" fill="#fbbf24" stroke="#fff2c8" stroke-width="1.4" stroke-linejoin="round"/><rect x="-17" y="9" width="34" height="5" rx="2" fill="#f59e0b"/><circle cx="-20" cy="-11" r="2.6" fill="#fff2c8"/><circle cx="0" cy="-16" r="2.8" fill="#fff2c8"/><circle cx="20" cy="-11" r="2.6" fill="#fff2c8"/></g>`;
+}
+
+function scene2(t) {
+  const rows = [{ L: "A", y: 232, len: 292, g: "gBarA", c: "#7aa7e0" }, { L: "B", y: 330, len: 256, g: "gBarB", c: "#5fc6c0" }, { L: "C", y: 428, len: 396, g: "gBarC", c: "#fbbf24" }];
+  const x0 = 112;
+  return `<svg viewBox="0 0 600 600" role="img">${defs}<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(251,191,36,.10)"/><line x1="0" y1="0" x2="0" y2="9" stroke="#fbbf24" stroke-width="3.2" opacity=".75"/></pattern></defs>
+    ${dustField(8)}
+    <g class="pop" style="--d:.1s"><rect x="150" y="112" width="300" height="38" rx="19" fill="rgba(251,191,36,.10)" stroke="rgba(251,191,36,.55)"/><text class="lbl" x="300" y="137" text-anchor="middle" style="fill:#fbbf24">${t.s2Badge}</text></g>
+    <line x1="${x0 - 8}" y1="196" x2="${x0 - 8}" y2="470" stroke="rgba(159,176,200,.3)" stroke-width="1.5"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<line x1="${x0 + i * 100}" y1="196" x2="${x0 + i * 100}" y2="470" stroke="rgba(159,176,200,.08)" stroke-dasharray="2 6"/>`).join("")}
+    ${rows.map((r, i) => `
+      <g class="pop" style="--d:${(0.3 + i * 0.35).toFixed(2)}s"><circle cx="64" cy="${r.y}" r="21" fill="#0d1527" stroke="${r.c}" stroke-width="2"/><text class="lbl" x="64" y="${r.y + 6}" text-anchor="middle" style="fill:${r.c};font-size:18px">${r.L}</text></g>
+      <rect x="${x0}" y="${r.y - 22}" width="${r.len}" height="44" rx="12" fill="rgba(255,255,255,.04)"/>
+      ${r.L === "C"
+        ? `<rect class="barX" x="${x0}" y="${r.y - 22}" width="268" height="44" rx="12" fill="url(#gBarC)" style="--d:${(0.8 + i * 0.5).toFixed(2)}s" filter="url(#shadow)"/>
+           <g class="barX" style="--d:${(1.75 + i * 0.1).toFixed(2)}s"><rect x="${x0 + 262}" y="${r.y - 22}" width="${r.len - 262}" height="44" rx="12" fill="url(#hatch)" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" class="blink"/></g>`
+        : `<rect class="barX" x="${x0}" y="${r.y - 22}" width="${r.len}" height="44" rx="12" fill="url(#${r.g})" style="--d:${(0.8 + i * 0.5).toFixed(2)}s" filter="url(#shadow)"/>`}
+    `).join("")}
+    <g class="fade" style="--d:2.4s"><text class="lblS" x="${x0 + 262 + 60}" y="${rows[2].y - 33}" text-anchor="middle" style="fill:#fbbf24">${t.s2Fill}</text><path d="M${x0 + 322},${rows[2].y - 29} v 6" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g class="crown" style="--d:2.9s">${crownPath(x0 + 396 + 4, rows[2].y - 40, 1.25)}</g>
+    <g transform="translate(${x0 + 396 + 4} ${rows[2].y})"><g class="pop" style="--d:3.4s"><circle r="40" fill="url(#glowGold)" class="aura"/></g></g>
+    <g class="fade" style="--d:3.2s"><circle cx="64" cy="${rows[2].y}" r="31" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 4" class="ringSpin"/></g>
+  </svg>`;
+}
+
+/* ---------- scene 3: gates and evidence ---------- */
+function statusCell(kind, x, y, d, t) {
+  const w = 96, h = 56;
+  const base = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14"`;
+  let inner = "";
+  if (kind === "pass") inner = `${base} fill="#0f2c24" stroke="#34d399" stroke-width="1.6"/><circle r="15" fill="none" stroke="#34d399" stroke-width="1.6" opacity=".45"/><polyline class="draw" points="-7,0 -2,6 8,-6" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="--len:26;--d:${(d + 0.25).toFixed(2)}s"/>`;
+  if (kind === "verified") inner = `${base} fill="#0f2c24" stroke="#34d399" stroke-width="1.6"/><circle r="9" fill="#34d399"/><polyline class="draw" points="-4,0 -1,3.5 5,-3.5" fill="none" stroke="#06241b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="--len:20;--d:${(d + 0.25).toFixed(2)}s"/>`;
+  if (kind === "reported") inner = `${base} fill="#10192b" stroke="#7aa7e0" stroke-width="1.6"/><g transform="translate(0 -6)"><circle r="9" fill="none" stroke="#7aa7e0" stroke-width="2.4"/></g><text class="lblS" y="29" text-anchor="middle" style="fill:#9ec1ee;font-size:13px;transform:translateY(-4px)">${t.reported}</text>`;
+  if (kind === "pending") inner = `<circle r="46" fill="url(#glowAmber)" class="aura"/>${base} fill="#2a2010" stroke="#f59e0b" stroke-width="2"/><g transform="translate(0 -6)"><circle r="12" fill="none" stroke="rgba(245,158,11,.3)" stroke-width="3"/><path d="M0,-12 a12,12 0 1 1 -11.4,8.3" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" class="spin"/></g><text class="lblS" y="29" text-anchor="middle" style="fill:#fbbf24;font-size:13px;transform:translateY(-3px)">${t.pending}</text>`;
+  if (kind === "unknown") inner = `<circle r="46" fill="url(#glowAmber)" class="aura" style="animation-delay:.6s"/>${base} fill="#14131d" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 4"/><g transform="translate(0 -6)"><circle r="11" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/><text x="0" y="6" text-anchor="middle" style="font:700 17px ui-monospace,Menlo,sans-serif;fill:#fbbf24">?</text></g><text class="lblS" y="29" text-anchor="middle" style="fill:#fbbf24;font-size:13px;transform:translateY(-3px)">${t.unknown}</text>`;
+  return `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d.toFixed(2)}s">${inner}</g></g>`;
+}
+
+function scene3(t) {
+  const cols = [160, 268, 376, 506], rowsY = [236, 316, 396];
+  const kinds = [["pass", "pass", "pass", "verified"], ["pass", "pass", "pass", "reported"], ["pending", "pass", "pass", "unknown"]];
+  const letters = [["A", "#7aa7e0"], ["B", "#5fc6c0"], ["C", "#fbbf24"]];
+  const icons = [
+    `<path d="M-9,-8 h18 v12 h-18 z M-5,-3 h10 M-5,1 h6 M4,8 l-3,4 l-3,-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    `<path d="M-10,-4 l10,-6 l10,6 v10 l-10,6 l-10,-6 z M-10,-4 l10,6 l10,-6 M0,2 v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+    `<path d="M-8,-10 h12 l6,6 v14 h-18 z M4,-10 v6 h6 M-4,0 h10 M-4,4 h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`,
+    `<circle r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M0,-5 v5 l4,3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`,
+  ];
+  return `<svg viewBox="0 0 600 600" role="img">${defs}
+    ${dustField(8)}
+    <g class="fade" style="--d:.1s">
+      <text class="lblS" x="${(cols[0] + cols[2]) / 2}" y="112" text-anchor="middle" style="fill:#9fb0c8;letter-spacing:.14em">${t.s3Gates}</text>
+      <line x1="${cols[0] - 52}" y1="122" x2="${cols[2] + 52}" y2="122" stroke="rgba(159,176,200,.3)"/>
+      <text class="lblS" x="${cols[3]}" y="112" text-anchor="middle" style="fill:#9fb0c8;letter-spacing:.14em">${t.s3Evid}</text>
+      <line x1="${cols[3] - 52}" y1="122" x2="${cols[3] + 52}" y2="122" stroke="rgba(159,176,200,.3)"/>
+      <line x1="${(cols[2] + cols[3]) / 2}" y1="104" x2="${(cols[2] + cols[3]) / 2}" y2="450" stroke="rgba(159,176,200,.18)" stroke-dasharray="3 6"/>
+    </g>
+    ${cols.map((x, i) => `<g class="fade" style="--d:${(0.2 + i * 0.12).toFixed(2)}s" transform="translate(${x} 160)"><g style="color:#cfe0f5">${`<g transform="translate(0 -4) scale(1)">${icons[i]}</g>`}</g><text class="lblS" y="26" text-anchor="middle" style="fill:#cfe0f5;font-size:15px">${t.s3Cols[i]}</text></g>`).join("")}
+    ${rowsY.map((y, r) => `<g class="pop" style="--d:${(0.3 + r * 0.15).toFixed(2)}s"><circle cx="64" cy="${y}" r="20" fill="#0d1527" stroke="${letters[r][1]}" stroke-width="2"/><text class="lbl" x="64" y="${y + 6}" text-anchor="middle" style="fill:${letters[r][1]};font-size:17px">${letters[r][0]}</text></g>`).join("")}
+    ${rowsY.map((y, r) => cols.map((x, c) => statusCell(kinds[r][c], x, y, 0.9 + (r * 4 + c) * 0.16 + (r === 2 ? 0.5 : 0), t)).join("")).join("")}
+    <g class="crownFloat" style="--d:3.4s">${crownPath(64, 396 - 44, 1.15).replace('fill="#fbbf24"', 'fill="rgba(251,191,36,.12)"').replace('stroke="#fff2c8"', 'stroke="#fbbf24" stroke-dasharray="4 3"')}</g>
+    <g class="fade" style="--d:4.2s">
+      ${[["#34d399", "solid", t.legend[0]], ["#7aa7e0", "ring", t.legend[1]], ["#f59e0b", "dash", t.legend[2]]].map(([c, k, l], i) => `<g transform="translate(${126 + i * 150} 500)">${k === "solid" ? `<circle r="7" fill="${c}"/>` : k === "ring" ? `<circle r="7" fill="none" stroke="${c}" stroke-width="2.2"/>` : `<circle r="7" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 3"/>`}<text class="lblS" x="14" y="5" style="fill:#c3d0e6;font-size:15px">${l}</text></g>`).join("")}
+    </g>
+  </svg>`;
+}
+
+/* ---------- scene 4: the ranking can flip ---------- */
+function scene4(t) {
+  const lanes = [{ L: "A", y: 232, x: 366, c: "#7aa7e0" }, { L: "B", y: 308, x: 312, c: "#5fc6c0" }, { L: "C", y: 410, x: 340, c: "#fbbf24" }];
+  const x0 = 104, x1 = 526;
+  return `<svg viewBox="0 0 600 600" role="img">${defs}
+    ${dustField(8)}
+    <g class="fade" style="--d:.1s">
+      <text class="lblS" x="${x0}" y="486" text-anchor="start" style="fill:#9fb0c8;font-size:13px">${t.s4Low}</text>
+      <text class="lblS" x="${x1}" y="486" text-anchor="end" style="fill:#9fb0c8;font-size:13px">${t.s4High}</text>
+      <line x1="${x0}" y1="466" x2="${x1}" y2="466" stroke="rgba(159,176,200,.35)" stroke-width="1.5"/>
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<line x1="${x0 + (i * (x1 - x0)) / 5}" y1="462" x2="${x0 + (i * (x1 - x0)) / 5}" y2="470" stroke="rgba(159,176,200,.4)"/>`).join("")}
+    </g>
+    ${lanes.map((l, i) => `<g class="pop" style="--d:${(0.2 + i * 0.12).toFixed(2)}s"><circle cx="58" cy="${l.y}" r="19" fill="#0d1527" stroke="${l.c}" stroke-width="2"/><text class="lbl" x="58" y="${l.y + 6}" text-anchor="middle" style="fill:${l.c};font-size:17px">${l.L}</text></g>
+      <line x1="${x0}" y1="${l.y}" x2="${x1}" y2="${l.y}" stroke="rgba(255,255,255,.07)" stroke-width="1.5"/>`).join("")}
+    <g class="fade" style="--d:.5s">
+      <line x1="${lanes[0].x}" y1="${lanes[0].y + 14}" x2="${lanes[0].x}" y2="456" stroke="#7aa7e0" stroke-opacity=".35" stroke-dasharray="3 5"/>
+      <line x1="${lanes[1].x}" y1="${lanes[1].y + 14}" x2="${lanes[1].x}" y2="456" stroke="#5fc6c0" stroke-opacity=".35" stroke-dasharray="3 5"/>
+      ${[lanes[0], lanes[1]].map((l) => `<g transform="translate(${l.x} ${l.y})"><line x1="-9" y1="0" x2="9" y2="0" stroke="${l.c}" stroke-width="2"/><circle r="12" fill="#0d1527" stroke="${l.c}" stroke-width="2.4"/><circle r="5" fill="${l.c}"/></g>`).join("")}
+    </g>
+    <g class="pop" style="--d:.7s">
+      <rect class="bandPulse" x="190" y="${lanes[2].y - 26}" width="302" height="52" rx="26" fill="rgba(251,191,36,.12)" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text class="lblS" x="341" y="${lanes[2].y + 48}" text-anchor="middle" style="fill:#fbbf24;font-size:12px">${t.s4Band}</text>
+    </g>
+    <g class="cMove" style="--d:1.3s;--dur:5.4s" transform="translate(${lanes[2].x} ${lanes[2].y})">
+      <circle r="34" fill="url(#glowGold)" class="aura"/>
+      <circle r="17" fill="#2a2010" stroke="#fbbf24" stroke-width="2.6" filter="url(#shadow)"/>
+      <text class="lbl" y="6" text-anchor="middle" style="fill:#fbbf24;font-size:17px">C</text>
+    </g>
+    <g class="cMove rankText" style="--d:1.3s;--dur:5.4s" transform="translate(${lanes[2].x} ${lanes[2].y})">
+      <text class="lbl rk0" y="-34" text-anchor="middle" style="fill:#9fb0c8;font-size:15px">${t.s4Rank[0]}</text>
+      <text class="lbl rk1" y="-34" text-anchor="middle" style="fill:#34d399;font-size:16px">${t.s4Rank[1]}</text>
+      <text class="lbl rk2" y="-34" text-anchor="middle" style="fill:#fb7185;font-size:16px">${t.s4Rank[2]}</text>
+    </g>
+    <g class="fade" style="--d:.6s">
+      ${[0, 1].map((k) => `<g transform="translate(${k === 0 ? 168 : 372} 118)">
+        <text class="lblS" x="0" y="-14" text-anchor="middle" style="fill:#cfe0f5;font-size:14px">${t.s4Tog[k]}</text>
+        <rect x="-30" y="-6" width="60" height="30" rx="15" fill="#0d1527" stroke="rgba(159,176,200,.4)" stroke-width="1.5"/>
+        <rect class="togTrack tog${k}" x="-30" y="-6" width="60" height="30" rx="15" fill="${k === 0 ? "#34d399" : "#fb7185"}" opacity="0"/>
+        <circle class="togKnob knob${k}" cx="-15" cy="9" r="11" fill="#e8eef8"/>
+      </g>`).join("")}
+    </g>
+  </svg>`;
+}
+
+/* ---------- scene 5: the one-page decision record ---------- */
+function scene5(t) {
+  const iconsRow = [
+    `<circle cx="-2" cy="-2" r="7" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M3,3 l7,7" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>`,
+    `<path d="M0,-11 l10,4 v7 c0,6 -5,10 -10,12 c-5,-2 -10,-6 -10,-12 v-7 z" fill="none" stroke="#7aa7e0" stroke-width="2" stroke-linejoin="round"/>`,
+    `<path d="M-9,-3 a9,9 0 0 1 16,-4 M9,3 a9,9 0 0 1 -16,4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><path d="M8,-11 v5 h-5 M-8,11 v-5 h5" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ];
+  return `<svg viewBox="0 0 600 600" role="img">${defs}
+    ${dustField(14)}
+    <ellipse cx="300" cy="330" rx="250" ry="190" fill="url(#glowGold)" opacity=".22" class="aura"/>
+    <g class="cardIn" style="--d:.15s">
+      <rect x="92" y="108" width="416" height="368" rx="22" fill="url(#gCard)" stroke="rgba(251,191,36,.55)" stroke-width="1.8" filter="url(#shadow)"/>
+      <rect x="92" y="108" width="416" height="62" rx="22" fill="rgba(251,191,36,.08)"/>
+      <line x1="92" y1="170" x2="508" y2="170" stroke="rgba(251,191,36,.28)"/>
+      <path d="M124,128 h18 l8,8 v22 h-26 z M142,128 v8 h8" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
+      <text class="lbl" x="166" y="156" style="fill:#f7dd9a;font-size:19px">${t.s5Title}</text>
+      <g transform="translate(436 140)">
+        <g class="oldBadge"><rect x="-52" y="-16" width="104" height="32" rx="16" fill="rgba(251,191,36,.16)" stroke="#fbbf24"/>${crownPath(-30, -2, .5)}<text class="lblS" x="14" y="5.5" text-anchor="middle" style="fill:#fbbf24;font-size:14px">${t.s5Old}</text></g>
+        <g class="newBadge"><rect x="-62" y="-16" width="124" height="32" rx="16" fill="rgba(245,158,11,.14)" stroke="#f59e0b" stroke-dasharray="4 3"/><circle cx="-42" cy="0" r="6" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="2 2.4"/><text class="lblS" x="8" y="5.5" text-anchor="middle" style="fill:#fbbf24;font-size:14px">${t.s5New}</text></g>
+      </g>
+    </g>
+    ${t.s5Rows.map((row, i) => {
+      const y = 214 + i * 74;
+      return `<g transform="translate(0 ${y})"><g class="rowIn" style="--d:${(1.2 + i * 0.7).toFixed(2)}s">
+        <rect x="116" y="-30" width="368" height="58" rx="14" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.1)"/>
+        <g transform="translate(150 0)"><circle r="22" fill="#0d1527" stroke="rgba(255,255,255,.14)"/><g>${iconsRow[i]}</g></g>
+        <text class="lbl" x="190" y="-4" style="fill:#e8eef8;font-size:17px">${row[0]}</text>
+        <text class="lblS" x="190" y="19" style="fill:#9fb0c8;font-size:14px">${row[1]}</text>
+        <circle cx="462" cy="0" r="9" fill="none" stroke="rgba(52,211,153,.7)" stroke-width="1.6"/><polyline class="draw" points="458,0 461,3.5 467,-3.5" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="--len:20;--d:${(1.9 + i * 0.7).toFixed(2)}s"/>
+      </g></g>`;
+    }).join("")}
+    <g class="fade" style="--d:4.4s">
+      <line x1="116" y1="414" x2="484" y2="414" stroke="rgba(255,255,255,.1)"/>
+      <g transform="translate(150 446)"><circle r="14" fill="#0d1527" stroke="#e8eef8" stroke-width="1.6"/><circle cy="-4" r="5" fill="#e8eef8"/><path d="M-9,10 a9,8 0 0 1 18,0" fill="#e8eef8"/></g>
+      <text class="lblS" x="178" y="451" style="fill:#e8eef8;font-size:15px">${t.s5Foot}</text>
+    </g>
+    <g transform="translate(452 446)"><g class="pop" style="--d:5.2s"><circle r="26" fill="url(#glowGreen)" class="aura"/><circle r="15" fill="#0f2c24" stroke="#34d399" stroke-width="2"/><polyline points="-6,0 -2,5 7,-5" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  </svg>`;
+}
+
+const builders = [scene1, scene2, scene3, scene4, scene5];
+
+function build() {
+  const t = T[lang];
+  stage.innerHTML = builders.map((b, i) => `<div class="scene" data-i="${i}">${b(t)}</div>`).join("");
+  $("dots").innerHTML = DUR.map((d, i) => `<button type="button" aria-label="${i + 1}" data-i="${i}" style="--dur:${d}ms"><i></i></button>`).join("");
+  $("dots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+  const q = lang === "en" ? "?lang=en" : "?lang=zh";
+  $("ctaScore").textContent = t.ctaScore; $("ctaStory").textContent = t.ctaStory; $("replay").textContent = t.replay;
+  $("ctaScore").href = "/prototype/supplier-scorecard/" + q;
+  $("ctaStory").href = "/prototype/one-deal-story/" + q;
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.title = lang === "en" ? "Supplier Scorecard: price is only the start · Paul's Tradecraft" : "供應商評級台：價格只是起點 · Paul's Tradecraft";
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("pp").setAttribute("aria-label", paused ? t.play : t.pause);
+  $("snd").textContent = t.snd; $("snd").title = lang === "en" ? "♪ West Coast Sun (tap to play)" : "♪ 灣區晴日（點擊播放）";
+  $("back").setAttribute("aria-label", t.back); $("back").title = t.back;
+  $("back").href = "/" + q + "#animated-stories";
+  $("note").textContent = t.note;
+}
+
+function setCaption(i) {
+  const [k, ti, su] = T[lang].scenes[i];
+  const cap = $("caption");
+  cap.querySelectorAll("#kicker,#title,#sub").forEach(el => { el.classList.remove("cap-in"); void el.offsetWidth; el.classList.add("cap-in"); });
+  $("kicker").textContent = k; $("title").textContent = ti; $("sub").textContent = su;
+}
+
+function go(i) {
+  clearTimeout(timer);
+  cur = i;
+  document.querySelectorAll(".scene").forEach((s, n) => s.classList.toggle("active", n === i));
+  document.querySelectorAll(".dots button").forEach((b, n) => {
+    b.classList.toggle("done", n < i); b.classList.toggle("cur", n === i);
+    if (n === i) { b.classList.remove("cur"); void b.offsetWidth; b.classList.add("cur"); }
+  });
+  setCaption(i);
+  $("cta").classList.toggle("show", i === DUR.length - 1);
+  remaining = DUR[i]; startAt = performance.now();
+  if (!paused && i < DUR.length - 1) timer = setTimeout(() => go(i + 1), remaining);
+}
+
+function setPaused(p) {
+  paused = p;
+  $("page").classList.toggle("paused", p);
+  $("pp").textContent = p ? "▶" : "❚❚";
+  $("pp").setAttribute("aria-label", p ? T[lang].play : T[lang].pause);
+  document.querySelectorAll(".scene.active, .scene.active *").forEach(el => { try { el.style.animationPlayState = p ? "paused" : "running"; } catch (e) {} });
+  if (p) { clearTimeout(timer); remaining -= performance.now() - startAt; }
+  else if (cur < DUR.length - 1) { startAt = performance.now(); timer = setTimeout(() => go(cur + 1), Math.max(300, remaining)); }
+}
+
+/* Optional music: reuses Music Lounge's "West Coast Sun" (灣區晴日) ONLY when visitor clicks. */
+let music = null, musicOn = false, musicBusy = false;
+async function setMusic(on) {
+  if (musicBusy) return; musicBusy = true;
+  try {
+    if (on) {
+      if (!music) { const m = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto"); music = m.createBayRecord(); }
+      await music.start();
+      musicOn = true;
+    } else { music && music.stop(); musicOn = false; }
+  } catch (e) { musicOn = false; $("snd").hidden = true; }
+  $("snd").setAttribute("aria-pressed", String(musicOn)); musicBusy = false;
+}
+$("snd").addEventListener("click", () => setMusic(!musicOn));
+window.addEventListener("pagehide", () => { if (musicOn) music.stop(); });
+$("pp").addEventListener("click", () => setPaused(!paused));
+$("replay").addEventListener("click", () => { setPaused(false); go(0); });
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+  const keep = cur; build(); go(Math.max(0, keep));
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!paused) setPaused(true); if (musicOn) setMusic(false); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+  if (e.key === "ArrowRight" && cur < DUR.length - 1) go(cur + 1);
+  if (e.key === "ArrowLeft" && cur > 0) go(cur - 1);
+});
+
+build();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) paused = true;
+const startParam = parseInt(new URLSearchParams(location.search).get("scene") || "0", 10);
+go(Number.isFinite(startParam) ? Math.min(Math.max(startParam, 0), DUR.length - 1) : 0);
+if (reduce) setPaused(true);
+window.__supplierStory = { go, setPaused };
+})();
+</script>
+</body>
+</html>
