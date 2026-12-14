@@ -112,3 +112,51 @@ test("Timeline rail, desk notes, PO redline, replay controls and strategy debrie
   await fits(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("direct manipulation: call cards, price track drag, payment-clock pin and chart scrub", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await expect(page.locator(".pt-call")).toHaveCount(3);
+  await expect(page.locator(".pt-tokens i")).toHaveCount(2);
+  await act(page, "buy");
+  await expect(page.locator(".pt-tokens i.is-used")).toHaveCount(1);
+  await act(page, "site");
+  // price track: dragging the dot moves the quote; beyond the unlocked ceiling it turns into a warning
+  const track = page.locator("#pt-track");
+  const box = await track.boundingBox();
+  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator("#pt-cost")).toHaveValue("1250");
+  await expect(track).toHaveClass(/is-over/);
+  await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
+  await expect(page.locator("#pt-cost")).toHaveValue("1240");
+  await expect(track).not.toHaveClass(/is-over/);
+  // switch cards show their own cost and benefit
+  await expect(page.locator('.pt-fx[data-fx="split"]')).toContainText("最高墊款");
+  await act(page, "bid");
+  // payment-clock pin: dragging to the left end amends the clause and moves the payment date
+  await expect(page.locator("#pt-pin")).toHaveAttribute("data-pin", "receipt");
+  await expect(page.locator(".pt-pin-read")).toContainText("第 110 天");
+  const pin = await page.locator("#pt-pin-track").boundingBox();
+  await page.mouse.move(pin.x + pin.width - 10, pin.y + 18);
+  await page.mouse.down();
+  await page.mouse.move(pin.x + 8, pin.y + 18, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator("#pt-pin")).toHaveAttribute("data-pin", "ship");
+  await expect(page.locator(".pt-pin-read")).toContainText("第 90 天");
+  await expect(page.locator(".pt-clause-mark.is-fixed")).toBeVisible();
+  await expect(page.locator('[data-do="edited"]')).toHaveClass(/is-suggested/);
+  await act(page, "edited");
+  // cash chart scrub with the mouse
+  await page.locator(".pt-cashchart").scrollIntoViewIfNeeded();
+  const chart = await page.locator(".pt-cashchart").boundingBox();
+  await page.mouse.move(chart.x + chart.width * 0.3, chart.y + chart.height / 2);
+  await expect(page.locator("#pt-day")).not.toHaveValue("105");
+  await page.mouse.move(chart.x + chart.width * 0.96, chart.y + chart.height / 2);
+  const end = await page.locator("#pt-day").getAttribute("max");
+  expect(Number(await page.locator("#pt-day").inputValue())).toBeGreaterThan(Number(end) * 0.85);
+  expect(errors).toEqual([]);
+});
