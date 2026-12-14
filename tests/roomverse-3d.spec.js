@@ -564,7 +564,7 @@ test("the room lives in the address: a shared link opens the same choices, click
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room, null, { timeout: 60000 });
   await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
-  await expect(pressed(0)).toHaveText("追劇夜"); // an unknown mood falls back to the default, series night (2026-11-26; it was golden hour from 2026-11-17)
+  await expect(pressed(0)).toHaveText("傍晚金色時光"); // unknown moods use the opening scene
   await expect(pressed(2)).toHaveText("藍米條紋");
 });
 
@@ -1474,9 +1474,9 @@ for (const [label, viewport] of [["phone", { width: 390, height: 844 }], ["deskt
   });
 }
 
-test("Room 01 enters as series night from the home cover and still lets visitors switch moods", async ({ page }) => {
+test("Room 01 enters at golden hour from the home cover and still lets visitors switch moods", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh&from=home`); await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
-  await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="tv"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="golden"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator("#panelToggle").click();
   await page.locator('#panel .opts[aria-label="感覺"] button[data-key="rain"]').click();
   await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="rain"]')).toHaveAttribute("aria-pressed", "true");
@@ -1487,9 +1487,26 @@ test("Room 01 honours a valid mood explicitly supplied with the home route", asy
   await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="rain"]')).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a direct Room 01 visit opens as series night", async ({ page }) => {
+test("a direct Room 01 visit opens at golden hour", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh`); await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
-  await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="tv"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="golden"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#panel .opts button[data-key="botanical"]')).toHaveAttribute("aria-pressed", "true");
+  expect((await page.evaluate(() => window.__room.musicState())).playing).toBe(false);
+  const tap = async () => {
+    const point = await page.evaluate(() => window.__room.robotPoint());
+    await page.mouse.click(point.x, point.y);
+  };
+  await page.evaluate(() => window.__room.freezeAmbient());
+  await page.waitForFunction(() => window.__room.robotPoint()?.front);
+  await tap();
+  await expect.poll(() => page.evaluate(() => window.__room.musicState().title), { timeout: 20000 }).toBe("週日華爾滋");
+  await expect.poll(() => page.evaluate(() => window.__room.musicState().notes), { timeout: 15000 }).toBeGreaterThan(8);
+  await page.waitForFunction(() => !window.__room.robotState().hopping);
+  await tap();
+  await expect.poll(() => page.evaluate(() => window.__room.musicState().title), { timeout: 20000 }).toBe("金色潮汐");
+  await page.evaluate(() => window.__room.set("mood", "slow"));
+  expect(await page.evaluate(() => window.__room.musicState().title)).toBe("金色潮汐");
+  await page.evaluate(() => window.__room.stopMusic());
 });
 
 test("the two coffee-table books sit on the table and the red suitcase stands on its wheels in front of the painting", async ({ page }) => {
@@ -1606,10 +1623,10 @@ test("Room 01 the music plays on: one tap keeps the piece going on the real pian
   const spot = await page.evaluate(() => window.__room.speakerScreen());
   await page.mouse.click(spot.x, spot.y); // one tap on a speaker
   await expect.poll(async () => (await state()).playing, { timeout: 8000 }).toBe(true);
-  expect((await state()).title).toBe("晨曦");
+  expect((await state()).title).toBe("週日華爾滋");
   await expect.poll(async () => (await state()).piano, { timeout: 20000, message: "the real piano samples load" }).toBe(true);
   await expect.poll(async () => (await state()).bars, { timeout: 12000, message: "the music is scheduled" }).toBeGreaterThan(1);
-  expect((await state()).title).toBe("晨曦"); expect((await state()).group).toBe("day");
+  expect((await state()).title).toBe("週日華爾滋"); expect((await state()).group).toBe("day");
   await page.waitForTimeout(62000); // longer than the old 60 s limit
   expect((await state()).playing, "no time limit").toBe(true);
   await page.mouse.click(spot.x, spot.y); // the next tap stops it
@@ -1646,12 +1663,12 @@ test("Room 01 the music follows the mood, the little robot hints at the record p
   await page.evaluate(() => window.__room.playMusic());
   const state = () => page.evaluate(() => window.__room.musicState());
   await expect.poll(async () => (await state()).playing, { timeout: 8000 }).toBe(true);
-  expect((await state()).title).toBe("晨曦");
+  expect((await state()).title).toBe("週日華爾滋");
   await page.evaluate(() => window.__room.set("mood", "tv")); // series night while the music plays: it becomes the cinematic piece
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "series night plays the cinematic piece" }).toBe("追劇夜");
   expect((await state()).playing).toBe(true);
   await page.evaluate(() => window.__room.set("mood", "golden"));
-  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "and back to the bright piece" }).toBe("晨曦");
+  await expect.poll(async () => (await state()).title, { timeout: 8000, message: "and back to the waltz" }).toBe("週日華爾滋");
   await page.evaluate(() => window.__room.stopMusic());
   // a tap on the TV screen starts the music
   await page.goto(`${PAGE}?lang=zh&mood=golden&view=tv`);
@@ -1665,10 +1682,10 @@ test("Room 01 the music follows the mood, the little robot hints at the record p
   expect(errors).toEqual([]);
 });
 
-test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (three pieces)", async ({ page }) => {
+test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (seven pieces)", async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(`${PAGE}?lang=zh&mood=golden&hint=0`);
+  await page.goto(`${PAGE}?lang=zh&mood=slow&hint=0`);
   await page.locator("#enter").click(); await page.waitForFunction(() => window.__room); await page.waitForTimeout(3000);
   const state = () => page.evaluate(() => window.__room.musicState());
   const tapRobot = async () => { const p = await page.evaluate(() => window.__room.robotPoint()); await page.mouse.click(p.x, p.y); };
@@ -1715,7 +1732,7 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   expect(errors).toEqual([]);
 });
 
-test("Room 01 the record player shows its own card over the record player: the piece now playing and the next of the three", async ({ page }) => {
+test("Room 01 the record player shows its own card over the record player: the piece now playing and the next of the seven", async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${PAGE}?lang=zh&mood=golden&hint=0`);
@@ -1724,8 +1741,8 @@ test("Room 01 the record player shows its own card over the record player: the p
   await page.evaluate(() => window.__room.tapRecordPlayer());
   await expect.poll(async () => (await page.evaluate(() => window.__room.recordCard())).shown, { timeout: 8000, message: "the card pops up over the record player" }).toBe(true);
   const card = await page.evaluate(() => window.__room.recordCard());
-  expect(card.text).toContain("正在播放：晨曦"); expect(card.text).toContain("下一首：追劇夜");
-  expect(card.cover).toMatch(/room04-record-cover-0-v1\.webp/);
+  expect(card.text).toContain("正在播放：週日華爾滋"); expect(card.text).toContain("下一首：金色潮汐");
+  expect(card.cover).toMatch(/sunday-waltz\.webp/);
   await page.evaluate(() => window.__room.tapRecordPlayer()); // the next tap stops it, and the card goes
   await expect.poll(async () => (await page.evaluate(() => window.__room.musicState())).playing).toBe(false);
   expect((await page.evaluate(() => window.__room.recordCard())).shown).toBe(false);
