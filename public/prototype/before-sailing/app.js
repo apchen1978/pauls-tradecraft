@@ -16,7 +16,7 @@ const beats = [
   ['條款','PO clause'],
   ['拍板','Outcome']
 ];
-const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false,pin:'receipt'});
+const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false,pin:'receipt',rv:0});
 let s = initial();
 const past = [];
 let playTimer = 0;
@@ -435,8 +435,38 @@ function encore(){
     <p class="pt-caption">${t('同染批仍須確認樣品和允收色差。','Even one dye lot needs an approved sample and agreed color tolerance.')}</p>`;
 }
 
+function reviewSteps(){
+  const picks=(n)=>{ // what you knew after the first n calls
+    const calls=s.calls.slice(0,n);
+    return {calls,price:1150+(calls.includes('buy')?30:0),split:calls.includes('site'),credit:calls.includes('mill')};
+  };
+  const nums=(o)=>{ const m=model(o); return `<div class="pt-rv-nums"><span>${t('貢獻','Contribution')} <b class="${m.net>=goal?'pt-good':'pt-bad'}">${money(m.net)}</b></span><span>${t('最高墊款','Peak funding')} <b class="${m.peak<=limit?'pt-good':'pt-bad'}">${money(m.peak)}</b></span></div>`; };
+  const quote=(k)=>`<p class="pt-rv-quote">${en?'“'+phone[k].voice[1]+'”':'「'+phone[k].voice[0]+'」'}</p><p class="pt-rv-memo"><span class="pt-badge is-fact">${t('已查證','Verified')}</span> ${t(...phone[k].memo)}</p>`;
+  const unasked=['buy','site','mill'].find(k=>!s.calls.includes(k));
+  const a=model(s),b=model(s,true);
+  const room=ceiling(s)-s.price;
+  const call=(i)=>{const k=s.calls[i];return {title:t(`第 ${i+1} 通 · ${phone[k].job[0]}`,`Call ${i+1} · ${phone[k].job[1]}`),sum:t(...phone[k].ask),body:quote(k)+nums(picks(i+1))+`<p class="pt-caption">${t('只用這一通以前知道的事試算。','Calculated with only what you knew by this call.')}</p>`};};
+  const offer={title:t('開價 · '+rate(s.price)+'/m²','Offer · '+rate(s.price)+'/m²'),
+    sum:[s.split?t('分兩批','Two lots'):t('單批','One lot'),s.credit?t('布廠放帳','Mill credit'):t('布款現付','Cash to mill')].join(' · '),
+    body:`<p>${t(`你報 ${rate(s.price)}，Mia 同意；這次問到的上限是 ${rate(ceiling(s))}，${room>0?`還剩每平方公尺 ${rate(room)} 沒談。`:'已經談到頂。'}`,`You quoted ${rate(s.price)} and Mia accepted. The ceiling you uncovered was ${rate(ceiling(s))}${room>0?`, so ${rate(room)} per m² was left on the table.`:', and you reached it.'}`)}</p>`+nums(s)};
+  const clause={title:t('條款 · '+(held()?'暫不接單':signed()?'照單簽回':'改一行字'),'Clause · '+(held()?'Held':signed()?'Signed as written':'Amended')),
+    sum:t('起算日決定收款日','The start date sets the payment date'),
+    body:`<div class="pt-rv-compare"><div><span>${t('裝船日起算','From shipment')}</span><b>${t('第 90 天收款','Paid on day 90')}</b><small>${t('最高墊款','Peak')} ${money(a.peak)} · ${a.peak<=limit?t('額度內','within'):t('超額','over')}</small></div>
+      <div><span>${t('簽收日起算','From site receipt')}</span><b>${t('第 110 天收款','Paid on day 110')}</b><small>${t('最高墊款','Peak')} ${money(b.peak)} · ${b.peak<=limit?t('額度內','within'):t('超額','over')}</small></div></div>
+      <p>${held()?t('你選擇先不承諾，兩種起算日的墊款差異仍在上面。','You held the order; the gap between the two start dates is shown above.'):signed()?t(`照單簽回，付款從簽收日起算，多墊 ${money(b.peak-a.peak)}。`,`You signed as written; payment starts at receipt, tying up ${money(b.peak-a.peak)} more.`):t(`改成裝船日起算，少墊 ${money(b.peak-a.peak)}。`,`You moved the start to the on-board date and freed up ${money(b.peak-a.peak)}.`)}</p>`};
+  const miss=unasked?{title:t('沒打的電話 · '+phone[unasked].job[0],'Unasked · '+phone[unasked].job[1]),sum:t('如果打了，會問到什麼','What it would have told you'),
+    body:quote(unasked).replace('is-fact">'+t('已查證','Verified'),'is-open">'+t('你沒問','Unasked'))+`<p class="pt-caption">${t('此局只夠打兩通電話；三組組合的比較在下方「覆盤筆記」。','Only two calls fit this round; all three pairs are compared in the debrief below.')}</p>`}:null;
+  return [call(0),call(1),offer,clause,miss].filter(Boolean);
+}
+function reviewHtml(){
+  const steps=reviewSteps();
+  if(s.rv>=steps.length)s.rv=0;
+  return `<div class="pt-kicker">00　/　${t('你的 20 分鐘 · 逐步回顧','YOUR 20 MINUTES · STEP BY STEP')}</div>
+   <h2 class="pt-rv-h">${t('點開每一步，看當時知道什麼、算出什麼','Open each step to see what you knew and what it meant')}</h2>
+   <ol class="pt-rv-list">${steps.map((st,i)=>`<li class="${i===s.rv?'is-open':''}"><button type="button" data-do="rv-${i}" class="pt-rv-item" aria-expanded="${i===s.rv}"><span class="pt-rv-n">${i+1}</span><span class="pt-rv-t"><b>${st.title}</b><small>${st.sum}</small></span><span class="pt-rv-chev" aria-hidden="true">▾</span></button>${i===s.rv?`<div class="pt-rv-body">${st.body}</div>`:''}</li>`).join('')}</ol>`;
+}
 function endPanel(){
-  return `<div class="pt-contract">
+  return `<section class="pt-review" id="review">${reviewHtml()}</section><div class="pt-contract">
       <p>${t('買方原文','Buyer’s PO')} · <strong>${t('工地簽收日','Signed receipt on site')}</strong> + 90</p>
       <p>${t('改約版本','Amendment')} · <strong>${t('提單所載裝船日','On-board date')}</strong> + 90</p>
     </div>
@@ -552,6 +582,11 @@ function act(key) {
   if(key==='plus'||key==='minus'){
     s.price=Math.max(1150,Math.min(1250,s.price+(key==='plus'?5:-5)));
     refresh();return;
+  }
+  if(key.startsWith('rv-')){
+    s.rv=Number(key.slice(3));
+    $('#review').innerHTML=reviewHtml();
+    $('[data-do="'+key+'"]')?.focus({preventScroll:true});return;
   }
   if(key==='pin-ship'||key==='pin-receipt'){
     setPin(key.slice(4));return;

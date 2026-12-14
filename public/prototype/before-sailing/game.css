@@ -340,3 +340,32 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
 #pt-before-sailing .pt-choice.is-suggested{border-color:var(--pt-coast);box-shadow:inset 3px 0 0 var(--pt-coast)}
 #pt-before-sailing .pt-cashchart{cursor:ew-resize;touch-action:pan-y}
 @media (prefers-reduced-motion:reduce){#pt-before-sailing .pt-call,#pt-before-sailing .pt-pin-thumb,#pt-before-sailing .pt-pin-travel,#pt-before-sailing .pt-switch input::after{transition:none}#pt-before-sailing .pt-call:hover .pt-avatar i{animation:none}}
+
+/* ---------- ending: step-by-step review accordion ---------- */
+#pt-before-sailing .pt-review{margin:14px 0 18px;padding-top:14px;border-top:1px solid var(--pt-line)}
+#pt-before-sailing .pt-rv-h{font:650 clamp(18px,3.6cqw,24px)/1.45 var(--pt-serif);margin:4px 0 12px}
+#pt-before-sailing .pt-rv-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#pt-before-sailing .pt-rv-list li{border:1px solid var(--pt-line);border-radius:10px;background:var(--pt-paper);overflow:hidden;transition:border-color .18s,box-shadow .18s}
+#pt-before-sailing .pt-rv-list li.is-open{border-color:var(--pt-coast);box-shadow:0 8px 22px -14px color-mix(in srgb,var(--pt-coast) 70%,transparent)}
+#pt-before-sailing .pt-rv-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left;background:none;cursor:pointer}
+#pt-before-sailing .pt-rv-item:hover{background:var(--pt-hover)}
+#pt-before-sailing .pt-rv-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pt-wash);color:var(--pt-coast);font:700 13px var(--pt-number)}
+#pt-before-sailing li.is-open .pt-rv-n{background:var(--pt-coast);color:var(--pt-paper)}
+#pt-before-sailing .pt-rv-t{display:grid;gap:1px;min-width:0}
+#pt-before-sailing .pt-rv-t b{font-size:14.5px;font-weight:650}
+#pt-before-sailing .pt-rv-t small{font-size:12.5px;color:var(--pt-gray);line-height:1.45}
+#pt-before-sailing .pt-rv-chev{color:var(--pt-gray);transition:transform .2s}
+#pt-before-sailing li.is-open .pt-rv-chev{transform:rotate(180deg)}
+#pt-before-sailing .pt-rv-body{padding:2px 16px 14px 54px;animation:ptRv .25s ease}
+@keyframes ptRv{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#pt-before-sailing .pt-rv-quote{font:500 15px/1.65 var(--pt-serif);margin:4px 0 8px}
+#pt-before-sailing .pt-rv-memo{font-size:13px;color:var(--pt-gray);margin:0 0 8px}
+#pt-before-sailing .pt-rv-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--pt-gray);margin:6px 0}
+#pt-before-sailing .pt-rv-nums b{font:650 17px var(--pt-number);margin-left:6px}
+#pt-before-sailing .pt-rv-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+#pt-before-sailing .pt-rv-compare>div{background:var(--pt-wash);border-radius:8px;padding:9px 11px;display:grid;gap:2px}
+#pt-before-sailing .pt-rv-compare span{font-size:12px;color:var(--pt-gray)}
+#pt-before-sailing .pt-rv-compare b{font:650 14px var(--pt-number)}
+#pt-before-sailing .pt-rv-compare small{font-size:12px;color:var(--pt-gray)}
+@media (max-width:520px){#pt-before-sailing .pt-rv-body{padding-left:16px}#pt-before-sailing .pt-rv-compare{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#pt-before-sailing .pt-rv-body{animation:none}#pt-before-sailing .pt-rv-chev{transition:none}}
