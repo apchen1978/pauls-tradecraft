@@ -75,6 +75,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const controls = new OrbitControls(camera, renderer.domElement);
   const orbitCenter = new THREE.Vector3(0, 1.28, 0.1);
   const DESKTOP_EYE_RISE = .30; // metres above orbitCenter.y for the default desktop pose (see fit())
+  const PHONE_EYE_RISE = .24; // Paul 2026-12-14: a phone stands a little above the level pose too (see fit()): on a tall canvas the level pose gave a quarter of the picture to bare ceiling and cut the rug and slippers
   const requestedView = new URLSearchParams(location.search).get("view");
   let viewTheta = requestedView === "tv" ? Math.PI : requestedView === "entry" ? -Math.PI / 2 : 0;
   let currentView = requestedView === "tv" || requestedView === "entry" ? requestedView : "window";
@@ -110,7 +111,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const radius = camera.aspect < .8 ? 1.82 : 1.9;
     // Depth along the view axis, not the flat distance to the wall: above 0.8 the eye stands DESKTOP_EYE_RISE over the plaque and looks down at the orbit centre, so the flat distance was
     // about 1.4% too long and the edge landed at 0.973 instead of 0.96 (four phone sizes failed the 0.97 framing test). Below 0.8 the pose is level and this equals the old value.
-    const phi = camera.aspect < .8 ? Math.PI / 2 : Math.acos(DESKTOP_EYE_RISE / radius), eye = cameraAt(0, radius, phi), axis = orbitCenter.clone().sub(eye).normalize();
+    const phi = Math.acos((camera.aspect < .8 ? PHONE_EYE_RISE : DESKTOP_EYE_RISE) / radius), eye = cameraAt(0, radius, phi), axis = orbitCenter.clone().sub(eye).normalize();
     const depth = new THREE.Vector3(TX + .35, 1.5, BACK + .015).sub(eye).dot(axis);
     const tanHalf = (TX + .35) / (depth * camera.aspect * .96);
     return 2 * Math.atan(tanHalf) * 180 / Math.PI;
@@ -147,8 +148,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     camera.aspect = w / h;
     orbitRadius = camera.aspect < .8 ? 1.82 : 1.9;
     // Desktop stages sit a little above the level pose (eye about 1.5 m, looking slightly down) so the low chair and the robot by the rug land
-    // inside the frame instead of being cut by its bottom edge. Phones keep the level pose.
-    orbitPhi = camera.aspect < .8 ? Math.PI / 2 : Math.acos(DESKTOP_EYE_RISE / orbitRadius);
+    // inside the frame instead of being cut by its bottom edge. Phones stand a little lower than that (PHONE_EYE_RISE).
+    orbitPhi = Math.acos((camera.aspect < .8 ? PHONE_EYE_RISE : DESKTOP_EYE_RISE) / orbitRadius);
     camera.fov = baseFov();
     if (!director && !arrival) {
       controls.target.copy(orbitCenter);
