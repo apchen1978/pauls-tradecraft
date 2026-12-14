@@ -7,7 +7,11 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [zh1440, zh390, en1440, en390, bedroom, kitchen]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: |
+      - if: matrix.view == 'zh1440'
+        run: |
           npm test
           npm run build
           node scripts/verify-export-check.mjs
@@ -28,10 +33,10 @@ jobs:
       - name: Capture room views
         run: |
           python3 -m http.server 8098 --directory public --bind 127.0.0.1 >/tmp/roomverse-server.log 2>&1 &
-          node preview-rooms.mjs
+          node preview-rooms.mjs ${{ matrix.view }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Roomverse-screenshots
+          name: Roomverse-${{ matrix.view }}
           path: preview-images
           retention-days: 14

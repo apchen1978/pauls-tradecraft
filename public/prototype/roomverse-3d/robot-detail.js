@@ -7,7 +7,7 @@
 //
 // Everything is built in the frame of the vertices you pass in (world space in Room 01, the model's own space in Rooms 02 and 03) and returned as plain geometries,
 // so each room can decide how to mesh them: Room 01 hangs three meshes on the robot (so the eyes' material can light the glow and the door robot's belt can be recoloured), Room 02 does the same,
-// Room 03 bakes everything into its one merged body mesh (one draw call).
+// Room 03 bakes the rigid parts into its body mesh. The changing face and pin stay separate.
 //
 // Contract: `verts` are the body's vertices WITHOUT the face screen; `box` is the body's Box3 (without the screen); the model faces +z.
 
@@ -30,7 +30,10 @@ const roundedFrame = (THREE, w, h, r) => { const sh = new THREE.Shape(); sh.move
 // The face screen: a dark rounded rectangle bent to the head's curve, centred on the origin (place it at (rcx, fy, zc + lift + .02), 2 cm proud like Room 01).
 export function robotScreenGeometry(THREE, face) {
   const geo = new THREE.ShapeGeometry(roundedFrame(THREE, face.fw, face.fh, face.rr), 12), q = geo.attributes.position;
-  for (let i = 0; i < q.count; i++) q.setZ(i, -face.bend * q.getX(i) ** 2);
+  for (let i = 0; i < q.count; i++) {
+    q.setZ(i, -face.bend * q.getX(i) ** 2);
+    geo.attributes.uv.setXY(i, .5 + q.getX(i) / face.fw, .5 + q.getY(i) / face.fh);
+  }
   geo.computeVertexNormals(); return geo;
 }
 
@@ -88,4 +91,119 @@ export function buildRobotDetail(THREE, mergeGeometries, verts, face) {
   wrap(edge, 0).translate(rcx, fy, zc + lift + .0228);
   const glow = mergeGeometries([nonIndexed(edge), nonIndexed(new THREE.SphereGeometry(.0125, 10, 7).translate(rcx, topY + .0705, topZ))], false);
   return { detail: mergeGeometries(detail, false), glow, belt, topY };
+}
+
+function robotCanvas(THREE, width, height, paint) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  paint(canvas.getContext("2d"));
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+function paintVisor(ctx, pose) {
+  const asleep = pose === "sleep", wink = pose === "wink";
+  const glass = ctx.createLinearGradient(0, 0, 45, 160);
+  glass.addColorStop(0, "#354554"); glass.addColorStop(.46, "#101c29"); glass.addColorStop(1, "#08111b");
+  ctx.fillStyle = glass; ctx.fillRect(0, 0, 320, 160);
+  const dot = (x, y, rx, ry, fill) => {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+  };
+  const arc = (x, y, w, dy, colour, weight) => {
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y + dy, x + w, y);
+    ctx.strokeStyle = colour; ctx.lineWidth = weight; ctx.lineCap = "round"; ctx.stroke();
+  };
+  arc(146, 22, 102, -18, "#ffffff24", 5);
+  for (const side of [-1, 1]) {
+    const x = 160 + side * 64;
+    dot(x + side * 24, 112, 18, 7, asleep ? "#874d46" : "#ec8a72");
+    if (asleep) arc(x, 83, 20, 16, "#c6a87b", 8);
+    else if (wink && side === 1) arc(x, 82, 22, -32, "#ffdf90", 11);
+    else {
+      ctx.shadowColor = "#ffb34f"; ctx.shadowBlur = 14;
+      dot(x, 75, 19, 27, "#ffc765");
+      ctx.shadowBlur = 0;
+      dot(x, 71, 16, 22, "#ffe7a3");
+      dot(x - 6, 62, 7, 8, "#fffef5");
+    }
+  }
+  arc(160, 100, asleep ? 10 : 19, wink ? 31 : 18, asleep ? "#b39170" : "#ffe8b2", 8);
+}
+
+export function makeRobotVisor(THREE, face, name) {
+  const map = robotCanvas(THREE, 320, 160, ctx => paintVisor(ctx, "awake"));
+  const screen = new THREE.Mesh(robotScreenGeometry(THREE, face), new THREE.MeshBasicMaterial({ map, toneMapped: false }));
+  screen.name = name;
+  screen.position.set(face.rcx, face.fy, face.zc + face.lift + .02);
+  return screen;
+}
+
+export function showExpression(screen, pose) {
+  if (screen.userData.pose === pose) return;
+  screen.userData.pose = pose;
+  const map = screen.material.map;
+  paintVisor(map.image.getContext("2d"), pose);
+  map.needsUpdate = true;
+}
+
+export function robotPin(THREE) {
+  const record = robotCanvas(THREE, 128, 128, ctx => {
+    ctx.fillStyle = "#bc884c"; ctx.fillRect(0, 0, 128, 128);
+    const disc = (radius, colour) => {
+      ctx.beginPath(); ctx.arc(64, 64, radius, 0, Math.PI * 2); ctx.fillStyle = colour; ctx.fill();
+    };
+    disc(62, "#ffdda0"); disc(55, "#172334");
+    for (const r of [49, 42, 35]) {
+      ctx.beginPath(); ctx.arc(64, 64, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "#455568"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    disc(26, "#f08a50"); disc(8, "#fff4d2");
+  });
+  record.wrapS = record.wrapT = THREE.ClampToEdgeWrapping;
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .012, 32).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: record, roughness: .38, emissiveMap: record, emissive: 0xffffff, emissiveIntensity: .36 }));
+  pin.name = "dj-record-pin";
+  return pin;
+}
+
+// Room 02 and Room 03 use model-local coordinates. Reuse Room 01's off-centre pin angle.
+export function addCompanion(THREE, parent, verts, face, name, render) {
+  const screen = makeRobotVisor(THREE, face, name);
+  parent.add(screen);
+  const y = face.minY + face.rH * .39;
+  let z = -Infinity;
+  for (const v of verts) if (Math.abs(v.x - face.rcx) < face.rW * .06 && Math.abs(v.y - y) < face.rH * .05) z = Math.max(z, v.z);
+  if (Number.isFinite(z)) {
+    const pin = robotPin(THREE);
+    pin.rotation.y = -.5;
+    pin.position.set(face.rcx + Math.sin(-.5) * (z + .003), y, Math.cos(-.5) * (z + .003));
+    parent.add(pin);
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let nap, wink;
+  function rest() {
+    if (!screen.parent || reduced.matches) return;
+    showExpression(screen, "sleep"); render();
+  }
+  function wake() {
+    clearTimeout(nap);
+    if (screen.userData.pose === "sleep") { showExpression(screen, "awake"); render(); }
+    if (!reduced.matches) nap = setTimeout(rest, 20000);
+  }
+  const events = ["pointerdown", "keydown", "wheel"];
+  for (const event of events) window.addEventListener(event, wake, { passive: true });
+  wake();
+  return {
+    wink() {
+      if (reduced.matches) return;
+      wake(); clearTimeout(wink);
+      showExpression(screen, "wink"); render();
+      wink = setTimeout(() => { showExpression(screen, "awake"); render(); }, 850);
+    },
+    dispose() {
+      clearTimeout(wink); clearTimeout(nap);
+      for (const event of events) window.removeEventListener(event, wake);
+    }
+  };
 }
