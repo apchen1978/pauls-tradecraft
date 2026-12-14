@@ -109,16 +109,16 @@ const reference = (id, label, level, note, fields, score = null) => ({
   sourceType: "synthetic",
   level,
   description: {
-    zh: `${level === "unknown" ? "合成待核實紀錄" : level === "claimed" ? "供應商自述樣張" : "合成示範紀錄"}：${label.zh} ${id}`,
-    en: `${level === "unknown" ? "Synthetic review-pending record" : level === "claimed" ? "Supplier-reported sample" : "Synthetic sample record"}: ${label.en} ${id}`,
+    zh: `${level === "unknown" ? "示範待核實紀錄" : level === "claimed" ? "供應商自述樣張" : "合成示範紀錄"}：${label.zh} ${id}`,
+    en: `${level === "unknown" ? "Example review-pending record" : level === "claimed" ? "Supplier-reported sample" : "Example sample record"}: ${label.en} ${id}`,
   },
   record: {
     zh: level === "unknown"
-      ? `合成紀錄 ${id}：${pendingSamples[id].zh} 應核對${fields.zh}。${note.zh} 此項尚待獨立核實，不能視為通過證據。`
-      : `合成資料摘錄 ${id}：示範欄位含${fields.zh}。${note.zh}${Number.isFinite(score) ? ` 示範分數 ${score}/5。` : ""} ${level === "claimed" ? "來源為供應商自述，獨立複核欄待填。" : "範例複核欄標為已填；真實採購仍須核對原件。"}`,
+      ? `示範紀錄 ${id}：${pendingSamples[id].zh} 應核對${fields.zh}。${note.zh} 此項尚待獨立核實，不能視為通過證據。`
+      : `示範資料摘錄 ${id}：示範欄位含${fields.zh}。${note.zh}${Number.isFinite(score) ? ` 示範分數 ${score}/5。` : ""} ${level === "claimed" ? "來源為供應商自述，獨立複核欄待填。" : "範例複核欄標為已填；真實採購仍須核對原件。"}`,
     en: level === "unknown"
-      ? `Synthetic record ${id}: ${pendingSamples[id].en} Check ${fields.en}. ${note.en} This is not independently verified or passing evidence.`
-      : `Synthetic record excerpt ${id}: sample fields cover ${fields.en}. ${note.en}${Number.isFinite(score) ? ` Sample score ${score}/5.` : ""} ${level === "claimed" ? "The source is supplier-reported; independent review is pending." : "The sample review field is filled; check the original before a real purchase."}`,
+      ? `Example record ${id}: ${pendingSamples[id].en} Check ${fields.en}. ${note.en} This is not independently verified or passing evidence.`
+      : `Example record excerpt ${id}: sample fields cover ${fields.en}. ${note.en}${Number.isFinite(score) ? ` Sample score ${score}/5.` : ""} ${level === "claimed" ? "The source is supplier-reported; independent review is pending." : "The sample review field is filled; check the original before a real purchase."}`,
   },
 });
 export const suppliers = supplierExamples.map((supplier) => ({
@@ -158,7 +158,7 @@ export const profiles = [
 export const copy = {
   title: { zh: "供應商評級台", en: "Supplier Scorecard" },
   subtitle: { zh: "誰值得當第一家供應商？", en: "Which supplier deserves the first order?" },
-  notice: { zh: "示範／成效未驗證；資料為合成範例，排序不是採購決定。", en: "Sample / outcomes unverified. Data is synthetic; the ranking is not a purchasing decision." },
+  notice: { zh: "示範／成效未驗證；資料為示範用範例，排序不是採購決定。", en: "Sample / outcomes unverified. Data is example data; the ranking is not a purchasing decision." },
   gatesFirst: { zh: "先看必備門檻，再看分數。", en: "Check required gates before scores." },
   evidence: { zh: "已驗證／供應商自述／未知", en: "Verified / supplier-reported / unknown" },
   overlap: { zh: "現在分不出高下。", en: "The current evidence cannot separate these suppliers." },

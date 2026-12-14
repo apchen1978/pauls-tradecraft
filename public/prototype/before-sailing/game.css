@@ -394,3 +394,10 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
 #pt-before-sailing #scene #funding-status{padding:9px 12px;border-radius:8px;font-size:13.5px;line-height:1.55}
 #pt-before-sailing #scene #funding-status.is-breach{background:#fde7db;border-left-color:#c8552d;color:#6f2410;font-weight:650}
 #pt-before-sailing #scene #funding-status.is-safe{background:#e2f3ee;border-left-color:#1c8a78;color:#0d4a42}
+
+#pt-before-sailing .pt-gloss{flex:1 1 100%;margin:4px 0 8px;font-size:13px;color:var(--pt-gray)}
+#pt-before-sailing .pt-gloss summary{cursor:pointer;font-weight:600;color:var(--pt-coast);min-height:32px;display:flex;align-items:center}
+#pt-before-sailing .pt-gloss dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+#pt-before-sailing .pt-gloss dt{font-weight:650;color:var(--pt-ink)}
+#pt-before-sailing .pt-gloss dd{margin:0}
+@media (max-width:520px){#pt-before-sailing .pt-gloss dl{grid-template-columns:1fr;gap:2px}#pt-before-sailing .pt-gloss dd{margin-bottom:8px}}

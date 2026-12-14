@@ -40,7 +40,7 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-art"><img src="hero.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(max-width: 700px) calc(100vw - 32px), 1200px" width="1600" height="700" fetchpriority="high" alt="" data-art></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span data-copy="projectName">供應商評級台 · Supplier Scorecard</span><span class="sample-pill" data-copy="sample">示範情境 · 合成資料 · 成效未驗證</span></p>
+        <p class="eyebrow"><span data-copy="projectName">供應商評級台 · Supplier Scorecard</span><span class="sample-pill" data-copy="sample">示範情境 · 示範資料 · 成效未驗證</span></p>
         <h1 id="page-title" data-copy="headline">這筆單交給哪家工廠？</h1>
         <p class="lead" data-copy="lead">價格只是起點：先過資格、看證據，才決定誰能當主力。</p>
       </div>
@@ -62,7 +62,7 @@
       <header class="section-head"><span class="step-number">01</span><div><p class="eyebrow" data-copy="step1Label">買方情境</p><h2 id="scenario-title" data-copy="step1Title">這次最在乎什麼？</h2></div></header>
       <div class="scenario-controls" role="group" aria-label="Buyer profile" id="profile-controls"></div>
       <div class="buyer-position" id="buyer-position"><h3 id="position-title">你的市場定位</h3><div class="position-options" role="group" aria-labelledby="position-title"><button type="button" data-position="channel_or_high_end"></button><button type="button" data-position="mid_low_end"></button></div><label id="premium-option"><input type="checkbox" id="premium-pass-through"><span id="premium-label"></span></label><label id="irreplaceable-option"><input type="checkbox" id="irreplaceable-demo"><span id="irreplaceable-label"></span></label></div>
-      <details class="weights"><summary data-copy="weightsSummary">自己調權重</summary><p data-copy="weightsHint">調整比重後會自動正規化；各面向總和仍相同。</p><div id="weight-controls"></div></details>
+      <details class="weights"><summary data-copy="weightsSummary">自己調各項比重</summary><p data-copy="weightsHint">調整後會自動換算，各項加起來仍是 100%。</p><div id="weight-controls"></div></details>
       <div class="scenario-result" id="scenario-result" aria-live="polite"></div>
     </section>
 
@@ -93,7 +93,7 @@
 
     <aside id="paul-judgment" class="paul-judgment" aria-labelledby="paul-judgment-title" hidden><p id="paul-judgment-label" class="eyebrow"></p><h2 id="paul-judgment-title"></h2><ol id="paul-judgment-statements"></ol></aside>
     <section class="supplier-contact"><a id="supplier-contact-link" href="/?lang=zh#contact" data-copy="supplierContact">想用你自己的供應商資料試試？</a></section>
-    <footer class="page-footer"><p data-copy="boundary">示範情境 · 合成資料 · 成效未驗證 · 不構成採購建議。</p><nav aria-label="Related works" id="related-links"></nav><a id="footer-home" href="/?lang=zh" data-copy="home">回作品集首頁</a></footer>
+    <footer class="page-footer"><p data-copy="boundary">示範情境 · 示範資料 · 成效未驗證 · 不構成採購建議。</p><nav aria-label="Related works" id="related-links"></nav><a id="footer-home" href="/?lang=zh" data-copy="home">回作品集首頁</a></footer>
   </main>
   <dialog id="evidence-dialog" aria-labelledby="evidence-dialog-title"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow" data-copy="evidenceDialogLabel">範例證據</p><h2 id="evidence-dialog-title"></h2><p id="evidence-dialog-copy"></p><button class="secondary" value="close" data-copy="close">關閉</button></form></dialog>
 </body>

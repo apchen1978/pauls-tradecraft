@@ -103,7 +103,7 @@ function pinUI(){
     <div class="pt-pin-track" id="pt-pin-track">
       <i class="pt-pin-line"></i>
       <i class="pt-pin-travel"></i>
-      <button type="button" class="pt-pin-end is-left" data-do="pin-ship"><b>${dayText(0)}</b>${t('提單裝船日','On-board (B/L)')}</button>
+      <button type="button" class="pt-pin-end is-left" data-do="pin-ship"><b>${dayText(0)}</b>${t('裝船日（提單上的日期）','On-board date (on the bill of lading)')}</button>
       <button type="button" class="pt-pin-end is-right" data-do="pin-receipt"><b>+20 ${t('天','days')}</b>${t('工地簽收日','Site receipt')}</button>
       <button type="button" class="pt-pin-thumb" role="slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${ship?0:1}" aria-valuetext="${ship?t('裝船日','On-board date'):t('簽收日','Receipt date')}" aria-label="${t('付款起算點','Payment clock start')}"></button>
     </div>
@@ -231,7 +231,7 @@ function updateLedger(){
   $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
     ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
     ${stat(t('最高墊款','Peak funding'),drop?0:m.peak,drop||safe,drop?t('未接單','On hold'):(safe?t('額度內','Within'):t('超額','Over'))+' · ≤ $15,000',meterSvg(drop?0:m.peak,25000,limit,drop||safe,true))}</div>
-    <div class="pt-terms">${t('本局設定 · FOB 基隆，海運由買方負擔。門檻僅供示範。','FOB Keelung · Buyer pays ocean freight. Illustrative limits only.')}</div>`;
+    <div class="pt-terms">${t('本局設定 · FOB 基隆（貨裝上船前由我方負責），海運由買方負擔。門檻僅供示範。','FOB Keelung (we are responsible until the goods are on board) · Buyer pays ocean freight. Illustrative limits only.')}</div>`;
   renderDossier();
   if(s.step===2){
     $('#quote').textContent=rate(s.price);
@@ -535,6 +535,17 @@ function refresh(){
   encore();
 }
 
+function glossary(){
+  const rows=[
+    ['最高墊款','Peak funding','收到客戶的錢之前，你最多要先掏出多少現金。','The most cash you have to put in before the customer pays.'],
+    ['訂單貢獻','Contribution','這筆單扣掉貨款、運費等成本後，實際賺到的錢。','What the order earns after goods, freight and other costs.'],
+    ['FOB','FOB','貨裝上船以前由賣方負責，海運費由買方付。','The seller is responsible until the goods are on board; the buyer pays ocean freight.'],
+    ['提單 B/L','Bill of lading (B/L)','貨交給船公司時拿到的收據，上面寫著裝船日。','The receipt from the shipping line; it shows the on-board date.'],
+    ['採購單 PO','Purchase order (PO)','客戶正式下單的文件，付款條件寫在裡面。','The customer’s formal order; the payment terms are written in it.'],
+    ['起算日','Start date','「90 天內付款」從哪一天開始算：裝船那天，還是客戶收到貨那天。','The day the “90 days” start counting: when the goods ship, or when the customer receives them.'],
+  ];
+  return `<details class="pt-gloss"><summary>${t('名詞小字典（點開看意思）','Plain-words glossary')}</summary><dl>${rows.map(r=>`<dt>${t(r[0],r[1])}</dt><dd>${t(r[2],r[3])}</dd>`).join('')}</dl></details>`;
+}
 function render(){
   stopPlayback();
   const lang=t('zh','en');
@@ -553,7 +564,7 @@ function render(){
   $('#tools').innerHTML=`<div class="pt-tool-row">${s.step?button('undo',t('上一步','Back one step'),'pt-flat'):''}
     <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>`;
   $('#ending').innerHTML=s.step===4?endPanel():'';
-  $('.pt-foot').innerHTML=`<a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
+  $('.pt-foot').innerHTML=glossary()+`<a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
   refresh();
   sunset(s.step,s.decision==='edited'&&model(s).ok);
 }
