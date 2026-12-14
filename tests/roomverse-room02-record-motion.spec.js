@@ -17,6 +17,9 @@ test("Room 02 the record turns and the arm drops onto the vinyl only while the m
   const deck = () => page.evaluate(() => window.__bedroom.deckMotion());
   const stopped = await deck();
   expect(stopped.view).toBe("record");
+  const steam = () => page.evaluate(() => window.__bedroom.finishFit());
+  await expect.poll(async () => (await steam()).steam, { timeout: 15000 }).toBe(true);
+  expect((await steam()).phase).toBe(0);
   expect(stopped.playing).toBe(false);
   expect(stopped.looping, "no animation loop while stopped").toBe(false);
   expect(stopped.armAngle).toBeCloseTo(stopped.armRest, 3);
@@ -40,10 +43,14 @@ test("Room 02 the record turns and the arm drops onto the vinyl only while the m
   await page.evaluate(() => window.__bedroom.setMood("night"));
   await expect.poll(async () => (await deck()).rainMoving).toBe(true);
   expect((await deck()).wetPane).toBe(true);
+  expect((await steam()).phase).toBeGreaterThan(0);
   await page.evaluate(() => window.__bedroom.stopRecord());
   expect((await deck()).rainMoving).toBe(false);
   await page.evaluate(() => window.__bedroom.setMood("focus"));
   await expect.poll(async () => (await deck()).looping, { timeout: 5000, message: "the loop ends after the arm is back" }).toBe(false);
+  const settled = (await steam()).phase;
+  await page.waitForTimeout(180);
+  expect((await steam()).phase).toBe(settled);
   const after = await deck();
   expect(after.armAngle).toBeCloseTo(after.armRest, 3);
   expect(after.led).toBeCloseTo(stopped.led, 2);
@@ -73,6 +80,8 @@ for (const [width, reducedMotion] of [[390, "no-preference"], [1440, "reduce"]])
     await expect.poll(async () => (await read()).playing, { timeout: 15000 }).toBe(true);
     const { armPlay } = await read();
     await expect.poll(async () => (await read()).armAngle).toBeCloseTo(armPlay, 3);
+    await expect.poll(() => page.evaluate(() => window.__bedroom.finishFit().steam), { timeout: 15000 }).toBe(true);
+    expect(await page.evaluate(() => window.__bedroom.finishFit().phase)).toBe(0);
     expect(await read()).toMatchObject({ wetPane: true, rainMoving: false });
     await page.evaluate(() => window.__bedroom.stopRecord());
     await expect.poll(async () => (await read()).looping).toBe(false);
