@@ -211,6 +211,22 @@ test("the work zone: desk at 75 cm, ultrawide monitor above it, chair seat at 48
   expect(vertices).toBeLessThanOrEqual(CAPS.vertices);
 });
 
+test("the keyboard and mouse sit on the mat and clear every desktop set", async ({ page }) => {
+  await enter(page);
+  for (const set of ["minimal", "coffee", "gamer", "creative"]) {
+    const fit = await page.evaluate(async value => {
+      if (!await window.__bedroom.setChoice("desktop", value)) throw new Error(value);
+      return window.__bedroom.deskFit();
+    }, set);
+    for (const item of ["keyboard", "mouse"]) {
+      const label = set + " " + item;
+      expect(fit[item].gapMm, label + " on mat").toBeCloseTo(0, 1);
+      expect(fit[item].insetMm, label + " clear of rolled edge").toBeGreaterThan(10);
+      expect(fit[item].nearestMm, label + " clear of neighbours").toBeGreaterThan(10);
+    }
+  }
+});
+
 test("a brandless takeaway coffee sits on the desk clear of the keyboard and hides beside the espresso setup", async ({ page }) => {
   await enter(page);
   let { desk, choices } = await page.evaluate(() => window.__bedroom.info());

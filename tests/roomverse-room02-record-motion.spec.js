@@ -36,10 +36,47 @@ test("Room 02 the record turns and the arm drops onto the vinyl only while the m
   expect(playing.led, "the power lamp is lit while playing").toBeGreaterThan(stopped.led);
   await page.waitForTimeout(600);
   expect((await deck()).recordAngle, "the record turns").not.toBeCloseTo(playing.recordAngle, 2);
+  expect((await deck()).wetPane).toBe(false);
+  await page.evaluate(() => window.__bedroom.setMood("night"));
+  await expect.poll(async () => (await deck()).rainMoving).toBe(true);
+  expect((await deck()).wetPane).toBe(true);
   await page.evaluate(() => window.__bedroom.stopRecord());
+  expect((await deck()).rainMoving).toBe(false);
+  await page.evaluate(() => window.__bedroom.setMood("focus"));
   await expect.poll(async () => (await deck()).looping, { timeout: 5000, message: "the loop ends after the arm is back" }).toBe(false);
   const after = await deck();
   expect(after.armAngle).toBeCloseTo(after.armRest, 3);
   expect(after.led).toBeCloseTo(stopped.led, 2);
   expect(errors).toEqual([]);
 });
+
+// Night rain shares the deck clock. The mobile and reduced-motion paths
+// retain the beads on the glass without starting a separate animation.
+for (const [width, reducedMotion] of [[390, "no-preference"], [1440, "reduce"]]) {
+  test(`Room 02 night glass stays still during playback at ${width}px with ${reducedMotion}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(PAGE);
+    await page.locator("#enter").click();
+    await page.waitForFunction(() => window.__bedroom && !window.__bedroom.arriving());
+    await page.evaluate(() => window.__bedroom.setMood("night"));
+    await page.evaluate(() => window.__bedroom.lookTo("record"));
+    await page.locator("#stage").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const room = window.__bedroom, point = room.vinylPoint();
+      return room.deckMotion().view === "record" &&
+        document.elementFromPoint(point.x, point.y) === document.querySelector("#stage canvas");
+    });
+    const p = await page.evaluate(() => window.__bedroom.vinylPoint());
+    await page.mouse.click(p.x, p.y);
+    const read = () => page.evaluate(() => window.__bedroom.deckMotion());
+    await expect.poll(async () => (await read()).playing, { timeout: 15000 }).toBe(true);
+    const { armPlay } = await read();
+    await expect.poll(async () => (await read()).armAngle).toBeCloseTo(armPlay, 3);
+    expect(await read()).toMatchObject({ wetPane: true, rainMoving: false });
+    await page.evaluate(() => window.__bedroom.stopRecord());
+    await expect.poll(async () => (await read()).looping).toBe(false);
+    await page.evaluate(() => window.__bedroom.setMood("focus"));
+    expect(await read()).toMatchObject({ wetPane: false, rainMoving: false });
+  });
+}

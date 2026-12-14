@@ -124,6 +124,194 @@ function softBox(w, h, d, r, { bevelSegments = 1, curveSegments = 2 } = {}) {
 // Furniture edges: a hero piece gets a small rounded edge (radius capped by its thinnest side) so light rolls off it like a real object.
 const rb = (w, h, d) => softBox(w, h, d, Math.min(.012, w / 4, h / 4, d / 4));
 
+// Brooklyn Windowsill: the grain and the woven shade stay small enough for
+// phones. Reuse each map across moods, with no photographic assets to load.
+function bedsideWalnut(size, base) {
+  return canvasTex(size, size, (ctx, w, h) => {
+    ctx.fillStyle = "#966442"; ctx.fillRect(0, 0, w, h);
+    let seed = 2981;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < h * 2; i++) {
+      const y = random() * h;
+      ctx.strokeStyle = random() > .47 ? "rgba(221,161,104,.14)" : "rgba(45,17,12,.16)";
+      ctx.lineWidth = .25 + random() * .86;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 8) {
+        const u = x / w, v = y / h;
+        ctx.lineTo(x, y + h * (.006 * Math.sin(v * 30 + u * 8) + .017 * Math.sin(v * 6 + u * 5)) + random() * .6);
+      }
+      ctx.stroke();
+    }
+    if (base) {
+      // Brass inlays follow the same height coordinate as the lathed stem.
+      const brass = ctx.createLinearGradient(0, 0, w, 0);
+      ["#764719", "#ebba76", "#966022", "#ffdf94", "#b77b3b", "#764719"].forEach((c, i) => brass.addColorStop(i / 5, c));
+      ctx.fillStyle = brass;
+      for (const [lo, hi] of [[8, 11], [143, 150]]) ctx.fillRect(0, h * (1 - hi / 215), w, (hi - lo) * h / 215);
+    } else {
+      // The lamp is centred on the 43 cm top. Fade its contact to the bare wood.
+      const pool = ctx.createRadialGradient(w / 2, h / 2, w * .125, w / 2, h / 2, w * .22);
+      pool.addColorStop(0, "rgba(32,12,4,.64)"); pool.addColorStop(1, "rgba(32,12,4,0)");
+      ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
+    }
+  });
+}
+
+function shadeLinen(compact) {
+  return canvasTex(compact ? 512 : 1024, compact ? 128 : 256, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    for (const [at, color] of [[0, "#8e5937"], [.018, "#e7b679"], [.03, "#895e45"], [.044, "#da9455"],
+      [.24, "#ffce8c"], [.54, "#ffebbf"], [.75, "#ffe4ad"], [.946, "#d3975f"], [.964, "#8d5a3e"], [.984, "#ffdd9e"], [1, "#8b6247"]]) g.addColorStop(at, color);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(111,64,28,.19)";
+    for (let x = 0; x < w; x += 3) ctx.fillRect(x, 0, 1.2, h);
+    for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+  });
+}
+
+// Lazily made on the first night. The existing glass carries both the warm
+// reflection and the droplets. Static glass never schedules a render.
+function rainyGlass(compact, phase) {
+  const map = canvasTex(compact ? 384 : 768, compact ? 312 : 624, (ctx, w, h) => {
+    const wash = ctx.createLinearGradient(0, 0, w, h);
+    wash.addColorStop(0, "rgba(165,191,240,.065)"); wash.addColorStop(.52, "rgba(145,173,220,.017)"); wash.addColorStop(1, "rgba(252,201,144,.06)");
+    ctx.fillStyle = wash; ctx.fillRect(0, 0, w, h);
+    const spill = ctx.createRadialGradient(.45 * w, 1.04 * h, 0, .45 * w, 1.04 * h, .27 * w);
+    spill.addColorStop(0, "rgba(255,200,124,.24)"); spill.addColorStop(1, "rgba(255,200,124,0)");
+    ctx.fillStyle = spill; ctx.fillRect(0, 0, w, h);
+    let seed = 109;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < w; i++) {
+      const x = random() * w, y = random() * h, r = .45 + 1.36 * random() ** 4;
+      ctx.fillStyle = "rgba(10,24,48,.32)";
+      ctx.beginPath(); ctx.ellipse(x, y, r, 1.2 * r, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(212,232,255,.55)"; ctx.lineWidth = r * .5;
+      ctx.beginPath(); ctx.arc(x, y + .15 * r, .75 * r, .5, 2.6); ctx.stroke();
+    }
+  });
+  const material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
+  if (!compact) {
+    // One pass. Only the playing deck advances the streaks on a desktop.
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.rainTime = phase;
+      shader.fragmentShader = `uniform float rainTime;
+        float drizzle(vec2 st) {
+          vec2 p = vec2(st.x + st.y * .09, st.y) * vec2(67., 4.);
+          float seed = fract(sin(floor(p.x) * 13.11) * 1234.56);
+          p.y += rainTime * (3. + seed * 2.) + seed * 50.;
+          float offset = fract(seed * 19. + floor(p.y) * .618);
+          vec2 q = fract(p) - vec2(.11 + offset * .78, .5);
+          return (1. - smoothstep(0., .062, abs(q.x))) * (1. - smoothstep(0., .09, abs(q.y))) * (.04 + .13 * seed);
+        }
+      ` + shader.fragmentShader.replace("#include <opaque_fragment>", `
+        if (rainTime >= 0.) {
+          float rain = drizzle(vMapUv);
+          diffuseColor.a += rain * (1. - diffuseColor.a);
+          outgoingLight = mix(outgoingLight, vec3(.45, .61, .9), rain / max(.001, diffuseColor.a));
+        }
+        #include <opaque_fragment>`);
+    };
+  }
+  return material;
+}
+
+// A full keyboard in one indexed mesh. Units below are mm, with a common
+// layout for the sculpted keycaps and the legend atlas on their top faces.
+function deskKeyboard(compact) {
+  const xyz = [], uv = [], colors = [], triangles = [];
+  const pitch = 18, width = 420, depth = 130;
+  const map = canvasTex(compact ? 512 : 1024, compact ? 160 : 320, (ctx, w, h) => {
+    ctx.scale(w / width, h / depth); ctx.translate(width / 2, depth / 2);
+    ctx.fillStyle = "#20242c"; ctx.fillRect(-210, -65, 420, 130);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    function block(x, z, sx, sz, bottom, top, label, color) {
+      const first = xyz.length / 3, key = label !== null;
+      if (key) {
+        ctx.fillStyle = color; ctx.fillRect(x - sx / 2, z - sz / 2, sx, sz);
+        ctx.fillStyle = color === "#969b9d" ? "#20262e" : "#fff4e0"; ctx.font = label.length > 1 ? "bold 3.6px sans-serif" : "bold 5.8px sans-serif";
+        ctx.fillText(label, x, z, sx - 5);
+      }
+      for (const [y, inset, tone] of [[bottom, 0, .27], [top - 1.6, key ? .65 : 0, .64], [top, key ? 1.8 : 1.4, 1]]) {
+        const a = sx / 2 - inset, b = sz / 2 - inset, r = key ? 1.6 : 5;
+        const start = xyz.length / 3;
+        for (const [dx, dz] of [[-a, r - b], [-a, b - r], [r - a, b], [a - r, b], [a, b - r], [a, r-b], [a - r, -b], [r - a, -b]]) {
+          xyz.push((x + dx) / 1000, y / 1000, (z + dz) / 1000);
+          uv.push(key ? .5 + (x + dx * .8) / width : .005, key ? .5 - (z + dz * .8) / depth : .005);
+          colors.push(tone, tone, tone);
+        }
+        if (start > first) for (let i = 0; i < 8; i++) {
+          const j = start + i, k = start + (i + 1) % 8;
+          triangles.push(j - 8, k - 8, j, k - 8, k, j);
+        }
+      }
+      for (let i = 1; i < 7; i++) triangles.push(first + 16, first + 16 + i, first + 17 + i);
+    }
+    block(0, 0, width, depth, 0, 10, null);
+    // A label can span multiple key units. Empty strings reserve a gap.
+    function row(n, start, keys) {
+      let col = start;
+      for (const key of keys) {
+        const [label, span = 1, rows = 1] = Array.isArray(key) ? key : [key];
+        const x = (col + span / 2 - 11.25) * pitch, z = (n + (rows - 1) / 2 - 2.5) * 19 + (n ? 2 : -2);
+        const color = label === "Esc" || label === "Enter" ? "#b46240" : span > 1 || n === 0 || col >= 15 ? "#454e5b" : "#969b9d";
+        if (label) block(x, z, span * pitch - 1.65, rows * 19 - 2.5, 9.5, 21 - n * .75, label, color);
+        col += span;
+      }
+    }
+    row(0, 0, ["Esc"]);
+    for (let i = 0; i < 3; i++) row(0, 2 + i * 4.5, [1, 2, 3, 4].map(k => "F" + (i * 4 + k)));
+    row(1, 0, ["~", ..."1234567890-=", ["Back", 2]]);
+    row(2, 0, [["Tab", 1.5], ..."QWERTYUIOP[]", ["|", 1.5]]);
+    row(3, 0, [["Caps", 1.75], ..."ASDFGHJKL;'", ["Enter", 2.25]]);
+    row(4, 0, [["Shift", 2.25], ..."ZXCVBNM,./", ["Shift", 2.75]]);
+    row(5, 0, [["Ctrl", 1.5], ["Fn", 1.25], ["Alt", 1.25], [" ", 6.25], ["Alt", 1.25], ["Fn", 1], ["Menu", 1.25], ["Ctrl", 1.25]]);
+    [["Prt", "Scr", "Brk"], ["Ins", "Home", "PgU"], ["Del", "End", "PgD"], [], ["", "↑"], ["←", "↓", "→"]].forEach((keys, n) => row(n, 15.25, keys));
+    [["Num", "/", "*", "-"], ["7", "8", "9", ["+", 1, 2]], [..."456"], ["1", "2", "3", ["Ent", 1, 2]], [["0", 2], "."]].forEach((keys, n) => row(n + 1, 18.5, keys));
+  });
+  const g = new THREE.BufferGeometry();
+  g.setIndex(triangles);
+  g.setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return [g, new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: .62 })];
+}
+
+// Compress the lower shell onto the mat and bias the arch towards the palm.
+function deskMouse() {
+  const shell = new THREE.SphereGeometry(1, 36, 22);
+  const p = shell.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const waist = 1 - .12 * Math.exp(-((z + .16) ** 2) / .12) + .055 * z;
+    const rise = .008 + y * (.030 + .013 * z);
+    p.setXYZ(i, .033 * x * waist * (1.21 - .21 * x * x), Math.max(0, rise), .057 * z * (1.20 - .20 * z * z));
+    shell.attributes.uv.setXY(i, (.5 + .45 * x) * .8, .5 - .49 * z);
+  }
+  shell.computeVertexNormals();
+  const wheel = new THREE.CylinderGeometry(.009, .009, .008, 24);
+  wheel.rotateZ(Math.PI / 2).translate(0, .023, -.032);
+  const wheelUV = wheel.attributes.uv;
+  for (let i = 0; i < wheelUV.count; i++) wheelUV.setX(i, .82 + .16 * wheelUV.getX(i));
+  const map = canvasTex(320, 384, (ctx) => {
+    ctx.fillStyle = "#22262e"; ctx.fillRect(0, 0, 320, 384);
+    ctx.fillStyle = "#646c76"; ctx.beginPath(); ctx.ellipse(128, 192, 111, 177, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#101319"; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.moveTo(128, 7); ctx.lineTo(128, 174);
+    ctx.moveTo(14, 150); ctx.quadraticCurveTo(128, 198, 242, 150); ctx.stroke();
+    ctx.fillStyle = "#14171b"; ctx.beginPath(); ctx.roundRect(107, 38, 42, 102, 19); ctx.fill();
+    ctx.fillStyle = "#df9262"; ctx.fillRect(119, 150, 18, 6);
+    ctx.strokeStyle = "#323740"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(128, 192, 108, 173, 0, 0, Math.PI * 2); ctx.stroke();
+    // Rubber tread and satin side bands share the shell atlas.
+    ctx.fillStyle = "#11151b"; ctx.fillRect(256, 0, 64, 384);
+    ctx.fillStyle = "#646b72";
+    for (let x = 256; x < 320; x += 3) ctx.fillRect(x, 0, 1, 384);
+    ctx.fillStyle = "#bd8961"; ctx.fillRect(256, 0, 64, 46); ctx.fillRect(256, 338, 64, 46);
+  });
+  return [mergeGeometries([shell, wheel], false), new THREE.MeshStandardMaterial({ map, roughness: .52 })];
+}
+
 export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onTravelChoice = () => {} }) {
   const compact = matchMedia("(max-width: 768px), (max-width: 1024px) and (max-height: 500px)").matches;
   // Painted surfaces from Codex (floor, walls, rugs, oak, fabrics, window dressings, screen, bookshelf rows). Each material starts with a
@@ -815,6 +1003,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   add(box(WINDOW.w + .16, .03, .095), trimMat, "window-sill", WINDOW.x, WINDOW.sill - ft - .005, -HD + .0275, { shadow: false }); // 9.5 cm deep: the linen curtains hang 8.6 cm out, so a deeper sill cut through them
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(WINDOW.w, WINDOW.h), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .06, depthWrite: false }));
   glass.name = "window-glass"; glass.position.set(WINDOW.x, WINDOW.sill + WINDOW.h / 2, -HD + .01); root.add(glass);
+  const clearGlass = glass.material, rainTime = { value: -1 };
+  const staticGlass = compact || matchMedia("(pointer: coarse)").matches;
+  let wetGlass;
   // Codex's painted frame (a slim white double casement with a handle and hinges; the glass area is fully transparent). It replaces the
   // five plain boxes once it has loaded, and a little overlap onto the wall hides the seam.
   const sashMat = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: .04, roughness: .55 });
@@ -1229,8 +1420,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
-  const walnut = new THREE.MeshStandardMaterial({ color: "#6b4a33", roughness: .5 }), creamBody = new THREE.MeshStandardMaterial({ color: "#e6dcca", roughness: .85 });
-  part(rb(.43, .03, .43), walnut, "bedside-top", tx, .485, tz); // top face at 50 cm
+  const grainSize = compact ? 256 : 512;
+  const walnut = new THREE.MeshStandardMaterial({ map: bedsideWalnut(grainSize, false), color: "#e4cfba", roughness: .48 });
+  const creamBody = new THREE.MeshStandardMaterial({ color: "#e6dcca", roughness: .85 });
+  const topGeo = rb(.43, .03, .43), topPos = topGeo.attributes.position;
+  for (let i = 0; i < topPos.count; i++) topGeo.attributes.uv.setXY(i, .5 + topPos.getX(i) / .43, .5 - topPos.getZ(i) / .43);
+  part(topGeo, walnut, "bedside-top", tx, .485, tz); // top face at 50 cm
   part(rb(.38, .41, .38), creamBody, "bedside-body", tx, .275, tz);
   part(box(.34, .06, .34), new THREE.MeshStandardMaterial({ color: "#1f1d1b", roughness: .7 }), "bedside-plinth", tx, .03, tz);
   for (const y of [.18, .385]) part(rb(.34, .185, .012), creamBody, "bedside-drawer", tx, y, tz + .19 + .003);
@@ -1265,9 +1460,15 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     glow.name = "bedside-phone-glow"; glow.rotation.x = -Math.PI / 2; glow.position.set(tx + .075, .5 + .012, tz - .09); // 12 mm above the wood: at 2 mm it sank into the table top and drew nothing
     phone.parent.add(glow); phone.userData.glowMat = glowMat;
     phone.userData.screenMesh = screen; phone.userData.glowMesh = glow; screen.visible = false; glow.visible = false; } // both are drawn only in series night: no cost in any other mood
-  const lampBase = part(new THREE.LatheGeometry([[0, 0], [.055, 0], [.062, .02], [.05, .06], [.032, .1], [.022, .14], [.02, .17], [.03, .2], [.034, .215], [0, .215]].map(([x, y]) => new THREE.Vector2(x, y)), 24), walnut, "lamp-base", tx, .5, tz);
+  const footProfile = [[0, 0], [55, 0], [59, 5], [59, 8], [58, 11], [62, 20], [61, 27], [51, 54], [36, 90],
+    [24, 128], [22, 143], [21, 158], [22, 170], [30, 200], [34, 215], [0, 215]];
+  const foot = new THREE.LatheGeometry(footProfile.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 32);
+  for (let i = 0; i < foot.attributes.position.count; i++) foot.attributes.uv.setY(i, foot.attributes.position.getY(i) / .215);
+  const turnedWood = new THREE.MeshStandardMaterial({ map: bedsideWalnut(256, true), color: "#e6cfbc", roughness: .32 });
+  part(foot, turnedWood, "lamp-base", tx, .5, tz);
+  const linenShade = shadeLinen(compact);
   part(new THREE.CylinderGeometry(.012, .012, .1, 8), metalMat, "lamp-stem", tx, .73, tz);
-  part(new THREE.CylinderGeometry(.075, .14, .17, 28, 1, true), new THREE.MeshStandardMaterial({ color: "#f4e6c8", emissive: "#e9b86a", emissiveIntensity: .35, roughness: .9, side: THREE.DoubleSide }), "lamp-shade", tx, .785, tz);
+  part(new THREE.CylinderGeometry(.075, .14, .17, 28, 1, true), new THREE.MeshStandardMaterial({ color: "#f4e6c8", emissiveMap: linenShade, emissive: "#ffe1ad", emissiveIntensity: .35, roughness: .9, side: THREE.DoubleSide }), "lamp-shade", tx, .785, tz);
   // Pocket set for the bedside. The lamp, phone and mug already fill the middle; the two-book stack (Paul 2026-10-24) is the visible front-left,
   // so the glasses case sits on the upper book and the pouch, coiled cable and charge puck sit on the open right-hand wood, where a turn toward
   // the bed shows them. No text, no brands. Two meshes. The puck changes its emissive read with the mood; it is not a new light.
@@ -1405,10 +1606,6 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     for (let x = 0, i = 0; x < w; x += 22 + (i % 3) * 8, i++) { const bh = 38 + ((i * 53) % 70); ctx.fillRect(x, h - bh, 20 + (i % 3) * 8, bh); }
     ctx.fillStyle = "#ffd66b"; for (let i = 0; i < 70; i++) ctx.fillRect((i * 37) % w, h - 10 - (i * 29) % 70, 3, 3);
   });
-  const keysTex = canvasTex(256, 80, (ctx, w, h) => {
-    ctx.fillStyle = "#2b2e34"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#454a53";
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) ctx.fillRect(6 + c * 16.3, 6 + r * 14, 13.5, 11);
-  });
   const hold = (parent) => (geo, mat, name, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   // Pure black took every highlight away and made the chair and the desk legs read as flat silhouettes: a lighter graphite with a little metal
   // lets the light roll off the edges, and the seat is a slate-grey fabric.
@@ -1423,14 +1620,25 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   }
   dpart(box(1.2, .03, .09), blackMat, "desk-tray", 0, .7, -.24); // a cable tray under the back edge
   dpart(rb(.36, .09, .4), deskMat, "desk-drawer", .4, .675, .02); // a shallow drawer under the right end
-  dpart(softBox(.82, .004, .32, .02), softBlack, "desk-mat", 0, .752, .12);
+  const matThickness = .004, matTop = .75 + matThickness;
+  dpart(softBox(.82, matThickness, .32, .02), softBlack, "desk-mat", 0, matTop - matThickness / 2, .12);
   // A 49-inch 32:9 curved monitor (Paul: wider, more modern): 119 x 34 cm, radius 1.8 m so the ends come about 10 cm towards you, on a slim silver column and a flat low foot.
   const MR = 1.8, panelArc = (w, h, r) => { const g = new THREE.CylinderGeometry(r, r, h, 48, 1, true, Math.PI - w / r / 2, w / r); g.translate(0, 0, r); return g; }; // the surface passes through z = 0 at the middle and bends towards +z
   const silver = new THREE.MeshStandardMaterial({ color: "#9aa0a6", roughness: .35, metalness: .7 });
   dpart(rb(.28, .008, .17), silver, "monitor-foot", 0, .754, -.1);
   dpart(box(.04, .2, .014), silver, "monitor-neck", 0, .86, -.17);
-  dpart(panelArc(1.19, .34, MR + .004), new THREE.MeshStandardMaterial({ color: "#1f2125", roughness: .45, metalness: .25, side: THREE.DoubleSide }), "monitor-panel", 0, 1.05, -.15);
-  const screenGeo = panelArc(1.17, .32, MR - .003), screenUv = screenGeo.attributes.uv; for (let i = 0; i < screenUv.count; i++) screenUv.setX(i, 1 - screenUv.getX(i)); // seen from inside the curve, so the picture is turned back the right way round
+  // A closed graphite shell follows the display arc. Its back engages the neck
+  // by 2 mm. Keep a 1 mm reveal between the front and the image, even at the ends.
+  const housing = new THREE.BoxGeometry(1.20, .35, .0275, 48, 1, 1);
+  const casing = housing.attributes.position, screenRadius = MR - .003;
+  for (let i = 0; i < casing.count; i++) {
+    const angle = casing.getX(i) / screenRadius;
+    casing.setX(i, screenRadius * Math.sin(angle));
+    casing.setZ(i, casing.getZ(i) - .00125 + screenRadius * (1 - Math.cos(angle)));
+  }
+  housing.computeVertexNormals();
+  dpart(housing, new THREE.MeshStandardMaterial({ color: "#191b23", roughness: .32, metalness: .25 }), "monitor-panel", 0, 1.05, -.15);
+  const screenGeo = panelArc(1.17, .32, screenRadius), screenUv = screenGeo.attributes.uv; for (let i = 0; i < screenUv.count; i++) screenUv.setX(i, 1 - screenUv.getX(i)); // seen from inside the curve, so the picture is turned back the right way round
   const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false, side: THREE.BackSide }));
   art("room02-a6-game-screen-v1.webp", { apply: (t) => { cityScreen = t; if (chosen.screen === "city") screen.material.map = t; screen.material.needsUpdate = true; } });
   screen.name = "monitor-screen"; screen.position.set(0, 1.05, -.15 + .0135); desk.add(screen);
@@ -1446,13 +1654,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     nc.strokeStyle = "#4a4640"; nc.lineWidth = 3; nc.lineCap = "round";
     for (const [y, w] of [[88, 84], [106, 58]]) { nc.beginPath(); nc.moveTo(20, y); nc.bezierCurveTo(20 + w * .3, y - 3, 20 + w * .7, y + 3, 20 + w, y - 1); nc.stroke(); }
     const noteTexture = new THREE.CanvasTexture(noteCanvas); noteTexture.colorSpace = THREE.SRGBColorSpace;
-    const noteX = -.5, noteR = MR - .003, noteY = 1.05 + .17 - .035;
+    const noteX = -.5, noteR = screenRadius, noteY = 1.05 + .17 - .035;
     const note = new THREE.Mesh(new THREE.PlaneGeometry(.095, .095), new THREE.MeshStandardMaterial({ map: noteTexture, roughness: .92 }));
     note.name = "desk-note"; note.userData.category = "decor"; note.rotation.order = "YXZ"; note.rotation.set(0, Math.asin(-noteX / noteR), .09);
     note.position.set(noteX, noteY, -.15 + .0135 + (noteR - Math.sqrt(noteR * noteR - noteX * noteX)) + .0045); desk.add(note);
   }
-  dpart(box(.42, .018, .13), new THREE.MeshStandardMaterial({ map: keysTex, roughness: .6 }), "keyboard", -.02, .765, .16);
-  dpart(softBox(.065, .03, .11, .025), blackMat, "mouse", .33, .767, .16);
+  dpart(...deskKeyboard(compact), "keyboard", -.02, matTop, .16);
+  dpart(...deskMouse(), "mouse", .295, matTop, .124);
   // Screens (round 2): the painted night city, plus three drawn in code: a neon grid horizon, an editor-like work view made only of
   // coloured bars (no words), and a calm gradient wallpaper.
   let cityScreen = screen.material.map; // the painted city replaces this stand-in when it loads
@@ -2047,19 +2255,29 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     ctx.fillStyle = "#b8714f"; ctx.beginPath(); ctx.arc(128, 128, 34, 0, 7); ctx.fill();
     ctx.fillStyle = "#d8c8a8"; ctx.beginPath(); ctx.arc(128, 128, 26, 0, 7); ctx.fill();
     ctx.fillStyle = "#7c4a34"; ctx.beginPath(); ctx.arc(128, 128, 4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#923b2a"; ctx.beginPath(); ctx.arc(128, 128, 26, 1.6, 4.02); ctx.fill();
     // Card I: one small off-centre print block on the label (still no words), so a turning record can be seen turning; rings alone look still.
     ctx.fillStyle = "#7c4a34"; ctx.fillRect(136, 112, 16, 3); ctx.fillRect(136, 118, 10, 2); ctx.fillStyle = "#b8714f"; ctx.beginPath(); ctx.arc(116, 142, 3, 0, 7); ctx.fill();
   });
-  const record = vp(new THREE.CylinderGeometry(.148, .148, .003, 56), [new THREE.MeshStandardMaterial({ color: "#101012", roughness: .28 }), new THREE.MeshStandardMaterial({ map: recordTex, roughness: .32 }), new THREE.MeshStandardMaterial({ color: "#101012" })], "turntable-record", TT.x - .05, platterY + TT.platterH / 2 + .0035, TT.z);
-  record.rotation.y = .35;
+  // A small counter-rotated reflection keeps the sheen still while the printed label turns.
+  const grooveLight = canvasTex(128, 128, (ctx) => {
+    ctx.translate(64, 64);
+    const glow = ctx.createLinearGradient(-64, 0, 64, 0);
+    for (const [at, colour] of [[0, "#101018"], [.45, "#4a5062"], [.5, "#727b92"], [.55, "#4a5062"], [1, "#101018"]]) glow.addColorStop(at, colour);
+    ctx.fillStyle = glow; ctx.fillRect(-64, -64, 128, 128);
+    ctx.fillStyle = "#d1a16c"; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+  });
+  grooveLight.center.set(.5, .5);
+  const record = vp(new THREE.CylinderGeometry(.148, .148, .003, 56), [new THREE.MeshStandardMaterial({ color: "#101012", roughness: .28 }), new THREE.MeshStandardMaterial({ map: recordTex, roughness: .32, emissiveMap: grooveLight, emissive: "#777681" }), new THREE.MeshStandardMaterial({ color: "#101012" })], "turntable-record", TT.x - .05, platterY + TT.platterH / 2 + .0035, TT.z);
+  record.rotation.y = .35; grooveLight.rotation = record.rotation.y;
   // tonearm: pivot, counterweight, a gently curved chrome tube, headshell and stylus
   // Card I (2026-11-18): the moving part of the arm (counterweight, tube, headshell, stylus) hangs in one group on the pivot's axis, so it can swing
-  // from a rest post beside the platter onto the record while the music plays. Its "on the record" pose is the old static pose, lifted 7 mm so the
+  // from a rest post beside the platter onto the record while the music plays. The play angle lands the tip on the grooves. The pivot lifts 7 mm so the
   // stylus tip touches the vinyl instead of sinking into it; the tube still starts 1 mm inside the pivot cap. A short stub now joins the
   // counterweight to the pivot (it used to hang 14 mm away from it in the air).
   const armBase = new THREE.Vector3(.17, TT.top + TT.plinthH + .012, -.11);
   vp(new THREE.CylinderGeometry(.016, .018, .03, 14), blackMat, "tonearm-pivot", armBase.x, armBase.y, armBase.z);
-  const ARM = { lift: .007, play: 0, rest: .7, swingMs: 650 }; // rest: 40 degrees towards the front, the stylus 33 mm outside the platter
+  const ARM = { lift: .007, play: .23, rest: .7, swingMs: 650 }; // rest: 40 degrees towards the front, the stylus 33 mm outside the platter
   const armGroup = new THREE.Group(); armGroup.name = "tonearm-swing"; armGroup.position.set(armBase.x, ARM.lift, armBase.z); vin.add(armGroup);
   const ap = (geo, mat, name, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x - armBase.x, y, z - armBase.z); m.castShadow = true; m.receiveShadow = true; armGroup.add(m); return m; };
   ap(new THREE.CylinderGeometry(.014, .014, .026, 14), blackGloss, "tonearm-counterweight", armBase.x - .045, armBase.y + .004, armBase.z).rotation.z = Math.PI / 2;
@@ -2111,7 +2329,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const dt = Math.min(.1, (now - (deck.last || now)) / 1000); deck.last = now;
     const target = deck.playing ? ARM.play : ARM.rest, k = Math.min(1, (now - deck.swingAt) / ARM.swingMs), e = k * k * (3 - 2 * k);
     deck.arm = deck.from + (target - deck.from) * e; armGroup.rotation.y = deck.arm;
-    if (deck.playing && !reducedMotion()) { deck.spin -= RPM33 * dt; record.rotation.y = .35 + deck.spin; if (feltMesh) feltMesh.rotation.y = deck.spin; }
+    if (deck.playing && !reducedMotion()) {
+      deck.spin -= RPM33 * dt; record.rotation.y = .35 + deck.spin;
+      grooveLight.rotation = record.rotation.y;
+      if (feltMesh) feltMesh.rotation.y = deck.spin;
+      if (!staticGlass && glass.material === wetGlass) rainTime.value = Math.max(0, rainTime.value) + dt;
+    } else rainTime.value = -1;
     render();
     if (deck.playing || k < 1) deck.loop = requestAnimationFrame(deckFrame);
   }
@@ -2122,6 +2345,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   function deckSync() { // call after anything that may start or stop the music
     const playing = !!recordMusic.state().playing;
     if (playing === deck.playing) return;
+    if (!playing) rainTime.value = -1;
     deck.playing = playing; deck.from = deck.arm; deck.swingAt = performance.now(); deck.last = 0;
     applyDeckLed();
     if (reducedMotion()) { deck.arm = playing ? ARM.play : ARM.rest; armGroup.rotation.y = deck.arm; render(); return; }
@@ -2353,7 +2577,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // window from x -1.2 to -0.2, and the panel gathers at x -0.94 to -0.66). Moving it outward would cover the house plaque, so both panels are now sill-length:
   // the hem stops at 0.95 m, 15 cm above the highest thing on the console, and the two sides stay symmetrical.
   const curtains = new THREE.Group(); curtains.name = "curtains"; curtains.visible = chosen.window === "linen"; root.add(curtains);
-  const linenMat = new THREE.MeshStandardMaterial({ map: weaveTexture("#efe8da", "#c9bfa9"), roughness: 1, side: THREE.DoubleSide });
+  const linenMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: weaveTexture("#efe8da", "#c9bfa9"), roughness: 1, side: THREE.DoubleSide });
   { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, WINDOW.w + .6, 10), metalMat); rod.rotation.z = Math.PI / 2; rod.position.set(WINDOW.x, wTop + .2, -HD + .12); rod.name = "curtain-rod"; curtains.add(rod); }
   for (const side of [-1, 1]) {
     // Gathered at the rod: keep the upper folds orderly, then let their spacing relax slightly toward the hem.
@@ -2374,6 +2598,15 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     }
     pos.needsUpdate = true;
     g.computeVertexNormals();
+    // Let the fabric in the troughs and the folded edges hold more shadow.
+    const tones = [];
+    for (let i = 0; i < pos.count; i++) {
+      const u = g.attributes.uv.getX(i), v = g.attributes.uv.getY(i);
+      const shade = .84 + .16 * Math.tanh(pos.getZ(i) * 82) - .1 * (1 - v) ** 8;
+      const value = shade * (u < .035 || u > .965 || v < .023 ? .78 : 1);
+      tones.push(value, value, value);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(tones, 3));
     const panel = new THREE.Mesh(g, linenMat); panel.name = "curtain-panel"; panel.castShadow = true; panel.receiveShadow = true;
     panel.position.set(WINDOW.x + side * (WINDOW.w / 2), CURTAIN_HEM + H / 2, -HD + .12); curtains.add(panel);
   }
@@ -2605,7 +2838,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.14, hemi: [.78, "#ffe0bd", "#c7a578"], sun: [2.8, "#ffb263", 1.15], fill: [3.4, "#ffc487"],
                bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: .6, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     night:   { time: "night", sky: "#ffffff", bg: "#1d2230", exposure: 1.05, hemi: [.44, "#7d8fb8", "#3a3442"], sun: [0, "#9db4ff", 2.3], fill: [1.5, "#ffcf9a"],
-               bedLamp: .7, shade: .55, screen: 2.8, led: 1.4, glow: .45, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // the violet gamer glow, as it was
+               bedLamp: .7, shade: 1.45, screen: 1.88, led: .94, glow: .25, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, deskPool: 3.65, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // keep the violet wash local to the desk
     sunday:  { time: "day",   sky: "#ffe6cc", bg: "#dccdb9", exposure: 1.1, hemi: [1.0, "#f8e7d5", "#d6c2a4"], sun: [1.8, "#ffcf94", 1.45], fill: [2.5, "#ffd9b0"],
                bedLamp: 0, shade: .1, screen: 0, led: 0, glow: 0, ceiling: 0, monitor: .2, tv: 0, blind: .62, deskSpot: 1.8, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Room 01's 追劇夜 (series night), now here too: ceiling light off, the TV playing, the amber strip and one warm lamp, the blind drawn most of the way
@@ -2637,7 +2870,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       bedDownSpot.intensity = on ? preset.deskSpot * .7 : 0;
       lensMat.emissiveIntensity = on ? preset.deskSpot * .4 : 0;
     } else {
-      deskSpot.intensity = switchOverrides.desk ? preset.deskSpot : 0;
+      deskSpot.intensity = switchOverrides.desk ? (preset.deskPool ?? preset.deskSpot) : 0;
       downlightLens.material.emissiveIntensity = switchOverrides.desk ? preset.deskSpot * .4 : 0;
     }
     refreshSwitchRockers(); render(); return true;
@@ -2678,19 +2911,28 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const schedule = (delay) => { phonePulseTimer = setTimeout(() => { fire(); schedule(16000); }, delay); };
     schedule(3000);
   }
+  function applyWallTint(wall = chosen.wall) {
+    featureMat.color.set(CHOICES.wall[wall]);
+    if (mood === "night" && wall === "paper") featureMat.color.multiplyScalar(.82);
+  }
   async function setMood(name) {
     const m = MOODS[name];
     if (!m) return false;
     mood = name; live.mood = name;
     switchOverrides.bed = null; switchOverrides.desk = null; // a mood preset restores its own switch defaults
     if (!(await setTime(m.time))) return false;
+    const rainy = name === "night";
+    glass.material = rainy ? (wetGlass ??= rainyGlass(staticGlass, rainTime)) : clearGlass;
+    glass.renderOrder = rainy ? 3 : 0; sash.renderOrder = rainy ? 4 : 0;
+    if (!rainy) rainTime.value = -1;
+    applyWallTint();
     skyMat.color.set(m.sky);
     scene.background.set(m.bg);
     renderer.toneMappingExposure = m.exposure;
     hemi.intensity = m.hemi[0]; hemi.color.set(m.hemi[1]); hemi.groundColor.set(m.hemi[2]);
     sun.intensity = m.sun[0]; sun.color.set(m.sun[1]); sun.position.y = m.sun[2]; // a lower sun in the early morning reaches further in
     fill.intensity = m.fill[0]; fill.color.set(m.fill[1]);
-    bedLamp.intensity = m.bedLamp; deskSpot.intensity = m.deskSpot; downlightLens.material.emissiveIntensity = m.deskSpot * .4; for (const sp of roomSpots) sp.intensity = m.deskSpot * .7; bedDownSpot.intensity = m.deskSpot * .7; lensMat.emissiveIntensity = m.deskSpot * .4; shade.material.emissiveIntensity = m.shade;
+    bedLamp.intensity = m.bedLamp; deskSpot.intensity = m.deskPool ?? m.deskSpot; downlightLens.material.emissiveIntensity = m.deskSpot * .4; for (const sp of roomSpots) sp.intensity = m.deskSpot * .7; bedDownSpot.intensity = m.deskSpot * .7; lensMat.emissiveIntensity = m.deskSpot * .4; shade.material.emissiveIntensity = m.shade;
     pocketGlowMat.emissiveIntensity = BEDSIDE_POCKET_GLOW[name] ?? 0;
     applyBedsidePhone(name);
     screenLight.intensity = m.screen; monitor.material.color.setScalar(m.monitor);
@@ -2759,7 +3001,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const rugCache = {};
   async function setChoice(kind, value) {
     if (kind === "posters") { if (!(await setPosters(value))) return false; chosen.posters = value; return true; }
-    if (kind === "wall" && CHOICES.wall[value]) { featureMat.color.set(CHOICES.wall[value]); featureMat.map = value === "paper" ? stripeTex : wallCement; featureMat.needsUpdate = true; }
+    if (kind === "wall" && CHOICES.wall[value]) { applyWallTint(value); featureMat.map = value === "paper" ? stripeTex : wallCement; featureMat.needsUpdate = true; }
     else if (kind === "rug" && CHOICES.rug[value]) { if (value === "stripe") loadRugArt("stripe"); loungeRugMat.map = value === "oak" ? (rugCache.oak ??= CHOICES.rug.oak()) : CHOICES.rug[value](); const cut = (value === "modern" && !!rugArt.modern) || (value === "oat" && !!rugArt.oat); loungeRugMat.transparent = cut; loungeRugMat.alphaTest = cut ? .45 : 0; loungeRugMat.needsUpdate = true; }
     else if (kind === "window" && CHOICES.window.includes(value)) {
       blindFabric.material.map = value === "bamboo" ? (windowPaint.bamboo ?? bambooTex) : (windowPaint.roller ?? rollerTex); blindFabric.material.needsUpdate = true;
@@ -2936,6 +3178,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (now - vinylReadyAt > 6000 && now - vinylHintAt > 32000 && storyKey === null && !vinylRing.hidden) { vinylHintAt = now; showPropStory("hint-vinyl"); }
   }, 1200);
   return {
+    deskFit() {
+      desk.updateWorldMatrix(true, true);
+      const bounds = (o) => new THREE.Box3().setFromObject(o, true);
+      const mat = bounds(desk.getObjectByName("desk-mat"));
+      const gap = (a, b) => Math.hypot(...["x", "y", "z"].map(k => Math.max(0, a.min[k] - b.max[k], b.min[k] - a.max[k])));
+      const obstacles = [];
+      deskSets[chosen.desktop].traverseVisible(o => { if (o.isMesh) obstacles.push(bounds(o)); });
+      if (takeawayCoffee.visible) obstacles.push(bounds(takeawayCoffee));
+      const keyboard = bounds(desk.getObjectByName("keyboard")), mouse = bounds(desk.getObjectByName("mouse"));
+      const fit = (footprint) => ({
+        gapMm: 1000 * (footprint.min.y - mat.max.y),
+        insetMm: 1000 * Math.min(...["x", "z"].flatMap(k => [footprint.min[k] - mat.min[k], mat.max[k] - footprint.max[k]])),
+        nearestMm: 1000 * Math.min(gap(keyboard, mouse), ...obstacles.map(b => gap(footprint, b))),
+      });
+      return { keyboard: fit(keyboard), mouse: fit(mouse) };
+    },
     vinylRing: () => ({ visible: !vinylRing.hidden, found: vinylFound }), // QA: the hint ring
     recordState: () => recordMusic.state(), stopRecord: () => { recordMusic.stop(); deckSync(); },
     deckMotion() { // QA (Card I): the turning record and the swinging arm, plus where the stylus is relative to the vinyl
@@ -2943,7 +3201,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const tip = new THREE.Vector3(0, -.004, 0).applyMatrix4(stylusMesh.matrixWorld), rec = new THREE.Box3().setFromObject(record), c = rec.getCenter(new THREE.Vector3());
       const pivot = new THREE.Box3().setFromObject(vin.getObjectByName("tonearm-pivot")), tube = new THREE.Box3().setFromObject(armTube), post = new THREE.Box3().setFromObject(vin.getObjectByName("tonearm-rest"));
       const mm = (v) => Number((v * 1000).toFixed(1));
-      return { playing: deck.playing, looping: !!deck.loop, armAngle: Number(armGroup.rotation.y.toFixed(4)), armRest: ARM.rest, armPlay: ARM.play, recordAngle: Number(record.rotation.y.toFixed(4)),
+      return { playing: deck.playing, looping: !!deck.loop, wetPane: glass.material === wetGlass, rainMoving: rainTime.value >= 0, armAngle: Number(armGroup.rotation.y.toFixed(4)), armRest: ARM.rest, armPlay: ARM.play, recordAngle: Number(record.rotation.y.toFixed(4)),
         stylusFromCentreMm: mm(Math.hypot(tip.x - c.x, tip.z - c.z)), recordRadiusMm: mm(record.geometry.parameters.radiusTop), labelRadiusMm: mm(record.geometry.parameters.radiusTop * 34 / 128),
         stylusAboveVinylMm: mm(tip.y - rec.max.y), tubeIntoPivotMm: mm(pivot.max.y - tube.min.y), restIntoPlateMm: mm(TT.top + TT.plinthH + .001 - post.min.y),
         led: Number(turntableLedMat.emissiveIntensity.toFixed(2)), view: lookName };
