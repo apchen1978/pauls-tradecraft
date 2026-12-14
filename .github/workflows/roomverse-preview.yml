@@ -1,0 +1,37 @@
+name: Roomverse golden hour preview
+on:
+  push:
+    branches: [codex/roomverse-golden-qa-1563]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm test
+          npm run build
+          node scripts/verify-export-check.mjs
+          node scripts/check-journey-language.mjs
+          python3 scripts/check-onepager-sync.py
+          node scripts/check-document-parity.mjs
+      - name: Capture room views
+        run: |
+          python3 -m http.server 8098 --directory public --bind 127.0.0.1 >/tmp/roomverse-server.log 2>&1 &
+          node preview-rooms.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Roomverse-screenshots
+          path: preview-images
+          retention-days: 14
