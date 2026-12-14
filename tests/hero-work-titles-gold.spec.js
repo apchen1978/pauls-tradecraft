@@ -43,7 +43,7 @@ for (const sample of samples) {
       return {
         gold,
         titles: titles.map((node) => getComputedStyle(node).color),
-        cardClass: document.querySelector('[data-testid="hero-works"] a').className,
+        cardClass: document.querySelector('[data-testid="hero-works"] li a').className,
         scrollWidth: document.documentElement.scrollWidth,
       };
     });
