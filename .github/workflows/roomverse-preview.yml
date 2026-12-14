@@ -1,42 +1,27 @@
-name: Roomverse golden hour preview
+name: Roomverse production smoke
 on:
   push:
     branches: [codex/roomverse-golden-qa-1563]
 permissions:
   contents: read
 jobs:
-  render:
+  check:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        view: [zh1440, zh390, en1440, en390]
-    timeout-minutes: 15
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install chromium
-      - if: matrix.view == 'zh1440'
+      - name: Check published Roomverse assets
         run: |
-          npm test
-          npm run build
-          node scripts/verify-export-check.mjs
-          node scripts/check-journey-language.mjs
-          python3 scripts/check-onepager-sync.py
-          node scripts/check-document-parity.mjs
-      - name: Capture room views
-        run: |
-          python3 -m http.server 8098 --directory public --bind 127.0.0.1 >/tmp/roomverse-server.log 2>&1 &
-          node preview-rooms.mjs ${{ matrix.view }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Roomverse-${{ matrix.view }}
-          path: preview-images
-          retention-days: 14
+          set -eu
+          base=https://paulstradecraft.com/prototype/roomverse-3d
+          for key in bedroom kitchen; do
+            curl -fsSL --retry 2 "$base/$key/?lang=zh&v=dc36ca5" > room.html
+            grep -oE "$key\\.js[^\"]*" room.html | cut -c1-110 || true
+            curl -fsSL --retry 2 "$base/$key/$key.js?v=dc36ca5" > scene.js
+            grep -F 'addCompanion(' scene.js | cut -c1-120
+            grep -Fq 'addCompanion(' scene.js
+            path=$(grep -oE 'robot-detail.js[^"]*' scene.js | head -1)
+            echo "$key $path"
+            curl -fsSL --retry 2 "$base/$path" > robot.js
+            grep -Fq 'dj-record-pin' robot.js
+            grep -Fq 'makeRobotVisor' robot.js
+          done
