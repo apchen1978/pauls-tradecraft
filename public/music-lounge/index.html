@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>人機協作 Music Lounge · Paul’s Tradecraft</title>
   <meta name="description" content="ROOMVERSE 原創程式生成音樂。挑一首，點了再聽。Original generative music from ROOMVERSE. Choose a track and press play.">
@@ -14,8 +14,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://paulstradecraft.com/music-lounge/">
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=vinyl2">
-  <script type="module" src="app.js?v=vinyl1"></script>
+  <link rel="stylesheet" href="styles.css?v=collection1">
+  <script type="module" src="app.js?v=collection1"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/music-lounge/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/music-lounge/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/music-lounge/">
@@ -43,6 +43,14 @@
         </div>
         <ol class="track-list" id="featured-list"></ol>
       </section>
+      <div class="library-header">
+        <div><p>ROOMVERSE / SESSIONS</p><h2 id="library-title">探索曲庫</h2></div>
+        <nav class="library-nav" id="library-nav" aria-label="依時段找音樂">
+          <a href="#morning-title" id="jump-morning">早晨</a>
+          <a href="#afternoon-title" id="jump-afternoon">午後</a>
+          <a href="#night-title" id="jump-night">夜晚</a>
+        </nav>
+      </div>
       <section class="feel feel-morning" aria-labelledby="morning-title">
         <div class="section-heading">
           <h2 id="morning-title">早晨</h2>
@@ -79,8 +87,12 @@
         <span class="player-title" id="player-title"></span>
         <span class="player-status" id="player-status" role="status" aria-live="polite"></span>
       </p>
-      <button class="player-pause" id="player-pause" type="button" hidden></button>
-      <button class="player-stop" id="player-stop" type="button">停止</button>
+      <div class="transport">
+        <button id="player-prev" type="button" aria-label="上一首" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h2v10H3zm10 0v10L5 8z"/></svg></button>
+        <button class="player-pause" id="player-pause" type="button" hidden></button>
+        <button id="player-next" type="button" aria-label="下一首" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3h2v10h-2zM3 3l8 5-8 5z"/></svg></button>
+        <button class="player-stop" id="player-stop" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg></button>
+      </div>
     </div>
   </div>
   <footer class="foot">

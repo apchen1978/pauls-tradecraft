@@ -239,3 +239,93 @@ body.has-player-bar { padding-bottom: 96px; }
 
 .painting-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold, #ffcf8a); text-underline-offset: .25em; }
 #adagio:target { border-color: #e5b578; }
+
+/* Collection view: a featured record, three cover shelves, one persistent transport. */
+.top { min-height: 60px; }
+.intro { padding-block: 28px 22px; }
+.feel-featured { border: 0; }
+.feel-featured .section-heading:empty { display: none; }
+.feel-featured .track-card {
+  border: 1px solid #e7b27744; border-radius: 24px;
+  background: radial-gradient(ellipse at 12% 55%, #9e653e44, transparent 63%), linear-gradient(120deg, #3a322d, #1b2a32 70%);
+  box-shadow: 0 14px 40px #040b104d;
+  grid-template-columns: 43% minmax(0, 1fr);
+  padding: clamp(24px, 4vw, 46px);
+}
+.feel-featured .track-cover { width: min(68%, 260px); margin-inline-start: 4%; }
+.feel-featured .track-cover img { border-radius: 10px; }
+.feel-featured .track-heading h3 { font: 400 clamp(31px, 4.4vw, 58px)/1.08 Georgia, "Microsoft JhengHei", serif; letter-spacing: -.025em; }
+.feel-featured .track-actions { margin: 15px 0 0; }
+
+.library-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 32px 0 16px; }
+.library-header h2, .library-header p { margin: 0; }
+.library-header h2 { font-size: clamp(21px, 3vw, 34px); letter-spacing: -.025em; }
+.library-header p { color: var(--gold); font-size: 11px; font-weight: 750; letter-spacing: .14em; margin-bottom: 5px; }
+.library-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.library-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 100px; text-decoration: none; font-size: 13px; font-weight: 650; }
+.library-nav a:hover { background: #ffffff16; color: var(--gold); }
+.feel:not(.feel-featured) { margin-bottom: 12px; }
+.feel:not(.feel-featured) .section-heading { padding-block: 18px 12px; }
+.feel:not(.feel-featured) .section-heading h2 { font-size: 21px; scroll-margin-top: 15px; }
+.feel:not(.feel-featured) .section-heading p { font-size: 13px; }
+.feel:not(.feel-featured) .track-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 13px; }
+.feel:not(.feel-featured) .track-card {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px;
+  border: 1px solid var(--line); border-radius: 15px; background: #19272e;
+}
+.feel:not(.feel-featured) .track-card:hover { background: #203139; }
+.feel:not(.feel-featured) .track-card:is(.is-live,:target) { border-color: var(--gold); }
+.feel:not(.feel-featured) .track-heading h3::before { content: none; }
+.feel:not(.feel-featured) .track-cover { width: 100%; margin-bottom: 7px; }
+.feel:not(.feel-featured) .track-cover img { border-radius: 8px; box-shadow: none; }
+.feel:not(.feel-featured) .track-top { display: block; }
+.feel:not(.feel-featured) .track-heading h3 { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.2; letter-spacing: 0; }
+.feel:not(.feel-featured) .track-mood { font-size: 13px; line-height: 1.5; }
+.feel:not(.feel-featured) .track-card .track-actions { max-width: none; justify-content: flex-start; gap: 5px; margin-top: 8px; }
+.feel:not(.feel-featured) .play-button, .feel:not(.feel-featured) .pause-button { padding: 0 11px; font-size: 13px; gap: 5px; }
+.notes, .painting-link { font-size: 13px; }
+.notes { color: var(--muted); }
+.notes .room-block { margin-bottom: 5px; }
+.notes .voice-pick select { width: 100%; background: #15252e; }
+.notes .voice-pick option { color: #fff6ea; background: #15252e; }
+
+.player-bar {
+  background: transparent; box-shadow: none; border: 0; pointer-events: none;
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.player-bar-inner {
+  pointer-events: auto; min-height: 62px; max-width: 1180px; padding: 8px 13px; border-radius: 15px;
+  border: 1px solid #f1bf8449; background: #16252f; box-shadow: 0 8px 38px #050b10b0;
+}
+.player-thumb { border-radius: 7px; }
+.transport { display: flex; gap: 4px; align-items: center; }
+.transport button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; }
+.transport button[hidden] { display: none; }
+.transport button:disabled { opacity: .35; cursor: default; }
+.transport button:not(.player-pause) { background: transparent; color: #faf1df; }
+.transport button:not(.player-pause):not(:disabled):hover { background: #fff2; }
+.transport .player-pause .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.transport svg { width: 16px; height: 16px; fill: currentColor; }
+@media (max-width: 900px) {
+  .feel:not(.feel-featured) .track-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .top, main, .foot { width: calc(100% - 28px); }
+  .top { min-height: 52px; }
+  .intro { padding-block: 18px 16px; }
+  .lead { font-size: 13px; }
+  .feel-featured .track-card { display: grid; grid-template-columns: 35% minmax(0, 1fr); column-gap: 12px; padding: 15px 12px; border-radius: 17px; }
+  .feel-featured .track-card > :not(.track-cover) { grid-column: 2; }
+  .feel-featured .track-cover { grid-row: 1 / span 3; width: 78%; margin: 0; }
+  .feel-featured .track-heading h3 { font-size: clamp(25px, 7vw, 36px); }
+  .feel-featured .track-heading h2 { font-size: 10px; margin-bottom: 6px; }
+  .feel-featured .track-mood { font-size: 13px; }
+  .feel-featured .track-actions { margin-top: 8px; }
+  .feel-featured .play-button { min-height: 44px; padding: 0 12px; }
+  .library-header { padding-top: 24px; }
+  .feel:not(.feel-featured) .track-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .feel:not(.feel-featured) .track-card { padding: 9px; }
+  .player-bar-inner { gap: 7px; padding: 7px; }
+  .player-thumb { flex-basis: 35px; width: 35px; height: 35px; }
+  .transport { gap: 0; }
+}

@@ -7,6 +7,9 @@ document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
 for (const [id, key] of Object.entries({
   skip: "skip",
+  "jump-morning": "morning",
+  "jump-afternoon": "afternoon",
+  "jump-night": "night",
   title: "title",
   subtitle: "subtitle",
   split: "split",
@@ -23,6 +26,9 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
+$("library-title").textContent = lang === "en" ? "Explore the collection" : "探索曲庫";
+$("library-nav").setAttribute("aria-label", lang === "en" ? "Browse by time of day" : "依時段找音樂");
+$("player-bar").setAttribute("aria-label", lang === "en" ? "Music player" : "音樂播放器");
 const byline = document.createElement("span");
 byline.className = "eyebrow";
 byline.textContent = copy.title.replace("Music Lounge", "");
@@ -80,14 +86,36 @@ const bar = {
   stop: $("player-stop"),
   pause: $("player-pause"),
   thumb: $("player-thumb"),
+  prev: $("player-prev"),
+  next: $("player-next"),
 };
 $("player-stop").addEventListener("click", () => void stopFromBar());
-$("player-pause").addEventListener("click", () => void togglePause());
+const queue = GROUPS.flatMap(({ ids }) => ids).map(id => TRACKS.find(track => track.id === id));
+let barTrack = queue[0];
+bar.pause.addEventListener("click", () => {
+  if (!active && !pendingId) void playTrack(barTrack);
+  else void togglePause();
+});
+for (const [step, control] of [[-1, bar.prev], [1, bar.next]]) {
+  const label = lang === "en" ? (step < 0 ? "Previous track" : "Next track") : (step < 0 ? "上一首" : "下一首");
+  control.setAttribute("aria-label", label);
+  control.title = label;
+  control.addEventListener("click", () => {
+    const track = queue[queue.indexOf(barTrack) + step];
+    if (track) void playTrack(track);
+  });
+}
 function showBar(track, statusText) {
   bar.kicker.textContent = copy.nowPlaying;
   bar.title.textContent = track.title[lang];
   bar.status.textContent = statusText;
-  bar.stop.textContent = copy.barStop;
+  barTrack = track;
+  bar.stop.hidden = false;
+  bar.stop.title = copy.barStop;
+  bar.prev.hidden = bar.next.hidden = false;
+  bar.prev.disabled = queue.indexOf(track) < 1;
+  bar.next.disabled = queue.indexOf(track) >= queue.length - 1;
+  syncPauseUi();
   bar.stop.setAttribute("aria-label", `${copy.barStop}: ${track.title[lang]}`);
   // the sleeve of the track that is up, so the bar is identified at a glance even when the card is scrolled away
   bar.thumb.style.backgroundImage = `url("${track.cover}")`;
@@ -98,10 +126,17 @@ function showBar(track, statusText) {
 }
 
 function hideBar() {
-  bar.root.hidden = true;
-  document.body.classList.remove("has-player-bar");
-  bar.title.textContent = "";
+  const focusTransport = [bar.stop, bar.prev, bar.next].includes(document.activeElement);
+  bar.kicker.textContent = lang === "en" ? "Ready to play" : "待播放";
+  bar.title.textContent = barTrack.title[lang];
+  bar.thumb.style.backgroundImage = `url("${barTrack.cover}")`;
   bar.status.textContent = "";
+  bar.stop.hidden = bar.prev.hidden = bar.next.hidden = true;
+  bar.pause.hidden = false;
+  bar.pause.innerHTML = ICON_PLAY;
+  bar.pause.setAttribute("aria-label", `${copy.play}: ${barTrack.title[lang]}`);
+  bar.pause.title = copy.play;
+  if (focusTransport) bar.pause.focus();
 }
 
 // The card and the bar always show the same words for the same moment.
@@ -125,6 +160,7 @@ function paintPauseButton(button, track) {
   button.innerHTML = `${paused ? ICON_PLAY : ICON_PAUSE}<span class="label"></span>`;
   button.querySelector(".label").textContent = label;
   button.setAttribute("aria-label", `${label}: ${track.title[lang]}`);
+  button.title = label;
 }
 
 function syncPauseUi() {
@@ -296,6 +332,7 @@ async function playTrack(track) {
   if (pendingId === track.id) {
     intent += 1;
     pendingId = null;
+    pendingTrack = null;
     resetCard(track.id);
     hideBar();
     return;
@@ -363,13 +400,14 @@ async function playTrack(track) {
     clearTimeout(slowLoad);
     if (token === intent) {
       pendingId = null;
+      pendingTrack = null;
       active?.handle.stop();
       active = null;
       ready = false;
       paused = false;
       resetCard(track.id, copy.failed);
       showBar(track, copy.failed);
-      setTimeout(() => { if (!active) hideBar(); }, 4000);
+      setTimeout(() => { if (token === intent) hideBar(); }, 4000);
     }
   }
 }
@@ -454,13 +492,13 @@ function makeTrackCard(track) {
   if (!roomTags.children.length && track.loungeOnly) { const only = document.createElement("li"); only.textContent = copy.loungeOnly; roomTags.append(only); }
   roomBlock.append(roomLabel, roomTags);
   const exhibit = exhibitTracks.get(track.id);
+  let painting;
   if (exhibit) {
     item.id = track.id;
-    const painting = document.createElement("a");
+    painting = document.createElement("a");
     painting.href = `/gallery/?lang=${lang}#${exhibit.hash}`;
     painting.textContent = exhibit[lang];
     painting.className = "painting-link";
-    roomBlock.append(painting);
   }
 
   const notes = document.createElement("details");
@@ -501,7 +539,10 @@ function makeTrackCard(track) {
     pick.append(label, select);
     extras.push(pick);
   }
-  item.append(cover, top, roomBlock, ...extras, notes, status);
+  notes.append(roomBlock, ...extras);
+  item.append(cover, top, notes);
+  if (painting) item.append(painting);
+  item.append(status);
   return item;
 }
 
@@ -514,16 +555,31 @@ function locateExhibitTrack() {
   const id = location.hash.slice(1);
   const selected = exhibitTracks.has(id);
   document.querySelectorAll(".languages a").forEach(link => { link.hash = selected ? location.hash : ""; });
-  if (selected) $(id).scrollIntoView({ block: "center" });
+  if (selected) {
+    if (!active && !pendingId) {
+      barTrack = byId.get(id);
+      hideBar();
+    }
+    requestAnimationFrame(() => $(id).scrollIntoView({ block: "center" }));
+  }
 }
+bar.root.hidden = false;
+document.body.classList.add("has-player-bar");
+hideBar();
 locateExhibitTrack();
 window.addEventListener("hashchange", locateExhibitTrack);
 
 window.addEventListener("pagehide", () => {
   ++intent;
-  hideBar();
   pendingId = null;
+  pendingTrack = null;
   active?.handle.stop();
   active = null;
-  audioUnlockContext?.close();
+  ready = paused = false;
+  for (const track of TRACKS) resetCard(track.id);
+  hideBar();
+  // A cached page will reuse the constructor's shared context on the next play gesture.
+});
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) void audioUnlockContext?.close();
 });
