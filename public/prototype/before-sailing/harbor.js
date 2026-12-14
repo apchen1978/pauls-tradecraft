@@ -1,8 +1,8 @@
 // A deterministic silhouette at every round, with one short transition between them.
 export function harbor(sea) {
-let phase=0,frame=0,won=false;
+let phase=0,frame=0,won=false,ambient=0,drift=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-function paint(t){
+function paint(t,pulse=0){
  const w=sea.clientWidth,h=sea.clientHeight;
  if(!w||!h)return;
  const px=Math.min(2.5,devicePixelRatio||1.5);
@@ -82,12 +82,12 @@ function paint(t){
  for(let i=0;i<710;i++){
    const y=shore+rand()*49,x=rand()*W,l=1+rand()*24;
    g.globalAlpha=.1+.22*rand();
-   box(x+Math.sin(y+t*1.9)*2,y,l,rand()*1.3,i%3?ink:pale)
+   box(x+Math.sin(y+t*1.9+pulse)*2.2,y,l,rand()*1.3,i%3?ink:pale)
  }
  for(let i=0;i<145;i++){
    const y=shore+rand()*48,l=rand()*16, x=sx+(rand()-.5)*(19+(y-shore)*.87);
-   g.globalAlpha=rand()*.75;
-   box(x-l/2+Math.sin(y*1.3+t)*3,y,l,rand()*1.66,d('ffe591','ff9e55'));
+   g.globalAlpha=rand()*(.62+.18*Math.sin(pulse*1.4+i));
+   box(x-l/2+Math.sin(y*1.3+t+pulse)*3.2,y,l,rand()*1.66,d('ffe591','ff9e55'));
  }
  g.globalAlpha=1;
  function freighter(x,y,sz){
@@ -118,26 +118,40 @@ function paint(t){
    g.restore()
  }
  const sz=Math.min(.97,W*.00178),xx=W*(W<525 ? 0.731 : 0.645)+t*3+Math.max(0,t-3)*W*(won ? 0.072 : 0);
- freighter(xx,137+Math.sin(t*3)*.75,sz);
+ freighter(xx,137+Math.sin(t*3+pulse*.6)*.75,sz);
  path(ink,[0,132,W*.19,135,W*.305,161,W*.43,168,0,168]);
  path(ink,[W,144,W*.93,148,W*.87,168,W,168]);
  const mask=grad(0,0,W,0,[[0,'#082634f9'],[.18,'#0a2b37ed'],[W<515 ? 0.4 : 0.32,'#102f3bbc'],[W<515 ? 0.63 : 0.537,'#0b2b3800']]);
  box(0,0,W,H,mask);
  for(let i=0;i<2200;i++){const x=rand()*W,y=rand()*H;box(x,y,1,1,i%2?'#fff5c811':'#001a270d')}
 }
+let lastAmbient=0;
+function startAmbient(){
+ if(calm.matches||ambient)return;
+ function loop(now){
+   ambient=requestAnimationFrame(loop);
+   if(document.hidden||frame||now-lastAmbient<95)return;
+   lastAmbient=now;
+   drift+=0.085;
+   paint(phase,drift);
+ }
+ ambient=requestAnimationFrame(loop);
+}
 function sunset(target,success){
  won=success;
  cancelAnimationFrame(frame);
+ frame=0;
  const old=phase,start=performance.now(),ms=target===4&&won?1350:670;
- if(calm.matches||old===target){phase=target;paint(phase);return}
+ if(calm.matches||old===target){phase=target;paint(phase,drift);startAmbient();return}
  function tick(now){
    let t=Math.max(0,Math.min(1,(now-start)/ms));
-   phase=old+(target-old)*t*t*(3-2*t);paint(phase);
-   if(t<1)frame=requestAnimationFrame(tick)
+   phase=old+(target-old)*t*t*(3-2*t);paint(phase,drift);
+   if(t<1)frame=requestAnimationFrame(tick);
+   else { frame=0; startAmbient(); }
  }
  frame=requestAnimationFrame(tick)
 }
-const observer=new ResizeObserver(()=>paint(phase));
+const observer=new ResizeObserver(()=>paint(phase,drift));
 observer.observe(sea);
 return sunset;
 }

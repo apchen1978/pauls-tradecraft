@@ -76,3 +76,30 @@ test("Credit terms, signing, declining and returning to the quote", async ({ pag
   await act(page, "undo");
   await expect(page.locator(".pt-choice")).toHaveCount(2);
 });
+
+test("Timeline rail, desk notes, PO redline, replay controls and strategy debrief", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", m => { if (m.type() === "error") consoleErrors.push(m.text()); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await expect(page.locator("#progress .pt-step")).toHaveCount(5);
+  await expect(page.locator("#ledger .pt-meter")).toHaveCount(2);
+  await act(page, "buy");
+  await expect(page.locator("#dossier .pt-badge.is-fact")).toHaveCount(1);
+  await expect(page.locator("#dossier .pt-badge.is-open")).toHaveCount(2);
+  await act(page, "site");
+  await expect(page.locator(".pt-ceiling-pill")).toContainText("$12.40");
+  await page.locator("#pt-cost").fill("1240");
+  await act(page, "bid");
+  await expect(page.locator(".pt-po-sheet .pt-clause-mark")).toBeVisible();
+  await act(page, "edited");
+  await act(page, "jump-90");
+  await expect(page.locator("#pt-day")).toHaveValue("90");
+  await act(page, "jump-105");
+  await expect(page.locator("#pt-day")).toHaveValue("105");
+  await page.locator(".pt-matrix-box summary").click();
+  await expect(page.locator(".pt-matrix-table tbody tr")).toHaveCount(3);
+  await expect(page.locator(".pt-matrix-table")).toContainText("$7,230");
+  await fits(page);
+  expect(consoleErrors).toEqual([]);
+});
