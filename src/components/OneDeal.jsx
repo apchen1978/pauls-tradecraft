@@ -24,8 +24,8 @@ const copy = {
         detail: "付款條件互相矛盾、訂單量未確認、付款保障未定。要補 5 項確認，判斷才會前進，其中只有解決付款矛盾能單獨讓判斷往前。",
       },
       "trade-profit-navigator": {
-        result: "扣掉成本後，還剩 33,144 美元。",
-        detail: "帳面預期淨貢獻是 3.6 萬美元；計入付款時程的資金成本後，只比你的最低要求 28,800 美元高 4,344。最弱的一環是售價：讓價約 3% 即到最低要求（在預設假設下）。",
+        result: "計入資金成本後，範例淨貢獻為 33,144 美元。",
+        detail: "未計資金成本時，範例貢獻為 36,000 美元；計入後，比示範門檻 28,800 美元多 4,344 美元。在預設條件下，售價下調約 3% 就會碰到門檻。",
       },
       "supplier-scorecard": {
         result: "價格敏感型範例中，新廠在 3 家中得分最高，證據不足，暫不列為主廠。",
@@ -56,8 +56,8 @@ const copy = {
         detail: "Payment terms contradict each other, the order volume is unconfirmed and payment security is undecided. Five confirmations are needed before the recommendation moves; only resolving the payment contradiction moves it on its own.",
       },
       "trade-profit-navigator": {
-        result: "After costs, USD 33,144 is left.",
-        detail: "Paper net contribution is USD 36,000; after the funding cost of the payment timeline it clears your USD 28,800 minimum by only USD 4,344. The weakest link is price: a concession of about 3% reaches the minimum requirement (under the default assumptions).",
+        result: "In this example, contribution after financing costs is USD 33,144.",
+        detail: "Before financing costs, the example shows USD 36,000 in contribution. After financing costs, it is USD 4,344 above the illustrative threshold of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to that threshold.",
       },
       "supplier-scorecard": {
         result: "Of 3 factories, the new one scores highest in the price-sensitive case. It still lacks evidence to qualify as the primary supplier.",
