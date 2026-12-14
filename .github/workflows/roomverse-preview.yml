@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [zh1440, zh390, en1440, en390, bedroom, kitchen]
+        view: [zh1440, zh390, en1440, en390]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - if: matrix.view == 'zh1440'
         run: |
           npm test

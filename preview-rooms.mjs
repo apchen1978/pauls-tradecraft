@@ -43,9 +43,13 @@ try{
    await frame("warmup");
    await p.waitForTimeout(3000);
    const state=await p.evaluate(()=>[__room.robotState().mood,__room.geometryMetrics(),document.documentElement.scrollWidth,__room.wallInfo(),__room.framedPictures().sofa]);
-   console.log('room status',JSON.stringify(state));assert.equal(state[0],"golden");assert.equal(state[2],width);
+   console.log('room status',JSON.stringify(state));assert.equal(state[0],"golden");
+   const fixture=await p.evaluate(()=>__room.lanternInfo());
+   assert.deepEqual(fixture.fill,fixture.globe);
+   assert.ok(fixture.globe[1]>2.17 && fixture.globe[1]<2.30);assert.equal(state[2],width);
    assert.ok(state[1].drawCalls<=(width===390?121:151));
    await save("room",await frame("room"));
+   await p.screenshot({path:"preview-images/"+key+"-page.png",scale:"css"});
    if(key==="zh1440"){await save("sofa",await frame("sofa"));await save("robot",await frame("robot"))}
  }else{
    const result=await p.evaluate(n=>{
