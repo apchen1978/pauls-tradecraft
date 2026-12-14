@@ -191,7 +191,6 @@ export default function Hero() {
                     )}
                     <span className="flex min-w-0 flex-1 flex-col px-3.5 pb-3.5 pt-2.5 md:px-4.5 md:pb-4.5 md:pt-3">
                       <span className="block text-base font-semibold leading-snug text-gold md:text-[1.0625rem]">{copy.title}</span>
-                      <span className="mt-1 block text-sm leading-snug text-ondark/90 md:mt-1.5 md:leading-relaxed"><Clauses text={work.decisionQuestion?.[lang]} /></span>
                     </span>
                     <ArrowUpRight size={22} weight="bold" aria-hidden="true" className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-[#07090E]/80 p-1 text-cyan backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-cyan/60 group-hover:bg-cyan group-hover:text-obsidian md:right-3 md:top-3" />
                   </a>
