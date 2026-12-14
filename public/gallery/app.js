@@ -36,6 +36,17 @@ const exhibitions = {
     visit: { zh: "走進 3D 咖啡廳", en: "Visit the 3D café" },
     roomHref: `/prototype/roomverse-3d/cafe/?lang=${lang}`,
   },
+  "alishan-tea-table": {
+    room: "01", piece: "room01-alishan-tea-mist", track: "window-afternoon",
+    title: { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
+    note: {
+      zh: "茶壺和茶杯在近處，晨光落在遠方的茶園與雲海上。配一段《晨曦》，再回 Room 01，看看這幅畫掛在客廳裡的樣子。",
+      en: "A teapot and cups sit close by while morning light reaches the tea fields and clouds beyond. Listen to Morning Light, then return to Room 01 to see the painting in the living room.",
+    },
+    listen: { zh: "到 Music Lounge 聽《晨曦》 →", en: "Find Morning Light in Music Lounge →" },
+    visit: { zh: "走進 Room 01", en: "Visit Room 01" },
+    roomHref: `/prototype/roomverse-3d/?lang=${lang}&print=alishan-tea-mist`,
+  },
   "brooklyn-blue-hour": {
     room: "02", piece: "room02-blue-hour", track: "brooklyn-windowsill",
     title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },
