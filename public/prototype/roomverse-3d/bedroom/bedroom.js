@@ -151,7 +151,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // The fourth look, "centre", is absolute: the camera walks to the middle of the room at eye height and the head can turn a full circle.
   // The bed look is tilted up by 0.12 (phones 0.14) and zoomed in a little more than before (2026-12-09): from this high corner the sofa back sat in the middle of the bottom edge,
   // a large, faceted blue-grey shape that read as unfinished, and on a phone it also covered the tap hint. Looking slightly higher keeps the bed, nightstand and record cabinet and drops the sofa out of the frame.
-  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .1, 1.4] : [.22, .12, 1.35], tv: [.43, .01], bed: compact ? [-.4, .17, 2.13] : [-.4, .20, 1.71] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
+  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .0, 1.4] : [.22, .12, 1.35], tv: compact ? [.43, -.03] : [.43, .01], bed: compact ? [-.4, .17, 2.13] : [-.4, .20, 1.71] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
   // The "Sofa corner" look (Paul 2026-11-28: the sofa, its stone table and the rug were hardly visible from any look): an absolute look like "Stand in the middle", the camera walks to the middle of the room and
   // turns east to the sofa from about 1.8 m, about 30 degrees down, so the sofa, the table with its mug and books, and the rug with the slippers are all in the picture. Any other look button walks back out.
   { const from = compact ? new THREE.Vector3(-.4, 1.35, .55) : new THREE.Vector3(-.75, 1.4, .5), to = compact ? new THREE.Vector3(1.0, .3, .95) : new THREE.Vector3(1.0, .42, .95), d = to.clone().sub(from);
@@ -1771,6 +1771,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   skin(.265, .29, .17 + .053 + .0042, .295, -.02, 0, "room02-console-top-v1.webp", "game-console-skin", null);
   tp(box(.5, .006, .02), new THREE.MeshStandardMaterial({ color: "#fff1d6", emissive: "#ffd9a0", emissiveIntensity: 1.1 }), "tv-bay-led", .295, .418, .15); // a warm strip under the top, so the console stands out of the dark bay
+  // Paul 2026-12-14 (Room 02 polish): the left half of the TV unit's top was bare. A small cream pot with a snake-plant-like clump and two plain, textless books lie on it, left of the TV
+  // foot (which spans x -0.15 to 0.15). Each group is ONE vertex-coloured mesh (two meshes, two draw calls in all); the pot stands on the unit's top face at 45 cm, the books rest on each other.
+  { const paintG = (g, hex) => { const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
+    const TOP = .45, px = -.46, pz = .11, parts = []; // z +: towards the room. The panel (y 47.5 to 102 cm) is only 3.5 cm thick at z 0, so the pot stands 11 cm in front of it and no blade leans back more than 7.7 cm
+    parts.push(paintG(new THREE.LatheGeometry([[0, 0], [.038, 0], [.046, .012], [.052, .085], [.056, .092], [.056, .1], [.05, .1], [.047, .09], [0, .082]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(px, TOP, pz), "#e8dccb"));
+    parts.push(paintG(new THREE.CylinderGeometry(.045, .045, .006, 20).translate(px, TOP + .088, pz), "#3a2a1e"));
+    for (let i = 0; i < 12; i++) { // twelve blades round a golden-angle spiral: each a different height, lean and green, leaning out from the middle
+      const a = i * 2.4, h = .13 + ((i * 7) % 5) * .03, lean = .06 + ((i * 3) % 5) * .06, rad = .004 + (i % 4) * .004, hex = ["#4f7a45", "#5f8a45", "#3f6a33", "#6f9a52"][i % 4];
+      const blade = new THREE.ConeGeometry(.026, h, 5).translate(0, h / 2, 0).scale(1, 1, .3).rotateZ(-lean).rotateY(a).translate(px + Math.cos(a) * rad, TOP + .09, pz - Math.sin(a) * rad); parts.push(paintG(blade, hex));
+    }
+    const plant = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }));
+    plant.name = "tv-unit-plant"; plant.castShadow = false; plant.receiveShadow = true; tv.add(plant);
+    const bx = -.29, bz = .105, // the books' back edge is at z 3.5 cm, clear of the panel's 1.75 cm half thickness
+      books = [paintG(new THREE.BoxGeometry(.2, .028, .14).rotateY(.08).translate(bx, TOP + .014, bz), "#c4622d"), paintG(new THREE.BoxGeometry(.18, .022, .125).rotateY(-.16).translate(bx + .004, TOP + .028 + .011, bz - .004), "#34496b")];
+    const bookMesh = new THREE.Mesh(mergeGeometries(books, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
+    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = false; bookMesh.receiveShadow = true; tv.add(bookMesh); }
   tp(box(.3, .012, .2), blackMat, "tv-foot", 0, .456, 0);
   tp(rb(.95, .55, .035), blackMat, "tv-panel", 0, .75, 0); // 47 cm to 102 cm
   const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), tvScreen); screenFace.name = "tv-screen"; screenFace.position.set(0, .75, .0185); tv.add(screenFace);
