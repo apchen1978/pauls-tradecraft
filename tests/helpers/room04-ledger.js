@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 257970, meshes: 142 }),
+  scene: Object.freeze({ vertices: 259144, meshes: 142 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -146,5 +146,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "window seats: dedicated woven cane map and pressed edge on both seats, preserving the cat basket and stool finishes. Braided round rug uses the same canvas size. No new vertices, one additional mesh and opening draw call", vertices: 249287, meshes: 135, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "Lounge companion using the shared Room 01 shell and details (+8,667 vertices, +6 meshes); 390 and 1440 opening draw calls unchanged; Paul approved the 260,000 vertex cap", vertices: 257954, meshes: 141, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "rain on the window glass: one merged mesh of four thin picture planes (the street window, the front window, the door leaf and its transom) with a tileable picture of lens-like drops and trails, drawn only in the rain mood and faded in and out with the mood change (+16 vertices and +1 mesh measured with the same flow against clean main at 257,954 and 141; hidden in the opening mood, so the opening draw calls do not change)", vertices: 257970, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
+    { date: "2026-12-15", change: "Barista counter: staggered cups on celadon saucers, turned bell and WiFi stand, fluted vase with folded petals and illustrated menu pages in the existing decor atlas (+1,174 vertices, no added meshes or opening calls)", vertices: 259144, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

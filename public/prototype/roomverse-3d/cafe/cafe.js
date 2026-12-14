@@ -611,7 +611,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // (so mipmaps do not bleed between them); its plane's UVs are mapped into that rectangle.
   const decorCanvas = document.createElement("canvas"); decorCanvas.width = decorCanvas.height = 1024;
   const decorContext = decorCanvas.getContext("2d"), decorPieces = [];
-  const DECOR_RECTS = Object.freeze({ poster: [0, 0, 480, 640], certificate: [512, 0, 504, 364], magazines: [0, 672, 768, 340], wifi: [520, 380, 480, 250] });
+  const DECOR_RECTS = Object.freeze({ poster: [0, 0, 480, 640], certificate: [512, 0, 504, 364], magazines: [0, 672, 768, 340], wifi: [520, 380, 480, 250], cupSketch: [780, 676, 112, 160], pastrySketch: [780, 844, 112, 160] });
   const decorPlace = (key, source, geometry) => { // geometry's UVs run 0..1 over the whole picture (v up, as a plane's are)
     const [rx, ry, rw, rh] = DECOR_RECTS[key]; decorContext.drawImage(source, rx, ry, rw, rh);
     const uv = geometry.attributes.uv;
@@ -973,7 +973,18 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const dish = service
         ? [[0, 0.002], [0.024, 0.002], [0.026, 0], [0.030, 0], [0.033, 0.0025], [0.047, 0.006], [0.0575, 0.0115], [0.0635, 0.0158], [0.0626, 0.0176], [0.0598, 0.0172], [0.050, 0.0124], [0.035, 0.009], [0.027, 0.0085], [0.024, 0.0105], [0, 0.0105]]
         : [[0, 0.002], [0.026, 0.002], [0.033, 0.006], [0.049, 0.005], [0.059, 0.009], [0.0625, 0.011], [0.0625, 0.014], [0.058, 0.012], [0.048, 0.008], [0.031, 0.010], [0, 0.010]];
-      part(material, new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), service ? 36 : 20).translate(x, y, z), { tile: 1 });
+      const plate = new THREE.LatheGeometry(dish.map(([r, h]) => new THREE.Vector2(r * s, h * s)), service ? 36 : 20);
+      if (service) {
+        // Celadon darkens in the well and at the rolled lip. Reuse the existing detail batch.
+        const colors = [], glaze = new THREE.Color();
+        for (let i = 0; i < plate.attributes.position.count; i++) {
+          const [r] = dish[i % dish.length];
+          glaze.setHex(r < 0.028 ? 0x557974 : r < 0.04 ? 0x789d96 : r > 0.062 ? 0x5a867f : 0x9dbbb1);
+          colors.push(glaze.r, glaze.g, glaze.b);
+        }
+        plate.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      }
+      part(service ? "loungeDetail" : material, plate.translate(x, y, z), { tile: 1 });
       if (!service) part(material, new THREE.TorusGeometry(0.027 * s, 0.0025 * s, 6, 20).rotateX(Math.PI / 2).translate(x, y + 0.010 * s, z), { tile: 1 });
     }
     part(material, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * s, h * s)), segs).translate(x, base, z), { tile: 1 });
@@ -2433,23 +2444,22 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           end: { ...strawEnd, z: strawEnd.z + partShift }, rim: { x: hx, y: top + rimH, z: hz + partShift, radius: 0.034 }, tubeRadius: 0.0021 });
       }
     }
-    // Paul 2026-11-22: the oak cup board was one straight 45 cm slab built with the counter shift of its middle, but the counter edge swings about 20 cm across that stretch, so its right end hung over the
-    // front edge. It is now turned to follow the edge (its yaw is the slope of the shift curve) and each cup takes the shift of its own x.
+    // Turn the rigid board with the counter edge. All saucers share its centre shift.
     {
       const bx0 = -1.14, bx1 = -0.69, bxm = (bx0 + bx1) / 2, slope = (counterShift(bx1) - counterShift(bx0)) / (bx1 - bx0);
-      const boardAngle = -Math.atan(slope);
+      const boardAngle = -Math.atan(slope), width = bx1 - bx0, depth = 0.21, thickness = 0.018;
+      const boardTop = top + thickness, boardZLocal = c.z1 - 0.175;
       partShift = counterShift(bxm);
-      part("oak", new THREE.BoxGeometry(bx1 - bx0, 0.018, 0.21).rotateY(boardAngle).translate(bxm, top + 0.009, c.z1 - 0.175), { tile: 1 });
-      // Paul 2026-11-23 / 2026-12-01: three matching cups spaced evenly along the rotated oak board's own centerline,
-      // with subtle natural handle and spoon variations so the cupping row reads as calm and hand-placed.
-      const boardTop = top + 0.018, boardZLocal = c.z1 - 0.175;
-      for (const [index, offset] of [-0.142, 0, 0.142].entries()) {
-        const cx = bxm + offset * Math.cos(boardAngle), cz = boardZLocal - offset * Math.sin(boardAngle);
-        const yaw = boardAngle + [0.18, 0.42, 0.26][index];
+      part("oak", new THREE.BoxGeometry(width, thickness, depth).rotateY(boardAngle).translate(bxm, top + thickness / 2, boardZLocal), { tile: 1 });
+      // A hand-set tasting flight. Positions are board-local, handle angles face the guests in world space.
+      const flight = [[-0.145, 0.014, 2.76], [0.004, -0.023, 0.95], [0.142, 0.007, 0.08]];
+      for (const [index, [along, across, yaw]] of flight.entries()) {
+        const cx = bxm + along * Math.cos(boardAngle) + across * Math.sin(boardAngle);
+        const cz = boardZLocal - along * Math.sin(boardAngle) + across * Math.cos(boardAngle);
         ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, spoon: false, service: true, yaw });
         registerSupport(`bar-cupping-cup-${index}`, "rest", {
           base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.0635 },
-          surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(0.105, 0.225 - Math.abs(offset)), y: boardTop },
+          surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(depth / 2 - Math.abs(across), width / 2 - Math.abs(along)), y: boardTop },
         });
       }
     }
@@ -2500,7 +2510,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // are a light brushed champagne metal, like a retail tablet stand. The tablet and the pad are unchanged.
     // Paul 2026-11-22, bar-area pass: three things a working counter has. A glass water carafe with its tumbler, a small
     // brass service bell, and a WiFi card leaning at the front edge (WIFI / SH-CAFE-5G / mima shanghai2026) painted into
-    // the shared decor canvas, so the card needs no texture of its own. Every piece rest on the stone with a registered
+    // the shared decor canvas, so the card needs no texture of its own. Every piece rests on the stone with a registered
     // support, and all of them ride in buckets the room already batches (glass, water, gold, paper).
     {
       // Paul 2026-11-22: the glass carafe read as fake (too transparent) and blocked the record player, so the water moved
@@ -2518,12 +2528,20 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         registerSupport(`bar-shelf-water-cup-${cx}`, "rest", { base: { x: cx, y: juY, z: cz, radius: 0.026 },
           surface: { shape: "rect", x0: -2.5, x1: -1, z0: BACK, z1: BACK + 0.24, y: juY } });
       }
-      const bX = 0.60, bZ = -0.50;
-      part("gold", new THREE.CylinderGeometry(0.030, 0.032, 0.004, 20).translate(bX, top + 0.002, bZ), { tile: 1 });
-      const bellDome = new THREE.SphereGeometry(0.026, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); bellDome.scale(1, 0.72, 1);
-      part("gold", bellDome.translate(bX, top + 0.004, bZ), { tile: 1 });
-      part("gold", new THREE.CylinderGeometry(0.004, 0.005, 0.009, 10).translate(bX, top + 0.026, bZ), { tile: 1 });
-      registerSupport("bar-service-bell", "rest", { base: { x: bX, y: top, z: bZ, radius: 0.032 },
+      // Black lacquer foot, a rolled brass skirt and a press cap above the spindle.
+      const bX = 0.666, bZ = -0.446;
+      const turned = (material, profile, segments) => {
+        const lathe = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r / 1000, h / 1000)), segments);
+        return part(material, weldSmooth(lathe).translate(bX, top, bZ));
+      };
+      turned("black", [[0, 0], [30, 0], [32, 1], [32, 4], [30, 6], [25, 6], [25, 8], [0, 8]], 24);
+      turned("gold", [[31.7, 1], [32.2, 1.5], [32.2, 2.2], [31.9, 2.5]], 24);
+      turned("champagne", [[24, 7], [27, 7], [27.8, 8], [27.5, 9], [26.3, 10], [25.5, 15], [23.5, 20],
+        [20, 24], [15, 27], [9, 29], [4, 29], [4, 28]], 28);
+      turned("black", [[0, 27], [4.2, 27], [4.3, 30], [2.3, 31], [2.3, 35], [0, 35]], 14);
+      turned("gold", [[0, 34], [6.5, 34], [7.5, 35], [7, 37], [5, 38], [0, 38.5]], 18);
+      addContactShadow(bX, bZ, 0.095, 0.095, top + 0.0006);
+      registerSupport("bar-service-bell", "rest", { base: { x: bX, y: top, z: bZ, radius: 0.0322 },
         surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: top } });
     // Paul 2026-11-23: it stood beside the checkout and clipped the robots' name card (x 1.02), so it moves left of the cup
     // board, on the barista robot's side of the bar. It takes the counter's own curve shift at its x (the lesson from the
@@ -2533,17 +2551,62 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const vx = -1.38, base = top;
       partShift = counterShift(vx);
       const vz = c.z1 - 0.12;
-      part("ceramic", new THREE.LatheGeometry([[0, 0], [0.022, 0], [0.028, 0.012], [0.03, 0.035], [0.018, 0.062], [0.011, 0.075], [0.013, 0.082], [0.0095, 0.082], [0.0095, 0.07], [0, 0.07]].map(([r, y]) => new THREE.Vector2(r, y)), 20).translate(vx, base, vz), { tile: 1 });
-      for (const [dx, dz, h, tilt, bloom] of [[0.0, 0.0, 0.17, 0, 0xf2d9d0], [0.018, 0.006, 0.145, 0.32, 0xe9b9a8], [-0.016, -0.008, 0.15, -0.3, 0xf6e7c8]]) {
-        const rootX = vx + dx * 0.4, rootZ = vz + dz * 0.4;
-        const mouthX = vx + dx * 0.16, mouthZ = vz + dz * 0.16;
-        const rimX = mouthX + Math.sin(tilt) * 0.012;
-        const tip = [vx + dx * 1.6 + Math.sin(tilt) * 0.03, base + h, vz + dz * 1.6];
-        part("leaf", rodGeometry([rootX, base + 0.012, rootZ], [mouthX, base + 0.078, mouthZ], 0.0022, 5), { tile: 1 });
-        part("leaf", rodGeometry([mouthX, base + 0.078, mouthZ], [rimX, base + 0.092, mouthZ], 0.0022, 5), { tile: 1 });
-        part("leaf", rodGeometry([rimX, base + 0.092, mouthZ], [tip[0], tip[1], tip[2]], 0.0022, 5), { tile: 1 });
-        part("bloom", new THREE.SphereGeometry(0.016, 12, 8).scale(1, 0.8, 1).translate(tip[0], tip[1] + 0.008, tip[2]), { tile: 1 });
-        part("gold", new THREE.SphereGeometry(0.0055, 8, 6).translate(tip[0], tip[1] + 0.016, tip[2]), { tile: 1 });
+      const profile = [[0, 0], [19, 0], [21, 2], [21, 5], [26, 11], [30, 23], [29, 36],
+        [25, 48], [15, 60], [11, 69], [11, 78], [13, 80], [13, 82], [9.5, 82], [9.5, 70], [0, 70]];
+      const body = colorize(weldSmooth(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 40)), 0x528b82);
+      const { position: wall, color: glaze } = body.attributes;
+      const jade = new THREE.Color(0x275b59), celadon = new THREE.Color(0x88b7a6), shade = new THREE.Color();
+      for (let i = 0; i < wall.count; i++) {
+        const y = wall.getY(i), x = wall.getX(i), z = wall.getZ(i);
+        const flute = 0.5 + 0.5 * Math.cos(10 * Math.atan2(x, z));
+        const weight = Math.sin(Math.PI * THREE.MathUtils.clamp((y - 0.005) / 0.055, 0, 1));
+        const inset = 1 - 0.052 * flute * weight;
+        wall.setXYZ(i, x * inset, y, z * inset);
+        shade.copy(jade).lerp(celadon, 0.36 + weight * (0.49 - 0.35 * flute));
+        glaze.setXYZ(i, shade.r, shade.g, shade.b);
+      }
+      body.computeVertexNormals();
+      part("loungeDetail", body.translate(vx, base, vz));
+      for (const [h, r] of [[0.079, 0.012], [0.005, 0.021]]) {
+        part("gold", new THREE.TorusGeometry(r, 0.0011, 4, 20).rotateX(Math.PI / 2).translate(vx, base + h, vz));
+      }
+      addContactShadow(vx, vz + partShift, 0.075, 0.075, base + 0.0006);
+      // Bend each stem only above the mouth. The flower and leaf start on
+      // that same curve, so they stay attached even on the shifted counter.
+      for (const [dx, dz, h, tilt, tint, scale] of [
+        [0, 0, 0.169, 0.18, 0xf3a187, 1], [0.039, 0.014, 0.14, 0.56, 0xfce0bd, 0.83],
+        [-0.037, -0.008, 0.15, -0.52, 0xc95545, 0.87],
+      ]) {
+        const foot = new THREE.Vector3(vx + dx * 0.117, base + 0.069, vz + dz * 0.18);
+        const tip = new THREE.Vector3(vx + dx, base + h, vz + dz);
+        const stem = new THREE.CatmullRomCurve3([foot, foot.clone().setY(base + 0.084),
+          new THREE.Vector3(vx + dx * 0.48, base + 0.115, vz + dz * 0.35), tip]);
+        part("leafDark", new THREE.TubeGeometry(stem, 8, 0.00165, 5));
+        const node = stem.getPointAt(0.375);
+        const leaf = new THREE.SphereGeometry(1, 6, 6);
+        const lp = leaf.attributes.position;
+        for (let i = 0; i < lp.count; i++) {
+          const t = (lp.getY(i) + 1) / 2;
+          lp.setXYZ(i, lp.getZ(i) * 0.009 * Math.sin(t * Math.PI),
+            0.013 * t + 0.007 * Math.sin(t * Math.PI) - lp.getX(i) * 0.001, -0.034 * t);
+        }
+        leaf.computeVertexNormals();
+        part("leaf", leaf.rotateY(dx > 0 ? -2.1 : dx < 0 ? 1.97 : 2.85).translate(...node.toArray()));
+        const pose = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.78, 0, -tilt)).setPosition(tip);
+        for (let k = 0; k < 6; k++) {
+          const petal = colorize(new THREE.SphereGeometry(1, 6, 4), tint);
+          const { position, color } = petal.attributes;
+          for (let i = 0; i < position.count; i++) {
+            const t = (position.getY(i) + 1) / 2;
+            const lift = 0.013 * t * t + 0.003 * position.getX(i) ** 2 - 0.0012 * position.getZ(i);
+            position.setXYZ(i, position.getX(i) * (0.005 + 0.006 * t), lift, 0.022 * t);
+            const light = 0.57 + 0.48 * t;
+            color.setXYZ(i, color.getX(i) * light, color.getY(i) * light, color.getZ(i) * light);
+          }
+          petal.computeVertexNormals();
+          part("loungeDetail", petal.rotateY(k * Math.PI / 3 + tilt).scale(scale, scale, scale).applyMatrix4(pose));
+        }
+        part("gold", new THREE.SphereGeometry(0.005, 8, 5).translate(0, 0.003, 0).applyMatrix4(pose));
       }
       // the counter is one curved band, so its world footprint is the local band plus the shift range; the rect says that
       registerSupport("bar-bud-vase", "rest", { base: { x: vx, y: base, z: vz + partShift, radius: 0.03 },
@@ -2551,25 +2614,38 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       partShift = 0;
     }
 
-    // Paul 2026-11-23: the bar should read as ordered. The service pair (bell and WiFi card) used to sit at two
-      // different depths on the front edge, which is what made that stretch look loose; both now stand on the same line
-      // (z -0.50) and share a 120 mm spacing, so the eye reads one row. A trial oak tray under them read as a board
-      // under the deck and was dropped.
-      const wx = 0.73, wz = -0.50, lean = 0.21, cardW = 0.09, cardH = 0.045;
-      const cardY = top + (cardH / 2) * Math.cos(lean) + 0.0016, cardZ = wz + (cardH / 2) * Math.sin(lean);
+      // One row between the red mug and the payment pad, in front of the deck.
+      const wx = bX + 0.112, wz = bZ, lean = 0.21, cardW = 0.096, cardH = 0.052;
+      const cardY = top + 0.004 + (cardH / 2) * Math.cos(lean), cardZ = wz - (cardH / 2) * Math.sin(lean);
       const face = new THREE.PlaneGeometry(cardW, cardH).rotateX(-lean).translate(wx, cardY, cardZ);
-      decorDraw("wifi", (g, rx, ry, rw, rh) => {
-        g.fillStyle = "#f7f1e6"; g.fillRect(rx, ry, rw, rh);
-        g.fillStyle = "#14284b"; g.fillRect(rx, ry, rw, rh * 0.30);
+      decorDraw("wifi", (g, rx, ry) => {
+        g.translate(rx, ry);
+        const jade = "#163c39", brass = "#e6b565", ivory = "#fff4dc";
+        g.fillStyle = ivory; g.fillRect(0, 0, 480, 250);
+        g.fillStyle = jade; g.fillRect(0, 0, 480, 76);
+        g.fillStyle = brass; g.fillRect(0, 76, 480, 5);
         g.textBaseline = "middle";
-        g.fillStyle = "#d6ae5a"; g.font = `600 ${Math.round(rh * 0.19)}px ui-sans-serif, system-ui, sans-serif`;
-        g.fillText("WIFI", rx + rw * 0.06, ry + rh * 0.15);
-        g.fillStyle = "#363b44"; g.font = `600 ${Math.round(rh * 0.15)}px ui-sans-serif, system-ui, sans-serif`;
-        g.fillText("SH-CAFE-5G", rx + rw * 0.06, ry + rh * 0.49);
-        g.fillStyle = "#b3402f"; g.font = `500 ${Math.round(rh * 0.125)}px ui-sans-serif, system-ui, sans-serif`;
-        g.fillText("mima shanghai2026", rx + rw * 0.06, ry + rh * 0.75);
+        g.font = "bold 43px Georgia, serif"; g.fillText("WIFI", 24, 41);
+        g.strokeStyle = brass; g.lineWidth = 5;
+        for (const r of [12, 22, 32]) {
+          g.beginPath(); g.arc(175, 58, r, -2.38, -0.76); g.stroke();
+        }
+        // Pearl Tower and the riverfront in the same ink as the heading.
+        for (const [x, h] of [[276, 16], [298, 28], [321, 19], [381, 35], [404, 48], [426, 24], [448, 16]]) {
+          g.fillRect(x, 66 - h, 16, h);
+        }
+        g.fillRect(358, 9, 4, 57);
+        for (const [y, r] of [[30, 6], [51, 10]]) {
+          g.beginPath(); g.arc(360, y, r, 0, 2 * Math.PI); g.fill();
+        }
+        g.fillStyle = jade; g.font = "700 48px system-ui, sans-serif"; g.fillText("SH-CAFE-5G", 24, 125);
+        g.fillStyle = "#823b2c"; g.font = "600 38px system-ui, sans-serif"; g.fillText("mima shanghai2026", 24, 184, 434);
       }, face);
-      part("paper", new THREE.BoxGeometry(cardW, cardH, 0.0016).rotateX(-lean).translate(wx, cardY, cardZ - 0.0012), { tile: 1 });
+      // Seat the card 2 mm in the holder, with a narrow brass reveal.
+      part("paper", new THREE.BoxGeometry(cardW, cardH, 0.002).rotateX(-lean).translate(wx, cardY - 0.00025, cardZ - 0.0012));
+      slab("black", [wx - 0.05, wx + 0.05], [top, top + 0.006], [wz - 0.014, wz + 0.009]);
+      slab("gold", [wx - 0.049, wx + 0.049], [top + 0.003, top + 0.0045], [wz + 0.008, wz + 0.0094]);
+      addContactShadow(wx, wz, 0.14, 0.045, top + 0.0006);
       registerSupport("wifi-card-on-counter", "rest", { base: { x: wx, y: top, z: wz, radius: 0.05 },
         surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: top } });
     }
@@ -3235,10 +3311,41 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         g.font = "600 36px Georgia, 'Times New Roman', serif"; g.fillText("S U G A R", 128, 124); }
       labelMesh("slowly-sugar-jar-label", jarCanvas, 0.0467, 0.0467, 0.036, 0.22, T + 0.058, zc + counterShift(0.22), 0.45, 1.2, true);
     }
-    partShift = counterShift(-1.45);
-    // open menu folder: two brown covers and two cream pages, lying open
-    slab("cover", [-1.56, -1.45], [T, T + 0.006], [zc - 0.075, zc + 0.075], { tile: 1 }); slab("cover", [-1.45, -1.34], [T, T + 0.006], [zc - 0.075, zc + 0.075], { tile: 1 });
-    slab("paper", [-1.55, -1.455], [T + 0.006, T + 0.009], [zc - 0.068, zc + 0.068], { tile: 1 }); slab("paper", [-1.445, -1.35], [T + 0.006, T + 0.009], [zc - 0.068, zc + 0.068], { tile: 1 });
+    // Shift the folder 100 mm left along the curve to clear the vase.
+    const folderX = -1.55;
+    partShift = counterShift(folderX);
+    const folderZ = zc + partShift;
+    slab("cover", [folderX - 0.11, folderX + 0.11], [T, T + 0.006], [zc - 0.075, zc + 0.075]);
+    for (const side of [-1, 1]) {
+      const pageX = folderX + side * 0.0525;
+      slab("paper", [pageX - 0.0475, pageX + 0.0475], [T + 0.006, T + 0.009], [zc - 0.068, zc + 0.068]);
+      const page = new THREE.PlaneGeometry(0.094, 0.135).rotateX(-Math.PI / 2).translate(pageX, T + 0.00935, folderZ);
+      decorDraw(side < 0 ? "cupSketch" : "pastrySketch", (g, x, y) => {
+        g.translate(x, y);
+        const ink = "#24514a", toast = "#c77a3c";
+        g.fillStyle = "#fff4dd"; g.fillRect(0, 0, 112, 160);
+        g.strokeStyle = toast; g.lineWidth = 1.5; g.strokeRect(5, 5, 102, 150);
+        g.lineCap = "round"; g.lineWidth = 3;
+        if (side < 0) {
+          g.strokeStyle = ink;
+          g.stroke(new Path2D("M72 53 C98 42 96 72 73 69 M26 82 Q56 90 88 82"));
+          g.fillStyle = ink; g.fill(new Path2D("M29 49 H79 Q80 80 54 80 Q30 80 29 49"));
+          g.strokeStyle = toast;
+          g.stroke(new Path2D("M49 41 C57 34 41 29 51 21 M60 41 Q67 35 61 28"));
+        } else {
+          g.fillStyle = toast;
+          g.fill(new Path2D("M16 74 Q17 56 24 54 Q22 41 36 40 Q38 31 46 33 Q56 24 66 33 Q77 31 79 41 Q91 42 89 55 Q96 61 96 74 L80 65 Q72 67 66 61 Q55 66 45 61 Q39 66 32 65 Z"));
+          g.strokeStyle = "#fff1c7";
+          g.stroke(new Path2D("M24 54 Q29 57 32 65 M36 40 Q42 48 45 61 M46 33 Q53 43 52 61 M66 33 Q60 43 60 61 M79 41 Q71 47 66 61 M89 55 L80 65"));
+          g.strokeStyle = ink; g.stroke(new Path2D("M24 82 Q56 90 88 82"));
+        }
+        g.fillStyle = ink;
+        for (const [i, width] of [49, 38, 43].entries()) {
+          g.fillRect(17, 103 + i * 14, width, 3);
+          g.fillRect(84, 103 + i * 14, 11, 3);
+        }
+      }, page);
+    }
     partShift = counterShift(-1.9);
     // newspaper rack: a black wire frame with a folded newspaper, 200 x 90 x 130 mm
     for (const x of [-2.0, -1.8]) for (const dz of [-0.04, 0.04]) part("black", rodGeometry([x, T, zc + dz], [x, T + 0.12, zc + dz], 0.0028, 6), { tile: 1 });
