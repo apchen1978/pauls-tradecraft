@@ -210,7 +210,7 @@ function verdict(){
     why=a.peak>limit?t('在第一筆收款前就得付清整筆成本。再試試分批或布廠放帳。','You pay all costs before the first receipt. Try two lots or mill credit.'):
         t('分批多付了一筆出口前費用。試著把省下的倉租談回單價裡。','You pay a second export charge. Try negotiating a share of the storage savings.');
   }else{
-    title=t(`成交。改了一行，少墊 ${diff}。`,`Deal. One line frees up ${diff}.`);
+    title=t(`成交。若準時收款，改一行少墊 ${diff}。`,`Deal. With on-time payment, one change frees up ${diff}.`);
     why=s.split?t('東翼第 90 天收款，西翼第 105 天才出貨。若從簽收日起算，第一筆款要到第 110 天才來。','The east wing pays on day 90, before the west wing ships on day 105. From site receipt, the first payment arrives on day 110.'):
       t('第 90 天收到客戶付款，第 100 天才付布廠尾款。若從簽收日起算，先後順序就反過來了。','You collect on day 90 and pay the mill balance on day 100. Starting at site receipt reverses that order.');
   }
@@ -220,7 +220,7 @@ function verdict(){
    <h2 class="pt-end">${title}</h2><div class="pt-summary">${why}</div>`;
 }
 
-function milestonesFor(a, b){
+function milestonesFor(b){
   const list=[
     {day:0, label:t('第 0 天 · 首批裝船','Day 0 · Ship 1')},
     {day:90+s.delay, label:t(`第 ${90+s.delay} 天 · 提單收款`,`Day ${90+s.delay} · B/L paid`)}
@@ -229,7 +229,17 @@ function milestonesFor(a, b){
   if(s.split) list.push({day:105, label:t('第 105 天 · 西翼出貨','Day 105 · Ship 2')});
   list.push({day:110+s.delay, label:t(`第 ${110+s.delay} 天 · 簽收收款`,`Day ${110+s.delay} · Site paid`)});
   const end=b.flows.at(-1).day;
-  return list.filter((m,i,arr)=>m.day<=end && arr.findIndex(x=>x.day===m.day)===i);
+  return list.filter((m,i,arr)=>m.day<=end && arr.findIndex(x=>x.day===m.day)===i).sort((a,b)=>a.day-b.day);
+}
+
+function fundingStatus(a,b){
+  const prefix=s.delay?t(`晚收 ${s.delay} 天：`,`Payment ${s.delay} days late: `):t('準時收款：','On-time payment: ');
+  const cap=money(limit);
+  if(a.peak>limit && b.peak>limit) return prefix+t(`兩案都超出 ${cap} 額度。`,`Both options exceed the ${cap} funding limit.`);
+  if(a.peak<=limit && b.peak<=limit) return prefix+t(`兩案都在 ${cap} 額度內。`,`Both options stay within the ${cap} funding limit.`);
+  return prefix+(a.peak<=limit
+    ?t(`裝船日起算在 ${cap} 額度內；簽收日起算超額。`,`Shipment-based terms stay within the ${cap} limit; receipt-based terms exceed it.`)
+    :t(`簽收日起算在 ${cap} 額度內；裝船日起算超額。`,`Receipt-based terms stay within the ${cap} limit; shipment-based terms exceed it.`));
 }
 
 function comparison(){
@@ -263,8 +273,11 @@ function comparison(){
     <div class="pt-comment">${explanation}</div>`;
   const chips=$('#milestones');
   if(chips){
-    chips.innerHTML=milestonesFor(a,b).map(m=>`<button type="button" data-do="jump-${m.day}" class="pt-chip${s.day===m.day?' is-active':''}">${m.label}</button>`).join('');
+    chips.innerHTML=milestonesFor(b).map(m=>`<button type="button" data-do="jump-${m.day}" class="pt-chip${s.day===m.day?' is-active':''}">${m.label}</button>`).join('');
   }
+  const status=$('#funding-status');
+  const funding=fundingStatus(a,b);
+  if(status && status.textContent!==funding) status.textContent=funding;
   const playBtn=$('[data-do="play"]');
   if(playBtn){
     playBtn.textContent=playTimer?t('⏸ 暫停回放','⏸ Pause'):t('▶ 播放現金流','▶ Play timeline');
@@ -373,6 +386,7 @@ function endPanel(){
       <div class="pt-split"><label for="delay">${t('收款延遲','Extra days to collect')} · <output id="wait" for="delay"></output></label>
         ${button('stress',t('晚收 30 天','+30 days'),'stress')}${button('clear',t('準時','On time'),'stress')}</div>
       <input id="delay" type="range" min="0" max="30" value="${s.delay}">
+      <p id="funding-status" class="pt-comment" role="status"></p>
       <details><summary>${t('核對兩份收支表','Compare both ledgers')}</summary><div id="both"></div></details>
     </section>
     ${letter()}
