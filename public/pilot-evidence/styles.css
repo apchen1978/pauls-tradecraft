@@ -39,6 +39,15 @@ body {
 .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
 
 .hero { padding: 12px 0 8px; }
+.hero-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px);
+  gap: 24px; align-items: center; margin-bottom: 22px;
+}
+.hero-art {
+  width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+  display: block; box-shadow: 0 14px 34px rgba(0,0,0,.4);
+}
 .kicker {
   display: inline-block; color: var(--warn); font-size: 12.5px; font-weight: 600;
   border: 1px solid rgba(251,191,36,.4); border-radius: 999px; padding: 4px 12px; margin: 0 0 18px;
@@ -46,6 +55,10 @@ body {
 }
 h1 { font-size: clamp(26px, 4.6vw, 40px); line-height: 1.25; margin: 0 0 14px; letter-spacing: .01em; }
 .lede { color: var(--muted); max-width: 62ch; margin: 0 0 22px; font-size: 15px; }
+.hero-top .lede { margin-bottom: 0; }
+@media (max-width: 820px) {
+  .hero-top { grid-template-columns: 1fr; gap: 18px; }
+}
 .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
 .stat {
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
