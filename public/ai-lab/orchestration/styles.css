@@ -8,6 +8,10 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
 .orch-main > * { min-width: 0; }
 .orch-kicker { margin: 0; color: var(--gold); font: 700 12px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; letter-spacing: .08em; }
 .orch-hero h1 { max-width: 22em; margin: 11px 0 0; color: var(--bone); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.orch-hero--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 350px); gap: 24px; align-items: center; }
+.orch-hero-copy { min-width: 0; }
+.orch-hero-art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid rgba(184,153,102,.35); display: block; box-shadow: 0 14px 34px rgba(0,0,0,.38); }
+@media (max-width: 780px) { .orch-hero--split { grid-template-columns: 1fr; gap: 18px; } }
 .orch-dek { max-width: 46em; margin: 14px 0 0; color: var(--body); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
 .orch-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .orch-badges li { padding: 4px 12px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--gold); font-size: 13px; line-height: 1.5; }
