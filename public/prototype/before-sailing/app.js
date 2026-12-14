@@ -519,6 +519,7 @@ function render(){
   $('.pt-title').textContent=t('離港之前','Before Sailing');
   $('time').textContent=times[s.step];
   $('#route').textContent=t('基隆 → 新加坡','Keelung → Singapore');
+  $('.pt-room').dataset.step=s.step;
   progressRail();
   $('#scene').innerHTML=s.step===4?verdict():message();
   $('#turn').innerHTML=options();

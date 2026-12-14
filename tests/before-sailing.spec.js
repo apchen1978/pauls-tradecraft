@@ -187,3 +187,16 @@ test("ending: the step-by-step review opens one step at a time and survives the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("first screen: the call cards sit above the numbers on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  const cards = await page.locator(".pt-call").first().boundingBox();
+  const ledger = await page.locator("#ledger").boundingBox();
+  expect(cards.y).toBeLessThan(ledger.y);
+  expect(cards.y + 120).toBeLessThan(844);
+  await act(page, "buy");
+  const after = await page.locator("#ledger").boundingBox();
+  const turn = await page.locator("#turn").boundingBox();
+  expect(after.y).toBeLessThan(turn.y);
+});
