@@ -365,6 +365,11 @@ async function playTrack(track) {
   }
 }
 
+const exhibitTracks = new Map([
+  ["adagio", { hash: "shanghai-slowly", zh: "看上海街角原畫", en: "View the street-corner painting" }],
+  ["brooklyn-windowsill", { hash: "brooklyn-blue-hour", zh: "看布魯克林窗邊原畫", en: "View the Brooklyn painting" }],
+]);
+
 function makeTrackCard(track) {
   const item = document.createElement("li");
   item.className = "track-card";
@@ -442,11 +447,12 @@ function makeTrackCard(track) {
   }
   if (!roomTags.children.length && track.loungeOnly) { const only = document.createElement("li"); only.textContent = copy.loungeOnly; roomTags.append(only); }
   roomBlock.append(roomLabel, roomTags);
-  if (track.id === "adagio") {
+  const exhibit = exhibitTracks.get(track.id);
+  if (exhibit) {
     item.id = track.id;
     const painting = document.createElement("a");
-    painting.href = `/gallery/?lang=${lang}#shanghai-slowly`;
-    painting.textContent = lang === "en" ? "View the street-corner painting" : "看上海街角原畫";
+    painting.href = `/gallery/?lang=${lang}#${exhibit.hash}`;
+    painting.textContent = exhibit[lang];
     painting.className = "painting-link";
     roomBlock.append(painting);
   }
@@ -496,13 +502,14 @@ for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
 
-function locateAdagio() {
-  const selected = location.hash === "#adagio";
+function locateExhibitTrack() {
+  const id = location.hash.slice(1);
+  const selected = exhibitTracks.has(id);
   document.querySelectorAll(".languages a").forEach(link => { link.hash = selected ? location.hash : ""; });
-  if (selected) $("adagio").scrollIntoView({ block: "center" });
+  if (selected) $(id).scrollIntoView({ block: "center" });
 }
-locateAdagio();
-window.addEventListener("hashchange", locateAdagio);
+locateExhibitTrack();
+window.addEventListener("hashchange", locateExhibitTrack);
 
 window.addEventListener("pagehide", () => {
   ++intent;
