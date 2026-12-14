@@ -286,8 +286,8 @@ test("Room 02 sofa is procedural, keeps the five covers and pillow anchors, and 
     ["sofa-cushion-diamond", [-.4, .62, -.11]], ["sofa-cushion-lumbar", [.34, .55, -.11]],
   ]);
   for (const { bottomY } of sofaAsset.pillows) {
-    expect(bottomY).toBeGreaterThan(.35); // the loose cushion enters the padded seat, not the frame
-    expect(bottomY).toBeLessThan(sofaAsset.seatHeight); // no floating above the seat
+    expect(bottomY).toBeGreaterThan(sofaAsset.seatHeight - .016); // the low corner compresses only the top of the seat
+    expect(bottomY).toBeLessThan(sofaAsset.seatHeight - .004); // enough contact to carry the cushion
   }
   for (const [choice, color] of Object.entries(colors)) {
     expect(await page.evaluate((key) => window.__bedroom.setChoice("sofa", key), choice)).toBe(true);
@@ -690,7 +690,10 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
   expect(b.pillow.max[2]).toBeLessThan(b.duvet.min[2] + .32); // the pillow is at the head end; Codex's duvet turns back 25 cm at the head, so its fold begins under the pillow's front edge (the pillow crown is above the fold)
   expect(b.cushion).toBeNull(); // the grey cushion on the pillow was taken out
   expect(b.pillow2, "the second sleeping pillow is present").toBeTruthy();
-  expect(b.pillow2.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  for (const pillow of [b.pillow, b.pillow2]) {
+    expect(pillow.min[1]).toBeGreaterThan(b.mattress.max[1] - .02);
+    expect(pillow.min[1]).toBeLessThan(b.mattress.max[1]);
+  }
   expect(b.accent, "a smaller accent pillow sits in front of the sleeping pair").toBeTruthy();
   expect(b.accent.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
   expect(b.accent.max[1]).toBeLessThan(b.pillow.max[1] + .05); // shorter than the sleeping pillows
@@ -1121,7 +1124,9 @@ test("the vinyl corner keeps all 32 records in one draw call and its deck glows 
   expect(day.turntable.recordRadiusMm).toBe(148);
   expect(Math.abs(day.turntable.onConsoleTopMm), "the deck sits on the 50 cm console top").toBeLessThanOrEqual(1);
   expect(day.contact, "a soft footprint grounds the deck on the console").toBe(true);
-  expect(day.footprints, "nine footprints share one merged mesh").toHaveLength(9);
+  expect(day.footprints.slice().sort(), "the original contacts and both cushions share one mesh").toEqual([
+    "bed", "desk", "chair", "vinyl-corner", "sofa", "tv-unit", "bookshelf", "floor-plant", "turntable", "diamond-seat", "lumbar-seat",
+  ].sort());
   await page.evaluate(() => window.__bedroom.setMood("night"));
   await page.waitForFunction(() => window.__bedroom.info().mood === "night");
   const night = await page.evaluate(() => window.__bedroom.vinyl());
