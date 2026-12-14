@@ -15,7 +15,10 @@
     .top a { color: var(--forest); font-weight: 600; text-decoration: none; }
     .top a:hover, .top a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
     .lang { font: inherit; font-size: 13px; font-weight: 700; color: var(--forest); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
-    .eyebrow { margin: 34px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+    .hero { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 22px; align-items: center; }
+    .hero-art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: var(--white); display: block; box-shadow: 0 10px 26px rgba(28, 42, 36, 0.06); }
+    @media (max-width: 720px) { .hero { margin-top: 22px; grid-template-columns: 1fr; gap: 14px; } }
     h1 { margin: 8px 0 0; font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.2; letter-spacing: -.02em; color: var(--forest); }
     .intro { margin: 14px 0 0; font-size: 1.05rem; color: var(--moss); max-width: 62ch; }
     .note { margin: 16px 0 0; padding: 8px 0 8px 14px; border-left: 3px solid var(--amber); color: var(--moss); font-size: 14px; }
@@ -48,10 +51,10 @@
     .closing { margin: 22px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--forest); }
     .nextlink { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--forest); }
     .boundary { margin-top: 22px; font-size: 13px; color: var(--moss); }
-    @media print { .top, .actions, .nextlink { display: none !important; } body { background: #fff; } .item { break-inside: avoid; } }
+    @media print { .top, .hero-art, .actions, .nextlink { display: none !important; } body { background: #fff; } .item { break-inside: avoid; } }
   </style>
   <link rel="canonical" href="https://paulstradecraft.com/prototype/export-readiness-check/">
-  <meta property="og:image" content="https://paulstradecraft.com/og-image.png">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/export-readiness-check/hero.webp">
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/export-readiness-check/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/export-readiness-check/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/export-readiness-check/">
@@ -60,9 +63,14 @@
 <body>
   <div class="wrap">
     <div class="top"><a id="back" href="https://paulstradecraft.com/"></a><button class="lang" id="lang" type="button"></button></div>
-    <p class="eyebrow" id="eyebrow"></p>
-    <h1 id="heading"></h1>
-    <p class="intro" id="intro"></p>
+    <header class="hero">
+      <div>
+        <p class="eyebrow" id="eyebrow"></p>
+        <h1 id="heading"></h1>
+        <p class="intro" id="intro"></p>
+      </div>
+      <img class="hero-art" src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width: 720px) 94vw, 320px" width="800" height="450" alt="" decoding="async" />
+    </header>
     <p class="note" id="disclosure"></p>
     <ol class="items" id="items"></ol>
     <div class="actions"><button class="btn primary" id="run" type="button"></button><button class="btn ghost" id="print" type="button"></button></div>
