@@ -42,3 +42,5 @@
 .custom-copy-status{font-size:13px;color:var(--ink);font-weight:700}
 @media(max-width:900px){.custom-row{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.portfolio-nav{padding:5px 14px;font-size:11px;gap:2px 10px}.portfolio-nav .pos{display:none}.masthead{height:46px}.hero-art{height:58px}.hero-copy{margin-top:8px}.custom-row,.custom-out{grid-template-columns:1fr}}
+
+.answer-hint{display:block;grid-column:1/-1;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.5;text-decoration:none}.answer-hint:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
