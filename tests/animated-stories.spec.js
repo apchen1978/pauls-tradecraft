@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-// Paul 2026-12-14: the three 35-second animated stories must be visible in the open path of the home page.
-const STORIES = ["collab-story", "ai-learning-story", "one-deal-story"];
+// Paul 2026-12-14: the four 35-second animated stories must be visible in the open path of the home page.
+const STORIES = ["collab-story", "ai-learning-story", "one-deal-story", "supplier-story"];
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`home ${lang} ${width}px: the animated stories band is open, links all three stories and has live motion`, async ({ page }) => {
+    test(`home ${lang} ${width}px: the animated stories band is open, links all four stories and has live motion`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
       const band = page.locator("#animated-stories");
@@ -13,7 +13,7 @@ for (const lang of ["zh", "en"]) {
       // not inside a closed fold
       expect(await band.evaluate((el) => !!el.closest("details:not([open])"))).toBe(false);
       const cards = band.locator("article");
-      await expect(cards).toHaveCount(3);
+      await expect(cards).toHaveCount(4);
       for (const [i, id] of STORIES.entries()) {
         const href = await cards.nth(i).locator("a").first().getAttribute("href");
         expect(href).toBe(`/prototype/${id}/?from=home&lang=${lang}`);
