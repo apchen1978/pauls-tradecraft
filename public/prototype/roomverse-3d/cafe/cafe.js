@@ -2280,12 +2280,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0379, 0.0376, 0.008, 8, 1, true, -0.13, 0.26).translate(x, y + 0.002, z), 0xc0573a), { tile: 1 });
       });
     }
+    const LID_PROFILE = [[0.0005, 0.0032], [0.024, 0.0032], [0.027, 0.0058], [0.0335, 0.0058], [0.0355, 0.0034], [0.0378, 0.0034], [0.0392, 0.0062], [0.0412, 0.0062], [0.0418, 0.0048], [0.0418, 0.0006], [0.0406, 0], [0.0396, 0.0012], [0.0386, 0.0012], [0.0386, 0.0030], [0.0005, 0.0030]];
     takeawayLidStock = { x: -0.53, z: c.z1 - 0.14, count: 7, radius: 0.041, thickness: 0.006, baseY: top,
       nearestCupClearanceMm: Math.round((0.11 - 0.041 - 0.041) * 1000) };
     for (let i = 0; i < takeawayLidStock.count; i++) {
       const y = top + i * takeawayLidStock.thickness;
-      part("lid", new THREE.CylinderGeometry(0.041, 0.041, 0.006, 24).translate(takeawayLidStock.x, y + 0.003, takeawayLidStock.z), { tile: 1 });
-      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0407, 0.00045, 4, 24).rotateX(Math.PI / 2).translate(takeawayLidStock.x, y + 0.0055, takeawayLidStock.z), 0xd7d2c9), { tile: 1 });
+      // GrokBot 2026-12-14 (Paul: refine the counter-top small things): each lid is a real takeaway lid now, a lathe with a skirt that grips the cup rim, a raised
+      // ring and a shallow centre, instead of a plain 6 mm disc with a hairline ring. Same 7 lids, same footprint, nested 6 mm apart as before.
+      part("lid", new THREE.LatheGeometry(LID_PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(takeawayLidStock.x, y, takeawayLidStock.z), { tile: 1 });
+      if (i === takeawayLidStock.count - 1) part("loungeDetail", colorize(new THREE.BoxGeometry(0.016, 0.0012, 0.004).translate(takeawayLidStock.x + 0.004, y + 0.0072, takeawayLidStock.z + 0.021), 0x3a2a20), { tile: 1 });
       registerSupport(`takeaway-lid-${i}-on-${i ? "lid" : "counter"}`, "rest", { base: { x: takeawayLidStock.x, y, z: takeawayLidStock.z + partShift, radius: 0.041 },
         surface: i ? { shape: "circle", x: takeawayLidStock.x, z: takeawayLidStock.z + partShift, radius: 0.041, y } :
           { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0 + partShift, z1: c.z1 + partShift, y: top } });
@@ -2330,9 +2333,27 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       }
     }
     partShift = counterShift(-0.57); // Paul 2026-11-22: the biscuit plate was built with the shift of the board beside it (x -0.92, 19 cm towards the guests) but stands at x -0.57, where the counter edge has swung 12 cm the other way: it hung over the front edge. It now follows the counter at its own x.
-    part("ceramic", new THREE.CylinderGeometry(0.06, 0.06, 0.008, 18).translate(-0.57, top + 0.004, c.z1 - 0.2), { tile: 1 });
-    part("cookie", new THREE.SphereGeometry(0.028, 10, 6).scale(1.4, 0.45, 1).translate(-0.57, top + 0.015, c.z1 - 0.2), { tile: 1 });
-    part("steel", rodGeometry([-0.66, top + 0.012, c.z1 - 0.14], [-0.52, top + 0.012, c.z1 - 0.14], 0.002, 6), { tile: 1 });
+    // GrokBot 2026-12-14: a real little plate (a lathe with a foot ring, a shallow well and a rolled rim) instead of a flat 8 mm disc, two round
+    // butter biscuits with a darker baked edge and a ring of fork holes, and the lone steel rod (it read as a stick) becomes a pair of pastry tongs.
+    const PLX = -0.57, PLZ = c.z1 - 0.2;
+    part("ceramic", new THREE.LatheGeometry([[0.0005, 0], [0.034, 0], [0.036, 0.003], [0.034, 0.005], [0.048, 0.0075], [0.058, 0.012], [0.06, 0.0145], [0.0575, 0.0155], [0.054, 0.0135], [0.044, 0.0095], [0.0005, 0.0085]].map(([r, h]) => new THREE.Vector2(r, h)), 28).translate(PLX, top, PLZ), { tile: 1 });
+    const biscuit = (bx, bz, yaw, lift) => {
+      part("cookie", new THREE.LatheGeometry([[0.0005, 0], [0.0295, 0], [0.031, 0.0022], [0.0308, 0.0068], [0.029, 0.0082], [0.0005, 0.0082]].map(([r, h]) => new THREE.Vector2(r, h)), 22).rotateY(yaw).translate(bx, top + 0.0085 + lift, bz), { tile: 1 });
+      part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0309, 0.0306, 0.0032, 22, 1, true).translate(bx, top + 0.0085 + lift + 0.0022, bz), 0xa8703a), { tile: 1 });
+      for (let k = 0; k < 6; k++) { const a = yaw + k * Math.PI / 3; part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0016, 0.0016, 0.0008, 6).translate(bx + 0.017 * Math.cos(a), top + 0.0085 + lift + 0.0084, bz + 0.017 * Math.sin(a)), 0x8a5426), { tile: 1 }); }
+      part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0016, 0.0016, 0.0008, 6).translate(bx, top + 0.0085 + lift + 0.0084, bz), 0x8a5426), { tile: 1 });
+    };
+    biscuit(PLX - 0.012, PLZ + 0.006, 0.2, 0);
+    biscuit(PLX + 0.016, PLZ - 0.012, 0.9, 0.0072);
+    { // pastry tongs: two slim steel arms from a spring loop, lying flat on the counter beside the plate, clear of it
+      const hx = -0.655, hz = c.z1 - 0.135, ty = top + 0.0022;
+      part("steel", new THREE.TorusGeometry(0.006, 0.0026, 6, 12, Math.PI * 1.5).rotateX(Math.PI / 2).rotateZ(-0.35).translate(hx, ty, hz), { tile: 1 });
+      for (const side of [-1, 1]) {
+        const ax = Math.cos(-0.35 + side * 0.13), az = Math.sin(-0.35 + side * 0.13);
+        part("steel", rodGeometry([hx + ax * 0.004, ty, hz + az * 0.004], [hx + ax * 0.105, ty, hz + az * 0.105], 0.0026, 6), { tile: 1 });
+        part("steel", new THREE.SphereGeometry(0.0055, 8, 6).scale(1.6, 0.35, 1).rotateY(-(-0.35 + side * 0.13)).translate(hx + ax * 0.108, ty, hz + az * 0.108), { tile: 1 });
+      }
+    }
     partShift = counterShift(-0.3);
     // The cookie jar: a sage-green glazed ceramic jar with a brass band and a brass lid with a knob (Paul: it was clear glass and looked see-through).
     part("loungeDetail", colorize(new THREE.LatheGeometry([[0.0005, 0], [0.05, 0], [0.062, 0.02], [0.066, 0.07], [0.058, 0.118], [0.0005, 0.118]].map((p) => new THREE.Vector2(p[0], p[1])), 28).translate(-0.12, top, c.z1 - 0.13), 0x6f9a86), { tile: 1 });
