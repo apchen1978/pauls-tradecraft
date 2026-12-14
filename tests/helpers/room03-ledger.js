@@ -10,7 +10,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 174455, meshes: 161 }),
+  scene: Object.freeze({ vertices: 177868, meshes: 161 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
   openingDrawCalls: Object.freeze({ desktop: 105, phone: 102 }), // +1 each: the oven panel face is its own textured mesh
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
@@ -111,6 +111,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-09", change: "sink towel (Paul): three stacked boxes become a folded waffle-weave cloth (three rounded layers, a lifted corner, a terracotta stripe) with its own matte material: +1112 vertices, +1 mesh, +1 draw call measured against clean main (168784 / 160 / 104 / 101); the older record above had already drifted from main by 544 vertices and 2 meshes", vertices: 169896, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
     { date: "2026-12-13", change: "Meyer lemons and rounder bowl rim: +818 vertices in the same merged mesh, unchanged calls", vertices: 170714, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
     { date: "2026-12-14", change: "daylight water set looks like real glass (GrokBot, Paul): a Fresnel fake with premultiplied blending instead of the milky opacity (no transmission pass), a 2.5 mm tumbler wall and a 9.5 mm base (was 6-7 mm), a smooth spline pitcher profile, a slimmer handle fused flat into the wall, and a true meniscus replaces the flat disc and dark ring; same 3 meshes, same draw calls, +3,741 vertices", vertices: 174455, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
+    { date: "2026-12-14", change: "the little robot, finer (the same parts as Rooms 01 and 02, shared in robot-detail.js): a graphite visor bezel with a lit edge, ear modules, an antenna, a clean lemon belt band and a glossy coat, all baked into the robot's one merged body mesh: +3,413 vertices measured with the same flow against 174,455; no new mesh, no new draw call", vertices: 177868, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
 ]),
 });
 

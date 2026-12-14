@@ -1,6 +1,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
+import { measureRobotFace, buildRobotDetail, paintRobotPart } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { LOUNGE_THROW_POSITIONS_B64 } from "./lounge-throw-baked.js";
 import { createRoomRecord, RECORD_A_BARS } from "../bedroom/sound.js?v=auto"; // Room 02's "布魯克林窗台" (side A)
@@ -3923,6 +3924,7 @@ function loadRoom03Robot(scene, onReady) {
   pivot.rotation.y = ROBOT.yaw;
   scene.add(pivot);
   const state = { pivot, ready: false, home: 0, hopUntil: 0, bounds: null };
+  let robotExtras = null; // the finer parts (robot-detail.js), made while the pivot is unturned and merged into the body below
   new GLTFLoader().load(new URL("../models/robot.glb", import.meta.url).href, (gltf) => {
     const model = gltf.scene;
     model.updateMatrixWorld(true);
@@ -3974,6 +3976,10 @@ function loadRoom03Robot(scene, onReady) {
         const ex = sx * fw * 0.2; eye.position.set(ex, fh * 0.05, -bend * ex * ex + 0.002); face.add(eye);
       }
       pivot.add(face);
+      // Paul 2026-12-14: the same finer little robot as Rooms 01 and 02, built in the pivot's own space (the pivot is unturned here) and baked into the one merged body further down.
+      { const verts = [];
+        model.traverse((mesh) => { if (!mesh.isMesh) return; const pos = mesh.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(toLocal).clone()); });
+        robotExtras = buildRobotDetail(THREE, mergeGeometries, verts, measureRobotFace(THREE, verts, local)); }
     }
     pivot.rotation.y = ROBOT.yaw; pivot.updateMatrixWorld(true);
     const cream = new THREE.Color("#ece6dc"), belt = new THREE.Color("#e3b23c");
@@ -3989,8 +3995,7 @@ function loadRoom03Robot(scene, onReady) {
       for (let i = 0; i < c.count; i++) {
         v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
         const t = (v.y - local.min.y) / (local.max.y - local.min.y);
-        const col = t > 0.12 && t < 0.27 ? belt : cream;
-        c.setXYZ(i, col.r, col.g, col.b);
+        c.setXYZ(i, cream.r, cream.g, cream.b); // the lemon belt is a real band now (added to the merge below), not a faded vertex colour
       }
       c.needsUpdate = true;
       if (mesh.material) { mesh.material = mesh.material.clone(); mesh.material.vertexColors = true; }
@@ -4040,11 +4045,16 @@ function loadRoom03Robot(scene, onReady) {
         }
         pivot.remove(face);
       }
+      if (robotExtras) { // the finer parts are already in pivot space: no matrix. Belt in this room's lemon yellow, the lit edge and antenna tip in the eyes' warm light, the rest keep their graphite and cream.
+        prepare(paintRobotPart(THREE, robotExtras.belt, "#e3b23c"), new THREE.Matrix4(), belt);
+        prepare(robotExtras.detail, new THREE.Matrix4(), cream);
+        prepare(paintRobotPart(THREE, robotExtras.glow, "#ffe2a8"), new THREE.Matrix4(), cream);
+      }
       pivot.remove(model);
       const merged = mergeGeometries(parts, false);
       parts.forEach((part) => part.dispose());
       merged.computeVertexNormals();
-      const body = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0 }));
+      const body = new THREE.Mesh(merged, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.3 })); // a glossy coat, like Rooms 01 and 02
       body.name = "room03-robot-body"; body.userData.category = "robot";
       body.castShadow = true; body.receiveShadow = true;
       pivot.add(body);

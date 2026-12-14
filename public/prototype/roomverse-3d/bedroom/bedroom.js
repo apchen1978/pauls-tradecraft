@@ -4,6 +4,7 @@
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
+import { measureRobotFace, robotScreenGeometry, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=5";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
@@ -2129,14 +2130,24 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     rb.traverse((m) => {
       const c = m.isMesh && m.geometry.attributes.color; if (!c) return;
       m.geometry = m.geometry.clone(); const cc = m.geometry.attributes.color, pos = m.geometry.attributes.position; m.updateWorldMatrix(true, false);
-      for (let i = 0; i < cc.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const t = (v.y - b0.min.y) / (b0.max.y - b0.min.y); const col = t > .12 && t < .27 ? belt : cream; cc.setXYZ(i, col.r, col.g, col.b); }
+      for (let i = 0; i < cc.count; i++) cc.setXYZ(i, cream.r, cream.g, cream.b); // the belt is a real band now (below), not a faded vertex colour
       cc.needsUpdate = true;
     });
-    const size = b0.getSize(new THREE.Vector3()), fw = size.x * .55, fh = size.y * .22, fy = b0.max.y - size.y * .29;
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ color: "#2b2d30", roughness: .35 })); face.name = "room02-robot-face";
-    face.position.set((b0.min.x + b0.max.x) / 2, fy, b0.max.z + .004);
-    for (const sx of [-1, 1]) { const eye = new THREE.Mesh(new THREE.CircleGeometry(fh * .14, 16), new THREE.MeshBasicMaterial({ color: "#ffe2a8" })); eye.position.set(sx * fw * .2, fh * .05, .002); face.add(eye); }
-    rb.add(face);
+    // Paul 2026-12-14: the same finer little robot as Room 01 (see robot-detail.js): the face screen is fitted to the head's curve, with a graphite bezel and a lit edge, two ear modules, a small antenna, a clean belt
+    // band (this room's dusk blue) and a glossy coat. The room moved the robot AFTER building, so everything is made in the model's own space while it still stands at the origin.
+    rb.updateMatrixWorld(true);
+    const verts = [], tv = new THREE.Vector3();
+    rb.traverse((m) => { if (!m.isMesh) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(tv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone()); });
+    const face = measureRobotFace(THREE, verts, b0), eyeMat = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
+    const screen = new THREE.Mesh(robotScreenGeometry(THREE, face), new THREE.MeshStandardMaterial({ color: "#2b2d30", roughness: .35, metalness: .1 })); screen.name = "room02-robot-face";
+    screen.position.set(face.rcx, face.fy, face.zc + face.lift + .02); // 2 cm proud, like Room 01
+    for (const sx of [-1, 1]) { const eye = new THREE.Mesh(new THREE.CircleGeometry(face.fh * .13, 20), eyeMat); const ex = sx * face.fw * .2; eye.position.set(ex, face.fh * .05, -face.bend * ex * ex + .002); screen.add(eye); }
+    rb.add(screen);
+    const built = buildRobotDetail(THREE, mergeGeometries, verts, face);
+    const beltMesh = new THREE.Mesh(built.belt, new THREE.MeshStandardMaterial({ color: belt, roughness: .78, side: THREE.DoubleSide })); beltMesh.name = "room02-robot-belt"; beltMesh.receiveShadow = true; rb.add(beltMesh);
+    const detailMesh = new THREE.Mesh(built.detail, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 })); detailMesh.name = "room02-robot-detail"; detailMesh.castShadow = detailMesh.receiveShadow = true; rb.add(detailMesh);
+    const glowMesh = new THREE.Mesh(built.glow, eyeMat); glowMesh.name = "room02-robot-glow"; rb.add(glowMesh);
+    rb.traverse((m) => { if (m.isMesh && m.geometry.attributes.color && m !== detailMesh) m.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, clearcoat: .55, clearcoatRoughness: .3 }); });
     rb.position.set(-.22, 0, 1.58); rb.rotation.y = Math.PI; root.add(rb); tapTargets.robot = rb; redraw();
   }).catch(() => {});
   // roller blind: a slim cassette above the window with the oat fabric pulled down 18 cm
