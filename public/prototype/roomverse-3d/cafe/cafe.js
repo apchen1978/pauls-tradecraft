@@ -1661,7 +1661,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The GREETER stands by the pastry case and sets a cup of coffee down on the counter; the BARISTA stands at the machine, three-quarters turned away from the visitors,
   // and steams milk with the pitcher at the wand. Both are 15% over their 60 cm design height so they read from across the room.
   const robot = new THREE.Group(); robot.name = "robot-barista"; // the greeter's egg and arms (it hops); its pedestal is static
-  const ROBOT_SCALE = 1.15, EGG_BASE = 0.86, ARM_R = 0.036;
+  const ROBOT_SCALE = 1.15, EGG_BASE = 0.86;
   const buildRobot = (group) => {
     const local = new THREE.Group(); group.add(local);
     const add2 = (key, geometry) => { const mesh = new THREE.Mesh(geometry, materials[key]); mesh.castShadow = key !== "robotGlow"; mesh.receiveShadow = true; local.add(mesh); return mesh; };
@@ -1674,8 +1674,17 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // The visor: a dark glass screen with a hairline warm rim. The face (eyes and smile) is its own texture, projected flat from the front (see robotFace above).
     const visorGeometry = new THREE.SphereGeometry(1, 28, 16);
     { const vp = visorGeometry.attributes.position, vu = visorGeometry.attributes.uv; for (let i = 0; i < vp.count; i++) vu.setXY(i, 0.5 + 0.5 * vp.getX(i), 0.5 + 0.5 * vp.getY(i)); }
-    const visor = add2("robotVisor", visorGeometry); visor.scale.set(0.135, 0.058, 0.034); visor.position.set(0, 0.42, eggRadius(0.42) - 0.008);
-    { const rim = new THREE.TorusGeometry(1, 0.014, 5, 32); rim.scale(0.14, 0.063, 1); rim.translate(0, 0.42, eggRadius(0.42) - 0.008 + 0.014); glow(rim, 0xffd9a0); }
+    const visor = add2("robotVisor", visorGeometry); visor.scale.set(0.135, 0.058, 0.034); visor.position.set(0, 0.42, eggRadius(0.42) + 0.008);
+    visor.rotation.x = -0.28;
+    // Small turned parts share the robot's material batches. Profiles are radius/height in mm.
+    const turn = (profile, sides = 12) => weldSmooth(new THREE.LatheGeometry(
+      profile.map(([r, h]) => new THREE.Vector2(r / 1000, h / 1000)), sides));
+    const graphite = (geometry) => add2("robotDark", geometry);
+    // A recessed face surround meets the shell behind the glass, including at the outer corners.
+    const lensFrame = (g) => g.scale(1, 1, 0.46).rotateX(Math.PI / 2 + visor.rotation.x)
+      .translate(0, visor.position.y, visor.position.z);
+    graphite(lensFrame(turn([[132, -85], [146, -14], [143, 1], [135, 6], [126, 4]], 32)));
+    glow(lensFrame(turn([[139, 3], [137, 6], [134, 6]], 32)), 0xffcf87);
     // Ear modules like a headset: a dark disc on each side of the head with a lit ring, and a short antenna with an amber tip.
     for (const sx of [-1, 1]) {
       const disc = new THREE.CylinderGeometry(0.03, 0.03, 0.022, 14); disc.rotateZ(Math.PI / 2); disc.translate(sx * (eggRadius(0.42) + 0.006), 0.42, -0.006); add2("robotDark", disc);
@@ -1683,27 +1692,87 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.06, 8).translate(0.02, 0.62, -0.01));
     glow(new THREE.SphereGeometry(0.0095, 10, 6).translate(0.02, 0.655, -0.01), AMBER);
-    // A status strip on the chest: a lit bar and three dots.
-    { const bar = new THREE.CapsuleGeometry(0.0035, 0.046, 3, 8); bar.rotateZ(Math.PI / 2); bar.translate(0, 0.255, eggRadius(0.255) + 0.0015); glow(bar, CYAN);
-      for (const dx of [-0.026, 0, 0.026]) glow(new THREE.CircleGeometry(0.0045, 12).translate(dx, 0.232, eggRadius(0.232) + 0.0015), dx === 0.026 ? AMBER : 0xe8fbff); }
-    const band = add2("terracotta", new THREE.CylinderGeometry(eggRadius(0.19) + 0.004, eggRadius(0.13) + 0.004, 0.06, 40, 1, true)); band.position.y = 0.16; band.material.side = THREE.DoubleSide;
-    const scarf = add2("scarf", new THREE.TorusGeometry(eggRadius(0.325) + 0.004, 0.026, 10, 36)); scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.325; scarf.scale.set(1, 1, 0.8);
-    const knot = add2("scarf", new THREE.SphereGeometry(0.03, 12, 8)); knot.position.set(-0.075, 0.315, eggRadius(0.315) + 0.014);
-    for (const [dx, tilt] of [[-0.05, 0.12], [-0.095, -0.1]]) { const tail = add2("scarf", new THREE.BoxGeometry(0.04, 0.1, 0.012)); tail.position.set(dx - 0.025, 0.245, eggRadius(0.25) + 0.016); tail.rotation.z = tilt; }
-    // A limb with real joints: a shoulder ball, an upper arm, an elbow ball, a forearm, a wrist ring and a hand with two fingers.
-    const limb = (a, b) => {
-      const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), side = Math.sign(a[0]) || 1;
-      const elbow = from.clone().lerp(to, 0.5).add(new THREE.Vector3(side * 0.035, -0.03, 0.0)), R = 0.028;
-      const seg = (p, q, r) => { const d = q.clone().sub(p), g = new THREE.CapsuleGeometry(r, Math.max(0.005, d.length() - 2 * r), 3, 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); const m = p.clone().add(q).multiplyScalar(0.5); g.translate(m.x, m.y, m.z); return g; };
-      add2("robotBody", seg(from, elbow, R)); add2("robotBody", seg(elbow, to, R * 0.92));
-      add2("robotDark", new THREE.SphereGeometry(R * 1.28, 10, 7).translate(from.x, from.y, from.z)); add2("robotDark", new THREE.SphereGeometry(R * 1.12, 10, 7).translate(elbow.x, elbow.y, elbow.z));
-      const dir = to.clone().sub(elbow).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      const wrist = new THREE.TorusGeometry(R * 0.95, 0.006, 5, 12).rotateX(Math.PI / 2).applyQuaternion(q).translate(to.x - dir.x * 0.012, to.y - dir.y * 0.012, to.z - dir.z * 0.012); add2("robotDark", wrist);
-      add2("robotBody", new THREE.SphereGeometry(R * 1.05, 10, 7).translate(to.x + dir.x * 0.01, to.y + dir.y * 0.01, to.z + dir.z * 0.01));
-      for (const f of [-1, 1]) { const finger = seg(to.clone().add(dir.clone().multiplyScalar(0.015)), to.clone().add(dir.clone().multiplyScalar(0.05)).add(new THREE.Vector3(f * 0.014, 0, 0)), 0.0075); add2("robotDark", finger); }
-      return null;
+    // Wrap the collar, piping and waist trim around the same shell as the face.
+    const trim = (profile) => weldSmooth(new THREE.LatheGeometry(profile.map(([h, offset]) =>
+      new THREE.Vector2(eggRadius(h / 1000) + offset / 1000, h / 1000)), 32));
+    add2("terracotta", trim([[142, -3], [144, 3], [148, 5], [178, 5], [182, 3], [183, -3]]));
+    graphite(trim([[181, 0], [182, 3], [186, 3], [187, -3]]));
+    add2("scarf", trim([[295, -4], [296, 6], [301, 12], [315, 14], [332, 11], [338, 6], [339, -4]]));
+    glow(trim([[302, 12.6], [304, 13.3]]), 0xffcf87);
+    // Two overlapped silk points sweep down the left side. Map the whole fold to the egg.
+    for (const layer of [0, 1]) {
+      const drape = (u, t, offset = 0) => {
+        const angle = -0.53 + t * (layer ? -0.25 : 0.09) + u * (0.077 + t * 0.024);
+        const y = 0.314 - t * (layer ? 0.081 : 0.105) - u * t * 0.012;
+        const r = eggRadius(y) + 0.005 + layer * 0.009 + (1 - u * u) * 0.005 + t ** 3 * 0.007 + offset;
+        return new THREE.Vector3(r * Math.sin(angle), y, r * Math.cos(angle));
+      };
+      const fold = new THREE.PlaneGeometry(1, 1, 4, 5), pos = fold.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const p = drape(pos.getX(i) * 2, 0.5 - pos.getY(i));
+        pos.setXYZ(i, p.x, p.y, p.z);
+      }
+      const hem = new THREE.PlaneGeometry(1, 1, 4, 1), edge = hem.attributes.position;
+      for (let i = 0; i < edge.count; i++) {
+        const p = drape(edge.getX(i) * 2, 0.91 - edge.getY(i) * 0.026, 0.0006);
+        edge.setXYZ(i, p.x, p.y, p.z);
+      }
+      glow(hem, 0xffcf87);
+      fold.computeVertexNormals();
+      add2("scarf", fold);
+    }
+    // A brass coffee-bean clasp and a dark inset for the three status lights.
+    const clasp = (g) => g.rotateX(Math.PI / 2).translate(0, 0.312, eggRadius(0.312) + 0.015).rotateY(-0.53);
+    graphite(clasp(turn([[24, -11], [26, 0], [24, 6], [0, 6]], 20)));
+    glow(clasp(turn([[26, 1], [25, 6], [22, 7], [22, 5]], 20)), 0xffc573);
+    for (const side of [-1, 1]) {
+      glow(clasp(new THREE.SphereGeometry(1, 8, 5).scale(0.0045, 0.003, 0.015)
+        .translate(side * 0.0058, 0.006, 0).rotateY(-0.51)), 0xffcf87);
+    }
+    const statusZ = eggRadius(0.246) + 0.002;
+    graphite(new THREE.CapsuleGeometry(0.011, 0.048, 2, 10).rotateZ(Math.PI / 2).translate(0, 0.246, statusZ));
+    for (const dx of [-0.017, 0, 0.017]) glow(new THREE.CircleGeometry(0.004, 10)
+      .translate(dx, 0.246, statusZ + 0.0112), dx > 0 ? AMBER : CYAN);
+    // Aim a pair of soft gripper pads at the work, independently of the elbow angle.
+    const limb = (target, approach, spread, resting = false) => {
+      const side = resting ? -1 : 1;
+      const shoulder = new THREE.Vector3(side * 0.201, 0.282, 0.047);
+      const elbow = resting ? new THREE.Vector3(-0.255, 0.208, 0.066)
+        : new THREE.Vector3(0.241, 0.188, 0.173);
+      const palm = target.clone().addScaledVector(approach, -0.048);
+      const along = (p, dir, g) => g.applyQuaternion(new THREE.Quaternion()
+        .setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)).translate(p.x, p.y, p.z);
+      // Dark pivots with inset ivory hubcaps and cyan bearings.
+      for (const p of [shoulder, elbow]) {
+        const axis = new THREE.Vector3(side * 0.85, 0, 0.527).normalize();
+        graphite(along(p, axis, turn([[0, -34], [29, -22], [36, -8], [36, 12], [29, 24], [0, 24]])));
+        add2("robotBody", along(p, axis, turn([[21, 22], [22, 26], [17, 29], [0, 29]])));
+        glow(along(p, axis, turn([[28, 23], [26, 26], [24, 26], [24, 23]])), CYAN);
+      }
+      for (const [start, end] of [[shoulder, elbow], [elbow, palm]]) {
+        const dir = end.clone().sub(start), length = dir.length() * 1000;
+        dir.normalize();
+        add2("robotBody", along(start, dir, turn([[20, 16], [29, 25], [30, 32], [23, length - 20], [19, length - 12]])));
+        graphite(along(start, dir, turn([[22, length - 23], [24, length - 20], [22, length - 9], [18, length]])));
+        glow(along(start, dir, turn([[24, length - 19], [24, length - 16]])), CYAN);
+        if (length > 120) {
+          const radius = 30 - 7 * (39 - 32) / (length - 20 - 32);
+          graphite(along(start, dir, turn([[radius - 1, 37], [radius + 0.5, 38], [radius + 0.5, 41], [radius - 1, 42]])));
+        }
+      }
+      add2("robotBody", along(palm, approach, turn([[0, -21], [22, -14], [29, 0], [27, 12], [21, 17], [0, 17]])));
+      const outward = new THREE.Vector3().crossVectors(approach, spread);
+      for (const f of [-1, 1]) {
+        const point = (d, w) => palm.clone().addScaledVector(approach, d).addScaledVector(spread, f * w);
+        const root = point(0.016, 0.015);
+        graphite(along(root, outward, turn([[0, -10], [10, -9], [10, 9], [0, 10]], 8)));
+        const jaw = new THREE.CatmullRomCurve3([root, point(0.033, 0.024), point(0.049, 0.018), point(0.053, 0.012)]);
+        add2("robotBody", new THREE.TubeGeometry(jaw, 6, 0.007, 7, false));
+        graphite(along(point(0.05, 0.0106), approach, turn([[0, -9], [7.7, -6], [8, 6], [6, 11], [0, 11]], 8)));
+      }
     };
-    return { local, add2, limb };
+    limb(new THREE.Vector3(-0.245, 0.153, 0.166), new THREE.Vector3(0, -0.6, 0.8), new THREE.Vector3(1, 0, 0), true);
+    return { local, limb };
   };
   // Merge a robot's parts by material (the robot still moves as one group), so each robot costs a handful of draw calls.
   const consolidateRobot = (local) => {
@@ -1741,9 +1810,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   {
     pedestal(RG.x, RG.z);
     greeter.local.position.set(RG.x, EGG_BASE, RG.z); greeter.local.scale.setScalar(ROBOT_SCALE); robot.updateMatrixWorld(true);
-    const hand = greeter.local.worldToLocal(new THREE.Vector3(GREETER_CUP.x - 0.055, c.height + 0.03, GREETER_CUP.z));
-    greeter.limb([0.19, 0.34, 0.05], [hand.x, hand.y, hand.z]); // the right arm reaches out over the counter to the cup
-    greeter.limb([-0.19, 0.34, 0.03], [-0.235, 0.2, 0.08]); // the left arm rests at its side
+    // The greeter withdraws above the saucer. Leave room for the full record-player nod.
+    const hand = greeter.local.worldToLocal(GREETER_CUP.clone().add(new THREE.Vector3(-0.094, 0.086, 0.005)));
+    greeter.limb(hand, new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
     consolidateRobot(greeter.local);
     scene.add(robot);
     ceramicCup({ x: GREETER_CUP.x, y: c.height, z: GREETER_CUP.z, scale: 1.18, coffee: true, latte: true });
@@ -1756,14 +1825,18 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     pedestal(RB.x, RB.z);
     const barista = baristaPose = buildRobot(baristaRobot);
     barista.local.position.set(RB.x, EGG_BASE, RB.z); barista.local.rotation.y = yaw; barista.local.scale.setScalar(ROBOT_SCALE); baristaRobot.updateMatrixWorld(true);
-    const hand = barista.local.worldToLocal(PITCHER.clone());
-    barista.limb([0.19, 0.36, 0.05], [hand.x, hand.y, hand.z]); // the right arm reaches the pitcher under the wand
-    barista.limb([-0.19, 0.34, 0.02], [-0.23, 0.2, 0.06]);
+    // Pinch the outer arc of the steel handle, clear of the pitcher and steam wand.
+    const handleRadius = 0.027;
+    const handleCenter = PITCHER.clone().add(new THREE.Vector3(0, -0.005, 0.031));
+    const hand = barista.local.worldToLocal(handleCenter.clone().add(new THREE.Vector3(0, 0, handleRadius)));
+    const localAxis = (x, z) => new THREE.Vector3(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
+    barista.limb(hand, localAxis(0, -1), localAxis(1, 0));
     consolidateRobot(barista.local);
     scene.add(baristaRobot);
     // The milk pitcher in the hand (steel, with a handle) and a white milk surface at its mouth.
     part("steel", new THREE.LatheGeometry([[0.0005, 0], [0.028, 0], [0.037, 0.08], [0.033, 0.09], [0.0005, 0.09]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(PITCHER.x, PITCHER.y - 0.05, PITCHER.z), { tile: 1 });
-    part("steel", new THREE.TorusGeometry(0.022, 0.005, 6, 12, Math.PI).rotateZ(-Math.PI / 2).translate(PITCHER.x + 0.036, PITCHER.y - 0.005, PITCHER.z), { tile: 1 });
+    part("steel", new THREE.TorusGeometry(handleRadius, 0.005, 6, 12, Math.PI + 0.5).rotateZ(-Math.PI / 2 - 0.25)
+      .rotateY(-Math.PI / 2).translate(handleCenter.x, handleCenter.y, handleCenter.z), { tile: 1 });
     part("lid", new THREE.CylinderGeometry(0.03, 0.03, 0.003, 20).translate(PITCHER.x, PITCHER.y + 0.036, PITCHER.z), { tile: 1 });
   }
 
