@@ -1235,9 +1235,9 @@ function buildSideKitchen(b, m, scene) {
     addGeometryToBucket(b, "side-kitchen", m.steel, peg, [wallX - 0.037, hookY - 0.005, hookZ + dz]);
   }
   const mittGeometries = [];
-  const addMittGeometry = (source, color, position, rotation = [0, -Math.PI / 2, 0], scale = [1, 1, 1]) => {
-    const geometry = source.index ? source.toNonIndexed() : source;
-    if (geometry !== source) source.dispose();
+  const addMittGeometry = (geometry, color, position, rotation = [0, -Math.PI / 2, 0], scale = [1, 1, 1]) => {
+    // Keep shared vertices on the loops and seams. Extrusions need an index for merging.
+    if (!geometry.index) geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i));
     geometry.deleteAttribute("uv");
     const rgb = new THREE.Color(color);
     const colors = new Float32Array(geometry.attributes.position.count * 3);
@@ -1334,13 +1334,36 @@ function buildTable(b, m) {
 
 // One continuous upholstered seat/back surface, with short solid-oak legs.
 // All surfaces and UVs are authored here; no generated model or texture is loaded.
+function diningLinenMap() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f5f1e9";
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 128; i += 4) {
+    ctx.fillStyle = "rgba(105,73,45,0.13)";
+    ctx.fillRect(i, 0, 1, 128);
+    ctx.fillRect(0, i, 128, 1);
+    ctx.fillStyle = "rgba(255,254,247,0.68)";
+    for (let j = (i % 8); j < 128; j += 8) ctx.fillRect(i + 1, j, 2, 4);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(2, 2);
+  return map;
+}
+
 function makeDiningShellGeometry() {
   const stations = [
     [0.45, 0.22, 0.12, 0.026], [0.45, 0.19, 0.205, 0.060],
     [0.45, 0.10, 0.225, 0.075], [0.45, -0.08, 0.225, 0.075],
     [0.50, -0.19, 0.225, 0.040], [0.60, -0.22, 0.225, 0.040],
-    [0.70, -0.24, 0.22, 0.040], [0.79, -0.255, 0.19, 0.040],
-    [0.835, -0.265, 0.105, 0.022],
+    [0.69, -0.237, 0.224, 0.043], [0.735, -0.244, 0.220, 0.044],
+    [0.77, -0.251, 0.210, 0.043], [0.80, -0.257, 0.192, 0.041],
+    [0.825, -0.262, 0.166, 0.037], [0.845, -0.266, 0.130, 0.031],
+    [0.858, -0.269, 0.086, 0.023], [0.865, -0.270, 0.043, 0.014],
+    [0.867, -0.271, 0.012, 0.006],
   ];
   const around = 12, positions = [], uvs = [], indices = [];
   for (let s = 0; s < stations.length; s++) {
@@ -1350,9 +1373,9 @@ function makeDiningShellGeometry() {
       const x = Math.cos(theta) * halfWidth;
       const front = Math.sin(theta);
       const cushion = s < 4 ? 0.017 * (1 - Math.pow(x / halfWidth, 2)) : 0;
-      const backBulge = s >= 4 ? 0.022 * (1 - Math.pow(x / halfWidth, 2)) * Math.sin(Math.PI * (s - 4) / 4) : 0;
+      const backBulge = s >= 4 ? 0.022 * (1 - Math.pow(x / halfWidth, 2)) * Math.sin(Math.PI * (s - 4) / (stations.length - 5)) : 0;
       positions.push(x, y + (s < 4 ? front * thickness + cushion : 0), z + (s < 4 ? 0 : front * thickness + backBulge));
-      uvs.push(a / around, s / (stations.length - 1));
+      uvs.push(x * 5, (s < 4 ? 0.22 - z : y - 0.09) * 5);
     }
   }
   for (let s = 0; s < stations.length - 1; s++) for (let a = 0; a < around; a++) {
@@ -1370,7 +1393,16 @@ function makeDiningShellGeometry() {
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals();
-  return geometry;
+
+  // Follow the actual side vertices around the crown, sharing the fabric draw.
+  const edge = stations.slice(4).map(([y, z, x]) => new THREE.Vector3(x, y, z));
+  const path = [...edge, ...edge.slice().reverse().map(({ x, y, z }) => new THREE.Vector3(-x, y, z))];
+  const welt = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 56, 0.003, 5);
+  for (const part of [geometry, welt]) {
+    const colors = new Float32Array(part.attributes.position.count * 3).fill(part === welt ? 0.68 : 1);
+    part.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  }
+  return mergeGeometries([geometry, welt], false);
 }
 
 const DINING_CHAIR_PLACEMENTS = Object.freeze([
@@ -2865,9 +2897,8 @@ function buildProceduralDiningChairs(scene, m) {
   const legs = mergeGeometries(legParts, false);
   legParts.forEach((part) => part.dispose());
   const upholstery = m.loungeFabric.clone(); upholstery.name = "warm-oat-linen";
-  upholstery.map = upholstery.map.clone();
-  upholstery.map.repeat.set(2, 2);
-  upholstery.map.needsUpdate = true;
+  upholstery.map = diningLinenMap();
+  upholstery.vertexColors = true;
   const chairWood = m.oak.clone();
   chairWood.name = "soft-oak-chair-frame";
   chairWood.color.set(0xa58a68);
@@ -6268,16 +6299,36 @@ function buildRedPot(scene, m) {
 // stem and canopy, an original piece rather than a copy. It replaces the opal globe. The paper material keeps the name "warm-opal-glass", so every mood's
 // globe glow still drives it. Two meshes: the paper tiers (one lathe each, merged) and the black hardware. The lowest tier hangs at y 1.80, above the 1.64 m eye.
 const PENDANT_TIERS = Object.freeze({ x: 0, z: 0.15, canopyY: 2.46, rimYs: [2.08, 1.97, 1.86], radii: [0.185, 0.23, 0.27], peak: 0.035, depth: 0.06 });
-function makeFibrePaperTexture() {
+function makeFibrePaperTexture(daylight = false) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#f4e8d0"; ctx.fillRect(0, 0, 256, 256);
+  // The lathe runs from one pole to the other. Both faces meet at v = .5.
+  // Share the light falloff, folded edge and warm reed binding across all three tiers.
+  const paper = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  for (const [at, colour] of [
+    [0, "#fff9df"], [.16, "#fff5da"], [.32, "#f7daa4"], [.445, daylight ? "#e4c493" : "#deb079"],
+    [.47, daylight ? "#cda66e" : "#c28b50"], [.478, "#ffe3aa"], [.485, daylight ? "#eaca98" : "#e8b577"], [.49, daylight ? "#a48055" : "#85532e"],
+  ]) {
+    paper.addColorStop(at, colour);
+    paper.addColorStop(1 - at, colour);
+  }
+  ctx.fillStyle = paper; ctx.fillRect(0, 0, 256, 256);
+  // Eight ribs per repeat, tapering into the luminous core at both poles.
+  const ribs = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  ribs.addColorStop(0, "rgba(99,57,26,0)");
+  ribs.addColorStop(.5, "rgba(99,57,26,.34)");
+  ribs.addColorStop(1, "rgba(99,57,26,0)");
+  ctx.fillStyle = ribs;
+  for (let x = 16; x < canvas.width; x += 32) {
+    ctx.fillRect(x - 2, 0, 4, canvas.height);
+    ctx.fillRect(x - .5, 0, 1, canvas.height);
+  }
   let seed = 11;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 170; i++) {
     let x = random() * 256, y = random() * 256, angle = random() * Math.PI * 2;
-    ctx.strokeStyle = `rgba(190, 142, 80, ${0.14 + random() * 0.22})`; ctx.lineWidth = 0.6 + random() * 0.9;
+    ctx.strokeStyle = `rgba(190, 142, 80, ${0.09 + random() * 0.16})`; ctx.lineWidth = 0.6 + random() * 0.9;
     ctx.beginPath(); ctx.moveTo(x, y);
     for (let k = 0; k < 5; k++) { angle += (random() - 0.5) * 1.1; x += Math.cos(angle) * (8 + random() * 14); y += Math.sin(angle) * (8 + random() * 14); ctx.lineTo(x, y); }
     ctx.stroke();
@@ -6305,6 +6356,7 @@ function buildPendant(scene, m) {
   const paperGeometry = mergeGeometries(radii.map((R, i) => lens(R, rimYs[i])), false);
   const texture = makeFibrePaperTexture();
   const paperMaterial = new THREE.MeshStandardMaterial({ name: "warm-opal-glass", color: 0xf2e6cd, roughness: 0.92, side: THREE.DoubleSide, map: texture, emissive: 0xffd9a0, emissiveMap: texture, emissiveIntensity: m.opal.emissiveIntensity });
+  paperMaterial.userData.paper = { warm: texture, day: makeFibrePaperTexture(true) };
   const paper = new THREE.Mesh(paperGeometry, paperMaterial);
   paper.name = "pendant-paper-tiers"; paper.userData.category = "lighting"; paper.userData.furnitureAsset = "pendant";
   paper.castShadow = false; paper.receiveShadow = false;
@@ -8680,7 +8732,11 @@ export async function start({ stage, onReady = () => {} }) {
     scene.traverse((object) => {
       if (!object.isMesh) return;
       for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
-        if (material?.name === "warm-opal-glass") material.emissiveIntensity = look.globe;
+        if (material?.name === "warm-opal-glass") {
+          material.emissiveIntensity = look.globe;
+          const maps = material.userData.paper;
+          if (maps) material.map = material.emissiveMap = name === "daylight" ? maps.day : maps.warm;
+        }
       }
     });
     applySurfaceFinish();
