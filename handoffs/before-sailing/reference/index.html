@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>離港之前 · Before Sailing | Paul’s Tradecraft</title>
+<link rel="stylesheet" href="./game.css">
+<script defer src="./economics.js"></script>
+<script defer src="./afterword.js"></script>
+<script defer src="./game.js"></script>
+</head>
+<body>
+<main>
+<div id="pt-before-sailing" lang="zh-Hant">
+  <div class="pt-board">
+    <header class="pt-sea">
+      <canvas aria-hidden="true"></canvas>
+      <div class="pt-cover">
+        <div class="pt-brand">PAUL’S TRADECRAFT</div>
+        <div class="pt-title" role="heading" aria-level="1">離港之前</div>
+        <div class="pt-port"><time>17:40</time> 基隆 <span>⟶</span> 新加坡</div>
+      </div>
+    </header>
+    <div class="pt-room">
+      <div id="pt-scene" aria-live="polite" aria-atomic="true"></div>
+      <div class="pt-ledger" id="pt-ledger" aria-live="polite" aria-atomic="true"></div>
+      <div id="pt-turn"></div>
+      <footer class="pt-foot">
+        <div class="pt-links">
+          <button type="button" class="pt-flat cursor-interaction" data-do="undo" hidden>上一步</button>
+          <button type="button" class="pt-flat cursor-interaction" data-do="book" aria-controls="pt-book" aria-expanded="false">看收支明細</button>
+        </div>
+        <span>示範／成效未驗證 · USD</span>
+      </footer>
+      <div id="pt-book" hidden></div>
+    </div>
+  </div>
+</div>
+<noscript>請啟用 JavaScript 以進行談判。</noscript>
+</main>
+</body>
+</html>
