@@ -19,6 +19,15 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#zoom")).toBeVisible();
       await expect.poll(() => page.locator("#zoom-image").evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
 
+      // Keyboard users can pan the focused stage without tabbing behind the zoom layer.
+      await expect(page.locator("#zoom-close")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#zoom-stage")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(page.locator(".zoom-bar button:enabled").first()).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(page.locator("#zoom-stage")).toBeFocused();
+
       // fits the screen first, nothing to pan yet
       const fit = await width(page);
       expect(fit).toBeLessThanOrEqual(viewport.w);
