@@ -31,7 +31,7 @@ for (const lang of ["zh", "en"]) {
       if (evidence) await page.locator("#viewer").screenshot({ path: resolve(evidence, `after-${lang}-${width}.png`) });
       await page.keyboard.press("Escape");
       await open("room01-alishan-tea-mist");
-      await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?print=alishan-tea-mist&lang=${lang}`);
+      await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?lang=${lang}&print=alishan-tea-mist`);
       await loaded(page);
       await page.keyboard.press("Escape");
       await open("imagined-harbor"); // a painting that has no room: its room link goes away
@@ -162,6 +162,14 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("article.painting")).toHaveCount(PIECES.length);
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
+      const [leftArt, rightArt] = await page.locator("#harbours .art-button").evaluateAll(buttons =>
+        buttons.map(button => button.getBoundingClientRect().toJSON()));
+      if (width === 390) {
+        expect(leftArt.bottom).toBeLessThanOrEqual(844);
+        expect(rightArt.top).toBeGreaterThan(leftArt.bottom);
+      } else {
+        expect(rightArt.top).toBeCloseTo(leftArt.top, 0);
+      }
       await expect(page.locator("#pair-note")).toHaveText(COLLECTION[lang].pairNote);
       await expect(page.locator("#doors-title")).toHaveText(COLLECTION[lang].doorsTitle);
       await expect(page.locator("#doors-note")).toHaveText(COLLECTION[lang].doorsNote);
@@ -192,7 +200,10 @@ for (const width of [390, 768, 1440]) {
       expect(Math.abs(doorBoxes[1].top - doorBoxes[0].top)).toBeLessThan(2);
       await noOverflow(page);
       const before = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name));
-      expect(before.filter((r) => /gallery\/assets\/.*\.webp/.test(r)).every((r) => r.endsWith("-thumb.webp"))).toBe(true);
+      // Match paths so a versioned thumbnail (e.g. -thumb.webp?v=2) counts as a thumbnail.
+      const artwork = before.map(resource => new URL(resource).pathname).filter(path => path.startsWith("/gallery/assets/") && path.endsWith(".webp"));
+      expect(artwork.length).toBeGreaterThanOrEqual(2);
+      for (const path of artwork) expect(path).toMatch(/-thumb\.webp$/);
       for (const image of await page.locator(".art-button img").all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);

@@ -23,6 +23,15 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
+const byline = document.createElement("span");
+byline.className = "eyebrow";
+byline.textContent = copy.title.replace("Music Lounge", "");
+const wordmark = document.createElement("span");
+wordmark.className = "masthead";
+const lounge = document.createElement("i");
+lounge.textContent = "Lounge";
+wordmark.append("Music ", lounge);
+$("title").replaceChildren(byline, wordmark);
 $("home").href = `/?lang=${lang}`;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("gallery-link").href = `/gallery/?lang=${lang}`;
@@ -378,26 +387,20 @@ function makeTrackCard(track) {
   const cover = document.createElement("div");
   cover.className = "track-cover";
   cover.setAttribute("aria-hidden", "true");
-  const sleeve = document.createElement("span");
-  sleeve.className = "sleeve";
-  const disc = document.createElement("div");
-  disc.className = "disc";
+  const featured = GROUPS.find(group => group.id === "featured").ids.includes(track.id);
+  if (featured) {
+    const disc = document.createElement("span");
+    disc.className = "disc";
+    cover.append(disc);
+  }
   const image = document.createElement("img");
   image.src = track.cover;
   image.alt = "";
   image.width = 240;
   image.height = 240;
-  image.loading = "lazy";
+  image.loading = featured ? "eager" : "lazy";
   image.decoding = "async";
-  const grooves = document.createElement("span");
-  grooves.className = "grooves";
-  const hub = document.createElement("span");
-  hub.className = "hub";
-  disc.append(image, grooves, hub);
-  const eq = document.createElement("span");
-  eq.className = "eq";
-  for (let bar = 0; bar < 5; bar += 1) eq.append(document.createElement("i"));
-  cover.append(sleeve, disc, eq);
+  cover.append(image);
 
   const top = document.createElement("div");
   top.className = "track-top";
@@ -408,6 +411,7 @@ function makeTrackCard(track) {
   const mood = document.createElement("p");
   mood.className = "track-mood";
   mood.textContent = track.mood[lang];
+  if (featured) heading.append($("featured-title"));
   heading.append(title, mood);
   const button = document.createElement("button");
   button.className = "play-button";
@@ -465,7 +469,9 @@ function makeTrackCard(track) {
   const made = document.createElement("p");
   made.className = "track-made";
   made.textContent = track.made[lang];
-  notes.append(summary, made);
+  notes.append(summary);
+  if (featured) notes.append($("featured-note"));
+  notes.append(made);
 
   const status = document.createElement("p");
   status.className = "track-status";
