@@ -4064,7 +4064,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }).catch((error) => console.warn("the cat did not load", error)));
 
     // The quiet companion stands outside the rug, at the Lounge's open edge, clear of the entry path.
-    const loungeRobotSpot = { x: 1.15, y: 0.012, z: 1.68, yaw: -1.35 };
+    const loungeRobotSpot = { x: 1.15, y: 0.012, z: 0.72, yaw: -1.35 };
     addContactShadow(loungeRobotSpot.x, loungeRobotSpot.z, 0.33, 0.28, loungeRobotSpot.y + 0.001);
     afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
       .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
