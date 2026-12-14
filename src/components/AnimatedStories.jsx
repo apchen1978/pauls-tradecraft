@@ -31,17 +31,9 @@ const STORIES = [
   },
 ];
 
-// One playable piece sits with the stories: it is a negotiation you play, not a 35-second film.
-const PLAYABLE = {
-  id: "before-sailing",
-  poster: "/prototype/before-sailing/harbor-800.webp",
-  zh: { tag: "05 · 可以玩的一支", title: "離港之前：六點前，你先打給誰？", body: "不是看，是你來談。只夠打兩通電話，再回一張採購單，看付款起算日怎麼改變你要墊的錢。", badge: "可玩", cta: "開始談判" },
-  en: { tag: "05 · The one you play", title: "Before Sailing: who do you call first?", body: "Not a film: you negotiate. Two calls, one purchase order, and a clause that changes how much cash you tie up.", badge: "PLAY", cta: "Start negotiating" },
-};
-
 const COPY = {
-  zh: { eyebrow: "動畫故事 · ANIMATED STORIES", headline: "四個 35 秒，再加一場可以玩的談判。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
-  en: { eyebrow: "ANIMATED STORIES", headline: "Four 35-second stories, plus one negotiation you can play.", intro: "No reading required: just watch. Each one can be paused or skipped by scene, and the music is off by default.", play: "Play · 35 s", note: "Example data; outcomes not verified." },
+  zh: { eyebrow: "動畫故事 · ANIMATED STORIES", headline: "四個 35 秒，看人與 AI 怎麼一起把事做好。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
+  en: { eyebrow: "ANIMATED STORIES", headline: "Four 35-second stories of how people and AI get work done.", intro: "No reading required: just watch. Each one can be paused or skipped by scene, and the music is off by default.", play: "Play · 35 s", note: "Example data; outcomes not verified." },
 };
 
 export default function AnimatedStories() {
@@ -85,31 +77,6 @@ export default function AnimatedStories() {
               </li>
             );
           })}
-          {(() => {
-            const p = PLAYABLE[lang] ?? PLAYABLE.zh;
-            const href = `/prototype/${PLAYABLE.id}/?lang=${lang}`;
-            return (
-              <li className="flex md:col-span-2 xl:col-span-4">
-                <article data-playable className="story-card glass-card hairline-gradient group relative w-full overflow-hidden rounded-card max-md:grid max-md:grid-cols-[31%_1fr] max-md:gap-x-3 max-md:gap-y-1 max-md:p-3 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                  <a href={href} aria-label={`${p.title} — ${p.cta}`} className="story-card__poster relative block overflow-hidden max-md:row-span-2 max-md:aspect-auto! max-md:min-h-20 max-md:rounded-lg md:aspect-auto! md:min-h-48 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan">
-                    <img src={PLAYABLE.poster} width="800" height="400" alt="" loading="lazy" decoding="async" className="story-card__img absolute inset-0 block h-full w-full object-cover" />
-                    <span aria-hidden="true" className="story-card__sheen" />
-                    <span aria-hidden="true" className="story-card__play"><span className="story-card__ring" /><Play size={20} weight="fill" /></span>
-                    <span className="story-card__time max-md:hidden">{p.badge}</span>
-                  </a>
-                  <div className="flex flex-col justify-center p-4 max-md:contents md:p-6">
-                    <p className="font-mono text-xs font-semibold text-amber max-md:self-end">{p.tag}</p>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-bone max-md:mt-0 max-md:text-base md:text-2xl">{p.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ondark max-md:col-span-2 max-md:mt-1 max-md:leading-snug md:max-w-[52ch]">{p.body}</p>
-                    <a href={href} className="tap-target mt-4 inline-flex max-md:hidden items-center gap-1.5 self-start text-sm font-semibold text-gold transition-colors hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan">
-                      <span>{p.cta}</span>
-                      <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </a>
-                  </div>
-                </article>
-              </li>
-            );
-          })()}
         </ul>
         <p className="mt-5 text-xs text-ondark-meta">{c.note}</p>
       </div>
