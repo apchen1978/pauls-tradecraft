@@ -2580,7 +2580,7 @@ let lanternMat = null;
     const pos = m.geometry.attributes.position;
     for (let i = 0; i < c.count; i++) {
       rv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const t = (rv.y - rb0.min.y) / (rb0.max.y - rb0.min.y);
-      const col = t > .12 && t < .27 ? sage : cream; c.setXYZ(i, col.r, col.g, col.b);
+      const col = cream; c.setXYZ(i, col.r, col.g, col.b); // the sage belt is a real band now (below), not a faded vertex colour
     }
     c.needsUpdate = true;
   });
@@ -2617,6 +2617,67 @@ let lanternMat = null;
     const ex = sx * fw * .2; eye.position.set(ex, fh * .05, -bend * ex * ex + .002); screen.add(eye);
   }
   scene.add(screen); robotObj.attach(screen);
+  // ---------- the little robot, finer (Paul 2026-12-14: "can the little robot be made more refined?") ----------
+  // Same cute silhouette; the drawn-on look is replaced by real parts: a crisp sage belt band (the vertex-colour belt faded out in ragged, stained edges), a graphite visor bezel with a thin lit edge
+  // (the flat black screen used to stand out of the head like a plank when seen from the side), two ear modules and an antenna with a lit tip, and a glossy clear coat. (A seam round the chest was tried and dropped: the arms hang
+  // at that height, so a ring round the slice crossed them like a wire.)
+  // Everything hangs on robotObj, so the door robot (a clone) gets it too; the lit parts share eyeMat, so they dim when the robot sleeps.
+  {
+    const verts = [], tv = new THREE.Vector3();
+    robotObj.traverse((m) => { if (!m.isMesh || m === screen || m.parent === screen) return; const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) verts.push(tv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone()); });
+    const band = (y, half) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, n = 0; for (const v of verts) if (Math.abs(v.y - y) < half) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); n++; } return { x0, x1, z0, z1, n }; };
+    // the body's outline at one height: a radius for each of 48 directions round its centre, found from the vertices in a thin slice (smoothed twice), so a ring can follow the real, slightly lumpy shape
+    const outline = (y, half = .012) => {
+      const slice = verts.filter((v) => Math.abs(v.y - y) < half), N = 48;
+      let cx = 0, cz = 0; for (const v of slice) { cx += v.x; cz += v.z; } cx /= slice.length; cz /= slice.length;
+      let r = new Array(N).fill(0);
+      for (const v of slice) { const dx = v.x - cx, dz = v.z - cz, k = Math.round((Math.atan2(dz, dx) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) * N) % N; r[k] = Math.max(r[k], Math.hypot(dx, dz)); }
+      for (let k = 0; k < N; k++) if (!r[k]) r[k] = (r[(k + N - 1) % N] + r[(k + 1) % N]) / 2 || .1;
+      for (let pass = 0; pass < 2; pass++) r = r.map((_, k) => (r[(k + N - 1) % N] + 2 * r[k] + r[(k + 1) % N]) / 4);
+      return { cx, cz, r, N };
+    };
+    const ringPoint = (o, k, grow, y) => { const a = (k % o.N) / o.N * Math.PI * 2; return new THREE.Vector3(o.cx + Math.cos(a) * (o.r[k % o.N] + grow), y, o.cz + Math.sin(a) * (o.r[k % o.N] + grow)); };
+    const detail = [], tint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); detail.push(g.index ? g.toNonIndexed() : g); };
+    const graphite = "#34373c", capCream = "#d6cfc2";
+    // 1) the belt: a band of sage cloth round the lower body, a few mm proud of it, with soft top and bottom edges (five rows: lip, wall, wall, wall, lip)
+    {
+      const y0 = rbb.min.y + rH * .125, y1 = rbb.min.y + rH * .265, rows = [[y0, -.004], [y0 + .006, .0035], [(y0 + y1) / 2, .0045], [y1 - .006, .0035], [y1, -.004]];
+      const profiles = rows.map(([y]) => outline(y)), N = profiles[0].N, pos = [], idx = [];
+      rows.forEach(([y, grow], ri) => { for (let k = 0; k <= N; k++) { const q = ringPoint(profiles[ri], k, grow, y); pos.push(q.x, q.y, q.z); } });
+      for (let ri = 0; ri < rows.length - 1; ri++) for (let k = 0; k < N; k++) { const a = ri * (N + 1) + k, bb = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, bb, bb, c, d); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+      const beltMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: sage, roughness: .78, side: THREE.DoubleSide }));
+      beltMesh.name = "robot-belt"; beltMesh.castShadow = false; beltMesh.receiveShadow = true; scene.add(beltMesh); robotObj.attach(beltMesh);
+    }
+    // 3) the ear modules: a graphite disc on each side of the head at visor height, with a lighter centre cap
+    { const hb = band(fy, rH * .045), cx = (hb.x0 + hb.x1) / 2, cz = (hb.z0 + hb.z1) / 2, half = (hb.x1 - hb.x0) / 2;
+      for (const sx of [-1, 1]) {
+        tint(new THREE.CylinderGeometry(.03, .03, .022, 16).rotateZ(Math.PI / 2).translate(cx + sx * (half - .003), fy - fh * .05, cz - .004), graphite);
+        tint(new THREE.CylinderGeometry(.018, .018, .006, 14).rotateZ(Math.PI / 2).translate(cx + sx * (half + .0095), fy - fh * .05, cz - .004), capCream);
+        tint(new THREE.TorusGeometry(.0245, .0018, 4, 16).rotateY(Math.PI / 2).translate(cx + sx * (half + .0085), fy - fh * .05, cz - .004), capCream);
+      } }
+    // 4) the antenna: a small collar, a thin rod and a lit tip, standing on the top of the head (the lit tip is in the glow mesh below)
+    const topY = rbb.max.y; let topZ = zc - rW * .14; { let bestY = -Infinity; for (const v of verts) if (Math.abs(v.x - rcx) < .03 && v.y > bestY) { bestY = v.y; topZ = v.z; } }
+    tint(new THREE.CylinderGeometry(.015, .019, .011, 14).translate(rcx, topY - .001, topZ), graphite);
+    tint(new THREE.CylinderGeometry(.0048, .0048, .06, 6).translate(rcx, topY + .033, topZ), graphite);
+    // 5) the visor bezel: a graphite frame round the screen, following the head's curve like the screen does
+    const frame = (w, h, r) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); sh.lineTo(-w / 2 + r, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return sh; };
+    const wrap = (g, dz) => { const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) - bend * q.getX(i) ** 2 + dz); q.needsUpdate = true; g.computeVertexNormals(); return g; };
+    const ring = (wo, ho, ro, wi, hi, ri) => { const outer = frame(wo, ho, ro), hole = frame(wi, hi, ri); outer.holes.push(new THREE.Path(hole.getPoints(4).reverse())); return outer; };
+    const bezel = new THREE.ExtrudeGeometry(ring(fw + .02, fh + .02, rr + .01, fw + .001, fh + .001, rr + .0005), { depth: .007, bevelEnabled: true, bevelThickness: .0012, bevelSize: .0012, bevelSegments: 1, curveSegments: 4 });
+    tint(wrap(bezel.translate(0, 0, 0), 0).translate(rcx, fy, zc + lift + .0135), graphite);
+    // the lit edge: a 3 mm line between the screen and the bezel, the same warm light as the eyes (and the antenna tip), flat on the front of the bezel
+    const glow = [new THREE.ShapeGeometry(ring(fw + .0065, fh + .0065, rr + .003, fw + .0005, fh + .0005, rr + .0002), 4)];
+    wrap(glow[0], 0); glow[0].translate(rcx, fy, zc + lift + .0228);
+    glow.push(new THREE.SphereGeometry(.0125, 10, 7).translate(rcx, topY + .0705, topZ));
+    // one vertex-coloured mesh for all the graphite and cream parts, one for the lit parts (they use the eyes' material)
+    const detailMesh = new THREE.Mesh(mergeGeometries(detail, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 }));
+    detailMesh.name = "robot-detail"; detailMesh.castShadow = true; detailMesh.receiveShadow = true; scene.add(detailMesh); robotObj.attach(detailMesh);
+    const glowMesh = new THREE.Mesh(mergeGeometries(glow.map((g) => { const n = g.attributes.position.count; if (!g.attributes.normal) g.computeVertexNormals(); if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); return g.index ? g.toNonIndexed() : g; }), false), eyeMat);
+    glowMesh.name = "robot-glow"; glowMesh.castShadow = false; glowMesh.receiveShadow = false; scene.add(glowMesh); robotObj.attach(glowMesh);
+    // a glossy clear coat on the body (the model had a matt, slightly chalky skin)
+    robotObj.traverse((m) => { if (m.isMesh && m.geometry.attributes.color && m !== detailMesh) m.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, clearcoat: .55, clearcoatRoughness: .3 }); });
+  }
   scene.add(sofaObj, tableObj, lampObj, coffeeObj, tableLampObj, plantObj, chairObj, laptopObj, mugObj);
   // ---------- lived-in details, cloth pass 2 (Paul 2026-11-01: the first pass read as boxes — “非常幾何”) ----------
   // The throw is a draped strip: rounded roll over the seat edge, a hanging face with a sag and an uneven hem, alpha-strand fringe.
@@ -2712,6 +2773,7 @@ let lanternMat = null;
   const guidePivot = robotPivot.clone(true); guidePivot.name = "door-robot";
   const terracotta = new THREE.Color("#c4704c");
   guidePivot.traverse((m) => {
+    if (m.isMesh && m.name === "robot-belt") { m.material = m.material.clone(); m.material.color.copy(terracotta); return; }
     if (!m.isMesh || !m.geometry.attributes.color) return;
     m.geometry = m.geometry.clone(); const gc = m.geometry.attributes.color;
     for (let i = 0; i < gc.count; i++) if (Math.hypot(gc.getX(i) - sage.r, gc.getY(i) - sage.g, gc.getZ(i) - sage.b) < .02) gc.setXYZ(i, terracotta.r, terracotta.g, terracotta.b); // the belt is the only sage on the model
