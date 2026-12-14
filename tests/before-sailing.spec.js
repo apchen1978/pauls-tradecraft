@@ -42,7 +42,7 @@ for (const lang of ["zh", "en"]) {
       await page.locator(".pt-act summary").click();
       await act(page, "dye-lock");
       await expect(page.locator("#batch")).toContainText("$13,860");
-      await expect(page.locator(".pt-end")).toContainText(lang === "zh" ? "若準時收款" : "With on-time payment");
+      await expect(page.locator(".pt-end")).toContainText(lang === "zh" ? "準時收款" : "With on-time payment");
       await page.locator("#delay").fill("14");
       await expect(page.locator("#funding-status")).toContainText(lang === "zh" ? "裝船日起算在 $15,000 額度內" : "Shipment-based terms stay within the $15,000 limit");
       await page.locator("#delay").fill("15");
@@ -202,3 +202,49 @@ test("first screen: the call cards sit above the numbers on a phone", async ({ p
   const turn = await page.locator("#turn").boundingBox();
   expect(after.y).toBeLessThan(turn.y);
 });
+
+for (const lang of ["zh", "en"]) {
+  test(`ending ${lang} 390px: the on-time / late switch and the conclusion are in the first screen and follow one scenario`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/prototype/before-sailing/?lang=${lang}`);
+    await act(page, "buy");
+    await act(page, "site");
+    await page.locator("#pt-cost").fill("1240");
+    await act(page, "bid");
+    await act(page, "edited");
+    const inFirstScreen = async sel => {
+      const b = await page.locator(sel).boundingBox();
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.y + b.height).toBeLessThanOrEqual(844);
+    };
+    // on time: switch, headline and status are all visible without scrolling
+    for (const sel of [".pt-end", '[data-do="stress"]', '[data-do="clear"]', "#funding-status"]) await inFirstScreen(sel);
+    await expect(page.locator('[data-do="clear"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".pt-end")).toContainText("$11,400");
+    await expect(page.locator(".pt-end")).toContainText(lang === "zh" ? "準時收款" : "on-time payment");
+    // late 30 days: headline, status, ledger and the chart's end-of-day figure all move to the same scenario
+    await act(page, "stress");
+    await expect(page.locator('[data-do="stress"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".pt-end")).toHaveText(lang === "zh" ? "晚收 30 天：兩種條款都超出 $15,000 的資金額度。" : "30 days late: both clauses exceed the $15,000 funding limit.");
+    await expect(page.locator("#funding-status")).toContainText(lang === "zh" ? "兩案都超出 $15,000 額度" : "Both options exceed the $15,000 funding limit");
+    await expect(page.locator("#ledger")).toContainText("$22,800");
+    await expect(page.locator(".pt-mode")).toContainText(lang === "zh" ? "晚收 30 天" : "30 days late");
+    await expect(page.locator("#delay")).toHaveValue("30");
+    await expect(page.locator("#wait")).toContainText("30");
+    await inFirstScreen(".pt-end");
+    // back to on time restores everything
+    await act(page, "clear");
+    await expect(page.locator(".pt-end")).toContainText("$11,400");
+    await expect(page.locator("#ledger")).not.toContainText("$22,800");
+    await expect(page.locator("#delay")).toHaveValue("0");
+    await expect(page.locator('[data-do="clear"]')).toHaveAttribute("aria-pressed", "true");
+    // the slider further down still drives the same scenario (one control model, no second state)
+    await page.locator("#delay").fill("30");
+    await expect(page.locator(".pt-end")).toContainText(lang === "zh" ? "晚收 30 天" : "30 days late");
+    await expect(page.locator('[data-do="stress"]')).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
