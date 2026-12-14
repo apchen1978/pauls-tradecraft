@@ -2299,15 +2299,18 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // going in a straight line, so nothing passes through the wall.
     {
       const hx = -0.2, hz = c.z1 - 0.12, rimH = 0.092, baH = 0.014;
-      part("loungeDetail", colorize(new THREE.LatheGeometry([[0.0005, 0], [0.032, 0], [0.034, 0.004], [0.037, 0.085], [0.0385, 0.092], [0.035, 0.092], [0.0005, 0.012]].map((p) => new THREE.Vector2(p[0], p[1])), 24).translate(hx, top, hz), 0x4a3a30), { tile: 1 });
+      // GrokBot 2026-12-14 round 2: a real enamel holder: a small foot ring, a rolled rim with a lip, and the wall goes down inside to a floor the straws stand on.
+      part("loungeDetail", colorize(new THREE.LatheGeometry([[0.0005, 0.0015], [0.026, 0.0015], [0.0285, 0], [0.0325, 0], [0.0335, 0.0035], [0.0355, 0.045], [0.037, 0.084], [0.0388, 0.0895], [0.0386, 0.0928], [0.0362, 0.0938], [0.0346, 0.0918], [0.0338, 0.084], [0.0322, 0.04], [0.031, 0.0145], [0.0005, 0.014]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(hx, top, hz), 0x4a3a30), { tile: 1 });
+      part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0347, 0.0312, 0.0773, 20, 1, true).translate(hx, top + 0.0528, hz), 0x2c211b), { tile: 1 });
       const strawColors = [0x8a6a45, 0x9c7a50, 0x7a5a38, 0xb08a5a, 0x6e4f33, 0xa88558];
       for (let i = 0; i < 46; i++) {
         const n1 = Math.sin((i + 1) * 12.9898) * 43758.5453, n2 = Math.sin((i + 1) * 78.233) * 12345.6789, r1 = n1 - Math.floor(n1), r2 = n2 - Math.floor(n2);
-        const rb = Math.sqrt((i + 0.5) / 46) * 0.02, a0 = i * 2.39996, h = 0.175 + r2 * 0.03, total = h - baH, atRim = (rimH - baH) / total;
-        const maxLean = (0.031 - rb) / atRim, lean = Math.min(0.02, maxLean) * (0.3 + 0.7 * r1), a1 = a0 + (r2 - 0.5) * 0.8; // leans mostly outward, never through the wall
-        const strawStart = { x: hx + Math.cos(a0) * rb, y: top + baH, z: hz + Math.sin(a0) * rb };
+        const rb = Math.sqrt((i + 0.5) / 46) * 0.02, a0 = i * 2.39996, h = 0.168 + r2 * 0.042 + (r1 - 0.5) * 0.008, total = h - baH, atRim = (rimH - baH) / total;
+        // round 2: a looser, hand-filled bunch: heights vary more and the straws fan a little more, still inside the wall by the same rule
+        const maxLean = (0.031 - rb) / atRim, lean = Math.min(0.03, maxLean) * (0.35 + 0.65 * r1), a1 = a0 + (r2 - 0.5) * 1.1 + (rb > 0.014 ? 0.25 : 0); // leans mostly outward, never through the wall
+        const strawStart = { x: hx + Math.cos(a0) * rb, y: top + 0.014, z: hz + Math.sin(a0) * rb };
         const strawEnd = { x: strawStart.x + Math.cos(a1) * lean, y: top + h, z: strawStart.z + Math.sin(a1) * lean };
-        part("loungeDetail", colorize(rodGeometry([strawStart.x, strawStart.y, strawStart.z], [strawEnd.x, strawEnd.y, strawEnd.z], 0.0021, 5), strawColors[i % 6]), { tile: 1 });
+        part("loungeDetail", colorize(rodGeometry([strawStart.x, strawStart.y, strawStart.z], [strawEnd.x, strawEnd.y, strawEnd.z], 0.0021, 5), strawColors[(i * 5 + Math.floor(r1 * 3)) % 6]), { tile: 1 });
         registerSupport(`straw-${i}-inside-holder`, "rim", { start: { ...strawStart, z: strawStart.z + partShift },
           end: { ...strawEnd, z: strawEnd.z + partShift }, rim: { x: hx, y: top + rimH, z: hz + partShift, radius: 0.034 }, tubeRadius: 0.0021 });
       }
@@ -2356,10 +2359,18 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     partShift = counterShift(-0.3);
     // The cookie jar: a sage-green glazed ceramic jar with a brass band and a brass lid with a knob (Paul: it was clear glass and looked see-through).
-    part("loungeDetail", colorize(new THREE.LatheGeometry([[0.0005, 0], [0.05, 0], [0.062, 0.02], [0.066, 0.07], [0.058, 0.118], [0.0005, 0.118]].map((p) => new THREE.Vector2(p[0], p[1])), 28).translate(-0.12, top, c.z1 - 0.13), 0x6f9a86), { tile: 1 });
-    part("gold", new THREE.TorusGeometry(0.063, 0.004, 6, 28).rotateX(Math.PI / 2).translate(-0.12, top + 0.06, c.z1 - 0.13), { tile: 1 });
-    part("gold", new THREE.CylinderGeometry(0.06, 0.056, 0.012, 28).translate(-0.12, top + 0.124, c.z1 - 0.13), { tile: 1 });
-    part("gold", new THREE.SphereGeometry(0.012, 10, 8).translate(-0.12, top + 0.14, c.z1 - 0.13), { tile: 1 });
+    // GrokBot 2026-12-14 round 2: still the sage-green glazed ceramic jar with its brass lid (Paul had it changed from clear glass because glass looked
+    // see-through), refined: a lathe with a foot ring, a rounded belly and a shoulder that narrows to a neck, a slimmer brass band set in the belly,
+    // and a brass lid with a flange that drops over the neck and a knob seated on a small collar.
+    {
+      const jx = -0.12, jz = c.z1 - 0.13;
+      const body = [[0.0005, 0.0018], [0.04, 0.0018], [0.043, 0], [0.05, 0], [0.053, 0.003], [0.06, 0.012], [0.065, 0.03], [0.0665, 0.055], [0.0655, 0.078], [0.0615, 0.098], [0.055, 0.11], [0.0515, 0.116], [0.0515, 0.122], [0.0005, 0.122]];
+      part("loungeDetail", colorize(new THREE.LatheGeometry(body.map((p) => new THREE.Vector2(p[0], p[1])), 24).translate(jx, top, jz), 0x6f9a86), { tile: 1 });
+      part("gold", new THREE.TorusGeometry(0.0664, 0.0022, 5, 24).rotateX(Math.PI / 2).translate(jx, top + 0.058, jz), { tile: 1 });
+      const lid = [[0.0005, 0.1215], [0.0545, 0.1215], [0.0555, 0.124], [0.0555, 0.132], [0.0535, 0.1345], [0.044, 0.1375], [0.022, 0.1405], [0.0105, 0.1425], [0.0105, 0.1465], [0.0075, 0.1485], [0.0005, 0.1485]];
+      part("gold", new THREE.LatheGeometry(lid.map((p) => new THREE.Vector2(p[0], p[1])), 24).translate(jx, top, jz), { tile: 1 });
+      part("gold", new THREE.SphereGeometry(0.0115, 10, 7).scale(1, 0.85, 1).translate(jx, top + 0.1555, jz), { tile: 1 });
+    }
     // The checkout terminal (Paul: next to the pastry case, and more high-tech): a slim steel arm on a weighted dark base, a thin-bezel glass screen with a drawn point-of-sale
     // screen (a canvas, lit like a display), and a contactless pad in front with a cyan ring. It moved from x 0.55 to 0.90 so the record player could take the middle.
     partShift = 0; // the counter is straight here (x > 0.5), and everything built after this point (front wall, prints, doors) must not inherit the S-curve's shift
@@ -2989,6 +3000,26 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     foldedPaper.computeVertexNormals();
     part("paper", foldedPaper.translate(napkinX, napkinTop + 0.002, zc), { tile: 1 });
+    // GrokBot 2026-12-14 round 2: the flat sheet on top becomes a tuft of napkins pulled up through the slot: three folded napkins standing out of the opening,
+    // fanned a little, the front one folded over and bent toward the guest. They start inside the box, so nothing floats.
+    {
+      // each napkin is a folded sheet: a shallow V crease down the middle, a softly uneven top edge, and the front one folds over toward the guest
+      const tuft = (dx, dz, w, hgt, lean, yaw, foldAt) => {
+        const g = new THREE.BoxGeometry(w, hgt, 0.0016, 4, 3, 1);
+        const pos = g.attributes.position;
+        for (let k = 0; k < pos.count; k++) {
+          const t = (pos.getY(k) + hgt / 2) / hgt, u = pos.getX(k) / (w / 2);
+          pos.setZ(k, pos.getZ(k) + 0.0022 * (1 - Math.abs(u)) + lean * t * t * hgt + (t > foldAt ? (t - foldAt) * 0.9 * hgt * 0.55 : 0));
+          if (t > 0.99) pos.setY(k, pos.getY(k) - 0.016 * Math.abs(u) - 0.002 * (0.5 + 0.5 * Math.cos(u * 6.0 + dx * 90)));
+        }
+        g.computeVertexNormals();
+        g.rotateZ(yaw * 0.3).rotateY(yaw).translate(napkinX + dx, napkinTop + hgt / 2 - 0.012, zc + dz);
+        part("paper", g, { tile: 1 });
+      };
+      tuft(-0.02, -0.006, 0.046, 0.046, -0.1, 0.06, 2);
+      tuft(0.014, 0.0, 0.048, 0.058, 0.02, -0.05, 2);
+      tuft(-0.002, 0.009, 0.044, 0.04, 0.25, 0.02, 0.55);
+    }
     partShift = counterShift(0.22);
     // sugar jar: glass, a steel lid, six cubes and a pair of oak tongs
     // Paul 2026-11-17 (the record corner, close view): the jar's steel lid and knob had been left inside a comment on this line and were never built, so it was a bare black
