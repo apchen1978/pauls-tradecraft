@@ -16,6 +16,7 @@ export const works = [
     id: "architecture-decision",
     section: "labs",
     featuredRank: Number.MAX_SAFE_INTEGER,
+    cover: "/images/cover-architecture-decision.webp",
     icon: "presentation",
     link: "#architecture-case",
     linkType: "internal",
