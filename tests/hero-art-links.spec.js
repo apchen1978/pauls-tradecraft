@@ -7,16 +7,16 @@ for (const lang of ["zh", "en"]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}`);
       const hero = page.locator("section").first();
-      const gallery = hero.locator(`a[href="/gallery/?lang=${lang}"]`).filter({ visible: true });
+      const gallery = hero.locator(`a[href="/gallery/?lang=${lang}#shanghai-slowly"]`).filter({ visible: true });
       await expect(gallery).toHaveCount(1);
-      await expect(gallery).toHaveText(lang === "zh" ? "AI 藝文特區" : "AI Arts");
+      await expect(gallery).toHaveText(lang === "zh" ? "藝文精選" : "Arts pick");
       // Paul 2026-12-04: the music zone is no longer a button of its own; it is reached from inside the Arts zone
       await expect(hero.locator('a[href^="/music-lounge/"]')).toHaveCount(0);
       // the old third button is gone from the hero; the Contact entry stays in the top bar
       await expect(hero.getByText(lang === "zh" ? "一起腦力激盪" : "Let’s brainstorm", { exact: true })).toHaveCount(0);
       if (width >= 640) await expect(page.locator(`header a[href="#contact"]`).first()).toBeVisible(); // on a phone the Contact entry lives in the menu
-      // the working-tools button still goes to the works section
-      await expect(hero.locator('a[href="#works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "看商業作品" : "Business works");
+      // the business pick leads with the negotiation
+      await expect(hero.locator('a[href="#selected-works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "商務精選" : "Business pick");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       if (width === 390) { // the three phone buttons sit in one row (first-screen height) and none of their labels is cut off
         const row = await page.evaluate(() => { const r = [...document.querySelectorAll("section")[0].querySelectorAll("div")].find((d) => String(d.className).includes("grid-cols-3")); return [...r.querySelectorAll("a")].map((a) => { const b = a.getBoundingClientRect(); return { top: Math.round(b.top), clipped: a.scrollWidth > a.clientWidth + 1 }; }); });

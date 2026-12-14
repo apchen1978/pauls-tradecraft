@@ -442,6 +442,14 @@ function makeTrackCard(track) {
   }
   if (!roomTags.children.length && track.loungeOnly) { const only = document.createElement("li"); only.textContent = copy.loungeOnly; roomTags.append(only); }
   roomBlock.append(roomLabel, roomTags);
+  if (track.id === "adagio") {
+    item.id = track.id;
+    const painting = document.createElement("a");
+    painting.href = `/gallery/?lang=${lang}#shanghai-slowly`;
+    painting.textContent = lang === "en" ? "View the street-corner painting" : "看上海街角原畫";
+    painting.className = "painting-link";
+    roomBlock.append(painting);
+  }
 
   const notes = document.createElement("details");
   notes.className = "notes";
@@ -487,6 +495,14 @@ const byId = new Map(TRACKS.map((track) => [track.id, track]));
 for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
+
+function locateAdagio() {
+  const selected = location.hash === "#adagio";
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = selected ? location.hash : ""; });
+  if (selected) $("adagio").scrollIntoView({ block: "center" });
+}
+locateAdagio();
+window.addEventListener("hashchange", locateAdagio);
 
 window.addEventListener("pagehide", () => {
   ++intent;

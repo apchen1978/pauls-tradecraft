@@ -65,8 +65,10 @@ export default function BelowFold({ onReady }) {
   }, [onReady]);
   return (
     <>
-      <div id="selected-works" className="scroll-mt-24"><OneDeal /></div>
-      <BeforeSailingFeature />
+      <div id="selected-works" className="scroll-mt-24">
+        <BeforeSailingFeature />
+        <OneDeal />
+      </div>
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
@@ -106,7 +108,7 @@ export default function BelowFold({ onReady }) {
         eyebrow={en ? "Side projects · Interactive Lab" : "作品集彩蛋 · 創意另翼"}
         title={en ? "Creative experiments" : "創意實驗"}
         summary={en ? "Digital Garage prototypes, narrative games and everyday tools beyond client work." : "創意孵化、互動遊戲與日常工坊——看看商業專案之外的好玩實驗。"}
-        ctaOpen={en ? "Explore 3 creative spaces" : "展開探索 3 個創意實驗"}
+        ctaOpen={en ? "Explore 3 spaces" : "展開探索 3 個創意實驗"}
         ctaClose={en ? "Collapse creative spaces" : "收合創意實驗"}
       >
         <Garage />

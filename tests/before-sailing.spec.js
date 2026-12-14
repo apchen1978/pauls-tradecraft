@@ -10,13 +10,15 @@ for (const lang of ["zh", "en"]) {
       page.on("pageerror", e => errors.push(e.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
-      await expect(page.locator("#selected-works + #before-sailing + #decision-moment")).toHaveCount(1);
+      await expect(page.locator("#selected-works > #before-sailing:first-child")).toHaveCount(1);
       await fits(page);
       for (const card of await page.locator("#animated-stories article").all()) {
         const poster = await card.locator(".story-card__poster").boundingBox();
         const title = await card.locator("h3").boundingBox();
         expect(poster.x + poster.width <= title.x || poster.y + poster.height <= title.y).toBe(true);
       }
+      await page.locator("#top .hero-zone-action--business:visible").click();
+      await expect(page.locator("#before-sailing a")).toBeInViewport();
       await page.locator("#before-sailing a").click();
       await expect(page).toHaveURL(new RegExp("/prototype/before-sailing/\\?lang=" + lang + "$"));
       await expect(page.locator("#ledger")).toContainText("$22,200");

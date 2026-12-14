@@ -158,3 +158,27 @@ dialog button:hover { background: #35443c; }
 .zoom-stage.is-zoomed img { cursor: grab; }
 .zoom-stage.is-dragging img { cursor: grabbing; }
 @media (max-width: 650px) { .zoom-bar { gap: 6px; } .zoom-bar button { padding: 10px 12px; font-size: 16px; } .zoom-open { right: 6px; bottom: 6px; } }
+
+/* Street-corner exhibition. Keep the complete painting visible on a phone. */
+#shanghai-slowly:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 90px);
+  max-width: 1040px;
+  margin: auto;
+  padding: 42px 0;
+  scroll-margin-top: 90px;
+  border-bottom: 1px solid #f0c36a55;
+}
+#shanghai-art { padding: 6px; background: #332317; border: 1px solid #bd9154; box-shadow: 0 15px 35px #0005; cursor: zoom-in; }
+#shanghai-art img { display: block; width: 100%; height: auto; }
+#shanghai-title { font: 500 clamp(2rem, 4vw, 3.4rem)/1.15 Georgia, "Songti TC", serif; margin: 12px 0; }
+#shanghai-note { line-height: 1.8; max-width: 36ch; color: var(--muted); }
+#shanghai-slowly a { display: flex; width: fit-content; align-items: center; min-height: 44px; }
+#shanghai-track { color: var(--gold); font-weight: 650; }
+@media (max-width: 720px) {
+  #shanghai-slowly:not([hidden]) { grid-template-columns: 1fr; gap: 22px; padding: 22px 0; scroll-margin-top: 75px; }
+  #shanghai-art { width: min(76vw, 35svh); justify-self: center; }
+  #shanghai-note { margin: 8px 0; line-height: 1.6; }
+}

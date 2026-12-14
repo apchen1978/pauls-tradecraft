@@ -438,3 +438,6 @@ body.has-player-bar { padding-bottom: 96px; }
 .voice-pick select { min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 215, 138, .55); border-radius: 999px; background: rgba(255, 215, 138, .1); color: #fff6ea; font: inherit; font-weight: 700; }
 .voice-pick select:focus-visible { outline: 3px solid #ffe1a8; outline-offset: 3px; }
 .voice-pick option { color: #1a1206; }
+
+.painting-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold, #ffcf8a); text-underline-offset: .25em; }
+#adagio:target { border-color: #e5b578; }
