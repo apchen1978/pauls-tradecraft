@@ -53,7 +53,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("[data-copy=defaultScenario]")).toHaveText(lang==="zh"?"目前情境：穩定補貨型（預設）":"Current scenario: Steady replenishment (default)");
       await expect(page.locator("#levers-list li")).toHaveCount(3);
       await expect(page.locator("#levers-list h4")).toContainText("A");
-      await expect(page.locator("#supplier-contact-link")).toHaveText(lang==="zh"?"想用你自己的供應商資料試試？":"Want to try it with your own supplier data?");
+      await expect(page.locator("#supplier-contact-link")).toHaveText(lang==="zh"?"回到商務精選":"Back to featured work");
       await expect(page.locator("#supplier-contact-link")).toHaveAttribute("href",`/?lang=${lang}#selected-works`);
       await expect(page.locator(".supplier-portraits")).toHaveCount(0);
       const bounds=await page.locator("#hero-backup").boundingBox();

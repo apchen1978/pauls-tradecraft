@@ -177,7 +177,7 @@ export default function Nav() {
           </svg>
           <span>{t.brand}<small>{t.hero.kicker}</small></span>
         </a>
-        <div className="portfolio-links hidden xl:flex">{primary.map(renderLink)}</div>
+        <div className="portfolio-links hidden xl:flex">{primary.filter((link) => link.tier !== "selected").map(renderLink)}</div>
         <div className="portfolio-menu" ref={menuRef}>
           <button
             ref={triggerRef}
