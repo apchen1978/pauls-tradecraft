@@ -104,6 +104,12 @@
       photoHint: "照片做好了！可以按「儲存照片」📷",
       diaryTitle: "MG 的小日記",
       sayDiary: ["今天也要慢慢來～", "我寫好了，你看！", "嘿嘿，這是我的小祕密 ♥"],
+      diaryBookTitle: "MG 的小日記本",
+      diaryPrev: "前一天",
+      diaryNext: "後一天",
+      diaryToday: "今天",
+      diaryFooter: "每天都會多一頁",
+      weekdays: ["日", "一", "二", "三", "四", "五", "六"],
       diary: [
         "今天陽光落在桌角，剛剛好。",
         "偷偷把毛線球藏在抽屜裡了。",
@@ -217,6 +223,12 @@
       photoHint: "Photo ready — press Save photo 📷",
       diaryTitle: "MG's little diary",
       sayDiary: ["Take it slow today~", "I wrote it — take a look!", "Hehe, it's my little secret ♥"],
+      diaryBookTitle: "MG's little diary book",
+      diaryPrev: "Earlier",
+      diaryNext: "Later",
+      diaryToday: "Today",
+      diaryFooter: "A new page appears every day",
+      weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
       diary: [
         "The sun landed on the corner of the desk just right today.",
         "I hid a yarn ball in the drawer. Don't tell anyone.",
@@ -564,24 +576,95 @@
     return 0;
   }
 
-  // --- A little diary note on the desk: one line per day, the same for everyone that date ----------------------
-  function diaryIndex() {
+  // --- A little diary note on the desk and a book to flip through: one line per day, the same for everyone -------
+  var DIARY_DAYS = 7;
+  var diaryView = 0; // 0 = today, 1 = yesterday, ...
+
+  function dayKeyOffset(offset) { return dateKey(new Date(Date.now() - offset * 86400000)); }
+
+  function diaryIndexFor(key) {
     var h = 0;
-    for (var i = 0; i < todayKey.length; i++) h = (h * 17 + todayKey.charCodeAt(i) * 7) >>> 0;
+    for (var i = 0; i < key.length; i++) h = (h * 17 + key.charCodeAt(i) * 7) >>> 0;
     return h % I18N.zh.diary.length;
+  }
+
+  function diaryLineFor(key) {
+    var t = I18N[lang];
+    return t.diary[diaryIndexFor(key) % t.diary.length];
+  }
+
+  function diaryNoteDate() {
+    var p = todayKey.split("-");
+    return p[1].replace(/^0/, "") + "/" + p[2].replace(/^0/, "");
+  }
+
+  function diaryDateLabel(key) {
+    var p = key.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var wd = I18N[lang].weekdays[d.getDay()];
+    return Number(p[1]) + "/" + Number(p[2]) + (lang === "zh" ? "（" + wd + "）" : " · " + wd);
   }
 
   function updateDiary() {
     var note = document.getElementById("diaryNote");
     if (!note) return;
     var t = I18N[lang];
-    var line = t.diary[diaryIndex() % t.diary.length];
-    var parts = todayKey.split("-");
-    var dateText = parts[1].replace(/^0/, "") + "/" + parts[2].replace(/^0/, "");
-    document.getElementById("diaryDate").textContent = dateText;
+    var line = diaryLineFor(todayKey);
+    document.getElementById("diaryDate").textContent = diaryNoteDate();
     document.getElementById("diaryText").textContent = line;
     document.getElementById("diaryTitle").textContent = t.diaryTitle;
     note.setAttribute("aria-label", t.diaryTitle + (lang === "zh" ? "：" : ": ") + line);
+    if (!document.getElementById("diaryModal").hidden) renderDiaryPage(false);
+  }
+
+  function renderDiaryPage(animate) {
+    var t = I18N[lang];
+    var key = dayKeyOffset(diaryView);
+    document.getElementById("diaryBookTitle").textContent = t.diaryBookTitle;
+    document.getElementById("diaryPageDate").textContent = diaryDateLabel(key);
+    var todayEl = document.getElementById("diaryPageToday");
+    todayEl.textContent = t.diaryToday;
+    todayEl.hidden = diaryView !== 0;
+    document.getElementById("diaryPageText").textContent = diaryLineFor(key);
+    document.getElementById("diaryCount").textContent = (diaryView + 1) + " / " + DIARY_DAYS;
+    var prevBtn = document.getElementById("diaryPrev");
+    var nextBtn = document.getElementById("diaryNext");
+    prevBtn.disabled = diaryView >= DIARY_DAYS - 1;
+    nextBtn.disabled = diaryView <= 0;
+    var sep = lang === "zh" ? "：" : ": ";
+    prevBtn.setAttribute("aria-label", t.diaryPrev + sep + diaryDateLabel(dayKeyOffset(Math.min(DIARY_DAYS - 1, diaryView + 1))));
+    nextBtn.setAttribute("aria-label", t.diaryNext + sep + diaryDateLabel(dayKeyOffset(Math.max(0, diaryView - 1))));
+    if (animate) {
+      var page = document.getElementById("diaryPage");
+      page.classList.remove("turn");
+      void page.offsetWidth;
+      page.classList.add("turn");
+    }
+  }
+
+  function openDiary() {
+    diaryView = 0;
+    renderDiaryPage(false);
+    document.getElementById("diaryModal").hidden = false;
+    document.body.classList.add("diary-open");
+    document.getElementById("diaryClose").focus();
+  }
+
+  function closeDiary() {
+    var modal = document.getElementById("diaryModal");
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("diary-open");
+    var note = document.getElementById("diaryNote");
+    if (note) note.focus();
+  }
+
+  function flipDiary(delta) {
+    var next = Math.max(0, Math.min(DIARY_DAYS - 1, diaryView + delta));
+    if (next === diaryView) return;
+    diaryView = next;
+    renderDiaryPage(true);
+    playTone("pet");
   }
 
   function greetingText() {
@@ -1280,7 +1363,16 @@
       diaryNoteEl.classList.remove("wiggle");
       void diaryNoteEl.offsetWidth;
       diaryNoteEl.classList.add("wiggle");
+      openDiary();
     });
+  }
+
+  var diaryPrevEl = document.getElementById("diaryPrev");
+  if (diaryPrevEl) {
+    diaryPrevEl.addEventListener("click", function () { flipDiary(1); });
+    document.getElementById("diaryNext").addEventListener("click", function () { flipDiary(-1); });
+    document.getElementById("diaryClose").addEventListener("click", closeDiary);
+    document.getElementById("diaryModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closeDiary(); });
   }
 
   // --- Stage Click -> Call MG Over ---
@@ -1725,10 +1817,16 @@
     var key = e.key.toLowerCase();
     if (key === "escape") {
       if (!document.getElementById("photoModal").hidden) closePhoto();
+      else if (!document.getElementById("diaryModal").hidden) closeDiary();
       else document.getElementById("btnReset").click();
       return;
     }
     if (!document.getElementById("photoModal").hidden) return;
+    if (!document.getElementById("diaryModal").hidden) {
+      if (key === "arrowleft") { e.preventDefault(); flipDiary(1); }
+      else if (key === "arrowright") { e.preventDefault(); flipDiary(-1); }
+      return;
+    }
     if (key === "t") spawnFishTreat();
     else if (key === "y") spawnYarnBall();
     else if (key === "f") spawnWand();

@@ -917,6 +917,73 @@
       .music-row { flex-wrap: wrap; }
       .desk-extra .music-row .music-next { flex: 1 1 100%; justify-content: center; }
     }
+    /* The little diary book (DSH 2026-12-16): flip through the last seven entries. */
+    .diary-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(18, 12, 8, 0.62);
+      backdrop-filter: blur(6px);
+    }
+    .diary-modal[hidden] { display: none; }
+    .diary-book {
+      position: relative;
+      width: min(94vw, 520px);
+      max-height: 94vh;
+      overflow: auto;
+      padding: 16px 18px 16px 26px;
+      text-align: center;
+      color: #4a3a22;
+      background: linear-gradient(180deg, #fff9e6 0%, #fbf2d4 100%);
+      border: 1px solid rgba(120, 90, 40, 0.3);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+      font-family: "KaiTi", "DFKai-SB", "Kaiti TC", "Microsoft JhengHei", sans-serif;
+    }
+    .diary-book::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      border-radius: 2px;
+      background: rgba(196, 75, 43, 0.35);
+    }
+    html[lang="en"] .diary-book { font-family: "Segoe Print", "Comic Sans MS", "Segoe UI", sans-serif; }
+    .diary-book-title { margin: 2px 0 12px; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; color: #8a6b3a; }
+    .diary-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 168px;
+      padding: 14px 10px;
+      border-radius: 6px;
+      border-top: 1px solid rgba(120, 90, 40, 0.18);
+      border-bottom: 1px solid rgba(120, 90, 40, 0.18);
+      background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(120, 90, 40, 0.13) 31px 32px);
+    }
+    .diary-page.turn { animation: diary-turn 0.35s ease; }
+    @keyframes diary-turn {
+      0% { opacity: 0; transform: translateX(14px) rotate(0.4deg); }
+      100% { opacity: 1; transform: none; }
+    }
+    .diary-page-head { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 700; color: #8a6b3a; }
+    .diary-page-today { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; }
+    .diary-page-today[hidden] { display: none; }
+    .diary-page-text { margin: 0; font-size: 19px; line-height: 1.7; }
+    .diary-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .diary-nav .toy-btn { width: auto; padding: 8px 12px; }
+    .diary-nav .toy-btn[disabled] { opacity: 0.35; cursor: default; transform: none; }
+    .diary-count { font-size: 12px; font-weight: 700; color: #8a6b3a; }
+    .diary-foot { margin: 12px 0 10px; font-size: 11.5px; color: #8a6b3a; opacity: 0.9; }
+    .diary-actions { display: flex; justify-content: center; }
+    .diary-actions .toy-btn { width: auto; }
+    body.diary-open { overflow: hidden; }
     .stage.loyal .pet::after {
       content: "👑";
       position: absolute;
@@ -1132,6 +1199,26 @@
         <a class="toy-btn primary" id="photoDownload" download="mg-cozy-desk.png">⬇ <span data-i18n="photoSave">儲存照片</span></a>
         <button type="button" class="toy-btn" id="photoClose"><span data-i18n="photoClose">關閉</span></button>
       </div>
+    </div>
+  </div>
+
+  <div class="diary-modal" id="diaryModal" role="dialog" aria-modal="true" aria-labelledby="diaryBookTitle" hidden>
+    <div class="diary-book">
+      <p class="diary-book-title" id="diaryBookTitle">MG 的小日記本</p>
+      <div class="diary-page" id="diaryPage">
+        <div class="diary-page-head">
+          <span class="diary-page-date" id="diaryPageDate"></span>
+          <span class="diary-page-today" id="diaryPageToday" hidden>今天</span>
+        </div>
+        <p class="diary-page-text" id="diaryPageText"></p>
+      </div>
+      <div class="diary-nav">
+        <button type="button" class="toy-btn" id="diaryPrev">‹ <span data-i18n="diaryPrev">前一天</span></button>
+        <span class="diary-count" id="diaryCount">1 / 7</span>
+        <button type="button" class="toy-btn" id="diaryNext"><span data-i18n="diaryNext">後一天</span> ›</button>
+      </div>
+      <p class="diary-foot" data-i18n="diaryFooter">每天都會多一頁</p>
+      <div class="diary-actions"><button type="button" class="toy-btn primary" id="diaryClose"><span data-i18n="photoClose">關閉</span></button></div>
     </div>
   </div>
 
