@@ -7,7 +7,6 @@ import { useMediaFailsafe } from "./mediaFailsafe.js";
 import ZhPhrase from "./zhPhrase.js";
 import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
-import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import Footer from "./components/Footer.jsx";
 import BelowFold from "./BelowFold.jsx";
 
@@ -112,7 +111,6 @@ export default function App() {
           <Nav />
           <main id="main">
             <Hero />
-            <MgQuickPlay />
             <BelowFoldBoundary>
               <BelowFold onReady={onBelowReady} />
             </BelowFoldBoundary>
