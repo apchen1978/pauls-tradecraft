@@ -42,7 +42,7 @@
       countFmt: function (n) { return "已互動 " + n + " 次"; },
       autoOn: "🐾 自由散步：開", autoOff: "🐾 自由散步：關",
       soundOn: "🔊 音效：開", soundOff: "🔇 音效：關",
-      hint: "點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走",
+      hint: "點 MG 的頭摸摸、搔搔下巴 · 點桌面叫牠跑過來 · 也可以直接拖著走",
       starStart: "陪 MG 找星星", starStop: "先不找了", starAgain: "再找一次",
       starIntro: "書桌上有三顆星，慢慢找。",
       starStep: function (count) { return "找到 " + count + "／3 顆，點下一顆星。"; },
@@ -62,6 +62,9 @@
         btnHeart: "💖 愛心 Heart", btnBlush: "🌸 害羞 Blush"
       },
       sayPet: ["呼嚕呼嚕… 好舒服～", "再多摸一下下嘛 ♥", "被你拍到臉紅了！", "最喜歡這個書桌了 ✨"],
+      sayPetLow: ["搔搔下巴～好舒服", "再搔一下嘛 ♥", "嗯～就是那裡", "呼嚕呼嚕… 快睡著了"],
+      sayDecor: ["熱咖啡剛好 ☕", "小盆栽今天也很有精神", "書疊得剛剛好"],
+      sayFrame: ["這張小風景，看了心情就好", "畫框裡的午後"],
       sayTreat: ["小魚乾！！我要開動了！", "好好吃！幸福滿點 ♥", "脆脆的好香～"],
       sayYarn: ["抓到毛線球了！", "看我滾過來滾過去～", "好好玩！再丟一次 🧶"],
       sayWand: ["抓到逗貓棒了！", "嘿咻！再來一次～", "羽毛飛呀飛～"],
@@ -83,6 +86,7 @@
       badgeOff: "還沒解鎖",
       badgeToast: function (name) { return "🎉 新徽章：" + name; },
       badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分" },
+      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%" },
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -100,7 +104,7 @@
       countFmt: function (n) { return n + " interactions"; },
       autoOn: "🐾 Free Wander: ON", autoOff: "🐾 Free Wander: OFF",
       soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
-      hint: "Tap MG to pet · Click anywhere on the desk to call MG over · Or drag around",
+      hint: "Tap MG's head to pet, or its chin · Click the desk to call MG over · Or drag around",
       starStart: "Find stars with MG", starStop: "Stop looking", starAgain: "Find stars again",
       starIntro: "Three little stars are hiding on the desk.",
       starStep: function (count) { return count + " of 3 found. Tap the next star."; },
@@ -120,6 +124,9 @@
         btnHeart: "💖 Heart", btnBlush: "🌸 Blush"
       },
       sayPet: ["Purr… so cozy~", "One more head pat please ♥", "Aww you made me blush!", "Best desk spot ever ✨"],
+      sayPetLow: ["Chin scratches~ so nice", "A little more please ♥", "Mmh, right there", "Purring… almost asleep"],
+      sayDecor: ["Coffee is just right ☕", "The little plant is perky today", "The books are stacked just right"],
+      sayFrame: ["That little landscape lifts the mood", "An afternoon in a frame"],
       sayTreat: ["Fish cracker!! Yum!", "Crunchy & delicious ♥", "Happy tummy time!"],
       sayYarn: ["Got the yarn ball!", "Look at it bounce~", "Again! Throw it again 🧶"],
       sayWand: ["Got the feather wand!", "Hehe, one more swing~", "Feathers flying around!"],
@@ -141,6 +148,7 @@
       badgeOff: "Locked",
       badgeToast: function (name) { return "🎉 New badge: " + name; },
       badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss" },
+      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%" },
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -180,7 +188,8 @@
   function savePrefs() {
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
-        mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges
+        mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
+        autoWander: autoWander, soundOn: soundOn
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -190,8 +199,8 @@
   var moveRaf = 0;
   var toyRaf = 0;
   var autoTimer = null;
-  var autoWander = true;
-  var soundOn = false;
+  var autoWander = prefs.autoWander !== false;
+  var soundOn = prefs.soundOn !== false;
   var audioCtx = null;
 
   var dragging = false;
@@ -375,16 +384,36 @@
     BADGE_IDS.forEach(function (id) {
       var on = !!badges[id];
       if (on) got += 1;
-      var chip = document.createElement("span");
+      var chip = document.createElement("button");
+      chip.type = "button";
       chip.className = "badge" + (on ? " is-on" : "");
-      chip.setAttribute("role", "listitem");
+      chip.dataset.badge = id;
       chip.setAttribute("aria-label", (on ? t.badgeOn : t.badgeOff) + "：" + t.badges[id]);
-      chip.title = (on ? t.badgeOn : t.badgeOff) + " · " + t.badges[id];
+      chip.title = (on ? t.badgeOn : t.badgeOff) + " · " + t.badges[id] + " — " + t.badgeHints[id];
       chip.innerHTML = '<span class="badge-icon" aria-hidden="true">' + BADGE_ICONS[id] + '</span><span class="badge-name">' + t.badges[id] + '</span><span class="badge-mark" aria-hidden="true">' + (on ? "✓" : "·") + "</span>";
       row.appendChild(chip);
     });
     var title = document.getElementById("badgesTitle");
     if (title) title.textContent = t.badgesTitle.replace("{got}", got).replace("{all}", BADGE_IDS.length);
+    row.setAttribute("aria-label", title ? title.textContent : "");
+    if (hintBadgeId) showBadgeHint(hintBadgeId);
+  }
+
+  // Tapping a badge tells you how to earn it.
+  var hintBadgeId = null;
+  function showBadgeHint(id) {
+    var hintEl = document.getElementById("badgeHint");
+    if (!hintEl) return;
+    var t = I18N[lang];
+    hintBadgeId = id;
+    hintEl.textContent = (badges[id] ? "✓ " : "🔒 ") + t.badges[id] + " — " + t.badgeHints[id];
+  }
+  var badgesRowEl = document.getElementById("badgesRow");
+  if (badgesRowEl) {
+    badgesRowEl.addEventListener("click", function (e) {
+      var chip = e.target.closest(".badge");
+      if (chip && chip.dataset.badge) showBadgeHint(chip.dataset.badge);
+    });
   }
 
   function unlockBadge(id) {
@@ -567,19 +596,26 @@
   }
 
   // --- Petting reaction ---
-  function petMG() {
+  function petMG(ev) {
     scheduleNap();
     if (current === "sleep") { wake(); return; }
     var c = petCenter();
+    // Where you touch matters: the head is a head pat, the lower half is a chin scratch.
+    var lower = false;
+    if (ev && typeof ev.clientY === "number") {
+      var pr = pet.getBoundingClientRect();
+      lower = (ev.clientY - pr.top) / Math.max(1, pr.height) > 0.62;
+    }
     pet.classList.remove("tap-pop");
     void pet.offsetWidth;
     pet.classList.add("tap-pop");
     playTone("pet");
-    spawnParticle(c.x, c.y - 44, "♥", "#e0563a");
+    spawnParticle(c.x, c.y - 44, lower ? "✨" : "♥", lower ? "var(--gold)" : "#e0563a");
     spawnParticle(c.x + 18, c.y - 36, "✨", "var(--gold)");
     var pose = Math.random() < 0.5 ? "blush" : "heart";
+    if (lower) pose = Math.random() < 0.5 ? "cute" : "blush";
     play(pose, null, {});
-    bumpMood(8, pick(I18N[lang].sayPet));
+    bumpMood(8, pick(lower ? I18N[lang].sayPetLow : I18N[lang].sayPet));
     // Cute: three pats in a row earn a little heart burst and a special line.
     var now = performance.now();
     petStreak = now - lastPetAt < 1400 ? petStreak + 1 : 1;
@@ -846,6 +882,17 @@
       return;
     }
     if (current === "sleep") { wake(); return; }
+    // Little desk friends: the books, mug & plant, and the framed picture, answer when tapped.
+    if (e.target.closest(".stage-decor")) {
+      playTone("pet");
+      setLabel(pick(I18N[lang].sayDecor), 1600);
+      return;
+    }
+    if (e.target.closest(".stage-print")) {
+      playTone("pet");
+      setLabel(pick(I18N[lang].sayFrame), 1600);
+      return;
+    }
     var sr = stage.getBoundingClientRect();
     var tx = e.clientX - sr.left;
     var ty = e.clientY - sr.top;
@@ -937,7 +984,7 @@
     }
     if (!movedDuringDrag) {
       if (current === "sleep") wake();
-      else petMG();
+      else petMG(e);
       return;
     }
     // Cute: throw MG and it skids on to a landing spot, squashes, and beams.
@@ -1138,6 +1185,7 @@
     });
     updateExtras();
     updateBadges();
+    if (hintBadgeId) showBadgeHint(hintBadgeId);
     reflectMood();
     document.querySelector(".stage-window").title = t.windowHint;
     Object.keys(t.poses).forEach(function (id) {
@@ -1159,6 +1207,7 @@
     autoWander = !autoWander;
     e.currentTarget.classList.toggle("is-on", autoWander);
     e.currentTarget.setAttribute("aria-pressed", String(autoWander));
+    savePrefs();
     applyLanguage();
     if (autoWander) scheduleAutoWander();
   });
@@ -1167,9 +1216,20 @@
     soundOn = !soundOn;
     e.currentTarget.classList.toggle("is-on", soundOn);
     e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+    savePrefs();
     applyLanguage();
     if (soundOn) playTone("chime");
   });
+
+  // Reflect the remembered toggles on the buttons at load time.
+  function syncToggles() {
+    var autoBtn = document.getElementById("btnAuto");
+    autoBtn.classList.toggle("is-on", autoWander);
+    autoBtn.setAttribute("aria-pressed", String(autoWander));
+    var soundBtn = document.getElementById("btnSound");
+    soundBtn.classList.toggle("is-on", soundOn);
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+  }
 
   // --- Controls ---
   function bind(id, state, labelFn) {
@@ -1197,7 +1257,7 @@
   document.getElementById("btnWand").addEventListener("click", spawnWand);
   document.getElementById("btnBox").addEventListener("click", spawnBox);
   document.getElementById("btnLaser").addEventListener("click", spawnLaser);
-  document.getElementById("btnPetNow").addEventListener("click", petMG);
+  document.getElementById("btnPetNow").addEventListener("click", function () { petMG(); });
   document.getElementById("btnReset").addEventListener("click", function () {
     clearActiveToy();
     if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
@@ -1222,6 +1282,7 @@
   });
 
   applyTheme(theme);
+  syncToggles();
   applyLanguage();
   reflectMood();
   play("idle", null, {});
