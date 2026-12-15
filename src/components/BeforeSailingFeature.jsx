@@ -1,4 +1,4 @@
-import { ArrowRight } from "@phosphor-icons/react";
+import WorkAction from "./WorkAction.jsx";
 import { useLang } from "../i18n.jsx";
 import "./BeforeSailingFeature.css";
 
@@ -8,7 +8,7 @@ export default function BeforeSailingFeature() {
   const { lang } = useLang();
   const en = lang === "en";
   return (
-    <section id="before-sailing" aria-labelledby="sail-title" className="scroll-mt-24 bg-[#07090E] pb-4 md:pb-12">
+    <section id="before-sailing" aria-labelledby="sail-title" className="scroll-mt-24 pt-3 md:pt-10">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="sail-poster">
           <picture aria-hidden="true">
@@ -16,12 +16,17 @@ export default function BeforeSailingFeature() {
             <img src={base + "harbor-1600.webp"} loading="lazy" decoding="async" width="1600" height="350" alt="" />
           </picture>
           <div className="sail-story">
-            <p>{en ? "Business pick" : "商務精選"} <span>KEELUNG　/　17:40</span></p>
+            <p>{en ? "Interactive case" : "互動案例"} <span>KEELUNG　/　17:40</span></p>
             <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}{!en && <em lang="en">Before Sailing</em>}</h2>
-            <p>{en ? "Change one payment term. How much cash do you need up front?" : "付款條件改一行，你得先墊多少現金？"}<br />
-              {en ? "Interactive: two calls, then change the payment start date. Compare 30 days late." : "互動故事：打兩通電話問清楚，親自改付款起算日，看收款前要墊多少、會不會超額；再比較準時收款和晚收 30 天。"}</p>
+            <p className="decision-question">{en ? "How much cash do I need if the buyer pays 30 days late?" : "客戶晚付 30 天，我得先墊多少？"}</p>
+            <p className="decision-result">{en
+              ? "Make two calls and pick terms. Compare peak cash needs with your credit limit for on-time and late payment."
+              : "打兩通電話，選付款條款。對照準時和晚收時的最高墊款，看會不會超過額度。"}
+            </p>
             <div>
-              <a href={base + "?lang=" + lang}>{en ? "Make a call" : "換你談這一單"} <ArrowRight size={19} aria-hidden="true" /></a>
+              <a className="work-link" href={base + "?lang=" + lang}>
+                <WorkAction>{en ? "Try negotiating payment terms" : "試談付款條款"}</WorkAction>
+              </a>
               <small>{en ? "Demo · Outcomes unverified" : "示範／成效未驗證"}</small>
             </div>
           </div>

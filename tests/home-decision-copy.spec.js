@@ -1,53 +1,69 @@
 import { expect, test } from "@playwright/test";
 
-// Dots 2026-12-15: each business card leads with one plain question and one line on what you will see;
-// the three customer situations must land on three different works.
-const ROUTES = {
-  zh: [
-    { situation: "這些海外買家，我該先聯絡誰？", link: /overseas-lead-discovery/ },
-    { situation: "客戶催你確認，這筆單現在能答應嗎？", link: /commercial-decision-desk/ },
-    { situation: "客戶要你再讓一點，這筆單還賺多少？", link: /trade-profit-navigator/ },
-    { situation: "最低價的工廠，能接這筆單嗎？", link: /supplier-scorecard/ },
-  ],
-  en: [
-    { situation: "Which overseas buyers should I contact first?", link: /overseas-lead-discovery/ },
-    { situation: "The customer wants a yes. Can I accept this order now?", link: /commercial-decision-desk/ },
-    { situation: "The customer wants a bit more off. How much do I still make?", link: /trade-profit-navigator/ },
-    { situation: "Can the cheapest factory take this order?", link: /supplier-scorecard/ },
-  ],
-};
+const routes = [
+  ["overseas-lead-discovery-demo", "先聯絡誰", "看買家短名單", "contact first", "See the buyer shortlist"],
+  ["commercial-decision-desk", "現在能答應嗎", "看接單判斷", "say yes", "See the order decision"],
+  ["trade-profit-navigator-demo", "降價", "試算讓價後利潤", "price cut", "Check profit after a discount"],
+  ["supplier-scorecard", "哪家能當主力", "比較供應商", "main supplier", "Compare suppliers"],
+  ["before-sailing", "晚付 30 天", "試談付款條款", "30 days late", "Try negotiating payment terms"],
+];
 
 for (const lang of ["zh", "en"]) {
-  for (const width of [390, 1440]) {
-    test(`home ${lang} ${width}px: each card asks one plain question, links to its own work and nothing is cut off`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+  for (const width of [390, 1440, 320]) {
+    test(`home ${lang} ${width}px: five distinct decisions, readable results and one link per choice`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
-      const steps = page.locator("#one-deal ol > li");
-      await expect(steps).toHaveCount(4);
-      for (const [i, r] of ROUTES[lang].entries()) {
-        const step = steps.nth(i);
-        await expect(step).toContainText(r.situation);
-        const href = await step.locator("a").first().getAttribute("href");
-        expect(href).toMatch(r.link);
-        // the question and the "what you will see" line are visible and not clipped
-        const clipped = await step.evaluate((el) => [...el.querySelectorAll("p")].some((p) => p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1));
-        expect(clipped).toBe(false);
+      const covers = page.locator('[data-testid="hero-works"] li a');
+      await expect(covers).toHaveCount(4);
+      await expect(page.locator('#top, #three-questions h3').filter({ hasText: /[?？]/ })).toHaveCount(0);
+      const choices = page.locator("#one-deal ol > li, #before-sailing");
+      await expect(choices).toHaveCount(5);
+      await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
+      for (const [i, [slug, zh, zhAction, en, enAction]] of routes.entries()) {
+        const situation = lang === "zh" ? zh : en;
+        const choice = choices.filter({ has: page.locator(".decision-question", { hasText: situation }) });
+        await expect(choice).toHaveCount(1);
+        await expect(choice.locator("a, button, summary, [tabindex]")).toHaveCount(1);
+        const link = choice.getByRole("link");
+        await expect(link).toContainText(lang === "zh" ? zhAction : enAction);
+        const url = new URL(await link.getAttribute("href"), page.url());
+        expect(url.pathname.endsWith(`/${slug}/`)).toBe(true);
+        expect(url.searchParams.get("lang") || "zh").toBe(lang);
+        if (i < 3) {
+          await expect(link).toHaveAttribute("target", "_blank");
+          await expect(link).toHaveAttribute("rel", /noopener/);
+          await expect(link).toHaveAccessibleName(/另開分頁|opens in a new tab/);
+        } else {
+          await expect(link).not.toHaveAttribute("target", "_blank");
+        }
+        if (i < 4) {
+          const cover = covers.nth(i);
+          const target = new URL(await cover.getAttribute("href"), page.url());
+          expect(target.searchParams.get("lang") || "zh").toBe(lang);
+          expect(await cover.getAttribute("target")).toBe(i === 2 ? "_blank" : null);
+        }
+        const lines = choice.locator(".decision-question, .decision-result, .work-action");
+        await expect(lines).toHaveCount(3);
+        expect(new Set(await lines.allTextContents()).size).toBe(3);
+        expect(await lines.evaluateAll(nodes => nodes.every(el =>
+          el.clientHeight > 0 && el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1
+        ))).toBe(true);
+        expect((await choice.locator(".work-action").boundingBox()).height).toBeGreaterThanOrEqual(44);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-      // the same sentence never appears twice in one card
-      for (const i of [0, 1, 2, 3]) {
-        const ps = await steps.nth(i).locator("> p").allTextContents();
-        expect(new Set(ps).size).toBe(ps.length);
-      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
   }
-}
 
-test("the payment-cash question belongs to Before Sailing, not to the other cards", async ({ page }) => {
-  await page.goto("/?lang=zh", { waitUntil: "networkidle" });
-  const sail = page.locator("#before-sailing");
-  await expect(sail).toContainText("付款條件改一行，你得先墊多少現金？");
-  await expect(sail).toContainText("互動故事");
-  await expect(sail.locator("a")).toHaveAttribute("href", /\/prototype\/before-sailing\/\?lang=zh/);
-  await expect(page.locator("#one-deal")).toContainText("收款前要墊多少，看《離港之前》");
-});
+  test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}#before-sailing`);
+    const links = page.locator("#before-sailing a, #one-deal ol a");
+    await links.first().focus();
+    for (let i = 1; i < 5; i++) {
+      await page.keyboard.press("Tab");
+      await expect(links.nth(i)).toBeFocused();
+      await expect(links.nth(i)).toHaveCSS("outline-style", "solid");
+    }
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp("/prototype/supplier-scorecard/\\?lang=" + lang + "$"));
+  });
+}

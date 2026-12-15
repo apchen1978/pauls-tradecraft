@@ -1,0 +1,59 @@
+#one-deal, #before-sailing { background: #0c1624; }
+
+.decision-grid {
+  display: grid;
+  gap: .75rem;
+  margin-top: 1rem;
+}
+.decision-card {
+  display: grid;
+  gap: .375rem;
+  padding: .875rem 1rem;
+  background: #142235;
+  border: 1px solid #34475d;
+  border-radius: 1rem;
+  text-wrap: pretty;
+}
+.decision-card h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .625rem;
+  color: #f8ce8b;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.decision-card h3 span {
+  color: #92afc7;
+  font: 500 .8125rem ui-monospace, monospace;
+}
+.decision-question {
+  color: #f6f9ff;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.decision-result {
+  color: #bfcee0;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+.decision-card .work-action { margin-top: .25rem; }
+
+/* Align each row of names, questions, results and actions to its tallest item. */
+@media (min-width: 768px) {
+  .decision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; gap: .875rem; }
+  .decision-question { font-size: 1.25rem; line-height: 1.45; }
+  .decision-result { font-size: 1rem; line-height: 1.6; }
+  .decision-card .work-action { margin-top: .5rem; }
+  .decision-grid li, .decision-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+  .decision-card { row-gap: .625rem; padding: 1.25rem; }
+}
+@media (min-width: 1280px) {
+  .decision-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
