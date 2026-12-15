@@ -53,6 +53,7 @@ test("curtains stay gathered outside the clear yard opening and tint correctly i
 
 test("entry cork board, hooks with two canvas totes, and key dish stay under the Redwood print and clear of protected areas", async ({ page }) => {
   await loadRoom(page);
+  await page.waitForFunction(() => window.__room03.robotInfo().ready);
   const result = await page.evaluate(() => {
     const info = window.__room03.info();
     return { entry: info.entryWallDetails, door: window.__room03.doorBounds(), robot: window.__room03.robotInfo() };
