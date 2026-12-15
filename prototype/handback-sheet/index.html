@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <title>The Handback Sheet · 交接單 — Paul's Tradecraft</title>
+    <meta property="og:title" content="The Handback Sheet · 交接單 — Paul's Tradecraft" />
+    <meta property="og:description" content="把產品交給 Paul，你拿回的是一張看得懂該先找誰、為什麼、從哪個角度切入的交接單。示範樣本，非真實客戶。" />
+    <meta property="og:type" content="website" />
+
   <style>
     :root {
       --paper: #f6f3ed;
@@ -242,7 +246,7 @@
         unkIntro: "交接單最後會直接列出，哪些要靠第一次對話才知道。這些不假裝已經知道。",
         unk: ["他們願不願意用小批量試單。", "價格在他們眼中有沒有競爭力。", "上面三種買家，哪一種真的有需要。"],
         closeLine: "你拿回的不是名單，是一個可以動手的判斷。",
-        cta: "帶一個產品來聊",
+        cta: "回到作品集",
         back: "回到 Digital Garage",
         boundary: "示範樣本，產品與買家類型都是範例，不是真實客戶，也不代表任何成果、回覆率或成交。內容沒有公司名、品類、數字或信件範本。是否聯絡、怎麼開口，仍由你和 Paul 一起決定。不儲存任何內容。"
       },
@@ -278,7 +282,7 @@
         unkIntro: "The sheet ends by listing what only a first conversation can tell. It does not pretend to know.",
         unk: ["Whether they would try a small first order.", "Whether the price looks competitive to them.", "Which of the three kinds of buyer really has the need."],
         closeLine: "What you get back is not a list. It is a judgment you can act on.",
-        cta: "Bring a product to talk about",
+        cta: "Back to the portfolio",
         back: "Back to Digital Garage",
         boundary: "A demo sample. The product and buyer types are example, not a real client, and do not stand for any result, reply rate or sale. It has no company names, categories, numbers or letter templates. Whether to make contact, and how, is decided together by you and Paul. Nothing is stored."
       }
@@ -352,7 +356,7 @@
       c.unk.forEach(function (t) { unk.appendChild(el("li", null, t)); });
 
       $("closeLine").textContent = c.closeLine;
-      var cta = $("cta"); cta.textContent = c.cta; cta.href = "/?lang=" + lang + "#contact";
+      var cta = $("cta"); cta.textContent = c.cta; cta.href = "/?lang=" + lang + "#selected-works";
       var back = $("back"); back.textContent = c.back; back.href = "/?lang=" + lang + "#garage";
       $("boundary").textContent = c.boundary;
 

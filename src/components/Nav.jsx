@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { openGarageThenScroll } from "../sectionLinks.js";
 import { onePagerUrl } from "../data/onePager.js";
 import "./Nav.css";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
-const SPY_IDS = ["showcase", "selected-works", "ai-lab", "works", "garage", "capabilities", "trade-notes", "about"];
+const SPY_IDS = ["selected-works", "about", "showcase", "ai-lab", "works", "garage", "capabilities", "trade-notes"];
 
 // On the homepage a hash scrolls in place. Anywhere else, the same item returns home.
 function sectionHref(hash) {
@@ -20,14 +20,6 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState("");
   const progressRef = useRef(null);
-  const [compact, setCompact] = useState(() => window.matchMedia("(width < 640px)").matches);
-
-  useEffect(() => {
-    const media = window.matchMedia("(width < 640px)");
-    const update = () => setCompact(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
 
   // Reading progress bar (GPU scaleX, zero React re-renders) + Scroll Spy (IntersectionObserver).
   useEffect(() => {
@@ -117,17 +109,17 @@ export default function Nav() {
   }, [open]);
 
   const links = [
-    { href: sectionHref("#selected-works"), label: t.nav.selectedWorks, tier: "selected" },
-    { href: "#showcase", label: t.nav.showcase, tier: "featured" },
-    { href: "#works", label: t.nav.works, tier: "major" },
-    { href: "#ai-lab", label: t.nav.aiLab, tier: "lab" },
-    { href: ENGLISH_URL, label: t.nav.english, tier: "english", external: true },
+    { href: sectionHref("#selected-works"), label: t.nav.portfolio, tier: "primary" },
+    { href: sectionHref("#about"), label: t.nav.about, tier: "primary" },
+    { href: sectionHref("#ai-lab"), label: t.nav.aiCollab, tier: "primary" },
+    { href: "#showcase", label: t.nav.showcase },
+    { href: "#works", label: t.nav.works },
+    { href: ENGLISH_URL, label: t.nav.english, external: true },
     { href: "#garage", label: t.nav.garage },
     { href: "#gaming-world", label: t.nav.games },
     { href: "#everyday-workshop", label: t.nav.workshop },
     { href: "#capabilities", label: t.nav.services },
     { href: "#trade-notes", label: t.nav.notes },
-    { href: "#about", label: t.nav.about },
   ];
 
   const primary = links.filter((link) => link.tier);
@@ -151,15 +143,10 @@ export default function Nav() {
         className={emphasis[tier] || "border-transparent"}
       >
         {label}
+        {external ? <ArrowUpRight size={14} aria-hidden /> : null}
       </a>
     );
   }
-
-  const contact = (
-    <a href="#contact" className={compact ? undefined : "portfolio-contact btn-gold-tech"} onClick={() => setOpen(false)}>
-      {t.nav.contact}
-    </a>
-  );
 
   return (
     <header className="portfolio-header sticky top-0 z-50">
@@ -198,18 +185,17 @@ export default function Nav() {
                 <FilePdf size={17} aria-hidden />
                 {t.hero.ctaOnePager}
               </a>
-              {compact && contact}
             </div>
           </div>
         </div>
         <button
           className="portfolio-lang"
           onClick={toggle}
-          aria-label={lang === "zh" ? "切換語言" : "Switch language"}
+          aria-label={lang === "zh" ? "目前是中文，切換語言" : "English is on. Switch language"}
         >
-          {t.langLabel}
+          <span className={lang === "zh" ? "is-current" : undefined} lang="zh-Hant">中</span>
+          <span className={lang === "en" ? "is-current" : undefined} lang="en">EN</span>
         </button>
-        {!compact && contact}
       </nav>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden">
         <span ref={progressRef} className="block h-full origin-left bg-[#dec08c]" style={{ transform: "scaleX(0)" }} />

@@ -54,7 +54,7 @@ function WorkFoldToggle({ open, onToggle, controls, labels, className = "mt-4" }
   const label = labels[lang] ?? labels.en;
   return (
     <button type="button" aria-expanded={open} aria-controls={controls} onClick={onToggle}
-      className={`${className} tap-target inline-flex items-center gap-2 text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber`}>
+      className={`${className} tap-target inline-flex min-h-11 items-center gap-2 px-1 text-sm font-semibold text-forest md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber`}>
       <span>{open ? label.less : label.more}</span>
       <CaretDown size={16} weight="bold" aria-hidden="true" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
     </button>
@@ -62,7 +62,7 @@ function WorkFoldToggle({ open, onToggle, controls, labels, className = "mt-4" }
 }
 // MORI is shown in Selected Works. Keep the record in works.js, but do not
 // render a second card in this catalog.
-const CATALOG_OMIT_IDS = new Set(["mori-soft-furnishing-website"]);
+const CATALOG_OMIT_IDS = new Set(["mori-soft-furnishing-website", "game"]);
 
 // Public narrative top-3 (C): the Commercial Decision Desk is featured separately; the flagship wall is GBD + Trade Profit Navigator.
 // The market-entry research stays on this wall as GBD's evidence case so
@@ -329,7 +329,7 @@ function MarketEntryDetails({ data, tone = "light" }) {
       <div className={`border-t pt-4 ${border}`}>
         <dt className={`font-semibold ${heading}`}>{copy.ctaTitle}</dt>
         <dd className={`mt-0.5 leading-relaxed ${body}`}>{copy.ctaBody}</dd>
-        <a href="#contact" className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${dark ? "text-gold hover:text-bone" : "text-forest hover:text-amber"}`}>
+        <a href="#one-deal" className={`mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold transition-colors ${dark ? "text-gold hover:text-bone" : "text-forest hover:text-amber"}`}>
           <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           {copy.ctaLabel}
         </a>

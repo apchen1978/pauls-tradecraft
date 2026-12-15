@@ -42,8 +42,10 @@ for (const lang of ["zh", "en"]) {
       expect(await quick.evaluate((link) => {
         const business = document.getElementById("selected-works");
         const quickPlay = link.closest("#mg-quick-play");
+        const about = document.getElementById("about");
         return Boolean(business.querySelector("#before-sailing") &&
-          business.querySelector("#one-deal") && business.nextElementSibling === quickPlay);
+          business.querySelector("#one-deal") && business.nextElementSibling === about &&
+          about.nextElementSibling === quickPlay);
       })).toBe(true);
 
       // it sits right after the Garage
