@@ -15,7 +15,7 @@ const CONTENT = {
         title: "MORI 窗簾軟裝品牌官網",
         subtitle: "實景氛圍 → 日照與遮光對比 → 整理成需求單",
         description:
-          "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的 Brief。示範頁，成效未驗證。",
+          "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的 Brief。示範頁。",
         tags: ["品牌官網", "日照遮光對比", "空間詢價 Brief"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverSrcSet: undefined,
@@ -31,7 +31,7 @@ const CONTENT = {
         title: "雲霧茶室｜阿里山茶行 AI 客服",
         subtitle: "6 款茶葉資料庫 → 5 個常見提問 → 三步接上 AI",
         description:
-          "你得到：一位先接住客人提問的 AI 客服。試問送禮推薦、冷泡沖泡、運費庫存與批發議價；每則回覆都能掀開看背後的資料與店家規則。示範店家，範例價格，成效未驗證。",
+          "你得到：一位先接住客人提問的 AI 客服。試問送禮推薦、冷泡沖泡、運費庫存與批發議價；每則回覆都能掀開看背後的資料與店家規則。示範店家，範例價格。",
         tags: ["茶葉資料庫", "防呆不亂報價", "Gemini API 教學"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
@@ -48,7 +48,7 @@ const CONTENT = {
         title: "小生意報價單產生器",
         subtitle: "填項目與數量 → 一張可列印的報價單 → 跟進訊息",
         description:
-          "你得到：一張清楚的報價單，加上送出當天與三天後的兩則跟進訊息。換個行業範本就是一份新的，可存成 PDF 或圖片，數字都在瀏覽器內計算。示範數字，成效未驗證。",
+          "你得到：一張清楚的報價單，加上送出當天與三天後的兩則跟進訊息。換個行業範本就是一份新的，可存成 PDF 或圖片，數字都在瀏覽器內計算。示範數字。",
         tags: ["行業範本", "存成 PDF／圖片", "跟進訊息"],
         coverSrc: "/prototype/quote-builder/hero.webp",
         coverSrcSet:
@@ -65,7 +65,7 @@ const CONTENT = {
         title: "團購圖冊產生器",
         subtitle: "丟進商品照片 → 整理成一致 → LINE／IG 圖與接龍文字",
         description:
-          "你得到：能直接發到 LINE 群組或 IG 的方形商品圖（1080×1080）、一本可存成 PDF 的圖冊，和一段接龍「+1」文字。照片只在你的瀏覽器裡處理、不會上傳。示範商品與數字，成效未驗證。",
+          "你得到：能直接發到 LINE 群組或 IG 的方形商品圖（1080×1080）、一本可存成 PDF 的圖冊，和一段接龍「+1」文字。照片只在你的瀏覽器裡處理、不會上傳。示範商品與數字。",
         tags: ["整批修圖", "LINE／IG 方形圖", "接龍文字"],
         coverSrc: "/prototype/group-buy-catalog/hero.webp",
         coverSrcSet:
@@ -82,7 +82,7 @@ const CONTENT = {
         title: "預約與提醒小幫手",
         subtitle: "排出可約時段 → 提醒訊息 → 改期與未到處理",
         description:
-          "你得到：可約時段、每筆預約前一天與當天的提醒，以及改期、取消、未到時的訊息；可複製或分享到 LINE，也能存成行事曆檔。不會替你發訊息，成效未驗證。",
+          "你得到：可約時段、每筆預約前一天與當天的提醒，以及改期、取消、未到時的訊息；可複製或分享到 LINE，也能存成行事曆檔。不會替你發訊息。",
         tags: ["可約時段", "提醒訊息", "行事曆檔"],
         coverSrc: "/prototype/booking-reminders/hero.webp",
         coverSrcSet:
@@ -99,7 +99,7 @@ const CONTENT = {
         title: "售後回購小幫手",
         subtitle: "誰買過什麼 → 多久該聯絡 → 一則關心訊息",
         description:
-          "你得到：一份「今天該聯絡誰」的名單，每位附一則可複製、可分享到 LINE 的關心訊息；回訪週期依商品或服務自行設定。示範資料，不會自動發訊息，成效未驗證。",
+          "你得到：一份「今天該聯絡誰」的名單，每位附一則可複製、可分享到 LINE 的關心訊息；回訪週期依商品或服務自行設定。示範資料，不會自動發訊息。",
         tags: ["回訪週期", "到期名單", "分享到 LINE"],
         coverSrc: "/prototype/repeat-customers/hero.webp",
         coverSrcSet:
@@ -123,7 +123,7 @@ const CONTENT = {
         title: "MORI Soft-Furnishing Brand Site",
         subtitle: "Room atmosphere → daylight & blackout toggle → a ready inquiry brief",
         description:
-          "You get: a brand site that earns trust first, then helps visitors say what they need. They test daylight versus blackout drapes and end with a room brief they can send straight to the shop. Demo; outcomes not verified.",
+          "You get: a brand site that earns trust first, then helps visitors say what they need. They test daylight versus blackout drapes and end with a room brief they can send straight to the shop. Demo.",
         tags: ["Brand Website", "Daylight Toggle", "Inquiry Brief"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverSrcSet: undefined,
@@ -139,7 +139,7 @@ const CONTENT = {
         title: "Cloud Mist Tea House · Alishan AI Concierge",
         subtitle: "6-tea database → 5 common questions → 3 steps to connect AI",
         description:
-          "You get: an AI concierge that picks up customer questions first. Try gift picks, cold-brew ratios, shipping and stock, and wholesale discount guardrails; open any reply to see the data and shop rules behind it. Demo shop, sample prices, outcomes not verified.",
+          "You get: an AI concierge that picks up customer questions first. Try gift picks, cold-brew ratios, shipping and stock, and wholesale discount guardrails; open any reply to see the data and shop rules behind it. Demo shop, sample prices.",
         tags: ["Tea Database", "Price Guardrails", "Gemini API Guide"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
@@ -156,7 +156,7 @@ const CONTENT = {
         title: "Small-Business Quote Builder",
         subtitle: "Items and quantities → a printable quote → follow-up messages",
         description:
-          "You get: a clear quote plus two follow-up messages, one for the day you send it and one three days later. Switch the industry template for a new quote; save as PDF or image, all calculated in your browser. Sample numbers, outcomes not verified.",
+          "You get: a clear quote plus two follow-up messages, one for the day you send it and one three days later. Switch the industry template for a new quote; save as PDF or image, all calculated in your browser. Sample numbers.",
         tags: ["Industry Templates", "PDF / Image", "Follow-up Messages"],
         coverSrc: "/prototype/quote-builder/hero.webp",
         coverSrcSet:
@@ -173,7 +173,7 @@ const CONTENT = {
         title: "Group-Buy Catalog Maker",
         subtitle: "Drop in photos → tidy them → a LINE / IG image and order text",
         description:
-          "You get: a square product image (1080×1080) ready for a LINE group or IG, a catalog you can save as PDF, and a paste-ready “+1” order text. Photos stay in your browser and are never uploaded. Sample products and numbers, outcomes not verified.",
+          "You get: a square product image (1080×1080) ready for a LINE group or IG, a catalog you can save as PDF, and a paste-ready “+1” order text. Photos stay in your browser and are never uploaded. Sample products and numbers.",
         tags: ["Batch Photo Tidy", "LINE / IG Square", "Order Text"],
         coverSrc: "/prototype/group-buy-catalog/hero.webp",
         coverSrcSet:
@@ -190,7 +190,7 @@ const CONTENT = {
         title: "Booking & Reminder Helper",
         subtitle: "Open slots → reminder messages → reschedule and no-show handling",
         description:
-          "You get: open slots, a day-before and a same-day reminder for each booking, and messages for reschedules, cancellations and no-shows; copy them or share to LINE, or save a calendar file. It never sends messages; outcomes not verified.",
+          "You get: open slots, a day-before and a same-day reminder for each booking, and messages for reschedules, cancellations and no-shows; copy them or share to LINE, or save a calendar file. It never sends messages.",
         tags: ["Open Slots", "Reminder Drafts", "Calendar File"],
         coverSrc: "/prototype/booking-reminders/hero.webp",
         coverSrcSet:
@@ -207,7 +207,7 @@ const CONTENT = {
         title: "Repeat-Customer Helper",
         subtitle: "Who bought what → when to reach out → a caring message",
         description:
-          "You get: a “who to contact today” list, each with a caring message you can copy or share to LINE; set the follow-up cycle per product or service. Sample data, never sends automatically, outcomes not verified.",
+          "You get: a “who to contact today” list, each with a caring message you can copy or share to LINE; set the follow-up cycle per product or service. Sample data, never sends automatically.",
         tags: ["Follow-up Cycles", "Due List", "Share to LINE"],
         coverSrc: "/prototype/repeat-customers/hero.webp",
         coverSrcSet:

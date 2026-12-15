@@ -17,17 +17,20 @@
 }
 .portfolio-header :focus-visible { outline: 2px solid #f5d49b; outline-offset: 2px; }
 .portfolio-header :is(a, button):is(:hover, [aria-current], [aria-expanded="true"]) { color: #ffdea7; }
-.portfolio-brand {
+.portfolio-header .portfolio-brand {
   margin-right: auto;
+  min-width: 0;
+  white-space: normal;
   color: #f6efdf;
   font: 600 clamp(1.05rem, 5.3vw, 1.45rem)/1.1 Georgia, "Times New Roman", serif;
   letter-spacing: -.022em;
 }
 .portfolio-brand small {
   display: block;
+  max-width: 14rem;
   color: #b6c7ce;
   font: 500 clamp(.625rem, 2.7vw, .72rem)/1.35 var(--font-sans);
-  letter-spacing: .055em;
+  letter-spacing: .04em;
   margin-top: .2rem;
 }
 .portfolio-brand svg { color: #eac792; width: clamp(27px, 9vw, 40px); height: auto; }
@@ -36,19 +39,34 @@
   justify-content: center;
 }
 .portfolio-lang {
-  font-size: .875rem;
-  letter-spacing: .04em;
-  font-weight: 600;
-}
-.portfolio-contact {
-  padding: 0 1.15rem;
-  background: #eccd9b;
+  gap: 2px;
+  margin-left: .15rem;
+  padding: 3px;
+  border: 1px solid rgba(236, 205, 155, .42);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 248, 236, .08), rgba(8, 18, 28, .35));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 18px -14px rgba(0, 0, 0, .8);
   font-weight: 650;
-  color: #102335;
-  box-shadow: none;
 }
-.portfolio-header .portfolio-contact:hover { background: #ffe0b2; color: #081629; box-shadow: none; }
-.portfolio-contact::after { opacity: .35; }
+.portfolio-header .portfolio-lang:hover { color: inherit; border-color: rgba(243, 221, 176, .7); }
+.portfolio-lang span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.15rem;
+  height: 2rem;
+  padding: 0 .55rem;
+  border-radius: 999px;
+  color: #9aafb8;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  line-height: 1;
+}
+.portfolio-lang span.is-current {
+  background: linear-gradient(180deg, #f6e3bf, #e4c48a);
+  color: #102335;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
 #portfolio-destinations {
   position: absolute;
   top: calc(100% + 1px);
@@ -83,5 +101,6 @@
   .portfolio-menu .portfolio-list { grid-template-columns: 1fr; }
   .portfolio-list:first-child { display: none; }
   .portfolio-list:nth-child(2) { border: 0; padding: 0; margin: 0; }
-  .portfolio-lang { margin-inline: .75rem; }
+  .portfolio-links { margin-left: .5rem; }
+  .portfolio-lang { margin-left: .35rem; }
 }

@@ -17,7 +17,7 @@ for (const width of [390, 1280]) {
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
       "#top", "#selected-works", "#showcase", "#works", "#ai-lab", "#garage",
-      "#gaming-world", "#everyday-workshop", "#capabilities", "#trade-notes", "#about", "#contact",
+      "#gaming-world", "#everyday-workshop", "#capabilities", "#trade-notes", "#about",
     ]));
 
     await page.keyboard.press("Tab");
@@ -31,25 +31,25 @@ for (const width of [390, 1280]) {
     await expect(menu).toBeHidden();
     await expect(trigger).toHaveAccessibleName(width < 1280 ? "Open menu" : "More");
     await trigger.click();
-    await menu.getByRole("link", { name: "About", exact: true }).press("Enter");
+    const about = header.locator(".portfolio-links").getByRole("link", { name: "About", exact: true });
+    const aboutInMenu = menu.getByRole("link", { name: "About", exact: true });
+    await (width < 1280 ? aboutInMenu : about).press("Enter");
     await expect(menu).toBeHidden();
     await expect(page.locator("#about")).toBeInViewport();
   });
 }
 
-test("contact moves between menu and toolbar without a second link", async ({ page }) => {
+test("the header has no contact link; language stays a single zh/en control", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=en");
-  const contact = page.locator('header a[href="#contact"]');
-  await expect(contact).toHaveCount(1);
-  await expect(contact).toBeHidden();
-  await page.locator("header button[aria-expanded]").click();
-  await expect(contact).toBeVisible();
+  await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
+  const lang = page.locator("header .portfolio-lang");
+  await expect(lang).toBeVisible();
+  await expect(lang).toContainText("中");
+  await expect(lang).toContainText("EN");
+  await expect(lang.locator(".is-current")).toHaveText("EN");
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(contact).toHaveCount(1);
-  await expect(contact).toHaveClass(/portfolio-contact/);
-  await page.keyboard.press("Escape");
-  await expect(contact).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(contact).toBeHidden();
+  await expect(lang.locator(".is-current")).toHaveText("EN");
+  await lang.click();
+  await expect(lang.locator(".is-current")).toHaveText("中");
 });

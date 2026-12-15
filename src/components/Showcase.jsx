@@ -232,6 +232,22 @@ export default function Showcase() {
                   })}
                 </ul>
                 <p className="mt-12 text-sm font-semibold text-[#f2c48a]">{item.roomsNote}</p>
+                <p className="mt-4 text-sm leading-relaxed text-[#f1e9da]">
+                  <a
+                    href="https://www.youtube.com/@ROOMVERSESessions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] text-[#f2c48a] hover:text-[#f1e9da]"
+                  >
+                    {lang === "en" ? "ROOMVERSE Sessions on YouTube" : "ROOMVERSE Sessions（YouTube）"}
+                    <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+                  </a>
+                </p>
+                <p className="mt-1 max-w-[36em] text-xs leading-relaxed text-[#8f8574]">
+                  {lang === "en"
+                    ? "Ongoing public work: hour-long focus sessions from the same rooms."
+                    : "持續公開的創作：同一批房間的一小時專注曲。"}
+                </p>
                 <p className="mt-2 text-xs leading-relaxed text-[#8f8574]">{item.boundary}</p>
               </article>
             </li>

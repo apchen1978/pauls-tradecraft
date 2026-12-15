@@ -4,19 +4,19 @@ const dict = {
   zh: {
     brand: "Paul's Tradecraft",
     brandNote: "作品集總覽",
-    nav: { questions: "能做什麼", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
+    nav: { questions: "能做什麼", portfolio: "作品", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", aiCollab: "AI 協作", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       credentials: [
         { value: "15 年", label: "帶產品打進海外市場" },
         { value: "政大會計 NCCU", label: "先算清楚，再談承諾" },
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
-      kicker: "Paul × AI 協作實戰作品集",
-      headline: "從產品到市場，讓判斷看得見",
+      kicker: "Paul Chen · 國際業務 × AI",
+      headline: "國際業務判斷，做成企業能直接試用的工具",
       byline: "Paul Chen · 曾任國際業務暨行銷總監",
-      sub: "用互動案例，練習談下第一張海外訂單。",
+      sub: "15 年國際業務。我幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
       credentialsLine: "15 年國際業務與行銷 · 政大會計 NCCU",
-      background: "背景：15 年國際業務，含中國大陸通路與團隊管理。貿易經驗加上 AI 原生的做法，把找買家、算利潤、談成訂單的判斷，做成能試玩的工具。",
+      background: "15 年國際業務。幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
       outcomesIntro: "不是先挑工具。先從你此刻需要釐清的一個商業問題開始。",
@@ -1164,19 +1164,19 @@ const dict = {
   en: {
     brand: "Paul's Tradecraft",
     brandNote: "Portfolio",
-    nav: { questions: "What I do", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
+    nav: { questions: "What I do", portfolio: "Works", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", aiCollab: "AI collaboration", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       credentials: [
         { value: "15 years", label: "Taking products into overseas markets" },
         { value: "NCCU Accounting", label: "Numbers first, then commitments" },
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
-      kicker: "Human–AI delivery portfolio",
-      headline: "Product to market: judgment you can see",
-      byline: "Paul Chen · Former Sales & Marketing Director",
-      sub: "Practice winning your first export order.",
+      kicker: "Paul Chen · International business × AI",
+      headline: "International sales judgment: tools a company can try",
+      byline: "Paul Chen · Former International Sales & Marketing Director",
+      sub: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
       credentialsLine: "15 years in international sales · NCCU Accounting",
-      background: "Background: 15 years in international sales, including mainland China channels and team management. Trade experience plus an AI-native way of working, turning the judgment calls of international sales (finding buyers, working out the profit, closing orders) into tools you can try.",
+      background: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",
       outcomesIntro: "Do not start with a tool. Start with the commercial question that needs clarity now.",
@@ -2327,12 +2327,12 @@ const LangContext = createContext({ lang: "zh", t: dict.zh, toggle: () => {} });
 // 語言切換時同步 <html lang>、title 與分享用描述（SEO / a11y）。
 // 用字跟首頁 hero 對齊：中文「賺不賺得到」；英文 "whether it is profitable"。
 const titles = {
-  zh: "Paul's Tradecraft｜從產品到市場的商業判斷作品集",
-  en: "Paul's Tradecraft | Commercial Judgment Portfolio",
+  zh: "Paul's Tradecraft｜國際業務判斷，做成企業能試用的工具",
+  en: "Paul's Tradecraft | International sales judgment, as tools a company can try",
 };
 const ogDescriptions = {
-  zh: "從產品到市場，我把商業判斷做成看得見的作品。Paul Chen：15 年國際業務與行銷，含中國大陸通路與團隊管理，把找買家、算利潤、談成訂單的判斷做成能試玩的工具。",
-  en: "From product to market, I make commercial judgment visible as work you can inspect. Paul Chen: 15 years in international sales and marketing, including mainland China channels and team management, turning the judgment calls of finding buyers, working out profit and closing orders into tools you can try.",
+  zh: "15 年國際業務。Paul Chen 幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
+  en: "Fifteen years in international business. Paul Chen helps SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。

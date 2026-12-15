@@ -145,20 +145,21 @@ test("the showcase sits after the business line and before the garage", async ({
     const follows = (earlier, later) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
     const showcase = node("showcase");
     return {
-      oneDealThenQuestions: follows(node("one-deal"), node("three-questions")),
-      worksBeforeShowcase: follows(node("works"), showcase),
+      oneDealThenAbout: follows(node("one-deal"), node("about")),
+      aboutBeforeShowcase: follows(node("about"), showcase),
       beforeGarage: follows(showcase, node("garage")),
     };
   });
-  expect(order.oneDealThenQuestions).toBe(true);
-  expect(order.worksBeforeShowcase).toBe(true);
+  expect(order.oneDealThenAbout).toBe(true);
+  expect(order.aboutBeforeShowcase).toBe(true);
   expect(order.beforeGarage).toBe(true);
   const nav = page.locator("header nav");
   const hrefs = await nav.locator('a[href^="#"]').evaluateAll((els) => els.map((el) => el.getAttribute("href")));
   expect(hrefs.indexOf("#showcase")).toBeGreaterThan(-1);
   expect(hrefs.indexOf("#showcase")).toBeLessThan(hrefs.indexOf("#works")); // Paul 2026-11-20: the Immersive Collection is the first tab, then the business works
-  await expect(nav.getByRole("link", { name: "沉浸典藏", exact: true })).toHaveAttribute("href", "#showcase");
-  await expect(nav.getByRole("link", { name: "商業作品", exact: true })).toHaveAttribute("href", "#works");
+  await expect(nav.getByRole("link", { name: "作品", exact: true })).toHaveAttribute("href", "#selected-works");
+  await expect(nav.getByRole("link", { name: "關於我", exact: true })).toHaveAttribute("href", "#about");
+  await expect(nav.getByRole("link", { name: "AI 協作", exact: true })).toHaveAttribute("href", "#ai-lab");
   const images = page.locator("#showcase img");
   expect(await images.count()).toBeGreaterThan(0);
   // From 769px wide every Showcase picture loads at once (src/components/Showcase.jsx, 2026-10-19), with its real source.
@@ -176,31 +177,29 @@ test("the showcase sits after the business line and before the garage", async ({
   await expect(tradeStreetImage).toHaveAttribute("src", /^data:image\/gif/);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?lang=en");
-  await expect(page.locator("header nav").getByRole("link", { name: "Immersive Collection", exact: true })).toHaveAttribute("href", "#showcase");
-  await expect(page.locator("header nav").getByRole("link", { name: "Business Works", exact: true })).toHaveAttribute("href", "#works");
+  await expect(page.locator("header nav").getByRole("link", { name: "Works", exact: true })).toHaveAttribute("href", "#selected-works");
+  await expect(page.locator("header nav").getByRole("link", { name: "About", exact: true })).toHaveAttribute("href", "#about");
+  await expect(page.locator("header nav").getByRole("link", { name: "AI collaboration", exact: true })).toHaveAttribute("href", "#ai-lab");
 });
 
 test.describe("nav names", () => {
   // Desktop nav uses xl:flex (1280px+); below 1280px links move into the mobile menu.
   for (const width of [1280, 1440]) {
     for (const lang of ["zh", "en"]) {
-      const showcase = lang === "zh" ? "沉浸典藏" : "Immersive Collection";
-      const works = lang === "zh" ? "商業作品" : "Business Works";
-      test(`${width}px ${lang}: ${works} and ${showcase} stay on one line`, async ({ page }) => {
+      const works = lang === "zh" ? "作品" : "Works";
+      const about = lang === "zh" ? "關於我" : "About";
+      const lab = lang === "zh" ? "AI 協作" : "AI collaboration";
+      test(`${width}px ${lang}: ${works}, ${about} and ${lab} stay on one line`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/?lang=${lang}`);
         const nav = page.locator("header nav");
-        const showcaseLink = nav.getByRole("link", { name: loose(showcase, { exact: true }) });
         const worksLink = nav.getByRole("link", { name: loose(works, { exact: true }) });
-        const labLink = nav.getByRole("link", { name: "AI Lab", exact: true });
-        await expect(showcaseLink).toHaveAttribute("href", "#showcase");
-        await expect(worksLink).toHaveAttribute("href", "#works");
+        const aboutLink = nav.getByRole("link", { name: loose(about, { exact: true }) });
+        const labLink = nav.getByRole("link", { name: lab, exact: true });
+        await expect(worksLink).toHaveAttribute("href", "#selected-works");
+        await expect(aboutLink).toHaveAttribute("href", "#about");
         await expect(labLink).toHaveAttribute("href", "#ai-lab");
-        // Decluttered executive nav (src/components/Nav.jsx): amber/cyan glass pills for top 2 destinations, borderless for AI Lab.
-        await expect(showcaseLink).toHaveClass(/bg-amber\/12/);
-        await expect(worksLink).toHaveClass(/bg-cyan\/12/);
-        await expect(labLink).toHaveClass(/border-transparent/);
-        const fit = await showcaseLink.evaluate((el) => {
+        const fit = await worksLink.evaluate((el) => {
           const row = el.parentElement;
           const links = [...row.querySelectorAll(":scope > a")];
           const tops = links.map((link) => link.getBoundingClientRect().top);

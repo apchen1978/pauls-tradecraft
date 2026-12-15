@@ -3,7 +3,6 @@ import { CaretDown, Briefcase, Files, Path, Cpu, Buildings } from "@phosphor-ico
 import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
-import ThreeQuestions from "./components/ThreeQuestions.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import OneDeal from "./components/OneDeal.jsx";
@@ -73,20 +72,28 @@ export default function BelowFold({ onReady }) {
         <BeforeSailingFeature />
         <OneDeal />
       </div>
+      <About />
       <MgQuickPlay />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
       <AnimatedStories />
+      <Showcase />
       <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
-        <h2 id="explore-heading" className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 text-2xl font-semibold text-gold md:px-6">
-          {en ? "Explore by interest" : "依興趣看更多"}
-        </h2>
+        <div className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 md:px-6">
+          <h2 id="explore-heading" className="text-2xl font-semibold text-gold">
+            {en ? "Explore by interest" : "依興趣看更多"}
+          </h2>
+          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-moss">
+            {en
+              ? "Everything below is a demo. Outcomes are not verified."
+              : "以下展開的作品都是示範，成效未驗證。"}
+          </p>
+        </div>
         <Collection icon={Briefcase} title={en ? "Practical tools" : "實用商務工具"} summary={en ? "From the first enquiry to a quote and repeat orders" : "從第一次詢問、開報價單，到讓客戶再回來"}>
           <PracticalWorks />
         </Collection>
-        <Collection icon={Files} title={en ? "Business case studies" : "商業作品詳解"} summary={en ? "Buyer research, deal reviews, margin calculations and supplier selection" : "拆解買家篩選、接單條件、利潤試算與選廠依據"}>
-          <ThreeQuestions />
+        <Collection icon={Files} title={en ? "Full catalog" : "全部作品目錄"} summary={en ? "The four decisions above are the main line. The rest of the work is listed here." : "上方四個決定是主線。其餘作品集中在這裡，展開看做法。"}>
           <WorksFlagship />
           <HumanAiEditorial />
           <Works />
@@ -106,8 +113,6 @@ export default function BelowFold({ onReady }) {
           <SelectedWorks />
         </Collection>
       </section>
-      <About />
-      <Showcase />
       <Collection
         accent
         eyebrow={en ? "Side projects · Interactive Lab" : "作品集彩蛋 · 創意另翼"}

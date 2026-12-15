@@ -12,9 +12,9 @@ for (const lang of ["zh", "en"]) {
       await expect(gallery).toHaveText(lang === "zh" ? "藝文精選" : "Arts pick");
       // Paul 2026-12-04: the music zone is no longer a button of its own; it is reached from inside the Arts zone
       await expect(hero.locator('a[href^="/music-lounge/"]')).toHaveCount(0);
-      // the old third button is gone from the hero; the Contact entry stays in the top bar
+      // the old third button is gone from the hero, and the header no longer carries a contact link
       await expect(hero.getByText(lang === "zh" ? "一起腦力激盪" : "Let’s brainstorm", { exact: true })).toHaveCount(0);
-      if (width >= 640) await expect(page.locator(`header a[href="#contact"]`).first()).toBeVisible(); // on a phone the Contact entry lives in the menu
+      await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
       // the business pick leads with the negotiation
       await expect(hero.locator('a[href="#selected-works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "商務精選" : "Business pick");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

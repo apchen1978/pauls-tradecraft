@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <title>The Project Buyer · 專案型貿易商 — Paul's Tradecraft</title>
+    <meta property="og:title" content="The Project Buyer · 專案型貿易商 — Paul's Tradecraft" />
+    <meta property="og:description" content="一位專案型貿易商拿著設計師定好的樣張來找工廠。沿著他的決策鏈走一遍：他不怕樣品不好，怕的是大貨不一樣。示意畫像，非真實買家。" />
+    <meta property="og:type" content="website" />
+
   <style>
     :root {
       --paper: #f6f3ed;
@@ -236,7 +240,7 @@
         nextGo: "看這一頁 →",
         nextHref: "/prototype/decision-adversary/",
         closeLine: "看懂他怕什麼，才知道樣品之後，還要先證明什麼。",
-        cta: "帶一個你正在打樣的案子來聊",
+        cta: "回到作品集",
         back: "回到 Digital Garage",
         boundary: "示意畫像，不是買家調查或統計，也不代表所有買家。畫的是本地工程案的買家；海外買家的決策與擔心不同，不在這一頁。內容來自現場經驗與公開的一般說法。不儲存任何內容。"
       },
@@ -284,7 +288,7 @@
         nextGo: "Read this page →",
         nextHref: "/prototype/decision-adversary/",
         closeLine: "Once you see what he fears, you know what to prove after the sample.",
-        cta: "Bring a project you are sampling",
+        cta: "Back to the portfolio",
         back: "Back to Digital Garage",
         boundary: "An illustrative portrait, not a buyer survey or statistics, and not every buyer. It draws a buyer on local projects; overseas buyers decide and worry differently and are not covered here. Based on hands-on experience and general public statements. Nothing is stored."
       }
@@ -364,7 +368,7 @@
       $("nextGo").textContent = c.nextGo;
       $("nextCard").href = c.nextHref + "?lang=" + lang;
       $("closeLine").textContent = c.closeLine;
-      var cta = $("cta"); cta.textContent = c.cta; cta.href = "/?lang=" + lang + "#contact";
+      var cta = $("cta"); cta.textContent = c.cta; cta.href = "/?lang=" + lang + "#selected-works";
       var back = $("back"); back.textContent = c.back; back.href = "/?lang=" + lang + "#garage";
       $("boundary").textContent = c.boundary;
 

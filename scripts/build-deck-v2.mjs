@@ -395,11 +395,11 @@ function buildSlideHtml(lang, index) {
         </div>
         <div style="padding:30px 28px;border-radius:16px;background:rgba(212,160,23,0.12);border:1.5px solid #d4a017;">
           <span class="mono" style="font-size:14px;color:#d4a017;font-weight:700;">03 · TALK</span>
-          <h3 style="margin-top:12px;font-size:25px;color:#fff7e3;">${isZh ? '帶一筆交易來直接對談' : 'Bring One Real Case to Discuss'}</h3>
+          <h3 style="margin-top:12px;font-size:25px;color:#fff7e3;">${isZh ? '回到作品集的四個決定' : 'Back to the four decisions'}</h3>
           <p style="margin-top:12px;font-size:17px;line-height:1.6;color:rgba(244,239,230,0.88);">
-            ${isZh ? '透過作品集聯絡區預約交流，先釐清我們真正要回答的那個商業決定。' : 'Reach out via the portfolio contact section to frame the actual decision first.'}
+            ${isZh ? '四個決定的說明在作品集主線。' : 'The four decisions are explained on the main line of the portfolio.'}
           </p>
-          <p class="mono" style="margin-top:20px;font-size:14px;color:#f7d56b;">paulstradecraft.com/#contact</p>
+          <p class="mono" style="margin-top:20px;font-size:14px;color:#f7d56b;">paulstradecraft.com/#selected-works</p>
         </div>
       </div>
       <footer class="foot">
