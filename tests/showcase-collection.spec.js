@@ -47,6 +47,16 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     const heading = lang === "zh" ? "《末班車之後》" : "After the Last Train";
     await expect(film.getByRole("heading", { name: heading })).toBeVisible();
     await expect(film.getByText(lang === "zh" ? "光影短章 · 40 秒" : "Light & Sound Shorts · 40 seconds")).toBeVisible();
+    const playerLinks = film.getByRole("link");
+    await expect(playerLinks).toHaveCount(2);
+    await expect(playerLinks.nth(0)).toHaveText(lang === "zh" ? "在 B 站觀看" : "Watch on Bilibili");
+    await expect(playerLinks.nth(0)).toHaveAttribute("href", "https://www.bilibili.com/video/BV1fkUgzPEhb/");
+    await expect(playerLinks.nth(1)).toHaveAttribute("href", "https://youtu.be/9PEkYWZSeqM");
+    const row = await playerLinks.evaluateAll(([a, b]) => {
+      const first = a.getBoundingClientRect(), second = b.getBoundingClientRect();
+      return first.right < second.left && Math.abs(first.top - second.top) < 1;
+    });
+    expect(row).toBe(true);
     await expect(film.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", "https://youtu.be/9PEkYWZSeqM");
     await expect(film.locator("img")).toHaveAttribute("src", "/images/after-the-last-train-snowfall-mobile.webp");
     await expect.poll(() => film.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);

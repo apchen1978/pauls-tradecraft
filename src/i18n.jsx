@@ -505,7 +505,7 @@ const dict = {
           roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
           collection: {
             zoneLabel: "AI 藝文特區",
-            shortFilm: {"title":"《末班車之後》","tag":"光影短章 · 40 秒","description":"雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。","cta":"在 YouTube 觀看","href":"https://youtu.be/9PEkYWZSeqM"},
+            shortFilm: {"title":"《末班車之後》","tag":"光影短章 · 40 秒","description":"雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。","cta":"在 YouTube 觀看","href":"https://youtu.be/9PEkYWZSeqM","bilibiliCta":"在 B 站觀看","bilibiliHref":"https://www.bilibili.com/video/BV1fkUgzPEhb/"},
             zoneCounts: "四十多幅畫 · 十三首曲子",
             tag: "ROOMVERSE · 畫與聲音　典藏",
             title: "房間裡的畫，房間裡的聲音。",
@@ -1665,7 +1665,7 @@ const dict = {
           roomsNote: "Four rooms are open for now; more will open.",
           collection: {
             zoneLabel: "AI Arts",
-            shortFilm: {"title":"After the Last Train","tag":"Light & Sound Shorts · 40 seconds","description":"Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”","cta":"Watch on YouTube","href":"https://youtu.be/9PEkYWZSeqM"},
+            shortFilm: {"title":"After the Last Train","tag":"Light & Sound Shorts · 40 seconds","description":"Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”","cta":"Watch on YouTube","href":"https://youtu.be/9PEkYWZSeqM","bilibiliCta":"Watch on Bilibili","bilibiliHref":"https://www.bilibili.com/video/BV1fkUgzPEhb/"},
             zoneCounts: "40+ paintings · 13 tracks",
             tag: "ROOMVERSE · Paintings & Music　Collection",
             title: "Paintings on the walls. Music in the rooms.",

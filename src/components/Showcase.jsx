@@ -146,10 +146,17 @@ function Collection({ data, lang }) {
             <p className="text-xs font-semibold tracking-[0.15em] text-[#d3ad62]">{data.shortFilm.tag}</p>
             <h4 id="showcase-short-film-title" className="mt-2 text-2xl font-normal leading-tight md:text-3xl" style={serif}>{data.shortFilm.title}</h4>
             <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a] md:text-base">{data.shortFilm.description}</p>
-            <a href={data.shortFilm.href} className="mt-3 inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] pb-1 text-sm font-semibold text-[#f1e9da] hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]">
-              {data.shortFilm.cta}
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
-            </a>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {[
+                [data.shortFilm.bilibiliHref, data.shortFilm.bilibiliCta],
+                [data.shortFilm.href, data.shortFilm.cta],
+              ].filter(([href, label]) => href && label).map(([href, label]) => (
+                <a key={href} href={href} className="inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] pb-1 text-sm font-semibold text-[#f1e9da] hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]">
+                  {label}
+                  <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
+                </a>
+              ))}
+            </div>
           </div>
         </section>
       )}
