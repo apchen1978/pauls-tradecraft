@@ -43,11 +43,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [1440
     // Generous: every picture is big enough to read, none is a thumbnail strip.
     const sizes = await imgs.evaluateAll((list) => list.map((i) => i.getBoundingClientRect().width));
     for (const w of sizes) expect(w).toBeGreaterThan(width === 390 ? 140 : 250);
-    const film = collection.locator("#showcase-short-film");
-    expect((await film.getByRole("heading").textContent()).replace(/\u200b/g, "")).toBe(lang === "zh" ? "《末班車之後》" : "After the Last Train");
-    const watch = film.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" });
-    await expect(watch).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
-    await expect(film.locator("iframe, video")).toHaveCount(0);
+    await expect(collection.locator("#showcase-short-film")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
