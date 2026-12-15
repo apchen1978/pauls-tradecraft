@@ -329,3 +329,21 @@ body.has-player-bar { padding-bottom: 96px; }
   .player-thumb { flex-basis: 35px; width: 35px; height: 35px; }
   .transport { gap: 0; }
 }
+
+.sessions-note {
+  margin: 0 0 clamp(16px, 3vw, 28px);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.sessions-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  color: var(--gold);
+  text-underline-offset: .2em;
+}
+.sessions-note a::after { content: "↗" / ""; }
+.sessions-note [lang="en"],
+html[lang="en"] .sessions-note [lang="zh-Hant"] { display: none; }
+html[lang="en"] .sessions-note [lang="en"] { display: inline; }
