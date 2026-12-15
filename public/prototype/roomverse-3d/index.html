@@ -119,6 +119,9 @@
     .room-toolbar .shuffle { border-color: #bd9848; background: #f0d48d; color: #34280f; box-shadow: 0 2px 8px #70500d30; }
     .room-toolbar .director { border-color: #977b42; color: #554422; background: #fbf5e8; }
     .room-toolbar button:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
+    .camera-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .camera-actions button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .opts button { padding-inline: 8px; }
     .opts[aria-label="感覺"], .opts[aria-label="Feeling"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .opts[aria-label="感覺"] button, .opts[aria-label="Feeling"] button { min-width: 0; }
     .opts .mood-shuffle { width: 100%; margin-top: 0; }
@@ -126,7 +129,7 @@
     .poster { position: absolute; inset: 0; bottom: auto; height: 58vh; background-image: url("poster-mobile.webp"); }
     /* The action bar sits above the room. Shorten only the English stage so both view controls still fit the first screen. */
     html[lang="en"] #stage, html[lang="en"] .poster { height: clamp(240px, calc(100svh - 400px - var(--actions-bar)), calc(53vh - var(--actions-bar))); }
-    .panel { position: static; width: auto; max-height: none; border-radius: 0 0 18px 18px; border-width: 1px 0 0; box-shadow: none; }
+    .panel { position: static; width: auto; max-height: none; padding-inline: 8px; border-radius: 0 0 18px 18px; border-width: 1px 0 0; box-shadow: none; }
     header { padding: 8px 12px; gap: 8px; }
     .left { gap: 8px; min-width: 0; }
     .home { font-size: 13px; padding: 0 10px; }

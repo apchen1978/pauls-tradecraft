@@ -30,12 +30,13 @@ for (const lang of ["zh", "en"]) {
           buttons: [...group.querySelectorAll("button")].map((button) => ({ label: button.textContent, ...expanded(button) })),
         }));
         const language = expanded(document.querySelector("#lang"));
-        const tvView = document.querySelector(".camera-tv").getBoundingClientRect();
+        const views = [...document.querySelectorAll(".camera-actions button")].map((button) => button.getBoundingClientRect().toJSON());
         return {
           viewport: { width: innerWidth, height: innerHeight },
           language,
           groups,
-          tvView: { top: tvView.top, bottom: tvView.bottom, visualHeight: tvView.height },
+          views,
+          panelHeight: document.querySelector("#panel").scrollHeight,
           documentWidth: document.documentElement.scrollWidth,
         };
       });
@@ -43,7 +44,7 @@ for (const lang of ["zh", "en"]) {
       expect(metrics.documentWidth).toBe(width);
       expect(metrics.language.hitWidth).toBeGreaterThanOrEqual(44);
       expect(metrics.language.hitHeight).toBeGreaterThanOrEqual(44);
-      expect(metrics.groups).toHaveLength(5);
+      expect(metrics.groups).toHaveLength(6);
       for (const group of metrics.groups) {
         expect(group.buttons.length, group.name).toBeGreaterThan(1);
         for (const button of group.buttons) {
@@ -51,19 +52,36 @@ for (const lang of ["zh", "en"]) {
           expect(button.hitHeight, `${group.name}: ${button.label}`).toBeGreaterThanOrEqual(44);
         }
       }
-      if (lang === "en" && width === 390) expect(metrics.tvView.bottom).toBeLessThanOrEqual(height);
+      expect(metrics.views).toHaveLength(5);
+      for (const view of metrics.views) expect(view.height).toBeGreaterThanOrEqual(48);
+      const [windowView, tv, entry, door, record] = metrics.views;
+      if (width === 390) {
+        expect(metrics.panelHeight).toBeLessThan(1180);
+        expect(tv.top).toBe(windowView.top);
+        expect(door.top).toBe(entry.top);
+        expect(entry.top).toBeGreaterThan(tv.bottom);
+        expect(record.top).toBeGreaterThan(door.bottom);
+        expect(record.left).toBe(windowView.left);
+        expect(record.right).toBe(tv.right);
+        if (lang === "en") expect(tv.bottom).toBeLessThanOrEqual(height);
+      } else {
+        expect(tv.top).toBeGreaterThan(windowView.bottom);
+        expect(tv.width).toBe(windowView.width);
+      }
 
       const before = JSON.parse(await readFile(`${QA}/before-${lang}-${width}.json`, "utf8"));
       expect(metrics.language.visualWidth).toBeCloseTo(before.languageToggle.width, 2);
       expect(metrics.language.visualHeight).toBeCloseTo(before.languageToggle.height, 2);
-      expect(metrics.tvView.visualHeight).toBeCloseTo(before.tvView.height, 2);
-      expect(metrics.tvView.bottom).toBeCloseTo(before.tvView.bottom, 2);
-      expect(metrics.groups).toHaveLength(before.groups.length);
-      for (const [groupIndex, group] of metrics.groups.entries()) {
-        expect(group.buttons).toHaveLength(before.groups[groupIndex].buttons.length);
-        for (const [buttonIndex, button] of group.buttons.entries()) {
-          const oldButton = before.groups[groupIndex].buttons[buttonIndex];
-          expect(button.visualWidth, `${group.name}: ${button.label} width stays unchanged`).toBeCloseTo(oldButton.width, 2);
+      expect(tv.height).toBeCloseTo(before.tvView.height, 2);
+      // The original fixture predates floors, more finishes and the two-column phone mood grid.
+      expect(metrics.groups.at(-1).name).toBe(lang === "zh" ? "地板" : "Floor");
+      for (const [groupIndex, oldGroup] of before.groups.entries()) {
+        const group = metrics.groups[groupIndex];
+        expect(group.name).toBe(oldGroup.name);
+        for (const oldButton of oldGroup.buttons) {
+          const button = group.buttons.find((b) => b.label === oldButton.label);
+          expect(button, oldButton.label).toBeDefined();
+          if (width === 1440) expect(button.visualWidth).toBeCloseTo(oldButton.width, 2);
           expect(button.visualHeight, `${group.name}: ${button.label} height stays unchanged`).toBeCloseTo(oldButton.height, 2);
         }
       }
@@ -72,8 +90,9 @@ for (const lang of ["zh", "en"]) {
 
       // Tap the transparent area just above one option in each group; the selected value must change.
       for (const group of await page.locator("#panel .opts").all()) {
-        const target = group.locator("button").first();
-        await group.locator("button").nth(1).click();
+        const options = group.locator("button[data-key]");
+        const target = options.first();
+        await options.nth(1).click();
         await target.scrollIntoViewIfNeeded();
         const rect = await target.boundingBox();
         await page.mouse.click(rect.x + rect.width / 2, rect.y - 5);
