@@ -66,6 +66,8 @@
       sayYarn: ["抓到毛線球了！", "看我滾過來滾過去～", "好好玩！再丟一次 🧶"],
       sayWand: ["抓到逗貓棒了！", "嘿咻！再來一次～", "羽毛飛呀飛～"],
       sayBox: ["紙箱！我要躲進去～", "這裡是我的秘密基地 ♥"],
+      sayLove: "最喜歡你了！♥",
+      sayThrow: ["咻——！", "飛起來了～"],
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -107,6 +109,8 @@
       sayYarn: ["Got the yarn ball!", "Look at it bounce~", "Again! Throw it again 🧶"],
       sayWand: ["Got the feather wand!", "Hehe, one more swing~", "Feathers flying around!"],
       sayBox: ["A box! I am hiding in it~", "This is my secret base ♥"],
+      sayLove: "I love you too! ♥",
+      sayThrow: ["Wheee!", "Flying~"],
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -173,6 +177,10 @@
   var activeToyEl = null;
   var zzzTimer = null;
   var lastPawAt = 0;
+  var petStreak = 0;
+  var lastPetAt = 0;
+  var velX = 0;
+  var lastMoveAt = 0;
 
   // Lazy frames (DSH 2026-12-16): the pack is 58 frames. The first paint carries only the resting cat; the rest
   // arrives once the visitor starts playing, one state at a time in idle time.
@@ -358,6 +366,7 @@
         spawnParticle(c.x + 26, c.y - 44, "💤", "var(--muted)");
       }, 850);
     }
+    pet.classList.toggle("idle", name === "idle");
     pet.classList.toggle("running", name === "run-left" || name === "run-right");
     pet.classList.toggle("cute-mode", name === "cute");
     setMotionClass(name);
@@ -469,6 +478,18 @@
     var pose = Math.random() < 0.5 ? "blush" : "heart";
     play(pose, null, {});
     bumpMood(8, pick(I18N[lang].sayPet));
+    // Cute: three pats in a row earn a little heart burst and a special line.
+    var now = performance.now();
+    petStreak = now - lastPetAt < 1400 ? petStreak + 1 : 1;
+    lastPetAt = now;
+    if (petStreak >= 3) {
+      petStreak = 0;
+      pose = "heart";
+      play("heart", null, {});
+      playTone("chime");
+      celebrateBurst();
+      bumpMood(6, I18N[lang].sayLove);
+    }
     setTimeout(function () { if (!dragging && !activeToyEl && current === pose) returnToIdle(); }, 2200);
   }
 
@@ -718,6 +739,8 @@
     offsetX = e.clientX - rect.left;
     offsetY = e.clientY - rect.top;
     lastMoveX = e.clientX;
+    lastMoveAt = performance.now();
+    velX = 0;
     try { pet.setPointerCapture(e.pointerId); } catch (_) {}
     // No run here: a tap answers with a pet reaction, and movement starts the run in pointermove.
   });
@@ -727,6 +750,10 @@
     e.preventDefault();
     if (activePointerId !== undefined && e.pointerId !== activePointerId) return;
     var dx = e.clientX - lastMoveX;
+    var nowMs = performance.now();
+    var dt = Math.max(1, nowMs - lastMoveAt);
+    lastMoveAt = nowMs;
+    if (Math.abs(dx) > 1) velX = dx / dt;
     if (Math.abs(e.clientX - offsetX - pet.offsetLeft) > dragThreshold || Math.abs(e.clientY - offsetY - pet.offsetTop) > dragThreshold) {
       movedDuringDrag = true;
       if (current === "sleep") startRunning(dx < 0 ? "left" : "right");
@@ -754,6 +781,23 @@
       else petMG();
       return;
     }
+    // Cute: throw MG and it skids on to a landing spot, squashes, and beams.
+    var thrown = !reducedMotion.matches && Math.abs(velX) > 0.55;
+    if (thrown) {
+      var start = petCenter();
+      var target = clampPetPosition(start.x + Math.max(-1, Math.min(1, velX)) * 190, start.y);
+      velX = 0;
+      setLabel(pick(I18N[lang].sayThrow), 1400);
+      walkTo(target.x, target.y, function () {
+        var pos = petCenter();
+        spawnParticle(pos.x, pos.y - 46, "💨", "var(--muted)");
+        play("happy", null, {});
+        bumpMood(4, null);
+        setTimeout(function () { if (!dragging && current === "happy") returnToIdle(); }, 900);
+      });
+      return;
+    }
+    velX = 0;
     returnToIdle();
   }
   pet.addEventListener("pointerup", endDrag);
@@ -805,7 +849,9 @@
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     document.querySelectorAll(".theme-pill").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.dataset.themePick === theme);
+      var active = btn.dataset.themePick === theme;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
     });
   }
   document.querySelectorAll(".theme-pill").forEach(function (btn) {
@@ -846,6 +892,8 @@
     document.getElementById("musicAction").textContent = deskMusic.paused ? t.musicPlay : t.musicPause;
     document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicTrack;
     document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
+    // Cute: while the desk waltz plays, the resting cat sways gently with it.
+    stage.classList.toggle("music-on", !deskMusic.paused);
   }
 
   starsButton.addEventListener("click", function (e) {

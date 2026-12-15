@@ -3,8 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf5eb" />
+  <title>MG · 暖桌小貓互動空間</title>
+  <meta name="description" content="MG the cozy desk pet: a miniature sunlit desk with four lighting moods, fish treats, yarn, a feather wand, a cardboard box, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <link rel="canonical" href="https://paulstradecraft.com/mg-mini-demo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Paul's Tradecraft" />
+  <meta property="og:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
+  <meta property="og:description" content="A warm miniature desk with MG the cat: four lighting moods, toys, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <meta property="og:url" content="https://paulstradecraft.com/mg-mini-demo/" />
+  <meta property="og:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
+  <meta name="twitter:description" content="A warm miniature desk with MG the cat: four lighting moods, toys, a star hunt and original desk music." />
+  <meta name="twitter:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
   <link rel="icon" href="data:," />
-  <title>MG · Cozy Desk Pet Studio</title>
   <style>
     :root {
       --bg-a: #fbf5eb;
@@ -754,6 +769,11 @@
     }
     .stage-box.pop { animation: box-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
     .stage.mood-high .pet img { filter: drop-shadow(0 8px 16px rgba(255, 140, 90, 0.45)); }
+    @keyframes mg-music-sway {
+      from { transform: translateY(0) rotate(-1.6deg); }
+      to { transform: translateY(-3px) rotate(1.6deg); }
+    }
+    .stage.music-on .pet.idle img { animation: mg-music-sway 1.5s ease-in-out infinite alternate; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -781,10 +801,10 @@
       <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。</p>
     </div>
     <div class="theme-switcher" role="group" aria-label="背景色彩氛圍">
-      <button type="button" class="theme-pill is-active" data-theme-pick="sunlit"><span class="theme-dot" style="background:#f5d5a7"></span><span data-i18n="tSunlit">暖陽木桌</span></button>
-      <button type="button" class="theme-pill" data-theme-pick="matcha"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
-      <button type="button" class="theme-pill" data-theme-pick="lamp"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
-      <button type="button" class="theme-pill" data-theme-pick="peach"><span class="theme-dot" style="background:#f2b8aa"></span><span data-i18n="tPeach">蜜桃奶油</span></button>
+      <button type="button" class="theme-pill is-active" data-theme-pick="sunlit" aria-pressed="true"><span class="theme-dot" style="background:#f5d5a7"></span><span data-i18n="tSunlit">暖陽木桌</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="matcha" aria-pressed="false"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="lamp" aria-pressed="false"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="peach" aria-pressed="false"><span class="theme-dot" style="background:#f2b8aa"></span><span data-i18n="tPeach">蜜桃奶油</span></button>
     </div>
   </header>
 

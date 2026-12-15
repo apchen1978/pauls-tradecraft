@@ -194,3 +194,53 @@ test("on a phone there is no sideways scroll and the cat stays inside the stage"
   await expect(page.locator("#btnWand")).toBeVisible();
   await expect(page.locator("#btnBox")).toBeVisible();
 });
+
+test("three pats in a row earn a heart burst and a special line", async ({ page }) => {
+  await open(page);
+  const box = await page.locator("#pet").boundingBox();
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(220);
+  }
+  await expect(page.locator("#stateLabel")).toHaveText("最喜歡你了！♥", { timeout: 3000 });
+  await expect.poll(() => page.locator(".particle").count(), { timeout: 3000, intervals: [100] }).toBeGreaterThan(4);
+  await expect.poll(async () => (await info(page)).mood, { timeout: 3000 }).toBeGreaterThan(60);
+  await page.waitForTimeout(2600);
+});
+
+test("a fast throw skids on to a landing spot and settles", async ({ page }) => {
+  await open(page);
+  const start = await page.locator("#pet").boundingBox();
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 200, start.y + 10, { steps: 6 });
+  const released = await page.locator("#pet").boundingBox();
+  await page.mouse.up();
+  await expect.poll(async () => (await page.locator("#pet").boundingBox()).x, { timeout: 2500, intervals: [100] }).toBeLessThan(released.x - 20);
+  await expect.poll(async () => await frame(page), { timeout: 6000, intervals: [200] }).toMatch(IDLE);
+});
+
+test("the desk waltz makes the resting cat sway, and the theme pills say which one is on", async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.theme-pill[data-theme-pick="sunlit"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('.theme-pill[data-theme-pick="matcha"]').click();
+  await expect(page.locator('.theme-pill[data-theme-pick="matcha"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.theme-pill[data-theme-pick="sunlit"]')).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(250);
+  await page.locator("#btnMusic").click();
+  await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
+  await expect.poll(async () => page.evaluate(() => getComputedStyle(document.getElementById("petImg")).animationName), { timeout: 4000 }).toBe("mg-music-sway");
+  await page.locator("#btnMusic").click();
+  await expect(page.locator("#stage")).not.toHaveClass(/music-on/, { timeout: 4000 });
+});
+
+test("the page carries share metadata and sits in the sitemap", async ({ page }) => {
+  await open(page);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://paulstradecraft.com/mg-mini-demo/");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /cozy desk pet/i);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /cover-mg-desktop-pet/);
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  expect(xml).toContain("https://paulstradecraft.com/mg-mini-demo/");
+  expect(xml).toContain("https://paulstradecraft.com/mg-mini-demo/?lang=en");
+});
