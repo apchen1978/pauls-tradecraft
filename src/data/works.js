@@ -1256,8 +1256,8 @@ export const works = [
     secondaryLinkLabel: { zh: "利潤之外，再看現金：Quote Lens（互動原型）", en: "Beyond profit, check the cash: Quote Lens (interactive prototype)" },
     linkType: "demo",
     decisionQuestion: {
-      zh: "報價看起來還有 25% 毛利，扣掉放帳與折價還撐得住嗎？",
-      en: "The quote shows 25% margin—does it hold after terms and cuts?",
+      zh: "拆開成本與付款條件，看實拿還剩多少。",
+      en: "Break down costs and payment terms to see the real margin.",
     },
     demoNote: {
       zh: "公開 Demo 為獨立的示意資料原型：情境為示範 USD 案例，不含真實客戶資料。",
