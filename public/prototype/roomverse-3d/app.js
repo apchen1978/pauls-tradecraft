@@ -1712,15 +1712,37 @@ let lanternMat = null;
   });
   weave.colorSpace = THREE.NoColorSpace;
   const fabricMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }); // double sided since 2026-11-21: the thin slits in the AI sofa's surface show its fabric inside, not a dark gap
-  fabricMat.onBeforeCompile = (sh) => {
+  // The two linen shades scatter light back onto the upholstery at night.
+  // Interpolate a broad lobe per vertex, using the actual emitters, no extra shadow pass.
+  const sofaBounce = { value: 0 };
+  const applySofaWeave = (sh) => {
     sh.uniforms.weave = { value: weave };
-    sh.vertexShader = "varying vec3 vWP; varying vec3 vWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
-    sh.fragmentShader = "uniform sampler2D weave; varying vec3 vWP; varying vec3 vWN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+    sh.uniforms.sofaBounce = sofaBounce;
+    sh.uniforms.sofaFloorSource = { value: floorLight.position };
+    sh.uniforms.sofaTableSource = { value: lampLight.position };
+    const surface = "varying vec3 vWP; varying vec3 vWN; varying float vBounce;\n";
+    sh.vertexShader = surface + `
+      uniform vec3 sofaFloorSource, sofaTableSource;
+      uniform float sofaBounce;
+      float lampWrap(vec3 delta, vec3 n) {
+        float d2 = max(.01, dot(delta, delta));
+        return max(0., .36 + .64 * dot(n, delta * inversesqrt(d2))) / (.48 + d2);
+      }
+    ` + sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+      vWP = (modelMatrix * vec4(transformed, 1.)).xyz;
+      vWN = normalize(mat3(modelMatrix) * objectNormal);
+      vBounce = sofaBounce * (.63 * lampWrap(sofaFloorSource - vWP, vWN)
+                            + .42 * lampWrap(sofaTableSource - vWP, vWN));`);
+    sh.fragmentShader = "uniform sampler2D weave;\n" + surface + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       vec3 bw = pow(abs(normalize(vWN)), vec3(4.)); bw /= bw.x + bw.y + bw.z;
       float s = 3.5; // one tile is about 29 cm, so a thread is about 1 mm and a slub 1-5 cm
       float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
-      diffuseColor.rgb *= .75 + .5 * wv;`);
+      diffuseColor.rgb *= .65 + .7 * wv;`)
+      .replace("#include <opaque_fragment>", `
+        outgoingLight += diffuseColor.rgb * vec3(1., .61, .29) * vBounce;
+        #include <opaque_fragment>`);
   };
+  fabricMat.onBeforeCompile = applySofaWeave;
   // the AI sofa's backrest top has a fringe of small spikes (they also cast a bumpy shadow on the wall):
   // smooth only the top 12% of the model a few times, leaving cushions, arms and colours alone
   sofaObj.traverse((m) => {
@@ -1862,40 +1884,67 @@ let lanternMat = null;
   // cover, with a quieter pair of ticking stripes on the olive one.
   const pillowCloth = canvasTex(512, 512, (ctx) => {
     const band = (x, y, w, h, ink) => { ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); };
-    const flax = "#efdbac", gold = "#d5a060", bark = "#794337";
-    for (const [tile, colour] of ["#deceb3", "#8199a6", "#88905a", "#cb6940"].entries()) {
+    const flax = "#ffebc4", gold = "#e6b675", bark = "#71382f";
+    // Keep the yarn deterministic and independent of the room's other seeded textures.
+    let thread = 13;
+    const sample = () => (thread = thread * 16807 % 2147483647) / 2147483647;
+    for (const [tile, colour] of ["#e9d9bd", "#87a4ae", "#92a475", "#dc7951"].entries()) {
       ctx.save(); ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256);
       ctx.beginPath(); ctx.rect(0, 0, 256, 256); ctx.clip();
       band(0, 0, 256, 256, colour);
+      // A low-contrast herringbone under the olive ticking.
       if (tile === 2) {
+        ctx.lineWidth = 1.6; ctx.strokeStyle = "#f5edbf32";
+        ctx.beginPath();
+        for (let y = -10; y < 256; y += 4) {
+          ctx.moveTo(0, y);
+          for (let i = 1; i <= 16; i++) ctx.lineTo(i * 16, y + (i % 2) * 10);
+        }
+        ctx.stroke();
         for (const x of [47, 209]) {
-          band(x - 9, 0, 2, 256, flax); band(x - 3, 0, 6, 256, flax); band(x + 7, 0, 2, 256, flax);
+          band(x - 14, 0, 28, 256, "#384e44");
+          band(x - 6, 0, 12, 256, flax);
+          for (const offset of [-11, 9]) band(x + offset, 0, 2, 256, gold);
+          for (let y = 0; y < 256; y += 10) {
+            band(x - 2, y, 4, 2, "#996937"); band(x - 1, y - 1, 2, 4, "#996937");
+          }
         }
       }
       if (tile === 3) {
         for (const y of [77, 176]) {
-          band(0, y, 256, 3, flax); band(0, y < 128 ? y - 7 : y + 8, 256, 2, gold);
+          band(0, y - 5, 256, 13, bark); band(0, y, 256, 3, flax);
+          for (let x = 0; x < 256; x += 6) band(x, y < 128 ? y - 4 : y + 5, 3, 2, gold);
         }
         for (let x = 0; x <= 256; x += 64) {
-          for (let i = -7; i <= 7; i++) {
-            const span = (8 - Math.abs(i)) * 4;
-            band(x - span, 126 + i * 4, span * 2, 4, flax);
-            if (span > 8) band(x - span + 8, 126 + i * 4, 2 * span - 16, 4, bark);
-            if (span > 16) band(x - span + 16, 126 + i * 4, 2 * span - 32, 4, gold);
+          for (let i = -15; i <= 15; i++) {
+            const span = (16 - Math.abs(i)) * 2;
+            band(x - span, 127 + i * 2, span * 2, 2, flax);
+            if (span > 6) band(x - span + 6, 127 + i * 2, 2 * span - 12, 2, bark);
+            if (span > 13) band(x - span + 13, 127 + i * 2, 2 * span - 26, 2, gold);
+            if (span > 21) band(x - span + 21, 127 + i * 2, 2 * span - 42, 2, "#385355");
           }
-          for (const y of [94, 158]) band(x + 29, y, 6, 6, flax);
+          for (const y of [97, 159]) {
+            band(x + 30, y - 6, 4, 12, flax); band(x + 26, y - 2, 12, 4, flax);
+            band(x + 30, y - 2, 4, 4, bark);
+          }
         }
       }
-      ctx.strokeStyle = "#42291288"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, 244, 244);
-      ctx.strokeStyle = "#ffedc499"; ctx.lineWidth = 2; ctx.strokeRect(4, 4, 248, 248);
+      // Folded edge, inset running stitch and short, irregular slubs.
+      ctx.strokeStyle = "#4d2b1f99"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, 244, 244);
+      ctx.strokeStyle = "#ffedc4bf"; ctx.lineWidth = 2; ctx.strokeRect(4, 4, 248, 248);
+      ctx.setLineDash([2, 2]); ctx.lineWidth = 1; ctx.strokeRect(11, 11, 234, 234);
       for (let i = 0; i < 256; i += 2) {
         band(0, i, 256, 1, "#43250c15"); band(i, 0, 1, 256, "#fff6dd10");
+      }
+      for (let i = 0; i < 1150; i++) {
+        band(sample() * 256, sample() * 256, 1 + sample() * 7, 1, i % 2 ? "#ffebcb32" : "#361c1329");
       }
       ctx.restore();
     }
   });
+  const PILLOW_NX = 24, PILLOW_NZ = 22, PILLOW_ROW = PILLOW_NX + 1, PILLOW_HALF = PILLOW_ROW * (PILLOW_NZ + 1), PILLOW_SEAT_ROWS = 6;
   const pillowGeo = (w, h, d, tile) => {
-    const nx = 24, nz = 22, row = nx + 1, welt = .011, pos = [], col = [], idx = [], uv = [];
+    const nx = PILLOW_NX, nz = PILLOW_NZ, row = PILLOW_ROW, welt = .011, pos = [], col = [], idx = [], uv = [];
     for (const side of [1, -1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const u = i / nx * 2 - 1, v = j / nz * 2 - 1;
       const t = Math.pow(Math.max(1 - u * u, 0), .6) * Math.pow(Math.max(1 - v * v, 0), .6); // 0 on the seam, 1 in the middle (round, not a plateau)
@@ -1909,13 +1958,24 @@ let lanternMat = null;
         const fade = t * THREE.MathUtils.smoothstep(nz - j, 3, 7);
         y += fade * (.025 - .044 * top ** 2 * pinch + .009 * Math.sin(8 * roll + 4 * v + tile));
       }
+      // Shallow tension folds run in from the stitched corners. Only the exposed
+      // face of the two patterned covers moves, clear of the seam and baked contact rows.
+      const edge = Math.max(Math.abs(u), Math.abs(v));
+      const diagonal = Math.abs(u) - Math.abs(v) + .09 * u + .055 * v * (tile - 1);
+      const fold = Math.exp(-((diagonal / .108) ** 2)) * THREE.MathUtils.smoothstep(edge, .35, .83);
+      const tuck = Math.exp(-(((u + .27 * v + (tile === 2 ? .18 : -.08)) / .14) ** 2)) * Math.max(0, -v);
+      if (side === 1 && tile >= 2) {
+        const free = THREE.MathUtils.smoothstep(nz - j, PILLOW_SEAT_ROWS - 1, PILLOW_SEAT_ROWS + 2) * THREE.MathUtils.smoothstep(t, 0, .42);
+        y += free * (.009 * t - .014 * fold - .019 * tuck);
+      }
       uv.push((tile % 2 + .016 + .968 * i / nx) / 2, 1 - (Math.floor(tile / 2) + .016 + .968 * j / nz) / 2);
       const grow = 1 + .018 * (1 - t); // the welt bulges slightly outward
       pos.push(u * w / 2 * grow * (1 - .1 * v * v), side * y, v * d / 2 * grow * (1 - .1 * u * u)); // edges bulge in the middle, corners pull in to a point
-      const shade = .74 + .26 * Math.pow(t, .5); // the seam sits in a little shadow
+      const foot = THREE.MathUtils.smoothstep(v, .56, 1);
+      const shade = (.61 + .49 * Math.sqrt(t)) * (1 - .29 * fold - .3 * tuck) * (1 - .3 * foot);
       col.push(shade, shade, shade);
     }
-    const half = (nx + 1) * (nz + 1);
+    const half = PILLOW_HALF;
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const a = j * row + i, b2 = a + 1, c2 = a + row, d2 = c2 + 1;
       idx.push(a, c2, b2, b2, c2, d2); // the top sheet
@@ -1935,8 +1995,15 @@ let lanternMat = null;
     return g;
   };
   const pillowMat = new THREE.MeshStandardMaterial({ map: pillowCloth, vertexColors: true, roughness: .95 });
-  pillowMat.onBeforeCompile = fabricMat.onBeforeCompile; // the same fine weave as the sofa
-  pillowMat.customProgramCacheKey = () => "sofa-weave-pillow";
+  // A little grazing light on the spun yarn keeps the dark covers legible at night.
+  pillowMat.onBeforeCompile = (sh) => {
+    applySofaWeave(sh);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `
+      float nap = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+      outgoingLight += diffuseColor.rgb * vec3(.20, .175, .15) * (.18 + nap * nap);
+      #include <opaque_fragment>`);
+  };
+  pillowMat.customProgramCacheKey = () => "sofa-weave-pillow-nap";
   const sofaBox = new THREE.Box3().setFromObject(sofaObj);
   // [tile, x offset from the sofa centre, lean from upright, yaw, roll] - leaning on the backrest, one a little more turned than the other
   // Paul 2026-11-11: the pillows looked far bigger than the laptop on the coffee table; 40 x 27 x 40 cm is the common 16-inch throw pillow (they were 48 x 32 x 48)
@@ -1958,7 +2025,6 @@ let lanternMat = null;
   // plump, and the lower rows settled onto the seat. The search needs ray casts against the whole sofa mesh (about 1 s per pillow), so it is BAKED: the
   // numbers below are applied at load with no ray cast. If the sofa mesh ever changes, run `await __room.bakePillowFit()` in the console and paste its output
   // here. `__room.pillowFit()` measures how the pillows sit (mm; gap > 0 is air, < 0 is the pillow sunk into the sofa). The sofa mesh and tiles are untouched.
-  const PILLOW_NX = 24, PILLOW_NZ = 22, PILLOW_ROW = PILLOW_NX + 1, PILLOW_HALF = PILLOW_ROW * (PILLOW_NZ + 1), PILLOW_SEAT_ROWS = 6; // must match pillowGeo's nx, nz
   const PILLOW_REST = .003, PILLOW_PROBE = .06;
   const PILLOW_FIT = {"sofa-pillow-back-oat":{"leanDeg":24,"x":-0.21,"y":0.801,"z":-1.514,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,33,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,39,39,39,39,38,38,38,39,39,40,39,39,39,39,39,40,40,40,40,40,39,31,24,24,30,36,36,36,35,34,34,35,36,37,38,37,37,36,37,38,39,40,40,40,39,36,21,0,24,24,28,28,28,26,25,26,27,30,32,32,31,30,30,31,34,37,39,40,40,39,35,19,0,1,12,19,20,18,15,14,14,16,19,20,21,20,19,20,23,29,35,38,40,40,39,35,19,0,-15,9,21,22,17,11,7,5,5,6,6,6,5,5,8,13,22,31,37,39,40,39,35,19,0,24,24,32,31,25,19,12,7,3,0,-3,-5,-7,-7,-4,4,14,26,34,38,40,39,34,18,0,0,20,34,37,34,30,25,20,15,8,2,-3,-9,-13,-12,-6,6,19,30,37,39,38,33,17,0,0,18,34,38,39,37,35,33,29,23,18,10,-1,-11,-16,-13,-3,11,24,34,38,38,33,17,0,0,17,33,38,40,39,39,38,36,33,29,22,10,-4,-14,-17,-11,2,17,30,36,38,34,20,0,0,17,33,38,40,40,39,38,36,32,28,23,14,0,-13,-18,-15,-4,11,26,35,38,38,30,24,0,20,34,38,39,38,36,33,28,23,17,13,7,-3,-14,-19,-16,-6,8,23,33,38,39,33,24,24,30,37,38,36,33,28,23,17,11,6,2,-2,-9,-16,-18,-14,-4,9,22,31,35,37,32,24,24,32,37,33,28,23,17,11,5,1,-3,-7,-10,-15,-18,-17,-12,-5,5,15,22,28,31,29,24,24,32,27,18,13,9,6,2,-6,-9,-11,-13,-16,-18,-19,-17,-15,-11,-6,0,5,10,15,21,24,24,24,14,0,0,0,0,0,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-14,-11,-8,-5,-1,3,8],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,0,2,0,-2,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,0,0,-18,0,14,5,-2,-13,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,0,-32,0,0,0,22,5,-10,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-30,0,-45,0,0,0,0,36,12,-34,-36,-35,-35,-36,-37,-37,-37,-37,-36,-35,-34,-33,-32,-31,-30,-26,0,-34,0,0,0,0,0,0,0,0,-1,-1,-1,0,0,-1,-2,-3,-4,-5,-6,-8,-10,-12,-14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-3,-3,-3,0,0,0,0,0,0,4,2,1,0,0,-1,-3,-4,-4,-5,-5,0,-18,-17,-12,-9,-7,-5,0,0,0,0,0,0,0,0,11,6,2,-7,-6,-6,-7,-9,-12,-18,0,-30,-19,-12,-8,0,0,0,0,0,0,0,0,0,0,15,-7,-6,-5,-4,-5,-6,-8,-13,-21,0,-26,-13,-5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-2,-4,-6,-13,0,-18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-2,-3]},"sofa-pillow-back-blue":{"leanDeg":24,"x":0.79,"y":0.8052,"z":-1.514,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,33,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,33,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,24,31,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,0,21,36,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,40,40,40,40,39,40,40,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,40,39,39,38,38,38,39,40,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,40,39,38,36,34,34,35,37,39,40,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,39,38,34,30,27,27,30,34,37,39,40,33,24,0,19,35,39,40,40,40,40,40,40,40,40,38,35,29,22,18,18,23,29,34,37,39,33,24,0,19,35,39,40,40,40,40,40,40,40,39,36,30,21,12,8,8,14,21,28,33,37,32,24,0,18,34,39,40,40,40,40,40,40,39,37,32,23,12,2,-3,-2,3,10,17,24,30,29,24,0,16,32,38,40,40,40,40,40,40,38,34,26,14,2,-7,-11,-10,-5,1,6,12,19,23,24,0,14,30,37,39,40,40,40,40,39,35,28,17,4,-7,-13,-13,-9,-3,2,3,4,8,16,24,0,13,29,36,39,40,40,40,39,37,31,21,8,-5,-12,-11,-5,3,11,16,14,10,8,7,3,0,14,30,37,39,40,40,40,39,35,26,13,0,-10,-12,-4,7,18,26,30,28,24,18,6,-15,0,19,33,38,40,40,40,39,38,33,23,10,-4,-12,-10,1,13,23,29,33,34,33,30,17,0,24,30,38,39,39,38,37,37,36,32,23,11,-2,-10,-10,-1,8,15,21,26,29,32,34,28,24,24,32,38,36,34,32,31,29,28,26,21,13,2,-7,-9,-6,-1,4,9,13,17,23,28,28,24,24,30,32,28,24,20,16,14,12,12,10,6,0,-6,-10,-10,-8,-6,-2,1,5,11,17,21,24,24,23,18,12,7,2,-2,-5,-6,-7,-7,-8,-10,-12,-14,-14,-13,-12,-9,-8,-6,2,5,6,0,13,6,2,-3,-6,-10,-12,-15,-15,-15,-15,-15,-15,-15,-15,-14,-13,-12,-10,-11,-15,0,0,0,0],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-4,0,1,2,4,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-9,2,10,14,0,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-7,14,0,0,0,-29,-32,-33,-34,-35,-36,-36,-36,-35,-34,-34,-34,-35,-36,-38,-39,-40,-40,-40,-39,4,0,0,0,0,-16,-14,-11,-9,-7,-6,-4,-3,-2,-1,-1,-1,-1,-1,-2,-3,-4,-5,-6,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-3,-3,-3,-2,-2,-3,-3,0,0,2,3,0,0,0,0,0,0,0,0,0,0,-18,-14,-10,-8,-6,-5,-4,-4,-4,-4,-5,-7,-8,7,14,0,0,0,0,0,0,0,0,0,0,-24,-15,-9,-6,-4,-2,-2,-1,-2,-2,-3,-4,-6,-7,23,0,0,0,0,0,0,0,0,0,0,-17,-8,-4,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"sofa-pillow-green":{"leanDeg":12,"x":-0.27,"y":0.766,"z":-1.274,"rear":[0,0,0,0,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,0,2,7,16,30,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,33,24,0,3,12,25,35,39,40,40,40,40,40,40,40,40,40,40,39,39,38,38,38,38,39,33,24,0,4,14,27,36,39,40,39,39,38,38,38,38,39,39,38,37,35,34,33,33,34,37,32,24,0,5,16,28,36,39,39,38,36,34,34,34,35,35,34,33,30,26,23,22,23,27,32,31,24,0,9,21,31,37,39,38,35,31,27,26,26,27,27,25,22,17,12,8,7,11,18,27,29,24,0,16,29,35,39,39,36,31,25,20,18,18,18,16,13,8,2,-3,-6,-6,0,10,23,28,24,24,29,36,39,39,39,35,29,22,16,13,12,10,6,1,-5,-11,-15,-17,-15,-7,5,19,26,24,24,32,39,40,40,39,35,29,21,15,12,9,5,0,-7,-14,-19,-22,-22,-19,-12,1,17,25,24,24,31,38,39,40,39,36,30,23,17,13,8,3,-4,-12,-18,-22,-24,-24,-21,-14,-1,14,24,24,24,26,33,37,39,39,37,32,25,19,14,8,2,-5,-13,-19,-23,-24,-24,-22,-16,-4,12,23,24,-3,9,22,32,37,39,37,33,27,20,14,9,2,-4,-12,-18,-22,-24,-24,-23,-17,-6,9,21,24,-15,-2,11,25,34,38,37,33,27,21,14,9,3,-3,-9,-15,-20,-23,-24,-23,-18,-8,8,20,24,0,-2,5,19,32,36,36,32,27,21,15,9,5,0,-5,-10,-15,-20,-22,-22,-18,-8,8,20,24,0,-2,2,16,30,35,34,31,26,21,16,12,8,5,1,-4,-10,-16,-20,-20,-16,-5,9,21,24,0,-2,2,16,30,35,33,30,26,23,20,17,15,12,8,3,-4,-10,-15,-16,-11,-1,13,23,24,0,-2,3,18,31,35,33,29,27,26,26,24,23,20,16,10,3,-4,-8,-9,-4,6,19,26,24,0,-1,5,20,32,36,34,31,30,31,32,32,30,28,24,18,11,4,0,1,5,15,25,28,24,0,1,8,23,34,37,35,33,33,34,36,36,35,33,30,25,19,14,11,12,16,23,31,31,24,0,3,13,26,35,37,36,34,33,34,34,34,33,32,29,26,22,19,18,20,23,29,34,31,24,0,4,18,30,36,35,32,28,26,24,22,21,20,19,17,15,14,13,14,16,20,24,29,28,24,0,1,21,29,30,25,18,11,6,2,0,-1,-2,-3,-4,-5,-5,-4,-3,-1,1,4,10,17,24,0,-15,24,24,21,11,2,-6,-11,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-11,-6,-1],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,0,0,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,0,0,-32,-32,-32,-32,-32,-32,-32,-32,-32,-31,-30,-30,-31,-32,-32,-32,-32,-30,-29,-28,-26,-25,-23,0,0,-45,-39,-36,-32,-30,-29,-29,-28,-27,-26,-25,-25,-26,-26,-26,-25,-25,-24,-23,-23,-22,-20,-17,0,-22,-24,-18,-14,-11,-7,-5,-4,-2,0,0,0,0,0,0,0,0,0,0,-1,-3,-4,-5,-7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-3,-1,0,-1,-2,-3,-3,-4,-4,-4,-4,-4,4,-4,-4,-4,-4,-5,-5,-5,0,0,15,-15,-12,-8,-4,-3,-5,-6,-6,-7,-7,-6,-6,-6,-7,-7,-7,-8,-9,-9,-10,-12,-15,0,0,-4,-18,-15,-10,-6,-6,-5,-5,-5,-5,-4,-4,-4,-3,-3,-4,-5,-6,-7,-8,-9,-12,-17,0,0,-14,-15,-10,-6,-4,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,-1,-2,-4,-5,-9,0,0,-11,-8,-5,-3,-1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,-1]},"sofa-pillow-terracotta":{"leanDeg":12,"x":0.825,"y":0.7703,"z":-1.274,"rear":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,0,0,0,0,24,33,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,30,16,8,3,0,24,33,39,38,38,38,39,39,39,40,40,39,39,39,39,39,40,40,40,39,36,28,16,5,0,24,32,37,35,34,34,35,36,37,38,38,38,37,37,37,38,39,39,40,40,38,32,22,8,0,24,31,33,29,27,27,28,30,31,32,33,32,32,31,32,33,36,38,39,40,39,35,25,10,0,24,29,29,23,19,17,17,19,20,22,23,24,23,23,24,26,30,34,38,39,39,36,26,10,0,24,28,25,17,10,7,5,6,8,10,13,14,14,14,15,17,22,28,34,38,39,36,27,10,0,24,27,22,11,3,-3,-5,-5,-3,0,3,6,7,7,7,9,14,22,30,36,38,36,27,11,0,24,25,18,6,-4,-11,-14,-14,-12,-8,-3,0,1,1,1,3,8,17,27,35,38,36,28,11,0,24,24,16,2,-10,-17,-20,-20,-17,-13,-8,-5,-3,-3,-2,0,6,16,26,34,38,37,30,14,0,24,23,13,-1,-13,-20,-23,-22,-20,-15,-11,-7,-6,-5,-3,0,7,17,28,35,38,38,33,19,0,24,23,12,-3,-14,-21,-23,-23,-20,-16,-12,-9,-7,-5,-3,2,10,20,30,36,39,39,38,30,24,24,23,13,-2,-13,-19,-21,-21,-19,-16,-12,-9,-7,-4,0,5,13,23,32,38,40,40,40,33,24,24,24,14,1,-10,-16,-18,-18,-16,-13,-10,-7,-4,-1,3,9,18,27,34,38,40,40,40,33,24,24,25,18,5,-4,-10,-13,-13,-12,-9,-6,-3,0,4,9,15,22,30,36,39,40,40,40,33,24,24,27,22,11,2,-4,-7,-7,-6,-3,0,4,8,12,16,21,27,33,37,39,40,40,40,33,24,24,29,26,17,9,3,0,0,2,5,9,13,17,20,24,28,32,36,39,40,40,40,40,33,24,24,30,31,23,16,11,8,8,11,14,18,22,26,29,31,34,36,38,39,40,40,40,40,33,24,24,32,34,29,23,19,17,17,20,23,27,30,32,34,35,37,38,39,39,39,40,40,40,33,24,24,32,35,31,27,24,22,22,24,26,28,30,31,32,33,33,34,35,36,37,38,39,39,33,24,24,29,30,25,21,18,16,15,15,16,16,17,18,18,19,20,21,23,26,29,32,35,37,32,24,24,19,12,6,2,-1,-3,-4,-4,-4,-4,-4,-4,-4,-3,-2,-1,1,4,9,15,21,26,30,24,3,-3,-8,-12,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-15,-13,-9,-3,3,10,19,24],"seat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-18,-24,-26,-27,-29,-30,-31,-32,-32,-32,-31,-30,-30,-30,-31,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-32,-19,-22,-23,-24,-25,-25,-25,-25,-25,-24,-24,-24,-25,-26,-27,-28,-29,-30,-30,-29,-29,-29,-29,-29,-30,-9,-7,-5,-3,-2,0,0,0,0,0,0,0,0,0,0,0,0,-2,-3,-5,-7,-9,-11,-13,-17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-5,-5,-5,-4,-4,-1,0,-4,-4,-4,-4,-4,-4,-4,-4,-4,-3,-4,-4,-4,-4,-5,-5,-5,-5,-15,-12,-10,-9,-8,-8,-7,-7,-6,-6,-6,-6,-6,-6,-6,-6,-6,-7,-7,-8,-10,-11,-13,-16,-18,-18,-13,-10,-8,-7,-5,-5,-4,-4,-3,-3,-3,-3,-3,-3,-3,-4,-5,-6,-7,-9,-12,-14,-19,-26,-10,-6,-4,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-3,-4,-7,-9,-13,-21,-1,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,-2,-3,-4,-7]}};
   const sofaMeshes = []; sofaObj.traverse((o) => { if (o.isMesh) sofaMeshes.push(o); });
@@ -1973,7 +2039,7 @@ let lanternMat = null;
       seat: (index) => { v.fromBufferAttribute(pos, index).applyMatrix4(p.matrixWorld); o.copy(v); o.y += .05; const t = fitDistance(o, down, .2); return t === null ? null : t - .05; },
     };
   };
-  // the vertex order of the baked seat rows: front sheet (0) then rear sheet (HALF), rows NZ-3..NZ, columns 0..NX
+  // Baked seat rows: last PILLOW_SEAT_ROWS of the front sheet, then the rear sheet.
   const seatIndices = () => { const list = []; for (const base of [0, PILLOW_HALF]) for (let j = PILLOW_NZ - PILLOW_SEAT_ROWS + 1; j <= PILLOW_NZ; j++) for (let i = 0; i <= PILLOW_NX; i++) list.push(base + j * PILLOW_ROW + i); return list; };
   const applyPillowFit = (p, fit) => {
     const pos = p.geometry.attributes.position;
@@ -2019,7 +2085,13 @@ let lanternMat = null;
   // Bake into the original vertex colours once, without shadow maps or decals.
   {
     const world = new THREE.Vector3();
-    const cushions = pillowDefs.map((def) => scene.getObjectByName(def[5]));
+    const cushions = pillowDefs.map((def) => {
+      const p = scene.getObjectByName(def[5]);
+      // Centre the contact shade on the lower front fold, which shifts as the pillow leans.
+      const foot = new THREE.Vector3().fromBufferAttribute(p.geometry.attributes.position,
+        (PILLOW_NZ - 1) * PILLOW_ROW + PILLOW_NX / 2).applyMatrix4(p.matrixWorld);
+      return { p, foot };
+    });
     sofaObj.traverse((m) => {
       if (!m.isMesh) return;
       const { position, color } = m.geometry.attributes;
@@ -2038,12 +2110,19 @@ let lanternMat = null;
         const split = Math.exp(-((dx / .025) ** 2));
         const seat = THREE.MathUtils.smoothstep(world.y, .32, .39) * (1 - THREE.MathUtils.smoothstep(world.y, .59, .72));
         const under = Math.exp(-(((world.y - .339) / .029) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .76, .82));
-        let shade = (1 - .55 * split * seat) * (1 - .5 * under);
-        for (const p of cushions) {
+        // Broad, low-contrast shading along the upholstered channels, under the fine piping.
+        const valley = Math.exp(-((dx / .078) ** 2));
+        const roll = Math.exp(-(((world.y - .5) / .046) ** 2)) * THREE.MathUtils.smoothstep(world.z, sofaBox.max.z - .085, sofaBox.max.z);
+        let shade = (1 - (.35 * split + .19 * valley) * seat) * (1 - .5 * under);
+        shade *= 1 + .18 * roll * (1 - THREE.MathUtils.smoothstep(dx, .74, .82));
+        for (const { p, foot } of cushions) {
           const dx = (world.x - p.position.x) / .235;
           const dz = (world.z - p.position.z - .032) / .174;
           const dy = (world.y - p.position.y + .205) / .128;
           shade *= 1 - .74 * Math.exp(-(dx ** 4 + dz * dz + dy * dy));
+          const across = (world.x - foot.x) / .177, depth = (world.z - foot.z) / .059;
+          const height = (world.y - foot.y) / .055;
+          shade *= 1 - .53 * Math.exp(-(across ** 4 + depth * depth + height * height));
         }
         color.setXYZ(i, color.getX(i) * shade, color.getY(i) * shade, color.getZ(i) * shade);
       }
@@ -3587,6 +3666,7 @@ let lanternMat = null;
     const screenLevel = ({ rain: .1, family: .08, tech: .15, chic: .08, slow: .07, golden: .07, tv: .46 })[mood];
     return {
       hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
+      sofaBounce: mood === "tv" ? .72 : 0,
       floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
       winCol: new THREE.Color(m.winCol), out: new THREE.Color(m.out), hemiSky: new THREE.Color(tint.hemiSky), sideWall: new THREE.Color(tint.sideWall), entryWall: new THREE.Color(tint.entryWall), tvWall: TV_STRIP_GLOW[mood], wallWarmth: WALLS_WITHOUT_WARM_WASH.has(state.wall) ? 0 : TV_WALL_WASH[mood], screenReflection: mood === "tv" ? .17 : 0, screenLevel,
@@ -3597,6 +3677,7 @@ let lanternMat = null;
   function setLights(v) {
     if (state.floor === "oak") floorMat.roughness = ({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55;
     else floorMat.roughness = FLOORS[state.floor].roughness;
+    sofaBounce.value = v.sofaBounce;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
