@@ -130,12 +130,6 @@ test("a napping cat drifts little Zzz", async ({ page }) => {
   ).toBe(true);
 });
 
-test("a really happy MG gets a warm glow", async ({ page }) => {
-  await open(page, { prefs: { mood: 88, interactions: 7, theme: "sunlit", lang: "zh" } });
-  await expect(page.locator("#stage")).toHaveClass(/mood-high/);
-  expect((await info(page)).mood).toBe(88);
-});
-
 test("themes switch the stage and the page speaks both languages", async ({ page }) => {
   await open(page);
   expect((await info(page)).theme).toBe("sunlit");
@@ -243,4 +237,56 @@ test("the page carries share metadata and sits in the sitemap", async ({ page })
   const xml = await (await page.request.get("/sitemap.xml")).text();
   expect(xml).toContain("https://paulstradecraft.com/mg-mini-demo/");
   expect(xml).toContain("https://paulstradecraft.com/mg-mini-demo/?lang=en");
+});
+test("achievements unlock with a toast, are counted, and survive a reload", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／12");
+  expect(await page.locator(".badge").count()).toBe(12);
+  const box = await page.locator("#pet").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／12", { timeout: 4000 });
+  await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
+  await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：摸摸頭");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／12", { timeout: 10000 });
+  await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
+});
+
+test("the laser dot darts around and MG catches it", async ({ page }) => {
+  await open(page);
+  await page.locator("#btnLaser").click();
+  await expect(page.locator(".stage-laser")).toHaveCount(1, { timeout: 3000 });
+  await expect(page.locator(".stage-laser")).toHaveCount(0, { timeout: 14000, intervals: [300] });
+  await expect(page.locator('.badge[aria-label="已解鎖：抓到雷射筆"]')).toHaveCount(1, { timeout: 6000 });
+  await expect.poll(async () => await frame(page), { timeout: 8000, intervals: [300] }).toMatch(IDLE);
+});
+
+test("tapping the window swaps day and night", async ({ page }) => {
+  await open(page);
+  expect((await info(page)).theme).toBe("sunlit");
+  const win = await page.locator(".stage-window").boundingBox();
+  await page.mouse.click(win.x + win.width / 2, win.y + win.height / 2);
+  await expect.poll(async () => (await info(page)).theme, { timeout: 3000 }).toBe("lamp");
+  await expect(page.locator('.theme-pill[data-theme-pick="lamp"]')).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.click(win.x + win.width / 2, win.y + win.height / 2);
+  await expect.poll(async () => (await info(page)).theme, { timeout: 3000 }).toBe("sunlit");
+});
+
+test("a greeting and a mood word give the desk a little personality in both languages", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#greet")).not.toHaveText("");
+  await expect(page.locator("#moodWord")).toHaveText("好奇");
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator("#greet")).toHaveText(/morning|afternoon|Evening|Late night/);
+  await expect(page.locator("#moodWord")).toHaveText("Curious");
+  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/12");
+  await expect(page.locator("#btnLaser")).toContainText("Laser Dot");
+});
+
+test("a really happy cat is named and glows", async ({ page }) => {
+  await open(page, { prefs: { mood: 88, interactions: 7, theme: "sunlit", lang: "zh" } });
+  await expect(page.locator("#stage")).toHaveClass(/mood-high/);
+  await expect(page.locator("#moodWord")).toHaveText("超開心");
+  expect((await info(page)).mood).toBe(88);
 });

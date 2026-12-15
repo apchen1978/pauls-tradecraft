@@ -51,8 +51,8 @@
       musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
       musicTrack: "原創小曲 · 窗邊小步舞", musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
-      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱",
-      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · W 揮手 · D 跳舞 · Esc 回中間",
+      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆",
+      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · W 揮手 · D 跳舞 · Esc 回中間",
       posesTitle: "表情與動作 · {n} 種姿態（含 v2 表情包）",
       footerTag: "Cozy Desk Edition · {n} 姿態＋桌面互動道具 · WebP 按需載入（首屏約 0.13 MB）",
       footerNote: "網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。",
@@ -68,6 +68,21 @@
       sayBox: ["紙箱！我要躲進去～", "這裡是我的秘密基地 ♥"],
       sayLove: "最喜歡你了！♥",
       sayThrow: ["咻——！", "飛起來了～"],
+      sayLaser: ["紅點在那裡！", "抓到你了！", "別跑別跑～"],
+      greetMorning: "🌅 早安，窗邊剛亮",
+      greetDay: "☀️ 午安，陽光正好",
+      greetEvening: "🌇 傍晚了，檯燈準備好了",
+      greetNight: "🌙 夜深了，MG 陪你一下",
+      windowHint: "點窗戶可以切換日夜",
+      windowToggle: "點窗戶換了日夜 ☀️🌙",
+      moodLevels: ["想睡", "好奇", "開心", "超開心", "幸福滿分", "幸福破表"],
+      moodUp: function (word) { return "心情升級：" + word + "！"; },
+      badgesTitle: "小小成就 · {got}／{all}",
+      badgesSub: "每一枚都會記住，慢慢收集",
+      badgeOn: "已解鎖",
+      badgeOff: "還沒解鎖",
+      badgeToast: function (name) { return "🎉 新徽章：" + name; },
+      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分" },
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -94,8 +109,8 @@
       musicPlay: "Play desk music", musicPause: "Pause desk music",
       musicTrack: "Original music · A Waltz by the Window", musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
-      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box",
-      shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · W Wave · D Dance · Esc Center",
+      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot",
+      shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · R Laser · W Wave · D Dance · Esc Center",
       posesTitle: "Expressions & Poses · {n} States",
       footerTag: "Cozy Desk Edition · {n} poses + interactive toys · WebP loaded on demand (~0.13 MB first paint)",
       footerNote: "Web mini edition (original desktop pet in Python + PySide6) · Local browser interaction only.",
@@ -111,6 +126,21 @@
       sayBox: ["A box! I am hiding in it~", "This is my secret base ♥"],
       sayLove: "I love you too! ♥",
       sayThrow: ["Wheee!", "Flying~"],
+      sayLaser: ["There is the red dot!", "Got you!", "Hold still~"],
+      greetMorning: "🌅 Good morning — the window just lit up",
+      greetDay: "☀️ Good afternoon — the sun is just right",
+      greetEvening: "🌇 Evening — the lamp is ready",
+      greetNight: "🌙 Late night — MG keeps you company",
+      windowHint: "Tap the window to swap day and night",
+      windowToggle: "Tapped the window — day and night swapped ☀️🌙",
+      moodLevels: ["Sleepy", "Curious", "Happy", "Super happy", "Blissful", "Over the moon"],
+      moodUp: function (word) { return "Mood up: " + word + "!"; },
+      badgesTitle: "Little achievements · {got}/{all}",
+      badgesSub: "Each one is remembered — collect them at your own pace",
+      badgeOn: "Unlocked",
+      badgeOff: "Locked",
+      badgeToast: function (name) { return "🎉 New badge: " + name; },
+      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss" },
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -129,6 +159,7 @@
   var moodFill = document.getElementById("moodFill");
   var moodPct = document.getElementById("moodPct");
   var petCountLabel = document.getElementById("petCountLabel");
+  var moodWord = document.getElementById("moodWord");
 
   var PREFS_KEY = "mg-cozy-desk-v1";
   var DEFAULT_MOOD = 40;
@@ -149,7 +180,7 @@
   function savePrefs() {
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
-        mood: mood, interactions: interactions, theme: theme, lang: lang
+        mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -173,6 +204,7 @@
 
   var mood = Number.isInteger(prefs.mood) && prefs.mood >= DEFAULT_MOOD && prefs.mood <= 100 ? prefs.mood : DEFAULT_MOOD;
   var interactions = Number.isSafeInteger(prefs.interactions) && prefs.interactions >= 0 ? prefs.interactions : 0;
+  var badges = prefs.badges && typeof prefs.badges === "object" && !Array.isArray(prefs.badges) ? prefs.badges : {};
   var napTimer = null;
   var activeToyEl = null;
   var zzzTimer = null;
@@ -181,6 +213,7 @@
   var lastPetAt = 0;
   var velX = 0;
   var lastMoveAt = 0;
+  var badgeToastTimer = null;
 
   // Lazy frames (DSH 2026-12-16): the pack is 58 frames. The first paint carries only the resting cat; the rest
   // arrives once the visitor starts playing, one state at a time in idle time.
@@ -320,9 +353,72 @@
     }
   }
 
+  // --- Little achievements: twelve small things to find, remembered between visits ---------------------------
+  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood"];
+  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛" };
+
+  function badgeToast(text) {
+    var el = document.getElementById("badgeToast");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add("show");
+    if (badgeToastTimer) clearTimeout(badgeToastTimer);
+    badgeToastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  function updateBadges() {
+    var row = document.getElementById("badgesRow");
+    if (!row) return;
+    var t = I18N[lang];
+    var got = 0;
+    row.innerHTML = "";
+    BADGE_IDS.forEach(function (id) {
+      var on = !!badges[id];
+      if (on) got += 1;
+      var chip = document.createElement("span");
+      chip.className = "badge" + (on ? " is-on" : "");
+      chip.setAttribute("role", "listitem");
+      chip.setAttribute("aria-label", (on ? t.badgeOn : t.badgeOff) + "：" + t.badges[id]);
+      chip.title = (on ? t.badgeOn : t.badgeOff) + " · " + t.badges[id];
+      chip.innerHTML = '<span class="badge-icon" aria-hidden="true">' + BADGE_ICONS[id] + '</span><span class="badge-name">' + t.badges[id] + '</span><span class="badge-mark" aria-hidden="true">' + (on ? "✓" : "·") + "</span>";
+      row.appendChild(chip);
+    });
+    var title = document.getElementById("badgesTitle");
+    if (title) title.textContent = t.badgesTitle.replace("{got}", got).replace("{all}", BADGE_IDS.length);
+  }
+
+  function unlockBadge(id) {
+    if (badges[id]) return;
+    badges[id] = true;
+    savePrefs();
+    updateBadges();
+    playTone("chime");
+    var t = I18N[lang];
+    badgeToast(t.badgeToast(t.badges[id] || id));
+  }
+
+  function moodLevelIndex(value) {
+    if (value >= 100) return 5;
+    if (value >= 93) return 4;
+    if (value >= 76) return 3;
+    if (value >= 56) return 2;
+    if (value >= 31) return 1;
+    return 0;
+  }
+
+  function greetingText() {
+    var h = new Date().getHours();
+    var t = I18N[lang];
+    if (h >= 5 && h < 11) return t.greetMorning;
+    if (h >= 11 && h < 17) return t.greetDay;
+    if (h >= 17 && h < 22) return t.greetEvening;
+    return t.greetNight;
+  }
+
   function reflectMood() {
     moodFill.style.width = mood + "%";
     moodPct.textContent = mood + "%";
+    if (moodWord) moodWord.textContent = I18N[lang].moodLevels[moodLevelIndex(mood)];
     petCountLabel.textContent = I18N[lang].countFmt(interactions);
     // Cute: a warm glow once MG is really happy.
     stage.classList.toggle("mood-high", mood >= 80);
@@ -338,6 +434,12 @@
       playTone("chime");
       celebrateBurst();
       setLabel(I18N[lang].sayFull, 3000);
+      unlockBadge("mood");
+    } else if (moodLevelIndex(mood) > moodLevelIndex(prev)) {
+      // A level-up gets its own toast so the cat's own line is not clobbered.
+      playTone("chime");
+      badgeToast(I18N[lang].moodUp(I18N[lang].moodLevels[moodLevelIndex(mood)]));
+      if (reasonText) setLabel(reasonText, 2400);
     } else if (reasonText) {
       setLabel(reasonText, 2400);
     }
@@ -482,6 +584,7 @@
     var now = performance.now();
     petStreak = now - lastPetAt < 1400 ? petStreak + 1 : 1;
     lastPetAt = now;
+    unlockBadge("pet");
     if (petStreak >= 3) {
       petStreak = 0;
       pose = "heart";
@@ -489,6 +592,7 @@
       playTone("chime");
       celebrateBurst();
       bumpMood(6, I18N[lang].sayLove);
+      unlockBadge("combo");
     }
     setTimeout(function () { if (!dragging && !activeToyEl && current === pose) returnToIdle(); }, 2200);
   }
@@ -530,6 +634,7 @@
         spawnParticle(nowPos.x - 16, nowPos.y - 40, "🐟", "var(--gold)");
         play("heart", null, {});
         bumpMood(14, pick(I18N[lang].sayTreat));
+        unlockBadge("fish");
         setTimeout(function () { if (!dragging && !activeToyEl && current === "heart") returnToIdle(); }, 2200);
       });
     }
@@ -577,6 +682,7 @@
         spawnParticle(nowPos.x + 16, nowPos.y - 36, "✨", "var(--gold)");
         play("happy", null, {});
         bumpMood(12, pick(I18N[lang].sayYarn));
+        unlockBadge("yarn");
         setTimeout(function () { if (!dragging && !activeToyEl && current === "happy") returnToIdle(); }, 2200);
       });
     }
@@ -640,6 +746,7 @@
       spawnParticle(pos.x - 16, pos.y - 44, "✨", "var(--accent)");
       play("jump", null, {});
       bumpMood(10, pick(I18N[lang].sayWand));
+      unlockBadge("wand");
       setTimeout(function () {
         if (activeToyEl === wand) clearActiveToy();
         if (!dragging && current === "jump") returnToIdle();
@@ -670,6 +777,7 @@
       if (activeToyEl !== box) return;
       play("cute", null, {});
       bumpMood(10, pick(I18N[lang].sayBox));
+      unlockBadge("box");
       setTimeout(function () {
         if (activeToyEl !== box) return;
         playTone("chime");
@@ -683,9 +791,60 @@
     });
   }
 
+  // --- Cute Toy: Laser Dot (it darts around the desk; MG chases it twice and catches it) ---
+  function spawnLaser() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var laser = document.createElement("div");
+    laser.className = "stage-laser";
+    stage.appendChild(laser);
+    activeToyEl = laser;
+    playTone("boing");
+    var hops = 0;
+    function moveDot() {
+      if (activeToyEl !== laser) return;
+      var sr = stage.getBoundingClientRect();
+      var tx = sr.width * (0.16 + Math.random() * 0.68);
+      var ty = Math.max(sr.height * 0.6, Math.min(sr.height - 60, sr.height * (0.66 + Math.random() * 0.14)));
+      laser.style.left = tx + "px";
+      laser.style.top = ty + "px";
+      if (hops === 0) setLabel(pick(I18N[lang].sayLaser), 1200);
+      walkTo(tx, ty - 8, function () {
+        if (activeToyEl !== laser) return;
+        hops += 1;
+        if (hops >= 2) {
+          clearActiveToy();
+          playTone("chime");
+          var pos = petCenter();
+          spawnParticle(pos.x, pos.y - 50, "✨", "var(--gold)");
+          spawnParticle(pos.x - 14, pos.y - 42, "♥", "var(--accent)");
+          play("happy", null, {});
+          bumpMood(12, pick(I18N[lang].sayLaser));
+          unlockBadge("laser");
+          setTimeout(function () { if (!dragging && current === "happy") returnToIdle(); }, 1600);
+        } else {
+          playTone("boing");
+          setTimeout(moveDot, 380);
+        }
+      });
+    }
+    moveDot();
+  }
+
   // --- Stage Click -> Call MG Over ---
   stage.addEventListener("pointerdown", function (e) {
     if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar")) return;
+    // Cute egg: tapping the window swaps day and night.
+    if (e.target.closest(".stage-window")) {
+      var nextTheme = document.documentElement.dataset.theme === "lamp" ? "sunlit" : "lamp";
+      theme = nextTheme;
+      applyTheme(nextTheme);
+      savePrefs();
+      playTone("chime");
+      setLabel(I18N[lang].windowToggle, 1600);
+      return;
+    }
     if (current === "sleep") { wake(); return; }
     var sr = stage.getBoundingClientRect();
     var tx = e.clientX - sr.left;
@@ -784,6 +943,7 @@
     // Cute: throw MG and it skids on to a landing spot, squashes, and beams.
     var thrown = !reducedMotion.matches && Math.abs(velX) > 0.55;
     if (thrown) {
+      unlockBadge("throw");
       var start = petCenter();
       var target = clampPetPosition(start.x + Math.max(-1, Math.min(1, velX)) * 190, start.y);
       velX = 0;
@@ -798,6 +958,7 @@
       return;
     }
     velX = 0;
+    unlockBadge("walk");
     returnToIdle();
   }
   pet.addEventListener("pointerup", endDrag);
@@ -917,6 +1078,7 @@
       play("wave", null, {});
       playTone("chime");
       bumpMood(12, I18N[lang].starWin);
+      unlockBadge("stars");
       celebrateBurst();
       if (e.detail === 0) starsButton.focus();
     } else {
@@ -938,7 +1100,7 @@
     }
     updateExtras();
   });
-  deskMusic.addEventListener("play", updateExtras);
+  deskMusic.addEventListener("play", function () { unlockBadge("music"); updateExtras(); });
   deskMusic.addEventListener("pause", updateExtras);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) deskMusic.pause();
@@ -957,6 +1119,7 @@
     document.getElementById("uiTitle").textContent = t.title;
     document.getElementById("uiBadge").textContent = fill(t.badge);
     document.getElementById("uiSubtitle").textContent = t.sub;
+    document.getElementById("greet").textContent = greetingText();
     document.getElementById("moodLabel").textContent = t.moodLabel;
     petCountLabel.textContent = t.countFmt(interactions);
     document.getElementById("btnAuto").textContent = autoWander ? t.autoOn : t.autoOff;
@@ -974,6 +1137,9 @@
       if (t[k]) el.textContent = t[k];
     });
     updateExtras();
+    updateBadges();
+    reflectMood();
+    document.querySelector(".stage-window").title = t.windowHint;
     Object.keys(t.poses).forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.textContent = t.poses[id];
@@ -1030,6 +1196,7 @@
   document.getElementById("btnYarn").addEventListener("click", spawnYarnBall);
   document.getElementById("btnWand").addEventListener("click", spawnWand);
   document.getElementById("btnBox").addEventListener("click", spawnBox);
+  document.getElementById("btnLaser").addEventListener("click", spawnLaser);
   document.getElementById("btnPetNow").addEventListener("click", petMG);
   document.getElementById("btnReset").addEventListener("click", function () {
     clearActiveToy();
@@ -1049,6 +1216,7 @@
     else if (key === "y") spawnYarnBall();
     else if (key === "f") spawnWand();
     else if (key === "g") spawnBox();
+    else if (key === "r") spawnLaser();
     else if (key === "m") document.getElementById("btnSound").click();
     else if (map[key]) play(map[key], null, {});
   });
