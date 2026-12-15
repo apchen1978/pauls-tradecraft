@@ -852,6 +852,8 @@
     .stage-decor, .stage-print { pointer-events: auto; cursor: pointer; }
     .stage-decor:hover, .stage-print:hover { filter: brightness(1.04); }
     .music-row { display: flex; gap: 6px; align-items: stretch; }
+    .music-full { display: inline-block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+    .music-full:hover, .music-full:focus-visible { text-decoration: underline; }
     .desk-extra .music-row .toy-btn { width: auto; flex: 1 1 auto; min-width: 0; }
     .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
     .daily { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
@@ -1190,9 +1192,12 @@
           <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
           <button type="button" class="toy-btn music-next" id="btnMusicNext" aria-label="換一首"><span aria-hidden="true">⇄</span><span data-i18n="musicNext">換一首</span></button>
         </div>
-        <p id="musicTrack" role="status">原創小曲 · 窗邊小步舞</p>
-        <audio id="deskMusic" src="assets/mg-window-waltz.mp3" preload="none" loop></audio>
-        <audio id="deskMusicBox" src="assets/mg-musicbox.mp3" preload="none" loop></audio>
+        <p id="musicTrack" role="status">原創曲 · 十里洋場（節錄）</p>
+        <a class="music-full" id="musicFull" href="/music-lounge/?lang=zh" data-i18n="musicFull">在 Music Lounge 聽完整版 →</a>
+        <audio class="desk-music" id="deskMusic" src="assets/mg-bund-swing.mp3" preload="none" loop></audio>
+        <audio class="desk-music" id="deskMusicGame" src="assets/mg-late-night-game.mp3" preload="none" loop></audio>
+        <audio class="desk-music" id="deskMusicAdagio" src="assets/mg-adagio.mp3" preload="none" loop></audio>
+        <audio class="desk-music" id="deskMusicAlley" src="assets/mg-afternoon-alley.mp3" preload="none" loop></audio>
       </div>
     </div>
     <a class="garage-portal" id="garagePortal" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech">
