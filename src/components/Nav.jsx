@@ -198,7 +198,6 @@ export default function Nav() {
                 <FilePdf size={17} aria-hidden />
                 {t.hero.ctaOnePager}
               </a>
-              {compact && contact}
             </div>
           </div>
         </div>
