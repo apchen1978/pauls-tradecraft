@@ -12,7 +12,8 @@ const PREFS_KEY = "mg-cozy-desk-v1";
 
 async function open(page, { width = 1440, height = 900, lang = "zh", prefs = null } = {}) {
   await page.setViewportSize({ width, height });
-  if (prefs) await page.addInitScript(([k, v]) => window.localStorage.setItem(k, JSON.stringify(v)), [PREFS_KEY, prefs]);
+  // Seed only when nothing is stored yet, so a reload keeps whatever the page itself saved.
+  if (prefs) await page.addInitScript(([k, v]) => { if (!window.localStorage.getItem(k)) window.localStorage.setItem(k, JSON.stringify(v)); }, [PREFS_KEY, prefs]);
   await page.goto(PAGE + (lang === "en" ? "?lang=en" : ""), { waitUntil: "load" });
   await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
 }
@@ -340,4 +341,51 @@ test("the mug and plant, and the framed picture, answer when tapped", async ({ p
   const frame = await page.locator(".stage-print").boundingBox();
   await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height / 2);
   await expect.poll(async () => FRAME.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+});
+
+function localDateKey(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+test("there are two desk tunes and the next-tune button swaps them", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊小步舞");
+  await page.locator("#btnMusic").click();
+  await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
+  await expect.poll(() => page.evaluate(() => ({ waltz: document.getElementById("deskMusic").paused, box: document.getElementById("deskMusicBox").paused })), { timeout: 4000 }).toEqual({ waltz: false, box: true });
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊八音盒", { timeout: 4000 });
+  await expect.poll(() => page.evaluate(() => ({ waltz: document.getElementById("deskMusic").paused, box: document.getElementById("deskMusicBox").paused })), { timeout: 5000 }).toEqual({ waltz: true, box: false });
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊小步舞", { timeout: 4000 });
+  await page.locator("#btnMusic").click();
+  await expect(page.locator("#stage")).not.toHaveClass(/music-on/, { timeout: 4000 });
+  await expect(page.locator("#musicAction")).toHaveText("播放桌邊音樂");
+  // while paused, next-tune only switches the selection
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊八音盒", { timeout: 4000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => document.getElementById("deskMusicBox").paused)).toBe(true);
+});
+
+test("today's little quest completes once and is remembered", async ({ page }) => {
+  const today = localDateKey();
+  await open(page, { prefs: { daily: { date: today, id: "fish", done: false }, lastVisit: today, streak: 1, mood: 40, interactions: 0, theme: "sunlit", lang: "zh" } });
+  await expect(page.locator("#daily")).toContainText("今日小任務：丟一次小魚乾");
+  await expect(page.locator("#daily")).toContainText("完成 +8 心情");
+  await page.locator("#btnTreat").click();
+  await expect(page.locator("#daily")).toContainText("今日已完成：丟一次小魚乾", { timeout: 12000 });
+  await expect(page.locator("#badgeToast")).toHaveText("今日小任務完成！");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await expect(page.locator("#daily")).toContainText("今日已完成：丟一次小魚乾", { timeout: 6000 });
+});
+
+test("a second visit in a row counts the streak, in both languages", async ({ page }) => {
+  await open(page, { prefs: { lastVisit: localDateKey(-1), streak: 2, mood: 40, interactions: 0, theme: "sunlit", lang: "zh" } });
+  await expect(page.locator("#greet")).toContainText("連續第 3 天");
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator("#greet")).toContainText("3-day streak");
 });

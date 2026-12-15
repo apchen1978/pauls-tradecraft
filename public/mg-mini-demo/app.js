@@ -49,7 +49,7 @@
       starName: function (count) { return "點亮第 " + count + " 顆星"; },
       starWin: "三顆都亮了！MG 收到了。",
       musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
-      musicTrack: "原創小曲 · 窗邊小步舞", musicError: "這次沒能播放，再試一次。",
+      musicTrack: "原創小曲 · 窗邊小步舞", musicTrackBox: "原創小曲 · 窗邊八音盒", musicNext: "換一首", musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
       treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆",
       shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · W 揮手 · D 跳舞 · Esc 回中間",
@@ -87,6 +87,12 @@
       badgeToast: function (name) { return "🎉 新徽章：" + name; },
       badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分" },
       badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%" },
+      dailyPrefix: "今日小任務：",
+      dailyDonePrefix: "今日已完成：",
+      dailyReward: "完成 +8 心情",
+      dailyDone: "今日小任務完成！",
+      dailyTasks: { fish: "丟一次小魚乾", yarn: "丟一次毛線球", wand: "揮一次逗貓棒", box: "讓牠躲一次紙箱", laser: "抓一次雷射筆", throw: "把牠丟出去一次", chin: "搔一次下巴", music: "播一次桌邊音樂", star: "點亮一顆星" },
+      streak: function (n) { return "連續第 " + n + " 天"; },
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -111,7 +117,7 @@
       starName: function (count) { return "Light up star " + count; },
       starWin: "All three stars are lit. MG loves them!",
       musicPlay: "Play desk music", musicPause: "Pause desk music",
-      musicTrack: "Original music · A Waltz by the Window", musicError: "Music did not start. Try again.",
+      musicTrack: "Original music · A Waltz by the Window", musicTrackBox: "Original music · A Music Box by the Window", musicNext: "Next tune", musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
       treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot",
       shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · R Laser · W Wave · D Dance · Esc Center",
@@ -149,6 +155,12 @@
       badgeToast: function (name) { return "🎉 New badge: " + name; },
       badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss" },
       badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%" },
+      dailyPrefix: "Today's little quest: ",
+      dailyDonePrefix: "Done today: ",
+      dailyReward: "Done +8 mood",
+      dailyDone: "Today's quest complete!",
+      dailyTasks: { fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Let MG hide in the box", laser: "Catch the laser dot", throw: "Give MG a throw", chin: "Give a chin scratch", music: "Play the desk tune", star: "Light up a star" },
+      streak: function (n) { return n + "-day streak"; },
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -189,7 +201,7 @@
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
-        autoWander: autoWander, soundOn: soundOn
+        autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -214,6 +226,21 @@
   var mood = Number.isInteger(prefs.mood) && prefs.mood >= DEFAULT_MOOD && prefs.mood <= 100 ? prefs.mood : DEFAULT_MOOD;
   var interactions = Number.isSafeInteger(prefs.interactions) && prefs.interactions >= 0 ? prefs.interactions : 0;
   var badges = prefs.badges && typeof prefs.badges === "object" && !Array.isArray(prefs.badges) ? prefs.badges : {};
+  var DAILY_TASKS = ["fish", "yarn", "wand", "box", "laser", "throw", "chin", "music", "star"];
+  function dateKey(d) {
+    var t = d || new Date();
+    return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  }
+  var todayKey = dateKey();
+  var yesterdayKey = dateKey(new Date(Date.now() - 86400000));
+  var daily = prefs.daily && prefs.daily.date === todayKey && DAILY_TASKS.indexOf(prefs.daily.id) !== -1 ? prefs.daily : null;
+  if (!daily) {
+    var dailyHash = 0;
+    for (var dhi = 0; dhi < todayKey.length; dhi++) dailyHash = (dailyHash * 31 + todayKey.charCodeAt(dhi)) >>> 0;
+    daily = { date: todayKey, id: DAILY_TASKS[dailyHash % DAILY_TASKS.length], done: false };
+  }
+  var streak = prefs.lastVisit === todayKey ? (prefs.streak || 1) : (prefs.lastVisit === yesterdayKey ? (prefs.streak || 1) + 1 : 1);
+  prefs.lastVisit = todayKey;
   var napTimer = null;
   var activeToyEl = null;
   var zzzTimer = null;
@@ -438,10 +465,34 @@
   function greetingText() {
     var h = new Date().getHours();
     var t = I18N[lang];
-    if (h >= 5 && h < 11) return t.greetMorning;
-    if (h >= 11 && h < 17) return t.greetDay;
-    if (h >= 17 && h < 22) return t.greetEvening;
-    return t.greetNight;
+    var line = h >= 5 && h < 11 ? t.greetMorning : h >= 11 && h < 17 ? t.greetDay : h >= 17 && h < 22 ? t.greetEvening : t.greetNight;
+    if (streak >= 2) line += " · " + t.streak(streak);
+    return line;
+  }
+
+  // --- Today's little quest: one gentle action a day, the same for everyone that date ------------------------
+  function updateDaily() {
+    var el = document.getElementById("daily");
+    if (!el || !daily) return;
+    var t = I18N[lang];
+    var task = t.dailyTasks[daily.id] || "";
+    el.textContent = (daily.done ? t.dailyDonePrefix : t.dailyPrefix) + task + (daily.done ? "" : " · " + t.dailyReward);
+    el.classList.toggle("is-done", !!daily.done);
+  }
+
+  function dailyDone() {
+    if (!daily || daily.done) return;
+    daily.done = true;
+    savePrefs();
+    updateDaily();
+    playTone("chime");
+    // bump first so a mood level-up toast cannot overwrite the quest toast
+    bumpMood(8, null);
+    badgeToast(I18N[lang].dailyDone);
+  }
+
+  function checkDaily(action) {
+    if (daily && !daily.done && daily.id === action) dailyDone();
   }
 
   function reflectMood() {
@@ -616,6 +667,7 @@
     if (lower) pose = Math.random() < 0.5 ? "cute" : "blush";
     play(pose, null, {});
     bumpMood(8, pick(lower ? I18N[lang].sayPetLow : I18N[lang].sayPet));
+    if (lower) checkDaily("chin");
     // Cute: three pats in a row earn a little heart burst and a special line.
     var now = performance.now();
     petStreak = now - lastPetAt < 1400 ? petStreak + 1 : 1;
@@ -671,6 +723,7 @@
         play("heart", null, {});
         bumpMood(14, pick(I18N[lang].sayTreat));
         unlockBadge("fish");
+        checkDaily("fish");
         setTimeout(function () { if (!dragging && !activeToyEl && current === "heart") returnToIdle(); }, 2200);
       });
     }
@@ -719,6 +772,7 @@
         play("happy", null, {});
         bumpMood(12, pick(I18N[lang].sayYarn));
         unlockBadge("yarn");
+        checkDaily("yarn");
         setTimeout(function () { if (!dragging && !activeToyEl && current === "happy") returnToIdle(); }, 2200);
       });
     }
@@ -783,6 +837,7 @@
       play("jump", null, {});
       bumpMood(10, pick(I18N[lang].sayWand));
       unlockBadge("wand");
+      checkDaily("wand");
       setTimeout(function () {
         if (activeToyEl === wand) clearActiveToy();
         if (!dragging && current === "jump") returnToIdle();
@@ -814,6 +869,7 @@
       play("cute", null, {});
       bumpMood(10, pick(I18N[lang].sayBox));
       unlockBadge("box");
+      checkDaily("box");
       setTimeout(function () {
         if (activeToyEl !== box) return;
         playTone("chime");
@@ -858,6 +914,7 @@
           play("happy", null, {});
           bumpMood(12, pick(I18N[lang].sayLaser));
           unlockBadge("laser");
+          checkDaily("laser");
           setTimeout(function () { if (!dragging && current === "happy") returnToIdle(); }, 1600);
         } else {
           playTone("boing");
@@ -991,6 +1048,7 @@
     var thrown = !reducedMotion.matches && Math.abs(velX) > 0.55;
     if (thrown) {
       unlockBadge("throw");
+      checkDaily("throw");
       var start = petCenter();
       var target = clampPetPosition(start.x + Math.max(-1, Math.min(1, velX)) * 190, start.y);
       velX = 0;
@@ -1083,9 +1141,16 @@
   var starCount = 0;
   var starActive = false;
   var musicButton = document.getElementById("btnMusic");
+  var musicNextButton = document.getElementById("btnMusicNext");
   var deskMusic = document.getElementById("deskMusic");
+  var deskMusicBox = document.getElementById("deskMusicBox");
+  var musicEls = [deskMusic, deskMusicBox];
+  var musicIndex = 0;
   var musicFailed = false;
   deskMusic.volume = 0.82;
+  deskMusicBox.volume = 0.82;
+  function currentMusic() { return musicEls[musicIndex]; }
+  function pauseAllMusic() { musicEls.forEach(function (el) { el.pause(); }); }
 
   function updateExtras() {
     var t = I18N[lang];
@@ -1097,11 +1162,11 @@
       deskStar.setAttribute("aria-label", t.starName(starCount + 1));
     }
     deskStar.hidden = !starActive;
-    document.getElementById("musicAction").textContent = deskMusic.paused ? t.musicPlay : t.musicPause;
-    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicTrack;
+    document.getElementById("musicAction").textContent = currentMusic().paused ? t.musicPlay : t.musicPause;
+    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : (musicIndex === 0 ? t.musicTrack : t.musicTrackBox);
     document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
     // Cute: while the desk waltz plays, the resting cat sways gently with it.
-    stage.classList.toggle("music-on", !deskMusic.paused);
+    stage.classList.toggle("music-on", !currentMusic().paused);
   }
 
   starsButton.addEventListener("click", function (e) {
@@ -1120,6 +1185,7 @@
     var sr = stage.getBoundingClientRect(), br = deskStar.getBoundingClientRect();
     spawnParticle(br.left - sr.left + br.width / 2, br.top - sr.top + br.height / 2, "✦", "var(--gold)");
     starCount += 1;
+    checkDaily("star");
     if (starCount >= starTrail.length) {
       starActive = false;
       play("wave", null, {});
@@ -1134,27 +1200,49 @@
     updateExtras();
   });
 
-  musicButton.addEventListener("click", function () {
+  function playCurrentMusic() {
+    var el = currentMusic();
+    musicEls.forEach(function (other) { if (other !== el) other.pause(); });
     musicFailed = false;
-    if (deskMusic.paused) {
-      deskMusic.play().catch(function (e) {
-        if (e.name === "AbortError") return;
-        musicFailed = true;
-        updateExtras();
-      });
-    } else {
-      deskMusic.pause();
-    }
+    el.play().catch(function (e) {
+      if (e.name === "AbortError") return;
+      musicFailed = true;
+      updateExtras();
+    });
+    updateExtras();
+  }
+  musicButton.addEventListener("click", function () {
+    var el = currentMusic();
+    if (el.paused) playCurrentMusic();
+    else el.pause();
     updateExtras();
   });
-  deskMusic.addEventListener("play", function () { unlockBadge("music"); updateExtras(); });
-  deskMusic.addEventListener("pause", updateExtras);
+  if (musicNextButton) {
+    musicNextButton.addEventListener("click", function () {
+      var wasPlaying = !currentMusic().paused;
+      pauseAllMusic();
+      musicIndex = (musicIndex + 1) % musicEls.length;
+      musicFailed = false;
+      playTone("chime");
+      updateExtras();
+      if (wasPlaying) playCurrentMusic();
+    });
+  }
+  musicEls.forEach(function (el) {
+    el.addEventListener("play", function () {
+      musicEls.forEach(function (other) { if (other !== el) other.pause(); });
+      unlockBadge("music");
+      checkDaily("music");
+      updateExtras();
+    });
+    el.addEventListener("pause", updateExtras);
+  });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) deskMusic.pause();
+    if (document.hidden) pauseAllMusic();
     scheduleNap();
     scheduleAutoWander();
   });
-  window.addEventListener("pagehide", function () { deskMusic.pause(); });
+  window.addEventListener("pagehide", function () { pauseAllMusic(); });
 
   function applyLanguage() {
     var t = I18N[lang];
@@ -1167,6 +1255,7 @@
     document.getElementById("uiBadge").textContent = fill(t.badge);
     document.getElementById("uiSubtitle").textContent = t.sub;
     document.getElementById("greet").textContent = greetingText();
+    document.getElementById("btnMusicNext").setAttribute("aria-label", t.musicNext);
     document.getElementById("moodLabel").textContent = t.moodLabel;
     petCountLabel.textContent = t.countFmt(interactions);
     document.getElementById("btnAuto").textContent = autoWander ? t.autoOn : t.autoOff;
@@ -1185,6 +1274,7 @@
     });
     updateExtras();
     updateBadges();
+    updateDaily();
     if (hintBadgeId) showBadgeHint(hintBadgeId);
     reflectMood();
     document.querySelector(".stage-window").title = t.windowHint;
@@ -1281,6 +1371,7 @@
     else if (map[key]) play(map[key], null, {});
   });
 
+  savePrefs();
   applyTheme(theme);
   syncToggles();
   applyLanguage();
