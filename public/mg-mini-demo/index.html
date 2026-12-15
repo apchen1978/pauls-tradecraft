@@ -981,6 +981,45 @@
     .diary-nav .toy-btn[disabled] { opacity: 0.35; cursor: default; transform: none; }
     .diary-count { font-size: 12px; font-weight: 700; color: #8a6b3a; }
     .diary-foot { margin: 12px 0 10px; font-size: 11.5px; color: #8a6b3a; opacity: 0.9; }
+    .diary-fav-bar { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .diary-fav-bar .toy-btn { width: auto; padding: 7px 12px; font-size: 12.5px; }
+    .diary-fav.is-on { border-color: var(--accent); color: var(--accent-dark); background: rgba(196, 75, 43, 0.08); }
+    .diary-favs { text-align: left; }
+    .diary-favs-title { margin: 4px 0 10px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: #8a6b3a; }
+    .diary-favs-empty { margin: 14px 0 4px; text-align: center; font-size: 15px; font-weight: 700; }
+    .diary-favs-empty-hint { margin: 0 0 14px; text-align: center; font-size: 12px; color: #8a6b3a; }
+    .diary-favs-empty[hidden], .diary-favs-empty-hint[hidden] { display: none; }
+    .diary-favs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+    .diary-fav-row { display: flex; gap: 6px; align-items: stretch; }
+    .diary-fav-item {
+      flex: 1 1 auto;
+      display: grid;
+      gap: 2px;
+      text-align: left;
+      padding: 9px 11px;
+      border: 1px solid rgba(120, 90, 40, 0.28);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+    }
+    .diary-fav-item:hover, .diary-fav-item:focus-visible { background: #fff; outline: none; border-color: var(--accent); }
+    .fav-date { font-size: 11px; font-weight: 700; color: #8a6b3a; }
+    .fav-text { font-size: 14.5px; line-height: 1.5; }
+    .diary-fav-remove {
+      flex: 0 0 auto;
+      width: 38px;
+      border: 1px solid rgba(120, 90, 40, 0.28);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--accent);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .diary-fav-remove:hover { background: var(--accent); color: #fff; }
+    .diary-fav-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .diary-nav[hidden], .diary-favs[hidden], .diary-fav-bar .toy-btn[hidden], .diary-page[hidden] { display: none; }
     .diary-actions { display: flex; justify-content: center; }
     .diary-actions .toy-btn { width: auto; }
     body.diary-open { overflow: hidden; }
@@ -1212,10 +1251,21 @@
         </div>
         <p class="diary-page-text" id="diaryPageText"></p>
       </div>
-      <div class="diary-nav">
+      <div class="diary-favs" id="diaryFavs" hidden>
+        <p class="diary-favs-title" id="diaryFavsTitle">收藏頁</p>
+        <p class="diary-favs-empty" id="diaryFavsEmpty">還沒有收藏的句子</p>
+        <p class="diary-favs-empty-hint" id="diaryFavsEmptyHint">在日記頁按 ♡ 就會收進來。</p>
+        <ul class="diary-favs-list" id="diaryFavsList"></ul>
+      </div>
+      <div class="diary-nav" id="diaryNav">
         <button type="button" class="toy-btn" id="diaryPrev">‹ <span data-i18n="diaryPrev">前一天</span></button>
         <span class="diary-count" id="diaryCount">1 / 7</span>
         <button type="button" class="toy-btn" id="diaryNext"><span data-i18n="diaryNext">後一天</span> ›</button>
+      </div>
+      <div class="diary-fav-bar">
+        <button type="button" class="toy-btn diary-fav" id="diaryFav" aria-pressed="false"><span id="diaryFavIcon" aria-hidden="true">♡</span> <span id="diaryFavLabel">收藏這一天</span></button>
+        <button type="button" class="toy-btn" id="diaryFavsBtn">♥ <span id="diaryFavsLabel">收藏頁</span><span id="diaryFavsCount"> (0)</span></button>
+        <button type="button" class="toy-btn" id="diaryBack" hidden>‹ 回到日記</button>
       </div>
       <p class="diary-foot" data-i18n="diaryFooter">每天都會多一頁</p>
       <div class="diary-actions"><button type="button" class="toy-btn primary" id="diaryClose"><span data-i18n="photoClose">關閉</span></button></div>
