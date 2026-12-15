@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 88243, meshes: 343 }),
+  scene: Object.freeze({ vertices: 88464, meshes: 343 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 87590, meshes: 341 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 87811, meshes: 341 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 168, phone: 165 }),
   // Draw calls after switching to each mood.
@@ -46,6 +46,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "a second small throw on the bed, muted sage beside the terracotta accent (same sewn pillow, its own weave). +1,116 vertices and +2 meshes (the pillow and its piping); opening draws +2 on desktop and phone because the pair sits in the centre view. Headroom unchanged.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
     { date: "2026-12-15", change: "the bed duvet is lofted: a soft crown, a turned-back ridge, creases in the open field and quilt shading. The sheet, the pillows and the foot throw are the same meshes moved or displaced, so vertices, meshes and draw calls stay 87,784 / 344 / 169 and 166.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
     { date: "2026-12-15", change: "the foot strip is a straight solid band again: the torn fringe is gone and the cloth follows the duvet crown. +459 vertices for the hidden underside, −1 mesh and −1 draw (desktop 168, phone 165) because the fringe mesh is gone.", vertices: 88243, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
+    { date: "2026-12-15", change: "the foot runner is one continuous cloth that wraps the foot and the sides. +221 vertices, no new mesh or draw (desktop 168, phone 165).", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
   ]),
 });
 
