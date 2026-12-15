@@ -347,3 +347,18 @@ body.has-player-bar { padding-bottom: 96px; }
 .sessions-note [lang="en"],
 html[lang="en"] .sessions-note [lang="zh-Hant"] { display: none; }
 html[lang="en"] .sessions-note [lang="en"] { display: inline; }
+
+/* The third morning sleeve fills the spare slot on two- and four-column shelves. */
+@media (max-width: 620px), (min-width: 901px) {
+  #morning-list #first-train {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 13px;
+    align-content: start;
+  }
+  #first-train .track-cover { grid-area: 1 / 1 / 3 / 2; margin: 0; }
+  #first-train .track-top { grid-area: 1 / 2; }
+  #first-train .notes { grid-column: 2; }
+  #first-train .notes[open], #first-train .track-status { grid-column: 1 / -1; }
+}

@@ -46,8 +46,8 @@ test("AI Lab links to the bilingual Music Lounge", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("人機協作 Music Lounge");
 });
 
-test("lists fourteen tracks and defers all music modules and piano samples until playback", async ({ page, browser }) => {
-  expect(musicTracks).toHaveLength(14);
+test("lists fifteen tracks and defers all music modules and piano samples until playback", async ({ page, browser }) => {
+  expect(musicTracks).toHaveLength(15);
   for (const track of musicTracks) {
     for (const field of ["title", "mood", "made"]) {
       expect(track[field].zh, `${track.id} ${field} Chinese`).toBeTruthy();
@@ -66,17 +66,19 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/music-lounge/?lang=zh");
-  await expect(page.locator(".track-card")).toHaveCount(14);
-  await expect(page.locator(".track-cover")).toHaveCount(14);
-  await expect(page.locator(".track-cover img")).toHaveCount(14);
+  await expect(page.locator(".track-card")).toHaveCount(15);
+  await expect(page.locator(".track-cover")).toHaveCount(15);
+  await expect(page.locator(".track-cover img")).toHaveCount(15);
   await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("晨曦");
   await expect(page.locator(".track-card").nth(2).locator("h3")).toHaveText("早安咖啡");
-  await expect(page.locator(".track-card").nth(3).locator("h3")).toHaveText("追劇夜");
-  await expect(page.locator(".track-card").nth(4).locator("h3")).toHaveText("十里洋場");
+  await expect(page.locator(".track-card").nth(4).locator("h3")).toHaveText("追劇夜");
+  await expect(page.locator(".track-card").nth(5).locator("h3")).toHaveText("十里洋場");
   await expect(page.locator(".track-card").nth(0).locator("h3")).toHaveText("金色潮汐");
-  await expect(page.locator(".track-card").nth(12).locator("h3")).toHaveText("防火梯的雨");
+  await expect(page.locator(".track-card").nth(13).locator("h3")).toHaveText("防火梯的雨");
+  await expect(page.locator(".track-card").nth(3).locator("h3")).toHaveText("雨霽首班車");
+  expect(requests.some((url) => url.endsWith("/first-train.m4a"))).toBe(false);
   const coverImages = page.locator(".track-cover img");
-  for (let index = 0; index < 14; index += 1) {
+  for (let index = 0; index < musicTracks.length; index += 1) {
     const image = coverImages.nth(index);
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -92,13 +94,13 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   await page.screenshot({ path: path.join(evidence, "desktop-zh.png"), fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".track-card")).toHaveCount(14);
+  await expect(page.locator(".track-card")).toHaveCount(15);
   await expect(page.locator("#featured-list .play-button")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(evidence, "mobile-zh.png"), fullPage: true });
 
   await page.goto("/music-lounge/?lang=en");
-  await expect(page.locator(".track-card")).toHaveCount(14);
+  await expect(page.locator(".track-card")).toHaveCount(15);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Human–AI Music Lounge");
   await expect(page.locator(".track-card").nth(1).locator("h3")).toHaveText("Morning Light");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -126,7 +128,7 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   await second.click();
   await expect(second).toHaveAttribute("aria-pressed", "false");
 
-  const engineFile = { night: "/night-score.js", morning: "/morning-score.js", golden: "/golden-tide-score.js", cafe: "/cafe/sound.js", bedroom: "/bedroom/sound.js", bay: "/kitchen/sound.js", game: "/bedroom/game-score.js", waltz: "/music-lounge/sunday-waltz.js" };
+  const engineFile = { train: "/first-train.m4a", night: "/night-score.js", morning: "/morning-score.js", golden: "/golden-tide-score.js", cafe: "/cafe/sound.js", bedroom: "/bedroom/sound.js", bay: "/kitchen/sound.js", game: "/bedroom/game-score.js", waltz: "/music-lounge/sunday-waltz.js" };
   for (const track of musicTracks) {
     const button = page.locator(`[data-track="${track.id}"] .play-button`);
     await button.click();
@@ -146,7 +148,7 @@ test("lists fourteen tracks and defers all music modules and piano samples until
   const mobileRequests = [];
   mobile.on("request", (request) => mobileRequests.push(new URL(request.url()).pathname));
   await mobile.goto("/music-lounge/?lang=en");
-  await expect(mobile.locator(".track-card")).toHaveCount(14);
+  await expect(mobile.locator(".track-card")).toHaveCount(15);
   await expect.poll(() => mobileRequests.some((url) => url.includes("/audio/piano/"))).toBe(false);
   await mobile.locator('[data-track="fire-escape-rain"] .play-button').tap();
   await expect(mobile.locator('[data-track="fire-escape-rain"] .play-button')).toHaveAttribute("aria-pressed", "true");

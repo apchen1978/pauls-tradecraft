@@ -193,7 +193,7 @@ test("Room 04 plays the sides in the written order and goes round again", async 
   expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "慢板"]);
 });
 
-test("Room 04 the record round continues with Morning Pour, Sunday Waltz, and ends with Golden Tide, with its own line and cover", async ({ page }) => {
+test("Room 04 the record round continues with Morning Pour, Sunday Waltz, and ends with First Train After Rain, with its own line and cover", async ({ page }) => {
   test.setTimeout(150000);
   await openRecord(page);
   const seen = [];
@@ -216,9 +216,14 @@ test("Room 04 the record round continues with Morning Pour, Sunday Waltz, and en
       expect(side.notes, "Golden Tide is sounding").toBeGreaterThan(0);
       await expect(page.locator("#bubble [data-line]")).toContainText("金色潮汐");
       await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /golden-tide\.webp/);
+    }
+    if (side.title === "雨霽首班車") {
+      await expect.poll(() => page.evaluate(() => window.__room04.soundState().notes)).toBeGreaterThan(0);
+      await expect(page.locator("#bubble [data-line]")).toContainText("雨霽首班車");
+      await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /first-train\.webp/);
       break;
     }
   }
-  expect(seen.slice(-4)).toEqual(["午後上行", "早安咖啡", "週日華爾滋", "金色潮汐"]);
+  expect(seen.slice(-5)).toEqual(["午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車"]);
   await page.evaluate(() => window.__room04.stopRecordPlayback());
 });
