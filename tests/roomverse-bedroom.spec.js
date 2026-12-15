@@ -751,23 +751,33 @@ test("the sage throw rests on the duvet beside the orange pillow without enterin
   const fit = await page.evaluate(() => window.__bedroom.throwPillowFit());
   expect(fit.color, "muted sage, its own cloth").toBe("#8e9b7a");
   expect(fit.weaveOwn, "the weave is a clone, not the orange pillow's map").toBe(true);
-  // Pressed into the painted duvet crown, not floating and not buried.
-  expect(fit.duvetEmbedMm).toBeGreaterThanOrEqual(4);
-  expect(fit.duvetEmbedMm).toBeLessThanOrEqual(16);
-  expect(fit.duvetEmbedMm).toBeCloseTo(11.8, 1);
-  // Clear of the analytic mattress, frame and headboard (positive mm is air).
-  expect(fit.mattressClearanceMm).toBeCloseTo(37.5, 1);
+  // Each piece that sits on the lofted duvet is pressed 4–16 mm into that surface.
+  for (const [key, mm] of [["duvetEmbedMm", 12.2], ["orangeEmbedMm", 12.5], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 10]]) {
+    expect(fit[key], key).toBeGreaterThanOrEqual(4);
+    expect(fit[key], key).toBeLessThanOrEqual(16);
+    expect(fit[key], key).toBeCloseTo(mm, 1);
+  }
+  // The duvet itself stays off the mattress, frame, headboard and nightstand (positive mm is air).
+  expect(fit.duvetMattressMm).toBeCloseTo(1.9, 1);
+  expect(fit.duvetMattressMm).toBeGreaterThan(0);
+  expect(fit.duvetFrameMm).toBeCloseTo(51, 0);
+  expect(fit.duvetFrameMm).toBeGreaterThan(0);
+  expect(fit.duvetHeadMm).toBeCloseTo(300, 0);
+  expect(fit.duvetHeadMm).toBeGreaterThan(0);
+  expect(fit.duvetNightstandMm).toBeCloseTo(49.9, 1);
+  expect(fit.duvetNightstandMm).toBeGreaterThan(0);
+  // The sage pillow is clear of the mattress, frame and headboard, and of the orange pillow.
+  expect(fit.mattressClearanceMm).toBeCloseTo(72.5, 1);
   expect(fit.mattressClearanceMm).toBeGreaterThan(0);
-  expect(fit.frameClearanceMm).toBeCloseTo(257.5, 1);
+  expect(fit.frameClearanceMm).toBeCloseTo(292.5, 1);
   expect(fit.frameClearanceMm).toBeGreaterThan(0);
   expect(fit.headboardClearanceMm).toBeCloseTo(689.9, 1);
   expect(fit.headboardClearanceMm).toBeGreaterThan(0);
-  // Nestled against the orange accent, no interpenetration of the sheets or the piping.
-  expect(fit.orangeClearanceMm).toBeCloseTo(4.6, 1);
+  expect(fit.orangeClearanceMm).toBeCloseTo(3.4, 1);
   expect(fit.orangeClearanceMm).toBeGreaterThan(0);
-  expect(fit.pipingClearanceMm).toBeCloseTo(5.1, 1);
+  expect(fit.pipingClearanceMm).toBeCloseTo(3.4, 1);
   expect(fit.pipingClearanceMm).toBeGreaterThan(0);
-  expect(fit.sleepingClearanceMm).toBeCloseTo(243.5, 1);
+  expect(fit.sleepingClearanceMm).toBeCloseTo(247.8, 1);
   expect(fit.sleepingClearanceMm).toBeGreaterThan(0);
   // The pillow and its cord. Room budget delta is the ledger line: +1,116 vertices, +2 meshes, +2 opening draws.
   expect(fit.addedVertices).toBe(1116);
