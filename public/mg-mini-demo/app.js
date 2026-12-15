@@ -1,14 +1,4 @@
-// MG Mini Demo v3 — plain JS, zero dependencies.
-// 14 states (10 expressions/sleep + idle, run-left, run-right, wake), WebP-optimized assets.
-// v2 behaviors (dance/happy/think/excited/heart/blush) reuse existing art:
-// frame sequences + CSS bob/float/squash motion, no new artwork.
-//
-// Paul 2026-12-16 review pass:
-//  - a tap on an awake cat now answers with a short reaction instead of starting a run it never stops;
-//  - only the cat on screen is fetched at first paint, the other states arrive when you start playing;
-//  - the cat is a focusable button, the label is announced, and reduced motion is respected;
-//  - every so often it waves, purrs, blushes or wanders across the desk on its own;
-//  - the state count on the page comes from ASSETS, so the copy cannot drift.
+// MG Cozy Desk Pet Studio — zero dependencies, WebP sprites + tabletop toys + synthesized SFX.
 (function () {
   "use strict";
 
@@ -32,7 +22,6 @@
     jump:       { frames: ["jumping/00", "jumping/01", "jumping/02", "jumping/03", "jumping/04"], delay: 110, loop: false, cls: "" },
     sleep:      { frames: ["failed/00", "failed/01", "failed/02", "failed/03", "failed/04", "failed/05", "failed/06", "failed/07"], delay: 260, loop: true, cls: "" },
     wake:       { frames: ["waiting/00", "waiting/01", "waiting/02", "waiting/03", "waiting/04", "waiting/05"], delay: 170, loop: false, cls: "" },
-    // --- v2 expression pack ---
     dance:      { frames: interleaveRun(), delay: 85, loop: true, cls: "v2-bob" },
     happy:      { frames: ["jumping/00", "jumping/01", "jumping/02", "jumping/03", "jumping/04"], delay: 110, loop: true, cls: "v2-squash" },
     think:      { frames: ["waiting/00", "waiting/01", "waiting/02", "waiting/03", "waiting/04", "waiting/05"], delay: 280, loop: true, cls: "v2-float" },
@@ -41,73 +30,309 @@
     blush:      { frames: ["blush/00", "blush/01"], delay: 400, loop: true, cls: "v2-squash" },
   };
 
+  var I18N = {
+    zh: {
+      docTitle: "MG · 暖桌小貓互動空間",
+      back: "← 回 Paul's Tradecraft 作品集",
+      title: "MG — Cozy Desk Pet",
+      badge: "{n} 姿態 · 桌寵互動",
+      sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。",
+      tSunlit: "暖陽木桌", tMatcha: "森林書桌", tLamp: "深夜檯燈", tPeach: "蜜桃奶油",
+      moodLabel: "開心指數",
+      countFmt: function (n) { return "已互動 " + n + " 次"; },
+      autoOn: "🐾 自由散步：開", autoOff: "🐾 自由散步：關",
+      soundOn: "🔊 音效：開", soundOff: "🔇 音效：關",
+      hint: "點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走",
+      starStart: "陪 MG 找星星", starStop: "先不找了", starAgain: "再找一次",
+      starIntro: "書桌上有三顆星，慢慢找。",
+      starStep: function (count) { return "找到 " + count + "／3 顆，點下一顆星。"; },
+      starName: function (count) { return "點亮第 " + count + " 顆星"; },
+      starWin: "三顆都亮了！MG 收到了。",
+      musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
+      musicTrack: "原創小曲 · 窗邊小步舞", musicError: "這次沒能播放，再試一次。",
+      garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
+      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱",
+      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · W 揮手 · D 跳舞 · Esc 回中間",
+      posesTitle: "表情與動作 · {n} 種姿態（含 v2 表情包）",
+      footerTag: "Cozy Desk Edition · {n} 姿態＋桌面互動道具 · WebP 按需載入（首屏約 0.13 MB）",
+      footerNote: "網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。",
+      poses: {
+        btnWave: "👋 揮手 Wave", btnCute: "🥺 撒嬌 Cute", btnJump: "⬆️ 跳躍 Jump", btnSleep: "💤 睡覺 Sleep",
+        btnDance: "🎶 跳舞 Dance", btnHappy: "✨ 開心 Happy", btnThink: "💭 思考 Think", btnExcited: "⚡ 興奮 Excited",
+        btnHeart: "💖 愛心 Heart", btnBlush: "🌸 害羞 Blush"
+      },
+      sayPet: ["呼嚕呼嚕… 好舒服～", "再多摸一下下嘛 ♥", "被你拍到臉紅了！", "最喜歡這個書桌了 ✨"],
+      sayTreat: ["小魚乾！！我要開動了！", "好好吃！幸福滿點 ♥", "脆脆的好香～"],
+      sayYarn: ["抓到毛線球了！", "看我滾過來滾過去～", "好好玩！再丟一次 🧶"],
+      sayWand: ["抓到逗貓棒了！", "嘿咻！再來一次～", "羽毛飛呀飛～"],
+      sayBox: ["紙箱！我要躲進去～", "這裡是我的秘密基地 ♥"],
+      saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
+      sayWake: "揉眼睛醒來了！早安～",
+      sayCome: "噠噠噠跑過來了！",
+      sayFull: "開心破表啦！！✨🎉",
+      sayAuto: ["散步一下～", "發呆思考中…", "伸個懶腰 ✨", "嘿嘿～"]
+    },
+    en: {
+      docTitle: "MG · Cozy Desk Pet Studio",
+      back: "← Back to Paul's Tradecraft",
+      title: "MG — Cozy Desk Pet",
+      badge: "{n} Poses · Interactive Desk",
+      sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch cozy lighting moods.",
+      tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tLamp: "Night Lamp", tPeach: "Peach Cream",
+      moodLabel: "Happiness",
+      countFmt: function (n) { return n + " interactions"; },
+      autoOn: "🐾 Free Wander: ON", autoOff: "🐾 Free Wander: OFF",
+      soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
+      hint: "Tap MG to pet · Click anywhere on the desk to call MG over · Or drag around",
+      starStart: "Find stars with MG", starStop: "Stop looking", starAgain: "Find stars again",
+      starIntro: "Three little stars are hiding on the desk.",
+      starStep: function (count) { return count + " of 3 found. Tap the next star."; },
+      starName: function (count) { return "Light up star " + count; },
+      starWin: "All three stars are lit. MG loves them!",
+      musicPlay: "Play desk music", musicPause: "Pause desk music",
+      musicTrack: "Original music · A Waltz by the Window", musicError: "Music did not start. Try again.",
+      garageTitle: "Explore more light-tech toys", garageGo: "Explore",
+      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box",
+      shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · W Wave · D Dance · Esc Center",
+      posesTitle: "Expressions & Poses · {n} States",
+      footerTag: "Cozy Desk Edition · {n} poses + interactive toys · WebP loaded on demand (~0.13 MB first paint)",
+      footerNote: "Web mini edition (original desktop pet in Python + PySide6) · Local browser interaction only.",
+      poses: {
+        btnWave: "👋 Wave", btnCute: "🥺 Cute", btnJump: "⬆️ Jump", btnSleep: "💤 Sleep",
+        btnDance: "🎶 Dance", btnHappy: "✨ Happy", btnThink: "💭 Think", btnExcited: "⚡ Excited",
+        btnHeart: "💖 Heart", btnBlush: "🌸 Blush"
+      },
+      sayPet: ["Purr… so cozy~", "One more head pat please ♥", "Aww you made me blush!", "Best desk spot ever ✨"],
+      sayTreat: ["Fish cracker!! Yum!", "Crunchy & delicious ♥", "Happy tummy time!"],
+      sayYarn: ["Got the yarn ball!", "Look at it bounce~", "Again! Throw it again 🧶"],
+      sayWand: ["Got the feather wand!", "Hehe, one more swing~", "Feathers flying around!"],
+      sayBox: ["A box! I am hiding in it~", "This is my secret base ♥"],
+      saySleep: "Napping… tap MG to wake Zzz",
+      sayWake: "Yawn… good morning!",
+      sayCome: "Trotting right over!",
+      sayFull: "Max happiness unlocked!! ✨🎉",
+      sayAuto: ["Just strolling~", "Hmm, deep thoughts…", "Tiny stretch ✨", "Hehe~"]
+    }
+  };
+
+  // The page prints the state count from the table above, so the copy cannot outgrow it.
+  var STATE_COUNT = Object.keys(ASSETS).length;
+
   var pet = document.getElementById("pet");
   var img = document.getElementById("petImg");
   var stateLabel = document.getElementById("stateLabel");
   var stage = document.getElementById("stage");
-  var taskbar = stage.querySelector(".taskbar");
-  var resetButton = document.getElementById("btnReset");
+  var moodFill = document.getElementById("moodFill");
+  var moodPct = document.getElementById("moodPct");
+  var petCountLabel = document.getElementById("petCountLabel");
 
-  // The page prints the state count from the table above, so the copy cannot outgrow it.
-  var stateCount = Object.keys(ASSETS).length;
-  var countNode = document.getElementById("stateCount");
-  if (countNode) countNode.textContent = String(stateCount);
-  var tagCount = document.getElementById("tagStateCount");
-  if (tagCount) tagCount.textContent = String(stateCount);
-  document.title = "MG — Mini Demo v3 (" + stateCount + " states)";
+  var PREFS_KEY = "mg-cozy-desk-v1";
+  var DEFAULT_MOOD = 40;
+  var THEMES = ["sunlit", "matcha", "lamp", "peach"];
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var prefs = readPrefs();
+  var langParam = new URLSearchParams(window.location.search).get("lang");
+  var lang = langParam === "en" || langParam === "zh" ? langParam : (prefs.lang === "en" ? "en" : "zh");
+  var theme = THEMES.indexOf(prefs.theme) !== -1 ? prefs.theme : "sunlit";
 
-  var prefersReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function readPrefs() {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(PREFS_KEY));
+      return value && typeof value === "object" ? value : {};
+    } catch (_) { return {}; }
+  }
 
+  function savePrefs() {
+    try {
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify({
+        mood: mood, interactions: interactions, theme: theme, lang: lang
+      }));
+    } catch (_) { /* The desk still works with storage disabled. */ }
+  }
   var current = "idle";
   var timer = null;
-  var holdTimer = null;
-  var idleTimer = null;
+  var labelTimer = null;
+  var moveRaf = 0;
+  var toyRaf = 0;
+  var autoTimer = null;
+  var autoWander = true;
+  var soundOn = false;
+  var audioCtx = null;
+
   var dragging = false;
   var activePointerId = undefined;
   var lastMoveX = 0;
-  var startX = 0;
-  var startY = 0;
   var movedDuringDrag = false;
-  var dragThreshold = 6; // px of movement before we consider it a drag, not a tap
-  var offsetX = 0, offsetY = 0;
+  var dragThreshold = 6;
+  var offsetX = 0;
+  var offsetY = 0;
 
-  // --- lazy frames: a state's images are created the first time that state is used -----------------------------
+  var mood = Number.isInteger(prefs.mood) && prefs.mood >= DEFAULT_MOOD && prefs.mood <= 100 ? prefs.mood : DEFAULT_MOOD;
+  var interactions = Number.isSafeInteger(prefs.interactions) && prefs.interactions >= 0 ? prefs.interactions : 0;
+  var napTimer = null;
+  var activeToyEl = null;
+  var zzzTimer = null;
+  var lastPawAt = 0;
+
+  // Lazy frames (DSH 2026-12-16): the pack is 58 frames. The first paint carries only the resting cat; the rest
+  // arrives once the visitor starts playing, one state at a time in idle time.
   var frameCache = {};
   function framesFor(name) {
     if (!frameCache[name]) {
-      frameCache[name] = ASSETS[name].frames.map(function (frame) {
+      frameCache[name] = ASSETS[name].frames.map(function (f) {
         var im = new Image();
-        im.src = "assets/" + frame + ".webp";
+        im.src = "assets/" + f + ".webp";
         return im;
       });
     }
     return frameCache[name];
   }
-
-  // First paint carries only the resting cat. The rest of the pack is fetched once the visitor starts playing, one
-  // state at a time in idle time, so the opening screen stays small and later reactions are already warm.
-  var prefetchOrder = ["run-left", "run-right", "wave", "cute", "jump", "sleep", "wake", "dance", "happy", "think", "excited", "heart", "blush"];
+  var PREFETCH_ORDER = Object.keys(ASSETS).filter(function (name) { return name !== "idle"; });
   var prefetchIndex = 0;
   var prefetching = false;
   function prefetchNext() {
-    if (prefetchIndex >= prefetchOrder.length) { prefetching = false; return; }
-    framesFor(prefetchOrder[prefetchIndex++]);
+    if (prefetchIndex >= PREFETCH_ORDER.length) { prefetching = false; return; }
+    framesFor(PREFETCH_ORDER[prefetchIndex++]);
     setTimeout(prefetchNext, 90);
   }
   function startPrefetch() {
-    if (prefetching || prefetchIndex >= prefetchOrder.length) return;
+    if (prefetching || prefetchIndex >= PREFETCH_ORDER.length) return;
     prefetching = true;
     setTimeout(prefetchNext, 0);
   }
+  document.addEventListener("pointerdown", startPrefetch, { capture: true, once: true });
+  document.addEventListener("keydown", startPrefetch, { capture: true, once: true });
 
-  function setLabel(text) {
-    if (!text) {
-      stateLabel.classList.remove("show");
-      stateLabel.textContent = "";
-      return;
+  // --- Cozy Web Audio Synthesizer (zero files) ---
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
     }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    return audioCtx;
+  }
+
+  function playTone(type) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === "pet") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.19);
+    } else if (type === "treat") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(587, now);
+      osc.frequency.setValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "boing") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === "chime") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(784, now);
+      osc.frequency.setValueAtTime(1046, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+  }
+
+  // --- Visual Helpers ---
+  function setLabel(text, durationMs) {
+    if (labelTimer) { clearTimeout(labelTimer); labelTimer = null; }
+    if (!text) { stateLabel.classList.remove("show"); stateLabel.textContent = ""; return; }
     stateLabel.textContent = text;
     stateLabel.classList.add("show");
+    if (durationMs && durationMs > 0) {
+      labelTimer = setTimeout(function () { stateLabel.classList.remove("show"); stateLabel.textContent = ""; }, durationMs);
+    }
+  }
+
+  function pick(arr) {
+    return Array.isArray(arr) ? arr[Math.floor(Math.random() * arr.length)] : arr;
+  }
+
+  function petCenter() {
+    var sr = stage.getBoundingClientRect();
+    var pr = pet.getBoundingClientRect();
+    return { x: pr.left - sr.left + pr.width / 2, y: pr.top - sr.top + pr.height / 2 };
+  }
+
+  function spawnParticle(x, y, glyph, color) {
+    var el = document.createElement("span");
+    el.className = "particle";
+    el.textContent = glyph;
+    el.style.left = (x + (Math.random() * 26 - 13)) + "px";
+    el.style.top = (y + (Math.random() * 14 - 7)) + "px";
+    el.style.color = color || "var(--accent)";
+    stage.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1180);
+  }
+
+  // Cute: little paw prints left behind while MG trots around the desk.
+  function pawPrint(x, y) {
+    if (reducedMotion.matches) return;
+    var now = performance.now();
+    if (now - lastPawAt < 120) return;
+    lastPawAt = now;
+    var el = document.createElement("span");
+    el.className = "paw-print";
+    el.textContent = "🐾";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    stage.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1200);
+  }
+
+  function celebrateBurst() {
+    var c = petCenter();
+    var glyphs = ["♥", "✨", "♪", "★", "💛"];
+    for (var k = 0; k < 7; k++) {
+      (function (idx) {
+        setTimeout(function () {
+          spawnParticle(c.x + (idx - 3) * 14, c.y - 28, glyphs[idx % glyphs.length], idx % 2 ? "var(--gold)" : "var(--accent)");
+        }, idx * 70);
+      })(k);
+    }
+  }
+
+  function reflectMood() {
+    moodFill.style.width = mood + "%";
+    moodPct.textContent = mood + "%";
+    petCountLabel.textContent = I18N[lang].countFmt(interactions);
+    // Cute: a warm glow once MG is really happy.
+    stage.classList.toggle("mood-high", mood >= 80);
+  }
+
+  function bumpMood(delta, reasonText) {
+    interactions += 1;
+    var prev = mood;
+    mood = Math.max(10, Math.min(100, mood + delta));
+    reflectMood();
+    savePrefs();
+    if (mood === 100 && prev < 100) {
+      playTone("chime");
+      celebrateBurst();
+      setLabel(I18N[lang].sayFull, 3000);
+    } else if (reasonText) {
+      setLabel(reasonText, 2400);
+    }
   }
 
   function setMotionClass(name) {
@@ -116,103 +341,385 @@
     if (cls) pet.classList.add(cls);
   }
 
-  function clearTimers() {
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  function markPoseButton(name) {
+    var buttons = document.querySelectorAll("#poseControls button[data-state]");
+    buttons.forEach(function (b) { b.classList.toggle("is-active", b.dataset.state === name); });
   }
 
   function play(name, label, opts) {
-    opts = opts || {};
-    clearTimers();
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (zzzTimer) { clearInterval(zzzTimer); zzzTimer = null; }
     current = name;
+    // Cute: little Zzz drifting up while MG naps.
+    if (name === "sleep") {
+      zzzTimer = setInterval(function () {
+        if (current !== "sleep" || reducedMotion.matches) return;
+        var c = petCenter();
+        spawnParticle(c.x + 26, c.y - 44, "💤", "var(--muted)");
+      }, 850);
+    }
     pet.classList.toggle("running", name === "run-left" || name === "run-right");
     pet.classList.toggle("cute-mode", name === "cute");
     setMotionClass(name);
+    markPoseButton(name);
     var spec = ASSETS[name];
     var frames = framesFor(name);
     var i = 0;
-    if (label) setLabel(label); else setLabel(null);
+    if (label) setLabel(label, opts && opts.stickyLabel ? 0 : 2600);
     function step() {
       if (frames[i]) img.src = frames[i].src;
+      if (reducedMotion.matches) {
+        if (!spec.loop) timer = setTimeout(returnToIdle, 900);
+        return;
+      }
       i += 1;
       if (i >= frames.length) {
-        if (spec.loop) { i = 0; timer = setTimeout(step, spec.delay); }
-        else if (name === "sleep") { setLabel("Sleeping — click to wake"); }
-        else { returnToIdle(); }
+        if (spec.loop) {
+          i = 0;
+          timer = setTimeout(step, spec.delay);
+        } else if (name === "sleep") {
+          current = "sleep";
+          setLabel(I18N[lang].saySleep, 0);
+        } else {
+          returnToIdle();
+        }
       } else {
         timer = setTimeout(step, spec.delay);
       }
     }
     step();
-    if (opts.holdMs) {
-      holdTimer = setTimeout(function () {
-        if (current === name && !dragging) returnToIdle();
-      }, opts.holdMs);
-    }
   }
 
   function returnToIdle() {
-    clearTimers();
-    pet.classList.remove("running", "cute-mode");
+    if (timer) { clearTimeout(timer); timer = null; }
     play("idle", null, {});
   }
 
-  // --- reactions: a tap on an awake cat answers instead of running -------------------------------------------------
-  var REACTIONS = [
-    { state: "cute", label: "Purr…", hold: 1500 },
-    { state: "heart", label: "♥", hold: 1600 },
-    { state: "blush", label: "Blush!", hold: 1400 },
-    { state: "wave", label: "Hi!", hold: 1300 },
-  ];
-  var lastReaction = -1;
-  function react() {
-    if (current === "sleep") { wake(); return; }
-    var index = Math.floor(Math.random() * REACTIONS.length);
-    if (index === lastReaction) index = (index + 1) % REACTIONS.length;
-    lastReaction = index;
-    var pick = REACTIONS[index];
-    play(pick.state, pick.label, { holdMs: pick.hold });
-  }
-
-  // Wake from sleep on click/tap (idle state follows).
-  function wake() {
-    if (current !== "sleep") return;
-    play("wake", "Wake!", {});
-  }
-
-  function stageMetrics() {
-    var stageRect = stage.getBoundingClientRect();
-    var taskbarHeight = taskbar ? taskbar.offsetHeight : 0;
-    return { left: stageRect.left, top: stageRect.top, width: stageRect.width, height: stageRect.height - taskbarHeight };
-  }
-
-  function clampPosition(x, y) {
-    var metrics = stageMetrics();
-    var w = pet.offsetWidth, h = pet.offsetHeight;
+  // --- Move Pet Smoothly to Target (Walk / Run to Point) ---
+  function clampPetPosition(cx, cy) {
+    var sr = stage.getBoundingClientRect();
+    var w = pet.offsetWidth || 128;
+    var h = pet.offsetHeight || 138;
+    var minY = Math.max(h / 2 + 24, sr.height * 0.48); // keep paws comfortably around desk horizon
+    var maxY = Math.max(minY, sr.height - h / 2 - 14);
     return {
-      x: Math.max(0, Math.min(metrics.width - w, x)),
-      y: Math.max(0, Math.min(metrics.height - h, y)),
+      x: Math.max(w / 2 + 8, Math.min(sr.width - w / 2 - 8, cx)),
+      y: Math.max(minY, Math.min(maxY, cy))
     };
   }
 
-  // --- Drag (Pointer Events: mouse + touch) ---
-  pet.addEventListener("pointerdown", function (e) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+  function walkTo(targetX, targetY, onArrive) {
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var clamped = clampPetPosition(targetX, targetY);
+    if (reducedMotion.matches) {
+      pet.style.left = (clamped.x - pet.offsetWidth / 2) + "px";
+      pet.style.top = (clamped.y - pet.offsetHeight / 2) + "px";
+      pet.style.transform = "none";
+      if (onArrive) onArrive();
+      else returnToIdle();
+      return;
+    }
+    var startPos = petCenter();
+    var dx = clamped.x - startPos.x;
+    var dy = clamped.y - startPos.y;
+    var dist = Math.hypot(dx, dy);
+    if (dist < 10) {
+      if (onArrive) onArrive();
+      return;
+    }
+    var dir = dx < 0 ? "run-left" : "run-right";
+    play(dir, null, {});
+    var duration = Math.min(1400, Math.max(360, dist * 3.1));
+    var startTime = performance.now();
+    var w = pet.offsetWidth || 128;
+    var h = pet.offsetHeight || 138;
+
+    function tick(now) {
+      if (dragging) { moveRaf = 0; return; }
+      var t = Math.min(1, (now - startTime) / duration);
+      var ease = 1 - Math.pow(1 - t, 2);
+      var nx = startPos.x + dx * ease;
+      var ny = startPos.y + dy * ease;
+      pet.style.left = (nx - w / 2) + "px";
+      pet.style.top = (ny - h / 2) + "px";
+      pet.style.transform = "none";
+      pawPrint(nx, ny + h * 0.42);
+      if (t < 1) {
+        moveRaf = requestAnimationFrame(tick);
+      } else {
+        moveRaf = 0;
+        if (onArrive) onArrive();
+        else returnToIdle();
+      }
+    }
+    moveRaf = requestAnimationFrame(tick);
+  }
+
+  // --- Petting reaction ---
+  function petMG() {
+    scheduleNap();
+    if (current === "sleep") { wake(); return; }
+    var c = petCenter();
+    pet.classList.remove("tap-pop");
+    void pet.offsetWidth;
+    pet.classList.add("tap-pop");
+    playTone("pet");
+    spawnParticle(c.x, c.y - 44, "♥", "#e0563a");
+    spawnParticle(c.x + 18, c.y - 36, "✨", "var(--gold)");
+    var pose = Math.random() < 0.5 ? "blush" : "heart";
+    play(pose, null, {});
+    bumpMood(8, pick(I18N[lang].sayPet));
+    setTimeout(function () { if (!dragging && !activeToyEl && current === pose) returnToIdle(); }, 2200);
+  }
+
+  // --- Interactive Toys (Fish Treat & Bouncing Yarn) ---
+  function clearActiveToy() {
+    if (toyRaf) { cancelAnimationFrame(toyRaf); toyRaf = 0; }
+    if (activeToyEl) { activeToyEl.remove(); activeToyEl = null; }
+  }
+
+  function spawnFishTreat() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var c = petCenter();
+    var tx = Math.max(80, Math.min(sr.width - 80, (c.x < sr.width * 0.5 ? sr.width * (0.55 + Math.random() * 0.3) : sr.width * (0.15 + Math.random() * 0.3))));
+    var ty = Math.max(sr.height * 0.62, Math.min(sr.height - 46, sr.height * (0.68 + Math.random() * 0.14)));
+
+    var toy = document.createElement("div");
+    toy.className = "stage-toy";
+    toy.innerHTML = '<svg width="44" height="30" viewBox="0 0 44 30"><path d="M9 15 C14 5 27 5 33 13 L41 7 L39 15 L41 23 L33 17 C27 25 14 25 9 15 Z" fill="#F2B863" stroke="#5A391E" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="13" r="2" fill="#5A391E"/></svg>';
+    toy.style.left = tx + "px";
+    toy.style.top = (ty - 60) + "px";
+    stage.appendChild(toy);
+    activeToyEl = toy;
+    playTone("boing");
+
+    function finishFish() {
+      if (activeToyEl !== toy) return;
+      toyRaf = 0;
+      toy.style.top = ty + "px";
+      setLabel(pick(I18N[lang].sayTreat), 1500);
+      walkTo(tx, ty - 20, function () {
+        if (activeToyEl === toy) clearActiveToy();
+        playTone("treat");
+        var nowPos = petCenter();
+        spawnParticle(nowPos.x, nowPos.y - 46, "♥", "var(--accent)");
+        spawnParticle(nowPos.x - 16, nowPos.y - 40, "🐟", "var(--gold)");
+        play("heart", null, {});
+        bumpMood(14, pick(I18N[lang].sayTreat));
+        setTimeout(function () { if (!dragging && !activeToyEl && current === "heart") returnToIdle(); }, 2200);
+      });
+    }
+    if (reducedMotion.matches) { finishFish(); return; }
+    var dropStart = performance.now();
+    function dropTick(now) {
+      var t = Math.min(1, (now - dropStart) / 340);
+      var bounce = t < 0.7 ? (t / 0.7) : (1 - Math.sin((t - 0.7) / 0.3 * Math.PI) * 0.15);
+      toy.style.top = ((ty - 60) + 60 * bounce) + "px";
+      if (t < 1 && activeToyEl === toy) {
+        toyRaf = requestAnimationFrame(dropTick);
+      } else finishFish();
+    }
+    toyRaf = requestAnimationFrame(dropTick);
+  }
+
+  function spawnYarnBall() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var x = sr.width * (0.2 + Math.random() * 0.6);
+    var y = sr.height * 0.66;
+    var vx = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 1.4);
+    var vy = -4.5;
+    var floorY = Math.min(sr.height - 34, sr.height * 0.8);
+
+    var yarn = document.createElement("div");
+    yarn.className = "stage-toy";
+    yarn.innerHTML = '<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#E66F51" stroke="#4D2418" stroke-width="2.4"/><path d="M8 12 Q18 18 28 11 M7 20 Q18 14 29 22 M12 7 Q19 18 13 30" fill="none" stroke="#FFF2E6" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    yarn.style.left = x + "px";
+    yarn.style.top = y + "px";
+    stage.appendChild(yarn);
+    activeToyEl = yarn;
+    playTone("boing");
+
+    function finishYarn() {
+      if (activeToyEl !== yarn) return;
+      toyRaf = 0;
+      walkTo(x, y - 22, function () {
+        if (activeToyEl === yarn) clearActiveToy();
+        playTone("treat");
+        var nowPos = petCenter();
+        spawnParticle(nowPos.x, nowPos.y - 44, "🧶", "var(--accent)");
+        spawnParticle(nowPos.x + 16, nowPos.y - 36, "✨", "var(--gold)");
+        play("happy", null, {});
+        bumpMood(12, pick(I18N[lang].sayYarn));
+        setTimeout(function () { if (!dragging && !activeToyEl && current === "happy") returnToIdle(); }, 2200);
+      });
+    }
+    if (reducedMotion.matches) {
+      y = floorY;
+      yarn.style.top = y + "px";
+      finishYarn();
+      return;
+    }
+    var rot = 0;
+    var bounces = 0;
+    function stepYarn() {
+      if (activeToyEl !== yarn) return;
+      x += vx;
+      vy += 0.34;
+      y += vy;
+      rot += vx * 5;
+      if (y >= floorY) {
+        y = floorY;
+        vy = -Math.abs(vy) * 0.62;
+        vx *= 0.88;
+        bounces += 1;
+        if (bounces <= 2) playTone("boing");
+      }
+      if (x < 34 || x > sr.width - 34) { vx = -vx; x = Math.max(34, Math.min(sr.width - 34, x)); }
+      yarn.style.left = x + "px";
+      yarn.style.top = y + "px";
+      yarn.firstChild.style.transform = "rotate(" + rot + "deg)";
+      if (bounces < 4 && Math.abs(vx) > 0.35) {
+        toyRaf = requestAnimationFrame(stepYarn);
+      } else {
+        finishYarn();
+      }
+    }
+    toyRaf = requestAnimationFrame(stepYarn);
+  }
+
+  // --- Cute Toy: Feather Wand (it sways above the desk; MG trots over and jumps for it) ---
+  function spawnWand() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var c = petCenter();
+    var tx = Math.max(90, Math.min(sr.width - 90, c.x < sr.width * 0.5 ? sr.width * (0.6 + Math.random() * 0.25) : sr.width * (0.15 + Math.random() * 0.25)));
+    var ty = Math.max(sr.height * 0.62, Math.min(sr.height - 70, sr.height * 0.72));
+
+    var wand = document.createElement("div");
+    wand.className = "stage-wand";
+    wand.style.left = tx + "px";
+    wand.innerHTML = '<svg width="44" height="150" viewBox="0 0 44 150"><line x1="22" y1="0" x2="22" y2="98" stroke="#8a6a4f" stroke-width="2.4" stroke-linecap="round"/><path d="M22 94 C 38 100 38 120 24 134 C 12 120 8 106 22 94 Z" fill="#f2a65a" stroke="#8a5a2b" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 102 C 30 108 30 120 24 130" fill="none" stroke="#fff3e0" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    stage.appendChild(wand);
+    activeToyEl = wand;
+    playTone("boing");
+    setLabel(pick(I18N[lang].sayWand), 1500);
+    walkTo(tx, ty, function () {
+      if (activeToyEl !== wand) return;
+      playTone("pet");
+      var pos = petCenter();
+      spawnParticle(pos.x, pos.y - 52, "🪶", "var(--gold)");
+      spawnParticle(pos.x - 16, pos.y - 44, "✨", "var(--accent)");
+      play("jump", null, {});
+      bumpMood(10, pick(I18N[lang].sayWand));
+      setTimeout(function () {
+        if (activeToyEl === wand) clearActiveToy();
+        if (!dragging && current === "jump") returnToIdle();
+      }, 1500);
+    });
+  }
+
+  // --- Cute Toy: Cardboard Box (MG trots to it, sits inside, then pops back out) ---
+  function spawnBox() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var c = petCenter();
+    var tx = Math.max(96, Math.min(sr.width - 96, c.x < sr.width * 0.5 ? sr.width * (0.6 + Math.random() * 0.25) : sr.width * (0.15 + Math.random() * 0.25)));
+    var ty = Math.max(sr.height * 0.64, Math.min(sr.height - 70, sr.height * 0.74));
+
+    var box = document.createElement("div");
+    box.className = "stage-box pop";
+    box.style.left = tx + "px";
+    box.style.top = (ty + 8) + "px";
+    box.innerHTML = '<svg width="96" height="74" viewBox="0 0 96 74"><path d="M10 30 L86 30 L82 68 L14 68 Z" fill="#d9a45f" stroke="#8a5a2b" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 30 L86 30 L92 12 L16 12 Z" fill="#e8b877" stroke="#8a5a2b" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 68 L18 46 L78 46 L82 68" fill="#c78f4d" opacity=".5"/><rect x="37" y="40" width="22" height="13" rx="4" fill="#fff3e0" opacity=".92"/><text x="48" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#8a5a2b">MG</text></svg>';
+    stage.appendChild(box);
+    activeToyEl = box;
+    playTone("boing");
+    setLabel(pick(I18N[lang].sayBox), 1500);
+    walkTo(tx, ty, function () {
+      if (activeToyEl !== box) return;
+      play("cute", null, {});
+      bumpMood(10, pick(I18N[lang].sayBox));
+      setTimeout(function () {
+        if (activeToyEl !== box) return;
+        playTone("chime");
+        var pos = petCenter();
+        spawnParticle(pos.x, pos.y - 52, "♥", "var(--accent)");
+        spawnParticle(pos.x + 18, pos.y - 44, "✨", "var(--gold)");
+        clearActiveToy();
+        play("happy", null, {});
+        setTimeout(function () { if (!dragging && current === "happy") returnToIdle(); }, 1600);
+      }, 2400);
+    });
+  }
+
+  // --- Stage Click -> Call MG Over ---
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar")) return;
+    if (current === "sleep") { wake(); return; }
+    var sr = stage.getBoundingClientRect();
+    var tx = e.clientX - sr.left;
+    var ty = e.clientY - sr.top;
+    var ripple = document.createElement("span");
+    ripple.className = "tap-ripple";
+    ripple.style.left = tx + "px";
+    ripple.style.top = Math.max(sr.height * 0.56, ty) + "px";
+    stage.appendChild(ripple);
+    setTimeout(function () { ripple.remove(); }, 540);
+    setLabel(I18N[lang].sayCome, 1300);
+    walkTo(tx, Math.max(sr.height * 0.56, ty), function () {
+      play("wave", null, {});
+      bumpMood(3, null);
+    });
+  });
+
+  // --- Drag & Pet (Pointer Events) ---
+  function startRunning(direction) {
+    if (dragging) {
+      var name = direction === "left" ? "run-left" : "run-right";
+      if (current !== name) play(name, null, {});
+    }
+  }
+
+  function wake() {
+    if (current !== "sleep") return;
+    scheduleNap();
+    playTone("pet");
+    play("wake", I18N[lang].sayWake, {});
+  }
+
+  pet.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    startPrefetch();
+    if (!e.repeat) petMG();
+  });
+  pet.addEventListener("click", function (e) {
+    if (e.detail === 0) petMG();
+  });
+
+  pet.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     dragging = true;
     movedDuringDrag = false;
     activePointerId = e.pointerId;
-    startX = e.clientX;
-    startY = e.clientY;
-    pet.classList.remove("landing", "gliding");
     pet.classList.add("dragging");
     var rect = pet.getBoundingClientRect();
     offsetX = e.clientX - rect.left;
     offsetY = e.clientY - rect.top;
     lastMoveX = e.clientX;
     try { pet.setPointerCapture(e.pointerId); } catch (_) {}
-    // No run here: a tap must not start a run. Movement starts it in pointermove.
+    // No run here: a tap answers with a pet reaction, and movement starts the run in pointermove.
   });
 
   pet.addEventListener("pointermove", function (e) {
@@ -220,20 +727,19 @@
     e.preventDefault();
     if (activePointerId !== undefined && e.pointerId !== activePointerId) return;
     var dx = e.clientX - lastMoveX;
-    if (!movedDuringDrag && Math.hypot(e.clientX - startX, e.clientY - startY) > dragThreshold) movedDuringDrag = true;
-    if (!movedDuringDrag) { lastMoveX = e.clientX; return; }
-    if (current === "sleep") wake();
-    var metrics = stageMetrics();
-    var pos = clampPosition(e.clientX - metrics.left - offsetX, e.clientY - metrics.top - offsetY);
-    pet.style.left = pos.x + "px";
-    pet.style.top = pos.y + "px";
-    pet.style.transform = "none";
-    // Directional running while dragging
-    if (Math.abs(dx) > 2) {
-      var name = dx < 0 ? "run-left" : "run-right";
-      if (current !== name) play(name, null, {});
+    if (Math.abs(e.clientX - offsetX - pet.offsetLeft) > dragThreshold || Math.abs(e.clientY - offsetY - pet.offsetTop) > dragThreshold) {
+      movedDuringDrag = true;
+      if (current === "sleep") startRunning(dx < 0 ? "left" : "right");
     }
     lastMoveX = e.clientX;
+    var stageRect = stage.getBoundingClientRect();
+    var x = Math.max(0, Math.min(stageRect.width - pet.offsetWidth, e.clientX - stageRect.left - offsetX));
+    var y = Math.max(0, Math.min(stageRect.height - pet.offsetHeight, e.clientY - stageRect.top - offsetY));
+    pet.style.left = x + "px";
+    pet.style.top = y + "px";
+    pet.style.transform = "none";
+    pawPrint(x + pet.offsetWidth / 2, y + pet.offsetHeight * 0.42);
+    if (Math.abs(dx) > 2) startRunning(dx < 0 ? "left" : "right");
   });
 
   function endDrag(e) {
@@ -244,70 +750,227 @@
       try { pet.releasePointerCapture(e.pointerId); } catch (_) {}
     }
     if (!movedDuringDrag) {
-      // It was a tap, not a drag: wake if sleeping, otherwise answer with a small reaction.
       if (current === "sleep") wake();
-      else react();
+      else petMG();
       return;
-    }
-    // Dropped: a short landing squash before settling.
-    if (!prefersReduced) {
-      pet.classList.add("landing");
-      setTimeout(function () { pet.classList.remove("landing"); }, 330);
     }
     returnToIdle();
   }
   pet.addEventListener("pointerup", endDrag);
   pet.addEventListener("pointercancel", endDrag);
 
-  // --- Idle life: every so often the cat does something on its own --------------------------------------------------
-  function clampNumber(value, low, high) { return Math.max(low, Math.min(high, value)); }
-
-  function wander() {
-    var metrics = stageMetrics();
-    var rect = pet.getBoundingClientRect();
-    var cx = rect.left - metrics.left, cy = rect.top - metrics.top;
-    var w = pet.offsetWidth, h = pet.offsetHeight;
-    var tx = clampNumber(cx + (Math.random() * 260 - 130), 0, metrics.width - w);
-    var ty = clampNumber(cy + (Math.random() * 160 - 80), 0, metrics.height - h);
-    var dir = tx < cx - 4 ? "run-left" : "run-right";
-    pet.classList.add("gliding");
-    pet.style.left = tx + "px";
-    pet.style.top = ty + "px";
-    pet.style.transform = "none";
-    play(dir, null, {});
-    setTimeout(function () {
-      pet.classList.remove("gliding");
-      if (current === "run-left" || current === "run-right") returnToIdle();
-    }, 900);
+  // Only visible, quiet time counts toward a nap. No happiness penalty.
+  function scheduleNap(delay) {
+    clearTimeout(napTimer);
+    if (document.hidden) return;
+    napTimer = setTimeout(function () {
+      if (document.hidden || current === "sleep") return;
+      if (dragging || activeToyEl || moveRaf || starActive) { scheduleNap(5000); return; }
+      play("sleep", I18N[lang].saySleep, { stickyLabel: true });
+    }, delay || 60000);
   }
 
-  function idleMoment() {
-    if (!dragging && !document.hidden && current === "idle" && !prefersReduced) {
-      var r = Math.random();
-      if (r < 0.4) play("wave", "Hi!", { holdMs: 1400 });
-      else if (r < 0.68) play("cute", "Purr…", { holdMs: 1700 });
-      else if (r < 0.85) play("blush", "Blush!", { holdMs: 1400 });
-      else wander();
+  document.addEventListener("pointerdown", function () { scheduleNap(); }, true);
+  document.addEventListener("keydown", function (event) { if (!event.repeat) scheduleNap(); }, true);
+
+  // --- Autonomous Cozy Life Loop ---
+  function scheduleAutoWander() {
+    if (autoTimer) clearTimeout(autoTimer);
+    if (!autoWander || document.hidden) return;
+    autoTimer = setTimeout(function () {
+      if (autoWander && !document.hidden && !dragging && !activeToyEl && !moveRaf && !starActive && current === "idle") {
+        var r = Math.random();
+        var sr = stage.getBoundingClientRect();
+        if (reducedMotion.matches) {
+          play("wave", pick(I18N[lang].sayAuto), {});
+        } else if (r < 0.55) {
+          var rx = sr.width * (0.2 + Math.random() * 0.6);
+          var ry = sr.height * (0.58 + Math.random() * 0.22);
+          walkTo(rx, ry, function () {
+            if (Math.random() < 0.5) play("cute", pick(I18N[lang].sayAuto), {});
+            else returnToIdle();
+          });
+        } else if (r < 0.78) {
+          play("think", pick(I18N[lang].sayAuto), {});
+          setTimeout(function () { if (current === "think" && !dragging) returnToIdle(); }, 2500);
+        } else {
+          play("wave", pick(I18N[lang].sayAuto), {});
+        }
+      }
+      scheduleAutoWander();
+    }, 6200 + Math.random() * 3500);
+  }
+
+  // --- Theme & Language ---
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll(".theme-pill").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.dataset.themePick === theme);
+    });
+  }
+  document.querySelectorAll(".theme-pill").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      theme = btn.dataset.themePick;
+      applyTheme(theme);
+      savePrefs();
+    });
+  });
+
+  // Optional, untimed star hunt. Existing toy/drag controls stay available.
+  var starsButton = document.getElementById("btnStars");
+  var deskStar = document.getElementById("deskStar");
+  var STAR_TRAILS = [
+    [[20,73], [77,73], [35,38]],
+    [[76,41], [21,61], [65,69]],
+    [[23,39], [72,57], [44,76]]
+  ];
+  var trailIndex = Math.floor(Math.random() * STAR_TRAILS.length);
+  var starTrail = STAR_TRAILS[trailIndex];
+  var starCount = 0;
+  var starActive = false;
+  var musicButton = document.getElementById("btnMusic");
+  var deskMusic = document.getElementById("deskMusic");
+  var musicFailed = false;
+  deskMusic.volume = 0.82;
+
+  function updateExtras() {
+    var t = I18N[lang];
+    document.getElementById("starsAction").textContent = starActive ? t.starStop : (starCount === 3 ? t.starAgain : t.starStart);
+    document.getElementById("starProgress").textContent = starActive ? t.starStep(starCount) : (starCount === 3 ? t.starWin : t.starIntro);
+    if (starActive) {
+      deskStar.style.left = starTrail[starCount][0] + "%";
+      deskStar.style.top = starTrail[starCount][1] + "%";
+      deskStar.setAttribute("aria-label", t.starName(starCount + 1));
     }
-    scheduleIdleLife();
+    deskStar.hidden = !starActive;
+    document.getElementById("musicAction").textContent = deskMusic.paused ? t.musicPlay : t.musicPause;
+    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicTrack;
+    document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
   }
 
-  function scheduleIdleLife() {
-    if (idleTimer) clearTimeout(idleTimer);
-    idleTimer = setTimeout(idleMoment, 20000 + Math.random() * 16000);
+  starsButton.addEventListener("click", function (e) {
+    starActive = !starActive;
+    if (starActive) {
+      starTrail = STAR_TRAILS[trailIndex];
+      trailIndex = (trailIndex + 1) % STAR_TRAILS.length;
+    }
+    starCount = 0;
+    setLabel(null);
+    updateExtras();
+    if (starActive && e.detail === 0) deskStar.focus();
+  });
+  deskStar.addEventListener("click", function (e) {
+    if (!starActive) return;
+    var sr = stage.getBoundingClientRect(), br = deskStar.getBoundingClientRect();
+    spawnParticle(br.left - sr.left + br.width / 2, br.top - sr.top + br.height / 2, "✦", "var(--gold)");
+    starCount += 1;
+    if (starCount >= starTrail.length) {
+      starActive = false;
+      play("wave", null, {});
+      playTone("chime");
+      bumpMood(12, I18N[lang].starWin);
+      celebrateBurst();
+      if (e.detail === 0) starsButton.focus();
+    } else {
+      playTone("pet");
+    }
+    updateExtras();
+  });
+
+  musicButton.addEventListener("click", function () {
+    musicFailed = false;
+    if (deskMusic.paused) {
+      deskMusic.play().catch(function (e) {
+        if (e.name === "AbortError") return;
+        musicFailed = true;
+        updateExtras();
+      });
+    } else {
+      deskMusic.pause();
+    }
+    updateExtras();
+  });
+  deskMusic.addEventListener("play", updateExtras);
+  deskMusic.addEventListener("pause", updateExtras);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) deskMusic.pause();
+    scheduleNap();
+    scheduleAutoWander();
+  });
+  window.addEventListener("pagehide", function () { deskMusic.pause(); });
+
+  function applyLanguage() {
+    var t = I18N[lang];
+    var fill = function (s) { return String(s).replace("{n}", STATE_COUNT); };
+    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    document.title = t.docTitle;
+    document.getElementById("backLink").textContent = t.back;
+    document.getElementById("backLink").href = "https://paulstradecraft.com/" + (lang === "en" ? "?lang=en" : "") + "#garage";
+    document.getElementById("uiTitle").textContent = t.title;
+    document.getElementById("uiBadge").textContent = fill(t.badge);
+    document.getElementById("uiSubtitle").textContent = t.sub;
+    document.getElementById("moodLabel").textContent = t.moodLabel;
+    petCountLabel.textContent = t.countFmt(interactions);
+    document.getElementById("btnAuto").textContent = autoWander ? t.autoOn : t.autoOff;
+    document.getElementById("btnSound").textContent = soundOn ? t.soundOn : t.soundOff;
+    document.getElementById("langSwitch").textContent = lang === "zh" ? "EN" : "繁中";
+    document.getElementById("stageHint").textContent = t.hint;
+    pet.setAttribute("aria-label", lang === "zh" ? "摸摸 MG 或叫醒牠" : "Pet or wake MG");
+    if (current === "sleep") setLabel(t.saySleep);
+    document.getElementById("shortcutHint").textContent = t.shortcuts;
+    document.getElementById("posesTitle").textContent = fill(t.posesTitle);
+    document.getElementById("footerTag").textContent = fill(t.footerTag);
+    document.getElementById("footerNote").textContent = t.footerNote;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.dataset.i18n;
+      if (t[k]) el.textContent = t[k];
+    });
+    updateExtras();
+    Object.keys(t.poses).forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.textContent = t.poses[id];
+    });
   }
+
+  document.getElementById("langSwitch").addEventListener("click", function () {
+    lang = lang === "zh" ? "en" : "zh";
+    var url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    applyLanguage();
+    savePrefs();
+  });
+
+  document.getElementById("btnAuto").addEventListener("click", function (e) {
+    autoWander = !autoWander;
+    e.currentTarget.classList.toggle("is-on", autoWander);
+    e.currentTarget.setAttribute("aria-pressed", String(autoWander));
+    applyLanguage();
+    if (autoWander) scheduleAutoWander();
+  });
+
+  document.getElementById("btnSound").addEventListener("click", function (e) {
+    soundOn = !soundOn;
+    e.currentTarget.classList.toggle("is-on", soundOn);
+    e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+    applyLanguage();
+    if (soundOn) playTone("chime");
+  });
 
   // --- Controls ---
-  function bind(id, state, label) {
+  function bind(id, state, labelFn) {
     document.getElementById(id).addEventListener("click", function () {
-      startPrefetch();
-      play(state, label, {});
+      clearActiveToy();
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+      play(state, typeof labelFn === "function" ? labelFn() : labelFn, state === "sleep" ? { stickyLabel: true } : {});
+      if (state === "heart" || state === "dance" || state === "happy") playTone("pet");
+      else if (state === "jump") playTone("boing");
     });
   }
   bind("btnWave", "wave", "Wave!");
   bind("btnCute", "cute", "Cute!");
   bind("btnJump", "jump", "Jump!");
-  bind("btnSleep", "sleep", "Sleeping — click to wake");
+  bind("btnSleep", "sleep", function () { return I18N[lang].saySleep; });
   bind("btnDance", "dance", "Dance!");
   bind("btnHappy", "happy", "Happy!");
   bind("btnThink", "think", "Think...");
@@ -315,54 +978,37 @@
   bind("btnHeart", "heart", "Heart!");
   bind("btnBlush", "blush", "Blush!");
 
-  function reset() {
-    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-    pet.classList.remove("landing", "gliding");
+  document.getElementById("btnTreat").addEventListener("click", spawnFishTreat);
+  document.getElementById("btnYarn").addEventListener("click", spawnYarnBall);
+  document.getElementById("btnWand").addEventListener("click", spawnWand);
+  document.getElementById("btnBox").addEventListener("click", spawnBox);
+  document.getElementById("btnPetNow").addEventListener("click", petMG);
+  document.getElementById("btnReset").addEventListener("click", function () {
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     pet.style.left = "";
     pet.style.top = "";
     pet.style.transform = "";
     returnToIdle();
     setLabel(null);
-  }
-  resetButton.addEventListener("click", function () { startPrefetch(); reset(); });
-
-  // --- Keyboard: w c j s d h k x l b · arrows nudge · Enter/Space reacts · Esc resets ---------------------------------
-  var shortcutMap = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
-  var shortcutLabels = { w: "Wave!", c: "Cute!", j: "Jump!", s: "Sleeping — click to wake", d: "Dance!", h: "Happy!", k: "Think...", x: "Excited!", l: "Heart!", b: "Blush!" };
-  var STEP = 24;
-  document.addEventListener("keydown", function (e) {
-    var key = e.key.toLowerCase();
-    if (key === "escape") { reset(); return; }
-    if (key === "enter" || key === " ") {
-      if (document.activeElement === pet) { e.preventDefault(); startPrefetch(); react(); }
-      return;
-    }
-    if (key.indexOf("arrow") === 0) {
-      e.preventDefault();
-      startPrefetch();
-      if (current === "sleep") { wake(); return; }
-      var rect = pet.getBoundingClientRect();
-      var metrics = stageMetrics();
-      var x = rect.left - metrics.left, y = rect.top - metrics.top;
-      var dx = key === "arrowleft" ? -STEP : key === "arrowright" ? STEP : 0;
-      var dy = key === "arrowup" ? -STEP : key === "arrowdown" ? STEP : 0;
-      var pos = clampPosition(x + dx, y + dy);
-      pet.classList.remove("gliding", "landing");
-      pet.style.left = pos.x + "px";
-      pet.style.top = pos.y + "px";
-      pet.style.transform = "none";
-      var name = dx < 0 ? "run-left" : dx > 0 ? "run-right" : "run-right";
-      play(name, null, { holdMs: 260 });
-      return;
-    }
-    if (shortcutMap[key]) {
-      startPrefetch();
-      play(shortcutMap[key], shortcutLabels[key], {});
-    }
   });
 
-  // Start alive immediately with the resting cat only; the rest of the pack follows the first interaction.
-  framesFor("idle");
+  document.addEventListener("keydown", function (e) {
+    var map = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
+    var key = e.key.toLowerCase();
+    if (key === "escape") document.getElementById("btnReset").click();
+    else if (key === "t") spawnFishTreat();
+    else if (key === "y") spawnYarnBall();
+    else if (key === "f") spawnWand();
+    else if (key === "g") spawnBox();
+    else if (key === "m") document.getElementById("btnSound").click();
+    else if (map[key]) play(map[key], null, {});
+  });
+
+  applyTheme(theme);
+  applyLanguage();
+  reflectMood();
   play("idle", null, {});
-  scheduleIdleLife();
+  scheduleAutoWander();
+  scheduleNap();
 })();
