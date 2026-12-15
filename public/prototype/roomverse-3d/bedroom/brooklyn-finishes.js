@@ -411,6 +411,7 @@ export function bedsideWisp(mug, phase) {
     if (m.material?.name === 'Dark coffee surface') surface = m;
   });
   if (!surface) return null;
+  mug.updateWorldMatrix(true, true);
   const coffee = box(surface),
     origin = coffee.getCenter(new T.Vector3());
   origin.y = coffee.max.y;
@@ -438,13 +439,14 @@ export function bedsideWisp(mug, phase) {
         float curl=veil(x-spine-.077*sin(7.*h-2.*a+1.)*(.35+h),width*1.24);
         float mist=veil(x-spine,width*2.85);
         float fade=smoothstep(0.,.12,h)*(1.-smoothstep(.28,.975,h));
-        float alpha=fade*(.335*core+.105*curl+.052*mist);
+        float alpha=fade*(.437*core+.221*curl+.11*mist);
         gl_FragColor=vec4(.99,.962,.895,alpha);
       }`
   }));
   steam.name = 'single-coffee-wisp';
   steam.material.forceSinglePass = true;
   steam.renderOrder = 5;
+  steam.scale.set(1.35, 1.31, 1);
   steam.position.copy(origin);
   steam.raycast = () => {};
   return steam;

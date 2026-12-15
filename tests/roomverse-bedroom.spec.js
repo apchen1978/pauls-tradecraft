@@ -237,6 +237,13 @@ test("the keyboard and mouse sit on the mat and clear every desktop set", async 
       if (!await window.__bedroom.setChoice("desktop", value)) throw new Error(value);
       return window.__bedroom.deskFit();
     }, set);
+    expect(fit.supplies.map(item => item.name)).toEqual(["matchbox", "vitamin-white", "vitamin-orange"]);
+    for (const item of fit.supplies) {
+      const label = set + " " + item.name;
+      expect(item.gapMm, label + " on desk").toBeCloseTo(-1, 1);
+      expect(item.insetMm, label + " inside desk").toBeGreaterThan(10);
+      expect(item.nearestMm, label + " clearance").toBeGreaterThan(10);
+    }
     for (const item of ["keyboard", "mouse"]) {
       const label = set + " " + item;
       expect(fit[item].gapMm, label + " on mat").toBeCloseTo(0, 1);
@@ -396,9 +403,9 @@ test("series night ceiling fixture is visibly off while every other mood keeps i
     expect(ceilingLamp.glowOpacity, `${mood} ceiling pool`).toBeCloseTo(glow, 5);
     expect(ceilingLamp.color, mood).toBe("#f4efe6");
     expect(fillIntensity, `${mood} room fill`).toBeCloseTo(fill, 5);
-    // Paul 2026-11-11: series night alone adds the bedside phone's lit screen and glow (two 4-vertex planes, hidden in every other mood).
-    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + (mood === "series" ? 8 : 0));
-    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + (mood === "series" ? 2 : 0));
+    const phonePlanes = mood === "series" ? 2 : mood === "night" ? 1 : 0; // screen plus notification glow, or the screen alone
+    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + 4 * phonePlanes);
+    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + phonePlanes);
   }
   expect(errors).toEqual([]);
 });
@@ -781,7 +788,9 @@ test("the linen curtains never cover the house plaque", async ({ page }) => {
   for (const c of curtainPanels) {
     expect(c.min[0] > plaque.max[0] || c.max[0] < plaque.min[0], "curtain x-range clear of the plaque").toBe(true);
     expect(c.vertices).toBe(455); // same 35 × 13 grid per panel; no added vertices
-    expect(c.min[1]).toBeGreaterThanOrEqual(.01); // gentle hem ripple stays above the floor
+    expect(c.min[1]).toBeGreaterThan(.93); // rippled sill-length hem
+    expect(c.min[2]).toBeGreaterThan(-2.415); // no contact with the roller bar in any mood
+    expect(c.max[1]).toBeCloseTo(2.39, 3); // seats 2 mm into the rod
     expect(c.max[1]).toBeLessThan(2.4); // top edge stays below the ceiling and rod area
     expect(c.max[0] <= work.desk.min[0] || c.min[0] >= work.desk.max[0], "curtain panel clear of the desk in x").toBe(true);
   }
@@ -1087,7 +1096,7 @@ test("bedside pocket set sits on the nightstand, stays inside the prop budget, a
   }
   const info = await page.evaluate(() => { window.__bedroom.render(); return window.__bedroom.info(); });
   const pocket = info.bedsidePocket;
-  expect(pocket.names).toEqual(["glasses-case", "matchbox", "cable-coil", "charge-puck", "vitamins"]);
+  expect(pocket.names).toEqual(["glasses-case", "cable-coil", "charge-puck"]);
   expect(pocket.names.length).toBeGreaterThanOrEqual(3);
   expect(pocket.names.length).toBeLessThanOrEqual(5);
   expect(pocket.meshNames).toEqual(["bedside-pocket-set", "bedside-pocket-puck"]);
@@ -1098,16 +1107,17 @@ test("bedside pocket set sits on the nightstand, stays inside the prop budget, a
   expect(info.vertices - pocket.vertices).toBeLessThanOrEqual(LEDGER.sceneWithoutPocket.vertices + LEDGER.headroom.vertices);
   expect(info.meshes - pocket.meshes).toBeLessThanOrEqual(LEDGER.sceneWithoutPocket.meshes + LEDGER.headroom.meshes);
   expect(info.drawCalls).toBeLessThanOrEqual(CAPS.desktopCalls);
-    for (const row of pocket.fit) {
+  for (const row of pocket.fit) {
     expect(row.minGapMm, row.name).toBeGreaterThanOrEqual(-3);
     expect(row.maxGapMm, row.name).toBeLessThanOrEqual(1);
   }
   const tableParts = pocket.fit.filter((row) => row.support === "bedside-top");
-  // Paul 2026-11-18: the book stack is gone (it ran into the lamp base); everything stands on the walnut top, and the case, matchbox and vitamin bottles keep 15 mm.
-  expect(tableParts.map((row) => row.name)).toEqual(["glasses-case", "matchbox", "vitamin-white", "vitamin-orange", "cable-coil", "cable-lead", "charge-puck"]);
+  expect(tableParts.map((row) => row.name)).toEqual(["glasses-case", "cable-coil", "cable-lead", "charge-puck"]);
+  expect(pocket.pieces["glasses-case"]).toEqual({ w: .062, h: .035, d: .155 });
+  expect(pocket.fit.filter(row => row.support === "desk-top").map(row => row.name)).toEqual(["matchbox", "vitamin-white", "vitamin-orange"]);
   for (const row of pocket.clearance) {
     expect(row.gapMm, `${row.piece} vs ${row.obstacle}`).toBeGreaterThan(0);
-    if (/^(glasses|matchbox|vitamin)/.test(row.piece) && (row.obstacle === "lamp-base" || row.obstacle === "bedside-mug")) expect(row.gapMm, `${row.piece} vs ${row.obstacle}`).toBeGreaterThanOrEqual(15);
+    if (/^glasses/.test(row.piece) && (row.obstacle === "lamp-base" || row.obstacle === "bedside-mug")) expect(row.gapMm, `${row.piece} vs ${row.obstacle}`).toBeGreaterThanOrEqual(15);
   }
   expect(pocket.clearance.some((row) => row.obstacle === "bedside-mug")).toBe(true);
   expect(pocket.clearance.some((row) => row.obstacle === "lamp-base")).toBe(true);

@@ -11,16 +11,16 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 86268, meshes: 341 }),
-  // The bedside pocket set (glasses case, matchbox, cable, charge puck, two vitamin bottles) is checked on its own in the bedroom spec; the rest of the room is the difference.
-  pocket: Object.freeze({ vertices: 1079, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 85189, meshes: 339 }),
+  scene: Object.freeze({ vertices: 86668, meshes: 342 }),
+  // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
+  pocket: Object.freeze({ vertices: 653, meshes: 2 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 86015, meshes: 340 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
-  openingDrawCalls: Object.freeze({ desktop: 165, phone: 162 }),
+  openingDrawCalls: Object.freeze({ desktop: 167, phone: 164 }),
   // Draw calls after switching to each mood.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ focus: 165, weekend: 165, golden: 165, night: 165, sunday: 165, series: 167 }),
-    phone: Object.freeze({ focus: 162, weekend: 162, golden: 162, night: 162, sunday: 162, series: 164 }),
+    desktop: Object.freeze({ focus: 167, weekend: 167, golden: 167, night: 168, sunday: 167, series: 169 }),
+    phone: Object.freeze({ focus: 164, weekend: 164, golden: 164, night: 165, sunday: 164, series: 166 }),
   }),
   // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -42,6 +42,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "Room 02 sofa: lofted upholstery and integral welts save 8,780 vertices versus the post-pillow room (88,075 vertices, 341 meshes). No extra meshes or draw calls.", vertices: 79295, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "Brooklyn Windowsill: turned lamp, curved monitor, keycaps and mouse (+3,811 vertices). Existing draw calls and headroom unchanged.", vertices: 83106, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "EP02 finishes: swept chair replaces the oak GLB and seat marker, merged EVA shadows, stitched linen and one cup wisp (+3,162 vertices, no net new meshes or opening draws).", vertices: 86268, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
+    { date: "2026-12-15", change: "Olive listening corner, desk supplies, shaped case, visible cup wisp and night music display (+400 vertices, +1 mesh, +2 opening draws).", vertices: 86668, meshes: 342, desktopCalls: 167, phoneCalls: 164 },
   ]),
 });
 
