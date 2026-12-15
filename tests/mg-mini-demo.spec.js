@@ -290,3 +290,54 @@ test("a really happy cat is named and glows", async ({ page }) => {
   await expect(page.locator("#moodWord")).toHaveText("超開心");
   expect((await info(page)).mood).toBe(88);
 });
+
+test("a badge tells you how to earn it, in both languages", async ({ page }) => {
+  await open(page);
+  await page.locator('.badge[data-badge="fish"]').click();
+  await expect(page.locator("#badgeHint")).toContainText("小魚乾");
+  await expect(page.locator("#badgeHint")).toContainText("丟一條小魚乾");
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator("#badgeHint")).toContainText("Fish treat");
+  await expect(page.locator("#badgeHint")).toContainText("Toss a fish treat");
+});
+
+test("sound is on for a first visit, and both toggles are remembered", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#btnSound")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#btnSound")).toContainText("音效：開");
+  await page.locator("#btnSound").click();
+  await page.locator("#btnAuto").click();
+  await expect(page.locator("#btnSound")).toHaveAttribute("aria-pressed", "false");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await expect(page.locator("#btnSound")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#btnSound")).toContainText("音效：關");
+  await expect(page.locator("#btnAuto")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#btnAuto")).toContainText("散步：關");
+});
+
+test("the head gets a head pat, the lower half gets a chin scratch", async ({ page }) => {
+  await open(page);
+  const HEAD_PATS = ["呼嚕呼嚕… 好舒服～", "再多摸一下下嘛 ♥", "被你拍到臉紅了！", "最喜歡這個書桌了 ✨"];
+  const CHIN_SCRATCHES = ["搔搔下巴～好舒服", "再搔一下嘛 ♥", "嗯～就是那裡", "呼嚕呼嚕… 快睡著了"];
+  const box = await page.locator("#pet").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3);
+  await expect.poll(async () => HEAD_PATS.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+  await page.waitForTimeout(300);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.78);
+  await expect.poll(async () => CHIN_SCRATCHES.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+});
+
+test("the mug and plant, and the framed picture, answer when tapped", async ({ page }) => {
+  await open(page);
+  const DECOR = ["熱咖啡剛好 ☕", "小盆栽今天也很有精神", "書疊得剛剛好"];
+  const FRAME = ["這張小風景，看了心情就好", "畫框裡的午後"];
+  const decor = await page.locator(".stage-decor").boundingBox();
+  await page.mouse.click(decor.x + decor.width / 2, decor.y + decor.height / 2);
+  await expect.poll(async () => DECOR.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+  await page.waitForTimeout(300);
+  const frame = await page.locator(".stage-print").boundingBox();
+  await page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height / 2);
+  await expect.poll(async () => FRAME.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+});
