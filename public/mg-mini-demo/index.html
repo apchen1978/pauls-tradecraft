@@ -851,6 +851,11 @@
     .badge-hint:not(:empty) { color: var(--accent-dark); }
     .stage-decor, .stage-print { pointer-events: auto; cursor: pointer; }
     .stage-decor:hover, .stage-print:hover { filter: brightness(1.04); }
+    .music-row { display: flex; gap: 6px; align-items: stretch; }
+    .desk-extra .music-row .toy-btn { width: auto; flex: 1 1 auto; min-width: 0; }
+    .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
+    .daily { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
+    .daily.is-done { color: var(--muted); }
     @media (max-width: 600px) {
       .badge { font-size: 10.5px; padding: 3px 8px; }
       .badges-box { padding: 10px 12px 12px; }
@@ -965,9 +970,13 @@
         <p id="starProgress" role="status">書桌上有三顆星，慢慢找。</p>
       </div>
       <div class="desk-mini">
-        <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
+        <div class="music-row">
+          <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
+          <button type="button" class="toy-btn music-next" id="btnMusicNext" aria-label="換一首"><span aria-hidden="true">⇄</span><span data-i18n="musicNext">換一首</span></button>
+        </div>
         <p id="musicTrack" role="status">原創小曲 · 窗邊小步舞</p>
         <audio id="deskMusic" src="assets/mg-window-waltz.mp3" preload="none" loop></audio>
+        <audio id="deskMusicBox" src="assets/mg-musicbox.mp3" preload="none" loop></audio>
       </div>
     </div>
     <a class="garage-portal" id="garagePortal" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech">
@@ -1001,6 +1010,7 @@
         <span class="badges-title" id="badgesTitle">小小成就 · 0／12</span>
         <span class="badges-sub" data-i18n="badgesSub">每一枚都會記住，慢慢收集</span>
       </div>
+      <p class="daily" id="daily" role="status" aria-live="polite"></p>
       <div class="badges-row" id="badgesRow" role="group" aria-label="小小成就"></div>
       <p class="badge-hint" id="badgeHint" role="status" aria-live="polite"></p>
     </div>
