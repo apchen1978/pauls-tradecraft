@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, Briefcase, Files, Path, Cpu, Buildings } from "@phosphor-icons/react";
 import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
@@ -25,10 +25,13 @@ import Library from "./components/Library.jsx";
 import About from "./components/About.jsx";
 import Contact from "./components/Contact.jsx";
 
-function Collection({ title, summary, eyebrow, ctaOpen, ctaClose, accent = false, children }) {
+import "./BelowFold.css";
+
+function Collection({ icon: Icon, title, summary, eyebrow, ctaOpen, ctaClose, accent = false, children }) {
   return (
     <details data-collection className={`group/collection border-b border-line ${accent ? "border-t border-amber/25 bg-[#0C121D]" : ""}`}>
       <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 md:py-6 hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan md:px-6 md:py-7 [&::-webkit-details-marker]:hidden">
+        {Icon && <Icon className="collection-icon" size={26} weight="light" aria-hidden />}
         <span className="grid flex-1 items-baseline gap-1.5 md:grid-cols-[35%_1fr]">
           <span>
             {eyebrow && (
@@ -37,7 +40,7 @@ function Collection({ title, summary, eyebrow, ctaOpen, ctaClose, accent = false
                 {eyebrow}
               </span>
             )}
-            <span className="block text-lg font-semibold text-bone md:text-xl">{title}</span>
+            <span className="collection-title block text-lg font-semibold text-bone md:text-xl">{title}</span>
           </span>
           <span className="text-sm leading-relaxed text-moss md:text-base">{summary}</span>
         </span>
@@ -79,26 +82,26 @@ export default function BelowFold({ onReady }) {
         <h2 id="explore-heading" className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 text-2xl font-semibold text-gold md:px-6">
           {en ? "Explore by interest" : "依興趣看更多"}
         </h2>
-        <Collection title={en ? "Practical tools" : "實用商務工具"} summary={en ? "From the first enquiry to a quote and repeat orders" : "從第一次詢問、開報價單，到讓客戶再回來"}>
+        <Collection icon={Briefcase} title={en ? "Practical tools" : "實用商務工具"} summary={en ? "From the first enquiry to a quote and repeat orders" : "從第一次詢問、開報價單，到讓客戶再回來"}>
           <PracticalWorks />
         </Collection>
-        <Collection title={en ? "Business case studies" : "商業作品詳解"} summary={en ? "Buyer research, deal reviews, margin calculations and supplier selection" : "拆解買家篩選、接單條件、利潤試算與選廠依據"}>
+        <Collection icon={Files} title={en ? "Business case studies" : "商業作品詳解"} summary={en ? "Buyer research, deal reviews, margin calculations and supplier selection" : "拆解買家篩選、接單條件、利潤試算與選廠依據"}>
           <ThreeQuestions />
           <WorksFlagship />
           <HumanAiEditorial />
           <Works />
         </Collection>
-        <Collection title={en ? "How I work" : "我的工作方式"} summary={en ? "How I weigh the evidence before committing to an order" : "從釐清需求到拍板，看看每一步要查哪些證據"}>
+        <Collection icon={Path} title={en ? "How I work" : "我的工作方式"} summary={en ? "How I weigh the evidence before committing to an order" : "從釐清需求到拍板，看看每一步要查哪些證據"}>
           <Capabilities />
           <SemanticaCaseStudy />
           <DealReadiness />
           <CommercialOutcomes />
         </Collection>
-        <Collection title={en ? "AI Lab" : "AI 協作實驗室"} summary={en ? "How I assign tasks, review AI output and run a pilot" : "分工、交叉覆核與企業導入試點"}>
+        <Collection icon={Cpu} title={en ? "AI Lab" : "AI 協作實驗室"} summary={en ? "How I assign tasks, review AI output and run a pilot" : "分工、交叉覆核與企業導入試點"}>
           <CollaborationStrip />
           <AiLabEntry />
         </Collection>
-        <Collection title={en ? "Brand & space" : "品牌與空間"} summary={en ? "MORI interiors and a walk through ROOMVERSE" : "MORI 軟裝官網與 ROOMVERSE 空間設計"}>
+        <Collection icon={Buildings} title={en ? "Brand & space" : "品牌與空間"} summary={en ? "MORI interiors and a walk through ROOMVERSE" : "MORI 軟裝官網與 ROOMVERSE 空間設計"}>
           <ImmersiveTeaser />
           <SelectedWorks />
         </Collection>

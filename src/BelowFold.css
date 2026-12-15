@@ -1,0 +1,213 @@
+/* Keep the portfolio palette out of embedded demos and project interiors. */
+#main {
+  --folio-ink: #0b1b29;
+  --folio-deep: #091722;
+  --folio-panel: #132e3e;
+  --folio-rule: #aecad036;
+  --folio-gold: #eccb94;
+  --folio-paper: #fff7e9;
+  --folio-secondary: #bed0d7;
+  --folio-display: Georgia, "Times New Roman", var(--font-serif);
+}
+#main:lang(zh) { --folio-display: var(--font-serif); }
+#before-sailing, #one-deal, #animated-stories, #about, #library {
+  background: var(--folio-ink);
+  border-color: var(--folio-rule);
+}
+#decision-moment, #explore-work, #showcase, #main > details[data-collection] {
+  background: var(--folio-deep);
+  border-color: var(--folio-rule);
+}
+#showcase { backdrop-filter: none; }
+#main + footer { background: #091722; }
+:is(#one-deal-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
+    #about h2, #showcase-heading, #library-heading, #contact h2) {
+  color: var(--folio-paper);
+  font-family: var(--folio-display);
+  font-size: clamp(1.75rem, 3.1vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+:is(#one-deal-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
+    #about h2, #showcase-heading, #library-heading, #contact h2):lang(zh) {
+  font-weight: 600;
+  letter-spacing: .025em;
+}
+:is(#one-deal, #animated-stories, #about, #library) .eyebrow,
+#showcase > div > p:first-child {
+  color: var(--folio-gold);
+  font: 550 .8125rem/1.5 var(--font-sans);
+  letter-spacing: .09em;
+}
+:is(#one-deal, #animated-stories, #about, #library) .eyebrow::before {
+  background: currentColor;
+  width: 1.7rem;
+  height: 1px;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+/* One order, four decisions */
+#before-sailing .sail-poster { border-color: var(--folio-rule); }
+#one-deal .decision-card {
+  background: var(--folio-panel);
+  border-color: var(--folio-rule);
+  border-radius: .8rem;
+}
+#one-deal .decision-card h3 { color: var(--folio-gold); }
+#one-deal .decision-card h3 span {
+  font: italic 1.2rem/1 Georgia, serif;
+  color: #ddbf91;
+}
+#one-deal .decision-result { color: var(--folio-secondary); }
+#one-deal .work-action, #one-deal-quick :is(a,button) {
+  background: #abcbd410;
+  border-color: #b9d4dc42;
+  color: #f0f6f6;
+}
+#one-deal .work-action svg, #one-deal-quick svg { color: var(--folio-gold); }
+#one-deal .decision-card:hover, #one-deal-quick :is(a,button):hover {
+  border-color: #d4ba8d;
+  background: #193b4e;
+}
+#one-deal .decision-card:hover .work-action { background: #264959; }
+
+/* The diagram and film strip share the same page margins. */
+#decision-moment > div > div {
+  background: #102838;
+  border-color: var(--folio-rule);
+}
+#decision-moment .decision-flow { --flow-research: #8dc9cc; --flow-amber: #efc787; }
+#decision-flow-title { max-width: 28em; font-size: clamp(1.5rem, 2.6vw, 2.375rem); }
+#animated-stories-heading { max-width: 30em; }
+#animated-stories .story-card {
+  background: var(--folio-panel);
+  border: 1px solid var(--folio-rule);
+}
+#animated-stories .story-card:hover { border-color: #c5a87a; }
+#animated-stories :is(.story-card__play, .tap-target, .font-mono) { color: var(--folio-gold); }
+#animated-stories .font-mono { font-family: var(--font-sans); }
+#animated-stories h3 { color: var(--folio-paper); text-wrap: pretty; }
+@media (min-width: 768px) {
+  #animated-stories h3 { font-size: 1.125rem; line-height: 1.45; }
+  #animated-stories .story-card__poster { border-bottom: 1px solid var(--folio-rule); }
+  #animated-stories .tap-target { padding-top: .8rem; width: 100%; justify-content: space-between; border-top: 1px solid var(--folio-rule); }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  #animated-stories li:last-child { grid-column: 1 / -1; }
+  #animated-stories li:last-child article { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+}
+
+/* Work directory */
+#explore-heading { padding-block: 2.25rem 1.5rem; }
+#explore-work > details, #explore-heading { border-color: var(--folio-rule); }
+#explore-work .collection-icon { flex: none; color: var(--folio-gold); }
+#explore-work > details > summary { gap: 1.25rem; padding-block: 1.25rem; }
+#explore-work .collection-title {
+  color: var(--folio-paper);
+  font: 600 1.25rem/1.4 var(--folio-display);
+}
+#explore-work > details > summary .text-moss,
+#library-heading + span, #showcase > div > p.text-moss { color: var(--folio-secondary); }
+#explore-work > details > summary > span:last-child {
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-color: var(--folio-rule);
+}
+#explore-work > details > summary > span:last-child svg { color: var(--folio-gold); }
+#explore-work > details[open] > summary { background: #163545; }
+
+/* Profile */
+#about .about-principles { padding-block: 1.5rem 0; border-top: 1px solid var(--folio-rule); }
+.about-principles > p:first-child { font-family: var(--folio-display); letter-spacing: .04em; color: var(--folio-gold); }
+.about-principles .font-mono { color: #a7cfd1; }
+#about .about-principles a {
+  min-height: 44px;
+  color: var(--folio-paper);
+  border-color: var(--folio-rule);
+  background: #ffffff08;
+}
+#about .about-principles a:hover { border-color: var(--folio-gold); }
+.about-facts > div + div { border-left: 1px solid var(--folio-rule); }
+.about-facts span:first-child {
+  font: 600 clamp(1rem, 2vw, 1.5rem)/1.25 var(--folio-display);
+  color: var(--folio-gold);
+  text-wrap: balance;
+}
+.about-facts span:last-child { color: var(--folio-secondary); text-wrap: balance; }
+#about :is(figure, .about-facts) { border-color: var(--folio-rule); }
+#about figure::before { display: none; }
+#showcase-heading { color: var(--folio-paper); max-width: none; }
+#showcase > div > ol > li > details > summary, #main > details[data-collection] > summary .text-gold {
+  color: var(--folio-gold);
+}
+#showcase > div:first-child { padding-inline: 1.5rem; padding-block: clamp(2.25rem, 5vw, 4.5rem); }
+#library > div { padding-block: clamp(2rem, 4vw, 4rem); }
+#library > div > details > summary > span:last-child {
+  color: var(--folio-gold);
+  border-color: var(--folio-rule);
+  min-height: 44px;
+}
+
+/* Close with the same chart as the masthead. */
+#contact { background: #102b3a; border-top: 1px solid var(--folio-rule); }
+#contact .trade-compass { width: min(58vw, 46rem); top: 50%; left: 80%; opacity: .52; pointer-events: none; }
+#contact h2 { font-size: clamp(1.875rem, 4vw, 3.75rem); }
+#contact a:first-child { background: var(--folio-gold); color: var(--folio-ink); }
+#contact a:first-child:hover { background: #ffe3b7; }
+#contact a:last-child svg { color: var(--folio-gold); }
+
+@media (max-width: 767px) {
+  #showcase > div:first-child { padding-inline: 1rem; }
+  #showcase-heading { margin-top: .75rem; }
+  #showcase > div > p.text-moss { margin-top: .6rem; line-height: 1.6; }
+  #about .about-principles a { width: 100%; justify-content: space-between; }
+  #explore-work > details > summary { gap: .75rem; padding-block: 1rem; }
+  #explore-work .collection-icon { width: 21px; align-self: flex-start; margin-top: 1px; }
+  #explore-work .collection-title { font-size: 1.0625rem; }
+  #about > div { padding-block: 2.5rem; }
+  #about figure img { aspect-ratio: 6/5; object-position: 50% 14%; }
+  #main > details[data-collection] > summary, #library > div > details > summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #contact .trade-compass { left: 96%; width: 80vw; top: 26%; opacity: .24; }
+  #contact a { justify-content: center; }
+  #contact > div { padding-block: 2.5rem; }
+  #contact h2 { font-size: clamp(1.65rem, 7vw, 2.25rem); }
+}
+@media (max-width: 539px) {
+  #contact a { width: 100%; }
+}
+
+/* Keep long English titles and playback links aligned along the film strip. */
+@media (min-width: 1280px) {
+  #animated-stories li, #animated-stories .story-card, #animated-stories .story-card > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+  }
+  #animated-stories .story-card > div { grid-row: span 4; }
+  #animated-stories .tap-target { align-self: end; }
+}
+#main > .flow-line > span { background: var(--folio-rule); }
+#main > details[data-collection] > summary .collection-title {
+  font: 600 1.375rem/1.3 var(--folio-display);
+  color: var(--folio-paper);
+}
+#showcase > div > ol > li > details > summary {
+  font-family: var(--folio-display);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+#showcase > div > ol > li > details > summary:hover { color: var(--folio-paper); }
+#about .about-principles { border-color: #aecad05e; }
+#about .about-principles p:first-child { font-size: clamp(1.35rem, 2vw, 1.65rem); }
+#about .about-principles p:first-child:lang(en) { letter-spacing: .005em; }
+#about .about-principles .font-mono { letter-spacing: .07em; }
+#about .about-copy:lang(zh) { max-width: 34em; }
