@@ -864,6 +864,59 @@
       border-radius: 999px;
       padding: 1px 7px;
     }
+    /* The daily diary note (DSH 2026-12-16): a sticky note on the desk, one line per day. */
+    .diary-note {
+      position: absolute;
+      right: 5%;
+      top: 62%;
+      z-index: 3;
+      width: clamp(150px, 24%, 208px);
+      padding: 13px 12px 11px;
+      border: 1px solid rgba(120, 90, 40, 0.28);
+      border-radius: 4px;
+      background: linear-gradient(180deg, #fff8dc 0%, #fdf1c7 100%);
+      box-shadow: 0 10px 18px -10px rgba(80, 50, 20, 0.45), inset 0 -14px 18px -16px rgba(140, 100, 40, 0.25);
+      transform: rotate(-2.2deg);
+      text-align: left;
+      font-family: "KaiTi", "DFKai-SB", "Kaiti TC", "Microsoft JhengHei", sans-serif;
+      color: #4a3a22;
+      cursor: pointer;
+      display: block;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      touch-action: manipulation;
+    }
+    html[lang="en"] .diary-note { font-family: "Segoe Print", "Comic Sans MS", "Segoe UI", sans-serif; }
+    .diary-note:hover { transform: rotate(-1deg) translateY(-2px); box-shadow: 0 14px 22px -10px rgba(80, 50, 20, 0.5); }
+    .diary-note:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .diary-note.wiggle { animation: diary-wiggle 0.45s ease; }
+    @keyframes diary-wiggle {
+      0% { transform: rotate(-2.2deg); }
+      25% { transform: rotate(2.6deg) translateY(-2px); }
+      55% { transform: rotate(-3.4deg); }
+      80% { transform: rotate(1deg); }
+      100% { transform: rotate(-2.2deg); }
+    }
+    .diary-tape {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      width: 46px;
+      height: 14px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: rgba(255, 226, 160, 0.82);
+      border: 1px solid rgba(170, 130, 60, 0.28);
+      border-radius: 2px;
+    }
+    .diary-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 5px; font-size: 10.5px; font-weight: 700; color: #8a6b3a; letter-spacing: 0.02em; }
+    .diary-text { display: block; font-size: 13.5px; line-height: 1.55; }
+    @media (max-width: 600px) {
+      .hint { display: none; }
+      .diary-note { top: auto; bottom: 10px; right: 10px; width: 134px; padding: 8px 9px; }
+      .diary-head { font-size: 9.5px; margin-bottom: 3px; }
+      .diary-text { font-size: 11px; line-height: 1.45; }
+      .music-row { flex-wrap: wrap; }
+      .desk-extra .music-row .music-next { flex: 1 1 100%; justify-content: center; }
+    }
     .stage.loyal .pet::after {
       content: "👑";
       position: absolute;
@@ -972,6 +1025,12 @@
           <path d="M143 48h28l-4 25h-20z" fill="var(--far-hills)" stroke="var(--desk-edge)" stroke-width="1.5"/>
         </svg>
       </div>
+
+      <button type="button" class="diary-note" id="diaryNote" aria-label="MG 的小日記">
+        <span class="diary-tape" aria-hidden="true"></span>
+        <span class="diary-head"><span class="diary-title" id="diaryTitle">MG 的小日記</span><span class="diary-date" id="diaryDate">12/16</span></span>
+        <span class="diary-text" id="diaryText"></span>
+      </button>
 
       <div class="stage-hud">
         <div class="mood-pill">
