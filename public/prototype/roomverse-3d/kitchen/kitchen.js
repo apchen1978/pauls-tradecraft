@@ -2985,16 +2985,19 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
     const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
     // Move the whole holder assembly outside the napkin and fork footprints.
     const candleZ = row === 0 ? 0.878 : 0.122;
+    // A shorter pair on the near edge leaves the platter visible. Seat each taper 2 mm into its cup.
+    const waxHeight = row === 0 ? 0.145 : 0.19;
     for (const [index0, x] of [-0.24, 0.24].entries()) {
       const index = index0 + row * 2;
       const y = place("decor", `candlestick-${index}`, paint(lathe(holderProfile, 14), () => 0xb08d4e), x, candleZ, 0.036);
-      const candle = new THREE.CylinderGeometry(0.0095, 0.0105, 0.19, 10);
-      candle.translate(x, y + 0.096 + 0.095 - 0.002, candleZ);
-      parts.decor.push(paint(candle, (yy) => (yy > y + 0.28 ? 0xcfc2a8 : 0xe9dfc9)));
+      const waxBase = y + holderProfile.at(-1)[1] - 0.002, waxTop = waxBase + waxHeight;
+      const candle = new THREE.CylinderGeometry(0.0095, 0.0105, waxHeight, 10);
+      candle.translate(x, waxBase + waxHeight / 2, candleZ);
+      parts.decor.push(paint(candle, (yy) => (yy > waxTop - 0.004 ? 0xcfc2a8 : 0xe9dfc9)));
       const wick = new THREE.CylinderGeometry(0.0009, 0.0009, 0.012, 4);
-      wick.translate(x, y + 0.096 + 0.19 + 0.004, candleZ);
+      wick.translate(x, waxTop + 0.004, candleZ);
       parts.decor.push(paint(wick, () => 0x2b2b2b));
-      const flameBase = y + 0.096 + 0.19 + 0.007;
+      const flameBase = waxTop + 0.007;
       const flame = lathe([[0, 0], [0.002, 0], [0.0047, 0.006], [0.0037, 0.014], [0.0017, 0.025], [0, 0.031]], 9);
       flame.translate(x, flameBase, candleZ);
       parts.flame.push(paint(flame, (yy) => yy < flameBase + 0.009 ? 0xff9b3a : yy < flameBase + 0.023 ? 0xffd477 : 0xfff0bd));
@@ -7431,7 +7434,15 @@ function addRoom03Lamps(scene, materials) {
   const table = new THREE.Group();
   table.name = "console-table-lamp";
   table.position.set(-1.22, 0.575, 3.52);
-  const tableShade = shadeMaterial(0xffcf9e);
+  const tableShade = shadeMaterial(0xffbd75);
+  // A frosted globe is brightest through the centre, warmer where the glass turns away.
+  tableShade.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `
+      #include <emissivemap_fragment>
+      float opal = smoothstep(0.0, 1.0, max(dot(normal, normalize(vViewPosition)), 0.0));
+      totalEmissiveRadiance *= mix(vec3(0.65, 0.42, 0.27), vec3(1.95, 2.3, 2.75), opal);
+    `);
+  };
   addMesh(table, "console-table-lamp-hardware", mergeParts([
     paint(place(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 14), [0, 0.08, 0]), 0xe4d2b4),
     paint(place(new THREE.TorusGeometry(0.04, 0.006, 6, 12), [0, 0.17, 0], [Math.PI / 2, 0, 0]), 0x8a5a32),
@@ -9019,7 +9030,8 @@ export async function start({ stage, onReady = () => {} }) {
       reveal: 0.40, contactShadow: 0.10,
       loungePillow: 0x8d95ad,
       screenColor: 0xffffff, screenToneMapped: false, screenMap: "screen-movie-city-night-v1",
-      floorLamp: 3.1, tableLamp: 1.9, screenCool: 2.6,
+      // Both sources sit close to the console. Keep the book spines and tram below clipping.
+      floorLamp: 3.1, tableLamp: 0.3, screenCool: 0.29,
       pictureLightEmissive: 0.5, counterPendantEmissive: 0.8,
       blind: "closed", curtainColor: 0x9da2a0, tableware: false, thanksgivingDecor: false, artLight: [0.5, 0.5, 0.52],
     }),
@@ -9550,9 +9562,9 @@ export async function start({ stage, onReady = () => {} }) {
     if (floorShadeMaterial) floorShadeMaterial.emissiveIntensity = look.floorLamp > 0
       ? Math.min(1.9, 0.45 + 0.45 * look.floorLamp)
       : 0;
-    if (tableShadeMaterial) tableShadeMaterial.emissiveIntensity = look.tableLamp > 0 ? Math.min(2.2, 0.55 + 0.5 * look.tableLamp) : 0;
+    if (tableShadeMaterial) tableShadeMaterial.emissiveIntensity = look.tableLamp > 0 ? Math.min(2.2, 0.80 + 0.28 * look.tableLamp) : 0;
     if (floorHalo) { floorHalo.material.opacity = look.floorLamp > 0 ? Math.min(0.5, 0.15 * look.floorLamp) : 0; floorHalo.visible = look.floorLamp > 0; }
-    if (tableHalo) { tableHalo.material.opacity = look.tableLamp > 0 ? Math.min(0.5, 0.15 * look.tableLamp) : 0; tableHalo.visible = look.tableLamp > 0; }
+    if (tableHalo) { tableHalo.material.opacity = look.tableLamp > 0 ? Math.min(0.5, 0.18 + 0.14 * look.tableLamp) : 0; tableHalo.visible = look.tableLamp > 0; }
     const screenMaterial = mediaUnit.screen.material;
     // Paul 2026-10-31: the "closer to the nook" view always shows a lit TV (the city-night picture) and the downlights, in every mood that has no picture of its own.
     const nookLit = Boolean(nookSaved) && !look.screenMap;
