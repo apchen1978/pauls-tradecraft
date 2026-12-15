@@ -116,6 +116,11 @@
       diaryFavsEmptyHint: "在日記頁按 ♡ 就會收進來。",
       diaryBack: "回到日記",
       diaryRemove: "移除收藏",
+      diaryShare: "存成圖片",
+      favCardTitle: "我最喜歡的句子",
+      favCardAlt: "我最喜歡的句子卡片",
+      favCardMeta: function (count, date) { return "MG 的小日記本 · " + date + " · 共 " + count + " 句"; },
+      favCardMore: function (n) { return "⋯ 還有 " + n + " 句"; },
       weekdays: ["日", "一", "二", "三", "四", "五", "六"],
       diary: [
         "今天陽光落在桌角，剛剛好。",
@@ -242,6 +247,11 @@
       diaryFavsEmptyHint: "Tap ♡ on a diary page to keep a line.",
       diaryBack: "Back to the diary",
       diaryRemove: "Remove from favorites",
+      diaryShare: "Save as image",
+      favCardTitle: "My favourite lines",
+      favCardAlt: "A card of my favourite lines",
+      favCardMeta: function (count, date) { return "MG's little diary book · " + date + " · " + count + " lines"; },
+      favCardMore: function (n) { return "…and " + n + " more"; },
       weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
       diary: [
         "The sun landed on the corner of the desk just right today.",
@@ -696,6 +706,8 @@
     list.innerHTML = "";
     document.getElementById("diaryFavsTitle").textContent = t.diaryFavs;
     document.getElementById("diaryFavsEmpty").hidden = keys.length > 0;
+    document.getElementById("diaryShareWrap").hidden = keys.length === 0;
+    document.getElementById("diaryShareLabel").textContent = t.diaryShare;
     document.getElementById("diaryFavsEmptyHint").hidden = keys.length > 0;
     keys.forEach(function (key) {
       var li = document.createElement("li");
@@ -1264,50 +1276,54 @@
   }
 
   // --- Photo card (P): draw a keepable picture of the desk on a canvas ---------------------------------------
-  function takePhoto() {
-    scheduleNap();
-    clearActiveToy();
-    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-    var W = 900, H = 600, DPR = 2;
-    var cv = document.createElement("canvas");
-    cv.width = W * DPR;
-    cv.height = H * DPR;
-    var g = cv.getContext("2d");
-    g.scale(DPR, DPR);
+  // --- Card helpers shared by the photo card and the favourites card ------------------------------------------
+  var CARD_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
+  var CARD_DPR = 2, CARD_W = 900, CARD_H = 600;
+  var photoReturnEl = null;
+
+  function readCardPalette() {
     var root = getComputedStyle(document.documentElement);
     var st = getComputedStyle(stage);
     var v = function (el, name, fallback) {
       var x = el.getPropertyValue(name).trim();
       return x || fallback;
     };
-    var bgA = v(root, "--bg-a", "#fbf5eb"), bgB = v(root, "--bg-b", "#efe0c8");
-    var wallTop = v(root, "--wall-top", "#fffaf0"), wallBot = v(root, "--wall-bot", "#f5e5cc");
-    var deskTop = v(root, "--desk-top", "#e8c79b"), deskBot = v(root, "--desk-bot", "#d5ab77");
-    var ink = v(root, "--ink", "#241c17"), muted = v(root, "--muted", "#6c5d50");
-    var accent = v(root, "--accent", "#c44b2b"), surface = v(root, "--surface-solid", "#fffcf6");
-    var sky = v(st, "--sky", "#f5cf92"), farHills = v(st, "--far-hills", "#d4aa7c"), hills = v(st, "--hills", "#9d9a74");
-    var FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
-    var t = I18N[lang];
-    // Unlock before drawing so the card counts this photo badge too.
-    var fresh = unlockBadge("photo");
+    return {
+      bgA: v(root, "--bg-a", "#fbf5eb"), bgB: v(root, "--bg-b", "#efe0c8"),
+      wallTop: v(root, "--wall-top", "#fffaf0"), wallBot: v(root, "--wall-bot", "#f5e5cc"),
+      deskTop: v(root, "--desk-top", "#e8c79b"), deskBot: v(root, "--desk-bot", "#d5ab77"),
+      ink: v(root, "--ink", "#241c17"), muted: v(root, "--muted", "#6c5d50"),
+      accent: v(root, "--accent", "#c44b2b"), surface: v(root, "--surface-solid", "#fffcf6"),
+      sky: v(st, "--sky", "#f5cf92"), farHills: v(st, "--far-hills", "#d4aa7c"), hills: v(st, "--hills", "#9d9a74")
+    };
+  }
 
-    var bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, bgA);
-    bg.addColorStop(1, bgB);
+  function newCardCanvas() {
+    var cv = document.createElement("canvas");
+    cv.width = CARD_W * CARD_DPR;
+    cv.height = CARD_H * CARD_DPR;
+    var g = cv.getContext("2d");
+    g.scale(CARD_DPR, CARD_DPR);
+    return { cv: cv, g: g };
+  }
+
+  // Background, wall, desk, window, plant and mug; leaves the rounded card clipped and returns its box.
+  function cardBase(g, p) {
+    var bg = g.createLinearGradient(0, 0, 0, CARD_H);
+    bg.addColorStop(0, p.bgA);
+    bg.addColorStop(1, p.bgB);
     g.fillStyle = bg;
-    g.fillRect(0, 0, W, H);
-
-    var cx0 = 30, cy0 = 26, cw = W - 60, ch = H - 52;
+    g.fillRect(0, 0, CARD_W, CARD_H);
+    var cx0 = 30, cy0 = 26, cw = CARD_W - 60, ch = CARD_H - 52;
     g.save();
     if (g.roundRect) {
       g.beginPath();
       g.roundRect(cx0, cy0, cw, ch, 28);
       g.clip();
     }
-    // wall + sun glow + desk
     var wall = g.createLinearGradient(0, cy0, 0, cy0 + 350);
-    wall.addColorStop(0, wallTop);
-    wall.addColorStop(1, wallBot);
+    wall.addColorStop(0, p.wallTop);
+    wall.addColorStop(1, p.wallBot);
     g.fillStyle = wall;
     g.fillRect(cx0, cy0, cw, 350);
     var glow = g.createRadialGradient(cx0 + cw * 0.74, cy0 + 66, 10, cx0 + cw * 0.74, cy0 + 66, 320);
@@ -1316,8 +1332,8 @@
     g.fillStyle = glow;
     g.fillRect(cx0, cy0, cw, 350);
     var desk = g.createLinearGradient(0, cy0 + 350, 0, cy0 + ch);
-    desk.addColorStop(0, deskTop);
-    desk.addColorStop(1, deskBot);
+    desk.addColorStop(0, p.deskTop);
+    desk.addColorStop(1, p.deskBot);
     g.fillStyle = desk;
     g.fillRect(cx0, cy0 + 350, cw, ch - 350);
     g.fillStyle = "rgba(255, 255, 255, 0.3)";
@@ -1332,11 +1348,11 @@
     g.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0);
     g.lineTo(wx + ww, wy + wh);
     g.closePath();
-    g.fillStyle = sky;
+    g.fillStyle = p.sky;
     g.fill();
     g.save();
     g.clip();
-    g.fillStyle = farHills;
+    g.fillStyle = p.farHills;
     g.beginPath();
     g.moveTo(wx, wy + wh * 0.7);
     g.quadraticCurveTo(wx + ww * 0.3, wy + wh * 0.42, wx + ww * 0.6, wy + wh * 0.68);
@@ -1344,7 +1360,7 @@
     g.lineTo(wx + ww, wy + wh);
     g.lineTo(wx, wy + wh);
     g.fill();
-    g.fillStyle = hills;
+    g.fillStyle = p.hills;
     g.beginPath();
     g.moveTo(wx, wy + wh * 0.84);
     g.quadraticCurveTo(wx + ww * 0.35, wy + wh * 0.68, wx + ww * 0.7, wy + wh * 0.86);
@@ -1356,7 +1372,7 @@
     g.beginPath();
     g.arc(wx + ww * 0.68, wy + wh * 0.3, 13, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = surface;
+    g.strokeStyle = p.surface;
     g.lineWidth = 4;
     g.globalAlpha = 0.8;
     g.beginPath();
@@ -1368,7 +1384,7 @@
     g.globalAlpha = 1;
     g.restore();
     g.lineWidth = 6;
-    g.strokeStyle = surface;
+    g.strokeStyle = p.surface;
     g.stroke();
     g.restore();
 
@@ -1383,7 +1399,7 @@
     g.ellipse(cx0 + 93, cy0 + 300, 9, 18, 0.35, 0, Math.PI * 2);
     g.ellipse(cx0 + 86, cy0 + 292, 8, 20, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = surface;
+    g.fillStyle = p.surface;
     g.strokeStyle = "rgba(110, 80, 59, 0.4)";
     g.lineWidth = 2.4;
     g.beginPath();
@@ -1394,78 +1410,205 @@
     g.arc(cx0 + 152, cy0 + 332, 8, -Math.PI / 2, Math.PI / 2);
     g.stroke();
 
+    return { cx0: cx0, cy0: cy0, cw: cw, ch: ch };
+  }
+
+  function cardEdge(g, box) {
+    g.restore();
+    g.strokeStyle = "rgba(65, 45, 28, 0.12)";
+    g.lineWidth = 2;
+    if (g.roundRect) {
+      g.beginPath();
+      g.roundRect(box.cx0, box.cy0, box.cw, box.ch, 28);
+      g.stroke();
+    }
+  }
+
+  function cardFooter(g, p, box) {
+    g.fillStyle = p.accent;
+    g.font = "700 13px " + CARD_FONT;
+    g.fillText("paulstradecraft.com/mg-mini-demo", box.cx0 + 36, box.cy0 + box.ch - 22);
+    g.fillStyle = p.muted;
+    g.textAlign = "right";
+    g.fillText("🐾", box.cx0 + box.cw - 36, box.cy0 + box.ch - 20);
+    g.textAlign = "left";
+  }
+
+  function wrapCardText(g, text, maxW) {
+    if (g.measureText(text).width <= maxW) return [text];
+    var lines = [], cur = "";
+    if (text.indexOf(" ") === -1) {
+      for (var i = 0; i < text.length; i++) {
+        var next = cur + text[i];
+        if (cur && g.measureText(next).width > maxW) { lines.push(cur); cur = text[i]; } else cur = next;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    var words = text.split(" ");
+    for (var w = 0; w < words.length; w++) {
+      var candidate = cur ? cur + " " + words[w] : words[w];
+      if (cur && g.measureText(candidate).width > maxW) { lines.push(cur); cur = words[w]; } else cur = candidate;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function cardDownload(c, filename, alt, title, badgeText, returnFocusId) {
+    var url = c.cv.toDataURL("image/png");
+    var preview = document.getElementById("photoPreview");
+    preview.src = url;
+    preview.alt = alt;
+    var dl = document.getElementById("photoDownload");
+    dl.href = url;
+    dl.setAttribute("download", filename);
+    document.getElementById("photoTitle").textContent = title;
+    document.getElementById("photoBadge").textContent = badgeText || "";
+    photoReturnEl = returnFocusId || null;
+    document.getElementById("photoModal").hidden = false;
+    document.body.classList.add("photo-open");
+    document.getElementById("photoClose").focus();
+  }
+
+  // --- Photo card (P): draw a keepable picture of the desk on a canvas ---------------------------------------
+  function takePhoto() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var p = readCardPalette();
+    var t = I18N[lang];
+    // Unlock before drawing so the card counts this photo badge too.
+    var fresh = unlockBadge("photo");
+    var c = newCardCanvas();
+    var g = c.g;
+    var box = cardBase(g, p);
+    var cx0 = box.cx0, cy0 = box.cy0, cw = box.cw, ch = box.ch;
+
     // shadow + MG (the frame that is on screen right now)
     g.fillStyle = "rgba(94, 58, 28, 0.2)";
     g.beginPath();
-    g.ellipse(W / 2, cy0 + 402, 74, 13, 0, 0, Math.PI * 2);
+    g.ellipse(CARD_W / 2, cy0 + 402, 74, 13, 0, 0, Math.PI * 2);
     g.fill();
     if (img.complete && img.naturalWidth) {
-      g.drawImage(img, W / 2 - 120, cy0 + 142, 240, 260);
+      g.drawImage(img, CARD_W / 2 - 120, cy0 + 142, 240, 260);
     }
 
     // speech bubble
     var bubble = (stateLabel.textContent || "").trim() || pick(t.sayPet);
-    g.font = "700 18px " + FONT;
+    g.font = "700 18px " + CARD_FONT;
     var tw = Math.min(540, g.measureText(bubble).width + 46);
-    var bx = W / 2 - tw / 2, by = cy0 + 88, bh = 40;
-    g.fillStyle = surface;
+    var bx = CARD_W / 2 - tw / 2, by = cy0 + 88, bh = 40;
+    g.fillStyle = p.surface;
     g.strokeStyle = "rgba(65, 45, 28, 0.18)";
     g.lineWidth = 1.6;
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, tw, bh, 20);
     g.fill();
     g.stroke();
-    g.fillStyle = ink;
+    g.fillStyle = p.ink;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(bubble, W / 2, by + bh / 2 + 1, tw - 30);
+    g.fillText(bubble, CARD_W / 2, by + bh / 2 + 1, tw - 30);
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
 
     // title + info (date, bond, streak, badges)
-    g.fillStyle = ink;
-    g.font = "800 26px " + FONT;
+    g.fillStyle = p.ink;
+    g.font = "800 26px " + CARD_FONT;
     g.fillText("MG — Cozy Desk Pet", cx0 + 36, cy0 + 46);
     var got = BADGE_IDS.filter(function (id) { return !!badges[id]; }).length;
     var info = todayKey + " · " + t.friends[friendIndex(interactions)];
     if (streak >= 2) info += " · " + t.streak(streak);
     info += " · " + t.badgesTitle.replace("{got}", got).replace("{all}", BADGE_IDS.length);
-    g.fillStyle = muted;
-    g.font = "600 14px " + FONT;
+    g.fillStyle = p.muted;
+    g.font = "600 14px " + CARD_FONT;
     g.fillText(info, cx0 + 36, cy0 + 72, cw - 300);
 
-    // footer
-    g.fillStyle = accent;
-    g.font = "700 13px " + FONT;
-    g.fillText("paulstradecraft.com/mg-mini-demo", cx0 + 36, cy0 + ch - 22);
-    g.fillStyle = muted;
-    g.textAlign = "right";
-    g.fillText("🐾", cx0 + cw - 36, cy0 + ch - 20);
-    g.textAlign = "left";
-    g.restore();
+    cardFooter(g, p, box);
+    cardEdge(g, box);
+    setLabel(t.photoHint, 1800);
+    cardDownload(c, "mg-cozy-desk-" + todayKey + ".png", t.photoAlt, t.photoTitle, fresh ? t.badgeToast(t.badges.photo) : "", null);
+  }
 
-    // accent edge
-    g.strokeStyle = "rgba(65, 45, 28, 0.12)";
-    g.lineWidth = 2;
-    if (g.roundRect) {
-      g.beginPath();
-      g.roundRect(cx0, cy0, cw, ch, 28);
-      g.stroke();
+  // --- Favourites card: the same card, filled with the lines you kept -----------------------------------------
+  function saveFavoritesCard() {
+    var keys = Object.keys(diaryFavs).filter(function (k) { return diaryFavs[k]; }).sort().reverse();
+    if (!keys.length) return;
+    scheduleNap();
+    var t = I18N[lang];
+    var p = readCardPalette();
+    var c = newCardCanvas();
+    var g = c.g;
+    var box = cardBase(g, p);
+    var cx0 = box.cx0, cy0 = box.cy0, cw = box.cw, ch = box.ch;
+    var MAX_ROWS = 4;
+    var shown = keys.slice(0, MAX_ROWS);
+    var more = keys.length - shown.length;
+
+    g.fillStyle = p.ink;
+    g.font = "800 26px " + CARD_FONT;
+    g.fillText("♥ " + t.favCardTitle, cx0 + 36, cy0 + 48);
+    g.fillStyle = p.muted;
+    g.font = "600 14px " + CARD_FONT;
+    g.fillText(t.favCardMeta(keys.length, diaryDateLabel(todayKey)), cx0 + 36, cy0 + 74, cw - 300);
+
+    g.font = "600 16px " + CARD_FONT;
+    var textW = 430;
+    var rows = shown.map(function (key) {
+      return { date: diaryDateLabel(key), lines: wrapCardText(g, diaryLineFor(key), textW) };
+    });
+    var padTop = 22, rowGap = 14, dateH = 18, lineH = 23, padBottom = 18;
+    var rowsH = rows.reduce(function (a, r) { return a + dateH + r.lines.length * lineH + rowGap; }, 0) - rowGap;
+    var listH = padTop + rowsH + (more ? 26 : 0) + padBottom;
+    var panelX = cx0 + 30, panelY = cy0 + 96, panelW = 520;
+
+    g.fillStyle = "rgba(255, 252, 246, 0.82)";
+    g.strokeStyle = "rgba(65, 45, 28, 0.14)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(panelX, panelY, panelW, listH, 18);
+    g.fill();
+    g.stroke();
+
+    var y = panelY + padTop;
+    rows.forEach(function (r) {
+      g.fillStyle = p.accent;
+      g.font = "700 14px " + CARD_FONT;
+      g.fillText("♥", panelX + 22, y + 1);
+      g.fillStyle = p.muted;
+      g.font = "600 13px " + CARD_FONT;
+      g.fillText(r.date, panelX + 42, y);
+      y += dateH;
+      g.fillStyle = p.ink;
+      g.font = "600 16px " + CARD_FONT;
+      r.lines.forEach(function (line) {
+        g.fillText(line, panelX + 42, y + 4);
+        y += lineH;
+      });
+      y += rowGap;
+    });
+    if (more) {
+      g.fillStyle = p.muted;
+      g.font = "600 13px " + CARD_FONT;
+      g.fillText(t.favCardMore(more), panelX + 42, y + 6);
     }
 
-    var url = cv.toDataURL("image/png");
-    var preview = document.getElementById("photoPreview");
-    preview.src = url;
-    preview.alt = t.photoAlt;
-    var dl = document.getElementById("photoDownload");
-    dl.href = url;
-    dl.setAttribute("download", "mg-cozy-desk-" + todayKey + ".png");
-    document.getElementById("photoTitle").textContent = t.photoTitle;
-    document.getElementById("photoBadge").textContent = fresh ? t.badgeToast(t.badges.photo) : "";
-    document.getElementById("photoModal").hidden = false;
-    document.body.classList.add("photo-open");
-    setLabel(t.photoHint, 1800);
-    document.getElementById("photoClose").focus();
+    // MG at the right with a little heart over its head
+    var mw = 204, mh = 221, mx = cx0 + cw - 290, my = cy0 + 212;
+    g.fillStyle = "rgba(94, 58, 28, 0.2)";
+    g.beginPath();
+    g.ellipse(mx + mw / 2, my + mh - 6, 62, 11, 0, 0, Math.PI * 2);
+    g.fill();
+    if (img.complete && img.naturalWidth) g.drawImage(img, mx, my, mw, mh);
+    g.fillStyle = p.accent;
+    g.font = "700 26px " + CARD_FONT;
+    g.textAlign = "center";
+    g.fillText("♥", mx + mw / 2, my - 6);
+    g.textAlign = "left";
+
+    cardFooter(g, p, box);
+    cardEdge(g, box);
+    cardDownload(c, "mg-favourite-lines-" + todayKey + ".png", t.favCardAlt, t.favCardTitle, "", "diaryShare");
   }
 
   function closePhoto() {
@@ -1473,7 +1616,10 @@
     if (modal.hidden) return;
     modal.hidden = true;
     document.body.classList.remove("photo-open");
-    document.getElementById("pet").focus();
+    var back = photoReturnEl ? document.getElementById(photoReturnEl) : null;
+    photoReturnEl = null;
+    if (back && !back.hidden) back.focus();
+    else document.getElementById("pet").focus();
   }
 
   // Tapping the diary note: a wiggle, a wave from MG, and the diary badge.
@@ -1499,6 +1645,7 @@
     document.getElementById("diaryClose").addEventListener("click", closeDiary);
     document.getElementById("diaryModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closeDiary(); });
     document.getElementById("diaryFav").addEventListener("click", function () { toggleDiaryFav(dayKeyOffset(diaryView)); });
+    document.getElementById("diaryShare").addEventListener("click", saveFavoritesCard);
     document.getElementById("diaryFavsBtn").addEventListener("click", function () { diaryMode = "favs"; applyDiaryMode(); });
     document.getElementById("diaryBack").addEventListener("click", function () { diaryMode = "page"; applyDiaryMode(); renderDiaryPage(false); });
   }
