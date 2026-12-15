@@ -241,15 +241,18 @@ test("the page carries share metadata and sits in the sitemap", async ({ page })
 });
 test("achievements unlock with a toast, are counted, and survive a reload", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／12");
-  expect(await page.locator(".badge").count()).toBe(12);
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／13");
+  expect(await page.locator(".badge").count()).toBe(13);
   const box = await page.locator("#pet").boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／12", { timeout: 4000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／13", { timeout: 4000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
   await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：摸摸頭");
+  // asking about the badge you just earned shows when it was unlocked
+  await page.locator('.badge[data-badge="pet"]').click();
+  await expect(page.locator("#badgeHint")).toContainText("解鎖於 " + localDateKey());
   await page.reload({ waitUntil: "load" });
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／12", { timeout: 10000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／13", { timeout: 10000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
 });
 
@@ -281,7 +284,7 @@ test("a greeting and a mood word give the desk a little personality in both lang
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator("#greet")).toHaveText(/morning|afternoon|Evening|Late night/);
   await expect(page.locator("#moodWord")).toHaveText("Curious");
-  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/12");
+  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/13");
   await expect(page.locator("#btnLaser")).toContainText("Laser Dot");
 });
 
@@ -388,4 +391,47 @@ test("a second visit in a row counts the streak, in both languages", async ({ pa
   await page.locator("#langSwitch").click();
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator("#greet")).toContainText("3-day streak");
+});
+
+test("a photo card can be taken, saved and closed", async ({ page }) => {
+  await open(page);
+  await page.locator("#btnPhoto").click();
+  await expect(page.locator("#photoModal")).toBeVisible({ timeout: 6000 });
+  const photo = await page.evaluate(() => {
+    const img = document.getElementById("photoPreview");
+    const dl = document.getElementById("photoDownload");
+    return { src: img.src.slice(0, 22), len: img.src.length, download: dl.getAttribute("download"), href: (dl.getAttribute("href") || "").slice(0, 22), badge: document.getElementById("photoBadge").textContent };
+  });
+  expect(photo.src).toContain("data:image/png");
+  expect(photo.len).toBeGreaterThan(30000);
+  expect(photo.href).toContain("data:image/png");
+  expect(photo.download).toBe(`mg-cozy-desk-${localDateKey()}.png`);
+  expect(photo.badge).toContain("新徽章");
+  await expect(page.locator('.badge[aria-label="已解鎖：合照"]')).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 });
+  await expect(page.locator("#pet")).toBeFocused();
+  await page.keyboard.press("p");
+  await expect(page.locator("#photoModal")).toBeVisible({ timeout: 6000 });
+  await page.locator("#photoClose").click();
+  await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 });
+});
+
+test("the bond title grows with interactions", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#friendTitle")).toHaveText("初次見面");
+  const box = await page.locator("#pet").boundingBox();
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3);
+    await page.waitForTimeout(1650);
+  }
+  await expect(page.locator("#friendTitle")).toHaveText("新朋友", { timeout: 5000 });
+  await expect(page.locator("#badgeToast")).toHaveText("關係升級：新朋友！", { timeout: 4000 });
+});
+
+test("a seven-day streak earns a crown and a gift toast", async ({ page }) => {
+  await open(page, { prefs: { lastVisit: localDateKey(-1), streak: 6, mood: 40, interactions: 0, theme: "sunlit", lang: "zh" } });
+  await expect(page.locator("#greet")).toContainText("連續第 7 天");
+  await expect(page.locator("#stage")).toHaveClass(/loyal/);
+  await expect(page.locator("#badgeToast")).toContainText("連續 7 天", { timeout: 6000 });
 });

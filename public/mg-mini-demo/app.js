@@ -51,8 +51,8 @@
       musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
       musicTrack: "原創小曲 · 窗邊小步舞", musicTrackBox: "原創小曲 · 窗邊八音盒", musicNext: "換一首", musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
-      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆",
-      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · W 揮手 · D 跳舞 · Esc 回中間",
+      treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆", photo: "合照",
+      shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · P 合照 · W 揮手 · D 跳舞 · Esc 回中間",
       posesTitle: "表情與動作 · {n} 種姿態（含 v2 表情包）",
       footerTag: "Cozy Desk Edition · {n} 姿態＋桌面互動道具 · WebP 按需載入（首屏約 0.13 MB）",
       footerNote: "網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。",
@@ -85,14 +85,23 @@
       badgeOn: "已解鎖",
       badgeOff: "還沒解鎖",
       badgeToast: function (name) { return "🎉 新徽章：" + name; },
-      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分" },
-      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%" },
+      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分", photo: "合照" },
+      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%", photo: "跟 MG 拍一張合照" },
       dailyPrefix: "今日小任務：",
       dailyDonePrefix: "今日已完成：",
       dailyReward: "完成 +8 心情",
       dailyDone: "今日小任務完成！",
       dailyTasks: { fish: "丟一次小魚乾", yarn: "丟一次毛線球", wand: "揮一次逗貓棒", box: "讓牠躲一次紙箱", laser: "抓一次雷射筆", throw: "把牠丟出去一次", chin: "搔一次下巴", music: "播一次桌邊音樂", star: "點亮一顆星" },
       streak: function (n) { return "連續第 " + n + " 天"; },
+      streakGift: function (n) { return "連續 " + n + " 天！MG 頒給你小皇冠 👑"; },
+      friendUp: function (name) { return "關係升級：" + name + "！"; },
+      friends: ["初次見面", "新朋友", "好朋友", "摯友", "靈魂伴侶"],
+      unlockedOn: function (d) { return "解鎖於 " + d; },
+      photoTitle: "MG 的合照",
+      photoSave: "儲存照片",
+      photoClose: "關閉",
+      photoAlt: "MG 的合照卡片",
+      photoHint: "照片做好了！可以按「儲存照片」📷",
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -119,8 +128,8 @@
       musicPlay: "Play desk music", musicPause: "Pause desk music",
       musicTrack: "Original music · A Waltz by the Window", musicTrackBox: "Original music · A Music Box by the Window", musicNext: "Next tune", musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
-      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot",
-      shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · R Laser · W Wave · D Dance · Esc Center",
+      treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot", photo: "Photo",
+      shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · R Laser · P Photo · W Wave · D Dance · Esc Center",
       posesTitle: "Expressions & Poses · {n} States",
       footerTag: "Cozy Desk Edition · {n} poses + interactive toys · WebP loaded on demand (~0.13 MB first paint)",
       footerNote: "Web mini edition (original desktop pet in Python + PySide6) · Local browser interaction only.",
@@ -153,14 +162,23 @@
       badgeOn: "Unlocked",
       badgeOff: "Locked",
       badgeToast: function (name) { return "🎉 New badge: " + name; },
-      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss" },
-      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%" },
+      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss", photo: "Photo with MG" },
+      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%", photo: "Take a photo card with MG" },
       dailyPrefix: "Today's little quest: ",
       dailyDonePrefix: "Done today: ",
       dailyReward: "Done +8 mood",
       dailyDone: "Today's quest complete!",
       dailyTasks: { fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Let MG hide in the box", laser: "Catch the laser dot", throw: "Give MG a throw", chin: "Give a chin scratch", music: "Play the desk tune", star: "Light up a star" },
       streak: function (n) { return n + "-day streak"; },
+      streakGift: function (n) { return n + "-day streak! MG crowns you 👑"; },
+      friendUp: function (name) { return "Bond up: " + name + "!"; },
+      friends: ["Nice to meet you", "New friend", "Good friend", "Close friend", "Kindred spirit"],
+      unlockedOn: function (d) { return "unlocked " + d; },
+      photoTitle: "A photo with MG",
+      photoSave: "Save photo",
+      photoClose: "Close",
+      photoAlt: "A photo card with MG",
+      photoHint: "Photo ready — press Save photo 📷",
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -201,7 +219,8 @@
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
-        autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak
+        autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak,
+        badgeDates: badgeDates
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -226,6 +245,7 @@
   var mood = Number.isInteger(prefs.mood) && prefs.mood >= DEFAULT_MOOD && prefs.mood <= 100 ? prefs.mood : DEFAULT_MOOD;
   var interactions = Number.isSafeInteger(prefs.interactions) && prefs.interactions >= 0 ? prefs.interactions : 0;
   var badges = prefs.badges && typeof prefs.badges === "object" && !Array.isArray(prefs.badges) ? prefs.badges : {};
+  var badgeDates = prefs.badgeDates && typeof prefs.badgeDates === "object" && !Array.isArray(prefs.badgeDates) ? prefs.badgeDates : {};
   var DAILY_TASKS = ["fish", "yarn", "wand", "box", "laser", "throw", "chin", "music", "star"];
   function dateKey(d) {
     var t = d || new Date();
@@ -241,6 +261,14 @@
   }
   var streak = prefs.lastVisit === todayKey ? (prefs.streak || 1) : (prefs.lastVisit === yesterdayKey ? (prefs.streak || 1) + 1 : 1);
   prefs.lastVisit = todayKey;
+  var lastFriendIndex = 0;
+  function friendIndex(n) {
+    if (n >= 60) return 4;
+    if (n >= 25) return 3;
+    if (n >= 10) return 2;
+    if (n >= 3) return 1;
+    return 0;
+  }
   var napTimer = null;
   var activeToyEl = null;
   var zzzTimer = null;
@@ -390,8 +418,8 @@
   }
 
   // --- Little achievements: twelve small things to find, remembered between visits ---------------------------
-  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood"];
-  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛" };
+  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood", "photo"];
+  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛", photo: "📷" };
 
   function badgeToast(text) {
     var el = document.getElementById("badgeToast");
@@ -416,7 +444,7 @@
       chip.className = "badge" + (on ? " is-on" : "");
       chip.dataset.badge = id;
       chip.setAttribute("aria-label", (on ? t.badgeOn : t.badgeOff) + "：" + t.badges[id]);
-      chip.title = (on ? t.badgeOn : t.badgeOff) + " · " + t.badges[id] + " — " + t.badgeHints[id];
+      chip.title = on ? t.badgeOn + " · " + t.badges[id] + (badgeDates[id] ? " · " + t.unlockedOn(badgeDates[id]) : "") : t.badgeOff + " · " + t.badges[id] + " — " + t.badgeHints[id];
       chip.innerHTML = '<span class="badge-icon" aria-hidden="true">' + BADGE_ICONS[id] + '</span><span class="badge-name">' + t.badges[id] + '</span><span class="badge-mark" aria-hidden="true">' + (on ? "✓" : "·") + "</span>";
       row.appendChild(chip);
     });
@@ -433,7 +461,7 @@
     if (!hintEl) return;
     var t = I18N[lang];
     hintBadgeId = id;
-    hintEl.textContent = (badges[id] ? "✓ " : "🔒 ") + t.badges[id] + " — " + t.badgeHints[id];
+    hintEl.textContent = (badges[id] ? "✓ " : "🔒 ") + t.badges[id] + " — " + t.badgeHints[id] + (badges[id] && badgeDates[id] ? " · " + t.unlockedOn(badgeDates[id]) : "");
   }
   var badgesRowEl = document.getElementById("badgesRow");
   if (badgesRowEl) {
@@ -444,13 +472,15 @@
   }
 
   function unlockBadge(id) {
-    if (badges[id]) return;
+    if (badges[id]) return false;
     badges[id] = true;
+    if (!badgeDates[id]) badgeDates[id] = todayKey;
     savePrefs();
     updateBadges();
     playTone("chime");
     var t = I18N[lang];
     badgeToast(t.badgeToast(t.badges[id] || id));
+    return true;
   }
 
   function moodLevelIndex(value) {
@@ -499,6 +529,8 @@
     moodFill.style.width = mood + "%";
     moodPct.textContent = mood + "%";
     if (moodWord) moodWord.textContent = I18N[lang].moodLevels[moodLevelIndex(mood)];
+    var friendEl = document.getElementById("friendTitle");
+    if (friendEl) friendEl.textContent = I18N[lang].friends[friendIndex(interactions)];
     petCountLabel.textContent = I18N[lang].countFmt(interactions);
     // Cute: a warm glow once MG is really happy.
     stage.classList.toggle("mood-high", mood >= 80);
@@ -522,6 +554,12 @@
       if (reasonText) setLabel(reasonText, 2400);
     } else if (reasonText) {
       setLabel(reasonText, 2400);
+    }
+    var friendNow = friendIndex(interactions);
+    if (friendNow > lastFriendIndex) {
+      lastFriendIndex = friendNow;
+      playTone("chime");
+      badgeToast(I18N[lang].friendUp(I18N[lang].friends[friendNow]));
     }
   }
 
@@ -923,6 +961,219 @@
       });
     }
     moveDot();
+  }
+
+  // --- Photo card (P): draw a keepable picture of the desk on a canvas ---------------------------------------
+  function takePhoto() {
+    scheduleNap();
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var W = 900, H = 600, DPR = 2;
+    var cv = document.createElement("canvas");
+    cv.width = W * DPR;
+    cv.height = H * DPR;
+    var g = cv.getContext("2d");
+    g.scale(DPR, DPR);
+    var root = getComputedStyle(document.documentElement);
+    var st = getComputedStyle(stage);
+    var v = function (el, name, fallback) {
+      var x = el.getPropertyValue(name).trim();
+      return x || fallback;
+    };
+    var bgA = v(root, "--bg-a", "#fbf5eb"), bgB = v(root, "--bg-b", "#efe0c8");
+    var wallTop = v(root, "--wall-top", "#fffaf0"), wallBot = v(root, "--wall-bot", "#f5e5cc");
+    var deskTop = v(root, "--desk-top", "#e8c79b"), deskBot = v(root, "--desk-bot", "#d5ab77");
+    var ink = v(root, "--ink", "#241c17"), muted = v(root, "--muted", "#6c5d50");
+    var accent = v(root, "--accent", "#c44b2b"), surface = v(root, "--surface-solid", "#fffcf6");
+    var sky = v(st, "--sky", "#f5cf92"), farHills = v(st, "--far-hills", "#d4aa7c"), hills = v(st, "--hills", "#9d9a74");
+    var FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', sans-serif";
+    var t = I18N[lang];
+    // Unlock before drawing so the card counts this photo badge too.
+    var fresh = unlockBadge("photo");
+
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, bgA);
+    bg.addColorStop(1, bgB);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    var cx0 = 30, cy0 = 26, cw = W - 60, ch = H - 52;
+    g.save();
+    if (g.roundRect) {
+      g.beginPath();
+      g.roundRect(cx0, cy0, cw, ch, 28);
+      g.clip();
+    }
+    // wall + sun glow + desk
+    var wall = g.createLinearGradient(0, cy0, 0, cy0 + 350);
+    wall.addColorStop(0, wallTop);
+    wall.addColorStop(1, wallBot);
+    g.fillStyle = wall;
+    g.fillRect(cx0, cy0, cw, 350);
+    var glow = g.createRadialGradient(cx0 + cw * 0.74, cy0 + 66, 10, cx0 + cw * 0.74, cy0 + 66, 320);
+    glow.addColorStop(0, "rgba(255, 214, 130, 0.48)");
+    glow.addColorStop(1, "rgba(255, 214, 130, 0)");
+    g.fillStyle = glow;
+    g.fillRect(cx0, cy0, cw, 350);
+    var desk = g.createLinearGradient(0, cy0 + 350, 0, cy0 + ch);
+    desk.addColorStop(0, deskTop);
+    desk.addColorStop(1, deskBot);
+    g.fillStyle = desk;
+    g.fillRect(cx0, cy0 + 350, cw, ch - 350);
+    g.fillStyle = "rgba(255, 255, 255, 0.3)";
+    g.fillRect(cx0, cy0 + 350, cw, 2);
+
+    // window at the right
+    var wx = cx0 + cw - 250, wy = cy0 + 34, ww = 180, wh = 136;
+    g.save();
+    g.beginPath();
+    g.moveTo(wx, wy + wh);
+    g.lineTo(wx, wy + ww / 2);
+    g.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0);
+    g.lineTo(wx + ww, wy + wh);
+    g.closePath();
+    g.fillStyle = sky;
+    g.fill();
+    g.save();
+    g.clip();
+    g.fillStyle = farHills;
+    g.beginPath();
+    g.moveTo(wx, wy + wh * 0.7);
+    g.quadraticCurveTo(wx + ww * 0.3, wy + wh * 0.42, wx + ww * 0.6, wy + wh * 0.68);
+    g.quadraticCurveTo(wx + ww * 0.82, wy + wh * 0.6, wx + ww, wy + wh * 0.7);
+    g.lineTo(wx + ww, wy + wh);
+    g.lineTo(wx, wy + wh);
+    g.fill();
+    g.fillStyle = hills;
+    g.beginPath();
+    g.moveTo(wx, wy + wh * 0.84);
+    g.quadraticCurveTo(wx + ww * 0.35, wy + wh * 0.68, wx + ww * 0.7, wy + wh * 0.86);
+    g.lineTo(wx + ww, wy + wh * 0.8);
+    g.lineTo(wx + ww, wy + wh);
+    g.lineTo(wx, wy + wh);
+    g.fill();
+    g.fillStyle = "#fff4c8";
+    g.beginPath();
+    g.arc(wx + ww * 0.68, wy + wh * 0.3, 13, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = surface;
+    g.lineWidth = 4;
+    g.globalAlpha = 0.8;
+    g.beginPath();
+    g.moveTo(wx + ww / 2, wy);
+    g.lineTo(wx + ww / 2, wy + wh);
+    g.moveTo(wx, wy + wh * 0.6);
+    g.lineTo(wx + ww, wy + wh * 0.6);
+    g.stroke();
+    g.globalAlpha = 1;
+    g.restore();
+    g.lineWidth = 6;
+    g.strokeStyle = surface;
+    g.stroke();
+    g.restore();
+
+    // little desk companions: plant + mug on the left
+    g.fillStyle = "#8c6242";
+    g.beginPath();
+    g.roundRect(cx0 + 70, cy0 + 318, 34, 30, 6);
+    g.fill();
+    g.fillStyle = "#6f9a76";
+    g.beginPath();
+    g.ellipse(cx0 + 79, cy0 + 300, 9, 18, -0.4, 0, Math.PI * 2);
+    g.ellipse(cx0 + 93, cy0 + 300, 9, 18, 0.35, 0, Math.PI * 2);
+    g.ellipse(cx0 + 86, cy0 + 292, 8, 20, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = surface;
+    g.strokeStyle = "rgba(110, 80, 59, 0.4)";
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.roundRect(cx0 + 122, cy0 + 318, 28, 30, 6);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.arc(cx0 + 152, cy0 + 332, 8, -Math.PI / 2, Math.PI / 2);
+    g.stroke();
+
+    // shadow + MG (the frame that is on screen right now)
+    g.fillStyle = "rgba(94, 58, 28, 0.2)";
+    g.beginPath();
+    g.ellipse(W / 2, cy0 + 402, 74, 13, 0, 0, Math.PI * 2);
+    g.fill();
+    if (img.complete && img.naturalWidth) {
+      g.drawImage(img, W / 2 - 120, cy0 + 142, 240, 260);
+    }
+
+    // speech bubble
+    var bubble = (stateLabel.textContent || "").trim() || pick(t.sayPet);
+    g.font = "700 18px " + FONT;
+    var tw = Math.min(540, g.measureText(bubble).width + 46);
+    var bx = W / 2 - tw / 2, by = cy0 + 88, bh = 40;
+    g.fillStyle = surface;
+    g.strokeStyle = "rgba(65, 45, 28, 0.18)";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(bx, by, tw, bh, 20);
+    g.fill();
+    g.stroke();
+    g.fillStyle = ink;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(bubble, W / 2, by + bh / 2 + 1, tw - 30);
+    g.textAlign = "left";
+    g.textBaseline = "alphabetic";
+
+    // title + info (date, bond, streak, badges)
+    g.fillStyle = ink;
+    g.font = "800 26px " + FONT;
+    g.fillText("MG — Cozy Desk Pet", cx0 + 36, cy0 + 46);
+    var got = BADGE_IDS.filter(function (id) { return !!badges[id]; }).length;
+    var info = todayKey + " · " + t.friends[friendIndex(interactions)];
+    if (streak >= 2) info += " · " + t.streak(streak);
+    info += " · " + t.badgesTitle.replace("{got}", got).replace("{all}", BADGE_IDS.length);
+    g.fillStyle = muted;
+    g.font = "600 14px " + FONT;
+    g.fillText(info, cx0 + 36, cy0 + 72, cw - 300);
+
+    // footer
+    g.fillStyle = accent;
+    g.font = "700 13px " + FONT;
+    g.fillText("paulstradecraft.com/mg-mini-demo", cx0 + 36, cy0 + ch - 22);
+    g.fillStyle = muted;
+    g.textAlign = "right";
+    g.fillText("🐾", cx0 + cw - 36, cy0 + ch - 20);
+    g.textAlign = "left";
+    g.restore();
+
+    // accent edge
+    g.strokeStyle = "rgba(65, 45, 28, 0.12)";
+    g.lineWidth = 2;
+    if (g.roundRect) {
+      g.beginPath();
+      g.roundRect(cx0, cy0, cw, ch, 28);
+      g.stroke();
+    }
+
+    var url = cv.toDataURL("image/png");
+    var preview = document.getElementById("photoPreview");
+    preview.src = url;
+    preview.alt = t.photoAlt;
+    var dl = document.getElementById("photoDownload");
+    dl.href = url;
+    dl.setAttribute("download", "mg-cozy-desk-" + todayKey + ".png");
+    document.getElementById("photoTitle").textContent = t.photoTitle;
+    document.getElementById("photoBadge").textContent = fresh ? t.badgeToast(t.badges.photo) : "";
+    document.getElementById("photoModal").hidden = false;
+    document.body.classList.add("photo-open");
+    setLabel(t.photoHint, 1800);
+    document.getElementById("photoClose").focus();
+  }
+
+  function closePhoto() {
+    var modal = document.getElementById("photoModal");
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("photo-open");
+    document.getElementById("pet").focus();
   }
 
   // --- Stage Click -> Call MG Over ---
@@ -1347,6 +1598,9 @@
   document.getElementById("btnWand").addEventListener("click", spawnWand);
   document.getElementById("btnBox").addEventListener("click", spawnBox);
   document.getElementById("btnLaser").addEventListener("click", spawnLaser);
+  document.getElementById("btnPhoto").addEventListener("click", takePhoto);
+  document.getElementById("photoClose").addEventListener("click", closePhoto);
+  document.getElementById("photoModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closePhoto(); });
   document.getElementById("btnPetNow").addEventListener("click", function () { petMG(); });
   document.getElementById("btnReset").addEventListener("click", function () {
     clearActiveToy();
@@ -1361,20 +1615,33 @@
   document.addEventListener("keydown", function (e) {
     var map = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
     var key = e.key.toLowerCase();
-    if (key === "escape") document.getElementById("btnReset").click();
-    else if (key === "t") spawnFishTreat();
+    if (key === "escape") {
+      if (!document.getElementById("photoModal").hidden) closePhoto();
+      else document.getElementById("btnReset").click();
+      return;
+    }
+    if (!document.getElementById("photoModal").hidden) return;
+    if (key === "t") spawnFishTreat();
     else if (key === "y") spawnYarnBall();
     else if (key === "f") spawnWand();
     else if (key === "g") spawnBox();
     else if (key === "r") spawnLaser();
+    else if (key === "p") takePhoto();
     else if (key === "m") document.getElementById("btnSound").click();
     else if (map[key]) play(map[key], null, {});
   });
 
+  lastFriendIndex = friendIndex(interactions);
+  if (streak >= 7) stage.classList.add("loyal");
   savePrefs();
   applyTheme(theme);
   syncToggles();
   applyLanguage();
+  if (streak >= 7 && prefs.streakGift !== todayKey) {
+    prefs.streakGift = todayKey;
+    savePrefs();
+    setTimeout(function () { badgeToast(I18N[lang].streakGift(streak)); }, 1400);
+  }
   reflectMood();
   play("idle", null, {});
   scheduleAutoWander();

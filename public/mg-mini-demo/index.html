@@ -856,6 +856,53 @@
     .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
     .daily { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
     .daily.is-done { color: var(--muted); }
+    .friend-chip {
+      margin-left: 2px;
+      font-size: 10.5px; font-weight: 800;
+      color: var(--accent-dark);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .stage.loyal .pet::after {
+      content: "👑";
+      position: absolute;
+      top: -16px;
+      right: -10px;
+      font-size: 22px;
+      line-height: 1;
+      transform: rotate(14deg);
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+    }
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(18, 12, 8, 0.62);
+      backdrop-filter: blur(6px);
+    }
+    .photo-modal[hidden] { display: none; }
+    .photo-card {
+      max-width: min(94vw, 760px);
+      max-height: 94vh;
+      overflow: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 14px 14px;
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .photo-title { margin: 4px 0 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); }
+    .photo-card img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
+    .photo-badge { margin: 8px 0 0; min-height: 1.2em; font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+    .photo-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .photo-actions .toy-btn { width: auto; text-decoration: none; justify-content: center; }
+    body.photo-open { overflow: hidden; }
     @media (max-width: 600px) {
       .badge { font-size: 10.5px; padding: 3px 8px; }
       .badges-box { padding: 10px 12px 12px; }
@@ -933,7 +980,7 @@
           <span id="moodPct">40%</span>
           <span class="mood-word" id="moodWord">好奇</span>
         </div>
-        <div class="mood-pill" id="petCounterPill">✨ <span id="petCountLabel">已互動 0 次</span></div>
+        <div class="mood-pill" id="petCounterPill">✨ <span id="petCountLabel">已互動 0 次</span> <span class="friend-chip" id="friendTitle">初次見面</span></div>
       </div>
 
       <div class="pet" id="pet" role="button" tabindex="0" aria-label="摸摸 MG 或叫醒牠">
@@ -958,10 +1005,11 @@
         <button type="button" class="toy-btn" id="btnWand">🪶 <span data-i18n="wand">逗貓棒</span></button>
         <button type="button" class="toy-btn" id="btnBox">📦 <span data-i18n="box">躲紙箱</span></button>
         <button type="button" class="toy-btn" id="btnLaser">🔴 <span data-i18n="laser">雷射筆</span></button>
+        <button type="button" class="toy-btn" id="btnPhoto">📷 <span data-i18n="photo">合照</span></button>
         <button type="button" class="toy-btn" id="btnPetNow">💛 <span data-i18n="petMe">摸摸頭</span></button>
         <button type="button" class="toy-btn" id="btnReset">🏡 <span data-i18n="reset">抱回中間</span></button>
       </div>
-      <span style="font-size:12px;color:var(--muted)" id="shortcutHint">快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · W 揮手 · D 跳舞 · Esc 回中間</span>
+      <span style="font-size:12px;color:var(--muted)" id="shortcutHint">快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · P 合照 · W 揮手 · D 跳舞 · Esc 回中間</span>
     </div>
 
     <div class="desk-extra">
@@ -1013,6 +1061,18 @@
       <p class="daily" id="daily" role="status" aria-live="polite"></p>
       <div class="badges-row" id="badgesRow" role="group" aria-label="小小成就"></div>
       <p class="badge-hint" id="badgeHint" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoTitle" hidden>
+    <div class="photo-card">
+      <p class="photo-title" id="photoTitle">MG 的合照</p>
+      <img id="photoPreview" alt="" />
+      <p class="photo-badge" id="photoBadge" role="status"></p>
+      <div class="photo-actions">
+        <a class="toy-btn primary" id="photoDownload" download="mg-cozy-desk.png">⬇ <span data-i18n="photoSave">儲存照片</span></a>
+        <button type="button" class="toy-btn" id="photoClose"><span data-i18n="photoClose">關閉</span></button>
+      </div>
     </div>
   </div>
 
