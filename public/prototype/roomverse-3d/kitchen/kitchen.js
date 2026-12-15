@@ -6874,18 +6874,17 @@ function buildLemonLeafCards(crown) {
       const shadeNormal = radial.clone().multiplyScalar(0.6).addScaledVector(lean, 0.4).normalize();
       const shade = 0.58 + 0.34 * depth + 0.06 * (random() - 0.5);
       leaves++;
-      for (const flip of [1, -1]) {
-        const base = positions.length / 3;
-        for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-          const point = centre.clone().addScaledVector(wide, cx * length / 2).addScaledVector(dir, cy * length / 2);
-          positions.push(point.x, point.y, point.z);
-          normals.push(shadeNormal.x, shadeNormal.y, shadeNormal.z);
-          uvs.push(cx < 0 ? u0 : u1, cy < 0 ? v0 : v1);
-          colors.push(shade, shade, shade);
-        }
-        if (flip === 1) indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-        else indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      // Both windings use identical normals and UVs. Share the four corners.
+      const base = positions.length / 3;
+      for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const point = centre.clone().addScaledVector(wide, cx * length / 2).addScaledVector(dir, cy * length / 2);
+        positions.push(point.x, point.y, point.z);
+        normals.push(shadeNormal.x, shadeNormal.y, shadeNormal.z);
+        uvs.push(cx < 0 ? u0 : u1, cy < 0 ? v0 : v1);
+        colors.push(shade, shade, shade);
       }
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3,
+        base, base + 2, base + 1, base, base + 3, base + 2);
     }
   }
   const geometry = new THREE.BufferGeometry();
@@ -7013,6 +7012,36 @@ function buildRoom03LivingDetails(scene) {
   const potProfile = [[0, 0], [0.094, 0], [0.108, 0.012], [0.12, 0.205], [0.116, 0.22], [0.101, 0.22], [0.096, 0.035], [0, 0.035]];
   const potGeometry = plant.add(new THREE.LatheGeometry(potProfile.map(([r, y]) => new THREE.Vector2(r, y)), 16), "#9a6a50", [plantX, 0.0005, plantZ]);
   plant.add(new THREE.CylinderGeometry(0.012, 0.018, 0.47, 8), "#786044", [plantX, 0.0005 + potHeight + 0.225, plantZ]);
+  // The trunk starts 10 mm below the rim. Seat the gravel in a bed 9 mm below it.
+  const soilY = 0.0005 + potHeight - 0.009;
+  plant.add(new THREE.CircleGeometry(0.101, 16), "#584538", [plantX, soilY, plantZ], [-Math.PI / 2, 0, 0]);
+  // Weld the untextured stones so each needs just twelve vertices in the existing pot batch.
+  const rawStone = new THREE.IcosahedronGeometry(1);
+  rawStone.deleteAttribute("normal").deleteAttribute("uv");
+  const stone = mergeVertices(rawStone);
+  rawStone.dispose();
+  stone.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(stone.attributes.position.count * 2), 2));
+  stone.computeBoundingBox();
+  const tones = ["#ede6d8", "#d5cbbb", "#f5efe2", "#dedbd3", "#e9dfce"];
+  let gravelSeed = 31;
+  const jitter = () => ((gravelSeed = gravelSeed * 16807 % 2147483647) / 2147483647);
+  // Golden-angle spacing leaves a clear centre around the trunk without visible rows.
+  for (let i = 0; i < 42; i++) {
+    const angle = i * 2.399963;
+    const r = 0.087 * Math.sqrt((i + 6) / 47) + 0.002 * (jitter() - 0.5);
+    const h = 0.005 + jitter() * 0.002;
+    const y = soilY - stone.boundingBox.min.y * h - 0.002;
+    const pebble = plant.add(stone.clone(), tones[Math.floor(jitter() * tones.length)],
+      [plantX + r * Math.cos(angle), y, plantZ + r * Math.sin(angle)],
+      [0, jitter() * Math.PI, 0], [0.010 + jitter() * 0.002, h, 0.011 + jitter() * 0.002]);
+    const { color, position } = pebble.attributes;
+    for (let j = 0; j < position.count; j++) {
+      const shade = THREE.MathUtils.smoothstep(position.getY(j), soilY, y + h * 0.55);
+      const k = 0.27 + 0.73 * shade;
+      color.setXYZ(j, k * color.getX(j), k * color.getY(j), k * color.getZ(j));
+    }
+  }
+  stone.dispose();
   // Three thin branches carry the foliage cards (the crown itself is built from painted leaf cards after the batches are merged), plus three 3D lemons
   // hanging on the outside of the crown so the fruit has real depth.
   const CROWN = { cx: plantX, cy: 0.80, cz: plantZ, rx: 0.205, ry: 0.19, rz: 0.205 };
