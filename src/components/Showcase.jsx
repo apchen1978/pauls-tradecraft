@@ -139,20 +139,20 @@ function Collection({ data, lang }) {
         </ul>
       </section>
 
-      {data.shortFilm?.href && (
-        <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="mt-12 grid overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c] md:mt-16 md:grid-cols-2">
-          <img src="/images/after-the-last-train-snowfall-mobile.webp" width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover md:h-full" />
+      {data.shortFilms?.filter((film) => film.href).map((film) => (
+        <section key={film.id} id={film.id} aria-labelledby={`${film.id}-title`} className="mt-12 grid overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c] md:mt-16 md:grid-cols-2">
+          <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover md:h-full" />
           <div className="flex min-w-0 flex-col items-start justify-center p-5 md:p-8">
-            <p className="text-xs font-semibold tracking-[0.15em] text-[#d3ad62]">{data.shortFilm.tag}</p>
-            <h4 id="showcase-short-film-title" className="mt-2 text-2xl font-normal leading-tight md:text-3xl" style={serif}>{data.shortFilm.title}</h4>
-            <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a] md:text-base">{data.shortFilm.description}</p>
-            <a href={data.shortFilm.href} className="mt-3 inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] pb-1 text-sm font-semibold text-[#f1e9da] hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]">
-              {data.shortFilm.cta}
+            <p className="text-xs font-semibold tracking-[0.15em] text-[#d3ad62]">{film.tag}</p>
+            <h4 id={`${film.id}-title`} className="mt-2 text-2xl font-normal leading-tight md:text-3xl" style={serif}>{film.title}</h4>
+            <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a] md:text-base">{film.description}</p>
+            <a href={film.href} className="mt-3 inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] pb-1 text-sm font-semibold text-[#f1e9da] hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]">
+              {film.cta}
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
             </a>
           </div>
         </section>
-      )}
+      ))}
 
       <p className="mt-10 text-sm font-semibold text-[#f2c48a]">{data.how}</p>
       <p className="mt-2 text-xs leading-relaxed text-[#8f8574]">{data.boundary}</p>
@@ -271,7 +271,7 @@ export default function Showcase() {
               <li className={`flex ${wide.li}`}>
                 <details className="w-full border-y border-line">
                   <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
-                    {item.collection.shortFilm?.href
+                    {item.collection.shortFilms?.some((film) => film.href)
                       ? (lang === "en" ? "Explore art, music and film" : "看畫廊、音樂與短片")
                       : (lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳")}
                   </summary>

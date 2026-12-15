@@ -51,6 +51,17 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     await expect(film.locator("img")).toHaveAttribute("src", "/images/after-the-last-train-snowfall-mobile.webp");
     await expect.poll(() => film.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
     expect(await film.evaluate((node) => document.querySelector("#showcase-music").getBoundingClientRect().bottom <= node.getBoundingClientRect().top)).toBe(true);
+    const firstTrain = collection.locator("#showcase-first-train-film");
+    await firstTrain.scrollIntoViewIfNeeded();
+    await expect(firstTrain.getByRole("heading", { name: lang === "zh" ? "《雨霽首班車》" : "First Train After Rain", exact: true })).toBeVisible();
+    await expect(firstTrain.getByRole("link")).toHaveAttribute("href", "https://youtu.be/w7soOlkdTFI");
+    await expect(firstTrain.locator("img")).toHaveAttribute("src", "/images/first-train-after-rain-mobile.webp");
+    await expect.poll(() => firstTrain.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
+    expect(await firstTrain.evaluate((node) => {
+      const title = node.getAttribute("aria-labelledby");
+      return node.previousElementSibling.id === "showcase-short-film" &&
+        [...document.querySelectorAll("[id]")].filter((el) => el.id === title).length === 1;
+    })).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }

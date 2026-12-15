@@ -505,7 +505,7 @@ const dict = {
           roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
           collection: {
             zoneLabel: "AI 藝文特區",
-            shortFilm: {"title":"《末班車之後》","tag":"光影短章 · 40 秒","description":"雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。","cta":"在 YouTube 觀看","href":"https://youtu.be/9PEkYWZSeqM"},
+            shortFilms: [{"id":"showcase-short-film","image":"/images/after-the-last-train-snowfall-mobile.webp","title":"《末班車之後》","tag":"光影短章 · 40 秒","description":"雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。","cta":"在 YouTube 觀看","href":"https://youtu.be/9PEkYWZSeqM"},{"id":"showcase-first-train-film","image":"/images/first-train-after-rain-mobile.webp","title":"《雨霽首班車》","tag":"光影短章 · 60 秒","description":"一顆水珠映著整座城。第一班車駛過彎道，窗外的鳥飛遠了，窗台上還留著一隻。","cta":"在 YouTube 觀看","href":"https://youtu.be/w7soOlkdTFI"}],
             zoneCounts: "四十多幅畫 · 十三首曲子",
             tag: "ROOMVERSE · 畫與聲音　典藏",
             title: "房間裡的畫，房間裡的聲音。",
@@ -1665,7 +1665,7 @@ const dict = {
           roomsNote: "Four rooms are open for now; more will open.",
           collection: {
             zoneLabel: "AI Arts",
-            shortFilm: {"title":"After the Last Train","tag":"Light & Sound Shorts · 40 seconds","description":"Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”","cta":"Watch on YouTube","href":"https://youtu.be/9PEkYWZSeqM"},
+            shortFilms: [{"id":"showcase-short-film","image":"/images/after-the-last-train-snowfall-mobile.webp","title":"After the Last Train","tag":"Light & Sound Shorts · 40 seconds","description":"Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”","cta":"Watch on YouTube","href":"https://youtu.be/9PEkYWZSeqM"},{"id":"showcase-first-train-film","image":"/images/first-train-after-rain-mobile.webp","title":"First Train After Rain","tag":"Light & Sound Shorts · 60 seconds","description":"A city fits inside a raindrop. As the first train rounds the bend, the birds fly on. One stays by the window.","cta":"Watch on YouTube","href":"https://youtu.be/w7soOlkdTFI"}],
             zoneCounts: "40+ paintings · 13 tracks",
             tag: "ROOMVERSE · Paintings & Music　Collection",
             title: "Paintings on the walls. Music in the rooms.",
