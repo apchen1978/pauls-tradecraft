@@ -11,16 +11,16 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 86668, meshes: 342 }),
+  scene: Object.freeze({ vertices: 87784, meshes: 344 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 86015, meshes: 340 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 87131, meshes: 342 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
-  openingDrawCalls: Object.freeze({ desktop: 167, phone: 164 }),
+  openingDrawCalls: Object.freeze({ desktop: 169, phone: 166 }),
   // Draw calls after switching to each mood.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ focus: 167, weekend: 167, golden: 167, night: 168, sunday: 167, series: 169 }),
-    phone: Object.freeze({ focus: 164, weekend: 164, golden: 164, night: 165, sunday: 164, series: 166 }),
+    desktop: Object.freeze({ focus: 169, weekend: 169, golden: 169, night: 170, sunday: 169, series: 171 }),
+    phone: Object.freeze({ focus: 166, weekend: 166, golden: 166, night: 167, sunday: 166, series: 168 }),
   }),
   // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -43,6 +43,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "Brooklyn Windowsill: turned lamp, curved monitor, keycaps and mouse (+3,811 vertices). Existing draw calls and headroom unchanged.", vertices: 83106, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "EP02 finishes: swept chair replaces the oak GLB and seat marker, merged EVA shadows, stitched linen and one cup wisp (+3,162 vertices, no net new meshes or opening draws).", vertices: 86268, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "Olive listening corner, desk supplies, shaped case, visible cup wisp and night music display (+400 vertices, +1 mesh, +2 opening draws).", vertices: 86668, meshes: 342, desktopCalls: 167, phoneCalls: 164 },
+    { date: "2026-12-15", change: "a second small throw on the bed, muted sage beside the terracotta accent (same sewn pillow, its own weave). +1,116 vertices and +2 meshes (the pillow and its piping); opening draws +2 on desktop and phone because the pair sits in the centre view. Headroom unchanged.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
   ]),
 });
 
