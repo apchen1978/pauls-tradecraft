@@ -505,6 +505,7 @@ const dict = {
           roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
           collection: {
             zoneLabel: "AI 藝文特區",
+            shortFilm: {"title": "《末班車之後》", "tag": "ROOMVERSE Sessions · 光影短片", "description": "一列高鐵穿過冰藍軌道，停進雨後的月台。以〈追劇夜〉原曲片段配樂。", "cta": "在 YouTube 觀看", "href": "https://www.youtube.com/watch?v=EUtZX2qkYM0"},
             zoneCounts: "四十多幅畫 · 十三首曲子",
             tag: "ROOMVERSE · 畫與聲音　典藏",
             title: "房間裡的畫，房間裡的聲音。",
@@ -1664,6 +1665,7 @@ const dict = {
           roomsNote: "Four rooms are open for now; more will open.",
           collection: {
             zoneLabel: "AI Arts",
+            shortFilm: {"title": "After the Last Train", "tag": "ROOMVERSE Sessions · Short film", "description": "A high-speed train glides down ice-blue tracks into a rain-washed station, set to an excerpt from “Series Night.”", "cta": "Watch on YouTube", "href": "https://www.youtube.com/watch?v=EUtZX2qkYM0"},
             zoneCounts: "40+ paintings · 13 tracks",
             tag: "ROOMVERSE · Paintings & Music　Collection",
             title: "Paintings on the walls. Music in the rooms.",
