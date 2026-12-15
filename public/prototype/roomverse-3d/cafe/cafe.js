@@ -718,6 +718,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     cane: new THREE.MeshStandardMaterial({ color: 0xcaa66b, roughness: 0.85, bumpMap: makeCaneBumpTexture(), bumpScale: 0.018 }),
     bentwood: new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.55 }),
     loungeSeat: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0], vertexColors: true, roughness: 0.93, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.8, sheen: 0.65, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) }),
+    // Paul 2026-12-15 (the poufs read as paper tubes up close): the poufs' own cloth, the bench's weave and bump with a fixed colour (the bench follows the look, the poufs keep their mustard and oxblood).
+    loungePouf: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.93, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.4, sheen: 0.55, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xf1e2cb) }),
     loungeAccent: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][1], roughness: 0.92, map: fabric.map, bumpMap: fabric.bump, bumpScale: 3, sheen: 0.65, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) }),
     loungePillow: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][2], vertexColors: true, roughness: 0.94, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.2, sheen: 0.4 }),
     loungeThrow: new THREE.MeshStandardMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][3], roughness: 0.97, map: fabric.map, bumpMap: fabric.bump, bumpScale: 1.8 }),
@@ -3466,6 +3468,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     registerSupport("lounge-banquette-plinth-ground", "ground", { bottomY: 0 });
     boxPart("oakDeep", 0.47, 0.07, 2.11, bx + 0.02, 0.035, bz);
     boxPart("oak", 0.55, 0.34, 2.2, bx, 0.23, bz, 0.035);
+    // Paul 2026-12-15: the front of the bench was one flat oak slab. Three shallow fielded panels in the dark oak, one under each seat cushion (55 cm wide, 2 mm proud), like the counter's front.
+    for (const dz of [-0.700, 0.002, 0.703]) part("oakDeep", new THREE.BoxGeometry(0.006, 0.19, 0.55).translate(bx - 0.276, 0.235, bz + dz)); // plain boxes: a rounded one costs hundreds of vertices and the panel is only 2 mm proud
     // The exposed end has a solid upholstered return, rather than a flat sheet.
     boxPart("oakDeep", 0.48, 0.29, 0.045, bx, 0.245, bz - 1.075, 0.016);
     boxPart("oak", 0.07, 0.47, 2.2, bx + 0.23, 0.615, bz, 0.025);
@@ -3599,15 +3603,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
 
     // Soft pleats fade into an inset seam under the rounded seat. Both colours share the Lounge detail batch.
     const poufProfile = [
-      [0, 0.045, 0, 0.83], [0.177, 0.045, 0, 0.82], [0.210, 0.071, 0.001, 0.90],
-      [0.225, 0.123, 0.004, 0.95], [0.224, 0.274, 0.004, 1], [0.217, 0.303, 0.0015, 0.95],
+      [0, 0.045, 0, 0.83], [0.177, 0.045, 0, 0.82], [0.210, 0.071, 0.002, 0.90],
+      [0.225, 0.123, 0.0075, 0.95], [0.224, 0.274, 0.0075, 1], [0.217, 0.303, 0.003, 0.95],
       [0.212, 0.309, 0, 0.68], [0.218, 0.316, 0, 0.96], [0.213, 0.336, 0, 1.03],
-      [0.187, 0.351, 0, 1.06], [0.126, 0.357, 0, 1.04], [0, 0.360, 0, 1.02],
+      [0.187, 0.350, 0, 1.06], [0.126, 0.353, 0, 1.04], [0, 0.354, 0, 1.0],
     ];
     const poufSegments = 72;
     // Paul 2026-11-22: the cold blue-grey pouf fought the walnut and oxblood around it, so it takes a warm oxblood that
     // ties to the banquette; the mustard one stays as the accent.
-    for (const [pz, tag, color] of [[1.52, "", 0xa58d63], [0.80, "-2", 0x81584f]]) {
+    // The second pouf is a little lower and narrower than the first (Paul 2026-12-15: two identical drums read as a set of props); sr and sy scale its radius and height.
+    for (const [pz, tag, color, sr, sy] of [[1.52, "", 0xa58d63, 1, 1], [0.80, "-2", 0x81584f, 0.96, 0.9]]) {
       const px = 1.61;
       const footstoolBase = disc("oakDeep", px, 0.035, pz, 0.177, 0.046);
       footstoolBase.computeBoundingBox();
@@ -3637,11 +3642,12 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         normals.setXYZ(last, wrapNormal.x, wrapNormal.y, wrapNormal.z);
       }
       cover.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-      part("loungeDetail", cover.translate(px, 0, pz));
+      cover.scale(sr, sy, sr);
+      part("loungePouf", cover.translate(px, 0, pz));
       // Paul 2026-11-22: a deep-set button in the middle of the top with a ring of pull where the cloth gathers into it, a shade darker than the cover.
       { const dark = new THREE.Color(color).multiplyScalar(0.5);
-        detail(new THREE.SphereGeometry(0.016, 14, 8).scale(1, 0.55, 1).translate(px, 0.371, pz), dark.getHex());
-        detail(new THREE.TorusGeometry(0.026, 0.0028, 6, 20).rotateX(Math.PI / 2).translate(px, 0.368, pz), new THREE.Color(color).multiplyScalar(0.72).getHex()); }
+        detail(new THREE.SphereGeometry(0.016, 14, 8).scale(1, 0.55, 1).translate(px, 0.365 * sy, pz), dark.getHex());
+        detail(new THREE.TorusGeometry(0.026, 0.0028, 6, 20).rotateX(Math.PI / 2).translate(px, 0.362 * sy, pz), new THREE.Color(color).multiplyScalar(0.72).getHex()); }
       addContactShadow(px, pz, 0.52, 0.52, 0.0135);
     }
     // A backpack set down between the two poufs (the same model as Room 02's, unscaled, in plum with cream straps; Room 02's is navy, Room 01's are rose and
