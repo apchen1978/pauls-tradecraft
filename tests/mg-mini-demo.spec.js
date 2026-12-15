@@ -551,7 +551,55 @@ test("a diary line can be kept and found again on the favorites page", async ({ 
   await page.locator(".diary-fav-remove").first().click();
   await expect(page.locator("#diaryFavsEmpty")).toBeVisible();
   await expect(page.locator("#diaryFavsCount")).toHaveText(" (0)");
+  await expect(page.locator("#diaryShare")).toBeHidden();
   await page.locator("#diaryBack").click();
   await expect(page.locator("#diaryPage")).toBeVisible();
   await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the favourites page can be saved as a card", async ({ page }) => {
+  await open(page);
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryModal")).toBeVisible({ timeout: 4000 });
+  const todayLine = await page.locator("#diaryPageText").textContent();
+  await page.locator("#diaryFav").click();
+  await page.waitForTimeout(400);
+  await page.locator("#diaryFavsBtn").click();
+  await expect(page.locator("#diaryShare")).toBeVisible({ timeout: 4000 });
+  await page.locator("#diaryShare").click();
+  await expect(page.locator("#photoModal")).toBeVisible({ timeout: 6000 });
+  const card = await page.evaluate(() => {
+    const img = document.getElementById("photoPreview");
+    const dl = document.getElementById("photoDownload");
+    return { src: img.src.slice(0, 22), len: img.src.length, download: dl.getAttribute("download"), href: (dl.getAttribute("href") || "").slice(0, 22), title: document.getElementById("photoTitle").textContent, badge: document.getElementById("photoBadge").textContent, alt: img.alt };
+  });
+  expect(card.src).toContain("data:image/png");
+  expect(card.len).toBeGreaterThan(30000);
+  expect(card.href).toContain("data:image/png");
+  expect(card.download).toBe(`mg-favourite-lines-${localDateKey()}.png`);
+  expect(card.title).toBe("我最喜歡的句子");
+  expect(card.alt).toBe("我最喜歡的句子卡片");
+  expect(card.badge).toBe("");
+  // closing the card goes back to the book, still on the favourites page
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 });
+  await expect(page.locator("#diaryModal")).toBeVisible();
+  await expect(page.locator("#diaryShare")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#diaryModal")).toBeHidden({ timeout: 4000 });
+});
+
+test("the favourites card and its button speak English", async ({ page }) => {
+  await open(page, { lang: "en" });
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryModal")).toBeVisible({ timeout: 4000 });
+  await page.locator("#diaryFav").click();
+  await page.waitForTimeout(400);
+  await page.locator("#diaryFavsBtn").click();
+  await expect(page.locator("#diaryShare")).toContainText("Save as image");
+  await page.locator("#diaryShare").click();
+  await expect(page.locator("#photoModal")).toBeVisible({ timeout: 6000 });
+  await expect(page.locator("#photoTitle")).toHaveText("My favourite lines");
+  expect(await page.evaluate(() => document.getElementById("photoPreview").alt)).toBe("A card of my favourite lines");
+  expect(await page.evaluate(() => document.getElementById("photoDownload").getAttribute("download"))).toBe(`mg-favourite-lines-${localDateKey()}.png`);
 });
