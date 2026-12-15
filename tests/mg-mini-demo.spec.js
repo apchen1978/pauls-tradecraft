@@ -241,18 +241,18 @@ test("the page carries share metadata and sits in the sitemap", async ({ page })
 });
 test("achievements unlock with a toast, are counted, and survive a reload", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／14");
-  expect(await page.locator(".badge").count()).toBe(14);
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／15");
+  expect(await page.locator(".badge").count()).toBe(15);
   const box = await page.locator("#pet").boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14", { timeout: 4000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／15", { timeout: 4000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
   await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：摸摸頭");
   // asking about the badge you just earned shows when it was unlocked
   await page.locator('.badge[data-badge="pet"]').click();
   await expect(page.locator("#badgeHint")).toContainText("解鎖於 " + localDateKey());
   await page.reload({ waitUntil: "load" });
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14", { timeout: 10000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／15", { timeout: 10000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
 });
 
@@ -284,7 +284,7 @@ test("a greeting and a mood word give the desk a little personality in both lang
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator("#greet")).toHaveText(/morning|afternoon|Evening|Late night/);
   await expect(page.locator("#moodWord")).toHaveText("Curious");
-  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/14");
+  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/15");
   await expect(page.locator("#btnLaser")).toContainText("Laser Dot");
 });
 
@@ -463,7 +463,7 @@ test("tapping the diary note makes MG answer and unlocks the diary badge", async
   await page.locator("#diaryNote").click();
   await expect.poll(async () => REPLIES.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
   await expect(page.locator('.badge[aria-label="已解鎖：讀小日記"]')).toHaveCount(1, { timeout: 4000 });
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14");
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／15");
   await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：讀小日記");
   await expect.poll(async () => await frame(page), { timeout: 8000, intervals: [200] }).toMatch(IDLE);
 });
@@ -512,4 +512,46 @@ test("the diary book flips through the last seven days and stays in the language
   await expect(page.locator("#diaryPageDate")).toContainText(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/);
   await page.locator("#diaryClose").click();
   await expect(page.locator("#diaryModal")).toBeHidden({ timeout: 4000 });
+});
+
+test("a diary line can be kept and found again on the favorites page", async ({ page }) => {
+  await open(page);
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryModal")).toBeVisible({ timeout: 4000 });
+  const todayLine = await page.locator("#diaryPageText").textContent();
+  await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#diaryFav").click();
+  await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#diaryFavIcon")).toHaveText("♥");
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 2／15", { timeout: 4000 });
+  await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：收藏一句");
+  await expect(page.locator("#diaryFavsCount")).toHaveText(" (1)");
+  // close, reload, and check the favorite survived
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#diaryModal")).toBeHidden();
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#diaryFavsCount")).toHaveText(" (1)");
+  // open the favorites page
+  await page.locator("#diaryFavsBtn").click();
+  await expect(page.locator("#diaryFavs")).toBeVisible();
+  await expect(page.locator("#diaryPage")).toBeHidden();
+  await expect(page.locator("#diaryFavsList")).toContainText(todayLine);
+  await expect(page.locator("#diaryFavsEmpty")).toBeHidden();
+  // tapping the saved line goes back to that day's page
+  await page.locator(".diary-fav-item").first().click();
+  await expect(page.locator("#diaryPage")).toBeVisible();
+  await expect(page.locator("#diaryPageText")).toHaveText(todayLine);
+  await expect(page.locator("#diaryPageToday")).toBeVisible();
+  await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "true");
+  // remove it from the favorites page
+  await page.locator("#diaryFavsBtn").click();
+  await page.locator(".diary-fav-remove").first().click();
+  await expect(page.locator("#diaryFavsEmpty")).toBeVisible();
+  await expect(page.locator("#diaryFavsCount")).toHaveText(" (0)");
+  await page.locator("#diaryBack").click();
+  await expect(page.locator("#diaryPage")).toBeVisible();
+  await expect(page.locator("#diaryFav")).toHaveAttribute("aria-pressed", "false");
 });

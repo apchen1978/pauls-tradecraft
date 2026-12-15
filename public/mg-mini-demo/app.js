@@ -85,8 +85,8 @@
       badgeOn: "已解鎖",
       badgeOff: "還沒解鎖",
       badgeToast: function (name) { return "🎉 新徽章：" + name; },
-      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分", photo: "合照", diary: "讀小日記" },
-      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%", photo: "跟 MG 拍一張合照", diary: "點一下桌上的日記便條" },
+      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分", photo: "合照", diary: "讀小日記", fav: "收藏一句" },
+      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%", photo: "跟 MG 拍一張合照", diary: "點一下桌上的日記便條", fav: "在日記頁按 ♡ 收藏一句" },
       dailyPrefix: "今日小任務：",
       dailyDonePrefix: "今日已完成：",
       dailyReward: "完成 +8 心情",
@@ -109,6 +109,13 @@
       diaryNext: "後一天",
       diaryToday: "今天",
       diaryFooter: "每天都會多一頁",
+      diaryFav: "收藏這一天",
+      diaryFaved: "已收藏",
+      diaryFavs: "收藏頁",
+      diaryFavsEmpty: "還沒有收藏的句子",
+      diaryFavsEmptyHint: "在日記頁按 ♡ 就會收進來。",
+      diaryBack: "回到日記",
+      diaryRemove: "移除收藏",
       weekdays: ["日", "一", "二", "三", "四", "五", "六"],
       diary: [
         "今天陽光落在桌角，剛剛好。",
@@ -204,8 +211,8 @@
       badgeOn: "Unlocked",
       badgeOff: "Locked",
       badgeToast: function (name) { return "🎉 New badge: " + name; },
-      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss", photo: "Photo with MG", diary: "Diary" },
-      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%", photo: "Take a photo card with MG", diary: "Tap the note on the desk" },
+      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss", photo: "Photo with MG", diary: "Diary", fav: "Kept a line" },
+      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%", photo: "Take a photo card with MG", diary: "Tap the note on the desk", fav: "Tap ♡ on a diary page to keep a line" },
       dailyPrefix: "Today's little quest: ",
       dailyDonePrefix: "Done today: ",
       dailyReward: "Done +8 mood",
@@ -228,6 +235,13 @@
       diaryNext: "Later",
       diaryToday: "Today",
       diaryFooter: "A new page appears every day",
+      diaryFav: "Save this day",
+      diaryFaved: "Saved",
+      diaryFavs: "Favorites",
+      diaryFavsEmpty: "No saved lines yet",
+      diaryFavsEmptyHint: "Tap ♡ on a diary page to keep a line.",
+      diaryBack: "Back to the diary",
+      diaryRemove: "Remove from favorites",
       weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
       diary: [
         "The sun landed on the corner of the desk just right today.",
@@ -304,7 +318,7 @@
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
         autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak,
-        badgeDates: badgeDates
+        badgeDates: badgeDates, diaryFavs: diaryFavs
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -330,6 +344,7 @@
   var interactions = Number.isSafeInteger(prefs.interactions) && prefs.interactions >= 0 ? prefs.interactions : 0;
   var badges = prefs.badges && typeof prefs.badges === "object" && !Array.isArray(prefs.badges) ? prefs.badges : {};
   var badgeDates = prefs.badgeDates && typeof prefs.badgeDates === "object" && !Array.isArray(prefs.badgeDates) ? prefs.badgeDates : {};
+  var diaryFavs = prefs.diaryFavs && typeof prefs.diaryFavs === "object" && !Array.isArray(prefs.diaryFavs) ? prefs.diaryFavs : {};
   var DAILY_TASKS = ["fish", "yarn", "wand", "box", "laser", "throw", "chin", "music", "star"];
   function dateKey(d) {
     var t = d || new Date();
@@ -502,8 +517,8 @@
   }
 
   // --- Little achievements: twelve small things to find, remembered between visits ---------------------------
-  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood", "photo", "diary"];
-  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛", photo: "📷", diary: "📖" };
+  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood", "photo", "diary", "fav"];
+  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛", photo: "📷", diary: "📖", fav: "💝" };
 
   function badgeToast(text) {
     var el = document.getElementById("badgeToast");
@@ -579,6 +594,7 @@
   // --- A little diary note on the desk and a book to flip through: one line per day, the same for everyone -------
   var DIARY_DAYS = 7;
   var diaryView = 0; // 0 = today, 1 = yesterday, ...
+  var diaryMode = "page"; // "page" | "favs"
 
   function dayKeyOffset(offset) { return dateKey(new Date(Date.now() - offset * 86400000)); }
 
@@ -614,7 +630,10 @@
     document.getElementById("diaryText").textContent = line;
     document.getElementById("diaryTitle").textContent = t.diaryTitle;
     note.setAttribute("aria-label", t.diaryTitle + (lang === "zh" ? "：" : ": ") + line);
-    if (!document.getElementById("diaryModal").hidden) renderDiaryPage(false);
+    if (!document.getElementById("diaryModal").hidden) {
+      renderDiaryPage(false);
+      if (diaryMode === "favs") renderDiaryFavs();
+    }
   }
 
   function renderDiaryPage(animate) {
@@ -626,7 +645,7 @@
     todayEl.textContent = t.diaryToday;
     todayEl.hidden = diaryView !== 0;
     document.getElementById("diaryPageText").textContent = diaryLineFor(key);
-    document.getElementById("diaryCount").textContent = (diaryView + 1) + " / " + DIARY_DAYS;
+    document.getElementById("diaryCount").textContent = diaryView < DIARY_DAYS ? (diaryView + 1) + " / " + DIARY_DAYS : "♥";
     var prevBtn = document.getElementById("diaryPrev");
     var nextBtn = document.getElementById("diaryNext");
     prevBtn.disabled = diaryView >= DIARY_DAYS - 1;
@@ -640,10 +659,116 @@
       void page.offsetWidth;
       page.classList.add("turn");
     }
+    updateDiaryFavButton();
+  }
+
+  // --- Favorites: a saved page for the lines you liked --------------------------------------------------------
+  var diaryFavCount = function () {
+    return Object.keys(diaryFavs).filter(function (k) { return diaryFavs[k]; }).length;
+  };
+
+  function updateDiaryFavButton() {
+    var t = I18N[lang];
+    var key = dayKeyOffset(diaryView);
+    var fav = !!diaryFavs[key];
+    var btn = document.getElementById("diaryFav");
+    if (btn) {
+      btn.classList.toggle("is-on", fav);
+      btn.setAttribute("aria-pressed", String(fav));
+      document.getElementById("diaryFavIcon").textContent = fav ? "♥" : "♡";
+      document.getElementById("diaryFavLabel").textContent = fav ? t.diaryFaved : t.diaryFav;
+      btn.setAttribute("aria-label", (fav ? t.diaryFaved : t.diaryFav) + (lang === "zh" ? "：" : ": ") + diaryLineFor(key));
+    }
+    var count = diaryFavCount();
+    var favsBtn = document.getElementById("diaryFavsBtn");
+    if (favsBtn) {
+      document.getElementById("diaryFavsLabel").textContent = t.diaryFavs;
+      document.getElementById("diaryFavsCount").textContent = " (" + count + ")";
+      favsBtn.setAttribute("aria-label", t.diaryFavs + " (" + count + ")");
+    }
+    document.getElementById("diaryBack").textContent = "‹ " + t.diaryBack;
+  }
+
+  function renderDiaryFavs() {
+    var t = I18N[lang];
+    var keys = Object.keys(diaryFavs).filter(function (k) { return diaryFavs[k]; }).sort().reverse();
+    var list = document.getElementById("diaryFavsList");
+    list.innerHTML = "";
+    document.getElementById("diaryFavsTitle").textContent = t.diaryFavs;
+    document.getElementById("diaryFavsEmpty").hidden = keys.length > 0;
+    document.getElementById("diaryFavsEmptyHint").hidden = keys.length > 0;
+    keys.forEach(function (key) {
+      var li = document.createElement("li");
+      li.className = "diary-fav-row";
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "diary-fav-item";
+      open.dataset.key = key;
+      open.innerHTML = '<span class="fav-date">' + diaryDateLabel(key) + '</span><span class="fav-text">' + diaryLineFor(key) + "</span>";
+      open.setAttribute("aria-label", diaryDateLabel(key) + (lang === "zh" ? "：" : ": ") + diaryLineFor(key));
+      open.addEventListener("click", function () { openDiaryDate(key); });
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "diary-fav-remove";
+      rm.textContent = "♥";
+      rm.setAttribute("aria-label", t.diaryRemove + (lang === "zh" ? "：" : ": ") + diaryDateLabel(key));
+      rm.addEventListener("click", function () {
+        delete diaryFavs[key];
+        savePrefs();
+        renderDiaryFavs();
+        updateDiaryFavButton();
+        playTone("pet");
+      });
+      li.appendChild(open);
+      li.appendChild(rm);
+      list.appendChild(li);
+    });
+  }
+
+  function applyDiaryMode() {
+    var favsMode = diaryMode === "favs";
+    document.getElementById("diaryPage").hidden = favsMode;
+    document.getElementById("diaryNav").hidden = favsMode;
+    document.getElementById("diaryFav").hidden = favsMode;
+    document.getElementById("diaryFavs").hidden = !favsMode;
+    document.getElementById("diaryBack").hidden = !favsMode;
+    document.getElementById("diaryFavsBtn").hidden = favsMode;
+    if (favsMode) renderDiaryFavs();
+  }
+
+  function toggleDiaryFav(key) {
+    if (diaryFavs[key]) {
+      delete diaryFavs[key];
+      playTone("pet");
+    } else {
+      diaryFavs[key] = true;
+      unlockBadge("fav");
+      playTone("chime");
+    }
+    savePrefs();
+    updateDiaryFavButton();
+    if (diaryMode === "favs") renderDiaryFavs();
+  }
+
+  function diaryOffsetFor(key) {
+    var p = key.split("-");
+    var then = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getTime();
+    var now = new Date();
+    var todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.max(0, Math.round((todayMs - then) / 86400000));
+  }
+
+  function openDiaryDate(key) {
+    diaryView = diaryOffsetFor(key);
+    diaryMode = "page";
+    applyDiaryMode();
+    renderDiaryPage(true);
   }
 
   function openDiary() {
     diaryView = 0;
+    diaryMode = "page";
+    applyDiaryMode();
     renderDiaryPage(false);
     document.getElementById("diaryModal").hidden = false;
     document.body.classList.add("diary-open");
@@ -1373,6 +1498,9 @@
     document.getElementById("diaryNext").addEventListener("click", function () { flipDiary(-1); });
     document.getElementById("diaryClose").addEventListener("click", closeDiary);
     document.getElementById("diaryModal").addEventListener("click", function (e) { if (e.target === e.currentTarget) closeDiary(); });
+    document.getElementById("diaryFav").addEventListener("click", function () { toggleDiaryFav(dayKeyOffset(diaryView)); });
+    document.getElementById("diaryFavsBtn").addEventListener("click", function () { diaryMode = "favs"; applyDiaryMode(); });
+    document.getElementById("diaryBack").addEventListener("click", function () { diaryMode = "page"; applyDiaryMode(); renderDiaryPage(false); });
   }
 
   // --- Stage Click -> Call MG Over ---
@@ -1823,8 +1951,10 @@
     }
     if (!document.getElementById("photoModal").hidden) return;
     if (!document.getElementById("diaryModal").hidden) {
-      if (key === "arrowleft") { e.preventDefault(); flipDiary(1); }
-      else if (key === "arrowright") { e.preventDefault(); flipDiary(-1); }
+      if (diaryMode === "page") {
+        if (key === "arrowleft") { e.preventDefault(); flipDiary(1); }
+        else if (key === "arrowright") { e.preventDefault(); flipDiary(-1); }
+      }
       return;
     }
     if (key === "t") spawnFishTreat();
