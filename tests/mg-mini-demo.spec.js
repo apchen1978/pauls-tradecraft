@@ -351,25 +351,38 @@ function localDateKey(offsetDays = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-test("there are two desk tunes and the next-tune button swaps them", async ({ page }) => {
+test("the desk plays four pieces from the portfolio and the next-tune button cycles them", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊小步舞");
+  const paused = () => page.evaluate(() => Array.from(document.querySelectorAll(".desk-music")).map((a) => a.paused));
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 十里洋場（節錄）");
+  await expect(page.locator(".desk-music")).toHaveCount(4);
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=zh");
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
-  await expect.poll(() => page.evaluate(() => ({ waltz: document.getElementById("deskMusic").paused, box: document.getElementById("deskMusicBox").paused })), { timeout: 4000 }).toEqual({ waltz: false, box: true });
+  await expect.poll(paused, { timeout: 5000 }).toEqual([false, true, true, true]);
   await page.locator("#btnMusicNext").click();
-  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊八音盒", { timeout: 4000 });
-  await expect.poll(() => page.evaluate(() => ({ waltz: document.getElementById("deskMusic").paused, box: document.getElementById("deskMusicBox").paused })), { timeout: 5000 }).toEqual({ waltz: true, box: false });
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 夜戰（節錄）", { timeout: 4000 });
+  await expect.poll(paused, { timeout: 5000 }).toEqual([true, false, true, true]);
   await page.locator("#btnMusicNext").click();
-  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊小步舞", { timeout: 4000 });
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 慢板（節錄）", { timeout: 4000 });
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 午後弄堂（節錄）", { timeout: 4000 });
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 十里洋場（節錄）", { timeout: 4000 });
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).not.toHaveClass(/music-on/, { timeout: 4000 });
   await expect(page.locator("#musicAction")).toHaveText("播放桌邊音樂");
   // while paused, next-tune only switches the selection
   await page.locator("#btnMusicNext").click();
-  await expect(page.locator("#musicTrack")).toHaveText("原創小曲 · 窗邊八音盒", { timeout: 4000 });
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => document.getElementById("deskMusicBox").paused)).toBe(true);
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 夜戰（節錄）", { timeout: 4000 });
+  await page.waitForTimeout(400);
+  expect((await paused()).every(Boolean)).toBe(true);
+  // English titles and the Music Lounge link follow the language
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator("#musicTrack")).toContainText("(excerpt)");
+  await expect(page.locator("#musicFull")).toContainText("Music Lounge");
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=en");
 });
 
 test("today's little quest completes once and is remembered", async ({ page }) => {

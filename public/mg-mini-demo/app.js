@@ -49,7 +49,13 @@
       starName: function (count) { return "點亮第 " + count + " 顆星"; },
       starWin: "三顆都亮了！MG 收到了。",
       musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
-      musicTrack: "原創小曲 · 窗邊小步舞", musicTrackBox: "原創小曲 · 窗邊八音盒", musicNext: "換一首", musicError: "這次沒能播放，再試一次。",
+      musicTrackBund: "原創曲 · 十里洋場（節錄）",
+      musicTrackGame: "原創曲 · 夜戰（節錄）",
+      musicTrackAdagio: "原創曲 · 慢板（節錄）",
+      musicTrackAlley: "原創曲 · 午後弄堂（節錄）",
+      musicNext: "換一首",
+      musicFull: "在 Music Lounge 聽完整版 →",
+      musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
       treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆", photo: "合照",
       shortcuts: "快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · P 合照 · W 揮手 · D 跳舞 · Esc 回中間",
@@ -180,7 +186,13 @@
       starName: function (count) { return "Light up star " + count; },
       starWin: "All three stars are lit. MG loves them!",
       musicPlay: "Play desk music", musicPause: "Pause desk music",
-      musicTrack: "Original music · A Waltz by the Window", musicTrackBox: "Original music · A Music Box by the Window", musicNext: "Next tune", musicError: "Music did not start. Try again.",
+      musicTrackBund: "Original music · The Bund Swing (excerpt)",
+      musicTrackGame: "Original music · Late-Night Game (excerpt)",
+      musicTrackAdagio: "Original music · Adagio (excerpt)",
+      musicTrackAlley: "Original music · Lane in the Afternoon (excerpt)",
+      musicNext: "Next tune",
+      musicFull: "Hear the full pieces in the Music Lounge →",
+      musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
       treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot", photo: "Photo",
       shortcuts: "Keys: T Treat · Y Yarn · F Wand · G Box · R Laser · P Photo · W Wave · D Dance · Esc Center",
@@ -1867,13 +1879,12 @@
   var starActive = false;
   var musicButton = document.getElementById("btnMusic");
   var musicNextButton = document.getElementById("btnMusicNext");
-  var deskMusic = document.getElementById("deskMusic");
-  var deskMusicBox = document.getElementById("deskMusicBox");
-  var musicEls = [deskMusic, deskMusicBox];
+  // Paul 2026-12-16: the desk now plays excerpts of the portfolio's own pieces, so the list comes from the markup.
+  var musicEls = Array.prototype.slice.call(document.querySelectorAll(".desk-music"));
+  var MUSIC_TRACK_TEXTS = ["musicTrackBund", "musicTrackGame", "musicTrackAdagio", "musicTrackAlley"];
   var musicIndex = 0;
   var musicFailed = false;
-  deskMusic.volume = 0.82;
-  deskMusicBox.volume = 0.82;
+  musicEls.forEach(function (el) { el.volume = 0.82; });
   function currentMusic() { return musicEls[musicIndex]; }
   function pauseAllMusic() { musicEls.forEach(function (el) { el.pause(); }); }
 
@@ -1888,7 +1899,8 @@
     }
     deskStar.hidden = !starActive;
     document.getElementById("musicAction").textContent = currentMusic().paused ? t.musicPlay : t.musicPause;
-    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : (musicIndex === 0 ? t.musicTrack : t.musicTrackBox);
+    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t[MUSIC_TRACK_TEXTS[musicIndex] || MUSIC_TRACK_TEXTS[0]];
+    document.getElementById("musicFull").href = "/music-lounge/?lang=" + lang;
     document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
     // Cute: while the desk waltz plays, the resting cat sways gently with it.
     stage.classList.toggle("music-on", !currentMusic().paused);
