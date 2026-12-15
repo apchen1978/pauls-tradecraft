@@ -5047,12 +5047,33 @@ function buildRoom03CredenzaDecor(scene) {
       glaze.setHex(y < .019 ? 0x694638 : y < .03 ? 0xb69366 : y > .341 ? 0xcc9856 : 0xf3ead6);
       porcelain.attributes.color.setXYZ(i, glaze.r, glaze.g, glaze.b);
     }
-    fadd(new THREE.CylinderGeometry(.148, .146, .008, 36), 0x412f20, [FX, .318, FZ]); // soil
+    const soilY = .322, soilR = .148;
+    const soilStart = floorParts.reduce((sum, part) => sum + part.attributes.position.count, 0);
+    fadd(new THREE.CylinderGeometry(soilR, .146, .008, 36), 0xffffff, [FX, soilY - .004, FZ]);
+    const soilCount = floorParts.at(-1).attributes.position.count;
+    // Use the existing 31 stones. Fit each into a gap outside the stalks and inside the turned lip.
+    const stoneStart = floorParts.length;
+    const chips = [], limestone = [0xfffaeb, 0xece4d4, 0xd3c9b9, 0xfff6df, 0xe1daca];
+    let gravelSeed = 73;
+    const grain = () => ((gravelSeed = (gravelSeed * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 31; i++) {
-      const a = i * 2.4, r = .051 + .084 * (i % 11) / 10;
-      fadd(new THREE.SphereGeometry(.004 + .002 * (i % 3), 5, 3), i % 4 ? 0x735336 : 0xb79a72,
-        [FX + r * Math.cos(a), .322, FZ + r * Math.sin(a)], [0, a, 0], [1, .56, 1.35]);
+      let best = { r: 0 };
+      const size = .017 + .005 * grain();
+      for (let j = 0; j < 48; j++) {
+        const a = grain() * Math.PI * 2, d = .08 + .052 * grain();
+        const x = d * Math.cos(a), z = d * Math.sin(a);
+        let r = Math.min(size, d - .067, soilR - d - .002);
+        for (const c of chips) r = Math.min(r, Math.hypot(c.x - x, c.z - z) - c.r - .0005);
+        if (r > best.r) best = { x, z, r };
+      }
+      if (!best.r) continue;
+      chips.push(best);
+      const { x, z, r } = best;
+      const rise = r * (.31 + grain() * .13);
+      fadd(new THREE.SphereGeometry(r, 5, 3), limestone[i % limestone.length],
+        [FX + x, soilY + rise - .002, FZ + z], [0, grain() * Math.PI, 0], [1, rise / r, .76 + grain() * .22]);
     }
+    const stoneParts = floorParts.slice(stoneStart);
     // Hand-painted band on the upper pot (Paul 2026-11-21: original motif): two amber stripes at the rim, a running vine of leaf pairs in deep green with a terracotta dot between them, and
     // a mustard dot border below. Flat decals lying 1 mm off the glaze (tangent ellipsoids), so they read as paint, not relief.
     const decal = (a, y, sx, sy, hex, rollZ = 0) => { const r = potR(y) + 0.0012; fadd(new THREE.SphereGeometry(1, 6, 4).scale(sx, sy, 0.0016), hex, [FX + Math.cos(a) * r, y, FZ + Math.sin(a) * r], [0, Math.PI / 2 - a, rollZ]); };
@@ -5107,8 +5128,55 @@ function buildRoom03CredenzaDecor(scene) {
       blade.computeVertexNormals();
       floorParts.push(blade);
     }
-    const floorGeometry = mergeGeometries(floorParts, false); floorParts.forEach((g) => g.dispose()); floorGeometry.computeVertexNormals();
-    const floorMesh = new THREE.Mesh(floorGeometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.78, side: THREE.DoubleSide }));
+    const floorGeometry = mergeGeometries(floorParts, false);
+    floorGeometry.computeVertexNormals();
+    // Smaller ivory chips fill the gaps on the soil only, without extra geometry.
+    const gravel = document.createElement("canvas");
+    gravel.width = gravel.height = 256;
+    const ctx = gravel.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.translate(128, 128);
+    ctx.scale(122 / soilR, 122 / soilR);
+    ctx.fillStyle = "#877464";
+    ctx.beginPath(); ctx.arc(0, 0, soilR + .005, 0, Math.PI * 2); ctx.fill();
+    for (const {x, z, r} of chips) {
+      ctx.fillStyle = "#574536";
+      ctx.beginPath(); ctx.ellipse(x + r * .08, z, r * .94, r * .86, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const size of [.010, .006, .004, .0027]) {
+      for (let i = 0; i < 2000; i++) {
+        const r = size * (.8 + .35 * grain()), a = grain() * Math.PI * 2;
+        const d = .018 + grain() * (soilR - r - .022);
+        const x = d * Math.cos(a), z = d * Math.sin(a);
+        if (chips.some(c => (x - c.x) ** 2 + (z - c.z) ** 2 < (.91 * (c.r + r)) ** 2)) continue;
+        chips.push({ x, z, r });
+        const glow = ctx.createRadialGradient(x - r * .3, z - r * .3, 0, x, z, r);
+        glow.addColorStop(0, "#fffbed");
+        glow.addColorStop(.74, grain() < .68 ? "#ece3ce" : "#c8bfb0");
+        glow.addColorStop(1, "#806956");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.ellipse(x, z, r * 1.06, r * (.73 + grain() * .26), a * 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const gravelMap = new THREE.CanvasTexture(gravel);
+    gravelMap.colorSpace = THREE.SRGBColorSpace;
+    // Unmapped vertices sample the white corner, leaving the glaze and leaves unchanged.
+    const positions = floorGeometry.attributes.position;
+    const uv = new THREE.BufferAttribute(new Float32Array(positions.count * 2), 2);
+    for (let i = soilStart; i < soilStart + soilCount; i++) {
+      uv.setXY(i, .5 + (positions.getX(i) - FX) * 122 / (256 * soilR), .5 - (positions.getZ(i) - FZ) * 122 / (256 * soilR));
+    }
+    floorGeometry.setAttribute("uv", uv);
+    // Preserve the smooth stone normals across the low-poly facets.
+    const normals = floorGeometry.attributes.normal;
+    let start = soilStart + soilCount;
+    for (const part of stoneParts) {
+      normals.array.set(part.attributes.normal.array, start * 3);
+      start += part.attributes.position.count;
+    }
+    floorParts.forEach((part) => part.dispose());
+    const floorMesh = new THREE.Mesh(floorGeometry, new THREE.MeshStandardMaterial({ map: gravelMap, color: 0xffffff, vertexColors: true, roughness: 0.78, side: THREE.DoubleSide }));
     // Soft light transmitted through the blades only, preserving the ceramic and soil.
     floorMesh.material.onBeforeCompile = shader => {
       shader.vertexShader = "varying float bladeLight;\n" + shader.vertexShader.replace("#include <begin_vertex>", `
