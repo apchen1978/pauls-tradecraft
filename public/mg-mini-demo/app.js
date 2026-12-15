@@ -1,7 +1,14 @@
 // MG Mini Demo v3 — plain JS, zero dependencies.
-// 16 states (10 original + 6 v2 expression pack), WebP-optimized assets.
+// 14 states (10 expressions/sleep + idle, run-left, run-right, wake), WebP-optimized assets.
 // v2 behaviors (dance/happy/think/excited/heart/blush) reuse existing art:
 // frame sequences + CSS bob/float/squash motion, no new artwork.
+//
+// Paul 2026-12-16 review pass:
+//  - a tap on an awake cat now answers with a short reaction instead of starting a run it never stops;
+//  - only the cat on screen is fetched at first paint, the other states arrive when you start playing;
+//  - the cat is a focusable button, the label is announced, and reduced motion is respected;
+//  - every so often it waves, purrs, blushes or wanders across the desk on its own;
+//  - the state count on the page comes from ASSETS, so the copy cannot drift.
 (function () {
   "use strict";
 
@@ -38,26 +45,67 @@
   var img = document.getElementById("petImg");
   var stateLabel = document.getElementById("stateLabel");
   var stage = document.getElementById("stage");
+  var taskbar = stage.querySelector(".taskbar");
+  var resetButton = document.getElementById("btnReset");
+
+  // The page prints the state count from the table above, so the copy cannot outgrow it.
+  var stateCount = Object.keys(ASSETS).length;
+  var countNode = document.getElementById("stateCount");
+  if (countNode) countNode.textContent = String(stateCount);
+  var tagCount = document.getElementById("tagStateCount");
+  if (tagCount) tagCount.textContent = String(stateCount);
+  document.title = "MG — Mini Demo v3 (" + stateCount + " states)";
+
+  var prefersReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   var current = "idle";
   var timer = null;
+  var holdTimer = null;
+  var idleTimer = null;
   var dragging = false;
   var activePointerId = undefined;
   var lastMoveX = 0;
+  var startX = 0;
+  var startY = 0;
   var movedDuringDrag = false;
   var dragThreshold = 6; // px of movement before we consider it a drag, not a tap
+  var offsetX = 0, offsetY = 0;
 
-  var preloaded = {};
-  Object.keys(ASSETS).forEach(function (name) {
-    preloaded[name] = ASSETS[name].frames.map(function (f) {
-      var im = new Image();
-      im.src = "assets/" + f + ".webp";
-      return im;
-    });
-  });
+  // --- lazy frames: a state's images are created the first time that state is used -----------------------------
+  var frameCache = {};
+  function framesFor(name) {
+    if (!frameCache[name]) {
+      frameCache[name] = ASSETS[name].frames.map(function (frame) {
+        var im = new Image();
+        im.src = "assets/" + frame + ".webp";
+        return im;
+      });
+    }
+    return frameCache[name];
+  }
+
+  // First paint carries only the resting cat. The rest of the pack is fetched once the visitor starts playing, one
+  // state at a time in idle time, so the opening screen stays small and later reactions are already warm.
+  var prefetchOrder = ["run-left", "run-right", "wave", "cute", "jump", "sleep", "wake", "dance", "happy", "think", "excited", "heart", "blush"];
+  var prefetchIndex = 0;
+  var prefetching = false;
+  function prefetchNext() {
+    if (prefetchIndex >= prefetchOrder.length) { prefetching = false; return; }
+    framesFor(prefetchOrder[prefetchIndex++]);
+    setTimeout(prefetchNext, 90);
+  }
+  function startPrefetch() {
+    if (prefetching || prefetchIndex >= prefetchOrder.length) return;
+    prefetching = true;
+    setTimeout(prefetchNext, 0);
+  }
 
   function setLabel(text) {
-    if (!text) { stateLabel.classList.remove("show"); return; }
+    if (!text) {
+      stateLabel.classList.remove("show");
+      stateLabel.textContent = "";
+      return;
+    }
     stateLabel.textContent = text;
     stateLabel.classList.add("show");
   }
@@ -68,14 +116,20 @@
     if (cls) pet.classList.add(cls);
   }
 
-  function play(name, label, opts) {
+  function clearTimers() {
     if (timer) { clearTimeout(timer); timer = null; }
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  }
+
+  function play(name, label, opts) {
+    opts = opts || {};
+    clearTimers();
     current = name;
     pet.classList.toggle("running", name === "run-left" || name === "run-right");
     pet.classList.toggle("cute-mode", name === "cute");
     setMotionClass(name);
     var spec = ASSETS[name];
-    var frames = preloaded[name];
+    var frames = framesFor(name);
     var i = 0;
     if (label) setLabel(label); else setLabel(null);
     function step() {
@@ -83,32 +137,41 @@
       i += 1;
       if (i >= frames.length) {
         if (spec.loop) { i = 0; timer = setTimeout(step, spec.delay); }
-        else {
-          if (name === "sleep") {
-            current = "sleep";
-            setLabel("Sleeping — click to wake");
-            // keep showing last sleep frame
-          } else {
-            returnToIdle();
-          }
-        }
+        else if (name === "sleep") { setLabel("Sleeping — click to wake"); }
+        else { returnToIdle(); }
       } else {
         timer = setTimeout(step, spec.delay);
       }
     }
     step();
+    if (opts.holdMs) {
+      holdTimer = setTimeout(function () {
+        if (current === name && !dragging) returnToIdle();
+      }, opts.holdMs);
+    }
   }
 
   function returnToIdle() {
-    if (timer) { clearTimeout(timer); timer = null; }
+    clearTimers();
+    pet.classList.remove("running", "cute-mode");
     play("idle", null, {});
   }
 
-  function startRunning(direction) {
-    if (dragging) {
-      var name = direction === "left" ? "run-left" : "run-right";
-      if (current !== name) play(name, null, {});
-    }
+  // --- reactions: a tap on an awake cat answers instead of running -------------------------------------------------
+  var REACTIONS = [
+    { state: "cute", label: "Purr…", hold: 1500 },
+    { state: "heart", label: "♥", hold: 1600 },
+    { state: "blush", label: "Blush!", hold: 1400 },
+    { state: "wave", label: "Hi!", hold: 1300 },
+  ];
+  var lastReaction = -1;
+  function react() {
+    if (current === "sleep") { wake(); return; }
+    var index = Math.floor(Math.random() * REACTIONS.length);
+    if (index === lastReaction) index = (index + 1) % REACTIONS.length;
+    lastReaction = index;
+    var pick = REACTIONS[index];
+    play(pick.state, pick.label, { holdMs: pick.hold });
   }
 
   // Wake from sleep on click/tap (idle state follows).
@@ -117,22 +180,39 @@
     play("wake", "Wake!", {});
   }
 
-  // --- Drag (Pointer Events: mouse + touch) ---
-  var offsetX = 0, offsetY = 0;
+  function stageMetrics() {
+    var stageRect = stage.getBoundingClientRect();
+    var taskbarHeight = taskbar ? taskbar.offsetHeight : 0;
+    return { left: stageRect.left, top: stageRect.top, width: stageRect.width, height: stageRect.height - taskbarHeight };
+  }
 
+  function clampPosition(x, y) {
+    var metrics = stageMetrics();
+    var w = pet.offsetWidth, h = pet.offsetHeight;
+    return {
+      x: Math.max(0, Math.min(metrics.width - w, x)),
+      y: Math.max(0, Math.min(metrics.height - h, y)),
+    };
+  }
+
+  // --- Drag (Pointer Events: mouse + touch) ---
   pet.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
+    startPrefetch();
     dragging = true;
     movedDuringDrag = false;
     activePointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    pet.classList.remove("landing", "gliding");
     pet.classList.add("dragging");
     var rect = pet.getBoundingClientRect();
     offsetX = e.clientX - rect.left;
     offsetY = e.clientY - rect.top;
     lastMoveX = e.clientX;
     try { pet.setPointerCapture(e.pointerId); } catch (_) {}
-    // If sleeping, wait for movement before leaving sleep (tap should wake, not run).
-    if (current !== "sleep") startRunning();
+    // No run here: a tap must not start a run. Movement starts it in pointermove.
   });
 
   pet.addEventListener("pointermove", function (e) {
@@ -140,23 +220,20 @@
     e.preventDefault();
     if (activePointerId !== undefined && e.pointerId !== activePointerId) return;
     var dx = e.clientX - lastMoveX;
-    if (Math.abs(e.clientX - offsetX - pet.offsetLeft) > dragThreshold || Math.abs(e.clientY - offsetY - pet.offsetTop) > dragThreshold) {
-      movedDuringDrag = true;
-      // Real movement: leave sleep and run.
-      if (current === "sleep") startRunning(dx < 0 ? "left" : "right");
-    }
-    lastMoveX = e.clientX;
-    var stageRect = stage.getBoundingClientRect();
-    var x = e.clientX - stageRect.left - offsetX;
-    var y = e.clientY - stageRect.top - offsetY;
-    var w = pet.offsetWidth, h = pet.offsetHeight;
-    x = Math.max(0, Math.min(stageRect.width - w, x));
-    y = Math.max(0, Math.min(stageRect.height - h, y));
-    pet.style.left = x + "px";
-    pet.style.top = y + "px";
+    if (!movedDuringDrag && Math.hypot(e.clientX - startX, e.clientY - startY) > dragThreshold) movedDuringDrag = true;
+    if (!movedDuringDrag) { lastMoveX = e.clientX; return; }
+    if (current === "sleep") wake();
+    var metrics = stageMetrics();
+    var pos = clampPosition(e.clientX - metrics.left - offsetX, e.clientY - metrics.top - offsetY);
+    pet.style.left = pos.x + "px";
+    pet.style.top = pos.y + "px";
     pet.style.transform = "none";
     // Directional running while dragging
-    if (Math.abs(dx) > 2) startRunning(dx < 0 ? "left" : "right");
+    if (Math.abs(dx) > 2) {
+      var name = dx < 0 ? "run-left" : "run-right";
+      if (current !== name) play(name, null, {});
+    }
+    lastMoveX = e.clientX;
   });
 
   function endDrag(e) {
@@ -167,23 +244,65 @@
       try { pet.releasePointerCapture(e.pointerId); } catch (_) {}
     }
     if (!movedDuringDrag) {
-      // It was a tap, not a drag: wake if sleeping, otherwise stay put.
-      if (current === "sleep") { wake(); }
+      // It was a tap, not a drag: wake if sleeping, otherwise answer with a small reaction.
+      if (current === "sleep") wake();
+      else react();
       return;
+    }
+    // Dropped: a short landing squash before settling.
+    if (!prefersReduced) {
+      pet.classList.add("landing");
+      setTimeout(function () { pet.classList.remove("landing"); }, 330);
     }
     returnToIdle();
   }
   pet.addEventListener("pointerup", endDrag);
   pet.addEventListener("pointercancel", endDrag);
 
-  // Click/tap on sleeping pet wakes it (backup for browsers without pointer capture).
-  pet.addEventListener("click", function () {
-    wake();
-  });
+  // --- Idle life: every so often the cat does something on its own --------------------------------------------------
+  function clampNumber(value, low, high) { return Math.max(low, Math.min(high, value)); }
+
+  function wander() {
+    var metrics = stageMetrics();
+    var rect = pet.getBoundingClientRect();
+    var cx = rect.left - metrics.left, cy = rect.top - metrics.top;
+    var w = pet.offsetWidth, h = pet.offsetHeight;
+    var tx = clampNumber(cx + (Math.random() * 260 - 130), 0, metrics.width - w);
+    var ty = clampNumber(cy + (Math.random() * 160 - 80), 0, metrics.height - h);
+    var dir = tx < cx - 4 ? "run-left" : "run-right";
+    pet.classList.add("gliding");
+    pet.style.left = tx + "px";
+    pet.style.top = ty + "px";
+    pet.style.transform = "none";
+    play(dir, null, {});
+    setTimeout(function () {
+      pet.classList.remove("gliding");
+      if (current === "run-left" || current === "run-right") returnToIdle();
+    }, 900);
+  }
+
+  function idleMoment() {
+    if (!dragging && !document.hidden && current === "idle" && !prefersReduced) {
+      var r = Math.random();
+      if (r < 0.4) play("wave", "Hi!", { holdMs: 1400 });
+      else if (r < 0.68) play("cute", "Purr…", { holdMs: 1700 });
+      else if (r < 0.85) play("blush", "Blush!", { holdMs: 1400 });
+      else wander();
+    }
+    scheduleIdleLife();
+  }
+
+  function scheduleIdleLife() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(idleMoment, 20000 + Math.random() * 16000);
+  }
 
   // --- Controls ---
   function bind(id, state, label) {
-    document.getElementById(id).addEventListener("click", function () { play(state, label, {}); });
+    document.getElementById(id).addEventListener("click", function () {
+      startPrefetch();
+      play(state, label, {});
+    });
   }
   bind("btnWave", "wave", "Wave!");
   bind("btnCute", "cute", "Cute!");
@@ -195,23 +314,55 @@
   bind("btnExcited", "excited", "Excited!");
   bind("btnHeart", "heart", "Heart!");
   bind("btnBlush", "blush", "Blush!");
-  document.getElementById("btnReset").addEventListener("click", function () {
+
+  function reset() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    pet.classList.remove("landing", "gliding");
     pet.style.left = "";
     pet.style.top = "";
     pet.style.transform = "";
     returnToIdle();
     setLabel(null);
-  });
+  }
+  resetButton.addEventListener("click", function () { startPrefetch(); reset(); });
 
-  // Keyboard: w wave · c cute · j jump · s sleep · d dance · h happy
-  //           k think · x excited · l heart · b blush · Esc reset
+  // --- Keyboard: w c j s d h k x l b · arrows nudge · Enter/Space reacts · Esc resets ---------------------------------
+  var shortcutMap = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
+  var shortcutLabels = { w: "Wave!", c: "Cute!", j: "Jump!", s: "Sleeping — click to wake", d: "Dance!", h: "Happy!", k: "Think...", x: "Excited!", l: "Heart!", b: "Blush!" };
+  var STEP = 24;
   document.addEventListener("keydown", function (e) {
-    var map = { w: "wave", c: "cute", j: "jump", s: "sleep", d: "dance", h: "happy", k: "think", x: "excited", l: "heart", b: "blush" };
     var key = e.key.toLowerCase();
-    if (key === "escape") { document.getElementById("btnReset").click(); }
-    else if (map[key]) { play(map[key], null, {}); }
+    if (key === "escape") { reset(); return; }
+    if (key === "enter" || key === " ") {
+      if (document.activeElement === pet) { e.preventDefault(); startPrefetch(); react(); }
+      return;
+    }
+    if (key.indexOf("arrow") === 0) {
+      e.preventDefault();
+      startPrefetch();
+      if (current === "sleep") { wake(); return; }
+      var rect = pet.getBoundingClientRect();
+      var metrics = stageMetrics();
+      var x = rect.left - metrics.left, y = rect.top - metrics.top;
+      var dx = key === "arrowleft" ? -STEP : key === "arrowright" ? STEP : 0;
+      var dy = key === "arrowup" ? -STEP : key === "arrowdown" ? STEP : 0;
+      var pos = clampPosition(x + dx, y + dy);
+      pet.classList.remove("gliding", "landing");
+      pet.style.left = pos.x + "px";
+      pet.style.top = pos.y + "px";
+      pet.style.transform = "none";
+      var name = dx < 0 ? "run-left" : dx > 0 ? "run-right" : "run-right";
+      play(name, null, { holdMs: 260 });
+      return;
+    }
+    if (shortcutMap[key]) {
+      startPrefetch();
+      play(shortcutMap[key], shortcutLabels[key], {});
+    }
   });
 
-  // Start alive immediately.
+  // Start alive immediately with the resting cat only; the rest of the pack follows the first interaction.
+  framesFor("idle");
   play("idle", null, {});
+  scheduleIdleLife();
 })();
