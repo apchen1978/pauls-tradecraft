@@ -874,16 +874,43 @@ function buildArchitecture(b, m, scene, onYardLoad) {
   const yard = new THREE.Mesh(new THREE.PlaneGeometry(4.25, 2.23), outsideMat);
   yard.name = "courtyard-background"; yard.position.set(-3.16, 1.22, 0); yard.rotation.y = Math.PI / 2;
   yard.userData.category = "yard"; b.set("yard", { category: "yard", material: outsideMat, geometries: [yard.geometry], existing: yard });
+  // Project a soft virtual image of the pendant across both sliding panes.
+  // Only the two glass quads pay for it. No reflection camera or render target.
+  const reflection = { value: 0 };
+  const sliderGlass = m.glass.clone();
+  sliderGlass.onBeforeCompile = (shader) => {
+    shader.uniforms.pendantReflection = reflection;
+    shader.vertexShader = "varying vec2 vPendantOffset;\n" + shader.vertexShader.replace(
+      "#include <project_vertex>",
+      `#include <project_vertex>
+       vec3 pane = (modelMatrix * vec4(transformed, 1.)).xyz;
+       vec3 ray = pane - cameraPosition;
+       float distanceToLight = pane.x - ${PENDANT_TIERS.x.toFixed(3)};
+       vPendantOffset = pane.zy + ray.zy * distanceToLight / min(ray.x, -.01)
+         - vec2(${PENDANT_TIERS.z}, ${PENDANT_TIERS.rimYs[1]});`
+    );
+    shader.fragmentShader = "varying vec2 vPendantOffset; uniform float pendantReflection;\n" + shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `vec2 q = abs(vPendantOffset);
+       float shade = 1. - smoothstep(.12, .28, q.x + vPendantOffset.y * .32);
+       float tier = abs(q.y - min(.11, floor(q.y / .11 + .5) * .11));
+       float paper = shade * (1. - smoothstep(.016, .072, tier));
+       outgoingLight += pendantReflection * vec3(1., .71, .39) *
+         (paper + .22 * (1. - smoothstep(.0, .55, length(q))));
+       #include <opaque_fragment>`
+    );
+  };
   // Two glass panels; a small z-offset leaves a believable static slider gap.
-  const doorGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 2.17), m.glass);
+  const doorGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 2.17), sliderGlass);
   doorGlass.name = "glass-slider-panel"; doorGlass.position.set(-2.85, 1.22, -1.03); doorGlass.rotation.y = Math.PI / 2;
   doorGlass.userData.category = "window-frames"; doorGlass.receiveShadow = false; sceneAddToBucket(b, doorGlass, "glass-panels");
-  const secondGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 2.17), m.glass);
+  const secondGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 2.17), sliderGlass);
   secondGlass.name = "glass-slider-panel-ajar"; secondGlass.position.set(-2.83, 1.22, 1.12); secondGlass.rotation.y = Math.PI / 2;
   secondGlass.userData.category = "window-frames"; secondGlass.receiveShadow = false; sceneAddToBucket(b, secondGlass, "glass-panels");
   for (const z of [-2.05, 0.06, 2.13]) addBox(b, "window-frames", m.black, [0.09, 2.24, 0.045], [-2.81, 1.22, z]);
   addBox(b, "window-frames", m.black, [0.09, 0.05, 4.2], [-2.81, 2.34, 0]);
   addBox(b, "window-frames", m.black, [0.09, 0.045, 4.2], [-2.81, 0.11, 0]);
+  return reflection;
 }
 
 function sceneAddToBucket(b, mesh, name) {
@@ -1533,18 +1560,18 @@ const DINING_CHAIR_PLACEMENTS = Object.freeze([
 ]);
 
 // Fine linen weave for the table runner and napkins: a 128 px canvas tile (no download), deterministic.
-function makeLinenTexture() {
+function makeLinenTexture(height = 128) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
+  canvas.width = 128; canvas.height = height;
   const context = canvas.getContext("2d");
   context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, 128, 128);
+  context.fillRect(0, 0, 128, height);
   const hash = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
-  for (let i = 0; i < 128; i += 2) {
+  for (let i = 0; i < height; i += 2) {
     context.fillStyle = `rgba(96, 74, 44, ${0.02 + 0.05 * hash(i)})`;
     context.fillRect(0, i, 128, 1);
     context.fillStyle = `rgba(96, 74, 44, ${0.02 + 0.05 * hash(i + 300)})`;
-    context.fillRect(i, 0, 1, 128);
+    context.fillRect(i, 0, 1, height);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
@@ -3628,6 +3655,38 @@ function measureRoomFootToBody(scene, tableStatus, diningGaps, loungeFit) {
   return rows;
 }
 
+// Bake a soft window-side fill on the three textiles. Reuse their vertex colours
+// on mood changes so daylight is restored exactly and no extra light is needed.
+function makeLoungeNightFill(chair) {
+  const windowDirection = new THREE.Vector3(-1, 1.3, .2).normalize().applyAxisAngle(
+    new THREE.Vector3(0, 1, 0), -chair.rotation.y);
+  const fabrics = ["lounge-upholstery", "lounge-sage-pillow", "lounge-draped-throw"].map(name => {
+    const { geometry, material } = chair.getObjectByName(name);
+    const { normal, position } = geometry.attributes;
+    if (!geometry.attributes.color) {
+      geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(normal.count * 3).fill(1), 3));
+      material.vertexColors = true;
+    }
+    const color = geometry.attributes.color, day = color.array.slice(), night = day.slice();
+    const n = new THREE.Vector3();
+    for (let i = 0; i < normal.count; i++) {
+      const facing = n.fromBufferAttribute(normal, i).dot(windowDirection);
+      const height = THREE.MathUtils.smoothstep(position.getY(i), .22, .72);
+      const fill = (.35 + .65 * height) * (.22 + Math.max(0, facing + .25));
+      night[3 * i] *= 1 + .85 * fill;
+      night[3 * i + 1] *= 1 + 1.35 * fill;
+      night[3 * i + 2] *= 1 + 2.15 * fill;
+    }
+    return { color, day, night };
+  });
+  return active => {
+    for (const { color, day, night } of fabrics) {
+      color.array.set(active ? night : day);
+      color.needsUpdate = true;
+    }
+  };
+}
+
 function buildLoungeChair(scene, m) {
   const chair = new THREE.Group();
   chair.name = "room03-window-lounge-chair";
@@ -5246,13 +5305,20 @@ function buildDishDryer(scene, m) {
   for (let gx = wx + 14; gx < wx + ww; gx += 34) { c.beginPath(); c.moveTo(gx, wy + wh * 0.58); c.lineTo(gx - 10, wy + wh); c.stroke(); }
   for (let gy = wy + wh * 0.62; gy < wy + wh; gy += 36) { c.beginPath(); c.moveTo(wx, gy); c.lineTo(wx + ww, gy); c.stroke(); }
   for (const ty of [wy + wh * 0.20, wy + wh * 0.36]) {
-    c.save(); c.shadowColor = "#1d8fb8"; c.shadowBlur = 60;
-    const tube = c.createLinearGradient(0, ty - 14, 0, ty + 14); tube.addColorStop(0, "#1aa6d8"); tube.addColorStop(0.5, "#46b9dc"); tube.addColorStop(1, "#1aa6d8");
-    c.fillStyle = tube; c.beginPath(); c.roundRect(wx + ww * 0.28, ty - 14, ww * 0.76, 28, 14); c.fill(); c.restore();
+    c.save(); c.shadowColor = "#366677"; c.shadowBlur = 38;
+    const tube = c.createLinearGradient(0, ty - 14, 0, ty + 14);
+    tube.addColorStop(0, "#284653"); tube.addColorStop(0.5, "#6596a3"); tube.addColorStop(1, "#284653");
+    c.fillStyle = tube; c.beginPath(); c.roundRect(wx + ww * 0.28, ty - 14, ww * 0.69, 28, 14); c.fill(); c.restore();
     c.strokeStyle = "rgba(210,240,250,0.35)"; c.lineWidth = 1.5;
-    for (let sx = wx + ww * 0.34; sx < wx + ww; sx += 56) { c.beginPath(); c.moveTo(sx, ty - 14); c.lineTo(sx, ty + 14); c.stroke(); }
+    for (let sx = wx + ww * 0.34; sx < wx + ww * 0.97; sx += 56) { c.beginPath(); c.moveTo(sx, ty - 14); c.lineTo(sx, ty + 14); c.stroke(); }
   }
   c.strokeStyle = "rgba(120,140,150,0.55)"; c.lineWidth = 3; c.strokeRect(wx, wy, ww, wh);
+  // A broad window reflection crosses the rack and the inset tubes under one smoked pane.
+  const sheen = c.createLinearGradient(wx, wy, wx + ww, wy + wh * .6);
+  for (const [stop, alpha] of [[0, .16], [.27, .06], [.28, .015], [.58, .06], [1, 0]]) {
+    sheen.addColorStop(stop, "rgba(206,220,215," + alpha + ")");
+  }
+  c.fillStyle = sheen; c.fillRect(wx, wy, ww, wh);
   // control column: clock, icons, status bar, buttons
   const px = cw * 0.80, pw = cw * 0.17;
   const SEGMENTS = { 0: "abcdef", 1: "bc", 2: "abdeg", 3: "abcdg", 4: "bcfg", 5: "acdfg", 6: "acdefg", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
@@ -5260,7 +5326,7 @@ function buildDishDryer(scene, m) {
     const rects = { a: [x + t, y, w - 2 * t, t], b: [x + w - t, y + t, t, h / 2 - t], c: [x + w - t, y + h / 2, t, h / 2 - t], d: [x + t, y + h - t, w - 2 * t, t], e: [x, y + h / 2, t, h / 2 - t], f: [x, y + t, t, h / 2 - t], g: [x + t, y + h / 2 - t / 2, w - 2 * t, t] };
     for (const [name, rect] of Object.entries(rects)) {
       const lit = SEGMENTS[glyph].includes(name);
-      c.fillStyle = lit ? "#5b92ff" : "#0f1a33"; c.shadowColor = lit ? "#2f6bff" : "transparent"; c.shadowBlur = lit ? 12 : 0;
+      c.fillStyle = lit ? "#779fb8" : "#0f1a33"; c.shadowColor = lit ? "#43657e" : "transparent"; c.shadowBlur = lit ? 12 : 0;
       c.fillRect(...rect);
     }
     c.shadowBlur = 0;
@@ -5269,7 +5335,7 @@ function buildDishDryer(scene, m) {
   c.strokeStyle = "#1c2d55"; c.lineWidth = 2; c.strokeRect(px, ch * 0.08, pw, ch * 0.17);
   const dy0 = ch * 0.10, dh = ch * 0.13, dw = pw * 0.19;
   [["1", 0.05], ["7", 0.27], ["0", 0.55], ["9", 0.77]].forEach(([g, at]) => digit(g, px + pw * at, dy0, dw, dh, 7));
-  c.fillStyle = "#5b92ff"; c.shadowColor = "#2f6bff"; c.shadowBlur = 10;
+  c.fillStyle = "#779fb8"; c.shadowColor = "#43657e"; c.shadowBlur = 10;
   for (const dy of [0.35, 0.65]) { c.beginPath(); c.arc(px + pw * 0.49, dy0 + dh * dy, 3.4, 0, Math.PI * 2); c.fill(); }
   c.shadowBlur = 0;
   for (const bx of [px + pw * 0.22, px + pw * 0.78]) {
@@ -6780,14 +6846,18 @@ function buildRedPot(scene, m) {
 // stem and canopy, an original piece rather than a copy. It replaces the opal globe. The paper material keeps the name "warm-opal-glass", so every mood's
 // globe glow still drives it. Two meshes: the paper tiers (one lathe each, merged) and the black hardware. The lowest tier hangs at y 1.80, above the 1.64 m eye.
 const PENDANT_TIERS = Object.freeze({ x: 0, z: 0.15, canopyY: 2.46, rimYs: [2.08, 1.97, 1.86], radii: [0.185, 0.23, 0.27], peak: 0.035, depth: 0.06 });
-function makeFibrePaperTexture(daylight = false) {
+function makeFibrePaperTexture(daylight = false, drum = false) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
   // The lathe runs from one pole to the other. Both faces meet at v = .5.
   // Share the light falloff, folded edge and warm reed binding across all three tiers.
   const paper = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  for (const [at, colour] of [
+  // A vertical drum has bindings at the two ends and a luminous centre.
+  for (const [at, colour] of drum ? [
+    [0, "#72462c"], [.018, "#9b6234"], [.024, "#ffdfad"], [.034, "#c18a55"],
+    [.045, "#dda970"], [.18, "#f2ce98"], [.37, "#fff1ce"], [.5, "#fffbe9"],
+  ] : [
     [0, "#fff9df"], [.16, "#fff5da"], [.32, "#f7daa4"], [.445, daylight ? "#e4c493" : "#deb079"],
     [.47, daylight ? "#cda66e" : "#c28b50"], [.478, "#ffe3aa"], [.485, daylight ? "#eaca98" : "#e8b577"], [.49, daylight ? "#a48055" : "#85532e"],
   ]) {
@@ -6804,6 +6874,14 @@ function makeFibrePaperTexture(daylight = false) {
   for (let x = 16; x < canvas.width; x += 32) {
     ctx.fillRect(x - 2, 0, 4, canvas.height);
     ctx.fillRect(x - .5, 0, 1, canvas.height);
+  }
+  if (drum) {
+    for (let y = 16; y < 252; y += 8) {
+      ctx.fillStyle = "rgba(98,58,27,.17)";
+      ctx.fillRect(0, y, 256, 1.4);
+      ctx.fillStyle = "rgba(255,248,221,.35)";
+      ctx.fillRect(0, y + 1.5, 256, 1);
+    }
   }
   let seed = 11;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -6859,6 +6937,34 @@ function buildPendant(scene, m) {
   return bulb;
 }
 
+// Follow the table GLB's lengthwise UVs. Bake four individually sawn leaves
+// into its existing diffuse map once, keeping the original fine grain underneath.
+function finishDiningOak(ctx, width, height) {
+  const image = ctx.getImageData(0, 0, width, height);
+  const edges = [0, .23, .49, .76, 1];
+  const hearts = [.24, .68, .38, .83], tones = [-4, 3, -2, 2];
+  for (let y = 0; y < height; y++) {
+    const t = (y + .5) / height;
+    const board = edges.findIndex(edge => edge > t) - 1;
+    const v = (t - edges[board]) / (edges[board + 1] - edges[board]);
+    const joint = Math.min(v, 1 - v) < 2 / height ? 9 : 0;
+    for (let x = 0; x < width; x++) {
+      const u = x / width, phase = board * 7.4;
+      const w = v + .036 * Math.sin(8 * u + phase + v) + .01 * Math.sin(21 * u + phase);
+      const dx = u - hearts[board];
+      const ring = Math.sqrt((w + .18) ** 2 + dx * dx * 3.6) * 42 + Math.sin(14 * w);
+      const grain = 4 * Math.sin(ring) - 10 * Math.max(0, Math.cos(ring)) ** 8
+        + 2.8 * Math.sin(w * 179 + ring) + 4 * Math.sin(w * 8 + phase);
+      const shade = grain + tones[board] - joint;
+      const i = (y * width + x) * 4;
+      image.data[i] += shade - 9;
+      image.data[i + 1] += shade * .94 - 4;
+      image.data[i + 2] += shade * .78 + 2;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
 function loadFurniture(scene, materials) {
   const loader = new GLTFLoader();
   const urls = {
@@ -6897,15 +7003,16 @@ function loadFurniture(scene, materials) {
             if (!map?.image || softenedMaps.has(map)) continue;
             const image = map.image;
             const canvas = document.createElement("canvas");
-            canvas.width = image.naturalWidth || image.width;
-            canvas.height = image.naturalHeight || image.height;
+            canvas.width = 768; canvas.height = 384;
             const context = canvas.getContext("2d");
             context.drawImage(image, 0, 0, canvas.width, canvas.height);
             context.fillStyle = "rgba(216, 197, 164, 0.14)";
             context.fillRect(0, 0, canvas.width, canvas.height);
+            finishDiningOak(context, canvas.width, canvas.height);
             map.image = canvas;
+            map.anisotropy = 4;
             map.needsUpdate = true;
-            material.roughness = Math.max(material.roughness ?? 0.66, 0.72);
+            material.roughness = 0.56;
             material.needsUpdate = true;
             softenedMaps.add(map);
           }
@@ -7056,14 +7163,14 @@ function addRoom03Lamps(scene, materials) {
     material.roughness = 0.92;
     material.side = THREE.DoubleSide;
     material.vertexColors = true;
-    material.map = makeFibrePaperTexture();
+    material.map = makeFibrePaperTexture(false, true);
     material.emissiveMap = material.map;
     return material;
   };
   const floorPaperShadeMaterial = (emissive) => {
     const material = paperShadeMaterial(emissive);
     material.transparent = true;
-    material.opacity = 0.86;
+    material.opacity = 0.92;
     material.depthWrite = false;
     return material;
   };
@@ -7131,6 +7238,11 @@ function addRoom03Lamps(scene, materials) {
   const paperRings = [
     [0.145, 1.10], [0.153, 1.18], [0.16, 1.27], [0.153, 1.36], [0.145, 1.44],
   ].map(([radius, y]) => paint(place(new THREE.TorusGeometry(radius, 0.003, 4, 24), [0, y, 0], [Math.PI / 2, 0, 0]), 0xe4d3b3));
+  // Map each hoop to its actual height so it cannot repeat the drum's entire gradient.
+  for (const ring of paperRings) {
+    const { uv, position } = ring.attributes;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, (position.getY(i) - 1.04) / .46);
+  }
   const lanternProfile = [
     [0.137, -0.23], [0.15, -0.20], [0.158, -0.13], [0.16, -0.05],
     [0.16, 0.05], [0.158, 0.13], [0.15, 0.20], [0.137, 0.23],
@@ -7210,7 +7322,7 @@ function buildRoom03WindowCurtains(scene, materials) {
           2.305 - v * 2.297 + hem * v,
           side * 1.84 + (u - 0.5) * 0.38 + Math.sin(u * Math.PI * 8) * 0.012,
         );
-        uvs.push(u * 2.5, v * 3.2);
+        uvs.push(side < 0 ? 1 - u : u, v);
       }
     }
     const stride = columns + 1;
@@ -7224,9 +7336,24 @@ function buildRoom03WindowCurtains(scene, materials) {
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const curtainWeave = makeLinenTexture();
-  curtainWeave.repeat.set(2, 3);
-  curtainWeave.needsUpdate = true;
+  // Bake pleat occlusion and stitched hems without moving the measured cloth.
+  const curtainWeave = makeLinenTexture(768);
+  const cloth = curtainWeave.image.getContext("2d");
+  for (let y = 0; y < 768; y += 4) {
+    const v = y / 768;
+    const folds = cloth.createLinearGradient(0, 0, 128, 0);
+    for (let i = 0; i <= 8; i++) {
+      const drift = i === 0 || i === 8 ? 0 : .028 * Math.sin(i * 4.1 + v * 2.7);
+      const depth = i % 2 ? .43 + .1 * Math.cos(i + v * 3) : .015;
+      folds.addColorStop(i / 8 + drift, "rgba(72,47,29," + depth + ")");
+    }
+    cloth.fillStyle = folds;
+    cloth.fillRect(0, y, 128, 4);
+  }
+  cloth.fillStyle = "rgba(98,67,35,.25)";
+  for (const y of [9, 12, 745, 748]) cloth.fillRect(0, y, 128, 1);
+  for (const x of [1, 126]) cloth.fillRect(x, 0, 1, 768);
+  curtainWeave.wrapS = curtainWeave.wrapT = THREE.ClampToEdgeWrapping;
   const material = new THREE.MeshStandardMaterial({
     name: "room03-curtain-linen",
     color: 0xcdbfa8,
@@ -8375,7 +8502,7 @@ export async function start({ stage, onReady = () => {} }) {
   let wallArtLoaded = false;
   let wallArtSettled = 0;
   let firstFrameRendered = false;
-  buildArchitecture(buckets, materials, scene, () => { yardLoaded = true; render(); });
+  const pendantReflection = buildArchitecture(buckets, materials, scene, () => { yardLoaded = true; render(); });
   {
     // The entry hall: the front wall (two piers and a lintel), the floor and ceiling slabs keep the room's mist blue; the three walls inside the hall
     // are dusty pink (Paul 2026-10-31: blue everywhere made the small room read flat). One mesh, two materials.
@@ -8434,6 +8561,7 @@ export async function start({ stage, onReady = () => {} }) {
   const dishDryer = buildDishDryer(scene, materials);
   let credenza = null;
   const loungeChair = buildLoungeChair(scene, materials);
+  const setLoungeNightFill = makeLoungeNightFill(loungeChair);
   const loungeOttoman = buildLoungeOttoman(scene, materials, loungeChair);
   const entryNook = buildEntryNook(scene, materials);
   const nookDecor = buildRoom03NookDecor(scene);
@@ -9187,6 +9315,7 @@ export async function start({ stage, onReady = () => {} }) {
     sun.intensity = look.sun; sun.color.setHex(look.sunColor); sun.position.set(...look.sunPosition);
     hemi.intensity = look.hemi; hemi.color.setHex(look.hemiSky); hemi.groundColor.setHex(look.hemiGround);
     ambient.intensity = look.ambient; ambient.color.setHex(look.ambientColor);
+    pendantReflection.value = Math.min(.92, look.pendant * .22);
     pendantLight.intensity = look.pendant; underLight.intensity = look.under; sideLight.intensity = look.side;
     if (floorLampLight) { floorLampLight.intensity = look.floorLamp; floorLampLight.visible = look.floorLamp > 0; }
     if (tableLampLight) { tableLampLight.intensity = look.tableLamp; tableLampLight.visible = look.tableLamp > 0; }
@@ -9243,6 +9372,7 @@ export async function start({ stage, onReady = () => {} }) {
     pendantCeilingBounce.visible = look.pendantCeilingBounceVisible;
     materials.reveal.opacity = look.reveal;
     materials.loungePillow.color.setHex(look.loungePillow);
+    setLoungeNightFill(name === "night");
     if (pictureLightMaterial) pictureLightMaterial.emissiveIntensity = Math.max(PICTURE_LIGHT_FLOOR, look.pictureLightEmissive);
     // Keep the paper drum visibly lit without clipping its white surface in the 180-degree movie view.
     if (floorShadeMaterial) floorShadeMaterial.emissiveIntensity = look.floorLamp > 0
