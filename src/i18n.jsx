@@ -782,7 +782,7 @@ const dict = {
       eyebrow: "創意遊戲 · Gaming World",
       headline: "認真玩，也順便學點東西。",
       headlineMark: "順便學點東西",
-      intro: "打字練英文、抓時機的跑酷、點擊放置、桌面小寵物，還有一個寫歌詞的工作台。和商業作品分開，每一個都能直接開始玩。",
+      intro: "打字練英文、抓時機的跑酷、點擊放置，還有一個寫歌詞的工作台。和商業作品分開，每一個都能直接開始玩。",
       latestMark: "最新",
       featuredMark: "精選",
       items: [
@@ -812,16 +812,6 @@ const dict = {
         cta: "玩浪費時間",
         boundary: "可遊玩的小遊戲，不代表任何驗證過的成效。",
         href: "https://apchen1978.github.io/wastetime/",
-      },
-      {
-        title: "MG 桌面寵物 · MG Desktop Pet",
-        image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG，一隻雙手托著臉頰的橘色小貓桌寵，胸前掛著 MG 名牌。" },
-        tag: "示意玩具 · 網頁迷你版",
-        spark: "一隻橘色的小寵物，會用 16 種姿勢陪你。",
-        note: "從桌面應用改成的網頁迷你版，手機和電腦都能互動。",
-        cta: "和 MG 玩一下",
-        boundary: "網頁迷你版，功能比桌面版精簡；不代表任何成效。",
-        href: "https://apchen1978.github.io/mg-desktop-pet-demo/",
       },
       {
         title: "歌詞生成器 · Lyrics Generator",
@@ -856,6 +846,17 @@ const dict = {
         },
       ],
       items: [
+        {
+          title: "MG 桌面寵物 · MG Desktop Pet",
+          image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG，一隻雙手托著臉頰的橘色小貓桌寵，胸前掛著 MG 名牌。" },
+          tag: "示意玩具 · 網頁迷你版",
+          spark: "一隻橘色的小寵物，會用 16 種姿勢陪你。",
+          note: "從桌面應用改成的網頁迷你版，手機和電腦都能互動。",
+          cta: "和 MG 玩一下",
+          boundary: "網頁迷你版，功能比桌面版精簡；不代表任何成效。",
+          branch: "light-tech",
+          href: "https://apchen1978.github.io/mg-desktop-pet-demo/",
+        },
         {
           title: "90 秒看懂 · 這張海外訂單，現在該不該報價？",
           tag: "示範情境 · 範例資料 · 雙語原型",
@@ -1940,7 +1941,7 @@ const dict = {
       eyebrow: "Creative games · Gaming World",
       headline: "Play seriously, and pick something up on the way.",
       headlineMark: "pick something up",
-      intro: "Typing practice for English, a timing-based parkour game, an idle clicker, a desktop pet, and a lyrics workbench. Separate from the business works; every one of them is ready to play.",
+      intro: "Typing practice for English, a timing-based parkour game, an idle clicker, and a lyrics workbench. Separate from the business works; every one of them is ready to play.",
       latestMark: "Latest",
       featuredMark: "Featured",
       items: [
@@ -1970,16 +1971,6 @@ const dict = {
         cta: "Play Waste Time",
         boundary: "A playable game, not a validated outcome claim.",
         href: "https://apchen1978.github.io/wastetime/",
-      },
-      {
-        title: "MG Desktop Pet",
-        image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG, an orange kitten desktop pet resting its cheeks on its paws, with an MG name tag." },
-        tag: "Light toy · web mini demo",
-        spark: "A small orange companion with 16 poses.",
-        note: "A browser mini version of the desktop app, playable on phone and computer.",
-        cta: "Play with MG",
-        boundary: "A lighter web version of the desktop app, not an outcome claim.",
-        href: "https://apchen1978.github.io/mg-desktop-pet-demo/",
       },
       {
         title: "Lyrics Generator",
@@ -2014,6 +2005,17 @@ const dict = {
         },
       ],
       items: [
+        {
+          title: "MG Desktop Pet",
+          image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG, an orange kitten desktop pet resting its cheeks on its paws, with an MG name tag." },
+          tag: "Light toy · web mini demo",
+          spark: "A small orange companion with 16 poses.",
+          note: "A browser mini version of the desktop app, playable on phone and computer.",
+          cta: "Play with MG",
+          boundary: "A lighter web version of the desktop app, not an outcome claim.",
+          branch: "light-tech",
+          href: "https://apchen1978.github.io/mg-desktop-pet-demo/?lang=en",
+        },
         {
           title: "90-Second Read",
           tag: "Illustrative · example data · bilingual prototype",

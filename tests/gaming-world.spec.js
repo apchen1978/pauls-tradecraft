@@ -1,32 +1,38 @@
 import { expect, test } from "@playwright/test";
 
-// order matters: the spotlight card first, then the four others
+// order matters: the spotlight card first, then the remaining games
 const GAMES = [
   { key: "wordforge", needle: "wordforge.html" },
   { key: "jumpverse", needle: "jumpverse.html" },
   { key: "wastetime", needle: "/wastetime/" },
-  { key: "mg", needle: "mg-desktop-pet-demo" },
   { key: "lyrics", needle: "ai-lyrics-generator-demo" },
 ];
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`Gaming World ${lang} ${width}px: one band with the five playable pieces, and a tag to reach it`, async ({ page }) => {
+    test(`Gaming World ${lang} ${width}px: one band with the four playable pieces, and a tag to reach it`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}#gaming-world`, { waitUntil: "networkidle" });
       const band = page.locator("#gaming-world");
       await expect(band).toHaveCount(1);
       await expect(band.locator("h2")).toBeVisible();
 
-      // five links, in this order, each to the right game
+      // four links, in this order, each to the right game
       const links = band.locator("article a[href^='http']");
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(4);
       const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
       GAMES.forEach((game, i) => expect(hrefs[i], game.key).toContain(game.needle));
       await expect(band.locator("article").first()).toContainText("WordForge");
 
       // the games moved out of the Garage, so each one is shown once
       for (const game of GAMES) await expect(page.locator(`#garage a[href*="${game.needle}"]`), game.key).toHaveCount(0);
+
+      const mg = page.locator("#garage-branch-light-tech article").first();
+      const mgLink = mg.locator('a[href*="mg-desktop-pet-demo"]');
+      await expect(mgLink).toHaveCount(1);
+      expect(new URL(await mgLink.getAttribute("href")).searchParams.get("lang") ?? "zh").toBe(lang);
+      await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
+      await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
 
       // it sits right after the Garage
       expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("garage");
