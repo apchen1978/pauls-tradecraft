@@ -28,11 +28,13 @@ for (const lang of ["zh", "en"]) {
       for (const game of GAMES) await expect(page.locator(`#garage a[href*="${game.needle}"]`), game.key).toHaveCount(0);
 
       const mg = page.locator("#garage-branch-light-tech article").first();
-      const mgLink = mg.locator('a[href*="mg-desktop-pet-demo"]');
+      const mgLink = mg.locator('a[href*="mg-mini-demo"]');
       await expect(mgLink).toHaveCount(1);
-      expect(new URL(await mgLink.getAttribute("href")).searchParams.get("lang") ?? "zh").toBe(lang);
+      expect(new URL(await mgLink.getAttribute("href"), "https://paulstradecraft.com").searchParams.get("lang") ?? "zh").toBe(lang);
+      expect(await mgLink.getAttribute("href")).toMatch(/^\/mg-mini-demo\//);
       await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
       await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
+      await expect(band.locator('a[href*="/mg-mini-demo/"]')).toHaveCount(0);
 
       // The MG shortcut follows the complete business group, not between any of its works.
       const quick = page.locator("#mg-quick-play a");
