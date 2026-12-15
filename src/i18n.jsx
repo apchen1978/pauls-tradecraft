@@ -435,7 +435,7 @@ const dict = {
     },
     contact: {
       headline: "我們一起腦力激盪吧",
-      cta: "寫信給 Paul",
+      cta: "E-mail Paul",
       onePager: "下載一頁簡介（PDF）",
     },
     footer: {
@@ -1595,7 +1595,7 @@ const dict = {
     },
     contact: {
       headline: "Let’s brainstorm together",
-      cta: "Email Paul",
+      cta: "E-mail Paul",
       onePager: "Download one-pager (PDF)",
     },
     footer: {
