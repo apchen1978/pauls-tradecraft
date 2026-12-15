@@ -44,6 +44,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "EP02 finishes: swept chair replaces the oak GLB and seat marker, merged EVA shadows, stitched linen and one cup wisp (+3,162 vertices, no net new meshes or opening draws).", vertices: 86268, meshes: 341, desktopCalls: 165, phoneCalls: 162 },
     { date: "2026-12-15", change: "Olive listening corner, desk supplies, shaped case, visible cup wisp and night music display (+400 vertices, +1 mesh, +2 opening draws).", vertices: 86668, meshes: 342, desktopCalls: 167, phoneCalls: 164 },
     { date: "2026-12-15", change: "a second small throw on the bed, muted sage beside the terracotta accent (same sewn pillow, its own weave). +1,116 vertices and +2 meshes (the pillow and its piping); opening draws +2 on desktop and phone because the pair sits in the centre view. Headroom unchanged.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
+    { date: "2026-12-15", change: "the bed duvet is lofted: a soft crown, a turned-back ridge, creases in the open field and quilt shading. The sheet, the pillows and the foot throw are the same meshes moved or displaced, so vertices, meshes and draw calls stay 87,784 / 344 / 169 and 166.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
   ]),
 });
 
