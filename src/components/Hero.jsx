@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import { ArrowUpRight, FilePdf } from "@phosphor-icons/react";
+import WorkAction from "./WorkAction.jsx";
+import { FilePdf } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { featuredWorks } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
@@ -152,17 +153,16 @@ export default function Hero() {
         >
           <a id="hero-works-label" href="#works" className="-mt-3.5 flex min-h-11 w-fit items-center font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ondark/85 underline underline-offset-4 hover:text-cyan">{h.worksLabel}</a>
           <ol aria-labelledby="hero-works-label" className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
-            {featuredWorks.map((work, idx) => {
+            {featuredWorks.map((work) => {
               const copy = work[lang] || work.zh;
-              const href = work.casePage?.href || withDemoLang(work.link, lang);
+              const href = work.casePage?.href ? `${work.casePage.href}?lang=${lang}` : withDemoLang(work.link, lang);
               const external = !work.casePage?.href && work.linkType !== "internal";
-              const indexCode = String(idx + 1).padStart(2, "0");
               return (
                 <li key={work.id} className="w-[74%] max-w-[22rem] shrink-0 snap-start md:w-auto md:max-w-none md:shrink">
                   <a
                     href={href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="glass-card hero-work-card hairline-gradient group relative flex h-full flex-col items-stretch overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(56,189,248,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan"
+                    className="glass-card hero-work-card work-link flex h-full flex-col overflow-hidden rounded-card"
                   >
                     {HERO_ART[work.id] && (
                       <div className="relative overflow-hidden border-b border-white/[0.08] bg-[#0B101B]">
@@ -174,25 +174,13 @@ export default function Hero() {
                           height="356"
                           alt=""
                           decoding="async"
-                          className="aspect-[9/4] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] md:aspect-[16/9]"
+                          className="aspect-[9/4] w-full object-cover object-center"
                         />
-                        {/* Soft vignette merges warm painted covers into obsidian glass */}
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B101B] via-[#0B101B]/15 to-[#07090E]/20"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-[#07090E]/75 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-ondark backdrop-blur-md"
-                        >
-                          {indexCode}
-                        </div>
                       </div>
                     )}
-                    <span className="flex min-w-0 flex-1 flex-col px-3.5 pb-3.5 pt-2.5 md:px-4.5 md:pb-4.5 md:pt-3">
-                      <span className="block text-base font-semibold leading-snug text-gold md:text-[1.0625rem]">{copy.title}</span>
-                    </span>
-                    <ArrowUpRight size={22} weight="bold" aria-hidden="true" className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-[#07090E]/80 p-1 text-cyan backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-cyan/60 group-hover:bg-cyan group-hover:text-obsidian md:right-3 md:top-3" />
+                    <WorkAction cover external={external}>
+                      <span className="text-base font-semibold leading-snug text-gold md:text-[1.0625rem]">{copy.title}</span>
+                    </WorkAction>
                   </a>
                 </li>
               );

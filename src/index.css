@@ -282,9 +282,9 @@ th {
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .hero-zone-action--business {
-    background: linear-gradient(180deg, #56ccf9 0%, #38bdf8 100%);
-    color: #06121e;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 26px -10px rgba(56, 189, 248, 0.55);
+    background: #14283b;
+    border: 1px solid #4384a4;
+    color: #98e3ff;
   }
   .hero-zone-action--immersive.link-pill {
     background: rgba(19, 17, 13, 0.72);
@@ -323,8 +323,8 @@ th {
   }
   @media (hover: hover) {
     .hero-zone-action--business:hover {
-      background: linear-gradient(180deg, #7dd7fb 0%, #52c6f9 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 32px -8px rgba(56, 189, 248, 0.65);
+      background: #203c54;
+      border-color: #79deff;
     }
     .hero-zone-action--immersive.link-pill:hover {
       background: rgba(45, 36, 20, 0.85);
@@ -363,14 +363,6 @@ th {
         linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.52) 26%, black 50%, black 100%),
         linear-gradient(to bottom, transparent 0%, black 7%, black 68%, transparent 100%);
       mask-composite: intersect;
-    }
-  }
-  .hero-work-card {
-    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
-  @media (hover: hover) {
-    .hero-work-card:hover {
-      border-color: rgba(56, 189, 248, 0.4);
     }
   }
   @media (prefers-reduced-motion: reduce) {

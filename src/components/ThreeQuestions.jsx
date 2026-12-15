@@ -25,7 +25,7 @@ const copy = {
     eyebrow: "能做什麼",
     title: "貿易經驗，做成可試的判斷工具。",
     intro: "承諾之前，先把海外生意的判斷走一遍。每一項能力都有一個可以馬上試的示範，用的是示意資料，兩分鐘就能看懂它怎麼幫上忙。",
-    chain: "從產品到第一單，是同一條線：先讓產品拿得出手，找到對的人，看清這筆單能不能接，算清楚賺不賺，讓第一單談得成。",
+    chain: "準備爭取第一張海外訂單，可以先從產品介紹開始，也可以直接查看下面的示範案例。",
     prep: "先讓產品拿得出手：出海前的數位形象快診",
     takeaway: "你會帶走",
     note: "示範用的都是示意資料，不含任何真實客戶；示範僅供試算與整理，要不要做、能不能答應，由你決定。",
@@ -37,7 +37,7 @@ const copy = {
       {
         key: "lead",
         stage: "開發前",
-        question: "還沒談條件之前，該先接觸誰？",
+        heading: "買家優先順序與查證依據",
         pain: "名單很長，每一家都要花時間查，最後不知道先追誰。",
         takeaway: "先開發、先查證、暫緩、排除四層名單，並寫明每一家的理由，還有報價前要先確認的市場項目。也可以帶入你自己的名單，帶走一份名單簡報。",
         cta: "試兩分鐘：看 12 個示例怎麼分層",
@@ -49,7 +49,7 @@ const copy = {
       {
         key: "decision",
         stage: "報價後",
-        question: "這筆訂單，現在能不能接？",
+        heading: "接單前的付款與交付條件",
         pain: "訂單看起來不錯，但付款、交付與責任條件還沒講定。",
         takeaway: "卡住承諾的條件、還要補的文件，以及付款保障（信用狀、信保）和匯率風險。",
         cta: "試兩分鐘：看這筆訂單卡在哪裡",
@@ -60,7 +60,7 @@ const copy = {
       {
         key: "margin",
         stage: "承諾前",
-        question: "毛利真的撐得住嗎？",
+        heading: "讓價空間與利潤底線",
         pain: "帳面毛利不等於實賺：運費、關稅、收款時程都會吃掉它。",
         takeaway: "扣掉運費、資金成本與關稅後還剩多少，以及哪個假設最先把它打穿。",
         cta: "試兩分鐘：看同一筆訂單實際剩多少",
@@ -74,7 +74,7 @@ const copy = {
     eyebrow: "What I do",
     title: "Trade experience, turned into tools you can try.",
     intro: "Walk the judgment calls of an overseas deal before you commit. Each capability has a demo you can try right now, using illustrative data, and takes about two minutes to show how it helps.",
-    chain: "From product to first order is one line: make the product presentable, find the right person, see whether the deal can be taken, work out whether it pays, and give the first order a chance to close.",
+    chain: "For a first export order, start with your product presentation or explore a case below.",
     prep: "Make the product presentable first: the pre-export presence check",
     takeaway: "What you take away",
     note: "Every demo uses illustrative data and no real client. The demos only organize and calculate; whether to pursue and what to commit to stays with you.",
@@ -86,7 +86,7 @@ const copy = {
       {
         key: "lead",
         stage: "Before pursuing",
-        question: "Before any terms are discussed, who should we reach first?",
+        heading: "Buyer priorities and evidence",
         pain: "The list is long, every company takes time to research, and you still do not know who to chase first.",
         takeaway: "A four-tier list (engage first, verify first, hold, exclude) with the reason for each, plus the market checks to clear before quoting. You can also bring your own list and take away a brief.",
         cta: "Try two minutes: see how 12 examples are tiered",
@@ -98,7 +98,7 @@ const copy = {
       {
         key: "decision",
         stage: "After the quote",
-        question: "Can you take this order now?",
+        heading: "Payment and delivery checks",
         pain: "The order looks good, but payment, delivery and liability terms are not settled.",
         takeaway: "The conditions holding back the commitment, the documents still needed, and the payment-security (L/C, credit insurance) and currency risk.",
         cta: "Try two minutes: see where an order is stuck",
@@ -109,7 +109,7 @@ const copy = {
       {
         key: "margin",
         stage: "Before committing",
-        question: "Does the margin really hold?",
+        heading: "Discounts and profit thresholds",
         pain: "Paper margin is not what you keep: freight, duty and payment timing all eat into it.",
         takeaway: "What is left after freight, funding cost and duty, and which assumption breaks it first.",
         cta: "Try two minutes: see what the same order really leaves",
@@ -157,7 +157,7 @@ function QuestionCard({ card, index, c, lang }) {
             <span>{card.stage}</span>
           </span>
         </div>
-        <h3 className="mt-5 text-[1.35rem] font-semibold leading-[1.28] tracking-[-0.02em] text-bone md:mt-6 md:text-[1.45rem]">{card.question}</h3>
+        <h3 className="mt-5 text-[1.35rem] font-semibold leading-[1.28] tracking-[-0.02em] text-bone md:mt-6 md:text-[1.45rem]">{card.heading}</h3>
         <p className="mt-2.5 text-sm leading-relaxed text-ondark/85 md:text-base">{card.pain}</p>
         <button
           type="button"

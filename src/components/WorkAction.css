@@ -1,0 +1,70 @@
+.work-link,
+#one-deal-quick :is(a, button) {
+  transition: background-color .16s, border-color .16s;
+}
+
+.work-link:focus-visible,
+#one-deal :is(summary, button, a):focus-visible {
+  outline: 3px solid #79deff;
+  outline-offset: 4px;
+}
+
+/* Keep the ring inside the horizontally scrolling shelf. */
+.hero-work-card.work-link {
+  background: #142235;
+  border-color: #354860;
+  box-shadow: none;
+}
+.hero-work-card:focus-visible { outline-offset: -3px; }
+
+.work-caption, .work-action, #one-deal-quick :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .7rem 1rem;
+}
+.work-caption { flex: 1; color: #79deff; }
+.work-link svg, #one-deal-quick svg { flex-shrink: 0; }
+.work-action {
+  text-wrap: balance;
+  padding: .75rem .875rem;
+  border-radius: .625rem;
+  background: #20354c;
+  border: 1px solid #45617c;
+  color: #f2f8ff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: background-color .16s, border-color .16s;
+}
+.decision-card .work-action svg { color: #79deff; }
+.sail-story .work-action {
+  background: #ffce82;
+  color: #102337;
+  border-color: transparent;
+  padding-inline: 1.125rem;
+}
+#one-deal-quick :is(a, button) {
+  border-radius: .625rem;
+  border: 1px solid #36485c;
+  color: #d5e3f1;
+  font-size: .9375rem;
+}
+
+@media (max-width: 767px) {
+  .decision-card .work-action { padding-block: .625rem; }
+  #one-deal-quick button { padding: .5rem .75rem; gap: .25rem; text-align: left; }
+}
+@media (hover: hover) {
+  .hero-work-card.work-link:hover,
+  .decision-card.work-link:hover,
+  #one-deal-quick :is(a, button):hover { background: #192c41; border-color: #688aa5; }
+  .decision-card:hover .work-action { background: #294560; border-color: #80bad7; }
+  .sail-story .work-action:hover { background: #ffdfa9; }
+}
+.hero-work-card.work-link:active,
+.decision-card:active .work-action,
+#one-deal-quick :is(a, button):active { background: #102032; border-color: #79deff; }
+.sail-story .work-action:active { background: #ebaf57; }

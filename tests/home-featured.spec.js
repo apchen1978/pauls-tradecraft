@@ -22,8 +22,10 @@ for (const lang of ["zh", "en"]) {
       }
       await expect(page.locator("details[data-collection][open]")).toHaveCount(0);
       expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(10000);
-      await selected.first().locator("summary").click();
-      await expect(selected.first().locator("details p")).toBeVisible();
+      const results = page.locator("#one-deal details");
+      await results.locator("summary").click();
+      await expect(results.locator("#one-deal-note")).toBeVisible();
+      await expect(results.locator("dd:visible")).toHaveCount(4);
       await page.locator('#top a[href="#works"]:visible').click();
       await expect(page.locator("#works")).toBeInViewport();
       await page.locator('#top a[href="#gaming-world"]:visible').click();
