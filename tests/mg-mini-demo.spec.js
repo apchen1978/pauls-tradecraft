@@ -241,18 +241,18 @@ test("the page carries share metadata and sits in the sitemap", async ({ page })
 });
 test("achievements unlock with a toast, are counted, and survive a reload", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／13");
-  expect(await page.locator(".badge").count()).toBe(13);
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 0／14");
+  expect(await page.locator(".badge").count()).toBe(14);
   const box = await page.locator("#pet").boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／13", { timeout: 4000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14", { timeout: 4000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
   await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：摸摸頭");
   // asking about the badge you just earned shows when it was unlocked
   await page.locator('.badge[data-badge="pet"]').click();
   await expect(page.locator("#badgeHint")).toContainText("解鎖於 " + localDateKey());
   await page.reload({ waitUntil: "load" });
-  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／13", { timeout: 10000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14", { timeout: 10000 });
   await expect(page.locator('.badge[aria-label="已解鎖：摸摸頭"]')).toHaveCount(1);
 });
 
@@ -284,7 +284,7 @@ test("a greeting and a mood word give the desk a little personality in both lang
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator("#greet")).toHaveText(/morning|afternoon|Evening|Late night/);
   await expect(page.locator("#moodWord")).toHaveText("Curious");
-  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/13");
+  await expect(page.locator("#badgesTitle")).toHaveText("Little achievements · 0/14");
   await expect(page.locator("#btnLaser")).toContainText("Laser Dot");
 });
 
@@ -434,4 +434,36 @@ test("a seven-day streak earns a crown and a gift toast", async ({ page }) => {
   await expect(page.locator("#greet")).toContainText("連續第 7 天");
   await expect(page.locator("#stage")).toHaveClass(/loyal/);
   await expect(page.locator("#badgeToast")).toContainText("連續 7 天", { timeout: 6000 });
+});
+
+test("the desk has a daily diary note that follows the language and stays the same all day", async ({ page }) => {
+  await open(page);
+  const first = await page.evaluate(() => ({ text: document.getElementById("diaryText").textContent, date: document.getElementById("diaryDate").textContent, label: document.getElementById("diaryNote").getAttribute("aria-label"), title: document.getElementById("diaryTitle").textContent }));
+  expect(first.text.length).toBeGreaterThan(6);
+  expect(first.title).toBe("MG 的小日記");
+  const [, mm, dd] = localDateKey().split("-");
+  expect(first.date).toBe(`${Number(mm)}/${Number(dd)}`);
+  expect(first.label).toContain("MG 的小日記");
+  expect(first.label).toContain(first.text);
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await expect(page.locator("#diaryText")).toHaveText(first.text);
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  const en = await page.evaluate(() => ({ text: document.getElementById("diaryText").textContent, title: document.getElementById("diaryTitle").textContent, label: document.getElementById("diaryNote").getAttribute("aria-label") }));
+  expect(en.title).toBe("MG's little diary");
+  expect(en.text).not.toBe(first.text);
+  expect(en.text).toMatch(/^[\x20-\x7E]+$/);
+  expect(en.label).toContain("MG's little diary");
+});
+
+test("tapping the diary note makes MG answer and unlocks the diary badge", async ({ page }) => {
+  await open(page);
+  const REPLIES = ["今天也要慢慢來～", "我寫好了，你看！", "嘿嘿，這是我的小祕密 ♥"];
+  await page.locator("#diaryNote").click();
+  await expect.poll(async () => REPLIES.includes(await labelText(page)), { timeout: 4000 }).toBe(true);
+  await expect(page.locator('.badge[aria-label="已解鎖：讀小日記"]')).toHaveCount(1, { timeout: 4000 });
+  await expect(page.locator("#badgesTitle")).toHaveText("小小成就 · 1／14");
+  await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：讀小日記");
+  await expect.poll(async () => await frame(page), { timeout: 8000, intervals: [200] }).toMatch(IDLE);
 });

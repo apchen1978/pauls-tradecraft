@@ -85,8 +85,8 @@
       badgeOn: "已解鎖",
       badgeOff: "還沒解鎖",
       badgeToast: function (name) { return "🎉 新徽章：" + name; },
-      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分", photo: "合照" },
-      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%", photo: "跟 MG 拍一張合照" },
+      badges: { walk: "帶牠散步", pet: "摸摸頭", combo: "三連摸", throw: "拋高高", fish: "小魚乾", yarn: "毛線球", wand: "逗貓棒", box: "躲紙箱", stars: "找齊三顆星", music: "桌邊小曲", laser: "抓到雷射筆", mood: "幸福滿分", photo: "合照", diary: "讀小日記" },
+      badgeHints: { walk: "拖著 MG 走一段，或把牠丟出去", pet: "點一下 MG 摸摸頭", combo: "連續摸牠三次", throw: "快速拖曳後放開", fish: "丟一條小魚乾給牠", yarn: "丟一顆毛線球", wand: "用逗貓棒逗牠", box: "讓牠躲進紙箱", stars: "陪牠找齊三顆星", music: "播放一次桌邊音樂", laser: "抓到移動的紅點", mood: "把開心指數填到 100%", photo: "跟 MG 拍一張合照", diary: "點一下桌上的日記便條" },
       dailyPrefix: "今日小任務：",
       dailyDonePrefix: "今日已完成：",
       dailyReward: "完成 +8 心情",
@@ -102,6 +102,42 @@
       photoClose: "關閉",
       photoAlt: "MG 的合照卡片",
       photoHint: "照片做好了！可以按「儲存照片」📷",
+      diaryTitle: "MG 的小日記",
+      sayDiary: ["今天也要慢慢來～", "我寫好了，你看！", "嘿嘿，這是我的小祕密 ♥"],
+      diary: [
+        "今天陽光落在桌角，剛剛好。",
+        "偷偷把毛線球藏在抽屜裡了。",
+        "咖啡好香，但我只想聞不想喝。",
+        "窗外的雲走得很慢，我也跟著慢。",
+        "昨晚夢到一整座紙箱城堡。",
+        "今天適合什麼都不做，只曬太陽。",
+        "你來的時候，尾巴會自己搖起來。",
+        "風從窗縫鑽進來，涼涼的。",
+        "我把小魚乾數了三遍，還是三條。",
+        "檯燈亮起來的時候，影子會陪我。",
+        "今天想被摸頭三次，不多不少。",
+        "桌上的植物又長高了一點點。",
+        "下雨了，雨聲像有人在遠處打字。",
+        "你專心的時候，我也乖乖坐著。",
+        "今天的雲像一隻肥肥的貓。",
+        "偷偷練習了新的伸展動作。",
+        "如果有客人來，我會先躲進紙箱。",
+        "今天的目標：把心情養到 100%。",
+        "書本疊高高，我在旁邊當守衛。",
+        "傍晚的光把整張桌子染成蜂蜜色。",
+        "今天沒什麼大事，這樣最好。",
+        "椅子轉了一圈，我也跟著轉。",
+        "記得喝水，我負責提醒你。",
+        "想窩在你的滑鼠旁邊一整天。",
+        "夜晚的書桌是我的小舞台。",
+        "今天的風把窗簾吹成波浪。",
+        "尾巴今天特別蓬鬆。",
+        "剛睡醒，鬍鬚還翹翹的。",
+        "小魚乾今天要省著吃。",
+        "你打字的節奏，很適合當搖籃曲。",
+        "今天的月亮圓得像一顆湯圓。",
+        "偷偷許了一個願，希望你今天順利。"
+      ],
       saySleep: "打瞌睡中… 點一下叫醒牠 Zzz",
       sayWake: "揉眼睛醒來了！早安～",
       sayCome: "噠噠噠跑過來了！",
@@ -162,8 +198,8 @@
       badgeOn: "Unlocked",
       badgeOff: "Locked",
       badgeToast: function (name) { return "🎉 New badge: " + name; },
-      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss", photo: "Photo with MG" },
-      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%", photo: "Take a photo card with MG" },
+      badges: { walk: "Desk walk", pet: "Head pat", combo: "Triple pat", throw: "Big throw", fish: "Fish treat", yarn: "Yarn ball", wand: "Feather wand", box: "Cardboard box", stars: "Three stars", music: "Desk waltz", laser: "Laser catch", mood: "Pure bliss", photo: "Photo with MG", diary: "Diary" },
+      badgeHints: { walk: "Drag MG for a stroll, or give it a throw", pet: "Tap MG for a head pat", combo: "Pat three times in a row", throw: "Flick a fast drag and let go", fish: "Toss a fish treat", yarn: "Toss the yarn ball", wand: "Wave the feather wand", box: "Open the cardboard box for MG", stars: "Find all three stars with MG", music: "Play the desk waltz once", laser: "Catch the moving red dot", mood: "Fill happiness to 100%", photo: "Take a photo card with MG", diary: "Tap the note on the desk" },
       dailyPrefix: "Today's little quest: ",
       dailyDonePrefix: "Done today: ",
       dailyReward: "Done +8 mood",
@@ -179,6 +215,42 @@
       photoClose: "Close",
       photoAlt: "A photo card with MG",
       photoHint: "Photo ready — press Save photo 📷",
+      diaryTitle: "MG's little diary",
+      sayDiary: ["Take it slow today~", "I wrote it — take a look!", "Hehe, it's my little secret ♥"],
+      diary: [
+        "The sun landed on the corner of the desk just right today.",
+        "I hid a yarn ball in the drawer. Don't tell anyone.",
+        "Coffee smells lovely. I only want to sniff it.",
+        "The clouds outside are slow, so I am slow too.",
+        "Last night I dreamed of a whole castle made of boxes.",
+        "Today is perfect for doing nothing but sitting in the sun.",
+        "When you arrive, my tail starts wagging by itself.",
+        "A cool breeze slipped in through the window.",
+        "I counted my fish treats three times. Still three.",
+        "When the lamp comes on, my shadow keeps me company.",
+        "Today I would like exactly three head pats. No more, no less.",
+        "The little plant grew a tiny bit taller again.",
+        "It is raining. The rain sounds like someone typing far away.",
+        "When you concentrate, I sit very still beside you.",
+        "That cloud looks like a very round cat.",
+        "I have been practising a new stretch in secret.",
+        "If a guest comes, I am hiding in the box first.",
+        "Today's goal: raise my happiness to 100%.",
+        "The books are stacked high. I guard them.",
+        "The evening light turned the whole desk to honey.",
+        "Nothing big happened today. That is the best kind.",
+        "The chair spun once, so I spun too.",
+        "Remember to drink water. That is my job: reminding you.",
+        "I would like to curl up next to your mouse all day.",
+        "The night desk is my little stage.",
+        "The wind made wavy curtains today.",
+        "My tail is extra fluffy today.",
+        "Just woke up. My whiskers are still sticking out.",
+        "I am saving my fish treats for later today.",
+        "The rhythm of your typing makes a good lullaby.",
+        "The moon looks like a round dumpling tonight.",
+        "I made a quiet wish for your day to go well."
+      ],
       saySleep: "Napping… tap MG to wake Zzz",
       sayWake: "Yawn… good morning!",
       sayCome: "Trotting right over!",
@@ -418,8 +490,8 @@
   }
 
   // --- Little achievements: twelve small things to find, remembered between visits ---------------------------
-  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood", "photo"];
-  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛", photo: "📷" };
+  var BADGE_IDS = ["walk", "pet", "combo", "throw", "fish", "yarn", "wand", "box", "stars", "music", "laser", "mood", "photo", "diary"];
+  var BADGE_ICONS = { walk: "🐾", pet: "🫶", combo: "💞", throw: "💨", fish: "🐟", yarn: "🧶", wand: "🪶", box: "📦", stars: "✦", music: "♫", laser: "🔴", mood: "💛", photo: "📷", diary: "📖" };
 
   function badgeToast(text) {
     var el = document.getElementById("badgeToast");
@@ -490,6 +562,26 @@
     if (value >= 56) return 2;
     if (value >= 31) return 1;
     return 0;
+  }
+
+  // --- A little diary note on the desk: one line per day, the same for everyone that date ----------------------
+  function diaryIndex() {
+    var h = 0;
+    for (var i = 0; i < todayKey.length; i++) h = (h * 17 + todayKey.charCodeAt(i) * 7) >>> 0;
+    return h % I18N.zh.diary.length;
+  }
+
+  function updateDiary() {
+    var note = document.getElementById("diaryNote");
+    if (!note) return;
+    var t = I18N[lang];
+    var line = t.diary[diaryIndex() % t.diary.length];
+    var parts = todayKey.split("-");
+    var dateText = parts[1].replace(/^0/, "") + "/" + parts[2].replace(/^0/, "");
+    document.getElementById("diaryDate").textContent = dateText;
+    document.getElementById("diaryText").textContent = line;
+    document.getElementById("diaryTitle").textContent = t.diaryTitle;
+    note.setAttribute("aria-label", t.diaryTitle + (lang === "zh" ? "：" : ": ") + line);
   }
 
   function greetingText() {
@@ -1176,9 +1268,24 @@
     document.getElementById("pet").focus();
   }
 
+  // Tapping the diary note: a wiggle, a wave from MG, and the diary badge.
+  var diaryNoteEl = document.getElementById("diaryNote");
+  if (diaryNoteEl) {
+    diaryNoteEl.addEventListener("click", function () {
+      scheduleNap();
+      playTone("pet");
+      unlockBadge("diary");
+      play("wave", null, {});
+      setLabel(pick(I18N[lang].sayDiary), 1700);
+      diaryNoteEl.classList.remove("wiggle");
+      void diaryNoteEl.offsetWidth;
+      diaryNoteEl.classList.add("wiggle");
+    });
+  }
+
   // --- Stage Click -> Call MG Over ---
   stage.addEventListener("pointerdown", function (e) {
-    if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar")) return;
+    if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar") || e.target.closest("#diaryNote")) return;
     // Cute egg: tapping the window swaps day and night.
     if (e.target.closest(".stage-window")) {
       var nextTheme = document.documentElement.dataset.theme === "lamp" ? "sunlit" : "lamp";
@@ -1526,6 +1633,7 @@
     updateExtras();
     updateBadges();
     updateDaily();
+    updateDiary();
     if (hintBadgeId) showBadgeHint(hintBadgeId);
     reflectMood();
     document.querySelector(".stage-window").title = t.windowHint;
