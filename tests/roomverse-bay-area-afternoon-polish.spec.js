@@ -70,16 +70,19 @@ async function stepBayRecord(page, url, barCount) {
         await new Promise((r) => nativeSetTimeout(r, 30));
       }
 
-      // First bass note in each bar has zero jitter, giving the exact bar start t0.
+      // The EP03 take anchors its first piano note 5 ms after the downbeat.
+      const classic = new URLSearchParams(location.search).get("take") === "classic";
       const extractBar = (notesDelta, pNotes, oscs, hasDrums) => {
         // In bars >= 2, kick (2 oscs) + rim (3 oscs) precede bass(at(0)) -> index 5 is exact bass(at(0)).
         // In bars 0-1, bass(at(0)) is index 0.
-        const t0 = oscs[hasDrums ? 5 : 0];
+        const t0 = classic ? oscs[hasDrums ? 5 : 0] : pNotes[0].time - 0.005;
         const first = pNotes[0];
         const mel0 = pNotes[9] || null;
         return {
           t0,
           notes: notesDelta,
+          rollMs: pNotes.slice(1, 5).map((p, j) => Math.round((p.time - pNotes[j].time) * 1000)),
+          voices: pNotes.length,
           firstOffset: Number((first.time - t0).toFixed(4)),
           firstGain: Number(first.gain.toFixed(4)),
           mel0Offset: mel0 ? Number((mel0.time - t0).toFixed(4)) : null,
@@ -110,7 +113,7 @@ async function stepBayRecord(page, url, barCount) {
   }, { count: barCount });
 }
 
-test("Bay Area Afternoon keeps bars 0-11, 13-15, and ?take=classic identical to origin/main (fb3fae5a) while adding bar 12 breath, bars 16-23 variation, and closing ritardando", async ({ page }) => {
+test("West Coast Sun uses the EP03 voicings and timing while keeping the classic score intact", async ({ page }) => {
   const def1 = await stepBayRecord(page, "/music-lounge/?lang=zh", 25);
   const def2 = await stepBayRecord(page, "/music-lounge/?lang=zh", 25);
   const cls = await stepBayRecord(page, "/music-lounge/?lang=zh&take=classic", 25);
@@ -129,42 +132,21 @@ test("Bay Area Afternoon keeps bars 0-11, 13-15, and ?take=classic identical to 
     expect(cls[b].mel0Gain, `classic bar ${b} first melody gain`).toBe(mel0Gain);
   }
 
-  // Default bars 0-11 match frozen origin/main (fb3fae5a) identically.
-  for (let b = 0; b < 12; b += 1) {
-    const [notes, firstOffset, firstGain, mel0Offset, mel0Gain] = MAIN_BAY_BARS[b];
-    expect(def1[b].notes, `default bar ${b} notes`).toBe(notes);
-    expect(def1[b].firstOffset, `default bar ${b} first comp offset`).toBe(firstOffset);
-    expect(def1[b].firstGain, `default bar ${b} first comp gain`).toBe(firstGain);
-    expect(def1[b].mel0Offset, `default bar ${b} first melody offset`).toBe(mel0Offset);
-    expect(def1[b].mel0Gain, `default bar ${b} first melody gain`).toBe(mel0Gain);
+  // Timing and chord attacks from the approved 24-bar arrangement, including
+  // both breaths, the final ritardando and the wrap back to the opening.
+  const lengths = [
+    1.018, 1.01, 1, 0.998, 0.995, 0.997, 1.003, 1.017, 0.994, 0.99, 0.994, 1.02,
+    1.013, 1, 0.996, 1.014, 0.993, 0.99, 0.996, 1.025, 1.018, 1.011, 1.042, 1.115,
+  ];
+  const voices = [11, 10, 15, 16, 15, 19, 15, 16, 15, 19, 15, 11, 13, 15, 15, 17, 13, 17, 14, 14, 12, 11, 15, 23];
+  const baseBarSec = 4 * 60 / 92;
+  for (let b = 0; b < 24; b++) {
+    const roll = b === 0 ? [48, 44, 35, 26] : b === 1 ? [37, 34, 27, 21] : b % 2 ? [26, 38, 27, 23] : [23, 29, 24, 20];
+    expect(def1[b].rollMs, 'chord spacing at bar ' + b).toEqual(roll);
+    expect(def1[b].voices, 'piano attacks at bar ' + b).toBe(voices[b]);
+    expect(def1[b + 1].t0 - def1[b].t0, 'bar length ' + b).toBeCloseTo(baseBarSec * lengths[b], 3);
   }
-
-  // Default bar 12 silences the first two hook notes (steps 0 and 2) + their two bells (-4 notes) for breathing space.
-  expect(def1[12].notes, "default bar 12 has bar-12 breath (-4 notes)").toBe(MAIN_BAY_BARS[12][0] - 4);
-  expect(def1[12].firstOffset, "default bar 12 comp offset unchanged").toBe(MAIN_BAY_BARS[12][1]);
-  expect(def1[12].firstGain, "default bar 12 comp gain unchanged").toBe(MAIN_BAY_BARS[12][2]);
-
-  // Default bars 13-15 stay 100% aligned with origin/main (proving rnd() sequence was preserved across bar 12).
-  for (let b = 13; b <= 15; b += 1) {
-    const [notes, firstOffset, firstGain, mel0Offset, mel0Gain] = MAIN_BAY_BARS[b];
-    expect(def1[b].notes, `default bar ${b} notes`).toBe(notes);
-    expect(def1[b].firstOffset, `default bar ${b} first comp offset`).toBe(firstOffset);
-    expect(def1[b].firstGain, `default bar ${b} first comp gain`).toBe(firstGain);
-    expect(def1[b].mel0Offset, `default bar ${b} first melody offset`).toBe(mel0Offset);
-    expect(def1[b].mel0Gain, `default bar ${b} first melody gain`).toBe(mel0Gain);
-  }
-
-  // Default bars 16-19 (variation) differ from bars 8-11; bars 20-21 (breath) reduce melody density.
-  expect(def1.slice(16, 20).map((r) => r.notes), "bars 16-19 variation note counts differ from bars 8-11").not.toEqual(
-    def1.slice(8, 12).map((r) => r.notes),
-  );
-  expect(def1[20].notes, "bar 20 breath reduces note count").toBeLessThan(MAIN_BAY_BARS[20][0]);
-  expect(def1[21].notes, "bar 21 breath reduces note count").toBeLessThan(MAIN_BAY_BARS[21][0]);
-
-  // Closing ritardando on bars 22 (1.04x) and 23 (1.10x), and seamless bar 23 -> 24 (bar 0) wrap.
-  const baseBarSec = (16 * 60) / 92 / 4;
-  expect(def1[22].t0 - def1[21].t0, "bar 21 duration is 1.00x").toBeCloseTo(baseBarSec, 3);
-  expect(def1[23].t0 - def1[22].t0, "bar 22 duration is 1.04x ritardando").toBeCloseTo(baseBarSec * 1.04, 3);
-  expect(def1[24].t0 - def1[23].t0, "bar 23 duration is 1.10x ritardando into bar 0").toBeCloseTo(baseBarSec * 1.1, 3);
+  expect(def1[24].rollMs).toEqual(def1[0].rollMs);
+  expect(def1[24].voices).toBe(def1[0].voices);
   expect(cls[24].t0 - cls[23].t0, "classic bar 23 duration remains 1.00x").toBeCloseTo(baseBarSec, 3);
 });
