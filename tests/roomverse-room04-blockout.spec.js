@@ -988,11 +988,19 @@ test("Room 04 the records play on: one tap plays the four one after another with
   expect(errors).toEqual([]);
 });
 
-test("the right-wall sconces light the Lounge after dark and are off by day", async ({ page }) => {
+test("the right-wall sconces light the Lounge after dark, a little in the afternoon, and are off in the morning", async ({ page }) => {
   const errors = await open(page, 1440);
   const level = () => page.evaluate(() => window.__room04.sconceLight());
   await page.evaluate(() => window.__room04.setMood("closing"));
   await expect.poll(level, { timeout: 10000 }).toBeGreaterThan(0.8);
+  await page.waitForTimeout(1000); // the mood change eases over 0.6 s: read the settled level
+  const closing = await level();
+  // Paul 2026-12-15 (Lounge light): the same light stays on at a lower level in the afternoon, so the seats are rimmed with warm light by day too; it must stay clearly weaker than after dark.
+  await page.evaluate(() => window.__room04.setMood("noon"));
+  await page.waitForTimeout(1000);
+  const noon = await level();
+  expect(noon, "a warm light stays on in the afternoon").toBeGreaterThan(0.5);
+  expect(noon, "and it is weaker than after dark").toBeLessThan(closing);
   await page.evaluate(() => window.__room04.setMood("morning"));
   await expect.poll(level, { timeout: 10000 }).toBe(0);
   expect(errors).toEqual([]);
