@@ -1,269 +1,902 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant" data-theme="sunlit">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <meta name="description" content="MG Desktop Pet browser mini demo: a lightweight interactive companion with 14 states, a tap reaction, drag-to-run and touch-compatible controls." />
-  <link rel="canonical" href="https://paulstradecraft.com/mg-mini-demo/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Paul's Tradecraft" />
-  <meta property="og:title" content="MG — Desktop Pet Mini Demo · Paul's Tradecraft" />
-  <meta property="og:description" content="A lightweight browser mini demo of MG Desktop Pet with 14 states, a tap reaction, drag-to-run and touch-compatible controls." />
-  <meta property="og:url" content="https://paulstradecraft.com/mg-mini-demo/" />
-  <meta property="og:image" content="https://paulstradecraft.com/og-image.png" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:locale:alternate" content="zh_TW" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="MG — Desktop Pet Mini Demo · Paul's Tradecraft" />
-  <meta name="twitter:description" content="A lightweight browser mini demo of MG Desktop Pet with 14 states, a tap reaction, drag-to-run and touch-compatible controls." />
-  <meta name="twitter:image" content="https://paulstradecraft.com/og-image.png" />
-  <title>MG — Mini Demo v3 (14 states)</title>
+  <title>MG · Cozy Desk Pet Studio</title>
   <style>
     :root {
-      --ink: #1c1c1e;
-      --muted: #6e6e73;
-      --line: #e3e3e6;
-      --bg: #f6f4ef;
-      --stage: #eef0f3;
-      --accent: #e0563a;
-      --accent-dark: #c2442c;
-      --radius: 16px;
+      --bg-a: #fbf5eb;
+      --bg-b: #efe0c8;
+      --surface: rgba(255, 252, 245, 0.88);
+      --surface-solid: #fffcf6;
+      --ink: #241c17;
+      --muted: #6c5d50;
+      --line: rgba(65, 45, 28, 0.13);
+      --accent: #c44b2b;
+      --accent-dark: #9f381d;
+      --gold: #c98f32;
+      --wall-top: #fffaf0;
+      --wall-bot: #f5e5cc;
+      --desk-top: #e8c79b;
+      --desk-bot: #d5ab77;
+      --desk-edge: #be915c;
+      --sun-glow: rgba(255, 214, 130, 0.42);
+      --shadow-pet: rgba(94, 58, 28, 0.24);
+      --pill-bg: rgba(255, 251, 244, 0.92);
+      --radius: 20px;
     }
+
+    html[data-theme="matcha"] {
+      --bg-a: #eff5ee;
+      --bg-b: #d8e5d7;
+      --surface: rgba(250, 253, 249, 0.88);
+      --surface-solid: #fafdf9;
+      --ink: #1a2921;
+      --muted: #566b5e;
+      --line: rgba(26, 48, 36, 0.13);
+      --accent: #2c7a5b;
+      --accent-dark: #1d5c43;
+      --gold: #a68236;
+      --wall-top: #f7fbf5;
+      --wall-bot: #dfece0;
+      --desk-top: #e2d5bc;
+      --desk-bot: #cbb99a;
+      --desk-edge: #b49f7f;
+      --sun-glow: rgba(225, 245, 200, 0.48);
+      --shadow-pet: rgba(28, 56, 40, 0.22);
+      --pill-bg: rgba(250, 253, 249, 0.92);
+    }
+
+    html[data-theme="lamp"] {
+      --bg-a: #121723;
+      --bg-b: #0c101a;
+      --surface: rgba(24, 30, 46, 0.86);
+      --surface-solid: #1b2234;
+      --ink: #f3ede2;
+      --muted: #a9b2c6;
+      --line: rgba(255, 232, 194, 0.14);
+      --accent: #a94d24;
+      --accent-dark: #9f4412;
+      --gold: #efc46d;
+      --wall-top: #1a2234;
+      --wall-bot: #252f47;
+      --desk-top: #3e2f2b;
+      --desk-bot: #2b201e;
+      --desk-edge: #57423c;
+      --sun-glow: rgba(255, 204, 112, 0.25);
+      --shadow-pet: rgba(5, 6, 12, 0.56);
+      --pill-bg: rgba(27, 34, 52, 0.9);
+    }
+
+    html[data-theme="peach"] {
+      --bg-a: #fdf2ee;
+      --bg-b: #f4d8cf;
+      --surface: rgba(255, 250, 248, 0.9);
+      --surface-solid: #fffaf8;
+      --ink: #2c1c1a;
+      --muted: #7a5c58;
+      --line: rgba(88, 44, 38, 0.12);
+      --accent: #c44636;
+      --accent-dark: #9e3225;
+      --gold: #cf8a40;
+      --wall-top: #fff8f5;
+      --wall-bot: #fadcd4;
+      --desk-top: #efc1b0;
+      --desk-bot: #dfa28f;
+      --desk-edge: #c98672;
+      --sun-glow: rgba(255, 198, 172, 0.45);
+      --shadow-pet: rgba(110, 48, 38, 0.22);
+      --pill-bg: rgba(255, 250, 248, 0.92);
+    }
+
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
+      background: linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
       color: var(--ink);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      transition: background 0.25s ease;
     }
+
+    /* Portfolio utility bar */
+    .topbar {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 13px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .back-link {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+    .back-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+    .topbar-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .chip-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn.is-on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+    }
+
     header {
-      padding: 18px 20px 6px;
-      text-align: center;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 18px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px 18px;
     }
-    header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-    header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.5vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+      color: var(--gold);
+    }
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .theme-pill {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .theme-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .theme-pill.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    /* Cozy Desk Stage */
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 6px auto 0;
+      padding: 0 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
     .stage {
       position: relative;
       flex: 1;
-      width: calc(100% - 32px);
-      max-width: 1180px;
-      margin: 14px auto;
+      min-height: 360px;
+      max-height: 520px;
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: linear-gradient(180deg, #f2f4f7 0%, var(--stage) 72%, #e9ecf1 100%);
+      background:
+        radial-gradient(circle at 80% 14%, var(--sun-glow) 0%, transparent 56%),
+        linear-gradient(180deg,
+          var(--wall-top) 0%,
+          var(--wall-bot) 63%,
+          var(--desk-edge) 63.1%,
+          var(--desk-top) 64.5%,
+          var(--desk-bot) 100%);
+      box-shadow:
+        0 24px 48px -28px rgba(35, 22, 12, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
       overflow: hidden;
-      touch-action: none; /* pointer events handle drag */
-      min-height: 340px;
-      max-height: 560px;
+      touch-action: none;
+      transition: background 0.35s ease;
     }
-    /* dotted "desktop" hint */
-    .stage::before {
+
+    /* A layered miniature desk. Scenery is decorative and cannot catch taps. */
+    .stage {
+      --sky: #f5cf92;
+      --hills: #9d9a74;
+      --far-hills: #d4aa7c;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 75% 18%, var(--sun-glow), transparent 55%),
+        linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 62.8%,
+          var(--desk-edge) 63%, var(--desk-top) 64%, var(--desk-bot) 100%);
+    }
+    html[data-theme="matcha"] .stage { --sky: #d7e5bd; --hills: #6d9276; --far-hills: #a4bb91; }
+    html[data-theme="lamp"] .stage { --sky: #22314f; --hills: #394363; --far-hills: #566082; }
+    html[data-theme="peach"] .stage { --sky: #ffd4bc; --hills: #b78182; --far-hills: #e2a49d; }
+
+    .stage-grain,
+    .stage-window,
+    .stage-beam,
+    .stage-print,
+    .stage-decor { position: absolute; pointer-events: none; }
+    .stage-grain {
+      inset: 63.4% 0 0;
+      background:
+        repeating-linear-gradient(177deg, transparent 0 12px, rgba(79, 43, 20, .08) 13px, transparent 15px 33px),
+        linear-gradient(115deg, rgba(43, 22, 15, .16), transparent 45%, rgba(255, 235, 208, .17));
+      border-top: 1px solid rgba(255, 242, 215, .38);
+    }
+    .stage-window {
+      top: 8%;
+      right: 9%;
+      width: clamp(96px, 23%, 206px);
+      height: 47%;
+      border: 5px solid color-mix(in srgb, var(--ink) 19%, var(--surface-solid));
+      border-radius: 48% 48% 7px 7px / 31% 31% 7px 7px;
+      background: linear-gradient(180deg, var(--sky), var(--wall-top));
+      overflow: hidden;
+      box-shadow: 0 4px 0 2px color-mix(in srgb, var(--ink) 14%, var(--surface-solid)),
+        0 13px 27px -14px var(--shadow-pet), inset 0 0 16px var(--sun-glow);
+    }
+    .stage-window svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage-window::after {
       content: "";
-      position: absolute; inset: 0;
-      background-image: radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1px);
-      background-size: 22px 22px;
-      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent calc(50% - 1px), var(--surface-solid) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(0deg, transparent 34%, var(--surface-solid) 34% 35%, transparent 35%);
+      opacity: .65;
     }
-    /* a strip of taskbar so the stage reads as a desk, not an empty box */
-    .taskbar {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      height: 30px;
-      display: flex; align-items: center; gap: 6px;
-      padding: 0 10px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.92));
-      border-top: 1px solid rgba(0, 0, 0, 0.07);
+    .stage-orb { fill: #fff4c8; }
+    .stage-night-stars { display: none; fill: #ffe9a8; }
+    html[data-theme="lamp"] .stage-orb { fill: #f3db9c; }
+    html[data-theme="lamp"] .stage-night-stars { display: initial; }
+    .stage-beam {
+      inset: 14% -8% 4% 21%;
+      background: linear-gradient(145deg, transparent 35%, var(--sun-glow) 63%, transparent 74%);
+      clip-path: polygon(71% 0, 92% 0, 65% 100%, 4% 100%);
+      opacity: .54;
+    }
+    .stage-print {
+      left: 14%;
+      top: 27%;
+      width: clamp(38px, 9%, 82px);
+      aspect-ratio: 4 / 5;
+      border: 4px solid color-mix(in srgb, var(--ink) 24%, var(--surface-solid));
+      box-shadow: 0 7px 13px -7px var(--shadow-pet);
+      background: var(--surface-solid);
+      padding: 4px;
+      transform: rotate(-4deg);
+    }
+    .stage-print svg { display: block; width: 100%; height: 100%; }
+    .stage-decor { left: 7%; top: 63.5%; transform: translateY(-92%); color: var(--ink); }
+    .stage-decor svg { display: block; width: clamp(82px, 21vw, 174px); height: auto; }
+
+    /* HUD inside top-left of stage */
+    .stage-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
       backdrop-filter: blur(8px);
-      pointer-events: none;
-      z-index: 1;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
     }
-    .taskbar .tb-dot { width: 6px; height: 6px; border-radius: 50%; background: #c9c9cf; }
-    .taskbar .tb-chip {
-      margin-left: 2px;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
-      color: #fff; background: var(--accent);
-      border-radius: 6px; padding: 2px 7px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    .mood-bar {
+      width: 64px;
+      height: 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink) 12%, transparent);
+      overflow: hidden;
     }
-    .taskbar .tb-time { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+    .mood-fill {
+      height: 100%;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f29d4b, var(--accent));
+      transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
     .hint {
-      position: absolute; left: 0; right: 0; bottom: 42px;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 10px;
       text-align: center;
-      font-size: 12px; color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
       pointer-events: none;
     }
+
+    /* Pet & realistic ground shadow */
     .pet {
       position: absolute;
-      left: 50%; top: 50%;
-      width: 128px; height: 139px; /* 192x208 @ 2/3 */
+      left: 50%;
+      top: 56%;
+      width: 132px;
+      height: 143px;
       transform: translate(-50%, -50%);
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
-      image-rendering: auto;
-      z-index: 2;
+      z-index: 4;
       touch-action: none;
-      border-radius: 22px;
     }
     .pet.dragging { cursor: grabbing; }
-    .pet:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-    .pet.gliding { transition: left 0.9s cubic-bezier(0.4, 0, 0.2, 1), top 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
-    .pet img { width: 100%; height: 100%; display: block; pointer-events: none; }
-    @keyframes mg-running-bob {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-9px) rotate(3deg); }
+    .pet-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      width: 82px;
+      height: 16px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: var(--shadow-pet);
+      filter: blur(4px);
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
     }
-    @keyframes mg-cute-bounce {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06) rotate(-2deg); }
+    .pet.running .pet-shadow { transform: translateX(-50%) scale(0.92, 0.85); }
+    .pet.v2-bob .pet-shadow,
+    .pet.v2-squash .pet-shadow { transform: translateX(-50%) scale(0.84, 0.8); opacity: 0.78; }
+    .pet img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
     }
-    @keyframes mg-v2-bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes mg-v2-float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes mg-v2-squash {
-      0%, 100% { transform: scale(1, 1); }
-      50% { transform: scale(1.07, 0.93); }
-    }
+
+    @keyframes mg-running-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+    @keyframes mg-cute-bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06) rotate(-2deg); } }
+    @keyframes mg-v2-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @keyframes mg-v2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes mg-v2-squash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.08, 0.92); } }
+    @keyframes mg-pet-tap { 0% { transform: scale(1, 1); } 35% { transform: scale(1.13, 0.88); } 70% { transform: scale(0.95, 1.05); } 100% { transform: scale(1, 1); } }
     .pet.running img { animation: mg-running-bob 180ms ease-in-out infinite; }
     .pet.cute-mode img { animation: mg-cute-bounce 700ms ease-in-out infinite; }
     .pet.v2-bob img { animation: mg-v2-bob 240ms ease-in-out infinite; }
     .pet.v2-float img { animation: mg-v2-float 1.4s ease-in-out infinite; }
     .pet.v2-squash img { animation: mg-v2-squash 320ms ease-in-out infinite; }
-    .pet.landing img { animation: mg-v2-squash 300ms ease-out 1; }
+    .pet.tap-pop img { animation: mg-pet-tap 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+    /* Chatty speech bubble above MG */
     .pet .state-label {
-      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
-      font-size: 11px; font-weight: 600; color: var(--accent-dark);
-      background: rgba(255,255,255,0.85); border: 1px solid var(--line);
-      border-radius: 999px; padding: 2px 10px;
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.2);
+      border-radius: 999px;
+      padding: 4px 12px;
       white-space: nowrap;
-      opacity: 0; transition: opacity 0.2s;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       pointer-events: none;
     }
-    .pet .state-label.show { opacity: 1; }
+    .pet .state-label.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Stage interactive toys, target ripples & floating particles */
+    .stage-toy {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16));
+    }
+    @keyframes paw-ripple {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.45); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+    }
+    .tap-ripple {
+      position: absolute;
+      width: 34px;
+      height: 18px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      animation: paw-ripple 520ms ease-out forwards;
+    }
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -54px) scale(0.95); }
+    }
+    .particle {
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      font-size: 16px;
+      font-weight: 800;
+      animation: float-up 1150ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Interactive Toy Deck & Poses */
+    .panel-dock {
+      width: 100%;
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding: 0 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .toy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+    }
+    .toy-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toy-btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px -6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.1s ease, border-color 0.15s, background 0.15s;
+    }
+    .toy-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .toy-btn:active { transform: scale(0.96); }
+    .toy-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+    }
+    .toy-btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    .poses-box {
+      padding: 12px 16px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .poses-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .poses-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
     .controls {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      padding: 4px 16px 18px;
+      gap: 7px;
     }
-    button {
+    .controls button {
       font: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--surface-solid);
       color: var(--ink);
       cursor: pointer;
       transition: transform 0.08s ease, background 0.15s, color 0.15s, border-color 0.15s;
     }
-    button:hover { border-color: #c9c9cf; }
-    button:active { transform: scale(0.96); }
-    button.primary {
+    .controls button:hover { border-color: var(--accent); }
+    .controls button.is-active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
     }
-    button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-    .keys {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin: 0 16px 14px;
-      line-height: 1.7;
-    }
-    .keys kbd {
-      font: inherit; font-weight: 600;
-      background: #fff; border: 1px solid var(--line);
-      border-radius: 4px; padding: 0 4px;
-    }
+
     footer {
+      max-width: 980px;
+      width: 100%;
+      margin: 14px auto 22px;
+      padding: 0 18px;
       text-align: center;
-      padding: 0 20px 20px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.65;
     }
     footer .tag {
       display: inline-block;
-      font-weight: 600;
-      color: var(--accent-dark);
+      font-weight: 700;
+      color: var(--gold);
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 2px 10px;
+      padding: 3px 11px;
       margin-bottom: 6px;
-      background: #fff;
+      background: var(--pill-bg);
     }
-    @media (min-width: 720px) {
-      .pet { width: 168px; height: 182px; }
-      .stage { min-height: 420px; }
-    }
-    @media (max-width: 480px) {
+
+    button:focus-visible, a:focus-visible, #pet:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .hint { margin: 0; bottom: 12px; line-height: 1.4; }
+    .toy-btn { min-height: 44px; justify-content: center; }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 14px 0; }
+      header { padding: 10px 14px 6px; }
+      .stage-wrap { padding: 0 14px; }
+      .panel-dock { padding: 0 14px; }
+      .stage { min-height: 310px; }
+      .stage-window { width: 88px; height: 41%; top: 16%; right: 6%; border-width: 3px; }
+      .stage-print { top: 29%; left: 10%; border-width: 3px; padding: 2px; }
+      .stage-decor { left: 3%; }
+      .stage-decor svg { width: 82px; }
+      .stage-hud { top: 10px; left: 10px; right: 10px; gap: 5px; }
+      .mood-pill { padding: 5px 8px; gap: 5px; font-size: 11px; }
+      .mood-bar { width: 35px; }
+      .title-wrap h1 { flex-wrap: wrap; gap: 4px 8px; }
+      .toy-bar { padding: 9px; }
+      .toy-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hint { left: 10px; right: 10px; font-size: 11px; }
       .pet { width: 112px; height: 121px; }
-      button { padding: 8px 14px; font-size: 13px; }
-      header h1 { font-size: 18px; }
-      .keys { display: none; }
+      .toy-btn { padding: 8px 13px; font-size: 13px; }
+      .controls button { padding: 6px 11px; font-size: 12.5px; }
+      footer .tag { border-radius: 14px; padding: 6px 12px; font-size: 11.5px; line-height: 1.45; }
     }
+    /* A little desk game, quiet music, and the next stop in the Garage. */
+    .desk-star {
+      position: absolute;
+      z-index: 8;
+      width: 48px;
+      height: 48px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid #9d601c;
+      background: #fff2c4;
+      color: #774715;
+      box-shadow: 0 0 0 4px rgba(255, 228, 143, .26), 0 5px 14px rgba(40, 25, 10, .22);
+      font: 700 25px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .desk-star:hover { background: #ffdf91; }
+    .desk-star:focus-visible { outline-color: #fff7df; box-shadow: 0 0 0 6px #7e4e17; }
+    .desk-extra {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .desk-mini {
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .desk-extra .toy-btn {
+      justify-content: flex-start;
+      width: 100%;
+      border-radius: 10px;
+      padding: 8px 11px;
+      text-align: left;
+    }
+    .desk-mini p {
+      min-height: 1.35em;
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .garage-portal {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--desk-edge) 78%, var(--ink));
+      background: linear-gradient(116deg, #193531, #254944);
+      color: #fff5df;
+      text-decoration: none;
+      box-shadow: 0 8px 20px -14px #0d211b;
+    }
+    .garage-portal:hover { background: #29544a; }
+    .garage-portal:focus-visible { outline-color: var(--accent); }
+    .portal-stamp {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: #f8dfad;
+      color: #323b29;
+      font-size: 18px;
+    }
+    .portal-eyebrow { display: block; color: #f7d78d; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .portal-title { display: block; margin-top: 2px; font-size: 15px; font-weight: 750; line-height: 1.2; }
+    .portal-action { font-size: 12px; font-weight: 700; color: #fff5df; }
+    @media (max-width: 600px) {
+      .desk-mini { padding: 8px; }
+      .desk-extra .toy-btn { min-height: 44px; font-size: 12px; }
+      .portal-title { font-size: 13px; }
+    }
+
+    @media (max-width: 600px), (hover: none) and (pointer: coarse) {
+      #shortcutHint { display: none; }
+      .chip-btn, .theme-pill, .controls button, .back-link { min-height: 44px; }
+      .back-link { display: inline-flex; align-items: center; }
+    }
+    /* Cute additions (DSH 2026-12-16): paw cursor, paw-print trail, Zzz while napping, feather wand, cardboard box,
+       and a warm glow once MG is really happy. */
+    .pet { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><g fill='%23c44b2b' stroke='%23fff' stroke-width='1.1'><ellipse cx='14' cy='18' rx='6.6' ry='5.6'/><circle cx='6.2' cy='11.4' r='2.5'/><circle cx='11' cy='7.2' r='2.7'/><circle cx='17' cy='7.2' r='2.7'/><circle cx='21.8' cy='11.4' r='2.5'/></g></svg>") 14 16, grab; }
+    .pet.dragging { cursor: grabbing; }
+    .paw-print {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.55;
+      animation: paw-fade 1.2s ease-out forwards;
+    }
+    @keyframes paw-fade {
+      0% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
+    }
+    .stage-wand {
+      position: absolute;
+      top: 0;
+      z-index: 4;
+      pointer-events: none;
+      transform-origin: 50% 0;
+      animation: wand-sway 1.7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
+    }
+    @keyframes wand-sway {
+      from { transform: rotate(-10deg); }
+      to { transform: rotate(10deg); }
+    }
+    .stage-box {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
+    }
+    @keyframes box-pop {
+      0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0; }
+      60% { opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .stage-box.pop { animation: box-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .stage.mood-high .pet img { filter: drop-shadow(0 8px 16px rgba(255, 140, 90, 0.45)); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .pet.gliding { transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <nav class="topbar" aria-label="作品集導覽">
+    <div class="topbar-left">
+      <a class="back-link" id="backLink" href="https://paulstradecraft.com/#garage">← 回 Paul's Tradecraft 作品集</a>
+    </div>
+    <div class="topbar-tools">
+      <button type="button" class="chip-btn is-on" id="btnAuto" aria-pressed="true">🐾 自由散步：開</button>
+      <button type="button" class="chip-btn" id="btnSound" aria-pressed="false">🔇 音效：關</button>
+      <button type="button" class="chip-btn" id="langSwitch" aria-label="Switch language">EN</button>
+    </div>
+  </nav>
+
   <header>
-    <h1>MG — Desktop Pet</h1>
-    <p><span id="stateCount">14</span> 種狀態：10 種表情（Wave / Cute / Jump / Sleep / Dance / Happy / Think / Excited / Heart / Blush）＋拖著跑、會睡、會醒。點一下牠會回應你。</p>
+    <div class="title-wrap">
+      <h1>
+        <span id="uiTitle">MG — Cozy Desk Pet</span>
+        <span class="title-badge" id="uiBadge">14 姿態 · 桌寵互動</span>
+      </h1>
+      <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。</p>
+    </div>
+    <div class="theme-switcher" role="group" aria-label="背景色彩氛圍">
+      <button type="button" class="theme-pill is-active" data-theme-pick="sunlit"><span class="theme-dot" style="background:#f5d5a7"></span><span data-i18n="tSunlit">暖陽木桌</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="matcha"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="lamp"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="peach"><span class="theme-dot" style="background:#f2b8aa"></span><span data-i18n="tPeach">蜜桃奶油</span></button>
+    </div>
   </header>
 
-  <div class="stage" id="stage">
-    <div class="pet" id="pet" role="button" tabindex="0" aria-label="MG, the desktop cat. Press Enter to say hi; drag to move.">
-      <img id="petImg" alt="" draggable="false" />
-      <span class="state-label" id="stateLabel" role="status" aria-live="polite"></span>
-    </div>
-    <p class="hint">Drag MG to move · tap to say hi · ↑↓←→ nudge</p>
-    <div class="taskbar" aria-hidden="true">
-      <span class="tb-dot"></span><span class="tb-dot"></span><span class="tb-dot"></span>
-      <span class="tb-chip">MG</span>
-      <span class="tb-time">desk</span>
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="stage-grain" aria-hidden="true"></div>
+      <div class="stage-beam" aria-hidden="true"></div>
+      <div class="stage-window" aria-hidden="true">
+        <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
+          <circle class="stage-orb" cx="122" cy="42" r="14"/>
+          <g class="stage-night-stars"><circle cx="65" cy="39" r="2"/><circle cx="85" cy="24" r="1.5"/><circle cx="147" cy="54" r="1"/></g>
+          <path d="M0 100Q40 56 91 92T180 74V140H0Z" fill="var(--far-hills)"/>
+          <path d="M0 116Q35 84 77 111T180 98V140H0Z" fill="var(--hills)"/>
+          <path d="M0 124Q64 99 115 124T180 117V140H0Z" fill="var(--wall-bot)" opacity=".73"/>
+        </svg>
+      </div>
+      <div class="stage-print" aria-hidden="true">
+        <svg viewBox="0 0 50 68"><path fill="var(--far-hills)" opacity=".35" d="M0 0h50v68H0z"/><circle cx="33" cy="20" r="7" fill="var(--gold)"/><path d="M3 62Q21 28 47 54v8z" fill="var(--hills)"/><path d="M22 57q-11-18 0-28 12 10 0 28" fill="var(--surface-solid)" opacity=".76"/></svg>
+      </div>
+      <div class="stage-decor" aria-hidden="true">
+        <svg viewBox="0 0 174 85" fill="none">
+          <ellipse cx="85" cy="78" rx="79" ry="6" fill="currentColor" opacity=".14"/>
+          <rect x="11" y="57" width="68" height="13" rx="3" fill="var(--hills)"/>
+          <rect x="17" y="46" width="65" height="11" rx="2" fill="var(--far-hills)"/>
+          <path d="M25 51h47M18 63h51" stroke="var(--surface-solid)" opacity=".55" stroke-width="2"/>
+          <path d="M50 46l8 7 7-7" fill="var(--accent)" opacity=".8"/>
+          <path d="M100 26h29v29c0 6-6 10-14 10s-15-4-15-10z" fill="var(--surface-solid)" stroke="var(--desk-edge)" stroke-width="1.5"/>
+          <ellipse cx="114.5" cy="26" rx="14.5" ry="4" fill="var(--desk-edge)"/>
+          <path d="M130 34c18-2 12 17 0 17" stroke="var(--surface-solid)" stroke-width="4"/>
+          <path d="M153 49q-15-22-25-20 10-6 21 3-7-22 6-27 9 11 3 32 10-17 16-10-1 13-17 23" fill="var(--hills)" stroke="var(--wall-bot)" stroke-width="1"/>
+          <path d="M143 48h28l-4 25h-20z" fill="var(--far-hills)" stroke="var(--desk-edge)" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="stage-hud">
+        <div class="mood-pill">
+          <span>♥ <span id="moodLabel">開心指數</span></span>
+          <div class="mood-bar" aria-hidden="true"><div class="mood-fill" id="moodFill"></div></div>
+          <span id="moodPct">40%</span>
+        </div>
+        <div class="mood-pill" id="petCounterPill">✨ <span id="petCountLabel">已互動 0 次</span></div>
+      </div>
+
+      <div class="pet" id="pet" role="button" tabindex="0" aria-label="摸摸 MG 或叫醒牠">
+        <div class="pet-shadow" aria-hidden="true"></div>
+        <img id="petImg" alt="" draggable="false" />
+        <span class="state-label" id="stateLabel" role="status" aria-live="polite"></span>
+      </div>
+
+      <button class="desk-star" id="deskStar" type="button" hidden>
+        <span aria-hidden="true">✦</span>
+      </button>
+      <p class="hint" id="stageHint">點一下 MG 摸摸頭 · 點桌面任一處叫牠跑過來 · 也可以直接拖著走</p>
     </div>
   </div>
 
-  <div class="controls">
-    <button type="button" class="primary" id="btnWave">Wave</button>
-    <button type="button" id="btnCute">Cute</button>
-    <button type="button" id="btnJump">Jump</button>
-    <button type="button" id="btnSleep">Sleep</button>
-    <button type="button" id="btnReset">Reset</button>
+  <div class="panel-dock">
+    <div class="toy-bar">
+      <div class="toy-actions">
+        <button type="button" class="toy-btn primary" id="btnTreat">🐟 <span data-i18n="treat">丟小魚乾</span></button>
+        <button type="button" class="toy-btn" id="btnYarn">🧶 <span data-i18n="yarn">丟毛線球</span></button>
+        <button type="button" class="toy-btn" id="btnWand">🪶 <span data-i18n="wand">逗貓棒</span></button>
+        <button type="button" class="toy-btn" id="btnBox">📦 <span data-i18n="box">躲紙箱</span></button>
+        <button type="button" class="toy-btn" id="btnPetNow">💛 <span data-i18n="petMe">摸摸頭</span></button>
+        <button type="button" class="toy-btn" id="btnReset">🏡 <span data-i18n="reset">抱回中間</span></button>
+      </div>
+      <span style="font-size:12px;color:var(--muted)" id="shortcutHint">快捷鍵：T 小魚乾 · Y 毛線球 · W 揮手 · D 跳舞 · Esc 回中間</span>
+    </div>
+
+    <div class="desk-extra">
+      <div class="desk-mini">
+        <button type="button" class="toy-btn" id="btnStars" aria-controls="deskStar"><span aria-hidden="true">✦</span><span id="starsAction">陪 MG 找星星</span></button>
+        <p id="starProgress" role="status">書桌上有三顆星，慢慢找。</p>
+      </div>
+      <div class="desk-mini">
+        <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
+        <p id="musicTrack" role="status">原創小曲 · 窗邊小步舞</p>
+        <audio id="deskMusic" src="assets/mg-window-waltz.mp3" preload="none" loop></audio>
+      </div>
+    </div>
+    <a class="garage-portal" id="garagePortal" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech">
+      <span class="portal-stamp" aria-hidden="true">◇</span>
+      <span>
+        <span class="portal-eyebrow">DIGITAL GARAGE</span>
+        <span class="portal-title" data-i18n="garageTitle">逛逛其他輕科技玩具</span>
+      </span>
+      <span class="portal-action"><span data-i18n="garageGo">去看看</span> <span aria-hidden="true">→</span></span>
+    </a>
+    <div class="poses-box">
+      <div class="poses-head">
+        <span class="poses-title" id="posesTitle">表情與動作 · 14 種姿態（含 v2 表情包）</span>
+      </div>
+      <div class="controls" id="poseControls">
+        <button type="button" class="is-active" id="btnWave" data-state="wave">👋 揮手 Wave</button>
+        <button type="button" id="btnCute" data-state="cute">🥺 撒嬌 Cute</button>
+        <button type="button" id="btnJump" data-state="jump">⬆️ 跳躍 Jump</button>
+        <button type="button" id="btnSleep" data-state="sleep">💤 睡覺 Sleep</button>
+        <button type="button" id="btnDance" data-state="dance">🎶 跳舞 Dance</button>
+        <button type="button" id="btnHappy" data-state="happy">✨ 開心 Happy</button>
+        <button type="button" id="btnThink" data-state="think">💭 思考 Think</button>
+        <button type="button" id="btnExcited" data-state="excited">⚡ 興奮 Excited</button>
+        <button type="button" id="btnHeart" data-state="heart">💖 愛心 Heart</button>
+        <button type="button" id="btnBlush" data-state="blush">🌸 害羞 Blush</button>
+      </div>
+    </div>
   </div>
-  <div class="controls" style="padding-top: 0;">
-    <button type="button" class="primary" id="btnDance">Dance</button>
-    <button type="button" id="btnHappy">Happy</button>
-    <button type="button" id="btnThink">Think</button>
-    <button type="button" id="btnExcited">Excited</button>
-    <button type="button" id="btnHeart">Heart</button>
-    <button type="button" id="btnBlush">Blush</button>
-  </div>
-  <p class="keys">
-    Keys: <kbd>W</kbd> <kbd>C</kbd> <kbd>J</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>H</kbd> <kbd>K</kbd> <kbd>X</kbd> <kbd>L</kbd> <kbd>B</kbd> · <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> say hi · <kbd>Esc</kbd> reset
-  </p>
 
   <footer>
-    <span class="tag">Web Mini Demo v3 · <span id="tagStateCount">14</span> states · ~0.08 MB at first paint, the rest on demand</span><br />
-    Original: Python + PySide6 Desktop App<br />
-    Browser demo of the original artwork — not the complete desktop application.
+    <span class="tag" id="footerTag">Cozy Desk Edition · 14 姿態＋桌面互動道具 · WebP 按需載入（首屏約 0.13 MB）</span><br />
+    <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=20261216-1"></script>
+  <script src="app.js?v=20261215-starlight1"></script>
 </body>
 </html>
