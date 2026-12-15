@@ -1270,13 +1270,13 @@ export const works = [
     imageAlt: { zh: "Trade Profit Navigator 商業價值槓桿原型", en: "Trade Profit Navigator value-capture prototype" },
     zh: {
       title: "貿易利潤導航",
-      desc: "利潤不是一個數字：拆開成本，再測最有影響的條件。",
+      desc: "報價看起來還有 25% 毛利——真的撐得住嗎？",
       tag: "價值捕捉 · Economics · Trade",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
       title: "Trade Profit Navigator",
-      desc: "Margin isn't one number: unpack the costs, then test the term that moves it most.",
+      desc: "The quote shows a 25% margin—does it actually hold?",
       tag: "Value capture · Economics · Trade",
       caseSummary: "Not who captures the most value, but where the next credible lever is and what must be risked, proven, or changed to capture it.",
     },
