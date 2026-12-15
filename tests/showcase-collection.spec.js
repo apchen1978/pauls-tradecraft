@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The paintings and music sit right under the four rooms, large, so a visitor sees rooms, pictures and music together.
-for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [1440, 1000, "en"]]) {
+for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390, 844, "en"], [1440, 1000, "en"]]) {
   test(`${lang} ${width}: paintings and music collection sits under the rooms`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/?lang=${lang}#showcase`);
@@ -43,7 +43,14 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [1440
     // Generous: every picture is big enough to read, none is a thumbnail strip.
     const sizes = await imgs.evaluateAll((list) => list.map((i) => i.getBoundingClientRect().width));
     for (const w of sizes) expect(w).toBeGreaterThan(width === 390 ? 140 : 250);
-    await expect(collection.locator("#showcase-short-film")).toHaveCount(0);
+    const film = collection.locator("#showcase-short-film");
+    const heading = lang === "zh" ? "《末班車之後》" : "After the Last Train";
+    await expect(film.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(film.getByText(lang === "zh" ? "光影短章 · 40 秒" : "Light & Sound Shorts · 40 seconds")).toBeVisible();
+    await expect(film.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", "https://youtu.be/9PEkYWZSeqM");
+    await expect(film.locator("img")).toHaveAttribute("src", "/images/after-the-last-train-snowfall-mobile.webp");
+    await expect.poll(() => film.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
+    expect(await film.evaluate((node) => document.querySelector("#showcase-music").getBoundingClientRect().bottom <= node.getBoundingClientRect().top)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }

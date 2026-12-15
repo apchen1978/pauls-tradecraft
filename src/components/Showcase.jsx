@@ -141,7 +141,7 @@ function Collection({ data, lang }) {
 
       {data.shortFilm?.href && (
         <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="mt-12 grid overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c] md:mt-16 md:grid-cols-2">
-          <img src="/images/after-the-last-train-mobile.webp" width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover md:h-full" />
+          <img src="/images/after-the-last-train-snowfall-mobile.webp" width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover md:h-full" />
           <div className="flex min-w-0 flex-col items-start justify-center p-5 md:p-8">
             <p className="text-xs font-semibold tracking-[0.15em] text-[#d3ad62]">{data.shortFilm.tag}</p>
             <h4 id="showcase-short-film-title" className="mt-2 text-2xl font-normal leading-tight md:text-3xl" style={serif}>{data.shortFilm.title}</h4>
