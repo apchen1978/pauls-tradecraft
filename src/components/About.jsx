@@ -18,14 +18,14 @@ export default function About() {
             transition={{ duration: 0.35, ease: "easeOut" }}
           >
             <p className="eyebrow text-cyan">{t.about.eyebrow}</p>
-            <h2 className="headline-metallic mt-4 text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.about.headline}</h2>
+            <h2 className="mt-4 text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.about.headline}</h2>
             <p className="mt-5 max-w-[56ch] text-base font-semibold leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
-            <div className="mt-4 max-w-[56ch] space-y-3.5 text-sm leading-relaxed text-ondark/90 md:text-base">
+            <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base">
               {t.about.narrative.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <div className="mt-8 rounded-card border border-white/10 border-l-2 border-l-amber bg-[#0E131F]/80 p-5 backdrop-blur-md md:mt-10 md:p-6">
+            <div className="about-principles mt-8 md:mt-10">
               <p className="max-w-[28ch] text-xl font-semibold leading-[1.25] text-gold md:text-2xl">
                 {t.about.signature.lead.map((line) => (
                   <span key={line} className="block">
@@ -96,7 +96,7 @@ export default function About() {
               />
             </figure>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="about-facts grid grid-cols-3">
               {t.about.stats.map((s, i) => (
                 <motion.div
                   key={s.label}
@@ -104,9 +104,9 @@ export default function About() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-16px" }}
                   transition={{ duration: 0.35, ease: "easeOut", delay: i * 0.05 }}
-                  className="glass-card hairline-gradient flex flex-col items-center justify-start gap-1.5 rounded-card px-4 py-5 text-center"
+                  className="flex flex-col items-center gap-1.5 px-1 py-2 text-center"
                 >
-                  <span className="whitespace-nowrap font-mono text-2xl font-semibold tracking-[-0.02em] text-gold md:text-[1.65rem]">{s.value}</span>
+                  <span className="font-semibold">{s.value}</span>
                   <span className="text-xs leading-snug text-ondark/85">{s.label}</span>
                 </motion.div>
               ))}

@@ -51,12 +51,12 @@ export default function AnimatedStories() {
         <p className="eyebrow">{c.eyebrow}</p>
         <h2 id="animated-stories-heading" className="mt-3 max-w-3xl text-[1.6rem] font-semibold leading-[1.2] tracking-[-0.02em] text-bone md:text-[2.25rem]">{c.headline}</h2>
         <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-ondark md:text-base">{c.intro}</p>
-        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-2 md:gap-4 xl:grid-cols-5">
           {STORIES.map((story) => {
             const s = story[lang] ?? story.zh;
             return (
               <li key={story.id} className="flex">
-                <article className="story-card glass-card hairline-gradient group relative flex w-full flex-col overflow-hidden rounded-card max-md:grid max-md:grid-cols-[31%_1fr] max-md:gap-x-3 max-md:gap-y-1 max-md:p-3">
+                <article className="story-card group relative flex w-full flex-col overflow-hidden rounded-card max-md:grid max-md:grid-cols-[31%_1fr] max-md:gap-x-3 max-md:gap-y-1 max-md:p-3">
                   <a
                     href={`/prototype/${story.id}/?from=home&lang=${lang}`}
                     aria-label={`${s.title} — ${c.play}`}
@@ -70,7 +70,7 @@ export default function AnimatedStories() {
                     </span>
                     <span className="story-card__time max-md:hidden">35 s</span>
                   </a>
-                  <div className="flex flex-1 flex-col p-4 max-md:contents md:p-5">
+                  <div className="flex flex-1 flex-col p-4 max-md:contents">
                     <p className="font-mono text-xs font-semibold text-amber max-md:self-end">{s.tag}</p>
                     <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-bone max-md:mt-0 max-md:text-base md:text-xl">{s.title}</h3>
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-ondark max-md:col-span-2 max-md:mt-1 max-md:leading-snug">{s.body}</p>

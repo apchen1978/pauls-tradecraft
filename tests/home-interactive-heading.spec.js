@@ -1,50 +1,44 @@
 import { expect, test } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
 
-const output = "docs/qa/home-interactive-heading";
-const samples = [
-  { name: "390-zh", width: 390, height: 844, lang: "zh" },
-  { name: "390-en", width: 390, height: 844, lang: "en" },
-  { name: "1440-zh", width: 1440, height: 1000, lang: "zh" },
-  { name: "1440-en", width: 1440, height: 1000, lang: "en" },
-];
-
-const variants = {
-  before: { eyebrow: "text-moss", head: "text-ink" },
-  A: { eyebrow: "text-amber", head: "text-amber" },
-  B: { eyebrow: "text-amber", head: "bg-gradient-to-r from-ink to-amber bg-clip-text text-transparent" },
-};
-
-for (const sample of samples) {
-  test(`showcase heading colours stay readable and do not overflow (${sample.name})`, async ({ page }) => {
-    await mkdir(output, { recursive: true });
-    await page.setViewportSize({ width: sample.width, height: sample.height });
-    await page.goto(`/?lang=${sample.lang}`, { waitUntil: "networkidle" });
-    const section = page.locator("#showcase");
-    await section.scrollIntoViewIfNeeded();
-    const eyebrow = section.locator("p").first();
-    const head = page.locator("#showcase-heading");
-    const all = ["text-moss", "text-ink", "text-amber", "bg-gradient-to-r", "from-ink", "to-amber", "bg-clip-text", "text-transparent"];
-    for (const [key, v] of Object.entries(variants)) {
-      await eyebrow.evaluate((n, [rm, add]) => { n.classList.remove(...rm); n.classList.add(...add.split(" ")); }, [all, v.eyebrow]);
-      await head.evaluate((n, [rm, add]) => { n.classList.remove(...rm); n.classList.add(...add.split(" ")); }, [all, v.head]);
-      const box = await section.boundingBox();
-      await page.screenshot({ path: `${output}/${key}-${sample.name}.png`, fullPage: true, clip: { x: 0, y: box.y + (await page.evaluate(() => window.scrollY)), width: sample.width, height: sample.width > 700 ? 340 : 300 } });
-      const m = await page.evaluate(() => {
-        const h = document.querySelector("#showcase-heading");
-        return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, hw: h.scrollWidth, cw: h.clientWidth };
-      });
-      expect(m.scrollWidth).toBeLessThanOrEqual(m.innerWidth);
-      expect(m.hw).toBeLessThanOrEqual(m.cw + 1);
-    }
-    // shipped state = A
-    await eyebrow.evaluate((n, [rm, add]) => { n.classList.remove(...rm); n.classList.add(add); }, [all, "text-amber"]);
-    await head.evaluate((n, [rm, add]) => { n.classList.remove(...rm); n.classList.add(add); }, [all, "text-amber"]);
-    const colors = await page.evaluate(() => ({
-      e: getComputedStyle(document.querySelector("#showcase p")).color,
-      h: getComputedStyle(document.querySelector("#showcase-heading")).color,
-    }));
-    expect(colors.e).toBe("rgb(245, 158, 11)");
-    expect(colors.h).toBe("rgb(245, 158, 11)");
+function luminance(rgb) {
+  const [r, g, b] = rgb.match(/\d+/g).slice(0, 3).map(Number).map((n) => {
+    const x = n / 255;
+    return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
   });
+  return .2126 * r + .7152 * g + .0722 * b;
+}
+
+for (const lang of ["zh", "en"]) {
+  for (const width of [320, 390, 768, 1440]) {
+    test(`showcase heading and directory stay legible at ${width}px in ${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
+      await page.goto("/?lang=" + lang);
+      const section = page.locator("#showcase");
+      await section.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      const colors = await section.evaluate((node) => ({
+        bg: getComputedStyle(node).backgroundColor,
+        label: getComputedStyle(node.querySelector("p")).color,
+        heading: getComputedStyle(node.querySelector("h2")).color,
+      }));
+      expect(colors.label).toBe("rgb(236, 203, 148)");
+      expect(colors.heading).toBe("rgb(255, 247, 233)");
+      for (const color of [colors.label, colors.heading]) {
+        expect((luminance(color) + .05) / (luminance(colors.bg) + .05)).toBeGreaterThanOrEqual(4.5);
+      }
+      const headings = page.locator("#one-deal-heading, #animated-stories-heading, #explore-heading, #about h2, #showcase-heading, #library-heading, #contact h2");
+      await expect(headings).toHaveCount(7);
+      expect(await headings.evaluateAll(nodes => nodes.every(h =>
+        h.clientWidth > 0 && h.scrollWidth <= h.clientWidth + 1 && h.scrollHeight <= h.clientHeight + 1
+      ))).toBe(true);
+      const groups = page.locator("#explore-work > details > summary");
+      await expect(groups).toHaveCount(5);
+      const first = groups.first();
+      await first.press("Enter");
+      await expect(page.locator("#explore-work > details[open]")).toHaveCount(1);
+      await first.press("Enter");
+      await expect(page.locator("#explore-work > details[open]")).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
 }
