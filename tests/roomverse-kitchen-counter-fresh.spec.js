@@ -44,7 +44,7 @@ test("a sourdough board and a bowl of fruit stand on the kitchen counter, inside
       expect(bottle.max[2]).toBeLessThanOrEqual(0.2);
     }
     expect(info.cookbookCount).toBe(3);
-    expect(info.storageBoxCount).toBe(2);
+    expect(info.storageBoxCount, "three cases on the cabinet and one on the cream lid").toBe(4);
     expect(info.counterMugCount, "one glazed mug, not two").toBe(1);
     const mugs = info.propBounds["counter-mugs"];
     // Paul 2026-11-17: the brick-red mug moved from the counter to the credenza, right of the record player; the stone dish took its place on the counter.

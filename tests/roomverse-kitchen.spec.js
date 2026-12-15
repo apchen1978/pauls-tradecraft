@@ -258,6 +258,38 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the four tapered legs close into both aprons and the underside of the dining top", async ({ page }) => {
+    await loadRoom(page);
+    await page.waitForFunction(() => window.__room03.info().furniture.table === "glb");
+    const corners = await page.evaluate(() => {
+      let scene = window.__room03.plaqueMesh;
+      while (scene.parent) scene = scene.parent;
+      const mesh = scene.getObjectByName("room03-table-glb").getObjectByProperty("isMesh", true);
+      const { position, normal } = mesh.geometry.attributes;
+      const corners = [];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const legs = [], aprons = [], underside = [];
+        for (let i = 0; i < position.count; i++) {
+          const x = sx * position.getX(i), z = sz * position.getZ(i), y = position.getY(i);
+          if (x < .8 || z < .3) continue;
+          if (x > .98 || z > .43) {
+            if (y > .65 && normal.getY(i) < -.95) underside.push(y);
+          } else if (y > .60 && y < .62 && !aprons.some(p => p.x === x && p.z === z)) aprons.push({ x, z });
+          else if (y > .66 && y < .689 && normal.getY(i) > .95) legs.push({ x, z, y });
+        }
+        const xmin = Math.min(...legs.map(p => p.x)), zmin = Math.min(...legs.map(p => p.z));
+        // In each apron the two vertices of its lower end share one coordinate.
+        const end = axis => aprons.find(p => aprons.filter(q => q[axis] === p[axis]).length === 2)?.[axis];
+        corners.push([Math.max(...legs.map(p => p.y)) - Math.min(...underside), end("x") - xmin, end("z") - zmin]);
+      }
+      return corners;
+    });
+    for (const corner of corners) for (const embed of corner) {
+      expect(embed).toBeGreaterThan(.005);
+      expect(embed).toBeLessThan(.02);
+    }
+  });
+
   test("drapes the lounge throw, seats the pillow, and embeds the four feet", async ({ page }) => {
     await loadRoom(page);
     const report = await page.evaluate(() => ({ fit: window.__room03.info().lounge.fit, footToBody: window.__room03.info().footToBody }));
@@ -784,7 +816,7 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     }
     expect(Math.abs(propBounds.cookbooks.min[1] - 2.11)).toBeLessThanOrEqual(0.02);
     expect(info.cookbookCount).toBe(3);
-    expect(info.storageBoxCount, "two cabinet-top storage boxes brace the books").toBe(2);
+    expect(info.storageBoxCount, "three cases on the cabinet and one on the cream lid").toBe(4);
     expect(propBounds.cookbooks.size[0]).toBeGreaterThanOrEqual(0.25);
     expect(propBounds.cookbooks.size[1]).toBeGreaterThanOrEqual(0.32);
     const living = info.room03LivingDetails;

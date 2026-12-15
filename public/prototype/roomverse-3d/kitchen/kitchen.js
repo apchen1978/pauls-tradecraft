@@ -3845,9 +3845,75 @@ function buildLoungeOttoman(scene, m, chair) {
   return group;
 }
 
-// Burnt-orange sneaker-box board (Room 02 bookshelf palette #c4622d); created once, shared by both builds.
-let shoeboxOrangeMaterial = null;
-const shoeboxOrange = () => shoeboxOrangeMaterial || (shoeboxOrangeMaterial = new THREE.MeshStandardMaterial({ color: 0xc4622d, roughness: 0.75, name: "shoebox-burnt-orange" }));
+// Three footprints on the cabinet. Only the smaller stationery case sits on a lid.
+// Local metres, measured from the cookbook group. The orange lid braces the books.
+const CABINET_CASES = [
+  { x: .282, z: 0, w: .280, d: .222, h: .171, paper: "#c36536", lid: "#e28a51" },
+  { x: .578, z: .015, w: .284, d: .275, h: .154, paper: "#e5d6b6", lid: "#574339" },
+  { x: .566, z: .020, w: .241, d: .216, h: .097, paper: "#49747c", lid: "#739193", on: 1 },
+  { x: .922, z: -.012, w: .258, d: .327, h: .207, paper: "#ad7447", lid: "#d4a36a" },
+];
+
+function addCabinetCases(shape) {
+  // One atlas for all four wrapped boards. Each row holds a front, side and lid swatch.
+  const canvas = document.createElement("canvas");
+  canvas.width = 768; canvas.height = 512;
+  const c = canvas.getContext("2d");
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const board = new THREE.MeshStandardMaterial({ name: "cabinet-bookcloth", map, roughness: .86 });
+  for (const [i, item] of CABINET_CASES.entries()) {
+    const { x, z, w, d, h, paper, lid, on } = item;
+    const base = on === undefined ? 0 : CABINET_CASES[on].h;
+    const lip = Math.min(.033, h * .19);
+    c.save();
+    c.translate(0, i * 128);
+    c.fillStyle = paper; c.fillRect(0, 0, 512, 128);
+    c.fillStyle = lid; c.fillRect(512, 0, 256, 128);
+    for (let y = 0; y < 128; y += 2) {
+      c.fillStyle = y % 6 ? "#ffe9ce16" : "#321c151c";
+      c.fillRect(0, y, 768, 1);
+    }
+    const falloff = c.createLinearGradient(0, 0, 0, 128);
+    for (const [y, a] of [[0, .73], [.09, .23], [.24, 0], [.82, 0], [1, .32]]) {
+      falloff.addColorStop(y, "rgba(33,18,11," + a + ")");
+    }
+    c.fillStyle = falloff; c.fillRect(0, 0, 512, 128);
+    c.fillStyle = "#ffdca997"; c.fillRect(512, 15, 256, 5);
+    c.fillStyle = "#331f19a0"; c.fillRect(512, 109, 256, 9);
+    // A recessed finger pull on the linen and kraft boxes, brass card frames on the others.
+    const metal = c.createLinearGradient(0, 37, 0, 95);
+    metal.addColorStop(0, "#ffdc95"); metal.addColorStop(.48, "#996235"); metal.addColorStop(1, "#e8bc71");
+    if (i === 1 || i === 3) {
+      const ry = 18 * (w - .009) / (2 * (h - lip));
+      for (const [inset, paint] of [[0, metal], [3, "#392519"], [5, "#161313"]]) {
+        c.fillStyle = paint; c.beginPath(); c.ellipse(128, 64, 18 - inset, ry * (1 - inset / 18), 0, 0, Math.PI * 2); c.fill();
+      }
+    } else {
+      c.fillStyle = "#573624"; c.fillRect(78, 40, 100, 54);
+      c.fillStyle = metal; c.fillRect(78, 37, 100, 53);
+      c.fillStyle = "#553920"; c.fillRect(88, 44, 80, 39);
+      c.fillStyle = "#fff1cf"; c.fillRect(90, 47, 76, 34);
+      c.fillStyle = "#9a7958"; c.fillRect(102, 61, 51, 2); c.fillRect(102, 68, 33, 2);
+    }
+    c.restore();
+    const panel = (size, y, isLid) => {
+      const geometry = roundedBoxGeometry(size, .003, 1);
+      const { position, normal, uv } = geometry.attributes;
+      for (let j = 0; j < position.count; j++) {
+        const front = normal.getZ(j) > .9;
+        const tile = isLid ? 2 : front ? 0 : 1;
+        const u = front ? position.getX(j) / size[0] : position.getZ(j) / size[2];
+        const v = position.getY(j) / size[1];
+        uv.setXY(j, (tile + .5 + u * .96) / 3, 1 - (i + .5 - v * .96) / 4);
+      }
+      shape(geometry, board, [x, base + y, z]);
+    };
+    panel([w - .009, h - lip, d - .009], (h - lip) / 2, false);
+    panel([w, lip, d], h - lip / 2, true);
+  }
+}
 
 // Weld a lathe or cylinder into one smooth surface. mergeVertices alone will NOT close a lathe's seam, because the
 // seam's two coincident vertices carry different UVs and mergeVertices keys on every attribute; the surface then
@@ -4959,53 +5025,98 @@ function buildRoom03CredenzaDecor(scene) {
     const booksMesh = new THREE.Mesh(booksGeometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.82 }));
     booksMesh.name = "room03-nook-books"; booksMesh.userData.category = "entry-nook"; booksMesh.castShadow = true; booksMesh.receiveShadow = true; scene.add(booksMesh);
   }
-  // Paul 2026-11-21: the green plant leaves the credenza (it holds cooking things only now) and stands on the floor by the window instead, beside the lounge chair: a tall glazed pot in sage with a big
-  // leafy plant (a dozen large oval leaves on slim stems, two shades of green). Its own mesh; it needs no power and keeps clear of the chair (which ends at z 0.22) and the glass.
+  // Paul 2026-11-21: the green plant leaves the credenza (it holds cooking things only now) and stands on the floor by the window instead, beside the lounge chair: a tall glazed pot in ivory with a big
+  // Keep the foot inside the slider rail and the foliage clear of the ottoman.
   {
-    const floorParts = [], FX = -2.72, FZ = 0.78;
+    const floorParts = [], FX = -2.535, FZ = 1.01;
     const fadd = (geometry, hex, position, rotation = [0, 0, 0], scale = [1, 1, 1]) => {
       geometry.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(...scale)));
       const colour = new THREE.Color(hex), n = geometry.attributes.position.count, cols = new Float32Array(n * 3); for (let q = 0; q < n; q++) colour.toArray(cols, q * 3);
       geometry.deleteAttribute("uv"); geometry.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); floorParts.push(geometry);
     };
-    const POT = [[0, 0.002], [0.12, 0.002], [0.15, 0.1], [0.165, 0.3], [0.17, 0.34], [0.158, 0.345], [0.15, 0.33], [0, 0.32]];
+    const POT = [[0, 0], [.112, 0], [.12, .005], [.121, .018], [.132, .026], [.15, .1], [.165, .3], [.17, .334], [.168, .342], [.158, .345], [.151, .34], [.147, .315], [0, .313]];
     const potR = (y) => { for (let i = 1; i < POT.length - 3; i++) if (y <= POT[i + 1][1]) { const [r0, y0] = POT[i], [r1, y1] = POT[i + 1]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0.17; };
-    fadd(new THREE.LatheGeometry(POT.map(([x, y]) => new THREE.Vector2(x, y)), 36), 0x9bad94, [FX, 0, FZ]); // the pot, same sage glaze
-    fadd(new THREE.CylinderGeometry(0.15, 0.15, 0.004, 28), 0x4a3526, [FX, 0.322, FZ]); // soil
-    // Hand-painted band on the upper pot (Paul 2026-11-21: same colour, more painted atmosphere): two cream stripes at the rim, a running vine of leaf pairs in deep green with a terracotta dot between them, and
+    const porcelain = new THREE.LatheGeometry(POT.map(([x, y]) => new THREE.Vector2(x, y)), 36);
+    fadd(porcelain, 0xf3ead6, [FX, 0, FZ]);
+    const glaze = new THREE.Color();
+    for (let i = 0; i < porcelain.attributes.position.count; i++) {
+      const y = porcelain.attributes.position.getY(i);
+      glaze.setHex(y < .019 ? 0x694638 : y < .03 ? 0xb69366 : y > .341 ? 0xcc9856 : 0xf3ead6);
+      porcelain.attributes.color.setXYZ(i, glaze.r, glaze.g, glaze.b);
+    }
+    fadd(new THREE.CylinderGeometry(.148, .146, .008, 36), 0x412f20, [FX, .318, FZ]); // soil
+    for (let i = 0; i < 31; i++) {
+      const a = i * 2.4, r = .051 + .084 * (i % 11) / 10;
+      fadd(new THREE.SphereGeometry(.004 + .002 * (i % 3), 5, 3), i % 4 ? 0x735336 : 0xb79a72,
+        [FX + r * Math.cos(a), .322, FZ + r * Math.sin(a)], [0, a, 0], [1, .56, 1.35]);
+    }
+    // Hand-painted band on the upper pot (Paul 2026-11-21: original motif): two amber stripes at the rim, a running vine of leaf pairs in deep green with a terracotta dot between them, and
     // a mustard dot border below. Flat decals lying 1 mm off the glaze (tangent ellipsoids), so they read as paint, not relief.
-    const decal = (a, y, sx, sy, hex, rollZ = 0) => { const r = potR(y) + 0.0012; fadd(new THREE.SphereGeometry(1, 8, 5).scale(sx, sy, 0.0016), hex, [FX + Math.cos(a) * r, y, FZ + Math.sin(a) * r], [0, Math.PI / 2 - a, rollZ]); };
-    for (const [sy, hex] of [[0.322, 0xf1e8d2], [0.304, 0xc4623a]]) fadd(new THREE.CylinderGeometry(potR(sy) + 0.0012, potR(sy) + 0.0012, 0.005, 48, 1, true), hex, [FX, sy, FZ]);
+    const decal = (a, y, sx, sy, hex, rollZ = 0) => { const r = potR(y) + 0.0012; fadd(new THREE.SphereGeometry(1, 6, 4).scale(sx, sy, 0.0016), hex, [FX + Math.cos(a) * r, y, FZ + Math.sin(a) * r], [0, Math.PI / 2 - a, rollZ]); };
+    for (const [sy, hex] of [[0.322, 0x996536], [0.304, 0xd2a973]]) fadd(new THREE.CylinderGeometry(potR(sy) + 0.0012, potR(sy) + 0.0012, 0.005, 48, 1, true), hex, [FX, sy, FZ]);
     for (let q = 0; q < 14; q++) { const a = q * Math.PI * 2 / 14;
-      decal(a, 0.262, 0.026, 0.0085, 0x2f5a3a, 0.5); decal(a + 0.13, 0.268, 0.024, 0.008, 0x3f7a3c, -0.55); // a leaf pair
+      decal(a, 0.262, 0.026, 0.0085, 0x264a50, 0.5); decal(a + 0.13, 0.268, 0.024, 0.008, 0x557269, -0.55); // a leaf pair
       decal(a + 0.0 + Math.PI / 14, 0.282, 0.0065, 0.0065, 0xc4623a); // terracotta bud between leaves
       decal(a, 0.222, 0.006, 0.006, 0xd9a441); } // mustard dot border
-    // Fourteen slim stems fan out of one tuft: each starts 2.2 cm BELOW the soil (y 0.30), inside the pot, and rises to its own tip; the leaves hang off the tips in three layers (long arching outer leaves,
-    // mid leaves, short upright inner ones), each cupped along its length with a pale midrib.
-    const up = new THREE.Vector3(0, 1, 0);
-    for (let q = 0; q < 16; q++) {
-      const a = q * 2.399, layer = q % 3, tilt = [0.62, 0.4, 0.18][layer] + (q % 4) * 0.03, h = [0.4, 0.48, 0.55][layer] + (q % 5) * 0.03;
-      const ox = Math.cos(a), oz = Math.sin(a), r0 = 0.012 + (q % 4) * 0.008;
-      const base = new THREE.Vector3(FX + ox * r0, 0.30, FZ + oz * r0);
-      const tip = new THREE.Vector3(FX + ox * (r0 + Math.sin(tilt) * h), 0.322 + Math.cos(tilt) * h, FZ + oz * (r0 + Math.sin(tilt) * h));
-      const dir = tip.clone().sub(base), len = dir.length(), mid = base.clone().add(tip).multiplyScalar(0.5);
-      const stemGeo = new THREE.CylinderGeometry(0.0035, 0.0048, len, 5);
-      stemGeo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize()));
-      fadd(stemGeo, 0x5d7a45, [mid.x, mid.y, mid.z]);
-      // leaf: a cupped, arching ellipsoid whose base sits on the stem tip and whose length points outward and droops
-      const L = [0.15, 0.125, 0.095][layer], Wd = [0.052, 0.046, 0.04][layer], droop = [0.55, 0.32, 0.05][layer];
-      const f = new THREE.Vector3(ox * Math.cos(droop), Math.sin(0.35 - droop) * 0.6, oz * Math.cos(droop)).normalize();
-      const xAx = new THREE.Vector3().crossVectors(up, f).normalize(), yAx = new THREE.Vector3().crossVectors(f, xAx).normalize();
-      const leafGeo = new THREE.SphereGeometry(1, 14, 10), lp = leafGeo.attributes.position;
-      for (let i = 0; i < lp.count; i++) { const z = lp.getZ(i); lp.setXYZ(i, lp.getX(i) * Wd * (1 - 0.25 * z * z), lp.getY(i) * 0.006 - 0.022 * z * z + 0.014 * Math.abs(lp.getX(i)), z * L); } // cupped and arched
-      leafGeo.applyMatrix4(new THREE.Matrix4().makeBasis(xAx, yAx, f).setPosition(tip.x + f.x * L, tip.y + f.y * L, tip.z + f.z * L));
-      fadd(leafGeo, q % 3 === 0 ? 0x5b9444 : layer === 2 ? 0x6fa24a : 0x3f7a3c, [0, 0, 0]);
-      const rib = new THREE.CylinderGeometry(0.0016, 0.001, L * 1.7, 4); rib.rotateX(Math.PI / 2);
-      rib.applyMatrix4(new THREE.Matrix4().makeBasis(xAx, yAx, f).setPosition(tip.x + f.x * L + yAx.x * 0.0035, tip.y + f.y * L + yAx.y * 0.0035, tip.z + f.z * L + yAx.z * 0.0035));
-      fadd(rib, 0xa9c47a, [0, 0, 0]);
+    // Each stalk ends at the blade's first midrib point. Lower leaves arch out;
+    // new growth stays upright. Compress only the spread towards the sliding pane.
+    for (let q = 0; q < 19; q++) {
+      const layer = q % 3, a = Math.floor(q / 3) * (layer ? 1.047 : .898) + layer * .42 + .15;
+      const dx = Math.cos(a), dz = Math.sin(a), sway = Math.sin(q * 9.3);
+      const reach = dx < 0 ? .48 : 1;
+      const point = (r, y, side = 0) => new THREE.Vector3(FX + r * dx * reach - side * dz, y, FZ + r * dz + side * dx);
+      const r = [.142, .123, .084][layer] + .026 * sway;
+      const y = [.553, .641, .702][layer] + .067 * Math.cos(q * 4);
+      const tip = point(r, y, .035 * sway);
+      const stalk = new THREE.QuadraticBezierCurve3(
+        point(.024 + .011 * (q % 4), .30), point(.052, y - .084, -.017 * sway), tip);
+      fadd(new THREE.TubeGeometry(stalk, 5, .0044, 5, false), 0x86935d, [0, 0, 0]);
+
+      const length = [.216, .235, .179][layer] + .028 * sway;
+      const rise = [.199, .286, .355][layer] + .055 * sway, drop = [.275, .247, .214][layer] - .038 * Math.cos(q);
+      const width = [.059, .069, .047][layer] * (1 + .18 * sway);
+      const vertices = [], colours = [], indices = [];
+      const green = new THREE.Color([0x657d5a, 0x728961, 0x97a665, 0x53705e, 0x869354][q % 5]);
+      const rows = 12, across = [-1, -.56, -.042, 0, .042, .56, 1];
+      for (let row = 0; row <= rows; row++) {
+        const t = row / rows, arc = Math.sin(Math.PI * t);
+        const center = point(r + length * t, y + rise * t - drop * t * t, .035 * sway + .042 * t * Math.cos(q));
+        const roll = .78 * Math.sin(a * 3 + t * 1.6);
+        for (const [column, u] of across.entries()) {
+          const span = width * (.012 + Math.pow(arc, .78)) * (1.15 - .35 * t);
+          const side = u * span;
+          const vein = Math.sin(35 * t - 4 * Math.abs(u));
+          const lift = span * (.25 * Math.abs(u) + .043 * vein * u * u + (u === 0 ? .048 : 0));
+          vertices.push(center.x - side * dz, center.y + lift + roll * side, center.z + side * dx);
+          const tint = green.clone().multiplyScalar(.7 + .52 * t + .14 * u + .084 * vein);
+          if (u === 0) tint.lerp(new THREE.Color(0xc5cc89), .66 - .39 * t);
+          colours.push(tint.r, tint.g, tint.b);
+          if (row && column) {
+            const i = vertices.length / 3 - 1, j = i - across.length;
+            indices.push(j - 1, j, i, j - 1, i, i - 1);
+          }
+        }
+      }
+      const blade = new THREE.BufferGeometry();
+      blade.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+      blade.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+      blade.setIndex(indices);
+      blade.computeVertexNormals();
+      floorParts.push(blade);
     }
     const floorGeometry = mergeGeometries(floorParts, false); floorParts.forEach((g) => g.dispose()); floorGeometry.computeVertexNormals();
     const floorMesh = new THREE.Mesh(floorGeometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.78, side: THREE.DoubleSide }));
+    // Soft light transmitted through the blades only, preserving the ceramic and soil.
+    floorMesh.material.onBeforeCompile = shader => {
+      shader.vertexShader = "varying float bladeLight;\n" + shader.vertexShader.replace("#include <begin_vertex>", `
+        #include <begin_vertex>
+        bladeLight = smoothstep(.39, .88, position.y);
+      `);
+      shader.fragmentShader = "varying float bladeLight;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
+        outgoingLight += bladeLight * diffuseColor.rgb * .082;
+        #include <opaque_fragment>
+      `);
+    };
     floorMesh.name = "room03-window-floor-plant"; floorMesh.userData.category = "plants"; floorMesh.castShadow = true; floorMesh.receiveShadow = true; scene.add(floorMesh);
   }
   const geometry = mergeGeometries(parts, false);
@@ -6444,8 +6555,8 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   }
   scene.add(centerpieceSlot);
 
-  // Three upright cookbooks on the existing cabinet top; one leans gently against its neighbor.
-  const cookbooks = buildPropGroup(scene, "cookbooks", [-1.52, 2.11, -2.16], ({ box, shape }) => {
+  // Two upright cookbooks and one flat volume on the existing cabinet top.
+  const cookbooks = buildPropGroup(scene, "cookbooks", [-1.52, 2.11, -2.16], ({ shape }) => {
     const addBookPart = (material, size, center, pivotX, tilt) => {
       const geometry = new THREE.BoxGeometry(...size);
       geometry.translate(...center);
@@ -6472,25 +6583,10 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     addBookPart(m.black, [0.24, 0.06, 0.15], [flatX, 0.03, 0], flatX, 0);
     addBookPart(m.porcelain, [0.228, 0.046, 0.146], [flatX + 0.004, 0.03, -0.006], flatX, 0);
     addBookPart(m.black, [0.24, 0.06 * 0.32, 0.008], [flatX, 0.03, 0.079], flatX, 0);
-    // Two sneaker-style shoeboxes, ported from Room 02's bookshelf-top boxes (bedroom.js "shelf-top-shoebox"):
-    // Paul 2026-11-04: one box was the exact cabinet olive and read fake. Now a burnt-orange box with a cream label
-    // and a cream box with a charcoal lid (Room 02 palette, neither close to the olive). Bevelled body, separate
-    // overhanging lid with a dark seam line, a blank side label block and a thumb notch. No logos or text.
-    const shoeboxPalette = [
-      { x: 0.28, body: shoeboxOrange(), lid: shoeboxOrange(), label: m.porcelain },
-      { x: 0.565, body: m.porcelain, lid: m.black, label: m.black },
-    ];
-    for (const { x, body, lid, label } of shoeboxPalette) {
-      box(body, [0.272, 0.160, 0.196], [x, 0.080, 0]);
-      box(lid, [0.282, 0.034, 0.206], [x, 0.160, 0]);
-      shape(new THREE.BoxGeometry(0.2735, 0.004, 0.1975), m.black, [x, 0.1415, 0]);
-      box(label, [0.080, 0.050, 0.003], [x + 0.07, 0.075, 0.0985]);
-      box(label, [0.003, 0.050, 0.060], [x - 0.1365, 0.075, 0]);
-      shape(new THREE.CylinderGeometry(0.014, 0.014, 0.0025, 14, 1, false, 0, Math.PI), m.black, [x, 0.150, 0.1035], [Math.PI / 2, 0, Math.PI / 2]);
-    }
+    addCabinetCases(shape);
   });
   cookbooks.userData.bookCount = 3; // two upright against the shoebox bookend, one lying flat
-  cookbooks.userData.storageBoxCount = 2;
+  cookbooks.userData.storageBoxCount = CABINET_CASES.length;
 }
 
 // Three compact living details, each batched to one vertex-colour mesh. Their
@@ -6937,6 +7033,71 @@ function buildPendant(scene, m) {
   return bulb;
 }
 
+// The v2 top is at 750 mm and its underside at 675. Keep both and the four
+// splayed feet fixed. Seat the leg heads 8 mm into the slab and inset the aprons
+// on the 62 mm shoulders. The centre stretcher meets both end aprons.
+function fitOakFrame(geometry) {
+  const { position, uv } = geometry.attributes;
+  // On this asset only the four tapered posts span the rug and the underside.
+  // The post sides and both caps face inward, exposing the hidden apron ends.
+  const index = geometry.index;
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    const ya = position.getY(a), yb = position.getY(b), yc = position.getY(c);
+    const postCap = ya === yb && yb === yc && (ya < .03 ||
+      (Math.abs(ya - .675) < .0001 && [a, b, c].every(v => {
+        const x = Math.abs(position.getX(v)), z = Math.abs(position.getZ(v));
+        return x > .86 && x < .96 && z > .355 && z < .43;
+      })));
+    if (postCap || Math.max(ya, yb, yc) - Math.min(ya, yb, yc) > .60) {
+      index.setX(i + 1, c); index.setX(i + 2, b);
+    }
+  }
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const ax = Math.abs(x), az = Math.abs(z);
+    if (ax > .86 && ax < .96 && az > .355 && az < .44 && y <= .676) {
+      if (y > .67) position.setY(i, .683);
+      uv.setXY(i, .1 + y, .4 + ax - az);
+    } else if (ax > .82 && ax < .9 && az > .33 && az < .4 && y > .60 && y < .70) {
+      const alongX = Math.abs(ax - .84) < .0001;
+      const end = alongX ? .883 : .374;
+      const side = alongX ? az - .37 : ax - .86;
+      const inset = alongX ? .39 : .90;
+      const cross = inset + side * .75;
+      position.setXYZ(i, Math.sign(x) * (alongX ? end : cross), y, Math.sign(z) * (alongX ? cross : end));
+      uv.setXY(i, .5 + (alongX ? x * .46 : z), .38 + y - .61);
+    } else if (Math.abs(ax - .66) < .0001 && az < .03) {
+      position.setXYZ(i, Math.sign(x) * .89, y + .067, z);
+    }
+  }
+  geometry.computeVertexNormals();
+}
+
+// The v2 GLB has a separate inward-facing strip around the slab. Correct only
+// those triangles and unwrap the cut edge vertically, without moving the top.
+function finishOakEdge(geometry) {
+  const { position, normal, uv } = geometry.attributes;
+  const index = geometry.index;
+  if (!index) return;
+  const strip = new Set();
+  const inward = i => {
+    const x = position.getX(i), z = position.getZ(i);
+    return position.getY(i) > .674 && (Math.abs(x) > .98 || Math.abs(z) > .43)
+      && x * normal.getX(i) + z * normal.getZ(i) < -.1;
+  };
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    if (!inward(a) || !inward(b) || !inward(c)) continue;
+    index.setX(i + 1, c); index.setX(i + 2, b);
+    strip.add(a); strip.add(b); strip.add(c);
+  }
+  for (const i of strip) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    uv.setXY(i, .5 + .43 * x + .08 * z, .34 + (y - .675));
+  }
+}
+
 // Follow the table GLB's lengthwise UVs. Bake four individually sawn leaves
 // into its existing diffuse map once, keeping the original fine grain underneath.
 function finishDiningOak(ctx, width, height) {
@@ -6955,10 +7116,14 @@ function finishDiningOak(ctx, width, height) {
       const ring = Math.sqrt((w + .18) ** 2 + dx * dx * 3.6) * 42 + Math.sin(14 * w);
       const grain = 4 * Math.sin(ring) - 10 * Math.max(0, Math.cos(ring)) ** 8
         + 2.8 * Math.sin(w * 179 + ring) + 4 * Math.sin(w * 8 + phase);
-      const shade = grain + tones[board] - joint;
+      // Narrow walnut stringing inset from the edge. Keep the centre quiet for place settings.
+      const edgeMm = Math.min(2000 * Math.min(u, 1 - u), 900 * Math.min(t, 1 - t));
+      const inlay = 38 * (1 - THREE.MathUtils.smoothstep(Math.abs(edgeMm - 30), 1.4, 3.4));
+      const pores = Math.sin(w * 403 + dx * 73 + 2 * Math.sin(33 * w));
+      const shade = .83 * grain + tones[board] - joint - inlay + 2.3 * pores;
       const i = (y * width + x) * 4;
-      image.data[i] += shade - 9;
-      image.data[i + 1] += shade * .94 - 4;
+      image.data[i] += shade - 15;
+      image.data[i + 1] += shade * .94 - 6;
       image.data[i + 2] += shade * .78 + 2;
     }
   }
@@ -6997,6 +7162,8 @@ function loadFurniture(scene, materials) {
         const softenedMaps = new Set();
         model.traverse((object) => {
           if (!object.isMesh) return;
+          finishOakEdge(object.geometry);
+          fitOakFrame(object.geometry);
           const list = Array.isArray(object.material) ? object.material : [object.material];
           for (const material of list) {
             const map = material?.map;
@@ -7012,7 +7179,7 @@ function loadFurniture(scene, materials) {
             map.image = canvas;
             map.anisotropy = 4;
             map.needsUpdate = true;
-            material.roughness = 0.56;
+            material.roughness = 0.48;
             material.needsUpdate = true;
             softenedMaps.add(map);
           }
@@ -7308,19 +7475,21 @@ function addRoom03Lamps(scene, materials) {
 
 function buildRoom03WindowCurtains(scene, materials) {
   const positions = [], uvs = [], indices = [];
-  const columns = 12, rows = 18;
+  const columns = 24, rows = 9;
   for (const side of [-1, 1]) {
     const offset = positions.length / 3;
     for (let row = 0; row <= rows; row++) {
       const v = row / rows;
       for (let column = 0; column <= columns; column++) {
         const u = column / columns;
-        const pleat = Math.cos(u * Math.PI * 8);
-        const hem = Math.sin(u * Math.PI * 8) * 0.006;
+        const phase = u * Math.PI * 8 + .33 * Math.sin(11 * u + side + 2.5 * v);
+        const pleat = Math.cos(phase) * (.031 + .006 * Math.sin(8 * u + side - v));
+        const hem = Math.sin(phase) * .004 + .002 * Math.sin(10 * u);
+        const spread = .324 + .056 * v ** 1.5;
         positions.push(
-          -2.72 + pleat * 0.027,
+          -2.715 + pleat + .015 * v * v,
           2.305 - v * 2.297 + hem * v,
-          side * 1.84 + (u - 0.5) * 0.38 + Math.sin(u * Math.PI * 8) * 0.012,
+          side * 1.84 + (u - .5) * spread + .006 * Math.sin(phase) * Math.sin(Math.PI * u),
         );
         uvs.push(side < 0 ? 1 - u : u, v);
       }
@@ -7350,8 +7519,11 @@ function buildRoom03WindowCurtains(scene, materials) {
     cloth.fillStyle = folds;
     cloth.fillRect(0, y, 128, 4);
   }
-  cloth.fillStyle = "rgba(98,67,35,.25)";
-  for (const y of [9, 12, 745, 748]) cloth.fillRect(0, y, 128, 1);
+  cloth.fillStyle = "rgba(91,62,37,.12)";
+  cloth.fillRect(0, 0, 128, 28);
+  cloth.fillRect(0, 739, 128, 29);
+  cloth.fillStyle = "rgba(91,62,37,.4)";
+  for (const y of [22, 25, 740, 743]) cloth.fillRect(0, y, 128, 1);
   for (const x of [1, 126]) cloth.fillRect(x, 0, 1, 768);
   curtainWeave.wrapS = curtainWeave.wrapT = THREE.ClampToEdgeWrapping;
   const material = new THREE.MeshStandardMaterial({
@@ -9460,6 +9632,15 @@ export async function start({ stage, onReady = () => {} }) {
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(stage);
   resize(); controls.update(); setMood("daylight");
   await furniture.ready;
+  if (furniture.status.table === "glb") {
+    // The initial four rug patches follow the narrower procedural fallback.
+    const patches = contactShadow.geometry.attributes.position;
+    for (let i = 0; i < 16; i++) {
+      patches.setX(i, patches.getX(i) + (i < 8 ? -.11 : .11));
+      patches.setZ(i, patches.getZ(i) + (i % 8 < 4 ? -.11 : .11));
+    }
+    patches.needsUpdate = true;
+  }
   tintDiningTable(MOOD_LOOK[currentMood].tableTint);
   tablewareGroup = buildTableware(scene, reflectionEnv);
   const thanksgivingDecor = buildThanksgivingDecor(scene, reflectionEnv);
