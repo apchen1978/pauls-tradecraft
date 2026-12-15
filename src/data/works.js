@@ -711,7 +711,7 @@ export const works = [
     span: "md:col-span-2",
     icon: "game",
     verified: true,
-    link: "https://apchen1978.github.io/mg-desktop-pet-demo/",
+    link: "/mg-mini-demo/",
     linkLabel: { zh: "試用 Web Mini Demo", en: "Try Web Mini Demo" },
     zh: {
       title: "MG Desktop Pet",

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
-const PET_URL = "https://apchen1978.github.io/mg-desktop-pet-demo/";
+const PET_URL = "/mg-mini-demo/";
 
 export default function MgQuickPlay() {
   const { lang } = useLang();

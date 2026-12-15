@@ -856,7 +856,7 @@ const dict = {
           cta: "和 MG 玩一下",
           boundary: "網頁迷你版，功能比桌面版精簡；不代表任何成效。",
           branch: "light-tech",
-          href: "https://apchen1978.github.io/mg-desktop-pet-demo/",
+          href: "/mg-mini-demo/",
         },
         {
           title: "90 秒看懂 · 這張海外訂單，現在該不該報價？",
@@ -2016,7 +2016,7 @@ const dict = {
           cta: "Play with MG",
           boundary: "A lighter web version of the desktop app, not an outcome claim.",
           branch: "light-tech",
-          href: "https://apchen1978.github.io/mg-desktop-pet-demo/?lang=en",
+          href: "/mg-mini-demo/?lang=en",
         },
         {
           title: "90-Second Read",
