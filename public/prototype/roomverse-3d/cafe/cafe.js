@@ -323,6 +323,59 @@ function makeWindowCaneTexture() {
   return texture;
 }
 
+// Bake the smaller stones on the soil disc after the plant loads. The six raised
+// stones share its UVs and material, so the whole pot dressing stays one draw.
+function windowGravel(soil, raised, random) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#69574a";
+  g.fillRect(0, 0, 256, 256);
+  g.translate(128, 128);
+  g.scale(128 / soil.r, 128 / soil.r);
+  const stones = [...raised];
+  // Leave the stem and inner lip clear. Fill the larger gaps first.
+  for (const size of [0.014, 0.009, 0.006]) {
+    for (let i = 0; i < 1600; i++) {
+      const r = size * (0.85 + 0.30 * random());
+      const a = random() * Math.PI * 2, d = Math.sqrt(random()) * (soil.r - r - 0.008);
+      const x = d * Math.cos(a), z = d * Math.sin(a);
+      if (d < r + 0.022 || stones.some(s => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + r) ** 2)) continue;
+      stones.push({ x, z, r });
+    }
+  }
+  for (const { x, z, r } of stones) {
+    g.save();
+    g.translate(x, z);
+    g.scale(r, r);
+    const shade = g.createRadialGradient(-0.42, -0.48, 0, 0, 0, 1.05);
+    shade.addColorStop(0, "#fffbef");
+    shade.addColorStop(0.55, random() < 0.65 ? "#e8e2d4" : "#bfb5a5");
+    shade.addColorStop(0.88, "#a09684");
+    shade.addColorStop(1, "#695c4b");
+    g.fillStyle = shade;
+    g.rotate(random() * Math.PI);
+    g.scale(1, 0.78 + 0.21 * random());
+    g.beginPath();
+    g.moveTo(-1, 0);
+    g.bezierCurveTo(-1, -1.24, 0.78, -1.49, 1, -0.2);
+    g.bezierCurveTo(1.23, 1.28, -1, 1.4, -1, 0);
+    g.fill();
+    g.restore();
+  }
+  const rim = g.createRadialGradient(0, 0, 0, 0, 0, soil.r);
+  rim.addColorStop(0.80, "rgba(38,21,10,0)");
+  rim.addColorStop(0.96, "rgba(38,21,10,.48)");
+  rim.addColorStop(0.98, "#8d5d36");
+  rim.addColorStop(1, "#cfa071");
+  g.fillStyle = rim;
+  g.fillRect(-soil.r, -soil.r, soil.r * 2, soil.r * 2);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
 // A very fine cross weave for cane surfaces; the height contrast stays low so it reads as texture, not raised wire.
 function makeCaneBumpTexture() {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 256;
@@ -2278,19 +2331,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (!src) return; const g = src.clone(); g.name = name; g.scale.setScalar(height); g.position.set(x, 0, z); scene.add(g); dirtyShadows(); render();
   });
   floorPlant("floor-plant-window", -2.88, -0.62, 1.55).then(() => {
-    // The pot had no soil (Paul 2026-11-18), the same fix as Rooms 02 and 01: a soil disc 8 mm (at Room 01's size) below the lip with a little colour noise and six
-    // pebbles, one vertex-coloured mesh. Measured on Room 01's copy of this model (lip at 0.281 of the plant's height, pot centre 0.027 h left of and 0.019 h behind
+    // The pot had no soil (Paul 2026-11-18), the same fix as Rooms 02 and 01: a soil disc 8 mm (at Room 01's size) below the lip with white gravel and six raised
+    // pebbles, one textured mesh. Measured on Room 01's copy of this model (lip at 0.281 of the plant's height, pot centre 0.027 h left of and 0.019 h behind
     // the plant's box centre, inner radius 0.147 h), scaled to this one's 1.55 m.
     if (!scene.getObjectByName("floor-plant-window")) return;
-    const H = 1.55, soilParts = [], soilColor = new THREE.Color(), SOIL = { x: -2.88 - .0267 * H, z: -.62 + .0188 * H, y: .2756 * H, r: .1467 * H };
-    const tint = (geo, pick) => { const n = geo.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) pick(i).toArray(arr, i * 3); geo.setAttribute("color", new THREE.Float32BufferAttribute(arr, 3)); return geo; };
+    const H = 1.55, SOIL = { x: -2.88 - .0267 * H, z: -.62 + .0188 * H, y: .2756 * H, r: .1467 * H };
     let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const disc = new THREE.RingGeometry(0, SOIL.r, 32, 4).rotateX(-Math.PI / 2); disc.deleteAttribute("uv");
-    soilParts.push(tint(disc, () => soilColor.set("#3b2a1e").offsetHSL(0, 0, (rnd() - .5) * .06)).translate(SOIL.x, SOIL.y, SOIL.z));
-    for (let i = 0; i < 6; i++) { const a = i * 1.9 + .4, d = .08 + (i % 3) * .04, pr = .009 + (i % 2) * .003;
-      const pebble = new THREE.SphereGeometry(pr, 6, 4).scale(1.2, .55, 1).translate(SOIL.x + Math.cos(a) * d, SOIL.y + pr * .3, SOIL.z + Math.sin(a) * d);
-      pebble.deleteAttribute("uv"); soilParts.push(tint(pebble, () => soilColor.set(i % 2 ? "#a49a8c" : "#cfc6b8"))); }
-    const soil = new THREE.Mesh(mergeGeometries(soilParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+    const disc = new THREE.RingGeometry(0, SOIL.r, 32, 4).rotateX(-Math.PI / 2);
+    const parts = [disc], raised = [];
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.9 + .4, d = .08 + (i % 3) * .04, r = .009 + (i % 2) * .003;
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      raised.push({ x, z, r: r * 1.2 });
+      parts.push(new THREE.SphereGeometry(r, 6, 4).scale(1.2, .55, 1).translate(x, r * .3, z));
+    }
+    const geometry = mergeGeometries(parts, false);
+    const { position, uv } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(i, .5 + position.getX(i) / (2 * SOIL.r), .5 - position.getZ(i) / (2 * SOIL.r));
+    }
+    geometry.translate(SOIL.x, SOIL.y, SOIL.z);
+    const map = windowGravel(SOIL, raised, rnd);
+    const soil = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, roughness: .93, emissiveMap: map, emissive: 0x645d51 }));
     soil.name = "floor-plant-window-soil"; soil.receiveShadow = true; scene.add(soil); dirtyShadows(); render();
   });
 
