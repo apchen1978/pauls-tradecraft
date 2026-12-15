@@ -4,6 +4,7 @@
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
+import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=5";
@@ -793,7 +794,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       showPropStory(now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
-    if (story) showPropStory(story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
+    if (story) showPropStory(story === "bedside-phone" && mood === "night" ? "phone-music" : story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
   });
   el.addEventListener("pointercancel", endDrag);
 
@@ -815,6 +816,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "hint-work": { zh: "點一下：螢幕邊的小便條。", en: "Tap: the little note on the monitor." },
     "hint-bed": { zh: "點一下：床頭的手機。", en: "Tap: the phone by the bed." },
     "desk-note": { zh: "便條 2/3：「今晚早點睡，明天的光更好。」", en: "Note 2/3: “Go to bed early tonight; tomorrow's light is better.”" },
+    "phone-music": { zh: "手機螢幕上的月亮，和杯子上的那一輪很像。", en: "The moon on the phone looks just like the one on the cup." },
     "bedside-phone-lit": { zh: "手機亮了一下：「到家了嗎？窗邊的燈幫你開著。」", en: "The phone lights up: “Home yet? I left the window lamp on for you.”" },
   };
   const storyCaption = document.createElement("div");
@@ -1433,9 +1435,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   part(box(.34, .06, .34), new THREE.MeshStandardMaterial({ color: "#1f1d1b", roughness: .7 }), "bedside-plinth", tx, .03, tz);
   for (const y of [.18, .385]) part(rb(.34, .185, .012), creamBody, "bedside-drawer", tx, y, tz + .19 + .003);
   part(box(.34, .01, .008), new THREE.MeshStandardMaterial({ color: "#5a3f2c", roughness: .6 }), "bedside-drawer-gap", tx, .283, tz + .193);
-  // lived-in clutter on the bedside table (Paul 2026-10-24: someone lives here): a phone lying face down. The two-book stack is gone (Paul 2026-11-18: it ran
-  // into the lamp base and read as two plain blocks); the glasses case now lies on the wood and two vitamin bottles stand at the back left (in the pocket set below).
-  { const phone = part(rb(.072, .009, .15), new THREE.MeshStandardMaterial({ color: "#1b1c1f", roughness: .35 }), "bedside-phone", tx + .075, .5 + .0045, tz - .09); phone.rotation.y = .5;
+  // Phone screen faces up for a quiet night display or a series notification.
+  { const phone = part(rb(.072, .009, .15), new THREE.MeshStandardMaterial({ color: "#25272e", roughness: .32, metalness: .35 }), "bedside-phone", tx + .149, .5041, tz - .051);
+    phone.rotation.y = .106;
     // Series night (Paul 2026-11-11): the phone is turned face up and its screen lights a notification now and then. The glass is on the face that
     // lies against the wood (local -y), so it only shows once the phone is flipped. No text on the glass; the message appears when it is tapped.
     const screenCanvas = document.createElement("canvas"); screenCanvas.width = 128; screenCanvas.height = 272;
@@ -1450,7 +1452,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     screenMat.name = "bedside-phone-screen";
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(.066, .143), screenMat);
     screen.name = "bedside-phone-screen"; screen.rotation.x = Math.PI / 2; screen.position.y = -.00455;
-    phone.add(screen); phone.userData.screenMat = screenMat;
+    phone.add(screen); phone.userData.screenMat = screenMat; phone.userData.notification = screenTexture;
     // A soft cool-white glow on the wood around the phone: the bedside table is small in every look and the lamp hides the phone, so the lit glass
     // itself would not read; what a visitor sees in a dark room is the pool of light it throws. Additive, 36 cm across, only as bright as the pulse.
     const glowCanvas = document.createElement("canvas"); glowCanvas.width = glowCanvas.height = 64;
@@ -1460,9 +1462,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const glowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), color: "#a9c2ff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     glowMat.name = "bedside-phone-glow";
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(.36, .36), glowMat);
-    glow.name = "bedside-phone-glow"; glow.rotation.x = -Math.PI / 2; glow.position.set(tx + .075, .5 + .012, tz - .09); // 12 mm above the wood: at 2 mm it sank into the table top and drew nothing
+    glow.name = "bedside-phone-glow"; glow.rotation.x = -Math.PI / 2; glow.position.set(phone.position.x, .512, phone.position.z); // 12 mm above the wood: at 2 mm it sank into the table top and drew nothing
     phone.parent.add(glow); phone.userData.glowMat = glowMat;
-    phone.userData.screenMesh = screen; phone.userData.glowMesh = glow; screen.visible = false; glow.visible = false; } // both are drawn only in series night: no cost in any other mood
+    phone.userData.screenMesh = screen; phone.userData.glowMesh = glow; screen.visible = false; glow.visible = false; }
   const footProfile = [[0, 0], [55, 0], [59, 5], [59, 8], [58, 11], [62, 20], [61, 27], [51, 54], [36, 90],
     [24, 128], [22, 143], [21, 158], [22, 170], [30, 200], [34, 215], [0, 215]];
   const foot = new THREE.LatheGeometry(footProfile.map(([r, y]) => new THREE.Vector2(r / 1000, y / 1000)), 32);
@@ -1472,21 +1474,19 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const linenShade = shadeLinen(compact);
   part(new THREE.CylinderGeometry(.012, .012, .1, 8), metalMat, "lamp-stem", tx, .73, tz);
   part(new THREE.CylinderGeometry(.075, .14, .17, 28, 1, true), new THREE.MeshStandardMaterial({ color: "#f4e6c8", emissiveMap: linenShade, emissive: "#ffe1ad", emissiveIntensity: .35, roughness: .9, side: THREE.DoubleSide }), "lamp-shade", tx, .785, tz);
-  // Pocket set for the bedside. The lamp, phone and mug already fill the middle; the two-book stack (Paul 2026-10-24) is the visible front-left,
-  // so the glasses case sits on the upper book and the pouch, coiled cable and charge puck sit on the open right-hand wood, where a turn toward
-  // the bed shows them. No text, no brands. Two meshes. The puck changes its emissive read with the mood; it is not a new light.
-  const BEDSIDE_POCKET_EMBED = 0.002, BEDSIDE_POCKET_CASE_EMBED = 0.0015;
+  // Cast onto the actual tops after both the nightstand and desk have been built.
+  const BEDSIDE_POCKET_EMBED = .002;
   const BEDSIDE_POCKET_GLOW = { focus: 0.02, weekend: 1.8, golden: 0.85, night: 2.4, sunday: 0.02, series: 2.0 };
   const pocketGlowMat = new THREE.MeshStandardMaterial({ color: "#6e5840", emissive: "#ffb15a", emissiveIntensity: BEDSIDE_POCKET_GLOW.focus, roughness: .4 });
-  const bedsidePocket = (() => {
+  function buildTableProps() {
     scene.updateMatrixWorld(true);
-    const top = root.getObjectByName("bedside-top");
+    const top = root.getObjectByName("bedside-top"), worktop = desk.getObjectByName("desk-top");
     const ray = new THREE.Raycaster();
     const yawOf = (lx, lz, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return [lx * c + lz * s, -lx * s + lz * c]; };
-    const supportY = (x, z) => {
+    const supportY = (x, z, surface) => {
       ray.set(new THREE.Vector3(x, .9, z), new THREE.Vector3(0, -1, 0));
-      const hit = ray.intersectObject(top, false)[0];
-      if (!hit) throw new Error(`bedside pocket missed the nightstand at ${x.toFixed(3)}, ${z.toFixed(3)}`);
+      const hit = ray.intersectObject(surface, false)[0];
+      if (!hit) throw new Error(`missed ${surface.name} at ${x.toFixed(3)}, ${z.toFixed(3)}`);
       return hit.point.y;
     };
     const paint = (geo, hex) => {
@@ -1495,78 +1495,59 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       geo.setAttribute("color", new THREE.Float32BufferAttribute(arr, 3));
       return geo;
     };
-    const fit = [], boxes = {}, solids = [];
-    const seat = (geo, { name, support, x, z, yaw = 0, halfY, footprint, bottomY }) => {
-      const ys = footprint.map(([lx, lz]) => { const [dx, dz] = yawOf(lx, lz, yaw); return supportY(x + dx, z + dz); });
-      const bottom = bottomY ?? ys[0] - BEDSIDE_POCKET_EMBED;
-      const gaps = ys.map((y) => (bottom - y) * 1000);
-      fit.push({ name, support, gapMm: +((bottom - ys[0]) * 1000).toFixed(2), minGapMm: +Math.min(...gaps).toFixed(2), maxGapMm: +Math.max(...gaps).toFixed(2) });
+    const fit = [], boxes = {}, solids = [], deskParts = [], deskBoxes = {};
+    const seat = (geo, { name, support, x, z, yaw = 0, halfY, footprint }) => {
+      const surface = support === "desk-top" ? worktop : top;
+      const bottom = supportY(x, z, surface) - (surface === worktop || name === "glasses-case" ? .001 : BEDSIDE_POCKET_EMBED);
       geo.rotateY(yaw);
       geo.translate(x, bottom + halfY, z);
       geo.computeBoundingBox();
-      boxes[name] = geo.boundingBox.clone();
+      (surface === worktop ? deskBoxes : boxes)[name] = geo.boundingBox.clone();
+      const gaps = footprint.map(([lx, lz]) => {
+        const [dx, dz] = yawOf(lx, lz, yaw);
+        return (geo.boundingBox.min.y - supportY(x + dx, z + dz, surface)) * 1000;
+      });
+      fit.push({ name, support, gapMm: +gaps[0].toFixed(2), minGapMm: +Math.min(...gaps).toFixed(2), maxGapMm: +Math.max(...gaps).toFixed(2) });
       return geo;
     };
-    const caseSize = [.036, .018, .1], caseYaw = .25, caseHalfY = caseSize[1] / 2;
-    const caseX = tx - .12, caseZ = tz + .09; // front left of the top, where the books were: 28 mm clear of the lamp base
-    const caseFoot = [[0, 0], [caseSize[0] / 2, caseSize[2] / 2], [caseSize[0] / 2, -caseSize[2] / 2], [-caseSize[0] / 2, caseSize[2] / 2], [-caseSize[0] / 2, -caseSize[2] / 2]];
-    const seamH = .003, claspH = .006;
-    const caseGeo = paint(new THREE.BoxGeometry(...caseSize), "#6d7a62");
-    const caseYs = caseFoot.map(([lx, lz]) => { const [dx, dz] = yawOf(lx, lz, caseYaw); return supportY(caseX + dx, caseZ + dz); });
-    const caseBottomY = caseYs[0] - BEDSIDE_POCKET_EMBED;
-    const caseCenterYLive = caseBottomY + caseHalfY;
-    caseGeo.rotateY(caseYaw);
-    caseGeo.translate(caseX, caseCenterYLive, caseZ);
-    caseGeo.computeBoundingBox();
-    boxes["glasses-case"] = caseGeo.boundingBox.clone();
-    const caseGaps = caseYs.map((y) => (caseBottomY - y) * 1000);
-    fit.push({ name: "glasses-case", support: "bedside-top", gapMm: +((caseBottomY - caseYs[0]) * 1000).toFixed(2), minGapMm: +Math.min(...caseGaps).toFixed(2), maxGapMm: +Math.max(...caseGaps).toFixed(2) });
-    solids.push(caseGeo);
-    const lid = (geo, name, hex, height, ly, local) => {
-      geo.translate(local[0], ly, local[1]);
-      geo.rotateY(caseYaw);
-      geo.translate(caseX, caseCenterYLive, caseZ);
-      geo.computeBoundingBox();
-      const bottom = caseCenterYLive + ly - height / 2, supportTop = caseCenterYLive + caseHalfY;
-      fit.push({ name, support: "glasses-case", gapMm: +((bottom - supportTop) * 1000).toFixed(2), minGapMm: +((bottom - supportTop) * 1000).toFixed(2), maxGapMm: +((bottom - supportTop) * 1000).toFixed(2) });
-      boxes[name] = geo.boundingBox.clone();
-      solids.push(paint(geo, hex));
-    };
-    lid(new THREE.BoxGeometry(.0045, seamH, .09), "glasses-seam", "#3c4338", seamH, caseHalfY - BEDSIDE_POCKET_CASE_EMBED + seamH / 2, [0, 0]);
-    lid(new THREE.BoxGeometry(.012, claspH, .014), "glasses-clasp", "#b08a5a", claspH, caseHalfY - BEDSIDE_POCKET_CASE_EMBED + claspH / 2, [0, .032]);
-    // The plain beige block on the front-right corner was a "soft pouch" that read as nothing (Paul 2026-11-18). It is now a matchbox (for the candle-and-records
-    // evenings): 50 x 15 x 36 mm, an ivory tray, a blue top label with a small mustard sun and a red bar (shapes only), and a brown striker strip on each long side.
-    const pouchSize = [.05, .015, .036], pouchYaw = 0, pouchX = tx + .185, pouchZ = tz + .19; // square to the corner; the mug moved 1 cm toward the lamp so it keeps 15 mm
+    const caseSize = [.062, .035, .155], caseYaw = -.255, caseX = tx - .131, caseZ = tz + .093;
+    const shell = glassesShell(...caseSize), rim = shell.attributes.position, footprint = [];
+    for (let i = 0; i < rim.count && rim.getY(i) === 0; i++) footprint.push([rim.getX(i), rim.getZ(i)]);
+    solids.push(seat(shell, { name: "glasses-case", support: "bedside-top", x: caseX, z: caseZ, yaw: caseYaw, halfY: 0, footprint }));
+    const clasp = paint(new THREE.BoxGeometry(.003, .006, .017), "#c09659");
+    clasp.translate(caseSize[0]/2, .017, 0).rotateY(caseYaw).translate(caseX, shell.boundingBox.min.y, caseZ);
+    clasp.computeBoundingBox();
+    boxes["glasses-clasp"] = clasp.boundingBox.clone();
+    solids.push(clasp);
+    const pouchSize = [.05, .015, .036], pouchYaw = .26, pouchX = -1.542, pouchZ = -2.255;
     const pouchFoot = [[0, 0], [pouchSize[0] / 2, pouchSize[2] / 2], [pouchSize[0] / 2, -pouchSize[2] / 2], [-pouchSize[0] / 2, pouchSize[2] / 2], [-pouchSize[0] / 2, -pouchSize[2] / 2]];
-    const matchbox = seat(new THREE.BoxGeometry(...pouchSize), { name: "matchbox", support: "bedside-top", x: pouchX, z: pouchZ, yaw: pouchYaw, halfY: pouchSize[1] / 2, footprint: pouchFoot });
-    solids.push(paint(matchbox, "#efe6d2"));
+    const matchbox = seat(new THREE.BoxGeometry(...pouchSize), { name: "matchbox", support: "desk-top", x: pouchX, z: pouchZ, yaw: pouchYaw, halfY: pouchSize[1] / 2, footprint: pouchFoot });
+    deskParts.push(paint(matchbox, "#efe6d2"));
     const boxBottom = matchbox.boundingBox.min.y;
-    const onBox = (geo, hex, lx, ly, lz) => { geo.translate(lx, ly, lz); geo.rotateY(pouchYaw); geo.translate(pouchX, boxBottom, pouchZ); solids.push(paint(geo, hex)); };
+    const onBox = (geo, hex, lx, ly, lz) => { geo.translate(lx, ly, lz); geo.rotateY(pouchYaw); geo.translate(pouchX, boxBottom, pouchZ); deskParts.push(paint(geo, hex)); };
     onBox(new THREE.BoxGeometry(.044, .001, .03), "#2f5d7c", 0, pouchSize[1] + .0002, 0); // label, 0.3 mm into the top
     onBox(new THREE.CylinderGeometry(.006, .006, .0008, 10), "#e0b24a", -.008, pouchSize[1] + .0008, -.002);
     onBox(new THREE.BoxGeometry(.016, .0008, .003), "#c4472f", .01, pouchSize[1] + .0008, .006);
     for (const side of [-1, 1]) onBox(new THREE.BoxGeometry(.044, .009, .001), "#5a3826", 0, pouchSize[1] / 2, side * (pouchSize[2] / 2 + .0002));
-    // Two vitamin bottles at the back left (Room 01's pair, vertex coloured here): white with red bands and a white screw cap, and a cream one with an orange
-    // flip-top. 78 and 82 mm clear of the lamp base. Both stand 2 mm into the wood like every pocket piece.
     const bottle = (name, x, z, r, h, bodyHex, bands, capR, capY0, capY1, capHex) => {
       const foot = [[0, 0]]; for (let i = 0; i < 8; i++) foot.push([r * .9 * Math.cos(i * Math.PI / 4), r * .9 * Math.sin(i * Math.PI / 4)]);
       const prof = [[0, 0], [r - .003, 0], [r, .003], [r, h - .006], [r - .004, h], [r * .78, h + .002], [r * .78, capY0 + .002], [0, capY0 + .002]];
-      const body = seat(new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 16), { name, support: "bedside-top", x, z, halfY: 0, footprint: foot });
-      solids.push(paint(body, bodyHex));
+      const body = seat(new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 16), { name, support: "desk-top", x, z, halfY: 0, footprint: foot });
+      deskParts.push(paint(body, bodyHex));
       const bottom = body.boundingBox.min.y;
-      for (const [y0, y1, hex] of bands) solids.push(paint(new THREE.CylinderGeometry(r + .0004, r + .0004, y1 - y0, 16, 1, true).translate(x, bottom + (y0 + y1) / 2, z), hex));
+      for (const [y0, y1, hex] of bands) deskParts.push(paint(new THREE.CylinderGeometry(r + .0004, r + .0004, y1 - y0, 16, 1, true).translate(x, bottom + (y0 + y1) / 2, z), hex));
       const cap = new THREE.CylinderGeometry(capR, capR, capY1 - capY0, 16).translate(x, bottom + (capY0 + capY1) / 2, z);
-      cap.computeBoundingBox(); boxes[name + "-cap"] = cap.boundingBox.clone(); solids.push(paint(cap, capHex));
+      cap.computeBoundingBox(); deskBoxes[name + "-cap"] = cap.boundingBox.clone(); deskParts.push(paint(cap, capHex));
     };
-    bottle("vitamin-white", tx - .13, tz - .11, .0275, .072, "#f7f6f1", [[.012, .02, "#d9262b"], [.058, .066, "#d9262b"], [.028, .05, "#d9262b"]], .03, .08, .105, "#f2f1ec");
-    bottle("vitamin-orange", tx - .07, tz - .155, .025, .08, "#f6f4ed", [[.03, .034, "#79976b"], [.044, .05, "#c66b3e"]], .0255, .08, .102, "#e58124");
-    const coilR = .016, coilTube = .0032, coilX = tx + .175, coilZ = tz + .02;
+    bottle("vitamin-white", -1.65, -2.323, .0275, .072, "#f7f6f1", [[.012, .02, "#d9262b"], [.058, .066, "#d9262b"], [.028, .05, "#d9262b"]], .03, .08, .105, "#f2f1ec");
+    bottle("vitamin-orange", -1.579, -2.359, .025, .08, "#f6f4ed", [[.03, .034, "#79976b"], [.044, .05, "#c66b3e"]], .0255, .08, .102, "#e58124");
+    const coilR = .016, coilTube = .0032, coilX = tx - .045, coilZ = tz - .159;
     const coilFoot = [[0, 0]];
     for (let i = 0; i < 8; i++) coilFoot.push([(coilR + coilTube) * Math.cos(i * Math.PI / 4), (coilR + coilTube) * Math.sin(i * Math.PI / 4)]);
     const coilGeo = paint(new THREE.TorusGeometry(coilR, coilTube, 6, 14), "#2c2e32");
     coilGeo.rotateX(Math.PI / 2);
     solids.push(seat(coilGeo, { name: "cable-coil", support: "bedside-top", x: coilX, z: coilZ, halfY: coilTube, footprint: coilFoot }));
-    const puckR = .011, puckH = .008, puckX = tx + .188, puckZ = tz + .048;
+    const puckR = .011, puckH = .008, puckX = coilX + .013, puckZ = coilZ + .028;
     const puckFoot = [[0, 0]];
     for (let i = 0; i < 8; i++) puckFoot.push([puckR * Math.cos(i * Math.PI / 4), puckR * Math.sin(i * Math.PI / 4)]);
     const leadYaw = Math.atan2(-(puckZ - coilZ), puckX - coilX);
@@ -1582,17 +1563,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     set.name = "bedside-pocket-set"; set.castShadow = false; set.receiveShadow = true; group.add(set);
     const puck = new THREE.Mesh(puckGeo, pocketGlowMat);
     puck.name = "bedside-pocket-puck"; puck.castShadow = false; puck.receiveShadow = true; group.add(puck);
-    const names = ["glasses-case", "matchbox", "cable-coil", "charge-puck", "vitamins"];
+    // Keep desk props outside the bedside story hit box and move them as one mesh.
+    const supplies = new THREE.Mesh(mergeGeometries(deskParts, false), set.material);
+    deskParts.forEach(g => g.dispose());
+    supplies.name = "desk-supplies";
+    supplies.receiveShadow = true;
+    root.add(supplies);
+    const names = ["glasses-case", "cable-coil", "charge-puck"];
     return {
-      names, meshes: 2, meshNames: [set.name, puck.name], vertices: merged.attributes.position.count + puckGeo.attributes.position.count, fit, boxes,
+      supplies, deskBoxes, names, meshes: 2, meshNames: [set.name, puck.name], vertices: merged.attributes.position.count + puckGeo.attributes.position.count, fit, boxes,
       pieces: {
         "glasses-case": { w: caseSize[0], h: caseSize[1], d: caseSize[2] },
-        "matchbox": { w: pouchSize[0], h: pouchSize[1], d: pouchSize[2] },
         "cable-coil": { outer: (coilR + coilTube) * 2, tube: coilTube * 2 },
         "charge-puck": { d: puckR * 2, h: puckH },
       },
     };
-  })();
+  }
 
   // ---------- work / game zone: desk along the west wall, ultrawide monitor, console, gaming chair ----------
   // Real sizes: desk 140 x 65 cm, top at 75 cm; 34-inch ultrawide panel 80 x 34 cm; chair seat at 48 cm. Built facing +z and turned so the
@@ -1766,6 +1752,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   });
   // The seat and back share one mesh. Walnut and brass share the other.
   const chair = new THREE.Group(); chair.name = "chair"; chair.position.set(-.93, 0, -1.75); chair.rotation.y = -Math.PI / 2 + .1; root.add(chair);
+  const bedsidePocket = buildTableProps();
   const deskChair = buildDeskChair(chair, compact);
 
   // Lived-in (Paul 2026-10-23: a casual young person really lives here): Codex's sneakers (batch 15) kicked off just inside the door on a small mat, and a
@@ -2088,6 +2075,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   let mugSteam = null;
   loadGlb(new URL("./models/mug-v1.glb", import.meta.url).href, { height: .095, roughness: .4 }).then((g) => {
     g.name = "bedside-mug"; g.position.set(tx + .09, .5, tz + .1); g.rotation.y = -.7; root.add(g);
+    finishMoonCup(g);
     mugSteam = bedsideWisp(g, steamPhase);
     if (mugSteam) root.add(mugSteam);
     redraw();
@@ -2418,6 +2406,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     mesh.name = `speaker-pair-${kind}`; mesh.castShadow = true; mesh.receiveShadow = true; speakers.add(mesh);
   }
 
+  finishListeningCorner(root);
+
   // ---------- lived-in details: posters, a real plant, blind, switch and sockets, ceiling light ----------
   // Like Room 01, the room should hold what a real home holds. Posters are Codex's prints (no text, no real people or brands),
   // the plant is Room 01's image-to-3D plant, and the small fittings sit where an electrician would put them.
@@ -2579,34 +2569,42 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const curtains = new THREE.Group(); curtains.name = "curtains"; curtains.visible = chosen.window === "linen"; root.add(curtains);
   const linenMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: weaveTexture("#efe8da", "#c9bfa9"), roughness: 1, side: THREE.DoubleSide });
   { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, WINDOW.w + .6, 10), metalMat); rod.rotation.z = Math.PI / 2; rod.position.set(WINDOW.x, wTop + .2, -HD + .12); rod.name = "curtain-rod"; curtains.add(rod); }
-  for (const side of [-1, 1]) {
-    // Gathered at the rod: keep the upper folds orderly, then let their spacing relax slightly toward the hem.
-    // The two existing grids also turn the side edges and hem forward as shallow folded-return cues without adding vertices.
-    const CURTAIN_HEM = .95, H = wTop + .19 - CURTAIN_HEM, g = new THREE.PlaneGeometry(.3, H, 34, 12), pos = g.attributes.position, TAU = Math.PI * 2;
-    const smooth = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
-    for (let i = 0; i < pos.count; i++) {
-      // t is clamped to 0..1: on the top row, rounding can leave it a hair over 1, and Math.pow of a negative number is NaN, which made that row vanish and its neighbour black
-      const u = pos.getX(i) / .3 + .5, t = Math.min(1, Math.max(0, (pos.getY(i) + H / 2) / H)), open = Math.pow(1 - t, 1.3);
-      const upper = smooth(.42, .98, t), lower = 1 - upper, hem = 1 - smooth(0, .14, t);
-      const phaseU = u + .045 * lower * Math.sin(TAU * (1.05 * u + side * .14));
-      const ph = side * .18 + .08 * open + .11 * lower * Math.sin(TAU * (1.3 * u + side * .08));
-      const wave = .62 * Math.sin(TAU * (2.5 * phaseU + ph)) + .28 * Math.sin(TAU * (4.3 * phaseU + .35 + .08 * lower)) + .1 * Math.sin(TAU * (1.2 * phaseU + .7 + .04 * open));
-      const edge = 1 - smooth(0, .07, Math.min(u, 1 - u));
-      pos.setZ(i, pos.getZ(i) + (.022 + .006 * upper) * wave + edge * (.005 + .002 * Math.sin(TAU * (.85 * t + side * .13))) + hem * (.0025 + .002 * Math.sin(Math.PI * u)));
-      pos.setX(i, pos.getX(i) * (1 - .07 * upper) + lower * .007 * Math.sin(TAU * (2.2 * u + side * .12)));
-      pos.setY(i, pos.getY(i) + hem * (.005 * Math.sin(TAU * (2.2 * u + side * .12)) + .002 * Math.sin(TAU * (1.05 * u + .35 * side))));
+  // The top row sits inside the rod. Hold the pleats forward of the blind cassette,
+  // then release them into wider, uneven folds. Reuse the last rows for the sewn hem.
+  function shapeCurtain(g, side) {
+    const { width, height, heightSegments } = g.parameters;
+    const { position, uv } = g.attributes;
+    const tau = 2 * Math.PI, colors = [];
+    const smooth = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i), row = Math.round(uv.getY(i) * heightSegments);
+      const h = row === 0 ? 0 : row === 1 ? .032 : row === 2 ? .039 :
+        row === heightSegments ? height : .039 + (row - 2) * (height - .039) / (heightSegments - 2);
+      const drop = 1 - h / height, gather = smooth(height - h, 0, .14);
+      const inner = side > 0 ? u : 1 - u;
+      const edge = 1 - smooth(Math.min(u, 1 - u), 0, .055);
+      const drift = .027 * Math.sin(tau * (u + .14 * side)) + .016 * Math.sin(tau * (2 * u + drop * .32));
+      const phase = tau * (3.2 * (u + drift) + side * .13 + .092 * drop * Math.cos(tau * (u + .13 * side)));
+      const wave = .8 * Math.cos(phase) - .16 * Math.cos(2 * phase + .5) + .14 * Math.sin(tau * (1.6 * u + .2 * side));
+      const roll = row === 0 ? .0035 : row === 1 ? .002 : 0;
+      const depth = gather * (.009 + (.024 - .004 * drop) * smooth(height - h, .095, .285) * wave + .005 * edge) + roll;
+      const lean = .006 * drop * Math.sin(phase * .53 + side) + side * .005 * Math.sin(Math.PI * drop);
+      const x = (u - .5) * width * (.91 + .09 * drop) + lean;
+      const y = h - height / 2 + drop ** 5 * (.006 * wave - .004 * Math.sin(tau * (u + .12 * side)));
+      position.setXYZ(i, x, y, depth);
+      uv.setY(i, h / height);
+      const seam = row === 1 ? .59 : row === 0 ? .83 : 1;
+      const facing = 1 - smooth(inner, 0, .048);
+      const shade = (.86 + .22 * wave - .12 * edge - .12 * (1 - gather)) * seam;
+      colors.push(shade + .26 * facing, shade + .19 * facing, shade + .09 * facing);
     }
-    pos.needsUpdate = true;
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    // Let the fabric in the troughs and the folded edges hold more shadow.
-    const tones = [];
-    for (let i = 0; i < pos.count; i++) {
-      const u = g.attributes.uv.getX(i), v = g.attributes.uv.getY(i);
-      const shade = .84 + .16 * Math.tanh(pos.getZ(i) * 82) - .1 * (1 - v) ** 8;
-      const value = shade * (u < .035 || u > .965 || v < .023 ? .78 : 1);
-      tones.push(value, value, value);
-    }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(tones, 3));
+  }
+  for (const side of [-1, 1]) {
+    const CURTAIN_HEM = .95, H = wTop + .19 - CURTAIN_HEM;
+    const g = new THREE.PlaneGeometry(.3, H, 34, 12);
+    shapeCurtain(g, side);
     const panel = new THREE.Mesh(g, linenMat); panel.name = "curtain-panel"; panel.castShadow = true; panel.receiveShadow = true;
     panel.position.set(WINDOW.x + side * (WINDOW.w / 2), CURTAIN_HEM + H / 2, -HD + .12); curtains.add(panel);
   }
@@ -2900,10 +2898,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     stopPhonePulse();
     const phone = root.getObjectByName("bedside-phone"), mat = phone?.userData.screenMat, glowMat = phone?.userData.glowMat;
     if (!phone || !mat || !glowMat) return;
-    const lit = name === "series";
-    phone.rotation.z = lit ? Math.PI : 0;
-    phone.userData.screenMesh.visible = lit; phone.userData.glowMesh.visible = lit;
-    mat.emissiveIntensity = lit ? (reducedMotion() ? PHONE_NOTIFY : PHONE_IDLE) : 0;
+    const lit = name === "series", music = name === "night";
+    phone.rotation.z = lit || music ? Math.PI : 0;
+    phone.userData.screenMesh.visible = lit || music;
+    phone.userData.glowMesh.visible = lit;
+    mat.emissiveMap = music ? (phone.userData.moon ??= moonScreen()) : phone.userData.notification;
+    mat.emissiveIntensity = music ? .6 : lit ? (reducedMotion() ? PHONE_NOTIFY : PHONE_IDLE) : 0;
     glowMat.opacity = lit && reducedMotion() ? PHONE_GLOW * .6 : 0;
     if (!lit || reducedMotion()) return;
     const fire = () => {
@@ -3028,6 +3028,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       chosen.led = value; applyLed();
     } else if (kind === "desktop" && CHOICES.desktop.includes(value)) {
       for (const [n, g] of Object.entries(deskSets)) g.visible = n === value;
+      // Alternate setups already use the right end for a controller, espresso maker or notebook.
+      const offset = bedsidePocket.supplies.position;
+      if (value === "minimal") offset.set(0, 0, 0);
+      else offset.set(-.157, 0, 1.15);
       takeawayCoffee.visible = value !== "coffee"; // the espresso setup already has its own cup and mug
     } else if (kind === "screen" && CHOICES.screen.includes(value)) {
       screen.material.map = value === "city" ? cityScreen : (screens[value] ??= drawScreen(value)); screen.material.needsUpdate = true;
@@ -3213,7 +3217,21 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         insetMm: 1000 * Math.min(...["x", "z"].flatMap(k => [footprint.min[k] - mat.min[k], mat.max[k] - footprint.max[k]])),
         nearestMm: 1000 * Math.min(gap(keyboard, mouse), ...obstacles.map(b => gap(footprint, b))),
       });
-      return { keyboard: fit(keyboard), mouse: fit(mouse) };
+      const worktop = bounds(desk.getObjectByName("desk-top"));
+      const props = Object.entries(bedsidePocket.deskBoxes).filter(([name]) => !name.endsWith("-cap")).map(([name, body]) => {
+        const box = body.clone(), cap = bedsidePocket.deskBoxes[name + "-cap"];
+        if (cap) box.union(cap);
+        return { name, box: box.translate(bedsidePocket.supplies.position) };
+      });
+      const supplies = props.map(({name, box}) => ({
+        name,
+        gapMm: (box.min.y - worktop.max.y) * 1000,
+        insetMm: 1000 * Math.min(...["x","z"].flatMap(k => [box.min[k]-worktop.min[k],worktop.max[k]-box.max[k]])),
+        nearestMm: 1000 * Math.min(...[...obstacles, mat, keyboard, mouse, bounds(desk.getObjectByName("monitor-panel")),
+          ...props.filter(p => p.name !== name).map(p => p.box)].map(b => gap(box,b)))
+      }));
+      obstacles.push(...props.map(p => p.box));
+      return { keyboard: fit(keyboard), mouse: fit(mouse), supplies };
     },
     vinylRing: () => ({ visible: !vinylRing.hidden, found: vinylFound }), // QA: the hint ring
     recordState: () => recordMusic.state(), stopRecord: () => { recordMusic.stop(); deckSync(); },
