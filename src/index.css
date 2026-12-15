@@ -266,104 +266,11 @@ th {
       border-color: color-mix(in srgb, currentColor 60%, transparent);
     }
   }
-  .hero-zone-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 8px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    text-decoration: none;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-  .hero-zone-action--business {
-    background: #14283b;
-    border: 1px solid #4384a4;
-    color: #98e3ff;
-  }
-  .hero-zone-action--immersive.link-pill {
-    background: rgba(19, 17, 13, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-color: rgba(211, 173, 98, 0.45);
-    color: #f4d390;
-    box-shadow: inset 0 1px 0 rgba(244, 211, 144, 0.14);
-  }
-  .hero-zone-action--arts.link-pill {
-    background: rgba(20, 17, 30, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-color: rgba(196, 181, 253, 0.42);
-    color: #ede9fe;
-    box-shadow: inset 0 1px 0 rgba(237, 233, 254, 0.14);
-  }
-  .hero-onepager-action.link-pill {
-    min-height: 46px;
-    padding: 11px 18px;
-    border-color: rgba(148, 163, 184, 0.24);
-    background: rgba(14, 19, 31, 0.55);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  .hero-zone-action:focus-visible { outline: 2px solid #f1f5f9; outline-offset: 3px; }
-  .hero-zone-action--business:focus-visible { outline-color: #38bdf8; }
-  .hero-zone-action--immersive:focus-visible { outline-color: #f4d390; }
-  .hero-zone-action--arts:focus-visible { outline-color: #eadbf5; }
-  .hero-zone-action:active { transform: scale(0.98); }
   .room-entry-pill.link-pill { background: #d3ad62; border-color: #d3ad62; color: #211b12; font-weight: 700; }
   .room-entry-pill:focus-visible { outline: 2px solid #f4d390; outline-offset: 3px; }
   .room-entry-pill:active { transform: scale(0.98); }
-  @media (min-width: 768px) {
-    .hero-zone-action { min-height: 46px; padding: 11px 22px; font-size: 14px; line-height: 1.3; }
-  }
   @media (hover: hover) {
-    .hero-zone-action--business:hover {
-      background: #203c54;
-      border-color: #79deff;
-    }
-    .hero-zone-action--immersive.link-pill:hover {
-      background: rgba(45, 36, 20, 0.85);
-      border-color: #e6c482;
-      box-shadow: inset 0 1px 0 rgba(244, 211, 144, 0.24), 0 10px 24px -12px rgba(211, 173, 98, 0.4);
-    }
-    .hero-zone-action--arts.link-pill:hover {
-      background: rgba(38, 29, 56, 0.85);
-      border-color: #d8c8ff;
-      box-shadow: inset 0 1px 0 rgba(237, 233, 254, 0.24), 0 10px 24px -12px rgba(167, 139, 250, 0.45);
-    }
-    .hero-onepager-action.link-pill:hover {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: rgba(19, 27, 46, 0.85);
-      color: #f8fafc;
-    }
     .room-entry-pill.link-pill:hover { background: #e6c482; border-color: #e6c482; }
-  }
-  .hero-grid-veil {
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(72% 76% at 28% 34%, black 10%, transparent 80%);
-    mask-image: radial-gradient(72% 76% at 28% 34%, black 10%, transparent 80%);
-  }
-  @media (min-width: 768px) {
-    /* Smoothly feathers portrait along the left seam AND along the bottom horizon above the card shelf,
-       while extending flush to the right edge so wide viewports never show a cropped seam */
-    .hero-portrait-mask {
-      -webkit-mask-image:
-        linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.52) 26%, black 50%, black 100%),
-        linear-gradient(to bottom, transparent 0%, black 7%, black 68%, transparent 100%);
-      -webkit-mask-composite: source-in;
-      mask-image:
-        linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.52) 26%, black 50%, black 100%),
-        linear-gradient(to bottom, transparent 0%, black 7%, black 68%, transparent 100%);
-      mask-composite: intersect;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-zone-action, .room-entry-pill { transition: none; }
@@ -717,11 +624,11 @@ html.lenis.lenis-smooth {
   92%, 100% { transform: translateX(130%); }
 }
 
-/* 4. the Immersive button breathes a warm glow (the featured-chip pulse from 2026-10, brought back) */
-.hero-zone-action--immersive { animation: immersive-pulse 3.6s ease-in-out infinite; }
+/* 4. A quiet edge on the Immersive Collection link. */
+.hero-zone-action--immersive { animation: immersive-pulse 5s ease-in-out 1; }
 @keyframes immersive-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(244 211 144 / 0); }
-  50% { box-shadow: 0 0 0 4px rgb(244 211 144 / 0.18), 0 0 20px rgb(244 211 144 / 0.35); }
+  0%, 100% { border-color: #abbdc54d; }
+  50% { border-color: #f4d390ad; }
 }
 
 /* 5. card edges: the hairline gradient flows while a mouse rests on the card */

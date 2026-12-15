@@ -1,0 +1,253 @@
+.portfolio-hero {
+  --brass: #eccb94;
+  --vellum: #fff7e9;
+  --muted: #b9cbd2;
+  --rule: #aecad037;
+  background: #0b1b29;
+  color: var(--vellum);
+  border-bottom: 1px solid var(--rule);
+}
+.portfolio-hero ::selection { background: #f0d5a8; color: #0b1b29; }
+.portfolio-hero .hero-aurora {
+  background: radial-gradient(ellipse at 43% 29%, #20495780, transparent 53%);
+  mix-blend-mode: normal;
+}
+.trade-compass {
+  position: absolute;
+  color: #e9cb91;
+  width: min(57vw, 310px);
+  top: 4.6rem;
+  left: 83%;
+  transform: translate(-50%, -50%);
+  opacity: .74;
+  mask-image: radial-gradient(circle, #000 26%, transparent 70%);
+}
+.portfolio-stage { padding-block: 1.5rem 1.25rem; }
+.portfolio-story h1.headline-metallic {
+  background-image: none;
+  color: var(--vellum);
+  font: 600 clamp(1.75rem, 8.9vw, 3rem)/1.22 var(--font-serif);
+  letter-spacing: .04em;
+}
+.portfolio-story h1 span {
+  display: block;
+  color: var(--brass);
+}
+.portfolio-hero:lang(en) h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.42rem, 7vw, 2.9rem);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.14;
+}
+.portfolio-hero:lang(en) h1 span { font-style: italic; }
+.portfolio-hero:lang(en) .trade-compass { width: min(48vw, 285px); top: 3.6rem; left: 85%; }
+.portfolio-intro {
+  color: #e1eced;
+  margin-top: .75rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.portfolio-byline {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  margin-top: .875rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+  font-weight: 550;
+}
+.portfolio-byline .hero-gem {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+  animation-iteration-count: 1;
+}
+.portfolio-bio {
+  color: var(--muted);
+  margin: .15rem 0 0 1rem;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+.portfolio-actions { margin-top: 1.125rem; }
+.portfolio-zones { gap: .5rem; }
+.hero-zone-action, .hero-onepager-action {
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: .4rem;
+  color: #e1e9eb;
+  font-size: .875rem;
+  line-height: 1.35;
+  font-weight: 550;
+  border-radius: .5rem;
+}
+.hero-zone-action {
+  display: inline-flex;
+  border: 1px solid #abbdc54d;
+  background: #b9d8e409;
+  transition: background-color .18s, border-color .18s;
+}
+.hero-zone-action--business {
+  color: #f9d89d;
+  border-color: #d8b57fbb;
+  background: #dabc7c14;
+}
+.hero-zone-action svg { flex: none; }
+.hero-zone-action:is(:hover, :active) { border-color: var(--brass); background: #f6da9e20; }
+.hero-zone-action:active { transform: translateY(1px); }
+.portfolio-hero a:not(.work-link):focus-visible { outline: 2px solid #ffe0aa; outline-offset: 2px; }
+.portfolio-shelf { padding-bottom: 1.1rem; }
+.portfolio-shelf-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-block: .2rem;
+}
+#hero-works-label, .hero-shelf-tags a {
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+#hero-works-label {
+  display: flex;
+  gap: .375rem;
+  color: var(--vellum);
+  font-size: .9375rem;
+  letter-spacing: .045em;
+  font-weight: 600;
+}
+.portfolio-hero:lang(en) #hero-works-label { letter-spacing: 0; }
+#hero-works-label svg { color: var(--brass); }
+.hero-shelf-tags {
+  color: #bfd4db;
+  font-size: .78125rem;
+  gap: .875rem;
+}
+.hero-shelf-tags a { gap: .15rem; }
+.hero-shelf-tags a + a { position: relative; }
+.hero-shelf-tags a + a::before {
+  content: "";
+  position: absolute;
+  left: -.45rem;
+  width: 1px;
+  height: .8em;
+  background: var(--rule);
+}
+.hero-onepager-action:hover,
+.hero-shelf-tags a:hover,
+#hero-works-label:hover { color: var(--brass); text-decoration: underline; text-underline-offset: .25em; }
+.portfolio-shelf .hero-work-card {
+  border-color: #879fa740;
+  background: #152e3e;
+  backdrop-filter: none;
+}
+.portfolio-shelf .hero-work-card:is(:hover, :focus-visible) { border-color: var(--brass); background: #1e3d4e; }
+.portfolio-shelf .work-caption {
+  color: #e3c493;
+  font-size: 1rem;
+  font-weight: 550;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.portfolio-note {
+  margin-top: .5rem;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.portfolio-note [aria-hidden] { white-space: nowrap; color: var(--brass); }
+@media (max-width: 459px) {
+  .portfolio-hero:lang(en) .portfolio-zones { grid-template-columns: 1.22fr 1fr .95fr; }
+  .portfolio-hero:lang(en) .hero-zone-action { font-size: .8125rem; gap: .25rem; }
+  .portfolio-hero:lang(en) .portfolio-byline { font-size: .875rem; }
+}
+@media (max-width: 385px) {
+  .portfolio-hero:lang(en) .hero-zone-action svg { display: none; }
+}
+@media (max-width: 359px) {
+  .hero-zone-action svg { display: none; }
+  .portfolio-hero .trade-compass { top: 4rem; width: 51vw; left: 84%; }
+  .portfolio-intro { font-size: .9375rem; }
+}
+@media (min-width: 768px) {
+  .portfolio-stage { padding-block: clamp(2rem, 3.2vw, 3rem) 2rem; }
+  .portfolio-story { width: 57%; }
+  .hero-portrait-mask {
+    position: absolute;
+    right: 0;
+    width: 51%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 12%;
+    mask-image: linear-gradient(to right, transparent, black 42%, black 76%, transparent),
+      linear-gradient(to bottom, transparent, black 7%, black 70%, transparent);
+    mask-composite: intersect;
+  }
+  .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
+    width: 33%;
+    top: 32%;
+    left: 49%;
+    opacity: .45;
+  }
+  .portfolio-hero:lang(en) .trade-compass { width: 26%; left: 55%; opacity: .38; }
+  .portfolio-story h1.headline-metallic { font-size: clamp(2.65rem, 4.6vw, 4rem); line-height: 1.16; }
+  .portfolio-hero:lang(en) h1.headline-metallic { font-size: clamp(2.3rem, 4.15vw, 3.85rem); line-height: 1.06; }
+  .portfolio-intro { font-size: 1.125rem; margin-top: 1rem; letter-spacing: .025em; }
+  .portfolio-byline { margin-top: 1.25rem; font-size: 1rem; }
+  .portfolio-credentials {
+    margin-top: .875rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    color: var(--muted);
+    font-size: .875rem;
+    line-height: 1.45;
+    max-width: 40rem;
+    text-wrap: balance;
+  }
+  .portfolio-credentials li + li { padding-left: 1rem; border-left: 1px solid var(--rule); }
+  .portfolio-credentials strong {
+    display: block;
+    font-size: .9375rem;
+    font-weight: 550;
+    margin-bottom: .125rem;
+    color: var(--brass);
+  }
+  .portfolio-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  .portfolio-zones { display: flex; gap: .625rem; }
+  .hero-zone-action { padding-inline: clamp(.75rem, 1.45vw, 1.3125rem); gap: .7rem; }
+  .hero-onepager-action { color: #c6d7df; }
+  .portfolio-shelf-heading { padding-block: .5rem; }
+  .portfolio-shelf { padding-bottom: 2.25rem; }
+  #hero-works-label { font-size: 1.0625rem; }
+  .hero-shelf-tags { font-size: .875rem; gap: 1.875rem; }
+  .hero-shelf-tags a + a::before { left: -.9375rem; }
+  .portfolio-shelf .work-caption { font-size: 1.0625rem; padding-block: .875rem; }
+  .portfolio-note { margin-top: .875rem; font-size: .8125rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .portfolio-story { width: 60%; }
+  .portfolio-hero .trade-compass { left: 51%; }
+  .portfolio-credentials, .portfolio-credentials strong { font-size: .8125rem; }
+  .portfolio-actions { gap: .625rem; }
+  .hero-zone-action { padding-inline: .6rem; font-size: .8125rem; }
+  .hero-zone-action svg { display: none; }
+  .hero-shelf-tags { gap: 1.25rem; font-size: .8125rem; }
+  .hero-shelf-tags a + a::before { left: -.625rem; }
+  .portfolio-shelf .work-caption { font-size: .9375rem; padding: .75rem; gap: .25rem; }
+}
+/* The lightweight picture source skips the portrait through 768px. */
+@media (min-width: 600px) and (max-width: 768px) {
+  .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
+    width: 60%;
+    left: 80%;
+    top: 47%;
+    opacity: .58;
+  }
+}
