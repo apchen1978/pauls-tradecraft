@@ -739,8 +739,12 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(householdArt.wallArtPixels.height).toBeGreaterThanOrEqual(130);
     console.log("Room 03 wall art placement:", JSON.stringify({ bounds: info.wallArtBounds, wokRunGap: info.wokZone.clearance.cableCar, hoodGap: boxesDistance(info.wallArtBounds, info.wallArtClearanceBounds.hood), desktopProjectionCssPx: info.wallArtPixels, desktopWidthTargetMet: info.wallArtPixels.width >= 90, material: info.wallArtMaterial, receivesShadow: info.wallArtReceivesShadow, camera: info.camera, vertices: info.vertices, triangles: info.triangles, meshes: info.meshes, drawCalls: info.drawCallsLastFrame }));
     const counterProps = ["drip-coffee-maker", "electric-kettle", "rice-cooker", "cutting-board", "counter-seasoning", "oak-utensil-crock", "glass-pantry-jar"];
-    // 14 -> 18: two water bottles, a wooden bowl and a pair of mugs are now measured.
-    expect(Object.keys(propBounds)).toHaveLength(18);
+    // Check the actual inventory, including the living set on the console and the single window bottle.
+    expect(Object.keys(propBounds).sort()).toEqual([
+      ...counterProps, "counter-mugs", "counter-popcorn-bowl", "wok-olive-oil", "mineral-water-bottle-1",
+      "wok-wood-serving-bowl", "steel-saucepan", "tabletop-meyer-lemon-bowl", "tabletop-water-set",
+      "cookbooks", "tv-console-living-set", "window-side-table", "window-meyer-lemon-tree",
+    ].sort());
     for (const key of Object.keys(propBounds)) expect(propBounds[key], `${key} should be present`).not.toBeNull();
     for (const key of counterProps) {
       const difference = Math.abs(propBounds[key].min[1] - 0.955);

@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 177868, meshes: 161 }),
+  scene: Object.freeze({ vertices: 180081, meshes: 168 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 105, phone: 102 }), // +1 each: the oven panel face is its own textured mesh
+  openingDrawCalls: Object.freeze({ desktop: 107, phone: 104 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 105, golden: 105, movie: 106, night: 105, dinner: 107, sunday: 106, thanksgiving: 112 }),
-    phone: Object.freeze({ daylight: 102, golden: 102, movie: 103, night: 102, dinner: 104, sunday: 103, thanksgiving: 109 }),
+    desktop: Object.freeze({ daylight: 107, golden: 107, movie: 108, night: 107, dinner: 109, sunday: 108, thanksgiving: 114 }),
+    phone: Object.freeze({ daylight: 104, golden: 104, movie: 105, night: 104, dinner: 106, sunday: 105, thanksgiving: 111 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -112,6 +112,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-13", change: "Meyer lemons and rounder bowl rim: +818 vertices in the same merged mesh, unchanged calls", vertices: 170714, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
     { date: "2026-12-14", change: "daylight water set looks like real glass (GrokBot, Paul): a Fresnel fake with premultiplied blending instead of the milky opacity (no transmission pass), a 2.5 mm tumbler wall and a 9.5 mm base (was 6-7 mm), a smooth spline pitcher profile, a slimmer handle fused flat into the wall, and a true meniscus replaces the flat disc and dark ring; same 3 meshes, same draw calls, +3,741 vertices", vertices: 174455, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
     { date: "2026-12-14", change: "the little robot, finer (the same parts as Rooms 01 and 02, shared in robot-detail.js): a graphite visor bezel with a lit edge, ear modules, an antenna, a clean lemon belt band and a glossy coat, all baked into the robot's one merged body mesh: +3,413 vertices measured with the same flow against 174,455; no new mesh, no new draw call", vertices: 177868, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
+    { date: "2026-12-16", change: "TV nook, opal lamp, framed print, miniature cable car, shelf mug and view-only steam. Measured with table and robot loaded.", vertices: 180081, meshes: 168, desktopCalls: 107, phoneCalls: 104 },
 ]),
 });
 

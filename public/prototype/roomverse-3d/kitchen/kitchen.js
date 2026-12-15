@@ -2785,13 +2785,23 @@ function buildRoom03NookDecor(scene) {
     layerY += h;
   });
   add(new THREE.PlaneGeometry(0.30, 0.17), CREAM, [-0.64, layerY - 0.088, 2.737], [-1.33, 0.12, 0.03]);
-  // Woven basket on the console's lower shelf (shelf top y 0.24, centre z about 3.53): ribbed body, rolled towel, two lying books.
+  // Woven basket on the console's lower shelf (shelf top y 0.24, centre z about 3.53): ribbed body, rolled towel and the paperbacks from under the cable car.
   const basketProfile = [[0, 0], [0.105, 0], [0.12, 0.02], [0.135, 0.09], [0.14, 0.14], [0.132, 0.145], [0.126, 0.138], [0.11, 0.02], [0, 0.012]];
-  add(lathe(basketProfile, 16), STRAW, [-0.40, 0.24, 3.54]);
-  for (let i = 0; i < 4; i++) add(new THREE.TorusGeometry(0.128 + (i % 2) * 0.004, 0.0035, 4, 18), STRAW_DARK, [-0.40, 0.24 + 0.03 + i * 0.03, 3.54], [Math.PI / 2, 0, 0]);
-  add(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 10), CREAM, [-0.40, 0.24 + 0.15, 3.54], [0, 0, Math.PI / 2]);
-  add(new THREE.CylinderGeometry(0.0455, 0.0455, 0.03, 10), CLAY, [-0.40, 0.24 + 0.15, 3.54], [0, 0, Math.PI / 2]);
-  for (const [w, h, d, cover, x, y, yaw] of [[0.2, 0.03, 0.14, BLUE, -0.83, 0.24, 0.08], [0.18, 0.025, 0.13, CLAY, -0.83, 0.27, -0.1]]) {
+  const basketX = -0.52, basketZ = 3.53, shelf = NOOK_CONSOLE.shelf;
+  add(lathe(basketProfile, 16), STRAW, [basketX, shelf, basketZ]);
+  for (const [y, r] of [[0.03, 0.122], [0.06, 0.129], [0.09, 0.135], [0.12, 0.138]]) {
+    add(new THREE.TorusGeometry(r, 0.0035, 4, 18), STRAW_DARK, [basketX, shelf + y, basketZ], [Math.PI / 2, 0, 0]);
+  }
+  // A folded towel supports the rolled one inside the basket.
+  add(new THREE.CylinderGeometry(0.103, 0.10, 0.092, 12), CREAM, [basketX, shelf + 0.058, basketZ]);
+  add(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 12), CREAM, [basketX, shelf + 0.149, basketZ], [0, 0, Math.PI / 2]);
+  add(new THREE.CylinderGeometry(0.0455, 0.0455, 0.03, 12), CLAY, [basketX, shelf + 0.149, basketZ], [0, 0, Math.PI / 2]);
+  for (const [w, h, d, cover, x, y, yaw] of [
+    [0.2, 0.03, 0.14, BLUE, -0.83, 0.24, 0.08],
+    [0.18, 0.025, 0.13, CLAY, -0.83, 0.27, -0.1],
+    [0.175, 0.02, 0.125, 0xa77b55, -0.83, 0.295, -0.045],
+    [0.16, 0.02, 0.115, 0x788064, -0.83, 0.315, 0.035],
+  ]) {
     add(new THREE.BoxGeometry(w, h, d), cover, [x, y + h / 2, 3.52], [0, yaw, 0]);
     add(new THREE.BoxGeometry(w - 0.006, h - 0.008, d + 0.002), CREAM, [x, y + h / 2, 3.52], [0, yaw, 0]);
   }
@@ -2835,9 +2845,9 @@ function buildRoom03NookDecor(scene) {
   // Paul 2026-11-01: one thing worth finding — a small sleeping puppy plush curled on the console top, beside the vase, facing the room. It is a single
   // story object (not a shelf of them): body, head, folded ears, muzzle, closed eyes and a curled tail merge into the same vertex-colour mesh, so it
   // costs vertices only (about 480), no new mesh and no new draw call.
-  const PUP = [-0.40, 0.575, 3.46];
+  const PUP = [-0.423, NOOK_CONSOLE.top, 3.473];
   const PUP_BODY = 0xd9c7ac, PUP_EAR = 0xbfa383, PUP_MUZZLE = 0xf2e8d8, PUP_DARK = 0x2b2622;
-  add(new THREE.SphereGeometry(1, 10, 7), PUP_BODY, [PUP[0], PUP[1] + 0.046, PUP[2]], [0, 0.3, 0], [0.085, 0.045, 0.055]);
+  add(new THREE.SphereGeometry(1, 10, 7), PUP_BODY, [PUP[0], PUP[1] + 0.045, PUP[2]], [0, 0.3, 0], [0.085, 0.045, 0.055]);
   const pupHead = [PUP[0] + 0.048, PUP[1] + 0.066, PUP[2] - 0.030];
   add(new THREE.SphereGeometry(1, 10, 7), PUP_BODY, pupHead, [0.2, 0.3, 0], [0.047, 0.043, 0.045]);
   for (const side of [-1, 1]) {
@@ -4290,21 +4300,102 @@ function buildRoomWallArt(scene, materials, woodGeometries) {
   };
 }
 
+// A small letterpress print on the pink return wall. One texture and draw for the print and stepped walnut moulding.
+const NOOK_PRINT = { width: 0.49, height: 0.56, y: 1.31, z: 3.32 };
+const NOOK_TV = { width: 0.982, x: -0.827, y: 1.154, bezel: 0.012 };
+function buildNookPrint(scene) {
+  const { width, height, y, z } = NOOK_PRINT;
+  const canvas = document.createElement("canvas");
+  canvas.width = 672; canvas.height = 768;
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#f9f0db"; c.fillRect(0, 0, 672, 768);
+  c.strokeStyle = "#bc9154"; c.lineWidth = 3; c.strokeRect(22, 22, 628, 724);
+  // A low sun above the bay, with a narrow path of reflected light.
+  c.fillStyle = "#c18539";
+  c.beginPath(); c.arc(336, 144, 48, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#718275";
+  c.beginPath(); c.moveTo(103, 180); c.bezierCurveTo(172, 168, 210, 114, 284, 161);
+  c.bezierCurveTo(362, 216, 420, 106, 501, 161); c.lineTo(569, 180); c.fill();
+  c.fillStyle = "#264644";
+  c.beginPath(); c.moveTo(103, 180); c.quadraticCurveTo(192, 127, 305, 180); c.fill();
+  for (const [i, span] of [177, 121, 77, 39].entries()) {
+    c.fillRect(336 - span, 190 + i * 12, span * 2, 4);
+    c.fillStyle = "#f9f0db"; c.fillRect(320 + i * 3, 190 + i * 12, 29 - i * 3, 4);
+    c.fillStyle = "#84724b";
+  }
+  c.textAlign = "center"; c.fillStyle = "#183536";
+  c.font = "bold italic 126px Georgia, serif"; c.fillText("Be still,", 336, 374);
+  c.font = "72px Georgia, serif"; c.fillText("and know that", 336, 475);
+  c.font = "bold 87px Georgia, serif"; c.fillText("I am God.", 336, 578);
+  c.fillStyle = "#bc9154"; c.fillRect(179, 623, 314, 4);
+  c.fillStyle = "#67421f"; c.font = "bold 52px Georgia, serif"; c.fillText("PSALM 46:10", 336, 700);
+  const parts = [];
+  const block = (w, h, depth, dx, dy, back, swatch) => {
+    const geo = new THREE.BoxGeometry(w, h, depth);
+    geo.translate(dx, dy, back + depth / 2);
+    const uv = geo.attributes.uv;
+    if (swatch) {
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, swatch, 0.99);
+    } else {
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 0.98);
+    }
+    parts.push(geo);
+  };
+  // Reserve a narrow strip above the artwork for the wood and antique gold.
+  c.fillStyle = "#67381e"; c.fillRect(0, 0, 336, 16);
+  c.fillStyle = "#c39b60"; c.fillRect(336, 0, 336, 16);
+  const rail = 0.018;
+  for (const sign of [-1, 1]) {
+    block(rail, height, 0.032, sign * (width - rail) / 2, 0, 0, 0.25);
+    block(width - 2 * rail, rail, 0.032, 0, sign * (height - rail) / 2, 0, 0.25);
+  }
+  block(width - 2 * rail, height - 2 * rail, 0.018, 0, 0, 0, 0.75);
+  block(width - 2 * rail - 0.008, height - 2 * rail - 0.008, 0.002, 0, 0, 0.018, 0);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshStandardMaterial({ map, roughness: 0.81, emissive: 0xffecd2, emissiveMap: map, emissiveIntensity: 0.26 });
+  const print = new THREE.Mesh(mergeGeometries(parts, false), material);
+  parts.forEach(part => part.dispose());
+  print.name = "room03-nook-psalm-46-10";
+  print.rotation.y = Math.PI / 2;
+  print.position.set(-1.64, y, z);
+  print.receiveShadow = true;
+  scene.add(print);
+}
+
+const KEY_SHELF = { x: 0.2925, y: 0.43, z: 3.6755, width: 0.435, thickness: 0.025, depth: 0.129, mugX: 0.181 };
+// Two soft, periodic plumes. Only the nook view needs an animated texture.
+function paintNookSteam({ width, height, data }, seconds) {
+  const phase = (seconds % 18) * Math.PI / 9;
+  const soft = (d) => Math.exp(-d * d);
+  for (let y = 0; y < height; y++) {
+    const h = 1 - (y + 0.5) / height;
+    const fade = Math.min(1, h * 11) * (1 - h) ** 1.35;
+    const wind = 0.12 * Math.sin(h * 8 - 2 * phase) * h;
+    const a = 0.45 + wind + (0.027 + 0.065 * h) * Math.sin(h * 13 - 3 * phase);
+    const b = 0.56 + wind + 0.055 * Math.cos(h * 11 - 2 * phase);
+    const w = 0.028 + 0.068 * h;
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4, u = (x + 0.5) / width;
+      data[i] = 255; data[i + 1] = 244; data[i + 2] = 222;
+      data[i + 3] = fade * (101 * soft((u - a) / w) + 64 * soft((u - b) / (w * 1.38)) + 27 * soft((u - a) / (w * 3)));
+    }
+  }
+}
+const NOOK_CONSOLE = { top: 0.575, shelf: 0.24 };
 function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   const group = new THREE.Group();
   group.name = "prop-room03-screen-and-console";
   group.userData.category = "room03-media";
   const centerX = -0.95;
-  // The TV (Paul 2026-10-31, widened 2026-11-01): a wide wall-mounted panel, 1.45 x 0.816 m, with a thin black bezel instead of the oak frame. Its left end
-  // now reaches the hall's side wall (x -1.64) and disappears behind it, so the cut edge of the panel is out of sight from every camera the nook view allows
-  // instead of ending in open wall. The bottom edge stays at 0.795 m, so the things on the console still stand below it.
-  const SCREEN_W = 1.45, SCREEN_H = 0.816, BEZEL = 0.012;
-  const screenCenterY = 0.795 + SCREEN_H / 2;
+  // The screen fits above the console between its end panel and the opal lamp.
+  const { width: SCREEN_W, x: screenX, y: screenCenterY, bezel: BEZEL } = NOOK_TV;
+  const SCREEN_H = SCREEN_W * 9 / 16;
   const consoleParts = [
-    [[1.30, 0.05, 0.32], [centerX, 0.55, -0.17]],
+    [[1.30, 0.05, 0.32], [centerX, NOOK_CONSOLE.top - 0.025, -0.17]],
     [[0.05, 0.30, 0.30], [centerX - 0.625, 0.375, -0.17]],
     [[0.05, 0.30, 0.30], [centerX + 0.625, 0.375, -0.17]],
-    [[1.20, 0.04, 0.30], [centerX, 0.22, -0.17]],
+    [[1.20, 0.04, 0.30], [centerX, NOOK_CONSOLE.shelf - 0.02, -0.17]],
     [[0.56, 0.27, 0.012], [centerX - 0.315, 0.385, -0.014]],
     [[0.56, 0.27, 0.012], [centerX + 0.315, 0.385, -0.014]],
     [[1.15, 0.06, 0.25], [centerX, 0.08, -0.17]],
@@ -4324,24 +4415,26 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   const frame = new THREE.Object3D();
   frame.name = "room03-tv-screen-frame";
   frame.userData.bounds = {
-    min: [centerX - SCREEN_W / 2 - BEZEL, screenCenterY - SCREEN_H / 2 - BEZEL, 3.685],
-    max: [centerX + SCREEN_W / 2 + BEZEL, screenCenterY + SCREEN_H / 2 + BEZEL, 3.715],
+    min: [screenX - SCREEN_W / 2 - BEZEL, screenCenterY - SCREEN_H / 2 - BEZEL, 3.685],
+    max: [screenX + SCREEN_W / 2 + BEZEL, screenCenterY + SCREEN_H / 2 + BEZEL, 3.715],
     size: [SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL, 0.03],
   };
   const console = new THREE.Object3D();
   console.name = "room03-tv-low-console";
   console.userData.bounds = {
     min: [centerX - 0.65, 0.05, 3.365],
-    max: [centerX + 0.65, 0.575, 3.686],
+    max: [centerX + 0.65, NOOK_CONSOLE.top, 3.686],
     size: [1.30, 0.525, 0.321],
   };
   group.add(frame, console);
   // The panel body: one black slab, 3 cm deep, whose 12 mm margin around the picture is the bezel. One extra draw call.
-  const body = new THREE.Mesh(new THREE.BoxGeometry(SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL, 0.03), new THREE.MeshStandardMaterial({ color: 0x131514, roughness: 0.38, metalness: 0.2 }));
+  const body = new THREE.Mesh(roundedBoxGeometry([SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL, 0.03], 0.005, 2), new THREE.MeshStandardMaterial({ color: 0x25282b, roughness: 0.33, metalness: 0.38 }));
   body.name = "room03-tv-body"; body.userData.category = "room03-media";
-  body.position.set(centerX, screenCenterY, 0);
+  body.position.set(screenX, screenCenterY, 0);
   body.castShadow = true; body.receiveShadow = true;
   group.add(body);
+  // A recessed mounting block spans the 25 mm from the chassis to the wall.
+  consoleParts.push([[0.42, 0.20, 0.025], [screenX, screenCenterY, 0.0275]]);
   const woodwork = mergeBoxes(consoleParts, "screen-and-console woodwork");
   woodwork.applyMatrix4(new THREE.Matrix4().makeTranslation(0, 0, 3.70));
   woodwork.computeBoundingBox();
@@ -4355,7 +4448,7 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), screenMaterial);
   screen.name = "screen-content-surface";
   screen.userData.moodSlot = "screen-content";
-  screen.position.set(centerX, screenCenterY, -0.018);
+  screen.position.set(screenX, screenCenterY, -0.018);
   screenSlot.add(screen);
   // A faint glass reflection in front of the panel (GrokBot review: the TV read as a flat black card). Drawn once on a canvas: a soft top-to-bottom
   // sheen and one diagonal streak. It sits 3 mm in front of the picture, so it also lies over the movie and parade pictures, like real glass.
@@ -4370,7 +4463,7 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
     const reflection = new THREE.CanvasTexture(canvas); reflection.colorSpace = THREE.SRGBColorSpace;
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: reflection, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     glass.name = "screen-glass-reflection"; glass.renderOrder = 4;
-    glass.position.set(centerX, screenCenterY, -0.021);
+    glass.position.set(screenX, screenCenterY, -0.021);
     screenSlot.add(glass);
   }
   group.add(screenSlot);
@@ -4954,7 +5047,7 @@ function buildRoom03CredenzaDecor(scene) {
   // Paul moved the upright books out so the record player has a clear, supported footprint.
   // The small unbranded San Francisco cable car now rests on the entry nook's TV console.
   // A redwood-toned plinth, clay-red body, cream trim and brass details echo the framed cable-car art above.
-  const keepsakeCenter = [2.69, TOP_Y, 0.57], nookCenter = [-0.78, 0.575, 3.52], keepsakeBoxes = [], keepsakeParts = [];
+  const keepsakeCenter = [2.69, TOP_Y, 0.57], nookCenter = [-0.78, NOOK_CONSOLE.top, 3.52], keepsakeBoxes = [], keepsakeParts = [];
   const keepsakeOffset = nookCenter.map((v, axis) => v - keepsakeCenter[axis]);
   let keepsakeVertices = 0;
   const keepsakePart = (geometry, colour, position, rotation = [0, 0, 0], scale = [1, 1, 1]) => {
@@ -4964,7 +5057,7 @@ function buildRoom03CredenzaDecor(scene) {
     keepsakeVertices += geometry.attributes.position.count;
   };
   const [kx, , kz] = keepsakeCenter;
-  const cableClay = 0x9d5545, cableCream = 0xe7dfcf, cableGlass = 0x50666a, cableBrass = 0xb58c4e, cableDark = 0x343936, redwood = 0x80573e;
+  const cableClay = 0xa54432, cableCream = 0xf5e2bb, cableGlass = 0x456471, cableBrass = 0xd3a253, cableDark = 0x343936, redwood = 0x80573e;
   keepsakePart(new THREE.BoxGeometry(0.126, 0.009, 0.202), redwood, [kx, TOP_Y + 0.0045, kz]);
   keepsakePart(new THREE.BoxGeometry(0.108, 0.018, 0.18), cableDark, [kx, TOP_Y + 0.018, kz]);
   // Four paired wheels, with small brass hubs on their outward faces.
@@ -4994,10 +5087,18 @@ function buildRoom03CredenzaDecor(scene) {
     keepsakePart(new THREE.CylinderGeometry(0.002, 0.002, 0.074, 6), cableBrass, [kx, TOP_Y + 0.074, kz + end * 0.098], [0, 0, Math.PI / 2]);
   }
   keepsakePart(new THREE.BoxGeometry(0.104, 0.012, 0.164), cableCream, [kx, TOP_Y + 0.089, kz]);
+  // Raised clerestory, fine pinstripe and headlamps on the miniature streetcar.
+  keepsakePart(new THREE.BoxGeometry(0.062, 0.012, 0.101), redwood, [kx, TOP_Y + 0.101, kz + 0.004]);
+  keepsakePart(new THREE.BoxGeometry(0.072, 0.005, 0.113), cableCream, [kx, TOP_Y + 0.1095, kz + 0.004]);
+  for (const side of [-1, 1]) {
+    keepsakePart(new THREE.BoxGeometry(0.003, 0.002, 0.151), cableBrass, [kx + side * 0.048, TOP_Y + 0.044, kz]);
+    keepsakePart(new THREE.CylinderGeometry(0.006, 0.006, 0.005, 10), cableBrass, [kx, TOP_Y + 0.044, kz + side * 0.078], [Math.PI / 2, 0, 0]);
+    keepsakePart(new THREE.SphereGeometry(0.0045, 8, 5), cableCream, [kx, TOP_Y + 0.044, kz + side * 0.080], [0, 0, 0], [1, 1, 0.6]);
+  }
   // A tiny roof bell and grip pole are the distinctive cable-car details (form reference: SFMTA).
-  keepsakePart(new THREE.SphereGeometry(0.009, 8, 6), cableBrass, [kx - 0.022, TOP_Y + 0.101, kz - 0.058]);
+  keepsakePart(new THREE.SphereGeometry(0.009, 8, 6), cableBrass, [kx - 0.022, TOP_Y + 0.101, kz - 0.068]);
   const gripCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.096, -0.055), new THREE.Vector3(0, 0.133, -0.056),
+    new THREE.Vector3(0, 0.094, -0.061), new THREE.Vector3(0, 0.133, -0.061),
     new THREE.Vector3(0.012, 0.145, -0.056), new THREE.Vector3(0.025, 0.145, -0.052),
   ]);
   keepsakePart(new THREE.TubeGeometry(gripCurve, 10, 0.0022, 6, false), cableDark, [kx, TOP_Y, kz]);
@@ -5011,14 +5112,19 @@ function buildRoom03CredenzaDecor(scene) {
   keepsakeMesh.userData.category = "entry-nook";
   keepsakeMesh.castShadow = true; keepsakeMesh.receiveShadow = true;
   scene.add(keepsakeMesh);
-  const keepsake = { type: "unbranded-sf-cable-car-keepsake", bounds: { min: keepsakeBounds.min.toArray(), max: keepsakeBounds.max.toArray() }, vertices: keepsakeVertices, consoleGapMm: Math.round((keepsakeBounds.min.y - 0.575) * 1000) };
-  // Paul 2026-11-21: the three lying books that stood on the credenza (it now carries kitchenware) go to the little entry nook: stacked on the console's far end, beside the little cable car, the top one a little
-  // off square. Their own mesh, so the keepsake's and the credenza decor's measured bounds stay as they were.
+  const keepsake = { type: "unbranded-sf-cable-car-keepsake", bounds: { min: keepsakeBounds.min.toArray(), max: keepsakeBounds.max.toArray() }, vertices: keepsakeVertices, consoleGapMm: Math.round((keepsakeBounds.min.y - NOOK_CONSOLE.top) * 1000) };
+  // Keep the console top clear around the lamp. Stack the three hardbacks on the lower shelf.
   {
-    const nookBooks = [], NB = { x: -1.07, z: 3.47, y: 0.575 };
+    const nookBooks = [], NB = { x: -1.244, z: 3.52, y: NOOK_CONSOLE.shelf };
     const nbook = (width, height, depth, cover, y, yaw) => {
-      for (const [geo, hex] of [[new THREE.BoxGeometry(width, height, depth), cover], [new THREE.BoxGeometry(width - 0.006, height - 0.01, depth + 0.002), CREAM]]) {
-        geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(NB.x, y + height / 2, NB.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), new THREE.Vector3(1, 1, 1)));
+      const board = 0.003;
+      for (const [size, hex, dy] of [
+        [[width, board, depth], cover, board / 2],
+        [[width, board, depth], cover, height - board / 2],
+        [[width - 0.006, height - 2 * board, depth - 0.006], CREAM, height / 2],
+      ]) {
+        const geo = new THREE.BoxGeometry(...size);
+        geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(NB.x, y + dy, NB.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), new THREE.Vector3(1, 1, 1)));
         const colour = new THREE.Color(hex), n = geo.attributes.position.count, cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) colour.toArray(cols, i * 3);
         geo.deleteAttribute("uv"); geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); nookBooks.push(geo);
       }
@@ -6016,6 +6122,22 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.4, metalness: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     medallion.name = "room03-red-mug-medallion"; medallion.position.set(MX, MY + 0.049, MZ); medallion.userData.category = "credenza";
     scene.add(medallion);
+
+    // A second cup from the same set. The first cup and bridge artwork stay at the record player.
+    const copy = new THREE.Group();
+    copy.name = "room03-nook-red-mug";
+    copy.position.set(KEY_SHELF.mugX, KEY_SHELF.y + KEY_SHELF.thickness / 2, KEY_SHELF.z);
+    copy.rotation.y = -2.32;
+    for (const part of [...counterMugs.children, goldRings, medallion]) {
+      const item = new THREE.Mesh(part.geometry, part.material);
+      item.position.copy(part.position);
+      if (part.parent === counterMugs) item.position.add(counterMugs.position);
+      item.position.sub(new THREE.Vector3(MX, MY, MZ));
+      item.userData.category = "entry-details";
+      copy.add(item);
+    }
+    scene.add(copy);
+
   }
   // Paul 2026-11-22: the dish with three grey stones beside the bread is replaced by a bowl of popcorn, Room 01's bowl copied across (Codex's model, shared file) and re-glazed a soft blue.
   // The bowl is loaded once and recoloured by material name; the group exists from the start so the prop list and the clearance checks find it, and its measured bounds update when the model arrives.
@@ -6824,32 +6946,35 @@ function buildRoom03LivingDetails(scene) {
     return batches[batches.length - 1];
   };
 
-  // Low, slightly offset books and a small turned vase make the console feel used.
+  // Leave the cable car its own footprint on the console.
   const console = makeBatch("tv-console-living-set");
-  const book = (x, y, z, width, depth, color, angle) => {
-    console.box(color, [width, 0.018, depth], [x, y + 0.009, z], [0, angle, 0], 0.001);
-    console.box("#e4d9c8", [width - 0.012, 0.004, depth - 0.012], [x, y + 0.019, z], [0, angle, 0], 0.001);
-  };
-  const consoleTop = 0.575;
-  // The hall wall's inner face is at x -0.94 and the console runs into it, so the books sit at x -0.80 where they can be seen.
-  book(-0.80, consoleTop + 0.001, 3.50, 0.19, 0.13, "#a77b55", -0.045);
-  book(-0.785, consoleTop + 0.020, 3.50, 0.17, 0.12, "#788064", 0.035);
-  const vaseX = -0.53, vaseZ = 3.50;
+  const consoleTop = NOOK_CONSOLE.top;
+  const vaseX = -0.59, vaseZ = 3.53;
   const vaseProfile = [[0, 0], [0.029, 0], [0.037, 0.012], [0.039, 0.035], [0.032, 0.062], [0.022, 0.078], [0.020, 0.095], [0.015, 0.101], [0.014, 0.094], [0.016, 0.079], [0, 0.076]];
-  console.add(new THREE.LatheGeometry(vaseProfile.map(([r, y]) => new THREE.Vector2(r, y)), 12), "#9a6a50", [vaseX, consoleTop + 0.001, vaseZ]);
-  const branchTop = [vaseX + 0.015, consoleTop + 0.175, vaseZ - 0.004];
-  console.tube("#715c3d", [[vaseX, consoleTop + 0.088, vaseZ], [vaseX + 0.004, consoleTop + 0.13, vaseZ - 0.004], branchTop], 0.0028, 5);
+  console.add(new THREE.LatheGeometry(vaseProfile.map(([r, y]) => new THREE.Vector2(r, y)), 12), "#9a6a50", [vaseX, consoleTop, vaseZ]);
+  // Each leaf pivots about a node on the actual stem, just above the lip.
+  const stem = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(vaseX, consoleTop + 0.076, vaseZ),
+    new THREE.Vector3(vaseX + 0.004, consoleTop + 0.132, vaseZ - 0.004),
+    new THREE.Vector3(vaseX + 0.021, consoleTop + 0.193, vaseZ + 0.008),
+  ]);
+  console.add(new THREE.TubeGeometry(stem, 12, 0.0024, 5, false), "#6b5736");
   for (let i = 0; i < 7; i++) {
-    const t = 0.086 + i * 0.010;
-    const side = i % 2 ? 1 : -1;
-    const leafX = vaseX + side * (0.018 + (i % 3) * 0.004);
-    const leafY = consoleTop + t;
-    const leafZ = vaseZ + (i % 2 ? 0.012 : -0.012);
-    console.sphere(i % 3 ? "#74805e" : "#87906b", 0.024, [leafX, leafY, leafZ], [0.60, 0.22, 0.34], [7, 5]);
+    const root = stem.getPointAt(0.31 + i * 0.115);
+    const radius = 0.019 - i * 0.0009;
+    const leaf = new THREE.SphereGeometry(1, 7, 5);
+    leaf.scale(radius, 0.003, radius * 0.56);
+    leaf.translate(radius * 0.8, 0, 0);
+    leaf.rotateZ(0.26 + i * 0.06);
+    leaf.rotateY((i % 2 ? Math.PI : 0) + 0.68 * Math.sin(i * 2.3));
+    console.add(leaf, i % 3 ? "#69835b" : "#a1aa69", root.toArray());
   }
-  // A shallow tray and one small fruit stay below the screen frame.
-  console.box("#b88b5b", [0.17, 0.012, 0.105], [-0.16, consoleTop + 0.006, 3.50], [0, 0.04, 0], 0.001);
-  console.sphere("#b27b3c", 0.022, [-0.16, consoleTop + 0.024, 3.50], [1.3, 0.8, 0.9], [8, 6]);
+  // Ceramic saucer and mandarin sit between the cable car and the reading lamp.
+  const dishX = -1.078, dishZ = 3.49;
+  const dishProfile = [[0, 0], [0.045, 0], [0.076, 0.014], [0.076, 0.018], [0.07, 0.016], [0.043, 0.006], [0, 0.006]];
+  console.add(new THREE.LatheGeometry(dishProfile.map(([r, y]) => new THREE.Vector2(r, y)), 16), "#c0cebd", [dishX, consoleTop, dishZ]);
+  console.sphere("#df872e", 0.032, [dishX, consoleTop + 0.033, dishZ], [1, 0.84, 1], [10, 6]);
+  console.sphere("#688453", 0.012, [dishX + 0.01, consoleTop + 0.060, dishZ], [1, 0.18, 0.5], [6, 4]);
 
   // 38 cm round side table beside the lounge chair, behind its ottoman and clear of dining.
   const table = makeBatch("window-side-table");
@@ -7497,35 +7622,46 @@ function addRoom03Lamps(scene, materials) {
   scene.add(floorLight);
   const floorHalo = addHalo("floor-lamp-halo", [-1.93, 1.27, 1.68], 0.62);
 
-  // Left end of the console top (x -1.30 to 0, top y 0.575). The screen frame occupies x -1.14 to -0.16,
-  // so the 15 cm globe stays at x -1.295 to -1.145.
+  // A turned walnut foot, champagne brass neck and a frosted glass globe.
   const table = new THREE.Group();
   table.name = "console-table-lamp";
-  table.position.set(-1.22, 0.575, 3.52);
-  const tableShade = shadeMaterial(0xffbd75);
-  // A frosted globe is brightest through the centre, warmer where the glass turns away.
+  table.position.set(-1.396, NOOK_CONSOLE.top, 3.517);
+  const radius = 0.086, globeY = 0.277, socketY = globeY - radius;
+  const tableShade = shadeMaterial(0xffb46d);
+  tableShade.roughness = 0.55;
   tableShade.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>", `
       #include <emissivemap_fragment>
-      float opal = smoothstep(0.0, 1.0, max(dot(normal, normalize(vViewPosition)), 0.0));
-      totalEmissiveRadiance *= mix(vec3(0.65, 0.42, 0.27), vec3(1.95, 2.3, 2.75), opal);
+      float facing = max(dot(normal, normalize(vViewPosition)), 0.);
+      float opal = smoothstep(0.04, 1.0, facing);
+      float warmth = smoothstep(-0.95, 0.6, inverseTransformDirection(normal, viewMatrix).y);
+      totalEmissiveRadiance *= mix(vec3(0.44, 0.26, 0.15), vec3(1.62, 1.81, 1.99), opal)
+        * mix(vec3(0.88, 0.64, 0.45), vec3(1.0), warmth);
     `);
   };
+  const turned = (profile, color) => paint(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 24), color);
+  const finish = hardwareMaterial();
+  finish.color.setHex(0xffffff);
+  finish.roughness = 0.36;
   addMesh(table, "console-table-lamp-hardware", mergeParts([
-    paint(place(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 14), [0, 0.08, 0]), 0xe4d2b4),
-    paint(place(new THREE.TorusGeometry(0.04, 0.006, 6, 12), [0, 0.17, 0], [Math.PI / 2, 0, 0]), 0x8a5a32),
-    paint(place(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), [0, 0.22, 0]), 0x8a5a32),
-  ]), hardwareMaterial());
+    turned([[0, 0], [.071, 0], [.073, .003], [.073, .009], [.071, .012], [0, .012]], 0x43362c),
+    turned([[.071, .009], [.074, .01], [.074, .014], [.071, .016], [0, .016]], 0xe6b775),
+    turned([[.071, .015], [.072, .019], [.069, .033], [.051, .049], [.044, .088], [.041, .094], [0, .094]], 0x99532f),
+    turned([[0, .093], [.041, .093], [.041, .098], [.037, .102], [.011, .107], [.009, .11],
+      [.009, socketY - .022], [.015, socketY - .02], [.019, socketY - .009], [.036, socketY + .003],
+      [.036, socketY + .008], [.034, socketY + .01], [0, socketY + .01]], 0xe4b579),
+  ]), finish);
   addMesh(table, "console-table-lamp-shade", mergeParts([
-    place(new THREE.SphereGeometry(0.075, 14, 10), [0, 0.325, 0]),
+    place(new THREE.SphereGeometry(radius, 28, 18), [0, globeY, 0]),
   ]), tableShade);
   scene.add(table);
   const tableLight = new THREE.PointLight(0xffcf9e, 0, 4, 2);
   tableLight.name = "table-lamp-light";
   tableLight.castShadow = false;
-  tableLight.position.set(-1.22, 0.90, 3.52);
+  tableLight.position.copy(table.position);
+  tableLight.position.y += globeY;
   scene.add(tableLight);
-  const tableHalo = addHalo("table-lamp-halo", [-1.22, 0.90, 3.52], 0.46);
+  const tableHalo = addHalo("table-lamp-halo", tableLight.position.toArray(), 0.46);
 
   // Above the redwood frame (top y ≈ 2.385) and in front of the end wall (face z ≈ 3.74).
   // The entry-hall band is at z ≈ 2.4; this fixture stays on the end wall.
@@ -8232,9 +8368,10 @@ function buildRoom03EntryWallDetails(scene) {
   };
   const toteInfo = makeTote({ x: RAIL.hooks[2], top: 0.80, w: 0.22, h: 0.30, belly: 0.034, sag: 0.012, taper: 0.03, phase: 0, handle: 0.065, loop: 0.09, colour: 0xe6dcc4, base: 0xd3c6a9, stripes: [0x2c3e5c, 0xefe6d2, 0x2c3e5c, 0xb5523a, 0x2c3e5c, 0xefe6d2, 0x2c3e5c] });
   const redToteInfo = makeTote({ x: RAIL.hooks[0], top: 0.785, w: 0.16, h: 0.32, belly: 0.028, sag: 0.008, taper: 0.05, phase: 1.7, handle: 0.045, loop: 0.11, colour: 0xa4432f, base: 0x8a3726, stripes: [0x7e2f22] });
-  // A shallow floating key shelf with a single low oak dish (unchanged).
-  parts.push(paint(place(new THREE.BoxGeometry(0.38, 0.025, 0.12), [0.32, 0.43, 3.68]), 0xb88b5b));
-  parts.push(paint(place(new THREE.CylinderGeometry(0.052, 0.058, 0.012, 14), [0.32, 0.449, 3.68]), 0xc6a77e));
+  // Widen the shelf toward the TV, keeping the tote end and wall face fixed.
+  const shelf = KEY_SHELF;
+  parts.push(paint(place(new THREE.BoxGeometry(shelf.width, shelf.thickness, shelf.depth), [shelf.x, shelf.y, shelf.z]), 0xb88b5b));
+  parts.push(paint(place(new THREE.CylinderGeometry(0.052, 0.058, 0.012, 14), [0.36, shelf.y + shelf.thickness / 2 + 0.006, shelf.z]), 0xc6a77e));
   // Non-textured parts sample the atlas's white corner so vertex colours stay exact.
   for (const part of parts) if (!textured.has(part)) { const uv = part.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.97, 0.03); }
   const geometry = mergeGeometries(parts, false);
@@ -8258,7 +8395,7 @@ function buildRoom03EntryWallDetails(scene) {
     tote: toteInfo,
     redTote: redToteInfo,
     cap: null,
-    shelf: { center: [0.32, 0.43, 3.68], dishTopY: 0.455 },
+    shelf: { center: [shelf.x, shelf.y, shelf.z], dishTopY: shelf.y + shelf.thickness / 2 + 0.012 },
   };
 }
 
@@ -8335,11 +8472,8 @@ export async function start({ stage, onReady = () => {} }) {
   // (z 2.22, in front of the front-wall face at z 2.34) at 1.45 m eye height. Orbit is held to +/-0.30 rad of straight-on and zoom to
   // 1.58-1.92 m, so the closest any orbit can bring the camera is z ~2.31 with x -0.12..0.82, never into the lintel, the piers or the nook's
   // side walls (x +/-0.94). Leaving restores the previous orbit and limits.
-  // Paul 2026-10-31: the first nook view (1.5 m from the wall, straight on) cut the redwood print at the top and showed where the wide TV runs into the
-  // hall's side wall. The view now stands 2.6 m back (still inside the main room, looking through the opening), with the whole print, board, totes, key
-  // shelf and TV in frame and the orbit held to +/-0.12 rad and 2.2-2.9 m. Paul 2026-11-01: the panel end is hidden by the side wall itself now, so the
-  // view can come closer than 2.8 m, and it walks in over 0.9 s instead of jumping there.
-  const NOOK_VIEW = { target: [0.35, 1.50, 3.74], position: [0.40, 1.52, 1.04], azimuthHalfRange: 0.12, minDistance: 2.2, maxDistance: 2.9, halfHfovDeg: 30, minFov: 46, rotateSpeed: 0.4, zoomSpeed: 0.65 };
+  // Stay behind the opening so the print, key shelf and both TV edges fit together.
+  const NOOK_VIEW = { target: [0.023, 1.34, 3.74], position: [0.315, 1.49, 1.224], azimuthHalfRange: 0.12, minDistance: 2.2, maxDistance: 2.9, halfHfovDeg: 41, minFov: 46, rotateSpeed: 0.4, zoomSpeed: 0.65 };
   const nookFov = (aspect) => Math.min(compactCameraActive ? PORTRAIT_CAMERA.fov : DESKTOP_CAMERA.fov, Math.max(NOOK_VIEW.minFov, 2 * Math.atan(Math.tan(NOOK_VIEW.halfHfovDeg * Math.PI / 360 * 2) / aspect) * 180 / Math.PI));
   let nookSaved = null;
   let nookTween = null;
@@ -8392,7 +8526,7 @@ export async function start({ stage, onReady = () => {} }) {
       tweenNook(
         camera.position, controls.target, camera.fov,
         new THREE.Vector3(...NOOK_VIEW.position), new THREE.Vector3(...NOOK_VIEW.target), nookFov(camera.aspect),
-        () => { setMood(currentMood); nookPowerOn(); showNookHint(); },
+        () => { nookSteam(true); setMood(currentMood); nookPowerOn(); showNookHint(); },
       );
     } else {
       // Leaving stays instant: the plaque / centre / immersive views set their own camera in the same click, and an exit tween would fight them.
@@ -8406,6 +8540,7 @@ export async function start({ stage, onReady = () => {} }) {
       controls.minAzimuthAngle = saved.minAzimuth; controls.maxAzimuthAngle = saved.maxAzimuth;
       controls.minDistance = saved.minDistance; controls.maxDistance = saved.maxDistance;
       controls.rotateSpeed = saved.rotateSpeed; controls.zoomSpeed = saved.zoomSpeed;
+      nookSteam(false);
       nookSaved = null;
       controls.update(); setMood(currentMood); render();
     }
@@ -8475,7 +8610,7 @@ export async function start({ stage, onReady = () => {} }) {
     // The note comes BEFORE the board: a tap picks the first box that holds the point, and the board's box covers the whole cork.
     { key: "note", box: [[0.355, 0.88, 3.70], [0.435, 0.95, 3.76]], zh: "便條 3/3：「桌上有檸檬水，慢慢來。」", en: "Note 3/3: “There's lemon water on the table. Take your time.”" },
     { key: "corkboard", box: [[0.06, 0.82, 3.70], [0.48, 1.18, 3.76]], zh: "軟木板上的蠟筆畫，是小姪女畫的。", en: "The crayon drawing on the board is from my niece." },
-    { key: "keyShelf", box: [[0.16, 0.36, 3.58], [0.48, 0.50, 3.76]], zh: "鑰匙層板：回家先把鑰匙放下。", en: "The key shelf: keys land here before anything else." },
+    { key: "keyShelf", box: [[0.075, 0.40, 3.61], [0.51, 0.54, 3.74]], zh: "鑰匙層板：回家先把鑰匙放下。", en: "The key shelf: keys land here before anything else." },
     { key: "puppy", box: [[-0.50, 0.57, 3.36], [-0.29, 0.71, 3.57]], zh: "小狗在等誰回家，等到睡著了。", en: "The puppy fell asleep waiting for someone to come home." },
     { key: "cableCar", box: [[-0.86, 0.575, 3.39], [-0.70, 0.75, 3.65]], zh: "從餐櫃搬來的小纜車，現在住在這個角落。", en: "The little cable car moved from the credenza to this nook." },
   ];
@@ -8644,14 +8779,12 @@ export async function start({ stage, onReady = () => {} }) {
     const spot = nookSpotAt(event.clientX, event.clientY);
     if (spot) showNookCaption(nookCaptionText(spot.key), spot.key);
   });
-  // The panel end must stay behind the hall's side wall from every camera the nook view allows (Paul 2026-11-01). Raycast the end point: a closer
-  // opaque hit means the cut edge is hidden.
-  function nookTvCutHidden() {
-    const end = new THREE.Vector3(-1.687, 1.0, 3.70), direction = end.clone().sub(camera.position), distance = direction.length();
-    nookRaycaster.set(camera.position, direction.normalize());
-    const hit = nookRaycaster.intersectObjects(scene.children, true)
-      .find((candidate) => candidate.object.visible && !(candidate.object.material?.transparent && candidate.object.material?.opacity < 0.5));
-    return Boolean(hit && hit.distance < distance - 0.01);
+  // Clearance to the inside face of the return wall, measured from the finished bezel.
+  function nookTvSideGap() {
+    const body = new THREE.Box3().setFromObject(scene.getObjectByName("room03-tv-body"));
+    const ray = new THREE.Raycaster(body.getCenter(new THREE.Vector3()), new THREE.Vector3(-1, 0, 0));
+    const hit = ray.intersectObject(scene.getObjectByName("entry-hall"), false)[0];
+    return hit ? body.min.x - hit.point.x : null;
   }
   function nookHotspotInfo() {
     const rect = canvas.getBoundingClientRect(), screen = {}, probe = new THREE.Vector3();
@@ -8659,7 +8792,7 @@ export async function start({ stage, onReady = () => {} }) {
       probe.set((spot.box[0][0] + spot.box[1][0]) / 2, (spot.box[0][1] + spot.box[1][1]) / 2, (spot.box[0][2] + spot.box[1][2]) / 2).project(camera);
       screen[spot.key] = [rect.left + ((probe.x + 1) / 2) * rect.width, rect.top + ((1 - probe.y) / 2) * rect.height];
     }
-    return { keys: NOOK_HOTSPOTS.map((spot) => spot.key), caption: nookCaption.textContent, visible: nookCaption.style.opacity === "1", hintShown: nookHintShown, tvCutHidden: nookTvCutHidden(), screen };
+    return { keys: NOOK_HOTSPOTS.map((spot) => spot.key), caption: nookCaption.textContent, visible: nookCaption.style.opacity === "1", hintShown: nookHintShown, tvSideGap: nookTvSideGap(), screen };
   }
   canvas.addEventListener('pointerdown', centerPointerDown);
   canvas.addEventListener('pointermove', centerPointerMove);
@@ -8769,6 +8902,21 @@ export async function start({ stage, onReady = () => {} }) {
     const blueGeometry = merge(BLUE_BOXES), pinkGeometry = merge(PINK_BOXES);
     const geometry = mergeGeometries([blueGeometry, pinkGeometry], true); blueGeometry.dispose(); pinkGeometry.dispose(); geometry.computeVertexNormals();
     const pinkWall = materials.wall.clone(); pinkWall.name = "wall-entry-hall-pink"; pinkWall.color.setHex(0xe9bdb9);
+    // Short contact falloff on the plaster behind each wall-mounted piece.
+    pinkWall.onBeforeCompile = (shader) => {
+      const tv = NOOK_TV, art = NOOK_PRINT;
+      shader.uniforms.tvMount = { value: new THREE.Vector4(tv.x, tv.y - 0.011, tv.width / 2 + tv.bezel, tv.width * 9 / 32 + tv.bezel) };
+      shader.uniforms.printMount = { value: new THREE.Vector4(art.z, art.y - 0.007, art.width / 2, art.height / 2) };
+      shader.vertexShader = "varying vec3 hallPoint;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n hallPoint = position;");
+      shader.fragmentShader = "varying vec3 hallPoint; uniform vec4 tvMount, printMount;\n" + shader.fragmentShader.replace("#include <color_fragment>", `
+        #include <color_fragment>
+        bool onBack = hallPoint.z > 3.73;
+        vec4 mount = onBack ? tvMount : printMount;
+        vec2 st = onBack ? hallPoint.xy : hallPoint.zy;
+        float gap = length(max(abs(st - mount.xy) - mount.zw, vec2(0.0)));
+        if (onBack || hallPoint.x < -1.63) diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.0, onBack ? 0.052 : 0.031, gap));
+      `);
+    };
     entryHallWallMaterial = pinkWall;
     entryHallWallMaterial.color.setHex(ENTRY_HALL_WALL_FINISHES[surfaceFinish.wall]);
     const hall = new THREE.Mesh(geometry, [materials.wall, pinkWall]); hall.name = "entry-hall"; hall.userData.category = "entry-architecture"; hall.castShadow = false; hall.receiveShadow = true; scene.add(hall);
@@ -8885,6 +9033,7 @@ export async function start({ stage, onReady = () => {} }) {
     });
     return { box, url, hovering: () => hover, fine: () => fine.matches };
   })();
+  buildNookPrint(scene);
   const mediaUnit = buildRoom03MediaUnit(scene, materials, woodGeometries);
   const mediaWoodwork = addRoom03Woodwork(scene, materials.oak, woodGeometries);
   const moodSlots = { screen: mediaUnit.screen, tabletopCenterpiece: scene.getObjectByName("mood-slot-tabletop-centerpiece"), tableware: null };
@@ -9466,6 +9615,34 @@ export async function start({ stage, onReady = () => {} }) {
     update(7.3);
     return { points, update };
   })();
+  const nookSteam = (() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 72; canvas.height = 128;
+    const ctx = canvas.getContext("2d"), pixels = ctx.createImageData(72, 128);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
+    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+    mist.name = "nook-coffee-steam";
+    mist.center.set(0.5, 0); mist.scale.set(0.144, 0.256, 1);
+    mist.position.set(KEY_SHELF.mugX, KEY_SHELF.y + KEY_SHELF.thickness / 2 + 0.095, KEY_SHELF.z);
+    mist.raycast = () => {}; mist.visible = false; scene.add(mist);
+    let frame = 0, last = 0;
+    function update(now) {
+      if (!document.hidden && (now === 0 || now - last >= 100)) {
+        last = now;
+        paintNookSteam(pixels, now / 1000);
+        ctx.putImageData(pixels, 0, 0); map.needsUpdate = true;
+        if (now) render();
+      }
+      if (!morningReduced()) frame = requestAnimationFrame(update);
+    }
+    return (on) => {
+      cancelAnimationFrame(frame);
+      mist.visible = on;
+      if (on) update(0);
+    };
+  })();
   let mugSteamRun = 0;
   function refreshMugSteam() {
     const run = ++mugSteamRun;
@@ -9876,7 +10053,7 @@ export async function start({ stage, onReady = () => {} }) {
       scene.traverse((object) => { if (object.isMesh && object.userData.category === category) box.expandByObject(object); });
       return box.isEmpty() ? null : { min: box.min.toArray(), max: box.max.toArray(), size: box.getSize(new THREE.Vector3()).toArray() };
     };
-    const propKeys = ["drip-coffee-maker", "counter-mugs", "counter-popcorn-bowl", "electric-kettle", "rice-cooker", "cutting-board", "counter-seasoning", "wok-olive-oil", "oak-utensil-crock", "glass-pantry-jar", "mineral-water-bottle-1", "mineral-water-bottle-2", "wok-wood-serving-bowl", "steel-saucepan", "tabletop-meyer-lemon-bowl", "tabletop-water-set", "cookbooks", "tv-console-living-set", "window-side-table", "window-meyer-lemon-tree"];
+    const propKeys = ["drip-coffee-maker", "counter-mugs", "counter-popcorn-bowl", "electric-kettle", "rice-cooker", "cutting-board", "counter-seasoning", "wok-olive-oil", "oak-utensil-crock", "glass-pantry-jar", "mineral-water-bottle-1", "wok-wood-serving-bowl", "steel-saucepan", "tabletop-meyer-lemon-bowl", "tabletop-water-set", "cookbooks", "tv-console-living-set", "window-side-table", "window-meyer-lemon-tree"];
     const propBounds = Object.fromEntries(propKeys.map((key) => {
       const object = scene.getObjectByName(`prop-${key}`);
       if (!object) return [key, null];
@@ -10222,6 +10399,7 @@ export async function start({ stage, onReady = () => {} }) {
         hasMap: Boolean(screenMaterial.map),
         off: screenMaterial.isMeshBasicMaterial && screenMaterial.color.getHex() === 0x171918,
         width: screenBounds.size[0],
+        frame: boxFor("room03-tv-body"),
       },
       console: { name: mediaUnit.console.name, width: consoleBounds.size[0], bounds: consoleBounds },
       tabletopCenterpiece: {
@@ -10392,7 +10570,7 @@ export async function start({ stage, onReady = () => {} }) {
     setRecordView, recordViewInfo: () => recordSaved ? { target: [...RECORD_VIEW.target], position: [...RECORD_VIEW.position], distance: camera.position.distanceTo(controls.target), fov: camera.fov } : null,
     shepherdPlaqueInfo: () => shepherdPlaque.info(),
     setNookView, nookViewInfo: () => nookSaved ? { target: [...NOOK_VIEW.target], position: [...NOOK_VIEW.position], azimuthHalfRange: NOOK_VIEW.azimuthHalfRange, minDistance: NOOK_VIEW.minDistance } : null,
-    nookAnimating: () => Boolean(nookTween), nookTvCutHidden, nookHotspotInfo, sinkStation: () => (sinkStationInfoRef ? sinkStationInfoRef() : null),
+    nookAnimating: () => Boolean(nookTween), nookTvSideGap, nookHotspotInfo, sinkStation: () => (sinkStationInfoRef ? sinkStationInfoRef() : null),
 
     pictureLightInfo: () => ({ emissive: pictureLightMaterial ? pictureLightMaterial.emissiveIntensity : null, floor: PICTURE_LIGHT_FLOOR, moodValue: MOOD_LOOK[currentMood]?.pictureLightEmissive ?? 0 }),
     centerViewInfo: () => centerView ? { station: [...CENTER_STATION], yaw: centerView.yaw, pitch: centerView.pitch } : null,

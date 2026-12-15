@@ -49,10 +49,10 @@ for (const width of [1280, 390]) {
       const pts = {
         boardLeft: [e.corkboard.minX + 0.02, e.corkboard.center[1], 3.73], boardRight: [e.corkboard.maxX - 0.02, e.corkboard.center[1], 3.73],
         toteNatural: [(e.tote.minX + e.tote.maxX) / 2, (e.tote.bottomY + e.tote.topY) / 2, 3.72], toteRed: [(e.redTote.minX + e.redTote.maxX) / 2, (e.redTote.bottomY + e.redTote.topY) / 2, 3.72],
-        keyShelf: e.shelf.center, tvEdge: [-0.15, 1.0, 3.70], printTopRight: [1.665, 2.385, 3.72],
+        keyShelf: e.shelf.center, tvRight: i.moodSlots.screen.frame.min, tvLeft: i.moodSlots.screen.frame.max, globe: i.lamps.glow.table.globe, printTopRight: [1.665, 2.385, 3.72],
       };
       const ndc = Object.fromEntries(Object.entries(pts).map(([k, p]) => { const v = r.camera.position.clone().set(...p).project(r.camera); return [k, [v.x, v.y, v.z]]; }));
-      return { info: r.nookViewInfo(), cam: r.camera.position.toArray(), target: r.controls.target.toArray(), ndc, vertices: i.vertices, meshes: i.meshes, center: r.centerViewInfo(), tvCutHidden: r.nookTvCutHidden(), rotateSpeed: r.controls.rotateSpeed, zoomSpeed: r.controls.zoomSpeed };
+      return { info: r.nookViewInfo(), cam: r.camera.position.toArray(), target: r.controls.target.toArray(), ndc, vertices: i.vertices, meshes: i.meshes, center: r.centerViewInfo(), tvSideGap: r.nookTvSideGap(), rotateSpeed: r.controls.rotateSpeed, zoomSpeed: r.controls.zoomSpeed };
     });
     expect(view.info).not.toBeNull();
     expect(view.center).toBeNull();
@@ -62,9 +62,9 @@ for (const width of [1280, 390]) {
     for (let k = 0; k < 3; k++) expect(Math.abs(view.cam[k] - view.info.position[k]), `camera axis ${k}`).toBeLessThan(0.02);
     for (let k = 0; k < 3; k++) expect(Math.abs(view.target[k] - view.info.target[k]), `target axis ${k}`).toBeLessThan(0.001);
     const wallDistance = 3.74 - view.cam[2];
-    expect(wallDistance, "2.4-2.8 m from the entry wall: closer than the first pulled-back view, now that the panel end hides behind the side wall").toBeGreaterThanOrEqual(2.4);
+    expect(wallDistance, "2.4-2.8 m from the entry wall").toBeGreaterThanOrEqual(2.4);
     expect(wallDistance).toBeLessThanOrEqual(2.8);
-    expect(view.tvCutHidden, "the end of the wide panel stays behind the hall's side wall").toBe(true);
+    expect(view.tvSideGap, "the entire bezel clears the return wall").toBeGreaterThan(0.3);
     expect(view.cam[1], "natural eye height").toBeGreaterThanOrEqual(1.3);
     expect(view.cam[1]).toBeLessThanOrEqual(1.6);
     expectClearOfWalls(view.cam, "preset");
@@ -162,12 +162,11 @@ test("the nook view always shows a lit TV and lit downlights, and the whole TV s
     await settleNook(page);
     const inside = await page.evaluate(() => {
       const r = window.__room03, i = r.info();
-      const tvEdges = [[-1.262, 0.78, 3.70], [-0.038, 0.78, 3.70], [-1.262, 1.48, 3.70], [-0.038, 1.48, 3.70]];
-      return { screen: i.screenContent, hallHalfWidth: Math.min(...tvEdges.map((p) => 1.64 - Math.abs(p[0]))) };
+      return { screen: i.screenContent, sideGap: r.nookTvSideGap() };
     });
     expect(inside.screen.map, `${mood}: the TV shows a picture in the nook view`).toBe(true);
     expect(inside.screen.asset).toBe("screen-movie-city-night-v1");
-    expect(inside.hallHalfWidth, "the TV ends inside the hall side wall (x -1.64), not in it").toBeGreaterThan(0.3);
+    expect(inside.sideGap, "measured from the frame to the finished wall").toBeGreaterThan(0.3);
     await page.evaluate(() => window.__room03.setNookView(false));
     await settleNook(page);
     expect((await state()).screen.map, `${mood}: the TV goes dark again after leaving`).toBe(false);
@@ -183,7 +182,7 @@ test("the nook view tells its small stories on click, in the reader's language",
   expect(info.keys).toEqual(["totes", "note", "corkboard", "keyShelf", "puppy", "cableCar"]);
   expect(info.hintShown, "the first visit shows where to look").toBe(true);
   expect(info.caption, "the hint names the three things").toContain("點一下");
-  expect(info.tvCutHidden, "the panel end stays hidden while the stories are reachable").toBe(true);
+  expect(info.tvSideGap, "the bezel stays clear of the wall while the stories are reachable").toBeGreaterThan(0.3);
   const LINES = {
     totes: "帆布袋掛在門邊，明天要帶去市場。",
     note: "便條 3/3：「桌上有檸檬水，慢慢來。」", // Paul 2026-11-11: the kitchen holds note 3 of the three-room set
@@ -211,4 +210,53 @@ test("the nook view tells its small stories on click, in the reader's language",
   const english = await page.evaluate(() => window.__room03.nookHotspotInfo());
   await page.mouse.click(english.screen.totes[0], english.screen.totes[1]);
   await expect.poll(() => page.evaluate(() => window.__room03.nookHotspotInfo().caption), { timeout: 3000 }).toContain("market");
+});
+
+test("the TV fits above the console, the globe and books are seated and the verse hangs on the pink wall", async ({ page }) => {
+  await loadRoom(page, 1440);
+  const fit = await page.evaluate(async () => {
+    const T = await import("/prototype/roomverse-3d/vendor/three.module.min.js");
+    const r = window.__room03, scene = r.plaqueMesh.parent;
+    scene.updateMatrixWorld(true);
+    const bounds = name => new T.Box3().setFromObject(scene.getObjectByName(name), true);
+    const lamp = bounds("console-table-lamp"), books = bounds("room03-nook-books");
+    const screen = bounds("room03-tv-body"), wood = scene.getObjectByName("room03-wall-art-and-media-woodwork");
+    const verse = bounds("room03-nook-psalm-46-10");
+    const mug = bounds("room03-nook-red-mug");
+    const shelf = scene.getObjectByName("room03-entry-wall-details");
+    const cupGaps = [];
+    for (const x of [mug.min.x, mug.max.x]) for (const z of [mug.min.z, mug.max.z]) {
+      const hit = new T.Raycaster(new T.Vector3(x, mug.min.y + 0.005, z), new T.Vector3(0, -1, 0)).intersectObject(shelf)[0];
+      cupGaps.push(mug.min.y - hit.point.y);
+    }
+    const wall = scene.getObjectByName("entry-hall");
+    const wallHit = new T.Raycaster(verse.getCenter(new T.Vector3()), new T.Vector3(-1, 0, 0)).intersectObject(wall)[0];
+    const picture = bounds("screen-content-surface").getSize(new T.Vector3());
+    const support = (box) => {
+      const origin = box.getCenter(new T.Vector3());
+      origin.y = box.min.y + 0.01;
+      const hit = new T.Raycaster(origin, new T.Vector3(0, -1, 0)).intersectObject(wood)[0];
+      return { gap: box.min.y - hit.point.y, height: hit.point.y };
+    };
+    return { cupGaps, wallGap: 3.74 - mug.max.z, lamp: support(lamp), books: support(books), stackHeight: books.max.y - books.min.y,
+      edge: screen.min.x - lamp.getCenter(new T.Vector3()).x,
+      width: picture.x, aspect: picture.x / picture.y,
+      leftInset: r.info().moodSlots.console.bounds.max[0] - screen.max.x,
+      mountGap: verse.min.x - wallHit.point.x,
+      lightGap: verse.distanceToPoint(new T.Vector3(...r.info().lamps.glow.table.globe)) - lamp.getSize(new T.Vector3()).x / 2 };
+  });
+  for (const gap of fit.cupGaps) expect(Math.abs(gap)).toBeLessThan(0.001);
+  expect(fit.wallGap).toBeGreaterThan(0.015);
+  expect(fit.lamp.height).toBeCloseTo(0.575, 3);
+  expect(fit.books.height).toBeCloseTo(0.24, 3);
+  expect(fit.stackHeight).toBeCloseTo(0.135, 3);
+  expect(Math.abs(fit.lamp.gap)).toBeLessThan(0.001);
+  expect(Math.abs(fit.books.gap)).toBeLessThan(0.001);
+  expect(fit.edge).toBeGreaterThan(0.05);
+  expect(fit.width).toBeCloseTo(0.982, 3);
+  expect(fit.aspect).toBeCloseTo(16 / 9, 4);
+  expect(fit.leftInset).toBeGreaterThan(0.015);
+  expect(fit.leftInset).toBeLessThan(0.04);
+  expect(Math.abs(fit.mountGap)).toBeLessThan(0.001);
+  expect(fit.lightGap).toBeGreaterThan(0.17);
 });
