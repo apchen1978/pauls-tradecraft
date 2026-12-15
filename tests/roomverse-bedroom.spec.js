@@ -752,7 +752,7 @@ test("the sage throw rests on the duvet beside the orange pillow without enterin
   expect(fit.color, "muted sage, its own cloth").toBe("#8e9b7a");
   expect(fit.weaveOwn, "the weave is a clone, not the orange pillow's map").toBe(true);
   // Each piece that sits on the lofted duvet is pressed 4–16 mm into that surface.
-  for (const [key, mm] of [["duvetEmbedMm", 12.2], ["orangeEmbedMm", 12.5], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 13.9]]) {
+  for (const [key, mm] of [["duvetEmbedMm", 12.2], ["orangeEmbedMm", 12.5], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 10]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(4);
     expect(fit[key], key).toBeLessThanOrEqual(16);
     expect(fit[key], key).toBeCloseTo(mm, 1);

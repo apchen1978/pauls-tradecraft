@@ -7,7 +7,7 @@ import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
-import { loadModel, loadGlb } from "./models.js?v=7";
+import { loadModel, loadGlb } from "./models.js?v=8";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
@@ -1478,39 +1478,82 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       pos.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
     });
     duvetMat.vertexColors = true; duvetMat.needsUpdate = true;
-    codeDuvet.parent.remove(codeDuvet); root.add(g); duvetPainted = true; redraw();
+    codeDuvet.parent.remove(codeDuvet); root.add(g); seatFootStrip(); duvetPainted = true; redraw();
   }).catch(() => {});
-  // The throw is a knitted strip laid across the foot, longer than the bed is wide: flat on the duvet, rolled over the mattress edges and
-  // hanging 10-15 cm down each side, a little longer on one side than the other, with a folded-over band across it and a short fringe on
-  // both hems. Real sizes: 36 cm deep, lying on the duvet's top (6 cm above the mattress).
-  const throwGeo = () => {
-    const nu = 28, nv = 14, d = .36, hx = .535, r = .052, arc = r * Math.PI / 2, pos = [], uv = [], idx = [], row = nu + 1, hems = { "-1": [], 1: [] };
-    const drape = (side, b) => .13 + side * .018 + .014 * Math.sin(b * 16 + 1.1), Amax = hx + arc + .17;
-    const off = (e) => (e < arc ? r * Math.sin(e / r) : r), dropOf = (e) => (e < arc ? r * (1 - Math.cos(e / r)) : r + (e - arc));
+  // Keep the painted sheet from rising through the band. The band's face is a smooth offset of the crown.
+  function seatFootStrip() {
+    const band = root.getObjectByName("bed-throw");
+    const duvet = root.getObjectByName("bed-duvet");
+    if (!band || !duvet) return;
+    const tx = BED.x, tz = BED.z + BED.l / 2 - .38, halfZ = .18, halfX = .535 * 1.3;
+    duvet.updateWorldMatrix(true, true);
+    duvet.traverse((o) => {
+      if (!o.isMesh) return;
+      const src = o.geometry.attributes.position;
+      const inv = o.matrixWorld.clone().invert();
+      const point = new THREE.Vector3();
+      for (let i = 0; i < src.count; i++) {
+        point.fromBufferAttribute(src, i).applyMatrix4(o.matrixWorld);
+        if (Math.abs(point.x - tx) > halfX || Math.abs(point.z - tz) > halfZ) continue;
+        const limit = duvetSupportY(point.x, point.z) + .002;
+        if (point.y > limit) {
+          point.y = limit;
+          point.applyMatrix4(inv);
+          src.setXYZ(i, point.x, point.y, point.z);
+        }
+      }
+      src.needsUpdate = true;
+      o.geometry.computeVertexNormals();
+    });
+  }
+  // Foot strip: a straight 36 cm band, the same width and place as before. The visible face sits just above
+  // the crowned duvet so the sheet cannot show through; a hidden underside is pressed 10 mm into the crown.
+  // Edges are straight. The sides roll once and hang on an even hem.
+  const throwGeo = (tx, tz) => {
+    const nu = 28, nv = 18, d = .36, hx = .535, hang = .12, scaleX = 1.3, row = nu + 1, sideCols = 3;
+    const pos = [], uv = [], idx = [];
+    const worldX = (a) => tx + a * scaleX;
+    const topAt = (a, b) => duvetSupportY(worldX(a), tz + b) + .008;
+    const column = (i) => {
+      if (i <= sideCols) {
+        const t = i / sideCols;
+        return { x: -(hx + hang * (1 - t)), drop: hang * (1 - t) };
+      }
+      if (i >= nu - sideCols) {
+        const t = (nu - i) / sideCols;
+        return { x: hx + hang * (1 - t), drop: hang * (1 - t) };
+      }
+      const t = (i - sideCols) / (nu - 2 * sideCols);
+      return { x: -hx + 2 * hx * t, drop: 0 };
+    };
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-      const b = -d / 2 + d * j / nv, a = -Amax + 2 * Amax * i / nu, side = Math.sign(a) || 1, ex = Math.min(Math.max(Math.abs(a) - hx, 0), arc + drape(side, b));
-      let x = a, y = .006 * Math.sin(a * 10 + .8) * Math.sin(b * 9 + .4) + .011 * Math.exp(-Math.pow((b - .05) / .05, 2)) - .012 * Math.pow(Math.abs(b) / (d / 2), 6); // soft waves, a folded-over band, hems that dip
-      if (ex > 0) { x = side * (hx + off(ex)); y -= dropOf(ex) * (1 + .05 * Math.sin(b * 23)); } // rolled over the edge, then straight down, never perfectly
-      pos.push(x, y, b); uv.push(a / 1.06 + .5, b / 1.06 + .5);
-      if (Math.abs(a) >= Amax - 2 * Amax / nu * .5) hems[side].push([x, y, b]);
+      const b = -d / 2 + d * j / nv, col = column(i);
+      const y = topAt(Math.sign(col.x) * hx || 0, b) - col.drop;
+      pos.push(col.x, col.drop === 0 ? topAt(col.x, b) : y, b);
+      uv.push(i / nu, j / nv);
     }
+    const nTop = pos.length / 3;
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a0 = j * row + i, c = a0 + row; idx.push(a0, c, a0 + 1, a0 + 1, c, c + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    // the fringe: 26 thin tassels on each hem, one geometry
-    const fp = [], fuv = [], fidx = []; let k = 0;
-    for (const side of [-1, 1]) for (let n = 0; n < 26; n++) {
-      const b = -d / 2 + .012 + (d - .024) * n / 25, h = hems[side].reduce((m, q) => (Math.abs(q[2] - b) < Math.abs(m[2] - b) ? q : m)), len = .07 + .014 * Math.sin(n * 2.3), w = .006;
-      fp.push(h[0] - w, h[1], b, h[0] + w, h[1], b, h[0] + w * .6, h[1] - len, b, h[0] - w * .6, h[1] - len, b);
-      fuv.push(0, 1, 1, 1, 1, 0, 0, 0); fidx.push(k, k + 1, k + 2, k, k + 2, k + 3); k += 4;
+    // Underside, inset so it stays hidden: 10 mm under the crown, the measured press.
+    const inset = hx - .04;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const b = -d / 2 + d * j / nv, a = -inset + 2 * inset * i / nu;
+      pos.push(a, duvetSupportY(worldX(a), tz + b) - .01, b);
+      uv.push((a / hx + 1) / 2, j / nv);
     }
-    const f = new THREE.BufferGeometry(); f.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3)); f.setAttribute("uv", new THREE.Float32BufferAttribute(fuv, 2)); f.setIndex(fidx); f.computeVertexNormals();
-    return { g, f };
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    g.userData.topCount = nTop; g.userData.topHalf = hx;
+    return { g, scaleX };
   };
-  { const { g, f } = throwGeo(), tx = BED.x, tz = BED.z + BED.l / 2 - .38; // 38 cm from the foot
-    const ty = duvetSupportY(tx, tz) + .018; // the strip's low points, out at the sides of the shelf, sink about a centimetre
-    throwMat.side = THREE.DoubleSide;
-    part(g, throwMat, "bed-throw", tx, ty, tz).scale.x = 1.3; // made for a 1.1 m bed, stretched across (not the full 1.36, so its hems stay inside the east wall)
-    part(f, throwMat, "bed-throw-fringe", tx, ty, tz).scale.x = 1.3; }
+  { const tx = BED.x, tz = BED.z + BED.l / 2 - .38; // 38 cm from the foot, same place as before
+    const { g, scaleX } = throwGeo(tx, tz);
+    throwMat.side = THREE.FrontSide;
+    throwMat.polygonOffset = true; throwMat.polygonOffsetFactor = -4; throwMat.polygonOffsetUnits = -4;
+    const band = part(g, throwMat, "bed-throw", tx, 0, tz); band.scale.x = scaleX; band.renderOrder = 2;
+    band.userData.topCount = g.userData.topCount; band.userData.topHalf = g.userData.topHalf; }
   // bedside table in the cream-and-walnut style Paul sent a photo of (40 x 40 x 50 cm): a walnut top with a small overhang, a soft cream body with two drawer
   // fronts and a dark gap between them, a black plinth; and a lamp with a turned walnut base and a cone shade; the shade glows a little by itself
   const tx = BED.x - BED.w / 2 - .27, tz = north + .27;
@@ -3378,11 +3421,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const gaps = {};
       bedCovers.forEach((cover, seed) => { if (seed === sageIndex) return; gaps[cover.name] = minDist(sage.all, coverSamples(cover, seed, 14).all); });
       const orange = coverSamples(bedCovers[2], 2, 16);
-      const embedOf = (points, crownAt) => {
+      const embedOf = (points, crownAt, limit = .04) => {
         let deepest = -Infinity, counted = 0;
         for (const p of points) {
           const crown = crownAt(p);
-          if (crown === null || Math.abs(p.y - crown) > .04) continue;
+          if (crown === null || Math.abs(p.y - crown) > limit) continue;
           deepest = Math.max(deepest, crown - p.y); counted++;
         }
         return counted ? deepest : null;
@@ -3425,7 +3468,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
           const p = new THREE.Vector3().fromBufferAttribute(tpos, i).applyMatrix4(throwMesh.matrixWorld);
           if (Math.abs(p.x - BED.x) < .55 && p.y > BED.top + .02) throwPoints.push(p);
         }
-        throwEmbed = embedOf(throwPoints, crownAt);
+        throwEmbed = embedOf(throwPoints, crownAt, .016);
         const frameHalfX = (BED.w + .06) / 2, frameHalfZ = (BED.l + .06) / 2, mattressHalfZ = (BED.l - .02) / 2;
         duvetMattress = boxGap(duvetPoints, [BED.x - BED.w / 2, BED.top - .22, BED.z - mattressHalfZ], [BED.x + BED.w / 2, BED.top, BED.z + mattressHalfZ]);
         duvetFrame = boxGap(duvetPoints, [BED.x - frameHalfX, .07, BED.z - frameHalfZ], [BED.x + frameHalfX, .26, BED.z + frameHalfZ]);
