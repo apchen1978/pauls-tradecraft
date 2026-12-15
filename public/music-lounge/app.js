@@ -265,7 +265,7 @@ async function makePlayer(track) {
     const player = createGoldenTideMusic();
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
-  const { createBayRecord } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto");
+  const { createBayRecord } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=ep03c");
   const player = createBayRecord();
   return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
 }

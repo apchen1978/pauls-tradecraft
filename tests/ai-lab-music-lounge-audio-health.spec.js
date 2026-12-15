@@ -92,7 +92,11 @@ for (const track of TRACKS) {
       .toBeGreaterThan(0.001);
 
     await page.locator("#player-stop").click();
-    await expect(page.locator("#player-bar")).toBeHidden({ timeout: 8000 });
+    // The persistent bar returns to its play action. Check the signal separately below.
+    await expect(page.locator("#player-stop")).toBeHidden({ timeout: 8000 });
+    await expect(page.locator("#player-kicker")).toHaveText("待播放");
+    await expect(page.locator("#player-status")).toBeEmpty();
+    await expect(pauseButton).toHaveAccessibleName(`播放: ${track.title.zh}`);
     await expect
       .poll(async () => (await page.evaluate(() => window.__audioProbe.sample())).peak, { timeout: 5000, intervals: [100] })
       .toBe(0);
