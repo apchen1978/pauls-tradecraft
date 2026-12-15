@@ -3297,7 +3297,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const floorLampLight = new THREE.PointLight(0xffbf7a, 0, 2.4, 1.6); floorLampLight.position.set(-2.88, 1.36, 2.0); scene.add(floorLampLight);
   // The right-wall sconces really wash the lounge after dark (it was a black pit at closing time while their shades glowed): one warm light out from the wall between the two shades,
   // over the banquette and the green wainscot, following the shades' glow and off by day. No draw call, no geometry.
-  // Paul 2026-12-15 (Lounge light): the light now stands 55 cm out from the wall and 25 cm lower, with a longer, softer reach (4 m, decay 1.6), so from the seats' side it rims the armchair and the poufs
+  // Paul 2026-12-15 (Lounge light): the light now stands 80 cm out from the wall (it was 38 cm) and 55 cm lower (1.05 m, it was 1.6 m), with a longer, softer reach (4 m, decay 1.6), so from the seats' side it rims the armchair and the poufs
   // from behind and lays a warm pool on the rug; a per-mood floor (`lounge`) keeps a small amount of it on in the afternoon. Still the one existing light: no new light, no shadow, no draw call.
   const sconceLight = new THREE.PointLight(0xffc27a, 0, 4.0, 1.6); sconceLight.position.set(X1 - 0.8, 1.05, 1.35); scene.add(sconceLight);
   // Counter props (Codex card 52 E), small and real-sized, along the customer side: a napkin dispenser, a glass sugar jar with tongs, a cream pitcher, a stir-stick holder,
