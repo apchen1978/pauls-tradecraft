@@ -467,3 +467,49 @@ test("tapping the diary note makes MG answer and unlocks the diary badge", async
   await expect(page.locator("#badgeToast")).toHaveText("🎉 新徽章：讀小日記");
   await expect.poll(async () => await frame(page), { timeout: 8000, intervals: [200] }).toMatch(IDLE);
 });
+
+test("the diary book flips through the last seven days and stays in the language", async ({ page }) => {
+  await open(page);
+  const todayLine = await page.evaluate(() => document.getElementById("diaryText").textContent);
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryModal")).toBeVisible({ timeout: 4000 });
+  await expect(page.locator("#diaryBookTitle")).toHaveText("MG 的小日記本");
+  await expect(page.locator("#diaryPageText")).toHaveText(todayLine);
+  await expect(page.locator("#diaryCount")).toHaveText("1 / 7");
+  await expect(page.locator("#diaryPageToday")).toBeVisible();
+  await expect(page.locator("#diaryNext")).toBeDisabled();
+  // an older page
+  await page.locator("#diaryPrev").click();
+  await expect(page.locator("#diaryCount")).toHaveText("2 / 7");
+  await expect(page.locator("#diaryPageToday")).toBeHidden();
+  await expect(page.locator("#diaryNext")).toBeEnabled();
+  const y = localDateKey(-1).split("-");
+  await expect(page.locator("#diaryPageDate")).toContainText(`${Number(y[1])}/${Number(y[2])}`);
+  await page.locator("#diaryPrev").click();
+  await expect(page.locator("#diaryCount")).toHaveText("3 / 7");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#diaryCount")).toHaveText("2 / 7");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#diaryCount")).toHaveText("1 / 7");
+  await expect(page.locator("#diaryPageToday")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#diaryCount")).toHaveText("1 / 7");
+  for (let i = 0; i < 6; i++) await page.locator("#diaryPrev").click();
+  await expect(page.locator("#diaryCount")).toHaveText("7 / 7");
+  await expect(page.locator("#diaryPrev")).toBeDisabled();
+  // Esc closes and returns focus to the note
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#diaryModal")).toBeHidden({ timeout: 4000 });
+  await expect(page.locator("#diaryNote")).toBeFocused();
+  // the book speaks English too
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await page.locator("#diaryNote").click();
+  await expect(page.locator("#diaryBookTitle")).toHaveText("MG's little diary book");
+  await expect(page.locator("#diaryPrev")).toContainText("Earlier");
+  await expect(page.locator("#diaryNext")).toContainText("Later");
+  await page.locator("#diaryPrev").click();
+  await expect(page.locator("#diaryPageDate")).toContainText(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/);
+  await page.locator("#diaryClose").click();
+  await expect(page.locator("#diaryModal")).toBeHidden({ timeout: 4000 });
+});
