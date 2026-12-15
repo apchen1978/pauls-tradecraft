@@ -34,17 +34,16 @@ for (const lang of ["zh", "en"]) {
       await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
       await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
 
-      // A single quiet shortcut near the top launches the same localized demo.
+      // The MG shortcut follows the complete business group, not between any of its works.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
       await expect(quick).toHaveAttribute("href", await mgLink.getAttribute("href"));
       expect(await quick.evaluate((link) => {
-        const top = document.getElementById("top");
-        const works = document.getElementById("selected-works");
-        const following = Node.DOCUMENT_POSITION_FOLLOWING;
-        return Boolean((top.compareDocumentPosition(link) & following) &&
-          (link.compareDocumentPosition(works) & following));
+        const business = document.getElementById("selected-works");
+        const quickPlay = link.closest("#mg-quick-play");
+        return Boolean(business.querySelector("#before-sailing") &&
+          business.querySelector("#one-deal") && business.nextElementSibling === quickPlay);
       })).toBe(true);
 
       // it sits right after the Garage
