@@ -129,7 +129,7 @@
 
     <p class="close" id="close"></p>
     <div class="actions">
-      <a class="btn" id="cta" href="https://paulstradecraft.com/#contact"></a>
+      <a class="btn" id="cta" href="/?lang=zh#selected-works"></a>
       <a class="btn ghost" id="back" href="https://paulstradecraft.com/#garage"></a>
     </div>
     <p class="boundary" id="boundary"></p>
@@ -202,7 +202,7 @@
         swapH: "換成你的產品，先回答三題",
         qs: ["你每週真正有幾小時可以做行銷？這些時間要分給幾個管道？", "你的買家，從看到你到付錢，會經過哪幾個地方？哪一個地方現在是空的？", "第 90 天時，你要靠什麼知道這個計畫有沒有用？"],
         close: "先有地方接住人，再讓人走進來，最後有人接住他們。",
-        cta: "聊聊你的上市計畫",
+        cta: "回到商務精選",
         back: "回到 Digital Garage",
         boundary: "示範用虛擬商品、虛擬單位與簡化規則，不是行銷預算建議，也沒有成效數字。"
       },
@@ -254,7 +254,7 @@
         swapH: "Now your own product: three questions first",
         qs: ["How many hours a week can you really give to marketing, and how many channels will share them?", "From seeing you to paying you, which places does your buyer pass through, and which one is empty now?", "On day 90, what will tell you whether the plan worked?"],
         close: "First somewhere to catch people, then let them in, then someone to catch them.",
-        cta: "Talk about your launch plan",
+        cta: "Back to featured work",
         back: "Back to the Digital Garage",
         boundary: "A virtual product, made-up units and simplified rules: not budget advice, and no results figures."
       }
@@ -321,7 +321,8 @@
       $("ai-h").textContent = c.aiH; $("ai-body").textContent = c.aiBody;
       $("swap-h").textContent = c.swapH;
       $("swap-qs").innerHTML = c.qs.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
-      $("close").textContent = c.close; $("cta").textContent = c.cta; $("back").textContent = c.back; $("boundary").textContent = c.boundary;
+      $("close").textContent = c.close; $("cta").textContent = c.cta;
+      $("cta").href = "/?lang=" + lang + "#selected-works"; $("back").textContent = c.back; $("boundary").textContent = c.boundary;
       document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
     }
 

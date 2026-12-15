@@ -329,7 +329,7 @@ function MarketEntryDetails({ data, tone = "light" }) {
       <div className={`border-t pt-4 ${border}`}>
         <dt className={`font-semibold ${heading}`}>{copy.ctaTitle}</dt>
         <dd className={`mt-0.5 leading-relaxed ${body}`}>{copy.ctaBody}</dd>
-        <a href="#contact" className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${dark ? "text-gold hover:text-bone" : "text-forest hover:text-amber"}`}>
+        <a href="#selected-works" className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${dark ? "text-gold hover:text-bone" : "text-forest hover:text-amber"}`}>
           <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           {copy.ctaLabel}
         </a>

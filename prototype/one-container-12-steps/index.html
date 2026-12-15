@@ -269,7 +269,7 @@
         ],
         home: "回到 Garage",
         play: "走一趟貿易街（互動版）",
-        contact: "聊聊你的出口問題",
+        contact: "回到商務精選",
         boundary: "教學示意 · 不含具體天數、費用或比例，一律以貨代或船公司通知為準 · 兩岸用語只列有把握的差異 · 不儲存任何內容。"
       },
       en: {
@@ -358,7 +358,7 @@
         ],
         home: "Back to the Garage",
         play: "Walk Trade Street (interactive)",
-        contact: "Talk about your export question",
+        contact: "Back to featured work",
         boundary: "Teaching sketch · no specific days, charges or percentages; always go by your forwarder's or the carrier's notice · cross-Strait wording is listed only where we are confident · nothing is stored."
       }
     };
@@ -422,7 +422,7 @@
 
       $("actions").innerHTML = '<a class="btn" href="/prototype/trade-street/?lang=' + lang + '">' + esc(c.play) + '</a>' +
         '<a class="btn ghost" href="/?lang=' + lang + '#garage">' + esc(c.home) + '</a>' +
-        '<a class="btn ghost" href="/?lang=' + lang + '#contact">' + esc(c.contact) + "</a>";
+        '<a class="btn ghost" href="/?lang=' + lang + '#selected-works">' + esc(c.contact) + "</a>";
       $("boundary").textContent = c.boundary;
       document.querySelectorAll(".lang button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.dataset.lang === lang));

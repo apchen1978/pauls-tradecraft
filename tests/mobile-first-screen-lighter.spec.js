@@ -109,7 +109,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
     // to it is visible; the desktop button stays hidden.
     await expect(page.locator('section#top a[href="#showcase"]:visible')).toHaveCount(1);
     await expect(page.locator('section#top a[href="#contact"]')).toBeHidden();
-    await expect(page.locator('header a[href="#contact"]').first()).toBeAttached();
+    await expect(page.locator('header a[href="#selected-works"]').first()).toBeAttached();
   });
 }
 
@@ -126,7 +126,7 @@ test("desktop 1440: hero portrait and layout remain in place", async ({ page }) 
   await expect(page.locator('section#top a[href="#showcase"]:visible')).toHaveCount(1);
   // The hero no longer carries its own contact button (the four zone/one-pager pills took its place); the nav keeps contact.
   await expect(page.locator('section#top a[href="#contact"]')).toHaveCount(0);
-  await expect(page.locator('header a[href="#contact"]').first()).toBeAttached();
+  await expect(page.locator('header a[href="#selected-works"]').first()).toBeAttached();
   const currentSrc = await portrait.evaluate((image) => image.currentSrc);
   expect(currentSrc).toContain("/images/paul-art.webp");
   expect(imageRequests.filter((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toEqual(["/images/paul-art.webp"]);

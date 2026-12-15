@@ -152,7 +152,7 @@ const COPY = {
     boundaryP2:
       "互動沙盤與匯報格式為結構示範，用於清楚呈現我的跨部門工作方式與決策邏輯；正式稅務、法務與合約條款仍由相應專業人士把關。",
     footerNote: "Paul's Tradecraft · 判斷在人，證據先行。",
-    footerCta: "一起腦力激盪",
+    footerCta: "回到商務精選",
     footerMethod: "閱讀姊妹篇：品牌行銷與 GTM 轉譯框架",
   },
   en: {
@@ -308,7 +308,7 @@ const COPY = {
     boundaryP2:
       "The interactive scenarios and brief template are structural demonstrations of how I organize cross-functional decisions. Formal tax, legal, and contractual sign-off always remains with qualified professionals.",
     footerNote: "Paul's Tradecraft · Judgment defines the boundary. Evidence determines action.",
-    footerCta: "Let's brainstorm together",
+    footerCta: "Back to featured work",
     footerMethod: "Companion Playbook: Brand & B2B GTM",
   },
 };
@@ -480,6 +480,7 @@ function renderPage() {
 
   document.getElementById("footer-note").textContent = t.footerNote;
   document.getElementById("footer-cta").textContent = t.footerCta;
+  document.getElementById("footer-cta").href = "/?lang=" + (t.footerCta === "Back to featured work" ? "en" : "zh") + "#selected-works";
   const methodEl = document.getElementById("footer-method");
   methodEl.textContent = t.footerMethod;
   methodEl.href = currentLang === "en" ? "/cases/brand-gtm-playbook/?lang=en" : "/cases/brand-gtm-playbook/";

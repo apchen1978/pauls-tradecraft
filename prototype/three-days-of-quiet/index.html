@@ -218,7 +218,7 @@
         },
         s5: {
           line: "沉默不是答案，是還沒問出口的問題。",
-          cta: "帶一個你正在等的報價來聊",
+          cta: "回到商務精選",
           again: "再玩一次"
         },
         back: "回到 Digital Garage"
@@ -291,7 +291,7 @@
         },
         s5: {
           line: "Silence isn’t an answer. It’s a question you haven’t asked yet.",
-          cta: "Bring a quote you are waiting on",
+          cta: "Back to featured work",
           again: "Play again"
         },
         back: "Back to Digital Garage"
@@ -432,7 +432,7 @@
       root.appendChild(h);
       var row = el("div", "row");
       var a = el("a", "btn", s.cta);
-      a.href = "/?lang=" + lang + "#contact";
+      a.href = "/?lang=" + lang + "#selected-works";
       row.appendChild(a);
       row.appendChild(btn(s.again, "ghost", function () { choice = null; go(1); }));
       root.appendChild(row);

@@ -142,7 +142,7 @@ const COPY = {
       "所連結之 ROOMVERSE 3D、MORI 品牌網站與 AI 漏斗皆為公開可體驗之互動示範與創意建置，用來直觀呈現「產品力 → 品牌體驗 → 商業轉換」的思考與實作能力。",
     footerNote: "Paul's Tradecraft · 先講清楚價值，再談價格與承諾。",
     footerTwin: "閱讀姊妹篇：0→1 跨區業務中心營運框架",
-    footerCta: "一起腦力激盪",
+    footerCta: "回到商務精選",
   },
   en: {
     docTitle: "Brand & GTM Translation for High-Value B2B Products · Paul's Tradecraft",
@@ -287,7 +287,7 @@ const COPY = {
       "Linked demos—including ROOMVERSE 3D, the MORI brand site, and AI funnel prototypes—are public creative builds and demonstrations illustrating how product value is translated into buyer-ready digital experiences.",
     footerNote: "Paul's Tradecraft · Establish value clearly before negotiating price.",
     footerTwin: "Companion Playbook: 0→1 Global Business Hub",
-    footerCta: "Let's brainstorm together",
+    footerCta: "Back to featured work",
   },
 };
 
@@ -473,6 +473,7 @@ function renderPage() {
   twinLink.textContent = t.footerTwin;
   twinLink.href = currentLang === "en" ? "/cases/global-hub-playbook/?lang=en" : "/cases/global-hub-playbook/";
   document.getElementById("footer-cta").textContent = t.footerCta;
+  document.getElementById("footer-cta").href = "/?lang=" + (t.footerCta === "Back to featured work" ? "en" : "zh") + "#selected-works";
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.lang === currentLang));

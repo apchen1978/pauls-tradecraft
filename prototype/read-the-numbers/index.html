@@ -135,7 +135,7 @@
 
     <p class="close" id="close"></p>
     <div class="actions">
-      <a class="btn" id="cta" href="https://paulstradecraft.com/#contact"></a>
+      <a class="btn" id="cta" href="/?lang=zh#selected-works"></a>
       <a class="btn ghost" id="back" href="https://paulstradecraft.com/#garage"></a>
     </div>
     <p class="boundary" id="boundary"></p>
@@ -193,7 +193,7 @@
         swapH: "換成你的數字，先回答三題",
         qs: ["你的「鏈子」有哪幾段？從看到你，到付錢給你。", "哪一段最容易斷？斷了，你會做什麼不同的決定？", "你現在最常看的那個數字，漲了跌了，會改變你的哪個決定？"],
         close: "一個數字漲了，不代表你往前走了。先問它離付錢有多遠。",
-        cta: "聊聊你的數字，該怎麼讀",
+        cta: "回到商務精選",
         back: "回到 Digital Garage",
         boundary: "示範用虛擬商品與數據，不是真實成效，也不代表任何行業的水準。"
       },
@@ -238,7 +238,7 @@
         swapH: "Now your own numbers: three questions first",
         qs: ["What are the links of your own chain, from seeing you to paying you?", "Which link breaks most easily, and what would you do differently if it did?", "The number you watch most: if it rises or falls, which decision does it change?"],
         close: "A number going up does not mean you moved forward. First ask how far it is from being paid.",
-        cta: "Talk about how to read your numbers",
+        cta: "Back to featured work",
         back: "Back to the Digital Garage",
         boundary: "A virtual product and sample data, not real results, and not a benchmark for any industry."
       }
@@ -273,7 +273,8 @@
       $("ai-h").textContent = c.aiH; $("ai-body").textContent = c.aiBody;
       $("swap-h").textContent = c.swapH;
       $("swap-qs").innerHTML = c.qs.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
-      $("close").textContent = c.close; $("cta").textContent = c.cta; $("back").textContent = c.back; $("boundary").textContent = c.boundary;
+      $("close").textContent = c.close; $("cta").textContent = c.cta;
+      $("cta").href = "/?lang=" + lang + "#selected-works"; $("back").textContent = c.back; $("boundary").textContent = c.boundary;
       $("weeks").innerHTML = WEEKS.map(function (d, i) {
         return '<button type="button" class="week" data-week="' + i + '" aria-pressed="' + (i === week) + '">' + esc(fill(c.weekL, { n: i + 1 })) + "<small>" + esc(c.spendL) + " " + money(d.spend) + "</small></button>";
       }).join("");

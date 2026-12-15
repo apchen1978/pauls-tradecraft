@@ -130,7 +130,7 @@ export default function Nav() {
     { href: "#about", label: t.nav.about },
   ];
 
-  const primary = links.filter((link) => link.tier);
+  const primary = links.filter((link) => link.tier && (compact || link.tier !== "selected"));
   const secondary = links.filter((link) => !link.tier);
 
   function renderLink({ href, label, external, tier }) {
@@ -155,9 +155,9 @@ export default function Nav() {
     );
   }
 
-  const contact = (
-    <a href="#contact" className={compact ? undefined : "portfolio-contact btn-gold-tech"} onClick={() => setOpen(false)}>
-      {t.nav.contact}
+  const featured = (
+    <a href={sectionHref("#selected-works")} className="portfolio-contact btn-gold-tech" onClick={() => setOpen(false)}>
+      {lang === "zh" ? "看精選作品" : "View featured work"}
     </a>
   );
 
@@ -209,7 +209,7 @@ export default function Nav() {
         >
           {t.langLabel}
         </button>
-        {!compact && contact}
+        {!compact && featured}
       </nav>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden">
         <span ref={progressRef} className="block h-full origin-left bg-[#dec08c]" style={{ transform: "scaleX(0)" }} />

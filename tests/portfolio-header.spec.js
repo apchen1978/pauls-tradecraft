@@ -14,10 +14,11 @@ for (const width of [390, 1280]) {
     const destinations = await header.locator("a:visible").evaluateAll((links) =>
       links.map((link) => link.getAttribute("href"))
     );
+    expect(destinations).not.toContain("#contact");
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
       "#top", "#selected-works", "#showcase", "#works", "#ai-lab", "#garage",
-      "#gaming-world", "#everyday-workshop", "#capabilities", "#trade-notes", "#about", "#contact",
+      "#gaming-world", "#everyday-workshop", "#capabilities", "#trade-notes", "#about",
     ]));
 
     await page.keyboard.press("Tab");
@@ -37,19 +38,19 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("contact moves between menu and toolbar without a second link", async ({ page }) => {
+test("featured work moves between menu and toolbar without a second link", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=en");
-  const contact = page.locator('header a[href="#contact"]');
-  await expect(contact).toHaveCount(1);
-  await expect(contact).toBeHidden();
+  const featured = page.locator('header a[href="#selected-works"]');
+  await expect(featured).toHaveCount(1);
+  await expect(featured).toBeHidden();
   await page.locator("header button[aria-expanded]").click();
-  await expect(contact).toBeVisible();
+  await expect(featured).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(contact).toHaveCount(1);
-  await expect(contact).toHaveClass(/portfolio-contact/);
+  await expect(featured).toHaveCount(1);
+  await expect(featured).toHaveClass(/portfolio-contact/);
   await page.keyboard.press("Escape");
-  await expect(contact).toBeVisible();
+  await expect(featured).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(contact).toBeHidden();
+  await expect(featured).toBeHidden();
 });
