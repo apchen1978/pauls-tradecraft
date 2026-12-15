@@ -7,7 +7,7 @@ import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
-import { loadModel, loadGlb } from "./models.js?v=8";
+import { loadModel, loadGlb } from "./models.js?v=9";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
 import { createGoldenTideMusic } from "../golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
@@ -1266,10 +1266,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const bedCovers = [
     { name: "bed-pillow", w: .675, h: .19, d: .44, x: -.356, z: .253, yaw: .06, dent: .032, thread: "#ac977c", material: pillowMat },
     { name: "bed-pillow-2", w: .66, h: .204, d: .425, x: .356, z: .25, yaw: -.084, dent: .021, thread: "#b8896a", material: pillowMatB },
-    { name: "bed-pillow-accent", w: .49, h: .134, d: .25, x: .38, z: .75, yaw: -.15, dent: .009, thread: "#edd8af", material: pillowMatC, accent: true, base: .077 },
-    // Tossed just in front of the orange accent: turned about 57°, rolled toward it, foot lip tipped down.
-    // base is higher than the orange one because this pillow sits on the crown of the lofted duvet.
-    { name: "bed-pillow-sage", w: .49, h: .134, d: .25, x: .07, z: .95, yaw: 1, pitch: .07, roll: -.1, base: .085, dent: .011, thread: "#c5cbb6", material: pillowMatSage, accent: true },
+    // Orange stands and leans back about 20° off vertical against the navy sleeping pillow, shifted toward the middle.
+    { name: "bed-pillow-accent", w: .49, h: .134, d: .25, x: .15, z: .492, yaw: -.05, pitch: 1.22, roll: .03, base: .124, dent: .016, thread: "#edd8af", material: pillowMatC, accent: true, upright: true, chop: true },
+    // Sage leans on the oat pillow, a little lower and further forward, turned outward, overlapping the orange's near edge.
+    { name: "bed-pillow-sage", w: .49, h: .134, d: .25, x: -.2, z: .5, yaw: .22, pitch: 1.14, roll: .03, base: .142, dent: .018, thread: "#c5cbb6", material: pillowMatSage, accent: true, upright: true, chop: true },
   ];
   const ease = THREE.MathUtils.smoothstep;
   const foldHeight = (z) => .031 + .027 * ease(z, .3, .49);
@@ -1310,7 +1310,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const rim = wave * edge ** 2 * (accent ? .52 : .72) + .009 * corner - .004 * tuck + (accent ? .005 * u : .004 * v);
     const loft = h / 2;
     const upper = rim * (1 - dome) + loft * dome - dent * hollow * dome
-      - .022 * tuck * dome + .005 * Math.sin(13 * u + 4 * v + seed) * dome * edge;
+      - .022 * tuck * dome + .005 * Math.sin(13 * u + 4 * v + seed) * dome * edge
+      - (spec.chop ? .028 * Math.exp(-((u / .46) ** 2 + ((v + .72) / .26) ** 2)) : 0);
     const support = accent ? -loft : -loft + (foldHeight(along) + .002) * ease(along, .18, .29);
     const lower = THREE.MathUtils.lerp(rim, support, Math.min(1, dome * 1.63));
     return { px, pz, upper, lower, rim, hollow, tuck, edge, loft, accent };
@@ -1350,6 +1351,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     g.setIndex(idx); g.computeVertexNormals();
     material.vertexColors = true;
     const pillow = part(g, material, name, BED.x + x, BED.top + base + loft, north + z);
+    if (spec.upright) pillow.rotation.order = "YXZ"; // roll, then lean back, then yaw
     pillow.rotation.y = yaw;
     if (spec.pitch) pillow.rotation.x = spec.pitch;
     if (spec.roll) pillow.rotation.z = spec.roll;
@@ -3430,7 +3432,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         }
         return counted ? deepest : null;
       };
-      let duvetEmbed = null, orangeEmbed = null, sleepEmbed = null, throwEmbed = null;
+      let duvetEmbed = null, orangeEmbed = null, sleepEmbed = null, throwEmbed = null, throwPoints = [];
       let duvetMattress = null, duvetFrame = null, duvetHead = null, duvetNightstand = null;
       if (duvetPainted) {
         const duvet = root.getObjectByName("bed-duvet");
@@ -3456,13 +3458,22 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
           const key = (Math.round(p.x / .02) + 500) * 4000 + Math.round(p.z / .02);
           return grid.get(key) ?? null;
         };
-        duvetEmbed = embedOf(sage.bottom, crownAt);
-        orangeEmbed = embedOf(orange.bottom, crownAt);
+        const edgeEmbed = (points) => {
+          let deepest = -Infinity, counted = 0;
+          for (const p of points) {
+            const crown = crownAt(p);
+            if (crown === null || p.y > crown + .03) continue;
+            deepest = Math.max(deepest, crown - p.y); counted++;
+          }
+          return counted ? deepest : null;
+        };
+        duvetEmbed = edgeEmbed(sage.all);
+        orangeEmbed = edgeEmbed(orange.all);
         const sleepBottoms = [0, 1].flatMap((seed) => coverSamples(bedCovers[seed], seed, 12).bottom);
         sleepEmbed = embedOf(sleepBottoms, crownAt);
         const throwMesh = root.getObjectByName("bed-throw");
         throwMesh.updateWorldMatrix(true, true);
-        const throwPoints = [];
+        throwPoints = [];
         const tpos = throwMesh.geometry.attributes.position;
         for (let i = 0; i < tpos.count; i++) {
           const p = new THREE.Vector3().fromBufferAttribute(tpos, i).applyMatrix4(throwMesh.matrixWorld);
@@ -3490,6 +3501,31 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         head = Math.min(head, boxGap(sage.all, [BED.x - frameHalfX, cy - .1125, cz - .045], [BED.x + frameHalfX, cy + .1125, cz + .045]));
       }
       const piping = sageMesh.getObjectByName("pillow-piping");
+      const leanDeg = (mesh) => {
+        const origin = new THREE.Vector3(), axis = new THREE.Vector3(0, 0, 1);
+        mesh.updateWorldMatrix(true, true);
+        origin.setFromMatrixPosition(mesh.matrixWorld);
+        axis.applyMatrix4(mesh.matrixWorld).sub(origin);
+        return Math.round(Math.acos(Math.min(1, Math.abs(axis.y) / axis.length())) * 1800 / Math.PI) / 10;
+      };
+      const navy = coverSamples(bedCovers[1], 1, 14);
+      const oat = coverSamples(bedCovers[0], 0, 14);
+      // Press into the sewn pillow, not its outer box: a point counts only when it sits between the two sheets.
+      const profilePress = (points, mesh, spec, seed) => {
+        mesh.updateWorldMatrix(true, true);
+        const inv = mesh.matrixWorld.clone().invert();
+        let worst = 0;
+        for (const p of points) {
+          const l = p.clone().applyMatrix4(inv);
+          if (Math.abs(l.x) > spec.w / 2 || Math.abs(l.z) > spec.d / 2) continue;
+          const u = Math.max(-1, Math.min(1, l.x / (spec.w / 2)));
+          const v = Math.max(-1, Math.min(1, l.z / (spec.d / 2)));
+          const s = bedPillowPoint(u, v, spec, seed);
+          if (l.y < s.lower || l.y > s.upper) continue;
+          worst = Math.max(worst, Math.min(l.y - s.lower, s.upper - l.y, spec.d / 2 - Math.abs(l.z), spec.w / 2 - Math.abs(l.x)));
+        }
+        return worst;
+      };
       return {
         painted: duvetPainted, color: "#" + pillowMatSage.color.getHexString(),
         weaveOwn: pillowMatSage.map !== pillowMatC.map && pillowMatSage.map !== pillowMatB.map,
@@ -3506,6 +3542,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         headboardClearanceMm: mm(head),
         orangeClearanceMm: mm(gaps["bed-pillow-accent"]),
         sleepingClearanceMm: mm(Math.min(gaps["bed-pillow"], gaps["bed-pillow-2"])),
+        orangeBackPressMm: mm(profilePress(orange.all, root.getObjectByName("bed-pillow-2"), bedCovers[1], 1)),
+        sageBackPressMm: mm(profilePress(sage.all, root.getObjectByName("bed-pillow"), bedCovers[0], 0)),
+        orangeSleepGapMm: mm(minDist(orange.all, navy.all)),
+        sageSleepGapMm: mm(minDist(sage.all, oat.all)),
+        orangeLeanDeg: leanDeg(root.getObjectByName("bed-pillow-accent")),
+        sageLeanDeg: leanDeg(sageMesh),
+        footStripClearanceMm: mm(minDist(sage.all.concat(orange.all), throwPoints)),
         pipingClearanceMm: mm(minDist(sage.seam, orange.seam) - .006),
         addedVertices: sageMesh.geometry.attributes.position.count + piping.geometry.attributes.position.count,
         addedMeshes: 2,
