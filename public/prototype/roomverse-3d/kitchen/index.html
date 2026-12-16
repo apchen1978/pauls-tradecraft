@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="ROOMVERSE 3D · Room 03 Bay Area Kitchen">
   <meta property="og:description" content="ROOMVERSE 第三個房間：灣區家庭廚房的建築語彙與即時光影互動習作，插畫示意。">
-  <meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/og-roomverse-3d.jpg">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/poster-bay-desktop.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/">
   <style>
@@ -117,23 +117,65 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/kitchen/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="../welcome.css?v=1">
+  <style>
+    .welcome { --ink:#28362d; --moss:#354e3f; min-height:100svh; padding-bottom:38px; }
+    .welcome header { position:relative; }
+    .welcome .header-actions { gap:20px; }
+    .welcome .header-actions .exit-nav { background:transparent; padding:0; border:none; color:var(--moss); font-weight:500; font-size:14px; }
+    .welcome .header-actions .exit-nav:hover { text-decoration:underline; text-underline-offset:5px; }
+    .welcome .brand { display:flex; gap:10px; align-items:center; color:var(--moss); letter-spacing:.18em; }
+    .welcome .title-prefix { display:none; }
+    #roomPainting { color:#714a25; text-underline-offset:4px; }
+    .welcome .intro p { margin:0; }
+    .welcome #roomPainting { display:inline-flex; align-items:center; min-height:36px; text-decoration:none; }
+    .poster { position:relative; display:grid; justify-items:center; aspect-ratio:1600/752; border-radius:5px; overflow:hidden; }
+    .poster picture, .poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .poster::before { z-index:1; }
+    .poster #enter { z-index:2; border:none; font-family:inherit; cursor:pointer; }
+    @media (max-width:768px) {
+      .welcome header { gap:0; }
+      .welcome .brand { min-height:44px; }
+      .welcome .header-actions { width:100%; margin:0; justify-content:flex-start; gap:16px; }
+      .welcome #lang { position:absolute; right:0; top:8px; }
+      .welcome .header-actions .exit-nav { font-size:13px; }
+      .welcome .place { letter-spacing:.14em; gap:8px; }
+      .welcome h1 { font-size:clamp(30px,9.8vw,48px); }
+      .poster { aspect-ratio:auto; height:clamp(78vw,100svh - 332px,134vw); }
+      .poster img { object-position:center 40%; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <span class="brand">ROOMVERSE 3D</span>
-    <span class="header-actions">
-      <a id="portfolioHome" class="exit-nav" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a>
-      <a id="headerOtherRooms" class="exit-nav" data-travel-door-trigger href="/prototype/roomverse-3d/?lang=zh">← 其他房間</a>
-      <button id="lang" type="button" aria-label="Switch language">EN</button>
-    </span>
-  </header>
-  <main>
+  <div class="welcome" id="invitation">
+    <header>
+      <span class="brand"><svg class="emblem" width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M2 34V15a13 13 0 0 1 26 0v19Z M2 24h26M9 27V11m12 16V11M2 21q4-2 7-8 6 15 12 0 3 6 7 8M3 30q3-2 6 0t6 0 6 0 6 0"/></svg>ROOMVERSE 3D</span>
+      <span class="header-actions">
+        <a id="portfolioHome" class="exit-nav" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a>
+        <a id="headerOtherRooms" class="exit-nav" data-travel-door-trigger href="/prototype/roomverse-3d/?lang=zh">← 其他房間</a>
+        <button id="lang" type="button" aria-label="Switch language">EN</button>
+      </span>
+    </header>
     <section class="intro" aria-labelledby="title">
-      <h1 id="title"></h1>
-      <p class="lead" id="lead"></p>
-      <p><a id="roomPainting" hidden></a></p>
+      <div>
+        <span class="place">ROOM 03 · SAN FRANCISCO BAY AREA</span>
+        <h1 id="title"></h1>
+      </div>
+      <div>
+        <p class="lead" id="lead"></p>
+        <p><a id="roomPainting" hidden></a></p>
+      </div>
     </section>
-    <section class="room" aria-label="Room 03 3D room">
+    <div class="poster" id="bayCover">
+      <picture>
+        <source media="(max-width:768px)" srcset="poster-bay-mobile.webp">
+        <img id="coverImage" src="poster-bay-desktop.webp" width="1600" height="752" fetchpriority="high" alt="">
+      </picture>
+      <button id="enter" type="button" aria-controls="kitchenRoom"></button>
+    </div>
+  </div>
+  <main>
+    <section class="room" id="kitchenRoom" tabindex="-1" aria-label="Room 03 3D room">
       <div id="stage"></div>
       <p id="status" class="status" role="status"></p>
       <div class="view-buttons">

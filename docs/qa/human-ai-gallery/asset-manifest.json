@@ -1734,5 +1734,67 @@
         "sha256": "af2902d6d6bc7a385912bb4ca0fb4d89f0aa7b3019368fa113a10115bc35cfc6"
       }
     ]
+  },
+  {
+    "id": "roomverse-bay-morning",
+    "source": "docs/gallery/sources/roomverse-bay-morning-source.webp",
+    "sourceSha256": "4032bfa8b112ddc5a5be9552945ede5d28af514ae960e2ce535fd34f4ce2fe84",
+    "derivatives": [
+      {
+        "file": "roomverse-bay-morning.webp",
+        "width": 1600,
+        "height": 752,
+        "bytes": 212078,
+        "quality": 83,
+        "sha256": "91bcea199817d750cfc10036ae11bb8db2b2b236aebafdfddecf833984c39603"
+      },
+      {
+        "file": "roomverse-bay-morning-mobile.webp",
+        "width": 800,
+        "height": 376,
+        "bytes": 53204,
+        "quality": 77,
+        "sha256": "5232265708f712e101062f1d52e7c7fee392357fbe24abde9c6735f28248e319"
+      },
+      {
+        "file": "roomverse-bay-morning-thumb.webp",
+        "width": 800,
+        "height": 376,
+        "bytes": 49006,
+        "quality": 75,
+        "sha256": "e338578625d6757937612e19dfecfc1c30e5f4c71803325ef481a38e567039d6"
+      }
+    ]
+  },
+  {
+    "id": "roomverse-bay-lemon-tree",
+    "source": "docs/gallery/sources/roomverse-bay-lemon-tree-source.webp",
+    "sourceSha256": "6bafb26fab12a18dbcfba8671f34f3875a4949bfcecd888dde61cee2ea49448d",
+    "derivatives": [
+      {
+        "file": "roomverse-bay-lemon-tree.webp",
+        "width": 1064,
+        "height": 1478,
+        "bytes": 272866,
+        "quality": 83,
+        "sha256": "6212a6de48672800f86db848c081b6d109c0538e5e29f805c4063b74586b9418"
+      },
+      {
+        "file": "roomverse-bay-lemon-tree-mobile.webp",
+        "width": 800,
+        "height": 1111,
+        "bytes": 142454,
+        "quality": 77,
+        "sha256": "1a15441bcafb6c494e19e2a8703219e8a8a1042b0666d88cd3133059001d7768"
+      },
+      {
+        "file": "roomverse-bay-lemon-tree-thumb.webp",
+        "width": 480,
+        "height": 667,
+        "bytes": 55356,
+        "quality": 75,
+        "sha256": "707bf209a6e914014d00ff53a40106f6fbf08d3f3bc963327944f601ab208203"
+      }
+    ]
   }
 ]

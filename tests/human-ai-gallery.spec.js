@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(56);
+  expect(PIECES).toHaveLength(58);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -177,6 +177,9 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("#doors article").first()).toHaveAttribute("data-piece", "ai-lab-digital-room");
       await expect(page.locator("#doors article").last()).toHaveAttribute("data-piece", "ai-lab-open-horizon");
       await expect(page.locator("#roomverse article")).toHaveCount(5);
+      await expect(page.locator("#bay-pair article h4")).toHaveText(
+        lang === "zh" ? ["灣區晨光", "檸檬樹下"] : ["Golden Gate Morning", "Under the Lemon Tree"]
+      );
       await expect(page.locator("#roomverse-title")).toHaveText(COLLECTION[lang].roomverseTitle);
       await expect(page.locator("#roomverse-note")).toHaveText(COLLECTION[lang].roomverseNote);
       await expect(page.locator("#room-collection-title")).toHaveText(COLLECTION[lang].roomCollectionTitle);
@@ -271,6 +274,10 @@ for (const width of [390, 768, 1440]) {
           }
           await page.locator("#previous").click();
           await expect(page.locator("#viewer-title")).toHaveText(PIECES[i].title[lang]);
+        }
+        if (PIECES[i].id.startsWith("roomverse-bay-")) {
+          await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/kitchen/?lang=" + lang);
+          await expect(page.locator("#viewer-room-link")).toHaveText(COLLECTION[lang].bayPairLink);
         }
         if (PIECES[i].id === "roomverse-room03-bay-area-kitchen-concept") {
           await expect(page.locator("#viewer-title")).toHaveText(PIECES[i].title[lang]);
