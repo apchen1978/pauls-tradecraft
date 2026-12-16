@@ -139,18 +139,29 @@ function Collection({ data, lang }) {
         </ul>
       </section>
 
-      {data.shortFilm?.href && (
-        <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="mt-12 grid overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c] md:mt-16 md:grid-cols-2">
-          <img src="/images/after-the-last-train-snowfall-mobile.webp" width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover md:h-full" />
-          <div className="flex min-w-0 flex-col items-start justify-center p-5 md:p-8">
-            <p className="text-xs font-semibold tracking-[0.15em] text-[#d3ad62]">{data.shortFilm.tag}</p>
-            <h4 id="showcase-short-film-title" className="mt-2 text-2xl font-normal leading-tight md:text-3xl" style={serif}>{data.shortFilm.title}</h4>
-            <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a] md:text-base">{data.shortFilm.description}</p>
-            <a href={data.shortFilm.href} className="mt-3 inline-flex min-h-11 items-center gap-2 border-b border-[#d3ad62] pb-1 text-sm font-semibold text-[#f1e9da] hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]">
-              {data.shortFilm.cta}
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
-            </a>
-          </div>
+      {data.shortFilms?.length > 0 && (
+        <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="mt-12 scroll-mt-24 md:mt-16">
+          <h4 id="showcase-short-film-title" className="text-[1.75rem] font-normal leading-[1.25] md:text-[2.25rem]" style={serif}>{data.filmLabel}</h4>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {data.shortFilms.map((film) => (
+              <li key={film.id} id={film.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
+                <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+                <div className="flex flex-1 flex-col items-start p-4 md:p-5">
+                  <p className="text-xs font-semibold tracking-[0.08em] text-[#d3ad62]">{film.tag}</p>
+                  <h5 className="mt-2 text-xl font-normal leading-tight" style={serif}>{film.title}</h5>
+                  <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a]">{film.description}</p>
+                  <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                    <a href={film.youtube} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d3ad62]/45 px-3 py-2 text-xs font-semibold text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">
+                      {data.filmYouTube}<ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0" />
+                    </a>
+                    {film.bilibili && (
+                      <a href={film.bilibili} className="inline-flex min-h-11 items-center rounded-full border border-[#d3ad62]/25 px-3 py-2 text-xs text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">{data.filmBilibili}</a>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -271,7 +282,7 @@ export default function Showcase() {
               <li className={`flex ${wide.li}`}>
                 <details className="w-full border-y border-line">
                   <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
-                    {item.collection.shortFilm?.href
+                    {item.collection.shortFilms?.length
                       ? (lang === "en" ? "Explore art, music and film" : "看畫廊、音樂與短片")
                       : (lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳")}
                   </summary>
