@@ -1,0 +1,114 @@
+:root {--ink:#182f3b;--pine:#123a42;--paper:#f6f2ea;--muted:#516069;--line:#d4cbbb;--brass:#925221}
+.page {width:min(1120px,94%);padding:18px 0 36px}
+.top {border-bottom:1px solid var(--line);padding-bottom:10px}
+.meta,.letter,.mail,.days {display:flex;align-items:center;justify-content:space-between}
+.meta {padding:10px 0}
+.synthetic,.progress {margin:0;padding:0;border:none;font-size:12px}
+.film {isolation:isolate;position:relative;overflow:hidden;aspect-ratio:2.35;background:#192b33;border-radius:10px;box-shadow:0 8px 19px #36210721}
+.still,.film:after {position:absolute;inset:0;width:100%;height:100%}
+.still {object-fit:cover;object-position:center 31%;opacity:0;transition:opacity .85s ease}
+.still.visible,.still:first-child {opacity:1}
+.still:not(.visible) {transition-delay:.85s}
+.still:first-child.visible ~ .still {transition:none}
+@media (prefers-reduced-motion:no-preference) {
+  .still:first-child.visible ~ .steam {position:absolute;left:63.5%;bottom:24.5%;height:12%;width:3%;filter:blur(1.6px);animation:wisp 4s ease-out infinite}
+  @keyframes wisp {0% {opacity:0;transform:translateY(10%) scale(.7)} 35% {opacity:.54} 100% {opacity:0;transform:translate(-30%,-45%) scale(1.2)}}
+}
+.film:after {content:"";background:linear-gradient(0deg,#061727db,transparent 35%)}
+.date,.titles {position:absolute;z-index:1;color:white}
+.date {top:5%;left:3%;background:#102530db;padding:5px 12px;border-radius:3px;letter-spacing:.08em;font-size:14px;font-variant-numeric:tabular-nums}
+.date:before {content:"";display:inline-block;background:#f7ba68;width:7px;height:7px;border-radius:50%;margin-right:9px;vertical-align:2px}
+.titles {left:3%;bottom:6%;text-shadow:0 2px 8px #000}
+.titles span {font-size:12px;letter-spacing:.28em;color:#ffdfa4;font-weight:600}
+.titles strong {display:block;font:600 clamp(32px,4vw,55px)/1.25 "PMingLiU",Georgia,serif;letter-spacing:.07em}
+:lang(en) .titles strong {letter-spacing:-.025em}
+.stage {border:none;padding:0;min-height:0;margin:0}
+.days {position:relative;gap:0;margin:22px 0 20px}
+.day {color:var(--muted);font-size:14px;position:relative;display:flex;align-items:center;flex:auto}
+.day:not(:last-child):after {content:"";height:1px;background:var(--line);flex:1;margin:0 13px}
+.day:last-child {flex:0 0 auto}
+.day:before {content:"";border:1px solid #8d9289;border-radius:50%;width:7px;height:7px;margin-right:10px}
+.day.past:before {background:var(--brass);border-color:var(--brass)}
+.day[aria-current] {color:var(--brass);font-weight:700}
+.day[aria-current]:before {box-shadow:0 0 0 4px #bc7a4321}
+.letter {gap:18px}
+.copy {flex:1}
+h1 {font-size:clamp(28px,3.1vw,40px);text-wrap:balance}
+.lede {margin-top:8px;max-width:none}
+.mail {border-block:1px solid #d4cbbb;padding:11px 0;margin-top:15px;font-size:14px;gap:14px;justify-content:start}
+.mail-head,.mail-sent,.silence {color:var(--brass);font-weight:600}
+.mail-sent {margin-left:auto}
+.row {margin:20px 0 0}
+.btn {border-radius:5px}
+.send,.skip {min-width:192px;min-height:52px}
+.boundary {margin:24px 0 0;font-size:12px;padding-top:12px}
+[data-step="1"] .boundary {border:none;padding:0}
+[data-step="2"] .titles,[data-step="3"] .film,[data-step="4"] .film,[data-step="5"] .titles {display:none}
+
+[data-step="2"] .stage,[data-step="5"] .stage {margin-top:22px}
+.silence {margin-bottom:6px}
+.options {grid-template-columns:repeat(3,1fr);gap:16px}
+.option {border-radius:5px;background:#fffdf7}
+.option:after {content:"→";float:right;color:var(--brass);font-size:21px}
+.option:hover {background:#fff9e9}
+[data-step="3"] .stage,[data-step="4"] .stage {padding:24px 0;border-top:1px solid var(--line)}
+.cards {grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.card {overflow:hidden;border-radius:6px;background:#fffdf7}
+.card > button {display:grid;grid-template-columns:1fr auto;gap:10px;padding:0 0 12px 13px;font-size:16px}
+.card > button:focus-visible {outline-offset:-3px}
+.card > button:after {margin-right:13px}
+.picture {display:block;aspect-ratio:1.5;background:url(readings.webp) no-repeat;background-size:200% 200%}
+.card .picture {grid-column:1/-1;margin-left:-13px}
+.stuck {background-position:100% 0}
+.doubt {background-position:0 100%}
+.busy {background-position:100% 100%}
+.card .panel {padding:0 13px 15px;border-top:1px dashed var(--line)}
+.panel dt {color:var(--brass)}
+.card:has([aria-expanded="true"]) {border-color:#9d6a3a}
+.rows li {grid-template-columns:120px minmax(120px,190px) 1fr;align-items:center;padding:10px 0}
+.rows .picture {border-radius:4px}
+[data-step="4"] .stage {max-width:930px;margin:auto}
+.close-line {font-family:"PMingLiU",Georgia,serif;text-wrap:balance}
+@media(max-width:930px) {
+  .cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mail {flex-wrap:wrap;gap:6px 14px}
+  .mail-body {order:3;width:100%}
+  .film {aspect-ratio:2}
+  .still:first-child.visible ~ .steam {bottom:31%}
+}
+@media(max-width:680px) {
+  .page {padding:9px 0 22px;width:93%}
+  .top {padding-bottom:6px}
+  .eyebrow {letter-spacing:.07em;font-size:11px}
+  .still:first-child.visible ~ .steam {left:66%;bottom:40%}
+  .film {aspect-ratio:1.28;border-radius:6px}
+  .date {font-size:12px;left:4%;top:5%;padding:4px 8px}
+  .titles {left:5%;bottom:5%}
+  .titles span {font-size:10px}
+  .days {margin:16px 4px}
+  .day {font-size:13px}
+  .day:before {margin-right:6px;width:6px;height:6px}
+  .day:not(:last-child):after {margin:0 8px}
+  .letter {display:block}
+  h1,.close-line {font-size:25px;line-height:1.35}
+  .lede {font-size:15px}
+  .mail {font-size:13px;margin-top:12px}
+  .row {margin-top:14px;gap:8px}
+  .send,.skip {width:100%;min-height:46px}
+  .boundary {margin-top:16px}
+  .options {grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .option {padding:10px 14px;position:relative;padding-right:34px;font-size:16px}
+  .option:after {position:absolute;top:calc(50% - 17px);right:12px}
+  .option small {font-size:13px}
+  .cards {gap:10px;margin-top:16px}
+  .card > button {font-size:14px;padding:0 0 8px 9px;gap:6px}
+  .card > button:after {margin-right:7px}
+  .card .picture {margin-left:-9px}
+  .card .panel,.panel dd.ask {font-size:14px}
+  .card .panel {padding:0 9px 10px}
+  [data-step="3"] .stage,[data-step="4"] .stage {padding:14px 0 0}
+  .rows li {grid-template-columns:76px 1fr;gap:4px 10px}
+  .rows .picture {grid-row:span 2}
+  .rows .v {font-size:14px}
+  .btn {font-size:15px;padding:9px 14px}
+}
