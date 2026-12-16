@@ -1,0 +1,114 @@
+main.page {width:min(1100px,94%);padding-top:18px}
+.notes {padding:24px 0 0}
+.top {padding-bottom:12px;border-bottom:1px solid #cbc5b7}
+.desk-top,.packing .step,.ticket,.owner {display:flex;align-items:center;justify-content:space-between}
+.desk-top {margin-top:14px;color:#655944;font-size:13px}
+.desk-top a {color:var(--pine)}
+#desk {color:var(--pine)}
+#desk h1 {margin:8px 0 22px;font-size:clamp(30px,4vw,46px)}
+#desk h2 {font-size:21px;letter-spacing:0}
+#desk i {font:italic 21px Georgia;color:#916531;margin-right:6px}
+#desk button {cursor:pointer;color:inherit;line-height:1.35}
+#desk button:focus-visible {outline:3px solid #c48236;outline-offset:3px}
+.workspace {display:grid;grid-template-columns:37% 1fr;overflow:hidden;background:#fffcf5;border-radius:12px;box-shadow:0 9px 32px #3c260f14,0 0 0 1px #422c121a}
+.walnut {background:#4b2c1b url(walnut.webp) right top/100% 100%;padding:32px 0 36px;color:#fff8ed}
+.walnut h2 {margin-left:12%;text-shadow:0 1px 4px #291404}
+#desk .walnut i {color:#ffe4aa}
+.contacts {display:grid;gap:24px;justify-items:center;margin-top:32px}
+#desk .calling {position:relative;width:75%;max-width:312px;padding:18px 20px;border:0;color:var(--stock);background:linear-gradient(127deg,#ffdfa224,transparent 54%,#260c0612),var(--paper-card);text-align:left;box-shadow:0 1px 0 #cdbda3,0 3px 4px #21090073,3px 10px 16px #16070366;transform:rotate(var(--angle));transition:transform .24s}
+.calling[data-buyer="0"] {--paper-card:#153d38;--stock:#fff3d6;--foil:#f3cc88;--angle:-3deg}
+.calling[data-buyer="1"] {--paper-card:#faf4e7;--stock:#512923;--foil:#99482d;--angle:2deg}
+.calling[data-buyer="2"] {--paper-card:#e2c09a;--stock:#2f2532;--foil:#603826;--angle:-1deg}
+.calling:before {content:"";position:absolute;inset:5px;border:1px solid var(--foil);opacity:.45}
+#desk .calling[aria-pressed=true] {transform:translateX(3%) rotate(-1deg);outline:2px solid #ffde94;outline-offset:4px}
+.calling[aria-pressed=true]:after {content:"✓";position:absolute;top:9px;right:-10px;background:linear-gradient(130deg,#bd8b40,#ffecaf,#c4924a);color:#312817;box-shadow:0 2px 5px #27130755;width:25px;line-height:25px;border-radius:50%;text-align:center;font-weight:bold}
+.identity {display:flex;align-items:center;gap:12px;font:23px Georgia,serif}
+.identity svg {width:37px;height:37px;stroke:var(--foil);fill:none;stroke-width:1.5}
+.identity small,.location,.memo small {display:block;text-transform:uppercase;font:10px/1.4 system-ui;letter-spacing:.15em;color:var(--foil)}
+.owner {margin:19px 0 5px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--foil) 42%,transparent);font:16px Georgia}
+.owner span {font:12px system-ui}
+.packing {padding:25px 5% 28px}
+.memo {font:600 18px/1.55 Georgia,"PMingLiU",serif;min-height:87px;border-bottom:1px dashed #c9bba4;padding-bottom:14px}
+.memo small {color:#855423;font-weight:bold;font-size:12px;margin-bottom:7px}
+.packing .step {padding:0;margin:12px 0 9px}
+#desk [data-clear] {padding:9px 0 9px 10px;font-size:14px;color:#75522c;background:none;border:none}
+.books,.payments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.folio {position:relative;background:#fffdf8;border-radius:6px;border:1px solid #d7cbb8;padding:0 0 10px;overflow:hidden;text-align:left;transition:transform .18s}
+.cover {display:block;aspect-ratio:1;background:url(folios.webp) 0 0/300% 100%;margin-bottom:9px}
+.folio b,.folio small {display:block;padding-left:12px}
+.folio b {font-size:17px}
+.folio small {font:14px Georgia;color:#6b5d4a;margin-top:3px}
+.weight {font-size:12px;position:absolute;top:6px;left:6px;border-radius:3px;color:white;background:#241c13de;padding:3px 6px}
+.folio[aria-pressed=true] {background:#ecf3eb;border-color:var(--pine);box-shadow:0 0 0 1px var(--pine)}
+.folio:after {content:"+";background:var(--pine);color:white;font:20px/26px system-ui;width:26px;position:absolute;bottom:14px;right:9px;text-align:center;border-radius:50%}
+.folio[aria-pressed=true]:after {content:"✓";font-size:16px}
+.ticket {margin-top:18px;padding:11px 16px;color:#fff6df;background:#183a34;border-radius:5px;font-size:14px;font-variant-numeric:tabular-nums}
+.ticket b {font-size:17px}
+.rates {font-size:12px;color:#655d51;margin:5px 0 17px}
+.payments {margin-top:13px;gap:8px}
+.payments button {font-size:15px;border:1px solid #57756b;background:transparent;padding:11px 3px;min-height:44px;border-radius:5px}
+#desk button:disabled {cursor:default;opacity:.54}
+#desk .payments [aria-pressed=true] {background:var(--pine);color:#fff}
+.advice {border-left:3px solid #a56c2f;background:#f6eedf;margin-top:14px;padding:11px 14px;font-size:15px}
+@media(hover:hover) {
+  .folio:hover {transform:translateY(-3px)}
+  #desk .calling:hover {transform:translateX(4%)}
+  .payments button:enabled:hover {box-shadow:inset 0 0 0 1px var(--pine)}
+}
+@media(max-width:1060px){
+  .identity {font-size:19px;gap:6px}
+  .owner {flex-wrap:wrap;gap:6px}
+  .folio:after {top:5px;right:5px;bottom:auto}
+  .packing {padding:20px}
+}
+@media(max-width:900px){
+  .workspace {display:block}
+  .walnut {padding:16px 20px 22px;background-size:cover}
+  .walnut h2 {margin:0}
+  .contacts {margin-top:14px;grid-template-columns:repeat(3,1fr);gap:15px}
+  #desk .calling {width:100%;padding:14px}
+  .owner {margin-top:8px}
+  .memo {min-height:0}
+}
+@media(max-width:670px){
+  main.page {padding-top:10px}
+  .top {padding:0 0 7px}
+  .eyebrow {font-size:11px;letter-spacing:.07em}
+  #desk h1 {font-size:clamp(22px,6.6vw,32px);margin:6px 0 14px}
+  .desk-top {margin-top:9px;font-size:12px}
+  #desk h2,#desk i {font-size:17px}
+  .walnut {padding:13px 14px 19px}
+  .contacts {gap:10px}
+  #desk .calling {padding:9px 2px;text-align:center}
+  .identity {display:block;font-size:clamp(12px,3.44vw,18px)}
+  .identity svg {display:block;margin:0 auto 3px;width:25px;height:25px}
+  .identity small,.owner,.location {display:none}
+  .calling:before {inset:3px}
+  .calling[aria-pressed=true]:after {width:19px;line-height:19px;top:-6px;right:-4px;font-size:13px}
+  .packing {padding:14px 12px 17px}
+  .memo {font-size:16px;line-height:1.42;padding-bottom:9px}
+  .memo small {font-size:11px;letter-spacing:.02em;margin-bottom:4px}
+  .packing .step {margin:3px 0}
+  .books,.payments {gap:6px}
+  .folio {padding-bottom:7px}
+  .folio b,.folio small {padding:0 2px;text-align:center}
+  .folio b {font-size:14px}
+  .folio small {font-size:12px}
+  .weight {font-size:11px;padding:2px 4px;top:3px;left:3px}
+  .folio:after {font-size:16px;line-height:21px;width:21px;right:3px;top:3px}
+  .ticket {margin-top:12px;font-size:12px;padding:9px 8px}
+  .ticket b,.payments button {font-size:13px}
+  .rates {font-size:11px;margin-bottom:11px}
+  .payments {margin-top:9px}
+  .advice {font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#desk button {transition:none}}
+.parcel {display:flex;align-items:center}
+.bundle {display:flex;flex-direction:column-reverse;gap:2px;width:26px;margin-right:9px}
+.bundle:empty {display:none}
+.spine {height:5px;border-radius:2px;background:linear-gradient(90deg,#d6ba7d 12%,#f6e4ba 12% 88%,#d6ba7d 88%);border-block:1px solid #8fba95}
+.spine[data-id="1"] {border-color:#849ec1}
+.spine[data-id="2"] {border-color:#d98c56}
+.advice {scroll-margin-bottom:12px}
+@media(max-width:480px){.bundle {display:none}}
+@media(min-width:901px) and (max-width:1130px){.folio:after {top:5px;right:5px;bottom:auto}}
