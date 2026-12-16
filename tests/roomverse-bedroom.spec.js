@@ -742,6 +742,8 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
   expect(b.mustard.max[1]).toBeLessThan(b.mattress.max[1] + .42);
   expect(b.rose.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
   expect(b.rose.max[1]).toBeLessThan(b.mattress.max[1] + .42);
+  expect(b.throw.max[0]).toBeLessThan(2); // the folded wall edge stays inside the room
+  expect(b.throw.max[2] - b.mattress.max[2]).toBeLessThan(.12); // the hem falls close to the foot
   expect(b.throw.min[1]).toBeGreaterThan(.18); // the hem hangs down over the foot and the sides, and stops above the feet
   expect(b.throw.max[1]).toBeLessThan(b.duvet.max[1] + .06); // it lies on the duvet, not a slab above it
   expect(b.throw.min[0]).toBeGreaterThan(b.mattress.min[0] - .4); expect(b.throw.max[0]).toBeLessThan(b.mattress.max[0] + .4); // the side drape stays near the mattress

@@ -1500,8 +1500,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         const onBand = Math.abs(dz) < halfZ + hang && Math.abs(dx) < halfX + hang;
         if (!onBand) continue;
         let moved = false;
-        if (Math.abs(dx) <= halfX && Math.abs(dz) <= halfZ) {
-          const limit = Math.max(BED.top + .004, duvetSupportY(point.x, point.z) - .014);
+        // Include the preceding row so long duvet triangles cannot cut across the woven edge.
+        if (Math.abs(dx) <= halfX && dz >= -halfZ - .055 && dz <= halfZ) {
+          const limit = Math.max(BED.top + .004, duvetSupportY(point.x, point.z) - .010);
           if (point.y > limit) { point.y = limit; moved = true; }
         }
         // The sheet's own side and foot rolls sit outside the runner and hide the middle of its curve.
@@ -1524,51 +1525,57 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       o.geometry.computeVertexNormals();
     });
   }
-  // One runner. The flat band follows the crown, then a single curve wraps the side edges and the foot
-  // edge and hangs. Straight hems. Both faces of the cloth are drawn, so a fold never opens onto the sheet.
+  // A woven selvage runs along both long hems. Keep the twill in cloth space through the bends.
+  let clayWeave;
+  function clayRunner() {
+    return clayWeave ??= canvasTex(1024, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#a74636"; ctx.fillRect(0, 0, w, h);
+      for (const edge of [0, h]) {
+        for (const [offset, width, color] of [[0, 6, "#853831"], [12, 2, "#da9270"], [27, 17, "#813733"], [30, 2, "#d39670"], [39, 2, "#d39670"], [51, 3, "#e2ae82"]]) {
+          ctx.fillStyle = color; ctx.fillRect(0, edge ? h - offset - width : offset, w, width);
+        }
+      }
+      const pixels = ctx.getImageData(0, 0, w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const rib = Math.abs((x % 32) - 16);
+        const yarn = ((rib * 3 + y) % 8 < 4 ? .09 : -.09) + (y % 3 ? .035 : -.07);
+        const k = (y * w + x) * 4;
+        for (let c = 0; c < 3; c++) pixels.data[k + c] *= 1 + yarn;
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }, { repeat: [3, 1] });
+  }
   const throwGeo = (tx, tz) => {
     const sideN = 12, acrossN = 24, footN = 12, alongN = 14;
     const nu = sideN + acrossN + sideN, nv = alongN + footN, row = nu + 1;
-    const topW = 1.66, topD = .4, R = .035, straight = .2, sink = .008;
-    const arc = Math.PI * R / 2, cloth = arc + straight;
-    const profile = (dist) => {
-      if (dist <= 0) return { out: 0, drop: 0 };
-      if (dist < arc) {
-        const a = dist / R;
-        return { out: R * (1 - Math.cos(a)), drop: R * Math.sin(a) };
-      }
-      const tail = dist - arc;
-      return { out: R + tail * .7, drop: R + tail };
-    };
-    const pos = [], uv = [], idx = [];
-    const place = (i, j) => {
-      const sideT = i <= sideN ? 1 - i / sideN : i >= nu - sideN ? (i - (nu - sideN)) / sideN : 0;
-      const footT = j > alongN ? (j - alongN) / footN : 0;
-      const sideDist = sideT * cloth, footDist = footT * cloth;
-      const sign = i < nu / 2 ? -1 : 1;
-      const across = i <= sideN ? 0 : i >= nu - sideN ? 1 : (i - sideN) / acrossN;
-      const along = j >= alongN ? 1 : j / alongN;
-      if (sideDist > 0 && footDist > 0) {
-        const ang = Math.atan2(footDist, sideDist);
-        const p = profile(Math.min(cloth, Math.hypot(sideDist, footDist)));
-        return { x: sign * (topW / 2 + p.out * Math.cos(ang)), z: topD / 2 + p.out * Math.sin(ang), drop: p.drop, sx: sign * topW / 2, sz: topD / 2 };
-      }
-      if (sideDist > 0) {
-        const p = profile(sideDist);
-        return { x: sign * (topW / 2 + p.out), z: -topD / 2 + topD * along, drop: p.drop, sx: sign * topW / 2, sz: -topD / 2 + topD * along };
-      }
-      if (footDist > 0) {
-        const p = profile(footDist);
-        const x = -topW / 2 + topW * across;
-        return { x, z: topD / 2 + p.out, drop: p.drop, sx: x, sz: topD / 2 };
-      }
-      const x = -topW / 2 + topW * across, z = -topD / 2 + topD * along;
-      return { x, z, drop: 0, sx: x, sz: z };
-    };
+    const pos = [], uv = [], idx = [], colors = [];
+    const halfX = BED.w / 2 + .04, back = -.2, front = .16;
+    const wallGap = ROOM.w / 2 - tx - halfX;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-      const p = place(i, j);
-      pos.push(p.x, duvetSupportY(tx + p.sx, tz + p.sz) - sink - p.drop, p.z);
-      uv.push(i / nu, j / nv);
+      const u = (i - sideN) / acrossN, v = j / alongN;
+      const x = halfX * THREE.MathUtils.clamp(2 * u - 1, -1, 1);
+      const z = back + (front - back) * Math.min(v, 1);
+      const sign = Math.sign(x);
+      const side = Math.max(0, Math.abs(i - nu / 2) - acrossN / 2) / sideN;
+      const foot = Math.max(0, j - alongN) / footN;
+      // Map nested square contours into quarter turns. The corner keeps its extra length.
+      const t = Math.max(side, foot);
+      const angle = Math.atan2(foot, side);
+      const corner = Math.sin(2 * angle);
+      const roll = Math.min(1, t * 4) * Math.PI / 2;
+      const tail = Math.max(0, (t - .25) / .75);
+      const wave = Math.sin(17 * x + 12 * z + tail) + .55 * Math.sin(36 * x - 26 * z - tail);
+      const flare = .028 * Math.sin(roll) + tail * (.018 + .011 * wave + corner * .023);
+      const out = sign > 0 ? (wallGap - .002) * Math.sin(roll) : flare;
+      const crown = duvetSupportY(tx + x, tz + z) - .008;
+      const fold = .003 * (1 + wave * .6) + .009 * Math.exp(-(((x + .44 + z * .6) / .074) ** 2));
+      const ridge = .009 * Math.exp(-(((z + .11 + .028 * Math.sin(6 * x)) / .034) ** 2));
+      const top = Math.max(BED.top + .013, crown) + ease(v, 0, .25) * (fold + ridge);
+      const drop = .025 * (1 - Math.cos(roll)) + tail * (.166 + .009 * Math.sin(x * 9 + z * 11) + .022 * corner);
+      pos.push(x + sign * out * Math.cos(angle), top - drop, z + flare * Math.sin(angle));
+      uv.push((x + sign * side * .21) / 2, 1 - (z - back + foot * .21) / (front - back + .21));
+      const shade = (1 - .17 * tail + .055 * wave + 9 * fold) * (j === 0 || j === nv || i === 0 || i === nu ? .76 : 1);
+      colors.push(shade, shade, shade);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a0 = j * row + i, c = a0 + row;
@@ -1578,11 +1585,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeVertexNormals();
-    return { g, halfX: topW / 2, halfZ: topD / 2 };
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    return { g, halfX: halfX + .04, halfZ: front + .04 };
   };
   { const tx = BED.x, footZ = BED.z + BED.l / 2, topD = .4, tz = footZ + .05 - topD / 2;
     const built = throwGeo(tx, tz);
-    throwMat.side = THREE.DoubleSide;
+    throwMat.side = THREE.DoubleSide; throwMat.vertexColors = true;
     throwMat.polygonOffset = false;
     const band = part(built.g, throwMat, "bed-throw", tx, 0, tz); band.renderOrder = 2;
     band.userData.tx = tx; band.userData.tz = tz; band.userData.halfX = built.halfX; band.userData.halfZ = built.halfZ; }
@@ -3184,7 +3192,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     } else if (kind === "bedding" && CHOICES.bedding[value]) {
       const [d0, d1, t0, t1] = CHOICES.bedding[value];
       duvetMat.color.setRGB(...DUVET_TINT); throwMat.color.set("#ffffff");
-      duvetMat.map = weaveTexture(d0, d1); throwMat.map = weaveTexture(t0, t1);
+      duvetMat.map = weaveTexture(d0, d1); throwMat.map = value === "clay" ? clayRunner() : weaveTexture(t0, t1);
       chosen.bedding = value; setPillows(value);
       if (value === "stone" || value === "olive") useBeddingArt();
       duvetMat.needsUpdate = throwMat.needsUpdate = true;
