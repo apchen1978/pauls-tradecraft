@@ -1266,9 +1266,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     { name: "bed-pillow", w: .675, h: .19, d: .44, x: -.356, z: .253, yaw: .06, dent: .032, thread: "#ac977c", material: pillowMat },
     { name: "bed-pillow-2", w: .66, h: .204, d: .425, x: .356, z: .25, yaw: -.084, dent: .021, thread: "#b8896a", material: pillowMatB },
     // Mustard stands in front of the chambray pillow, centred on it, leaning back about 17°.
-    { name: "bed-pillow-mustard", w: .49, h: .134, d: .25, x: .356, z: .51, yaw: -.08, pitch: 1.27, roll: .015, base: .13, dent: .016, thread: "#f0e2b4", material: pillowMatC, accent: true, upright: true, chop: true },
+    { name: "bed-pillow-mustard", w: .49, h: .134, d: .25, x: .356, z: .517, yaw: -.08, pitch: 1.27, roll: .015, base: .108, dent: .016, thread: "#f0e2b4", material: pillowMatC, accent: true, upright: true, chop: true },
     // Rose stands in front of the oat pillow, centred on it, the opposite small tilt.
-    { name: "bed-pillow-rose", w: .49, h: .134, d: .25, x: -.356, z: .518, yaw: .08, pitch: 1.27, roll: -.015, base: .135, dent: .018, thread: "#e7cfc8", material: pillowMatRose, accent: true, upright: true, chop: true },
+    { name: "bed-pillow-rose", w: .49, h: .134, d: .25, x: -.356, z: .525, yaw: .08, pitch: 1.27, roll: -.015, base: .111, dent: .018, thread: "#e7cfc8", material: pillowMatRose, accent: true, upright: true, chop: true },
   ];
   const ease = THREE.MathUtils.smoothstep;
   const foldHeight = (z) => .031 + .027 * ease(z, .3, .49);
@@ -1479,6 +1479,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
           const c = Math.cos(cover.yaw), s = Math.sin(cover.yaw);
           const u = (dx * c - dz * s) / (cover.w / 2), v = (dz * c + dx * s) / (cover.d / 2);
           const radius = (u ** 6 + v ** 6) ** (1 / 6);
+          if (cover.upright) {
+            // Shape the turned duvet under the loaded edge, then let it rise in front of the seam.
+            const seat = (1 - ease(Math.abs(u), .75, 1.16)) * ease(v, -.76, -.16) * (1 - ease(v, .55, 1.04));
+            const limit = BED.top + cover.base + cover.h / 2 - cover.d / 2 * Math.sin(cover.pitch) + .008;
+            point.y -= Math.max(0, point.y - limit) * seat;
+            // A small ridge of displaced filling wraps around the front edge.
+            const lip = ease(v, .38, .86) * (1 - ease(v, .86, 1.62)) * (1 - ease(Math.abs(u), .8, 1.25));
+            if (onTop) point.y += Math.max(0, limit + .021 - point.y) * lip;
+            shade *= 1 - .72 * seat - .20 * lip;
+            continue;
+          }
           shade *= .31 + .69 * ease(radius, .84, 1.24);
           if (cover.z < .3 && radius < 1.2) {
             const limit = BED.top + foldHeight(along);
@@ -3484,7 +3495,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         }
         return counted ? deepest : null;
       };
-      let roseEmbed = null, mustardEmbed = null, sleepEmbed = null, throwEmbed = null, throwPoints = [];
+      let roseSeat = [], mustardSeat = [], sleepEmbed = null, throwEmbed = null, throwPoints = [];
       let duvetMattress = null, duvetFrame = null, duvetHead = null, duvetNightstand = null;
       if (duvetPainted) {
         const duvet = root.getObjectByName("bed-duvet");
@@ -3510,17 +3521,28 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
           const key = (Math.round(p.x / .02) + 500) * 4000 + Math.round(p.z / .02);
           return grid.get(key) ?? null;
         };
-        const edgeEmbed = (points) => {
-          let deepest = -Infinity, counted = 0;
-          for (const p of points) {
-            const crown = crownAt(p);
-            if (crown === null || p.y > crown + .03) continue;
-            deepest = Math.max(deepest, crown - p.y); counted++;
-          }
-          return counted ? deepest : null;
+        // Probe the rendered faces across the width. One deep point can hide a lifted corner.
+        const seatDepths = (spec) => {
+          const mesh = root.getObjectByName(spec.name);
+          const ray = new THREE.Raycaster();
+          const up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, 0);
+          return Array.from({ length: 11 }, (_, i) => {
+            const x = mesh.position.x + (i - 5) * spec.w * .08;
+            let deepest = -Infinity;
+            for (let j = -4; j <= 8; j++) {
+              const z = mesh.position.z + j * .01;
+              ray.set(new THREE.Vector3(x, BED.top, z), up);
+              const bottom = ray.intersectObject(mesh, true)[0];
+              if (!bottom) continue;
+              ray.set(new THREE.Vector3(x, BED.top + .2, z), down);
+              const surface = ray.intersectObject(duvet, true)[0];
+              if (surface) deepest = Math.max(deepest, surface.point.y - bottom.point.y);
+            }
+            return Number.isFinite(deepest) ? mm(deepest) : null;
+          });
         };
-        roseEmbed = edgeEmbed(rose.all);
-        mustardEmbed = edgeEmbed(mustard.all);
+        roseSeat = seatDepths(bedCovers[roseIndex]);
+        mustardSeat = seatDepths(bedCovers[mustardIndex]);
         const sleepBottoms = [0, 1].flatMap((seed) => coverSamples(bedCovers[seed], seed, 12).bottom);
         sleepEmbed = embedOf(sleepBottoms, crownAt);
         const throwMesh = root.getObjectByName("bed-throw");
@@ -3585,8 +3607,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         chambrayColor: "#" + pillowMatB.color.getHexString(),
         oatColor: "#" + pillowMat.color.getHexString(),
         weaveOwn: pillowMatRose.map !== pillowMatC.map && pillowMatRose.map !== pillowMatB.map,
-        roseEmbedMm: roseEmbed === null ? null : mm(roseEmbed),
-        mustardEmbedMm: mustardEmbed === null ? null : mm(mustardEmbed),
+        roseSeatMm: roseSeat, roseEmbedMm: roseSeat.length ? Math.max(...roseSeat) : null,
+        mustardSeatMm: mustardSeat, mustardEmbedMm: mustardSeat.length ? Math.max(...mustardSeat) : null,
         sleepEmbedMm: sleepEmbed === null ? null : mm(sleepEmbed),
         throwEmbedMm: throwEmbed === null ? null : mm(throwEmbed),
         duvetMattressMm: duvetMattress === null ? null : mm(duvetMattress),

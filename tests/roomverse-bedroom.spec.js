@@ -759,19 +759,27 @@ test("the mustard and rose throws stand centred on the sleeping pillows", async 
   expect(fit.chambrayColor, "chambray blue").toBe("#8fa9c4");
   expect(fit.oatColor, "the oat sleeping pillow stays").toBe("#e8dfcf");
   expect(fit.weaveOwn, "the rose weave is its own cloth").toBe(true);
+  // Test the outer bearing points as well as the middle of each loaded edge.
+  for (const depths of [fit.roseSeatMm, fit.mustardSeatMm]) {
+    expect(depths).toHaveLength(11);
+    for (const depth of depths) {
+      expect(depth).toBeGreaterThanOrEqual(4);
+      expect(depth).toBeLessThanOrEqual(16);
+    }
+  }
   // Bottoms press 4–16 mm into the duvet. The foot runner stays in that range too.
-  for (const [key, mm] of [["roseEmbedMm", 13.7], ["mustardEmbedMm", 8.4], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
+  for (const [key, mm] of [["roseEmbedMm", 14.7], ["mustardEmbedMm", 14.3], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(4);
     expect(fit[key], key).toBeLessThanOrEqual(16);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
   // Backs rest on the sewn sleeping pillows: a few millimetres in, not a deep clip.
-  for (const [key, mm] of [["mustardBackPressMm", 4.2], ["roseBackPressMm", 5.1]]) {
+  for (const [key, mm] of [["mustardBackPressMm", 5.1], ["roseBackPressMm", 5]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(0);
     expect(fit[key], key).toBeLessThanOrEqual(8);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
-  expect(fit.mustardSleepGapMm).toBeCloseTo(6.7, 1);
+  expect(fit.mustardSleepGapMm).toBeCloseTo(8, 1);
   expect(fit.roseSleepGapMm).toBeCloseTo(4.4, 1);
   // About 17° off vertical, inside 15–20°, with a 3–6° tilt in opposite directions.
   for (const key of ["mustardLeanDeg", "roseLeanDeg"]) {
@@ -795,17 +803,17 @@ test("the mustard and rose throws stand centred on the sleeping pillows", async 
   expect(fit.duvetNightstandMm).toBeCloseTo(49.9, 1);
   expect(fit.duvetNightstandMm).toBeGreaterThan(0);
   // The throws do not meet, and they stay clear of the mattress, frame, headboard and foot strip.
-  expect(fit.mattressClearanceMm).toBeCloseTo(75.9, 1);
+  expect(fit.mattressClearanceMm).toBeCloseTo(51.9, 1);
   expect(fit.mattressClearanceMm).toBeGreaterThan(0);
-  expect(fit.frameClearanceMm).toBeCloseTo(295.9, 1);
+  expect(fit.frameClearanceMm).toBeCloseTo(271.9, 1);
   expect(fit.frameClearanceMm).toBeGreaterThan(0);
-  expect(fit.headboardClearanceMm).toBeCloseTo(411.3, 1);
+  expect(fit.headboardClearanceMm).toBeCloseTo(418.2, 1);
   expect(fit.headboardClearanceMm).toBeGreaterThan(0);
-  expect(fit.throwClearanceMm).toBeCloseTo(210.1, 0);
+  expect(fit.throwClearanceMm).toBeCloseTo(210, 0);
   expect(fit.throwClearanceMm).toBeGreaterThan(0);
-  expect(fit.pipingClearanceMm).toBeCloseTo(204.5, 0);
+  expect(fit.pipingClearanceMm).toBeCloseTo(204.4, 0);
   expect(fit.pipingClearanceMm).toBeGreaterThan(0);
-  expect(fit.footStripClearanceMm).toBeCloseTo(1353.2, 0);
+  expect(fit.footStripClearanceMm).toBeCloseTo(1344.1, 0);
   expect(fit.footStripClearanceMm).toBeGreaterThan(0);
   expect(fit.sleepingClearanceMm).toBeCloseTo(4.4, 1);
   expect(fit.addedVertices).toBe(1116);
