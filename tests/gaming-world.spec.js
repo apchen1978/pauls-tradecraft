@@ -86,7 +86,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#garage-branch-light-tech").getByRole("heading", { level: 3 })).toBeInViewport();
       const moved = await page.locator("#garage-branch-light-tech article a").evaluateAll(nodes => nodes.slice(1, 3).map(a => a.href));
       expect(moved).toEqual([
-        "https://apchen1978.github.io/wastetime/",
+        lang === "en" ? "https://apchen1978.github.io/wastetime/?lang=en" : "https://apchen1978.github.io/wastetime/",
         "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
       ]);
     });
