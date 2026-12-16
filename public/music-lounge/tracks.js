@@ -146,7 +146,7 @@ export const TRACKS = [
     made: { zh: "這首 84 BPM、降 E 大調的華爾滋共 32 小節：低音落在第一拍，鋼琴和弦在第二、三拍，刷鼓輕輕走拍，旋律用真實鋼琴取樣（CC BY 3.0）。第二遍把旋律抬高並加一顆小鈴，中段退成長音和一層輕柔的墊音，再回到主題，慢慢落在降 E 上。", en: "A 32-bar waltz in E-flat major at 84 beats a minute: a bass note on one, soft piano chords on two and three, and quiet brushes, with the tune on a real piano (CC BY 3.0). The second time through, the tune lifts and gains a small bell; the middle part settles into long notes over a soft pad before the theme returns and slows onto E-flat." },
   },
   {
-    id: "first-train", title: { zh: "雨霽首班車", en: "First Train After Rain" }, rooms: ["Room 01", "Room 04"], engine: "train", cover: "/music-lounge/covers/first-train.webp",
+    id: "first-train", title: { zh: "雨霽首班車", en: "First Train After Rain" }, rooms: [], loungeOnly: true, engine: "train", cover: "/music-lounge/covers/first-train.webp",
     mood: { zh: "雨剛停，第一班車把晨光拉成一道橘線。", en: "The rain clears. The first train draws a streak of orange across the dawn." },
     made: { zh: "六個音像水珠在車窗上跳，808 低音在拍子之間輕輕推一把。鼓聲停了一瞬，旋律和底鼓一起回來，玻璃般的亮音晚半拍跟上。", en: "Six synth notes skip like droplets on glass, with an 808 bass pulsing between the beats. The beat drops out, then the melody and kick return together, with a glint of glass half a beat behind." },
   },
