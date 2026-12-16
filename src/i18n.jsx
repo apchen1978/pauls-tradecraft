@@ -506,7 +506,14 @@ const dict = {
           roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
           collection: {
             zoneLabel: "AI 藝文特區",
-            shortFilm: {"title":"《末班車之後》","tag":"光影短章 · 40 秒","description":"雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。","cta":"在 YouTube 觀看","href":"https://youtu.be/9PEkYWZSeqM"},
+            filmLabel: "光影短章",
+            filmYouTube: "在 YouTube 觀看",
+            filmBilibili: "在 B 站觀看",
+            shortFilms: [
+              {"id": "after-the-last-train", "image": "/images/after-the-last-train-snowfall-mobile.webp", "youtube": "https://youtu.be/YOCgv1o3kgk", "title": "《末班車之後》", "tag": "光影短章 · 41 秒", "description": "雪落在寂靜的月台，遠方的車燈慢慢靠近。用一段〈追劇夜〉，陪列車駛進暖光裡。"},
+              {"id": "first-train-after-rain", "image": "/images/first-train-after-rain-mobile.webp", "youtube": "https://youtu.be/4dkKkDzPqUQ", "bilibili": "https://www.bilibili.com/video/BV18zUuz7Eb7/", "title": "《雨霽首班車》", "tag": "光影短章 · 61 秒", "description": "一滴水映著晨光。首班車駛過高架，窗外的鳥飛遠了，窗邊還留著一隻。"},
+              {"id": "one-beat-behind", "image": "/images/one-beat-behind-mobile.webp", "youtube": "https://youtu.be/cCfVdo6T0ww", "bilibili": "https://www.bilibili.com/video/BV1r2m9z4EUF/", "title": "《慢一格：爸爸的六點鐘聲》", "tag": "光影短章 · 33 秒", "description": "爸爸修鐘，差一秒也要調準。多年後，一張送修單、一把空椅，讓兒子重新聽見他小時候嫌吵的聲音。"},
+            ],
             zoneCounts: "六十多幅畫 · 十九首曲子",
             tag: "ROOMVERSE · 畫與聲音　典藏",
             title: "房間裡的畫，房間裡的聲音。",
@@ -1669,7 +1676,14 @@ const dict = {
           roomsNote: "Four rooms are open for now; more will open.",
           collection: {
             zoneLabel: "AI Arts",
-            shortFilm: {"title":"After the Last Train","tag":"Light & Sound Shorts · 40 seconds","description":"Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”","cta":"Watch on YouTube","href":"https://youtu.be/9PEkYWZSeqM"},
+            filmLabel: "Light & Sound Shorts",
+            filmYouTube: "Watch on YouTube",
+            filmBilibili: "Watch on Bilibili",
+            shortFilms: [
+              {"id": "after-the-last-train", "image": "/images/after-the-last-train-snowfall-mobile.webp", "youtube": "https://youtu.be/YOCgv1o3kgk", "title": "After the Last Train", "tag": "Light & Sound Shorts · 41 seconds", "description": "Snow settles on an empty platform. A distant headlight draws near, and the train arrives to an excerpt from “Series Night.”"},
+              {"id": "first-train-after-rain", "image": "/images/first-train-after-rain-mobile.webp", "youtube": "https://youtu.be/4dkKkDzPqUQ", "bilibili": "https://www.bilibili.com/video/BV18zUuz7Eb7/", "title": "First Train After Rain", "tag": "Light & Sound Shorts · 61 seconds", "description": "Morning light catches in a raindrop. The first train rounds the bend, and as the birds fly off, one remains at the window."},
+              {"id": "one-beat-behind", "image": "/images/one-beat-behind-mobile.webp", "youtube": "https://youtu.be/cCfVdo6T0ww", "bilibili": "https://www.bilibili.com/video/BV1r2m9z4EUF/", "title": "One Beat Behind: Dad’s Six O’Clock Chime", "tag": "Light & Sound Shorts · 33 seconds", "description": "Dad never let a clock run a second slow. Years later, a repair ticket and an empty chair bring back the sound his son used to wish away."},
+            ],
             zoneCounts: "60+ paintings · 19 tracks",
             tag: "ROOMVERSE · Paintings & Music　Collection",
             title: "Paintings on the walls. Music in the rooms.",

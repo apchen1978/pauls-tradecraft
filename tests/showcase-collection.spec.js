@@ -44,12 +44,22 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     const sizes = await imgs.evaluateAll((list) => list.map((i) => i.getBoundingClientRect().width));
     for (const w of sizes) expect(w).toBeGreaterThan(width === 390 ? 140 : 250);
     const film = collection.locator("#showcase-short-film");
-    const heading = lang === "zh" ? "《末班車之後》" : "After the Last Train";
-    await expect(film.getByRole("heading", { name: heading })).toBeVisible();
-    await expect(film.getByText(lang === "zh" ? "光影短章 · 40 秒" : "Light & Sound Shorts · 40 seconds")).toBeVisible();
-    await expect(film.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", "https://youtu.be/9PEkYWZSeqM");
-    await expect(film.locator("img")).toHaveAttribute("src", "/images/after-the-last-train-snowfall-mobile.webp");
-    await expect.poll(() => film.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
+    await expect(film.getByRole("heading", { name: lang === "zh" ? "光影短章" : "Light & Sound Shorts" })).toBeVisible();
+    const entries = [
+      ["after-the-last-train", "《末班車之後》", "After the Last Train", 41, "YOCgv1o3kgk", null, "after-the-last-train-snowfall-mobile.webp"],
+      ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
+      ["one-beat-behind", "《慢一格：爸爸的六點鐘聲》", "One Beat Behind: Dad’s Six O’Clock Chime", 33, "cCfVdo6T0ww", "BV1r2m9z4EUF", "one-beat-behind-mobile.webp"],
+    ];
+    await expect(film.getByRole("listitem")).toHaveCount(entries.length);
+    for (const [id, zh, en, seconds, youtube, bilibili, image] of entries) {
+      const card = film.locator(`#${id}`);
+      await expect(card.getByRole("heading", { name: lang === "zh" ? zh : en })).toBeVisible();
+      await expect(card.getByText(lang === "zh" ? `光影短章 · ${seconds} 秒` : `Light & Sound Shorts · ${seconds} seconds`)).toBeVisible();
+      await expect(card.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", `https://youtu.be/${youtube}`);
+      if (bilibili) await expect(card.getByRole("link", { name: lang === "zh" ? "在 B 站觀看" : "Watch on Bilibili" })).toHaveAttribute("href", `https://www.bilibili.com/video/${bilibili}/`);
+      await expect(card.locator("img")).toHaveAttribute("src", `/images/${image}`);
+      await expect.poll(() => card.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
+    }
     expect(await film.evaluate((node) => document.querySelector("#showcase-music").getBoundingClientRect().bottom <= node.getBoundingClientRect().top)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
