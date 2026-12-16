@@ -85,6 +85,7 @@ test.describe("the page itself", () => {
       await expect(page.locator("#recipeInput")).toContainText(lang === "zh" ? "可觸摸的測試" : "tangible testing");
       await expect(page.locator("#recipeUnknown")).not.toBeEmpty();
       await expect(page.locator("#recipeDecision")).not.toBeEmpty();
+      await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image\/svg\+xml,/);
       await expect(page.locator("#truth")).toBeHidden();
       await page.locator("#reveal").click();
       await expect(page.locator("#truth")).toBeVisible();
@@ -117,6 +118,55 @@ test.describe("the page itself", () => {
     expect(info.distinctLines).toBe(lines);
     expect(info.anyTooWide).toBe(false);
     expect(info.overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("combining confirms on the button and brings the result into view, at both widths", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(url("zh"));
+    await expect(page.locator("#recombine")).toHaveText("組合一個可能性 ↗");
+    await page.locator('.choice[data-key="test"]').click();
+    await page.locator('.pressure[data-pressure="speed"]').click();
+    await page.locator("#recombine").click();
+    // the button itself confirms, right where the visitor tapped
+    await expect(page.locator("#recombine")).toHaveText("已組合 ✓");
+    await expect(page.locator("#recombine")).toHaveClass(/done/);
+    // and the changed recipe is on screen, not a screen below
+    await expect(page.locator("#recipe")).toBeInViewport({ timeout: 3000 });
+    await expect(page.locator("#recipe")).toHaveClass(/ready/);
+    await expect(page.locator("#recipeTitle")).toHaveText("一個商業可能性，不是結論");
+    // picking another verb quietly resets both the recipe and the button
+    await page.locator('.choice[data-key="material"]').click();
+    await expect(page.locator("#recombine")).toHaveText("組合一個可能性 ↗");
+    await expect(page.locator("#recombine")).not.toHaveClass(/done/);
+    await expect(page.locator("#recipe")).not.toHaveClass(/ready/);
+    // as does changing the pressure
+    await page.locator("#recombine").click();
+    await expect(page.locator("#recombine")).toHaveText("已組合 ✓");
+    await page.locator('.pressure[data-pressure="risk"]').click();
+    await expect(page.locator("#recombine")).toHaveText("組合一個可能性 ↗");
+    await expect(page.locator("#recipe")).not.toHaveClass(/ready/);
+  }
+  // English label
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url("en"));
+  await page.locator("#recombine").click();
+  await expect(page.locator("#recombine")).toHaveText("Combined ✓");
+});
+
+test("on a phone the controls are big enough to tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url("zh"));
+  for (const sel of [".pressure", "#recombine", "#reveal"]) {
+    const box = await page.locator(sel).first().boundingBox();
+    expect(box.height, sel).toBeGreaterThanOrEqual(44);
+    expect(box.width, sel).toBeGreaterThanOrEqual(44);
+  }
+  for (const sel of ["#langZh", "#langEn"]) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box.height, sel).toBeGreaterThanOrEqual(40);
+    expect(box.width, sel).toBeGreaterThanOrEqual(44);
   }
 });
 
