@@ -44,3 +44,60 @@
 @media(max-width:760px){.portfolio-nav{padding:5px 14px;font-size:11px;gap:2px 10px}.portfolio-nav .pos{display:none}.masthead{height:46px}.hero-art{height:58px}.hero-copy{margin-top:8px}.custom-row,.custom-out{grid-template-columns:1fr}}
 
 .answer-hint{display:block;grid-column:1/-1;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.5;text-decoration:none}.answer-hint:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* A self-contained replenishment exercise sits above the live workbench. */
+#round {
+  background: radial-gradient(ellipse at 78% 0%, #28554d, transparent 66%), #123932;
+  color: var(--paper); padding: 30px 40px 22px; border-radius: 22px;
+  box-shadow: var(--shadow); margin-bottom: 50px;
+}
+.round-head, .round-links, #workbench { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.round-head { border-bottom:1px solid #f6d69844; padding-bottom:16px; color:#eed09b; font-size:14px; letter-spacing:.08em; font-weight:650 }
+.round-head [data-copy] { font-size:12px; letter-spacing:.02em; color:#d2dfd6; font-weight:400 }
+#round h1 { color:#fffaf0; font-size:clamp(32px,3.4vw,50px); letter-spacing:0; line-height:1.2; margin:28px 0 10px; text-wrap:balance }
+#page-title:focus, #workbench:focus { outline:none }
+#round-brief { margin:0 0 28px; color:#e0e8dd; font-size:17px; max-width:78ch }
+#round-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.factory-pick, .round-verdict {
+  background:#fff9eb; color:var(--ink); overflow:hidden; border:0; border-radius:12px;
+  display:flex; flex-direction:column; text-align:left; padding:0;
+}
+.factory-pick { cursor:pointer; transition:transform .2s }
+.factory-pick img, .round-verdict img { width:100%; aspect-ratio:1.52; object-fit:cover }
+.factory-details { display:flex; flex-direction:column; flex:1; padding:18px 22px; width:100%; color:#4d584f; font-size:15px; gap:4px }
+.factory-details strong { font-size:21px; color:var(--ink) }
+.factory-details b { margin-top:auto; padding-top:14px; color:#81451e; font-size:14px }
+#round :focus-visible { outline:3px solid #ffc567; outline-offset:4px }
+.initial-pick { box-shadow:0 0 0 3px #edbd76 }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .factory-pick:hover { transform:translateY(-4px) }
+}
+.round-links { margin-top:14px }
+.round-links a, .round-links button { color:#ffdda3; font-size:15px; font-weight:650; padding:10px 0; border:0; background:none; cursor:pointer; text-decoration:underline; text-underline-offset:5px }
+.round-links a { margin-left:auto }
+.round-verdict { grid-column:1/-1; display:grid; grid-template-columns:36% 1fr; align-items:center }
+.round-verdict img { height:100% }
+.round-verdict div { padding:24px 32px }
+.round-verdict h2 { font-size:24px; line-height:1.35; margin:0 }
+.round-verdict p { margin:12px 0 0 }
+#workbench { max-width:900px; margin:auto }
+#workbench::after { content:""; flex:1; height:1px; background:var(--line) }
+#desk-title { font-size:26px; margin:0 }
+@media(max-width:760px) {
+  #round { padding:18px 14px 10px; border-radius:16px; margin-bottom:30px }
+  .round-head { display:grid; gap:3px; padding-bottom:10px; font-size:13px; letter-spacing:.03em }
+  #round h1 { margin:16px 0 8px; font-size:27px; line-height:1.28 }
+  #round-brief { margin-bottom:16px; font-size:15px }
+  #round-cards { grid-template-columns:1fr; gap:11px }
+  .factory-pick { display:grid; grid-template-columns:32% 1fr; align-items:stretch }
+  .factory-pick img { height:100%; aspect-ratio:auto; min-height:105px }
+  .factory-details { font-size:14px; line-height:1.4; padding:11px 10px; gap:4px }
+  .factory-details strong { font-size:16px }
+  .factory-details b { padding-top:2px; font-size:13px }
+  .round-links { margin-top:8px }
+  .round-links a, .round-links button { font-size:14px }
+  .round-verdict { display:block }
+  .round-verdict img { height:120px; object-position:50% 46% }
+  .round-verdict div { padding:16px; font-size:15px }
+  .round-verdict h2 { font-size:19px }
+}
