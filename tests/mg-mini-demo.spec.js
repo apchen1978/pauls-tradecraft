@@ -356,7 +356,7 @@ test("the desk plays four pieces from the portfolio and the next-tune button cyc
   const paused = () => page.evaluate(() => Array.from(document.querySelectorAll(".desk-music")).map((a) => a.paused));
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 十里洋場（節錄）");
   await expect(page.locator(".desk-music")).toHaveCount(4);
-  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=zh");
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=zh#bund-swing");
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
   await expect.poll(paused, { timeout: 5000 }).toEqual([false, true, true, true]);
@@ -382,7 +382,7 @@ test("the desk plays four pieces from the portfolio and the next-tune button cyc
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator("#musicTrack")).toContainText("(excerpt)");
   await expect(page.locator("#musicFull")).toContainText("Music Lounge");
-  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=en");
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=en#late-night-game");
 });
 
 test("today's little quest completes once and is remembered", async ({ page }) => {

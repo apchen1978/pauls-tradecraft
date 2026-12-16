@@ -422,6 +422,8 @@ const exhibitTracks = new Map([
 function makeTrackCard(track) {
   const item = document.createElement("li");
   item.className = "track-card";
+  item.id = track.id;
+  item.dataset.track = track.id;
   item.dataset.track = track.id;
   const cover = document.createElement("div");
   cover.className = "track-cover";
@@ -494,7 +496,6 @@ function makeTrackCard(track) {
   const exhibit = exhibitTracks.get(track.id);
   let painting;
   if (exhibit) {
-    item.id = track.id;
     painting = document.createElement("a");
     painting.href = `/gallery/?lang=${lang}#${exhibit.hash}`;
     painting.textContent = exhibit[lang];
@@ -551,23 +552,23 @@ for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
 
-function locateExhibitTrack() {
+function locateTrackFromHash() {
   const id = location.hash.slice(1);
-  const selected = exhibitTracks.has(id);
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = selected ? location.hash : ""; });
-  if (selected) {
-    if (!active && !pendingId) {
-      barTrack = byId.get(id);
-      hideBar();
-    }
-    requestAnimationFrame(() => $(id).scrollIntoView({ block: "center" }));
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
+  const track = byId.get(id);
+  const card = $(id);
+  if (!track || card?.dataset.track !== id) return;
+  if (!active && !pendingId) {
+    barTrack = track;
+    hideBar();
   }
+  requestAnimationFrame(() => card.scrollIntoView({ block: "center" }));
 }
 bar.root.hidden = false;
 document.body.classList.add("has-player-bar");
 hideBar();
-locateExhibitTrack();
-window.addEventListener("hashchange", locateExhibitTrack);
+locateTrackFromHash();
+window.addEventListener("hashchange", locateTrackFromHash);
 
 window.addEventListener("pagehide", () => {
   ++intent;
