@@ -7,12 +7,12 @@ export default function MgQuickPlay() {
   const { lang } = useLang();
   const en = lang === "en";
   return (
-    <div id="mg-quick-play" className="border-b border-line bg-[#0B101B] px-4 py-2 md:px-6 lg:py-3">
+    <div id="mg-quick-play" className="border-b border-line bg-[#0B101B] px-4 py-4 md:px-6 lg:py-6">
       <a
         href={en ? PET_URL + "?lang=en" : PET_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="group mx-auto flex max-w-7xl min-w-0 items-center gap-3 rounded-xl border border-white/12 bg-[#141A25] p-2.5 text-bone transition-colors hover:border-amber/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:px-4 lg:min-h-[84px] lg:max-w-6xl lg:gap-4 lg:rounded-2xl lg:border-amber/20 lg:bg-[linear-gradient(112deg,#2A2722_0%,#22282C_50%,#172429_100%)] lg:px-5"
+        className="group mx-auto flex max-w-7xl min-w-0 items-center gap-4 rounded-2xl border border-amber/25 bg-[linear-gradient(112deg,#2A2722_0%,#22282C_50%,#172429_100%)] p-3.5 text-bone transition-colors hover:border-amber/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:px-5 lg:min-h-[132px] lg:max-w-6xl lg:gap-6 lg:px-7"
       >
         <img
           src="/images/mg-editorial-character-800.webp"
@@ -20,13 +20,14 @@ export default function MgQuickPlay() {
           width="800"
           height="800"
           decoding="async"
-          className="size-11 shrink-0 rounded-lg bg-[#f8e8d3] object-contain lg:size-14"
+          className="size-20 shrink-0 rounded-xl bg-[#f8e8d3] object-contain lg:size-24"
         />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-medium tracking-wide text-moss">{en ? "From the Digital Garage" : "Digital Garage · 輕科技玩具"}</span>
-          <span className="block text-sm font-semibold leading-tight text-bone lg:text-base">{en ? "Meet MG, the desk pet" : "和 MG 桌面寵物玩一下"}</span>
+          <span className="mt-0.5 block text-lg font-semibold leading-tight text-bone lg:text-2xl">{en ? "Meet MG, the desk pet" : "和 MG 桌面寵物玩一下"}<ArrowUpRight size={16} aria-hidden="true" className="ml-1 inline align-[-2px] text-gold min-[480px]:hidden" /></span>
+          <span className="mt-1 block text-xs leading-snug text-moss lg:text-sm">{en ? "Dress-up, a 15-second fish game, a small surprise every day." : "換裝、15 秒接小魚乾，每天一個小驚喜。"}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber/40 px-2.5 py-2 text-xs font-semibold text-gold transition-colors group-hover:bg-amber/12 lg:px-4 lg:py-2.5">
+        <span className="hidden min-[480px]:inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber/40 px-3 py-2.5 text-sm font-semibold text-gold transition-colors group-hover:bg-amber/12 lg:px-5 lg:py-3 lg:text-base">
           {en ? "Play" : "試玩"} <ArrowUpRight size={14} aria-hidden="true" />
         </span>
       </a>
