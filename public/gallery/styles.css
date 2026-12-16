@@ -270,7 +270,7 @@ dialog button:hover { background: #463b30; }
 }
 
 @media (min-width: 1000px) {
-  #sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  #sleeves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 }
 #sleeves { margin-bottom: 28px; }
 #sleeves .painting { display: flex; flex-direction: column; }
