@@ -852,7 +852,7 @@
     .stage-decor, .stage-print { pointer-events: auto; cursor: pointer; }
     .stage-decor:hover, .stage-print:hover { filter: brightness(1.04); }
     .music-row { display: flex; gap: 6px; align-items: stretch; }
-    .music-full { display: inline-block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+    .music-full { display: inline-flex; align-items: center; min-height: 24px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
     .music-full:hover, .music-full:focus-visible { text-decoration: underline; }
     .desk-extra .music-row .toy-btn { width: auto; flex: 1 1 auto; min-width: 0; }
     .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
@@ -1193,7 +1193,7 @@
           <button type="button" class="toy-btn music-next" id="btnMusicNext" aria-label="換一首"><span aria-hidden="true">⇄</span><span data-i18n="musicNext">換一首</span></button>
         </div>
         <p id="musicTrack" role="status">原創曲 · 十里洋場（節錄）</p>
-        <a class="music-full" id="musicFull" href="/music-lounge/?lang=zh" data-i18n="musicFull">在 Music Lounge 聽完整版 →</a>
+        <a class="music-full" id="musicFull" href="/music-lounge/?lang=zh#bund-swing">在 Music Lounge 聽《十里洋場》</a>
         <audio class="desk-music" id="deskMusic" src="assets/mg-bund-swing.mp3" preload="none" loop></audio>
         <audio class="desk-music" id="deskMusicGame" src="assets/mg-late-night-game.mp3" preload="none" loop></audio>
         <audio class="desk-music" id="deskMusicAdagio" src="assets/mg-adagio.mp3" preload="none" loop></audio>
@@ -1288,6 +1288,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=20261215-starlight1"></script>
+  <script src="app.js?v=mg-track-links1"></script>
 </body>
 </html>

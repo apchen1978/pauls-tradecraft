@@ -49,12 +49,13 @@
       starName: function (count) { return "點亮第 " + count + " 顆星"; },
       starWin: "三顆都亮了！MG 收到了。",
       musicPlay: "播放桌邊音樂", musicPause: "暫停桌邊音樂",
-      musicTrackBund: "原創曲 · 十里洋場（節錄）",
-      musicTrackGame: "原創曲 · 夜戰（節錄）",
-      musicTrackAdagio: "原創曲 · 慢板（節錄）",
-      musicTrackAlley: "原創曲 · 午後弄堂（節錄）",
+      musicTrackBund: "十里洋場",
+      musicTrackGame: "夜戰",
+      musicTrackAdagio: "慢板",
+      musicTrackAlley: "午後弄堂",
       musicNext: "換一首",
-      musicFull: "在 Music Lounge 聽完整版 →",
+      musicExcerpt: function (name) { return "原創曲 · " + name + "（節錄）"; },
+      musicFull: function (name) { return "在 Music Lounge 聽《" + name + "》"; },
       musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
       treat: "丟小魚乾", yarn: "丟毛線球", petMe: "摸摸頭", reset: "抱回中間", wand: "逗貓棒", box: "躲紙箱", laser: "雷射筆", photo: "合照",
@@ -186,12 +187,13 @@
       starName: function (count) { return "Light up star " + count; },
       starWin: "All three stars are lit. MG loves them!",
       musicPlay: "Play desk music", musicPause: "Pause desk music",
-      musicTrackBund: "Original music · The Bund Swing (excerpt)",
-      musicTrackGame: "Original music · Late-Night Game (excerpt)",
-      musicTrackAdagio: "Original music · Adagio (excerpt)",
-      musicTrackAlley: "Original music · Lane in the Afternoon (excerpt)",
+      musicTrackBund: "The Bund Swing",
+      musicTrackGame: "Late-Night Game",
+      musicTrackAdagio: "Adagio",
+      musicTrackAlley: "Afternoon Alley",
       musicNext: "Next tune",
-      musicFull: "Hear the full pieces in the Music Lounge →",
+      musicExcerpt: function (name) { return "Original music · " + name + " (excerpt)"; },
+      musicFull: function (name) { return "Find " + name + " in the Music Lounge"; },
       musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
       treat: "Fish Treat", yarn: "Yarn Ball", petMe: "Pet Head", reset: "Center MG", wand: "Feather Wand", box: "Cardboard Box", laser: "Laser Dot", photo: "Photo",
@@ -1881,7 +1883,12 @@
   var musicNextButton = document.getElementById("btnMusicNext");
   // Paul 2026-12-16: the desk now plays excerpts of the portfolio's own pieces, so the list comes from the markup.
   var musicEls = Array.prototype.slice.call(document.querySelectorAll(".desk-music"));
-  var MUSIC_TRACK_TEXTS = ["musicTrackBund", "musicTrackGame", "musicTrackAdagio", "musicTrackAlley"];
+  var MUSIC_TRACKS = [
+    { title: "musicTrackBund", id: "bund-swing" },
+    { title: "musicTrackGame", id: "late-night-game" },
+    { title: "musicTrackAdagio", id: "adagio" },
+    { title: "musicTrackAlley", id: "afternoon-alley" }
+  ];
   var musicIndex = 0;
   var musicFailed = false;
   musicEls.forEach(function (el) { el.volume = 0.82; });
@@ -1899,8 +1906,12 @@
     }
     deskStar.hidden = !starActive;
     document.getElementById("musicAction").textContent = currentMusic().paused ? t.musicPlay : t.musicPause;
-    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t[MUSIC_TRACK_TEXTS[musicIndex] || MUSIC_TRACK_TEXTS[0]];
-    document.getElementById("musicFull").href = "/music-lounge/?lang=" + lang;
+    var track = MUSIC_TRACKS[musicIndex];
+    var trackName = t[track.title];
+    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicExcerpt(trackName);
+    var musicLink = document.getElementById("musicFull");
+    musicLink.textContent = t.musicFull(trackName);
+    musicLink.href = "/music-lounge/?lang=" + lang + "#" + track.id;
     document.getElementById("garagePortal").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
     // Cute: while the desk waltz plays, the resting cat sways gently with it.
     stage.classList.toggle("music-on", !currentMusic().paused);
