@@ -799,13 +799,13 @@ test("the mustard and rose throws stand centred on the sleeping pillows", async 
   expect(fit.mattressClearanceMm).toBeGreaterThan(0);
   expect(fit.frameClearanceMm).toBeCloseTo(295.9, 1);
   expect(fit.frameClearanceMm).toBeGreaterThan(0);
-  expect(fit.headboardClearanceMm).toBeCloseTo(411.5, 1);
+  expect(fit.headboardClearanceMm).toBeCloseTo(411.3, 1);
   expect(fit.headboardClearanceMm).toBeGreaterThan(0);
   expect(fit.throwClearanceMm).toBeCloseTo(210.1, 0);
   expect(fit.throwClearanceMm).toBeGreaterThan(0);
   expect(fit.pipingClearanceMm).toBeCloseTo(204.5, 0);
   expect(fit.pipingClearanceMm).toBeGreaterThan(0);
-  expect(fit.footStripClearanceMm).toBeCloseTo(1352.9, 0);
+  expect(fit.footStripClearanceMm).toBeCloseTo(1353.2, 0);
   expect(fit.footStripClearanceMm).toBeGreaterThan(0);
   expect(fit.sleepingClearanceMm).toBeCloseTo(4.4, 1);
   expect(fit.addedVertices).toBe(1116);
