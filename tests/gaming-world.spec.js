@@ -35,7 +35,15 @@ for (const lang of ["zh", "en"]) {
       expect(await mgLink.getAttribute("href")).toMatch(/^\/mg-mini-demo\//);
       await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
       await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
-      await expect(band.locator('a[href*="/mg-mini-demo/"]')).toHaveCount(0);
+      // Paul 2026-12-16: phones get a big MG card at the top of the games band (the shelf tag is hidden there); desktop keeps the tag.
+      const spotlight = band.locator("#mg-spotlight");
+      await expect(spotlight).toHaveCount(1);
+      if (width === 390) {
+        await expect(spotlight).toBeVisible();
+        expect(await spotlight.getAttribute("href")).toMatch(/^\/mg-mini-demo\//);
+      } else {
+        await expect(spotlight).toBeHidden();
+      }
 
       // The MG shortcut follows the complete business group, not between any of its works.
       const quick = page.locator("#mg-quick-play a");
