@@ -54,6 +54,8 @@ test("Lounge deep links remain ready until manual playback, and other hashes kee
   await page.locator("#player-stop").click();
   await expect(page.locator("#player-kicker")).toHaveText("Ready to play");
   await page.goto("/music-lounge/?lang=en#not-a-track");
+  await expect(page.locator("#player-title")).toHaveText("Adagio");
+  await page.reload();
   await expect(page.locator("#player-title")).toHaveText("Golden Tide");
   await page.locator('.languages a[lang="zh-Hant"]').click();
   await expect(page).toHaveURL(/lang=zh#not-a-track$/);
