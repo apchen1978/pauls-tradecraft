@@ -67,18 +67,6 @@
     .btn.ghost:hover { background: var(--soft); filter: none; }
     .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-    .mail { margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-    .mail-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-    .mail-body { padding: 16px; font-size: 15px; }
-    .mail-body p { margin: 0 0 8px; }
-    .mail-sent { color: var(--muted); font-size: 13px; }
-    .mail-empty {
-      display: grid; place-items: center; min-height: 120px; border-top: 1px dashed var(--line);
-      color: var(--muted); font-size: 14px; font-style: italic;
-    }
-    .days { display: flex; gap: 8px; margin-top: 14px; }
-    .day { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; color: var(--muted); text-align: center; }
-
     .options { display: grid; gap: 10px; margin-top: 24px; }
     .option {
       text-align: left; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line);
@@ -120,8 +108,6 @@
     @media (max-width: 520px) {
       .rows li { grid-template-columns: 1fr; gap: 4px; }
     }
-    .hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; margin: 18px 0 22px; border-radius: 8px; mix-blend-mode: multiply; }
-    @media (max-width: 560px) { .hero-art { aspect-ratio: 16 / 9; } }
   </style>
   <link rel="canonical" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
   <meta name="description" content="週一寄出報價，週四沒有回音。看看這三天的幾種讀法；示範情境，不是買家行為預測。">
@@ -130,6 +116,7 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/three-days-of-quiet/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="./cinema.css">
 </head>
 <body>
   <main class="page">
@@ -140,10 +127,19 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
-    <span class="synthetic" id="synthetic"></span>
-    <img class="hero-art" src="/prototype/three-days-of-quiet/hero-800.webp" srcset="/prototype/three-days-of-quiet/hero-800.webp 800w, /prototype/three-days-of-quiet/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="900" decoding="async">
-    <p class="progress" id="progress" aria-live="polite"></p>
-
+    <div class="meta">
+      <span class="synthetic" id="synthetic"></span>
+      <p class="progress" id="progress" aria-live="polite"></p>
+    </div>
+    <div class="film">
+      <img class="still visible" alt="" src="./monday.webp" fetchpriority="high">
+      <img class="still" alt="" data-src="./tuesday.webp">
+      <img class="still" alt="" data-src="./wednesday.webp">
+      <img class="still" alt="" data-src="./thursday.webp">
+      <svg class="steam" aria-hidden="true" width="0" height="0" viewBox="0 0 30 60"><path d="M12 59C25 38 0 34 13 19Q22 9 17 1M19 59Q25 48 19 38" fill="none" stroke="#fff6e0" stroke-width="1.8"/></svg>
+      <span class="date" id="date"></span>
+      <div class="titles"><span id="subtitle"></span><strong id="film-title"></strong></div>
+    </div>
     <section class="stage" id="stage">
       <!-- screens are rendered by script -->
     </section>
@@ -157,18 +153,18 @@
       zh: {
         title: "Three Days of Quiet · 三天沒回",
         eyebrow: "Digital Garage · 示範實驗",
-        synthetic: "示範情境 · 範例報價與買家",
+        synthetic: "示範情境 · 成效未驗證",
         step: function (n) { return n + " / 5"; },
         boundary: "示範情境，不是買家行為預測；每種讀法只是可能，沒有任何一種被證明。不儲存任何內容。",
         s1: {
-          h: "週一寄出報價。週四，沒有回音。",
-          lede: "一份給海灣區飯店採購的報價（範例）。你寄出後，信箱很安靜。",
-          mailHead: ["寄件：你", "收件：採購經理（範例）"],
-          mailSent: "已寄出 · 3 天前",
-          mailBody: "附上報價與交期，請您參考。",
-          empty: "（沒有回覆）",
-          days: ["週一 寄出", "週二", "週三", "週四 今天"],
-          go: "看看這三天"
+          h: "週一下午，報價準備好了。",
+          lede: "海灣區一家飯店等著你的報價。寄出後，會有回音嗎？",
+          recipient: "收件人　／　飯店採購經理", mailBody: "附上報價與交期，請您參考。",
+          ready: "草稿", go: "模擬寄出報價　→", skip: "略過，直接到週四 →",
+          days: ["週一 · 16:40", "週二 · 12:15", "週三 · 19:20", "週四 · 07:10"],
+          wait: ["報價寄出了。","午休前，你又看了一眼信箱。","窗外下起雨，辦公室只剩一盞燈。","週四，還是沒有回音。"],
+          status: ["已寄出", "已過一天 · 沒有回覆", "已過兩天 · 沒有回覆", "第三天 · 沒有回覆"],
+          waiting: "收件匣裡，沒有這封信的新消息。"
         },
         s2: {
           h: "你現在最想做的是？",
@@ -230,18 +226,18 @@
       en: {
         title: "Three Days of Quiet",
         eyebrow: "Digital Garage · Demo experiment",
-        synthetic: "Demo scenario · example quote and buyer",
+        synthetic: "Demo scenario · Outcomes unverified",
         step: function (n) { return n + " / 5"; },
         boundary: "Demo scenario, not a prediction of buyer behaviour. Each reading is a possibility; none is proven. Nothing is stored.",
         s1: {
-          h: "Quote sent Monday. By Thursday, nothing.",
-          lede: "A quote to a Gulf hospitality buyer (example). You hit send, and the inbox goes quiet.",
-          mailHead: ["From: you", "To: Procurement Manager (example)"],
-          mailSent: "Sent · 3 days ago",
-          mailBody: "Quote and lead time attached for your review.",
-          empty: "(no reply)",
-          days: ["Mon sent", "Tue", "Wed", "Thu today"],
-          go: "Spend the three days"
+          h: "Monday afternoon. The quote is ready.",
+          lede: "A hotel in the Gulf is waiting for your quote. Send it and watch the next three days unfold.",
+          recipient: "To　/　Hotel purchasing manager", mailBody: "Quote and lead time attached for your review.",
+          ready: "Draft", go: "Simulate sending →", skip: "Skip to Thursday →",
+          days: ["Mon · 16:40", "Tue · 12:15", "Wed · 19:20", "Thu · 07:10"],
+          wait: ["Quote sent.", "One last inbox check before lunch.", "Rain at the window. One lamp still on.", "Thursday. Still no reply."],
+          status: ["Sent", "One day · No reply", "Two days · No reply", "Day three · No reply"],
+          waiting: "Nothing new in this thread."
         },
         s2: {
           h: "What do you most want to do right now?",
@@ -329,32 +325,76 @@
       return h;
     }
 
+    var day = 0, playing = false, timer;
+    var frames = document.querySelectorAll(".still");
+    var motion = matchMedia("(prefers-reduced-motion: reduce)");
+    var opened = new Set();
+
+    function showDay() {
+      var s = COPY[lang].s1;
+      frames.forEach(function (frame, index) {
+        if (!frame.hasAttribute("src") && (index === day || playing)) frame.src = frame.dataset.src;
+        frame.classList.toggle("visible", index === day);
+      });
+      document.getElementById("date").textContent = s.days[day];
+      document.querySelectorAll(".day").forEach(function (item, index) {
+        item.classList.toggle("past", index <= day);
+        if (index === day) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      if (playing) {
+        document.querySelector(".mail-sent").textContent = s.status[day];
+        document.getElementById("step-heading").textContent = s.wait[day];
+      }
+    }
+
+    function finishWait() {
+      clearTimeout(timer);
+      playing = false;
+      day = 3;
+      go(2);
+    }
+
+    function advance() {
+      if (day === 3 || motion.matches) return finishWait();
+      day++;
+      showDay();
+      timer = setTimeout(advance, 1850);
+    }
+
+    function send() {
+      if (motion.matches) return finishWait();
+      playing = true;
+      render(false);
+      stage.querySelector(".skip").focus({preventScroll:true});
+      timer = setTimeout(advance, 950);
+    }
+
     function screen1(c) {
-      var s = c.s1, root = el("div", "screen enter");
-      root.appendChild(heading(s.h));
-      root.appendChild(el("p", "lede", s.lede));
-      var mail = el("div", "mail");
-      var head = el("div", "mail-head");
-      head.appendChild(el("span", null, s.mailHead[0]));
-      head.appendChild(el("span", null, s.mailHead[1]));
-      mail.appendChild(head);
-      var body = el("div", "mail-body");
-      body.appendChild(el("p", null, s.mailBody));
-      body.appendChild(el("p", "mail-sent", s.mailSent));
-      mail.appendChild(body);
-      mail.appendChild(el("div", "mail-empty", s.empty));
-      root.appendChild(mail);
+      var s = c.s1, root = el("div", "screen");
       var days = el("div", "days");
-      s.days.forEach(function (d) { days.appendChild(el("div", "day", d)); });
+      s.days.forEach(function (d) { days.appendChild(el("div", "day", d.split(" · ")[0])); });
       root.appendChild(days);
+      var letter = el("div", "letter");
+      var body = el("div", "copy");
+      body.appendChild(heading(playing ? s.wait[day] : s.h));
+      body.appendChild(el("p", "lede", playing ? s.waiting : s.lede));
+      var mail = el("div", "mail");
+      mail.appendChild(el("div", "mail-head", s.recipient));
+      mail.appendChild(el("div", "mail-body", s.mailBody));
+      mail.appendChild(el("div", "mail-sent", playing ? s.status[day] : s.ready));
+      body.appendChild(mail);
       var row = el("div", "row");
-      row.appendChild(btn(s.go, "", function () { go(2); }));
-      root.appendChild(row);
+      row.appendChild(playing ? btn(s.skip, "skip ghost", finishWait) : btn(s.go, "send", send));
+      letter.append(body, row);
+      root.appendChild(letter);
       return root;
     }
 
+
     function screen2(c) {
       var s = c.s2, root = el("div", "screen enter");
+      root.appendChild(el("div", "silence", c.s1.wait[3]));
       root.appendChild(heading(s.h));
       root.appendChild(el("p", "lede", s.lede));
       var list = el("div", "options");
@@ -379,11 +419,12 @@
         var card = el("div", "card");
         var b = el("button", null, r.t);
         b.type = "button";
-        b.setAttribute("aria-expanded", "false");
+        b.setAttribute("aria-expanded", String(opened.has(r.id)));
+        b.prepend(el("span", "picture " + r.id));
         b.setAttribute("aria-controls", "panel-" + i);
         var panel = el("div", "panel");
         panel.id = "panel-" + i;
-        panel.hidden = true;
+        panel.hidden = !opened.has(r.id);
         var dl = el("dl");
         dl.appendChild(el("dt", null, s.seeLabel));
         dl.appendChild(el("dd", null, r.see));
@@ -393,6 +434,7 @@
         b.addEventListener("click", function () {
           var open = b.getAttribute("aria-expanded") === "true";
           b.setAttribute("aria-expanded", String(!open));
+          if (open) opened.delete(r.id); else opened.add(r.id);
           panel.hidden = open;
         });
         card.appendChild(b);
@@ -416,6 +458,7 @@
       var ul = el("ul", "rows");
       c.s3.readings.forEach(function (r) {
         var li = el("li");
+        li.appendChild(el("span", "picture " + r.id));
         li.appendChild(el("span", "k", r.t));
         li.appendChild(el("span", "v", s.effects[choice][r.id]));
         ul.appendChild(li);
@@ -438,7 +481,7 @@
       var a = el("a", "btn", s.cta);
       a.href = "/?lang=" + lang + "#selected-works";
       row.appendChild(a);
-      row.appendChild(btn(s.again, "ghost", function () { choice = null; go(1); }));
+      row.appendChild(btn(s.again, "ghost", function () { choice = null; day = 0; opened.clear(); go(1); }));
       root.appendChild(row);
       var back = el("a", "btn ghost", c.back);
       back.href = "/?lang=" + lang + "#garage";
@@ -458,12 +501,17 @@
       var screens = [null, screen1, screen2, screen3, screen4, screen5];
       stage.textContent = "";
       stage.appendChild(screens[step](c));
+      document.querySelector(".page").dataset.step = step;
+      document.getElementById("film-title").textContent = lang === "zh" ? "三天沒回" : "Three Days of Quiet";
+      document.getElementById("subtitle").textContent = lang === "zh" ? "THREE DAYS OF QUIET" : "PAUL’S TRADECRAFT";
+      showDay();
       document.querySelectorAll(".lang button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
       });
       if (focus) {
         var h = document.getElementById("step-heading");
-        if (h) h.focus({ preventScroll: false });
+        if (h) h.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
       }
     }
 
