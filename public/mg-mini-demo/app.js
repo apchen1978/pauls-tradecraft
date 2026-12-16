@@ -1714,6 +1714,7 @@
   var diaryNoteEl = document.getElementById("diaryNote");
   if (diaryNoteEl) {
     diaryNoteEl.addEventListener("click", function () {
+      if (gameOn) endGame(true);
       scheduleNap();
       playTone("pet");
       unlockBadge("diary");
@@ -2005,7 +2006,7 @@
     if (starActive && e.detail === 0) deskStar.focus();
   });
   deskStar.addEventListener("click", function (e) {
-    if (!starActive) return;
+    if (!starActive || gameOn) return;
     var sr = stage.getBoundingClientRect(), br = deskStar.getBoundingClientRect();
     spawnParticle(br.left - sr.left + br.width / 2, br.top - sr.top + br.height / 2, "✦", "var(--gold)");
     starCount += 1;
@@ -2233,6 +2234,8 @@
   function startGame() {
     if (gameOn) { endGame(true); return; }
     clearActiveToy();
+    // A timed round takes over the stage: put an untimed star hunt away first (the trail is redrawn next time).
+    if (starActive) { starActive = false; updateExtras(); }
     if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     var sr = stage.getBoundingClientRect();
     var c = petCenter();
@@ -2343,6 +2346,18 @@
   stage.addEventListener("pointermove", function (e) {
     if (gameOn) gameAim(e);
   });
+  // While a round runs, any other action first stops it (cancelled, exactly like 停止 / Escape) and then does its
+  // thing - so no round ticks on behind a photo card, the diary book or a spawned toy. Ambient toggles (sound, free
+  // roam, language, music) and the game button itself leave the round alone.
+  var GAME_KEEPS_ROUND = ["btnGame", "btnSound", "btnAuto", "langSwitch", "btnMusic", "btnMusicNext"];
+  var GAME_ACTION_KEYS = "tyfgrpwcjsdhkxlb"; // the toy and pose shortcuts; "m" (sound) is ambient
+  document.addEventListener("click", function (e) {
+    if (!gameOn || !e.target || !e.target.closest) return;
+    var control = e.target.closest("button, a");
+    if (!control) return; // tapping the desk itself only steers MG
+    if (GAME_KEEPS_ROUND.indexOf(control.id) >= 0) return;
+    endGame(true);
+  }, true);
   document.addEventListener("keydown", function (e) {
     if (!gameOn) return;
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -2350,11 +2365,15 @@
       gameAimX = gameX + (e.key === "ArrowLeft" ? -90 : 90);
     } else if (e.key === "Escape") {
       endGame(true);
+    } else {
+      var k = String(e.key || "").toLowerCase();
+      if (k.length === 1 && GAME_ACTION_KEYS.indexOf(k) >= 0) endGame(true);
     }
   }, true);
 
   // --- One small surprise a day: a bird at the window, or a little letter on the desk ----------------------
   function showSurprise(kind) {
+    if (gameOn) { setTimeout(function () { showSurprise(kind); }, 12000); return; }
     if (document.querySelector(".stage-bird, .stage-letter")) return;
     var t = I18N[lang];
     // The day counts as seen once the surprise is tapped; a bird that flies by unnoticed comes back later.
