@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=sleeve1";
+import { COPY, TRACKS } from "./tracks.js?v=sleeve2";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -71,7 +71,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["brooklyn-windowsill"] },
-  { id: "recent", ids: ["first-train", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen"] },
+  { id: "recent", ids: ["bund-swing-no-trumpet", "first-train", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
@@ -554,6 +554,15 @@ function makeTrackCard(track) {
   notes.append(summary);
   if (featured) notes.append($("featured-note"));
   notes.append(made);
+  if (track.id === "bund-swing-no-trumpet" || track.id === "bund-swing") {
+    const original = track.id === "bund-swing";
+    const alternate = document.createElement("a");
+    alternate.href = original ? "#bund-swing-no-trumpet" : "#bund-swing";
+    alternate.textContent = original
+      ? (lang === "en" ? "Find the version without trumpet →" : "看無小號版 →")
+      : (lang === "en" ? "Find the original with trumpet →" : "看有小號的原版 →");
+    notes.append(alternate);
+  }
 
   const status = document.createElement("p");
   status.className = "track-status";
