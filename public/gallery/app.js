@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=brooklyn-vinyl1";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=sleeves2";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -218,12 +218,19 @@ function showExhibition() {
   const section = $("shanghai-slowly");
   const slug = location.hash.slice(1);
   const exhibit = Object.hasOwn(exhibitions, slug) ? exhibitions[slug] : null;
+  const coverIndex = PIECES.findIndex(piece => piece.track && piece.id === slug);
   section.hidden = !exhibit;
   for (const link of journey.querySelectorAll("a")) {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || slug === "record-sleeves" ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || coverIndex >= 0 || slug === "record-sleeves" ? location.hash : ""; });
+  if (coverIndex >= 0) {
+    const button = document.querySelector('[data-piece="' + slug + '"] button');
+    button.scrollIntoView({ block: "center", inline: "center" });
+    openPainting(coverIndex, button);
+    return;
+  }
   if (!exhibit) {
     if (slug === "journey") journey.scrollIntoView();
     if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
@@ -423,6 +430,10 @@ dialog.addEventListener("close", () => {
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
+  if (PIECES.some(piece => piece.track && "#" + piece.id === location.hash)) {
+    history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
+    document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
+  }
   trigger?.focus({ preventScroll: true });
 });
 dialog.addEventListener("click", (event) => {

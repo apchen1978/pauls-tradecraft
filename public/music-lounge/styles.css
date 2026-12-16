@@ -44,6 +44,13 @@ a, summary { display: inline-flex; align-items: center; min-height: 44px; }
   #recent-list .track-actions > * { padding-inline: 11px; }
 }
 .track-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-block: 18px; }
+a.track-cover { display: block; position: relative; align-self: start; width: 100%; }
+a.track-cover::after {
+  content: "⤢"; position: absolute; right: 10px; bottom: 10px;
+  display: grid; place-items: center; width: 34px; height: 34px;
+  background: #0b1623cc; color: #fff4e4; border-radius: 50%; font: 21px/1 system-ui;
+}
+a.track-cover:is(:hover,:focus-visible)::after { background: var(--gold); color: #0b1623; }
 .track-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; box-shadow: 0 9px 22px #02091466; }
 :where(.is-live, .track-card:target) img { outline: 2px solid var(--gold); outline-offset: 4px; }
 .track-top { display: contents; }

@@ -451,14 +451,31 @@ const exhibitTracks = new Map([
   ["bay-area-afternoon", { hash: "bay-area-cable-car", zh: "看灣區纜車原畫", en: "View the Bay Area cable car painting" }],
 ]);
 
+// Some covers and their room paintings are different works. Keep both destinations.
+const coverArt = new Map([
+  ["first-train", "sleeve-first-train"],
+  ["brooklyn-windowsill", "sleeve-brooklyn-windowsill"],
+  ["golden-tide", "sleeve-golden-tide"],
+  ["afternoon-alley", "sleeve-afternoon-alley"],
+  ["adagio", "sleeve-adagio"],
+  ["bund-at-night", "sleeve-bund-at-night"],
+  ["bund-swing-no-trumpet", "room04-shanghai-river-evening"],
+  ["rain-at-the-shikumen", "room04-shanghai-shikumen-door"],
+]);
+
 function makeTrackCard(track) {
   const item = document.createElement("li");
   item.className = "track-card";
   item.id = track.id;
   item.dataset.track = track.id;
-  const cover = document.createElement("div");
+  const artwork = coverArt.get(track.id);
+  const cover = document.createElement(artwork ? "a" : "div");
   cover.className = "track-cover";
-  cover.setAttribute("aria-hidden", "true");
+  if (artwork) {
+    cover.href = "/gallery/?lang=" + lang + "#" + artwork;
+    cover.title = lang === "en" ? "View cover in Gallery" : "到畫廊看封面";
+    cover.setAttribute("aria-label", cover.title + " · " + track.title[lang]);
+  }
   const featured = GROUPS.find(group => group.id === "featured").ids.includes(track.id);
   const image = document.createElement("img");
   image.src = track.cover;
