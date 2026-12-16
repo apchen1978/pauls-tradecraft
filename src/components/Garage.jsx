@@ -236,6 +236,11 @@ export default function Garage() {
                 </li>
               ))}
             </ol>
+            {branch.id === "light-tech" ? (
+              <a href="#gaming-world" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+                {lang === "en" ? "More in Gaming World" : "去 Gaming World 看其他遊戲"}
+              </a>
+            ) : null}
           </div>
         ))}
         <ol className="mt-10 grid gap-6 md:mt-14 md:grid-cols-3 md:gap-7">
@@ -282,8 +287,7 @@ export default function Garage() {
   );
 }
 
-// Creative games, shown as its own band right after the Garage: one spotlight card (WordForge, typing that doubles as English practice),
-// then the other playable pieces. It reuses the Garage card look and the same paper palette (see #gaming-world in index.css).
+// Creative games immediately after the Garage. Keep a path back to the games featured in the light-tech row.
 export function GamingWorld() {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
@@ -297,6 +301,9 @@ export function GamingWorld() {
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
+        <a href="#garage-branch-light-tech" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+          {lang === "en" ? "Find Waste Time and WordForge in Light-tech toys" : "到「輕科技玩具」玩《浪費時間》和 WordForge"}
+        </a>
         <div className="mt-10 md:mt-14">
           <WideCard item={lead} g={g} />
         </div>
