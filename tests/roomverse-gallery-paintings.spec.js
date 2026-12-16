@@ -15,14 +15,16 @@ for (const [print, mood] of [["amber-fig", "golden"], ["alishan-forest-train", "
   });
 }
 
-test("Room 02 loads the blue-hour portrait when the night mood is selected", async ({ page }) => {
+test("Room 02 loads the blue-hour portrait in night and series moods", async ({ page }) => {
   await page.goto(`${roomverse}bedroom/?lang=en`);
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__bedroom);
-  expect(await page.evaluate(() => window.__bedroom.info().painted["room02-blue-hour-frame-v1.webp"])).toBeUndefined();
+  expect(await page.evaluate(() => window.__bedroom.info().painted["room02-blue-hour-frame-v2.webp"])).toBeUndefined();
   await page.locator('#moodRow button[data-mood="night"]').click();
   const shown = () => page.evaluate(() => window.__bedroom.info().brooklynPrint);
-  await expect.poll(shown).toBe("room02-blue-hour-frame-v1.webp");
+  await expect.poll(shown).toBe("room02-blue-hour-frame-v2.webp");
+  await page.locator('#moodRow button[data-mood="series"]').click();
+  await expect.poll(shown).toBe("room02-blue-hour-frame-v2.webp");
   await page.locator('#moodRow button[data-mood="focus"]').click();
   await expect.poll(shown).toMatch(/^room02-city-brooklyn(?:-mobile)?-v1\.webp$/);
 });

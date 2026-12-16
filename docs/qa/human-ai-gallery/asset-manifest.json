@@ -1242,31 +1242,31 @@
   {
     "id": "room02-blue-hour",
     "source": "docs/gallery/sources/room02-blue-hour-source.webp",
-    "sourceSha256": "370422649977e19c125f96d5f65a6666b4fc463814116763a66966540909eff5",
+    "sourceSha256": "de70a57f5fb6e8f854da940b8d7eb01f43135f041fcc7d6cd6996cc2424f6430",
     "derivatives": [
       {
         "file": "room02-blue-hour.webp",
         "width": 1440,
         "height": 810,
-        "bytes": 245892,
-        "quality": 86,
-        "sha256": "6801504fa82bd56ce986f3fe3767e6d058ee456681deabe6d6a891f31ef6f0d1"
+        "bytes": 309846,
+        "quality": 83,
+        "sha256": "ffbd46a66cc666ac34ac0b63bb4fc36b9e93205a11ec1136d51f7cbe9e952776"
       },
       {
         "file": "room02-blue-hour-mobile.webp",
         "width": 800,
         "height": 450,
-        "bytes": 68570,
-        "quality": 82,
-        "sha256": "facb7c72f7a500ec0ba3c29e8724cf0c5fb10336aa5afccc7c1e05c2eae60ac1"
+        "bytes": 93378,
+        "quality": 80,
+        "sha256": "f74284064063b1e224b22a527ff09ecc0d7c96dd74ff66219f86ad1575158c98"
       },
       {
         "file": "room02-blue-hour-thumb.webp",
         "width": 480,
         "height": 270,
-        "bytes": 20678,
-        "quality": 77,
-        "sha256": "31bcc1aae78c4e363f8feeaf76a75357be618682f5f03a60cd8e30b649674750"
+        "bytes": 27880,
+        "quality": 76,
+        "sha256": "92594777d53bc7ef3faafa02ef7ec8ed4d8cce860fa85cd7a3107c49efbdab26"
       }
     ]
   },
