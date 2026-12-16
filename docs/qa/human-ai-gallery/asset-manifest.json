@@ -1644,32 +1644,32 @@
   },
   {
     "id": "sleeve-brooklyn-night-vinyl",
-    "source": "Brooklyn-Rain-Vinyl.png",
-    "sourceSha256": "e67fbca052d20cf2e549a97f0910f4a418c08efc3829529c01ae19ff8e9bafc1",
+    "source": "Brooklyn-Rain-Vinyl-Opal.png",
+    "sourceSha256": "156b8717b0afc78a50b7c9f5a47ae0b4e8b8ca1c8a1ea257967635f90ef4183a",
     "derivatives": [
       {
         "file": "brooklyn-night-vinyl.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 222212,
+        "bytes": 210860,
         "quality": 83,
-        "sha256": "77ca7c068cd6f423f52d19121be4e1d77d6011d1c29649ee90b9d081493fbb57"
+        "sha256": "d83b4b5b402ff792c6b20c8e5bb88c0e52d739ac2be19b67f83cc68bc87cf205"
       },
       {
         "file": "brooklyn-night-vinyl-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 95692,
+        "bytes": 91036,
         "quality": 79,
-        "sha256": "f429de7112aab5fa668863fc8fb4296e9ecbde09c46f41f496a6c623d1352242"
+        "sha256": "c81c82791bb0b5b02e3582aad0d7320e232adfcc8f84c115761e9db7168a028c"
       },
       {
         "file": "brooklyn-night-vinyl-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 32628,
+        "bytes": 31432,
         "quality": 76,
-        "sha256": "442e5c18d3f2ade182dee50ba5f3298e6a9736c92ba157bbc3dea4bbf06a205d"
+        "sha256": "2b2b2bbe9708b1c38b0cb2b1505b7e80967abb0307bcf7d92986f63666b7b121"
       }
     ]
   },
