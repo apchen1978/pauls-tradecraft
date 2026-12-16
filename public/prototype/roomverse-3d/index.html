@@ -33,6 +33,27 @@
   #lang::before { content: ""; position: absolute; inset: -7px -3px; border-radius: inherit; }
   .intro { padding: 4px clamp(16px, 3vw, 40px) 16px; max-width: 900px; }
   .intro h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.14; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--ink); }
+  .intro #roomPainting {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid #99b2a6;
+    border-radius: 999px;
+    background: #f5f8f1;
+    color: #234a49;
+    box-shadow: 0 2px 5px #24302c13;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+  }
+  .intro #roomPainting:hover { background: #e7efe5; border-color: #6c8c80; }
+  .intro #roomPainting:focus-visible { outline: 3px solid #315c5d; outline-offset: 3px; }
   .intro p { margin: 0; color: var(--muted); line-height: 1.7; font-size: clamp(15px, 1.4vw, 17px); }
   .origin-hint { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin: 0 clamp(16px, 3vw, 40px) 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #977b42; border-radius: 10px; background: color-mix(in srgb, var(--paper) 92%, transparent); }
   .origin-hint[hidden] { display: none; }
