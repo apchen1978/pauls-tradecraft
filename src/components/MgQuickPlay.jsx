@@ -24,11 +24,11 @@ export default function MgQuickPlay() {
         />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-medium tracking-wide text-moss">{en ? "From the Digital Garage" : "Digital Garage · 輕科技玩具"}</span>
-          <span className="mt-0.5 block text-lg font-semibold leading-tight text-bone lg:text-2xl">{en ? "Meet MG, the desk pet" : "和 MG 桌面寵物玩一下"}<ArrowUpRight size={16} aria-hidden="true" className="ml-1 inline align-[-2px] text-gold min-[480px]:hidden" /></span>
+          <span className="mt-0.5 block text-lg font-semibold leading-tight text-bone lg:text-2xl">{en ? "Meet MG, the desk pet" : "和 MG 桌面寵物玩一下"}<ArrowUpRight size={16} aria-hidden="true" className="ml-1 inline align-[-2px] text-gold min-[560px]:hidden" /></span>
           <span className="mt-1 block text-xs leading-snug text-moss lg:text-sm">{en ? "Dress-up, a 15-second fish game, a small surprise every day." : "換裝、15 秒接小魚乾，每天一個小驚喜。"}</span>
         </span>
-        <span className="hidden min-[480px]:inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber/40 px-3 py-2.5 text-sm font-semibold text-gold transition-colors group-hover:bg-amber/12 lg:px-5 lg:py-3 lg:text-base">
-          {en ? "Play" : "試玩"} <ArrowUpRight size={14} aria-hidden="true" />
+        <span className="hidden min-[560px]:inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber/40 px-3 py-2.5 text-sm font-semibold text-gold transition-colors group-hover:bg-amber/12 lg:px-5 lg:py-3 lg:text-base">
+          {en ? "Go see MG" : "去找 MG 玩"} <ArrowUpRight size={14} aria-hidden="true" />
         </span>
       </a>
     </div>
