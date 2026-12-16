@@ -1175,6 +1175,28 @@
     .desk-mini { padding: 0; }
     .desk-mini > .toy-btn { width: auto; }
     .wardrobe-box { border-top: 1px solid var(--line); padding: 14px 0; }
+    /* Mini game and daily surprise (round 2) */
+    .game-box { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+    .game-box p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 16em; }
+    #btnGame[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface-solid); }
+    .stage.game-on { cursor: crosshair; }
+    .stage.game-on .hint, .stage.game-on .diary-note, .stage.game-on .stage-hud { opacity: 0.35; }
+    .game-hud { position: absolute; top: 14px; right: 16px; z-index: 6; padding: 6px 14px; border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--line); font-weight: 800; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .game-fish { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.15)); }
+    .game-fish svg { animation: fish-wiggle 0.5s ease-in-out infinite alternate; }
+    .game-fish.golden svg { filter: drop-shadow(0 0 6px rgba(255, 210, 74, 0.9)); }
+    .game-fish.caught { transition: transform 0.25s ease, opacity 0.25s ease; transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+    .game-fish.missed { transition: opacity 0.4s ease; opacity: 0; }
+    @keyframes fish-wiggle { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+    .stage-bird, .stage-letter { position: absolute; z-index: 5; padding: 6px; border: 0; background: transparent; cursor: pointer; transition: opacity 0.4s ease; }
+    .stage-bird { animation: bird-fly 8.5s linear forwards; }
+    .stage-bird .bird-wing { transform-origin: 14px 11px; animation: bird-flap 0.28s ease-in-out infinite alternate; }
+    @keyframes bird-fly { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(calc(var(--fly) * 0.5), -8px); } 92% { opacity: 1; } 100% { transform: translate(var(--fly), 2px); opacity: 0; } }
+    @keyframes bird-flap { from { transform: scaleY(1); } to { transform: scaleY(-0.6); } }
+    .stage-letter { left: 22%; bottom: 16%; animation: letter-drop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    .stage-letter:hover { transform: translateY(-2px) rotate(-4deg); }
+    @keyframes letter-drop { 0% { transform: translateY(-160px) rotate(-30deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+    .stage-bird.gone, .stage-letter.gone { opacity: 0; }
     .wardrobe-note { font-size: 12px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
     @media (max-width: 600px) { .wardrobe-note { flex-basis: 100%; } }
     .wear-controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface-solid); }
@@ -1337,6 +1359,10 @@
       </div>
     </div>
 
+    <div class="game-box">
+      <button type="button" class="toy-btn" id="btnGame" aria-pressed="false"><span aria-hidden="true">🎮</span><span id="gameAction">接小魚乾 · 15 秒</span></button>
+      <p id="gameBest" role="status">左右移動 MG（滑鼠、手指或 ← →）接住掉下來的小魚乾，金色的算 3 條。</p>
+    </div>
     <div class="wardrobe-box">
       <div class="poses-head"><span class="poses-title" data-i18n="wardrobeTitle">衣櫥 · 幫 MG 打扮</span><span class="wardrobe-note" data-i18n="wardrobeNote">坐著的時候會戴上，合照也拍得到</span></div>
       <div class="controls wear-controls" id="wardrobe" role="group" aria-label="衣櫥">
