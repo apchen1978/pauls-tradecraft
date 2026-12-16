@@ -56,7 +56,8 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(60);
+  expect(PIECES).toHaveLength(61);
+  expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -180,6 +181,9 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("#sh-pair article h4")).toHaveText(
         lang === "zh" ? ["石庫門雨歇", "電車經過，貓還在睡"] : ["After Rain in the Lilong", "The Cat Sleeps Through It"]
       );
+      await expect(page.locator("#tp-pair article h4")).toHaveText(
+        lang === "zh" ? ["午後的兩幅畫", "窗外日落，畫裡台北"] : ["Two Pictures in the Afternoon", "Taipei in the Frame"]
+      );
       await expect(page.locator("#bay-pair article h4")).toHaveText(
         lang === "zh" ? ["灣區晨光", "檸檬樹下"] : ["Golden Gate Morning", "Under the Lemon Tree"]
       );
@@ -281,6 +285,10 @@ for (const width of [390, 768, 1440]) {
         if (PIECES[i].id.startsWith("roomverse-shanghai-")) {
           await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/cafe/?lang=" + lang);
           await expect(page.locator("#viewer-room-link")).toHaveText(COLLECTION[lang].shPairLink);
+        }
+        if (PIECES[i].id.startsWith("roomverse-taipei-")) {
+          await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/?lang=" + lang);
+          await expect(page.locator("#viewer-room-link")).toHaveText(COLLECTION[lang].tpPairLink);
         }
         if (PIECES[i].id.startsWith("roomverse-bay-")) {
           await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/kitchen/?lang=" + lang);

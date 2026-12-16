@@ -77,7 +77,7 @@
   .director-stop { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 9px 14px; border: 1px solid #7e683d; border-radius: 999px; background: #fff9ec; color: #42351c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px #0003; }
   .director-stop[hidden] { display: none; }
   .director-stop:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
-  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat url("poster-desktop.webp?v=101"); }
+  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat url("poster-desktop.webp?v=companion1"); }
   .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 24px; border: 1px solid #fff5; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0004; transition: transform .18s ease, background-color .18s ease; }
   .poster button:hover { background: #264a4b; transform: translateY(-2px); }
   .panel { position: absolute; right: 14px; top: 14px; z-index: 5; width: 290px; max-height: calc(100% - 28px); overflow: auto; background: color-mix(in srgb, var(--paper) 93%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 28px #0002; }
@@ -147,7 +147,7 @@
     .opts[aria-label="感覺"] button, .opts[aria-label="Feeling"] button { min-width: 0; }
     .opts .mood-shuffle { width: 100%; margin-top: 0; }
     #stage { position: relative; height: 58vh; }
-    .poster { position: absolute; inset: 0; bottom: auto; height: 58vh; background-image: url("poster-mobile.webp?v=101"); }
+    .poster { position: absolute; inset: 0; bottom: auto; height: 58vh; background-image: url("poster-mobile.webp?v=companion1"); }
     /* The action bar sits above the room. Shorten only the English stage so both view controls still fit the first screen. */
     html[lang="en"] #stage, html[lang="en"] .poster { height: clamp(240px, calc(100svh - 400px - var(--actions-bar)), calc(53vh - var(--actions-bar))); }
     .panel { position: static; width: auto; max-height: none; padding-inline: 8px; border-radius: 0 0 18px 18px; border-width: 1px 0 0; box-shadow: none; }
@@ -196,6 +196,16 @@
   .robot-bubble [data-cover][hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="welcome.css?v=1">
+<style>
+  /* Match the right wall perspective in the wide Taipei artwork only. */
+  @media (min-width: 769px) {
+    .welcome #poster .house-sign {
+      left: 92.25%; top: 12.2cqw; width: 15%;
+      transform: translate(-50%, -50%) skewY(-7deg) perspective(45cqw) rotateY(-46deg);
+      filter: saturate(.8) brightness(.9) contrast(1.04) drop-shadow(1px 2px 1px #47241080);
+    }
+  }
+</style>
 
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/roomverse-3d/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/?lang=en">

@@ -46,6 +46,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .solo-grid .painting { width: min(100%, 820px); }
 @media (min-width: 1000px) { #roomverse { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .art-grid, .room-pair { counter-reset: work; }
+@media (min-width: 801px) {
+  /* Pair the original aspect ratios so the two frames sit on the same baseline. */
+  #tp-pair { max-width: 900px; margin-inline: auto; grid-template-columns: minmax(0, 1.095fr) minmax(0, 1fr); }
+  #shanghai { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
 .room-pair { display:grid; grid-template-columns:minmax(0, 2.8fr) minmax(0, 1fr); gap:clamp(18px, 3vw, 44px); }
 @media (max-width: 800px) {
   .room-pair { grid-template-columns:1fr; gap:32px; }

@@ -1858,5 +1858,67 @@
         "sha256": "44988cb2ef6cc9b9e46fcfe610868442aa8a1c8fed484bf8f0db12119b481346"
       }
     ]
+  },
+  {
+    "id": "roomverse-taipei-afternoon",
+    "source": "docs/gallery/sources/roomverse-taipei-afternoon-source.webp",
+    "sourceSha256": "57e881c209f3578c40c7c69b1e5e6399187fffa0eb4f848f5a70f2efbf1783f1",
+    "derivatives": [
+      {
+        "file": "roomverse-taipei-afternoon.webp",
+        "width": 816,
+        "height": 1020,
+        "bytes": 241880,
+        "quality": null,
+        "sha256": "57e881c209f3578c40c7c69b1e5e6399187fffa0eb4f848f5a70f2efbf1783f1"
+      },
+      {
+        "file": "roomverse-taipei-afternoon-mobile.webp",
+        "width": 800,
+        "height": 1000,
+        "bytes": 136504,
+        "quality": 75,
+        "sha256": "a9433f79dd20e1ab81e26320a49efe1e12e48bc2dfcd95da6bde4f698e0971a6"
+      },
+      {
+        "file": "roomverse-taipei-afternoon-thumb.webp",
+        "width": 480,
+        "height": 600,
+        "bytes": 51776,
+        "quality": 72,
+        "sha256": "c71bf04634826f10e50a3356bdb26a3e5cfd912321522f71a823b05c4564a6a5"
+      }
+    ]
+  },
+  {
+    "id": "roomverse-taipei-101",
+    "source": "docs/gallery/sources/roomverse-taipei-101-source.webp",
+    "sourceSha256": "4acaaa2c24aad1ca391d928deec45e441cf59c5f9a85c98dcee89d159a688e59",
+    "derivatives": [
+      {
+        "file": "roomverse-taipei-101.webp",
+        "width": 1070,
+        "height": 1470,
+        "bytes": 182998,
+        "quality": 85,
+        "sha256": "960569427cf9ed7ce606c8c0e7e5d277fecb866bbd6b1710fd1af2f5a016c154"
+      },
+      {
+        "file": "roomverse-taipei-101-mobile.webp",
+        "width": 800,
+        "height": 1099,
+        "bytes": 73842,
+        "quality": 75,
+        "sha256": "c6fcb0f729194627e46bdb172b9263046c077cd45db00a9047e0bec60f3158be"
+      },
+      {
+        "file": "roomverse-taipei-101-thumb.webp",
+        "width": 480,
+        "height": 659,
+        "bytes": 31846,
+        "quality": 72,
+        "sha256": "24d30657a2e0a0d1692fa701dcac3c7547e7bf944665b9e26abf3a1408c59630"
+      }
+    ]
   }
 ]
