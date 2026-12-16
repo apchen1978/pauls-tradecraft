@@ -12,11 +12,11 @@ const dict = {
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
       kicker: "Paul Chen · 國際業務 × AI",
-      headline: "國際業務判斷，做成企業能直接試用的工具",
+      headline: "國際業務判斷，做成企業能直接使用的工具",
       byline: "Paul Chen · 曾任國際業務暨行銷總監",
-      sub: "15 年國際業務。我幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
+      sub: "15 年國際業務。我幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
       credentialsLine: "15 年國際業務與行銷 · 政大會計 NCCU",
-      background: "15 年國際業務。幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
+      background: "15 年國際業務。幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
       outcomesIntro: "不是先挑工具。先從你此刻需要釐清的一個商業問題開始。",
@@ -1173,11 +1173,11 @@ const dict = {
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
       kicker: "Paul Chen · International business × AI",
-      headline: "International sales judgment: tools a company can try",
+      headline: "International sales judgment: tools a company can use",
       byline: "Paul Chen · Former International Sales & Marketing Director",
-      sub: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
+      sub: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
       credentialsLine: "15 years in international sales · NCCU Accounting",
-      background: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
+      background: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",
       outcomesIntro: "Do not start with a tool. Start with the commercial question that needs clarity now.",
@@ -2329,12 +2329,12 @@ const LangContext = createContext({ lang: "zh", t: dict.zh, toggle: () => {} });
 // 語言切換時同步 <html lang>、title 與分享用描述（SEO / a11y）。
 // 用字跟首頁 hero 對齊：中文「賺不賺得到」；英文 "whether it is profitable"。
 const titles = {
-  zh: "Paul's Tradecraft｜國際業務判斷，做成企業能試用的工具",
-  en: "Paul's Tradecraft | International sales judgment, as tools a company can try",
+  zh: "Paul's Tradecraft｜國際業務判斷，做成企業能使用的工具",
+  en: "Paul's Tradecraft | International sales judgment, as tools a company can use",
 };
 const ogDescriptions = {
-  zh: "15 年國際業務。Paul Chen 幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可試用的數位工具。",
-  en: "Fifteen years in international business. Paul Chen helps SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can try.",
+  zh: "15 年國際業務。Paul Chen 幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
+  en: "Fifteen years in international business. Paul Chen helps SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。
