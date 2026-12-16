@@ -45,11 +45,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .solo-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .solo-grid .painting { width: min(100%, 820px); }
 @media (min-width: 1000px) { #roomverse { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.art-grid, .bay-pair { counter-reset: work; }
-.bay-pair { display:grid; grid-template-columns:minmax(0, 2.8fr) minmax(0, 1fr); gap:clamp(18px, 3vw, 44px); }
+.art-grid, .room-pair { counter-reset: work; }
+.room-pair { display:grid; grid-template-columns:minmax(0, 2.8fr) minmax(0, 1fr); gap:clamp(18px, 3vw, 44px); }
 @media (max-width: 800px) {
-  .bay-pair { grid-template-columns:1fr; gap:32px; }
-  .bay-pair .painting:last-child { width:min(100%, 440px); justify-self:center; }
+  .room-pair { grid-template-columns:1fr; gap:32px; }
+  .room-pair .painting:last-child { width:min(100%, 440px); justify-self:center; }
 }
 .painting { min-width: 0; counter-increment: work; }
 /* Real frames: six 9-slice SVGs (frames/). The card is a size container, so the frame band scales with the painting: thin on the small five-up row, fuller on the wide cards. */

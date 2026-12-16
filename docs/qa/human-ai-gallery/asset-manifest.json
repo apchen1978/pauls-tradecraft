@@ -1796,5 +1796,67 @@
         "sha256": "707bf209a6e914014d00ff53a40106f6fbf08d3f3bc963327944f601ab208203"
       }
     ]
+  },
+  {
+    "id": "roomverse-shanghai-after-rain",
+    "source": "docs/gallery/sources/roomverse-shanghai-after-rain-source.webp",
+    "sourceSha256": "0649b61ba9a979f554e3953c6047c23743e1174413526016dab9607f61aa9670",
+    "derivatives": [
+      {
+        "file": "roomverse-shanghai-after-rain.webp",
+        "width": 1600,
+        "height": 756,
+        "bytes": 267836,
+        "quality": 83,
+        "sha256": "5fc6c4b09527f83b8d299bfcf1861d00a0f996740fd3157d42b22b08894a353d"
+      },
+      {
+        "file": "roomverse-shanghai-after-rain-mobile.webp",
+        "width": 800,
+        "height": 378,
+        "bytes": 72880,
+        "quality": 77,
+        "sha256": "64ffdc39409c5bc2f7d9915685e9c3caa669c635ca9f2fbbe5bf185f0b5de61b"
+      },
+      {
+        "file": "roomverse-shanghai-after-rain-thumb.webp",
+        "width": 800,
+        "height": 378,
+        "bytes": 67880,
+        "quality": 75,
+        "sha256": "041768412b24bb78d431bbe33a329a38562ec5519978c6ec74a8ff824d473ddb"
+      }
+    ]
+  },
+  {
+    "id": "roomverse-shanghai-window-nap",
+    "source": "docs/gallery/sources/roomverse-shanghai-window-nap-source.webp",
+    "sourceSha256": "4d9a623c3bbc488080340e73ba6665206204cc2165350823972277dca0038f59",
+    "derivatives": [
+      {
+        "file": "roomverse-shanghai-window-nap.webp",
+        "width": 1064,
+        "height": 1478,
+        "bytes": 377912,
+        "quality": 83,
+        "sha256": "2b119c7e3f6a22d8388433841db8a52ed1d16899b2f32c107c4c0b0ecdd93ed1"
+      },
+      {
+        "file": "roomverse-shanghai-window-nap-mobile.webp",
+        "width": 800,
+        "height": 1111,
+        "bytes": 200196,
+        "quality": 77,
+        "sha256": "114bc6d800e392970adfc4f5b9d12f701f1d5f56c332c5b51d73b56b7088d971"
+      },
+      {
+        "file": "roomverse-shanghai-window-nap-thumb.webp",
+        "width": 480,
+        "height": 667,
+        "bytes": 78792,
+        "quality": 75,
+        "sha256": "44988cb2ef6cc9b9e46fcfe610868442aa8a1c8fed484bf8f0db12119b481346"
+      }
+    ]
   }
 ]

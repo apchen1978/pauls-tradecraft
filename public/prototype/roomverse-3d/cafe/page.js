@@ -7,6 +7,8 @@ const ROOM_TITLE = "Room 04｜Shanghai, Slowly";
 const COPY = {
   zh: {
     title: ROOM_TITLE, subtitle: "上海·慢板",
+    place: "ROOM 04 · 上海慢板", welcome: "石庫門前的雨剛停。電車駛過街角，窗邊的橘貓還在睡，咖啡已經端上桌。",
+    cover: "上海紅磚咖啡館，窗外是電車和東方明珠，機器人咖啡師在吧台為客人準備咖啡。",
     lead: "上海街角的紅磚慢板咖啡館，窗邊光影與橡木吧台靜候入座。拖曳環顧空間，輕點黑板、機器人、唱機與冰滴塔，還有角落那隻愛曬太陽的橘貓，隨不同時段感受光線流轉。",
     note: "概念空間習作｜非實際營業店面。封面與窗外新天地街景皆為 Paul 與 AI 協作繪製之氛圍概念畫。",
     otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", lang: "EN", languageLabel: "切換為英文",
@@ -54,6 +56,8 @@ const COPY = {
   },
   en: {
     title: ROOM_TITLE, subtitle: "A cafe in Shanghai",
+    place: "ROOM 04 · SHANGHAI", welcome: "The rain has stopped. A tram rolls past the shikumen houses. The ginger cat sleeps on the sill, and your coffee is ready.",
+    cover: "A Shanghai café with a robot barista and a view of a vintage tram and the Oriental Pearl Tower.",
     lead: "A red-brick cafe on a Shanghai corner. The afternoon light slants across the brick and the oak counter, and the window seat is saved for you. Drag to look around, tap the menu boards, the robots, the record player and the cold-drip tower, say hello to the ginger cat sunbathing in the corner, then change the time of day and watch the light change.",
     note: "An imagined room, not a real shop. The cover and the Xintiandi street outside the window are concept paintings made by Paul together with AI.",
     otherRooms: "← Other rooms", otherRoomsLabel: "Go to the other ROOMVERSE rooms", lang: "中文", languageLabel: "Switch to Chinese",
@@ -169,12 +173,18 @@ function renderCopy() {
   renderControlsToggle();
   $("immersiveDoor").textContent = copy.portal;
   $("views").setAttribute("aria-label", copy.viewsLabel);
-  $("title").textContent = copy.title; $("subtitle").textContent = copy.subtitle; $("lead").textContent = copy.lead; $("note").textContent = copy.note;
+  const welcome = document.body.classList.contains("welcome");
+  $("title").textContent = welcome ? copy.title.split("｜")[1] : copy.title;
+  $("place").textContent = copy.place;
+  $("poster").setAttribute("aria-label", copy.cover);
+  $("subtitle").textContent = copy.subtitle;
+  $("lead").textContent = welcome ? copy.welcome : copy.lead;
+  $("note").textContent = copy.note;
   $("lang").textContent = copy.lang; $("lang").setAttribute("aria-label", copy.languageLabel);
   const others = $("otherRooms"); others.textContent = copy.otherRooms; others.setAttribute("aria-label", copy.otherRoomsLabel); others.href = `/prototype/roomverse-3d/?lang=${lang}`;
   { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } } { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
   $("streetArt").href = `/gallery/?lang=${lang}#shanghai-slowly`;
-  $("streetArt").textContent = lang === "en" ? "Street-corner art" : "看街角透窗原畫";
+  $("streetArt").textContent = (lang === "en" ? "Street-corner art" : "看街角透窗原畫") + (welcome ? " →" : "");
   const home = $("portfolioHome"); home.textContent = copy.portfolioHome; home.setAttribute("aria-label", copy.portfolioHomeLabel); home.href = `/?lang=${lang}`;
   $("stage").querySelector("canvas")?.setAttribute("aria-label", copy.canvas);
   for (const b of document.querySelectorAll("[data-view]")) { b.textContent = copy.views[b.dataset.view]; b.setAttribute("aria-pressed", String(b.dataset.view === currentView)); }
@@ -426,6 +436,9 @@ async function waitForFirstLook(scene) {
 }
 async function enterRoom() {
  if (entering || room) return;
+ if (document.documentElement.classList.contains("arriving")) $("poster").hidden = true;
+ document.body.classList.remove("welcome");
+ renderCopy();
  entering = true; $("poster").classList.add("is-loading"); document.documentElement.classList.remove("arriving"); $("status").hidden = false; $("status").textContent = COPY[lang].loading;
  performance.mark("room04-enter");
  try {
@@ -448,6 +461,8 @@ async function enterRoom() {
   window.__room04 = room; // test hook
 } catch (error) {
   console.error(error);
+  document.body.classList.add("welcome");
+  renderCopy();
   $("status").textContent = COPY[lang].failed; $("poster").hidden = false; $("poster").classList.remove("is-loading"); entering = false;
  }
 }
