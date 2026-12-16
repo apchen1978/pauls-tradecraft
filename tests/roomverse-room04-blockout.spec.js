@@ -350,17 +350,16 @@ test("Room 04 poster defers the 3D scene and portal arrivals enter directly", as
   await page.waitForFunction(() => window.__room04, null, { timeout: 120000 });
   await expect(page.locator("#poster")).toBeHidden();
   await page.waitForFunction((vertices) => window.__room04.info().vertices === vertices, LEDGER.scene.vertices, { timeout: 60000 });
-  const deferred = await page.evaluate(() => {
+  // Resource timing entries appear only once each deferred image finishes loading.
+  await expect.poll(() => page.evaluate(() => {
     const first = performance.getEntriesByName("room04-first-render")[0].startTime;
-    return performance.getEntriesByType("resource").filter((entry) => /room04-print-p[1-8]-|room04-clock-[ab]-dial/.test(entry.name)).map((entry) => entry.startTime > first);
-  });
-  expect(deferred).toHaveLength(10);
-  expect(deferred.every(Boolean)).toBe(true);
+    return performance.getEntriesByType("resource").filter((entry) => /room04-print-(?:p[124-8]-|river-evening-v1)|room04-clock-[ab]-dial/.test(entry.name)).map((entry) => entry.startTime > first);
+  }), { timeout: 15000 }).toEqual(Array(10).fill(true));
   for (const from of ["room01", "room02", "room03"]) {
     await page.goto(`${PAGE}?from=${from}&hint=0`);
     await page.waitForFunction(() => window.__room04, null, { timeout: 120000 });
     await expect(page.locator("#poster")).toBeHidden();
-    expect(await page.evaluate(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("room04-shanghai-slowly-cover-v3-mobile.webp")))).toBe(false);
+    expect(await page.evaluate(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("poster-shanghai-")))).toBe(false);
   }
 });
 

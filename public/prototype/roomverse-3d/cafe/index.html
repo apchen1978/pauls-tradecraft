@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="ROOMVERSE 3D · Room 04 Shanghai Red-Brick Café">
   <meta property="og:description" content="ROOMVERSE 第四個房間：上海紅磚咖啡廳的日夜光影與音樂互動習作，插畫示意。">
-  <meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/og-roomverse-3d.jpg">
+  <meta property="og:image" content="https://paulstradecraft.com/prototype/roomverse-3d/cafe/poster-shanghai-desktop.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://paulstradecraft.com/prototype/roomverse-3d/cafe/">
   <script>if (["room01", "room02", "room03"].includes(new URLSearchParams(location.search).get("from"))) document.documentElement.classList.add("arriving");</script>
@@ -36,26 +36,13 @@
     #stage::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .6s; background:radial-gradient(ellipse at 50% 55%, transparent 38%, rgba(6,4,12,.7) 100%); }
     #stage[data-light="closing"]::after, #stage[data-light="series"]::after { opacity:1; }
     #stage[data-light="rain"]::after { opacity:.6; }
-    /* The painting is a portrait; the room frame is landscape on a desktop. The whole painting shows (contain), and the sides are filled with the same painting, enlarged, blurred and darkened, so there are no flat brown bars. */
-    .poster { position:absolute; inset:0; z-index:3; display:grid; place-items:end center; padding-bottom:clamp(14px,5%,40px); overflow:hidden; background:#715744; }
-    .poster::before { content:""; position:absolute; inset:-8%; filter:blur(26px) saturate(1.15); }
-    .poster::after { content:""; position:absolute; inset:0; }
-    /* The phone picture is named only inside the phone query, so a desktop does not download it as well as the wide one (106 KB). */
+    .poster { position:absolute; inset:0; z-index:3; display:grid; place-items:end center; overflow:hidden; background:#50382a url("poster-shanghai-desktop.webp") center / cover no-repeat; }
     @media (max-width:768px) {
-      .poster::before { background:linear-gradient(#0004,#0007), url("/gallery/assets/roomverse-room04-shanghai-slowly-cover-v3-mobile.webp?v=2") center / cover no-repeat; }
-      .poster::after { background:linear-gradient(#0002,#0005), url("/gallery/assets/roomverse-room04-shanghai-slowly-cover-v3-mobile.webp?v=2") center / contain no-repeat; }
+      .poster { background-image:url("poster-shanghai-mobile.webp"); }
     }
-    @media (min-width:769px) {
-      .poster::before { content:none; }
-      .poster::after { background:linear-gradient(#0002,#0005), url("/gallery/assets/roomverse-room04-shanghai-slowly-cover-v3-wide.webp?v=2") center / cover no-repeat; }
-    }
-    .poster > * { position:relative; z-index:1; }
-    .poster.is-loading button { display:none; }
-    .poster[hidden] { display:none; }
-    .arriving .poster { display:none; }
+    .poster #enter { min-height:48px; border:none; font-family:inherit; cursor:pointer; }
+    .poster.is-loading #enter, .arriving .poster { display:none; }
     .poster:not([hidden]) + .status { top:68%; }
-    .poster button { min-height:48px; padding:12px 28px; border:1px solid #fffb; border-radius:999px; background:#3a2a1fd9; color:#fff; font:700 17px system-ui,"Noto Sans TC",sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:0 6px 22px #0006; backdrop-filter:blur(6px); transition:transform .2s ease, background .2s ease; }
-    .poster button:hover, .poster button:focus-visible { background:#4a3324; transform:translateY(-2px); }
     #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
     .immersive-exit, .immersive-exits, .immersive-controls { display:none; }
     .immersive-enter, .immersive-exit, #immersiveDoor { min-height:44px; padding:8px 14px; border:1px solid #fffa; border-radius:999px; background:#3a2a1fe8; color:white; font:700 14px system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
@@ -129,10 +116,36 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/cafe/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/cafe/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="../welcome.css?v=1">
+  <style>
+    .welcome { --brick:#753e25; --muted:#5d5148; }
+    .welcome header { position:relative; }
+    .welcome .header-actions { gap:20px; }
+    .welcome :is(#portfolioHome,#otherRooms) { border:0; padding:0; font-weight:500; }
+    .welcome .brand { display:flex; gap:10px; align-items:center; letter-spacing:.18em; }
+    .welcome .title-prefix, .welcome .subtitle-copy { display:none; }
+    .welcome .subtitle { margin:0; font-size:14px; }
+    .welcome #streetArt { display:inline-flex; align-items:center; min-height:40px; text-decoration:none; }
+    .welcome #streetArt:hover { text-decoration:underline; }
+    .welcome .room { min-height:0; }
+    .welcome .poster #enter { color:#502e1f; }
+    @media (max-width:768px) {
+      .welcome header { gap:0; }
+      .welcome .brand { min-height:44px; }
+      .welcome .header-actions { width:100%; gap:16px; justify-content:flex-start; }
+      .welcome #lang { position:absolute; right:0; top:8px; }
+      .welcome :is(#portfolioHome,#otherRooms) { font-size:13px; }
+      .welcome .place { letter-spacing:.14em; gap:8px; }
+      .welcome h1 { font-size:clamp(30px,9.8vw,48px); }
+      .welcome .room { height:min(139vw - 56px, max(112vw, 100svh - 326px)); }
+      html body.welcome :is(#stage,#poster) { height:100%; }
+      .welcome .poster { background-position:center 88%; }
+    }
+  </style>
 </head>
-<body>
+<body class="welcome">
   <header>
-    <span class="brand">ROOMVERSE 3D</span>
+    <span class="brand"><svg class="emblem" width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M2 34V15a13 13 0 0 1 26 0v19Z M5 30h20M7 22h13v3a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5ZM20 23h2a2 2 0 0 1 0 4h-2M10 19c4-4-3-5 1-9M16 19c4-4-3-7 2-12"/></svg>ROOMVERSE 3D</span>
     <span class="header-actions">
       <a id="portfolioHome" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a>
       <a id="otherRooms" href="/prototype/roomverse-3d/?lang=zh">← 其他房間</a>
@@ -141,13 +154,18 @@
   </header>
   <main>
     <section class="intro" aria-labelledby="title">
-      <h1 id="title"></h1>
-      <p class="subtitle"><span id="subtitle"></span> · <a id="streetArt"></a></p>
-      <p class="lead" id="lead"></p>
+      <div>
+        <span class="place" id="place"></span>
+        <h1 id="title"></h1>
+      </div>
+      <div>
+        <p class="lead" id="lead"></p>
+        <p class="subtitle"><span class="subtitle-copy"><span id="subtitle"></span> · </span><a id="streetArt"></a></p>
+      </div>
     </section>
     <section class="room" aria-label="Room 04 3D room">
       <div id="stage"></div>
-      <div id="poster" class="poster"><button id="enter" type="button">進來咖啡廳坐坐</button></div>
+      <div id="poster" class="poster" role="group"><button id="enter" type="button">進來咖啡廳坐坐</button></div>
       <p id="status" class="status" role="status" hidden></p>
       <div class="view-buttons" id="views" role="group"><button class="center-view" data-view="counter" type="button" aria-pressed="true" hidden></button><button class="center-view" data-view="window" type="button" aria-pressed="false" hidden></button><button class="center-view" data-view="lounge" type="button" aria-pressed="false" hidden></button><button class="center-view" data-view="record" type="button" aria-pressed="false" hidden></button><button class="center-view" data-view="entry" type="button" aria-pressed="false" hidden></button><button class="center-view" id="centerView" data-view="middle" type="button" aria-pressed="false" hidden></button></div>
       <span class="view-scroll-hint" id="viewScrollHint" hidden></span>
@@ -173,9 +191,11 @@
     <div id="moodNote" hidden><p class="mood-note" id="why" aria-live="polite"></p></div>
     <div class="swap-actions" id="swapActions" hidden><button id="randomLook" type="button" disabled></button><button id="resetLook" type="button" hidden></button></div>
     <details class="swaps" id="swaps" hidden><summary id="swapsTitle"></summary><div id="swapGroups"></div></details>
-    <p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
-    <p class="note" id="note"></p>
-    <p class="note" lang="en">鋼琴音色 Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+    <footer class="credits">
+      <p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
+      <p class="note" id="note"></p>
+      <p class="note" lang="en"><span class="piano-zh">鋼琴音色 </span>Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+    </footer>
   </main>
   <script type="module" src="page.js?v=auto"></script>
 </body>

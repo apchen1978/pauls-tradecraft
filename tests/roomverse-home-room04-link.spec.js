@@ -19,20 +19,15 @@ for (const lang of ["zh", "en"]) {
       await room04Image.evaluate((image) => image.decode());
       await page.goto(`/prototype/roomverse-3d/cafe/?lang=${lang}`);
       const poster = page.locator("#poster");
-      const faces = await poster.evaluate((el) => ["::before", "::after"].map((p) => {
-        const css = getComputedStyle(el, p);
-        return { image: css.backgroundImage, size: css.backgroundSize, content: css.content };
-      }));
-      if (width >= 769) {
-        expect(faces[1].image).toMatch(/roomverse-room04-shanghai-slowly-cover-v3-wide\.webp\?v=2/);
-        expect(faces[1].size).toMatch(/cover/);
-        expect(faces[0].content).toBe("none");
-      } else {
-        expect(faces[1].image).toMatch(/roomverse-room04-shanghai-slowly-cover-v3-mobile\.webp\?v=2/);
-        expect(faces[1].size).toMatch(/contain/);
-        expect(faces[0].image).toMatch(/roomverse-room04-shanghai-slowly-cover-v3-mobile\.webp\?v=2/);
-        expect(faces[0].size).toMatch(/cover/);
-      }
+      const variant = width >= 769 ? "desktop" : "mobile";
+      const file = "poster-shanghai-" + variant + ".webp";
+      await expect(poster).toBeVisible();
+      expect(await poster.evaluate(el => getComputedStyle(el).backgroundImage)).toContain(file);
+      const covers = await page.evaluate(() => performance.getEntriesByType("resource")
+        .map(entry => new URL(entry.name).pathname.split("/").pop()).filter(name => name.startsWith("poster-shanghai-")));
+      expect(covers).toEqual([file]);
+      await expect(page.locator("#enter")).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 }
