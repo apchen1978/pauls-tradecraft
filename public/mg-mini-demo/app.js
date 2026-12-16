@@ -37,7 +37,7 @@
       title: "MG",
       badge: "{n} 姿態 · 桌寵互動",
       lightLabel: "光影",
-      capMeta: "即時互動 · 四種光影 · 資料只存在你的瀏覽器",
+      capMeta: "即時互動 · 六種光影 · 資料只存在你的瀏覽器",
       wardrobeTitle: "衣櫥 · 幫 MG 打扮", wardrobeNote: "坐著的時候會戴上，合照也拍得到",
       wearNone: "不戴", wearBow: "蝴蝶結", wearCrown: "小皇冠", wearFlower: "小花", wearParty: "派對帽",
       gameStart: "接小魚乾 · 15 秒", gameStop: "先停一下", gameAgain: "再玩一次",
@@ -48,8 +48,8 @@
       gameEnd: function (score, best, fresh) { return "接到 " + score + " 條！" + (fresh ? "新紀錄 🎉" : "最高 " + best + " 條"); },
       birdSay: "窗外有小鳥！MG 看得好專心 🐦", letterSay: ["今天也謝謝你來看我 💌", "信上寫著：記得喝水喔", "有人說你今天很棒 ✨", "信上畫了一條小魚 🐟"],
       sayWear: { bow: "蝴蝶結好看嗎？轉一圈給你看 🎀", crown: "本喵今天是國王 👑", flower: "耳朵上開了一朵小花 🌼", party: "今天是派對日！🎉", none: "還是素顏最輕鬆～" },
-      sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。",
-      tSunlit: "暖陽木桌", tMatcha: "森林書桌", tLamp: "深夜檯燈", tPeach: "蜜桃奶油",
+      sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換六種書桌光影氛圍。",
+      tSunlit: "暖陽木桌", tMatcha: "森林書桌", tRain: "窗邊細雨", tPeach: "蜜桃奶油", tLamp: "深夜檯燈", tSnow: "初雪夜",
       moodLabel: "開心指數",
       countFmt: function (n) { return "已互動 " + n + " 次"; },
       autoOn: "自由散步：開", autoOff: "自由散步：關",
@@ -187,7 +187,7 @@
       title: "MG",
       badge: "{n} Poses · Interactive Desk",
       lightLabel: "Light",
-      capMeta: "Live in the browser · four lighting moods · nothing leaves your device",
+      capMeta: "Live in the browser · six lighting moods · nothing leaves your device",
       wardrobeTitle: "Wardrobe · dress MG up", wardrobeNote: "Worn while sitting, and it shows in the photo",
       wearNone: "Nothing", wearBow: "Bow", wearCrown: "Crown", wearFlower: "Flower", wearParty: "Party hat",
       gameStart: "Catch the fish · 15 s", gameStop: "Stop for now", gameAgain: "Play again",
@@ -198,8 +198,8 @@
       gameEnd: function (score, best, fresh) { return score + " fish caught! " + (fresh ? "New best 🎉" : "Best " + best); },
       birdSay: "A bird at the window! MG is watching 🐦", letterSay: ["Thanks for visiting me today 💌", "The note says: drink some water", "Someone says you did great today ✨", "The note has a little fish drawn on it 🐟"],
       sayWear: { bow: "Do you like my bow? 🎀", crown: "Today I am the king 👑", flower: "A little flower by my ear 🌼", party: "It's party day! 🎉", none: "Bare fur is comfiest~" },
-      sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch cozy lighting moods.",
-      tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tLamp: "Night Lamp", tPeach: "Peach Cream",
+      sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch between six lighting moods.",
+      tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tRain: "Rainy Window", tPeach: "Peach Cream", tLamp: "Night Lamp", tSnow: "First Snow",
       moodLabel: "Happiness",
       countFmt: function (n) { return n + " interactions"; },
       autoOn: "Free Wander: ON", autoOff: "Free Wander: OFF",
@@ -347,7 +347,7 @@
 
   var PREFS_KEY = "mg-cozy-desk-v1";
   var DEFAULT_MOOD = 40;
-  var THEMES = ["sunlit", "matcha", "lamp", "peach"];
+  var THEMES = ["sunlit", "matcha", "rain", "peach", "lamp", "snow"];
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var prefs = readPrefs();
   var langParam = new URLSearchParams(window.location.search).get("lang");
@@ -1378,7 +1378,8 @@
       deskTop: v(root, "--desk-top", "#e8c79b"), deskBot: v(root, "--desk-bot", "#d5ab77"),
       ink: v(root, "--ink", "#241c17"), muted: v(root, "--muted", "#6c5d50"),
       accent: v(root, "--accent", "#c44b2b"), surface: v(root, "--surface-solid", "#fffcf6"),
-      sky: v(st, "--sky", "#f5cf92"), farHills: v(st, "--far-hills", "#d4aa7c"), hills: v(st, "--hills", "#9d9a74")
+      sky: v(st, "--sky", "#f5cf92"), farHills: v(st, "--far-hills", "#d4aa7c"), hills: v(st, "--hills", "#9d9a74"),
+      theme: document.documentElement.dataset.theme || "sunlit"
     };
   }
 
@@ -1452,10 +1453,39 @@
     g.lineTo(wx + ww, wy + wh);
     g.lineTo(wx, wy + wh);
     g.fill();
-    g.fillStyle = "#fff4c8";
-    g.beginPath();
-    g.arc(wx + ww * 0.68, wy + wh * 0.3, 13, 0, Math.PI * 2);
-    g.fill();
+    // Weather in the window (DSH 2026-12-17): the same sun / moon, clouds, rain or snow the stage shows.
+    if (p.theme !== "rain") {
+      g.fillStyle = p.theme === "snow" ? "#e6ecfb" : "#fff4c8";
+      g.beginPath();
+      g.arc(wx + ww * 0.68, wy + wh * 0.3, 13, 0, Math.PI * 2);
+      g.fill();
+    }
+    if (p.theme === "rain") {
+      g.fillStyle = "rgba(236, 242, 245, 0.9)";
+      g.beginPath();
+      g.ellipse(wx + ww * 0.3, wy + wh * 0.24, 34, 12, 0, 0, Math.PI * 2);
+      g.ellipse(wx + ww * 0.58, wy + wh * 0.18, 30, 11, 0, 0, Math.PI * 2);
+      g.ellipse(wx + ww * 0.82, wy + wh * 0.26, 24, 10, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "rgba(255, 255, 255, 0.6)";
+      g.lineWidth = 1.6;
+      g.lineCap = "round";
+      [[0.18, 0.34], [0.34, 0.5], [0.5, 0.3], [0.64, 0.56], [0.78, 0.42], [0.9, 0.62], [0.26, 0.72], [0.56, 0.78], [0.72, 0.72]].forEach(function (d) {
+        var rx = wx + ww * d[0], ry = wy + wh * d[1];
+        g.beginPath();
+        g.moveTo(rx, ry);
+        g.lineTo(rx - 5, ry + 15);
+        g.stroke();
+      });
+      g.lineCap = "butt";
+    } else if (p.theme === "snow") {
+      g.fillStyle = "rgba(255, 255, 255, 0.92)";
+      [[0.16, 0.2, 2.1], [0.34, 0.36, 1.4], [0.48, 0.16, 1.7], [0.62, 0.44, 2.0], [0.2, 0.62, 1.5], [0.42, 0.7, 2.1], [0.58, 0.84, 1.4], [0.86, 0.2, 1.6], [0.8, 0.58, 2.2], [0.3, 0.9, 1.3], [0.7, 0.22, 1.2], [0.9, 0.82, 1.6]].forEach(function (f) {
+        g.beginPath();
+        g.arc(wx + ww * f[0], wy + wh * f[1], f[2], 0, Math.PI * 2);
+        g.fill();
+      });
+    }
     g.strokeStyle = p.surface;
     g.lineWidth = 4;
     g.globalAlpha = 0.8;

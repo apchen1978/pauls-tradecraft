@@ -148,6 +148,102 @@ test("themes switch the stage and the page speaks both languages", async ({ page
   await expect(page.locator("#btnBox")).toContainText("Cardboard Box");
 });
 
+test("two new scenes: rain on the window and first snow, in both languages", async ({ page }) => {
+  await open(page);
+  const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).display !== "none" : null; }, sel);
+  const sky = () => page.evaluate(() => getComputedStyle(document.getElementById("stage")).getPropertyValue("--sky").trim());
+  // six moods, the two new pills carry their names
+  await expect(page.locator(".theme-pill")).toHaveCount(6);
+  await expect(page.locator('.theme-pill[data-theme-pick="rain"]')).toContainText("窗邊細雨");
+  await expect(page.locator('.theme-pill[data-theme-pick="snow"]')).toContainText("初雪夜");
+  // the weather is hidden in the sunny default
+  expect(await shown(".stage-rainfx")).toBe(false);
+  expect(await shown(".stage-snowfx")).toBe(false);
+  expect(await shown(".stage-clouds")).toBe(false);
+
+  // rain: rain streaks + clouds in, sun hidden, cool sky
+  await page.locator('.theme-pill[data-theme-pick="rain"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("rain");
+  expect(await shown(".stage-rainfx")).toBe(true);
+  expect(await shown(".stage-clouds")).toBe(true);
+  expect(await shown(".stage-snowfx")).toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-orb")).display)).toBe("none");
+  expect(await sky()).toBe("#9db8ca");
+  await expect(page.locator('.theme-pill[data-theme-pick="rain"]')).toHaveAttribute("aria-pressed", "true");
+  // the rain really falls unless the visitor prefers reduced motion
+  const rainMove = await page.evaluate(() => getComputedStyle(document.querySelector(".rain-fall")).animationName);
+  expect(rainMove).toBe("scene-fall");
+
+  // snow: flakes in, rain out, a pale moon, a snowy sky
+  await page.locator('.theme-pill[data-theme-pick="snow"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("snow");
+  expect(await shown(".stage-snowfx")).toBe(true);
+  expect(await shown(".stage-rainfx")).toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-orb")).display)).not.toBe("none");
+  expect(await sky()).toBe("#33456d");
+  const snowMove = await page.evaluate(() => getComputedStyle(document.querySelector(".snow-fall-a")).animationName);
+  expect(snowMove).toBe("scene-fall");
+
+  // remembered after a reload
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  expect((await info(page)).theme).toBe("snow");
+  await expect(page.locator('.theme-pill[data-theme-pick="snow"]')).toHaveAttribute("aria-pressed", "true");
+
+  // English labels, and on the dark snow scene the small accent text turns light (was dark-on-dark on lamp)
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator('.theme-pill[data-theme-pick="rain"]')).toContainText("Rainy Window");
+  await expect(page.locator('.theme-pill[data-theme-pick="snow"]')).toContainText("First Snow");
+  await expect(page.locator(".cap-meta")).toContainText(/six lighting moods/i);
+  const snowAccent = await page.evaluate(() => ({ daily: getComputedStyle(document.querySelector(".daily")).color, music: getComputedStyle(document.querySelector(".music-full")).color }));
+  expect(snowAccent.daily).toBe("rgb(240, 189, 131)");
+  expect(snowAccent.music).toBe("rgb(240, 189, 131)");
+  // the lamp theme gets the light accent text too
+  await page.locator('.theme-pill[data-theme-pick="lamp"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("lamp");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".daily")).color)).toBe("rgb(240, 181, 106)");
+
+  // the photo card draws the same weather: sample a cloud pixel in rain and a flake pixel in snow
+  const cardPixel = (px, py) => page.evaluate(async ([x, y]) => {
+    const img = new Image();
+    img.src = document.getElementById("photoPreview").src;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    return Array.from(g.getImageData(x, y, 1, 1).data);
+  }, [px, py]);
+  const takeCard = async () => { await page.locator("#btnPhoto").click(); await expect(page.locator("#photoModal")).toBeVisible({ timeout: 4000 }); await page.waitForTimeout(300); };
+  const closeCard = async () => { await page.keyboard.press("Escape"); await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 }); };
+  // sunlit: the window pixel where a snowflake would be is plain sky, and the cloud spot is the sunny sky too
+  await page.locator('.theme-pill[data-theme-pick="sunlit"]').click();
+  await takeCard();
+  expect((await cardPixel(1298, 174))[2]).toBeLessThan(200);
+  expect((await cardPixel(1449, 169))[2]).toBeLessThan(200);
+  await closeCard();
+  // rain: clouds in the window, no sun
+  await page.locator('.theme-pill[data-theme-pick="rain"]').click();
+  await takeCard();
+  const cloud = await cardPixel(1449, 169);
+  expect(cloud[0]).toBeGreaterThan(215); expect(cloud[1]).toBeGreaterThan(225); expect(cloud[2]).toBeGreaterThan(225);
+  await closeCard();
+  // snow: white flakes in the window
+  await page.locator('.theme-pill[data-theme-pick="snow"]').click();
+  await takeCard();
+  const flake = await cardPixel(1298, 174);
+  expect(flake[0]).toBeGreaterThan(230); expect(flake[1]).toBeGreaterThan(230); expect(flake[2]).toBeGreaterThan(230);
+  await closeCard();
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("zh-Hant");
+
+  // six pills still fit a phone without sideways scroll
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("the pet is a focusable button with an aria label and a focus ring", async ({ page }) => {
   await open(page);
   const facts = await page.evaluate(() => {

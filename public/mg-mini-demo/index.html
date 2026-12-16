@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf5eb" />
   <title>MG · 暖桌小貓互動空間</title>
-  <meta name="description" content="MG the cozy desk pet: a miniature sunlit desk with four lighting moods, fish treats, yarn, a feather wand, a cardboard box, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <meta name="description" content="MG the cozy desk pet: a miniature sunlit desk with six lighting moods, fish treats, yarn, a feather wand, a cardboard box, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
   <link rel="canonical" href="https://paulstradecraft.com/mg-mini-demo/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Paul's Tradecraft" />
   <meta property="og:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
-  <meta property="og:description" content="A warm miniature desk with MG the cat: four lighting moods, toys, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <meta property="og:description" content="A warm miniature desk with MG the cat: six lighting moods, toys, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
   <meta property="og:url" content="https://paulstradecraft.com/mg-mini-demo/" />
   <meta property="og:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
-  <meta name="twitter:description" content="A warm miniature desk with MG the cat: four lighting moods, toys, a star hunt and original desk music." />
+  <meta name="twitter:description" content="A warm miniature desk with MG the cat: six lighting moods, toys, a star hunt and original desk music." />
   <meta name="twitter:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
   <link rel="icon" href="data:," />
   <style>
@@ -31,6 +31,7 @@
       --line: rgba(65, 45, 28, 0.13);
       --accent: #c44b2b;
       --accent-dark: #9f381d;
+      --accent-text: #9f381d;
       --gold: #c98f32;
       --wall-top: #fffaf0;
       --wall-bot: #f5e5cc;
@@ -53,6 +54,7 @@
       --line: rgba(26, 48, 36, 0.13);
       --accent: #2c7a5b;
       --accent-dark: #1d5c43;
+      --accent-text: #1d5c43;
       --gold: #a68236;
       --wall-top: #f7fbf5;
       --wall-bot: #dfece0;
@@ -74,6 +76,7 @@
       --line: rgba(255, 232, 194, 0.14);
       --accent: #a94d24;
       --accent-dark: #9f4412;
+      --accent-text: #f0b56a;
       --gold: #efc46d;
       --wall-top: #1a2234;
       --wall-bot: #252f47;
@@ -95,6 +98,7 @@
       --line: rgba(88, 44, 38, 0.12);
       --accent: #c44636;
       --accent-dark: #9e3225;
+      --accent-text: #9e3225;
       --gold: #cf8a40;
       --wall-top: #fff8f5;
       --wall-bot: #fadcd4;
@@ -104,6 +108,51 @@
       --sun-glow: rgba(255, 198, 172, 0.45);
       --shadow-pet: rgba(110, 48, 38, 0.22);
       --pill-bg: rgba(255, 250, 248, 0.92);
+    }
+
+    /* New scenes (DSH 2026-12-17): an afternoon rain at the window, and the first snow at blue hour. */
+    html[data-theme="rain"] {
+      --bg-a: #edf2f5;
+      --bg-b: #cfdde6;
+      --surface: rgba(248, 251, 253, 0.88);
+      --surface-solid: #f7fafc;
+      --ink: #1b2a34;
+      --muted: #526777;
+      --line: rgba(26, 48, 64, 0.14);
+      --accent: #3e7291;
+      --accent-dark: #2b5670;
+      --accent-text: #24506b;
+      --gold: #b88c47;
+      --wall-top: #f2f7f9;
+      --wall-bot: #d7e4ea;
+      --desk-top: #cbbfa9;
+      --desk-bot: #aa9c83;
+      --desk-edge: #918268;
+      --sun-glow: rgba(196, 226, 243, 0.52);
+      --shadow-pet: rgba(26, 48, 66, 0.24);
+      --pill-bg: rgba(247, 251, 253, 0.92);
+    }
+
+    html[data-theme="snow"] {
+      --bg-a: #1b2337;
+      --bg-b: #101726;
+      --surface: rgba(28, 37, 60, 0.86);
+      --surface-solid: #1d2740;
+      --ink: #f1f3f9;
+      --muted: #aeb9d1;
+      --line: rgba(214, 228, 255, 0.15);
+      --accent: #b0603a;
+      --accent-dark: #994e2c;
+      --accent-text: #f0bd83;
+      --gold: #edc97c;
+      --wall-top: #273253;
+      --wall-bot: #364267;
+      --desk-top: #43353a;
+      --desk-bot: #2c2329;
+      --desk-edge: #5a4950;
+      --sun-glow: rgba(255, 205, 132, 0.26);
+      --shadow-pet: rgba(4, 7, 16, 0.58);
+      --pill-bg: rgba(29, 39, 64, 0.9);
     }
 
     * { box-sizing: border-box; }
@@ -281,6 +330,8 @@
     html[data-theme="matcha"] .stage { --sky: #d7e5bd; --hills: #6d9276; --far-hills: #a4bb91; }
     html[data-theme="lamp"] .stage { --sky: #22314f; --hills: #394363; --far-hills: #566082; }
     html[data-theme="peach"] .stage { --sky: #ffd4bc; --hills: #b78182; --far-hills: #e2a49d; }
+    html[data-theme="rain"] .stage { --sky: #9db8ca; --hills: #5f7b88; --far-hills: #8aa4b1; }
+    html[data-theme="snow"] .stage { --sky: #33456d; --hills: #c6d2e6; --far-hills: #6c7ea6; }
 
     .stage-grain,
     .stage-window,
@@ -319,6 +370,27 @@
     .stage-night-stars { display: none; fill: #ffe9a8; }
     html[data-theme="lamp"] .stage-orb { fill: #f3db9c; }
     html[data-theme="lamp"] .stage-night-stars { display: initial; }
+
+    /* Scene-only weather in the window (DSH 2026-12-17): clouds + rain for 窗邊細雨, snow for 初雪夜.
+       Hidden in the other moods; the global prefers-reduced-motion rule stops the falling. */
+    .stage-clouds, .stage-rainfx, .stage-snowfx { display: none; pointer-events: none; }
+    html[data-theme="rain"] .stage-clouds,
+    html[data-theme="rain"] .stage-rainfx { display: inline; }
+    html[data-theme="snow"] .stage-snowfx { display: inline; }
+    html[data-theme="rain"] .stage-orb { display: none; }
+    html[data-theme="snow"] .stage-orb { fill: #e6ecfb; }
+    .rain-fall { animation: scene-fall 0.95s linear infinite; }
+    .snow-fall-a { animation: scene-fall 7s linear infinite; }
+    .snow-fall-b { animation: snow-sway 12s linear infinite; }
+    @keyframes scene-fall {
+      from { transform: translateY(-140px); }
+      to { transform: translateY(0); }
+    }
+    @keyframes snow-sway {
+      0% { transform: translate(-4px, -140px); }
+      50% { transform: translate(4px, -70px); }
+      100% { transform: translate(-4px, 0); }
+    }
     .stage-beam {
       inset: 14% -8% 4% 21%;
       background: linear-gradient(145deg, transparent 35%, var(--sun-glow) 63%, transparent 74%);
@@ -787,7 +859,7 @@
 
     /* Delight round (DSH 2026-12-16): greeting line, mood word, laser dot, clickable window, achievement badges. */
     .greet { margin: 6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-    .mood-word { font-size: 11px; font-weight: 800; color: var(--accent-dark); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 999px; padding: 2px 7px; }
+    .mood-word { font-size: 11px; font-weight: 800; color: var(--accent-text); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 999px; padding: 2px 7px; }
     .stage-laser {
       position: absolute;
       width: 14px; height: 14px;
@@ -858,20 +930,20 @@
     button.badge.is-on:hover { opacity: 1; }
     button.badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .badge-hint { margin: 7px 0 0; font-size: 11.5px; font-weight: 600; color: var(--muted); min-height: 1.2em; }
-    .badge-hint:not(:empty) { color: var(--accent-dark); }
+    .badge-hint:not(:empty) { color: var(--accent-text); }
     .stage-decor, .stage-print { pointer-events: auto; cursor: pointer; }
     .stage-decor:hover, .stage-print:hover { filter: brightness(1.04); }
     .music-row { display: flex; gap: 6px; align-items: stretch; }
-    .music-full { display: inline-flex; align-items: center; min-height: 24px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+    .music-full { display: inline-flex; align-items: center; min-height: 24px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-text); text-decoration: none; }
     .music-full:hover, .music-full:focus-visible { text-decoration: underline; }
     .desk-extra .music-row .toy-btn { width: auto; flex: 1 1 auto; min-width: 0; }
     .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
-    .daily { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
+    .daily { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--accent-text); }
     .daily.is-done { color: var(--muted); }
     .friend-chip {
       margin-left: 2px;
       font-size: 10.5px; font-weight: 800;
-      color: var(--accent-dark);
+      color: var(--accent-text);
       background: color-mix(in srgb, var(--accent) 12%, transparent);
       border-radius: 999px;
       padding: 1px 7px;
@@ -1073,7 +1145,7 @@
     }
     .photo-title { margin: 4px 0 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); }
     .photo-card img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
-    .photo-badge { margin: 8px 0 0; min-height: 1.2em; font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+    .photo-badge { margin: 8px 0 0; min-height: 1.2em; font-size: 12px; font-weight: 800; color: var(--accent-text); }
     .photo-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .photo-actions .toy-btn { width: auto; text-decoration: none; justify-content: center; }
     body.photo-open { overflow: hidden; }
@@ -1251,15 +1323,17 @@
         <span id="uiTitle">MG</span>
         <span class="cover-sub" lang="en">Cozy Desk Pet</span>
       </h1>
-      <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。</p>
+      <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換六種書桌光影氛圍。</p>
       <p class="greet" id="greet"></p>
     </div>
     <div class="theme-switcher" role="group" aria-label="背景色彩氛圍">
       <span class="theme-label" data-i18n="lightLabel" aria-hidden="true">光影</span>
       <button type="button" class="theme-pill is-active" data-theme-pick="sunlit" aria-pressed="true"><span class="theme-dot" style="background:#f5d5a7"></span><span data-i18n="tSunlit">暖陽木桌</span></button>
       <button type="button" class="theme-pill" data-theme-pick="matcha" aria-pressed="false"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
-      <button type="button" class="theme-pill" data-theme-pick="lamp" aria-pressed="false"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="rain" aria-pressed="false"><span class="theme-dot" style="background:#8fb1c6"></span><span data-i18n="tRain">窗邊細雨</span></button>
       <button type="button" class="theme-pill" data-theme-pick="peach" aria-pressed="false"><span class="theme-dot" style="background:#f2b8aa"></span><span data-i18n="tPeach">蜜桃奶油</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="lamp" aria-pressed="false"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="snow" aria-pressed="false"><span class="theme-dot" style="background:#4a5b86"></span><span data-i18n="tSnow">初雪夜</span></button>
     </div>
   </header>
 
@@ -1274,6 +1348,14 @@
           <path d="M0 100Q40 56 91 92T180 74V140H0Z" fill="var(--far-hills)"/>
           <path d="M0 116Q35 84 77 111T180 98V140H0Z" fill="var(--hills)"/>
           <path d="M0 124Q64 99 115 124T180 117V140H0Z" fill="var(--wall-bot)" opacity=".73"/>
+          <g class="stage-clouds" aria-hidden="true">
+            <ellipse cx="52" cy="30" rx="42" ry="16" fill="#ecf2f5" opacity=".92"/>
+            <ellipse cx="94" cy="22" rx="36" ry="14" fill="#d6e2e9" opacity=".95"/>
+            <ellipse cx="136" cy="31" rx="28" ry="12" fill="#e6eef2" opacity=".82"/>
+            <ellipse cx="78" cy="38" rx="46" ry="11" fill="#c7d6df" opacity=".55"/>
+          </g>
+          <g class="stage-rainfx" aria-hidden="true"><g class="rain-fall"><path d="M72.0 -35.3L65.7 -6.8M72.0 104.7L65.7 133.2M72.0 244.7L65.7 273.2M74.1 -64.9L69.1 -42.3M74.1 75.1L69.1 97.7M74.1 215.1L69.1 237.7M102.1 -9.9L98.5 6.6M102.1 130.1L98.5 146.6M102.1 270.1L98.5 286.6M88.1 -70.3L83.0 -47.0M88.1 69.7L83.0 93.0M88.1 209.7L83.0 233.0" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round"/><path d="M26.8 -93.8L20.5 -65.0M26.8 46.2L20.5 75.0M26.8 186.2L20.5 215.0M155.9 -30.4L151.4 -9.9M155.9 109.6L151.4 130.1M155.9 249.6L151.4 270.1M124.3 -124.2L117.7 -94.3M124.3 15.8L117.7 45.7M124.3 155.8L117.7 185.7M14.7 -12.7L10.7 5.2M14.7 127.3L10.7 145.2M14.7 267.3L10.7 285.2M97.2 -45.2L90.9 -16.7M97.2 94.8L90.9 123.3M97.2 234.8L90.9 263.3M100.4 -21.6L95.1 2.4M100.4 118.4L95.1 142.4M100.4 258.4L95.1 282.4M120.2 -68.3L115.5 -46.8M120.2 71.7L115.5 93.2M120.2 211.7L115.5 233.2M105.1 -74.3L100.5 -53.2M105.1 65.7L100.5 86.8M105.1 205.7L100.5 226.8" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.35" stroke-linecap="round"/><path d="M18.8 -77.1L13.4 -52.5M18.8 62.9L13.4 87.5M18.8 202.9L13.4 227.5M15.9 -128.7L10.4 -103.8M15.9 11.3L10.4 36.2M15.9 151.3L10.4 176.2M79.8 -9.9L73.9 16.9M79.8 130.1L73.9 156.9M79.8 270.1L73.9 296.9M95.0 -10.0L89.9 13.3M95.0 130.0L89.9 153.3M95.0 270.0L89.9 293.3" stroke="#ffffff" stroke-opacity="0.68" stroke-width="1.6" stroke-linecap="round"/></g></g>
+          <g class="stage-snowfx" aria-hidden="true"><path class="snow-fall-a" fill="#ffffff" opacity=".93" d="M84.7 -46.8a1.6 1.6 0 1 0 3.1 0a1.6 1.6 0 1 0 -3.1 0M84.7 93.2a1.6 1.6 0 1 0 3.1 0a1.6 1.6 0 1 0 -3.1 0M84.7 233.2a1.6 1.6 0 1 0 3.1 0a1.6 1.6 0 1 0 -3.1 0M143.0 -32.0a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M143.0 108.0a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M143.0 248.0a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M79.7 -131.0a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0M79.7 9.0a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0M79.7 149.0a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0M102.4 -136.3a1.5 1.5 0 1 0 3.1 0a1.5 1.5 0 1 0 -3.1 0M102.4 3.7a1.5 1.5 0 1 0 3.1 0a1.5 1.5 0 1 0 -3.1 0M102.4 143.7a1.5 1.5 0 1 0 3.1 0a1.5 1.5 0 1 0 -3.1 0M102.1 -53.8a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M102.1 86.2a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M102.1 226.2a1.9 1.9 0 1 0 3.9 0a1.9 1.9 0 1 0 -3.9 0M139.2 -100.9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M139.2 39.1a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M139.2 179.1a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M93.2 -115.7a1.8 1.8 0 1 0 3.5 0a1.8 1.8 0 1 0 -3.5 0M93.2 24.3a1.8 1.8 0 1 0 3.5 0a1.8 1.8 0 1 0 -3.5 0M93.2 164.3a1.8 1.8 0 1 0 3.5 0a1.8 1.8 0 1 0 -3.5 0M122.6 -122.6a1.8 1.8 0 1 0 3.7 0a1.8 1.8 0 1 0 -3.7 0M122.6 17.4a1.8 1.8 0 1 0 3.7 0a1.8 1.8 0 1 0 -3.7 0M122.6 157.4a1.8 1.8 0 1 0 3.7 0a1.8 1.8 0 1 0 -3.7 0M136.4 -84.1a1.7 1.7 0 1 0 3.5 0a1.7 1.7 0 1 0 -3.5 0M136.4 55.9a1.7 1.7 0 1 0 3.5 0a1.7 1.7 0 1 0 -3.5 0M136.4 195.9a1.7 1.7 0 1 0 3.5 0a1.7 1.7 0 1 0 -3.5 0M55.1 -45.6a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0M55.1 94.4a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0M55.1 234.4a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0"/><path class="snow-fall-b" fill="#eaf0ff" opacity=".68" d="M82.8 -9.7a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M82.8 130.3a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M82.8 270.3a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M23.3 -98.6a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M23.3 41.4a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M23.3 181.4a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M54.8 -129.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M54.8 10.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M54.8 150.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M23.2 -8.5a1.1 1.1 0 1 0 2.1 0a1.1 1.1 0 1 0 -2.1 0M23.2 131.5a1.1 1.1 0 1 0 2.1 0a1.1 1.1 0 1 0 -2.1 0M23.2 271.5a1.1 1.1 0 1 0 2.1 0a1.1 1.1 0 1 0 -2.1 0M113.1 -64.4a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0M113.1 75.6a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0M113.1 215.6a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0M118.1 -31.5a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M118.1 108.5a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M118.1 248.5a0.9 0.9 0 1 0 1.7 0a0.9 0.9 0 1 0 -1.7 0M60.0 -39.3a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M60.0 100.7a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M60.0 240.7a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M77.0 -120.0a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M77.0 20.0a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M77.0 160.0a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0M69.8 -94.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M69.8 45.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M69.8 185.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M59.8 -67.6a0.8 0.8 0 1 0 1.7 0a0.8 0.8 0 1 0 -1.7 0M59.8 72.4a0.8 0.8 0 1 0 1.7 0a0.8 0.8 0 1 0 -1.7 0M59.8 212.4a0.8 0.8 0 1 0 1.7 0a0.8 0.8 0 1 0 -1.7 0M36.8 -30.2a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M36.8 109.8a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M36.8 249.8a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0M29.6 -56.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M29.6 83.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M29.6 223.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0M83.5 -109.0a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0M83.5 31.0a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0M83.5 171.0a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0M151.5 -58.1a1.1 1.1 0 1 0 2.3 0a1.1 1.1 0 1 0 -2.3 0M151.5 81.9a1.1 1.1 0 1 0 2.3 0a1.1 1.1 0 1 0 -2.3 0M151.5 221.9a1.1 1.1 0 1 0 2.3 0a1.1 1.1 0 1 0 -2.3 0"/></g>
         </svg>
       </div>
       <div class="stage-print" aria-hidden="true">
@@ -1464,6 +1546,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=mg-cute-4"></script>
+  <script src="app.js?v=mg-cute-5"></script>
 </body>
 </html>
