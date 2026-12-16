@@ -164,7 +164,7 @@ export const PIECES = [
   },
   {
     id: "roomverse-shanghai-after-rain", date: "2026-12-17", frame: "walnut-gold", width: 1600, height: 756,
-    image: "assets/roomverse-shanghai-after-rain.webp", imageSmall: "assets/roomverse-shanghai-after-rain-mobile.webp", thumbnail: "assets/roomverse-shanghai-after-rain-thumb.webp",
+    image: "assets/roomverse-shanghai-after-rain.webp?v=2", imageSmall: "assets/roomverse-shanghai-after-rain-mobile.webp?v=2", thumbnail: "assets/roomverse-shanghai-after-rain-thumb.webp?v=2",
     roomHref: "/prototype/roomverse-3d/cafe/",
     title: { zh: "石庫門雨歇", en: "After Rain in the Lilong" },
     alt: { zh: "雨後的上海，電車駛過石庫門。吧台後的機器人把咖啡遞給穿風衣的客人。", en: "A tram passes the shikumen houses after rain. A robot barista hands a cup to a guest in a trench coat." },
@@ -173,7 +173,7 @@ export const PIECES = [
   },
   {
     id: "roomverse-shanghai-window-nap", date: "2026-12-17", frame: "walnut-gold", width: 1064, height: 1478,
-    image: "assets/roomverse-shanghai-window-nap.webp", imageSmall: "assets/roomverse-shanghai-window-nap-mobile.webp", thumbnail: "assets/roomverse-shanghai-window-nap-thumb.webp",
+    image: "assets/roomverse-shanghai-window-nap.webp?v=2", imageSmall: "assets/roomverse-shanghai-window-nap-mobile.webp?v=2", thumbnail: "assets/roomverse-shanghai-window-nap-thumb.webp?v=2",
     roomHref: "/prototype/roomverse-3d/cafe/",
     title: { zh: "電車經過，貓還在睡", en: "The Cat Sleeps Through It" },
     alt: { zh: "橘貓蜷在窗邊，桌上有青花咖啡杯和筆記本。窗外的電車後方露出東方明珠。", en: "A ginger cat curls up beside a blue-and-white cup and a notebook. The Oriental Pearl Tower rises above the tram outside." },

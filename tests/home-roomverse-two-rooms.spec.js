@@ -31,7 +31,7 @@ for (const lang of ["zh", "en"]) {
       await expect.poll(() => card.locator("img").evaluateAll((list) => list.every((im) => im.complete && im.naturalWidth > 100)), { timeout: 60000 }).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       expect(await card.locator("a:has(img) img").evaluateAll(images => images.map(im => im.getAttribute("src").split("/").pop()))).toEqual([
-        "roomverse-taipei-101-mobile.webp", "poster-night-mobile.webp", "poster-bay-mobile.webp", "poster-shanghai-mobile.webp",
+        "roomverse-taipei-101-mobile.webp", "poster-night-mobile.webp", "poster-bay-mobile.webp", "poster-shanghai-mobile.webp?v=2",
       ]);
       // Layout: one sideways row on phones under 640px (Paul 2026-12-04, the next room peeks in), one column up to 767px, two across from 768px, four across from 1024px.
       const tops = await card.locator("h4").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
