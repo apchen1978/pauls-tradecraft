@@ -483,8 +483,8 @@ export const PIECES = [
     id: "sleeve-adagio", track: "adagio", date: "2026-12-17", frame: "walnut-gold", width: 1254, height: 1254,
     image: "assets/sleeve-adagio.webp", imageSmall: "assets/sleeve-adagio-mobile.webp", thumbnail: "assets/sleeve-adagio-thumb.webp",
     title: { zh: "慢板", en: "Adagio" },
-    alt: { zh: "暮色中的唱盤、熱咖啡與檯燈，窗外夕陽貼著屋頂。", en: "A turntable, coffee and a lamp beside a window at sunset." },
-    caption: { zh: "唱片轉了一圈，夕陽又低了一點。", en: "With each turn of the record, the sun sinks a little lower." },
+    alt: { zh: "黃銅桌燈旁，白瓷杯冒著熱氣，晨光越過山稜落在黑膠唱片上。", en: "Steam rises from a white cup beside a brass lamp as the morning sun clears the hills and catches the vinyl." },
+    caption: { zh: "唱片轉了一圈，咖啡還冒著熱氣。", en: "The record turns. The coffee is still steaming." },
     made: { zh: "油畫般的暖光落在杯沿，也在黑膠的細紋裡繞出半圈金色。", en: "Warm strokes of gold catch the lip of the cup and follow the grooves of the record." },
   },
   {
