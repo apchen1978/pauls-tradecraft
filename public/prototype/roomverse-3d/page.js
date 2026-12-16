@@ -3,7 +3,7 @@ import { initTravelDoor } from "./travel-door.js?v=7";
 const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看其他房間" }, en: { button: "Travel to another room", bubble: "Explore other rooms" } };
 const COPY = {
   zh: {
-    title: "換一道光，房間就換了心情",
+    title: "換一道光，\n房間就換了心情",
     lead: "試試清晨的光，或午後的雨。換一面牆、一張地毯，再選窗簾和掛畫。拖一下轉動房間，或點「看電視牆」。",
     enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D，先看看上面的房間圖。",
     note: "插畫示意｜人機協作空間習作。家具、畫作與織品先以插畫定調，再轉譯為 3D 幾何與即時光影互動；非實際販售商品，真實色澤與質感以現場樣品與光線為準。",
