@@ -1,0 +1,99 @@
+/* The invitation ends when loading begins. Keep the interactive stage's sizing. */
+.welcome {
+  --margin: clamp(20px, 4.5vw, 84px);
+  --ink: #242f2a;
+  --muted: #525a52;
+  --moss: #29483e;
+  --bg: #f8f5ed;
+  background: var(--bg);
+  padding-inline: var(--margin);
+}
+.welcome header {
+  padding: 15px 0;
+  border-bottom: 1px solid #d7cebc;
+  gap: 20px;
+}
+.welcome .left { flex: 1; justify-content: space-between; flex-direction: row-reverse; }
+.welcome .home { border: 0; padding: 0; font-weight: 500; }
+.welcome #lang { border-color: #bfb6a3; min-width: 44px; }
+.welcome .mark { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; letter-spacing: .19em; align-items: center; }
+.emblem, .place { display: none; }
+.welcome .emblem { display: block; grid-row: span 2; color: #92632d; }
+.welcome .intro {
+  max-width: none;
+  padding: clamp(20px, 3vh, 48px) 0 20px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0 6vw;
+  align-items: center;
+}
+.welcome .place {
+  display: flex; align-items: center; gap: 12px;
+  font: 600 11px/1.5 system-ui, sans-serif; letter-spacing: .2em;
+  color: #825322; margin-bottom: 14px;
+}
+.place::before { content: ""; width: 35px; height: 1px; background: #ac824f; }
+.welcome h1 {
+  font: 400 clamp(38px,4.3vw,78px)/1.04 Georgia, "Times New Roman", "PMingLiU", serif;
+  letter-spacing: -.035em; margin: 0; text-wrap: balance;
+}
+.welcome #lead { font-size: clamp(16px,1.2vw,19px); line-height: 1.6; max-width: 49ch; }
+.welcome #roomPainting {
+  padding: 0; margin: 4px 0 0; background: none; border: none; border-radius: 0;
+  box-shadow: none; font-size: 14px; color: #714a25; font-weight: 600;
+}
+.welcome #roomPainting:hover { text-decoration: underline; text-underline-offset: 5px; }
+.welcome .room { margin: 0; border-radius: 5px; height: 43.4vw; }
+.poster { align-items: end; padding-bottom: clamp(12px,1.35vw,26px); }
+.poster::before { content: ""; position: absolute; inset: 65% 0 0; background: linear-gradient(transparent, #271b0b80); pointer-events: none; }
+.poster #enter { position: relative; display: inline-flex; align-items: center; gap: 20px; border-radius: 4px; padding: 16px 24px; font-size: 16px; font-weight: 600; background: #faf5e9; color: #223b32; box-shadow: 0 5px 24px #20160444; }
+.poster #enter::after { content: ""; width: 9px; height: 9px; border: solid #865b2b; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.poster #enter:hover { background: white; }
+.poster #enter:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.credits { margin: 32px var(--margin,clamp(16px,3vw,40px)) 0; padding: 24px 0 34px; border-top: 1px solid #d7cebc; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 6vw; }
+.welcome .credits { margin-inline: 0; }
+.credits .note { margin: 0; padding: 0; font-size: 14px; }
+html[lang="en"] .piano-zh, html[lang="zh-Hant"] .piano-en { display: none; }
+@media (max-width: 768px) {
+  .welcome header { gap: 12px; padding: 8px 0; }
+  .welcome .mark { column-gap: 7px; letter-spacing: .1em; }
+  .welcome .room-no { font-size: 10px; letter-spacing: 0; }
+  .welcome .intro { display: block; padding: 23px 0 12px; }
+  .welcome .place { margin-bottom: 10px; font-size: 10px; }
+  .welcome h1 { font-size: clamp(32px,9vw,46px); line-height: 1.1; margin-bottom: 12px; }
+  .welcome #lead { font-size: 15px; line-height: 1.5; }
+  .welcome .room { height: auto; max-width: clamp(320px, (100svh - 355px) * .85, 540px); margin-inline: auto; }
+  html body.welcome :is(#stage,#poster) { height: clamp(260px, 100svh - 355px, min(118vw, 710px)); }
+  .poster { padding-bottom: 16px; background-position: center top; }
+  .poster #enter { padding: 14px 18px; font-size: 15px; }
+  .credits { grid-template-columns: 1fr; }
+}
+@media (max-width: 365px) {
+  .welcome .emblem { display: none; }
+  .welcome .mark { display: block; }
+}
+
+/* Center the plaque in the wall space above the Taipei print in each crop. */
+.welcome .poster { container-type: inline-size; background-position: center top; }
+.house-sign {
+  position: absolute;
+  left: 71.9%;
+  top: 7.8%;
+  transform: translate(-50%, -50%);
+  width: 11%;
+  height: auto;
+  filter: saturate(.76) brightness(.96) contrast(1.03)
+    drop-shadow(0 2px 2px #48281055);
+}
+@media (max-width: 768px) {
+  .house-sign { width: 34%; left: 80%; top: 19.7cqw; }
+}
+@media (min-width: 769px) and (min-aspect-ratio: 81/50) {
+  .welcome .poster { justify-items: end; align-items: start; padding: min(33vw, max(16vw, 100svh - 360px)) 3% 0 0; }
+  .welcome .poster #enter { font-size: 15px; padding: 14px 18px; }
+}
+@media (max-width: 768px) and (max-height: 760px) {
+  .welcome .intro { padding-block: 12px 4px; }
+  .welcome .place { margin-bottom: 4px; }
+  html body.welcome :is(#stage,#poster) { height: max(310px, 100svh - 315px); }
+}

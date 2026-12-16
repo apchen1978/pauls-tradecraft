@@ -77,7 +77,7 @@
   .director-stop { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 9px 14px; border: 1px solid #7e683d; border-radius: 999px; background: #fff9ec; color: #42351c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px #0003; }
   .director-stop[hidden] { display: none; }
   .director-stop:focus-visible { outline: 3px solid #977b42; outline-offset: 3px; }
-  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat url("poster-desktop.webp"); }
+  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: center / cover no-repeat url("poster-desktop.webp?v=101"); }
   .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 24px; border: 1px solid #fff5; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0004; transition: transform .18s ease, background-color .18s ease; }
   .poster button:hover { background: #264a4b; transform: translateY(-2px); }
   .panel { position: absolute; right: 14px; top: 14px; z-index: 5; width: 290px; max-height: calc(100% - 28px); overflow: auto; background: color-mix(in srgb, var(--paper) 93%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 28px #0002; }
@@ -147,7 +147,7 @@
     .opts[aria-label="感覺"] button, .opts[aria-label="Feeling"] button { min-width: 0; }
     .opts .mood-shuffle { width: 100%; margin-top: 0; }
     #stage { position: relative; height: 58vh; }
-    .poster { position: absolute; inset: 0; bottom: auto; height: 58vh; background-image: url("poster-mobile.webp"); }
+    .poster { position: absolute; inset: 0; bottom: auto; height: 58vh; background-image: url("poster-mobile.webp?v=101"); }
     /* The action bar sits above the room. Shorten only the English stage so both view controls still fit the first screen. */
     html[lang="en"] #stage, html[lang="en"] .poster { height: clamp(240px, calc(100svh - 400px - var(--actions-bar)), calc(53vh - var(--actions-bar))); }
     .panel { position: static; width: auto; max-height: none; padding-inline: 8px; border-radius: 0 0 18px 18px; border-width: 1px 0 0; box-shadow: none; }
@@ -195,21 +195,23 @@
   .robot-bubble [data-cover] { display: block; width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 6px; object-fit: cover; box-shadow: 0 2px 8px #0003; }
   .robot-bubble [data-cover][hidden] { display: none; }
 </style>
+<link rel="stylesheet" href="welcome.css?v=1">
 
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/roomverse-3d/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/">
   <script src="/seo-lang.js?v=1" defer></script>
 </head>
-<body>
+<body class="welcome">
 <header>
-  <div class="left"><a class="home" id="home" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><span class="mark">ROOMVERSE 3D<span class="room-no" id="roomNo">Room 01 · Living Room</span></span></div>
+  <div class="left"><a class="home" id="home" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><span class="mark"><svg class="emblem" width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 34V14a12 12 0 0 1 24 0v20Z M14 2v32 M2 21h24 M2 28l8-4 9 5 7-3"/><circle cx="20" cy="14" r="2.4" fill="currentColor" stroke="none"/></svg>ROOMVERSE 3D<span class="room-no" id="roomNo">Room 01 · Living Room</span></span></div>
   <button id="lang" type="button">EN</button>
 </header>
 <section class="intro">
-  <h1 id="title"></h1>
+  <div><span class="place">TAIPEI · 臺北</span><h1 id="title"></h1></div>
+  <div>
   <p id="lead"></p>
-  <p><a id="roomPainting" href="/gallery/?lang=zh#alishan-tea-table">看〈阿里山・雲海茶席〉 →</a></p>
+  <p><a id="roomPainting" href="/gallery/?lang=zh#room01-taipei-xiangshan">看〈象山・台北夜色〉 →</a></p></div>
 </section>
 <aside class="origin-hint" id="originHint" role="note" hidden>
   <p id="originStory"></p>
@@ -219,7 +221,7 @@
 <section class="room" aria-labelledby="title">
   <div class="room-toolbar" id="roomToolbar" role="group" hidden></div>
   <div id="stage"><div class="robot-bubble" id="robotBubble" hidden><img data-cover width="64" height="64" alt="" hidden><span data-bubble-copy aria-live="polite"></span><button class="travel-door-trigger" data-travel-door-trigger data-travel-door-action type="button" hidden></button></div><button class="immersive-enter" id="immersiveEnter" type="button" hidden></button></div>
-  <div class="poster" id="poster"><button id="enter" type="button"></button></div>
+  <div class="poster" id="poster"><img class="house-sign" src="art/wall-plaque-text-v1.webp" alt="Christ is the Head of this House" width="400" height="160"><button id="enter" type="button"></button></div>
   <p class="status" id="status" hidden></p>
   <button class="panel-toggle" id="panelToggle" type="button" aria-controls="panel" aria-expanded="false" hidden></button>
   <div class="panel" id="panel" hidden></div>
@@ -228,10 +230,12 @@
   <div class="immersive-controls" id="immersiveControls"></div>
 </section>
 <p class="portal" id="portalRow" hidden><button id="portalBtn" data-travel-door-trigger type="button"></button><button id="travelDoorBtn" data-travel-door-trigger type="button"></button><span id="portalHint"></span></p>
-<p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
+<footer class="credits">
+<p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span><br><a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
 <p class="note" id="note"></p>
 <p class="note" id="worksExit"><span id="worksExitPrefix">這是 Paul Chen 作品集的一部分 · </span><a id="worksExitLink" href="/?lang=zh#works">看他的國際業務判斷作品</a></p>
-<p class="note" lang="en">鋼琴音色 Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+<p class="note"><span class="piano-zh">鋼琴音色</span><span class="piano-en">Piano sound</span> <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+</footer>
 <script type="module" src="page.js?v=auto"></script>
 </body>
 </html>
