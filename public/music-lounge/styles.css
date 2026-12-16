@@ -44,7 +44,7 @@ a, summary { display: inline-flex; align-items: center; min-height: 44px; }
   #recent-list .track-actions > * { padding-inline: 11px; }
 }
 .track-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-block: 18px; }
-a.track-cover { display: block; position: relative; align-self: start; }
+a.track-cover { display: block; position: relative; align-self: start; width: 100%; }
 a.track-cover::after {
   content: "⤢"; position: absolute; right: 10px; bottom: 10px;
   display: grid; place-items: center; width: 34px; height: 34px;
