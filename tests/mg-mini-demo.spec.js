@@ -639,3 +639,49 @@ test("the wardrobe dresses MG, follows the sitting poses, hides while napping, a
   await page.locator('#wardrobe [data-wear="none"]').click();
   await expect.poll(wearOff).toBe(true);
 });
+
+test("the fish-catching game runs for 15 seconds, scores catches, keeps the best and cleans up", async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  await page.locator("#btnGame").click();
+  await expect(page.locator("#stage")).toHaveClass(/game-on/);
+  await expect(page.locator(".game-hud")).toContainText("15");
+  const sr = await page.locator("#stage").boundingBox();
+  // steer under the lowest fish for the whole round
+  for (let i = 0; i < 170; i++) {
+    const target = await page.evaluate(() => {
+      const fish = [...document.querySelectorAll(".game-fish:not(.caught):not(.missed)")].map((f) => ({ x: parseFloat(f.style.left), y: parseFloat(f.style.top) }));
+      fish.sort((a, b) => b.y - a.y);
+      return fish[0] || null;
+    });
+    if (target) await page.mouse.move(sr.x + target.x, sr.y + sr.height * 0.7);
+    await page.clock.runFor(100);
+    if (!(await page.evaluate(() => document.getElementById("stage").classList.contains("game-on")))) break;
+  }
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  await expect(page.locator(".game-fish, .game-hud")).toHaveCount(0);
+  await expect(page.locator("#stateLabel")).toContainText("新紀錄");
+  await expect(page.locator("#gameBest")).toContainText("最高紀錄");
+  const best = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).gameBest, PREFS_KEY);
+  expect(best).toBeGreaterThan(0);
+  await expect(page.locator("#gameAction")).toHaveText("再玩一次");
+  // Escape stops a round early without touching the best score
+  await page.locator("#btnGame").click();
+  await expect(page.locator("#stage")).toHaveClass(/game-on/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).gameBest, PREFS_KEY)).toBe(best);
+});
+
+test("one small surprise a day: a letter or a bird, tappable, and not again the same day", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-17T14:00:00") });
+  await open(page);
+  // the bird turns up somewhere in the first minute and flies across for a few seconds
+  for (let s = 0; s < 70 && !(await page.locator(".stage-bird").count()); s++) await page.clock.runFor(1000);
+  await expect(page.locator(".stage-bird")).toHaveCount(1);
+  await page.locator(".stage-bird").click({ force: true });
+  await expect(page.locator("#stateLabel")).toContainText("小鳥");
+  await page.reload({ waitUntil: "load" });
+  await page.clock.runFor(70000);
+  await expect(page.locator(".stage-bird, .stage-letter")).toHaveCount(0);
+});

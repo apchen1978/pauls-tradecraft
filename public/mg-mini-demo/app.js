@@ -40,6 +40,13 @@
       capMeta: "即時互動 · 四種光影 · 資料只存在你的瀏覽器",
       wardrobeTitle: "衣櫥 · 幫 MG 打扮", wardrobeNote: "坐著的時候會戴上，合照也拍得到",
       wearNone: "不戴", wearBow: "蝴蝶結", wearCrown: "小皇冠", wearFlower: "小花", wearParty: "派對帽",
+      gameStart: "接小魚乾 · 15 秒", gameStop: "先停一下", gameAgain: "再玩一次",
+      gameIntro: "左右移動 MG（滑鼠、手指或 ← →）接住掉下來的小魚乾，金色的算 3 條。",
+      gameBestLine: function (n) { return "最高紀錄：" + n + " 條。左右移動 MG 接小魚乾，金色的算 3 條。"; },
+      gameGo: "開始！左右移動接小魚乾 🐟",
+      gameHud: function (score, sec) { return "🐟 " + score + " · " + sec + " 秒"; },
+      gameEnd: function (score, best, fresh) { return "接到 " + score + " 條！" + (fresh ? "新紀錄 🎉" : "最高 " + best + " 條"); },
+      birdSay: "窗外有小鳥！MG 看得好專心 🐦", letterSay: ["今天也謝謝你來看我 💌", "信上寫著：記得喝水喔", "有人說你今天很棒 ✨", "信上畫了一條小魚 🐟"],
       sayWear: { bow: "蝴蝶結好看嗎？轉一圈給你看 🎀", crown: "本喵今天是國王 👑", flower: "耳朵上開了一朵小花 🌼", party: "今天是派對日！🎉", none: "還是素顏最輕鬆～" },
       sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。",
       tSunlit: "暖陽木桌", tMatcha: "森林書桌", tLamp: "深夜檯燈", tPeach: "蜜桃奶油",
@@ -183,6 +190,13 @@
       capMeta: "Live in the browser · four lighting moods · nothing leaves your device",
       wardrobeTitle: "Wardrobe · dress MG up", wardrobeNote: "Worn while sitting, and it shows in the photo",
       wearNone: "Nothing", wearBow: "Bow", wearCrown: "Crown", wearFlower: "Flower", wearParty: "Party hat",
+      gameStart: "Catch the fish · 15 s", gameStop: "Stop for now", gameAgain: "Play again",
+      gameIntro: "Move MG left and right (mouse, finger or ← →) to catch the falling fish. Golden ones count 3.",
+      gameBestLine: function (n) { return "Best: " + n + " fish. Move MG left and right; golden ones count 3."; },
+      gameGo: "Go! Catch the falling fish 🐟",
+      gameHud: function (score, sec) { return "🐟 " + score + " · " + sec + " s"; },
+      gameEnd: function (score, best, fresh) { return score + " fish caught! " + (fresh ? "New best 🎉" : "Best " + best); },
+      birdSay: "A bird at the window! MG is watching 🐦", letterSay: ["Thanks for visiting me today 💌", "The note says: drink some water", "Someone says you did great today ✨", "The note has a little fish drawn on it 🐟"],
       sayWear: { bow: "Do you like my bow? 🎀", crown: "Today I am the king 👑", flower: "A little flower by my ear 🌼", party: "It's party day! 🎉", none: "Bare fur is comfiest~" },
       sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch cozy lighting moods.",
       tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tLamp: "Night Lamp", tPeach: "Peach Cream",
@@ -352,7 +366,7 @@
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
         autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak,
-        badgeDates: badgeDates, diaryFavs: diaryFavs, wear: wear
+        badgeDates: badgeDates, diaryFavs: diaryFavs, wear: wear, gameBest: gameBest, surpriseDay: prefs.surpriseDay
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -1726,6 +1740,7 @@
 
   // --- Stage Click -> Call MG Over ---
   stage.addEventListener("pointerdown", function (e) {
+    if (gameOn) { gameAim(e); return; }
     if (e.target.closest("#pet") || e.target.closest(".stage-hud") || e.target.closest("#deskStar") || e.target.closest("#diaryNote")) return;
     // Cute egg: tapping the window swaps day and night.
     if (e.target.closest(".stage-window")) {
@@ -1792,6 +1807,7 @@
   pet.addEventListener("pointerdown", function (e) {
     e.preventDefault();
     e.stopPropagation();
+    if (gameOn) { gameAim(e); return; }
     if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
     dragging = true;
     movedDuringDrag = false;
@@ -1874,9 +1890,9 @@
     if (document.hidden) return;
     napTimer = setTimeout(function () {
       if (document.hidden || current === "sleep") return;
-      if (dragging || activeToyEl || moveRaf || starActive) { scheduleNap(5000); return; }
+      if (dragging || activeToyEl || moveRaf || starActive || gameOn) { scheduleNap(5000); return; }
       play("sleep", I18N[lang].saySleep, { stickyLabel: true });
-    }, delay || 60000);
+    }, delay || (isLateNight() ? 30000 : 60000));
   }
 
   document.addEventListener("pointerdown", function () { scheduleNap(); }, true);
@@ -1887,7 +1903,7 @@
     if (autoTimer) clearTimeout(autoTimer);
     if (!autoWander || document.hidden) return;
     autoTimer = setTimeout(function () {
-      if (autoWander && !document.hidden && !dragging && !activeToyEl && !moveRaf && !starActive && current === "idle") {
+      if (autoWander && !document.hidden && !dragging && !activeToyEl && !moveRaf && !starActive && !gameOn && current === "idle") {
         var r = Math.random();
         var sr = stage.getBoundingClientRect();
         if (reducedMotion.matches) {
@@ -2076,6 +2092,7 @@
     document.getElementById("posesTitle").textContent = fill(t.posesTitle);
     document.getElementById("footerTag").textContent = fill(t.footerTag);
     document.getElementById("footerNote").textContent = t.footerNote;
+    if (document.getElementById("btnGame") && typeof updateGameUi === "function") updateGameUi();
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       var k = el.dataset.i18n;
       if (t[k]) el.textContent = t[k];
@@ -2197,6 +2214,204 @@
     else if (map[key]) play(map[key], null, {});
   });
 
+  // --- Mini game: catch the falling fish for 15 seconds ------------------------------------------------------
+  var gameOn = false, gameRaf = 0, gameFish = [], gameScore = 0, gameEndAt = 0, gameNextAt = 0, gameLast = 0;
+  var gameX = 0, gameY = 0, gameAimX = 0, gameHudEl = null;
+  var gameBest = Number.isSafeInteger(prefs.gameBest) && prefs.gameBest > 0 ? prefs.gameBest : 0;
+  var GAME_MS = 15000;
+  function isLateNight() { var h = new Date().getHours(); return h >= 22 || h < 5; }
+  function gameAim(e) {
+    var sr = stage.getBoundingClientRect();
+    gameAimX = e.clientX - sr.left;
+  }
+  function updateGameUi() {
+    var t = I18N[lang];
+    document.getElementById("gameAction").textContent = gameOn ? t.gameStop : (gameBest ? t.gameAgain : t.gameStart);
+    document.getElementById("gameBest").textContent = gameBest ? t.gameBestLine(gameBest) : t.gameIntro;
+    document.getElementById("btnGame").setAttribute("aria-pressed", String(gameOn));
+  }
+  function startGame() {
+    if (gameOn) { endGame(true); return; }
+    clearActiveToy();
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    var sr = stage.getBoundingClientRect();
+    var c = petCenter();
+    var h = pet.offsetHeight || 138;
+    gameOn = true;
+    gameScore = 0;
+    gameFish = [];
+    gameX = c.x;
+    gameAimX = c.x;
+    gameY = Math.max(sr.height * 0.6, Math.min(sr.height - h / 2 - 14, sr.height * 0.74));
+    stage.classList.add("game-on");
+    gameHudEl = document.createElement("div");
+    gameHudEl.className = "game-hud";
+    gameHudEl.setAttribute("role", "status");
+    stage.appendChild(gameHudEl);
+    var now = performance.now();
+    gameEndAt = now + GAME_MS;
+    gameNextAt = now + 450;
+    gameLast = now;
+    play("idle", null, {});
+    setLabel(I18N[lang].gameGo, 1800);
+    playTone("chime");
+    updateGameUi();
+    gameRaf = requestAnimationFrame(gameTick);
+  }
+  function dropFish(sr, progress) {
+    var golden = Math.random() < 0.12;
+    var el = document.createElement("div");
+    el.className = "game-fish" + (golden ? " golden" : "");
+    el.innerHTML = '<svg width="38" height="26" viewBox="0 0 44 30"><path d="M9 15C14 5 27 5 33 13L41 7 39 15 41 23 33 17C27 25 14 25 9 15Z" fill="' + (golden ? "#FFD24A" : "#F2B863") + '" stroke="#5A391E" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="13" r="2" fill="#5A391E"/></svg>';
+    var x = 30 + Math.random() * Math.max(40, sr.width - 60);
+    el.style.left = x + "px";
+    el.style.top = "-30px";
+    stage.appendChild(el);
+    var fallMs = 2000 - progress * 750;
+    gameFish.push({ el: el, x: x, y: -30, v: (gameY + 40) / fallMs, golden: golden, done: false });
+  }
+  function gameTick(now) {
+    if (!gameOn) return;
+    var dt = Math.min(48, now - gameLast);
+    gameLast = now;
+    var sr = stage.getBoundingClientRect();
+    var w = pet.offsetWidth || 128;
+    var h = pet.offsetHeight || 138;
+    var progress = Math.min(1, 1 - (gameEndAt - now) / GAME_MS);
+    // MG trots toward where you point
+    var dx = gameAimX - gameX;
+    if (Math.abs(dx) > 3) {
+      gameX += Math.max(-0.75 * dt, Math.min(0.75 * dt, dx * 0.22));
+      var dir = dx < 0 ? "run-left" : "run-right";
+      if (current !== dir) play(dir, null, {});
+    } else if (current === "run-left" || current === "run-right") {
+      play("idle", null, {});
+    }
+    gameX = Math.max(w / 2 + 8, Math.min(sr.width - w / 2 - 8, gameX));
+    pet.style.left = (gameX - w / 2) + "px";
+    pet.style.top = (gameY - h / 2) + "px";
+    pet.style.transform = "none";
+    if (now >= gameNextAt) {
+      dropFish(sr, progress);
+      gameNextAt = now + 560 + Math.random() * 360 - progress * 230;
+    }
+    var catchY = gameY - h * 0.38;
+    gameFish.forEach(function (f) {
+      if (f.done) return;
+      f.y += f.v * dt;
+      f.el.style.top = f.y + "px";
+      if (f.y >= catchY && f.y <= catchY + 26 && Math.abs(f.x - gameX) < w * 0.44) {
+        f.done = true;
+        gameScore += f.golden ? 3 : 1;
+        f.el.classList.add("caught");
+        spawnParticle(f.x, catchY - 10, f.golden ? "+3" : "+1", "var(--gold)");
+        playTone(f.golden ? "chime" : "treat");
+        setTimeout(function () { f.el.remove(); }, 260);
+      } else if (f.y > gameY + h * 0.42) {
+        f.done = true;
+        f.el.classList.add("missed");
+        setTimeout(function () { f.el.remove(); }, 420);
+      }
+    });
+    gameFish = gameFish.filter(function (f) { return !f.done; });
+    gameHudEl.textContent = I18N[lang].gameHud(gameScore, Math.max(0, Math.ceil((gameEndAt - now) / 1000)));
+    if (now >= gameEndAt) { endGame(false); return; }
+    gameRaf = requestAnimationFrame(gameTick);
+  }
+  function endGame(cancelled) {
+    if (!gameOn) return;
+    gameOn = false;
+    if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = 0; }
+    gameFish.forEach(function (f) { f.el.remove(); });
+    gameFish = [];
+    stage.querySelectorAll(".game-fish").forEach(function (el) { el.remove(); });
+    if (gameHudEl) { gameHudEl.remove(); gameHudEl = null; }
+    stage.classList.remove("game-on");
+    scheduleNap();
+    if (cancelled) { returnToIdle(); updateGameUi(); return; }
+    var fresh = gameScore > gameBest;
+    if (fresh) gameBest = gameScore;
+    play(gameScore >= 8 ? "heart" : "happy", null, {});
+    if (gameScore > 0) celebrateBurst();
+    bumpMood(Math.min(18, 4 + gameScore), I18N[lang].gameEnd(gameScore, gameBest, fresh));
+    setLabel(I18N[lang].gameEnd(gameScore, gameBest, fresh), 3200);
+    savePrefs();
+    updateGameUi();
+    setTimeout(function () { if (!gameOn && !dragging && (current === "heart" || current === "happy")) returnToIdle(); }, 2600);
+  }
+  document.getElementById("btnGame").addEventListener("click", startGame);
+  stage.addEventListener("pointermove", function (e) {
+    if (gameOn) gameAim(e);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!gameOn) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      gameAimX = gameX + (e.key === "ArrowLeft" ? -90 : 90);
+    } else if (e.key === "Escape") {
+      endGame(true);
+    }
+  }, true);
+
+  // --- One small surprise a day: a bird at the window, or a little letter on the desk ----------------------
+  function showSurprise(kind) {
+    if (document.querySelector(".stage-bird, .stage-letter")) return;
+    var t = I18N[lang];
+    // The day counts as seen once the surprise is tapped; a bird that flies by unnoticed comes back later.
+    function seen() { prefs.surpriseDay = todayKey; savePrefs(); }
+    var el = document.createElement("button");
+    el.type = "button";
+    if (kind === "bird") {
+      var win = document.querySelector(".stage-window").getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      el.className = "stage-bird";
+      el.setAttribute("aria-label", lang === "zh" ? "窗外的小鳥" : "A bird at the window");
+      el.style.left = (win.left - sr.left + win.width * 0.1) + "px";
+      el.style.top = (win.top - sr.top + win.height * 0.28) + "px";
+      el.style.setProperty("--fly", Math.round(win.width * 0.75) + "px");
+      el.innerHTML = '<svg width="40" height="29" viewBox="0 0 30 22"><path class="bird-wing" d="M10 11Q14 1 19 9" fill="#5b6b7a"/><ellipse cx="14" cy="13" rx="9" ry="6" fill="#6f8292"/><circle cx="21" cy="10" r="4.2" fill="#6f8292"/><circle cx="22.4" cy="9.2" r="1" fill="#fff"/><path d="M25 10l4 1-4 1.2z" fill="#f2a33a"/><path d="M6 12 1 10l3 4z" fill="#5b6b7a"/></svg>';
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        seen();
+        play("think", t.birdSay, {});
+        playTone("chime");
+        bumpMood(5, null);
+        setTimeout(function () { if (current === "think" && !dragging) returnToIdle(); }, 2400);
+        el.classList.add("gone");
+        setTimeout(function () { el.remove(); }, 500);
+      });
+      setTimeout(function () {
+        if (!el.isConnected) return;
+        el.remove();
+        if (prefs.surpriseDay !== todayKey) setTimeout(function () { showSurprise(kind); }, 90000 + Math.random() * 60000);
+      }, 9000);
+    } else {
+      el.className = "stage-letter";
+      el.setAttribute("aria-label", lang === "zh" ? "一封小信" : "A little letter");
+      el.innerHTML = '<svg width="40" height="30" viewBox="0 0 40 30"><rect x="1.5" y="3" width="37" height="25" rx="3" fill="#fffaf0" stroke="#c98f32" stroke-width="1.6"/><path d="M2 4l18 13L38 4" fill="none" stroke="#c98f32" stroke-width="1.6"/><path d="M20 21.5c-3-2.2-5-3.6-5-5.4 0-1.3 1-2.2 2.2-2.2.9 0 1.6.5 2.8 1.6 1.2-1.1 1.9-1.6 2.8-1.6 1.2 0 2.2.9 2.2 2.2 0 1.8-2 3.2-5 5.4z" fill="#e0563a"/></svg>';
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        seen();
+        play("heart", pick(t.letterSay), {});
+        playTone("chime");
+        bumpMood(6, null);
+        setTimeout(function () { if (current === "heart" && !dragging) returnToIdle(); }, 2600);
+        el.classList.add("gone");
+        setTimeout(function () { el.remove(); }, 500);
+      });
+    }
+    el.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    stage.appendChild(el);
+  }
+  function scheduleSurprise() {
+    if (prefs.surpriseDay === todayKey) return;
+    var kind = (parseInt(todayKey.replace(/\D/g, ""), 10) % 2) ? "bird" : "letter";
+    setTimeout(function () {
+      if (gameOn || document.hidden) { setTimeout(function () { showSurprise(kind); }, 20000); return; }
+      showSurprise(kind);
+    }, 40000 + Math.random() * 20000);
+  }
+
   document.getElementById("wardrobe").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-wear]");
     if (!b) return;
@@ -2208,6 +2423,8 @@
     playTone("pet");
   });
   putOnWear(wear, false);
+  updateGameUi();
+  scheduleSurprise();
 
   lastFriendIndex = friendIndex(interactions);
   if (streak >= 7) stage.classList.add("loyal");
