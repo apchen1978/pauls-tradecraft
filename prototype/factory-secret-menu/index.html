@@ -38,6 +38,9 @@
     header { padding: clamp(54px, 10vw, 116px) 0 clamp(42px, 7vw, 78px); max-width: 820px; }
     .eyebrow { color: var(--amber); margin: 0 0 16px; }
     h1 { margin: 0; font: 600 clamp(45px, 8vw, 88px)/.95 Georgia, "Noto Serif TC", serif; letter-spacing: -.055em; color: var(--forest); }
+    /* 中文標題：四個語塊各自不斷行，寬螢幕一行放得下一個逗號子句，手機則在語塊之間換行（不會把「什麼」拆開）。 */
+    h1 .nb { display: inline-block; white-space: nowrap; }
+    html[lang="zh-Hant"] header { max-width: 1040px; }
     .lede { max-width: 600px; margin: 24px 0 0; font: 400 clamp(18px, 2.2vw, 25px)/1.45 Georgia, "Noto Serif TC", serif; color: #31463b; }
     .boundary { margin: 28px 0 0; max-width: 635px; color: var(--moss); font-size: 13px; line-height: 1.65; }
     .boundary b { color: var(--forest); }
@@ -188,7 +191,7 @@
         htmlLang: "zh-Hant", title: "工廠秘密菜單 — 數位車庫原型",
         description: "工廠秘密菜單：一個商業思考實驗，示範如何把既有能力當成通往不同買家、時刻與商業動作的起點。",
         mark: "Paul's Tradecraft / 數位車庫", status: "示範商業思考實驗", eyebrow: "工廠秘密菜單",
-        h1: "先別急著問工廠做什麼，<br>先看看它還能打開什麼。",
+        h1: '<span class="nb">先別急著</span><span class="nb">問工廠做什麼，</span><br><span class="nb">先看看</span><span class="nb">它還能打開什麼。</span>',
         lede: "一項能力，常被誤認為它現在的產品分類。若把它當成起點，換一位買家、換一個時刻、換一個商業動作，會發生什麼？",
         boundary: "<b>這是一個 Garage 原型。</b>下方所有能力碎片與機會組合都只是示意的假設，不代表任何特定工廠、客戶、產品需求或市場驗證。",
         navTitle: "不要選產品。選一個動詞。", navNote: "每個動詞都是一段可能藏在既有工作裡的能力，而不是一個已被證明的商機。",
