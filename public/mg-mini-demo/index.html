@@ -1095,6 +1095,105 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+
+    /* 2026-12-16 cover polish: the opening screen reads like a portfolio cover (serif title, gold small caps,
+       hairlines) and the desk hangs like a framed piece with a museum caption. Theme variables still drive colour. */
+    :root { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif TC", "Songti TC", "PMingLiU", serif; }
+    .topbar { padding-top: 18px; }
+    .back-link { font-weight: 600; font-size: 12.5px; letter-spacing: 0.02em; opacity: 0.72; }
+    .chip-btn, .chip-btn.is-on {
+      background: transparent; color: var(--muted); text-shadow: none;
+      border-color: var(--line); font-weight: 600; letter-spacing: 0.03em; gap: 7px;
+    }
+    .chip-btn.is-on { color: var(--ink); }
+    .chip-btn.is-on::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+    .chip-btn:hover { border-color: var(--gold); color: var(--ink); }
+
+    header { position: relative; padding-top: 18px; padding-bottom: 16px; align-items: flex-end; }
+    header::after {
+      content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 1px;
+      background: linear-gradient(90deg, var(--gold) 0%, color-mix(in srgb, var(--gold) 30%, var(--line)) 28%, transparent 100%);
+    }
+    .cover-eyebrow {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+    }
+    .cover-rule { width: 30px; height: 1px; background: currentColor; opacity: 0.6; }
+    #uiBadge { letter-spacing: 0.14em; }
+    .title-wrap h1 {
+      font-family: var(--serif); font-weight: 600; font-size: clamp(44px, 6.2vw, 68px);
+      line-height: 0.95; letter-spacing: -0.01em; align-items: baseline; gap: 6px 16px; flex-wrap: wrap;
+    }
+    .cover-sub { font-style: italic; font-weight: 400; font-size: 0.4em; letter-spacing: 0.01em; color: var(--muted); }
+    .title-wrap p#uiSubtitle { max-width: 40em; margin-top: 10px; font-size: 14px; line-height: 1.65; }
+    .greet { margin-top: 6px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 14px; }
+
+    .theme-switcher { gap: 4px 14px; padding-bottom: 2px; }
+    .theme-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+    .theme-pill {
+      background: transparent; border-color: transparent; border-radius: 0; padding: 6px 1px;
+      font-weight: 600; color: var(--muted); transition: color 0.15s, box-shadow 0.15s;
+    }
+    .theme-pill:hover { transform: none; border-color: transparent; color: var(--ink); }
+    .theme-pill.is-active { border-color: transparent; color: var(--ink); box-shadow: inset 0 -1px 0 var(--gold); }
+    .theme-dot { width: 12px; height: 12px; border: 0; box-shadow: 0 0 0 1px var(--line); }
+    .theme-pill.is-active .theme-dot { box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 3px var(--gold); }
+
+    /* the desk as a framed piece: a mat, a hairline frame, a soft wall shadow */
+    .stage-wrap { margin-top: 16px; }
+    .stage-wrap > .stage {
+      margin: 11px;
+      border-radius: 10px;
+      box-shadow:
+        0 0 0 10px var(--surface-solid),
+        0 0 0 11px color-mix(in srgb, var(--gold) 34%, var(--line)),
+        0 34px 60px -30px var(--shadow-pet),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .stage-caption {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px;
+      margin: 14px 11px 0; color: var(--muted);
+    }
+    .cap-title { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink); }
+    .cap-meta { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+
+    /* the controls below read as quiet sections, not stacked cards */
+    .panel-dock { margin-top: 12px; gap: 0; }
+    .toy-bar, .poses-box, .badges-box, .desk-mini {
+      background: transparent; backdrop-filter: none; border: 0; border-radius: 0; box-shadow: none;
+    }
+    .toy-bar, .poses-box, .badges-box { border-top: 1px solid var(--line); padding: 14px 0; }
+    .desk-extra { border-top: 1px solid var(--line); padding: 14px 0; gap: 0 28px; }
+    .desk-mini { padding: 0; }
+    .desk-mini > .toy-btn { width: auto; }
+    .garage-portal { margin: 2px 0 14px; border-radius: 12px; }
+    .toy-btn, .controls button { box-shadow: none; font-weight: 600; }
+    .toy-btn.primary, .controls button.is-active {
+      background: var(--ink); border-color: var(--ink); color: var(--surface-solid); text-shadow: none;
+    }
+    .toy-btn.primary:hover { background: var(--ink); border-color: var(--gold); }
+    .toy-btn:hover, .controls button:hover { border-color: var(--gold); }
+    .poses-title { color: var(--gold); letter-spacing: 0.18em; }
+
+    footer { margin-top: 22px; }
+    footer .tag {
+      background: transparent; border: 0; border-radius: 0; padding: 0;
+      font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 12px;
+    }
+    footer .tag::before, footer .tag::after { content: ""; width: 26px; height: 1px; background: currentColor; opacity: 0.5; }
+
+    @media (max-width: 600px) {
+      header { padding-top: 18px; padding-bottom: 16px; }
+      header::after { left: 14px; right: 14px; }
+      .title-wrap h1 { font-size: 44px; }
+      .theme-switcher { gap: 0 12px; }
+      .stage-wrap { margin-top: 16px; }
+      .stage-wrap > .stage { margin: 8px; box-shadow: 0 0 0 7px var(--surface-solid), 0 0 0 8px color-mix(in srgb, var(--gold) 34%, var(--line)), 0 24px 40px -26px var(--shadow-pet); }
+      .stage-caption { margin: 16px 8px 0; }
+      .desk-extra { gap: 0 14px; }
+      footer .tag::before, footer .tag::after { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1111,14 +1210,16 @@
 
   <header>
     <div class="title-wrap">
+      <p class="cover-eyebrow"><span>Digital Garage</span><span class="cover-rule" aria-hidden="true"></span><span id="uiBadge">14 姿態 · 桌寵互動</span></p>
       <h1>
-        <span id="uiTitle">MG — Cozy Desk Pet</span>
-        <span class="title-badge" id="uiBadge">14 姿態 · 桌寵互動</span>
+        <span id="uiTitle">MG</span>
+        <span class="cover-sub" lang="en">Cozy Desk Pet</span>
       </h1>
       <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。</p>
       <p class="greet" id="greet"></p>
     </div>
     <div class="theme-switcher" role="group" aria-label="背景色彩氛圍">
+      <span class="theme-label" data-i18n="lightLabel" aria-hidden="true">光影</span>
       <button type="button" class="theme-pill is-active" data-theme-pick="sunlit" aria-pressed="true"><span class="theme-dot" style="background:#f5d5a7"></span><span data-i18n="tSunlit">暖陽木桌</span></button>
       <button type="button" class="theme-pill" data-theme-pick="matcha" aria-pressed="false"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
       <button type="button" class="theme-pill" data-theme-pick="lamp" aria-pressed="false"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
@@ -1185,6 +1286,7 @@
       <p class="hint" id="stageHint">點 MG 的頭摸摸、搔搔下巴 · 點桌面叫牠跑過來 · 也可以直接拖著走</p>
       <div class="badge-toast" id="badgeToast" role="status" aria-live="polite"></div>
     </div>
+    <p class="stage-caption"><span class="cap-title" lang="en">MG at the Desk</span><span class="cap-meta" data-i18n="capMeta">即時互動 · 四種光影 · 資料只存在你的瀏覽器</span></p>
   </div>
 
   <div class="panel-dock">
@@ -1200,6 +1302,24 @@
         <button type="button" class="toy-btn" id="btnReset">🏡 <span data-i18n="reset">抱回中間</span></button>
       </div>
       <span style="font-size:12px;color:var(--muted)" id="shortcutHint">快捷鍵：T 小魚乾 · Y 毛線球 · F 逗貓棒 · G 紙箱 · R 雷射筆 · P 合照 · W 揮手 · D 跳舞 · Esc 回中間</span>
+    </div>
+
+    <div class="poses-box">
+      <div class="poses-head">
+        <span class="poses-title" id="posesTitle">表情與動作 · 14 種姿態（含 v2 表情包）</span>
+      </div>
+      <div class="controls" id="poseControls">
+        <button type="button" class="is-active" id="btnWave" data-state="wave">👋 揮手 Wave</button>
+        <button type="button" id="btnCute" data-state="cute">🥺 撒嬌 Cute</button>
+        <button type="button" id="btnJump" data-state="jump">⬆️ 跳躍 Jump</button>
+        <button type="button" id="btnSleep" data-state="sleep">💤 睡覺 Sleep</button>
+        <button type="button" id="btnDance" data-state="dance">🎶 跳舞 Dance</button>
+        <button type="button" id="btnHappy" data-state="happy">✨ 開心 Happy</button>
+        <button type="button" id="btnThink" data-state="think">💭 思考 Think</button>
+        <button type="button" id="btnExcited" data-state="excited">⚡ 興奮 Excited</button>
+        <button type="button" id="btnHeart" data-state="heart">💖 愛心 Heart</button>
+        <button type="button" id="btnBlush" data-state="blush">🌸 害羞 Blush</button>
+      </div>
     </div>
 
     <div class="desk-extra">
@@ -1228,24 +1348,6 @@
       </span>
       <span class="portal-action"><span data-i18n="garageGo">去看看</span> <span aria-hidden="true">→</span></span>
     </a>
-    <div class="poses-box">
-      <div class="poses-head">
-        <span class="poses-title" id="posesTitle">表情與動作 · 14 種姿態（含 v2 表情包）</span>
-      </div>
-      <div class="controls" id="poseControls">
-        <button type="button" class="is-active" id="btnWave" data-state="wave">👋 揮手 Wave</button>
-        <button type="button" id="btnCute" data-state="cute">🥺 撒嬌 Cute</button>
-        <button type="button" id="btnJump" data-state="jump">⬆️ 跳躍 Jump</button>
-        <button type="button" id="btnSleep" data-state="sleep">💤 睡覺 Sleep</button>
-        <button type="button" id="btnDance" data-state="dance">🎶 跳舞 Dance</button>
-        <button type="button" id="btnHappy" data-state="happy">✨ 開心 Happy</button>
-        <button type="button" id="btnThink" data-state="think">💭 思考 Think</button>
-        <button type="button" id="btnExcited" data-state="excited">⚡ 興奮 Excited</button>
-        <button type="button" id="btnHeart" data-state="heart">💖 愛心 Heart</button>
-        <button type="button" id="btnBlush" data-state="blush">🌸 害羞 Blush</button>
-      </div>
-    </div>
-
     <div class="badges-box">
       <div class="badges-head">
         <span class="badges-title" id="badgesTitle">小小成就 · 0／12</span>
