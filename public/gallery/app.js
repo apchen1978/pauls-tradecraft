@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=sleeves2";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=brooklyn1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";

@@ -4,7 +4,7 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "Room 02｜Brooklyn Studio",
-    lead: "布魯克林的一人公寓——工作、閱讀、夜戲與小憩各有安放之處。切換六種光影時序，拖曳或點擊視角，細看城市在窗外緩慢轉場。",
+    lead: "紅磚樓的燈一盞盞亮起。挑一張黑膠，坐在窗邊，從六種光影裡選一個今晚的布魯克林。",
     enter: "進來房間待一會", loading: "房間準備中…", failed: "這台裝置打不開 3D。",
     note: "插畫示意｜人機協作空間習作。下方可自由替換主牆、織品、窗飾與掛畫，或一鍵隨機重組；窗景與海報皆為概念創作，非實際地點或商品。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", home: "← 其他房間", lang: "EN", portal: "看看其他房間", portalHint: "選一間繼續逛。", robotLine: "我是這間套房的小幫手。想去哪裡看看？", doorHint: "這扇門通往其他房間，想去哪一間？", fullScreen: "全螢幕", exitFullScreen: "退出", shuffle: "隨機搭一間", moodsLabel: "選一個感覺", swapsLabel: "換什麼", viewsLabel: "看哪裡", views: { work: "書桌與窗邊", tv: "電視牆", bed: "床邊", sofa: "沙發區", center: "站到房間中間", record: "看唱片機" },
@@ -32,7 +32,7 @@ const COPY = {
   },
   en: {
     title: "Room 02 · Brooklyn Studio",
-    lead: "A Brooklyn studio for working, reading and unwinding. Switch between six moods, then drag or tap a view to watch the city change outside.",
+    lead: "Lights come on across the brick rooftops. Put on a record by the window. Switch between six moods, from daylight to late night.",
     enter: "Come hang out in the room", loading: "Setting up the room…", failed: "3D can't open on this device.",
     note: "This is ROOMVERSE's second room: a rented studio in New York, furnished one piece at a time. Below the room you can swap the feature wall, rug, window, bedding and posters, or press “Surprise me”. The view outside and the posters are illustrations made through human–AI collaboration, not real places. Not real products; check real colours and textures with samples and on-site light.",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", home: "← Other rooms", lang: "中", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", robotLine: "I look after this studio. Where would you like to go?", doorHint: "This door leads to the other rooms. Where would you like to go?", fullScreen: "Full screen", exitFullScreen: "Exit", shuffle: "Random room", moodsLabel: "Pick a mood", swapsLabel: "Swap", viewsLabel: "Look at", views: { work: "Desk and window", tv: "TV wall", bed: "Bed side", sofa: "Sofa corner", center: "Stand in the middle", record: "Record player" },
@@ -177,6 +177,7 @@ addEventListener("popstate", (event) => setImmersive(Boolean(event.state?.room02
 addEventListener("keydown", (event) => { if (immersive && event.key === "Escape" && !travelDoor?.element?.open) { event.preventDefault(); $("immersiveExit").click(); } });
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(history.state, "", u); text(); };
 $("enter").onclick = async () => {
+  document.body.classList.remove("welcome");
   $("poster").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
   try {
     const { start } = await import("./bedroom.js?v=auto");
@@ -195,6 +196,7 @@ $("enter").onclick = async () => {
   } catch (e) {
     console.error(e);
     document.documentElement.classList.add("ready");
+    document.body.classList.add("welcome");
     $("poster").hidden = false; $("status").textContent = COPY[lang].failed;
   }
 };
