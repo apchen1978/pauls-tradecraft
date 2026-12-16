@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf5eb" />
   <title>MG · 暖桌小貓互動空間</title>
-  <meta name="description" content="MG the cozy desk pet: a miniature sunlit desk with six lighting moods, fish treats, yarn, a feather wand, a cardboard box, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <meta name="description" content="MG the cozy desk pet: a miniature sunlit desk with eight lighting moods, fish treats, yarn, a feather wand, a cardboard box, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
   <link rel="canonical" href="https://paulstradecraft.com/mg-mini-demo/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Paul's Tradecraft" />
   <meta property="og:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
-  <meta property="og:description" content="A warm miniature desk with MG the cat: six lighting moods, toys, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
+  <meta property="og:description" content="A warm miniature desk with MG the cat: eight lighting moods, toys, a star hunt and original desk music. A browser mini demo of the MG desktop pet." />
   <meta property="og:url" content="https://paulstradecraft.com/mg-mini-demo/" />
   <meta property="og:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MG — Cozy Desk Pet · Paul's Tradecraft" />
-  <meta name="twitter:description" content="A warm miniature desk with MG the cat: six lighting moods, toys, a star hunt and original desk music." />
+  <meta name="twitter:description" content="A warm miniature desk with MG the cat: eight lighting moods, toys, a star hunt and original desk music." />
   <meta name="twitter:image" content="https://paulstradecraft.com/images/cover-mg-desktop-pet.webp" />
   <link rel="icon" href="data:," />
   <style>
@@ -153,6 +153,51 @@
       --sun-glow: rgba(255, 205, 132, 0.26);
       --shadow-pet: rgba(4, 7, 16, 0.58);
       --pill-bg: rgba(29, 39, 64, 0.9);
+    }
+
+    /* More scenes (DSH 2026-12-17): the golden hour and a firefly summer night. */
+    html[data-theme="sunset"] {
+      --bg-a: #fbeee2;
+      --bg-b: #f1c9ae;
+      --surface: rgba(255, 250, 243, 0.88);
+      --surface-solid: #fff9f2;
+      --ink: #2e1c16;
+      --muted: #7a5948;
+      --line: rgba(84, 48, 32, 0.14);
+      --accent: #b9502a;
+      --accent-dark: #94401f;
+      --accent-text: #94401f;
+      --gold: #c4883a;
+      --wall-top: #fdf2e4;
+      --wall-bot: #f5d3b4;
+      --desk-top: #e2b581;
+      --desk-bot: #c68f5b;
+      --desk-edge: #ad7546;
+      --sun-glow: rgba(255, 178, 104, 0.52);
+      --shadow-pet: rgba(96, 52, 24, 0.28);
+      --pill-bg: rgba(255, 249, 240, 0.92);
+    }
+
+    html[data-theme="firefly"] {
+      --bg-a: #0f1a16;
+      --bg-b: #091310;
+      --surface: rgba(22, 38, 32, 0.86);
+      --surface-solid: #16261f;
+      --ink: #eef4ea;
+      --muted: #a9bcae;
+      --line: rgba(210, 240, 220, 0.14);
+      --accent: #3f7a56;
+      --accent-dark: #2e6042;
+      --accent-text: #cfe6a6;
+      --gold: #f0e07a;
+      --wall-top: #17271f;
+      --wall-bot: #22382d;
+      --desk-top: #3a3027;
+      --desk-bot: #261f19;
+      --desk-edge: #4c3d31;
+      --sun-glow: rgba(236, 224, 130, 0.16);
+      --shadow-pet: rgba(2, 6, 5, 0.6);
+      --pill-bg: rgba(22, 38, 32, 0.9);
     }
 
     * { box-sizing: border-box; }
@@ -332,6 +377,8 @@
     html[data-theme="peach"] .stage { --sky: #ffd4bc; --hills: #b78182; --far-hills: #e2a49d; }
     html[data-theme="rain"] .stage { --sky: #9db8ca; --hills: #5f7b88; --far-hills: #8aa4b1; }
     html[data-theme="snow"] .stage { --sky: #33456d; --hills: #c6d2e6; --far-hills: #6c7ea6; }
+    html[data-theme="sunset"] .stage { --sky: #e9a273; --hills: #96523c; --far-hills: #c8815f; }
+    html[data-theme="firefly"] .stage { --sky: #1b3340; --hills: #1f4034; --far-hills: #2f5245; }
 
     .stage-grain,
     .stage-window,
@@ -391,6 +438,58 @@
       50% { transform: translate(4px, -70px); }
       100% { transform: translate(-4px, 0); }
     }
+    /* More scene-only touches (DSH 2026-12-17). Hidden in the other moods; reduced motion stops the drift and flicker. */
+    .stage-sunsetfx { display: none; pointer-events: none; }
+    html[data-theme="sunset"] .stage-sunsetfx { display: inline; }
+    html[data-theme="sunset"] .stage-window { background: linear-gradient(180deg, #d8755a 0%, #ef9c6e 34%, #f8c795 62%, #fce8cc 100%); }
+    html[data-theme="sunset"] .stage-orb { display: none; }
+    .stage-motes { position: absolute; inset: 0; display: none; pointer-events: none;
+      background:
+        radial-gradient(circle at 34% 30%, rgba(255, 238, 196, .9) 0 1.5px, transparent 3.4px),
+        radial-gradient(circle at 48% 22%, rgba(255, 238, 196, .7) 0 1.2px, transparent 3px),
+        radial-gradient(circle at 62% 38%, rgba(255, 232, 180, .85) 0 1.8px, transparent 4px),
+        radial-gradient(circle at 41% 46%, rgba(255, 238, 196, .6) 0 1.1px, transparent 2.8px),
+        radial-gradient(circle at 57% 52%, rgba(255, 236, 190, .8) 0 1.4px, transparent 3.6px),
+        radial-gradient(circle at 70% 28%, rgba(255, 238, 196, .65) 0 1.2px, transparent 3px),
+        radial-gradient(circle at 77% 44%, rgba(255, 232, 180, .7) 0 1.5px, transparent 3.4px),
+        radial-gradient(circle at 45% 62%, rgba(255, 238, 196, .55) 0 1.1px, transparent 2.8px),
+        radial-gradient(circle at 66% 64%, rgba(255, 236, 190, .6) 0 1.3px, transparent 3px);
+      animation: motes-drift 17s ease-in-out infinite alternate; }
+    html[data-theme="sunset"] .stage-motes { display: block; }
+    @keyframes motes-drift {
+      0% { transform: translate(0, 0); opacity: .7; }
+      50% { transform: translate(10px, -8px); opacity: 1; }
+      100% { transform: translate(-6px, -14px); opacity: .8; }
+    }
+    html[data-theme="firefly"] .stage-night-stars { display: initial; }
+    html[data-theme="firefly"] .stage-orb { fill: #f3edb9; }
+    .stage-fireflies { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 1; }
+    html[data-theme="firefly"] .stage-fireflies { display: block; }
+    .stage-fireflies::before, .stage-fireflies::after { content: ""; position: absolute; inset: 0; }
+    .stage-fireflies::before {
+      background:
+        radial-gradient(circle at 24% 42%, rgba(255, 248, 168, .95) 0 1.7px, rgba(240, 228, 110, .42) 2.6px 5px, transparent 11px),
+        radial-gradient(circle at 39% 28%, rgba(250, 244, 150, .9) 0 1.4px, rgba(236, 222, 104, .35) 2.4px 4.4px, transparent 10px),
+        radial-gradient(circle at 58% 34%, rgba(255, 248, 168, .92) 0 2px, rgba(240, 228, 110, .4) 3px 5.6px, transparent 13px),
+        radial-gradient(circle at 76% 26%, rgba(250, 244, 150, .85) 0 1.3px, rgba(236, 222, 104, .32) 2.4px 4.2px, transparent 9px),
+        radial-gradient(circle at 46% 56%, rgba(255, 248, 168, .9) 0 1.6px, rgba(240, 228, 110, .38) 2.6px 5px, transparent 11px),
+        radial-gradient(circle at 68% 60%, rgba(250, 244, 150, .86) 0 1.5px, rgba(236, 222, 104, .34) 2.4px 4.6px, transparent 10px),
+        radial-gradient(circle at 84% 50%, rgba(255, 248, 168, .8) 0 1.3px, rgba(240, 228, 110, .3) 2.2px 4px, transparent 9px);
+      animation: firefly-a 15s ease-in-out infinite alternate, firefly-flicker 5.5s ease-in-out infinite alternate;
+    }
+    .stage-fireflies::after {
+      background:
+        radial-gradient(circle at 30% 63%, rgba(255, 250, 180, .85) 0 1.3px, rgba(240, 228, 110, .3) 2.4px 4px, transparent 10px),
+        radial-gradient(circle at 52% 44%, rgba(255, 250, 180, .8) 0 1.2px, rgba(240, 228, 110, .28) 2.2px 3.8px, transparent 9px),
+        radial-gradient(circle at 72% 40%, rgba(255, 250, 180, .85) 0 1.5px, rgba(240, 228, 110, .32) 2.4px 4.4px, transparent 10px),
+        radial-gradient(circle at 36% 78%, rgba(255, 250, 180, .7) 0 1.1px, rgba(240, 228, 110, .26) 2.2px 3.6px, transparent 8px),
+        radial-gradient(circle at 64% 74%, rgba(255, 250, 180, .75) 0 1.3px, rgba(240, 228, 110, .28) 2.4px 4px, transparent 9px),
+        radial-gradient(circle at 88% 66%, rgba(255, 250, 180, .7) 0 1.2px, rgba(240, 228, 110, .26) 2.2px 3.6px, transparent 8px);
+      animation: firefly-b 21s ease-in-out infinite alternate, firefly-flicker 8s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes firefly-a { 0% { transform: translate(0, 0); } 50% { transform: translate(-14px, -10px); } 100% { transform: translate(8px, 10px); } }
+    @keyframes firefly-b { 0% { transform: translate(0, 0); } 50% { transform: translate(12px, -8px); } 100% { transform: translate(-8px, 6px); } }
+    @keyframes firefly-flicker { from { opacity: .55; } to { opacity: 1; } }
     .stage-beam {
       inset: 14% -8% 4% 21%;
       background: linear-gradient(145deg, transparent 35%, var(--sun-glow) 63%, transparent 74%);
@@ -1323,7 +1422,7 @@
         <span id="uiTitle">MG</span>
         <span class="cover-sub" lang="en">Cozy Desk Pet</span>
       </h1>
-      <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換六種書桌光影氛圍。</p>
+      <p id="uiSubtitle">摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換八種書桌光影氛圍。</p>
       <p class="greet" id="greet"></p>
     </div>
     <div class="theme-switcher" role="group" aria-label="背景色彩氛圍">
@@ -1332,8 +1431,10 @@
       <button type="button" class="theme-pill" data-theme-pick="matcha" aria-pressed="false"><span class="theme-dot" style="background:#b9d3bd"></span><span data-i18n="tMatcha">森林書桌</span></button>
       <button type="button" class="theme-pill" data-theme-pick="rain" aria-pressed="false"><span class="theme-dot" style="background:#8fb1c6"></span><span data-i18n="tRain">窗邊細雨</span></button>
       <button type="button" class="theme-pill" data-theme-pick="peach" aria-pressed="false"><span class="theme-dot" style="background:#f2b8aa"></span><span data-i18n="tPeach">蜜桃奶油</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="sunset" aria-pressed="false"><span class="theme-dot" style="background:#e8a274"></span><span data-i18n="tSunset">黃昏書桌</span></button>
       <button type="button" class="theme-pill" data-theme-pick="lamp" aria-pressed="false"><span class="theme-dot" style="background:#27314a"></span><span data-i18n="tLamp">深夜檯燈</span></button>
       <button type="button" class="theme-pill" data-theme-pick="snow" aria-pressed="false"><span class="theme-dot" style="background:#4a5b86"></span><span data-i18n="tSnow">初雪夜</span></button>
+      <button type="button" class="theme-pill" data-theme-pick="firefly" aria-pressed="false"><span class="theme-dot" style="background:#d8d979"></span><span data-i18n="tFirefly">螢火夏夜</span></button>
     </div>
   </header>
 
@@ -1341,10 +1442,19 @@
     <div class="stage" id="stage">
       <div class="stage-grain" aria-hidden="true"></div>
       <div class="stage-beam" aria-hidden="true"></div>
+      <div class="stage-motes" aria-hidden="true"></div>
+      <div class="stage-fireflies" aria-hidden="true"></div>
       <div class="stage-window" aria-hidden="true">
         <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
           <circle class="stage-orb" cx="122" cy="42" r="14"/>
           <g class="stage-night-stars"><circle cx="65" cy="39" r="2"/><circle cx="85" cy="24" r="1.5"/><circle cx="147" cy="54" r="1"/></g>
+          <g class="stage-sunsetfx" aria-hidden="true">
+            <ellipse cx="58" cy="52" rx="42" ry="4" fill="#f7b48c" opacity=".55"/>
+            <ellipse cx="122" cy="64" rx="34" ry="3.4" fill="#f9c49b" opacity=".45"/>
+            <circle cx="116" cy="84" r="32" fill="#ffd9a0" opacity=".32"/>
+            <circle cx="116" cy="84" r="16" fill="#ffe3ae"/>
+            <circle cx="116" cy="84" r="9" fill="#fff3d4"/>
+          </g>
           <path d="M0 100Q40 56 91 92T180 74V140H0Z" fill="var(--far-hills)"/>
           <path d="M0 116Q35 84 77 111T180 98V140H0Z" fill="var(--hills)"/>
           <path d="M0 124Q64 99 115 124T180 117V140H0Z" fill="var(--wall-bot)" opacity=".73"/>
@@ -1546,6 +1656,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=mg-cute-5"></script>
+  <script src="app.js?v=mg-cute-6"></script>
 </body>
 </html>
