@@ -88,6 +88,75 @@
     ]
   };
 
+  // Families of typed phrases (2026-12-17): common ways of saying something without saying it.
+  // The first family whose words appear in the typed text supplies the readings; the generic set above stays the last resort.
+  var FAMILIES = [
+    {
+      zh: /改天|下次|之後|以後|再約|晚點|有空再|過陣子|再看看|下回/, en: /\b(later|another time|next time|some other time|rain check|maybe later|another day)\b/i,
+      literal: { zh: "改到以後，沒有日期，先記成待定。", en: "Moved to later with no date, so it goes on the maybe list." },
+      tone: [
+        { zh: "可能是委婉地推掉，也可能是真的現在不方便。", en: "Maybe a gentle no, or maybe now really isn't a good time." },
+        { zh: "可能是想答應，但還在等時間空出來。", en: "Maybe a yes that is waiting for some free time." }
+      ],
+      ask: [
+        { zh: "那我們先訂一個大概的時間，好嗎？", en: "Shall we pencil in a rough time now?" },
+        { zh: "下週我再問你一次，可以嗎？", en: "May I ask you again next week?" }
+      ]
+    },
+    {
+      zh: /不用|不必|不要了|算了|免了|沒關係|不需要/, en: /\b(no thanks|no need|never ?mind|forget it|don'?t bother|it'?s ok(ay)?|that'?s ok(ay)?)\b/i,
+      literal: { zh: "答案是不用，這件事取消。", en: "The answer is no need, so this is cancelled." },
+      tone: [
+        { zh: "可能是客氣，不想麻煩別人。", en: "Maybe just being polite and not wanting to trouble anyone." },
+        { zh: "可能有一點失望，但不想再多說。", en: "Maybe a little let down, without wanting to say more." }
+      ],
+      ask: [
+        { zh: "是真的不需要，還是我剛才哪裡沒做好？", en: "Is it really not needed, or did I miss something just now?" },
+        { zh: "如果之後改變主意，跟我說一聲就好？", en: "If you change your mind later, just tell me?" }
+      ]
+    },
+    {
+      zh: /好啊|好吧|可以啊|都行|隨你|行吧|^好$|^可以$|^行$|^ok$/i, en: /\b(sure|fine by me|okay|ok|whatever you like|up to you|alright|if you want)\b/i,
+      literal: { zh: "算是答應，我照原計畫進行。", en: "Counts as a yes, so I go ahead as planned." },
+      tone: [
+        { zh: "可能是同意，也可能只是不想爭。", en: "Maybe agreement, or maybe just not wanting to argue." },
+        { zh: "語氣有點平，像是答應了，但沒有很期待。", en: "A flat tone: a yes without much looking forward to it." }
+      ],
+      ask: [
+        { zh: "你是真的想要，還是怕我失望？", en: "Do you really want it, or are you worried I'll be let down?" },
+        { zh: "如果可以換一個，你會想換成什麼？", en: "If we could swap it, what would you swap it for?" }
+      ]
+    },
+    {
+      zh: /在忙|很忙|好忙|忙|累|晚點回|等一下|沒空/, en: /\b(busy|tired|swamped|in a meeting|can'?t talk|later today|exhausted)\b/i,
+      literal: { zh: "對方正在忙，這件事先暫停。", en: "They're busy, so this is paused for now." },
+      tone: [
+        { zh: "可能是真的累了，需要一點空間。", en: "Maybe genuinely worn out and in need of some space." },
+        { zh: "可能是在忙，也可能是現在不想聊這件事。", en: "Maybe busy, or maybe not up for this topic right now." }
+      ],
+      ask: [
+        { zh: "要我晚點再找你，還是你先休息？", en: "Should I come back later, or would you rather rest first?" },
+        { zh: "有什麼是我現在可以先幫你的嗎？", en: "Is there anything I can take off your plate right now?" }
+      ]
+    },
+    {
+      zh: /還好|還行|不錯|普通|一般|還可以|就那樣/, en: /\b(fine|not bad|so-so|alright i guess|it'?s okay|meh)\b/i,
+      literal: { zh: "狀態是還好，沒有需要處理的事。", en: "Status: fine, nothing to act on." },
+      tone: [
+        { zh: "語氣保守，可能有話還沒說。", en: "A guarded tone; there may be something left unsaid." },
+        { zh: "可能真的普普通通，也可能不想說太多。", en: "Maybe truly so-so, or maybe not wanting to say much." }
+      ],
+      ask: [
+        { zh: "「還好」是比較好，還是比較不好？", en: "Is it the good kind of fine, or the other kind?" },
+        { zh: "如果打分數，一到十你會給幾分？", en: "On a scale of one to ten, what would you give it?" }
+      ]
+    }
+  ];
+  function familyFor(text) {
+    for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].zh.test(text) || FAMILIES[i].en.test(text)) return FAMILIES[i];
+    return null;
+  }
+
   var AGENTS = [
     { key: "literal", face: { color: "#9FD3B8", eyes: "round", mouth: "flat" }, name: { zh: "字面君", en: "Literal" }, role: { zh: "照字面讀", en: "reads it literally" } },
     { key: "tone", face: { color: "#F6B8A0", eyes: "happy", mouth: "smile" }, name: { zh: "語氣君", en: "Tone" }, role: { zh: "讀語氣", en: "reads the tone" } },
@@ -155,6 +224,13 @@
       };
     }
     var h = hash(p.text);
+    var fam = familyFor(p.text);
+    if (fam) return {
+      said: p.text, ctx: FALLBACK.ctx[lang],
+      literal: fam.literal[lang],
+      tone: fam.tone[h % fam.tone.length][lang],
+      ask: fam.ask[Math.floor(h / 7) % fam.ask.length][lang]
+    };
     return {
       said: p.text, ctx: FALLBACK.ctx[lang],
       literal: FALLBACK.literal[lang],
