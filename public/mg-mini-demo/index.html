@@ -633,7 +633,7 @@
       header { padding: 10px 14px 6px; }
       .stage-wrap { padding: 0 14px; }
       .panel-dock { padding: 0 14px; }
-      .stage { min-height: 310px; }
+      .stage { min-height: 330px; }
       .stage-window { width: 88px; height: 41%; top: 16%; right: 6%; border-width: 3px; }
       .stage-print { top: 29%; left: 10%; border-width: 3px; padding: 2px; }
       .stage-decor { left: 3%; }
@@ -645,7 +645,9 @@
       .toy-bar { padding: 9px; }
       .toy-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hint { left: 10px; right: 10px; font-size: 11px; }
-      .pet { width: 112px; height: 121px; }
+      /* 2026-12-16: smaller on phones so the desk has room around MG (about a quarter of the stage width) */
+      .pet { width: 88px; height: 95px; }
+      .pet-shadow { width: 58px; height: 12px; bottom: 4px; }
       .toy-btn { padding: 8px 13px; font-size: 13px; }
       .controls button { padding: 6px 11px; font-size: 12.5px; }
       footer .tag { border-radius: 14px; padding: 6px 12px; font-size: 11.5px; line-height: 1.45; }
@@ -1462,6 +1464,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=mg-cute-2"></script>
+  <script src="app.js?v=mg-cute-3"></script>
 </body>
 </html>
