@@ -37,6 +37,8 @@
   font: 400 clamp(38px,4.3vw,78px)/1.04 Georgia, "Times New Roman", "PMingLiU", serif;
   letter-spacing: -.035em; margin: 0; text-wrap: balance;
 }
+/* Keep the Chinese phrase 房間 together; only this title carries a deliberate line break. */
+.welcome #title { white-space: pre-line; }
 .welcome #lead { font-size: clamp(16px,1.2vw,19px); line-height: 1.6; max-width: 49ch; }
 .welcome #roomPainting {
   padding: 0; margin: 4px 0 0; background: none; border: none; border-radius: 0;
