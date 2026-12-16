@@ -162,6 +162,7 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/trade-show-samples/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/trade-show-samples/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="./desk.css">
 </head>
 <body>
   <main class="page">
@@ -172,9 +173,11 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
+    <div id="desk"></div>
+    <article class="page notes">
     <span class="tag" id="tag"></span>
     <img class="hero-art" src="/prototype/trade-show-samples/hero-800.webp" srcset="/prototype/trade-show-samples/hero-800.webp 800w, /prototype/trade-show-samples/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="900" decoding="async">
-    <h1 id="h1"></h1>
+    <h2 id="h1"></h2>
     <p class="lede" id="lede"></p>
 
     <section class="chain-head reveal" aria-labelledby="chain-h">
@@ -230,6 +233,7 @@
     </section>
 
     <p class="boundary" id="boundary"></p>
+      </article>
   </main>
 
   <script>
@@ -254,7 +258,7 @@
         matIntro: "同一疊名片，不同市場要的東西不一樣。挑樣本的依據，是對方那個市場的需求，不是把樣本全寄出去。",
         egLabel: "例如（壁材）：類型以底材來分，就這幾種，所以相對好判斷。其他產品可能複雜得多。",
         mats: [
-          ["塗布紙", "coated paper", "有些市場寄這一種。"],
+          ["純紙", "Coated Paper", "有些市場寄這一種。"],
           ["Vinyl（PVC）", "vinyl", "有些市場偏好這一種。"],
           ["Non-woven", "non-woven", "另一種常見的底材。"]
         ],
@@ -312,7 +316,7 @@
         matIntro: "The same stack of cards wants different things in different markets. What you send depends on that market's needs, not on sending everything.",
         egLabel: "For example (wallcovering): types are told apart by base material, and there are only a few, so the choice is relatively easy. Other products can be far more complicated.",
         mats: [
-          ["Coated paper", "coated paper", "Some markets get this one."],
+          ["Coated Paper", "Coated Paper", "Some markets get this one."],
           ["Vinyl (PVC)", "vinyl", "Some markets prefer this one."],
           ["Non-woven", "non-woven", "Another common base material."]
         ],
@@ -413,7 +417,7 @@
       c.mats.forEach(function (m) {
         var d = el("div", "mat");
         d.appendChild(el("h3", null, m[0]));
-        d.appendChild(el("p", "en", m[1]));
+        if (lang === "zh") d.appendChild(el("p", "en", m[1]));
         d.appendChild(el("p", "d", m[2]));
         mats.appendChild(d);
       });
@@ -492,5 +496,6 @@
     render();
   })();
   </script>
+  <script src="./desk.js"></script>
 </body>
 </html>
