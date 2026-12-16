@@ -1275,6 +1275,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // The duvet's top, in world metres. A soft crown over the open bed, a low ridge where the sheet turns back
   // in front of the sleeping pillows, and a few shallow wrinkles. The head stays low so those pillows keep
   // the seat they already have. The same function lifts the mesh and is what the fit check measures against.
+  const foldOffset = (along, ax) => along - 1.28 - .26 * ax + .05 * Math.sin(ax * 4);
   const duvetSupportY = (worldX, worldZ) => {
     const along = worldZ - north;
     const ax = (worldX - BED.x) / .66;
@@ -1292,13 +1293,20 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     // A couple of soft creases in the open white field, between the throws and the foot strip.
     const open = ease(along, 1.12, 1.24) * (1 - ease(along, 1.62, 1.74));
     const crease = open * (.011 * Math.sin(worldX * 11 + .6) * Math.sin(along * 8.5) - .012 * Math.exp(-(((along - 1.38) / .1) ** 2)));
-    return BED.top + puff + turn * ease(along, .55, .75) + wrinkle * head * foot + crease;
+    // Broad diagonal fold in the open field, fading before the turn-down and runner.
+    const drift = foldOffset(along, ax);
+    const swell = ease(along, .82, 1.16) * ease(1.88 - along, 0, .36) * (1 - ease(Math.abs(ax), .55, .96));
+    const loft = swell * (.009 + .013 * Math.exp(-((drift / .12) ** 2)));
+    return BED.top + puff + loft + turn * ease(along, .55, .75) + wrinkle * head * foot + crease;
   };
   // One profile for the mesh and for the fit check, so the measured pillow is the shape the builder sews.
   const bedPillowPoint = (u, v, spec, seed) => {
     const { w, h, d, z, yaw, dent } = spec;
     const accent = spec.accent === true || seed === 2;
-    const [px, pz] = pillowOutline(u, v, w, d);
+    const [px, outlineZ] = pillowOutline(u, v, w, d);
+    // Pinch the top seam between two soft shoulders. Leave the loaded base alone.
+    const pinch = Math.exp(-(((u - (seed % 2 ? -.13 : .08)) / .29) ** 2));
+    const pz = outlineZ + (accent ? ease(-v, .48, 1) * (.021 * pinch - .005 * (1 - u * u)) : 0);
     const along = z + pz * Math.cos(yaw) - px * Math.sin(yaw);
     const edge = Math.max(Math.abs(u), Math.abs(v)), corner = (u * v) ** 4;
     const dome = Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), .41);
@@ -1308,9 +1316,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const wave = .009 * Math.sin(4 * u + 1.4 * seed + v) + .006 * Math.sin(6 * v - 2 * u);
     const rim = wave * edge ** 2 * (accent ? .52 : .72) + .009 * corner - .004 * tuck + (accent ? .005 * u : .004 * v);
     const loft = h / 2;
-    const upper = rim * (1 - dome) + loft * dome - dent * hollow * dome
+    // Let the filling rise beside the hollow, tapering to zero at every sewn edge.
+    const fullness = accent
+      ? .016 * (1 - hollow) * ease(.65 - v, 0, .6)
+      : .017 * (1 - hollow) * ease(.45 - v, 0, .5);
+    const upper = rim * (1 - dome) + (loft + fullness) * dome - dent * hollow * dome
       - .022 * tuck * dome + .005 * Math.sin(13 * u + 4 * v + seed) * dome * edge
-      - (spec.chop ? .028 * Math.exp(-((u / .46) ** 2 + ((v + .72) / .26) ** 2)) : 0);
+      - (spec.chop ? .022 * pinch * Math.exp(-(((v + .72) / .26) ** 2)) * (1 - edge ** 8) : 0);
     const support = accent ? -loft : -loft + (foldHeight(along) + .002) * ease(along, .18, .29);
     const lower = THREE.MathUtils.lerp(rim, support, Math.min(1, dome * 1.63));
     return { px, pz, upper, lower, rim, hollow, tuck, edge, loft, accent };
@@ -1460,7 +1472,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         let shade = 1;
         const stitch = .55 + .45 * Math.abs(Math.sin(point.x * 26)) * Math.abs(Math.sin(along * 24));
         const valley = Math.exp(-(((along - 1.38) / .1) ** 2));
-        shade *= (.9 + .1 * stitch) * (1 - .14 * valley);
+        const gather = Math.exp(-(((foldOffset(along, (point.x - BED.x) / .66) - .15) / .085) ** 2));
+        shade *= (.9 + .1 * stitch) * (1 - .14 * valley) * (1 - .105 * gather * (1 - ease(ax, .55, .96)));
         for (const cover of bedCovers) {
           const dx = point.x - BED.x - cover.x, dz = along - cover.z;
           const c = Math.cos(cover.yaw), s = Math.sin(cover.yaw);
