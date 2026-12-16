@@ -152,8 +152,8 @@ test("two new scenes: rain on the window and first snow, in both languages", asy
   await open(page);
   const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).display !== "none" : null; }, sel);
   const sky = () => page.evaluate(() => getComputedStyle(document.getElementById("stage")).getPropertyValue("--sky").trim());
-  // six moods, the two new pills carry their names
-  await expect(page.locator(".theme-pill")).toHaveCount(6);
+  // eight moods; rain and snow still carry their names
+  await expect(page.locator(".theme-pill")).toHaveCount(8);
   await expect(page.locator('.theme-pill[data-theme-pick="rain"]')).toContainText("窗邊細雨");
   await expect(page.locator('.theme-pill[data-theme-pick="snow"]')).toContainText("初雪夜");
   // the weather is hidden in the sunny default
@@ -195,7 +195,7 @@ test("two new scenes: rain on the window and first snow, in both languages", asy
   await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
   await expect(page.locator('.theme-pill[data-theme-pick="rain"]')).toContainText("Rainy Window");
   await expect(page.locator('.theme-pill[data-theme-pick="snow"]')).toContainText("First Snow");
-  await expect(page.locator(".cap-meta")).toContainText(/six lighting moods/i);
+  await expect(page.locator(".cap-meta")).toContainText(/eight lighting moods/i);
   const snowAccent = await page.evaluate(() => ({ daily: getComputedStyle(document.querySelector(".daily")).color, music: getComputedStyle(document.querySelector(".music-full")).color }));
   expect(snowAccent.daily).toBe("rgb(240, 189, 131)");
   expect(snowAccent.music).toBe("rgb(240, 189, 131)");
@@ -242,6 +242,99 @@ test("two new scenes: rain on the window and first snow, in both languages", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("two more scenes: golden hour and firefly night, in both languages", async ({ page }) => {
+  await open(page);
+  const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).display !== "none" : null; }, sel);
+  const sky = () => page.evaluate(() => getComputedStyle(document.getElementById("stage")).getPropertyValue("--sky").trim());
+  // eight moods, the two new pills carry their names
+  await expect(page.locator(".theme-pill")).toHaveCount(8);
+  await expect(page.locator('.theme-pill[data-theme-pick="sunset"]')).toContainText("黃昏書桌");
+  await expect(page.locator('.theme-pill[data-theme-pick="firefly"]')).toContainText("螢火夏夜");
+  // the new touches are hidden in the sunny default
+  expect(await shown(".stage-sunsetfx")).toBe(false);
+  expect(await shown(".stage-motes")).toBe(false);
+  expect(await shown(".stage-fireflies")).toBe(false);
+
+  // golden hour: low sun behind the hills, sunset gradient window, dust motes in the beam, sun disc hidden
+  await page.locator('.theme-pill[data-theme-pick="sunset"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("sunset");
+  expect(await shown(".stage-sunsetfx")).toBe(true);
+  expect(await shown(".stage-motes")).toBe(true);
+  expect(await shown(".stage-fireflies")).toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-orb")).display)).toBe("none");
+  expect(await sky()).toBe("#e9a273");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-window")).backgroundImage)).toContain("216, 117, 90");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-motes")).animationName)).toBe("motes-drift");
+  await expect(page.locator('.theme-pill[data-theme-pick="sunset"]')).toHaveAttribute("aria-pressed", "true");
+
+  // firefly night: stars and a pale warm moon, fireflies in the room, firefly accent text is light
+  await page.locator('.theme-pill[data-theme-pick="firefly"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("firefly");
+  expect(await shown(".stage-fireflies")).toBe(true);
+  expect(await shown(".stage-sunsetfx")).toBe(false);
+  expect(await shown(".stage-motes")).toBe(false);
+  expect(await shown(".stage-night-stars")).toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-orb")).fill)).toBe("rgb(243, 237, 185)");
+  expect(await sky()).toBe("#1b3340");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".stage-fireflies"), "::before").animationName)).toContain("firefly-a");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".daily")).color)).toBe("rgb(207, 230, 166)");
+
+  // remembered after a reload
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  expect((await info(page)).theme).toBe("firefly");
+  await expect(page.locator('.theme-pill[data-theme-pick="firefly"]')).toHaveAttribute("aria-pressed", "true");
+
+  // English labels and the eight-moods copy
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("en");
+  await expect(page.locator('.theme-pill[data-theme-pick="sunset"]')).toContainText("Golden Hour");
+  await expect(page.locator('.theme-pill[data-theme-pick="firefly"]')).toContainText("Firefly Night");
+  await expect(page.locator(".cap-meta")).toContainText(/eight lighting moods/i);
+  await expect(page.locator("#uiSubtitle")).toContainText(/eight lighting moods/i);
+
+  // the photo card draws the same scenes: a warm low-sun pixel in sunset, a firefly dot in firefly night
+  const cardPixel = (px, py) => page.evaluate(async ([x, y]) => {
+    const img = new Image();
+    img.src = document.getElementById("photoPreview").src;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    return Array.from(g.getImageData(x, y, 1, 1).data);
+  }, [px, py]);
+  const takeCard = async () => { await page.locator("#btnPhoto").click(); await expect(page.locator("#photoModal")).toBeVisible({ timeout: 4000 }); await page.waitForTimeout(300); };
+  const closeCard = async () => { await page.keyboard.press("Escape"); await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 }); };
+  // sunlit: the low-sun spot is plain sky and the firefly spot is plain wall
+  await page.locator('.theme-pill[data-theme-pick="sunlit"]').click();
+  await expect.poll(async () => (await info(page)).theme).toBe("sunlit");
+  await takeCard();
+  expect((await cardPixel(1391, 272))[1]).toBeLessThan(215);
+  expect((await cardPixel(1438, 425))[2]).toBeGreaterThan(180);
+  await closeCard();
+  // sunset: a bright warm low sun
+  await page.locator('.theme-pill[data-theme-pick="sunset"]').click();
+  await takeCard();
+  const lowSun = await cardPixel(1391, 272);
+  expect(lowSun[0]).toBeGreaterThan(250); expect(lowSun[1]).toBeGreaterThan(230); expect(lowSun[2]).toBeGreaterThan(190);
+  await closeCard();
+  // firefly: a bright yellow-green dot on the dark wall
+  await page.locator('.theme-pill[data-theme-pick="firefly"]').click();
+  await takeCard();
+  const dot = await cardPixel(1438, 425);
+  expect(dot[0]).toBeGreaterThan(230); expect(dot[1]).toBeGreaterThan(230); expect(dot[2]).toBeLessThan(180);
+  await closeCard();
+
+  // eight pills still fit a phone in rows (two in Chinese, three in English) without sideways scroll
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => new Set(Array.from(document.querySelectorAll(".theme-pill")).map((b) => Math.round(b.getBoundingClientRect().y))).size)).toBeLessThanOrEqual(3); // 2 rows in Chinese, 3 with the longer English names
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("zh-Hant");
 });
 
 test("the pet is a focusable button with an aria label and a focus ring", async ({ page }) => {
