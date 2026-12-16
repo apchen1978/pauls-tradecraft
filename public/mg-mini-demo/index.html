@@ -437,12 +437,20 @@
     @keyframes mg-v2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes mg-v2-squash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.08, 0.92); } }
     @keyframes mg-pet-tap { 0% { transform: scale(1, 1); } 35% { transform: scale(1.13, 0.88); } 70% { transform: scale(0.95, 1.05); } 100% { transform: scale(1, 1); } }
-    .pet.running img { animation: mg-running-bob 180ms ease-in-out infinite; }
-    .pet.cute-mode img { animation: mg-cute-bounce 700ms ease-in-out infinite; }
-    .pet.v2-bob img { animation: mg-v2-bob 240ms ease-in-out infinite; }
-    .pet.v2-float img { animation: mg-v2-float 1.4s ease-in-out infinite; }
-    .pet.v2-squash img { animation: mg-v2-squash 320ms ease-in-out infinite; }
-    .pet.tap-pop img { animation: mg-pet-tap 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    /* The body (picture + accessory) moves together. */
+    .pet-body { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; pointer-events: none; }
+    .pet.idle:not(.dragging) .pet-body { animation: mg-breathe 3.4s ease-in-out infinite; }
+    @keyframes mg-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.024); } }
+    .pet.running .pet-body { animation: mg-running-bob 180ms ease-in-out infinite; }
+    .pet.cute-mode .pet-body { animation: mg-cute-bounce 700ms ease-in-out infinite; }
+    .pet.v2-bob .pet-body { animation: mg-v2-bob 240ms ease-in-out infinite; }
+    .pet.v2-float .pet-body { animation: mg-v2-float 1.4s ease-in-out infinite; }
+    .pet.v2-squash .pet-body { animation: mg-v2-squash 320ms ease-in-out infinite; }
+    .pet.tap-pop .pet-body { animation: mg-pet-tap 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .pet-wear { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.18s ease; }
+    .pet-wear.is-off { opacity: 0; }
+    .pet-wear.pop { animation: wear-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+    @keyframes wear-pop { 0% { transform: translateY(-10px) scale(0.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
     /* Chatty speech bubble above MG */
     .pet .state-label {
@@ -773,7 +781,7 @@
       from { transform: translateY(0) rotate(-1.6deg); }
       to { transform: translateY(-3px) rotate(1.6deg); }
     }
-    .stage.music-on .pet.idle img { animation: mg-music-sway 1.5s ease-in-out infinite alternate; }
+    .stage.music-on .pet.idle .pet-body { animation: mg-music-sway 1.5s ease-in-out infinite alternate; }
 
     /* Delight round (DSH 2026-12-16): greeting line, mood word, laser dot, clickable window, achievement badges. */
     .greet { margin: 6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
@@ -1166,6 +1174,10 @@
     .desk-extra { border-top: 1px solid var(--line); padding: 14px 0; gap: 0 28px; }
     .desk-mini { padding: 0; }
     .desk-mini > .toy-btn { width: auto; }
+    .wardrobe-box { border-top: 1px solid var(--line); padding: 14px 0; }
+    .wardrobe-note { font-size: 12px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .wardrobe-note { flex-basis: 100%; } }
+    .wear-controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface-solid); }
     .garage-portal { margin: 2px 0 14px; border-radius: 12px; }
     .toy-btn, .controls button { box-shadow: none; font-weight: 600; }
     .toy-btn.primary, .controls button.is-active {
@@ -1276,7 +1288,10 @@
 
       <div class="pet" id="pet" role="button" tabindex="0" aria-label="摸摸 MG 或叫醒牠">
         <div class="pet-shadow" aria-hidden="true"></div>
-        <img id="petImg" alt="" draggable="false" />
+        <div class="pet-body">
+          <img id="petImg" alt="" draggable="false" />
+          <svg class="pet-wear is-off" id="petWear" viewBox="0 0 132 143" aria-hidden="true"><g id="petWearFit"></g></svg>
+        </div>
         <span class="state-label" id="stateLabel" role="status" aria-live="polite"></span>
       </div>
 
@@ -1319,6 +1334,17 @@
         <button type="button" id="btnExcited" data-state="excited">⚡ 興奮 Excited</button>
         <button type="button" id="btnHeart" data-state="heart">💖 愛心 Heart</button>
         <button type="button" id="btnBlush" data-state="blush">🌸 害羞 Blush</button>
+      </div>
+    </div>
+
+    <div class="wardrobe-box">
+      <div class="poses-head"><span class="poses-title" data-i18n="wardrobeTitle">衣櫥 · 幫 MG 打扮</span><span class="wardrobe-note" data-i18n="wardrobeNote">坐著的時候會戴上，合照也拍得到</span></div>
+      <div class="controls wear-controls" id="wardrobe" role="group" aria-label="衣櫥">
+        <button type="button" data-wear="none" aria-pressed="true"><span aria-hidden="true">○</span> <span data-i18n="wearNone">不戴</span></button>
+        <button type="button" data-wear="bow" aria-pressed="false"><span aria-hidden="true">🎀</span> <span data-i18n="wearBow">蝴蝶結</span></button>
+        <button type="button" data-wear="crown" aria-pressed="false"><span aria-hidden="true">👑</span> <span data-i18n="wearCrown">小皇冠</span></button>
+        <button type="button" data-wear="flower" aria-pressed="false"><span aria-hidden="true">🌼</span> <span data-i18n="wearFlower">小花</span></button>
+        <button type="button" data-wear="party" aria-pressed="false"><span aria-hidden="true">🎉</span> <span data-i18n="wearParty">派對帽</span></button>
       </div>
     </div>
 

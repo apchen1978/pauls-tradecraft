@@ -38,6 +38,9 @@
       badge: "{n} 姿態 · 桌寵互動",
       lightLabel: "光影",
       capMeta: "即時互動 · 四種光影 · 資料只存在你的瀏覽器",
+      wardrobeTitle: "衣櫥 · 幫 MG 打扮", wardrobeNote: "坐著的時候會戴上，合照也拍得到",
+      wearNone: "不戴", wearBow: "蝴蝶結", wearCrown: "小皇冠", wearFlower: "小花", wearParty: "派對帽",
+      sayWear: { bow: "蝴蝶結好看嗎？轉一圈給你看 🎀", crown: "本喵今天是國王 👑", flower: "耳朵上開了一朵小花 🌼", party: "今天是派對日！🎉", none: "還是素顏最輕鬆～" },
       sub: "摸摸牠、丟小魚乾或毛線球、點桌面任一處叫牠跑過來，也能切換四種書桌光影氛圍。",
       tSunlit: "暖陽木桌", tMatcha: "森林書桌", tLamp: "深夜檯燈", tPeach: "蜜桃奶油",
       moodLabel: "開心指數",
@@ -178,6 +181,9 @@
       badge: "{n} Poses · Interactive Desk",
       lightLabel: "Light",
       capMeta: "Live in the browser · four lighting moods · nothing leaves your device",
+      wardrobeTitle: "Wardrobe · dress MG up", wardrobeNote: "Worn while sitting, and it shows in the photo",
+      wearNone: "Nothing", wearBow: "Bow", wearCrown: "Crown", wearFlower: "Flower", wearParty: "Party hat",
+      sayWear: { bow: "Do you like my bow? 🎀", crown: "Today I am the king 👑", flower: "A little flower by my ear 🌼", party: "It's party day! 🎉", none: "Bare fur is comfiest~" },
       sub: "Pet MG, toss a fish treat or yarn ball, click anywhere on the desk to call MG over, or switch cozy lighting moods.",
       tSunlit: "Sunlit Oak", tMatcha: "Matcha Study", tLamp: "Night Lamp", tPeach: "Peach Cream",
       moodLabel: "Happiness",
@@ -346,7 +352,7 @@
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
         autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak,
-        badgeDates: badgeDates, diaryFavs: diaryFavs
+        badgeDates: badgeDates, diaryFavs: diaryFavs, wear: wear
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -373,6 +379,51 @@
   var badges = prefs.badges && typeof prefs.badges === "object" && !Array.isArray(prefs.badges) ? prefs.badges : {};
   var badgeDates = prefs.badgeDates && typeof prefs.badgeDates === "object" && !Array.isArray(prefs.badgeDates) ? prefs.badgeDates : {};
   var diaryFavs = prefs.diaryFavs && typeof prefs.diaryFavs === "object" && !Array.isArray(prefs.diaryFavs) ? prefs.diaryFavs : {};
+  // --- Wardrobe: small accessories drawn on top of the sitting poses -----------------------------------------
+  // Coordinates follow the 132 x 143 sprite box (idle pose). WEAR_FIT lifts or lowers them per pose;
+  // poses that move the head around (running, jumping, napping) hide the accessory instead of wearing it crooked.
+  var WEAR_SVG = {
+    bow: '<g transform="translate(99 22) rotate(16)"><path d="M0 0C-6-9-17-9-16 0-17 9-6 9 0 0Z" fill="#ff8fab" stroke="#d24f75" stroke-width="1.3"/><path d="M0 0C6-9 17-9 16 0 17 9 6 9 0 0Z" fill="#ff8fab" stroke="#d24f75" stroke-width="1.3"/><path d="M-10-3q-2 3 0 6M10-3q2 3 0 6" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" fill="none"/><circle r="3.8" fill="#ff6b93" stroke="#d24f75" stroke-width="1.3"/></g>',
+    crown: '<g transform="translate(66 19)"><path d="M-15 0-17-14-8-6 0-18 8-6 17-14 15 0Z" fill="#ffd45c" stroke="#b9801a" stroke-width="1.4" stroke-linejoin="round"/><rect x="-15" y="-3.5" width="30" height="3.5" rx="1.5" fill="#f0b43a" stroke="#b9801a" stroke-width="1"/><circle cy="-18" r="2.4" fill="#ff6b93"/><circle cx="-17" cy="-14" r="2" fill="#7fc8ff"/><circle cx="17" cy="-14" r="2" fill="#7fc8ff"/><path d="M-9-9l3-3" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/></g>',
+    flower: '<g transform="translate(33 23)"><g fill="#fff6d6" stroke="#e0a93a" stroke-width="1.1"><circle cy="-6.5" r="5"/><circle cx="6.2" cy="-2" r="5"/><circle cx="3.8" cy="5.3" r="5"/><circle cx="-3.8" cy="5.3" r="5"/><circle cx="-6.2" cy="-2" r="5"/></g><circle r="3.6" fill="#ffc23d" stroke="#d98f12" stroke-width="1"/><path d="M5 9q4 4 9 3" stroke="#6ea062" stroke-width="2" fill="none" stroke-linecap="round"/></g>',
+    party: '<g transform="translate(70 18) rotate(12)"><path d="M-12 0 0-30 12 0Z" fill="#7fc8ff" stroke="#3d86c2" stroke-width="1.3" stroke-linejoin="round"/><path d="M-8.6-8 4.9-12.5M-5.1-17 2.9-19.5" stroke="#ff6b93" stroke-width="3" stroke-linecap="round"/><ellipse rx="12.5" ry="2.6" fill="#3d86c2" opacity=".55"/><circle cy="-31" r="4" fill="#ffd45c" stroke="#d99a1c" stroke-width="1.1"/></g>'
+  };
+  var WEAR_IDS = ["none", "bow", "crown", "flower", "party"];
+  var WEAR_FIT = { idle: 0, blush: 0, wave: 3, wake: 4, think: 4, cute: 8, heart: 8 };
+  var wear = WEAR_IDS.indexOf(prefs.wear) > 0 ? prefs.wear : "none";
+  var wearCardImg = null;
+  function wearCardImage() {
+    if (wear === "none") { wearCardImg = null; return; }
+    var im = new Image();
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 143" width="264" height="286">' + WEAR_SVG[wear] + "</svg>");
+    wearCardImg = im;
+  }
+  function fitWear(name) {
+    var el = document.getElementById("petWear");
+    var fit = document.getElementById("petWearFit");
+    if (!el || !fit) return;
+    var dy = WEAR_FIT[name];
+    el.classList.toggle("is-off", wear === "none" || dy === undefined);
+    if (dy !== undefined) fit.setAttribute("transform", "translate(0 " + dy + ")");
+  }
+  function putOnWear(id, announce) {
+    wear = WEAR_IDS.indexOf(id) >= 0 ? id : "none";
+    var fit = document.getElementById("petWearFit");
+    if (fit) fit.innerHTML = wear === "none" ? "" : WEAR_SVG[wear];
+    document.querySelectorAll("#wardrobe button[data-wear]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.wear === wear));
+    });
+    wearCardImage();
+    fitWear(current);
+    if (announce) {
+      var el = document.getElementById("petWear");
+      el.classList.remove("pop");
+      void el.getBoundingClientRect();
+      if (wear !== "none") el.classList.add("pop");
+      savePrefs();
+    }
+  }
+
   var DAILY_TASKS = ["fish", "yarn", "wand", "box", "laser", "throw", "chin", "music", "star"];
   function dateKey(d) {
     var t = d || new Date();
@@ -919,6 +970,7 @@
     pet.classList.toggle("idle", name === "idle");
     pet.classList.toggle("running", name === "run-left" || name === "run-right");
     pet.classList.toggle("cute-mode", name === "cute");
+    fitWear(name);
     setMotionClass(name);
     markPoseButton(name);
     var spec = ASSETS[name];
@@ -1509,6 +1561,10 @@
     g.fill();
     if (img.complete && img.naturalWidth) {
       g.drawImage(img, CARD_W / 2 - 120, cy0 + 142, 240, 260);
+      var wearDy = WEAR_FIT[current];
+      if (wearCardImg && wearCardImg.complete && wearDy !== undefined) {
+        g.drawImage(wearCardImg, CARD_W / 2 - 120, cy0 + 142 + wearDy * 260 / 143, 240, 260);
+      }
     }
 
     // speech bubble
@@ -2140,6 +2196,18 @@
     else if (key === "m") document.getElementById("btnSound").click();
     else if (map[key]) play(map[key], null, {});
   });
+
+  document.getElementById("wardrobe").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-wear]");
+    if (!b) return;
+    putOnWear(b.dataset.wear, true);
+    var t = I18N[lang];
+    if (WEAR_FIT[current] === undefined) returnToIdle();
+    setLabel(t.sayWear[wear], 2400);
+    if (wear !== "none") { var c = petCenter(); spawnParticle(c.x, c.y - 60, "✨", "var(--gold)"); }
+    playTone("pet");
+  });
+  putOnWear(wear, false);
 
   lastFriendIndex = friendIndex(interactions);
   if (streak >= 7) stage.classList.add("loyal");
