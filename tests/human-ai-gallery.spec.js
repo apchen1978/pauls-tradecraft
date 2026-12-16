@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(53);
+  expect(PIECES).toHaveLength(54);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -417,7 +417,14 @@ test("every painting names one of the six drawn frames, and the page applies tha
 test("album sleeves and existing Shanghai art lead to their own silent tracks", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(url(lang) + "#record-sleeves");
-    await expect(page.locator("#sleeves article")).toHaveCount(4);
+    await expect(page.locator("#sleeves article")).toHaveCount(5);
+    const artwork = page.locator('[data-piece="sleeve-brooklyn-night-vinyl"]');
+    await expect(artwork.locator(".sound-link")).toHaveCount(0);
+    await artwork.locator("button").click();
+    await expect(page.locator("#viewer-title")).toHaveText(lang === "zh" ? "布魯克林・雨夜黑膠" : "Brooklyn Rain & Vinyl");
+    await expect(page.locator("#viewer-track")).toBeHidden();
+    await loaded(page);
+    await page.keyboard.press("Escape");
     for (const piece of PIECES.filter(item => item.track)) {
       const card = page.locator('[data-piece="' + piece.id + '"]');
       const href = "/music-lounge/?lang=" + lang + "#" + piece.track;

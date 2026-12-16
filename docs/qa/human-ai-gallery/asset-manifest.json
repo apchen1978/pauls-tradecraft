@@ -1617,5 +1617,36 @@
         "sha256": "3b31cdc308df7913f4ca58065624b4deb185c76f61a9a2bd19842c153a7c5a6a"
       }
     ]
+  },
+  {
+    "id": "sleeve-brooklyn-night-vinyl",
+    "source": "ROOMVERSE-Brooklyn-White-Horse.png",
+    "sourceSha256": "dbfd1997c47dd6e3598c1f2b9e4579b153834d62edebade03ff2f8cc44b3e60b",
+    "derivatives": [
+      {
+        "file": "brooklyn-night-vinyl.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 156632,
+        "quality": 83,
+        "sha256": "a659ddda6ebfd3c422b21fb64bf43a795c93418efc30ae923087c1b898975eae"
+      },
+      {
+        "file": "brooklyn-night-vinyl-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 69714,
+        "quality": 79,
+        "sha256": "aa95b51de9e18b5ace1e3e8ae96aa810fac15c58673c35ee365a746d5a56899c"
+      },
+      {
+        "file": "brooklyn-night-vinyl-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 28446,
+        "quality": 76,
+        "sha256": "049d0e180d8f72b674ccf649c3772cacde6009938e45ba45592f91c659a0dbf0"
+      }
+    ]
   }
 ]
