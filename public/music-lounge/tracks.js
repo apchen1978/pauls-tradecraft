@@ -6,7 +6,7 @@ export const COPY = {
     credit: "Paul × AI 共同創作",
     hint: "挑一首，點了再聽。一次播放一首。",
     featured: "主打",
-    featuredNote: "新近最滿的一首：鋼琴、長笛、弦樂與法國號，在海光裡推開。",
+    featuredNote: "打開下方選單，試試同一段旋律換成吉他或薩克斯風。",
     morning: "早晨",
     morningNote: "窗邊的第一道光。",
     afternoon: "午後",
@@ -45,7 +45,7 @@ export const COPY = {
     credit: "Paul × AI, co-created",
     hint: "Choose a track and press play. One track at a time.",
     featured: "Featured",
-    featuredNote: "The fullest piece yet: piano, flutes, strings and horns opening onto the sea light.",
+    featuredNote: "Try the same phrase on guitar or saxophone with the selector below.",
     morning: "Morning",
     morningNote: "The first light at the window.",
     afternoon: "Afternoon",
@@ -81,6 +81,31 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "first-train", title: { zh: "雨霽首班車", en: "First Train After Rain" },
+    engine: "recording", seconds: 60, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/first-train.webp",
+    video: "https://youtu.be/w7soOlkdTFI",
+    mood: { zh: "雨停了，玻璃上的晨光跟著低音一閃一閃。", en: "Glints of morning light over a springy synth bass." },
+    made: { zh: "六個短音先在高處亮起，低音才跟進。中段抽掉一拍，回來時讓旋律先走，亮音晚半拍接上。", en: "Six bright notes introduce the hook before the bass comes in. After a brief silence the melody returns, half a beat ahead of the glassy accents." },
+  },
+  {
+    id: "morning-pour-extended", title: { zh: "早安咖啡 · 加長版", en: "Morning Pour · Extended" },
+    engine: "recording", seconds: 123, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/morning-pour.webp?v=1",
+    mood: { zh: "一小串鋼琴，杯沿輕碰般的鐵琴回音。", en: "A piano phrase and a chime as light as a tap on porcelain." },
+    made: { zh: "第二段先留給鋼琴獨奏。等樂句快走完，鐵琴才回一兩個音。", en: "The piano takes the new phrase alone. The mallets wait until the end to answer with just a note or two." },
+  },
+  {
+    id: "sunday-waltz-extended", title: { zh: "週日華爾滋 · 加長版", en: "Sunday Waltz · Extended" },
+    engine: "recording", seconds: 93, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/sunday-waltz.webp?v=1",
+    mood: { zh: "輕輕搖曳的三拍，留給週日的長午後。", en: "An easy sway in three for a long Sunday afternoon." },
+    made: { zh: "第二段左手空出一拍，和弦也少了一個低音。換和弦時收起踏板，讓旋律的尾音透出來。", en: "The left hand leaves a beat open and drops a bass note in the second passage. The pedal lifts between chords so the ends of phrases stay clear." },
+  },
+  {
+    id: "rain-at-the-shikumen", title: { zh: "雨落石庫門", en: "Rain at the Shikumen" },
+    engine: "recording", seconds: 110, rooms: [], loungeOnly: true, cover: "/gallery/assets/roomverse-room04-shanghai-shikumen-door-mobile.webp",
+    mood: { zh: "石庫門外的雨，隔著一扇窗聽琴。", en: "Quiet piano by a rain-streaked window in Shanghai." },
+    made: { zh: "這段鋼琴在《上海浮光》的休息時段響起。三十二小節沿著 F 大調慢慢展開。", en: "This piano piece plays during a break in SH Sensation. It unfolds over thirty-two bars in F major." },
+  },
+  {
     id: "morning-pour", title: { zh: "早安咖啡", en: "Morning Pour" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "morning", index: 0, cover: "/music-lounge/covers/morning-pour.webp?v=1",
     mood: { zh: "114 BPM 陽光 D 大調，木箱鼓、鋼琴與鐵琴輕快開場", en: "114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove." },
     made: { zh: "這首 114 BPM、D 大調的 40 小節原創早晨曲，以開放清亮的平台鋼琴主旋律搭配真實木箱鼓、Hi-Hat、小沙鈴與軟槌鐵琴（VCSL CC0 取樣）推動輕巧切分律動。副歌與半拍橋段鋪上立體聲暖墊音與真實小提琴弦樂，約 84 秒後順滑循環回開頭。", en: "An original 40-bar D-major morning track at 114 BPM: bright grand piano leads over a breezy syncopated groove built from real cajon, hi-hat, small shaker and soft-mallet vibraphone (VCSL CC0 samples). A stereo pad and sampled violin section lift the chorus and half-time bridge, looping after about 84 seconds." },
@@ -103,7 +128,7 @@ export const TRACKS = [
   {
     id: "afternoon-ascending", title: { zh: "午後上行", en: "Afternoon Ascending" }, rooms: ["Room 01", "Room 03", "Room 04"], engine: "night", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-4-v1.webp",
     mood: { zh: "鬆弛的爵士鼓上，右手即興慢慢上行", en: "The right hand climbs over a laid-back jazz groove." },
-    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主，推進與高潮段鋪一層小提琴取樣長音（CC0 取樣）。v36 只重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums, with a sustained violin layer (CC0 samples) through the build and peak. Version 36 rewrote only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
+    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主，推進與高潮段鋪一層小提琴取樣長音（CC0 取樣）。重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums, with a sustained violin layer (CC0 samples) through the build and peak. Paul and AI revised only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
   },
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
@@ -117,7 +142,7 @@ export const TRACKS = [
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/music-lounge/covers/brooklyn-windowsill.webp?v=1",
-    mood: { zh: "窗臺上，R&B 的節拍與和弦，旋律只做點綴", en: "On the windowsill: an R&B beat and chords, with the melody as an ornament." },
+    mood: { zh: "窗外的燈一盞盞亮起。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Electric piano rolls over a slow R&B groove. The bass slides into place, and the melody arrives just behind the beat." },
     made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音。旋律不是一條連續的線，而是短短的點綴與呼應，兩遍用不同的音並刻意慢半拍，主奏音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, and the bass glides to the next root every fourth bar. The melody is short ornaments and answers rather than a continuous line, with different notes on each pass played a little behind the beat, and the lead voice can be changed on the card. Two bars land on D, 32 bars in all." },
   },
   {
