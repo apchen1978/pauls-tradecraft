@@ -2732,7 +2732,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   function updateBrooklynPrint(mood) {
     const isNight = mood === "night" || mood === "series";
     if (isNight && !blueHourBrooklyn) {
-      blueHourBrooklyn = art("room02-blue-hour-frame-v1.webp", { apply: () => updateBrooklynPrint(live.mood) });
+      blueHourBrooklyn = art("room02-blue-hour-frame-v2.webp", { apply: () => updateBrooklynPrint(live.mood) });
     }
     brooklynPrint.map = isNight && blueHourBrooklyn?.image ? blueHourBrooklyn : daytimeBrooklyn;
     brooklynPrint.needsUpdate = true;

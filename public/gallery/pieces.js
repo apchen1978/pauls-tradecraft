@@ -371,7 +371,7 @@ export const PIECES = [
   },
   {
     id: "room02-blue-hour", date: "2026-11-25", frame: "pale-oak", width: 1440, height: 810,
-    image: "assets/room02-blue-hour.webp", imageSmall: "assets/room02-blue-hour-mobile.webp", thumbnail: "assets/room02-blue-hour-thumb.webp",
+    image: "assets/room02-blue-hour.webp?v=2", imageSmall: "assets/room02-blue-hour-mobile.webp?v=2", thumbnail: "assets/room02-blue-hour-thumb.webp?v=2",
     title: { zh: "布魯克林的藍色時刻", en: "Brooklyn at Blue Hour" },
     alt: { zh: "暮色中的紅磚屋頂、逃生梯、月牙和一扇暖色窗。", en: "Brick rooftops, a fire escape, a crescent and a warm window at dusk." },
     caption: { zh: "Room 02 夜晚與追劇心情的床邊掛畫。", en: "A print beside the Room 02 bed in late-night and series moods." },
