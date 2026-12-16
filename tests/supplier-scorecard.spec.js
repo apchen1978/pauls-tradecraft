@@ -36,7 +36,7 @@ const profiles = [
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`supplier scorecard ${lang} ${width}: first-screen contrast and responsive sections`, async ({ page }) => {
+    test(`supplier scorecard ${lang} ${width}: first-screen choices and responsive workbench`, async ({ page }) => {
       const problems=[];
       page.on("pageerror",error=>problems.push(error.message));
       page.on("console",message=>{if(message.type()==="error")problems.push(message.text());});
@@ -56,10 +56,16 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#supplier-contact-link")).toHaveText(lang==="zh"?"回到作品集":"Back to the portfolio");
       await expect(page.locator("#supplier-contact-link")).toHaveAttribute("href",`/?lang=${lang}#selected-works`);
       await expect(page.locator(".supplier-portraits")).toHaveCount(0);
-      const bounds=await page.locator("#hero-backup").boundingBox();
+      await expect(page.locator("[data-pick]")).toHaveCount(3);
+      const bounds=await page.locator("#round-skip").boundingBox();
       expect(bounds.y+bounds.height).toBeLessThanOrEqual(width===390?844:900);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
-      expect(await page.locator(".hero-art img").evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+      for (const image of await page.locator("#round-cards img").all()) {
+        expect(await image.evaluate(img => img.complete && img.naturalWidth > 0)).toBeTruthy();
+      }
+      await page.locator("#round-skip").click();
+      await expect(page.locator("#hero-backup")).toBeInViewport();
+      await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       await expect(page.locator("#flip-title")).toContainText(lang==="zh"?"翻盤":"change");
       await expect(page.locator("#reevaluate-list li")).toHaveCount(1);
       await expect(page.locator("#reevaluate-list")).toContainText(lang==="zh"?"目前情境沒有會改變第一名的待補證據。":"No pending evidence changes the leader in this scenario.");
@@ -188,5 +194,55 @@ test("supplier scorecard: switching to the price-sensitive scenario updates the 
     await expect(page.locator(".answer-hint")).not.toContainText(lang === "zh" ? "預設情境" : "default scenario");
     await page.locator("#profile-controls button").nth(1).click();
     await expect(page.locator(".answer-hint")).toContainText(lang === "zh" ? "你選的情境" : "scenario you picked");
+  }
+});
+
+for (const lang of ["zh", "en"]) {
+  test(`supplier challenge: choose, check evidence, reconsider and reset (${lang})`, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(`${base}?lang=${lang}`);
+    for (const id of ["A","B","C"]) {
+      await page.locator(`[data-pick="${id}"]`).click();
+      await expect(page.locator(".initial-pick")).toHaveAttribute("data-pick",id);
+      await expect(page.locator("#round-cards")).toContainText("5/5");
+      await page.locator('[data-pick="A"]').click();
+      await expect(page.locator(".round-verdict h2")).toContainText("A");
+      await expect(page.locator("#page-title")).toContainText(id);
+      await page.locator("#round-reset").click();
+      await expect(page.locator("#round")).toHaveAttribute("data-stage","pick");
+    }
+  });
+}
+test("assumptions keep the active scenario and every custom weight", async ({page}) => {
+  await page.goto(base+"?lang=zh");
+  const weights = () => page.locator(".weight-row input").evaluateAll(inputs=>inputs.map(input=>input.value));
+  for (let i=0;i<4;i++) {
+    await page.locator(".profile-button").nth(i%3).click();
+    if (i===3) {
+      await page.locator(".weights summary").click();
+      await page.locator(".weight-row input").first().press("ArrowRight");
+    }
+    const label = page.locator("[data-copy=defaultScenario]");
+    const scenario = await label.innerText(), prior = await weights();
+    const bars = page.locator("#rank-bars"), original = await bars.innerText();
+    const switches = page.locator(".sensitivity-item").first().locator("input");
+    await switches.first().check();
+    await expect(page.locator("#hero-primary")).toContainText(["A","B","C","A"][i]);
+    expect(await bars.innerText()).not.toEqual(original);
+    await expect(label).toHaveText(scenario);
+    expect(await weights()).toEqual(prior);
+    await switches.last().check();
+    await expect(switches.first()).not.toBeChecked();
+    await expect(label).toHaveText(scenario);
+    expect(await weights()).toEqual(prior);
+    await switches.last().uncheck();
+    expect(await bars.innerText()).toEqual(original);
+    if (i===3) {
+      await page.locator("[data-pick=C]").click();
+      await page.locator("[data-lang=en]").click();
+      await page.locator("[data-pick=B]").click();
+      await expect(page.locator("#page-title")).toContainText("C to B");
+      expect(await weights()).toEqual(prior);
+    }
   }
 });

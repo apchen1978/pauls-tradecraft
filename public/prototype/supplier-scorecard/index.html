@@ -38,12 +38,14 @@
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-art"><img src="hero.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(max-width: 700px) calc(100vw - 32px), 1200px" width="1600" height="700" fetchpriority="high" alt="" data-art></div>
-      <div class="hero-copy">
-        <p class="eyebrow"><span data-copy="projectName">供應商評級台 · Supplier Scorecard</span><span class="sample-pill" data-copy="sample">示範情境 · 示範資料 · 成效未驗證</span></p>
-        <h1 id="page-title" data-copy="headline">這筆單交給哪家工廠？</h1>
-        <p class="lead" data-copy="lead">價格只是起點：先過資格、看證據，才決定誰能當主力。</p>
+      <div id="round">
+        <div class="round-head"><span id="round-badge"></span><span data-copy="sample">示範情境 · 示範資料 · 成效未驗證</span></div>
+        <h1 id="page-title" tabindex="-1">這筆單交給哪家工廠？</h1>
+        <p id="round-brief"></p>
+        <div id="round-cards"></div>
+        <div class="round-links"><button id="round-reset" type="button" hidden></button><a id="round-skip" href="#workbench"></a></div>
       </div>
+      <div id="workbench" tabindex="-1"><h2 id="desk-title">評級工作台</h2></div>
       <div class="contrast" aria-labelledby="contrast-title">
         <div class="contrast-heading"><p class="eyebrow" data-copy="contrastEyebrow">先看差別</p><h2 id="contrast-title" data-copy="contrastTitle">便宜，能直接當主力嗎？</h2><p class="contrast-context" id="contrast-context">（以價格敏感型為例）</p></div>
         <article class="contrast-card naive"><span class="contrast-kicker" data-copy="naiveLabel">只看價格與分數</span><div class="winner"><span class="winner-id">C</span><div><strong data-copy="naiveWinner">新廠 · 只看分數排第一</strong><p data-copy="naiveReason">報價最低，待核實資料暫以中間值代入。</p></div></div></article>
