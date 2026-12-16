@@ -1800,62 +1800,124 @@
   {
     "id": "roomverse-shanghai-after-rain",
     "source": "docs/gallery/sources/roomverse-shanghai-after-rain-source.webp",
-    "sourceSha256": "0649b61ba9a979f554e3953c6047c23743e1174413526016dab9607f61aa9670",
+    "sourceSha256": "62566298354a63291ac6e9f6aa410625bd3bd4c257dd2fbe27707a738d78121a",
     "derivatives": [
       {
         "file": "roomverse-shanghai-after-rain.webp",
         "width": 1600,
         "height": 756,
-        "bytes": 267836,
+        "bytes": 276096,
         "quality": 83,
-        "sha256": "5fc6c4b09527f83b8d299bfcf1861d00a0f996740fd3157d42b22b08894a353d"
+        "sha256": "fb739a6b8888acd2f9afec4179b405df2fbff0753ad68ba4902a20da096c40ae"
       },
       {
         "file": "roomverse-shanghai-after-rain-mobile.webp",
         "width": 800,
         "height": 378,
-        "bytes": 72880,
+        "bytes": 76570,
         "quality": 77,
-        "sha256": "64ffdc39409c5bc2f7d9915685e9c3caa669c635ca9f2fbbe5bf185f0b5de61b"
+        "sha256": "9d824e8aa0a01bd5f35631f7bdccae67625fd332edbcfdb59510769741c7600a"
       },
       {
         "file": "roomverse-shanghai-after-rain-thumb.webp",
         "width": 800,
         "height": 378,
-        "bytes": 67880,
+        "bytes": 70706,
         "quality": 75,
-        "sha256": "041768412b24bb78d431bbe33a329a38562ec5519978c6ec74a8ff824d473ddb"
+        "sha256": "41e0cb2bf6e0e280055917de7690ff5c2e48a7cc7dbdbd9a6d16d295938bcca0"
       }
     ]
   },
   {
     "id": "roomverse-shanghai-window-nap",
     "source": "docs/gallery/sources/roomverse-shanghai-window-nap-source.webp",
-    "sourceSha256": "4d9a623c3bbc488080340e73ba6665206204cc2165350823972277dca0038f59",
+    "sourceSha256": "b9f0bc97a26c57e32e2977ae078b94ce5495c8e0561415d7318f8a65192df1e3",
     "derivatives": [
       {
         "file": "roomverse-shanghai-window-nap.webp",
         "width": 1064,
         "height": 1478,
-        "bytes": 377912,
+        "bytes": 352022,
         "quality": 83,
-        "sha256": "2b119c7e3f6a22d8388433841db8a52ed1d16899b2f32c107c4c0b0ecdd93ed1"
+        "sha256": "106f9f1cc85d4e328dd9789769261d2bf1a7d5e6089924f0c0cb3d7307cf5471"
       },
       {
         "file": "roomverse-shanghai-window-nap-mobile.webp",
         "width": 800,
         "height": 1111,
-        "bytes": 200196,
+        "bytes": 190532,
         "quality": 77,
-        "sha256": "114bc6d800e392970adfc4f5b9d12f701f1d5f56c332c5b51d73b56b7088d971"
+        "sha256": "3f6b2018f6a2b9226a7d0009c18c09839d317c724a3da845b47962ffdb06c0aa"
       },
       {
         "file": "roomverse-shanghai-window-nap-thumb.webp",
         "width": 480,
         "height": 667,
-        "bytes": 78792,
+        "bytes": 73918,
         "quality": 75,
-        "sha256": "44988cb2ef6cc9b9e46fcfe610868442aa8a1c8fed484bf8f0db12119b481346"
+        "sha256": "98fe635e1822563a668a06cfe8958d859692b1b9e6145a33f30a2af22ae8c422"
+      }
+    ]
+  },
+  {
+    "id": "roomverse-taipei-afternoon",
+    "source": "docs/gallery/sources/roomverse-taipei-afternoon-source.webp",
+    "sourceSha256": "57e881c209f3578c40c7c69b1e5e6399187fffa0eb4f848f5a70f2efbf1783f1",
+    "derivatives": [
+      {
+        "file": "roomverse-taipei-afternoon.webp",
+        "width": 816,
+        "height": 1020,
+        "bytes": 241880,
+        "quality": null,
+        "sha256": "57e881c209f3578c40c7c69b1e5e6399187fffa0eb4f848f5a70f2efbf1783f1"
+      },
+      {
+        "file": "roomverse-taipei-afternoon-mobile.webp",
+        "width": 800,
+        "height": 1000,
+        "bytes": 136504,
+        "quality": 75,
+        "sha256": "a9433f79dd20e1ab81e26320a49efe1e12e48bc2dfcd95da6bde4f698e0971a6"
+      },
+      {
+        "file": "roomverse-taipei-afternoon-thumb.webp",
+        "width": 480,
+        "height": 600,
+        "bytes": 51776,
+        "quality": 72,
+        "sha256": "c71bf04634826f10e50a3356bdb26a3e5cfd912321522f71a823b05c4564a6a5"
+      }
+    ]
+  },
+  {
+    "id": "roomverse-taipei-101",
+    "source": "docs/gallery/sources/roomverse-taipei-101-source.webp",
+    "sourceSha256": "4acaaa2c24aad1ca391d928deec45e441cf59c5f9a85c98dcee89d159a688e59",
+    "derivatives": [
+      {
+        "file": "roomverse-taipei-101.webp",
+        "width": 1070,
+        "height": 1470,
+        "bytes": 182998,
+        "quality": 85,
+        "sha256": "960569427cf9ed7ce606c8c0e7e5d277fecb866bbd6b1710fd1af2f5a016c154"
+      },
+      {
+        "file": "roomverse-taipei-101-mobile.webp",
+        "width": 800,
+        "height": 1099,
+        "bytes": 73842,
+        "quality": 75,
+        "sha256": "c6fcb0f729194627e46bdb172b9263046c077cd45db00a9047e0bec60f3158be"
+      },
+      {
+        "file": "roomverse-taipei-101-thumb.webp",
+        "width": 480,
+        "height": 659,
+        "bytes": 31846,
+        "quality": 72,
+        "sha256": "24d30657a2e0a0d1692fa701dcac3c7547e7bf944665b9e26abf3a1408c59630"
       }
     ]
   }

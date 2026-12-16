@@ -45,14 +45,19 @@ test("Taipei cover opens its painting and preserves language", async ({ page }) 
     expect(await sign.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
     const plaque = await sign.boundingBox();
     const poster = await page.locator("#poster").boundingBox();
-    // Landmarks measured in the wide and portrait poster artwork, relative to image width.
-    const [center, molding, frame] = width > 768 ? [.719, .017, .058] : [.80, .11, .282];
-    expect(Math.abs(plaque.x + plaque.width / 2 - (poster.x + center * poster.width))).toBeLessThan(1);
     expect(plaque.x + plaque.width).toBeLessThan(poster.x + poster.width);
-    // The transparent top and bottom margins each occupy 13% of the sign texture.
-    const inset = plaque.height * .13;
-    expect(plaque.y + inset).toBeGreaterThan(poster.y + molding * poster.width);
-    expect(plaque.y + plaque.height - inset).toBeLessThan(poster.y + frame * poster.width);
+    if (width > 768) {
+      // Right wall starts at x=1545 in the 1815px panorama. Keep clear of the corner.
+      expect(plaque.x).toBeGreaterThan(poster.x + .852 * poster.width);
+      expect(plaque.y).toBeGreaterThan(poster.y + .06 * poster.width);
+      expect(plaque.y + plaque.height).toBeLessThan(poster.y + .20 * poster.width);
+    } else {
+      // The portrait keeps the plaque between the molding and the top of the print.
+      expect(Math.abs(plaque.x + plaque.width / 2 - (poster.x + .80 * poster.width))).toBeLessThan(1);
+      const inset = plaque.height * .13;
+      expect(plaque.y + inset).toBeGreaterThan(poster.y + .11 * poster.width);
+      expect(plaque.y + plaque.height - inset).toBeLessThan(poster.y + .282 * poster.width);
+    }
     await page.locator("#roomPainting").click();
     await expect(page).toHaveURL(new RegExp("gallery/\\?lang=" + lang + "#room01-taipei-xiangshan$"));
     await expect(page.locator("#viewer")).toBeVisible();

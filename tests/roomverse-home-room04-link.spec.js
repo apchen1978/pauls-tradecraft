@@ -12,10 +12,10 @@ for (const lang of ["zh", "en"]) {
       await expect(card.getByRole("link", { name: lang === "zh" ? "走進去看: 上海·慢板" : "Step inside: Shanghai, Slowly" }))
         .toHaveAttribute("href", `/prototype/roomverse-3d/cafe/?from=home&lang=${lang}`);
       const room04Image = card.locator(lang === "zh"
-        ? 'img[alt*="上海紅磚咖啡廳窗邊的年輕人"]'
-        : 'img[alt^="A young person works at a laptop by the window of a red-brick Shanghai cafe"]');
+        ? 'img[alt*="上海咖啡館窗邊的橘貓"]'
+        : 'img[alt^="A ginger cat naps beside a cup of coffee"]');
       await room04Image.scrollIntoViewIfNeeded();
-      await expect.poll(() => room04Image.getAttribute("src")).toContain("roomverse-room04-shanghai-slowly-cover-v3-thumb.webp?v=2");
+      await expect.poll(() => room04Image.getAttribute("src")).toContain("poster-shanghai-mobile.webp");
       await room04Image.evaluate((image) => image.decode());
       await page.goto(`/prototype/roomverse-3d/cafe/?lang=${lang}`);
       const poster = page.locator("#poster");
