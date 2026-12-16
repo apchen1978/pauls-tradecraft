@@ -17,9 +17,9 @@ const markFor = (item) => MARKS[[...String(item.title)].reduce((sum, ch) => sum 
 const SHADOW = "shadow-[5px_5px_0_var(--color-ink)] hover:shadow-[8px_10px_0_var(--color-ink)]";
 
 const CREATIVE_IMAGES = [
-  ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp"],
+  ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp?v=2"],
   ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp"],
-  ["wastetime", "/images/creative-waste-time.webp"],
+  ["wastetime", "/images/creative-waste-time.webp?v=2"],
   ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp"],
   ["/prototype/code-words/", "/images/creative-code-words.webp"],
   ["one-listen", "/images/creative-one-listen.webp"],
