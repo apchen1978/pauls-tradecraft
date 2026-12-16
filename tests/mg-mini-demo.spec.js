@@ -171,7 +171,7 @@ test("reduced motion turns the CSS animation off", async ({ browser }) => {
   await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
   await page.locator("#btnDance").click();
   await page.waitForTimeout(300);
-  expect(await page.evaluate(() => getComputedStyle(document.getElementById("petImg")).animationName)).toBe("none");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("#pet .pet-body")).animationName)).toBe("none");
   await ctx.close();
 });
 
@@ -225,7 +225,7 @@ test("the desk waltz makes the resting cat sway, and the theme pills say which o
   await page.waitForTimeout(250);
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
-  await expect.poll(async () => page.evaluate(() => getComputedStyle(document.getElementById("petImg")).animationName), { timeout: 4000 }).toBe("mg-music-sway");
+  await expect.poll(async () => page.evaluate(() => getComputedStyle(document.querySelector("#pet .pet-body")).animationName), { timeout: 4000 }).toBe("mg-music-sway");
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).not.toHaveClass(/music-on/, { timeout: 4000 });
 });
@@ -615,4 +615,27 @@ test("the favourites card and its button speak English", async ({ page }) => {
   await expect(page.locator("#photoTitle")).toHaveText("My favourite lines");
   expect(await page.evaluate(() => document.getElementById("photoPreview").alt)).toBe("A card of my favourite lines");
   expect(await page.evaluate(() => document.getElementById("photoDownload").getAttribute("download"))).toBe(`mg-favourite-lines-${localDateKey()}.png`);
+});
+
+test("the wardrobe dresses MG, follows the sitting poses, hides while napping, and is remembered", async ({ page }) => {
+  await open(page);
+  const wearOff = () => page.evaluate(() => document.getElementById("petWear").classList.contains("is-off"));
+  expect(await page.evaluate(() => document.getElementById("petWearFit").innerHTML)).toBe("");
+  await page.locator('#wardrobe [data-wear="bow"]').click();
+  await expect(page.locator('#wardrobe [data-wear="bow"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#stateLabel")).toContainText("蝴蝶結");
+  // MG may be out on a walk; the bow shows as soon as it sits down
+  await expect.poll(wearOff, { timeout: 8000 }).toBe(false);
+  expect(await page.locator("#petWearFit path").count()).toBeGreaterThan(0);
+  // sitting poses lift the accessory a little; napping hides it
+  await page.locator("#btnCute").click();
+  await expect.poll(() => page.locator("#petWearFit").getAttribute("transform")).toBe("translate(0 8)");
+  await page.locator("#btnSleep").click();
+  await expect.poll(wearOff).toBe(true);
+  // remembered after a reload, and the English labels follow
+  await page.goto(PAGE + "?lang=en", { waitUntil: "load" });
+  await expect(page.locator('#wardrobe [data-wear="bow"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#wardrobe [data-wear="crown"]')).toContainText("Crown");
+  await page.locator('#wardrobe [data-wear="none"]').click();
+  await expect.poll(wearOff).toBe(true);
 });
