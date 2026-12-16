@@ -1072,6 +1072,26 @@
       .badges-box { padding: 10px 12px 12px; }
     }
 
+    /* Desktop: frame the desk like a little room, while keeping touch layouts as-is. */
+    @media (min-width: 1024px) {
+      .topbar, header, .stage-wrap, .panel-dock, footer { max-width: 1020px; }
+      .stage {
+        min-height: clamp(398px, 48vh, 436px);
+        border-color: color-mix(in srgb, var(--desk-edge) 36%, var(--line));
+        border-radius: 24px;
+        background:
+          radial-gradient(ellipse at 75% 18%, var(--sun-glow), transparent 55%),
+          radial-gradient(ellipse at 9% 43%, color-mix(in srgb, var(--hills) 16%, transparent), transparent 43%),
+          linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bot) 62.8%,
+            var(--desk-edge) 63%, var(--desk-top) 64%, var(--desk-bot) 100%);
+        box-shadow:
+          0 28px 60px -32px var(--shadow-pet),
+          0 8px 20px -13px var(--shadow-pet),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      }
+      .pet { width: 142px; height: 154px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
