@@ -7,31 +7,36 @@ import { useLang } from "../i18n.jsx";
 const STORIES = [
   {
     id: "collab-story",
-    poster: "/prototype/collab-story/og.jpg",
+    poster: "/prototype/collab-story/home-card-1200.webp",
+    posterSmall: "/prototype/collab-story/home-card-800.webp",
     zh: { tag: "01 · 人與 AI 怎麼分工", title: "一個人想得到，一群人做得更好", body: "我和 CC、ChatGPT 腦力激盪，按任務分工、交叉覆核，最後由我決定是否上線。" },
     en: { tag: "01 · How human and AI split the work", title: "One person can imagine it. A team does it better.", body: "I brainstorm with CC and ChatGPT, assign the work and arrange a cross-check. I decide when to publish." },
   },
   {
     id: "ai-learning-story",
-    poster: "/prototype/ai-learning-story/og.jpg",
+    poster: "/prototype/ai-learning-story/home-card-1200.webp",
+    posterSmall: "/prototype/ai-learning-story/home-card-800.webp",
     zh: { tag: "02 · 怎麼開始學 AI", title: "從一件事開始學會 AI", body: "先挑一件最煩的小事；問「做錯了能不能復原」；只給剛好夠用的權限。" },
     en: { tag: "02 · How to start learning AI", title: "Start with one chore, not all of AI", body: "Pick the one messy chore; ask whether a mistake can be undone; grant only the access that is needed." },
   },
   {
     id: "one-deal-story",
-    poster: "/prototype/one-deal-story/og.jpg",
+    poster: "/prototype/one-deal-story/home-card-1200.webp",
+    posterSmall: "/prototype/one-deal-story/home-card-800.webp",
     zh: { tag: "03 · 一筆生意走一遍", title: "一筆生意：開發 → 承諾 → 利潤", body: "12 個示範候選只有 4 個值得先談；一筆示範訂單在承諾閘門先被擋下，補齊確認才進入人工審核。" },
     en: { tag: "03 · One deal, start to finish", title: "One deal: develop → commit → profit", body: "Of 12 example prospects only 4 deserve sales time now; an example order is held at the commitment gate until it is confirmed." },
   },
   {
     id: "supplier-story",
-    poster: "/prototype/supplier-story/og.jpg",
+    poster: "/prototype/supplier-story/home-card-1200.webp",
+    posterSmall: "/prototype/supplier-story/home-card-800.webp",
     zh: { tag: "04 · 報價最低，能當主力嗎", title: "供應商評級台：價格只是起點", body: "三家示範工廠，報價最低的新廠只看分數排第一；先判門檻、補上證據，名次才算數。" },
     en: { tag: "04 · Cheapest quote, main supplier?", title: "Supplier Scorecard: price is only the start", body: "Three example factories: the cheapest new plant tops a score-only ranking. Gates first, then evidence, and only then does the rank count." },
   },
   {
     id: "rfq-story",
-    poster: "/prototype/rfq-story/og.jpg",
+    poster: "/prototype/rfq-story/home-card-1200.webp",
+    posterSmall: "/prototype/rfq-story/home-card-800.webp",
     zh: { tag: "05 · 缺資料的詢價怎麼判斷", title: "這張海外訂單，現在該不該報價？", body: "先標出未知、證據齊了才報價；買方改口後，原決定過期，由人重新判斷。" },
     en: { tag: "05 · Judging an incomplete inquiry", title: "This overseas order: quote now, or not?", body: "Mark the unknowns first and quote only once the evidence is in; when the buyer changes terms, the old decision goes stale and a person decides again." },
   },
@@ -62,13 +67,22 @@ export default function AnimatedStories() {
                     aria-label={`${s.title} — ${c.play}`}
                     className="story-card__poster relative block overflow-hidden max-md:row-span-2 max-md:aspect-auto! max-md:w-full max-md:min-w-0 max-md:min-h-20 max-md:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan"
                   >
-                    <img src={story.poster} width="1200" height="630" alt="" loading="lazy" decoding="async" className="story-card__img max-md:absolute max-md:inset-0 block h-full w-full object-cover" />
+                    <img
+                      src={story.poster}
+                      srcSet={`${story.posterSmall} 800w, ${story.poster} 1200w`}
+                      sizes="(max-width: 767px) 104px, (max-width: 1279px) 46vw, 234px"
+                      width="1200"
+                      height="630"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="story-card__img max-md:absolute max-md:inset-0 block h-full w-full object-cover"
+                    />
                     <span aria-hidden="true" className="story-card__sheen" />
                     <span aria-hidden="true" className="story-card__play">
                       <span className="story-card__ring" />
                       <Play size={20} weight="fill" />
                     </span>
-                    <span className="story-card__time max-md:hidden">35 s</span>
                   </a>
                   <div className="flex flex-1 flex-col p-4 max-md:contents">
                     <p className="font-mono text-xs font-semibold text-amber max-md:self-end">{s.tag}</p>
