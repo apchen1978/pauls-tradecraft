@@ -448,6 +448,22 @@ export const PIECES = [
     made: { zh: "這幅畫取自《雨霽首班車》的方形唱片封面，保留原來的完整構圖。", en: "The original square sleeve for First Train After Rain, shown here without cropping." },
   },
   {
+    id: "sleeve-brooklyn-windowsill", track: "brooklyn-windowsill", date: "2026-12-17", frame: "walnut-gold", width: 1254, height: 1254,
+    image: "assets/sleeve-brooklyn-windowsill.webp", imageSmall: "assets/sleeve-brooklyn-windowsill-mobile.webp", thumbnail: "assets/sleeve-brooklyn-windowsill-thumb.webp",
+    title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" },
+    alt: { zh: "窗台上擺著咖啡、盆栽和三本書，窗外是磚樓的防火梯與屋頂水塔。", en: "Coffee, a potted plant and three books on a sill overlooking a brick building with a fire escape and rooftop water tower." },
+    caption: { zh: "隔街的防火梯還在陰影裡，陽光已經爬上書脊。", en: "The fire escape across the street is still in shadow. Sunlight has reached the spines of the books." },
+    made: { zh: "畫廊版沿用唱片封面的構圖，以油畫筆觸描出杯沿的亮光、窗台的木紋和對街的紅磚。", en: "This gallery interpretation keeps the sleeve’s composition, using oil-style brushstrokes on the rim of the cup, the wood grain and the brickwork across the street." },
+  },
+  {
+    id: "sleeve-golden-tide", track: "golden-tide", date: "2026-12-17", frame: "pale-oak", width: 1254, height: 1254,
+    image: "assets/sleeve-golden-tide.webp", imageSmall: "assets/sleeve-golden-tide-mobile.webp", thumbnail: "assets/sleeve-golden-tide-thumb.webp",
+    title: { zh: "金色潮汐", en: "Golden Tide" },
+    alt: { zh: "低懸的太陽在海面映出一道金光，白浪越過濕沙，岸邊有迎風的草穗。", en: "A low sun casts a golden path across the sea. Waves wash over wet sand beside a fringe of dune grass." },
+    caption: { zh: "一層浪退去，沙灘上多了一小片天空。", en: "As the wave slips back, a little more sky appears on the sand." },
+    made: { zh: "畫廊版以水彩風格重繪封面。藍綠色一層層暈開，浪尖和海上的日光留白。", en: "This watercolor interpretation of the sleeve layers blue-green washes around flecks of white on the waves and the sunlit water." },
+  },
+  {
     id: "sleeve-afternoon-alley", track: "afternoon-alley", date: "2026-12-17", frame: "pale-oak", width: 512, height: 512,
     image: "assets/sleeve-afternoon-alley.webp", imageSmall: "assets/sleeve-afternoon-alley.webp", thumbnail: "assets/sleeve-afternoon-alley-thumb.webp",
     title: { zh: "午後弄堂", en: "Afternoon Alley" },

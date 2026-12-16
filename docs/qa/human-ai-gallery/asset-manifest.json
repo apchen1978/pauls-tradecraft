@@ -1617,5 +1617,67 @@
         "sha256": "3b31cdc308df7913f4ca58065624b4deb185c76f61a9a2bd19842c153a7c5a6a"
       }
     ]
+  },
+  {
+    "id": "sleeve-brooklyn-windowsill",
+    "source": "exec-22958bc2-67fc-4cb5-b917-49a8bcb753e6.png",
+    "sourceSha256": "e7594090d6ca8a1241cdba998a17e091a24015a0989189c64af427ea87e4b2ce",
+    "derivatives": [
+      {
+        "file": "sleeve-brooklyn-windowsill.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 316894,
+        "quality": 88,
+        "sha256": "a4cd2a90708f7c5b72217c10e886a926e2b9da0951ae18806757661f24f3f893"
+      },
+      {
+        "file": "sleeve-brooklyn-windowsill-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 127430,
+        "quality": 82,
+        "sha256": "d2984710ec190c3d726282566016c6a8cd7008f540b8e5ae3ac0d7747cc0ea67"
+      },
+      {
+        "file": "sleeve-brooklyn-windowsill-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 47946,
+        "quality": 79,
+        "sha256": "5c97fcd956856aa6b487258bdd2bbe8e635b6427389454e82fef959910e782b5"
+      }
+    ]
+  },
+  {
+    "id": "sleeve-golden-tide",
+    "source": "exec-fdf9dd1a-e670-4b0a-9d7b-d59fcc131599.png",
+    "sourceSha256": "66dadb4b483bbc6fda8c8ced025dd14e37f905236e5576cd774dc2f6aacf9ffb",
+    "derivatives": [
+      {
+        "file": "sleeve-golden-tide.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 435198,
+        "quality": 88,
+        "sha256": "973b35c7fd9cc1507229dfbe7e7b4166f911d0ec5151b094c5e8a4702c12bdb6"
+      },
+      {
+        "file": "sleeve-golden-tide-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 144238,
+        "quality": 82,
+        "sha256": "9637c2c471c688751f1c8353893c57280d8a02f129419f0314cba0514ab63a42"
+      },
+      {
+        "file": "sleeve-golden-tide-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 45838,
+        "quality": 79,
+        "sha256": "af2902d6d6bc7a385912bb4ca0fb4d89f0aa7b3019368fa113a10115bc35cfc6"
+      }
+    ]
   }
 ]

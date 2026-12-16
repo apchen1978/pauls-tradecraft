@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(53);
+  expect(PIECES).toHaveLength(55);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -417,7 +417,7 @@ test("every painting names one of the six drawn frames, and the page applies tha
 test("album sleeves and existing Shanghai art lead to their own silent tracks", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(url(lang) + "#record-sleeves");
-    await expect(page.locator("#sleeves article")).toHaveCount(4);
+    await expect(page.locator("#sleeves article")).toHaveCount(6);
     for (const piece of PIECES.filter(item => item.track)) {
       const card = page.locator('[data-piece="' + piece.id + '"]');
       const href = "/music-lounge/?lang=" + lang + "#" + piece.track;
@@ -431,3 +431,27 @@ test("album sleeves and existing Shanghai art lead to their own silent tracks", 
     await expect(page.locator(".track-card.is-live")).toHaveCount(0);
   }
 });
+
+for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
+  test("Lounge sleeves open the matching artwork and return silently " + lang, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/music-lounge/?lang=" + lang);
+    for (const piece of PIECES.filter(item => item.track)) {
+      const card = page.locator("#" + piece.track);
+      const link = card.locator("a.track-cover");
+      await expect(link).toHaveAttribute("href", "/gallery/?lang=" + lang + "#" + piece.id);
+      await link.click();
+      await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
+      await expect(page.locator("#viewer")).toBeVisible();
+      await loaded(page);
+      await page.locator("#viewer-track").click();
+      await expect(card).toBeInViewport();
+      await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+    }
+    await expect(page.locator("#brooklyn-windowsill .painting-link")).toHaveAttribute("href", "/gallery/?lang=" + lang + "#brooklyn-blue-hour");
+    await page.locator("#golden-tide a.track-cover").click();
+    await page.locator("#close").click();
+    await expect(page.locator('[data-piece="sleeve-golden-tide"] button')).toBeFocused();
+    await expect(page).toHaveURL(/#record-sleeves$/);
+  });
+}
