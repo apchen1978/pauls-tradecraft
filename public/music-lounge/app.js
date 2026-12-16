@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=golden3";
+import { COPY, TRACKS } from "./tracks.js?v=train1";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COPY[lang];
@@ -59,7 +59,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["golden-tide"] },
-  { id: "morning", ids: ["window-afternoon", "morning-pour"] },
+  { id: "morning", ids: ["window-afternoon", "morning-pour", "first-train"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
@@ -260,6 +260,10 @@ async function makePlayer(track) {
     const player = createSundayWaltz();
     return { player, start: () => player.start(), stop: () => player.stop(), state: () => player.state() };
   }
+  if (track.engine === "train") {
+    const { createFirstTrain } = await import("./first-train.js?v=1");
+    return createFirstTrain();
+  }
   if (track.engine === "golden") {
     const { createGoldenTideMusic } = await import("/prototype/roomverse-3d/golden-tide-score.js?v=auto");
     const player = createGoldenTideMusic();
@@ -383,6 +387,7 @@ async function playTrack(track) {
     const slowAfter = 12000, giveUpAfter = 60000;
     for (;;) {
       if (token !== intent || active?.track.id !== track.id) return;
+      if (handle.state().failed) throw new Error("audio unavailable");
       if (handle.state().notes > 0) {
         setStatus(track.id, copy.playing);
         ready = true;
@@ -493,8 +498,8 @@ function makeTrackCard(track) {
   roomBlock.append(roomLabel, roomTags);
   const exhibit = exhibitTracks.get(track.id);
   let painting;
+  if (exhibit || track.id === "first-train") item.id = track.id;
   if (exhibit) {
-    item.id = track.id;
     painting = document.createElement("a");
     painting.href = `/gallery/?lang=${lang}#${exhibit.hash}`;
     painting.textContent = exhibit[lang];
@@ -553,7 +558,7 @@ for (const group of GROUPS) {
 
 function locateExhibitTrack() {
   const id = location.hash.slice(1);
-  const selected = exhibitTracks.has(id);
+  const selected = exhibitTracks.has(id) || id === "first-train";
   document.querySelectorAll(".languages a").forEach(link => { link.hash = selected ? location.hash : ""; });
   if (selected) {
     if (!active && !pendingId) {
