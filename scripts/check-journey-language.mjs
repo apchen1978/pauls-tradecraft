@@ -31,6 +31,10 @@ assert.equal(withDemoLang("https://apchen1978.github.io/quote-lens-demo/", "en")
 assert.equal(withDemoLang("https://apchen1978.github.io/quote-lens-demo/", "zh"), "https://apchen1978.github.io/quote-lens-demo/");
 assert.equal(withDemoLang("https://apchen1978.github.io/quote-lens-demo/?lang=en", "en"), "https://apchen1978.github.io/quote-lens-demo/?lang=en");
 checks += 3;
+// Waste Time became bilingual on 2026-12-17: the English site links to its English version.
+assert.equal(withDemoLang("https://apchen1978.github.io/wastetime/", "en"), "https://apchen1978.github.io/wastetime/?lang=en");
+assert.equal(withDemoLang("https://apchen1978.github.io/wastetime/", "zh"), "https://apchen1978.github.io/wastetime/");
+checks += 2;
 for (const page of ["ai-native-overseas-customer-roadmap", "ai-native-commercial-conversion", "decision-adversary", "garage-rfq-workflow-001", "one-container-12-steps", "same-factory-different-buyer", "worth-reading", "teammate-type", "code-words", "second-source-light-lesson", "garage-opportunity-reframing-002", "factory-secret-menu"]) {
   const html = readFileSync(new URL(`../prototype/${page}/index.html`, import.meta.url), "utf8");
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
