@@ -89,12 +89,12 @@ export const PIECES = [
     made: { zh: "Paul 指出舊封面仍是山丘與太陽，也希望房間顯得寬敞些；AI 重畫阿里山掛畫並放寬封面視角，保留木牌。", en: "Paul noticed the old cover still showed hills and a sun and asked for more space. AI repainted the Alishan artwork and widened the cover view while keeping the plaque." },
   },
   {
-    id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "walnut-gold", width: 1122, height: 1402,
-    image: "assets/roomverse-room02-brooklyn-concept.webp", imageSmall: "assets/roomverse-room02-brooklyn-concept-mobile.webp", thumbnail: "assets/roomverse-room02-brooklyn-concept-thumb.webp",
+    id: "roomverse-room02-brooklyn-concept", date: "2026-10-24", frame: "walnut-gold", width: 1064, height: 1478,
+    image: "assets/roomverse-room02-brooklyn-concept.webp?v=2", imageSmall: "assets/roomverse-room02-brooklyn-concept-mobile.webp?v=2", thumbnail: "assets/roomverse-room02-brooklyn-concept-thumb.webp?v=2",
     title: { zh: "ROOMVERSE 02・Brooklyn Studio", en: "ROOMVERSE 02: Brooklyn Studio" },
-    alt: { zh: "布魯克林風格的臥室與工作區，窗外是紅磚街屋、屋頂水塔與遠處大橋；床邊有城市掛畫，午後陽光落在橡木地板上。", en: "A Brooklyn-inspired bedroom and workspace overlooks brick rowhouses, a rooftop water tower and a distant bridge; city art hangs by the bed and afternoon light falls on the oak floor." },
-    caption: { zh: "ROOMVERSE 02 的概念畫作。從街屋、水塔與大橋，把 Brooklyn 的城市氣息帶進房間。", en: "A concept painting for ROOMVERSE 02. Brick rowhouses, a water tower and a bridge bring Brooklyn into the room." },
-    made: { zh: "Paul 指定更鮮明的 Brooklyn 氣氛與畫家筆觸；AI 重畫城市窗景與室內細節。", en: "Paul asked for a stronger Brooklyn mood and painterly brushwork. AI reworked the city view and interior details." },
+    alt: { zh: "布魯克林公寓入夜，窗外紅磚樓的防火梯通往屋頂水塔，窗下的唱機和黑膠唱片映著床頭燈光。", en: "A fire escape and rooftop water tower stand against the blue evening sky. A bedside lamp lights the turntable and records below the window." },
+    caption: { zh: "隔街的窗子一格格亮了起來。窗下有一整排黑膠，今晚先聽哪一張？", en: "Across the street, windows light up one by one. A shelf of records waits below the sill. Which one goes on first?" },
+    made: { zh: "Paul 選定布魯克林暮色，AI 繪製紅磚街景與公寓內的暖光。", en: "Paul chose the Brooklyn dusk scene. AI illustrated the brick buildings and the lamplit studio." },
   },
   {
     id: "roomverse-room03-bay-area-kitchen-concept", date: "2026-10-26", frame: "walnut-gold", width: 1122, height: 1402,

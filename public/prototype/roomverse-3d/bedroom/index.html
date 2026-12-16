@@ -41,7 +41,7 @@
   #stage { position: absolute; inset: 0; }
   #stage canvas { display: block; touch-action: none; }
   .room::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 50% 46%, transparent 58%, rgba(30,20,12,.22) 100%); } /* a soft lens vignette, like a photograph */
-  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, #0003 0%, #0000 35%, #0006 100%), url("poster-night-desktop.webp") center / cover no-repeat, #1b1c22; }
+  .poster { position: absolute; inset: 0; display: grid; place-items: center; background: url("poster-night-desktop.webp?v=2") center / cover no-repeat, #1b1c22; }
   .poster > div { text-align: center; }
   .poster button { font: inherit; font-weight: 700; font-size: 17px; padding: 14px 24px; border: 1px solid #fff5; border-radius: 999px; background: var(--moss); color: #fff; cursor: pointer; box-shadow: 0 10px 30px #0004; transition: transform .18s ease, background-color .18s ease; }
   .poster button:hover { background: #264a4b; transform: translateY(-2px); }
@@ -91,7 +91,7 @@
     .moods button.shuffle { grid-column: 1 / -1; }
     .room { height: auto; }
     #stage { position: relative; height: 58vh; }
-    .poster { height: 58vh; bottom: auto; background: linear-gradient(180deg, #0003 0%, #0000 35%, #0006 100%), url("poster-night-mobile.webp") center / cover no-repeat, #1b1c22; }
+    .poster { height: 58vh; bottom: auto; background: url("poster-night-mobile.webp?v=2") center / cover no-repeat, #1b1c22; }
     header { flex-wrap: wrap; align-items: flex-start; padding: 8px 12px; gap: 8px; }
     .left { flex: 1 1 220px; flex-wrap: wrap; gap: 8px; }
     .home { font-size: 13px; padding: 0 10px; }
@@ -131,20 +131,39 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/roomverse-3d/bedroom/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="../welcome.css?v=1">
+  <style>
+    .welcome { --ink: #202c3d; --moss: #283f56; }
+    .welcome .exits { gap: 18px; }
+    .welcome .exits .home { background: transparent; }
+    .welcome .room-no { display: none; }
+    .welcome .mark { grid-template-rows: auto 0; }
+    .welcome .house-sign { left: 27.5%; top: 31%; width: 11.4%; }
+    @media (max-width: 768px) {
+      .welcome .left { flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
+      .welcome .mark { flex: none; font-size: 12px; }
+      .welcome .room { height: auto; }
+      .welcome .house-sign { left: 10.2%; top: 46cqw; width: 18.4%; }
+      .welcome .poster { background-size: 100% auto; }
+      html body.welcome :is(#stage,#poster) { height: min(130vw - 52px, max(310px, 89vw, 100svh - 340px)); }
+    }
+  </style>
 </head>
-<body>
+<body class="welcome">
 <header>
-  <div class="left"><span class="exits"><a class="home" id="portfolioHome" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><a class="home" id="home" data-travel-door-trigger href="../">← Other rooms</a></span><span class="mark">ROOMVERSE 3D<span class="room-no" id="roomNo">Room 02 · Brooklyn Studio</span></span></div>
+  <div class="left"><span class="exits"><a class="home" id="portfolioHome" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><a class="home" id="home" data-travel-door-trigger href="../">← Other rooms</a></span><span class="mark"><svg class="emblem" width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 34V14a12 12 0 0 1 24 0v20Z M7 14l7-4 7 4H7Zm1 0v9h12v-9M10 23l-2 11m10-11 2 11M10 24l9 9m-1-9-9 9"/></svg>ROOMVERSE 3D<span class="room-no" id="roomNo">Room 02 · Brooklyn Studio</span></span></div>
   <button id="lang" type="button">EN</button>
 </header>
 <section class="intro">
-  <h1 id="title"></h1>
-  <p id="lead"></p>
-  <p><a id="roomPainting" href="/gallery/?lang=zh#brooklyn-blue-hour">看〈布魯克林的藍色時刻〉 →</a></p>
+  <div><span class="place">BROOKLYN · NEW YORK</span><h1 id="title"></h1></div>
+  <div>
+    <p id="lead"></p>
+    <p><a id="roomPainting" href="/gallery/?lang=zh#brooklyn-blue-hour">看〈布魯克林的藍色時刻〉 →</a></p>
+  </div>
 </section>
 <section class="room" aria-labelledby="title">
   <div id="stage"></div>
-  <div class="poster" id="poster"><div><button id="enter" type="button"></button></div></div>
+  <div class="poster" id="poster"><img class="house-sign" src="../art/wall-plaque-text-v1.webp" width="400" height="160" alt="Christ is the Head of this House"><div><button id="enter" type="button"></button></div></div>
   <p class="status" id="status" hidden></p>
   <button class="robot-hit" id="robotHitTarget" type="button" hidden></button>
   <div class="robot-bubble" id="robotBubble" hidden><span data-bubble-copy aria-live="polite"></span><button class="travel-door-trigger" data-travel-door-trigger data-travel-door-action type="button" hidden></button></div>
@@ -157,10 +176,12 @@
 <section class="views" id="views" hidden aria-label="views"><div class="row" id="viewRow" role="group"></div></section>
 <section class="moods" id="moods" hidden aria-labelledby="moodsLabel"><p id="moodsLabel" hidden></p><div class="row" id="moodRow" role="group"></div><p id="why" aria-live="polite"></p></section>
 <details class="swaps" id="swaps" hidden><summary id="swapsTitle"></summary><div id="swapGroups"></div></details>
+<footer class="credits">
 <p class="note" id="howMadeNote"><span id="creditText">Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫</span> · <a id="howMadeLink" href="/ai-lab/how-made/?lang=zh">這間房怎麼做出來的 →</a></p>
 <p class="note" id="note"></p>
-<p class="note" lang="en">弦樂音色 Strings sound: the violin section of <a href="https://github.com/sgossner/VSCO-2-CE">VS Chamber Orchestra: Community Edition</a> by Sam Gossner and Simon Dalzell, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
-<p class="note" lang="en">鋼琴音色 Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+<p class="note" lang="en"><span class="piano-zh">弦樂音色 </span>Strings sound: the violin section of <a href="https://github.com/sgossner/VSCO-2-CE">VS Chamber Orchestra: Community Edition</a> by Sam Gossner and Simon Dalzell, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+<p class="note" lang="en"><span class="piano-zh">鋼琴音色 </span>Piano sound: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+</footer>
 <script type="module" src="page.js?v=auto"></script>
 </body>
 </html>

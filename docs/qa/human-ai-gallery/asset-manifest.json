@@ -373,32 +373,32 @@
   },
   {
     "id": "roomverse-room02-brooklyn-concept",
-    "source": "roomverse-room02-brooklyn-concept-source.png",
-    "sourceSha256": "bb13c518d6b1b5dc19bc98796e3e9f39328e1d4a90024f76f6ab573661d2043d",
+    "source": "new-brookmobile.png",
+    "sourceSha256": "de1062984a5fee96efc42b62bb8b646b8577f921027730306c012a32b593aceb",
     "derivatives": [
       {
         "file": "roomverse-room02-brooklyn-concept.webp",
-        "width": 1122,
-        "height": 1402,
-        "bytes": 311396,
-        "quality": 82,
-        "sha256": "6a00d1fd3fac1078c97a3125e31dbca2c4cc29649116e2c2e134c77645224c3a"
+        "width": 1064,
+        "height": 1478,
+        "bytes": 164934,
+        "quality": 84,
+        "sha256": "81468cfd41dfeb6dd937cadce8b7a15a014cad874e107f9d6a9c93db217f1621"
       },
       {
         "file": "roomverse-room02-brooklyn-concept-mobile.webp",
         "width": 800,
-        "height": 1000,
-        "bytes": 152154,
-        "quality": 78,
-        "sha256": "ea8be4d8bd53ac65789da57137eee6753260b3d2e3291c214700ea6e2d2b27d6"
+        "height": 1111,
+        "bytes": 92670,
+        "quality": 82,
+        "sha256": "a7792c390299ad4ebd67b7ff96cdbd4adc5e036ba47c045412062d9037253153"
       },
       {
         "file": "roomverse-room02-brooklyn-concept-thumb.webp",
         "width": 480,
-        "height": 600,
-        "bytes": 53474,
-        "quality": 76,
-        "sha256": "40d77648e73868cde678971d98f7682c18871d9d108401024d05204f1c650952"
+        "height": 667,
+        "bytes": 33438,
+        "quality": 79,
+        "sha256": "451b3bd97e5c99cc0ebdeab1b2a29f1c26c5f107fed2352d9bdb30b5631b0412"
       }
     ]
   },
