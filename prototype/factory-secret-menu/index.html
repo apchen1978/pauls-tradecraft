@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Factory Secret Menu — a demo commercial garage experiment." />
   <title>Factory Secret Menu — Garage Prototype</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23193a35'/%3E%3Cpath%20d='M16%205.5l2.5%208%208%202.5-8%202.5-2.5%208-2.5-8-8-2.5%208-2.5z'%20fill='%23d9a441'/%3E%3C/svg%3E" />
     <meta property="og:title" content="Factory Secret Menu — Garage Prototype" />
     <meta property="og:description" content="Factory Secret Menu — a demo commercial garage experiment." />
     <meta property="og:type" content="website" />
@@ -60,6 +61,8 @@
     .pressure:hover, .pressure[aria-pressed="true"] { border-color: var(--amber); color: var(--forest); background: rgba(138,106,43, .08); }
     .recombine { margin-top: 20px; width: 100%; border: 1px solid var(--forest); padding: 11px 13px; background: var(--forest); color: var(--bone); font-weight: 750; font-size: 12px; cursor: pointer; }
     .recombine:hover { background: #1a3b2c; }
+    .recombine.done { background: transparent; color: var(--forest); }
+    .recombine.done:hover { background: rgba(25, 58, 53, .08); }
     .panel { min-height: 480px; padding: clamp(26px, 4vw, 54px); background: var(--quiet); display: flex; flex-direction: column; }
     .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .kind { color: var(--amber); font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
@@ -100,7 +103,10 @@
       .artifact { grid-template-columns: 1fr; }
       .recipe-grid { grid-template-columns: 1fr; }
       .question { grid-template-columns: 1fr; }
-      .reveal { justify-self: start; }
+      .reveal { justify-self: start; padding: 13px 18px; }
+      .pressure { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; }
+      .recombine { min-height: 44px; padding: 13px; }
+      .language-toggle button { min-height: 40px; min-width: 44px; padding: 6px 10px; font-size: 12px; }
       footer { display: block; }
       footer p + p { margin-top: 12px; }
     }
@@ -196,7 +202,7 @@
         boundary: "<b>這是一個 Garage 原型。</b>下方所有能力碎片與機會組合都只是示意的假設，不代表任何特定工廠、客戶、產品需求或市場驗證。",
         navTitle: "不要選產品。選一個動詞。", navNote: "每個動詞都是一段可能藏在既有工作裡的能力，而不是一個已被證明的商機。",
         navLabel: "選一個能力碎片", pressuresLabel: "選一個買方壓力", menuLabel: "工廠秘密菜單實驗",
-        pressureLabel: "再加一個買方壓力", recombine: "組合一個可能性 ↗", state: "合理，但未證明",
+        pressureLabel: "再加一個買方壓力", recombine: "組合一個可能性 ↗", recombined: "已組合 ✓", state: "合理，但未證明",
         momentLabel: "可能的買方時刻", moveLabel: "意外的商業動作",
         recipeDraft: "草稿輸出", recipeReady: "一個商業可能性，不是結論",
         statusDraft: "選兩個素材，再組合", statusReady: "假設已組合",
@@ -245,7 +251,7 @@
         boundary: "<b>This is a Garage prototype.</b> Every capability fragment and opportunity below is an illustrative hypothesis. None of it describes a specific factory, customer, product need or market validation.",
         navTitle: "Don't pick a product. Pick a verb.", navNote: "Each verb is a capability that may be hiding inside existing work, not a proven opportunity.",
         navLabel: "Choose a capability fragment", pressuresLabel: "Choose a buyer pressure", menuLabel: "Factory Secret Menu experiment",
-        pressureLabel: "Add a buyer pressure", recombine: "Combine a possibility ↗", state: "Plausible, not proven",
+        pressureLabel: "Add a buyer pressure", recombine: "Combine a possibility ↗", recombined: "Combined ✓", state: "Plausible, not proven",
         momentLabel: "Possible buyer moment", moveLabel: "Unexpected commercial move",
         recipeDraft: "Draft output", recipeReady: "A commercial possibility, not a conclusion",
         statusDraft: "choose two ingredients, then combine", statusReady: "hypothesis assembled",
@@ -307,7 +313,7 @@
       $("menuNav").setAttribute("aria-label", c.navLabel);
       $("pressures").setAttribute("aria-label", c.pressuresLabel);
       set("choiceMaterial", c.ideas.material.choice); set("choiceSmallrun", c.ideas.smallrun.choice); set("choiceTest", c.ideas.test.choice);
-      set("pressureLabel", c.pressureLabel); set("recombine", c.recombine); set("state", c.state);
+      set("pressureLabel", c.pressureLabel); set("recombine", recipeReady ? c.recombined : c.recombine); set("state", c.state);
       set("momentLabel", c.momentLabel); set("moveLabel", c.moveLabel);
       set("inputLabel", c.inputLabel); set("unknownLabel", c.unknownLabel); set("decisionLabel", c.decisionLabel);
       document.querySelectorAll(".pressure").forEach((button) => { button.textContent = c.pressures[button.dataset.pressure].label; });
@@ -336,6 +342,8 @@
       const c = copy[lang];
       const pressure = c.pressures[selectedPressure];
       const idea = c.ideas[selectedKey];
+      set("recombine", ready ? c.recombined : c.recombine);
+      $("recombine").classList.toggle("done", ready);
       set("recipeTitle", ready ? c.recipeReady : c.recipeDraft);
       set("recipeStatus", ready ? c.statusReady : c.statusDraft);
       set("recipeInput", `${idea.short} + ${pressure.label} → ${pressure.transform}`);
@@ -354,7 +362,12 @@
 
     document.querySelectorAll(".choice").forEach((button) => button.addEventListener("click", () => { recipeReady = false; show(button.dataset.key); }));
     document.querySelectorAll(".pressure").forEach((button) => button.addEventListener("click", () => choosePressure(button.dataset.pressure)));
-    $("recombine").addEventListener("click", () => renderRecipe(true));
+    $("recombine").addEventListener("click", () => {
+      renderRecipe(true);
+      // On a phone the result sits about a screen below the button: bring it into view.
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("recipe").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    });
     $("langZh").addEventListener("click", () => setLanguage("zh"));
     $("langEn").addEventListener("click", () => setLanguage("en"));
     $("reveal").addEventListener("click", () => {
