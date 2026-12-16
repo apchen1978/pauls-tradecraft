@@ -1517,5 +1517,105 @@
         "sha256": "1c7e7d11a0ea0952a4e54de9e9c78259a3ccac739a137569ff5579d53f7ea177"
       }
     ]
+  },
+  {
+    "id": "sleeve-first-train",
+    "source": "First-Train-Cover.png",
+    "sourceSha256": "f167b16e1b13286ccc5dd5302c9fe5b8fe86a7634125bc221dca0e3fb8c3f83d",
+    "derivatives": [
+      {
+        "file": "sleeve-first-train.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 500174,
+        "quality": 90,
+        "sha256": "b9ea14c67cccb20c4fb960c3a4310de52d538bf04fd973e90ca26d9da71584e5"
+      },
+      {
+        "file": "sleeve-first-train-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 162948,
+        "quality": 84,
+        "sha256": "58a4e8057800f2ad84eab71269d53eb53c26698639cf2a15df164de3ad8a830e"
+      },
+      {
+        "file": "sleeve-first-train-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 51080,
+        "quality": 80,
+        "sha256": "00479b55e0d0c30d841d63f214cbd98047dba88572ba68ac2cb564b26464be22"
+      }
+    ]
+  },
+  {
+    "id": "sleeve-afternoon-alley",
+    "source": "public/prototype/roomverse-3d/cafe/audio/room04-record-cover-1-512-v1.jpg",
+    "sourceSha256": "20deba68d389888fc4e99efc4de79830a3a4d02758a54337d2b981bb470ff4f7",
+    "derivatives": [
+      {
+        "file": "sleeve-afternoon-alley.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 47066,
+        "quality": 92,
+        "sha256": "b948b36fbdf8cfc1f7e6fcb3a5369255832b2501bcb3cdf7b16af6a4c204b08f"
+      },
+      {
+        "file": "sleeve-afternoon-alley-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 28540,
+        "quality": 82,
+        "sha256": "c58e561c3811cdc6e4762046a981d01df5301043421b2ca28e1f42b792e018c6"
+      }
+    ]
+  },
+  {
+    "id": "sleeve-adagio",
+    "source": "public/prototype/roomverse-3d/cafe/audio/room04-record-cover-0-512-v1.jpg",
+    "sourceSha256": "2ed3f311a548d2c45d2f6847f3e689b70956b21aa2f8669dddb8b3c54e5604bb",
+    "derivatives": [
+      {
+        "file": "sleeve-adagio.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 21414,
+        "quality": 92,
+        "sha256": "fb5b116d084f65edee7863a0ddf286cd9081aad436c521dcda95d306f1d7e039"
+      },
+      {
+        "file": "sleeve-adagio-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 11584,
+        "quality": 82,
+        "sha256": "5b3a4cfdbfa21984256f4ad4f8009d5e891e4403fbdf89e48cda89d3920461bd"
+      }
+    ]
+  },
+  {
+    "id": "sleeve-bund-at-night",
+    "source": "public/prototype/roomverse-3d/cafe/audio/room04-record-cover-2-512-v1.jpg",
+    "sourceSha256": "3670566220d9a5b8d9e19356b0b86c47f75aae0917a53fc6197225e9e4b84921",
+    "derivatives": [
+      {
+        "file": "sleeve-bund-at-night.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 16454,
+        "quality": 92,
+        "sha256": "b40aa0af8a8a1f22b0dc93014122e09339c8c0835842a1df857f0429dc17c2ec"
+      },
+      {
+        "file": "sleeve-bund-at-night-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 8862,
+        "quality": 82,
+        "sha256": "3b31cdc308df7913f4ca58065624b4deb185c76f61a9a2bd19842c153a7c5a6a"
+      }
+    ]
   }
 ]

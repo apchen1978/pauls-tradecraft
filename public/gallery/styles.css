@@ -268,3 +268,11 @@ dialog button:hover { background: #463b30; }
   #night span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   #journey a { font-size: 13px; }
 }
+
+@media (min-width: 1000px) {
+  #sleeves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+}
+#sleeves { margin-bottom: 28px; }
+#sleeves .painting { display: flex; flex-direction: column; }
+#sleeves p { flex-grow: 1; }
+.painting .sound-link { margin-top: 14px; align-self: start; font-size: 14px; padding-inline: 12px; }

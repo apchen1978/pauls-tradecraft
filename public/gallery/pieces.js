@@ -17,7 +17,7 @@ export const COLLECTION = {
     tvTitle: "電視螢幕裡的畫面", tvNote: "Room 01、Room 03 與 Room 04 的電視在不同心情下播放的畫面，原本只在螢幕裡一閃而過，這裡可以慢慢看。都是想像的概念插畫，不是真實地點的照片。",
     moveTitle: "房間牆上的運動", moveNote: "Room 02 臥室牆上的三張運動海報：籃球、足球與跑步。都是想像的概念插畫，不是真實球員或賽事。",
     shTitle: "上海的一角", shNote: "Room 04 咖啡廳牆上的三幅畫：黎明的江面、夜渡與石庫門。都是想像的概念插畫，不是真實地點的照片。",
-    back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "每間房都有自己的聲音。挑一幅喜歡的畫，再聽聽它所在的房間。", soundCta: "AI Music Lounge", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
+    back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
     title: "The Human–AI Gallery", subtitle: "From a first idea, to a picture worth pausing for.",
@@ -35,7 +35,7 @@ export const COLLECTION = {
     tvTitle: "Pictures on the TV Screens", tvNote: "The pictures the TVs in Rooms 01, 03 and 04 play in different moods, usually seen only in passing, here to look at slowly. All are imagined concept illustrations, not photographs of real places.",
     moveTitle: "Sport on the Walls", moveNote: "Three sports posters from the Room 02 bedroom: basketball, football and running. All are concept illustrations, not real players or matches.",
     shTitle: "A Corner of Shanghai", shNote: "Three prints from the Room 04 café: a river at dawn, a night ferry and a shikumen door. All are imagined concept illustrations, not photographs of real places.",
-    back: "Back to AI Lab", lounge: "Visit the Music Lounge", soundTitle: "The sound of the rooms", soundNote: "Every room has a sound of its own. Pick a painting you like, then hear its room.", soundCta: "AI Music Lounge", open: "View painting: ", close: "Close painting ×", previous: "← Previous", next: "Next →", made: "How it was made", viewInRoom: "See this painting in the room", zoomOpen: "Enlarge", zoomOpenLabel: "Enlarge this painting", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", zoomClose: "Close zoom ×", zoomHint: "Double-tap the picture, drag, or pinch; the + and - keys work too.",
+    back: "Back to AI Lab", lounge: "Visit the Music Lounge", soundTitle: "Record sleeves", soundNote: "From the first train to the Bund at night. Open a sleeve for a closer look or follow it to the music.", soundCta: "AI Music Lounge", open: "View painting: ", close: "Close painting ×", previous: "← Previous", next: "Next →", made: "How it was made", viewInRoom: "See this painting in the room", zoomOpen: "Enlarge", zoomOpenLabel: "Enlarge this painting", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", zoomClose: "Close zoom ×", zoomHint: "Double-tap the picture, drag, or pinch; the + and - keys work too.",
   },
 };
 
@@ -306,7 +306,7 @@ export const PIECES = [
     made: { zh: "Paul 定下上海的氣味；AI 繪製這幅夜渡，掛在 Room 04，再複製一份放這裡。", en: "Paul set the Shanghai mood. AI painted this night ferry for Room 04, and a copy lives here." },
   },
   {
-    id: "room04-shanghai-shikumen-door", date: "2026-11-21", frame: "ebony-brass", width: 816, height: 1020,
+    id: "room04-shanghai-shikumen-door", track: "rain-at-the-shikumen", date: "2026-11-21", frame: "ebony-brass", width: 816, height: 1020,
     image: "assets/roomverse-room04-shanghai-shikumen-door.webp", imageSmall: "assets/roomverse-room04-shanghai-shikumen-door-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-shikumen-door-thumb.webp",
     title: { zh: "石庫門的深色門", en: "A Dark Shikumen Door" },
     alt: { zh: "一扇有石框與銅門環的深色門，旁邊有一盆小植物與紅磚牆。", en: "A dark door with a stone frame and brass ring handles, a small plant and red brick beside it." },
@@ -404,7 +404,7 @@ export const PIECES = [
     made: { zh: "Paul 提出象山俯瞰台北 101；AI 繪製原創油彩與水粉質感的城市夜景。", en: "Paul proposed a view of Taipei 101 from Xiangshan; AI painted an original city scene in oil and gouache textures." },
   },
   {
-    id: "room04-shanghai-river-evening", date: "2026-11-30", frame: "ebony-brass", width: 1440, height: 960,
+    id: "room04-shanghai-river-evening", track: "bund-swing-no-trumpet", date: "2026-11-30", frame: "ebony-brass", width: 1440, height: 960,
     roomHref: "/prototype/roomverse-3d/cafe/?gallery=d",
     image: "assets/room04-shanghai-river-evening.webp", imageSmall: "assets/room04-shanghai-river-evening-mobile.webp", thumbnail: "assets/room04-shanghai-river-evening-thumb.webp",
     title: { zh: "黃浦江傍晚", en: "Huangpu at Dusk" },
@@ -438,6 +438,38 @@ export const PIECES = [
     alt: { zh: "低矮整齊的茶樹沿阿里山坡延伸，山林和薄霧圍繞著茶園小徑。", en: "Low, neatly trimmed tea bushes follow Alishan's slopes around a path, with forest and mist beyond." },
     caption: { zh: "Room 01 阿里山系列的可選掛畫，以石棹茶園與山霧為靈感。", en: "An optional Room 01 painting in the Alishan series, inspired by the tea fields and mist of Shizhuo." },
     made: { zh: "Paul 希望將茶園另畫成系列第三幅；AI 參考石棹茶園照片裡的茶樹、山坡與霧氣，創作這幅想像的景色。", en: "Paul asked for a third painting devoted to the tea fields. AI used photographs of Shizhuo's tea bushes, slopes and mist as references for this imagined scene." },
+  },
+  {
+    id: "sleeve-first-train", track: "first-train", date: "2026-12-17", frame: "ebony-brass", width: 1254, height: 1254,
+    image: "assets/sleeve-first-train.webp", imageSmall: "assets/sleeve-first-train-mobile.webp", thumbnail: "assets/sleeve-first-train-thumb.webp",
+    title: { zh: "雨霽首班車", en: "First Train After Rain" },
+    alt: { zh: "銀色列車駛過深藍城市，橘紅日輪映亮雨後的高架彎道。", en: "A silver train rounds a wet bend above a blue city beneath a red sun." },
+    caption: { zh: "天剛亮，軌道先接住了太陽。", en: "The rails catch the first light before the city does." },
+    made: { zh: "這幅畫取自《雨霽首班車》的方形唱片封面，保留原來的完整構圖。", en: "The original square sleeve for First Train After Rain, shown here without cropping." },
+  },
+  {
+    id: "sleeve-afternoon-alley", track: "afternoon-alley", date: "2026-12-17", frame: "pale-oak", width: 512, height: 512,
+    image: "assets/sleeve-afternoon-alley.webp", imageSmall: "assets/sleeve-afternoon-alley.webp", thumbnail: "assets/sleeve-afternoon-alley-thumb.webp",
+    title: { zh: "午後弄堂", en: "Afternoon Alley" },
+    alt: { zh: "晾曬的衣物跨過磚巷，樹影落在紅門和石板路上。", en: "Laundry hangs over a brick alley. Leaves cast shadows across a red door and stone paving." },
+    caption: { zh: "日光穿過晾衣繩，落到下一道拱門。", en: "The line of washing gives way to a sunlit arch." },
+    made: { zh: "這幅畫取自《午後弄堂》的方形唱片封面，保留原來的完整構圖。", en: "The original square sleeve for Afternoon Alley, shown here without cropping." },
+  },
+  {
+    id: "sleeve-adagio", track: "adagio", date: "2026-12-17", frame: "walnut-gold", width: 512, height: 512,
+    image: "assets/sleeve-adagio.webp", imageSmall: "assets/sleeve-adagio.webp", thumbnail: "assets/sleeve-adagio-thumb.webp",
+    title: { zh: "慢板", en: "Adagio" },
+    alt: { zh: "暮色中的唱盤、熱咖啡與檯燈，窗外夕陽貼著屋頂。", en: "A turntable, coffee and a lamp beside a window at sunset." },
+    caption: { zh: "唱片轉了一圈，夕陽又低了一點。", en: "With each turn of the record, the sun sinks a little lower." },
+    made: { zh: "這幅畫取自《慢板》的方形唱片封面，保留原來的完整構圖。", en: "The original square sleeve for Adagio, shown here without cropping." },
+  },
+  {
+    id: "sleeve-bund-at-night", track: "bund-at-night", date: "2026-12-17", frame: "ebony-brass", width: 512, height: 512,
+    image: "assets/sleeve-bund-at-night.webp", imageSmall: "assets/sleeve-bund-at-night.webp", thumbnail: "assets/sleeve-bund-at-night-thumb.webp",
+    title: { zh: "夜色外灘", en: "Bund at Night" },
+    alt: { zh: "深藍江面上有一道紅色倒影，岸邊一盞路燈照亮濕地。", en: "A red reflection on the dark blue river and a single lamp on the wet promenade." },
+    caption: { zh: "江邊只亮一盞燈，對岸的紅光拉得很長。", en: "One lamp on this bank, a long red reflection from the other." },
+    made: { zh: "這幅畫取自《夜色外灘》的方形唱片封面，保留原來的完整構圖。", en: "The original square sleeve for Bund at Night, shown here without cropping." },
   },
 ];
 
