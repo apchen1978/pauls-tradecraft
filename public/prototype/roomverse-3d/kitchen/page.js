@@ -3,6 +3,8 @@ import { start, ROOM_TITLE } from "./kitchen.js?v=auto";
 const COPY = {
   zh: {
     title: ROOM_TITLE,
+    welcome: "海霧還繞著金門大橋，檸檬樹的影子已經落在餐桌上。進來坐坐，看看這間灣區餐廚從早到晚的光。",
+    enter: "走進灣區餐廚", cover: "灣區餐廚概念圖，三層紙吊燈下擺著一碗檸檬，窗外是霧中的金門大橋。",
     lead: "致敬灣區中世紀現代主義的開放餐廚。拖曳視角，看斜陽穿過落地玻璃門，在木樑、中島與庭園之間流轉。",
     note: "建築語彙習作｜靈感源自舊金山灣區 Eichler 中世紀現代住宅，屬概念空間創作，非實際建案或施工圖。",
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", otherRooms: "← 其他房間", otherRoomsLabel: "前往其他 ROOMVERSE 房間", robotLabel: "廚房小機器人：點我看要去哪個房間", robotLine: "我是廚房的小幫手。想去哪個房間？", doorLabel: "房間的門：點一下打開", doorLine: "這扇門通到其他房間。想去哪一間？", robotChoose: "看看其他房間", languageLabel: "切換語言", roomLabel: "Room 03 3D 房間", settingsLabel: "Room 03 設定",
@@ -30,6 +32,8 @@ const COPY = {
   },
   en: {
     title: ROOM_TITLE,
+    welcome: "Fog still hangs over the Golden Gate Bridge. A lemon tree casts its shadow across the table. Take a seat and watch the light change.",
+    enter: "Step into the kitchen", cover: "A Bay Area kitchen concept with lemons under a tiered paper pendant and the Golden Gate Bridge in morning fog.",
     lead: "An open kitchen and dining room inspired by Bay Area mid-century modern homes. Drag to look around the timber beams, glass doors and small garden.",
     note: "An imagined room inspired by Bay Area Eichler architecture; it is not a real residence or construction plan.",
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", otherRooms: "← Other rooms", otherRoomsLabel: "Go to another ROOMVERSE room", robotLabel: "Kitchen robot: tap to choose another room", robotLine: "I look after the kitchen. Where would you like to go?", doorLabel: "Room door: tap to open", doorLine: "This door leads to the other rooms. Where to?", robotChoose: "Explore other rooms", languageLabel: "Switch language", roomLabel: "Room 03 3D room", settingsLabel: "Room 03 settings",
@@ -200,11 +204,17 @@ function renderCopy() {
   const copy = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = ROOM_TITLE;
-  $("title").textContent = copy.title;
+  const [number, name] = copy.title.split("｜");
+  const prefix = document.createElement("span");
+  prefix.className = "title-prefix";
+  prefix.textContent = number + "｜";
+  $("title").replaceChildren(prefix, name);
   $("roomPainting").href = `/gallery/?lang=${lang}#bay-area-cable-car`;
   $("roomPainting").textContent = lang === "en" ? "View Cable Car on the Hill →" : "看〈灣區・纜車與坡道〉 →";
   $("roomPainting").hidden = false;
-  $("lead").textContent = copy.lead;
+  $("lead").textContent = $("bayCover").hidden ? copy.lead : copy.welcome;
+  $("coverImage").alt = copy.cover;
+  $("enter").textContent = copy.enter;
   $("note").textContent = copy.note;
   $("lang").textContent = copy.lang;
   $("lang").setAttribute("aria-label", copy.languageLabel);
@@ -306,6 +316,17 @@ $("lang").addEventListener("click", () => {
   renderCopy();
 });
 
+function dismissCover() {
+  $("bayCover").hidden = true;
+  $("invitation").classList.remove("welcome");
+  $("lead").textContent = COPY[lang].lead;
+}
+if (/^room0[124]$/.test(new URLSearchParams(location.search).get("from"))) dismissCover();
+$("enter").addEventListener("click", () => {
+  dismissCover();
+  $("kitchenRoom").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
 renderCopy();
 const viewButtons = document.querySelector(".view-buttons");
 const updateViewSwipeHint = () => { $("viewSwipeHint").hidden = innerWidth > 500 || viewButtons.scrollWidth <= viewButtons.clientWidth + 2 || viewButtons.scrollLeft + viewButtons.clientWidth >= viewButtons.scrollWidth - 4; };
