@@ -93,6 +93,7 @@ export default function Hero() {
               <a href="#ai-lab" className={lang === "en" ? "hidden min-[560px]:inline-flex" : "hidden min-[388px]:inline-flex"}><span>{h.moreAiLab}</span></a>
               <a href="#garage" onClick={() => openGarageThenScroll()} className={lang === "en" ? "hidden min-[720px]:inline-flex" : "hidden min-[640px]:inline-flex"}><span>{h.moreGarage}</span></a>
               <a className="inline-flex" href="#gaming-world"><span>{h.moreGames}</span></a>
+              <a href={lang === "en" ? "/mg-mini-demo/?lang=en" : "/mg-mini-demo/"} className={lang === "en" ? "hidden min-[900px]:inline-flex" : "hidden min-[760px]:inline-flex"}><span>{h.moreMgPet}</span></a>
               <a href="#everyday-workshop" className={lang === "en" ? "hidden min-[480px]:inline-flex" : "hidden min-[520px]:inline-flex"}><span>{h.moreWorkshop}</span></a>
             </p>
           </div>
