@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=auto";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=sleeves1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -130,10 +130,13 @@ function showPainting(index) {
   const piece = PIECES[selected];
   const exhibit = exhibitByPiece.get(piece.id);
   const track = $("viewer-track");
-  track.hidden = !exhibit;
+  track.hidden = !exhibit && !piece.track;
   if (exhibit) {
     track.href = listenHref(exhibit);
     track.textContent = exhibit.listen[lang];
+  } else if (piece.track) {
+    track.href = listenHref(piece);
+    track.textContent = copy.soundCta + " →";
   } else {
     track.removeAttribute("href");
   }
@@ -194,10 +197,18 @@ function makePainting(piece, index) {
     link.textContent = english ? `${exhibit.title.en} · Mini exhibition →` : `${exhibit.title.zh}小展 →`;
     article.append(link);
   }
+  if (piece.track) {
+    const link = document.createElement("a");
+    link.href = listenHref(piece);
+    link.className = "sound-link";
+    link.textContent = english ? "Listen in Music Lounge" : "到 Music Lounge 聽";
+    link.setAttribute("aria-label", link.textContent + " · " + piece.title[lang]);
+    article.append(link);
+  }
   return article;
 }
 PIECES.forEach((piece, index) => {
-  const slot = piece.id === "harbor-dusk" ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
+  const slot = piece.id.startsWith("sleeve-") ? "sleeves" : piece.id === "harbor-dusk" ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
 $("solo-section").hidden = false;
@@ -212,9 +223,10 @@ function showExhibition() {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || slug === "record-sleeves" ? location.hash : ""; });
   if (!exhibit) {
     if (slug === "journey") journey.scrollIntoView();
+    if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
     return;
   }
   const art = $("shanghai-art");

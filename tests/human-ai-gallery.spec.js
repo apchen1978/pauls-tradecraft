@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(49);
+  expect(PIECES).toHaveLength(53);
   expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
@@ -412,4 +412,22 @@ test("every painting names one of the six drawn frames, and the page applies tha
   await page.locator(".art-button").first().click();
   await expect(page.locator("#viewer-art")).toHaveClass(/frame-gilt-classic/);
   expect(await page.locator("#viewer-art").evaluate((el) => getComputedStyle(el).borderImageSource)).toContain("frames/gilt-classic.svg");
+});
+
+test("album sleeves and existing Shanghai art lead to their own silent tracks", async ({ page }) => {
+  for (const lang of ["zh", "en"]) {
+    await page.goto(url(lang) + "#record-sleeves");
+    await expect(page.locator("#sleeves article")).toHaveCount(4);
+    for (const piece of PIECES.filter(item => item.track)) {
+      const card = page.locator('[data-piece="' + piece.id + '"]');
+      const href = "/music-lounge/?lang=" + lang + "#" + piece.track;
+      await expect(card.locator(".sound-link")).toHaveAttribute("href", href);
+      await card.locator("button").click();
+      await expect(page.locator("#viewer-track")).toHaveAttribute("href", href);
+      await page.keyboard.press("Escape");
+    }
+    await page.locator("#sleeves .sound-link").first().click();
+    await expect(page.locator("#first-train")).toBeInViewport();
+    await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+  }
 });
