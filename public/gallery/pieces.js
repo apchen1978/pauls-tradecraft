@@ -351,11 +351,11 @@ export const PIECES = [
   },
   {
     id: "room04-shanghai-ferry-night", date: "2026-11-21", frame: "ebony-brass", width: 1020, height: 816,
-    image: "assets/roomverse-room04-shanghai-ferry-night.webp", imageSmall: "assets/roomverse-room04-shanghai-ferry-night-mobile.webp", thumbnail: "assets/roomverse-room04-shanghai-ferry-night-thumb.webp",
+    image: "assets/roomverse-room04-shanghai-ferry-night.webp?v=2", imageSmall: "assets/roomverse-room04-shanghai-ferry-night-mobile.webp?v=2", thumbnail: "assets/roomverse-room04-shanghai-ferry-night-thumb.webp?v=2",
     title: { zh: "夜渡江面", en: "Night Ferry on the River" },
     alt: { zh: "夜色中的渡輪亮著燈，滿月高掛，遠處是閃爍的天際線。", en: "A lit ferry on the night river, a full moon above and a glittering skyline beyond." },
     caption: { zh: "Room 04 咖啡廳牆上的畫作之一，是想像的夜景插畫，不是真實地點的照片。", en: "One of the prints on the Room 04 café wall. An imagined night scene, not a photograph of a real place." },
-    made: { zh: "Paul 定下上海的氣味；AI 繪製這幅夜渡，掛在 Room 04，再複製一份放這裡。", en: "Paul set the Shanghai mood. AI painted this night ferry for Room 04, and a copy lives here." },
+    made: { zh: "Paul 選了上海的夜渡。AI 在 Room 04 原畫的甲板上添了乘客，讓船艙的燈火映進江面。", en: "Paul chose a Shanghai night crossing. AI revisited the Room 04 painting, adding passengers on deck and warm reflections on the river." },
   },
   {
     id: "room04-shanghai-shikumen-door", track: "rain-at-the-shikumen", date: "2026-11-21", frame: "ebony-brass", width: 816, height: 1020,

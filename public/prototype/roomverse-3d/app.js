@@ -1457,13 +1457,21 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     "alishan-forest-train": { zh: "阿里山・林中列車", en: "Alishan Forest Train" },
     "taipei-xiangshan": { zh: "象山・台北夜色", en: "Taipei from Xiangshan" },
     "alishan-tea-mist": { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
+    "shanghai-ferry-night": { zh: "上海・夜渡江面", en: "Shanghai Night Ferry" },
     "alishan-tea-garden": { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
   function printFor(name) {
     if (!prints[name]) {
-      prints[name] = printLoader.load(new URL(`./art/wall-print-${name}-v1.webp`, import.meta.url).href, () => render());
+      const ferry = name === "shanghai-ferry-night";
+      const path = ferry ? "/gallery/assets/roomverse-room04-shanghai-ferry-night.webp?v=2" : `./art/wall-print-${name}-v1.webp`;
+      prints[name] = printLoader.load(new URL(path, import.meta.url).href, () => render());
+      if (ferry) {
+        // Fit the 5:4 original to the 3:2 frame without stretching the moon.
+        prints[name].repeat.y = 5 / 6;
+        prints[name].offset.y = .12;
+      }
       prints[name].colorSpace = THREE.SRGBColorSpace; prints[name].anisotropy = 8;
     }
     return prints[name];

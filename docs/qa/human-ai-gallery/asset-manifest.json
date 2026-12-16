@@ -963,31 +963,31 @@
   {
     "id": "room04-shanghai-ferry-night",
     "source": "docs/gallery/sources/roomverse-room04-shanghai-ferry-night-source.webp",
-    "sourceSha256": "805c3cd27bc3b149924ca3c2315fa2678cf3499deedf7a997d546dace4a4b0f7",
+    "sourceSha256": "bfb2214ab35d120e9080f5d76cb0a9d97a97773ce43f641ba8f0b54fcbddfb3b",
     "derivatives": [
       {
         "file": "roomverse-room04-shanghai-ferry-night.webp",
         "width": 1020,
         "height": 816,
-        "bytes": 52364,
-        "quality": 76,
-        "sha256": "2e4f87cfd22ad940d7ba38f4fdc409fd3d668e09d5a01190e29a08dc2db8bd74"
+        "bytes": 79814,
+        "quality": 86,
+        "sha256": "de172bc80f0874cc10644a8d00c058e18940c027de85b807b694d2f08ef35ae4"
       },
       {
         "file": "roomverse-room04-shanghai-ferry-night-mobile.webp",
         "width": 800,
         "height": 640,
-        "bytes": 32980,
-        "quality": 78,
-        "sha256": "a6f0dc07d73118e6bd7cf210432371a364e9daea99b4eb276d84ace831470e88"
+        "bytes": 53160,
+        "quality": 86,
+        "sha256": "8ff4f3ed05f6a915b53cfbb866c0d2b362f0101e0b67d2b8e117dcc277a65343"
       },
       {
         "file": "roomverse-room04-shanghai-ferry-night-thumb.webp",
         "width": 480,
         "height": 384,
-        "bytes": 17170,
-        "quality": 80,
-        "sha256": "dc3b0a01d2cd3016462af121746e6852e9660104dfe927716a35dcd27b49de9d"
+        "bytes": 22490,
+        "quality": 86,
+        "sha256": "5339cd0a01182ff573e3f9e3b1aad01be81f25a792b22e36b2ef6977ddd619e9"
       }
     ]
   },

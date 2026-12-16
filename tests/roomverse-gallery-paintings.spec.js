@@ -4,10 +4,10 @@ const roomverse = "/prototype/roomverse-3d/";
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
-for (const [print, mood] of [["amber-fig", "golden"], ["alishan-forest-train", "rain"], ["alishan-tea-mist", "rain"], ["alishan-tea-garden", "rain"]]) {
+for (const [print, mood] of [["amber-fig", "golden"], ["alishan-forest-train", "rain"], ["alishan-tea-mist", "rain"], ["alishan-tea-garden", "rain"], ["shanghai-ferry-night", "slow"]]) {
   test(`Room 01 opens ${print} from a shared room link`, async ({ page }) => {
-    const file = `wall-print-${print}-v1.webp`;
-    const image = page.waitForResponse((response) => response.url().endsWith(`/${file}`));
+    const file = print === "shanghai-ferry-night" ? "roomverse-room04-shanghai-ferry-night.webp" : `wall-print-${print}-v1.webp`;
+    const image = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(`/${file}`));
     await page.goto(`${roomverse}?lang=en&mood=${mood}&print=${print}`);
     await page.locator("#enter").click();
     expect((await image).ok()).toBe(true);
