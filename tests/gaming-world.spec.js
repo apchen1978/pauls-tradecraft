@@ -89,6 +89,13 @@ for (const lang of ["zh", "en"]) {
         lang === "en" ? "https://apchen1978.github.io/wastetime/?lang=en" : "https://apchen1978.github.io/wastetime/",
         "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
       ]);
+
+      // One Listen is bilingual now (繁中 by default, ?lang=en for English), so the Garage carries the language in.
+      const oneListen = page.locator('#garage a[href*="one-listen"]').first();
+      await expect(oneListen).toHaveAttribute(
+        "href",
+        lang === "en" ? "https://apchen1978.github.io/one-listen/?lang=en" : "https://apchen1978.github.io/one-listen/",
+      );
     });
   }
 }

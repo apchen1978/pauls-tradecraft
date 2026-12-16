@@ -94,7 +94,33 @@ test.describe("the page itself", () => {
     });
   }
 
-  test("on a phone nothing overflows in either language", async ({ page }) => {
+  test("the Chinese headline breaks between phrases, never inside 什麼", async ({ page }) => {
+  // 1440 and 768: one phrase per line (2 lines). 390: the widest phrase is wider than the phone, so the
+  // headline wraps between the inline-block phrases - 4 lines, and 什麼 stays together on one of them.
+  for (const [width, height, lines] of [[1440, 900, 2], [768, 900, 2], [390, 844, 4]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(url("zh"));
+    const info = await page.evaluate(() => {
+      const h = document.querySelector("h1");
+      const blocks = Array.from(h.querySelectorAll(".nb"));
+      const tops = blocks.map((b) => Math.round(b.getBoundingClientRect().top));
+      return {
+        text: h.textContent,
+        blocks: blocks.length,
+        distinctLines: new Set(tops).size,
+        anyTooWide: blocks.some((b) => b.getBoundingClientRect().right > window.innerWidth + 0.5 || b.getBoundingClientRect().left < -0.5),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(info.text).toBe("先別急著問工廠做什麼，先看看它還能打開什麼。");
+    expect(info.blocks).toBe(4);
+    expect(info.distinctLines).toBe(lines);
+    expect(info.anyTooWide).toBe(false);
+    expect(info.overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("on a phone nothing overflows in either language", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const lang of ["zh", "en"]) {
       await page.goto(url(lang));
