@@ -1,31 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-// order matters: the spotlight card first, then the remaining games
-const GAMES = [
-  { key: "wordforge", needle: "wordforge.html" },
-  { key: "jumpverse", needle: "jumpverse.html" },
-  { key: "wastetime", needle: "/wastetime/" },
-  { key: "lyrics", needle: "ai-lyrics-generator-demo" },
-];
+const FEATURED_PLAY = ["/mg-mini-demo/", "/wastetime/", "wordforge.html"];
+const OTHER_GAMES = ["jumpverse.html", "ai-lyrics-generator-demo"];
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`Gaming World ${lang} ${width}px: one band with the four playable pieces, and a tag to reach it`, async ({ page }) => {
+    test(`Gaming World ${lang} ${width}px: light-tech trio and remaining games link to each other`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}#gaming-world`, { waitUntil: "networkidle" });
       const band = page.locator("#gaming-world");
       await expect(band).toHaveCount(1);
       await expect(band.locator("h2")).toBeVisible();
 
-      // four links, in this order, each to the right game
+      const branch = page.locator("#garage-branch-light-tech");
       const links = band.locator("article a[href^='http']");
-      await expect(links).toHaveCount(4);
+      await expect(links).toHaveCount(2);
       const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
-      GAMES.forEach((game, i) => expect(hrefs[i], game.key).toContain(game.needle));
-      await expect(band.locator("article").first()).toContainText("WordForge");
+      OTHER_GAMES.forEach((needle, i) => expect(hrefs[i]).toContain(needle));
 
-      // the games moved out of the Garage, so each one is shown once
-      for (const game of GAMES) await expect(page.locator(`#garage a[href*="${game.needle}"]`), game.key).toHaveCount(0);
+      const cards = branch.locator("article a");
+      const playOrder = await cards.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
+      FEATURED_PLAY.forEach((needle, i) => expect(playOrder[i]).toContain(needle));
+      for (const needle of FEATURED_PLAY.slice(1)) {
+        await expect(branch.locator(`a[href*="${needle}"]`)).toHaveCount(1);
+        await expect(band.locator(`a[href*="${needle}"]`)).toHaveCount(0);
+      }
+      await expect(band.locator('a[href="#garage-branch-light-tech"]')).toBeVisible();
+      await expect(branch.locator('a[href="#gaming-world"]')).toBeVisible();
 
       const mg = page.locator("#garage-branch-light-tech article").first();
       const mgLink = mg.locator('a[href*="mg-mini-demo"]');
@@ -64,6 +65,22 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator('header a[href="#gaming-world"]').first()).toBeAttached();
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+      // Follow the same in-app link visitors click. Redirect only the known production homepage route into this build.
+      await page.context().route("https://paulstradecraft.com/?lang=" + lang, route =>
+        route.fulfill({ status: 302, headers: { Location: new URL(`/?lang=${lang}#garage-branch-light-tech`, page.url()).href } })
+      );
+      await page.goto(`/mg-mini-demo/?lang=${lang}`);
+      const portal = page.locator("#garagePortal");
+      await expect(portal).toHaveAttribute("href", `https://paulstradecraft.com/?lang=${lang}#garage-branch-light-tech`);
+      await portal.click();
+      await expect(page).toHaveURL(new RegExp(`lang=${lang}#garage-branch-light-tech$`));
+      await expect(page.locator("#garage-branch-light-tech").getByRole("heading", { level: 3 })).toBeInViewport();
+      const moved = await page.locator("#garage-branch-light-tech article a").evaluateAll(nodes => nodes.slice(1, 3).map(a => a.href));
+      expect(moved).toEqual([
+        "https://apchen1978.github.io/wastetime/",
+        "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
+      ]);
     });
   }
 }
