@@ -673,6 +673,81 @@ test("the fish-catching game runs for 15 seconds, scores catches, keeps the best
   expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).gameBest, PREFS_KEY)).toBe(best);
 });
 
+test("any other action ends a running fish round first; ambient toggles leave it alone", async ({ page }) => {
+  await page.clock.install();
+  await open(page, { prefs: { lang: "zh", gameBest: 5 } });
+  const running = () => page.evaluate(() => document.getElementById("stage").classList.contains("game-on"));
+  const best = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).gameBest, PREFS_KEY);
+  const startRound = async () => {
+    await page.locator("#btnGame").click();
+    await expect(page.locator("#stage")).toHaveClass(/game-on/);
+    await expect(page.locator(".game-hud")).toHaveCount(1);
+  };
+  const expectCancelled = async () => {
+    await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+    await expect(page.locator(".game-hud")).toHaveCount(0);
+    await expect(page.locator("#gameAction")).toHaveText("再玩一次");
+    // an interrupted round is cancelled, not scored: the old best is still there
+    expect(await best()).toBe(5);
+    await expect(page.locator("#gameBest")).toContainText("5");
+  };
+
+  // a toy button: the round stops, and the toy still does its thing
+  await startRound();
+  await page.locator("#btnTreat").click();
+  await expectCancelled();
+  await expect(page.locator(".stage-toy")).toHaveCount(1);
+  await page.clock.runFor(900);
+  await expect(page.locator("#stateLabel")).toHaveText(/小魚乾|好好吃|脆脆/);
+
+  // a toy shortcut key
+  await startRound();
+  await page.keyboard.press("t");
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  await expect(page.locator(".game-hud")).toHaveCount(0);
+
+  // the photo shortcut: the card opens and the round is over
+  await startRound();
+  await page.keyboard.press("p");
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  await expect(page.locator("#photoModal")).toBeVisible({ timeout: 4000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#photoModal")).toBeHidden({ timeout: 4000 });
+
+  // the diary note inside the stage
+  await startRound();
+  await page.locator("#diaryNote").click({ force: true });
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  await expect(page.locator("#diaryModal")).toBeVisible({ timeout: 4000 });
+  await expect(page.locator(".game-hud")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#diaryModal")).toBeHidden({ timeout: 4000 });
+
+  // ambient toggles really leave the round running
+  await startRound();
+  await page.locator("#btnSound").click();
+  await expect(page.locator("#stage")).toHaveClass(/game-on/);
+  await page.locator("#btnAuto").click();
+  await expect(page.locator("#stage")).toHaveClass(/game-on/);
+  await page.locator("#langSwitch").click();
+  await expect(page.locator("#stage")).toHaveClass(/game-on/);
+  await expect(page.locator(".game-hud")).toHaveCount(1);
+  await page.locator("#langSwitch").click();
+  // and the same button still stops it
+  await page.locator("#btnGame").click();
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  expect(await best()).toBe(5);
+
+  // a running star hunt is put away while the round lasts
+  await page.locator("#btnStars").click();
+  await expect(page.locator("#deskStar")).toBeVisible({ timeout: 4000 });
+  await startRound();
+  await expect(page.locator("#deskStar")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#stage")).not.toHaveClass(/game-on/);
+  await expect(page.locator("#deskStar")).toBeHidden();
+});
+
 test("one small surprise a day: a letter or a bird, tappable, and not again the same day", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-17T14:00:00") });
   await open(page);
