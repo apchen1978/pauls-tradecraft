@@ -1582,32 +1582,32 @@
   },
   {
     "id": "sleeve-adagio",
-    "source": "sleeve-adagio.png",
-    "sourceSha256": "01d1abf7661b85c2535b8eb7bd046a8d1dc34bd42af4fdd79257812a9076dbd1",
+    "source": "sleeve-adagio-morning.png",
+    "sourceSha256": "8b4fd3490353d4bbef413ccdeb5d506aa9715af47dd5ebc6752c9c948b65fe36",
     "derivatives": [
       {
         "file": "sleeve-adagio.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 208224,
+        "bytes": 191658,
         "quality": 88,
-        "sha256": "056f18c80b30adbed7294eadbd8489a4455a38f011b358bff8c344f61305c07d"
+        "sha256": "75866cbb2cca477c2c8b064798d539581ffaaf78a362f34a890ec19fa89f9a32"
       },
       {
         "file": "sleeve-adagio-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 58174,
+        "bytes": 59852,
         "quality": 82,
-        "sha256": "706b697b586611ef31dc7cbf6ece143e9eb37528940e61b794e9ee31be9da219"
+        "sha256": "5089668bea921febcc49caf523d3062d31c9340cd06dd3175a3805c50a6d5103"
       },
       {
         "file": "sleeve-adagio-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 19018,
+        "bytes": 21326,
         "quality": 79,
-        "sha256": "acb9c67d49b2b1f4d813f41b12170d3a0aab972dc4c9f22d7dd749dd460e5b05"
+        "sha256": "edc227e33ef44ecafa67ce3b6369c53e133798024e452105a928f137b528762f"
       }
     ]
   },
