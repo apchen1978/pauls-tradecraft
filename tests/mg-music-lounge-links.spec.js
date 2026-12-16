@@ -46,6 +46,8 @@ for (const width of [390, 1440]) {
 
 test("Lounge deep links remain ready until manual playback, and other hashes keep their existing scroll behavior", async ({ page }) => {
   await page.goto("/music-lounge/?lang=en#adagio");
+  await expect(page.locator(".track-card")).toHaveCount(TRACKS.length);
+  expect(await page.locator("[id]").evaluateAll(nodes => nodes.length === new Set(nodes.map(node => node.id)).size)).toBe(true);
   await expect(page.locator("#adagio .painting-link")).toHaveAttribute("href", "/gallery/?lang=en#shanghai-slowly");
   await expect(page.locator("#player-kicker")).toHaveText("Ready to play");
   await page.locator("#player-pause").click();

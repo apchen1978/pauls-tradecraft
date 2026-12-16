@@ -424,6 +424,7 @@ function makeTrackCard(track) {
   item.className = "track-card";
   item.id = track.id;
   item.dataset.track = track.id;
+  item.dataset.track = track.id;
   const cover = document.createElement("div");
   cover.className = "track-cover";
   cover.setAttribute("aria-hidden", "true");
@@ -553,15 +554,15 @@ for (const group of GROUPS) {
 
 function locateTrackFromHash() {
   const id = location.hash.slice(1);
-  const track = byId.get(id);
   document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
-  if (track) {
-    if (!active && !pendingId) {
-      barTrack = track;
-      hideBar();
-    }
-    requestAnimationFrame(() => $(id).scrollIntoView({ block: "center" }));
+  const track = byId.get(id);
+  const card = $(id);
+  if (!track || card?.dataset.track !== id) return;
+  if (!active && !pendingId) {
+    barTrack = track;
+    hideBar();
   }
+  requestAnimationFrame(() => card.scrollIntoView({ block: "center" }));
 }
 bar.root.hidden = false;
 document.body.classList.add("has-player-bar");
