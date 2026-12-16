@@ -155,6 +155,7 @@
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/handback-sheet/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/handback-sheet/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="./folder.css">
 </head>
 <body>
   <main class="page">
@@ -165,9 +166,11 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
+    <div id="folder"></div>
+    <article class="page" id="example">
     <span class="tag" id="tag"></span>
     <img class="hero-art" src="/prototype/handback-sheet/hero-800.webp" srcset="/prototype/handback-sheet/hero-800.webp 800w, /prototype/handback-sheet/hero.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="600" decoding="async">
-    <h1 id="h1"></h1>
+    <h2 id="h1"></h2>
     <p class="lede" id="lede"></p>
 
     <section class="general reveal" aria-labelledby="prod-h">
@@ -209,8 +212,10 @@
     </section>
 
     <p class="boundary" id="boundary"></p>
+    </article>
   </main>
 
+  <script src="./folder.js"></script>
   <script>
   (function () {
     var COPY = {
@@ -363,6 +368,7 @@
       document.querySelectorAll(".lang button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
       });
+      if (window.renderHandback) window.renderHandback(c, lang);
       observe();
     }
 
