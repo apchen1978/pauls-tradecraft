@@ -4,16 +4,16 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "換一道光，房間就換了心情",
-    lead: "光線是空間的第一層情緒。自由切換牆面、織品與掛畫，看同一個客廳換上不同表情；拖一下轉動房間，或點「看電視牆」。",
+    lead: "試試清晨的光，或午後的雨。換一面牆、一張地毯，再選窗簾和掛畫。拖一下轉動房間，或點「看電視牆」。",
     enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D，先看看上面的房間圖。",
     note: "插畫示意｜人機協作空間習作。家具、畫作與織品先以插畫定調，再轉譯為 3D 幾何與即時光影互動；非實際販售商品，真實色澤與質感以現場樣品與光線為準。",
     home: "⌂ 作品集首頁", homeLabel: "回到作品集首頁", portal: "看看其他房間", portalHint: "選一間繼續逛。", lang: "EN", open: "點我變風格 ▸", close: "收起 ◂", fullScreen: "全螢幕", exitFullScreen: "退出",
   },
   en: {
     title: "One room, many ways to come home",
-    lead: "Pick a feeling, then change the wall, the rug, the curtains and the print. The light changes with it, and so does the room's mood. Drag to turn the room, or tap ‘Turn to the TV wall’.",
+    lead: "Try morning light or a rainy afternoon. Choose the walls, rug, curtains and art. Drag to turn the room, or tap ‘Turn to the TV wall’.",
     enter: "Come sit in the living room", loading: "Setting up the room…", failed: "3D can't open on this device; the picture above shows the room.",
-    note: "Illustrated study, made through human–AI collaboration: the furniture (sofa, coffee table, side table, table lamp, floor lamp, plant and a small robot) was drawn first, turned into 3D shapes and coloured from the drawings; the small low chair and the laptop are shaped in code (the chair from the side outline of its drawing); the views outside, wall prints, rugs and wallpapers are illustrations too; the room, light and interaction are built in code. Not real products; check real colours and textures with samples and on-site light.",
+    note: "Illustrated study created with AI. Drawings guided the furniture, fabrics and artwork. Code brings the room and its changing light to life. For real interiors, check samples in the light of the room.",
     home: "⌂ Portfolio home", homeLabel: "Back to portfolio home", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", lang: "中", open: "Tap to restyle ▸", close: "Hide ◂", fullScreen: "Full screen", exitFullScreen: "Exit",
   },
 };
@@ -47,16 +47,24 @@ function renderOriginHint() {
   const close = $("originClose"); close.textContent = "×"; close.setAttribute("aria-label", lang === "zh" ? "關閉故事提示" : "Close story note");
   hint.hidden = false;
 }
+function updatePaintingLink() {
+  const cover = document.body.classList.contains("welcome");
+  const id = cover ? "room01-taipei-xiangshan" : "alishan-tea-table";
+  const label = cover
+    ? { en: "View Taipei from Xiangshan →", zh: "看〈象山・台北夜色〉 →" }
+    : { en: "View Tea Above the Clouds →", zh: "看〈阿里山・雲海茶席〉 →" };
+  $("roomPainting").href = '/gallery/?lang=' + lang + '#' + id;
+  $("roomPainting").textContent = label[lang];
+}
 function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
-  $("roomPainting").href = `/gallery/?lang=${lang}#alishan-tea-table`;
-  $("roomPainting").textContent = lang === "en" ? "View Tea Above the Clouds →" : "看〈阿里山・雲海茶席〉 →";
+  updatePaintingLink();
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
   { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } }
-  { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul sets the vision, direction and taste and gives the final yes · Claude Code brainstorms with Paul, writes task cards, reviews and tests · Codex follows the cards to draw concept art, build 3D and write code · Antigravity follows the cards to paint illustrations" : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; } 
+  { const credit = document.getElementById("creditText"); if (credit) credit.textContent = lang === "en" ? "Paul Chen led the design and selected the final details. Claude Code helped plan and test the room, Codex created concept art and built the 3D experience, and Antigravity contributed illustrations." : "Paul 定願景、方向與品味，最後說好 · Claude Code 與 Paul 腦力激盪、寫任務卡、審核與測試 · Codex 照任務卡畫概念圖、做 3D 與寫程式 · Antigravity 照任務卡畫插畫"; }
   if ($("worksExitPrefix")) $("worksExitPrefix").textContent = lang === "en" ? "Part of Paul Chen’s portfolio · " : "這是 Paul Chen 作品集的一部分 · ";
   if ($("worksExitLink")) { $("worksExitLink").textContent = lang === "en" ? "See his international business works" : "看他的國際業務判斷作品"; $("worksExitLink").href = `/?lang=${lang}#works`; }
   $("portalBtn").textContent = c.portal; $("portalHint").textContent = c.portalHint;
@@ -134,6 +142,7 @@ $("originClose").onclick = () => { storyHintDismissed = true; $("originHint").hi
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || travelDoor?.element?.open) return; if (immersive) { e.preventDefault(); $("immersiveExit").click(); } else if (document.querySelector(".room").classList.contains("panel-open") && !$("panelToggle").hidden) { setPanelOpen(false); $("panelToggle").focus(); } });
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(history.state, "", u); text(); };
 $("enter").onclick = async () => {
+  document.body.classList.remove("welcome");
   $("enter").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
   try {
     const { start } = await import("./app.js?v=auto");
@@ -142,12 +151,14 @@ $("enter").onclick = async () => {
     $("roomToolbar").hidden = !matchMedia("(max-width: 768px)").matches;
     $("immersiveEnter").hidden = false;
     setPanelOpen(false);
+    updatePaintingLink();
     window.__room = room; // test hook
     if (arrivedFromRoom02) room.beginReturnArrival();
     // The wall is outside the starting view; defer its optional maps until the room is interactive.
     setTimeout(() => room?.scheduleTvWallTextures(), 1800);
   } catch (e) {
     console.error(e);
+    document.body.classList.add("welcome");
     $("poster").hidden = false; $("enter").hidden = false; $("status").textContent = COPY[lang].failed;
   }
 };

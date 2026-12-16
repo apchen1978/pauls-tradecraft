@@ -214,21 +214,25 @@ PIECES.forEach((piece, index) => {
 $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
+function linkedPaintingIndex(slug) {
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan"));
+}
+
 function showExhibition() {
   const section = $("shanghai-slowly");
   const slug = location.hash.slice(1);
   const exhibit = Object.hasOwn(exhibitions, slug) ? exhibitions[slug] : null;
-  const coverIndex = PIECES.findIndex(piece => piece.track && piece.id === slug);
+  const paintingIndex = linkedPaintingIndex(slug);
   section.hidden = !exhibit;
   for (const link of journey.querySelectorAll("a")) {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || coverIndex >= 0 || slug === "record-sleeves" ? location.hash : ""; });
-  if (coverIndex >= 0) {
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "record-sleeves" ? location.hash : ""; });
+  if (paintingIndex >= 0) {
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
-    openPainting(coverIndex, button);
+    openPainting(paintingIndex, button);
     return;
   }
   if (!exhibit) {
@@ -430,7 +434,7 @@ dialog.addEventListener("close", () => {
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
-  if (PIECES.some(piece => piece.track && "#" + piece.id === location.hash)) {
+  if (linkedPaintingIndex(location.hash.slice(1)) >= 0) {
     history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
     document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
   }
