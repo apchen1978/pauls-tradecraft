@@ -1,6 +1,15 @@
-import { COPY, TRACKS } from "./tracks.js?v=golden3";
+import { COPY, TRACKS } from "./tracks.js?v=sleeve1";
 
-const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+function preferredLanguage() {
+  const requested = new URLSearchParams(location.search).get("lang");
+  const explicit = ["zh", "en"].includes(requested);
+  try {
+    if (explicit) localStorage.setItem("music-lounge-lang", requested);
+    else if (localStorage.getItem("music-lounge-lang") === "zh") return "zh";
+  } catch { /* Private browsing can block storage. */ }
+  return explicit ? requested : "en";
+}
+const lang = preferredLanguage();
 const copy = COPY[lang];
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
@@ -26,7 +35,10 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
-$("library-title").textContent = lang === "en" ? "Explore the collection" : "探索曲庫";
+$("library-title").textContent = lang === "en" ? "All tracks" : "全部曲目";
+$("recent-title").textContent = lang === "en" ? "Recent releases" : "近期作品";
+$("samples").innerHTML = (lang === "en" ? "Edited and mixed samples" : "取樣經剪輯與混音") +
+  ' · <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano ↗</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0 ↗</a> · VCSL / VSCO 2 CE · Versilian Studios, Sam Gossner, Simon Dalzell, Elan Hickler · CC0';
 $("library-nav").setAttribute("aria-label", lang === "en" ? "Browse by time of day" : "依時段找音樂");
 $("player-bar").setAttribute("aria-label", lang === "en" ? "Music player" : "音樂播放器");
 const byline = document.createElement("span");
@@ -58,9 +70,10 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "featured", ids: ["golden-tide"] },
-  { id: "morning", ids: ["window-afternoon", "morning-pour"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "brooklyn-windowsill", "sunday-waltz"] },
+  { id: "featured", ids: ["brooklyn-windowsill"] },
+  { id: "recent", ids: ["first-train", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen"] },
+  { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
+  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
@@ -228,6 +241,25 @@ function unlockAudioFromGesture() {
 }
 
 async function makePlayer(track) {
+  if (track.engine === "recording") {
+    const response = await fetch("/music-lounge/" + track.id + ".m4a");
+    if (!response.ok) throw new Error("Recording unavailable");
+    const ctx = audioUnlockContext;
+    const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    let source;
+    return {
+      start() {
+        source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(ctx.destination);
+        source.start();
+        return true;
+      },
+      stop() { source?.stop(); source?.disconnect(); },
+      state: () => ({ notes: source ? 1 : 0 }),
+    };
+  }
   if (track.engine === "night") {
     const { createNightMusic } = await import("/prototype/roomverse-3d/night-score.js?v=auto");
     const player = createNightMusic();
@@ -424,16 +456,10 @@ function makeTrackCard(track) {
   item.className = "track-card";
   item.id = track.id;
   item.dataset.track = track.id;
-  item.dataset.track = track.id;
   const cover = document.createElement("div");
   cover.className = "track-cover";
   cover.setAttribute("aria-hidden", "true");
   const featured = GROUPS.find(group => group.id === "featured").ids.includes(track.id);
-  if (featured) {
-    const disc = document.createElement("span");
-    disc.className = "disc";
-    cover.append(disc);
-  }
   const image = document.createElement("img");
   image.src = track.cover;
   image.alt = "";
@@ -454,6 +480,12 @@ function makeTrackCard(track) {
   mood.textContent = track.mood[lang];
   if (featured) heading.append($("featured-title"));
   heading.append(title, mood);
+  if (track.seconds) {
+    const length = document.createElement("span");
+    length.className = "duration";
+    length.textContent = Math.floor(track.seconds / 60) + ":" + String(track.seconds % 60).padStart(2, "0");
+    title.before(length);
+  }
   const button = document.createElement("button");
   button.className = "play-button";
   button.type = "button";
@@ -471,6 +503,16 @@ function makeTrackCard(track) {
   const actions = document.createElement("div");
   actions.className = "track-actions";
   actions.append(pauseButton, button);
+  const video = track.video || (track.id === "series-night" && "https://youtu.be/9PEkYWZSeqM");
+  function addLink(href, label) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = label + " ↗";
+    actions.append(link);
+  }
+  if (video) addLink(video, lang === "en" ? "Watch film" : "看影片");
+  const room = ROOM_HREF[track.rooms[0]];
+  if (room) addLink(room + "?lang=" + lang, lang === "en" ? "Enter room" : "進房間");
   top.append(heading, actions);
 
   const roomBlock = document.createElement("div");
@@ -540,7 +582,8 @@ function makeTrackCard(track) {
     pick.append(label, select);
     extras.push(pick);
   }
-  notes.append(roomBlock, ...extras);
+  if (track.rooms.length) notes.append(roomBlock);
+  notes.append(...extras);
   item.append(cover, top, notes);
   if (painting) item.append(painting);
   item.append(status);

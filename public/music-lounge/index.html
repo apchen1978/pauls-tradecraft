@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>人機協作 Music Lounge · Paul’s Tradecraft</title>
-  <meta name="description" content="ROOMVERSE 原創程式生成音樂。挑一首，點了再聽。Original generative music from ROOMVERSE. Choose a track and press play.">
+  <meta name="description" content="ROOMVERSE 原創音樂。挑一首，點了再聽。Original music from ROOMVERSE. Choose a track and press play.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="人機協作 Music Lounge · Paul’s Tradecraft">
-  <meta property="og:description" content="ROOMVERSE 原創程式生成音樂。挑一首，點了再聽。Original generative music from ROOMVERSE. Choose a track and press play.">
+  <meta property="og:description" content="ROOMVERSE 原創音樂。挑一首，點了再聽。Original music from ROOMVERSE. Choose a track and press play.">
   <meta property="og:url" content="https://paulstradecraft.com/music-lounge/">
-  <meta property="og:image" content="https://paulstradecraft.com/music-lounge/covers/late-night-game.webp">
+  <meta property="og:image" content="https://paulstradecraft.com/music-lounge/covers/brooklyn-windowsill.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://paulstradecraft.com/music-lounge/">
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=sessions1">
-  <script type="module" src="app.js?v=track-links1"></script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/music-lounge/">
+  <link rel="stylesheet" href="styles.css?v=sleeve1">
+  <script type="module" src="app.js?v=sleeve1"></script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/music-lounge/?lang=zh">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/music-lounge/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/music-lounge/">
   <script src="/seo-lang.js?v=1" defer></script>
@@ -35,12 +35,6 @@
       <h1 id="title">人機協作 Music Lounge</h1>
       <p class="lead" id="subtitle">從晨曦的鋼琴、午後的爵士鼓，到夜晚的旋律。</p>
     </section>
-    <p class="sessions-note">
-      <a href="https://www.youtube.com/@ROOMVERSESessions">
-        <span lang="zh-Hant">想播久一點？在 YouTube 聽 1 小時專注版</span>
-        <span lang="en">Staying a little longer? Try a 1-hour focus session on YouTube</span>
-      </a>
-    </p>
     <div id="tracks">
       <section class="feel feel-morning feel-featured" aria-labelledby="featured-title">
         <div class="section-heading">
@@ -49,8 +43,12 @@
         </div>
         <ol class="track-list" id="featured-list"></ol>
       </section>
+      <section class="feel" aria-labelledby="recent-title">
+        <h2 id="recent-title">Recent releases</h2>
+        <ol class="track-list" id="recent-list"></ol>
+      </section>
       <div class="library-header">
-        <div><p>ROOMVERSE / SESSIONS</p><h2 id="library-title">探索曲庫</h2></div>
+        <div><h2 id="library-title">探索曲庫</h2></div>
         <nav class="library-nav" id="library-nav" aria-label="依時段找音樂">
           <a href="#morning-title" id="jump-morning">早晨</a>
           <a href="#afternoon-title" id="jump-afternoon">午後</a>
@@ -79,10 +77,17 @@
         <ol class="track-list" id="night-list"></ol>
       </section>
     </div>
+    <p class="sessions-note">
+      <a href="https://www.youtube.com/@ROOMVERSESessions">
+        <span lang="zh-Hant">想播久一點？在 YouTube 聽 1 小時專注版</span>
+        <span lang="en">Staying a little longer? Try a 1-hour focus session on YouTube</span>
+      </a>
+    </p>
     <div class="credits">
       <p class="split" id="split">Paul 定方向、用耳朵把關；AI 寫譜與演奏</p>
       <p class="credit" id="credit">Paul × AI 共同創作</p>
       <p class="hint" id="hint">挑一首，點了再聽。一次播放一首。</p>
+      <p id="samples"></p>
     </div>
   </main>
   <div class="player-bar" id="player-bar" role="region" aria-label="Player" hidden>
