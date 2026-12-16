@@ -70,7 +70,8 @@ test("lists each release once and defers all music modules and piano samples unt
   await expect(page.locator(".track-cover")).toHaveCount(musicTracks.length);
   await expect(page.locator(".track-cover img")).toHaveCount(musicTracks.length);
   await expect(page.locator("#featured-list h3")).toHaveText(["布魯克林窗台"]);
-  await expect(page.locator("#recent-list h3").first()).toHaveText("雨霽首班車");
+  await expect(page.locator("#recent-list h3").first()).toHaveText("十里洋場 · 無小號版");
+  await expect(page.locator("#recent-list h3").nth(1)).toHaveText("雨霽首班車");
   for (const track of musicTracks) {
     await expect(page.locator("#" + track.id + " h3")).toHaveText(track.title.zh);
   }
@@ -181,4 +182,16 @@ test("public entry, remembered language and direct recording links stay silent u
   await expect(page.locator("#player-status")).toHaveText("Playing");
   await expect(page.locator(".track-card.is-live")).toHaveCount(1);
   expect(media).toHaveLength(2);
+});
+
+test("Shanghai swing and the original retain separate silent, reversible links", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=en#bund-swing-no-trumpet");
+  await expect(page.locator("#player-title")).toHaveText("The Bund Swing · No Trumpet");
+  await page.locator("#bund-swing-no-trumpet summary").click();
+  await page.locator('#bund-swing-no-trumpet a[href="#bund-swing"]').click();
+  await expect(page.locator("#player-title")).toHaveText("The Bund Swing");
+  await page.locator("#bund-swing summary").click();
+  await page.locator('#bund-swing a[href="#bund-swing-no-trumpet"]').click();
+  await expect(page.locator("#player-title")).toHaveText("The Bund Swing · No Trumpet");
+  await expect(page.locator(".track-card.is-live")).toHaveCount(0);
 });

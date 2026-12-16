@@ -37,7 +37,12 @@ a, summary { display: inline-flex; align-items: center; min-height: 44px; }
 .masthead { font-size: clamp(32px, 3vw, 45px); }
 .lead, .section-heading p, .credits, .foot, .track-mood, .notes { color: var(--dim); }
 .track-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 48px 28px; margin-block: 26px 54px; }
-#recent-list, #night-list { grid-template-columns: repeat(4, minmax(0,1fr)); }
+#night-list { grid-template-columns: repeat(4, minmax(0,1fr)); }
+@media (min-width: 1240px) {
+  #recent-list { grid-template-columns: repeat(5, minmax(0,1fr)); column-gap: 20px; }
+  #recent-list h3 { font-size: 23px; }
+  #recent-list .track-actions > * { padding-inline: 11px; }
+}
 .track-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-block: 18px; }
 .track-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; box-shadow: 0 9px 22px #02091466; }
 :where(.is-live, .track-card:target) img { outline: 2px solid var(--gold); outline-offset: 4px; }

@@ -81,6 +81,12 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "bund-swing-no-trumpet", title: { zh: "十里洋場 · 無小號版", en: "The Bund Swing · No Trumpet" },
+    engine: "recording", seconds: 91, rooms: [], loungeOnly: true, cover: "/gallery/assets/room04-shanghai-river-evening-mobile.webp",
+    mood: { zh: "單簧管先開口，鋼琴踩著搖擺的拍子接話。", en: "Clarinet leads and piano answers with a light swing." },
+    made: { zh: "《上海浮光》從這段舞曲開場。速度從每分鐘 152 拍放慢到 126 拍，小號歇了下來，鋼琴在幾處樂句接過旋律。", en: "This arrangement opens SH Sensation. The tempo eases from 152 to 126 beats per minute, with the trumpet sitting out and the piano picking up the tune." },
+  },
+  {
     id: "first-train", title: { zh: "雨霽首班車", en: "First Train After Rain" },
     engine: "recording", seconds: 60, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/first-train.webp",
     video: "https://youtu.be/w7soOlkdTFI",
