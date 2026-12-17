@@ -64,14 +64,16 @@ jobs:
             pdftotext -layout "$pdf" "$RUNNER_TEMP/onepager-$lang.txt"
           done
           python3 - <<'PY'
+          import json
           import os
           from pathlib import Path
           root = Path(os.environ["RUNNER_TEMP"])
-          zh = "".join((root / "onepager-ZH.txt").read_text().split())
-          en = " ".join((root / "onepager-EN.txt").read_text().split())
-          assert "先挑一款產品" in zh and "再擴大" in zh
-          assert "Start with one product" in en and "total time drops." in en
-          assert "成效未驗證" in zh and "outcomes not verified" in en
+          compact = lambda text: "".join(text.split())
+          for lang in ("zh", "en"):
+              source = json.loads(Path(f"content/onepager-{lang}.json").read_text())
+              pdf = compact((root / f"onepager-{lang.upper()}.txt").read_text())
+              for field in ("process", "disclaimer"):
+                  assert compact(source[field]) in pdf, f"{lang}: missing or clipped {field}"
           PY
       - name: Homepage specs (games row, language URL sync, Jumpverse card, header)
         run: npx playwright test tests/gaming-world.spec.js tests/language-url-sync.spec.js tests/jumpverse-card-copy.spec.js tests/portfolio-header.spec.js --reporter=line
