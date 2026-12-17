@@ -31,6 +31,8 @@
     #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
     .room::after { position:absolute; inset:0; content:""; pointer-events:none; background:radial-gradient(ellipse at 50% 48%,transparent 60%,#241c1124 100%); }
     .status { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%); padding:9px 14px; border-radius:999px; background:#fffE; font-size:14px; }
+    .scene-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#e4dacb; }
+    .room[data-scene-unavailable] .status { inset:auto 12px 14px; transform:none; width:fit-content; max-width:calc(100% - 24px); box-sizing:border-box; margin:0 auto; border-radius:13px; text-align:center; line-height:1.45; }
     .immersive-enter,.immersive-exit { display:none; }
     .view-buttons { position:absolute; z-index:4; top:10px; left:10px; display:flex; flex-wrap:wrap; gap:8px; }
     .view-swipe-hint { display:none; }
@@ -177,6 +179,12 @@
   <main>
     <section class="room" id="kitchenRoom" tabindex="-1" aria-label="Room 03 3D room">
       <div id="stage"></div>
+      <template id="scenePreviewTemplate">
+        <picture>
+          <source media="(max-width: 800px)" srcset="/gallery/assets/roomverse-room03-bay-area-kitchen-concept-mobile.webp">
+          <img id="scenePreview" class="scene-preview" src="/gallery/assets/roomverse-room03-bay-area-kitchen-concept.webp" width="1122" height="1402" alt="Room 03 概念圖：灣區中世紀現代風格餐廚">
+        </picture>
+      </template>
       <p id="status" class="status" role="status"></p>
       <div class="view-buttons">
         <button class="center-view" id="centerView" type="button" aria-pressed="false" hidden></button>
