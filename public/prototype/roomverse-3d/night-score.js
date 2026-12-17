@@ -132,7 +132,7 @@ const STRING_LEAD = { partials: [[1, 0.6, "sawtooth", 1], [1.005, 0.4, "sawtooth
 const SUNNY_BASS = { partials: [[1, 1, "sine", 1], [2, 0.34, "triangle", 0.22], [3, 0.08, "sine", 0.14]], attack: 0.012, lowpass: 780 };
 const SUNNY_HORN = { partials: [[1, 0.58, "sawtooth", 1], [1.004, 0.42, "sawtooth", 1], [0.5, 0.08, "square", 1]], attack: 0.1, vibrato: 5 };
 
-function createNightMusic() { // the cinematic engine, for series night
+function createNightMusic({ surfaceGain = 0.09 } = {}) { // the cinematic engine, for series night
   let ritNext = 1, ctx = null, bus = null, master = null, hiss = null, sendNode = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, trackIndex = 0, seed = 5, sseed = 31, noise = null, swellNoise = null, reverbBuffer = null, playlist = false, onTrack = null, runId = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time
   const srnd = () => (sseed = (sseed * 16807) % 2147483647) / 2147483647; // independent seed for Afternoon Ascending voice details so rnd() never shifts
@@ -414,7 +414,7 @@ function createNightMusic() { // the cinematic engine, for series night
         bus.connect(sendNode); sendNode.connect(room); room.connect(wet); wet.connect(master);
         hiss = ctx.createBufferSource(); const hissBuffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), hissData = hissBuffer.getChannelData(0);
         for (let i = 0; i < hissData.length; i++) hissData[i] = (rnd() < 0.00045 ? (rnd() * 2 - 1) * 0.9 : 0) + (rnd() * 2 - 1) * 0.012; // v24: more pops, the record is played a lot
-        hiss.buffer = hissBuffer; hiss.loop = true; const hissFilter = ctx.createBiquadFilter(), hissGain = ctx.createGain(); hissFilter.type = "highpass"; hissFilter.frequency.value = 1200; hissGain.gain.value = 0.09; // v27: Paul said the surface was too loud; back it off // v23: the record surface is part of the sound, not a rumour
+        hiss.buffer = hissBuffer; hiss.loop = true; const hissFilter = ctx.createBiquadFilter(), hissGain = ctx.createGain(); hissFilter.type = "highpass"; hissFilter.frequency.value = 1200; hissGain.gain.value = surfaceGain; // authored record texture, separate from the score and master gain
         hiss.connect(hissFilter); hissFilter.connect(hissGain); hissGain.connect(master); hiss.start();
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId;
         if (!CLASSIC && trackIndex === 1) realStrings.load(ctx); // background non-blocking load for Afternoon Ascending (strings enter at bar 6, ~14.4 s in)

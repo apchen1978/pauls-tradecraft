@@ -1,0 +1,57 @@
+import { test, expect } from "@playwright/test";
+
+for (const [lang, width, reducedMotion, label] of [
+  ["zh", 1440, "no-preference", "灣區夜未眠"],
+  ["en", 390, "reduce", "A Quiet Night In"],
+]) {
+  test("Bay Area Kitchen: " + lang + " film link and room details", async ({ page }, testInfo) => {
+    test.setTimeout(180000);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang);
+    await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/RzeHUf38DJc");
+    await page.waitForFunction(() => window.__room03?.bayNightDetails()?.steam, null, { timeout: 120000 });
+    const state = () => page.evaluate(() => window.__room03.bayNightDetails());
+    const initial = await state();
+    expect(initial.cup[0]).toBe(-.255);
+    expect(initial.cup[2]).toBe(.76);
+    expect(initial.steam[1] - initial.cup[1]).toBeCloseTo(.093, 5);
+    expect(initial.diningVisible).toBe(true);
+    if (reducedMotion === "reduce") {
+      expect(initial.updates).toBe(0);
+      await page.evaluate(() => window.__room03.setMood("golden"));
+      expect((await state()).leaf).toEqual(initial.leaf);
+      expect((await state()).updates).toBe(0);
+    } else {
+      await page.evaluate(() => {
+        const room = window.__room03;
+        room.setMood("golden");
+        room.camera.position.set(-.38,.86,2.61);
+        room.camera.lookAt(-1.05,.38,1.8);
+        room.camera.updateMatrixWorld();
+        room.render();
+      });
+      const before = await state();
+      await page.waitForFunction(old => {
+        const next = window.__room03.bayNightDetails();
+        return next.updates > old.updates && next.leaf.some((value, i) => Math.abs(value - old.leaf[i]) > .0005);
+      }, before);
+      expect((await state()).reducedMotion).toBe(false);
+      await page.locator("#stage canvas").screenshot({ path: testInfo.outputPath("lemon-tree.png") });
+      await page.evaluate(() => {
+        const room = window.__room03;
+        room.camera.position.set(1.85,1.37,1.91);
+        room.camera.lookAt(-.255,.80,.76);
+        room.camera.updateMatrixWorld();
+        room.render();
+      });
+      await page.locator("#stage canvas").screenshot({ path: testInfo.outputPath("blue-coffee.png") });
+    }
+    await page.evaluate(() => window.__room03.setMood("thanksgiving"));
+    expect((await state()).diningVisible).toBe(false);
+    expect(await page.evaluate(() => window.__room03.turkeySteamInfo().visible)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}

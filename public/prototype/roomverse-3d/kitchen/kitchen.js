@@ -1884,7 +1884,7 @@ function buildTableware(scene, reflectionEnv) {
     { wine: [0.230, 0.140], water: [0.33, 0.18], wineScale: 0.9, waterScale: 1, wineFill: 0.55, waterFill: 0, mug: { body: 0xeee6d5, band: 0x3f6b55, name: "cream" } },
     { wine: [0.204, 0.152], water: [0.30, 0.20], wineScale: 1, waterScale: 0.9, wineFill: 0.42, waterFill: 0.48 },
   ];
-  const MUG = { radius: 0.040, profile: [[0, 0.006], [0.0365, 0.007], [0.0365, 0.093], [0.0372, 0.0948], [0.0388, 0.0952], [0.0399, 0.0935], [0.040, 0.010], [0.0395, 0.004], [0.037, 0], [0, 0]] };
+  const MUG = { radius: 0.040, profile: [[0, 0.006], [0.0365, 0.007], [0.0365, 0.093], [0.0372, 0.0948], [0.0388, 0.0952], [0.0399, 0.0935], [0.040, 0.010], [0.0395, 0.004], [0.037, 0], [0, 0]].reverse() }; // Lathe exterior normals must face out.
   const scaleAboutBase = (geometry, factor, baseY) => { geometry.translate(0, -baseY, 0); geometry.scale(1, factor, 1); geometry.translate(0, baseY, 0); };
 
   for (const [index, chair] of DINING_CHAIR_PLACEMENTS.entries()) {
@@ -8890,7 +8890,7 @@ export async function start({ stage, onReady = () => {} }) {
   // The record player (Paul, 2026-11-18): Room 03's own piece "灣區晴日" plays first, then Room 02's "布魯克林窗台" and Room 04's "午後弄堂", each once through, round and round
   // like Room 04's playlist, until the next tap stops it. Sound can only start inside a tap, and the piano samples (about 1 MB) are fetched on the first tap, never before. After the first tap the
   // next piece starts from a timer, which browsers allow once the page has made sound.
-  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic(), recordMorning = createMorningMusic(), recordWaltz = createSundayWaltz(), recordGolden = createGoldenTideMusic();
+  const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic({ surfaceGain: 0.018 }), recordMorning = createMorningMusic(), recordWaltz = createSundayWaltz(), recordGolden = createGoldenTideMusic();
   // [engine, bars to play once through, how to start it]. 午後弄堂 is about 5 dB softer than the others (measured), so it plays 1.4x louder here (+3 dB), as before.
   // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); 早安咖啡 (side 5) is 40 bars; 週日華爾滋 (side 6) is 32 bars of three; 金色潮汐 (side 7) is 40 bars.
   const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })], [recordMorning, 40, () => recordMorning.start(0)], [recordWaltz, WALTZ_BARS, () => recordWaltz.start()], [recordGolden, 40, () => recordGolden.start(0)]];
@@ -9928,7 +9928,7 @@ export async function start({ stage, onReady = () => {} }) {
     for (let i = 0; i < COUNT; i++) data.seed[i] = ((i % PER) / PER + 0.07 * Math.sin(i * 5.3) + Math.floor(i / PER) * 0.31) % 1;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const material = mugSteamRig.points.material.clone(); material.size = 0.085; material.opacity = 0.22; material.name = "turkey-steam";
+    const material = mugSteamRig.points.material.clone(); material.size = 0.085; material.opacity = 0.13; material.name = "turkey-steam";
     const points = new THREE.Points(geometry, material); points.name = "turkey-steam"; points.frustumCulled = false; points.visible = false; points.raycast = () => {};
     scene.add(points);
     let origins = null, run = 0;
@@ -9962,9 +9962,11 @@ export async function start({ stage, onReady = () => {} }) {
   function morningTouchInfo() {
     return { dustVisible: morningRig.dustPoints.visible, steamVisible: morningRig.steamPoints.visible, dustCount: morningRig.dustPoints.geometry.attributes.position.count, steamCount: morningRig.steamPoints.geometry.attributes.position.count, looping: morningRun > 0 };
   }
+  let bayNightDetails = null;
   function setMood(name) {
     const look = MOOD_LOOK[name]; if (!look) return;
     currentMood = name;
+    bayNightDetails?.setDiningVisible(!look.tableware);
     if (name === "thanksgiving") requestThanksgivingPictures();
     applyTablePhone(name);
     applyMorningTouches(name);
@@ -10114,7 +10116,11 @@ export async function start({ stage, onReady = () => {} }) {
     render();
   }
   const renderListeners = [];
+  let bayNightLastFrame = 0;
   function render() {
+    const now = performance.now();
+    bayNightDetails?.update(now);
+    bayNightLastFrame = now;
     renderer.render(scene, camera);
     for (const listener of renderListeners) listener();
     if (!firstFrameRendered) {
@@ -10156,6 +10162,96 @@ export async function start({ stage, onReady = () => {} }) {
   }
   tintDiningTable(MOOD_LOOK[currentMood].tableTint);
   tablewareGroup = buildTableware(scene, reflectionEnv);
+  bayNightDetails = buildBayNightDetails();
+  function buildBayNightDetails() {
+    const leaf = scene.getObjectByName("prop-window-meyer-lemon-tree-leaf-cards");
+    const leafHome = leaf?.position.clone();
+    const table = scene.getObjectByName("room03-table-glb") || scene.getObjectByName("merged-dining-table");
+    scene.updateMatrixWorld(true);
+    const x = -0.255, z = 0.76;
+    const surfaceY = new THREE.Raycaster(new THREE.Vector3(x, 1.15, z), new THREE.Vector3(0, -1, 0))
+      .intersectObject(table, true).find(hit => hit.point.y > 0.65).point.y;
+    const cup = new THREE.Group();
+    cup.name = "bay-night-blue-coffee";
+    cup.position.set(x, surfaceY + 0.008, z);
+    scene.add(cup);
+    const glaze = new THREE.MeshStandardMaterial({ color: 0x32658a, roughness: 0.34 });
+    const ceramic = new THREE.MeshStandardMaterial({ color: 0xb7cbd4, roughness: 0.47 });
+    const coffee = new THREE.MeshStandardMaterial({ color: 0x28190e, roughness: 0.28 });
+    const lathe = (profile) => new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 48);
+    const part = (g, m, y = 0) => { const mesh = new THREE.Mesh(g, m); mesh.position.y = y; mesh.castShadow = true; mesh.receiveShadow = true; cup.add(mesh); };
+    part(lathe([[0,0],[.033,0],[.0375,.0035],[.040,.008],[.040,.09],[.0392,.0944],[.0376,.0952],[.0356,.0948],[.0342,.09],[.0342,.014],[.032,.011],[0,.011]]), glaze);
+    const handle = new THREE.CatmullRomCurve3([[.039,.069,0],[.057,.072,0],[.067,.059,0],[.066,.041,0],[.054,.029,0],[.038,.028,0]].map(v => new THREE.Vector3(...v)));
+    part(new THREE.TubeGeometry(handle, 24, .0048, 10, false), glaze);
+    part(new THREE.CircleGeometry(.0338, 48).rotateX(-Math.PI / 2), coffee, .080);
+    part(lathe([[0,0],[.052,0],[.066,.002],[.074,.009],[.074,.011],[.067,.013],[.050,.008],[0,.008]]), ceramic, -.008);
+    const canvas = document.createElement("canvas");
+    canvas.width = 72; canvas.height = 128;
+    const ctx = canvas.getContext("2d"), pixels = ctx.createImageData(72, 128);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
+    const mistMaterial = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, opacity: .82 });
+    const mist = (name, location, scale) => {
+      const sprite = new THREE.Sprite(mistMaterial);
+      sprite.name = name; sprite.center.set(.5, 0); sprite.position.set(...location);
+      sprite.scale.set(scale, scale * 1.84, 1); sprite.raycast = () => {}; scene.add(sprite);
+      return sprite;
+    };
+    const blueSteam = mist("bay-night-blue-coffee-steam", [x, surfaceY + .101, z], .12);
+    const seatSteam = mist("bay-night-window-coffee-steam", [-2.145, .591, -1.265], .105);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const probe = new THREE.Vector3();
+    const leafCentre = leaf?.geometry.boundingSphere.center.clone().applyMatrix4(leaf.matrixWorld);
+    const visible = (position) => {
+      if (!position) return false;
+      probe.copy(position).project(camera);
+      return Math.abs(probe.x) <= 1.16 && Math.abs(probe.y) <= 1.20 && probe.z > -1 && probe.z < 1;
+    };
+    let shown = true, alive = true, last = -Infinity, updates = 0;
+    const paint = (t) => { paintNookSteam(pixels, 2 * t + 3); ctx.putImageData(pixels, 0, 0); map.needsUpdate = true; };
+    paint(0);
+    function update(now) {
+      if (!alive || document.hidden || motion.matches || now - last < 82) return;
+      const plantVisible = visible(leafCentre);
+      const steamVisible = (shown && visible(blueSteam.position)) || visible(seatSteam.position);
+      if (!plantVisible && !steamVisible) return;
+      const t = now / 1000; last = now; updates++;
+      if (plantVisible && leaf && leafHome) {
+        leaf.position.x = leafHome.x + .008 * Math.sin(t * 1.5);
+        leaf.position.z = leafHome.z + .004 * Math.sin(t * 1.6 + .8);
+      }
+      if (steamVisible) paint(t);
+    }
+    let onscreen = true;
+    const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; });
+    observer.observe(stage);
+    // Reuse existing room renders where possible; a stopped room idles at no more than 12 frames per second.
+    const pulse = setInterval(() => {
+      if (onscreen && !document.hidden && !motion.matches && performance.now() - bayNightLastFrame >= 82 &&
+        (visible(leafCentre) || (shown && visible(blueSteam.position)) || visible(seatSteam.position))) render();
+    }, 84);
+    const resetMotion = () => {
+      if (motion.matches) {
+        if (leafHome) leaf.position.copy(leafHome);
+        paint(0);
+      }
+      render();
+    };
+    motion.addEventListener("change", resetMotion);
+    return {
+      update,
+      setDiningVisible(on) { shown = on; cup.visible = blueSteam.visible = on; },
+      info: () => ({ leaf: leaf?.position.toArray(), updates, cup: cup.position.toArray(), steam: blueSteam.position.toArray(), diningVisible: shown, reducedMotion: motion.matches }),
+      dispose() {
+        alive = false; clearInterval(pulse); observer.disconnect(); motion.removeEventListener("change", resetMotion);
+        map.dispose(); mistMaterial.dispose();
+        cup.traverse(o => o.geometry?.dispose());
+        for (const material of [glaze, ceramic, coffee]) material.dispose();
+        scene.remove(cup, blueSteam, seatSteam);
+      },
+    };
+  }
   const thanksgivingDecor = buildThanksgivingDecor(scene, reflectionEnv);
   thanksgivingGroup = thanksgivingDecor.group;
   paperNapkinPack = thanksgivingDecor.paperNapkinPack;
@@ -10798,6 +10894,7 @@ export async function start({ stage, onReady = () => {} }) {
     tablePhoneInfo, morningTouchInfo, autumnLeavesInfo,
     outletsInfo: () => outlets.info(),
     recordPlayerInfo: () => ({ ...recordPlayer.info(), ringVisible: !vinylRing.hidden, hintSeen: vinylFound, nookKeepsake: credenzaDecor.keepsake }),
+    bayNightDetails: () => bayNightDetails?.info(),
     cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state(), epic: recordEpic.state(), morning: recordMorning.state(), waltz: recordWaltz.state(), golden: recordGolden.state() }), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
     setMood, resize, render, camera, controls, info, moodSlots, plaqueMesh: housePlaque, setCenterView,
     doorScreen, doorOpen: () => roomDoor.set(true, true, render), doorClose: () => roomDoor.set(false, true, render), doorSnap: (open) => roomDoor.set(open, false, render), doorIsOpen: () => roomDoor.isOpen(), doorInfo: () => roomDoor.info(), doorBounds: () => { const b = roomDoor.bounds(); return { min: b.min.toArray(), max: b.max.toArray() }; }, doorLeafBounds: () => { const b = roomDoor.leafBounds(); return { min: b.min.toArray(), max: b.max.toArray() }; },
@@ -10840,6 +10937,7 @@ export async function start({ stage, onReady = () => {} }) {
     },
     dispose: () => {
       robot.companion?.dispose();
+      bayNightDetails?.dispose();
       stopRecords(); recordPlayer.stop(); document.removeEventListener("visibilitychange", onRecordHidden);
       clearInterval(vinylTimer); vinylRing.remove(); vinylStyle.remove();
       canvas.removeEventListener("pointerdown", vinylPointerDown, true); canvas.removeEventListener("pointerup", vinylPointerUp);
