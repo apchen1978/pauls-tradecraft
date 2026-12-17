@@ -6,7 +6,7 @@
 import * as THREE from "./vendor/three.module.min.js"; // three.js r160 (MIT), self-hosted: the site loads nothing from other hosts
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
-import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
 import { createRoomMusic } from "./sound.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
@@ -5551,18 +5551,67 @@ let lanternMat = null;
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(.0015, .0015, .035, 6), dark); cord.position.set(-.012, .072, 0); cord.rotation.z = .35; charm.add(cord);
     charm.position.set((hit ? hit.point.x : box.max.x) + .025 - .001, hy - .06, hz); scene.add(charm); // the bear's 25 mm body 1 mm into the fabric; the cord leans back to the bag
   }).catch((e) => { wallBackpackError = String(e); console.warn("Optional backpack unavailable", e); });
-  // The big-leaf plant's pot had no soil (Paul 2026-11-18), the same fix as Room 02's: a soil disc 8 mm below the lip (lip about y 0.38, outer radius about 0.23 around
-  // (-2.336, -1.725), measured on the model) with a little colour noise and six pebbles; one vertex-coloured mesh.
-  { const soilParts = [], soilColor = new THREE.Color(), SOIL = { x: -2.336, z: -1.725, y: .372, r: .198 };
-    const tint = (geo, pick) => { const n = geo.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) pick(i).toArray(arr, i * 3); geo.setAttribute("color", new THREE.Float32BufferAttribute(arr, 3)); return geo; };
-    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const disc = new THREE.RingGeometry(0, SOIL.r, 32, 4).rotateX(-Math.PI / 2); disc.deleteAttribute("uv");
-    soilParts.push(tint(disc, () => soilColor.set("#3b2a1e").offsetHSL(0, 0, (rnd() - .5) * .06)).translate(SOIL.x, SOIL.y, SOIL.z));
-    for (let i = 0; i < 6; i++) { const a = i * 1.9 + .4, d = .07 + (i % 3) * .035, pr = .008 + (i % 2) * .003;
-      const pebble = new THREE.SphereGeometry(pr, 6, 4).scale(1.2, .55, 1).translate(SOIL.x + Math.cos(a) * d, SOIL.y + pr * .3, SOIL.z + Math.sin(a) * d);
-      pebble.deleteAttribute("uv"); soilParts.push(tint(pebble, () => soilColor.set(i % 2 ? "#a49a8c" : "#cfc6b8"))); }
-    const soil = new THREE.Mesh(mergeGeometries(soilParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-    soil.name = "room01-plant-soil"; soil.receiveShadow = true; scene.add(soil); }
+  // The window-side broadleaf planter uses the same matte, faceted pebble treatment as
+  // Room 03's Meyer lemon pot, spread over the larger opening without moving the plant.
+  const broadleafGravel = (() => {
+    const SOIL = { x: -2.336, z: -1.725, y: .372, r: .198 };
+    const soilColor = new THREE.Color();
+    const tint = (geo, pick) => {
+      const n = geo.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) pick(i).toArray(arr, i * 3);
+      geo.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      return geo;
+    };
+    let soilSeed = 11;
+    const disc = new THREE.RingGeometry(0, SOIL.r, 32, 4).rotateX(-Math.PI / 2);
+    disc.deleteAttribute("uv");
+    tint(disc, () => {
+      soilSeed = soilSeed * 16807 % 2147483647;
+      return soilColor.set("#3b2a1e").offsetHSL(0, 0, (soilSeed / 2147483647 - .5) * .06);
+    }).translate(SOIL.x, SOIL.y, SOIL.z);
+    const rawStone = new THREE.IcosahedronGeometry(1);
+    rawStone.deleteAttribute("normal").deleteAttribute("uv");
+    const stone = mergeVertices(rawStone);
+    rawStone.dispose();
+    stone.computeBoundingBox();
+    const tones = [0xede6d8, 0xd5cbbb, 0xf5efe2, 0xdedbd3, 0xe9dfce].map((hex) => new THREE.Color(hex));
+    let gravelSeed = 31;
+    const jitter = () => (gravelSeed = gravelSeed * 16807 % 2147483647) / 2147483647;
+    const pebbles = [];
+    let minY = Infinity, maxY = -Infinity, outerRadius = 0, rootGap = Infinity;
+    // The measured GLB opening is not a perfect circle: clear the narrowest rim, and
+    // allow for its roots extending off centre toward the window on the x/z diagonal.
+    const rimRadius = .169, rootX = .030, rootZ = .027, rootRadius = .050;
+    for (let i = 0; i < 108; i++) {
+      const angle = i * 2.399963, r = .158 * Math.sqrt((i + .5) / 108) + .002 * (jitter() - .5);
+      const h = .005 + jitter() * .002, y = SOIL.y - stone.boundingBox.min.y * h - .002;
+      const tone = tones[Math.floor(jitter() * tones.length)], rotation = jitter() * Math.PI;
+      const sx = .010 + jitter() * .002, sz = .011 + jitter() * .002;
+      const dx = r * Math.cos(angle), dz = r * Math.sin(angle), footprint = Math.max(sx, sz);
+      const gap = Math.hypot(dx - rootX, dz - rootZ) - rootRadius - footprint;
+      if (r + footprint > rimRadius || gap < .001) continue;
+      const pebble = tint(stone.clone().scale(sx, h, sz).rotateY(rotation)
+        .translate(SOIL.x + dx, y, SOIL.z + dz), () => tone);
+      pebble.computeVertexNormals();
+      const { color, position } = pebble.attributes;
+      rootGap = Math.min(rootGap, gap);
+      for (let j = 0; j < position.count; j++) {
+        const vy = position.getY(j), shade = .27 + .73 * THREE.MathUtils.smoothstep(vy, SOIL.y, y + h * .55);
+        color.setXYZ(j, shade * color.getX(j), shade * color.getY(j), shade * color.getZ(j));
+        minY = Math.min(minY, vy); maxY = Math.max(maxY, vy);
+        outerRadius = Math.max(outerRadius, Math.hypot(position.getX(j) - SOIL.x, position.getZ(j) - SOIL.z));
+      }
+      pebbles.push(pebble);
+    }
+    const soil = new THREE.Mesh(mergeGeometries([disc, ...pebbles], false),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+    soil.name = "room01-plant-soil"; soil.receiveShadow = true; scene.add(soil);
+    const fit = { count: pebbles.length, vertices: pebbles.length * stone.attributes.position.count,
+      sinkMm: (SOIL.y - minY) * 1000, heightMm: (maxY - SOIL.y) * 1000,
+      rimGapMm: (rimRadius - outerRadius) * 1000, rootGapMm: rootGap * 1000 };
+    stone.dispose(); disc.dispose(); pebbles.forEach((geometry) => geometry.dispose());
+    return fit;
+  })();
 
   fit(); apply();
   // Let the first room frame paint before the optional TV materials request any image bytes.
@@ -5807,6 +5856,7 @@ let lanternMat = null;
     pillowFit() { scene.updateMatrixWorld(true); return { build: pillowBuild, ...Object.fromEntries(["sofa-pillow-back-oat", "sofa-pillow-back-blue", "sofa-pillow-green", "sofa-pillow-terracotta"].map((name) => [name, measurePillow(scene.getObjectByName(name))])) }; }, // how the scatter pillows sit on the sofa (mm)
     bakePillowFit() { scene.updateMatrixWorld(true); return bakePillowFit(); }, // QA only: re-runs the pose and shape search that produced PILLOW_FIT
     plantNoteHint: () => ({ shown: plantHintShown, inFrame: plantNoteInFrame(), caption: noteCaption.textContent, visible: noteCaption.style.opacity === "1" }),
+    broadleafGravelInfo: () => ({ ...broadleafGravel }),
     plantNoteInfo() { const c = new THREE.Box3().setFromObject(plantNote).getCenter(new THREE.Vector3()).project(camera); const r = renderer.domElement.getBoundingClientRect(); return { screen: [r.left + ((c.x + 1) / 2) * r.width, r.top + ((1 - c.y) / 2) * r.height], world: plantNote.position.toArray(), sizeMeters: [.16, .13], ndcZ: c.z, caption: noteCaption.textContent, visible: noteCaption.style.opacity === "1" }; }, // note 1/3: its pot placement, size and tap position
     frameSofa(dx = 0, dy = .55, dz = 1.7, fov = 40) { // local QA only: a close view of the sofa to judge cushion edges and fabric
       scene.updateMatrixWorld(true);
