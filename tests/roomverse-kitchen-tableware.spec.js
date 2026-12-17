@@ -15,7 +15,7 @@ const BASELINE_BY_WIDTH_AND_MOOD = { 1440: Object.fromEntries(MOODS.map((mood) =
 
 async function loadRoom(page, width) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.goto(`${PAGE}?lang=zh`);
+  await page.goto(`${PAGE}?lang=zh&mood=daylight`);
   await page.waitForFunction(() => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0);
   await page.waitForFunction(() => window.__room03.info().furniture.table === "glb" && window.__room03.robotInfo().ready);
 }

@@ -241,6 +241,17 @@ export default function Showcase() {
                             <p className="mt-1 text-sm text-[#b9ae9a]">{room.light}</p>
                             <p className="mt-2 text-xs text-[#9a8f7d]">{item.how}</p>
                             <p className="sr-only">{room.desc}</p>
+                            {room.no === "Room 03" && (
+                              <a
+                                href="https://youtu.be/RzeHUf38DJc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-[#f2c48a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]"
+                              >
+                                {lang === "en" ? "A Quiet Night In · 50 min" : "灣區夜未眠 · 50 分鐘"}
+                                <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+                              </a>
+                            )}
                           </div>
                           <a
                             href={href}

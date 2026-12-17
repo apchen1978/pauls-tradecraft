@@ -176,7 +176,6 @@ test("the nook view always shows a lit TV and lit downlights, and the whole TV s
 // Paul 2026-11-01: three things in the nook can be found by clicking them; the first visit gets a hint, and the stories follow the UI language.
 test("the nook view tells its small stories on click, in the reader's language", async ({ page }) => {
   await loadRoom(page, 1280);
-  await page.locator("#enter").click();
   await page.locator("#nookView").click();
   await settleNook(page);
   const info = await page.evaluate(() => window.__room03.nookHotspotInfo());

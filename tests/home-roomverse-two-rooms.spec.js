@@ -15,6 +15,9 @@ for (const lang of ["zh", "en"]) {
       await expect(card.getByRole("heading", { level: 4 }).nth(0)).toContainText(lang === "zh" ? "客廳" : "Living Room");
       await expect(card.getByRole("heading", { level: 4 }).nth(1)).toContainText("Brooklyn Studio");
       await expect(card.getByRole("heading", { level: 4 }).nth(2)).toContainText("Bay Area Kitchen");
+      const bayCard = card.locator("li").filter({ has: card.getByRole("heading", { name: "Bay Area Kitchen", exact: true }) });
+      await expect(bayCard).toHaveCount(1);
+      await expect(bayCard.locator('a[href="https://youtu.be/RzeHUf38DJc"]')).toHaveCount(1);
       await expect(card.getByRole("heading", { level: 4 }).nth(3)).toContainText(lang === "zh" ? "上海·慢板" : "Shanghai, Slowly");
       // Paul 2026-11-14: Room 04 is an open fourth room, so it shows like the other rooms with no work-in-progress label.
       await expect(card.getByText(lang === "zh" ? "正在打造中" : "Under construction")).toHaveCount(0);

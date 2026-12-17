@@ -14,7 +14,7 @@ if (QA) mkdirSync(QA, { recursive: true });
 
 async function loadRoom(page, width = 1440, lang = "zh") {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.goto(`${PAGE}?lang=${lang}`);
+  await page.goto(`${PAGE}?lang=${lang}&mood=daylight`);
   await page.waitForFunction(() => Boolean(window.__room03?.info));
   await page.waitForFunction(() => window.__room03.info().yardLoaded);
   await page.waitForFunction(() => window.__room03.info().wallArtLoaded);
@@ -23,7 +23,7 @@ async function loadRoom(page, width = 1440, lang = "zh") {
 
 async function loadRoomAt(page, width, height, lang = "zh") {
   await page.setViewportSize({ width, height });
-  await page.goto(`${PAGE}?lang=${lang}`);
+  await page.goto(`${PAGE}?lang=${lang}&mood=daylight`);
   await page.waitForFunction(() => Boolean(window.__room03?.info));
   await page.waitForFunction(() => window.__room03.info().yardLoaded && window.__room03.info().wallArtLoaded);
   await page.waitForFunction(() => window.__room03.info().drawCallsLastFrame > 0);
@@ -606,7 +606,7 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(info.cameraTarget[1]).toBeCloseTo(1.50, 3); // Desktop target 1.48 -> 1.50: retain top margin.
     expect(info.cameraTarget[2]).toBeCloseTo(0.05, 3); // Desktop target 0 -> 0.05: frame the adjusted camera.
     expect(info.cameraFov).toBe(62);
-    expect(info.mood).toBe("daylight"); // daylight is the arrival mood (Paul 2026-10-30); golden hour is a choice
+    expect(info.mood).toBe("daylight"); // the fixture explicitly opens the daylight mood
     expect(info.dimensions).toEqual({ width: 6, depth: 4.8, height: 2.7 });
     expect(info.vertices).toBeGreaterThan(3000);
     expect(info.vertices).toBeLessThanOrEqual(ROOM_VERTEX_CAP);

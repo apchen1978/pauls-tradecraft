@@ -27,7 +27,7 @@ const COPY = {
       night: ["夜晚", "院子轉為藍調，圓球燈、櫥下燈與側廚房暖光照亮餐區。"],
       dinner: ["晚餐", "吊燈轉暖，檯面雙吊燈與桌燈點著，低角度的暖陽還留一點。"],
       sunday: ["週日早晨", "光線偏冷、偏亮，吊燈關著，落地燈與桌燈只微微亮。"],
-      thanksgiving: ["感恩節", "院子換成秋色，螢幕放遊行，燈光是琥珀色。"],
+      thanksgiving: ["感恩節", "火雞還冒著熱氣，餐桌已擺滿，琥珀色的燈光照著窗外秋色。"],
     },
   },
   en: {
@@ -56,14 +56,15 @@ const COPY = {
       night: ["Night", "The garden turns blue while the globe pendant, counter light and side kitchen warm the dining room."],
       dinner: ["Dinner", "The pendant warms up, the counter lamps and table lamp are on, and a low warm sun remains."],
       sunday: ["Sunday morning", "The light is cooler and brighter, the pendant is off, and the floor and table lamps stay dim."],
-      thanksgiving: ["Thanksgiving", "The garden turns to autumn, the screen shows a parade, and the light is amber."],
+      thanksgiving: ["Thanksgiving", "A steaming turkey and a full table sit in amber light, with the autumn garden beyond the glass."],
     },
   },
 };
 const $ = (id) => document.getElementById(id);
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 let room = null;
-let mood = "daylight";
+const requestedMood = new URLSearchParams(location.search).get("mood");
+let mood = Object.hasOwn(COPY.zh.moods, requestedMood) ? requestedMood : "thanksgiving";
 let immersive = false;
 let centerMode = false;
 
@@ -212,9 +213,7 @@ function renderCopy() {
   $("roomPainting").href = `/gallery/?lang=${lang}#bay-area-cable-car`;
   $("roomPainting").textContent = lang === "en" ? "View Cable Car on the Hill →" : "看〈灣區・纜車與坡道〉 →";
   $("roomPainting").hidden = false;
-  $("lead").textContent = $("bayCover").hidden ? copy.lead : copy.welcome;
-  $("coverImage").alt = copy.cover;
-  $("enter").textContent = copy.enter;
+  $("lead").textContent = copy.lead;
   $("note").textContent = copy.note;
   $("lang").textContent = copy.lang;
   $("lang").setAttribute("aria-label", copy.languageLabel);
@@ -317,17 +316,6 @@ $("lang").addEventListener("click", () => {
   renderCopy();
 });
 
-function dismissCover() {
-  $("bayCover").hidden = true;
-  $("invitation").classList.remove("welcome");
-  $("lead").textContent = COPY[lang].lead;
-}
-if (/^room0[124]$/.test(new URLSearchParams(location.search).get("from"))) dismissCover();
-$("enter").addEventListener("click", () => {
-  dismissCover();
-  $("kitchenRoom").focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-});
 renderCopy();
 const viewButtons = document.querySelector(".view-buttons");
 const updateViewSwipeHint = () => { $("viewSwipeHint").hidden = innerWidth > 500 || viewButtons.scrollWidth <= viewButtons.clientWidth + 2 || viewButtons.scrollLeft + viewButtons.clientWidth >= viewButtons.scrollWidth - 4; };
@@ -453,6 +441,7 @@ start({ stage: $("stage"), onReady: (instance) => {
   requestAnimationFrame(updateViewSwipeHint);
   room.setArtwork("cable-car", artChoice["cable-car"]);
   void room.setMood(mood);
+  $("kitchenRoom").classList.remove("scene-pending");
 } }).catch((error) => {
   console.error(error);
   $("status").textContent = COPY[lang].failed;

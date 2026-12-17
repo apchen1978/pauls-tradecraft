@@ -28,7 +28,7 @@ test("measure the live room and print a ledger block", async ({ page }) => {
   const result = { scene: null, openingDrawCalls: {}, moodDrawCalls: { desktop: {}, phone: {} } };
   for (const [width, key] of [[1440, "desktop"], [390, "phone"]]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-    await page.goto(`${PAGE}?lang=zh`);
+    await page.goto(`${PAGE}?lang=zh&mood=daylight`);
     await page.waitForFunction(() => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0 && window.__room03.info().furniture.table === "glb" && window.__room03.robotInfo().ready, null, { timeout: 120000 });
     const base = await page.evaluate(() => window.__room03.info());
     result.openingDrawCalls[key] = base.drawCallsLastFrame;
