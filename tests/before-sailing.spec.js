@@ -61,6 +61,8 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#batch")).toContainText("$13,860");
       await expect(page.locator("#pt-day")).toHaveValue("110");
       await fits(page);
+      // The first pass tests language switching. Restore this case’s start language for the next pass.
+      await act(page, "language");
       await act(page, "again");
       await expect(page.locator(".pt-choice")).toHaveCount(3);
       await page.locator("#back").click();
