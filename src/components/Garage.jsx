@@ -223,8 +223,10 @@ export default function Garage() {
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
+        {/* Paul 2026-12-17: the playable games are in the light-tech row now, so the phone MG promo (the hero 「桌寵 MG」 tag is hidden on phones) sits at the start of the games. */}
+        <MgSpotlight lang={lang} />
 
-        {/* Light-tech toys stay in their own group, and that group is the first row. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
+        {/* Light-tech toys stay in their own group, and that group is the first row: the four games (MG, Waste Time, WordForge, then Jumpverse) come first, then the rest. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
         {branches.map((branch) => (
           <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-10 md:mt-14">
             <h3 className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-sm font-semibold text-ink shadow-[3px_3px_0_var(--color-ink)]">{branch.label}</h3>
@@ -238,7 +240,7 @@ export default function Garage() {
             </ol>
             {branch.id === "light-tech" ? (
               <a href="#gaming-world" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-                {lang === "en" ? "More in Gaming World" : "去 Gaming World 看其他遊戲"}
+                {lang === "en" ? "See the lyrics workbench (early work)" : "看歌詞工作台（早期作品）"}
               </a>
             ) : null}
           </div>
@@ -287,7 +289,8 @@ export default function Garage() {
   );
 }
 
-// Paul 2026-12-16: on phones the shelf tag 「桌寵 MG」 is hidden, so the games band opens with a big MG card instead.
+// Paul 2026-12-16: on phones the shelf tag 「桌寵 MG」 is hidden, so the games area opens with a big MG card instead.
+// Paul 2026-12-17: the playable games now live in the Garage's light-tech row, so this promo sits there, at the start of the games.
 // Desktop keeps the tag and the Garage card; this one is phone and small-tablet only.
 function MgSpotlight({ lang }) {
   const en = lang === "en";
@@ -310,7 +313,8 @@ function MgSpotlight({ lang }) {
   );
 }
 
-// Creative games immediately after the Garage. Keep a path back to the games featured in the light-tech row.
+// Lyrics workbench (early work) immediately after the Garage. It keeps the old #gaming-world anchor; the playable games
+// (MG, Waste Time, WordForge, then Jumpverse under them) now all live in the light-tech toys row of the Garage.
 export function GamingWorld() {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
@@ -325,19 +329,20 @@ export function GamingWorld() {
         </h2>
         <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
         <a href="#garage-branch-light-tech" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-          {lang === "en" ? "Find Waste Time and WordForge in Light-tech toys" : "到「輕科技玩具」玩《浪費時間》和 WordForge"}
+          {lang === "en" ? "Play MG, Waste Time, WordForge and Jumpverse in Light-tech toys" : "到「輕科技玩具」玩 MG、《浪費時間》、WordForge 和 Jumpverse"}
         </a>
-        <MgSpotlight lang={lang} />
         <div className="mt-10 md:mt-14">
           <WideCard item={lead} g={g} />
         </div>
-        <ol className="mt-8 grid gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
-          {others.map((item, index) => (
-            <li key={item.href} className="flex">
-              <Card item={item} g={g} index={index + 1} />
-            </li>
-          ))}
-        </ol>
+        {others.length ? (
+          <ol className="mt-8 grid gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
+            {others.map((item, index) => (
+              <li key={item.href} className="flex">
+                <Card item={item} g={g} index={index + 1} />
+              </li>
+            ))}
+          </ol>
+        ) : null}
       </div>
     </section>
   );

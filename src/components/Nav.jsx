@@ -116,7 +116,7 @@ export default function Nav() {
     { href: "#works", label: t.nav.works },
     { href: ENGLISH_URL, label: t.nav.english, external: true },
     { href: "#garage", label: t.nav.garage },
-    { href: "#gaming-world", label: t.nav.games },
+    { href: "#garage-branch-light-tech", label: t.nav.games },
     { href: "#everyday-workshop", label: t.nav.workshop },
     { href: "#capabilities", label: t.nav.services },
     { href: "#trade-notes", label: t.nav.notes },

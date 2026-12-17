@@ -788,22 +788,15 @@ const dict = {
       ],
     },
     gamingWorld: {
-      eyebrow: "創意遊戲 · Gaming World",
-      headline: "認真玩，也順便學點東西。",
-      headlineMark: "順便學點東西",
-      intro: "挑一關跑酷，或打開歌詞工作台，看看一首歌如何寫出來。",
+      // Paul 2026-12-17: the games moved into the light-tech toys row (MG, Waste Time, WordForge, then Jumpverse).
+      // This band keeps the old #gaming-world anchor and now holds the early lyrics workbench only.
+      eyebrow: "早期作品 · 歌詞工作台",
+      headline: "一首歌，是怎麼被寫出來的？",
+      headlineMark: "怎麼被寫出來",
+      intro: "打開歌詞工作台，看 AI 寫、自己挑毛病、打分數、再改一輪的完整流程。",
       latestMark: "最新",
       featuredMark: "精選",
       items: [
-      {
-        title: "Jumpverse · 跑酷平台冒險",
-        tag: "小遊戲",
-        spark: "抓準時機，一路跳過去的平台冒險。",
-        note: "跳、閃、過關。和 WordForge 同在 Lil Matt's Gaming World，各自獨立。",
-        cta: "玩 Jumpverse",
-        boundary: "可遊玩的小遊戲，不代表任何驗證過的成效。",
-        href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
-      },
       {
         title: "歌詞生成器 · Lyrics Generator",
         tag: "早期作品 · 示範",
@@ -867,6 +860,16 @@ const dict = {
           boundary: "可遊玩的遊戲作品，不代表經過驗證的學習成效。",
           branch: "light-tech",
           href: "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
+        },
+        {
+          title: "Jumpverse · 跑酷平台冒險",
+          tag: "小遊戲",
+          spark: "抓準時機，一路跳過去的平台冒險。",
+          note: "跳、閃、過關。和 WordForge 同在 Lil Matt's Gaming World，各自獨立。",
+          cta: "玩 Jumpverse",
+          boundary: "可遊玩的小遊戲，不代表任何驗證過的成效。",
+          branch: "light-tech",
+          href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
         },
         {
           title: "90 秒看懂 · 這張海外訂單，現在該不該報價？",
@@ -1958,22 +1961,15 @@ const dict = {
       ],
     },
     gamingWorld: {
-      eyebrow: "Creative games · Gaming World",
-      headline: "Play seriously, and pick something up on the way.",
-      headlineMark: "pick something up",
-      intro: "Pick a parkour level or open the lyrics workbench to see how a song takes shape.",
+      // Paul 2026-12-17: the games moved into the light-tech toys row (MG, Waste Time, WordForge, then Jumpverse).
+      // This band keeps the old #gaming-world anchor and now holds the early lyrics workbench only.
+      eyebrow: "Early work · Lyrics workbench",
+      headline: "How does a song get written?",
+      headlineMark: "get written",
+      intro: "Open the lyrics workbench to watch the loop: write, critique, score and rewrite — all in one page.",
       latestMark: "Latest",
       featuredMark: "Featured",
       items: [
-      {
-        title: "Jumpverse · Parkour Platformer",
-        tag: "Game",
-        spark: "A platform adventure where timing is everything.",
-        note: "Jump, dodge, clear the level. It lives next to WordForge in Lil Matt's Gaming World, each game standing on its own.",
-        cta: "Play Jumpverse",
-        boundary: "A playable game, not a validated outcome claim.",
-        href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
-      },
       {
         title: "Lyrics Generator",
         tag: "Early work · demo",
@@ -2037,6 +2033,16 @@ const dict = {
           boundary: "A playable game, not a validated learning-outcome claim.",
           branch: "light-tech",
           href: "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
+        },
+        {
+          title: "Jumpverse · Parkour Platformer",
+          tag: "Game",
+          spark: "A platform adventure where timing is everything.",
+          note: "Jump, dodge, clear the level. It lives next to WordForge in Lil Matt's Gaming World, each game standing on its own.",
+          cta: "Play Jumpverse",
+          boundary: "A playable game, not a validated outcome claim.",
+          branch: "light-tech",
+          href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
         },
         {
           title: "90-Second Read",
