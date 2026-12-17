@@ -1,0 +1,68 @@
+# TradeRadar | 海外商機雷達
+
+A bilingual, browser-only prototype for choosing which companies deserve research before the first order. All observations, inboxes and example domains are simulated. No live discovery, AI inference, verified buyer intent or automated outreach.
+
+## Try it
+
+Run `npm run dev` and open `/prototype/trade-radar/?lang=en` or `?lang=zh`. Vite copies the directory from `public/prototype` to the same URL in the production build. GitHub Pages hosts static files. No homepage registration or change to flagship ordering.
+
+1. In UAE wallpaper, compare Dune Meridian (92, one exhibitor profile) with Oriel Bay (75, two sources). Dune fits the target role better. Oriel has more supporting material. Check the breakdown and next step before committing time.
+2. Change the buyer type to Importer, run again and see Oriel rise. Tick the exact-type box to remove alternatives. Clear the country for all sample markets. The limit applies after exclusions, deduplication and ranking, before the result-view filters.
+3. Save candidates, switch to German curtains or US luggage and add a second market. Export the shortlist. Remove exclusions via Excluded → Restore. Clear demo data resets only this tool.
+4. To explore missing data, inspect the unscored lead at the bottom. Search for ceramic tiles to find an otherwise out-of-category design studio.
+
+The query accepts arbitrary product and country text. The mock index has only three markets. Products use comma-separated OR substring matches including localized aliases. Market is an exact name or alias. Optional employee band and strict role are hard constraints. Advanced terms match all, exclusions match any across name, domain, role, category, tags and channel. An empty result refers only to this sample. Each market has ten distinct companies plus a repeated www alias. A normal preset rejects one unrelated record and collapses the duplicate to leave nine leads.
+
+## Boundaries and reuse
+
+- Reuses the portfolio's local Geist font, light paper and green scorecard palette, static module layout, bilingual URL convention, CSP and existing test stack. No dependency, build configuration or shared scoring change.
+- TradeRadar ranks a pool. Overseas Lead Discovery accepts an existing list for qualification, evidence gaps and a research brief. Its gate-based tiers are downstream decisions, not interchangeable with ranking points. The detail link opens its own-input mode with language only. `researchBrief` defines a minimal local candidate record without a recommendation or score. There is no import or transfer today.
+- Commercial Decision Desk reviews one opportunity with a human decision. Trade Deal Desk compares RFQ quotes and unresolved evidence. Their datasets and workflows remain separate.
+- Store only submitted criteria, saved IDs, first saved search context and local flags in `trade-radar.demo.v1`. The saved view recalculates against that context and current demo model. Excluding hides a company from favorites and shortlist until restored. No cloud sync. Do not enter confidential details.
+- CSV exports the visible ordered subset, quotes all fields, prefixes potential formulas, and uses UTF-8 BOM and CRLF. Demo status travels with every row. Source references are illustrative text. No live contact links.
+
+## Model and replaceable ports
+
+`public/prototype/trade-radar/providers.js` exposes four async contracts. Inject replacements as the third argument of `discover(query, excludedIds, ports)` in `model.js`. The same ports resolve saved IDs. The mock UI validates stored IDs against its own catalogue. A new provider needs its own storage namespace and ID validator.
+
+| Responsibility | Method | Return |
+| --- | --- | --- |
+| SearchProvider | search.find(query) | ordered list of matching opaque IDs |
+| CompanyEnrichmentProvider | enrichment.company(id) | id, name, normalized domain or null, bilingual country and aliases, bilingual categories and tags, core flag, type, size, channel, sourcing signal, observation and entry point |
+| ContactProvider | contacts.business(id) | shared role inbox or null |
+| EvidenceProvider | evidence.sources(id) | array of bilingual labels with source references |
+
+The mock uses trusted static fields. Never substitute arbitrary provider HTML. A real adapter must validate schema, normalize company identifiers, deduplicate sources, escape every displayed field and validate URLs. The in-memory fan-out suits a tiny local dataset only. Bound and batch remote requests on the server.
+
+Weights are centralized in `model.js`. Supply a complete nonnegative override to `assess` to test another profile. Sum earned points, divide by active weight and round once to a 100-point scale. Unspecified target type or country removes that dimension. Missing data earns no confirmed points, shown as ? where appropriate. Missing role or unconfirmed category withholds the overall score.
+
+| Factor | Weight | Demo rule |
+| --- | ---: | --- |
+| Product | 30 | direct or core alias 100%, adjacent tag 40% |
+| Buyer type | 25 | exact target only |
+| Market | 15 | exact market or alias |
+| Channel | 15 | dealer/import buying desk 100%, plausible indirect channel 60%, retail only 20%, no sourcing signal 0% |
+| Contact | 10 | shared role inbox present, deliverability unknown |
+| Evidence | 5 | zero, one or two sample sources earn 0%, 50% or 100% |
+
+Confidence is displayed separately as unknown, one source or two sources. This is coverage only. Every record remains pending verification. Scores of 80 and 50 are display bands, not conversion probabilities or approval thresholds. Dedupe normalizes case and leading www, falls back to ID for missing domains and keeps the first sample. Real subsidiaries and conflicting evidence need human review.
+
+## V0.2 decision
+
+Start with one authorized market and company-level discovery only. Measure unique companies that survive human review, duplicate rate, unresolved roles and cost per accepted candidate. Keep contacts out of the first pilot. Pricing observations are indicative, not quotes. No account, licence, purchase or API access is assumed.
+
+| Candidate | Cost basis and fit | Rights and exposure |
+| --- | --- | --- |
+| [Brave Search API](https://brave.com/search/api/) | Prepaid usage. Budget by query count and token options. Broad web coverage, additional company resolution needed. Confirm current endpoint price before budgeting. | Commercial API terms. Storage rights require separate confirmation. Do not persist or export results without clearance. |
+| [Apollo Company Search](https://docs.apollo.io/reference/organization-search) | Published rate of one credit per page of up to 100 companies. Confirm plan access and credit price. Structured company filters. | Commercial account and API terms. Confirm downstream display and CSV rights. No people search. |
+| [Hunter](https://hunter.io/pricing) | Separate search and verification credits for data services. Incremental cost per selected domain. Defer until discovery quality is proven. | Commercial API terms. Restrict to permitted role addresses. Exclude personal data. |
+
+For all three, permission for public redistribution, retention and secondary use is UNKNOWN. No provider integrated. Check the applicable contract, market-specific privacy obligations and deletion requirements with the owner before any live pilot.
+
+Use a separate authenticated backend with server-held secrets, tenant isolation, fixed upstream hosts, quotas and a hard spend ceiling. Minimize logs, retain provenance and retrieval times only as permitted, and expire records. Require human review before export. Never send outreach. Keep the public demo isolated. A future similar-company search can start in the selected-company panel using its permitted domain and confirmed categories after owner approval. No placeholder action appears now.
+
+## Verification
+
+- `node --test scripts/verify-trade-radar.mjs` exercises ranking, query semantics, deduplication, uncertainty, port substitution and CSV.
+- `npx playwright test tests/trade-radar.spec.js` exercises real browser flows at 390 and 1440 in both languages.
+- Run the normal site checks in [SITE_RULES.md](SITE_RULES.md) separately. No new package scripts.

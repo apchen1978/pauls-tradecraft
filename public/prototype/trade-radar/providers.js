@@ -1,0 +1,114 @@
+// All records are synthetic. Pairs are [English, Traditional Chinese].
+export const types = {
+  importer: ['Importer', '進口商'], distributor: ['Distributor', '經銷商'],
+  wholesaler: ['Wholesaler', '批發商'], retailer: ['Retailer', '零售商'],
+  brand: ['Brand owner', '品牌商'], manufacturer: ['Manufacturer', '製造商'],
+  contractor: ['Project contractor', '工程承包商'], other: ['Other', '其他'],
+}
+export const sizes = ['1–49','50–249','250+']
+export const markets = [
+  {
+    id:'ae', country:['United Arab Emirates','阿拉伯聯合大公國'], aliases:['UAE','阿聯酋','阿聯','杜拜','Dubai'],
+    product:['Wallpaper','壁紙'], synonyms:['wallcovering','wall covering','壁布','牆紙'],
+    niche:['Textured vinyl','壓紋膠面壁紙'], adjacent:['Decorative film','裝飾膜'],
+    entry:['Check fire ratings before offering a hotel sample book.','先核對防火規格，再討論飯店用樣本冊。'],
+    names:['Saffron Arch','Dune Meridian','Oriel Bay','Kite Arcade','Cedar Loom','Palm Atrium','Vale Paper','Ember Pier','Arch & Weft','Tamar Court'],
+  },
+  {
+    id:'de', country:['Germany','德國'], aliases:['DE','Deutschland'],
+    product:['Curtain','窗簾'], synonyms:['home textile','家紡','家用紡織品','窗飾'],
+    niche:['Blackout linen','遮光亞麻布'], adjacent:['Cushion covers','抱枕套'],
+    entry:['Confirm fabric width and wash tests before offering blackout swatches.','先問布幅與水洗要求，再選遮光布樣。'],
+    names:['Linden Fold','Fadenlicht','Elbe Loom','Birken Haus','Morgen Web','Nord Atelier','Kante Stoff','Feld Ware','Havel Day','Berg Hall'],
+  },
+  {
+    id:'us', country:['United States','美國'], aliases:['US','USA','United States of America','美利堅合眾國'],
+    product:['Luggage','行李箱'], synonyms:['travel accessories','旅行配件','箱包'],
+    niche:['Cabin cases','登機箱'], adjacent:['Packing cubes','旅行收納袋'],
+    entry:['Confirm carry-on size limits and wheel testing before quoting a pilot run.','先核對登機尺寸與輪組測試，再討論試單。'],
+    names:['Juniper Route','Mesa Roam','Lake Circuit','Daybreak Mile','Pine Relay','Pacific Fold','Gate Thirty','Canyon Span','Aster Reach','Mesa Projects'],
+  },
+]
+export const channels = {
+  trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],
+  workshop:['Local workshop','在地工坊'], catalog:['Trade catalogue','批發目錄'], studio:['Design studio','設計工作室'],
+}
+const sources = {
+  catalogue:['Product catalogue','產品目錄'], association:['Trade directory','同業名錄'],
+  shop:['Store listing','商店頁面'], fair:['Exhibitor list','展商清單'],
+}
+const observations = [
+  ['A dealer catalogue lists bulk pack sizes. A trade directory also lists the distribution network.','經銷型錄列出批量包裝規格，同業名錄也列出經銷網。'],
+  ['An exhibitor profile mentions hotel supply. It does not list purchasing terms.','展商簡介提到飯店供貨，未列採購條件。'],
+  ['The wholesale catalogue lists imported ranges. The exhibitor profile lists a sourcing desk.','批發目錄列出進口系列，展商簡介列有採購窗口。'],
+  ['The shop lists single items at retail prices. No wholesale terms are shown.','商店按件標零售價，未列批發條件。'],
+  ['The exhibitor lists in-house production only. No external sourcing is documented.','展商只列自製品，對外採購方式不明。'],
+  null,
+  ['A trade listing mentions wholesale supply in a related category. No current catalogue is attached.','同業名錄有相鄰品類的批發資料，缺少現行型錄。'],
+  ['The exhibitor lists tile design services.','展商提供磁磚設計服務。'],
+  ['A private-label catalogue lists multiple sizes but does not identify the factory.','自有品牌型錄列出多種尺寸，未標明製造廠。'],
+  ['The exhibitor lists hotel fit-outs. The party responsible for procurement is unclear.','展商列有飯店裝修案，採購權責不明。'],
+]
+// type, staff band, channel, sourcing signal, business inbox, evidence, range
+const profiles = [
+  ['distributor',1,'trade',1,'buying',['catalogue','association'],'core'],
+  ['distributor',2,'hotel',0.6,'projects',['fair'],'core'],
+  ['importer',1,'catalog',1,'imports',['catalogue','fair'],'core'],
+  ['retailer',0,'online',0.2,'shop',['shop'],'core'],
+  ['manufacturer',0,'workshop',0,null,['fair'],'related'],
+  [null,null,null,null,null,[],null],
+  ['wholesaler',1,'catalog',0.6,null,['association'],'related'],
+  ['other',0,'studio',0,null,['fair'],'unrelated'],
+  ['brand',1,'online',0.6,'sourcing',['catalogue'],'core'],
+  ['contractor',0,'hotel',0.6,null,['fair'],'core'],
+]
+const records = markets.flatMap(m => {
+  const rows = profiles.map(([type,size,channel,signal,inbox,refs,range],i) => {
+    const id = m.id + i
+    const domain = m.names[i].toLowerCase().replaceAll(' ','') + '.example'
+    const categories = range === 'core' ? [m.product,m.niche] :
+      range === 'related' ? [m.adjacent] : range ? [['Ceramic tiles','磁磚']] : []
+    return {
+      id, name:m.names[i], domain:range ? domain : null, country:m.country, aliases:m.aliases,
+      categories, type, observation:observations[i], size:sizes[size] ?? null, channel:channels[channel], signal,
+      // Directory keywords can retrieve a lead even when its product line is unconfirmed.
+      core:range==='core', tags:range === 'unrelated' ? [] : [...m.product,...m.synonyms],
+      contact:inbox ? inbox+'@'+domain : null, entry:m.entry,
+      evidence:refs.map(key=>({label:sources[key], ref:domain+'/'+key})),
+    }
+  })
+  return [...rows,{ ...rows[0], id:m.id+'-duplicate', domain:'www.'+rows[0].domain }]
+})
+
+export const norm = s => String(s ?? '').normalize('NFKC').trim().toLowerCase()
+const terms = s => norm(s).split(/[,，、;；/]+/).map(norm).filter(Boolean)
+const includes = (fields,term) => fields.some(f=>norm(f).includes(term))
+export function productMatch(row,product) {
+  const keys = terms(product)
+  if (!keys.length) return false
+  if (keys.some(k=>includes(row.categories.flat(),k))) return 'direct'
+  if (!keys.some(k=>includes(row.tags,k))) return false
+  if (!row.categories.length) return 'unknown'
+  return row.core ? 'direct' : 'related'
+}
+
+export function matches(row,q) {
+  const fields = [row.name,row.domain,row.type,...(types[row.type] ?? []),...row.categories.flat(),...row.tags,...(row.channel ?? [])]
+  return productMatch(row,q.product) &&
+    (!norm(q.country) || [...row.country,...row.aliases].some(c=>norm(c)===norm(q.country))) &&
+    (!q.size || row.size===q.size) && (!q.strict || !q.type || q.type===row.type) &&
+    !terms(q.exclude).some(k=>includes(fields,k)) && terms(q.extra).every(k=>includes(fields,k))
+}
+
+// Independent async ports. Search returns opaque IDs. Resolve only matching candidates.
+const byId = new Map(records.map(row=>[row.id,row]))
+export const hasCompany = id => byId.has(id) && !id.endsWith('-duplicate')
+export const mock = {
+  search: { async find(query) { return records.filter(r=>matches(r,query)).map(r=>r.id) } },
+  enrichment: { async company(id) {
+    const {contact,evidence,...profile} = byId.get(id)
+    return profile
+  }},
+  contacts: { async business(id) { return byId.get(id).contact } },
+  evidence: { async sources(id) { return byId.get(id).evidence } },
+}
