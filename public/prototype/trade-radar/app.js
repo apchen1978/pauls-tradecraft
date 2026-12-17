@@ -66,7 +66,7 @@ function shell() {
   $('language').textContent=t('中文','English')
   $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
     <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
-    <small>${t('DEMO MODE','示範模式')} · ${t('Sample companies only','僅搜尋範例企業')}</small>`
+    <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>`
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span>${label(m.product)}<small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
