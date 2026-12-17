@@ -240,6 +240,7 @@ function renderCopy() {
     link.setAttribute("aria-label", copy.portfolioHomeLabel);
     link.href = `/?lang=${lang}`;
   }
+  $("bayNightFilm").textContent = lang === "en" ? "▶ A Quiet Night In · 50 min of original music" : "▶ 灣區夜未眠 · 50 分鐘原創音樂";
   for (const id of ["headerOtherRooms", "immersiveOtherRooms"]) {
     const link = $(id);
     link.textContent = copy.otherRooms;

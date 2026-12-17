@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 187195, meshes: 174 }),
+  scene: Object.freeze({ vertices: 188500, meshes: 178 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 107, phone: 104 }),
+  openingDrawCalls: Object.freeze({ desktop: 109, phone: 110 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 107, golden: 107, movie: 108, night: 107, dinner: 109, sunday: 108, thanksgiving: 114 }),
-    phone: Object.freeze({ daylight: 104, golden: 104, movie: 105, night: 104, dinner: 106, sunday: 105, thanksgiving: 111 }),
+    desktop: Object.freeze({ daylight: 109, golden: 109, movie: 110, night: 109, dinner: 110, sunday: 110, thanksgiving: 115 }),
+    phone: Object.freeze({ daylight: 110, golden: 110, movie: 111, night: 110, dinner: 107, sunday: 111, thanksgiving: 112 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -115,6 +115,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-16", change: "TV nook, opal lamp, framed print, miniature cable car, shelf mug and view-only steam. Measured with table and robot loaded.", vertices: 180081, meshes: 168, desktopCalls: 107, phoneCalls: 104 },
     { date: "2026-12-16", change: "Meyer lemon pot soil and 42 white pebbles. Leaf cards share their front and back vertices.", vertices: 180075, meshes: 168, desktopCalls: 107, phoneCalls: 104 },
     { date: "2026-12-17", change: "Quiet Night nook: cane cabinet, fairy lights, shelf cat and flowers. Opening and seven mood draw counts unchanged.", vertices: 187195, meshes: 174, desktopCalls: 107, phoneCalls: 104 },
+    { date: "2026-12-18", change: "Bay Night: blue dining coffee/saucer (+1,305 vertices, +4 meshes), two steam sprites with one shared texture, existing leaf cards sway. Mug normals repaired without geometry cost.", vertices: 188500, meshes: 178, desktopCalls: 109, phoneCalls: 110 },
 ]),
 });
 
