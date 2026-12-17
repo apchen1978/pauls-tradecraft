@@ -466,12 +466,12 @@ export const works = [
     linkLabel: { zh: "立即玩", en: "Play Now" },
     zh: {
       title: "Lil Matt's Gaming World",
-      desc: "三款獨立遊戲，同一個入口：Jumpverse 平台冒險、WordForge 英語打字挑戰，以及《浪費時間》點擊／放置遊戲。",
+      desc: "三款獨立遊戲，同一個入口：Jumpverse 精準節奏平台、WordForge 英語打字挑戰，以及《浪費時間》點擊／放置遊戲。",
       tag: "遊戲 · 三合一入口",
     },
     en: {
       title: "Lil Matt's Gaming World",
-      desc: "Three independent games, one hub: Jumpverse platform adventure, WordForge English typing challenges, and the Waste Time idle clicker.",
+      desc: "Three independent games, one hub: the Jumpverse precision rhythm platformer, WordForge English typing challenges, and the Waste Time idle clicker.",
       tag: "Games · Three-in-one hub",
     },
     case: {
@@ -481,8 +481,8 @@ export const works = [
         en: "The three games lived behind separate entry points, making Lil Matt's Gaming World harder to discover as one collection.",
       },
       approach: {
-        zh: "以 Gaming World 首頁集合三種玩法：Jumpverse 的平台冒險、WordForge 的英語打字與字彙練習、《浪費時間》的點擊／放置節奏。只整併導覽，不改動各遊戲的玩法或進度儲存。",
-        en: "Bring three play styles into the Gaming World hub: Jumpverse platform adventure, WordForge typing and vocabulary practice, and Waste Time's idle-clicker rhythm. Navigation is unified; gameplay and saved progress remain separate.",
+        zh: "以 Gaming World 首頁集合三種玩法：Jumpverse 的精準節奏平台與關卡編輯器、WordForge 的英語打字與字彙練習、《浪費時間》的點擊／放置節奏。只整併導覽，不改動各遊戲的玩法或進度儲存。",
+        en: "Bring three play styles into the Gaming World hub: Jumpverse's precision rhythm platformer and level editor, WordForge typing and vocabulary practice, and Waste Time's idle-clicker rhythm. Navigation is unified; gameplay and saved progress remain separate.",
       },
       tools: {
         zh: "Jumpverse／WordForge：Vite + TypeScript + Canvas 2D；《浪費時間》：原生 HTML/CSS/JS + WebAudio",

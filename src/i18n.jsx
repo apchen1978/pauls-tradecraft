@@ -862,10 +862,10 @@ const dict = {
           href: "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
         },
         {
-          title: "Jumpverse · 跑酷平台冒險",
+          title: "Jumpverse · 精準節奏平台",
           tag: "小遊戲",
-          spark: "抓準時機，一路跳過去的平台冒險。",
-          note: "跳、閃、過關。和 WordForge 同在 Lil Matt's Gaming World，各自獨立。",
+          spark: "讀訊號、抓節拍：六種移動模式，一路過關。",
+          note: "11 關、關卡編輯器、原創 128 BPM 音軌；可以調音效、暫停續跑，過關後複製成績。和 WordForge 同在 Lil Matt's Gaming World，各自獨立。",
           cta: "玩 Jumpverse",
           boundary: "可遊玩的小遊戲，不代表任何驗證過的成效。",
           branch: "light-tech",
@@ -2035,10 +2035,10 @@ const dict = {
           href: "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
         },
         {
-          title: "Jumpverse · Parkour Platformer",
+          title: "Jumpverse · Precision Rhythm Platformer",
           tag: "Game",
-          spark: "A platform adventure where timing is everything.",
-          note: "Jump, dodge, clear the level. It lives next to WordForge in Lil Matt's Gaming World, each game standing on its own.",
+          spark: "Read the signal: six movement modes, one original 128 BPM beat.",
+          note: "11 levels, a level editor and sound you can tune; pause mid-run and copy your clear time. It lives next to WordForge in Lil Matt's Gaming World, each game standing on its own.",
           cta: "Play Jumpverse",
           boundary: "A playable game, not a validated outcome claim.",
           branch: "light-tech",
@@ -2364,7 +2364,7 @@ const ogDescriptions = {
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。
-// 只讀取、不改寫 URL；任何解析失敗都回退 zh。
+// 任何解析失敗都回退 zh。
 function readInitialLang() {
   try {
     return new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
@@ -2373,10 +2373,31 @@ function readInitialLang() {
   }
 }
 
+// Paul 2026-12-17: the 中/EN toggle writes the choice back into the URL (EN → `?lang=en`; 中文 → remove `lang`),
+// so a refresh, bookmark or a shared link keeps the language the visitor picked. replaceState keeps the current
+// history entry (no extra Back step) and preserves other query params and the #hash; nothing navigates, so the
+// scroll / anchor logic never reloads.
+function writeLangToUrl(lang) {
+  try {
+    const url = new URL(window.location.href);
+    if (lang === "en") url.searchParams.set("lang", "en");
+    else url.searchParams.delete("lang");
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) window.history.replaceState(window.history.state, "", next);
+  } catch {
+    /* keep the URL as-is; the page still switches language */
+  }
+}
+
 export function LangProvider({ children }) {
   const [lang, setLang] = useState(readInitialLang);
   const t = dict[lang];
-  const toggle = () => setLang((l) => (l === "zh" ? "en" : "zh"));
+  const toggle = () => {
+    const next = lang === "zh" ? "en" : "zh";
+    writeLangToUrl(next);
+    setLang(next);
+  };
 
   useEffect(() => {
     const updateMetadata = () => {
