@@ -38,6 +38,7 @@
       badge: "{n} 姿態 · 桌寵互動",
       lightLabel: "光影",
       capMeta: "即時互動 · 八種光影 · 資料只存在你的瀏覽器",
+      capScroll: "丟小魚乾、摸摸、換裝、接小魚乾，都在下面 ↓",
       wardrobeTitle: "衣櫥 · 幫 MG 打扮", wardrobeNote: "坐著的時候會戴上，合照也拍得到",
       wearNone: "不戴", wearBow: "蝴蝶結", wearCrown: "小皇冠", wearFlower: "小花", wearParty: "派對帽",
       gameStart: "接小魚乾 · 15 秒", gameStop: "先停一下", gameAgain: "再玩一次",
@@ -188,6 +189,7 @@
       badge: "{n} Poses · Interactive Desk",
       lightLabel: "Light",
       capMeta: "Live in the browser · eight lighting moods · nothing leaves your device",
+      capScroll: "Treats, pats, the wardrobe and the fish game are below ↓",
       wardrobeTitle: "Wardrobe · dress MG up", wardrobeNote: "Worn while sitting, and it shows in the photo",
       wearNone: "Nothing", wearBow: "Bow", wearCrown: "Crown", wearFlower: "Flower", wearParty: "Party hat",
       gameStart: "Catch the fish · 15 s", gameStop: "Stop for now", gameAgain: "Play again",
@@ -2498,6 +2500,25 @@
     setLabel(t.sayWear[wear], 2400);
     if (wear !== "none") { var c = petCenter(); spawnParticle(c.x, c.y - 60, "✨", "var(--gold)"); }
     playTone("pet");
+  });
+  // Paul 2026-12-17: on a phone the desk is longer than the first screen, so the toys / poses / wardrobe / game /
+  // star buttons sit below it. Tapping one of them glides the desk back into view so the reaction is actually seen
+  // (the button's own handler runs first; desktop and reduced-motion are untouched / instant).
+  var REVEAL_ON_TAP = { btnTreat: 1, btnYarn: 1, btnWand: 1, btnBox: 1, btnLaser: 1, btnPetNow: 1, btnReset: 1, btnGame: 1, btnStars: 1 };
+  function revealDeskOnPhone() {
+    if (!window.matchMedia("(max-width: 600px)").matches) return;
+    var r = stage.getBoundingClientRect();
+    if (r.top >= 4 && r.bottom <= window.innerHeight - 4) return; // the whole window is already on screen
+    var reduce = reducedMotion && reducedMotion.matches;
+    try { stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+    catch (_) { window.scrollTo(0, stage.getBoundingClientRect().top + window.scrollY); }
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+    var ctrl = e.target.closest("button");
+    if (!ctrl) return;
+    if (!(REVEAL_ON_TAP[ctrl.id] || ctrl.closest("#poseControls") || ctrl.closest("#wardrobe"))) return;
+    setTimeout(revealDeskOnPhone, 0); // after the button's own handler (toy spawn / pose swap / game start)
   });
   putOnWear(wear, false);
   updateGameUi();
