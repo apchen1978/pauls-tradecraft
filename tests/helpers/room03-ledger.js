@@ -10,7 +10,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 180075, meshes: 168 }),
+  scene: Object.freeze({ vertices: 187195, meshes: 174 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
   openingDrawCalls: Object.freeze({ desktop: 107, phone: 104 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
@@ -114,6 +114,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "the little robot, finer (the same parts as Rooms 01 and 02, shared in robot-detail.js): a graphite visor bezel with a lit edge, ear modules, an antenna, a clean lemon belt band and a glossy coat, all baked into the robot's one merged body mesh: +3,413 vertices measured with the same flow against 174,455; no new mesh, no new draw call", vertices: 177868, meshes: 161, desktopCalls: 105, phoneCalls: 102 },
     { date: "2026-12-16", change: "TV nook, opal lamp, framed print, miniature cable car, shelf mug and view-only steam. Measured with table and robot loaded.", vertices: 180081, meshes: 168, desktopCalls: 107, phoneCalls: 104 },
     { date: "2026-12-16", change: "Meyer lemon pot soil and 42 white pebbles. Leaf cards share their front and back vertices.", vertices: 180075, meshes: 168, desktopCalls: 107, phoneCalls: 104 },
+    { date: "2026-12-17", change: "Quiet Night nook: cane cabinet, fairy lights, shelf cat and flowers. Opening and seven mood draw counts unchanged.", vertices: 187195, meshes: 174, desktopCalls: 107, phoneCalls: 104 },
 ]),
 });
 

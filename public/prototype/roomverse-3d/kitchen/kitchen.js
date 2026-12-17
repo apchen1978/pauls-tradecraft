@@ -2738,7 +2738,7 @@ function buildEntryNook(scene, m) {
   const bench = new THREE.Box3().makeEmpty();
   meshes.forEach((mesh) => bench.union(boxOf(mesh)));
   const frameBox = boxOf(meshes[0]), rugBox = boxOf(rug);
-  const consoleFrontZ = 3.365, wallInnerX = 0.94;
+  const consoleFrontZ = NOOK_CONSOLE.front, wallInnerX = 0.94;
   return {
     group,
     info: () => ({
@@ -3655,16 +3655,16 @@ function measureRoomFootToBody(scene, tableStatus, diningGaps, loungeFit) {
       knobColor: `#${redPot.getObjectByName("terracotta-pot-knob")?.material.color.getHexString() || ""}`,
     } : null,
   });
-  const mediaPoints = collectWorldPoints(scene.getObjectByName("room03-wall-art-and-media-woodwork")).filter((point) => point.x > -1.35 && point.x < 0.05 && point.z > 3.25 && point.z < 3.85);
-  const plinth = mediaPoints.filter((point) => point.y < 0.15);
-  const shelf = mediaPoints.filter((point) => point.y >= 0.16 && point.y < 0.28);
-  rows.push({
-    item: "media console",
-    support: "plinth to the shelf above",
-    gapMm: plinth.length && shelf.length ? round((Math.min(...shelf.map((point) => point.y)) - Math.max(...plinth.map((point) => point.y))) * 1000) : null,
-    repairedInThisPr: false,
-    note: "open plinth; listed only, not changed",
-  });
+  const legs = scene.getObjectByName("nook-walnut");
+  const mediaWood = scene.getObjectByName("room03-wall-art-and-media-woodwork");
+  if (legs && mediaWood) {
+    const ray = new THREE.Raycaster(new THREE.Vector3(-.95, .19, 3.53), new THREE.Vector3(0, 1, 0));
+    const underside = ray.intersectObject(mediaWood)[0]?.point.y;
+    const legTop = Math.max(...collectWorldPoints(legs).filter(p => p.y < .24).map(p => p.y));
+    rows.push({ item: "media console", support: "tapered legs to shelf",
+      gapMm: underside == null ? null : round((underside - legTop) * 1000),
+      repairedInThisPr: true, note: "negative gap is the tenon depth" });
+  }
   return rows;
 }
 
@@ -4382,7 +4382,227 @@ function paintNookSteam({ width, height, data }, seconds) {
     }
   }
 }
-const NOOK_CONSOLE = { top: 0.575, shelf: 0.24 };
+const NOOK_CONSOLE = { top: 0.575, shelf: 0.24, front: 3.333 };
+// The film's walnut and cane console. Keep the load-bearing surfaces in the
+// shared wood mesh so the lamp, books and cable car retain their support probes.
+function buildQuietNightNook(scene, X) {
+  const {
+    shelf: S,
+    top: H
+  } = NOOK_CONSOLE;
+  const Z = 3.53,
+    shelfBase = S - .04;
+  let seed = 17;
+  function rand() {
+    return (seed = seed * 16807 % 2147483647) / 2147483647;
+  }
+  function surface(cane) {
+    let c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    let d = c.getContext('2d');
+    d.scale(.5, .5);
+    d.fillStyle = cane ? '#573423' : '#995e39';
+    d.fillRect(0, 0, 1024, 512);
+    if (cane) {
+      for (let y = 0; y < 512; y += 20) for (let x = 0; x < 1024; x += 20) {
+        for (let [a, b] of [[20, 20], [20, -20], [20, 0], [0, 20]]) {
+          d.beginPath();
+          d.moveTo(x, y);
+          d.lineTo(x + a, y + b);
+          d.lineWidth = 4;
+          d.strokeStyle = rand() < .5 ? '#d79d58' : '#f3c68d';
+          d.stroke();
+        }
+      }
+    } else for (let j = 0; j < 1900; j++) {
+      let y = rand() * 550 - 20;
+      d.strokeStyle = rand() < .48 ? '#37150445' : '#ffca9030';
+      d.lineWidth = rand() * 2.6;
+      d.beginPath();
+      for (let x = 0; x <= 1024; x += 5) d.lineTo(x, y + 7 * Math.sin(x * .009 + y * .044) + 22 * Math.sin(.007 * x) * Math.exp(-(((y - 240) / 90) ** 2)));
+      d.stroke();
+    }
+    let t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return new THREE.MeshStandardMaterial({
+      map: t,
+      roughness: .51
+    });
+  }
+  const batches = {
+    walnut: [],
+    cane: [],
+    brass: [],
+    contacts: [],
+    glow: []
+  };
+  function add(geo, kind, x, y, z) {
+    geo.translate(x, y, z);
+    batches[kind].push(geo);
+  }
+  const box = (x, y, z, w, h, d, kind = 'walnut') => add(new THREE.BoxGeometry(w, h, d), kind, x, y, z);
+  const shadow = (x, y, z, r) => add(new THREE.CircleGeometry(r, 16).rotateX(-Math.PI / 2), 'contacts', x, y + .0003, z);
+  for (const i of [-1, 1]) for (const j of [-1, 1]) {
+    const x = X + i * .565,
+      z = Z + j * .119;
+    add(new THREE.CylinderGeometry(.017, .016, .017, 12), 'brass', x, .0085, z);
+    const h = shelfBase + .006 - .015;
+    add(new THREE.CylinderGeometry(.031, .017, h, 12), 'walnut', x, .015 + h / 2, z);
+    shadow(x, 0, z, .036);
+  }
+  // Veneer and sliding door sit in front of the open shelf.
+  box(X, H - .025, 3.3455, 1.324, .05, .003);
+  box(X, S - .02, 3.3455, 1.3, .04, .003);
+  const dx = X - .295;
+  box(dx, .3825, 3.37, .55, .255, .01, 'cane');
+  for (const i of [-1, 1]) {
+    box(dx + i * .28, .3825, 3.369, .03, .279, .022);
+    box(dx, .3825 + i * .126, 3.369, .532, .027, .022);
+    box(X, .3825 + i * .14, 3.368, 1.21, .007, .028, 'brass');
+  }
+  box(dx + .279, .3825, NOOK_CONSOLE.front + .013, .011, .074, .026, 'brass');
+  box(X, H - .035, 3.343, 1.31, .003, .003, 'brass');
+
+  // Bake the film props into vertex colours. No per-petal draw calls or dynamic lights.
+  const props = new THREE.Group();
+  const mesh = (group, geo, color, x, y, z) => {
+    const part = new THREE.Mesh(geo, tintedMaterial);
+    part.position.set(x, y, z);
+    part.userData.tint = color;
+    group.add(part);
+    return part;
+  };
+  const tintedMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: .62
+  });
+  const ball = (group, x, y, z, a, b, d, color) => {
+    const large = a > .025;
+    const part = mesh(group, new THREE.SphereGeometry(1, large ? 16 : 8, large ? 10 : 4), color, x, y, z);
+    part.scale.set(a, b, d);
+    return part;
+  };
+  const path = (group, points, r, color) => mesh(group, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(v => new THREE.Vector3(...v))), points.length > 5 ? 40 : points.length === 2 ? 1 : 6, r, 5, false), color, 0, 0, 0);
+  const trayTop = KEY_SHELF.y + KEY_SHELF.thickness / 2 + .012;
+  const cat = new THREE.Group();
+  cat.position.set(.36, trayTop, KEY_SHELF.z);
+  cat.rotation.y = -.28;
+  props.add(cat);
+  const milk = 0xffedcf,
+    ginger = 0xe18742,
+    ink = 0x43232a,
+    rose = 0xf27867;
+  mesh(cat, new THREE.CylinderGeometry(.034, .032, .011, 16), milk, 0, .0055, 0);
+  ball(cat, 0, .035, 0, .036, .034, .032, milk);
+  ball(cat, 0, .077, 0, .048, .037, .037, milk);
+  for (let i of [-1, 1]) {
+    const ear = mesh(cat, new THREE.ConeGeometry(.018, .04, 10), i == 1 ? ginger : milk, i * .031, .104, 0);
+    ear.rotation.z = -i * .26;
+    ball(cat, i * .031, .106, -.009, .007, .011, .003, rose).rotation.z = -i * .26;
+    ball(cat, i * .02, .016, -.022, .013, .011, .012, milk);
+    ball(cat, i * .026, .068, -.030, .007, .0035, .002, rose);
+    path(cat, [[i * .010, .076, -.036], [i * .016, .080, -.035], [i * .022, .076, -.033]], .0016, ink);
+    path(cat, [[0, .071, -.037], [i * .004, .067, -.036], [i * .008, .069, -.036]], .0009, ink);
+    for (let j = 0; j < 2; j++) path(cat, [[i * .029, .073 - j * .005, -.029], [i * .039, .074 - j * .007, -.024]], .0007, ink);
+  }
+  ball(cat, 0, .072, -.037, .003, .002, .002, ink);
+  for (let i = -1; i < 2; i++) ball(cat, .01 * i, .102, -.025, .003, .009, .003, ginger).rotation.z = .22 * i;
+  path(cat, [[.024, .02, .012], [.043, .033, 0], [.045, .046, 0], [.04, .051, 0]], .006, ginger);
+  mesh(cat, new THREE.TorusGeometry(.029, .0035, 5, 20), 0x3c836f, 0, .050, 0).rotation.x = Math.PI / 2;
+  ball(cat, 0, .046, -.032, .006, .006, .006, 0xf6ae28);
+  shadow(.36, trayTop, KEY_SHELF.z, .043);
+  const halo = (x, y, z, s) => add(new THREE.PlaneGeometry(s, s).rotateY(Math.PI), 'glow', x, y, z);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  let ctx = canvas.getContext('2d'),
+    grad = ctx.createRadialGradient(64, 64, 1, 64, 64, 64);
+  for (const [t, a] of [[0, 1], [.17, .53], [.45, .14], [1, 0]]) grad.addColorStop(t, 'rgba(255,170,68,' + a + ')');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+
+  // The cord runs on three hooks. Keep the bulbs warm even without point lights.
+  const pts = [];
+  for (let i = 0; i <= 20; i++) {
+    let x = .02 - 1.68 * i / 20,
+      y = 1.78 - .193 * Math.sin(i * Math.PI / 20),
+      z = 3.721;
+    pts.push([x, y, z]);
+    if (!(i % 10)) ball(props, x, y, 3.731, .007, .007, .012, 0x9c7136);
+    else {
+      let dy = .026 + i % 3 * .012;
+      path(props, [[x, y, z], [x, y - dy, z]], .0016, 0x8c623f);
+      ball(props, x, y - dy, z, .011, .014, .011, 0xffe5ae);
+      halo(x, y - dy, z - .011, .132);
+    }
+  }
+  path(props, pts, .002, 0x755034);
+  for (let i = 0; i < 6; i++) {
+    let z = 3.677 + .018 * Math.sin(i * 5),
+      a = i * 2.4;
+    let X = .47 + .049 * Math.cos(a),
+      Z = 3.676 + .032 * Math.sin(a),
+      Y = .625 + .052 * Math.sin(3 * i + .3);
+    path(props, [[.466, .50, 3.675], [.464, .56, z], [X, Y, Z]], .0016, 0x547046);
+    const leaf = new THREE.CatmullRomCurve3([[.466, .50, 3.675], [.464, .56, z], [X, Y, Z]].map(v => new THREE.Vector3(...v))).getPoint(.58);
+    ball(props, leaf.x, leaf.y, leaf.z, .01, .026, .004, 0x6a904e).rotation.z = Math.cos(a);
+    for (let k = 0; k < 8; k++) {
+      let t = k * Math.PI / 4;
+      ball(props, X + .015 * Math.sin(t), Y + .015 * Math.cos(t), Z, .007, .011, .005, i % 2 ? 0xffc5b1 : 0xfff3dc).rotation.z = -t;
+    }
+    ball(props, X, Y, Z - .005, .009, .009, .006, 0xfaa72e);
+  }
+  mesh(props, new THREE.CylinderGeometry(.027, .03, .063, 16), 0x659789, .466, .474, 3.675);
+  mesh(props, new THREE.CylinderGeometry(.028, .027, .004, 16), 0xf3cc80, .466, .504, 3.675);
+  mesh(props, new THREE.CylinderGeometry(.025, .025, .002, 16), 0x153f38, .466, .506, 3.675);
+  shadow(KEY_SHELF.mugX, trayTop - .012, KEY_SHELF.z, .052);
+  shadow(.466, trayTop - .012, 3.675, .036);
+  props.updateMatrixWorld(true);
+  const painted = [];
+  props.traverse(part => {
+    if (!part.isMesh) return;
+    const geo = part.geometry.applyMatrix4(part.matrixWorld);
+    const color = new THREE.Color(part.userData.tint);
+    if (part.userData.tint === 0xffe5ae) color.multiplyScalar(5);
+    const colors = new Float32Array(geo.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    painted.push(geo);
+  });
+  function finish(name, parts, material) {
+    const result = new THREE.Mesh(mergeGeometries(parts, false), material);
+    parts.forEach(g => g.dispose());
+    result.name = 'nook-' + name;
+    result.userData.category = 'entry-nook';
+    result.receiveShadow = !material.transparent;
+    scene.add(result);
+    return result;
+  }
+  finish('keepsakes', painted, tintedMaterial);
+  finish('walnut', batches.walnut, surface(false));
+  finish('cane', batches.cane, surface(true));
+  finish('brass', batches.brass, new THREE.MeshStandardMaterial({
+    color: 0xedb263,
+    metalness: .38,
+    roughness: .34
+  }));
+  finish('contacts', batches.contacts, new THREE.MeshBasicMaterial({
+    transparent: true,
+    color: 0x251609,
+    opacity: .32,
+    depthWrite: false
+  }));
+  return finish('fairy-lights', batches.glow, new THREE.MeshBasicMaterial({
+    map: tex,
+    opacity: .54,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+}
+
 function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   const group = new THREE.Group();
   group.name = "prop-room03-screen-and-console";
@@ -4391,14 +4611,12 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   // The screen fits above the console between its end panel and the opal lamp.
   const { width: SCREEN_W, x: screenX, y: screenCenterY, bezel: BEZEL } = NOOK_TV;
   const SCREEN_H = SCREEN_W * 9 / 16;
+  const fairyLights = buildQuietNightNook(scene, centerX);
   const consoleParts = [
-    [[1.30, 0.05, 0.32], [centerX, NOOK_CONSOLE.top - 0.025, -0.17]],
-    [[0.05, 0.30, 0.30], [centerX - 0.625, 0.375, -0.17]],
-    [[0.05, 0.30, 0.30], [centerX + 0.625, 0.375, -0.17]],
-    [[1.20, 0.04, 0.30], [centerX, NOOK_CONSOLE.shelf - 0.02, -0.17]],
-    [[0.56, 0.27, 0.012], [centerX - 0.315, 0.385, -0.014]],
-    [[0.56, 0.27, 0.012], [centerX + 0.315, 0.385, -0.014]],
-    [[1.15, 0.06, 0.25], [centerX, 0.08, -0.17]],
+    [[1.324, .05, .382], [centerX, NOOK_CONSOLE.top - .025, -.163]],
+    [[1.30, .04, .382], [centerX, NOOK_CONSOLE.shelf - .02, -.163]],
+    [[1.22, .289, .012], [centerX, .383, -.003]],
+    ...[-1, 1].map(side => [[.044, .29, .348], [centerX + side * .628, .383, -.164]]),
   ];
   const mergeBoxes = (parts, name) => {
     const geometries = parts.map(([size, position]) => {
@@ -4422,9 +4640,9 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   const console = new THREE.Object3D();
   console.name = "room03-tv-low-console";
   console.userData.bounds = {
-    min: [centerX - 0.65, 0.05, 3.365],
-    max: [centerX + 0.65, NOOK_CONSOLE.top, 3.686],
-    size: [1.30, 0.525, 0.321],
+    min: [centerX - .662, 0, NOOK_CONSOLE.front],
+    max: [centerX + .662, NOOK_CONSOLE.top, 3.728],
+    size: [1.324, NOOK_CONSOLE.top, 3.728 - NOOK_CONSOLE.front],
   };
   group.add(frame, console);
   // The panel body: one black slab, 3 cm deep, whose 12 mm margin around the picture is the bezel. One extra draw call.
@@ -4469,7 +4687,7 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   group.add(screenSlot);
   group.position.set(0, 0, 3.70);
   scene.add(group);
-  return { group, frame, console, screenSlot, screen, centerX, screenCenterY };
+  return { group, fairyLights, frame, console, screenSlot, screen, centerX, screenCenterY };
 }
 
 function addRoom03Woodwork(scene, material, geometries) {
@@ -5115,7 +5333,7 @@ function buildRoom03CredenzaDecor(scene) {
   const keepsake = { type: "unbranded-sf-cable-car-keepsake", bounds: { min: keepsakeBounds.min.toArray(), max: keepsakeBounds.max.toArray() }, vertices: keepsakeVertices, consoleGapMm: Math.round((keepsakeBounds.min.y - NOOK_CONSOLE.top) * 1000) };
   // Keep the console top clear around the lamp. Stack the three hardbacks on the lower shelf.
   {
-    const nookBooks = [], NB = { x: -1.244, z: 3.52, y: NOOK_CONSOLE.shelf };
+    const nookBooks = [], NB = { x: -1.244, z: 3.536, y: NOOK_CONSOLE.shelf };
     const nbook = (width, height, depth, cover, y, yaw) => {
       const board = 0.003;
       for (const [size, hex, dy] of [
@@ -9776,8 +9994,17 @@ export async function start({ stage, onReady = () => {} }) {
     pendantReflection.value = Math.min(.92, look.pendant * .22);
     pendantLight.intensity = look.pendant; underLight.intensity = look.under; sideLight.intensity = look.side;
     if (floorLampLight) { floorLampLight.intensity = look.floorLamp; floorLampLight.visible = look.floorLamp > 0; }
-    if (tableLampLight) { tableLampLight.intensity = look.tableLamp; tableLampLight.visible = look.tableLamp > 0; }
-    if (screenCoolLight) { screenCoolLight.intensity = look.screenCool; screenCoolLight.visible = look.screenCool > 0; }
+    mediaUnit.fairyLights.material.opacity = look.tableLamp > 0 || nookSaved ? .54 : .06;
+    if (tableLampLight) { tableLampLight.intensity = nookSaved ? .36 : look.tableLamp; tableLampLight.visible = tableLampLight.intensity > 0; }
+    // Reuse the screen fill as the film’s warm shelf bounce only inside the nook.
+    if (screenCoolLight) {
+      if (nookSaved) screenCoolLight.position.set(.35, .81, 3.24);
+      else screenCoolLight.position.set(-.65, 1.06, 3.40);
+      screenCoolLight.color.setHex(nookSaved ? 0xffd4a2 : 0xcdd6f0);
+      screenCoolLight.distance = nookSaved ? 1.46 : 5;
+      screenCoolLight.intensity = nookSaved ? .34 : look.screenCool;
+      screenCoolLight.visible = screenCoolLight.intensity > 0;
+    }
     { const moodGlow = look.tableLamp > 0 ? Math.min(1, 0.4 + look.tableLamp * 0.12) : 0, glow = nookSaved ? Math.max(moodGlow, 0.7) : moodGlow * 0.5; nookDecor.halo.material.opacity = glow * (nookSaved ? 0.55 : 0.3); nookDecor.halo.visible = glow > 0; nookDecor.lensMaterial.emissiveIntensity = glow * (nookSaved ? 4 : 2.4); }
     renderer.toneMappingExposure = look.exposure;
     applyReflections(name);
@@ -9836,9 +10063,9 @@ export async function start({ stage, onReady = () => {} }) {
     if (floorShadeMaterial) floorShadeMaterial.emissiveIntensity = look.floorLamp > 0
       ? Math.min(1.9, 0.45 + 0.45 * look.floorLamp)
       : 0;
-    if (tableShadeMaterial) tableShadeMaterial.emissiveIntensity = look.tableLamp > 0 ? Math.min(2.2, 0.80 + 0.28 * look.tableLamp) : 0;
+    if (tableShadeMaterial) tableShadeMaterial.emissiveIntensity = nookSaved ? 1.7 : look.tableLamp > 0 ? Math.min(2.2, 0.80 + 0.28 * look.tableLamp) : 0;
     if (floorHalo) { floorHalo.material.opacity = look.floorLamp > 0 ? Math.min(0.5, 0.15 * look.floorLamp) : 0; floorHalo.visible = look.floorLamp > 0; }
-    if (tableHalo) { tableHalo.material.opacity = look.tableLamp > 0 ? Math.min(0.5, 0.18 + 0.14 * look.tableLamp) : 0; tableHalo.visible = look.tableLamp > 0; }
+    if (tableHalo) { tableHalo.material.opacity = nookSaved ? .48 : look.tableLamp > 0 ? Math.min(0.5, 0.18 + 0.14 * look.tableLamp) : 0; tableHalo.visible = Boolean(nookSaved) || look.tableLamp > 0; }
     const screenMaterial = mediaUnit.screen.material;
     // Paul 2026-10-31: the "closer to the nook" view always shows a lit TV (the city-night picture) and the downlights, in every mood that has no picture of its own.
     const nookLit = Boolean(nookSaved) && !look.screenMap;

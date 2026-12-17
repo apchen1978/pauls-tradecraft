@@ -176,6 +176,7 @@ test("the nook view always shows a lit TV and lit downlights, and the whole TV s
 // Paul 2026-11-01: three things in the nook can be found by clicking them; the first visit gets a hint, and the stories follow the UI language.
 test("the nook view tells its small stories on click, in the reader's language", async ({ page }) => {
   await loadRoom(page, 1280);
+  await page.locator("#enter").click();
   await page.locator("#nookView").click();
   await settleNook(page);
   const info = await page.evaluate(() => window.__room03.nookHotspotInfo());
@@ -238,13 +239,32 @@ test("the TV fits above the console, the globe and books are seated and the vers
       const hit = new T.Raycaster(origin, new T.Vector3(0, -1, 0)).intersectObject(wood)[0];
       return { gap: box.min.y - hit.point.y, height: hit.point.y };
     };
-    return { cupGaps, wallGap: 3.74 - mug.max.z, lamp: support(lamp), books: support(books), stackHeight: books.max.y - books.min.y,
+    const legs = scene.getObjectByName("nook-walnut");
+    const shoes = scene.getObjectByName("nook-brass");
+    const keepsakes = scene.getObjectByName("nook-keepsakes");
+    function surface(mesh, x, z, y, dy) {
+      return new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(0, dy, 0)).intersectObject(mesh)[0].point.y;
+    }
+    const feet = [];
+    for (const x of [-1.515, -.385]) for (const z of [3.411, 3.649]) {
+      feet.push({
+        gap: surface(shoes, x, z, -.01, 1) - surface(wall, x, z, .04, -1),
+        embed: surface(legs, x, z, .22, -1) - surface(wood, x, z, .18, 1),
+      });
+    }
+    const propGaps = [.36, .466].map(x => surface(keepsakes, x, 3.6755, .42, 1) - surface(shelf, x, 3.6755, .46, -1));
+    return { feet, propGaps, cupGaps, wallGap: 3.74 - mug.max.z, lamp: support(lamp), books: support(books), stackHeight: books.max.y - books.min.y,
       edge: screen.min.x - lamp.getCenter(new T.Vector3()).x,
       width: picture.x, aspect: picture.x / picture.y,
       leftInset: r.info().moodSlots.console.bounds.max[0] - screen.max.x,
       mountGap: verse.min.x - wallHit.point.x,
       lightGap: verse.distanceToPoint(new T.Vector3(...r.info().lamps.glow.table.globe)) - lamp.getSize(new T.Vector3()).x / 2 };
   });
+  for (const { gap, embed } of fit.feet) {
+    expect(Math.abs(gap)).toBeLessThan(.0001);
+    expect(embed).toBeCloseTo(.006, 4);
+  }
+  for (const gap of fit.propGaps) expect(Math.abs(gap)).toBeLessThan(.0001);
   for (const gap of fit.cupGaps) expect(Math.abs(gap)).toBeLessThan(0.001);
   expect(fit.wallGap).toBeGreaterThan(0.015);
   expect(fit.lamp.height).toBeCloseTo(0.575, 3);
