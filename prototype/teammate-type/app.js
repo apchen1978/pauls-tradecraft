@@ -80,6 +80,8 @@ import { ROLE_ORDER, SAMPLE_CODES, GAZE, dialogueFor, extractCode, shouldFaceIn 
 import { NIGHT_PARTNERS, NIGHT_COPY, NIGHT_ROLE_LINES, NIGHT_PARTNER_LINES, NIGHT_FOLLOWUPS } from "./night-story.js";
 
 export const ASSET = "/mg-mini-demo/assets/";
+export function cocoaFrame(index) { return "/prototype/teammate-type/assets/cocoa/" + POSES.heart.frames[index].split("/").pop(); }
+export function poseFrame(type, index) { return type === TYPES.cocoa ? cocoaFrame(index) : ASSET + POSES[type.pose].frames[index]; }
 
 export const POSES = {
   think: {
@@ -1242,7 +1244,7 @@ function boot() {
     const img = $("mg");
     const stage = $("stage");
     img.alt = type[state.lang].alt;
-    img.src = ASSET + pose.frames[0];
+    img.src = poseFrame(type, 0);
     stage.classList.remove("motion-float", "motion-bob", "motion-squash");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduce) stage.classList.add(`motion-${pose.motion}`);
@@ -1250,7 +1252,7 @@ function boot() {
       let frame = 0;
       poseTimer = setInterval(() => {
         frame = (frame + 1) % pose.frames.length;
-        img.src = ASSET + pose.frames[frame];
+        img.src = poseFrame(type, frame);
       }, pose.ms);
     }
     const prop = $("prop");
@@ -1276,7 +1278,7 @@ function boot() {
   }
 
   function portraitFor(typeId) {
-    if (typeId === "cocoa") return ASSET + POSES.heart.frames[0];
+    if (typeId === "cocoa") return cocoaFrame(0);
     if (typeId === "alliance") return HORSE_SRC;
     return PORTRAIT_SRC[typeId];
   }
@@ -1732,7 +1734,7 @@ function boot() {
   }
 
   function portraitSrc(typeId) {
-    if (typeId === "cocoa") return ASSET + POSES.heart.frames[0];
+    if (typeId === "cocoa") return cocoaFrame(0);
     if (typeId === "alliance") return HORSE_SRC;
     return PORTRAIT_SRC[typeId];
   }

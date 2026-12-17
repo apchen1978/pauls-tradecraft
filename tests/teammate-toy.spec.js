@@ -820,7 +820,7 @@ test.describe("two-person scene", () => {
     await expect(page.locator("#duo-left-mark")).toHaveText("照夜玉獅子");
     await expect(page.locator("#duo-right-name")).toHaveText("MG · 守護者 · 晚安熱可可");
     await expect(page.locator("#duo-left")).toHaveAttribute("src", "assets/winged-horse.webp");
-    await expect(page.locator("#duo-right")).toHaveAttribute("src", /heart\/00\.webp/);
+    await expect(page.locator("#duo-right")).toHaveAttribute("src", "/prototype/teammate-type/assets/cocoa/00.webp");
     await expect(page.locator("#duo-left")).toHaveClass(/face-in/);
     await expect(page.locator("#duo-right")).not.toHaveClass(/face-in/);
     await expect(page.locator("#duo-lines")).toContainText("貓也讓出一點位子");
@@ -1141,7 +1141,7 @@ test.describe("Nightglow map", () => {
     const teams = [
       { id: "andromeda", label: { zh: "仙女隊", en: "Andromeda Team" }, names: { zh: ["Holly", "阿閃", "樂樂", "言歌"], en: ["Holly", "Flick", "Remi", "Echo"] }, images: ["andromeda-v2.webp", "spark.webp", "soundtrack.webp", "missionary.webp"] },
       { id: "chart", label: { zh: "星圖隊", en: "Star-Map Team" }, names: { zh: ["莉婭", "墨衡", "塞安", "苔苔"], en: ["Leia", "Rook", "Zion", "Moss"] }, images: ["mapkeeper.webp", "strategist.webp", "finisher.webp", "designer.webp"] },
-      { id: "lantern", label: { zh: "燈下隊", en: "Lantern Team" }, names: { zh: ["MG", "阿修", "保羅", "戴安娜"], en: ["MG", "Shiu", "Paul", "Diana"] }, images: ["/mg-mini-demo/assets/heart/00.webp", "messenger.webp", "apostle.webp", "craftsman.webp"] },
+      { id: "lantern", label: { zh: "燈下隊", en: "Lantern Team" }, names: { zh: ["MG", "阿修", "保羅", "戴安娜"], en: ["MG", "Shiu", "Paul", "Diana"] }, images: ["/prototype/teammate-type/assets/cocoa/00.webp", "messenger.webp", "apostle.webp", "craftsman.webp"] },
       { id: "galaxy", label: { zh: "銀河隊", en: "Galaxy Team" }, names: { zh: ["銀河之女", "玉仔", "靚仔", "阿白"], en: ["Daughter of the Galaxy", "Yuzai", "Lenz", "Abai"] }, images: ["galaxy.webp", "winged-horse.webp", "recorder.webp", "umbrella.webp"] },
     ];
 

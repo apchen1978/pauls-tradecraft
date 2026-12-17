@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { distribution, FACTIONS, factionLabel, identityLine, isRare, readPartner, readRoute, resolveChoices, SCENARIOS, SCENES, shareSearch, TYPES, UI, wrapLines } from "../prototype/teammate-type/app.js";
+import { cocoaFrame, poseFrame, distribution, FACTIONS, factionLabel, identityLine, isRare, readPartner, readRoute, resolveChoices, SCENARIOS, SCENES, shareSearch, TYPES, UI, wrapLines } from "../prototype/teammate-type/app.js";
 import { dialogueFor, extractCode, pairStats, ROLE_ORDER } from "../prototype/teammate-type/duo.js";
 import { NIGHT_COPY, NIGHT_FOLLOWUPS, NIGHT_PARTNERS, NIGHT_PARTNER_LINES, NIGHT_ROLE_LINES } from "../prototype/teammate-type/night-story.js";
 
@@ -332,7 +332,8 @@ test("cocoa's picture is a tall idle with an MG collar, not the old square sprit
   assert.match(html, /id="mg"[^>]*width="591" height="988"/);
   assert.match(html, /#mg \{[^}]*object-fit: contain/);
   for (const name of ["00", "01", "02", "03"]) {
-    const buf = readFileSync(new URL(`../public/mg-mini-demo/assets/heart/${name}.webp`, import.meta.url));
+    assert.equal(poseFrame(TYPES.cocoa, Number(name)), cocoaFrame(Number(name)));
+    const buf = readFileSync(new URL(".." + cocoaFrame(Number(name)), import.meta.url));
     assert.ok(buf.length < 80000, `${name} stays small`);
     assert.equal(buf.toString("ascii", 12, 16), "VP8X");
     const width = 1 + buf.readUIntLE(24, 3);
