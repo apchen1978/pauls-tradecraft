@@ -2,6 +2,8 @@ import { types, sizes, markets, hasCompany } from './providers.js'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js'
 import { copy, icon } from './copy.js'
 
+import { supplyDesk, resetSupply } from './supply-ui.js'
+
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const mobile = matchMedia('(max-width: 1099px)')
@@ -50,7 +52,12 @@ function notify(text) {
   timer=setTimeout(()=>$('notice').textContent='',2500)
 }
 
+const backpack = markets.findIndex(m=>m.id==='sg')
 function shell() {
+  const supply=$('supplyDesk')
+  supply.hidden=query.product!==markets[backpack].product[0]
+  if(supply.hidden) supply.replaceChildren()
+  else supplyDesk(supply,zh,notify)
   document.documentElement.lang=zh?'zh-Hant':'en'
   $('home').href='/?lang='+lang()
   $('mode').textContent=tr('demo')
@@ -171,6 +178,7 @@ async function refresh() {
 }
 async function run(q) {
   query=draft=q
+  history.replaceState(null,'','?lang='+lang()+(q.product===markets[backpack].product[0]?'&task=P':''))
   view='all'
   selected=undefined
   filter=''
@@ -179,7 +187,7 @@ async function run(q) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches) $('results').scrollIntoView()
+  if(narrow.matches) ($('supplyDesk').hidden ? $('results') : $('supplyDesk')).scrollIntoView()
   $('panel').scrollTop=0
 }
 
@@ -250,12 +258,13 @@ document.addEventListener('click',async e=>{
   if(b.id==='close') $('drawer').close()
   if(b.id==='language') {
     zh=!zh
-    history.replaceState(null,'','?lang='+lang())
+    history.replaceState(null,'','?lang='+lang()+($('supplyDesk').hidden?'':'&task=P'))
     shell()
     render()
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
     pool={}
+    resetSupply()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))
@@ -277,5 +286,6 @@ mobile.onchange=()=>{
 }
 narrow.onchange=()=>$('filters').open=!narrow.matches
 $('filters').open=!narrow.matches
+if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()
 await refresh()
