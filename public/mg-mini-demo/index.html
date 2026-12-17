@@ -207,6 +207,7 @@
       background: linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
       color: var(--ink);
       min-height: 100dvh;
+      overscroll-behavior-y: contain;
       display: flex;
       flex-direction: column;
       transition: background 0.25s ease;
@@ -357,7 +358,11 @@
         0 24px 48px -28px rgba(35, 22, 12, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.4);
       overflow: hidden;
-      touch-action: none;
+      /* Paul 2026-12-17: pan-y lets a vertical swipe that starts on the desk scroll the page. It used to be `none`,
+         which turned the whole window into a dead zone for scrolling on a phone; horizontal drags and taps still
+         reach MG. The fish game re-locks this via `.stage.game-on { touch-action: none }` while a round runs. */
+      touch-action: pan-y;
+      scroll-margin-top: 10px;
       transition: background 0.35s ease;
     }
 
@@ -804,7 +809,8 @@
       header { padding: 10px 14px 6px; }
       .stage-wrap { padding: 0 14px; }
       .panel-dock { padding: 0 14px; }
-      .stage { min-height: 330px; }
+      /* Paul 2026-12-17: the desk is the point of the page — give it a longer window on a phone (was 330px). */
+      .stage { min-height: 420px; }
       .stage-window { width: 88px; height: 41%; top: 16%; right: 6%; border-width: 3px; }
       .stage-print { top: 29%; left: 10%; border-width: 3px; padding: 2px; }
       .stage-decor { left: 3%; }
@@ -1257,7 +1263,7 @@
     @media (min-width: 1024px) {
       .topbar, header, .stage-wrap, .panel-dock, footer { max-width: 1020px; }
       .stage {
-        min-height: clamp(398px, 48vh, 436px);
+        min-height: clamp(450px, 54vh, 500px);
         border-color: color-mix(in srgb, var(--desk-edge) 36%, var(--line));
         border-radius: 24px;
         background:
@@ -1337,6 +1343,11 @@
     }
     .cap-title { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink); }
     .cap-meta { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+    /* Paul 2026-12-17: on a phone the buttons live below the taller desk — say so, once, right under the caption. */
+    .cap-scroll { display: none; }
+    @media (max-width: 600px) {
+      .cap-scroll { display: block; flex: 1 1 100%; margin-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--muted); }
+    }
 
     /* the controls below read as quiet sections, not stacked cards */
     .panel-dock { margin-top: 12px; gap: 0; }
@@ -1352,7 +1363,7 @@
     .game-box { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
     .game-box p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 16em; }
     #btnGame[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface-solid); }
-    .stage.game-on { cursor: crosshair; }
+    .stage.game-on { cursor: crosshair; touch-action: none; }
     .stage.game-on .hint, .stage.game-on .diary-note, .stage.game-on .stage-hud { opacity: 0.35; }
     .game-hud { position: absolute; top: 14px; right: 16px; z-index: 6; padding: 6px 14px; border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--line); font-weight: 800; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
     .game-fish { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.15)); }
@@ -1517,7 +1528,7 @@
       <p class="hint" id="stageHint">點 MG 的頭摸摸、搔搔下巴 · 點桌面叫牠跑過來 · 也可以直接拖著走</p>
       <div class="badge-toast" id="badgeToast" role="status" aria-live="polite"></div>
     </div>
-    <p class="stage-caption"><span class="cap-title" lang="en">MG at the Desk</span><span class="cap-meta" data-i18n="capMeta">即時互動 · 四種光影 · 資料只存在你的瀏覽器</span></p>
+    <p class="stage-caption"><span class="cap-title" lang="en">MG at the Desk</span><span class="cap-meta" data-i18n="capMeta">即時互動 · 四種光影 · 資料只存在你的瀏覽器</span><span class="cap-scroll" data-i18n="capScroll">丟小魚乾、摸摸、換裝、接小魚乾，都在下面 ↓</span></p>
   </div>
 
   <div class="panel-dock">
@@ -1656,6 +1667,6 @@
     <span id="footerNote">網頁互動迷你版（原作為 Python + PySide6 桌面常駐寵物）· 音效與狀態皆在瀏覽器本地運算。</span>
   </footer>
 
-  <script src="app.js?v=mg-cute-7"></script>
+  <script src="app.js?v=mg-cute-8"></script>
 </body>
 </html>
