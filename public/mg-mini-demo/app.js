@@ -66,8 +66,10 @@
       musicTrackGame: "夜戰",
       musicTrackAdagio: "慢板",
       musicTrackAlley: "午後弄堂",
+      musicTrackFirstTrain: "雨霽首班車",
       musicNext: "換一首",
       musicExcerpt: function (name) { return "原創曲 · " + name + "（節錄）"; },
+      musicFullTrack: function (name) { return "原創曲 · " + name; },
       musicFull: function (name) { return "在 Music Lounge 聽《" + name + "》"; },
       musicError: "這次沒能播放，再試一次。",
       garageTitle: "逛逛其他輕科技玩具", garageGo: "去看看",
@@ -217,8 +219,10 @@
       musicTrackGame: "Late-Night Game",
       musicTrackAdagio: "Adagio",
       musicTrackAlley: "Afternoon Alley",
+      musicTrackFirstTrain: "First Train After Rain",
       musicNext: "Next tune",
       musicExcerpt: function (name) { return "Original music · " + name + " (excerpt)"; },
+      musicFullTrack: function (name) { return "Original music · " + name; },
       musicFull: function (name) { return "Find " + name + " in the Music Lounge"; },
       musicError: "Music did not start. Try again.",
       garageTitle: "Explore more light-tech toys", garageGo: "Explore",
@@ -2020,11 +2024,14 @@
   var musicNextButton = document.getElementById("btnMusicNext");
   // Paul 2026-12-16: the desk now plays excerpts of the portfolio's own pieces, so the list comes from the markup.
   var musicEls = Array.prototype.slice.call(document.querySelectorAll(".desk-music"));
+  // Order is the play order — the first four stay exactly as they were; the fifth is the new First Train After Rain.
+  // The first four are 80 kbps excerpts; the fifth is the full 61.5 s recording shared with the Music Lounge.
   var MUSIC_TRACKS = [
-    { title: "musicTrackBund", id: "bund-swing" },
-    { title: "musicTrackGame", id: "late-night-game" },
-    { title: "musicTrackAdagio", id: "adagio" },
-    { title: "musicTrackAlley", id: "afternoon-alley" }
+    { title: "musicTrackBund", id: "bund-swing", excerpt: true },
+    { title: "musicTrackGame", id: "late-night-game", excerpt: true },
+    { title: "musicTrackAdagio", id: "adagio", excerpt: true },
+    { title: "musicTrackAlley", id: "afternoon-alley", excerpt: true },
+    { title: "musicTrackFirstTrain", id: "first-train", isNew: true }
   ];
   var musicIndex = 0;
   var musicFailed = false;
@@ -2045,7 +2052,10 @@
     document.getElementById("musicAction").textContent = currentMusic().paused ? t.musicPlay : t.musicPause;
     var track = MUSIC_TRACKS[musicIndex];
     var trackName = t[track.title];
-    document.getElementById("musicTrack").textContent = musicFailed ? t.musicError : t.musicExcerpt(trackName);
+    var musicTrackEl = document.getElementById("musicTrack");
+    musicTrackEl.textContent = musicFailed ? t.musicError : (track.excerpt ? t.musicExcerpt(trackName) : t.musicFullTrack(trackName));
+    musicTrackEl.dataset.track = track.id;
+    document.getElementById("musicNew").hidden = !(track.isNew && !musicFailed);
     var musicLink = document.getElementById("musicFull");
     musicLink.textContent = t.musicFull(trackName);
     musicLink.href = "/music-lounge/?lang=" + lang + "#" + track.id;
