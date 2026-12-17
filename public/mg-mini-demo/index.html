@@ -1038,8 +1038,19 @@
     .badge-hint:not(:empty) { color: var(--accent-text); }
     .stage-decor, .stage-print { pointer-events: auto; cursor: pointer; }
     .stage-decor:hover, .stage-print:hover { filter: brightness(1.04); }
+    /* 2026-12-18: the fifth desk tune is new in town — a small NEW badge next to the track status. */
+    .music-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .music-meta #musicTrack { margin: 6px 0 0; }
+    .music-new {
+      display: inline-flex; align-items: center; flex: 0 0 auto; margin-top: 6px;
+      padding: 2px 7px; border-radius: 999px;
+      font-size: 9px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.35;
+      color: #fff6e4; background: linear-gradient(116deg, #b9642a, #d98a3f);
+      box-shadow: 0 2px 6px -3px rgba(96, 48, 16, 0.55);
+    }
+    .music-new[hidden] { display: none; }
     .music-row { display: flex; gap: 6px; align-items: stretch; }
-    .music-full { display: inline-flex; align-items: center; min-height: 24px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--accent-text); text-decoration: none; }
+    .music-full { display: inline-flex; align-items: center; min-height: 24px; margin-top: 2px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: var(--accent-text); text-decoration: none; word-break: keep-all; overflow-wrap: anywhere; }
     .music-full:hover, .music-full:focus-visible { text-decoration: underline; }
     .desk-extra .music-row .toy-btn { width: auto; flex: 1 1 auto; min-width: 0; }
     .desk-extra .music-row .music-next { flex: 0 0 auto; padding: 8px 10px; gap: 4px; }
@@ -1589,12 +1600,17 @@
           <button type="button" class="toy-btn" id="btnMusic"><span aria-hidden="true">♫</span><span id="musicAction">播放桌邊音樂</span></button>
           <button type="button" class="toy-btn music-next" id="btnMusicNext" aria-label="換一首"><span aria-hidden="true">⇄</span><span data-i18n="musicNext">換一首</span></button>
         </div>
-        <p id="musicTrack" role="status">原創曲 · 十里洋場（節錄）</p>
+        <div class="music-meta">
+          <p id="musicTrack" role="status" data-track="bund-swing">原創曲 · 十里洋場（節錄）</p>
+          <span class="music-new" id="musicNew" hidden>NEW</span>
+        </div>
         <a class="music-full" id="musicFull" href="/music-lounge/?lang=zh#bund-swing">在 Music Lounge 聽《十里洋場》</a>
         <audio class="desk-music" id="deskMusic" src="assets/mg-bund-swing.mp3" preload="none" loop></audio>
         <audio class="desk-music" id="deskMusicGame" src="assets/mg-late-night-game.mp3" preload="none" loop></audio>
         <audio class="desk-music" id="deskMusicAdagio" src="assets/mg-adagio.mp3" preload="none" loop></audio>
         <audio class="desk-music" id="deskMusicAlley" src="assets/mg-afternoon-alley.mp3" preload="none" loop></audio>
+        <!-- 2026-12-18: fifth tune shares the Music Lounge recording directly — no copy under assets/, no re-encode. -->
+        <audio class="desk-music" id="deskMusicFirstTrain" src="/music-lounge/first-train.m4a?v=ec76cfb913" preload="none" loop></audio>
       </div>
     </div>
     <a class="garage-portal" id="garagePortal" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech">

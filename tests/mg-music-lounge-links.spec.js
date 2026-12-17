@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { TRACKS } from "../public/music-lounge/tracks.js";
 
-const routeOrder = ["bund-swing", "late-night-game", "adagio", "afternoon-alley"];
+const routeOrder = ["bund-swing", "late-night-game", "adagio", "afternoon-alley", "first-train"];
 const titles = [
   ["十里洋場", "The Bund Swing"],
   ["夜戰", "Late-Night Game"],
   ["慢板", "Adagio"],
   ["午後弄堂", "Afternoon Alley"],
+  ["雨霽首班車", "First Train After Rain"],
 ];
 
 for (const width of [390, 1440]) {
@@ -17,6 +18,10 @@ for (const width of [390, 1440]) {
         await page.goto(`/mg-mini-demo/?lang=${lang}`);
         for (let j = 0; j < i; j++) await page.locator("#btnMusicNext").click();
         const link = page.locator("#musicFull");
+        await expect(page.locator("#musicTrack")).toHaveAttribute("data-track", id);
+        await expect(page.locator("#musicTrack")).toContainText(titles[i][lang === "zh" ? 0 : 1]);
+        if (id === "first-train") await expect(page.locator("#musicNew")).toBeVisible();
+        else await expect(page.locator("#musicNew")).toBeHidden();
         await expect(link).toHaveText(lang === "zh"
           ? `在 Music Lounge 聽《${titles[i][0]}》`
           : `Find ${titles[i][1]} in the Music Lounge`);

@@ -540,27 +540,40 @@ function localDateKey(offsetDays = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-test("the desk plays four pieces from the portfolio and the next-tune button cycles them", async ({ page }) => {
+test("the desk plays five pieces from the portfolio and the next-tune button cycles them", async ({ page }) => {
   await open(page);
   const paused = () => page.evaluate(() => Array.from(document.querySelectorAll(".desk-music")).map((a) => a.paused));
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 十里洋場（節錄）");
-  await expect(page.locator(".desk-music")).toHaveCount(4);
+  await expect(page.locator("#musicTrack")).toHaveAttribute("data-track", "bund-swing");
+  await expect(page.locator(".desk-music")).toHaveCount(5);
+  await expect(page.locator("#musicNew")).toBeHidden();
   await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=zh#bund-swing");
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).toHaveClass(/music-on/, { timeout: 4000 });
-  await expect.poll(paused, { timeout: 5000 }).toEqual([false, true, true, true]);
+  await expect.poll(paused, { timeout: 5000 }).toEqual([false, true, true, true, true]);
   await page.locator("#btnMusicNext").click();
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 夜戰（節錄）", { timeout: 4000 });
-  await expect.poll(paused, { timeout: 5000 }).toEqual([true, false, true, true]);
+  await expect.poll(paused, { timeout: 5000 }).toEqual([true, false, true, true, true]);
   await page.locator("#btnMusicNext").click();
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 慢板（節錄）", { timeout: 4000 });
   await page.locator("#btnMusicNext").click();
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 午後弄堂（節錄）", { timeout: 4000 });
+  // fifth tune: First Train After Rain — the full 61.5 s recording shared with the Music Lounge, marked NEW
+  await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 雨霽首班車", { timeout: 4000 });
+  await expect(page.locator("#musicTrack")).toHaveAttribute("data-track", "first-train");
+  await expect(page.locator("#musicNew")).toBeVisible();
+  await expect(page.locator("#musicFull")).toHaveText("在 Music Lounge 聽《雨霽首班車》");
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=zh#first-train");
+  await expect.poll(paused, { timeout: 5000 }).toEqual([true, true, true, true, false]);
   await page.locator("#btnMusicNext").click();
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 十里洋場（節錄）", { timeout: 4000 });
+  await expect(page.locator("#musicNew")).toBeHidden();
+  await expect.poll(paused, { timeout: 5000 }).toEqual([false, true, true, true, true]);
   await page.locator("#btnMusic").click();
   await expect(page.locator("#stage")).not.toHaveClass(/music-on/, { timeout: 4000 });
   await expect(page.locator("#musicAction")).toHaveText("播放桌邊音樂");
+  await expect.poll(paused, { timeout: 4000 }).toEqual([true, true, true, true, true]);
   // while paused, next-tune only switches the selection
   await page.locator("#btnMusicNext").click();
   await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 夜戰（節錄）", { timeout: 4000 });
@@ -572,6 +585,16 @@ test("the desk plays four pieces from the portfolio and the next-tune button cyc
   await expect(page.locator("#musicTrack")).toContainText("(excerpt)");
   await expect(page.locator("#musicFull")).toContainText("Music Lounge");
   await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=en#late-night-game");
+  // and the fifth tune reads as English too (full track, no "excerpt", NEW badge stays)
+  for (let i = 0; i < 3; i++) await page.locator("#btnMusicNext").click();
+  await expect(page.locator("#musicTrack")).toHaveText("Original music · First Train After Rain", { timeout: 4000 });
+  await expect(page.locator("#musicTrack")).not.toContainText("excerpt");
+  await expect(page.locator("#musicNew")).toBeVisible();
+  await expect(page.locator("#musicFull")).toHaveText("Find First Train After Rain in the Music Lounge");
+  await expect(page.locator("#musicFull")).toHaveAttribute("href", "/music-lounge/?lang=en#first-train");
+  await page.locator("#langSwitch").click();
+  await expect.poll(async () => (await info(page)).lang, { timeout: 4000 }).toBe("zh-Hant");
+  await expect(page.locator("#musicTrack")).toHaveText("原創曲 · 雨霽首班車", { timeout: 4000 });
 });
 
 test("today's little quest completes once and is remembered", async ({ page }) => {
