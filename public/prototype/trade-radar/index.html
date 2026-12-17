@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>TradeRadar · 海外商機雷達 | Paul’s Tradecraft</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <a id="home" href="/">Paul’s Tradecraft</a>
+    <span id="mode"></span>
+    <button id="language"></button>
+  </div></header>
+  <main class="wrap">
+    <section id="hero"></section>
+    <nav id="markets"></nav>
+    <div class="grid">
+      <details id="filters" open><summary id="heading"></summary><form id="search"></form></details>
+      <section class="results" id="results">
+        <div id="tools"></div>
+        <div id="list"></div>
+      </section>
+      <aside id="panel"></aside>
+    </div>
+    <dialog id="drawer" aria-labelledby="company"></dialog>
+    <footer><span id="storage"></span><button id="reset"></button></footer>
+    <div role="status" id="notice"></div>
+  </main>
+</body>
+</html>

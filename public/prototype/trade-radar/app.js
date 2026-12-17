@@ -1,0 +1,281 @@
+import { types, sizes, markets, hasCompany } from './providers.js'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js'
+import { copy, icon } from './copy.js'
+
+const $ = id => document.getElementById(id)
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const mobile = matchMedia('(max-width: 1099px)')
+const narrow = matchMedia('(max-width: 760px)')
+const key = 'trade-radar.demo.v1'
+const params = new URLSearchParams(location.search)
+let zh = (params.get('lang') || navigator.language).startsWith('zh')
+const t = (en,cn)=>zh ? cn : en
+const label = pair => pair ? t(...pair) : tr('unknown')
+const tr = k => label(copy[k])
+const lang = ()=>zh?'zh':'en'
+const values = (items,selected)=>items.map(([value,title])=>
+  `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(title)}</option>`).join('')
+const options = (keys,current)=>values(keys.map(k=>[k,tr(k)]),current)
+const preset = i => ({product:markets[i].product[0],country:markets[i].country[0],type:'distributor',
+  strict:false,size:'',limit:10,extra:'',exclude:''})
+let persisted = true
+let pool = {}, query = preset(0), draft = query
+try {
+  const data = JSON.parse(localStorage.getItem(key))
+  if(data?.query && data?.pool && typeof data.pool==='object' &&
+      [data.query,...Object.values(data.pool).map(s=>s.query)].every(q=>
+        typeof q?.product==='string' && typeof q.country==='string' &&
+        (q.type==='' || Object.hasOwn(types,q.type)) && Number.isInteger(q.limit) && q.limit>0 && q.limit<=100) &&
+      Object.entries(data.pool).every(([id,s])=>hasCompany(id) && ['new','reviewing','hold'].includes(s.status))) {
+    query = draft = data.query
+    pool = data.pool
+  }
+} catch { persisted=false }
+let view='all', filter='', sort='score', selected, rows=[], visible=[], report
+const state = id=>pool[id] ?? {status:'new'}
+const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
+const titles = ['all','star','short','out']
+const storage = ()=>$('storage').textContent=persisted ?
+  t('Saved in this browser only · No live search','只存於此瀏覽器 · 未連接即時搜尋') :
+  t('Storage unavailable · Changes last for this session only','無法儲存，變更只在本次有效')
+function save() {
+  try { localStorage.setItem(key,JSON.stringify({query,pool})); persisted=true }
+  catch { persisted=false }
+  storage()
+}
+let timer
+function notify(text) {
+  clearTimeout(timer)
+  $('notice').textContent=text
+  timer=setTimeout(()=>$('notice').textContent='',2500)
+}
+
+function shell() {
+  document.documentElement.lang=zh?'zh-Hant':'en'
+  $('home').href='/?lang='+lang()
+  $('mode').textContent=tr('demo')
+  $('language').textContent=t('中文','English')
+  $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
+    <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
+    <small>${t('DEMO MODE','示範模式')} · ${t('Sample companies only','僅搜尋範例企業')}</small>`
+  $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
+  $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
+    <b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span>${label(m.product)}<small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+  $('heading').innerHTML=icon('filter')+t('Search filters','搜尋條件')
+  const any=t('Any','不限')
+  const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(draft[name])}" maxlength="100" placeholder="${hint}"
+    ${name==='product'?'required pattern=".*\\S.*"':''} ${name==='country'?'list="places"':''}></label>`
+  $('search').innerHTML=`${input('product',t('Product keywords','產品關鍵字'))}
+    ${input('country',t('Country or region','國家或地區'),any)}
+    <datalist id="places">${markets.map(m=>`<option>${label(m.country)}</option>`).join('')}</datalist>
+    <label>${tr('type')}<select name="type">${values([['',any],...Object.entries(types).map(([id,n])=>[id,label(n)])],draft.type)}</select></label>
+    <label class="check"><input type="checkbox" name="strict" ${draft.strict?'checked':''}>${t('Only this buyer type','只看此類客戶')}</label>
+    <div class="pair"><label>${tr('size')}<select name="size">${values([['',any],...sizes.map(s=>[s,s])],draft.size)}</select></label>
+    <label>${t('Limit','筆數上限')}<input name="limit" type="number" min="1" max="100" required value="${esc(draft.limit)}"></label></div>
+    <details class="advanced" ${draft.exclude||draft.extra?'open':''}><summary>${t('Advanced keywords','進階關鍵字')}</summary>
+    ${input('exclude',t('Exclude any','排除任一詞'),t('e.g. studio, shop','例如 工作室、網路商店'))}
+    ${input('extra',t('Must include all','進階 · 必須包含全部'),t('e.g. hotel','例如 飯店'))}
+    <small>${t('Comma-separated. Product terms match any.','用逗號分隔，產品關鍵字符合任一即可。')}</small></details>
+    <button class="primary">${icon('search')}${t('Search companies','搜尋企業')}</button>`
+  $('reset').textContent=t('Clear demo data','清除示範紀錄')
+  storage()
+}
+
+function tools() {
+  const count = k=>k==='all'?report.rows.length:ids(k).length
+  $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
+    <div class="toolbar">
+    <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Fit ≥ 80','匹配 ≥ 80')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
+    <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
+    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} CSV</button></div>
+    <div class="meta" aria-live="polite">${view==='all'?
+      t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}</div>`
+}
+
+const initials = r=>r.name.split(' ').filter(w=>w!=='&').map(w=>w[0]).join('').slice(0,2)
+const mark = r=>`<span class="mark m${r.id.at(-1)}">${esc(initials(r))}</span>`
+const pressed = (r,k)=>!!state(r.id)[k]
+const action = (r,k,title,content)=>`<button data-id="${r.id}" data-action="${k}" title="${title}" aria-label="${title} · ${esc(r.name)}" aria-pressed="${pressed(r,k)}">${content}</button>`
+const bookmark = (r,k)=>action(r,k,tr(k),icon(k))
+const badge = r=>`<span title="${tr('fit')}" class="score ${r.score===null?'na':r.score>=80?'high':r.score>=50?'mid':'low'}"><span class="sr">${tr('fit')}</span>${r.score??tr('unknown')}</span>`
+const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
+const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
+  r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
+function list() {
+  $('list').innerHTML=visible.map(r=>`<article class="lead ${selected===r.id?'selected':''}">
+    <button data-open="${r.id}" aria-label="${esc(r.name)}" aria-expanded="${selected===r.id && !mobile.matches}">
+      ${mark(r)}<span class="identity"><strong>${esc(r.name)}</strong>
+      <small>${label(types[r.type])} · ${label(r.country)}</small></span>${badge(r)}
+      <span class="info">${reason(r)}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}</small></span></button>
+    <div class="actions">${bookmark(r,'star')}${bookmark(r,'short')}</div></article>`).join('') ||
+    `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
+    view==='all'?t('No sample match. Try a preset above or remove a restriction.','範例資料沒有符合項目。試試上方情境或減少條件。'):
+    t('Nothing here yet. Choose a company in Results.','目前沒有紀錄，請從搜尋結果選擇企業。')}</div>`
+}
+
+const current = ()=>visible.find(r=>r.id===selected)
+const risk = r=>tr(r.score===null?'gap':r.confidence==='paired'?'riskHigh':'riskLow')
+const value = r=>tr(r.score===null?'unknown':r.signal===1 && r.match==='direct'?'valueHigh':'valueLow')
+const approach = r=>r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
+  r.match==='related'?t('Request a current range list before selecting samples.','先取得最新產品清單，再挑選樣品。'):
+  t('Ask who approves samples and what the trial order requires.','先了解誰核定樣品，以及試單需要哪些條件。')
+const refs = r=>r.evidence.map(s=>label(s.label)+' · '+s.ref).join('\n') || tr('unknown')
+function detail() {
+  const r=current()
+  const panel=mobile.matches?$('drawer'):$('panel')
+  if(!r){
+    panel.innerHTML=`<p class="empty">${t('Select a company to inspect its evidence.','選擇企業以查看證據。')}</p>`
+    $('drawer').close()
+    return
+  }
+  const field=(k,v)=>`<dt>${tr(k)}</dt><dd>${esc(v)}</dd>`
+  const brief=researchBrief(r)
+  const out=pressed(r,'out')
+  panel.innerHTML=`<div class="profile">${mark(r)}<div><h2 id="company">${esc(r.name)}</h2>
+    <small>${esc(r.domain??tr('unknown'))}</small></div>
+    ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
+    <p>${esc(label(r.country))} · ${label(types[r.type])} · ${r.size?esc(r.size)+' '+t('staff','人'):tr('unknown')}</p>
+    <p>${esc(category(r))} · ${label(r.channel)}</p>
+    <div class="manage">${action(r,'short',tr(pressed(r,'short')?'remove':'add'),icon('short')+tr(pressed(r,'short')?'remove':'add'))}
+    ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>
+    <label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
+    <div class="next"><b>${tr('next')}</b>${tr(r.next)}</div>
+    <div class="fit">${tr('fit')} ${badge(r)}</div>
+    <small>${esc([brief.category,r.query.country,r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
+    <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
+    <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}</small>
+    <dl>${field('reason',reason(r))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
+    ${field('sources',label(r.observation)+'\n'+refs(r))}${field('contact',r.contact??tr('unknown'))}
+    ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}</dl>
+    <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
+    <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
+}
+
+function render() {
+  visible=rows.filter(r=>{
+    if(filter==='high') return r.score>=80
+    if(filter==='weak') return r.evidence.length<2
+    return !filter || state(r.id).status===filter
+  }).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='confidence'?
+    b.evidence.length-a.evidence.length || byFit(a,b):byFit(a,b))
+  if(!current()) selected=visible[0]?.id
+  tools()
+  list()
+  detail()
+}
+async function refresh() {
+  report=await discover(query,ids('out'))
+  rows=view==='all'?report.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query)))
+  render()
+}
+async function run(q) {
+  query=draft=q
+  view='all'
+  selected=undefined
+  filter=''
+  sort='score'
+  save()
+  shell()
+  if(narrow.matches) $('filters').open=false
+  await refresh()
+  if(narrow.matches) $('results').scrollIntoView()
+  $('panel').scrollTop=0
+}
+
+function download() {
+  const columns=['demo','name','market','site','type','size','category','channel','fit','reason','contact','sources',
+    'confidence','verification','next','status','star','short','out','product','risk','entry']
+  const yn = b=>b?t('Yes','是'):t('No','否')
+  const data=visible.map(r=>[tr('demo'),r.name,label(r.country),r.domain??tr('unknown'),label(types[r.type]),
+    r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),reason(r),r.contact??tr('unknown'),
+    label(r.observation)+' · '+refs(r),tr(r.confidence),tr('pending'),tr(r.next),tr(state(r.id).status),
+    ...['star','short','out'].map(k=>yn(pressed(r,k))),r.query.product,risk(r),approach(r)])
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([csv([columns.map(tr),...data])],{type:'text/csv;charset=utf-8'}))
+  a.download=`TradeRadar-demo-${view}-${lang()}.csv`
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+
+function changeLead(id,action,status) {
+  const r=visible.find(item=>item.id===id)
+  const next={query:r.query,...state(id)}
+  // Keep one stable comparison basis per company across saved views.
+  if(action==='status') next.status=status
+  else next[action]=!next[action]
+  if(!next.star && !next.short && !next.out && next.status==='new') delete pool[id]
+  else pool[id]=next
+  save()
+  if(action!=='status') notify(tr(action)+' · '+r.name+' '+(next[action]?'＋':'−'))
+  if(view!=='all' || action==='out') $('drawer').close()
+  return refresh()
+}
+
+$('search').oninput=()=>{
+  const f=new FormData($('search'))
+  draft={product:f.get('product'),country:f.get('country'),type:f.get('type'),strict:f.has('strict'),
+    size:f.get('size'),limit:Number(f.get('limit')),extra:f.get('extra'),exclude:f.get('exclude')}
+}
+$('search').onsubmit=e=>{ e.preventDefault(); run(draft) }
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button')
+  if(!b) return
+  const {market,tab,open,action,id}=b.dataset
+  if(market!==undefined) return run(preset(Number(market)))
+  if(tab) {
+    view=tab
+    selected=undefined
+    filter=''
+    await refresh()
+    document.querySelector(`[data-tab="${tab}"]`).focus({preventScroll:true})
+  }
+  if(open) {
+    selected=open
+    list()
+    detail()
+    $('panel').scrollTop=0
+    document.querySelector(`[data-open="${open}"]`).focus({preventScroll:true})
+    if(mobile.matches) { $('drawer').showModal(); $('drawer').scrollTop=0 }
+  }
+  if(action) {
+    const inDrawer=$('drawer').open
+    const inPanel=!!b.closest('aside')
+    await changeLead(id,action)
+    const target=`[data-id="${id}"][data-action="${action}"]`
+    const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
+    parent.querySelector(target)?.focus({preventScroll:true})
+  }
+  if(b.id==='export') download()
+  if(b.id==='close') $('drawer').close()
+  if(b.id==='language') {
+    zh=!zh
+    history.replaceState(null,'','?lang='+lang())
+    shell()
+    render()
+  }
+  if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
+    pool={}
+    await run(preset(0))
+    try { localStorage.removeItem(key) } catch { persisted=false; storage() }
+    notify(t('Demo reset','已重設示範'))
+  }
+})
+document.addEventListener('change',async e=>{
+  const id=e.target.id
+  if(id==='filter') filter=e.target.value
+  else if(id==='sort') sort=e.target.value
+  else if(id==='stage') await changeLead(selected,'status',e.target.value)
+  else return
+  if(id!=='stage') render()
+  $(id)?.focus({preventScroll:true})
+})
+mobile.onchange=()=>{
+  $('drawer').close()
+  $('drawer').innerHTML=$('panel').innerHTML=''
+  render()
+}
+narrow.onchange=()=>$('filters').open=!narrow.matches
+$('filters').open=!narrow.matches
+shell()
+await refresh()
