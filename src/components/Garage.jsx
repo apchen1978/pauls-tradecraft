@@ -18,7 +18,7 @@ const SHADOW = "shadow-[5px_5px_0_var(--color-ink)] hover:shadow-[8px_10px_0_var
 
 const CREATIVE_IMAGES = [
   ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp?v=2"],
-  ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp"],
+  ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp?v=2"],
   ["wastetime", "/images/creative-waste-time.webp?v=2"],
   ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp"],
   ["/prototype/code-words/", "/images/creative-code-words.webp"],
