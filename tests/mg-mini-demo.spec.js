@@ -809,7 +809,11 @@ test("the favourites card and its button speak English", async ({ page }) => {
 test("the wardrobe dresses MG, follows the sitting poses, hides while napping, and is remembered", async ({ page }) => {
   await open(page);
   const wearOff = () => page.evaluate(() => document.getElementById("petWear").classList.contains("is-off"));
-  expect(await page.evaluate(() => document.getElementById("petWearFit").innerHTML)).toBe("");
+  // Paul 2026-12-17: MG now meets a new visitor in the cute party hat, so the wardrobe starts on 派對帽.
+  await expect(page.locator('#wardrobe [data-wear="party"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#wardrobe [data-wear="none"]')).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(wearOff, { timeout: 8000 }).toBe(false);
+  expect(await page.locator("#petWearFit path").count()).toBeGreaterThan(0);
   await page.locator('#wardrobe [data-wear="bow"]').click();
   await expect(page.locator('#wardrobe [data-wear="bow"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#stateLabel")).toContainText("蝴蝶結");
@@ -827,6 +831,31 @@ test("the wardrobe dresses MG, follows the sitting poses, hides while napping, a
   await expect(page.locator('#wardrobe [data-wear="crown"]')).toContainText("Crown");
   await page.locator('#wardrobe [data-wear="none"]').click();
   await expect.poll(wearOff).toBe(true);
+  // an explicit "nothing" is a choice too: it survives a reload instead of falling back to the party hat
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await expect(page.locator('#wardrobe [data-wear="none"]')).toHaveAttribute("aria-pressed", "true");
+  expect(await wearOff()).toBe(true);
+});
+
+test("the party hat is the default look for a new visitor, and older saves without a choice move to it too", async ({ page }) => {
+  await open(page);
+  const wearOff = () => page.evaluate(() => document.getElementById("petWear").classList.contains("is-off"));
+  await expect(page.locator('#wardrobe [data-wear="party"]')).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(wearOff, { timeout: 8000 }).toBe(false);
+  const fit = await page.evaluate(() => document.getElementById("petWearFit").innerHTML);
+  expect(fit).toContain("#7fc8ff"); // the blue cone of the party hat
+  // an older save that still says wear:"none" but never recorded a wardrobe choice also gets the party hat
+  await page.evaluate(() => window.localStorage.clear());
+  await open(page, { prefs: { mood: 56, interactions: 3, theme: "sunlit", lang: "zh", wear: "none" } });
+  await expect(page.locator('#wardrobe [data-wear="party"]')).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(wearOff, { timeout: 8000 }).toBe(false);
+  // once the visitor chooses, the choice is what is remembered on the next visit
+  await page.locator('#wardrobe [data-wear="flower"]').click();
+  await expect(page.locator('#wardrobe [data-wear="flower"]')).toHaveAttribute("aria-pressed", "true");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("#petImg")).toHaveAttribute("src", IDLE_URL, { timeout: 15000 });
+  await expect(page.locator('#wardrobe [data-wear="flower"]')).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the fish-catching game runs for 15 seconds, scores catches, keeps the best and cleans up", async ({ page }) => {
