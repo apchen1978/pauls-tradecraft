@@ -1,3 +1,4 @@
+import { firstTrain } from "/music-lounge/first-train.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
@@ -2000,10 +2001,17 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The order the four sides play in (Paul 2026-11-30: Bund Swing is the lead of the Shanghai room, so it plays second): Slow Tempo, Bund Swing, Lane in the Afternoon, Night on the Bund.
   // A side keeps its own number everywhere else (its files, its cover, its lines on the page); only the order they follow one another changes.
   const ROOM04_ORDER = [0, 3, 1, 2];
+  // Keep the synth fallback on its own four scores. The recording has no synth equivalent.
+  const trainSide = titles.length + 4;
+  const mediaOrder = [...ROOM04_ORDER, trainSide];
   const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v5", "v4"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
-    tracks: ROOM04_ORDER.map((index) => ({
+    tracks: mediaOrder.map((index) => index === trainSide ? {
+      title: firstTrain.title, titleEn: firstTrain.titleEn,
+      sources: [{ type: 'audio/mp4; codecs="mp4a.40.2"', src: firstTrain.src }],
+      artwork: [{ src: firstTrain.cover, type: "image/webp" }],
+    } : ({
       title: titles[index],
       titleEn: ["Slow Tempo", "Lane in the Afternoon", "Night on the Bund", "Bund Swing"][index],
       sources: ROOM04_TRACK_VERSIONS[index].flatMap(version => [
@@ -2015,14 +2023,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         { src: new URL(`./art/room04-record-cover-${index}-v1.webp`, import.meta.url).href, sizes: "240x240", type: "image/webp" },
       ],
     })),
-    onTrack: (position) => announceRecord(ROOM04_ORDER[position]),
+    onTrack: (position) => announceRecord(mediaOrder[position]),
     onState: ({ playing }) => syncRecordPlayback(playing),
     onError: (position) => {
       if (document.hidden) {
         syncRecordPlayback(false);
         return;
       }
-      const side = ROOM04_ORDER[position];
+      const side = mediaOrder[position];
+      if (side === trainSide) { player.play(0); return; }
       usingSynth = roomSound.start(side, !document.hidden && currentMood === "rain", {
         playlist: true, order: ROOM04_ORDER, onTrack: announceRecord,
       });
@@ -2079,7 +2088,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...ROOM04_ORDER, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // four rendered sides, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
+      const round = [...mediaOrder, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // five recordings, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
       if (recordTrack === titles.length) {
         player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
@@ -2101,7 +2110,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         if (epicOn) { syncRecordPlayback(true); announceRecord(recordTrack); }
         return epicOn;
       }
-      player.play(ROOM04_ORDER.indexOf(recordTrack));
+      player.play(mediaOrder.indexOf(recordTrack));
     }
     return true;
   };
@@ -2114,8 +2123,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
-    const track = Math.max(0, index >= 0 ? ROOM04_ORDER[index] : recordTrack);
-    return { playing, pending, currentTime, track, title: titles[track], playlist: index >= 0,
+    const track = Math.max(0, index >= 0 ? mediaOrder[index] : recordTrack);
+    return { playing, pending, currentTime, track, train: track === trainSide, title: track === trainSide ? firstTrain.title : titles[track], playlist: index >= 0,
       context: "none", bars: 0, notes: Math.floor(currentTime * 100), rain: rainBed.state().rain, backend: "media" };
   }
 

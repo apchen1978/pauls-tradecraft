@@ -1,3 +1,4 @@
+import { firstTrain } from "./first-train.js?v=nylon1";
 export const COPY = {
   zh: {
     title: "人機協作 Music Lounge",
@@ -87,11 +88,11 @@ export const TRACKS = [
     made: { zh: "《上海浮光》從這段舞曲開場。速度從每分鐘 152 拍放慢到 126 拍，小號歇了下來，鋼琴在幾處樂句接過旋律。", en: "This arrangement opens SH Sensation. The tempo eases from 152 to 126 beats per minute, with the trumpet sitting out and the piano picking up the tune." },
   },
   {
-    id: "first-train", title: { zh: "雨霽首班車", en: "First Train After Rain" },
-    engine: "recording", seconds: 60, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/first-train.webp",
+    id: "first-train", title: { zh: firstTrain.title, en: firstTrain.titleEn }, recording: firstTrain.src,
+    engine: "recording", seconds: 62, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], cover: firstTrain.cover,
     video: "https://youtu.be/w7soOlkdTFI",
     mood: { zh: "雨停了，玻璃上的晨光跟著低音一閃一閃。", en: "Glints of morning light over a springy synth bass." },
-    made: { zh: "六個短音先在高處亮起，低音才跟進。中段抽掉一拍，回來時讓旋律先走，亮音晚半拍接上。", en: "Six bright notes introduce the hook before the bass comes in. After a brief silence the melody returns, half a beat ahead of the glassy accents." },
+    made: { zh: "暖銅色的主旋律唱完一句，低音稍停，再從底下托住回應。晨光透進來時，尼龍弦的撥音接了下一句。", en: "The bass takes a breath beneath a warm, brassy melody. As the light changes, a nylon-string guitar answers." },
   },
   {
     id: "morning-pour-extended", title: { zh: "早安咖啡 · 加長版", en: "Morning Pour · Extended" },

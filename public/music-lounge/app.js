@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=sleeve2";
+import { COPY, TRACKS } from "./tracks.js?v=nylon1";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -242,7 +242,7 @@ function unlockAudioFromGesture() {
 
 async function makePlayer(track) {
   if (track.engine === "recording") {
-    const response = await fetch("/music-lounge/" + track.id + ".m4a");
+    const response = await fetch(track.recording || "/music-lounge/" + track.id + ".m4a");
     if (!response.ok) throw new Error("Recording unavailable");
     const ctx = audioUnlockContext;
     const buffer = await ctx.decodeAudioData(await response.arrayBuffer());

@@ -90,7 +90,7 @@ test("Room 03 a glowing ring points at the record player; one tap plays West Coa
   await expect.poll(async () => (await state()).epic.bars, { timeout: 70000, intervals: [1000], message: "午後上行 plays beyond bar 20" }).toBeGreaterThan(20);
   expect((await state()).side, "午後上行 is still the piece that plays").toBe(4);
   expect((await state()).epic.playing).toBe(true);
-  // 早安咖啡 is side 5, 週日華爾滋 is side 6, and 金色潮汐 is the last side (side 7) of the round; the round then returns to 灣區晴日.
+  // 早安咖啡 is side 5, 週日華爾滋 is side 6, and 金色潮汐 is side 7 of the round; the round then returns to 灣區晴日.
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "早安咖啡 follows 午後上行").toBe(5);
   await expect.poll(async () => (await state()).morning.playing, { timeout: 8000 }).toBe(true);
   expect((await state()).morning.title).toBe("早安咖啡");
@@ -100,6 +100,9 @@ test("Room 03 a glowing ring points at the record player; one tap plays West Coa
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "金色潮汐 follows 週日華爾滋").toBe(7);
   await expect.poll(async () => (await state()).golden.playing, { timeout: 8000 }).toBe(true);
   expect((await state()).golden.title).toBe("金色潮汐");
+  expect(await page.evaluate(() => window.__room03.nextRecordPiece())).toBe(8);
+  await expect.poll(async () => (await state()).train.currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
+  expect((await state()).train.title).toBe("雨霽首班車");
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "it loops back to the first piece").toBe(0);
   await expect.poll(async () => (await state()).bay.playing, { timeout: 8000 }).toBe(true);
   // The next tap stops it.
