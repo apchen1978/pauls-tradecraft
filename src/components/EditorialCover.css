@@ -52,7 +52,8 @@
 .editorial-cover__pet-art { display: none; }
 @container (min-width: 520px) {
   .editorial-cover__pet-compact { display: none; }
-  .editorial-cover__pet-art { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 810; object-fit: cover; }
+  .editorial-cover__pet-art { display: block; width: 100%; }
+  .editorial-cover__pet-art img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 810; object-fit: cover; }
 }
 .editorial-cover__brand {
   display: flex;

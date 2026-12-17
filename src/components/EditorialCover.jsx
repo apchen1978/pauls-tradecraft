@@ -32,15 +32,17 @@ export default function EditorialCover({ work, lang }) {
     <div className="editorial-cover editorial-cover--pet" lang={lang}>
       {/* Paul 2026-12-17: on a wide card the cover is the designed MG cover card — the same art as the share card and
           the OG image (party-hat MG at the sunlit desk, the eight moods, and the compact editorial title). */}
-      <img
-        className="editorial-cover__pet-art"
-        src="/images/cover-mg-desktop-pet.webp"
-        width="1440"
-        height="810"
-        alt={lang === "zh" ? "MG 封面：戴著派對帽的橘色小貓坐在暖陽木桌前，旁邊是八種光影的小卡" : "MG cover: the orange kitten in a party hat at the sunlit desk, with cards for the eight moods"}
-        loading="lazy"
-        decoding="async"
-      />
+      <picture className="editorial-cover__pet-art">
+        <source media="(min-width: 840px)" srcSet="/images/cover-mg-desktop-pet.webp" type="image/webp" />
+        <img
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          width="1440"
+          height="810"
+          alt={lang === "zh" ? "MG 封面：戴著派對帽的橘色小貓坐在暖陽木桌前，旁邊是八種光影的小卡" : "MG cover: the orange kitten in a party hat at the sunlit desk, with cards for the eight moods"}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
       {/* A narrow card (phone) keeps the compact editorial strip. */}
       <div className="editorial-cover__pet-compact" aria-hidden="true">
         <div className="editorial-cover__brand">Paul’s Tradecraft<span /></div>
