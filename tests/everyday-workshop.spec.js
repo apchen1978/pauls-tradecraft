@@ -7,7 +7,7 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/?lang=${lang}#everyday-workshop`);
       const section = page.locator("#everyday-workshop");
       await expect(section).toHaveCount(1);
-      // it comes right after the games section
+      // it comes right after the creative bands (the games row and the lyrics workbench band)
       const order = await page.evaluate(() => {
         const a = document.querySelector("#gaming-world"), b = document.querySelector("#everyday-workshop");
         return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));

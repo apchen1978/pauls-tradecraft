@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
         const range = document.createRange();
         range.selectNodeContents(label);
         const labelRight = range.getBoundingClientRect().right;
-        const tags = [...document.querySelectorAll('section#top a[href="#ai-lab"], section#top a[href="#garage"], section#top a[href="#gaming-world"], section#top a[href="#everyday-workshop"], section#top a[href*="well-said"]')]
+        const tags = [...document.querySelectorAll('section#top a[href="#ai-lab"], section#top a[href="#garage"], section#top a[href="#garage-branch-light-tech"], section#top a[href="#everyday-workshop"], section#top a[href*="well-said"]')]
           .filter((a) => a.offsetParent)
           .map((a) => {
             const r = a.querySelector("span").getBoundingClientRect();
@@ -24,7 +24,7 @@ for (const lang of ["zh", "en"]) {
         return { labelRight, tags, scroll: document.documentElement.scrollWidth - innerWidth };
       });
       const hrefs = m.tags.map((tag) => tag.href);
-      expect(hrefs).toContain("#gaming-world");
+      expect(hrefs).toContain("#garage-branch-light-tech");
       // on narrow phones the AI tag yields its place to Business English
       if (width >= (lang === "en" ? 560 : 388)) expect(hrefs).toContain("#ai-lab");
       for (const tag of m.tags) {
