@@ -10,7 +10,7 @@ for (const [lang, width, reducedMotion, label] of [
     page.on("pageerror", error => errors.push(error.message));
     await page.emulateMedia({ reducedMotion });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang);
+    await page.goto("/prototype/roomverse-3d/kitchen/?mood=daylight&lang=" + lang);
     await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/RzeHUf38DJc");
     await page.waitForFunction(() => window.__room03?.bayNightDetails()?.steam, null, { timeout: 120000 });
     const state = () => page.evaluate(() => window.__room03.bayNightDetails());
@@ -53,5 +53,30 @@ for (const [lang, width, reducedMotion, label] of [
     expect((await state()).diningVisible).toBe(false);
     expect(await page.evaluate(() => window.__room03.turkeySteamInfo().visible)).toBe(true);
     expect(errors).toEqual([]);
+  });
+}
+
+for (const [lang, width] of [["zh", 1440], ["en", 390]]) {
+  test("Room 03 opens directly on a full Thanksgiving table: " + lang, async ({page}, testInfo) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang + "&from=home");
+    await expect(page.locator("#bayCover, #enter")).toHaveCount(0);
+    await expect(page.locator("#kitchenRoom")).toHaveCount(1);
+    await expect(page.locator("#bayNightFilm")).toHaveAttribute("href","https://youtu.be/RzeHUf38DJc");
+    await expect(page.locator(".intro #bayNightFilm")).toBeVisible();
+    await page.waitForFunction(() => window.__room03?.info().mood === "thanksgiving");
+    await expect(page.locator("#stage canvas")).toBeInViewport({ ratio: .5 });
+    await expect(page.locator('[data-mood="thanksgiving"]')).toHaveAttribute("aria-pressed","true");
+    const first = await page.evaluate(() => {
+      const room = window.__room03, { tableware, thanksgivingDecor } = room.info();
+      return { roast: tableware.foodVariant, chairs: tableware.settings.length,
+        festive: thanksgivingDecor.visible, steam: room.turkeySteamInfo().visible };
+    });
+    expect(first).toEqual({ roast:"turkey", chairs:4, festive:true, steam:true });
+    await page.locator("#stage canvas").screenshot({ path: testInfo.outputPath("arrival-table.png") });
+    await page.locator('[data-mood="daylight"]').click();
+    await expect(page.locator('[data-mood="daylight"]')).toHaveAttribute("aria-pressed","true");
+    expect(await page.evaluate(() => window.__room03.bayNightDetails().diningVisible)).toBe(true);
   });
 }

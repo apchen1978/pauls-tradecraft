@@ -4,11 +4,11 @@ const PAGE = "/prototype/roomverse-3d/kitchen/";
 
 async function loadRoom(page, width) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.goto(`${PAGE}?lang=zh`);
+  await page.goto(`${PAGE}?lang=zh&mood=daylight`);
   await page.waitForFunction(() => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0 && window.__room03.info().furniture.table === "glb", null, { timeout: 90000 });
 }
 
-test("Room 03 arrives in Bay Area daylight and golden hour stays a choice that restores its colours", async ({ page }) => {
+test("Room 03 can open in daylight by link, and golden hour stays a choice", async ({ page }) => {
   await loadRoom(page, 1440);
   const day = await page.evaluate(() => window.__room03.info());
   expect(day.mood).toBe("daylight");

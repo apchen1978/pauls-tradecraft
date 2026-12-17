@@ -5,7 +5,7 @@ test("Room 03 the turkey steams only in the Thanksgiving mood", async ({ page },
   test.setTimeout(180000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/prototype/roomverse-3d/kitchen/?lang=zh");
+  await page.goto("/prototype/roomverse-3d/kitchen/?lang=zh&mood=daylight");
   await page.waitForFunction(() => window.__room03?.info().drawCallsLastFrame > 0, null, { timeout: 120000 });
   expect((await page.evaluate(() => window.__room03.turkeySteamInfo())).visible).toBe(false);
   await page.evaluate(() => window.__room03.setMood("thanksgiving"));
