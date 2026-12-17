@@ -201,3 +201,17 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     await expect(panel).toBeHidden()
   })
 }
+
+test('Portfolio return link follows the selected language',async({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?lang=zh')
+    for(const [lang,name] of [['zh','回到作品集'],['en','Back to portfolio']]){
+      if(lang==='en') await page.locator('#language').click()
+      const home=page.getByRole('link',{name,exact:true})
+      await expect(home).toHaveAttribute('href','/?lang='+lang)
+      expect((await home.boundingBox()).height).toBeGreaterThanOrEqual(44)
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+  }
+})

@@ -61,6 +61,7 @@ function shell() {
   else supplyDesk(supply,zh,notify)
   document.documentElement.lang=zh?'zh-Hant':'en'
   $('home').href='/?lang='+lang()
+  $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('language').textContent=t('中文','English')
   $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
