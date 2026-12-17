@@ -13,7 +13,7 @@ export default function BeforeSailingFeature() {
         <div className="sail-poster">
           <picture aria-hidden="true">
             <source media="(max-width: 760px)" srcSet={base + "harbor-800.webp"} />
-            <img src={base + "harbor-1600.webp"} loading="lazy" decoding="async" width="1600" height="350" alt="" />
+            <img src={base + "harbor-1600.webp"} loading="lazy" decoding="async" width="1600" height="430" alt="" />
           </picture>
           <div className="sail-story">
             <p>{en ? "Interactive case" : "互動案例"} <span>KEELUNG　/　17:40</span></p>
