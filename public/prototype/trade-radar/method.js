@@ -1,0 +1,44 @@
+const cases = {
+  ae: [
+    ['牆飾經銷商也賣壁紙嗎？','Does this wall décor dealer sell wallpaper?'],
+    ['兩份經銷名錄都列出同一家店。','Two dealer directories list the same shop.'],
+    ['追到原廠，兩份名錄來自同一體系，型錄裡是石膏牆板。先查有沒有成卷壁紙，卷寬不同仍可追問。','Both listings trace back to one supplier network selling gypsum panels. Look for wallpaper rolls first. A different width can still be a lead.'],
+    ['哪幾款住宅壁紙按卷補貨？誰能決定引進新系列？','Which residential rolls do you reorder, and who approves new collections?']
+  ],
+  sg: [
+    ['小量能印，工廠也能接單嗎？','Does a small print run mean a small factory order?'],
+    ['禮贈品商接受小量訂單，可在現有背包上加印標誌。','A gift supplier offers small runs of logo printing on stocked backpacks.'],
+    ['加印可能只用本地庫存。換成目錄外的版型，要另查選廠、打樣和起訂量。','Printing may use local stock. A design outside the catalogue needs a separate check on sourcing, samples and minimums.'],
+    ['若改用新工廠的現成版型，誰負責批樣？首批要訂多少件？','For an existing design from a new factory, who approves samples and what is the first order minimum?']
+  ],
+  de: [
+    ['門市有貨，誰決定上架？','Who decides which curtains to stock?'],
+    ['德國零售頁列出成品遮光簾的款號、包裝數量和海外生產工廠。','A German retailer lists an item number, pack size and overseas factory for a ready-made curtain.'],
+    ['產地能說明在哪裡製造。門市可能只負責銷售，由集團統一選品。','The factory tells you where the curtain was made. A central buying team may choose the range for every store.'],
+    ['哪個團隊核准新款成品簾？首批上架要準備哪些測試文件？','Which team approves new ready-made curtains? What test reports does it need before listing a new style?']
+  ],
+  us: [
+    ['負責換輪，也能批准新款嗎？','Can the team replacing wheels approve a new suitcase?'],
+    ['硬殼登機箱有保固，品牌也提供替換輪。','A carry-on brand offers a warranty and replacement wheels.'],
+    ['售後條款能看出誰處理維修。要判斷有沒有成品訂單機會，還得查是自家組裝或向外採購。','The warranty identifies the service provider. Check whether the brand assembles cases itself or buys finished luggage.'],
+    ['誰核准新款和代工廠？保固期內，零件、人工和運費由誰負擔？','Who approves new models and factories? Who covers parts, labour and shipping under warranty?']
+  ]
+}
+
+export function showMethod(panel, market, zh) {
+  const example = cases[market?.id]
+  panel.hidden = !example
+  if (!example) {
+    panel.open = false
+    panel.replaceChildren()
+    return
+  }
+  const pick = pair => pair[zh ? 0 : 1]
+  const [title, clue, check, question] = example.map(pick)
+  const labels = zh ? ['看到的線索','還要查什麼','下一句怎麼問'] : ['The clue','What to verify','What to ask']
+  panel.innerHTML = `<summary>${zh?'雷達如何判斷':'How TradeRadar thinks'}<span>${title}</span></summary>
+    <div class="reasoning">
+      ${[clue, check, question].map((text,i)=>`<div><h3>${labels[i]}</h3><p>${text}</p></div>`).join('')}
+    </div>
+    <small>${zh?'匿名示範。切換上方品項，比較查證方式。採購意願仍待確認。':'Illustrative examples. Switch products above to compare checks. Buying intent remains unknown.'}</small>`
+}

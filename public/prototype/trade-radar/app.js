@@ -1,3 +1,4 @@
+import { showMethod } from './method.js'
 import { types, sizes, markets, hasCompany } from './providers.js'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js'
 import { copy, icon } from './copy.js'
@@ -73,6 +74,7 @@ function shell() {
     tab.querySelector('b').textContent='SG / AE'
     tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
   }
+  showMethod($('method'), markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country)), zh)
   $('heading').innerHTML=icon('filter')+t('Search filters','搜尋條件')
   const any=t('Any','不限')
   const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(draft[name])}" maxlength="100" placeholder="${hint}"
@@ -192,7 +194,7 @@ async function run(q) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches) ($('supplyDesk').hidden ? $('results') : $('supplyDesk')).scrollIntoView()
+  if(narrow.matches && !$('method').open) ($('supplyDesk').hidden ? $('results') : $('supplyDesk')).scrollIntoView()
   $('panel').scrollTop=0
 }
 
@@ -269,6 +271,7 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
     pool={}
+    $('method').open=false
     resetSupply()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
@@ -293,4 +296,5 @@ narrow.onchange=()=>$('filters').open=!narrow.matches
 $('filters').open=!narrow.matches
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()
+if(location.hash==='#method' && !$('method').hidden) $('method').open=true
 await refresh()

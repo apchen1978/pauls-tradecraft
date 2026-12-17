@@ -174,3 +174,30 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     expect(errors).toEqual([])
   })
 }
+
+for(const [width,lang] of [[390,'zh'],[1440,'en']]){
+  test(`Method follows each preset without changing results · ${width} ${lang}`,async({page})=>{
+    await page.setViewportSize({width,height:900})
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    const panel=page.locator('#method')
+    const before=await page.locator('#list').innerText()
+    await panel.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    await expect(panel.locator('h3')).toHaveCount(3)
+    expect(await page.locator('#list').innerText()).toEqual(before)
+    for(const [i,[cn,en]] of [['石膏','gypsum'],['集團','central buying'],['運費','shipping'],['批樣','samples']].entries()){
+      await page.locator('[data-market="'+i+'"]').click()
+      await expect(panel.locator('.reasoning')).toBeVisible()
+      await expect(panel).toContainText(lang==='zh'?cn:en)
+      await page.locator('#language').click()
+      await expect(panel).toContainText(lang==='zh'?en:cn)
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await page.locator('#language').click()
+    }
+    await expect(page.locator('#journey')).toBeVisible()
+    if(width===390)await page.locator('#heading').click()
+    await page.locator('[name=product]').fill('Notebook')
+    await page.locator('#search button.primary').click()
+    await expect(panel).toBeHidden()
+  })
+}
