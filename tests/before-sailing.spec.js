@@ -23,6 +23,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page).toHaveURL(new RegExp("/prototype/before-sailing/\\?lang=" + lang + "$"));
       await expect(page.locator("#ledger")).toContainText("$22,200");
       await fits(page);
+      await expect(page.locator("#sailing-next")).toHaveCount(0);
       await act(page, "buy");
       await act(page, "site");
       await page.locator("#pt-cost").fill("1250");
@@ -60,10 +61,23 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#batch")).toContainText("$13,860");
       await expect(page.locator("#pt-day")).toHaveValue("110");
       await fits(page);
+      // The first pass tests language switching. Restore this case’s start language for the next pass.
+      await act(page, "language");
       await act(page, "again");
       await expect(page.locator(".pt-choice")).toHaveCount(3);
       await page.locator("#back").click();
       await expect(page.locator("#before-sailing")).toBeInViewport();
+      await page.locator("#before-sailing a").click();
+      await act(page, "buy");
+      await act(page, "site");
+      await act(page, "bid");
+      await act(page, "edited");
+      const next = page.locator("#sailing-next");
+      await expect(next).toContainText(lang === "zh" ? "獨立的付款條款案例" : "standalone exercise in payment terms");
+      await expect(next.getByRole("link")).toHaveAttribute("href", "/?lang=" + lang + "#one-deal");
+      await next.getByRole("link").click();
+      await expect(page).toHaveURL(new RegExp("[?]lang=" + lang + "#one-deal$"));
+      await expect(page.locator("#one-deal h2")).toBeInViewport();
       expect(errors).toEqual([]);
     });
   }
