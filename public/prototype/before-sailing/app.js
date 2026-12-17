@@ -518,6 +518,10 @@ function endPanel(){
     <details class="pt-act"><summary><span class="pt-kicker">02　/　${t('翌日 08:15 · 加演','Next day 08:15 · Encore')}</span>
     <b>${t('兩翼相連，不能有色差。','Two wings, one dye lot.')}</b></summary><div id="batch"></div></details>
     ${strategyMatrix()}
+    <div class="pt-contract" id="sailing-next">
+      <p>${t('剛才是獨立的付款條款案例。換成你自己的海外訂單，你會先查哪一關？','That was a standalone exercise in payment terms. On your own export order, what would you check first?')}</p>
+      <div class="pt-more"><a href="/?lang=${t('zh','en')}#one-deal">${t('看一筆訂單的四個商務決定','Explore one order, four decisions')} →</a></div>
+    </div>
     <div class="pt-more">${t('試試其他獨立範例','Explore other sample orders')}
     <a href="https://apchen1978.github.io/commercial-decision-desk/${en?'?lang=en':''}#mode-sample">${t('檢查能否承諾','Check readiness')} ↗</a>
     <a href="https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001${en?'&amp;lang=en':''}">${t('試算另一筆訂單','Test another order')} ↗</a></div>`;
