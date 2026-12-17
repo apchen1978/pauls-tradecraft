@@ -221,6 +221,13 @@ function linkedPaintingIndex(slug) {
   return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan"));
 }
 
+const roomFilms = {
+  "01": { url: "https://youtu.be/67n1zFtE4Sw", zh: "台北客廳 · 1 小時", en: "Taipei Living Room · 1 hour" },
+  "02": { url: "https://youtu.be/7wYYni7NzOo", zh: "布魯克林雨夜 · 1 小時", en: "Brooklyn Rain & Vinyl Piano · 1 hour" },
+  "03": { url: "https://youtu.be/RzeHUf38DJc", zh: "灣區夜未眠 · 50 分鐘 · 25/5/20", en: "Bay Area Kitchen: A Quiet Night In · 50 min · 25/5/20" },
+  "04": { url: "https://youtu.be/hqDEfI5_Wag", zh: "上海雨窗 · 1 小時", en: "SH Sensation · 1 hour" },
+};
+
 function showExhibition() {
   const section = $("shanghai-slowly");
   const slug = location.hash.slice(1);
@@ -263,6 +270,16 @@ function showExhibition() {
     $("shanghai-track").textContent = exhibit.listen[lang];
     $("shanghai-room").href = exhibit.roomHref;
     $("shanghai-room").textContent = exhibit.visit[lang];
+    const film = roomFilms[exhibit.room];
+    const filmLink = $("room-film");
+    filmLink.hidden = !film;
+    if (film) {
+      filmLink.href = film.url;
+      filmLink.textContent = (english ? "Watch " : "觀看") + film[lang] + " ↗";
+    } else {
+      filmLink.removeAttribute("href");
+      filmLink.textContent = "";
+    }
     const study = $("study-link");
     study.hidden = !exhibit.study;
     if (exhibit.study) {

@@ -194,6 +194,9 @@
   .robot-bubble [data-travel-door-action]:focus-visible { outline: 3px solid #977b42; outline-offset: 2px; }
   .robot-bubble [data-cover] { display: block; width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 6px; object-fit: cover; box-shadow: 0 2px 8px #0003; }
   .robot-bubble [data-cover][hidden] { display: none; }
+  #roomFilm { display:inline-flex; align-items:center; max-width:100%; min-height:44px; margin:8px 0 2px; padding:7px 14px; border:1px solid #99afa2; border-radius:999px; background:#f5f8f1; color:#244a48; font:700 14px/1.35 system-ui,sans-serif; text-decoration:none; white-space:normal; }
+  #roomFilm:hover { background:#e7efe5; }
+  #roomFilm:focus-visible { outline:3px solid #315c5d; outline-offset:2px; }
 </style>
 <link rel="stylesheet" href="welcome.css?v=1">
 <style>
@@ -221,7 +224,8 @@
   <div><span class="place">TAIPEI · 臺北</span><h1 id="title"></h1></div>
   <div>
   <p id="lead"></p>
-  <p><a id="roomPainting" href="/gallery/?lang=zh#room01-taipei-xiangshan">看〈象山・台北夜色〉 →</a></p></div>
+  <p><a id="roomPainting" href="/gallery/?lang=zh#room01-taipei-xiangshan">看〈象山・台北夜色〉 →</a></p>
+    <p><a id="roomFilm" href="https://youtu.be/67n1zFtE4Sw">在 YouTube 看完整影片 ↗</a></p></div>
 </section>
 <aside class="origin-hint" id="originHint" role="note" hidden>
   <p id="originStory"></p>

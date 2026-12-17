@@ -55,6 +55,7 @@ function updatePaintingLink() {
     : { en: "View Tea Above the Clouds →", zh: "看〈阿里山・雲海茶席〉 →" };
   $("roomPainting").href = '/gallery/?lang=' + lang + '#' + id;
   $("roomPainting").textContent = label[lang];
+  $("roomFilm").textContent = lang === "en" ? "Watch the full session on YouTube ↗" : "在 YouTube 看完整影片 ↗";
 }
 function text() {
   const c = COPY[lang];
