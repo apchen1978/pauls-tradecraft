@@ -10,17 +10,23 @@ export default function TradeRadarFeature() {
         href={`/prototype/trade-radar/?lang=${lang}`}
         className="group mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr] lg:max-w-6xl"
       >
-        <img
-          src="/images/cover-trade-radar-800.webp"
-          srcSet="/images/cover-trade-radar-800.webp 800w, /images/cover-trade-radar.webp 1200w"
-          sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
-          width="1200"
-          height="600"
-          alt={en ? "A radar sweep over a container ship approaching Dubai at sunrise" : "杜拜晨光下，雷達掃過駛向港口的貨櫃船"}
-          loading="lazy"
-          decoding="async"
-          className="h-36 w-full object-cover object-top md:h-full md:object-center"
-        />
+        <div className="relative h-40 overflow-hidden md:h-full">
+          <img
+            src="/images/cover-trade-radar-800.webp"
+            srcSet="/images/cover-trade-radar-800.webp 800w, /images/cover-trade-radar.webp 1200w"
+            sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
+            width="1200"
+            height="600"
+            alt={en ? "A container ship crossing misty dawn waters lined with subtle golden trade routes toward a port skyline" : "晨霧微光下的貨櫃船，伴隨金色航線光軌駛向遠方港口"}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102e42]/80 via-[#102e42]/10 to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-[#102e42]/90"
+          />
+        </div>
         <div className="flex flex-col items-start justify-center gap-2 px-5 py-4 md:gap-3 md:py-5 lg:px-10">
           <p className="text-xs font-semibold tracking-widest text-sky-200">
             {en ? "INTERNATIONAL MARKET DEVELOPMENT" : "國際市場開拓"}
