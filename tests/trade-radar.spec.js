@@ -125,3 +125,52 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(issues).toEqual([])
   })
 }
+
+for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
+  test(`Backpack decision trail · ${width} ${lang}`,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto('/prototype/trade-radar/?task=P&lang='+lang)
+    const desk=page.locator('#journey')
+    const click=k=>desk.locator('[data-move="'+k+'"]').click()
+    const check=async step=>{
+      await expect(desk.locator('li[aria-current] span')).toHaveText(String(step))
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    await check(1)
+    for(let i=2;i<=4;i++){await click('next');await check(i)}
+    await click('lead1')
+    await click('next')
+    await check(5)
+    await expect(desk).toContainText('Orchid Relay')
+    await click('hold')
+    await click('next')
+    await check(6)
+    await expect(desk.locator('#takeaway')).toContainText(lang==='zh'?'空白背包':'blank bags')
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+    await click('copy')
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('Orchid Relay')
+    await click('next')
+    await click('lot2')
+    await click('next')
+    await expect(desk.locator('.manifest')).toContainText('4,250')
+    await page.locator('#language').click()
+    await check(2)
+    for(let i=3;i<=6;i++){await click('next');await check(i)}
+    await expect(desk.locator('#takeaway')).toContainText('BSCI')
+    await expect(desk).toContainText('Creek Parcel')
+    await click('back')
+    await check(5)
+    await page.locator('#moq').fill('501')
+    await check(1)
+    await expect(desk.locator('[data-move=next]')).toHaveCount(0)
+    await click('lot1')
+    await expect(page.locator('#moq')).toHaveValue('500')
+    await click('next')
+    await expect(desk.locator('.manifest')).toContainText('3,750')
+    await page.locator('[data-market="0"]').click()
+    await expect(desk).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+}

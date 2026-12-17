@@ -2,7 +2,7 @@ import { types, sizes, markets, hasCompany } from './providers.js'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=3'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -68,6 +68,11 @@ function shell() {
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span>${label(m.product)}<small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+  if(!supply.hidden){
+    const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
+    tab.querySelector('b').textContent='SG / AE'
+    tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
+  }
   $('heading').innerHTML=icon('filter')+t('Search filters','搜尋條件')
   const any=t('Any','不限')
   const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(draft[name])}" maxlength="100" placeholder="${hint}"
