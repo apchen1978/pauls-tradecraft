@@ -17,7 +17,7 @@ export default function TradeRadarFeature() {
             sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
             width="1200"
             height="600"
-            alt={en ? "A container ship crossing misty dawn waters lined with subtle golden trade routes toward a port skyline" : "晨霧微光下的貨櫃船，伴隨金色航線光軌駛向遠方港口"}
+            alt={en ? "An unmarked cargo aircraft banking toward a golden dawn bay above misty ocean trade routes" : "晨曦微光下飛向遠方海灣的無塗裝貨機，下方海面映著細緻的跨國航線光軌"}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
