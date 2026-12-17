@@ -160,3 +160,51 @@ body:has(dialog[open]){overflow:hidden}
   .advanced summary{height:44px}
   #mode{text-wrap:balance;word-break:keep-all}
 }
+
+/* Backpack trial simulator */
+#supplyDesk:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1080px;margin:18px auto;--navy:#10273e;--gold:#ffbf68}
+#supplyDesk>div{background:white;padding:20px;border:1px solid var(--line);border-radius:15px;min-width:0}
+#supplyDesk .heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#supplyDesk h2{font-size:20px;line-height:1.3}
+#supplyDesk summary{height:auto;min-height:44px;font-size:15px;border:0}
+#supplyDesk .route-list summary{display:grid;grid-template-columns:1fr auto;gap:3px}
+#supplyDesk summary:after{grid-area:1/2}
+#supplyDesk summary em,#supplyDesk summary b{grid-column:1/-1;font-style:normal}
+#supplyDesk .route-list p{margin:5px 0 10px}
+#supplyDesk .question{padding:15px;background:#fff5e5;border-radius:10px}
+#supplyDesk .question button{background:var(--navy);color:white;min-height:44px}
+#supplyDesk .explain{color:#ffda9e;font-size:13px;margin-top:6px}
+.supply button{font-size:14px;font-weight:600;color:#345675}
+.presets{display:flex;gap:6px;margin:12px 0 20px}
+.presets button{flex:1;padding:6px;background:#edf3f6;border-radius:8px;text-align:center;line-height:1.25}
+.presets button:hover{background:#dce9f2}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.inputs label{font-size:13px;color:#42556a;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end}
+.inputs input,.inputs select{font:550 16px/1.3 Geist,system-ui;color:var(--navy);background:white;border:1px solid #adbfcd;border-radius:8px;width:100%;height:46px;padding:0 10px;margin-top:6px}
+.inputs :focus{outline:2px solid #b0792c}
+.inputs input:invalid{border-color:#af442a}
+#choice{margin:21px 0 10px;color:#993625}
+.winner{padding:20px;border-radius:12px;color:white;background:var(--navy);font-variant-numeric:tabular-nums}
+.winner small{color:var(--gold);letter-spacing:1px}
+.winner h2{margin:6px 0 3px;font-size:clamp(20px,1.65vw,26px)}
+.winner p{color:#deebf3}
+.fine{font-size:13px;color:var(--muted);margin:7px 0 10px}
+.inputs b{grid-column:1/-1}
+.limits .inputs{padding:12px 0;border-top:1px solid var(--line);gap:7px}
+.limits summary,.route-list summary{cursor:pointer;padding:12px 0;font-weight:600}
+.route-list details{border-top:1px solid var(--line)}
+.route-list summary::marker,.limits summary::marker{color:#98703a}
+.route-list em{margin-top:3px;font-weight:500}
+.route-list .gap,.route-list .ok{display:block;color:#954623;font-size:13px;margin-top:4px}
+.route-list .ok{color:#11665e}
+.route-list details p{font-size:14px;color:#42556a}
+
+.route-list .question{margin-top:12px}
+
+@media(max-width:850px){
+ #supplyDesk:not([hidden]){grid-template-columns:1fr;gap:10px}
+ #supplyDesk>div{padding:14px}
+ .presets button{font-size:13px;min-height:44px}
+ .inputs{gap:10px}
+ .winner{padding:14px}
+}
