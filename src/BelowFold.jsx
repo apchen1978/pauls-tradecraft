@@ -4,6 +4,7 @@ import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
+import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
@@ -70,10 +71,11 @@ export default function BelowFold({ onReady }) {
     <>
       <div id="selected-works" className="scroll-mt-24">
         <BeforeSailingFeature />
+        <MgQuickPlay />
+        <TradeRadarFeature />
         <OneDeal />
       </div>
       <About />
-      <MgQuickPlay />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />

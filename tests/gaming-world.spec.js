@@ -45,7 +45,7 @@ for (const lang of ["zh", "en"]) {
         await expect(spotlight).toBeHidden();
       }
 
-      // The MG shortcut follows the complete business group, not between any of its works.
+      // MG and TradeRadar follow Before Sailing in the homepage reading order.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
@@ -54,9 +54,10 @@ for (const lang of ["zh", "en"]) {
         const business = document.getElementById("selected-works");
         const quickPlay = link.closest("#mg-quick-play");
         const about = document.getElementById("about");
-        return Boolean(business.querySelector("#before-sailing") &&
-          business.querySelector("#one-deal") && business.nextElementSibling === about &&
-          about.nextElementSibling === quickPlay);
+        return Boolean(business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
+          quickPlay.nextElementSibling.id === "trade-radar" &&
+          quickPlay.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
+          business.nextElementSibling === about);
       })).toBe(true);
 
       // it sits right after the Garage
