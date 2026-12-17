@@ -71,11 +71,11 @@ export default function BelowFold({ onReady }) {
     <>
       <div id="selected-works" className="scroll-mt-24">
         <BeforeSailingFeature />
+        <MgQuickPlay />
+        <TradeRadarFeature />
         <OneDeal />
       </div>
       <About />
-      <MgQuickPlay />
-      <TradeRadarFeature />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
