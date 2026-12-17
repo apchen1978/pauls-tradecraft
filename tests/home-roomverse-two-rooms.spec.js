@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
       await expect(card.getByRole("heading", { level: 4 }).nth(0)).toContainText(lang === "zh" ? "客廳" : "Living Room");
       await expect(card.getByRole("heading", { level: 4 }).nth(1)).toContainText("Brooklyn Studio");
       await expect(card.getByRole("heading", { level: 4 }).nth(2)).toContainText("Bay Area Kitchen");
-      const bayCard = card.locator("li").filter({ has: card.getByRole("heading", { name: "Bay Area Kitchen", exact: true }) });
+      const bayCard = card.locator("li").filter({ has: page.getByRole("heading", { name: "Bay Area Kitchen", exact: true }) });
       await expect(bayCard).toHaveCount(1);
       await expect(bayCard.locator('a[href="https://youtu.be/RzeHUf38DJc"]')).toHaveCount(1);
       await expect(card.getByRole("heading", { level: 4 }).nth(3)).toContainText(lang === "zh" ? "上海·慢板" : "Shanghai, Slowly");
