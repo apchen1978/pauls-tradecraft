@@ -95,3 +95,20 @@ test("Room 01 plant note: a finger tap that wobbles 10 px, 55 px off the note's 
   expect(errors.filter((m) => !m.includes("setPointerCapture")), "no page errors (the orbit controls complain about a synthetic pointer id, which a real finger never does)").toEqual([]);
   await context.close();
 });
+
+for (const width of [1440, 390]) {
+  test(`Room 01 broadleaf planter has seated ivory pebbles at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    await page.goto('/prototype/roomverse-3d/?lang=en');
+    if (await page.locator("#enter").isVisible()) await page.locator("#enter").click();
+    await page.waitForFunction(() => window.__room?.broadleafGravelInfo, null, { timeout: 90000 });
+    const fit = await page.evaluate(() => window.__room.broadleafGravelInfo());
+    expect(fit.count).toBeGreaterThanOrEqual(75);
+    expect(fit.vertices).toBe(fit.count * 12);
+    expect(fit.sinkMm).toBeCloseTo(2, 2);
+    expect(fit.heightMm).toBeGreaterThan(6);
+    expect(fit.heightMm).toBeLessThan(10);
+    expect(fit.rimGapMm).toBeGreaterThan(0);
+    expect(fit.rootGapMm).toBeGreaterThanOrEqual(1);
+  });
+}
