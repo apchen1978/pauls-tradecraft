@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MG — Cozy Desk Pet · cover</title>
+<style>
+  :root {
+    --paper: #fbf4e7;
+    --ink: #2a1c14;
+    --muted: #6c5a49;
+    --soft: #52402f;
+    --accent: #c44b2b;
+    --accent-deep: #9f381d;
+    --gold: #c98f32;
+    --line: rgba(96, 64, 32, 0.2);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --sans: "Segoe UI", -apple-system, "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1440px; height: 810px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(820px 560px at 84% 12%, rgba(255, 216, 156, .62), transparent 68%),
+      radial-gradient(760px 560px at 2% 102%, rgba(214, 162, 104, .34), transparent 70%),
+      linear-gradient(152deg, #fffaf1 0%, #fbf1de 47%, #f3e3c6 100%);
+  }
+  .grain {
+    position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .frame { position: absolute; inset: 30px; border: 1px solid rgba(170, 120, 54, .34); border-radius: 8px; pointer-events: none; }
+  .frame::before, .frame::after {
+    content: ""; position: absolute; width: 12px; height: 12px; border: 1px solid rgba(170, 120, 54, .55);
+  }
+  .frame::before { left: -5px; top: -5px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+  .frame::after { right: -5px; bottom: -5px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+
+  .copy { position: absolute; left: 86px; top: 82px; width: 560px; height: 652px; display: flex; flex-direction: column; z-index: 4; }
+  .eyebrow { display: flex; align-items: center; gap: 14px; font-size: 12.5px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--accent-deep); }
+  .eyebrow i { display: block; width: 36px; height: 1px; background: currentColor; opacity: .6; }
+  .eyebrow span:last-child { color: var(--muted); font-weight: 700; }
+
+  .h1 { display: flex; align-items: baseline; gap: 20px; margin-top: 22px; }
+  .mg { font-family: var(--serif); font-weight: 700; font-size: 196px; line-height: .78; letter-spacing: -.045em; color: var(--ink); }
+  .mg b { color: var(--accent); font-weight: 700; }
+  .sub { font-family: var(--serif); font-style: italic; font-size: 47px; line-height: 1; letter-spacing: -.01em; color: var(--accent); white-space: nowrap; }
+
+  .lede { margin-top: 30px; font-size: 20.5px; line-height: 1.78; color: var(--soft); max-width: 520px; letter-spacing: .01em; }
+  .lede strong { color: var(--ink); font-weight: 700; }
+  .en { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.5; color: var(--muted); }
+
+  .rule { margin-top: 22px; height: 1px; width: 510px; background: linear-gradient(90deg, var(--gold) 0%, rgba(201, 143, 50, .38) 55%, rgba(201, 143, 50, 0) 100%); }
+
+  .moods { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 540px; }
+  .mood {
+    display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+    border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 252, 245, .72);
+    font-size: 12.5px; font-weight: 700; color: #4c3a2b; letter-spacing: .02em;
+  }
+  .mood i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); flex: 0 0 auto; }
+  .mood.is-on { border-color: rgba(196, 75, 43, .55); box-shadow: 0 0 0 2px rgba(196, 75, 43, .12); background: rgba(255, 251, 243, .95); }
+  .mood.is-on::after { content: "♥"; color: var(--accent); font-size: 10px; margin-left: 1px; }
+
+  .foot { margin-top: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+  .foot b { font-size: 11.5px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--ink); }
+  .foot .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+  .foot .url { color: var(--accent); font-weight: 700; letter-spacing: .01em; font-size: 14px; }
+
+  .scene { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .glow { position: absolute; right: 80px; top: 70px; width: 840px; height: 470px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 150, .5), transparent 72%); filter: blur(2px); }
+
+  .print {
+    position: absolute; right: -22px; top: 74px; width: 800px; padding: 16px 16px 50px;
+    background: #fffdf8; border-radius: 8px;
+    box-shadow: 0 3px 0 rgba(255, 255, 255, .7) inset, 0 46px 78px -42px rgba(84, 52, 22, .58), 0 16px 30px -18px rgba(84, 52, 22, .3), 0 2px 6px rgba(84, 52, 22, .12);
+    transform: rotate(-1.7deg);
+  }
+  .print img { display: block; width: 100%; height: auto; border-radius: 3px; }
+  .print .cap { position: absolute; left: 24px; right: 46px; bottom: 13px; display: flex; align-items: baseline; justify-content: space-between; }
+  .print .cap em { font-family: var(--serif); font-style: italic; font-size: 20px; color: #4c3a2b; }
+  .print .cap span { font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+  .tape {
+    position: absolute; top: -16px; left: 130px; width: 128px; height: 30px; transform: rotate(-3.4deg);
+    background: rgba(226, 170, 92, .62); box-shadow: 0 1px 2px rgba(90, 60, 20, .18);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 6px, transparent 6px 13px);
+    clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 14%, 98% 100%, 2% 94%);
+  }
+
+  .sticker {
+    position: absolute; right: 24px; top: 6px; width: 128px; height: 128px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #d8663f, #b9411f 72%);
+    color: #fff7e8; border: 3px solid #fffdf8;
+    box-shadow: 0 14px 24px -12px rgba(90, 30, 10, .55), inset 0 0 0 5px rgba(255, 247, 232, .22);
+    transform: rotate(9deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    z-index: 5; text-align: center;
+  }
+  .sticker .top { font-size: 10px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; opacity: .92; }
+  .sticker .mid { font-family: var(--serif); font-size: 31px; line-height: 1; margin-top: 2px; }
+  .sticker .bot { font-size: 12.5px; font-weight: 800; letter-spacing: .2em; margin-top: 3px; opacity: .96; }
+  .sticker .hat { font-size: 20px; margin-top: 2px; line-height: 1; }
+
+  .minis { position: absolute; right: 54px; bottom: 56px; display: flex; gap: 18px; align-items: flex-end; z-index: 3; }
+  .mini { width: 166px; background: #fffdf8; padding: 7px 7px 8px; border-radius: 5px; box-shadow: 0 22px 34px -22px rgba(84, 52, 22, .55), 0 6px 12px -8px rgba(84, 52, 22, .25); }
+  .mini img { display: block; width: 100%; height: auto; border-radius: 2px; }
+  .mini span { display: block; text-align: center; margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: 15px; color: #4c3a2b; }
+  .mini.m1 { transform: rotate(-2.4deg) translateY(4px); }
+  .mini.m2 { transform: rotate(1.6deg); }
+  .mini.m3 { transform: rotate(-1.2deg) translateY(2px); }
+  .mini.m4 { transform: rotate(2.4deg) translateY(6px); }
+
+  .spark { position: absolute; font-size: 26px; color: var(--gold); opacity: .85; z-index: 3; }
+  .spark.s1 { left: 640px; top: 56px; font-size: 22px; transform: rotate(12deg); }
+  .spark.s2 { left: 36px; top: 470px; font-size: 18px; opacity: .6; }
+  .spark.s3 { right: 30px; top: 560px; font-size: 20px; opacity: .65; transform: rotate(-10deg); }
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="frame"></div>
+
+  <div class="scene" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="print">
+      <span class="tape"></span>
+      <img src="cover-assets/mg-cover-scene.webp" alt="">
+      <div class="cap"><em>MG at the Desk</em><span>暖陽木桌 · Sunlit Oak</span></div>
+    </div>
+    <div class="sticker">
+      <span class="top">Party Day</span>
+      <span class="hat">🎉</span>
+      <span class="bot">派對日</span>
+    </div>
+    <span class="spark s1">✦</span>
+    <span class="spark s2">✦</span>
+    <span class="spark s3">✧</span>
+    <div class="minis">
+      <div class="mini m1"><img src="cover-assets/mg-cover-rain.webp" alt=""><span>窗邊細雨</span></div>
+      <div class="mini m2"><img src="cover-assets/mg-cover-sunset.webp" alt=""><span>黃昏書桌</span></div>
+      <div class="mini m3"><img src="cover-assets/mg-cover-snow.webp" alt=""><span>初雪夜</span></div>
+      <div class="mini m4"><img src="cover-assets/mg-cover-firefly.webp" alt=""><span>螢火夏夜</span></div>
+    </div>
+  </div>
+
+  <div class="copy">
+    <div class="eyebrow"><span>Paul’s Tradecraft</span><i></i><span>Digital Garage · Creative Build</span></div>
+    <div class="h1"><span class="mg">MG<b>.</b></span><span class="sub">Cozy Desk Pet</span></div>
+    <p class="lede">一隻住在桌角的小橘貓：<strong>八種光影</strong>、衣櫥換裝、<span style="white-space:nowrap">15 秒接小魚乾</span>，還有每天的合照卡、小日記與小驚喜。</p>
+    <p class="en">A tiny orange cat who keeps you company at your desk — dress-up, a fish-catching game, and a small surprise every day.</p>
+    <div class="rule"></div>
+    <div class="moods">
+      <span class="mood is-on"><i style="background:#f5d5a7"></i>暖陽木桌</span>
+      <span class="mood"><i style="background:#b9d3bd"></i>森林書桌</span>
+      <span class="mood"><i style="background:#8fb1c6"></i>窗邊細雨</span>
+      <span class="mood"><i style="background:#f2b8aa"></i>蜜桃奶油</span>
+      <span class="mood"><i style="background:#e8a274"></i>黃昏書桌</span>
+      <span class="mood"><i style="background:#27314a"></i>深夜檯燈</span>
+      <span class="mood"><i style="background:#4a5b86"></i>初雪夜</span>
+      <span class="mood"><i style="background:#d8d979"></i>螢火夏夜</span>
+    </div>
+    <div class="foot"><b>MG Desktop Pet</b><span class="dot"></span><span class="url">paulstradecraft.com/mg-mini-demo</span><span class="dot"></span><span>Web Mini Demo</span></div>
+  </div>
+</body>
+</html>

@@ -30,17 +30,31 @@ export default function EditorialCover({ work, lang }) {
 
   return (
     <div className="editorial-cover editorial-cover--pet" lang={lang}>
-      <div className="editorial-cover__brand" aria-hidden="true">Paul’s Tradecraft<span /></div>
-      <div className="editorial-cover__pet">
-        <div>
-          <p className="editorial-cover__mg">MG<span>.</span></p>
-          <p className="editorial-cover__pet-name">Desktop Pet</p>
-          <p className="editorial-cover__pet-note">{lang === "zh" ? "桌上的小夥伴" : "A little companion on your desktop"}</p>
+      {/* Paul 2026-12-17: on a wide card the cover is the designed MG cover card — the same art as the share card and
+          the OG image (party-hat MG at the sunlit desk, the eight moods, and the compact editorial title). */}
+      <img
+        className="editorial-cover__pet-art"
+        src="/images/cover-mg-desktop-pet.webp"
+        width="1440"
+        height="810"
+        alt={lang === "zh" ? "MG 封面：戴著派對帽的橘色小貓坐在暖陽木桌前，旁邊是八種光影的小卡" : "MG cover: the orange kitten in a party hat at the sunlit desk, with cards for the eight moods"}
+        loading="lazy"
+        decoding="async"
+      />
+      {/* A narrow card (phone) keeps the compact editorial strip. */}
+      <div className="editorial-cover__pet-compact" aria-hidden="true">
+        <div className="editorial-cover__brand">Paul’s Tradecraft<span /></div>
+        <div className="editorial-cover__pet">
+          <div>
+            <p className="editorial-cover__mg">MG<span>.</span></p>
+            <p className="editorial-cover__pet-name">Desktop Pet</p>
+            <p className="editorial-cover__pet-note">{lang === "zh" ? "桌上的小夥伴" : "A little companion on your desktop"}</p>
+          </div>
+          <picture>
+            <source media="(min-width: 769px)" srcSet="/images/mg-editorial-character.webp" type="image/webp" />
+            <img src="/images/mg-editorial-character-800.webp" width="800" height="800" alt="" loading="lazy" />
+          </picture>
         </div>
-        <picture>
-          <source media="(min-width: 769px)" srcSet="/images/mg-editorial-character.webp" type="image/webp" />
-          <img src="/images/mg-editorial-character-800.webp" width="800" height="800" alt={lang === "zh" ? "MG 橘色桌寵角色" : "MG orange desktop companion"} loading="lazy" />
-        </picture>
       </div>
     </div>
   );

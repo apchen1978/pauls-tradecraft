@@ -366,7 +366,7 @@
       window.localStorage.setItem(PREFS_KEY, JSON.stringify({
         mood: mood, interactions: interactions, theme: theme, lang: lang, badges: badges,
         autoWander: autoWander, soundOn: soundOn, daily: daily, lastVisit: prefs.lastVisit, streak: streak,
-        badgeDates: badgeDates, diaryFavs: diaryFavs, wear: wear, gameBest: gameBest, surpriseDay: prefs.surpriseDay
+        badgeDates: badgeDates, diaryFavs: diaryFavs, wear: wear, wearPicked: wearPicked, gameBest: gameBest, surpriseDay: prefs.surpriseDay
       }));
     } catch (_) { /* The desk still works with storage disabled. */ }
   }
@@ -404,7 +404,10 @@
   };
   var WEAR_IDS = ["none", "bow", "crown", "flower", "party"];
   var WEAR_FIT = { idle: 0, blush: 0, wave: 3, wake: 4, think: 4, cute: 8, heart: 8 };
-  var wear = WEAR_IDS.indexOf(prefs.wear) > 0 ? prefs.wear : "none";
+  // Paul 2026-12-17: MG greets a new visitor in the cute party hat. Once the visitor picks something in the wardrobe
+  // (even "nothing"), that choice is remembered; older saves that never made a choice move to the party hat too.
+  var wearPicked = prefs.wearPicked === true;
+  var wear = wearPicked && WEAR_IDS.indexOf(prefs.wear) >= 0 ? prefs.wear : "party";
   var wearCardImg = null;
   function wearCardImage() {
     if (wear === "none") { wearCardImg = null; return; }
@@ -430,6 +433,7 @@
     wearCardImage();
     fitWear(current);
     if (announce) {
+      wearPicked = true;
       var el = document.getElementById("petWear");
       el.classList.remove("pop");
       void el.getBoundingClientRect();
