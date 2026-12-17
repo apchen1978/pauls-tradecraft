@@ -9,7 +9,7 @@ export function journey(el,zh,offer,rows,apply,notify){
   const t=(cn,en)=>zh?cn:en
   const tr=pair=>pair[zh?0:1]
   const route=rows?.find(r=>!r.gaps.length)
-  const labels=zh?['產品','市場','通路','發現','查證','行動']:['Product','Market','Channel','Discover','Verify','Act']
+  const labels=zh?['產品','用途','通路','買家','證據','行動']:['Product','Use','Channel','Buyer','Evidence','Act']
   const button=(key,text,active)=>`<button data-move="${key}" ${active===undefined?'':'aria-pressed="'+active+'"'}>${text}</button>`
   const costs=rows?`${offer.moq} ${t('件起','min.')} · US$${offer.price} EXW · ${offer.days} ${t('天','days')}`:''
   const steps=labels.map((s,i)=>`<li ${i===step?'aria-current="step"':''} class="${i<step?'done':''}"><span>${i<step?'✓':i+1}</span>${s}</li>`).join('')
@@ -25,7 +25,12 @@ export function journey(el,zh,offer,rows,apply,notify){
   const [name,proof]=prospects[lead]
   const gap=lead?t('加印標誌只證明有加工服務。背包可能由客戶自備。','Printing is a service. The client might supply the bags.'):
     audited?t('有驗廠流程，還需要確認報告是否適用。','An audit process does not establish that your report qualifies.'):
-    t('型錄證明有背包業務。新供應商由誰審批，仍待確認。','The catalogue shows a backpack line. New supplier approval is still unclear.')
+    singapore?t('型錄有背包，但看不出經銷商能否直接向海外工廠訂 100 件。','The catalogue lists backpacks. Can this distributor order 100 units directly from an overseas factory?'):
+    t('接受目錄外詢價，仍看不出誰有權選廠、批樣。','Custom enquiries are welcome. Who can select a factory and approve samples?')
+  const check=lead?t('查印刷服務條款。若空白背包由客戶自備，改查客戶的採購窗口。','Check the printing terms. If clients supply the blank bags, identify who buys for the client.'):
+    audited?t(`查買方驗廠規範。確認接受 ${offer.audit}，且報告涵蓋生產工廠、仍在效期內，再談試單。`,`Check the buyer’s audit rules. Before discussing a trial, confirm that the buyer accepts ${offer.audit} and the report is current and covers the factory.`):
+    singapore?t('查海外採購條款。若 100 件只適用於本地加印，先查向工廠下單的最低數量。','Check overseas sourcing terms. If 100 units applies only to local printing, find the minimum factory order.'):
+    t('查目錄外採購流程。確認誰能引進新工廠、誰能批樣，再安排寄樣。','Review the custom sourcing process. Identify who approves new factories and samples before sending a sample.')
   const question=lead?t('你們自行採購空白背包，還是由客戶提供？若自行採購，誰負責選品？','Do you buy unbranded bags or does the client supply them? If you buy them, who selects the designs?'):
     audited?t(`首批 ${lot} 件，貴司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
     t(`貴司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
@@ -40,7 +45,7 @@ export function journey(el,zh,offer,rows,apply,notify){
       break
     case 1:
       title=t(`先看${location}，為什麼？`,`Why start with ${location}?`)
-      body=t('先比訂量、單價、交期與驗廠。能做的訂單中，先試數量較少的，同量再選限制較少的。','Check quantity, price, lead time and audits. Prefer the smallest feasible trial, then fewer restrictions.')
+      body=t('以企業新人禮為例，先比訂量、單價、交期與驗廠。能做的訂單中，先試數量較少的，同量再選限制較少的。','For staff welcome kits, check quantity, price, lead time and audits. Prefer the smallest feasible trial, then fewer restrictions.')
       body+= ' '+t(`這次供貨：${costs}。以下是示範上限。`,`Your offer: ${costs}. Trial limits below.`)
       action=rows.map(b=>`<div class="line"><span>${tr(b.market)} · ${tr(b.name)}<small>${b.qty} ${t('件','units')} · US$${b.cap} · ${b.days} ${t('天','days')}</small></span><b>${b.gaps.map(k=>({moq:t('起訂量過高','MOQ too high'),price:t('超出預算','Over budget'),days:t('交期太長','Too slow'),audit:t('驗廠待核','Audit open')})[k]).join(' / ')||(b===route?t('優先查證','First check'):t('可備選','Alternative'))}</b></div>`).join('')
       break
@@ -56,16 +61,16 @@ export function journey(el,zh,offer,rows,apply,notify){
       break
     case 4:
       title=t('能接單，就會向你下單嗎？','Who actually places the order?')
-      body=name+' · '+proof
-      action=`<div class="note">${gap} ${t('採購意願未知。','Buying intent unknown.')}</div>
+      body=name+' · '+t('研究線索，尚非正式候選 · 買方 SKU 未知','Research lead only · Buyer SKU unknown')+' · '+proof
+      action=`<div class="note">${t('適配','Fit')} · ${tr(route.name)} — ${gap}<br>${t('證據可信度有限 · 採購意願未知。','Limited confidence · Buying intent unknown.')}</div>
         <div class="lots">${button('ask',t('先問採購條件','Check sourcing'),askBuyer)}${button('hold',t('暫緩，先補證據','Hold for evidence'),!askBuyer)}</div>`
       break
     case 5:
-      title=askBuyer?t('第一封信，先問這一句。','Open with one question.'):t('先查清楚，再決定是否聯絡。','Check this before reaching out.')
+      title=askBuyer?t('談試單前，先問清楚。','What to ask before a trial order'):t('先查清楚，再決定是否聯絡。','Check this before reaching out.')
       body=`${name} · ${location} · ${lot} ${t('件試單假設','units assumed')} · ${t('採購意願未知','Intent unknown')}`
-      action=`<div class="note" id="takeaway">${askBuyer?question:gap+' '+(lead?t('查服務條款中由誰提供空白背包。','Check who supplies the blank bags in the service terms.'):t('查供應商申請頁與採購規範。','Review vendor registration and purchasing rules.'))}</div>
+      action=`<div class="note" id="takeaway">${askBuyer?question:check}</div>
         ${button('copy',askBuyer?t('複製問題','Copy question'):t('複製查證事項','Copy research note'))}
-        <p class="future">${t('目前用示範資料推演。未來可接入授權搜尋，逐筆核對官網與產品頁，再由業務決定是否聯絡。','Simulated today. A future search service could surface company and product pages for you to verify before outreach.')}</p>`
+        <p class="future">${t('本次為合成資料示範。供貨條件符合試單假設，買方是否接受新供應商仍待查證。','Synthetic example. The offer fits the trial assumptions. Whether the buyer accepts new suppliers remains open.')}</p>`
   }
   const manifest=step?`<div class="manifest"><small>${t('試單推演','TRIAL BRIEF')}　/　${singapore?'SG':'AE'}</small>
       <b>${step>=4?name:location+' · '+tr(route.name)}</b>
@@ -73,7 +78,7 @@ export function journey(el,zh,offer,rows,apply,notify){
       <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} EXW</strong></div>`:''
   el.innerHTML=`<ol>${steps}</ol><div class="scene">
     <div class="pack ${step?'inflight':''}"><img src="fieldpack.svg" alt="${t('琥珀色旅行背包','Amber travel backpack')}">${manifest||'<span>TRAVEL PACK</span>'}</div>
-    <div class="brief"><small>${t('旅行背包  /  模擬推演','TRAVEL BACKPACK  /  SIMULATION')}　${step+1} / 6</small>
+    <div class="brief"><small>${t('旅行背包  /  示範','TRAVEL BACKPACK  /  DEMO')}　${step+1} / 6</small>
     <h2 tabindex="-1">${title}</h2><p>${body}</p>${action}
     <div class="advance">${step?button('back','← '+t('上一步','Back')):''}
     ${route?button('next',step===5?t('換條件再試 ↻','Start over ↻'):t('下一步 · ','Next · ')+labels[step+1]+' →'):''}
