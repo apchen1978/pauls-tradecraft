@@ -1,3 +1,4 @@
+import { createFirstTrain } from "/music-lounge/first-train.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
@@ -8893,7 +8894,8 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   const recordBay = createBayRecord(), recordA = createRoomRecord(), recordB = createRoomSound(), recordEpic = createNightMusic({ surfaceGain: 0.018 }), recordMorning = createMorningMusic(), recordWaltz = createSundayWaltz(), recordGolden = createGoldenTideMusic();
   // [engine, bars to play once through, how to start it]. 午後弄堂 is about 5 dB softer than the others (measured), so it plays 1.4x louder here (+3 dB), as before.
   // 午後上行 (side 4) is a 42-bar piece (TRACKS[1].formBars in night-score.js); 早安咖啡 (side 5) is 40 bars; 週日華爾滋 (side 6) is 32 bars of three; 金色潮汐 (side 7) is 40 bars.
-  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })], [recordMorning, 40, () => recordMorning.start(0)], [recordWaltz, WALTZ_BARS, () => recordWaltz.start()], [recordGolden, 40, () => recordGolden.start(0)]];
+  const train = createFirstTrain({ onEnded: () => advanceRecord(), onError: () => advanceRecord() });
+  const RECORD_PIECES = [[recordBay, BAY_BARS, () => recordBay.start()], [recordA, RECORD_A_BARS, () => recordA.start(0)], [recordB, CAFE_ALLEY_BARS, () => recordB.start(1, false, { playlist: false, level: 1.4 })], [recordEpic, SERIES_NIGHT_BARS, () => recordEpic.start(0, { playlist: false })], [recordEpic, 42, () => recordEpic.start(1, { playlist: false })], [recordMorning, 40, () => recordMorning.start(0)], [recordWaltz, WALTZ_BARS, () => recordWaltz.start()], [recordGolden, 40, () => recordGolden.start(0)], [train, null, train.start]];
   let recordSide = -1; // -1 stopped, 0 灣區晴日, 1 布魯克林窗台, 2 午後弄堂, 3 追劇夜 (the epic orchestral piece; it is the first piece when the mood is movie night), 4 晨曦 (Room 01's day piece, Paul 2026-11-22; the same night engine, its second piece)
   let syncRecordMotion = null; // Card I: set once the record player is built; turns the platter and drops the arm while a piece plays
   let recordTimer = 0;
@@ -8904,7 +8906,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     if (playRecordPiece(next) < 0) { stopRecords(); return; }
     showNookCaption(RECORD_CAPTIONS[next][nookLang], null, 3500); refreshMugSteam(); syncRecordMotion?.();
   };
-  const watchRecord = () => { if (recordSide >= 0) { const [engine, bars] = RECORD_PIECES[recordSide]; if (engine.state().bars > bars) advanceRecord(); } };
+  const watchRecord = () => { if (recordSide >= 0) { const [engine, bars] = RECORD_PIECES[recordSide]; if (bars !== null && engine.state().bars > bars) advanceRecord(); } };
   const nextRecord = () => { // one tap plays (from the first piece), the next tap stops
     if (recordSide === -1) { if (playRecordPiece(currentMood === "movie" ? 3 : 0) >= 0) { clearInterval(recordTimer); recordTimer = setInterval(watchRecord, 400); } }
     else stopRecords();
@@ -8920,6 +8922,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     { zh: "♪ 早安咖啡　再點停止", en: "♪ Morning Pour · tap to stop" },
     { zh: "♪ 週日華爾滋　再點停止", en: "♪ Sunday Waltz · tap to stop" },
     { zh: "♪ 金色潮汐　再點停止", en: "♪ Golden Tide · tap to stop" },
+    { zh: "♪ 雨霽首班車　再點停止", en: "♪ First Train After Rain · tap to stop" },
     { zh: "唱片收起來了", en: "Record put away" },
     { zh: "這台裝置放不出聲音", en: "No sound on this device" },
   ];
@@ -8987,7 +8990,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
     if (!start.hit && !pointHitsRecord(event)) return;
     vinylFound = true; positionVinylRing();
-    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : was === -1 ? 9 : 8];
+    const was = recordSide, now = nextRecord(), caption = RECORD_CAPTIONS[now >= 0 ? now : RECORD_PIECES.length + (was === -1 ? 1 : 0)];
     showNookCaption(caption[nookLang], null, now >= 0 ? 6500 : 3500);
   };
   canvas.addEventListener("pointerdown", vinylPointerDown, true);
@@ -10895,7 +10898,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     outletsInfo: () => outlets.info(),
     recordPlayerInfo: () => ({ ...recordPlayer.info(), ringVisible: !vinylRing.hidden, hintSeen: vinylFound, nookKeepsake: credenzaDecor.keepsake }),
     bayNightDetails: () => bayNightDetails?.info(),
-    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state(), epic: recordEpic.state(), morning: recordMorning.state(), waltz: recordWaltz.state(), golden: recordGolden.state() }), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
+    cupPortal: () => cupPortal && { url: cupPortal.url(), hovering: cupPortal.hovering(), fine: cupPortal.fine(), centre: cupPortal.box.getCenter(new THREE.Vector3()).toArray() }, turkeySteamInfo: () => turkeySteam.info(), recordMusicState: () => ({ side: recordSide, bay: recordBay.state(), windowsill: recordA.state(), lane: recordB.state(), epic: recordEpic.state(), morning: recordMorning.state(), waltz: recordWaltz.state(), golden: recordGolden.state(), train: train.state() }), stopRecord: stopRecords, nextRecordPiece: () => { if (recordSide >= 0) advanceRecord(); return recordSide; }, // QA: skip to the next piece
     setMood, resize, render, camera, controls, info, moodSlots, plaqueMesh: housePlaque, setCenterView,
     doorScreen, doorOpen: () => roomDoor.set(true, true, render), doorClose: () => roomDoor.set(false, true, render), doorSnap: (open) => roomDoor.set(open, false, render), doorIsOpen: () => roomDoor.isOpen(), doorInfo: () => roomDoor.info(), doorBounds: () => { const b = roomDoor.bounds(); return { min: b.min.toArray(), max: b.max.toArray() }; }, doorLeafBounds: () => { const b = roomDoor.leafBounds(); return { min: b.min.toArray(), max: b.max.toArray() }; },
     robotScreen, robotHop, onRender: (listener) => { renderListeners.push(listener); },
