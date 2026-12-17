@@ -1,0 +1,57 @@
+name: PR checks
+
+# Runs on pull requests only; never deploys. Deploy stays in deploy.yml (push to main).
+# Replaces the draft from #1443: the same static/build gate (all green on current main) plus a small, deterministic
+# homepage browser job instead of the roomverse-first-screen-weight spec, whose ledger is stale (6 of 9 cases fail on
+# main since the rooms grew after 2026-12-07 — refreshing that budget needs its own decision).
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Node verification scripts
+        run: npm test
+      - name: Export presence check
+        run: node scripts/verify-export-check.mjs
+      - name: Language links
+        run: node scripts/check-journey-language.mjs
+      - name: One-Pager sync
+        run: python3 scripts/check-onepager-sync.py
+      - name: Document closing gate
+        run: node scripts/check-document-parity.mjs
+      - name: Build
+        run: npm run build
+
+  homepage-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+      - name: Homepage specs (games row, language URL sync, Jumpverse card, header)
+        run: npx playwright test tests/gaming-world.spec.js tests/language-url-sync.spec.js tests/jumpverse-card-copy.spec.js tests/portfolio-header.spec.js --reporter=line
