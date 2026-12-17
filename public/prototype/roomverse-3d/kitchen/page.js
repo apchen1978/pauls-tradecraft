@@ -424,7 +424,7 @@ robotBubble.addEventListener("pointerenter", () => clearTimeout(robotBubbleTimer
 robotBubble.addEventListener("focusin", () => clearTimeout(robotBubbleTimer));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !travelDoor.element.open && !robotBubble.hidden) { clearTimeout(robotBubbleTimer); closeBubble(); } });
 
-start({ stage: $("stage"), onReady: (instance) => {
+start({ stage: $("stage"), arrivalMood: mood, onReady: (instance) => {
   room = instance;
   window.__room03 = instance;
   $("randomLook").disabled = false;
