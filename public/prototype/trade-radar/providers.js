@@ -28,6 +28,19 @@ export const markets = [
     entry:['Confirm carry-on size limits and wheel testing before quoting a pilot run.','先核對登機尺寸與輪組測試，再討論試單。'],
     names:['Juniper Route','Mesa Roam','Lake Circuit','Daybreak Mile','Pine Relay','Pacific Fold','Gate Thirty','Canyon Span','Aster Reach','Mesa Projects'],
   },
+  {
+    id:'sg', country:['Singapore','新加坡'], aliases:['SG','星加坡'],
+    product:['Travel backpacks','旅行背包'], synonyms:['backpack','daypack','通勤包','後背包'],
+    niche:['Laptop backpacks','電腦背包'], adjacent:['Laptop sleeves','電腦內袋'],
+    entry:['Can you trial an existing backpack with your logo? Confirm quantity, target landed cost and delivery date.','能用現有版型加印標誌試單嗎？先確認數量、目標到岸價和交期。'],
+    names:['Quay Trail','Orchid Relay','Straits Carry','Bay Loop','Fern Stitch','Pier Lane','Arc Supply','Jade Wall','Tropic Fold','Grove Works'],
+    giftChannel:['Corporate gifts','企業禮贈品'],
+    notes:{
+      0:['The dealer catalogue offers branded laptop backpacks. A directory lists distribution services. Overseas order sizes are unknown.','經銷型錄有可印標誌的電腦背包，同業名錄列有經銷服務。海外訂量待核。'],
+      1:['The exhibitor offers small runs of local logo printing. Factory order quantities are undisclosed.','展商提供本地小量印刷，向工廠採購的數量待核。'],
+      9:['The exhibitor assembles corporate welcome kits. The backpack buyer is unknown.','展商承接企業迎新禮盒，背包採購方待核。'],
+    },
+  },
 ]
 export const channels = {
   trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],
@@ -70,7 +83,7 @@ const records = markets.flatMap(m => {
       range === 'related' ? [m.adjacent] : range ? [['Ceramic tiles','磁磚']] : []
     return {
       id, name:m.names[i], domain:range ? domain : null, country:m.country, aliases:m.aliases,
-      categories, type, observation:observations[i], size:sizes[size] ?? null, channel:channels[channel], signal,
+      categories, type, observation:m.notes?.[i] ?? observations[i], size:sizes[size] ?? null, channel:channel==='hotel' && m.giftChannel ? m.giftChannel : channels[channel], signal,
       // Directory keywords can retrieve a lead even when its product line is unconfirmed.
       core:range==='core', tags:range === 'unrelated' ? [] : [...m.product,...m.synonyms],
       contact:inbox ? inbox+'@'+domain : null, entry:m.entry,
