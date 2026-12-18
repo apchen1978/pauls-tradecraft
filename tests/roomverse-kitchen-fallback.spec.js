@@ -113,12 +113,14 @@ test("disposes the room when initialization fails after onReady", async ({ page 
     expect(source).toContain(anchor);
     await route.fulfill({
       response,
-      body: source.replace(anchor, 'const originalDispose = instance.dispose; instance.dispose = () => { window.__disposed = true; originalDispose(); }; onReady(instance); throw new Error("late initialization failure");'),
+      body: source.replace("renderer.render(scene, camera);", "if (window.__disposed) window.__rendersAfterDispose = (window.__rendersAfterDispose || 0) + 1; renderer.render(scene, camera);").replace(anchor, 'const originalDispose = instance.dispose; instance.dispose = () => { originalDispose(); window.__disposed = true; }; onReady(instance); throw new Error("late initialization failure");'),
     });
   });
   await page.goto("/prototype/roomverse-3d/kitchen/");
   await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
   await expect.poll(() => page.evaluate(() => window.__disposed)).toBe(true);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__rendersAfterDispose || 0)).toBe(0);
   await expect(page.locator("#stage canvas")).toHaveCount(0);
   await expect(page.locator("#scenePreview")).toBeVisible();
   await expect(page.locator("#centerView")).toBeHidden();

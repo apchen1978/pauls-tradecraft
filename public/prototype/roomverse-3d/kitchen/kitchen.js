@@ -8648,6 +8648,7 @@ function buildRoom03EntryWallDetails(scene) {
 }
 
 export async function start({ stage, arrivalMood = "daylight", onReady = () => {} }) {
+  let disposed = false;
   const scene = new THREE.Scene();
   const skyMaterials = { golden: makeSkyTexture(false), night: makeSkyTexture(true), day: makeSkyTexture(false, true) };
   scene.background = skyMaterials.day;
@@ -10121,6 +10122,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   const renderListeners = [];
   let bayNightLastFrame = 0;
   function render() {
+    if (disposed) return;
     const now = performance.now();
     bayNightDetails?.update(now);
     bayNightLastFrame = now;
@@ -10140,7 +10142,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   // A press with no drag must not run the damped orbit update: that update rewrites the camera
   // before pointerup, so a tap aimed at the record lands on whatever swung into that pixel.
   let orbitLooping = false, orbitHeld = false, orbitDragged = false, orbitPress = null;
-  function orbitLoop() { const moving = orbitDragged ? controls.update() : false; render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
+  function orbitLoop() { if (disposed) return; const moving = orbitDragged ? controls.update() : false; render(); if (moving || orbitHeld) requestAnimationFrame(orbitLoop); else orbitLooping = false; }
   const orbitPressDown = (event) => { if (event.isPrimary) { orbitPress = { x: event.clientX, y: event.clientY }; orbitDragged = false; } };
   const orbitPressMove = (event) => { if (orbitPress && Math.hypot(event.clientX - orbitPress.x, event.clientY - orbitPress.y) > 6) orbitDragged = true; };
   const orbitPressUp = () => { orbitPress = null; orbitDragged = true; };
@@ -10939,6 +10941,12 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       controls.update(); render();
     },
     dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      morningRun++;
+      mugSteamRun++;
+      nookSteam(false);
+      turkeySteam.apply("daylight");
       robot.companion?.dispose();
       bayNightDetails?.dispose();
       stopRecords(); recordPlayer.stop(); document.removeEventListener("visibilitychange", onRecordHidden);
