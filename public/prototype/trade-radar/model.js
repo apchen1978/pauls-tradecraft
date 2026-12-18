@@ -1,4 +1,4 @@
-import { mock, norm, productMatch } from './providers.js'
+import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=2'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})
 
@@ -32,8 +32,24 @@ export async function resolveLead(id,q,ports=mock) {
   return assess({...row,contact,evidence},q)
 }
 
-export const byFit = (a,b)=>(b.score ?? -1)-(a.score ?? -1)
-export async function discover(q,excluded=[],ports=mock) {
+export const byFit = (a,b)=>Number(!!b.scenarioPreferred)-Number(!!a.scenarioPreferred) ||
+  (b.score ?? -1)-(a.score ?? -1)
+
+// Both screens read the simulator's route result. These are route assumptions,
+// not evidence that a company accepts a particular order.
+function applySupply(row, scenarios, best) {
+  const local = row.id.startsWith('sg')
+  const route = local ? scenarios.find(r=>r.id==='sg') :
+    (best?.id==='audit' ? best : scenarios.find(r=>r.id==='ae'))
+  const parts = row.parts.map(p=>p.key==='channel' && route.gaps.length ?
+    {...p,factor:0,points:0} : p)
+  const channelName = !local && best?.id==='audit' ? [route.name[1],route.name[0]] : row.channel
+  const score = row.score===null || !route.gaps.length ? row.score :
+    Math.min(49,Math.round(100*parts.reduce((sum,p)=>sum+p.points,0)/row.total))
+  return {...row,parts,score,channel:channelName,supplyGaps:route.gaps,
+    scenarioPreferred:row.id===scenarioBuyers[best?.id]}
+}
+export async function discover(q,excluded=[],ports=mock,scenarios=null) {
   const ids = await ports.search.find(q)
   const rows = await Promise.all(ids.map(id=>resolveLead(id,q,ports)))
   const unique = new Map()
@@ -41,7 +57,16 @@ export async function discover(q,excluded=[],ports=mock) {
     const key = norm(row.domain).replace(/^www\./,'') || row.id
     if (!unique.has(key)) unique.set(key,row)
   }
-  const candidates = [...unique.values()].filter(r=>!excluded.includes(r.id)).sort(byFit)
+  let candidates = [...unique.values()]
+  if(scenarios){
+    const best=scenarios.find(r=>!r.gaps.length)
+    if(best && best.id!=='sg'){
+      const aeQuery={...q,country:'United Arab Emirates'}
+      candidates.push(await resolveLead(scenarioBuyers[best.id],aeQuery,ports))
+    }
+    candidates=candidates.map(r=>applySupply(r,scenarios,best))
+  }
+  candidates=candidates.filter(r=>!excluded.includes(r.id)).sort(byFit)
   return {rows:candidates.slice(0,q.limit),duplicates:rows.length-unique.size,available:candidates.length}
 }
 
