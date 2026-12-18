@@ -6,9 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>TradeRadar · 海外商機雷達 | Paul’s Tradecraft</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <link rel="stylesheet" href="journey.css">
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -28,6 +28,7 @@
     <div class="grid">
       <details id="filters" open><summary id="heading"></summary><form id="search"></form></details>
       <section class="results" id="results">
+        <p id="rankingScope" class="ranking-scope" aria-live="polite" hidden></p>
         <div id="tools"></div>
         <div id="list"></div>
       </section>
