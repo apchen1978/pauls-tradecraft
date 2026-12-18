@@ -33,8 +33,8 @@ const copy = {
         question: "客戶要求降價，這筆還賺多少？",
         see: "調整售價或成本，看哪個變動最影響利潤。",
         cta: "試算讓價後利潤",
-        result: "把錢被壓住的成本算進去後，這筆示範單實賺 33,144 美元。",
-        detail: "沒算資金成本時，示範單賺 36,000 美元；算進去後實賺 33,144 美元，比示範的最低要求 28,800 美元多 4,344 美元。照預設條件，售價降約 3% 就會碰到這條線。",
+        result: "扣掉資金成本後，這筆示範單實拿 33,144 美元。",
+        detail: "示範單紙上毛利 36,000 美元，扣掉資金成本後實拿 33,144 美元，比示範的底線 28,800 美元多 4,344 美元。照預設條件，售價降約 3% 就會碰到底線。",
       },
       "supplier-scorecard": {
         question: "哪家能當主力？哪家還要補資料？",
@@ -76,8 +76,8 @@ const copy = {
         question: "What’s my profit after a price cut?",
         see: "Test which matters more, price or cost.",
         cta: "Check profit after a discount",
-        result: "After counting the cost of tied-up cash, this example order earns USD 33,144.",
-        detail: "Before the cost of tied-up cash, the example order earns USD 36,000. After it, USD 33,144, which is USD 4,344 above the example minimum of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to that line.",
+        result: "After funding cost, this example order takes home USD 33,144.",
+        detail: "The example order shows USD 36,000 on paper. After funding cost it takes home USD 33,144, which is USD 4,344 above the example minimum of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to the minimum.",
       },
       "supplier-scorecard": {
         question: "Who can be our main supplier? Who needs more proof?",

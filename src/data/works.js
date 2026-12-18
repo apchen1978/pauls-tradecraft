@@ -1289,7 +1289,7 @@ export const works = [
       },
       approach: {
         zh: "建立一個獨立、證據優先的互動原型，把已知 economics 與未知拆開，並比較成本、MOQ、供應方案等三個具體槓桿。",
-        en: "Built an isolated, evidence-aware interactive prototype that separates known economics from UNKNOWN and compares three concrete levers across cost, MOQ, and supply-solution moves.",
+        en: "Built an isolated, evidence-aware interactive prototype that separates known economics from what is still unknown and compares three concrete levers across cost, MOQ, and supply-solution moves.",
       },
       tools: {
         zh: "Vanilla HTML/CSS/JavaScript · Deterministic calculations · Demo USD case · Adversarial harness",
@@ -1297,7 +1297,7 @@ export const works = [
       },
       result: {
         zh: "完成可操作的 Trade Profit Navigator：可調整數量、採購價、銷售價與 MOQ，並將每個槓桿連到 economics、cash、risk、evidence、未知與負責人決定。空白或無效輸入維持未知，不當成零。新增落地成本與敏感度：每一項成本標明來自案例或假設，計入付款時程的資金成本與進口關稅由誰負擔，並找出最弱的一環；在預設假設下，Gulf 案例讓價約 3% 實拿就碰到底線。",
-        en: "A working Trade Profit Navigator: editable quantity, purchase price, selling price, and MOQ, with every lever connected to economics, cash, risk, evidence, UNKNOWN, and the decision-maker decision. Blank or invalid inputs stay UNKNOWN, never zero. It adds landed economics and sensitivity: each cost is tagged as coming from the case or as an assumption, the funding cost of the payment timeline and who bears import duty are included, and the weakest link is identified; under the default assumptions, a price concession of about 3% brings the Gulf case's take-home down to the minimum.",
+        en: "A working Trade Profit Navigator: editable quantity, purchase price, selling price, and MOQ, with every lever connected to economics, cash, risk, evidence, open unknowns, and the decision-maker decision. Blank or invalid inputs stay unknown, never zero. It adds landed economics and sensitivity: each cost is tagged as coming from the case or as an assumption, the funding cost of the payment timeline and who bears import duty are included, and the weakest link is identified; under the default assumptions, a price concession of about 3% brings the Gulf case's take-home down to the minimum.",
       },
       evidence: {
         zh: "公開示範可開啟。案例是示意的美元資料，手機與桌機都沒有橫向溢位。還沒有真實採用，也沒有證明市場願意付這個價。",
