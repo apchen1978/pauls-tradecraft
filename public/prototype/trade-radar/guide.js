@@ -16,7 +16,7 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
     <h3>${t(guide.stepsTitle)}</h3>
     <ol class="guide-steps">${guide.steps.map(s=>`<li>${t(s)}</li>`).join('')}</ol>
     <h3>${t(guide.labelsTitle)}</h3>
-    <ul class="guide-tiers">${guide.tiers.map(([k,en,cn])=>`<li><b class="score ${tierClass(k)}">${k}</b><span>${esc(zh?cn:en)}</span></li>`).join('')}</ul>
+    <ul class="guide-tiers">${guide.tiers.map(([k,en,cn])=>`<li><b class="score ${tierClass(k)}">${k==='?'?(zh?'未知':'Unknown'):k}</b><span>${esc(zh?cn:en)}</span></li>`).join('')}</ul>
     <p class="guide-terms">${t(guide.terms)}</p>
     <p class="guide-demo">${t(guide.demo)}</p>
     <div class="guide-actions">
