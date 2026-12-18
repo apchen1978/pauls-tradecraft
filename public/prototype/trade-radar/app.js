@@ -1,9 +1,9 @@
 import { showMethod } from './method.js'
-import { types, sizes, markets, hasCompany } from './providers.js'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js'
+import { types, sizes, markets, hasCompany } from './providers.js?v=2'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=2'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=3'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=4'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -54,11 +54,23 @@ function notify(text) {
 }
 
 const backpack = markets.findIndex(m=>m.id==='sg')
+let supplyRows=null, refreshVersion=0
+const linksSupply = () => {
+  const base=preset(backpack)
+  return Object.keys(base).every(k=>k==='limit'||base[k]===query[k])
+}
 function shell() {
   const supply=$('supplyDesk')
   supply.hidden=query.product!==markets[backpack].product[0]
   if(supply.hidden) supply.replaceChildren()
-  else supplyDesk(supply,zh,notify)
+  else {
+    let mounting=true
+    supplyDesk(supply,zh,notify,next=>{
+      supplyRows=next
+      if(!mounting && view==='all') void refresh()
+    })
+    mounting=false
+  }
   document.documentElement.lang=zh?'zh-Hant':'en'
   $('home').href='/?lang='+lang()
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
@@ -98,6 +110,13 @@ function shell() {
 
 function tools() {
   const count = k=>k==='all'?report.rows.length:ids(k).length
+  const notice=$('rankingScope')
+  notice.hidden=$('supplyDesk').hidden
+  const scope=notice.hidden?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
+    !linksSupply() ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
+    !supplyRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
+    t('Ranking uses your supply terms. The recommended trial route comes first when sorted by fit. Buyer acceptance is unverified.','已套用供貨條件；按匹配度排序時，優先顯示推演推薦的通路。買方是否接受仍待查證。')
+  if(notice.textContent!==scope) notice.textContent=scope
   $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
     <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Fit ≥ 80','匹配 ≥ 80')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
@@ -117,12 +136,18 @@ const badge = r=>`<span title="${tr('fit')}" class="score ${r.score===null?'na':
 const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
   r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
+const supplyLabels=r=>(r.supplyGaps??[]).map(k=>({
+  moq:t('MOQ exceeds this route','起訂量超出此通路'),
+  price:t('Price exceeds this route’s cap','單價超出此通路上限'),
+  days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
+  audit:t('Audit requirement unresolved','驗廠條件尚未符合')
+})[k])
 function list() {
   $('list').innerHTML=visible.map(r=>`<article class="lead ${selected===r.id?'selected':''}">
     <button data-open="${r.id}" aria-label="${esc(r.name)}" aria-expanded="${selected===r.id && !mobile.matches}">
       ${mark(r)}<span class="identity"><strong>${esc(r.name)}</strong>
       <small>${label(types[r.type])} · ${label(r.country)}</small></span>${badge(r)}
-      <span class="info">${reason(r)}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}</small></span></button>
+      <span class="info">${reason(r)}${supplyLabels(r).map(v=>` <em class="supply-gap">${v}</em>`).join('')}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}</small></span></button>
     <div class="actions">${bookmark(r,'star')}${bookmark(r,'short')}</div></article>`).join('') ||
     `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
     view==='all'?t('No sample match. Try a preset above or remove a restriction.','範例資料沒有符合項目。試試上方情境或減少條件。'):
@@ -132,7 +157,7 @@ function list() {
 const current = ()=>visible.find(r=>r.id===selected)
 const risk = r=>tr(r.score===null?'gap':r.confidence==='paired'?'riskHigh':'riskLow')
 const value = r=>tr(r.score===null?'unknown':r.signal===1 && r.match==='direct'?'valueHigh':'valueLow')
-const approach = r=>r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
+const approach = r=>r.scenarioPreferred && !r.id.startsWith('sg') || r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
   r.match==='related'?t('Request a current range list before selecting samples.','先取得最新產品清單，再挑選樣品。'):
   t('Ask who approves samples and what the trial order requires.','先了解誰核定樣品，以及試單需要哪些條件。')
 const refs = r=>r.evidence.map(s=>label(s.label)+' · '+s.ref).join('\n') || tr('unknown')
@@ -155,12 +180,14 @@ function detail() {
     <div class="manage">${action(r,'short',tr(pressed(r,'short')?'remove':'add'),icon('short')+tr(pressed(r,'short')?'remove':'add'))}
     ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>
     <label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
-    <div class="next"><b>${tr('next')}</b>${tr(r.next)}</div>
+    <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
+      t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
+      approach(r):tr(r.next)}</div>
     <div class="fit">${tr('fit')} ${badge(r)}</div>
     <small>${esc([brief.category,r.query.country,r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
     <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
-    <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}</small>
-    <dl>${field('reason',reason(r))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
+    <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}${r.supplyGaps?.length?t(' A supply conflict caps fit at 49.',' 供貨有衝突時，匹配度最高 49。'):''}</small>
+    <dl>${field('reason',[reason(r),...supplyLabels(r)].join(' · '))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
     ${field('sources',label(r.observation)+'\n'+refs(r))}${field('contact',r.contact??tr('unknown'))}
     ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}</dl>
     <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
@@ -180,8 +207,13 @@ function render() {
   detail()
 }
 async function refresh() {
-  report=await discover(query,ids('out'))
-  rows=view==='all'?report.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query)))
+  const version=++refreshVersion
+  const nextReport=await discover(query,ids('out'),undefined,view==='all'&&linksSupply()?supplyRows:null)
+  if(version!==refreshVersion) return
+  const nextRows=view==='all'?nextReport.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query)))
+  if(version!==refreshVersion) return
+  report=nextReport
+  rows=nextRows
   render()
 }
 async function run(q) {
@@ -204,7 +236,7 @@ function download() {
     'confidence','verification','next','status','star','short','out','product','risk','entry']
   const yn = b=>b?t('Yes','是'):t('No','否')
   const data=visible.map(r=>[tr('demo'),r.name,label(r.country),r.domain??tr('unknown'),label(types[r.type]),
-    r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),reason(r),r.contact??tr('unknown'),
+    r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),[reason(r),...supplyLabels(r)].join(' · '),r.contact??tr('unknown'),
     label(r.observation)+' · '+refs(r),tr(r.confidence),tr('pending'),tr(r.next),tr(state(r.id).status),
     ...['star','short','out'].map(k=>yn(pressed(r,k))),r.query.product,risk(r),approach(r)])
   const a=document.createElement('a')
@@ -268,7 +300,7 @@ document.addEventListener('click',async e=>{
     zh=!zh
     history.replaceState(null,'','?lang='+lang()+($('supplyDesk').hidden?'':'&task=P'))
     shell()
-    render()
+    await refresh()
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
     pool={}
