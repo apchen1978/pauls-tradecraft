@@ -39,6 +39,11 @@ export const byFit = (a,b)=>Number(!!b.scenarioPreferred)-Number(!!a.scenarioPre
 // not evidence that a company accepts a particular order.
 function applySupply(row, scenarios, best) {
   const local = row.id.startsWith('sg')
+  // Only the two walkthrough leads belong to the assumed Singapore gift route.
+  // Other search results don't inherit that route's lot, price or deadline.
+  if(local && row.id!==scenarioBuyers.sg && row.id!=='sg1') {
+    return {...row,supplyUnmodeled:best?.id!=='sg'}
+  }
   const route = local ? scenarios.find(r=>r.id==='sg') :
     (best?.id==='audit' ? best : scenarios.find(r=>r.id==='ae'))
   const parts = row.parts.map(p=>p.key==='channel' && route.gaps.length ?
