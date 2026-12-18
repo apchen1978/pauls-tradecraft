@@ -73,6 +73,8 @@ test('backpack ranking applies the same route without changing the default fit o
     assert.deepEqual(result.rows.find(x=>x.id==='sg0').supplyGaps,Object.keys(change))
     assert.equal(result.rows.find(x=>x.id==='sg0').score,49)
     assert.equal(result.rows[0].verification,'pending')
+    assert.equal(result.rows.find(x=>x.id==='sg2').score,75)
+    assert.equal(result.rows.find(x=>x.id==='sg2').supplyUnmodeled,true)
     assert.equal((await rank({...defaults,...change},[],1)).rows[0].name,'Creek Parcel')
   }
   const audited={...defaults,price:8.5,audit:'BSCI'}
