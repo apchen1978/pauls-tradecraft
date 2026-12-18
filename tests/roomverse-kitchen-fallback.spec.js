@@ -40,11 +40,25 @@ for (const width of [1440, 390]) {
       await expect(page.locator("#portfolioHome")).toBeVisible();
       await expect(page.locator("#headerOtherRooms")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`fallback-${width}-en.png`), fullPage: true });
+      const popupPromise = page.waitForEvent("popup");
+      await page.context().route("https://youtu.be/**", (route) => route.fulfill({ status: 200, body: "" }));
+      await page.locator("#bayNightFilm").click();
+      const popup = await popupPromise;
+      await popup.waitForURL("https://youtu.be/RzeHUf38DJc");
+      await popup.close();
+      await page.locator("#headerOtherRooms").click();
+      await expect(page.locator(".travel-door-dialog")).toBeVisible();
+      await page.locator(".travel-door-go").first().click();
+      await expect(page).toHaveURL(/\/prototype\/roomverse-3d\/\?lang=en&from=room03/);
     });
   }
 }
 
 test("Room 03 keeps the stage hidden until the scene is ready", async ({ page }) => {
+  const fallbackRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("roomverse-room03-bay-area-kitchen-concept")) fallbackRequests.push(request.url());
+  });
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   await page.route("**/kitchen/kitchen.js*", async (route) => { await gate; await route.continue(); });
@@ -55,4 +69,5 @@ test("Room 03 keeps the stage hidden until the scene is ready", async ({ page })
   await page.waitForFunction(() => window.__room03?.info().mood === "thanksgiving", null, { timeout: 120000 });
   await expect(page.locator("#stage canvas")).toBeVisible();
   await expect(page.locator("#scenePreview")).toHaveCount(0);
+  expect(fallbackRequests).toEqual([]);
 });
