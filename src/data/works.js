@@ -1256,8 +1256,8 @@ export const works = [
     secondaryLinkLabel: { zh: "利潤之外，再看現金：Quote Lens（互動原型）", en: "Beyond profit, check the cash: Quote Lens (interactive prototype)" },
     linkType: "demo",
     decisionQuestion: {
-      zh: "拆開成本與付款條件，看實拿還剩多少。",
-      en: "Break down costs and payment terms to see the real margin.",
+      zh: "拆開成本與付款條件，看邊際貢獻扣掉資金成本後還剩多少。",
+      en: "Break down costs and payment terms to see the contribution margin left after funding cost.",
     },
     demoNote: {
       zh: "公開 Demo 為獨立的示意資料原型：情境為示範 USD 案例，不含真實客戶資料。",
@@ -1311,7 +1311,7 @@ export const works = [
     section: "commercial",
     cover: { zh: "/images/cover-commercial-decision-desk.webp", en: "/images/cover-commercial-decision-desk-en.webp" },
     imageFit: "contain",
-    imageAlt: { zh: "商務決策工作台的示範高階摘要：14.4 萬美元商機、紙上毛利 3.6 萬美元與付款條件缺口", en: "Commercial Decision Desk demo executive reading: a USD 144k opportunity, USD 36k on paper before funding cost, and unresolved payment terms" },
+    imageAlt: { zh: "商務決策工作台的示範高階摘要：14.4 萬美元商機、資金成本前邊際貢獻 3.6 萬美元與付款條件缺口", en: "Commercial Decision Desk demo executive reading: a USD 144k opportunity, a USD 36k contribution margin before funding cost, and unresolved payment terms" },
     span: "md:col-span-2",
     icon: "briefcase",
     verified: true,
