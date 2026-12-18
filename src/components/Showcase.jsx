@@ -139,35 +139,38 @@ function Collection({ data, lang }) {
         </ul>
       </section>
 
-      {data.shortFilms?.length > 0 && (
-        <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="mt-12 scroll-mt-24 md:mt-16">
-          <h4 id="showcase-short-film-title" className="text-[1.75rem] font-normal leading-[1.25] md:text-[2.25rem]" style={serif}>{data.filmLabel}</h4>
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
-            {data.shortFilms.map((film) => (
-              <li key={film.id} id={film.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
-                <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
-                <div className="flex flex-1 flex-col items-start p-4 md:p-5">
-                  <p className="text-xs font-semibold tracking-[0.08em] text-[#d3ad62]">{film.tag}</p>
-                  <h5 className="mt-2 text-xl font-normal leading-tight" style={serif}>{film.title}</h5>
-                  <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a]">{film.description}</p>
-                  <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                    <a href={film.youtube} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d3ad62]/45 px-3 py-2 text-xs font-semibold text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">
-                      {data.filmYouTube}<ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0" />
-                    </a>
-                    {film.bilibili && (
-                      <a href={film.bilibili} className="inline-flex min-h-11 items-center rounded-full border border-[#d3ad62]/25 px-3 py-2 text-xs text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">{data.filmBilibili}</a>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       <p className="mt-10 text-sm font-semibold text-[#f2c48a]">{data.how}</p>
       <p className="mt-2 text-xs leading-relaxed text-[#8f8574]">{data.boundary}</p>
     </div>
+  );
+}
+
+function Shorts({ data }) {
+  const serif = { fontFamily: '"Noto Serif TC","Songti TC",serif' };
+  return (
+    <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-8 text-[#f1e9da] md:px-12 md:py-10">
+      <h3 id="showcase-short-film-title" className="text-[1.75rem] font-normal leading-[1.25] md:text-[2.25rem]" style={serif}>{data.filmLabel}</h3>
+      <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {data.shortFilms.map((film) => (
+          <li key={film.id} id={film.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
+            <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+            <div className="flex flex-1 flex-col items-start p-4 md:p-5">
+              <p className="text-xs font-semibold tracking-[0.08em] text-[#d3ad62]">{film.tag}</p>
+              <h4 className="mt-2 text-xl font-normal leading-tight" style={serif}>{film.title}</h4>
+              <p className="mt-2 text-sm leading-relaxed text-[#b9ae9a]">{film.description}</p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                <a href={film.youtube} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d3ad62]/45 px-3 py-2 text-xs font-semibold text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">
+                  {data.filmYouTube}<ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0" />
+                </a>
+                {film.bilibili && (
+                  <a href={film.bilibili} className="inline-flex min-h-11 items-center rounded-full border border-[#d3ad62]/25 px-3 py-2 text-xs text-[#f1e9da] hover:bg-[#d3ad62]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62]">{data.filmBilibili}</a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -288,14 +291,17 @@ export default function Showcase() {
                 <p className="mt-2 text-xs leading-relaxed text-[#8f8574]">{item.boundary}</p>
               </article>
             </li>
+            {item.collection?.shortFilms?.length > 0 && (
+              <li className={`flex min-w-0 ${wide.li}`}>
+                <Shorts data={item.collection} />
+              </li>
+            )}
             {/* Its own list item, so the ROOMVERSE card keeps exactly the covers, headings and articles it had. */}
             {item.collection && (
               <li className={`flex ${wide.li}`}>
                 <details className="w-full border-y border-line">
                   <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
-                    {item.collection.shortFilms?.length
-                      ? (lang === "en" ? "Explore art, music and film" : "看畫廊、音樂與短片")
-                      : (lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳")}
+                    {lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳"}
                   </summary>
                   <Collection data={item.collection} lang={lang} />
                 </details>
