@@ -7574,7 +7574,22 @@ function finishDiningOak(ctx, width, height) {
   ctx.putImageData(image, 0, 0);
 }
 
-function loadFurniture(scene, materials) {
+function disposeSceneObject(root) {
+  const geometries = new Set(), materials = new Set(), textures = new Set();
+  root.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+    }
+  });
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+  textures.forEach((texture) => texture.dispose());
+}
+
+function loadFurniture(scene, materials, isDisposed) {
   const loader = new GLTFLoader();
   const urls = {
     table: new URL("./models/dining-table-v2.glb", import.meta.url).href,
@@ -7593,6 +7608,10 @@ function loadFurniture(scene, materials) {
     try {
       const gltf = await loader.loadAsync(urls[kind]);
       const model = gltf.scene;
+      if (isDisposed()) {
+        disposeSceneObject(model);
+        return;
+      }
       model.traverse((object) => {
         if (!object.isMesh) return;
         object.castShadow = true;
@@ -8665,14 +8684,7 @@ async function startScene({ stage, arrivalMood = "daylight", onReady = () => {} 
   const skyMaterials = { golden: makeSkyTexture(false), night: makeSkyTexture(true), day: makeSkyTexture(false, true) };
   cleanup.push(() => {
     disposed = true;
-    scene.traverse((object) => {
-      object.geometry?.dispose();
-      for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
-        if (!material) continue;
-        for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
-        material.dispose();
-      }
-    });
+    disposeSceneObject(scene);
     Object.values(skyMaterials).forEach((texture) => texture.dispose());
   });
   scene.background = skyMaterials.day;
@@ -9339,7 +9351,7 @@ async function startScene({ stage, arrivalMood = "daylight", onReady = () => {} 
   pendantLight.shadow.bias = -0.004;
   pendantLight.shadow.camera.near = 0.1;
   pendantLight.shadow.camera.far = 6;
-  const furniture = loadFurniture(scene, materials);
+  const furniture = loadFurniture(scene, materials, () => disposed);
   const underLight = new THREE.SpotLight(0xffca91, 0, 2.8, Math.PI / 3.5, 0.65, 2); underLight.position.set(0, 1.42, -1.82); underLight.target.position.set(0, 0.96, -1.45); scene.add(underLight, underLight.target);
   const sideLight = [...scene.children].find((o) => o.name === "side-kitchen-warm-source");
   buildRedPot(scene, materials);

@@ -227,3 +227,37 @@ test("releases partial initialization when an awaited operation rejects", async 
   await page.waitForTimeout(2000);
   expect(errors).toEqual([]);
 });
+
+test("disposes furniture that arrives after initialization fails", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseRequest;
+  let signalRequest;
+  const requestStarted = new Promise((resolve) => { signalRequest = resolve; });
+  const release = new Promise((resolve) => { releaseRequest = resolve; });
+  await page.route("**/kitchen/models/dining-table-v2.glb", async (route) => {
+    signalRequest();
+    await release;
+    await route.continue();
+  });
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    let source = await response.text();
+    const failureAnchor = 'resizeObserver.observe(stage);';
+    const disposeAnchor = 'disposeSceneObject(model);';
+    const addAnchor = 'scene.add(model);';
+    expect(source).toContain(failureAnchor);
+    expect(source).toContain(disposeAnchor);
+    expect(source).toContain(addAnchor);
+    source = source.replace(failureAnchor, failureAnchor + ' throw new Error("partial initialization failure");');
+    source = source.replace(disposeAnchor, disposeAnchor + ' window.__lateFurnitureDisposed = true;');
+    source = source.replace(addAnchor, 'window.__lateFurnitureAdded = true; ' + addAnchor);
+    await route.fulfill({ response, body: source });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/", { waitUntil: "domcontentloaded" });
+  await requestStarted;
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  releaseRequest();
+  await expect.poll(() => page.evaluate(() => window.__lateFurnitureDisposed), { timeout: 30000 }).toBe(true);
+  expect(await page.evaluate(() => window.__lateFurnitureAdded)).not.toBe(true);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+});
