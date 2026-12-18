@@ -4,7 +4,7 @@ import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=2
 import { copy, icon } from './copy.js'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=5'
-import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=2'
+import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=3'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

@@ -33,12 +33,13 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
 export const tierClass = k => ({A:'high',B:'mid',C:'low','?':'na'})[k]
 export { tier }
 
-// Opens once per browser session on a first visit. ?guide=0 skips it, for links and tests.
+// Opens once per browser session on a first visit. ?guide=0 skips it for the rest of the session,
+// since the page rewrites its own address and a reload would otherwise lose the flag.
 export function autoOpen(dialog, params) {
-  if (params.get('guide')==='0') return
   try {
-    if (sessionStorage.getItem(seenKey)) return
+    const seen = sessionStorage.getItem(seenKey)
     sessionStorage.setItem(seenKey,'1')
+    if (seen || params.get('guide')==='0') return
   } catch { return }
   dialog.showModal()
 }
