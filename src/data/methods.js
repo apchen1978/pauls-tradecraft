@@ -117,14 +117,14 @@ export const methods = [
     body: {
       zh: [
         "業務常說：「這單資訊很多，但就是無法決定。」資訊多不等於能決定。真正卡住的原因，通常是沒有結構——不知道這筆商機現在走到哪一步、缺什麼、誰負責補。",
-        "五步結構：1. 發現候選客戶（誰值得投入時間，含來源與未知）；2. 確認可用證據（哪些訊號能進入評估，其餘未知）；3. 評估目前位置（交易結構、控制因素、目前建議）；4. 檢視付款與淨貢獻（承諾暴露、收入成本拆開）；5. 留下決策資產（建議、人的決定、重跑條件分開保存）。",
+        "五步結構：1. 發現候選客戶（誰值得投入時間，含來源與未知）；2. 確認可用證據（哪些訊號能進入評估，其餘未知）；3. 評估目前位置（交易結構、控制因素、目前建議）；4. 檢視付款與實際能賺多少（承諾暴露、收入成本拆開）；5. 留下決策資產（建議、人的決定、重跑條件分開保存）。",
         "結構讓證據缺口現形：沒有結構時，「無法決定」是一團模糊。有結構時，它變成精確的缺口清單——而每一項缺口都是下一步行動：要文件、要條件、要報價明細。",
         "為什麼決定要留下：三個月後回頭，「當初為什麼決定接這單」往往說不清楚。留下決策資產不是文書工作，是下一次決定的輸入：市場變了、條件變了，你知道該重跑哪一步。",
         "一句話：資訊不缺，結構缺。把商機放進五步結構，卡住的地方會自己浮出來。",
       ],
       en: [
         "Salespeople often say: \"There's a lot of information, we just can't decide.\" More information doesn't equal decidability. What usually blocks is a lack of structure — not knowing which step the deal is at, what's missing, and who fills it.",
-        "The five-step structure: 1. Discover candidate buyers (who deserves time, with sources and unknowns); 2. Confirm usable evidence (which signals may enter evaluation; the rest stay UNKNOWN); 3. Assess the current position (deal structure, control items, current recommendation); 4. Review payment and net contribution (commitment exposure, revenue and cost separated); 5. Leave a decision asset (recommendation, human decision, and rerun conditions kept distinct).",
+        "The five-step structure: 1. Discover candidate buyers (who deserves time, with sources and unknowns); 2. Confirm usable evidence (which signals may enter evaluation; the rest stay UNKNOWN); 3. Assess the current position (deal structure, control items, current recommendation); 4. Review payment and what the deal really earns (commitment exposure, revenue and cost separated); 5. Leave a decision asset (recommendation, human decision, and rerun conditions kept distinct).",
         "Structure makes evidence gaps visible: without it, \"can't decide\" is a blur. With it, the blur becomes a precise gap list — and each gap is a next action: ask for the document, the terms, the quote detail.",
         "Why record the decision: three months later, \"why did we take this deal\" is often unanswerable. Leaving a decision asset is not paperwork — it's the input for the next decision: when the market or terms change, you know which step to rerun.",
         "In one line: information isn't missing; structure is. Put the deal into five steps and the stuck point reveals itself.",
