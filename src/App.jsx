@@ -9,6 +9,7 @@ import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
 import Footer from "./components/Footer.jsx";
 import BelowFold from "./BelowFold.jsx";
+import MgEgg from "./components/MgEgg.jsx";
 
 // The sections below the hero used to load as a second, lazy chunk. That meant a
 // visitor first waited for the main script, then for a second request, and saw an
@@ -117,6 +118,7 @@ export default function App() {
           </main>
           <Footer />
         </div>
+        <MgEgg />
       </MotionConfig>
     </LangProvider>
   );
