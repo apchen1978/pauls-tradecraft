@@ -7574,7 +7574,22 @@ function finishDiningOak(ctx, width, height) {
   ctx.putImageData(image, 0, 0);
 }
 
-function loadFurniture(scene, materials) {
+function disposeSceneObject(root) {
+  const geometries = new Set(), materials = new Set(), textures = new Set();
+  root.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+    }
+  });
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+  textures.forEach((texture) => texture.dispose());
+}
+
+function loadFurniture(scene, materials, isDisposed) {
   const loader = new GLTFLoader();
   const urls = {
     table: new URL("./models/dining-table-v2.glb", import.meta.url).href,
@@ -7593,6 +7608,10 @@ function loadFurniture(scene, materials) {
     try {
       const gltf = await loader.loadAsync(urls[kind]);
       const model = gltf.scene;
+      if (isDisposed()) {
+        disposeSceneObject(model);
+        return;
+      }
       model.traverse((object) => {
         if (!object.isMesh) return;
         object.castShadow = true;
@@ -8647,10 +8666,27 @@ function buildRoom03EntryWallDetails(scene) {
   };
 }
 
-export async function start({ stage, arrivalMood = "daylight", onReady = () => {} }) {
+export async function start(options) {
+  const cleanup = [];
+  try {
+    return await startScene(options, cleanup);
+  } catch (error) {
+    for (const release of cleanup.reverse()) {
+      try { release(); } catch (cleanupError) { console.error(cleanupError); }
+    }
+    throw error;
+  }
+}
+
+async function startScene({ stage, arrivalMood = "daylight", onReady = () => {} }, cleanup) {
   let disposed = false;
   const scene = new THREE.Scene();
   const skyMaterials = { golden: makeSkyTexture(false), night: makeSkyTexture(true), day: makeSkyTexture(false, true) };
+  cleanup.push(() => {
+    disposed = true;
+    disposeSceneObject(scene);
+    Object.values(skyMaterials).forEach((texture) => texture.dispose());
+  });
   scene.background = skyMaterials.day;
   const DESKTOP_CAMERA = { position: [0.242141, 1.658234, 1.711458], target: [0.05, arrivalMood === "thanksgiving" ? 1.23 : 1.50, 0.05], fov: 62, maxDistance: 1.92 };
   const PORTRAIT_CAMERA = { position: [0.459544, 1.605912, 1.715041], target: [0, 1.48, 0], fov: 84, maxDistance: 1.92 };
@@ -8659,6 +8695,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   const initialCamera = compact ? PORTRAIT_CAMERA : DESKTOP_CAMERA;
   camera.position.set(...initialCamera.position);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  cleanup.push(() => { renderer.dispose(); renderer.domElement.remove(); });
   renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -8667,14 +8704,9 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   // PCF instead of VSM: a 512 px VSM shadow map over an 8 x 8 m room blurred every edge into mush, so cabinets and
   // chairs had no readable shadow. PCF with a larger map keeps a soft edge without washing the contact area away.
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  try {
-    stage.replaceChildren(renderer.domElement);
-  } catch (error) {
-    renderer.dispose();
-    Object.values(skyMaterials).forEach((texture) => texture.dispose());
-    throw error;
-  }
+  stage.replaceChildren(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
+  cleanup.push(() => controls.dispose());
   // Damping + one render per animation frame, like Room 01 (Paul 2026-11-05: finger drag felt choppy next to Room 01). Without damping the
   // camera followed the raw touch samples and every pointermove rendered synchronously, so a 120 Hz touch screen could draw twice per frame.
   controls.enableDamping = true; controls.enablePan = false;
@@ -8881,6 +8913,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     font: "500 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif", textAlign: "center",
     pointerEvents: "none", opacity: "0", transition: "opacity 240ms ease", zIndex: "5",
   });
+  cleanup.push(() => { clearTimeout(nookCaptionTimer); nookCaption.remove(); });
   (canvas.parentElement || document.body).appendChild(nookCaption);
   const nookCaptionText = (key) => { const spot = NOOK_HOTSPOTS.find((s) => s.key === key); return spot ? spot[nookLang] : ""; };
   function showNookCaption(text, key = null, hold = 4600) {
@@ -8936,11 +8969,13 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
 
   const onRecordHidden = () => { if (document.hidden && recordSide !== -1) stopRecords(); }; // a phone that leaves the page stops the record
   document.addEventListener("visibilitychange", onRecordHidden);
+  cleanup.push(() => document.removeEventListener("visibilitychange", onRecordHidden));
   // A discoverable record-player cue (a glowing ring until it is found) and the tap that plays the record.
   let vinylFound = false, vinylTap = null;
   const vinylReadyAt = performance.now(), vinylRing = document.createElement("div"), vinylStyle = document.createElement("style");
   vinylRing.id = "vinylRing"; vinylRing.setAttribute("aria-hidden", "true"); vinylRing.hidden = true;
   vinylStyle.textContent = "#vinylRing{position:absolute;z-index:4;width:62px;height:62px;margin:-31px 0 0 -31px;border:3px solid #ffe2a8;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.3),transparent 70%);box-shadow:0 0 18px 5px rgba(255,190,90,.8);pointer-events:none;animation:vinylPulse 1.9s ease-out infinite}#vinylRing[hidden]{display:none}@keyframes vinylPulse{0%{transform:scale(.72);opacity:1}80%,100%{transform:scale(1.35);opacity:0}}@media(prefers-reduced-motion:reduce){#vinylRing{animation:none}}";
+  cleanup.push(() => { vinylStyle.remove(); vinylRing.remove(); });
   document.head.append(vinylStyle); (canvas.parentElement || stage).append(vinylRing);
   const vinylPoint = () => {
     scene.updateMatrixWorld(true); camera.updateMatrixWorld();
@@ -8954,6 +8989,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     if (p) { const rect = vinylRing.parentElement.getBoundingClientRect(); vinylRing.style.left = `${p.x - rect.left}px`; vinylRing.style.top = `${p.y - rect.top}px`; }
   };
   const vinylTimer = setInterval(positionVinylRing, 1000);
+  cleanup.push(() => clearInterval(vinylTimer));
   // A tap is decided where the finger went down. The record-view walk, and the damped orbit
   // update a press starts, can move the camera before the finger comes up; testing only on
   // the way up then misses the record the visitor actually touched.
@@ -9315,7 +9351,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   pendantLight.shadow.bias = -0.004;
   pendantLight.shadow.camera.near = 0.1;
   pendantLight.shadow.camera.far = 6;
-  const furniture = loadFurniture(scene, materials);
+  const furniture = loadFurniture(scene, materials, () => disposed);
   const underLight = new THREE.SpotLight(0xffca91, 0, 2.8, Math.PI / 3.5, 0.65, 2); underLight.position.set(0, 1.42, -1.82); underLight.target.position.set(0, 0.96, -1.45); scene.add(underLight, underLight.target);
   const sideLight = [...scene.children].find((o) => o.name === "side-kitchen-warm-source");
   buildRedPot(scene, materials);
@@ -10159,7 +10195,9 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   controls.addEventListener("start", () => { orbitHeld = true; if (!orbitLooping) { orbitLooping = true; requestAnimationFrame(orbitLoop); } });
   controls.addEventListener("end", () => { orbitHeld = false; });
   controls.addEventListener("change", () => { if (!orbitLooping) render(); });
-  const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(stage);
+  const resizeObserver = new ResizeObserver(resize);
+  cleanup.push(() => resizeObserver.disconnect());
+  resizeObserver.observe(stage);
   resize(); controls.update(); setMood("daylight");
   await furniture.ready;
   if (furniture.status.table === "glb") {
@@ -10236,12 +10274,14 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     }
     let onscreen = true;
     const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; });
+    cleanup.push(() => observer.disconnect());
     observer.observe(stage);
     // Reuse existing room renders where possible; a stopped room idles at no more than 12 frames per second.
     const pulse = setInterval(() => {
       if (onscreen && !document.hidden && !motion.matches && performance.now() - bayNightLastFrame >= 82 &&
         (visible(leafCentre) || (shown && visible(blueSteam.position)) || visible(seatSteam.position))) render();
     }, 84);
+    cleanup.push(() => clearInterval(pulse));
     const resetMotion = () => {
       if (motion.matches) {
         if (leafHome) leaf.position.copy(leafHome);
@@ -10250,6 +10290,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       render();
     };
     motion.addEventListener("change", resetMotion);
+    cleanup.push(() => motion.removeEventListener("change", resetMotion));
     return {
       update,
       setDiningVisible(on) { shown = on; cup.visible = blueSteam.visible = on; },
@@ -10988,6 +11029,9 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       nightYardTexture?.dispose();
     },
   };
+  cleanup.length = 0;
+  cleanup.push(() => instance.dispose());
   onReady(instance);
+  cleanup.length = 0;
   return instance;
 }
