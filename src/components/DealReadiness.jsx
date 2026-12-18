@@ -5,8 +5,8 @@ import { withDemoLang } from "../demoLinks.js";
 import CoverImage from "./CoverImage.jsx";
 
 const snapshotByLang = {
-  zh: "/images/cdd-executive-snapshot-zh-v02.png",
-  en: "/images/cdd-executive-snapshot-en-v02.png",
+  zh: "/images/cdd-executive-snapshot-zh-v03.png",
+  en: "/images/cdd-executive-snapshot-en-v03.png",
 };
 
 const icons = [MagnifyingGlass, ShieldCheck, FileText];
@@ -86,7 +86,7 @@ export default function DealReadiness() {
               <CoverImage
                 src={snapshotByLang[lang]}
                 alt={service.snapshotAlt}
-                className="aspect-[4/3] w-full object-contain object-top"
+                className="h-auto w-full"
               />
               <figcaption className="border-t border-line px-3 py-2.5 text-xs leading-relaxed text-ink">
                 {service.snapshotCaption}

@@ -219,8 +219,8 @@ const dict = {
       packLabel: "你會留下的交付包",
       packTitle: "一份能帶進下一次會議的 Deal Readiness Pack",
       packIntro: "不是一份漂亮的摘要，而是讓下一輪商業行動、證據與承諾界線都能被討論的工作底稿。",
-      snapshotAlt: "Commercial Decision Desk 的交易決策摘要畫面",
-      snapshotCaption: "現有商務決策工作台 Executive Snapshot 範例。缺少的資料會維持未知，不會被補成事實。",
+      snapshotAlt: "商務決策工作台的 30 秒執行摘要：目前建議「先別承諾 · 交負責人判斷」",
+      snapshotCaption: "商務決策工作台的 30 秒執行摘要範例。缺少的資料會維持未知，不會被補成事實。",
       outputs: [
         { title: "目前交易位置", body: "把目前建議、控制因素與尚未能承諾的事項放在同一個決策畫面。" },
         { title: "需要確認的交易結構", body: "釐清付款、交付責任、淨貢獻、決策權與其他會影響承諾的證據缺口。" },
@@ -1394,8 +1394,8 @@ const dict = {
       packLabel: "The delivery",
       packTitle: "A Deal Readiness Pack for the next commercial meeting",
       packIntro: "Not a polished summary. A working decision brief that makes the next action, evidence, and commitment boundary discussable.",
-      snapshotAlt: "Commercial Decision Desk executive deal snapshot",
-      snapshotCaption: "Existing Commercial Decision Desk Executive Snapshot example. Missing information remains UNKNOWN. It is never filled in as fact.",
+      snapshotAlt: "Commercial Decision Desk 30-second executive reading: Not yet · decision-maker decides",
+      snapshotCaption: "Commercial Decision Desk 30-second executive reading example. Missing information stays unknown. It is never filled in as fact.",
       outputs: [
         { title: "Current deal position", body: "Put the current recommendation, controlling factors, and items that cannot yet be committed on one decision surface." },
         { title: "Deal structure to verify", body: "Clarify payment, delivery responsibility, net contribution, decision authority, and evidence gaps that affect commitment." },
