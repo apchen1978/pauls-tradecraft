@@ -3,7 +3,8 @@ import { types, sizes, markets, hasCompany } from './providers.js?v=2'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=2'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=4'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=5'
+import { renderGuide, autoOpen, tier, tierClass } from './guide.js'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,6 +22,11 @@ const values = (items,selected)=>items.map(([value,title])=>
 const options = (keys,current)=>values(keys.map(k=>[k,tr(k)]),current)
 const preset = i => ({product:markets[i].product[0],country:markets[i].country[0],type:'distributor',
   strict:false,size:'',limit:10,extra:'',exclude:''})
+// Sample searches store the English term. Show it in the page language, and store a typed
+// translation of a sample term as that same English term so the walkthrough still recognises it.
+const pairs = markets.flatMap(m=>[m.product,m.country])
+const shown = value => { const pair=pairs.find(p=>p.includes(value)); return pair ? label(pair) : value }
+const canon = value => { const v=String(value??'').trim(); return pairs.find(p=>p.includes(v))?.[0] ?? value }
 let persisted = true
 let pool = {}, query = preset(0), draft = query
 try {
@@ -55,6 +61,8 @@ function notify(text) {
 
 const backpack = markets.findIndex(m=>m.id==='sg')
 let supplyRows=null, refreshVersion=0
+// In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
+let listOpen=false
 const linksSupply = () => {
   const base=preset(backpack)
   return Object.keys(base).every(k=>k==='limit'||base[k]===query[k])
@@ -72,13 +80,16 @@ function shell() {
     mounting=false
   }
   document.documentElement.lang=zh?'zh-Hant':'en'
-  $('home').href='/?lang='+lang()
+  $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('language').textContent=t('中文','English')
   $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
     <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
-    <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>`
+    <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>
+    <button id="guideOpen" class="guide-open" aria-haspopup="dialog" aria-controls="guide">${t('New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁')}</button>`
+  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack)))
+  gate()
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span>${label(m.product)}<small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
@@ -88,9 +99,9 @@ function shell() {
     tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
   }
   showMethod($('method'), markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country)), zh)
-  $('heading').innerHTML=icon('filter')+t('Search filters','搜尋條件')
+  $('heading').innerHTML=icon('filter')+t('Filter the sample list','篩選條件')
   const any=t('Any','不限')
-  const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(draft[name])}" maxlength="100" placeholder="${hint}"
+  const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(shown(draft[name]))}" maxlength="100" placeholder="${hint}"
     ${name==='product'?'required pattern=".*\\S.*"':''} ${name==='country'?'list="places"':''}></label>`
   $('search').innerHTML=`${input('product',t('Product keywords','產品關鍵字'))}
     ${input('country',t('Country or region','國家或地區'),any)}
@@ -103,10 +114,19 @@ function shell() {
     ${input('exclude',t('Exclude any','排除任一詞'),t('e.g. studio, shop','例如 工作室、網路商店'))}
     ${input('extra',t('Must include all','進階 · 必須包含全部'),t('e.g. hotel','例如 飯店'))}
     <small>${t('Comma-separated. Product terms match any.','用逗號分隔，產品關鍵字符合任一即可。')}</small></details>
-    <button class="primary">${icon('search')}${t('Search companies','搜尋企業')}</button>`
+    <button class="primary">${icon('search')}${t('Filter sample list','篩選示範名單')}</button>`
   $('reset').textContent=t('Clear demo data','清除示範紀錄')
   storage()
 }
+
+function gate() {
+  const hide=!$('supplyDesk').hidden && !listOpen
+  $('listGate').hidden=!hide
+  document.querySelector('.grid').hidden=hide
+  if(hide) $('listGate').innerHTML=`<p>${t('The sample buyer list opens at step 4, Buyer.','示範名單會在推演第 4 步「買家」打開。')}</p>
+    <button id="showList">${t('Show the list now','現在就看名單')}</button>`
+}
+document.addEventListener('journey-step',e=>{ if(e.detail>=3 && !listOpen) { listOpen=true; gate() } })
 
 function tools() {
   const count = k=>k==='all'?report.rows.length:ids(k).length
@@ -119,12 +139,13 @@ function tools() {
   if(notice.textContent!==scope) notice.textContent=scope
   $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
-    <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Fit ≥ 80','匹配 ≥ 80')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
+    <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Tier A only','只看 A 級')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
-    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} CSV</button></div>
+    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
     <div class="meta" aria-live="polite">${view==='all'?
       t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
-      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}</div>`
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}</div>
+    <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
 
 const initials = r=>r.name.split(' ').filter(w=>w!=='&').map(w=>w[0]).join('').slice(0,2)
@@ -132,7 +153,10 @@ const mark = r=>`<span class="mark m${r.id.at(-1)}">${esc(initials(r))}</span>`
 const pressed = (r,k)=>!!state(r.id)[k]
 const action = (r,k,title,content)=>`<button data-id="${r.id}" data-action="${k}" title="${title}" aria-label="${title} · ${esc(r.name)}" aria-pressed="${pressed(r,k)}">${content}</button>`
 const bookmark = (r,k)=>action(r,k,tr(k),icon(k))
-const badge = r=>`<span title="${tr('fit')}" class="score ${r.score===null?'na':r.score>=80?'high':r.score>=50?'mid':'low'}"><span class="sr">${tr('fit')}</span>${r.score??tr('unknown')}</span>`
+const badge = r=>{
+  const k=tier(r.score), n=r.score??tr('unknown')
+  return `<span title="${tr('fit')} ${n}" class="score ${tierClass(k)}"><span class="sr">${tr('fit')} ${n} · </span>${k==='?'?tr('unknown'):k}</span>`
+}
 const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
   r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
@@ -183,8 +207,8 @@ function detail() {
     <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
       t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
       approach(r):tr(r.next)}</div>
-    <div class="fit">${tr('fit')} ${badge(r)}</div>
-    <small>${esc([brief.category,r.query.country,r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
+    <div class="fit">${tr('fit')} <span class="points">${r.score===null?'':r.score+' / 100'}</span>${badge(r)}</div>
+    <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
     <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
     <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}${r.supplyGaps?.length?t(' A supply conflict caps fit at 49.',' 供貨有衝突時，匹配度最高 49。'):''}</small>
     <dl>${field('reason',[reason(r),...supplyLabels(r)].join(' · '))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
@@ -238,7 +262,7 @@ function download() {
   const data=visible.map(r=>[tr('demo'),r.name,label(r.country),r.domain??tr('unknown'),label(types[r.type]),
     r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),[reason(r),...supplyLabels(r)].join(' · '),r.contact??tr('unknown'),
     label(r.observation)+' · '+refs(r),tr(r.confidence),tr('pending'),tr(r.next),tr(state(r.id).status),
-    ...['star','short','out'].map(k=>yn(pressed(r,k))),r.query.product,risk(r),approach(r)])
+    ...['star','short','out'].map(k=>yn(pressed(r,k))),shown(r.query.product),risk(r),approach(r)])
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([csv([columns.map(tr),...data])],{type:'text/csv;charset=utf-8'}))
   a.download=`TradeRadar-demo-${view}-${lang()}.csv`
@@ -262,7 +286,7 @@ function changeLead(id,action,status) {
 
 $('search').oninput=()=>{
   const f=new FormData($('search'))
-  draft={product:f.get('product'),country:f.get('country'),type:f.get('type'),strict:f.has('strict'),
+  draft={product:canon(f.get('product')),country:canon(f.get('country')),type:f.get('type'),strict:f.has('strict'),
     size:f.get('size'),limit:Number(f.get('limit')),extra:f.get('extra'),exclude:f.get('exclude')}
 }
 $('search').onsubmit=e=>{ e.preventDefault(); run(draft) }
@@ -294,6 +318,8 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
+  if(b.id==='guideOpen') $('guide').showModal()
+  if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
   if(b.id==='close') $('drawer').close()
   if(b.id==='language') {
@@ -331,3 +357,4 @@ if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) que
 shell()
 if(location.hash==='#method' && !$('method').hidden) $('method').open=true
 await refresh()
+autoOpen($('guide'),params)

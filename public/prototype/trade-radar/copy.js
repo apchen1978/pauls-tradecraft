@@ -10,7 +10,7 @@ export const copy = {
   pending:['Needs verification','待查證'],
   new:['New','未處理'], reviewing:['Researching','研究中'], hold:['On hold','暫緩'],
   direct:['Product match','產品相符'],related:['Adjacent category','相鄰品類'],
-  all:['Results','搜尋結果'],star:['Favorites','收藏'],short:['Shortlist','候選名單'],out:['Excluded','已排除'],
+  all:['Sample list','示範名單'],star:['Favorites','收藏'],short:['Shortlist','候選名單'],out:['Excluded','已排除'],
   fit:['Commercial fit','商業匹配度'], confidence:['Evidence confidence','證據可信度'],
   next:['Next step','下一步'], status:['Lead status','跟進狀態'], category:['Categories','產品類別'],
   name:['Company','企業'],site:['Website','網站'],reason:['Match reasons','匹配原因'],

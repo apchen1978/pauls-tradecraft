@@ -90,6 +90,8 @@ export function journey(el,zh,offer,rows,apply,notify){
     <div class="advance">${step?button('back','← '+t('上一步','Back')):''}
     ${route?button('next',step===5?t('換條件再試 ↻','Start over ↻'):t('下一步 · ','Next · ')+labels[step+1]+' →'):''}
     ${step===0?button('edit',t('自訂條件','Edit terms')):''}</div></div></div>`
+  // Lets the page open the buyer list once the walkthrough reaches step 4 (Buyer).
+  el.dispatchEvent(new CustomEvent('journey-step',{bubbles:true,detail:step}))
   el.onclick=async e=>{
     const key=e.target.closest('button')?.dataset.move
     if(!key)return
