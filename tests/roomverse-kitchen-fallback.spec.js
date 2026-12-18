@@ -203,3 +203,27 @@ test("disconnects scene observers when initialization fails after scene setup", 
   await expect(page.locator("#scenePreview")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("releases partial initialization when an awaited operation rejects", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    let source = await response.text();
+    const rendererAnchor = 'const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });';
+    const awaitAnchor = 'await furniture.ready;';
+    expect(source).toContain(rendererAnchor);
+    expect(source).toContain(awaitAnchor);
+    source = source.replace(rendererAnchor, rendererAnchor + ' const originalDispose = renderer.dispose.bind(renderer); renderer.dispose = () => { window.__rendererDisposed = true; originalDispose(); };');
+    source = source.replace(awaitAnchor, 'await Promise.reject(new Error("asynchronous initialization failure"));');
+    await route.fulfill({ response, body: source });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  expect(await page.evaluate(() => window.__rendererDisposed)).toBe(true);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+  await page.waitForTimeout(2000);
+  expect(errors).toEqual([]);
+});
