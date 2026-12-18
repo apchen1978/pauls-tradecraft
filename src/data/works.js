@@ -1311,7 +1311,7 @@ export const works = [
     section: "commercial",
     cover: { zh: "/images/cover-commercial-decision-desk.webp", en: "/images/cover-commercial-decision-desk-en.webp" },
     imageFit: "contain",
-    imageAlt: { zh: "商務決策工作台的示範高階摘要：14.4 萬美元商機、3.6 萬美元資金成本前預期淨貢獻與付款條件缺口", en: "Commercial Decision Desk demo executive reading: a USD 144k opportunity, USD 36k expected contribution before funding, and unresolved payment terms" },
+    imageAlt: { zh: "商務決策工作台的示範高階摘要：14.4 萬美元商機、紙上毛利 3.6 萬美元與付款條件缺口", en: "Commercial Decision Desk demo executive reading: a USD 144k opportunity, USD 36k on paper before funding cost, and unresolved payment terms" },
     span: "md:col-span-2",
     icon: "briefcase",
     verified: true,

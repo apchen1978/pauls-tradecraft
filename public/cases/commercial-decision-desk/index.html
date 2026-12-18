@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>商務決策工作台｜承諾前的交易判斷案例 · Paul's Tradecraft</title>
-  <meta name="description" content="在承諾報價或接單前，把交易條件、UNKNOWN 與決策路徑整理成可交接的 Deal Brief。示範案例 · 規則可重跑檢查。不宣稱營收或 ROI。" />
+  <meta name="description" content="在承諾報價或接單前，把交易條件、未知項目與決策路徑整理成可交接的 Deal Brief。示範案例 · 規則可重跑檢查。不宣稱營收或 ROI。" />
   <link rel="canonical" href="https://paulstradecraft.com/cases/commercial-decision-desk/" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="商務決策工作台｜承諾前的交易判斷案例" />
-  <meta property="og:description" content="承諾前把條件、UNKNOWN 與下一步整理成可交接產物。示範案例 · 規則可重跑檢查。人負責授權與最終承諾。" />
+  <meta property="og:description" content="承諾前把條件、未知項目與下一步整理成可交接產物。示範案例 · 規則可重跑檢查。人負責授權與最終承諾。" />
   <meta property="og:url" content="https://paulstradecraft.com/cases/commercial-decision-desk/" />
   <meta property="og:image" content="https://paulstradecraft.com/og-image.png" />
   <meta property="og:locale" content="zh_TW" />
@@ -25,7 +25,7 @@
     "author": { "@type": "Person", "name": "Paul Chen", "url": "https://paulstradecraft.com/" },
     "about": ["Commercial decision support", "Export trade", "Commitment gate", "Evidence discipline"],
     "creativeWorkStatus": "demo case; rules can be rerun and checked",
-    "description": "A pre-commitment decision desk, shown with a demo case. It structures terms, UNKNOWNs, and a Deal Brief for human authorization. It does not claim revenue, ROI, or field validation of the case."
+    "description": "A pre-commitment decision desk, shown with a demo case. It structures terms, unknowns, and a Deal Brief for human authorization. It does not claim revenue, ROI, or field validation of the case."
   }
   </script>
   <style>
@@ -90,7 +90,7 @@
     <p class="eyebrow">CASE · COMMERCIAL DECISION</p>
     <h1>訂單看起來不錯——現在能不能承諾？</h1>
     <p class="theme-line">承諾不是憑感覺：先找出這筆交易還缺哪個答案。</p>
-    <p class="lede">商務決策工作台把報價、付款、交付與責任條件，連同 UNKNOWN，整理成可帶進會議的 Deal Brief。系統用規則整理比較；人負責授權與最終承諾。</p>
+    <p class="lede">商務決策工作台把報價、付款、交付與責任條件，連同還不知道的事，整理成可帶進會議的 Deal Brief。系統用規則整理比較；人負責授權與最終承諾。</p>
     <span class="badge">示範／成效未驗證</span>
     <section class="decision-readout" aria-labelledby="decision-readout-title-zh">
       <h2 id="decision-readout-title-zh">示範判斷輸出</h2>
@@ -107,13 +107,13 @@
     </div>
 
     <h2>情境</h2>
-    <p>出口與 B2B 場景裡，單看似「毛利不錯」常被直接推進。真正卡住的是：付款何時進來、工廠何時要錢、交付與違約責任誰控、哪些事實仍是 UNKNOWN。工作台把這些攤開，而不是用摘要掩蓋。</p>
+    <p>出口與 B2B 場景裡，單看似「毛利不錯」常被直接推進。真正卡住的是：付款何時進來、工廠何時要錢、交付與違約責任誰控、哪些事實還不知道。工作台把這些攤開，而不是用摘要掩蓋。</p>
 
     <h2>方法</h2>
     <ol class="method">
       <li><strong>收斂問題</strong> — 收斂交易問題與可用輸入</li>
       <li><strong>整理條件</strong> — 付款、交付、責任、數量／價格結構</li>
-      <li><strong>攤開 UNKNOWN</strong> — 缺資料不補成事實</li>
+      <li><strong>攤開未知</strong> — 缺資料不補成事實</li>
       <li><strong>決策狀態</strong> — 可推進／有條件／暫緩／拒絕（依系統定義）</li>
       <li><strong>人做承諾</strong> — 人做最終承諾；留下可交接產物</li>
     </ol>
@@ -122,7 +122,7 @@
     <div class="grid" aria-label="Snapshot">
       <div class="card"><h3>決策問題</h3><p>這筆單，現在能不能承諾？</p></div>
       <div class="card"><h3>輸入</h3><p>RFQ／報價條件／付款與交期（可匿名或示意）</p></div>
-      <div class="card"><h3>產出</h3><p>Decision Path + Deal Brief（已知／UNKNOWN／下一步）</p></div>
+      <div class="card"><h3>產出</h3><p>Decision Path + Deal Brief（已知／未知／下一步）</p></div>
       <div class="card"><h3>人的關卡</h3><p>負責人／業務主管授權；系統不自動對外承諾</p></div>
     </div>
     <figure class="shot shot-zh">
@@ -137,7 +137,7 @@
 
     <h2>證據階梯</h2>
     <table>
-      <thead><tr><th>可複核事實（FACT）</th><th>來源</th><th>未驗證／UNKNOWN</th></tr></thead>
+      <thead><tr><th>可複核事實（FACT）</th><th>來源</th><th>未驗證／未知</th></tr></thead>
       <tbody>
         <tr><td>公開 sample／demo 可互動檢視</td><td>commercial-decision-desk demo</td><td>真實客戶成交率、營收、ROI</td></tr>
       </tbody>
@@ -146,7 +146,7 @@
     <table>
       <thead><tr><th>主張</th><th>來源</th><th>這欄不證明</th></tr></thead>
       <tbody>
-        <tr><td>UNKNOWN 不被自動填成事實（設計主張）</td><td>產品行為／案例說明</td><td>跨產業通用有效性</td></tr>
+        <tr><td>未知不會被自動填成事實（設計主張）</td><td>產品行為／案例說明</td><td>跨產業通用有效性</td></tr>
         <tr><td>輸出可作為會議交接底稿（用途主張）</td><td>Deal Brief 結構</td><td>替代完整法務或信用調查</td></tr>
       </tbody>
     </table>
@@ -174,7 +174,7 @@
           <div class="decision-item"><strong>Next step</strong><p>Written confirmation of binding payment terms</p></div>
         </div>
       </section>
-      <p>The desk uses rules to structure payment, delivery, liability, and UNKNOWNs into a Deal Brief a team can take into a meeting. Humans keep authorization and the final commitment.</p>
+      <p>The desk uses rules to structure payment, delivery, liability, and what is still unknown into a Deal Brief a team can take into a meeting. Humans keep authorization and the final commitment.</p>
       <div class="ctas">
         <a class="btn btn-primary" href="https://apchen1978.github.io/commercial-decision-desk/?lang=en#mode-sample" target="_blank" rel="noopener noreferrer">Open demo case</a>
         <a class="btn btn-secondary" href="https://apchen1978.github.io/commercial-decision-desk/?lang=en#mode-blank" target="_blank" rel="noopener noreferrer">Open blank desk for my deal</a>
@@ -184,7 +184,7 @@
       <div class="grid" aria-label="Snapshot">
         <div class="card"><h3>Decision question</h3><p>Can this order be committed to now?</p></div>
         <div class="card"><h3>Inputs</h3><p>RFQ, quote terms, payment and delivery terms (anonymized or illustrative)</p></div>
-        <div class="card"><h3>Output</h3><p>Decision Path + Deal Brief (known facts, UNKNOWNs, next steps)</p></div>
+        <div class="card"><h3>Output</h3><p>Decision Path + Deal Brief (known facts, unknowns, next steps)</p></div>
         <div class="card"><h3>Human gate</h3><p>A decision-maker or sales lead authorizes; the system does not commit externally</p></div>
       </div>
       <figure class="shot shot-en">
@@ -197,7 +197,7 @@
         <figcaption>30-second executive reading of the demo case · illustrative data, not a real client</figcaption>
       </figure>
       <p><strong>Fact:</strong> the public sample can be inspected interactively.<br/>
-      <strong>Design or usefulness claim, not a fact:</strong> UNKNOWN is not auto-filled into fact; the output is intended as a meeting hand-over.<br/>
+      <strong>Design or usefulness claim, not a fact:</strong> missing information is never filled in as fact; the output is intended as a meeting hand-over.<br/>
       <strong>Not verified:</strong> win rate, revenue, ROI, cross-industry validity, or replacement of legal/credit diligence.</p>
     </div>
 
