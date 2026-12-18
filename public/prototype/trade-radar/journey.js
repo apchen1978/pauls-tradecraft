@@ -1,10 +1,11 @@
-import { markets } from './providers.js'
+import { markets, scenarioBuyers, mock } from './providers.js?v=2'
+
+const creek = await mock.enrichment.company(scenarioBuyers.ae)
 
 const sg=markets.find(m=>m.id==='sg')
 let step=0, lead=0, askBuyer=true
 export function restart(){step=0;lead=0;askBuyer=true}
 
-// The UAE sketches belong to this exercise only, not the Singapore search results.
 export function journey(el,zh,offer,rows,apply,notify){
   const t=(cn,en)=>zh?cn:en
   const tr=pair=>pair[zh?0:1]
@@ -18,8 +19,11 @@ export function journey(el,zh,offer,rows,apply,notify){
   const location=route?tr(route.market):''
   const audited=route?.id==='audit'
   const singapore=route?.id==='sg'
+  const use=singapore?t('企業新人禮','staff welcome kits'):
+    audited?t('須驗廠的企業背包採購','a corporate backpack order requiring a factory audit'):
+    t('目錄外客製背包採購','a custom backpack order outside the catalogue')
   const prospects=singapore?[0,1].map(i=>[sg.names[i],sg.notes[i][zh?1:0]]):[
-    ['Creek Parcel',audited?t('採購手冊列有背包和驗廠流程，未列接受的報告。','The buying guide lists backpacks and audits, but no accepted reports.'):t('企業禮品目錄接受目錄外背包詢價，未說明誰向工廠下單。','The catalogue invites custom backpack requests. It does not name the buyer.')],
+    [creek.name,audited?t('採購手冊列有背包和驗廠流程，未列接受的報告。','The buying guide lists backpacks and audits, but no accepted reports.'):t('企業禮品目錄接受目錄外背包詢價，未說明誰向工廠下單。','The catalogue invites custom backpack requests. It does not name the buyer.')],
     ['Palm Press',t('可在現貨背包上印製標誌，未列海外採購服務。','Offers logo printing on stock bags. Overseas sourcing is unlisted.')]
   ]
   const [name,proof]=prospects[lead]
@@ -45,18 +49,21 @@ export function journey(el,zh,offer,rows,apply,notify){
       break
     case 1:
       title=t(`先看${location}，為什麼？`,`Why start with ${location}?`)
-      body=t('以企業新人禮為例，先比訂量、單價、交期與驗廠。能做的訂單中，先試數量較少的，同量再選限制較少的。','For staff welcome kits, check quantity, price, lead time and audits. Prefer the smallest feasible trial, then fewer restrictions.')
+      body=t(`以${use}為例，先比訂量、單價、交期與驗廠。能做的訂單中，先試數量較少的，同量再選限制較少的。`,`For ${use}, check quantity, price, lead time and audits. Prefer the smallest feasible trial, then fewer restrictions.`)
       body+= ' '+t(`這次供貨：${costs}。以下是示範上限。`,`Your offer: ${costs}. Trial limits below.`)
       action=rows.map(b=>`<div class="line"><span>${tr(b.market)} · ${tr(b.name)}<small>${b.qty} ${t('件','units')} · US$${b.cap} · ${b.days} ${t('天','days')}</small></span><b>${b.gaps.map(k=>({moq:t('起訂量過高','MOQ too high'),price:t('超出預算','Over budget'),days:t('交期太長','Too slow'),audit:t('驗廠待核','Audit open')})[k]).join(' / ')||(b===route?t('優先查證','First check'):t('可備選','Alternative'))}</b></div>`).join('')
       break
     case 2:
       title=t('誰會採購整批背包？','Who orders the bags?')
-      body=t(`想像一家企業要準備 ${lot} 份新人禮。沿著這筆訂單往回找，先看${location}的「${tr(route.name)}」通路。`,`Imagine a company ordering ${lot} onboarding kits. Trace the order back through ${location} · ${tr(route.name)}.`)
+      body=singapore?t(`想像一家企業要準備 ${lot} 份新人禮。`,`Imagine a company ordering ${lot} onboarding kits.`):
+        audited?t(`想像買方要採購 ${lot} 件背包，但新供應商須先通過驗廠。`,`Imagine an order for ${lot} backpacks that requires a factory audit before a new supplier can qualify.`):
+        t(`想像買方要訂 ${lot} 件加印標誌的背包，但現有型錄沒有合適的款式。`,`Imagine an order for ${lot} branded backpacks when none of the catalogue designs fit.`)
+      body+=' '+t(`沿著這筆訂單往回找，先看${location}的「${tr(route.name)}」通路。`,`Trace the order back through ${location} · ${tr(route.name)}.`)
       action=`<div class="note">${tr(route.fact)}</div>`
       break
     case 3:
       title=t('兩條線索，你會先查哪家？','Which lead would you check first?')
-      body=t(`從「${location} × 企業禮贈品 × 筆電背包」找到兩張示範資料卡。選一家，看現有證據能支持什麼。`,`Two sample leads for ${location} × corporate gifts × laptop backpacks. Pick one to examine the evidence.`)
+      body=t(`從「${location} × ${tr(route.name)} × 筆電背包」找到兩張示範資料卡。選一家，看現有證據能支持什麼。`,`Two sample leads for ${location} × ${tr(route.name)} × laptop backpacks. Pick one to examine the evidence.`)
       action=prospects.map(([n,p],i)=>button('lead'+i,`<b>${n}</b>${p}`,i===lead)).join('')
       break
     case 4:

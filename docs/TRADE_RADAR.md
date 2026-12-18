@@ -66,3 +66,7 @@ Use a separate authenticated backend with server-held secrets, tenant isolation,
 - `node --test scripts/verify-trade-radar.mjs` exercises ranking, query semantics, deduplication, uncertainty, port substitution and CSV.
 - `npx playwright test tests/trade-radar.spec.js` exercises real browser flows at 390 and 1440 in both languages.
 - Run the normal site checks in [SITE_RULES.md](SITE_RULES.md) separately. No new package scripts.
+
+### Backpack scenario ranking
+
+The default backpack preset ranks from the same simulated route comparison as the walkthrough. The default 100-unit case preserves the Singapore search order and scores. If a different route is recommended, its sample buyer is included before the result limit and shown first when sorted by fit. Route conflicts remove channel points and cap fit at 49; tags explain the gap. This does not establish individual acceptance or buying intent. Custom search filters and saved lists keep their search-based ranking and show that distinction.

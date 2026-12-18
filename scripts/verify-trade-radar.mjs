@@ -58,3 +58,27 @@ test('replacement ports work with a new market and category',async()=>{
 test('Excel CSV escapes formulas, quotes, commas, line breaks and preserves CJK',()=>{
   assert.equal(csv([['中文','a,"b"',' =1','x\ny']]),'\uFEFF"中文","a,""b""","\' =1","x\ny"\r\n')
 })
+
+test('backpack ranking applies the same route without changing the default fit or bypassing exclusions',async()=>{
+  const {compare,defaults,routes}=await import('../public/prototype/trade-radar/supply.js')
+  const query={...q,product:'Travel backpacks',country:'Singapore',limit:10}
+  const rank=(offer,excluded=[],limit=10)=>discover({...query,limit},excluded,undefined,compare(offer,routes))
+  const base=await discover(query)
+  const trial=await rank(defaults)
+  assert.deepEqual(trial.rows.map(x=>[x.id,x.score]),base.rows.map(x=>[x.id,x.score]))
+  for (const change of [{moq:300},{price:7.01},{days:22}]){
+    const result=await rank({...defaults,...change})
+    assert.equal(result.rows[0].name,'Creek Parcel')
+    assert.equal(result.rows[0].scenarioPreferred,true)
+    assert.deepEqual(result.rows.find(x=>x.id==='sg0').supplyGaps,Object.keys(change))
+    assert.equal(result.rows.find(x=>x.id==='sg0').score,49)
+    assert.equal(result.rows[0].verification,'pending')
+    assert.equal(result.rows.find(x=>x.id==='sg2').score,75)
+    assert.equal(result.rows.find(x=>x.id==='sg2').supplyUnmodeled,true)
+    assert.equal((await rank({...defaults,...change},[],1)).rows[0].name,'Creek Parcel')
+  }
+  const audited={...defaults,price:8.5,audit:'BSCI'}
+  assert.deepEqual((await rank(audited)).rows[0].channel,['Audited supply','驗廠通路'])
+  assert.ok(!(await rank({...audited,audit:'none'})).rows.some(x=>x.scenarioPreferred))
+  assert.equal((await rank({...defaults,moq:300},['pack-ae0'])).rows.some(x=>x.id==='pack-ae0'),false)
+})
