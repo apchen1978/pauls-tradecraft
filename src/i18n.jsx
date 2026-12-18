@@ -80,7 +80,7 @@ const dict = {
       snapshotPreview: {
         label: "示範案例 · 成效未驗證",
         statusLabel: "目前建議",
-        status: "需要進一步判斷",
+        status: "先別承諾 · 交負責人判斷",
         humanDecision: "工作台只建議，人做最終決定。",
         blockerLabel: "關鍵卡點",
         blocker: "付款條件矛盾",
@@ -1255,7 +1255,7 @@ const dict = {
       snapshotPreview: {
         label: "Demo case · outcomes unverified",
         statusLabel: "Current recommendation",
-        status: "Escalate for review",
+        status: "Not yet · decision-maker decides",
         humanDecision: "The desk recommends; the human decides.",
         blockerLabel: "Key blocker",
         blocker: "Payment-terms contradiction",
