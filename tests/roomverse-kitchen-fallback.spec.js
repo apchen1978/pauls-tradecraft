@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 for (const width of [1440, 390]) {
   for (const failure of ["context", "after canvas"]) {
     test(`Room 03 fallback at ${width}px after ${failure}`, async ({ page }, testInfo) => {
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.addInitScript((failure) => {
         if (failure === "context") {
@@ -31,6 +33,7 @@ for (const width of [1440, 390]) {
       await expect(page.locator("#randomLook")).toBeHidden();
       await expect(page.locator("#centerView")).toBeHidden();
       await expect(page.locator("#status")).toContainText("概念圖");
+      expect(errors).toEqual([]);
       await expect(image).toHaveAttribute("alt", /概念圖/);
       await page.screenshot({ path: testInfo.outputPath(`fallback-${width}-zh.png`), fullPage: true });
       await page.locator("#lang").click();
@@ -70,4 +73,81 @@ test("Room 03 keeps the stage hidden until the scene is ready", async ({ page })
   await expect(page.locator("#stage canvas")).toBeVisible();
   await expect(page.locator("#scenePreview")).toHaveCount(0);
   expect(fallbackRequests).toEqual([]);
+});
+
+for (const width of [1440, 390]) {
+  test(`reports an unavailable concept image at ${width}px in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        return type.includes("webgl") ? null : original.call(this, type, ...args);
+      };
+    });
+    await page.route("**/gallery/assets/roomverse-room03-bay-area-kitchen-concept*.webp", (route) => route.abort());
+    await page.goto("/prototype/roomverse-3d/kitchen/");
+    await expect(page.locator("#status")).toHaveText("這台裝置無法開啟 3D 場景，概念圖也無法載入。");
+    await expect(page.locator("#scenePreview")).toHaveJSProperty("naturalWidth", 0);
+    await page.locator("#lang").click();
+    await expect(page.locator("#status")).toHaveText("3D could not open on this device, and the concept image could not load.");
+    await expect(page.locator("#scenePreview")).toHaveAttribute("alt", /concept image/);
+  });
+}
+
+test("shows the fallback when the scene module cannot load", async ({ page }) => {
+  await page.route("**/kitchen/kitchen.js*", (route) => route.abort());
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "");
+  await expect(page.locator("#kitchenRoom")).not.toHaveClass(/scene-pending/);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+  await expect.poll(() => page.locator("#scenePreview").evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator("#status")).toContainText("概念圖");
+});
+
+test("disposes the room when initialization fails after onReady", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const anchor = "onReady(instance);";
+    expect(source).toContain(anchor);
+    await route.fulfill({
+      response,
+      body: source.replace("renderer.render(scene, camera);", "if (window.__disposed) window.__rendersAfterDispose = (window.__rendersAfterDispose || 0) + 1; renderer.render(scene, camera);").replace(anchor, 'const originalDispose = instance.dispose; instance.dispose = () => { originalDispose(); window.__disposed = true; }; onReady(instance); throw new Error("late initialization failure");'),
+    });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  await expect.poll(() => page.evaluate(() => window.__disposed)).toBe(true);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__rendersAfterDispose || 0)).toBe(0);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+  await expect(page.locator("#centerView")).toBeHidden();
+});
+
+
+test("disposes the renderer when attaching its canvas fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Element.prototype.replaceChildren;
+    Element.prototype.replaceChildren = function (...children) {
+      original.apply(this, children);
+      if (this.id === "stage" && this.querySelector("canvas")) throw new Error("canvas attachment failure");
+    };
+  });
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const anchor = 'const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });';
+    expect(source).toContain(anchor);
+    await route.fulfill({
+      response,
+      body: source.replace(anchor, anchor + ' const disposeRenderer = renderer.dispose.bind(renderer); renderer.dispose = () => { disposeRenderer(); window.__rendererDisposed = true; };'),
+    });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  await expect.poll(() => page.evaluate(() => window.__rendererDisposed)).toBe(true);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
 });
