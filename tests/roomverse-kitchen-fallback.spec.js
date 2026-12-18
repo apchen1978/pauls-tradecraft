@@ -125,3 +125,29 @@ test("disposes the room when initialization fails after onReady", async ({ page 
   await expect(page.locator("#scenePreview")).toBeVisible();
   await expect(page.locator("#centerView")).toBeHidden();
 });
+
+
+test("disposes the renderer when attaching its canvas fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Element.prototype.replaceChildren;
+    Element.prototype.replaceChildren = function (...children) {
+      original.apply(this, children);
+      if (this.id === "stage" && this.querySelector("canvas")) throw new Error("canvas attachment failure");
+    };
+  });
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const anchor = 'const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });';
+    expect(source).toContain(anchor);
+    await route.fulfill({
+      response,
+      body: source.replace(anchor, anchor + ' const disposeRenderer = renderer.dispose.bind(renderer); renderer.dispose = () => { disposeRenderer(); window.__rendererDisposed = true; };'),
+    });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  await expect.poll(() => page.evaluate(() => window.__rendererDisposed)).toBe(true);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+});

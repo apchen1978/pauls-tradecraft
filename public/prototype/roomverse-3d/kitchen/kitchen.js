@@ -8667,7 +8667,13 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   // PCF instead of VSM: a 512 px VSM shadow map over an 8 x 8 m room blurred every edge into mush, so cabinets and
   // chairs had no readable shadow. PCF with a larger map keeps a soft edge without washing the contact area away.
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  stage.replaceChildren(renderer.domElement);
+  try {
+    stage.replaceChildren(renderer.domElement);
+  } catch (error) {
+    renderer.dispose();
+    Object.values(skyMaterials).forEach((texture) => texture.dispose());
+    throw error;
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   // Damping + one render per animation frame, like Room 01 (Paul 2026-11-05: finger drag felt choppy next to Room 01). Without damping the
   // camera followed the raw touch samples and every pointermove rendered synchronously, so a 120 Hz touch screen could draw twice per frame.
