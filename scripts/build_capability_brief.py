@@ -594,7 +594,7 @@ proof_items = [
     ('03', 'Which Step Holds? · 先走哪一步，才踩得住？',
      '一間示範公司想用 AI。先走哪站，哪些基礎不能跳？示範／範例情境，回應預先寫好。', BLUE, PALE_BLUE),
     ('04', 'Commercial Decision Desk · 商務決策工作台',
-     '承諾前，把淨貢獻、付款與未知放在同一張桌上，由負責人決定。示範／範例資料。', ORANGE, PALE_ORANGE),
+     '承諾前，把邊際貢獻、付款與未知放在同一張桌上，由負責人決定。示範／範例資料。', ORANGE, PALE_ORANGE),
     ('05', 'AI Lab',
      '從個人到企業導入的 AI 實務，附可操作的小互動，如「要開幾個 agent？」。示範／範例情境。', GOLD, CARD_BG),
 ]

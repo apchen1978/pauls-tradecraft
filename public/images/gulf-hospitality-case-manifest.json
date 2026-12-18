@@ -26,10 +26,10 @@
   "concessionLimitPct": 3.0167123287671407,
   "assets": {
     "cover-commercial-decision-desk.svg": {
-      "sha256": "577c9a3988619664ba918fbc5e9474a4677a885324fdcafb5d2ae53eb7d8a083"
+      "sha256": "8c1c5c83f91524f2589be802043652e9c1e118f15fbd6538225f1ae7b72bcf4d"
     },
     "cover-commercial-decision-desk-en.svg": {
-      "sha256": "d7a0f1725916313ce95cd0a5d4950d636b3d3c446a4d993263814e111eb676f8"
+      "sha256": "77bebf6ad96874a74e5c59df23f21fd6f5137ff13ed9c489d36732906c794c3b"
     },
     "cdd-executive-snapshot-zh-v03.png": {
       "sha256": "0900f927c2d1a0a203a02f20e39b0c3017863a0bb98cfef6a5e2c2a28247aef0",
