@@ -1264,19 +1264,19 @@ export const works = [
       en: "Public demo is an independent demo prototype: the scenario is a demo USD case with no real customer data.",
     },
     deliverable: {
-      zh: "一份可檢視的利潤判斷：每項成本標明來自案例或假設；扣掉運費、付款時程的資金成本與進口關稅（依報價由誰負擔）後還剩多少；哪個假設最先把它打穿，以及付款條件未定值多少錢。示範案例中，紙上毛利 3.6 萬美元，扣掉資金成本後實拿 33,144 美元；讓價約 3% 就碰到底線（在預設假設下）。",
-      en: "An inspectable margin judgment: each cost tagged as coming from the case or as an assumption; what is left after freight, the funding cost of the payment timeline and import duty (by whoever bears it under the quote); which assumption breaks it first; and what unresolved payment terms are worth. In the demo case, USD 36,000 on paper becomes a take-home of USD 33,144 after funding cost, and a price concession of about 3% hits the minimum (under the default assumptions).",
+      zh: "一份可檢視的利潤判斷：每項成本標明來自案例或假設；扣掉運費、付款時程的資金成本與進口關稅（依報價由誰負擔）後還剩多少；哪個假設最先把它打穿，以及付款條件未定值多少錢。示範案例中，邊際貢獻 3.6 萬美元，扣掉資金成本後的調整後邊際貢獻是 33,144 美元；讓價約 3% 就碰到底線（最低邊際貢獻，在預設假設下）。",
+      en: "An inspectable margin judgment: each cost tagged as coming from the case or as an assumption; what is left after freight, the funding cost of the payment timeline and import duty (by whoever bears it under the quote); which assumption breaks it first; and what unresolved payment terms are worth. In the demo case, a contribution margin of USD 36,000 becomes an adjusted contribution margin of USD 33,144 after funding cost, and a price concession of about 3% hits the minimum contribution margin (under the default assumptions).",
     },
     imageAlt: { zh: "Trade Profit Navigator 商業價值槓桿原型", en: "Trade Profit Navigator value-capture prototype" },
     zh: {
       title: "貿易利潤導航",
-      desc: "報價看起來還有 25% 毛利——真的撐得住嗎？",
+      desc: "報價看起來有 25% 邊際貢獻率——真的撐得住嗎？",
       tag: "價值捕捉 · Economics · Trade",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
       title: "Trade Profit Navigator",
-      desc: "The quote shows a 25% margin—does it actually hold?",
+      desc: "The quote shows a 25% contribution margin—does it actually hold?",
       tag: "Value capture · Economics · Trade",
       caseSummary: "Not who captures the most value, but where the next credible lever is and what must be risked, proven, or changed to capture it.",
     },
@@ -1296,8 +1296,8 @@ export const works = [
         en: "Vanilla HTML/CSS/JavaScript · Deterministic calculations · Demo USD case · Adversarial harness",
       },
       result: {
-        zh: "完成可操作的 Trade Profit Navigator：可調整數量、採購價、銷售價與 MOQ，並將每個槓桿連到 economics、cash、risk、evidence、未知與負責人決定。空白或無效輸入維持未知，不當成零。新增落地成本與敏感度：每一項成本標明來自案例或假設，計入付款時程的資金成本與進口關稅由誰負擔，並找出最弱的一環；在預設假設下，Gulf 案例讓價約 3% 實拿就碰到底線。",
-        en: "A working Trade Profit Navigator: editable quantity, purchase price, selling price, and MOQ, with every lever connected to economics, cash, risk, evidence, open unknowns, and the decision-maker decision. Blank or invalid inputs stay unknown, never zero. It adds landed economics and sensitivity: each cost is tagged as coming from the case or as an assumption, the funding cost of the payment timeline and who bears import duty are included, and the weakest link is identified; under the default assumptions, a price concession of about 3% brings the Gulf case's take-home down to the minimum.",
+        zh: "完成可操作的 Trade Profit Navigator：可調整數量、採購價、銷售價與 MOQ，並將每個槓桿連到 economics、cash、risk、evidence、未知與負責人決定。空白或無效輸入維持未知，不當成零。新增落地成本與敏感度：每一項成本標明來自案例或假設，計入付款時程的資金成本與進口關稅由誰負擔，並找出最弱的一環；在預設假設下，Gulf 案例讓價約 3%，調整後邊際貢獻就碰到底線。",
+        en: "A working Trade Profit Navigator: editable quantity, purchase price, selling price, and MOQ, with every lever connected to economics, cash, risk, evidence, open unknowns, and the decision-maker decision. Blank or invalid inputs stay unknown, never zero. It adds landed economics and sensitivity: each cost is tagged as coming from the case or as an assumption, the funding cost of the payment timeline and who bears import duty are included, and the weakest link is identified; under the default assumptions, a price concession of about 3% brings the Gulf case's adjusted contribution margin down to the minimum.",
       },
       evidence: {
         zh: "公開示範可開啟。案例是示意的美元資料，手機與桌機都沒有橫向溢位。還沒有真實採用，也沒有證明市場願意付這個價。",
