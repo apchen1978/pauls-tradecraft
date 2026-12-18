@@ -98,7 +98,9 @@ test.describe("Room 01 mobile immersive", () => {
     await expect.poll(() => page.evaluate(() => window.__room.guideRobot().bubble)).toBe(true);
     const bubble = await page.locator("#robotBubble").boundingBox();
     expect(bubble.x).toBeGreaterThanOrEqual(0); expect(bubble.y).toBeGreaterThanOrEqual(0);
+    // Since the shared travel chooser (#700) the door opens a "where to?" list; Room 02 is the bedroom route.
     await page.locator("#immersiveDoor").click();
+    await page.locator(".travel-door-card").filter({ hasText: "Room 02" }).getByRole("button", { name: "推開那扇門" }).click();
     await expect(page).toHaveURL(/\/bedroom\/\?.*from=room01/, { timeout: 20000 });
     await page.goBack();
     await expect(page.locator(".room")).not.toHaveClass(/is-immersive/);
