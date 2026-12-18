@@ -15,6 +15,11 @@ $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("sound-link").href = `/music-lounge/?lang=${lang}`;
 $("sound-link").textContent = copy.soundCta;
+const shortsLink = $("shorts-link");
+if (shortsLink) {
+  shortsLink.href = `/?lang=${lang}#showcase-short-film`;
+  shortsLink.textContent = lang === "en" ? "Light & Sound Shorts · Leave the Light On" : "看光影短章 · 那盞燈還亮著";
+}
 const worksLink = $("works-link");
 if (worksLink) {
   worksLink.href = `/?lang=${lang}#works`;
