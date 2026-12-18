@@ -8,7 +8,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
     page.on('request',r=>{ if(!r.url().startsWith(baseURL) && !r.url().startsWith('blob:')) issues.push(r.url()) })
     await page.setViewportSize({width,height:width===390?844:960})
-    await page.goto('/prototype/trade-radar/?lang='+lang)
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
     const at=s=>page.locator(s)
     const mobile=width===390
     const open=async id=>{
@@ -131,7 +131,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await page.setViewportSize({width,height:844})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.goto('/prototype/trade-radar/?task=P&lang='+lang)
+    await page.goto('/prototype/trade-radar/?guide=0&task=P&lang='+lang)
     const desk=page.locator('#journey')
     const click=k=>desk.locator('[data-move="'+k+'"]').click()
     const check=async step=>{
@@ -211,7 +211,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
 for(const [width,lang] of [[390,'zh'],[1440,'en']]){
   test(`Method follows each preset without changing results · ${width} ${lang}`,async({page})=>{
     await page.setViewportSize({width,height:900})
-    await page.goto('/prototype/trade-radar/?lang='+lang)
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
     const panel=page.locator('#method')
     const before=await page.locator('#list').innerText()
     await panel.locator('summary').focus()
@@ -228,6 +228,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
       await page.locator('#language').click()
     }
     await expect(page.locator('#journey')).toBeVisible()
+    await page.locator('#showList').click()
     if(width===390)await page.locator('#heading').click()
     await page.locator('[name=product]').fill('Notebook')
     await page.locator('#search button.primary').click()
@@ -238,13 +239,60 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
 test('Portfolio return link follows the selected language',async({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:844})
-    await page.goto('/prototype/trade-radar/?lang=zh')
+    await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
     for(const [lang,name] of [['zh','回到作品集'],['en','Back to portfolio']]){
       if(lang==='en') await page.locator('#language').click()
       const home=page.getByRole('link',{name,exact:true})
-      await expect(home).toHaveAttribute('href','/?lang='+lang)
+      await expect(home).toHaveAttribute('href','/?lang='+lang+'#trade-radar')
       expect((await home.boundingBox()).height).toBeGreaterThanOrEqual(44)
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
   }
 })
+
+for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
+  test(`First-visit guide and walkthrough list gate · ${width} ${lang}`,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    const guide=page.locator('#guide')
+    const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await expect(guide).toBeVisible()
+    await expect(guide.locator('h2')).toHaveText(lang==='zh'?'30 秒看懂這頁':'Read this page in 30 seconds')
+    await expect(guide.locator('.guide-steps li')).toHaveCount(4)
+    await expect(guide.locator('.guide-tiers li')).toHaveCount(4)
+    await expect(guide).toContainText(lang==='zh'?'合成資料':'synthetic data')
+    await fit()
+    await guide.locator('[data-guide=walkthrough]').click()
+    await expect(guide).toBeHidden()
+    await expect(page.locator('#journey')).toBeVisible()
+    await expect(page.locator('.grid')).toBeHidden()
+    await expect(page.locator('#listGate')).toBeVisible()
+    const next=()=>page.locator('#journey [data-move=next]').click()
+    await next(); await next()
+    await expect(page.locator('.grid')).toBeHidden()
+    await next()
+    await expect(page.locator('.grid')).toBeVisible()
+    await expect(page.locator('#listGate')).toBeHidden()
+    await expect(page.locator('#list .lead').first().locator('.score')).toHaveText(/A$/)
+    await expect(page.locator('.legend')).toContainText(lang==='zh'?'只排研究順序':'research order')
+    await fit()
+    await page.reload()
+    await expect(guide).toBeHidden()
+    await page.locator('#guideOpen').click()
+    await expect(guide).toBeVisible()
+    await expect(guide.locator('[data-guide=walkthrough]')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(guide).toBeHidden()
+    await page.locator('#language').click()
+    await page.locator('[data-market="0"]').click()
+    await expect(page.locator('#listGate')).toBeHidden()
+    await expect(page.locator('[name=product]')).toHaveValue(lang==='zh'?'Wallpaper':'壁紙')
+    await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
+    await page.evaluate(()=>sessionStorage.clear())
+    await page.reload()
+    await expect(guide).toBeHidden()
+    expect(errors).toEqual([])
+  })
+}

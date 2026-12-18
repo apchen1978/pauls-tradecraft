@@ -1,0 +1,45 @@
+import { guide, tier } from './guide-copy.js'
+
+const seenKey = 'trade-radar.guide.seen'
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+
+// Fills the dialog in the current language. onWalkthrough opens the backpack case; inWalkthrough says
+// whether the page already shows it, so the main button only closes the guide there.
+export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
+  const t = pair => esc(pair[zh ? 1 : 0])
+  dialog.setAttribute('aria-labelledby','guideTitle')
+  dialog.innerHTML = `<div class="guide-body">
+    <button class="guide-x" data-guide="close" aria-label="${t(guide.close)}">×</button>
+    <small class="guide-kicker">${t(guide.kicker)}</small>
+    <h2 id="guideTitle">${t(guide.title)}</h2>
+    <p class="guide-answer">${t(guide.answer)}</p>
+    <h3>${t(guide.stepsTitle)}</h3>
+    <ol class="guide-steps">${guide.steps.map(s=>`<li>${t(s)}</li>`).join('')}</ol>
+    <h3>${t(guide.labelsTitle)}</h3>
+    <ul class="guide-tiers">${guide.tiers.map(([k,en,cn])=>`<li><b class="score ${tierClass(k)}">${k==='?'?(zh?'未知':'Unknown'):k}</b><span>${esc(zh?cn:en)}</span></li>`).join('')}</ul>
+    <p class="guide-terms">${t(guide.terms)}</p>
+    <p class="guide-demo">${t(guide.demo)}</p>
+    <div class="guide-actions">
+      <button class="guide-go" data-guide="${inWalkthrough?'close':'walkthrough'}">${t(inWalkthrough?guide.go:guide.start)}</button>
+      ${inWalkthrough?'':`<button class="guide-list" data-guide="close">${t(guide.list)}</button>`}
+    </div></div>`
+  dialog.onclick = e => {
+    const action = e.target.closest('[data-guide]')?.dataset.guide
+    if (e.target===dialog || action==='close') dialog.close()
+    if (action==='walkthrough') { dialog.close(); onWalkthrough() }
+  }
+}
+
+export const tierClass = k => ({A:'high',B:'mid',C:'low','?':'na'})[k]
+export { tier }
+
+// Opens once per browser session on a first visit. ?guide=0 skips it for the rest of the session,
+// since the page rewrites its own address and a reload would otherwise lose the flag.
+export function autoOpen(dialog, params) {
+  try {
+    const seen = sessionStorage.getItem(seenKey)
+    sessionStorage.setItem(seenKey,'1')
+    if (seen || params.get('guide')==='0') return
+  } catch { return }
+  dialog.showModal()
+}
