@@ -75,6 +75,7 @@ const profiles = [
   ['brand',1,'online',0.6,'sourcing',['catalogue'],'core'],
   ['contractor',0,'hotel',0.6,null,['fair'],'core'],
 ]
+export const scenarioBuyers = {sg:'sg0',ae:'pack-ae0',audit:'pack-ae0'}
 const records = markets.flatMap(m => {
   const rows = profiles.map(([type,size,channel,signal,inbox,refs,range],i) => {
     const id = m.id + i
@@ -91,6 +92,18 @@ const records = markets.flatMap(m => {
     }
   })
   return [...rows,{ ...rows[0], id:m.id+'-duplicate', domain:'www.'+rows[0].domain }]
+})
+
+const pack = markets.find(m=>m.id==='sg')
+const emirates = markets.find(m=>m.id==='ae')
+records.push({
+  id:scenarioBuyers.ae, name:'Creek Parcel', domain:'creekparcel.example',
+  country:emirates.country, aliases:emirates.aliases, type:'distributor', size:null,
+  categories:[pack.product,pack.niche], tags:[...pack.product,...pack.synonyms],
+  core:true, channel:['Custom sourcing','目錄外採購'], signal:0.6, contact:null,
+  observation:['The sample catalogue invites custom backpack enquiries. The factory buyer is not identified.','示範型錄接受目錄外背包詢價，誰向工廠下單仍待核。'],
+  entry:['Identify who can approve a new factory and samples before discussing a trial.','先確認誰能引進新工廠、誰能批樣，再談試單。'],
+  evidence:[{label:sources.catalogue,ref:'creekparcel.example/catalogue'}],
 })
 
 export const norm = s => String(s ?? '').normalize('NFKC').trim().toLowerCase()
