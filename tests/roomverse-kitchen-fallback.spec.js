@@ -151,3 +151,55 @@ test("disposes the renderer when attaching its canvas fails", async ({ page }) =
   await expect(page.locator("#stage canvas")).toHaveCount(0);
   await expect(page.locator("#scenePreview")).toBeVisible();
 });
+
+test("releases partial initialization after the resize observer is attached", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    let source = await response.text();
+    const rendererAnchor = 'const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });';
+    const controlsAnchor = 'const controls = new OrbitControls(camera, renderer.domElement);';
+    const observerAnchor = 'resizeObserver.observe(stage);';
+    expect(source).toContain(rendererAnchor);
+    expect(source).toContain(controlsAnchor);
+    expect(source).toContain(observerAnchor);
+    source = source.replace(rendererAnchor, rendererAnchor + ' const originalRendererDispose = renderer.dispose.bind(renderer); renderer.dispose = () => { window.__rendererDisposed = true; originalRendererDispose(); };');
+    source = source.replace(controlsAnchor, controlsAnchor + ' const originalControlsDispose = controls.dispose.bind(controls); controls.dispose = () => { window.__controlsDisposed = true; originalControlsDispose(); };');
+    source = source.replace(observerAnchor, 'const originalDisconnect = resizeObserver.disconnect.bind(resizeObserver); resizeObserver.disconnect = () => { window.__observerDisconnected = true; originalDisconnect(); }; ' + observerAnchor + ' throw new Error("partial initialization failure");');
+    await route.fulfill({ response, body: source });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  expect(await page.evaluate(() => [window.__rendererDisposed, window.__controlsDisposed, window.__observerDisconnected])).toEqual([true, true, true]);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#vinylRing")).toHaveCount(0);
+  await expect(page.locator("#nookCaption")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+  await page.waitForTimeout(2000);
+  expect(errors).toEqual([]);
+});
+
+test("disconnects scene observers when initialization fails after scene setup", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/kitchen/kitchen.js*", async (route) => {
+    const response = await route.fetch();
+    let source = await response.text();
+    const observerAnchor = 'const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; });';
+    const sceneAnchor = 'bayNightDetails = buildBayNightDetails();';
+    expect(source).toContain(observerAnchor);
+    expect(source).toContain(sceneAnchor);
+    source = source.replace(observerAnchor, observerAnchor + ' const originalDisconnect = observer.disconnect.bind(observer); observer.disconnect = () => { window.__intersectionDisconnected = true; originalDisconnect(); };');
+    source = source.replace(sceneAnchor, sceneAnchor + ' throw new Error("scene setup failure");');
+    await route.fulfill({ response, body: source });
+  });
+  await page.goto("/prototype/roomverse-3d/kitchen/");
+  await expect(page.locator("#kitchenRoom")).toHaveAttribute("data-scene-unavailable", "", { timeout: 120000 });
+  expect(await page.evaluate(() => window.__intersectionDisconnected)).toBe(true);
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await expect(page.locator("#scenePreview")).toBeVisible();
+  expect(errors).toEqual([]);
+});
