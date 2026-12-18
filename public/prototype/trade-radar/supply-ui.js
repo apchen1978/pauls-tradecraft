@@ -1,6 +1,6 @@
 import {routes,audits,defaults,compare} from './supply.js'
 
-import {journey,restart} from './journey.js'
+import {journey,restart} from './journey.js?v=2'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
 const briefs=routes.map(r=>({...r}))
@@ -10,7 +10,7 @@ export function resetSupply(){
   briefs.forEach((b,i)=>Object.assign(b,routes[i]))
 }
 
-export function supplyDesk(pool,zh,notify){
+export function supplyDesk(pool,zh,notify,onCompare){
   const t=(cn,en)=>zh?cn:en
   const tr=pair=>pair[zh?0:1]
   const unit=t('件','units'), day=t('天','days')
@@ -34,6 +34,7 @@ export function supplyDesk(pool,zh,notify){
   const pick=id=>pool.querySelector('#'+id)
   function update(){
     const rows=compare(offer,briefs)
+    onCompare(rows)
     journey(pick('journey'),zh,offer,rows,{
       matches:i=>Object.keys(offer).every(k=>offer[k]===examples[i][k]),
       choose:i=>{
@@ -60,7 +61,7 @@ export function supplyDesk(pool,zh,notify){
     <p>${best?`${best.qty} ${unit} × ${money(offer.price)} = ${money(offer.price*best.qty)} EXW`:t('三條通路皆有缺口，先看通路比較。','Every route has a gap. Review the comparisons.')}</p><div class="explain">${reason}</div></div>`
     const question=best?t(`你們接受新海外供應商用現有版型加印標誌，先試做 ${best.qty} 件筆電背包嗎？目標出廠價和確認樣品後的交期是多少？${best.id==='audit'?'目前的 '+offer.audit+' 報告是否符合要求？':''}`,`Would you consider a new overseas supplier for ${best.qty} laptop backpacks with your logo on an existing design? What EXW price and production time after sample approval do you require?${best.id==='audit'?' Would a current '+offer.audit+' report qualify?':''}`):''
     host.innerHTML=`<div class="route-list"><h2>${t('通路比較','Route comparison')}</h2>
-      <p class="fine">${t('以下為假設訂量、出廠價與交期上限。試算與下方企業排名分開。','Illustrative lots, EXW ceilings and lead times. Independent of the company rankings below.')}</p>
+      <p class="fine">${t('以下為假設訂量、出廠價與交期上限。','Illustrative lots, EXW ceilings and lead times.')}</p>
       ${rows.map(b=>{
         const why={moq:t('起訂量超出試單','MOQ exceeds trial'),price:t('單價超出','Over by')+' '+money(offer.price-b.cap),days:t('交期超出','Late by')+' '+(offer.days-b.days)+' '+day,audit:offer.audit==='unknown'?t('先查驗廠報告','Check audit'):t('缺有效稽核','Audit required')}
         return `<details ${best===b?'open':''}><summary><strong>${tr(b.market)} · ${tr(b.name)}</strong>
@@ -104,7 +105,7 @@ export function supplyDesk(pool,zh,notify){
     const preset=examples[button.dataset.example]||defaults
     restart()
     Object.assign(offer,preset)
-    supplyDesk(pool,zh,notify)
+    supplyDesk(pool,zh,notify,onCompare)
     const target=button.id?pick(button.id):pool.querySelector('[data-example="'+button.dataset.example+'"]')
     target.focus({preventScroll:true})
   }
