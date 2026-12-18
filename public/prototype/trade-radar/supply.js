@@ -1,4 +1,4 @@
-// Illustrative trial lots and EXW ceilings only. These do not affect lead scores.
+// Illustrative trial lots and EXW ceilings, shared by the walkthrough and scenario ranking.
 export const routes = [
   {id:'sg', market:['新加坡','Singapore'], name:['禮贈品直採','Gift distributor'], qty:100, cap:7, days:21,
     fact:['確認對方能否向海外工廠下小單。本地印刷的起訂量不能證明工廠訂量。','Check whether the distributor buys small lots overseas. A local printing minimum does not establish a factory order size.']},
