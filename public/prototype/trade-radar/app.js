@@ -67,7 +67,7 @@ function shell() {
     let mounting=true
     supplyDesk(supply,zh,notify,next=>{
       supplyRows=next
-      if(!mounting && view==='all') void refresh()
+      if(!mounting && view==='all') { selected=undefined; void refresh() }
     })
     mounting=false
   }
@@ -136,7 +136,7 @@ const badge = r=>`<span title="${tr('fit')}" class="score ${r.score===null?'na':
 const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
   r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
-const supplyLabels=r=>(r.supplyGaps??[]).map(k=>({
+const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通路試算')] : (r.supplyGaps??[]).map(k=>({
   moq:t('MOQ exceeds this route','起訂量超出此通路'),
   price:t('Price exceeds this route’s cap','單價超出此通路上限'),
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
