@@ -26,8 +26,8 @@ const COVER_DIMS = {
   "/images/cover-trade-deal-desk.webp": [1440, 810],
   "/images/cover-trade-profit-navigator.webp": [1672, 941],
   "/images/paul-art.webp": [1229, 1536],
-  "/images/cdd-executive-snapshot-zh-v02.png": [1052, 1146],
-  "/images/cdd-executive-snapshot-en-v02.png": [1052, 1166],
+  "/images/cdd-executive-snapshot-zh-v03.png": [1378, 778],
+  "/images/cdd-executive-snapshot-en-v03.png": [1378, 866],
   "/images/mg-poses.webp": [1600, 1000],
 };
 
