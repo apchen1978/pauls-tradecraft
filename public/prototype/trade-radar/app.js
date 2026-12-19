@@ -4,7 +4,7 @@ import { types, sizes, markets, hasCompany } from './providers.js?v=3'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=5'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=6'
 import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=4'
 
 const $ = id => document.getElementById(id)

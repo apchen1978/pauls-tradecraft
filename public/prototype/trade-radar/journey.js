@@ -13,7 +13,8 @@ export function journey(el,zh,offer,rows,apply,notify){
   const labels=zh?['產品','用途','通路','買家','證據','行動']:['Product','Use','Channel','Buyer','Evidence','Act']
   const button=(key,text,active)=>`<button data-move="${key}" ${active===undefined?'':'aria-pressed="'+active+'"'}>${text}</button>`
   const costs=rows?`${offer.moq} ${t('件起','min.')} · US$${offer.price} EXW · ${offer.days} ${t('天','days')}`:''
-  const steps=labels.map((s,i)=>`<li ${i===step?'aria-current="step"':''} class="${i<step?'done':''}"><span>${i<step?'✓':i+1}</span>${s}</li>`).join('')
+  if(!route && step)restart()
+  const steps=labels.map((label,i)=>`<li><button type="button" data-move="step${i}" ${i===step?'aria-current="step"':''} ${i>0&&!route?'disabled':''}><span class="step-number" aria-hidden="true">${i+1}</span><strong>${label}</strong></button></li>`).join('')
   let title, body='', action=''
   const lot=route?.qty
   const location=route?tr(route.market):''
@@ -38,7 +39,6 @@ export function journey(el,zh,offer,rows,apply,notify){
   const question=lead?t('你們自行採購空白背包，還是由客戶提供？若自行採購，誰負責選品？','Do you buy unbranded bags or does the client supply them? If you buy them, who selects the designs?'):
     audited?t(`首批 ${lot} 件，貴司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
     t(`貴司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
-  if(!route && step)restart()
   switch(step){
     case 0:
       title=t('這只背包，第一單賣去哪裡？','Where could this backpack sell first?')
@@ -83,7 +83,7 @@ export function journey(el,zh,offer,rows,apply,notify){
       <b>${step>=4?name:location+' · '+tr(route.name)}</b>
       <div>${lot} × US$${offer.price}　/　${offer.days} ${t('天','days')}</div>
       <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} EXW</strong></div>`:''
-  el.innerHTML=`<ol>${steps}</ol><div class="scene">
+  el.innerHTML=`<ol class="journey-steps" aria-label="${t('推演步驟','Walkthrough steps')}">${steps}</ol><div class="scene">
     <div class="pack ${step?'inflight':''}"><img src="fieldpack.svg" alt="${t('琥珀色旅行背包','Amber travel backpack')}">${manifest||'<span>TRAVEL PACK</span>'}</div>
     <div class="brief"><small>${t('旅行背包  /  示範','TRAVEL BACKPACK  /  DEMO')}　${step+1} / 6</small>
     <h2 tabindex="-1">${title}</h2><p>${body}</p>${action}
@@ -102,19 +102,22 @@ export function journey(el,zh,offer,rows,apply,notify){
       return
     }
     if(key==='edit'){document.querySelector('#moq').focus();return}
+    const jump=/^step[0-5]$/.test(key) ? Number(key.slice(-1)) : null
+    if(jump!==null && (jump===step || (jump>0 && !route)))return
+    const move=jump!==null||key==='back'||key==='next'
     if(key.startsWith('lot'))apply.choose(Number(key.slice(-1)))
     else {
       if(key.startsWith('lead')){lead=Number(key.slice(-1));askBuyer=true}
       else if(key==='ask'||key==='hold')askBuyer=key==='ask'
-      else if(key==='back')step--
-      else if(step===5)restart()
-      else step++
+      else if(jump!==null)step=jump
+      else if(key==='back')step=Math.max(0,step-1)
+      else if(key==='next' && route){if(step===5)restart();else step++}
+      else return
       journey(el,zh,offer,rows,apply,notify)
     }
     const root=document.querySelector('#journey')
-    const move=key==='back'||key==='next'
     const target=root.querySelector(move?'h2':'[data-move="'+key+'"]')
-    target.focus({preventScroll:true})
+    target?.focus({preventScroll:true})
     if(move)root.scrollIntoView({block:'nearest'})
   }
 }
