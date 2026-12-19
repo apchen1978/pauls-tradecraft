@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 255274, meshes: 419 }),
+  scene: Object.freeze({ vertices: 269782, meshes: 423 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 139, phone: 109 }),
+  openingDrawCalls: Object.freeze({ desktop: 135, phone: 106 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
     desktop: Object.freeze({ rain: 133, family: 133, tech: 134, chic: 133, slow: 138, golden: 135, tv: 139 }),
-    phone: Object.freeze({ rain: 103, family: 103, tech: 104, chic: 103, slow: 108, golden: 105, tv: 109 }),
+    phone: Object.freeze({ rain: 104, family: 104, tech: 105, chic: 104, slow: 109, golden: 106, tv: 110 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -67,6 +67,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-07", change: "restore the two original vitamin jars on the TV console: +3 meshes and 10,156 geometry vertices in the early scene; settled measurement returned 235,786 vertices / 409 meshes, 130 desktop and 99 phone opening draw calls. Keep the larger prior vertex baseline as a conservative cap; record the measured calls and mesh count.", vertices: 235786, meshes: 409, desktopCalls: 130, phoneCalls: 99 },
     { date: "2026-12-14", change: "window sill corner (GrokBot, Paul: find where Room 01 can be more refined): main re-measured first at 236,686 vertices / 409 meshes / 130 desktop / 99 phone. A slim oak sill under the window between the curtains, with a Taipei postcard leaning on the frame, a terracotta succulent, a round ceramic cat and a tea light in amber glass (lit in rain, golden hour, light-tech and series night). Sill, pot, cat and wax share one vertex-coloured mesh; the postcard, the glass and the flame are one mesh each, plus one halo sprite: +4 meshes, +11,762 vertices, opening draw calls +6 desktop and +6 phone", vertices: 248448, meshes: 413, desktopCalls: 136, phoneCalls: 105 },
     { date: "2026-12-14", change: "the little robot, finer (Paul): a crisp sage belt band instead of the faded vertex-colour belt, a graphite visor bezel with a thin lit edge, two ear modules, a small antenna with a lit tip and a glossy clear coat; both robots (the door robot is a clone, its belt terracotta); three new meshes on each (details, lit parts, belt) = +6 meshes, +6,826 vertices and +3 opening draw calls on both widths, measured with the same flow against clean main at 248,448 / 413 / 136 desktop / 106 phone", vertices: 255274, meshes: 419, desktopCalls: 139, phoneCalls: 109 },
+    { date: "2026-12-20", change: "the front-door wall (Paul): a Taiwanese genkan drop-off zone (terrazzo tile patch, oak threshold with a brass inlay), a three-flap shoe cabinet with a key dish and a small succulent, a walnut key board with an EasyCard, a house-key ring and a tagged key on its pegs; the clogs and umbrella stand moved onto the tile; on phones the entry view is shifted down so less bare ceiling shows (camera view offset, no geometry): +4 meshes, +14,508 vertices", vertices: 269782, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
   ]),
 });
 

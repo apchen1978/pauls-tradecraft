@@ -102,7 +102,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const baseFov = () => (camera.aspect < .8 ? 66 : 46);
   const phoneViewport = matchMedia("(max-width: 600px)");
   const phoneActions = matchMedia("(max-width: 768px)");
-  let fovProjectionUpdates = 0;
+  let fovProjectionUpdates = 0, viewShift = 0; // viewShift: how far (as a fraction of the picture's height) the picture window is slid down on a phone at the entry end
+  const ENTRY_SHIFT = .14;
   // The house plaque's right edge (TX + 0.35 m) is the first thing a phone window-view clips.
   // 66° still misses it on a tall canvas; 44° misses it once the English stage is only a little
   // wider than 0.8. Ask for the vertical fov that puts that edge at 0.96 NDC from the level
@@ -138,8 +139,13 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   }
   function syncFov() {
     const next = fovForYaw();
-    if (Math.abs(camera.fov - next) < 1e-4) return;
-    camera.fov = next;
+    // Paul 2026-12-20: on a phone the first-step-in view opens the lens to about 89 degrees to fit the whole door wall across a narrow screen, which gave about 30% of the picture to bare ceiling. The picture window
+    // slides down by 14% of its height at the entry end (a shifted lens, no rotation, so what fits across does not change and the orbit is untouched); it is 0 at the window end, where nothing changes.
+    const yawNow = Math.atan2(camera.position.x - orbitCenter.x, camera.position.z - orbitCenter.z), wantShift = camera.aspect < .8 ? ENTRY_SHIFT * Math.pow(Math.max(0, -Math.sin(yawNow)), 2) : 0;
+    if (Math.abs(camera.fov - next) < 1e-4 && Math.abs(viewShift - wantShift) < 1e-4) return;
+    camera.fov = next; viewShift = wantShift;
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    if (wantShift > 5e-4 && vw > 0 && vh > 0) camera.setViewOffset(vw, vh, 0, Math.round(vh * wantShift), vw, vh); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     fovProjectionUpdates++;
   }
@@ -157,6 +163,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       camera.position.copy(cameraAt(viewTheta));
       camera.lookAt(orbitCenter);
     }
+    camera.clearViewOffset(); viewShift = 0; // the size changed: syncFov re-applies the entry shift for the new size
     camera.updateProjectionMatrix(); // aspect changes need this even when the base fov number does not
     if (!director) controls.update();
   }
@@ -2623,7 +2630,7 @@ let lanternMat = null;
         const clogs = asset.scene, colours = { upper: "#d6c69f", sole: "#c8b88e", lining: "#e6694a", loop: "#d6c69f" };
         clogs.traverse((o) => { if (!o.isMesh) return; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); /* the v2 file carries no normals */ o.castShadow = true; o.receiveShadow = true; const c = colours[o.material.name]; if (c) { o.material = o.material.clone(); o.material.color.set(c); o.material.vertexColors = false; o.material.roughness = Math.max(o.material.roughness, .82); } });
         clogs.scale.multiplyScalar(.93); { const b = new THREE.Box3().setFromObject(clogs), c = b.getCenter(new THREE.Vector3()); clogs.position.set(-c.x, -b.min.y, -c.z); } // 20 cm wide, so the pair fits between the door frame and the umbrella stand
-        PROPS.shoes.position.set(W / 2 - .03 - .1235, 0, 1.883); PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
+        PROPS.shoes.position.set(W / 2 - .43, .006, 2.0); /* 2026-12-20: on the tile, in front of the new shoe cabinet */ PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
         PROPS.shoesInfo = { ready: true, placed: true, size: new THREE.Box3().setFromObject(clogs).getSize(new THREE.Vector3()).toArray() };
       }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; }); }; // 336 KB: fetched when the camera turns toward the door wall (not on the first screen)
       // The key hooks (Paul's photo): a brushed-aluminium flat bar with four round-capped pegs, hung at coat-hook height on the wall over the thermostat and the light switch, clear of the couplet. One peg holds a ring
@@ -2655,6 +2662,70 @@ let lanternMat = null;
       cardParts.push([new THREE.TorusGeometry(.0105, .0009, 8, 28).translate(0, CARD.y0 + .012, .0034), CORD], [new THREE.TorusGeometry(.0115, .0012, 8, 28).rotateY(Math.PI / 2).translate(0, -.003, 0), STEEL], [new THREE.CapsuleGeometry(.0035, .016, 4, 10).translate(0, CARD.y0 + .02, .0032), STEEL]);
       const cardGeos = cardParts.map(([g, hex]) => [g.rotateY(-Math.PI / 2).translate(hookX - .001, hookY, hookZ), hex]);
       PROPS.keyRail = PROPS.keycard = solid(cardGeos, "entry-keycard");
+
+      // ---- Paul 2026-12-20 (the Taipei front door, finer; quality first, vertices open): a tiled drop-off zone (玄關落塵區), a slim shoe cabinet, and a walnut key board with an EasyCard and the house keys ----
+      // The zone is a tile patch 80 cm deep in front of the door's wall (z from the door's left edge to the front wall), edged by an oak threshold bar with a brass inlay; the doormat is lifted onto it. The shoe cabinet
+      // (39 x 27 x 87 cm: a dark plinth, three tilt-out flaps with a groove and a brass pull each, an oak top) stands in the strip between the door frame (z 1.775) and the umbrella stand, which moves to the corner;
+      // the clogs stand on the tile in front of it, toes to the cabinet. The key rail gets a backboard and three more things on its pegs.
+      {
+        const GX0 = W / 2 - .80, GX1 = W / 2, GZ0 = doorZ - .46, GZ1 = FRONT - .004, GCX = (GX0 + GX1) / 2, GCZ = (GZ0 + GZ1) / 2, GLEN = GZ1 - GZ0;
+        const tileCanvas = document.createElement("canvas"); tileCanvas.width = tileCanvas.height = 512;
+        { const g = tileCanvas.getContext("2d"); let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          g.fillStyle = "#c9c1b3"; g.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 2600; i++) { const v = 150 + Math.floor(rnd() * 90); g.fillStyle = `rgba(${v},${v - 6},${v - 16},${.10 + rnd() * .22})`; g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1 + rnd() * 3); }
+          for (let i = 0; i < 170; i++) { g.fillStyle = rnd() < .5 ? "rgba(255,255,255,.38)" : "rgba(90,80,70,.30)"; g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 1.4 + rnd() * 3.2, 0, Math.PI * 2); g.fill(); } // terrazzo chips
+          g.strokeStyle = "#8f877b"; g.lineWidth = 4; for (const q of [0, 256]) { g.beginPath(); g.moveTo(q, 0); g.lineTo(q, 512); g.stroke(); g.beginPath(); g.moveTo(0, q); g.lineTo(512, q); g.stroke(); } // grout: a tile is 30 cm, the picture is 2 x 2 tiles
+        }
+        const tileTex = new THREE.CanvasTexture(tileCanvas); tileTex.colorSpace = THREE.SRGBColorSpace; tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.anisotropy = 8; tileTex.repeat.set((GX1 - GX0) / .6, GLEN / .6);
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(GX1 - GX0, .006, GLEN).translate(GCX, .003, GCZ), new THREE.MeshStandardMaterial({ map: tileTex, roughness: .5 }));
+        tile.name = "entry-genkan-tile"; tile.receiveShadow = true; scene.add(tile); PROPS.genkan = tile;
+        doormat.position.y += .006; // the mat lies on the tile, not in it
+        const bx = (sx, sy, sz, x, y, z) => new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
+        solid([[bx(.034, .014, GLEN, GX0 - .017, .007, GCZ), 0xb88c58], [bx(.005, .0146, GLEN, GX0 - .017, .0073, GCZ), 0xc7a45c]], "entry-threshold", false);
+        // the shoe cabinet
+        const CD = .27, CW = .39, CZ = 2.015, FACE = W / 2 - CD, parts = [];
+        parts.push([bx(CD - .03, .07, CW - .02, W / 2 - (CD - .03) / 2, .006 + .035, CZ), 0x3f3228]);          // the recessed plinth
+        parts.push([bx(CD, .79, CW, W / 2 - CD / 2, .006 + .07 + .395, CZ), 0xb08756]);                        // the carcass (shows in the gaps between flaps)
+        for (const [y0, y1] of [[.10, .32], [.34, .56], [.58, .80]]) {
+          const yy = .006 + (y0 + y1) / 2;
+          parts.push([bx(.012, y1 - y0, CW - .04, FACE - .004, yy, CZ), 0xd9b987]);                           // the flap, proud of the carcass
+          parts.push([bx(.006, .007, CW - .11, FACE - .0085, .006 + y1 - .032, CZ), 0x8a6a42]);                 // a finger groove along its top
+          parts.push([bx(.009, .008, .10, FACE - .0105, .006 + y0 + .026, CZ), 0xc7a45c]);                      // a brass pull along its bottom edge
+        }
+        parts.push([bx(CD + .012, .02, CW + .012, W / 2 - (CD + .012) / 2, .006 + .87 - .01 + .01, CZ), 0xdfc08d]); // the oak top
+        solid(parts, "entry-shoe-cabinet");
+        // on the top: a ceramic key dish and a small succulent
+        const topY = .006 + .88, tp = [];
+        tp.push([new THREE.CylinderGeometry(.075, .064, .016, 40).translate(W / 2 - .135, topY + .008, 1.915), 0xeee3cd]);
+        tp.push([new THREE.CylinderGeometry(.06, .06, .004, 40).translate(W / 2 - .135, topY + .0155, 1.915), 0xb7a98d]);
+        tp.push([new THREE.CylinderGeometry(.04, .032, .05, 28).translate(W / 2 - .115, topY + .025, 2.13), 0xb9603a]);
+        tp.push([new THREE.CylinderGeometry(.036, .036, .004, 24).translate(W / 2 - .115, topY + .051, 2.13), 0x3a2a1e]);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; tp.push([new THREE.ConeGeometry(.0125, .062, 6).translate(0, .031, 0).rotateZ(.62).rotateY(a).translate(W / 2 - .115, topY + .05, 2.13), i % 2 ? 0x7da46c : 0x5f8d58]); }
+        for (let i = 0; i < 3; i++) tp.push([new THREE.ConeGeometry(.011, .055, 6).translate(0, .0275, 0).rotateZ(.15).rotateY(i * 2.1).translate(W / 2 - .115, topY + .05, 2.13), 0x8db77a]);
+        solid(tp, "entry-shoe-cabinet-top");
+        // the key board: a walnut backboard behind the rail, an EasyCard on a lanyard, the house keys on a ring with a red leather tag
+        const board = [[bx(.016, .13, .44, W / 2 - .008, RAIL.y, RAIL.z), 0x6a4a33], [bx(.0165, .006, .44, W / 2 - .0083, RAIL.y + .062, RAIL.z), 0x7b5940]];
+        solid(board, "entry-key-board", false);
+        const hang = (geo, hex, pegIndex, dy = 0) => [geo.rotateY(-Math.PI / 2).translate(hookX - .001, hookY + dy, RAIL.z + PEG_Z[pegIndex]), hex];
+        const hk = [];
+        // the EasyCard on its lanyard (peg 1): a blue card with a white band and an orange dot, a thin black cord
+        hk.push(hang(ex(roundRect(.054, .086, .006), .0022).translate(0, -.062, 0), 0x2e69b0, 0));
+        hk.push(hang(new THREE.BoxGeometry(.054, .011, .0008).translate(0, -.082, .0024), 0xf2f4f6, 0));
+        hk.push(hang(new THREE.CircleGeometry(.0085, 24).translate(0, -.046, .0024), 0xf08a24, 0));
+        hk.push(hang(new THREE.TorusGeometry(.0105, .0009, 6, 24).translate(0, -.0125, .001), 0x15161a, 0));
+        // the house keys (peg 2): a steel ring, a brass key and a nickel key, and a red leather tag
+        hk.push(hang(new THREE.TorusGeometry(.0125, .0013, 8, 28).translate(0, -.016, .001), 0xcfd2d6, 1));
+        const keyGeos = (hex, dx, dy, rot, len) => {
+          const bow = new THREE.CylinderGeometry(.0095, .0095, .002, 22).rotateX(Math.PI / 2).translate(0, -.0475, 0);
+          const blade = new THREE.BoxGeometry(.0065, len, .0016).translate(0, -.0475 - len / 2 - .006, 0);
+          const teeth = [.3, .55, .8].map((t) => new THREE.BoxGeometry(.0034, .0036, .0016).translate(.005, -.0475 - .006 - len * t, 0));
+          return [bow, blade, ...teeth].map((g) => hang(g.rotateZ(rot).translate(dx, dy, 0), hex, 1));
+        };
+        hk.push(...keyGeos(0xcaa45a, -.007, -.004, .1, .038), ...keyGeos(0xc9ced4, .009, -.012, -.13, .034));
+        hk.push(hang(ex(roundRect(.022, .036, .006), .002).translate(-.014, -.062, .0016), 0xb8352a, 1));
+        hk.push(hang(new THREE.TorusGeometry(.0055, .0008, 6, 16).translate(-.014, -.04, .0016), 0xcfd2d6, 1));
+        solid(hk, "entry-key-board-items");
+      }
     }
 
     // ---- 3. series night: the coffee table, the remote on the sofa ----
@@ -5427,7 +5498,7 @@ let lanternMat = null;
     scene.add(group);return {group,pot,leaves,buds};
   }
   // Compact umbrella stand by the entrance: a ceramic vessel and one folded umbrella.
-  const umbrellaStand = new THREE.Group(); umbrellaStand.name='entry-umbrella-stand'; umbrellaStand.position.set(2.38,0,2.08);
+  const umbrellaStand = new THREE.Group(); umbrellaStand.name='entry-umbrella-stand'; umbrellaStand.position.set(W / 2 - .105, .006, 2.30); /* 2026-12-20: in the corner, beside the new shoe cabinet, on the tile */
   // Original hand-painted botanical ornament: cobalt, leaf green and warm ochre on ivory.
   const paintedCeramic=canvasTex(512,512,(ctx,w,h)=>{
     ctx.fillStyle='#eee2ca';ctx.fillRect(0,0,w,h);
