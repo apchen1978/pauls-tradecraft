@@ -274,3 +274,33 @@ test("plain-words glossary: Before Sailing explains FOB, B/L, PO, peak funding a
     }
   }
 });
+
+test("Funding follows the previewed clause and the last safe day", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await expect(page.locator(".pt-stakes")).toContainText("$7,200");
+  await act(page,"buy");
+  await expect(page.locator(".pt-impact")).toContainText("$0.30");
+  await act(page,"site");
+  await expect(page.locator(".pt-impact")).toContainText("$10,800");
+  await page.locator("#pt-cost").fill("1240");
+  await act(page,"bid");
+  await expect(page.locator("#ledger")).toContainText("$22,800");
+  await act(page,"pin-ship");
+  await expect(page.locator("#ledger")).toContainText("$11,400");
+  await act(page,"edited");
+  await act(page,"late-14");
+  await expect(page.locator("#ledger")).toContainText("$11,400");
+  await act(page,"late-15");
+  await expect(page.locator("#ledger")).toContainText("$22,800");
+  await act(page,"again");
+  await act(page,"mill");
+  await expect(page.locator(".pt-impact")).toContainText("$300");
+  await act(page,"buy");
+  await act(page,"bid");
+  await act(page,"edited");
+  await act(page,"late-9");
+  await expect(page.locator("#ledger")).toContainText("$13,860");
+  await act(page,"late-10");
+  await expect(page.locator("#ledger")).toContainText("$22,500");
+});
