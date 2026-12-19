@@ -31,17 +31,17 @@ AI Lab 下一輪可從「同一個問題，兩位主管怎麼帶出不同的助�
 
 ## 往下一步的驗收
 
-- 新訪客能在第一屏做出一次有意義的選擇，熟手可直達原工作台。
+- 訪客能在第一屏看見名單與優先研究數量，點進公司可核對聯絡方向與資料缺口。
 - 讓兩位主管在相同資料上各寫一份工作交代。請第三人說出兩份指令會導致哪個行動不同，哪個資訊缺口尚未補上。
 - 若要證明訓練效率，先凍結相同案例與驗收標準，記錄真人時間、遺漏、錯放及退回次數。沒有對照前不報效益。
 - 先讓助理做低風險、可覆核的小任務。人保留報價、授信、寄樣、排產與對外聯絡的批准權。
 
 ## 第一個工作日
 
-預設入口在首次造訪時用一件工作交代取代多項設定。也可用 `?case=day` 重播。固定交辦旅行背包市場探索，查看公司背景、產品資料、示範客戶紀錄與授權，再收一頁研究簡報。主管回覆後，助理提出運費例外，只有選擇採用才把新規則帶進次日模擬信及可複製的交接文字。拒絕時保持原本的額度與人工覆核。樣品金額只計示範成本，借出樣品不預設已收回。沒有寫入企業規則、客戶庫或記憶服務。
+預設入口先列出目前產品的合成企業名單、優先順序、示範信箱與來源數。列印企業背景時保留待核與資料限制。可由「AI 業務晨報」或 `?case=day` 重播。固定交辦旅行背包市場探索，查看公司背景、產品資料、示範客戶紀錄與授權，再收一頁研究簡報。主管回覆後，助理提出運費例外，只有選擇採用才把新規則帶進次日模擬信及可複製的交接文字。拒絕時保持原本的額度與人工覆核。樣品金額只計示範成本，借出樣品不預設已收回。沒有寫入企業規則、客戶庫或記憶服務。
 
 幕後路徑 `?case=coach` 示範壁紙研究如何修正，`?case=sample` 讓人調整背包案例。原工作台仍可用 `?guide=0` 直達。三個入口的假設各自獨立，不推論訪客已授權寄件。
 
 ## AI Lab handoff
 
-The last simulated reply links to the existing context exercise at [AI Lab chapter 5](../public/ai-lab/index.html#c5). The link opens separately and passes only the selected language. No draft, record or company data is transferred. When the company-context lesson has a stable anchor, update `labChapter` in `associate.js` and the corresponding bilingual navigation checks. The reverse link for AI Lab is `/prototype/trade-radar/?lang=zh&case=day` or the same path with `lang=en`.
+The last simulated reply opens [AI Lab chapter 25](../public/ai-lab/index.html#company-context-kit) in a separate tab. The chapter links back to the first-day exercise. Chapters 5, 14, 16 and 22 link to day, day, coach and sample respectively. Only the language and exercise route travel between pages. Drafts, records and company data stay local.

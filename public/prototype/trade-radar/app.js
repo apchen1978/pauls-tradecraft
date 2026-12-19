@@ -1,4 +1,5 @@
-import { associate } from './associate.js?v=1'
+import { attachAssociate, clearBriefs } from './colleague.js'
+import { associate } from './associate.js?v=2'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { showMethod } from './method.js?v=3'
@@ -7,7 +8,7 @@ import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3
 import { copy, icon } from './copy.js'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
-import { renderGuide, tier, tierClass } from './guide.js?v=5'
+import { renderGuide, tier, tierClass } from './guide.js?v=6'
 import { firstOrder, updateCost } from './first-order.js?v=1'
 
 const $ = id => document.getElementById(id)
@@ -68,7 +69,7 @@ const pet = markets.findIndex(m=>m.id==='jp')
 let supplyRows=null, petRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
-let listOpen=false
+let listOpen=params.get('task')!=='P'
 const linksSupply = () => {
   const base=preset(backpack)
   return Object.keys(base).every(k=>k==='limit'||base[k]===query[k])
@@ -174,7 +175,7 @@ async function caseAction(key){
   scene='sample'
   if(key==='walk'){
     resetSupply(lot)
-    await run(preset(backpack))
+    await run(preset(backpack),true)
     $('journey').scrollIntoView({block:'start'})
     return
   }
@@ -219,30 +220,34 @@ function shell() {
   $('mode').textContent=tr('demo')
   $('language').textContent=t('中文','English')
   const market=markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country))
-  const artwork={
-    ae:['wallpaper', t('Partly unrolled wallpaper with a raised botanical pattern','半展開的植物壓紋壁紙')],
-    de:['curtain', t('Sunlight through a partly drawn curtain by a bay view window','陽光穿過半拉開的窗簾，窗外可見海灣')],
-    us:['carryon', t('Ruby red hard-shell suitcase with an extended handle and spinner wheels','寶石紅硬殼行李箱，拉桿微伸，底部帶有萬向輪')]
-  }[market?.id]
-  $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
-    <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
-    <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>
-    <button id="guideOpen" class="guide-open" aria-haspopup="dialog" aria-controls="guide">${t('New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁')}</button>
-    ${artwork ? `<img class="market-art" src="${artwork[0]}-1200.webp?v=2" srcset="${artwork[0]}-800.webp?v=2 800w, ${artwork[0]}-1200.webp?v=2 1200w" sizes="(max-width:760px) 95vw, 420px" width="1200" height="800" alt="${artwork[1]}">` : ''}`
-  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack)),markets,async i=>{
+  $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
+    <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
+    <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
+    <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
+    <div id="radar-kpi"></div>`
+  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl'}
+  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl'}
+  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack),true),markets,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
   })
   gate()
+  const grid=document.querySelector('.grid')
+  if(listOpen)grid.after(supply,$('petDesk'))
+  else $('listGate').before(supply,$('petDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span>${label(m.product)}<small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=2" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   if(!supply.hidden){
     const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
     tab.querySelector('b').textContent='SG / AE'
     tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
   }
   showMethod($('method'), market, zh)
+  if(!supply.hidden&&listOpen){
+    $('listGate').replaceChildren()
+    $('journey').insertAdjacentHTML('afterend',`<button id="showList">${t('Back to leads ↑','回到企業名單 ↑')}</button>`)
+  }
   $('heading').innerHTML=icon('filter')+t('Filter the sample list','篩選條件')
   const any=t('Any','不限')
   const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(shown(draft[name]))}" maxlength="100" placeholder="${hint}"
@@ -284,8 +289,17 @@ function tools() {
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
     t('Ranking uses your supply terms. The recommended trial route comes first when sorted by fit. Buyer acceptance is unverified.','已套用供貨條件；按匹配度排序時，優先顯示推演推薦的通路。買方是否接受仍待查證。')
   if(notice.textContent!==scope) notice.textContent=scope
+  const stats=[
+    [visible.length,t('Leads shown','目前名單')],
+    [visible.filter(r=>tier(r.score)==='A').length,t('Priority A','優先研究 A')],
+    [visible.filter(r=>r.contact).length,t('Inbox listed','有示範信箱')],
+    [visible.filter(r=>r.evidence.length>=2).length,t('2+ sources','兩筆以上來源')]
+  ]
+  $('radar-kpi').innerHTML=stats.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span>
+    <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
   $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
+    ${applied&&listOpen?`<button id="termsJump">${t('Supply terms','供貨條件')} ↓</button>`:''}
     <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Tier A only','只看 A 級')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
     <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
@@ -349,8 +363,13 @@ function detail() {
     ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
     <p>${esc(label(r.country))} · ${label(types[r.type])} · ${r.size?esc(r.size)+' '+t('staff','人'):tr('unknown')}</p>
     <p>${esc(category(r))} · ${label(r.channel)}</p>
-    <div class="manage">${action(r,'short',tr(pressed(r,'short')?'remove':'add'),icon('short')+tr(pressed(r,'short')?'remove':'add'))}
+    <div class="colleague"></div>
+    <div class="manage"><button id="briefPrint">${t('Print / PDF','列印／PDF')}</button>${action(r,'short',tr(pressed(r,'short')?'remove':'add'),icon('short')+tr(pressed(r,'short')?'remove':'add'))}
     ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>
+    <div class="lead-contact"><b>${t('First contact · demo only','第一聯絡窗口 · 示範')}</b>
+      <strong>${esc(r.contact??t('No inbox on file','尚無信箱'))}</strong>
+      <p>${r.type==='contractor'?t('Ask project procurement who issues the PO.','向專案採購確認誰簽發採購單。'):r.type==='retailer'?t('Ask the category buyer who approves new lines.','請品類買手確認誰能核准新品上架。'):t('Ask for the buyer who approves new suppliers.','請轉負責新供應商審批的採購主管。')}</p>
+    </div>
     <label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
     <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
       t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
@@ -361,9 +380,11 @@ function detail() {
     <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}${r.supplyGaps?.length?t(' A supply conflict caps fit at 49.',' 供貨有衝突時，匹配度最高 49。'):''}</small>
     <dl>${field('reason',[reason(r),...supplyLabels(r)].join(' · '))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
     ${field('sources',label(r.observation)+'\n'+refs(r))}${field('contact',r.contact??tr('unknown'))}
+    <dt>${t('Operating since / buying authority / intent','開始營運年份／採購權／意願')}</dt><dd>${t('Not verified. Check the company register, then ask who can issue a purchase order.','均待核。先核對公司登記，再確認誰有權下單。')}</dd>
     ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}</dl>
     <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
     <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
+  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length)
 }
 
 function render() {
@@ -389,11 +410,12 @@ async function refresh() {
   rows=nextRows
   render()
 }
-async function run(q) {
+async function run(q,walk=false) {
+  listOpen=!walk
   scene='sample'
   entry.hidden=true
   query=draft=q
-  history.replaceState(null,'','?lang='+lang()+(q.product===markets[backpack].product[0]?'&task=P':''))
+  history.replaceState(null,'','?lang='+lang()+(walk?'&task=P':''))
   view='all'
   selected=undefined
   filter=''
@@ -402,7 +424,7 @@ async function run(q) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches && !$('method').open) ($('supplyDesk').hidden ? $('results') : $('supplyDesk')).scrollIntoView()
+  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : $('results')).scrollIntoView()
   $('panel').scrollTop=0
 }
 
@@ -495,18 +517,46 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
+  if(b.id==='termsJump') ($('supplyDesk').hidden?$('petDesk'):$('supplyDesk')).scrollIntoView()
+  if(b.id==='briefPrint') {
+    $('companyReport')?.remove()
+    const r=current()
+    if(!r)return
+    const target=document.createElement('article')
+    target.id='companyReport'
+    const source=b.closest('aside,dialog')
+    const fields=[
+      [t('Market / role','市場與角色'),label(r.country)+' · '+label(types[r.type])],
+      [t('Website / inbox','網站與信箱'),[r.domain,r.contact].map(v=>v||tr('unknown')).join(' · ')],
+      [t('Operating since','開始營運年份'),t('Unknown. Check the registry.','待核對公司登記及營運紀錄。')],
+      [t('Products / channel','產品與通路'),category(r)+' · '+label(r.channel)],
+      [t('Evidence','背景線索'),label(r.observation)],
+      [t('Commercial fit','商業適配'),reason(r)+' · '+tr(r.confidence)],
+      [t('Risk','待核實'),risk(r)+' '+t('Purchasing authority and intent remain unknown.','採購權與意願未知。')],
+      [t('Who to contact','聯絡方向'),source.querySelector('.lead-contact p').textContent],
+      [t('First question','開發切入點'),r.supplyGaps?.length?supplyLabels(r).join(' · '):approach(r)],
+      [t('Source references','資料出處'),refs(r)]
+    ]
+    target.innerHTML=`<b>TRADERADAR　/　${t('SYNTHETIC COMPANY BRIEF','企業背景簡報 · 合成示範')}</b><h1>${esc(r.name)}</h1>
+      <p>${t('Research priority only. Example domains and contacts are not for outreach.','僅供研究排序。示範網域及信箱不可用於實際聯絡。')}</p>
+      <dl>${fields.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
+    document.body.append(target)
+    window.addEventListener('afterprint',()=>target.remove(),{once:true})
+    window.print()
+  }
   if(b.id==='guideOpen') $('guide').showModal()
   if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
   if(b.id==='close') $('drawer').close()
   if(b.id==='language') {
     zh=!zh
-    history.replaceState(null,'','?lang='+lang()+($('supplyDesk').hidden?'':'&task=P'))
+    history.replaceState(null,'','?lang='+lang()+(!entry.hidden?'&case='+scene:!listOpen?'&task=P':''))
     shell()
     await refresh()
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
     pool={}
+    clearBriefs()
     $('method').open=false
     resetSupply()
     resetPet()
@@ -535,16 +585,11 @@ if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) que
 shell()
 if(location.hash==='#method' && !$('method').hidden) $('method').open=true
 await refresh()
-let firstVisit=true
-try {
-  firstVisit=!sessionStorage.getItem('trade-radar.case.seen')
-  sessionStorage.setItem('trade-radar.case.seen','1')
-} catch { /* The demo also runs without storage. */ }
 if(params.get('guide')==='1') $('guide').showModal()
 else if(params.get('case')==='sample')await caseAction('initial')
 else if(params.get('case')==='coach'){
   scene='coach'
   showCase()
-}else if(params.get('case')==='day'||(firstVisit&&!params.has('task')&&!location.hash&&params.get('guide')!=='0')){
+}else if(params.get('case')==='day'){
   await runDay('initial')
 }

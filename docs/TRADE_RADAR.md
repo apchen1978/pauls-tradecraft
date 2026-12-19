@@ -76,3 +76,9 @@ The default backpack preset ranks from the same simulated route comparison as th
 The Japan preset uses two synthetic retail routes. A mixed-colour 100-unit MOQ prefers the boutique; a 300-unit MOQ moves the chain to the top and flags the boutique as over its assumed 120-unit lot cap. Removing colour mixing also makes the boutique ineligible. Over 600 units, neither route is recommended. The next question changes from mixed-colour trial terms to shelf approval, packaging and replenishment. The simulator applies to the unmodified Japan preset search, not saved views or a different search. All names and terms are fictional.
 
 See [Human–AI co-creation and the manager’s role](TRADE_RADAR_CO_CREATION.md) for the guided experience and its evidence boundaries.
+
+## Lead desk and digital associate
+
+The default route opens the five-product sample list. The counters follow the visible rows. A listed demo inbox does not prove reachability. The separate guided route still opens the backpack list at the buyer stage. The company brief prints through the browser, including evidence, unknowns and a first contact direction.
+
+The digital associate offers an alternative research path and editable internal handoffs for company research, a commercial pack outline, a draft email or quotation follow-up. Templates use sample records and a per-company manager note kept in page memory. They do not research live accounts, send messages, monitor an inbox or run unattended. The AI Lab link opens the company context kit without sending the draft.
