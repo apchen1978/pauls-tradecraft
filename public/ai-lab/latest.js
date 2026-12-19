@@ -179,7 +179,7 @@ export const LATEST = [
   },
   {
     date: "2026-04-07",
-    tag: "inUse",
+    tag: "watching",
     zh: {
       title: "Addy Osmani：agent 可以平行，人的判斷不行",
       what: "Google 的 Addy Osmani 在 2026 年 4 月寫道：agent 的工作可以一份份複製，人的判斷卻不行；評估、決定、信任、整合，在人這一端只能一件一件來。他說自己一般一次大約只看得住三到四條。他也提醒，agent 產出得比人看懂得快，沒看懂的部分會像債一樣越積越多，同時開得越多，積得越快。",
