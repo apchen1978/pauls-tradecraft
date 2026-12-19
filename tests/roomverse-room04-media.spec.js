@@ -129,11 +129,11 @@ test("Adagio retains the original take when the new files are unavailable", asyn
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
 });
 
-test("Room 04 Night on the Bund falls back from v5 to v4 when v5 returns 503", async ({ page }) => {
+test("Room 04 Night on the Bund falls back from v6 to v5 when v6 returns 503", async ({ page }) => {
   test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/audio/room04-track-2-v5.*", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/audio/room04-track-2-v6.*", (route) => route.fulfill({ status: 503 }));
   await openRecord(page);
   await clickRecord(page);
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().track), { timeout: 15000 }).toBe(0);
@@ -143,7 +143,7 @@ test("Room 04 Night on the Bund falls back from v5 to v4 when v5 returns 503", a
   });
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().track), { timeout: 15000 }).toBe(2);
   await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 45000 }).toBeGreaterThan(0.1);
-  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v4\.(m4a|ogg)$/);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v5\.(m4a|ogg)$/);
   expect(await page.evaluate(() => window.__room04.soundState().backend)).toBe("media");
   expect(errors).toEqual([]);
 });
@@ -152,7 +152,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v4", "v3", "v5", "v4"][index];
+      const version = ["v4", "v3", "v6", "v4"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
@@ -198,7 +198,7 @@ test("Room 04 plays the sides in the written order and goes round again", async 
       await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /first-train\.webp/);
       await expect(page.locator("#bubble [data-line]")).toContainText("雨霽首班車");
     }
-    if (step === 2) await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v5\.(m4a|ogg)$/);
+    if (step === 2) await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v6\.(m4a|ogg)$/);
   }
   expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "雨霽首班車", "慢板"]);
 });

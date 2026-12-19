@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=nylon1";
+import { COPY, TRACKS } from "./tracks.js?v=bund6";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -266,7 +266,7 @@ async function makePlayer(track) {
     return { player, start: () => player.start(track.index), stop: () => player.stop(), state: () => player.state() };
   }
   if (track.engine === "cafe") {
-    const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=sessions1");
+    const { createRoomSound } = await import("/prototype/roomverse-3d/cafe/sound.js?v=bund6");
     const player = createRoomSound();
     const options = track.room01Day ? { vinyl: false, bpm: 100 } : track.room01NoVinyl ? { vinyl: false } : {};
     return { player, start: () => player.start(track.index, false, options), stop: () => player.stop(), state: () => player.state() };

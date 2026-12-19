@@ -85,6 +85,51 @@ const BUND_NIGHT_HORN = {
   23: [[2, 74, 0.9], [3, 71, 0.9]],
   25: [[2.5, 72, 1.5]],
 };
+// Bund at Night, take 6 (Paul 2026-12-19: rework it the way 追劇夜 is built). One story: a walk along the Bund at night,
+// a quiet tune, a warmer turn, one full swell, then home. Every bar's piano tune is written (no random notes), the
+// opening sigh (G F Eb C) comes back unchanged at bars 12 and 20, the piano leaves room where the muted trumpet answers,
+// each bar has its own level (softest 0.45, loudest 1.4), the band comes in by sections, the trumpet joins the tune
+// only once (bars 20-22) and the piece ends on a held low C. ?take=bund-v5 keeps the previous take for comparison.
+const BUND_V5 = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "bund-v5";
+const BUND_THEME = [
+  [[0, 79, 1.5], [1.5, 77, 0.5], [2, 75, 1], [3, 72, 1]],                 // Cm6: the sigh, G F Eb C
+  [[0.5, 77, 1], [1.5, 80, 1], [2.5, 77, 0.5], [3, 74, 1]],               // Fm6: F Ab F D
+  [[0, 75, 1.5], [1.5, 74, 0.5], [2, 71, 2]],                              // Cm(maj7): Eb D, down to B
+  [[0, 74, 0.5], [0.5, 77, 0.5], [1, 80, 1]],                              // G7b9: D F Ab, then the trumpet answers
+];
+const BUND_THEME_B = [
+  [[0, 79, 1.5], [1.5, 77, 0.5], [2, 75, 0.5], [2.5, 79, 0.5], [3, 81, 1]], // Cm6: the sigh turns up to A
+  [[0, 80, 1.5], [1.5, 77, 0.5], [2, 74, 1], [3, 72, 1]],                   // Fm6: Ab F D C
+  [[0, 75, 1], [1, 79, 1], [2, 83, 1.5], [3.5, 79, 0.5]],                   // Cm(maj7): reaches up to B
+  [[0, 80, 1.5]],                                                            // G7b9: one held Ab, the trumpet answers
+];
+const BUND_SCORE = {
+  tune: [
+    ...BUND_THEME,                                                            // 0-3 the tune, quietly
+    ...BUND_THEME_B,                                                          // 4-7 the tune answered
+    [[3.5, 80, 0.5]],                                                         // 8 Fm6: the trumpet leads the bridge
+    [[0, 79, 1], [1, 77, 0.5], [1.5, 74, 0.5], [2, 71, 1], [3, 74, 1]],      // 9 G7b9
+    [[2.1, 81, 0.6]],                                                         // 10 Cm6: the trumpet again
+    BUND_THEME[3],                                                            // 11 G7b9: the same call as bar 3
+    ...BUND_THEME,                                                            // 12-15 the tune comes back unchanged
+    [[0, 79, 2], [2, 75, 1], [3, 72, 1]],                                     // 16 Abmaj7: the warmer turn
+    [[0, 74, 1.5], [1.5, 75, 0.5], [2, 79, 1], [3, 82, 1]],                   // 17 Ebmaj7: up to Bb
+    [[0, 80, 1.5]],                                                           // 18 Dm7b5: the trumpet pulls back
+    [[0, 71, 0.5], [0.5, 74, 0.5], [1, 77, 0.5], [1.5, 80, 0.5], [2, 83, 1], [3, 80, 0.5], [3.5, 79, 0.5]], // 19 G7b9: climbs into the swell
+    BUND_THEME[0], BUND_THEME_B[1], BUND_THEME_B[2], BUND_THEME[3],           // 20-23 the swell: the sigh, unchanged, in octaves
+    [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]],                                   // 24 G7b9: B D F
+    [[0, 75, 1], [1.5, 72, 1], [2.5, 60, 3]],                                 // 25 Cm6: Eb C, and the low C held
+  ],
+  level: [0.45, 0.5, 0.55, 0.6, 0.66, 0.72, 0.8, 0.78, 0.9, 0.95, 1, 0.95, 0.9, 0.92, 0.96, 0.9,
+    0.58, 0.62, 0.68, 0.95, 1.36, 1.3, 1.4, 1.15, 0.82, 0.6],
+  octave: new Set([20, 21, 22]),                                               // piano doubles the tune an octave down
+  // The trumpet sings the tune with the piano only in the swell; [beat, note, beats, weight] as in the answers.
+  lead: {
+    20: [[0, 79, 1.4, 0.9], [1.72, 77, 0.45, 0.78], [2, 75, 0.9, 0.86], [3, 72, 0.9, 0.8]],
+    21: [[0, 80, 1.4, 0.92], [1.72, 77, 0.45, 0.8], [2, 74, 0.9, 0.86], [3, 72, 0.9, 0.82]],
+    22: [[0, 75, 0.9, 0.86], [1, 79, 0.9, 0.9], [2, 83, 1.4, 1], [3.72, 79, 0.3, 0.7]],
+  },
+};
 export const CAFE_ALLEY_BARS = CLASSIC ? 18 : 26; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
   { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
@@ -97,7 +142,7 @@ const TRACKS = [
       copyBar(ALLEY[3], { ending: true, tune: [[0, 72, 1], [1.5, 74, 1], [3, 77, 1]] }), // C13: C, D, F
       copyBar(ALLEY[0], { ending: true, tune: [[0, 76, 1], [1.5, 77, 1], [2.5, 65, 1.5]] }), // Fmaj9: E, F, and the low F held
     ], CLASSIC ? [] : ALLEY_EXT) },
-  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: CLASSIC ? 18 : 26, horn: true, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
+  { title: "夜色外灘", bpm: 66, swing: 0.22, filter: 2000, length: CLASSIC ? 18 : 26, horn: true, score: CLASSIC || BUND_V5 ? null : BUND_SCORE, bass: [[0, 0, 1.4], [1.5, 7, 0.8], [2.5, 0, 1.0], [3.5, -2, 0.5]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.025], [3.66, 0.025]], stabs: [[0, 0.08], [2.5, 0.045]],
     bars: pass(BUND_NIGHT, [BUND_NIGHT[1], BUND_NIGHT[3], BUND_NIGHT[0], BUND_NIGHT[3]], [
       copyBar(BUND_NIGHT[3], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 77, 1]] }), // G7b9: B, D, F
       copyBar(BUND_NIGHT[0], { ending: true, tune: [[0, 75, 1], [1.5, 72, 1], [2.5, 60, 1.5]] }), // Cm6: Eb, C, and the low C held
@@ -245,7 +290,7 @@ export function createRoomSound() {
   // A missing sample leaves the previous arrangement available, even on a cold start.
   let kit, kitLoading, bundRoom, bundDry;
   function loadBundKit() {
-    const paths = ["sunset/cello_G2", "morning/cajon_ghost", "morning/shaker_dn", "morning/shaker_up", "horn/Bb4", "horn/D5", "horn/F5"];
+    const paths = ["sunset/cello_G2", "morning/cajon_ghost", "morning/shaker_dn", "morning/shaker_up", "horn/Bb4", "horn/D5", "horn/F5", "horn/A5"];
     kitLoading ??= Promise.all(paths.map(async name => {
       const response = await fetch(new URL("../audio/" + name + ".mp3", import.meta.url));
       if (!response.ok) throw Error(name);
@@ -290,9 +335,87 @@ export function createRoomSound() {
     23: [[2.02,74,.94,.79],[3.015,71,.69,.6]],
     25: [[2.52,72,1.31,.73]]
   };
+  // Take 6 trumpet (Paul 2026-12-19: the trumpet has never sounded good). What was wrong with the old voicing:
+  // each sample opens with a loud blat, and F5 then sinks about 10 dB for a third of a second, so every note
+  // honked and then went hollow; G5, Ab5 and B5 were F5 played up to six semitones fast (a thin, nasal tone); and
+  // every note swelled, swept its filter and slid up to 31 cents flat at its end. Now each note starts past the
+  // blat on the steady part of the nearest of four samples (A5 added), fades in on its own, holds a level tone
+  // with a little late vibrato, keeps its pitch to the end and rings into a longer, softer room of its own.
+  const HORN_SAMPLES = [[70, 4, 0.24, 1], [74, 5, 0.24, 1], [77, 6, 0.48, 1.3], [81, 7, 0.36, 1.18]]; // [note, kit index, steady offset s, level]
+  let hornVerb;
+  // Paul 2026-12-19 (second listen): more reverb and delay on the trumpet. A dark hall of about 2.6 s with a short
+  // pre-delay, and a dotted-eighth echo that bounces left and right and darkens as it fades.
+  function hornRoom(beat) {
+    if (hornVerb) return hornVerb;
+    let hseed = 53; const hrnd = () => (hseed = (hseed * 16807) % 2147483647) / 2147483647;
+    const sr = ctx.sampleRate, pre = Math.floor(sr * 0.022), length = Math.floor(sr * 2.8), buffer = ctx.createBuffer(2, length, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch); let last = 0;
+      for (let i = pre; i < length; i++) {
+        const x = (i - pre) / sr; last = last * 0.42 + (hrnd() * 2 - 1) * 0.58;
+        data[i] = last * Math.exp(-6.9 * x / 2.6) * Math.min(1, x / 0.012) * (1 - i / length);
+      }
+    }
+    const node = (make, set) => { const n = make(); set(n); return n; };
+    const out = outFor(true), input = ctx.createGain(), hall = ctx.createConvolver();
+    hall.buffer = buffer;
+    const hallIn = node(() => ctx.createBiquadFilter(), (n) => { n.type = "highpass"; n.frequency.value = 280; });
+    const hallTone = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 3600; });
+    const hallOut = node(() => ctx.createGain(), (n) => { n.gain.value = 0.34; });
+    hallIn.connect(hall); hall.connect(hallTone); hallTone.connect(hallOut); hallOut.connect(out);
+    // Dotted-eighth ping-pong echo, kept below the dry note.
+    const time = 0.75 * beat;
+    const left = node(() => ctx.createDelay(2), (n) => { n.delayTime.value = time; });
+    const right = node(() => ctx.createDelay(2), (n) => { n.delayTime.value = time; });
+    const feedL = node(() => ctx.createGain(), (n) => { n.gain.value = 0.36; }), feedR = node(() => ctx.createGain(), (n) => { n.gain.value = 0.36; });
+    const darkL = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 2300; });
+    const darkR = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 2300; });
+    const echoIn = node(() => ctx.createBiquadFilter(), (n) => { n.type = "highpass"; n.frequency.value = 380; });
+    const panL = node(() => ctx.createStereoPanner(), (n) => { n.pan.value = -0.65; }), panR = node(() => ctx.createStereoPanner(), (n) => { n.pan.value = 0.65; });
+    const echoOut = node(() => ctx.createGain(), (n) => { n.gain.value = 0.26; });
+    echoIn.connect(left); left.connect(feedL); feedL.connect(darkL); darkL.connect(right); right.connect(feedR); feedR.connect(darkR); darkR.connect(left);
+    left.connect(panL); right.connect(panR); panL.connect(echoOut); panR.connect(echoOut); echoOut.connect(out);
+    const echoToHall = node(() => ctx.createGain(), (n) => { n.gain.value = 0.5; }); echoOut.connect(echoToHall); echoToHall.connect(hallIn);
+    input.connect(out);
+    const toHall = node(() => ctx.createGain(), (n) => { n.gain.value = 1; }); input.connect(toHall); toHall.connect(hallIn);
+    const toEcho = node(() => ctx.createGain(), (n) => { n.gain.value = 1; }); input.connect(toEcho); toEcho.connect(echoIn);
+    return (hornVerb = input);
+  }
+  function playLine(bar, start, beat, level, notes) {
+    const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
+    pan.connect(hornRoom(beat));
+    notes.forEach(([at, key, beats, weight], i) => {
+      let pick = HORN_SAMPLES[0];
+      for (const item of HORN_SAMPLES) if (Math.abs(item[0] - key) < Math.abs(pick[0] - key)) pick = item;
+      const [root, index, offset, trim] = pick, rate = Math.pow(2, (key - root) / 12);
+      const first = i === 0, last = i === notes.length - 1;
+      const connected = !first && at - notes[i - 1][0] - notes[i - 1][2] < 0.15;
+      const t = start + at * beat, length = Math.min(beats * beat, (2.35 - offset) / rate - 0.25);
+      const amount = 0.14 * level * weight * trim, release = last ? 0.32 : 0.16;
+      const src = ctx.createBufferSource(), env = ctx.createGain(), lp = ctx.createBiquadFilter();
+      src.buffer = kit[index]; src.playbackRate.value = rate;
+      const cents = src.detune, drift = Math.sin(2.7 * bar + 1.8 * i);
+      cents.setValueAtTime(connected ? 0 : -6, t); cents.linearRampToValueAtTime(drift, t + 0.06);
+      if (length > 0.75) for (let x = 0.42; x < length; x += 0.02) { // late, narrow vibrato on long notes only
+        const depth = Math.min(4, (x - 0.42) * 9);
+        cents.linearRampToValueAtTime(drift + depth * Math.sin(6.283 * 5.1 * x + bar), t + x);
+      }
+      const attack = connected ? 0.03 : 0.055;
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(amount * 0.9, t + attack);
+      env.gain.linearRampToValueAtTime(amount, t + Math.max(attack + 0.01, length * 0.3));
+      env.gain.setValueAtTime(amount, t + length * 0.8);
+      env.gain.linearRampToValueAtTime(amount * 0.82, t + length);
+      env.gain.exponentialRampToValueAtTime(0.00003, t + length + release);
+      lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.value = 2500 + weight * 700;
+      src.connect(lp); lp.connect(env); env.connect(pan);
+      src.start(t, offset + (connected ? 0.05 : 0)); src.stop(t + length + release + 0.02); noteCount += 1;
+    });
+  }
   function playAnswer(bar, start, beat, level) {
-    const notes = answers[bar];
+    const score = TRACKS[trackIndex].score, notes = score?.lead[bar] ?? answers[bar];
     if (!notes) return;
+    if (score) return playLine(bar, start, beat, level, notes);
     const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
     pan.connect(outFor(true));
     notes.forEach(([at,key,beats,weight], i) => {
@@ -338,7 +461,7 @@ export function createRoomSound() {
     const inBar = barIndex % track.bars.length;
     const isBridge = chorus === 4 && Boolean(track.bridge), isFinale = chorus === 5 && Boolean(track.bridge), isFinaleEnd = isFinale && inBar === track.bars.length - 1;
     const bar = isBridge ? track.bridge[inBar] : isFinaleEnd ? track.finaleEnd : track.bars[inBar];
-    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, barGain = bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio/Bund at Night extension turns
+    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, score = horn ? track.score : null, barGain = score ? score.level[inBar] : bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio/Bund at Night extension turns
     if (isFinaleEnd) {
       bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08 * finaleBoost, barLength * 0.92, track.filter));
       bass(t0, bar.bass, beat * 2.8, polish);
@@ -353,24 +476,33 @@ export function createRoomSound() {
       bundDry ??= bundOutput(master);
       const breathe = [0.96, 0.82, 1, 0.78][inBar % 4], sway = Math.sin(inBar * 2.26);
       const focus = BUND_NIGHT_HORN[inBar] ? 0.85 : 1;
+      // Take 6 brings the band in by sections: bars 0-3 piano, one bass note and a soft shaker; the cajon joins at bar 4,
+      // steps out for the warmer turn (16-18), rolls in under bar 19 and leaves the last bar to the held chord.
+      const intro = score && inBar < 4, hush = score && inBar >= 16 && inBar < 19, last = score && inBar === track.bars.length - 1;
+      const low = score ? Math.sqrt(barGain) : barGain; // the bass and the trumpet follow the swell more gently than the piano
       for (const [at, level] of track.stabs) {
+        if ((intro || last) && at) continue;
         const roll = (at ? 0.69 : 1) * (1 + sway * 0.13);
         bar.chord.forEach((note, i) => piano(t0 + at * beat + (at ? 0.067 : 0.01) +
           [0, 0.046, 0.082, 0.126, 0.17, 0.2][i] * roll, note,
           level * barGain * breathe * focus * (i === 0 ? 0.94 : 0.81),
-          beat * (at ? 1.16 : 2.65), track.filter, true));
+          beat * (last ? 4.2 : at ? 1.16 : 2.65), track.filter, true));
       }
       for (const [at, shift, length] of track.bass) {
+        if ((intro || last) && at && at !== 2.5) continue;
         const t = t0 + at * beat + (at ? 0.048 + sway * 0.013 : 0);
         bundHit(0, t, Math.pow(2, (bar.bass + shift - 43)/12),
-          barGain * (at ? 0.155 : 0.216) * (at === 3.5 ? 0.74 : 1),
-          length * beat * 0.92, 530, 0.195 + 0.04 * sway);
+          low * (at ? 0.155 : 0.216) * (at === 3.5 ? 0.74 : 1),
+          (last && !at ? 3.6 : length) * beat * 0.92, 530, 0.195 + 0.04 * sway);
       }
       for (const [at, level, back] of track.brush) {
+        if (last && at > 1) continue;
         const t = t0 + beat * at + (back ? 0.033 : 0.016) + 0.009 * Math.sin(inBar * 2.1 + at);
-        if (back) bundHit(1, t, 0.86 + sway * 0.027, 0.039 * breathe * barGain, 0.21, 2450);
-        bundHit(back ? 2 : 3, t + 0.005, 0.82 - sway * 0.05, level * 1.2 * barGain * breathe, 0.2, 6050);
+        if (back && !intro && !hush) bundHit(1, t, 0.86 + sway * 0.027, 0.039 * breathe * barGain, 0.21, 2450);
+        bundHit(back ? 2 : 3, t + 0.005, 0.82 - sway * 0.05, level * 1.2 * barGain * breathe * (intro || hush ? 0.7 : 1), 0.2, 6050);
       }
+      if (score && inBar === 19) [2, 2.5, 2.75, 3, 3.25, 3.5, 3.75].forEach((at, i) => // a cajon roll that leans into the swell
+        bundHit(1, t0 + at * beat + 0.02, 0.86 + i * 0.01, 0.024 + i * 0.006, 0.2, 2450));
     } else {
       // Room 01 borrows the score at 100 bpm. Leave that take and the classic arrangement alone.
       if (trackIndex === 0 && warm && !tempo) {
@@ -387,7 +519,7 @@ export function createRoomSound() {
       const micro = Math.sin(barIndex * 4.3 + idx * 1.9) * 0.008;
       if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, 0.015, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
     });
-    if (horn && kit) playAnswer(inBar, t0, beat, barGain);
+    if (horn && kit) playAnswer(inBar, t0, beat, score ? Math.sqrt(barGain) : barGain);
     else if (horn && BUND_NIGHT_HORN[inBar]) BUND_NIGHT_HORN[inBar].forEach(([at, midi, beats], idx) => { // smoky muted-trumpet echoes on Bund at Night phrase tails, bridge, and cadence
       const micro = Math.sin(barIndex * 6.1 + idx * 2.7) * 0.006;
       const dyn = 0.92 + 0.12 * Math.sin(barIndex * 2.9 + idx * 1.5);
@@ -411,7 +543,14 @@ export function createRoomSound() {
         if (chorus !== 0) lead(t, chorus === 3 ? note - 12 : note, (chorus === 3 ? 0.04 : 0.055) * dyn, len, "trumpet", polish, dyn);
       }
     });
-    if (bar.ending && bar.tune) bar.tune.forEach(([at, note, beats], idx) => {
+    if (score) score.tune[inBar].forEach(([at, note, beats], idx) => { // take 6: every bar's tune is written
+      const micro = Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006;
+      const dyn = (at % 1 ? 0.88 : at === 0 ? 1.06 : 1) * (1 + 0.05 * Math.sin(barIndex * 3.1 + idx * 1.7));
+      const t = Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro);
+      piano(t, note, 0.078 * dyn * barGain, beats * beat * 1.05, track.filter, room);
+      if (score.octave.has(inBar)) piano(t + 0.012, note - 12, 0.05 * dyn * barGain, beats * beat, track.filter, room);
+    });
+    else if (bar.ending && bar.tune) bar.tune.forEach(([at, note, beats], idx) => {
       const micro = room ? Math.sin(barIndex * 5.7 + idx * 2.3) * 0.006 : 0;
       const dyn = room ? 1 + 0.1 * Math.sin(barIndex * 3.1 + idx * 1.7) : 1;
       piano(Math.max(0, t0 + at * beat + (at % 1 ? track.swing * beat : 0) + micro), note, 0.075 * dyn * barGain, beats * beat, track.filter, room);
@@ -458,7 +597,7 @@ export function createRoomSound() {
   // The small-room send for Adagio (and Morning Light). Live playback and the offline render both call this,
   // so the files made for Room 04 carry the same room as the music played in the browser.
   const buildWarmBus = () => {
-    bundRoom = bundDry = warmBus = null;
+    bundRoom = bundDry = warmBus = hornVerb = null;
     if (CLASSIC || !ctx.createConvolver) return;
     warmBus = ctx.createGain(); warmBus.connect(master);
     const room = ctx.createConvolver(), send = ctx.createGain();
