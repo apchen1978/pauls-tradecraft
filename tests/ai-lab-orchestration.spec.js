@@ -25,7 +25,7 @@ test("Orchestration page data: the public trace is anonymised and matches the wr
   expect(COPY.zh.timeline.steps).toHaveLength(trace.length);
   expect(COPY.en.timeline.steps).toHaveLength(trace.length);
   expect(Object.keys(COPY.zh).sort()).toEqual(Object.keys(COPY.en).sort());
-  for (const key of ["hero", "arch", "specs", "timeline", "qa", "cards", "reflect", "links"]) expect(Object.keys(COPY.zh[key]).sort()).toEqual(Object.keys(COPY.en[key]).sort());
+  for (const key of ["hero", "guide", "arch", "specs", "timeline", "qa", "cards", "reflect", "links"]) expect(Object.keys(COPY.zh[key]).sort()).toEqual(Object.keys(COPY.en[key]).sort());
 
   // site rules: say "decision-maker" (負責人), never 老闆; no ROI or result claims
   const text = JSON.stringify(COPY);
@@ -50,8 +50,10 @@ for (const lang of ["zh", "en"]) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error)));
-      await page.goto(`${PAGE}?lang=${lang}`);
+      await page.goto(`${PAGE}?lang=${lang}&guide=0`);
       const c = COPY[lang];
+      await expect(page.locator("#orch-guide")).not.toHaveAttribute("open", "");
+      await expect(page.locator(".orch-summary li")).toHaveCount(3);
       await expect(page.locator("h1")).toHaveText(c.hero.title);
       await expect(page.locator(".orch-badges li")).toHaveCount(3);
 
@@ -60,7 +62,9 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".orch-node-human")).toHaveCount(1);
       await expect(page.locator(".orch-loop")).toHaveText(c.arch.loop);
 
-      // specs: each tab shows the real file text, verbatim
+      // specs: folded at the end for technical readers; each tab shows the real file text, verbatim
+      await expect(page.locator("#orch-specs-fold")).not.toHaveAttribute("open", "");
+      await page.locator("#orch-specs-fold > summary").click();
       for (const name of AGENTS) {
         await page.locator(`#orch-tab-${name}`).click();
         const raw = readFileSync(join(DIR, "agents", `${name}.md`), "utf8").replace(/\r\n/g, "\n");
@@ -91,7 +95,8 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".orch-case-before p")).toHaveText(c.qa.before[1]);
       await expect(page.locator(".orch-card")).toHaveCount(c.cards.items.length);
       await expect(page.locator(".orch-list li")).toHaveCount(c.reflect.agent.length + c.reflect.human.length);
-      await expect(page.locator(".orch-links a")).toHaveCount(3);
+      await expect(page.locator(".orch-links a")).toHaveCount(4);
+      await expect(page.locator(".orch-links a").first()).toHaveAttribute("href", `/?lang=${lang}#multi-agent-run`);
 
       // no real names or source addresses are visible, and nothing overflows
       const visible = await page.locator("#orch-main").innerText();
@@ -103,7 +108,7 @@ for (const lang of ["zh", "en"]) {
 }
 
 test("Orchestration page: language links switch the page, and the AI Lab chapter 23 links here", async ({ page }) => {
-  await page.goto(`${PAGE}?lang=zh`);
+  await page.goto(`${PAGE}?lang=zh&guide=0`);
   await expect(page.locator('[data-language-link="zh"]')).toHaveAttribute("aria-current", "page");
   await page.locator('[data-language-link="en"]').click();
   await expect(page.locator("h1")).toHaveText(COPY.en.hero.title);
@@ -113,4 +118,35 @@ test("Orchestration page: language links switch the page, and the AI Lab chapter
   await expect(page.locator("#c23 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=en");
   await page.goto("/ai-lab/?lang=zh");
   await expect(page.locator("#c23 .p3-orch-link")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=zh");
+});
+
+for (const lang of ["zh", "en"]) {
+  test(`Orchestration page ${lang}: the first-visit guide opens once, closes, reopens and jumps to a section`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const c = COPY[lang];
+    await page.goto(`${PAGE}?lang=${lang}`);
+    const guide = page.locator("#orch-guide");
+    await expect(guide).toBeVisible();
+    await expect(guide.locator("h2")).toHaveText(c.guide.title);
+    await expect(guide.locator(".orch-guide-steps li")).toHaveCount(c.guide.steps.length);
+    await guide.locator(".orch-guide-x").click();
+    await expect(guide).toBeHidden();
+    await page.reload();
+    await expect(page.locator("#orch-guide")).toBeHidden();
+    await page.locator("#orch-guide-open").click();
+    await expect(guide).toBeVisible();
+    await guide.locator(".orch-guide-alt").click();
+    await expect(guide).toBeHidden();
+    await expect(page.locator("#orch-timeline")).toBeInViewport();
+    expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))).toBeLessThanOrEqual(0);
+  });
+}
+
+test("Orchestration page zh: the reading path uses Chinese role names, with the English specs kept for technical readers", async ({ page }) => {
+  await page.goto(`${PAGE}?lang=zh&guide=0`);
+  await expect(page.locator(".orch-step")).toHaveCount(trace.length);
+  const main = page.locator("#orch-main > section:not(.orch-specs)");
+  const text = (await main.allInnerTexts()).join("\n");
+  expect(text).not.toMatch(/\b(researcher|enricher|writer|orchestrator|JSON|trace\.jsonl)\b/i);
+  expect(text).not.toMatch(/\bQA\b/);
 });

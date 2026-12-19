@@ -5,6 +5,7 @@ import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
+import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
@@ -73,6 +74,7 @@ export default function BelowFold({ onReady }) {
         <BeforeSailingFeature />
         <MgQuickPlay />
         <TradeRadarFeature />
+        <OrchestrationFeature />
         <OneDeal />
       </div>
       <About />

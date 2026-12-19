@@ -9,8 +9,8 @@ const COPY = {
         ["供應商", "證據沒齊時，不指定主廠；先打樣與驗證。", "看供應商評級台", "/prototype/supplier-scorecard/"],
         ["對外訊息", "任何對外送出的訊息，核准後才寄出。", "看 RFQ 交接紀錄", "/prototype/garage-rfq-workflow-001/"]
       ] },
-    roles: { title: "誰做什麼", intro: "兩種不同的證據：作品集的實際製作過程，以及 Orchestration Lab 的公開多 agent 流水線。",
-      portfolio: "這個作品集 · 真實做法", lab: "Orchestration Lab · 公開流程",
+    roles: { title: "誰做什麼", intro: "兩種不同的證據：作品集的實際製作過程，以及「多 agent 實錄」公開的一次真實執行。",
+      portfolio: "這個作品集 · 真實做法", lab: "多 agent 實錄 · 公開流程",
       people: [
         ["Paul", "定方向、提出商務問題並訂驗收標準。合併與發布由我核准。"],
         ["Claude Code", "核心發想夥伴。和 Paul 推演做法，寫任務卡、查證資料，依截圖與測試結果提出修改。"],
@@ -36,7 +36,7 @@ const COPY = {
       detailLabel: "給想看細節的人",
       detailIntro: "獨立檢查者沒有參與產出，也不沿用產出者的推理；它逐筆打開引用來源。對得上才通過，對不上就退回，並附原因。",
       rounds: ["資料檢查第 1 輪：退回 12 筆。", "資料檢查第 2 輪：退回 7 筆；第 3 輪通過。", "寫信檢查第 1 輪：退回 2 處；第 2 輪通過。"],
-      evidence: "Orchestration Lab 公開了已去識別的執行紀錄，可逐步查看研究、覆核與退件。", view: "看公開執行紀錄",
+      evidence: "「多 agent 實錄」公開了已去識別的執行紀錄，可逐步查看研究、覆核與退件。", view: "看公開執行紀錄",
       codes: [
         ["url_unreachable", "來源頁打不開，不能當成已核實。"],
         ["claim_not_on_page", "頁面能開，但找不到該主張。"],
@@ -59,7 +59,7 @@ const COPY = {
       ] },
     boundary: { title: "誠實的邊界", text: "詢價與供應商評級使用範例資料，只演示判斷流程；不是企業正式導入或實際成交，也沒有量化成果。案例沒有記錄哪個具名 AI 工具負責範例中的哪一步，因此不替它們分配工作。未知的事就寫未知。" },
     links: { title: "延伸看看", items: [
-      ["Orchestration Lab", "/ai-lab/orchestration/"], ["這是怎麼做出來的", "/ai-lab/how-made/"],
+      ["多 agent 實錄", "/ai-lab/orchestration/"], ["這是怎麼做出來的", "/ai-lab/how-made/"],
       ["90 秒詢價案例", "/prototype/rfq-90-seconds/"], ["供應商評級台", "/prototype/supplier-scorecard/"],
       ["我的工作方法", "/cases/how-i-run-ai-agents/"]
     ] }
@@ -74,8 +74,8 @@ const COPY = {
         ["Supplier", "If evidence is incomplete, name no primary supplier; start with samples and verification.", "See the supplier scorecard", "/prototype/supplier-scorecard/"],
         ["Outbound message", "Any external message is sent only after approval.", "See the RFQ handover record", "/prototype/garage-rfq-workflow-001/"]
       ] },
-    roles: { title: "Who does what", intro: "Two different kinds of evidence: how this portfolio was actually made, and the published multi-agent pipeline in Orchestration Lab.",
-      portfolio: "This portfolio · real practice", lab: "Orchestration Lab · published process",
+    roles: { title: "Who does what", intro: "Two different kinds of evidence: how this portfolio was actually made, and the published multi-agent run.",
+      portfolio: "This portfolio · real practice", lab: "Multi-agent run · published process",
       people: [
         ["Paul", "Sets the direction, frames the business question and defines the acceptance criteria. Approves merges and releases."],
         ["Claude Code", "Core brainstorming partner. Works through ideas with Paul, writes task cards, verifies facts and reviews screenshots and tests."],
@@ -101,7 +101,7 @@ const COPY = {
       detailLabel: "For those who want the detail",
       detailIntro: "The independent checker did not produce the work and does not reuse the producer's reasoning. It opens each cited source itself, accepts what matches, and returns mismatches with a reason.",
       rounds: ["Data check, round 1: 12 items sent back.", "Data check, round 2: 7 items sent back; round 3 passed.", "Letter check, round 1: 2 points sent back; round 2 passed."],
-      evidence: "Orchestration Lab publishes a de-identified run log so you can inspect the sequence of research, checks, and rejections.", view: "Inspect the public run log",
+      evidence: "The multi-agent run page publishes a de-identified run log so you can inspect the sequence of research, checks, and rejections.", view: "Inspect the public run log",
       codes: [
         ["url_unreachable", "The cited page could not be opened."],
         ["claim_not_on_page", "The page opens but does not state the claim."],
@@ -124,7 +124,7 @@ const COPY = {
       ] },
     boundary: { title: "The honest boundary", text: "The enquiry and supplier scorecard use example data to demonstrate a decision process. They are not a company rollout or actual deals, and there are no quantified results. The cases do not record which named AI tool did each example step, so no tool is assigned a step here. Unknowns remain unknown." },
     links: { title: "Explore the evidence", items: [
-      ["Orchestration Lab", "/ai-lab/orchestration/"], ["How this was made", "/ai-lab/how-made/"],
+      ["Multi-agent run", "/ai-lab/orchestration/"], ["How this was made", "/ai-lab/how-made/"],
       ["90-second RFQ example", "/prototype/rfq-90-seconds/"], ["Supplier scorecard", "/prototype/supplier-scorecard/"],
       ["How I work", "/cases/how-i-run-ai-agents/"]
     ] }

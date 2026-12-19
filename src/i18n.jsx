@@ -721,7 +721,7 @@ const dict = {
       adoptTitle: "一個人用 AI，和一整間公司一起用，差在哪裡？",
       adoptLead: "一個人用，公司只看到成果；一起用，做法被看見、經驗被留下，有機會慢慢長成公司自己的資產。",
       adoptCta: "走進導入篇",
-      adoptRun: "看一次真實的多 agent 流水線",
+      adoptRun: "看多 agent 實錄：一次真實執行",
       adoptAlt: "一盞光慢慢連成一條由六個節點串起的鏈，右邊是一圈人，底下一層層累積的是公司的記憶。",
     },
     collabStrip: {
