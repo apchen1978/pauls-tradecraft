@@ -18,6 +18,8 @@
 .course-steps li:last-child { border-color: rgba(226,193,128,.6); background: rgba(226,193,128,.09); }
 .course-steps li:not(:last-child)::after { content: "→"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%); color: var(--gold); }
 .course-fail { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid #ee9a8f; border-radius: 0 8px 8px 0; background: rgba(238,154,143,.07); color: var(--body); font-size: 14px; }
+.course-alt { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--meta); border-radius: 0 10px 10px 0; background: rgba(255,255,255,.025); color: var(--body); font-size: 14px; line-height: 1.6; }
+.course-alt strong { color: var(--bone); }
 .course-action { margin: 16px 0 0; padding: 12px 14px; border-left: 3px solid var(--mint, var(--gold)); border-radius: 0 10px 10px 0; background: rgba(255,255,255,.04); color: var(--body); line-height: 1.6; }
 .course-action strong { color: var(--bone); }
 .course-nets { margin-top: 28px; }

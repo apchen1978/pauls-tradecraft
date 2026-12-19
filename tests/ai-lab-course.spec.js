@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { NAV_CHAPTERS, TEXT } from "../public/ai-lab/content.js";
 import { COURSE } from "../public/ai-lab/course.js";
 
-const lessonText = (l) => [l.name, l.term, ...l.story, l.action,
+const lessonText = (l) => [l.name, l.term, ...l.story, l.alt, l.action,
   ...(l.figure ? [l.figure.caption, ...l.figure.head, ...l.figure.rows.flat()] : [l.flow.caption, ...l.flow.steps, l.flow.fail])].join("");
 
 test("course data: four lessons, each within 400 Chinese characters, zh and en in step", () => {
@@ -30,6 +30,7 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#c24-title")).toHaveText(x.title);
       await expect(page.locator("#c24 .course-lesson")).toHaveCount(4);
       await expect(page.locator("#c24 .course-action")).toHaveCount(4);
+      await expect(page.locator("#c24 .course-alt")).toHaveCount(4);
       await expect(page.locator("#c24 .course-net")).toHaveCount(2);
       await expect(page.locator("#course-sheet input[type=checkbox]")).toHaveCount(5);
       await expect(page.locator("#rail .rail-dot")).toHaveCount(NAV_CHAPTERS.length);
