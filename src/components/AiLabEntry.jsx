@@ -4,13 +4,13 @@ import { useLang } from "../i18n.jsx";
 const COPY = {
   zh: {
     title: "這份資料，可以交給 AI 嗎？",
-    lead: "選一份資料、選一個使用環境，看看怎麼處理，什麼時候該停下來問人。",
+    lead: "先選一份資料，判斷能不能給 AI。再寫一頁公司規則，換位同事試做，看看哪裡還要問主管。",
     try: "試一下資料台", proof: "看一次真實退件", lab: "走進 AI Lab", method: "看人機編排",
     team: "看團隊導入", caption: "AI Lab · 人機協作畫作",
   },
   en: {
     title: "Can I share this with AI?",
-    lead: "Pick a document and a workspace. See how to handle it and when to ask a person.",
+    lead: "Decide what AI can read, write a one-page company brief and let another rep test the rules.",
     try: "Try the data desk", proof: "See a real rejection", lab: "Explore AI Lab", method: "See the working method",
     team: "See team adoption", caption: "AI Lab · Human–AI artwork",
   },
@@ -41,6 +41,7 @@ export default function AiLabEntry() {
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 text-sm text-ondark">
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={lab}>{c.lab}</a>
+              <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`${lab}#company-context-kit`}>{lang === "zh" ? "帶走公司範本" : "Get the team brief"}</a>
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`/ai-lab/ai-orchestrator/?lang=${lang}`}>{c.method}</a>
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`${lab}#part3`}>{c.team}</a>
             </div>

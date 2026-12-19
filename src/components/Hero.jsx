@@ -14,7 +14,7 @@ const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk"
 export default function Hero() {
   const { lang, t } = useLang();
   const h = t.hero;
-  const split = h.headline.indexOf(lang === "en" ? ":" : "，") + 1;
+  const split = h.headline.indexOf(lang === "en" ? "." : "，") + 1;
 
   return (
     <section id="top" lang={lang === "en" ? "en" : "zh-Hant"} className="portfolio-hero relative isolate overflow-hidden">
@@ -54,6 +54,17 @@ export default function Hero() {
               </li>
             ))}
           </ul>
+          <div className="hero-brief">
+            <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=day`}>
+              {lang === "en" ? "Brief an AI rep" : "帶 AI 處理一封索樣信"} <ArrowRight size={17} aria-hidden />
+            </a>
+            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-qa-title`}>
+              {lang === "en" ? "See a rejected claim" : "看一次真實退件"} <ArrowUpRight size={15} aria-hidden />
+            </a>
+          </div>
+          <p className="hero-disclosure">
+            {lang === "en" ? "TradeRadar · Scripted demo with synthetic data. Outcomes unverified." : "TradeRadar · 合成資料與預寫對話 · 示範／成效未驗證"}
+          </p>
           <div className="portfolio-actions">
             <div className="portfolio-zones grid grid-cols-3">
               <a href="#selected-works" className="hero-zone-action hero-zone-action--business">

@@ -12,11 +12,11 @@ const dict = {
         { value: "全球", label: "歐美・亞太・中東市場" },
       ],
       kicker: "Paul Chen · 國際業務 × AI",
-      headline: "國際業務判斷，做成企業能直接使用的工具",
+      headline: "把判斷教給 AI，把經驗留給團隊",
       byline: "Paul Chen · 曾任國際業務暨行銷總監",
-      sub: "15 年國際業務。我幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
+      sub: "從第一張海外訂單開始，我陪中小企業把找買家、查證和寄樣的經驗，整理成 AI 能執行、主管能覆核、同事能接手的工作方法。",
       credentialsLine: "15 年國際業務與行銷 · 政大會計 NCCU",
-      background: "15 年國際業務。幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
+      background: "從第一張海外訂單開始，我陪中小企業把找買家、查證和寄樣的經驗，整理成 AI 能執行、主管能覆核、同事能接手的工作方法。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
       outcomesIntro: "不是先挑工具。先從你此刻需要釐清的一個商業問題開始。",
@@ -52,7 +52,7 @@ const dict = {
       ctaPrimary: "沉浸典藏",
       ctaGallery: "藝文精選",
       ctaOnePager: "一頁簡介",
-      worksLabel: "四個商務作品",
+      worksLabel: "四個業務判斷",
       worksSwipe: "左右滑動看更多商務作品",
       worksSwipeShort: "滑動看更多",
       worksNote: "示範用範例資料，成效未驗證。",
@@ -382,7 +382,7 @@ const dict = {
       narrative: [
         "曾把歐美與日本品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與工程專案。",
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
-        "如今，我把這套現場判斷與 AI 協作做成能親手試用的工具與作品，讓每一步推論都留有可回頭檢驗的依據。",
+        "現在，我用同一封客戶來信帶人和 AI 練習。先找出還不能答應的條件，再把理由寫下來，換一位同事、換一封信，檢查他能不能接手。",
         "懂商業與財務風險的人來帶 AI 導入，不會為了技術而堆疊系統，而是看清哪裡值得提速、哪裡必須由人把關。",
       ],
       signature: {
@@ -435,12 +435,12 @@ const dict = {
       ],
     },
     contact: {
-      headline: "我們一起腦力激盪吧",
+      headline: "哪件事，還得等你回來才能決定？",
       cta: "E-mail Paul",
       onePager: "下載一頁簡介（PDF）",
     },
     footer: {
-      line: "把 15 年國際業務的判斷，做成能親手試用的工具。",
+      line: "15 年國際業務經驗，與 AI 一起整理成團隊能接手的方法。",
       rights: "All rights reserved.",
     },
     showcase: {
@@ -1187,11 +1187,11 @@ const dict = {
         { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
       ],
       kicker: "Paul Chen · International business × AI",
-      headline: "International sales judgment: tools a company can use",
+      headline: "Teach AI how you decide. Pass it on to your team.",
       byline: "Paul Chen · Former International Sales & Marketing Director",
-      sub: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
+      sub: "I help small teams pursue their first overseas order. AI gathers evidence, a manager decides what to promise, and the next rep gets a clear brief.",
       credentialsLine: "15 years in international sales · NCCU Accounting",
-      background: "Fifteen years in international business. I help SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
+      background: "I help small teams pursue their first overseas order. AI gathers evidence, a manager decides what to promise, and the next rep gets a clear brief.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",
       outcomesIntro: "Do not start with a tool. Start with the commercial question that needs clarity now.",
@@ -1227,7 +1227,7 @@ const dict = {
       ctaPrimary: "Immersive",
       ctaGallery: "Arts pick",
       ctaOnePager: "One-pager",
-      worksLabel: "Four business tools",
+      worksLabel: "Four decisions",
       worksSwipe: "Swipe to see more business projects",
       worksSwipeShort: "Swipe",
       worksNote: "Demos use example data; outcomes not verified.",
@@ -1557,7 +1557,7 @@ const dict = {
       narrative: [
         "I brought European, American, and Japanese brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
         "Across manufacturing, finance, international trade, and supply chains, I’ve dealt with costs, quotations, customers, suppliers, payments, risk, and decisions made with incomplete information.",
-        "I’ve turned that experience into tools you can try to find buyers, assess margins, and review the evidence behind each decision.",
+        "My approach starts with a buyer’s email. What can we promise? What do we need to check? Write down the reasons, then let another rep try the method on a different email.",
         "Bringing real commercial and accounting judgment to AI adoption means knowing where automation creates leverage—and where human accountability must stay in the loop.",
       ],
       signature: {
@@ -1609,12 +1609,12 @@ const dict = {
       ],
     },
     contact: {
-      headline: "Let’s brainstorm together",
+      headline: "Which decisions still have to wait for you?",
       cta: "E-mail Paul",
       onePager: "Download one-pager (PDF)",
     },
     footer: {
-      line: "Tools you can try, built on 15 years in international sales.",
+      line: "15 years in international sales, shared with people and AI.",
       rights: "All rights reserved.",
     },
     showcase: {
@@ -2357,12 +2357,12 @@ const LangContext = createContext({ lang: "zh", t: dict.zh, toggle: () => {} });
 // 語言切換時同步 <html lang>、title 與分享用描述（SEO / a11y）。
 // 用字跟首頁 hero 對齊：中文「賺不賺得到」；英文 "whether it is profitable"。
 const titles = {
-  zh: "Paul's Tradecraft｜國際業務判斷，做成企業能使用的工具",
-  en: "Paul's Tradecraft | International sales judgment, as tools a company can use",
+  zh: "Paul's Tradecraft｜把判斷教給 AI，把經驗留給團隊",
+  en: "Paul's Tradecraft | Human–AI collaboration in international sales",
 };
 const ogDescriptions = {
-  zh: "15 年國際業務。Paul Chen 幫中小企業負責人與企業主管，把找買家、判斷能不能接單、算清利潤，做成可使用的數位工具。",
-  en: "Fifteen years in international business. Paul Chen helps SME owners and enterprise managers turn buyer research, order decisions and margin checks into digital tools a team can use.",
+  zh: "從第一張海外訂單開始，跟 Paul Chen 一起帶 AI 查證買家、覆核寄樣條件，把判斷方法交給下一位同事。",
+  en: "Work through a first overseas order with Paul Chen. Brief an AI assistant, check buyer evidence and leave a decision guide for the next rep.",
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。

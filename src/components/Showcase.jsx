@@ -146,13 +146,15 @@ function Collection({ data, lang }) {
 }
 
 function Shorts({ data }) {
+  const { lang } = useLang();
   const serif = { fontFamily: '"Noto Serif TC","Songti TC",serif' };
   return (
     <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-8 text-[#f1e9da] md:px-12 md:py-10">
       <h3 id="showcase-short-film-title" className="text-[1.75rem] font-normal leading-[1.25] md:text-[2.25rem]" style={serif}>{data.filmLabel}</h3>
-      <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <p className="mt-2 text-sm text-[#d3ad62] md:hidden">{lang === "zh" ? "左右滑動，選一部短片" : "Swipe to choose a film"}</p>
+      <ul className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-6 md:grid md:grid-cols-2 md:overflow-visible xl:grid-cols-4">
         {data.shortFilms.map((film) => (
-          <li key={film.id} id={film.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
+          <li key={film.id} id={film.id} className="flex min-w-0 max-md:w-[87%] max-md:shrink-0 max-md:snap-start flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
             <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
             <div className="flex flex-1 flex-col items-start p-4 md:p-5">
               <p className="text-xs font-semibold tracking-[0.08em] text-[#d3ad62]">{film.tag}</p>

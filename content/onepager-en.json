@@ -4,9 +4,9 @@
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
   "kicker": "Paul Chen · International business × AI · International sales and marketing",
-  "title": "From product to market: commercial judgment your team can put to work.",
+  "title": "Teach AI how you decide. Pass it on to your team.",
   "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "Fifteen years in international sales, channel development and team leadership, grounded in accounting at NCCU. I turn market selection, buyer screening, quoting and delivery decisions into workflows teams can run and decision-makers can check.",
+  "subtitle": "Start with the first overseas order. Drawing on 15 years in international sales and accounting at NCCU, I help teams brief AI, check evidence and hand the next enquiry to a colleague.",
   "stats": [
     {
       "value": "955",
@@ -30,12 +30,12 @@
   "deliverablesTitle": "WHAT THE TEAM LEAVES WITH",
   "deliverables": [
     {
-      "title": "One-surface decision spec",
-      "body": "Goals, thresholds, knowns, and gaps aligned on one review view so teams spot the bottleneck in minutes."
+      "title": "A one-page brief",
+      "body": "List products, approved sources, sample rules and who can approve or update them."
     },
     {
-      "title": "Handover-ready tools",
-      "body": "Not slideware—lightweight working tools with clear fields and designated maintainers that teams run on day one."
+      "title": "A handoff exercise",
+      "body": "Record rejected claims and revised rules. Ask another rep to try a fresh enquiry."
     },
     {
       "title": "Traceable next moves",
@@ -43,7 +43,7 @@
     }
   ],
   "leverageTitle": "HOW I WORK · HUMAN STANDARDS, AI VELOCITY",
-  "leverage": "I set the commercial direction, risk floor, and acceptance bar. I build a clickable prototype first, then deploy AI agents to stress-test it across sales, margin, and execution—nothing ships until verified.",
+  "leverage": "Try a sample request in TradeRadar. AI totals the cost, a manager adds approval rules, and a new email tests the handoff. AI Lab has templates and a real review record.",
   "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE PRODUCTION",
   "garageTitle": "From interactive 3D spaces to published films.",
   "garageBody": "I lead concept and story, working with AI on one-hour ambient videos and cinematic shorts with original music. I take projects from storyboard to subtitles, thumbnail, release and playback checks. Published work includes First Train After Rain and One Beat Behind.",
