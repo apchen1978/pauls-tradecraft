@@ -244,3 +244,8 @@ body:has(dialog[open]){overflow:hidden}
 
 .ranking-scope{margin:.35rem .75rem .7rem;padding:.65rem .75rem;border-inline-start:2px solid #99794e;font-size:.85rem;line-height:1.5}
 .supply-gap{display:inline-block;border:1px solid #a56744;border-radius:.35rem;padding:.12rem .35rem;margin:.18rem .15rem 0 0;font:inherit}
+
+/* Product illustration for the Japan pet-bowl scenario. */
+.pet-bowl-figure{width:100%;max-width:560px;margin:16px 0 18px}
+.pet-bowl-figure img{display:block;width:100%;height:auto}
+.pet-bowl-figure figcaption{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;text-align:center;color:#345675;font-size:.875rem;font-weight:650;line-height:1.35}

@@ -1,4 +1,4 @@
-import { petDesk, resetPet } from './pet.js'
+import { petDesk, resetPet } from './pet.js?v=2'
 import { showMethod } from './method.js?v=3'
 import { types, sizes, markets, hasCompany } from './providers.js?v=3'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
