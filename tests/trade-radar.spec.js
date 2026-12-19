@@ -367,6 +367,8 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(cards).toHaveCount(5)
     await expect(guide).toContainText(lang==='zh'?'五大產品範本':'Five products to try')
     await expect(cards.nth(4)).toContainText(lang==='zh'?'寵物摺疊水碗':'Collapsible pet bowls')
+    await expect(guide.locator('.guide-products .who')).toHaveCount(5)
+    await expect(cards.nth(2)).toContainText(lang==='zh'?'誰會買：':'Who buys: ')
     expect(await guide.evaluate(d=>d.scrollWidth)).toBeLessThanOrEqual(await guide.evaluate(d=>d.clientWidth))
     for (const i of [0,1,2,3,4]) {
       if(i) await page.locator('#guideOpen').click()
