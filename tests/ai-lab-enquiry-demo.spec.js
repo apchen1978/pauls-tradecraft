@@ -59,6 +59,7 @@ test("chapter 03 and the decision-maker route link to the demo", async ({ page }
     await expect(chapter).toHaveAttribute("href", href);
     await expect(chapter).toHaveText(TEXT[lang].c3.journey);
     expect((await chapter.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.locator("#lab-resources > summary").click();
     const route = page.locator(`#fast-route-steps a[href="${href}"]`);
     await expect(route.locator(".fast-label")).toHaveText(TEXT[lang].fastRoute.enquiry);
     expect((await route.boundingBox()).height).toBeGreaterThanOrEqual(44);

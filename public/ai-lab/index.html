@@ -10,12 +10,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Paul's Tradecraft">
   <meta property="og:title" content="AI 人工智慧實驗室 · AI Lab">
-  <meta property="og:description" content="AI 不只會回答，它能和你一起，把事情做完。十分鐘看懂，以及人站在哪裡。AI doesn't just answer; it works with you to get things done.">
+  <meta property="og:description" content="這份資料可以交給 AI 嗎？試試資料台，看看什麼時候該停下來問人。 Try a data-handling decision and see when to ask a person.">
   <meta property="og:url" content="https://paulstradecraft.com/ai-lab/">
   <meta property="og:image" content="https://paulstradecraft.com/ai-lab/ailab-digital-room-desktop.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="rulebench.css">
   <link rel="stylesheet" href="registry.css?v=2">
   <link rel="stylesheet" href="datadesk.css">
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="adoption.css">
   <link rel="stylesheet" href="course.css">
   <link rel="stylesheet" href="reading-ux.css?v=4">
-  <script type="module" src="app.js?v=16"></script>
+  <script type="module" src="app.js?v=17"></script>
   <script type="module" src="rulebench.js"></script>
   <script type="module" src="registry.js"></script>
   <script type="module" src="datadesk.js?v=3"></script>
@@ -54,7 +54,17 @@
         <p class="kicker" id="kicker"></p>
         <h1 id="title"></h1>
         <p class="lead" id="lead"></p>
+        <div class="lab-entry-actions" aria-label="AI Lab">
+          <a id="lab-action-try" class="lab-entry-primary" href="#c18"></a>
+          <a id="lab-action-proof" class="lab-entry-secondary" href="/ai-lab/orchestration/?lang=zh#orch-qa-title"></a>
+        </div>
+        <p class="lab-entry-note" id="lab-entry-note"></p>
       </div>
+    </section>
+
+    <details class="lab-resources" id="lab-resources">
+      <summary id="lab-resources-label"></summary>
+      <div class="lab-resources-body">
       <section class="orchestrator-entry" aria-labelledby="orchestrator-entry-title">
         <div>
           <p class="orchestrator-entry-kicker" id="orchestrator-entry-kicker"></p>
@@ -62,40 +72,6 @@
           <p class="orchestrator-entry-lead" id="orchestrator-entry-lead"></p>
         </div>
         <a class="orchestrator-entry-cta" id="orchestrator-entry-cta" href="/ai-lab/ai-orchestrator/?lang=zh"></a>
-      </section>
-      <figure class="console" aria-labelledby="console-cap">
-        <div class="console-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono" id="console-name"></span></div>
-        <ol class="console-lines" id="console-lines"></ol>
-        <figcaption class="console-cap" id="console-cap"></figcaption>
-      </figure>
-      <section class="feature-portals" aria-labelledby="feature-portals-title">
-        <p class="feature-portals-kicker" id="feature-portals-kicker"></p>
-        <h2 id="feature-portals-title"></h2>
-        <p class="feature-portals-lead" id="feature-portals-lead"></p>
-        <div class="gallery-front" id="gallery-front">
-          <a class="gallery-entry" id="gallery-link" href="/gallery/?lang=zh">
-            <span class="gallery-entry-copy">
-              <span class="gallery-entry-kicker" id="gallery-kicker"></span>
-              <strong class="gallery-entry-title" id="gallery-title"></strong>
-              <span class="gallery-entry-description" id="gallery-description"></span>
-              <span class="gallery-entry-cta" id="gallery-cta"></span>
-            </span>
-            <span class="gallery-entry-cover" aria-hidden="true">
-              <span class="gallery-cover-main"><img src="/gallery/assets/stage-after-show-thumb.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></span>
-              <span class="gallery-cover-side gallery-cover-trade"><img src="/gallery/assets/trade-street-thumb.webp" width="480" height="320" alt="" loading="lazy" decoding="async"></span>
-              <span class="gallery-cover-side gallery-cover-night"><img src="/gallery/assets/nightglow-together-thumb.webp" width="480" height="320" alt="" loading="lazy" decoding="async"></span>
-            </span>
-          </a>
-          <a class="gallery-entry music-lounge-entry" id="music-lounge-link" href="/music-lounge/?lang=zh">
-            <span class="gallery-entry-copy">
-              <span class="gallery-entry-kicker" id="music-lounge-kicker"></span>
-              <strong class="gallery-entry-title" id="music-lounge-title"></strong>
-              <span class="gallery-entry-description" id="music-lounge-description"></span>
-              <span class="gallery-entry-cta" id="music-lounge-cta"></span>
-            </span>
-            <span class="music-lounge-mark" aria-hidden="true"><img src="/music-lounge/covers/late-night-game.webp?v=2" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
-          </a>
-        </div>
       </section>
       <div class="hero-navigation">
         <nav class="fast-route" aria-labelledby="question-route-title">
@@ -108,8 +84,8 @@
         </nav>
         <ol class="toc" id="toc"></ol>
       </div>
-      <div class="hero-net" aria-hidden="true"><svg viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet"><g id="net"></g></svg></div>
-    </section>
+      </div>
+    </details>
 
     <section class="chapter start" id="start" aria-labelledby="start-title">
       <p class="no word" id="start-kicker"></p>
@@ -136,19 +112,7 @@
           <ul id="start-note"></ul>
         </div>
       </div>
-      <p class="sub start-closing"><span id="start-closing"></span> <a class="text-link" id="start-next" href="#spirit"></a></p>
-    </section>
-
-    <section class="chapter" id="spirit" aria-labelledby="spirit-title">
-      <p class="no word" id="spirit-kicker"></p>
-      <h2 id="spirit-title"></h2>
-      <figure class="spirit-fig">
-        <picture>
-          <source media="(max-width: 640px)" srcset="ailab-digital-room-mobile.webp" width="780" height="1100" />
-          <img id="spirit-img" src="ailab-digital-room-desktop.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
-        </picture>
-      </figure>
-      <div class="spirit" id="spirit-body"></div>
+      <p class="sub start-closing"><span id="start-closing"></span> <a class="text-link" id="start-next" href="#c2"></a></p>
     </section>
 
     <section class="chapter" id="c0" aria-labelledby="c0-title">
@@ -498,15 +462,38 @@
       <div class="gl" id="gl"></div>
     </section>
 
+    <section class="closing" id="closing" aria-labelledby="closing-title">
+      <h2 id="closing-title"></h2>
+      <ul class="closing-points" id="closing-points"></ul>
+    </section>
+    <section class="chapter lab-about" id="lab-about" aria-labelledby="lab-about-title">
+      <h2 id="lab-about-title"></h2>
+      <p class="sub" id="lab-about-lead"></p>
+      <nav id="gallery-front" class="lab-art-links" aria-label="Art and music">
+        <a id="gallery-link" href="/gallery/?lang=zh"></a>
+        <a id="music-lounge-link" href="/music-lounge/?lang=zh"></a>
+      </nav>
+      <details class="lab-resources" id="lab-origin-details">
+        <summary id="lab-origin-label"></summary>
+    <section class="chapter" id="spirit" aria-labelledby="spirit-title">
+      <p class="no word" id="spirit-kicker"></p>
+      <h2 id="spirit-title"></h2>
+      <figure class="spirit-fig">
+        <picture>
+          <source media="(max-width: 640px)" srcset="ailab-digital-room-mobile.webp" width="780" height="1100" />
+          <img id="spirit-img" src="ailab-digital-room-desktop.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+        </picture>
+      </figure>
+      <div class="spirit" id="spirit-body"></div>
+    </section>
+
     <section class="chapter" id="spirit-end" aria-labelledby="spirit-end-title">
       <p class="no word" id="spirit-end-kicker"></p>
       <h2 id="spirit-end-title"></h2>
       <div class="spirit" id="spirit-end-body"></div>
     </section>
 
-    <section class="closing" id="closing" aria-labelledby="closing-title">
-      <h2 id="closing-title"></h2>
-      <ul class="closing-points" id="closing-points"></ul>
+      </details>
     </section>
   </main>
   <footer class="foot" id="footer"></footer>

@@ -31,6 +31,7 @@ for (const lang of ["zh", "en"]) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`${PAGE}?lang=${lang}`);
       const x = TEXT[lang];
+      await page.locator("#lab-resources > summary").click();
       const fast = page.locator("#fast-route");
       const toc = page.locator("#toc");
       await expect(fast).toBeVisible();

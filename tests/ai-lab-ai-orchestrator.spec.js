@@ -82,6 +82,7 @@ for (const { lang, width, height } of samples) {
     await expect(page.locator("#main a").first()).toHaveAttribute("href", new RegExp(`\\?lang=${switched}$`));
 
     await page.goto(`/ai-lab/?lang=${lang}`, { waitUntil: "networkidle" });
+    await page.locator("#lab-resources > summary").click();
     const banner = page.locator(".orchestrator-entry");
     await expect(banner).toBeVisible();
     await expect(banner.locator("a")).toHaveAttribute("href", `/ai-lab/ai-orchestrator/?lang=${lang}`);

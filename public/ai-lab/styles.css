@@ -681,3 +681,25 @@ body { overflow-x: clip; }
 .test-list strong { color: var(--bone); }
 .loop-note .test-src { margin-top: 10px; font-size: .9rem; }
 .loop-note .test-src a { display: inline; min-height: 0; margin: 0; font-weight: 600; }
+
+/* Task-first entry: one example, two actions, no additional cover cards. */
+main > .hero { display: block; padding: clamp(36px, 7vw, 92px) 0 clamp(25px, 5vw, 52px); }
+main > .hero .hero-copy { max-width: 740px; }
+main > .hero .lead { margin-top: 14px; max-width: 42ch; }
+.lab-entry-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+.lab-entry-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--gold); font-size: .95rem; font-weight: 700; text-decoration: none; }
+.lab-entry-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lab-entry-actions .lab-entry-primary { background: #e4c689; color: #142c29; }
+.lab-entry-actions .lab-entry-secondary { color: var(--bone); }
+.lab-entry-note { color: var(--meta); margin: 10px 0 0; font-size: .85rem; }
+.lab-resources { margin: 0 0 16px; border-top: 1px solid var(--line); }
+.lab-resources > summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--body); font-size: .95rem; font-weight: 650; }
+.lab-resources-body { display: grid; gap: 16px; padding: 8px 0 16px; }
+#gallery-front.lab-art-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 16px; }
+.lab-art-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--body) !important; text-underline-offset: 4px; }
+.lab-about .lab-resources .chapter { margin-top: 18px; }
+html[data-theme="paper"] .lab-entry-actions .lab-entry-secondary { color: #193a35; }
+html[data-theme="paper"] .lab-entry-note { color: #405951; }
+
+main > .hero h1 { text-wrap: balance; }
+.lab-resources-body > * { grid-area: auto; }

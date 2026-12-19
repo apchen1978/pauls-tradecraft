@@ -106,19 +106,19 @@ test("switching language keeps your choices and updates the address", async ({ p
   expect(page.url()).toContain("lang=en");
 });
 
-test("homepage: the AI Lab entry comes before the Showcase and links to the lab", async ({ page }) => {
+test("homepage: the AI Lab entry preserves section order and links to the lab", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}#ai-lab`);
     const entry = page.locator("#ai-lab");
     await entry.scrollIntoViewIfNeeded();
     await expect(entry.getByRole("heading", { level: 2 })).toBeVisible();
-    // The entry shows five chapter cards (the homepage list was trimmed from six).
-    await expect(entry.locator("ol li")).toHaveCount(5);
-    // The card has several links (chapters, data desk, company-level entry); exactly one is the main "enter the lab" button.
+    // The homepage has two practical actions; the chapter list lives inside the Lab.
+    await expect(entry.locator("[data-lab-actions] a")).toHaveCount(2);
+    await expect(entry.locator("ol li")).toHaveCount(0);
     await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
-    // Homepage P1-3 order (src/BelowFold.jsx): business body first, then AI Lab, then Showcase.
-    const aiLabBeforeShowcase = await page.evaluate(() => Boolean(document.getElementById("ai-lab").compareDocumentPosition(document.getElementById("showcase")) & Node.DOCUMENT_POSITION_FOLLOWING));
-    expect(aiLabBeforeShowcase).toBe(true);
+    // Retain the existing section order from BelowFold; this change only refines the Lab entry.
+    const showcaseBeforeAiLab = await page.evaluate(() => Boolean(document.getElementById("showcase").compareDocumentPosition(document.getElementById("ai-lab")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(showcaseBeforeAiLab).toBe(true);
   }
 });
 
@@ -139,6 +139,7 @@ for (const width of [390, 1440]) {
     test(`spirit illustration ${lang} ${width}: final room asset loads`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/ai-lab/?lang=${lang}`);
+      await page.locator("#lab-origin-details > summary").click();
       const image = page.locator("#spirit-img");
       await image.scrollIntoViewIfNeeded();
       await expect(image).toHaveAttribute("alt", SPIRIT[lang].open.alt);
@@ -268,12 +269,13 @@ for (const width of [390, 1440]) {
   }
 }
 
-test("polish: the hero console plays to the stop line, the chapter rail follows the reader on wide screens", async ({ page }) => {
+test("polish: the enquiry example still shows the approval stop, the chapter rail follows the reader on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${PAGE}?lang=zh`);
-  await expect(page.locator("#console-lines .cl")).toHaveCount(TEXT.zh.console.length);
-  await expect(page.locator("#console-lines .cl.on")).toHaveCount(TEXT.zh.console.length, { timeout: 8000 });
-  await expect(page.locator("#console-lines .cl.wait")).toContainText(TEXT.zh.console.at(-1)[1]);
+  await expect(page.locator(".hero .console")).toHaveCount(0);
+  await page.locator("#play").click();
+  await expect(page.locator("#steps li.stop")).toHaveClass(/on/, { timeout: 8000 });
+  await expect(page.locator("#steps li.stop")).toContainText(TEXT.zh.c2.steps.at(-1)[1]);
   await expect(page.locator("#rail .rail-dot")).toHaveCount(TEXT.zh.rail.length);
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById("c7").scrollIntoView(); });
   await expect(page.locator('#rail .rail-dot.on')).toHaveAttribute("data-target", "c7");

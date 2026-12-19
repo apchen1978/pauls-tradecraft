@@ -401,3 +401,19 @@ body{background:radial-gradient(ellipse at 53% 5%,#1e444b,#081722 70%);min-heigh
 #pt-before-sailing .pt-gloss dt{font-weight:650;color:var(--pt-ink)}
 #pt-before-sailing .pt-gloss dd{margin:0}
 @media (max-width:520px){#pt-before-sailing .pt-gloss dl{grid-template-columns:1fr;gap:2px}#pt-before-sailing .pt-gloss dd{margin-bottom:8px}}
+
+/* Negotiation: what changes when a term changes? */
+#pt-before-sailing .pt-stakes{display:grid;grid-template-columns:1fr 1fr;background:#112c38;color:#eff6f2;border-radius:10px;padding:12px 0;line-height:1.35}
+#pt-before-sailing .pt-stakes div{padding:0 clamp(12px,4cqw,26px);font-size:13px}
+#pt-before-sailing .pt-stakes div+div{border-left:1px solid #ffffff38;color:#ffbd81}
+#pt-before-sailing .pt-stakes b{display:block;font:600 clamp(24px,5cqw,32px)/1.16 var(--pt-number);margin-top:4px}
+#pt-before-sailing :is(.pt-impact,.pt-boundary,.pt-craft){margin:12px 0 16px;padding:12px 15px;background:var(--pt-wash);border-left:3px solid var(--pt-coast);font-size:14px;line-height:1.55}
+#pt-before-sailing .pt-impact b{color:var(--pt-coast);margin-right:6px}
+#pt-before-sailing .pt-routes{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;width:100%;font-variant-numeric:tabular-nums}
+#pt-before-sailing .pt-route{display:grid;grid-row:span 4;grid-template-rows:subgrid;text-align:center;padding:6px 2px;align-items:center;border-radius:7px}
+#pt-before-sailing .pt-route:first-child{text-align:left;color:var(--pt-gray)}
+#pt-before-sailing .pt-route[data-active=true]{box-shadow:inset 0 0 0 1.5px var(--pt-coast);background:light-dark(#fffdf7,#132d37)}
+#pt-before-sailing .pt-pivot{font-weight:600;line-height:1.5;margin-top:4px}
+#pt-before-sailing .pt-boundary small{font-size:13px}
+#pt-before-sailing .pt-boundary .pt-when{margin:8px 0}
+#pt-before-sailing .pt-craft p{margin:5px 0 0}
