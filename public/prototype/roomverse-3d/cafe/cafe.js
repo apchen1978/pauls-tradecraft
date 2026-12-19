@@ -2004,7 +2004,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // Keep the synth fallback on its own four scores. The recording has no synth equivalent.
   const trainSide = titles.length + 4;
   const mediaOrder = [...ROOM04_ORDER, trainSide];
-  const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v5", "v4"], ["v4", "v3"]]; // Current recording first, then the previous release.
+  const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: mediaOrder.map((index) => index === trainSide ? {
