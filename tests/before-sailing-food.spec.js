@@ -70,3 +70,33 @@ test("the two versions link to each other and the small one keeps the shared sty
   await link.click();
   await expect(page).toHaveURL(/\/prototype\/before-sailing\/\?lang=en$/);
 });
+
+test("Food boxes: funding follows the previewed clause and the last safe day", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/prototype/before-sailing-food/?lang=zh");
+  await expect(page.locator(".pt-stakes")).toContainText("$7,300");
+  await act(page,"buy");
+  await expect(page.locator(".pt-impact")).toContainText("$900");
+  await act(page,"site");
+  await expect(page.locator(".pt-impact")).toContainText("$10,950");
+  await page.locator("#pt-cost").fill("99");
+  await act(page,"bid");
+  await expect(page.locator("#ledger")).toContainText("$22,700");
+  await act(page,"pin-ship");
+  await expect(page.locator("#ledger")).toContainText("$11,350");
+  await act(page,"edited");
+  await act(page,"late-14");
+  await expect(page.locator("#ledger")).toContainText("$11,350");
+  await act(page,"late-15");
+  await expect(page.locator("#ledger")).toContainText("$22,700");
+  await act(page,"again");
+  await act(page,"mill");
+  await expect(page.locator(".pt-impact")).toContainText("$250");
+  await act(page,"buy");
+  await act(page,"bid");
+  await act(page,"edited");
+  await act(page,"late-9");
+  await expect(page.locator("#ledger")).toContainText("$13,790");
+  await act(page,"late-10");
+  await expect(page.locator("#ledger")).toContainText("$22,550");
+});

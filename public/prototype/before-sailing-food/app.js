@@ -112,13 +112,25 @@ function pinUI(){
   </div>`;
 }
 function pinRead(a,b){
-  const m=s.pin==='ship'?a:b;
-  const day=s.pin==='ship'?90:110;
-  return `<span><b>${t('收款日','Paid on')}</b> ${dayText(day)}</span><span class="${m.peak>limit?'pt-bad':'pt-good'}"><b>${t('最高墊款','Peak funding')}</b> ${money(m.peak)} · ${m.peak>limit?t('超額','Over'):t('額度內','Within')}</span>`;
+  const column=(m,label,key)=>`<div class="pt-route" data-active="${s.pin===key}">
+    <span>${label}</span>
+    <strong>${dayText(m.flows.find(e=>e.kind==='in').day)}</strong>
+    <strong class="${m.peak>limit?'pt-bad':'pt-good'}">${money(m.peak)}</strong>
+    <span>${m.peak>limit?t('超額','Over limit'):t('額度內','Within limit')}</span>
+  </div>`;
+  const due=a.flows.find(e=>e.day>0&&e.kind!=='in');
+  const pivot=due ? t(`${dayText(due.day)}要付${due.kind==='mill'?'紙廠尾款':'第二批出貨款'}。第一筆錢趕得上嗎？`,
+    `${due.kind==='mill'?'Factory balance':'Second shipment'} due on day ${due.day}. Will the first payment arrive in time?`) :
+    t('貨款全數先付。改起算日，能降低最高墊款嗎？','You pay in full up front. Can an earlier receipt reduce peak funding?');
+  return `<div class="pt-routes">
+    <div class="pt-route"><span>${t('起算日','Start')}</span><span>${t('首筆收款','First receipt')}</span><span>${t('最高墊款','Peak cash')}</span><span>${t('額度','Limit')} ${money(limit)}</span></div>
+    ${column(a,t('裝船','Shipment'),'ship')}${column(b,t('門市簽收','Shop receipt'),'receipt')}
+  </div><div class="pt-pivot">${pivot}</div>`;
 }
 function setPin(pin){
   if(s.step!==3||s.pin===pin)return;
   s.pin=pin;
+  updateLedger();
   $('#scene').innerHTML=message();
   document.querySelectorAll('#turn .pt-choice').forEach(el=>el.classList.toggle('is-suggested',(pin==='ship'&&el.dataset.do==='edited')||(pin==='receipt'&&el.dataset.do==='signed')));
   $('#pt-pin-track .pt-pin-thumb')?.focus({preventScroll:true});
@@ -141,7 +153,8 @@ function message() {
   }
   return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
     ${button('translate',english?'中文':'EN','pt-flat')}</div>
-    <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+c.voice[1]+'”':'「'+c.voice[0]+'」'}</div>`;
+    <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+c.voice[1]+'”':'「'+c.voice[0]+'」'}</div>
+    ${s.step?decisionNote():''}`;
 }
 
 function renderDossier(){
@@ -157,10 +170,33 @@ function renderDossier(){
   </section>`;
 }
 
+function decisionNote(){
+  if(!s.step){
+    const m=model(s);
+    return `<div class="pt-stakes">
+      <div>${t('訂單貢獻已達標','Contribution meets target')}<b>${money(m.net)}</b></div>
+      <div>${t('但資金還差','Funding shortfall')}<b>${money(m.peak-limit)}</b></div>
+    </div>`;
+  }
+  // Reconstruct the terms unlocked by the calls, independent of later option toggles.
+  const before=past[s.step-1];
+  const after={...s,split:s.calls.includes('site'),credit:s.calls.includes('mill')};
+  const delta=ceiling(after)-ceiling(before);
+  const freed=model(before).peak-model(after).peak;
+  const key=s.calls.at(-1);
+  const extra=model({...after,price:ceiling(after)}).sales-model({...before,price:ceiling(before)}).sales;
+  const effect=key==='buy'
+    ?t(`每個多談 ${rate(delta)}，整單預算多了 ${money(extra)}。最高墊款沒變。`,`An extra ${rate(delta)} per box adds ${money(extra)} to the budget. Peak funding is unchanged.`)
+    :key==='site'
+    ?t(`分批少墊 ${money(freed)}，多付一次出貨費。每個可多談 ${rate(delta)}。`,`Splitting saves ${money(freed)} in peak funding but adds a shipment fee. Price ceiling up ${rate(delta)}/box.`)
+    :t(`多付 ${money(model(after).fee)} 延期費，最高墊款減少 ${money(freed)}。`,`A ${money(model(after).fee)} credit fee cuts peak funding by ${money(freed)}.`);
+  return `<div class="pt-impact"><b>${t('這通電話','This call')}</b> ${effect}</div>`;
+}
+
 function options(){
   if(s.step<2){
     const title=s.step?t('最後一通，打給誰？','One call left. Who gets it?'):t('第一通，你打給誰？','Who gets your first call?');
-    return line(title,s.step?t('六點前要回覆','Reply by six'):t('只夠打兩通電話','Only two calls'))+
+    return (s.step?'':decisionNote())+line(title,s.step?t('六點前要回覆','Reply by six'):t('只夠打兩通電話','Only two calls'))+
       callsLeft()+'<div class="pt-choices pt-callgrid">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>callCard(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
   }
   if(s.step===2){
@@ -223,11 +259,11 @@ function trackPointer(e){
   refresh();
 }
 function updateLedger(){
-  const m=model(s,signed(),s.delay);
+  const m=model(s,s.step===3?s.pin==='receipt':signed(),s.delay);
   const drop=held();
   const ok=m.net>=goal, safe=m.peak<=limit;
   const stat=(label,n,good,sub,meter)=>`<div class="pt-metric"><span class="pt-label">${label}</span><div class="pt-metrics ${good?'pt-good':'pt-bad'}"><b class="pt-val">${money(n)}</b><span class="pt-goal">${sub}</span></div>${meter}</div>`;
-  const stage=[t('買方條件','Buyer’s terms'),t('暫估','Estimate'),t('試算','Your offer'),t('原報價 · 裝船日起算','Offer · From shipment'),drop?t('暫緩','On hold'):s.delay?t('壓力測試','Stress test'):t('訂單試算','Order')][s.step];
+  const stage=[t('買方條件','Buyer’s terms'),t('暫估','Estimate'),t('試算','Your offer'),s.pin==='ship'?t('預覽 · 裝船日起算','Preview · Shipment'):t('預覽 · 門市簽收日起算','Preview · Shop receipt'),drop?t('暫緩','On hold'):s.delay?t('壓力測試','Stress test'):t('訂單試算','Order')][s.step];
   const summary=[stage,rate(s.price)+'/'+U(),s.split?t('分兩批','Two lots'):t('單批','One lot'),s.credit?t('紙廠放帳','Factory credit'):t('貨款現付','Cash to factory')].join(' · ');
   $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
     ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
@@ -299,6 +335,14 @@ function updateVerdict(){
   if(on){on.classList.toggle('is-on',s.delay===30);on.setAttribute('aria-pressed',String(s.delay===30));}
   if(off){off.classList.toggle('is-on',s.delay===0);off.setAttribute('aria-pressed',String(s.delay===0));}
 }
+function testBoundary(){
+  const n=buffer(s);
+  if(held()||n<1||n>=30)return '';
+  const pick=d=>button('late-'+d,t(`晚 ${d} 天`,`${d} days late`),'pt-when-btn');
+  return `<div class="pt-boundary"><strong>${t('裝船日起算，差一天會怎樣？','From shipment, what difference does one day make?')}</strong>
+    <div class="pt-when">${pick(n)}${pick(n+1)}</div>
+    <small>${t(`最多可晚收 ${n} 天。第 ${90+n+1} 天先付款再收款，日內墊款會超額。`,`Up to ${n} days late stays within the limit. On day ${90+n+1}, cash goes out before the receipt clears, breaching the limit.`)}</small></div>`;
+}
 function verdict(){
   const v=verdictParts();
   return `<div class="pt-head"><div class="pt-name">${held()?t('暫緩承諾','On hold'):signed()?t('照單簽回','Signed as written'):t('Mia 同意改約','Mia accepted the change')}<span class="pt-mode">${v.mode}</span></div></div>
@@ -306,7 +350,7 @@ function verdict(){
    <div class="pt-when" role="group" aria-label="${t('收款情境','Payment scenario')}"><span class="pt-when-label">${t('客戶怎麼付？','When does the customer pay?')} <output id="wait" for="delay"></output></span>
      ${button('clear',t('準時收款','On time'),'pt-when-btn')}${button('stress',t('晚收 30 天','30 days late'),'pt-when-btn')}</div>
    <p id="funding-status" class="pt-comment" role="status"></p>
-   <div class="pt-summary">${v.why}</div>`;
+   <div class="pt-summary">${v.why}</div>${testBoundary()}`;
 }
 
 function milestonesFor(b){
@@ -477,7 +521,9 @@ function reviewHtml(){
    <ol class="pt-rv-list">${steps.map((st,i)=>`<li class="${i===s.rv?'is-open':''}"><button type="button" data-do="rv-${i}" class="pt-rv-item" aria-expanded="${i===s.rv}"><span class="pt-rv-n">${i+1}</span><span class="pt-rv-t"><b>${st.title}</b><small>${st.sum}</small></span><span class="pt-rv-chev" aria-hidden="true">▾</span></button>${i===s.rv?`<div class="pt-rv-body">${st.body}</div>`:''}</li>`).join('')}</ol>`;
 }
 function endPanel(){
-  return `<section class="pt-review" id="review">${reviewHtml()}</section><div class="pt-contract">
+  return `<aside class="pt-craft"><b>${t('Paul × AI · 這一局怎麼做','Paul × AI · Behind the negotiation')}</b>
+    <p>${t('Paul 把「每個餐盒能賣多少」拆成兩個問題：六間店要同一天收貨嗎？紙廠收錢時，客戶付了嗎？AI 協助把每次選擇排進收支表，讓你逐日驗算。','Paul looks beyond the price per box. Do all six shops need delivery together? Will the buyer pay before the factory bill falls due? AI helped turn each choice into a ledger you can check day by day.')}</p></aside>
+    <section class="pt-review" id="review">${reviewHtml()}</section><div class="pt-contract">
       <p>${t('買方原文','Buyer’s PO')} · <strong>${t('門市簽收日','Signed receipt at the shop')}</strong> + 90</p>
       <p>${t('改約版本','Amendment')} · <strong>${t('提單所載裝船日','On-board date')}</strong> + 90</p>
     </div>
@@ -511,6 +557,11 @@ function refresh(){
   $('#wait').textContent=s.delay+t(' 天',' days');
   $('#delay').value=s.delay;
   updateVerdict();
+  document.querySelectorAll('.pt-boundary button').forEach(el=>{
+    const active=el.dataset.do==='late-'+s.delay;
+    el.classList.toggle('is-on',active);
+    el.setAttribute('aria-pressed',String(active));
+  });
   comparison();
   $('#both').innerHTML=t('裝船日起算','From shipment')+book(model(s,false,s.delay))+t('簽收日起算','From signed receipt')+book(model(s,true,s.delay));
   encore();
@@ -535,6 +586,7 @@ function render(){
   $('#back').href='/?lang='+lang+'#before-sailing';
   $('#back').textContent=t('← 回作品集','← Portfolio');
   $('[data-do="language"]').textContent=t('English','繁體中文');
+  $('.pt-brand').textContent='PAUL’S TRADECRAFT  /  '+t('人機協作','HUMAN × AI');
   $('.pt-title').textContent=t('離港之前','Before Sailing');
   $('time').textContent=times[s.step];
   $('#route').textContent=t('基隆 → 新加坡','Keelung → Singapore');
@@ -611,9 +663,9 @@ function act(key) {
   if(key==='pin-ship'||key==='pin-receipt'){
     setPin(key.slice(4));return;
   }
-  if(key==='stress'||key==='clear'){
+  if(key==='stress'||key==='clear'||key.startsWith('late-')){
     stopPlayback();
-    s.delay=key==='stress'?30:0;
+    s.delay=key==='stress'?30:key==='clear'?0:Number(key.slice(5));
     refresh();return;
   }
   if(key==='play'){
