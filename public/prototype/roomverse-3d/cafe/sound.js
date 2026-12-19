@@ -290,7 +290,7 @@ export function createRoomSound() {
   // A missing sample leaves the previous arrangement available, even on a cold start.
   let kit, kitLoading, bundRoom, bundDry;
   function loadBundKit() {
-    const paths = ["sunset/cello_G2", "morning/cajon_ghost", "morning/shaker_dn", "morning/shaker_up", "horn/Bb4", "horn/D5", "horn/F5"];
+    const paths = ["sunset/cello_G2", "morning/cajon_ghost", "morning/shaker_dn", "morning/shaker_up", "horn/Bb4", "horn/D5", "horn/F5", "horn/A5"];
     kitLoading ??= Promise.all(paths.map(async name => {
       const response = await fetch(new URL("../audio/" + name + ".mp3", import.meta.url));
       if (!response.ok) throw Error(name);
@@ -335,9 +335,62 @@ export function createRoomSound() {
     23: [[2.02,74,.94,.79],[3.015,71,.69,.6]],
     25: [[2.52,72,1.31,.73]]
   };
+  // Take 6 trumpet (Paul 2026-12-19: the trumpet has never sounded good). What was wrong with the old voicing:
+  // each sample opens with a loud blat, and F5 then sinks about 10 dB for a third of a second, so every note
+  // honked and then went hollow; G5, Ab5 and B5 were F5 played up to six semitones fast (a thin, nasal tone); and
+  // every note swelled, swept its filter and slid up to 31 cents flat at its end. Now each note starts past the
+  // blat on the steady part of the nearest of four samples (A5 added), fades in on its own, holds a level tone
+  // with a little late vibrato, keeps its pitch to the end and rings into a longer, softer room of its own.
+  const HORN_SAMPLES = [[70, 4, 0.24, 1], [74, 5, 0.24, 1], [77, 6, 0.48, 1.3], [81, 7, 0.36, 1.18]]; // [note, kit index, steady offset s, level]
+  let hornVerb;
+  function hornRoom() {
+    if (hornVerb) return hornVerb;
+    let hseed = 53; const hrnd = () => (hseed = (hseed * 16807) % 2147483647) / 2147483647;
+    const length = Math.floor(ctx.sampleRate * 1.9), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch); let last = 0;
+      for (let i = 0; i < length; i++) { last = last * 0.55 + (hrnd() * 2 - 1) * 0.45; data[i] = last * Math.pow(1 - i / length, 3.4); }
+    }
+    const input = ctx.createGain(), dry = ctx.createGain(), send = ctx.createGain(), room = ctx.createConvolver(), tone = ctx.createBiquadFilter();
+    room.buffer = buffer; dry.gain.value = 1; send.gain.value = 0.2; tone.type = "lowpass"; tone.frequency.value = 3200;
+    input.connect(dry); dry.connect(outFor(true)); input.connect(send); send.connect(room); room.connect(tone); tone.connect(outFor(true));
+    return (hornVerb = input);
+  }
+  function playLine(bar, start, beat, level, notes) {
+    const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
+    pan.connect(hornRoom());
+    notes.forEach(([at, key, beats, weight], i) => {
+      let pick = HORN_SAMPLES[0];
+      for (const item of HORN_SAMPLES) if (Math.abs(item[0] - key) < Math.abs(pick[0] - key)) pick = item;
+      const [root, index, offset, trim] = pick, rate = Math.pow(2, (key - root) / 12);
+      const first = i === 0, last = i === notes.length - 1;
+      const connected = !first && at - notes[i - 1][0] - notes[i - 1][2] < 0.15;
+      const t = start + at * beat, length = Math.min(beats * beat, (2.35 - offset) / rate - 0.25);
+      const amount = 0.14 * level * weight * trim, release = last ? 0.32 : 0.16;
+      const src = ctx.createBufferSource(), env = ctx.createGain(), lp = ctx.createBiquadFilter();
+      src.buffer = kit[index]; src.playbackRate.value = rate;
+      const cents = src.detune, drift = Math.sin(2.7 * bar + 1.8 * i);
+      cents.setValueAtTime(connected ? 0 : -6, t); cents.linearRampToValueAtTime(drift, t + 0.06);
+      if (length > 0.75) for (let x = 0.42; x < length; x += 0.02) { // late, narrow vibrato on long notes only
+        const depth = Math.min(4, (x - 0.42) * 9);
+        cents.linearRampToValueAtTime(drift + depth * Math.sin(6.283 * 5.1 * x + bar), t + x);
+      }
+      const attack = connected ? 0.03 : 0.055;
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(amount * 0.9, t + attack);
+      env.gain.linearRampToValueAtTime(amount, t + Math.max(attack + 0.01, length * 0.3));
+      env.gain.setValueAtTime(amount, t + length * 0.8);
+      env.gain.linearRampToValueAtTime(amount * 0.82, t + length);
+      env.gain.exponentialRampToValueAtTime(0.00003, t + length + release);
+      lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.value = 2500 + weight * 700;
+      src.connect(lp); lp.connect(env); env.connect(pan);
+      src.start(t, offset + (connected ? 0.05 : 0)); src.stop(t + length + release + 0.02); noteCount += 1;
+    });
+  }
   function playAnswer(bar, start, beat, level) {
-    const notes = TRACKS[trackIndex].score?.lead[bar] ?? answers[bar];
+    const score = TRACKS[trackIndex].score, notes = score?.lead[bar] ?? answers[bar];
     if (!notes) return;
+    if (score) return playLine(bar, start, beat, level, notes);
     const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
     pan.connect(outFor(true));
     notes.forEach(([at,key,beats,weight], i) => {
@@ -519,7 +572,7 @@ export function createRoomSound() {
   // The small-room send for Adagio (and Morning Light). Live playback and the offline render both call this,
   // so the files made for Room 04 carry the same room as the music played in the browser.
   const buildWarmBus = () => {
-    bundRoom = bundDry = warmBus = null;
+    bundRoom = bundDry = warmBus = hornVerb = null;
     if (CLASSIC || !ctx.createConvolver) return;
     warmBus = ctx.createGain(); warmBus.connect(master);
     const room = ctx.createConvolver(), send = ctx.createGain();
