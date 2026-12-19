@@ -1,0 +1,134 @@
+// Illustration only. Finance the excess over cash on hand, not the entire order.
+// Preserve the ledger's same-day pay-before-collect convention for peak draw.
+// Only balances carried to the following day accrue simple interest.
+export function funding(m,cash,apr,deposit=0,transfer=0,internalRate=null){
+  let balance=m.sales*deposit/100, peak=0, area=0, days=0, previous=0
+  let internalArea=0
+  const points=[]
+  for(const e of m.flows){
+    const need=Math.max(0,-balance-cash)
+    const internal=Math.min(need,transfer)
+    const drawn=need-internal
+    const span=e.day-previous
+    internalArea+=internal*span
+    if(drawn>1e-7){area+=span*drawn;days+=span}
+    balance+=e.kind==='in'?e.n*(1-deposit/100):e.n
+    previous=e.day
+    peak=Math.max(peak,-balance)
+    points.push({day:e.day,amount:Math.max(0,-balance)})
+  }
+  const interest=area*apr/36500
+  const shortfall=Math.max(0,peak-cash)
+  const used=Math.min(transfer,shortfall)
+  const bank=Math.max(0,shortfall-used)
+  const internalCost=internalArea===0?0:internalRate===null?null:internalArea*internalRate/36500
+  const after=internalCost===null?null:m.net-interest-internalCost
+  return {peak,shortfall,used,bank,days,interest,internalCost,after,points}
+}
+
+// Smallest tenth of a percentage point whose full cash schedule fits.
+export function minimumDeposit(m,cash){
+  let lo=0,hi=1000
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2)
+    if(funding(m,cash,0,mid/10).shortfall<1e-7)hi=mid
+    else lo=mid+1
+  }
+  return funding(m,cash,0,lo/10).shortfall<1e-7?lo/10:null
+}
+
+export function treasury(m,limit,goal,en,held,terms){
+  const host=document.getElementById('treasury')
+  const t=(cn,english)=>en?english:cn
+  const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})
+  const field=(id,label,value,max,step,optional=false)=>`<label>${label}<input type="number" id="fund-${id}" inputmode="decimal" min="0" max="${max}" ${optional?'':'required'} step="${step}" value="${value}"></label>`
+  if(host.dataset.lang!==String(en)){
+    const prior=Array.from(host.querySelectorAll('input'),el=>el.value)
+    const old=host.querySelector('details')?.open
+    host.dataset.lang=String(en)
+    host.innerHTML=`<details ${old??matchMedia('(min-width:1050px)').matches?'open':''}>
+      <summary><span>${t('主管決策台','Management desk')} · USD</span><strong id="fund-status"></strong></summary>
+      <div class="fd-body">
+      <p class="fd-role">${t('公司策略參考 · 業務提案 → 財務覆核 → 主管核決','Strategy review · Sales proposes → Finance checks → Management decides')}</p>
+      <p id="fund-basis"></p>
+      <div class="fd-inputs">${field('cash',t('可動用自有資金','Cash available'),limit,10000000,1)}${field('apr',t('短借年息 %','Loan APR %'),2.236,100,.001)}${field('deposit',t('試談預付 %','Ask upfront %'),30,100,.1)}</div>
+      <div class="fd-inputs fd-policy">
+      ${field('floor',t('預付底線 %','Min. deposit %'),30,100,.1)}
+      ${field('transfer',t('可內調資金','Internal pool'),0,10000000,1)}
+      ${field('internal',t('內調年率 %','Internal APR %'),'',100,.001,true)}</div>
+      <p class="fd-assume">${t('底線為示範公司內規，可修改。內調年率留空表示成本待核。','Illustrative company policy. Leave internal rate blank if unknown.')}</p>
+      <div id="fund-results" aria-live="polite"></div>
+      <details class="fd-source"><summary>${t('利率來源與計算方式','Rate source and calculation')}</summary>
+        <p><a target="_blank" rel="noopener" href="https://www.cbc.gov.tw/tw/cp-302-194209-e9729-1.html">${t('台灣央行 · 2026 年 10 月附表 ↗','Taiwan central bank · Oct 2026 table ↗')}</a></p>
+        <p>${t('五大銀行新承做週轉金貸款年息 2.236%，為新台幣統計。美元訂單僅作等值敏感度試算，請換成實際融資利率。不是銀行報價或授信承諾。','The 2.236% working capital benchmark covers new TWD loans at five banks. This USD illustration holds currency values constant. Enter your actual borrowing rate. No credit approval or bank quote is implied.')}</p>
+        <p>${t('先用本案自有資金，再從可內調額度動用，剩餘缺口才試算短借。內調成本按同一日數基礎計算，原有資金未計機會成本。逐日按日終借款餘額 × 年息 ÷ 365 單利計算。同日先付再收可能仍需日間額度。假設預付款在首批出貨前收齊，各批尾款按比例扣回。最低比例以 0.1% 為一檔。未計匯差、銀行費用、稅及固定費用。','Use allocated cash, then internal funds, then borrow the residual. Apply the same day basis to internal funds. No opportunity cost on allocated cash. Simple interest on overnight balances uses actual days / 365. Same-day payments precede receipts and may need intraday credit. Assume a deposit before shipment and a proportional deduction from each receipt. Deposit threshold uses 0.1% increments. Excludes FX, fees, tax and overhead.')}</p>
+      </details></div></details>`
+    host.querySelectorAll('input').forEach((el,i)=>{if(prior[i]!==undefined)el.value=prior[i]})
+  }
+  const [cash,apr,deposit,floor,transfer,internal]=host.querySelectorAll('input')
+  const status=host.querySelector('#fund-status'),results=host.querySelector('#fund-results')
+  host.querySelector('#fund-basis').textContent=(held?t('暫緩中 · 以下假設照簽','On hold · If signed'):terms)+' · '+t('獨立試算，不改原案門檻','Scenario only. Original limits unchanged.')
+  function draw(){
+    if(![cash,apr,deposit,floor,transfer,internal].every(x=>x.validity.valid)){
+      status.textContent=t('檢查輸入','Check inputs')
+      results.textContent=t('請輸入有效金額，百分比介於 0 和 100。','Enter valid cash and percentages from 0 to 100.')
+      return
+    }
+    const c=cash.valueAsNumber,r=apr.valueAsNumber,d=deposit.valueAsNumber
+    const pool=transfer.valueAsNumber, hurdle=floor.valueAsNumber
+    const inside=internal.value===''?null:internal.valueAsNumber
+    const a=funding(m,c,r,0,pool,inside),b=funding(m,c,r,d,pool,inside)
+    const dollars=x=>x===null?t('待核','Pending'):money(x)
+    const margin=v=>v.after===null?t('待核','Pending'):(100*v.after/m.sales).toFixed(2)+'%'
+    const base=funding(m,c,r)
+    const escalate=d<hurdle
+    const proposed=Math.max(hurdle,d,minimumDeposit(m,c+pool)??0)
+    const authority=escalate?t('低於預付底線，業務不得自行簽約。請改談或提報例外。','Below the deposit floor. Sales must renegotiate or request an exception.'):
+      t('試談比例符合預付底線，仍須確認書面條件與資金來源。','The proposed deposit meets the floor. Confirm written terms and available funds.')
+    const finance=b.bank>0?t(`請核實短借額度 ${money(b.bank)}、幣別、費率與可動用日。`,`Check ${money(b.bank)} in credit, currency, fees and draw date.`):
+      b.used>0?t(`需調度 ${money(b.used)}。先確認是否排擠薪資、備料與其他已承諾支出。`,`Reserve ${money(b.used)} internally. Check payroll and committed purchases first.`):
+      t('試談情境不需額外資金。先確認預付款入帳，再安排出貨。','No extra funding in this scenario. Verify receipts before shipment.')
+    const decision=b.after===null?t('內調成本未定，先請財務補齊。','Request the internal rate before deciding.'):
+      b.after<goal?t('扣資金成本後低於示範目標，優先重談價格。','Below the illustrative target after funding costs. Revisit the price.'):
+      t('扣資金成本後仍達示範目標，可送審。須由有權主管核決。','The modeled contribution meets target. Refer for management review.')
+    const memo=[terms,t(`試談預付 ${d}%，內規 ${hurdle}%。`,`Proposed deposit ${d}%, policy ${hurdle}%.`),authority,
+      t(`預計內調 ${money(b.used)}，短借 ${money(b.bank)}，估息 ${money(b.interest)}，內調成本 ${dollars(b.internalCost)}，調整後貢獻率 ${margin(b)}。`,`Internal ${money(b.used)}, loan ${money(b.bank)}, interest ${money(b.interest)}, internal cost ${dollars(b.internalCost)}, adjusted contribution ${margin(b)}.`),
+      finance,decision,t('僅供策略討論，未核准。','For discussion only. Not approved.')].join('\n')
+    const minimum=minimumDeposit(m,c)
+    const hi=Math.max(1,c,a.peak),end=m.flows.at(-1).day
+    const y=n=>Math.round(95-85*n/hi)
+    const path=v=>v.points.reduce((s,p)=>s+' H'+Math.round(300*p.day/end)+' V'+y(p.amount),'M0 95')
+    status.textContent=a.shortfall?t('缺口 ','Gap ')+money(a.shortfall):t('資金足夠','Covered')
+    const row=(label,x,z)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${z}</td></tr>`
+    results.innerHTML=`${hurdle>0?`<div class="fd-stop">${t("原案免訂金，低於內規。業務須先提報。","Original offer has no deposit. Escalate before signing.")}</div>`:""}<div class="fd-key"><span>${t('原條件','Current')}</span><span>${t('試談預付','Deposit')}</span><span>${t('自有資金','Cash')}</span></div>
+      <svg viewBox="0 0 300 100" role="img" aria-label="${t('墊款隨時間變化，數值見下表','Funding over time. Figures in table below.')}">
+        <path fill="#ffc58419" d="${path(a)} V95 H0 Z"/>
+        <path fill="#63ded01f" d="${path(b)} V95 H0 Z"/>
+        <path stroke="#75989d" stroke-dasharray="4 4" d="M0 ${y(c)} H300"/>
+        <path stroke="#ffc584" d="${path(a)}"/><path stroke="#63ded0" stroke-dasharray="6 3" d="${path(b)}"/>
+      </svg><div class="fd-axis"><span>${t('裝船日','Shipment')}</span><span>${t('第 '+end+' 天','Day '+end)}</span></div>
+      <table><thead><tr><th>USD</th><th>${t('原條件','Current')}</th><th>${t('預付','Upfront')} ${d}%</th></tr></thead><tbody>
+      ${row(t('最高墊款','Peak need'),money(a.peak),money(b.peak))}
+      ${row(t('內部調度','Internal draw'),money(a.used),money(b.used))}
+      ${row(t('需借額度','Credit needed'),money(a.bank),money(b.bank))}
+      ${row(t('借款天數','Days drawn'),a.days,b.days)}
+      ${row(t('估計利息','Interest'),money(a.interest),money(b.interest))}
+      ${row(t('內調成本','Internal cost'),dollars(a.internalCost),dollars(b.internalCost))}
+      ${row(t('調整後貢獻','After funding'),dollars(a.after),dollars(b.after))}
+      ${row(t('貢獻率','Contribution %'),margin(a),margin(b))}
+      </tbody></table>
+      <p>${t('調整後貢獻 ÷ 銷售額。未含完整費用，並非毛利率或淨利率。','Contribution after funding / sales. Not a gross or net profit margin.')}</p>
+      ${minimum>0?`<div class="fd-min">${t('只用自有資金所需預付','Upfront using allocated cash only')} <b>${minimum}%</b></div>`:''}
+      <div class="fd-next"><b>${held?t('暫緩中 · 假設重談','On hold · What if'):t('送審前 · 試談方案','Proposed terms · Not approved')}</b>
+      <div>${authority}</div><div>${t('財務','Finance')} · ${finance}</div><div>${t('主管','Management')} · ${decision}</div></div>
+      <details class="fd-source"><summary>${t('財務交接摘要 · 可複製','Finance handoff · Select to copy')}</summary><textarea readonly rows="7" aria-label="${t('送審摘要','Finance memo')}"></textarea>
+      <p>${t('原案若全靠短借補缺口，估息','Original gap funded by bank alone')} ${money(base.interest)}</p></details>
+      ${!held&&proposed>0?`<details class="fd-source"><summary>${t('Paul × AI · 談判草稿','Paul × AI · Negotiation draft')}</summary><p>${t(
+        `「為安排備料，建議首批裝船前預付 ${proposed}%（${money(m.sales*proposed/100)}），按每批金額比例抵扣。請確認起算日和各批付款日期。」`,
+        `“To schedule materials, we propose a ${proposed}% advance (${money(m.sales*proposed/100)}) before shipment, credited against invoices proportionally. Please confirm payment dates and triggers.”`)}</p><p>${t('按試談比例、內規與免短借條件取高值。須覆核，未發送。','Uses the highest of proposed deposit, policy and no-loan threshold. Draft only.')}</p></details>`:''}
+      <p>${t('利率參考台灣新台幣統計，非美元貸款報價。','TWD reference rate, not a USD loan quote.')}</p>`
+    results.querySelector('textarea').value=memo
+  }
+  host.oninput=draw
+  draw()
+}

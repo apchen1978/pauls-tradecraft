@@ -1,3 +1,4 @@
+import { treasury } from './treasury.js?v=auto';
 import { harbor } from './harbor.js?v=auto';
 import { goal,limit,ceiling,quoteAllowed,model,buffer,dye,outstanding } from './economics.js?v=auto';
 
@@ -193,8 +194,8 @@ function decisionNote(){
 
 function options(){
   if(s.step<2){
-    const title=s.step?t('最後一通，打給誰？','One call left. Who gets it?'):t('第一通，你打給誰？','Who gets your first call?');
-    return (s.step?'':decisionNote())+line(title,s.step?t('六點前要回覆','Reply by six'):t('只夠打兩通電話','Only two calls'))+
+    const title=s.step?t('下一個談判窗口','Next contact'):t('談判窗口','Negotiation contacts');
+    return (s.step?'':decisionNote())+line(title,s.step?t('六點前要回覆','Reply by six'):t('18:00 前回覆','Reply by 18:00'))+
       callsLeft()+'<div class="pt-choices pt-callgrid">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>callCard(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
   }
   if(s.step===2){
@@ -263,6 +264,7 @@ function updateLedger(){
   const stat=(label,n,good,sub,meter)=>`<div class="pt-metric"><span class="pt-label">${label}</span><div class="pt-metrics ${good?'pt-good':'pt-bad'}"><b class="pt-val">${money(n)}</b><span class="pt-goal">${sub}</span></div>${meter}</div>`;
   const stage=[t('買方條件','Buyer’s terms'),t('暫估','Estimate'),t('試算','Your offer'),s.pin==='ship'?t('預覽 · 裝船日起算','Preview · Shipment'):t('預覽 · 簽收日起算','Preview · Site receipt'),drop?t('暫緩','On hold'):s.delay?t('壓力測試','Stress test'):t('訂單試算','Order')][s.step];
   const summary=[stage,rate(s.price)+'/m²',s.split?t('分兩批','Two lots'):t('單批','One lot'),s.credit?t('布廠放帳','Mill credit'):t('布款現付','Cash to mill')].join(' · ');
+  treasury(drop?model(s,true,s.delay):m,limit,goal,en,drop,summary);
   $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
     ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
     ${stat(t('最高墊款','Peak funding'),drop?0:m.peak,drop||safe,drop?t('未接單','On hold'):(safe?t('額度內','Within'):t('超額','Over'))+' · ≤ $15,000',meterSvg(drop?0:m.peak,25000,limit,drop||safe,true))}</div>
