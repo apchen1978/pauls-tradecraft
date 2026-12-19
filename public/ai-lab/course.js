@@ -26,7 +26,7 @@ export const COURSE = {
           head: ["裝修驗收單上寫", "AI 的單子要寫"],
           rows: [["動了哪裡", "改了什麼"], ["為什麼動", "為什麼改"], ["怎麼試過水電", "怎麼測的"]],
         },
-        alt: "做行李箱、背包的人更熟：驗貨員交一份驗貨報告，寫抽了幾件、拉鍊拉了幾次、拉桿和輪子哪裡有問題。報告寫不清楚，貨就不敢收。",
+        alt: ["做行李箱、背包的人更熟：驗貨員交一份驗貨報告，寫抽了幾件、拉鍊拉了幾次、拉桿和輪子哪裡有問題。報告寫不清楚，貨就不敢收。", "團購主收到貨，也要有一張到貨單：數量對不對、哪幾件有瑕疵、附照片。看不懂的單子，就先別開團。"],
         action: "下次請 AI 附上「改了什麼、為什麼、怎麼測的」，並要求用白話寫。",
       },
       {
@@ -43,7 +43,7 @@ export const COURSE = {
           steps: ["成品做好", "質檢線：自動檢查", "合格：自動上架"],
           fail: "不合格：退回去修，不放行",
         },
-        alt: "背包工廠也是這樣：縫線、拉鍊、承重逐項抽檢，不合格整批不出貨；合格的才裝箱上船。",
+        alt: ["背包工廠也是這樣：縫線、拉鍊、承重逐項抽檢，不合格整批不出貨；合格的才裝箱上船。", "團購主開團前，貨到手先抽檢：拆幾件看、點數量，沒過關的不上團購頁。"],
         action: "確認你的專案有開啟自動檢查；沒開，就請 AI 幫你設置。",
       },
       {
@@ -60,7 +60,7 @@ export const COURSE = {
           head: ["做法", "像是", "能看出多少"],
           rows: [["聽 AI 說「沒問題」", "聽主廚說好吃", "最少"], ["看截圖", "看主廚拍的照片", "有限"], ["自己點一遍預覽版", "自己吃一口", "最多"]],
         },
-        alt: "做寵物折疊水杯的人，不會只看打樣照片：自己裝滿水倒著拿、反覆折疊幾十次，漏不漏水一試便知。做音樂的朋友也一樣，母帶要拿手機和車上喇叭自己聽過，才敢發行。",
+        alt: ["做寵物折疊水杯的人，不會只看打樣照片：自己裝滿水倒著拿、反覆折疊幾十次，漏不漏水一試便知。做音樂的朋友也一樣，母帶要拿手機和車上喇叭自己聽過，才敢發行。", "團購主開團前，先自己買一份用過、吃過，再推給團員，不只看供應商傳來的照片。"],
         action: "每次上線前，親自點一遍最重要的 3 個流程，例如下單、登入、送出表單。",
       },
       {
@@ -77,7 +77,7 @@ export const COURSE = {
           head: ["店員決定（放手）", "老闆簽字（必須確認）"],
           rows: [["改文案", "碰錢：價格、付款、退款"], ["改顏色與版面", "碰客戶資料"], ["換圖片", "碰帳號密碼"], ["調整排版細節", "刪除任何資料"]],
         },
-        alt: "音樂工作室也一樣：換封面、改宣傳文字，團隊決定就好；分潤比例、授權合約、帳號密碼，要本人親自簽字。",
+        alt: ["音樂工作室也一樣：換封面、改宣傳文字，團隊決定就好；分潤比例、授權合約、帳號密碼，要本人親自簽字。", "團購主也一樣：回覆留言、修圖、寫貼文，放手讓 AI 做；收款帳號、團員的電話地址、退款承諾，要自己確認。"],
         action: "列出公司「絕對不能出錯的 3 件事」，告訴 AI。例如：報價不能算錯。",
       },
     ],
@@ -133,7 +133,7 @@ export const COURSE = {
           head: ["On a renovation sheet", "On the AI's sheet"],
           rows: [["What was touched", "What changed"], ["Why it was touched", "Why it changed"], ["How wiring and water were tested", "How it was tested"]],
         },
-        alt: "Luggage and backpack makers know this well: an inspector hands in a report saying how many pieces were sampled, how many times the zip was pulled, and where the handle or wheels failed. If the report is unclear, nobody accepts the goods.",
+        alt: ["Luggage and backpack makers know this well: an inspector hands in a report saying how many pieces were sampled, how many times the zip was pulled, and where the handle or wheels failed. If the report is unclear, nobody accepts the goods.", "A group-buy organiser also needs a delivery note when the goods arrive: is the count right, which pieces are damaged, with photos. If you cannot read the note, do not open the group buy yet."],
         action: "Next time, ask the AI to attach \"what changed, why, and how it was tested\", in plain words.",
       },
       {
@@ -150,7 +150,7 @@ export const COURSE = {
           steps: ["Product made", "Inspection line: automatic checks", "Pass: shelved automatically"],
           fail: "Fail: sent back to be fixed, not released",
         },
-        alt: "A backpack factory works the same way: stitching, zips and load are sampled item by item, and a failed batch does not ship; only a passed batch is boxed and loaded.",
+        alt: ["A backpack factory works the same way: stitching, zips and load are sampled item by item, and a failed batch does not ship; only a passed batch is boxed and loaded.", "Before opening a group buy, an organiser spot-checks the arrived goods: open a few, count them, and keep anything that fails off the sales page."],
         action: "Confirm your project has automatic checks switched on; if not, ask the AI to set them up.",
       },
       {
@@ -167,7 +167,7 @@ export const COURSE = {
           head: ["What you do", "It is like", "How much it shows"],
           rows: [["Hear the AI say \"all good\"", "Hear the chef say it tastes good", "Least"], ["Look at a screenshot", "Look at the chef's photo", "Limited"], ["Click through the preview yourself", "Taste it yourself", "Most"]],
         },
-        alt: "Someone making a foldable pet water cup does not trust the sample photo: they fill it, hold it upside down and fold it dozens of times, and a leak shows at once. A musician friend does the same: the master is played on a phone and a car speaker before release.",
+        alt: ["Someone making a foldable pet water cup does not trust the sample photo: they fill it, hold it upside down and fold it dozens of times, and a leak shows at once. A musician friend does the same: the master is played on a phone and a car speaker before release.", "Before opening a group buy, an organiser buys one, uses or tastes it, and only then recommends it to members, instead of relying on the supplier's photos."],
         action: "Before every launch, click through the 3 most important flows yourself, for example ordering, logging in and sending a form.",
       },
       {
@@ -184,7 +184,7 @@ export const COURSE = {
           head: ["The clerk decides (let go)", "The owner signs (must confirm)"],
           rows: [["Change wording", "Touches money: prices, payment, refunds"], ["Change colours and layout", "Touches customer data"], ["Swap an image", "Touches accounts and passwords"], ["Fine layout tweaks", "Deletes any data"]],
         },
-        alt: "A music studio is no different: the team can decide a new cover or promo wording; royalty splits, licensing contracts and passwords need the owner's own signature.",
+        alt: ["A music studio is no different: the team can decide a new cover or promo wording; royalty splits, licensing contracts and passwords need the owner's own signature.", "An organiser is no different: replying to comments, touching up photos and writing posts can go to the AI; the payment account, members' phone numbers and addresses, and refund promises are for the organiser to confirm."],
         action: "List the 3 things in your company that must never go wrong, and tell the AI. For example: a quote must never be miscalculated.",
       },
     ],
@@ -258,9 +258,12 @@ function buildLesson(x, l) {
   sec.append(head);
   l.story.forEach((p) => sec.append(el("p", "sub", p)));
   sec.append(l.figure ? table(l.figure) : flow(l.flow));
-  const alt = el("p", "course-alt");
-  alt.append(el("strong", null, `${x.altLabel}：`), document.createTextNode(l.alt));
-  sec.append(alt);
+  l.alt.forEach((text, i) => {
+    const alt = el("p", "course-alt");
+    if (i === 0) alt.append(el("strong", null, `${x.altLabel}：`));
+    alt.append(document.createTextNode(text));
+    sec.append(alt);
+  });
   const act = el("p", "course-action");
   act.append(el("strong", null, `${x.doLabel}：`), document.createTextNode(l.action));
   sec.append(act);
