@@ -102,6 +102,16 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
   assert.deepEqual(rows.map(r=>r.id),['pet0'])
 })
 
+test('every preset carries a plain who-buys line in both languages',()=>{
+  assert.equal(markets.length,5)
+  for(const m of markets){
+    assert.equal(m.who?.length,2,m.id)
+    for(const line of m.who) assert.ok(line.length>20&&line.length<=140,m.id+': '+line)
+    assert.match(m.who[1],/^誰會買：/)
+    assert.match(m.who[0],/^Who buys: /)
+  }
+})
+
 test('method examples cover all five presets in both languages and clear unknown markets', async()=>{
   const {showMethod}=await import('../public/prototype/trade-radar/method.js')
   const panel={hidden:true,open:true,innerHTML:'',replaceChildren(){this.innerHTML=''}}

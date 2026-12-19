@@ -10,6 +10,7 @@ export const markets = [
   {
     id:'ae', country:['United Arab Emirates','阿拉伯聯合大公國'], aliases:['UAE','阿聯酋','阿聯','杜拜','Dubai'],
     product:['Wallpaper','壁紙'], synonyms:['wallcovering','wall covering','壁布','牆紙'],
+    who:['Who buys: décor dealers and hotel fit-out buyers. They ask about fire rating before the pattern.','誰會買：裝潢經銷商和飯店工程採購。他們先問防火規格，再看花色。'],
     niche:['Textured vinyl','壓紋膠面壁紙'], adjacent:['Decorative film','裝飾膜'],
     entry:['Check fire ratings before offering a hotel sample book.','先核對防火規格，再討論飯店用樣本冊。'],
     names:['Saffron Arch','Dune Meridian','Oriel Bay','Kite Arcade','Cedar Loom','Palm Atrium','Vale Paper','Ember Pier','Arch & Weft','Tamar Court'],
@@ -17,6 +18,7 @@ export const markets = [
   {
     id:'de', country:['Germany','德國'], aliases:['DE','Deutschland'],
     product:['Curtain','窗簾'], synonyms:['home textile','家紡','家用紡織品','窗飾'],
+    who:['Who buys: home-textile importers and retailers. They ask about fabric width and wash tests first.','誰會買：家用紡織品的進口商和零售商。他們先問布幅和水洗要求。'],
     niche:['Blackout linen','遮光亞麻布'], adjacent:['Cushion covers','抱枕套'],
     entry:['Confirm fabric width and wash tests before offering blackout swatches.','先問布幅與水洗要求，再選遮光布樣。'],
     names:['Linden Fold','Fadenlicht','Elbe Loom','Birken Haus','Morgen Web','Nord Atelier','Kante Stoff','Feld Ware','Havel Day','Berg Hall'],
@@ -24,6 +26,7 @@ export const markets = [
   {
     id:'us', country:['United States','美國'], aliases:['US','USA','United States of America','美利堅合眾國'],
     product:['Luggage','行李箱'], synonyms:['travel accessories','旅行配件','箱包'],
+    who:['Who buys: travel-goods brands and retailers. They check carry-on size and wheel testing first.','誰會買：旅行用品的品牌和通路。他們先核對登機尺寸和輪組測試。'],
     niche:['Cabin cases','登機箱'], adjacent:['Packing cubes','旅行收納袋'],
     entry:['Confirm carry-on size limits and wheel testing before quoting a pilot run.','先核對登機尺寸與輪組測試，再討論試單。'],
     names:['Juniper Route','Mesa Roam','Lake Circuit','Daybreak Mile','Pine Relay','Pacific Fold','Gate Thirty','Canyon Span','Aster Reach','Mesa Projects'],
@@ -31,6 +34,7 @@ export const markets = [
   {
     id:'sg', country:['Singapore','新加坡'], aliases:['SG','星加坡'],
     product:['Travel backpacks','旅行背包'], synonyms:['backpack','daypack','通勤包','後背包'],
+    who:['Who buys: corporate-gift dealers. They want to add a logo to an existing design, so quantity and landed cost come first.','誰會買：做企業禮贈品的經銷商。他們想用現成版型加印標誌，先問數量和到岸價。'],
     niche:['Laptop backpacks','電腦背包'], adjacent:['Laptop sleeves','電腦內袋'],
     entry:['Can you trial an existing backpack with your logo? Confirm quantity, target landed cost and delivery date.','能用現有版型加印標誌試單嗎？先確認數量、目標到岸價和交期。'],
     names:['Quay Trail','Orchid Relay','Straits Carry','Bay Loop','Fern Stitch','Pier Lane','Arc Supply','Jade Wall','Tropic Fold','Grove Works'],
@@ -44,6 +48,7 @@ export const markets = [
   {
     id:'jp', country:['Japan','日本'], aliases:['JP','日本國'],
     product:['Collapsible pet bowls','寵物摺疊水碗'],
+    who:['Who buys: pet boutiques and pet-supply chains. They ask whether a small mixed-colour trial is possible and what packaging shelves need.','誰會買：寵物選物店和用品連鎖。他們問能否混色小量試賣，以及上架需要什麼包裝。'],
     synonyms:['pet travel bowl','foldable pet bowl','collapsible pet bowl','寵物折疊水碗','摺疊水碗','折疊水碗','寵物外出用品'],
   },
 ]

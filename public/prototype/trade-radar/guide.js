@@ -15,7 +15,7 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, o
     <h3 id="guideProductsTitle">${t(guide.productsTitle)}</h3>
     <div class="guide-products" role="group" aria-labelledby="guideProductsTitle">
       ${markets.map((market,i)=>`<button type="button" data-guide-preset="${i}">
-        <strong>${t(market.product)}</strong><small>${t(market.country)}</small>
+        <strong>${t(market.product)}</strong><small>${t(market.country)}</small><span class="who">${t(market.who)}</span>
       </button>`).join('')}
     </div>
     <h3>${t(guide.stepsTitle)}</h3>

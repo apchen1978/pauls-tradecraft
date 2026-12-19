@@ -47,3 +47,4 @@ dialog.guide::backdrop{background:#10273ecc}
 }
 .guide-products button:hover{border-color:var(--green)}
 .guide-products small{color:var(--muted);line-height:1.35}
+.guide-products .who{display:block;margin-top:2px;color:var(--ink,inherit);font-size:.82em;line-height:1.45;font-weight:400;text-align:left}
