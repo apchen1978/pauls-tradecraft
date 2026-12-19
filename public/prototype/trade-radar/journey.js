@@ -84,7 +84,7 @@ export function journey(el,zh,offer,rows,apply,notify){
       <div>${lot} × US$${offer.price}　/　${offer.days} ${t('天','days')}</div>
       <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} EXW</strong></div>`:''
   el.innerHTML=`<ol class="journey-steps" aria-label="${t('推演步驟','Walkthrough steps')}">${steps}</ol><div class="scene">
-    <div class="pack ${step?'inflight':''}"><img src="fieldpack.svg" alt="${t('琥珀色旅行背包','Amber travel backpack')}">${manifest||'<span>TRAVEL PACK</span>'}</div>
+    <div class="pack ${step?'inflight':''}"><img src="backpack-1200.webp" srcset="backpack-800.webp 800w, backpack-1200.webp 1200w" sizes="(max-width:800px) 260px, 430px" width="1200" height="1200" alt="${t('琥珀色旅行背包','Amber travel backpack')}">${manifest||'<span>TRAVEL PACK</span>'}</div>
     <div class="brief"><small>${t('旅行背包  /  示範','TRAVEL BACKPACK  /  DEMO')}　${step+1} / 6</small>
     <h2 tabindex="-1">${title}</h2><p>${body}</p>${action}
     <div class="advance">${step?button('back','← '+t('上一步','Back')):''}

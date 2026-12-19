@@ -166,6 +166,17 @@ body:has(dialog[open]){overflow:hidden}
   #mode{text-wrap:balance;word-break:keep-all}
 }
 
+/* Keep the two bowl states together at every width. */
+#petDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
+#petDesk .bowl-art{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto}
+#petOutcome{padding-top:18px}
+@media(min-width:801px){
+  #petDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #petDesk .bowl-art{grid-area:1/1/7/2;align-self:center;margin:0}
+  #petDesk .supply>:not(.bowl-art,#petOutcome){grid-column:2}
+  #petOutcome{grid-column:1/-1}
+}
+
 /* Backpack trial simulator */
 #supplyDesk:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1080px;margin:18px auto;--navy:#10273e;--gold:#ffbf68}
 #supplyDesk>div{background:white;padding:20px;border:1px solid var(--line);border-radius:15px;min-width:0}
