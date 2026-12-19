@@ -21,19 +21,25 @@ for (const lang of ["zh", "en"]) {
       GAMES.forEach((needle, i) => expect(hrefs[i], `game ${i + 1} in the light-tech row`).toContain(needle));
       // Jumpverse is the 4th game in the DOM, right after the big three
       expect(hrefs.findIndex((h) => h.includes("jumpverse.html"))).toBe(3);
-      // ...and sits under them on screen: MG / Waste Time / WordForge share the first row, Jumpverse is first in the next row
-      const geo = await branch.locator("article").evaluateAll((nodes) => nodes.map((n) => { const r = n.getBoundingClientRect(); return { y: Math.round(r.top), x: Math.round(r.left) }; }));
-      // (cards are tilted a degree or two, so "same row / same column" allows a few pixels)
-      const near = (a, b) => Math.abs(a - b) <= 6;
-      expect(geo[3].y).toBeGreaterThan(geo[0].y);
-      expect(geo[3].y).toBeGreaterThan(geo[2].y);
+      // Measure grid cells, not the rotated and hover-animated cards inside them.
+      const cells = branch.locator("ol > li");
+      const geo = await cells.evaluateAll((nodes) => nodes.slice(0, 4).map((node) => {
+        const { top, left, width } = node.getBoundingClientRect();
+        return { top, left, width };
+      }));
+      expect(geo).toHaveLength(4);
+      const [mgCell, waste, word, jump] = geo;
+      expect(jump.top).toBeGreaterThan(word.top);
       if (width === 1440) {
-        expect(near(geo[1].y, geo[0].y)).toBe(true);
-        expect(near(geo[2].y, geo[0].y)).toBe(true);
-        expect(near(geo[3].x, geo[0].x)).toBe(true);
+        expect(mgCell.width).toBeGreaterThan(0);
+        expect(waste.top).toBeCloseTo(mgCell.top, 0);
+        expect(word.top).toBeCloseTo(mgCell.top, 0);
+        expect(word.left).toBeGreaterThan(waste.left);
+        expect(waste.left).toBeGreaterThan(mgCell.left);
+        expect(jump.left).toBeCloseTo(mgCell.left, 0);
       } else {
-        expect(geo[1].y).toBeGreaterThan(geo[0].y);
-        expect(near(geo[3].x, geo[2].x)).toBe(true);
+        expect(word.top).toBeGreaterThan(waste.top);
+        expect(jump.left).toBeCloseTo(word.left, 0);
       }
       await expect(branch.locator('a[href*="jumpverse"]')).toHaveCount(1);
 
@@ -96,15 +102,14 @@ for (const lang of ["zh", "en"]) {
       // the lyrics band still sits right after the Garage
       expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("garage");
 
-      // the Games tag in the hero (phone and desktop) and the nav link lead to the games row in the light-tech toys
-      const pill = page.locator('section#top a[href="#garage-branch-light-tech"]');
-      await expect(pill).toHaveCount(1);
-      await expect(pill).toBeVisible();
-      // the tag must sit inside the screen (on English phones the hero used to be wider than the viewport and push it off)
-      const box = await pill.boundingBox();
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      // AI Lab leads the shelf; Games remains reachable within the Garage and through the direct portal.
+      await expect(page.locator('section#top a[href="#garage-branch-light-tech"]')).toHaveCount(0);
+      await expect(page.locator('header a[href="#garage-branch-light-tech"]')).toHaveCount(0);
+      const aiLab = page.locator('section#top .hero-shelf-tags a').first();
+      await expect(aiLab).toHaveAttribute("href", "#ai-lab");
+      await expect(aiLab).toBeVisible();
+      expect(await aiLab.evaluate((link) => link.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
       expect(await page.locator("section#top h1").evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
-      await expect(page.locator('header a[href="#garage-branch-light-tech"]').first()).toBeAttached();
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
