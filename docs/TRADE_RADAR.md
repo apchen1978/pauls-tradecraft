@@ -74,3 +74,5 @@ The default backpack preset ranks from the same simulated route comparison as th
 ### Collapsible pet bowl scenario
 
 The Japan preset uses two synthetic retail routes. A mixed-colour 100-unit MOQ prefers the boutique; a 300-unit MOQ moves the chain to the top and flags the boutique as over its assumed 120-unit lot cap. Removing colour mixing also makes the boutique ineligible. Over 600 units, neither route is recommended. The next question changes from mixed-colour trial terms to shelf approval, packaging and replenishment. The simulator applies to the unmodified Japan preset search, not saved views or a different search. All names and terms are fictional.
+
+See [Human–AI co-creation and the manager’s role](TRADE_RADAR_CO_CREATION.md) for the guided experience and its evidence boundaries.

@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="styles.css?v=7">
   <link rel="stylesheet" href="journey.css?v=3">
   <link rel="stylesheet" href="guide.css?v=4">
-  <script type="module" src="app.js?v=16"></script>
+  <link rel="stylesheet" href="first-order.css?v=1">
+  <link rel="stylesheet" href="associate.css?v=1">
+  <script type="module" src="app.js?v=18"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -22,6 +24,7 @@
     <button id="language"></button>
   </div></header>
   <main class="wrap">
+    <section id="firstOrder" hidden></section>
     <section id="hero"></section>
     <nav id="markets"></nav>
     <details id="method" hidden></details>
@@ -39,7 +42,7 @@
     </div>
     <dialog id="drawer" aria-labelledby="company"></dialog>
     <dialog id="guide" class="guide"></dialog>
-    <footer><span id="storage"></span><button id="reset"></button></footer>
+    <footer><button id="dayCase" data-day="reset"></button><button id="teachCase" data-co="start"></button><button data-case="replay" id="replayCase"></button><span id="storage"></span><button id="reset"></button></footer>
     <div role="status" id="notice"></div>
   </main>
 </body>

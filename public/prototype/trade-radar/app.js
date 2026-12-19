@@ -1,11 +1,14 @@
+import { associate } from './associate.js?v=1'
+import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { showMethod } from './method.js?v=3'
-import { types, sizes, markets, hasCompany } from './providers.js?v=3'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=3'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=7'
-import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=4'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
+import { renderGuide, tier, tierClass } from './guide.js?v=5'
+import { firstOrder, updateCost } from './first-order.js?v=1'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -79,7 +82,125 @@ function mountPet() {
     if(view==='all') { selected=undefined; void refresh() }
   },ids('out'))
 }
+// Illustrative supplier costs, not market quotes. Keep the freight assumption editable per shipment.
+const trials={
+  one:{sample:'15',freight:'45'},
+  series:{sample:'15',count:'6',freight:'90'},
+  custom:{sample:'120',days:'10',freight:'45',paid:false}
+}
+let kind='one',collect=false,reply='none'
+const policy={budget:'50',capacity:'5',exception:''}
+let decision='', lot=100, example
+const entry=$('firstOrder')
+const lesson={route:'',check:'',edits:{}}
+let scene='sample'
+const day={phase:0,pick:'',accepted:false,drafts:{}}
+async function runDay(key){
+  if(key==='copy'){
+    const box=entry.querySelector('textarea')
+    box.select()
+    try{
+      await navigator.clipboard.writeText(box.value)
+      entry.querySelector('[role=status]').textContent=t('Copied','已複製')
+    }catch{entry.querySelector('[role=status]').textContent=t('Copy the selected text manually','請手動複製選取的文字')}
+    return
+  }
+  example??=await resolveLead(scenarioBuyers.sg,preset(backpack))
+  scene='day'
+  if(key==='brief'||key==='back')day.phase=1
+  else if(['verify','pair','review'].includes(key)){day.pick=key;day.phase=2}
+  else if(key==='accept'||key==='decline'){day.accepted=key==='accept';day.phase=3}
+  else Object.assign(day,{phase:0,pick:'',accepted:false,drafts:{}})
+  showCase()
+  if(key!=='initial')focusCase()
+}
+async function teach(button){
+  const {co,pick}=button.dataset
+  if(co==='copy'){
+    const box=entry.querySelector('#coBrief')
+    box.select()
+    try{
+      await navigator.clipboard.writeText(box.value)
+      entry.querySelector('[role=status]').textContent=t('Copied','已複製')
+    }catch{entry.querySelector('[role=status]').textContent=t('Copy the selected text manually','請手動複製選取的指令')}
+    return
+  }
+  if(co==='back'){
+    if(lesson.check)lesson.check=''
+    else lesson.route=''
+  }else if(co==='start'){
+    scene='coach'
+    lesson.route=lesson.check=''
+  }else lesson[co]=pick
+  showCase()
+  focusCase()
+}
+function showCase(){
+  if(scene==='day'){
+    associate(entry,zh,day,example)
+    entry.hidden=false
+    return
+  }
+  if(scene==='coach'){
+    coCreate(entry,zh,lesson)
+    entry.hidden=false
+    return
+  }
+  const opened=entry.querySelector('.fo-profile')?.open
+  firstOrder(entry,example,zh,decision,lot,{...trials[kind],collect,...policy},kind,reply)
+  entry.hidden=false
+  if(decision)entry.querySelector('.fo-profile').open=opened??(decision==='profile')
+}
+function focusCase(){
+  const heading=entry.querySelector('h1')
+  heading.tabIndex=-1
+  heading.focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+entry.addEventListener('input',e=>{
+  if(e.target.name==='exception'){
+    policy.exception=e.target.value
+    updateCost(entry,zh)
+    return
+  }
+  if(!e.target.dataset.fee)return
+  if(e.target.dataset.fee==='collect')collect=e.target.checked
+  else if(Object.hasOwn(policy,e.target.dataset.fee))policy[e.target.dataset.fee]=e.target.value
+  else trials[kind][e.target.dataset.fee]=e.target.type==='checkbox'?e.target.checked:e.target.value
+  updateCost(entry,zh)
+})
+async function caseAction(key){
+  if(key==='help')return $('guide').showModal()
+  scene='sample'
+  if(key==='walk'){
+    resetSupply(lot)
+    await run(preset(backpack))
+    $('journey').scrollIntoView({block:'start'})
+    return
+  }
+  if(key==='desk'){
+    entry.hidden=true
+    $('guideOpen').focus({preventScroll:true})
+    window.scrollTo(0,0)
+    return
+  }
+  example??=await resolveLead(scenarioBuyers.sg,preset(backpack))
+  if(key==='100'||key==='500'){
+    lot=Number(key)
+    showCase()
+    entry.querySelector('[data-case][aria-pressed=true]').focus({preventScroll:true})
+    return
+  }
+  if(key==='retry'||key==='initial'||key==='replay'){kind='one';reply='none';lot=100}
+  decision=key==='retry'||key==='replay'||key==='initial'?'':key
+  showCase()
+  if(key!=='initial')focusCase()
+}
 function shell() {
+  $('dayCase').textContent=t('Meet your AI assistant','AI 同事的第一天')
+  $('teachCase').textContent=t('Train your AI assistant','帶一位 AI 業務助理')
+  $('replayCase').textContent=t('Try the sample decision','挑戰寄樣決策')
+  if(!entry.hidden)showCase()
   const supply=$('supplyDesk')
   supply.hidden=query.product!==markets[backpack].product[0]
   if(supply.hidden) supply.replaceChildren()
@@ -269,6 +390,8 @@ async function refresh() {
   render()
 }
 async function run(q) {
+  scene='sample'
+  entry.hidden=true
   query=draft=q
   history.replaceState(null,'','?lang='+lang()+(q.product===markets[backpack].product[0]?'&task=P':''))
   view='all'
@@ -322,6 +445,31 @@ $('search').onsubmit=e=>{ e.preventDefault(); run(draft) }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b) return
+  if(b.dataset.day)return runDay(b.dataset.day)
+  if(b.dataset.co)return teach(b)
+  if(b.dataset.case==='brief'){
+    const box=entry.querySelector('.fo-prompt')
+    box.hidden=false
+    box.select()
+    try{
+      await navigator.clipboard.writeText(box.value)
+      b.textContent=t('Copied · Edit below','已複製，可自行改寫')
+    }catch{b.textContent=t('Select and copy below','請手動複製下方文字')}
+    return
+  }
+  if(b.dataset.reply){
+    reply=b.dataset.reply
+    showCase()
+    entry.querySelector('[data-reply][aria-pressed=true]').focus({preventScroll:true})
+    return
+  }
+  if(b.dataset.kind){
+    kind=b.dataset.kind
+    showCase()
+    entry.querySelector('[data-kind][aria-pressed=true]').focus({preventScroll:true})
+    return
+  }
+  if(b.dataset.case)return caseAction(b.dataset.case)
   const {market,tab,open,action,id}=b.dataset
   if(market!==undefined) return run(preset(Number(market)))
   if(tab) {
@@ -387,4 +535,16 @@ if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) que
 shell()
 if(location.hash==='#method' && !$('method').hidden) $('method').open=true
 await refresh()
-autoOpen($('guide'),params)
+let firstVisit=true
+try {
+  firstVisit=!sessionStorage.getItem('trade-radar.case.seen')
+  sessionStorage.setItem('trade-radar.case.seen','1')
+} catch { /* The demo also runs without storage. */ }
+if(params.get('guide')==='1') $('guide').showModal()
+else if(params.get('case')==='sample')await caseAction('initial')
+else if(params.get('case')==='coach'){
+  scene='coach'
+  showCase()
+}else if(params.get('case')==='day'||(firstVisit&&!params.has('task')&&!location.hash&&params.get('guide')!=='0')){
+  await runDay('initial')
+}

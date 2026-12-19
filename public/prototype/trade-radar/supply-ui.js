@@ -4,9 +4,9 @@ import {journey,restart} from './journey.js?v=5'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
 const briefs=routes.map(r=>({...r}))
-export function resetSupply(){
+export function resetSupply(moq=defaults.moq){
   restart()
-  Object.assign(offer,defaults)
+  Object.assign(offer,defaults,{moq})
   briefs.forEach((b,i)=>Object.assign(b,routes[i]))
 }
 
