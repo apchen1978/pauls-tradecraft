@@ -1,11 +1,10 @@
-import { guide, tier } from './guide-copy.js'
+import { guide, tier } from './guide-copy.js?v=2'
 
 const seenKey = 'trade-radar.guide.seen'
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
-// Fills the dialog in the current language. onWalkthrough opens the backpack case; inWalkthrough says
-// whether the page already shows it, so the main button only closes the guide there.
-export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
+// Keep the guide's product buttons synced with the main preset navigation.
+export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, onPreset) {
   const t = pair => esc(pair[zh ? 1 : 0])
   dialog.setAttribute('aria-labelledby','guideTitle')
   dialog.innerHTML = `<div class="guide-body">
@@ -13,6 +12,12 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
     <small class="guide-kicker">${t(guide.kicker)}</small>
     <h2 id="guideTitle">${t(guide.title)}</h2>
     <p class="guide-answer">${t(guide.answer)}</p>
+    <h3 id="guideProductsTitle">${t(guide.productsTitle)}</h3>
+    <div class="guide-products" role="group" aria-labelledby="guideProductsTitle">
+      ${markets.map((market,i)=>`<button type="button" data-guide-preset="${i}">
+        <strong>${t(market.product)}</strong><small>${t(market.country)}</small>
+      </button>`).join('')}
+    </div>
     <h3>${t(guide.stepsTitle)}</h3>
     <ol class="guide-steps">${guide.steps.map(s=>`<li>${t(s)}</li>`).join('')}</ol>
     <h3>${t(guide.labelsTitle)}</h3>
@@ -24,6 +29,12 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough) {
       ${inWalkthrough?'':`<button class="guide-list" data-guide="close">${t(guide.list)}</button>`}
     </div></div>`
   dialog.onclick = e => {
+    const preset = e.target.closest('[data-guide-preset]')?.dataset.guidePreset
+    if (preset !== undefined && markets[Number(preset)]) {
+      dialog.close()
+      onPreset(Number(preset))
+      return
+    }
     const action = e.target.closest('[data-guide]')?.dataset.guide
     if (e.target===dialog || action==='close') dialog.close()
     if (action==='walkthrough') { dialog.close(); onWalkthrough() }

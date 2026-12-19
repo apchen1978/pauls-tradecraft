@@ -5,7 +5,7 @@ import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3
 import { copy, icon } from './copy.js'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=5'
-import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=3'
+import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=4'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -101,7 +101,10 @@ function shell() {
     <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
     <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>
     <button id="guideOpen" class="guide-open" aria-haspopup="dialog" aria-controls="guide">${t('New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁')}</button>`
-  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack)))
+  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack)),markets,async i=>{
+    await run(preset(i))
+    $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
+  })
   gate()
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
