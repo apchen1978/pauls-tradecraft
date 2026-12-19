@@ -62,7 +62,7 @@ for (const lang of ["zh", "en"]) {
         await expect(spotlight).toBeHidden();
       }
 
-      // MG and TradeRadar follow Before Sailing in the homepage reading order.
+      // MG, TradeRadar and the multi-agent run follow Before Sailing in the homepage reading order.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
@@ -73,7 +73,8 @@ for (const lang of ["zh", "en"]) {
         const about = document.getElementById("about");
         return Boolean(business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
           quickPlay.nextElementSibling.id === "trade-radar" &&
-          quickPlay.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
+          quickPlay.nextElementSibling.nextElementSibling.id === "multi-agent-run" &&
+          quickPlay.nextElementSibling.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
           business.nextElementSibling === about);
       })).toBe(true);
 

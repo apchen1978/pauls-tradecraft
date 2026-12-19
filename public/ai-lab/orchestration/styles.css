@@ -104,6 +104,45 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
 .orch-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .orch-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--bone); background: rgba(255,255,255,.035); font-size: .9rem; font-weight: 650; text-decoration: none; text-wrap: balance; }
 .orch-links a:hover { border-color: var(--gold); background: rgba(184,153,102,.1); }
+/* 30-second result, right under the hero */
+.orch-summary { padding: 18px 20px; border: 1px solid rgba(184,153,102,.55); border-radius: 16px; background: rgba(184,153,102,.08); }
+.orch-summary h2 { margin: 0; color: var(--gold); font-size: 1.05rem; letter-spacing: .02em; }
+.orch-summary ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--bone); line-height: 1.7; }
+.orch-summary li + li { margin-top: 4px; }
+
+/* first-visit guide */
+.orch-guide-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 6px 14px 6px 6px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(184,153,102,.14); color: var(--bone); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.orch-guide-open::before { content: "?"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--deep); font-size: 13px; font-weight: 700; }
+.orch-guide-open:hover { background: rgba(184,153,102,.26); }
+dialog.orch-guide { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid rgba(184,153,102,.55); border-radius: 18px; background: #12241f; color: var(--body); box-shadow: 0 20px 60px rgba(0,0,0,.55); overflow: auto; }
+dialog.orch-guide::backdrop { background: rgba(6,14,12,.78); }
+.orch-guide-body { position: relative; padding: 22px 24px 20px; }
+.orch-guide-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--meta); font-size: 26px; line-height: 1; cursor: pointer; }
+.orch-guide-x:hover { color: var(--bone); }
+.orch-guide-kicker { margin: 0; color: var(--gold); font-size: 13px; font-weight: 650; letter-spacing: .04em; }
+.orch-guide h2 { margin: 4px 0 10px; padding-right: 40px; color: var(--bone); font-size: 1.35rem; line-height: 1.3; }
+.orch-guide-answer { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--mint); border-radius: 6px; background: rgba(158,224,193,.08); color: var(--bone); font-size: 15px; line-height: 1.65; }
+.orch-guide h3 { margin: 14px 0 6px; color: var(--mint); font-size: 14px; }
+.orch-guide-steps { margin: 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.6; }
+.orch-guide-steps li { margin: 4px 0; }
+.orch-guide-terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 14px; line-height: 1.55; }
+.orch-guide-terms dt { color: var(--bone); font-weight: 650; }
+.orch-guide-terms dd { margin: 0; }
+.orch-guide-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--meta); font-size: 13px; line-height: 1.55; }
+.orch-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.orch-guide-actions button { min-height: 46px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.orch-guide-go { flex: 1 1 220px; border: 0; background: var(--gold); color: var(--deep); }
+.orch-guide-go:hover { background: #cdb07f; }
+.orch-guide-alt { flex: 1 1 160px; border: 1px solid var(--line); background: transparent; color: var(--bone); }
+.orch-guide-alt:hover { border-color: var(--gold); }
+
+/* technical specs, folded at the end */
+.orch-fold { margin-top: 16px; }
+.orch-fold > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--bone); font-size: 14px; font-weight: 650; cursor: pointer; list-style: none; }
+.orch-fold > summary::-webkit-details-marker { display: none; }
+.orch-fold > summary::before { content: "+"; margin-right: 8px; color: var(--mint); font-weight: 700; }
+.orch-fold[open] > summary::before { content: "−"; }
+.orch-fold > summary:hover { border-color: var(--mint); }
 .orch-noscript { max-width: 42em; margin: 24px auto; padding: 0 16px; color: var(--body); }
 [hidden] { display: none !important; }
 
@@ -121,5 +160,10 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
   .orch-spec { padding: 14px; }
   .orch-links { display: grid; grid-template-columns: minmax(0, 1fr); }
   .orch-links a { justify-content: flex-start; min-height: 48px; }
+  .orch-summary { padding: 16px; }
+  .orch-guide-body { padding: 18px 16px 16px; }
+  .orch-guide h2 { font-size: 1.2rem; }
+  .orch-guide-terms { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .orch-guide-terms dd { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
