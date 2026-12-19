@@ -61,6 +61,21 @@ for (const lang of ["zh", "en"]) {
       } else {
         await expect(spotlight).toBeHidden();
       }
+      // Paul 2026-12-19: MG shows once in the Garage on every width. Phones get the compact card under the light-tech label
+      // (the big card is hidden there); desktop keeps the big card.
+      await expect(page.locator('#garage a[href*="mg-mini-demo"]:visible')).toHaveCount(1);
+      if (width === 390) {
+        await expect(mg).toBeHidden();
+        const inOrder = await page.evaluate(() => {
+          const label = document.querySelector("#garage-branch-light-tech h3").getBoundingClientRect().top;
+          const promo = document.getElementById("mg-spotlight").getBoundingClientRect().top;
+          const next = document.querySelectorAll("#garage-branch-light-tech article")[1].getBoundingClientRect().top;
+          return label < promo && promo < next;
+        });
+        expect(inOrder, "label, then the MG card, then Waste Time").toBe(true);
+      } else {
+        await expect(mg).toBeVisible();
+      }
 
       // MG, TradeRadar and the multi-agent run follow Before Sailing in the homepage reading order.
       const quick = page.locator("#mg-quick-play a");
