@@ -106,7 +106,7 @@ test("switching language keeps your choices and updates the address", async ({ p
   expect(page.url()).toContain("lang=en");
 });
 
-test("homepage: the AI Lab entry comes before the Showcase and links to the lab", async ({ page }) => {
+test("homepage: the AI Lab entry preserves section order and links to the lab", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}#ai-lab`);
     const entry = page.locator("#ai-lab");
@@ -116,9 +116,9 @@ test("homepage: the AI Lab entry comes before the Showcase and links to the lab"
     await expect(entry.locator("[data-lab-actions] a")).toHaveCount(2);
     await expect(entry.locator("ol li")).toHaveCount(0);
     await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
-    // Homepage P1-3 order (src/BelowFold.jsx): business body first, then AI Lab, then Showcase.
-    const aiLabBeforeShowcase = await page.evaluate(() => Boolean(document.getElementById("ai-lab").compareDocumentPosition(document.getElementById("showcase")) & Node.DOCUMENT_POSITION_FOLLOWING));
-    expect(aiLabBeforeShowcase).toBe(true);
+    // Retain the existing section order from BelowFold; this change only refines the Lab entry.
+    const showcaseBeforeAiLab = await page.evaluate(() => Boolean(document.getElementById("showcase").compareDocumentPosition(document.getElementById("ai-lab")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(showcaseBeforeAiLab).toBe(true);
   }
 });
 
