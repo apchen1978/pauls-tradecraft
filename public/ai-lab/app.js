@@ -1,4 +1,4 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=11";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=12";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=3";
 import { LATEST, LATEST_TEXT } from "./latest.js";
@@ -799,7 +799,7 @@ function renderFastRoute() {
   const x = t();
   const enquiry = `/ai-lab/enquiry-demo/?lang=${state.lang}`;
   $("question-route-title").textContent = x.fastRoute.questionTitle;
-  const destinations = ["#c2", "#p3-data", enquiry];
+  const destinations = ["#c2", "#p3-data", enquiry, "#c24"];
   $("question-route-steps").replaceChildren(...destinations.map((href, index) => {
     const item = el("li");
     const link = el("a");
