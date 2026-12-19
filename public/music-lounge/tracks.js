@@ -82,6 +82,13 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "a-window-before-dawn", title: { zh: "拂曉列車", en: "A Window Before Dawn" },
+    engine: "recording", seconds: 60, rooms: [], loungeOnly: true,
+    cover: "/music-lounge/covers/a-window-before-dawn.webp",
+    mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
+    made: { zh: "G 大調鋼琴先唱，大提琴和切分鼓慢慢托住它。過橋後，真人次中音薩克斯風的取樣在句尾回應，調音 808 再把同一句推向高點。", en: "A G-major piano theme comes first, with cello and syncopated drums easing in underneath. After the bridge, a sampled tenor sax answers the piano as a tuned 808 builds to the final return." },
+  },
+  {
     id: "bund-swing-no-trumpet", title: { zh: "十里洋場 · 無小號版", en: "The Bund Swing · No Trumpet" },
     engine: "recording", seconds: 91, rooms: [], loungeOnly: true, cover: "/gallery/assets/room04-shanghai-river-evening-mobile.webp",
     mood: { zh: "單簧管先開口，鋼琴踩著搖擺的拍子接話。", en: "Clarinet leads and piano answers with a light swing." },
