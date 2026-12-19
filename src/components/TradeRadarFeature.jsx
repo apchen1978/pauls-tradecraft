@@ -42,14 +42,14 @@ export default function TradeRadarFeature() {
               {en ? "Where could you sell your product next?" : "手上的產品，下一步可以賣到哪裡？"}
             </p>
             <p className="text-sm leading-5 text-ondark md:leading-relaxed lg:text-base">
-              {en ? "See which markets, channels and buyers fit your supply terms, and check the evidence." : "從產品與供貨能力出發，探索海外市場、銷售通路與潛在買家，結合商業判斷與可查證的證據，找出值得優先開拓的方向。"}
+              {en ? "Check supply terms, then verify who can buy." : "試著調整起訂量，看市場建議怎麼變。和 AI 業務助理一起查，哪家有權直接下單，哪家還要再問。"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
               {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
             </span>
-            <span className="text-xs text-sky-100/80">{en ? "Demo data · Live company search not yet connected" : "示範版本 · 尚未串接即時企業搜尋"}</span>
+            <span className="text-xs text-sky-100/80">{en ? "Demo · No live search or verified results" : "示範／成效未驗證 · 非即時企業搜尋"}</span>
           </div>
         </div>
       </a>

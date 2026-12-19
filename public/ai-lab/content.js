@@ -25,8 +25,13 @@ export const TEXT = {
     skip: "跳至內容",
     home: "回作品集",
     kicker: "AI LAB · AI 人工智慧實驗室",
-    title: "這份資料，\n可以交給 AI 嗎？",
-    lead: "這裡講個人和公司怎麼和 AI 一起工作，以及人站在哪裡。先從一個常見的問題開始：選一份資料、選一個使用環境，看看怎麼處理，什麼時候該停下來問人。",
+    title: "你想先交給 AI\n哪一件工作？",
+    lead: "從一封客戶來信開始。先確認哪些資料能給 AI，再教它查證、補問，最後換一位同事試試，看看這套做法能不能交接。",
+    paths: [
+      ["#c21", "負責人", "選第一個試點", "寫下誰核准、何時暫停。"],
+      ["#company-context-kit", "帶隊主管", "教 AI 公司的做法", "帶走一頁公司資料範本。"],
+      ["/prototype/trade-radar/?lang=zh&case=day", "業務同事", "接手一封索樣信", "先確認誰能批樣，再試下一封信。"]
+    ],
     entry: { try: "試一下資料台", proof: "看一次真實退件", note: "資料台使用範例，不用上傳任何檔案。", resources: "閱讀路線與工作方法", about: "為什麼做 AI Lab", aboutLead: "我想把原本得摸索很久的事，變成可以自己試、試完也能帶回工作的一小步。門檻低了一大截，但不是零：做出來的東西，還是要自己看過、試過、檢查。", origin: "展開完整創作筆記", art: "延伸：畫廊與音樂" },
     toc: ["你在哪一層", "AI 在做什麼", "聊天和交辦", "人在哪裡", "我的 AI 團隊"],
     consoleName: "agent · 詢價回覆",
@@ -152,8 +157,13 @@ export const TEXT = {
     skip: "Skip to content",
     home: "Back to the portfolio",
     kicker: "AI LAB · WORKING WITH AI",
-    title: "Can I share this\nwith AI?",
-    lead: "This lab shows how people and companies work with AI, and where the human stands. Start with a common question: pick a document and a workspace, see how to handle it and when to ask a person.",
+    title: "What would you\nhand over to AI first?",
+    lead: "Start with a buyer’s email. Decide what AI can read, show it what to verify, then ask a colleague to try the same brief on a new enquiry.",
+    paths: [
+      ["#c21", "Decision-maker", "Choose a pilot", "Set approvals and stop conditions."],
+      ["#company-context-kit", "Team lead", "Teach AI your rules", "Get a one-page company brief."],
+      ["/prototype/trade-radar/?lang=en&case=day", "Sales rep", "Handle a sample request", "Test the rule on a new email."]
+    ],
     entry: { try: "Try the data desk", proof: "See a real rejection", note: "The desk uses examples. No uploads needed.", resources: "Reading routes and working methods", about: "Why I built AI Lab", aboutLead: "I wanted to turn things that used to take a long time to learn into small experiments you can try and take back to work. The barrier is much lower, but not zero: whatever gets made still needs to be looked at, tried and checked.", origin: "Read the full creator notes", art: "Explore art and music" },
     toc: ["Which tier", "What AI does", "Chat vs delegate", "Where the human is", "My AI team"],
     consoleName: "agent · enquiry reply",

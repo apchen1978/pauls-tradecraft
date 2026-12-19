@@ -251,3 +251,29 @@
     opacity: .58;
   }
 }
+
+/* Brief, check the evidence, then browse the collection. */
+.hero-brief {display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1.35rem; margin-top:1.3rem}
+.hero-brief a {display:inline-flex;align-items:center;gap:.45rem;min-height:46px;font-weight:600}
+.hero-start {padding:.7rem 1.2rem; background:var(--brass);color:#102535;border-radius:.55rem}
+.hero-start:hover {background:#ffe0ac}
+.hero-proof {color:#f6ead8;font-size:.965rem}
+.hero-proof:hover {text-decoration:underline;text-underline-offset:.3em}
+.hero-disclosure {margin-top:.43rem;color:var(--muted);font-size:.78rem;line-height:1.55}
+.portfolio-story .portfolio-actions {margin-top:.8rem}
+.portfolio-story .hero-zone-action {background:transparent;border-color:transparent;color:var(--muted);padding-inline:.25rem}
+.portfolio-story .hero-zone-action:hover {color:var(--brass);border-color:var(--rule)}
+.portfolio-story .portfolio-intro {max-width:35em;text-wrap:pretty}
+@media(max-width:767px){
+ .hero-brief {gap:.15rem .95rem;margin-top:1rem}
+ .hero-start {font-size:.94rem;padding:.63rem .78rem}
+ .hero-proof {font-size:.87rem}
+ .hero-disclosure {font-size:.72rem}
+ .portfolio-story .portfolio-actions {margin-top:.38rem}
+ .portfolio-story .hero-zone-action {padding-inline:0}
+ .portfolio-story .hero-brief a {gap:.25rem}
+ .portfolio-hero:lang(en) .hero-brief {gap:.1rem .7rem}
+ .portfolio-hero:lang(en) .hero-start {font-size:.87rem}
+ .portfolio-hero:lang(en) .hero-proof {font-size:.81rem}
+}
+@media(max-width:385px){.hero-proof svg {display:none}}

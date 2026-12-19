@@ -717,3 +717,18 @@ main > .hero h1 { text-wrap: balance; }
 @media (max-width: 639px) { h1 { font-size: clamp(2rem, 9.2vw, 2.6rem); } .lead { font-size: 1.05rem; line-height: 1.7; } }
 @media (min-width: 1100px) { .chapter:has(> .no.word) { padding-left: 0; } }
 .lab-resources-body .orchestrator-entry { align-self: start; }
+
+.team-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:0 0 22px;padding-block:14px}
+.team-paths a {display:grid;align-content:start;gap:3px;padding:8px 20px;text-decoration:none;color:var(--bone)}
+.team-paths a + a {border-inline-start:1px solid var(--line)}
+.team-paths span {font-size:.8rem;letter-spacing:.06em;color:var(--gold);font-weight:600}
+.team-paths strong {font-size:1.13rem;line-height:1.45}
+.team-paths small {font-size:.89rem;color:var(--body)}
+.team-paths a:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:740px){
+ .team-paths {grid-template-columns:1fr;padding-block:0}
+ .team-paths a {padding:12px 0;grid-template-columns:29% 1fr;column-gap:10px;align-items:baseline}
+ .team-paths a + a {border-inline-start:0;border-top:1px solid var(--line)}
+ .team-paths small {grid-column:2}
+ .team-paths strong {font-size:1rem}
+}

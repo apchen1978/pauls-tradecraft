@@ -1,5 +1,5 @@
 import { attachAssociate, clearBriefs } from './colleague.js'
-import { associate } from './associate.js?v=2'
+import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { showMethod } from './method.js?v=3'

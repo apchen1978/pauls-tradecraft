@@ -34,7 +34,7 @@ for (const lang of ["zh", "en"]) {
     await page.goto(`/gallery/?lang=${lang}`);
     const link = page.locator("#sound-link");
     await expect(link).toHaveAttribute("href", `/music-lounge/?lang=${lang}`);
-    await expect(page.locator("#sound-title")).toHaveText(lang === "zh" ? "畫的聲音" : "The sound of the rooms");
+    await expect(page.locator("#sound-title")).toHaveText(lang === "zh" ? "畫的聲音" : "Record sleeves");
     await expect(link).toHaveText("AI Music Lounge");
   });
 }

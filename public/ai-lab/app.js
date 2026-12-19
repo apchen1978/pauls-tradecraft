@@ -1,4 +1,4 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=13";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=14";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=3";
 import { LATEST, LATEST_TEXT } from "./latest.js";
@@ -968,6 +968,14 @@ function render() {
   $("lab-action-proof").textContent = x.entry.proof;
   $("lab-action-proof").href = `/ai-lab/orchestration/?lang=${state.lang}#orch-qa-title`;
   $("lab-entry-note").textContent = x.entry.note;
+  const paths = $("team-paths");
+  paths.setAttribute("aria-label", state.lang === "zh" ? "依工作選擇入口" : "Choose by role");
+  paths.replaceChildren(...x.paths.map(([href, role, label, goal]) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.append(el("span", null, role), el("strong", null, label + " →"), el("small", null, goal));
+    return link;
+  }));
   $("lab-resources-label").textContent = x.entry.resources;
   $("lab-about-title").textContent = x.entry.about;
   $("lab-about-lead").textContent = x.entry.aboutLead;

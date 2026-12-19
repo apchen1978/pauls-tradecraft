@@ -35,27 +35,27 @@ export default function OrchestrationFeature() {
           </p>
           <div className="space-y-1">
             <h2 id="multi-agent-run-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
-              {en ? "Multi-agent run" : "多 agent 實錄"}
+              {en ? "Eight passed the checks. Why keep six?" : "八家通過查核，為什麼只留六家？"}
             </h2>
             <p className="text-sm tracking-wide text-ondark/80">
-              {en ? "Four AI agents split the search for overseas distributors" : "四個 AI 分工找海外經銷商"}
+              {en ? "Four AI assistants · UAE industrial lighting" : "四個 AI 分工找海外經銷商"}
             </p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
             <p className="text-base font-semibold leading-tight lg:text-lg">
-              {en ? "If AI splits the search for buyers, how far can you trust the result?" : "讓 AI 分工找買家，結果能信到什麼程度？"}
+              {en ? "Which firms had a buying role?" : "阿聯酋工業照明研究裡，哪些公司有買方身分的證據？"}
             </p>
             <p className="text-sm leading-5 text-ondark md:leading-relaxed lg:text-base">
               {en
-                ? "To win a first overseas order, you first need the right buyers. In this run, 12 claims failed the first check, and only 6 of the 8 target companies held up. A person confirmed the shortlist, and no letter was sent."
-                : "想拿到第一張海外訂單，得先找對買家。這次實際跑下來，第一輪就有 12 條說法查核沒過，目標 8 家只有 6 家站得住；名單由人確認，信一封都沒寄。"}
+                ? "AI flagged 12 claims. Eight firms passed after revisions. A human reviewer kept six with buying roles. No emails sent."
+                : "第一輪有 12 條說法被退回。重查後，8 家資料通過查核。負責人再看採購角色，留下 6 家。信件只寫到草稿，一封都沒寄。"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
               {en ? "See how the run went" : "看這次怎麼跑"} <ArrowRight aria-hidden="true" />
             </span>
-            <span className="text-xs text-ondark/80">{en ? "Record of a real run · Company names removed · Not a claim about results" : "真實執行紀錄 · 公司名稱已匿名 · 不代表成效"}</span>
+            <span className="text-xs text-ondark/80">{en ? "Anonymised run · No outcome claims" : "真實執行紀錄 · 公司名稱已匿名 · 不代表成效"}</span>
           </div>
         </div>
       </a>
