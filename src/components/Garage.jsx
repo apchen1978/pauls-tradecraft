@@ -223,17 +223,17 @@ export default function Garage() {
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
-        {/* Paul 2026-12-17: the playable games are in the light-tech row now, so the phone MG promo (the hero 「桌寵 MG」 tag is hidden on phones) sits at the start of the games. */}
-        <MgSpotlight lang={lang} />
 
         {/* Light-tech toys stay in their own group, and that group is the first row: the four games (MG, Waste Time, WordForge, then Jumpverse) come first, then the rest. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
         {branches.map((branch) => (
           <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-10 md:mt-14">
             <h3 className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-sm font-semibold text-ink shadow-[3px_3px_0_var(--color-ink)]">{branch.label}</h3>
             {branch.note ? <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
+            {/* Paul 2026-12-17 / 12-19: on phones the compact MG card is the MG entry of this row (the big MG card below is hidden there), so MG shows once, under its label. */}
+            {branch.id === "light-tech" ? <MgSpotlight lang={lang} /> : null}
             <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-7">
               {branch.items.map((item, index) => (
-                <li key={item.href} className="flex">
+                <li key={item.href} className={`flex${branch.id === "light-tech" && item.href.startsWith("/mg-mini-demo/") ? " max-md:hidden" : ""}`}>
                   <Card item={item} g={g} index={index} titleAs="h4" />
                 </li>
               ))}
