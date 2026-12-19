@@ -1,0 +1,50 @@
+.day-board{display:grid;grid-template-columns:43% 1fr;background:#fffcf5;border:1px solid #dddcd4;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #18383112}
+.day-product{display:flex;flex-direction:column;justify-content:space-between;background:#102936;color:#e7e6d9}
+.day-product img{display:block;width:100%;height:auto}
+.day-mark,.day-spec{padding:24px 8%}
+.day-mark,.day-line{font-size:12px;letter-spacing:.12em;font-weight:700;color:#f1c990}
+.day-spec{font-size:14px}
+.day-spec b,.day-content blockquote b,.day-rule b{display:block;margin-bottom:4px}
+.day-content{padding:clamp(22px,3.5vw,46px);display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.day-line{display:flex;align-items:center;justify-content:space-between;color:#876032}
+.day-line button,.day-links button{background:none;color:#176052;border:0;padding:5px 10px}
+.day-line button:hover,.day-links button:hover{background:#deeae7}
+#firstOrder .day-content h1{font-size:clamp(30px,3.15vw,43px);margin:2px 0;line-height:1.23;letter-spacing:-.015em;text-wrap:pretty}
+.day-content blockquote,.day-rule{padding:16px 18px;margin:2px 0;background:#e5eee9;border-left:3px solid #206b5b;color:#163e39;line-height:1.6}
+.day-content blockquote{font:600 18px/1.6 Georgia,"PMingLiU",serif}
+.day-content blockquote b{font:600 13px/1.5 system-ui;color:#226459}
+.day-rule{background:#f7edda;border-color:#bd8843;color:#543b1d}
+.day-primary{background:#143746;color:white;font-size:16px;padding:13px 16px;border-color:#143746}
+.day-primary:hover{background:#205365}
+.day-option{justify-content:space-between;background:#fffefa;border-color:#c6ceca;text-align:left;font-size:15px}
+.day-option:hover{border-color:#c0904b;background:#fbf2df}
+.day-file summary{font-size:14px;color:#236252;padding:4px;min-height:44px;height:auto}
+.day-file dl,.day-file ol{font-size:14px;line-height:1.6}
+.day-file ol{padding-left:22px}
+.day-file dl{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.day-file dt{font-weight:bold}
+.day-file dd{margin:0}
+.day-sum{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.day-sum b{color:#9b4c27;font-size:20px}
+.day-content textarea{width:100%;resize:vertical;padding:10px;border:1px solid #b2bfb6;border-radius:8px;background:white;color:#112e3b;font:16px/1.55 system-ui}
+.day-foot{text-align:center;font-size:13px;color:#526764;margin-top:12px}
+.day-links{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
+@media(max-width:800px){
+ .day-board{grid-template-columns:1fr}
+ .day-product{display:grid;grid-template-columns:32% 1fr}
+ .day-product img{grid-row:1/3;align-self:center}
+ .day-mark,.day-spec{padding:6px 14px;align-self:end}
+ .day-mark{font-size:10px;letter-spacing:.06em}
+ .day-spec{font-size:13px;align-self:start}
+ .day-content{padding:18px;gap:9px}
+ #firstOrder .day-content h1{font-size:27px}
+ .day-content blockquote,.day-rule{padding:12px;font-size:16px}
+ .day-sum{font-size:13px}
+ .day-sum b{font-size:17px}
+ .day-links button{font-size:13px}
+}
+
+.day-lab{display:block;padding:12px 0 4px;border-top:1px solid #c9d5ce;text-decoration:none;line-height:1.5}
+.day-lab span{display:block;color:#80521f;font-size:11px;letter-spacing:.1em}
+.day-lab strong{font-size:15px}
+.day-lab:hover strong{text-decoration:underline;text-underline-offset:4px}

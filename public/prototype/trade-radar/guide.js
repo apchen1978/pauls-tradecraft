@@ -1,6 +1,5 @@
 import { guide, tier } from './guide-copy.js?v=2'
 
-const seenKey = 'trade-radar.guide.seen'
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
 // Keep the guide's product buttons synced with the main preset navigation.
@@ -43,14 +42,3 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, o
 
 export const tierClass = k => ({A:'high',B:'mid',C:'low','?':'na'})[k]
 export { tier }
-
-// Opens once per browser session on a first visit. ?guide=0 skips it for the rest of the session,
-// since the page rewrites its own address and a reload would otherwise lose the flag.
-export function autoOpen(dialog, params) {
-  try {
-    const seen = sessionStorage.getItem(seenKey)
-    sessionStorage.setItem(seenKey,'1')
-    if (seen || params.get('guide')==='0') return
-  } catch { return }
-  dialog.showModal()
-}
