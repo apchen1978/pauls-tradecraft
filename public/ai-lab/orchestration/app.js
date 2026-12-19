@@ -5,6 +5,8 @@
 const LEAD_URL = "https://apchen1978.github.io/overseas-lead-discovery-demo/";
 const AGENTS = ["researcher", "enricher", "qa", "writer"];
 const GUIDE_SEEN_KEY = "orch-guide-seen";
+// Anthropic, 2026-10-22: when to fold subagents into the main agent loop. Section 06 applies it to this run (Paul 2026-12-19).
+const FOLD_URL = "https://www.claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop";
 
 export const COPY = {
   zh: {
@@ -28,12 +30,13 @@ export const COPY = {
       kicker: "使用導覽",
       title: "30 秒看懂這頁",
       answer: "這頁回答一個問題：讓幾個 AI 分工幫你找海外客戶，結果能信到什麼程度？哪些事一定要人自己決定？答案來自一次真的跑過的紀錄，不是示範。",
-      stepsTitle: "照這 4 段看",
+      stepsTitle: "照這 5 段看",
       steps: [
         "01 分工圖：四個 AI 助手各做一段，人站在哪一關。",
         "02 一步一步看：它怎麼被退件、重做，最後停下來等人確認。",
         "03 抓錯實例：一句看似合理的話，打開來源才發現是 12 年前的舊聞。",
         "04、05 數字與反思：哪些交給 AI，哪些留給人。",
+        "06 如果重做一次：為什麼 AI 助手不是越多越好，哪些角色該合併、哪些該留著。",
       ],
       termsTitle: "幾個名詞",
       terms: [
@@ -65,8 +68,32 @@ export const COPY = {
       ],
       legend: ["AI 助手", "人", "退回重做"],
     },
+    rethink: {
+      no: "06", title: "如果重做一次：五個 AI 角色，收成一個主助手加一個查核員",
+      lead: "這次用了五個 AI 角色：總管加四個助手。讀了 Anthropic 2026 年 10 月的建議後，我們重新檢查哪些該拆開、哪些該收回同一個主 AI 助手。這是下一版的調整方向，還沒有實際跑過。",
+      myTitle: "Paul 的經驗：AI 助手開得多，不等於比較厲害",
+      my: "很多人以為一次開十幾個 AI 助手，就代表很會用 AI。我自己試過同時和好幾家廠牌的 AI 助手溝通：每個都要交代、都要看結果、都要判斷能不能信，人的注意力很快就被塞滿。瓶頸常常不在 AI，在負責人能同時看住幾件事。",
+      ruleTitle: "怎麼判斷要不要拆",
+      rule: "Anthropic 的建議是：先讓一個主 AI 助手從頭做到尾，各段做法寫成需要時才打開的「技能」。只有三種情況值得另外分出一個助手：好幾條搜尋可以同時進行、某一段和其他部分幾乎不用互相交代、需要從外面獨立查核。常常前後接力、碰同一份資料的角色，最先該合併。",
+      tableTitle: "這次的五個角色，各自怎麼調",
+      labels: { keep: "保留拆開", fold: "併入主助手", become: "變成主助手" },
+      roles: [
+        ["總管", "become", "它本來就在按順序交辦、決定要不要退回重做。下一版由它直接做完各段，少掉每一次的交接。"],
+        ["搜尋員", "fold", "三輪都是搜尋員一做完，馬上交給補充員，兩邊處理同一份公司名單。併成主助手的「找公司」技能。例外：一次要找好幾個市場時，每個市場可以各開一個搜尋助手同時找，各自交回一份精簡名單。"],
+        ["補充員", "fold", "永遠緊接在搜尋後面，改的是同一份名單；搜尋重做一次，它也得跟著重補一次。併成「補資料」技能。"],
+        ["查核員", "keep", "查核要從外面看：它只拿到說法和來源網址，不知道前面是怎麼寫出來的，比較不會被說服。這次第一輪被退的 12 條，就是它抓到的。"],
+        ["撰稿員", "fold", "它只能用查核通過的事實，而這份清單主助手手上本來就有；拆開只是多一次交接。併成「寫信草稿」技能，信件還是交給獨立的查核員逐句核對。"],
+      ],
+      toolsTitle: "硬規則交給系統守，不只靠交代",
+      toolsLead: "這次的邊界主要靠規格書和指令約束（見第 07 段）。下一版改成：",
+      tools: ["沒有來源網址的說法，存不進名單。", "最多退回重做 2 次，花費也設上限；到了就停下來回報。", "負責人確認名單之前，寫信的功能不開放；寄信的功能根本不給。"],
+      testTitle: "怎麼確認改了沒有變差",
+      test: ["先準備約 10 個題目（不同品類和市場，包含這次的阿聯酋照明），每題至少跑兩次。", "記下每次的結果：被退的說法有幾條、站得住的公司有幾家、有沒有違反任何規則。", "一次只併一個角色，先把補充員併進搜尋；結果沒有變差才保留，變差就維持拆開。"],
+      note: "建議出自 Anthropic 的文章，說法來自 AI 公司本身，請一併納入判斷。這一段只是把它套到這一次的紀錄上；新版本還沒有跑過，不代表成效。",
+      source: "讀 Anthropic 原文（英文）",
+    },
     specs: {
-      no: "06", title: "給技術人看：四個 AI 助手的規格書",
+      no: "07", title: "給技術人看：四個 AI 助手的規格書",
       lead: "這次實際使用的規格檔，英文原文照錄。每個助手只拿到完成工作需要的工具。",
       toggle: "展開四份規格書（英文原文）",
       tabs: { researcher: "搜尋員", enricher: "補充員", qa: "查核員", writer: "撰稿員" },
@@ -167,12 +194,13 @@ export const COPY = {
       kicker: "Quick guide",
       title: "Read this page in 30 seconds",
       answer: "This page answers one question: if a few AI agents split the work of finding overseas customers, how far can you trust the result, and what must a person still decide? The answer comes from one run that really happened, not a demo.",
-      stepsTitle: "Read it in 4 parts",
+      stepsTitle: "Read it in 5 parts",
       steps: [
         "01 Who does what: four AI agents each do one part, and where the person sits.",
         "02 Step by step: how the work was rejected, redone, and finally stopped to wait for a person.",
         "03 A real catch: a claim that looked fine turned out, once the source was opened, to be 12-year-old news.",
         "04 and 05 Numbers and reflection: what goes to AI, what stays with a person.",
+        "06 If we ran it again: why more agents isn't better, and which roles should merge or stay separate.",
       ],
       termsTitle: "A few terms",
       terms: [
@@ -204,8 +232,32 @@ export const COPY = {
       ],
       legend: ["AI agent", "person", "sent back"],
     },
+    rethink: {
+      no: "06", title: "If we ran it again: five AI roles, folded into one main agent plus one checker",
+      lead: "This run used five AI roles: an orchestrator and four agents. After reading Anthropic's October 2026 guidance, we checked again which roles should stay separate and which should fold back into one main AI agent. This is the direction for the next version; it has not been run yet.",
+      myTitle: "Paul's experience: more agents doesn't mean more capable",
+      my: "Many people assume that running a dozen agents at once means you're good at AI. I have tried talking to agents from several vendors at the same time: each one needs briefing, each result needs reading, each needs a call on whether to trust it, and a person's attention fills up fast. The bottleneck is often not the AI but how many things the decision-maker can keep an eye on at once.",
+      ruleTitle: "How to decide whether to split",
+      rule: "Anthropic's advice: start with one main agent that works from start to finish, with each part of the method written as a skill it opens only when needed. Only three cases justify a separate agent: several searches that can run at the same time, a part that needs almost nothing from the rest, or a check that has to come from outside. Roles that keep handing work to each other, or touch the same data, are the first to merge.",
+      tableTitle: "The five roles in this run, and what changes",
+      labels: { keep: "Stays separate", fold: "Folds into the main agent", become: "Becomes the main agent" },
+      roles: [
+        ["Orchestrator", "become", "It already hands out the work in order and decides what goes back. In the next version it does each part itself, and every hand-off disappears."],
+        ["Researcher", "fold", "In all three rounds the researcher handed straight to the enricher, and both worked on the same company list. It becomes the main agent's “find companies” skill. The exception: when several markets are searched at once, each market can get its own search agent running at the same time, each returning a short list."],
+        ["Enricher", "fold", "It always runs right after the search and edits the same list; every time the search is redone, it has to redo its part too. It becomes the “add detail” skill."],
+        ["Checker", "keep", "A check has to come from outside: it gets only the claim and the source address, not how the claim was written, so it is harder to talk round. It caught the 12 claims rejected in the first round."],
+        ["Writer", "fold", "It may use only checked facts, and the main agent already holds that list; a separate writer only adds a hand-off. It becomes the “draft a letter” skill, and the letters still go to the independent checker, sentence by sentence."],
+      ],
+      toolsTitle: "Hard rules held by the system, not just by instructions",
+      toolsLead: "In this run the boundaries were held mainly by the specs and instructions (see section 07). In the next version:",
+      tools: ["A claim without a source address cannot be saved to the list.", "At most 2 rounds of rework, and a spending cap; when either is reached, it stops and reports.", "Until the decision-maker confirms the list, letter drafting stays locked; there is no sending tool at all."],
+      testTitle: "How we'll check the change doesn't make it worse",
+      test: ["Prepare about 10 tasks (different products and markets, including this run's UAE lighting), and run each at least twice.", "Record each result: how many claims were rejected, how many companies held up, and whether any rule was broken.", "Fold one role at a time, starting with the enricher into the search; keep the change only if results don't get worse, otherwise keep the roles separate."],
+      note: "The advice comes from Anthropic's article; it is the AI maker's own view, so weigh that accordingly. This section only applies it to this one run; the new version hasn't been run, and this is not a claim about results.",
+      source: "Read Anthropic's article",
+    },
     specs: {
-      no: "06", title: "For technical readers: the four agents’ specs",
+      no: "07", title: "For technical readers: the four agents’ specs",
       lead: "These are the spec files actually used, reproduced as they are. Each agent gets only the tools its job needs.",
       toggle: "Show the four spec files",
       tabs: { researcher: "researcher", enricher: "enricher", qa: "qa", writer: "writer" },
@@ -339,6 +391,29 @@ function buildArch(c) {
   return section;
 }
 
+// Section 06: what we would fold into one main agent next time, and what stays separate. A plan, not a result.
+function buildRethink(c) {
+  const x = c.rethink;
+  const section = h("section", "orch-section orch-rethink"); section.setAttribute("aria-labelledby", "orch-rethink-title"); section.id = "orch-rethink";
+  const head = sectionHead(x, "orch-rethink-head"); head.querySelector("h2").id = "orch-rethink-title";
+  const mine = h("div", "orch-mine"); add(mine, h("h3", null, x.myTitle), h("p", null, x.my));
+  const rule = h("div", "orch-rule"); add(rule, h("h3", null, x.ruleTitle), h("p", null, x.rule));
+  const roles = h("ul", "orch-roles"); roles.setAttribute("aria-label", x.tableTitle);
+  x.roles.forEach(([name, kind, why]) => {
+    const li = h("li", `orch-role is-${kind}`); li.dataset.kind = kind;
+    const top = h("div", "orch-role-top"); add(top, h("strong", null, name), h("span", "orch-role-tag", x.labels[kind]));
+    add(li, top, h("p", null, why)); roles.append(li);
+  });
+  const col = (title, lead, items, cls, ordered) => {
+    const d = h("div", `orch-box ${cls}`); const list = h(ordered ? "ol" : "ul"); items.forEach((t) => list.append(h("li", null, t)));
+    add(d, h("h3", null, title)); if (lead) d.append(h("p", "orch-note", lead)); d.append(list); return d;
+  };
+  const split = h("div", "orch-split"); add(split, col(x.toolsTitle, x.toolsLead, x.tools, "orch-box-rules", false), col(x.testTitle, "", x.test, "orch-box-test", true));
+  const src = h("a", "orch-rethink-src", x.source); src.href = FOLD_URL; src.target = "_blank"; src.rel = "noopener";
+  const note = h("p", "orch-note"); add(note, document.createTextNode(x.note + " "), src);
+  add(section, head, mine, rule, h("h3", "orch-roles-title", x.tableTitle), roles, split, note);
+  return section;
+}
 // The raw English specs are for technical readers, so they sit last, folded.
 function buildSpecs(c) {
   const x = c.specs;
@@ -518,7 +593,7 @@ function renderPage() {
   const summary = h("section", "orch-summary"); summary.setAttribute("aria-labelledby", "orch-summary-title");
   const summaryList = h("ul"); c.hero.summary.forEach((t) => summaryList.append(h("li", null, t)));
   add(summary, Object.assign(h("h2", null, c.hero.summaryTitle), { id: "orch-summary-title" }), summaryList);
-  $("orch-main").replaceChildren(hero, summary, buildArch(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildSpecs(c), buildLinks(c), buildGuide(c));
+  $("orch-main").replaceChildren(hero, summary, buildArch(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildRethink(c), buildSpecs(c), buildLinks(c), buildGuide(c));
   renderSpec(c); renderTimeline(c);
 }
 
@@ -531,6 +606,8 @@ async function load() {
     state.trace = text.trim().split("\n").map((l) => JSON.parse(l));
   } catch { state.trace = []; }
   renderTimeline(c);
+  // Sections are drawn by script, so a link to one (e.g. #orch-rethink from AI Lab chapter 08) scrolls once they exist.
+  if (location.hash) { try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" }); } catch {} }
   await Promise.all(AGENTS.map(async (name) => {
     try { const r = await fetch(`./agents/${name}.md`); if (!r.ok) throw new Error(String(r.status)); state.specs[name] = parseSpec(await r.text()); }
     catch { state.specError = true; }

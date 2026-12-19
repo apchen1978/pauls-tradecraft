@@ -241,6 +241,8 @@ for (const width of [390, 1440]) {
       await page.locator("#trace-play").click();
       await expect(page.locator("#trace li.on")).toHaveCount(TRACE.length, { timeout: 8000 });
       // 08: hand-off document, and what goes wrong without one
+      await expect(page.locator("#c8-loop-title")).toHaveText(x.c8.loopTitle);
+      await expect(page.locator("#c8-loop-link")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-rethink`);
       await expect(page.locator("#doc li")).toHaveCount(x.c8.doc.length);
       await expect(page.locator("#no-doc-list")).toBeHidden();
       await page.locator("#no-doc").click();

@@ -683,6 +683,11 @@ function clearTraceTimers() { traceTimers.forEach(clearTimeout); traceTimers = [
 function renderTeamwork() {
   const x = m().c8;
   $("c8-rules").replaceChildren(...x.rules.map((r) => el("li", null, r)));
+  $("c8-loop-title").textContent = x.loopTitle;
+  $("c8-loop-paul").textContent = x.loopPaul;
+  $("c8-loop-body").textContent = x.loopBody;
+  $("c8-loop-link").textContent = x.loopLink;
+  $("c8-loop-link").href = `/ai-lab/orchestration/?lang=${state.lang}#orch-rethink`;
   $("doc-title").textContent = x.docTitle;
   $("doc").replaceChildren(...x.doc.map((r) => el("li", null, r)));
   $("no-doc").textContent = x.without;
@@ -772,11 +777,14 @@ function renderLatest() {
       src.rel = "noopener noreferrer";
     }
     li.append(head, el("h3", null, c.title), el("p", null, c.what), took, src);
-    if (item.more) { // an optional second link, for a caveat or a critical view
-      const more = el("a", "obs-src", `${item.more[state.lang]} ↗`);
-      more.href = item.more.url;
-      more.target = "_blank";
-      more.rel = "noopener noreferrer";
+    if (item.more) { // an optional second link: a caveat, a critical view, or where we applied it on this site
+      const internal = item.more.url.startsWith("/");
+      const more = el("a", "obs-src", `${item.more[state.lang]} ${internal ? "→" : "↗"}`);
+      more.href = item.more.url.replace("{lang}", state.lang);
+      if (!internal) {
+        more.target = "_blank";
+        more.rel = "noopener noreferrer";
+      }
       li.append(more);
     }
     return li;

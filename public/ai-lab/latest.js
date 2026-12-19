@@ -69,6 +69,22 @@ export const LATEST = [
     more: { url: "https://www.theregister.com/ai-and-ml/2026/11/24/anthropic-says-claude-solved-an-age-old-math-problem-but-the-written-proof-is-250000-pages-of-slop/5311775", zh: "另一種看法：Clay 的標準與批評", en: "Another view: Clay's bar and the criticism" },
   },
   {
+    date: "2026-10-22",
+    tag: "watching",
+    zh: {
+      title: "Anthropic：agent 不是越多越好，先讓一個主 agent 從頭做到尾",
+      what: "Anthropic 2026 年 10 月的文章說：很多公司照部門各開一個 agent，最後整套架構長得像組織圖，資訊在一次次交接中掉了。他們建議先用一個主 agent，把各段做法寫成需要時才打開的技能，規則和核准放進工具，回合與花費上限交給系統管；只有能同時進行的獨立搜尋、和其他部分幾乎不用互相交代的元件、需要從外面獨立查核，才值得拆出去。文中舉一家客戶改成單一主 agent 後，執行時間約縮短一半；這是單一案例，說法也來自 AI 公司本身。",
+      took: "接著第 00 章卡帕西的漏斗看：多數人還在學怎麼用好一個 AI，一次開十幾個 agent 不代表比較厲害。Paul 試過同時和好幾家廠牌的 agent 溝通，負責人的注意力很快就被塞滿。我們打算把多 agent 實錄的五個 AI 角色收成一個主 agent 加一個獨立查核員；先準備約 10 個題目，一次併一個角色，結果沒變差才保留（見第 08 章）。",
+    },
+    en: {
+      title: "Anthropic: more agents isn't better; start with one main agent from start to finish",
+      what: "Anthropic's October 2026 article says many companies give each department its own agent, until the design mirrors the org chart and information drops out at every hand-off. It recommends one main agent, with each part of the method written as a skill it opens only when needed, rules and approvals built into the tools, and turn and spending limits held by the system. Only independent searches that can run at the same time, parts that need almost nothing from the rest, and checks that must come from outside are worth splitting off. It cites one customer whose run time roughly halved after moving to a single main agent; that is one case, and the claim comes from the AI's maker.",
+      took: "Read it alongside Karpathy's funnel in chapter 00: most people are still learning to use one AI well, and running a dozen agents at once doesn't make anyone more capable. Paul has tried talking to agents from several vendors at once, and the decision-maker's attention fills up fast. We plan to fold the five AI roles in our multi-agent run into one main agent plus one independent checker, testing on about 10 tasks and folding one role at a time, keeping a change only if results don't get worse (see chapter 08).",
+    },
+    source: "https://www.claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+    more: { url: "/ai-lab/orchestration/?lang={lang}#orch-rethink", zh: "套到多 agent 實錄：五個角色怎麼調", en: "Applied to our multi-agent run: what changes for the five roles" },
+  },
+  {
     date: "2026-10-13",
     tag: "watching",
     zh: {
