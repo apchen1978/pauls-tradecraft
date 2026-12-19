@@ -120,6 +120,9 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('[data-tab=short]')).toContainText('0')
     expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual(['unrelated'])
     await open('ae5')
+    await at('.colleague summary').click()
+    await expect(at('.colleague select')).toBeDisabled()
+    await expect(at('.colleague .basis')).toContainText(lang==='zh'?'Background unverified':'背景待核')
     await expect(at('.fit')).toContainText(lang==='zh'?'Unknown':'未知')
     await fit()
     expect(issues).toEqual([])
@@ -228,6 +231,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
       await page.locator('#language').click()
     }
     await expect(page.locator('#journey')).toBeVisible()
+    await expect(page.locator('.grid')).toBeVisible()
     await page.locator('#showList').click()
     if(width===390)await page.locator('#heading').click()
     await page.locator('[name=product]').fill('Notebook')
@@ -259,7 +263,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     const guide=page.locator('#guide')
     const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await expect(guide).toBeHidden()
-    await page.locator('[data-case=help]').click()
+    await page.locator('#guideOpen').click()
     await expect(guide).toBeVisible()
     await expect(guide.locator('h2')).toHaveText(lang==='zh'?'30 秒看懂這頁':'Read this page in 30 seconds')
     await expect(guide.locator('.guide-steps li')).toHaveCount(4)
@@ -365,7 +369,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await page.goto('/prototype/trade-radar/?lang='+lang)
     const guide=page.locator('#guide')
     const cards=guide.locator('[data-guide-preset]')
-    await page.locator('[data-case=help]').click()
+    await page.locator('#guideOpen').click()
     await expect(guide).toBeVisible()
     await expect(cards).toHaveCount(5)
     await expect(guide).toContainText(lang==='zh'?'五大產品範本':'Five products to try')
@@ -389,8 +393,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
 for(const width of [390,1440]) for(const lang of ['zh','en']){
   test(`Walkthrough step circles and labels navigate · ${width} ${lang}`,async({page})=>{
     await page.setViewportSize({width,height:844})
-    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
-    await page.locator('[data-market="3"]').click()
+    await page.goto('/prototype/trade-radar/?guide=0&task=P&lang='+lang)
     const desk=page.locator('#journey')
     const rail=desk.locator('.journey-steps button')
     const active=i=>expect(rail.nth(i)).toHaveAttribute('aria-current','step')
@@ -545,7 +548,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     await page.setViewportSize({width,height:width===390?844:960})
-    await page.goto('/prototype/trade-radar/?lang='+lang)
+    await page.goto('/prototype/trade-radar/?case=day&lang='+lang)
     const panel=page.locator('#firstOrder')
     const click=async k=>{
       await panel.locator('[data-day="'+k+'"]').click()
@@ -569,13 +572,21 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     }
     await expect(panel.locator('textarea')).toHaveValue(/借兩款|Lend at most/)
     const lesson=panel.locator('.day-lab')
-    await expect(lesson).toHaveAttribute('href','/ai-lab/?lang='+lang+'#c5')
+    await expect(lesson).toHaveAttribute('href','/ai-lab/?lang='+lang+'#company-context-kit')
     await panel.locator('textarea').fill('Keep this draft')
     const opened=page.waitForEvent('popup')
     await lesson.click()
     const lab=await opened
-    await expect(lab.locator('#c5-title')).not.toBeEmpty()
-    await expect(lab.locator('#c5-title')).toBeInViewport()
+    await expect(lab.locator('#c25-title')).not.toBeEmpty()
+    await expect(lab.locator('#c25-title')).toBeInViewport()
+    const routes={c5:'day',c14:'day',c16:'coach',c22:'sample'}
+    for(const [chapter,mode] of Object.entries(routes)){
+      await expect(lab.locator('#'+chapter+' > .partner-xlink a')).toHaveAttribute('href','/prototype/trade-radar/?lang='+lang+'&case='+mode)
+    }
+    const back=lab.locator('#partner-case a')
+    await expect(back).toHaveAttribute('href','/prototype/trade-radar/?lang='+lang+'&case=day')
+    await back.click()
+    await expect(lab.locator('.day-board h1')).toContainText('AI')
     await lab.close()
     await expect(panel.locator('textarea')).toHaveValue('Keep this draft')
     await page.locator('#language').click()
@@ -587,5 +598,40 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await page.locator('#dayCase').click()
     await expect(panel.locator('h1')).toContainText('AI')
     expect(errors).toEqual([])
+  })
+}
+
+for(const width of [390,1440]){
+  test('Five lead lists, matching brief and AI Lab return paths '+width,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?lang=zh')
+    await page.evaluate(()=>window.print=()=>{})
+    for(let i=0;i<5;i++){
+      await page.locator('[data-market="'+i+'"]').click()
+      const rows=page.locator('#list .lead')
+      await expect(rows.first()).toBeVisible()
+      await expect(page.locator('#radar-kpi strong').first()).toHaveText(String(await rows.count()))
+      await rows.first().locator('[data-open]').click()
+      const panel=page.locator(width===390?'#drawer':'#panel')
+      await panel.locator('.colleague summary').click()
+      const instruction=panel.locator('.colleague label textarea')
+      await expect(instruction).toHaveValue('')
+      await instruction.fill('Verify SKU '+i)
+      for(const task of ['research','pack','email','follow']){
+        await panel.locator('.colleague select').selectOption(task)
+        await panel.locator('.compose').click()
+        await expect(panel.locator('.handoff textarea')).toHaveValue(new RegExp('Verify SKU '+i))
+        await expect(panel.locator('.handoff textarea')).not.toHaveValue(/undefined/)
+      }
+      const name=await page.locator('#company').innerText()
+      await page.locator('#briefPrint').click()
+      await expect(page.locator('#companyReport h1')).toHaveText(name)
+      await expect(page.locator('#companyReport')).toContainText('合成示範')
+      await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+      if(width===390)await page.locator('#close').click()
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    await page.locator('#hero [data-day=reset]').click()
+    await expect(page.locator('.day-board')).toBeVisible()
   })
 }

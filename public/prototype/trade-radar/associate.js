@@ -1,7 +1,6 @@
 import { compare, defaults, routes } from './supply.js'
 
-// Replace this fragment when the dedicated AI Lab onboarding lesson is published.
-const labChapter='#c5'
+const labChapter='#company-context-kit'
 
 // Scripted replies and a temporary manager policy. Nothing is sent or saved.
 export function associate(host, zh, state, lead) {
@@ -40,7 +39,7 @@ export function associate(host, zh, state, lead) {
     <dt>${t('工作規則','Policy')}</dt><dd>${t('每案先墊上限 US$50。超額送審。助理只準備建議，不能自行聯絡或寄件。','Escalate outlays above US$50. Prepare recommendations only. No outreach or shipments.')}</dd></dl></details>`
   let content
   if(step===0){
-    content=`${h(t('今天，部門來了一位<br>AI 海外業務助理。','Meet your new<br>AI sales assistant.'))}
+    content=`${h(t('今天，部門來了一位<br>AI 海外業務夥伴。','Meet your new<br>AI sales partner.'))}
       <p>${t('你帶海外業務團隊。新同事已讀過公司資料、產品條件和寄樣規則。今天，你只交代一句話。','You lead export sales. Your assistant has the company brief, product sheet and sample policy. Give one assignment.')}</p>
       <blockquote>${t('「這款背包，哪個海外市場值得先試？幫我找出第一個該問的人。」','“Where should we try selling this backpack first, and who should we speak to?”')}</blockquote>
       ${action('brief',t('交辦，看看助理怎麼做 →','Give the brief →'),'day-primary')}${file}`

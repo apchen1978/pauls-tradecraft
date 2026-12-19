@@ -1,0 +1,106 @@
+/* Research desk */
+body:has(#journey) #hero,#hero{
+ display:grid;grid-template-columns:1fr auto;gap:14px;padding:23px 28px;
+ background:linear-gradient(115deg,#0b2336,#12424b);color:white;min-height:0
+}
+#hero:before{opacity:.18;background-position:82% 40%;background-size:auto 190%}
+#hero h1{font-size:32px;letter-spacing:-1px}
+#hero h1 span{color:#ffc989;letter-spacing:.02em}
+body:has(#journey) #hero p,#hero p{display:block;margin:5px 0 0;font-size:13px;color:#cee3e4;max-width:none}
+.radar-actions{display:flex;gap:8px}
+.radar-actions button{color:#193440;background:#ffda96;border:none;min-height:42px}
+.radar-actions button:last-child{background:#ffffff12;color:white;border:1px solid #ffffff57}
+.radar-actions button:hover{filter:brightness(1.1)}
+#radar-kpi{grid-column:1/-1;border-top:1px solid #99c9cf52;display:grid;grid-template-columns:repeat(4,1fr);padding-top:10px}
+#radar-kpi div{display:flex;gap:14px;align-items:center;padding-inline:16px;border-left:1px solid #99c9cf52}
+#radar-kpi div:first-child{border:none;padding-left:0}
+#radar-kpi strong{font:600 34px/1.15 Geist,system-ui;font-variant-numeric:tabular-nums}
+#radar-kpi div:nth-child(2) strong{color:#ffcb80}
+#radar-kpi span{font-size:14px;color:#cee3e4}
+#markets{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+body:has(#journey) #markets button,#markets button{display:grid;grid-template-columns:35% 1fr;gap:0 11px;padding:6px;text-align:left;align-items:center;overflow-wrap:anywhere}
+#markets button img{width:100%;height:68px;grid-row:1/3;object-fit:cover;border-radius:8px}
+#markets button:nth-child(3) img,#markets button:nth-child(5) img{object-fit:contain;background:#101e2c}
+#markets button b{width:auto;display:block;height:auto;background:none!important;color:#56736d;align-self:end;font-size:12px}
+#markets span{align-self:start;font-size:15px}
+#markets svg{display:none}
+#markets small{font-size:12px}
+#markets button[aria-pressed=true]{background:#e1f3eb}
+#method{margin-top:10px}
+#method summary{min-height:42px;padding:8px 15px}
+.toolbar,.manage{flex-wrap:wrap}
+.manage button{min-height:42px}
+.lead-contact{border-left:3px solid #d79d49;background:#fff6e8;border-radius:0 8px 8px 0;padding:10px 14px}
+.lead-contact b{display:block;color:#855327;font-size:12px}
+.lead-contact strong{font-size:16px;color:#163747}
+.lead-contact p{margin-top:4px}
+#panel .next,#drawer .next{margin:10px 0}
+#panel,.lead,.results{scroll-margin-top:10px}
+#panel{padding:16px}
+#termsJump{font-size:13px}
+@media(max-width:950px){
+ #markets small{display:none}
+ #markets button img{height:54px}
+ #markets span{font-size:13px}
+}
+@media(max-width:760px){
+ body:has(#journey) #hero,#hero{padding:14px 12px;gap:11px 4px}
+ #hero h1{font-size:23px}
+ #hero h1 span{display:none}
+ #hero p,body:has(#journey) #hero p{font-size:11px}
+ .radar-actions{gap:4px}
+ .radar-actions button{font-size:12px;padding:4px 7px}
+ #radar-kpi div{display:block;text-align:center;padding:0 3px}
+ #radar-kpi strong{font-size:26px}
+ #radar-kpi span{display:block;font-size:11px}
+ #markets{gap:5px}
+ body:has(#journey) #markets button,#markets button{padding:3px;display:flex;flex-direction:column;justify-content:start;text-align:center;gap:2px}
+ #markets button img{height:42px;width:100%;border-radius:5px}
+ #markets button b,#markets button span{align-self:center;font-size:11px;line-height:1.25}
+ #markets button span{font-size:12px}
+ .toolbar{padding:10px;gap:5px}
+ .toolbar select,.toolbar button{font-size:12px;padding:5px}
+}
+
+#companyReport{display:none}
+#supplyDesk>#showList{grid-column:1/-1}
+@media print{
+ @page{margin:15mm;size:A4}
+ body:has(#companyReport){overflow:visible;background:white}
+ body:has(#companyReport)>:not(#companyReport),body:has(#companyReport) dialog{display:none!important}
+ body:has(#companyReport) dialog::backdrop{display:none}
+ #companyReport{display:block;font:11pt/1.5 system-ui;color:#102b3d;overflow-wrap:anywhere}
+ #companyReport>b{color:#176953;letter-spacing:.08em}
+ #companyReport h1{font-size:27pt;letter-spacing:0;margin:10pt 0}
+ #companyReport dl{display:grid;grid-template-columns:27% 1fr}
+ #companyReport dt,#companyReport dd{margin:0;padding:9pt 0;border-bottom:1px solid #ced8d5}
+}
+
+#markets .compact-label{display:none}
+@media(max-width:460px){
+ #markets button .compact-label{display:block}
+ #markets button .long-label{display:none}
+}
+@media(max-width:360px){
+ #markets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#radar-kpi div{position:relative;padding-bottom:8px}
+#radar-kpi meter{appearance:none;position:absolute;bottom:0;left:6%;width:86%;height:3px;background:#ffffff2b;border:none;border-radius:3px}
+#radar-kpi div:first-child meter{left:0}
+#radar-kpi meter::-webkit-meter-bar{height:3px;border:none;background:#ffffff0d}
+#radar-kpi meter::-webkit-meter-optimum-value{background:#71ceba}
+#radar-kpi div:nth-child(2) meter::-webkit-meter-optimum-value{background:#ffca78}
+.colleague{margin-top:13px;padding:14px 15px 6px;background:linear-gradient(125deg,#10293e,#17484b);border-radius:10px;color:#f5f7f6}
+.colleague-title{display:flex;gap:4px;align-items:center;justify-content:space-between;color:#ffd593;font-size:11px;letter-spacing:.05em}
+.colleague .hypothesis{margin:8px 0 6px;line-height:1.65}
+.colleague summary{border-top:1px solid #ffffff32;border-bottom:0;height:auto;min-height:44px;padding:6px 0;color:#a0e6d3;font-size:14px}
+.colleague summary:hover{background:#ffffff10}
+.colleague label,.colleague small,.colleague .basis{display:block;font-size:13px;color:#d4e6e6;margin:8px 0}
+.colleague button,.colleague select,.colleague textarea{width:100%;background:#fffcf4;border-radius:6px;border:0;padding:8px;color:#193745;min-height:42px}
+.colleague textarea{font:16px/1.5 system-ui;resize:vertical;margin-top:5px}
+.colleague button{background:#ffda96;font-weight:650}
+.colleague a{color:#ffda96;font-size:13px;padding-bottom:12px}
+.colleague [role=status]{display:block;margin-top:6px}
+@media(min-width:1100px){
+ .grid{grid-template-columns:clamp(236px,20%,270px) minmax(0,1fr) clamp(345px,30%,408px)}
+}

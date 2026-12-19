@@ -10,8 +10,8 @@ export const guide = {
   steps:[
     ['Choose a product above. Travel backpacks has a six-step walkthrough. For pet bowls, switch between 100 and 300 units to see which buyer moves to the top.',
       '從上方選一個產品。旅行背包有六步推演；寵物摺疊水碗可切換 100／300 件，看哪種買家排到第一。'],
-    ['In the backpack walkthrough, the sample list opens at step 4 (Buyer). Other products show the list right away. A, B and C indicate research priority, not the odds of an order.',
-      '背包推演走到第 4 步「買家」會打開示範名單，其他產品會直接顯示。A／B／C 是研究優先順序，不是成交機率。'],
+    ['All five products show leads immediately. The separate backpack walkthrough reveals them at step 4. A, B and C indicate research priority, not the odds of an order.',
+      '五項產品都能直接看名單。另開背包推演時，第 4 步「買家」會展開名單。A／B／C 是研究優先順序，不是成交機率。'],
     ['Open a company to see why it ranks there, what evidence is missing and what to do next.',
       '點開一家公司，可以看到它排在這裡的原因、還缺哪些證據、下一步做什麼。'],
     ['Favorites, Shortlist and Exclude stay in this browser only. Clear demo data starts again.',
