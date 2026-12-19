@@ -68,7 +68,7 @@ function initReadingUx() {
     header.append(audioBtn, themeBtn);
   }
 
-  let theme = "dark";
+  let theme = "paper";
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === "paper" || saved === "dark") theme = saved;
