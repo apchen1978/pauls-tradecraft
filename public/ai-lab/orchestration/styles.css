@@ -105,6 +105,7 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
 .orch-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--bone); background: rgba(255,255,255,.035); font-size: .9rem; font-weight: 650; text-decoration: none; text-wrap: balance; }
 .orch-links a:hover { border-color: var(--gold); background: rgba(184,153,102,.1); }
 /* section 06: fold roles into one main agent */
+.orch-section { scroll-margin-top: 80px; }
 .orch-mine { margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(184,153,102,.55); border-left: 3px solid var(--gold); border-radius: 0 14px 14px 0; background: rgba(184,153,102,.08); }
 .orch-mine h3, .orch-rule h3 { margin: 0; color: var(--gold); font-size: 1rem; line-height: 1.4; }
 .orch-mine p, .orch-rule p { max-width: 46em; margin: 8px 0 0; color: var(--bone); line-height: 1.7; }
