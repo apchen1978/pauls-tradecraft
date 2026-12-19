@@ -41,6 +41,11 @@ export const markets = [
       9:['The exhibitor assembles corporate welcome kits. The backpack buyer is unknown.','展商承接企業迎新禮盒，背包採購方待核。'],
     },
   },
+  {
+    id:'jp', country:['Japan','日本'], aliases:['JP','日本國'],
+    product:['Collapsible pet bowls','寵物摺疊水碗'],
+    synonyms:['pet travel bowl','foldable pet bowl','collapsible pet bowl','寵物折疊水碗','摺疊水碗','折疊水碗','寵物外出用品'],
+  },
 ]
 export const channels = {
   trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],
@@ -76,7 +81,7 @@ const profiles = [
   ['contractor',0,'hotel',0.6,null,['fair'],'core'],
 ]
 export const scenarioBuyers = {sg:'sg0',ae:'pack-ae0',audit:'pack-ae0'}
-const records = markets.flatMap(m => {
+const records = markets.filter(m=>m.id!=='jp').flatMap(m => {
   const rows = profiles.map(([type,size,channel,signal,inbox,refs,range],i) => {
     const id = m.id + i
     const domain = m.names[i].toLowerCase().replaceAll(' ','') + '.example'
@@ -105,6 +110,20 @@ records.push({
   entry:['Identify who can approve a new factory and samples before discussing a trial.','先確認誰能引進新工廠、誰能批樣，再談試單。'],
   evidence:[{label:sources.catalogue,ref:'creekparcel.example/catalogue'}],
 })
+
+const pet = markets.find(m=>m.id==='jp')
+for(const [id,name,domain,type,channel,observation,entry] of [
+  ['pet0','Pebble Paw Select','pebblepawselect.example','retailer',['Pet boutique','寵物選物店'],
+    ['The sample shop lists portable pet gear in assorted colours; mixed-colour buying terms are not shown.','示範商店販售多色外出用品，沒有公開混色採購條件。'],
+    ['Can the shop trial a mixed-colour order to see which colours sell first?','能否先混色小量試賣，看看哪個顏色先賣動？']],
+  ['pet1','Daypack Tails Retail','daypacktailsretail.example','retailer',['Pet supply chain','寵物用品連鎖'],
+    ['The sample chain lists a regular travel-bowl range; shelf onboarding and reorder terms are not shown.','示範連鎖有常態外出水碗系列，上架與補貨條件未列。'],
+    ['Who approves shelf placement and what replenishment schedule and barcode or packaging are required?','誰能核准上架？需要什麼條碼、包裝和補貨週期？']],
+]){
+  records.push({id,name,domain,type,channel,observation,entry,country:pet.country,aliases:pet.aliases,
+    categories:[pet.product],tags:[...pet.product,...pet.synonyms],core:true,size:null,
+    signal:0.6,contact:null,evidence:[{label:sources.catalogue,ref:domain+'/catalogue'}]})
+}
 
 export const norm = s => String(s ?? '').normalize('NFKC').trim().toLowerCase()
 const terms = s => norm(s).split(/[,，、;；/]+/).map(norm).filter(Boolean)

@@ -11,7 +11,7 @@ Run `npm run dev` and open `/prototype/trade-radar/?lang=en` or `?lang=zh`. Vite
 3. Save candidates, switch to German curtains or US luggage and add a second market. Export the shortlist. Remove exclusions via Excluded → Restore. Clear demo data resets only this tool.
 4. To explore missing data, inspect the unscored lead at the bottom. Search for ceramic tiles to find an otherwise out-of-category design studio.
 
-The query accepts arbitrary product and country text. The mock index has only three markets. Products use comma-separated OR substring matches including localized aliases. Market is an exact name or alias. Optional employee band and strict role are hard constraints. Advanced terms match all, exclusions match any across name, domain, role, category, tags and channel. An empty result refers only to this sample. Each market has ten distinct companies plus a repeated www alias. A normal preset rejects one unrelated record and collapses the duplicate to leave nine leads.
+The query accepts arbitrary product and country text. The mock index has five product presets. Products use comma-separated OR substring matches including localized aliases. Market is an exact name or alias. Optional employee band and strict role are hard constraints. Advanced terms match all, exclusions match any across name, domain, role, category, tags and channel. An empty result refers only to this sample. The four legacy presets have ten distinct companies plus a repeated www alias; a normal search rejects noise and collapses the duplicate. The fifth preset has two mixed-colour and volume route candidates in Japan.
 
 ## Boundaries and reuse
 
@@ -70,3 +70,7 @@ Use a separate authenticated backend with server-held secrets, tenant isolation,
 ### Backpack scenario ranking
 
 The default backpack preset ranks from the same simulated route comparison as the walkthrough. The default 100-unit case preserves the Singapore search order and scores. If a different route is recommended, its sample buyer is included before the result limit and shown first when sorted by fit. Route conflicts remove channel points and cap fit at 49; tags explain the gap. This does not establish individual acceptance or buying intent. Custom search filters and saved lists keep their search-based ranking and show that distinction.
+
+### Collapsible pet bowl scenario
+
+The Japan preset uses two synthetic retail routes. A mixed-colour 100-unit MOQ prefers the boutique; a 300-unit MOQ moves the chain to the top and flags the boutique as over its assumed 120-unit lot cap. Removing colour mixing also makes the boutique ineligible. Over 600 units, neither route is recommended. The next question changes from mixed-colour trial terms to shelf approval, packaging and replenishment. The simulator applies to the unmodified Japan preset search, not saved views or a different search. All names and terms are fictional.
