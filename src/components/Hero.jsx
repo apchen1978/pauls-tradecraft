@@ -82,6 +82,7 @@ export default function Hero() {
           <div className="portfolio-shelf-heading">
             <a id="hero-works-label" href="#works">{h.worksLabel}<ArrowDown size={14} aria-hidden /></a>
             <p className="hero-shelf-tags hidden min-[360px]:flex">
+              <a className="inline-flex" href="#ai-lab"><span>{h.moreAiLab}</span></a>
               <a className="inline-flex" href={ENGLISH_URL} target="_blank" rel="noopener noreferrer">
                 <span>
                   {lang === "en" && <i className="not-italic min-[390px]:hidden">English</i>}
@@ -90,9 +91,7 @@ export default function Hero() {
                 </span>
                 <ArrowUpRight size={13} aria-hidden />
               </a>
-              <a href="#ai-lab" className={lang === "en" ? "hidden min-[560px]:inline-flex" : "hidden min-[388px]:inline-flex"}><span>{h.moreAiLab}</span></a>
               <a href="#garage" onClick={() => openGarageThenScroll()} className={lang === "en" ? "hidden min-[720px]:inline-flex" : "hidden min-[640px]:inline-flex"}><span>{h.moreGarage}</span></a>
-              <a className="inline-flex" href="#garage-branch-light-tech"><span>{h.moreGames}</span></a>
               <a href={lang === "en" ? "/mg-mini-demo/?lang=en" : "/mg-mini-demo/"} className={lang === "en" ? "hidden min-[900px]:inline-flex" : "hidden min-[760px]:inline-flex"}><span>{h.moreMgPet}</span></a>
               <a href="#everyday-workshop" className={lang === "en" ? "hidden min-[480px]:inline-flex" : "hidden min-[520px]:inline-flex"}><span>{h.moreWorkshop}</span></a>
             </p>
