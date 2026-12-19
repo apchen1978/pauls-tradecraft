@@ -291,7 +291,7 @@ test("latest observations: dated, tagged, sourced, zh and en match", async ({ pa
   for (const lang of ["zh", "en"]) {
     await page.goto(`${PAGE}?lang=${lang}`);
     await expect(page.locator("#latest-title")).toHaveText(LATEST_TEXT[lang].title);
-    await expect(page.locator("#latest-list .obs")).toHaveCount(Math.min(8, LATEST.length));
+    await expect(page.locator("#latest-list .obs")).toHaveCount(LATEST.length);
     await expect(page.locator("#latest-list .obs").first().locator("h3")).toHaveText(LATEST[0][lang].title);
     await expect(page.locator("#latest-list .obs-src").first()).toHaveAttribute("href", LATEST[0].source);
     if (/^https:\/\//.test(LATEST[0].source)) await expect(page.locator("#latest-list .obs-src").first()).toHaveAttribute("rel", "noopener noreferrer");

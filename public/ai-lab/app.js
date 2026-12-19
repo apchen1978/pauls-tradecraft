@@ -760,7 +760,7 @@ function renderLatest() {
   $("latest-kicker").textContent = x.kicker;
   $("latest-title").textContent = x.title;
   $("latest-lead").textContent = x.lead;
-  $("latest-list").replaceChildren(...LATEST.slice(0, 8).map((item) => {
+  $("latest-list").replaceChildren(...LATEST.map((item) => {
     const c = item[state.lang];
     const li = el("li", `obs ${item.tag}`);
     const head = el("p", "obs-head");
