@@ -166,6 +166,24 @@ body:has(dialog[open]){overflow:hidden}
   #mode{text-wrap:balance;word-break:keep-all}
 }
 
+/* Paintings replace the globe only for their matching product and market. */
+#hero:has(.market-art){
+  display:grid;grid-template-columns:1fr min(38%,420px);
+  padding:0 0 0 3%;gap:10px 20px;background:#0f2438
+}
+#hero:has(.market-art):before{display:none}
+#hero:has(.market-art)>div{align-self:end;padding-top:18px}
+#hero:has(.market-art) small{position:static;background:none;padding:0;color:#ffda9e}
+#hero:has(.market-art) .guide-open{justify-self:start;margin:0 0 18px}
+.market-art{grid-area:1/2/4/3;width:100%;height:auto}
+@media(max-width:760px){
+  #hero:has(.market-art){grid-template-columns:1fr;padding:0 0 14px;justify-items:center}
+  #hero:has(.market-art)>div{padding:0 14px;text-align:center}
+  #hero:has(.market-art) p{max-width:none;margin-top:6px;text-wrap:balance}
+  #hero:has(.market-art) .guide-open{justify-self:center;margin:0}
+  .market-art{grid-area:1/1;width:min(100%,420px)}
+}
+
 /* Keep the two bowl states together at every width. */
 #petDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
 #petDesk .bowl-art{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto}
