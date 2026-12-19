@@ -716,3 +716,4 @@ main > .hero h1 { text-wrap: balance; }
 .lab-resources > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 639px) { h1 { font-size: clamp(2rem, 9.2vw, 2.6rem); } .lead { font-size: 1.05rem; line-height: 1.7; } }
 @media (min-width: 1100px) { .chapter:has(> .no.word) { padding-left: 0; } }
+.lab-resources-body .orchestrator-entry { align-self: start; }

@@ -540,3 +540,10 @@ html[data-theme="paper"] .audio-play { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .part-dock, .read-progress-fill, .theme-btn, .part-tab, .audio-btn, .audio-dock, .audio-play { transition: none !important; }
 }
+
+/* Warm Paper is the default theme: keep the two dark accent cards readable, and lift a few faint labels */
+html[data-theme="paper"] .orchestrator-entry,
+html[data-theme="paper"] .adopt-entry { --bone: #f8f6f0; --body: #e2ebe6; --gold: #e4c689; --meta: #b4c7bc; }
+html[data-theme="paper"] .access-na { color: var(--meta); }
+html[data-theme="paper"] .rulebench-outcome-text { color: var(--body); }
+html[data-theme="paper"] .orchestrator-entry h2 { color: #f8f6f0; }
