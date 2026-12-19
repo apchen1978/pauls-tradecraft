@@ -27,8 +27,8 @@ const cases = {
     ['能混色試賣，就能決定採購嗎？','Does a mixed-colour trial mean the retailer has buying authority?'],
     ['示範選物店販售多色寵物外出用品，示範連鎖通路則有常態外出水碗系列。','A sample pet boutique lists travel accessories in several colours, while a sample retail chain carries a regular travel-bowl range.'],
     ['多色商品不代表接受混色試單。先查供應商申請資訊，再向採購單位確認每色最低數量、採購權、上架核准流程及補貨能力。','Multiple colours do not prove that mixed-colour trials are accepted. Check supplier onboarding information, then confirm minimum quantities per colour, buying authority, listing approval and replenishment capacity with the purchasing team.'],
-    ['首批能否混色試單？每色至少需要幾件？誰負責採購與上架核准？試賣成功後，通常如何安排補貨？','Can the first trial order include mixed colours, and what is the minimum per colour? Who approves purchasing and product listings? How would replenishment work if the trial sells well?'],
-    ['有賣多色，只代表值得查。確認誰能核准採購與上架、且首批總量和每色最低量都合得上，才談混色試單。補貨方式未確認，先不承諾長期供貨。','A multi-colour range is a lead, not buying intent. Discuss a mixed-colour trial only after confirming who approves purchase and listing, and that both total and per-colour minimums fit. Do not promise ongoing supply before checking replenishment.']
+    ['首批能否混色？總共能收幾件？每色最低訂量是多少？誰核准採購？誰核准上架？試賣成功後，通常如何安排補貨？','Can the first order include mixed colours? How many units in total, and what is the minimum per colour? Who approves the purchase? Who approves the listing? How would replenishment work if the trial sells well?'],
+    ['確認誰核准採購、誰核准上架，且首批總量與每色訂量都達到最低要求，才談混色試單。長期供貨前，須確認買方的補貨量、頻率與交期。我方能否配合還沒核實，就先不承諾。','Discuss a mixed-colour trial only after confirming who approves each step and that the order meets both minimums. Check the buyer’s reorder quantities, frequency and required lead times. Commit to ongoing supply only if we can meet all three.']
   ]
 }
 
