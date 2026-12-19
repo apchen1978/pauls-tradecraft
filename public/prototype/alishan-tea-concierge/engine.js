@@ -330,17 +330,21 @@ export function answerFreeText(rawInput, lang = "zh") {
     const base = answerByScenario("wholesale-guardrail", lang);
     return {
       ...base,
+      text: isEn
+        ? "A shop manager needs to review this request. I haven’t promised any discount, price or other terms. The handoff preview below keeps what you asked for; nothing is sent from this demo."
+        : "這項需求需要由店家負責人確認。我沒有承諾折扣、報價或其他條件。下方示範交接單保留您的原始需求，不會真的送出。",
+      dbRecords: isEn ? ["Customer request retained for review; no terms approved"] : ["保留客人原始需求供覆核，未核准任何條件"],
       handoff: isEn
         ? {
             type: "Pricing / Policy Escalation",
             quantity: "Per customer message",
-            requestedTerm: `"${text.slice(0, 60)}" (NOT promised)`,
+            requestedTerm: `"${text}" (NOT promised)`,
             ownerAction: "Route to tea house decision-maker for confirmation",
           }
         : {
             type: "議價／客訴／特殊條款轉接",
             quantity: "依客人提問內容",
-            requestedTerm: `「${text.slice(0, 40)}」（自動客服未承諾）`,
+            requestedTerm: `「${text}」（自動客服未承諾）`,
             ownerAction: "轉交茶行負責人親自確認與回覆",
           },
       payload: buildPayloadPreview(text, lang, [], base.rules, true),
@@ -386,25 +390,28 @@ export function answerFreeText(rawInput, lang = "zh") {
   }
 
   // 7. Gift or budget query
-  const budgetMatch = text.match(/(\d{3,5})/);
+  const budgetMatch = text.match(/\d{1,3}(?:,\d{3})+|\d{3,5}/);
   if (/送禮|禮盒|日本|客戶|長輩|預算|推薦|gift|budget|client|japan|recommend/i.test(text) || budgetMatch) {
-    const budget = budgetMatch ? Number(budgetMatch[1]) : 1500;
-    const within = PRODUCTS.filter((p) => p.priceTwd <= budget + 200).sort((a, b) => b.priceTwd - a.priceTwd);
-    const picks = within.length ? within.slice(0, 3) : [findById("TEA-06")];
+    const budget = budgetMatch ? Number(budgetMatch[0].replaceAll(",", "")) : 1500;
+    const picks = PRODUCTS.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0 && p.priceTwd <= budget)
+      .sort((a, b) => b.priceTwd - a.priceTwd)
+      .slice(0, 3);
     const ids = picks.map((p) => p.id);
     const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
     const names = picks.map((p) => `${isEn ? p.en.shortName : p.zh.shortName}（${p.zh.priceLabel}）`).join(isEn ? ", " : "、");
 
     return {
-      text: isEn
+      text: !picks.length
+        ? (isEn ? `No in-stock tea is listed within NT${budget.toLocaleString()}. Would you like to try a different budget?` : `目前沒有新台幣 ${budget.toLocaleString()} 元以內的現貨茶款。要不要換個預算看看？`)
+        : isEn
         ? `Based on your note (target budget around NT$${budget.toLocaleString()}), here are the closest matches directly from our tea catalog: ${names}. Click any product card below or ask about a specific tea for brewing details.`
         : `依您的需求（預算參考約 NT$${budget.toLocaleString()}），直接從茶行商品資料庫篩出最貼近的茶款：${names}。您可以參考下方商品卡的規格與風味，或接著問我沖泡方式與送禮包裝。`,
       productIds: ids,
       dbRecords: picks.map((p) => `${p.id} ${isEn ? p.en.shortName : p.zh.shortName} · ${p.zh.priceLabel} · ${isEn ? p.en.stockLabel : p.zh.stockLabel}`),
       rules,
       whySafe: isEn
-        ? `Filtered catalog rows dynamically against priceTwd <= ${budget + 200} without inventing nonexistent gift sets.`
-        : `系統直接以資料庫的 priceTwd 條件篩選（NT$${budget.toLocaleString()} 附近），不憑空編造不存在的組合價格。`,
+        ? `Only in-stock catalog items at or below NT${budget.toLocaleString()} are recommended.`
+        : `只推薦資料表中有現貨、且未超出 NT${budget.toLocaleString()} 的茶款。`,
       handoff: null,
       payload: buildPayloadPreview(text, lang, ids, rules, false),
     };
