@@ -669,3 +669,9 @@ body { overflow-x: clip; }
 .start-closing { margin-top: 26px; max-width: 40em; }
 .feature-portals-lead { margin: -6px 0 16px; max-width: 42em; color: var(--body); font-size: 15px; line-height: 1.6; }
 @media (max-width: 639px) { .feature-portals-lead { margin: 0 0 10px; font-size: 14px; } }
+/* chapter 08: more agents is not the same as more capable (Paul 2026-12-19) */
+.loop-note { margin: 18px 0 0; padding: 16px 18px; border: 1px solid rgba(184, 153, 102, .5); border-left: 3px solid var(--gold); border-radius: 0 14px 14px 0; background: rgba(184, 153, 102, .07); }
+.loop-note h3 { margin: 0; color: var(--gold); font-size: 1.05rem; line-height: 1.4; }
+.loop-note p { max-width: 46em; margin: 8px 0 0; color: var(--body); line-height: 1.7; }
+.loop-note .loop-paul { color: var(--bone); }
+.loop-note a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; }

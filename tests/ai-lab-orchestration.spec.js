@@ -25,11 +25,15 @@ test("Orchestration page data: the public trace is anonymised and matches the wr
   expect(COPY.zh.timeline.steps).toHaveLength(trace.length);
   expect(COPY.en.timeline.steps).toHaveLength(trace.length);
   expect(Object.keys(COPY.zh).sort()).toEqual(Object.keys(COPY.en).sort());
-  for (const key of ["hero", "guide", "arch", "specs", "timeline", "qa", "cards", "reflect", "links"]) expect(Object.keys(COPY.zh[key]).sort()).toEqual(Object.keys(COPY.en[key]).sort());
+  for (const key of ["hero", "guide", "arch", "rethink", "specs", "timeline", "qa", "cards", "reflect", "links"]) expect(Object.keys(COPY.zh[key]).sort()).toEqual(Object.keys(COPY.en[key]).sort());
 
   // site rules: say "decision-maker" (負責人), never 老闆; no ROI or result claims
   const text = JSON.stringify(COPY);
   expect(text).not.toMatch(/老闆|前職|ROI|\bboss\b/i);
+  // section 06 sits between the reflection and the specs, and names the same five roles in both languages
+  expect(COPY.zh.rethink.roles.map(([, kind]) => kind)).toEqual(COPY.en.rethink.roles.map(([, kind]) => kind));
+  expect(COPY.zh.rethink.roles.map(([name]) => name)).toEqual(["總管", "搜尋員", "補充員", "查核員", "撰稿員"]);
+  expect(COPY.zh.specs.no).toBe("07");
 });
 
 test("Orchestration page: the four spec files are real agent specs with the required frontmatter", () => {
@@ -97,6 +101,14 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".orch-list li")).toHaveCount(c.reflect.agent.length + c.reflect.human.length);
       await expect(page.locator(".orch-links a")).toHaveCount(4);
       await expect(page.locator(".orch-links a").first()).toHaveAttribute("href", `/?lang=${lang}#multi-agent-run`);
+
+      // 06: re-split the five roles into one main agent plus an independent checker; a plan, sourced, not a result
+      await expect(page.locator("#orch-rethink .orch-mine h3")).toHaveText(c.rethink.myTitle);
+      await expect(page.locator("#orch-rethink .orch-role")).toHaveCount(5);
+      await expect(page.locator("#orch-rethink .orch-role.is-keep")).toHaveCount(1);
+      await expect(page.locator("#orch-rethink .orch-role.is-keep strong")).toHaveText(c.rethink.roles[3][0]);
+      await expect(page.locator("#orch-rethink .orch-rethink-src")).toHaveAttribute("href", /claude\.com\/resources\/articles\/building-agents-when-to-fold-subagents/);
+      await expect(page.locator("#orch-rethink .orch-rethink-src")).toHaveAttribute("rel", "noopener");
 
       // no real names or source addresses are visible, and nothing overflows
       const visible = await page.locator("#orch-main").innerText();

@@ -1,9 +1,25 @@
 // AI Lab "latest observations": a few new AI capabilities from time to time, what they do, what we took from them.
 // Source of truth for the notes: digital-garage/observations/AI能力觀察筆記.md. Only verified or clearly labelled reports;
-// links only, no copied images or code. Add new entries at the top; keep about six on the page.
+// links only, no copied images or code. Keep entries in date order, newest first. Every entry stays on the page (Paul 12-19: don't push old ones off unless they no longer apply).
 // tag: "inUse" = we already use it or its method; "watching" = observing, not adopted.
 
 export const LATEST = [
+  {
+    date: "2026-12",
+    tag: "watching",
+    zh: {
+      title: "一個人能同時看住幾個 agent？兩份研究的答案多半是三個左右",
+      what: "開發者研究公司 DX 在 2026 年 12 月整理了兩份研究。微軟研究院訪談的開發者，最常同時跑 3 個 agent，通常在 2 到 4 個之間；研究團隊做了一個幫忙追蹤各個 agent 進度的儀表板後，同時使用的最高數量從 2.3 個提高到 3.25 個。德國一份為期四週的實地研究裡，由兩個人協調的 agent 從 9 個增加到 19 個，兩人回應的時間從約半小時拉長到四小時以上。兩份都是軟體開發的研究，DX 本身是做開發者生產力分析的公司。",
+      took: "工具能幫人多看住一兩個，但上限還在；agent 越多，人回得越慢，等人就變成新的瓶頸。這和 Paul 同時跟多家廠牌 agent 溝通的體會一致，所以我們先求一個主 agent 做得好、做得可信，再談加（見第 08 章）。",
+    },
+    en: {
+      title: "How many agents can one person keep an eye on? Two studies land at about three",
+      what: "In December 2026, the developer research firm DX summarised two studies. Developers interviewed by Microsoft Research most often ran 3 agents at once, usually 2 to 4; after the researchers built a dashboard to track each agent's progress, the peak rose from 2.3 agents at once to 3.25. In a four-week field study in Germany, as the agents coordinated by two people grew from 9 to 19, their response time went from about half an hour to more than four hours. Both studies are about software development, and DX itself sells developer productivity analytics.",
+      took: "Tools help a person watch one or two more, but the ceiling stays; the more agents, the slower the human replies, and waiting on the human becomes the new bottleneck. That matches Paul's experience of talking to agents from several vendors at once, so we make one main agent good and trustworthy first, then add (see chapter 08).",
+    },
+    source: "https://getdx.com/blog/orchestrating-agents-has-a-limit/",
+    more: { url: "/ai-lab/orchestration/?lang={lang}#orch-rethink", zh: "套到多 agent 實錄：五個角色怎麼調", en: "Applied to our multi-agent run: what changes for the five roles" },
+  },
   {
     date: "2026-11-29",
     tag: "inUse",
@@ -69,6 +85,22 @@ export const LATEST = [
     more: { url: "https://www.theregister.com/ai-and-ml/2026/11/24/anthropic-says-claude-solved-an-age-old-math-problem-but-the-written-proof-is-250000-pages-of-slop/5311775", zh: "另一種看法：Clay 的標準與批評", en: "Another view: Clay's bar and the criticism" },
   },
   {
+    date: "2026-10-22",
+    tag: "watching",
+    zh: {
+      title: "Anthropic：agent 不是越多越好，先讓一個主 agent 從頭做到尾",
+      what: "Anthropic 2026 年 10 月的文章說：很多公司照部門各開一個 agent，最後整套架構長得像組織圖，資訊在一次次交接中掉了。他們建議先用一個主 agent，把各段做法寫成需要時才打開的技能，規則和核准放進工具，回合與花費上限交給系統管；只有能同時進行的獨立搜尋、和其他部分幾乎不用互相交代的元件、需要從外面獨立查核，才值得拆出去。文中舉一家客戶改成單一主 agent 後，執行時間約縮短一半；這是單一案例，說法也來自 AI 公司本身。",
+      took: "接著第 00 章卡帕西的漏斗看：多數人還在學怎麼用好一個 AI，一次開十幾個 agent 不代表比較厲害。Paul 試過同時和好幾家廠牌的 agent 溝通，負責人的注意力很快就被塞滿。我們打算把多 agent 實錄的五個 AI 角色收成一個主 agent 加一個獨立查核員；先準備約 10 個題目，一次併一個角色，結果沒變差才保留（見第 08 章）。",
+    },
+    en: {
+      title: "Anthropic: more agents isn't better; start with one main agent from start to finish",
+      what: "Anthropic's October 2026 article says many companies give each department its own agent, until the design mirrors the org chart and information drops out at every hand-off. It recommends one main agent, with each part of the method written as a skill it opens only when needed, rules and approvals built into the tools, and turn and spending limits held by the system. Only independent searches that can run at the same time, parts that need almost nothing from the rest, and checks that must come from outside are worth splitting off. It cites one customer whose run time roughly halved after moving to a single main agent; that is one case, and the claim comes from the AI's maker.",
+      took: "Read it alongside Karpathy's funnel in chapter 00: most people are still learning to use one AI well, and running a dozen agents at once doesn't make anyone more capable. Paul has tried talking to agents from several vendors at once, and the decision-maker's attention fills up fast. We plan to fold the five AI roles in our multi-agent run into one main agent plus one independent checker, testing on about 10 tasks and folding one role at a time, keeping a change only if results don't get worse (see chapter 08).",
+    },
+    source: "https://www.claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+    more: { url: "/ai-lab/orchestration/?lang={lang}#orch-rethink", zh: "套到多 agent 實錄：五個角色怎麼調", en: "Applied to our multi-agent run: what changes for the five roles" },
+  },
+  {
     date: "2026-10-13",
     tag: "watching",
     zh: {
@@ -127,6 +159,53 @@ export const LATEST = [
       took: "Our take: the more an agent can do on its own, the more \"what must stop and ask a person\" matters (chapter 09).",
     },
     source: "https://thenextweb.com/news/openai-dots-always-on-ai-agents-cloud-computers-devday",
+  },
+  {
+    date: "2026-09-21",
+    tag: "watching",
+    zh: {
+      title: "土豆姐（Lauren Tan）：還不信任一個 agent，就別急著開一百個",
+      what: "Lauren Tan，網路上暱稱土豆姐，目前負責 Grok Bot，之前在 Cursor 工作。她在 2026 年 9 月的分享裡說，上個月交出約 2,500 個程式修改，確實同時用很多 agent，但一再強調順序：先建立對一個 agent 的信任，再談平行。她在 X 的文章寫道，對還不信任的 agent 做平行，非常浪費運算額度，也會讓程式裡多出更多粗糙的東西。她認為最重要的能力是驗證：要 agent 拿出先失敗、後通過的測試，不能只說「修好了」；規則最好寫成系統會自動擋下的硬限制。這幾句取自社群整理的她的文章與訪談，我們沒有讀到 X 上的原文。",
+      took: "我們讀到的重點不是「別開多個」，而是「先讓一個值得信任，再加」。這正是多 agent 實錄第 06 段的做法：查核員留著、規則放進系統，一次只併一個角色。",
+    },
+    en: {
+      title: "Lauren Tan (poteto): don't spawn a hundred agents before you trust one",
+      what: "Lauren Tan, known online as poteto, now leads Grok Bot and previously worked at Cursor. In a September 2026 talk she said she shipped about 2,500 code changes the month before, and she does run many agents at once, but she keeps stressing the order: build trust in one agent first, then parallelise. In an article on X she wrote that parallelising agents you don't trust yet wastes a lot of tokens and puts more sloppy code into your codebase. She sees verification as the most important skill: make the agent show a test that fails and then passes, not just say \"I fixed it\"; and turn rules into hard limits the system enforces. These lines come from community compilations of her articles and interviews; we did not read the originals on X.",
+      took: "What we take from her is not \"don't run many\" but \"make one trustworthy, then add\". That is the approach in section 06 of our multi-agent run: keep the checker, move rules into the system, fold one role at a time.",
+    },
+    source: "https://ythx-101.github.io/lauren-tan-ai/",
+    sourceLabel: { zh: "來源：社群整理", en: "Source: community compilation" },
+    more: { url: "https://x.com/poteto/status/2102050467505430555", zh: "她 9 月的分享（X）", en: "Her September talk (X)" },
+  },
+  {
+    date: "2026-04-07",
+    tag: "watching",
+    zh: {
+      title: "Addy Osmani：agent 可以平行，人的判斷不行",
+      what: "Google 的 Addy Osmani 在 2026 年 4 月寫道：agent 的工作可以一份份複製，人的判斷卻不行；評估、決定、信任、整合，在人這一端只能一件一件來。他說自己一般一次大約只看得住三到四條。他也提醒，agent 產出得比人看懂得快，沒看懂的部分會像債一樣越積越多，同時開得越多，積得越快。",
+      took: "這替 Paul 的體會找到了說法：瓶頸在人看得懂、判斷得完多少。所以我們不比誰開得多，而是讓每一份產出都看得懂、查得到來源（見第 08 章）。",
+    },
+    en: {
+      title: "Addy Osmani: agents run in parallel, human judgment doesn't",
+      what: "In April 2026, Google's Addy Osmani wrote that agent work can be multiplied but human judgment can't: evaluating, deciding, trusting and integrating stay one-at-a-time on the human side. He puts his own ceiling at about three to four threads in a typical session. He also warns that when agents produce faster than we can understand, the gap builds up like debt, and it builds faster the more threads run at once.",
+      took: "This gives words to Paul's experience: the bottleneck is how much a person can understand and judge. So we don't compete on how many agents we run; we make every output readable and traceable to a source (see chapter 08).",
+    },
+    source: "https://addyosmani.com/blog/cognitive-parallel-agents/",
+  },
+  {
+    date: "2025-06-12",
+    tag: "watching",
+    zh: {
+      title: "Cognition：先別急著做多 agent",
+      what: "做程式 agent 的 Cognition 公司在 2025 年 6 月發表〈先別做多 agent〉。他們觀察到，把工作拆給好幾個 agent 時，決定分散在各處，背景資訊又傳不完整，系統很容易出錯。他們的兩條原則是：分享完整的背景和過程，不只傳一句訊息；每個動作都藏著決定，彼此衝突就會出問題。最簡單的做法，是一個 agent 一條線做到底。說法來自做 agent 的公司本身。",
+      took: "這比 Anthropic 那篇早一年多，兩家做 agent 的公司結論相近：交接越多，掉的資訊越多。第 08 章的交接文件，就是在補這個洞。",
+    },
+    en: {
+      title: "Cognition: don't rush into multi-agent systems",
+      what: "In June 2025, Cognition, which builds a coding agent, published \"Don't Build Multi-Agents\". They found that when work is split across several agents, decisions get scattered and context isn't passed on fully, so the system breaks easily. Their two principles: share the full context and history, not just a single message; and every action carries a decision, so conflicting ones lead to bad results. The simplest way is one agent working in a single line from start to finish. The claim comes from a company that builds agents.",
+      took: "This came more than a year before Anthropic's article, and the two agent makers reach a similar conclusion: the more hand-offs, the more information gets lost. The hand-off document in chapter 08 is there to close that gap.",
+    },
+    source: "https://cognition.com/blog/dont-build-multi-agents",
   },
 ];
 

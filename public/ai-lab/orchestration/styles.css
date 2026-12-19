@@ -104,6 +104,27 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
 .orch-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .orch-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--bone); background: rgba(255,255,255,.035); font-size: .9rem; font-weight: 650; text-decoration: none; text-wrap: balance; }
 .orch-links a:hover { border-color: var(--gold); background: rgba(184,153,102,.1); }
+/* section 06: fold roles into one main agent */
+.orch-section { scroll-margin-top: 80px; }
+.orch-mine { margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(184,153,102,.55); border-left: 3px solid var(--gold); border-radius: 0 14px 14px 0; background: rgba(184,153,102,.08); }
+.orch-mine h3, .orch-rule h3 { margin: 0; color: var(--gold); font-size: 1rem; line-height: 1.4; }
+.orch-mine p, .orch-rule p { max-width: 46em; margin: 8px 0 0; color: var(--bone); line-height: 1.7; }
+.orch-rule { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.orch-rule h3 { color: var(--mint); }
+.orch-rule p { color: var(--body); }
+.orch-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.orch-role { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.orch-role-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.orch-role-top strong { color: var(--bone); font-size: 1rem; }
+.orch-role-tag { padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 12.5px; font-weight: 650; line-height: 1.6; }
+.orch-role.is-keep { border-color: rgba(184,153,102,.55); } .orch-role.is-keep .orch-role-tag { color: var(--gold); }
+.orch-role.is-fold .orch-role-tag, .orch-role.is-become .orch-role-tag { color: var(--mint); }
+.orch-role p { margin: 8px 0 0; color: var(--body); font-size: 14.5px; line-height: 1.65; }
+.orch-box { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.orch-box h3 { margin: 0; color: var(--bone); font-size: 1.05rem; }
+.orch-box ul, .orch-box ol { margin: 10px 0 0; padding-left: 1.3em; color: var(--body); line-height: 1.7; }
+.orch-box-rules { border-color: rgba(158,224,193,.4); } .orch-box-test { border-color: rgba(184,153,102,.5); }
+.orch-rethink-src { color: var(--gold); white-space: nowrap; }
 /* 30-second result, right under the hero */
 .orch-summary { padding: 18px 20px; border: 1px solid rgba(184,153,102,.55); border-radius: 16px; background: rgba(184,153,102,.08); }
 .orch-summary h2 { margin: 0; color: var(--gold); font-size: 1.05rem; letter-spacing: .02em; }
