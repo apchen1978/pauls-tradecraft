@@ -675,3 +675,9 @@ body { overflow-x: clip; }
 .loop-note p { max-width: 46em; margin: 8px 0 0; color: var(--body); line-height: 1.7; }
 .loop-note .loop-paul { color: var(--bone); }
 .loop-note a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; }
+/* chapter 08: five questions before splitting work across agents (Paul 2026-12-19) */
+.test-list { max-width: 46em; margin: 10px 0 0; padding-left: 1.4em; color: var(--body); line-height: 1.7; }
+.test-list li { margin: 8px 0; }
+.test-list strong { color: var(--bone); }
+.loop-note .test-src { margin-top: 10px; font-size: .9rem; }
+.loop-note .test-src a { display: inline; min-height: 0; margin: 0; font-weight: 600; }
