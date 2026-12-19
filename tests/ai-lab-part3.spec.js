@@ -13,7 +13,7 @@ test("Part III: both languages carry the same structure and no rule-breaking wor
   expect(PART_THREE.en.c21.stages).toHaveLength(5);
   expect(PART_THREE.zh.c21.next).toHaveLength(5);
   expect(PART_THREE.zh.c23.scenarios).toHaveLength(PART_THREE.en.c23.scenarios.length);
-  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-8)).toEqual(["c19", "part3", "c20", "c21", "c22", "c23", "c24", "latest"]);
+  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-9)).toEqual(["c19", "part3", "c20", "c21", "c22", "c23", "c24", "c25", "latest"]);
   expect(TEXT.zh.rail).toHaveLength(NAV_CHAPTERS.length);
   expect(TEXT.en.rail).toHaveLength(NAV_CHAPTERS.length);
 

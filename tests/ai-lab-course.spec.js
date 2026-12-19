@@ -16,7 +16,7 @@ test("course data: four lessons, each within 400 Chinese characters, zh and en i
     expect(l.name, "lesson names use no technical terms").not.toMatch(/[A-Za-z]/);
     expect(l.action.length).toBeGreaterThan(0);
   }
-  expect(NAV_CHAPTERS.map((c) => c.id).slice(-2)).toEqual(["c24", "latest"]);
+  expect(NAV_CHAPTERS.map((c) => c.id).slice(-3)).toEqual(["c24", "c25", "latest"]);
   expect(TEXT.zh.rail).toHaveLength(NAV_CHAPTERS.length);
   expect(TEXT.en.rail).toHaveLength(NAV_CHAPTERS.length);
 });
