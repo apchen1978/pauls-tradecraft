@@ -101,3 +101,22 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
   const {rows}=await discover(query,['pet1'],undefined,comparePet(300,true))
   assert.deepEqual(rows.map(r=>r.id),['pet0'])
 })
+
+test('method examples cover all five presets in both languages and clear unknown markets', async()=>{
+  const {showMethod}=await import('../public/prototype/trade-radar/method.js')
+  const panel={hidden:true,open:true,innerHTML:'',replaceChildren(){this.innerHTML=''}}
+  for(const market of markets) for(const zh of [true,false]){
+    showMethod(panel,market,zh)
+    assert.equal(panel.hidden,false)
+    assert.equal((panel.innerHTML.match(/<h3>/g)||[]).length,3)
+    assert.match(panel.innerHTML,zh?/採購意願仍待確認/:/Buying intent remains unknown/)
+    if(market.id==='jp'){
+      assert.match(panel.innerHTML,zh?/混色試單/:/mixed-colour trial/)
+      assert.match(panel.innerHTML,zh?/採購權、上架核准流程及補貨能力/:/buying authority, listing approval and replenishment capacity/)
+    }
+  }
+  showMethod(panel,undefined,true)
+  assert.equal(panel.hidden,true)
+  assert.equal(panel.open,false)
+  assert.equal(panel.innerHTML,'')
+})
