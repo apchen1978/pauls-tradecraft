@@ -23,6 +23,14 @@ export const SPIRIT = {
             "光是自己看著，就很開心。朋友們看了也喜歡，這份開心就多了一倍。",
           ],
         },
+        {
+          h: "不用再背按鈕",
+          p: [
+            "我大學時很不喜歡做簡報。不是不想表達，是不想花時間記每個按鈕在哪裡，所以分組報告時，我寧可負責上台講。",
+            "後來我發現，卡住很多人的，常常不是想法，而是學工具的那道門檻：圖層、按鈕、格式。現在用自然語言就能開始，這道門檻低了一大截，省下的時間，可以拿來想三件事：我想做什麼？我能做什麼？我願意做什麼？",
+            "門檻低了，不代表降到零。做出來的東西，還是要自己看過、試過、檢查。所以我希望這裡的作品，讓人看了有共鳴，也願意馬上打開試一試。第 24 章講的，是試完之後怎麼把關。",
+          ],
+        },
       ],
     },
     close: {
@@ -97,6 +105,14 @@ export const SPIRIT = {
           p: [
             "The most important success here is not orders, and not which piece becomes popular. It is that I have learned to do things I could not do before: turning stories I wrote into video, pictures and games, and turning an atmosphere I love into a 3D space you can walk into. All of this used to need a designer. Now I can make it together with AI.",
             "Just looking at it makes me happy. When friends see it and like it too, the happiness doubles.",
+          ],
+        },
+        {
+          h: "No more memorizing buttons",
+          p: [
+            "In university I disliked making slides. It was not that I did not want to express myself; I did not want to spend time learning where every button was, so in group projects I would rather be the one to present.",
+            "Later I realised that what stops many people is often not the idea but the tool barrier: layers, buttons, formats. Now plain language is enough to begin, which lowers that barrier a great deal, and the time saved can go to three questions: what do I want to make, what can I make, what am I willing to make?",
+            "A lower barrier is not a zero barrier. What gets made still needs to be looked at, tried and checked. So I hope the works here feel relevant and invite people to open them and try right away; Chapter 24 is about checking afterwards.",
           ],
         },
       ],
