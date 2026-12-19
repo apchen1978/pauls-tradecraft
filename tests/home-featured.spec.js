@@ -28,8 +28,8 @@ for (const lang of ["zh", "en"]) {
       await expect(results.locator("dd:visible")).toHaveCount(4);
       await page.locator('#top a[href="#works"]:visible').click();
       await expect(page.locator("#works")).toBeInViewport();
-      await page.locator('#top a[href="#garage-branch-light-tech"]:visible').click();
-      await expect(page.locator("#garage-branch-light-tech")).toBeInViewport({ timeout: 8000 });
+      await page.locator('#top a[href="#ai-lab"]:visible').click();
+      await expect(page.locator("#ai-lab")).toBeInViewport({ timeout: 8000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
   }

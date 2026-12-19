@@ -14,10 +14,11 @@ for (const width of [390, 1280]) {
     const destinations = await header.locator("a:visible").evaluateAll((links) =>
       links.map((link) => link.getAttribute("href"))
     );
+    expect(destinations).not.toContain("#garage-branch-light-tech");
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
       "#top", "#selected-works", "#showcase", "#works", "#ai-lab", "#garage",
-      "#garage-branch-light-tech", "#everyday-workshop", "#capabilities", "#trade-notes", "#about",
+      "#everyday-workshop", "#capabilities", "#trade-notes", "#about",
     ]));
 
     await page.keyboard.press("Tab");

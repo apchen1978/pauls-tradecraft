@@ -120,6 +120,7 @@ test('method examples cover all five presets in both languages and clear unknown
     assert.equal(panel.hidden,false)
     assert.equal((panel.innerHTML.match(/<h3>/g)||[]).length,3)
     assert.match(panel.innerHTML,zh?/採購意願仍待確認/:/Buying intent remains unknown/)
+    assert.equal(panel.innerHTML.includes(zh?'何時能談試單？':'When to discuss a trial order?'),market.id==='jp')
     if(market.id==='jp'){
       assert.match(panel.innerHTML,zh?/混色試單/:/mixed-colour trial/)
       assert.match(panel.innerHTML,zh?/採購權、上架核准流程及補貨能力/:/buying authority, listing approval and replenishment capacity/)

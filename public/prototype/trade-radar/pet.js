@@ -24,6 +24,7 @@ export function petDesk(el,zh,onCompare,excluded=[]){
     <small>${t('Synthetic data · Japan · No live buyer search','全合成資料 · 日本 · 未連接即時買家搜尋')}</small>
     <div class="heading"><h2>${t('Where could this collapsible pet bowl sell first?','這個寵物摺疊水碗，第一單賣去哪裡？')}</h2></div>
     <p>${t('A light bowl clips onto a bag for walks and folds flat afterward. Can shops test a few colours, or is the lot large enough for a chain?','出門散步，輕巧水碗掛在包上，用完就能收平。首批是讓小店試幾個顏色，還是適合多家門市一起上架？')}</p>
+    <img class="bowl-art" src="bowl-1200.webp" srcset="bowl-800.webp 800w, bowl-1200.webp 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="676" alt="${t('Water in the open bowl and the same bowl folded flat and clipped to a bag','裝水的摺疊碗與收平後掛在包上的同款水碗')}">
     <div class="presets"><button type="button" data-pet-moq="100">${t('Small trial · 100 units','小量試賣 · 100 件')}</button><button type="button" data-pet-moq="300">${t('Larger lot · 300 units','量產起訂 · 300 件')}</button></div>
     <div class="inputs">
       <label>${t('Factory MOQ · units','工廠最低訂量 · 件')}<input id="petMoq" type="number" min="1" max="1000000" step="1" inputmode="numeric" required value="${Number.isFinite(offer.moq)?offer.moq:''}"></label>

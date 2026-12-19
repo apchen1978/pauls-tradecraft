@@ -1,10 +1,10 @@
 import { petDesk, resetPet } from './pet.js'
-import { showMethod } from './method.js?v=2'
+import { showMethod } from './method.js?v=3'
 import { types, sizes, markets, hasCompany } from './providers.js?v=3'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
 import { copy, icon } from './copy.js'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=6'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=7'
 import { renderGuide, autoOpen, tier, tierClass } from './guide.js?v=4'
 
 const $ = id => document.getElementById(id)
@@ -97,10 +97,17 @@ function shell() {
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('language').textContent=t('中文','English')
+  const market=markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country))
+  const artwork={
+    ae:['wallpaper', t('Partly unrolled wallpaper with a raised botanical pattern','半展開的植物壓紋壁紙')],
+    de:['curtain', t('Sunlight through a partly drawn curtain by a bay view window','陽光穿過半拉開的窗簾，窗外可見海灣')],
+    us:['carryon', t('Ruby red hard-shell suitcase with an extended handle and spinner wheels','寶石紅硬殼行李箱，拉桿微伸，底部帶有萬向輪')]
+  }[market?.id]
   $('hero').innerHTML=`<div><h1>TradeRadar${zh?' <span>海外商機雷達</span>':''}</h1>
     <p>${t('Find the right companies, not just more companies.','找出值得深入了解的企業，為第一張訂單排出優先順序。')}</p></div>
     <small>${t('DEMO MODE','示範模式')} · ${t('Synthetic data · No live search · Outcomes unverified','合成示範 · 無即時搜尋 · 成效未驗證')}</small>
-    <button id="guideOpen" class="guide-open" aria-haspopup="dialog" aria-controls="guide">${t('New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁')}</button>`
+    <button id="guideOpen" class="guide-open" aria-haspopup="dialog" aria-controls="guide">${t('New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁')}</button>
+    ${artwork ? `<img class="market-art" src="${artwork[0]}-1200.webp?v=2" srcset="${artwork[0]}-800.webp?v=2 800w, ${artwork[0]}-1200.webp?v=2 1200w" sizes="(max-width:760px) 95vw, 420px" width="1200" height="800" alt="${artwork[1]}">` : ''}`
   renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack)),markets,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
@@ -114,7 +121,7 @@ function shell() {
     tab.querySelector('b').textContent='SG / AE'
     tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
   }
-  showMethod($('method'), markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country)), zh)
+  showMethod($('method'), market, zh)
   $('heading').innerHTML=icon('filter')+t('Filter the sample list','篩選條件')
   const any=t('Any','不限')
   const input = (name,title,hint='')=>`<label>${title}<input name="${name}" value="${esc(shown(draft[name]))}" maxlength="100" placeholder="${hint}"
