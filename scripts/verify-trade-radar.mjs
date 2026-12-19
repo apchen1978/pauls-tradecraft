@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import { markets, mock, types } from '../public/prototype/trade-radar/providers.js'
 import { assess, discover, weights, csv, researchBrief } from '../public/prototype/trade-radar/model.js'
 
+import { comparePet } from '../public/prototype/trade-radar/pet.js'
+
 const q={product:'Wallpaper',country:'UAE',type:'distributor',limit:100}
-for(const market of markets) {
+for(const market of markets.filter(m=>['ae','de','us','sg'].includes(m.id))) {
   test(market.id+' filters noise, merges www alias, keeps uncertainty visible',async()=>{
     const query={...q,product:market.synonyms[0],country:market.country[1]}
     const {rows,duplicates}=await discover(query)
@@ -81,4 +83,21 @@ test('backpack ranking applies the same route without changing the default fit o
   assert.deepEqual((await rank(audited)).rows[0].channel,['Audited supply','驗廠通路'])
   assert.ok(!(await rank({...audited,audit:'none'})).rows.some(x=>x.scenarioPreferred))
   assert.equal((await rank({...defaults,moq:300},['pack-ae0'])).rows.some(x=>x.id==='pack-ae0'),false)
+})
+
+test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
+  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp'])
+  const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
+  for(const [quantity,mixed,expected] of [[100,true,'pet0'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
+    const routes=comparePet(quantity,mixed)
+    const {rows}=await discover(query,[],undefined,routes)
+    assert.equal(rows.length,2)
+    assert.equal(rows.find(r=>r.scenarioPreferred)?.id??null,expected)
+    if(expected) assert.equal(rows[0].id,expected)
+    for(const row of rows.filter(r=>r.supplyGaps.length)) assert.ok(row.score<=49)
+    assert.ok(rows.every(r=>r.verification==='pending' && r.domain.endsWith('.example') && !r.contact))
+  }
+  assert.equal(comparePet(0,true),null)
+  const {rows}=await discover(query,['pet1'],undefined,comparePet(300,true))
+  assert.deepEqual(rows.map(r=>r.id),['pet0'])
 })

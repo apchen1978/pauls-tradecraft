@@ -1,4 +1,4 @@
-import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=2'
+import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=3'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})
 
@@ -65,11 +65,22 @@ export async function discover(q,excluded=[],ports=mock,scenarios=null) {
   let candidates = [...unique.values()]
   if(scenarios){
     const best=scenarios.find(r=>!r.gaps.length)
-    if(best && best.id!=='sg'){
-      const aeQuery={...q,country:'United Arab Emirates'}
-      candidates.push(await resolveLead(scenarioBuyers[best.id],aeQuery,ports))
+    if(scenarios.every(r=>r.buyer)){
+      candidates=candidates.map(row=>{
+        const route=scenarios.find(r=>r.buyer===row.id)
+        if(!route) return {...row,supplyUnmodeled:true}
+        const parts=row.parts.map(p=>p.key==='channel' && route.gaps.length?{...p,factor:0,points:0}:p)
+        const score=row.score===null || !route.gaps.length ? row.score :
+          Math.min(49,Math.round(100*parts.reduce((sum,p)=>sum+p.points,0)/row.total))
+        return {...row,parts,score,supplyGaps:route.gaps,scenarioPreferred:row.id===best?.buyer}
+      })
+    } else {
+      if(best && best.id!=='sg'){
+        const aeQuery={...q,country:'United Arab Emirates'}
+        candidates.push(await resolveLead(scenarioBuyers[best.id],aeQuery,ports))
+      }
+      candidates=candidates.map(r=>applySupply(r,scenarios,best))
     }
-    candidates=candidates.map(r=>applySupply(r,scenarios,best))
   }
   candidates=candidates.filter(r=>!excluded.includes(r.id)).sort(byFit)
   return {rows:candidates.slice(0,q.limit),duplicates:rows.length-unique.size,available:candidates.length}

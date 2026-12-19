@@ -1,6 +1,7 @@
+import { petDesk, resetPet } from './pet.js'
 import { showMethod } from './method.js'
-import { types, sizes, markets, hasCompany } from './providers.js?v=2'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=2'
+import { types, sizes, markets, hasCompany } from './providers.js?v=3'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
 import { copy, icon } from './copy.js'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=5'
@@ -20,7 +21,7 @@ const lang = ()=>zh?'zh':'en'
 const values = (items,selected)=>items.map(([value,title])=>
   `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(title)}</option>`).join('')
 const options = (keys,current)=>values(keys.map(k=>[k,tr(k)]),current)
-const preset = i => ({product:markets[i].product[0],country:markets[i].country[0],type:'distributor',
+const preset = i => ({product:markets[i].product[0],country:markets[i].country[0],type:markets[i].id==='jp'?'retailer':'distributor',
   strict:false,size:'',limit:10,extra:'',exclude:''})
 // Sample searches store the English term. Show it in the page language, and store a typed
 // translation of a sample term as that same English term so the walkthrough still recognises it.
@@ -60,12 +61,23 @@ function notify(text) {
 }
 
 const backpack = markets.findIndex(m=>m.id==='sg')
-let supplyRows=null, refreshVersion=0
+const pet = markets.findIndex(m=>m.id==='jp')
+let supplyRows=null, petRows=null, refreshVersion=0
+const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
 let listOpen=false
 const linksSupply = () => {
   const base=preset(backpack)
   return Object.keys(base).every(k=>k==='limit'||base[k]===query[k])
+}
+function mountPet() {
+  const petHost=$('petDesk')
+  petHost.hidden=query.product!==markets[pet].product[0]
+  if(petHost.hidden) petHost.replaceChildren()
+  else petRows=petDesk(petHost,zh,next=>{
+    petRows=next
+    if(view==='all') { selected=undefined; void refresh() }
+  },ids('out'))
 }
 function shell() {
   const supply=$('supplyDesk')
@@ -79,6 +91,7 @@ function shell() {
     })
     mounting=false
   }
+  mountPet()
   document.documentElement.lang=zh?'zh-Hant':'en'
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
@@ -131,10 +144,13 @@ document.addEventListener('journey-step',e=>{ if(e.detail>=3 && !listOpen) { lis
 function tools() {
   const count = k=>k==='all'?report.rows.length:ids(k).length
   const notice=$('rankingScope')
-  notice.hidden=$('supplyDesk').hidden
+  const isPet=!$('petDesk').hidden
+  notice.hidden=$('supplyDesk').hidden && !isPet
+  const applied=isPet?matchesPreset(pet):linksSupply()
+  const activeRows=isPet?petRows:supplyRows
   const scope=notice.hidden?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
-    !linksSupply() ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
-    !supplyRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
+    !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
+    !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
     t('Ranking uses your supply terms. The recommended trial route comes first when sorted by fit. Buyer acceptance is unverified.','已套用供貨條件；按匹配度排序時，優先顯示推演推薦的通路。買方是否接受仍待查證。')
   if(notice.textContent!==scope) notice.textContent=scope
   $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
@@ -164,7 +180,8 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   moq:t('MOQ exceeds this route','起訂量超出此通路'),
   price:t('Price exceeds this route’s cap','單價超出此通路上限'),
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
-  audit:t('Audit requirement unresolved','驗廠條件尚未符合')
+  audit:t('Audit requirement unresolved','驗廠條件尚未符合'),
+  mix:t('Mixed colours required for this trial','此通路試單需可混色')
 })[k])
 function list() {
   $('list').innerHTML=visible.map(r=>`<article class="lead ${selected===r.id?'selected':''}">
@@ -232,7 +249,8 @@ function render() {
 }
 async function refresh() {
   const version=++refreshVersion
-  const nextReport=await discover(query,ids('out'),undefined,view==='all'&&linksSupply()?supplyRows:null)
+  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:null):null
+  const nextReport=await discover(query,ids('out'),undefined,routes)
   if(version!==refreshVersion) return
   const nextRows=view==='all'?nextReport.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query)))
   if(version!==refreshVersion) return
@@ -280,6 +298,7 @@ function changeLead(id,action,status) {
   else pool[id]=next
   save()
   if(action!=='status') notify(tr(action)+' · '+r.name+' '+(next[action]?'＋':'−'))
+  if(action==='out' && !$('petDesk').hidden) mountPet()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
 }
@@ -332,6 +351,7 @@ document.addEventListener('click',async e=>{
     pool={}
     $('method').open=false
     resetSupply()
+    resetPet()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))
