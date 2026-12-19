@@ -7,6 +7,10 @@ const LABELS = {
     toDark: "🌙 深色",
     toPaperAria: "切換為暖紙日間閱讀模式",
     toDarkAria: "切換為深色夜間閱讀模式",
+    share: "複製連結",
+    shareAria: "複製 AI Lab 網址，貼給朋友就能進來",
+    copied: "已複製 AI Lab 連結，貼給朋友就能進來",
+    copyFail: "無法自動複製，請從網址列複製",
     audioBtn: "🎧 導讀",
     audioPlaying: "🔊 播放中",
     audioAria: "開啟 AI 語音導讀播放器",
@@ -24,6 +28,10 @@ const LABELS = {
     toDark: "🌙 Dark",
     toPaperAria: "Switch to Warm Paper reading mode",
     toDarkAria: "Switch to Dark reading mode",
+    share: "Copy link",
+    shareAria: "Copy the AI Lab link to paste to a friend",
+    copied: "AI Lab link copied. Paste it to a friend.",
+    copyFail: "Could not copy automatically. Please copy from the address bar.",
     audioBtn: "🎧 Audio",
     audioPlaying: "🔊 Playing",
     audioAria: "Open AI Audio Brief player",
@@ -53,6 +61,11 @@ function initReadingUx() {
   audioBtn.className = "audio-btn";
   audioBtn.setAttribute("aria-expanded", "false");
 
+  const shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.id = "share-lab-btn";
+  shareBtn.className = "theme-btn share-btn";
+
   const themeBtn = document.createElement("button");
   themeBtn.type = "button";
   themeBtn.id = "reading-theme-btn";
@@ -63,10 +76,54 @@ function initReadingUx() {
     const tools = document.createElement("div");
     tools.className = "top-tools";
     header.insertBefore(tools, langGroup);
-    tools.append(audioBtn, themeBtn, langGroup);
+    tools.append(shareBtn, audioBtn, themeBtn, langGroup);
   } else {
-    header.append(audioBtn, themeBtn);
+    header.append(shareBtn, audioBtn, themeBtn);
   }
+
+  // Share: copy the address of the whole AI Lab (the entrance), so a friend can be sent straight in.
+  const toast = document.createElement("div");
+  toast.className = "share-toast";
+  toast.id = "share-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  document.body.append(toast);
+  let toastTimer = 0;
+  const showToast = (text) => {
+    toast.textContent = text;
+    toast.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2600);
+  };
+  const labUrl = () => `${location.origin}/ai-lab/${langKey() === "en" ? "?lang=en" : ""}`;
+  const copyText = async (text) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch { /* fall through */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  };
+  const renderShare = () => {
+    const copy = LABELS[langKey()];
+    const ico = document.createElement("span"); ico.setAttribute("aria-hidden", "true"); ico.textContent = "🔗";
+    const txt = document.createElement("span"); txt.className = "share-txt"; txt.textContent = copy.share;
+    shareBtn.replaceChildren(ico, txt);
+    shareBtn.setAttribute("aria-label", copy.shareAria);
+  };
+  shareBtn.addEventListener("click", async () => {
+    const copy = LABELS[langKey()];
+    const url = labUrl();
+    if (await copyText(url)) { showToast(copy.copied); return; }
+    if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch { /* cancelled */ } }
+    showToast(copy.copyFail);
+  });
+  renderShare();
 
   let theme = "paper";
   try {
@@ -340,6 +397,7 @@ function initReadingUx() {
   }, { passive: true });
   new MutationObserver(() => {
     applyTheme();
+    renderShare();
     renderDock();
     syncTopHeight();
     if (loadedSrc && loadedSrc !== trackUrl()) {
