@@ -343,22 +343,47 @@ export function createRoomSound() {
   // with a little late vibrato, keeps its pitch to the end and rings into a longer, softer room of its own.
   const HORN_SAMPLES = [[70, 4, 0.24, 1], [74, 5, 0.24, 1], [77, 6, 0.48, 1.3], [81, 7, 0.36, 1.18]]; // [note, kit index, steady offset s, level]
   let hornVerb;
-  function hornRoom() {
+  // Paul 2026-12-19 (second listen): more reverb and delay on the trumpet. A dark hall of about 2.6 s with a short
+  // pre-delay, and a dotted-eighth echo that bounces left and right and darkens as it fades.
+  function hornRoom(beat) {
     if (hornVerb) return hornVerb;
     let hseed = 53; const hrnd = () => (hseed = (hseed * 16807) % 2147483647) / 2147483647;
-    const length = Math.floor(ctx.sampleRate * 1.9), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    const sr = ctx.sampleRate, pre = Math.floor(sr * 0.022), length = Math.floor(sr * 2.8), buffer = ctx.createBuffer(2, length, sr);
     for (let ch = 0; ch < 2; ch++) {
       const data = buffer.getChannelData(ch); let last = 0;
-      for (let i = 0; i < length; i++) { last = last * 0.55 + (hrnd() * 2 - 1) * 0.45; data[i] = last * Math.pow(1 - i / length, 3.4); }
+      for (let i = pre; i < length; i++) {
+        const x = (i - pre) / sr; last = last * 0.42 + (hrnd() * 2 - 1) * 0.58;
+        data[i] = last * Math.exp(-6.9 * x / 2.6) * Math.min(1, x / 0.012) * (1 - i / length);
+      }
     }
-    const input = ctx.createGain(), dry = ctx.createGain(), send = ctx.createGain(), room = ctx.createConvolver(), tone = ctx.createBiquadFilter();
-    room.buffer = buffer; dry.gain.value = 1; send.gain.value = 0.2; tone.type = "lowpass"; tone.frequency.value = 3200;
-    input.connect(dry); dry.connect(outFor(true)); input.connect(send); send.connect(room); room.connect(tone); tone.connect(outFor(true));
+    const node = (make, set) => { const n = make(); set(n); return n; };
+    const out = outFor(true), input = ctx.createGain(), hall = ctx.createConvolver();
+    hall.buffer = buffer;
+    const hallIn = node(() => ctx.createBiquadFilter(), (n) => { n.type = "highpass"; n.frequency.value = 280; });
+    const hallTone = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 3600; });
+    const hallOut = node(() => ctx.createGain(), (n) => { n.gain.value = 0.34; });
+    hallIn.connect(hall); hall.connect(hallTone); hallTone.connect(hallOut); hallOut.connect(out);
+    // Dotted-eighth ping-pong echo, kept below the dry note.
+    const time = 0.75 * beat;
+    const left = node(() => ctx.createDelay(2), (n) => { n.delayTime.value = time; });
+    const right = node(() => ctx.createDelay(2), (n) => { n.delayTime.value = time; });
+    const feedL = node(() => ctx.createGain(), (n) => { n.gain.value = 0.36; }), feedR = node(() => ctx.createGain(), (n) => { n.gain.value = 0.36; });
+    const darkL = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 2300; });
+    const darkR = node(() => ctx.createBiquadFilter(), (n) => { n.type = "lowpass"; n.frequency.value = 2300; });
+    const echoIn = node(() => ctx.createBiquadFilter(), (n) => { n.type = "highpass"; n.frequency.value = 380; });
+    const panL = node(() => ctx.createStereoPanner(), (n) => { n.pan.value = -0.65; }), panR = node(() => ctx.createStereoPanner(), (n) => { n.pan.value = 0.65; });
+    const echoOut = node(() => ctx.createGain(), (n) => { n.gain.value = 0.26; });
+    echoIn.connect(left); left.connect(feedL); feedL.connect(darkL); darkL.connect(right); right.connect(feedR); feedR.connect(darkR); darkR.connect(left);
+    left.connect(panL); right.connect(panR); panL.connect(echoOut); panR.connect(echoOut); echoOut.connect(out);
+    const echoToHall = node(() => ctx.createGain(), (n) => { n.gain.value = 0.5; }); echoOut.connect(echoToHall); echoToHall.connect(hallIn);
+    input.connect(out);
+    const toHall = node(() => ctx.createGain(), (n) => { n.gain.value = 1; }); input.connect(toHall); toHall.connect(hallIn);
+    const toEcho = node(() => ctx.createGain(), (n) => { n.gain.value = 1; }); input.connect(toEcho); toEcho.connect(echoIn);
     return (hornVerb = input);
   }
   function playLine(bar, start, beat, level, notes) {
     const pan = ctx.createStereoPanner(); pan.pan.value = -0.12;
-    pan.connect(hornRoom());
+    pan.connect(hornRoom(beat));
     notes.forEach(([at, key, beats, weight], i) => {
       let pick = HORN_SAMPLES[0];
       for (const item of HORN_SAMPLES) if (Math.abs(item[0] - key) < Math.abs(pick[0] - key)) pick = item;
