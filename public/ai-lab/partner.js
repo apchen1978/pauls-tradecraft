@@ -293,8 +293,20 @@ export const PARTNER = {
       { id: "agents", label: "AGENTS.md 範本（給 AI 工具）", file: "AGENTS_範本.md" },
       { id: "example", label: "示範公司填好的版本", file: "公司上下文_示範公司.md" },
     ],
+    treeTitle: "可以給 AI 讀的資料夾，長這樣",
+    tree: "公司資料/\n├─ AGENTS.md          ← 公司上下文，AI 先讀這份\n├─ 產品資料/\n├─ 報價單/            ← 只放最新版\n├─ 工作規則/          ← 寄樣、報價、付款\n├─ 好的範例/          ← 去除個人資料的舊信件\n└─ 不給 AI 讀/        ← 財務、客戶名單",
+    treeNote: "資料夾名稱只是示範。「不給 AI 讀」不能只靠名字：要用工具的權限設定把它擋住，並且只讓 AI 讀你放進去的那個資料夾。",
+    caseTitle: "如果明天，你的部門多了一位 AI 同事",
+    caseBody: "你會先教它什麼？公司的產品、客戶、交易條件、工作習慣，以及哪些事一定要你決定。這些背景慢慢完整，AI 才有機會從回答問題，走向協助處理一份真正的工作。",
+    caseLink: "看一位國際業務主管如何帶領 AI 助理",
     radarLead: "看這套方法用在一家出口企業：",
     radarLink: "體驗 TradeRadar 的 AI 業務助理",
+    xlinks: {
+      c5: { text: "想看一家企業的上下文怎麼派上用場？", link: "看 AI 業務助理的第一天", kase: "day" },
+      c14: { text: "想看主管怎麼覆核、怎麼劃工作邊界？", link: "看主管如何覆核 AI 的建議", kase: "day" },
+      c16: { text: "想看判斷怎麼寫下來、怎麼修正 AI 的假設？", link: "幕後：Paul 如何教 AI 找買家", kase: "coach" },
+      c22: { text: "想試試把一條規則留給下一次？", link: "建立自己的寄樣政策", kase: "sample" },
+    },
     closing: "這一章不教你選哪個工具。它只要你做一件事：把公司的規矩寫下來，給 AI 一個小任務，檢查，再決定要不要多給一點。",
     file: { human: FILE_ZH, agent: AGENTS_EX_ZH },
     texts: { blank: BLANK_ZH, agents: AGENTS_ZH, example: FILE_ZH },
@@ -348,8 +360,20 @@ export const PARTNER = {
       { id: "agents", label: "AGENTS.md template (for AI tools)", file: "AGENTS_template.md" },
       { id: "example", label: "The example company, filled in", file: "company-context_example.md" },
     ],
+    treeTitle: "A folder an AI can read, laid out",
+    tree: "company-data/\n├─ AGENTS.md          <- company context; the AI reads this first\n├─ product-data/\n├─ quotation-sheets/  <- latest version only\n├─ working-rules/     <- samples, quotes, payment\n├─ good-examples/     <- old emails with personal data removed\n└─ do-not-read/       <- finance records, customer list",
+    treeNote: "The folder names are only an example. \"do-not-read\" cannot rely on its name: block it with the tool's permission settings, and let the AI read only the one folder you give it.",
+    caseTitle: "If tomorrow your department gets an AI colleague",
+    caseBody: "What would you teach it first? The company's products, customers, terms and habits, and which things only you decide. As that background fills in, the AI has a chance to move from answering questions to helping with a real piece of work.",
+    caseLink: "See how an international sales manager leads an AI assistant",
     radarLead: "See the method used in an export company:",
     radarLink: "Try TradeRadar's AI sales assistant",
+    xlinks: {
+      c5: { text: "Want to see a company's context at work?", link: "See the AI sales assistant's first day", kase: "day" },
+      c14: { text: "Want to see how a manager reviews and sets limits?", link: "See how a manager reviews the AI's advice", kase: "day" },
+      c16: { text: "Want to see judgment written down and an AI's assumption corrected?", link: "Behind the scenes: how Paul taught AI to find buyers", kase: "coach" },
+      c22: { text: "Want to try leaving a rule for next time?", link: "Build your own sample policy", kase: "sample" },
+    },
     closing: "This chapter does not tell you which tool to pick. It asks for one thing: write the company's rules down, give the AI a small task, check it, then decide whether to give it a little more.",
     file: { human: FILE_EN, agent: AGENTS_EX_EN },
     texts: { blank: BLANK_EN, agents: AGENTS_EN, example: FILE_EN },
@@ -387,7 +411,9 @@ function buildFile(x, s) {
     tabs.append(b);
   });
   show();
-  art.append(tabs, pre, el("p", "partner-note", x.fileNote), el("p", "partner-note", x.fileHelp));
+  const tree = el("figure", "partner-tree");
+  tree.append(el("figcaption", null, x.treeTitle), el("pre", "partner-treepre", x.tree), el("p", "partner-note", x.treeNote));
+  art.append(tabs, pre, el("p", "partner-note", x.fileNote), el("p", "partner-note", x.fileHelp), tree);
   return art;
 }
 
@@ -465,19 +491,35 @@ function buildTake(x, s) {
     row.append(b);
   });
   const radar = el("p", "partner-radar"); radar.append(document.createTextNode(`${x.radarLead} `));
-  const a = el("a", "text-link", x.radarLink); a.href = `/prototype/trade-radar/?lang=${lang()}`; radar.append(a);
+  const a = el("a", "text-link", x.radarLink); a.href = `/prototype/trade-radar/?lang=${lang()}&case=day`; radar.append(a);
   art.append(row, radar);
   return art;
+}
+
+function ensureCrossLinks() {
+  const x = PARTNER[lang()];
+  for (const [id, d] of Object.entries(x.xlinks)) {
+    const host = document.getElementById(id);
+    if (!host) continue;
+    let p = host.querySelector(":scope > .partner-xlink");
+    if (!p) { p = el("p", "partner-xlink"); p.dataset.xlink = id; host.append(p); }
+    const a = document.createElement("a"); a.className = "text-link"; a.href = `/prototype/trade-radar/?lang=${lang()}&case=${d.kase}`; a.textContent = `${d.link} →`;
+    p.replaceChildren(document.createTextNode(`${d.text} `), a);
+  }
 }
 
 function render(section) {
   const x = PARTNER[lang()];
   section.replaceChildren();
+  const anchor = el("span", "partner-anchor"); anchor.id = "company-context-kit";
   const no = el("p", "no", x.no); no.id = "c25-no";
   const title = el("h2", null, x.title); title.id = "c25-title";
   const lead = el("p", "sub", x.lead); lead.id = "c25-lead";
   const demo = el("p", "demo", x.demo); demo.id = "c25-demo";
-  section.append(no, title, lead, demo);
+  const kase = el("aside", "partner-case"); kase.id = "partner-case";
+  kase.append(el("h3", null, x.caseTitle), el("p", null, x.caseBody));
+  const ca = el("a", "text-link", `${x.caseLink} →`); ca.href = `/prototype/trade-radar/?lang=${lang()}&case=day`; kase.append(ca);
+  section.append(anchor, no, title, lead, demo, kase);
   const [s1, s2, s3, s4, s5] = x.steps;
   section.append(buildFile(x, s1), buildDiff(x, s2), buildTasks(x, s3), buildGates(x, s4), buildTake(x, s5), el("p", "sub partner-closing", x.closing));
 }
@@ -489,7 +531,12 @@ if (typeof document !== "undefined" && document.getElementById("main")) {
   const latest = $("latest");
   if (latest) latest.before(section); else $("main").append(section);
   render(section);
-  new MutationObserver(() => render(section)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  ensureCrossLinks();
+  // The chapter is built by script and earlier content keeps loading, so land on the anchor again once the page has settled.
+  const jump = () => { if (location.hash === "#company-context-kit") document.getElementById("company-context-kit")?.scrollIntoView({ block: "start", behavior: "instant" }); };
+  jump();
+  if (document.readyState === "complete") setTimeout(jump, 300); else window.addEventListener("load", () => setTimeout(jump, 400), { once: true });
+  new MutationObserver(() => { render(section); ensureCrossLinks(); setTimeout(ensureCrossLinks, 120); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

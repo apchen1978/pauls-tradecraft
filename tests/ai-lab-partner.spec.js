@@ -61,7 +61,34 @@ test("partner: the download buttons hand over editable files", async ({ page }) 
 
 test("partner: the link to TradeRadar keeps the language", async ({ page }) => {
   await page.goto("/ai-lab/?lang=en");
-  await expect(page.locator("#partner-take .partner-radar a")).toHaveAttribute("href", "/prototype/trade-radar/?lang=en");
+  await expect(page.locator("#partner-take .partner-radar a")).toHaveAttribute("href", "/prototype/trade-radar/?lang=en&case=day");
   await page.evaluate(() => { document.documentElement.lang = "zh-Hant"; });
   await expect(page.locator("#c25-title")).toHaveText(PARTNER.zh.title);
+});
+
+test("partner: the stable anchor #company-context-kit lands on the chapter, in both languages", async ({ page }) => {
+  for (const lang of ["zh", "en"]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/ai-lab/?lang=${lang}#company-context-kit`);
+    await page.waitForTimeout(1200);
+    const top = await page.evaluate(() => document.getElementById("c25-title").getBoundingClientRect().top);
+    expect(top, `${lang} title near top`).toBeGreaterThan(0);
+    expect(top, `${lang} title in view`).toBeLessThan(500);
+  }
+});
+
+test("partner: folder tree, case block and one-line deep links into TradeRadar", async ({ page }) => {
+  await page.goto("/ai-lab/?lang=zh");
+  await expect(page.locator(".partner-treepre")).toContainText("AGENTS.md");
+  await expect(page.locator("#partner-case a")).toHaveAttribute("href", "/prototype/trade-radar/?lang=zh&case=day");
+  const expected = { c5: "day", c14: "day", c16: "coach", c22: "sample" };
+  for (const [id, kase] of Object.entries(expected)) {
+    await expect(page.locator(`#${id} > .partner-xlink a`)).toHaveAttribute("href", `/prototype/trade-radar/?lang=zh&case=${kase}`);
+  }
+  await page.evaluate(() => { document.documentElement.lang = "en"; });
+  for (const [id, kase] of Object.entries(expected)) {
+    await expect(page.locator(`#${id} > .partner-xlink a`)).toHaveAttribute("href", `/prototype/trade-radar/?lang=en&case=${kase}`);
+    await expect(page.locator(`#${id} > .partner-xlink`)).toHaveCount(1);
+  }
+  await expect(page.locator("#partner-case a")).toHaveAttribute("href", "/prototype/trade-radar/?lang=en&case=day");
 });
