@@ -13,7 +13,7 @@ test("Part III: both languages carry the same structure and no rule-breaking wor
   expect(PART_THREE.en.c21.stages).toHaveLength(5);
   expect(PART_THREE.zh.c21.next).toHaveLength(5);
   expect(PART_THREE.zh.c23.scenarios).toHaveLength(PART_THREE.en.c23.scenarios.length);
-  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-7)).toEqual(["c19", "part3", "c20", "c21", "c22", "c23", "latest"]);
+  expect(NAV_CHAPTERS.map(({ id }) => id).slice(-8)).toEqual(["c19", "part3", "c20", "c21", "c22", "c23", "c24", "latest"]);
   expect(TEXT.zh.rail).toHaveLength(NAV_CHAPTERS.length);
   expect(TEXT.en.rail).toHaveLength(NAV_CHAPTERS.length);
 
@@ -31,10 +31,10 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`${PAGE}?lang=${lang}`);
       const copy = PART_THREE[lang];
 
-      // placement: chapter 19 -> Part III -> 20..23 -> latest, each with a rail dot
+      // placement: chapter 19 -> Part III -> 20..23 -> 24 (owner course) -> latest, each with a rail dot
       await expect(page.locator("#c19").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("part3");
       await expect(page.locator("#part3").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c20");
-      await expect(page.locator("#c23").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("latest");
+      await expect(page.locator("#c23").evaluate((node) => node.nextElementSibling?.id)).resolves.toBe("c24");
       for (const id of ["part3", "c20", "c21", "c22", "c23"]) await expect(page.locator(`#rail [data-target='${id}']`)).toHaveCount(1);
       await expect(page.locator("#part3-title")).toHaveText(copy.part.title);
       await expect(page.locator("#c20-title")).toHaveText(copy.c20.title);
