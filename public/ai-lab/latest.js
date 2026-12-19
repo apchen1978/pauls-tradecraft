@@ -8,6 +8,22 @@ export const LATEST = [
     date: "2026-12-19",
     tag: "watching",
     zh: {
+      title: "兩個新個人 agent 怎麼決定「自己做」或「先問你」？",
+      what: "Anthropic 的 Duet 和 OpenAI 的 Dots 都在說明頁寫了自己的做法（以下是廠商自述，我們沒有實測）。共通點：最敏感的事不靠一次點頭。Duet 把寄敏感訊息、付款、刪除列為先問；交易證券、帳戶間轉帳、動別人的帳號，連同意也不做。Dots 把改密碼、轉帳留給使用者親手完成，永久刪除、安裝軟體每次都要核准，定期訊息這類事可以事先核准，而且只限你講明的範圍。兩邊都說明頁面文字可能誘導 agent，所以另有自動檢查，但只當成多道防線之一。我們沒看到說明的地方：事後能不能復原，Duet 沒講，Dots 說看動作而定。",
+      took: "我們第 09 章的分法其實同一個邏輯：讀與測可以自己做，不可逆、對外、花錢、碰密碼要停下來問。這次多學到兩點：核准要綁定範圍（對誰、什麼內容、什麼時候），不是一張空白支票；最敏感的少數事，乾脆不給 agent 做。"
+    },
+    en: {
+      title: "How do two new personal agents decide: do it alone, or ask first?",
+      what: "Anthropic's Duet and OpenAI's Dots both describe their approach in help pages (vendor self-reports; we have not tested either). Common thread: the most sensitive things do not rest on one click. Duet asks first before sensitive messages, payments and deletions, and refuses trading, moving money between accounts and entering someone else's account even with approval. Dots leaves password changes and money transfers to the user, asks every time for permanent deletion and installs, and allows advance approval for things like recurring messages, only within what you specified. Both note that page text can sway an agent, so an automatic check runs too, as one layer among several. Not stated: whether finished actions can be undone (Duet is silent; Dots says it depends on the action).",
+      took: "Chapter 09 already follows the same logic: reading and testing alone; irreversible, outward-facing, spending and passwords stop and ask. Two additions: an approval should be tied to scope (who, what, when) rather than a blank cheque, and a few of the most sensitive actions are simply kept away from the agent."
+    },
+    source: "https://claude.com/resources/articles/claude-duet-safety-privacy-and-security",
+    more: { url: "/ai-lab/?lang={lang}#c9", zh: "看第 09 章：哪些事要停下來問", en: "Chapter 09: what must stop and ask" }
+  },
+  {
+    date: "2026-12-19",
+    tag: "watching",
+    zh: {
       title: "多 agent 什麼時候才真的划算？三份研究，同一張判斷表",
       what: "Anthropic 的研究系統、Google Research 的大規模實驗，和一份拆解 150 多份失敗紀錄的學術研究，答案很一致：任務能拆成互不依賴的幾塊（廣度搜尋、獨立檢查），多 agent 才有明顯好處。Google 的實驗裡，平行型任務最多進步約八成，但一步接一步的規劃任務，所有多 agent 做法都退步約四成到七成。Anthropic 說，光是用掉多少算力就解釋了約八成的成績差異，所以「多 agent 比較強」有一部分只是花得比較多。沒有人檢查時，錯誤會被放大：獨立的 agent 約十七倍，有協調者的約四倍。失敗原因主要分三類：規格不清、agent 之間對不上、沒人好好驗收。（Google 的數字取自其公開說明，論文各版略有出入。）",
       took: "我們把它變成拆分前的五個問題（見第 08 章）：任務拆得開嗎？同樣成本真的比較好嗎？誰從外面獨立查核？交辦單寫清楚了嗎？人看得過來嗎？多 agent 實錄的五個 AI 角色，會先照這張表收成一個主 agent 加一個查核員，用同一批題目比品質、花費、時間和打斷人的次數。目前還沒有實際跑過，所以不宣稱結果。",
