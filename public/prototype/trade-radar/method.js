@@ -22,6 +22,12 @@ const cases = {
     ['硬殼登機箱有保固，品牌也提供替換輪。','A carry-on brand offers a warranty and replacement wheels.'],
     ['售後條款能看出誰處理維修。要判斷有沒有成品訂單機會，還得查是自家組裝或向外採購。','The warranty identifies the service provider. Check whether the brand assembles cases itself or buys finished luggage.'],
     ['誰核准新款和代工廠？保固期內，零件、人工和運費由誰負擔？','Who approves new models and factories? Who covers parts, labour and shipping under warranty?']
+  ],
+  jp: [
+    ['能混色試賣，就能決定採購嗎？','Does a mixed-colour trial mean the retailer has buying authority?'],
+    ['示範選物店販售多色寵物外出用品，示範連鎖通路則有常態外出水碗系列。','A sample pet boutique lists travel accessories in several colours, while a sample retail chain carries a regular travel-bowl range.'],
+    ['多色商品不代表接受混色試單。先查供應商申請資訊，再向採購單位確認每色最低數量、採購權、上架核准流程及補貨能力。','Multiple colours do not prove that mixed-colour trials are accepted. Check supplier onboarding information, then confirm minimum quantities per colour, buying authority, listing approval and replenishment capacity with the purchasing team.'],
+    ['首批能否混色試單？每色至少需要幾件？誰負責採購與上架核准？試賣成功後，通常如何安排補貨？','Can the first trial order include mixed colours, and what is the minimum per colour? Who approves purchasing and product listings? How would replenishment work if the trial sells well?']
   ]
 }
 
