@@ -47,7 +47,14 @@ export function treasury(m,limit,goal,en,held,terms){
     const old=host.querySelector('details')?.open
     host.dataset.lang=String(en)
     host.innerHTML=`<details ${old??matchMedia('(min-width:1050px)').matches?'open':''}>
-      <summary><span>${t('主管決策台','Management desk')} · USD</span><strong id="fund-status"></strong></summary>
+      <summary>
+        <span>${t('主管決策台','Management desk')} <span class="fd-currency">· USD</span></span>
+        <strong id="fund-status"></strong>
+        <span class="fd-toggle">
+          <span class="fd-expand">${t('點開試算','Expand')}</span>
+          <span class="fd-collapse">${t('收合','Collapse')}</span>
+        </span>
+      </summary>
       <div class="fd-body">
       <p class="fd-role">${t('公司策略參考 · 業務提案 → 財務覆核 → 主管核決','Strategy review · Sales proposes → Finance checks → Management decides')}</p>
       <p id="fund-basis"></p>

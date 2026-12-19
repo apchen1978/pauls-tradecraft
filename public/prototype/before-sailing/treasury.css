@@ -23,16 +23,40 @@
 #treasury .fd-next b{display:block;color:#88e7d7;margin-bottom:4px}
 #treasury .fd-source summary{padding:6px 0;font-size:13px}
 #treasury a{color:#ffdbad}
+#treasury .fd-toggle{display:none}
+#treasury > details > summary:focus-visible{outline:3px solid #ffda88;outline-offset:-4px;border-radius:15px}
 @media(min-width:1050px){
  main#pt-before-sailing{max-width:1190px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(380px,1fr);column-gap:20px;align-items:start}
  #pt-before-sailing .pt-top{grid-column:1/-1}
  #pt-before-sailing .pt-board{grid-column:1;grid-row:2;container-type:inline-size}
  #treasury{grid-column:2;grid-row:2;position:sticky;top:10px;max-height:calc(100dvh - 20px);overflow:auto;scrollbar-width:thin}
 }
+@media(width < 1050px){
+ #treasury > details > summary{
+   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;
+   min-height:78px;padding:12px 16px;font:700 16px/1.45 var(--pt-sans);color:#fff7e8;
+   background:linear-gradient(105deg,#193d4c,#102c3a);border-radius:15px;
+   box-shadow:inset 0 0 0 1px #ffda8866;
+ }
+ #treasury > details > summary::after{display:none}
+ #treasury .fd-currency{font:600 12px var(--pt-number);color:#b9e2de;white-space:nowrap}
+ #treasury #fund-status{grid-column:1;margin:0;font:600 15px/1.4 var(--pt-number)}
+ #treasury .fd-toggle{
+   grid-area:1 / 2 / 3 / 3;display:flex;align-items:center;justify-content:center;gap:9px;
+   min-width:7em;padding:9px 12px;border:1px solid #ffda8880;border-radius:10px;
+   background:#ffda8812;color:#ffda88;font-size:15px;
+ }
+ #treasury .fd-toggle::after{
+   content:'';border-inline:6px solid transparent;border-top:8px solid currentColor;
+ }
+ #treasury .fd-collapse,#treasury details[open] .fd-expand{display:none}
+ #treasury details[open] .fd-collapse{display:inline}
+ #treasury details[open] .fd-toggle::after{transform:rotate(180deg)}
+ #treasury .fd-body{padding-top:12px}
+}
 @media(max-width:600px){
- #treasury summary{padding:9px 13px;min-height:44px;font-size:13px}
- #treasury summary strong{font-size:14px}
- #treasury .fd-body{padding:0 12px 10px}
+ #treasury .fd-source summary{min-height:44px}
+ #treasury .fd-body{padding:12px 12px 10px}
  #treasury table{font-size:12px}
  #treasury label{font-size:12px}
 }
