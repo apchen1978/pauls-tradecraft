@@ -86,7 +86,7 @@ export const TRACKS = [
     engine: "recording", seconds: 60, rooms: [], loungeOnly: true,
     cover: "/music-lounge/covers/a-window-before-dawn.webp",
     mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
-    made: { zh: "G 大調鋼琴先唱，大提琴和切分鼓慢慢托住它。過橋後，真人次中音薩克斯風的取樣在句尾回應，調音 808 再把同一句推向高點。", en: "A G-major piano theme comes first, with cello and syncopated drums easing in underneath. After the bridge, a sampled tenor sax answers the piano as a tuned 808 builds to the final return." },
+    made: { zh: "G 大調的鋼琴主題從暖墊音上浮出來，大提琴和切分鼓托住腳步。橋段留白後，808 帶回原來那句旋律，最後讓鋼琴的殘響和回音慢慢退去。", en: "A G-major piano theme rises through a warm pad, with cello and syncopated drums underneath. After a breath in the bridge, a tuned 808 brings the theme back and the piano fades into reverb and echo." },
   },
   {
     id: "bund-swing-no-trumpet", title: { zh: "十里洋場 · 無小號版", en: "The Bund Swing · No Trumpet" },
