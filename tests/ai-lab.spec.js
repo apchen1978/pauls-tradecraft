@@ -112,9 +112,9 @@ test("homepage: the AI Lab entry comes before the Showcase and links to the lab"
     const entry = page.locator("#ai-lab");
     await entry.scrollIntoViewIfNeeded();
     await expect(entry.getByRole("heading", { level: 2 })).toBeVisible();
-    // The entry shows five chapter cards (the homepage list was trimmed from six).
-    await expect(entry.locator("ol li")).toHaveCount(5);
-    // The card has several links (chapters, data desk, company-level entry); exactly one is the main "enter the lab" button.
+    // The homepage has two practical actions; the chapter list lives inside the Lab.
+    await expect(entry.locator("[data-lab-actions] a")).toHaveCount(2);
+    await expect(entry.locator("ol li")).toHaveCount(0);
     await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
     // Homepage P1-3 order (src/BelowFold.jsx): business body first, then AI Lab, then Showcase.
     const aiLabBeforeShowcase = await page.evaluate(() => Boolean(document.getElementById("ai-lab").compareDocumentPosition(document.getElementById("showcase")) & Node.DOCUMENT_POSITION_FOLLOWING));
