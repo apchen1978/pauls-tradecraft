@@ -42,10 +42,10 @@ export function showMethod(panel, market, zh) {
   }
   const pick = pair => pair[zh ? 0 : 1]
   const [title, clue, check, question, gate] = example.map(pick)
-  const labels = zh ? ['看到的線索','還要查什麼','下一句怎麼問','什麼時候能談試單？'] : ['The clue','What to verify','What to ask','When to discuss a trial order']
+  const labels = zh ? ['看到的線索','還要查什麼','下一句怎麼問'] : ['The clue','What to verify','What to ask']
   panel.innerHTML = `<summary>${zh?'雷達如何判斷':'How TradeRadar thinks'}<span>${title}</span></summary>
     <div class="reasoning">
-      ${[clue, check, question, ...(gate ? [gate] : [])].map((text,i)=>`<div><h3>${labels[i]}</h3><p>${text}</p></div>`).join('')}
+      ${[clue, check, question].map((text,i)=>`<div><h3>${labels[i]}</h3><p>${text}</p>${i===2&&gate?`<p><strong>${zh?'何時能談試單？':'When to discuss a trial order?'}</strong> ${gate}</p>`:''}</div>`).join('')}
     </div>
     <small>${zh?'匿名示範。切換上方品項，比較查證方式。採購意願仍待確認。':'Illustrative examples. Switch products above to compare checks. Buying intent remains unknown.'}</small>`
 }
