@@ -1,6 +1,6 @@
 import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=9";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
-import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=2";
+import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=3";
 import { LATEST, LATEST_TEXT } from "./latest.js";
 import { SPIRIT } from "./spirit.js?v=8";
 import { START } from "./start.js?v=1";
@@ -688,6 +688,23 @@ function renderTeamwork() {
   $("c8-loop-body").textContent = x.loopBody;
   $("c8-loop-link").textContent = x.loopLink;
   $("c8-loop-link").href = `/ai-lab/orchestration/?lang=${state.lang}#orch-rethink`;
+  if (x.testItems) { // the five questions before splitting work across agents
+    $("c8-test-title").textContent = x.testTitle;
+    $("c8-test-lead").textContent = x.testLead;
+    $("c8-test-list").replaceChildren(...x.testItems.map(([q, a]) => {
+      const li = el("li");
+      li.append(el("strong", "", q), document.createTextNode(` ${a}`));
+      return li;
+    }));
+    $("c8-test-measure").textContent = x.testMeasure;
+    $("c8-test-src").replaceChildren(document.createTextNode(x.testSrcLead), ...x.testSources.flatMap(([label, url], i) => {
+      const a = el("a", "", `${label} ↗`);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      return i ? [document.createTextNode(" · "), a] : [a];
+    }));
+  }
   $("doc-title").textContent = x.docTitle;
   $("doc").replaceChildren(...x.doc.map((r) => el("li", null, r)));
   $("no-doc").textContent = x.without;

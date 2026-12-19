@@ -5,6 +5,22 @@
 
 export const LATEST = [
   {
+    date: "2026-12-19",
+    tag: "watching",
+    zh: {
+      title: "多 agent 什麼時候才真的划算？三份研究，同一張判斷表",
+      what: "Anthropic 的研究系統、Google Research 的大規模實驗，和一份拆解 150 多份失敗紀錄的學術研究，答案很一致：任務能拆成互不依賴的幾塊（廣度搜尋、獨立檢查），多 agent 才有明顯好處。Google 的實驗裡，平行型任務最多進步約八成，但一步接一步的規劃任務，所有多 agent 做法都退步約四成到七成。Anthropic 說，光是用掉多少算力就解釋了約八成的成績差異，所以「多 agent 比較強」有一部分只是花得比較多。沒有人檢查時，錯誤會被放大：獨立的 agent 約十七倍，有協調者的約四倍。失敗原因主要分三類：規格不清、agent 之間對不上、沒人好好驗收。（Google 的數字取自其公開說明，論文各版略有出入。）",
+      took: "我們把它變成拆分前的五個問題（見第 08 章）：任務拆得開嗎？同樣成本真的比較好嗎？誰從外面獨立查核？交辦單寫清楚了嗎？人看得過來嗎？多 agent 實錄的五個 AI 角色，會先照這張表收成一個主 agent 加一個查核員，用同一批題目比品質、花費、時間和打斷人的次數。目前還沒有實際跑過，所以不宣稱結果。",
+    },
+    en: {
+      title: "When does multi-agent really pay off? Three studies, one checklist",
+      what: "Anthropic's research system, a large Google Research experiment and an academic study of 150+ failed runs agree: multi-agent clearly helps when the task splits into parts that do not depend on each other. In Google's experiments, parallel tasks gained up to about 80%, but every multi-agent setup did worse, by roughly 40 to 70%, on step-by-step planning. Anthropic reports that how much compute gets used explains about 80% of the score difference, so part of \"multi-agent is stronger\" is just spending more. With no one checking, errors compound: about 17 times for independent agents, about 4 times with a coordinator. Failures fall into three groups: unclear specification, agents out of step, and no one verifying. (Google's figures come from its public write-up; the paper's versions differ slightly.)",
+      took: "We turned it into five questions to ask before splitting (see chapter 08): can the task be split, is it better at the same cost, who checks from the outside, is the hand-off written down, can a person keep up. The five AI roles in our multi-agent run will first be folded into one main agent plus one checker by this checklist, compared on the same test questions for quality, cost, time and how often a person is interrupted. We have not run it yet, so we claim no result.",
+    },
+    source: "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/",
+    more: { url: "/ai-lab/?lang={lang}#c8", zh: "看第 08 章：五個問題怎麼用", en: "Chapter 08: how we use the five questions" },
+  },
+  {
     date: "2026-12",
     tag: "watching",
     zh: {
