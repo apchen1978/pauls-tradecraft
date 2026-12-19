@@ -37,3 +37,8 @@ dialog.guide::backdrop{background:#10273ecc}
   .legend{padding:0 12px 11px}
   #listGate{margin-top:10px;padding:12px}
 }
+
+.guide-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:6px}
+.guide-products button{min-width:0;min-height:48px;display:grid;justify-items:start;align-content:center;gap:1px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--pale);color:var(--green);text-align:left}
+.guide-products button:hover{border-color:var(--green)}
+.guide-products small{color:var(--muted)}

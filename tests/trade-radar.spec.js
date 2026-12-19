@@ -330,3 +330,26 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(errors).toEqual([])
   })
 }
+
+for (const width of [1440,390]) for (const lang of ['zh','en']) {
+  test(`Guide opens any of the five product presets · ${width} ${lang}`,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    const guide=page.locator('#guide')
+    const cards=guide.locator('[data-guide-preset]')
+    await expect(guide).toBeVisible()
+    await expect(cards).toHaveCount(5)
+    await expect(guide).toContainText(lang==='zh'?'五大產品範本':'Five products to try')
+    await expect(cards.nth(4)).toContainText(lang==='zh'?'寵物摺疊水碗':'Collapsible pet bowls')
+    expect(await guide.evaluate(d=>d.scrollWidth)).toBeLessThanOrEqual(await guide.evaluate(d=>d.clientWidth))
+    for (const i of [0,1,2,3,4]) {
+      if(i) await page.locator('#guideOpen').click()
+      await cards.nth(i).click()
+      await expect(guide).toBeHidden()
+      await expect(page.locator(`[data-market="${i}"]`)).toHaveAttribute('aria-pressed','true')
+    }
+    await expect(page.locator('#petOutcome .winner')).toHaveAttribute('data-pick','pet-boutique')
+    await page.locator('[data-pet-moq="300"]').click()
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open','pet1')
+  })
+}
