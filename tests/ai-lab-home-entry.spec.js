@@ -18,13 +18,14 @@ for (const sample of samples) {
       const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
       window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - headerHeight - 12 });
     });
-    const strings = sample.lang === "zh"
-      ? { title: "AI 不只會回答。它能和你一起，把事情做完。", cta: "走進實驗室", gallery: "畫廊 × AI", music: "Music Lounge × AI" }
-      : { title: "AI doesn't just answer. It works with you to get things done.", cta: "Enter the lab", gallery: "Gallery × AI", music: "Music Lounge × AI" };
-    await expect(section.getByRole("heading", { level: 2 })).toHaveText(strings.title);
-    await expect(section.getByRole("link", { name: strings.cta })).toHaveAttribute("href", `/ai-lab/?lang=${sample.lang}`);
-    await expect(section.getByRole("link", { name: strings.gallery })).toHaveAttribute("href", `/gallery/?lang=${sample.lang}`);
-    await expect(section.getByRole("link", { name: strings.music })).toHaveAttribute("href", `/music-lounge/?lang=${sample.lang}`);
+    const lang = sample.lang;
+    const title = lang === "zh" ? "這份資料，可以交給 AI 嗎？" : "Can I share this with AI?";
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText(title);
+    const actions = section.locator("[data-lab-actions] a");
+    await expect(actions).toHaveCount(2);
+    await expect(actions.first()).toHaveAttribute("href", "/ai-lab/?lang=" + lang + "#c18");
+    await expect(actions.last()).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-qa-title");
+    await expect(section.locator('a[href^="/gallery/"], a[href^="/music-lounge/"]')).toHaveCount(0);
     const art = section.locator("figure img");
     await expect.poll(() => art.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -32,5 +33,23 @@ for (const sample of samples) {
     expect(artBounds.width).toBeGreaterThan(sample.width === 390 ? 300 : 500);
     await mkdir(evidence, { recursive: true });
     await section.screenshot({ path: `${evidence}/${sample.name}.png` });
+    await actions.first().click();
+    await expect(page).toHaveURL(/#c18$/);
+    await page.locator("#datadesk-item-quote").check();
+    await page.locator("#datadesk-place-personal").check();
+    await expect(page.locator("#datadesk-result")).toHaveAttribute("data-state", "no");
+
+    await page.goto("/ai-lab/?lang=" + lang);
+    await expect(page.locator("#lab-action-try")).toBeInViewport();
+    await expect(page.locator("#lab-action-proof")).toBeInViewport();
+    await expect(page.locator("#lab-resources")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#lab-origin-details")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#lab-action-try")).toHaveAttribute("href", "#c18");
+    const switched = lang === "zh" ? "en" : "zh";
+    await page.locator("#lang-group [data-lang=" + switched + "]").click();
+    await expect(page.locator("#lab-action-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + switched + "#orch-qa-title");
+    await page.locator("#lab-action-proof").click();
+    await expect(page).toHaveURL(/#orch-qa-title$/);
+    await expect(page.locator("#orch-qa-title")).toBeInViewport();
   });
 }

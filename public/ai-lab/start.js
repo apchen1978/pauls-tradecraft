@@ -36,8 +36,8 @@ export const START = {
       "AI 偶爾會說錯。重要的數字與事實，自己再核對一次。",
       "別貼真實的客戶、公司機密或個人證件資料。公司若有規定，照公司的。",
     ],
-    closing: "當你發現「原來，只是這樣」，門就已經開了。接下來，我想說說：為什麼這扇門，值得推開。",
-    next: "往下看",
+    closing: "用一封詢價信看看，哪幾步能交給 AI、哪一步要留給人。",
+    next: "試試看",
   },
   en: {
     kicker: "Start here",
@@ -72,7 +72,7 @@ export const START = {
       "AI is sometimes wrong. Check the numbers and facts that matter.",
       "Don't paste real client, company-confidential or personal ID data. If your company has a rule, follow it.",
     ],
-    closing: "When you notice \"oh, it's only this\", the door is already open. Next, I'd like to tell you why I think it is worth pushing.",
-    next: "Read on",
+    closing: "Follow an enquiry to see what AI can do and what a person still needs to decide.",
+    next: "Try the example",
   },
 };

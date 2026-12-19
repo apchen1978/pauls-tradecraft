@@ -25,8 +25,9 @@ export const TEXT = {
     skip: "跳至內容",
     home: "回作品集",
     kicker: "AI LAB · AI 人工智慧實驗室",
-    title: "AI 不只會回答。\n它能和你一起，把事情做完。",
-    lead: "十分鐘看懂：AI 怎麼從「聊天」變成「一起工作」，以及人站在哪裡。用貿易的例子講，不需要技術背景。",
+    title: "這份資料，可以交給 AI 嗎？",
+    lead: "選一份資料、選一個使用環境，看看怎麼處理，什麼時候該停下來問人。",
+    entry: { try: "試一下資料台", proof: "看一次真實退件", note: "資料台使用範例，不用上傳任何檔案。", resources: "閱讀路線與工作方法", about: "為什麼做 AI Lab", aboutLead: "我想把原本得摸索很久的事，變成可以自己試、試完也能帶回工作的一小步。", origin: "展開完整創作筆記", art: "延伸：畫廊與音樂" },
     toc: ["你在哪一層", "AI 在做什麼", "聊天和交辦", "人在哪裡", "我的 AI 團隊"],
     consoleName: "agent · 詢價回覆",
     console: [
@@ -150,8 +151,9 @@ export const TEXT = {
     skip: "Skip to content",
     home: "Back to the portfolio",
     kicker: "AI LAB · WORKING WITH AI",
-    title: "AI doesn't just answer.\nIt works with you to get things done.",
-    lead: "Ten minutes to see how AI moves from chatting to working alongside you, and where the human stands. Told with trade examples; no technical background needed.",
+    title: "Can I share this with AI?",
+    lead: "Pick a document and a workspace. See how to handle it and when to ask a person.",
+    entry: { try: "Try the data desk", proof: "See a real rejection", note: "The desk uses examples. No uploads needed.", resources: "Reading routes and working methods", about: "Why I built AI Lab", aboutLead: "I wanted to turn things that used to take a long time to learn into small experiments you can try and take back to work.", origin: "Read the full creator notes", art: "Explore art and music" },
     toc: ["Which tier", "What AI does", "Chat vs delegate", "Where the human is", "My AI team"],
     consoleName: "agent · enquiry reply",
     console: [
