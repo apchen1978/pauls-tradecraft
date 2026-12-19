@@ -112,6 +112,7 @@ for (const lang of ["zh", "en"]) {
     const copy = PART_THREE[lang];
 
     // the 15-minute route ends at Part III, and the data question points to the short block
+    await page.locator("#lab-resources > summary").click();
     const last = page.locator("#fast-route-steps a").last();
     await expect(last).toHaveAttribute("href", "#part3");
     await expect(last.locator(".fast-label")).toHaveText(TEXT[lang].fastRoute.company);

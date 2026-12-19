@@ -24,7 +24,7 @@ for (const [lang, width] of [["zh", 1440], ["en", 1440], ["zh", 390]]) {
     await expect(page.locator("#start-note li")).toHaveCount(x.note.length);
     const order = await page.evaluate(() => { const a = document.getElementById("start"), b = document.getElementById("spirit"); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
     expect(order, "start comes before spirit").toBe(true);
-    await expect(page.locator("#start-next")).toHaveAttribute("href", "#spirit");
+    await expect(page.locator("#start-next")).toHaveAttribute("href", "#c2");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await context.close();
   });

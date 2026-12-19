@@ -1,9 +1,9 @@
-import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=10";
+import { AGENTS, LINKS, NAV_CHAPTERS, ORCHESTRATOR_ENTRY, TEXT, TIERS } from "./content.js?v=11";
 import { CONTEXT_ITEMS, CONTEXT_START, DEEP, PHYSICS, TOLERANCE } from "./deep.js";
 import { GATES, GLOSSARY, MORE, NEXT, TRACE } from "./more.js?v=3";
 import { LATEST, LATEST_TEXT } from "./latest.js";
 import { SPIRIT } from "./spirit.js?v=8";
-import { START } from "./start.js?v=1";
+import { START } from "./start.js?v=2";
 import { ADOPTION, PART_TWO, SYSTEMS, TASK_REQUIREMENTS } from "./enterprise.js";
 import { LADDER } from "./ladder.js";
 import { TOOLPATH } from "./toolpath.js";
@@ -44,34 +44,6 @@ const state = {
 };
 let timers = [];
 const t = () => TEXT[state.lang];
-
-function drawNet() {
-  // A quiet network: dots on a line, joined, one pulsing. Fixed positions, no randomness.
-  const g = $("net");
-  const ns = "http://www.w3.org/2000/svg";
-  const pts = [[20, 110], [90, 60], [170, 100], [250, 40], [330, 90], [410, 50], [490, 105], [580, 70]];
-  g.replaceChildren();
-  pts.forEach((p, i) => {
-    if (i) {
-      const l = document.createElementNS(ns, "line");
-      l.setAttribute("x1", pts[i - 1][0]); l.setAttribute("y1", pts[i - 1][1]);
-      l.setAttribute("x2", p[0]); l.setAttribute("y2", p[1]);
-      g.appendChild(l);
-    }
-    if (i > 1 && i % 3 === 0) {
-      const l = document.createElementNS(ns, "line");
-      l.setAttribute("x1", pts[i - 2][0]); l.setAttribute("y1", pts[i - 2][1]);
-      l.setAttribute("x2", p[0]); l.setAttribute("y2", p[1]);
-      g.appendChild(l);
-    }
-  });
-  pts.forEach((p, i) => {
-    const c = document.createElementNS(ns, "circle");
-    c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", i === 4 ? 6 : 3.5);
-    if (i === 4) c.setAttribute("class", "pulse");
-    g.appendChild(c);
-  });
-}
 
 function renderFunnel() {
   const x = t().c0;
@@ -823,24 +795,6 @@ function renderMore() {
   renderLatest();
 }
 
-let consoleTimers = [];
-function renderConsole(animate) {
-  const x = t();
-  consoleTimers.forEach(clearTimeout);
-  consoleTimers = [];
-  $("console-name").textContent = x.consoleName;
-  $("console-cap").textContent = x.consoleCap;
-  const ol = $("console-lines");
-  ol.replaceChildren(...x.console.map(([kind, text]) => {
-    const li = el("li", `cl ${kind}`);
-    li.append(el("span", "cl-mark", { task: ">", ok: "✓", warn: "!", wait: "⏸" }[kind]), el("span", null, text));
-    return li;
-  }));
-  const items = [...ol.children];
-  if (!animate || reduced()) { items.forEach((li) => li.classList.add("on")); return; }
-  items.forEach((li, i) => consoleTimers.push(setTimeout(() => li.classList.add("on"), 400 + i * 520)));
-}
-
 function renderFastRoute() {
   const x = t();
   const enquiry = `/ai-lab/enquiry-demo/?lang=${state.lang}`;
@@ -985,18 +939,9 @@ function renderSpirit() {
   $("spirit-end-kicker").textContent = x.close.kicker;
   $("spirit-end-title").textContent = x.close.title;
   $("spirit-end-body").replaceChildren(...spiritBlocks(x.close.blocks));
-  $("feature-portals-kicker").textContent = x.close.featureKicker;
-  $("feature-portals-title").textContent = x.close.featureTitle;
-  $("feature-portals-lead").textContent = x.close.featureLead;
-  $("gallery-kicker").textContent = x.close.galleryKicker;
-  $("gallery-title").textContent = x.close.galleryTitle;
-  $("gallery-description").textContent = x.close.galleryDescription;
-  $("gallery-cta").textContent = x.close.galleryCta;
+  $("gallery-link").textContent = x.close.galleryTitle;
   $("gallery-link").href = `/gallery/?lang=${state.lang}`;
-  $("music-lounge-kicker").textContent = x.close.musicLoungeKicker;
-  $("music-lounge-title").textContent = x.close.musicLoungeTitle;
-  $("music-lounge-description").textContent = x.close.musicLoungeDescription;
-  $("music-lounge-cta").textContent = x.close.musicLoungeCta;
+  $("music-lounge-link").textContent = x.close.musicLoungeTitle;
   $("music-lounge-link").href = `/music-lounge/?lang=${state.lang}`;
 }
 
@@ -1019,6 +964,15 @@ function render() {
   $("kicker").textContent = x.kicker;
   $("title").textContent = x.title;
   $("lead").textContent = x.lead;
+  $("lab-action-try").textContent = x.entry.try;
+  $("lab-action-proof").textContent = x.entry.proof;
+  $("lab-action-proof").href = `/ai-lab/orchestration/?lang=${state.lang}#orch-qa-title`;
+  $("lab-entry-note").textContent = x.entry.note;
+  $("lab-resources-label").textContent = x.entry.resources;
+  $("lab-about-title").textContent = x.entry.about;
+  $("lab-about-lead").textContent = x.entry.aboutLead;
+  $("lab-origin-label").textContent = x.entry.origin;
+  $("gallery-front").setAttribute("aria-label", x.entry.art);
   renderFastRoute();
   $("toc").replaceChildren(...x.toc.map((label, i) => {
     const li = el("li");
@@ -1056,7 +1010,6 @@ function render() {
   renderPackage();
   renderStart();
   renderSpirit();
-  renderConsole(false);
   renderRail();
 }
 
@@ -1075,7 +1028,14 @@ $("use-guess").addEventListener("click", () => { state.measured = false; renderV
 $("use-measured").addEventListener("click", () => { state.measured = true; renderVerify(); });
 $("remove-human").addEventListener("click", () => { state.removed = !state.removed; renderFlow(); });
 
-drawNet();
 render();
-renderConsole(true);
 watchChapters();
+
+function revealLinkedNotes() {
+  if (["#spirit", "#spirit-end"].includes(location.hash)) {
+    $("lab-origin-details").open = true;
+    $(location.hash.slice(1)).scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", revealLinkedNotes);
+revealLinkedNotes();

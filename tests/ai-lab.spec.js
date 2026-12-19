@@ -139,6 +139,7 @@ for (const width of [390, 1440]) {
     test(`spirit illustration ${lang} ${width}: final room asset loads`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/ai-lab/?lang=${lang}`);
+      await page.locator("#lab-origin-details > summary").click();
       const image = page.locator("#spirit-img");
       await image.scrollIntoViewIfNeeded();
       await expect(image).toHaveAttribute("alt", SPIRIT[lang].open.alt);
@@ -268,12 +269,13 @@ for (const width of [390, 1440]) {
   }
 }
 
-test("polish: the hero console plays to the stop line, the chapter rail follows the reader on wide screens", async ({ page }) => {
+test("polish: the enquiry example still shows the approval stop, the chapter rail follows the reader on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${PAGE}?lang=zh`);
-  await expect(page.locator("#console-lines .cl")).toHaveCount(TEXT.zh.console.length);
-  await expect(page.locator("#console-lines .cl.on")).toHaveCount(TEXT.zh.console.length, { timeout: 8000 });
-  await expect(page.locator("#console-lines .cl.wait")).toContainText(TEXT.zh.console.at(-1)[1]);
+  await expect(page.locator(".hero .console")).toHaveCount(0);
+  await page.locator("#play").click();
+  await expect(page.locator("#steps li.stop")).toHaveClass(/on/, { timeout: 8000 });
+  await expect(page.locator("#steps li.stop")).toContainText(TEXT.zh.c2.steps.at(-1)[1]);
   await expect(page.locator("#rail .rail-dot")).toHaveCount(TEXT.zh.rail.length);
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById("c7").scrollIntoView(); });
   await expect(page.locator('#rail .rail-dot.on')).toHaveAttribute("data-target", "c7");

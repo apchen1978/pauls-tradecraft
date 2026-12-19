@@ -87,6 +87,7 @@ for (const lang of ["zh", "en"]) {
       const linkHeights = await links.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
       for (const height of linkHeights) expect(height).toBeGreaterThanOrEqual(44);
 
+      await page.locator("#lab-resources > summary").click();
       const route = page.locator("#fast-route-steps a[href='#adopt']");
       await expect(route.locator(".fast-label")).toHaveText(x.title);
       const nextHref = await route.evaluate((node) => node.closest("li")?.nextElementSibling?.querySelector("a")?.getAttribute("href"));

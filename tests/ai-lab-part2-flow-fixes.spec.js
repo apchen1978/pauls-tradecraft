@@ -24,6 +24,7 @@ test("mobile chapter rail measurement at 390px", async ({ page }) => {
   expect(measurement.display).toBe("none");
   expect(measurement.height).toBe(0);
   expect(measurement.visible).toBe(false);
+  await page.locator("#lab-resources > summary").click();
   await expect(page.locator("#toc")).toBeVisible();
   await expect(page.locator("#toc a")).toHaveCount(TEXT.zh.toc.length + 1);
   await page.screenshot({ path: join(screenshots, "rail-390.png") });

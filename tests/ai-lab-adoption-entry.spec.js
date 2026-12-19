@@ -14,6 +14,7 @@ for (const lang of ["zh", "en"]) {
 
       // AI Lab cover: the banner sits just above the decision-maker routes and leads into Part III
       await page.goto(`/ai-lab/?lang=${lang}`);
+      await page.locator("#lab-resources > summary").click();
       const banner = page.locator("#adopt-entry");
       await expect(banner).toHaveCount(1);
       await expect(banner.locator("h2")).toHaveText(copy.entry.title);
@@ -37,15 +38,14 @@ for (const lang of ["zh", "en"]) {
       await expect.poll(() => page.locator("#p3-art-img").evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
       expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))).toBeLessThanOrEqual(0);
 
-      // portfolio homepage: the AI Lab card carries a second, company-level entry
-      await page.goto(`/?lang=${lang}#ai-lab`);
-      const card = page.locator(".ai-lab-adopt");
+      // The homepage retains a concise deep link instead of repeating the adoption banner.
+      await page.goto("/?lang=" + lang + "#ai-lab");
+      const card = page.locator('#ai-lab a[href="/ai-lab/?lang=' + lang + '#part3"]');
+      await expect(card).toBeVisible();
       await expect(card).toHaveCount(1);
-      await card.scrollIntoViewIfNeeded();
-      await expect(card.getByRole("link").first()).toHaveAttribute("href", `/ai-lab/?lang=${lang}#part3`);
-      await expect(card.getByRole("link").last()).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}`);
-      await expect.poll(() => card.locator("img").evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
-      await expect(card.locator("img")).toHaveAttribute("alt", /.+/);
+      await card.click();
+      await expect(page).toHaveURL(/#part3$/);
+      await expect(page.locator("#part3")).toBeVisible();
       expect((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
     });
