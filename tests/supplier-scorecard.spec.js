@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { extname, resolve } from "node:path";
@@ -108,7 +109,7 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
   const flip=page.locator(".sensitivity-item").first();
   await flip.locator("input").first().check();
   await expect(page.locator("#hero-primary")).toContainText("C");
-  await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
+  await expect(page.locator("#hero-primary")).toContainText("尚未定案 · C 待補證據");
   await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("待核實");
   await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
   await expect(page.locator("#evidence-dialog")).toContainText("示範待核實紀錄");
@@ -227,7 +228,7 @@ test("assumptions keep the active scenario and every custom weight", async ({pag
     const bars = page.locator("#rank-bars"), original = await bars.innerText();
     const switches = page.locator(".sensitivity-item").first().locator("input");
     await switches.first().check();
-    await expect(page.locator("#hero-primary")).toContainText(["A","B","C","A"][i]);
+    await expect(page.locator("#hero-primary")).toContainText(["A","B","尚未定案 · C 待補證據","A"][i]);
     expect(await bars.innerText()).not.toEqual(original);
     await expect(label).toHaveText(scenario);
     expect(await weights()).toEqual(prior);
@@ -339,3 +340,44 @@ for (const lang of ["zh","en"]) {
     await expect(page.locator('[data-test-case="steady"]')).toHaveAttribute("aria-pressed","true");
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test("score assumptions never clear certification or approve C · " + lang, async ({page}) => {
+    const zh = lang === "zh";
+    await page.goto(base + "?lang=" + lang);
+    await page.locator('[data-pick="C"]').click();
+    await page.locator('[data-test-case="price"]').click();
+    await page.locator('[data-test-case="pass"]').click();
+    await expect(page.locator("#round-outcome strong")).toContainText("· C");
+    await page.locator("#profile-controls button").nth(2).click();
+    const switches = page.locator(".sensitivity-item").first().locator("input");
+    await switches.first().check();
+    await expect(page.locator("#hero-primary")).toContainText(zh ? "尚未定案" : "Undecided");
+    await expect(page.locator("#decision-summary .role-name").first()).toHaveText(zh ? "待補證據" : "Evidence pending");
+    await expect(page.locator("#scenario-result")).toContainText(zh ? "分數排名第一" : "ranks first on score");
+    await expect(page.locator("#reevaluate-list")).toContainText(zh ? "認證" : "certification");
+    await expect(page.locator(".trial-scope")).toContainText(zh ? "不下正式採購單" : "no formal purchase order");
+    await page.locator("#human-confirm").click();
+    await expect(page.locator("#confirm-status")).toContainText(zh ? "尚未指定主廠" : "No primary supplier");
+    await switches.last().check();
+    await expect(page.locator("#hero-primary")).toContainText("A ·");
+    await expect(page.locator("#confirm-status")).toBeHidden();
+    await switches.last().uncheck();
+    await expect(page.locator("#hero-primary")).toContainText(zh ? "待補證據" : "Evidence pending");
+    await expect(page.locator("#round-outcome strong")).toContainText("· C");
+  });
+}
+
+test("built scorecard versions its stylesheet, entry point and module imports by content", () => {
+  const folder = "prototype/supplier-scorecard";
+  for (const [parent, files] of [["index.html", ["styles.css","app.js"]], ["app.js", ["model.js","content.js","review.js"]]]) {
+    const source = readFileSync(resolve(ROOT,folder,parent),"utf8");
+    const built = readFileSync(resolve("dist",folder,parent),"utf8");
+    expect(built).not.toContain("?v=auto");
+    for (const file of files) {
+      const hash = createHash("sha1").update(readFileSync(resolve("dist",folder,file))).digest("hex").slice(0,10);
+      expect(source).toContain(file + "?v=auto");
+      expect(built).toContain(file + "?v=" + hash);
+    }
+  }
+});
