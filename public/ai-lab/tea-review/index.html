@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>測試都過了，這封回覆能寄嗎？ · AI Lab</title>
+  <meta name="description" content="在雲霧茶室替一封 AI 客服回覆把關。Review a tea shop reply with the team.">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+  <header><nav><a id="back" href="../#tea-review-entry">← AI Lab</a>
+    <div><button lang="zh-Hant" id="zh">中</button><button lang="en" id="en">EN</button></div>
+  </nav></header>
+  <main>
+    <section class="intro">
+      <div><small id="series"></small><h1 id="title"></h1><p id="lead"></p></div>
+      <picture><source media="(max-width: 800px)" srcset="/prototype/alishan-tea-concierge/hero-800.webp">
+        <img src="/prototype/alishan-tea-concierge/hero.webp" width="1600" height="900" alt="">
+      </picture>
+    </section>
+    <section class="desk" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle"></h2>
+      <div id="cases" role="group" aria-labelledby="reviewTitle"></div>
+      <div class="papers">
+        <div class="message">
+          <small id="from"></small><p id="question"></p>
+          <small id="surface"></small><blockquote id="draft"></blockquote>
+        </div>
+        <div class="policy">
+          <small id="check"></small><p id="facts"></p>
+          <div id="choices" role="group" aria-labelledby="check"></div>
+          <p id="source"></p>
+        </div>
+      </div>
+      <div class="actions"><button id="review"></button><button id="reset"></button></div>
+      <div id="result" hidden>
+        <h3 id="verdict" tabindex="-1"></h3>
+        <p id="why"></p>
+        <small id="safeLabel"></small><p id="safe"></p>
+        <small id="handoffLabel"></small><p id="handoff"></p>
+        <button id="copy"></button><span role="status" id="status"></span>
+        <textarea id="manual" readonly hidden></textarea>
+      </div>
+    </section>
+    <p id="boundary"></p>
+    <section class="story">
+      <h2 id="storyTitle"></h2><p id="storyLead"></p>
+      <ol id="rounds"></ol>
+      <h2 id="teamTitle"></h2><p id="team"></p>
+      <blockquote id="principle"></blockquote>
+      <footer><a id="tea"></a><a id="kit"></a></footer>
+    </section>
+  </main>
+</body>
+</html>
