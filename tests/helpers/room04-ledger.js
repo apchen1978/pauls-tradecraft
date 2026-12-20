@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 259798, meshes: 143 }),
+  scene: Object.freeze({ vertices: 259806, meshes: 145 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -149,5 +149,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "Barista counter: staggered cups on celadon saucers, turned bell and WiFi stand, fluted vase with folded petals and illustrated menu pages in the existing decor atlas (+1,174 vertices, no added meshes or opening calls)", vertices: 259144, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "Both service robots: fitted scarf and coffee clasp, inset visor surround, articulated sleeves and soft grippers. Turn the milk pitcher handle toward the pads (+582 vertices, same material batches).", vertices: 259726, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "Lounge polish: the two poufs get a cloth of their own (the bench's weave and bump in a fixed colour; one more batch, +1 mesh), pleats twice as deep, a soft sag in the top, and the second pouf lower and narrower; three shallow dark-oak panels on the bench front (plain boxes, +72 vertices); measured with the same flow against the ledger's 259,726 and 142, which was the last measured main", vertices: 259798, meshes: 143, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-20", change: "rain on the glass, livelier: sixteen drops that sit and then run a little way down the street window and the front window, each pulling a thin trail (two instanced meshes of one quad each: +2 meshes, +8 vertices; drawn only in the rain mood, +2 draw calls there; opening draw calls unchanged); moved by the ambient tick, so a still visitor costs nothing", vertices: 259806, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

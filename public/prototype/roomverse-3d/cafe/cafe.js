@@ -940,6 +940,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     add("left-wall", mergeGeometries(pieces), materials.wall, 0, 0, 0);
   }
   // The rain layer's material and mesh (the mesh is built with the front window below); live.rainGlass (0 to 1) fades it with the mood.
+  const rainDrift = { drops: null, trails: null, step: null, state: null }; // a few drops that now and then run down the two big panes (built with the rain layer below, moved by the ambient tick)
   const rainGlass = { mesh: null, material: new THREE.MeshBasicMaterial({ map: makeRainGlassTexture(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }) }; // unlit: the drops catch the sky outside, not the lamps inside
   // Black steel glazing: an outer frame, two uprights and one rail, 5 cm wide and 6 cm deep, set at the glass plane inside the reveal.
   const wz = WINDOW.z1 - WINDOW.z0, wy = WINDOW.y1 - WINDOW.y0, GLASS_X = X0 - 0.11, bar = 0.05, barDepth = 0.06;
@@ -2967,6 +2968,52 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       rainGlass.mesh = new THREE.Mesh(mergeGeometries(geos, false), rainGlass.material);
       rainGlass.mesh.name = "rain-on-glass"; rainGlass.mesh.visible = false; rainGlass.mesh.renderOrder = 2; rainGlass.mesh.castShadow = false; rainGlass.mesh.receiveShadow = false; rainGlass.mesh.raycast = () => {}; // rain never catches a tap
       scene.add(rainGlass.mesh);
+      // Paul 2026-12-20 (rain, livelier): sixteen drops that sit, then run a little way down the street window and the front window, stop, and run again, each pulling a thin wet trail; one instanced mesh for the
+      // drops and one for the trails (two draw calls, only in the rain mood). They are moved by the ambient tick (about 10 frames a second, the same switches as the dust), so a still visitor costs nothing.
+      {
+        const dropTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), cx = 32, cy = 34, rx = 20, ry = 25;
+          g.fillStyle = "rgba(220,235,250,.14)"; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); g.lineCap = "round";
+          g.strokeStyle = "rgba(14,24,38,.55)"; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, cy, rx * .86, ry * .86, 0, -.12 * Math.PI, .62 * Math.PI); g.stroke();
+          g.strokeStyle = "rgba(246,251,255,.7)"; g.lineWidth = 3.5; g.beginPath(); g.ellipse(cx, cy, rx * .86, ry * .86, 0, .86 * Math.PI, 1.46 * Math.PI); g.stroke();
+          g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(cx - 7, cy - 10, 4, 5, -.5, 0, 7); g.fill();
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+        const trailTex = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 64; const g = c.getContext("2d"), lg = g.createLinearGradient(0, 0, 0, 64);
+          lg.addColorStop(0, "rgba(235,245,255,0)"); lg.addColorStop(1, "rgba(235,245,255,.8)"); g.fillStyle = lg; g.fillRect(2, 0, 4, 64);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+        const mk = (map) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+        const N = 16, plane = new THREE.PlaneGeometry(1, 1);
+        const drops = new THREE.InstancedMesh(plane, mk(dropTex), N), trails = new THREE.InstancedMesh(plane, mk(trailTex), N);
+        for (const [m, name] of [[drops, "rain-drift-drops"], [trails, "rain-drift-trails"]]) { m.name = name; m.visible = false; m.renderOrder = 2; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.raycast = () => {}; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+        const panesDrift = [ // [rotY, fixed coordinate, horizontal range, vertical range]
+          { rotY: Math.PI / 2, fix: GLASS_X + 0.0045, axis: "z", lo: WINDOW.z0 + 0.1, hi: WINDOW.z1 - 0.1, y0: WINDOW.y0 + 0.1, y1: WINDOW.y1 - 0.1 },
+          { rotY: Math.PI, fix: zf - 0.0045, axis: "x", lo: WIN.x0 + 0.1, hi: WIN.x1 - 0.1, y0: WIN.y0 + 0.1, y1: WIN.y1 - 0.1 },
+        ];
+        let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // its own random numbers: the room's shared stream is untouched
+        const state = Array.from({ length: N }, (_, i) => ({ pane: i % 2, h: 0, y: 0, vy: 0, rest: 0, run: 0, trail: 0, size: 1, phase: rnd() * 6 }));
+        const respawn = (d, first) => { const P = panesDrift[d.pane]; d.h = P.lo + rnd() * (P.hi - P.lo); d.y = first ? P.y0 + rnd() * (P.y1 - P.y0) : P.y1 - rnd() * 0.25; d.vy = 0.07 + rnd() * 0.09; d.rest = rnd() * 3; d.run = 0.1 + rnd() * 0.3; d.trail = 0.01; d.size = 0.8 + rnd() * 0.6; d.trailMax = 0.1 + rnd() * 0.2; };
+        state.forEach((d) => respawn(d, true));
+        const o = new THREE.Object3D(), tmp = new THREE.Vector3();
+        const place = () => {
+          state.forEach((d, i) => {
+            const P = panesDrift[d.pane], dw = 0.022 * d.size, dh = 0.03 * d.size;
+            tmp.set(P.axis === "z" ? P.fix : d.h, d.y + dh / 2, P.axis === "z" ? d.h : P.fix);
+            o.position.copy(tmp); o.rotation.set(0, P.rotY, 0); o.scale.set(dw, dh, 1); o.updateMatrix(); drops.setMatrixAt(i, o.matrix);
+            const tl = Math.max(0.005, d.trail); tmp.y = d.y + dh * 0.85 + tl / 2; o.position.copy(tmp); o.scale.set(0.005, tl, 1); o.updateMatrix(); trails.setMatrixAt(i, o.matrix);
+          });
+          drops.instanceMatrix.needsUpdate = true; trails.instanceMatrix.needsUpdate = true;
+        };
+        place();
+        rainDrift.drops = drops; rainDrift.trails = trails; rainDrift.state = () => state.map((d) => ({ pane: d.pane, h: +d.h.toFixed(3), y: +d.y.toFixed(3), rest: +d.rest.toFixed(2), trail: +d.trail.toFixed(3) }));
+        rainDrift.step = (dt, t) => {
+          for (const d of state) {
+            if (d.rest > 0) { d.rest -= dt; continue; }
+            const dy = d.vy * (0.75 + 0.5 * Math.sin(t * 3 + d.phase)) * dt; d.y -= dy; d.run -= dy; d.trail = Math.min(d.trailMax, d.trail + dy * 1.2);
+            if (d.run <= 0) { d.rest = 1.2 + rnd() * 5; d.run = 0.12 + rnd() * 0.35; }
+            if (d.y < panesDrift[d.pane].y0 - 0.05) respawn(d, false);
+          }
+          place();
+        };
+      }
     }
     const hx = DOOR.x1 - stile - 0.045; // a long D-pull bar on the latch side, standing off the glass on two posts
     part("black", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
@@ -4671,9 +4718,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let dustLast = 0;
   let vibeTime = 0;
   const dustTimer = () => { // the ambient tick (about 10 frames a second, only while something ambient is shown, the visitor is active and reduced motion is off)
-    if ((!dust.visible && !neonSign.visible && !(live.sun > 0.5)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
+    if ((!dust.visible && !neonSign.visible && !(live.sun > 0.5) && !(rainDrift.drops && rainDrift.drops.visible)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
     const now = performance.now(), dt = dustLast ? Math.min(0.25, (now - dustLast) / 1000) : 0.1; vibeTime += dt;
     if (dust.visible) stepDust(dt);
+    if (rainDrift.drops && rainDrift.drops.visible) rainDrift.step(dt, vibeTime);
     if (live.sun > 0.5) sun.intensity = live.sun * (1 + 0.04 * Math.sin(vibeTime * 0.5)); // a slow cloud-like breathing of the sun (about 4%, one breath per 12 s) gives the afternoon a lazy pulse
     if (neonSign.visible) { const dip = (vibeTime % 11) > 10.55 && (vibeTime % 0.3) < 0.12 ? 0.55 : 1; neonSign.material.opacity = live.neon * dip * (0.97 + 0.03 * Math.sin(vibeTime * 9)); neonHalo.material.opacity = neonSign.material.opacity * 0.8; } // a faint hum and, now and then, a quick flicker
     dustLast = now; renderAmbient();
@@ -4733,7 +4781,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
     steam.material.opacity = live.steam;
-    if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; } // drops on the glass, only in the rain mood
+    if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; if (rainDrift.drops) { const on = rg > 0.02; rainDrift.drops.visible = rainDrift.trails.visible = on; rainDrift.drops.material.opacity = rainDrift.trails.material.opacity = rg * 0.9; } } // drops on the glass, only in the rain mood
     materials.tvScreen.emissiveIntensity = live.tv; tvLight.intensity = Math.max(0, live.tv - 0.4) * 4; // by day the screen plays dimly (a cafe television is never a black hole) and lights nothing; on series night it lights the lounge
     materials.paleOak.color.copy(live.stoolColor); // the stools' pale oak follows the mood
   materials.cane.color.copy(live.caneSeat); materials.leather.color.copy(live.leatherSeat); // and so do the seat surfaces
@@ -5145,6 +5193,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // The audit must look at every design, not only the ones built so far (the mesh diet builds the others when chosen), so it builds them first; do not take counts after calling it.
     lazyBuilt: () => { const n = (sets) => Object.fromEntries(Object.entries(sets).map(([k, g]) => [k, g.children.length])); return { clocks: n(clockSets), lamps: n(lampSets), stools: n(stoolSets) }; },
     lazyWeight: () => { let v = 0, m = 0; for (const set of [...Object.values(clockSets), ...Object.values(lampSets), ...Object.values(stoolSets)]) set.traverse((o) => { if (o.isMesh) { m++; v += o.geometry.attributes.position.count; } }); return { v, m }; },
+    rainDriftState: () => ({ visible: !!rainDrift.drops?.visible, drops: rainDrift.state ? rainDrift.state() : [] }),
     beansVisible: () => beansMesh?.count ?? 0, robotHop, setView, view: () => viewName, views: () => Object.keys(STATIONS), setCenterView, centerLook, isCenter: () => viewName === "middle",
     streetMaterials: () => ({ separate: materials.street !== materials.streetFront, left: materials.street.map?.userData.file, front: materials.streetFront.map?.userData.file }),
     menuCopy: PROVISIONAL_MENUS, menuTextureKinds: () => [Boolean(materials.menuA.map?.isCanvasTexture), Boolean(materials.menuB.map?.isCanvasTexture)], lookDefaults: DEFAULT_LOOK, setLook, randomLook, resetLook, look: () => ({ ...currentLook }), lookGroups: () => Object.fromEntries(Object.entries(LOOK_GROUPS).map(([g, o]) => [g, Object.keys(o)])),
