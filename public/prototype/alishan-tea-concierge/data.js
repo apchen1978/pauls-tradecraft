@@ -489,6 +489,8 @@ export const COPY = {
     teaTraySwapInStock: "改換現貨（石棹青心）",
     teaTrayRemove: "移除",
     verifiedFactsTitle: "資料表核定資訊（由程式即時計算，非模型自由發揮）",
+    orderStateTitle: "目前對話訂單狀態（程式控管）",
+    orderStateClear: "清除訂單狀態",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "一張圖看懂：客人發問後，背後只跑這 4 步",
@@ -717,6 +719,8 @@ export const COPY = {
     teaTraySwapInStock: "Swap to Shizhuo Qing Xin",
     teaTrayRemove: "Remove",
     verifiedFactsTitle: "Verified Catalog & Shipping Facts (computed by code)",
+    orderStateTitle: "Tracked Order State (code-controlled)",
+    orderStateClear: "Clear Order State",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "In One Diagram: The 4 Simple Steps Behind Every Reply",

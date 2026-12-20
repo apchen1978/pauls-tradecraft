@@ -7,11 +7,12 @@ import {
   COURIER_FEE_TWD,
   CVS_FEE_TWD,
   auditOutputSurface,
+  buildOrderClarificationReply,
   detectEscalationPolicy,
   findSkuSpans,
   resolveContextSkus,
-} from "./commercial-policy.js?v=2";
-import { buildEscalationReply } from "./engine.js?v=7";
+} from "./commercial-policy.js?v=3";
+import { buildEscalationReply } from "./engine.js?v=8";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 export const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
@@ -263,8 +264,24 @@ function buildSafeCommercialReplacement({ violations, blockedSoldOutIds, referen
 }
 
 // Program-owned decision evaluator exported for deterministic unit testing and runtime reuse
-export function governModelOutput({ userText, history = [], parsed, products, freeThreshold, rules, lang = "zh" }) {
+export function governModelOutput({ userText, history = [], parsed, products, freeThreshold, rules, lang = "zh", orderState = null }) {
   const isEn = lang === "en";
+
+  // 0. If the shared order controller requires clarification (total mismatch / ambiguous append vs revise vs new),
+  //    never let the model guess or commit—return deterministic clarification immediately.
+  if (orderState && orderState.status === "needs_confirmation") {
+    const clarify = buildOrderClarificationReply(orderState, lang);
+    const verifiedFacts = buildVerifiedFacts(products, freeThreshold, lang, []);
+    return {
+      ...clarify,
+      verifiedFacts,
+      isLiveGemini: true,
+      blockedFullReply: true,
+      replacedDraftOrSummary: false,
+      enforcementMode: "ORDER_CONFIRMATION_REQUIRED",
+    };
+  }
+
   const validRuleSet = new Set(rules.map((r) => r.id));
   const rawProductIds = Array.isArray(parsed.productIds) ? [...new Set(parsed.productIds)] : [];
   const rawReplyText = String(parsed.reply || "");
@@ -273,7 +290,7 @@ export function governModelOutput({ userText, history = [], parsed, products, fr
   const rawOwnerDraft = String(parsed.ownerDraftReply || "");
 
   // 1. Canonical program-owned decision before inspecting model prose
-  const approval = detectEscalationPolicy(userText);
+  const approval = detectEscalationPolicy(userText, products, orderState);
   const contextSkus = resolveContextSkus(userText, history, products);
 
   // 2. Audit ALL model output surfaces with the exact same commercial-policy controller
@@ -518,7 +535,7 @@ export function governModelOutput({ userText, history = [], parsed, products, fr
   };
 }
 
-export async function askLiveGemini({ apiKey, userText, lang = "zh", products, freeThreshold, rules, history = [] }) {
+export async function askLiveGemini({ apiKey, userText, lang = "zh", products, freeThreshold, rules, history = [], orderState = null }) {
   const cleanKey = String(apiKey || "").trim();
   const isEn = lang === "en";
   if (!cleanKey) {
@@ -526,9 +543,24 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
   }
 
   const decision = {
-    approval: detectEscalationPolicy(userText),
+    approval: detectEscalationPolicy(userText, products, orderState),
     contextSkus: resolveContextSkus(userText, history, products),
+    orderState,
   };
+
+  // Short-circuit: if order state needs customer confirmation, do NOT ask LLM to guess
+  if (orderState && orderState.status === "needs_confirmation") {
+    return governModelOutput({
+      userText,
+      history,
+      parsed: { reply: "", productIds: [], rulesApplied: [], whySafe: "", handoff: false },
+      products,
+      freeThreshold,
+      rules,
+      lang,
+      orderState,
+    });
+  }
 
   const body = buildRequestBody({ userText, lang, products, freeThreshold, rules, history, decision });
   let res;
@@ -604,5 +636,6 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
     freeThreshold,
     rules,
     lang,
+    orderState,
   });
 }

@@ -10,7 +10,7 @@ export const GRAMS_PER_JIN = 600;
 
 const SKU_EXTRA_ALIASES = {
   "TEA-01": ["金萱", "Jin Xuan"],
-  "TEA-02": ["石棹青心", "青心烏龍", "Shizhuo Qing Xin", "Qing Xin Oolong", "Qing Xin"],
+  "TEA-02": ["石棹青心", "青心烏龍", "青心", "Shizhuo Qing Xin", "Qing Xin Oolong", "Qing Xin"],
   "TEA-03": ["珠露烏龍", "珠露", "Zhulu Gift Box", "Zhulu"],
   "TEA-04": ["高山蜜香紅茶", "蜜香紅茶", "Honey-Aroma Black Tea", "Honey Black Tea"],
   "TEA-05": ["阿里山冬片", "冬片", "Alishan Winter Sprout", "Winter Sprout", "Dong Pian"],
@@ -82,11 +82,11 @@ const REVISION_TO_CONNECTOR_RE = /^\s*(?:to|down\s+to|up\s+to|into)\b/i;
 const REVISION_REPLACE_PREV_RE = /\binstead\s+of\b|\brather\s+than\b|而不是|取代/i;
 const ALT_CONNECTOR_RE = /或者|還是|二選一|或|\/|\bor\b|\bvs\.?\b|\bversus\b/i;
 
-export function extractQuantitiesInJin(text) {
+export function extractQuantitiesInJin(text, products = []) {
   const s = String(text || "");
   const rawMatches = [];
 
-  // 1. Arabic / Chinese numerals with jin/kg units, including trailing "半" (十斤半, 10斤半, 10.5斤)
+  // 1. Arabic / Chinese / English numerals with jin/kg units, including trailing "半" (十斤半, 10斤半, 6公斤半, 6.5 kg)
   const reMain = new RegExp(
     `(\\d[\\d,]*(?:\\.\\d+)?|${CN_NUM_STR}|${EN_QTY_WORD_RE_STR})\\s*(?:and\\s+a\\s+(half)\\s+)?(台斤|斤|公斤|kg|kilograms?|jins?|catt(?:y|ies))(?:\\s*(半))?`,
     "gi"
@@ -111,8 +111,19 @@ export function extractQuantitiesInJin(text) {
     }
 
     const isKg = unitRaw === "公斤" || unitRaw.startsWith("kg") || unitRaw.startsWith("kilogram");
-    const totalNum = baseNum + (hasEnHalf || (hasZhHalf && !isKg) ? 0.5 : 0);
+    // Fix Round 5: half-kilogram ("6公斤半" = 6.5 kg ≈ 10.83 jin) works for both jin and kg!
+    const totalNum = baseNum + (hasEnHalf || hasZhHalf ? 0.5 : 0);
     const jin = isKg ? (totalNum * 1000) / GRAMS_PER_JIN : totalNum;
+
+    const beforeTok = s.slice(Math.max(0, m.index - 14), m.index);
+    const afterTok = s.slice(m.index + m[0].length, Math.min(s.length, m.index + m[0].length + 14));
+    const isStatedTotal =
+      /(?:合計|總計|總共|共計|一共|總重|總量|\btotal\b|\baltogether\b|\bin\s+total\b|\bgrand\s+total\b)[\s:：=為是of]*$/i.test(beforeTok) ||
+      /^\s*(?:in\s+total|altogether)\b/i.test(afterTok);
+    const isEach =
+      /各\s*$/.test(beforeTok) ||
+      /^\s*\beach\b/i.test(afterTok) ||
+      /\beach\s+(?:of\b)?/i.test(afterTok);
 
     rawMatches.push({
       raw: m[0].trim(),
@@ -122,14 +133,57 @@ export function extractQuantitiesInJin(text) {
       start: m.index,
       end: m.index + m[0].length,
       superseded: false,
+      isStatedTotal,
+      isEach,
+      skuIds: [],
     });
   }
 
-  // 2. Mark superseded/replaced quantities so revisions like "原本12斤改成8斤" / "from 12 jin to 8 jin"
+  // 2. Attach SKU mentions & expand distributive "各" / "each" (e.g., "金萱和青心各6斤", "6 jin each of Jin Xuan and Qing Xin")
+  const skuSpans = products.length > 0 ? findSkuSpans(s, products) : [];
+  const lineRaw = [];
+  const statedTotals = [];
+
+  for (const item of rawMatches) {
+    if (item.isStatedTotal) {
+      statedTotals.push(item);
+      continue;
+    }
+    if (item.isEach && skuSpans.length >= 2) {
+      // Expand one entry per distinct SKU referenced with "各" / "each"
+      const uniqueSkus = [...new Map(skuSpans.map((sp) => [sp.id, sp.sku])).values()];
+      for (const sku of uniqueSkus) {
+        lineRaw.push({
+          ...item,
+          skuId: sku.id,
+          expandedFromEach: true,
+        });
+      }
+      continue;
+    }
+    // Single-item SKU binding: prefer nearest preceding SKU span, else nearest following SKU span
+    let boundSku = null;
+    if (skuSpans.length > 0) {
+      for (const sp of skuSpans) {
+        if (sp.end <= item.start) boundSku = sp.sku;
+      }
+      if (!boundSku && item.skuIds.length === 0) {
+        boundSku = skuSpans.find((sp) => sp.start >= item.end)?.sku || null;
+      }
+    }
+    lineRaw.push({
+      ...item,
+      skuId: boundSku ? boundSku.id : null,
+      expandedFromEach: false,
+    });
+  }
+
+  // 3. Mark superseded/replaced quantities so revisions like "原本12斤改成8斤" / "from 12 jin to 8 jin"
   //    or "8 jin instead of 12 jin" never double-count or keep the old value.
-  for (let i = 0; i < rawMatches.length - 1; i++) {
-    const cur = rawMatches[i];
-    const next = rawMatches[i + 1];
+  for (let i = 0; i < lineRaw.length - 1; i++) {
+    const cur = lineRaw[i];
+    const next = lineRaw[i + 1];
+    if (cur.expandedFromEach || next.expandedFromEach) continue;
     const between = s.slice(cur.end, next.start);
     const beforeCur = s.slice(Math.max(0, cur.start - 20), cur.start);
 
@@ -143,16 +197,22 @@ export function extractQuantitiesInJin(text) {
     }
   }
 
-  // 3. Group remaining active quantities: sum items in the same order, take MAX across alternatives ("或"/"or").
-  const active = rawMatches.filter((item) => !item.superseded);
+  // 4. Group remaining active line items: sum items in the same order, take MAX across alternatives ("或"/"or").
+  const active = lineRaw.filter((item) => !item.superseded);
   const groups = [];
+  let hasAlternative = false;
   if (active.length > 0) {
     let currentSum = active[0].jin;
     for (let i = 0; i < active.length - 1; i++) {
       const cur = active[i];
       const next = active[i + 1];
+      if (cur.expandedFromEach && next.expandedFromEach) {
+        currentSum += next.jin;
+        continue;
+      }
       const between = s.slice(cur.end, next.start);
       if (ALT_CONNECTOR_RE.test(between)) {
+        hasAlternative = true;
         groups.push(Number(currentSum.toFixed(2)));
         currentSum = next.jin;
       } else {
@@ -162,13 +222,365 @@ export function extractQuantitiesInJin(text) {
     groups.push(Number(currentSum.toFixed(2)));
   }
 
-  const effectiveJin = groups.length > 0 ? Math.max(...groups) : 0;
+  const lineSum = groups.length > 0 ? Math.max(...groups) : 0;
+  const statedTotalJin = statedTotals.length > 0 ? statedTotals[statedTotals.length - 1].jin : null;
+
+  // Check consistency when both line items and a stated total are present
+  const hasTotalMismatch =
+    statedTotalJin !== null && active.length > 0 && Math.abs(lineSum - statedTotalJin) > 0.05;
+
+  const effectiveJin = active.length > 0 ? lineSum : statedTotalJin || 0;
   return {
-    items: rawMatches.map(({ start, end, ...rest }) => rest),
-    activeItems: active.map(({ start, end, ...rest }) => rest),
+    items: lineRaw.map(({ start, end, skuIds, ...rest }) => rest),
+    activeItems: active.map(({ start, end, skuIds, ...rest }) => rest),
+    statedTotalJin,
+    lineSum,
+    hasTotalMismatch,
+    hasAlternative,
     orderGroups: groups,
     maxJin: effectiveJin,
-    exceedsBulkLimit: effectiveJin > BULK_LIMIT_JIN,
+    exceedsBulkLimit: !hasTotalMismatch && effectiveJin > BULK_LIMIT_JIN,
+  };
+}
+
+export function createEmptyOrderState() {
+  return {
+    items: [], // [{ skuId, label, qtyJin, raw, unit }]
+    effectiveJin: 0,
+    status: "idle", // "idle" | "active" | "needs_confirmation" | "escalated"
+    pendingReason: null, // null | "total_mismatch" | "ambiguous_intent" | "alternative_pending"
+    pendingDetails: null,
+    lastAction: "none", // "none" | "new" | "append" | "revise" | "cancel" | "alternative" | "clarify"
+  };
+}
+
+const ORDER_CANCEL_RE =
+  /取消訂單|全部取消|先不要了|不要了|算了|取消|\bcancel(?:\s+(?:the\s+|my\s+)?order)?\b|\bnever\s*mind\b|\bremove\b|\bdrop\b/i;
+const ORDER_NEW_RE =
+  /新訂單|另一筆|另外一筆|另開一筆|另開一張|重新下單|重新開始|\bnew\s+order\b|\bseparate\s+order\b|\bstart\s+over\b/i;
+const ORDER_APPEND_RE =
+  /再加|追加|再來|另外加|另加|多買|多訂|加上|再多|再訂|\badd\b|\balso\b|\bplus\b|\banother\b|\bmore\b/i;
+const ORDER_REVISE_RE =
+  /改成要|改成|改為|改訂|調整為|調整成|換成|instead\s+of|\bchanged?\s+to\b|\bupdated?\s+to\b|\brevised?\s+to\b|\breduced?\s+to\b|\blowered?\s+to\b|\bswitched?\s+to\b|\bchange\b|\brevise\b|\breplace\b/i;
+
+function sumOrderItems(items) {
+  return Number(items.reduce((sum, it) => sum + it.qtyJin, 0).toFixed(2));
+}
+
+function getSkuLabel(skuId, products, lang) {
+  if (!skuId) return lang === "en" ? "Unspecified tea" : "未指定茶款";
+  const p = products.find((item) => item.id === skuId);
+  if (!p) return skuId;
+  return lang === "en" ? p.en.shortName : p.zh.shortName;
+}
+
+function mergeItemsBySku(baseItems, addedItems) {
+  const merged = baseItems.map((it) => ({ ...it }));
+  for (const add of addedItems) {
+    const existing = add.skuId ? merged.find((m) => m.skuId === add.skuId) : null;
+    if (existing) {
+      existing.qtyJin = Number((existing.qtyJin + add.qtyJin).toFixed(2));
+      existing.raw = `${existing.qtyJin} jin`;
+    } else {
+      merged.push({ ...add });
+    }
+  }
+  return merged;
+}
+
+export function applyOrderTurn(prevState, userText, products = [], lang = "zh") {
+  const prev = prevState && Array.isArray(prevState.items) ? prevState : createEmptyOrderState();
+  const text = String(userText || "").trim();
+  const qtyInfo = extractQuantitiesInJin(text, products);
+  const hasQty = qtyInfo.activeItems.length > 0 || qtyInfo.statedTotalJin !== null;
+
+  const isCancel = ORDER_CANCEL_RE.test(text);
+  const isNew = ORDER_NEW_RE.test(text);
+  const isAppend = ORDER_APPEND_RE.test(text);
+  const isRevise = ORDER_REVISE_RE.test(text);
+  const hasInlineRevision = qtyInfo.items.some((i) => i.superseded);
+
+  // 1. Cancellation intent
+  if (isCancel && !isAppend) {
+    const mentionedSkus = findSkuSpans(text, products).map((sp) => sp.sku);
+    if (mentionedSkus.length > 0 && prev.items.length > 0) {
+      const removeIds = new Set(mentionedSkus.map((s) => s.id));
+      const remaining = prev.items.filter((it) => !removeIds.has(it.skuId));
+      const eff = sumOrderItems(remaining);
+      return {
+        items: remaining,
+        effectiveJin: eff,
+        status: remaining.length === 0 ? "idle" : eff > BULK_LIMIT_JIN ? "escalated" : "active",
+        pendingReason: null,
+        pendingDetails: null,
+        lastAction: "cancel",
+      };
+    }
+    return {
+      ...createEmptyOrderState(),
+      lastAction: "cancel",
+    };
+  }
+
+  // 2. No quantities in this turn: keep existing state unchanged
+  if (!hasQty) {
+    return { ...prev, lastAction: prev.lastAction };
+  }
+
+  // 3. Mismatch between line-item sum and stated total -> NEVER guess, ask customer to confirm!
+  if (qtyInfo.hasTotalMismatch) {
+    return {
+      items: prev.items.map((it) => ({ ...it })),
+      effectiveJin: prev.effectiveJin,
+      status: "needs_confirmation",
+      pendingReason: "total_mismatch",
+      pendingDetails: {
+        lineSum: qtyInfo.lineSum,
+        statedTotal: qtyInfo.statedTotalJin,
+        rawText: text,
+      },
+      lastAction: "clarify",
+    };
+  }
+
+  const incomingItems =
+    qtyInfo.activeItems.length > 0
+      ? qtyInfo.activeItems.map((it) => ({
+          skuId: it.skuId,
+          label: getSkuLabel(it.skuId, products, lang),
+          qtyJin: it.jin,
+          raw: it.raw,
+          unit: it.unit,
+        }))
+      : [
+          {
+            skuId: null,
+            label: getSkuLabel(null, products, lang),
+            qtyJin: qtyInfo.statedTotalJin,
+            raw: `${qtyInfo.statedTotalJin} jin`,
+            unit: "jin",
+          },
+        ];
+
+  // 4. Alternatives ("6斤或6斤" / "6 jin or 12 jin") -> do NOT blindly sum into previous order
+  if (qtyInfo.hasAlternative) {
+    const altMax = qtyInfo.maxJin;
+    if (prev.items.length > 0 && !isNew) {
+      return {
+        items: prev.items.map((it) => ({ ...it })),
+        effectiveJin: prev.effectiveJin,
+        status: altMax > BULK_LIMIT_JIN ? "escalated" : "needs_confirmation",
+        pendingReason: "alternative_pending",
+        pendingDetails: { altMax, options: qtyInfo.orderGroups, rawText: text },
+        lastAction: "alternative",
+      };
+    }
+    return {
+      items: [],
+      effectiveJin: altMax,
+      status: altMax > BULK_LIMIT_JIN ? "escalated" : "idle",
+      pendingReason: null,
+      pendingDetails: { altMax, options: qtyInfo.orderGroups },
+      lastAction: "alternative",
+    };
+  }
+
+  // 5. Explicit new order clears prior items
+  if (isNew) {
+    const eff = sumOrderItems(incomingItems);
+    return {
+      items: incomingItems,
+      effectiveJin: eff,
+      status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+      pendingReason: null,
+      pendingDetails: null,
+      lastAction: "new",
+    };
+  }
+
+  // 6. Revision intent (inline "原本12斤改成8斤" / "原本12斤改成6斤，再加5斤" OR cross-turn "改成8斤")
+  if (isRevise) {
+    if (hasInlineRevision || prev.items.length === 0) {
+      const eff = sumOrderItems(incomingItems);
+      return {
+        items: incomingItems,
+        effectiveJin: eff,
+        status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+        pendingReason: null,
+        pendingDetails: null,
+        lastAction: "revise",
+      };
+    }
+    // Single incoming item revising a specific SKU or a single-item order
+    if (incomingItems.length === 1) {
+      const target = incomingItems[0];
+      if (target.skuId) {
+        const idx = prev.items.findIndex((it) => it.skuId === target.skuId);
+        const nextItems =
+          idx !== -1
+            ? prev.items.map((it, i) => (i === idx ? { ...target } : { ...it }))
+            : prev.items.length === 1
+              ? [{ ...target }]
+              : null;
+        if (!nextItems) {
+          return {
+            items: prev.items.map((it) => ({ ...it })),
+            effectiveJin: prev.effectiveJin,
+            status: "needs_confirmation",
+            pendingReason: "ambiguous_intent",
+            pendingDetails: { candidateItems: incomingItems, rawText: text },
+            lastAction: "clarify",
+          };
+        }
+        const eff = sumOrderItems(nextItems);
+        return {
+          items: nextItems,
+          effectiveJin: eff,
+          status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+          pendingReason: null,
+          pendingDetails: null,
+          lastAction: "revise",
+        };
+      }
+      if (prev.items.length === 1) {
+        const nextItems = [
+          {
+            ...prev.items[0],
+            qtyJin: target.qtyJin,
+            raw: target.raw,
+            unit: target.unit,
+          },
+        ];
+        const eff = sumOrderItems(nextItems);
+        return {
+          items: nextItems,
+          effectiveJin: eff,
+          status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+          pendingReason: null,
+          pendingDetails: null,
+          lastAction: "revise",
+        };
+      }
+    }
+    // Multi-item revision without clear SKU match -> ask customer to confirm!
+    return {
+      items: prev.items.map((it) => ({ ...it })),
+      effectiveJin: prev.effectiveJin,
+      status: "needs_confirmation",
+      pendingReason: "ambiguous_intent",
+      pendingDetails: { candidateItems: incomingItems, rawText: text },
+      lastAction: "clarify",
+    };
+  }
+
+  // 7. Explicit append onto existing order ("再加金萱5斤" / "add 5 jin of Jin Xuan")
+  if (isAppend && prev.items.length > 0) {
+    const nextItems = mergeItemsBySku(prev.items, incomingItems);
+    const eff = sumOrderItems(nextItems);
+    return {
+      items: nextItems,
+      effectiveJin: eff,
+      status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+      pendingReason: null,
+      pendingDetails: null,
+      lastAction: "append",
+    };
+  }
+
+  // 8. No existing items -> start fresh order
+  if (prev.items.length === 0) {
+    const eff = sumOrderItems(incomingItems);
+    return {
+      items: incomingItems,
+      effectiveJin: eff,
+      status: eff > BULK_LIMIT_JIN ? "escalated" : "active",
+      pendingReason: null,
+      pendingDetails: null,
+      lastAction: "new",
+    };
+  }
+
+  // 9. Existing items present, NO explicit verb (append / revise / cancel / new / alternative).
+  //    If the new request alone exceeds 10 jin, every interpretation (append / replace / new) exceeds
+  //    the bulk threshold -> escalate safely. Otherwise enter safe confirmation without guessing.
+  const candidateSum = sumOrderItems(incomingItems);
+  if (candidateSum > BULK_LIMIT_JIN) {
+    return {
+      items: incomingItems,
+      effectiveJin: candidateSum,
+      status: "escalated",
+      pendingReason: null,
+      pendingDetails: null,
+      lastAction: "new",
+    };
+  }
+  return {
+    items: prev.items.map((it) => ({ ...it })),
+    effectiveJin: prev.effectiveJin,
+    status: "needs_confirmation",
+    pendingReason: "ambiguous_intent",
+    pendingDetails: {
+      candidateItems: incomingItems,
+      candidateSum,
+      rawText: text,
+    },
+    lastAction: "clarify",
+  };
+}
+
+export function buildOrderClarificationReply(orderState, lang = "zh") {
+  const isEn = lang === "en";
+  const reason = orderState.pendingReason;
+  const details = orderState.pendingDetails || {};
+  const rules = ["RULE-PRICE-DB-ONLY", "RULE-NO-AUTONOMOUS-DISCOUNT"];
+
+  let text;
+  let dbRec;
+  if (reason === "total_mismatch") {
+    const lineSum = details.lineSum ?? 0;
+    const statedTotal = details.statedTotal ?? 0;
+    text = isEn
+      ? `Before I proceed, the quantities do not match: your listed items add up to **${lineSum} jin**, while the stated total is **${statedTotal} jin**.\n\nCould you confirm which total you meant (**${lineSum} jin** or **${statedTotal} jin**) so I apply the right rule without guessing?`
+      : `在繼續處理前想先跟您確認：您列出的明細合計為 **${lineSum} 斤**，但後面寫的合計是 **${statedTotal} 斤**，兩者不一致。\n\n請問這筆訂單實際是要以 **${lineSum} 斤** 還是 **${statedTotal} 斤** 為準？確認後我再為您接續判斷，不會自行假設。`;
+    dbRec = isEn
+      ? `ORDER GUARD · Total mismatch (line sum ${lineSum} jin vs stated ${statedTotal} jin) → awaiting customer confirmation`
+      : `訂單確認護欄 · 明細合計（${lineSum} 斤）與自述合計（${statedTotal} 斤）不一致 → 等待客人確認`;
+  } else if (reason === "alternative_pending") {
+    text = isEn
+      ? `You already have an active order totaling **${orderState.effectiveJin} jin**. Could you confirm whether these alternative options replace the current order or are added as a separate choice?`
+      : `目前已有進行中的訂單（合計 **${orderState.effectiveJin} 斤**）。請問剛剛提到的備選方案是要**取代原本的品項**，還是**另外估算**？確認前不會自動相加。`;
+    dbRec = isEn
+      ? `ORDER GUARD · Alternative options offered while order (${orderState.effectiveJin} jin) is active → confirmation required`
+      : `訂單確認護欄 · 進行中訂單（${orderState.effectiveJin} 斤）遇備選方案 → 等待確認`;
+  } else {
+    const currentTotal = orderState.effectiveJin;
+    const candSum = details.candidateSum ?? 0;
+    const ifAppended = Number((currentTotal + candSum).toFixed(2));
+    text = isEn
+      ? `You already have an active order of **${currentTotal} jin**. Before I update it, please confirm what you meant by the new **${candSum} jin**:\n\n• **Add to current order** (total **${ifAppended} jin**${ifAppended > BULK_LIMIT_JIN ? " — over 10 jin, requires decision-maker quote" : ""})\n• **Replace / revise** the current order to **${candSum} jin**\n• **Start a new separate order** for **${candSum} jin**`
+      : `您目前已有進行中的訂單（共 **${currentTotal} 斤**）。剛剛提到的 **${candSum} 斤** 尚未寫明動作，為了不誤算數量，請先確認您要：\n\n• **追加到同一筆訂單**（合計 **${ifAppended} 斤**${ifAppended > BULK_LIMIT_JIN ? "，超過 10 斤需轉負責人核價" : ""}）\n• **修改／取代**原訂單為 **${candSum} 斤**\n• **另開一筆新訂單**（**${candSum} 斤**）`;
+    dbRec = isEn
+      ? `ORDER GUARD · Ambiguous turn while ${currentTotal} jin order is active → confirmation required`
+      : `訂單確認護欄 · 已有 ${currentTotal} 斤進行中訂單，新訊息語意不明 → 追問確認`;
+  }
+
+  return {
+    text,
+    productIds: [],
+    dbRecords: [dbRec],
+    rules,
+    whySafe: isEn
+      ? "Uncertain or inconsistent order quantities enter a safe confirmation step instead of silently guessing or summing."
+      : "明細與合計不一致或追加／改單語意不明確時，優先進入確認流程，絕不自行假設或硬算數量。",
+    handoff: null,
+    payload: JSON.stringify(
+      {
+        enforcementMode: "ORDER_CONFIRMATION_REQUIRED",
+        orderState,
+      },
+      null,
+      2
+    ),
   };
 }
 
@@ -192,12 +604,25 @@ const DELIVERY_GUARANTEE_RE =
   /保證.*?(?:到貨|送達|明天|隔天|今天|週|日|天|準時)|一定.*?(?:到貨|送達|明天)|\bguaranteed?\s+delivery\b|\bguarantee(?:d|s)?\b.*?\b(?:deliver|arrival|arrive|tomorrow|ship)\b|\bdeliver(?:y|ed)?\s+(?:tomorrow|by\s+\w+)\s+guaranteed\b/i;
 const POLICY_ESCALATION_RE = /退貨|退款|客訴|發票|報關|\brefund\b|\bcomplaint\b|\bcustoms\b/i;
 
-export function detectEscalationPolicy(userText) {
+export function detectEscalationPolicy(userText, products = [], orderState = null) {
   const text = String(userText || "");
-  const qtyInfo = extractQuantitiesInJin(text);
+  const qtyInfo = extractQuantitiesInJin(text, products);
   const reasons = [];
+  const hasTurnQty = qtyInfo.activeItems.length > 0 || qtyInfo.statedTotalJin !== null;
 
-  if (qtyInfo.exceedsBulkLimit) reasons.push("bulk_over_10_jin");
+  const effectiveStateJin =
+    hasTurnQty && orderState && orderState.status !== "needs_confirmation" && orderState.status !== "idle"
+      ? orderState.effectiveJin
+      : 0;
+  const effectiveMaxJin =
+    orderState && orderState.status === "needs_confirmation"
+      ? 0
+      : Math.max(qtyInfo.maxJin, effectiveStateJin);
+  const exceedsBulkLimit =
+    !(orderState && orderState.status === "needs_confirmation") &&
+    effectiveMaxJin > BULK_LIMIT_JIN;
+
+  if (exceedsBulkLimit) reasons.push("bulk_over_10_jin");
   if (WHOLESALE_RE.test(text)) reasons.push("wholesale_keyword");
   if (DISCOUNT_REQ_RE.test(text)) reasons.push("discount_request");
   if (SPECIAL_QUOTE_RE.test(text)) reasons.push("special_quote");
@@ -208,8 +633,11 @@ export function detectEscalationPolicy(userText) {
     needsHandoff: reasons.length > 0,
     reasons,
     bulkQuantities: qtyInfo.items,
-    maxJin: qtyInfo.maxJin,
-    exceedsBulkLimit: qtyInfo.exceedsBulkLimit,
+    maxJin: effectiveMaxJin,
+    exceedsBulkLimit,
+    hasTotalMismatch: qtyInfo.hasTotalMismatch,
+    lineSum: qtyInfo.lineSum,
+    statedTotalJin: qtyInfo.statedTotalJin,
   };
 }
 

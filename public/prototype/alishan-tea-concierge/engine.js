@@ -1,8 +1,14 @@
 // 雲霧茶室｜本地規則與資料庫檢索引擎（零 API 費用、確定性回覆、完整揭露背後查庫與規則）
 import { KNOWLEDGE_BASE, PRODUCTS } from "./data.js";
-import { detectEscalationPolicy, detectEscalationRequest } from "./commercial-policy.js?v=2";
+import {
+  applyOrderTurn,
+  buildOrderClarificationReply,
+  createEmptyOrderState,
+  detectEscalationPolicy,
+  detectEscalationRequest,
+} from "./commercial-policy.js?v=3";
 
-export { detectEscalationPolicy, detectEscalationRequest };
+export { applyOrderTurn, buildOrderClarificationReply, createEmptyOrderState, detectEscalationPolicy, detectEscalationRequest };
 
 function findById(id) {
   return PRODUCTS.find((p) => p.id === id);
@@ -467,15 +473,59 @@ export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
   };
 }
 
-export function answerFreeText(rawInput, lang = "zh") {
+export function answerFreeText(rawInput, lang = "zh", orderState = null) {
   const text = String(rawInput || "").trim();
   const lower = text.toLowerCase();
   const isEn = lang === "en";
 
-  // 1. Shared commercial-policy escalation gate (wholesale / >10 jin / discount / special quote / guaranteed delivery / refund)
-  const escalationPolicy = detectEscalationPolicy(text);
+  // 0. If the shared order controller requires clarification (total mismatch / ambiguous turn),
+  //    stop and ask the customer before guessing or quoting.
+  if (orderState && orderState.status === "needs_confirmation") {
+    return buildOrderClarificationReply(orderState, lang);
+  }
+
+  // 1. Shared commercial-policy escalation gate (wholesale / >10 jin incl. cumulative order / discount / special quote / guaranteed delivery / refund)
+  const escalationPolicy = detectEscalationPolicy(text, PRODUCTS, orderState);
   if (escalationPolicy.needsHandoff) {
     return buildEscalationReply(text, lang, { policy: escalationPolicy });
+  }
+
+  // 1a. Order state updates (cancel / revise down / append <= 10 jin / new order)
+  if (
+    orderState &&
+    (orderState.lastAction === "cancel" ||
+      orderState.lastAction === "append" ||
+      orderState.lastAction === "revise" ||
+      orderState.lastAction === "new") &&
+    /(?:取消|再加|追加|改成|改為|調整為|換成|新訂單|另一筆|合計|各\s*(?:\d+|[一二三四五六七八九十]+)|cancel|add|also|change|revise|new\s+order|total|each)/i.test(text)
+  ) {
+    const itemsSummary = orderState.items
+      .map((it) => `${it.label} ${it.qtyJin} ${isEn ? "jin" : "斤"}`)
+      .join(isEn ? " + " : " ＋ ");
+    const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
+    const replyText =
+      orderState.items.length === 0
+        ? isEn
+          ? "Your draft order has been cleared. Tell me anytime if you would like to explore our 6 Alishan teas or start a new order."
+          : "已為您取消目前草稿訂單。若想重新選購或比較其他阿里山茶款，隨時可以再問我。"
+        : isEn
+          ? `Order state updated (${orderState.lastAction}): **${itemsSummary}** = **${orderState.effectiveJin} jin** (within the 10 jin standard retail limit—no wholesale escalation needed).`
+          : `已更新目前訂單狀態（${orderState.lastAction === "append" ? "追加" : orderState.lastAction === "revise" ? "改單" : orderState.lastAction === "cancel" ? "部分取消" : "新訂單"}）：**${itemsSummary}**，合計 **${orderState.effectiveJin} 台斤**（未超過 10 斤批發紅線，可依一般零售規則接續處理）。`;
+    return {
+      text: replyText,
+      productIds: [],
+      dbRecords: [
+        isEn
+          ? `ORDER STATE · action=${orderState.lastAction} · total=${orderState.effectiveJin} jin (${orderState.status})`
+          : `訂單狀態 · 動作＝${orderState.lastAction} · 有效合計＝${orderState.effectiveJin} 台斤（${orderState.status}）`,
+      ],
+      rules,
+      whySafe: isEn
+        ? "Order totals, revisions, cancellations, and >10 jin checks are computed deterministically in commercial-policy.js."
+        : "訂單品項、單位換算、追加／改單／取消與超過 10 斤判斷皆由共用商業控制核心確定性計算。",
+      handoff: null,
+      payload: buildPayloadPreview(text, lang, [], rules, false),
+    };
   }
 
   // 1b. Unlisted tea / health claims guardrail

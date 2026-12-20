@@ -1934,6 +1934,63 @@ input {
   margin-left: 0.3rem;
 }
 
+/* Compact structured order-state bar (shown only when order turns exist) */
+.order-state-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+  padding: 0.65rem 1.25rem;
+  background: #f2f5f2;
+  border-top: 1px solid rgba(23, 52, 41, 0.16);
+}
+
+.order-state-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.order-state-title {
+  font-size: 0.78rem;
+  color: var(--forest);
+}
+
+.order-state-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--forest-tint);
+  color: var(--forest);
+}
+
+.order-state-badge.is-needs_confirmation {
+  background: #fff4df;
+  color: #8a5108;
+}
+
+.order-state-badge.is-escalated {
+  background: #fde5e1;
+  color: #8f2317;
+}
+
+.order-state-summary {
+  margin: 0;
+  flex: 1 1 240px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.order-state-clear {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+}
+
 /* Tea Tray Inquiry Estimate Bar */
 .tea-tray {
   padding: 0.95rem 1.25rem;

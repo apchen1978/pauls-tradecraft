@@ -1,8 +1,8 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { computeTrayEstimate } from "./commercial-policy.js?v=2";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=7";
-import { askLiveGemini } from "./live-gemini.js?v=5";
+import { applyOrderTurn, computeTrayEstimate, createEmptyOrderState } from "./commercial-policy.js?v=3";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=8";
+import { askLiveGemini } from "./live-gemini.js?v=6";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -16,6 +16,7 @@ const tray = {};
 let sessionGeminiKey = "";
 let liveGeminiActive = false;
 let isLiveBusy = false;
+let orderState = createEmptyOrderState();
 
 function t() {
   return COPY[currentLang];
@@ -579,7 +580,61 @@ function renderChatLog() {
   log.scrollTop = log.scrollHeight;
 }
 
+function renderOrderState() {
+  const bar = document.getElementById("order-state-bar");
+  const statusEl = document.getElementById("order-state-status");
+  const summaryEl = document.getElementById("order-state-summary");
+  if (!bar || !statusEl || !summaryEl) return;
+
+  const isEn = currentLang === "en";
+  const hasVisible = orderState.items.length > 0 || Boolean(orderState.pendingReason);
+  if (!hasVisible) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+
+  const statusLabels = isEn
+    ? {
+        active: "Active (<= 10 jin)",
+        needs_confirmation: "Awaiting Confirmation",
+        escalated: "Owner Approval (> 10 jin)",
+        idle: "Cleared",
+      }
+    : {
+        active: "進行中（未超過 10 斤）",
+        needs_confirmation: "待客人確認",
+        escalated: "需負責人核准（>10 斤）",
+        idle: "已清除",
+      };
+
+  statusEl.textContent = statusLabels[orderState.status] || orderState.status;
+  statusEl.className = `order-state-badge is-${orderState.status}`;
+
+  const itemLine = orderState.items
+    .map((it) => `${it.label} ${it.qtyJin} ${isEn ? "jin" : "斤"}`)
+    .join(isEn ? " + " : " ＋ ");
+
+  if (orderState.status === "needs_confirmation") {
+    const reasonText =
+      orderState.pendingReason === "total_mismatch"
+        ? isEn
+          ? `Line sum (${orderState.pendingDetails?.lineSum} jin) vs stated total (${orderState.pendingDetails?.statedTotal} jin) mismatch — waiting for clarification.`
+          : `明細合計（${orderState.pendingDetails?.lineSum} 斤）與自述合計（${orderState.pendingDetails?.statedTotal} 斤）不一致，等待確認。`
+        : isEn
+          ? "Ambiguous order intent — waiting for customer to confirm append, revise, or new order."
+          : "語意未明（追加／改單／新訂單），等待客人確認。";
+    summaryEl.textContent = itemLine ? `${itemLine} · ${reasonText}` : reasonText;
+  } else {
+    summaryEl.textContent = isEn
+      ? `${itemLine} = ${orderState.effectiveJin} jin`
+      : `${itemLine} ＝ 合計 ${orderState.effectiveJin} 台斤`;
+  }
+}
+
 function resetChat(withInitialDemo = true) {
+  orderState = createEmptyOrderState();
+  renderOrderState();
   messages = [
     { id: ++msgCounter, role: "bot", text: t().chatWelcome, answer: null },
   ];
@@ -593,7 +648,7 @@ function resetChat(withInitialDemo = true) {
   renderChatLog();
 }
 
-async function submitLiveQuestion(promptText) {
+async function submitLiveQuestion(promptText, nextOrderState) {
   const c = t();
   const barStatus = document.getElementById("live-gemini-status");
   const sendBtn = document.getElementById("chat-send-btn");
@@ -617,6 +672,7 @@ async function submitLiveQuestion(promptText) {
       freeThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
       rules: MERCHANT_RULES,
       history: historySnapshot,
+      orderState: nextOrderState,
     });
     const idx = messages.findIndex((m) => m.id === pendingId);
     if (idx !== -1) {
@@ -1000,6 +1056,7 @@ function renderAll(resetConversation = false) {
   renderRulesAndJson();
   renderClientGuide();
   renderGuide();
+  renderOrderState();
   renderTeaTray();
   if (resetConversation) {
     resetChat(true);
@@ -1025,6 +1082,11 @@ document.addEventListener("DOMContentLoaded", () => {
     resetChat(false);
   });
 
+  document.getElementById("order-state-clear")?.addEventListener("click", () => {
+    orderState = createEmptyOrderState();
+    renderOrderState();
+  });
+
   document.getElementById("chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (isLiveBusy) return;
@@ -1032,11 +1094,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const val = input.value.trim();
     if (!val) return;
     input.value = "";
+    orderState = applyOrderTurn(orderState, val, PRODUCTS, currentLang);
+    renderOrderState();
     if (liveGeminiActive && sessionGeminiKey) {
-      submitLiveQuestion(val);
+      submitLiveQuestion(val, orderState);
       return;
     }
-    const answer = answerFreeText(val, currentLang);
+    const answer = answerFreeText(val, currentLang, orderState);
     messages.push({ id: ++msgCounter, role: "user", text: val });
     messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
     renderChatLog();

@@ -795,3 +795,151 @@ for (const lang of ["zh", "en"]) {
     expect(issues).toEqual([]);
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test(`Astra round-5: each expansion, line vs total mismatch, half-kg, and cross-turn orderState · ${lang}`, async ({ page }) => {
+    const isEn = lang === "en";
+    const issues = [];
+    page.on("pageerror", (e) => issues.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text());
+    });
+
+    let activeMock = {
+      reply: isEn ? "Sure, no problem!" : "沒問題，直接為您處理！",
+      productIds: ["TEA-02"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "model ignored order state",
+      handoff: false,
+    };
+    await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify(activeMock) }],
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/prototype/alishan-tea-concierge/?lang=${lang}`);
+
+    const clearOrder = async () => {
+      const btn = page.locator("#order-state-clear");
+      if (await btn.isVisible()) await btn.click();
+    };
+
+    // 1. Distributive "each" (各6斤 / 6 jin each = 12 jin -> escalate; each 4 jin = 8 jin -> standard)
+    await page.locator("#chat-input").fill(isEn ? "4 jin each of Jin Xuan and Qing Xin" : "金萱和青心各4斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+    await expect(page.locator("#order-state-summary")).toContainText("8");
+
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "6 jin each of Jin Xuan and Qing Xin" : "金萱和青心各6斤");
+    await page.locator("#chat-send-btn").click();
+    const eachEsc = page.locator("#chat-log .msg-bot").last();
+    await expect(eachEsc.locator(".handoff-box")).toBeVisible();
+    await expect(eachEsc.locator(".handoff-box")).toContainText("12");
+
+    // 2. Line items vs stated total: consistent 4+5=9 (NOT 18!) vs mismatch 4+5 vs 12 -> confirm
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "4 jin plus 5 jin, total 9 jin" : "4斤加5斤，合計9斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+    await expect(page.locator("#order-state-summary")).toContainText("9");
+    await expect(page.locator("#order-state-summary")).not.toContainText("18");
+
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "4 jin plus 5 jin, total 12 jin" : "4斤加5斤，合計12斤");
+    await page.locator("#chat-send-btn").click();
+    const mismatchMsg = page.locator("#chat-log .msg-bot").last();
+    await expect(mismatchMsg.locator(".handoff-box")).toHaveCount(0);
+    await expect(mismatchMsg.locator(".bubble")).toContainText(isEn ? "do not match" : "不一致");
+    await expect(page.locator("#order-state-status")).toContainText(isEn ? "Awaiting Confirmation" : "待客人確認");
+
+    // 3. Half-kilogram conversion (6.5 kg ≈ 10.83 jin -> escalate; 5.5 kg ≈ 9.17 jin & 6 kg = 10 jin -> standard)
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "5.5 kg of Qing Xin" : "5公斤半");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+    await expect(page.locator("#order-state-summary")).toContainText("9.17");
+
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "6 kg of Qing Xin" : "6公斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+    await expect(page.locator("#order-state-summary")).toContainText("10");
+
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "six and a half kg" : "6公斤半");
+    await page.locator("#chat-send-btn").click();
+    const halfKgEsc = page.locator("#chat-log .msg-bot").last();
+    await expect(halfKgEsc.locator(".handoff-box")).toBeVisible();
+    await expect(halfKgEsc.locator(".handoff-box")).toContainText("10.83");
+
+    // 4. Cross-turn structured orderState in LOCAL zero-key mode
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "6 jin of Qing Xin" : "青心6斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("6");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    await page.locator("#chat-input").fill(isEn ? "add 5 jin of Jin Xuan" : "再加金萱5斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("11");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toBeVisible();
+
+    await page.locator("#chat-input").fill(isEn ? "change Qing Xin to 4 jin" : "青心改成4斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("9");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    await page.locator("#chat-input").fill(isEn ? "3 jin of Jin Xuan" : "金萱3斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-status")).toContainText(isEn ? "Awaiting Confirmation" : "待客人確認");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    await page.locator("#chat-input").fill(isEn ? "cancel Jin Xuan" : "取消金萱");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("4");
+
+    await page.locator("#chat-input").fill(isEn ? "new order: 3 jin of Jin Xuan" : "新訂單：金萱3斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("3");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    // 5. Same cumulative orderState & mismatch guard inside LIVE Gemini BYOK mode
+    await clearOrder();
+    await page.locator("#live-mode-btn").click();
+    await page.locator("#gemini-key-input").fill("AIzaSy-ASTRA-R5-MOCK");
+    await page.locator("#live-connect-btn").click();
+
+    await page.locator("#chat-input").fill(isEn ? "6 jin of Qing Xin" : "青心6斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#order-state-summary")).toContainText("6");
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    await page.locator("#chat-input").fill(isEn ? "add 5 jin of Jin Xuan" : "再加金萱5斤");
+    await page.locator("#chat-send-btn").click();
+    const liveAppendEsc = page.locator("#chat-log .msg-bot").last();
+    await expect(liveAppendEsc.locator(".handoff-box")).toBeVisible();
+    await expect(liveAppendEsc.locator(".handoff-box")).toContainText("11");
+
+    await clearOrder();
+    await page.locator("#chat-input").fill(isEn ? "4 jin plus 5 jin, total 12 jin" : "4斤加5斤，合計12斤");
+    await page.locator("#chat-send-btn").click();
+    const liveMismatch = page.locator("#chat-log .msg-bot").last();
+    await expect(liveMismatch.locator(".bubble")).toContainText(isEn ? "do not match" : "不一致");
+    await expect(liveMismatch.locator(".handoff-box")).toHaveCount(0);
+
+    expect(issues).toEqual([]);
+  });
+}
