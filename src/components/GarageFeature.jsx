@@ -11,7 +11,7 @@ const features = {
   quiet: {
     href: "/prototype/three-days-of-quiet/",
     zh: ["三天沒回", "週一寄出的報價，週四還沒回音。", "飯店採購經理的信箱那頭，可能發生了什麼？換個角度讀這三天的沉默。", "打開收件匣"],
-    en: ["Three Days of Quiet", "You sent the quote on Monday. It’s Thursday.", "What might be happening at the hotel? Consider what three days without a reply could mean before you follow up.", "Open the inbox"],
+    en: ["Three Days of Quiet", "You sent the quote on Monday. Still no reply on Thursday.", "What might be happening at the hotel? Consider what three days without a reply could mean before you follow up.", "Open the inbox"],
   },
   listen: {
     href: "https://apchen1978.github.io/one-listen/",
