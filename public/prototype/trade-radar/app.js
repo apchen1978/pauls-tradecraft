@@ -8,7 +8,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=6'
 import { copy, icon } from './copy.js'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=3'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=5'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=6'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'

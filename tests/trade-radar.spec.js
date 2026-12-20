@@ -820,11 +820,17 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                     country: lang==='zh'?'日本':'Japan',
                     identified: 'Y',
                     roleStatus: 'TYPED',
-                    channelType: lang==='zh'?'經銷商':'Distributor',
+                    channelType: lang==='zh'?'授權經銷商':'Authorized distributor',
                     takesTitle: true,
+                    titleEvidence: lang==='zh'?'官網未明確說明是否買斷':'No clear evidence of title transfer found',
+                    reexportHub: 'yes',
+                    reexportEvidence: lang==='zh'?'目前無法判定是否轉口':'Not confirmed whether they re-export',
+                    sourcingTags: ['oem_private_label'],
                     website: 'https://www.samedomain.example',
                     evidence: lang==='zh'?'同站兩個頁面':'Two pages on the same website',
                     sourceUrls: ['https://www.samedomain.example/about', 'https://shop.samedomain.example/catalogue'],
+                    unknowns: lang==='zh'?'MOQ 已確認；交期未明':'MOQ confirmed; lead time unclear',
+                    openUnknowns: lang==='zh'?['授權已確認','樣品費待談']:['official authorization confirmed','sample fee open'],
                     confidenceTier: 'A',
                   },
                 ]),
@@ -846,10 +852,12 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(dlg.locator('.live-card').nth(0).locator('.live-tier')).toHaveText('A')
     await expect(dlg.locator('.live-card').nth(1)).toContainText('Same Domain Tea Co')
     await expect(dlg.locator('.live-card').nth(1).locator('.live-tier')).toHaveText('B')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'待人工確認':'Needs human review')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
     await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'買斷待核':'Title unverified')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'轉口待核':'Re-export unverified')
     await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'不同網域（初步）: 1':'Distinct domains (prelim.): 1')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'更換供應商意願':'switching intent')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'必查：MOQ（起訂量）；採購權限；買斷與否；官方授權；更換供應商意願':'Mandatory checks: MOQ; buying authority; title transfer; official authorization; switching intent')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'樣品費待談':'sample fee open')
     await expect(dlg.locator('.live-card').nth(1)).not.toContainText('NEEDS_HUMAN')
     // Ensure key is never stored in localStorage
     expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('AIza-test-demo-key')
@@ -862,7 +870,10 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     expect(liveCsvText).toContain(lang==='zh'?'角色判斷':'Role Status')
     expect(liveCsvText).toContain(lang==='zh'?'買斷狀態':'Title Status')
     expect(liveCsvText).toContain(lang==='zh'?'不同網域數（初步）':'Distinct Domains (preliminary)')
-    expect(liveCsvText).toContain(lang==='zh'?'待人工確認':'Needs human review')
+    expect(liveCsvText).toContain(lang==='zh'?'必查確認項（待人工確認）':'Mandatory Human Checks')
+    expect(liveCsvText).toContain(lang==='zh'?'模型補充待查':'Additional Unknowns')
+    expect(liveCsvText).toContain(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
+    expect(liveCsvText).toContain(lang==='zh'?'樣品費待談':'sample fee open')
     expect(liveCsvText).not.toContain('NEEDS_HUMAN')
     await dlg.locator('#apiClearKey').click()
     await expect(dlg.locator('#liveResultsWrap')).toHaveCount(0)
