@@ -1,5 +1,36 @@
 [
   {
+    "id": "starry-departure",
+    "source": "docs/gallery/sources/starry-departure.png",
+    "sourceSha256": "1448fa43e0c10f244d0853a859c43268b3f9726bd336dc4c84e965f5fb686af0",
+    "derivatives": [
+      {
+        "file": "starry-departure.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 235204,
+        "quality": "existing approved file, unchanged",
+        "sha256": "473f7d9337ec30ebf7ac465883998a83ff19fe670a2b4a9b9aa0bc6e500764d3"
+      },
+      {
+        "file": "starry-departure-mobile.webp",
+        "width": 828,
+        "height": 552,
+        "bytes": 48598,
+        "quality": "existing approved file, unchanged",
+        "sha256": "c10e9862f35c4c9ae8a3e8a520b49fa0031dc5afd9bc9fadb2a113c525b37a45"
+      },
+      {
+        "file": "starry-departure-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 25794,
+        "quality": 86,
+        "sha256": "ce13eb7862ff1c4af7b81e2d1cfa2d768bf483def68f3a4ea6e46c4ee56340e0"
+      }
+    ]
+  },
+  {
     "id": "imagined-harbor",
     "source": "gallery-01-imagined-harbor.png",
     "sourceSha256": "aa9c978e3ac11bf11721f2283af3410f6f444f2444d0c117fbe15db49a477f8e",

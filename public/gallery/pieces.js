@@ -71,6 +71,14 @@ export const PIECES = [
     made: { zh: "Paul 提議讓這幅與〈晨光裡的港口〉配成一對。AI 以〈晨光裡的港口〉為風格參考繪製這幅畫，再修整細節。", en: "Paul proposed pairing this painting with A Harbour in Morning Light. AI painted it with A Harbour in Morning Light as the style reference, then refined the details." },
   },
   {
+    id: "starry-departure", date: "2026-12-20", frame: "gilt-classic", width: 1536, height: 1024,
+    image: "assets/starry-departure.webp", imageSmall: "assets/starry-departure-mobile.webp", thumbnail: "assets/starry-departure-thumb.webp",
+    title: { zh: "星夜出港", en: "Departure Under the Stars" },
+    alt: { zh: "滿載貨櫃的船駛離山腳下的港口，金色尾流彎向岸邊的燈火，一顆流星劃過銀河。", en: "A loaded container ship leaves a mountain harbour. Its golden wake curves back towards the lights on shore as a meteor crosses the Milky Way." },
+    caption: { zh: "一顆流星劃過山頭。海上那道光，還一路連著港口。", en: "A meteor streaks over the mountains. On the water, a thread of light still leads home to port." },
+    made: { zh: "Paul 想在作品集首頁看見星空。AI 畫出夜航的貨輪，讓船尾的弧線呼應流星。這裡展出完整構圖。", en: "Paul wanted a starry sky for the portfolio homepage. AI illustrated a departing ship whose wake echoes the arc of a meteor. The full composition is shown here." },
+  },
+  {
     id: "ai-lab-digital-room", date: "2026-10-21", frame: "gilt-classic", width: 1024, height: 576,
     image: "assets/ai-lab-digital-room.webp", imageSmall: "assets/ai-lab-digital-room-mobile.webp", thumbnail: "assets/ai-lab-digital-room-thumb.webp",
     title: { zh: "當牆也有了風景", en: "When Walls Hold a View" },
