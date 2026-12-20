@@ -821,11 +821,13 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                     identified: 'Y',
                     roleStatus: 'TYPED',
                     channelType: lang==='zh'?'授權經銷商':'Authorized distributor',
+                    roleEvidence: lang==='zh'?'本店週一至週五營業並提供免費停車':'Showroom offers free Wi-Fi and weekend parking',
                     takesTitle: true,
-                    titleEvidence: lang==='zh'?'官網未明確說明是否買斷':'No clear evidence of title transfer found',
+                    titleEvidence: lang==='zh'?'本頁明示不買斷，僅收佣金':'Terms explicitly state no title transfer; commission agent only',
                     reexportHub: 'yes',
-                    reexportEvidence: lang==='zh'?'目前無法判定是否轉口':'Not confirmed whether they re-export',
+                    reexportEvidence: lang==='zh'?'公司成立於 2005 年，鄰近車站':'Founded in 2005 near the central station',
                     sourcingTags: ['oem_private_label'],
+                    sourcingEvidence: lang==='zh'?'團隊友善且交通便利':'Friendly team and easy transit',
                     website: 'https://www.samedomain.example',
                     evidence: lang==='zh'?'同站兩個頁面':'Two pages on the same website',
                     sourceUrls: ['https://www.samedomain.example/about', 'https://shop.samedomain.example/catalogue'],
@@ -850,15 +852,19 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(dlg.locator('.live-card')).toHaveCount(2)
     await expect(dlg.locator('.live-card').nth(0)).toContainText('Kyoto Leaf Imports')
     await expect(dlg.locator('.live-card').nth(0).locator('.live-tier')).toHaveText('A')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText('Same Domain Tea Co')
-    await expect(dlg.locator('.live-card').nth(1).locator('.live-tier')).toHaveText('B')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'買斷待核':'Title unverified')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'轉口待核':'Re-export unverified')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'不同網域（初步）: 1':'Distinct domains (prelim.): 1')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'必查：MOQ（起訂量）；採購權限；買斷與否；官方授權；更換供應商意願':'Mandatory checks: MOQ; buying authority; title transfer; official authorization; switching intent')
-    await expect(dlg.locator('.live-card').nth(1)).toContainText(lang==='zh'?'樣品費待談':'sample fee open')
-    await expect(dlg.locator('.live-card').nth(1)).not.toContainText('NEEDS_HUMAN')
+    const card2=dlg.locator('.live-card').nth(1)
+    await expect(card2).toContainText('Same Domain Tea Co')
+    await expect(card2.locator('.live-tier')).toHaveText('B')
+    await expect(card2).toContainText(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
+    await expect(card2).toContainText(lang==='zh'?'買斷待核':'Title unverified')
+    await expect(card2).toContainText(lang==='zh'?'轉口待核':'Re-export unverified')
+    await expect(card2).toContainText(lang==='zh'?'模型線索，未核對：':'Model clue (unverified):')
+    await expect(card2).toContainText(lang==='zh'?'本頁明示不買斷，僅收佣金':'no title transfer')
+    await expect(card2).toContainText(lang==='zh'?'免費停車':'free Wi-Fi')
+    await expect(card2).toContainText(lang==='zh'?'不同網域（初步）: 1':'Distinct domains (prelim.): 1')
+    await expect(card2).toContainText(lang==='zh'?'必查：MOQ（起訂量）；採購權限；買斷與否；官方授權；更換供應商意願':'Mandatory checks: MOQ; buying authority; title transfer; official authorization; switching intent')
+    await expect(card2).toContainText(lang==='zh'?'樣品費待談':'sample fee open')
+    await expect(card2).not.toContainText('NEEDS_HUMAN')
     // Ensure key is never stored in localStorage
     expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('AIza-test-demo-key')
     const csvPromise=page.waitForEvent('download')
@@ -869,6 +875,9 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     expect(liveCsvText).toContain(lang==='zh'?'識別狀態':'Identified')
     expect(liveCsvText).toContain(lang==='zh'?'角色判斷':'Role Status')
     expect(liveCsvText).toContain(lang==='zh'?'買斷狀態':'Title Status')
+    expect(liveCsvText).toContain(lang==='zh'?'模型線索（未核對）':'Model Clues (unverified)')
+    expect(liveCsvText).toContain(lang==='zh'?'本頁明示不買斷，僅收佣金':'no title transfer')
+    expect(liveCsvText).toContain(lang==='zh'?'免費停車':'free Wi-Fi')
     expect(liveCsvText).toContain(lang==='zh'?'不同網域數（初步）':'Distinct Domains (preliminary)')
     expect(liveCsvText).toContain(lang==='zh'?'必查確認項（待人工確認）':'Mandatory Human Checks')
     expect(liveCsvText).toContain(lang==='zh'?'模型補充待查':'Additional Unknowns')

@@ -342,9 +342,9 @@ test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and po
   assert.equal(noUrl.items[0].takesTitle,'unknown')
   assert.match(noUrl.items[0].unknowns,/\bMOQ\b/)
 
-  // 3) Truly independent 2 domains with matching substantive evidence:
-  // Tier A is preliminary only; roleStatus still stays NEEDS_HUMAN pending human verification;
-  // cited title stays inferred (not confirmed).
+  // 3) Truly independent 2 domains with model assertions & text notes:
+  // Without human review, NO assertion (title, re-export, authorization, OEM, demandEngine)
+  // is auto-promoted from text matching. All stay pending/unknown while preserving model claims as unverified clues.
   const twoDomains=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
     company:'Verified Demo Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
     channelType:'Authorized distributor',roleEvidence:'Brand official distributor locator lists Verified Demo Co',
@@ -357,39 +357,85 @@ test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and po
   assert.equal(twoDomains.items[0].independentSourceCount,2)
   assert.equal(twoDomains.items[0].tier,'A')
   assert.equal(twoDomains.items[0].roleStatus,'NEEDS_HUMAN')
-  assert.equal(twoDomains.items[0].takesTitle,true)
-  assert.equal(twoDomains.items[0].titleStatus,'inferred')
-  assert.equal(twoDomains.items[0].reexportHub,'yes')
-  assert.deepEqual(twoDomains.items[0].sourcingTags,['oem_private_label'])
+  assert.equal(twoDomains.items[0].channelType,'待查候選（授權待核）')
+  assert.equal(twoDomains.items[0].takesTitle,'unknown')
+  assert.equal(twoDomains.items[0].titleStatus,'unknown')
+  assert.equal(twoDomains.items[0].reexportHub,'unknown')
+  assert.equal(twoDomains.items[0].demandEngine,'unknown')
+  assert.deepEqual(twoDomains.items[0].sourcingTags,[])
+  assert.match(twoDomains.items[0].modelClues,/^模型線索，未核對：/)
+  assert.match(twoDomains.items[0].modelClues,/Published wholesale terms on dealer portal/)
+  assert.match(twoDomains.items[0].modelClues,/Bonded re-export licence/)
+  assert.match(twoDomains.items[0].modelClues,/OEM private label lines/)
+  assert.equal(twoDomains.items[0].modelCluesRaw.takesTitleClaim,true)
+  assert.equal(twoDomains.items[0].modelCluesRaw.reexportHubClaim,'yes')
+  assert.deepEqual(twoDomains.items[0].modelCluesRaw.sourcingTagsClaim,['oem_private_label'])
 
-  // 3b) Two distinct domains + self-reported TYPED/Authorized/OEM WITHOUT matching evidence -> downgraded to pending candidate
-  const unsupportedRole=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
-    company:'Two-URL No-Proof Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
-    channelType:'Authorized distributor',sourcingTags:['oem_private_label'],
-    evidence:'Lists home decor products online',
-    website:'https://noproof.example',sourceUrls:['https://dir.example/noproof'],
-  }])}]}}]},true)
-  assert.equal(unsupportedRole.items[0].tier,'A')
-  assert.equal(unsupportedRole.items[0].roleStatus,'NEEDS_HUMAN')
-  assert.equal(unsupportedRole.items[0].channelType,'待查候選（授權待核）')
-  assert.deepEqual(unsupportedRole.items[0].sourcingTags,[])
+  // 3b) Contradicting evidence ("evidence negates claim") & irrelevant evidence in ZH and EN
+  const contradictingAndIrrelevantZh=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([
+    {
+      company:'Negating Proof Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'Authorized distributor',roleEvidence:'官方名錄已將本公司移除，無授權關係',
+      takesTitle:true,titleEvidence:'本頁明示不買斷，僅收佣金',
+      reexportHub:'yes',reexportEvidence:'僅供本地門市零售，不辦理出口',
+      sourcingTags:['oem_private_label'],sourcingEvidence:'全線外購現貨，不做 OEM 貼牌',
+      website:'https://neg.example',sourceUrls:['https://dir.example/neg'],
+    },
+    {
+      company:'Irrelevant Proof Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'OEM Distributor',roleEvidence:'本店週一至週五營業並提供免費停車',
+      takesTitle:true,titleEvidence:'店內備有咖啡與免費 Wi-Fi',
+      reexportHub:'yes',reexportEvidence:'公司成立於 2005 年，鄰近捷運站',
+      sourcingTags:['oem_private_label'],sourcingEvidence:'團隊友善且交通便利',
+      website:'https://irr.example',sourceUrls:['https://dir.example/irr'],
+    },
+  ])}]}}]},true)
+  for(const item of contradictingAndIrrelevantZh.items){
+    assert.equal(item.roleStatus,'NEEDS_HUMAN',item.company)
+    assert.equal(item.takesTitle,'unknown',item.company)
+    assert.equal(item.titleStatus,'unknown',item.company)
+    assert.equal(item.reexportHub,'unknown',item.company)
+    assert.deepEqual(item.sourcingTags,[],item.company)
+    assert.equal(item.demandEngine,'unknown',item.company)
+    assert.match(item.channelType,/^待查候選（/,item.company)
+    assert.match(item.modelClues,/^模型線索，未核對：/,item.company)
+    assert.equal(item.requiredChecks.length,5,item.company)
+  }
+  assert.match(contradictingAndIrrelevantZh.items[0].modelClues,/本頁明示不買斷，僅收佣金/)
+  assert.match(contradictingAndIrrelevantZh.items[1].modelClues,/免費停車/)
 
-  // CSV preserves plain-language business labels in ZH/EN (no raw code leaks like "true (inferred)" or "oem_private_label")
-  const csvZh=buildLiveCsv(twoDomains.items,true)
-  const csvEn=buildLiveCsv(twoDomains.items,false)
-  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','初篩分級（僅供初步線索）','不同網域數（初步）','必查確認項（待人工確認）','模型補充待查']){
+  const contradictingEn=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Negating Proof EN',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Authorized distributor',roleEvidence:'Showroom offers free Wi-Fi and weekend parking',
+    takesTitle:true,titleEvidence:'Terms explicitly state no title transfer; commission agent only',
+    reexportHub:'yes',reexportEvidence:'Domestic retail only; does not export',
+    sourcingTags:['oem_private_label'],sourcingEvidence:'Founded in 2005 near the central station',
+    website:'https://neg-en.example',sourceUrls:['https://dir.example/neg-en'],
+  }])}]}}]},false)
+  assert.equal(contradictingEn.items[0].takesTitle,'unknown')
+  assert.equal(contradictingEn.items[0].reexportHub,'unknown')
+  assert.deepEqual(contradictingEn.items[0].sourcingTags,[])
+  assert.equal(contradictingEn.items[0].channelType,'Pending candidate (authorization unverified)')
+  assert.match(contradictingEn.items[0].modelClues,/^Model clue \(unverified\):/)
+  assert.match(contradictingEn.items[0].modelClues,/no title transfer/)
+
+  // CSV keeps structured columns pending/unverified and puts raw model assertions under Model Clues (unverified)
+  const csvZh=buildLiveCsv(contradictingAndIrrelevantZh.items,true)
+  const csvEn=buildLiveCsv(contradictingEn.items,false)
+  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','模型線索（未核對）','初篩分級（僅供初步線索）','不同網域數（初步）','必查確認項（待人工確認）','模型補充待查']){
     assert.ok(csvZh.includes(col),col)
   }
-  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Preliminary Tier (clue only)','Distinct Domains (preliminary)','Mandatory Human Checks','Additional Unknowns']){
+  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Model Clues (unverified)','Preliminary Tier (clue only)','Distinct Domains (preliminary)','Mandatory Human Checks','Additional Unknowns']){
     assert.ok(csvEn.includes(col),col)
   }
-  assert.match(csvZh,/推測買斷（待核）/)
-  assert.match(csvZh,/貼牌／委外補線/)
-  assert.match(csvZh,/已識別/)
-  assert.doesNotMatch(csvZh,/true \(inferred\)|oem_private_label|project_led|NOT_IDENTIFIED_THIS_ROUND/)
-  assert.match(csvEn,/Title inferred \(verify\)/)
-  assert.match(csvEn,/OEM \/ private label/)
-  assert.doesNotMatch(csvEn,/true \(inferred\)|oem_private_label|project_led/)
+  assert.match(csvZh,/買斷待核/)
+  assert.match(csvZh,/轉口待核/)
+  assert.match(csvZh,/模型線索，未核對：/)
+  assert.doesNotMatch(csvZh,/推測買斷|true \(inferred\)|oem_private_label|project_led|NOT_IDENTIFIED_THIS_ROUND/)
+  assert.match(csvEn,/Title unverified/)
+  assert.match(csvEn,/Re-export unverified/)
+  assert.match(csvEn,/Model clue \(unverified\):/)
+  assert.doesNotMatch(csvEn,/Title inferred|true \(inferred\)|oem_private_label|project_led/)
 
   // Placeholder, negated, unknown, and hedged evidence strings must NOT validate takesTitle or reexportHub
   for(const junk of [

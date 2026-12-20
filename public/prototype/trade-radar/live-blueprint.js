@@ -342,9 +342,9 @@ export function buildLiveSearchBrief({
     },
     buyerAnatomyFramework: anatomyPromptSchema(),
     outputFields: [
-      'company', 'country', 'identified', 'roleStatus', 'roleEvidence', 'channelType',
-      'takesTitle', 'titleStatus', 'titleEvidence', 'reexportHub', 'reexportEvidence',
-      'demandEngine', 'sourcingTags', 'sourcingEvidence', 'website', 'sourceUrls', 'independentSourceCount',
+      'company', 'country', 'identified', 'roleStatus', 'channelType',
+      'takesTitle', 'titleStatus', 'reexportHub', 'demandEngine', 'sourcingTags',
+      'modelClues', 'modelCluesRaw', 'website', 'sourceUrls', 'independentSourceCount',
       'confidenceTier', 'evidence', 'requiredChecks', 'additionalUnknowns', 'unknowns', 'firstQuestion',
     ],
     guardrails: {
@@ -430,53 +430,31 @@ export function parseLiveGeminiPayload(payload, zh = true) {
         ? 'C'
         : (independentSourceCount >= 2 ? 'A' : independentSourceCount === 1 ? 'B' : 'C')
 
-      const rawRoleStatus = String(x.roleStatus || '').trim().toUpperCase()
       const rawRoleEvidence = String(x.roleEvidence || x.authorizationEvidence || '').trim()
-      const validRoleEvidence = hasSubstantiveEvidence(rawRoleEvidence) ? rawRoleEvidence : ''
       const rawSourcingEvidence = String(x.sourcingEvidence || '').trim()
-      const validSourcingEvidence = hasSubstantiveEvidence(rawSourcingEvidence) ? rawSourcingEvidence : ''
-      const rawObservedEvidence = String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim()
-      const validObservedEvidence = hasSubstantiveEvidence(rawObservedEvidence) ? rawObservedEvidence : ''
-
-      // Never upgrade roleStatus to TYPED solely from self-reporting + URL count.
-      // Model-returned entries remain pending human review unless backed by explicit review.
-      let roleStatus = VALID_ROLE_STATUS.has(rawRoleStatus) ? rawRoleStatus : 'NEEDS_HUMAN'
-      if (unverifiedOrRefuted) roleStatus = 'UNKNOWN'
-      else if (roleStatus === 'TYPED') roleStatus = 'NEEDS_HUMAN'
-
       const rawTitleEvidence = String(x.titleEvidence || '').trim()
-      const validTitleEvidence = hasSubstantiveEvidence(rawTitleEvidence) ? rawTitleEvidence : ''
-      const rawTitle = x.takesTitle
-      const hasBoolTitle = rawTitle === true || rawTitle === false || rawTitle === 'true' || rawTitle === 'false'
-      const takesTitle = (!unverifiedOrRefuted && hasBoolTitle && validTitleEvidence)
-        ? (rawTitle === true || rawTitle === 'true')
-        : 'unknown'
-      // Without independent contract/customs review, even cited title claims stay inferred (pending human check).
-      const titleStatus = takesTitle === 'unknown' ? 'unknown' : 'inferred'
-
       const rawReexportEvidence = String(x.reexportEvidence || '').trim()
-      const validReexportEvidence = hasSubstantiveEvidence(rawReexportEvidence) ? rawReexportEvidence : ''
-      const rawReexport = String(x.reexportHub || '').trim().toLowerCase()
-      const reexportHub = (!unverifiedOrRefuted && ['yes', 'no'].includes(rawReexport) && validReexportEvidence)
-        ? rawReexport
-        : 'unknown'
-
+      const rawObservedEvidence = String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim()
+      const rawChannelType = String(x.channelType || x.tradePosition || x.type || '').trim()
       const rawEngine = String(x.demandEngine || '').trim().toLowerCase()
-      const demandEngine = (!unverifiedOrRefuted && VALID_DEMAND_ENGINES.has(rawEngine)) ? rawEngine : 'unknown'
-
       const rawTags = Array.isArray(x.sourcingTags)
         ? x.sourcingTags
         : (typeof x.sourcingTags === 'string' && x.sourcingTags.trim() ? x.sourcingTags.split(/[,，;；·]+/) : [])
-      const tagEvidencePool = [validSourcingEvidence, validObservedEvidence].filter(Boolean).join(' ')
-      const sourcingTags = unverifiedOrRefuted
-        ? []
-        : [...new Set(
-          rawTags
-            .map(t => String(t).trim())
-            .filter(t => VALID_SOURCING_TAGS.has(t) && SOURCING_EVIDENCE_RE[t].test(tagEvidencePool))
-        )]
+      const cleanModelTags = [...new Set(rawTags.map(t => String(t).trim()).filter(t => VALID_SOURCING_TAGS.has(t)))]
+      const rawTitle = x.takesTitle
+      const hasBoolTitle = rawTitle === true || rawTitle === false || rawTitle === 'true' || rawTitle === 'false'
+      const rawReexport = String(x.reexportHub || '').trim().toLowerCase()
 
-      const rawChannelType = String(x.channelType || x.tradePosition || x.type || '').trim()
+      // Do NOT auto-validate model claims or evidence text via keyword/regex matching.
+      // Until a human reviews the linked source, official structured fields stay unverified/pending,
+      // and any model assertions + quoted text are recorded separately as "Model clue (unverified)".
+      const roleStatus = unverifiedOrRefuted ? 'UNKNOWN' : 'NEEDS_HUMAN'
+      const takesTitle = 'unknown'
+      const titleStatus = 'unknown'
+      const reexportHub = 'unknown'
+      const demandEngine = 'unknown'
+      const sourcingTags = []
+
       let channelType
       if (unverifiedOrRefuted && (!rawChannelType || AFFIRMATIVE_ROLE_RE.test(rawChannelType))) {
         channelType = identified === 'REFUTED'
@@ -484,16 +462,61 @@ export function parseLiveGeminiPayload(payload, zh = true) {
           : (zh ? '待確認（未識別）' : 'Unverified (not identified)')
       } else if (!rawChannelType) {
         channelType = zh ? '待查候選' : 'Pending candidate'
-      } else if (AUTH_CLAIM_RE.test(rawChannelType) && !(validRoleEvidence && AUTH_CLAIM_RE.test(validRoleEvidence))) {
+      } else if (AUTH_CLAIM_RE.test(rawChannelType)) {
         channelType = zh ? '待查候選（授權待核）' : 'Pending candidate (authorization unverified)'
-      } else if (OEM_CLAIM_RE.test(rawChannelType) && !sourcingTags.includes('oem_private_label')) {
+      } else if (OEM_CLAIM_RE.test(rawChannelType)) {
         channelType = zh ? '待查候選（OEM／貼牌待核）' : 'Pending candidate (OEM unverified)'
-      } else if (REEXPORT_CLAIM_RE.test(rawChannelType) && reexportHub === 'unknown') {
+      } else if (REEXPORT_CLAIM_RE.test(rawChannelType)) {
         channelType = zh ? '待查候選（轉口待核）' : 'Pending candidate (re-export unverified)'
-      } else if (TITLE_CLAIM_RE.test(rawChannelType) && takesTitle === 'unknown') {
+      } else if (TITLE_CLAIM_RE.test(rawChannelType)) {
         channelType = zh ? '待查候選（買斷待核）' : 'Pending candidate (title unverified)'
       } else {
         channelType = rawChannelType
+      }
+
+      const clueParts = []
+      if (rawChannelType && rawChannelType !== channelType) {
+        clueParts.push(zh ? `角色主張：${rawChannelType}` : `Role claim: ${rawChannelType}`)
+      }
+      if (rawRoleEvidence) {
+        clueParts.push(zh ? `授權／角色附文：${rawRoleEvidence}` : `Role/auth note: ${rawRoleEvidence}`)
+      }
+      if (hasBoolTitle || rawTitleEvidence) {
+        const val = hasBoolTitle ? String(rawTitle === true || rawTitle === 'true') : 'unspecified'
+        clueParts.push(zh
+          ? `買斷主張：${hasBoolTitle ? (val === 'true' ? '買斷' : '不買斷') : '未指明'}${rawTitleEvidence ? `（${rawTitleEvidence}）` : ''}`
+          : `Title claim: ${val}${rawTitleEvidence ? ` (${rawTitleEvidence})` : ''}`)
+      }
+      if (['yes', 'no'].includes(rawReexport) || rawReexportEvidence) {
+        const val = ['yes', 'no'].includes(rawReexport) ? rawReexport : 'unspecified'
+        clueParts.push(zh
+          ? `轉口主張：${val === 'yes' ? '轉口' : val === 'no' ? '非轉口' : '未指明'}${rawReexportEvidence ? `（${rawReexportEvidence}）` : ''}`
+          : `Re-export claim: ${val}${rawReexportEvidence ? ` (${rawReexportEvidence})` : ''}`)
+      }
+      if (cleanModelTags.length || rawSourcingEvidence) {
+        const tagText = cleanModelTags.map(t => SOURCING_TAGS[t][zh ? 1 : 0]).join(zh ? '、' : ', ')
+        clueParts.push(zh
+          ? `策略主張：${tagText || '未指明'}${rawSourcingEvidence ? `（${rawSourcingEvidence}）` : ''}`
+          : `Sourcing claim: ${tagText || 'unspecified'}${rawSourcingEvidence ? ` (${rawSourcingEvidence})` : ''}`)
+      }
+      if (VALID_DEMAND_ENGINES.has(rawEngine) && rawEngine !== 'unknown') {
+        clueParts.push(zh
+          ? `需求主張：${LIVE_ENGINE_LABELS[rawEngine][1]}`
+          : `Demand claim: ${LIVE_ENGINE_LABELS[rawEngine][0]}`)
+      }
+      const cluePrefix = zh ? '模型線索，未核對：' : 'Model clue (unverified): '
+      const modelClues = clueParts.length ? cluePrefix + clueParts.join(zh ? '；' : '; ') : ''
+
+      const modelCluesRaw = {
+        channelTypeClaim: rawChannelType || null,
+        roleEvidence: rawRoleEvidence || null,
+        takesTitleClaim: hasBoolTitle ? (rawTitle === true || rawTitle === 'true') : null,
+        titleEvidence: rawTitleEvidence || null,
+        reexportHubClaim: ['yes', 'no'].includes(rawReexport) ? rawReexport : null,
+        reexportEvidence: rawReexportEvidence || null,
+        demandEngineClaim: VALID_DEMAND_ENGINES.has(rawEngine) && rawEngine !== 'unknown' ? rawEngine : null,
+        sourcingTagsClaim: cleanModelTags,
+        sourcingEvidence: rawSourcingEvidence || null,
       }
 
       const merged = mergeUnknowns(x.unknowns, x.openUnknowns, zh)
@@ -503,16 +526,18 @@ export function parseLiveGeminiPayload(payload, zh = true) {
         country: String(x.country || '').trim(),
         identified,
         roleStatus,
-        roleEvidence: validRoleEvidence,
+        roleEvidence: '',
         channelType,
         takesTitle,
         titleStatus,
-        titleEvidence: takesTitle === 'unknown' ? '' : validTitleEvidence,
+        titleEvidence: '',
         reexportHub,
-        reexportEvidence: reexportHub === 'unknown' ? '' : validReexportEvidence,
+        reexportEvidence: '',
         demandEngine,
         sourcingTags,
-        sourcingEvidence: sourcingTags.length ? validSourcingEvidence : '',
+        sourcingEvidence: '',
+        modelClues,
+        modelCluesRaw,
         website,
         evidence: rawObservedEvidence,
         sourceUrls: uniqueUrls,
@@ -597,8 +622,8 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
 
 export function buildLiveCsv(items, zh = true) {
   const headers = zh
-    ? ['公司名稱', '國家', '識別狀態', '角色判斷', '貨物流位置', '買斷狀態', '需求驅動', '策略標籤', '轉口狀態', '初篩分級（僅供初步線索）', '不同網域數（初步）', '官網', '來源網址', '產品線索', '必查確認項（待人工確認）', '模型補充待查', '首次關鍵提問']
-    : ['Company', 'Country', 'Identified', 'Role Status', 'Trade Position', 'Title Status', 'Demand Engine', 'Sourcing Tags', 'Re-export Hub', 'Preliminary Tier (clue only)', 'Distinct Domains (preliminary)', 'Website', 'Source URLs', 'Observed Evidence', 'Mandatory Human Checks', 'Additional Unknowns', 'First Question']
+    ? ['公司名稱', '國家', '識別狀態', '角色判斷', '貨物流位置', '買斷狀態', '需求驅動', '策略標籤', '轉口狀態', '模型線索（未核對）', '初篩分級（僅供初步線索）', '不同網域數（初步）', '官網', '來源網址', '產品線索', '必查確認項（待人工確認）', '模型補充待查', '首次關鍵提問']
+    : ['Company', 'Country', 'Identified', 'Role Status', 'Trade Position', 'Title Status', 'Demand Engine', 'Sourcing Tags', 'Re-export Hub', 'Model Clues (unverified)', 'Preliminary Tier (clue only)', 'Distinct Domains (preliminary)', 'Website', 'Source URLs', 'Observed Evidence', 'Mandatory Human Checks', 'Additional Unknowns', 'First Question']
   const rows = [
     headers.map(csvCell).join(','),
     ...items.map(it => {
@@ -617,6 +642,7 @@ export function buildLiveCsv(items, zh = true) {
         label.engine,
         label.tagText,
         label.reexport,
+        it.modelClues || '',
         it.tier,
         String(it.independentSourceCount ?? countIndependentSources(it.sourceUrls)),
         it.website,
@@ -699,6 +725,7 @@ function renderLiveResultsMarkup(liveState, zh) {
           <span class="live-tier live-tier-${esc(it.tier.toLowerCase())}">${esc(it.tier)}</span>
         </div>
         ${it.evidence ? `<p class="live-card-ev">${esc(it.evidence)}</p>` : ''}
+        ${it.modelClues ? `<p class="live-card-ev">${esc(it.modelClues)}</p>` : ''}
         <p class="live-card-unk"><b>${zh ? '待人工確認：' : 'Verify manually: '}</b>${esc(it.unknowns)}</p>
         ${it.firstQuestion ? `<p class="live-card-q"><b>${zh ? '首次提問：' : 'First ask: '}</b>${esc(it.firstQuestion)}</p>` : ''}
         ${it.sourceUrls.length ? `<div class="live-links">${it.sourceUrls.slice(0, 3).map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${idx === 0 && u === it.website ? (zh ? '官網 ↗' : 'Website ↗') : `${zh ? '來源' : 'Source'} ${idx + 1} ↗`}</a>`).join('')}</div>` : ''}
