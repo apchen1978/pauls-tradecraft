@@ -2682,34 +2682,52 @@ let lanternMat = null;
         doormat.position.y += .006; // the mat lies on the tile, not in it
         const bx = (sx, sy, sz, x, y, z) => new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
         solid([[bx(.034, .014, GLEN, GX0 - .017, .007, GCZ), 0xb88c58], [bx(.005, .0146, GLEN, GX0 - .017, .0073, GCZ), 0xc7a45c]], "entry-threshold", false);
-        // the shoe cabinet
-        const CD = .27, CW = .39, CZ = 2.015, FACE = W / 2 - CD, parts = [];
-        parts.push([bx(CD - .03, .07, CW - .02, W / 2 - (CD - .03) / 2, .006 + .035, CZ), 0x3f3228]);          // the recessed plinth
-        parts.push([bx(CD, .79, CW, W / 2 - CD / 2, .006 + .07 + .395, CZ), 0xb08756]);                        // the carcass (shows in the gaps between flaps)
-        // Taiwanese flip-flap shoe cabinet (翻板鞋櫃): each flap hinges at its bottom edge and tips out at the top. The bottom and top flaps are shut (a row of vent slits and a notch to pull); the middle one is tipped open
-        // about 30 degrees, showing a dark recess and two pairs of shoes lying on the inside of the flap.
-        const OPEN = .5, FH = .22, FW = CW - .04;
-        for (const [y0, y1, open] of [[.10, .32, false], [.34, .56, true], [.58, .80, false]]) {
-          const yy = .006 + (y0 + y1) / 2;
-          if (!open) {
-            parts.push([bx(.012, y1 - y0, FW, FACE - .004, yy, CZ), 0xd9b987]);                                 // the flap, proud of the carcass
-            for (let k = 0; k < 4; k++) parts.push([bx(.003, .005, FW - .09, FACE - .0105, .006 + y1 - .035 - k * .014, CZ), 0x5e4630]); // vent slits near the top
-            parts.push([bx(.010, .016, .09, FACE - .009, .006 + y1 - .010, CZ), 0xc7a45c]);                    // a brass finger pull at the top edge
-          } else {
-            parts.push([bx(.002, y1 - y0, FW, FACE - .0015, yy, CZ), 0x2a2019]);                               // the dark recess
-            parts.push([bx(.012, FH, FW, 0, FH / 2, 0).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), 0xd9b987]); // the flap, tipped out
-            parts.push([bx(.010, .016, .09, .0, FH - .010, 0).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), 0xc7a45c]);
-            for (const [dz, up, sole] of [[-.105, 0x6f7f95, 0xf1ece2], [-.035, 0xa8553a, 0xf1ece2], [.035, 0xe6dfd0, 0x2f2a27], [.105, 0x41556b, 0xf1ece2]]) { // four shoes, toes to the room, on the inside of the flap
-              parts.push([bx(.010, .20, .056, .011, .105, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), sole]);
-              parts.push([bx(.030, .15, .05, .031, .115, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), up]);
-              parts.push([bx(.040, .06, .048, .036, .045, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), up]);
-            }
-          }
+        // the shoe cabinet (Paul 2026-12-20, second pass: no shoes in it, finer and more like real furniture): an oak cabinet built from real boards (two side panels, a back, a bottom, two dividers and a top) so the open bay
+        // has depth, a fluted (vertical slat) front on each flip-flap, a brass pull at each flap's top edge, a shadow gap under the top, and a wood grain (the sideboard's trick: one grain picture, vertex colours for the tone).
+        const CD = .27, CW = .39, CZ = 2.015, FACE = W / 2 - CD, B0 = .006, SIDE = .018;
+        const woodGrain = canvasTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          for (let k = 0; k < 90; k++) { const y = (k * 29.7) % h, a = .03 + ((k * 7919) % 13) / 200; ctx.strokeStyle = `rgba(104,66,30,${a})`; ctx.lineWidth = .8 + (k % 3) * .8; ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x * .03 + k) * 2.2 + Math.sin(x * .011 + k * 3) * 3); ctx.stroke(); }
+        });
+        woodGrain.wrapS = woodGrain.wrapT = THREE.RepeatWrapping;
+        const wparts = [];
+        // a box with its own uv (grain runs along the board; vert: along the height), a vertex colour and a small random shift of the grain so no two boards match
+        const wb = (sx, sy, sz, cx, cy, cz, hex, vert = false, su = 1, sv = 1) => {
+          const g = new THREE.BoxGeometry(sx, sy, sz).translate(cx, cy, cz).toNonIndexed(); g.computeVertexNormals();
+          const uv = g.attributes.uv, nm = g.attributes.normal, off = Math.abs(Math.sin(cx * 91 + cy * 57 + cz * 33)) ;
+          for (let i = 0; i < uv.count; i++) { let u = uv.getX(i), v = uv.getY(i); if (vert ? Math.abs(nm.getY(i)) < .5 : Math.abs(nm.getY(i)) > .5) { const t = u; u = v; v = t; } uv.setXY(i, u * su + off, v * sv + off * .7); }
+          const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) c.toArray(a, i * 3);
+          g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); wparts.push(g); return g;
+        };
+        const CAR = 0xb98a58, INNER = 0xa07848, FLAP = 0xd6ae78;
+        const yA = B0 + .07, yB = B0 + .87; // the carcass runs from the top of the plinth to the underside of the top
+        wb(CD - .03, .07, CW - .02, W / 2 - (CD - .03) / 2, B0 + .035, CZ, 0x3a2e24, false, .3, .3);                      // the recessed plinth (the shadow gap at the floor)
+        for (const sz of [-1, 1]) wb(CD, yB - yA, SIDE, W / 2 - CD / 2, (yA + yB) / 2, CZ + sz * (CW / 2 - SIDE / 2), CAR, true, .5, 1); // side panels, grain upright
+        wb(.012, yB - yA, CW - 2 * SIDE, W / 2 - .006, (yA + yB) / 2, CZ, INNER, true, .6, 1);                              // the back
+        const BAYS = [[.10, .32, false], [.34, .56, true], [.58, .80, false]];
+        wb(CD - .012, .03, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + .085, CZ, CAR, false, 1, .4);                // the bottom board
+        for (const y of [.33, .57]) wb(CD - .012, .02, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + y, CZ, CAR, false, 1, .3); // the two dividers
+        wb(CD - .012, .05, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + .845, CZ, CAR, false, 1, .4);                // the board under the top
+        wb(CD + .014, .022, CW + .014, W / 2 - (CD + .014) / 2, B0 + .87 + .011 - .002, CZ, 0xdcb98a, false, 1, .5);        // the oak top, a little proud on three sides
+        wb(CD - .006, .006, CW - .012, W / 2 - (CD - .006) / 2 - .0, B0 + .866, CZ, 0x4a3a2c, false, .3, .3);               // a dark shadow gap under the top
+        // the flip-flaps: a backing board with fluted slats on its face; the open one is tipped out, empty
+        const FH = .22, FW = CW - 2 * SIDE - .004, OPEN = .52;
+        const flapParts = (y0, open) => { // built in the flap's own frame: x outward-normal (negative = toward the room), y up from the hinge, z along the width
+          const q = [], loc = (sx, sy, sz, cx, cy, cz, hex, vert, su, sv) => { const g = wb(sx, sy, sz, cx, cy, cz, hex, vert, su, sv); wparts.pop(); q.push(g); return g; };
+          loc(.010, FH, FW, 0, FH / 2, 0, 0xa9824f, false, 1, .6);                                                         // the backing board
+          const n = 23, step = FW / n; for (let i = 0; i < n; i++) loc(.007, FH - .014, step - .0028, -.0085, FH / 2, -FW / 2 + step * (i + .5), i % 2 ? FLAP : 0xcda26c, true, .06, 1);
+          loc(.011, .004, .16, -.0115, FH - .006, 0, 0xc7a45c, false, .1, .1);                                              // a brass pull along the top edge
+          loc(.004, .008, FW - .02, -.0095, FH - .009, 0, 0x6d5338, false, .2, .2);                                          // a groove above the slats
+          return q;
+        };
+        for (const [y0, y1, open] of BAYS) {
+          const q = flapParts(y0, open), rot = open ? OPEN : 0;
+          for (const g of q) { g.rotateZ(rot).translate(FACE - .008, B0 + y0, CZ); wparts.push(g); }
         }
-        parts.push([bx(CD + .012, .02, CW + .012, W / 2 - (CD + .012) / 2, .006 + .87 - .01 + .01, CZ), 0xdfc08d]); // the oak top
-        solid(parts, "entry-shoe-cabinet");
+        const woodMat = new THREE.MeshStandardMaterial({ map: woodGrain, vertexColors: true, roughness: .5 });
+        const cab = new THREE.Mesh(mergeGeometries(wparts, false), woodMat); cab.name = "entry-shoe-cabinet"; cab.castShadow = true; cab.receiveShadow = true; scene.add(cab);
         // on the top: a ceramic key dish and a small succulent
-        const topY = .006 + .88, tp = [];
+        const topY = .006 + .896, tp = [];
         tp.push([new THREE.CylinderGeometry(.075, .064, .016, 40).translate(W / 2 - .135, topY + .008, 1.915), 0xeee3cd]);
         tp.push([new THREE.CylinderGeometry(.06, .06, .004, 40).translate(W / 2 - .135, topY + .0155, 1.915), 0xb7a98d]);
         tp.push([new THREE.CylinderGeometry(.04, .032, .05, 28).translate(W / 2 - .115, topY + .025, 2.13), 0xb9603a]);
