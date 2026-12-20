@@ -6,7 +6,7 @@ import {
   createEmptyOrderState,
   detectEscalationPolicy,
   detectEscalationRequest,
-} from "./commercial-policy.js?v=3";
+} from "./commercial-policy.js?v=4";
 
 export { applyOrderTurn, buildOrderClarificationReply, createEmptyOrderState, detectEscalationPolicy, detectEscalationRequest };
 

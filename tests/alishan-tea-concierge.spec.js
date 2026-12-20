@@ -940,6 +940,22 @@ for (const lang of ["zh", "en"]) {
     await expect(liveMismatch.locator(".bubble")).toContainText(isEn ? "do not match" : "不一致");
     await expect(liveMismatch.locator(".handoff-box")).toHaveCount(0);
 
+    // Follow the clarification prompt, then change just one item in the order.
+    const sendOrder = async (zh, en, total) => {
+      const replies = page.locator("#chat-log .msg-bot");
+      const before = await replies.count();
+      await page.locator("#chat-input").fill(isEn ? en : zh);
+      await page.locator("#chat-send-btn").click();
+      await expect(replies).toHaveCount(before + 1);
+      await expect(page.locator("#order-state-summary")).toContainText(isEn ? `= ${total} jin` : `合計 ${total} 台斤`);
+      await expect(replies.last().locator(".handoff-box")).toBeVisible();
+    };
+    await expect(liveMismatch.locator(".bubble")).toContainText(isEn ? "New order" : "新訂單");
+    await sendOrder("新訂單：青心6斤加金萱5斤", "New order: 6 jin of Qing Xin and 5 jin of Jin Xuan", 11);
+    await expect(page.locator("#order-state-summary")).toContainText(isEn ? "Jin Xuan 5 jin" : "金萱 5 斤");
+    await sendOrder("青心原本6斤改成12斤", "Change Qing Xin from 6 jin to 12 jin", 17);
+    await sendOrder("取消金萱", "cancel Jin Xuan", 12);
+
     expect(issues).toEqual([]);
   });
 }

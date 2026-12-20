@@ -1,8 +1,8 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { applyOrderTurn, computeTrayEstimate, createEmptyOrderState } from "./commercial-policy.js?v=3";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=8";
-import { askLiveGemini } from "./live-gemini.js?v=6";
+import { applyOrderTurn, computeTrayEstimate, createEmptyOrderState } from "./commercial-policy.js?v=4";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=9";
+import { askLiveGemini } from "./live-gemini.js?v=7";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -622,8 +622,8 @@ function renderOrderState() {
           ? `Line sum (${orderState.pendingDetails?.lineSum} jin) vs stated total (${orderState.pendingDetails?.statedTotal} jin) mismatch — waiting for clarification.`
           : `明細合計（${orderState.pendingDetails?.lineSum} 斤）與自述合計（${orderState.pendingDetails?.statedTotal} 斤）不一致，等待確認。`
         : isEn
-          ? "Ambiguous order intent — waiting for customer to confirm append, revise, or new order."
-          : "語意未明（追加／改單／新訂單），等待客人確認。";
+          ? "Start with “New order” and list all items again."
+          : "請以「新訂單」開頭，重列整筆明細。";
     summaryEl.textContent = itemLine ? `${itemLine} · ${reasonText}` : reasonText;
   } else {
     summaryEl.textContent = isEn

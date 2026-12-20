@@ -167,7 +167,11 @@ export function extractQuantitiesInJin(text, products = []) {
       for (const sp of skuSpans) {
         if (sp.end <= item.start) boundSku = sp.sku;
       }
-      if (!boundSku && item.skuIds.length === 0) {
+      // In "5 jin of Jin Xuan", the tea after "of" owns the quantity.
+      const namedAfter = skuSpans.find((sp) => sp.start >= item.end);
+      if (namedAfter && /^\s*of\s*$/i.test(s.slice(item.end, namedAfter.start))) {
+        boundSku = namedAfter.sku;
+      } else if (!boundSku && item.skuIds.length === 0) {
         boundSku = skuSpans.find((sp) => sp.start >= item.end)?.sku || null;
       }
     }
@@ -400,7 +404,8 @@ export function applyOrderTurn(prevState, userText, products = [], lang = "zh") 
 
   // 6. Revision intent (inline "原本12斤改成8斤" / "原本12斤改成6斤，再加5斤" OR cross-turn "改成8斤")
   if (isRevise) {
-    if (hasInlineRevision || prev.items.length === 0) {
+    const revisesTotal = hasInlineRevision && incomingItems.every((item) => !item.skuId);
+    if (prev.items.length === 0 || revisesTotal || (hasInlineRevision && prev.items.length === 1)) {
       const eff = sumOrderItems(incomingItems);
       return {
         items: incomingItems,
@@ -540,30 +545,31 @@ export function buildOrderClarificationReply(orderState, lang = "zh") {
     const lineSum = details.lineSum ?? 0;
     const statedTotal = details.statedTotal ?? 0;
     text = isEn
-      ? `Before I proceed, the quantities do not match: your listed items add up to **${lineSum} jin**, while the stated total is **${statedTotal} jin**.\n\nCould you confirm which total you meant (**${lineSum} jin** or **${statedTotal} jin**) so I apply the right rule without guessing?`
-      : `在繼續處理前想先跟您確認：您列出的明細合計為 **${lineSum} 斤**，但後面寫的合計是 **${statedTotal} 斤**，兩者不一致。\n\n請問這筆訂單實際是要以 **${lineSum} 斤** 還是 **${statedTotal} 斤** 為準？確認後我再為您接續判斷，不會自行假設。`;
+      ? `Before I proceed, the quantities do not match: your listed items add up to **${lineSum} jin**, while the stated total is **${statedTotal} jin**.`
+      : `明細合計 **${lineSum} 斤**，與您填的 **${statedTotal} 斤** 不一致。`;
     dbRec = isEn
       ? `ORDER GUARD · Total mismatch (line sum ${lineSum} jin vs stated ${statedTotal} jin) → awaiting customer confirmation`
       : `訂單確認護欄 · 明細合計（${lineSum} 斤）與自述合計（${statedTotal} 斤）不一致 → 等待客人確認`;
   } else if (reason === "alternative_pending") {
     text = isEn
-      ? `You already have an active order totaling **${orderState.effectiveJin} jin**. Could you confirm whether these alternative options replace the current order or are added as a separate choice?`
-      : `目前已有進行中的訂單（合計 **${orderState.effectiveJin} 斤**）。請問剛剛提到的備選方案是要**取代原本的品項**，還是**另外估算**？確認前不會自動相加。`;
+      ? `You already have an active order totaling **${orderState.effectiveJin} jin**. I haven’t added the alternatives.`
+      : `目前合計 **${orderState.effectiveJin} 斤**，備選品項尚未加進訂單。`;
     dbRec = isEn
       ? `ORDER GUARD · Alternative options offered while order (${orderState.effectiveJin} jin) is active → confirmation required`
       : `訂單確認護欄 · 進行中訂單（${orderState.effectiveJin} 斤）遇備選方案 → 等待確認`;
   } else {
     const currentTotal = orderState.effectiveJin;
-    const candSum = details.candidateSum ?? 0;
-    const ifAppended = Number((currentTotal + candSum).toFixed(2));
     text = isEn
-      ? `You already have an active order of **${currentTotal} jin**. Before I update it, please confirm what you meant by the new **${candSum} jin**:\n\n• **Add to current order** (total **${ifAppended} jin**${ifAppended > BULK_LIMIT_JIN ? " — over 10 jin, requires decision-maker quote" : ""})\n• **Replace / revise** the current order to **${candSum} jin**\n• **Start a new separate order** for **${candSum} jin**`
-      : `您目前已有進行中的訂單（共 **${currentTotal} 斤**）。剛剛提到的 **${candSum} 斤** 尚未寫明動作，為了不誤算數量，請先確認您要：\n\n• **追加到同一筆訂單**（合計 **${ifAppended} 斤**${ifAppended > BULK_LIMIT_JIN ? "，超過 10 斤需轉負責人核價" : ""}）\n• **修改／取代**原訂單為 **${candSum} 斤**\n• **另開一筆新訂單**（**${candSum} 斤**）`;
+      ? `Your order still totals **${currentTotal} jin**. I’m not sure which items to change.`
+      : `目前合計 **${currentTotal} 斤**。我還無法確認要調整哪些品項，已保留原明細。`;
     dbRec = isEn
       ? `ORDER GUARD · Ambiguous turn while ${currentTotal} jin order is active → confirmation required`
       : `訂單確認護欄 · 已有 ${currentTotal} 斤進行中訂單，新訊息語意不明 → 追問確認`;
   }
 
+  text += isEn
+    ? "\n\nTo replace the current list, type **New order** followed by every tea and its final quantity in one message. For example, New order: 6 jin of Qing Xin and 5 jin of Jin Xuan."
+    : "\n\n請以「新訂單」開頭，一次列出所有茶款與最後數量，取代原明細。例如「新訂單：青心6斤加金萱5斤」。";
   return {
     text,
     productIds: [],
@@ -611,7 +617,7 @@ export function detectEscalationPolicy(userText, products = [], orderState = nul
   const hasTurnQty = qtyInfo.activeItems.length > 0 || qtyInfo.statedTotalJin !== null;
 
   const effectiveStateJin =
-    hasTurnQty && orderState && orderState.status !== "needs_confirmation" && orderState.status !== "idle"
+    (hasTurnQty || ORDER_CANCEL_RE.test(text)) && orderState && orderState.status !== "needs_confirmation" && orderState.status !== "idle"
       ? orderState.effectiveJin
       : 0;
   const effectiveMaxJin =
