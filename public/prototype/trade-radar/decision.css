@@ -1,0 +1,99 @@
+/* Strategy lens bar (Module B) */
+.lens-bar{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#f4f8f6;border:1px solid #d2e2dc}
+.lens-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.lens-label{font-size:12px;font-weight:650;letter-spacing:.04em;color:#1b4d44;text-transform:uppercase}
+.lens-group{display:inline-flex;flex-wrap:wrap;gap:4px;background:#e4efea;padding:3px;border-radius:8px}
+.lens-group button{min-height:32px;padding:4px 11px;border:0;border-radius:6px;background:transparent;color:#274e47;font-size:13px;font-weight:550;cursor:pointer}
+.lens-group button:hover{background:#ffffffa6}
+.lens-group button[aria-pressed=true]{background:#124740;color:#ffffff;box-shadow:0 1px 2px #0b233626}
+.lens-note{margin:6px 0 0;font-size:12px;line-height:1.45;color:#3d5c56}
+.lens-note[data-active-lens=evidence],.lens-note[data-active-lens=channel]{color:#124740;font-weight:550}
+
+/* Quick compare button in toolbar */
+#openCompare{background:#ffda96;color:#163747;border:1px solid #d79d49;font-weight:650}
+#openCompare:hover{filter:brightness(1.04)}
+
+/* Lead card mini readiness pill */
+.gate-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;font-style:normal;vertical-align:middle}
+.gate-pill.gate-catalogue{background:#fff3d6;color:#7a4b12}
+.gate-pill.gate-ready{background:#dcf5ea;color:#115940}
+.gate-pill.gate-blocked{background:#fde8e4;color:#8c2a1c}
+
+/* Pre-outreach readiness gate card (Module C) */
+.gate-card{margin:12px 0;padding:12px 13px;border-radius:10px;border:1px solid #cddcd7;background:#f8fbfa}
+.gate-card.gate-catalogue{border-color:#e4c078;background:#fffbf0}
+.gate-card.gate-ready{border-color:#74c0a0;background:#f1fbf6}
+.gate-card.gate-blocked{border-color:#e0a094;background:#fff5f3}
+.gate-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.gate-head strong{font-size:13px;color:#102e42}
+.gate-count{font:650 12px/1 Geist,system-ui;padding:3px 8px;border-radius:999px;background:#e3eeea;color:#17484b;font-variant-numeric:tabular-nums}
+.gate-badge{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:650;margin-bottom:6px;background:#e6efec;color:#1f4448}
+.gate-catalogue .gate-badge{background:#fce7ba;color:#6e420b}
+.gate-ready .gate-badge{background:#c8f0dd;color:#0e523a}
+.gate-blocked .gate-badge{background:#f8d2cb;color:#822014}
+.gate-action{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:#2b474a}
+.gate-list{display:grid;gap:6px}
+.gate-item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:7px;background:#ffffff;border:1px solid #dde9e5;font-size:12.5px;line-height:1.4;color:#193745;cursor:pointer;margin:0}
+.gate-item input{margin-top:2px;flex:0 0 auto;width:16px;height:16px;accent-color:#12594a}
+.gate-item.is-done{background:#eefaf4;border-color:#9bd5bc;color:#0f4a35}
+.gate-item.is-disabled{opacity:.58;cursor:not-allowed}
+.gate-fine{display:block;margin-top:8px;font-size:11px;line-height:1.4;color:#55706c}
+
+/* Shortlist side-by-side decision matrix (Module A) */
+#compareDeck{margin:0 0 14px;padding:14px;border-radius:13px;background:#f2f7f5;border:1px solid #c6dad3}
+.compare-empty{text-align:center;padding:8px 10px}
+.compare-empty strong{display:block;font-size:14px;color:#102e42;margin-bottom:4px}
+.compare-empty p{margin:0;font-size:13px;color:#45635d}
+.compare-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.compare-head h2{margin:0;font-size:16px;letter-spacing:0;color:#102e42}
+.compare-head h2 span{font-weight:500;color:#4a6963;font-size:14px}
+.compare-head p{margin:2px 0 0;font-size:12px;color:#4a6963}
+#comparePrint{min-height:36px;padding:6px 12px;border-radius:8px;background:#124740;color:#ffffff;border:0;font-size:13px;font-weight:600;cursor:pointer}
+#comparePrint:hover{filter:brightness(1.08)}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cmp-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#ffffff;border:1px solid #d5e3de;min-width:0}
+.cmp-card.is-selected{border-color:#12594a;box-shadow:0 0 0 1px #12594a}
+.cmp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cmp-top h3{margin:0;font-size:15px;line-height:1.25;color:#102e42;overflow-wrap:anywhere}
+.cmp-top small{display:block;font-size:12px;color:#516d68;margin-top:2px}
+.cmp-top .score{white-space:nowrap;font-size:12px;padding:4px 8px;height:auto}
+.cmp-tags{display:flex;flex-wrap:wrap;gap:4px}
+.cmp-tag{font-size:11px;font-weight:650;padding:2px 7px;border-radius:999px}
+.cmp-fit{background:#dcf5ea;color:#115940}
+.cmp-ev{background:#e2eff8;color:#164b73}
+.cmp-warn{background:#fde8e4;color:#8c2a1c}
+.cmp-gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;border-radius:7px;font-size:11.5px;background:#edf4f1;color:#1f4448}
+.cmp-gate.gate-catalogue{background:#fff3d6;color:#74460d}
+.cmp-gate.gate-ready{background:#dcf5ea;color:#0f5039}
+.cmp-gate.gate-blocked{background:#fde8e4;color:#872216}
+.cmp-dims{display:grid;gap:4px;padding:6px 0;border-top:1px solid #e7f0ed;border-bottom:1px solid #e7f0ed}
+.cmp-dim{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:6px;font-size:11.5px;color:#395752}
+.cmp-dim b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:#153642}
+.cmp-meter{width:100%;height:6px;border:0;border-radius:99px;background:#e4efeb}
+.cmp-meter::-webkit-meter-bar{height:6px;border:0;border-radius:99px;background:#e4efeb}
+.cmp-meter::-webkit-meter-optimum-value{background:#186a56;border-radius:99px}
+.cmp-meter::-moz-meter-bar{background:#186a56;border-radius:99px}
+.cmp-meta{margin:0;display:grid;gap:3px;font-size:12px}
+.cmp-meta dt{font-size:11px;font-weight:650;color:#516e68;margin-top:4px}
+.cmp-meta dt:first-child{margin-top:0}
+.cmp-meta dd{margin:0;color:#1a3642;line-height:1.45;overflow-wrap:anywhere}
+.cmp-actions{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.cmp-actions button{flex:1;min-height:36px;padding:5px 8px;border-radius:7px;border:1px solid #c3d5cf;background:#f7fbf9;color:#143e3b;font-size:12.5px;font-weight:600;cursor:pointer}
+.cmp-actions button:first-child{background:#124740;color:#ffffff;border-color:#124740}
+.cmp-actions button:hover{filter:brightness(1.06)}
+
+@media(max-width:760px){
+  .lens-bar{padding:8px 10px}
+  .lens-group{width:100%}
+  .lens-group button{flex:1;min-height:36px;padding:5px 6px;font-size:12px}
+  .compare-grid{grid-template-columns:1fr}
+  .cmp-dim{grid-template-columns:58px 1fr 42px}
+}
+
+/* Print layout for shortlist comparison table */
+@media print{
+  .cmp-print-table{width:100%;border-collapse:collapse;margin-top:12pt;font-size:9.5pt}
+  .cmp-print-table th,.cmp-print-table td{border:1px solid #c5d3cf;padding:6pt 8pt;text-align:left;vertical-align:top}
+  .cmp-print-table thead th{background:#eef5f2;color:#102b3d;font-weight:700}
+  .cmp-print-table tbody th{width:18%;background:#f8fbfa;color:#274a45}
+}

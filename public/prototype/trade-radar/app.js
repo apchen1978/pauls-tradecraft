@@ -1,11 +1,12 @@
-import { attachAssociate, clearBriefs } from './colleague.js'
+import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { showMethod } from './method.js?v=3'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=3'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=3'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=4'
 import { copy, icon } from './copy.js'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=1'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
 import { renderGuide, tier, tierClass } from './guide.js?v=6'
@@ -33,7 +34,7 @@ const pairs = markets.flatMap(m=>[m.product,m.country])
 const shown = value => { const pair=pairs.find(p=>p.includes(value)); return pair ? label(pair) : value }
 const canon = value => { const v=String(value??'').trim(); return pairs.find(p=>p.includes(v))?.[0] ?? value }
 let persisted = true
-let pool = {}, query = preset(0), draft = query
+let pool = {}, query = preset(0), draft = query, lens = 'balanced'
 try {
   const data = JSON.parse(localStorage.getItem(key))
   if(data?.query && data?.pool && typeof data.pool==='object' &&
@@ -42,18 +43,20 @@ try {
         (q.type==='' || Object.hasOwn(types,q.type)) && Number.isInteger(q.limit) && q.limit>0 && q.limit<=100) &&
       Object.entries(data.pool).every(([id,s])=>hasCompany(id) && ['new','reviewing','hold'].includes(s.status))) {
     query = draft = data.query
-    pool = data.pool
+    pool = Object.fromEntries(Object.entries(data.pool).map(([id,s])=>[id,{...s,checks:normalizeChecks(s.checks)}]))
+    if(isLens(data.lens)) lens = data.lens
   }
 } catch { persisted=false }
 let view='all', filter='', sort='score', selected, rows=[], visible=[], report
-const state = id=>pool[id] ?? {status:'new'}
+const state = id=>pool[id] ?? {status:'new',checks:[]}
+const getChecks = id=>normalizeChecks(state(id).checks)
 const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
 const titles = ['all','star','short','out']
 const storage = ()=>$('storage').textContent=persisted ?
   t('Saved in this browser only · No live search','只存於此瀏覽器 · 未連接即時搜尋') :
   t('Storage unavailable · Changes last for this session only','無法儲存，變更只在本次有效')
 function save() {
-  try { localStorage.setItem(key,JSON.stringify({query,pool})); persisted=true }
+  try { localStorage.setItem(key,JSON.stringify({query,pool,lens})); persisted=true }
   catch { persisted=false }
   storage()
 }
@@ -297,12 +300,15 @@ function tools() {
   ]
   $('radar-kpi').innerHTML=stats.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span>
     <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
+  const shortCount=ids('short').length
   $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
     ${applied&&listOpen?`<button id="termsJump">${t('Supply terms','供貨條件')} ↓</button>`:''}
+    ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
     <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Tier A only','只看 A 級')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
     <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
+    ${renderLensBar(lens,zh)}
     <div class="meta" aria-live="polite">${view==='all'?
       t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
       t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}</div>
@@ -329,12 +335,17 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   mix:t('Mixed colours required for this trial','此通路試單需可混色')
 })[k])
 function list() {
-  $('list').innerHTML=visible.map(r=>`<article class="lead ${selected===r.id?'selected':''}">
+  $('list').innerHTML=visible.map(r=>{
+    const checks=getChecks(r.id)
+    const gate=checks.length?evaluateGate(r,checks,zh):null
+    const gateTag=gate?` <em class="gate-pill gate-${gate.level}">${t('Gate','查核')} ${gate.done}/${gate.total}</em>`:''
+    return `<article class="lead ${selected===r.id?'selected':''}">
     <button data-open="${r.id}" aria-label="${esc(r.name)}" aria-expanded="${selected===r.id && !mobile.matches}">
       ${mark(r)}<span class="identity"><strong>${esc(r.name)}</strong>
       <small>${label(types[r.type])} · ${label(r.country)}</small></span>${badge(r)}
-      <span class="info">${reason(r)}${supplyLabels(r).map(v=>` <em class="supply-gap">${v}</em>`).join('')}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}</small></span></button>
-    <div class="actions">${bookmark(r,'star')}${bookmark(r,'short')}</div></article>`).join('') ||
+      <span class="info">${reason(r)}${supplyLabels(r).map(v=>` <em class="supply-gap">${v}</em>`).join('')}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}${gateTag}</small></span></button>
+    <div class="actions">${bookmark(r,'star')}${bookmark(r,'short')}</div></article>`
+  }).join('') ||
     `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
     view==='all'?t('No sample match. Try a preset above or remove a restriction.','範例資料沒有符合項目。試試上方情境或減少條件。'):
     t('Nothing here yet. Choose a company in Results.','目前沒有紀錄，請從搜尋結果選擇企業。')}</div>`
@@ -374,6 +385,7 @@ function detail() {
     <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
       t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
       approach(r):tr(r.next)}</div>
+    ${renderGateMarkup(r,getChecks(r.id),zh)}
     <div class="fit">${tr('fit')} <span class="points">${r.score===null?'':r.score+' / 100'}</span>${badge(r)}</div>
     <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
     <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
@@ -384,7 +396,7 @@ function detail() {
     ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}</dl>
     <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
     <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
-  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length)
+  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length,evaluateGate(r,getChecks(r.id),zh))
 }
 
 function render() {
@@ -396,15 +408,19 @@ function render() {
     b.evidence.length-a.evidence.length || byFit(a,b):byFit(a,b))
   if(!current()) selected=visible[0]?.id
   tools()
+  const deck=$('compareDeck')
+  if(view==='short') renderCompareDeck(deck,visible,{zh,activeLens:lens,getChecks,approach,risk,selectedId:selected})
+  else { deck.hidden=true; deck.replaceChildren() }
   list()
   detail()
 }
 async function refresh() {
   const version=++refreshVersion
   const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:null):null
-  const nextReport=await discover(query,ids('out'),undefined,routes)
+  const cfg=lensConfig(lens)
+  const nextReport=await discover(query,ids('out'),undefined,routes,cfg)
   if(version!==refreshVersion) return
-  const nextRows=view==='all'?nextReport.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query)))
+  const nextRows=view==='all'?nextReport.rows:await Promise.all(ids(view).map(id=>resolveLead(id,pool[id].query,undefined,cfg)))
   if(version!==refreshVersion) return
   report=nextReport
   rows=nextRows
@@ -449,13 +465,31 @@ function changeLead(id,action,status) {
   // Keep one stable comparison basis per company across saved views.
   if(action==='status') next.status=status
   else next[action]=!next[action]
-  if(!next.star && !next.short && !next.out && next.status==='new') delete pool[id]
+  const checks=normalizeChecks(next.checks)
+  if(checks.length) next.checks=checks
+  else delete next.checks
+  if(!next.star && !next.short && !next.out && next.status==='new' && !checks.length) delete pool[id]
   else pool[id]=next
   save()
   if(action!=='status') notify(tr(action)+' · '+r.name+' '+(next[action]?'＋':'−'))
   if(action==='out' && !$('petDesk').hidden) mountPet()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
+}
+function toggleCheck(id,checkKey) {
+  const r=visible.find(item=>item.id===id)
+  if(!r) return
+  const next={query:r.query,...state(id)}
+  const prev=new Set(normalizeChecks(next.checks))
+  if(prev.has(checkKey)) prev.delete(checkKey)
+  else prev.add(checkKey)
+  const checks=normalizeChecks([...prev])
+  if(checks.length) next.checks=checks
+  else delete next.checks
+  if(!next.star && !next.short && !next.out && next.status==='new' && !checks.length) delete pool[id]
+  else pool[id]=next
+  save()
+  render()
 }
 
 $('search').oninput=()=>{
@@ -492,7 +526,44 @@ document.addEventListener('click',async e=>{
     return
   }
   if(b.dataset.case)return caseAction(b.dataset.case)
-  const {market,tab,open,action,id}=b.dataset
+  const {market,tab,open,action,id,lens:nextLens,compareOpen,compareRemove}=b.dataset
+  if(nextLens && isLens(nextLens)) {
+    lens=nextLens
+    save()
+    await refresh()
+    document.querySelector(`[data-lens="${lens}"]`)?.focus({preventScroll:true})
+    return
+  }
+  if(compareOpen) {
+    selected=compareOpen
+    render()
+    $('panel').scrollTop=0
+    if(mobile.matches) { $('drawer').showModal(); $('drawer').scrollTop=0 }
+    return
+  }
+  if(compareRemove) {
+    await changeLead(compareRemove,'short')
+    return
+  }
+  if(b.id==='openCompare') {
+    view='short'
+    selected=undefined
+    filter=''
+    await refresh()
+    $('compareDeck')?.scrollIntoView({block:'start'})
+    return
+  }
+  if(b.id==='comparePrint') {
+    $('companyReport')?.remove()
+    if(visible.length<2) return
+    const target=document.createElement('article')
+    target.id='companyReport'
+    target.innerHTML=buildComparePrint(visible,{zh,activeLens:lens,getChecks,approach,risk})
+    document.body.append(target)
+    window.addEventListener('afterprint',()=>target.remove(),{once:true})
+    window.print()
+    return
+  }
   if(market!==undefined) return run(preset(Number(market)))
   if(tab) {
     view=tab
@@ -525,6 +596,7 @@ document.addEventListener('click',async e=>{
     const target=document.createElement('article')
     target.id='companyReport'
     const source=b.closest('aside,dialog')
+    const gate=evaluateGate(r,getChecks(r.id),zh)
     const fields=[
       [t('Market / role','市場與角色'),label(r.country)+' · '+label(types[r.type])],
       [t('Website / inbox','網站與信箱'),[r.domain,r.contact].map(v=>v||tr('unknown')).join(' · ')],
@@ -532,6 +604,7 @@ document.addEventListener('click',async e=>{
       [t('Products / channel','產品與通路'),category(r)+' · '+label(r.channel)],
       [t('Evidence','背景線索'),label(r.observation)],
       [t('Commercial fit','商業適配'),reason(r)+' · '+tr(r.confidence)],
+      [t('Readiness gate','出手門檻'),`${gate.badge} (${gate.done}/${gate.total})` + (gate.open.length?` · ${t('Open: ','尚待確認：')}${gate.open.join(zh?'；':'; ')}`:'')],
       [t('Risk','待核實'),risk(r)+' '+t('Purchasing authority and intent remain unknown.','採購權與意願未知。')],
       [t('Who to contact','聯絡方向'),source.querySelector('.lead-contact p').textContent],
       [t('First question','開發切入點'),r.supplyGaps?.length?supplyLabels(r).join(' · '):approach(r)],
@@ -556,6 +629,7 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
     pool={}
+    lens='balanced'
     clearBriefs()
     $('method').open=false
     resetSupply()
@@ -566,6 +640,14 @@ document.addEventListener('click',async e=>{
   }
 })
 document.addEventListener('change',async e=>{
+  const checkKey=e.target.dataset?.gateCheck
+  if(checkKey && selected) {
+    const inDrawer=$('drawer').open
+    toggleCheck(selected,checkKey)
+    const host=inDrawer?$('drawer'):$('panel')
+    host.querySelector(`[data-gate-check="${checkKey}"]`)?.focus({preventScroll:true})
+    return
+  }
   const id=e.target.id
   if(id==='filter') filter=e.target.value
   else if(id==='sort') sort=e.target.value

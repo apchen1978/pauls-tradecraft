@@ -635,3 +635,66 @@ for(const width of [390,1440]){
     await expect(page.locator('.day-board')).toBeVisible()
   })
 }
+
+for (const width of [1440,390]) for (const lang of ['zh','en']) {
+  test(`Priority lens, readiness gate and shortlist comparison matrix · ${width} ${lang}`, async({page})=>{
+    const issues=[]
+    page.on('pageerror',e=>issues.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
+    await page.setViewportSize({width,height:width===390?844:960})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    await page.evaluate(()=>window.print=()=>{})
+    const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const mobile=width===390
+    const panel=page.locator(mobile?'#drawer':'#panel')
+
+    // 1) Strategy Lens switches ranking dynamically: Oriel Bay overtakes Dune Meridian under Evidence-first
+    await expect(page.locator('#list .lead').nth(1)).toContainText('Dune Meridian')
+    await page.locator('[data-lens=evidence]').click()
+    await expect(page.locator('[data-lens=evidence]')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#list .lead').nth(1)).toContainText('Oriel Bay')
+    await expect(page.locator('#list .lead').nth(2)).toContainText('Dune Meridian')
+    await fit()
+
+    // 2) Pre-outreach readiness gate moves Hold -> Catalogue -> Ready and feeds Digital Associate handoff
+    await page.locator('[data-open=ae1]').click()
+    await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'先停':'Hold')
+    await panel.locator('[data-gate-check=entity]').check()
+    await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'可寄電子型錄':'Catalogue only')
+    await panel.locator('[data-gate-check=authority]').check()
+    await panel.locator('[data-gate-check=terms]').check()
+    await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'達標':'Ready')
+    await panel.locator('.colleague summary').click()
+    await panel.locator('.compose').click()
+    await expect(panel.locator('.handoff textarea')).toHaveValue(lang==='zh'?/已人工核對/:/Manually checked/)
+    if(mobile) await page.locator('#close').click()
+    await expect(page.locator('#list [data-open=ae1] .gate-pill')).toContainText('3/3')
+
+    // 3) Shortlist 2 leads and open Side-by-Side Decision Matrix + Print brief
+    await page.locator('#list [data-id=ae1][data-action=short]').click()
+    await page.locator('#list [data-id=ae2][data-action=short]').click()
+    await expect(page.locator('#openCompare')).toBeVisible()
+    await page.locator('#openCompare').click()
+    await expect(page.locator('#compareDeck .cmp-card')).toHaveCount(2)
+    await expect(page.locator('#compareDeck')).toContainText('Oriel Bay')
+    await expect(page.locator('#compareDeck')).toContainText('Dune Meridian')
+    await expect(page.locator('#compareDeck')).toContainText('3/3')
+    await fit()
+    await page.locator('#comparePrint').click()
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('#companyReport .cmp-print-table')).toBeVisible()
+    await expect(page.locator('#companyReport')).toContainText('Oriel Bay')
+    await page.emulateMedia({ media: 'screen' })
+    await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+
+    // 4) Reload persists lens & checks; reset clears cleanly
+    await page.reload()
+    await expect(page.locator('[data-lens=evidence]')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#list [data-open=ae1] .gate-pill')).toContainText('3/3')
+    page.once('dialog',d=>d.accept())
+    await page.locator('#reset').click()
+    await expect(page.locator('[data-lens=balanced]')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#list .lead').nth(1)).toContainText('Dune Meridian')
+    expect(issues).toEqual([])
+  })
+}
