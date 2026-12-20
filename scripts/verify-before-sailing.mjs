@@ -93,3 +93,16 @@ test('Next-day exercise is isolated from the first offer',()=>{
   assert.deepEqual(dye('hold').flows,[]);
   assert.deepEqual(tuple(dye('hold')),[0,0,false]);
 });
+test('Story depth helpers classify all endings and react to quote ceiling without altering economics', async()=>{
+  const {classifyEnding,quoteMood,ENDING_IDS}=await import('../public/prototype/before-sailing/story.js');
+  assert.deepEqual(ENDING_IDS,['gatekeeper','crunch','missed','walkaway','dye']);
+  assert.equal(classifyEnding('edited',true,22800,15000),'gatekeeper');
+  assert.equal(classifyEnding('signed',true,22800,15000),'crunch');
+  assert.equal(classifyEnding('edited',false,22200,15000),'missed');
+  assert.equal(classifyEnding('decline',false,22200,15000),'walkaway');
+  const rate=p=>'$'+(p/100).toFixed(2);
+  assert.equal(quoteMood(1250,1240,rate,false).tone,'over');
+  assert.equal(quoteMood(1240,1240,rate,false).tone,'edge');
+  assert.equal(quoteMood(1200,1240,rate,false).tone,'room');
+  assert.equal(quoteMood(1150,1240,rate,true).tone,'low');
+});

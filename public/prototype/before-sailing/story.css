@@ -1,0 +1,90 @@
+/* Story depth layer: desk pings, cross-call reactions, follow-up probes,
+   live Mia quote mood, PO red-pen trap audit, character dossier, and 5-ending codex. */
+
+/* Live desk ping strip (steps 1–3) */
+.pt-ping{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 8px;padding:5px 10px;border-radius:8px;background:#10293d;color:#edf4f8;font-size:12.5px;line-height:1.4;border-left:3px solid #f0b35a}
+.pt-ping-dot{width:6px;height:6px;border-radius:50%;background:#f0b35a;flex:0 0 auto;align-self:center}
+.pt-ping b{color:#ffd593;font-size:11.5px;letter-spacing:.02em;white-space:nowrap}
+
+/* Cross-call continuity reaction */
+.pt-cross{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#f2f8f5;border-left:3px solid #166a55;font-size:12.5px;line-height:1.45;color:#14383a}
+.pt-cross b{display:inline;margin-right:6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#14604d}
+.pt-cross p{display:inline;margin:0}
+
+/* Follow-up negotiation probe */
+.pt-probe{margin:6px 0 0;border:1px solid #d2dfd9;border-radius:8px;background:#fbfdfc;overflow:hidden}
+.pt-probe.is-open{border-color:#98bfb2;background:#f5faf8}
+#pt-before-sailing .pt-probe-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;min-height:40px;border:0;background:transparent;color:#124d43;font:600 13px/1.3 inherit;text-align:left;cursor:pointer}
+#pt-before-sailing .pt-probe-btn:hover{background:#ebf5f1}
+.pt-probe-body{padding:0 12px 11px;border-top:1px solid #dce9e4;display:grid;gap:6px;font-size:13.5px;line-height:1.55}
+.pt-probe-body p{margin:0}
+.pt-probe-ask{padding-top:8px;color:#395559}
+.pt-probe-ask b{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:5px;background:#e1eeea;color:#114a3f;font-size:11.5px}
+.pt-probe-reply{color:#102a38}
+.pt-probe-cue{padding:7px 9px;border-radius:7px;background:#fff6e5;color:#6c410d;font-size:12.5px;font-weight:550}
+
+/* Live Mia quote mood bar (step 2) */
+.pt-mood{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;margin:10px 0 8px;padding:9px 12px;border-radius:9px;font-size:13px;line-height:1.5;border:1px solid #d4e0dc;background:#f6faf8;color:#163845}
+.pt-mood b{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.pt-mood[data-tone="over"]{background:#fff4f2;border-color:#e8b4aa;color:#7d2318}
+.pt-mood[data-tone="over"] b{background:#f8d4cc;color:#7d2318}
+.pt-mood[data-tone="edge"]{background:#eefaf4;border-color:#8cccb1;color:#104e39}
+.pt-mood[data-tone="edge"] b{background:#c8eedc;color:#0e4a35}
+.pt-mood[data-tone="room"]{background:#fffaf0;border-color:#e6c989;color:#6b430e}
+.pt-mood[data-tone="room"] b{background:#fae5b4;color:#6b430e}
+.pt-mood[data-tone="low"]{background:#f1f6fb;border-color:#bed3e5;color:#184566}
+.pt-mood[data-tone="low"] b{background:#d7e8f6;color:#184566}
+
+/* PO Red-Pen Clause Trap Inspector (step 3) */
+.pt-traps{margin-top:12px;padding:11px 12px;border-radius:10px;background:#fffaf2;border:1px dashed #d8a55c}
+.pt-traps-head b{display:block;font-size:11.5px;letter-spacing:.05em;color:#824f14;margin-bottom:8px}
+.pt-trap-pills{display:flex;flex-wrap:wrap;gap:6px}
+#pt-before-sailing .pt-trap-btn{min-height:38px;padding:6px 11px;border-radius:8px;border:1px solid #d8bf96;background:#ffffff;color:#5a370e;font:600 12.5px/1.3 inherit;cursor:pointer;text-align:left}
+#pt-before-sailing .pt-trap-btn:hover{background:#fff1d8}
+#pt-before-sailing .pt-trap-btn.is-on{background:#8d301e;border-color:#8d301e;color:#ffffff}
+.pt-trap-detail{margin-top:9px;padding:10px 11px;border-radius:8px;background:#ffffff;border:1px solid #e7cfb0;font-size:13px;line-height:1.55;color:#273842}
+.pt-trap-detail p{margin:5px 0 0}
+.pt-trap-risk{display:inline-block;padding:2px 7px;border-radius:999px;background:#fde7e1;color:#8d291a;font-size:11px;font-weight:700}
+#pt-before-sailing .pt-trap-fix{margin-top:9px;min-height:38px;padding:7px 12px;border:0;border-radius:8px;background:#124d43;color:#ffffff;font:600 12.5px/1.3 inherit;cursor:pointer}
+#pt-before-sailing .pt-trap-fix:hover{filter:brightness(1.08)}
+
+/* Character psychology dossier inside #dossier */
+.pt-cast-box{margin-top:10px;border:1px solid #d2dfd9;border-radius:10px;background:#fbfdfc;overflow:hidden}
+.pt-cast-box summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-size:13px;font-weight:650;color:#144941;cursor:pointer;list-style:none}
+.pt-cast-box summary::-webkit-details-marker{display:none}
+.pt-cast-box summary em{font-style:normal;font-size:12px;font-weight:550;color:#516d69}
+.pt-cast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 10px 10px}
+.pt-cast-card{padding:9px 10px;border-radius:8px;background:#ffffff;border:1px solid #dde8e4;font-size:12px;line-height:1.5;color:#2a4249}
+.pt-cast-card.is-unlocked{border-color:#8cc8b1;background:#f3fbf7}
+.pt-cast-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:5px}
+.pt-cast-head strong{font-size:13px;color:#102b3c}
+.pt-cast-head span{font-size:11px;color:#55706c}
+.pt-cast-tag{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:650;padding:1px 6px;border-radius:999px;background:#e6efec;color:#355652}
+.pt-cast-card.is-unlocked .pt-cast-tag{background:#cdeedc;color:#0e4f38}
+.pt-cast-card p{margin:4px 0 0}
+.pt-cast-locked{color:#6a807d;font-style:italic}
+
+/* 5-Ending Negotiation Codex (step 4, inside #ending) */
+.pt-codex{margin:0 0 16px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#0f2a3e,#14444a);color:#f3f8f9}
+.pt-codex-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}
+.pt-codex-head .pt-kicker{color:#ffd28d;font-size:11px;letter-spacing:.08em}
+.pt-codex-head h3{margin:3px 0 0;font-size:21px;line-height:1.25;color:#ffffff}
+.pt-codex-count{padding:4px 10px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff38;color:#ffd89b;font-size:12px;font-weight:650;white-space:nowrap}
+.pt-codex-epilogue{margin:9px 0 12px;font-size:13.5px;line-height:1.6;color:#dcecf0}
+.pt-codex-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pt-codex-item{padding:8px 9px;border-radius:9px;background:#ffffff10;border:1px solid #ffffff1c;min-width:0}
+.pt-codex-item strong{display:block;font-size:12px;line-height:1.3;color:#b7d1d6}
+.pt-codex-item small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:#8cb0b8}
+.pt-codex-item.is-got{background:#1d6454;border-color:#78d2b8}
+.pt-codex-item.is-got strong{color:#ffffff}
+.pt-codex-item.is-got small{color:#d8f4ea}
+.pt-codex-item.is-now{box-shadow:0 0 0 2px #ffca78}
+
+/* Act 2 dramatic callout inside #batch */
+.pt-act2-call{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;margin:0 0 10px;padding:8px 11px;border-radius:9px;background:#10293d;color:#edf4f8;font-size:13px;line-height:1.5;border-left:3px solid #f0b35a}
+.pt-act2-call b{color:#ffd593;font-size:12px}
+
+@media(max-width:760px){
+  .pt-cast-grid{grid-template-columns:1fr}
+  .pt-codex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
