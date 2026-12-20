@@ -1248,7 +1248,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       leftPictureSpot.target.name = "left-wall-picture-spot-target";
       leftWallArtGroup.add(leftPictureSpot, leftPictureSpot.target);
       updateLeftArtLight(shown ?? lights());
-      const name = compactRender ? "left-wall-harbor-dusk-mobile-v1" : "left-wall-harbor-dusk-v1";
+      const name = compactRender ? "left-wall-harbor-dusk-mobile-v2" : "left-wall-harbor-dusk-v2";
       const fetchArt = (attempt) => image(name, false, (texture) => {
         leftPaintingMat.map = texture; leftPaintingMat.emissiveMap = texture;
         leftPaintingMat.color.set("#ffffff"); leftPaintingMat.needsUpdate = true;

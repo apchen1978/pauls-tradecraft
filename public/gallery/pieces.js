@@ -63,12 +63,12 @@ export const PIECES = [
     made: { zh: "Paul 指定改用現代貨船與岸橋；AI 修整構圖與細節，沿用已完成的 ROOMVERSE 掛畫。", en: "Paul asked for modern cargo ships and a gantry crane. AI refined the composition and details; the gallery reuses the completed ROOMVERSE painting." },
   },
   {
-    id: "harbor-dusk", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 576,
-    image: "assets/harbor-dusk.webp", imageSmall: "assets/harbor-dusk-mobile.webp", thumbnail: "assets/harbor-dusk-thumb.webp",
+    id: "harbor-dusk", date: "2026-12-21", frame: "gilt-classic", width: 1672, height: 941,
+    image: "assets/harbor-dusk.webp?v=2", imageSmall: "assets/harbor-dusk-mobile.webp?v=2", thumbnail: "assets/harbor-dusk-thumb.webp?v=2",
     title: { zh: "黃昏的港口", en: "Harbour at Dusk" },
-    alt: { zh: "黃昏的港口，一艘貨櫃船正駛離，岸邊燈籠亮著，遠處有一座燈塔。", en: "A dusk harbour, with a container ship departing, dock lanterns lit, and a distant lighthouse." },
+    alt: { zh: "巨大的岸橋伸向水面，工人站在亮著提燈的木箱旁，目送貨櫃船駛向夕陽。", en: "A gantry crane reaches over the water. Beside a lantern on a wooden crate, a dockworker watches a container ship sail into the sunset." },
     caption: { zh: "和〈晨光裡的港口〉成一對。一天的開始，一天的收尾。", en: "Paired with A Harbour in Morning Light. The start of a day, and its close." },
-    made: { zh: "Paul 提議讓這幅與〈晨光裡的港口〉配成一對。AI 以〈晨光裡的港口〉為風格參考繪製這幅畫，再修整細節。", en: "Paul proposed pairing this painting with A Harbour in Morning Light. AI painted it with A Harbour in Morning Light as the style reference, then refined the details." },
+    made: { zh: "Paul 提議把一座岸橋移到觀者眼前。AI 重繪吊臂、碼頭與水面，讓岸上的身影襯出機具的尺度。", en: "Paul suggested bringing a crane closer to the viewer. AI repainted the boom, quay and water, using the dockworker to give the crane a sense of scale." },
   },
   {
     id: "starry-departure", date: "2026-12-20", frame: "gilt-classic", width: 1536, height: 1024,

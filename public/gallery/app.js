@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=starport1";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=duskcrane2";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -223,7 +223,7 @@ $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan" || piece.id === "starry-departure"));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["room01-taipei-xiangshan", "starry-departure", "harbor-dusk"].includes(piece.id)));
 }
 
 const roomFilms = {
