@@ -180,24 +180,24 @@
 @media (min-width: 768px) {
   .portfolio-stage { padding-block: clamp(2rem, 3.2vw, 3rem) 2rem; }
   .portfolio-story { width: 57%; }
-  .hero-portrait-mask {
+  .hero-starport {
     position: absolute;
     right: 0;
-    width: 51%;
+    width: 65%;
     height: 100%;
     object-fit: cover;
-    object-position: 58% 12%;
-    mask-image: linear-gradient(to right, transparent, black 42%, black 76%, transparent),
-      linear-gradient(to bottom, transparent, black 7%, black 70%, transparent);
+    object-position: 56% 50%;
+    mask-image: linear-gradient(to right, transparent 7%, black 42%, black 90%, transparent),
+      linear-gradient(to bottom, black 75%, transparent 100%);
     mask-composite: intersect;
   }
   .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
-    width: 33%;
-    top: 32%;
-    left: 49%;
-    opacity: .45;
+    width: 27%;
+    top: 24%;
+    left: 51%;
+    opacity: .3;
   }
-  .portfolio-hero:lang(en) .trade-compass { width: 26%; left: 55%; opacity: .38; }
+  .portfolio-hero:lang(en) .trade-compass { left: 56%; width: 21%; opacity: .22; }
   .portfolio-story h1.headline-metallic { font-size: clamp(2.65rem, 4.6vw, 4rem); line-height: 1.16; }
   .portfolio-hero:lang(en) h1.headline-metallic { font-size: clamp(2.3rem, 4.15vw, 3.85rem); line-height: 1.06; }
   .portfolio-intro { font-size: 1.125rem; margin-top: 1rem; letter-spacing: .025em; }
@@ -233,7 +233,12 @@
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .portfolio-story { width: 60%; }
-  .portfolio-hero .trade-compass { left: 51%; }
+  .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
+    top: 13%;
+    left: 55%;
+    width: 18%;
+    opacity: .18;
+  }
   .portfolio-credentials, .portfolio-credentials strong { font-size: .8125rem; }
   .portfolio-actions { gap: .625rem; }
   .hero-zone-action { padding-inline: .6rem; font-size: .8125rem; }
@@ -242,7 +247,7 @@
   .hero-shelf-tags a + a::before { left: -.625rem; }
   .portfolio-shelf .work-caption { font-size: .9375rem; padding: .75rem; gap: .25rem; }
 }
-/* The lightweight picture source skips the portrait through 768px. */
+/* The lightweight picture source skips the harbor through 768px. */
 @media (min-width: 600px) and (max-width: 768px) {
   .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
     width: 60%;
