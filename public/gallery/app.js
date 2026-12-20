@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=duskcrane2";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=morning2";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -154,6 +154,7 @@ function showPainting(index) {
   image.alt = piece.alt[lang];
   image.src = piece.image;
   $("viewer-art").className = `viewer-art frame-${piece.frame}`;
+  $("viewer-art").classList.toggle("morning-harbour", piece.id === "modern-harbor");
   $("viewer-title").textContent = piece.title[lang];
   $("viewer-caption").textContent = piece.caption[lang];
   $("viewer-made").textContent = piece.made[lang];
@@ -223,7 +224,7 @@ $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["room01-taipei-xiangshan", "starry-departure", "harbor-dusk"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {

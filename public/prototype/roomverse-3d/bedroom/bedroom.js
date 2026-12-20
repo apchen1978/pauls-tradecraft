@@ -2631,7 +2631,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const part = (geo, mat, z, cast) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; m.receiveShadow = true; m.castShadow = cast; g.add(m); return m; };
     const gold = new THREE.MeshStandardMaterial({ color: "#b8934e", roughness: .42, metalness: .55 }), goldDark = new THREE.MeshStandardMaterial({ color: "#6f5428", roughness: .5, metalness: .4 });
     part(box(1.04, .74, .034), gold, 0, true); part(box(.96, .66, .036), goldDark, 0, false); part(box(.92, .62, .038), gold, 0, false);
-    const harbor = texLoader.load(new URL("../tex/right-wall-harbor-v1.webp", import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; renderSoon?.(); });
+    const harborFile = compact ? "right-wall-harbor-mobile-v2.webp" : "right-wall-harbor-v2.webp";
+    const harbor = texLoader.load(new URL("../tex/" + harborFile, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; renderSoon?.(); });
     part(new THREE.PlaneGeometry(.9, .6), new THREE.MeshStandardMaterial({ map: harbor, roughness: .8 }), .0205, false); }
   // one bigger print on the window wall above the headboard (it faces the visitor): the basketball poster (A1). When the TV wall shows the sport set, this one
   // switches to the planet print so the same picture never hangs twice.
