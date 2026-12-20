@@ -20,33 +20,33 @@ const CREATIVE_IMAGES = [
   ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp?v=2"],
   ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp?v=2"],
   ["wastetime", "/images/creative-waste-time.webp?v=2"],
-  ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp"],
-  ["/prototype/code-words/", "/images/creative-code-words.webp"],
-  ["one-listen", "/images/creative-one-listen.webp"],
-  ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp"],
-  ["/prototype/launch-plan/", "/images/creative-launch-plan.webp"],
-  ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp"],
-  ["/prototype/project-buyer/", "/images/creative-project-buyer.webp"],
-  ["/prototype/trade-show-samples/", "/images/creative-trade-show.webp"],
-  ["/prototype/concession-map/", "/images/creative-concession-map.webp"],
-  ["/prototype/handback-sheet/", "/images/creative-handback-sheet.webp"],
-  ["/prototype/decision-adversary/", "/prototype/decision-adversary/hero-800.webp"],
-  ["/prototype/three-days-of-quiet/", "/prototype/three-days-of-quiet/hero-800.webp"],
-  ["/prototype/four-pitches/", "/images/creative-four-pitches.webp"],
-  ["/prototype/bring-paul-into-room/", "/images/creative-bring-paul.webp"],
-  ["ai-trade-deal-desk-demo", "/images/creative-trade-deal-desk.webp"],
-  ["/prototype/second-source-light-lesson/", "/images/creative-second-source.webp"],
-  ["/prototype/the-witness-tag/", "/images/creative-witness-tag.webp"],
-  ["/prototype/worth-reading/", "/images/creative-worth-reading.webp"],
-  ["the-sample", "/images/creative-the-sample.webp"],
-  ["coincidence-detector", "/images/creative-coincidence.webp"],
-  ["/prototype/one-container-12-steps/", "/images/creative-12-steps.webp"],
-  ["quiet-window", "/images/creative-quiet-window.webp"],
-  ["the-box", "/images/creative-the-box.webp"],
-  ["/prototype/same-factory-different-buyer/", "/images/creative-same-factory.webp"],
-  ["/prototype/garage-opportunity-reframing-002/", "/images/creative-reframing.webp"],
-  ["/prototype/factory-secret-menu/", "/images/creative-factory-menu.webp"],
-  ["/prototype/one-send/", "/images/creative-one-send.webp"],
+  ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp?v=3", 400],
+  ["/prototype/code-words/", "/images/creative-code-words.webp?v=3", 600],
+  ["one-listen", "/images/creative-one-listen.webp?v=3", 600],
+  ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp?v=3", 600],
+  ["/prototype/launch-plan/", "/images/creative-launch-plan.webp?v=3", 600],
+  ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp?v=3", 600],
+  ["/prototype/project-buyer/", "/images/creative-project-buyer.webp?v=3", 600],
+  ["/prototype/trade-show-samples/", "/images/creative-trade-show.webp?v=3", 600],
+  ["/prototype/concession-map/", "/images/creative-concession-map.webp?v=3", 600],
+  ["/prototype/handback-sheet/", "/images/creative-handback-sheet.webp?v=3", 600],
+  ["/prototype/decision-adversary/", "/images/creative-decision.webp?v=3", 400],
+  ["/prototype/three-days-of-quiet/", "/images/creative-quiet-days.webp?v=3", 400],
+  ["/prototype/four-pitches/", "/images/creative-four-pitches.webp?v=3", 600],
+  ["/prototype/bring-paul-into-room/", "/images/creative-bring-paul.webp?v=3", 600],
+  ["ai-trade-deal-desk-demo", "/images/creative-trade-deal-desk.webp?v=3", 600],
+  ["/prototype/second-source-light-lesson/", "/images/creative-second-source.webp?v=3", 600],
+  ["/prototype/the-witness-tag/", "/images/creative-witness-tag.webp?v=3", 600],
+  ["/prototype/worth-reading/", "/images/creative-worth-reading.webp?v=3", 600],
+  ["the-sample", "/images/creative-the-sample.webp?v=3", 600],
+  ["coincidence-detector", "/images/creative-coincidence.webp?v=3", 600],
+  ["/prototype/one-container-12-steps/", "/images/creative-12-steps.webp?v=3", 600],
+  ["quiet-window", "/images/creative-quiet-window.webp?v=3", 600],
+  ["the-box", "/images/creative-the-box.webp?v=3", 600],
+  ["/prototype/same-factory-different-buyer/", "/images/creative-same-factory.webp?v=3", 600],
+  ["/prototype/garage-opportunity-reframing-002/", "/images/creative-reframing.webp?v=3", 600],
+  ["/prototype/factory-secret-menu/", "/images/creative-factory-menu.webp?v=3", 600],
+  ["/prototype/one-send/", "/images/creative-one-send.webp?v=3", 400],
 ];
 
 function resolveCardImage(item) {
@@ -54,14 +54,13 @@ function resolveCardImage(item) {
   if (item.cover) return null;
   const hit = CREATIVE_IMAGES.find(([needle]) => item.href?.includes(needle));
   if (!hit) return null;
-  const src = hit[1];
-  const isHero = src.endsWith("/hero-800.webp");
+  const [, src, height] = hit;
   return {
     src,
-    width: isHero ? 800 : 640,
-    height: isHero ? 400 : 480,
+    width: height ? 800 : 640,
+    height: height ?? 480,
     alt: "",
-    fit: isHero ? "cover" : "contain",
+    fit: height === 400 ? "wide" : height ? "art" : "contain",
   };
 }
 
@@ -106,7 +105,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
         />
       ) : null}
       {cardImage ? (
-        // Cute sticker art (matching MG on warm paper #fbeedf) or wide watercolor prototype cover.
+        // Keep the original game stickers inset and show the painted covers edge to edge.
         <img
           src={cardImage.src}
           width={cardImage.width}
@@ -114,7 +113,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           alt={cardImage.alt}
           loading="lazy"
           decoding="async"
-          className={`mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "cover" ? "aspect-[2/1] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
+          className={`mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "wide" ? "aspect-[2/1] object-cover" : cardImage.fit === "art" ? "aspect-[4/3] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
         />
       ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
@@ -156,7 +155,7 @@ function WideCard({ item, g }) {
             alt={wideImage.alt}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/3] w-full shrink-0 rounded-xl border-2 border-ink bg-[#fbeedf] object-contain p-1.5 md:w-56"
+            className="aspect-[2/1] w-full shrink-0 rounded-xl border-2 border-ink object-cover md:w-[34%]"
           />
         ) : null}
         <div className="min-w-0 max-w-2xl flex-1">
