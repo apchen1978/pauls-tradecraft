@@ -1,0 +1,337 @@
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=1';
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') === 'en' ? 'en' : 'zh';
+let productId = PRODUCTS.some(p => p.id === params.get('product')) ? params.get('product') : 'wallcovering';
+let channelId = CHANNELS.some(c => c.id === params.get('channel')) ? params.get('channel') : 'hospitality';
+let activeTab = 'deck';
+let checkedGate = [];
+let custom = { brand: '', market: '', moq: '', leadTime: '' };
+let noticeTimer = 0;
+
+const t = (zh, en) => (lang === 'zh' ? zh : en);
+
+function notify(msg) {
+  clearTimeout(noticeTimer);
+  $('cpNotice').textContent = msg;
+  noticeTimer = setTimeout(() => { $('cpNotice').textContent = ''; }, 2400);
+}
+
+function syncUrl() {
+  const next = new URLSearchParams();
+  next.set('lang', lang);
+  next.set('product', productId);
+  next.set('channel', channelId);
+  history.replaceState(null, '', `${location.pathname}?${next.toString()}`);
+}
+
+function statusBadge(status) {
+  const text = {
+    fact: t('已確認 FACT', 'Confirmed FACT'),
+    inference: t('試算基準 INFERENCE', 'Indicative INFERENCE'),
+    unknown: t('待核實 UNKNOWN', 'Open UNKNOWN')
+  }[status] || status;
+  return `<span class="cp-badge is-${status}">${esc(text)}</span>`;
+}
+
+function renderRail() {
+  $('productTitle').textContent = t('01 · 選擇產品範本', '01 · Product Brief');
+  $('channelTitle').textContent = t('02 · 選擇目標買家通路', '02 · Target Channel');
+  $('customTitle').textContent = t('03 · 套入你的條件（選填）', '03 · Custom Context (Optional)');
+
+  $('productList').innerHTML = PRODUCTS.map(p => `
+    <button type="button" class="cp-choice" data-product="${p.id}" aria-pressed="${p.id === productId}">
+      <strong>${esc(p.name[lang === 'zh' ? 1 : 0])}</strong>
+      <small>${esc(p.market[lang === 'zh' ? 1 : 0])} · ${esc(p.moq[lang === 'zh' ? 1 : 0])}</small>
+    </button>`).join('');
+
+  $('channelList').innerHTML = CHANNELS.map(c => `
+    <button type="button" class="cp-choice" data-channel="${c.id}" aria-pressed="${c.id === channelId}">
+      <strong>${esc(c.name[lang === 'zh' ? 1 : 0])}</strong>
+      <small>${esc(c.buyerRole[lang === 'zh' ? 1 : 0])}</small>
+    </button>`).join('');
+
+  $('lblBrand').textContent = t('品牌／工廠署名（示範）', 'Brand / supplier label (demo)');
+  $('lblMarket').textContent = t('目標市場', 'Target market');
+  $('lblMoq').textContent = t('參考起訂量 MOQ', 'Indicative MOQ');
+  $('lblLead').textContent = t('參考交期', 'Indicative lead time');
+
+  const prod = PRODUCTS.find(p => p.id === productId) ?? PRODUCTS[0];
+  $('inBrand').placeholder = t('示範品牌 · Atelier Meridian', 'Sample Brand · Atelier Meridian');
+  $('inMarket').placeholder = prod.market[lang === 'zh' ? 1 : 0];
+  $('inMoq').placeholder = prod.moq[lang === 'zh' ? 1 : 0];
+  $('inLead').placeholder = prod.leadTime[lang === 'zh' ? 1 : 0];
+
+  $('inBrand').value = custom.brand;
+  $('inMarket').value = custom.market;
+  $('inMoq').value = custom.moq;
+  $('inLead').value = custom.leadTime;
+
+  $('localNote').textContent = t('只在本頁預覽，不上傳任何資料', 'Preview stays in browser only');
+  $('resetCustom').textContent = t('重設輸入', 'Reset inputs');
+}
+
+function renderStage() {
+  const pack = buildPack(productId, channelId, custom, lang);
+  const gate = evaluatePackGate(checkedGate, lang);
+
+  // Tabs
+  const tabs = [
+    ['deck', t('件 01', 'Part 01'), t('高級簡報分鏡（8 頁）', 'Editorial Deck (8 Slides)')],
+    ['spec', t('件 02', 'Part 02'), t('一頁規格與條件卡', 'One-Page Spec Sheet')],
+    ['email', t('件 03', 'Part 03'), t('英文開發信與跟進', 'Outreach & Cadence')],
+    ['gate', t('件 04', 'Part 04'), t(`試單把關表 (${gate.done}/${gate.total})`, `Sample Gate (${gate.done}/${gate.total})`)]
+  ];
+  $('packTabs').innerHTML = tabs.map(([id, k, title]) => `
+    <button type="button" class="cp-tab" role="tab" data-tab="${id}" aria-selected="${id === activeTab}">
+      <span>${esc(k)}</span><strong>${esc(title)}</strong>
+    </button>`).join('');
+
+  // Panel 01: Editorial Deck Storyboard
+  const pDeck = $('panel-deck');
+  pDeck.hidden = activeTab !== 'deck';
+  pDeck.innerHTML = `
+    <div class="cp-slide-hero">
+      <div class="cp-slide-copy">
+        <div>
+          <div class="cp-slide-tag">${esc(t('SLIDE 01 · 電影感主視覺預覽', 'SLIDE 01 · EDITORIAL HERO PREVIEW'))}</div>
+          <h3>${esc(pack.heroTitle)}</h3>
+        </div>
+        <p>${esc(pack.heroSub)}</p>
+        <div class="cp-slide-meta">
+          <span>${esc(pack.brand)}</span>
+          <span>${esc(pack.market)}</span>
+          <span>${esc(pack.moq)}</span>
+        </div>
+      </div>
+      <div class="cp-slide-media">
+        <img src="${esc(pack.product.image)}" alt="${esc(pack.product.imageAlt[lang === 'zh' ? 1 : 0])}" width="1200" height="676">
+      </div>
+    </div>
+    <div class="cp-section-head">
+      <h3>${esc(t('8 頁高級簡報敘事節奏（可直接轉 PPTX / 16:9 PDF）', '8-Slide Photo-Story Sequence (Ready for PPTX / 16:9 PDF)'))}</h3>
+      <span>${esc(t('一頁一個商業命題 · 拒絕拼單價規格表', 'One thesis per slide · Zero commodity dumping'))}</span>
+    </div>
+    <div class="cp-story-grid">
+      ${pack.slides.map(s => `
+        <article class="cp-story-card">
+          <div class="cp-story-top">
+            <span class="cp-story-no">${esc(s.no)}</span>
+            <span class="cp-story-rhythm">${esc(s.rhythm)}</span>
+          </div>
+          <h4>${esc(s.title)}</h4>
+          <p>${esc(s.note)}</p>
+        </article>`).join('')}
+    </div>`;
+
+  // Panel 02: One-Page Buyer Spec & Terms Sheet
+  const pSpec = $('panel-spec');
+  pSpec.hidden = activeTab !== 'spec';
+  pSpec.innerHTML = `
+    <div class="cp-section-head">
+      <h3>${esc(t('一頁買家規格與商務條件卡', 'One-Page Buyer Spec & Commercial Terms'))}</h3>
+      <span>${esc(t('清楚區分已確認規格與待核項目', 'Separates confirmed specs from open items'))}</span>
+    </div>
+    <table class="cp-spec-table" aria-label="${esc(t('買家規格與商務條件', 'Buyer spec and terms'))}">
+      <tbody>
+        ${pack.specRows.map(r => `
+          <tr>
+            <th scope="row">${esc(r.label)}</th>
+            <td>${esc(r.value)}</td>
+            <td>${statusBadge(r.status)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    <p class="cp-spec-note">${esc(t('示範文件：表中參考起訂量與交期僅作商業結構示範，不構成正式報價、認證保證或交貨承諾。', 'Synthetic demo sheet: indicative MOQ and lead times illustrate structure only and are not firm quotes or commitments.'))}</p>`;
+
+  // Panel 03: Outreach Email & Follow-Up Cadence
+  const pEmail = $('panel-email');
+  pEmail.hidden = activeTab !== 'email';
+  pEmail.innerHTML = `
+    <div class="cp-email-bar">
+      <div class="cp-section-head">
+        <h3>${esc(t('英文首封開發信（依通路語言改寫）', 'Channel-Tailored Opening Email'))}</h3>
+      </div>
+      <div>
+        <button type="button" class="cp-copy-btn" id="copyEmail">${esc(t('複製英文開發信', 'Copy English email'))}</button>
+        <span class="cp-copy-status" id="copyEmailStatus" role="status"></span>
+      </div>
+    </div>
+    <pre class="cp-email-box" lang="en">${esc(pack.enEmail)}</pre>
+    <div class="cp-cadence">
+      <h4>${esc(t('10 天跟進節奏（先對焦需求，不強推寄樣）', '10-Day Follow-Up Cadence (Qualify before sampling)'))}</h4>
+      <ol>${pack.followUp.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+    </div>`;
+
+  // Panel 04: Sample & Trial Gate Checklist
+  const pGate = $('panel-gate');
+  pGate.hidden = activeTab !== 'gate';
+  pGate.innerHTML = `
+    <div class="cp-gate-banner is-${gate.level}" role="status">
+      <strong>${esc(gate.badge)}</strong>
+      <span class="cp-gate-count">${gate.done} / ${gate.total}</span>
+    </div>
+    <p class="cp-gate-note">${esc(gate.note)}</p>
+    <div class="cp-gate-list">
+      ${GATE_ITEMS.map(item => {
+        const done = gate.valid.includes(item.id);
+        return `<label class="cp-gate-item ${done ? 'is-done' : ''}">
+          <input type="checkbox" data-gate="${item.id}" ${done ? 'checked' : ''}>
+          <span>${esc(item.label[lang === 'zh' ? 1 : 0])}</span>
+        </label>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderChrome() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = t('Commercial Pack Studio · 從高級簡報到商務交付包 | Paul’s Tradecraft', 'Commercial Pack Studio · From Editorial Deck to Buyer Pack | Paul’s Tradecraft');
+
+  $('backPortfolio').textContent = t('← 回作品集', '← Portfolio');
+  $('backPortfolio').href = `/?lang=${lang}`;
+  $('backPitch').textContent = t('← 旗艦視覺提案簡報', '← Editorial Pitch Deck');
+  $('backPitch').href = `/editorial-pitch/?lang=${lang}`;
+  $('demoPill').textContent = t('示範工作台 · 合成資料 · 不自動外寄', 'Demo Studio · Synthetic · No auto-send');
+
+  $('heroKicker').textContent = t('COMMERCIAL PACK STUDIO · 高級 DECK 轉化能力', 'COMMERCIAL PACK STUDIO · DECK-TO-PACK ENGINE');
+  $('heroTitle').textContent = t('把一份高級簡報，轉成整套能落地的 Commercial Pack', 'Turn an Editorial Pitch Deck into a Field-Ready Commercial Pack');
+  $('heroSub').textContent = t(
+    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（附 FACT / UNKNOWN 邊界）、英文首封開發信與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
+    'Choose a product brief and target channel to assemble a four-part B2B deliverable pack: an 8-slide photo-story sequence, a one-page spec sheet with FACT/UNKNOWN boundaries, a channel-tuned English email, and a pre-sample gate—printable as A4 PDF or exportable as JSON for PPTX/PDF/video generation.'
+  );
+  $('printPack').textContent = t('列印整套 A4 Commercial Pack', 'Print A4 Commercial Pack');
+  $('exportJson').textContent = t('匯出 Brief JSON', 'Export Brief JSON');
+  $('footNote').textContent = t('Commercial Pack Studio · 嚴守證據邊界，所有示範條件皆不構成報價或成效宣稱。', 'Commercial Pack Studio · Evidence-disciplined demo; illustrative specs are not quotes or outcome claims.');
+
+  document.querySelectorAll('.cp-lang button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  });
+}
+
+function buildPrintHtml() {
+  const pack = buildPack(productId, channelId, custom, lang);
+  const gate = evaluatePackGate(checkedGate, lang);
+  return `
+    <div class="pr-cover">
+      <div class="pr-kicker">PAUL’S TRADECRAFT · ${esc(t('COMMERCIAL PACK · 示範交付包', 'COMMERCIAL PACK · DEMO BRIEF'))}</div>
+      <h1>${esc(pack.heroTitle)}</h1>
+      <p>${esc(pack.brand)} · ${esc(pack.market)} · ${esc(pack.moq)} · ${esc(pack.leadTime)}</p>
+    </div>
+    <section class="pr-sec">
+      <h2>01 · ${esc(t('8 頁高級簡報分鏡節奏', '8-Slide Editorial Deck Storyboard'))}</h2>
+      <table class="pr-table"><tbody>
+        ${pack.slides.map(s => `<tr><th>${esc(s.no)} · ${esc(s.rhythm)}</th><td><strong>${esc(s.title)}</strong><br>${esc(s.note)}</td></tr>`).join('')}
+      </tbody></table>
+    </section>
+    <section class="pr-sec">
+      <h2>02 · ${esc(t('一頁買家規格與商務條件卡', 'One-Page Buyer Spec & Commercial Terms'))}</h2>
+      <table class="pr-table"><tbody>
+        ${pack.specRows.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(r.value)} [${esc(r.status.toUpperCase())}]</td></tr>`).join('')}
+      </tbody></table>
+    </section>
+    <section class="pr-sec">
+      <h2>03 · ${esc(t('英文首封開發信與跟進節奏', 'Opening Outreach Email & Follow-Up Cadence'))}</h2>
+      <pre class="pr-pre">${esc(pack.enEmail)}</pre>
+      <ol class="pr-list">${pack.followUp.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    </section>
+    <section class="pr-sec">
+      <h2>04 · ${esc(t('試單與寄樣把關表', 'Sample & Trial Gate Checklist'))} — ${esc(gate.badge)} (${gate.done}/${gate.total})</h2>
+      <ul class="pr-list">
+        ${GATE_ITEMS.map(item => `<li>[${gate.valid.includes(item.id) ? 'X' : ' '}] ${esc(item.label[lang === 'zh' ? 1 : 0])}</li>`).join('')}
+      </ul>
+    </section>
+    <div class="pr-foot">${esc(t('合成示範交付包：僅供內部審核與提案架構展示，未經核准不作為正式報價或交期承諾。', 'Synthetic demo Commercial Pack: for internal review and structure demonstration only; not a binding quote.'))}</div>`;
+}
+
+function render() {
+  renderChrome();
+  renderRail();
+  renderStage();
+  syncUrl();
+}
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.lang) {
+    if (btn.dataset.lang === lang) return;
+    lang = btn.dataset.lang;
+    render();
+    return;
+  }
+  if (btn.dataset.product) {
+    productId = btn.dataset.product;
+    render();
+    return;
+  }
+  if (btn.dataset.channel) {
+    channelId = btn.dataset.channel;
+    render();
+    return;
+  }
+  if (btn.dataset.tab) {
+    activeTab = btn.dataset.tab;
+    renderStage();
+    return;
+  }
+  if (btn.id === 'resetCustom') {
+    custom = { brand: '', market: '', moq: '', leadTime: '' };
+    checkedGate = [];
+    render();
+    notify(t('已重設為範本預設值', 'Reset to template defaults'));
+    return;
+  }
+  if (btn.id === 'copyEmail') {
+    const pack = buildPack(productId, channelId, custom, lang);
+    try {
+      await navigator.clipboard.writeText(pack.enEmail);
+      $('copyEmailStatus').textContent = t('已複製英文開發信', 'English email copied');
+    } catch {
+      $('copyEmailStatus').textContent = t('請手動選取複製', 'Please copy manually');
+    }
+    return;
+  }
+  if (btn.id === 'printPack') {
+    const host = $('cpPrintReport');
+    host.innerHTML = buildPrintHtml();
+    window.addEventListener('afterprint', () => { host.innerHTML = ''; }, { once: true });
+    window.print();
+    return;
+  }
+  if (btn.id === 'exportJson') {
+    const pack = buildPack(productId, channelId, custom, lang);
+    const blob = new Blob([JSON.stringify(pack.jsonExport, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `commercial-pack-${productId}-${channelId}-${lang}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    notify(t('已匯出 Brief JSON（可用於 Phase 2 產出 PPTX／PDF／短片）', 'Brief JSON exported for PPTX / PDF / video build'));
+  }
+});
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'inBrand') custom.brand = e.target.value;
+  else if (id === 'inMarket') custom.market = e.target.value;
+  else if (id === 'inMoq') custom.moq = e.target.value;
+  else if (id === 'inLead') custom.leadTime = e.target.value;
+  else return;
+  renderStage();
+});
+
+document.addEventListener('change', e => {
+  const gateId = e.target.dataset?.gate;
+  if (!gateId) return;
+  const set = new Set(checkedGate);
+  if (e.target.checked) set.add(gateId);
+  else set.delete(gateId);
+  checkedGate = [...set];
+  renderStage();
+  document.querySelector(`[data-gate="${gateId}"]`)?.focus({ preventScroll: true });
+});
+
+render();

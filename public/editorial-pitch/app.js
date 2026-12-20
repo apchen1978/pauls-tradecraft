@@ -21,6 +21,7 @@ const introKicker = document.getElementById("introKicker");
 const introCopy = document.getElementById("introCopy");
 const signalsEl = document.getElementById("signals");
 const dlLink = document.getElementById("dlLink");
+const packLink = document.getElementById("packLink");
 const footnoteEl = document.getElementById("footnote");
 const noteBtn = document.getElementById("noteBtn");
 const noteBtnLabel = document.getElementById("noteBtnLabel");
@@ -69,6 +70,10 @@ function renderChrome() {
   signalsEl.innerHTML = m.signals.map((s) => `<span>${s}</span>`).join("");
   dlLink.textContent = m.downloadLabel;
   dlLink.href = m.downloadHref;
+  if (packLink) {
+    packLink.textContent = m.packLabel;
+    packLink.href = m.packHref;
+  }
   footnoteEl.textContent = m.footnote;
   noteKicker.textContent = m.noteLabel;
   prev.setAttribute("aria-label", m.prevLabel);

@@ -312,6 +312,7 @@ body.cinema-focus .note-drawer {
 
 .pill-btn {
   appearance: none;
+  text-decoration: none;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
