@@ -15,8 +15,8 @@ const features = {
   },
   listen: {
     href: "https://apchen1978.github.io/one-listen/",
-    zh: ["One Listen · 僅此一次", "一首只能聽一次的歌，你會現在按下播放嗎？", "打開頁面，讓它為你寫一段 28 秒的旋律。等你按下播放才響起，聆聽紀錄只留在這個瀏覽器。", "進入聆聽室"],
-    en: ["One Listen", "If you could hear a song just once, would you press play now?", "The page composes 28 seconds of music for you. Play it when you’re ready. Only this browser remembers your listen.", "Enter One Listen"],
+    zh: ["One Listen · 僅此一次", "一首只能聽一次的歌，你會現在按下播放嗎？", "打開頁面，讓它為你寫一段 35 秒的旋律。等你按下播放才響起，聆聽紀錄只留在這個瀏覽器。", "進入聆聽室"],
+    en: ["One Listen", "If you could hear a song just once, would you press play now?", "The page composes 35 seconds of music for you. Play it when you’re ready. Only this browser remembers your listen.", "Enter One Listen"],
   },
 };
 

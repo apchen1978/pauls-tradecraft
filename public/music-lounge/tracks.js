@@ -82,6 +82,13 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "one-listen-stardust", title: { zh: "僅此一次・星塵", en: "One Listen · Stardust" },
+    recording: "/music-lounge/one-listen-stardust-space.m4a",
+    engine: "recording", seconds: 70, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/one-listen-stardust.webp",
+    mood: { zh: "一聲遠鐘落下，低音在星光裡慢慢走近。", en: "A distant bell fades as the bass draws closer." },
+    made: { zh: "《僅此一次》的兩條旋律隔空對唱，回聲在左右聲道間慢慢淡去。十四秒後，808 低音接住旋律，最後只剩琴鍵的餘韻。", en: "The two melodies from One Listen trade phrases as echoes drift between the speakers. The 808 bass enters fourteen seconds in, leaving the last few notes to the keys." },
+  },
+  {
     id: "bund-swing-no-trumpet", title: { zh: "十里洋場 · 無小號版", en: "The Bund Swing · No Trumpet" },
     engine: "recording", seconds: 91, rooms: [], loungeOnly: true, cover: "/gallery/assets/room04-shanghai-river-evening-mobile.webp",
     mood: { zh: "單簧管先開口，鋼琴踩著搖擺的拍子接話。", en: "Clarinet leads and piano answers with a light swing." },
