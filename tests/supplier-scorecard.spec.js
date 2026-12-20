@@ -313,3 +313,29 @@ test("supplier review: manual copy and language change", async ({page}) => {
   await page.locator('[data-lang="en"]').click();
   await expect(page.locator("#review-brief")).toHaveValue(/Steady replenishment · Sample/);
 });
+
+for (const lang of ["zh","en"]) {
+  test("initial choice tests price and certification in isolation · " + lang, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base + "?lang=" + lang);
+    const desk = await page.locator("#decision-summary").textContent();
+    const pick = key => page.locator('[data-test-case="' + key + '"]').click();
+    const result = page.locator("#round-outcome strong");
+    await page.locator('[data-pick="C"]').click();
+    await expect(result).toContainText("· A");
+    await pick("price");
+    await expect(result).toContainText(lang === "zh" ? "暫不定案" : "No lead");
+    await pick("pass");
+    await expect(result).toContainText("· C");
+    await expect(page.locator("#round-outcome")).toContainText(lang === "zh" ? "未查驗文件" : "No documents verified");
+    await pick("fail");
+    await expect(result).toContainText("· A");
+    await pick("pending");
+    await expect(result).toContainText(lang === "zh" ? "暫不定案" : "No lead");
+    expect(await page.locator("#decision-summary").textContent()).toBe(desk);
+    await page.locator("#round-reset").click();
+    await expect(page.locator("#round-test")).toBeHidden();
+    await page.locator('[data-pick="B"]').click();
+    await expect(page.locator('[data-test-case="steady"]')).toHaveAttribute("aria-pressed","true");
+  });
+}

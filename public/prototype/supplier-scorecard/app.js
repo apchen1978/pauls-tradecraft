@@ -397,7 +397,7 @@ function renderCustomCompare() {
 const roundCopy = {
   zh: {
     badge: "供應商評級台　／　30 秒採購挑戰", skip: "直接進工作台 ↓", reset: "重新選廠",
-    intro: "三家工廠，這筆單交給誰？",
+    intro: "報價最低，能當主廠嗎？",
     brief: "這批貨每月補一次，最怕斷貨。先選一家主力，再拆開查核資料。",
     pitch: ["產能充足，交期穩定", "品質出色，產能偏緊", "報價最低，認證辦理中"],
     facts: ["交期與產能 5/5，已有交付紀錄佐證。", "品質 5/5 已核實，交期仍是廠方自述。", "成本 5/5 已核實，認證與交付仍待查。"],
@@ -412,7 +412,7 @@ const roundCopy = {
   },
   en: {
     badge: "Supplier Scorecard   /   30-second challenge", skip: "Go to workbench ↓", reset: "Start over",
-    intro: "Three factories. Who gets the order?",
+    intro: "Can the lowest bidder be your lead supplier?",
     brief: "You restock every month. A missed shipment means empty shelves. Pick a lead supplier before you see the evidence.",
     pitch: ["Reliable delivery at scale", "High quality, tight capacity", "Lowest quote, certification in progress"],
     facts: ["Delivery and capacity score 5/5, backed by records.", "Quality is verified at 5/5. Delivery is self-reported.", "Cost scores 5/5. Certification and delivery still need checking."],
@@ -428,7 +428,62 @@ const roundCopy = {
 };
 
 let firstPick, finalPick;
+// Isolate the rehearsal from both the evidence records and the editable workbench.
+let priceFirst = false, certificate = null;
+function renderRoundTest() {
+  const panel = $("round-test");
+  panel.hidden = !firstPick;
+  if (panel.hidden) return;
+  const zh = state.lang === "zh";
+  const profile = priceFirst ? profiles.find(p => p.id === "price-sensitive") : profiles[0];
+  const scenario = certificate ? suppliers.map(s => s.id !== "C" ? s : {
+    ...s, gates: { ...s.gates, certification: { ...s.gates.certification, status: certificate } },
+  }) : suppliers;
+  const decision = decide(profile, scenario);
+  const lead = decision.primary?.id;
+  const result = lead ? (zh ? "主廠建議 · " : "Proposed lead · ") + lead
+    : (zh ? "主廠暫不定案" : "No lead supplier yet");
+  const reasons = zh ? {
+    pass: "只假設 C 過了認證門檻。仍須核對證書、適用廠址、效期與交貨紀錄。",
+    fail: "假設 C 認證未通過，不能進入比較。先向備選廠確認可供數量。",
+    pending: "C 價格領先，認證仍在申請。先索取核准文件，只打樣與驗證，不下正式採購單。",
+    steady: "每月補貨重視交期與產能。A 有交付紀錄，C 報價最低但缺認證。先核對 C 的核准文件。"
+  } : {
+    pass: "Only C’s certification gate is assumed to pass. Check the certificate, site, expiry and delivery records.",
+    fail: "C fails the assumed certification check and drops out. Confirm available capacity with the alternative.",
+    pending: "C leads on price but certification is pending. Request approval documents. Samples and checks only, no purchase order.",
+    steady: "Monthly replenishment favors delivery and capacity. A has delivery records. C is cheapest but still needs certification. Request the approval document."
+  };
+  const control = (key, label, active) => '<button type="button" data-test-case="' + key + '" aria-pressed="' + active + '">' + label + '</button>';
+  const controls = [
+    control("steady", profiles[0].name[state.lang], !priceFirst),
+    control("price", profiles.find(p => p.id === "price-sensitive").name[state.lang], priceFirst)
+  ];
+  const gates = priceFirst ? [
+    control("pending", zh ? "待查" : "Pending", !certificate),
+    control("pass", zh ? "假設通過" : "Assume pass", certificate === "pass"),
+    control("fail", zh ? "假設未通過" : "Assume fail", certificate === "fail")
+  ] : [];
+  panel.innerHTML = `<div class="round-options">${controls.join("")}</div>
+    ${priceFirst ? '<div class="round-options"><b>' + (zh ? "C 認證" : "C certification") + '</b>' + gates.join("") + '</div>' : ""}
+    <div id="round-outcome" role="status">
+      <strong>${zh ? "模擬 · " : "Simulation · "}${result}</strong>
+      <p>${reasons[certificate || (priceFirst ? "pending" : "steady")]}</p>
+      <small>${zh ? "只試算這一幕，未查驗文件。下方工作台維持原設定。" : "No documents verified. This test leaves the workbench unchanged."}</small>
+    </div>`;
+}
+$("round-test").addEventListener("click", event => {
+  const key = event.target.closest("button")?.dataset.testCase;
+  if (!key) return;
+  priceFirst = key !== "steady";
+  certificate = ["pass","fail"].includes(key) ? key : null;
+  renderRoundTest();
+  $("round-test").querySelector('[data-test-case="' + key + '"]').focus({preventScroll:true});
+  $("round-test").scrollIntoView({block:"nearest",behavior:"instant"});
+});
+
 function renderRound() {
+  renderRoundTest();
   const t = roundCopy[state.lang], done = Boolean(finalPick);
   $("desk-title").textContent = t.desk;
   $("round").dataset.stage = done ? "result" : firstPick ? "review" : "pick";
@@ -471,6 +526,7 @@ $("round-cards").addEventListener("click", event => {
 });
 $("round-reset").addEventListener("click", () => {
   firstPick = finalPick = null;
+  priceFirst = false; certificate = null;
   advanceRound();
 });
 
