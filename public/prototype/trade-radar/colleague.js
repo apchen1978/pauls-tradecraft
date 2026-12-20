@@ -2,7 +2,7 @@
 const notes=new Map()
 export const clearBriefs=()=>notes.clear()
 
-export function attachAssociate(panel,row,zh,product,question,sources,blocked){
+export function attachAssociate(panel,row,zh,product,question,sources,blocked,gate){
   const t=(cn,en)=>zh?cn:en
   const ideas={
     ae:t('先看展間展示哪些品牌，再反查品牌的阿聯經銷網。現有卷寬不同，仍可能有引進新品的能力。','Trace showroom brands to their UAE distributors. A different roll width need not rule out a new range.'),
@@ -65,8 +65,14 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked){
       email:'Subject: Who reviews new product ranges at '+row.name+'?\n\nHello '+row.name+' team,\n\nCould you point me to the person who reviews new suppliers? '+ask[market]+'\n\nThank you.',
       follow:t('先核對是否已寄出報價、哪個版本有效、效期及最後回覆。若有新回信，整理改動與待批條件。未查到前不催單。','Check whether a quote was sent, its revision, validity and last response. Flag changes for review before following up.')
     }
+    const gateLine=gate?[
+      t('出手門檻','Readiness gate')+' — '+gate.badge+' ('+gate.done+'/'+gate.total+')',
+      gate.verified.length?t('已人工核對','Manually checked')+' — '+gate.verified.join(zh?'；':'; '):null,
+      gate.open.length?t('尚待確認','Still open')+' — '+gate.open.join(zh?'；':'; '):null
+    ].filter(Boolean).join('\n'):null
     box.value=[t('合成示範 · 僅供內部覆核','Synthetic example · For internal review'),row.name+' · '+product,
       profile,sources,t('待驗假設','Hypothesis')+' — '+idea,
+      gateLine,
       t('主管補充','Manager note')+' — '+(input.value.trim()||t('未補充','None')),
       t('下一問','Next question')+' — '+question,
       blocked?t('先處理供貨缺口，暫不對外接洽。','Resolve supply gaps before outreach.'):null,

@@ -131,3 +131,38 @@ test('method examples cover all five presets in both languages and clear unknown
   assert.equal(panel.open,false)
   assert.equal(panel.innerHTML,'')
 })
+
+test('priority lenses shift single-source vs two-source order without inflating unknowns', async()=>{
+  const {lensConfig,lenses}=await import('../public/prototype/trade-radar/decision.js')
+  assert.deepEqual(Object.keys(lenses),['balanced','evidence','channel'])
+  const balanced=(await discover(q,[],undefined,null,lensConfig('balanced'))).rows
+  const evidence=(await discover(q,[],undefined,null,lensConfig('evidence'))).rows
+  const channel=(await discover(q,[],undefined,null,lensConfig('channel'))).rows
+  // Under balanced weights Dune Meridian (single-source distributor) ranks above Oriel Bay (two-source importer)
+  assert.equal(balanced[1].id,'ae1')
+  assert.equal(balanced[2].id,'ae2')
+  // Under evidence-first (40% source weight), two-source Oriel Bay overtakes single-source Dune Meridian
+  assert.equal(evidence[1].id,'ae2')
+  assert.equal(evidence[2].id,'ae1')
+  assert.ok(evidence[1].score>evidence[2].score)
+  // Under channel-first, target role distributor stays well ahead of importer
+  assert.equal(channel[1].id,'ae1')
+  assert.ok(channel.find(r=>r.id==='ae1').score>channel.find(r=>r.id==='ae2').score)
+  // Unknown company stays null under every lens
+  for(const list of [balanced,evidence,channel]) assert.equal(list.find(r=>r.id==='ae5').score,null)
+})
+
+test('pre-outreach readiness gate enforces supply gaps and unknown-company guardrails', async()=>{
+  const {evaluateGate,CHECK_KEYS}=await import('../public/prototype/trade-radar/decision.js')
+  const {rows}=await discover(q)
+  const lead=rows[0]
+  assert.equal(evaluateGate(lead,[],true).level,'hold')
+  assert.equal(evaluateGate(lead,['entity'],true).level,'catalogue')
+  assert.equal(evaluateGate(lead,['entity','authority'],false).level,'catalogue')
+  assert.equal(evaluateGate(lead,CHECK_KEYS,true).level,'ready')
+  // Supply conflict blocks outreach even if all three human checks are ticked
+  assert.equal(evaluateGate({...lead,supplyGaps:['moq']},CHECK_KEYS,true).level,'blocked')
+  // Unknown company never reaches catalogue or ready even if entity is ticked
+  const unknown=rows.find(r=>r.score===null)
+  assert.equal(evaluateGate(unknown,['entity'],true).level,'hold')
+})

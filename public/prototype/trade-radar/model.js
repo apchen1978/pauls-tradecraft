@@ -25,11 +25,11 @@ export function assess(row,q,config=weights) {
   return {...row,parts,total,score,confidence,next,match,query:q,verification:'pending'}
 }
 
-export async function resolveLead(id,q,ports=mock) {
+export async function resolveLead(id,q,ports=mock,config=weights) {
   const [row,contact,evidence] = await Promise.all([
     ports.enrichment.company(id),ports.contacts.business(id),ports.evidence.sources(id),
   ])
-  return assess({...row,contact,evidence},q)
+  return assess({...row,contact,evidence},q,config)
 }
 
 export const byFit = (a,b)=>Number(!!b.scenarioPreferred)-Number(!!a.scenarioPreferred) ||
@@ -54,9 +54,9 @@ function applySupply(row, scenarios, best) {
   return {...row,parts,score,channel:channelName,supplyGaps:route.gaps,
     scenarioPreferred:row.id===scenarioBuyers[best?.id]}
 }
-export async function discover(q,excluded=[],ports=mock,scenarios=null) {
+export async function discover(q,excluded=[],ports=mock,scenarios=null,config=weights) {
   const ids = await ports.search.find(q)
-  const rows = await Promise.all(ids.map(id=>resolveLead(id,q,ports)))
+  const rows = await Promise.all(ids.map(id=>resolveLead(id,q,ports,config)))
   const unique = new Map()
   for (const row of rows) {
     const key = norm(row.domain).replace(/^www\./,'') || row.id
@@ -77,7 +77,7 @@ export async function discover(q,excluded=[],ports=mock,scenarios=null) {
     } else {
       if(best && best.id!=='sg'){
         const aeQuery={...q,country:'United Arab Emirates'}
-        candidates.push(await resolveLead(scenarioBuyers[best.id],aeQuery,ports))
+        candidates.push(await resolveLead(scenarioBuyers[best.id],aeQuery,ports,config))
       }
       candidates=candidates.map(r=>applySupply(r,scenarios,best))
     }
