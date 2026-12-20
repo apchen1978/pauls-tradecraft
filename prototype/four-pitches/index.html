@@ -103,34 +103,41 @@
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/four-pitches/">
   <script src="/seo-lang.js?v=1" defer></script>
   <link rel="stylesheet" href="/portfolio-return.css">
+  <link rel="stylesheet" href="./atelier.css">
   <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
   <main class="page" id="top">
-    <a class="portfolio-return" data-portfolio-return="garage-four-pitches" data-map-entry href="/?lang=zh#garage-four-pitches">← 回創意孵化</a>
     <div class="top">
+      <a class="portfolio-return" data-portfolio-return="garage-four-pitches" data-map-entry href="/?lang=zh#garage-four-pitches">← 回創意孵化</a>
       <p class="eyebrow" id="eyebrow"></p>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="zh" aria-pressed="true">中文</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
-    <span class="tag" id="tag"></span>
-    <h1 id="h1"></h1>
-    <p class="lede" id="lede"></p>
-
-    <section aria-labelledby="sheet-h">
+    <div class="panorama">
+      <span class="tag" id="tag"></span>
+      <h1 id="h1"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <section aria-labelledby="who-h" id="audience">
+      <div class="rail"><h2 id="who-h"></h2><span id="who-intro"></span></div>
+      <div class="tabs" role="tablist" id="tabs" aria-labelledby="who-h"></div>
+    </section>
+    <div class="bench">
       <div class="sheet">
         <h3 id="sheet-h"></h3>
         <p class="sub" id="sheet-sub"></p>
         <ul class="facts" id="facts"></ul>
+        <button id="product"></button>
       </div>
-    </section>
-
-    <section aria-labelledby="who-h">
-      <h2 id="who-h"></h2>
-      <p class="intro" id="who-intro"></p>
-      <div class="tabs" role="tablist" id="tabs" aria-labelledby="who-h"></div>
+      <div id="editor"></div>
+      <div id="buyer"></div>
+    </div>
+    <section id="model"></section>
+    <section id="reference">
+      <h2 id="reference-h"></h2>
       <article class="pitch" id="pitch" role="tabpanel" aria-live="polite"></article>
       <dl class="changed" id="changed"></dl>
     </section>
@@ -154,6 +161,7 @@
     <p class="boundary" id="boundary"></p>
   </main>
 
+  <script src="./atelier.js"></script>
   <script>
   (function () {
     var COPY = {
@@ -183,8 +191,8 @@
         changeH: ["開頭先講", "拿什麼當證據", "請他做什麼"],
         auds: [
           { name: "經銷商", sub: "Distributor", worry: "貨賣不賣得掉、補貨穩不穩、陳列好不好做", uses: [4, 1, 5],
-            h: "六個好賣的色，[[35 天補貨]]，色票跟著寄",
-            pts: ["每色 200 公尺起訂，交期 35 天：你可以排下一檔。", "六個低彩度色，放得進大多數店面的陳列。", "色票與批號可索取，陳列和客訴都有依據。"],
+            h: "六款低彩度色，[[交期 35 天]]",
+            pts: ["每色 200 公尺起訂，交期 35 天。", "先拿六款色票，對照店內現有陳列。", "色票與批號可索取，方便核對樣品。"],
             cta: "索取價格表與色卡",
             ch: ["你的庫存風險，不是布料有多美", "條件與數字：起訂量、交期、色數", "拿價格表與色卡，不是馬上下單"] },
           { name: "設計師", sub: "Designer", worry: "質感對不對、顏色在我的光裡好不好看、指定後會不會出錯", uses: [0, 2, 1, 5],
@@ -198,8 +206,8 @@
             cta: "看看掛在你家的樣子",
             ch: ["他的生活：光、房間、日常", "畫面與感受，規格退到後面", "先想像，再選一個色"] },
           { name: "專案採購", sub: "Project buyer", worry: "分批到貨顏色對不對、交期能不能承諾、文件齊不齊", uses: [4, 5, 2, 0],
-            h: "同批同色，[[交期寫進報價]]",
-            pts: ["批號可追溯：同一案場分批到貨，顏色對得上。", "每色 200 公尺起訂，交期 35 天，寫進報價單。", "需要特定認證時，請先告訴我們規格，確認後再回覆，不先承諾。"],
+            h: "分批交付，[[先核對批號與色票]]",
+            pts: ["批號可索取，分批供貨須另核色差。", "每色 200 公尺起訂，交期 35 天。", "如有文件要求，先核對清單再回覆。"],
             cta: "取得報價與文件清單",
             ch: ["風險與承諾", "批號、交期、文件清單", "給規格，換正式報價"] }
         ],
@@ -238,8 +246,8 @@
         changeH: ["Opens with", "Proof is", "The ask"],
         auds: [
           { name: "Distributor", sub: "經銷商", worry: "whether it sells through, whether restocking holds, whether it is easy to display", uses: [4, 1, 5],
-            h: "Six colours that sell, a [[35-day restock]], swatches included",
-            pts: ["200 m per colour minimum, 35-day lead time: you can plan the next season.", "Six muted colours that fit most store displays.", "Swatches and lot numbers on request, so displays and complaints have a record."],
+            h: "Six muted colours, a [[35-day lead time]]",
+            pts: ["200 m per colour minimum, 35-day lead time.", "Compare the six swatches with your existing display.", "Swatches and lot numbers are available on request."],
             cta: "Request the price list and swatch card",
             ch: ["His stock risk, not how lovely the cloth is", "Terms and numbers: minimum, lead time, colour count", "Take the price list and card, not an order today"] },
           { name: "Designer", sub: "設計師", worry: "whether the feel is right, how the colour looks in my light, whether specifying it goes wrong", uses: [0, 2, 1, 5],
@@ -253,8 +261,8 @@
             cta: "See it in your home",
             ch: ["His life: light, the room, an ordinary day", "A picture and a feeling; specs step back", "Imagine first, then pick one colour"] },
           { name: "Project buyer", sub: "專案採購", worry: "whether batches match in colour, whether the dates can be promised, whether the documents are complete", uses: [4, 5, 2, 0],
-            h: "Same batch, same colour, [[delivery dates in the quote]]",
-            pts: ["Lot numbers can be traced: a site delivered in batches still matches.", "200 m per colour minimum, 35-day lead time, written into the quote.", "If you need a specific certificate, tell us the spec first; we confirm before we reply, and promise nothing before that."],
+            h: "Split deliveries? [[Check lot numbers and swatches]]",
+            pts: ["Request lot numbers and check for shade variations across batches.", "The minimum is 200 m per colour with a 35-day lead time.", "Tell us which documents you need so we can check availability."],
             cta: "Get the quote and document list",
             ch: ["Risk and commitment", "Lot numbers, dates, the document list", "Send the spec, get a formal quote"] }
         ],
@@ -321,6 +329,7 @@
       $("pitch").innerHTML = '<div class="art">' + art + '</div><div class="body"><p class="for">' + esc(c.forL) + " · " + esc(u.name) + " — " + esc(c.worryL) + " " + esc(u.worry) + "</p><h2>" + hl(u.h, aud + 1) + "</h2><ul>" + u.pts.map(function (p, i) { return "<li><i>" + (i + 1) + "</i><span>" + esc(p) + "</span></li>"; }).join("") + '</ul><span class="ask">' + esc(u.cta) + ' →</span><p class="demo-note">' + esc(c.demoNote) + " " + esc(c.usedNote) + "</p></div>";
       $("changed").innerHTML = c.changeH.map(function (h, i) { return "<div class=\"change\"><dt>" + esc(h) + "</dt><dd>" + esc(u.ch[i]) + "</dd></div>"; }).join("");
       if (animate) { var p = $("pitch"); p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
+      window.pitchStudio(lang, aud, c);
     }
 
     function pick(i, focus) {
