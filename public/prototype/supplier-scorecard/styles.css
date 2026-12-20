@@ -138,3 +138,11 @@
   #review-preview textarea{height:9em;font-size:16px}
   .round-links{flex-wrap:wrap}
 }
+
+#round-test{margin:0 0 18px;padding:14px clamp(12px,2vw,24px);border:1px solid #eed09b70;border-radius:12px;background:#112e29;color:#fffaf0}
+.round-options{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:14px}
+.round-options button{border:1px solid #91ae9b;color:inherit;min-height:44px;border-radius:9px;padding:7px 11px;cursor:pointer;background:transparent;font-weight:700}
+.round-options button[aria-pressed=true]{color:var(--ink);background:#f5d39d;border-color:#f5d39d}
+#round-outcome strong{color:#ffdda3;font-size:19px}
+#round-outcome p{margin:5px 0;max-width:76ch}
+#round-outcome small{color:#c9ddd4}
