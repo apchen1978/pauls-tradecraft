@@ -2,12 +2,186 @@
 // Tier 1 (Default, zero key): Plain-language buyer-search prompt ready to paste into ChatGPT / Gemini / DeepSeek.
 // Tier 2 (Optional BYOK): Direct browser-to-Google Gemini 2.5 Flash + Google Search Grounding (key stays in RAM only).
 // Tier 3 (Collapsed for teams/devs): Multi-provider (Gemini / OpenAI / Claude / DeepSeek) architecture & JSON brief.
+import { anatomyPromptSchema, IDENTIFIED_STATES, ROLE_STATUS, SOURCING_TAGS } from './anatomy.js?v=2'
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;')
+
+const MULTI_PART_TLDS = new Set([
+  'co.uk', 'org.uk', 'gov.uk', 'ac.uk',
+  'com.au', 'net.au', 'org.au', 'gov.au',
+  'com.tw', 'org.tw', 'net.tw', 'gov.tw',
+  'co.jp', 'ne.jp', 'or.jp', 'go.jp',
+  'com.sg', 'com.my', 'com.hk', 'com.cn', 'com.br', 'co.nz', 'co.kr', 'co.in', 'co.za', 'co.ae',
+])
+
+export function sourceHostKey(raw) {
+  const url = safeHttpUrl(raw)
+  if (!url) return ''
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '')
+    const parts = host.split('.').filter(Boolean)
+    if (parts.length <= 2) return host
+    const lastTwo = parts.slice(-2).join('.')
+    if (MULTI_PART_TLDS.has(lastTwo) && parts.length >= 3) {
+      return parts.slice(-3).join('.')
+    }
+    return lastTwo
+  } catch {
+    return ''
+  }
+}
+
+export function countIndependentSources(urls) {
+  const hosts = new Set()
+  for (const raw of Array.isArray(urls) ? urls : []) {
+    const key = sourceHostKey(raw)
+    if (key) hosts.add(key)
+  }
+  return hosts.size
+}
+
+const PLACEHOLDER_EVIDENCE = new Set([
+  'unknown', 'n/a', 'na', 'none', 'nil', 'null', 'undefined', 'tbd', 'tbc',
+  'pending', 'unverified', 'no info', 'no information', 'no data', 'no evidence',
+  'not found', 'not available', 'not disclosed', 'not specified', 'not verified',
+  '未知', '待查', '待核', '待確認', '無', '無資訊', '無資料', '無證據',
+  '未提供', '未揭露', '未證實', '未查證', '不清楚', '不確定', '不詳', '暫無', '沒有', '查無',
+])
+
+const NON_EVIDENCE_CLAIM_RE = new RegExp([
+  // English unknowns, negations, disclaimers, and hedging
+  '\\b(?:unknown|unverified|unconfirmed|unclear|tbd|tbc|pending|n\\/a|none|nil|null|undefined)\\b',
+  '\\b(?:not|never|cannot|can\'t|unable\\s+to)\\s+(?:be\\s+)?(?:confirmed|verified|determined|clear|stated|specified|disclosed|mentioned|available|found|known|supported|proven|evidenced|establish(?:ed)?)\\b',
+  '\\bno\\s+(?:clear\\s+|public\\s+|direct\\s+|verified\\s+|official\\s+|explicit\\s+)?(?:evidence|confirmation|proof|mention|information|info|data|record|indication|source|disclosure)\\b',
+  '\\b(?:may|might|could|possibly|presumably|probably|appears?\\s+to|seems?\\s+to)\\b',
+  // Traditional/Simplified Chinese unknowns, negations, disclaimers, and hedging
+  '(?:未知|待查|待核|待確認|不詳|不清楚|不確定|暫無|沒有|查無)',
+  '(?:無法|無從|難以|不能|並未|尚未|未曾|沒有)(?:確認|判定|判斷|查證|核實|證明|證實|明確|說明|揭露|提及|提供|找到)',
+  '(?:未|不)(?:確認|證實|核實|明確|明|揭露|提及|說明|提供|公開|成立)',
+  '(?:無|缺乏|缺少)(?:證據|依據|明確|公開|資訊|資料|說明|紀錄)',
+  '(?:仍待|須人工|需人工|請人工|待人工|可能|推測|疑似|似乎|大概)',
+].join('|'), 'i')
+
+export function hasSubstantiveEvidence(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return false
+  const stripped = s.replace(/[\s\-–—_.,;:!?/\\'"()\[\]{}。，、；：！？（）「」『』]/g, '').toLowerCase()
+  if (!stripped || stripped.length < 2) return false
+  const normalized = s.toLowerCase().replace(/\s+/g, ' ').replace(/[。.!！?？]+$/g, '').trim()
+  if (PLACEHOLDER_EVIDENCE.has(normalized) || PLACEHOLDER_EVIDENCE.has(stripped)) return false
+  // Short ASCII tokens without substantive detail (e.g., "yes", "ok", "no") are not verifiable evidence.
+  if (/^[a-z0-9]+$/.test(stripped) && stripped.length < 4) return false
+  // Reject unknown, negated, disclaimer, or hedged sentences as supporting evidence.
+  if (NON_EVIDENCE_CLAIM_RE.test(s)) return false
+  return true
+}
+
+const REQUIRED_UNKNOWN_CHECKS = Object.freeze([
+  { zh: 'MOQ（起訂量）', en: 'MOQ' },
+  { zh: '採購權限', en: 'buying authority' },
+  { zh: '買斷與否', en: 'title transfer' },
+  { zh: '官方授權', en: 'official authorization' },
+  { zh: '更換供應商意願', en: 'switching intent' },
+])
+
+function splitUnknownItems(input) {
+  const list = Array.isArray(input) ? input : [input]
+  const out = []
+  for (const entry of list) {
+    if (entry === null || entry === undefined) continue
+    for (const part of String(entry).split(/[；;。\n]+/)) {
+      const clean = part.trim()
+      if (clean) out.push(clean)
+    }
+  }
+  return out
+}
+
+export function mergeUnknowns(rawUnknowns, rawOpenUnknowns = '', zh = true) {
+  const required = REQUIRED_UNKNOWN_CHECKS.map(r => (zh ? r.zh : r.en))
+  const requiredKeys = new Set(required.map(r => r.toLowerCase()))
+  const seen = new Set()
+  const notes = []
+
+  for (const item of [...splitUnknownItems(rawUnknowns), ...splitUnknownItems(rawOpenUnknowns)]) {
+    const key = item.toLowerCase().replace(/\s+/g, ' ')
+    if (seen.has(key) || requiredKeys.has(key)) continue
+    seen.add(key)
+    notes.push(item)
+  }
+
+  const sep = zh ? '；' : '; '
+  const reqText = required.join(sep)
+  const noteText = notes.join(sep)
+  const combined = noteText
+    ? (zh ? `必查：${reqText}｜補充：${noteText}` : `Mandatory checks: ${reqText} | Notes: ${noteText}`)
+    : (zh ? `必查：${reqText}` : `Mandatory checks: ${reqText}`)
+
+  return { required, notes, noteText, combined }
+}
+
+const SOURCING_EVIDENCE_RE = {
+  oem_private_label: /\boem\b|\bodm\b|private\s*label|contract\s*manufactur|outsourc|貼牌|代工|委外/i,
+  maker_buyer: /external\s*sourc|third[-\s]*party\s*purchas|supplier\s*portal|procure|外購|對外採購|供應商入口|招標/i,
+  off_price_closeout: /closeout|overstock|surplus|liquidat|discontinued|end[-\s]*of[-\s]*life|清倉|尾貨|淘汰|剩餘庫存|過季/i,
+}
+
+const AUTH_CLAIM_RE = /authorized|exclusive|official\s+agent|master\s+distributor|授權|獨家|總代理/i
+const OEM_CLAIM_RE = /\boem\b|\bodm\b|private\s*label|貼牌|代工/i
+const REEXPORT_CLAIM_RE = /re-?export|entrep[oô]t|轉口/i
+const TITLE_CLAIM_RE = /take[s]?\s*title|買斷/i
+const AFFIRMATIVE_ROLE_RE = /authorized|exclusive|official\s+agent|master\s+distributor|oem|private\s+label|re-?export|entrep[oô]t|授權|獨家|總代理|買斷|貼牌|轉口/i
+
+const LIVE_IDENTIFIED_LABELS = {
+  Y: ['Identified', '已識別'],
+  PARTIAL: ['Partial match', '部分吻合'],
+  NOT_IDENTIFIED_THIS_ROUND: ['Not identified this round', '本輪未識別'],
+  REFUTED: ['Refuted', '已反證'],
+}
+
+const LIVE_ROLE_LABELS = {
+  TYPED: ['Multi-domain clue (unverified)', '多網域初判（待核實）'],
+  NEEDS_HUMAN: ['Pending candidate (human check)', '待查候選（待人工確認）'],
+  UNKNOWN: ['Role unknown', '角色未知'],
+}
+
+const LIVE_ENGINE_LABELS = {
+  channel_led: ['Stock-and-resell clue', '通路補貨線索'],
+  project_led: ['Project / spec-led clue', '專案規格線索'],
+  hybrid: ['Hybrid / dual-track clue', '雙軌並行線索'],
+  unknown: ['Driver unverified', '驅動待核'],
+}
+
+export function formatLiveStatus(item, zh = true) {
+  const i = zh ? 1 : 0
+  const identified = (LIVE_IDENTIFIED_LABELS[item?.identified] ?? LIVE_IDENTIFIED_LABELS.PARTIAL)[i]
+  const role = (LIVE_ROLE_LABELS[item?.roleStatus] ?? LIVE_ROLE_LABELS.NEEDS_HUMAN)[i]
+  const title = item?.takesTitle === true
+    ? (zh ? '推測買斷（待核）' : 'Title inferred (verify)')
+    : item?.takesTitle === false
+      ? (zh ? '推測不買斷（待核）' : 'No title inferred (verify)')
+      : (zh ? '買斷待核' : 'Title unverified')
+  const reexport = item?.reexportHub === 'yes'
+    ? (zh ? '推測轉口（待核）' : 'Re-export inferred (verify)')
+    : item?.reexportHub === 'no'
+      ? (zh ? '推測非轉口（待核）' : 'Non-re-export inferred (verify)')
+      : (zh ? '轉口待核' : 'Re-export unverified')
+  const engine = (LIVE_ENGINE_LABELS[item?.demandEngine] ?? LIVE_ENGINE_LABELS.unknown)[i]
+  const tags = (Array.isArray(item?.sourcingTags) ? item.sourcingTags : [])
+    .map(t => SOURCING_TAGS[t]?.[i])
+    .filter(Boolean)
+  const tagText = tags.length ? tags.join(zh ? '、' : ', ') : (zh ? '無公開訊號' : 'None observed')
+  return { identified, role, title, reexport, engine, tagText }
+}
+
+const VALID_DEMAND_ENGINES = new Set(['channel_led', 'project_led', 'hybrid', 'unknown'])
+const VALID_IDENTIFIED = new Set(Object.keys(IDENTIFIED_STATES))
+const VALID_ROLE_STATUS = new Set(Object.keys(ROLE_STATUS))
+const VALID_SOURCING_TAGS = new Set(Object.keys(SOURCING_TAGS))
 
 const safeHttpUrl = raw => {
   const s = String(raw ?? '').trim()
@@ -96,10 +270,10 @@ export function buildChatPrompt({
       `排序優先順序：${lensText}。`,
       '',
       '請嚴格遵守以下 4 條商務查核規則（非常重要）：',
-      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱。',
-      '2. 每家公司請用表格列出：公司名稱｜官網網址｜通路角色（進口商／經銷商／工程採購等）｜能佐證他們賣相關品類的頁面線索。',
-      '3. 清楚分開「已查到的事實」與「還不確定的事」；採購權限、起訂量與換供應商意願一律標記「待人工確認」，不要假設對方想買。',
-      '4. 最後幫每家公司寫 1 句「寄樣或報價前，第一封信最該先問清楚的問題」。',
+      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別（NOT_IDENTIFIED_THIS_ROUND）」。同一網站的不同頁面只算 1 個來源；不同網域數僅為初步來源數量（不代表已完成來源獨立性與內容查核）。',
+      '2. 每家公司請用表格列出：公司名稱｜識別狀態（Y／PARTIAL／NOT_IDENTIFIED_THIS_ROUND）｜官網網址｜獨立來源數｜貨物流位置（進口批發／授權經銷／二級經銷／經銷候選／佣金代理／零售展間／採購代辦／工程承包／規格影響者）｜買斷狀態（已證實買斷／推測／待核，不可依類型或型錄猜測）｜角色判斷（TYPED／NEEDS_HUMAN／UNKNOWN）｜需求驅動（通路補貨／專案規格／雙軌／未知）｜策略與地理標籤（貼牌 OEM／製造兼採購／次級清倉／轉口節點；無證據寫未知，不可從港口城市或展間數猜轉口）｜公開頁面線索。',
+      '3. 清楚區分「已證實事實（如上市資訊、官方 dealer 頁）」「合理推測」與「待人工確認」；起訂量（MOQ）、買斷與否、官方授權、議價權、備庫存、選品責任、帳期、墊款、採購權限與更換意願一律標記「待人工確認」。',
+      '4. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題（已證實項目不要重複提問）。',
     ].join('\n')
   }
 
@@ -110,10 +284,10 @@ export function buildChatPrompt({
     `Ranking priority: ${lensText}.`,
     '',
     'Follow these 4 strict verification rules:',
-    '1. List only real companies with a live website or public directory URL—never invent company names or email addresses.',
-    '2. Present a clean table with: Company | Website URL | Channel role (importer / distributor / project buyer) | Observed evidence of relevant products.',
-    '3. Clearly separate confirmed facts from unknowns; mark buying authority, MOQ, and switching intent as "Unknown — verify manually."',
-    '4. For each company, write one concise qualifying question to ask before quoting or shipping samples.',
+    '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing results do not prove a company does not exist; mark "NOT_IDENTIFIED_THIS_ROUND." Multiple pages on the same website count as 1 source; distinct domain count is only a preliminary indicator (not verified independence or content review).',
+    '2. Present a clean table with: Company | Identity (Y / PARTIAL / NOT_IDENTIFIED_THIS_ROUND) | Website URL | Independent source count | Trade position (importer / distributor candidate / authorized distributor / sub-distributor / commission agent / retailer-showroom / purchasing agent / contractor / specifier) | Title status (confirmed / inferred / unknown — never guess from type or catalogue alone) | Role status (TYPED / NEEDS_HUMAN / UNKNOWN) | Demand engine (stock-led / project-led / hybrid / unknown) | Tags (OEM private label / maker-buyer / closeout-surplus / re-export hub; never infer re-export from port city or showroom count alone) | Observed evidence.',
+    '3. Clearly separate confirmed facts (e.g., listing status, official dealer locator), reasonable inferences, and unknowns; mark MOQ, title transfer, official authorization, channel power, stocking, assortment curation, trade credit, advance financing, buying authority, and switching intent as "Unknown — ask a human."',
+    '4. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples (do not re-ask already confirmed facts).',
   ].join('\n')
 }
 
@@ -146,7 +320,7 @@ export function buildLiveSearchBrief({
   })
 
   const jsonSpec = {
-    schemaVersion: 'trade-radar.live-brief.v1',
+    schemaVersion: 'trade-radar.live-brief.v2',
     mode: 'byok-private-deployment',
     securityNote: 'For team deployments, store API keys only in backend or local environment variables. In single-user browser BYOK mode (Gemini), the key stays in volatile memory only.',
     provider: {
@@ -166,10 +340,23 @@ export function buildLiveSearchBrief({
       exclude: exclude || null,
       targetBatchSize: limit,
     },
+    buyerAnatomyFramework: anatomyPromptSchema(),
+    outputFields: [
+      'company', 'country', 'identified', 'roleStatus', 'channelType',
+      'takesTitle', 'titleStatus', 'reexportHub', 'demandEngine', 'sourcingTags',
+      'modelClues', 'modelCluesRaw', 'website', 'sourceUrls', 'independentSourceCount',
+      'confidenceTier', 'evidence', 'requiredChecks', 'additionalUnknowns', 'unknowns', 'firstQuestion',
+    ],
     guardrails: {
       requireLiveSearchGrounding: true,
       minIndependentSourcesForTierA: 2,
+      sameSitePagesCountAsOneSource: true,
+      distinctDomainsOnlyPreliminary: true,
+      ignoreSelfReportedTier: true,
+      moqRequiresHumanVerification: true,
       defaultBuyingIntent: 'unknown',
+      defaultTakesTitle: 'unknown',
+      neverInferReexportFromCityOrShowroom: true,
       autoOutreachAllowed: false,
     },
     prompt: promptText,
@@ -218,17 +405,147 @@ export function parseLiveGeminiPayload(payload, zh = true) {
         .map(safeHttpUrl)
         .filter(Boolean)
       const uniqueUrls = [...new Set([website, ...extraUrls].filter(Boolean))]
-      const rawTier = String(x.confidenceTier || '').toUpperCase()
-      const tier = ['A', 'B', 'C'].includes(rawTier) ? rawTier : (uniqueUrls.length >= 2 ? 'A' : uniqueUrls.length === 1 ? 'B' : 'C')
+      const rawIdentified = String(x.identified || '').trim().toUpperCase()
+      let identified
+      if (rawIdentified === 'REFUTED') {
+        // Never upgrade a refuted entity even if URLs are present.
+        identified = 'REFUTED'
+      } else if (rawIdentified === 'NOT_IDENTIFIED_THIS_ROUND') {
+        // Never upgrade an unidentified entity solely because URLs were attached.
+        identified = 'NOT_IDENTIFIED_THIS_ROUND'
+      } else if (uniqueUrls.length === 0) {
+        identified = 'NOT_IDENTIFIED_THIS_ROUND'
+      } else if (VALID_IDENTIFIED.has(rawIdentified)) {
+        identified = rawIdentified
+      } else {
+        identified = 'PARTIAL'
+      }
+
+      const unverifiedOrRefuted = uniqueUrls.length === 0 || identified === 'NOT_IDENTIFIED_THIS_ROUND' || identified === 'REFUTED'
+
+      // Never trust a model's self-reported Tier A. Compute tier strictly from distinct root domains,
+      // and never assign Tier A to unidentified or refuted records.
+      const independentSourceCount = countIndependentSources(uniqueUrls)
+      const tier = unverifiedOrRefuted
+        ? 'C'
+        : (independentSourceCount >= 2 ? 'A' : independentSourceCount === 1 ? 'B' : 'C')
+
+      const rawRoleEvidence = String(x.roleEvidence || x.authorizationEvidence || '').trim()
+      const rawSourcingEvidence = String(x.sourcingEvidence || '').trim()
+      const rawTitleEvidence = String(x.titleEvidence || '').trim()
+      const rawReexportEvidence = String(x.reexportEvidence || '').trim()
+      const rawObservedEvidence = String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim()
+      const rawChannelType = String(x.channelType || x.tradePosition || x.type || '').trim()
+      const rawEngine = String(x.demandEngine || '').trim().toLowerCase()
+      const rawTags = Array.isArray(x.sourcingTags)
+        ? x.sourcingTags
+        : (typeof x.sourcingTags === 'string' && x.sourcingTags.trim() ? x.sourcingTags.split(/[,，;；·]+/) : [])
+      const cleanModelTags = [...new Set(rawTags.map(t => String(t).trim()).filter(t => VALID_SOURCING_TAGS.has(t)))]
+      const rawTitle = x.takesTitle
+      const hasBoolTitle = rawTitle === true || rawTitle === false || rawTitle === 'true' || rawTitle === 'false'
+      const rawReexport = String(x.reexportHub || '').trim().toLowerCase()
+
+      // Do NOT auto-validate model claims or evidence text via keyword/regex matching.
+      // Until a human reviews the linked source, official structured fields stay unverified/pending,
+      // and any model assertions + quoted text are recorded separately as "Model clue (unverified)".
+      const roleStatus = unverifiedOrRefuted ? 'UNKNOWN' : 'NEEDS_HUMAN'
+      const takesTitle = 'unknown'
+      const titleStatus = 'unknown'
+      const reexportHub = 'unknown'
+      const demandEngine = 'unknown'
+      const sourcingTags = []
+
+      let channelType
+      if (unverifiedOrRefuted && (!rawChannelType || AFFIRMATIVE_ROLE_RE.test(rawChannelType))) {
+        channelType = identified === 'REFUTED'
+          ? (zh ? '已反證（不列買家）' : 'Refuted (not a buyer)')
+          : (zh ? '待確認（未識別）' : 'Unverified (not identified)')
+      } else if (!rawChannelType) {
+        channelType = zh ? '待查候選' : 'Pending candidate'
+      } else if (AUTH_CLAIM_RE.test(rawChannelType)) {
+        channelType = zh ? '待查候選（授權待核）' : 'Pending candidate (authorization unverified)'
+      } else if (OEM_CLAIM_RE.test(rawChannelType)) {
+        channelType = zh ? '待查候選（OEM／貼牌待核）' : 'Pending candidate (OEM unverified)'
+      } else if (REEXPORT_CLAIM_RE.test(rawChannelType)) {
+        channelType = zh ? '待查候選（轉口待核）' : 'Pending candidate (re-export unverified)'
+      } else if (TITLE_CLAIM_RE.test(rawChannelType)) {
+        channelType = zh ? '待查候選（買斷待核）' : 'Pending candidate (title unverified)'
+      } else {
+        channelType = rawChannelType
+      }
+
+      const clueParts = []
+      if (rawChannelType && rawChannelType !== channelType) {
+        clueParts.push(zh ? `角色主張：${rawChannelType}` : `Role claim: ${rawChannelType}`)
+      }
+      if (rawRoleEvidence) {
+        clueParts.push(zh ? `授權／角色附文：${rawRoleEvidence}` : `Role/auth note: ${rawRoleEvidence}`)
+      }
+      if (hasBoolTitle || rawTitleEvidence) {
+        const val = hasBoolTitle ? String(rawTitle === true || rawTitle === 'true') : 'unspecified'
+        clueParts.push(zh
+          ? `買斷主張：${hasBoolTitle ? (val === 'true' ? '買斷' : '不買斷') : '未指明'}${rawTitleEvidence ? `（${rawTitleEvidence}）` : ''}`
+          : `Title claim: ${val}${rawTitleEvidence ? ` (${rawTitleEvidence})` : ''}`)
+      }
+      if (['yes', 'no'].includes(rawReexport) || rawReexportEvidence) {
+        const val = ['yes', 'no'].includes(rawReexport) ? rawReexport : 'unspecified'
+        clueParts.push(zh
+          ? `轉口主張：${val === 'yes' ? '轉口' : val === 'no' ? '非轉口' : '未指明'}${rawReexportEvidence ? `（${rawReexportEvidence}）` : ''}`
+          : `Re-export claim: ${val}${rawReexportEvidence ? ` (${rawReexportEvidence})` : ''}`)
+      }
+      if (cleanModelTags.length || rawSourcingEvidence) {
+        const tagText = cleanModelTags.map(t => SOURCING_TAGS[t][zh ? 1 : 0]).join(zh ? '、' : ', ')
+        clueParts.push(zh
+          ? `策略主張：${tagText || '未指明'}${rawSourcingEvidence ? `（${rawSourcingEvidence}）` : ''}`
+          : `Sourcing claim: ${tagText || 'unspecified'}${rawSourcingEvidence ? ` (${rawSourcingEvidence})` : ''}`)
+      }
+      if (VALID_DEMAND_ENGINES.has(rawEngine) && rawEngine !== 'unknown') {
+        clueParts.push(zh
+          ? `需求主張：${LIVE_ENGINE_LABELS[rawEngine][1]}`
+          : `Demand claim: ${LIVE_ENGINE_LABELS[rawEngine][0]}`)
+      }
+      const cluePrefix = zh ? '模型線索，未核對：' : 'Model clue (unverified): '
+      const modelClues = clueParts.length ? cluePrefix + clueParts.join(zh ? '；' : '; ') : ''
+
+      const modelCluesRaw = {
+        channelTypeClaim: rawChannelType || null,
+        roleEvidence: rawRoleEvidence || null,
+        takesTitleClaim: hasBoolTitle ? (rawTitle === true || rawTitle === 'true') : null,
+        titleEvidence: rawTitleEvidence || null,
+        reexportHubClaim: ['yes', 'no'].includes(rawReexport) ? rawReexport : null,
+        reexportEvidence: rawReexportEvidence || null,
+        demandEngineClaim: VALID_DEMAND_ENGINES.has(rawEngine) && rawEngine !== 'unknown' ? rawEngine : null,
+        sourcingTagsClaim: cleanModelTags,
+        sourcingEvidence: rawSourcingEvidence || null,
+      }
+
+      const merged = mergeUnknowns(x.unknowns, x.openUnknowns, zh)
+
       return {
         company: String(x.company || x.name).trim(),
         country: String(x.country || '').trim(),
-        channelType: String(x.channelType || x.type || (zh ? '待確認通路' : 'Channel to verify')).trim(),
+        identified,
+        roleStatus,
+        roleEvidence: '',
+        channelType,
+        takesTitle,
+        titleStatus,
+        titleEvidence: '',
+        reexportHub,
+        reexportEvidence: '',
+        demandEngine,
+        sourcingTags,
+        sourcingEvidence: '',
+        modelClues,
+        modelCluesRaw,
         website,
-        evidence: String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim(),
+        evidence: rawObservedEvidence,
         sourceUrls: uniqueUrls,
+        independentSourceCount,
         tier,
-        unknowns: String(x.unknowns || (Array.isArray(x.openUnknowns) ? x.openUnknowns.join('；') : '') || (zh ? '採購權限、實際訂量與更換意願待人工核實' : 'Buying authority, order volume, and switching intent remain unverified')).trim(),
+        requiredChecks: merged.required,
+        additionalUnknowns: merged.noteText,
+        unknowns: merged.combined,
         firstQuestion: String(x.firstQuestion || '').trim(),
       }
     })
@@ -253,9 +570,9 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
     mustInclude ? `Must relate to: ${mustInclude}.` : '',
     exclude ? `Exclude: ${exclude}.` : '',
     `Language for text fields: ${zh ? 'Traditional Chinese (繁體中文)' : 'English'}.`,
-    'Rules: Never invent company names or emails. Only include companies grounded in real search results. Always mark buying authority and intent as unverified.',
+    'Rules: Never invent company names or emails. Only include companies grounded in real search results. Multiple pages on the same website count as 1 source; Tier A requires at least 2 independent domains/organizations. Never infer title ownership, official authorization, sub-distribution, OEM outsourcing, or re-export status from type, catalogue, city, or showroom count alone. Always mark MOQ, channel power, stocking, credit terms, buying authority, and intent as unverified.',
     'Return ONLY a valid JSON array (no extra prose) where each item has keys:',
-    'company, country, channelType, website, evidence, sourceUrls (array of https URLs), confidenceTier ("A" if 2+ independent URLs else "B" or "C"), unknowns, firstQuestion.',
+    'company, country, identified ("Y"|"PARTIAL"|"NOT_IDENTIFIED_THIS_ROUND"|"REFUTED"), roleStatus ("TYPED"|"NEEDS_HUMAN"|"UNKNOWN"), channelType, takesTitle (true|false|"unknown"), titleStatus ("inferred"|"unknown"), titleEvidence, reexportHub ("yes"|"no"|"unknown"), reexportEvidence, demandEngine ("channel_led"|"project_led"|"hybrid"|"unknown"), sourcingTags (array), website, evidence, sourceUrls (array of https URLs), unknowns, firstQuestion.',
   ].filter(Boolean).join('\n')
 
   let res
@@ -305,21 +622,37 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
 
 export function buildLiveCsv(items, zh = true) {
   const headers = zh
-    ? ['公司名稱', '國家', '通路角色', '證據分級', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
-    : ['Company', 'Country', 'Channel Role', 'Tier', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
+    ? ['公司名稱', '國家', '識別狀態', '角色判斷', '貨物流位置', '買斷狀態', '需求驅動', '策略標籤', '轉口狀態', '模型線索（未核對）', '初篩分級（僅供初步線索）', '不同網域數（初步）', '官網', '來源網址', '產品線索', '必查確認項（待人工確認）', '模型補充待查', '首次關鍵提問']
+    : ['Company', 'Country', 'Identified', 'Role Status', 'Trade Position', 'Title Status', 'Demand Engine', 'Sourcing Tags', 'Re-export Hub', 'Model Clues (unverified)', 'Preliminary Tier (clue only)', 'Distinct Domains (preliminary)', 'Website', 'Source URLs', 'Observed Evidence', 'Mandatory Human Checks', 'Additional Unknowns', 'First Question']
   const rows = [
     headers.map(csvCell).join(','),
-    ...items.map(it => [
-      it.company,
-      it.country,
-      it.channelType,
-      it.tier,
-      it.website,
-      (it.sourceUrls || []).join(' | '),
-      it.evidence,
-      it.unknowns,
-      it.firstQuestion,
-    ].map(csvCell).join(',')),
+    ...items.map(it => {
+      const label = formatLiveStatus(it, zh)
+      const req = (Array.isArray(it.requiredChecks) && it.requiredChecks.length
+        ? it.requiredChecks
+        : REQUIRED_UNKNOWN_CHECKS.map(r => (zh ? r.zh : r.en))).join(zh ? '；' : '; ')
+      const addl = it.additionalUnknowns !== undefined ? it.additionalUnknowns : (it.unknowns || '')
+      return [
+        it.company,
+        it.country,
+        label.identified,
+        label.role,
+        it.channelType,
+        label.title,
+        label.engine,
+        label.tagText,
+        label.reexport,
+        it.modelClues || '',
+        it.tier,
+        String(it.independentSourceCount ?? countIndependentSources(it.sourceUrls)),
+        it.website,
+        (it.sourceUrls || []).join(' | '),
+        it.evidence,
+        req,
+        addl,
+        it.firstQuestion,
+      ].map(csvCell).join(',')
+    }),
   ]
   return '\uFEFF' + rows.join('\r\n')
 }
@@ -375,24 +708,29 @@ function renderLiveResultsMarkup(liveState, zh) {
     <div class="live-results-head">
       <div>
         <span class="live-badge-ok">${zh ? `即時搜尋結果 · 共 ${items.length} 家` : `LIVE RESULTS · ${items.length} COMPANIES`}</span>
-        <small>${zh ? '由你的 Gemini API 即時檢索；採購權與下單意願仍屬 UNKNOWN，請先人工核對官網。' : 'Fetched via your Gemini key. Buying authority & intent remain UNKNOWN—verify sites before outreach.'}</small>
+        <small>${zh ? '由你的 Gemini API 即時檢索；來源數與分級僅供初步線索，請以來源連結與人工核對為準。' : 'Fetched via your Gemini key. Source count and tier are preliminary clues only—verify linked sources manually.'}</small>
       </div>
       <button type="button" id="apiExportLiveCsv">${zh ? '下載即時名單 CSV' : 'Export live CSV'}</button>
     </div>
     <div class="live-cards">
-      ${items.map(it => `<article class="live-card">
+      ${items.map(it => {
+        const label = formatLiveStatus(it, zh)
+        return `<article class="live-card">
         <div class="live-card-top">
           <div>
             <strong>${esc(it.company)}</strong>
-            <small>${esc([it.channelType, it.country].filter(Boolean).join(' · '))}</small>
+            <small>${esc([it.channelType, it.demandEngine && it.demandEngine !== 'unknown' ? label.engine : '', Array.isArray(it.sourcingTags) && it.sourcingTags.length ? label.tagText : '', it.country].filter(Boolean).join(' · '))}</small>
+            <small>${esc(`${label.identified} · ${label.role} · ${label.title} · ${label.reexport} · ${zh ? '不同網域（初步）' : 'Distinct domains (prelim.)'}: ${it.independentSourceCount ?? 0}`)}</small>
           </div>
           <span class="live-tier live-tier-${esc(it.tier.toLowerCase())}">${esc(it.tier)}</span>
         </div>
         ${it.evidence ? `<p class="live-card-ev">${esc(it.evidence)}</p>` : ''}
+        ${it.modelClues ? `<p class="live-card-ev">${esc(it.modelClues)}</p>` : ''}
         <p class="live-card-unk"><b>${zh ? '待人工確認：' : 'Verify manually: '}</b>${esc(it.unknowns)}</p>
         ${it.firstQuestion ? `<p class="live-card-q"><b>${zh ? '首次提問：' : 'First ask: '}</b>${esc(it.firstQuestion)}</p>` : ''}
         ${it.sourceUrls.length ? `<div class="live-links">${it.sourceUrls.slice(0, 3).map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${idx === 0 && u === it.website ? (zh ? '官網 ↗' : 'Website ↗') : `${zh ? '來源' : 'Source'} ${idx + 1} ↗`}</a>`).join('')}</div>` : ''}
-      </article>`).join('')}
+      </article>`
+      }).join('')}
     </div>
     ${groundingUrls.length ? `<div class="live-grounding"><small><b>${zh ? 'Google 搜尋參考來源：' : 'Google Search grounding sources: '}</b>${groundingUrls.slice(0, 5).map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.title || g.url)}</a>`).join(' · ')}</small></div>` : ''}
   </div>`

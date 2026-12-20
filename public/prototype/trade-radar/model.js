@@ -1,4 +1,5 @@
 import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=3'
+import { deriveAnatomy, anatomyQuestions } from './anatomy.js?v=2'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})
 
@@ -89,8 +90,32 @@ export async function discover(q,excluded=[],ports=mock,scenarios=null,config=we
 
 // Deliberately omit scores and recommendations from the research handoff.
 export function researchBrief(row) {
-  return {demo:true,company:row.name,market:row.country[0],domain:row.domain,
-    category:row.query.product,sources:row.evidence.map(s=>s.ref),verification:row.verification}
+  const anatomy = deriveAnatomy(row)
+  return {
+    demo:true,
+    company:row.name,
+    market:row.country[0],
+    domain:row.domain,
+    category:row.query.product,
+    sources:row.evidence.map(s=>s.ref),
+    verification:row.verification,
+    identified:anatomy.identified,
+    roleStatus:anatomy.roleStatus,
+    takesTitle:anatomy.takesTitle,
+    titleStatus:anatomy.titleStatus,
+    reexportHub:anatomy.reexportHub,
+    anatomy:{
+      tradePosition:anatomy.tradePosition,
+      takesTitle:anatomy.takesTitle,
+      titleStatus:anatomy.titleStatus,
+      reexportHub:anatomy.reexportHub,
+      demandEngine:anatomy.demandEngine,
+      sourcingTags:anatomy.sourcingTags,
+      inferredHypotheses:anatomy.inferredHypotheses,
+      evidenceLevels:anatomy.evidenceLevels,
+    },
+    openQuestions:anatomyQuestions(anatomy,false),
+  }
 }
 
 export function csv(rows) {

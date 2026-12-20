@@ -1,7 +1,8 @@
-import { weights } from './model.js?v=4'
+import { weights } from './model.js?v=6'
 import { types } from './providers.js?v=3'
 import { copy } from './copy.js'
 import { tier, tierClass } from './guide.js?v=6'
+import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
@@ -231,6 +232,7 @@ export function renderCompareDeck(host, rows, options) {
         <span class="score ${tierClass(k)}">${r.score === null ? tr('unknown') : r.score + ' · ' + k}</span>
       </div>
       ${tags ? `<div class="cmp-tags">${tags}</div>` : ''}
+      ${renderAnatomyCompact(deriveAnatomy(r), zh)}
       <div class="cmp-gate gate-${gate.level}">
         <b>${esc(gate.badge)}</b>
         <span>${t('Checks', '查核')} ${gate.done}/${gate.total}</span>
@@ -277,8 +279,11 @@ export function buildComparePrint(rows, options) {
     <thead><tr><th>${t('Dimension', '比較維度')}</th>${headerCells}</tr></thead>
     <tbody>
       ${rowHtml(t('Fit score', '商業匹配度'), r => r.score === null ? tr('unknown') : `${r.score} / 100 (${tier(r.score)})`)}
+      ${rowHtml(t('Buyer anatomy', '三軸解剖'), r => formatAnatomyChips(deriveAnatomy(r), zh).join(' · '))}
+      ${rowHtml(t('Identity / role / title', '識別／角色／買斷'), r => { const a = deriveAnatomy(r); const i = zh ? 1 : 0; return `${(IDENTIFIED_STATES[a.identified] ?? IDENTIFIED_STATES.PARTIAL)[i]} · ${(ROLE_STATUS[a.roleStatus] ?? ROLE_STATUS.UNKNOWN)[i]} · ${titleDisplayLabel(a, zh)}` })}
       ${rowHtml(t('Readiness gate', '出手門檻'), r => { const g = evaluateGate(r, getChecks(r.id), zh); return `${g.badge} (${g.done}/${g.total})` })}
       ${rowHtml(t('Sources / contact', '來源數／示範信箱'), r => `${tr(r.confidence)} (${r.evidence.length}) · ${r.contact ?? tr('unknown')}`)}
+      ${rowHtml(t('Ask a human', '留給人問'), r => anatomyQuestions(deriveAnatomy(r), zh).join('；'))}
       ${rowHtml(t('Verified checks', '已核實項目'), r => evaluateGate(r, getChecks(r.id), zh).verified.join('；') || t('None yet', '尚未勾選'))}
       ${rowHtml(t('Remaining gaps', '尚待確認'), r => evaluateGate(r, getChecks(r.id), zh).open.join('；') || t('All 3 ticked', '三項已勾選'))}
       ${rowHtml(t('Risk note', '風險提醒'), r => risk(r))}

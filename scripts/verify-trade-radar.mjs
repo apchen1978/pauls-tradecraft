@@ -200,3 +200,319 @@ test('UAE wallpaper spec simulator re-ranks routes on width, fire rating and MOQ
   assert.equal(compareWall(0,'both',true),null)
   assert.equal(compareWall(100,'999',true),null)
 })
+
+test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and powers consistent handoff & live-blueprint v2', async()=>{
+  const {deriveAnatomy,anatomyQuestions,formatAnatomyChips,renderAnatomyBlock}=await import('../public/prototype/trade-radar/anatomy.js')
+  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload,countIndependentSources,sourceHostKey,hasSubstantiveEvidence,mergeUnknowns}=await import('../public/prototype/trade-radar/live-blueprint.js')
+
+  const {rows}=await discover(q)
+  const dist=rows.find(r=>r.id==='ae0')
+  const distProject=rows.find(r=>r.id==='ae1')
+  const importer=rows.find(r=>r.id==='ae2')
+  const wholesaler=rows.find(r=>r.id==='ae6')
+  const unknown=rows.find(r=>r.id==='ae5')
+  const contractor=rows.find(r=>r.id==='ae9')
+  const maker=rows.find(r=>r.id==='ae4')
+  const brand=rows.find(r=>r.id==='ae8')
+
+  // Every synthetic lead keeps title, re-export, MOQ, channel power, and service terms unknown
+  // and never claims authorized/sub-distributor, OEM outsourcing, or maker-buyer from type/signal/catalogue alone.
+  for(const row of [dist,distProject,importer,wholesaler,unknown,contractor,maker,brand]){
+    const a=deriveAnatomy(row)
+    assert.equal(a.reexportHub,'unknown')
+    assert.equal(a.channelPower,'unknown')
+    assert.equal(a.serviceTerms,'unknown')
+    assert.equal(a.moqStatus,'unknown')
+    assert.notEqual(a.takesTitle,true)
+    assert.notEqual(a.tradePosition,'authorized_distributor')
+    assert.notEqual(a.tradePosition,'sub_distributor')
+    assert.deepEqual(a.sourcingTags,[])
+    assert.notEqual(a.roleStatus,'TYPED')
+    assert.ok(anatomyQuestions(a,true).length>=1)
+    assert.ok(anatomyQuestions(a,false).length>=1)
+  }
+
+  // Consistency guard: when title is unconfirmed, chips and detail block must NOT assert "takes title / 買斷" as confirmed
+  for(const row of [dist,distProject,importer,brand]){
+    const a=deriveAnatomy(row)
+    assert.equal(a.titleStatus,'unknown')
+    assert.ok(formatAnatomyChips(a,true).includes('買斷待核'))
+    assert.ok(formatAnatomyChips(a,false).includes('Title TBD'))
+    assert.doesNotMatch(renderAnatomyBlock(a,true),/已證實買斷/)
+    assert.doesNotMatch(renderAnatomyBlock(a,false),/Takes title \(confirmed\)/)
+  }
+
+  // Conversely, when title IS explicitly confirmed, follow-up questions must NOT re-ask whether they take title
+  const confirmedLead={
+    ...dist,
+    verifiedAnatomy:{takesTitle:true,roleConfirmed:true,tradePositionConfirmed:true,tradePosition:'authorized_distributor'},
+  }
+  const confirmedA=deriveAnatomy(confirmedLead)
+  assert.equal(confirmedA.takesTitle,true)
+  assert.equal(confirmedA.titleStatus,'confirmed')
+  assert.equal(confirmedA.roleStatus,'TYPED')
+  const confirmedQsZh=anatomyQuestions(confirmedA,true).join(' ')
+  const confirmedQsEn=anatomyQuestions(confirmedA,false).join(' ')
+  assert.match(confirmedQsZh,/已確認買斷條件下/)
+  assert.doesNotMatch(confirmedQsZh,/買斷直接進口.*佣金代理/)
+  assert.match(confirmedQsEn,/Given confirmed title transfer/)
+  assert.doesNotMatch(confirmedQsEn,/or act on commission/)
+
+  // Specific type-to-anatomy counterexample checks
+  assert.equal(deriveAnatomy(dist).identified,'Y')
+  assert.equal(deriveAnatomy(dist).roleStatus,'NEEDS_HUMAN')
+  assert.equal(deriveAnatomy(dist).tradePosition,'distributor_candidate')
+  assert.equal(deriveAnatomy(distProject).tradePosition,'distributor_candidate')
+  assert.equal(deriveAnatomy(brand).tradePosition,'brand_operator')
+  assert.equal(deriveAnatomy(brand).evidenceLevels.sourcingTags,'inferred')
+  assert.deepEqual(deriveAnatomy(maker).sourcingTags,[])
+  assert.ok(deriveAnatomy(maker).inferredHypotheses.includes('maker_external_buying_unconfirmed'))
+  assert.equal(deriveAnatomy(unknown).identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(deriveAnatomy(unknown).roleStatus,'UNKNOWN')
+  assert.equal(deriveAnatomy(contractor).demandEngine,'project_led')
+  assert.equal(deriveAnatomy(contractor).roleStatus,'NEEDS_HUMAN')
+  assert.ok(formatAnatomyChips(deriveAnatomy(brand),true).some(c=>c.includes('品牌候選')))
+
+  // Local print workshop in SG is flagged as needing human confirmation and keeps tradePosition unknown
+  const sg=(await discover({...q,product:'Travel backpacks',country:'Singapore'})).rows
+  assert.equal(deriveAnatomy(sg.find(r=>r.id==='sg1')).roleStatus,'NEEDS_HUMAN')
+  assert.equal(deriveAnatomy(sg.find(r=>r.id==='sg1')).tradePosition,'unknown')
+
+  // researchBrief aligns with v2 fields while still omitting score
+  const brief=researchBrief(dist)
+  assert.equal('score' in brief,false)
+  assert.equal(brief.identified,'Y')
+  assert.equal(brief.roleStatus,'NEEDS_HUMAN')
+  assert.equal(brief.takesTitle,'unknown')
+  assert.equal(brief.titleStatus,'unknown')
+  assert.equal(brief.reexportHub,'unknown')
+  assert.equal(brief.anatomy.reexportHub,'unknown')
+  assert.ok(brief.openQuestions.length>=1)
+
+  // Live blueprint v2 prompt & schema keep MOQ requirement and aligned fields
+  const liveZh=buildLiveSearchBrief({query:q,zh:true})
+  const liveEn=buildLiveSearchBrief({query:q,zh:false})
+  assert.equal(liveZh.jsonSpec.schemaVersion,'trade-radar.live-brief.v2')
+  assert.equal(liveZh.jsonSpec.guardrails.neverInferReexportFromCityOrShowroom,true)
+  assert.equal(liveZh.jsonSpec.guardrails.sameSitePagesCountAsOneSource,true)
+  assert.equal(liveZh.jsonSpec.guardrails.ignoreSelfReportedTier,true)
+  assert.equal(liveZh.jsonSpec.guardrails.moqRequiresHumanVerification,true)
+  assert.ok(liveZh.jsonSpec.buyerAnatomyFramework.humanOnlyFields.includes('moq'))
+  assert.ok(liveZh.jsonSpec.buyerAnatomyFramework.humanOnlyFields.includes('channelPower'))
+  for(const k of ['identified','roleStatus','takesTitle','titleStatus','reexportHub','independentSourceCount']){
+    assert.ok(liveZh.jsonSpec.outputFields.includes(k),k)
+  }
+  assert.match(liveZh.promptText,/起訂量（MOQ）/)
+  assert.match(liveEn.promptText,/\bMOQ\b/)
+  assert.match(liveZh.promptText,/買斷狀態/)
+  assert.match(liveZh.promptText,/同一網站的不同頁面只算 1 個來源/)
+  assert.match(liveEn.promptText,/Multiple pages on the same website count as 1 source/)
+
+  // Independent source counting treats subdomains/www/multi-part ccTLD pages of one site as 1 source
+  assert.equal(sourceHostKey('https://www.demo.co.uk/about'),'demo.co.uk')
+  assert.equal(sourceHostKey('https://shop.demo.co.uk/catalogue'),'demo.co.uk')
+  assert.equal(countIndependentSources(['https://www.demo.example/a','https://shop.demo.example/b']),1)
+  assert.equal(countIndependentSources(['https://demo.example/a','https://directory.example/demo']),2)
+
+  // Counterexamples in parseLiveGeminiPayload:
+  // 1) Self-reported Tier A with 2 same-site pages -> downgraded to B, roleStatus TYPED -> NEEDS_HUMAN
+  const sameSite=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Same Site Co',country:'UAE',identified:'Y',roleStatus:'TYPED',channelType:'Distributor',
+    takesTitle:true,demandEngine:'project_led',sourcingTags:['oem_private_label','invented_tag'],
+    website:'https://www.samesite.example/home',sourceUrls:['https://shop.samesite.example/catalog'],
+    confidenceTier:'A',
+  }])}]}}]},true)
+  assert.equal(sameSite.items[0].independentSourceCount,1)
+  assert.equal(sameSite.items[0].tier,'B')
+  assert.equal(sameSite.items[0].roleStatus,'NEEDS_HUMAN')
+  // Uncited takesTitle=true is rejected back to unknown, and uncited OEM tag is filtered out
+  assert.equal(sameSite.items[0].takesTitle,'unknown')
+  assert.equal(sameSite.items[0].titleStatus,'unknown')
+  assert.deepEqual(sameSite.items[0].sourcingTags,[])
+
+  // 2) Self-reported Tier A with 0 valid URLs -> downgraded to C, NOT_IDENTIFIED_THIS_ROUND, UNKNOWN
+  const noUrl=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Ghost Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    website:'javascript:alert(1)',sourceUrls:['not-a-url'],confidenceTier:'A',takesTitle:true,titleEvidence:'claim',
+  }])}]}}]},false)
+  assert.equal(noUrl.items[0].independentSourceCount,0)
+  assert.equal(noUrl.items[0].tier,'C')
+  assert.equal(noUrl.items[0].identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(noUrl.items[0].roleStatus,'UNKNOWN')
+  assert.equal(noUrl.items[0].takesTitle,'unknown')
+  assert.match(noUrl.items[0].unknowns,/\bMOQ\b/)
+
+  // 3) Truly independent 2 domains with model assertions & text notes:
+  // Without human review, NO assertion (title, re-export, authorization, OEM, demandEngine)
+  // is auto-promoted from text matching. All stay pending/unknown while preserving model claims as unverified clues.
+  const twoDomains=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Verified Demo Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Authorized distributor',roleEvidence:'Brand official distributor locator lists Verified Demo Co',
+    takesTitle:true,titleEvidence:'Published wholesale terms on dealer portal',
+    reexportHub:'yes',reexportEvidence:'Bonded re-export licence listed on customs record',
+    demandEngine:'project_led',
+    sourcingTags:['oem_private_label'],sourcingEvidence:'Company catalogue offers OEM private label lines',
+    website:'https://verified.example',sourceUrls:['https://official-directory.example/verified'],
+  }])}]}}]},true)
+  assert.equal(twoDomains.items[0].independentSourceCount,2)
+  assert.equal(twoDomains.items[0].tier,'A')
+  assert.equal(twoDomains.items[0].roleStatus,'NEEDS_HUMAN')
+  assert.equal(twoDomains.items[0].channelType,'待查候選（授權待核）')
+  assert.equal(twoDomains.items[0].takesTitle,'unknown')
+  assert.equal(twoDomains.items[0].titleStatus,'unknown')
+  assert.equal(twoDomains.items[0].reexportHub,'unknown')
+  assert.equal(twoDomains.items[0].demandEngine,'unknown')
+  assert.deepEqual(twoDomains.items[0].sourcingTags,[])
+  assert.match(twoDomains.items[0].modelClues,/^模型線索，未核對：/)
+  assert.match(twoDomains.items[0].modelClues,/Published wholesale terms on dealer portal/)
+  assert.match(twoDomains.items[0].modelClues,/Bonded re-export licence/)
+  assert.match(twoDomains.items[0].modelClues,/OEM private label lines/)
+  assert.equal(twoDomains.items[0].modelCluesRaw.takesTitleClaim,true)
+  assert.equal(twoDomains.items[0].modelCluesRaw.reexportHubClaim,'yes')
+  assert.deepEqual(twoDomains.items[0].modelCluesRaw.sourcingTagsClaim,['oem_private_label'])
+
+  // 3b) Contradicting evidence ("evidence negates claim") & irrelevant evidence in ZH and EN
+  const contradictingAndIrrelevantZh=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([
+    {
+      company:'Negating Proof Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'Authorized distributor',roleEvidence:'官方名錄已將本公司移除，無授權關係',
+      takesTitle:true,titleEvidence:'本頁明示不買斷，僅收佣金',
+      reexportHub:'yes',reexportEvidence:'僅供本地門市零售，不辦理出口',
+      sourcingTags:['oem_private_label'],sourcingEvidence:'全線外購現貨，不做 OEM 貼牌',
+      website:'https://neg.example',sourceUrls:['https://dir.example/neg'],
+    },
+    {
+      company:'Irrelevant Proof Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'OEM Distributor',roleEvidence:'本店週一至週五營業並提供免費停車',
+      takesTitle:true,titleEvidence:'店內備有咖啡與免費 Wi-Fi',
+      reexportHub:'yes',reexportEvidence:'公司成立於 2005 年，鄰近捷運站',
+      sourcingTags:['oem_private_label'],sourcingEvidence:'團隊友善且交通便利',
+      website:'https://irr.example',sourceUrls:['https://dir.example/irr'],
+    },
+  ])}]}}]},true)
+  for(const item of contradictingAndIrrelevantZh.items){
+    assert.equal(item.roleStatus,'NEEDS_HUMAN',item.company)
+    assert.equal(item.takesTitle,'unknown',item.company)
+    assert.equal(item.titleStatus,'unknown',item.company)
+    assert.equal(item.reexportHub,'unknown',item.company)
+    assert.deepEqual(item.sourcingTags,[],item.company)
+    assert.equal(item.demandEngine,'unknown',item.company)
+    assert.match(item.channelType,/^待查候選（/,item.company)
+    assert.match(item.modelClues,/^模型線索，未核對：/,item.company)
+    assert.equal(item.requiredChecks.length,5,item.company)
+  }
+  assert.match(contradictingAndIrrelevantZh.items[0].modelClues,/本頁明示不買斷，僅收佣金/)
+  assert.match(contradictingAndIrrelevantZh.items[1].modelClues,/免費停車/)
+
+  const contradictingEn=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Negating Proof EN',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Authorized distributor',roleEvidence:'Showroom offers free Wi-Fi and weekend parking',
+    takesTitle:true,titleEvidence:'Terms explicitly state no title transfer; commission agent only',
+    reexportHub:'yes',reexportEvidence:'Domestic retail only; does not export',
+    sourcingTags:['oem_private_label'],sourcingEvidence:'Founded in 2005 near the central station',
+    website:'https://neg-en.example',sourceUrls:['https://dir.example/neg-en'],
+  }])}]}}]},false)
+  assert.equal(contradictingEn.items[0].takesTitle,'unknown')
+  assert.equal(contradictingEn.items[0].reexportHub,'unknown')
+  assert.deepEqual(contradictingEn.items[0].sourcingTags,[])
+  assert.equal(contradictingEn.items[0].channelType,'Pending candidate (authorization unverified)')
+  assert.match(contradictingEn.items[0].modelClues,/^Model clue \(unverified\):/)
+  assert.match(contradictingEn.items[0].modelClues,/no title transfer/)
+
+  // CSV keeps structured columns pending/unverified and puts raw model assertions under Model Clues (unverified)
+  const csvZh=buildLiveCsv(contradictingAndIrrelevantZh.items,true)
+  const csvEn=buildLiveCsv(contradictingEn.items,false)
+  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','模型線索（未核對）','初篩分級（僅供初步線索）','不同網域數（初步）','必查確認項（待人工確認）','模型補充待查']){
+    assert.ok(csvZh.includes(col),col)
+  }
+  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Model Clues (unverified)','Preliminary Tier (clue only)','Distinct Domains (preliminary)','Mandatory Human Checks','Additional Unknowns']){
+    assert.ok(csvEn.includes(col),col)
+  }
+  assert.match(csvZh,/買斷待核/)
+  assert.match(csvZh,/轉口待核/)
+  assert.match(csvZh,/模型線索，未核對：/)
+  assert.doesNotMatch(csvZh,/推測買斷|true \(inferred\)|oem_private_label|project_led|NOT_IDENTIFIED_THIS_ROUND/)
+  assert.match(csvEn,/Title unverified/)
+  assert.match(csvEn,/Re-export unverified/)
+  assert.match(csvEn,/Model clue \(unverified\):/)
+  assert.doesNotMatch(csvEn,/Title inferred|true \(inferred\)|oem_private_label|project_led/)
+
+  // Placeholder, negated, unknown, and hedged evidence strings must NOT validate takesTitle or reexportHub
+  for(const junk of [
+    'unknown','N/A','na','TBD','待查','未知','無資訊','無證據','—','?','yes','',
+    'No clear evidence of title transfer found on the site',
+    'Not confirmed whether they re-export',
+    '官网未明确说明是否买断',
+    '官網未明確說明是否買斷',
+    '目前無法判定是否轉口',
+    '可能為區域轉口中心',
+    'May take title depending on order',
+  ]){
+    assert.equal(hasSubstantiveEvidence(junk),false,`should reject: ${junk}`)
+  }
+  assert.equal(hasSubstantiveEvidence('Published wholesale payment terms on dealer page'),true)
+  const junkEvidence=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Junk Evidence Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Distributor',takesTitle:true,titleEvidence:'官網未明確說明是否買斷',
+    reexportHub:'yes',reexportEvidence:'Not confirmed whether they re-export',
+    website:'https://junk.example',sourceUrls:['https://dir.example/junk'],
+  }])}]}}]},true)
+  assert.equal(junkEvidence.items[0].takesTitle,'unknown')
+  assert.equal(junkEvidence.items[0].titleEvidence,'')
+  assert.equal(junkEvidence.items[0].reexportHub,'unknown')
+  assert.equal(junkEvidence.items[0].reexportEvidence,'')
+
+  // NOT_IDENTIFIED_THIS_ROUND and REFUTED must NOT be upgraded to Tier A or affirmative roles even with 2 distinct URLs
+  const protectedStates=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([
+    {
+      company:'Unidentified Two-URL Co',country:'UAE',identified:'NOT_IDENTIFIED_THIS_ROUND',roleStatus:'TYPED',
+      channelType:'Authorized distributor',takesTitle:true,titleEvidence:'Wholesale page exists',
+      reexportHub:'yes',reexportEvidence:'Dubai hub claim',sourcingTags:['oem_private_label'],
+      demandEngine:'project_led',website:'https://a.example',sourceUrls:['https://b.example/entry'],confidenceTier:'A',
+    },
+    {
+      company:'Refuted Two-URL Co',country:'UAE',identified:'REFUTED',roleStatus:'TYPED',
+      channelType:'OEM Distributor',takesTitle:true,titleEvidence:'Old archive',
+      reexportHub:'yes',reexportEvidence:'Old brochure',sourcingTags:['oem_private_label','maker_buyer'],
+      demandEngine:'hybrid',website:'https://c.example',sourceUrls:['https://d.example/archive'],confidenceTier:'A',
+    },
+    {
+      company:'No Source Affirmative Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'Authorized exclusive OEM distributor',takesTitle:true,titleEvidence:'Claim only',
+      reexportHub:'yes',reexportEvidence:'Claim only',sourcingTags:['oem_private_label'],
+      website:'',sourceUrls:[],confidenceTier:'A',
+    },
+  ])}]}}]},true)
+  for(const item of protectedStates.items){
+    assert.equal(item.tier,'C',item.company)
+    assert.equal(item.roleStatus,'UNKNOWN',item.company)
+    assert.equal(item.takesTitle,'unknown',item.company)
+    assert.equal(item.reexportHub,'unknown',item.company)
+    assert.deepEqual(item.sourcingTags,[],item.company)
+    assert.equal(item.demandEngine,'unknown',item.company)
+    assert.doesNotMatch(item.channelType,/Authorized|OEM|授權|獨家/i,item.company)
+  }
+  assert.equal(protectedStates.items[0].identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(protectedStates.items[1].identified,'REFUTED')
+  assert.equal(protectedStates.items[2].identified,'NOT_IDENTIFIED_THIS_ROUND')
+
+  // mergeUnknowns incorporates BOTH unknowns and openUnknowns and unconditionally keeps all 5 mandatory checks
+  // even when the model claims they are "confirmed / 已確認".
+  const mergedZh=mergeUnknowns('MOQ 已確認；買斷已確認；交期未明',['授權已確認','採購權限已確認','更換意願已確認','MOQ 已確認'],true)
+  assert.equal(mergedZh.required.length,5)
+  for(const req of ['MOQ（起訂量）','採購權限','買斷與否','官方授權','更換供應商意願']){
+    assert.ok(mergedZh.required.includes(req),req)
+    assert.match(mergedZh.combined,new RegExp(req.replace(/[（）]/g,'.')))
+  }
+  assert.match(mergedZh.noteText,/交期未明/)
+  assert.equal(mergedZh.noteText.split('MOQ 已確認').length-1,1)
+
+  const mergedEn=mergeUnknowns('MOQ confirmed; title transfer verified',['official authorization confirmed','switching intent confirmed','lead time unclear'],false)
+  assert.equal(mergedEn.required.length,5)
+  for(const req of ['MOQ','buying authority','title transfer','official authorization','switching intent']){
+    assert.ok(mergedEn.required.includes(req),req)
+    assert.match(mergedEn.combined,new RegExp(req,'i'))
+  }
+  assert.match(mergedEn.noteText,/lead time unclear/i)
+  assert.equal(liveZh.jsonSpec.guardrails.distinctDomainsOnlyPreliminary,true)
+})

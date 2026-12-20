@@ -678,6 +678,10 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(page.locator('#compareDeck .cmp-card')).toHaveCount(2)
     await expect(page.locator('#compareDeck')).toContainText('Oriel Bay')
     await expect(page.locator('#compareDeck')).toContainText('Dune Meridian')
+    await expect(page.locator('#compareDeck .anatomy-row')).toHaveCount(2)
+    await expect(page.locator('#compareDeck .cmp-ask')).toHaveCount(2)
+    await expect(page.locator('#compareDeck')).not.toContainText(lang==='zh'?'已證實買斷':'Takes title (confirmed)')
+    await expect(page.locator('#compareDeck')).toContainText(lang==='zh'?'買斷待核':'Title TBD')
     await expect(page.locator('#compareDeck')).toContainText('3/3')
     await fit()
     await page.locator('#comparePrint').click()
@@ -778,6 +782,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await dlg.locator('#apiCustomProduct').fill(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     await dlg.locator('#apiCustomCountry').fill(lang==='zh'?'日本':'Japan')
     await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'起訂量（MOQ）':'MOQ')
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])
     await dlg.locator('#apiCopyPrompt').click()
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
@@ -800,6 +805,8 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                   {
                     company: 'Kyoto Leaf Imports',
                     country: lang==='zh'?'日本':'Japan',
+                    identified: 'Y',
+                    roleStatus: 'TYPED',
                     channelType: lang==='zh'?'茶葉進口商':'Tea Importer',
                     website: 'https://kyotoleaf.example',
                     evidence: lang==='zh'?'官網列有台灣高山烏龍系列':'Catalogue lists Taiwanese high-mountain oolong',
@@ -807,6 +814,26 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                     confidenceTier: 'A',
                     unknowns: lang==='zh'?'採購權與MOQ待人工核實':'Buying authority and MOQ unverified',
                     firstQuestion: lang==='zh'?'貴司本季是否開放新茶園送樣？':'Are you reviewing new tea estates this season?',
+                  },
+                  {
+                    company: 'Same Domain Tea Co',
+                    country: lang==='zh'?'日本':'Japan',
+                    identified: 'Y',
+                    roleStatus: 'TYPED',
+                    channelType: lang==='zh'?'授權經銷商':'Authorized distributor',
+                    roleEvidence: lang==='zh'?'本店週一至週五營業並提供免費停車':'Showroom offers free Wi-Fi and weekend parking',
+                    takesTitle: true,
+                    titleEvidence: lang==='zh'?'本頁明示不買斷，僅收佣金':'Terms explicitly state no title transfer; commission agent only',
+                    reexportHub: 'yes',
+                    reexportEvidence: lang==='zh'?'公司成立於 2005 年，鄰近車站':'Founded in 2005 near the central station',
+                    sourcingTags: ['oem_private_label'],
+                    sourcingEvidence: lang==='zh'?'團隊友善且交通便利':'Friendly team and easy transit',
+                    website: 'https://www.samedomain.example',
+                    evidence: lang==='zh'?'同站兩個頁面':'Two pages on the same website',
+                    sourceUrls: ['https://www.samedomain.example/about', 'https://shop.samedomain.example/catalogue'],
+                    unknowns: lang==='zh'?'MOQ 已確認；交期未明':'MOQ confirmed; lead time unclear',
+                    openUnknowns: lang==='zh'?['授權已確認','樣品費待談']:['official authorization confirmed','sample fee open'],
+                    confidenceTier: 'A',
                   },
                 ]),
               }],
@@ -822,14 +849,41 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await dlg.locator('#apiRunLive').click()
     await expect(dlg.locator('#liveResultsWrap')).toBeVisible()
     expect(sentHeaderKey).toBe('AIza-test-demo-key')
-    await expect(dlg.locator('.live-card')).toHaveCount(1)
-    await expect(dlg.locator('.live-card')).toContainText('Kyoto Leaf Imports')
+    await expect(dlg.locator('.live-card')).toHaveCount(2)
+    await expect(dlg.locator('.live-card').nth(0)).toContainText('Kyoto Leaf Imports')
+    await expect(dlg.locator('.live-card').nth(0).locator('.live-tier')).toHaveText('A')
+    const card2=dlg.locator('.live-card').nth(1)
+    await expect(card2).toContainText('Same Domain Tea Co')
+    await expect(card2.locator('.live-tier')).toHaveText('B')
+    await expect(card2).toContainText(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
+    await expect(card2).toContainText(lang==='zh'?'買斷待核':'Title unverified')
+    await expect(card2).toContainText(lang==='zh'?'轉口待核':'Re-export unverified')
+    await expect(card2).toContainText(lang==='zh'?'模型線索，未核對：':'Model clue (unverified):')
+    await expect(card2).toContainText(lang==='zh'?'本頁明示不買斷，僅收佣金':'no title transfer')
+    await expect(card2).toContainText(lang==='zh'?'免費停車':'free Wi-Fi')
+    await expect(card2).toContainText(lang==='zh'?'不同網域（初步）: 1':'Distinct domains (prelim.): 1')
+    await expect(card2).toContainText(lang==='zh'?'必查：MOQ（起訂量）；採購權限；買斷與否；官方授權；更換供應商意願':'Mandatory checks: MOQ; buying authority; title transfer; official authorization; switching intent')
+    await expect(card2).toContainText(lang==='zh'?'樣品費待談':'sample fee open')
+    await expect(card2).not.toContainText('NEEDS_HUMAN')
     // Ensure key is never stored in localStorage
     expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('AIza-test-demo-key')
     const csvPromise=page.waitForEvent('download')
     await dlg.locator('#apiExportLiveCsv').click()
     const csvDl=await csvPromise
     expect(csvDl.suggestedFilename()).toBe(`trade-radar-live-results-${lang}.csv`)
+    const liveCsvText=await readFile(await csvDl.path(),'utf8')
+    expect(liveCsvText).toContain(lang==='zh'?'識別狀態':'Identified')
+    expect(liveCsvText).toContain(lang==='zh'?'角色判斷':'Role Status')
+    expect(liveCsvText).toContain(lang==='zh'?'買斷狀態':'Title Status')
+    expect(liveCsvText).toContain(lang==='zh'?'模型線索（未核對）':'Model Clues (unverified)')
+    expect(liveCsvText).toContain(lang==='zh'?'本頁明示不買斷，僅收佣金':'no title transfer')
+    expect(liveCsvText).toContain(lang==='zh'?'免費停車':'free Wi-Fi')
+    expect(liveCsvText).toContain(lang==='zh'?'不同網域數（初步）':'Distinct Domains (preliminary)')
+    expect(liveCsvText).toContain(lang==='zh'?'必查確認項（待人工確認）':'Mandatory Human Checks')
+    expect(liveCsvText).toContain(lang==='zh'?'模型補充待查':'Additional Unknowns')
+    expect(liveCsvText).toContain(lang==='zh'?'待查候選（授權待核）':'Pending candidate (authorization unverified)')
+    expect(liveCsvText).toContain(lang==='zh'?'樣品費待談':'sample fee open')
+    expect(liveCsvText).not.toContain('NEEDS_HUMAN')
     await dlg.locator('#apiClearKey').click()
     await expect(dlg.locator('#liveResultsWrap')).toHaveCount(0)
     await expect(dlg.locator('#apiGeminiKey')).toHaveValue('')
@@ -839,7 +893,13 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await dlg.locator('[data-api-provider="deepseek"]').click()
     await expect(dlg).toContainText('DEEPSEEK_API_KEY')
     const parsed=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
-    expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v1')
+    expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v2')
+    expect(parsed.buyerAnatomyFramework.humanOnlyFields).toContain('moq')
+    expect(parsed.buyerAnatomyFramework.humanOnlyFields).toContain('channelPower')
+    expect(parsed.guardrails.neverInferReexportFromCityOrShowroom).toBe(true)
+    expect(parsed.guardrails.sameSitePagesCountAsOneSource).toBe(true)
+    expect(parsed.guardrails.ignoreSelfReportedTier).toBe(true)
+    expect(parsed.guardrails.moqRequiresHumanVerification).toBe(true)
     expect(parsed.provider.id).toBe('deepseek')
     expect(parsed.criteria.product).toBe(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     const dlPromise=page.waitForEvent('download')
