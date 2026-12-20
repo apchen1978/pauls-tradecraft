@@ -23,7 +23,8 @@ for (const width of [390, 768, 1440]) {
         const card = section.locator("article").nth(index);
         if (destination === "roomverse-3d") {
           // ROOMVERSE is a series card: one cover and one button per open room, in order Room 01 to Room 04.
-          const covers = card.locator("a:has(img)"), buttons = card.locator("a:not(:has(img))");
+          const covers = card.locator("a:has(img)"), buttons = card.locator('a[href^="/prototype/roomverse-3d/"]:not(:has(img))');
+          await expect(card.locator('a[href^="https://www.youtube.com/"], a[href^="https://youtu.be/"]')).toHaveCount(2);
           await expect(covers).toHaveCount(4); await expect(buttons).toHaveCount(4);
           for (const [i, path] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/kitchen/", "/prototype/roomverse-3d/cafe/"].entries()) {
             await expect(covers.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`); // the home cover marks the entry route; each room owns its default mood

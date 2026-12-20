@@ -51,7 +51,10 @@ function SkipLink() {
 // into the library or the collapsed works catalog land on visible content.
 function revealHash(hash) {
   if (!hash || hash.length < 2) return null;
-  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  const id = decodeURIComponent(hash.slice(1));
+  // The mobile version of the MG card replaces its desktop counterpart.
+  const compactMG = id === "garage-mg-mini-demo" && window.matchMedia("(max-width: 767px)").matches;
+  const target = document.getElementById(compactMG ? "mg-spotlight" : id);
   if (!target) return null;
   let expanded = false;
   for (let el = target.parentElement; el; el = el.parentElement) {

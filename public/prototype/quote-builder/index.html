@@ -30,10 +30,12 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     @media print{@page{size:A4;margin:14mm}html,body{background:#fff!important}.shell{max-width:none;padding:0}.top,.hero,.templates,.editor,.follow,.footer,#status,.demo-contact{display:none!important}.grid{display:block}.preview.panel{padding:0;border:0;box-shadow:none}.preview>h2,.actions{display:none!important}.quote{padding:0;border:0;box-shadow:none;break-inside:avoid;color:#000}.quote table,.quote-summary,.quote-notes{break-inside:avoid}}
   </style>
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
 <main class="shell">
-  <nav class="top"><a class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+  <nav class="top"><a data-portfolio-return="practical-quote-builder" class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
   <header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">小生意報價單產生器</h1><p data-i="intro">填項目與數量，立刻得到一張可列印、可存成圖片的報價單，和兩則溫和的跟進訊息。</p><p class="stage"><strong data-i="stage">第 3 步 · 客人來談</strong> <span data-i="stageNote">客人問完價，你要有一張清楚的報價單，並在對的時間跟進。</span></p></div><img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:850px) 94vw, 420px" width="800" height="450" alt=""></header>
   <div class="templates" role="group" aria-label="Examples"><button class="template" type="button" data-template="paint" aria-pressed="true" data-i="paint">修繕粉刷</button><button class="template" type="button" data-template="flowers" aria-pressed="false" data-i="flowers">花藝佈置</button><button class="template" type="button" data-template="design" aria-pressed="false" data-i="design">AI／設計接案</button><button class="template" type="button" data-template="curtain" aria-pressed="false" data-i="curtain">窗簾／軟裝</button><button class="template" type="button" data-template="blank" aria-pressed="false" data-i="blank">清空自己填</button></div>
   <div class="grid">

@@ -11,7 +11,8 @@ const CHIP = {
 
 function hrefOf(item, lang) {
   if (item.external) return item.path;
-  return `${item.path}?lang=${lang}${item.hash || ""}`;
+  const origin = item.path === "/ai-lab/" ? "" : "&from=map";
+  return `${item.path}?lang=${lang}${origin}${item.hash || ""}`;
 }
 
 export default function MarketingMap() {

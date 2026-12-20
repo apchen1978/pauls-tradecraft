@@ -147,11 +147,13 @@ footer{position:relative;z-index:3;display:flex;flex-direction:column;align-item
   .dots button.cur i{animation:none!important;transform:scaleX(1)}
 }
 </style>
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
 <div class="page" id="page">
   <header>
-    <div class="brand"><b>PAUL'S TRADECRAFT</b> · HUMAN × AI</div>
+    <a class="brand" data-portfolio-return="human-ai-model" href="/?lang=zh#human-ai-model">← 回 AI 協作</a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="zh" aria-pressed="true">中</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>

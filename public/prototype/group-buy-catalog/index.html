@@ -53,10 +53,12 @@ input[type=range]{width:100%;min-height:30px;accent-color:var(--ink)}
 @page{size:A4 portrait;margin:0}
 @media print{body{background:#fff}.shell{max-width:none;padding:0}.top,.hero,.editor,.footer,#status,.pagebar,.preview>h2,.demo-contact{display:none!important}.layout{display:block}.preview.panel{padding:0;border:0;box-shadow:none;background:none}.pages,.pages[hidden]{display:block!important}#squares,.outbar{display:none!important}.pagewrap canvas{width:210mm;height:297mm;border:0;box-shadow:none;break-after:page;page-break-after:always}.pagewrap:last-child canvas{break-after:auto;page-break-after:auto}}
 </style>
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
 <main class="shell">
-<nav class="top"><a class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+<nav class="top"><a data-portfolio-return="practical-group-buy-catalog" class="back" id="home" href="/?lang=zh" data-i="home">← 回到作品集</a><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
 <header class="hero"><div><span class="eyebrow">PAUL'S TRADECRAFT · PROTOTYPE</span><h1 data-i="title">團購圖冊產生器</h1><p class="stage"><strong data-i="stage">第 4 步 · 把商品發出去</strong> <span data-i="stageNote">商品要發到 LINE 群組、IG 或印出來，需要一張整齊好看的圖與一段接龍文字。</span></p><p data-i="intro">放入商品照片，整批整理成一本圖冊，輸出 PDF 或圖片。先用示範商品試試看，再換成你的照片。</p></div>
 <img src="hero-800.webp" srcset="hero-800.webp 800w, hero.webp 1400w" sizes="(max-width:900px) 94vw, 420px" width="800" height="450" alt="" id="heroimg"></header>
 <div class="layout">
