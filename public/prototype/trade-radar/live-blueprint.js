@@ -44,6 +44,105 @@ export function countIndependentSources(urls) {
   return hosts.size
 }
 
+const PLACEHOLDER_EVIDENCE = new Set([
+  'unknown', 'n/a', 'na', 'none', 'nil', 'null', 'undefined', 'tbd', 'tbc',
+  'pending', 'unverified', 'no info', 'no information', 'no data', 'no evidence',
+  'not found', 'not available', 'not disclosed', 'not specified', 'not verified',
+  '未知', '待查', '待核', '待確認', '無', '無資訊', '無資料', '無證據',
+  '未提供', '未揭露', '未證實', '未查證', '不清楚', '不確定', '不詳', '暫無', '沒有', '查無',
+])
+
+export function hasSubstantiveEvidence(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return false
+  const stripped = s.replace(/[\s\-–—_.,;:!?/\\'"()\[\]{}。，、；：！？（）「」『』]/g, '').toLowerCase()
+  if (!stripped || stripped.length < 2) return false
+  const normalized = s.toLowerCase().replace(/\s+/g, ' ').replace(/[。.!！?？]+$/g, '').trim()
+  if (PLACEHOLDER_EVIDENCE.has(normalized) || PLACEHOLDER_EVIDENCE.has(stripped)) return false
+  // Short ASCII tokens without substantive detail (e.g., "yes", "ok", "no") are not verifiable evidence.
+  if (/^[a-z0-9]+$/.test(stripped) && stripped.length < 4) return false
+  return true
+}
+
+const REQUIRED_UNKNOWN_CHECKS = Object.freeze([
+  { pattern: /\bmoq\b|起訂量|最小訂購量/i, zh: 'MOQ（起訂量）', en: 'MOQ' },
+  { pattern: /buying\s*authority|purchasing\s*authority|採購權|下單權/i, zh: '採購權限', en: 'buying authority' },
+  { pattern: /\btitle\b|take[s]?\s*title|買斷/i, zh: '買斷與否', en: 'title transfer' },
+  { pattern: /authoriz|授權/i, zh: '官方授權', en: 'official authorization' },
+  { pattern: /switch|更換|換供應商/i, zh: '更換供應商意願', en: 'switching intent' },
+])
+
+export function mergeUnknowns(rawUnknowns, zh = true) {
+  const parts = Array.isArray(rawUnknowns)
+    ? rawUnknowns.map(v => String(v ?? '').trim())
+    : String(rawUnknowns ?? '').split(/[；;。\n]+/).map(v => v.trim())
+  const seen = new Set()
+  const out = []
+  for (const item of parts) {
+    if (!item) continue
+    const key = item.toLowerCase().replace(/\s+/g, ' ')
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(item)
+  }
+  const combined = out.join(' ')
+  for (const req of REQUIRED_UNKNOWN_CHECKS) {
+    if (!req.pattern.test(combined)) {
+      const label = zh ? req.zh : req.en
+      const key = label.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        out.push(label)
+      }
+    }
+  }
+  return out.join(zh ? '；' : '; ')
+}
+
+const AFFIRMATIVE_ROLE_RE = /authorized|exclusive|official\s+agent|master\s+distributor|oem|private\s+label|re-?export|entrep[oô]t|授權|獨家|總代理|買斷|貼牌|轉口/i
+
+const LIVE_IDENTIFIED_LABELS = {
+  Y: ['Identified', '已識別'],
+  PARTIAL: ['Partial match', '部分吻合'],
+  NOT_IDENTIFIED_THIS_ROUND: ['Not identified this round', '本輪未識別'],
+  REFUTED: ['Refuted', '已反證'],
+}
+
+const LIVE_ROLE_LABELS = {
+  TYPED: ['Multi-domain clue (unverified)', '多網域初判（待核實）'],
+  NEEDS_HUMAN: ['Needs human review', '待人工確認'],
+  UNKNOWN: ['Role unknown', '角色未知'],
+}
+
+const LIVE_ENGINE_LABELS = {
+  channel_led: ['Stock-and-resell clue', '通路補貨線索'],
+  project_led: ['Project / spec-led clue', '專案規格線索'],
+  hybrid: ['Hybrid / dual-track clue', '雙軌並行線索'],
+  unknown: ['Driver unverified', '驅動待核'],
+}
+
+export function formatLiveStatus(item, zh = true) {
+  const i = zh ? 1 : 0
+  const identified = (LIVE_IDENTIFIED_LABELS[item?.identified] ?? LIVE_IDENTIFIED_LABELS.PARTIAL)[i]
+  const role = (LIVE_ROLE_LABELS[item?.roleStatus] ?? LIVE_ROLE_LABELS.NEEDS_HUMAN)[i]
+  const title = item?.takesTitle === true
+    ? (zh ? '推測買斷（待核）' : 'Title inferred (verify)')
+    : item?.takesTitle === false
+      ? (zh ? '推測不買斷（待核）' : 'No title inferred (verify)')
+      : (zh ? '買斷待核' : 'Title unverified')
+  const reexport = item?.reexportHub === 'yes'
+    ? (zh ? '推測轉口（待核）' : 'Re-export inferred (verify)')
+    : item?.reexportHub === 'no'
+      ? (zh ? '推測非轉口（待核）' : 'Non-re-export inferred (verify)')
+      : (zh ? '轉口待核' : 'Re-export unverified')
+  const engine = (LIVE_ENGINE_LABELS[item?.demandEngine] ?? LIVE_ENGINE_LABELS.unknown)[i]
+  const tags = (Array.isArray(item?.sourcingTags) ? item.sourcingTags : [])
+    .map(t => SOURCING_TAGS[t]?.[i])
+    .filter(Boolean)
+  const tagText = tags.length ? tags.join(zh ? '、' : ', ') : (zh ? '無公開訊號' : 'None observed')
+  return { identified, role, title, reexport, engine, tagText }
+}
+
 const VALID_DEMAND_ENGINES = new Set(['channel_led', 'project_led', 'hybrid', 'unknown'])
 const VALID_IDENTIFIED = new Set(Object.keys(IDENTIFIED_STATES))
 const VALID_ROLE_STATUS = new Set(Object.keys(ROLE_STATUS))
@@ -136,7 +235,7 @@ export function buildChatPrompt({
       `排序優先順序：${lensText}。`,
       '',
       '請嚴格遵守以下 4 條商務查核規則（非常重要）：',
-      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別（NOT_IDENTIFIED_THIS_ROUND）」。同一網站的不同頁面只算 1 個來源；A 級至少須 2 個不同獨立網域／公開機構佐證。',
+      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別（NOT_IDENTIFIED_THIS_ROUND）」。同一網站的不同頁面只算 1 個來源；不同網域數僅為初步來源數量（不代表已完成來源獨立性與內容查核）。',
       '2. 每家公司請用表格列出：公司名稱｜識別狀態（Y／PARTIAL／NOT_IDENTIFIED_THIS_ROUND）｜官網網址｜獨立來源數｜貨物流位置（進口批發／授權經銷／二級經銷／經銷候選／佣金代理／零售展間／採購代辦／工程承包／規格影響者）｜買斷狀態（已證實買斷／推測／待核，不可依類型或型錄猜測）｜角色判斷（TYPED／NEEDS_HUMAN／UNKNOWN）｜需求驅動（通路補貨／專案規格／雙軌／未知）｜策略與地理標籤（貼牌 OEM／製造兼採購／次級清倉／轉口節點；無證據寫未知，不可從港口城市或展間數猜轉口）｜公開頁面線索。',
       '3. 清楚區分「已證實事實（如上市資訊、官方 dealer 頁）」「合理推測」與「待人工確認」；起訂量（MOQ）、買斷與否、官方授權、議價權、備庫存、選品責任、帳期、墊款、採購權限與更換意願一律標記「待人工確認」。',
       '4. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題（已證實項目不要重複提問）。',
@@ -150,7 +249,7 @@ export function buildChatPrompt({
     `Ranking priority: ${lensText}.`,
     '',
     'Follow these 4 strict verification rules:',
-    '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing results do not prove a company does not exist; mark "NOT_IDENTIFIED_THIS_ROUND." Multiple pages on the same website count as 1 source; Tier A requires at least 2 independent domains/organizations.',
+    '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing results do not prove a company does not exist; mark "NOT_IDENTIFIED_THIS_ROUND." Multiple pages on the same website count as 1 source; distinct domain count is only a preliminary indicator (not verified independence or content review).',
     '2. Present a clean table with: Company | Identity (Y / PARTIAL / NOT_IDENTIFIED_THIS_ROUND) | Website URL | Independent source count | Trade position (importer / distributor candidate / authorized distributor / sub-distributor / commission agent / retailer-showroom / purchasing agent / contractor / specifier) | Title status (confirmed / inferred / unknown — never guess from type or catalogue alone) | Role status (TYPED / NEEDS_HUMAN / UNKNOWN) | Demand engine (stock-led / project-led / hybrid / unknown) | Tags (OEM private label / maker-buyer / closeout-surplus / re-export hub; never infer re-export from port city or showroom count alone) | Observed evidence.',
     '3. Clearly separate confirmed facts (e.g., listing status, official dealer locator), reasonable inferences, and unknowns; mark MOQ, title transfer, official authorization, channel power, stocking, assortment curation, trade credit, advance financing, buying authority, and switching intent as "Unknown — ask a human."',
     '4. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples (do not re-ask already confirmed facts).',
@@ -217,6 +316,7 @@ export function buildLiveSearchBrief({
       requireLiveSearchGrounding: true,
       minIndependentSourcesForTierA: 2,
       sameSitePagesCountAsOneSource: true,
+      distinctDomainsOnlyPreliminary: true,
       ignoreSelfReportedTier: true,
       moqRequiresHumanVerification: true,
       defaultBuyingIntent: 'unknown',
@@ -270,54 +370,86 @@ export function parseLiveGeminiPayload(payload, zh = true) {
         .map(safeHttpUrl)
         .filter(Boolean)
       const uniqueUrls = [...new Set([website, ...extraUrls].filter(Boolean))]
-      // Never trust a model's self-reported Tier A. Compute tier strictly from distinct root domains.
-      const independentSourceCount = countIndependentSources(uniqueUrls)
-      const tier = independentSourceCount >= 2 ? 'A' : independentSourceCount === 1 ? 'B' : 'C'
-
       const rawIdentified = String(x.identified || '').trim().toUpperCase()
-      const identified = uniqueUrls.length === 0
-        ? (rawIdentified === 'REFUTED' ? 'REFUTED' : 'NOT_IDENTIFIED_THIS_ROUND')
-        : (VALID_IDENTIFIED.has(rawIdentified) && rawIdentified !== 'NOT_IDENTIFIED_THIS_ROUND'
-          ? rawIdentified
-          : 'PARTIAL')
+      let identified
+      if (rawIdentified === 'REFUTED') {
+        // Never upgrade a refuted entity even if URLs are present.
+        identified = 'REFUTED'
+      } else if (rawIdentified === 'NOT_IDENTIFIED_THIS_ROUND') {
+        // Never upgrade an unidentified entity solely because URLs were attached.
+        identified = 'NOT_IDENTIFIED_THIS_ROUND'
+      } else if (uniqueUrls.length === 0) {
+        identified = 'NOT_IDENTIFIED_THIS_ROUND'
+      } else if (VALID_IDENTIFIED.has(rawIdentified)) {
+        identified = rawIdentified
+      } else {
+        identified = 'PARTIAL'
+      }
+
+      const unverifiedOrRefuted = uniqueUrls.length === 0 || identified === 'NOT_IDENTIFIED_THIS_ROUND' || identified === 'REFUTED'
+
+      // Never trust a model's self-reported Tier A. Compute tier strictly from distinct root domains,
+      // and never assign Tier A to unidentified or refuted records.
+      const independentSourceCount = countIndependentSources(uniqueUrls)
+      const tier = unverifiedOrRefuted
+        ? 'C'
+        : (independentSourceCount >= 2 ? 'A' : independentSourceCount === 1 ? 'B' : 'C')
 
       const rawRoleStatus = String(x.roleStatus || '').trim().toUpperCase()
       let roleStatus = VALID_ROLE_STATUS.has(rawRoleStatus) ? rawRoleStatus : 'NEEDS_HUMAN'
-      if (uniqueUrls.length === 0 || identified === 'NOT_IDENTIFIED_THIS_ROUND') roleStatus = 'UNKNOWN'
+      if (unverifiedOrRefuted) roleStatus = 'UNKNOWN'
       else if (roleStatus === 'TYPED' && independentSourceCount < 2) roleStatus = 'NEEDS_HUMAN'
 
-      const titleEvidence = String(x.titleEvidence || '').trim()
+      const rawTitleEvidence = String(x.titleEvidence || '').trim()
+      const validTitleEvidence = hasSubstantiveEvidence(rawTitleEvidence) ? rawTitleEvidence : ''
       const rawTitle = x.takesTitle
       const hasBoolTitle = rawTitle === true || rawTitle === false || rawTitle === 'true' || rawTitle === 'false'
-      const takesTitle = (uniqueUrls.length > 0 && hasBoolTitle && titleEvidence)
+      const takesTitle = (!unverifiedOrRefuted && hasBoolTitle && validTitleEvidence)
         ? (rawTitle === true || rawTitle === 'true')
         : 'unknown'
       // Without independent contract/customs review, even cited title claims stay inferred (pending human check).
       const titleStatus = takesTitle === 'unknown' ? 'unknown' : 'inferred'
 
-      const reexportEvidence = String(x.reexportEvidence || '').trim()
+      const rawReexportEvidence = String(x.reexportEvidence || '').trim()
+      const validReexportEvidence = hasSubstantiveEvidence(rawReexportEvidence) ? rawReexportEvidence : ''
       const rawReexport = String(x.reexportHub || '').trim().toLowerCase()
-      const reexportHub = (uniqueUrls.length > 0 && ['yes', 'no'].includes(rawReexport) && reexportEvidence) ? rawReexport : 'unknown'
+      const reexportHub = (!unverifiedOrRefuted && ['yes', 'no'].includes(rawReexport) && validReexportEvidence)
+        ? rawReexport
+        : 'unknown'
 
       const rawEngine = String(x.demandEngine || '').trim().toLowerCase()
-      const demandEngine = VALID_DEMAND_ENGINES.has(rawEngine) ? rawEngine : 'unknown'
+      const demandEngine = (!unverifiedOrRefuted && VALID_DEMAND_ENGINES.has(rawEngine)) ? rawEngine : 'unknown'
 
       const rawTags = Array.isArray(x.sourcingTags)
         ? x.sourcingTags
         : (typeof x.sourcingTags === 'string' && x.sourcingTags.trim() ? x.sourcingTags.split(/[,，;；·]+/) : [])
-      const sourcingTags = [...new Set(rawTags.map(t => String(t).trim()).filter(t => VALID_SOURCING_TAGS.has(t)))]
+      const sourcingTags = unverifiedOrRefuted
+        ? []
+        : [...new Set(rawTags.map(t => String(t).trim()).filter(t => VALID_SOURCING_TAGS.has(t)))]
+
+      const rawChannelType = String(x.channelType || x.tradePosition || x.type || '').trim()
+      const channelType = unverifiedOrRefuted && (!rawChannelType || AFFIRMATIVE_ROLE_RE.test(rawChannelType))
+        ? (identified === 'REFUTED'
+          ? (zh ? '已反證（不列買家）' : 'Refuted (not a buyer)')
+          : (zh ? '待確認（未識別）' : 'Unverified (not identified)'))
+        : (rawChannelType || (zh ? '待確認通路' : 'Channel to verify'))
+
+      const mergedUnknowns = mergeUnknowns(
+        x.unknowns || (Array.isArray(x.openUnknowns) ? x.openUnknowns : ''),
+        zh
+      )
 
       return {
         company: String(x.company || x.name).trim(),
         country: String(x.country || '').trim(),
         identified,
         roleStatus,
-        channelType: String(x.channelType || x.tradePosition || x.type || (zh ? '待確認通路' : 'Channel to verify')).trim(),
+        channelType,
         takesTitle,
         titleStatus,
-        titleEvidence,
+        titleEvidence: takesTitle === 'unknown' ? '' : validTitleEvidence,
         reexportHub,
-        reexportEvidence,
+        reexportEvidence: reexportHub === 'unknown' ? '' : validReexportEvidence,
         demandEngine,
         sourcingTags,
         website,
@@ -325,7 +457,7 @@ export function parseLiveGeminiPayload(payload, zh = true) {
         sourceUrls: uniqueUrls,
         independentSourceCount,
         tier,
-        unknowns: String(x.unknowns || (Array.isArray(x.openUnknowns) ? x.openUnknowns.join('；') : '') || (zh ? 'MOQ、買斷與否、官方授權、採購權限、實際訂量與更換意願待人工核實' : 'MOQ, title transfer, authorization, buying authority, order volume, and switching intent remain unverified')).trim(),
+        unknowns: mergedUnknowns,
         firstQuestion: String(x.firstQuestion || '').trim(),
       }
     })
@@ -402,30 +534,31 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
 
 export function buildLiveCsv(items, zh = true) {
   const headers = zh
-    ? ['公司名稱', '國家', '識別狀態', '角色判斷', '貨物流位置', '買斷狀態', '需求驅動', '策略標籤', '轉口狀態', '證據分級', '獨立來源數', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
-    : ['Company', 'Country', 'Identified', 'Role Status', 'Trade Position', 'Title Status', 'Demand Engine', 'Sourcing Tags', 'Re-export Hub', 'Tier', 'Independent Sources', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
+    ? ['公司名稱', '國家', '識別狀態', '角色判斷', '貨物流位置', '買斷狀態', '需求驅動', '策略標籤', '轉口狀態', '初篩分級（未核獨立性）', '不同網域數（初步）', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
+    : ['Company', 'Country', 'Identified', 'Role Status', 'Trade Position', 'Title Status', 'Demand Engine', 'Sourcing Tags', 'Re-export Hub', 'Preliminary Tier', 'Distinct Domains (preliminary)', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
   const rows = [
     headers.map(csvCell).join(','),
-    ...items.map(it => [
-      it.company,
-      it.country,
-      it.identified || 'PARTIAL',
-      it.roleStatus || 'NEEDS_HUMAN',
-      it.channelType,
-      it.takesTitle === 'unknown' || it.takesTitle === undefined
-        ? 'unknown'
-        : `${String(it.takesTitle)} (${it.titleStatus || 'inferred'})`,
-      it.demandEngine || 'unknown',
-      Array.isArray(it.sourcingTags) ? it.sourcingTags.join(' | ') : (it.sourcingTags || ''),
-      it.reexportHub || 'unknown',
-      it.tier,
-      String(it.independentSourceCount ?? countIndependentSources(it.sourceUrls)),
-      it.website,
-      (it.sourceUrls || []).join(' | '),
-      it.evidence,
-      it.unknowns,
-      it.firstQuestion,
-    ].map(csvCell).join(',')),
+    ...items.map(it => {
+      const label = formatLiveStatus(it, zh)
+      return [
+        it.company,
+        it.country,
+        label.identified,
+        label.role,
+        it.channelType,
+        label.title,
+        label.engine,
+        label.tagText,
+        label.reexport,
+        it.tier,
+        String(it.independentSourceCount ?? countIndependentSources(it.sourceUrls)),
+        it.website,
+        (it.sourceUrls || []).join(' | '),
+        it.evidence,
+        it.unknowns,
+        it.firstQuestion,
+      ].map(csvCell).join(',')
+    }),
   ]
   return '\uFEFF' + rows.join('\r\n')
 }
@@ -481,17 +614,19 @@ function renderLiveResultsMarkup(liveState, zh) {
     <div class="live-results-head">
       <div>
         <span class="live-badge-ok">${zh ? `即時搜尋結果 · 共 ${items.length} 家` : `LIVE RESULTS · ${items.length} COMPANIES`}</span>
-        <small>${zh ? '由你的 Gemini API 即時檢索；採購權與下單意願仍屬 UNKNOWN，請先人工核對官網。' : 'Fetched via your Gemini key. Buying authority & intent remain UNKNOWN—verify sites before outreach.'}</small>
+        <small>${zh ? '由你的 Gemini API 即時檢索；分級僅依不同網域數初步計算，不代表已完成來源獨立性與內容查核。' : 'Fetched via your Gemini key. Tier reflects distinct domain count only—source independence and content remain unverified.'}</small>
       </div>
       <button type="button" id="apiExportLiveCsv">${zh ? '下載即時名單 CSV' : 'Export live CSV'}</button>
     </div>
     <div class="live-cards">
-      ${items.map(it => `<article class="live-card">
+      ${items.map(it => {
+        const label = formatLiveStatus(it, zh)
+        return `<article class="live-card">
         <div class="live-card-top">
           <div>
             <strong>${esc(it.company)}</strong>
-            <small>${esc([it.channelType, it.demandEngine && it.demandEngine !== 'unknown' ? it.demandEngine : '', Array.isArray(it.sourcingTags) ? it.sourcingTags.join(' · ') : it.sourcingTags, it.country].filter(Boolean).join(' · '))}</small>
-            <small>${esc(`${zh ? '識別' : 'ID'}: ${it.identified || 'PARTIAL'} · ${zh ? '角色' : 'Role'}: ${it.roleStatus || 'NEEDS_HUMAN'} · ${zh ? '買斷' : 'Title'}: ${it.takesTitle === 'unknown' || it.takesTitle === undefined ? 'unknown' : `${it.takesTitle} (${it.titleStatus || 'inferred'})`} · ${zh ? '獨立來源' : 'Sources'}: ${it.independentSourceCount ?? 0}`)}</small>
+            <small>${esc([it.channelType, it.demandEngine && it.demandEngine !== 'unknown' ? label.engine : '', Array.isArray(it.sourcingTags) && it.sourcingTags.length ? label.tagText : '', it.country].filter(Boolean).join(' · '))}</small>
+            <small>${esc(`${label.identified} · ${label.role} · ${label.title} · ${label.reexport} · ${zh ? '不同網域（初步）' : 'Distinct domains (prelim.)'}: ${it.independentSourceCount ?? 0}`)}</small>
           </div>
           <span class="live-tier live-tier-${esc(it.tier.toLowerCase())}">${esc(it.tier)}</span>
         </div>
@@ -499,7 +634,8 @@ function renderLiveResultsMarkup(liveState, zh) {
         <p class="live-card-unk"><b>${zh ? '待人工確認：' : 'Verify manually: '}</b>${esc(it.unknowns)}</p>
         ${it.firstQuestion ? `<p class="live-card-q"><b>${zh ? '首次提問：' : 'First ask: '}</b>${esc(it.firstQuestion)}</p>` : ''}
         ${it.sourceUrls.length ? `<div class="live-links">${it.sourceUrls.slice(0, 3).map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${idx === 0 && u === it.website ? (zh ? '官網 ↗' : 'Website ↗') : `${zh ? '來源' : 'Source'} ${idx + 1} ↗`}</a>`).join('')}</div>` : ''}
-      </article>`).join('')}
+      </article>`
+      }).join('')}
     </div>
     ${groundingUrls.length ? `<div class="live-grounding"><small><b>${zh ? 'Google 搜尋參考來源：' : 'Google Search grounding sources: '}</b>${groundingUrls.slice(0, 5).map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.title || g.url)}</a>`).join(' · ')}</small></div>` : ''}
   </div>`

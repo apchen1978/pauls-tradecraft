@@ -203,7 +203,7 @@ test('UAE wallpaper spec simulator re-ranks routes on width, fire rating and MOQ
 
 test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and powers consistent handoff & live-blueprint v2', async()=>{
   const {deriveAnatomy,anatomyQuestions,formatAnatomyChips,renderAnatomyBlock}=await import('../public/prototype/trade-radar/anatomy.js')
-  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload,countIndependentSources,sourceHostKey}=await import('../public/prototype/trade-radar/live-blueprint.js')
+  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload,countIndependentSources,sourceHostKey,hasSubstantiveEvidence,mergeUnknowns}=await import('../public/prototype/trade-radar/live-blueprint.js')
 
   const {rows}=await discover(q)
   const dist=rows.find(r=>r.id==='ae0')
@@ -357,14 +357,85 @@ test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and po
   assert.equal(twoDomains.items[0].titleStatus,'inferred')
   assert.equal(twoDomains.items[0].reexportHub,'yes')
 
-  // CSV preserves identity, roleStatus, titleStatus, demandEngine, reexportHub, and independent source count
+  // CSV preserves plain-language business labels in ZH/EN (no raw code leaks like "true (inferred)" or "oem_private_label")
   const csvZh=buildLiveCsv(twoDomains.items,true)
   const csvEn=buildLiveCsv(twoDomains.items,false)
-  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','獨立來源數']){
+  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','初篩分級（未核獨立性）','不同網域數（初步）']){
     assert.ok(csvZh.includes(col),col)
   }
-  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Independent Sources']){
+  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Preliminary Tier','Distinct Domains (preliminary)']){
     assert.ok(csvEn.includes(col),col)
   }
-  assert.match(csvEn,/true \(inferred\)/)
+  assert.match(csvZh,/推測買斷（待核）/)
+  assert.match(csvZh,/貼牌／委外補線/)
+  assert.match(csvZh,/已識別/)
+  assert.doesNotMatch(csvZh,/true \(inferred\)|oem_private_label|project_led|NOT_IDENTIFIED_THIS_ROUND/)
+  assert.match(csvEn,/Title inferred \(verify\)/)
+  assert.match(csvEn,/OEM \/ private label/)
+  assert.doesNotMatch(csvEn,/true \(inferred\)|oem_private_label|project_led/)
+
+  // Placeholder evidence strings must NOT validate takesTitle or reexportHub
+  for(const junk of ['unknown','N/A','na','TBD','待查','未知','無資訊','無證據','—','?','yes','']){
+    assert.equal(hasSubstantiveEvidence(junk),false,`should reject: ${junk}`)
+  }
+  assert.equal(hasSubstantiveEvidence('Published wholesale payment terms on dealer page'),true)
+  const junkEvidence=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Junk Evidence Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Distributor',takesTitle:true,titleEvidence:'待查',
+    reexportHub:'yes',reexportEvidence:'N/A',
+    website:'https://junk.example',sourceUrls:['https://dir.example/junk'],
+  }])}]}}]},true)
+  assert.equal(junkEvidence.items[0].takesTitle,'unknown')
+  assert.equal(junkEvidence.items[0].titleEvidence,'')
+  assert.equal(junkEvidence.items[0].reexportHub,'unknown')
+  assert.equal(junkEvidence.items[0].reexportEvidence,'')
+
+  // NOT_IDENTIFIED_THIS_ROUND and REFUTED must NOT be upgraded to Tier A or affirmative roles even with 2 distinct URLs
+  const protectedStates=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([
+    {
+      company:'Unidentified Two-URL Co',country:'UAE',identified:'NOT_IDENTIFIED_THIS_ROUND',roleStatus:'TYPED',
+      channelType:'Authorized distributor',takesTitle:true,titleEvidence:'Wholesale page exists',
+      reexportHub:'yes',reexportEvidence:'Dubai hub claim',sourcingTags:['oem_private_label'],
+      demandEngine:'project_led',website:'https://a.example',sourceUrls:['https://b.example/entry'],confidenceTier:'A',
+    },
+    {
+      company:'Refuted Two-URL Co',country:'UAE',identified:'REFUTED',roleStatus:'TYPED',
+      channelType:'OEM Distributor',takesTitle:true,titleEvidence:'Old archive',
+      reexportHub:'yes',reexportEvidence:'Old brochure',sourcingTags:['oem_private_label','maker_buyer'],
+      demandEngine:'hybrid',website:'https://c.example',sourceUrls:['https://d.example/archive'],confidenceTier:'A',
+    },
+    {
+      company:'No Source Affirmative Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+      channelType:'Authorized exclusive OEM distributor',takesTitle:true,titleEvidence:'Claim only',
+      reexportHub:'yes',reexportEvidence:'Claim only',sourcingTags:['oem_private_label'],
+      website:'',sourceUrls:[],confidenceTier:'A',
+    },
+  ])}]}}]},true)
+  for(const item of protectedStates.items){
+    assert.equal(item.tier,'C',item.company)
+    assert.equal(item.roleStatus,'UNKNOWN',item.company)
+    assert.equal(item.takesTitle,'unknown',item.company)
+    assert.equal(item.reexportHub,'unknown',item.company)
+    assert.deepEqual(item.sourcingTags,[],item.company)
+    assert.equal(item.demandEngine,'unknown',item.company)
+    assert.doesNotMatch(item.channelType,/Authorized|OEM|授權|獨家/i,item.company)
+  }
+  assert.equal(protectedStates.items[0].identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(protectedStates.items[1].identified,'REFUTED')
+  assert.equal(protectedStates.items[2].identified,'NOT_IDENTIFIED_THIS_ROUND')
+
+  // mergeUnknowns preserves model notes while enforcing all 5 mandatory checks without duplicates
+  const mergedZh=mergeUnknowns('MOQ 待確認；交期未明；MOQ 待確認',true)
+  assert.match(mergedZh,/MOQ/)
+  assert.match(mergedZh,/交期未明/)
+  assert.match(mergedZh,/採購權限/)
+  assert.match(mergedZh,/買斷與否/)
+  assert.match(mergedZh,/官方授權/)
+  assert.match(mergedZh,/更換供應商意願/)
+  assert.equal(mergedZh.split('MOQ 待確認').length-1,1)
+  const mergedEn=mergeUnknowns('Only MOQ unknown',false)
+  for(const req of ['MOQ','buying authority','title transfer','official authorization','switching intent']){
+    assert.match(mergedEn,new RegExp(req,'i'))
+  }
+  assert.equal(liveZh.jsonSpec.guardrails.distinctDomainsOnlyPreliminary,true)
 })
