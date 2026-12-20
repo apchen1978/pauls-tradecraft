@@ -84,12 +84,12 @@ export function renderOnePagerHtml(data, locale = "zh") {
       const href = (data.workLinks || [])[i];
       const { head, body } = splitDash(w);
       const num = String(i + 1).padStart(2, "0");
-      const tierCls = i < 4 ? "work-card work-flagship" : "work-card work-studio";
+      const tierCls = i < 2 ? "work-card work-flagship" : "work-card work-studio";
       if (!head) {
         return `<li class="${tierCls}"><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
       }
       const titleHtml = href
-        ? `<a class="work-title" href="${esc(href)}"><span>${esc(head)}</span><span class="arrow" aria-hidden="true">↗</span></a>`
+        ? `<a class="work-title" href="${esc(href)}"><span>${esc(head)}</span><svg class="arrow" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9l6-6M5 3h4v4"/></svg></a>`
         : `<span class="work-title"><span>${esc(head)}</span></span>`;
       return `<li class="${tierCls}"><div class="work-head"><span class="work-num mono">${num}</span>${titleHtml}</div><p class="work-body">${esc(body)}</p></li>`;
     })
@@ -560,7 +560,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
     color: #12161a;
   }
   .work-title .arrow {
-    font-size: 7.4pt;
+    width: 7.4pt;
+    height: 7.4pt;
     color: #856d36;
     flex-shrink: 0;
   }

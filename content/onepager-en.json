@@ -46,11 +46,11 @@
   "leverage": "Try a sample request in TradeRadar. AI totals the cost, a manager adds approval rules, and a new email tests the handoff. AI Lab has templates and a real review record.",
   "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE PRODUCTION",
   "garageTitle": "From interactive 3D spaces to published films.",
-  "garageBody": "I lead concept and story, working with AI on one-hour ambient videos and cinematic shorts with original music. I take projects from storyboard to subtitles, thumbnail, release and playback checks. Published work includes First Train After Rain and One Beat Behind.",
+  "garageBody": "I lead the story and work with AI from storyboard and original score to subtitles, thumbnails, and release. Watch First Train After Rain.",
   "garageHref": "https://www.youtube.com/channel/UCF42KalzdEG_GT5umgqXUcg",
   "worksTitle": "Main works you can open and try",
-  "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "Four commercial tools for the first order, followed by an interactive 3D experience and applied AI.",
+  "worksHref": "https://paulstradecraft.com/?lang=en#selected-works",
+  "worksLead": "Start with two business decisions, then try practical AI for teams, small shops, and everyday learning.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,20 +73,20 @@
     "supplier-scorecard"
   ],
   "works": [
-    "Overseas Lead Discovery — Start from one product to rank priority accounts, filter out poor fits, and flag missing evidence.",
-    "Commercial Decision Desk — Audit contribution margin, payment exposure, and open unknowns on one desk before committing.",
-    "Trade Profit Navigator — Stress-test pre-export fees, working-capital cost, and tariffs to isolate the biggest contribution-margin lever.",
-    "Supplier Scorecard — Screen hard compliance and lead-time gates first, then weigh quality and cost before awarding primary volume.",
-    "ROOMVERSE 3D — Step into four interactive architectural rooms—swap walls, shift daylight, and translate specs into atmosphere.",
-    "AI Lab — Applied AI from solo workflows to company rollout, including AI Orchestrator: agents cross-check; humans decide to quote or hold."
+    "TradeRadar — Change supply terms and see which overseas buyers to check first, and why.",
+    "Before Sailing — Negotiate payment terms and see how late payment changes your cash needs.",
+    "AI Lab — Try assigning AI tasks, checking evidence, and reviewing results before acting.",
+    "Cloud Mist Tea House — Ask the Alishan tea concierge about gifts or bulk orders. The shop confirms discounts and delivery.",
+    "MORI Soft-Furnishing Site — Compare daylight and shade, then turn your preferences into a brief.",
+    "Well Said — Practise listening, speaking, and writing for everyday life and work."
   ],
   "workLinks": [
-    "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=en",
-    "https://paulstradecraft.com/cases/commercial-decision-desk/#en",
-    "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001",
-    "https://paulstradecraft.com/prototype/supplier-scorecard/?lang=en",
-    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=en",
-    "https://paulstradecraft.com/ai-lab/?lang=en"
+    "https://paulstradecraft.com/prototype/trade-radar/?lang=en",
+    "https://paulstradecraft.com/prototype/before-sailing/?lang=en",
+    "https://paulstradecraft.com/ai-lab/?lang=en",
+    "https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=en",
+    "https://apchen1978.github.io/mori-soft-furnishing-v2/",
+    "https://apchen1978.github.io/well-said/codex/"
   ],
   "processTitle": "START WITH ONE QUESTION",
   "process": "Start with one live bottleneck—a quote with unclear margin, a new export market, or a sales workflow ready for AI. Clarify what is stuck first, then ship the smallest working step.",
