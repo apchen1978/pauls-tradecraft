@@ -1,7 +1,7 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=3";
-import { askLiveGemini } from "./live-gemini.js?v=1";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=4";
+import { askLiveGemini } from "./live-gemini.js?v=2";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -219,6 +219,17 @@ function clearTray() {
   refreshTrayButtons();
 }
 
+function swapSoldOutInTray(soldOutId, replacementId) {
+  const qty = tray[soldOutId] || 1;
+  delete tray[soldOutId];
+  const rep = PRODUCTS.find((p) => p.id === replacementId && p.stock.status !== "out_of_stock" && p.stock.qty > 0);
+  if (rep) {
+    tray[replacementId] = Math.min((tray[replacementId] || 0) + qty, 20);
+  }
+  renderTeaTray();
+  refreshTrayButtons();
+}
+
 function buildLineSummaryText() {
   const isEn = currentLang === "en";
   const entries = Object.entries(tray).filter(([, qty]) => qty > 0);
@@ -226,15 +237,22 @@ function buildLineSummaryText() {
 
   let subtotal = 0;
   const lines = [];
+  const excludedSoldOut = [];
   for (const [pid, qty] of entries) {
     const p = PRODUCTS.find((item) => item.id === pid);
     if (!p) continue;
     const info = isEn ? p.en : p.zh;
+    const isSoldOut = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
+    if (isSoldOut) {
+      excludedSoldOut.push(`${p.id} ${info.shortName}`);
+      continue;
+    }
     const lineTotal = p.priceTwd * qty;
     subtotal += lineTotal;
-    const soldNote = p.stock.status === "out_of_stock" ? (isEn ? " [marked sold out—confirm stock]" : "（系統標記售完，請確認庫存）") : "";
-    lines.push(`- ${p.id} ${info.shortName} × ${qty} = NT$${lineTotal.toLocaleString()}${soldNote}`);
+    lines.push(`- ${p.id} ${info.shortName} × ${qty} = NT$${lineTotal.toLocaleString()}`);
   }
+
+  if (!lines.length) return "";
 
   const threshold = KNOWLEDGE_BASE.shipping.freeThresholdTwd;
   const gap = Math.max(0, threshold - subtotal);
@@ -247,12 +265,19 @@ function buildLineSummaryText() {
         ? `Shipping: NT$${gap.toLocaleString()} away from NT$${threshold.toLocaleString()} free shipping (NT$100 courier / NT$60 store pickup)`
         : `運費試算：距 NT$${threshold.toLocaleString()} 免運尚差 NT$${gap.toLocaleString()}（宅配 NT$100／超商 NT$60）`;
 
+  const excludedNote = excludedSoldOut.length
+    ? isEn
+      ? `Excluded sold-out item(s) (not counted): ${excludedSoldOut.join(", ")}`
+      : `已自動排除售完品項（未計入金額與免運）：${excludedSoldOut.join("、")}`
+    : null;
+
   if (isEn) {
     return [
       "[Cloud Mist Tea House · Demo Inquiry Summary]",
       ...lines,
-      `Sample Subtotal: NT$${subtotal.toLocaleString()}`,
+      `Sample In-Stock Subtotal: NT$${subtotal.toLocaleString()}`,
       shipLine,
+      ...(excludedNote ? [excludedNote] : []),
       "Note: Generated from the interactive demo catalog (sample prices; please confirm current lot availability).",
     ].join("\n");
   }
@@ -260,8 +285,9 @@ function buildLineSummaryText() {
   return [
     "【雲霧茶室｜茶盤詢單摘要（示範）】",
     ...lines,
-    `範例小計：NT$${subtotal.toLocaleString()}`,
+    `現貨範例小計：NT$${subtotal.toLocaleString()}`,
     shipLine,
+    ...(excludedNote ? [excludedNote] : []),
     "備註：此為示範茶盤試算摘要，請茶行確認現貨批次與寄送資訊。",
   ].join("\n");
 }
@@ -281,43 +307,64 @@ function renderTeaTray() {
   const list = document.getElementById("tea-tray-items");
   list.textContent = "";
 
-  let totalQty = 0;
+  let validQty = 0;
   let subtotal = 0;
+  let soldOutCount = 0;
   for (const [pid, qty] of entries) {
     const p = PRODUCTS.find((item) => item.id === pid);
     if (!p) continue;
     const info = isEn ? p.en : p.zh;
-    const lineTotal = p.priceTwd * qty;
-    totalQty += qty;
-    subtotal += lineTotal;
+    const isSoldOut = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
+    const lineTotal = isSoldOut ? 0 : p.priceTwd * qty;
+    if (isSoldOut) {
+      soldOutCount += qty;
+    } else {
+      validQty += qty;
+      subtotal += lineTotal;
+    }
 
-    const li = el("li", "tea-tray-item");
+    const li = el("li", isSoldOut ? "tea-tray-item is-sold-out" : "tea-tray-item");
     const left = el("div", "tea-tray-item-info");
     left.appendChild(el("span", "tea-tray-item-name", `${info.shortName} · ${info.priceLabel}`));
-    if (p.stock.status === "out_of_stock" || p.stock.qty <= 0) {
+    if (isSoldOut) {
       left.appendChild(el("span", "tea-tray-soldout-warn", c.teaTraySoldOutWarn));
     }
 
     const right = el("div", "tea-tray-item-controls");
-    const minus = el("button", "tray-qty-btn", "−");
-    minus.type = "button";
-    minus.setAttribute("aria-label", isEn ? `Decrease ${info.shortName}` : `減少 ${info.shortName}`);
-    minus.addEventListener("click", () => updateTrayQty(pid, -1));
+    if (isSoldOut) {
+      const swapTarget = PRODUCTS.find((item) => item.id === "TEA-02" && item.stock.status !== "out_of_stock" && item.stock.qty > 0);
+      if (swapTarget) {
+        const swapBtn = el("button", "tray-swap-btn", c.teaTraySwapInStock);
+        swapBtn.type = "button";
+        swapBtn.dataset.traySwapFrom = pid;
+        swapBtn.addEventListener("click", () => swapSoldOutInTray(pid, swapTarget.id));
+        right.appendChild(swapBtn);
+      }
+      const removeBtn = el("button", "tray-remove-btn", c.teaTrayRemove);
+      removeBtn.type = "button";
+      removeBtn.addEventListener("click", () => updateTrayQty(pid, -qty));
+      right.appendChild(removeBtn);
+      right.appendChild(el("span", "tray-line-amt is-excluded", "NT$0"));
+    } else {
+      const minus = el("button", "tray-qty-btn", "−");
+      minus.type = "button";
+      minus.setAttribute("aria-label", isEn ? `Decrease ${info.shortName}` : `減少 ${info.shortName}`);
+      minus.addEventListener("click", () => updateTrayQty(pid, -1));
 
-    const qtySpan = el("span", "tray-qty-val", String(qty));
+      const qtySpan = el("span", "tray-qty-val", String(qty));
 
-    const plus = el("button", "tray-qty-btn", "+");
-    plus.type = "button";
-    plus.setAttribute("aria-label", isEn ? `Increase ${info.shortName}` : `增加 ${info.shortName}`);
-    plus.disabled = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
-    plus.addEventListener("click", () => updateTrayQty(pid, 1));
+      const plus = el("button", "tray-qty-btn", "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", isEn ? `Increase ${info.shortName}` : `增加 ${info.shortName}`);
+      plus.addEventListener("click", () => updateTrayQty(pid, 1));
 
-    const lineAmt = el("span", "tray-line-amt", `NT$${lineTotal.toLocaleString()}`);
+      const lineAmt = el("span", "tray-line-amt", `NT$${lineTotal.toLocaleString()}`);
 
-    right.appendChild(minus);
-    right.appendChild(qtySpan);
-    right.appendChild(plus);
-    right.appendChild(lineAmt);
+      right.appendChild(minus);
+      right.appendChild(qtySpan);
+      right.appendChild(plus);
+      right.appendChild(lineAmt);
+    }
 
     li.appendChild(left);
     li.appendChild(right);
@@ -331,23 +378,42 @@ function renderTeaTray() {
   const subEl = document.getElementById("tea-tray-subtotal");
   const meterEl = document.getElementById("tray-meter");
   const noteEl = document.getElementById("tea-tray-ship-note");
+  const copyBtn = document.getElementById("tray-copy-line");
 
-  if (countEl) countEl.textContent = isEn ? `${totalQty} item(s)` : `共 ${totalQty} 件`;
+  if (countEl) {
+    countEl.textContent =
+      soldOutCount > 0
+        ? isEn
+          ? `${validQty} in-stock (${soldOutCount} sold-out excluded)`
+          : `現貨 ${validQty} 件（已排除 ${soldOutCount} 件售完）`
+        : isEn
+          ? `${validQty} item(s)`
+          : `共 ${validQty} 件`;
+  }
   if (subEl) subEl.textContent = `NT$${subtotal.toLocaleString()}`;
   if (meterEl) {
     meterEl.max = threshold;
     meterEl.value = Math.min(subtotal, threshold);
   }
+  if (copyBtn) {
+    copyBtn.disabled = validQty === 0;
+  }
   if (noteEl) {
-    noteEl.classList.toggle("is-free", gap === 0);
-    noteEl.textContent =
-      gap === 0
-        ? isEn
-          ? `✓ Free Taiwan shipping reached (threshold NT$${threshold.toLocaleString()})`
-          : `✓ 已達台灣本島 NT$${threshold.toLocaleString()} 免運門檻`
-        : isEn
-          ? `Add NT$${gap.toLocaleString()} more for free shipping (NT$${threshold.toLocaleString()} threshold · Courier NT$100 / Store NT$60)`
-          : `再差 NT$${gap.toLocaleString()} 即達 NT$${threshold.toLocaleString()} 免運（未滿宅配 NT$100／超商 NT$60）`;
+    noteEl.classList.toggle("is-free", validQty > 0 && gap === 0);
+    if (validQty === 0) {
+      noteEl.textContent = isEn
+        ? `Sold-out items cannot count toward the NT$${threshold.toLocaleString()} free-shipping threshold—swap to an in-stock tea above to continue.`
+        : `售完品項不計入 NT$${threshold.toLocaleString()} 免運門檻——可點上方「改換現貨」繼續試算。`;
+    } else {
+      noteEl.textContent =
+        gap === 0
+          ? isEn
+            ? `✓ Free Taiwan shipping reached (threshold NT$${threshold.toLocaleString()})`
+            : `✓ 已達台灣本島 NT$${threshold.toLocaleString()} 免運門檻`
+          : isEn
+            ? `Add NT$${gap.toLocaleString()} more for free shipping (NT$${threshold.toLocaleString()} threshold · Courier NT$100 / Store NT$60)`
+            : `再差 NT$${gap.toLocaleString()} 即達 NT$${threshold.toLocaleString()} 免運（未滿宅配 NT$100／超商 NT$60）`;
+    }
   }
 }
 

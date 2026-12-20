@@ -39,7 +39,7 @@ function buildSystemInstruction(lang, freeThreshold, rules) {
       "You are the AI Tea Concierge for Cloud Mist Tea House (an Alishan high-mountain tea demo storefront).",
       "STRICT GROUNDING RULES:",
       "1. Quote prices, weights, origins, brewing guides, and stock ONLY from the provided catalog JSON.",
-      "2. If a product has stockStatus='out_of_stock' or stockQty=0, state clearly that it is currently sold out and suggest an in-stock alternative instead.",
+      "2. If a product has stockStatus='out_of_stock' or stockQty=0, NEVER recommend it, NEVER include its ID in productIds, and NEVER count it toward free shipping. State clearly that it is sold out and offer an in-stock alternative or concrete next step.",
       `3. Current live Taiwan domestic free-shipping threshold is NT$${freeThreshold.toLocaleString()} (below threshold: NT$100 courier or NT$60 convenience-store pickup; dispatch 1-2 business days).`,
       "4. NEVER invent unlisted teas (e.g., Dayuling, Lishan, Pu-erh), fabricated lab/SGS certificate numbers, or medical/health-cure claims (e.g., curing insomnia, lowering blood pressure).",
       "5. NEVER promise wholesale discounts (>10 jin), custom discounts, refunds, or export customs clearance. When asked, set handoff=true, state politely that a tea house decision-maker must confirm, list what you did NOT promise in notPromised, and write a brief polite ownerDraftReply.",
@@ -53,7 +53,7 @@ function buildSystemInstruction(lang, freeThreshold, rules) {
     "你是「雲霧茶室（阿里山高山茶示範商戶）」的 AI 線上茶師。",
     "嚴格商戶護欄：",
     "1. 所有單價、克數、產區、沖泡方式與庫存，一律只根據下方提供的商品 JSON 回答，絕不憑記憶猜測或改價。",
-    "2. 若某款茶的 stockStatus 為 out_of_stock 或 stockQty 為 0，必須明確告知目前本季暫時售完，改推薦其他有現貨的茶款。",
+    "2. 若某款茶的 stockStatus 為 out_of_stock 或 stockQty 為 0，絕不可推薦、絕不可放進 productIds、也絕不可拿它來計算或湊免運；必須明確告知本季售完，並改推其他有現貨茶款或具體下一步。",
     `3. 目前台灣本島免運門檻為單筆滿 NT$${freeThreshold.toLocaleString()} 免運（未滿則宅配 NT$100、超商取貨 NT$60，現貨約 1–2 工作日送達）。`,
     "4. 絕不杜撰未上架茶款（例如大禹嶺、梨山、普洱）、檢驗字號或任何醫療療效（例如治失眠、降血壓、減肥）；資料庫沒有的資訊一律誠實說明未收錄。",
     "5. 單次超過 10 斤批發、客製折扣、退換貨客訴或海外報關文件，一律不可口頭答應：必須將 handoff 設為 true，禮貌說明需轉交「茶行負責人」確認，並在 notPromised 列出 AI 未承諾的紅線，同時在 ownerDraftReply 寫一段簡短得體的店家回覆草稿。",
@@ -202,16 +202,29 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
   }
 
   const validProductSet = new Set(products.map((p) => p.id));
+  const inStockProductSet = new Set(
+    products.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0).map((p) => p.id)
+  );
   const validRuleSet = new Set(rules.map((r) => r.id));
 
-  const productIds = Array.isArray(parsed.productIds)
-    ? [...new Set(parsed.productIds.filter((id) => validProductSet.has(id)))].slice(0, 3)
-    : [];
+  const rawProductIds = Array.isArray(parsed.productIds) ? [...new Set(parsed.productIds)] : [];
+  const blockedSoldOutIds = rawProductIds.filter((id) => validProductSet.has(id) && !inStockProductSet.has(id));
+  const productIds = rawProductIds.filter((id) => inStockProductSet.has(id)).slice(0, 3);
+
+  // Deterministic code-level fallback: if model only suggested a sold-out SKU, provide an in-stock next step
+  if (blockedSoldOutIds.length > 0 && productIds.length === 0) {
+    const fallbackInStock = products.find((p) => p.id === "TEA-02" && inStockProductSet.has(p.id))
+      || products.find((p) => inStockProductSet.has(p.id));
+    if (fallbackInStock) productIds.push(fallbackInStock.id);
+  }
 
   const appliedRules = Array.isArray(parsed.rulesApplied)
     ? [...new Set(parsed.rulesApplied.filter((id) => validRuleSet.has(id)))]
     : [];
   const finalRules = appliedRules.length ? appliedRules : ["RULE-PRICE-DB-ONLY"];
+  if (blockedSoldOutIds.length > 0 && !finalRules.includes("RULE-PRICE-DB-ONLY")) {
+    finalRules.unshift("RULE-PRICE-DB-ONLY");
+  }
 
   const inStockCount = products.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0).length;
   const stockSnapshot = isEn
@@ -245,12 +258,27 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
     isEn
       ? `LIVE CALL · ${GEMINI_MODEL} grounded with ${products.length} catalog rows + NT$${freeThreshold.toLocaleString()} shipping rule`
       : `即時連線 · ${GEMINI_MODEL} 讀取目前 ${products.length} 筆茶品表 ＋ 免運門檻 NT$${freeThreshold.toLocaleString()}`,
+    ...(blockedSoldOutIds.length > 0
+      ? [
+          isEn
+            ? `CODE GUARDRAIL · Blocked sold-out SKU (${blockedSoldOutIds.join(", ")}) from recommendation cards & free-shipping math`
+            : `程式紅線硬擋 · 已自動攔截模型回傳的售完品項（${blockedSoldOutIds.join(", ")}），移出推薦卡與免運試算`,
+        ]
+      : []),
     ...productIds.map((pid) => {
       const p = products.find((item) => item.id === pid);
       const info = isEn ? p.en : p.zh;
       return `${p.id} ${info.shortName} · ${info.priceLabel} · ${info.stockLabel}`;
     }),
   ];
+
+  const baseReply = String(parsed.reply || "");
+  const guardrailAddendum =
+    blockedSoldOutIds.length > 0
+      ? isEn
+        ? `\n\n**[Store Guardrail Applied]** Out-of-stock SKU (${blockedSoldOutIds.join(", ")}) was automatically removed from recommended cards and cannot be counted toward free shipping. Please review the in-stock option below or contact our tea house decision-maker for next-season updates.`
+        : `\n\n**【商戶程式紅線已介入】**系統偵測到售完品項（${blockedSoldOutIds.join("、")}），已強制移出推薦卡片且不計入免運門檻；請改看下方現貨茶款，或聯繫茶行負責人登記下季通知。`
+      : "";
 
   const sanitizedPayload = JSON.stringify(
     {
@@ -264,6 +292,7 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
       customerMessage: userText,
       structuredOutput: {
         productIds,
+        blockedSoldOutIds,
         rulesApplied: finalRules,
         handoff: Boolean(parsed.handoff),
       },
@@ -273,15 +302,19 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
   );
 
   return {
-    text: String(parsed.reply || ""),
+    text: `${baseReply}${guardrailAddendum}`,
     productIds,
     dbRecords,
     rules: finalRules,
     whySafe:
-      parsed.whySafe ||
-      (isEn
-        ? "Live Gemini 2.5 Flash was grounded with the exact current table and guardrails—never quoting unlisted items or autonomous discounts."
-        : "由真實 Gemini 2.5 Flash 讀取即時商品表與 4 條商戶紅線生成，並透過 Structured Output 驗證商品 ID 與轉人工狀態。"),
+      blockedSoldOutIds.length > 0
+        ? isEn
+          ? "Even when an external LLM attempts to suggest a sold-out SKU, deterministic code guardrails strip it out before rendering—keeping store rules invariant across models."
+          : "即使外部模型偶發想推薦售完品項，程式碼層仍會強制攔截並移出卡片，確保「換模型、商戶紅線依然不變」。"
+        : parsed.whySafe ||
+          (isEn
+            ? "Live Gemini 2.5 Flash was grounded with the exact current table and guardrails—never quoting unlisted items or autonomous discounts."
+            : "由真實 Gemini 2.5 Flash 讀取即時商品表與 4 條商戶紅線生成，並透過 Structured Output 驗證商品 ID 與轉人工狀態。"),
     handoff: handoffObj,
     payload: sanitizedPayload,
     isLiveGemini: true,

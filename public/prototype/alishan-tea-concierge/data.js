@@ -485,7 +485,9 @@ export const COPY = {
     teaTraySoldOut: "本季售完",
     teaTrayCopyLine: "複製 LINE 詢單摘要",
     teaTrayClear: "清空茶盤",
-    teaTraySoldOutWarn: "此款在下方資料表已切換為售完，詢單前請向茶行確認庫存",
+    teaTraySoldOutWarn: "已切換為售完 · 不計入免運試算",
+    teaTraySwapInStock: "改換現貨（石棹青心）",
+    teaTrayRemove: "移除",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "一張圖看懂：客人發問後，背後只跑這 4 步",
@@ -710,7 +712,9 @@ export const COPY = {
     teaTraySoldOut: "Sold out",
     teaTrayCopyLine: "Copy LINE Inquiry Summary",
     teaTrayClear: "Clear Tray",
-    teaTraySoldOutWarn: "Marked sold out in Part 02 table—verify stock before confirming",
+    teaTraySoldOutWarn: "Sold out · Excluded from free shipping",
+    teaTraySwapInStock: "Swap to Shizhuo Qing Xin",
+    teaTrayRemove: "Remove",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "In One Diagram: The 4 Simple Steps Behind Every Reply",
