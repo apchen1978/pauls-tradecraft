@@ -1,6 +1,6 @@
 // 雲霧茶室｜本地規則與資料庫檢索引擎（零 API 費用、確定性回覆、完整揭露背後查庫與規則）
 import { KNOWLEDGE_BASE, PRODUCTS } from "./data.js";
-import { detectEscalationPolicy, detectEscalationRequest } from "./commercial-policy.js?v=1";
+import { detectEscalationPolicy, detectEscalationRequest } from "./commercial-policy.js?v=2";
 
 export { detectEscalationPolicy, detectEscalationRequest };
 

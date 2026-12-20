@@ -10,8 +10,8 @@ import {
   detectEscalationPolicy,
   findSkuSpans,
   resolveContextSkus,
-} from "./commercial-policy.js?v=1";
-import { buildEscalationReply } from "./engine.js?v=6";
+} from "./commercial-policy.js?v=2";
+import { buildEscalationReply } from "./engine.js?v=7";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 export const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;

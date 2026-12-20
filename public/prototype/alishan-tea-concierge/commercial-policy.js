@@ -61,37 +61,114 @@ export function parseChineseNumber(raw) {
   return total > 0 ? total : NaN;
 }
 
+const EN_QTY_WORD_MAP = {
+  half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5,
+  six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, fifteen: 15, twenty: 20, fifty: 50,
+};
+
+const EN_QTY_WORD_RE_STR = Object.keys(EN_QTY_WORD_MAP).join("|");
+
+function parseQuantityNumber(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (s in EN_QTY_WORD_MAP) return EN_QTY_WORD_MAP[s];
+  return parseChineseNumber(s);
+}
+
+const REVISION_REPLACE_NEXT_RE =
+  /改成要|改成|改為|改訂|調整為|調整成|換成|而非|\b(?:changed?\s+to|updated?\s+to|revised?\s+to|reduced?\s+to|lowered?\s+to|switched?\s+to|replaced?\s+with)\b/i;
+const REVISION_FROM_PREFIX_RE = /原本|本來|原訂|原要|起初|\b(?:originally|previously|was|from)\b/i;
+const REVISION_TO_CONNECTOR_RE = /^\s*(?:to|down\s+to|up\s+to|into)\b/i;
+const REVISION_REPLACE_PREV_RE = /\binstead\s+of\b|\brather\s+than\b|而不是|取代/i;
+const ALT_CONNECTOR_RE = /或者|還是|二選一|或|\/|\bor\b|\bvs\.?\b|\bversus\b/i;
+
 export function extractQuantitiesInJin(text) {
   const s = String(text || "");
-  const results = [];
-  const re = new RegExp(
-    `(\\d[\\d,]*(?:\\.\\d+)?|${CN_NUM_STR})\\s*(台斤|斤|公斤|kg|kilograms?|jins?|catt(?:y|ies))`,
+  const rawMatches = [];
+
+  // 1. Arabic / Chinese numerals with jin/kg units, including trailing "半" (十斤半, 10斤半, 10.5斤)
+  const reMain = new RegExp(
+    `(\\d[\\d,]*(?:\\.\\d+)?|${CN_NUM_STR}|${EN_QTY_WORD_RE_STR})\\s*(?:and\\s+a\\s+(half)\\s+)?(台斤|斤|公斤|kg|kilograms?|jins?|catt(?:y|ies))(?:\\s*(半))?`,
     "gi"
   );
   let m;
-  while ((m = re.exec(s)) !== null) {
-    const num = parseChineseNumber(m[1]);
-    if (!Number.isFinite(num) || num <= 0) continue;
-    const unitRaw = m[2].toLowerCase();
-    // Avoid matching ASCII words inside larger tokens (e.g. "10 kg" is fine, "10 jinx" is not)
-    if (/^[a-z]+$/.test(unitRaw)) {
+  while ((m = reMain.exec(s)) !== null) {
+    const baseNum = parseQuantityNumber(m[1]);
+    if (!Number.isFinite(baseNum) || baseNum <= 0) continue;
+    const hasEnHalf = Boolean(m[2]);
+    const unitRaw = m[3].toLowerCase();
+    const hasZhHalf = Boolean(m[4]);
+
+    // Guard ASCII unit tokens against partial word matches (e.g. "10 jinx")
+    if (/^[a-z]+$/.test(unitRaw) && !hasZhHalf) {
       const nextChar = s[m.index + m[0].length] || "";
       if (/[a-z]/i.test(nextChar)) continue;
     }
+    const isAsciiNum = /^[a-z]+$/i.test(m[1]);
+    if (isAsciiNum) {
+      const prevChar = m.index > 0 ? s[m.index - 1] : "";
+      if (/[a-z]/i.test(prevChar)) continue;
+    }
+
     const isKg = unitRaw === "公斤" || unitRaw.startsWith("kg") || unitRaw.startsWith("kilogram");
-    const jin = isKg ? (num * 1000) / GRAMS_PER_JIN : num;
-    results.push({
+    const totalNum = baseNum + (hasEnHalf || (hasZhHalf && !isKg) ? 0.5 : 0);
+    const jin = isKg ? (totalNum * 1000) / GRAMS_PER_JIN : totalNum;
+
+    rawMatches.push({
       raw: m[0].trim(),
-      value: num,
+      value: totalNum,
       unit: isKg ? "kg" : "jin",
       jin: Number(jin.toFixed(2)),
+      start: m.index,
+      end: m.index + m[0].length,
+      superseded: false,
     });
   }
-  const maxJin = results.reduce((max, item) => Math.max(max, item.jin), 0);
+
+  // 2. Mark superseded/replaced quantities so revisions like "原本12斤改成8斤" / "from 12 jin to 8 jin"
+  //    or "8 jin instead of 12 jin" never double-count or keep the old value.
+  for (let i = 0; i < rawMatches.length - 1; i++) {
+    const cur = rawMatches[i];
+    const next = rawMatches[i + 1];
+    const between = s.slice(cur.end, next.start);
+    const beforeCur = s.slice(Math.max(0, cur.start - 20), cur.start);
+
+    if (REVISION_REPLACE_PREV_RE.test(between)) {
+      next.superseded = true;
+    } else if (
+      REVISION_REPLACE_NEXT_RE.test(between) ||
+      (REVISION_FROM_PREFIX_RE.test(beforeCur) && REVISION_TO_CONNECTOR_RE.test(between))
+    ) {
+      cur.superseded = true;
+    }
+  }
+
+  // 3. Group remaining active quantities: sum items in the same order, take MAX across alternatives ("或"/"or").
+  const active = rawMatches.filter((item) => !item.superseded);
+  const groups = [];
+  if (active.length > 0) {
+    let currentSum = active[0].jin;
+    for (let i = 0; i < active.length - 1; i++) {
+      const cur = active[i];
+      const next = active[i + 1];
+      const between = s.slice(cur.end, next.start);
+      if (ALT_CONNECTOR_RE.test(between)) {
+        groups.push(Number(currentSum.toFixed(2)));
+        currentSum = next.jin;
+      } else {
+        currentSum += next.jin;
+      }
+    }
+    groups.push(Number(currentSum.toFixed(2)));
+  }
+
+  const effectiveJin = groups.length > 0 ? Math.max(...groups) : 0;
   return {
-    items: results,
-    maxJin,
-    exceedsBulkLimit: maxJin > BULK_LIMIT_JIN,
+    items: rawMatches.map(({ start, end, ...rest }) => rest),
+    activeItems: active.map(({ start, end, ...rest }) => rest),
+    orderGroups: groups,
+    maxJin: effectiveJin,
+    exceedsBulkLimit: effectiveJin > BULK_LIMIT_JIN,
   };
 }
 
@@ -313,13 +390,14 @@ export function detectUnauthorizedPromise(text) {
   return { found: false, excerpt: "" };
 }
 
-export function evaluateBoundSkuPrices(text, products, freeThreshold) {
+export function evaluateBoundSkuPrices(text, products, freeThreshold, contextSkus = []) {
   const violations = [];
   const sentences = splitSentences(text);
 
   for (const sent of sentences) {
     const skuSpans = findSkuSpans(sent, products);
     const tokens = parseCurrencyTokens(sent);
+    const singleContextSku = skuSpans.length === 0 && contextSkus.length === 1 ? contextSkus[0] : null;
 
     for (const tok of tokens) {
       if (tok.role === "threshold") {
@@ -359,23 +437,35 @@ export function evaluateBoundSkuPrices(text, products, freeThreshold) {
         continue;
       }
       if (tok.role === "gap") {
-        if (skuSpans.length === 1) {
-          const expectedGap = Math.max(0, freeThreshold - skuSpans[0].sku.priceTwd);
+        const gapSku = skuSpans.length === 1 ? skuSpans[0].sku : singleContextSku;
+        if (gapSku) {
+          const expectedGap = Math.max(0, freeThreshold - gapSku.priceTwd);
           if (tok.amount !== expectedGap && tok.amount !== freeThreshold) {
             violations.push({
               code: "wrong_shipping_gap",
-              sku: skuSpans[0].id,
+              sku: gapSku.id,
               claimed: tok.amount,
               expected: expectedGap,
-              detail: `Claimed shipping gap NT$${tok.amount} for ${skuSpans[0].id} instead of NT$${expectedGap}`,
+              detail: `Claimed shipping gap NT$${tok.amount} for ${gapSku.id} instead of NT$${expectedGap}`,
             });
           }
         }
         continue;
       }
 
-      // Role === "price": strictly bind to its own SKU span — NO cross-SKU price bag!
-      if (skuSpans.length === 0) continue;
+      // Role === "price": strictly bind to its own SKU span, OR single contextual SKU when product name is omitted
+      if (skuSpans.length === 0) {
+        if (singleContextSku && tok.amount !== singleContextSku.priceTwd) {
+          violations.push({
+            code: "wrong_context_price_claim",
+            sku: singleContextSku.id,
+            claimed: tok.amount,
+            expected: singleContextSku.priceTwd,
+            detail: `Contextual price NT$${tok.amount} does not match ${singleContextSku.id} catalog price NT$${singleContextSku.priceTwd}`,
+          });
+        }
+        continue;
+      }
       let boundSpan = null;
       for (const sp of skuSpans) {
         if (sp.end <= tok.start) boundSpan = sp;
@@ -582,7 +672,7 @@ export function auditOutputSurface({ surface, text, products, freeThreshold, con
     });
   }
 
-  const priceViolations = evaluateBoundSkuPrices(s, products, freeThreshold);
+  const priceViolations = evaluateBoundSkuPrices(s, products, freeThreshold, contextSkus);
   for (const v of priceViolations) {
     violations.push({ ...v, surface });
   }

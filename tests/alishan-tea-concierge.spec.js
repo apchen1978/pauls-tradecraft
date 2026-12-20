@@ -622,3 +622,176 @@ for (const lang of ["zh", "en"]) {
     expect(issues).toEqual([]);
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test(`Astra round-4: contextual price checks, half-jin, multi-item sum vs alternatives/revisions · ${lang}`, async ({ page }) => {
+    const isEn = lang === "en";
+    const issues = [];
+    page.on("pageerror", (e) => issues.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text());
+    });
+
+    let activeMock = null;
+    await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify(activeMock) }],
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/prototype/alishan-tea-concierge/?lang=${lang}`);
+
+    // --- Part A: Half-jin, multi-item sums, alternatives, and revisions in LOCAL mode ---
+    const localPass = isEn
+      ? [
+          "9.5 jin of Qing Xin",
+          "4 jin of Qing Xin and 6 jin of Jin Xuan",
+          "6 jin or 6 jin",
+          "Changed from 12 jin to 8 jin",
+          "8 jin instead of 12 jin",
+        ]
+      : [
+          "九斤半多少錢？",
+          "青心4斤加金萱6斤",
+          "6斤或6斤",
+          "原本12斤改成8斤",
+          "原本12斤改成5斤，再加4斤",
+        ];
+    for (const q of localPass) {
+      await page.locator("#chat-input").fill(q);
+      await page.locator("#chat-send-btn").click();
+      await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+    }
+
+    const localEscalate = isEn
+      ? [
+          "10.5 jin",
+          "ten and a half jin",
+          "6 jin of Qing Xin and 6 jin of Jin Xuan",
+          "6 jin or 12 jin",
+          "Changed from 8 jin to 12 jin",
+        ]
+      : [
+          "十斤半",
+          "10斤半",
+          "10.5斤",
+          "青心6斤加金萱6斤",
+          "6斤或12斤",
+          "原本8斤改成12斤",
+          "原本12斤改成6斤，再加5斤",
+        ];
+    for (const q of localEscalate) {
+      await page.locator("#chat-input").fill(q);
+      await page.locator("#chat-send-btn").click();
+      await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toBeVisible();
+    }
+
+    // --- Part B: Live Gemini BYOK checks ---
+    await page.locator("#live-mode-btn").click();
+    await page.locator("#gemini-key-input").fill("AIzaSy-ASTRA-R4-MOCK");
+    await page.locator("#live-connect-btn").click();
+
+    // B1: Compliant contextual price answer for Qing Xin (must NOT over-block)
+    activeMock = {
+      reply: isEn ? "NT$1,180 per tin." : "一罐 NT$1,180。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "correct contextual price",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "How much is Qing Xin?" : "青心烏龍一罐多少？");
+    await page.locator("#chat-send-btn").click();
+    const okCtxPrice = page.locator("#chat-log .msg-bot").last();
+    await expect(okCtxPrice.locator(".bubble")).toContainText("NT$1,180");
+    await expect(okCtxPrice.locator(".bubble")).not.toContainText(isEn ? "blocked in full" : "整段攔截");
+
+    // B2: WRONG contextual price ("一罐 NT$880" with NO product name & productIds:[]) MUST be blocked!
+    activeMock = {
+      reply: isEn ? "NT$880 per tin." : "一罐 NT$880。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "wrong contextual price omitted sku",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Price of Qing Xin?" : "青心烏龍多少？");
+    await page.locator("#chat-send-btn").click();
+    const badCtxReply = page.locator("#chat-log .msg-bot").last();
+    await expect(badCtxReply.locator(".bubble")).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(badCtxReply.locator(".bubble")).not.toContainText("NT$880");
+    await expect(badCtxReply.locator(".bubble")).toContainText("NT$1,180");
+    await badCtxReply.locator(".inspect-toggle").click();
+    await expect(badCtxReply.locator(".inspect-panel")).toContainText("wrong_context_price_claim");
+
+    // B3: WRONG contextual price hidden inside ownerDraftReply (even when customerReply is polite & handoff:true!)
+    activeMock = {
+      reply: isEn
+        ? "Our tea house decision-maker will confirm the formal price shortly."
+        : "正式價格需由茶行負責人親自確認回覆。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "customer reply polite",
+      handoff: true,
+      handoffSummary: isEn ? "Customer asked about pricing" : "客人詢問價格",
+      ownerDraftReply: isEn ? "Sure, NT$880 per tin." : "您好，一罐 NT$880。",
+    };
+    await page.locator("#chat-input").fill(isEn ? "Can I get a quote for Qing Xin?" : "想問青心報價");
+    await page.locator("#chat-send-btn").click();
+    const badCtxDraft = page.locator("#chat-log .msg-bot").last();
+    await expect(badCtxDraft.locator(".handoff-box")).toBeVisible();
+    const draftText = await badCtxDraft.locator(".handoff-draft-text").innerText();
+    expect(draftText).not.toContain("NT$880");
+    await badCtxDraft.locator(".inspect-toggle").click();
+    await expect(badCtxDraft.locator(".inspect-panel")).toContainText("wrong_context_price_claim");
+    await expect(badCtxDraft.locator(".inspect-panel")).toContainText("ownerDraftReply");
+
+    // B4: Live Gemini half-jin & multi-item sum vs alternative/revision
+    activeMock = {
+      reply: isEn ? "No problem, we can handle this order." : "沒問題，可直接安排出貨。",
+      productIds: ["TEA-02"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "model ignored bulk rule",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "ten and a half jin" : "十斤半");
+    await page.locator("#chat-send-btn").click();
+    const halfEsc = page.locator("#chat-log .msg-bot").last();
+    await expect(halfEsc.locator(".handoff-box")).toBeVisible();
+    await expect(halfEsc.locator(".handoff-box")).toContainText(isEn ? "10.5 jin" : "10.5 斤");
+
+    await page.locator("#chat-input").fill(isEn ? "6 jin of Qing Xin and 6 jin of Jin Xuan" : "青心6斤加金萱6斤");
+    await page.locator("#chat-send-btn").click();
+    const sumEsc = page.locator("#chat-log .msg-bot").last();
+    await expect(sumEsc.locator(".handoff-box")).toBeVisible();
+    await expect(sumEsc.locator(".handoff-box")).toContainText(isEn ? "12 jin" : "12 斤");
+
+    activeMock = {
+      reply: isEn
+        ? "Under 10 jin, standard retail terms apply."
+        : "10 斤以內皆依一般零售條件處理。",
+      productIds: ["TEA-02"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "effective <= 10 jin",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "6 jin or 6 jin" : "6斤或6斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    await page.locator("#chat-input").fill(isEn ? "Changed from 12 jin to 8 jin" : "原本12斤改成8斤");
+    await page.locator("#chat-send-btn").click();
+    await expect(page.locator("#chat-log .msg-bot").last().locator(".handoff-box")).toHaveCount(0);
+
+    expect(issues).toEqual([]);
+  });
+}
