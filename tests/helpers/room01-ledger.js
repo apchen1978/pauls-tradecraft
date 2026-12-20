@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 270430, meshes: 423 }),
+  scene: Object.freeze({ vertices: 272518, meshes: 423 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 135, phone: 106 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -68,6 +68,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "window sill corner (GrokBot, Paul: find where Room 01 can be more refined): main re-measured first at 236,686 vertices / 409 meshes / 130 desktop / 99 phone. A slim oak sill under the window between the curtains, with a Taipei postcard leaning on the frame, a terracotta succulent, a round ceramic cat and a tea light in amber glass (lit in rain, golden hour, light-tech and series night). Sill, pot, cat and wax share one vertex-coloured mesh; the postcard, the glass and the flame are one mesh each, plus one halo sprite: +4 meshes, +11,762 vertices, opening draw calls +6 desktop and +6 phone", vertices: 248448, meshes: 413, desktopCalls: 136, phoneCalls: 105 },
     { date: "2026-12-14", change: "the little robot, finer (Paul): a crisp sage belt band instead of the faded vertex-colour belt, a graphite visor bezel with a thin lit edge, two ear modules, a small antenna with a lit tip and a glossy clear coat; both robots (the door robot is a clone, its belt terracotta); three new meshes on each (details, lit parts, belt) = +6 meshes, +6,826 vertices and +3 opening draw calls on both widths, measured with the same flow against clean main at 248,448 / 413 / 136 desktop / 106 phone", vertices: 255274, meshes: 419, desktopCalls: 139, phoneCalls: 109 },
     { date: "2026-12-20", change: "the front-door wall (Paul): a Taiwanese genkan drop-off zone (terrazzo tile patch, oak threshold with a brass inlay), a three-flap shoe cabinet with a key dish and a small succulent, a walnut key board with an EasyCard, a house-key ring and a tagged key on its pegs; the clogs and umbrella stand moved onto the tile; on phones the entry view is shifted down so less bare ceiling shows (camera view offset, no geometry): +4 meshes, +15,156 vertices, the middle flap of the shoe cabinet tipped open with four shoes inside", vertices: 270430, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
+    { date: "2026-12-20", change: "the front-door shoe cabinet, second pass (Paul: the coloured things inside did not read as shoes; make it look like fine wood): the shoes are gone and the open bay is empty; the cabinet is built from real boards (sides, back, bottom, dividers, top) so the bay has depth, with a grain picture on one textured mesh, a fluted slat front on each flip-flap, brass pulls and a shadow gap under the top; same mesh count, +2,088 vertices", vertices: 272518, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
   ]),
 });
 
