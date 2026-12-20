@@ -789,11 +789,11 @@ const dict = {
       ],
     },
     gamingWorld: {
-      title: "歌詞創作工作室 · Lyrics Generator 2.0",
+      title: "歌詞創作工作室 · Lyrics Generator 3.0",
       spark: "最初的那個夢，你還記得嗎？",
-      note: "我和 AI 一起寫了中英文詞稿。挑一句主歌，試搭不同的副歌，再把最像你的版本存下來。",
-      cta: "進工作室挑詞",
-      boundary: "預寫歌詞示範 · 非即時生成 · 成效未驗證",
+      note: "鎖住副歌第一句，試讀三種不同的下一句。也可以帶著自己的詞稿和 AI 一起改，把最像你的版本留下來。",
+      cta: "一起寫詞",
+      boundary: "預寫示範免金鑰 · 可貼回 AI 改寫或自備 Gemini 金鑰 · 成效未驗證",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",
@@ -1949,11 +1949,11 @@ const dict = {
       ],
     },
     gamingWorld: {
-      title: "Lyrics Generator 2.0",
+      title: "Lyrics Generator 3.0",
       spark: "Do you remember the dream that started it all?",
-      note: "I worked with AI to write lyrics in Chinese and English. Pick a verse, try different choruses and save the version that sounds like you.",
-      cta: "Open the studio",
-      boundary: "Prepared demo · No live generation · Outcomes unverified",
+      note: "Lock the first line of the chorus and try three ways to follow it. Or bring your own lyrics, rewrite a line with AI and keep the take that sounds like you.",
+      cta: "Write together",
+      boundary: "Prewritten demo · No key needed · Paste an AI reply or use your own Gemini key · Outcomes unverified",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",

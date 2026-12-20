@@ -246,7 +246,7 @@ export default function Garage() {
             </ol>
             {branch.id === "light-tech" ? (
               <a href="#gaming-world" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-                {lang === "en" ? "Open Lyrics Generator 2.0" : "看歌詞創作工作室 2.0"}
+                {lang === "en" ? "Open Lyrics Generator 3.0" : "進入歌詞創作工作室 3.0"}
               </a>
             ) : null}
           </div>
