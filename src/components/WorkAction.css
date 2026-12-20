@@ -27,8 +27,15 @@
 }
 .work-caption { flex: 1; color: #79deff; }
 .work-link svg, #one-deal-quick svg { flex-shrink: 0; }
+.work-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform .22s ease, background-color .22s ease, border-color .22s ease, color .22s ease;
+}
 .work-action {
-  text-wrap: balance;
+  text-wrap: pretty;
   padding: .75rem .875rem;
   border-radius: .625rem;
   background: #20354c;
@@ -37,7 +44,7 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
-  transition: background-color .16s, border-color .16s;
+  transition: background-color .18s, border-color .18s, color .18s;
 }
 .decision-card .work-action svg { color: #79deff; }
 .sail-story .work-action {
@@ -46,16 +53,17 @@
   border-color: transparent;
   padding-inline: 1.125rem;
 }
+.sail-story .work-action .work-arrow { color: #102337; }
 #one-deal-quick :is(a, button) {
-  border-radius: .625rem;
+  border-radius: 999px;
   border: 1px solid #36485c;
   color: #d5e3f1;
-  font-size: .9375rem;
+  font-size: .875rem;
 }
 
 @media (max-width: 767px) {
   .decision-card .work-action { padding-block: .625rem; }
-  #one-deal-quick button { padding: .5rem .75rem; gap: .25rem; text-align: left; }
+  #one-deal-quick button { padding: .5rem .85rem; gap: .375rem; text-align: left; }
 }
 @media (hover: hover) {
   .hero-work-card.work-link:hover,
@@ -63,6 +71,13 @@
   #one-deal-quick :is(a, button):hover { background: #192c41; border-color: #688aa5; }
   .decision-card:hover .work-action { background: #294560; border-color: #80bad7; }
   .sail-story .work-action:hover { background: #ffdfa9; }
+  .sail-story .work-link:hover .work-arrow,
+  .hero-work-card:hover .work-arrow { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-arrow { transition: none; }
+  .sail-story .work-link:hover .work-arrow,
+  .hero-work-card:hover .work-arrow { transform: none; }
 }
 .hero-work-card.work-link:active,
 .decision-card:active .work-action,
