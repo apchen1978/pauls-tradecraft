@@ -1,6 +1,7 @@
 import { treasury } from './treasury.js?v=auto';
 import { harbor } from './harbor.js?v=auto';
 import { goal,limit,ceiling,quoteAllowed,model,buffer,dye,outstanding } from './economics.js?v=auto';
+import { renderDeskPing,renderCrossCall,renderProbe,quoteMood,renderTrapInspector,renderCastDossier,loadCodex,recordEnding,classifyEnding,renderCodex } from './story.js?v=auto';
 
 const $ = selector => document.querySelector(selector);
 const sunset = harbor($('canvas'));
@@ -17,7 +18,7 @@ const beats = [
   ['條款','PO clause'],
   ['拍板','Outcome']
 ];
-const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false,pin:'receipt',rv:0});
+const initial = () => ({step:0,calls:[],split:false,credit:false,price:1150,decision:'',delay:0,day:105,batch:'',translated:false,pin:'receipt',rv:0,probed:{},trap:''});
 let s = initial();
 const past = [];
 let playTimer = 0;
@@ -143,18 +144,21 @@ function message() {
     const target=english?'received and signed for at the project site':'送達工地並簽收之日起第 90 天';
     const ship=english?'on board, as shown on the bill of lading':'提單所載裝船日起第 90 天';
     const marked=raw.replace(target,`<mark class="pt-clause-mark${s.pin==='ship'?' is-fixed':''}">${s.pin==='ship'?ship:target}</mark>`);
-    return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
+    return `${renderDeskPing(3,s.calls,en)}<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
       ${button('translate',english?'中文':'EN','pt-flat')}</div>
       <div class="pt-po-sheet">
         <div class="pt-po-stamp"><span>PO #SG-01 · ${t('付款條款草稿','PAYMENT CLAUSE DRAFT')}</span><span>${t('注意起算日','CHECK TRIGGER DATE')}</span></div>
         <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+marked+'”':'「'+marked+'」'}</div>
         ${pinUI()}
+        ${renderTrapInspector(s.trap,model(s,false),model(s,true),money,en)}
       </div>`;
   }
-  return `<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
+  const activeCall=s.calls.at(-1);
+  return `${s.step===1?renderDeskPing(1,s.calls,en):''}<div class="pt-head"><div class="pt-name">${t(...c.name)}<span>${t(...c.job)}</span></div>
     ${button('translate',english?'中文':'EN','pt-flat')}</div>
     <div class="pt-voice" lang="${english?'en':'zh-Hant'}">${english?'“'+c.voice[1]+'”':'「'+c.voice[0]+'」'}</div>
-    ${s.step?decisionNote():''}`;
+    ${s.step?decisionNote():''}
+    ${s.step===1?renderProbe(activeCall,s.probed,en):''}`;
 }
 
 function renderDossier(){
@@ -207,10 +211,14 @@ function options(){
        <div class="pt-slide"><button type="button" data-do="minus" aria-label="${t('減五美分','Minus five cents')}">−</button>
        <input type="range" min="1150" max="1250" step="5" value="${s.price}" id="pt-cost">
        <button type="button" data-do="plus" aria-label="${t('加五美分','Plus five cents')}">+</button></div>
+       <div class="pt-mood" id="pt-mood" role="status" aria-live="polite"></div>
        ${s.calls.includes('site')?toggle('split',t('分兩批出貨，每批出口前費用 $600','Two shipments, $600 in pre-export costs each')):''}
        ${s.calls.includes('mill')?toggle('credit',t('採用布廠的延期付款方案，加 $300','Take the mill’s credit terms for $300')):''}
        <div role="alert" class="pt-bad" id="reject"></div>
-       <div class="pt-rack">${button('bid',t('向 Mia 模擬報價','Simulate offer to Mia'),'pt-action pt-primary')}</div>`;
+       <div class="pt-rack">${button('bid',t('向 Mia 模擬報價','Simulate offer to Mia'),'pt-action pt-primary')}</div>
+       ${renderCrossCall(s.calls,en)}
+       ${renderProbe(s.calls.at(-1),s.probed,en)}
+       ${renderDeskPing(2,s.calls,en)}`;
   }
   if(s.step===3){
     return line(t('採購單來了。你簽嗎？','Would you sign this order?'),t('裝船到工地簽收需 20 天','Site receipt is 20 days after shipment'))+
@@ -277,6 +285,12 @@ function updateLedger(){
     $('#reject').textContent='';
     updateTrack();
     updateFx();
+    const moodEl=$('#pt-mood');
+    if(moodEl){
+      const mood=quoteMood(s.price,ceiling(s),rate,en);
+      moodEl.dataset.tone=mood.tone;
+      moodEl.innerHTML=`<b>${mood.tag}</b><span>${mood.text}</span>`;
+    }
   }
   const cash=drop?model(s,true,s.delay):m;
   $('#cash').innerHTML=`<div class="pt-fine">
@@ -494,7 +508,8 @@ function encore(){
   const note=s.batch==='hold'?t('先確認批號、封樣、保留數量與期限，再談允收色差。','Get the batch ID, approved sample, reserved quantity, holding period and color tolerance in writing.'):
     s.batch==='lock'?t('用 $300 換取延後支付 $8,640 的空間。若第一筆款晚到，第二批出貨前仍可能缺現金。','The $300 fee defers $8,640. If the first receipt slips, the second shipment can still strain cash.'):
     t('兩批布款 $21,600 都在第一天付清，還要加上第一筆出口前費用 $600。','Both lots cost $21,600 up front, plus $600 in pre-export costs on day zero.');
-  $('#batch').innerHTML=`<p class="pt-linequote">${t('「兩翼的牆在大廳接起來。你能保證兩批壁布來自同一染批嗎？」','“The two wings meet in the lobby. Can you reserve one dye lot for both?”')}</p>
+  $('#batch').innerHTML=`<div class="pt-act2-call"><b>${t('08:15 · 許先生急電','08:15 · Urgent call from Mr Hsu')}</b><span>${t('「Paul，染缸正準備排料——剛確認東、西兩翼大廳牆面是直接相接的。」','“Paul, the dye house is queueing the run—just flagged that both wings join in the main lobby.”')}</span></div>
+    <p class="pt-linequote">${t('「兩翼的牆在大廳接起來。你能保證兩批壁布來自同一染批嗎？」','“The two wings meet in the lobby. Can you reserve one dye lot for both?”')}</p>
     <div class="pt-swatch" aria-hidden="true"></div>
     <p>${t('獨立加演。布廠同意同批生產、分批交貨。每平方公尺 $12.40，兩批各 1,200 m²，相隔 105 天。每批出口前費用 $600，裝船後 90 天收款。前一局布廠條件不沿用。','Separate exercise. The mill will make one dye lot for two shipments of 1,200 m² each at $12.40/m², 105 days apart. Each costs $600 before export. Payment is due 90 days from shipment. The previous mill terms do not apply.')}</p>
     <p class="pt-caption">${t('沿用上方收款延遲設定','Same payment delay as above')} · ${s.delay} ${t('天','days')}</p>
@@ -539,7 +554,9 @@ function reviewHtml(){
    <ol class="pt-rv-list">${steps.map((st,i)=>`<li class="${i===s.rv?'is-open':''}"><button type="button" data-do="rv-${i}" class="pt-rv-item" aria-expanded="${i===s.rv}"><span class="pt-rv-n">${i+1}</span><span class="pt-rv-t"><b>${st.title}</b><small>${st.sum}</small></span><span class="pt-rv-chev" aria-hidden="true">▾</span></button>${i===s.rv?`<div class="pt-rv-body">${st.body}</div>`:''}</li>`).join('')}</ol>`;
 }
 function endPanel(){
-  return `<aside class="pt-craft"><b>${t('Paul × AI · 這一局怎麼做','Paul × AI · Behind the negotiation')}</b>
+  const endingId=classifyEnding(s.decision,model(s,false).ok,model(s,true).peak,limit);
+  const unlocked=recordEnding(endingId);
+  return `${renderCodex(endingId,unlocked,en)}<aside class="pt-craft"><b>${t('Paul × AI · 這一局怎麼做','Paul × AI · Behind the negotiation')}</b>
     <p>${t('Paul 把一筆訂單拆成兩個問題：價格談得攏嗎？錢來得及回來嗎？AI 協助把每次選擇變成一張能逐日核對的收支表。','Paul asks two questions. Can we agree on a price? Will the cash arrive in time? AI helped turn each choice into a day-by-day ledger you can check.')}</p></aside>
     <section class="pt-review" id="review">${reviewHtml()}</section><div class="pt-contract">
       <p>${t('買方原文','Buyer’s PO')} · <strong>${t('工地簽收日','Signed receipt on site')}</strong> + 90</p>
@@ -619,7 +636,7 @@ function render(){
   $('#scene').innerHTML=s.step===4?verdict():message();
   $('#turn').innerHTML=options();
   $('#tools').innerHTML=`<div class="pt-tool-row">${s.step?button('undo',t('上一步','Back one step'),'pt-flat'):''}
-    <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>`;
+    <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>${s.step>0&&s.step<4?renderCastDossier(s.calls,s.probed,en):''}`;
   $('#ending').innerHTML=s.step===4?endPanel():'';
   $('.pt-foot').innerHTML=glossary()+`<a href="../before-sailing-food/?lang=${lang}">${t('換個行業看：食品包材版（紙餐盒）','Another trade: paper food boxes')}</a><a href="/?lang=${lang}#before-sailing">${t('回作品集','Portfolio')}</a><span>${t('示範／成效未驗證 · 美元','Demo · Outcomes unverified · USD')}</span>`;
   refresh();
@@ -627,9 +644,10 @@ function render(){
 }
 
 function next(){
-  past.push({...s,calls:[...s.calls]});
+  past.push({...s,calls:[...s.calls],probed:{...s.probed}});
   s.step++;
   s.translated=false;
+  s.trap='';
 }
 
 async function copyText(kind){
@@ -703,9 +721,35 @@ function act(key) {
   if(key==='copy-en'||key==='copy-zh'){
     copyText(key.slice(5));return;
   }
+  if(key.startsWith('probe-')){
+    const k=key.slice(6);
+    s.probed={...s.probed,[k]:!s.probed[k]};
+    const castBox=$('.pt-cast-box');
+    const castOpen=castBox?.open;
+    if(s.step===2) { $('#turn').innerHTML=options(); updateLedger(); }
+    else $('#scene').innerHTML=message();
+    if(castBox){
+      castBox.outerHTML=renderCastDossier(s.calls,s.probed,en);
+      if(castOpen!==undefined)$('.pt-cast-box').open=castOpen;
+    }
+    $('[data-do="'+key+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if(key.startsWith('trap-')){
+    const k=key.slice(5);
+    s.trap=s.trap===k?'':k;
+    $('#scene').innerHTML=message();
+    $('[data-do="'+key+'"]')?.focus({preventScroll:true});
+    return;
+  }
   if(key.startsWith('dye-')){
     s.batch=key.slice(4);
     encore();
+    if(s.batch==='lock'||s.batch==='hold'){
+      const unlocked=recordEnding('dye');
+      const host=$('#codex');
+      if(host) host.outerHTML=renderCodex('dye',unlocked,en);
+    }
     $('[data-do="'+key+'"]').focus({preventScroll:true});return;
   }
   if(key==='undo' && past.length) s=past.pop();

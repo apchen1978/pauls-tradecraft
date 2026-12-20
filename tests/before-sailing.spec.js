@@ -304,3 +304,51 @@ test("Funding follows the previewed clause and the last safe day", async ({ page
   await act(page,"late-10");
   await expect(page.locator("#ledger")).toContainText("$22,500");
 });
+
+for (const width of [1440, 390]) for (const lang of ["zh", "en"]) {
+  test(`Story depth: cross-call reactions, follow-up probes, live quote mood, red-pen traps and 5-ending codex · ${width} ${lang}`, async ({ page }) => {
+    const issues = [];
+    page.on("pageerror", e => issues.push("pageerror:" + e.message));
+    page.on("console", m => { if (m.type() === "error") issues.push("console:" + m.text()); });
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+    await page.goto("/prototype/before-sailing/?lang=" + lang);
+
+    // Call Ms Lin first, probe deeper, verify desk ping & character dossier flip
+    await act(page, "site");
+    await expect(page.locator(".pt-ping")).toContainText("17:48");
+    await act(page, "probe-site");
+    await expect(page.locator(".pt-probe-body")).toContainText(lang === "zh" ? "色差" : "dye-lot");
+    await page.locator(".pt-cast-box summary").click();
+    await expect(page.locator(".pt-cast-box")).toContainText(lang === "zh" ? "已深挖底牌" : "Deep probed");
+    await fits(page);
+
+    // Call Mia second: triggers site->buy cross-call reaction + live quote mood transitions
+    await act(page, "buy");
+    await expect(page.locator(".pt-cross")).toContainText(lang === "zh" ? "林主任" : "Ms Lin");
+    await page.locator("#pt-cost").fill("1250");
+    await expect(page.locator("#pt-mood")).toHaveAttribute("data-tone", "over");
+    await page.locator("#pt-cost").fill("1240");
+    await expect(page.locator("#pt-mood")).toHaveAttribute("data-tone", "edge");
+    await act(page, "bid");
+
+    // Step 3 PO Red-Pen Trap Inspector: inspect trigger trap and preview on-board fix
+    await expect(page.locator(".pt-ping")).toContainText("17:58");
+    await act(page, "trap-trigger");
+    await expect(page.locator(".pt-trap-detail")).toContainText("$11,400");
+    await page.locator(".pt-trap-fix").click();
+    await expect(page.locator(".pt-clause-mark.is-fixed")).toBeVisible();
+    await fits(page);
+
+    // Step 4 Ending Codex records Gatekeeper, then Act 2 unlocks Two-Act Closer
+    await act(page, "edited");
+    await expect(page.locator("#codex")).toContainText(lang === "zh" ? "提單守門人" : "The B/L Gatekeeper");
+    await expect(page.locator(".pt-codex-count")).toContainText("1 / 5");
+    await page.locator(".pt-act summary").click();
+    await expect(page.locator(".pt-act2-call")).toContainText("08:15");
+    await act(page, "dye-lock");
+    await expect(page.locator("#codex")).toContainText(lang === "zh" ? "雙幕破局者" : "Two-Act Closer");
+    await expect(page.locator(".pt-codex-count")).toContainText("2 / 5");
+    await fits(page);
+    expect(issues).toEqual([]);
+  });
+}
