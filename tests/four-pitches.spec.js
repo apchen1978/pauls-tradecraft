@@ -22,6 +22,64 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => server.close());
 
+for (const lang of ["zh","en"]) {
+  test("studio "+lang+" keeps facts separate from buyer and model output", async ({page})=>{
+    const en=lang==="en";
+    await page.setViewportSize({width:en?1440:390,height:900});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    const calls=[];
+    await page.route("https://generativelanguage.googleapis.com/**", route=>{
+      calls.push(route.request().postData());
+      const text="What about timing?\nF5\n21 days guaranteed";
+      return route.fulfill({json:{candidates:[{content:{parts:[{text}]}}]}});
+    });
+    await page.goto(base+"?lang="+lang);
+    const id=k=>page.locator("#"+k);
+    const initial=await id("draft").inputValue();
+    const question=page.locator("blockquote");
+    const original=await question.innerText();
+    await id("sell").click();
+    await expect(question).not.toHaveText(original);
+    await id("draft").fill(en?"Great quality.":"品質很好。");
+    await id("sell").click();
+    await expect(question).toContainText(en?"minimum":"最少");
+    await id("draft").fill(initial.replace("35","21"));
+    await expect(id("check")).toContainText("35");
+    await expect(id("export")).toBeDisabled();
+    await id("tab-1").click();
+    await expect(id("draft")).not.toHaveValue(initial);
+    await id("tab-0").click();
+    await expect(id("export")).toBeDisabled();
+    await id("reset").click();
+    await id("try").click();
+    await expect(id("result").locator("button")).toBeVisible();
+    await id("raw").fill("<b>test</b>");
+    await id("read").click();
+    await expect(id("raw")).toHaveValue("<b>test</b>");
+    await expect(id("result").locator("button")).toBeVisible();
+    await id("gem").click();
+    await id("api").fill("mock-key-only");
+    expect(calls).toHaveLength(0);
+    await id("go").click();
+    await expect(id("result")).toContainText("35");
+    await expect(id("result").locator("button")).toHaveCount(0);
+    await expect(id("draft")).toHaveValue(initial);
+    await expect(id("api")).toHaveValue("");
+    expect(calls[0]).not.toContain("mock-key-only");
+    await id("product").click();
+    await id("alias").fill("Travel bag");
+    await id("own").fill("Canvas shell\n500 units minimum");
+    await page.locator("dialog .green").click();
+    await expect(id("packet")).not.toHaveValue(/Haze|200 m|亞麻/);
+    await expect(id("packet")).toHaveValue(/Canvas shell/);
+    await id("draft").fill("test@example.com");
+    await expect(id("go")).toBeDisabled();
+    await id("product").click();
+    await id("haze").click();
+    await expect(id("draft")).toHaveValue(initial);
+  });
+}
+
 for (const lang of ["zh", "en"]) {
   test(`four pitches ${lang}: the facts never change, every listener gets a different opening, proof and ask`, async ({ page }) => {
     const problems = [];
