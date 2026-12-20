@@ -17,23 +17,23 @@ test("language toggle: EN adds ?lang=en and survives reload; back to 中文 remo
   await expect(toggle.locator(".is-current")).toHaveText("EN");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(new URL(page.url()).searchParams.get("lang")).toBe("en");
-  expect(plain(await h1.innerText())).toContain("International sales judgment");
+  expect(plain(await h1.innerText())).toContain("Teach AI how you decide");
 
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(toggle.locator(".is-current")).toHaveText("EN");
-  expect(plain(await h1.innerText())).toContain("International sales judgment");
+  expect(plain(await h1.innerText())).toContain("Teach AI how you decide");
 
   await toggle.click();
   await expect(toggle.locator(".is-current")).toHaveText("中");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   expect(new URL(page.url()).searchParams.get("lang")).toBeNull();
-  expect(plain(await h1.innerText())).toContain("國際業務判斷");
+  expect(plain(await h1.innerText())).toContain("把判斷教給");
 
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(toggle.locator(".is-current")).toHaveText("中");
-  expect(plain(await h1.innerText())).toContain("國際業務判斷");
+  expect(plain(await h1.innerText())).toContain("把判斷教給");
 });
 
 test("language toggle keeps other query params and the #hash", async ({ page }) => {
