@@ -221,6 +221,97 @@ const CONTENT = {
   },
 };
 
+const FEATURED_COPY = {
+  zh: {
+    label: "實用人機協作",
+    title: "給小店的兩個 AI 實作",
+    intro: "先讓客人看懂你的產品，再接住他們的問題。兩個可親手操作的示範，看看人與 AI 怎麼分工。",
+    copy: {
+      "practical-mori": {
+        role: "品牌官網 · 把需求說清楚",
+        body: "切換日照與遮光，看同一個空間的差別，再把想要的效果整理成店家能接手的需求單。",
+        cta: "走進 MORI 官網",
+      },
+      "practical-tea-concierge": {
+        role: "AI 客服 · 該轉人工就轉",
+        body: "試問送禮、沖泡或團購。常見問題按店家資料回答；折扣、交期等例外留給店主確認。",
+        cta: "到雲霧茶室問一句",
+      },
+    },
+    note: "示範作品，非實際營運成果。",
+  },
+  en: {
+    label: "Practical human–AI collaboration",
+    title: "Two ways a small shop can use AI",
+    intro: "Help shoppers understand what you offer, then answer their questions. Try two demos that show where AI helps and where people take over.",
+    copy: {
+      "practical-mori": {
+        role: "Brand website · Clarify what the shopper needs",
+        body: "Compare daylight and shade in the same room, then turn what you like into a brief a shop can work from.",
+        cta: "Explore the MORI website",
+      },
+      "practical-tea-concierge": {
+        role: "AI customer service · Hand off the exceptions",
+        body: "Ask about gifts, brewing or a group order. The demo uses the shop’s information and leaves discounts and delivery commitments to the owner.",
+        cta: "Ask the tea concierge a question",
+      },
+    },
+    note: "Demos, not verified business results.",
+  },
+};
+
+export function PracticalSpotlight() {
+  const { lang } = useLang();
+  const source = CONTENT[lang] || CONTENT.zh;
+  const copy = FEATURED_COPY[lang] || FEATURED_COPY.zh;
+  const cards = source.items.filter((item) => Object.hasOwn(copy.copy, item.id));
+
+  return (
+    <section id="practical-featured" aria-labelledby="practical-featured-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] text-bone">
+      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-14">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{copy.label}</p>
+        <h2 id="practical-featured-title" className="mt-2 text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-gold md:text-[2.25rem]">{copy.title}</h2>
+        <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-moss md:text-base">{copy.intro}</p>
+        <ul className="mt-6 grid min-w-0 gap-4 md:grid-cols-2 md:gap-6">
+          {cards.map((item) => {
+            const card = copy.copy[item.id];
+            return (
+              <li key={item.id} className="min-w-0" data-practical-spotlight={item.id}>
+                <a
+                  href={item.external ? item.href : withDemoLang(item.href, lang)}
+                  {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-white/15 bg-white/[0.04] hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  <img
+                    src={item.coverSrc}
+                    srcSet={item.coverSrcSet}
+                    sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 46vw, 600px"
+                    alt=""
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full object-cover"
+                  />
+                  <div className="flex flex-1 flex-col p-4 md:p-5">
+                    <p className="text-xs font-semibold text-cyan">{card.role}</p>
+                    <h3 className="mt-1.5 text-lg font-semibold leading-snug text-gold md:text-xl">{item.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-moss">{card.body}</p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start text-sm font-semibold text-gold underline decoration-gold/45 underline-offset-4 group-hover:decoration-gold">
+                      {card.cta}<ArrowUpRight size={15} weight="bold" aria-hidden="true" className="shrink-0" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-xs text-moss">{copy.note}</p>
+      </div>
+    </section>
+  );
+}
+
 export default function PracticalWorks() {
   const { lang } = useLang();
   const c = CONTENT[lang] || CONTENT.zh;
@@ -246,10 +337,13 @@ export default function PracticalWorks() {
           <p className="mt-2.5 text-sm leading-relaxed text-ondark md:text-base">
             {c.lead}
           </p>
+          <a href="#practical-featured" className="mt-3 inline-flex min-h-11 items-center rounded-field text-sm font-semibold text-gold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+            {lang === "en" ? "See steps 1–2: MORI and the Alishan Tea Concierge" : "看第 1、2 步：MORI 與雲霧茶室"}
+          </a>
         </div>
 
         <ul className="mt-7 flex flex-wrap justify-center gap-5 lg:gap-6">
-          {c.items.map((item) => {
+          {c.items.slice(2).map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
               ? { target: "_blank", rel: "noopener noreferrer" }
