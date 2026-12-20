@@ -7,6 +7,7 @@ import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
+import GarageFeature from "./components/GarageFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
 import CollaborationStrip from "./components/CollaborationStrip.jsx";
@@ -77,8 +78,10 @@ export default function BelowFold({ onReady }) {
         <TradeRadarFeature />
         <OrchestrationFeature />
         <OneDeal />
+        <GarageFeature name="sample" />
       </div>
       <About />
+      <GarageFeature name="quiet" />
       <WellSaidFeature />
       <PracticalSpotlight />
       <CollaborationStrip />
@@ -89,6 +92,7 @@ export default function BelowFold({ onReady }) {
       <AnimatedStories />
       <GamingWorld />
       <Showcase />
+      <GarageFeature name="listen" />
       <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
         <div className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 md:px-6">
           <h2 id="explore-heading" className="text-2xl font-semibold text-gold">
