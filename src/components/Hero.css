@@ -141,17 +141,67 @@
 .hero-shelf-tags a:hover,
 #hero-works-label:hover { color: var(--brass); text-decoration: underline; text-underline-offset: .25em; }
 .portfolio-shelf .hero-work-card {
-  border-color: #879fa740;
-  background: #152e3e;
+  border-color: rgba(236, 203, 148, 0.22);
+  background: linear-gradient(180deg, #132a3a 0%, #0e202e 100%);
   backdrop-filter: none;
+  transition: border-color .22s ease, background-color .22s ease, transform .22s ease;
 }
-.portfolio-shelf .hero-work-card:is(:hover, :focus-visible) { border-color: var(--brass); background: #1e3d4e; }
+.portfolio-shelf .hero-work-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  background: linear-gradient(180deg, transparent 0%, rgba(14, 32, 46, 0.72) 100%);
+  pointer-events: none;
+}
+.portfolio-shelf .hero-work-img {
+  transition: transform .45s ease;
+}
+.portfolio-shelf .hero-work-index {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.6rem;
+  z-index: 2;
+  padding: 0.125rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 203, 148, 0.38);
+  background: rgba(11, 22, 34, 0.76);
+  color: #eccb94;
+  font: italic 600 0.75rem/1.25 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.portfolio-shelf .hero-work-card:is(:hover, :focus-visible) {
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #19364a 0%, #122838 100%);
+}
+.portfolio-shelf .hero-work-card:is(:hover, :focus-visible) .hero-work-img {
+  transform: scale(1.035);
+}
 .portfolio-shelf .work-caption {
   color: #e3c493;
   font-size: 1rem;
   font-weight: 550;
   line-height: 1.35;
   text-wrap: balance;
+}
+.portfolio-shelf .work-caption .work-arrow {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 203, 148, 0.28);
+  background: rgba(236, 203, 148, 0.05);
+  color: #eccb94;
+}
+.portfolio-shelf .hero-work-card:is(:hover, :focus-visible) .work-caption .work-arrow {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #0b1b29;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-shelf .hero-work-card,
+  .portfolio-shelf .hero-work-img { transition: none; }
+  .portfolio-shelf .hero-work-card:is(:hover, :focus-visible) .hero-work-img { transform: none; }
 }
 .portfolio-note {
   margin-top: .5rem;

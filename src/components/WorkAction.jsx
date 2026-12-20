@@ -10,7 +10,9 @@ export default function WorkAction({ children, external, cover }) {
     <span className={cover ? "work-caption" : "work-action"}>
       {children}
       {external && <span className="sr-only">{lang === "en" ? " (opens in a new tab)" : "（另開分頁）"}</span>}
-      <Arrow size={19} weight="bold" aria-hidden="true" />
+      <span className="work-arrow" aria-hidden="true">
+        <Arrow size={cover ? 17 : 16} weight="bold" />
+      </span>
     </span>
   );
 }
