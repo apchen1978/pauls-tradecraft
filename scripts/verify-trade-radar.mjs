@@ -200,3 +200,64 @@ test('UAE wallpaper spec simulator re-ranks routes on width, fire rating and MOQ
   assert.equal(compareWall(0,'both',true),null)
   assert.equal(compareWall(100,'999',true),null)
 })
+
+test('3-axis buyer anatomy keeps re-export/power/terms uninferred and powers researchBrief & live-blueprint v2', async()=>{
+  const {deriveAnatomy,anatomyQuestions,formatAnatomyChips}=await import('../public/prototype/trade-radar/anatomy.js')
+  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload}=await import('../public/prototype/trade-radar/live-blueprint.js')
+
+  const {rows}=await discover(q)
+  const dist=rows.find(r=>r.id==='ae0')
+  const unknown=rows.find(r=>r.id==='ae5')
+  const contractor=rows.find(r=>r.id==='ae9')
+  const maker=rows.find(r=>r.id==='ae4')
+  const brand=rows.find(r=>r.id==='ae8')
+
+  // Every sample lead keeps entrepot/re-export, channel power, and service terms unknown
+  for(const row of [dist,unknown,contractor,maker,brand]){
+    const a=deriveAnatomy(row)
+    assert.equal(a.reexportHub,'unknown')
+    assert.equal(a.channelPower,'unknown')
+    assert.equal(a.serviceTerms,'unknown')
+    assert.ok(anatomyQuestions(a,true).length>=1)
+    assert.ok(anatomyQuestions(a,false).length>=1)
+  }
+
+  assert.equal(deriveAnatomy(dist).identified,'Y')
+  assert.equal(deriveAnatomy(dist).roleStatus,'TYPED')
+  assert.equal(deriveAnatomy(dist).takesTitle,true)
+  assert.equal(deriveAnatomy(unknown).identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(deriveAnatomy(unknown).roleStatus,'UNKNOWN')
+  assert.equal(deriveAnatomy(contractor).demandEngine,'project_led')
+  assert.equal(deriveAnatomy(contractor).roleStatus,'NEEDS_HUMAN')
+  assert.deepEqual(deriveAnatomy(maker).sourcingTags,['maker_buyer'])
+  assert.deepEqual(deriveAnatomy(brand).sourcingTags,['oem_private_label'])
+  assert.ok(formatAnatomyChips(deriveAnatomy(brand),true).some(c=>c.includes('貼牌')))
+
+  // Local print workshop in SG is flagged as needing human confirmation
+  const sg=(await discover({...q,product:'Travel backpacks',country:'Singapore'})).rows
+  assert.equal(deriveAnatomy(sg.find(r=>r.id==='sg1')).roleStatus,'NEEDS_HUMAN')
+
+  // researchBrief carries anatomy & openQuestions while still omitting score
+  const brief=researchBrief(dist)
+  assert.equal('score' in brief,false)
+  assert.equal(brief.identified,'Y')
+  assert.equal(brief.roleStatus,'TYPED')
+  assert.equal(brief.anatomy.reexportHub,'unknown')
+  assert.ok(brief.openQuestions.length>=1)
+
+  // Live blueprint v2 prompt & schema use the shared 3-axis anatomy contract
+  const liveZh=buildLiveSearchBrief({query:q,zh:true})
+  const liveEn=buildLiveSearchBrief({query:q,zh:false})
+  assert.equal(liveZh.jsonSpec.schemaVersion,'trade-radar.live-brief.v2')
+  assert.equal(liveZh.jsonSpec.guardrails.neverInferReexportFromCityOrShowroom,true)
+  assert.ok(liveZh.jsonSpec.buyerAnatomyFramework.humanOnlyFields.includes('channelPower'))
+  assert.match(liveZh.promptText,/買斷與位置/)
+  assert.match(liveEn.promptText,/Demand engine/)
+
+  // Gemini parser & CSV preserve new optional fields and stay backward-compatible
+  const parsed=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:'[{"company":"Demo Co","country":"UAE","channelType":"Authorized distributor","demandEngine":"project_led","sourcingTags":["oem_private_label"],"website":"https://demo.example"}]'}]}}]},true)
+  assert.equal(parsed.items[0].demandEngine,'project_led')
+  assert.equal(parsed.items[0].sourcingTags,'oem_private_label')
+  assert.match(buildLiveCsv(parsed.items,true),/買斷與位置/)
+  assert.match(buildLiveCsv(parsed.items,false),/Demand Engine/)
+})

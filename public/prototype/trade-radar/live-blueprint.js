@@ -2,6 +2,7 @@
 // Tier 1 (Default, zero key): Plain-language buyer-search prompt ready to paste into ChatGPT / Gemini / DeepSeek.
 // Tier 2 (Optional BYOK): Direct browser-to-Google Gemini 2.5 Flash + Google Search Grounding (key stays in RAM only).
 // Tier 3 (Collapsed for teams/devs): Multi-provider (Gemini / OpenAI / Claude / DeepSeek) architecture & JSON brief.
+import { anatomyPromptSchema } from './anatomy.js?v=1'
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;')
@@ -96,10 +97,10 @@ export function buildChatPrompt({
       `排序優先順序：${lensText}。`,
       '',
       '請嚴格遵守以下 4 條商務查核規則（非常重要）：',
-      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱。',
-      '2. 每家公司請用表格列出：公司名稱｜官網網址｜通路角色（進口商／經銷商／工程採購等）｜能佐證他們賣相關品類的頁面線索。',
-      '3. 清楚分開「已查到的事實」與「還不確定的事」；採購權限、起訂量與換供應商意願一律標記「待人工確認」，不要假設對方想買。',
-      '4. 最後幫每家公司寫 1 句「寄樣或報價前，第一封信最該先問清楚的問題」。',
+      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別」。',
+      '2. 每家公司請用表格列出：公司名稱｜官網網址｜買斷與位置（進口批發／授權經銷／二級經銷／佣金代理不買斷／零售展間／採購代辦／工程承包／規格影響者）｜需求驅動（通路補貨／專案規格／雙軌／未知）｜策略與地理標籤（貼牌 OEM／製造兼採購／次級清倉／轉口節點；沒證據寫未知，不可只看港口城市或展間數猜轉口）｜公開頁面線索。',
+      '3. 清楚分開「AI 可自查的事實（如是否上市、有無官方 dealer 頁）」與「公開查不到的事」；通路議價權、備庫存、選品責任、帳期、墊款、採購權限與更換意願一律標記「待人工確認」。',
+      '4. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題。',
     ].join('\n')
   }
 
@@ -110,10 +111,10 @@ export function buildChatPrompt({
     `Ranking priority: ${lensText}.`,
     '',
     'Follow these 4 strict verification rules:',
-    '1. List only real companies with a live website or public directory URL—never invent company names or email addresses.',
-    '2. Present a clean table with: Company | Website URL | Channel role (importer / distributor / project buyer) | Observed evidence of relevant products.',
-    '3. Clearly separate confirmed facts from unknowns; mark buying authority, MOQ, and switching intent as "Unknown — verify manually."',
-    '4. For each company, write one concise qualifying question to ask before quoting or shipping samples.',
+    '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing search results do not prove a company does not exist; label as "Not identified this round."',
+    '2. Present a clean table with: Company | Website URL | Trade position & title (importer / authorized distributor / sub-distributor / commission agent no-title / retailer-showroom / purchasing agent / contractor / specifier) | Demand engine (stock-led / project-led / hybrid / unknown) | Tags (OEM private label / maker-buyer / closeout-surplus / re-export hub; never infer re-export from port city or showroom count alone) | Observed evidence.',
+    '3. Separate public facts (e.g., listing status, official dealer locator) from unknowns; mark channel power, stocking, assortment curation, trade credit, advance financing, buying authority, and switching intent as "Unknown — ask a human."',
+    '4. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples.',
   ].join('\n')
 }
 
@@ -146,7 +147,7 @@ export function buildLiveSearchBrief({
   })
 
   const jsonSpec = {
-    schemaVersion: 'trade-radar.live-brief.v1',
+    schemaVersion: 'trade-radar.live-brief.v2',
     mode: 'byok-private-deployment',
     securityNote: 'For team deployments, store API keys only in backend or local environment variables. In single-user browser BYOK mode (Gemini), the key stays in volatile memory only.',
     provider: {
@@ -166,10 +167,12 @@ export function buildLiveSearchBrief({
       exclude: exclude || null,
       targetBatchSize: limit,
     },
+    buyerAnatomyFramework: anatomyPromptSchema(),
     guardrails: {
       requireLiveSearchGrounding: true,
       minIndependentSourcesForTierA: 2,
       defaultBuyingIntent: 'unknown',
+      neverInferReexportFromCityOrShowroom: true,
       autoOutreachAllowed: false,
     },
     prompt: promptText,
@@ -223,7 +226,9 @@ export function parseLiveGeminiPayload(payload, zh = true) {
       return {
         company: String(x.company || x.name).trim(),
         country: String(x.country || '').trim(),
-        channelType: String(x.channelType || x.type || (zh ? '待確認通路' : 'Channel to verify')).trim(),
+        channelType: String(x.channelType || x.tradePosition || x.type || (zh ? '待確認通路' : 'Channel to verify')).trim(),
+        demandEngine: String(x.demandEngine || '').trim(),
+        sourcingTags: Array.isArray(x.sourcingTags) ? x.sourcingTags.map(t => String(t).trim()).filter(Boolean).join(' · ') : String(x.sourcingTags || '').trim(),
         website,
         evidence: String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim(),
         sourceUrls: uniqueUrls,
@@ -253,9 +258,9 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
     mustInclude ? `Must relate to: ${mustInclude}.` : '',
     exclude ? `Exclude: ${exclude}.` : '',
     `Language for text fields: ${zh ? 'Traditional Chinese (繁體中文)' : 'English'}.`,
-    'Rules: Never invent company names or emails. Only include companies grounded in real search results. Always mark buying authority and intent as unverified.',
+    'Rules: Never invent company names or emails. Only include companies grounded in real search results. Separate trade position (title vs commission agent) from demand engine (stock-led vs project-led vs hybrid) and sourcing tags (OEM/private label, maker-buyer, closeout/surplus). Never infer re-export hub solely from port city or showroom count. Always mark channel power, stocking, credit terms, buying authority, and intent as unverified.',
     'Return ONLY a valid JSON array (no extra prose) where each item has keys:',
-    'company, country, channelType, website, evidence, sourceUrls (array of https URLs), confidenceTier ("A" if 2+ independent URLs else "B" or "C"), unknowns, firstQuestion.',
+    'company, country, channelType, demandEngine, sourcingTags (array), website, evidence, sourceUrls (array of https URLs), confidenceTier ("A" if 2+ independent URLs else "B" or "C"), unknowns, firstQuestion.',
   ].filter(Boolean).join('\n')
 
   let res
@@ -305,14 +310,16 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
 
 export function buildLiveCsv(items, zh = true) {
   const headers = zh
-    ? ['公司名稱', '國家', '通路角色', '證據分級', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
-    : ['Company', 'Country', 'Channel Role', 'Tier', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
+    ? ['公司名稱', '國家', '買斷與位置', '需求驅動', '策略標籤', '證據分級', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
+    : ['Company', 'Country', 'Trade Position', 'Demand Engine', 'Sourcing Tags', 'Tier', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
   const rows = [
     headers.map(csvCell).join(','),
     ...items.map(it => [
       it.company,
       it.country,
       it.channelType,
+      it.demandEngine || '',
+      it.sourcingTags || '',
       it.tier,
       it.website,
       (it.sourceUrls || []).join(' | '),
@@ -384,7 +391,7 @@ function renderLiveResultsMarkup(liveState, zh) {
         <div class="live-card-top">
           <div>
             <strong>${esc(it.company)}</strong>
-            <small>${esc([it.channelType, it.country].filter(Boolean).join(' · '))}</small>
+            <small>${esc([it.channelType, it.demandEngine, it.sourcingTags, it.country].filter(Boolean).join(' · '))}</small>
           </div>
           <span class="live-tier live-tier-${esc(it.tier.toLowerCase())}">${esc(it.tier)}</span>
         </div>

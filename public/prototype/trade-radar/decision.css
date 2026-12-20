@@ -82,7 +82,32 @@
 .cmp-actions button:first-child{background:#124740;color:#ffffff;border-color:#124740}
 .cmp-actions button:hover{filter:brightness(1.06)}
 
+/* 3-Axis Buyer Anatomy (shared across detail panel & comparison matrix) */
+.anatomy-row{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.anat-chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.4;background:#edf4f1;color:#1d4642;border:1px solid #d4e3de}
+.anat-status-typed{background:#e2f3ec;color:#0f513b;border-color:#a8d5c2}
+.anat-status-needs_human{background:#fff6de;color:#74480e;border-color:#e5c580}
+.anat-status-unknown{background:#eef1f0;color:#4a5e5a;border-color:#cfd9d6}
+.cmp-ask{margin:2px 0 0;padding:0;border-radius:7px;background:#f8fbfa;border:1px dashed #c6dad3;font-size:11.5px;color:#274744}
+.cmp-ask > summary{height:auto;min-height:30px;padding:5px 9px;font-size:11.5px;font-weight:650;color:#124740;border:0;border-radius:7px;background:transparent;gap:6px}
+.cmp-ask > summary:hover{background:#edf4f1}
+.cmp-ask[open] > summary{border-bottom:1px solid #e1ece8;border-radius:7px 7px 0 0}
+.cmp-ask > summary:after{font-size:13px;font-weight:600;color:#466862;line-height:1}
+.cmp-ask ul{margin:0;padding:6px 10px 7px 22px;display:grid;gap:3px;line-height:1.45}
+.anatomy-card{margin:12px 0;padding:12px 13px;border-radius:10px;border:1px solid #cddcd7;background:#f7fbf9}
+.anatomy-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.anatomy-head strong{font-size:13px;color:#102e42}
+.anatomy-grid{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.anatomy-grid dt{font-size:11px;font-weight:650;color:#4d6b65}
+.anatomy-grid dd{margin:1px 0 0;font-size:12.5px;line-height:1.4;color:#14323f;overflow-wrap:anywhere}
+.anatomy-grid dd small{color:#4d6b65;font-size:11.5px}
+.anatomy-ask{margin-top:9px;padding-top:8px;border-top:1px solid #dde9e5;font-size:12px;color:#1d3e42}
+.anatomy-ask b{display:block;font-size:11.5px;color:#6e420b;margin-bottom:4px}
+.anatomy-ask ul{margin:0;padding-left:16px;display:grid;gap:3px;line-height:1.45}
+.anatomy-fine{display:block;margin-top:7px;font-size:11px;line-height:1.4;color:#526d68}
+
 @media(max-width:760px){
+  .anatomy-grid{grid-template-columns:1fr}
   .lens-bar{padding:8px 10px}
   .lens-group{width:100%}
   .lens-group button{flex:1;min-height:36px;padding:5px 6px;font-size:12px}

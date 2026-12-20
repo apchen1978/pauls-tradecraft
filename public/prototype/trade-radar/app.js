@@ -5,10 +5,11 @@ import { petDesk, resetPet } from './pet.js'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=3'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=3'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=4'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=5'
 import { copy, icon } from './copy.js'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=1'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=2'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=2'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=3'
+import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=1'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
 import { renderGuide, tier, tierClass } from './guide.js?v=6'
@@ -440,6 +441,7 @@ function detail() {
       t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
       approach(r):tr(r.next)}</div>
     ${renderGateMarkup(r,getChecks(r.id),zh)}
+    ${renderAnatomyBlock(deriveAnatomy(r),zh)}
     <div class="fit">${tr('fit')} <span class="points">${r.score===null?'':r.score+' / 100'}</span>${badge(r)}</div>
     <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
     <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
