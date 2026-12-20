@@ -1,7 +1,8 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=4";
-import { askLiveGemini } from "./live-gemini.js?v=2";
+import { applyOrderTurn, computeTrayEstimate, createEmptyOrderState } from "./commercial-policy.js?v=4";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=9";
+import { askLiveGemini } from "./live-gemini.js?v=7";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -15,6 +16,7 @@ const tray = {};
 let sessionGeminiKey = "";
 let liveGeminiActive = false;
 let isLiveBusy = false;
+let orderState = createEmptyOrderState();
 
 function t() {
   return COPY[currentLang];
@@ -231,65 +233,12 @@ function swapSoldOutInTray(soldOutId, replacementId) {
 }
 
 function buildLineSummaryText() {
-  const isEn = currentLang === "en";
-  const entries = Object.entries(tray).filter(([, qty]) => qty > 0);
-  if (!entries.length) return "";
-
-  let subtotal = 0;
-  const lines = [];
-  const excludedSoldOut = [];
-  for (const [pid, qty] of entries) {
-    const p = PRODUCTS.find((item) => item.id === pid);
-    if (!p) continue;
-    const info = isEn ? p.en : p.zh;
-    const isSoldOut = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
-    if (isSoldOut) {
-      excludedSoldOut.push(`${p.id} ${info.shortName}`);
-      continue;
-    }
-    const lineTotal = p.priceTwd * qty;
-    subtotal += lineTotal;
-    lines.push(`- ${p.id} ${info.shortName} × ${qty} = NT$${lineTotal.toLocaleString()}`);
-  }
-
-  if (!lines.length) return "";
-
-  const threshold = KNOWLEDGE_BASE.shipping.freeThresholdTwd;
-  const gap = Math.max(0, threshold - subtotal);
-  const shipLine =
-    gap === 0
-      ? isEn
-        ? `Shipping: Qualifies for free Taiwan shipping (threshold NT$${threshold.toLocaleString()})`
-        : `運費試算：已達 NT$${threshold.toLocaleString()} 台灣本島免運門檻`
-      : isEn
-        ? `Shipping: NT$${gap.toLocaleString()} away from NT$${threshold.toLocaleString()} free shipping (NT$100 courier / NT$60 store pickup)`
-        : `運費試算：距 NT$${threshold.toLocaleString()} 免運尚差 NT$${gap.toLocaleString()}（宅配 NT$100／超商 NT$60）`;
-
-  const excludedNote = excludedSoldOut.length
-    ? isEn
-      ? `Excluded sold-out item(s) (not counted): ${excludedSoldOut.join(", ")}`
-      : `已自動排除售完品項（未計入金額與免運）：${excludedSoldOut.join("、")}`
-    : null;
-
-  if (isEn) {
-    return [
-      "[Cloud Mist Tea House · Demo Inquiry Summary]",
-      ...lines,
-      `Sample In-Stock Subtotal: NT$${subtotal.toLocaleString()}`,
-      shipLine,
-      ...(excludedNote ? [excludedNote] : []),
-      "Note: Generated from the interactive demo catalog (sample prices; please confirm current lot availability).",
-    ].join("\n");
-  }
-
-  return [
-    "【雲霧茶室｜茶盤詢單摘要（示範）】",
-    ...lines,
-    `現貨範例小計：NT$${subtotal.toLocaleString()}`,
-    shipLine,
-    ...(excludedNote ? [excludedNote] : []),
-    "備註：此為示範茶盤試算摘要，請茶行確認現貨批次與寄送資訊。",
-  ].join("\n");
+  return computeTrayEstimate({
+    trayMap: tray,
+    products: PRODUCTS,
+    freeThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
+    lang: currentLang,
+  }).lineSummary;
 }
 
 function renderTeaTray() {
@@ -531,6 +480,18 @@ function renderChatLog() {
     if (msg.role === "bot" && msg.answer) {
       const ans = msg.answer;
 
+      // Code-generated verified catalog & shipping facts (authority stays with data + rules)
+      if (Array.isArray(ans.verifiedFacts) && ans.verifiedFacts.length > 0) {
+        const vf = el("div", "verified-facts");
+        vf.appendChild(el("p", "verified-facts-title", c.verifiedFactsTitle));
+        const vfList = el("ul", "verified-facts-list");
+        for (const fact of ans.verifiedFacts) {
+          vfList.appendChild(el("li", "", fact));
+        }
+        vf.appendChild(vfList);
+        bubble.appendChild(vf);
+      }
+
       // Product cards
       if (ans.productIds && ans.productIds.length > 0) {
         const cards = el("div", "reply-cards");
@@ -619,7 +580,61 @@ function renderChatLog() {
   log.scrollTop = log.scrollHeight;
 }
 
+function renderOrderState() {
+  const bar = document.getElementById("order-state-bar");
+  const statusEl = document.getElementById("order-state-status");
+  const summaryEl = document.getElementById("order-state-summary");
+  if (!bar || !statusEl || !summaryEl) return;
+
+  const isEn = currentLang === "en";
+  const hasVisible = orderState.items.length > 0 || Boolean(orderState.pendingReason);
+  if (!hasVisible) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+
+  const statusLabels = isEn
+    ? {
+        active: "Active (<= 10 jin)",
+        needs_confirmation: "Awaiting Confirmation",
+        escalated: "Owner Approval (> 10 jin)",
+        idle: "Cleared",
+      }
+    : {
+        active: "進行中（未超過 10 斤）",
+        needs_confirmation: "待客人確認",
+        escalated: "需負責人核准（>10 斤）",
+        idle: "已清除",
+      };
+
+  statusEl.textContent = statusLabels[orderState.status] || orderState.status;
+  statusEl.className = `order-state-badge is-${orderState.status}`;
+
+  const itemLine = orderState.items
+    .map((it) => `${it.label} ${it.qtyJin} ${isEn ? "jin" : "斤"}`)
+    .join(isEn ? " + " : " ＋ ");
+
+  if (orderState.status === "needs_confirmation") {
+    const reasonText =
+      orderState.pendingReason === "total_mismatch"
+        ? isEn
+          ? `Line sum (${orderState.pendingDetails?.lineSum} jin) vs stated total (${orderState.pendingDetails?.statedTotal} jin) mismatch — waiting for clarification.`
+          : `明細合計（${orderState.pendingDetails?.lineSum} 斤）與自述合計（${orderState.pendingDetails?.statedTotal} 斤）不一致，等待確認。`
+        : isEn
+          ? "Start with “New order” and list all items again."
+          : "請以「新訂單」開頭，重列整筆明細。";
+    summaryEl.textContent = itemLine ? `${itemLine} · ${reasonText}` : reasonText;
+  } else {
+    summaryEl.textContent = isEn
+      ? `${itemLine} = ${orderState.effectiveJin} jin`
+      : `${itemLine} ＝ 合計 ${orderState.effectiveJin} 台斤`;
+  }
+}
+
 function resetChat(withInitialDemo = true) {
+  orderState = createEmptyOrderState();
+  renderOrderState();
   messages = [
     { id: ++msgCounter, role: "bot", text: t().chatWelcome, answer: null },
   ];
@@ -633,7 +648,7 @@ function resetChat(withInitialDemo = true) {
   renderChatLog();
 }
 
-async function submitLiveQuestion(promptText) {
+async function submitLiveQuestion(promptText, nextOrderState) {
   const c = t();
   const barStatus = document.getElementById("live-gemini-status");
   const sendBtn = document.getElementById("chat-send-btn");
@@ -657,6 +672,7 @@ async function submitLiveQuestion(promptText) {
       freeThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
       rules: MERCHANT_RULES,
       history: historySnapshot,
+      orderState: nextOrderState,
     });
     const idx = messages.findIndex((m) => m.id === pendingId);
     if (idx !== -1) {
@@ -1040,6 +1056,7 @@ function renderAll(resetConversation = false) {
   renderRulesAndJson();
   renderClientGuide();
   renderGuide();
+  renderOrderState();
   renderTeaTray();
   if (resetConversation) {
     resetChat(true);
@@ -1065,6 +1082,11 @@ document.addEventListener("DOMContentLoaded", () => {
     resetChat(false);
   });
 
+  document.getElementById("order-state-clear")?.addEventListener("click", () => {
+    orderState = createEmptyOrderState();
+    renderOrderState();
+  });
+
   document.getElementById("chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (isLiveBusy) return;
@@ -1072,11 +1094,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const val = input.value.trim();
     if (!val) return;
     input.value = "";
+    orderState = applyOrderTurn(orderState, val, PRODUCTS, currentLang);
+    renderOrderState();
     if (liveGeminiActive && sessionGeminiKey) {
-      submitLiveQuestion(val);
+      submitLiveQuestion(val, orderState);
       return;
     }
-    const answer = answerFreeText(val, currentLang);
+    const answer = answerFreeText(val, currentLang, orderState);
     messages.push({ id: ++msgCounter, role: "user", text: val });
     messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
     renderChatLog();

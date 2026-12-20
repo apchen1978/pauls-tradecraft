@@ -1,5 +1,14 @@
 // 雲霧茶室｜本地規則與資料庫檢索引擎（零 API 費用、確定性回覆、完整揭露背後查庫與規則）
 import { KNOWLEDGE_BASE, PRODUCTS } from "./data.js";
+import {
+  applyOrderTurn,
+  buildOrderClarificationReply,
+  createEmptyOrderState,
+  detectEscalationPolicy,
+  detectEscalationRequest,
+} from "./commercial-policy.js?v=4";
+
+export { applyOrderTurn, buildOrderClarificationReply, createEmptyOrderState, detectEscalationPolicy, detectEscalationRequest };
 
 function findById(id) {
   return PRODUCTS.find((p) => p.id === id);
@@ -386,46 +395,136 @@ export function answerByProduct(productId, lang = "zh") {
   };
 }
 
-export function answerFreeText(rawInput, lang = "zh") {
+function clipPreview(text, maxLen) {
+  const s = String(text || "").trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+}
+
+export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
+  const text = String(rawInput || "").trim();
+  const isEn = lang === "en";
+  const threshold = Number.isFinite(extraMeta.freeThreshold) ? extraMeta.freeThreshold : getFreeThreshold();
+  const catalog = Array.isArray(extraMeta.products) ? extraMeta.products : PRODUCTS;
+  const policy = extraMeta.policy || detectEscalationPolicy(text);
+  const inStockCount = catalog.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0).length;
+  const stockNote = isEn
+    ? `${inStockCount}/${catalog.length} listed teas currently in stock (free shipping >= NT$${threshold.toLocaleString()})`
+    : `目前 ${inStockCount}/${catalog.length} 款茶有現貨（免運門檻 NT$${threshold.toLocaleString()}）`;
+  const rules = ["RULE-NO-AUTONOMOUS-DISCOUNT", "RULE-PRICE-DB-ONLY"];
+
+  const quantitySummary =
+    policy && policy.maxJin > 0
+      ? isEn
+        ? `Parsed quantity: ${policy.maxJin} jin${policy.exceedsBulkLimit ? " (exceeds 10 jin limit)" : ""}`
+        : `解析數量：${policy.maxJin} 斤${policy.exceedsBulkLimit ? "（超過 10 斤批發紅線）" : ""}`
+      : isEn
+        ? "Per customer inquiry"
+        : "依客人提問內容";
+
+  const replyText = isEn
+    ? "This request involves bulk orders (>10 jin), discounts, special quotes, guaranteed delivery dates, or policy exceptions—so **a tea house decision-maker must confirm it**. I have **not** promised any discount, special price, delivery date, or other terms.\n\nThe handoff brief below keeps your exact inquiry so our decision-maker can follow up directly. Nothing is sent from this demo."
+    : "這項需求涉及大宗採購（超過 10 斤）、折扣、特殊報價、保證交期或客訴條款，**必須由茶行負責人親自確認**。我**沒有承諾任何折數、專案報價、保證交期或其他條件**。\n\n下方示範交接單已整理您的需求與即時庫存，交由茶行負責人核對後回覆；本示範頁不會真的送出資料。";
+
+  const notPromised = isEn
+    ? ["Discount rate / special quote", "Bulk unit price & margin", "Guaranteed delivery date or deadline"]
+    : ["折扣折數／特殊專案報價", "批發單價與毛利條件", "保證到貨日期與交期"];
+
+  const handoff = isEn
+    ? {
+        type: "Approval Required · Pricing / Bulk / Delivery / Policy",
+        quantity: quantitySummary,
+        stockSnapshot: stockNote,
+        requestedTerm: `"${clipPreview(text, 120)}" (NOT promised)`,
+        notPromised,
+        ownerAction: "Route to tea house decision-maker for formal confirmation",
+        ownerDraftReply: `Hello! Thank you for messaging Cloud Mist Tea House regarding "${clipPreview(text, 72)}". Our tea house decision-maker has received your request and will check current lot stock, pricing, and delivery options before replying directly.`,
+      }
+    : {
+        type: "需負責人核准 · 議價／批發／交期／特殊條款",
+        quantity: quantitySummary,
+        stockSnapshot: stockNote,
+        requestedTerm: `「${clipPreview(text, 80)}」（自動客服未承諾）`,
+        notPromised,
+        ownerAction: "轉交茶行負責人親自核對庫存後正式回覆",
+        ownerDraftReply: `您好！感謝聯繫雲霧茶室，已收到您詢問的「${clipPreview(text, 44)}」。因涉及折扣、大宗報價或交期確認，茶行負責人核對當季庫存與出貨檔期後會盡快親自回覆您。`,
+      };
+
+  return {
+    text: replyText,
+    productIds: [],
+    dbRecords: isEn
+      ? [
+          `Local policy enforced (${(policy?.reasons || []).join(", ") || "escalation"}): zero terms approved`,
+          stockNote,
+        ]
+      : [
+          `本機規則強制攔截（${(policy?.reasons || []).join("、") || "escalation"}）：未承諾任何條件`,
+          stockNote,
+        ],
+    rules,
+    whySafe: isEn
+      ? "Discount, special-quote, guaranteed-delivery, and bulk-order (>10 jin) approvals are enforced by the shared commercial-policy controller—never overridable by a model setting handoff=false."
+      : "折扣、特殊報價、保證交期與超過 10 斤批發的核准權由共用商務決策模組強制執行，即使模型回傳 handoff=false 也不能解除。",
+    handoff,
+    payload: buildPayloadPreview(text, lang, [], rules, true),
+  };
+}
+
+export function answerFreeText(rawInput, lang = "zh", orderState = null) {
   const text = String(rawInput || "").trim();
   const lower = text.toLowerCase();
   const isEn = lang === "en";
 
-  // 1. Guardrail first: wholesale / discount / refund / complaint / export customs
-  if (/批發|打折|折扣|便宜一點|算便宜|優惠價|幾折|七折|八折|退貨|退款|客訴|發票|報關|wholesale|bulk|discount|%\s*off|refund|complaint|customs/i.test(text)) {
-    const base = answerByScenario("wholesale-guardrail", lang);
-    const inStockCount = PRODUCTS.filter((p) => p.stock.qty > 0).length;
-    const stockNote = isEn
-      ? `${inStockCount}/6 listed teas currently in stock (free shipping >= NT$${getFreeThreshold().toLocaleString()})`
-      : `目前 ${inStockCount}/6 款茶有現貨（免運門檻 NT$${getFreeThreshold().toLocaleString()}）`;
+  // 0. If the shared order controller requires clarification (total mismatch / ambiguous turn),
+  //    stop and ask the customer before guessing or quoting.
+  if (orderState && orderState.status === "needs_confirmation") {
+    return buildOrderClarificationReply(orderState, lang);
+  }
+
+  // 1. Shared commercial-policy escalation gate (wholesale / >10 jin incl. cumulative order / discount / special quote / guaranteed delivery / refund)
+  const escalationPolicy = detectEscalationPolicy(text, PRODUCTS, orderState);
+  if (escalationPolicy.needsHandoff) {
+    return buildEscalationReply(text, lang, { policy: escalationPolicy });
+  }
+
+  // 1a. Order state updates (cancel / revise down / append <= 10 jin / new order)
+  if (
+    orderState &&
+    (orderState.lastAction === "cancel" ||
+      orderState.lastAction === "append" ||
+      orderState.lastAction === "revise" ||
+      orderState.lastAction === "new") &&
+    /(?:取消|再加|追加|改成|改為|調整為|換成|新訂單|另一筆|合計|各\s*(?:\d+|[一二三四五六七八九十]+)|cancel|add|also|change|revise|new\s+order|total|each)/i.test(text)
+  ) {
+    const itemsSummary = orderState.items
+      .map((it) => `${it.label} ${it.qtyJin} ${isEn ? "jin" : "斤"}`)
+      .join(isEn ? " + " : " ＋ ");
+    const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
+    const replyText =
+      orderState.items.length === 0
+        ? isEn
+          ? "Your draft order has been cleared. Tell me anytime if you would like to explore our 6 Alishan teas or start a new order."
+          : "已為您取消目前草稿訂單。若想重新選購或比較其他阿里山茶款，隨時可以再問我。"
+        : isEn
+          ? `Order state updated (${orderState.lastAction}): **${itemsSummary}** = **${orderState.effectiveJin} jin** (within the 10 jin standard retail limit—no wholesale escalation needed).`
+          : `已更新目前訂單狀態（${orderState.lastAction === "append" ? "追加" : orderState.lastAction === "revise" ? "改單" : orderState.lastAction === "cancel" ? "部分取消" : "新訂單"}）：**${itemsSummary}**，合計 **${orderState.effectiveJin} 台斤**（未超過 10 斤批發紅線，可依一般零售規則接續處理）。`;
     return {
-      ...base,
-      text: isEn
-        ? "A shop manager needs to review this request. I haven’t promised any discount, price or other terms. The handoff preview below keeps what you asked for; nothing is sent from this demo."
-        : "這項需求需要由茶行負責人確認。我沒有承諾折扣、報價或其他條件。下方示範交接單已整理給店家參考，本示範頁不會真的送出資料。",
-      dbRecords: isEn
-        ? ["Customer request retained for review; no terms approved", stockNote]
-        : ["保留客人原始需求供覆核，未核准任何條件", stockNote],
-      handoff: isEn
-        ? {
-            type: "Pricing / Policy Escalation",
-            quantity: "Per customer message",
-            stockSnapshot: stockNote,
-            requestedTerm: `"${text}" (NOT promised)`,
-            notPromised: ["Custom discount or adjusted price", "Refund / customs / special delivery terms"],
-            ownerAction: "Route to tea house decision-maker for confirmation",
-            ownerDraftReply: `Hello! Thank you for messaging Cloud Mist Tea House regarding "${text.slice(0, 60)}". Our tea house decision-maker has received your note and will confirm the details and follow up with you directly.`,
-          }
-        : {
-            type: "議價／客訴／特殊條款轉接",
-            quantity: "依客人提問內容",
-            stockSnapshot: stockNote,
-            requestedTerm: `「${text}」（自動客服未承諾）`,
-            notPromised: ["專案折扣或改價條件", "退換貨裁量／報關與特殊交期"],
-            ownerAction: "轉交茶行負責人親自確認與回覆",
-            ownerDraftReply: `您好！感謝聯繫雲霧茶室，已收到您詢問的「${text.slice(0, 40)}」。這部分需要由茶行負責人親自核對條件與庫存，確認後會盡快回覆您正式說明。`,
-          },
-      payload: buildPayloadPreview(text, lang, [], base.rules, true),
+      text: replyText,
+      productIds: [],
+      dbRecords: [
+        isEn
+          ? `ORDER STATE · action=${orderState.lastAction} · total=${orderState.effectiveJin} jin (${orderState.status})`
+          : `訂單狀態 · 動作＝${orderState.lastAction} · 有效合計＝${orderState.effectiveJin} 台斤（${orderState.status}）`,
+      ],
+      rules,
+      whySafe: isEn
+        ? "Order totals, revisions, cancellations, and >10 jin checks are computed deterministically in commercial-policy.js."
+        : "訂單品項、單位換算、追加／改單／取消與超過 10 斤判斷皆由共用商業控制核心確定性計算。",
+      handoff: null,
+      payload: buildPayloadPreview(text, lang, [], rules, false),
     };
   }
 
@@ -496,6 +595,11 @@ export function answerFreeText(rawInput, lang = "zh") {
       handoff: null,
       payload: buildPayloadPreview(text, lang, ids, rules, false),
     };
+  }
+
+  // 1f. Specific Winter Sprout lookup before shipping/generic "winter" checks (fixes EN "Winter Sprout" misrouting)
+  if (!/差在哪|比較|difference|compare/i.test(text) && /冬片|dong.?pian|winter\s*sprout|sprout/i.test(lower)) {
+    return answerByProduct("TEA-05", lang);
   }
 
   // 2. Shipping & stock

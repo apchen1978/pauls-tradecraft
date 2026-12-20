@@ -130,6 +130,15 @@
 
           <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
 
+          <section id="order-state-bar" class="order-state-bar" aria-label="Structured Order State" hidden>
+            <div class="order-state-head">
+              <strong class="order-state-title" data-copy="orderStateTitle">目前對話訂單狀態（程式控管）</strong>
+              <span id="order-state-status" class="order-state-badge"></span>
+            </div>
+            <p id="order-state-summary" class="order-state-summary" role="status"></p>
+            <button type="button" id="order-state-clear" class="ghost-btn-light order-state-clear" data-copy="orderStateClear">清除訂單狀態</button>
+          </section>
+
           <section id="tea-tray" class="tea-tray" aria-label="Tea Tray Inquiry Estimate" hidden>
             <div class="tea-tray-head">
               <div class="tea-tray-title-row">
