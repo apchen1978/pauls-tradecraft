@@ -29,7 +29,10 @@ for (const path of routes) {
       return { loaded, count: window.beacons, inline: Boolean(window.inlineRan) };
     }, origin);
     expect(result).toEqual({ loaded: [true, true, false], count: 2, inline: false });
+    const expectedConnect = path === "/prototype/alishan-tea-concierge/"
+      ? /connect-src 'self' https:\/\/generativelanguage\.googleapis\.com(?:;|$)/
+      : /connect-src 'self'(?:;|$)/;
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]'))
-      .toHaveAttribute("content", /connect-src 'self'(?:;|$)/);
+      .toHaveAttribute("content", expectedConnect);
   });
 }

@@ -1,6 +1,7 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=2";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=3";
+import { askLiveGemini } from "./live-gemini.js?v=1";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -10,6 +11,10 @@ const DEFAULT_WINTER_QTY = 5;
 const DEFAULT_SHIP_THRESHOLD = 1500;
 let liveWinterSoldOut = false;
 let liveShipThreshold = DEFAULT_SHIP_THRESHOLD;
+const tray = {};
+let sessionGeminiKey = "";
+let liveGeminiActive = false;
+let isLiveBusy = false;
 
 function t() {
   return COPY[currentLang];
@@ -65,6 +70,11 @@ function updateStaticCopy() {
 
   const input = document.getElementById("chat-input");
   if (input) input.placeholder = c.chatInputPlaceholder;
+
+  const keyInput = document.getElementById("gemini-key-input");
+  if (keyInput) keyInput.placeholder = c.liveKeyPlaceholder;
+
+  syncLiveUi();
 
   const backHref = `/?lang=${currentLang}`;
   const backLink = document.getElementById("back-link");
@@ -139,8 +149,238 @@ function buildMiniProductCard(product) {
     tags.appendChild(el("span", "mini-tag", tag));
   }
   body.appendChild(tags);
+
+  body.appendChild(buildTrayAddButton(product, "mini-tray-btn"));
   card.appendChild(body);
   return card;
+}
+
+function getTrayAddLabel(product) {
+  const c = t();
+  if (product.stock.status === "out_of_stock" || product.stock.qty <= 0) {
+    return c.teaTraySoldOut;
+  }
+  const qty = tray[product.id] || 0;
+  if (qty > 0) {
+    return currentLang === "en" ? `In Tray ×${qty} (+1)` : `茶盤中 ×${qty}（再加 1）`;
+  }
+  return c.teaTrayAdd;
+}
+
+function buildTrayAddButton(product, className) {
+  const soldOut = product.stock.status === "out_of_stock" || product.stock.qty <= 0;
+  const btn = el("button", className, getTrayAddLabel(product));
+  btn.type = "button";
+  btn.dataset.trayAddId = product.id;
+  btn.disabled = soldOut;
+  if ((tray[product.id] || 0) > 0 && !soldOut) {
+    btn.classList.add("is-in-tray");
+  }
+  btn.addEventListener("click", () => {
+    addToTray(product.id);
+  });
+  return btn;
+}
+
+function refreshTrayButtons() {
+  document.querySelectorAll("[data-tray-add-id]").forEach((btn) => {
+    const pid = btn.getAttribute("data-tray-add-id");
+    const prod = PRODUCTS.find((p) => p.id === pid);
+    if (!prod) return;
+    const soldOut = prod.stock.status === "out_of_stock" || prod.stock.qty <= 0;
+    btn.disabled = soldOut;
+    btn.textContent = getTrayAddLabel(prod);
+    btn.classList.toggle("is-in-tray", (tray[pid] || 0) > 0 && !soldOut);
+  });
+}
+
+function addToTray(productId) {
+  const prod = PRODUCTS.find((p) => p.id === productId);
+  if (!prod || prod.stock.status === "out_of_stock" || prod.stock.qty <= 0) return;
+  tray[productId] = (tray[productId] || 0) + 1;
+  renderTeaTray();
+  refreshTrayButtons();
+}
+
+function updateTrayQty(productId, delta) {
+  const next = (tray[productId] || 0) + delta;
+  if (next <= 0) {
+    delete tray[productId];
+  } else {
+    tray[productId] = Math.min(next, 20);
+  }
+  renderTeaTray();
+  refreshTrayButtons();
+}
+
+function clearTray() {
+  Object.keys(tray).forEach((k) => delete tray[k]);
+  renderTeaTray();
+  refreshTrayButtons();
+}
+
+function buildLineSummaryText() {
+  const isEn = currentLang === "en";
+  const entries = Object.entries(tray).filter(([, qty]) => qty > 0);
+  if (!entries.length) return "";
+
+  let subtotal = 0;
+  const lines = [];
+  for (const [pid, qty] of entries) {
+    const p = PRODUCTS.find((item) => item.id === pid);
+    if (!p) continue;
+    const info = isEn ? p.en : p.zh;
+    const lineTotal = p.priceTwd * qty;
+    subtotal += lineTotal;
+    const soldNote = p.stock.status === "out_of_stock" ? (isEn ? " [marked sold out—confirm stock]" : "（系統標記售完，請確認庫存）") : "";
+    lines.push(`- ${p.id} ${info.shortName} × ${qty} = NT$${lineTotal.toLocaleString()}${soldNote}`);
+  }
+
+  const threshold = KNOWLEDGE_BASE.shipping.freeThresholdTwd;
+  const gap = Math.max(0, threshold - subtotal);
+  const shipLine =
+    gap === 0
+      ? isEn
+        ? `Shipping: Qualifies for free Taiwan shipping (threshold NT$${threshold.toLocaleString()})`
+        : `運費試算：已達 NT$${threshold.toLocaleString()} 台灣本島免運門檻`
+      : isEn
+        ? `Shipping: NT$${gap.toLocaleString()} away from NT$${threshold.toLocaleString()} free shipping (NT$100 courier / NT$60 store pickup)`
+        : `運費試算：距 NT$${threshold.toLocaleString()} 免運尚差 NT$${gap.toLocaleString()}（宅配 NT$100／超商 NT$60）`;
+
+  if (isEn) {
+    return [
+      "[Cloud Mist Tea House · Demo Inquiry Summary]",
+      ...lines,
+      `Sample Subtotal: NT$${subtotal.toLocaleString()}`,
+      shipLine,
+      "Note: Generated from the interactive demo catalog (sample prices; please confirm current lot availability).",
+    ].join("\n");
+  }
+
+  return [
+    "【雲霧茶室｜茶盤詢單摘要（示範）】",
+    ...lines,
+    `範例小計：NT$${subtotal.toLocaleString()}`,
+    shipLine,
+    "備註：此為示範茶盤試算摘要，請茶行確認現貨批次與寄送資訊。",
+  ].join("\n");
+}
+
+function renderTeaTray() {
+  const box = document.getElementById("tea-tray");
+  if (!box) return;
+  const c = t();
+  const isEn = currentLang === "en";
+  const entries = Object.entries(tray).filter(([, qty]) => qty > 0);
+  if (!entries.length) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+
+  const list = document.getElementById("tea-tray-items");
+  list.textContent = "";
+
+  let totalQty = 0;
+  let subtotal = 0;
+  for (const [pid, qty] of entries) {
+    const p = PRODUCTS.find((item) => item.id === pid);
+    if (!p) continue;
+    const info = isEn ? p.en : p.zh;
+    const lineTotal = p.priceTwd * qty;
+    totalQty += qty;
+    subtotal += lineTotal;
+
+    const li = el("li", "tea-tray-item");
+    const left = el("div", "tea-tray-item-info");
+    left.appendChild(el("span", "tea-tray-item-name", `${info.shortName} · ${info.priceLabel}`));
+    if (p.stock.status === "out_of_stock" || p.stock.qty <= 0) {
+      left.appendChild(el("span", "tea-tray-soldout-warn", c.teaTraySoldOutWarn));
+    }
+
+    const right = el("div", "tea-tray-item-controls");
+    const minus = el("button", "tray-qty-btn", "−");
+    minus.type = "button";
+    minus.setAttribute("aria-label", isEn ? `Decrease ${info.shortName}` : `減少 ${info.shortName}`);
+    minus.addEventListener("click", () => updateTrayQty(pid, -1));
+
+    const qtySpan = el("span", "tray-qty-val", String(qty));
+
+    const plus = el("button", "tray-qty-btn", "+");
+    plus.type = "button";
+    plus.setAttribute("aria-label", isEn ? `Increase ${info.shortName}` : `增加 ${info.shortName}`);
+    plus.disabled = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
+    plus.addEventListener("click", () => updateTrayQty(pid, 1));
+
+    const lineAmt = el("span", "tray-line-amt", `NT$${lineTotal.toLocaleString()}`);
+
+    right.appendChild(minus);
+    right.appendChild(qtySpan);
+    right.appendChild(plus);
+    right.appendChild(lineAmt);
+
+    li.appendChild(left);
+    li.appendChild(right);
+    list.appendChild(li);
+  }
+
+  const threshold = KNOWLEDGE_BASE.shipping.freeThresholdTwd;
+  const gap = Math.max(0, threshold - subtotal);
+
+  const countEl = document.getElementById("tea-tray-count");
+  const subEl = document.getElementById("tea-tray-subtotal");
+  const meterEl = document.getElementById("tray-meter");
+  const noteEl = document.getElementById("tea-tray-ship-note");
+
+  if (countEl) countEl.textContent = isEn ? `${totalQty} item(s)` : `共 ${totalQty} 件`;
+  if (subEl) subEl.textContent = `NT$${subtotal.toLocaleString()}`;
+  if (meterEl) {
+    meterEl.max = threshold;
+    meterEl.value = Math.min(subtotal, threshold);
+  }
+  if (noteEl) {
+    noteEl.classList.toggle("is-free", gap === 0);
+    noteEl.textContent =
+      gap === 0
+        ? isEn
+          ? `✓ Free Taiwan shipping reached (threshold NT$${threshold.toLocaleString()})`
+          : `✓ 已達台灣本島 NT$${threshold.toLocaleString()} 免運門檻`
+        : isEn
+          ? `Add NT$${gap.toLocaleString()} more for free shipping (NT$${threshold.toLocaleString()} threshold · Courier NT$100 / Store NT$60)`
+          : `再差 NT$${gap.toLocaleString()} 即達 NT$${threshold.toLocaleString()} 免運（未滿宅配 NT$100／超商 NT$60）`;
+  }
+}
+
+function syncLiveUi() {
+  const c = t();
+  const modeBtn = document.getElementById("live-mode-btn");
+  const statusEl = document.getElementById("chat-header-status");
+  const dot = document.getElementById("chat-status-dot");
+  const disconnectBtn = document.getElementById("live-disconnect-btn");
+  const barStatus = document.getElementById("live-gemini-status");
+
+  if (modeBtn) {
+    modeBtn.textContent = liveGeminiActive ? c.liveModeBtnOn : c.liveModeBtnOff;
+    modeBtn.classList.toggle("is-live", liveGeminiActive);
+  }
+  if (statusEl) {
+    statusEl.textContent = liveGeminiActive ? c.chatHeaderStatusLive : c.chatHeaderStatus;
+  }
+  if (dot) {
+    dot.classList.toggle("is-live", liveGeminiActive);
+  }
+  if (disconnectBtn) {
+    disconnectBtn.hidden = !liveGeminiActive;
+  }
+  if (barStatus && !barStatus.dataset.customError) {
+    barStatus.classList.toggle("is-live", liveGeminiActive);
+    barStatus.classList.remove("is-error");
+    barStatus.textContent = isLiveBusy
+      ? c.liveStatusThinking
+      : liveGeminiActive
+        ? c.liveStatusOn
+        : c.liveStatusOff;
+  }
 }
 
 function buildInspectSection(answer, msgId, defaultOpen = false) {
@@ -257,16 +497,45 @@ function renderChatLog() {
         bubble.appendChild(tw);
       }
 
-      // Human handoff card
+      // Human handoff card (Owner Backstage Perspective)
       if (ans.handoff) {
+        const h = ans.handoff;
         const hb = el("div", "handoff-box");
         hb.appendChild(el("span", "handoff-badge", c.handoffBadge));
         hb.appendChild(el("p", "handoff-title", c.handoffTitle));
         const ul = el("ul", "handoff-list");
-        Object.values(ans.handoff).forEach((val) => {
+        const summaryFields = [h.type, h.quantity, h.stockSnapshot, h.requestedTerm, h.ownerAction].filter(Boolean);
+        summaryFields.forEach((val) => {
           ul.appendChild(el("li", "", val));
         });
         hb.appendChild(ul);
+
+        if (Array.isArray(h.notPromised) && h.notPromised.length > 0) {
+          const red = el("div", "handoff-redline");
+          red.appendChild(el("p", "handoff-redline-label", c.handoffRedlineLabel));
+          const chips = el("div", "handoff-redline-chips");
+          for (const item of h.notPromised) {
+            chips.appendChild(el("span", "redline-chip", item));
+          }
+          red.appendChild(chips);
+          hb.appendChild(red);
+        }
+
+        if (h.ownerDraftReply) {
+          const draft = el("div", "handoff-draft");
+          const draftHead = el("div", "handoff-draft-head");
+          draftHead.appendChild(el("p", "handoff-draft-label", c.handoffDraftLabel));
+          const copyBtn = el("button", "copy-draft-btn", c.handoffCopyDraft);
+          copyBtn.type = "button";
+          copyBtn.addEventListener("click", () => {
+            copyText(h.ownerDraftReply, copyBtn, "handoffCopyDraft");
+          });
+          draftHead.appendChild(copyBtn);
+          draft.appendChild(draftHead);
+          draft.appendChild(el("p", "handoff-draft-text", h.ownerDraftReply));
+          hb.appendChild(draft);
+        }
+
         hb.appendChild(el("p", "handoff-notice", c.handoffNotice));
         bubble.appendChild(hb);
       }
@@ -298,16 +567,70 @@ function resetChat(withInitialDemo = true) {
   renderChatLog();
 }
 
+async function submitLiveQuestion(promptText) {
+  const c = t();
+  const barStatus = document.getElementById("live-gemini-status");
+  const sendBtn = document.getElementById("chat-send-btn");
+  const historySnapshot = messages.slice(-6);
+
+  messages.push({ id: ++msgCounter, role: "user", text: promptText });
+  const pendingId = ++msgCounter;
+  messages.push({ id: pendingId, role: "bot", text: c.liveStatusThinking, answer: null });
+  isLiveBusy = true;
+  if (sendBtn) sendBtn.disabled = true;
+  if (barStatus) delete barStatus.dataset.customError;
+  syncLiveUi();
+  renderChatLog();
+
+  try {
+    const answer = await askLiveGemini({
+      apiKey: sessionGeminiKey,
+      userText: promptText,
+      lang: currentLang,
+      products: PRODUCTS,
+      freeThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
+      rules: MERCHANT_RULES,
+      history: historySnapshot,
+    });
+    const idx = messages.findIndex((m) => m.id === pendingId);
+    if (idx !== -1) {
+      messages[idx] = { id: pendingId, role: "bot", text: answer.text, answer, openInspect: false };
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const idx = messages.findIndex((m) => m.id === pendingId);
+    if (idx !== -1) {
+      messages[idx] = { id: pendingId, role: "bot", text: msg, answer: null };
+    }
+    if (barStatus) {
+      barStatus.dataset.customError = "1";
+      barStatus.classList.add("is-error");
+      barStatus.classList.remove("is-live");
+      barStatus.textContent = msg;
+    }
+  } finally {
+    isLiveBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    syncLiveUi();
+    renderChatLog();
+  }
+}
+
 function handleScenario(scenarioId) {
   const s = SCENARIOS.find((item) => item.id === scenarioId);
-  if (!s) return;
+  if (!s || isLiveBusy) return;
   const prompt = currentLang === "en" ? s.promptEn : s.promptZh;
-  const answer = answerByScenario(scenarioId, currentLang);
 
   document.querySelectorAll(".scenario-btn").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.scenarioId === scenarioId);
   });
 
+  if (liveGeminiActive && sessionGeminiKey) {
+    submitLiveQuestion(prompt);
+    return;
+  }
+
+  const answer = answerByScenario(scenarioId, currentLang);
   messages.push({ id: ++msgCounter, role: "user", text: prompt });
   messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
   renderChatLog();
@@ -396,10 +719,13 @@ function renderCatalog() {
     }
     body.appendChild(tags);
 
+    const cardActions = el("div", "tea-card-actions");
     const askBtn = el("button", "tea-ask-btn", c.askThisTea);
     askBtn.type = "button";
     askBtn.addEventListener("click", () => handleProductAsk(p.id));
-    body.appendChild(askBtn);
+    cardActions.appendChild(askBtn);
+    cardActions.appendChild(buildTrayAddButton(p, "tea-tray-add-btn"));
+    body.appendChild(cardActions);
 
     card.appendChild(body);
     grid.appendChild(card);
@@ -627,12 +953,15 @@ function renderGuide() {
 
 function copyText(text, button, defaultKey) {
   if (!navigator.clipboard) return;
-  navigator.clipboard.writeText(text).then(() => {
-    button.textContent = t().copied;
-    setTimeout(() => {
-      button.textContent = t()[defaultKey];
-    }, 1800);
-  });
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      button.textContent = t().copied;
+      setTimeout(() => {
+        button.textContent = t()[defaultKey];
+      }, 1800);
+    })
+    .catch(() => {});
 }
 
 function renderAll(resetConversation = false) {
@@ -645,6 +974,7 @@ function renderAll(resetConversation = false) {
   renderRulesAndJson();
   renderClientGuide();
   renderGuide();
+  renderTeaTray();
   if (resetConversation) {
     resetChat(true);
   }
@@ -671,14 +1001,82 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (isLiveBusy) return;
     const input = document.getElementById("chat-input");
     const val = input.value.trim();
     if (!val) return;
     input.value = "";
+    if (liveGeminiActive && sessionGeminiKey) {
+      submitLiveQuestion(val);
+      return;
+    }
     const answer = answerFreeText(val, currentLang);
     messages.push({ id: ++msgCounter, role: "user", text: val });
     messages.push({ id: ++msgCounter, role: "bot", text: answer.text, answer, openInspect: false });
     renderChatLog();
+  });
+
+  const liveModeBtn = document.getElementById("live-mode-btn");
+  const liveBar = document.getElementById("live-gemini-bar");
+  const openLiveBar = (focusInput = false) => {
+    if (!liveBar || !liveModeBtn) return;
+    liveBar.hidden = false;
+    liveModeBtn.setAttribute("aria-expanded", "true");
+    if (focusInput) document.getElementById("gemini-key-input")?.focus();
+  };
+
+  liveModeBtn?.addEventListener("click", () => {
+    if (!liveBar) return;
+    const opening = liveBar.hidden;
+    liveBar.hidden = !opening;
+    liveModeBtn.setAttribute("aria-expanded", String(opening));
+    if (opening && !liveGeminiActive) {
+      document.getElementById("gemini-key-input")?.focus();
+    }
+  });
+
+  document.getElementById("jump-live-byok")?.addEventListener("click", () => {
+    openLiveBar(true);
+    document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("live-key-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const keyInput = document.getElementById("gemini-key-input");
+    const barStatus = document.getElementById("live-gemini-status");
+    const raw = (keyInput?.value || "").trim();
+    if (!raw) {
+      if (barStatus) {
+        barStatus.dataset.customError = "1";
+        barStatus.classList.add("is-error");
+        barStatus.textContent = currentLang === "en" ? "Please paste a Gemini API key first." : "請先貼上 Gemini API Key。";
+      }
+      return;
+    }
+    sessionGeminiKey = raw;
+    liveGeminiActive = true;
+    if (keyInput) keyInput.value = "";
+    if (barStatus) delete barStatus.dataset.customError;
+    syncLiveUi();
+  });
+
+  document.getElementById("live-disconnect-btn")?.addEventListener("click", () => {
+    sessionGeminiKey = "";
+    liveGeminiActive = false;
+    const keyInput = document.getElementById("gemini-key-input");
+    if (keyInput) keyInput.value = "";
+    const barStatus = document.getElementById("live-gemini-status");
+    if (barStatus) delete barStatus.dataset.customError;
+    syncLiveUi();
+  });
+
+  document.getElementById("tray-copy-line")?.addEventListener("click", (e) => {
+    const summary = buildLineSummaryText();
+    if (summary) copyText(summary, e.currentTarget, "teaTrayCopyLine");
+  });
+
+  document.getElementById("tray-clear")?.addEventListener("click", () => {
+    clearTray();
   });
 
   const jsonToggle = document.getElementById("json-toggle");
@@ -715,6 +1113,8 @@ document.addEventListener("DOMContentLoaded", () => {
     renderLiveDbPreview();
     renderCatalog();
     renderRulesAndJson();
+    renderTeaTray();
+    refreshTrayButtons();
   };
 
   document.getElementById("toggle-stock-in")?.addEventListener("click", () => {

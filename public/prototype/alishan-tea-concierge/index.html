@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'">
   <meta name="description" content="雲霧茶室｜一間阿里山茶行，怎麼做出自己的 AI 客服？前台 5 情境 Demo、茶葉商品與規則資料庫、以及接上 Gemini API 上線三步教學。">
   <link rel="canonical" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/">
   <meta property="og:title" content="雲霧茶室｜阿里山茶行 AI 客服與小生意實作課 · Paul's Tradecraft">
@@ -86,13 +86,41 @@
         <div class="chat-shell">
           <div class="chat-topbar">
             <div class="chat-identity">
-              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-dot" id="chat-status-dot" aria-hidden="true"></span>
               <div>
                 <p class="chat-name" data-copy="chatHeaderName"></p>
-                <p class="chat-status" data-copy="chatHeaderStatus"></p>
+                <p class="chat-status" id="chat-header-status" data-copy="chatHeaderStatus"></p>
               </div>
             </div>
-            <button type="button" id="chat-reset" class="ghost-btn" data-copy="chatReset">重設對話</button>
+            <div class="chat-topbar-actions">
+              <button type="button" id="live-mode-btn" class="live-mode-btn" aria-expanded="false" aria-controls="live-gemini-bar" data-copy="liveModeBtnOff">接自己的 Gemini Key 試聊</button>
+              <button type="button" id="chat-reset" class="ghost-btn" data-copy="chatReset">重設對話</button>
+            </div>
+          </div>
+
+          <div id="live-gemini-bar" class="live-gemini-bar" hidden>
+            <div class="live-bar-head">
+              <p class="live-bar-title" data-copy="liveBarTitle">現場接真實 Gemini 2.5 Flash 試聊（選用）</p>
+              <span class="live-bar-trust" data-copy="liveBarTrust">僅暫存本頁記憶體 · 關閉即清除 · 瀏覽器直連 Google API</span>
+            </div>
+            <form id="live-key-form" class="live-key-form" autocomplete="off">
+              <label class="sr-only" for="gemini-key-input" data-copy="liveKeyPlaceholder">貼上 AIza... 開頭的免費 Gemini API Key</label>
+              <input id="gemini-key-input" class="live-key-input" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+              <button type="submit" id="live-connect-btn" class="live-connect-btn" data-copy="liveConnectBtn">啟用真實 AI 試聊</button>
+              <button type="button" id="live-disconnect-btn" class="ghost-btn-light" hidden data-copy="liveDisconnectBtn">中斷並清除 Key</button>
+            </form>
+            <p id="live-gemini-status" class="live-gemini-status" role="status" data-copy="liveStatusOff"></p>
+            <details class="live-key-help">
+              <summary data-copy="liveHelpSummary">沒有 Key？30 秒免費取得 Gemini API Key（Google AI Studio）</summary>
+              <ol class="live-help-steps">
+                <li>
+                  <span data-copy="liveHelpStep1"></span>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey ↗</a>
+                </li>
+                <li data-copy="liveHelpStep2"></li>
+                <li data-copy="liveHelpStep3"></li>
+              </ol>
+            </details>
           </div>
 
           <div class="scenario-bar">
@@ -102,14 +130,36 @@
 
           <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
 
+          <section id="tea-tray" class="tea-tray" aria-label="Tea Tray Inquiry Estimate" hidden>
+            <div class="tea-tray-head">
+              <div class="tea-tray-title-row">
+                <strong class="tea-tray-title" data-copy="teaTrayTitle">茶盤詢單試算</strong>
+                <span class="tea-tray-tag" data-copy="teaTraySampleTag">範例金額 · 非結帳</span>
+              </div>
+              <div class="tea-tray-subtotal-wrap">
+                <span id="tea-tray-count" class="tea-tray-count"></span>
+                <strong id="tea-tray-subtotal" class="tea-tray-subtotal">NT$0</strong>
+              </div>
+            </div>
+            <div class="tea-tray-shipping">
+              <meter id="tray-meter" class="tray-meter" min="0" max="1500" value="0"></meter>
+              <p id="tea-tray-ship-note" class="tea-tray-ship-note" role="status"></p>
+            </div>
+            <ul id="tea-tray-items" class="tea-tray-items"></ul>
+            <div class="tea-tray-actions">
+              <button type="button" id="tray-copy-line" class="tray-copy-btn" data-copy="teaTrayCopyLine">複製 LINE 詢單摘要</button>
+              <button type="button" id="tray-clear" class="ghost-btn-light" data-copy="teaTrayClear">清空茶盤</button>
+            </div>
+          </section>
+
           <form id="chat-form" class="chat-composer" autocomplete="off">
             <label class="sr-only" for="chat-input" data-copy="chatInputPlaceholder"></label>
             <input id="chat-input" class="chat-input" type="text" maxlength="160">
-            <button type="submit" class="send-btn" data-copy="chatSend">送出提問</button>
+            <button type="submit" id="chat-send-btn" class="send-btn" data-copy="chatSend">送出提問</button>
           </form>
 
           <p class="chat-footnote" data-copy="chatModeNote"></p>
-          <div class="demo-contact"><button type="button" id="contact-demo" class="ghost-btn" data-copy="contactBtn">加 LINE 聯絡我們</button><p class="demo-contact-note" id="contact-note" role="status" data-copy="contactNote" hidden>示範：這裡可接你的 LINE 官方帳號，讓同一位 AI 客服在 LINE 上接客人的提問；按鈕不會真的送出任何東西。</p></div>
+          <div class="demo-contact"><button type="button" id="contact-demo" class="ghost-btn-light" data-copy="contactBtn">加 LINE 聯絡我們</button><p class="demo-contact-note" id="contact-note" role="status" data-copy="contactNote" hidden>示範：這裡可接你的 LINE 官方帳號，讓同一位 AI 客服在 LINE 上接客人的提問；按鈕不會真的送出任何東西。</p></div>
         </div>
 
         <!-- Plain-language visual flow + Generic vs Grounded comparison -->
@@ -229,6 +279,10 @@
         </div>
 
         <ol id="steps-grid" class="steps-grid"></ol>
+
+        <div class="api-live-jump">
+          <button type="button" id="jump-live-byok" class="send-btn" data-copy="apiTryLiveBtn">已有免費 Gemini Key？回上方現場試接這套框架 ↑</button>
+        </div>
 
         <div class="arch-card" aria-labelledby="arch-title">
           <h3 id="arch-title" class="subhead" data-copy="archTitle"></h3>
