@@ -32,32 +32,32 @@
   },
   {
     "id": "imagined-harbor",
-    "source": "gallery-01-imagined-harbor.png",
-    "sourceSha256": "aa9c978e3ac11bf11721f2283af3410f6f444f2444d0c117fbe15db49a477f8e",
+    "source": "docs/gallery/sources/imagined-harbor-classic.png",
+    "sourceSha256": "d7dd1182ed3deeddec15ca66d5f1554a9822bb048d3930cfcda05f58efd96421",
     "derivatives": [
       {
         "file": "imagined-harbor.webp",
-        "width": 1024,
-        "height": 683,
-        "bytes": 89916,
-        "quality": "existing approved file, unchanged",
-        "sha256": "8d39bf82650614e722f1bca375bf214f3a2bc82444889c12a25ae3d8f70c02ce"
+        "width": 1536,
+        "height": 1024,
+        "bytes": 333968,
+        "quality": 88,
+        "sha256": "276ac9694bd57021dc9fc734ec20b6fbc7549d4be2e535f4f8825e65b384bd85"
       },
       {
         "file": "imagined-harbor-mobile.webp",
-        "width": 800,
-        "height": 533,
-        "bytes": 86932,
-        "quality": "existing approved file, unchanged",
-        "sha256": "e7e103dbb50da11e290a8857b7375d39088855c3eda59d7673181e854f83d3e7"
+        "width": 810,
+        "height": 540,
+        "bytes": 79478,
+        "quality": 78,
+        "sha256": "abe63539f59020ee2e838a51f2a467480b235d4047cebf30007f5d02e306db85"
       },
       {
         "file": "imagined-harbor-thumb.webp",
         "width": 480,
         "height": 320,
-        "bytes": 43974,
-        "quality": 86,
-        "sha256": "43eaae686aaa6deac4c2cba05199a063dbc11a05f0cc0c72874e49c307151215"
+        "bytes": 32552,
+        "quality": 79,
+        "sha256": "592567638d2612c3820ddd538551cfb1145cd2970a8907ccaaef7b28a1c4771d"
       }
     ]
   },
