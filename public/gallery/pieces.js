@@ -47,12 +47,12 @@ export const COLLECTION = {
 
 export const PIECES = [
   {
-    id: "imagined-harbor", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 683,
-    image: "assets/imagined-harbor.webp", imageSmall: "assets/imagined-harbor-mobile.webp", thumbnail: "assets/imagined-harbor-thumb.webp",
+    id: "imagined-harbor", date: "2026-12-21", frame: "gilt-classic", width: 1536, height: 1024,
+    image: "assets/imagined-harbor.webp?v=2", imageSmall: "assets/imagined-harbor-mobile.webp?v=2", thumbnail: "assets/imagined-harbor-thumb.webp?v=2",
     title: { zh: "想像的港口", en: "An Imagined Harbor" },
-    alt: { zh: "古典帆船停在晨光中的港口，人與機器人一起整理岸邊貨物，高空有一輛小型飛行車。", en: "Classical sailing ships in a dawn harbour, with people and robots sorting cargo and a small flying vehicle high above." },
+    alt: { zh: "金色晨霧裡，帆船泊在山城下方。碼頭工人和機器人合抬木箱，一輛飛行車從上空掠過。", en: "Sailing ships lie below a hillside town in the golden morning mist. A dockworker and a robot lift a wooden crate together as a flying car passes overhead." },
     caption: { zh: "這是一座想像的港口。古典帆船、晨光與未來的同伴，出現在同一幅畫裡。", en: "An imagined harbour where classical sailing ships, morning light and companions from the future meet in one painting." },
-    made: { zh: "Paul 定主題與方向，AI 繪製港口構圖，將人物與機器人一起畫進油畫質感的場景。", en: "Paul chose the theme and direction. AI painted the harbour composition, with people and robots together in an oil-painting setting." },
+    made: { zh: "Paul 想讓觀者先看見一幅古典油畫，再發現碼頭上的機器人。AI 沿用原作構圖，重繪貨堆裡的木箱、布捆與麻繩，細修合抬木箱的手勢。", en: "Paul wanted viewers to see a classical oil painting first and discover the robots a moment later. AI kept the original composition, refining the crates, cloth bales and ropes and the way the two figures share the weight of a box." },
   },
   {
     id: "modern-harbor", date: "2026-12-21", frame: "gilt-classic", width: 1024, height: 683,
