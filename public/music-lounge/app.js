@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=bund6";
+import { COPY, TRACKS } from "./tracks.js?v=stardust1";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -71,7 +71,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["brooklyn-windowsill"] },
-  { id: "recent", ids: ["bund-swing-no-trumpet", "first-train", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen"] },
+  { id: "recent", ids: ["bund-swing-no-trumpet", "first-train", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
