@@ -175,8 +175,8 @@ function roleReason(supplier, scored, role) {
   const label = supplier.type;
   const caveat = scored.eligibility === "conditional";
   if (role === "primary") return {
-    zh: `${label.zh}在這次權重下的區間中點最高${caveat ? "；門檻仍待查證" : "；仍須由人確認"}。`,
-    en: `${label.en} has the highest interval midpoint under these weights${caveat ? "; a gate still needs verification" : "; a person must still confirm"}.`,
+    zh: `${label.zh}在這次權重下的區間中點最高，仍須由人確認。`,
+    en: `${label.en} has the highest interval midpoint under these weights. A person must still confirm.`,
   };
   if (role === "backup") return {
     zh: `${label.zh}是可列入排名的另一個來源${caveat ? "，門檻仍待查證" : "，可作第二貨源比較"}。`,
@@ -192,17 +192,22 @@ export function decide(profile, suppliers) {
   const { ranked, excluded } = rankSuppliers(profile, suppliers);
   const byId = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
   const midpointLeader = ranked[0] ?? null;
-  const unresolved = sensitivity(profile, suppliers).filter((entry) => entry.supplierId === midpointLeader?.id && entry.flipsTop);
-  const pendingEvidence = midpointLeader?.eligibility === "conditional" && unresolved.length ? {
+  // Score sensitivity can disappear while a mandatory gate is still open.
+  const primaryScore = midpointLeader?.eligibility === "eligible" ? midpointLeader : null;
+  const flips = sensitivity(profile, suppliers).filter(entry => entry.flipsTop);
+  const openGates = (midpointLeader?.conditionalGates ?? []).map(key => ({
+    key, evidence: gateNames[key], evidenceRef: byId.get(midpointLeader.id).gates[key].evidenceRef,
+  }));
+  const leaderName = byId.get(midpointLeader?.id)?.type.zh;
+  const pendingEvidence = openGates.length ? {
     supplierId: midpointLeader.id,
     status: "pending-evidence",
-    missing: unresolved.map(({ dim, evidence, evidenceRef }) => ({ dim, evidence, evidenceRef })),
+    missing: openGates,
     reason: {
-      zh: `${byId.get(midpointLeader.id).type.zh}的${unresolved.map((entry) => entry.evidence.zh.replace(/證據$/, "")).join("、")}尚無足夠證據，且必備門檻仍待查證；暫不能定為主廠。`,
-      en: `${byId.get(midpointLeader.id).type.en} lacks sufficient ${unresolved.map((entry) => entry.evidence.en).join(" and ")}, and a required gate still needs verification; it cannot yet be named the primary.`,
+      zh: `${midpointLeader.id} 分數排名第一，但${leaderName}的${openGates.map(g => g.key === "certification" ? "認證" : g.evidence.zh).join("、")}尚無足夠證據。資格確認前不能定為主廠。`,
+      en: `${midpointLeader.id} ranks first on score but lacks ${openGates.map(g => g.key === "certification" ? "certification" : g.evidence.en).join(" and ")} evidence. Verify eligibility before naming a primary supplier.`,
     },
   } : null;
-  const primaryScore = pendingEvidence ? null : midpointLeader;
   const primary = primaryScore ? { ...primaryScore, reason: roleReason(byId.get(primaryScore.id), primaryScore, "primary") } : null;
   const risks = ["capacityTight", "singleSource"].filter((flag) => byId.get(midpointLeader?.id)?.flags.includes(flag));
   const candidates = ranked.slice(1);
@@ -227,12 +232,21 @@ export function decide(profile, suppliers) {
       ? { zh: "只做打樣與證據查核；門檻轉為通過前不下正式採購單。", en: "Limit this step to samples and evidence checks; place no formal purchase order until the gates pass." }
       : { zh: "先小量試單；核對品質、交期與付款條件，不推定量產結果。", en: "Start with a small trial order; check quality, delivery and payment terms without assuming production outcomes." },
   } : null;
-  const reevaluateWhen = sensitivity(profile, suppliers).filter((entry) => entry.flipsTop).map((entry) => ({
+  const reevaluateWhen = flips.map((entry) => ({
     supplierId: entry.supplierId,
     dim: entry.dim,
     evidenceRef: entry.evidenceRef,
     condition: { zh: `取得${byId.get(entry.supplierId).type.zh}的${entry.evidence.zh}後重新評分。`, en: `Rescore after obtaining ${byId.get(entry.supplierId).type.en}'s ${entry.evidence.en}.` },
   }));
+  for (const gate of openGates) {
+    reevaluateWhen.push({
+      supplierId: midpointLeader.id, gate: gate.key, evidenceRef: gate.evidenceRef,
+      condition: {
+        zh: `核對 ${midpointLeader.id} 的${gate.evidence.zh}後，重新判斷主廠資格。`,
+        en: `Reassess ${midpointLeader.id} for the lead role after verifying ${gate.evidence.en}.`,
+      },
+    });
+  }
   return { primary, backup, backupReason, backupPlan, trial, reevaluateWhen, pendingEvidence, notConsidered, ranking: ranked };
 }
 
