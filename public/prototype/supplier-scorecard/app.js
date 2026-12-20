@@ -1,3 +1,4 @@
+import { setupReview } from "./review.js";
 import { copy, profiles, suppliers } from "./content.js";
 import { decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js";
 
@@ -334,13 +335,18 @@ const toCustomSupplier = (row) => {
     },
   };
 };
+const updateReview = setupReview();
 function renderCustomCompare() {
+  const scenario = state.profileId === "custom" ? $t().profileCustom : activeProfile().name[state.lang];
+  const weights = Object.entries(normalizeWeights(state.weights))
+    .map(([key,value]) => copy.dimensions[key][state.lang] + " " + Math.round(value * 100) + "%").join(", ");
+  updateReview({ lang: state.lang, scenario, weights, rows: customRows });
   const root = $("custom-compare-body");
   if (!root) return;
   const zh = state.lang === "zh";
   const rowText = (r, i) => `
     <div class="custom-row" data-custom-i="${i}">
-      <label><span>${zh ? "工廠名稱" : "Factory name"}</span><input type="text" maxlength="40" data-cf="name" value="${escapeHTML(r.name)}"></label>
+      <label><span>${r.id} · ${zh ? "工廠名稱" : "Factory name"}</span><input type="text" maxlength="40" data-cf="name" value="${escapeHTML(r.name)}"></label>
       <label><span>${zh ? "認證" : "Cert"}</span><select data-cf="cert"><option value="pass"${r.cert==="pass"?" selected":""}>${zh?"通過":"Pass"}</option><option value="unknown"${r.cert==="unknown"?" selected":""}>${zh?"待核實":"Pending"}</option><option value="fail"${r.cert==="fail"?" selected":""}>${zh?"未通過":"Fail"}</option></select></label>
       <label><span>${zh ? "產能" : "Cap"}</span><select data-cf="cap"><option value="pass"${r.cap==="pass"?" selected":""}>${zh?"通過":"Pass"}</option><option value="unknown"${r.cap==="unknown"?" selected":""}>${zh?"待核實":"Pending"}</option><option value="fail"${r.cap==="fail"?" selected":""}>${zh?"未通過":"Fail"}</option></select></label>
       <label><span>${zh ? "品質" : "Quality"}</span><div class="custom-pair"><select data-cf="qScore">${[1,2,3,4,5].map(n=>`<option value="${n}"${r.qScore==n?" selected":""}>${n}/5</option>`).join("")}</select><select data-cf="qLvl"><option value="verified"${r.qLvl==="verified"?" selected":""}>${zh?"已驗證":"Verified"}</option><option value="claimed"${r.qLvl==="claimed"?" selected":""}>${zh?"自述":"Reported"}</option><option value="unknown"${r.qLvl==="unknown"?" selected":""}>${zh?"待查":"Unknown"}</option></select></div></label>

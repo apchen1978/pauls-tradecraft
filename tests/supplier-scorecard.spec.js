@@ -246,3 +246,70 @@ test("assumptions keep the active scenario and every custom weight", async ({pag
     }
   }
 });
+
+// Review replies are untrusted notes. They must never become verified scores.
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`supplier review: copy, validate, confirm and export (${lang}, ${width})`, async ({page}) => {
+      const zh = lang === "zh";
+      await page.setViewportSize({width, height: width === 390 ? 844 : 900});
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {value:{writeText: async value => { window.lastCopy = value; }}});
+      });
+      await page.goto(base + "?lang=" + lang);
+      await expect(page.locator("#review-download")).toBeHidden();
+      await page.locator("#profile-controls button").nth(2).click();
+      await page.locator("#custom-compare summary").click();
+      await page.locator('[data-cf="name"]').first().fill("PRIVATE");
+      await page.locator('[data-cf="cert"]').first().selectOption("fail");
+      await page.locator("#custom-compare summary").click();
+      await page.locator("#review-product").fill("Curtains");
+      await page.locator("#review-copy").click();
+      const brief = await page.evaluate(() => window.lastCopy);
+      expect(brief).toContain(zh ? "價格敏感型" : "Price-sensitive");
+      expect(brief).toContain(zh ? "認證 未通過" : "Certification fail");
+      expect(brief).toContain("Curtains");
+      expect(brief).not.toContain("PRIVATE");
+      const decision = await page.locator("#decision-summary").innerText();
+      await page.locator("#review-return summary").click();
+      await page.locator("#review-demo").click();
+      await expect(page.locator("#review-items section")).toHaveCount(3);
+      await expect(page.locator("#review-error")).toContainText(zh ? "示範資料" : "Sample data");
+      await expect(page.locator("#review-items")).toContainText(zh ? "示範證書" : "Sample certificate");
+      await page.locator("#review-clear").click();
+      const input = page.locator("#review-input");
+      await expect(input).toHaveValue("");
+      await input.fill("F1 | Cert | check | annex | request\nF9 | wrong");
+      await page.locator("#review-parse").click();
+      await expect(page.locator("#review-error")).toContainText("2");
+      await expect(page.locator("#review-results")).toBeHidden();
+      await input.fill("F1 | Cert | <img src=x> | | request\nF2｜Quality｜check｜annex｜follow up");
+      await page.locator("#review-parse").click();
+      await expect(page.locator("#review-items img")).toHaveCount(0);
+      await expect(page.locator("#review-items")).toContainText(zh ? "待補來源" : "Source needed");
+      await expect(page.locator("#review-items")).toContainText(zh ? "未提供資料" : "No entry");
+      await expect(page.locator("#review-export")).toBeDisabled();
+      await page.locator("#review-confirm").check();
+      await page.locator("#review-export").click();
+      expect(await page.evaluate(() => window.lastCopy)).toContain("follow up");
+      await expect(page.locator("#decision-summary")).toHaveText(decision, {useInnerText:true});
+      await input.fill("changed");
+      await expect(page.locator("#review-confirm")).not.toBeChecked();
+      await page.locator("#review-team summary").click();
+      const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#review-download").click()]);
+      const data = JSON.parse(readFileSync(await download.path(), "utf8"));
+      expect(data).toMatchObject({language:lang, prompt:brief, requiresHumanReview:true});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+}
+
+test("supplier review: manual copy and language change", async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {value:undefined}));
+  await page.goto(base + "?lang=zh");
+  await page.locator("#review-product").fill("Sample");
+  await page.locator("#review-copy").click();
+  await expect(page.locator("#review-status")).toContainText("手動");
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator("#review-brief")).toHaveValue(/Steady replenishment · Sample/);
+});
