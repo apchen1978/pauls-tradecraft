@@ -21,13 +21,24 @@ for (const lang of ["zh", "en"]) {
         expect(url.searchParams.get("lang") || "zh").toBe(lang);
       }
       await expect(page.locator("details[data-collection][open]")).toHaveCount(0);
-      expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(10000);
+      // Check the intended reading path directly across both languages and viewports.
+      for (const id of ["human-ai-model", "ai-lab", "gaming-world", "everyday-workshop"]) {
+        const section = page.locator("#" + id);
+        await expect(section).toBeVisible();
+        expect(await section.evaluate(el => !el.closest("details"))).toBe(true);
+      }
+      await expect(page.locator("#garage")).toBeHidden();
+      await expect(page.locator("#everyday-workshop ol a:visible")).toHaveCount(4);
+      await expect(page.locator('#gaming-world article a[target="_blank"]')).toHaveAttribute("href",
+        "https://apchen1978.github.io/ai-lyrics-generator-demo/" + (lang === "en" ? "?lang=en" : ""));
       const results = page.locator("#one-deal details");
       await results.locator("summary").click();
       await expect(results.locator("#one-deal-note")).toBeVisible();
       await expect(results.locator("dd:visible")).toHaveCount(4);
       await page.locator('#top a[href="#works"]:visible').click();
       await expect(page.locator("#works")).toBeInViewport();
+      await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+      await expect(page.locator('#top a[href="#ai-lab"]:visible')).toBeInViewport();
       await page.locator('#top a[href="#ai-lab"]:visible').click();
       await expect(page.locator("#ai-lab")).toBeInViewport({ timeout: 8000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

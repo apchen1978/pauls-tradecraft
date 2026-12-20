@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 // Paul 2026-12-17: the four playable games sit together — MG, Waste Time and WordForge on the first row of the
-// light-tech toys, and Jumpverse right under them (4th card, first cell of row 2). The band after the Garage keeps
-// its #gaming-world anchor and now holds the early lyrics workbench (歌詞生成器) only.
+// light-tech toys. The lyrics card keeps the original return anchor.
 const GAMES = ["/mg-mini-demo/", "/wastetime/", "wordforge.html", "jumpverse.html"];
 const LYRICS = "ai-lyrics-generator-demo";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`Games ${lang} ${width}px: big three then Jumpverse under them; lyrics workbench after`, async ({ page }) => {
+    test(`Games ${lang} ${width}px: big three then Jumpverse under them; standalone lyrics card`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}#garage-branch-light-tech`, { waitUntil: "networkidle" });
       const band = page.locator("#gaming-world");
@@ -43,7 +42,7 @@ for (const lang of ["zh", "en"]) {
       }
       await expect(branch.locator('a[href*="jumpverse"]')).toHaveCount(1);
 
-      // the band after the Garage is the early lyrics workbench now: one http card (lyrics), no game duplicated there
+      // the standalone lyrics workbench: one http card (lyrics), no game duplicated there
       await expect(band.locator("article a[href^='http']")).toHaveCount(1);
       await expect(band.locator(`a[href*="${LYRICS}"]`)).toHaveCount(1);
       for (const needle of GAMES.slice(1)) await expect(band.locator(`a[href*="${needle}"]`)).toHaveCount(0);
@@ -99,8 +98,9 @@ for (const lang of ["zh", "en"]) {
           business.nextElementSibling === about);
       })).toBe(true);
 
-      // the lyrics band still sits right after the Garage
-      expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("garage");
+      // A standalone interlude between the animated stories and the collection.
+      expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("animated-stories");
+      expect(await band.evaluate((node) => node.nextElementSibling?.id)).toBe("showcase");
 
       // AI Lab leads the shelf; Games remains reachable within the Garage and through the direct portal.
       await expect(page.locator('section#top a[href="#garage-branch-light-tech"]')).toHaveCount(0);

@@ -789,25 +789,11 @@ const dict = {
       ],
     },
     gamingWorld: {
-      // Paul 2026-12-17: the games moved into the light-tech toys row (MG, Waste Time, WordForge, then Jumpverse).
-      // This band keeps the old #gaming-world anchor and now holds the early lyrics workbench only.
-      eyebrow: "早期作品 · 歌詞工作台",
-      headline: "一首歌，是怎麼被寫出來的？",
-      headlineMark: "怎麼被寫出來",
-      intro: "打開歌詞工作台，看 AI 寫、自己挑毛病、打分數、再改一輪的完整流程。",
-      latestMark: "最新",
-      featuredMark: "精選",
-      items: [
-      {
-        title: "歌詞生成器 · Lyrics Generator",
-        tag: "早期作品 · 示範",
-        spark: "我很喜歡的第一個 AI 人機協作作品：看一首歌怎麼被寫出來、挑毛病、再改一輪。",
-        note: "網頁版放了 14 首預先寫好的歌（中文 8、英文 6），用英文輸入就出英文，不用設定、不用金鑰，就能看完整流程：寫出來、批評、打分數、重寫。接上語言模型的 API 金鑰後，完整版可以針對任何主題即時寫新歌；網頁版刻意不接，所以每次看到的都一樣。",
-        cta: "看歌詞示範",
-        boundary: "示範內容，預先寫好、不是即時生成，不代表任何成效。",
-        href: "https://apchen1978.github.io/ai-lyrics-generator-demo/",
-      },
-      ],
+      title: "歌詞創作工作室 · Lyrics Generator 2.0",
+      spark: "最初的那個夢，你還記得嗎？",
+      note: "我和 AI 把小說《十二月的依依》裡的一首詩寫成了歌詞。挑一句主歌，換一段副歌，存成你的版本。",
+      cta: "進工作室挑詞",
+      boundary: "預寫歌詞示範 · 非即時生成 · 成效未驗證",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",
@@ -1963,25 +1949,11 @@ const dict = {
       ],
     },
     gamingWorld: {
-      // Paul 2026-12-17: the games moved into the light-tech toys row (MG, Waste Time, WordForge, then Jumpverse).
-      // This band keeps the old #gaming-world anchor and now holds the early lyrics workbench only.
-      eyebrow: "Early work · Lyrics workbench",
-      headline: "How does a song get written?",
-      headlineMark: "get written",
-      intro: "Open the lyrics workbench to watch the loop: write, critique, score and rewrite — all in one page.",
-      latestMark: "Latest",
-      featuredMark: "Featured",
-      items: [
-      {
-        title: "Lyrics Generator",
-        tag: "Early work · demo",
-        spark: "My favorite first human–AI collaboration: watch a song get written, critiqued and rewritten.",
-        note: "The web demo holds 14 prepared songs (8 Chinese, 6 English); type in English and you get English. No setup and no key, so you can see the whole loop: write, critique, score, rewrite. With a language-model API key the full version can write new songs live for any topic; the web demo is deliberately not connected, so what you see is the same every time.",
-        cta: "See the lyrics demo",
-        boundary: "Prepared demo content, not live generation, and not an outcome claim.",
-        href: "https://apchen1978.github.io/ai-lyrics-generator-demo/",
-      },
-      ],
+      title: "Lyrics Generator 2.0",
+      spark: "Do you remember the dream that started it all?",
+      note: "I turned a poem from my novel into lyrics with AI. Pick a verse, try a different chorus and save your own draft.",
+      cta: "Open the studio",
+      boundary: "Prepared demo · No live generation · Outcomes unverified",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",
