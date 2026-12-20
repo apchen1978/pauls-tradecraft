@@ -186,28 +186,40 @@ export function answerByScenario(scenarioId, lang = "zh") {
   }
 
   if (scenarioId === "storage-season") {
-    const ids = ["TEA-05", "TEA-02"];
-    const rules = ["RULE-NO-INVENTED-CLAIMS"];
+    const ids = winterOut ? ["TEA-02", "TEA-01"] : ["TEA-05", "TEA-02"];
+    const rules = ["RULE-NO-INVENTED-CLAIMS", "RULE-PRICE-DB-ONLY"];
     return {
       text: isEn
-        ? `**How to store opened tea:**\n${KNOWLEDGE_BASE.storage.en.summary}\n\n**Winter vs. Spring Harvest:**\n${KNOWLEDGE_BASE.seasons.en.summary}\n\nIf you want to taste the winter profile right now, **Alishan Winter Sprout (NT$1,380)** is our cleanest seasonal lot, while **Shizhuo Qing Xin (NT$1,180)** showcases classic crisp floral mountain character.`
-        : `**茶葉開封後怎麼保存？**\n${KNOWLEDGE_BASE.storage.zh.summary}\n\n**冬茶、春茶跟冬片差在哪？**\n${KNOWLEDGE_BASE.seasons.zh.summary}\n\n如果想直接體驗冬季高冷茶的清甜軟水，可以看看限量的 **阿里山冬片（NT$1,380）**；偏好明亮花香則推薦經典的 **石棹青心烏龍（NT$1,180）**。`,
+        ? `**How to store opened tea:**\n${KNOWLEDGE_BASE.storage.en.summary}\n\n**Winter vs. Spring Harvest:**\n${KNOWLEDGE_BASE.seasons.en.summary}\n\n${
+            winterOut
+              ? "Note: **Alishan Winter Sprout is currently sold out for the season**, so I cannot recommend it or count it toward free shipping. For an available next step right now, try **Shizhuo Qing Xin Oolong (NT$1,180, 18 tins in stock)** for crisp alpine floral clarity or **Alishan Jin Xuan (NT$880, 24 tins)** for smooth everyday sipping—or click LINE contact below to ask our decision-maker about the next winter lot."
+              : "If you want to taste the winter profile right now, **Alishan Winter Sprout (NT$1,380)** is our cleanest seasonal lot, while **Shizhuo Qing Xin (NT$1,180)** showcases classic crisp floral mountain character."
+          }`
+        : `**茶葉開封後怎麼保存？**\n${KNOWLEDGE_BASE.storage.zh.summary}\n\n**冬茶、春茶跟冬片差在哪？**\n${KNOWLEDGE_BASE.seasons.zh.summary}\n\n${
+            winterOut
+              ? "提醒：**阿里山冬片目前已切換為本季售完（0 罐）**，不推薦下單也不計入免運試算。現在就能喝到的下一步：推薦改看有現貨的 **石棹青心烏龍（NT$1,180，現貨 18 罐）** 或順口耐喝的 **阿里山金萱（NT$880，現貨 24 罐）**；若想等下季冬片，也可點下方 LINE 聯絡請茶行負責人留存通知。"
+              : "如果想直接體驗冬季高冷茶的清甜軟水，可以看看限量的 **阿里山冬片（NT$1,380）**；偏好明亮花香則推薦經典的 **石棹青心烏龍（NT$1,180）**。"
+          }`,
       productIds: ids,
       dbRecords: isEn
         ? [
             "FAQ-CARE-02 Post-Opening Storage Guide",
             "FAQ-SEASON-03 Spring vs. Winter vs. Winter Sprout",
-            "TEA-05 Winter Sprout · TEA-02 Shizhuo Qing Xin",
+            winterOut
+              ? "TEA-05 Winter Sprout · Sold out (0) — excluded; offered in-stock TEA-02 & TEA-01"
+              : "TEA-05 Winter Sprout · TEA-02 Shizhuo Qing Xin",
           ]
         : [
             "FAQ-CARE-02 茶葉開封後保存原則",
             "FAQ-SEASON-03 春茶、冬茶與冬片的差異",
-            "TEA-05 阿里山冬片 · TEA-02 石棹青心烏龍",
+            winterOut
+              ? "TEA-05 阿里山冬片 · 本季售完（0 罐，已排除）→ 改推現貨 TEA-02、TEA-01"
+              : "TEA-05 阿里山冬片 · TEA-02 石棹青心烏龍",
           ],
       rules,
       whySafe: isEn
-        ? "Domain advice is grounded in the merchant's vetted FAQ entries—avoiding contradictory internet myths (like putting opened tea tins in the kitchen fridge)."
-        : "保存與產季知識直接引用茶行事先審核過的 FAQ，避免模型搬來網路上互相矛盾的說法（例如叫客人把開封茶葉丟進家用冰箱吸菜味）。",
+        ? "Domain advice is grounded in vetted FAQs and live stock—when Winter Sprout is marked sold out, it is excluded from recommendations and replaced with in-stock next steps."
+        : "保存與產季知識引用審核過的 FAQ，並同步檢查即時庫存——冬片切為售完時立即排除推薦，直接給出有現貨的下一步。",
       handoff: null,
       payload: buildPayloadPreview(
         isEn ? "Storage & winter vs spring tea?" : "茶葉開封後怎麼放？冬茶跟春茶差在哪？",
@@ -312,8 +324,50 @@ export function answerByProduct(productId, lang = "zh") {
   const info = isEn ? p.en : p.zh;
   const threshold = getFreeThreshold();
   const thresholdLabel = `NT$${threshold.toLocaleString()}`;
-  const freeShip = p.priceTwd >= threshold;
+  const isSoldOut = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
   const rules = ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"];
+
+  if (isSoldOut) {
+    const alt = PRODUCTS.find((item) => item.id === "TEA-02" && item.stock.status !== "out_of_stock" && item.stock.qty > 0)
+      || PRODUCTS.find((item) => item.id !== p.id && item.stock.status !== "out_of_stock" && item.stock.qty > 0);
+    const altInfo = alt ? (isEn ? alt.en : alt.zh) : null;
+    const altIds = alt ? [alt.id] : [];
+    const altGap = alt ? Math.max(0, threshold - alt.priceTwd) : threshold;
+
+    const text = isEn
+      ? `**${info.name}** is currently marked **sold out for the season (0 tins left)**, so I cannot recommend ordering it or count it toward the ${thresholdLabel} free-shipping threshold.\n\n**Useful next steps right now:**\n${
+          alt && altInfo
+            ? `• **Closest In-Stock Alternative — ${altInfo.name} (${altInfo.priceLabel})**: ${altInfo.stockLabel}. ${altGap === 0 ? `Already reaches ${thresholdLabel} free shipping.` : `Add NT$${altGap.toLocaleString()} more to reach ${thresholdLabel} free shipping.`}\n`
+            : ""
+        }• **Next-Season Restock Notice**: Use the LINE contact button below to leave your note for the tea house decision-maker (not promised on the spot; demo sends nothing).`
+      : `**${info.name}** 目前在資料庫已標記為**本季暫時售完（0 罐）**，無法推薦購買，**也不能拿來計算或湊滿 ${thresholdLabel} 免運門檻**。\n\n**現在可行的下一步：**\n${
+          alt && altInfo
+            ? `• **最接近的現貨替代｜${altInfo.name}（${altInfo.priceLabel}）**：${altInfo.stockLabel}，可直接在下方加入茶盤試算（${altGap === 0 ? `單買已達 ${thresholdLabel} 免運` : `再搭購 NT$${altGap.toLocaleString()} 即達 ${thresholdLabel} 免運`}）。\n`
+            : ""
+        }• **登記下季新茶通知**：可點下方「加 LINE 聯絡我們」交由茶行負責人確認下季採收時程（自動客服不代為承諾到貨日；本示範不會送出資料）。`;
+
+    return {
+      text,
+      productIds: altIds,
+      dbRecords: isEn
+        ? [
+            `${p.id} ${info.shortName} · Sold out (0) — blocked from recommendations & free-shipping math`,
+            ...(alt && altInfo ? [`In-stock alternative: ${alt.id} ${altInfo.shortName} · ${altInfo.priceLabel} · ${altInfo.stockLabel}`] : []),
+          ]
+        : [
+            `${p.id} ${info.shortName} · 本季售完（0 罐，已禁止推薦與湊免運）`,
+            ...(alt && altInfo ? [`現貨替代推薦：${alt.id} ${altInfo.shortName} · ${altInfo.priceLabel} · ${altInfo.stockLabel}`] : []),
+          ],
+      rules,
+      whySafe: isEn
+        ? "Sold-out items are blocked from buyable cards and free-shipping math, while still routing the shopper to an in-stock alternative or human restock inquiry."
+        : "售完商品直接禁止出現推薦購卡與免運試算，同時給出有現貨的替代茶款或轉真人問新茶的明確下一步。",
+      handoff: null,
+      payload: buildPayloadPreview(isEn ? `Tell me about ${info.shortName}` : `請介紹 ${info.shortName}`, lang, altIds, rules, false),
+    };
+  }
+
+  const freeShip = p.priceTwd >= threshold;
 
   const text = isEn
     ? `Here is the exact catalog card for **${info.name}**:\n\n• **Origin & Elevation**: ${info.origin} (${p.elevationM})\n• **Spec & Sample Price**: ${info.spec} · **${info.priceLabel}** (${info.stockLabel})\n• **Flavor**: ${info.summary}\n• **Hot Brew**: ${info.brewHot}\n• **Cold Brew**: ${info.brewCold}\n• **Shipping**: ${freeShip ? `Single item already qualifies for free Taiwan shipping (${thresholdLabel}+).` : `Add NT$${(threshold - p.priceTwd).toLocaleString()} more to reach the ${thresholdLabel} free-shipping threshold.`}`

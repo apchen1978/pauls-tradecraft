@@ -161,3 +161,86 @@ test("Alishan Tea Concierge optional Live Gemini BYOK mode (mocked API, RAM-only
 
   expect(issues).toEqual([]);
 });
+
+test("Sold-out invariant across local engine, Tea Tray shipping math, and misbehaving LLM", async ({ page }) => {
+  const issues = [];
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") issues.push(m.text());
+  });
+
+  await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+    // Intentionally simulate a misbehaving model that tries to recommend sold-out TEA-05
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    reply: "推薦冬片搭配青心烏龍。",
+                    productIds: ["TEA-05", "TEA-02"],
+                    rulesApplied: ["RULE-PRICE-DB-ONLY"],
+                    whySafe: "模型自稱合規",
+                    handoff: false,
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/prototype/alishan-tea-concierge/?lang=zh");
+
+  // 1. Add TEA-05 (NT$1,380) + TEA-06 (NT$520) = NT$1,900 (reaches NT$1,500 free shipping)
+  await page.locator('#catalog-grid [data-tray-add-id="TEA-05"]').click();
+  await page.locator('#catalog-grid [data-tray-add-id="TEA-06"]').click();
+  await expect(page.locator("#tea-tray-subtotal")).toHaveText("NT$1,900");
+  await expect(page.locator("#tea-tray-ship-note")).toContainText("已達台灣本島 NT$1,500 免運");
+
+  // 2. Toggle TEA-05 to sold out -> Tea Tray must exclude TEA-05 from subtotal & free shipping
+  await page.locator("#toggle-stock-out").click();
+  await expect(page.locator("#tea-tray-subtotal")).toHaveText("NT$520");
+  await expect(page.locator("#tea-tray-ship-note")).toContainText("NT$980");
+
+  // Customer gets a useful 1-click next step: swap sold-out TEA-05 to in-stock TEA-02 -> NT$1,700 free shipping
+  await page.locator('[data-tray-swap-from="TEA-05"]').click();
+  await expect(page.locator("#tea-tray-subtotal")).toHaveText("NT$1,700");
+  await expect(page.locator("#tea-tray-ship-note")).toContainText("已達台灣本島 NT$1,500 免運");
+
+  // 3. Local Scenario 4 (storage-season) must NOT recommend TEA-05 when sold out
+  await page.locator('[data-scenario-id="storage-season"]').click();
+  const s4Reply = page.locator("#chat-log .msg-bot").last();
+  await expect(s4Reply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+  await expect(s4Reply.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+  // 4. Direct Winter Sprout query must refuse shipping top-up for TEA-05 and give in-stock next step
+  await page.locator("#chat-input").fill("我要買冬片");
+  await page.locator("#chat-send-btn").click();
+  const directReply = page.locator("#chat-log .msg-bot").last();
+  await expect(directReply).toContainText("本季暫時售完");
+  await expect(directReply).not.toContainText("NT$120");
+  await expect(directReply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+  await expect(directReply.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+  // 5. Live Gemini mode: even when model misbehaves and outputs TEA-05, code guardrail strips it
+  await page.locator("#live-mode-btn").click();
+  await page.locator("#gemini-key-input").fill("AIzaSy-MOCK-GUARDRAIL-TEST");
+  await page.locator("#live-connect-btn").click();
+  await page.locator("#chat-input").fill("冬片還能湊免運嗎？");
+  await page.locator("#chat-send-btn").click();
+
+  const liveReply = page.locator("#chat-log .msg-bot").last();
+  await expect(liveReply).toContainText("商戶程式紅線已介入");
+  await expect(liveReply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+  await expect(liveReply.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+  expect(issues).toEqual([]);
+});

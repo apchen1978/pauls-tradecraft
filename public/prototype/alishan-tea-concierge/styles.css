@@ -2131,7 +2131,54 @@ input {
   cursor: pointer;
 }
 
-.tray-copy-btn:hover {
+.tea-tray-item.is-sold-out {
+  background: #fff6f4;
+  border-color: #dfada4;
+}
+
+.tray-swap-btn {
+  border: 1px solid var(--forest);
+  background: var(--forest-tint);
+  color: var(--forest);
+  padding: 0.24rem 0.6rem;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tray-swap-btn:hover {
+  background: var(--forest);
+  color: #fff;
+}
+
+.tray-remove-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  padding: 0.24rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tray-remove-btn:hover {
+  border-color: #8f2d1e;
+  color: #8f2d1e;
+}
+
+.tray-line-amt.is-excluded {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.tray-copy-btn:disabled {
+  background: #9aa8a1;
+  cursor: not-allowed;
+}
+
+.tray-copy-btn:hover:not(:disabled) {
   background: var(--forest-mid);
 }
 
