@@ -1,5 +1,5 @@
 import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=3'
-import { deriveAnatomy, anatomyQuestions } from './anatomy.js?v=1'
+import { deriveAnatomy, anatomyQuestions } from './anatomy.js?v=2'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})
 
@@ -101,12 +101,18 @@ export function researchBrief(row) {
     verification:row.verification,
     identified:anatomy.identified,
     roleStatus:anatomy.roleStatus,
+    takesTitle:anatomy.takesTitle,
+    titleStatus:anatomy.titleStatus,
+    reexportHub:anatomy.reexportHub,
     anatomy:{
       tradePosition:anatomy.tradePosition,
       takesTitle:anatomy.takesTitle,
+      titleStatus:anatomy.titleStatus,
       reexportHub:anatomy.reexportHub,
       demandEngine:anatomy.demandEngine,
       sourcingTags:anatomy.sourcingTags,
+      inferredHypotheses:anatomy.inferredHypotheses,
+      evidenceLevels:anatomy.evidenceLevels,
     },
     openQuestions:anatomyQuestions(anatomy,false),
   }

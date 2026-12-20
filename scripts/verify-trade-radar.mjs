@@ -201,63 +201,170 @@ test('UAE wallpaper spec simulator re-ranks routes on width, fire rating and MOQ
   assert.equal(compareWall(100,'999',true),null)
 })
 
-test('3-axis buyer anatomy keeps re-export/power/terms uninferred and powers researchBrief & live-blueprint v2', async()=>{
-  const {deriveAnatomy,anatomyQuestions,formatAnatomyChips}=await import('../public/prototype/trade-radar/anatomy.js')
-  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload}=await import('../public/prototype/trade-radar/live-blueprint.js')
+test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and powers consistent handoff & live-blueprint v2', async()=>{
+  const {deriveAnatomy,anatomyQuestions,formatAnatomyChips,renderAnatomyBlock}=await import('../public/prototype/trade-radar/anatomy.js')
+  const {buildLiveSearchBrief,buildLiveCsv,parseLiveGeminiPayload,countIndependentSources,sourceHostKey}=await import('../public/prototype/trade-radar/live-blueprint.js')
 
   const {rows}=await discover(q)
   const dist=rows.find(r=>r.id==='ae0')
+  const distProject=rows.find(r=>r.id==='ae1')
+  const importer=rows.find(r=>r.id==='ae2')
+  const wholesaler=rows.find(r=>r.id==='ae6')
   const unknown=rows.find(r=>r.id==='ae5')
   const contractor=rows.find(r=>r.id==='ae9')
   const maker=rows.find(r=>r.id==='ae4')
   const brand=rows.find(r=>r.id==='ae8')
 
-  // Every sample lead keeps entrepot/re-export, channel power, and service terms unknown
-  for(const row of [dist,unknown,contractor,maker,brand]){
+  // Every synthetic lead keeps title, re-export, MOQ, channel power, and service terms unknown
+  // and never claims authorized/sub-distributor, OEM outsourcing, or maker-buyer from type/signal/catalogue alone.
+  for(const row of [dist,distProject,importer,wholesaler,unknown,contractor,maker,brand]){
     const a=deriveAnatomy(row)
     assert.equal(a.reexportHub,'unknown')
     assert.equal(a.channelPower,'unknown')
     assert.equal(a.serviceTerms,'unknown')
+    assert.equal(a.moqStatus,'unknown')
+    assert.notEqual(a.takesTitle,true)
+    assert.notEqual(a.tradePosition,'authorized_distributor')
+    assert.notEqual(a.tradePosition,'sub_distributor')
+    assert.deepEqual(a.sourcingTags,[])
+    assert.notEqual(a.roleStatus,'TYPED')
     assert.ok(anatomyQuestions(a,true).length>=1)
     assert.ok(anatomyQuestions(a,false).length>=1)
   }
 
+  // Consistency guard: when title is unconfirmed, chips and detail block must NOT assert "takes title / 買斷" as confirmed
+  for(const row of [dist,distProject,importer,brand]){
+    const a=deriveAnatomy(row)
+    assert.equal(a.titleStatus,'unknown')
+    assert.ok(formatAnatomyChips(a,true).includes('買斷待核'))
+    assert.ok(formatAnatomyChips(a,false).includes('Title TBD'))
+    assert.doesNotMatch(renderAnatomyBlock(a,true),/已證實買斷/)
+    assert.doesNotMatch(renderAnatomyBlock(a,false),/Takes title \(confirmed\)/)
+  }
+
+  // Conversely, when title IS explicitly confirmed, follow-up questions must NOT re-ask whether they take title
+  const confirmedLead={
+    ...dist,
+    verifiedAnatomy:{takesTitle:true,roleConfirmed:true,tradePositionConfirmed:true,tradePosition:'authorized_distributor'},
+  }
+  const confirmedA=deriveAnatomy(confirmedLead)
+  assert.equal(confirmedA.takesTitle,true)
+  assert.equal(confirmedA.titleStatus,'confirmed')
+  assert.equal(confirmedA.roleStatus,'TYPED')
+  const confirmedQsZh=anatomyQuestions(confirmedA,true).join(' ')
+  const confirmedQsEn=anatomyQuestions(confirmedA,false).join(' ')
+  assert.match(confirmedQsZh,/已確認買斷條件下/)
+  assert.doesNotMatch(confirmedQsZh,/買斷直接進口.*佣金代理/)
+  assert.match(confirmedQsEn,/Given confirmed title transfer/)
+  assert.doesNotMatch(confirmedQsEn,/or act on commission/)
+
+  // Specific type-to-anatomy counterexample checks
   assert.equal(deriveAnatomy(dist).identified,'Y')
-  assert.equal(deriveAnatomy(dist).roleStatus,'TYPED')
-  assert.equal(deriveAnatomy(dist).takesTitle,true)
+  assert.equal(deriveAnatomy(dist).roleStatus,'NEEDS_HUMAN')
+  assert.equal(deriveAnatomy(dist).tradePosition,'distributor_candidate')
+  assert.equal(deriveAnatomy(distProject).tradePosition,'distributor_candidate')
+  assert.equal(deriveAnatomy(brand).tradePosition,'brand_operator')
+  assert.equal(deriveAnatomy(brand).evidenceLevels.sourcingTags,'inferred')
+  assert.deepEqual(deriveAnatomy(maker).sourcingTags,[])
+  assert.ok(deriveAnatomy(maker).inferredHypotheses.includes('maker_external_buying_unconfirmed'))
   assert.equal(deriveAnatomy(unknown).identified,'NOT_IDENTIFIED_THIS_ROUND')
   assert.equal(deriveAnatomy(unknown).roleStatus,'UNKNOWN')
   assert.equal(deriveAnatomy(contractor).demandEngine,'project_led')
   assert.equal(deriveAnatomy(contractor).roleStatus,'NEEDS_HUMAN')
-  assert.deepEqual(deriveAnatomy(maker).sourcingTags,['maker_buyer'])
-  assert.deepEqual(deriveAnatomy(brand).sourcingTags,['oem_private_label'])
-  assert.ok(formatAnatomyChips(deriveAnatomy(brand),true).some(c=>c.includes('貼牌')))
+  assert.ok(formatAnatomyChips(deriveAnatomy(brand),true).some(c=>c.includes('品牌候選')))
 
-  // Local print workshop in SG is flagged as needing human confirmation
+  // Local print workshop in SG is flagged as needing human confirmation and keeps tradePosition unknown
   const sg=(await discover({...q,product:'Travel backpacks',country:'Singapore'})).rows
   assert.equal(deriveAnatomy(sg.find(r=>r.id==='sg1')).roleStatus,'NEEDS_HUMAN')
+  assert.equal(deriveAnatomy(sg.find(r=>r.id==='sg1')).tradePosition,'unknown')
 
-  // researchBrief carries anatomy & openQuestions while still omitting score
+  // researchBrief aligns with v2 fields while still omitting score
   const brief=researchBrief(dist)
   assert.equal('score' in brief,false)
   assert.equal(brief.identified,'Y')
-  assert.equal(brief.roleStatus,'TYPED')
+  assert.equal(brief.roleStatus,'NEEDS_HUMAN')
+  assert.equal(brief.takesTitle,'unknown')
+  assert.equal(brief.titleStatus,'unknown')
+  assert.equal(brief.reexportHub,'unknown')
   assert.equal(brief.anatomy.reexportHub,'unknown')
   assert.ok(brief.openQuestions.length>=1)
 
-  // Live blueprint v2 prompt & schema use the shared 3-axis anatomy contract
+  // Live blueprint v2 prompt & schema keep MOQ requirement and aligned fields
   const liveZh=buildLiveSearchBrief({query:q,zh:true})
   const liveEn=buildLiveSearchBrief({query:q,zh:false})
   assert.equal(liveZh.jsonSpec.schemaVersion,'trade-radar.live-brief.v2')
   assert.equal(liveZh.jsonSpec.guardrails.neverInferReexportFromCityOrShowroom,true)
+  assert.equal(liveZh.jsonSpec.guardrails.sameSitePagesCountAsOneSource,true)
+  assert.equal(liveZh.jsonSpec.guardrails.ignoreSelfReportedTier,true)
+  assert.equal(liveZh.jsonSpec.guardrails.moqRequiresHumanVerification,true)
+  assert.ok(liveZh.jsonSpec.buyerAnatomyFramework.humanOnlyFields.includes('moq'))
   assert.ok(liveZh.jsonSpec.buyerAnatomyFramework.humanOnlyFields.includes('channelPower'))
-  assert.match(liveZh.promptText,/買斷與位置/)
-  assert.match(liveEn.promptText,/Demand engine/)
+  for(const k of ['identified','roleStatus','takesTitle','titleStatus','reexportHub','independentSourceCount']){
+    assert.ok(liveZh.jsonSpec.outputFields.includes(k),k)
+  }
+  assert.match(liveZh.promptText,/起訂量（MOQ）/)
+  assert.match(liveEn.promptText,/\bMOQ\b/)
+  assert.match(liveZh.promptText,/買斷狀態/)
+  assert.match(liveZh.promptText,/同一網站的不同頁面只算 1 個來源/)
+  assert.match(liveEn.promptText,/Multiple pages on the same website count as 1 source/)
 
-  // Gemini parser & CSV preserve new optional fields and stay backward-compatible
-  const parsed=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:'[{"company":"Demo Co","country":"UAE","channelType":"Authorized distributor","demandEngine":"project_led","sourcingTags":["oem_private_label"],"website":"https://demo.example"}]'}]}}]},true)
-  assert.equal(parsed.items[0].demandEngine,'project_led')
-  assert.equal(parsed.items[0].sourcingTags,'oem_private_label')
-  assert.match(buildLiveCsv(parsed.items,true),/買斷與位置/)
-  assert.match(buildLiveCsv(parsed.items,false),/Demand Engine/)
+  // Independent source counting treats subdomains/www/multi-part ccTLD pages of one site as 1 source
+  assert.equal(sourceHostKey('https://www.demo.co.uk/about'),'demo.co.uk')
+  assert.equal(sourceHostKey('https://shop.demo.co.uk/catalogue'),'demo.co.uk')
+  assert.equal(countIndependentSources(['https://www.demo.example/a','https://shop.demo.example/b']),1)
+  assert.equal(countIndependentSources(['https://demo.example/a','https://directory.example/demo']),2)
+
+  // Counterexamples in parseLiveGeminiPayload:
+  // 1) Self-reported Tier A with 2 same-site pages -> downgraded to B, roleStatus TYPED -> NEEDS_HUMAN
+  const sameSite=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Same Site Co',country:'UAE',identified:'Y',roleStatus:'TYPED',channelType:'Distributor',
+    takesTitle:true,demandEngine:'project_led',sourcingTags:['oem_private_label','invented_tag'],
+    website:'https://www.samesite.example/home',sourceUrls:['https://shop.samesite.example/catalog'],
+    confidenceTier:'A',
+  }])}]}}]},true)
+  assert.equal(sameSite.items[0].independentSourceCount,1)
+  assert.equal(sameSite.items[0].tier,'B')
+  assert.equal(sameSite.items[0].roleStatus,'NEEDS_HUMAN')
+  // Uncited takesTitle=true is rejected back to unknown
+  assert.equal(sameSite.items[0].takesTitle,'unknown')
+  assert.equal(sameSite.items[0].titleStatus,'unknown')
+  assert.deepEqual(sameSite.items[0].sourcingTags,['oem_private_label'])
+
+  // 2) Self-reported Tier A with 0 valid URLs -> downgraded to C, NOT_IDENTIFIED_THIS_ROUND, UNKNOWN
+  const noUrl=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Ghost Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    website:'javascript:alert(1)',sourceUrls:['not-a-url'],confidenceTier:'A',takesTitle:true,titleEvidence:'claim',
+  }])}]}}]},false)
+  assert.equal(noUrl.items[0].independentSourceCount,0)
+  assert.equal(noUrl.items[0].tier,'C')
+  assert.equal(noUrl.items[0].identified,'NOT_IDENTIFIED_THIS_ROUND')
+  assert.equal(noUrl.items[0].roleStatus,'UNKNOWN')
+  assert.equal(noUrl.items[0].takesTitle,'unknown')
+  assert.match(noUrl.items[0].unknowns,/\bMOQ\b/)
+
+  // 3) Truly independent 2 domains -> Tier A allowed, cited title stays inferred (not confirmed)
+  const twoDomains=parseLiveGeminiPayload({candidates:[{content:{parts:[{text:JSON.stringify([{
+    company:'Verified Demo Co',country:'UAE',identified:'Y',roleStatus:'TYPED',
+    channelType:'Authorized distributor',takesTitle:true,titleEvidence:'Published wholesale terms',
+    reexportHub:'yes',reexportEvidence:'Export licence page',demandEngine:'project_led',
+    sourcingTags:['oem_private_label'],
+    website:'https://verified.example',sourceUrls:['https://official-directory.example/verified'],
+  }])}]}}]},true)
+  assert.equal(twoDomains.items[0].independentSourceCount,2)
+  assert.equal(twoDomains.items[0].tier,'A')
+  assert.equal(twoDomains.items[0].roleStatus,'TYPED')
+  assert.equal(twoDomains.items[0].takesTitle,true)
+  assert.equal(twoDomains.items[0].titleStatus,'inferred')
+  assert.equal(twoDomains.items[0].reexportHub,'yes')
+
+  // CSV preserves identity, roleStatus, titleStatus, demandEngine, reexportHub, and independent source count
+  const csvZh=buildLiveCsv(twoDomains.items,true)
+  const csvEn=buildLiveCsv(twoDomains.items,false)
+  for(const col of ['識別狀態','角色判斷','貨物流位置','買斷狀態','需求驅動','轉口狀態','獨立來源數']){
+    assert.ok(csvZh.includes(col),col)
+  }
+  for(const col of ['Identified','Role Status','Trade Position','Title Status','Demand Engine','Re-export Hub','Independent Sources']){
+    assert.ok(csvEn.includes(col),col)
+  }
+  assert.match(csvEn,/true \(inferred\)/)
 })

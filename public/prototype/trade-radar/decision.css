@@ -88,6 +88,10 @@
 .anat-status-typed{background:#e2f3ec;color:#0f513b;border-color:#a8d5c2}
 .anat-status-needs_human{background:#fff6de;color:#74480e;border-color:#e5c580}
 .anat-status-unknown{background:#eef1f0;color:#4a5e5a;border-color:#cfd9d6}
+.ev-tag{display:inline-block;margin-left:3px;padding:0 5px;border-radius:4px;font-size:10px;font-weight:600;line-height:1.45;vertical-align:middle}
+.ev-confirmed{background:#dcf5ea;color:#0f513b}
+.ev-inferred{background:#e7eff7;color:#1a496f}
+.ev-unknown{background:#fff4d8;color:#74480e}
 .cmp-ask{margin:2px 0 0;padding:0;border-radius:7px;background:#f8fbfa;border:1px dashed #c6dad3;font-size:11.5px;color:#274744}
 .cmp-ask > summary{height:auto;min-height:30px;padding:5px 9px;font-size:11.5px;font-weight:650;color:#124740;border:0;border-radius:7px;background:transparent;gap:6px}
 .cmp-ask > summary:hover{background:#edf4f1}

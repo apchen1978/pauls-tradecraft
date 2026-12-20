@@ -680,6 +680,8 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(page.locator('#compareDeck')).toContainText('Dune Meridian')
     await expect(page.locator('#compareDeck .anatomy-row')).toHaveCount(2)
     await expect(page.locator('#compareDeck .cmp-ask')).toHaveCount(2)
+    await expect(page.locator('#compareDeck')).not.toContainText(lang==='zh'?'已證實買斷':'Takes title (confirmed)')
+    await expect(page.locator('#compareDeck')).toContainText(lang==='zh'?'買斷待核':'Title TBD')
     await expect(page.locator('#compareDeck')).toContainText('3/3')
     await fit()
     await page.locator('#comparePrint').click()
@@ -780,6 +782,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await dlg.locator('#apiCustomProduct').fill(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     await dlg.locator('#apiCustomCountry').fill(lang==='zh'?'日本':'Japan')
     await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'起訂量（MOQ）':'MOQ')
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])
     await dlg.locator('#apiCopyPrompt').click()
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
@@ -802,6 +805,8 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                   {
                     company: 'Kyoto Leaf Imports',
                     country: lang==='zh'?'日本':'Japan',
+                    identified: 'Y',
+                    roleStatus: 'TYPED',
                     channelType: lang==='zh'?'茶葉進口商':'Tea Importer',
                     website: 'https://kyotoleaf.example',
                     evidence: lang==='zh'?'官網列有台灣高山烏龍系列':'Catalogue lists Taiwanese high-mountain oolong',
@@ -809,6 +814,18 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
                     confidenceTier: 'A',
                     unknowns: lang==='zh'?'採購權與MOQ待人工核實':'Buying authority and MOQ unverified',
                     firstQuestion: lang==='zh'?'貴司本季是否開放新茶園送樣？':'Are you reviewing new tea estates this season?',
+                  },
+                  {
+                    company: 'Same Domain Tea Co',
+                    country: lang==='zh'?'日本':'Japan',
+                    identified: 'Y',
+                    roleStatus: 'TYPED',
+                    channelType: lang==='zh'?'經銷商':'Distributor',
+                    takesTitle: true,
+                    website: 'https://www.samedomain.example',
+                    evidence: lang==='zh'?'同站兩個頁面':'Two pages on the same website',
+                    sourceUrls: ['https://www.samedomain.example/about', 'https://shop.samedomain.example/catalogue'],
+                    confidenceTier: 'A',
                   },
                 ]),
               }],
@@ -824,14 +841,23 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await dlg.locator('#apiRunLive').click()
     await expect(dlg.locator('#liveResultsWrap')).toBeVisible()
     expect(sentHeaderKey).toBe('AIza-test-demo-key')
-    await expect(dlg.locator('.live-card')).toHaveCount(1)
-    await expect(dlg.locator('.live-card')).toContainText('Kyoto Leaf Imports')
+    await expect(dlg.locator('.live-card')).toHaveCount(2)
+    await expect(dlg.locator('.live-card').nth(0)).toContainText('Kyoto Leaf Imports')
+    await expect(dlg.locator('.live-card').nth(0).locator('.live-tier')).toHaveText('A')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText('Same Domain Tea Co')
+    await expect(dlg.locator('.live-card').nth(1).locator('.live-tier')).toHaveText('B')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText('NEEDS_HUMAN')
+    await expect(dlg.locator('.live-card').nth(1)).toContainText('unknown')
     // Ensure key is never stored in localStorage
     expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('AIza-test-demo-key')
     const csvPromise=page.waitForEvent('download')
     await dlg.locator('#apiExportLiveCsv').click()
     const csvDl=await csvPromise
     expect(csvDl.suggestedFilename()).toBe(`trade-radar-live-results-${lang}.csv`)
+    const liveCsvText=await readFile(await csvDl.path(),'utf8')
+    expect(liveCsvText).toContain(lang==='zh'?'識別狀態':'Identified')
+    expect(liveCsvText).toContain(lang==='zh'?'角色判斷':'Role Status')
+    expect(liveCsvText).toContain(lang==='zh'?'買斷狀態':'Title Status')
     await dlg.locator('#apiClearKey').click()
     await expect(dlg.locator('#liveResultsWrap')).toHaveCount(0)
     await expect(dlg.locator('#apiGeminiKey')).toHaveValue('')
@@ -842,8 +868,12 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(dlg).toContainText('DEEPSEEK_API_KEY')
     const parsed=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
     expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v2')
+    expect(parsed.buyerAnatomyFramework.humanOnlyFields).toContain('moq')
     expect(parsed.buyerAnatomyFramework.humanOnlyFields).toContain('channelPower')
     expect(parsed.guardrails.neverInferReexportFromCityOrShowroom).toBe(true)
+    expect(parsed.guardrails.sameSitePagesCountAsOneSource).toBe(true)
+    expect(parsed.guardrails.ignoreSelfReportedTier).toBe(true)
+    expect(parsed.guardrails.moqRequiresHumanVerification).toBe(true)
     expect(parsed.provider.id).toBe('deepseek')
     expect(parsed.criteria.product).toBe(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     const dlPromise=page.waitForEvent('download')

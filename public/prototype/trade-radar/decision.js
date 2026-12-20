@@ -1,8 +1,8 @@
-import { weights } from './model.js?v=5'
+import { weights } from './model.js?v=6'
 import { types } from './providers.js?v=3'
 import { copy } from './copy.js'
 import { tier, tierClass } from './guide.js?v=6'
-import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact } from './anatomy.js?v=1'
+import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
@@ -280,6 +280,7 @@ export function buildComparePrint(rows, options) {
     <tbody>
       ${rowHtml(t('Fit score', '商業匹配度'), r => r.score === null ? tr('unknown') : `${r.score} / 100 (${tier(r.score)})`)}
       ${rowHtml(t('Buyer anatomy', '三軸解剖'), r => formatAnatomyChips(deriveAnatomy(r), zh).join(' · '))}
+      ${rowHtml(t('Identity / role / title', '識別／角色／買斷'), r => { const a = deriveAnatomy(r); const i = zh ? 1 : 0; return `${(IDENTIFIED_STATES[a.identified] ?? IDENTIFIED_STATES.PARTIAL)[i]} · ${(ROLE_STATUS[a.roleStatus] ?? ROLE_STATUS.UNKNOWN)[i]} · ${titleDisplayLabel(a, zh)}` })}
       ${rowHtml(t('Readiness gate', '出手門檻'), r => { const g = evaluateGate(r, getChecks(r.id), zh); return `${g.badge} (${g.done}/${g.total})` })}
       ${rowHtml(t('Sources / contact', '來源數／示範信箱'), r => `${tr(r.confidence)} (${r.evidence.length}) · ${r.contact ?? tr('unknown')}`)}
       ${rowHtml(t('Ask a human', '留給人問'), r => anatomyQuestions(deriveAnatomy(r), zh).join('；'))}
