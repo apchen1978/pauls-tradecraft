@@ -698,3 +698,53 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(issues).toEqual([])
   })
 }
+
+for (const width of [1440,390]) for (const lang of ['zh','en']) {
+  test(`UAE wallpaper spec simulator re-ranks channels and locks readiness gate on conflicts · ${width} ${lang}`, async({page})=>{
+    const issues=[]
+    page.on('pageerror',e=>issues.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
+    await page.setViewportSize({width,height:width===390?844:960})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const mobile=width===390
+    const panel=page.locator(mobile?'#drawer':'#panel')
+
+    await expect(page.locator('#wallDesk')).toBeVisible()
+    await expect(page.locator('#wallOutcome .winner')).toHaveAttribute('data-pick','wall-dealer')
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open','ae0')
+    await fit()
+
+    // Switch to 106 cm contract vinyl + 300 rolls + fire cert: Dune Meridian rises to #1, Saffron Arch capped at 49
+    await page.locator('[data-wall-preset=contract]').click()
+    await expect(page.locator('#wallOutcome .winner')).toHaveAttribute('data-pick','wall-hotel')
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open','ae1')
+    await expect(page.locator('#list [data-open=ae0] .score')).toContainText('49')
+    await page.locator('[data-open=ae0]').click()
+    await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'供貨條件未符':'Supply gaps open')
+    if(mobile) await page.locator('#close').click()
+    await fit()
+
+    // Switch to 53 cm residential only + no fire cert: Dune Meridian flagged for fire & width, Oriel Bay rises above it
+    await page.locator('[data-wall-preset=residential]').click()
+    await expect(page.locator('#wallOutcome .winner')).toHaveAttribute('data-pick','wall-dealer')
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open','ae0')
+    await expect(page.locator('#list [data-open]').nth(1)).toHaveAttribute('data-open','ae2')
+    await expect(page.locator('#list .lead').filter({hasText:'Dune Meridian'})).toContainText(
+      lang==='zh'?'缺少商用防火測報':'Commercial fire test report required')
+
+    // Over 500 rolls clears preferred pick; restore default dual-width returns baseline
+    await page.locator('#wallMoq').fill('600')
+    await expect(page.locator('#wallOutcome .winner')).toHaveAttribute('data-pick','none')
+    await page.locator('[data-wall-preset=standard]').click()
+    await expect(page.locator('#wallOutcome .winner')).toHaveAttribute('data-pick','wall-dealer')
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open','ae0')
+    await expect(page.locator('#list [data-open=ae0] .score')).toContainText('100')
+    await fit()
+
+    // Switching to Germany hides UAE wallpaper desk cleanly
+    await page.locator('[data-market="1"]').click()
+    await expect(page.locator('#wallDesk')).toBeHidden()
+    expect(issues).toEqual([])
+  })
+}

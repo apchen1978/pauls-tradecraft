@@ -2,6 +2,7 @@ import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
+import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=3'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=3'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=4'
@@ -67,9 +68,10 @@ function notify(text) {
   timer=setTimeout(()=>$('notice').textContent='',2500)
 }
 
+const wall = markets.findIndex(m=>m.id==='ae')
 const backpack = markets.findIndex(m=>m.id==='sg')
 const pet = markets.findIndex(m=>m.id==='jp')
-let supplyRows=null, petRows=null, refreshVersion=0
+let supplyRows=null, petRows=null, wallRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
 let listOpen=params.get('task')!=='P'
@@ -83,6 +85,15 @@ function mountPet() {
   if(petHost.hidden) petHost.replaceChildren()
   else petRows=petDesk(petHost,zh,next=>{
     petRows=next
+    if(view==='all') { selected=undefined; void refresh() }
+  },ids('out'))
+}
+function mountWall() {
+  const wallHost=$('wallDesk')
+  wallHost.hidden=query.product!==markets[wall].product[0]
+  if(wallHost.hidden) { wallHost.replaceChildren(); wallRows=null }
+  else wallRows=wallDesk(wallHost,zh,next=>{
+    wallRows=next
     if(view==='all') { selected=undefined; void refresh() }
   },ids('out'))
 }
@@ -217,6 +228,7 @@ function shell() {
     mounting=false
   }
   mountPet()
+  mountWall()
   document.documentElement.lang=zh?'zh-Hant':'en'
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
@@ -236,8 +248,8 @@ function shell() {
   })
   gate()
   const grid=document.querySelector('.grid')
-  if(listOpen)grid.after(supply,$('petDesk'))
-  else $('listGate').before(supply,$('petDesk'))
+  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'))
+  else $('listGate').before(supply,$('petDesk'),$('wallDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <img src="${art[m.id]}-800.webp?v=2" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
@@ -284,9 +296,10 @@ function tools() {
   const count = k=>k==='all'?report.rows.length:ids(k).length
   const notice=$('rankingScope')
   const isPet=!$('petDesk').hidden
-  notice.hidden=$('supplyDesk').hidden && !isPet
-  const applied=isPet?matchesPreset(pet):linksSupply()
-  const activeRows=isPet?petRows:supplyRows
+  const isWall=!$('wallDesk').hidden
+  notice.hidden=$('supplyDesk').hidden && !isPet && !isWall
+  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):linksSupply()
+  const activeRows=isPet?petRows:isWall?wallRows:supplyRows
   const scope=notice.hidden?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
     !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
@@ -332,7 +345,9 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   price:t('Price exceeds this route’s cap','單價超出此通路上限'),
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
   audit:t('Audit requirement unresolved','驗廠條件尚未符合'),
-  mix:t('Mixed colours required for this trial','此通路試單需可混色')
+  mix:t('Mixed colours required for this trial','此通路試單需可混色'),
+  width:t('Roll width mismatch (53 vs 106 cm)','卷寬規格未符合（53／106 cm）'),
+  fire:t('Commercial fire test report required','缺少商用防火測報')
 })[k])
 function list() {
   $('list').innerHTML=visible.map(r=>{
@@ -416,7 +431,7 @@ function render() {
 }
 async function refresh() {
   const version=++refreshVersion
-  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:null):null
+  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:null):null
   const cfg=lensConfig(lens)
   const nextReport=await discover(query,ids('out'),undefined,routes,cfg)
   if(version!==refreshVersion) return
@@ -473,6 +488,7 @@ function changeLead(id,action,status) {
   save()
   if(action!=='status') notify(tr(action)+' · '+r.name+' '+(next[action]?'＋':'−'))
   if(action==='out' && !$('petDesk').hidden) mountPet()
+  if(action==='out' && !$('wallDesk').hidden) mountWall()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
 }
@@ -588,7 +604,7 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
-  if(b.id==='termsJump') ($('supplyDesk').hidden?$('petDesk'):$('supplyDesk')).scrollIntoView()
+  if(b.id==='termsJump') (!$('supplyDesk').hidden?$('supplyDesk'):!$('petDesk').hidden?$('petDesk'):$('wallDesk')).scrollIntoView()
   if(b.id==='briefPrint') {
     $('companyReport')?.remove()
     const r=current()
@@ -634,6 +650,7 @@ document.addEventListener('click',async e=>{
     $('method').open=false
     resetSupply()
     resetPet()
+    resetWall()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))

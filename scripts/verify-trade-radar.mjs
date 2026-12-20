@@ -166,3 +166,37 @@ test('pre-outreach readiness gate enforces supply gaps and unknown-company guard
   const unknown=rows.find(r=>r.score===null)
   assert.equal(evaluateGate(unknown,['entity'],true).level,'hold')
 })
+
+test('UAE wallpaper spec simulator re-ranks routes on width, fire rating and MOQ without altering default order', async()=>{
+  const {compareWall,wallDefaults}=await import('../public/prototype/trade-radar/wallpaper.js')
+  const {evaluateGate,CHECK_KEYS}=await import('../public/prototype/trade-radar/decision.js')
+
+  // Default dual-width + fire cert keeps baseline UAE order and scores intact
+  const base=(await discover(q)).rows
+  const def=(await discover(q,[],undefined,compareWall(wallDefaults.moq,wallDefaults.width,wallDefaults.fire))).rows
+  assert.deepEqual(def.map(r=>[r.id,r.score]),base.map(r=>[r.id,r.score]))
+  assert.equal(def.some(r=>r.supplyUnmodeled),false)
+
+  // 106 cm contract vinyl + 300 rolls + fire cert elevates Dune Meridian (hotel distributor) to #1 and caps Saffron Arch at 49
+  const contract=(await discover(q,[],undefined,compareWall(300,'106',true))).rows
+  assert.equal(contract[0].id,'ae1')
+  assert.equal(contract[0].scenarioPreferred,true)
+  const saffron=contract.find(r=>r.id==='ae0')
+  assert.deepEqual(saffron.supplyGaps,['moq','width'])
+  assert.ok(saffron.score<=49)
+  assert.equal(evaluateGate(saffron,CHECK_KEYS,true).level,'blocked')
+
+  // 53 cm residential + no fire cert blocks hotel routes (Dune Meridian & Tamar Court) with width + fire gaps
+  const residential=(await discover(q,[],undefined,compareWall(100,'53',false))).rows
+  assert.equal(residential[0].id,'ae0')
+  assert.equal(residential[1].id,'ae2')
+  const dune=residential.find(r=>r.id==='ae1')
+  assert.deepEqual(dune.supplyGaps,['width','fire'])
+  assert.ok(dune.score<=49)
+
+  // Over 500 rolls exceeds every sample UAE route cap
+  const high=compareWall(600,'both',true)
+  assert.equal(high.find(r=>!r.gaps.length),undefined)
+  assert.equal(compareWall(0,'both',true),null)
+  assert.equal(compareWall(100,'999',true),null)
+})

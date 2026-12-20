@@ -66,9 +66,10 @@ export async function discover(q,excluded=[],ports=mock,scenarios=null,config=we
   if(scenarios){
     const best=scenarios.find(r=>!r.gaps.length)
     if(scenarios.every(r=>r.buyer)){
+      const hasConflict=scenarios.some(r=>r.gaps.length)
       candidates=candidates.map(row=>{
         const route=scenarios.find(r=>r.buyer===row.id)
-        if(!route) return {...row,supplyUnmodeled:true}
+        if(!route) return hasConflict?{...row,supplyUnmodeled:true}:row
         const parts=row.parts.map(p=>p.key==='channel' && route.gaps.length?{...p,factor:0,points:0}:p)
         const score=row.score===null || !route.gaps.length ? row.score :
           Math.min(49,Math.round(100*parts.reduce((sum,p)=>sum+p.points,0)/row.total))
