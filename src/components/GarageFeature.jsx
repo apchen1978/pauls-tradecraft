@@ -5,8 +5,8 @@ import { withDemoLang } from "../demoLinks.js";
 const features = {
   sample: {
     href: "/prototype/trade-show-samples/",
-    zh: ["展後送樣", "三張名片，三本樣本冊。你會全部寄出去嗎？", "讀買家在展場說的話，挑樣本、看運費，再決定誰付這一筆。", "挑一本樣本"],
-    en: ["The Sample Decision", "Three buyers, three sample books. Send them all?", "Read your notes from the trade show, pack the right samples and decide who pays for shipping.", "Pack the samples"],
+    zh: ["展後送樣", "三張名片，你會寄出哪些樣本？", "讀買家在展場說的話，挑樣本、看運費，再決定誰付這一筆。", "挑選樣本"],
+    en: ["The Sample Decision", "Three business cards. Which samples would you send?", "Read your notes from the trade show, pack the right samples and decide who pays for shipping.", "Pack the samples"],
   },
   quiet: {
     href: "/prototype/three-days-of-quiet/",
