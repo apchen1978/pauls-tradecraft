@@ -219,7 +219,7 @@ export default function Showcase() {
                   {item.rooms.map((room, roomIndex) => {
                     const href = withDemoLang(room.href, lang);
                     return (
-                      <li key={room.href} className="flex max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start">
+                      <li key={room.href} id={"showcase-" + room.href.split("?")[0].split("/").filter(Boolean).at(-1)} className="scroll-mt-24 flex max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start">
                         <div className="flex w-full flex-col">
                           <div className="relative">
                             <a
@@ -322,7 +322,7 @@ export default function Showcase() {
             if (item.rooms) return null;
             const wide = wideAt(index, items.length, item);
             return (
-            <li key={item.href} className={`flex ${wide.li} max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start`}>
+            <li key={item.href} id={item.href.startsWith("/prototype/") ? "showcase-" + item.href.split("/")[2] : undefined} className={`scroll-mt-24 flex ${wide.li} max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start`}>
               <article className={`glass-card hairline-gradient flex w-full flex-col overflow-hidden rounded-card ${wide.row}`}>
                 <a
                   href={item.href}

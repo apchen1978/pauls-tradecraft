@@ -65,11 +65,19 @@ function resolveCardImage(item) {
   };
 }
 
+// Card anchors are stable across translations and product reordering.
+function returnId(item) {
+  if (!item.href?.startsWith("/")) return undefined;
+  const slug = item.href.split("?")[0].split("/").filter(Boolean).at(-1);
+  return item.cover ? `workshop-${slug}` : `garage-${slug.replace(/^garage-/, "")}`;
+}
+
 function Card({ item, g, index, titleAs: Title = "h3" }) {
   const cardImage = resolveCardImage(item);
   return (
     <article
-      className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
+      id={returnId(item)}
+      className={`scroll-mt-24 flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
@@ -138,7 +146,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
 function WideCard({ item, g }) {
   const wideImage = resolveCardImage(item);
   return (
-    <article className="flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
+    <article id={returnId(item)} className="scroll-mt-24 flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         {wideImage ? (
           <img
@@ -297,10 +305,10 @@ function MgSpotlight({ lang }) {
   return (
     <a
       id="mg-spotlight"
-      href={withDemoLang("/mg-mini-demo/", lang)}
+      href={en ? "/mg-mini-demo/?lang=en" : "/mg-mini-demo/"}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-8 flex items-center gap-4 rounded-[1.25rem] border-[2.5px] border-ink bg-[#fbeedf] p-4 text-ink shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:hidden"
+      className="mt-8 scroll-mt-24 flex items-center gap-4 rounded-[1.25rem] border-[2.5px] border-ink bg-[#fbeedf] p-4 text-ink shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:hidden"
     >
       <img src="/images/mg-editorial-character-800.webp" alt="" width="800" height="800" loading="lazy" decoding="async" className="size-28 shrink-0 rounded-xl border-2 border-ink bg-[#f8e8d3] object-contain" />
       <span className="min-w-0 flex-1">

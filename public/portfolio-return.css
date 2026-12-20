@@ -1,0 +1,27 @@
+a[data-portfolio-return] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  font: 600 14px/1.3 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+}
+a[data-portfolio-return]:hover { text-decoration: underline; text-underline-offset: .22em }
+a[data-portfolio-return]:focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
+a.portfolio-return[data-portfolio-return] {
+  background: #fffaf0;
+  color: #183e37;
+  border: 1px solid #b8c8be;
+  border-radius: 999px;
+  padding: 7px 15px;
+  margin: 0 0 10px;
+  width: fit-content;
+}
+@media print { a[data-portfolio-return] { display: none !important } }
+
+@media(max-width: 720px) {
+  #back-link[data-portfolio-return] .brand-sub { display:inline; }
+  #back-link[data-portfolio-return] > span:not(.brand-sub) { display:none; }
+}

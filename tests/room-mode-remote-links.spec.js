@@ -8,7 +8,7 @@ for (const width of [390, 1440]) {
     test(`${lang} at ${width}px: home link in the header, next stop at the result, both keep the language`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`${PAGE}?lang=${lang}`);
-      await expect(page.locator("#home-link")).toHaveAttribute("href", `/?lang=${lang}`);
+      await expect(page.locator("#home-link")).toHaveAttribute("href", `/?lang=${lang}#showcase-room-mode-remote`);
       await expect(page.locator("#home-link")).toBeVisible();
       await page.locator("#choice-list button").first().click();
       await page.locator("#next-button").click();
@@ -24,5 +24,5 @@ for (const width of [390, 1440]) {
 test("switching language updates the home link", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh`);
   await page.locator("#language-toggle").click();
-  await expect(page.locator("#home-link")).toHaveAttribute("href", "/?lang=en");
+  await expect(page.locator("#home-link")).toHaveAttribute("href", "/?lang=en#showcase-room-mode-remote");
 });

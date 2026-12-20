@@ -151,10 +151,12 @@
       html body.welcome :is(#stage,#poster) { height: min(130vw - 52px, max(310px, 89vw, 100svh - 340px)); }
     }
   </style>
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body class="welcome">
 <header>
-  <div class="left"><span class="exits"><a class="home" id="portfolioHome" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><a class="home" id="home" data-travel-door-trigger href="../">← Other rooms</a></span><span class="mark"><svg class="emblem" width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 34V14a12 12 0 0 1 24 0v20Z M7 14l7-4 7 4H7Zm1 0v9h12v-9M10 23l-2 11m10-11 2 11M10 24l9 9m-1-9-9 9"/></svg>ROOMVERSE 3D<span class="room-no" id="roomNo">Room 02 · Brooklyn Studio</span></span></div>
+  <div class="left"><span class="exits"><a data-portfolio-return="showcase-bedroom" data-room-entry class="home" id="portfolioHome" href="/?lang=zh" aria-label="回到作品集首頁">⌂ 作品集首頁</a><a class="home" id="home" data-travel-door-trigger href="../">← Other rooms</a></span><span class="mark"><svg class="emblem" width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 34V14a12 12 0 0 1 24 0v20Z M7 14l7-4 7 4H7Zm1 0v9h12v-9M10 23l-2 11m10-11 2 11M10 24l9 9m-1-9-9 9"/></svg>ROOMVERSE 3D<span class="room-no" id="roomNo">Room 02 · Brooklyn Studio</span></span></div>
   <button id="lang" type="button">EN</button>
 </header>
 <section class="intro">

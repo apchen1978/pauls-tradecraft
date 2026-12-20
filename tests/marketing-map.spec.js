@@ -43,9 +43,9 @@ for (const lang of ["zh", "en"]) {
         if (href.startsWith("http")) continue;
         expect(href, href).toContain(`lang=${lang}`);
       }
-      expect(hrefs).toContain(`/prototype/four-pitches/?lang=${lang}`);
-      expect(hrefs).toContain(`/prototype/read-the-numbers/?lang=${lang}`);
-      expect(hrefs).toContain(`/prototype/launch-plan/?lang=${lang}`);
+      expect(hrefs).toContain(`/prototype/four-pitches/?lang=${lang}&from=map`);
+      expect(hrefs).toContain(`/prototype/read-the-numbers/?lang=${lang}&from=map`);
+      expect(hrefs).toContain(`/prototype/launch-plan/?lang=${lang}&from=map`);
       expect(hrefs).toContain(`/ai-lab/?lang=${lang}#c18`);
       expect(hrefs).toContain(`/ai-lab/?lang=${lang}#c19`);
       // no result claims
