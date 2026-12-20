@@ -73,6 +73,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
     console.log(`MOBILE_FIRST_SCREEN ${JSON.stringify({ ...metrics, imageRequests: uniqueRequests })}`);
 
     expect(uniqueRequests.some((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toBe(false);
+    expect(uniqueRequests).not.toContain("/images/hero-starport.webp");
     expect(uniqueRequests).not.toContain("/images/showcase-trade-street-cover.webp");
     expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
     expect(metrics.smallestHeroTarget).toBeGreaterThanOrEqual(44);
@@ -112,21 +113,22 @@ for (const { width, height, lang } of MOBILE_CASES) {
   });
 }
 
-test("desktop 1440: hero portrait and layout remain in place", async ({ page }) => {
+test("desktop 1440: the harbor opens the page and the portrait appears in About", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const imageRequests = [];
   page.on("request", (request) => {
     if (request.resourceType() === "image") imageRequests.push(new URL(request.url()).pathname);
   });
   await page.goto("/?lang=zh", { waitUntil: "networkidle" });
-  const portrait = page.locator('section#top picture img');
-  await expect(portrait).toBeVisible();
+  const scene = page.locator('section#top picture img');
+  await expect(scene).toBeVisible();
   await expect(page.locator("#showcase-heading")).toBeVisible();
   await expect(page.locator('section#top a[href="#showcase"]:visible')).toHaveCount(1);
   await expect(page.locator('a[href="#contact"]')).toHaveCount(0);
-  const currentSrc = await portrait.evaluate((image) => image.currentSrc);
-  expect(currentSrc).toContain("/images/paul-art.webp");
-  expect(imageRequests.filter((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toEqual(["/images/paul-art.webp"]);
+  await scene.evaluate(image => image.decode());
+  expect(await scene.evaluate(image => image.currentSrc)).toContain("/images/hero-starport.webp");
+  expect(imageRequests.filter(path => path === "/images/hero-starport.webp")).toHaveLength(1);
+  expect(imageRequests).not.toContain("/images/paul-art.webp");
 
   const metrics = await page.evaluate(() => {
     const box = (selector) => {
@@ -141,5 +143,10 @@ test("desktop 1440: hero portrait and layout remain in place", async ({ page }) 
   expect(metrics.hero.top).toBeLessThan(120);
   expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
   await page.screenshot({ path: `${SHOTS}/after-1440x1000-zh.png` });
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  const portrait = page.locator('#about img[alt="Paul"]');
+  await expect(portrait).toBeVisible();
+  await portrait.evaluate(image => image.decode());
+  expect(await portrait.evaluate(image => image.currentSrc)).toContain("/images/paul-art.webp");
   console.log(`DESKTOP_FIRST_SCREEN ${JSON.stringify({ ...metrics, imageRequests })}`);
 });
