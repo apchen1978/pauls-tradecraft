@@ -748,3 +748,57 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(issues).toEqual([])
   })
 }
+
+for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
+  test(`Live API discovery blueprint stays offline and syncs active filters · ${width} ${lang}`,async({page,baseURL})=>{
+    const issues=[]
+    page.on('pageerror',e=>issues.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
+    page.on('request',r=>{ if(!r.url().startsWith(baseURL) && !r.url().startsWith('blob:')) issues.push(r.url()) })
+    await page.setViewportSize({width,height:width===390?844:960})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+    await expect(page.locator('#apiBlueprintOpen')).toBeVisible()
+    await expect(page.locator('#liveExpand')).toBeVisible()
+    await fit()
+
+    // Switch to Germany curtains and open blueprint from bottom expansion card
+    await page.locator('[data-market="1"]').click()
+    await expect(page.locator('#liveExpand')).toContainText(lang==='zh'?'德國':'Germany')
+    await page.locator('#liveExpand [data-open-api-blueprint]').click()
+    const dlg=page.locator('#apiDialog')
+    await expect(dlg).toBeVisible()
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'窗簾':'Curtain')
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'德國':'Germany')
+    await expect(dlg).toContainText('GEMINI_API_KEY')
+    await fit()
+
+    // Switch provider to OpenAI, Claude & DeepSeek, then inspect JSON brief tab
+    await dlg.locator('[data-api-provider="openai"]').click()
+    await expect(dlg).toContainText('OPENAI_API_KEY')
+    await dlg.locator('[data-api-provider="claude"]').click()
+    await expect(dlg).toContainText('ANTHROPIC_API_KEY')
+    await dlg.locator('[data-api-provider="deepseek"]').click()
+    await expect(dlg).toContainText('DEEPSEEK_API_KEY')
+    await dlg.locator('[data-api-tab="json"]').click()
+    const jsonText=await dlg.locator('#apiPreviewCode').innerText()
+    const parsed=JSON.parse(jsonText)
+    expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v1')
+    expect(parsed.provider.id).toBe('deepseek')
+    expect(parsed.guardrails.autoOutreachAllowed).toBe(false)
+
+    // Copy prompt & download JSON brief cleanly offline
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+    await dlg.locator('#apiCopyPrompt').click()
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(lang==='zh'?'窗簾':'Curtain')
+    const dlPromise=page.waitForEvent('download')
+    await dlg.locator('#apiDownloadJson').click()
+    const dl=await dlPromise
+    expect(dl.suggestedFilename()).toBe(`trade-radar-live-brief-${lang}.json`)
+
+    await dlg.locator('#apiClose').click()
+    await expect(dlg).toBeHidden()
+    expect(issues).toEqual([])
+  })
+}

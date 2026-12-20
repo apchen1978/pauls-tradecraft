@@ -8,6 +8,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=4'
 import { copy, icon } from './copy.js'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=1'
+import { buildLiveSearchBrief, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=1'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
 import { renderGuide, tier, tierClass } from './guide.js?v=6'
@@ -49,6 +50,7 @@ try {
   }
 } catch { persisted=false }
 let view='all', filter='', sort='score', selected, rows=[], visible=[], report
+let apiProvider='gemini', apiTab='prompt'
 const state = id=>pool[id] ?? {status:'new',checks:[]}
 const getChecks = id=>normalizeChecks(state(id).checks)
 const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
@@ -238,6 +240,7 @@ function shell() {
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
+    <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Scale with LLM API','接上 API 找更多公司')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl'}
@@ -364,6 +367,36 @@ function list() {
     `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
     view==='all'?t('No sample match. Try a preset above or remove a restriction.','範例資料沒有符合項目。試試上方情境或減少條件。'):
     t('Nothing here yet. Choose a company in Results.','目前沒有紀錄，請從搜尋結果選擇企業。')}</div>`
+  syncLiveExpand()
+}
+
+function apiBlueprintContext() {
+  return {
+    query,
+    lens,
+    shownProduct: shown(query.product),
+    shownCountry: shown(query.country) || t('Any market','不限國家'),
+    buyerTypeLabel: query.type ? label(types[query.type]) : t('Any buyer type','不限客戶類型'),
+    providerId: apiProvider,
+    viewTab: apiTab,
+    zh,
+  }
+}
+
+function syncLiveExpand() {
+  const host=$('liveExpand')
+  if(!host) return
+  if(view!=='all') {
+    host.hidden=true
+    return
+  }
+  renderLiveExpandCard(host,{
+    shownProduct: shown(query.product),
+    shownCountry: shown(query.country) || t('Any market','不限國家'),
+    count: report?.available || visible.length || 9,
+    zh,
+  })
+  if($('apiDialog')?.open) renderApiDialog($('apiDialog'), apiBlueprintContext())
 }
 
 const current = ()=>visible.find(r=>r.id===selected)
@@ -634,6 +667,50 @@ document.addEventListener('click',async e=>{
     window.print()
   }
   if(b.id==='guideOpen') $('guide').showModal()
+  if(b.id==='apiBlueprintOpen' || b.dataset.openApiBlueprint) {
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    $('apiDialog').showModal()
+    return
+  }
+  if(b.id==='apiClose') { $('apiDialog').close(); return }
+  if(b.dataset.apiProvider) {
+    apiProvider=b.dataset.apiProvider
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    $('apiDialog').querySelector(`[data-api-provider="${apiProvider}"]`)?.focus({preventScroll:true})
+    return
+  }
+  if(b.dataset.apiTab) {
+    apiTab=b.dataset.apiTab
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    $('apiDialog').querySelector(`[data-api-tab="${apiTab}"]`)?.focus({preventScroll:true})
+    return
+  }
+  if(b.id==='apiCopyPrompt') {
+    const brief=buildLiveSearchBrief(apiBlueprintContext())
+    const status=$('apiCopyStatus')
+    try {
+      await navigator.clipboard.writeText(brief.promptText)
+      if(status) status.textContent=t('Prompt copied','已複製查詢 Prompt')
+      notify(t('Discovery prompt copied','已複製即時搜尋 Prompt'))
+    } catch {
+      if(status) status.textContent=t('Select and copy the text above','請手動複製上方文字')
+    }
+    return
+  }
+  if(b.id==='apiDownloadJson') {
+    const brief=buildLiveSearchBrief(apiBlueprintContext())
+    const blob=new Blob([JSON.stringify(brief.jsonSpec,null,2)],{type:'application/json;charset=utf-8'})
+    const a=Object.assign(document.createElement('a'),{
+      href:URL.createObjectURL(blob),
+      download:`trade-radar-live-brief-${lang()}.json`,
+    })
+    a.click()
+    URL.revokeObjectURL(a.href)
+    const status=$('apiCopyStatus')
+    if(status) status.textContent=t('Brief JSON downloaded','已下載任務規格 JSON')
+    notify(t('Live search brief JSON downloaded','已下載 API 任務規格 JSON'))
+    return
+  }
   if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
   if(b.id==='close') $('drawer').close()
