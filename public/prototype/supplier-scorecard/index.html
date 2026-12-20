@@ -43,7 +43,7 @@
         <h1 id="page-title" tabindex="-1">這筆單交給哪家工廠？</h1>
         <p id="round-brief"></p>
         <div id="round-cards"></div>
-        <div class="round-links"><button id="round-reset" type="button" hidden></button><a id="round-skip" href="#workbench"></a></div>
+        <div class="round-links"><button id="round-reset" type="button" hidden></button><a href="#take-work" data-review="查核自己的供應商|Review your suppliers"></a><a id="round-skip" href="#workbench"></a></div>
       </div>
       <div id="workbench" tabindex="-1"><h2 id="desk-title">評級工作台</h2></div>
       <div class="contrast" aria-labelledby="contrast-title">
@@ -90,6 +90,53 @@
         <summary id="custom-compare-summary" data-copy="customCompareSummary">帶入你手上的 2–3 家工廠實測看看（本機試算，不取代上方範例）</summary>
         <div class="custom-compare-body" id="custom-compare-body"></div>
       </details>
+      <section id="take-work" aria-labelledby="review-title">
+        <div class="review-intro">
+          <p class="eyebrow" data-review="帶回工作現場|Take it to work"></p>
+          <h3 id="review-title" data-review="下單前，還缺哪些證據？|What evidence is missing before you order?"></h3>
+          <p data-review="把指令貼進你平常用的 AI 聊天室，再把回答帶回來，整理成逐廠追蹤清單。|Paste the brief into your usual AI chat, then bring the reply back to build a follow-up list for each supplier."></p>
+        </div>
+        <div class="review-body">
+          <div class="review-first">
+            <div>
+              <h4 data-review="01　複製查核指令|01　Copy the review brief"></h4>
+              <p id="review-context"></p>
+              <label for="review-product" data-review="品項或交貨要求（選填）|Product or delivery requirement (optional)"></label>
+              <input id="review-product" maxlength="120" autocomplete="off">
+              <p class="review-hint" data-review="沿用上方自訂比價，預設為示範資料。三列依序為 F1、F2、F3。指令省略廠名。請先刪除機密，再自行貼到聊天室。|The comparison above starts with sample data. Its rows are F1, F2 and F3. Names are omitted. Remove confidential details before sharing."></p>
+              <button type="button" class="primary" id="review-copy" data-review="一鍵複製供應商查核指令|Copy supplier review brief"></button>
+              <p role="status" id="review-status"></p>
+            </div>
+            <details id="review-preview" open>
+              <summary data-review="預覽指令|Preview brief"></summary>
+              <textarea readonly id="review-brief" rows="8" aria-label="Brief"></textarea>
+            </details>
+          </div>
+          <details id="review-return">
+            <summary data-review="02　貼回 AI 回答，整理追蹤清單|02　Turn the AI reply into a follow-up list"></summary>
+            <p data-review="每行一筆，用直線分隔。只在本頁處理，重新整理即清除。請核對原始文件，AI 回答不會改動資格或排名。|Use one row per item, separated by vertical bars. Data stays on this page until reload. Check original documents. Replies leave eligibility and rankings unchanged."></p>
+            <textarea id="review-input" maxlength="12000" rows="4" autocomplete="off" spellcheck="false"></textarea>
+            <div class="review-actions">
+              <button type="button" class="primary" id="review-parse" data-review="整理回答|Review reply"></button>
+              <button type="button" class="secondary" id="review-demo" data-review="看示範回答|Try sample reply"></button>
+              <button type="button" class="secondary" id="review-clear" hidden data-review="清除示範|Clear sample"></button>
+            </div>
+            <p id="review-error" role="status"></p>
+            <div id="review-results" hidden>
+              <div id="review-items"></div>
+              <label class="review-check"><input type="checkbox" id="review-confirm"><span data-review="我已核對內容，待查項目會繼續追蹤。|I have reviewed the entries and will follow up on missing evidence."></span></label>
+              <button type="button" class="secondary" disabled id="review-export" data-review="複製已核對的追蹤清單|Copy reviewed checklist"></button>
+              <p id="review-saved" role="status"></p>
+              <textarea readonly hidden id="review-manual" rows="5"></textarea>
+            </div>
+          </details>
+          <details id="review-team">
+            <summary data-review="03　團隊導入與串接規格|03　Team rollout and integration"></summary>
+            <p data-review="導入建議：由公司後端管理 API 金鑰，依登入權限讀取核准資料。逐筆保留來源、查核日期及覆核人，採購負責人核准後才寫入 ERP。本頁只匯出任務，未連接外部服務。|Suggested setup: store API keys on the company server and restrict access to approved records by role. Log sources, dates and reviewers. Require procurement approval before writing to the ERP. This page only exports a task and has no live integration."></p>
+            <button type="button" class="secondary" id="review-download" data-review="下載查核任務 JSON|Download review task (JSON)"></button>
+          </details>
+        </div>
+      </section>
     </section>
 
     <aside id="paul-judgment" class="paul-judgment" aria-labelledby="paul-judgment-title" hidden><p id="paul-judgment-label" class="eyebrow"></p><h2 id="paul-judgment-title"></h2><ol id="paul-judgment-statements"></ol></aside>
