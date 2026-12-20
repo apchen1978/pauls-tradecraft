@@ -297,13 +297,27 @@
   .hero-shelf-tags a + a::before { left: -.625rem; }
   .portfolio-shelf .work-caption { font-size: .9375rem; padding: .75rem; gap: .25rem; }
 }
-/* The lightweight picture source skips the harbor through 768px. */
-@media (min-width: 600px) and (max-width: 768px) {
+@media (max-width: 767px) {
+  .portfolio-stage { --harbor-width: min(90vw, 30rem); padding-top: 1rem; }
+  .hero-starport {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--harbor-width);
+    height: auto;
+    mask-image: linear-gradient(90deg, transparent, black 38%),
+      linear-gradient(#000b, #000b 35%, black 53%, black 84%, transparent);
+    mask-composite: intersect;
+  }
+  .portfolio-story h1.headline-metallic {
+    min-height: calc(var(--harbor-width) * .62 - 1rem);
+    text-shadow: 0 2px 10px #071325;
+  }
   .portfolio-hero .trade-compass, .portfolio-hero:lang(en) .trade-compass {
-    width: 60%;
-    left: 80%;
-    top: 47%;
-    opacity: .58;
+    width: min(45vw, 15rem);
+    left: 88%;
+    top: 3.6rem;
+    opacity: .28;
   }
 }
 
@@ -332,3 +346,8 @@
  .portfolio-hero:lang(en) .hero-proof {font-size:.81rem}
 }
 @media(max-width:385px){.hero-proof svg {display:none}}
+@media (max-width: 767px) and (max-height: 780px) {
+  .portfolio-stage { --harbor-width: min(74vw, 24rem); padding-bottom: .5rem; }
+  .portfolio-story .portfolio-intro { margin-top: .5rem; line-height: 1.45; }
+  .portfolio-byline, .hero-brief { margin-top: .75rem; }
+}

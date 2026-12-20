@@ -74,6 +74,8 @@ for (const { width, height, lang } of MOBILE_CASES) {
 
     expect(uniqueRequests.some((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toBe(false);
     expect(uniqueRequests).not.toContain("/images/hero-starport.webp");
+    expect(imageRequests.filter(path => path === "/images/hero-starport-mobile.webp")).toHaveLength(1);
+    await page.locator("#top .hero-starport").evaluate(image => image.decode());
     expect(uniqueRequests).not.toContain("/images/showcase-trade-street-cover.webp");
     expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
     expect(metrics.smallestHeroTarget).toBeGreaterThanOrEqual(44);
@@ -128,6 +130,7 @@ test("desktop 1440: the harbor opens the page and the portrait appears in About"
   await scene.evaluate(image => image.decode());
   expect(await scene.evaluate(image => image.currentSrc)).toContain("/images/hero-starport.webp");
   expect(imageRequests.filter(path => path === "/images/hero-starport.webp")).toHaveLength(1);
+  expect(imageRequests).not.toContain("/images/hero-starport-mobile.webp");
   expect(imageRequests).not.toContain("/images/paul-art.webp");
 
   const metrics = await page.evaluate(() => {
