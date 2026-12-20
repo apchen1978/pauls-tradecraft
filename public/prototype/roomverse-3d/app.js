@@ -2665,7 +2665,7 @@ let lanternMat = null;
 
       // ---- Paul 2026-12-20 (the Taipei front door, finer; quality first, vertices open): a tiled drop-off zone (玄關落塵區), a slim shoe cabinet, and a walnut key board with an EasyCard and the house keys ----
       // The zone is a tile patch 80 cm deep in front of the door's wall (z from the door's left edge to the front wall), edged by an oak threshold bar with a brass inlay; the doormat is lifted onto it. The shoe cabinet
-      // (39 x 27 x 87 cm: a dark plinth, three tilt-out flaps with a groove and a brass pull each, an oak top) stands in the strip between the door frame (z 1.775) and the umbrella stand, which moves to the corner;
+      // (39 x 27 x 87 cm: a dark plinth, three flip-flaps, the middle one tipped open, an oak top) stands in the strip between the door frame (z 1.775) and the umbrella stand, which moves to the corner;
       // the clogs stand on the tile in front of it, toes to the cabinet. The key rail gets a backboard and three more things on its pegs.
       {
         const GX0 = W / 2 - .80, GX1 = W / 2, GZ0 = doorZ - .46, GZ1 = FRONT - .004, GCX = (GX0 + GX1) / 2, GCZ = (GZ0 + GZ1) / 2, GLEN = GZ1 - GZ0;
@@ -2686,11 +2686,25 @@ let lanternMat = null;
         const CD = .27, CW = .39, CZ = 2.015, FACE = W / 2 - CD, parts = [];
         parts.push([bx(CD - .03, .07, CW - .02, W / 2 - (CD - .03) / 2, .006 + .035, CZ), 0x3f3228]);          // the recessed plinth
         parts.push([bx(CD, .79, CW, W / 2 - CD / 2, .006 + .07 + .395, CZ), 0xb08756]);                        // the carcass (shows in the gaps between flaps)
-        for (const [y0, y1] of [[.10, .32], [.34, .56], [.58, .80]]) {
+        // Taiwanese flip-flap shoe cabinet (翻板鞋櫃): each flap hinges at its bottom edge and tips out at the top. The bottom and top flaps are shut (a row of vent slits and a notch to pull); the middle one is tipped open
+        // about 30 degrees, showing a dark recess and two pairs of shoes lying on the inside of the flap.
+        const OPEN = .5, FH = .22, FW = CW - .04;
+        for (const [y0, y1, open] of [[.10, .32, false], [.34, .56, true], [.58, .80, false]]) {
           const yy = .006 + (y0 + y1) / 2;
-          parts.push([bx(.012, y1 - y0, CW - .04, FACE - .004, yy, CZ), 0xd9b987]);                           // the flap, proud of the carcass
-          parts.push([bx(.006, .007, CW - .11, FACE - .0085, .006 + y1 - .032, CZ), 0x8a6a42]);                 // a finger groove along its top
-          parts.push([bx(.009, .008, .10, FACE - .0105, .006 + y0 + .026, CZ), 0xc7a45c]);                      // a brass pull along its bottom edge
+          if (!open) {
+            parts.push([bx(.012, y1 - y0, FW, FACE - .004, yy, CZ), 0xd9b987]);                                 // the flap, proud of the carcass
+            for (let k = 0; k < 4; k++) parts.push([bx(.003, .005, FW - .09, FACE - .0105, .006 + y1 - .035 - k * .014, CZ), 0x5e4630]); // vent slits near the top
+            parts.push([bx(.010, .016, .09, FACE - .009, .006 + y1 - .010, CZ), 0xc7a45c]);                    // a brass finger pull at the top edge
+          } else {
+            parts.push([bx(.002, y1 - y0, FW, FACE - .0015, yy, CZ), 0x2a2019]);                               // the dark recess
+            parts.push([bx(.012, FH, FW, 0, FH / 2, 0).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), 0xd9b987]); // the flap, tipped out
+            parts.push([bx(.010, .016, .09, .0, FH - .010, 0).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), 0xc7a45c]);
+            for (const [dz, up, sole] of [[-.105, 0x6f7f95, 0xf1ece2], [-.035, 0xa8553a, 0xf1ece2], [.035, 0xe6dfd0, 0x2f2a27], [.105, 0x41556b, 0xf1ece2]]) { // four shoes, toes to the room, on the inside of the flap
+              parts.push([bx(.010, .20, .056, .011, .105, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), sole]);
+              parts.push([bx(.030, .15, .05, .031, .115, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), up]);
+              parts.push([bx(.040, .06, .048, .036, .045, dz).rotateZ(OPEN).translate(FACE - .004, .006 + y0, CZ), up]);
+            }
+          }
         }
         parts.push([bx(CD + .012, .02, CW + .012, W / 2 - (CD + .012) / 2, .006 + .87 - .01 + .01, CZ), 0xdfc08d]); // the oak top
         solid(parts, "entry-shoe-cabinet");
