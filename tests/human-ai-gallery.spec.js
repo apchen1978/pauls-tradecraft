@@ -56,9 +56,9 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(61);
+  expect(PIECES).toHaveLength(62);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
-  expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
+  expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
     "roomverse-room03-bay-area-kitchen-concept",
@@ -163,6 +163,8 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("article.painting")).toHaveCount(PIECES.length);
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
+      await expect(page.locator("#solo h3")).toHaveText([PIECES[2].title[lang], PIECES[3].title[lang]]);
+      await expect(page.locator("#solo article").last()).toHaveAttribute("data-piece", "starry-departure");
       const [leftArt, rightArt] = await page.locator("#harbours .art-button").evaluateAll(buttons =>
         buttons.map(button => button.getBoundingClientRect().toJSON()));
       if (width === 390) {

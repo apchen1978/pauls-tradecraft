@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=vinylrain2";
+import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=starport1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -216,14 +216,14 @@ function makePainting(piece, index) {
   return article;
 }
 PIECES.forEach((piece, index) => {
-  const slot = piece.id.startsWith("sleeve-") ? "sleeves" : piece.id === "harbor-dusk" ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
+  const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
 $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan"));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan" || piece.id === "starry-departure"));
 }
 
 const roomFilms = {

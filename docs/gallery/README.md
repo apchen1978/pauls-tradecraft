@@ -4,6 +4,8 @@
 
 ## 新增畫作
 
+〈星夜出港〉沿用首頁 #1801、#1802 核准的 1536×1024 與 828×552 WebP。480×320 縮圖由同一份 ImageGen 原稿 `docs/gallery/sources/starry-departure.png` 等比縮小。畫廊直達位置為 `/gallery/?lang=zh#starry-departure`。
+
 1. 先確認來源、公開使用權限及 Paul 核可；來源不明不放。保留 PNG 原稿，不以網站壓縮圖取代原稿。
 2. 用技術轉檔輸出不裁切 WebP：一般橫圖約 1024px 寬、大圖；800px 手機圖；480px 縮圖。保持原圖比例（直圖亦同）。既有核准圖可直接複製，勿反覆壓縮。不要把可讀文字、品牌或未核可的人物內容帶入畫面。
 3. 圖放 `public/gallery/assets/`，以描述性英文 id 命名（例如 `piece.webp`、`piece-mobile.webp`、`piece-thumb.webp`）。
