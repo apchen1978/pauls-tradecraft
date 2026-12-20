@@ -791,7 +791,7 @@ const dict = {
     gamingWorld: {
       title: "歌詞創作工作室 · Lyrics Generator 2.0",
       spark: "最初的那個夢，你還記得嗎？",
-      note: "我和 AI 把小說《十二月的依依》裡的一首詩寫成了歌詞。挑一句主歌，換一段副歌，存成你的版本。",
+      note: "我和 AI 一起寫了中英文詞稿。挑一句主歌，試搭不同的副歌，再把最像你的版本存下來。",
       cta: "進工作室挑詞",
       boundary: "預寫歌詞示範 · 非即時生成 · 成效未驗證",
     },
@@ -1951,7 +1951,7 @@ const dict = {
     gamingWorld: {
       title: "Lyrics Generator 2.0",
       spark: "Do you remember the dream that started it all?",
-      note: "I turned a poem from my novel into lyrics with AI. Pick a verse, try a different chorus and save your own draft.",
+      note: "I worked with AI to write lyrics in Chinese and English. Pick a verse, try different choruses and save the version that sounds like you.",
       cta: "Open the studio",
       boundary: "Prepared demo · No live generation · Outcomes unverified",
     },
