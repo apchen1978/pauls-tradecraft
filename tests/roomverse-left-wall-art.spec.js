@@ -33,7 +33,8 @@ for (const width of [390, 1440]) {
     expect((await stat("public/prototype/roomverse-3d/art/room01-wall-print-v2-botanical-window.webp")).size).toBeLessThanOrEqual(60000);
     expect((await stat("public/prototype/roomverse-3d/art/room01-wall-print-v2-neighborhood-corner.webp")).size).toBeLessThanOrEqual(60000);
     const defaultCamera = await page.evaluate(() => __room.cam());
-    expect(defaultCamera).toEqual(width === 390 ? [0, 1.28, 1.92] : [0, 1.28, 2]);
+    // fit() raises the eye 24 cm on phones and 30 cm on desktop, keeping the orbit radius.
+    expect(defaultCamera).toEqual(width === 390 ? [0, 1.52, 1.9] : [0, 1.58, 1.98]);
     const beforePrints = await page.evaluate(() => __room.geometryMetrics());
     await page.evaluate(() => __room.setOrbitAngle(90));
     await page.waitForFunction(() => __room.leftWallSmallPrint().loaded);
@@ -86,7 +87,7 @@ for (const width of [390, 1440]) {
     expect((await page.evaluate(() => __room.leftWallArt())).ready).toBe(true);
     const art = await page.evaluate(() => __room.leftWallArt());
     expect(art.loaded).toBe(true);
-    expect(art.file).toBe(width === 390 ? "left-wall-harbor-dusk-mobile-v1.webp" : "left-wall-harbor-dusk-v1.webp");
+    expect(art.file).toBe(width === 390 ? "left-wall-harbor-dusk-mobile-v2.webp" : "left-wall-harbor-dusk-v2.webp");
     expect(art.size).toEqual(width === 390 ? [800, 450] : [1280, 720]);
     expect(art.place).toEqual({ x: -2.592, y: 1.5, z: 1 });
     expect(art.painting.max[2] - art.painting.min[2]).toBeCloseTo(1.2, 5);
@@ -120,7 +121,7 @@ test("missing left-wall painting keeps a plain framed canvas and a usable room",
 });
 
 test("left-wall glow follows the mood and both image variants stay in budget", async ({ page }) => {
-  for (const file of ["left-wall-harbor-dusk-v1.webp", "left-wall-harbor-dusk-mobile-v1.webp"]) {
+  for (const file of ["left-wall-harbor-dusk-v2.webp", "left-wall-harbor-dusk-mobile-v2.webp"]) {
     expect((await stat(`public/prototype/roomverse-3d/tex/${file}`)).size).toBeLessThanOrEqual(90000);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });

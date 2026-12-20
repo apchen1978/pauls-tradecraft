@@ -4,6 +4,8 @@
 
 ## 新增畫作
 
+〈黃昏的港口〉岸橋版的原稿為 `docs/gallery/sources/harbor-dusk-crane.png`，沿用舊作構圖，依 Paul 指示加入近景岸橋。畫廊、Room 01 使用全幅，Room 04 用手機圖取 4:3 局部。畫廊直達位置為 `/gallery/?lang=zh#harbor-dusk`。
+
 〈星夜出港〉沿用首頁 #1801、#1802 核准的 1536×1024 與 828×552 WebP。480×320 縮圖由同一份 ImageGen 原稿 `docs/gallery/sources/starry-departure.png` 等比縮小。畫廊直達位置為 `/gallery/?lang=zh#starry-departure`。
 
 1. 先確認來源、公開使用權限及 Paul 核可；來源不明不放。保留 PNG 原稿，不以網站壓縮圖取代原稿。

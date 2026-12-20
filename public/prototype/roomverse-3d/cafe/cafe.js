@@ -656,10 +656,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
 
   // Painted textures (Codex, cards 45 and 46) are given to a material only when they have loaded, so nothing flashes black; until then the material
   // keeps a flat colour of the same family.
-  // The three Lounge prints (Room 03's leaf poster, the dusk harbour from Rooms 01 and 02 cropped to 4:3 from its middle, Room 03's sun poster) are cells 9 to 11 of the wall-print atlas, so they
+  // The three Lounge prints (Room 03's leaf poster, Room 01's dusk harbour cropped to 4:3, Room 03's sun poster) are cells 9 to 11 of the wall-print atlas, so they
   // cost no mesh and no draw call of their own (Paul, 2026-11-15, to free mesh slots). Frames are built with the Lounge, the pictures join the atlas mesh.
   const LOUNGE_PRINTS = [{ i: 9, z: 1.33 }, { i: 10, z: 1.7 }, { i: 11, z: 2.07 }], LOUNGE_PRINT_GEOM = Object.freeze({ PW: 0.30, PH: 0.225, PY: 1.37, WALL_X: 3.2 });
-  const LOUNGE_FILES = ["../../kitchen/art/room03-print-poster-leaf-v1.webp", "../../tex/left-wall-harbor-dusk-v1.webp", "../../kitchen/art/room03-print-poster-sun-v1.webp"]; // relative to art/
+  const LOUNGE_FILES = ["../../kitchen/art/room03-print-poster-leaf-v1.webp", "../../tex/left-wall-harbor-dusk-mobile-v2.webp", "../../kitchen/art/room03-print-poster-sun-v1.webp"]; // relative to art/
   // The "I love SH" poster, the Employee of the Month notice and the magazine covers are drawn on one shared 1024 x 1024 canvas and drawn as one mesh (the mesh diet, 2026-11-16: two
   // meshes and two draw calls fewer, about the same texture memory as three separate canvases). Each is drawn on its own canvas as before, then copied into its own rectangle with a gap
   // (so mipmaps do not bleed between them); its plane's UVs are mapped into that rectangle.
@@ -3109,7 +3109,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const drawAtlas = (images) => {
       const canvas = document.createElement("canvas"); canvas.width = 2048; canvas.height = 1536; const g = canvas.getContext("2d");
       images.forEach((img, i) => {
-        if (i === 10) g.drawImage(img, img.width * 0.125, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph); // the harbour: its middle 75 % is 4:3
+        // Shift the 4:3 crop left to keep the stern, crane and dock worker inside the frame.
+        if (i === 10) g.drawImage(img, img.width / 16, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
         else g.drawImage(img, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
       });
       const atlas = new THREE.CanvasTexture(canvas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = maxAnisotropy; return atlas;
