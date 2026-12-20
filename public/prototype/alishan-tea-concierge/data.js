@@ -488,6 +488,7 @@ export const COPY = {
     teaTraySoldOutWarn: "已切換為售完 · 不計入免運試算",
     teaTraySwapInStock: "改換現貨（石棹青心）",
     teaTrayRemove: "移除",
+    verifiedFactsTitle: "資料表核定資訊（由程式即時計算，非模型自由發揮）",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "一張圖看懂：客人發問後，背後只跑這 4 步",
@@ -715,6 +716,7 @@ export const COPY = {
     teaTraySoldOutWarn: "Sold out · Excluded from free shipping",
     teaTraySwapInStock: "Swap to Shizhuo Qing Xin",
     teaTrayRemove: "Remove",
+    verifiedFactsTitle: "Verified Catalog & Shipping Facts (computed by code)",
 
     // Plain-language flow & comparison (Part 1 explainer)
     flowTitle: "In One Diagram: The 4 Simple Steps Behind Every Reply",

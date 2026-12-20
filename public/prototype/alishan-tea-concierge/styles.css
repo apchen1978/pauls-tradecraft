@@ -2182,6 +2182,33 @@ input {
   background: var(--forest-mid);
 }
 
+/* Code-generated verified catalog & shipping strip inside live LLM replies */
+.verified-facts {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--forest-tint);
+  border: 1px solid rgba(23, 52, 41, 0.22);
+  border-left: 3px solid var(--forest);
+  border-radius: 8px;
+}
+
+.verified-facts-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--forest);
+  letter-spacing: 0.02em;
+}
+
+.verified-facts-list {
+  margin: 0;
+  padding-left: 1.05rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
 /* Add-to-Tray buttons on chat mini-cards & catalog cards */
 .mini-tray-btn {
   margin-top: 0.45rem;

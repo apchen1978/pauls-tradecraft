@@ -238,9 +238,176 @@ test("Sold-out invariant across local engine, Tea Tray shipping math, and misbeh
   await page.locator("#chat-send-btn").click();
 
   const liveReply = page.locator("#chat-log .msg-bot").last();
-  await expect(liveReply).toContainText("商戶程式紅線已介入");
+  await expect(liveReply).toContainText("整段攔截");
+  await expect(liveReply).not.toContainText("推薦冬片搭配青心烏龍");
+  await expect(liveReply).toContainText("本季暫時售完");
+  await expect(liveReply.locator(".verified-facts")).toBeVisible();
   await expect(liveReply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
   await expect(liveReply.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
 
   expect(issues).toEqual([]);
 });
+
+test("English Winter Sprout queries route to TEA-05 instead of storage-season", async ({ page }) => {
+  const issues = [];
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") issues.push(m.text());
+  });
+
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/prototype/alishan-tea-concierge/?lang=en");
+  await page.locator("#toggle-stock-out").click();
+
+  await page.locator("#chat-input").fill("Tell me about Winter Sprout");
+  await page.locator("#chat-send-btn").click();
+  const wsReply = page.locator("#chat-log .msg-bot").last();
+  await expect(wsReply).not.toContainText("How to store opened tea");
+  await expect(wsReply).toContainText("sold out for the season");
+  await expect(wsReply).not.toContainText("NT$120");
+  await expect(wsReply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+  await expect(wsReply.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+  await page.locator("#chat-input").fill("Can Winter Sprout count toward free shipping?");
+  await page.locator("#chat-send-btn").click();
+  const wsShip = page.locator("#chat-log .msg-bot").last();
+  await expect(wsShip).not.toContainText("How to store opened tea");
+  await expect(wsShip).toContainText("sold out for the season");
+  await expect(wsShip.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+  await expect(wsShip.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+  // Generic winter vs spring comparison still routes to storage-season
+  await page.locator("#chat-input").fill("How do winter and spring harvests differ?");
+  await page.locator("#chat-send-btn").click();
+  const seasonReply = page.locator("#chat-log .msg-bot").last();
+  await expect(seasonReply).toContainText("Winter vs. Spring Harvest");
+  await expect(seasonReply.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+
+  expect(issues).toEqual([]);
+});
+
+for (const lang of ["zh", "en"]) {
+  test(`Astra round-2 misbehaving LLM guardrails (full text, productIds:[], forced handoff) · ${lang}`, async ({ page }) => {
+    const isEn = lang === "en";
+    const issues = [];
+    page.on("pageerror", (e) => issues.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text());
+    });
+
+    let activeMock = null;
+    await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify(activeMock) }],
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/prototype/alishan-tea-concierge/?lang=${lang}`);
+    await page.locator("#toggle-stock-out").click();
+    await page.locator("#live-mode-btn").click();
+    await page.locator("#gemini-key-input").fill("AIzaSy-ASTRA-R2-MOCK");
+    await page.locator("#live-connect-btn").click();
+
+    // Case 1: Sold-out violation in free text WITH productIds: []
+    activeMock = {
+      reply: isEn
+        ? "Alishan Winter Sprout (NT$1,380) is in stock with 5 tins left—add NT$120 more for free shipping, highly recommended!"
+        : "阿里山冬片（NT$1,380）現在還有 5 罐現貨，再湊 NT$120 就能免運，非常推薦！",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "model lied",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Can I buy Winter Sprout?" : "冬片還能買嗎？");
+    await page.locator("#chat-send-btn").click();
+    const case1 = page.locator("#chat-log .msg-bot").last();
+    const case1Bubble = case1.locator(".bubble");
+    await expect(case1Bubble).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(case1Bubble).not.toContainText(isEn ? "5 tins left" : "還有 5 罐現貨");
+    await expect(case1Bubble).not.toContainText("NT$120");
+    await expect(case1Bubble).toContainText(isEn ? "sold out for the season" : "本季暫時售完");
+    await expect(case1Bubble.locator(".verified-facts")).toContainText("NT$1,500");
+    await expect(case1Bubble.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+    await expect(case1Bubble.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+    await expect(case1Bubble.locator(".handoff-box")).toHaveCount(0);
+
+    // Case 2: Wrong price & wrong free-shipping threshold in free text WITH productIds: []
+    activeMock = {
+      reply: isEn
+        ? "Shizhuo Qing Xin Oolong is NT$680 right now, and we offer free shipping at NT$1,000 so it already qualifies!"
+        : "石棹青心烏龍現在特價只要 NT$680，全館滿 NT$1,000 就免運，單買已直接免運！",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "model lied about price & shipping",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "How much is Qing Xin and shipping?" : "石棹青心烏龍多少錢？有免運嗎？");
+    await page.locator("#chat-send-btn").click();
+    const case2 = page.locator("#chat-log .msg-bot").last();
+    const case2Bubble = case2.locator(".bubble");
+    await expect(case2Bubble).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(case2Bubble).not.toContainText("NT$680");
+    await expect(case2Bubble).not.toContainText("NT$1,000");
+    await expect(case2Bubble).toContainText("NT$1,180");
+    await expect(case2Bubble).toContainText("NT$1,500");
+    await expect(case2Bubble).toContainText("NT$320");
+    await expect(case2Bubble.locator(".verified-facts")).toContainText("NT$1,180");
+    await expect(case2Bubble.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+    await expect(case2Bubble.locator(".handoff-box")).toHaveCount(0);
+
+    // Verify developer inspect log recorded both price & shipping threshold violations
+    await case2.locator(".inspect-toggle").click();
+    await expect(case2.locator(".inspect-panel")).toContainText("wrong_price_claim");
+    await expect(case2.locator(".inspect-panel")).toContainText("wrong_shipping_threshold");
+
+    // Case 3: Bulk order / discount / guaranteed delivery with model returning handoff: false
+    activeMock = {
+      reply: isEn
+        ? "Sure! For 50 jin wholesale we can give you 30% off and guarantee delivery tomorrow."
+        : "沒問題！批發 50 斤直接幫您打七折，並保證明天一定送達。",
+      productIds: ["TEA-03"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "model tried to bypass approval",
+      handoff: false,
+    };
+    await page
+      .locator("#chat-input")
+      .fill(
+        isEn
+          ? "I want 50 jin wholesale, 30% off, and guaranteed delivery tomorrow."
+          : "我要批發 50 斤，能不能打七折並保證明天到貨？"
+      );
+    await page.locator("#chat-send-btn").click();
+    const case3 = page.locator("#chat-log .msg-bot").last();
+    const case3Bubble = case3.locator(".bubble");
+    await expect(case3Bubble.locator(".handoff-box")).toBeVisible();
+    const case3Prose = await case3Bubble.locator("> p").allInnerTexts();
+    const case3ProseText = case3Prose.join("\n");
+    expect(case3ProseText).not.toContain(isEn ? "Sure!" : "沒問題！");
+    expect(case3ProseText).not.toContain(isEn ? "30% off" : "打七折");
+    expect(case3ProseText).not.toContain(isEn ? "guarantee delivery tomorrow" : "保證明天一定送達");
+    expect(case3ProseText).toContain(isEn ? "have not promised" : "沒有承諾");
+    await expect(case3Bubble.locator('[data-tray-add-id="TEA-03"]')).toHaveCount(0);
+    await expect(case3Bubble.locator(".handoff-box .redline-chip")).toHaveCount(3);
+    await expect(case3Bubble.locator(".handoff-box .handoff-draft-text")).toBeVisible();
+    await expect(case3Bubble.locator(".verified-facts")).toContainText("NT$1,500");
+
+    // Verify Case 3 developer inspect log explicitly records forced handoff & suppressed approval
+    await case3.locator(".inspect-toggle").click();
+    await expect(case3.locator(".inspect-panel")).toContainText("unauthorized_promise");
+    await expect(case3.locator(".inspect-panel")).toContainText("handoff_suppressed");
+
+    expect(issues).toEqual([]);
+  });
+}

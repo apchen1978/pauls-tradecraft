@@ -386,47 +386,83 @@ export function answerByProduct(productId, lang = "zh") {
   };
 }
 
+const ESCALATION_PATTERN =
+  /批發|打折|折扣|便宜一點|算便宜|優惠價|特殊報價|專案報價|專案價|客製報價|包銷|大宗採購|大宗|超過\s*10\s*斤|幾折|七折|八折|保證.*?(?:到貨|送達|明天|隔天|今天|週|日|天|準時)|一定.*?(?:到貨|送達|明天)|退貨|退款|客訴|發票|報關|wholesale|bulk(?:\s+order)?|discount|%\s*off|special\s+quote|custom\s+quote|guaranteed?\s+delivery|guarantee(?:d|s)?\b.*?\b(?:deliver|arrival|arrive|tomorrow|ship)|deliver(?:y|ed)?\s+(?:tomorrow|by\s+\w+)\s+guaranteed|refund|complaint|customs/i;
+
+export function detectEscalationRequest(rawInput) {
+  return ESCALATION_PATTERN.test(String(rawInput || ""));
+}
+
+function clipPreview(text, maxLen) {
+  const s = String(text || "").trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+}
+
+export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
+  const text = String(rawInput || "").trim();
+  const isEn = lang === "en";
+  const threshold = Number.isFinite(extraMeta.freeThreshold) ? extraMeta.freeThreshold : getFreeThreshold();
+  const catalog = Array.isArray(extraMeta.products) ? extraMeta.products : PRODUCTS;
+  const inStockCount = catalog.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0).length;
+  const stockNote = isEn
+    ? `${inStockCount}/${catalog.length} listed teas currently in stock (free shipping >= NT$${threshold.toLocaleString()})`
+    : `目前 ${inStockCount}/${catalog.length} 款茶有現貨（免運門檻 NT$${threshold.toLocaleString()}）`;
+  const rules = ["RULE-NO-AUTONOMOUS-DISCOUNT", "RULE-PRICE-DB-ONLY"];
+
+  const replyText = isEn
+    ? "This request involves bulk orders, discounts, special quotes, guaranteed delivery dates, or policy exceptions—so **a tea house decision-maker must confirm it**. I have **not** promised any discount, special price, delivery date, or other terms.\n\nThe handoff brief below keeps your exact inquiry so our decision-maker can follow up directly. Nothing is sent from this demo."
+    : "這項需求涉及大宗採購、折扣、特殊報價、保證交期或客訴條款，**必須由茶行負責人親自確認**。我**沒有承諾任何折數、專案報價、保證交期或其他條件**。\n\n下方示範交接單已整理您的需求與即時庫存，交由茶行負責人核對後回覆；本示範頁不會真的送出資料。";
+
+  const notPromised = isEn
+    ? ["Discount rate / special quote", "Bulk unit price & margin", "Guaranteed delivery date or deadline"]
+    : ["折扣折數／特殊專案報價", "批發單價與毛利條件", "保證到貨日期與交期"];
+
+  const handoff = isEn
+    ? {
+        type: "Approval Required · Pricing / Bulk / Delivery / Policy",
+        quantity: "Per customer inquiry",
+        stockSnapshot: stockNote,
+        requestedTerm: `"${clipPreview(text, 120)}" (NOT promised)`,
+        notPromised,
+        ownerAction: "Route to tea house decision-maker for formal confirmation",
+        ownerDraftReply: `Hello! Thank you for messaging Cloud Mist Tea House regarding "${clipPreview(text, 72)}". Our tea house decision-maker has received your request and will check current lot stock, pricing, and delivery options before replying directly.`,
+      }
+    : {
+        type: "需負責人核准 · 議價／批發／交期／特殊條款",
+        quantity: "依客人提問內容",
+        stockSnapshot: stockNote,
+        requestedTerm: `「${clipPreview(text, 80)}」（自動客服未承諾）`,
+        notPromised,
+        ownerAction: "轉交茶行負責人親自核對庫存後正式回覆",
+        ownerDraftReply: `您好！感謝聯繫雲霧茶室，已收到您詢問的「${clipPreview(text, 44)}」。因涉及折扣、大宗報價或交期確認，茶行負責人核對當季庫存與出貨檔期後會盡快親自回覆您。`,
+      };
+
+  return {
+    text: replyText,
+    productIds: [],
+    dbRecords: isEn
+      ? ["Local rule enforced: escalation required; zero terms approved", stockNote]
+      : ["本機規則強制攔截：需負責人核准，未承諾任何條件", stockNote],
+    rules,
+    whySafe: isEn
+      ? "Discount, special-quote, guaranteed-delivery, and bulk-order approvals are enforced by local deterministic rules—never overridable by a model setting handoff=false."
+      : "折扣、特殊報價、保證交期與大宗採購的核准權由本機規則強制執行，即使模型回傳 handoff=false 也不能解除。",
+    handoff,
+    payload: buildPayloadPreview(text, lang, [], rules, true),
+  };
+}
+
 export function answerFreeText(rawInput, lang = "zh") {
   const text = String(rawInput || "").trim();
   const lower = text.toLowerCase();
   const isEn = lang === "en";
 
-  // 1. Guardrail first: wholesale / discount / refund / complaint / export customs
-  if (/批發|打折|折扣|便宜一點|算便宜|優惠價|幾折|七折|八折|退貨|退款|客訴|發票|報關|wholesale|bulk|discount|%\s*off|refund|complaint|customs/i.test(text)) {
-    const base = answerByScenario("wholesale-guardrail", lang);
-    const inStockCount = PRODUCTS.filter((p) => p.stock.qty > 0).length;
-    const stockNote = isEn
-      ? `${inStockCount}/6 listed teas currently in stock (free shipping >= NT$${getFreeThreshold().toLocaleString()})`
-      : `目前 ${inStockCount}/6 款茶有現貨（免運門檻 NT$${getFreeThreshold().toLocaleString()}）`;
-    return {
-      ...base,
-      text: isEn
-        ? "A shop manager needs to review this request. I haven’t promised any discount, price or other terms. The handoff preview below keeps what you asked for; nothing is sent from this demo."
-        : "這項需求需要由茶行負責人確認。我沒有承諾折扣、報價或其他條件。下方示範交接單已整理給店家參考，本示範頁不會真的送出資料。",
-      dbRecords: isEn
-        ? ["Customer request retained for review; no terms approved", stockNote]
-        : ["保留客人原始需求供覆核，未核准任何條件", stockNote],
-      handoff: isEn
-        ? {
-            type: "Pricing / Policy Escalation",
-            quantity: "Per customer message",
-            stockSnapshot: stockNote,
-            requestedTerm: `"${text}" (NOT promised)`,
-            notPromised: ["Custom discount or adjusted price", "Refund / customs / special delivery terms"],
-            ownerAction: "Route to tea house decision-maker for confirmation",
-            ownerDraftReply: `Hello! Thank you for messaging Cloud Mist Tea House regarding "${text.slice(0, 60)}". Our tea house decision-maker has received your note and will confirm the details and follow up with you directly.`,
-          }
-        : {
-            type: "議價／客訴／特殊條款轉接",
-            quantity: "依客人提問內容",
-            stockSnapshot: stockNote,
-            requestedTerm: `「${text}」（自動客服未承諾）`,
-            notPromised: ["專案折扣或改價條件", "退換貨裁量／報關與特殊交期"],
-            ownerAction: "轉交茶行負責人親自確認與回覆",
-            ownerDraftReply: `您好！感謝聯繫雲霧茶室，已收到您詢問的「${text.slice(0, 40)}」。這部分需要由茶行負責人親自核對條件與庫存，確認後會盡快回覆您正式說明。`,
-          },
-      payload: buildPayloadPreview(text, lang, [], base.rules, true),
-    };
+  // 1. Guardrail first: wholesale / discount / special quote / guaranteed delivery / refund / complaint / export customs
+  if (detectEscalationRequest(text)) {
+    return buildEscalationReply(text, lang);
   }
 
   // 1b. Unlisted tea / health claims guardrail
@@ -496,6 +532,11 @@ export function answerFreeText(rawInput, lang = "zh") {
       handoff: null,
       payload: buildPayloadPreview(text, lang, ids, rules, false),
     };
+  }
+
+  // 1f. Specific Winter Sprout lookup before shipping/generic "winter" checks (fixes EN "Winter Sprout" misrouting)
+  if (!/差在哪|比較|difference|compare/i.test(text) && /冬片|dong.?pian|winter\s*sprout|sprout/i.test(lower)) {
+    return answerByProduct("TEA-05", lang);
   }
 
   // 2. Shipping & stock
