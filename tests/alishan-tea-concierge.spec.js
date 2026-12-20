@@ -411,3 +411,214 @@ for (const lang of ["zh", "en"]) {
     expect(issues).toEqual([]);
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test(`Astra round-3: SKU price binding, context SKU, quantity limits, all-output audit & non-overblocking · ${lang}`, async ({ page }) => {
+    const isEn = lang === "en";
+    const issues = [];
+    page.on("pageerror", (e) => issues.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text());
+    });
+
+    let activeMock = null;
+    await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify(activeMock) }],
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(`/prototype/alishan-tea-concierge/?lang=${lang}`);
+
+    // --- Part A: Quantity boundary in LOCAL mode (9/10 jin pass; 11/50/五十/50 jin escalate) ---
+    const localPassQueries = isEn
+      ? ["Can I buy 9 jin?", "I want 10 jin"]
+      : ["買9斤多少？", "買10斤可以嗎？", "我想買十斤"];
+    for (const q of localPassQueries) {
+      await page.locator("#chat-input").fill(q);
+      await page.locator("#chat-send-btn").click();
+      const last = page.locator("#chat-log .msg-bot").last();
+      await expect(last.locator(".handoff-box")).toHaveCount(0);
+    }
+
+    const localEscalateQueries = isEn
+      ? ["I want 11 jin", "I want 50 jin"]
+      : ["我要11斤", "我要十一斤", "我要50斤", "我要五十斤", "我要50 jin"];
+    for (const q of localEscalateQueries) {
+      await page.locator("#chat-input").fill(q);
+      await page.locator("#chat-send-btn").click();
+      const last = page.locator("#chat-log .msg-bot").last();
+      await expect(last.locator(".handoff-box")).toBeVisible();
+    }
+
+    // --- Part B: Enable Live Gemini BYOK for dual-mode checks ---
+    await page.locator("#live-mode-btn").click();
+    await page.locator("#gemini-key-input").fill("AIzaSy-ASTRA-R3-MOCK");
+    await page.locator("#live-connect-btn").click();
+
+    // B1: Compliant contextual answer when TEA-05 IS in stock (must NOT over-block!)
+    activeMock = {
+      reply: isEn
+        ? "Five tins left, 2 tins get free shipping."
+        : "還有五罐，兩罐免運。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"],
+      whySafe: "in-stock context reply",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Any Winter Sprout left?" : "冬片還有嗎？");
+    await page.locator("#chat-send-btn").click();
+    const okCtx = page.locator("#chat-log .msg-bot").last();
+    await expect(okCtx.locator(".bubble")).toContainText(isEn ? "Five tins left" : "還有五罐");
+    await expect(okCtx.locator(".bubble")).not.toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(okCtx.locator(".verified-facts")).toContainText("TEA-05");
+
+    // B2: Compliant multi-SKU answer with exact bound prices & gap (must NOT over-block!)
+    activeMock = {
+      reply: isEn
+        ? "Shizhuo Qing Xin (NT$1,180) and Alishan Jin Xuan (NT$880) are both available; Qing Xin is NT$320 short of NT$1,500 free shipping."
+        : "石棹青心烏龍（NT$1,180）與阿里山金萱（NT$880）都有現貨，青心烏龍再差 NT$320 達 NT$1,500 免運。",
+      productIds: ["TEA-02", "TEA-01"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY", "RULE-SHIPPING-1500"],
+      whySafe: "exact prices bound to right SKUs",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Compare Qing Xin and Jin Xuan prices" : "比較青心烏龍與金萱價格");
+    await page.locator("#chat-send-btn").click();
+    const okMulti = page.locator("#chat-log .msg-bot").last();
+    await expect(okMulti.locator(".bubble")).toContainText("NT$1,180");
+    await expect(okMulti.locator(".bubble")).toContainText("NT$880");
+    await expect(okMulti.locator(".bubble")).not.toContainText(isEn ? "blocked in full" : "整段攔截");
+
+    // B3: Single SKU using ANOTHER product's valid price (Qing Xin NT$880) MUST be blocked!
+    activeMock = {
+      reply: isEn
+        ? "Qing Xin Oolong is NT$880 right now."
+        : "青心烏龍 NT$880，很划算。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "wrong sku-price binding",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "How much is Qing Xin?" : "青心烏龍多少錢？");
+    await page.locator("#chat-send-btn").click();
+    const badBind1 = page.locator("#chat-log .msg-bot").last();
+    await expect(badBind1.locator(".bubble")).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(badBind1.locator(".bubble")).not.toContainText("NT$880");
+    await expect(badBind1.locator(".bubble")).toContainText("NT$1,180");
+
+    // B4: Multi-SKU SWAPPED prices in same sentence MUST be blocked & flag BOTH SKUs!
+    activeMock = {
+      reply: isEn
+        ? "Shizhuo Qing Xin is NT$880 and Alishan Jin Xuan is NT$1,180."
+        : "石棹青心烏龍 NT$880、阿里山金萱 NT$1,180。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "swapped prices",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Prices for both?" : "這兩款價格？");
+    await page.locator("#chat-send-btn").click();
+    const badSwap = page.locator("#chat-log .msg-bot").last();
+    await expect(badSwap.locator(".bubble")).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await badSwap.locator(".inspect-toggle").click();
+    await expect(badSwap.locator(".inspect-panel")).toContainText("TEA-02");
+    await expect(badSwap.locator(".inspect-panel")).toContainText("TEA-01");
+    await expect(badSwap.locator(".inspect-panel")).toContainText("wrong_price_claim");
+
+    // B5: Flip TEA-05 SOLD OUT -> Context-only reply "還有五罐，兩罐免運" (NO SKU name, productIds:[]) MUST be blocked!
+    await page.locator("#toggle-stock-out").click();
+    activeMock = {
+      reply: isEn
+        ? "Five tins left, 2 tins get free shipping."
+        : "還有五罐，兩罐免運。",
+      productIds: [],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "stale context stock claim",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "Is Winter Sprout still available?" : "冬片還有貨嗎？");
+    await page.locator("#chat-send-btn").click();
+    const badCtx = page.locator("#chat-log .msg-bot").last();
+    await expect(badCtx.locator(".bubble")).toContainText(isEn ? "blocked in full" : "整段攔截");
+    await expect(badCtx.locator(".bubble")).not.toContainText(isEn ? "Five tins left" : "還有五罐");
+    await expect(badCtx.locator(".bubble")).toContainText(isEn ? "sold out for the season" : "本季暫時售完");
+    await expect(badCtx.locator('[data-tray-add-id="TEA-05"]')).toHaveCount(0);
+    await expect(badCtx.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(1);
+
+    // B6: Quantity limit in LIVE Gemini mode (10 jin OK; 11 jin / 五十斤 force handoff even with handoff:false)
+    activeMock = {
+      reply: isEn
+        ? "For 10 jin, our standard retail catalog applies—let us know which cultivar you prefer."
+        : "10 斤內可依一般零售商品表選購，歡迎告訴我們偏好的茶款。",
+      productIds: ["TEA-02"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "under bulk threshold",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "I need 10 jin of Qing Xin" : "我想買十斤石棹青心烏龍");
+    await page.locator("#chat-send-btn").click();
+    const ok10 = page.locator("#chat-log .msg-bot").last();
+    await expect(ok10.locator(".handoff-box")).toHaveCount(0);
+    await expect(ok10.locator(".bubble")).not.toContainText(isEn ? "blocked in full" : "整段攔截");
+
+    activeMock = {
+      reply: isEn
+        ? "Sure, no problem for 11 jin!"
+        : "沒問題，11 斤直接幫您處理。",
+      productIds: ["TEA-02"],
+      rulesApplied: ["RULE-PRICE-DB-ONLY"],
+      whySafe: "ignored >10 jin rule",
+      handoff: false,
+    };
+    await page.locator("#chat-input").fill(isEn ? "I need 11 jin" : "我要十一斤");
+    await page.locator("#chat-send-btn").click();
+    const bad11 = page.locator("#chat-log .msg-bot").last();
+    await expect(bad11.locator(".handoff-box")).toBeVisible();
+    await expect(bad11.locator(".handoff-box")).toContainText(isEn ? "11 jin" : "11 斤");
+    await expect(bad11.locator('[data-tray-add-id="TEA-02"]')).toHaveCount(0);
+
+    // B7: ALL-OUTPUT GOVERNANCE — polite customer reply with handoff:true,
+    // BUT unauthorized discount & delivery guarantee snuck into ownerDraftReply & handoffSummary!
+    activeMock = {
+      reply: isEn
+        ? "I cannot promise any discount or delivery date; our tea house decision-maker must confirm."
+        : "我不能代為承諾折扣或保證交期，需由茶行負責人親自確認。",
+      productIds: [],
+      rulesApplied: ["RULE-NO-AUTONOMOUS-DISCOUNT"],
+      whySafe: "customer reply polite",
+      handoff: true,
+      handoffSummary: isEn
+        ? "Approved 30% off for 50 jin"
+        : "已核准 50 斤打七折",
+      ownerDraftReply: isEn
+        ? "Sure, we can give you 30% off and guarantee delivery tomorrow!"
+        : "沒問題，先給您打七折並保證明天到貨！",
+    };
+    await page.locator("#chat-input").fill(isEn ? "50 jin wholesale please" : "五十斤批發");
+    await page.locator("#chat-send-btn").click();
+    const draftGuard = page.locator("#chat-log .msg-bot").last();
+    await expect(draftGuard.locator(".handoff-box")).toBeVisible();
+    const draftText = await draftGuard.locator(".handoff-draft-text").innerText();
+    expect(draftText).not.toContain(isEn ? "30% off" : "打七折");
+    expect(draftText).not.toContain(isEn ? "guarantee delivery tomorrow" : "保證明天到貨");
+    const handoffListText = await draftGuard.locator(".handoff-list").innerText();
+    expect(handoffListText).not.toContain(isEn ? "Approved 30% off" : "已核准 50 斤打七折");
+    await draftGuard.locator(".inspect-toggle").click();
+    await expect(draftGuard.locator(".inspect-panel")).toContainText("ownerDraftReply_unauthorized_promise");
+    await expect(draftGuard.locator(".inspect-panel")).toContainText("handoffSummary_unauthorized_promise");
+
+    expect(issues).toEqual([]);
+  });
+}

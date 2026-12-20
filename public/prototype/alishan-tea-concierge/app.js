@@ -1,7 +1,8 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=5";
-import { askLiveGemini } from "./live-gemini.js?v=3";
+import { computeTrayEstimate } from "./commercial-policy.js?v=1";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=6";
+import { askLiveGemini } from "./live-gemini.js?v=4";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";
@@ -231,65 +232,12 @@ function swapSoldOutInTray(soldOutId, replacementId) {
 }
 
 function buildLineSummaryText() {
-  const isEn = currentLang === "en";
-  const entries = Object.entries(tray).filter(([, qty]) => qty > 0);
-  if (!entries.length) return "";
-
-  let subtotal = 0;
-  const lines = [];
-  const excludedSoldOut = [];
-  for (const [pid, qty] of entries) {
-    const p = PRODUCTS.find((item) => item.id === pid);
-    if (!p) continue;
-    const info = isEn ? p.en : p.zh;
-    const isSoldOut = p.stock.status === "out_of_stock" || p.stock.qty <= 0;
-    if (isSoldOut) {
-      excludedSoldOut.push(`${p.id} ${info.shortName}`);
-      continue;
-    }
-    const lineTotal = p.priceTwd * qty;
-    subtotal += lineTotal;
-    lines.push(`- ${p.id} ${info.shortName} × ${qty} = NT$${lineTotal.toLocaleString()}`);
-  }
-
-  if (!lines.length) return "";
-
-  const threshold = KNOWLEDGE_BASE.shipping.freeThresholdTwd;
-  const gap = Math.max(0, threshold - subtotal);
-  const shipLine =
-    gap === 0
-      ? isEn
-        ? `Shipping: Qualifies for free Taiwan shipping (threshold NT$${threshold.toLocaleString()})`
-        : `運費試算：已達 NT$${threshold.toLocaleString()} 台灣本島免運門檻`
-      : isEn
-        ? `Shipping: NT$${gap.toLocaleString()} away from NT$${threshold.toLocaleString()} free shipping (NT$100 courier / NT$60 store pickup)`
-        : `運費試算：距 NT$${threshold.toLocaleString()} 免運尚差 NT$${gap.toLocaleString()}（宅配 NT$100／超商 NT$60）`;
-
-  const excludedNote = excludedSoldOut.length
-    ? isEn
-      ? `Excluded sold-out item(s) (not counted): ${excludedSoldOut.join(", ")}`
-      : `已自動排除售完品項（未計入金額與免運）：${excludedSoldOut.join("、")}`
-    : null;
-
-  if (isEn) {
-    return [
-      "[Cloud Mist Tea House · Demo Inquiry Summary]",
-      ...lines,
-      `Sample In-Stock Subtotal: NT$${subtotal.toLocaleString()}`,
-      shipLine,
-      ...(excludedNote ? [excludedNote] : []),
-      "Note: Generated from the interactive demo catalog (sample prices; please confirm current lot availability).",
-    ].join("\n");
-  }
-
-  return [
-    "【雲霧茶室｜茶盤詢單摘要（示範）】",
-    ...lines,
-    `現貨範例小計：NT$${subtotal.toLocaleString()}`,
-    shipLine,
-    ...(excludedNote ? [excludedNote] : []),
-    "備註：此為示範茶盤試算摘要，請茶行確認現貨批次與寄送資訊。",
-  ].join("\n");
+  return computeTrayEstimate({
+    trayMap: tray,
+    products: PRODUCTS,
+    freeThreshold: KNOWLEDGE_BASE.shipping.freeThresholdTwd,
+    lang: currentLang,
+  }).lineSummary;
 }
 
 function renderTeaTray() {

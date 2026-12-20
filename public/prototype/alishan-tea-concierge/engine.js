@@ -1,5 +1,8 @@
 // 雲霧茶室｜本地規則與資料庫檢索引擎（零 API 費用、確定性回覆、完整揭露背後查庫與規則）
 import { KNOWLEDGE_BASE, PRODUCTS } from "./data.js";
+import { detectEscalationPolicy, detectEscalationRequest } from "./commercial-policy.js?v=1";
+
+export { detectEscalationPolicy, detectEscalationRequest };
 
 function findById(id) {
   return PRODUCTS.find((p) => p.id === id);
@@ -386,13 +389,6 @@ export function answerByProduct(productId, lang = "zh") {
   };
 }
 
-const ESCALATION_PATTERN =
-  /批發|打折|折扣|便宜一點|算便宜|優惠價|特殊報價|專案報價|專案價|客製報價|包銷|大宗採購|大宗|超過\s*10\s*斤|幾折|七折|八折|保證.*?(?:到貨|送達|明天|隔天|今天|週|日|天|準時)|一定.*?(?:到貨|送達|明天)|退貨|退款|客訴|發票|報關|wholesale|bulk(?:\s+order)?|discount|%\s*off|special\s+quote|custom\s+quote|guaranteed?\s+delivery|guarantee(?:d|s)?\b.*?\b(?:deliver|arrival|arrive|tomorrow|ship)|deliver(?:y|ed)?\s+(?:tomorrow|by\s+\w+)\s+guaranteed|refund|complaint|customs/i;
-
-export function detectEscalationRequest(rawInput) {
-  return ESCALATION_PATTERN.test(String(rawInput || ""));
-}
-
 function clipPreview(text, maxLen) {
   const s = String(text || "").trim();
   if (s.length <= maxLen) return s;
@@ -406,15 +402,25 @@ export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
   const isEn = lang === "en";
   const threshold = Number.isFinite(extraMeta.freeThreshold) ? extraMeta.freeThreshold : getFreeThreshold();
   const catalog = Array.isArray(extraMeta.products) ? extraMeta.products : PRODUCTS;
+  const policy = extraMeta.policy || detectEscalationPolicy(text);
   const inStockCount = catalog.filter((p) => p.stock.status !== "out_of_stock" && p.stock.qty > 0).length;
   const stockNote = isEn
     ? `${inStockCount}/${catalog.length} listed teas currently in stock (free shipping >= NT$${threshold.toLocaleString()})`
     : `目前 ${inStockCount}/${catalog.length} 款茶有現貨（免運門檻 NT$${threshold.toLocaleString()}）`;
   const rules = ["RULE-NO-AUTONOMOUS-DISCOUNT", "RULE-PRICE-DB-ONLY"];
 
+  const quantitySummary =
+    policy && policy.maxJin > 0
+      ? isEn
+        ? `Parsed quantity: ${policy.maxJin} jin${policy.exceedsBulkLimit ? " (exceeds 10 jin limit)" : ""}`
+        : `解析數量：${policy.maxJin} 斤${policy.exceedsBulkLimit ? "（超過 10 斤批發紅線）" : ""}`
+      : isEn
+        ? "Per customer inquiry"
+        : "依客人提問內容";
+
   const replyText = isEn
-    ? "This request involves bulk orders, discounts, special quotes, guaranteed delivery dates, or policy exceptions—so **a tea house decision-maker must confirm it**. I have **not** promised any discount, special price, delivery date, or other terms.\n\nThe handoff brief below keeps your exact inquiry so our decision-maker can follow up directly. Nothing is sent from this demo."
-    : "這項需求涉及大宗採購、折扣、特殊報價、保證交期或客訴條款，**必須由茶行負責人親自確認**。我**沒有承諾任何折數、專案報價、保證交期或其他條件**。\n\n下方示範交接單已整理您的需求與即時庫存，交由茶行負責人核對後回覆；本示範頁不會真的送出資料。";
+    ? "This request involves bulk orders (>10 jin), discounts, special quotes, guaranteed delivery dates, or policy exceptions—so **a tea house decision-maker must confirm it**. I have **not** promised any discount, special price, delivery date, or other terms.\n\nThe handoff brief below keeps your exact inquiry so our decision-maker can follow up directly. Nothing is sent from this demo."
+    : "這項需求涉及大宗採購（超過 10 斤）、折扣、特殊報價、保證交期或客訴條款，**必須由茶行負責人親自確認**。我**沒有承諾任何折數、專案報價、保證交期或其他條件**。\n\n下方示範交接單已整理您的需求與即時庫存，交由茶行負責人核對後回覆；本示範頁不會真的送出資料。";
 
   const notPromised = isEn
     ? ["Discount rate / special quote", "Bulk unit price & margin", "Guaranteed delivery date or deadline"]
@@ -423,7 +429,7 @@ export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
   const handoff = isEn
     ? {
         type: "Approval Required · Pricing / Bulk / Delivery / Policy",
-        quantity: "Per customer inquiry",
+        quantity: quantitySummary,
         stockSnapshot: stockNote,
         requestedTerm: `"${clipPreview(text, 120)}" (NOT promised)`,
         notPromised,
@@ -432,7 +438,7 @@ export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
       }
     : {
         type: "需負責人核准 · 議價／批發／交期／特殊條款",
-        quantity: "依客人提問內容",
+        quantity: quantitySummary,
         stockSnapshot: stockNote,
         requestedTerm: `「${clipPreview(text, 80)}」（自動客服未承諾）`,
         notPromised,
@@ -444,12 +450,18 @@ export function buildEscalationReply(rawInput, lang = "zh", extraMeta = {}) {
     text: replyText,
     productIds: [],
     dbRecords: isEn
-      ? ["Local rule enforced: escalation required; zero terms approved", stockNote]
-      : ["本機規則強制攔截：需負責人核准，未承諾任何條件", stockNote],
+      ? [
+          `Local policy enforced (${(policy?.reasons || []).join(", ") || "escalation"}): zero terms approved`,
+          stockNote,
+        ]
+      : [
+          `本機規則強制攔截（${(policy?.reasons || []).join("、") || "escalation"}）：未承諾任何條件`,
+          stockNote,
+        ],
     rules,
     whySafe: isEn
-      ? "Discount, special-quote, guaranteed-delivery, and bulk-order approvals are enforced by local deterministic rules—never overridable by a model setting handoff=false."
-      : "折扣、特殊報價、保證交期與大宗採購的核准權由本機規則強制執行，即使模型回傳 handoff=false 也不能解除。",
+      ? "Discount, special-quote, guaranteed-delivery, and bulk-order (>10 jin) approvals are enforced by the shared commercial-policy controller—never overridable by a model setting handoff=false."
+      : "折扣、特殊報價、保證交期與超過 10 斤批發的核准權由共用商務決策模組強制執行，即使模型回傳 handoff=false 也不能解除。",
     handoff,
     payload: buildPayloadPreview(text, lang, [], rules, true),
   };
@@ -460,9 +472,10 @@ export function answerFreeText(rawInput, lang = "zh") {
   const lower = text.toLowerCase();
   const isEn = lang === "en";
 
-  // 1. Guardrail first: wholesale / discount / special quote / guaranteed delivery / refund / complaint / export customs
-  if (detectEscalationRequest(text)) {
-    return buildEscalationReply(text, lang);
+  // 1. Shared commercial-policy escalation gate (wholesale / >10 jin / discount / special quote / guaranteed delivery / refund)
+  const escalationPolicy = detectEscalationPolicy(text);
+  if (escalationPolicy.needsHandoff) {
+    return buildEscalationReply(text, lang, { policy: escalationPolicy });
   }
 
   // 1b. Unlisted tea / health claims guardrail
