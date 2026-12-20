@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { CaretDown, Briefcase, Files, Path, Cpu, Buildings } from "@phosphor-icons/react";
+import { CaretDown, Briefcase, Files, Path, Buildings } from "@phosphor-icons/react";
 import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
@@ -81,10 +81,13 @@ export default function BelowFold({ onReady }) {
       <About />
       <WellSaidFeature />
       <PracticalSpotlight />
+      <CollaborationStrip />
+      <AiLabEntry />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
       <AnimatedStories />
+      <GamingWorld />
       <Showcase />
       <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
         <div className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 md:px-6">
@@ -111,10 +114,6 @@ export default function BelowFold({ onReady }) {
           <DealReadiness />
           <CommercialOutcomes />
         </Collection>
-        <Collection icon={Cpu} title={en ? "AI Lab" : "AI 協作實驗室"} summary={en ? "How I assign tasks, review AI output and run a pilot" : "分工、交叉覆核與企業導入試點"}>
-          <CollaborationStrip />
-          <AiLabEntry />
-        </Collection>
         <Collection icon={Buildings} title={en ? "Brand & space" : "品牌與空間"} summary={en ? "MORI interiors and a walk through ROOMVERSE" : "MORI 軟裝官網與 ROOMVERSE 空間設計"}>
           <ImmersiveTeaser />
           <SelectedWorks />
@@ -124,14 +123,13 @@ export default function BelowFold({ onReady }) {
         accent
         eyebrow={en ? "Side projects · Interactive Lab" : "作品集彩蛋 · 創意另翼"}
         title={en ? "Creative experiments" : "創意實驗"}
-        summary={en ? "Digital Garage prototypes, narrative games and everyday tools beyond client work." : "創意孵化、互動遊戲與日常工坊——看看商業專案之外的好玩實驗。"}
-        ctaOpen={en ? "Explore 3 spaces" : "展開探索 3 個創意實驗"}
+        summary={en ? "Games, trade stories and interactive prototypes from the Digital Garage." : "從打字遊戲到展後送樣，走進創意孵化的互動實驗。"}
+        ctaOpen={en ? "Explore the Garage" : "展開創意孵化"}
         ctaClose={en ? "Collapse creative spaces" : "收合創意實驗"}
       >
         <Garage />
-        <GamingWorld />
-        <EverydayWorkshop />
       </Collection>
+      <EverydayWorkshop />
       <Library />
       <FlowLine />
       <Contact />

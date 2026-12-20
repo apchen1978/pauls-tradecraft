@@ -20,7 +20,6 @@ const CREATIVE_IMAGES = [
   ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp?v=2"],
   ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp?v=2"],
   ["wastetime", "/images/creative-waste-time.webp?v=2"],
-  ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp?v=3", 400],
   ["/prototype/code-words/", "/images/creative-code-words.webp?v=3", 600],
   ["one-listen", "/images/creative-one-listen.webp?v=3", 600],
   ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp?v=3", 600],
@@ -247,7 +246,7 @@ export default function Garage() {
             </ol>
             {branch.id === "light-tech" ? (
               <a href="#gaming-world" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-                {lang === "en" ? "See the lyrics workbench (early work)" : "看歌詞工作台（早期作品）"}
+                {lang === "en" ? "Open Lyrics Generator 2.0" : "看歌詞創作工作室 2.0"}
               </a>
             ) : null}
           </div>
@@ -320,37 +319,34 @@ function MgSpotlight({ lang }) {
   );
 }
 
-// Lyrics workbench (early work) immediately after the Garage. It keeps the old #gaming-world anchor; the playable games
-// (MG, Waste Time, WordForge, then Jumpverse under them) now all live in the light-tech toys row of the Garage.
+// Keep the legacy anchor for return links from the lyrics studio.
 export function GamingWorld() {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
-  const items = g.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
-  const [lead, ...others] = items;
+  const url = "https://apchen1978.github.io/ai-lyrics-generator-demo/";
   return (
-    <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
-        <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
-        <h2 id="gaming-world-heading" className="mt-6 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.5rem]">
-          <Headline text={g.headline} mark={g.headlineMark} />
-        </h2>
-        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
-        <a href="#garage-branch-light-tech" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-          {lang === "en" ? "Play MG, Waste Time, WordForge and Jumpverse in Light-tech toys" : "到「輕科技玩具」玩 MG、《浪費時間》、WordForge 和 Jumpverse"}
+    <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24 border-b border-line bg-[#091722] px-4 py-6 md:px-6">
+      <article className="mx-auto max-w-6xl">
+        <a href={lang === "en" ? url + "?lang=en" : url} target="_blank" rel="noopener noreferrer"
+          className="group grid overflow-hidden rounded-2xl border border-amber/30 bg-[linear-gradient(120deg,#243750,#101e31_62%,#27232a)] transition-colors hover:border-amber/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber md:grid-cols-[38%_1fr]">
+          <img src="/images/creative-lyrics.webp?v=4" alt="" width="800" height="400" loading="lazy" decoding="async"
+            className="aspect-[2/1] h-full w-full object-cover" />
+          <div className="flex flex-col justify-center gap-4 p-5 lg:flex-row lg:items-center lg:gap-7 lg:p-7">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold tracking-wide text-gold">{g.title}</p>
+              <h2 id="gaming-world-heading" className="mt-2 text-balance font-serif text-2xl leading-tight text-bone lg:text-[1.85rem]">{g.spark}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#d1dbe6] md:text-base">{g.note}</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#afbecf]">{g.boundary}</p>
+            </div>
+            <span className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg border border-amber/40 px-4 text-sm font-semibold text-gold group-hover:bg-amber/10 lg:self-center">
+              {g.cta} <ArrowUpRight size={16} aria-hidden />
+            </span>
+          </div>
         </a>
-        <div className="mt-10 md:mt-14">
-          <WideCard item={lead} g={g} />
-        </div>
-        {others.length ? (
-          <ol className="mt-8 grid gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
-            {others.map((item, index) => (
-              <li key={item.href} className="flex">
-                <Card item={item} g={g} index={index + 1} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-      </div>
+        <a href="#garage-branch-light-tech" className="mt-3 inline-flex min-h-11 items-center text-sm text-moss hover:text-gold focus-visible:outline focus-visible:outline-amber">
+          {lang === "en" ? "More to play · MG, Waste Time, WordForge and Jumpverse ↓" : "更多輕科技玩具 · MG、《浪費時間》、WordForge 和 Jumpverse ↓"}
+        </a>
+      </article>
     </section>
   );
 }

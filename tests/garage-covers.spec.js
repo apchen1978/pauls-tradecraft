@@ -24,13 +24,14 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
       return loaded;
     });
     expect(sources).toHaveLength(31);
-    expect(sources.slice(0,4).map(img=>img.path)).toEqual([
+    expect(sources.slice(1,5).map(img=>img.path)).toEqual([
       "/images/mg-editorial-character-800.webp",
       "/images/creative-waste-time.webp?v=2",
       "/images/creative-wordforge.webp?v=2",
       "/images/creative-jumpverse.webp?v=2",
     ]);
-    const art=sources.slice(4);
+    expect(sources[0].path).toBe("/images/creative-lyrics.webp?v=4");
+    const art=[sources[0], ...sources.slice(5)];
     expect(new Set(art.map(img=>img.path)).size).toBe(art.length);
     for(const img of art){
       expect(img.width).toBe(800);
