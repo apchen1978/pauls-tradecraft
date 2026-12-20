@@ -108,7 +108,7 @@ export default function Hero() {
             </p>
           </div>
           <ol aria-labelledby="hero-works-label" className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
-            {featuredWorks.map((work) => {
+            {featuredWorks.map((work, index) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href ? `${work.casePage.href}?lang=${lang}` : withDemoLang(work.link, lang);
               const external = !work.casePage?.href && work.linkType !== "internal";
@@ -120,7 +120,7 @@ export default function Hero() {
                     className="glass-card hero-work-card work-link flex h-full flex-col overflow-hidden rounded-card"
                   >
                     {HERO_ART[work.id] && (
-                      <div className="relative overflow-hidden border-b border-white/[0.08] bg-[#0B101B]">
+                      <div className="hero-work-media relative overflow-hidden border-b border-white/[0.08] bg-[#0B101B]">
                         <img
                           src={`/images/cover-biz-${HERO_ART[work.id]}-800.webp`}
                           srcSet={`/images/cover-biz-${HERO_ART[work.id]}-800.webp 800w, /images/cover-biz-${HERO_ART[work.id]}.webp 1200w`}
@@ -129,8 +129,9 @@ export default function Hero() {
                           height="356"
                           alt=""
                           decoding="async"
-                          className="aspect-[9/4] w-full object-cover object-center"
+                          className="hero-work-img aspect-[9/4] w-full object-cover object-center"
                         />
+                        <span aria-hidden="true" className="hero-work-index">0{index + 1}</span>
                       </div>
                     )}
                     <WorkAction cover external={external}>

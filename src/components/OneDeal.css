@@ -1,59 +1,135 @@
 #one-deal, #before-sailing { background: #0c1624; }
 
+/* Architectural Hairline Rail — four connected commercial decisions in one curated frame */
 .decision-grid {
   display: grid;
-  gap: .75rem;
-  margin-top: 1rem;
+  gap: 0;
+  margin-top: 1.25rem;
+  border: 1px solid rgba(236, 203, 148, 0.22);
+  border-radius: 0.95rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #102535 0%, #0d1d2b 100%);
+}
+.decision-grid > li {
+  position: relative;
+}
+.decision-grid > li + li {
+  border-top: 1px solid rgba(174, 202, 208, 0.16);
 }
 .decision-card {
+  position: relative;
   display: grid;
-  gap: .375rem;
-  padding: .875rem 1rem;
-  background: #142235;
-  border: 1px solid #34475d;
-  border-radius: 1rem;
+  gap: 0.45rem;
+  padding: 1.25rem 1.15rem 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   text-wrap: pretty;
+  transition: background-color .22s ease;
+}
+.decision-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: transparent;
+  transition: background-color .22s ease, opacity .22s ease;
 }
 .decision-card h3 {
   display: flex;
   align-items: baseline;
-  gap: .625rem;
-  color: #f8ce8b;
-  font-size: 1rem;
+  gap: 0.625rem;
+  color: #eccb94;
+  font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.4;
 }
 .decision-card h3 span {
-  color: #92afc7;
-  font: 500 .8125rem ui-monospace, monospace;
+  color: #ddbf91;
+  font: italic 1.35rem/1 Georgia, "Times New Roman", serif;
 }
 .decision-question {
-  color: #f6f9ff;
+  color: #fff8ec;
   font-size: 1.125rem;
-  line-height: 1.35;
+  line-height: 1.4;
   font-weight: 650;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .decision-result {
-  color: #bfcee0;
-  font-size: .9375rem;
-  line-height: 1.45;
+  color: #bdd0da;
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
-.decision-card .work-action { margin-top: .25rem; }
+.decision-card .work-action {
+  margin-top: 0.5rem;
+}
 
-/* Align each row of names, questions, results and actions to its tallest item. */
+/* Tablet 2x2 unified architectural grid */
 @media (min-width: 768px) {
-  .decision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; gap: .875rem; }
-  .decision-question { font-size: 1.25rem; line-height: 1.45; }
-  .decision-result { font-size: 1rem; line-height: 1.6; }
-  .decision-card .work-action { margin-top: .5rem; }
-  .decision-grid li, .decision-card {
+  .decision-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.75rem;
+  }
+  .decision-grid > li + li {
+    border-top: 0;
+  }
+  .decision-grid li,
+  .decision-card {
     display: grid;
     grid-row: span 4;
     grid-template-rows: subgrid;
   }
-  .decision-card { row-gap: .625rem; padding: 1.25rem; }
+  .decision-card {
+    row-gap: 0.65rem;
+    padding: 1.6rem 1.5rem 1.25rem;
+  }
+  .decision-question {
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+  .decision-result {
+    font-size: 0.9375rem;
+    line-height: 1.62;
+  }
+  .decision-card .work-action {
+    margin-top: 0.75rem;
+  }
 }
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .decision-grid > li:nth-child(even) {
+    border-left: 1px solid rgba(174, 202, 208, 0.16);
+  }
+  .decision-grid > li:nth-child(n + 3) {
+    border-top: 1px solid rgba(174, 202, 208, 0.16);
+  }
+}
+
+/* Desktop 4-column continuous spine */
 @media (min-width: 1280px) {
-  .decision-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .decision-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .decision-grid > li + li {
+    border-left: 1px solid rgba(174, 202, 208, 0.16);
+  }
+  /* Continuous subtle brass spine across all four decisions */
+  .decision-card::before {
+    background: rgba(236, 203, 148, 0.18);
+  }
+  .decision-card {
+    padding: 1.75rem 1.5rem 1.3rem;
+  }
+  .decision-question {
+    font-size: 1.15rem;
+    line-height: 1.46;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-card,
+  .decision-card::before {
+    transition: none;
+  }
 }

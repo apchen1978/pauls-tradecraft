@@ -50,30 +50,122 @@
   animation: none;
 }
 
-/* One order, four decisions */
+/* One order, four decisions — Architectural Hairline Rail + Editorial Action Footer */
 #before-sailing .sail-poster { border-color: var(--folio-rule); }
 #one-deal .decision-card {
-  background: var(--folio-panel);
-  border-color: var(--folio-rule);
-  border-radius: .8rem;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+#one-deal .decision-card:focus-visible {
+  outline: 2px solid var(--folio-gold);
+  outline-offset: -2px;
+  background: linear-gradient(180deg, rgba(236, 203, 148, 0.09) 0%, rgba(22, 53, 72, 0.45) 100%);
+}
+#one-deal .decision-card:focus-visible::before {
+  background: var(--folio-gold);
 }
 #one-deal .decision-card h3 { color: var(--folio-gold); }
 #one-deal .decision-card h3 span {
-  font: italic 1.2rem/1 Georgia, serif;
+  font: italic 1.35rem/1 Georgia, serif;
   color: #ddbf91;
 }
 #one-deal .decision-result { color: var(--folio-secondary); }
-#one-deal .work-action, #one-deal-quick :is(a,button) {
-  background: #abcbd410;
-  border-color: #b9d4dc42;
-  color: #f0f6f6;
+
+/* Editorial Action Footer inside each of the four decisions */
+#one-deal .decision-card .work-action {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(174, 202, 208, 0.18);
+  border-radius: 0;
+  padding: 0.85rem 0 0.15rem;
+  min-height: 48px;
+  color: var(--folio-paper);
+  font-size: 0.90625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  gap: 0.625rem;
 }
-#one-deal .work-action svg, #one-deal-quick svg { color: var(--folio-gold); }
-#one-deal .decision-card:hover, #one-deal-quick :is(a,button):hover {
-  border-color: #d4ba8d;
-  background: #193b4e;
+#one-deal .decision-card .work-action .work-arrow {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 203, 148, 0.42);
+  background: rgba(236, 203, 148, 0.06);
+  color: var(--folio-gold);
 }
-#one-deal .decision-card:hover .work-action { background: #264959; }
+#one-deal .decision-card .work-action svg {
+  color: currentColor;
+}
+@media (hover: hover) {
+  #one-deal .decision-card:hover {
+    background: linear-gradient(180deg, rgba(236, 203, 148, 0.08) 0%, rgba(22, 53, 72, 0.36) 60%, rgba(16, 39, 55, 0.18) 100%);
+    border-color: transparent;
+  }
+  #one-deal .decision-card:hover::before {
+    background: var(--folio-gold);
+  }
+  #one-deal .decision-card:hover .work-action {
+    background: transparent;
+    border-color: rgba(236, 203, 148, 0.38);
+    color: var(--folio-gold);
+  }
+  #one-deal .decision-card:hover .work-action .work-arrow {
+    background: var(--folio-gold);
+    border-color: var(--folio-gold);
+    color: var(--folio-ink);
+    transform: translateX(3px);
+  }
+}
+#one-deal .decision-card:active .work-action {
+  background: transparent;
+  border-color: var(--folio-gold);
+}
+#one-deal .decision-card:active .work-action .work-arrow {
+  background: #d8b377;
+  border-color: #d8b377;
+  color: var(--folio-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  #one-deal .decision-card:hover .work-action .work-arrow {
+    transform: none;
+  }
+}
+
+/* Quick exercises — intentionally quieter secondary pill bar to separate visual hierarchy */
+#one-deal-quick {
+  border-color: rgba(174, 202, 208, 0.16);
+  gap: 0.625rem;
+}
+#one-deal-quick > span {
+  color: var(--folio-gold);
+  font-size: 0.78125rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+#one-deal-quick :is(a, button) {
+  background: rgba(174, 202, 208, 0.04);
+  border: 1px solid rgba(174, 202, 208, 0.22);
+  border-radius: 999px;
+  color: var(--folio-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  min-height: 44px;
+}
+#one-deal-quick svg { color: var(--folio-gold); }
+@media (hover: hover) {
+  #one-deal-quick :is(a, button):hover {
+    border-color: rgba(236, 203, 148, 0.68);
+    background: rgba(236, 203, 148, 0.08);
+    color: var(--folio-paper);
+  }
+}
+#one-deal-quick :is(a, button):active {
+  background: rgba(236, 203, 148, 0.14);
+  border-color: var(--folio-gold);
+  color: var(--folio-paper);
+}
 
 /* The diagram and film strip share the same page margins. */
 #decision-moment > div > div {
