@@ -15,6 +15,7 @@ import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
 import PracticalWorks, { PracticalSpotlight } from "./components/PracticalWorks.jsx";
+import WellSaidFeature from "./components/WellSaidFeature.jsx";
 import Showcase from "./components/Showcase.jsx";
 import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
@@ -78,6 +79,7 @@ export default function BelowFold({ onReady }) {
         <OneDeal />
       </div>
       <About />
+      <WellSaidFeature />
       <PracticalSpotlight />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}

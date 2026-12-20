@@ -84,7 +84,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
       const href = (data.workLinks || [])[i];
       const { head, body } = splitDash(w);
       const num = String(i + 1).padStart(2, "0");
-      const tierCls = i < 4 ? "work-card work-flagship" : "work-card work-studio";
+      const tierCls = i < 2 ? "work-card work-flagship" : "work-card work-studio";
       if (!head) {
         return `<li class="${tierCls}"><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
       }

@@ -46,11 +46,11 @@
   "leverage": "用 TradeRadar 演練新客索樣。AI 先算費用，主管補上採購權與批樣條件，再換一封信檢查規則。AI Lab 提供公司範本與匿名查核實錄。",
   "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE 製作與發行",
   "garageTitle": "把空間、音樂與故事做成能公開發行的內容。",
-  "garageBody": "我定企劃與敘事，帶 AI 夥伴把互動 3D 空間與原創配樂做成一小時陪伴影片、電影感短片。從分鏡、字幕、縮圖到 YouTube 上架與驗收，已有《雨霽首班車》《慢一格》等公開作品。",
+  "garageBody": "我定企劃與敘事，和 AI 從分鏡、原創配樂做到字幕、縮圖與發行。公開作品包括《雨霽首班車》。",
   "garageHref": "https://www.youtube.com/channel/UCF42KalzdEG_GT5umgqXUcg",
   "worksTitle": "主力作品，可以直接打開試試",
-  "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "從第一張訂單出發，先找買家、算利潤、看清承諾，再看 3D 空間體驗與 AI 實務。",
+  "worksHref": "https://paulstradecraft.com/?lang=zh#selected-works",
+  "worksLead": "先試兩件商務作品，再看懂 AI 怎麼用在團隊、小店與日常學習。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,20 +73,20 @@
     "supplier-scorecard"
   ],
   "works": [
-    "海外客戶開發 — 從單一產品切入，排出優先買家名單、排除不適配者，並標明待補證據。",
-    "商務決策工作台 — 承諾接單前，同頁核對邊際貢獻、收款條件與未知缺口，支撐負責人拍板。",
-    "貿易利潤導航 — 拆解出口前費用、資金佔用與關稅敏感度，一眼揪出最傷邊際貢獻的假設。",
-    "供應商評級台 — 先過合規與交期硬門檻，再比較品質與成本；關鍵證據未齊不指定主廠。",
-    "ROOMVERSE 3D — 走進四座互動光影空間，即時換牆、調光、賞畫聽曲，把產品規格轉譯為空間感。",
-    "AI Lab — 涵蓋個人到企業導入實務與 AI Orchestrator 編排：AI 分工覆核，報價或暫緩由人拍板。"
+    "TradeRadar｜海外商機雷達 — 切換供貨條件，看優先買家怎麼變、還要查什麼。",
+    "離港之前 — 試談付款條款，看看客人晚付款時要墊多少。",
+    "AI Lab — 試做 AI 任務分工、證據查核與人工覆核。",
+    "雲霧茶室｜阿里山茶行 AI 客服 — 試問送禮或團購；折扣、交期由店家確認。",
+    "MORI 軟裝品牌官網 — 比較日照與遮光，再把偏好整理成需求單。",
+    "Well Said — 用生活與商務情境，練聽力、口說與寫作。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=zh",
-    "https://paulstradecraft.com/cases/commercial-decision-desk/",
-    "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001",
-    "https://paulstradecraft.com/prototype/supplier-scorecard/?lang=zh",
-    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
-    "https://paulstradecraft.com/ai-lab/?lang=zh"
+    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
+    "https://paulstradecraft.com/prototype/before-sailing/?lang=zh",
+    "https://paulstradecraft.com/ai-lab/?lang=zh",
+    "https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=zh",
+    "https://apchen1978.github.io/mori-soft-furnishing-v2/",
+    "https://apchen1978.github.io/well-said/codex/"
   ],
   "processTitle": "START WITH ONE QUESTION · 從一個問題開始",
   "process": "從一個卡住現場的問題開始——一筆拿不準毛利的報價、一條待開拓的新市場，或想導入 AI 的業務流程。先拆清卡點，再決定最小可落地的下一步。",

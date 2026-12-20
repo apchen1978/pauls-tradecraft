@@ -47,11 +47,10 @@ const expected = {
     ZH: ["國際業務判斷", "把做法變成工具", "用 AI 又不失控"],
     EN: ["International sales judgment", "Turning how-to into tools", "AI without losing control"],
   },
-  // Paul 2026-12-13: the four commercial works lead, in the order of the home page (customer development, decision desk,
-  // profit navigator, supplier scorecard); ROOMVERSE 3D and AI Lab follow. Trade Street and "Which Step Holds?" left the one-pager.
+  // Paul 2026-12-20: two business anchors, followed by practical AI and English learning.
   proofWorks: {
-    ZH: ["主力作品，可以直接打開試試", "海外客戶開發", "商務決策工作台", "貿易利潤導航", "供應商評級台", "ROOMVERSE 3D", "AI Lab"],
-    EN: ["Main works you can open and try", "Overseas Lead Discovery", "Commercial Decision Desk", "Trade Profit Navigator", "Supplier Scorecard", "ROOMVERSE 3D", "AI Lab"],
+    ZH: ["主力作品，可以直接打開試試","TradeRadar｜海外商機雷達","離港之前","AI Lab","雲霧茶室｜阿里山茶行 AI 客服","MORI 軟裝品牌官網","Well Said"],
+    EN: ["Main works you can open and try","TradeRadar","Before Sailing","AI Lab","Cloud Mist Tea House","MORI Soft-Furnishing Site","Well Said"],
   },
 };
 
@@ -103,6 +102,7 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(!data.lineLabel && !data.lineUrl && !/line\.me|\bLINE\b/.test(JSON.stringify(data)), `${locale} still carries the removed LINE contact`);
   check(orderedContains(data.services || [], expected.capabilities[locale]), `${locale} human capability hierarchy is stale`);
   check(orderedInText(proofSurface.join("\n"), expected.proofWorks[locale]), `${locale} selected proof ordering is stale`);
+  check(data.works?.length === 6 && data.workLinks?.length === 6, `${locale} needs six linked proof works`);
   check(Boolean(data.leverage), `${locale} missing how-I-work explanation`);
   check(!data.worksSecondary?.length, `${locale} one-pager should not regress into a secondary work inventory`);
   check(!/中間層|A2A|\bCDD\b|ROI|轉換率|成交率|老闆|老板|\bboss\b|\bowner\b/i.test(narrative), `${locale} public copy breaks a standing rule`);
