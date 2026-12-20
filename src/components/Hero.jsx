@@ -21,16 +21,16 @@ export default function Hero() {
       <div aria-hidden className="hero-aurora" />
       <div className="portfolio-stage relative mx-auto max-w-7xl px-4 md:px-6">
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <picture className="hidden md:block">
+          <picture>
             <source media="(min-width: 769px)" srcSet="/images/hero-starport.webp" type="image/webp" />
             <img
-              src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+              src="/images/hero-starport-mobile.webp"
               alt=""
               width={1536}
               height={1024}
               className="hero-starport"
               fetchPriority="high"
-              decoding="sync"
+              decoding="async"
             />
           </picture>
           <TradeCompass />
