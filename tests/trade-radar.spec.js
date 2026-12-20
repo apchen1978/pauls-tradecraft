@@ -750,11 +750,15 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
 }
 
 for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
-  test(`Live API discovery blueprint stays offline and syncs active filters · ${width} ${lang}`,async({page,baseURL})=>{
+  test(`Live API discovery 3-tier UX stays offline by default and runs mocked Gemini BYOK · ${width} ${lang}`,async({page,baseURL})=>{
     const issues=[]
     page.on('pageerror',e=>issues.push(e.message))
     page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
-    page.on('request',r=>{ if(!r.url().startsWith(baseURL) && !r.url().startsWith('blob:')) issues.push(r.url()) })
+    page.on('request',r=>{
+      if(!r.url().startsWith(baseURL) && !r.url().startsWith('blob:') && !r.url().startsWith('https://generativelanguage.googleapis.com/')) {
+        issues.push(r.url())
+      }
+    })
     await page.setViewportSize({width,height:width===390?844:960})
     await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
     const fit=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
@@ -763,35 +767,81 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(page.locator('#liveExpand')).toBeVisible()
     await fit()
 
-    // Switch to Germany curtains and open blueprint from bottom expansion card
+    // Tier 1 (Default — No API key needed): open from bottom card, edit custom product/country, prompt syncs live
     await page.locator('[data-market="1"]').click()
     await expect(page.locator('#liveExpand')).toContainText(lang==='zh'?'德國':'Germany')
     await page.locator('#liveExpand [data-open-api-blueprint]').click()
     const dlg=page.locator('#apiDialog')
     await expect(dlg).toBeVisible()
+    await expect(dlg.locator('#apiPanelChat')).toBeVisible()
     await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'窗簾':'Curtain')
-    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'德國':'Germany')
-    await expect(dlg).toContainText('GEMINI_API_KEY')
-    await fit()
-
-    // Switch provider to OpenAI, Claude & DeepSeek, then inspect JSON brief tab
-    await dlg.locator('[data-api-provider="openai"]').click()
-    await expect(dlg).toContainText('OPENAI_API_KEY')
-    await dlg.locator('[data-api-provider="claude"]').click()
-    await expect(dlg).toContainText('ANTHROPIC_API_KEY')
-    await dlg.locator('[data-api-provider="deepseek"]').click()
-    await expect(dlg).toContainText('DEEPSEEK_API_KEY')
-    await dlg.locator('[data-api-tab="json"]').click()
-    const jsonText=await dlg.locator('#apiPreviewCode').innerText()
-    const parsed=JSON.parse(jsonText)
-    expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v1')
-    expect(parsed.provider.id).toBe('deepseek')
-    expect(parsed.guardrails.autoOutreachAllowed).toBe(false)
-
-    // Copy prompt & download JSON brief cleanly offline
+    await dlg.locator('#apiCustomProduct').fill(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    await dlg.locator('#apiCustomCountry').fill(lang==='zh'?'日本':'Japan')
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])
     await dlg.locator('#apiCopyPrompt').click()
-    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(lang==='zh'?'窗簾':'Curtain')
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    await fit()
+
+    // Tier 2 (Optional Gemini BYOK): mock Google Gemini endpoint to verify live search cards + CSV export + clear key
+    await dlg.locator('[data-api-mode="byok"]').click()
+    await expect(dlg.locator('#apiPanelByok')).toBeVisible()
+    let sentHeaderKey=''
+    await page.route('https://generativelanguage.googleapis.com/**', async route => {
+      sentHeaderKey=route.request().headers()['x-goog-api-key']||''
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          candidates: [{
+            content: {
+              parts: [{
+                text: JSON.stringify([
+                  {
+                    company: 'Kyoto Leaf Imports',
+                    country: lang==='zh'?'日本':'Japan',
+                    channelType: lang==='zh'?'茶葉進口商':'Tea Importer',
+                    website: 'https://kyotoleaf.example',
+                    evidence: lang==='zh'?'官網列有台灣高山烏龍系列':'Catalogue lists Taiwanese high-mountain oolong',
+                    sourceUrls: ['https://kyotoleaf.example', 'https://foodex.example/kyotoleaf'],
+                    confidenceTier: 'A',
+                    unknowns: lang==='zh'?'採購權與MOQ待人工核實':'Buying authority and MOQ unverified',
+                    firstQuestion: lang==='zh'?'貴司本季是否開放新茶園送樣？':'Are you reviewing new tea estates this season?',
+                  },
+                ]),
+              }],
+            },
+            groundingMetadata: {
+              groundingChunks: [{ web: { title: 'Kyoto Leaf Official', uri: 'https://kyotoleaf.example' } }],
+            },
+          }],
+        }),
+      })
+    })
+    await dlg.locator('#apiGeminiKey').fill('AIza-test-demo-key')
+    await dlg.locator('#apiRunLive').click()
+    await expect(dlg.locator('#liveResultsWrap')).toBeVisible()
+    expect(sentHeaderKey).toBe('AIza-test-demo-key')
+    await expect(dlg.locator('.live-card')).toHaveCount(1)
+    await expect(dlg.locator('.live-card')).toContainText('Kyoto Leaf Imports')
+    // Ensure key is never stored in localStorage
+    expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('AIza-test-demo-key')
+    const csvPromise=page.waitForEvent('download')
+    await dlg.locator('#apiExportLiveCsv').click()
+    const csvDl=await csvPromise
+    expect(csvDl.suggestedFilename()).toBe(`trade-radar-live-results-${lang}.csv`)
+    await dlg.locator('#apiClearKey').click()
+    await expect(dlg.locator('#liveResultsWrap')).toHaveCount(0)
+    await expect(dlg.locator('#apiGeminiKey')).toHaveValue('')
+
+    // Tier 3 (Collapsed developer/team fold): open fold, switch to DeepSeek, download JSON brief
+    await dlg.locator('#apiDevFold summary').click()
+    await dlg.locator('[data-api-provider="deepseek"]').click()
+    await expect(dlg).toContainText('DEEPSEEK_API_KEY')
+    const parsed=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
+    expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v1')
+    expect(parsed.provider.id).toBe('deepseek')
+    expect(parsed.criteria.product).toBe(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     const dlPromise=page.waitForEvent('download')
     await dlg.locator('#apiDownloadJson').click()
     const dl=await dlPromise

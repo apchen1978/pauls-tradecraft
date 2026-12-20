@@ -1,6 +1,7 @@
-// Pure deterministic Live Discovery Blueprint generator & UI renderer for TradeRadar.
-// Keeps the public demo 100% offline/keyless while showing exactly how connecting an LLM API key
-// + live web search / trade directory scales discovery from 9 sample leads to real overseas companies.
+// TradeRadar 3-Tier Live Discovery Engine (v2)
+// Tier 1 (Default, zero key): Plain-language buyer-search prompt ready to paste into ChatGPT / Gemini / DeepSeek.
+// Tier 2 (Optional BYOK): Direct browser-to-Google Gemini 2.5 Flash + Google Search Grounding (key stays in RAM only).
+// Tier 3 (Collapsed for teams/devs): Multi-provider (Gemini / OpenAI / Claude / DeepSeek) architecture & JSON brief.
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;')
@@ -8,12 +9,31 @@ const esc = value => String(value ?? '')
   .replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;')
 
+const safeHttpUrl = raw => {
+  const s = String(raw ?? '').trim()
+  if (!/^https?:\/\//i.test(s)) return ''
+  try {
+    const u = new URL(s)
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : ''
+  } catch {
+    return ''
+  }
+}
+
+const csvCell = value => {
+  let s = String(value ?? '').replace(/\r?\n/g, ' ').trim()
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s
+  return `"${s.replaceAll('"', '""')}"`
+}
+
+export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+
 export const PROVIDERS = Object.freeze([
   {
     id: 'gemini',
     name: 'Gemini API + Google Search',
     envVar: 'GEMINI_API_KEY',
-    modelHint: 'gemini-2.5-pro / gemini-2.5-flash',
+    modelHint: 'gemini-2.5-flash / gemini-2.5-pro',
     searchTool: 'google_search (Search Grounding)',
     noteZh: '直接啟用內建 Google Search Grounding，邊搜尋真實企業官網與展商頁、邊按下方 JSON 格式整理來源網址與待查項。',
     noteEn: 'Enable built-in Google Search Grounding to fetch live company websites and trade directories while outputting structured source URLs.',
@@ -53,6 +73,50 @@ const LENS_LABELS = {
   channel: ['Channel-first (target buyer type)', '通路優先（鎖定目標買方類型）'],
 }
 
+export function buildChatPrompt({
+  product = '',
+  country = '',
+  buyerType = '',
+  strict = false,
+  lens = 'balanced',
+  mustInclude = '',
+  exclude = '',
+  zh = true,
+} = {}) {
+  const prod = String(product || '').trim() || (zh ? '你的產品' : 'your product')
+  const mkt = String(country || '').trim() || (zh ? '目標市場' : 'target country')
+  const role = String(buyerType || '').trim() || (zh ? '進口商／經銷商／品牌通路' : 'importers, distributors, or retail buyers')
+  const lensText = (LENS_LABELS[lens] ?? LENS_LABELS.balanced)[zh ? 1 : 0]
+
+  if (zh) {
+    return [
+      `請開啟「連網搜尋」，幫我找出 8–10 家可能採購【${prod}】的【${mkt}】真實企業候選名單（優先找：${role}${strict ? '，限定此類型' : ''}）。`,
+      ...(mustInclude ? [`必須相關關鍵字：${mustInclude}`] : []),
+      ...(exclude ? [`請排除：${exclude}`] : []),
+      `排序優先順序：${lensText}。`,
+      '',
+      '請嚴格遵守以下 4 條商務查核規則（非常重要）：',
+      '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱。',
+      '2. 每家公司請用表格列出：公司名稱｜官網網址｜通路角色（進口商／經銷商／工程採購等）｜能佐證他們賣相關品類的頁面線索。',
+      '3. 清楚分開「已查到的事實」與「還不確定的事」；採購權限、起訂量與換供應商意願一律標記「待人工確認」，不要假設對方想買。',
+      '4. 最後幫每家公司寫 1 句「寄樣或報價前，第一封信最該先問清楚的問題」。',
+    ].join('\n')
+  }
+
+  return [
+    `Please turn on Web Search and find 8–10 real companies in [${mkt}] that could source [${prod}] (focus on: ${role}${strict ? ', strict match' : ''}).`,
+    ...(mustInclude ? [`Must include terms: ${mustInclude}`] : []),
+    ...(exclude ? [`Exclude: ${exclude}`] : []),
+    `Ranking priority: ${lensText}.`,
+    '',
+    'Follow these 4 strict verification rules:',
+    '1. List only real companies with a live website or public directory URL—never invent company names or email addresses.',
+    '2. Present a clean table with: Company | Website URL | Channel role (importer / distributor / project buyer) | Observed evidence of relevant products.',
+    '3. Clearly separate confirmed facts from unknowns; mark buying authority, MOQ, and switching intent as "Unknown — verify manually."',
+    '4. For each company, write one concise qualifying question to ask before quoting or shipping samples.',
+  ].join('\n')
+}
+
 export function buildLiveSearchBrief({
   query = {},
   lens = 'balanced',
@@ -66,57 +130,25 @@ export function buildLiveSearchBrief({
   const product = String(shownProduct || query.product || '').trim() || (zh ? '未指定產品' : 'Unspecified product')
   const country = String(shownCountry || query.country || '').trim() || (zh ? '不限國家' : 'Any target market')
   const buyerType = String(buyerTypeLabel || query.type || '').trim() || (zh ? '不限客戶類型' : 'Any buyer type')
-  const lensText = (LENS_LABELS[lens] ?? LENS_LABELS.balanced)[zh ? 1 : 0]
   const limit = Math.max(10, Math.min(100, Number(query.limit) || 30))
   const mustInclude = String(query.extra || '').trim()
   const exclude = String(query.exclude || '').trim()
 
-  const promptText = zh
-    ? [
-        `你是國際 B2B 商機研究助理（TradeRadar 私有擴充模式）。請使用【${provider.searchTool}】進行即時網路檢索，不要憑記憶編造公司名稱、網域或聯絡信箱。`,
-        '',
-        '【目標條件】',
-        `- 產品品類：${product}`,
-        `- 目標市場：${country}`,
-        `- 優先買方類型：${buyerType}${query.strict ? '（嚴格限定此類型）' : ''}`,
-        `- 排序視角：${lensText}`,
-        ...(mustInclude ? [`- 必須包含關鍵字：${mustInclude}`] : []),
-        ...(exclude ? [`- 排除關鍵字：${exclude}`] : []),
-        `- 建議目標筆數：${limit} 家以上真實候選企業`,
-        '',
-        '【證據與查核規則（不可省略）】',
-        '1. 每家公司必須標明來源網址（官網產品頁、展商名錄或公開企業資訊）；達兩筆獨立來源才標記為 FACT（雙來源），單一來源標記為待補證。',
-        '2. 明確區分：已觀察事實（FACT）、通路推論（INFERENCE）、未知待核（UNKNOWN）。',
-        '3. 採購權限、實際訂量與更換供應商意願一律標註「UNKNOWN（待人工確認）」，禁止宣稱對方有採購意願，也禁止自動寄信。',
-        '4. 為每家公司產出 1 句「首次接洽前最該核實的關鍵提問」。',
-        '',
-        '【輸出格式】回傳 JSON 陣列，每筆包含：company, country, website, channelType, productEvidence[], sourceUrls[], confidenceTier (A|B|C), openUnknowns[], firstQuestion。',
-      ].join('\n')
-    : [
-        `You are an international B2B sourcing researcher running in TradeRadar Live Discovery mode. Use [${provider.searchTool}] to search live public sources. Never fabricate company names, domains, or contact emails from memory.`,
-        '',
-        '[Target Criteria]',
-        `- Product category: ${product}`,
-        `- Target market: ${country}`,
-        `- Preferred buyer type: ${buyerType}${query.strict ? ' (strict match only)' : ''}`,
-        `- Priority lens: ${lensText}`,
-        ...(mustInclude ? [`- Must include terms: ${mustInclude}`] : []),
-        ...(exclude ? [`- Exclude terms: ${exclude}`] : []),
-        `- Target discovery batch: ${limit}+ verifiable companies`,
-        '',
-        '[Evidence & Verification Guardrails]',
-        '1. Attach live source URLs (company catalogue page, exhibitor listing, or trade directory) for every candidate; only mark two independent sources as verified FACT.',
-        '2. Explicitly separate observed FACT, channel INFERENCE, and open UNKNOWN items.',
-        '3. Mark buying authority, order volume, and switching intent as UNKNOWN pending human check. Never send unsolicited outreach automatically.',
-        '4. Include one concise qualifying question per company to confirm before shipping samples.',
-        '',
-        '[Output Format] Return a JSON array with: company, country, website, channelType, productEvidence[], sourceUrls[], confidenceTier (A|B|C), openUnknowns[], firstQuestion.',
-      ].join('\n')
+  const promptText = buildChatPrompt({
+    product,
+    country,
+    buyerType,
+    strict: Boolean(query.strict),
+    lens,
+    mustInclude,
+    exclude,
+    zh,
+  })
 
   const jsonSpec = {
     schemaVersion: 'trade-radar.live-brief.v1',
     mode: 'byok-private-deployment',
-    securityNote: 'Inject API keys only via local or backend environment variables; never store secret keys in a public static browser page.',
+    securityNote: 'For team deployments, store API keys only in backend or local environment variables. In single-user browser BYOK mode (Gemini), the key stays in volatile memory only.',
     provider: {
       id: provider.id,
       name: provider.name,
@@ -146,16 +178,162 @@ export function buildLiveSearchBrief({
   return { provider, promptText, jsonSpec }
 }
 
+export function parseLiveGeminiPayload(payload, zh = true) {
+  const candidate = payload?.candidates?.[0]
+  const parts = candidate?.content?.parts || []
+  const rawText = parts.map(p => p?.text || '').join('\n').trim()
+  const chunks = candidate?.groundingMetadata?.groundingChunks || []
+  const groundingUrls = chunks
+    .map(c => ({ title: String(c?.web?.title || '').trim(), url: safeHttpUrl(c?.web?.uri) }))
+    .filter(c => c.url)
+
+  // Extract JSON block if present
+  let jsonCandidate = rawText
+  const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  if (fenced) jsonCandidate = fenced[1].trim()
+  else {
+    const start = rawText.indexOf('[')
+    const end = rawText.lastIndexOf(']')
+    if (start !== -1 && end > start) jsonCandidate = rawText.slice(start, end + 1)
+  }
+
+  let parsed = null
+  try {
+    const obj = JSON.parse(jsonCandidate)
+    parsed = Array.isArray(obj) ? obj : (Array.isArray(obj?.companies) ? obj.companies : null)
+  } catch {
+    parsed = null
+  }
+
+  if (!parsed || !parsed.length) {
+    return { items: [], groundingUrls, rawFallback: rawText }
+  }
+
+  const items = parsed
+    .filter(x => x && typeof x === 'object' && String(x.company || x.name || '').trim())
+    .slice(0, 12)
+    .map(x => {
+      const website = safeHttpUrl(x.website || x.url)
+      const extraUrls = (Array.isArray(x.sourceUrls) ? x.sourceUrls : [])
+        .map(safeHttpUrl)
+        .filter(Boolean)
+      const uniqueUrls = [...new Set([website, ...extraUrls].filter(Boolean))]
+      const rawTier = String(x.confidenceTier || '').toUpperCase()
+      const tier = ['A', 'B', 'C'].includes(rawTier) ? rawTier : (uniqueUrls.length >= 2 ? 'A' : uniqueUrls.length === 1 ? 'B' : 'C')
+      return {
+        company: String(x.company || x.name).trim(),
+        country: String(x.country || '').trim(),
+        channelType: String(x.channelType || x.type || (zh ? '待確認通路' : 'Channel to verify')).trim(),
+        website,
+        evidence: String(x.evidence || (Array.isArray(x.productEvidence) ? x.productEvidence.join('；') : '') || '').trim(),
+        sourceUrls: uniqueUrls,
+        tier,
+        unknowns: String(x.unknowns || (Array.isArray(x.openUnknowns) ? x.openUnknowns.join('；') : '') || (zh ? '採購權限、實際訂量與更換意願待人工核實' : 'Buying authority, order volume, and switching intent remain unverified')).trim(),
+        firstQuestion: String(x.firstQuestion || '').trim(),
+      }
+    })
+
+  return { items, groundingUrls, rawFallback: '' }
+}
+
+export async function runLiveGeminiSearch({ apiKey, product, country, buyerType, strict, lens, mustInclude, exclude, zh }) {
+  const key = String(apiKey || '').trim()
+  if (!key) {
+    throw new Error(zh ? '請先貼上你的 Gemini API Key。' : 'Please paste your Gemini API key first.')
+  }
+  const prod = String(product || '').trim()
+  const mkt = String(country || '').trim()
+  if (!prod) {
+    throw new Error(zh ? '請填寫想搜尋的產品名稱。' : 'Please enter a product keyword.')
+  }
+
+  const structuredPrompt = [
+    `Use Google Search to find 6 to 8 real, verifiable B2B companies in "${mkt || 'global target market'}" that distribute, import, retail, or specify "${prod}".`,
+    buyerType ? `Preferred buyer role: ${buyerType}${strict ? ' (strict match)' : ''}.` : '',
+    mustInclude ? `Must relate to: ${mustInclude}.` : '',
+    exclude ? `Exclude: ${exclude}.` : '',
+    `Language for text fields: ${zh ? 'Traditional Chinese (繁體中文)' : 'English'}.`,
+    'Rules: Never invent company names or emails. Only include companies grounded in real search results. Always mark buying authority and intent as unverified.',
+    'Return ONLY a valid JSON array (no extra prose) where each item has keys:',
+    'company, country, channelType, website, evidence, sourceUrls (array of https URLs), confidenceTier ("A" if 2+ independent URLs else "B" or "C"), unknowns, firstQuestion.',
+  ].filter(Boolean).join('\n')
+
+  let res
+  try {
+    res = await fetch(GEMINI_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': key,
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: structuredPrompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.2 },
+      }),
+    })
+  } catch {
+    throw new Error(zh
+      ? '無法連線至 Google Gemini API（可能為網路中斷或離線環境）。'
+      : 'Could not reach Google Gemini API. Check your internet connection.')
+  }
+
+  if (!res.ok) {
+    let detail = ''
+    try {
+      const errJson = await res.json()
+      detail = errJson?.error?.message || ''
+    } catch {}
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      throw new Error(zh
+        ? `API Key 無效或權限不足（HTTP ${res.status}）。請確認已複製完整的 Google AI Studio 金鑰。`
+        : `API key rejected (HTTP ${res.status}). Check that your Google AI Studio key is valid.`)
+    }
+    if (res.status === 429) {
+      throw new Error(zh
+        ? '目前此 Gemini API Key 達到暫時額度上限（HTTP 429），請稍候一分鐘再試。'
+        : 'Rate limit or quota reached on this Gemini key (HTTP 429). Please wait a moment and retry.')
+    }
+    throw new Error(zh
+      ? `Gemini 搜尋失敗（HTTP ${res.status}）${detail ? '：' + detail.slice(0, 120) : ''}`
+      : `Gemini search failed (HTTP ${res.status})${detail ? ': ' + detail.slice(0, 120) : ''}`)
+  }
+
+  const data = await res.json()
+  return parseLiveGeminiPayload(data, zh)
+}
+
+export function buildLiveCsv(items, zh = true) {
+  const headers = zh
+    ? ['公司名稱', '國家', '通路角色', '證據分級', '官網', '來源網址', '產品線索', '待人工確認事項', '首次關鍵提問']
+    : ['Company', 'Country', 'Channel Role', 'Tier', 'Website', 'Source URLs', 'Observed Evidence', 'Open Unknowns', 'First Question']
+  const rows = [
+    headers.map(csvCell).join(','),
+    ...items.map(it => [
+      it.company,
+      it.country,
+      it.channelType,
+      it.tier,
+      it.website,
+      (it.sourceUrls || []).join(' | '),
+      it.evidence,
+      it.unknowns,
+      it.firstQuestion,
+    ].map(csvCell).join(',')),
+  ]
+  return '\uFEFF' + rows.join('\r\n')
+}
+
 export function renderLiveExpandCard(host, { shownProduct, shownCountry, count, zh }) {
   if (!host) return
   const title = zh
-    ? '想針對你的產品與市場，找出更多真實公司？'
-    : 'Want to discover more real companies for your product & market?'
+    ? '想找「你自己的產品」的真實海外公司？'
+    : 'Want real overseas companies for your own product?'
   const body = zh
-    ? `公開示範版離線顯示 ${count} 家範例公司，讓你免金鑰就能體驗篩選、排序與證據把關。在私有部署或本機工作流接上你的大模型 API Key（搭配即時網路搜尋／展商名錄），就能針對「${shownProduct} × ${shownCountry}」或任意品類持續擴充 30–100+ 家真實候選名單。`
-    : `This public demo runs offline on ${count} curated sample companies so you can test qualification logic without a key. Connect your own LLM API key with live web search or trade directories in a private deployment to expand "${shownProduct} · ${shownCountry}" (or any product) to 30–100+ verifiable candidates.`
-  const cta = zh ? '查看 API 擴充接法與匯出查詢任務' : 'View API blueprint & export search brief'
-  const pill = zh ? '可擴充架構 · BYOK' : 'EXTENSIBLE · BYOK'
+    ? `公開示範區先用 ${count} 家範例讓你體驗篩選與把關。想換成自己的產品與市場？免寫程式——直接帶走整理好的「找買家指令」貼進你平常用的 ChatGPT、Gemini 或 DeepSeek，或貼入自己的 Gemini API Key 在這裡直接搜「${shownProduct} × ${shownCountry}」的真實公司。`
+    : `This demo uses ${count} sample leads so you can explore the workflow keyless. To search your own product: copy a ready-to-paste buyer prompt into ChatGPT, Gemini, or DeepSeek—or paste a free Gemini API key to search "${shownProduct} · ${shownCountry}" live right here.`
+  const cta = zh ? '開啟三種找真實公司的方式' : 'See 3 ways to find real companies'
+  const pill = zh ? '零程式上手 · 支援真實搜尋' : 'NO-CODE READY · LIVE DISCOVERY'
 
   host.hidden = false
   host.innerHTML = `<div class="live-expand-head">
@@ -165,74 +343,187 @@ export function renderLiveExpandCard(host, { shownProduct, shownCountry, count, 
     <p>${esc(body)}</p>
     <div class="live-expand-actions">
       <button type="button" class="live-expand-btn" data-open-api-blueprint="1">${esc(cta)} →</button>
-      <small>${zh ? '本展示頁維持零外部連線、不收你的金鑰' : 'Public demo stays offline and never collects your API key'}</small>
+      <small>${zh ? '示範區維持離線 · 金鑰絕不存檔或上傳至本站' : 'Demo stays offline · API keys are never saved or sent to this site'}</small>
     </div>`
 }
 
-export function renderApiDialog(dialog, { query, lens, shownProduct, shownCountry, buyerTypeLabel, providerId = 'gemini', viewTab = 'prompt', zh = true }) {
+function renderLiveResultsMarkup(liveState, zh) {
+  if (liveState.loading) {
+    return `<div class="live-loading" role="status">${zh
+      ? '正在透過你的 Gemini API ＋ Google 搜尋即時整理真實企業，約需 6–12 秒…'
+      : 'Searching live companies via your Gemini API + Google Search (about 6–12 seconds)…'}</div>`
+  }
+  if (liveState.error) {
+    return `<div class="live-error" role="alert">${esc(liveState.error)}</div>`
+  }
+  if (!liveState.results) return ''
+
+  const { items = [], groundingUrls = [], rawFallback = '' } = liveState.results
+  if (!items.length && rawFallback) {
+    return `<div class="live-results-wrap">
+      <div class="live-results-head">
+        <b>${zh ? 'Gemini 即時回覆（請人工核對網址）' : 'Live Gemini response (verify URLs manually)'}</b>
+      </div>
+      <pre class="api-code api-code-light">${esc(rawFallback)}</pre>
+    </div>`
+  }
+  if (!items.length) {
+    return `<div class="live-error" role="status">${zh ? '這次搜尋沒有整理出企業名單，試試放寬產品詞或國家名稱。' : 'No structured companies returned. Try broader product or market terms.'}</div>`
+  }
+
+  return `<div class="live-results-wrap" id="liveResultsWrap">
+    <div class="live-results-head">
+      <div>
+        <span class="live-badge-ok">${zh ? `即時搜尋結果 · 共 ${items.length} 家` : `LIVE RESULTS · ${items.length} COMPANIES`}</span>
+        <small>${zh ? '由你的 Gemini API 即時檢索；採購權與下單意願仍屬 UNKNOWN，請先人工核對官網。' : 'Fetched via your Gemini key. Buying authority & intent remain UNKNOWN—verify sites before outreach.'}</small>
+      </div>
+      <button type="button" id="apiExportLiveCsv">${zh ? '下載即時名單 CSV' : 'Export live CSV'}</button>
+    </div>
+    <div class="live-cards">
+      ${items.map(it => `<article class="live-card">
+        <div class="live-card-top">
+          <div>
+            <strong>${esc(it.company)}</strong>
+            <small>${esc([it.channelType, it.country].filter(Boolean).join(' · '))}</small>
+          </div>
+          <span class="live-tier live-tier-${esc(it.tier.toLowerCase())}">${esc(it.tier)}</span>
+        </div>
+        ${it.evidence ? `<p class="live-card-ev">${esc(it.evidence)}</p>` : ''}
+        <p class="live-card-unk"><b>${zh ? '待人工確認：' : 'Verify manually: '}</b>${esc(it.unknowns)}</p>
+        ${it.firstQuestion ? `<p class="live-card-q"><b>${zh ? '首次提問：' : 'First ask: '}</b>${esc(it.firstQuestion)}</p>` : ''}
+        ${it.sourceUrls.length ? `<div class="live-links">${it.sourceUrls.slice(0, 3).map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${idx === 0 && u === it.website ? (zh ? '官網 ↗' : 'Website ↗') : `${zh ? '來源' : 'Source'} ${idx + 1} ↗`}</a>`).join('')}</div>` : ''}
+      </article>`).join('')}
+    </div>
+    ${groundingUrls.length ? `<div class="live-grounding"><small><b>${zh ? 'Google 搜尋參考來源：' : 'Google Search grounding sources: '}</b>${groundingUrls.slice(0, 5).map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.title || g.url)}</a>`).join(' · ')}</small></div>` : ''}
+  </div>`
+}
+
+export function renderApiDialog(dialog, {
+  query,
+  lens,
+  customProduct,
+  customCountry,
+  buyerTypeLabel,
+  modeTab = 'chat',
+  providerId = 'gemini',
+  devOpen = false,
+  sessionKey = '',
+  liveState = { loading: false, error: '', results: null },
+  zh = true,
+}) {
   if (!dialog) return
-  const brief = buildLiveSearchBrief({ query, lens, shownProduct, shownCountry, buyerTypeLabel, providerId, zh })
+  const productVal = customProduct !== undefined ? customProduct : String(query?.product || '')
+  const countryVal = customCountry !== undefined ? customCountry : String(query?.country || '')
+  const brief = buildLiveSearchBrief({
+    query,
+    lens,
+    shownProduct: productVal,
+    shownCountry: countryVal,
+    buyerTypeLabel,
+    providerId,
+    zh,
+  })
   const jsonText = JSON.stringify(brief.jsonSpec, null, 2)
-  const previewText = viewTab === 'json' ? jsonText : brief.promptText
 
   dialog.innerHTML = `<div class="api-head">
       <div>
-        <span class="live-pill">${zh ? 'LIVE DISCOVERY · API 擴充' : 'LIVE DISCOVERY · BYOK'}</span>
-        <h2 id="apiDialogTitle">${zh ? '接上大模型 API Key，把雷達擴充到真實市場' : 'Connect an LLM API key to scale discovery to live markets'}</h2>
+        <span class="live-pill">${zh ? 'LIVE DISCOVERY · 找你自己的客戶' : 'LIVE DISCOVERY · YOUR OWN MARKET'}</span>
+        <h2 id="apiDialogTitle">${zh ? '用你自己的產品，找更多真實海外公司' : 'Find real overseas companies for your own product'}</h2>
       </div>
       <button id="apiClose" type="button" aria-label="${zh ? '關閉' : 'Close'}">✕</button>
     </div>
 
-    <p class="api-lead">${zh
-      ? '單靠大模型記憶容易編造名單；真正可落地的是「大模型 API Key ＋ 即時網路搜尋（Search Grounding）或展商／海關名錄」，再把結果送回 TradeRadar 的雙來源佐證與採購權把關流程。'
-      : 'An LLM alone can hallucinate companies. Real-world discovery pairs your LLM API key with live web search grounding or trade directories, then routes results through TradeRadar’s two-source verification and buyer-authority gates.'}</p>
-
-    <div class="api-compare">
-      <div class="api-col api-col-demo">
-        <b>${zh ? '公開示範模式（目前畫面）' : 'Public Demo Mode (Current)'}</b>
-        <ul>
-          <li>${zh ? '每市場 9 家離線合成樣本，免金鑰即可操作' : '9 offline synthetic leads per market — zero setup'}</li>
-          <li>${zh ? '驗證篩選、供貨試算、優先順序與查核把關' : 'Test filters, supply terms, lenses, and readiness gates'}</li>
-          <li>${zh ? '零外部連線、不記錄或上傳任何商業資料' : 'Zero external calls; all edits stay in your browser'}</li>
-        </ul>
-      </div>
-      <div class="api-col api-col-live">
-        <b>${zh ? '私有部署模式（接上 API Key ＋ 即時搜尋）' : 'Private Deployment (LLM API Key + Live Search)'}</b>
-        <ul>
-          <li>${zh ? '自由輸入任意產品與國家，持續撈取 30–100+ 家真實企業' : 'Search any product & country for 30–100+ live candidates'}</li>
-          <li>${zh ? '強制附原始官網／名錄網址，自動區分 FACT / INFERENCE / UNKNOWN' : 'Enforce source URLs and FACT / INFERENCE / UNKNOWN separation'}</li>
-          <li>${zh ? '金鑰透過環境變數注入後端或本機 CLI，絕不暴露在公開前端' : 'Inject keys via backend or local env vars — never in public HTML'}</li>
-        </ul>
-      </div>
+    <div class="api-mode-tabs" role="tablist" aria-label="${zh ? '選擇使用方式' : 'Choose how to search'}">
+      <button type="button" role="tab" data-api-mode="chat" aria-selected="${modeTab === 'chat'}">
+        <b>${zh ? '方法一｜免 API Key（推薦）' : 'Option 1 · No API Key (Recommended)'}</b>
+        <span>${zh ? '複製指令，直接貼進 ChatGPT / Gemini / DeepSeek' : 'Copy prompt into ChatGPT, Gemini, or DeepSeek'}</span>
+      </button>
+      <button type="button" role="tab" data-api-mode="byok" aria-selected="${modeTab === 'byok'}">
+        <b>${zh ? '方法二｜我有 Gemini API Key' : 'Option 2 · Live Search with Gemini Key'}</b>
+        <span>${zh ? '免後端，直接在此頁面搜出真實企業卡片' : 'Search live companies right inside TradeRadar'}</span>
+      </button>
     </div>
 
-    <div class="api-builder">
-      <div class="api-builder-top">
-        <b>${zh ? '已自動帶入你目前的雷達條件' : 'Synced to your current TradeRadar filters'}</b>
-        <span class="api-chip">${esc(shownProduct)} · ${esc(shownCountry)} · ${esc(buyerTypeLabel || (zh ? '不限類型' : 'Any type'))}</span>
-      </div>
-
-      <div class="api-providers" role="tablist" aria-label="${zh ? '選擇大模型與搜尋架構' : 'Select LLM provider stack'}">
-        ${PROVIDERS.map(p => `<button type="button" role="tab" data-api-provider="${p.id}" aria-selected="${p.id === brief.provider.id}">${esc(p.name)}</button>`).join('')}
-      </div>
-
-      <p class="api-provider-note"><code>${esc(brief.provider.envVar)}</code> · ${esc(brief.provider.modelHint)} — ${esc(zh ? brief.provider.noteZh : brief.provider.noteEn)}</p>
-
-      <div class="api-preview-tabs">
-        <button type="button" data-api-tab="prompt" aria-pressed="${viewTab === 'prompt'}">${zh ? '即時搜尋 Prompt' : 'Discovery Prompt'}</button>
-        <button type="button" data-api-tab="json" aria-pressed="${viewTab === 'json'}">${zh ? 'API 任務規格 JSON' : 'Brief JSON Schema'}</button>
-      </div>
-
-      <pre class="api-code" id="apiPreviewCode">${esc(previewText)}</pre>
-
-      <div class="api-actions">
-        <button type="button" class="primary" id="apiCopyPrompt">${zh ? '複製查詢 Prompt' : 'Copy discovery prompt'}</button>
-        <button type="button" id="apiDownloadJson">${zh ? '下載任務規格 JSON' : 'Download brief JSON'}</button>
-        <span class="api-status" id="apiCopyStatus" role="status" aria-live="polite"></span>
-      </div>
+    <div class="api-quick-inputs">
+      <label>${zh ? '想賣的產品' : 'Product to sell'}
+        <input id="apiCustomProduct" type="text" maxlength="100" value="${esc(productVal)}" placeholder="${zh ? '例如：壓紋壁布、高山茶葉、遮光窗簾' : 'e.g. contract wallpaper, blackout curtains'}">
+      </label>
+      <label>${zh ? '目標國家／市場' : 'Target country / market'}
+        <input id="apiCustomCountry" type="text" maxlength="100" value="${esc(countryVal)}" placeholder="${zh ? '例如：阿拉伯聯合大公國、德國、日本' : 'e.g. UAE, Germany, Japan'}">
+      </label>
     </div>
 
-    <p class="api-security">${zh
-      ? '安全邊界：為保護你的付費金鑰，本公開展示頁不提供也不儲存 API Key 輸入欄。需要實跑真實市場名單時，請複製上方任務規格到本地工作流或私有後端執行，且最終採購權與報價仍由人核定。'
-      : 'Security boundary: This public static page intentionally does not collect or store API keys. Run the exported brief in your local CLI or private backend proxy, and keep final buyer verification human-approved.'}</p>`
+    ${modeTab === 'chat' ? `
+      <section class="api-panel" id="apiPanelChat">
+        <p class="api-lead">${zh
+          ? '沒有 API Key 也完全沒關係！下方已自動依你的產品與國家寫好「找買家指令」——只要一鍵複製，貼進你平常用的 <strong>ChatGPT、Gemini 或 DeepSeek</strong>（記得打開「連網搜尋」），10 秒就能拿到附真實官網與查核清單的候選名單。'
+          : 'No API key required. Copy this tailored buyer-search prompt below and paste it into <strong>ChatGPT, Gemini, or DeepSeek</strong> with Web Search enabled to get verifiable companies, live URLs, and qualifying questions.'}</p>
+
+        <pre class="api-code api-code-light" id="apiPreviewCode">${esc(brief.promptText)}</pre>
+
+        <div class="api-actions">
+          <button type="button" class="primary" id="apiCopyPrompt">${zh ? '一鍵複製「找買家指令」' : 'Copy buyer-search prompt'}</button>
+          <span class="api-status" id="apiCopyStatus" role="status" aria-live="polite"></span>
+        </div>
+
+        <ol class="api-steps">
+          <li>${zh ? '點上方按鈕複製完整指令（上方改產品或國家，指令會同步更新）。' : 'Click copy above (editing product or country updates the prompt live).'}</li>
+          <li>${zh ? '打開你平常用的 ChatGPT、Gemini 或 DeepSeek，確認開啟「連網搜尋 / Web Search」。' : 'Open ChatGPT, Gemini, or DeepSeek and ensure Web Search is turned on.'}</li>
+          <li>${zh ? '貼上送出，即可拿到附官網連結與「首次該問什麼」的真實候選表。' : 'Paste and run to receive verified URLs plus first-contact qualifying questions.'}</li>
+        </ol>
+      </section>
+    ` : `
+      <section class="api-panel" id="apiPanelByok">
+        <div class="api-trust-bar">
+          <span>🔒 ${zh
+            ? '金鑰只暫存在此分頁記憶體，關閉視窗即自動清空；請求由你的瀏覽器直連 Google 官方 API，完全不經過本站伺服器。'
+            : 'Your key stays in browser memory only (cleared when closed) and connects directly to Google’s official API—never through this site.'}</span>
+        </div>
+
+        <div class="api-key-row">
+          <label class="api-key-label">${zh ? '貼上你的 Gemini API Key' : 'Paste your Gemini API Key'}
+            <input id="apiGeminiKey" type="password" autocomplete="off" spellcheck="false" value="${esc(sessionKey)}" placeholder="AIza...">
+          </label>
+          <div class="api-key-btns">
+            <button type="button" class="primary" id="apiRunLive" ${liveState.loading ? 'disabled' : ''}>${liveState.loading ? (zh ? '搜尋中…' : 'Searching…') : (zh ? '立即搜尋真實公司' : 'Search live companies')}</button>
+            <button type="button" id="apiClearKey">${zh ? '清除金鑰' : 'Clear key'}</button>
+          </div>
+        </div>
+
+        <details class="api-howto">
+          <summary>${zh ? '還沒有 Gemini API Key？1 分鐘免費申請步驟（免綁卡）' : 'Need a free Gemini API key? 1-minute setup'}</summary>
+          <ol>
+            <li>${zh ? '前往 Google AI Studio（aistudio.google.com）以 Google 帳號登入。' : 'Sign in to Google AI Studio (aistudio.google.com).'}</li>
+            <li>${zh ? '點左側「Get API key」→「Create API key」，複製以 AIza 開頭的金鑰。' : 'Click "Get API key" → "Create API key" and copy the AIza... key.'}</li>
+            <li>${zh ? '貼回上方欄位按下「立即搜尋真實公司」，即可用 Google 搜尋直接抓出真實名單卡片。' : 'Paste it above and click Search live companies to fetch real leads via Google Search.'}</li>
+          </ol>
+        </details>
+
+        ${renderLiveResultsMarkup(liveState, zh)}
+      </section>
+    `}
+
+    <details class="api-dev-fold" id="apiDevFold" ${devOpen ? 'open' : ''}>
+      <summary>${zh
+        ? '方法三｜公司團隊想長期自動跑？查看四家模型私有部署與 JSON 規格（Gemini / OpenAI / Claude / DeepSeek）'
+        : 'Option 3 · Team deployment & developer JSON spec (Gemini / OpenAI / Claude / DeepSeek)'}</summary>
+      <div class="api-dev-body">
+        <p class="api-dev-note">${zh
+          ? '給企業主管與工程師：正式導入公司團隊時，實務上由內部後端統一管理環境變數金鑰（支援 Gemini、OpenAI、Claude 與 DeepSeek 搭配搜尋工具或海關名錄），業務同仁登入就能直接跑，不需各自管理 API Key。'
+          : 'For engineering & commercial leads: in production team deployments, API keys live on a private backend (supporting Gemini, OpenAI, Claude, and DeepSeek + web search/directory MCP) so sales reps never manage keys manually.'}</p>
+
+        <div class="api-providers" role="tablist" aria-label="${zh ? '選擇大模型與搜尋架構' : 'Select LLM provider stack'}">
+          ${PROVIDERS.map(p => `<button type="button" role="tab" data-api-provider="${p.id}" aria-selected="${p.id === brief.provider.id}">${esc(p.name)}</button>`).join('')}
+        </div>
+
+        <p class="api-provider-note"><code>${esc(brief.provider.envVar)}</code> · ${esc(brief.provider.modelHint)} — ${esc(zh ? brief.provider.noteZh : brief.provider.noteEn)}</p>
+
+        <pre class="api-code" id="apiJsonSpecCode">${esc(jsonText)}</pre>
+
+        <div class="api-actions">
+          <button type="button" id="apiDownloadJson">${zh ? '下載任務規格 JSON' : 'Download brief JSON'}</button>
+          <span class="api-status" id="apiDevStatus" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </details>`
 }

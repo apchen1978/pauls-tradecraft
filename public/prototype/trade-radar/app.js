@@ -8,7 +8,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=4'
 import { copy, icon } from './copy.js'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=1'
-import { buildLiveSearchBrief, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=1'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=2'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
 import { renderGuide, tier, tierClass } from './guide.js?v=6'
@@ -50,7 +50,8 @@ try {
   }
 } catch { persisted=false }
 let view='all', filter='', sort='score', selected, rows=[], visible=[], report
-let apiProvider='gemini', apiTab='prompt'
+let apiMode='chat', apiProvider='gemini', apiDevOpen=false, apiCustomProduct, apiCustomCountry, sessionGeminiKey=''
+let liveSearchState={loading:false,error:'',results:null}
 const state = id=>pool[id] ?? {status:'new',checks:[]}
 const getChecks = id=>normalizeChecks(state(id).checks)
 const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
@@ -240,7 +241,7 @@ function shell() {
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
-    <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Scale with LLM API','接上 API 找更多公司')}</button>
+    <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Find real companies','找更多真實公司')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl'}
@@ -371,14 +372,19 @@ function list() {
 }
 
 function apiBlueprintContext() {
+  const shownProd = shown(query.product)
+  const shownCtry = shown(query.country) || t('Any market','不限國家')
   return {
     query,
     lens,
-    shownProduct: shown(query.product),
-    shownCountry: shown(query.country) || t('Any market','不限國家'),
+    customProduct: apiCustomProduct !== undefined ? apiCustomProduct : shownProd,
+    customCountry: apiCustomCountry !== undefined ? apiCustomCountry : shownCtry,
     buyerTypeLabel: query.type ? label(types[query.type]) : t('Any buyer type','不限客戶類型'),
+    modeTab: apiMode,
     providerId: apiProvider,
-    viewTab: apiTab,
+    devOpen: apiDevOpen,
+    sessionKey: sessionGeminiKey,
+    liveState: liveSearchState,
     zh,
   }
 }
@@ -668,37 +674,42 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='guideOpen') $('guide').showModal()
   if(b.id==='apiBlueprintOpen' || b.dataset.openApiBlueprint) {
+    apiCustomProduct=undefined
+    apiCustomCountry=undefined
     renderApiDialog($('apiDialog'), apiBlueprintContext())
     $('apiDialog').showModal()
     return
   }
   if(b.id==='apiClose') { $('apiDialog').close(); return }
+  if(b.dataset.apiMode) {
+    apiMode=b.dataset.apiMode
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    $('apiDialog').querySelector(`[data-api-mode="${apiMode}"]`)?.focus({preventScroll:true})
+    return
+  }
   if(b.dataset.apiProvider) {
     apiProvider=b.dataset.apiProvider
+    apiDevOpen=true
     renderApiDialog($('apiDialog'), apiBlueprintContext())
     $('apiDialog').querySelector(`[data-api-provider="${apiProvider}"]`)?.focus({preventScroll:true})
     return
   }
-  if(b.dataset.apiTab) {
-    apiTab=b.dataset.apiTab
-    renderApiDialog($('apiDialog'), apiBlueprintContext())
-    $('apiDialog').querySelector(`[data-api-tab="${apiTab}"]`)?.focus({preventScroll:true})
-    return
-  }
   if(b.id==='apiCopyPrompt') {
-    const brief=buildLiveSearchBrief(apiBlueprintContext())
+    const ctx=apiBlueprintContext()
+    const brief=buildLiveSearchBrief({ ...ctx, shownProduct: ctx.customProduct, shownCountry: ctx.customCountry })
     const status=$('apiCopyStatus')
     try {
       await navigator.clipboard.writeText(brief.promptText)
-      if(status) status.textContent=t('Prompt copied','已複製查詢 Prompt')
-      notify(t('Discovery prompt copied','已複製即時搜尋 Prompt'))
+      if(status) status.textContent=t('Prompt copied — paste into your AI chat','已複製！直接貼進 ChatGPT / Gemini / DeepSeek 即可')
+      notify(t('Buyer-search prompt copied','已複製找買家指令'))
     } catch {
       if(status) status.textContent=t('Select and copy the text above','請手動複製上方文字')
     }
     return
   }
   if(b.id==='apiDownloadJson') {
-    const brief=buildLiveSearchBrief(apiBlueprintContext())
+    const ctx=apiBlueprintContext()
+    const brief=buildLiveSearchBrief({ ...ctx, shownProduct: ctx.customProduct, shownCountry: ctx.customCountry })
     const blob=new Blob([JSON.stringify(brief.jsonSpec,null,2)],{type:'application/json;charset=utf-8'})
     const a=Object.assign(document.createElement('a'),{
       href:URL.createObjectURL(blob),
@@ -706,9 +717,52 @@ document.addEventListener('click',async e=>{
     })
     a.click()
     URL.revokeObjectURL(a.href)
-    const status=$('apiCopyStatus')
+    const status=$('apiDevStatus')
     if(status) status.textContent=t('Brief JSON downloaded','已下載任務規格 JSON')
     notify(t('Live search brief JSON downloaded','已下載 API 任務規格 JSON'))
+    return
+  }
+  if(b.id==='apiClearKey') {
+    sessionGeminiKey=''
+    liveSearchState={loading:false,error:'',results:null}
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    notify(t('API key and live results cleared from memory','已從記憶體清除金鑰與搜尋結果'))
+    return
+  }
+  if(b.id==='apiRunLive') {
+    const ctx=apiBlueprintContext()
+    liveSearchState={loading:true,error:'',results:null}
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    try {
+      const results=await runLiveGeminiSearch({
+        apiKey: sessionGeminiKey,
+        product: ctx.customProduct,
+        country: ctx.customCountry,
+        buyerType: ctx.buyerTypeLabel,
+        strict: Boolean(query.strict),
+        lens,
+        mustInclude: query.extra,
+        exclude: query.exclude,
+        zh,
+      })
+      liveSearchState={loading:false,error:'',results}
+    } catch(err) {
+      liveSearchState={loading:false,error:err?.message||t('Search failed','搜尋失敗'),results:null}
+    }
+    renderApiDialog($('apiDialog'), apiBlueprintContext())
+    return
+  }
+  if(b.id==='apiExportLiveCsv') {
+    const items=liveSearchState?.results?.items||[]
+    if(!items.length) return
+    const blob=new Blob([buildLiveCsv(items,zh)],{type:'text/csv;charset=utf-8'})
+    const a=Object.assign(document.createElement('a'),{
+      href:URL.createObjectURL(blob),
+      download:`trade-radar-live-results-${lang()}.csv`,
+    })
+    a.click()
+    URL.revokeObjectURL(a.href)
+    notify(t('Live results CSV exported','已下載即時搜尋名單 CSV'))
     return
   }
   if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
@@ -750,6 +804,22 @@ document.addEventListener('change',async e=>{
   if(id!=='stage') render()
   $(id)?.focus({preventScroll:true})
 })
+$('apiDialog').addEventListener('input',e=>{
+  const id=e.target.id
+  if(id==='apiGeminiKey') { sessionGeminiKey=e.target.value; return }
+  if(id==='apiCustomProduct') apiCustomProduct=e.target.value
+  else if(id==='apiCustomCountry') apiCustomCountry=e.target.value
+  else return
+  const ctx=apiBlueprintContext()
+  const brief=buildLiveSearchBrief({ ...ctx, shownProduct: ctx.customProduct, shownCountry: ctx.customCountry })
+  const pEl=$('apiPreviewCode')
+  if(pEl) pEl.textContent=brief.promptText
+  const jEl=$('apiJsonSpecCode')
+  if(jEl) jEl.textContent=JSON.stringify(brief.jsonSpec,null,2)
+})
+$('apiDialog').addEventListener('toggle',e=>{
+  if(e.target?.id==='apiDevFold') apiDevOpen=Boolean(e.target.open)
+},true)
 mobile.onchange=()=>{
   $('drawer').close()
   $('drawer').innerHTML=$('panel').innerHTML=''
