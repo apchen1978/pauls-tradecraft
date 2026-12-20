@@ -193,6 +193,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       }
       ctx.fillStyle = "rgba(50,25,8,.35)"; ctx.fillRect(0, r * plank, w, 1.5);
     }
+    // Paul 2026-12-20 (floor, finer): broad soft patches of light and shade so the 2.6 repeats of this picture do not read as a pattern (kept inside the picture so its edges still match; its own generator keeps the room's random stream as it was)
+    for (let k = 0; k < 16; k++) { const s1 = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, s2 = Math.abs(Math.sin(k * 78.233) * 12543.7) % 1, s3 = Math.abs(Math.sin(k * 39.425) * 9871.3) % 1;
+      const cx = 190 + s1 * (w - 380), cy = 190 + s2 * (h - 380), r = 110 + s3 * 80, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, k % 2 ? "rgba(255,226,170,.10)" : "rgba(60,30,10,.10)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
     noise(ctx, w, h, .03, 20000);
   });
   floorTex.repeat.set(2.6, 2.6);
@@ -235,7 +239,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   };
   const FRONT = BACK + D;
   const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
-  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55, bumpMap: floorTex, bumpScale: 1.2 }); // the plank joints and grain also catch light a little (the oak picture doubles as its own bump map)
   const floor = add(new THREE.PlaneGeometry(W, D), floorMat, 0, 0, BACK + D / 2, false);
   floor.rotation.x = -Math.PI / 2;
   // back wall = one shape with the window cut out, so a wallpaper covers the whole wall, around the window too
@@ -259,6 +263,14 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // side walls and ceiling cast too: otherwise window light leaks through them (a bright band on the right wall, a patch at the left)
   [-1, 1].forEach((s) => { add(new THREE.PlaneGeometry(D, H + .3), s === 1 ? entrySideMat : sideMat, s * W / 2, H / 2 - .15, BACK + D / 2, true).rotation.y = -s * Math.PI / 2; });
   add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: "#f6f2ea", emissive: "#f6f2ea", emissiveIntensity: .12 }), 0, H, BACK + D / 2, true).rotation.x = Math.PI / 2;
+  // Paul 2026-12-20 (ceiling, finer): a plain stepped crown moulding round the ceiling (two bands, 1.6 and 3.4 cm out), one merged mesh in the skirting colour, so the walls end in a built edge instead of meeting the ceiling plane
+  { const cm = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 }), g = [];
+    const band = (len, hgt, proj, wall) => { // wall: 0 back, 1 front, 2 left, 3 right; the box hangs from the ceiling and stands out from the wall
+      const horiz = wall < 2, geo = new THREE.BoxGeometry(horiz ? len : proj, hgt, horiz ? proj : len);
+      const x = wall === 2 ? -W / 2 + proj / 2 : wall === 3 ? W / 2 - proj / 2 : 0, z = wall === 0 ? BACK + proj / 2 : wall === 1 ? BACK + D - proj / 2 : BACK + D / 2;
+      g.push(geo.translate(x, H - hgt / 2, z)); };
+    for (const [hgt, proj] of [[.032, .016], [.016, .034]]) { band(W, hgt, proj, 0); band(W, hgt, proj, 1); band(D - 2 * proj, hgt, proj, 2); band(D - 2 * proj, hgt, proj, 3); }
+    const crown = new THREE.Mesh(mergeGeometries(g, false), cm); crown.name = "ceiling-crown"; crown.castShadow = false; crown.receiveShadow = true; scene.add(crown); }
   const wood = new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: .6 });
   const skirting = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 });
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, BACK + .01, false);
@@ -3956,6 +3968,7 @@ let lanternMat = null;
     const floorFinish = FLOORS[state.floor];
     floorMat.map = cache["floor-" + state.floor] ||= floorFinish.tex();
     floorMat.map.repeat.set(...floorFinish.repeat);
+    floorMat.bumpMap = state.floor === "oak" ? floorMat.map : null;
     floorMat.color.set("#ffffff");
     floorMat.roughness = state.floor === "oak" ? (({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55) : floorFinish.roughness;
     floorMat.metalness = floorFinish.metalness;

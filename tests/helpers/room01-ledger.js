@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 272518, meshes: 423 }),
+  scene: Object.freeze({ vertices: 272710, meshes: 424 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 135, phone: 106 }),
+  openingDrawCalls: Object.freeze({ desktop: 136, phone: 107 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 133, family: 133, tech: 134, chic: 133, slow: 138, golden: 135, tv: 139 }),
-    phone: Object.freeze({ rain: 104, family: 104, tech: 105, chic: 104, slow: 109, golden: 106, tv: 110 }),
+    desktop: Object.freeze({ rain: 134, family: 134, tech: 135, chic: 134, slow: 139, golden: 136, tv: 140 }),
+    phone: Object.freeze({ rain: 105, family: 105, tech: 106, chic: 105, slow: 110, golden: 107, tv: 111 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -69,6 +69,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-14", change: "the little robot, finer (Paul): a crisp sage belt band instead of the faded vertex-colour belt, a graphite visor bezel with a thin lit edge, two ear modules, a small antenna with a lit tip and a glossy clear coat; both robots (the door robot is a clone, its belt terracotta); three new meshes on each (details, lit parts, belt) = +6 meshes, +6,826 vertices and +3 opening draw calls on both widths, measured with the same flow against clean main at 248,448 / 413 / 136 desktop / 106 phone", vertices: 255274, meshes: 419, desktopCalls: 139, phoneCalls: 109 },
     { date: "2026-12-20", change: "the front-door wall (Paul): a Taiwanese genkan drop-off zone (terrazzo tile patch, oak threshold with a brass inlay), a three-flap shoe cabinet with a key dish and a small succulent, a walnut key board with an EasyCard, a house-key ring and a tagged key on its pegs; the clogs and umbrella stand moved onto the tile; on phones the entry view is shifted down so less bare ceiling shows (camera view offset, no geometry): +4 meshes, +15,156 vertices, the middle flap of the shoe cabinet tipped open with four shoes inside", vertices: 270430, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
     { date: "2026-12-20", change: "the front-door shoe cabinet, second pass (Paul: the coloured things inside did not read as shoes; make it look like fine wood): the shoes are gone and the open bay is empty; the cabinet is built from real boards (sides, back, bottom, dividers, top) so the bay has depth, with a grain picture on one textured mesh, a fluted slat front on each flip-flap, brass pulls and a shadow gap under the top; same mesh count, +2,088 vertices", vertices: 272518, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
+    { date: "2026-12-20", change: "floor and ceiling, finer: a stepped crown moulding round the ceiling (one merged mesh, 192 vertices, +1 draw call) and the oak floor picture gets broad soft patches of light and shade plus a bump map from itself so plank joints and grain catch light; no other geometry", vertices: 272710, meshes: 424, desktopCalls: 136, phoneCalls: 107 },
   ]),
 });
 
