@@ -774,16 +774,18 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(dlg).toContainText('GEMINI_API_KEY')
     await fit()
 
-    // Switch provider to OpenAI & Claude, then inspect JSON brief tab
+    // Switch provider to OpenAI, Claude & DeepSeek, then inspect JSON brief tab
     await dlg.locator('[data-api-provider="openai"]').click()
     await expect(dlg).toContainText('OPENAI_API_KEY')
     await dlg.locator('[data-api-provider="claude"]').click()
     await expect(dlg).toContainText('ANTHROPIC_API_KEY')
+    await dlg.locator('[data-api-provider="deepseek"]').click()
+    await expect(dlg).toContainText('DEEPSEEK_API_KEY')
     await dlg.locator('[data-api-tab="json"]').click()
     const jsonText=await dlg.locator('#apiPreviewCode').innerText()
     const parsed=JSON.parse(jsonText)
     expect(parsed.schemaVersion).toBe('trade-radar.live-brief.v1')
-    expect(parsed.provider.id).toBe('claude')
+    expect(parsed.provider.id).toBe('deepseek')
     expect(parsed.guardrails.autoOutreachAllowed).toBe(false)
 
     // Copy prompt & download JSON brief cleanly offline

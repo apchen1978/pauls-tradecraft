@@ -36,6 +36,15 @@ export const PROVIDERS = Object.freeze([
     noteZh: '搭配內建 Web Search 工具或公司內部展商／海關名錄 MCP，將初篩名單交由同一套證據分級與人工審核門檻過濾。',
     noteEn: 'Pair Claude with built-in web search or an internal directory/customs MCP server, then apply the same evidence gates before outreach.',
   },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek API + Search / MCP',
+    envVar: 'DEEPSEEK_API_KEY',
+    modelHint: 'deepseek-chat / deepseek-reasoner (OpenAI-compatible)',
+    searchTool: 'Web Search API (Tavily/Brave) or Trade Directory MCP',
+    noteZh: '相容 OpenAI SDK 格式且批量篩選成本低；外掛即時網路搜尋（Tavily／Brave）或展商名錄 MCP 後，適合大批量初篩，再交由人工核實採購權。',
+    noteEn: 'OpenAI-compatible SDK with low batch-screening cost; pair with live web search (Tavily/Brave) or a directory MCP server for high-volume screening before human review.',
+  },
 ])
 
 const LENS_LABELS = {
