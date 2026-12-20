@@ -22,7 +22,7 @@ for (const width of [390, 1440]) {
     await page.waitForFunction(() => __room.rightWallArt().ready);
     const art = await page.evaluate(() => __room.rightWallArt());
     expect(art.loaded).toBe(true);
-    expect(art.file).toBe(width === 390 ? "right-wall-harbor-mobile-v1.webp" : "right-wall-harbor-v1.webp");
+    expect(art.file).toBe(width === 390 ? "right-wall-harbor-mobile-v2.webp" : "right-wall-harbor-v2.webp");
     expect(art.size).toEqual(width === 390 ? [800, 533] : [1024, 683]);
     expect(art.painting.max[2] - art.painting.min[2]).toBeCloseTo(1.2, 5);
     expect(art.painting.max[1] - art.painting.min[1]).toBeCloseTo(.8, 5);
@@ -51,7 +51,7 @@ test("missing painting keeps a solid framed fallback and a usable room", async (
 });
 
 test("gallery lighting is local, mood-aware, and image variants stay in budget", async ({ page }) => {
-  for (const file of ["right-wall-harbor-v1.webp", "right-wall-harbor-mobile-v1.webp"]) {
+  for (const file of ["right-wall-harbor-v2.webp", "right-wall-harbor-mobile-v2.webp"]) {
     expect((await stat(`public/prototype/roomverse-3d/tex/${file}`)).size).toBeLessThanOrEqual(90000);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -55,12 +55,12 @@ export const PIECES = [
     made: { zh: "Paul 定主題與方向，AI 繪製港口構圖，將人物與機器人一起畫進油畫質感的場景。", en: "Paul chose the theme and direction. AI painted the harbour composition, with people and robots together in an oil-painting setting." },
   },
   {
-    id: "modern-harbor", date: "2026-10-20", frame: "gilt-classic", width: 1024, height: 683,
-    image: "assets/modern-harbor.webp", imageSmall: "assets/modern-harbor-mobile.webp", thumbnail: "assets/modern-harbor-thumb.webp",
+    id: "modern-harbor", date: "2026-12-21", frame: "gilt-classic", width: 1024, height: 683,
+    image: "assets/modern-harbor.webp?v=2", imageSmall: "assets/modern-harbor-mobile.webp?v=2", thumbnail: "assets/modern-harbor-thumb.webp?v=2",
     title: { zh: "晨光裡的港口", en: "A Harbour in Morning Light" },
-    alt: { zh: "金色晨光照著現代貨櫃船與岸橋，岸邊的人和機器人協作搬貨，遠處有通用造型的飛行車。", en: "Golden dawn over modern container ships and a gantry crane, with people and robots handling cargo and a generic flying vehicle in the distance." },
+    alt: { zh: "晨光灑在貨櫃船旁的拖船上。碼頭工人和機器人各托著木箱的一端，飛行車掠過遠處的山城。", en: "Morning light falls on a tug beside a container ship. A dockworker and a robot each support one end of a crate as a flying car passes above the hillside town." },
     caption: { zh: "把帆船換成現代貨櫃船，保留同一份晨光與協作的想像。這幅畫也掛在 ROOMVERSE 的房間裡。", en: "Modern container ships take the place of sails, keeping the same imagined morning light and collaboration. This painting also hangs in the ROOMVERSE room." },
-    made: { zh: "Paul 指定改用現代貨船與岸橋；AI 修整構圖與細節，沿用已完成的 ROOMVERSE 掛畫。", en: "Paul asked for modern cargo ships and a gantry crane. AI refined the composition and details; the gallery reuses the completed ROOMVERSE painting." },
+    made: { zh: "Paul 選了現代貨船和岸橋。AI 沿用原畫的山城與港灣，重繪晨霧中的船隻，細畫工人與機器人合抬木箱的姿勢。", en: "Paul chose modern cargo ships and a gantry crane. AI kept the original hillside town and bay, refining the ships in the morning haze and the way the dockworker and robot lift the crate together." },
   },
   {
     id: "harbor-dusk", date: "2026-12-21", frame: "gilt-classic", width: 1672, height: 941,

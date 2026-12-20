@@ -145,7 +145,7 @@ test("collection: bilingual records, local images, provenance and required-field
   const harbour = manifest.filter((p) => ["imagined-harbor", "modern-harbor"].includes(p.id));
   for (const record of harbour) {
     const full = record.derivatives[0];
-    const source = record.id === "modern-harbor" ? "public/prototype/roomverse-3d/tex/right-wall-harbor-v1.webp" : null;
+    const source = record.id === "modern-harbor" ? "public/prototype/roomverse-3d/tex/right-wall-harbor-v2.webp" : null;
     if (source) expect(readFileSync(`public/gallery/assets/${full.file}`).equals(readFileSync(source))).toBe(true);
   }
 });

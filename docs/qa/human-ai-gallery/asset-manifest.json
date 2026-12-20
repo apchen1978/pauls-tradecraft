@@ -63,32 +63,32 @@
   },
   {
     "id": "modern-harbor",
-    "source": "right-wall-harbor-v1.png",
-    "sourceSha256": "33a61ee6d52cd66ddf7cc5721af815edfa3e069d46353a74a3893c950f6c8376",
+    "source": "docs/gallery/sources/modern-harbor-morning.png",
+    "sourceSha256": "7329ba2c96c4337891eac0ba9893db6ed1c44e5a2365eecd7a72cd79de7036e9",
     "derivatives": [
       {
         "file": "modern-harbor.webp",
         "width": 1024,
         "height": 683,
-        "bytes": 89276,
-        "quality": "existing approved file, unchanged",
-        "sha256": "796ba00b00c374f85f1ee725a33dbc3934f436728eebde9af0d547bf37f9ad28"
+        "bytes": 88320,
+        "quality": 46,
+        "sha256": "9629738c433d10534507cf3a99c1fec09ac02c3de161c65a2c564a878985734c"
       },
       {
         "file": "modern-harbor-mobile.webp",
         "width": 800,
         "height": 533,
-        "bytes": 86164,
-        "quality": "existing approved file, unchanged",
-        "sha256": "a569c6179fb927ab38e94f578f2793c0e8a4691552915fc1614773b3e51b732a"
+        "bytes": 74174,
+        "quality": 65,
+        "sha256": "1e8f2fc1e6f6da276515d4663b1fc1390c0f550010bc50b4d03a2de1040b1844"
       },
       {
         "file": "modern-harbor-thumb.webp",
         "width": 480,
         "height": 320,
-        "bytes": 44524,
-        "quality": 84,
-        "sha256": "b6146a5c3d98076e7088a71a31b01e2838417c855b75d6eefe099964cb03f197"
+        "bytes": 33666,
+        "quality": 75,
+        "sha256": "0b8b0b911fb9f142b9c550f5dd3a98519fbcb8b7b5cc9b6b11229983ebbc094f"
       }
     ]
   },

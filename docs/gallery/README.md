@@ -25,7 +25,7 @@
 | id | 原始來源與製作證據 |
 | --- | --- |
 | imagined-harbor | Paul 核准保留的帆船版；桌面右牆畫作來源包 `畫廊第1幅_想像的港口`，內含原 PNG、asset-metadata.json；上層 PROMPT_concept-B.md 記錄內建 ImageGen 構圖。1024／800px WebP 原檔直接沿用。 |
-| modern-harbor | #397（main 87455c8）；`public/prototype/roomverse-3d/tex/right-wall-harbor-v1.webp` 與 mobile 版原檔直接沿用；原 PNG 及提示詞保留桌面右牆畫作正式版包。 |
+| modern-harbor | 以 #397 的右牆畫作原稿為底，參考黃昏、星夜兩幅，用 ImageGen 精修。新版原稿 `docs/gallery/sources/modern-harbor-morning.png`，畫廊與 Room 01、02 共用相同的桌機及手機圖（right-wall-harbor v2）。 |
 | trade-street | 本輪桌面畫廊提案包 `trade-street-painterly-v2.png`；PROMPT_v1_exact.txt 與 PROMPTS.md 記錄 ImageGen 生成及 Paul 的筆觸修改；正式 PNG／1024／800px WebP 另存桌面 `貿易街完稿`。參考既有貿易街地圖與 app.js mapAlt／handoff.js，不新增世界設定。 |
 | nightglow-together | `prototype/teammate-type/assets/nightglow-finale-postcard.png`；Git b4205d7、4251cd6；`.github/qa/december-lamp-story/ART.md` 記錄 ImageGen、站位及細節調整。既有正式站終章可見，本輪僅技術縮圖。 |
 | clocktower-map | Git 3048bcc／#247；既有 `easter-clocktower.webp`。桌面封存的彩蛋交稿包含 `原稿/easter-clocktower.png`、README.md 和 ImageGen 方法；本輪由原 PNG 技術縮圖。 |

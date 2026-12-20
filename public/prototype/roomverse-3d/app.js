@@ -1099,7 +1099,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       rightArtDiffuser = new THREE.MeshStandardMaterial({ color: "#ffe6b9", emissive: "#ffd59a", emissiveIntensity: 0, roughness: .7 });
       piece(new THREE.PlaneGeometry(.45, .025), rightArtDiffuser, 0, .515, .17, "right-wall-light-diffuser").rotation.x = Math.PI / 2;
       updateRightArtLight(shown ?? lights());
-      const name = compactRender ? "right-wall-harbor-mobile-v1" : "right-wall-harbor-v1";
+      const name = compactRender ? "right-wall-harbor-mobile-v2" : "right-wall-harbor-v2";
       image(name, false, (texture) => {
         rightPaintingMat.map = texture; rightPaintingMat.emissiveMap = texture;
         rightPaintingMat.color.set("#ffffff"); rightPaintingMat.needsUpdate = true;
