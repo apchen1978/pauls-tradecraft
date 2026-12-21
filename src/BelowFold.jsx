@@ -74,7 +74,6 @@ export default function BelowFold({ onReady }) {
     <>
       <div id="business-stories">
         <BeforeSailingFeature />
-        <MgQuickPlay />
         <OrchestrationFeature />
         <OneDeal />
         <GarageFeature name="sample" />
@@ -89,6 +88,7 @@ export default function BelowFold({ onReady }) {
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
       <DecisionMoment />
+      <MgQuickPlay />
       <AnimatedStories />
       <GamingWorld />
       <Showcase />

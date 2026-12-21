@@ -10,7 +10,7 @@ export default function TradeRadarFeature() {
         href={`/prototype/trade-radar/?lang=${lang}`}
         className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
-        <div className="relative h-40 overflow-hidden md:h-full">
+        <div className="relative h-[clamp(120px,calc(25svh-60px),160px)] overflow-hidden md:h-full">
           <img
             src="/images/cover-trade-radar-800.webp"
             srcSet="/images/cover-trade-radar-800.webp 800w, /images/cover-trade-radar.webp 1200w"

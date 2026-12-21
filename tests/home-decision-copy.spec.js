@@ -57,9 +57,9 @@ for (const lang of ["zh", "en"]) {
 
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
-    const links = page.locator("#before-sailing a, #mg-quick-play a, #trade-radar a, #multi-agent-run a, #one-deal ol a");
-    await expect(links).toHaveCount(8);
-    await expect(links.nth(3)).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang);
+    const links = page.locator("#before-sailing a, #trade-radar a, #multi-agent-run a, #one-deal ol a");
+    await expect(links).toHaveCount(7);
+    await expect(links.nth(2)).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang);
     await expect(links.first()).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
     await links.first().focus();
     for (const link of await page.locator("[data-testid=hero-works] li a").all()) {
@@ -68,7 +68,7 @@ for (const lang of ["zh", "en"]) {
     }
     await page.keyboard.press("Tab");
     await expect(links.nth(1)).toBeFocused();
-    for (let i = 2; i < 8; i++) {
+    for (let i = 2; i < 7; i++) {
       await page.keyboard.press("Tab");
       await expect(links.nth(i)).toBeFocused();
       await expect(links.nth(i)).toHaveCSS("outline-style", "solid");

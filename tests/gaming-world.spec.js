@@ -82,7 +82,7 @@ for (const lang of ["zh", "en"]) {
         await expect(mg).toBeVisible();
       }
 
-      // TradeRadar leads the shelf. MG follows Before Sailing.
+      // TradeRadar leads the shelf. MG introduces the creative section.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
@@ -93,9 +93,9 @@ for (const lang of ["zh", "en"]) {
         const about = document.getElementById("about");
         return Boolean(document.querySelector("#selected-works > #trade-radar") &&
           document.querySelector("#selected-works + .portfolio-shelf") &&
-          business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
-          quickPlay.nextElementSibling.id === "multi-agent-run" &&
-          quickPlay.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
+          business.querySelector("#before-sailing").nextElementSibling.id === "multi-agent-run" &&
+          business.querySelector("#multi-agent-run").nextElementSibling === business.querySelector("#one-deal") &&
+          quickPlay.nextElementSibling.id === "animated-stories" &&
           business.nextElementSibling === about);
       })).toBe(true);
 

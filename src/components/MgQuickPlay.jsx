@@ -27,7 +27,7 @@ export default function MgQuickPlay() {
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-semibold tracking-wide text-gold">{en ? "Take a break" : "放鬆一下 · Take a break"}</span>
           <span className="mt-0.5 block text-lg font-semibold leading-tight text-bone lg:text-2xl">{en ? "Meet MG, the desk pet" : "來跟桌寵 MG 一起玩"}<ArrowUpRight size={16} aria-hidden="true" className="ml-1 inline align-[-2px] text-gold min-[560px]:hidden" /></span>
-          <span className="mt-1 block text-xs leading-snug text-moss lg:text-sm">{en ? "Serious business work on both sides, so catch your breath here: dress-up, a 15-second fish game, a small surprise every day." : "前後都是認真的商務作品，先在這裡喘口氣：換裝、15 秒接小魚乾，每天一個小驚喜。"}</span>
+          <span className="mt-1 block text-xs leading-snug text-moss lg:text-sm">{en ? "Dress up MG, catch fish in 15 seconds and discover a little surprise each day." : "替 MG 換裝，挑戰 15 秒接小魚乾，每天還有一個小驚喜。"}</span>
         </span>
         <span className="hidden min-[560px]:inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber/40 px-3 py-2.5 text-sm font-semibold text-gold transition-colors group-hover:bg-amber/12 lg:px-5 lg:py-3 lg:text-base">
           {en ? "Go see MG" : "去找 MG 玩"} <ArrowUpRight size={14} aria-hidden="true" />

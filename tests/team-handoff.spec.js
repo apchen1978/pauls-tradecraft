@@ -7,7 +7,10 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("/?lang=" + lang);
     await expect(page.locator(".hero-start")).toBeInViewport();
-    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-qa-title`);
+    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-cards-title`);
+    await page.locator(".hero-proof").click();
+    await expect(page.locator("#orch-cards-title")).toBeInViewport();
+    await page.goBack();
     await page.locator(".hero-start").click();
     const advance = key => page.locator(`#firstOrder [data-day="${key}"]`).click();
     await advance("brief");
