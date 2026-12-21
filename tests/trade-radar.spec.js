@@ -980,6 +980,18 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     await expect(preview).not.toContainText(lang==='zh'?'供貨／試單假設：':'Trial / supply assumption:')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await dlg.locator('#apiClose').click()
+
+    // Backpack supply simulator never leaks self-entered EXW price into copied prompt
+    await page.locator('[data-market="3"]').click()
+    await expect(page.locator('#price')).toBeVisible()
+    await page.locator('#apiBlueprintOpen').click()
+    await expect(preview).toContainText(lang==='zh'?'供貨／試單假設：':'Trial / supply assumption:')
+    await expect(preview).not.toContainText('EXW')
+    await expect(preview).not.toContainText('US$')
+    const bpSpec=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
+    expect(bpSpec.criteria.trialAssumption).not.toContain('EXW')
+    expect(bpSpec.criteria.trialAssumption).not.toContain('US$')
+    await dlg.locator('#apiClose').click()
     expect(issues).toEqual([])
   })
 }

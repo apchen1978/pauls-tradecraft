@@ -408,8 +408,6 @@ function currentTrialAssumption(effectiveProduct) {
     const moq = $('moq')?.valueAsNumber
     if (!Number.isInteger(moq) || moq < 1) return ''
     const parts = [t(`MOQ ${moq} units`, `起訂量 ${moq} 件`)]
-    const price = $('price')?.valueAsNumber
-    if (Number.isFinite(price) && price > 0) parts.push(`EXW US$${price.toFixed(2)}`)
     const days = $('days')?.valueAsNumber
     if (Number.isInteger(days) && days >= 1 && days <= 365) parts.push(t(`lead time ${days} days`, `交期 ${days} 天`))
     const audit = $('audit')?.value
