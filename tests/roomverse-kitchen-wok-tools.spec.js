@@ -60,7 +60,7 @@ test("wok station has one reduced wall board, five American-style tools, grinder
   expect(board.max[2], "the board is on the sink run, not the wok wall").toBeLessThan(-1.80); // its front edge stays behind the counter edge at -1.75
   expect(board.max[0], "the board sits past the hob").toBeGreaterThan(1.9);
 
-  // Oil bottle is a small, unbranded dark-glass retail-style bottle, near the permanent red-banded napkin pack and away from the hob.
+  // Oil bottle is a small, unbranded dark-glass retail-style bottle, near the permanent napkin pack and right beside the hob.
   expect(info.wokOliveOil.material).toEqual({ roughness: 0.24, clearcoat: 0.55, transparent: false });
   expect(info.wokOliveOil.gapMm).toBeGreaterThanOrEqual(-2);
   expect(info.wokOliveOil.gapMm).toBeLessThanOrEqual(0);
@@ -68,7 +68,7 @@ test("wok station has one reduced wall board, five American-style tools, grinder
   expect(info.wokOliveOil.bounds.size[1] * 1000).toBeLessThanOrEqual(245);
   expect(boxGap(oil, pack) * 1000, "oil bottle sits beside the napkin pack").toBeLessThanOrEqual(80);
   expect(pack.min[2]).toBeLessThan(oil.max[2]);
-  expect(oil.max[2]).toBeLessThan(1.35);
+  expect(oil.max[2], "the bottle stands right beside the hob (its front edge is at z 1.4435), clear of it (Paul 2026-12-22)").toBeLessThan(1.4435);
   expect(info.paperNapkinPack.visible).toBe(true);
   expect(info.paperNapkinPack.mounted).toBe(true);
 
