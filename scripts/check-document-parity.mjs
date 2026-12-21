@@ -82,7 +82,7 @@ check(/id:\s*"commercial-decision-desk"[\s\S]{0,250}?featuredRank:\s*1/.test(wor
 for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   const proofSurface = [data.worksTitle, data.worksLead, ...(data.works || [])].filter(Boolean);
   const narrative = [
-    data.title, data.positioning, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
+    data.title, data.positioning, data.leadDemo, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
     ...(data.services || []), ...(data.works || []),
     ...(data.deliverables || []).flatMap((item) => [item.title, item.body]),
   ].join("\n");
@@ -96,6 +96,7 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
+  check(data.leadDemo?.startsWith("TradeRadar") && data.leadHref === `https://paulstradecraft.com/prototype/trade-radar/?lang=${locale.toLowerCase()}&case=day`, `${locale} missing TradeRadar sample request entry`);
   check(Boolean(data.worksLead), `${locale} missing works intro`);
   check(!/各自獨立|stay separate/i.test(data.worksLead || ""), `${locale} works intro still says the works stay separate`);
   check(!data.email && !/@gmail|@/.test(JSON.stringify(data)), `${locale} still prints an email address`);

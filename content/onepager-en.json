@@ -6,7 +6,7 @@
   "kicker": "Paul Chen · International business × AI · International sales and marketing",
   "title": "Teach AI how you decide. Pass it on to your team.",
   "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "Start with the first overseas order. Drawing on 15 years in international sales and accounting at NCCU, I help teams brief AI, check evidence and hand the next enquiry to a colleague.",
+  "subtitle": "A first overseas order starts with a sample request. Shipping puts it over budget. Check who can order, what it costs and when to seek approval.",
   "stats": [
     {
       "value": "955",
@@ -43,7 +43,7 @@
     }
   ],
   "leverageTitle": "HOW I WORK · HUMAN STANDARDS, AI VELOCITY",
-  "leverage": "Try a sample request in TradeRadar. AI totals the cost, a manager adds approval rules, and a new email tests the handoff. AI Lab has templates and a real review record.",
+  "leverage": "I turn 15 years in international sales and my accounting training at NCCU into rules a team can use. AI gathers evidence, a manager reviews it and a colleague tests the rules on a new inquiry.",
   "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE PRODUCTION",
   "garageTitle": "From interactive 3D spaces to published films.",
   "garageBody": "I lead the story and work with AI from storyboard and original score to subtitles, thumbnails, and release. Watch First Train After Rain.",
@@ -90,5 +90,7 @@
   ],
   "processTitle": "START WITH ONE QUESTION",
   "process": "Start with one live bottleneck—a quote with unclear margin, a new export market, or a sales workflow ready for AI. Clarify what is stuck first, then ship the smallest working step.",
-  "disclaimer": "Demo cases use example data; outcomes not verified."
+  "disclaimer": "Demo cases use example data; outcomes not verified.",
+  "leadDemo": "TradeRadar   /   Handle a sample request with AI →",
+  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=en&case=day"
 }

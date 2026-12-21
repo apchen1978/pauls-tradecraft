@@ -9,7 +9,7 @@ const dict = {
       credentials: [
         { value: "15 年", label: "帶產品打進海外市場" },
         { value: "政大會計 NCCU", label: "先算清楚，再談承諾" },
-        { value: "全球", label: "歐美・亞太・中東市場" },
+        { value: "全球", label: "亞洲・中東・歐美市場" },
       ],
       kicker: "Paul Chen · 國際業務 × AI",
       headline: "把判斷教給 AI，把經驗留給團隊",
@@ -1170,7 +1170,7 @@ const dict = {
       credentials: [
         { value: "15 years", label: "Taking products into overseas markets" },
         { value: "NCCU Accounting", label: "Numbers first, then commitments" },
-        { value: "Global", label: "Europe, Asia-Pacific, Middle East" },
+        { value: "Global", label: "Asia, Middle East, Europe & US" },
       ],
       kicker: "Paul Chen · International business × AI",
       headline: "Teach AI how you decide. Pass it on to your team.",

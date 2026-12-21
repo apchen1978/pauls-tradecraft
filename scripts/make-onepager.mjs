@@ -216,6 +216,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     background: #b59a58;
   }
   .hero h1 {
+    text-wrap: balance;
     margin-top: 3mm;
     max-width: ${isCJK ? "126mm" : "136mm"};
     font-size: ${isCJK ? "20.4pt" : "17.6pt"};
@@ -229,6 +230,16 @@ export function renderOnePagerHtml(data, locale = "zh") {
     height: 0.45mm;
     background: #b59a58;
     margin: 2.6mm 0 2.2mm;
+  }
+  .lead-demo {
+    display: inline-block;
+    margin: 0 0 1.4mm;
+    color: #ffe0a1;
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-underline-offset: 2pt;
   }
   .positioning {
     font-size: 8.8pt;
@@ -683,6 +694,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
       <div class="kicker">${esc(data.kicker || "")}</div>
       <h1 class="serif">${esc(data.title || "")}</h1>
       <div class="hero-rule"></div>
+      ${data.leadDemo ? link(data.leadHref, data.leadDemo, "lead-demo") : ""}
       ${data.positioning ? `<p class="positioning">${esc(data.positioning)}</p>` : ""}
       <p class="sub">${esc(data.subtitle || "")}</p>
       <div class="stats">${stats}</div>
