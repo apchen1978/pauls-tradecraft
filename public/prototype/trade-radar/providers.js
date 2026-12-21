@@ -51,6 +51,24 @@ export const markets = [
     who:['Who buys: pet boutiques and pet-supply chains. They ask whether a small mixed-colour trial is possible and what packaging shelves need.','誰會買：寵物選物店和用品連鎖。他們問能否混色小量試賣，以及上架需要什麼包裝。'],
     synonyms:['pet travel bowl','foldable pet bowl','collapsible pet bowl','寵物折疊水碗','摺疊水碗','折疊水碗','寵物外出用品'],
   },
+  {
+    id:'uk', country:['United Kingdom','英國'], aliases:['UK','GB','GBR','Great Britain','英國市場'],
+    product:['Premium folding umbrellas','白馬商務摺疊傘'],
+    synonyms:['umbrella','compact umbrella','folding umbrella','travel umbrella','White Horse','摺疊傘','折疊傘','雨傘','白馬傘','折疊雨傘','摺疊雨傘'],
+    who:['Who buys: UK corporate gift distributors. Check who sources finished umbrellas and who only prints logos on stock.','誰會買：英國商務禮贈品經銷商。先分清誰採購整傘、誰只替現貨印標。'],
+    niche:['Executive travel umbrellas','商務旅行傘'], adjacent:['Travel accessories','旅行配件'],
+    entry:['Who approves new umbrella factories, and what is the minimum per colour for a new run?','誰核准新傘廠？新做一批整傘，每色最低幾把？'],
+    names:['Alder Quay Gifts','Thames Thread Studio','Greywick Imports','Bracken Gate Travel','Rainfold Works','Mistwell Lane','Oakmere Wholesale','Pearl Mill Studio','Westhaven Label','Cobalt Welcome'],
+    giftChannel:['Corporate gifts','企業禮贈品'],
+    notes:{
+      0:['The catalogue pairs folding umbrellas with laptop bags. A trade directory lists distribution services. The two ranges may have different buyers.','型錄把摺疊傘與電腦背包配成套組，同業名錄列有經銷服務。兩個品類可能由不同買手負責。'],
+      1:['The exhibitor prints logos on stocked umbrellas. No purchasing terms for new production are shown.','展商可替庫存傘印標，未列新製整傘的採購條件。'],
+      2:['The importer lists finished umbrellas and an overseas sourcing desk. New factory approval is unclear.','進口商列出成品傘及海外採購窗口，新廠准入待核。'],
+      3:['The travel shop sells folding umbrellas by the piece. Its supplier arrangements are unknown.','旅行用品店單把零售摺疊傘，供貨方式待核。'],
+      8:['A private label offers several canopy colours. It does not identify the factory or minimum per colour.','自有品牌提供多種傘布顏色，未公開傘廠或每色底量。'],
+      9:['The contractor assembles business travel kits. It may source umbrellas through a local wholesaler.','承包商組裝商旅禮盒，可能透過本地批發商取得雨傘。']
+    },
+  },
 ]
 export const channels = {
   trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],

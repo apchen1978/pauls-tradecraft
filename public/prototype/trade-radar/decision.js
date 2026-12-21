@@ -1,7 +1,7 @@
-import { weights } from './model.js?v=6'
-import { types } from './providers.js?v=3'
+import { weights } from './model.js?v=7'
+import { types } from './providers.js?v=4'
 import { copy } from './copy.js'
-import { tier, tierClass } from './guide.js?v=6'
+import { tier, tierClass } from './guide.js?v=7'
 import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -57,7 +57,7 @@ export function marketCode(row) {
   if (id.startsWith('pet')) return 'jp'
   if (id.startsWith('pack-')) return 'sg'
   const prefix = id.slice(0, 2)
-  return ['ae', 'de', 'us', 'sg', 'jp'].includes(prefix) ? prefix : 'generic'
+  return ['ae', 'de', 'us', 'sg', 'jp', 'uk'].includes(prefix) ? prefix : 'generic'
 }
 
 const checkCatalog = {
@@ -85,6 +85,11 @@ const checkCatalog = {
     entity: ['Verified retail entity and travel pet-gear assortment', '已核對零售主體與寵物外出用品陳列'],
     authority: ['Confirmed range buyer and shelf-listing approval owner', '已確認選品買手與上架核准單位'],
     terms: ['Confirmed mixed-colour MOQ per colour and replenishment cadence', '已確認混色試單每色最低量與補貨週期']
+  },
+  uk: {
+    entity: ['Verified the trading entity and its finished umbrella range', '已核對交易主體與成品傘系列'],
+    authority: ['Identified who approves new factories and umbrella samples', '已釐清新傘廠與傘樣的核准權'],
+    terms: ['Checked factory minimum per colour, printing costs and lead time', '已分開核對整傘每色底量、印刷費與交期']
   },
   generic: {
     entity: ['Verified company registration and active product range', '已核對公司登記主體與實際販售品類'],

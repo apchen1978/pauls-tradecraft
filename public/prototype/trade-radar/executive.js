@@ -28,7 +28,7 @@ function parse(raw){
 }
 function profile(state,t){
   if(!state.dna)state.dna=state.training?{
-    name:'Meridian Supply',product:t('摺疊寵物水碗','Collapsible pet bowls'),origin:t('台灣','Taiwan'),moq:'100',perColour:'50',mix:'yes',days:'30',
+    name:'Meridian Supply',product:state.trainingProduct||t('摺疊寵物水碗','Collapsible pet bowls'),origin:t('台灣','Taiwan'),moq:'100',perColour:'50',mix:'yes',days:'30',
     samples:t('標準樣可申請，客製另議','Standard samples on request. Review tooling separately.'),
     freight:t('運費由買方負擔','Buyer pays freight'),payment:t('訂金 30%，出貨前結清','30% deposit, balance before shipment'),
     approval:t('帳期及免費整套樣品須主管核准','Credit terms and full free sample sets require approval.')

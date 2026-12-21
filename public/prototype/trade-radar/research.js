@@ -1,5 +1,5 @@
 import {independent,origin,origins,owner,risks} from './provenance.js'
-import {director} from './director.js?v=5'
+import {director} from './director.js?v=6'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()
@@ -109,7 +109,7 @@ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.text
 const $=id=>document.getElementById(id)
 const link=url=>{const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 let state
-export function openResearch({zh,product,country,live,trial,directorDemo,executive=false,resume=false}){
+export function openResearch({zh,product,country,live,trial,directorDemo,uk,executive=false,resume=false}){
   const t=(cn,en)=>zh?cn:en
   const task=[product,country,trial].filter(Boolean).join('  /  ')
   const prior=state
@@ -400,17 +400,25 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   }
   if(directorDemo){
     $('rd-close').textContent=t('關閉示範 ×','Close demo ×')
-    const rows=[
+    const rows=uk?[0,2,1].map((idx,i)=>({
+      name:uk.names[idx],country:uk.country[0],role:i===1?t('進口商','Importer'):t('經銷商','Distributor'),
+      site:'https://'+uk.names[idx].toLowerCase().replaceAll(' ','')+'.example/',
+      url:'https://'+uk.names[idx].toLowerCase().replaceAll(' ','')+'.example/'+(idx===0?'catalogue':'fair'),
+      claim:uk.notes[idx][zh?1:0],date:unknown,
+      gap:t('整傘採購權、每色底量和新廠准入待核。','Confirm sourcing authority, minimum per colour and new vendor approval.'),
+      ask:[t('背包和雨傘由同一個採購團隊批樣嗎？','Does one team approve both bags and umbrellas?'),uk.entry[zh?1:0],t('除了替現貨加印，也直接向新工廠採購整傘嗎？','Do you also buy finished umbrellas from new factories?')][i]
+    })):[
       ['Harbour Pet',t('進口經銷','Importer'),t('型錄有海外品牌折疊碗，材質為 TPE。','Catalogue lists an imported folding bowl made of TPE.')],
       ['Maple Trail',t('連鎖零售','Retail chain'),t('公開募集犬貓食器提案，供應商資格待核。','Invites pet tableware proposals. Supplier eligibility unknown.')],
       ['Studio Paw',t('品牌 OEM','OEM brand'),t('銷售海外製造的矽膠碗，未確認新廠准入。','Sells silicone bowls made abroad. New suppliers unconfirmed.')]
     ].map(([name,role,claim],i)=>({name,role,claim,country:'Japan',site:'https://demo'+i+'.example/',url:'https://demo'+i+'.example/shop',date:unknown,gap:t('首單量、每色門檻及補貨週期待確認。','Check trial size, minimum per colour and replenishment.'),ask:t('誰能批准新供應商與新品上架？','Who approves new vendors and listings?')}))
     load(rows,'demo',task)
     state.training=true
+    if(uk)state.trainingProduct=product
     state.list.forEach((g,i)=>{g.trial=[{volume:300,colours:3,days:40},{volume:100,colours:2,days:35},{volume:200,colours:2,days:21}][i]})
     if(executive){
       state.list[1].priority=1
-      state.list[1].note=t('示範判斷：先查小批量零售試點，確認是否接受混色。','Sample decision: check a small retail trial and mixed colours first.')
+      state.list[1].note=uk?t('示範判斷：先向海外採購窗口確認新廠准入與批樣條件。','Sample decision: ask the sourcing desk about factory onboarding and sample approval.'):t('示範判斷：先查小批量零售試點，確認是否接受混色。','Sample decision: check a small retail trial and mixed colours first.')
     }
     toggle(true,executive?4:0)
   }
