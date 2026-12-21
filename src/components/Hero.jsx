@@ -8,7 +8,7 @@ import TradeCompass from "./TradeCompass.jsx";
 import TradeRadarFeature from "./TradeRadarFeature.jsx";
 import "./Hero.css";
 
-const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
+const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/negotiation.html";
 const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 export default function Hero() {
@@ -49,11 +49,12 @@ export default function Hero() {
           <p className="portfolio-intro">{h.sub}</p>
           <div className="hero-brief">
             <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=freight`}>
-              {lang === "en" ? "Review a sample request" : "和 AI 審一封索樣信"} <ArrowRight size={17} aria-hidden />
+              <span className="hidden md:inline">{lang === "en" ? "Try it: review a request" : "親手試一次：審索樣信"}</span>
+              <span className="md:hidden">{lang === "en" ? "Try a request" : "親手試索樣信"}</span> <ArrowRight size={17} aria-hidden />
             </a>
             <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
-              <span className="hidden md:inline">{lang === "en" ? "Why 6 of 8 made the shortlist" : "看 8 家候選為何只留 6 家"}</span>
-              <span className="md:hidden">{lang === "en" ? "Why 6 of 8" : "8 家為何留 6 家"}</span> <ArrowUpRight size={15} aria-hidden />
+              <span className="hidden md:inline">{lang === "en" ? "Real check: 6 of 8 kept" : "看真實查核：8 家留 6 家"}</span>
+              <span className="md:hidden">{lang === "en" ? "Check 6 of 8" : "真實查核 8→6"}</span> <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
           <p className="hero-disclosure">
