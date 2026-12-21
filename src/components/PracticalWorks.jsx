@@ -29,10 +29,10 @@ const CONTENT = {
         index: "02",
         category: "第 2 步 · 客人來問",
         title: "雲霧茶室｜阿里山茶行 AI 客服",
-        subtitle: "6 款茶葉資料庫 → 5 個常見提問 → 三步接上 AI",
+        subtitle: "免金鑰試用：把冬片改成售完，看客服改推哪款、何時轉人工",
         description:
-          "你得到：一位先接住客人提問的 AI 客服。試問送禮推薦、冷泡沖泡、運費庫存與批發議價；每則回覆都能掀開看背後的資料與店家規則。示範店家，範例價格。",
-        tags: ["茶葉資料庫", "防呆不亂報價", "Gemini API 教學"],
+          "你得到：一位先接住客人提問的 AI 客服。把冬片切成售完，立刻看客服怎麼避開缺貨商品、改推現貨並把議價與大宗訂單轉交人工。示範店家，範例價格。",
+        tags: ["免金鑰試用", "庫存與報價紅線", "人工交接"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
           "/prototype/alishan-tea-concierge/hero-800.webp 800w, /prototype/alishan-tea-concierge/hero.webp 1400w",
@@ -137,10 +137,10 @@ const CONTENT = {
         index: "02",
         category: "Step 2 · Customers ask",
         title: "Cloud Mist Tea House · Alishan AI Concierge",
-        subtitle: "6-tea database → 5 common questions → 3 steps to connect AI",
+        subtitle: "No API key needed: mark Winter Sprout sold out and see what it recommends",
         description:
-          "You get: an AI concierge that picks up customer questions first. Try gift picks, cold-brew ratios, shipping and stock, and wholesale discount guardrails; open any reply to see the data and shop rules behind it. Demo shop, sample prices.",
-        tags: ["Tea Database", "Price Guardrails", "Gemini API Guide"],
+          "You get: an AI concierge that picks up customer questions first. Mark Winter Sprout sold out to watch it steer away from out-of-stock tea, suggest live alternatives, and hand pricing or bulk requests to a human. Demo shop, sample prices.",
+        tags: ["No API Key Needed", "Stock & Price Guardrails", "Human Handoff"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
           "/prototype/alishan-tea-concierge/hero-800.webp 800w, /prototype/alishan-tea-concierge/hero.webp 1400w",
