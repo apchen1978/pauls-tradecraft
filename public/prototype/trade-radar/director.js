@@ -10,8 +10,10 @@ const patterns={
 }
 const storage='traderadar.director.v1'
 const defaults=()=>({route:'channel',gate:'open',veto:''})
-const empty=()=>({current:defaults(),previous:null})
-let policy=empty()
+// History belongs to this tab only. Deleting a saved preset never edits active rules.
+const historyLimit=20
+const undoStack=[]
+let current=defaults(), previous=current
 
 export function evaluateLead(g,rule){
   const independent=new Set(g.sources.filter(s=>s.checked&&s.independent).map(s=>sourceHostKey(s.url))).size
@@ -39,7 +41,16 @@ export function director(host,state,zh,inspect,back){
     project:t('誰指定規格，誰負責簽採購單？','Who specifies the product and who signs the purchase order?')
   }
   const draw=(focus='')=>{
-    const rule=policy.current, previous=policy.previous||defaults()
+    const rule=current
+    function commit({route,gate,veto},focusId=''){
+      if(route!==current.route||gate!==current.gate||veto!==current.veto){
+        undoStack.push(current)
+        if(undoStack.length>historyLimit)undoStack.shift()
+        previous=current
+        current={route,gate,veto}
+      }
+      draw(focusId)
+    }
     const rows=ordered(state.list,rule), old=ordered(state.list,previous)
     const first=rows.find(r=>r.rank===0), prior=old.find(r=>r.rank===0)
     const total=rows.filter(r=>r.rank===0).length
@@ -54,7 +65,7 @@ export function director(host,state,zh,inspect,back){
       menu.value=rule[k];menu.onchange=()=>change(k,menu.value,menu.id)
       box.append(menu);controls.append(box)
     }
-    function change(k,v,id){policy={previous:{...rule},current:{...rule,[k]:v}};draw(id)}
+    function change(k,v,id){commit({...rule,[k]:v},id)}
     select(t('01　我們想走的通路','01　Preferred route'),routes,'route')
     select(t('02　列入優先研究的條件','02　Evidence required'),gates,'gate')
     const field=node('label',t('03　角色或線索含以下詞就暫緩','03　Hold if role or claim contains'))
@@ -86,8 +97,21 @@ export function director(host,state,zh,inspect,back){
     })
     const foot=node('div',null,'rd-tools')
     const note=node('p',t('通路按匯入角色文字比對，同級先看人工獨立佐證數，再依原順序。未驗證採購意願。','Role matching uses imported labels. Ties use independent evidence counts, then original order. Buying intent remains unverified.'))
-    act(foot,t('復原上一步','Undo'),()=>{policy={current:previous,previous:null};draw()}).disabled=!policy.previous
-    act(foot,t('重設','Reset'),()=>{policy=empty();draw()})
+    note.setAttribute('role','status')
+    const undo=act(foot,t('復原上一步','Undo'),()=>{
+      if(!undoStack.length)return
+      previous=current
+      current=undoStack.pop()
+      draw(undoStack.length?'dr-undo':'dr-reset')
+    })
+    undo.id='dr-undo'
+    undo.disabled=!undoStack.length
+    const remaining=node('span',String(undoStack.length),'dr-steps')
+    remaining.setAttribute('aria-hidden','true')
+    undo.append(remaining)
+    undo.title=t('本頁可再復原 '+undoStack.length+' 步，最多保留 20 步',undoStack.length+' changes available in this tab, up to 20')
+    undo.setAttribute('aria-description',undo.title)
+    act(foot,t('重設','Reset'),()=>commit(defaults(),'dr-reset')).id='dr-reset'
     act(foot,t('儲存我的規則','Save rules'),()=>{
       if(!confirm(t('僅存通路、證據條件與已套用的暫緩詞到此瀏覽器，取代上次保存的規則？','Replace the local rule set with this route, gate and applied hold terms?')))return
       try{localStorage.setItem(storage,JSON.stringify({route:rule.route,gate:rule.gate,veto:rule.veto}));note.textContent=t('已存於此瀏覽器。','Saved in this browser.')}catch{note.textContent=t('儲存失敗','Storage unavailable')}
@@ -96,11 +120,17 @@ export function director(host,state,zh,inspect,back){
       try{
         const obj=JSON.parse(localStorage.getItem(storage))
         if(!Object.hasOwn(routes,obj.route)||!Object.hasOwn(gates,obj.gate)||typeof obj.veto!=='string')throw Error()
-        policy={current:obj,previous:rule};draw()
+        commit(obj,'dr-load-rule')
       }catch{note.textContent=t('沒有可用的規則。','No valid saved rules.')}
-    })
+    }).id='dr-load-rule'
     act(foot,t('刪除已存規則','Delete rules'),()=>{
-      if(confirm(t('刪除已存規則？','Delete saved rules?')))try{localStorage.removeItem(storage);note.textContent=t('已刪除。','Deleted.')}catch{note.textContent=t('無法存取。','Storage unavailable.')}
+      if(!confirm(t('刪除已存規則？目前的條件和研究順位會保留。','Delete saved rules? Current filters and rankings will stay in effect.')))return
+      try{localStorage.removeItem(storage)}catch{note.textContent=t('無法存取。','Storage unavailable.');return}
+      note.replaceChildren(
+        node('strong',t('存檔已刪除，下列條件仍在生效。','Saved rules deleted. These settings still apply.')),
+        node('span',[routes[rule.route],gates[rule.gate],t('暫緩詞','Hold terms')+' · '+(rule.veto||t('無','None'))].join('　/　')),
+        node('span',t('要回到預設條件，請按「重設」。','Choose Reset to restore defaults.')))
+      note.scrollIntoView({block:'nearest'})
     })
     act(foot,t('回買家研究室','Back to research'),back)
     const pack=node('details')
@@ -113,7 +143,7 @@ export function director(host,state,zh,inspect,back){
     act(pack,t('複製指令','Copy brief'),async()=>{try{await navigator.clipboard.writeText(text.value);note.textContent=t('已複製，未送出。','Copied, not sent.')}catch{text.focus();text.select()}})
     const nav=node('div',null,'nx-nav')
     const desk=node('div'),panel=node('div',null,'nx-panel')
-    const context={t,rows,rule,state,inspect,ask,why,routes,gates,rank:proposed=>ordered(state.list,proposed),apply:proposed=>{policy={previous:rule,current:proposed};draw()}}
+    const context={t,rows,rule,state,inspect,ask,why,routes,gates,rank:proposed=>ordered(state.list,proposed),apply:proposed=>commit(proposed)}
     const screens=[null,builder,intelligence,brief]
     const names=t(['研究順位','建立規則','企業情報','主管簡報'],['Priority','Build My Radar','Buyer Intelligence','Management Brief'])
     function switchView(i){
@@ -124,7 +154,7 @@ export function director(host,state,zh,inspect,back){
     }
     panel.oninput=e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.edited='true'}
     names.forEach((label,i)=>act(nav,label,()=>switchView(i)))
-    desk.append(controls,result,list,foot,note,pack)
+    desk.append(controls,result,foot,note,list,pack)
     host.append(mast,nav,desk,panel)
     switchView(0)
     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
