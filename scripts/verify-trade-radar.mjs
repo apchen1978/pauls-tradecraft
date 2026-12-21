@@ -6,7 +6,7 @@ import { assess, discover, weights, csv, researchBrief } from '../public/prototy
 import { comparePet } from '../public/prototype/trade-radar/pet.js'
 
 const q={product:'Wallpaper',country:'UAE',type:'distributor',limit:100}
-for(const market of markets.filter(m=>['ae','de','us','sg'].includes(m.id))) {
+for(const market of markets.filter(m=>['ae','de','us','sg','uk'].includes(m.id))) {
   test(market.id+' filters noise, merges www alias, keeps uncertainty visible',async()=>{
     const query={...q,product:market.synonyms[0],country:market.country[1]}
     const {rows,duplicates}=await discover(query)
@@ -86,7 +86,7 @@ test('backpack ranking applies the same route without changing the default fit o
 })
 
 test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
-  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp'])
+  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk'])
   const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
   for(const [quantity,mixed,expected] of [[100,true,'pet0'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
     const routes=comparePet(quantity,mixed)
@@ -103,7 +103,7 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
 })
 
 test('every preset carries a plain who-buys line in both languages',()=>{
-  assert.equal(markets.length,5)
+  assert.equal(markets.length,6)
   for(const m of markets){
     assert.equal(m.who?.length,2,m.id)
     for(const line of m.who) assert.ok(line.length>20&&line.length<=140,m.id+': '+line)
@@ -112,7 +112,7 @@ test('every preset carries a plain who-buys line in both languages',()=>{
   }
 })
 
-test('method examples cover all five presets in both languages and clear unknown markets', async()=>{
+test('method examples cover all six presets in both languages and clear unknown markets', async()=>{
   const {showMethod}=await import('../public/prototype/trade-radar/method.js')
   const panel={hidden:true,open:true,innerHTML:'',replaceChildren(){this.innerHTML=''}}
   for(const market of markets) for(const zh of [true,false]){

@@ -9,6 +9,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     de:t('從成品窗簾的自有品牌標籤反查。德國門市能上架，集團採購權卻可能在別國。','Trace the private label on finished curtains. German stores may rely on group buyers abroad.'),
     us:t('從保固和替換輪服務反查品牌營運方，再找核准新款的部門。售後服務未必掌握採購權。','Use warranty and wheel service to trace the brand operator. Verify separately who approves new models.'),
     sg:t('沿企業禮贈品訂單反查供貨方。客戶能接小量印刷，成品可能來自本地庫存。','Trace a gift order to the bag supplier. Small print runs may use local stock.'),
+    uk:t('追查整傘供應商。即使背包與傘同在禮盒，仍要分別確認採購權。','Trace who supplies finished umbrellas. Check buying authority for bags and umbrellas separately, even in a gift set.'),
     jp:t('從補貨週期切入。先查誰選色、誰核准上架，再判斷試單能否混色。','Start with replenishment. Identify the range buyer and shelf approver before proposing a mixed-colour trial.')
   }
   const id=row.id
@@ -19,6 +20,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     de:'Who selects finished curtains for your range, and what fabric and wash test requirements should we check first?',
     us:'Which cabin sizes and wheel tests would a new carry-on model need to meet before a trial?',
     sg:'Can your team buy finished laptop backpacks from a new overseas supplier, and who approves a first sample?',
+    uk:'Do you source finished folding umbrellas directly, and does your backpack buyer also approve umbrella suppliers?',
     jp:'Would you consider a mixed-colour trial of collapsible pet bowls, and who approves the range?'
   }
   const profile=row.observation?.[zh?1:0]??t('背景待核','Background unverified')

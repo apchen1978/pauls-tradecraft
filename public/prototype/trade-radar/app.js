@@ -1,19 +1,19 @@
-import { openResearch, recentCount } from './research.js?v=37'
-import { attachAssociate, clearBriefs } from './colleague.js?v=2'
+import { openResearch, recentCount } from './research.js?v=38'
+import { attachAssociate, clearBriefs } from './colleague.js?v=3'
 import { associate } from './associate.js?v=4'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
-import { showMethod } from './method.js?v=3'
-import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=3'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=6'
+import { showMethod } from './method.js?v=4'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=4'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=7'
 import { copy, icon } from './copy.js'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=3'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=4'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=9'
-import { renderGuide, tier, tierClass } from './guide.js?v=6'
+import { renderGuide, tier, tierClass } from './guide.js?v=7'
 import { firstOrder, updateCost } from './first-order.js?v=2'
 
 const $ = id => document.getElementById(id)
@@ -251,8 +251,8 @@ function shell() {
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
   updateResume()
-  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl'}
-  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl'}
+  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella'}
+  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella'}
   renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack),true),markets,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
@@ -270,6 +270,13 @@ function shell() {
     tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
   }
   showMethod($('method'), market, zh)
+  if(market?.id==='uk'){
+    const img=new Image()
+    img.src='umbrella-800.webp';img.srcset='umbrella-800.webp 800w, umbrella-1200.webp 1200w';img.sizes='(max-width: 760px) 90vw, 300px'
+    img.alt=t('White Horse folding umbrella, open and in its travel sleeve','白馬商務摺疊傘，展開與收納示意')
+    img.className='uk-art';img.loading='lazy'
+    $('method').querySelector('.reasoning').prepend(img)
+  }
   if(!supply.hidden&&listOpen){
     $('listGate').replaceChildren()
     $('journey').insertAdjacentHTML('afterend',`<button id="showList">${t('Back to leads ↑','回到企業名單 ↑')}</button>`)
@@ -617,7 +624,8 @@ document.addEventListener('click',async e=>{
   if(b.closest('#research'))return
   if(b.id==='rd-resume'){openResearch({zh,resume:true});return}
   if(b.id==='director-open'||b.id==='executive-open'){
-    openResearch({zh,product:t('Pet bowl','寵物水碗'),country:t('Japan','日本'),directorDemo:true,executive:b.id==='executive-open'})
+    const uk=markets.find(m=>m.id==='uk'&&m.product.includes(query.product)&&m.country.includes(query.country))
+    openResearch({zh,uk,product:uk?label(uk.product):t('Pet bowl','寵物水碗'),country:uk?label(uk.country):t('Japan','日本'),directorDemo:true,executive:b.id==='executive-open'})
     return
   }
   if(b.id==='rd-open'||b.id==='rd-live'){
@@ -897,6 +905,7 @@ mobile.onchange=()=>{
 }
 narrow.onchange=()=>$('filters').open=!narrow.matches
 $('filters').open=!narrow.matches
+if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(markets.findIndex(m=>m.id==='uk'))
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()
 if(location.hash==='#method' && !$('method').hidden) $('method').open=true
