@@ -1,4 +1,4 @@
-import { openResearch } from './research.js?v=34'
+import { openResearch } from './research.js?v=35'
 import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
