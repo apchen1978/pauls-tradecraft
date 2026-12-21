@@ -1,5 +1,5 @@
-import { weights } from './model.js?v=7'
-import { types } from './providers.js?v=4'
+import { weights } from './model.js?v=8'
+import { types } from './providers.js?v=5'
 import { copy } from './copy.js'
 import { tier, tierClass } from './guide.js?v=7'
 import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
@@ -82,8 +82,8 @@ const checkCatalog = {
     terms: ['Confirmed sample approver, review date and 100-unit trial terms', '已確認批樣窗口、評選日期與 100 件試單條件']
   },
   jp: {
-    entity: ['Verified retail entity and travel pet-gear assortment', '已核對零售主體與寵物外出用品陳列'],
-    authority: ['Confirmed range buyer and shelf-listing approval owner', '已確認選品買手與上架核准單位'],
+    entity: ['Verified the business and its pet travel range', '已核對企業主體與寵物外出用品'],
+    authority: ['Identified who buys and who approves the range', '已確認實際採購方與選品核准單位'],
     terms: ['Confirmed mixed-colour MOQ per colour and replenishment cadence', '已確認混色試單每色最低量與補貨週期']
   },
   uk: {

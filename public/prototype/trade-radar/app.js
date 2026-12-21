@@ -1,15 +1,15 @@
 import { freightCase, sampleTerms } from './freight.js'
-import { openResearch, recentCount } from './research.js?v=38'
-import { attachAssociate, clearBriefs } from './colleague.js?v=3'
+import { openResearch, recentCount } from './research.js?v=39'
+import { attachAssociate, clearBriefs } from './colleague.js?v=4'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js'
+import { petDesk, resetPet } from './pet.js?v=2'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=4'
-import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=4'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=7'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=5'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=8'
 import { copy, icon } from './copy.js'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=4'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=5'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
@@ -271,7 +271,7 @@ function shell() {
   else $('listGate').before(supply,$('petDesk'),$('wallDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   if(!supply.hidden){
     const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
     tab.querySelector('b').textContent='SG / AE'
@@ -480,7 +480,7 @@ function syncLiveExpand() {
 const current = ()=>visible.find(r=>r.id===selected)
 const risk = r=>tr(r.score===null?'gap':r.confidence==='paired'?'riskHigh':'riskLow')
 const value = r=>tr(r.score===null?'unknown':r.signal===1 && r.match==='direct'?'valueHigh':'valueLow')
-const approach = r=>r.scenarioPreferred && !r.id.startsWith('sg') || r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
+const approach = r=>r.id.startsWith('pet') || (r.scenarioPreferred && !r.id.startsWith('sg')) || r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
   r.match==='related'?t('Request a current range list before selecting samples.','先取得最新產品清單，再挑選樣品。'):
   t('Ask who approves samples and what the trial order requires.','先了解誰核定樣品，以及試單需要哪些條件。')
 const refs = r=>r.evidence.map(s=>label(s.label)+' · '+s.ref).join('\n') || tr('unknown')
@@ -509,7 +509,7 @@ function detail() {
     </div>
     <label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
     <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
-      t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.scenarioPreferred && !r.id.startsWith('sg') ?
+      t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.id.startsWith('pet') || (r.scenarioPreferred && !r.id.startsWith('sg')) ?
       approach(r):tr(r.next)}</div>
     ${renderGateMarkup(r,getChecks(r.id),zh)}
     ${renderAnatomyBlock(deriveAnatomy(r),zh)}
@@ -567,7 +567,7 @@ async function run(q,walk=false) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : $('results')).scrollIntoView()
+  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : matchesPreset(pet) ? $('petDesk') : $('results')).scrollIntoView()
   $('panel').scrollTop=0
 }
 
@@ -633,6 +633,15 @@ document.addEventListener('click',async e=>{
   if(b.id==='rd-resume'){openResearch({zh,resume:true});return}
   if(b.id==='director-open'||b.id==='executive-open'){
     const uk=markets.find(m=>m.id==='uk'&&m.product.includes(query.product)&&m.country.includes(query.country))
+    if(matchesPreset(pet)){
+      if(!petRows?.length){
+        notify(petRows?t('Restore a lead before review.','請先還原至少一家企業。'):t('Enter a valid factory minimum.','請填寫有效的工廠起訂量。'))
+        return
+      }
+      const jp={routes:petRows,moq:$('petMoq').value,mixed:$('petMixed').checked}
+      openResearch({zh,jp,product:label(markets[pet].product),country:label(markets[pet].country),directorDemo:true,executive:b.id==='executive-open'})
+      return
+    }
     openResearch({zh,uk,product:uk?label(uk.product):t('Pet bowl','寵物水碗'),country:uk?label(uk.country):t('Japan','日本'),directorDemo:true,executive:b.id==='executive-open'})
     return
   }
@@ -913,6 +922,7 @@ mobile.onchange=()=>{
 }
 narrow.onchange=()=>$('filters').open=!narrow.matches
 $('filters').open=!narrow.matches
+if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
 if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(markets.findIndex(m=>m.id==='uk'))
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()

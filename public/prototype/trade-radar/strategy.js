@@ -1,5 +1,5 @@
 import {origins,origin,risks} from './provenance.js'
-import {meetingContext} from './executive.js?v=3'
+import {meetingContext} from './executive.js?v=4'
 import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=2'
 const routes={channel:/經銷|代理|進口|批發|distribut|import|wholesale/i,shelf:/上架|零售|連鎖|retail|chain/i,brand:/代工|品牌|OEM|brand/i,project:/工程|專案|project|contractor/i}
 const gates={open:/先看通路|先查通路|role first|role clues/i,review:/核過一頁|核對一頁|一頁原文|one reviewed|one source/i,two:/兩份獨立|兩個獨立|雙來源|(?:2|two) independent/i}

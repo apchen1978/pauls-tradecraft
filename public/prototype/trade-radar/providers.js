@@ -1,3 +1,4 @@
+import {petRoutes} from './pet-routes.js'
 // All records are synthetic. Pairs are [English, Traditional Chinese].
 export const types = {
   importer: ['Importer', '進口商'], distributor: ['Distributor', '經銷商'],
@@ -49,7 +50,7 @@ export const markets = [
     id:'jp', country:['Japan','日本'], aliases:['JP','日本國'],
     product:['Collapsible pet bowls','寵物摺疊水碗'],
     who:['Who buys: pet boutiques and pet-supply chains. They ask whether a small mixed-colour trial is possible and what packaging shelves need.','誰會買：寵物選物店和用品連鎖。他們問能否混色小量試賣，以及上架需要什麼包裝。'],
-    synonyms:['pet travel bowl','foldable pet bowl','collapsible pet bowl','寵物折疊水碗','摺疊水碗','折疊水碗','寵物外出用品'],
+    synonyms:['pet travel bowl','foldable pet bowl','collapsible pet bowl','寵物折疊水碗','摺疊水碗','折疊水碗','寵物外出用品','寵物水杯','宠物水杯','折叠水碗','pet water cup'],
   },
   {
     id:'uk', country:['United Kingdom','英國'], aliases:['UK','GB','GBR','Great Britain','英國市場'],
@@ -135,15 +136,9 @@ records.push({
 })
 
 const pet = markets.find(m=>m.id==='jp')
-for(const [id,name,domain,type,channel,observation,entry] of [
-  ['pet0','Pebble Paw Select','pebblepawselect.example','retailer',['Pet boutique','寵物選物店'],
-    ['The sample shop lists portable pet gear in assorted colours; mixed-colour buying terms are not shown.','示範商店販售多色外出用品，沒有公開混色採購條件。'],
-    ['Can the shop trial a mixed-colour order to see which colours sell first?','能否先混色小量試賣，看看哪個顏色先賣動？']],
-  ['pet1','Daypack Tails Retail','daypacktailsretail.example','retailer',['Pet supply chain','寵物用品連鎖'],
-    ['The sample chain lists a regular travel-bowl range; shelf onboarding and reorder terms are not shown.','示範連鎖有常態外出水碗系列，上架與補貨條件未列。'],
-    ['Who approves shelf placement and what replenishment schedule and barcode or packaging are required?','誰能核准上架？需要什麼條碼、包裝和補貨週期？']],
-]){
-  records.push({id,name,domain,type,channel,observation,entry,country:pet.country,aliases:pet.aliases,
+for(const {buyer:id,company:name,type,title:channel,observation,next:entry,use} of petRoutes){
+  const domain=name.toLowerCase().replaceAll(' ','')+'.example'
+  records.push({id,name,domain,type,channel,observation,entry,use,country:pet.country,aliases:pet.aliases,
     categories:[pet.product],tags:[...pet.product,...pet.synonyms],core:true,size:null,
     signal:0.6,contact:null,evidence:[{label:sources.catalogue,ref:domain+'/catalogue'}]})
 }

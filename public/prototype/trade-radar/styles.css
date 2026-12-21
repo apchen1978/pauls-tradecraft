@@ -276,3 +276,25 @@ body:has(dialog[open]){overflow:hidden}
 
 .ranking-scope{margin:.35rem .75rem .7rem;padding:.65rem .75rem;border-inline-start:2px solid #99794e;font-size:.85rem;line-height:1.5}
 .supply-gap{display:inline-block;border:1px solid #a56744;border-radius:.35rem;padding:.12rem .35rem;margin:.18rem .15rem 0 0;font:inherit}
+
+/* Japan trial: show the buying question before the full comparison. */
+#petDesk .inputs .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;padding:8px 0}
+#petDesk .inputs label.check{flex-direction:row;justify-content:center;align-self:end}
+#petMixed{max-width:20px;min-height:20px;height:20px;margin:0;accent-color:#16665c}
+#petDesk .presets button{min-height:44px}
+#petDesk .presets [aria-pressed=true]{background:#124945;color:#fff}
+#petDesk .winner{border-left:5px solid #e87e48}
+#petDesk .winner p{margin-top:6px;line-height:1.6}
+#petDesk .pet-review summary{min-height:50px;height:auto;padding:9px 0;font-size:15px}
+#petDesk .pet-review ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:10px;margin:12px 0;padding:0}
+#petDesk .pet-review li{background:#fff;border:1px solid var(--line);padding:14px;border-radius:10px;display:grid;gap:5px;align-content:start;font-size:14px}
+#petDesk .pet-review em{color:#82501f;font-style:normal}
+#petDesk .pet-team{display:grid;grid-template-columns:1fr 1fr auto;align-items:start;gap:18px;padding:18px;border-radius:12px;background:#e6efea}
+.pet-team a{min-height:44px;align-self:center}
+.pet-team p{margin-top:6px;font-size:14px}
+@media(max-width:800px){#petDesk .pet-team{grid-template-columns:1fr;gap:12px}.pet-team a{justify-self:start}}
+
+.pet-actions{display:grid;gap:4px}
+#petDesk .pet-actions button,#petTask button{background:#134b46;color:white;border:0;min-height:44px}
+#petTask{padding:14px;background:white;border:1px solid var(--line);border-radius:10px}
+#petTask textarea{width:100%;resize:vertical;padding:12px;font:inherit;color:var(--navy);line-height:1.55;min-height:10em;border:1px solid #a4bbbc;border-radius:8px;margin-bottom:8px}

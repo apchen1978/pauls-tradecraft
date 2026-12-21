@@ -88,10 +88,13 @@ test('backpack ranking applies the same route without changing the default fit o
 test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
   assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk'])
   const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
-  for(const [quantity,mixed,expected] of [[100,true,'pet0'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
+  for(const [quantity,mixed,expected] of [[100,true,'pet0'],[121,true,'pet2'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
     const routes=comparePet(quantity,mixed)
     const {rows}=await discover(query,[],undefined,routes)
-    assert.equal(rows.length,2)
+    assert.equal(rows.length,9)
+    assert.equal(new Set(rows.map(row=>row.domain)).size,9)
+    assert.equal(new Set(rows.map(row=>row.entry[0])).size,9)
+    assert.equal(new Set(rows.map(row=>row.entry[1])).size,9)
     assert.equal(rows.find(r=>r.scenarioPreferred)?.id??null,expected)
     if(expected) assert.equal(rows[0].id,expected)
     for(const row of rows.filter(r=>r.supplyGaps.length)) assert.ok(row.score<=49)
@@ -99,7 +102,10 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
   }
   assert.equal(comparePet(0,true),null)
   const {rows}=await discover(query,['pet1'],undefined,comparePet(300,true))
-  assert.deepEqual(rows.map(r=>r.id),['pet0'])
+  assert.equal(rows.length,8)
+  assert.deepEqual(rows.filter(r=>['pet0','pet1'].includes(r.id)).map(r=>r.id),['pet0'])
+  assert.deepEqual(comparePet(300,true).filter(r=>!r.gaps.length).map(r=>r.buyer),['pet1','pet6','pet5','pet4','pet3'])
+  assert.deepEqual((await discover({...query,product:'寵物水杯',type:'importer',strict:true})).rows.map(r=>r.id),['pet3'])
 })
 
 test('every preset carries a plain who-buys line in both languages',()=>{
