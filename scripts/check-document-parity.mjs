@@ -33,24 +33,24 @@ for (const [index, locale] of [[0, "ZH"], [1, "EN"]]) {
 // after the approved prefix, and the works intro is no longer pinned word for word. The 23/23 pilot figure stays out:
 // it was removed from the site on 2026-10-05 because it had no run record.
 const expected = {
-  positioningEn: "Path · People · Commitment · Numbers",
-  positioningZh: "選路 · 選人 · 能不能承諾 · 算不算得過",
+  positioningEn: "Buyer verification · Market development · Payment risk",
+  positioningZh: "查核買家 · 開拓市場 · 評估收款風險",
   kicker: {
     ZH: `${siteKickers.ZH} · 國際業務`,
     EN: `${siteKickers.EN} · International sales`,
   },
   disclaimer: {
     ZH: "示範案例使用範例資料，成效未驗證。",
-    EN: "Demo cases use example data; outcomes not verified.",
+    EN: "Demos use sample data. Commercial outcomes are unverified.",
   },
   capabilities: {
-    ZH: ["國際業務判斷", "把做法變成工具", "用 AI 又不失控"],
-    EN: ["International sales judgment", "Turning how-to into tools", "AI without losing control"],
+    ZH: ["國際業務判斷", "把經驗做成工具", "AI 查證與人工覆核"],
+    EN: ["International sales judgment", "Tools for the sales team", "Human review of AI research"],
   },
-  // Paul 2026-12-20: two business anchors, followed by practical AI and English learning.
+  // Match the three homepage flagships in their published order.
   proofWorks: {
-    ZH: ["主力作品，可以直接打開試試","TradeRadar｜海外商機雷達","離港之前","AI Lab","雲霧茶室｜阿里山茶行 AI 客服","MORI 軟裝品牌官網","Well Said"],
-    EN: ["Main works you can open and try","TradeRadar","Before Sailing","AI Lab","Cloud Mist Tea House","MORI Soft-Furnishing Site","Well Said"],
+    ZH: ["三大旗艦作品", "多 Agent 協作實錄", "TradeRadar｜海外商機雷達", "離港之前"],
+    EN: ["Three flagship projects", "Multi-agent buyer research", "TradeRadar", "Before Sailing"],
   },
 };
 
@@ -96,14 +96,20 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
-  check(data.leadDemo?.startsWith("TradeRadar") && data.leadHref === `https://paulstradecraft.com/prototype/trade-radar/?lang=${locale.toLowerCase()}&case=day`, `${locale} missing TradeRadar sample request entry`);
+  const links = ["ai-lab/orchestration", "prototype/trade-radar", "prototype/before-sailing"]
+    .map(path => `https://paulstradecraft.com/${path}/?lang=${locale.toLowerCase()}`);
+  check(data.leadDemo?.includes(locale === "ZH" ? "八家通過查核" : "Eight companies passed") &&
+    data.leadHref === links[0] + "#orch-cards-title", `${locale} must lead with the buyer verification record`);
+  check(links.every((url, i) => data.workLinks?.[i] === url &&
+    data.works?.[i]?.startsWith(expected.proofWorks[locale][i + 1] + " — ")),
+    `${locale} project titles and language-specific links must match the homepage`);
   check(Boolean(data.worksLead), `${locale} missing works intro`);
   check(!/各自獨立|stay separate/i.test(data.worksLead || ""), `${locale} works intro still says the works stay separate`);
   check(!data.email && !/@gmail|@/.test(JSON.stringify(data)), `${locale} still prints an email address`);
   check(!data.lineLabel && !data.lineUrl && !/line\.me|\bLINE\b/.test(JSON.stringify(data)), `${locale} still carries the removed LINE contact`);
   check(orderedContains(data.services || [], expected.capabilities[locale]), `${locale} human capability hierarchy is stale`);
   check(orderedInText(proofSurface.join("\n"), expected.proofWorks[locale]), `${locale} selected proof ordering is stale`);
-  check(data.works?.length === 6 && data.workLinks?.length === 6, `${locale} needs six linked proof works`);
+  check(data.works?.length === 3 && data.workLinks?.length === 3, `${locale} needs exactly three linked flagships`);
   check(Boolean(data.leverage), `${locale} missing how-I-work explanation`);
   check(!data.worksSecondary?.length, `${locale} one-pager should not regress into a secondary work inventory`);
   check(!/中間層|A2A|\bCDD\b|ROI|轉換率|成交率|老闆|老板|\bboss\b|\bowner\b/i.test(narrative), `${locale} public copy breaks a standing rule`);

@@ -15,6 +15,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 function loadHeroBackdropUri() {
+  const port = path.join(ROOT, "public/images/hero-starport.webp");
+  if (fs.existsSync(port)) return `data:image/webp;base64,${fs.readFileSync(port).toString("base64")}`;
   // Prefer JPEG so Chrome print-to-pdf embeds native /DCTDecode (~170 KB EN PDF instead of >1 MB lossless Flate)
   const jpgPath = path.join(__dirname, "assets", "editorial-pitch", "onepager-hero.jpg");
   if (fs.existsSync(jpgPath)) {
@@ -78,22 +80,17 @@ export function renderOnePagerHtml(data, locale = "zh") {
     })
     .join("");
 
-  // Works stay plain strings in JSON (the parity gate reads them); workLinks[i] links the title before "—"
-  const worksList = (data.works || [])
-    .map((w, i) => {
-      const href = (data.workLinks || [])[i];
-      const { head, body } = splitDash(w);
-      const num = String(i + 1).padStart(2, "0");
-      const tierCls = i < 2 ? "work-card work-flagship" : "work-card work-studio";
-      if (!head) {
-        return `<li class="${tierCls}"><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
-      }
-      const titleHtml = href
-        ? `<a class="work-title" href="${esc(href)}"><span>${esc(head)}</span><svg class="arrow" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9l6-6M5 3h4v4"/></svg></a>`
-        : `<span class="work-title"><span>${esc(head)}</span></span>`;
-      return `<li class="${tierCls}"><div class="work-head"><span class="work-num mono">${num}</span>${titleHtml}</div><p class="work-body">${esc(body)}</p></li>`;
-    })
-    .join("");
+  // One link per row, including the description and evidence label.
+  const worksList = data.works.map((work, i) => {
+    const { head, body } = splitDash(work);
+    const label = i === 0 ? (isCJK ? "真實執行紀錄" : "Documented run") : (isCJK ? "示範資料" : "Sample data");
+    return `<li><a class="work-card" href="${esc(data.workLinks[i])}">
+      <span class="work-num mono">${String(i + 1).padStart(2, "0")}</span>
+      <span class="work-title">${esc(head)}<small>${label}</small></span>
+      <span class="work-body">${esc(body)}</span>
+      <svg width="14" height="14" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="#856d36" stroke-width="1.4"><path d="M2 10l8-8M4 2h6v6"/></svg>
+    </a></li>`;
+  }).join("");
 
   const worksSecondaryList = (data.worksSecondary || [])
     .map((w) => `<li>${esc(w)}</li>`)
@@ -130,7 +127,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   const disclaimer = data.disclaimer ? `<p class="disclaimer">${esc(data.disclaimer)}</p>` : "";
 
   const siteHref = data.url ? `https://${String(data.url).replace(/^https?:\/\//, "")}` : "";
-  const site = data.url ? link(siteHref, data.url, "footer-site") : "";
+  const site = data.url ? link(siteHref + "/?lang=" + locale, data.url, "footer-site") : "";
   const email = data.email ? link(`mailto:${data.email}`, data.email) : "";
   const line = data.lineUrl ? link(data.lineUrl, data.lineLabel || "LINE") : "";
   const contact = [email, line].filter(Boolean).join('<span class="dot"> · </span>');
@@ -144,6 +141,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
 <html lang="${htmlLang}">
 <head>
 <meta charset="utf-8">
+<title>${esc(data.brand)} | ${esc(data.worksTitle)}</title>
 <style>
   /* Swiss Architectural Luxury Monograph:
      1) Deep Cool Obsidian-Slate Cinematic Hero (#090B0E + bespoke architectural light/shadow)
@@ -184,7 +182,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 84% 50%;
+    object-position: 80% 65%;
     opacity: 0.94;
   }
   .hero-scrim {
@@ -204,7 +202,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 3mm;
     font-size: 7.4pt;
     font-weight: 700;
-    letter-spacing: 1.7pt;
+    letter-spacing: ${isCJK ? "1.7pt" : "1.1pt"};
     color: #d4ba7a;
     text-transform: uppercase;
   }
@@ -322,6 +320,15 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 3.6mm;
   }
 
+  .col-main > section:has(.services), .col-rail > section:has(.deliverables) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .spread :is(.services, .deliverables) {
+    flex: 1;
+    justify-content: space-around;
+  }
   .sec-head {
     display: flex;
     align-items: center;
@@ -385,13 +392,14 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .svc-body {
     margin-top: 0.9mm;
-    font-size: ${isCJK ? "7.95pt" : "7.65pt"};
+    font-size: 8.9pt;
     line-height: ${isCJK ? "1.5" : "1.4"};
     color: #404850;
   }
 
   /* Left Column Bottom: How I Work editorial manifesto (clean architectural gold rule) */
   .leverage {
+    margin: 4.5mm 14mm;
     padding: 0.6mm 0 0.6mm 3.8mm;
     border-left: 0.55mm solid #a08648;
   }
@@ -408,7 +416,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .leverage-body {
     margin-top: 1.2mm;
-    font-size: ${isCJK ? "7.95pt" : "7.6pt"};
+    font-size: 9pt;
     line-height: ${isCJK ? "1.52" : "1.42"};
     color: #2c333a;
   }
@@ -423,7 +431,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     grid-template-columns: 6.5mm 1fr;
     gap: 1.8mm;
     align-items: baseline;
-    padding: 2mm 0;
+    padding: 2.4mm 0;
     border-top: 0.26mm solid #d5dbe1;
   }
   .deliverable:first-child {
@@ -447,7 +455,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .deliverable p {
     margin-top: 0.65mm;
-    font-size: ${isCJK ? "7.5pt" : "7.25pt"};
+    font-size: 8.8pt;
     line-height: ${isCJK ? "1.45" : "1.37"};
     color: #464f58;
   }
@@ -530,58 +538,22 @@ export function renderOnePagerHtml(data, locale = "zh") {
     color: #5b646e;
     text-align: right;
   }
-  .works {
-    list-style: none;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.4mm 4.2mm;
-  }
+  .works { list-style: none; background: white; border-top: .55mm solid #a08648; }
+  .works li + li { border-top: .25mm solid #d5dbe1; }
   .work-card {
-    background: #ffffff;
-    border: 0.25mm solid #dde2e7;
-    border-top: 0.5mm solid #a08648;
-    padding: 2mm 2.7mm 2.1mm;
+    display: grid;
+    grid-template-columns: 8mm 48mm 1fr 4mm;
+    gap: 3mm;
+    align-items: center;
+    padding: 4.3mm 3mm;
   }
-  .work-studio {
-    border-top-color: #2b333b;
-  }
-  .work-head {
-    display: flex;
-    align-items: baseline;
-    gap: 2mm;
-  }
-  .work-num {
-    font-size: 6.7pt;
-    font-weight: 700;
-    letter-spacing: 0.8pt;
-    color: #856d36;
-    flex-shrink: 0;
-  }
-  .work-studio .work-num {
-    color: #525b64;
-  }
-  .work-title {
-    flex: 1 1 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 2mm;
-    font-size: ${isCJK ? "8.8pt" : "8.45pt"};
-    font-weight: 700;
-    color: #12161a;
-  }
-  .work-title .arrow {
-    width: 7.4pt;
-    height: 7.4pt;
-    color: #856d36;
-    flex-shrink: 0;
-  }
-  .work-body {
-    margin-top: 0.85mm;
-    font-size: ${isCJK ? "7.25pt" : "7.15pt"};
-    line-height: ${isCJK ? "1.42" : "1.33"};
-    color: #444d56;
-  }
+  .works li:first-child { background: #10283b; color: white; }
+  .work-num { font-size: 10pt; color: #856d36; }
+  .work-title { font-size: 10pt; font-weight: 700; line-height: 1.32; }
+  .work-title small { display:block; margin-top: 1mm; color: #57636e; font-size: 7.6pt; font-weight: 500; }
+  .works li:first-child :is(small, .work-num) { color: #f1d097; }
+  .works li:first-child svg { stroke: #f1d097; }
+  .work-body { font-size: 9.1pt; line-height: 1.48; text-wrap: pretty; }
   .works-secondary-label {
     font-size: 7pt;
     color: #5b646e;
@@ -672,16 +644,12 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .latin .col-main { padding: 4.8mm 6.8mm 4.4mm 14mm; gap: 2.8mm; }
   .latin .col-rail { padding: 4.8mm 14mm 4.4mm 6.2mm; gap: 2.6mm; }
   .latin .sec-head { margin-bottom: 2mm; }
-  .latin .svc-row { padding: 1.7mm 0; }
-  .latin .svc-body { font-size: 7.45pt; line-height: 1.37; }
-  .latin .deliverable { padding: 1.5mm 0; }
-  .latin .deliverable p { font-size: 7.15pt; line-height: 1.34; }
   .latin .garage { padding-top: 2.4mm; }
   .latin .works-band { padding: 4.4mm 14mm 4.6mm; }
-  .latin .works-header { flex-direction: column; gap: 0.6mm; margin-bottom: 2.1mm; }
+  .latin .works-header { gap: 2mm; margin-bottom: 3mm; }
   .latin .works-lead { text-align: left; padding-left: 7.6mm; }
-  .latin .works { gap: 1.9mm 4mm; }
-  .latin .work-card { padding: 1.8mm 2.6mm 1.9mm; }
+  .latin .work-body { font-size: 8.8pt; }
+  .latin .work-card { grid-template-columns: 8mm 38mm 1fr 4mm; }
   .latin .closing { padding: 4.1mm 14mm 4.5mm; }
   .latin .footer { margin-top: 2.5mm; padding-top: 1.9mm; }
 </style>
@@ -702,22 +670,6 @@ export function renderOnePagerHtml(data, locale = "zh") {
   </header>
 
   <main class="editorial">
-    <div class="spread">
-      <div class="col-main">
-        ${featured}
-        <section>
-          <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
-          <ul class="services">${servicesList}</ul>
-        </section>
-        ${leverage}
-      </div>
-
-      <aside class="col-rail">
-        ${deliverables ? `<section><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
-        ${garage}
-      </aside>
-    </div>
-
     <section class="works-band">
       <div class="works-header">
         <h2 class="works-heading serif">${worksHeading}</h2>
@@ -726,6 +678,22 @@ export function renderOnePagerHtml(data, locale = "zh") {
       <ul class="works">${worksList}</ul>
       ${data.worksSecondary && data.worksSecondary.length ? `<p class="works-secondary-label">${esc(data.worksSecondaryLabel || "")}</p><ul class="works-secondary">${worksSecondaryList}</ul>` : ""}
     </section>
+    <div class="spread">
+      <div class="col-main">
+        ${featured}
+        <section>
+          <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
+          <ul class="services">${servicesList}</ul>
+        </section>
+      </div>
+
+      <aside class="col-rail">
+        ${deliverables ? `<section><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
+        ${garage}
+      </aside>
+    </div>
+
+    ${leverage}
   </main>
 
   <section class="closing">

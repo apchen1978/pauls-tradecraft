@@ -3,54 +3,50 @@
   "lang": "en",
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
-  "kicker": "Paul Chen · International business × AI · International sales and marketing",
+  "kicker": "Paul Chen · International business × AI · International sales & marketing director",
   "title": "Teach AI how you decide. Pass it on to your team.",
-  "positioning": "Path · People · Commitment · Numbers",
-  "subtitle": "A first overseas order starts with a sample request. Shipping puts it over budget. Check who can order, what it costs and when to seek approval.",
+  "positioning": "Buyer verification · Market development · Payment risk",
+  "subtitle": "I turn export experience into a process a team can repeat. AI finds leads and cites sources. A manager reviews the evidence and decides what to do next.",
   "stats": [
     {
       "value": "955",
-      "label": "TOEIC (2019) · International commercial fluency"
+      "label": "TOEIC (2019) · Business English"
     },
     {
       "value": "15 yrs",
-      "label": "Global sales, channels & director-level leadership"
+      "label": "International sales and team leadership"
     },
     {
       "value": "NCCU",
-      "label": "Accounting · Margin, risk & deal discipline"
+      "label": "Accounting · Cost and risk analysis"
     }
   ],
-  "servicesTitle": "WHAT I HELP MOVE FORWARD",
+  "servicesTitle": "How I guide decisions",
   "services": [
-    "International sales judgment — Put contribution margin, payment terms, delivery accountability, and missing evidence on one table before any quote or commitment.",
-    "Turning how-to into tools — Distill senior intuition on buyer screening, pricing, and review into repeatable desks and checklists any team member can run.",
-    "AI without losing control — Prove the human workflow first, then hand off step by step—with explicit permissions, review gates, and audit trails from day one."
+    "International sales judgment — Distinguish distributors and manufacturers from firms that can place an order before choosing whom to contact.",
+    "Tools for the sales team — Make the effects of minimum orders, factory audits and supply capacity visible in buyer rankings.",
+    "Human review of AI research — Require a source for each claim. Return weak claims for review and let a person approve the shortlist."
   ],
-  "deliverablesTitle": "WHAT THE TEAM LEAVES WITH",
+  "deliverablesTitle": "What the team can use",
   "deliverables": [
     {
-      "title": "A one-page brief",
-      "body": "List products, approved sources, sample rules and who can approve or update them."
+      "title": "Buyer review sheet",
+      "body": "Record each firm’s role, sources and reasons for keeping or excluding it."
     },
     {
-      "title": "A handoff exercise",
-      "body": "Record rejected claims and revised rules. Ask another rep to try a fresh enquiry."
+      "title": "Market brief",
+      "body": "List priority markets, channels and evidence gaps, plus the next question to ask a buyer."
     },
     {
-      "title": "Traceable next moves",
-      "body": "Missing evidence, exact buyer or factory questions to ask next, and the final call kept cleanly with the decision-maker."
+      "title": "Payment comparison",
+      "body": "Compare collection dates and peak funding needs. Flag terms that require approval."
     }
   ],
-  "leverageTitle": "HOW I WORK · HUMAN STANDARDS, AI VELOCITY",
-  "leverage": "I turn 15 years in international sales and my accounting training at NCCU into rules a team can use. AI gathers evidence, a manager reviews it and a colleague tests the rules on a new inquiry.",
-  "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE PRODUCTION",
-  "garageTitle": "From interactive 3D spaces to published films.",
-  "garageBody": "I lead the story and work with AI from storyboard and original score to subtitles, thumbnails, and release. Watch First Train After Rain.",
-  "garageHref": "https://www.youtube.com/channel/UCF42KalzdEG_GT5umgqXUcg",
-  "worksTitle": "Main works you can open and try",
+  "leverageTitle": "What the first review caught",
+  "leverage": "Ten of the 12 rejected claims described a company as a distributor. None of the cited pages supported that description.",
+  "worksTitle": "Three flagship projects",
   "worksHref": "https://paulstradecraft.com/?lang=en#selected-works",
-  "worksLead": "Start with two business decisions, then try practical AI for teams, small shops, and everyday learning.",
+  "worksLead": "Open a project to inspect the evidence or try a decision.",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,24 +69,18 @@
     "supplier-scorecard"
   ],
   "works": [
-    "TradeRadar — Change supply terms and see which overseas buyers to check first, and why.",
-    "Before Sailing — Negotiate payment terms and see how late payment changes your cash needs.",
-    "AI Lab — Try assigning AI tasks, checking evidence, and reviewing results before acting.",
-    "Cloud Mist Tea House — Ask the Alishan tea concierge about gifts or bulk orders. The shop confirms discounts and delivery.",
-    "MORI Soft-Furnishing Site — Compare daylight and shade, then turn your preferences into a brief.",
-    "Well Said — Practise listening, speaking, and writing for everyday life and work."
+    "Multi-agent buyer research — Four AI assistants looked for industrial lighting buyers in the UAE. Reviewers rejected 12, 7 and 0 claims across three rounds. Eight firms passed the data checks. Only six had evidence of a buying role. No emails were sent.",
+    "TradeRadar — Start with a 100-unit backpack trial. Then offer 500 units and a factory audit. See which markets and buyers move up the list and what evidence you still need.",
+    "Before Sailing — What if the buyer pays 30 days late? Negotiate payment terms, compare peak cash needs under both scenarios and check whether you would exceed your credit limit."
   ],
   "workLinks": [
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=en",
     "https://paulstradecraft.com/prototype/trade-radar/?lang=en",
-    "https://paulstradecraft.com/prototype/before-sailing/?lang=en",
-    "https://paulstradecraft.com/ai-lab/?lang=en",
-    "https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=en",
-    "https://apchen1978.github.io/mori-soft-furnishing-v2/",
-    "https://apchen1978.github.io/well-said/codex/"
+    "https://paulstradecraft.com/prototype/before-sailing/?lang=en"
   ],
-  "processTitle": "START WITH ONE QUESTION",
-  "process": "Start with one live bottleneck—a quote with unclear margin, a new export market, or a sales workflow ready for AI. Clarify what is stuck first, then ship the smallest working step.",
-  "disclaimer": "Demo cases use example data; outcomes not verified.",
-  "leadDemo": "TradeRadar   /   Handle a sample request with AI →",
-  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=en&case=day"
+  "processTitle": "Start with the first export order",
+  "process": "If you could follow up with just one buyer tomorrow, who would it be? Bring your product and supply terms, and we’ll look at the evidence together.",
+  "disclaimer": "Demos use sample data. Commercial outcomes are unverified.",
+  "leadDemo": "Eight companies passed the checks. Why keep just six?",
+  "leadHref": "https://paulstradecraft.com/ai-lab/orchestration/?lang=en#orch-cards-title"
 }

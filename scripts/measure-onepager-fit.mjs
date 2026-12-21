@@ -96,7 +96,8 @@ const zhR = await measure("zh", renderOnePagerHtml(zh, "zh"));
 const enR = await measure("en", renderOnePagerHtml(en, "en"));
 console.log("ZH:", JSON.stringify(zhR));
 console.log("EN:", JSON.stringify(enR));
-const fit = (r) => r.footerBottom <= r.bodyH
+const fit = (r) => r.worksCount === 3
+  && r.footerBottom <= r.bodyH
   && r.processBottom <= r.bodyH
   && r.disclaimerBottom <= r.bodyH
   && r.deliverablesBottom <= r.bodyH
