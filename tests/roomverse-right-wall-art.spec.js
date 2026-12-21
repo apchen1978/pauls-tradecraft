@@ -10,7 +10,7 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() => { window.requestIdleCallback = () => 1; });
     const requests = [], errors = [];
-    page.on("request", (r) => { if (r.url().includes("right-wall-harbor")) requests.push(r.url()); });
+    page.on("request", (r) => { if (r.url().includes("right-wall-first-train")) requests.push(r.url()); });
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`${PAGE}?lang=zh&mood=rain`);
     expect(requests).toHaveLength(0);
@@ -22,7 +22,7 @@ for (const width of [390, 1440]) {
     await page.waitForFunction(() => __room.rightWallArt().ready);
     const art = await page.evaluate(() => __room.rightWallArt());
     expect(art.loaded).toBe(true);
-    expect(art.file).toBe(width === 390 ? "right-wall-harbor-mobile-v2.webp" : "right-wall-harbor-v2.webp");
+    expect(art.file).toBe(width === 390 ? "right-wall-first-train-mobile-v1.webp" : "right-wall-first-train-v1.webp");
     expect(art.size).toEqual(width === 390 ? [800, 533] : [1024, 683]);
     expect(art.painting.max[2] - art.painting.min[2]).toBeCloseTo(1.2, 5);
     expect(art.painting.max[1] - art.painting.min[1]).toBeCloseTo(.8, 5);
@@ -38,7 +38,7 @@ for (const width of [390, 1440]) {
 }
 
 test("missing painting keeps a solid framed fallback and a usable room", async ({ page }) => {
-  await page.route("**/right-wall-harbor*.webp", (route) => route.abort());
+  await page.route("**/right-wall-first-train*.webp", (route) => route.abort());
   await page.goto(`${PAGE}?lang=zh&mood=tv`);
   await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
   expect(await page.evaluate(() => __room.loadRightWallArt())).toBe(false);
@@ -51,8 +51,8 @@ test("missing painting keeps a solid framed fallback and a usable room", async (
 });
 
 test("gallery lighting is local, mood-aware, and image variants stay in budget", async ({ page }) => {
-  for (const file of ["right-wall-harbor-v2.webp", "right-wall-harbor-mobile-v2.webp"]) {
-    expect((await stat(`public/prototype/roomverse-3d/tex/${file}`)).size).toBeLessThanOrEqual(90000);
+  for (const file of ["right-wall-first-train-v1.webp", "right-wall-first-train-mobile-v1.webp"]) {
+    expect((await stat(`public/prototype/roomverse-3d/tex/${file}`)).size).toBeLessThanOrEqual(150000); // 2026-12-22: the rain painting has fine strokes that smear below quality ~70; loaded only after entry
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${PAGE}?lang=zh&mood=rain`);
@@ -111,4 +111,19 @@ test("right-wall QA: three moods, two widths, front/side/detail plus postcard an
     expect(await page.evaluate(() => ({ camera: __room.cam(), url: location.href }))).toEqual(before);
   }
   await writeFile(`${QA}/geometry-and-glow.json`, JSON.stringify(measured, null, 2));
+});
+
+// Paul 2026-12-22: the painting and the piece share a name, so tapping the picture plays it and a second tap stops it.
+test("tapping the First Train painting plays First Train After Rain, and a second tap stops it", async ({ page }) => {
+  await page.goto(`${PAGE}?lang=zh&mood=rain&hint=0`);
+  await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
+  await page.evaluate(() => __room.loadRightWallArt());
+  await page.evaluate(() => __room.qaLook([0.9, 1.5, -0.65], [2.6, 1.5, -0.65], 45));
+  await page.waitForTimeout(600);
+  const box = await page.locator("#stage canvas").first().boundingBox();
+  const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await tap();
+  await page.waitForFunction(() => __room.musicState().playing && __room.musicState().track === 7);
+  await tap();
+  await page.waitForFunction(() => !__room.musicState().playing);
 });
