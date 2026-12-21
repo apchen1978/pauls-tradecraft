@@ -59,7 +59,7 @@ export function firstOrder(host,lead,zh,choice,moq,trial,kind,reply){
     t('「這 100 件能直接向海外新廠採購嗎？首批樣品由誰核准？」','“Can you source 100 units directly from a new overseas factory? Who approves the first sample?”')
   const intro=`<div class="fo-file">
     <div class="fo-label">TRADERADAR　 /　${t('第一張訂單之前','BEFORE THE FIRST ORDER')}</div>
-    <img src="backpack-800.webp?v=2" width="800" height="800" alt="${t('琥珀色筆電背包','Amber laptop backpack')}">
+    <img src="backpack-800.webp?v=3" width="800" height="800" alt="${t('有白馬徽章與折傘側袋的琥珀色筆電背包','Amber laptop backpack with a white horse emblem and a side pocket holding a folding umbrella')}">
     <div class="fo-terms"><b>${t('工廠條件','Factory terms')}</b> ${defaults.moq} ${t('件起','min.')} · US$${defaults.price.toFixed(2)} EXW · ${defaults.days} ${t('天','days')}</div>
   </div>
   <div class="fo-pick">
