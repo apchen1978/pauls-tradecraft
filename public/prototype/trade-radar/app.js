@@ -1,4 +1,4 @@
-import { openResearch } from './research.js?v=36'
+import { openResearch, recentCount } from './research.js?v=37'
 import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
@@ -244,11 +244,13 @@ function shell() {
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
+    <button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
     <button id="executive-open" type="button" aria-haspopup="dialog">${t("Overview","總監戰情室")} ↗</button>
     <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")} ↗</button>
     <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Find real companies','找更多真實公司')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
+  updateResume()
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl'}
   const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl'}
   renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack),true),markets,async i=>{
@@ -613,6 +615,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b) return
   if(b.closest('#research'))return
+  if(b.id==='rd-resume'){openResearch({zh,resume:true});return}
   if(b.id==='director-open'||b.id==='executive-open'){
     openResearch({zh,product:t('Pet bowl','寵物水碗'),country:t('Japan','日本'),directorDemo:true,executive:b.id==='executive-open'})
     return
@@ -910,3 +913,7 @@ else if(params.get('case')==='coach'){
 if(params.get('research')==='executive')$('executive-open').click()
 if(params.get('research')==='director')$('director-open').click()
 if(params.get('research')==='demo'){openResearch({zh,product:'Wallpaper',country:'UAE'});$('rd-demo').click()}
+
+function updateResume(){const b=$('rd-resume');if(b)b.hidden=!recentCount()}
+window.addEventListener('radar-history',updateResume)
+window.addEventListener('storage',updateResume)

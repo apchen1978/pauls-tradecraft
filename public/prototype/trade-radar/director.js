@@ -1,8 +1,8 @@
-import {overview,dna} from './executive.js'
-import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js'
-import {builder,intelligence,brief} from './strategy.js?v=2'
+import {overview,dna} from './executive.js?v=2'
+import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=2'
+import {builder,intelligence,brief} from './strategy.js?v=3'
 // Local, reversible policy preview. Never writes to the source rows or the approval fields.
-import {sourceHostKey} from './live-blueprint.js?v=9'
+import {independent as confirmations,risks} from './provenance.js'
 
 const patterns={
   channel:/import|distribut|wholesale|進口|經銷|批發|代理|通路商/i,
@@ -18,7 +18,7 @@ const undoStack=[]
 let current=defaults(), previous=current
 
 export function evaluateLead(g,rule){
-  const independent=new Set(g.sources.filter(s=>s.checked&&s.independent).map(s=>sourceHostKey(s.url))).size
+  const independent=confirmations(g).length
   const reviewed=g.sources.some(s=>s.checked)
   const matched=patterns[rule.route].test(g.role)
   const veto=rule.veto.split(/[,，\n]/).map(v=>v.trim().toLowerCase()).filter(Boolean)
@@ -86,6 +86,7 @@ export function director(host,state,zh,inspect,back,view=0){
       node('p',t('上一輪','Previous')+' · '+(prior?.g.name||'—')+'　→　'+(first?.g.name||'—')),
       node('p',routes[rule.route]+' · '+gates[rule.gate]+' · '+total+' / '+rows.length))
     if(first){
+      if(risks(first.g,t).length)result.append(node('p','△ '+risks(first.g,t).join(' · ')))
       for(const source of selectSources(first.g,rule)){
         result.append(node('p',evidenceLabel(source,t)+' · '+source.claim+' · '+new URL(source.url).hostname))
       }
@@ -104,6 +105,7 @@ export function director(host,state,zh,inspect,back,view=0){
       const from=old.findIndex(x=>x.g===r.g)+1
       const summary=node('div')
       summary.append(node('b',r.g.name),node('small',decisionLabel(r.g,t)+' · '+r.g.role+' · '+r.independent+t(' 份人工獨立佐證',' independent sources')))
+      if(risks(r.g,t).length)summary.append(node('small','△ '+risks(r.g,t).join(' · ')))
       row.append(node('span',from===i+1?String(i+1).padStart(2,'0'):from+' → '+(i+1)),summary,node('span',why[r.reason]+(r.reason==='veto'?' · '+r.blocked:'')))
       act(row,t('看依據','Inspect'),()=>inspect(r.g))
       list.append(row)
@@ -164,10 +166,10 @@ export function director(host,state,zh,inspect,back,view=0){
       if(!confirmed&&!panel.hidden&&panel.querySelector('[data-edited]')&&!confirm(t('離開會捨棄尚未匯出的內容，確定離開？','Leave and discard unsaved edits?')))return
       view=i
       const dialog=host.closest('dialog')
-      dialog.classList.toggle('executive-open',i>=4)
+      dialog.classList.toggle('executive-open',i>=3)
       dialog.scrollTop=0
-      dialog.querySelector('#rd-title').textContent=i>=4?names[i]:t('我的選客規則','My selection rules')
-      mast.hidden=i>=4
+      dialog.querySelector('#rd-title').textContent=i>=3?names[i]:t('我的選客規則','My selection rules')
+      mast.hidden=i>=3
       desk.hidden=i!==0;panel.hidden=i===0;panel.replaceChildren()
       Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
       if(i)screens[i](panel,context)

@@ -1,4 +1,5 @@
-import {director} from './director.js?v=4'
+import {independent,origin,origins,owner,risks} from './provenance.js'
+import {director} from './director.js?v=5'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()
@@ -46,10 +47,11 @@ function history(){
   if(!Array.isArray(list))throw Error()
   return list
 }
+export function recentCount(){try{return history().length}catch{return 0}}
 function snapshot(state){
   return {task:state.task,time:new Date().toISOString(),kind:state.kind,mode:state.mode,
     entries:state.list.map(g=>({rows:g.sources.map(s=>[s.name,s.country,s.site,s.role,s.claim,s.url,s.date,s.gap,s.ask]),
-    priority:g.priority||0,note:g.note,star:g.star,checks:[...g.checks],review:g.sources.map(s=>[s.checked,s.independent])}))}
+    priority:g.priority||0,note:g.note,star:g.star,checks:[...g.checks],review:g.sources.map(s=>[s.checked,s.independent,origin(s),s.owner||''])}))}
 }
 function restore(record){
   const rows=record.entries.flatMap(e=>e.rows.map(r=>r.map(x=>String(x).replace(/[\r\n|｜\t]/g,' ')).join('|')))
@@ -58,11 +60,13 @@ function restore(record){
   batch.list.forEach((g,i)=>{
     const saved=record.entries[i]
     g.priority=[1,2,3].includes(saved.priority)?saved.priority:0;g.note=clean(saved.note);g.star=!!saved.star;g.checks=new Set(saved.checks)
-    g.sources.forEach((s,j)=>{s.checked=!!saved.review[j][0];s.independent=s.checked&&!!saved.review[j][1]})
+    g.sources.forEach((s,j)=>{const [read,confirmed,kind,name]=saved.review[j];s.origin=kind;s.owner=clean(name||'');s.checked=!!read;s.independent=s.checked&&!!confirmed&&!!owner(s)})
+    const included=independent(g)
+    for(const s of g.sources)s.independent=included.includes(s)
   })
   return {...batch,task:clean(record.task),mode:clean(record.mode),kind:record.kind==='live'?'live':'manual'}
 }
-const stats=g=>[g.sources.length,new Set(g.sources.map(s=>sourceHostKey(s.url))).size,new Set(g.sources.filter(s=>s.checked&&s.independent).map(s=>sourceHostKey(s.url))).size]
+const stats=g=>[g.sources.length,new Set(g.sources.map(s=>sourceHostKey(s.url))).size,independent(g).length]
 export function readRows(raw,demo=false){
   const rows=[]
   for(const [i,line] of raw.split(/\r?\n/).entries()){
@@ -105,7 +109,7 @@ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.text
 const $=id=>document.getElementById(id)
 const link=url=>{const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 let state
-export function openResearch({zh,product,country,live,trial,directorDemo,executive=false}){
+export function openResearch({zh,product,country,live,trial,directorDemo,executive=false,resume=false}){
   const t=(cn,en)=>zh?cn:en
   const task=[product,country,trial].filter(Boolean).join('  /  ')
   const prior=state
@@ -114,7 +118,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   const d=node('dialog');d.id='research';d.setAttribute('aria-labelledby','rd-title')
   document.body.append(d)
   d.onclose=()=>{if(directorDemo)state=prior;d.remove()}
-  d.innerHTML=`<div class="rd-head"><div><small>TRADE RADAR　 /　 3.2</small><h2 id="rd-title">${t('買家研究室','Buyer research')}</h2></div><button id="rd-close">${t('返回搜尋','Back to search')} ×</button></div>
+  d.innerHTML=`<div class="rd-head"><div><small>TRADE RADAR　 /　 3.3</small><h2 id="rd-title">${t('買家研究室','Buyer research')}</h2></div><button id="rd-close">${t('返回搜尋','Back to search')} ×</button></div>
     <div class="rd-wrap">
     <p id="rd-task"></p>
     <details id="rd-in" open><summary>${t('貼回搜尋結果與排除已知企業','Paste results and exclude known companies')}</summary>
@@ -139,6 +143,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   const message=node('p');message.setAttribute('role','status');tools.after(message)
   const button=(label,fn)=>{const b=node('button',label);b.onclick=()=>{try{fn()}catch{message.textContent=t('無法讀寫，請檢查本機儲存或匯出 CSV。','Storage unavailable or invalid. Export CSV instead.')}};tools.append(b);return b}
   const refreshHistory=()=>{
+    $('rd-save-now')?.remove()
     tools.replaceChildren()
     let list
     try{list=history()}catch{message.textContent=t('本機儲存不可用','Storage unavailable');return}
@@ -146,9 +151,14 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
       if(!confirm(t('保存公司、證據、筆記與核對狀態到這個瀏覽器，直到手動刪除。不保存排除表。共用電腦請勿使用。','Save leads, evidence and notes in this browser until deleted? Exclusion lists are omitted. Avoid shared devices.')))return
       const next=[snapshot(state),...history()]
       localStorage.setItem(archiveKey,JSON.stringify(next))
-      refreshHistory()
+      window.dispatchEvent(new Event('radar-history'));refreshHistory();message.textContent=t('已保存。下次從首頁「繼續研究」開啟。','Saved. Choose Continue research on your next visit.')
     })
-    save.disabled=!state.list?.length||state.kind==='demo'
+    archive.before(save)
+    save.after(message)
+    save.id='rd-save-now'
+    save.setAttribute('aria-describedby','rd-save-info')
+    message.id='rd-save-info'
+    save.hidden=save.disabled=!state.list?.length||state.kind==='demo'
     message.textContent=t('僅手動保存，示範不可存。清除本頁不會刪除歷史。','Opt-in only. Demo cannot be saved. Clearing the workspace keeps saved lists.')
     list.forEach((r,i)=>{
       const row=node('div',null,'rd-history')
@@ -168,7 +178,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
       btn(t('刪除','Delete'),()=>{
         if(!confirm(t('刪除這份本機紀錄？','Delete this local copy?')))return
         const current=history()
-        localStorage.setItem(archiveKey,JSON.stringify(current.filter(x=>x.time!==r.time)));refreshHistory()
+        localStorage.setItem(archiveKey,JSON.stringify(current.filter(x=>x.time!==r.time)));window.dispatchEvent(new Event('radar-history'));refreshHistory()
       })
       tools.append(row)
     })
@@ -225,8 +235,8 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   const challenge=g=>g.ambiguous?t('名稱或網域重疊，請先查法人與集團關係。','Resolve overlapping names or group domains first.'):
     !g.sources.some(s=>s.checked)?t('先開原頁。品牌同名或轉載，不能當成兩份獨立證據。','Open the source. Similar brand names and mirrors can mislead.'):challenges.find((_,i)=>!g.checks.has(i))||t('確認時效與最後核准人。','Confirm freshness and final approval.')
   function csv(){
-    const table=[[t('來源模式','Mode'),t('任務','Brief'),'Company','Website','Country','Role (claim)','Claim','Source','Date','Source reviewed','Star',...labels,'Gap','Question','Review note','Challenge','Independent (manual)','Manager decision']]
-    for(const g of state.list)for(const s of g.sources)table.push([state.mode,state.task,s.name,s.site,s.country,s.role,s.claim,s.url,s.date,s.checked,g.star,...status(g),s.gap,s.ask,g.note,challenge(g),!!s.independent,decision(g)])
+    const table=[[t('來源模式','Mode'),t('任務','Brief'),'Company','Website','Country','Role (claim)','Claim','Source','Date','Source reviewed','Star',...labels,'Gap','Question','Review note','Challenge','Independent (manual)','Manager decision','Source type','Publisher']]
+    for(const g of state.list)for(const s of g.sources)table.push([state.mode,state.task,s.name,s.site,s.country,s.role,s.claim,s.url,s.date,s.checked,g.star,...status(g),s.gap,s.ask,g.note,challenge(g),independent(g).includes(s),decision(g),origins(t)[origin(s)],['maker','external'].includes(origin(s))?s.owner||'':''])
     const a=node('a');a.href=URL.createObjectURL(new Blob([toCsv(table)],{type:'text/csv;charset=utf-8'}));a.download='TradeRadar-'+state.kind+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   function print(g){
@@ -254,6 +264,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   function show(g){
     state.selected=g;refreshHistory();check()
     const box=$('rd-body')
+    if(resume)$('rd-task').textContent=t('本機名單 · 公司設定與選客規則需另行載入。','Local list · Load company terms and selection rules separately.')
     box.innerHTML=`<div class="rd-tools"><h3></h3><button id="rd-overview">${t("總監戰情室","Overview")} ↗</button><button id="rd-director">${t("我的選客規則","My rules")} ↗</button><button id="rd-csv">${t('匯出全部 CSV','Export all CSV')}</button></div><p id="rd-count"></p><div class="rd-grid"><div id="rd-list"></div><div id="rd-card"></div></div>`
     box.querySelector('h3').textContent=state.mode+'  ·  '+state.task
     $('rd-count').textContent=t('待查企業','Candidates')+' '+state.list.length+'　 /　'+t('同站合併','Rows grouped')+' '+state.duplicates+'　 /　'+t('已排除','Excluded rows')+' '+state.skipped+'　 /　'+t('收藏','Saved')+' '+state.list.filter(r=>r.star).length
@@ -322,16 +333,42 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
       })
       refresh()
     }
+    const warnings=risks(g,t)
+    if(warnings.length)$('rd-source').append(node('p',t('文字線索，待核對 · ','Text flags to verify · ')+warnings.join(' / '),'risk33'))
+    $('rd-source').append(node('small',t('同一企業與關聯網站合計最多一份。原廠或第三方請填實際發布機構；轉載與歸屬不明不計。','Count a corporate group once. Identify the original publisher for external sources. Reprints and unknown owners do not count.')))
+    const sync=[]
     for(const s of g.sources){
+      const item=node('section',null,'proof33'),select=node('select'),publisher=node('textarea')
+      const fixed=sourceHostKey(s.site)===sourceHostKey(s.url)
+      for(const [key,value] of Object.entries(origins(t)))select.add(new Option(value,key))
+      select.value=origin(s);select.disabled=fixed
+      select.setAttribute('aria-label',t('來源歸屬','Source ownership'))
+      publisher.rows=1;publisher.maxLength=90;publisher.value=s.owner||''
+      publisher.placeholder=t('原始發布機構（必填）','Original publisher (required)')
+      publisher.setAttribute('aria-label',publisher.placeholder)
       const l=node('label'),c=node('input');c.type='checkbox';c.checked=s.checked
-      const il=node('label'),ic=node('input')
-      ic.type='checkbox';ic.checked=!!s.independent;ic.disabled=!s.checked
+      const il=node('label'),ic=node('input'),hint=node('small')
+      ic.type='checkbox'
       il.append(ic,t('人工確認獨立來源','Manually confirmed independent'))
-      ic.onchange=()=>{s.independent=ic.checked;count()}
-      c.onchange=()=>{s.checked=c.checked;ic.disabled=!s.checked;if(!s.checked)ic.checked=s.independent=false;count();g.checks.clear();checks()}
       l.append(c,t('已人工核對此頁與主張','I reviewed the page against this claim'))
-      $('rd-source').append(node('p',host(s.url)+' · '+s.date+'  /  '+s.claim),state.kind==='demo'?node('small',s.url):link(s.url),l,il)
+      sync.push(()=>{
+        publisher.hidden=!['maker','external'].includes(origin(s))
+        const duplicate=independent(g).some(v=>v!==s&&(owner(v)===owner(s)||sourceHostKey(v.url)===sourceHostKey(s.url)))
+        ic.disabled=!s.checked||!owner(s)||duplicate
+        if(ic.disabled)s.independent=false
+        ic.checked=!!s.independent
+        hint.textContent=duplicate?t('同一發布者或主域已計入。','Publisher or site already counted.'):!owner(s)?t('尚不可計入獨立佐證。','Not eligible for independent evidence.'):''
+      })
+      function update(){
+        s.checked=c.checked;s.origin=select.value;s.owner=['maker','external'].includes(s.origin)?publisher.value.trim():''
+        s.independent=false;g.checks.clear();checks();sync.forEach(fn=>fn());count()
+      }
+      ic.onchange=()=>{s.independent=ic.checked;sync.forEach(fn=>fn());count()}
+      select.onchange=publisher.oninput=c.onchange=update
+      item.append(node('p',host(s.url)+' · '+s.date+'  /  '+s.claim),state.kind==='demo'?node('small',s.url):link(s.url),select,publisher,l,il,hint)
+      $('rd-source').append(item)
     }
+    sync.forEach(fn=>fn());count()
     $('rd-note').value=g.note
     $('rd-note').oninput=e=>{g.note=e.target.value;g.checks.clear();checks()}
     checks()
@@ -355,6 +392,12 @@ export function openResearch({zh,product,country,live,trial,directorDemo,executi
   }
   if(state.list){$('rd-in').open=state.task!==task;show(state.selected)}
   d.showModal()
+  if(resume){
+    archive.open=true
+    const latest=tools.querySelector('.rd-history button')
+    if(latest)latest.click()
+    else message.textContent=t('沒有已保存的名單。','No saved lists.')
+  }
   if(directorDemo){
     $('rd-close').textContent=t('關閉示範 ×','Close demo ×')
     const rows=[

@@ -1,3 +1,4 @@
+import {independent as confirmations} from './provenance.js'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 export const decisionLabel=(g,t)=>t(['未指定','優先追問','補證據','暫緩'],['Not set','Ask first','Research','Hold'])[g.priority||0]
@@ -11,7 +12,7 @@ export function actionQueue(rows){
 export function selectSources(g,rule){
   const reviewed=g.sources.filter(s=>s.checked)
   if(!reviewed.length)return g.sources.slice(0,1)
-  const independent=reviewed.filter(s=>s.independent)
+  const independent=confirmations(g)
   const ordered=rule.gate==='two'?[...independent,...reviewed]:reviewed
   const seen=new Set()
   return ordered.filter(s=>{

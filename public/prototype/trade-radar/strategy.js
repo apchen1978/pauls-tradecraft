@@ -1,5 +1,6 @@
-import {meetingContext} from './executive.js'
-import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js'
+import {origins,origin,risks} from './provenance.js'
+import {meetingContext} from './executive.js?v=2'
+import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=2'
 const routes={channel:/經銷|代理|進口|批發|distribut|import|wholesale/i,shelf:/上架|零售|連鎖|retail|chain/i,brand:/代工|品牌|OEM|brand/i,project:/工程|專案|project|contractor/i}
 const gates={open:/先看通路|先查通路|role first|role clues/i,review:/核過一頁|核對一頁|一頁原文|one reviewed|one source/i,two:/兩份獨立|兩個獨立|雙來源|(?:2|two) independent/i}
 export function propose(raw,base){
@@ -124,47 +125,96 @@ export function intelligence(box,{t,rows,inspect,ask,rule,why,state}){
   picker.onchange()
 }
 export function brief(box,{t,rows,state,rule,routes,gates,why,ask}){
-  const paper=el('div',null,'nx-paper')
-  const top=rows.filter(r=>r.rank===0)
+  const paper=el('div',null,'nx-paper board33')
   const queue=actionQueue(rows)
-  const choice=queue.filter(r=>r.g.priority===1||(!r.g.priority&&!r.rank)).slice(0,3)
-  const assigned=queue.filter(r=>r.g.priority)
-  paper.append(el('small','03　 /　 MANAGEMENT BRIEF'),el('h2',t('市場開發會議摘要','Market development brief')),
-    el('p',new Date().toLocaleDateString('sv-SE')+'　/　'+state.mode+'　/　'+state.task),
-    el('h3',routes[rule.route]+' · '+gates[rule.gate]+'　|　'+top.length+' / '+rows.length),
-    el('p',t('暫緩詞','Hold terms')+' · '+(rule.veto||'—')),
-    el('p',t('先列主管指定追問，再列通過規則者，最多三張詳卡。未核准寄樣或報價。','Manager priorities first, then eligible leads. Up to three detailed cards. No samples or quotes authorised.')))
-  for(const line of meetingContext(state,rows,t))if(line)paper.append(el('p','Company DNA · '+line,'nx-decision'))
-  for(const r of assigned)paper.append(el('p',decisionLabel(r.g,t)+' · '+r.g.name+' / Radar #'+(rows.indexOf(r)+1)+' · '+why[r.reason],'nx-decision'))
-  if(!top.length)paper.append(el('p',t('雷達無符合項目。指定追問不會放寬門檻。','No eligible radar matches. A follow-up does not waive the gate.')))
-  for(const r of choice){
-    const g=r.g,card=el('div',null,'nx-source')
-    const sources=selectSources(g,rule)
-    card.append(el('h3',g.name+'  /  '+decisionLabel(g,t)+' · '+why[r.reason]))
-    for(const s of sources)card.append(el('p',evidenceLabel(s,t)+' · '+s.claim),el('small',s.url+' · '+s.date))
-    card.append(el('p',t('待核 · ','Gap · ')+sources[0].gap),el('p',sources[0].ask))
-    if(g.note)card.append(el('p',t('筆記 · ','Note · ')+g.note))
-    paper.append(card)
+  const rank=r=>'#'+String(rows.indexOf(r)+1).padStart(2,'0')
+  const total=i=>queue.filter(r=>(r.g.priority||0)===i).length
+  const title=t('市場開發決策簡報','Market development brief')
+  const date=new Date().toLocaleDateString('sv-SE')
+  const sheet=el('section',null,'folio33 cover33')
+  const mast=el('header')
+  const demo=state.kind==='demo'?t('合成示範 · 成效未驗證','Synthetic demo · Outcomes unverified'):state.mode
+  mast.append(el('b','TRADE RADAR   /   EXECUTIVE BRIEF'),el('h2',title),el('div',state.task),el('small',date+'　 /　 '+demo))
+  const metrics=el('div',null,'metrics33')
+  for(const [n,label] of [[rows.length,t('研究企業','Companies')],[total(1),t('優先追問','Ask first')],[total(2),t('補證據','Research')],[total(3),t('暫緩','Hold')]]){
+    const cell=el('div')
+    cell.append(el('strong',String(n).padStart(2,'0')),el('span',label));metrics.append(cell)
   }
-  const deferred=rows.filter(r=>r.rank!==0 && r.g.priority!==1)
-  if(deferred.length){
-    paper.append(el('h3',t('本輪暫不優先','Outside this round')+'  /  '+deferred.length))
-    for(const reason of new Set(deferred.map(r=>r.reason))){
-      const group=deferred.filter(r=>r.reason===reason)
-      paper.append(el('p',why[reason]+' × '+group.length+'　·　'+group.slice(0,2).map(r=>r.g.name).join(' / ')+(group.length>2?' …':'')))
+  const gate=routes[rule.route]+' · '+gates[rule.gate]+'　 /　 '+rows.filter(r=>!r.rank).length+' '+t('家符合研究門檻','meet the research gate')
+  const legend=el('div',gate+(rule.veto?' · '+t('暫緩詞 ','Hold terms ')+rule.veto:''),'rule33')
+  if(total(0))legend.append(el('span','　 ·　'+total(0)+t(' 家未指定',' unassigned')))
+  const register=el('div',null,'register33')
+  const row=(list,cls='')=>{
+    const line=el('div',null,'line33 '+cls)
+    list.forEach(text=>line.append(el('span',text)));register.append(line)
+  }
+  row(t(['雷達','企業','主管決策','採購權','核對進度'],['Radar','Company','Decision','Authority','Review']),'key33')
+  const reviewed=t('已核對','Reviewed'),unknown=t('待核','Unknown')
+  for(const r of queue){
+    const g=r.g
+    row([rank(r),g.name,decisionLabel(g,t),g.checks.has(2)?reviewed:unknown,g.checks.size+' / 5'],'status'+(g.priority||0))
+  }
+  const next=queue.find(r=>r.g.priority===1)||queue.find(r=>!r.rank&&!r.g.priority)
+  const agenda=el('div',null,'agenda33')
+  const pending=queue.filter(r=>r.g.priority===1&&!r.g.checks.has(2)).length
+  if(pending)agenda.append(el('div',t('優先追問中有 '+pending+' 家尚未核對採購權，先確認誰能批准新供應商。','Buying authority unchecked for '+pending+' of '+total(1)+' priority accounts. Confirm who approves new suppliers.'),'pending33'))
+  agenda.append(el('b',next?next.g.name:t('先補證據','Review evidence first')),el('div',next?selectSources(next.g,rule)[0].ask:ask[rule.route]))
+  const note=el('div',t('已核對僅記錄查閱進度。採購意願待核，報價、寄樣及帳期須另行核准。','Review tracks checks, not buying intent. Quotes, samples and credit require separate approval.'),'fine33')
+  sheet.append(mast,metrics,legend,agenda,register,note)
+  paper.append(sheet)
+  const terms=meetingContext(state,rows,t)
+  if(terms.length)sheet.append(el('div','Company DNA　 /　 '+terms.join(' · '),'fine33'))
+  const record=el('div',null,'record33')
+  sheet.append(record)
+  const dimensions=t(['產品用途','通路角色','採購權','新廠准入','採購意願'],['Product fit','Channel','Authority','Vendor entry','Intent'])
+  for(let i=0;i<queue.length;i+=2){
+    const page=el('section',null,'folio33')
+    page.append(el('div','TRADE RADAR　 /　 '+t('企業審查','ACCOUNT REVIEW')+'　　 '+date+'　 ·　 '+demo,'strip33'))
+    for(const r of queue.slice(i,i+2)){
+      const {g}=r,card=el('article',null,'nx-source')
+      card.append(el('small',rank(r)+'　 /　 '+decisionLabel(g,t)+'　 ·　 '+why[r.reason]),el('h3',g.name))
+      const dims=el('div',null,'dims33')
+      dimensions.forEach((d,k)=>{
+        const cell=el('div',d,g.checks.has(k)?'done33':'')
+        cell.append(el('strong',g.checks.has(k)?reviewed:unknown));dims.append(cell)
+      })
+      card.append(dims)
+      const sources=selectSources(g,rule)
+      const pair=(label,text,cls='')=>{
+        const line=el('div',null,'pair33 '+cls)
+        line.append(el('b',label),el('span',text));card.append(line)
+      }
+      for(const s of sources){
+        pair(origins(t)[origin(s)],s.claim)
+        card.append(el('div',[evidenceLabel(s,t),s.owner&&['external','maker'].includes(origin(s))?s.owner:'',s.date,s.url].filter(Boolean).join(' · '),'url33'))
+      }
+      const flags=risks(g,t)
+      if(flags.length)pair(t('提示待核','Check'),flags.join(' · '),'warn33')
+      pair(t('證據缺口','Gap'),sources[0].gap)
+      if(g.note)pair(t('主管筆記','Notes'),g.note)
+      pair(t('下一問','Next ask'),sources[0].ask||ask[rule.route],'ask33')
+      page.append(card)
     }
+    page.append(el('div',t('內部研究　 /　 未授權對外承諾','INTERNAL REVIEW   /   NO COMMERCIAL COMMITMENTS')+'　　 '+(i+1)+' – '+Math.min(i+2,queue.length)+' / '+rows.length,'fine33'))
+    paper.append(page)
   }
-  paper.append(el('h3',t('會議要決定的事','Meeting decision')),el('p',ask[rule.route]))
-  const owner=field(box,t('負責人與日期（僅本次報告）','Owner and date for this report'),'')
-  const decision=field(box,t('會議決議與下次檢查條件','Decision and next review trigger'),'')
-  const record=el('p');paper.append(record)
-  owner.oninput=decision.oninput=()=>{record.textContent=owner.value+'　'+decision.value}
-  button(box,t('列印 / 另存 PDF','Print / save PDF'),()=>{
-    document.getElementById('companyReport')?.remove()
-    const report=paper.cloneNode(true);report.id='companyReport';report.classList.add('buyer-print')
-    document.body.append(report)
-    window.addEventListener('afterprint',()=>report.remove(),{once:true})
-    window.print()
-  },'nx-gold')
-  box.prepend(paper)
+  const controls=el('div',null,'tools33')
+  const owner=field(controls,t('負責人與日期（僅本次報告）','Owner and date for this report'),'')
+  const decision=field(controls,t('會議決議與下次檢查條件','Decision and next review trigger'),'')
+  owner.oninput=decision.oninput=()=>{record.textContent=[owner.value,decision.value].filter(Boolean).join('　·　')}
+  button(controls,t('列印 / 另存 PDF','Print / save PDF'),()=>{printBrief();window.print()},'nx-gold')
+  button(controls,t('只印總覽','Overview only'),()=>{printBrief(true);window.print()})
+  box.append(controls,paper)
+}
+
+// Native print and the toolbar share a single isolated document.
+if(typeof window!=='undefined')window.addEventListener('beforeprint',printBrief)
+function printBrief(summaryOnly=false){
+  const paper=document.querySelector('#research[open] .dr-host:not([hidden]) .board33')
+  if(!paper||document.getElementById('companyReport'))return
+  const report=paper.cloneNode(true)
+  if(summaryOnly===true)report.querySelectorAll('.folio33:not(.cover33)').forEach(n=>n.remove())
+  report.id='companyReport'
+  document.body.append(report)
+  window.addEventListener('afterprint',()=>report.remove(),{once:true})
 }
