@@ -15,12 +15,14 @@ export default function MgQuickPlay() {
         className="group mx-auto flex max-w-7xl min-w-0 items-center gap-4 rounded-2xl border border-amber/25 bg-[linear-gradient(112deg,#2A2722_0%,#22282C_50%,#172429_100%)] p-3.5 text-bone transition-colors hover:border-amber/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:px-5 lg:min-h-[132px] lg:max-w-6xl lg:gap-6 lg:px-7"
       >
         <img
-          src="/images/mg-editorial-character-800.webp"
+          src="/images/mg-harbour-320.webp"
+          srcSet="/images/mg-harbour-320.webp 320w, /images/mg-harbour-800.webp 800w"
+          sizes="(min-width: 1024px) 108px, 84px"
           alt=""
           width="800"
           height="800"
           decoding="async"
-          className="size-20 shrink-0 rounded-xl bg-[#f8e8d3] object-contain lg:size-24"
+          className="size-[84px] shrink-0 rounded-xl object-cover ring-1 ring-amber/30 lg:size-[108px]"
         />
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-semibold tracking-wide text-gold">{en ? "Take a break" : "放鬆一下 · Take a break"}</span>

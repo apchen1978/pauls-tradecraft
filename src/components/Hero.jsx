@@ -6,6 +6,7 @@ import { withDemoLang } from "../demoLinks.js";
 import { onePagerUrl } from "../data/onePager.js";
 import { openGarageThenScroll } from "../sectionLinks.js";
 import TradeCompass from "./TradeCompass.jsx";
+import TradeRadarFeature from "./TradeRadarFeature.jsx";
 import "./Hero.css";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
@@ -89,10 +90,10 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="portfolio-shelf relative mx-auto max-w-7xl px-4 md:px-6">
-        <div data-testid="hero-works">
+      <div className="relative mx-auto max-w-7xl px-4 md:px-6">
+        <div>
           <div className="portfolio-shelf-heading">
-            <a id="hero-works-label" href="#works">{h.worksLabel}<ArrowDown size={14} aria-hidden /></a>
+            <a id="hero-works-label" href="#works">{lang === "en" ? "Featured work" : "精選作品"}<ArrowDown size={14} aria-hidden /></a>
             <p className="hero-shelf-tags hidden min-[360px]:flex">
               <a className="inline-flex" href="#ai-lab"><span>{h.moreAiLab}</span></a>
               <a className="inline-flex" href={ENGLISH_URL} target="_blank" rel="noopener noreferrer">
@@ -108,7 +109,14 @@ export default function Hero() {
               <a href="#everyday-workshop" className={lang === "en" ? "hidden min-[480px]:inline-flex" : "hidden min-[520px]:inline-flex"}><span>{h.moreWorkshop}</span></a>
             </p>
           </div>
-          <ol aria-labelledby="hero-works-label" className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
+        </div>
+      </div>
+      <div id="selected-works" className="relative scroll-mt-24">
+        <TradeRadarFeature />
+      </div>
+      <div className="portfolio-shelf relative mx-auto max-w-7xl px-4 md:px-6">
+        <div data-testid="hero-works">
+          <ol aria-label={h.worksLabel} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
             {featuredWorks.map((work, index) => {
               const copy = work[lang] || work.zh;
               const href = work.casePage?.href ? `${work.casePage.href}?lang=${lang}` : withDemoLang(work.link, lang);

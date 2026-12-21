@@ -4,7 +4,6 @@ import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
-import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import GarageFeature from "./components/GarageFeature.jsx";
@@ -73,10 +72,9 @@ export default function BelowFold({ onReady }) {
   }, [onReady]);
   return (
     <>
-      <div id="selected-works" className="scroll-mt-24">
+      <div id="business-stories">
         <BeforeSailingFeature />
         <MgQuickPlay />
-        <TradeRadarFeature />
         <OrchestrationFeature />
         <OneDeal />
         <GarageFeature name="sample" />
