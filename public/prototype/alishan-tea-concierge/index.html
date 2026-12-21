@@ -13,6 +13,8 @@
   <title>雲霧茶室｜阿里山茶行 AI 客服與小生意實作課 · Paul's Tradecraft</title>
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="styles.css?v=auto">
+  <link rel="stylesheet" href="/ai-guide.css">
+  <script type="module" src="/ai-entry.js" data-studio="tea"></script>
   <script type="module" src="app.js?v=auto"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=en">
@@ -32,6 +34,7 @@
         <span class="brand-sep" aria-hidden="true">/</span>
         <span class="brand-sub" data-copy="backToPortfolio">回到作品集</span>
       </a>
+      <button class="ai-entry" type="button" aria-haspopup="dialog">用自己的 AI</button>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">繁中</button>
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
@@ -46,7 +49,7 @@
         <div class="hero-copy">
           <div class="hero-badges">
             <span class="eyebrow" data-copy="heroEyebrow">雲霧茶室 · 阿里山高山茶示範商戶</span>
-            <span class="sample-pill" data-copy="heroSamplePill">示範情境 · 範例價格 · 零 API 消耗</span>
+            <span class="sample-pill" data-copy="heroSamplePill">示範情境 · 範例價格 · 預設免金鑰</span>
           </div>
           <h1 id="page-title" data-copy="heroTitle">一間阿里山茶行，怎麼做出自己的 AI 客服？</h1>
           <p class="stage-line"><strong data-copy="stage">第 2 步 · 客人來問</strong> <span data-copy="stageNote">客人來問時，先有人接住、答得準，該轉給負責人的才轉。</span></p>
@@ -104,14 +107,14 @@
               <span class="live-bar-trust" data-copy="liveBarTrust">僅暫存本頁記憶體 · 關閉即清除 · 瀏覽器直連 Google API</span>
             </div>
             <form id="live-key-form" class="live-key-form" autocomplete="off">
-              <label class="sr-only" for="gemini-key-input" data-copy="liveKeyPlaceholder">貼上 AIza... 開頭的免費 Gemini API Key</label>
+              <label class="sr-only" for="gemini-key-input" data-copy="liveKeyPlaceholder">貼上自己的 Gemini API Key</label>
               <input id="gemini-key-input" class="live-key-input" type="password" autocomplete="off" spellcheck="false" maxlength="128">
               <button type="submit" id="live-connect-btn" class="live-connect-btn" data-copy="liveConnectBtn">啟用真實 AI 試聊</button>
               <button type="button" id="live-disconnect-btn" class="ghost-btn-light" hidden data-copy="liveDisconnectBtn">中斷並清除 Key</button>
             </form>
             <p id="live-gemini-status" class="live-gemini-status" role="status" data-copy="liveStatusOff"></p>
             <details class="live-key-help">
-              <summary data-copy="liveHelpSummary">沒有 Key？30 秒免費取得 Gemini API Key（Google AI Studio）</summary>
+              <summary data-copy="liveHelpSummary">沒有金鑰？先看如何使用 Google AI Studio</summary>
               <ol class="live-help-steps">
                 <li>
                   <span data-copy="liveHelpStep1"></span>
@@ -290,7 +293,7 @@
         <ol id="steps-grid" class="steps-grid"></ol>
 
         <div class="api-live-jump">
-          <button type="button" id="jump-live-byok" class="send-btn" data-copy="apiTryLiveBtn">已有免費 Gemini Key？回上方現場試接這套框架 ↑</button>
+          <button type="button" id="jump-live-byok" class="send-btn" data-copy="apiTryLiveBtn">回到上方，試用自己的 Gemini 金鑰 ↑</button>
         </div>
 
         <div class="arch-card" aria-labelledby="arch-title">

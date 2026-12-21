@@ -46,11 +46,11 @@ const cases = [
     zh: ["談判", "Well Said", "「買家要我降一成，怎麼用英文回得有立場？」",
       "選一位買家，練五回合。按 Time Out 試一句更堅定的說法。",
       "讓 AI 根據你剛說的英文接著談，再從措辭和商務風險兩面給回饋。",
-      "教練的建議只進草稿，由你決定下一句。", "點右上角「預寫示範」切換模式。"],
+      "教練的建議只進草稿，由你決定下一句。", "點右上角「用自己的 AI」切換模式。"],
     en: ["Negotiation", "Well Said", "“The buyer wants 10% off. How can I stand my ground?”",
       "Choose a buyer for five practice rounds. Call Time Out to try a firmer phrase.",
       "Let the buyer respond to your actual wording. Get feedback on English and commercial risk.",
-      "You decide what to say next.", "Open “預寫示範” at the top right. The practice interface is in Chinese."],
+      "You decide what to say next.", "Open “用自己的 AI” at the top right. The practice interface is in Chinese."],
   },
   {
     icon: MusicNotes,
@@ -58,11 +58,11 @@ const cases = [
     zh: ["創作", "Lyrics Generator", "「第一句我想留著，下一句可以更有畫面嗎？」",
       "鎖住副歌第一句，對照下一句的三種預寫版本。",
       "描述自己的故事或意象，讓 AI 根據整段詞稿提出新的寫法和理由。",
-      "鎖定的句子保留，改哪一句由作者決定。", "在「AI 共創」選「自帶 AI」或 Gemini。"],
+      "鎖定的句子保留，改哪一句由作者決定。", "點「用自己的 AI」，選「複製貼回」或「連接 Gemini」。"],
     en: ["Writing", "Lyrics Generator", "“Keep the first line. Can the next one paint a picture?”",
       "Lock the first line of the chorus and compare three prepared alternatives.",
       "Describe your story. AI can suggest lines that fit the verse and explain each choice.",
-      "Locked lines stay in place. The writer chooses the edit.", "Choose “自帶 AI” or Gemini under “AI 共創”."],
+      "Locked lines stay in place. The writer chooses the edit.", "Open “用自己的 AI” and choose “複製貼回” or Gemini."],
   },
 ];
 
