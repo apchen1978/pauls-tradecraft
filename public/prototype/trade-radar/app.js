@@ -1,3 +1,4 @@
+import { openResearch } from './research.js'
 import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
@@ -8,7 +9,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=6'
 import { copy, icon } from './copy.js'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=3'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=7'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=8'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
@@ -558,6 +559,13 @@ $('search').onsubmit=e=>{ e.preventDefault(); run(draft) }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b) return
+  if(b.closest('#research'))return
+  if(b.id==='rd-open'||b.id==='rd-live'){
+    const ctx=apiBlueprintContext()
+    const live=b.id==='rd-live'?liveSearchState.results:null
+    openResearch({zh,product:live?.product??ctx.customProduct,country:live?.country??ctx.customCountry,live:live?.items})
+    return
+  }
   if(b.dataset.day)return runDay(b.dataset.day)
   if(b.dataset.co)return teach(b)
   if(b.dataset.case==='brief'){
@@ -747,7 +755,7 @@ document.addEventListener('click',async e=>{
         exclude: query.exclude,
         zh,
       })
-      liveSearchState={loading:false,error:'',results}
+      liveSearchState={loading:false,error:'',results:{...results,product:ctx.customProduct,country:ctx.customCountry}}
     } catch(err) {
       liveSearchState={loading:false,error:err?.message||t('Search failed','搜尋失敗'),results:null}
     }
