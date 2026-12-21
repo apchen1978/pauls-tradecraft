@@ -3,15 +3,21 @@ import { expect, test } from "@playwright/test";
 const WELL_SAID = "https://apchen1978.github.io/well-said/codex/";
 
 for (const lang of ["zh", "en"]) {
-  test(`main nav ${lang}: Business English sits right after AI Lab and opens Well Said in a new tab`, async ({ page }) => {
+  test(`main nav ${lang}: More keeps the full course while the feature opens Negotiation Studio`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?lang=${lang}`);
-    const links = page.locator("header nav a");
+    await expect(page.locator('header .portfolio-links a[href="#ai-lab"]')).toBeVisible();
+    const feature = page.locator("#well-said a");
+    await expect(feature).toHaveAttribute("href", WELL_SAID + "negotiation.html");
+    await expect(feature).toContainText("Time Out");
+    await page.locator('header button[aria-controls="portfolio-destinations"]').click();
+    const links = page.locator("#portfolio-destinations a");
     const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
-    const aiLab = hrefs.indexOf("#ai-lab");
-    expect(aiLab).toBeGreaterThan(-1);
-    expect(hrefs[aiLab + 1]).toBe(WELL_SAID);
-    const english = page.locator(`header nav a[href="${WELL_SAID}"]`).first();
+    const works = hrefs.indexOf("#works");
+    expect(works).toBeGreaterThan(-1);
+    expect(hrefs.slice(works, works + 3)).toEqual(["#works", WELL_SAID, "#garage"]);
+    const english = page.locator(`#portfolio-destinations a[href="${WELL_SAID}"]`);
+    await expect(english).toBeVisible();
     await expect(english).toHaveText(lang === "zh" ? "商務英文" : "Business English");
     await expect(english).toHaveAttribute("target", "_blank");
     await expect(english).toHaveAttribute("rel", /noopener/);
