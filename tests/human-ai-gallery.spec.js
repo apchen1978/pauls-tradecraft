@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(62);
+  expect(PIECES).toHaveLength(63);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -329,16 +329,19 @@ for (const width of [390, 768, 1440]) {
       await expect(entry).toHaveAttribute("href", url(lang));
       expect((await entry.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await entry.scrollIntoViewIfNeeded();
-      const coverImages = entry.locator(".gallery-entry-cover img");
-      await expect(coverImages).toHaveCount(3);
-      for (const image of await coverImages.all()) {
-        await expect.poll(() => image.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
-        await image.evaluate((im) => im.decode());
-      }
-      expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/gallery/assets/")).length)).toBe(3);
+      // AI Lab now uses a text link. Gallery artwork loads only after navigation.
+      await expect(entry).toHaveAccessibleName(lang === "zh" ? "人機協作畫廊" : "The Human–AI Gallery");
+      expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/gallery/assets/")).length)).toBe(0);
       await page.screenshot({ path: `${QA}/entry-${lang}-${width}.jpg`, quality: 88 });
       await entry.click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[lang].title);
+      for (const id of ["stage-after-show", "trade-street", "nightglow-together", "mg-harbour"]) {
+        const image = page.locator(`#collection [data-piece="${id}"] img`);
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveAttribute("src", PIECES.find(piece => piece.id === id).thumbnail);
+        await image.evaluate(im => im.decode());
+        expect(await image.evaluate(im => im.naturalWidth)).toBeGreaterThan(0);
+      }
       await page.locator(`.languages a[lang="${lang === "zh" ? "en" : "zh-Hant"}"]`).click();
       const other = lang === "zh" ? "en" : "zh";
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[other].title);
@@ -484,5 +487,25 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await page.locator("#close").click();
     await expect(page.locator('[data-piece="sleeve-golden-tide"] button')).toBeFocused();
     await expect(page).toHaveURL(/#record-sleeves$/);
+  });
+}
+
+for (const lang of ["zh", "en"]) {
+  test("MG portrait deep link, full resolution and desk pet entry " + lang, async ({ page }) => {
+    const mobile = lang === "zh";
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 });
+    await page.goto(url(lang) + "#mg-harbour");
+    await loaded(page);
+    const piece = PIECES.find(p => p.id === "mg-harbour");
+    await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
+    expect(await page.locator("#viewer-image").evaluate(img => img.currentSrc)).toContain(mobile ? piece.imageSmall : piece.image);
+    await page.click("#zoom-open");
+    await expect.poll(() => page.locator("#zoom-image").evaluate(img => img.naturalWidth)).toBe(1254);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    const link = page.locator('[data-piece="mg-harbour"] a');
+    await expect(link).toHaveAttribute("href", "/mg-mini-demo/?lang=" + lang);
+    await link.click();
+    await expect(page.locator("#pet")).toBeVisible();
   });
 }

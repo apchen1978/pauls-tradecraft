@@ -288,3 +288,24 @@ dialog button:hover { background: #463b30; }
 #sleeves .painting { display: flex; flex-direction: column; }
 #sleeves p { flex-grow: 1; }
 .painting .sound-link { margin-top: 14px; align-self: start; font-size: 14px; padding-inline: 12px; }
+
+/* A single portrait between the harbour pair and the winter scenes. */
+@media (min-width: 651px) {
+  #collection [data-piece="mg-harbour"] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 310px);
+    gap: 12px 5%;
+    justify-content: center;
+    align-items: center;
+    grid-template-rows: 1fr auto 1fr;
+  }
+  #collection [data-piece="mg-harbour"] .art-button { grid-row: 1 / 4; }
+  #collection [data-piece="mg-harbour"] h3 { margin: 0; align-self: end; }
+  #collection [data-piece="mg-harbour"] p { margin: 0; }
+  #collection [data-piece="mg-harbour"] a { align-self: start; }
+}
+#collection [data-piece="mg-harbour"] a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--gold); text-decoration: none; font-weight: 600;
+}

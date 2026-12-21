@@ -54,7 +54,7 @@ for (const lang of ["zh", "en"]) {
       await expect(mgLink).toHaveCount(1);
       expect(new URL(await mgLink.getAttribute("href"), "https://paulstradecraft.com").searchParams.get("lang") ?? "zh").toBe(lang);
       expect(await mgLink.getAttribute("href")).toMatch(/^\/mg-mini-demo\//);
-      await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
+      await expect(mg.locator('img[src="/images/mg-harbour-800.webp"]')).toHaveCount(1);
       await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
       // Paul 2026-12-16 / 2026-12-17: phones get a big MG promo card at the start of the games area (the shelf tag is hidden
       // there); it now lives in the Garage, where the games row is. Desktop keeps the tag and the Garage card.
