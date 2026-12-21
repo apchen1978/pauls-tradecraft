@@ -1,0 +1,55 @@
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { useLang } from "../i18n.jsx";
+import { featuredWorks } from "../data/works.js";
+import { withDemoLang } from "../demoLinks.js";
+import { pageUrl } from "../portfolioPages.js";
+import { oneDealCopy } from "./OneDeal.jsx";
+
+// Paul 2026-12-22: the homepage was slimmed too far. Keep the clean first screen, but name the four
+// business tools here (text only, no covers) so a visitor can find them without opening the collection.
+export default function HomeDecisions() {
+  const { lang } = useLang();
+  const en = lang === "en";
+  const steps = oneDealCopy[lang].steps;
+  return (
+    <section id="four-decisions" aria-labelledby="four-decisions-heading" className="scroll-mt-24 px-4 py-6 md:px-6 md:py-10">
+      <div className="mx-auto max-w-[1232px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="four-decisions-heading" className="text-xl font-semibold text-bone md:text-2xl">
+            {en ? "Four calls before you take an order" : "接單前的四個業務判斷"}
+          </h2>
+          <p className="text-xs text-moss">{en ? "Sample data" : "示範資料"}</p>
+        </div>
+        <ol className="mt-4 grid gap-x-10 md:grid-cols-2">
+          {featuredWorks.map((work, index) => {
+            const external = work.linkType !== "internal";
+            return (
+              <li key={work.id} className="border-t border-gold/25">
+                <a
+                  href={withDemoLang(work.link, lang)}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group flex min-h-11 items-center justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:outline-gold"
+                >
+                  <span>
+                    <strong className="text-base text-gold group-hover:underline md:text-lg">
+                      <span aria-hidden="true" className="mr-2 font-mono text-sm text-moss">0{index + 1}</span>
+                      {work[lang].title}
+                    </strong>
+                    <span className="mt-1 block text-sm leading-relaxed text-ondark">{steps[work.id].question}</span>
+                  </span>
+                  <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden />
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <a
+          href={pageUrl("business", lang)}
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+        >
+          {en ? "How each tool works" : "看四件作品怎麼運作"} <ArrowRight size={15} aria-hidden />
+        </a>
+      </div>
+    </section>
+  );
+}

@@ -10,7 +10,7 @@ import { scrollToElement } from "../calmScroll.js";
 const COVER_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 // Only the order and margin examples share the same case.
-const copy = {
+export const oneDealCopy = {
   zh: {
     eyebrow: "精選作品",
     title: "一個團隊，四個業務判斷",
@@ -138,7 +138,7 @@ function openTool(item) {
 
 export default function OneDeal() {
   const { lang } = useLang();
-  const c = copy[lang];
+  const c = oneDealCopy[lang];
   return (
     <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line">
       <span id="try-it" aria-hidden="true" className="absolute top-0 scroll-mt-24" />

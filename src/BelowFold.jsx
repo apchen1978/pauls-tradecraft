@@ -6,6 +6,7 @@ import AnimatedStories from "./components/AnimatedStories.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
+import HomeDecisions from "./components/HomeDecisions.jsx";
 import { BusinessShelf } from "./components/Hero.jsx";
 import { collections, currentPage, pageUrl } from "./portfolioPages.js";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
@@ -164,6 +165,7 @@ export default function BelowFold({ onReady }) {
           <TradeRadarFeature />
           <BeforeSailingFeature />
         </div>
+        <HomeDecisions />
       </div>
       <About />
       <CollectionIndex lang={lang} />
