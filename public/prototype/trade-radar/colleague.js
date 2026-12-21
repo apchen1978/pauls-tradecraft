@@ -14,14 +14,14 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
   }
   const id=row.id
   const market=id.startsWith('pet')?'jp':id.startsWith('pack-')?'sg':id.slice(0,2)
-  const idea=row.observation?(ideas[market]||question):t('沒有足夠資料判斷業務角色。先核實公司主體及產品，再準備對外資料。','Verify the company and its range before preparing outreach.')
+  const idea=row.use?t(row.use[1],row.use[0]):row.observation?(ideas[market]||question):t('沒有足夠資料判斷業務角色。先核實公司主體及產品，再準備對外資料。','Verify the company and its range before preparing outreach.')
   const ask={
     ae:'Do you consider new wallpaper collections from overseas suppliers, and which samples or test reports would you need first?',
     de:'Who selects finished curtains for your range, and what fabric and wash test requirements should we check first?',
     us:'Which cabin sizes and wheel tests would a new carry-on model need to meet before a trial?',
     sg:'Can your team buy finished laptop backpacks from a new overseas supplier, and who approves a first sample?',
     uk:'Do you source finished folding umbrellas directly, and does your backpack buyer also approve umbrella suppliers?',
-    jp:'Would you consider a mixed-colour trial of collapsible pet bowls, and who approves the range?'
+    jp:row.entry?.[0]
   }
   const profile=row.observation?.[zh?1:0]??t('背景待核','Background unverified')
   const state=notes.get(id)??{instruction:'',mode:'research'}

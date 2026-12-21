@@ -1,5 +1,5 @@
 import {independent,origin,origins,owner,risks} from './provenance.js'
-import {director} from './director.js?v=6'
+import {director} from './director.js?v=7'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()
@@ -109,7 +109,7 @@ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.text
 const $=id=>document.getElementById(id)
 const link=url=>{const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 let state
-export function openResearch({zh,product,country,live,trial,directorDemo,uk,executive=false,resume=false}){
+export function openResearch({zh,product,country,live,trial,directorDemo,uk,jp,executive=false,resume=false}){
   const t=(cn,en)=>zh?cn:en
   const task=[product,country,trial].filter(Boolean).join('  /  ')
   const prior=state
@@ -400,6 +400,25 @@ export function openResearch({zh,product,country,live,trial,directorDemo,uk,exec
   }
   if(directorDemo){
     $('rd-close').textContent=t('關閉示範 ×','Close demo ×')
+    if(jp){
+      const rows=jp.routes.map(r=>{
+        const site='https://'+r.company.toLowerCase().replaceAll(' ','')+'.example/'
+        return {name:r.company,country:'Japan',site,url:site+'catalogue',role:r.title[zh?1:0],
+          claim:r.observation[zh?1:0],date:unknown,ask:r.next[zh?1:0],
+          gap:t('單批上限與混色是假設。採購權、每色底量及補貨交期待核。','Lot limits and colour mix are assumptions. Check authority, per-colour minimum and replenishment.')}
+      })
+      load(rows,'demo',task)
+      state.training=true
+      state.trainingProduct=product
+      state.trainingTerms={moq:jp.moq,mix:jp.mixed?'yes':'no',perColour:'',days:''}
+      state.list.forEach((g,i)=>{
+        const route=jp.routes[i]
+        g.trial={volume:route.qty,colours:route.mixed?2:1}
+        g.note=t('試算以單批上限為例，非訂單。','Trial at the assumed lot limit. No order confirmed.')+' '+route.use[zh?1:0]
+      })
+      toggle(true,executive?4:0)
+      return
+    }
     const rows=uk?[0,2,1].map((idx,i)=>({
       name:uk.names[idx],country:uk.country[0],role:i===1?t('進口商','Importer'):t('經銷商','Distributor'),
       site:'https://'+uk.names[idx].toLowerCase().replaceAll(' ','')+'.example/',
