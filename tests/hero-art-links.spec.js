@@ -7,23 +7,23 @@ for (const lang of ["zh", "en"]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}`);
       const hero = page.locator("section").first();
-      const gallery = hero.locator(`a[href="/gallery/?lang=${lang}#shanghai-slowly"]`).filter({ visible: true });
+      const gallery = page.locator('a[href*="view=arts"]');
       await expect(gallery).toHaveCount(1);
-      await expect(gallery).toHaveText(lang === "zh" ? "藝文精選" : "Arts pick");
-      // Paul 2026-12-04: the music zone is no longer a button of its own; it is reached from inside the Arts zone
-      await expect(hero.locator('a[href^="/music-lounge/"]')).toHaveCount(0);
-      // the old third button is gone from the hero, and the header no longer carries a contact link
-      await expect(hero.getByText(lang === "zh" ? "一起腦力激盪" : "Let’s brainstorm", { exact: true })).toHaveCount(0);
-      await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
-      // The business pick leads with TradeRadar.
-      await expect(hero.locator('a[href="#selected-works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "商務精選" : "Business pick");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      if (width === 390) { // the three phone buttons sit in one row (first-screen height) and none of their labels is cut off
-        const row = await page.evaluate(() => { const r = [...document.querySelectorAll("section")[0].querySelectorAll("div")].find((d) => String(d.className).includes("grid-cols-3")); return [...r.querySelectorAll("a")].map((a) => { const b = a.getBoundingClientRect(); return { top: Math.round(b.top), clipped: a.scrollWidth > a.clientWidth + 1 }; }); });
-        expect(row).toHaveLength(3);
-        expect(new Set(row.map((x) => x.top)).size, "one row").toBe(1);
-        expect(row.every((x) => !x.clipped), "labels fit").toBe(true);
+      await expect(gallery).toContainText(lang === "zh" ? "藝文典藏" : "Arts collection");
+      await expect(hero.locator("a")).toHaveCount(2);
+      await expect(hero.locator(".hero-proof")).toHaveAttribute("href", "#trade-radar");
+      await expect(hero.locator(".hero-start")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-cards-title`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (width === 390) {
+        const row = await hero.locator("a").evaluateAll(links => links.map(a => ({
+          top: Math.round(a.getBoundingClientRect().top), clipped: a.scrollWidth > a.clientWidth + 1,
+        })));
+        expect(new Set(row.map(x => x.top)).size).toBe(1);
+        expect(row.every(x => !x.clipped)).toBe(true);
       }
+      await gallery.click();
+      await expect(page.locator("#showcase-gallery")).toBeVisible();
+      await expect(page.locator("#showcase-music")).toBeVisible();
     });
   }
 }
@@ -42,13 +42,12 @@ for (const lang of ["zh", "en"]) {
 // 2026-12-04: the One-Pager download sits next to the hero buttons on a desktop and in the menu on a phone, in the visitor's language.
 for (const lang of ["zh", "en"]) {
   const file = lang === "zh" ? "/files/Paul-Tradecraft-OnePager-ZH.pdf" : "/files/Paul-Tradecraft-OnePager-EN.pdf";
-  test(`one-pager link ${lang}: next to the hero buttons on desktop`, async ({ page }) => {
+  test(`one-pager link ${lang}: in Contact on desktop`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?lang=${lang}`);
-    const link = page.locator("section").first().locator(`a[href="${file}"]`);
+    const link = page.locator("#contact").locator(`a[href="${file}"]`);
     await expect(link).toBeVisible();
-    await expect(link).toHaveText(lang === "zh" ? "一頁簡介" : "One-pager");
-    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("download", "");
   });
   test(`one-pager link ${lang}: in the menu on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

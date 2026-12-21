@@ -2,9 +2,18 @@ import { expect, test } from "@playwright/test";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`home ${lang} ${width} keeps the same four demos and reveals destinations`, async ({ page }) => {
+    test(`home ${lang} ${width} keeps three features and links to the full collections`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
+      const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
+      expect(ids).toEqual(["multi-agent-run", "trade-radar", "before-sailing"]);
+      await expect(page.locator(".hero-start")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-cards-title");
+      await expect(page.locator("#multi-agent-run dd")).toHaveText(["12 → 7 → 0", "8 → 6"]);
+      const text = (await page.locator("body").innerText()).replaceAll("\u200b", "");
+      expect(text.match(/成效未驗證|Commercial outcomes are unverified/g)).toHaveLength(1);
+      await expect(page.locator("#showcase, #garage, #well-said, #practical-featured")).toHaveCount(0);
+      await expect(page.locator("#explore-work a")).toHaveCount(5);
+      await page.locator('#explore-work a[href*="view=business"]').click();
       const selected = page.locator("#one-deal ol > li");
       await expect(selected).toHaveCount(4);
       const hero = page.locator('[data-testid="hero-works"] li');
@@ -21,27 +30,25 @@ for (const lang of ["zh", "en"]) {
         expect(url.searchParams.get("lang") || "zh").toBe(lang);
       }
       await expect(page.locator("details[data-collection][open]")).toHaveCount(0);
-      // Check the intended reading path directly across both languages and viewports.
-      for (const id of ["human-ai-model", "ai-lab", "gaming-world", "everyday-workshop"]) {
-        const section = page.locator("#" + id);
-        await expect(section).toBeVisible();
-        expect(await section.evaluate(el => !el.closest("details"))).toBe(true);
-      }
-      await expect(page.locator("#garage")).toBeHidden();
-      await expect(page.locator("#everyday-workshop ol a:visible")).toHaveCount(4);
-      await expect(page.locator('#gaming-world article a[target="_blank"]')).toHaveAttribute("href",
-        "https://apchen1978.github.io/ai-lyrics-generator-demo/" + (lang === "en" ? "?lang=en" : ""));
       const results = page.locator("#one-deal details");
       await results.locator("summary").click();
       await expect(results.locator("#one-deal-note")).toBeVisible();
       await expect(results.locator("dd:visible")).toHaveCount(4);
-      await page.locator('#top a[href="#works"]:visible').click();
-      await expect(page.locator("#works")).toBeInViewport();
-      await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
-      await expect(page.locator('#top a[href="#ai-lab"]:visible')).toBeInViewport();
-      await page.locator('#top a[href="#ai-lab"]:visible').click();
-      await expect(page.locator("#ai-lab")).toBeInViewport({ timeout: 8000 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      for (const [view, ids] of Object.entries({
+        lab: ["human-ai-model", "ai-lab", "practical-featured"],
+        english: ["well-said"],
+        arts: ["showcase", "animated-stories"],
+        more: ["gaming-world", "everyday-workshop", "garage"],
+      })) {
+        await page.locator("#top a").click();
+        await expect(page.locator("#explore-work")).toBeInViewport();
+        await page.locator('#explore-work a[href*="view=' + view + '"]').click();
+        for (const id of ids) await expect(page.locator("#" + id)).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+      await expect(page.locator("#everyday-workshop ol a:visible")).toHaveCount(4);
+      await expect(page.locator('#gaming-world article a[target="_blank"]')).toHaveAttribute("href",
+        "https://apchen1978.github.io/ai-lyrics-generator-demo/" + (lang === "en" ? "?lang=en" : ""));
     });
   }
 }

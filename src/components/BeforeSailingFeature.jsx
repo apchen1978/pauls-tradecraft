@@ -27,7 +27,7 @@ export default function BeforeSailingFeature() {
               <a className="work-link" href={base + "?lang=" + lang}>
                 <WorkAction>{en ? "Try negotiating payment terms" : "試談付款條款"}</WorkAction>
               </a>
-              <small>{en ? "Demo · Outcomes unverified" : "示範／成效未驗證"}</small>
+              <small>{en ? "Sample data" : "示範資料"}</small>
             </div>
           </div>
         </div>

@@ -1,10 +1,13 @@
 import { useEffect } from "react";
-import { CaretDown, Briefcase, Files, Path, Buildings } from "@phosphor-icons/react";
+import { CaretDown, ArrowUpRight, Path } from "@phosphor-icons/react";
 import { useLang } from "./i18n.jsx";
 import DecisionMoment from "./components/DecisionMoment.jsx";
 import AnimatedStories from "./components/AnimatedStories.jsx";
 import BeforeSailingFeature from "./components/BeforeSailingFeature.jsx";
 import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
+import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
+import { BusinessShelf } from "./components/Hero.jsx";
+import { collections, currentPage, pageUrl } from "./portfolioPages.js";
 import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import GarageFeature from "./components/GarageFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
@@ -64,77 +67,106 @@ function Collection({ icon: Icon, title, summary, eyebrow, ctaOpen, ctaClose, ac
   );
 }
 
-export default function BelowFold({ onReady }) {
-  const { lang } = useLang();
+function CollectionIndex({ lang }) {
+  return (
+    <section id="explore-work" aria-labelledby="explore-heading" className="scroll-mt-24 px-4 py-10 md:px-6 md:py-16">
+      <div className="mx-auto max-w-[1232px]">
+        <h2 id="explore-heading">{lang === "en" ? "Explore more work" : "探索更多作品"}</h2>
+        <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
+          {collections.map(({ id, [lang]: [title, description] }) => (
+            <li key={id} className="border-t border-gold/25">
+              <a href={pageUrl(id, lang)} className="group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
+                <span>
+                  <strong className="text-lg text-gold group-hover:underline">{title}</strong>
+                  <span className="mt-1 block text-sm leading-relaxed text-ondark">{description}</span>
+                </span>
+                <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function CollectionPage({ lang }) {
   const en = lang === "en";
-  useEffect(() => {
-    onReady?.();
-  }, [onReady]);
+  const title = collections.find(({ id }) => id === currentPage)[lang][0];
+
   return (
     <>
-      <div id="business-stories">
-        <BeforeSailingFeature />
-        <OrchestrationFeature />
-        <OneDeal />
-        <GarageFeature name="sample" />
-      </div>
-      <About />
-      <GarageFeature name="quiet" />
-      <WellSaidFeature />
-      <PracticalSpotlight />
-      <CollaborationStrip />
-      <AIPrototypeGuide />
-      <AiLabEntry />
-      {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
-          (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}
-      <DecisionMoment />
-      <MgQuickPlay />
-      <AnimatedStories />
-      <GamingWorld />
-      <Showcase />
-      <GarageFeature name="listen" />
-      <section id="explore-work" aria-labelledby="explore-heading" className="bg-[#0B101B]">
-        <div className="mx-auto max-w-7xl border-b border-line px-4 pb-5 pt-9 md:px-6">
-          <h2 id="explore-heading" className="text-2xl font-semibold text-gold">
-            {en ? "Explore by interest" : "依興趣看更多"}
-          </h2>
-          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-moss">
-            {en
-              ? "Everything below is a demo. Outcomes are not verified."
-              : "以下展開的作品都是示範，成效未驗證。"}
-          </p>
-        </div>
-        <Collection icon={Briefcase} title={en ? "Practical tools" : "實用商務工具"} summary={en ? "From the first enquiry to a quote and repeat orders" : "從第一次詢問、開報價單，到讓客戶再回來"}>
-          <PracticalWorks />
-        </Collection>
-        <Collection icon={Files} title={en ? "Full catalog" : "全部作品目錄"} summary={en ? "The four decisions above are the main line. The rest of the work is listed here." : "上方四個決定是主線。其餘作品集中在這裡，展開看做法。"}>
+      <section id="top" className="mx-auto max-w-7xl px-4 py-6 md:px-6">
+        <a href={pageUrl("home", lang, "#explore-work")} className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">
+          {en ? "← Back to collections" : "← 返回首頁分館"}
+        </a>
+        <h1 className="mt-2 text-3xl font-semibold text-bone md:text-5xl">{title}</h1>
+      </section>
+      {currentPage === "business" && (
+        <>
+          <BusinessShelf />
+          <OneDeal />
+          <GarageFeature name="sample" />
+          <DecisionMoment />
           <WorksFlagship />
           <HumanAiEditorial />
           <Works />
-        </Collection>
-        <Collection icon={Path} title={en ? "How I work" : "我的工作方式"} summary={en ? "How I weigh the evidence before committing to an order" : "從釐清需求到拍板，看看每一步要查哪些證據"}>
-          <Capabilities />
-          <SemanticaCaseStudy />
-          <DealReadiness />
-          <CommercialOutcomes />
-        </Collection>
-        <Collection icon={Buildings} title={en ? "Brand & space" : "品牌與空間"} summary={en ? "MORI interiors and a walk through ROOMVERSE" : "MORI 軟裝官網與 ROOMVERSE 空間設計"}>
-          <ImmersiveTeaser />
+          <Collection icon={Path} title={en ? "How I work" : "我的工作方式"} summary={en ? "What to check before committing to an order" : "從釐清需求到拍板，看看每一步要查哪些證據"}>
+            <Capabilities />
+            <SemanticaCaseStudy />
+            <DealReadiness />
+            <CommercialOutcomes />
+          </Collection>
+          <Library />
+        </>
+      )}
+      {currentPage === "lab" && (
+        <>
+          <AiLabEntry />
+          <PracticalSpotlight />
+          <PracticalWorks />
+          <GarageFeature name="quiet" />
+          <CollaborationStrip />
+          <AIPrototypeGuide />
           <SelectedWorks />
-        </Collection>
-      </section>
-      <Collection
-        accent
-        eyebrow={en ? "Side projects · Interactive Lab" : "作品集彩蛋 · 創意另翼"}
-        title={en ? "Creative experiments" : "創意實驗"}
-        summary={en ? "Games, trade stories and interactive prototypes from the Digital Garage." : "從打字遊戲到展後送樣，走進創意孵化的互動實驗。"}
-        ctaOpen={en ? "Explore the Garage" : "展開創意孵化"}
-        ctaClose={en ? "Collapse creative spaces" : "收合創意實驗"}
-      >
-        <Garage />
-      </Collection>
-      <EverydayWorkshop />
-      <Library />
+        </>
+      )}
+      {currentPage === "english" && <WellSaidFeature />}
+      {currentPage === "arts" && (
+        <>
+          <Showcase />
+          <GarageFeature name="listen" />
+          <AnimatedStories />
+          <ImmersiveTeaser />
+        </>
+      )}
+      {currentPage === "more" && (
+        <>
+          <MgQuickPlay />
+          <GamingWorld />
+          <Garage />
+          <EverydayWorkshop />
+        </>
+      )}
+    </>
+  );
+}
+
+export default function BelowFold({ onReady }) {
+  const { lang } = useLang();
+  useEffect(() => { onReady?.(); }, [onReady]);
+  if (currentPage !== "home") return <CollectionPage lang={lang} />;
+  return (
+    <>
+      <div id="selected-works" className="scroll-mt-24 bg-[#0B101B]">
+        <div id="business-stories" className="scroll-mt-24">
+          <OrchestrationFeature />
+          <TradeRadarFeature />
+          <BeforeSailingFeature />
+        </div>
+      </div>
+      <About />
+      <CollectionIndex lang={lang} />
       <FlowLine />
       <Contact />
     </>

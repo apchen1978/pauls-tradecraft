@@ -104,3 +104,12 @@
   .portfolio-links { margin-left: .5rem; }
   .portfolio-lang { margin-left: .35rem; }
 }
+
+@media (max-width: 480px) {
+  .portfolio-brand svg { flex: none; width: 28px; }
+  .portfolio-brand small { font-size: .625rem; letter-spacing: 0; }
+}
+@media (max-width: 374px) {
+  .portfolio-brand small { display: none; }
+  .portfolio-header .portfolio-brand { font-size: .92rem; gap: .25rem; }
+}

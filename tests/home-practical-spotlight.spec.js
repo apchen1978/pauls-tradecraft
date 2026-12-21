@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`practical demos are directly accessible near the main work in ${lang} at ${width}px`, async ({ page }) => {
+    test(`practical demos are directly accessible in AI Lab in ${lang} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 880 });
       await page.goto(`/?lang=${lang}#practical-featured`);
       const group = page.locator("#practical-featured");
@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
       await expect(mori).toHaveAttribute("target", "_blank");
       await expect(tea).toHaveAttribute("href", `/prototype/alishan-tea-concierge/?lang=${lang}`);
       const positions = await page.evaluate(() =>
-        ["selected-works", "practical-featured", "showcase", "explore-work"].map((id) =>
+        ["ai-lab", "practical-featured", "practical-works", "human-ai-model"].map((id) =>
           document.getElementById(id).getBoundingClientRect().top,
         ),
       );

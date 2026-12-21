@@ -13,14 +13,15 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width}px: five distinct decisions, readable results and one link per choice`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      expect((await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步可以賣到哪裡？" : "Where could you sell your product next?");
+      await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
+      await page.goto(`/?lang=${lang}&view=business`);
       const covers = page.locator('[data-testid="hero-works"] li a');
       await expect(covers).toHaveCount(4);
-      await expect(page.locator('#top > :not(#selected-works), #three-questions h3').filter({ hasText: /[?？]/ })).toHaveCount(0);
-      expect((await page.locator("#selected-works > #trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步可以賣到哪裡？" : "Where could you sell your product next?");
+      await expect(page.locator("#one-deal ol > li")).toHaveCount(4);
       const choices = page.locator("#one-deal ol > li, #before-sailing");
-      await expect(choices).toHaveCount(5);
-      await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
       for (const [i, [slug, zh, zhAction, en, enAction]] of routes.entries()) {
+        if (i === 4) await page.goto(`/?lang=${lang}#before-sailing`);
         const situation = lang === "zh" ? zh : en;
         const choice = choices.filter({ has: page.locator(".decision-question", { hasText: situation }) });
         await expect(choice).toHaveCount(1);
@@ -57,21 +58,18 @@ for (const lang of ["zh", "en"]) {
 
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
-    const links = page.locator("#before-sailing a, #trade-radar a, #multi-agent-run a, #one-deal ol a");
-    await expect(links).toHaveCount(7);
-    await expect(links.nth(2)).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang);
-    await expect(links.first()).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
-    await links.first().focus();
-    for (const link of await page.locator("[data-testid=hero-works] li a").all()) {
-      await page.keyboard.press("Tab");
-      await expect(link).toBeFocused();
-    }
-    await page.keyboard.press("Tab");
-    await expect(links.nth(1)).toBeFocused();
-    for (let i = 2; i < 7; i++) {
-      await page.keyboard.press("Tab");
-      await expect(links.nth(i)).toBeFocused();
-      await expect(links.nth(i)).toHaveCSS("outline-style", "solid");
+    for (const [view, selector, count] of [
+      ["home", "#business-stories a", 3],
+      ["business", "[data-testid=hero-works] li a, #one-deal ol a", 8],
+    ]) {
+      if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
+      const links = page.locator(selector);
+      await expect(links).toHaveCount(count);
+      await links.first().focus();
+      for (let i = 1; i < count; i++) {
+        await page.keyboard.press("Tab");
+        await expect(links.nth(i)).toBeFocused();
+      }
     }
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp("/prototype/supplier-scorecard/\\?lang=" + lang + "$"));
