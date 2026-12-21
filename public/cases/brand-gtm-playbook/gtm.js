@@ -135,6 +135,27 @@ const COPY = {
         evidence: "行銷必備證據：規格與打樣檢核表、交期與品質承諾邊界、可追溯專案紀錄",
       },
     ],
+    anatomyTitle: "通路診斷補充：公開看得到的訊號 vs 必須問人的條件（三軸買家解剖）",
+    anatomyTag: "EVIDENCE BOUNDARY",
+    anatomyCols: [
+      {
+        title: "01 · 促銷方向與通路結構",
+        body: "對齊推式／拉式促銷與直營／間接／雙軌結構。有品牌活動代表拉式線索，有經銷入口代表推式線索；雙軌並存須先釐清是否同品、同地、同客群，避免通路衝突。",
+        evidence: "邊界：網站漂亮或列出經銷商名單，不代表實際銷售比重或轉口業務。",
+      },
+      {
+        title: "02 · 權力—依賴與配銷密度",
+        body: "通路議價權屬於「特定供應商—經銷商—買方」的關係屬性，取決於替代來源與依賴程度，不是貼在單一公司身上的固定標籤；密集／選擇／獨家配銷需看明確條款。",
+        evidence: "邊界：公開建議售價（MSRP）或品牌知名度，不能證明誰控制實際成交價。",
+      },
+      {
+        title: "03 · 服務功能與五項必查",
+        body: "中介的價值來自庫存、選品組合、帳期與墊款等服務功能，公開頁面通常不會揭露。未經人工核對前，模型主張一律列為「模型線索，未核對」。",
+        evidence: "必查：MOQ（起訂量）、採購權限、買斷與否、官方授權、更換供應商意願。",
+      },
+    ],
+    anatomyNote: "以上對照公開行銷與貿易慣例框架，僅用於釐清 GTM 診斷與提問順序；不同網域數僅表達初步線索，不代表已完成獨立性與內容核實。",
+    anatomyCta: "試玩 TradeRadar（海外商機雷達）→",
     boundaryEyebrow: "SCOPE & HONESTY · 邊界與說明",
     boundaryP1:
       "本頁為從跨國品牌落地、高單價產品行銷與 B2B 業務開發實務中所提煉的匿名 GTM 方法論。本頁不揭露特定企業名稱、客戶機密，亦不編造未經實證的轉換率、流量或營收成長數字。",
@@ -280,6 +301,27 @@ const COPY = {
         evidence: "Required Proof: Spec & sample checklists, locked lead-time gates, auditable project records",
       },
     ],
+    anatomyTitle: "Channel Diagnosis Add-on: Public Signals vs. Human-Only Terms (3-Axis Anatomy)",
+    anatomyTag: "EVIDENCE BOUNDARY",
+    anatomyCols: [
+      {
+        title: "01 · Push / Pull & Channel Structure",
+        body: "Map push vs. pull promotion alongside direct, indirect, or dual-track channels. Dual tracks require confirming whether products, regions, and buyers overlap to avoid channel conflict.",
+        evidence: "Boundary: a polished website or dealer list alone never proves revenue mix or re-export activity.",
+      },
+      {
+        title: "02 · Power–Dependence & Coverage",
+        body: "Channel power is relational—shaped by switching costs and alternatives between specific parties—not a fixed label on one company. Exclusive or selective coverage requires explicit terms.",
+        evidence: "Boundary: public MSRP or brand awareness cannot prove who controls actual transaction pricing.",
+      },
+      {
+        title: "03 · Service Functions & 5 Mandatory Checks",
+        body: "Stocking, assortment curation, trade credit, and advance financing are rarely disclosed online. Until reviewed by a human, model assertions stay labeled as “Model clue (unverified).”",
+        evidence: "Always check: MOQ, buying authority, title transfer, official authorization, switching intent.",
+      },
+    ],
+    anatomyNote: "Grounded in standard public marketing and trade channel frameworks to sharpen diagnosis and question order. Distinct domain counts are preliminary clues only.",
+    anatomyCta: "Try TradeRadar (synthetic demo) →",
     boundaryEyebrow: "SCOPE & HONESTY",
     boundaryP1:
       "This page distills an anonymized GTM and marketing methodology from cross-border brand launches, high-value product positioning, and B2B commercial development. No specific company names, confidential client identities, or unverified traffic, conversion, or revenue claims are disclosed.",
@@ -401,6 +443,32 @@ function renderSimulator(t) {
   renderModePanel(t);
 }
 
+function renderAnatomy(t) {
+  const titleEl = document.getElementById("anatomy-title");
+  if (!titleEl) return;
+  titleEl.textContent = t.anatomyTitle;
+  document.getElementById("anatomy-tag").textContent = t.anatomyTag;
+  const host = document.getElementById("anatomy-grid");
+  host.innerHTML = "";
+  t.anatomyCols.forEach((col) => {
+    const div = document.createElement("div");
+    div.className = "matrix-col";
+    const h3 = document.createElement("h3");
+    h3.textContent = col.title;
+    const p = document.createElement("p");
+    p.textContent = col.body;
+    const ev = document.createElement("div");
+    ev.className = "matrix-evidence";
+    ev.textContent = col.evidence;
+    div.append(h3, p, ev);
+    host.appendChild(div);
+  });
+  document.getElementById("anatomy-note").textContent = t.anatomyNote;
+  const cta = document.getElementById("anatomy-cta");
+  cta.textContent = t.anatomyCta;
+  cta.href = currentLang === "en" ? "/prototype/trade-radar/?lang=en" : "/prototype/trade-radar/?lang=zh";
+}
+
 function renderMatrix(t) {
   document.getElementById("matrix-title").textContent = t.matrixTitle;
   document.getElementById("matrix-tag").textContent = t.matrixTag;
@@ -463,6 +531,7 @@ function renderPage() {
   document.getElementById("matrix-h2").textContent = t.matrixH2;
   document.getElementById("matrix-sub").textContent = t.matrixSub;
   renderMatrix(t);
+  renderAnatomy(t);
 
   document.getElementById("boundary-eyebrow").textContent = t.boundaryEyebrow;
   document.getElementById("boundary-p1").textContent = t.boundaryP1;
