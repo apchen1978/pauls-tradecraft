@@ -8,13 +8,14 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 259806, meshes: 145 }),
+  scene: Object.freeze({ vertices: 261874, meshes: 145 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
-  caps: Object.freeze({ vertices: 260000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
+  // Paul, 2026-12-21: the vertex cap may rise when a change needs it; raised 260,000 to 263,000 for the kettle hob (mesh and draw-call caps unchanged).
+  caps: Object.freeze({ vertices: 263000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -150,5 +151,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "Both service robots: fitted scarf and coffee clasp, inset visor surround, articulated sleeves and soft grippers. Turn the milk pitcher handle toward the pads (+582 vertices, same material batches).", vertices: 259726, meshes: 142, desktopCalls: 75, phoneCalls: 65 },
     { date: "2026-12-15", change: "Lounge polish: the two poufs get a cloth of their own (the bench's weave and bump in a fixed colour; one more batch, +1 mesh), pleats twice as deep, a soft sag in the top, and the second pouf lower and narrower; three shallow dark-oak panels on the bench front (plain boxes, +72 vertices); measured with the same flow against the ledger's 259,726 and 142, which was the last measured main", vertices: 259798, meshes: 143, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-20", change: "rain on the glass, livelier: sixteen drops that sit and then run a little way down the street window and the front window, each pulling a thin trail (two instanced meshes of one quad each: +2 meshes, +8 vertices; drawn only in the rain mood, +2 draw calls there; opening draw calls unchanged); moved by the ambient tick, so a still visitor costs nothing", vertices: 259806, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-21", change: "the little stove (Paul: the kettle right of the record player, finer): the pour-over kettle now stands on a 26 x 22 cm induction hob (black body, steel rim and front trim, four feet, two burner rings, a steel knob and a lit dot) and is a gooseneck kettle (belly with a base ring and a steel band, a long arched spout, lid with a wooden knob, handle with two rivets); same batches, no new mesh or draw call, +2,068 vertices; the vertex cap rises 260,000 to 263,000", vertices: 261874, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

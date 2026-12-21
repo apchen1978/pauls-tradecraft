@@ -1340,10 +1340,29 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.009, 14).translate(-1.72, y + 0.005, z - 0.12), { tile: 1 });
     part("black", new THREE.CylinderGeometry(0.013, 0.016, 0.055, 12).translate(-1.72, y + 0.038, z - 0.12), { tile: 1 });
     part("oak", rodGeometry([-1.57, y + 0.006, z - 0.12], [-1.48, y + 0.006, z - 0.13], 0.003, 5), { tile: 1 });
-    // Pour-over kettle and dripper to the right of the barista robot, kept behind the visitor counter.
-    part("black", new THREE.LatheGeometry([[0, 0], [0.052, 0], [0.06, 0.085], [0.042, 0.12], [0, 0.12]].map(([r, h]) => new THREE.Vector2(r, h)), 18).translate(0.14, y, z), { tile: 1 });
-    part("black", new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI).rotateZ(Math.PI / 2).translate(0.195, y + 0.08, z), { tile: 1 });
-    part("steel", rodGeometry([0.1, y + 0.09, z], [0.02, y + 0.145, z + 0.02], 0.004, 6), { tile: 1 });
+    // Pour-over kettle on a small induction hob, to the right of the barista robot, kept behind the visitor counter (Paul 2026-12-21: the little stove right of the record player, finer).
+    // The hob is a 26 x 22 cm black body with a slim steel rim and front trim, four feet, two thin burner rings, a steel knob and a small lit dot; the gooseneck kettle stands on it: a belly with a base ring and a
+    // steel band, a long arched spout, a lid with a wooden knob and a black handle held by two rivets.
+    {
+      const hx = 0.14, hy = y + 0.044; // the hob's top; the kettle stands on it
+      slab("black", [0.01, 0.27], [y + 0.004, y + 0.040], [z - 0.11, z + 0.11], { tile: 1 });
+      slab("steel", [0.008, 0.272], [y + 0.040, y + 0.044], [z - 0.112, z - 0.104], { tile: 1 }); slab("steel", [0.008, 0.272], [y + 0.040, y + 0.044], [z + 0.104, z + 0.112], { tile: 1 });
+      slab("steel", [0.008, 0.016], [y + 0.040, y + 0.044], [z - 0.104, z + 0.104], { tile: 1 }); slab("steel", [0.264, 0.272], [y + 0.040, y + 0.044], [z - 0.104, z + 0.104], { tile: 1 });
+      slab("steel", [0.012, 0.268], [y + 0.034, y + 0.037], [z + 0.110, z + 0.113], { tile: 1 }); // a slim steel trim along the front
+      for (const [fx, fz] of [[0.03, z - 0.09], [0.25, z - 0.09], [0.03, z + 0.09], [0.25, z + 0.09]]) part("steel", new THREE.CylinderGeometry(0.011, 0.012, 0.004, 10).translate(fx, y + 0.002, fz), { tile: 1 });
+      for (const [r, w] of [[0.074, 0.0016], [0.046, 0.0012]]) part("gold", new THREE.TorusGeometry(r, w, 5, 40).rotateX(Math.PI / 2).translate(hx, hy + 0.0005, z), { tile: 1 }); // the burner rings
+      part("steel", new THREE.CylinderGeometry(0.0145, 0.0145, 0.016, 16).rotateX(Math.PI / 2).translate(0.215, y + 0.022, z + 0.118), { tile: 1 }); // the knob
+      part("gold", new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 8).rotateX(Math.PI / 2).translate(0.172, y + 0.022, z + 0.1125), { tile: 1 }); // the lit dot
+      // the kettle
+      part("black", new THREE.LatheGeometry([[0, 0], [0.056, 0], [0.062, 0.010], [0.066, 0.040], [0.066, 0.070], [0.058, 0.102], [0.046, 0.116], [0.040, 0.120], [0, 0.120]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(hx, hy, z), { tile: 1 });
+      part("steel", new THREE.TorusGeometry(0.0665, 0.0022, 6, 28).rotateX(Math.PI / 2).translate(hx, hy + 0.058, z), { tile: 1 }); // a steel band round the belly
+      part("steel", new THREE.TorusGeometry(0.060, 0.0022, 6, 28).rotateX(Math.PI / 2).translate(hx, hy + 0.008, z), { tile: 1 }); // the base ring
+      part("steel", new THREE.CylinderGeometry(0.045, 0.045, 0.006, 20).translate(hx, hy + 0.123, z), { tile: 1 }); // the lid
+      part("oakDeep", new THREE.SphereGeometry(0.0115, 12, 8).translate(hx, hy + 0.1335, z), { tile: 1 }); // its wooden knob
+      part("steel", tubeGeometry([[hx - 0.058, hy + 0.030, z], [hx - 0.076, hy + 0.040, z], [hx - 0.093, hy + 0.070, z], [hx - 0.105, hy + 0.105, z], [hx - 0.116, hy + 0.127, z], [hx - 0.124, hy + 0.130, z]], 0.0062, 18, 6), { tile: 1 }); // the gooseneck spout
+      part("black", new THREE.TorusGeometry(0.044, 0.0065, 6, 20, Math.PI).rotateZ(-Math.PI / 2).translate(hx + 0.058, hy + 0.066, z), { tile: 1 }); // the handle
+      for (const dy of [0.03, 0.102]) part("steel", new THREE.SphereGeometry(0.0045, 8, 6).translate(hx + 0.064, hy + dy, z), { tile: 1 }); // its two rivets
+    }
     part("glass", new THREE.CylinderGeometry(0.038, 0.044, 0.08, 14, 1, true).translate(0.36, y + 0.04, z), { tile: 1 });
     part("steel", new THREE.ConeGeometry(0.052, 0.07, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.125, z), { tile: 1 });
     part("paper", new THREE.ConeGeometry(0.044, 0.063, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.13, z), { tile: 1 });
