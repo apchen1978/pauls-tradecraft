@@ -777,33 +777,12 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       parts.push(painted(new THREE.CylinderGeometry(r + .0006, r + .0006, bandH, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * .8, spineZ - .0003), band));
       const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
     };
-    // Seven upright books on the upper left shelf, close together (3 mm apart), heights varied, the last one leaning a little away. Colours from the room:
-    // navy, cream with a rust band, rust, olive, navy, mustard, plum.
-    const uprights = [["navy", .040, .315, 0x34445e], ["cream", .036, .285, 0xe2d9c4, 0xa65a3c], ["rust", .043, .345, 0x9c4f35], ["olive", .038, .300, 0x6f7a4e],
-      ["navy-short", .036, .270, 0x34445e], ["mustard", .034, .290, 0xc19243], ["plum", .037, .262, 0x6e3b52]];
-    // Paul 2026-11-19 (t257u): seven books standing dead straight looked unreal. The first five stand upright 3 mm apart from near the left side; the last two
-    // lean 16 degrees at the open end: the mustard one rests its spine-side cover on the top corner of the short navy book (its foot corner on the board),
-    // and the plum one lies flush against the mustard one, its foot on the board too. Positions are solved from the angle, so nothing floats or cuts in.
-    const LEAN = 16 * Math.PI / 180;
-    let edge = -.2455, support = null; // Paul 2026-11-21: the top shelf should be full: the five upright books now start at the left end of the shelf and three more stand after the leaning pair, out to the right end
-    uprights.forEach(([name, w, h, cover, band], i) => {
-      const volume = new THREE.Group(); volume.name = `shelf-book-${name}`;
-      mesh(volume, bookGeometry(w, h, .086, cover, band), bookMat, 0, 0, 0);
-      if (i < 5) { // upright; the edge runs left to right with 3 mm between books
-        place(volume, "left-upper", edge + w / 2, w + .002, .091); edge += w + .003;
-        support = { name: volume.name, right: edge - .003, top: h, w };
-        return;
-      }
-      volume.rotation.z = LEAN; // the top tips towards the upright books
-      // foot corner x: against the upright's top corner (tall enough) or with its own top corner on that book's face; or flush on the previous leaning book
-      const foot = support.leaning ? support.foot + support.w / Math.cos(LEAN)
-        : support.right + (h * Math.cos(LEAN) >= support.top ? support.top * Math.tan(LEAN) : h * Math.sin(LEAN));
-      place(volume, "left-upper", foot + w / 2 * Math.cos(LEAN), .06, .091);
-      Object.assign(shelfDecor.children[shelfDecor.children.length - 1].userData, { leansOn: support.name, leanDeg: 16, bookW: w, bookH: h, contact: support.leaning ? "face" : "corner" });
-      support = { name: volume.name, leaning: true, foot, w };
-    });
-    edge = support.foot + support.w / Math.cos(LEAN) + .003; // the books after the leaning pair stand upright against its foot, 3 mm apart, out to the right-hand light strip
-    for (const [name, w, h, cover, band] of [["teal", .040, .318, 0x3f6466], ["sand", .036, .282, 0xcdbd98, 0x8a5a3a], ["wine", .042, .335, 0x6a2f3a]]) {
+    // Paul 2026-12-22 (he saw it as crowded and untidy, with the light strips hidden): six books on the upper left shelf, all standing straight, 3 mm apart, tallest to
+    // shortest from the left, in the middle of the shelf so the warm strip on each side shows. Colours from the room: rust, navy, olive, cream with a rust band, mustard, plum.
+    const uprights = [["rust", .043, .330, 0x9c4f35], ["navy", .040, .315, 0x34445e], ["olive", .038, .300, 0x6f7a4e], ["cream", .036, .288, 0xe2d9c4, 0xa65a3c],
+      ["mustard", .035, .276, 0xc19243], ["plum", .036, .264, 0x6e3b52]];
+    let edge = -(uprights.reduce((sum, [, w]) => sum + w, 0) + .003 * (uprights.length - 1)) / 2;
+    for (const [name, w, h, cover, band] of uprights) {
       const volume = new THREE.Group(); volume.name = `shelf-book-${name}`;
       mesh(volume, bookGeometry(w, h, .086, cover, band), bookMat, 0, 0, 0);
       place(volume, "left-upper", edge + w / 2, w + .002, .091); edge += w + .003;
@@ -1099,7 +1078,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       rightArtDiffuser = new THREE.MeshStandardMaterial({ color: "#ffe6b9", emissive: "#ffd59a", emissiveIntensity: 0, roughness: .7 });
       piece(new THREE.PlaneGeometry(.45, .025), rightArtDiffuser, 0, .515, .17, "right-wall-light-diffuser").rotation.x = Math.PI / 2;
       updateRightArtLight(shown ?? lights());
-      const name = compactRender ? "right-wall-harbor-mobile-v2" : "right-wall-harbor-v2";
+      const name = compactRender ? "right-wall-first-train-mobile-v1" : "right-wall-first-train-v1"; // Paul 2026-12-22: First Train After Rain (a 3:2 repaint of the gallery picture); the harbour moved to the sofa-wall choices
       image(name, false, (texture) => {
         rightPaintingMat.map = texture; rightPaintingMat.emissiveMap = texture;
         rightPaintingMat.color.set("#ffffff"); rightPaintingMat.needsUpdate = true;
@@ -1478,13 +1457,14 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     "alishan-tea-mist": { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
     "shanghai-ferry-night": { zh: "上海・夜渡江面", en: "Shanghai Night Ferry" },
     "alishan-tea-garden": { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
+    harbor: { zh: "晨光裡的港口", en: "A Harbour in Morning Light" }, // Paul 2026-12-22: it hung by the front door until now
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
   function printFor(name) {
     if (!prints[name]) {
       const ferry = name === "shanghai-ferry-night";
-      const path = ferry ? "/gallery/assets/roomverse-room04-shanghai-ferry-night.webp?v=2" : `./art/wall-print-${name}-v1.webp`;
+      const path = ferry ? "/gallery/assets/roomverse-room04-shanghai-ferry-night.webp?v=2" : name === "harbor" ? `./tex/right-wall-harbor${compactRender ? "-mobile" : ""}-v2.webp` : `./art/wall-print-${name}-v1.webp`;
       prints[name] = printLoader.load(new URL(path, import.meta.url).href, () => render());
       if (ferry) {
         // Fit the 5:4 original to the 3:2 frame without stretching the moon.
@@ -4501,7 +4481,7 @@ let lanternMat = null;
     const r = renderer.domElement.getBoundingClientRect();
     tap.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(tap, camera);
-    renderer.domElement.style.cursor = ray.intersectObject(roomDoor, true).length ? "pointer" : "";
+    renderer.domElement.style.cursor = ray.intersectObject(roomDoor, true).length || (rightWallArtGroup && ray.intersectObject(rightWallArtGroup, true).length) ? "pointer" : "";
   });
   // a quiet easter egg: tap the little robot and it hops, turns to look at you, then turns back.
   // Only a tap counts (a drag to turn the room does not); with reduced motion it just turns to look.
@@ -4655,6 +4635,13 @@ let lanternMat = null;
     musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
   }
+  // Paul 2026-12-22: the painting by the front door is First Train After Rain, so a tap on it plays the piece of the same name (track 7); a second tap while it plays stops it.
+  function paintingTap() {
+    musicHinted = true;
+    if (roomMusic.state().playing && roomMusic.state().track === 7) { toggleMusic(); return; }
+    musicStopped = false; musicAuto = true; musicFromRecord = false; musicTrack = 7;
+    if (roomMusic.start(musicTrack, musicOptions)) announceMusic(musicTrack);
+  }
   // Series night and the TV wall can start music on a gesture. Respect a manual stop.
   function autoMusic() {
     if (musicAuto || musicStopped || roomMusic.state().playing || document.hidden || (state.mood !== "tv" && currentView !== "tv")) return;
@@ -4743,7 +4730,7 @@ let lanternMat = null;
       if (cc.z < 1 && Math.hypot(e.clientX - (r.left + ((cc.x + 1) / 2) * r.width), e.clientY - (r.top + ((1 - cc.y) / 2) * r.height)) <= 44) { tapKeycard(); return; } }
     if (ray.intersectObject(sideboard.recordPlayer.group, true).length) { recordFound = true; recordRing.hidden = true; toggleMusic(true); return; } // the record player on the sideboard (Paul 2026-11-18) switches the same music on or off
     const hitGuide = ray.intersectObject(guidePivot, true).length > 0;
-    if (!hitGuide && !ray.intersectObject(robotObj, true).length) { if (ray.intersectObject(roomDoor, true).length) onTravelChoice(); return; } // tapping the door opens the shared destination chooser
+    if (!hitGuide && !ray.intersectObject(robotObj, true).length) { if (rightWallArtGroup && ray.intersectObject(rightWallArtGroup, true).length) paintingTap(); else if (ray.intersectObject(roomDoor, true).length) onTravelChoice(); return; } // tapping the door opens the shared destination chooser
     const pivot = hitGuide ? guidePivot : robotPivot, home = hitGuide ? guideHome : robotHome;
     hopping = true;
     const hop = ++hopRun;

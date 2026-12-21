@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 272710, meshes: 424 }),
+  scene: Object.freeze({ vertices: 271494, meshes: 416 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 136, phone: 107 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -70,7 +70,8 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-20", change: "the front-door wall (Paul): a Taiwanese genkan drop-off zone (terrazzo tile patch, oak threshold with a brass inlay), a three-flap shoe cabinet with a key dish and a small succulent, a walnut key board with an EasyCard, a house-key ring and a tagged key on its pegs; the clogs and umbrella stand moved onto the tile; on phones the entry view is shifted down so less bare ceiling shows (camera view offset, no geometry): +4 meshes, +15,156 vertices, the middle flap of the shoe cabinet tipped open with four shoes inside", vertices: 270430, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
     { date: "2026-12-20", change: "the front-door shoe cabinet, second pass (Paul: the coloured things inside did not read as shoes; make it look like fine wood): the shoes are gone and the open bay is empty; the cabinet is built from real boards (sides, back, bottom, dividers, top) so the bay has depth, with a grain picture on one textured mesh, a fluted slat front on each flip-flap, brass pulls and a shadow gap under the top; same mesh count, +2,088 vertices", vertices: 272518, meshes: 423, desktopCalls: 135, phoneCalls: 106 },
     { date: "2026-12-20", change: "floor and ceiling, finer: a stepped crown moulding round the ceiling (one merged mesh, 192 vertices, +1 draw call) and the oak floor picture gets broad soft patches of light and shade plus a bump map from itself so plank joints and grain catch light; no other geometry", vertices: 272710, meshes: 424, desktopCalls: 136, phoneCalls: 107 },
-  ]),
+      { date: "2026-12-22", change: "the shelf beside the TV wall tidied (Paul): six upright books, tallest to shortest, centred, instead of ten with a leaning pair, so the light strip shows (-8 meshes, -1,216 vertices); the painting by the front door is now First Train After Rain and the harbour joins the sofa-wall choices (textures only)", vertices: 271494, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
+]),
 });
 
 export const CAPS = Object.freeze({
