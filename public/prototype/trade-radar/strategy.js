@@ -1,3 +1,5 @@
+import {meetingContext} from './executive.js'
+import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js'
 const routes={channel:/經銷|代理|進口|批發|distribut|import|wholesale/i,shelf:/上架|零售|連鎖|retail|chain/i,brand:/代工|品牌|OEM|brand/i,project:/工程|專案|project|contractor/i}
 const gates={open:/先看通路|先查通路|role first|role clues/i,review:/核過一頁|核對一頁|一頁原文|one reviewed|one source/i,two:/兩份獨立|兩個獨立|雙來源|(?:2|two) independent/i}
 export function propose(raw,base){
@@ -84,7 +86,7 @@ export function intelligence(box,{t,rows,inspect,ask,rule,why,state}){
   picker.onchange=()=>{
     const r=rows[Number(picker.value)],g=r.g
     const split=el('div',null,'nx-split'),left=el('div'),right=el('div')
-    body.replaceChildren(el('h2',g.name),el('p',g.country+'　/　'+g.role+'　/　'+why[r.reason]),split)
+    body.replaceChildren(el('h2',g.name),el('p',g.country+'　/　'+g.role+'　/　'+why[r.reason]+'　/　'+decisionLabel(g,t)),split)
     split.append(left,right)
     left.append(el('h3',t('產品線與通路線索','Product & channel clues')))
     g.sources.forEach((s,i)=>{
@@ -95,7 +97,7 @@ export function intelligence(box,{t,rows,inspect,ask,rule,why,state}){
       }
       left.append(line)
     })
-    right.append(el('h3',t('進入這家公司的路徑','Route into this account')),el('p',g.ask||ask[rule.route]),
+    right.append(el('h3',t('進入這家公司的路徑','Route into this account')),el('p',selectSources(g,rule)[0].ask||ask[rule.route]),
       el('h3',t('可能卡住的地方','Barriers to entry')))
     for(const gap of new Set(g.sources.map(s=>s.gap)))right.append(el('p',gap))
     right.append(el('h3',t('替代供應商與競爭','Competition')),
@@ -124,19 +126,27 @@ export function intelligence(box,{t,rows,inspect,ask,rule,why,state}){
 export function brief(box,{t,rows,state,rule,routes,gates,why,ask}){
   const paper=el('div',null,'nx-paper')
   const top=rows.filter(r=>r.rank===0)
-  const choice=top.slice(0,3)
+  const queue=actionQueue(rows)
+  const choice=queue.filter(r=>r.g.priority===1||(!r.g.priority&&!r.rank)).slice(0,3)
+  const assigned=queue.filter(r=>r.g.priority)
   paper.append(el('small','03　 /　 MANAGEMENT BRIEF'),el('h2',t('市場開發會議摘要','Market development brief')),
     el('p',new Date().toLocaleDateString('sv-SE')+'　/　'+state.mode+'　/　'+state.task),
     el('h3',routes[rule.route]+' · '+gates[rule.gate]+'　|　'+top.length+' / '+rows.length),
     el('p',t('暫緩詞','Hold terms')+' · '+(rule.veto||'—')),
-    el('p',choice.length?t('優先查證前三家，尚未核准寄樣或報價。','Review up to three leads. No samples or quotes authorised.'):t('目前無適配線索。先補證據，保持原門檻。','No qualifying leads. Gather evidence before proceeding.')))
-  for(const r of choice.length?choice:rows.slice(0,3)){
+    el('p',t('先列主管指定追問，再列通過規則者，最多三張詳卡。未核准寄樣或報價。','Manager priorities first, then eligible leads. Up to three detailed cards. No samples or quotes authorised.')))
+  for(const line of meetingContext(state,rows,t))if(line)paper.append(el('p','Company DNA · '+line,'nx-decision'))
+  for(const r of assigned)paper.append(el('p',decisionLabel(r.g,t)+' · '+r.g.name+' / Radar #'+(rows.indexOf(r)+1)+' · '+why[r.reason],'nx-decision'))
+  if(!top.length)paper.append(el('p',t('雷達無符合項目。指定追問不會放寬門檻。','No eligible radar matches. A follow-up does not waive the gate.')))
+  for(const r of choice){
     const g=r.g,card=el('div',null,'nx-source')
-    card.append(el('h3',g.name+'　/　'+why[r.reason]),el('p',g.sources[0].claim),el('small',g.sources[0].url+' · '+g.sources[0].date),el('p',t('待核 · ','Gap · ')+g.gap),el('p',g.ask))
+    const sources=selectSources(g,rule)
+    card.append(el('h3',g.name+'  /  '+decisionLabel(g,t)+' · '+why[r.reason]))
+    for(const s of sources)card.append(el('p',evidenceLabel(s,t)+' · '+s.claim),el('small',s.url+' · '+s.date))
+    card.append(el('p',t('待核 · ','Gap · ')+sources[0].gap),el('p',sources[0].ask))
     if(g.note)card.append(el('p',t('筆記 · ','Note · ')+g.note))
     paper.append(card)
   }
-  const deferred=rows.filter(r=>r.rank!==0)
+  const deferred=rows.filter(r=>r.rank!==0 && r.g.priority!==1)
   if(deferred.length){
     paper.append(el('h3',t('本輪暫不優先','Outside this round')+'  /  '+deferred.length))
     for(const reason of new Set(deferred.map(r=>r.reason))){

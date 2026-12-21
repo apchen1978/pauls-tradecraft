@@ -1,0 +1,87 @@
+#hero .radar-actions{flex-wrap:wrap;justify-content:flex-end}
+#hero #executive-open{background:#99e6dc;color:#0e303b}
+#research .dr-decisions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff6e5;border:1px solid #ebd6ad;padding:11px 16px;color:#6c4719;margin-bottom:12px;border-radius:10px}
+#research .dr-decisions button{border-color:#d3b47e;color:#684317}
+#research .nx-decision,#companyReport .nx-decision{border-left:3px solid #c49546;padding-left:10px;color:#7c4915}
+#research .nx-nav{grid-template-columns:repeat(6,1fr)}
+#research.executive-open{width:min(1320px,96%);background:#ebf0f3;max-height:96dvh}
+#research.executive-open .rd-head{background:#0c2133;padding:12px 24px;border-bottom:1px solid #ffffff28}
+#research.executive-open .rd-head>div{display:flex;gap:22px;align-items:center}
+#research.executive-open .rd-head h2{font-size:19px;font-weight:500}
+#research.executive-open .dr-host{padding:0;background:#ebf0f3}
+#research.executive-open .nx-nav{border-radius:0;background:#0c2133;margin:0;padding:7px 20px}
+#research.executive-open .nx-panel{background:none;border:none;padding:0}
+#research .ex-banner{background:linear-gradient(90deg,#031727 0%,#031727 46%,transparent 80%),url(voyage.webp) right 65%/auto 115% no-repeat,#031727;color:#fff;padding:32px 3.5% 55px;min-height:225px;display:flex;flex-direction:column;justify-content:center}
+#research .ex-banner small,#research .ex-dna small,#research .ex-signal small{color:#f0ca8b;font:600 12px system-ui;letter-spacing:.16em}
+#research .ex-banner h2{font:500 clamp(32px,3.6vw,52px)/1.26 Georgia,PMingLiU,serif;letter-spacing:.025em;margin:11px 0}
+#research .ex-banner p{margin:0;max-width:58%;font-size:15px;color:#cee1ec}
+#research .ex-stats,.ex-body,.ex-dna-grid{width:94%;margin-inline:auto;display:grid}
+#research .ex-stats{margin-top:-34px;grid-template-columns:repeat(4,1fr);border-radius:13px;background:#fff;box-shadow:0 6px 22px #132e4110;border:1px solid #d6e0e6;padding:17px 0}
+.ex-stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:0 10%;border-left:1px solid #d8e2e7}
+.ex-stat:first-child{border:0}
+#research .ex-stat small{color:#163b50;font-size:15px;letter-spacing:0}
+.ex-stat strong{font:600 36px/1.25 Georgia;color:#0d655d;grid-area:1/1/3/2}
+.ex-stat:nth-child(n+3) strong{color:#af6426}
+.ex-stat span{font-size:12px;color:#587181}
+.ex-body,.ex-dna-grid{grid-template-columns:1.85fr 1fr;gap:20px;padding:20px 0 32px;align-items:start}
+.ex-body>*,.ex-dna-grid>*{min-width:0}
+.ex-left,.ex-signal,#research .ex-side details{background:#fff;border:1px solid #d8e2e7;border-radius:14px;padding:22px;min-width:0}
+.ex-heads{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.ex-heads div+div{padding-left:20px;border-left:1px solid #d3dee4}
+#research .ex-heads small{color:#546674}
+.ex-heads b{display:block;font:600 24px/1.4 Georgia,PMingLiU,serif;margin-top:5px}
+#research .ex-alert{font-size:14px;background:#fff5df;color:#714616;border-left:3px solid #d59437;padding:10px 14px;margin:13px 0}
+#research .ex-fine,#research .ex-lead p{font-size:14px;margin:5px 0 9px;color:#4f6471}
+.ex-lead{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:start;border-top:1px solid #e0e8eb;padding:14px 0 2px}
+.ex-lead b{font-size:17px}
+.ex-num{color:#758791;font:600 15px/1.8 monospace}
+.ex-right{display:grid;justify-items:end;gap:5px}
+.ex-fit,.ex-warn{font-size:12px;color:#085951;background:#e0f4ec;padding:4px 9px;border-radius:5px;max-width:140px}
+.ex-warn{background:#fff0dd;color:#894216}
+#research .ex-link{color:#1d6968;background:transparent;border:0;padding:6px;min-height:38px}
+#research .ex-link:hover{text-decoration:underline}
+.ex-dna{padding:21px 24px;border-radius:14px;background:linear-gradient(125deg,#0b293d,#155059);color:#f5f8f9}
+#research .ex-dna h3,#research .ex-signal h3{font:600 23px/1.35 Georgia,PMingLiU,serif;margin-top:8px}
+#research .ex-dna p{color:#cedeeb;margin:7px 0 12px;font-size:15px}
+#research .ex-dna .ex-link{color:#ffda9e;padding:0;margin-top:8px}
+.ex-terms{padding-top:10px;border-top:1px solid #ffffff40;font-size:14px}
+.ex-signal,#research .ex-side .rd-tools{margin-top:14px}
+#research .ex-signal small{color:#0b6a63}
+#research .ex-signal p{font-size:14px}
+#research .ex-side details{padding:14px}
+.ex-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:16px 0}
+#research .ex-form label{margin:0;min-width:0}
+#research .ex-form input,#research .ex-form select{width:100%;min-height:44px;border:1px solid #cfdde2;padding:9px;margin:5px 0 0;font-size:16px;border-radius:6px;background:#f9fbfc;color:#123447}
+.ex-wide{grid-column:1/-1}
+@media(max-width:980px){
+ #research .nx-nav{grid-template-columns:repeat(3,1fr)}
+ .ex-stat{padding:0 6%;column-gap:8px}
+ .ex-stat strong{font-size:28px}
+ .ex-body,.ex-dna-grid{grid-template-columns:1.3fr 1fr;gap:12px}
+ .ex-left,.ex-dna,.ex-signal{padding:15px}
+}
+@media(max-width:740px){
+ #research.executive-open .rd-head{padding:8px 12px}
+ #research.executive-open .rd-head>div{display:block}
+ #research.executive-open .rd-head h2{font-size:17px}
+ #research.executive-open .rd-head small{font-size:9px}
+ #research.executive-open .nx-nav{padding:6px}
+ #research .nx-nav button{min-width:0;font-size:13px;padding:5px 3px}
+ #research .ex-banner{background:linear-gradient(90deg,#06192aec,transparent 95%),url(voyage-800.webp) 72% center/cover;min-height:180px;padding:20px 16px 40px}
+ #research .ex-banner small{font-size:10px}
+ #research .ex-banner h2{font-size:27px}
+ #research .ex-banner p{font-size:13px;max-width:80%}
+ #research .ex-stats{grid-template-columns:1fr 1fr;row-gap:12px;margin-top:-24px;padding:12px 0}
+ .ex-stat:nth-child(3){border:0}
+ #research .ex-stat small{font-size:13px}
+ .ex-stat span{font-size:11px}
+ .ex-body,.ex-dna-grid{grid-template-columns:100%;padding-top:12px}
+ .ex-heads b{font-size:18px}
+ .ex-heads div+div{padding-left:10px}
+ .ex-lead{grid-template-columns:1fr auto;gap:5px}
+ .ex-num{grid-column:1/-1}
+ .ex-right{max-width:90px}
+ #research .ex-form{gap:9px}
+ #research .ex-form label{font-size:13px}
+ #hero .radar-actions{justify-content:flex-start}
+}

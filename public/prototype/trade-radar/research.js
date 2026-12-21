@@ -1,4 +1,4 @@
-import {director} from './director.js?v=3'
+import {director} from './director.js?v=4'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()
@@ -105,7 +105,7 @@ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.text
 const $=id=>document.getElementById(id)
 const link=url=>{const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 let state
-export function openResearch({zh,product,country,live,trial,directorDemo}){
+export function openResearch({zh,product,country,live,trial,directorDemo,executive=false}){
   const t=(cn,en)=>zh?cn:en
   const task=[product,country,trial].filter(Boolean).join('  /  ')
   const prior=state
@@ -156,7 +156,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo}){
       const btn=(label,fn)=>row.append(button(label,fn))
       btn(t('載入','Load'),()=>{
         if(!guard())return
-        Object.assign(state,restore(r))
+        Object.assign(state,restore(r),{dna:null,training:false})
         state.raw=$('rd-raw').value=''
         $('rd-in').open=false;archive.open=false;show(state.list[0])
       })
@@ -243,17 +243,18 @@ export function openResearch({zh,product,country,live,trial,directorDemo}){
   d.append(directorHost)
   directorHost.hidden=true
   const wrap=d.querySelector('.rd-wrap')
-  function toggle(active){
+  function toggle(active,view=0){
     wrap.hidden=active
     directorHost.hidden=!active
     d.scrollTop=0
     $('rd-title').textContent=active?t('我的選客規則','My selection rules'):t('買家研究室','Buyer research')
-    if(active)director(directorHost,state,zh,g=>{toggle(false);show(g)},()=>toggle(false))
+    if(active)director(directorHost,state,zh,g=>{toggle(false);show(g);$('rd-card').scrollIntoView({block:'start'})},()=>toggle(false),view)
+    else d.classList.remove('executive-open')
   }
   function show(g){
     state.selected=g;refreshHistory();check()
     const box=$('rd-body')
-    box.innerHTML=`<div class="rd-tools"><h3></h3><button id="rd-director">${t("我的選客規則","My rules")} ↗</button><button id="rd-csv">${t('匯出全部 CSV','Export all CSV')}</button></div><p id="rd-count"></p><div class="rd-grid"><div id="rd-list"></div><div id="rd-card"></div></div>`
+    box.innerHTML=`<div class="rd-tools"><h3></h3><button id="rd-overview">${t("總監戰情室","Overview")} ↗</button><button id="rd-director">${t("我的選客規則","My rules")} ↗</button><button id="rd-csv">${t('匯出全部 CSV','Export all CSV')}</button></div><p id="rd-count"></p><div class="rd-grid"><div id="rd-list"></div><div id="rd-card"></div></div>`
     box.querySelector('h3').textContent=state.mode+'  ·  '+state.task
     $('rd-count').textContent=t('待查企業','Candidates')+' '+state.list.length+'　 /　'+t('同站合併','Rows grouped')+' '+state.duplicates+'　 /　'+t('已排除','Excluded rows')+' '+state.skipped+'　 /　'+t('收藏','Saved')+' '+state.list.filter(r=>r.star).length
     if(state.hits.length){
@@ -263,6 +264,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo}){
       for(const h of state.hits)why.append(node('p',h.name+' · '+({name:t('名稱','Name'),domain:t('主域','Domain'),alias:t('同域別名','Alias domain')})[h.reason]+' → '+h.match))
       $('rd-count').after(why)
     }
+    $('rd-overview').disabled=!g;$('rd-overview').onclick=()=>toggle(true,4)
     $('rd-director').disabled=!g;$('rd-director').onclick=()=>toggle(true)
     $('rd-csv').disabled=!g;$('rd-csv').onclick=csv
     if(!g){$('rd-card').textContent=t('沒有可審查的企業，請檢查排除清單。','No leads left. Check exclusions.');return}
@@ -336,7 +338,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo}){
   }
   function load(rows,kind,brief){
     if(!guard())return
-    Object.assign(state,groupRows(rows,kind==='demo'?'':state.known),{kind,task:brief,mode:kind==='demo'?t('合成示範','Synthetic demo'):kind==='live'?'Gemini · '+unknown:t('貼回 · 待核','Pasted · Unverified')})
+    Object.assign(state,{dna:null,training:false},groupRows(rows,kind==='demo'?'':state.known),{kind,task:brief,mode:kind==='demo'?t('合成示範','Synthetic demo'):kind==='live'?'Gemini · '+unknown:t('貼回 · 待核','Pasted · Unverified')})
     $('rd-error').textContent=''
     $('rd-in').open=false
     show(state.list[0])
@@ -361,7 +363,13 @@ export function openResearch({zh,product,country,live,trial,directorDemo}){
       ['Studio Paw',t('品牌 OEM','OEM brand'),t('銷售海外製造的矽膠碗，未確認新廠准入。','Sells silicone bowls made abroad. New suppliers unconfirmed.')]
     ].map(([name,role,claim],i)=>({name,role,claim,country:'Japan',site:'https://demo'+i+'.example/',url:'https://demo'+i+'.example/shop',date:unknown,gap:t('首單量、每色門檻及補貨週期待確認。','Check trial size, minimum per colour and replenishment.'),ask:t('誰能批准新供應商與新品上架？','Who approves new vendors and listings?')}))
     load(rows,'demo',task)
-    toggle(true)
+    state.training=true
+    state.list.forEach((g,i)=>{g.trial=[{volume:300,colours:3,days:40},{volume:100,colours:2,days:35},{volume:200,colours:2,days:21}][i]})
+    if(executive){
+      state.list[1].priority=1
+      state.list[1].note=t('示範判斷：先查小批量零售試點，確認是否接受混色。','Sample decision: check a small retail trial and mixed colours first.')
+    }
+    toggle(true,executive?4:0)
   }
   if(live){
     const rows=live.filter(g=>g.identified==='Y'||g.identified==='PARTIAL').filter(g=>web(g.website,false)).flatMap(g=>g.sourceUrls.filter(url=>web(url,false)).map(url=>({name:g.company,country:g.country,site:g.website,role:g.channelType,claim:t('模型摘要，請核對此頁是否支持：','Model summary, check attribution: ')+g.evidence,url,date:unknown,gap:g.unknowns,ask:g.firstQuestion})))

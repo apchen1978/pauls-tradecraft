@@ -1,4 +1,6 @@
-import {builder,intelligence,brief} from './strategy.js'
+import {overview,dna} from './executive.js'
+import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js'
+import {builder,intelligence,brief} from './strategy.js?v=2'
 // Local, reversible policy preview. Never writes to the source rows or the approval fields.
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
@@ -29,7 +31,7 @@ export function evaluateLead(g,rule){
 export const ordered=(rows,rule)=>rows.map(g=>evaluateLead(g,rule)).sort((a,b)=>a.rank-b.rank||b.independent-a.independent)
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;return el}
 
-export function director(host,state,zh,inspect,back){
+export function director(host,state,zh,inspect,back,view=0){
   const t=(z,e)=>zh?z:e
   const routes={channel:t('先找進口經銷','Import partners'),shelf:t('先找零售上架','Retail listings'),brand:t('先找品牌代工','Brand OEM'),project:t('先找專案採購','Project sourcing')}
   const gates={open:t('先看通路線索','Role clues first'),review:t('至少核過一頁','One reviewed page'),two:t('人工獨立佐證 ≥ 2','Two independent sources')}
@@ -77,20 +79,31 @@ export function director(host,state,zh,inspect,back){
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)apply.click()}
     input.oninput=()=>{apply.textContent=t('套用修改','Apply edit')}
     const result=node('div',null,'dr-result')
+    const assigned=actionQueue(rows).filter(r=>r.g.priority===1)
     result.setAttribute('aria-live','polite')
-    result.append(node('small',t('先查哪一家　/　只排研究順序','FIRST TO CHECK　/　RESEARCH ONLY')),
+    result.append(node('small',t('雷達建議　/　只排研究順序','RADAR　/　RESEARCH ONLY')),
       node('h2',first?.g.name||t('先補證據，暫不推薦','No priority lead yet')),
       node('p',t('上一輪','Previous')+' · '+(prior?.g.name||'—')+'　→　'+(first?.g.name||'—')),
       node('p',routes[rule.route]+' · '+gates[rule.gate]+' · '+total+' / '+rows.length))
     if(first){
-      result.append(node('p',first.g.sources[0].claim),node('strong',t('先問　','Ask　')+ask[rule.route]))
+      for(const source of selectSources(first.g,rule)){
+        result.append(node('p',evidenceLabel(source,t)+' · '+source.claim+' · '+new URL(source.url).hostname))
+      }
+      result.append(node('strong',t('先問　','Ask　')+ask[rule.route]))
     }else result.append(node('p',t('先核對角色、原始主張與獨立性。不要為了湊名單自動放寬條件。','Verify the role, source and independence. The rules stay in force.')))
+    const decisions=node('div',null,'dr-decisions')
+    decisions.append(node('b',t('主管優先追問','Manager priorities')+' · '+assigned.length))
+    for(const r of assigned){
+      const gap=r.rank!==0?' · '+why[r.reason]:''
+      act(decisions,r.g.name+'  /  Radar #'+(rows.indexOf(r)+1)+gap,()=>inspect(r.g))
+    }
+    if(!assigned.length)decisions.append(node('span',t('尚未指定，請在企業卡設定。','Set a priority on a company card.')))
     const list=node('div',null,'dr-list')
     rows.forEach((r,i)=>{
       const row=node('div',null,'dr-lead')
       const from=old.findIndex(x=>x.g===r.g)+1
       const summary=node('div')
-      summary.append(node('b',r.g.name),node('small',r.g.role+' · '+r.independent+t(' 份人工獨立佐證',' independent sources')))
+      summary.append(node('b',r.g.name),node('small',decisionLabel(r.g,t)+' · '+r.g.role+' · '+r.independent+t(' 份人工獨立佐證',' independent sources')))
       row.append(node('span',from===i+1?String(i+1).padStart(2,'0'):from+' → '+(i+1)),summary,node('span',why[r.reason]+(r.reason==='veto'?' · '+r.blocked:'')))
       act(row,t('看依據','Inspect'),()=>inspect(r.g))
       list.append(row)
@@ -143,20 +156,27 @@ export function director(host,state,zh,inspect,back){
     act(pack,t('複製指令','Copy brief'),async()=>{try{await navigator.clipboard.writeText(text.value);note.textContent=t('已複製，未送出。','Copied, not sent.')}catch{text.focus();text.select()}})
     const nav=node('div',null,'nx-nav')
     const desk=node('div'),panel=node('div',null,'nx-panel')
-    const context={t,rows,rule,state,inspect,ask,why,routes,gates,rank:proposed=>ordered(state.list,proposed),apply:proposed=>commit(proposed)}
-    const screens=[null,builder,intelligence,brief]
-    const names=t(['研究順位','建立規則','企業情報','主管簡報'],['Priority','Build My Radar','Buyer Intelligence','Management Brief'])
-    function switchView(i){
-      if(!panel.hidden&&panel.querySelector('textarea[data-edited]')&&!confirm(t('離開會捨棄尚未匯出的內容，確定離開？','Leave and discard unsaved edits?')))return
+    const context={go:i=>switchView(i,true),t,rows,rule,state,inspect,ask,why,routes,gates,rank:proposed=>ordered(state.list,proposed),apply:proposed=>{view=0;commit(proposed)}}
+    const screens=[null,builder,intelligence,brief,overview,dna]
+    const names=t(['研究順位','建立規則','企業情報','主管簡報','總監戰情室','公司設定'],['Priority','Build My Radar','Buyer Intelligence','Management Brief','Overview','Company DNA'])
+    function switchView(i,confirmed=false){
+      if(!confirmed&&i===view&&nav.children[i]?.getAttribute("aria-pressed")==="true")return
+      if(!confirmed&&!panel.hidden&&panel.querySelector('[data-edited]')&&!confirm(t('離開會捨棄尚未匯出的內容，確定離開？','Leave and discard unsaved edits?')))return
+      view=i
+      const dialog=host.closest('dialog')
+      dialog.classList.toggle('executive-open',i>=4)
+      dialog.scrollTop=0
+      dialog.querySelector('#rd-title').textContent=i>=4?names[i]:t('我的選客規則','My selection rules')
+      mast.hidden=i>=4
       desk.hidden=i!==0;panel.hidden=i===0;panel.replaceChildren()
       Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
       if(i)screens[i](panel,context)
     }
-    panel.oninput=e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.edited='true'}
+    panel.oninput=e=>{if(e.target.matches('textarea,input,select') && !e.target.readOnly)e.target.dataset.edited='true'}
     names.forEach((label,i)=>act(nav,label,()=>switchView(i)))
-    desk.append(controls,result,foot,note,list,pack)
+    desk.append(controls,result,decisions,foot,note,list,pack)
     host.append(mast,nav,desk,panel)
-    switchView(0)
+    switchView(view,true)
     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
   }
   draw()

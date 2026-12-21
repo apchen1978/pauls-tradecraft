@@ -1,5 +1,29 @@
 import { test, expect } from '@playwright/test'
 
+test('Manager order is visible without overriding the gate and a brief cites the checked row',async({page})=>{
+  await page.goto('/prototype/trade-radar/?lang=en')
+  await page.click('#apiBlueprintOpen')
+  await page.click('#rd-open')
+  const row='QA-One | UAE | https://qa-test-a.ae | distributor | Catalogue only | https://qa-test-a.ae/notes | Unknown | scope | Who imports?'
+  await page.fill('#rd-raw',[row,row.replace('Catalogue only','Distribution confirmed').replace('notes','catalogue'),row.replaceAll('test-a','test-b').replace('One','Two')].join('\n'))
+  await page.click('#rd-load')
+  await page.locator('#rd-source input').nth(2).check()
+  await page.click('#rd-list button:nth-child(2)')
+  await page.selectOption('.rd-priority select','1')
+  await page.click('#rd-director')
+  await page.selectOption('#dr-gate','review')
+  await expect(page.locator('.dr-result')).toContainText('Distribution confirmed')
+  await expect(page.locator('.dr-decisions')).toContainText('QA-Two')
+  await page.locator('.nx-nav button').nth(3).click()
+  const cards=page.locator('.nx-paper .nx-source')
+  await expect(cards.first()).toContainText('QA-Two')
+  await expect(cards.first()).toContainText('Unverified')
+  await expect(cards.first()).toContainText('Check source first')
+  await expect(cards.nth(1)).toContainText('https://qa-test-a.ae/catalogue')
+  await expect(cards.nth(1)).not.toContainText('Catalogue only')
+  await expect(cards.nth(1)).toContainText('Reviewed')
+})
+
 for(const lang of ['zh','en'])test('Undo applied rules and delete only the saved copy · '+lang,async({page})=>{
   const zh=lang==='zh'
   await page.setViewportSize({width:zh?390:1440,height:900})
@@ -209,4 +233,19 @@ test('URL columns accept a single Markdown link using only the target URL and re
     await el('rd-load').click()
     await expect(el('rd-error')).not.toBeEmpty()
   }
+})
+
+test('Executive trial constraints update independently of the manager and evidence',async({page})=>{
+  await page.goto('/prototype/trade-radar/?lang=en&research=executive')
+  const conflicts=page.locator('.ex-stat strong').last()
+  await expect(conflicts).toHaveText('01')
+  await page.click('.nx-nav button:nth-child(6)')
+  await page.fill('#dna-moq','300')
+  await page.click('.ex-left .nx-gold')
+  await expect(conflicts).toHaveText('02')
+  await expect(page.locator('.ex-stat strong').nth(1)).toHaveText('01')
+  await expect(page.locator('.ex-stat strong').nth(2)).toHaveText('03')
+  expect(await page.evaluate(()=>localStorage.getItem('traderadar.profile.v1'))).toBeNull()
+  await page.reload()
+  await expect(conflicts).toHaveText('01')
 })
