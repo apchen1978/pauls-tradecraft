@@ -75,7 +75,7 @@ function CollectionIndex({ lang }) {
         <h2 id="explore-heading">{lang === "en" ? "Explore more work" : "探索更多作品"}</h2>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
           {collections.map(({ id, [lang]: [title, description] }) => (
-            <li key={id} className="border-t border-gold/25">
+            <li key={id} className="border-t border-gold/25 md:last:odd:col-span-full">
               <a href={pageUrl(id, lang)} className="group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
                 <span>
                   <strong className="text-lg text-gold group-hover:underline">{title}</strong>
@@ -161,8 +161,8 @@ export default function BelowFold({ onReady }) {
     <>
       <div id="selected-works" className="scroll-mt-24 bg-[#0B101B]">
         <div id="business-stories" className="scroll-mt-24">
-          <OrchestrationFeature />
           <TradeRadarFeature />
+          <OrchestrationFeature />
           <BeforeSailingFeature />
         </div>
         <HomeDecisions />

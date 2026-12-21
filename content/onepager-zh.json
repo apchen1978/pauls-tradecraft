@@ -69,13 +69,13 @@
     "supplier-scorecard"
   ],
   "works": [
-    "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
     "TradeRadar｜海外商機雷達 — 同一只旅行背包，從 100 件試單改成 500 件並接受驗廠，優先市場和買家會怎麼變？切換供貨條件，找出下一步要查的證據。",
+    "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
     "離港之前 — 客戶晚付 30 天，公司得先墊多少錢？試談付款條件，比較準時和延遲收款的最高墊款，看看哪個方案會超過可用額度。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh",
     "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh",
     "https://paulstradecraft.com/prototype/before-sailing/?lang=zh"
   ],
   "processTitle": "從第一張海外訂單開始",

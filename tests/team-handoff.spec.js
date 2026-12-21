@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
-  test(`From homepage to a handoff and company rules · ${lang} ${width}`, async ({ page }) => {
+  test(`Homepage buyer desk, sample handoff and company rules · ${lang} ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -12,6 +12,12 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await expect(page.locator("#orch-cards-title")).toBeInViewport();
     await page.goBack();
     await page.locator(".hero-start").click();
+    await expect(page).toHaveURL(new URL("/prototype/trade-radar/?lang=" + lang, page.url()).href);
+    await expect(page.locator("#hero h1")).toContainText("TradeRadar");
+    await expect(page.locator("#list .lead").first()).toBeVisible();
+
+    // The homepage opens buyer search. The sample exercise has its own deep link.
+    await page.goto("/prototype/trade-radar/?lang=" + lang + "&case=freight");
     await expect(page.locator("#rq-title")).toBeInViewport();
     await expect(page.locator(".rq-route")).toContainText("09:17 AM");
     const costs = page.locator(".rq-ledger strong");

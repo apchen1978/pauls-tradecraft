@@ -49,8 +49,8 @@ const expected = {
   },
   // Match the three homepage flagships in their published order.
   proofWorks: {
-    ZH: ["三大旗艦作品", "多 Agent 協作實錄", "TradeRadar｜海外商機雷達", "離港之前"],
-    EN: ["Three flagship projects", "Multi-agent buyer research", "TradeRadar", "Before Sailing"],
+    ZH: ["三大旗艦作品", "TradeRadar｜海外商機雷達", "多 Agent 協作實錄", "離港之前"],
+    EN: ["Three flagship projects", "TradeRadar", "Multi-agent buyer research", "Before Sailing"],
   },
 };
 
@@ -96,10 +96,10 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
-  const links = ["ai-lab/orchestration", "prototype/trade-radar", "prototype/before-sailing"]
+  const links = ["prototype/trade-radar", "ai-lab/orchestration", "prototype/before-sailing"]
     .map(path => `https://paulstradecraft.com/${path}/?lang=${locale.toLowerCase()}`);
   check(data.leadDemo?.includes(locale === "ZH" ? "八家通過查核" : "Eight companies passed") &&
-    data.leadHref === links[0] + "#orch-cards-title", `${locale} must lead with the buyer verification record`);
+    data.leadHref === links[1] + "#orch-cards-title", `${locale} must lead with the buyer verification record`);
   check(links.every((url, i) => data.workLinks?.[i] === url &&
     data.works?.[i]?.startsWith(expected.proofWorks[locale][i + 1] + " — ")),
     `${locale} project titles and language-specific links must match the homepage`);

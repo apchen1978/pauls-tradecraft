@@ -6,9 +6,15 @@ for (const lang of ["zh", "en"]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
       const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
-      expect(ids).toEqual(["multi-agent-run", "trade-radar", "before-sailing"]);
+      expect(ids).toEqual(["trade-radar", "multi-agent-run", "before-sailing"]);
       await expect(page.locator(".hero-start")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
       await expect(page.locator(".hero-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-cards-title");
+      await expect(page.locator(".hero-proof svg")).toBeVisible();
+      await expect(page.locator("#trade-radar a")).toHaveAttribute("href", await page.locator(".hero-start").getAttribute("href"));
+      if (lang === "en") {
+        await expect(page.locator(".hero-proof")).toContainText("AI check: 6 of 8 kept");
+        await expect(page.locator("#about")).toContainText("National Chengchi University (NCCU)");
+      }
       await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);
       await expect(page.locator('#about a[href$=".pdf"]')).toHaveCount(1);
       await expect(page.locator("#multi-agent-run dd")).toHaveText(["12 → 7 → 0", "8 → 6"]);

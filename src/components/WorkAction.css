@@ -48,7 +48,7 @@
 }
 .decision-card .work-action svg { color: #79deff; }
 .sail-story .work-action {
-  background: #ffce82;
+  background: var(--folio-gold, #eccb94);
   color: #102337;
   border-color: transparent;
   padding-inline: 1.125rem;
@@ -70,7 +70,7 @@
   .decision-card.work-link:hover,
   #one-deal-quick :is(a, button):hover { background: #192c41; border-color: #688aa5; }
   .decision-card:hover .work-action { background: #294560; border-color: #80bad7; }
-  .sail-story .work-action:hover { background: #ffdfa9; }
+  .sail-story .work-action:hover { background: #ffe0ac; }
   .sail-story .work-link:hover .work-arrow,
   .hero-work-card:hover .work-arrow { transform: translateX(3px); }
 }

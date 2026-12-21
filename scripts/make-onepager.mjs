@@ -83,7 +83,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
   // One link per row, including the description and evidence label.
   const worksList = data.works.map((work, i) => {
     const { head, body } = splitDash(work);
-    const label = i === 0 ? (isCJK ? "真實執行紀錄" : "Documented run") : (isCJK ? "示範資料" : "Sample data");
+    const documented = new URL(data.workLinks[i]).pathname === "/ai-lab/orchestration/";
+    const label = documented ? (isCJK ? "真實執行紀錄" : "Documented run") : (isCJK ? "示範資料" : "Sample data");
     return `<li><a class="work-card" href="${esc(data.workLinks[i])}">
       <span class="work-num mono">${String(i + 1).padStart(2, "0")}</span>
       <span class="work-title">${esc(head)}<small>${label}</small></span>
