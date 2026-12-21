@@ -13,7 +13,7 @@ for (const sample of samples) {
   test(`hero work titles keep the gold colour and preserve layout (${sample.name})`, async ({ page }) => {
     await mkdir(output, { recursive: true });
     await page.setViewportSize({ width: sample.width, height: sample.height });
-    await page.goto(`/?lang=${sample.lang}`, { waitUntil: "networkidle" });
+    await page.goto(`/?lang=${sample.lang}&view=business`, { waitUntil: "networkidle" });
     const titles = page.locator('[data-testid="hero-works"] a > span > span:first-child');
     await expect(titles).toHaveCount(4);
     // The hero is a dark glass theme now: the four work titles carry the gold token (the kicker is sky blue,

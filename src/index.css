@@ -9,10 +9,10 @@
 @media (min-width: 768px) {
   :root { --home-section-space: 6rem; --home-heading-gap: 1rem; }
 }
-:is(#practical-works, #ai-lab, #showcase, #selected-works, #garage, #gaming-world, #everyday-workshop, #capabilities) > div:first-child {
+:is(#practical-works, #ai-lab, #showcase, #garage, #gaming-world, #everyday-workshop, #capabilities) > div:first-child {
   padding-block: var(--home-section-space);
 }
-:is(#practical-works, #ai-lab, #showcase, #selected-works, #garage, #gaming-world, #everyday-workshop, #capabilities) :is(.section-kicker, [class*="tracking-"]) + h2 {
+:is(#practical-works, #ai-lab, #showcase, #garage, #gaming-world, #everyday-workshop, #capabilities) :is(.section-kicker, [class*="tracking-"]) + h2 {
   margin-top: var(--home-heading-gap);
 }
 #garage {

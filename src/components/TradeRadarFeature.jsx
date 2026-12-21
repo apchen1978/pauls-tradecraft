@@ -49,7 +49,7 @@ export default function TradeRadarFeature() {
             <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
               {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
             </span>
-            <span className="text-xs text-sky-100/80">{en ? "Demo · No live search or verified results" : "示範／成效未驗證 · 非即時企業搜尋"}</span>
+            <span className="text-xs text-sky-100/80">{en ? "Sample data · No live search" : "示範資料 · 非即時企業搜尋"}</span>
           </div>
         </div>
       </a>

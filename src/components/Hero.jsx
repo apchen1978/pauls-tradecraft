@@ -1,11 +1,9 @@
 import WorkAction from "./WorkAction.jsx";
-import { ArrowDown, ArrowRight, ArrowUpRight, FilePdf } from "@phosphor-icons/react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { featuredWorks } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
-import { onePagerUrl } from "../data/onePager.js";
 import TradeCompass from "./TradeCompass.jsx";
-import TradeRadarFeature from "./TradeRadarFeature.jsx";
 import "./Hero.css";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/negotiation.html";
@@ -47,48 +45,34 @@ export default function Hero() {
             <span>{h.education}</span>
           </div>
           <p className="portfolio-intro">{h.sub}</p>
-          <div className="hero-brief">
-            <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=freight`}>
-              <span className="hidden md:inline">{lang === "en" ? "Try it: review a request" : "親手試一次：審索樣信"}</span>
-              <span className="md:hidden">{lang === "en" ? "Try a request" : "親手試索樣信"}</span> <ArrowRight size={17} aria-hidden />
-            </a>
-            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
-              <span className="hidden md:inline">{lang === "en" ? "Real check: 6 of 8 kept" : "看真實查核：8 家留 6 家"}</span>
-              <span className="md:hidden">{lang === "en" ? "Check 6 of 8" : "真實查核 8→6"}</span> <ArrowUpRight size={15} aria-hidden />
-            </a>
-          </div>
-          <p className="hero-disclosure">
-            {lang === "en" ? "TradeRadar · Scripted demo. Outcomes unverified." : "TradeRadar · 合成示範與預寫對話 · 成效未驗證"}
+          <p className="mt-4 font-semibold text-gold md:text-lg">
+            {lang === "en" ? "Eight companies passed the checks. Why keep just six?" : "八家通過查核，為什麼只留六家？"}
           </p>
-          <div className="portfolio-actions">
-            <div className="portfolio-zones grid grid-cols-3">
-              <a href="#selected-works" className="hero-zone-action hero-zone-action--business">
-                {h.ctaWorks}
-                <ArrowDown size={16} aria-hidden />
-              </a>
-              <a href="#showcase" className="hero-zone-action hero-zone-action--immersive">
-                {h.ctaPrimary}
-                <ArrowDown size={16} aria-hidden />
-              </a>
-              <a href={withDemoLang("/gallery/#shanghai-slowly", lang)} className="hero-zone-action hero-zone-action--arts">
-                {h.ctaGallery}
-                <ArrowUpRight size={16} aria-hidden />
-              </a>
-            </div>
-            <a href={onePagerUrl(lang)} target="_blank" rel="noopener noreferrer" className="hero-onepager-action hidden md:inline-flex">
-              <FilePdf size={18} aria-hidden />
-              {h.ctaOnePager}
+          <div className="hero-brief">
+            <a className="hero-start" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
+              {lang === "en" ? "See where AI got it wrong" : "看 AI 找客戶時錯在哪"} <ArrowUpRight size={17} aria-hidden />
+            </a>
+            <a className="hero-proof" href="#trade-radar">
+              {lang === "en" ? "Try TradeRadar" : "體驗海外市場開拓"} <ArrowDown size={15} aria-hidden />
             </a>
           </div>
         </div>
       </div>
+    </section>
+  );
+}
 
+export function BusinessShelf() {
+  const { lang, t } = useLang();
+  const h = t.hero;
+  return (
+    <div className="portfolio-hero relative isolate overflow-hidden" lang={lang === "en" ? "en" : "zh-Hant"}>
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         <div>
           <div className="portfolio-shelf-heading">
             <a id="hero-works-label" href="#works">{lang === "en" ? "Featured work" : "精選作品"}<ArrowDown size={14} aria-hidden /></a>
             <p className="hero-shelf-tags hidden min-[360px]:flex">
-              <a className="inline-flex" href="#ai-lab"><span>{h.moreAiLab}</span></a>
+              <a className="inline-flex" href={`/?lang=${lang}&view=lab`}><span>{h.moreAiLab}</span></a>
               <a className="inline-flex" href={ENGLISH_URL} target="_blank" rel="noopener noreferrer">
                 <span>
                   {lang === "en" && <i className="not-italic min-[390px]:hidden">English</i>}
@@ -100,9 +84,6 @@ export default function Hero() {
             </p>
           </div>
         </div>
-      </div>
-      <div id="selected-works" className="relative scroll-mt-24">
-        <TradeRadarFeature />
       </div>
       <div className="portfolio-shelf relative mx-auto max-w-7xl px-4 md:px-6">
         <div data-testid="hero-works">
@@ -148,6 +129,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

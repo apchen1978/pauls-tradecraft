@@ -301,7 +301,7 @@ export default function Showcase() {
             {/* Its own list item, so the ROOMVERSE card keeps exactly the covers, headings and articles it had. */}
             {item.collection && (
               <li className={`flex ${wide.li}`}>
-                <details className="w-full border-y border-line">
+                <details open className="w-full border-y border-line">
                   <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
                     {lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳"}
                   </summary>

@@ -5,6 +5,7 @@ import { scrollToElement, useCalmScroll } from "./calmScroll.js";
 import { useReveal } from "./reveal.js";
 import { useMediaFailsafe } from "./mediaFailsafe.js";
 import ZhPhrase from "./zhPhrase.js";
+import { currentPage, pageForHash, pageUrl } from "./portfolioPages.js";
 import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
 import Footer from "./components/Footer.jsx";
@@ -74,7 +75,12 @@ function useHashReveal(belowReady) {
       const link = event.target.closest?.('a[href^="#"]');
       if (link) revealHash(link.getAttribute("href"));
     };
-    const onHashChange = () => revealHash(window.location.hash);
+    const onHashChange = () => {
+      const hash = window.location.hash;
+      if (!hash || revealHash(hash)) return;
+      const page = pageForHash(hash);
+      if (page !== currentPage) location.replace(pageUrl(page, document.documentElement.lang === "en" ? "en" : "zh", hash));
+    };
     document.addEventListener("click", onClick, true);
     window.addEventListener("hashchange", onHashChange);
     // A target inside a just-opened panel can move as fonts and images above it
@@ -114,7 +120,7 @@ export default function App() {
         <div className="min-h-[100dvh]">
           <Nav />
           <main id="main">
-            <Hero />
+            {currentPage === "home" && <Hero />}
             <BelowFoldBoundary>
               <BelowFold onReady={onBelowReady} />
             </BelowFoldBoundary>

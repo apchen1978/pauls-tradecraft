@@ -87,27 +87,16 @@ for (const lang of ["zh", "en"]) {
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
       await expect(quick).toHaveAttribute("href", await mgLink.getAttribute("href"));
-      expect(await quick.evaluate((link) => {
-        const business = document.getElementById("business-stories");
-        const quickPlay = link.closest("#mg-quick-play");
-        const about = document.getElementById("about");
-        return Boolean(document.querySelector("#selected-works > #trade-radar") &&
-          document.querySelector("#selected-works + .portfolio-shelf") &&
-          business.querySelector("#before-sailing").nextElementSibling.id === "multi-agent-run" &&
-          business.querySelector("#multi-agent-run").nextElementSibling === business.querySelector("#one-deal") &&
-          quickPlay.nextElementSibling.id === "animated-stories" &&
-          business.nextElementSibling === about);
-      })).toBe(true);
+      // The MG shortcut and games now lead the More projects page.
+      expect(await band.evaluate(node => node.previousElementSibling?.id)).toBe("mg-quick-play");
+      expect(await band.evaluate(node => node.nextElementSibling?.id)).toBe("garage");
+      await expect(page.locator("#business-stories, #showcase")).toHaveCount(0);
 
-      // A standalone interlude between the animated stories and the collection.
-      expect(await band.evaluate((node) => node.previousElementSibling?.id)).toBe("animated-stories");
-      expect(await band.evaluate((node) => node.nextElementSibling?.id)).toBe("showcase");
-
-      // AI Lab leads the shelf; Games remains reachable within the Garage and through the direct portal.
       await expect(page.locator('section#top a[href="#garage-branch-light-tech"]')).toHaveCount(0);
       await expect(page.locator('header a[href="#garage-branch-light-tech"]')).toHaveCount(0);
-      const aiLab = page.locator('section#top .hero-shelf-tags a').first();
-      await expect(aiLab).toHaveAttribute("href", "#ai-lab");
+      if (width < 1280) await page.locator("header button[aria-expanded]").click();
+      const aiLab = page.locator('header a[href*="view=lab"]:visible');
+      await expect(aiLab).toHaveAttribute("href", "/?lang=" + lang + "&view=lab");
       await expect(aiLab).toBeVisible();
       expect(await aiLab.evaluate((link) => link.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
       expect(await page.locator("section#top h1").evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(width);

@@ -32,6 +32,7 @@
 }
 :is(#one-deal-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
     #about h2, #showcase-heading, #library-heading, #contact h2):lang(zh) {
+  padding-bottom: .16em;
   font-weight: 600;
   letter-spacing: .025em;
 }
@@ -194,7 +195,7 @@
 }
 
 /* Work directory */
-#explore-heading { padding-block: 2.25rem 1.5rem; }
+#explore-heading { padding-block: 0 .16em; }
 #explore-work > details, #explore-heading { border-color: var(--folio-rule); }
 #explore-work .collection-icon { flex: none; color: var(--folio-gold); }
 #explore-work > details > summary { gap: 1.25rem; padding-block: 1.25rem; }
@@ -304,5 +305,5 @@
 #about .about-principles .font-mono { letter-spacing: .07em; }
 #about .about-copy:lang(zh) { max-width: 34em; }
 /* Small text links in the "explore" and "library" areas: a taller touch area (about 44px) without changing the layout. */
-:is(#explore-work, #library) a:not(:has(img)) { position: relative; }
-:is(#explore-work, #library) a:not(:has(img))::after { content: ""; position: absolute; inset: -10px -4px; }
+#library a:not(:has(img)) { position: relative; }
+#library a:not(:has(img))::after { content: ""; position: absolute; inset: -10px -4px; }
