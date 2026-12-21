@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
       // the old third button is gone from the hero, and the header no longer carries a contact link
       await expect(hero.getByText(lang === "zh" ? "一起腦力激盪" : "Let’s brainstorm", { exact: true })).toHaveCount(0);
       await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
-      // the business pick leads with the negotiation
+      // The business pick leads with TradeRadar.
       await expect(hero.locator('a[href="#selected-works"]').filter({ visible: true }).first()).toHaveText(lang === "zh" ? "商務精選" : "Business pick");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       if (width === 390) { // the three phone buttons sit in one row (first-screen height) and none of their labels is cut off

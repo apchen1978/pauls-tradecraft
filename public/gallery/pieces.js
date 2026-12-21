@@ -230,6 +230,14 @@ export const PIECES = [
     made: { zh: "AI 參照既有角色畫成完整群像；Paul 調整攝影師的站位、隊友間距與中央細節。", en: "AI used the existing character designs to paint a complete group scene. Paul refined the photographer’s position, the spacing and the central details." },
   },
   {
+    id: "mg-harbour", date: "2026-12-22", frame: "walnut-gold", width: 1254, height: 1254,
+    image: "assets/mg-harbour.webp", imageSmall: "assets/mg-harbour-mobile.webp", thumbnail: "assets/mg-harbour-thumb.webp",
+    title: { zh: "MG・等你下班", en: "MG · One More Minute" },
+    alt: { zh: "橘白虎斑貓 MG 歪頭用前爪托腮，黃銅檯燈照亮毛尖與名牌，窗外是暮色中的港口。", en: "MG, an orange and white tabby, rests his cheeks on his paws. A brass lamp lights his fur and name tag as dusk settles over the harbour." },
+    caption: { zh: "你說再一分鐘。窗外的船都靠岸了，MG 還托著腮，等你把電腦關上。", en: "You said one more minute. The boats are in, and MG is still waiting for you to close the laptop." },
+    made: { zh: "Paul 選了桌寵 MG 托腮的姿勢。AI 保留橘白花紋與名牌，添上窗外的港燈和桌邊的暖光。", en: "Paul chose MG’s paws-on-cheeks pose. AI kept the tabby markings and name tag, adding the glow of a desk lamp and harbour lights beyond the window." },
+  },
+  {
     id: "winter-lamplight", date: "2026-10-15", frame: "walnut-gold", width: 1122, height: 1402,
     image: "assets/winter-lamplight.webp", imageSmall: "assets/winter-lamplight-mobile.webp", thumbnail: "assets/winter-lamplight-thumb.webp",
     title: { zh: "街燈下的相遇", en: "A Meeting by Lamplight" },

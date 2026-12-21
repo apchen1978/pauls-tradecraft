@@ -819,7 +819,7 @@ const dict = {
       items: [
         {
           title: "MG 桌面寵物 · MG Desktop Pet",
-          image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG，一隻雙手托著臉頰的橘色小貓桌寵，胸前掛著 MG 名牌。" },
+          image: { src: "/images/mg-harbour-800.webp", fit: "portrait", width: 800, height: 800, alt: "MG，一隻雙手托著臉頰的橘色小貓桌寵，胸前掛著 MG 名牌。" },
           tag: "示意玩具 · 網頁迷你版",
           spark: "一隻橘色小貓：會換裝、玩接小魚乾，也會在桌上陪你。",
           note: "從桌面應用改成的網頁迷你版，手機和電腦都能互動。",
@@ -1979,7 +1979,7 @@ const dict = {
       items: [
         {
           title: "MG Desktop Pet",
-          image: { src: "/images/mg-editorial-character-800.webp", width: 800, height: 800, alt: "MG, an orange kitten desktop pet resting its cheeks on its paws, with an MG name tag." },
+          image: { src: "/images/mg-harbour-800.webp", fit: "portrait", width: 800, height: 800, alt: "MG, an orange kitten desktop pet resting its cheeks on its paws, with an MG name tag." },
           tag: "Light toy · web mini demo",
           spark: "A small orange cat that dresses up, catches fish and keeps you company.",
           note: "A browser mini version of the desktop app, playable on phone and computer.",

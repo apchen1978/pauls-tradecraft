@@ -178,6 +178,16 @@ function openPainting(index, button) {
   dialog.showModal();
   document.body.classList.add("viewing");
 }
+// Keep distant rows out of the first download even if native lazy loading prefetches several screens.
+const upcoming = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    upcoming.unobserve(target);
+    target.src = target.dataset.thumbnail;
+    delete target.dataset.thumbnail;
+  }
+}, { rootMargin: "600px 0px" }) : null;
+
 function makePainting(piece, index) {
   const article = document.createElement("article");
   article.className = "painting";
@@ -188,12 +198,16 @@ function makePainting(piece, index) {
   button.setAttribute("aria-label", copy.open + piece.title[lang]);
   button.setAttribute("aria-haspopup", "dialog");
   const image = document.createElement("img");
-  image.src = piece.thumbnail;
   image.width = piece.width;
   image.height = piece.height;
   image.alt = piece.alt[lang];
   image.loading = index < 2 ? "eager" : "lazy";
   image.decoding = "async";
+  if (index < 2 || !upcoming) image.src = piece.thumbnail;
+  else {
+    image.dataset.thumbnail = piece.thumbnail;
+    upcoming.observe(image);
+  }
   button.append(image);
   button.addEventListener("click", () => openPainting(index, button));
   const title = document.createElement(roomCollectionIds.has(piece.id) || roomPair(piece) ? "h4" : "h3");
@@ -216,6 +230,12 @@ function makePainting(piece, index) {
     link.setAttribute("aria-label", link.textContent + " · " + piece.title[lang]);
     article.append(link);
   }
+  if (piece.id === "mg-harbour") {
+    const play = document.createElement("a");
+    play.href = "/mg-mini-demo/?lang=" + lang;
+    play.textContent = english ? "Play with MG →" : "去找 MG 玩 →";
+    article.append(play);
+  }
   return article;
 }
 PIECES.forEach((piece, index) => {
@@ -232,7 +252,7 @@ $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {

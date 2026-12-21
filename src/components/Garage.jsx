@@ -49,7 +49,7 @@ const CREATIVE_IMAGES = [
 ];
 
 function resolveCardImage(item) {
-  if (item.image) return { ...item.image, fit: "contain" };
+  if (item.image) return { fit: "contain", ...item.image };
   if (item.cover) return null;
   const hit = CREATIVE_IMAGES.find(([needle]) => item.href?.includes(needle));
   if (!hit) return null;
@@ -112,7 +112,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           alt={cardImage.alt}
           loading="lazy"
           decoding="async"
-          className={`mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "wide" ? "aspect-[2/1] object-cover" : cardImage.fit === "art" ? "aspect-[4/3] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
+          className={cardImage.fit === "portrait" ? "mt-4 aspect-square w-full rounded-xl border-2 border-ink object-contain" : `mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "wide" ? "aspect-[2/1] object-cover" : cardImage.fit === "art" ? "aspect-[4/3] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
         />
       ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
@@ -308,7 +308,7 @@ function MgSpotlight({ lang }) {
       rel="noopener noreferrer"
       className="mt-8 scroll-mt-24 flex items-center gap-4 rounded-[1.25rem] border-[2.5px] border-ink bg-[#fbeedf] p-4 text-ink shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:hidden"
     >
-      <img src="/images/mg-editorial-character-800.webp" alt="" width="800" height="800" loading="lazy" decoding="async" className="size-28 shrink-0 rounded-xl border-2 border-ink bg-[#f8e8d3] object-contain" />
+      <img src="/images/mg-harbour-320.webp" alt="" width="320" height="320" loading="lazy" decoding="async" className="size-28 shrink-0 rounded-xl border-2 border-ink bg-[#f8e8d3] object-contain" />
       <span className="min-w-0 flex-1">
         <span className="inline-block -rotate-2 rounded-full border-2 border-ink bg-gold px-2.5 py-0.5 text-xs font-semibold text-pine">{en ? "Desk pet · MG" : "桌寵 MG"}</span>
         <span className="mt-2 block text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">{en ? "Play with MG" : "和 MG 玩一下"}</span>

@@ -54,7 +54,7 @@ for (const lang of ["zh", "en"]) {
       await expect(mgLink).toHaveCount(1);
       expect(new URL(await mgLink.getAttribute("href"), "https://paulstradecraft.com").searchParams.get("lang") ?? "zh").toBe(lang);
       expect(await mgLink.getAttribute("href")).toMatch(/^\/mg-mini-demo\//);
-      await expect(mg.locator('img[src="/images/mg-editorial-character-800.webp"]')).toHaveCount(1);
+      await expect(mg.locator('img[src="/images/mg-harbour-800.webp"]')).toHaveCount(1);
       await expect(band.locator('a[href*="mg-desktop-pet-demo"]')).toHaveCount(0);
       // Paul 2026-12-16 / 2026-12-17: phones get a big MG promo card at the start of the games area (the shelf tag is hidden
       // there); it now lives in the Garage, where the games row is. Desktop keeps the tag and the Garage card.
@@ -82,19 +82,20 @@ for (const lang of ["zh", "en"]) {
         await expect(mg).toBeVisible();
       }
 
-      // MG, TradeRadar and the multi-agent run follow Before Sailing in the homepage reading order.
+      // TradeRadar leads the shelf. MG follows Before Sailing.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
       await expect(quick).toHaveAttribute("href", await mgLink.getAttribute("href"));
       expect(await quick.evaluate((link) => {
-        const business = document.getElementById("selected-works");
+        const business = document.getElementById("business-stories");
         const quickPlay = link.closest("#mg-quick-play");
         const about = document.getElementById("about");
-        return Boolean(business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
-          quickPlay.nextElementSibling.id === "trade-radar" &&
-          quickPlay.nextElementSibling.nextElementSibling.id === "multi-agent-run" &&
-          quickPlay.nextElementSibling.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
+        return Boolean(document.querySelector("#selected-works > #trade-radar") &&
+          document.querySelector("#selected-works + .portfolio-shelf") &&
+          business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
+          quickPlay.nextElementSibling.id === "multi-agent-run" &&
+          quickPlay.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
           business.nextElementSibling === about);
       })).toBe(true);
 

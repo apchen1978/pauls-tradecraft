@@ -25,7 +25,7 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
     });
     expect(sources).toHaveLength(31);
     expect(sources.slice(1,5).map(img=>img.path)).toEqual([
-      "/images/mg-editorial-character-800.webp",
+      width===390 ? "/images/mg-harbour-320.webp" : "/images/mg-harbour-800.webp",
       "/images/creative-waste-time.webp?v=2",
       "/images/creative-wordforge.webp?v=2",
       "/images/creative-jumpverse.webp?v=2",

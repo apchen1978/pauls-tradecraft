@@ -5,7 +5,7 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width} keeps the same four demos and reveals destinations`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
-      const selected = page.locator("#selected-works ol > li");
+      const selected = page.locator("#one-deal ol > li");
       await expect(selected).toHaveCount(4);
       const hero = page.locator('[data-testid="hero-works"] li');
       const clean = s => s.replace(/[\s\u200b]/g, "");
