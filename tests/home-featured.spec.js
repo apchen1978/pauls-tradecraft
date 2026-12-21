@@ -7,7 +7,10 @@ for (const lang of ["zh", "en"]) {
       await page.goto("/?lang=" + lang);
       const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
       expect(ids).toEqual(["multi-agent-run", "trade-radar", "before-sailing"]);
-      await expect(page.locator(".hero-start")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-cards-title");
+      await expect(page.locator(".hero-start")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
+      await expect(page.locator(".hero-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-cards-title");
+      await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);
+      await expect(page.locator('#about a[href$=".pdf"]')).toHaveCount(1);
       await expect(page.locator("#multi-agent-run dd")).toHaveText(["12 → 7 → 0", "8 → 6"]);
       const text = (await page.locator("body").innerText()).replaceAll("\u200b", "");
       expect(text.match(/成效未驗證|Commercial outcomes are unverified/g)).toHaveLength(1);

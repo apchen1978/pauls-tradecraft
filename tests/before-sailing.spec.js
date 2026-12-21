@@ -20,7 +20,7 @@ for (const lang of ["zh", "en"]) {
         expect(poster.x + poster.width <= title.x || poster.y + poster.height <= title.y).toBe(true);
       }
       await page.goto("/?lang=" + lang);
-      await page.locator("#top .hero-proof:visible").click();
+      await page.locator("#trade-radar a").scrollIntoViewIfNeeded();
       await expect(page.locator("#trade-radar a")).toBeInViewport();
       await page.locator("#before-sailing a").click();
       await expect(page).toHaveURL(new RegExp("/prototype/before-sailing/\\?lang=" + lang + "$"));
