@@ -5,52 +5,48 @@
   "url": "paulstradecraft.com",
   "kicker": "Paul Chen · 國際業務 × AI · 國際業務暨行銷總監",
   "title": "把判斷教給 AI，把經驗留給團隊。",
-  "positioning": "選路 · 選人 · 能不能承諾 · 算不算得過",
-  "subtitle": "新客索樣超出預算，該寄嗎？從第一張海外訂單開始，查採購權、算寄樣成本，再決定何時交主管核准。",
+  "positioning": "查核買家 · 開拓市場 · 評估收款風險",
+  "subtitle": "我把海外開發的經驗整理成團隊能接手的流程。AI 找線索、列出來源，主管根據證據決定下一步。",
   "stats": [
     {
       "value": "955",
-      "label": "TOEIC（2019）· 跨國商務英文實戰"
+      "label": "TOEIC（2019）· 商務英文"
     },
     {
       "value": "15年",
-      "label": "國際業務、通路與團隊管理（含總監歷練）"
+      "label": "國際業務、通路開發與帶隊經驗"
     },
     {
       "value": "NCCU",
-      "label": "政大會計 · 毛利風控與商務底層邏輯"
+      "label": "政大會計 · 成本與風險管理"
     }
   ],
-  "servicesTitle": "WHAT I HELP MOVE FORWARD · 我能一起推進什麼",
+  "servicesTitle": "我如何帶團隊做判斷",
   "services": [
-    "國際業務判斷 — 報價與簽約前，把邊際貢獻、付款條件、交期責任與關鍵缺口攤在同一張桌，讓負責人憑證據拍板。",
-    "把做法變成工具 — 將老手腦中的選客、核價與覆核標準，封裝成可複製的工作台與表單，新人也能穩定上手。",
-    "用 AI 又不失控 — 先跑通人工判斷再分段交給 agent；資料邊界、覆核關卡與決策紀錄從第一天就寫死。"
+    "國際業務判斷 — 先分清經銷商、製造商和實際採購者，再決定哪家公司值得聯絡。",
+    "把經驗做成工具 — 把起訂量、驗廠要求和供貨能力放在一起，讓同事看懂推薦順序為何改變。",
+    "AI 查證與人工覆核 — 每條說法都要附來源。證據不足就退回重查，名單交由負責人確認。"
   ],
-  "deliverablesTitle": "WHAT THE TEAM LEAVES WITH · 團隊最後帶走什麼",
+  "deliverablesTitle": "團隊可以接手的三份資料",
   "deliverables": [
     {
-      "title": "一頁公司資料",
-      "body": "整理產品、可用資料、寄樣原則與核准權限，標明誰負責更新。"
+      "title": "買家查核表",
+      "body": "記下每家公司的採購角色、資料來源和保留或排除的理由。"
     },
     {
-      "title": "可練習的交接單",
-      "body": "留下退件理由和修訂規則，讓另一位同事用沒看過的詢價信驗收。"
+      "title": "市場開發簡報",
+      "body": "列出優先市場、通路和待查線索，附上下一個要問買家的問題。"
     },
     {
-      "title": "可追溯的行動清單",
-      "body": "清楚標出待補證據、下一個該問買家或工廠的問題，以及保留給負責人的拍板點。"
+      "title": "付款條件比較表",
+      "body": "對照收款日、最高墊款與可用額度，標出需要主管核准的條件。"
     }
   ],
-  "leverageTitle": "HOW I WORK · 人定標準，AI 加速驗證",
-  "leverage": "把 15 年國際業務與帶隊經驗、政大會計的風險判斷，寫成團隊可用的規則。AI 整理依據，主管覆核，再讓同事用另一封信驗收。",
-  "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE 製作與發行",
-  "garageTitle": "把空間、音樂與故事做成能公開發行的內容。",
-  "garageBody": "我定企劃與敘事，和 AI 從分鏡、原創配樂做到字幕、縮圖與發行。公開作品包括《雨霽首班車》。",
-  "garageHref": "https://www.youtube.com/channel/UCF42KalzdEG_GT5umgqXUcg",
-  "worksTitle": "主力作品，可以直接打開試試",
+  "leverageTitle": "一次真實退件",
+  "leverage": "第一輪退回的 12 條說法中，有 10 條把公司列為經銷商，來源卻沒有這麼寫。這正是人工覆核要追問的地方。",
+  "worksTitle": "三大旗艦作品",
   "worksHref": "https://paulstradecraft.com/?lang=zh#selected-works",
-  "worksLead": "先試兩件商務作品，再看懂 AI 怎麼用在團隊、小店與日常學習。",
+  "worksLead": "點選作品，查看查核紀錄或親手試做決策。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,24 +69,18 @@
     "supplier-scorecard"
   ],
   "works": [
-    "TradeRadar｜海外商機雷達 — 切換供貨條件，看優先買家怎麼變、還要查什麼。",
-    "離港之前 — 試談付款條款，看看客人晚付款時要墊多少。",
-    "AI Lab — 試做 AI 任務分工、證據查核與人工覆核。",
-    "雲霧茶室｜阿里山茶行 AI 客服 — 試問送禮或團購；折扣、交期由店家確認。",
-    "MORI 軟裝品牌官網 — 比較日照與遮光，再把偏好整理成需求單。",
-    "Well Said — 用生活與商務情境，練聽力、口說與寫作。"
+    "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
+    "TradeRadar｜海外商機雷達 — 同一只旅行背包，從 100 件試單改成 500 件並接受驗廠，優先市場和買家會怎麼變？切換供貨條件，找出下一步要查的證據。",
+    "離港之前 — 客戶晚付 30 天，公司得先墊多少錢？試談付款條件，比較準時和延遲收款的最高墊款，看看哪個方案會超過可用額度。"
   ],
   "workLinks": [
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh",
     "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
-    "https://paulstradecraft.com/prototype/before-sailing/?lang=zh",
-    "https://paulstradecraft.com/ai-lab/?lang=zh",
-    "https://paulstradecraft.com/prototype/alishan-tea-concierge/?lang=zh",
-    "https://apchen1978.github.io/mori-soft-furnishing-v2/",
-    "https://apchen1978.github.io/well-said/codex/"
+    "https://paulstradecraft.com/prototype/before-sailing/?lang=zh"
   ],
-  "processTitle": "START WITH ONE QUESTION · 從一個問題開始",
-  "process": "從一個卡住現場的問題開始——一筆拿不準毛利的報價、一條待開拓的新市場，或想導入 AI 的業務流程。先拆清卡點，再決定最小可落地的下一步。",
+  "processTitle": "從第一張海外訂單開始",
+  "process": "如果明天只能跟進一家買家，你會選誰？帶著產品和供貨條件，一起找出支持這個決定的證據。",
   "disclaimer": "示範案例使用範例資料，成效未驗證。",
-  "leadDemo": "TradeRadar 海外商機雷達　｜　帶 AI 處理一封索樣信 →",
-  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&case=day"
+  "leadDemo": "八家通過查核，為什麼只留六家？",
+  "leadHref": "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh#orch-cards-title"
 }
