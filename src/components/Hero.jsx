@@ -36,6 +36,7 @@ export default function Hero() {
           <TradeCompass />
         </div>
         <div className="portfolio-story relative">
+          <p className="hero-native" lang="en">AI-native</p>
           <h1 className="headline-metallic">
             {h.headline.slice(0, split)}
             <span>{h.headline.slice(split)}</span>
