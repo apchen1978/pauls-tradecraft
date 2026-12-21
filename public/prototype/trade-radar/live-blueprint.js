@@ -255,39 +255,45 @@ export function buildChatPrompt({
   lens = 'balanced',
   mustInclude = '',
   exclude = '',
+  trialAssumption = '',
   zh = true,
 } = {}) {
   const prod = String(product || '').trim() || (zh ? '你的產品' : 'your product')
   const mkt = String(country || '').trim() || (zh ? '目標市場' : 'target country')
   const role = String(buyerType || '').trim() || (zh ? '進口商／經銷商／品牌通路' : 'importers, distributors, or retail buyers')
   const lensText = (LENS_LABELS[lens] ?? LENS_LABELS.balanced)[zh ? 1 : 0]
+  const trial = String(trialAssumption || '').trim()
 
   if (zh) {
     return [
-      `請開啟「連網搜尋」，幫我找出最多 10 家可能採購【${prod}】的【${mkt}】真實企業候選名單（優先找：${role}${strict ? '，限定此類型' : ''}）。`,
+      `請開啟「連網搜尋」，幫我找出最多 8–10 家可能採購【${prod}】的【${mkt}】真實企業候選名單（優先找：${role}${strict ? '，限定此類型' : ''}；查不到不用硬湊）。`,
       ...(mustInclude ? [`必須相關關鍵字：${mustInclude}`] : []),
       ...(exclude ? [`請排除：${exclude}`] : []),
       `排序優先順序：${lensText}。`,
+      ...(trial ? [`供貨／試單假設：${trial}`] : []),
       '',
       '先查官網品項、展商名錄及原廠經銷網絡。不要湊數。符合通路但規格不同，保留為待查線索。',
       '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別（NOT_IDENTIFIED_THIS_ROUND）」。同一網站的不同頁面只算 1 個來源；不同網域數僅為初步來源數量（不代表已完成來源獨立性與內容查核）。',
-      '2. 僅輸出純文字，以 | 分隔九欄，無表頭、無個人資料。每條證據一行，找不到可回零家。公司名稱 | 市場 | 官網 HTTPS 網址 | 通路角色（推測） | 一項可核對的產品或通路線索 | 支持這項線索的 HTTPS 原頁 | 來源日期或未知 | 待核缺口（含買斷狀態） | 第一問。',
-      '3. 清楚區分「已證實事實（如上市資訊、官方 dealer 頁）」「合理推測」與「待人工確認」；起訂量（MOQ）、買斷與否、官方授權、議價權、備庫存、選品責任、帳期、墊款、採購權限與更換意願一律標記「待人工確認」。',
-      '4. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題（已證實項目不要重複提問）。',
+      '2. 僅輸出純文字，以 | 分隔九欄，無表頭、無個人資料。每條證據一行，找不到可回零家。公司名稱 | 市場 | 官網 HTTPS 網址 | 通路角色（推測） | 一項可核對線索（須標明入口方向：收供應商提案／招下游買家／一般聯絡／待查，並附原頁依據） | 支持這項線索的 HTTPS 原頁 | 來源日期或未知 | 待核缺口（含買斷狀態） | 第一問。',
+      '3. 把「有賣同類產品」、「找得到供應商提案入口」與「已確認能採購」三件事分開列，彼此不得互相升級；例如批發／代理招募頁（招下游買家）或一般聯絡表單，不得寫成「收供應商提案」，有賣同類產品也不代表已確認能採購。',
+      '4. 清楚區分「已證實事實（如上市資訊、官方 dealer 頁）」「合理推測」與「待人工確認」；五項必查事項：起訂量（MOQ）、採購權限、買斷與否、官方授權、更換供應商意願（以及議價權、備庫存、選品責任、帳期與墊款）一律標記「待人工確認」。',
+      '5. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題（已證實項目不要重複提問）。',
     ].join('\n')
   }
 
   return [
-    `Please turn on Web Search and find up to 10 real companies in [${mkt}] that could source [${prod}] (focus on: ${role}${strict ? ', strict match' : ''}).`,
+    `Please turn on Web Search and find up to 8–10 real companies in [${mkt}] that could source [${prod}] (focus on: ${role}${strict ? ', strict match' : ''}; do not pad if fewer qualify).`,
     ...(mustInclude ? [`Must include terms: ${mustInclude}`] : []),
     ...(exclude ? [`Exclude: ${exclude}`] : []),
     `Ranking priority: ${lensText}.`,
+    ...(trial ? [`Trial / supply assumption: ${trial}`] : []),
     '',
-    'Follow these 4 strict verification rules:',
+    'Follow these 5 strict verification rules:',
     '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing results do not prove a company does not exist; mark "NOT_IDENTIFIED_THIS_ROUND." Multiple pages on the same website count as 1 source; distinct domain count is only a preliminary indicator (not verified independence or content review).',
-    '2. Return plain text with exactly nine pipe-separated fields per evidence row. No heading or personal data. Zero results acceptable. Company | Market | Official HTTPS website | Proposed role | One product or channel observation | Supporting HTTPS page | Source date or unknown | Gap including title status | First question.',
-    '3. Clearly separate confirmed facts (e.g., listing status, official dealer locator), reasonable inferences, and unknowns; mark MOQ, title transfer, official authorization, channel power, stocking, assortment curation, trade credit, advance financing, buying authority, and switching intent as "Unknown — ask a human."',
-    '4. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples (do not re-ask already confirmed facts).',
+    '2. Return plain text with exactly nine pipe-separated fields per evidence row. No heading or personal data. Zero results acceptable. Company | Market | Official HTTPS website | Proposed role | One verifiable clue (label contact entry: Accepts supplier proposals / Recruiting downstream buyers / General contact / Unverified, with original-page evidence) | Supporting HTTPS page | Source date or unknown | Gap including title status | First question.',
+    '3. Keep these three facts separate and never upgrade one into another: (a) carries similar products, (b) has a supplier-proposal entry, and (c) confirmed buying authority. Do not label a page recruiting downstream buyers/dealers or a general contact form as "Accepts supplier proposals," and do not treat carrying similar products as confirmed buying authority.',
+    '4. Clearly separate confirmed facts (e.g., listing status, official dealer locator), reasonable inferences, and unknowns; mark all 5 mandatory checks—MOQ, buying authority, title transfer, official authorization, and switching intent—plus channel power, stocking, assortment curation, trade credit, and advance financing as "Unknown — ask a human."',
+    '5. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples (do not re-ask already confirmed facts).',
   ].join('\n')
 }
 
@@ -297,6 +303,7 @@ export function buildLiveSearchBrief({
   shownProduct = '',
   shownCountry = '',
   buyerTypeLabel = '',
+  trialAssumption = '',
   providerId = 'gemini',
   zh = true,
 } = {}) {
@@ -307,6 +314,7 @@ export function buildLiveSearchBrief({
   const limit = Math.max(10, Math.min(100, Number(query.limit) || 30))
   const mustInclude = String(query.extra || '').trim()
   const exclude = String(query.exclude || '').trim()
+  const trial = String(trialAssumption || '').trim()
 
   const promptText = buildChatPrompt({
     product,
@@ -316,6 +324,7 @@ export function buildLiveSearchBrief({
     lens,
     mustInclude,
     exclude,
+    trialAssumption: trial,
     zh,
   })
 
@@ -338,6 +347,7 @@ export function buildLiveSearchBrief({
       priorityLens: lens,
       mustInclude: mustInclude || null,
       exclude: exclude || null,
+      trialAssumption: trial || null,
       targetBatchSize: limit,
     },
     buyerAnatomyFramework: anatomyPromptSchema(),
@@ -742,6 +752,7 @@ export function renderApiDialog(dialog, {
   customProduct,
   customCountry,
   buyerTypeLabel,
+  trialAssumption = '',
   modeTab = 'chat',
   providerId = 'gemini',
   devOpen = false,
@@ -758,6 +769,7 @@ export function renderApiDialog(dialog, {
     shownProduct: productVal,
     shownCountry: countryVal,
     buyerTypeLabel,
+    trialAssumption,
     providerId,
     zh,
   })

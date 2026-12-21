@@ -779,6 +779,8 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     await expect(dlg).toBeVisible()
     await expect(dlg.locator('#apiPanelChat')).toBeVisible()
     await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'窗簾':'Curtain')
+    await expect(dlg.locator('#apiPreviewCode')).not.toContainText(lang==='zh'?'供貨／試單假設：':'Trial / supply assumption:')
+    await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'收供應商提案／招下游買家／一般聯絡／待查':'Accepts supplier proposals / Recruiting downstream buyers / General contact / Unverified')
     await dlg.locator('#apiCustomProduct').fill(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
     await dlg.locator('#apiCustomCountry').fill(lang==='zh'?'日本':'Japan')
     await expect(dlg.locator('#apiPreviewCode')).toContainText(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
@@ -902,6 +904,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
     expect(parsed.guardrails.moqRequiresHumanVerification).toBe(true)
     expect(parsed.provider.id).toBe('deepseek')
     expect(parsed.criteria.product).toBe(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    expect(parsed.criteria.trialAssumption).toBeNull()
     const dlPromise=page.waitForEvent('download')
     await dlg.locator('#apiDownloadJson').click()
     const dl=await dlPromise
@@ -909,6 +912,74 @@ for(const [width,lang] of [[1440,'zh'],[390,'zh'],[1440,'en'],[390,'en']]){
 
     await dlg.locator('#apiClose').click()
     await expect(dlg).toBeHidden()
+    expect(issues).toEqual([])
+  })
+}
+
+for(const [width,lang] of [[390,'zh'],[1440,'en']]){
+  test(`Buyer-search prompt syncs Japan pet bowl 100/300 trial assumption without drifting · ${width} ${lang}`,async({page,baseURL})=>{
+    const issues=[]
+    page.on('pageerror',e=>issues.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') issues.push(m.text()) })
+    page.on('request',r=>{
+      if(!r.url().startsWith(baseURL) && !r.url().startsWith('blob:')) issues.push(r.url())
+    })
+    await page.setViewportSize({width,height:width===390?844:960})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+
+    // Select Japan collapsible pet bowl preset (default MOQ = 100 units)
+    await page.locator('[data-market="4"]').click()
+    await expect(page.locator('#petMoq')).toHaveValue('100')
+    await page.locator('#apiBlueprintOpen').click()
+    const dlg=page.locator('#apiDialog')
+    const preview=dlg.locator('#apiPreviewCode')
+    await expect(dlg).toBeVisible()
+    await expect(preview).toContainText(lang==='zh'?'供貨／試單假設：試單量 100 件':'Trial / supply assumption: Trial lot 100 units')
+    await expect(preview).not.toContainText(lang==='zh'?'300 件':'300 units')
+    await expect(preview).toContainText(lang==='zh'?'查不到不用硬湊':'do not pad if fewer qualify')
+    await expect(preview).toContainText(lang==='zh'?'以 | 分隔九欄':'nine pipe-separated fields')
+    await expect(preview).toContainText(lang==='zh'?'收供應商提案／招下游買家／一般聯絡／待查':'Accepts supplier proposals / Recruiting downstream buyers / General contact / Unverified')
+    await expect(preview).toContainText(lang==='zh'?'附原頁依據':'original-page evidence')
+    await expect(preview).toContainText(lang==='zh'?'彼此不得互相升級':'never upgrade one into another')
+    for(const check of (lang==='zh'?['起訂量（MOQ）','採購權限','買斷與否','官方授權','更換供應商意願']:['MOQ','buying authority','title transfer','official authorization','switching intent'])){
+      await expect(preview).toContainText(check)
+    }
+    await dlg.locator('#apiCopyPrompt').click()
+    const copied100=await page.evaluate(()=>navigator.clipboard.readText())
+    expect(copied100).toContain(lang==='zh'?'100 件':'100 units')
+    expect(copied100).not.toContain(lang==='zh'?'300 件':'300 units')
+
+    // Confirm JSON brief mirrors 100 units
+    await dlg.locator('#apiDevFold summary').click()
+    const spec100=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
+    expect(spec100.criteria.trialAssumption).toContain(lang==='zh'?'100 件':'100 units')
+    await dlg.locator('#apiClose').click()
+
+    // Switch simulator preset to 300 units -> prompt & clipboard update automatically
+    await page.locator('[data-pet-moq="300"]').click()
+    await expect(page.locator('#petMoq')).toHaveValue('300')
+    await page.locator('#apiBlueprintOpen').click()
+    await expect(preview).toContainText(lang==='zh'?'供貨／試單假設：試單量 300 件':'Trial / supply assumption: Trial lot 300 units')
+    await expect(preview).not.toContainText(lang==='zh'?'100 件':'100 units')
+    await dlg.locator('#apiCopyPrompt').click()
+    const copied300=await page.evaluate(()=>navigator.clipboard.readText())
+    expect(copied300).toContain(lang==='zh'?'300 件':'300 units')
+    expect(copied300).not.toContain(lang==='zh'?'100 件':'100 units')
+
+    // Overriding product in dialog clears simulator assumption so it never leaks to another product
+    await dlg.locator('#apiCustomProduct').fill(lang==='zh'?'阿里山高山茶':'Alishan Oolong Tea')
+    await expect(preview).not.toContainText(lang==='zh'?'供貨／試單假設：':'Trial / supply assumption:')
+    const specCustom=JSON.parse(await dlg.locator('#apiJsonSpecCode').innerText())
+    expect(specCustom.criteria.trialAssumption).toBeNull()
+    await dlg.locator('#apiClose').click()
+
+    // Clearing simulator quantity omits the assumption line when reopened
+    await page.locator('#petMoq').fill('')
+    await page.locator('#apiBlueprintOpen').click()
+    await expect(preview).not.toContainText(lang==='zh'?'供貨／試單假設：':'Trial / supply assumption:')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await dlg.locator('#apiClose').click()
     expect(issues).toEqual([])
   })
 }

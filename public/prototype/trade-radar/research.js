@@ -1,4 +1,4 @@
-import {sourceHostKey} from './live-blueprint.js?v=8'
+import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()
 const key=s=>clean(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
