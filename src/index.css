@@ -640,11 +640,7 @@ html.lenis.lenis-smooth {
 }
 
 /* 4. A quiet edge on the Immersive Collection link. */
-.hero-zone-action--immersive { animation: immersive-pulse 5s ease-in-out 1; }
-@keyframes immersive-pulse {
-  0%, 100% { border-color: #abbdc54d; }
-  50% { border-color: #f4d390ad; }
-}
+/* immersive-pulse removed: hero zone links stay calm and borderless */
 
 /* 5. card edges: the hairline gradient flows while a mouse rests on the card */
 @media (hover: hover) {
