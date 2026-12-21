@@ -85,7 +85,7 @@ export function associate(host, zh, state, lead) {
   }
   host.innerHTML=`<div class="day-board">
     <div class="day-product"><div class="day-mark">TRADERADAR　/　PAUL × AI</div>
-    <img src="backpack-800.webp?v=3" alt="${t('有白馬徽章與折傘側袋的琥珀色筆電背包','Amber laptop backpack with a white horse emblem and a side pocket holding a folding umbrella')}" width="800" height="800">
+    <img src="backpack-800.webp?v=4" alt="${t('有白馬徽章與折傘側袋的琥珀色筆電背包','Amber laptop backpack with a white horse emblem and a side pocket holding a folding umbrella')}" width="800" height="800">
     <div class="day-spec"><b>${t('旅行背包　／　企業禮贈品','Travel backpack · Corporate gifts')}</b>${terms}</div></div>
     <section class="day-content"><div class="day-line"><b>${stage}　/　${chapter}</b>${step?action('reset',t('重新開始','Restart')):''}</div>
       ${content}

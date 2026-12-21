@@ -1,6 +1,6 @@
 import { openResearch, recentCount } from './research.js?v=38'
 import { attachAssociate, clearBriefs } from './colleague.js?v=3'
-import { associate } from './associate.js?v=4'
+import { associate } from './associate.js?v=5'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
@@ -12,9 +12,9 @@ import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, rende
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=9'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=10'
 import { renderGuide, tier, tierClass } from './guide.js?v=7'
-import { firstOrder, updateCost } from './first-order.js?v=2'
+import { firstOrder, updateCost } from './first-order.js?v=3'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
