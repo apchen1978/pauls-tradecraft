@@ -3,6 +3,8 @@ import {sourceHostKey} from './live-blueprint.js?v=9'
 const clean=s=>String(s??'').trim()
 const key=s=>clean(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
 function web(s,demo){
+  const m=clean(s).match(/^\[[^\]]*\]\(([^()\s]+)\)$/)
+  if(m)s=m[1]
   try{
     const u=new URL(s)
     if(u.protocol!=='https:'||u.username||u.password||u.port||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname))return ''
