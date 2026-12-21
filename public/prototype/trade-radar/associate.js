@@ -1,3 +1,4 @@
+import { sampleTerms } from './freight.js'
 import { compare, defaults, routes } from './supply.js'
 
 const labChapter='#company-context-kit'
@@ -9,7 +10,7 @@ export function associate(host, zh, state, lead) {
   const [primary,backup]=compare(defaults,routes).filter(r=>!r.gaps.length)
   const usd=n=>'US$'+n.toFixed(2)
   const terms=`${defaults.moq} ${t('件起','min.')} · ${usd(defaults.price)} EXW · ${defaults.days} ${t('天','days')}`
-  const cost=15,freight=90,count=6,budget=50
+  const {cost,freight,count,budget}=sampleTerms
   const options={
     verify:{
       title:t('先確認誰能批樣','Verify the approver first'),
