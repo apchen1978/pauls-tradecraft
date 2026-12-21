@@ -95,7 +95,7 @@ export default function About() {
             <figure ref={portrait} className="aspect-[4/5] max-md:aspect-[5/3] glass-card hairline-gradient relative overflow-hidden rounded-card bg-[#070B14]">
               {(nearby || typeof IntersectionObserver === "undefined") && (
                 <CoverImage
-                  src="/images/paul-art.webp"
+                  src="/images/paul-art.webp?v=future-city"
                   alt="Paul"
                   className="h-full w-full object-cover object-[50%_24%]"
                 />
@@ -104,6 +104,9 @@ export default function About() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#07090E]/90 via-[#07090E]/35 to-transparent"
               />
+              <figcaption className="absolute inset-x-0 bottom-0 px-3 py-2 text-center text-xs leading-5 text-white/90 md:py-4 md:text-sm">
+                {lang === "zh" ? "依本人照片以 AI 繪製的肖像示意" : "AI-illustrated portrait based on my photo"}
+              </figcaption>
             </figure>
 
             <div className="about-facts grid grid-cols-3">
