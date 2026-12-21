@@ -45,7 +45,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
       const eyebrow = rect("#showcase > div > p:first-of-type");
       const suggestedStart = rect("#showcase > div > p:nth-of-type(3)");
       const firstCover = rect("#showcase ol > li:first-child article img");
-      const heroCover = document.querySelector('[data-testid="hero-works"] li img')?.getBoundingClientRect();
+      const heroCover = document.querySelector('#selected-works > #trade-radar img')?.getBoundingClientRect();
       const suggestedLink = rect("#showcase > div > p:nth-of-type(3) a");
       const images = performance.getEntriesByType("resource")
         .filter((entry) => /\.(webp|png|jpe?g)(\?|$)/i.test(entry.name))
@@ -59,7 +59,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
         showcaseHeader: { top: eyebrow.top, bottom: Math.max(suggestedStart.bottom, suggestedLink.bottom), height: Math.max(suggestedStart.bottom, suggestedLink.bottom) - eyebrow.top },
         firstInteractiveImage: firstCover,
         firstCoverVisible: Math.max(0, Math.min(innerHeight, firstCover.bottom) - Math.max(0, firstCover.top)),
-        heroCoverOnScreen: Boolean(heroCover) && heroCover.top >= 0 && heroCover.bottom <= innerHeight,
+        heroCoverOnScreen: Boolean(heroCover) && heroCover.height >= 120 && heroCover.top >= 0 && heroCover.bottom <= innerHeight,
         suggestedLink,
         scrollWidth: document.documentElement.scrollWidth,
         smallestHeroTarget: Math.round(Math.min(...[...document.querySelectorAll("section#top a")].map((link) => link.getBoundingClientRect().height).filter((height) => height > 0))),
@@ -83,8 +83,8 @@ for (const { width, height, lang } of MOBILE_CASES) {
     expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
     expect(metrics.suggestedLink.height).toBeGreaterThanOrEqual(44);
     expect(metrics.suggestedLink.width).toBeGreaterThanOrEqual(44);
-    // The hero carries four cover cards, so the colourful work that "arrives sooner" is a hero card:
-    // it must be on the first screen.
+    // TradeRadar precedes the four cards. Its full cover must be on the first screen.
+    await page.locator("#selected-works > #trade-radar img").evaluate(image => image.decode());
     expect(metrics.heroCoverOnScreen).toBe(true);
 
     const workLinks = page.locator('[data-testid="hero-works"] li a'); // the AI Lab and Garage pills sit in the same block

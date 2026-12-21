@@ -4,7 +4,6 @@ import { useLang } from "../i18n.jsx";
 import { featuredWorks } from "../data/works.js";
 import { withDemoLang } from "../demoLinks.js";
 import { onePagerUrl } from "../data/onePager.js";
-import { openGarageThenScroll } from "../sectionLinks.js";
 import TradeCompass from "./TradeCompass.jsx";
 import TradeRadarFeature from "./TradeRadarFeature.jsx";
 import "./Hero.css";
@@ -58,10 +57,11 @@ export default function Hero() {
           </ul>
           <div className="hero-brief">
             <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=day`}>
-              {lang === "en" ? "Brief an AI rep" : "帶 AI 處理一封索樣信"} <ArrowRight size={17} aria-hidden />
+              {lang === "en" ? "Handle a sample request with AI" : "帶 AI 處理一封索樣信"} <ArrowRight size={17} aria-hidden />
             </a>
-            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-qa-title`}>
-              {lang === "en" ? "See a rejected claim" : "看一次真實退件"} <ArrowUpRight size={15} aria-hidden />
+            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
+              <span className="hidden md:inline">{lang === "en" ? "Why 6 of 8 made the shortlist" : "看 8 家候選為何只留 6 家"}</span>
+              <span className="md:hidden">{lang === "en" ? "Why 6 of 8" : "8 家為何留 6 家"}</span> <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
           <p className="hero-disclosure">
@@ -104,9 +104,6 @@ export default function Hero() {
                 </span>
                 <ArrowUpRight size={13} aria-hidden />
               </a>
-              <a href="#garage" onClick={() => openGarageThenScroll()} className={lang === "en" ? "hidden min-[720px]:inline-flex" : "hidden min-[640px]:inline-flex"}><span>{h.moreGarage}</span></a>
-              <a href={lang === "en" ? "/mg-mini-demo/?lang=en" : "/mg-mini-demo/"} className={lang === "en" ? "hidden min-[900px]:inline-flex" : "hidden min-[760px]:inline-flex"}><span>{h.moreMgPet}</span></a>
-              <a href="#everyday-workshop" className={lang === "en" ? "hidden min-[480px]:inline-flex" : "hidden min-[520px]:inline-flex"}><span>{h.moreWorkshop}</span></a>
             </p>
           </div>
         </div>

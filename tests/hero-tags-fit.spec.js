@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The small tags on the hero label row (AI Lab, Business English, Garage, Daily Workshop) sit to the right of the
+// The small tags on the hero label row (AI Lab and Business English) sit to the right of the
 // "Four commercial works" label. They must never run into the label, never leave the screen, and the ones
 // that cannot fit on a narrow phone must be hidden (they stay reachable from the menu).
 const WIDTHS = [360, 375, 380, 390, 412, 430, 440, 480, 520, 600, 640, 720, 800, 1024, 1440];
@@ -15,7 +15,7 @@ for (const lang of ["zh", "en"]) {
         const range = document.createRange();
         range.selectNodeContents(label);
         const labelRight = range.getBoundingClientRect().right;
-        const tags = [...document.querySelectorAll('section#top a[href="#ai-lab"], section#top a[href="#garage"], section#top a[href="#everyday-workshop"], section#top a[href*="well-said"]')]
+        const tags = [...document.querySelectorAll('section#top .hero-shelf-tags a')]
           .filter((a) => a.offsetParent)
           .map((a) => {
             const r = a.querySelector("span").getBoundingClientRect();
@@ -31,7 +31,7 @@ for (const lang of ["zh", "en"]) {
         expect(tag.left, `${tag.href} clears the label`).toBeGreaterThanOrEqual(m.labelRight + 4);
       }
       expect(hrefs[1]).toContain("well-said");
-      if (width >= 1024) expect(m.tags).toHaveLength(4);
+      expect(m.tags).toHaveLength(2);
       expect(m.scroll).toBeLessThanOrEqual(1);
     });
   }
