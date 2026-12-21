@@ -1,4 +1,4 @@
-import { openResearch } from './research.js'
+import { openResearch } from './research.js?v=2'
 import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
@@ -9,7 +9,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=6'
 import { copy, icon } from './copy.js'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=3'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=8'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply } from './supply-ui.js?v=8'
@@ -373,15 +373,65 @@ function list() {
   syncLiveExpand()
 }
 
+function currentTrialAssumption(effectiveProduct) {
+  const prodCanon = canon(String(effectiveProduct ?? '').trim())
+  const petHost = $('petDesk')
+  if (petHost && !petHost.hidden && prodCanon === markets[pet].product[0]) {
+    const moq = $('petMoq')?.valueAsNumber
+    if (!Number.isInteger(moq) || moq < 1 || moq > 1000000) return ''
+    const mixed = Boolean($('petMixed')?.checked)
+    return t(
+      `Trial lot ${moq} units (${mixed ? 'mixed colours allowed in one order' : 'no mixed colours'}; scenario assumption, not buyer-confirmed)`,
+      `試單量 ${moq} 件（${mixed ? '同一張訂單可混色' : '不可混色'}；試算假設，未經買方確認）`
+    )
+  }
+  const wallHost = $('wallDesk')
+  if (wallHost && !wallHost.hidden && prodCanon === markets[wall].product[0]) {
+    const moq = $('wallMoq')?.valueAsNumber
+    if (!Number.isInteger(moq) || moq < 1 || moq > 1000000) return ''
+    const widthVal = $('wallWidth')?.value || 'both'
+    const widthText = widthVal === '53'
+      ? t('53 cm only', '僅 53 cm')
+      : widthVal === '106'
+        ? t('106 cm only', '僅 106 cm')
+        : t('53 cm & 106 cm', '53 cm 與 106 cm')
+    const fireText = $('wallFire')?.checked
+      ? t('fire test report ready', '已備防火測報')
+      : t('no fire test report', '未備防火測報')
+    return t(
+      `MOQ ${moq} rolls/colour | width ${widthText} | ${fireText} (scenario assumption, not buyer-confirmed)`,
+      `每色起訂 ${moq} 卷｜卷寬 ${widthText}｜${fireText}（試算假設，未經買方確認）`
+    )
+  }
+  const supplyHost = $('supplyDesk')
+  if (supplyHost && !supplyHost.hidden && prodCanon === markets[backpack].product[0]) {
+    const moq = $('moq')?.valueAsNumber
+    if (!Number.isInteger(moq) || moq < 1) return ''
+    const parts = [t(`MOQ ${moq} units`, `起訂量 ${moq} 件`)]
+    const days = $('days')?.valueAsNumber
+    if (Number.isInteger(days) && days >= 1 && days <= 365) parts.push(t(`lead time ${days} days`, `交期 ${days} 天`))
+    const audit = $('audit')?.value
+    if (audit === 'none') parts.push(t('no current factory audit', '無有效驗廠報告'))
+    else if (audit && audit !== 'unknown') parts.push(t(`audit ${audit}`, `驗廠 ${audit}`))
+    return t(
+      `${parts.join(' | ')} (scenario assumption, not buyer-confirmed)`,
+      `${parts.join('｜')}（試算假設，未經買方確認）`
+    )
+  }
+  return ''
+}
+
 function apiBlueprintContext() {
   const shownProd = shown(query.product)
   const shownCtry = shown(query.country) || t('Any market','不限國家')
+  const customProduct = apiCustomProduct !== undefined ? apiCustomProduct : shownProd
   return {
     query,
     lens,
-    customProduct: apiCustomProduct !== undefined ? apiCustomProduct : shownProd,
+    customProduct,
     customCountry: apiCustomCountry !== undefined ? apiCustomCountry : shownCtry,
     buyerTypeLabel: query.type ? label(types[query.type]) : t('Any buyer type','不限客戶類型'),
+    trialAssumption: currentTrialAssumption(customProduct),
     modeTab: apiMode,
     providerId: apiProvider,
     devOpen: apiDevOpen,

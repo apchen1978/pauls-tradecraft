@@ -516,3 +516,76 @@ test('3-axis buyer anatomy never infers title/auth/OEM/sub-dist/re-export and po
   assert.match(mergedEn.noteText,/lead time unclear/i)
   assert.equal(liveZh.jsonSpec.guardrails.distinctDomainsOnlyPreliminary,true)
 })
+
+test('buyer-search prompt carries active trial assumption (omitted when unset), keeps 9-column format, and enforces entry-type & non-upgrade rules', async()=>{
+  const {buildChatPrompt,buildLiveSearchBrief}=await import('../public/prototype/trade-radar/live-blueprint.js')
+
+  const jpBase={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
+  const jpEnBase={product:'Collapsible pet bowls',country:'Japan',type:'retailer',limit:10}
+
+  // Omitted when not set
+  const unsetZh=buildLiveSearchBrief({query:jpBase,lens:'evidence',zh:true})
+  const unsetEn=buildLiveSearchBrief({query:jpEnBase,lens:'evidence',zh:false})
+  assert.equal(unsetZh.jsonSpec.criteria.trialAssumption,null)
+  assert.equal(unsetEn.jsonSpec.criteria.trialAssumption,null)
+  assert.doesNotMatch(unsetZh.promptText,/供貨／試單假設：/)
+  assert.doesNotMatch(unsetEn.promptText,/Trial \/ supply assumption:/)
+
+  // Japan 100 units vs 300 units: exact quantity changes, rules stay intact
+  const jp100Zh=buildLiveSearchBrief({
+    query:jpBase,lens:'evidence',zh:true,
+    trialAssumption:'試單量 100 件（同一張訂單可混色；試算假設，未經買方確認）',
+  })
+  const jp300Zh=buildLiveSearchBrief({
+    query:jpBase,lens:'evidence',zh:true,
+    trialAssumption:'試單量 300 件（同一張訂單可混色；試算假設，未經買方確認）',
+  })
+  assert.match(jp100Zh.promptText,/供貨／試單假設：試單量 100 件/)
+  assert.doesNotMatch(jp100Zh.promptText,/300 件/)
+  assert.match(jp300Zh.promptText,/供貨／試單假設：試單量 300 件/)
+  assert.doesNotMatch(jp300Zh.promptText,/100 件/)
+  assert.equal(jp100Zh.jsonSpec.criteria.trialAssumption,'試單量 100 件（同一張訂單可混色；試算假設，未經買方確認）')
+  assert.equal(jp300Zh.jsonSpec.criteria.trialAssumption,'試單量 300 件（同一張訂單可混色；試算假設，未經買方確認）')
+
+  // EN 100 vs 300
+  const jp100En=buildChatPrompt({
+    product:'Collapsible pet bowls',country:'Japan',buyerType:'Retailers',lens:'balanced',zh:false,
+    trialAssumption:'Trial lot 100 units (mixed colours allowed in one order; scenario assumption, not buyer-confirmed)',
+  })
+  const jp300En=buildChatPrompt({
+    product:'Collapsible pet bowls',country:'Japan',buyerType:'Retailers',lens:'balanced',zh:false,
+    trialAssumption:'Trial lot 300 units (mixed colours allowed in one order; scenario assumption, not buyer-confirmed)',
+  })
+  assert.match(jp100En,/Trial \/ supply assumption: Trial lot 100 units/)
+  assert.doesNotMatch(jp100En,/300 units/)
+  assert.match(jp300En,/Trial \/ supply assumption: Trial lot 300 units/)
+  assert.doesNotMatch(jp300En,/100 units/)
+
+  // Entry-point classification, original-page evidence, no padding, 9-column format, non-upgrade, ranking, and 5 mandatory checks
+  for(const text of [unsetZh.promptText,jp100Zh.promptText,jp300Zh.promptText]){
+    assert.match(text,/最多 8–10 家/)
+    assert.match(text,/查不到不用硬湊/)
+    assert.match(text,/以 \| 分隔九欄/)
+    assert.match(text,/欄位內勿用 \| 或 ｜/)
+    assert.match(text,/排序優先順序：證據優先（須雙來源佐證）。/)
+    assert.match(text,/收供應商提案／招下游買家／一般聯絡／待查/)
+    assert.match(text,/附原頁依據/)
+    assert.match(text,/有賣同類產品.*找得到供應商提案入口.*已確認能採購.*彼此不得互相升級/)
+    for(const check of ['起訂量（MOQ）','採購權限','買斷與否','官方授權','更換供應商意願']){
+      assert.ok(text.includes(check),check)
+    }
+  }
+  for(const text of [unsetEn.promptText,jp100En,jp300En]){
+    assert.match(text,/up to 8–10 real companies/)
+    assert.match(text,/do not pad if fewer qualify/)
+    assert.match(text,/nine pipe-separated fields/)
+    assert.match(text,/never use \| or ｜ inside a field/)
+    assert.match(text,/Ranking priority:/)
+    assert.match(text,/Accepts supplier proposals \/ Recruiting downstream buyers \/ General contact \/ Unverified/)
+    assert.match(text,/original-page evidence/)
+    assert.match(text,/carries similar products.*has a supplier-proposal entry.*confirmed buying authority/i)
+    for(const check of ['MOQ','buying authority','title transfer','official authorization','switching intent']){
+      assert.match(text,new RegExp(check,'i'))
+    }
+  }
+})

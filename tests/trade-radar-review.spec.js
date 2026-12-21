@@ -53,3 +53,35 @@ for(const lang of ['zh','en'])test('Buyer review '+lang+' · merge, local exclus
   await expect(el('companyReport')).toContainText('Challenge This Lead')
   expect(await el('research').evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true)
 })
+
+test('URL columns accept a single Markdown link using only the target URL and reject spoofed or invalid targets',async({page})=>{
+  await page.goto('/prototype/trade-radar/?lang=zh')
+  const el=id=>page.locator('#'+id)
+  await el('apiBlueprintOpen').click()
+  await el('rd-open').click()
+  page.on('dialog',d=>d.accept())
+
+  // Valid single Markdown link: resolves to actual target URL (including ?utm_source=chatgpt.com), ignores display text
+  const mdRow='Sample Co | 日本 | [https://display-text-ignored.jp/](https://actual-target.jp/?utm_source=chatgpt.com) | 零售商（推測） | 入口方向：收供應商提案 | [官方頁](https://actual-target.jp/maker/?utm_source=chatgpt.com) | 未知 | 買斷與採購權待核 | 是否接受試單？'
+  await el('rd-raw').fill(mdRow)
+  await el('rd-load').click()
+  await expect(el('rd-error')).toBeEmpty()
+  await expect(page.locator('#rd-list button')).toHaveCount(1)
+  await expect(page.locator('#rd-checks input:checked')).toHaveCount(0)
+  await expect(page.locator('#rd-checks input:disabled')).toHaveCount(5)
+  await expect(page.locator('#rd-source a').first()).toHaveAttribute('href','https://actual-target.jp/maker/?utm_source=chatgpt.com')
+
+  // Reject counterexamples: display text looks valid HTTPS, actual target is invalid / HTTP / demo / multi-link
+  const badRows=[
+    'Spoof Invalid | 日本 | [https://looks-valid.jp/](https://fixture.invalid/home) | 零售商 | 線索 | https://looks-valid.jp/p | 未知 | 待核 | 問題？',
+    'Spoof HTTP | 日本 | https://looks-valid.jp/ | 零售商 | 線索 | [https://looks-valid.jp/p](http://looks-valid.jp/p) | 未知 | 待核 | 問題？',
+    'Spoof Demo | 日本 | https://looks-valid.jp/ | 零售商 | 線索 | [https://looks-valid.jp/p](https://demo.example/p) | 未知 | 待核 | 問題？',
+    'Two Links | 日本 | [a](https://a.jp/) [b](https://b.jp/) | 零售商 | 線索 | https://a.jp/p | 未知 | 待核 | 問題？',
+  ]
+  await page.locator('#rd-in summary').click()
+  for(const bad of badRows){
+    await el('rd-raw').fill(bad)
+    await el('rd-load').click()
+    await expect(el('rd-error')).not.toBeEmpty()
+  }
+})
