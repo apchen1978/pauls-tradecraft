@@ -5558,7 +5558,7 @@ let lanternMat = null;
   const standProfile=[[0,0],[.060,0],[.068,.01],[.078,.04],[.085,.11],[.080,.17],[.085,.195],[.090,.205],[.077,.205],[.071,.19],[.067,.17],[.063,.02],[0,.02]].map(([x,y])=>new THREE.Vector2(x,y));
   const vesselGeometry=new THREE.LatheGeometry(standProfile,48); const vp=vesselGeometry.attributes.position; for(let i=0;i<vp.count;i++){const x=vp.getX(i),z=vp.getZ(i),y=vp.getY(i);if(y>.015 && y<.19){const f=1+.035*Math.cos(Math.atan2(z,x)*12);vp.setX(i,x*f);vp.setZ(i,z*f);}} vesselGeometry.computeVertexNormals();
   const vessel=new THREE.Mesh(vesselGeometry,standMat);vessel.castShadow=true;vessel.receiveShadow=true;umbrellaStand.add(vessel);
-  const umbrella=new THREE.Group(); umbrella.rotation.z=.08;umbrella.position.set(0,.025,0);umbrellaStand.add(umbrella);
+  const umbrella=new THREE.Group(); umbrella.rotation.z=.08;umbrella.position.set(0,.025,0);scene.add(umbrella);
   // Paul 2026-11-21 (with his own photos): a compact folding umbrella, not a long straight one. A dusty-pink canopy gathered into a fat, crumpled tube with a seam down it and a blunt closed end, a black
   // cylindrical handle with a small silver auto-open button on its side, and a black webbing wrist loop; it stands handle up in the stand, the handle showing above the rim.
   const buildFoldingUmbrella = (umbrella, { hex, seam: seamHex, R, LEN }) => { // R: the tube's radius; LEN: its length; about 6 cm of the canopy shows above the rim
@@ -5581,10 +5581,15 @@ let lanternMat = null;
     }
   };
   buildFoldingUmbrella(umbrella, { hex: 0xb06b79, seam: 0x935664, R: .027, LEN: .27 }); // dusty pink, leaning to the left
-  umbrella.rotation.order = "ZYX"; umbrella.rotation.set(0, .6, .065); umbrella.position.set(-.029, .025, .003);
-  const umbrella2 = new THREE.Group(); umbrellaStand.add(umbrella2); // the second one, slate blue and a little shorter, leaning to the right
+  const umbrella2 = new THREE.Group(); scene.add(umbrella2); // the second one, slate blue and a little shorter
   buildFoldingUmbrella(umbrella2, { hex: 0x3f527c, seam: 0x2d3b5c, R: .027, LEN: .235 });
-  umbrella2.rotation.order = "ZYX"; umbrella2.rotation.set(0, 3.5, -.07); umbrella2.position.set(.029, .025, -.004);
+  // Paul 2026-12-22: the two folding umbrellas come back, lying in the mouth of the shoe cabinet's open flap (the middle bay: floor at y 0.346, 25.8 cm deep, 35.4 cm between the side panels), side by side and head
+  // to tail, each at 85 percent size so it fits the 35 cm width, a few degrees off square so they look set down by hand. (The stand's ceramic vessel stays in the corner, empty.)
+  { const BAY_X = W / 2 - .27, BAY_Z = 2.015, FLOOR = .006 + .34, K = .85;
+    for (const [u, dx, sign, yaw, zEnd] of [[umbrella, .085, 1, .05, -.16], [umbrella2, .17, -1, -.06, .15]]) {
+      u.scale.setScalar(K); u.rotation.order = "YXZ"; u.rotation.set(sign * Math.PI / 2, yaw, 0);
+      u.position.set(BAY_X + dx, FLOOR + .027 * K + .001, BAY_Z + zEnd);
+    } }
   scene.add(umbrellaStand);
   buildHallStand();
   buildSuitcase();

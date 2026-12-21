@@ -10,9 +10,9 @@ test("Room 01 entry: doormat and sneakers stand on the floor clear of the door f
   await page.waitForFunction(() => window.__room.entryShoes()?.ready, null, { timeout: 90000 }); await page.waitForTimeout(2000);
   const f = await page.evaluate(() => window.__room.entryFit());
   expect((await page.evaluate(() => window.__room.entryShoes())).placed, "the beige clogs are in the room").toBe(true);
-  expect(Math.abs(f.matSeatMm), "mat lies on the floor").toBeLessThanOrEqual(2);
+  expect(Math.abs(f.matSeatMm - 6), "mat lies on the 6 mm genkan tile patch (2026-12-20: it no longer sits straight on the boards)").toBeLessThanOrEqual(2);
   expect(f.matThickMm, "a thin mat").toBeLessThanOrEqual(15);
-  if (f.shoesSeatMm !== null) expect(Math.abs(f.shoesSeatMm), "shoes stand on the floor").toBeLessThanOrEqual(2); // the clogs' spot: checked once the shoes are placed
+  if (f.shoesSeatMm !== null) expect(Math.abs(f.shoesSeatMm - 6), "shoes stand on the 6 mm genkan tile patch").toBeLessThanOrEqual(2); // the clogs' spot: checked once the shoes are placed
   if (f.shoesSeatMm !== null) expect(f.shoesToStandMm, "clear of the umbrella stand's vessel (-1 means the footprints overlap)").toBeGreaterThanOrEqual(0); // the clogs' spot: checked once the shoes are placed
   if (f.shoesSeatMm !== null) expect(f.shoesToFrameMm, "beyond the door frame, out of the door's swing").toBeGreaterThanOrEqual(0); // the clogs' spot: checked once the shoes are placed
   if (f.shoesSeatMm !== null) expect(f.shoesToWallMm, "inside the room, not through the wall").toBeGreaterThanOrEqual(10); // the clogs' spot: checked once the shoes are placed
