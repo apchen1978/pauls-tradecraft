@@ -1,4 +1,4 @@
-import { openResearch } from './research.js?v=2'
+import { openResearch } from './research.js?v=33'
 import { attachAssociate, clearBriefs } from './colleague.js?v=2'
 import { associate } from './associate.js?v=3'
 import { coCreate } from './co-create.js'
@@ -241,8 +241,10 @@ function shell() {
   $('language').textContent=t('中文','English')
   const market=markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country))
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
+    <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
+    <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")} ↗</button>
     <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Find real companies','找更多真實公司')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
@@ -610,10 +612,14 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b) return
   if(b.closest('#research'))return
+  if(b.id==='director-open'){
+    openResearch({zh,product:t('Pet bowl','寵物水碗'),country:t('Japan','日本'),directorDemo:true})
+    return
+  }
   if(b.id==='rd-open'||b.id==='rd-live'){
     const ctx=apiBlueprintContext()
     const live=b.id==='rd-live'?liveSearchState.results:null
-    openResearch({zh,product:live?.product??ctx.customProduct,country:live?.country??ctx.customCountry,live:live?.items})
+    openResearch({zh,product:live?.product??ctx.customProduct,country:live?.country??ctx.customCountry,trial:live?.trial??ctx.trialAssumption,live:live?.items})
     return
   }
   if(b.dataset.day)return runDay(b.dataset.day)
@@ -805,7 +811,7 @@ document.addEventListener('click',async e=>{
         exclude: query.exclude,
         zh,
       })
-      liveSearchState={loading:false,error:'',results:{...results,product:ctx.customProduct,country:ctx.customCountry}}
+      liveSearchState={loading:false,error:'',results:{...results,product:ctx.customProduct,country:ctx.customCountry,trial:ctx.trialAssumption}}
     } catch(err) {
       liveSearchState={loading:false,error:err?.message||t('Search failed','搜尋失敗'),results:null}
     }
@@ -899,3 +905,6 @@ else if(params.get('case')==='coach'){
 }else if(params.get('case')==='day'){
   await runDay('initial')
 }
+
+if(params.get('research')==='director')$('director-open').click()
+if(params.get('research')==='demo'){openResearch({zh,product:'Wallpaper',country:'UAE'});$('rd-demo').click()}
