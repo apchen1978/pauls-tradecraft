@@ -20,7 +20,7 @@ export default function WellSaidFeature() {
               {en ? "Start negotiating" : "進入談判實戰室"}
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
             </span>
-            <p className="mt-3 text-xs leading-relaxed text-moss">{en ? "Chinese interface · Prewritten demo · External AI optional · Outcomes unverified" : "文字練習 · 預寫示範免金鑰 · 可選用外部 AI · 成效未驗證"}</p>
+            <p className="mt-3 text-xs leading-relaxed text-moss">{en ? "AI prototype · Chinese interface · Open the demo menu to paste replies or connect Gemini · Outcomes unverified" : "AI 協作原型 · 文字練習 · 點「預寫示範」可改用貼回或連接 Gemini · 成效未驗證"}</p>
           </div>
           <div aria-hidden="true" className="relative h-32 overflow-hidden bg-[#162534] sm:h-40 md:h-auto">
             <img src="/images/showcase-well-said-practice.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center" />
