@@ -1,5 +1,36 @@
 [
   {
+    "id": "mg-harbour",
+    "source": "docs/gallery/sources/mg-harbour.png",
+    "sourceSha256": "10708e74453952eb8da202a518202b6387476f576907927c02398eab1e915a9d",
+    "derivatives": [
+      {
+        "file": "mg-harbour.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 327160,
+        "quality": 91,
+        "sha256": "3b8671777a6fa205ed129eb52ecdb59df6642e3014f594768f2c44ca921a45cd"
+      },
+      {
+        "file": "mg-harbour-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 133546,
+        "quality": 90,
+        "sha256": "cebfc3cad1c467c79f3f33defb3fe28686ac27226e6fcce24d5ae27370dd872b"
+      },
+      {
+        "file": "mg-harbour-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 42016,
+        "quality": 86,
+        "sha256": "9728635bbf3acf9f94a5494bb4c01c7b3974dd1d19c272b1fc690d253ed89150"
+      }
+    ]
+  },
+  {
     "id": "starry-departure",
     "source": "docs/gallery/sources/starry-departure.png",
     "sourceSha256": "1448fa43e0c10f244d0853a859c43268b3f9726bd336dc4c84e965f5fb686af0",
