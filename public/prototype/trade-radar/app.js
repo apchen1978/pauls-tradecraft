@@ -246,6 +246,10 @@ function shell() {
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
+  clearTimeout(shareTimer)
+  $('share')?.classList.remove('is-copied')
+  if($('shareLabel')) $('shareLabel').textContent=t('Share','分享')
+  $('share')?.setAttribute('aria-label',t('Copy TradeRadar link to share','複製 TradeRadar 連結並分享'))
   $('language').textContent=t('中文','English')
   const market=markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country))
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
@@ -626,6 +630,53 @@ $('search').oninput=()=>{
     size:f.get('size'),limit:Number(f.get('limit')),extra:f.get('extra'),exclude:f.get('exclude')}
 }
 $('search').onsubmit=e=>{ e.preventDefault(); run(draft) }
+let shareTimer=0
+function shareUrl(){
+  const u=new URL(location.origin+location.pathname)
+  u.searchParams.set('lang',lang())
+  if(!entry.hidden) {
+    u.searchParams.set('case',scene)
+    return u.href
+  }
+  if(!listOpen) u.searchParams.set('task','P')
+  const market=markets.find(m=>m.product.includes(query.product)&&m.country.includes(query.country))
+  if(market&&(market.id==='jp'||market.id==='uk')) u.searchParams.set('product',market.id)
+  return u.href
+}
+async function copyShareText(text){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
+  }catch{}
+  try{
+    const ta=document.createElement('textarea')
+    ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0'
+    document.body.append(ta);ta.select()
+    const ok=document.execCommand('copy')
+    ta.remove()
+    return ok
+  }catch{return false}
+}
+async function handleShare(){
+  const url=shareUrl()
+  if(await copyShareText(url)){
+    const shareBtn=$('share'), shareLabel=$('shareLabel')
+    if(shareBtn&&shareLabel){
+      shareBtn.classList.add('is-copied')
+      shareLabel.textContent=t('Copied','已複製')
+      clearTimeout(shareTimer)
+      shareTimer=setTimeout(()=>{
+        shareBtn.classList.remove('is-copied')
+        shareLabel.textContent=t('Share','分享')
+      },2400)
+    }
+    notify(t('TradeRadar link copied. Paste it to share.','已複製 TradeRadar 連結，貼上即可分享。'))
+    return
+  }
+  if(typeof navigator.share==='function'){
+    try{await navigator.share({title:document.title,url});return}catch{}
+  }
+  notify(t('Could not copy automatically. Please copy from the address bar.','無法自動複製，請從網址列複製。'))
+}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b) return
@@ -862,6 +913,7 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
+  if(b.id==='share') { await handleShare(); return }
   if(b.id==='close') $('drawer').close()
   if(b.id==='language') {
     zh=!zh

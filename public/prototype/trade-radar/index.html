@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>TradeRadar · 海外商機雷達 | Paul’s Tradecraft</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="journey.css?v=3">
   <link rel="stylesheet" href="guide.css?v=4">
   <link rel="stylesheet" href="first-order.css?v=1">
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="executive.css">
   <link rel="stylesheet" href="board.css">
   <link rel="stylesheet" href="freight.css">
-  <script type="module" src="app.js?v=45"></script>
+  <script type="module" src="app.js?v=46"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -28,7 +28,11 @@
     </a>
     <span class="portfolio-name" lang="en">Paul’s Tradecraft</span>
     <span id="mode"></span>
-    <button id="language"></button>
+    <button id="share" type="button" aria-label="分享 TradeRadar 連結">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/></svg>
+      <span id="shareLabel">分享</span>
+    </button>
+    <button id="language" type="button"></button>
   </div></header>
   <main class="wrap">
     <section id="firstOrder" hidden></section>
