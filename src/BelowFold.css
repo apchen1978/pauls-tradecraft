@@ -303,3 +303,6 @@
 #about .about-principles p:first-child:lang(en) { letter-spacing: .005em; }
 #about .about-principles .font-mono { letter-spacing: .07em; }
 #about .about-copy:lang(zh) { max-width: 34em; }
+/* Small text links in the "explore" and "library" areas: a taller touch area (about 44px) without changing the layout. */
+:is(#explore-work, #library) a:not(:has(img)) { position: relative; }
+:is(#explore-work, #library) a:not(:has(img))::after { content: ""; position: absolute; inset: -10px -4px; }

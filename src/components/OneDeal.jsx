@@ -6,6 +6,9 @@ import WorkAction from "./WorkAction.jsx";
 import "./OneDeal.css";
 import { scrollToElement } from "../calmScroll.js";
 
+// The same covers as the four cards at the top of the page (cover-biz-*), shown on tablets and desktop only.
+const COVER_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
+
 // Only the order and margin examples share the same case.
 const copy = {
   zh: {
@@ -105,6 +108,9 @@ function DealStep({ step, work, index, lang }) {
         href={withDemoLang(work.link, lang)}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
+        {COVER_ART[work.id] ? (
+          <img className="decision-cover" src={`/images/cover-biz-${COVER_ART[work.id]}-800.webp`} alt="" width="800" height="356" loading="lazy" decoding="async" />
+        ) : null}
         <h3><span aria-hidden="true">0{index + 1}</span>{work[lang].title}</h3>
         <p className="decision-question">{step.question}</p>
         <p className="decision-result">{step.see}</p>

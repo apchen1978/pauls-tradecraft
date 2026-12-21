@@ -64,6 +64,10 @@
 .decision-card .work-action {
   margin-top: 0.5rem;
 }
+/* Cover picture on top of each card: tablets and desktop only (phones already see the same covers at the top of the page). */
+.decision-cover {
+  display: none;
+}
 
 /* Tablet 2x2 unified architectural grid */
 @media (min-width: 768px) {
@@ -77,8 +81,20 @@
   .decision-grid li,
   .decision-card {
     display: grid;
-    grid-row: span 4;
+    grid-row: span 5;
     grid-template-rows: subgrid;
+  }
+  .decision-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 4;
+    object-fit: cover;
+    border-radius: 0.55rem;
+    opacity: 0.92;
+    transition: opacity .22s ease;
+  }
+  .decision-card:hover .decision-cover {
+    opacity: 1;
   }
   .decision-card {
     row-gap: 0.65rem;
