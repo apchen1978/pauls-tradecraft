@@ -99,8 +99,9 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".orch-case-before p")).toHaveText(c.qa.before[1]);
       await expect(page.locator(".orch-card")).toHaveCount(c.cards.items.length);
       await expect(page.locator(".orch-list li")).toHaveCount(c.reflect.agent.length + c.reflect.human.length);
-      await expect(page.locator(".orch-links a")).toHaveCount(4);
-      await expect(page.locator(".orch-links a").first()).toHaveAttribute("href", `/?lang=${lang}#multi-agent-run`);
+      await expect(page.locator("ul.orch-links a")).toHaveCount(4);
+      await expect(page.locator("div.orch-links a").first()).toHaveAttribute("href", `/?lang=${lang}#contact`);
+      await expect(page.locator("ul.orch-links a").first()).toHaveAttribute("href", `/?lang=${lang}#multi-agent-run`);
 
       // 06: re-split the five roles into one main agent plus an independent checker; a plan, sourced, not a result
       await expect(page.locator("#orch-rethink .orch-mine h3")).toHaveText(c.rethink.myTitle);

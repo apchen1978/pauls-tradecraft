@@ -1,3 +1,4 @@
+import { useState } from "react";
 import TradeCompass from "./TradeCompass.jsx";
 import { motion } from "motion/react";
 import { FilePdf } from "@phosphor-icons/react";
@@ -5,6 +6,15 @@ import { useLang } from "../i18n.jsx";
 
 export default function Contact() {
   const { lang, t } = useLang();
+  const [copyStatus, setCopyStatus] = useState("");
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(emailHref.slice(7).split("?")[0]);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("manual");
+    }
+  }
   // GitHub Actions 部署時由 scripts/make-onepager.mjs 自動生成雙語 One-Pager PDF
   const onePagerUrl =
     lang === "en"
@@ -46,6 +56,9 @@ export default function Contact() {
             >
               {t.contact.cta}
             </a>
+            <button type="button" onClick={copyAddress} className="min-h-11 rounded-field border border-white/30 px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-gold max-md:w-full">
+              {lang === "en" ? "Copy email address" : "複製信箱"}
+            </button>
             <a
               href={onePagerUrl}
               download
@@ -55,6 +68,10 @@ export default function Contact() {
               {t.contact.onePager}
             </a>
           </motion.div>
+          <span role="status" className="mt-2 block text-sm text-ondark empty:hidden">
+            {copyStatus === "copied" && (lang === "en" ? "Email address copied." : "已複製信箱。")}
+            {copyStatus === "manual" && (lang === "en" ? "Use the email link’s menu to copy the address." : "請長按或右鍵點選寄信連結，複製電子郵件地址。")}
+          </span>
         </div>
       </div>
     </section>
