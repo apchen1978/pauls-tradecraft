@@ -1265,6 +1265,41 @@ function buildSideKitchen(b, m, scene) {
   earGeo.dispose();
   wokMesh.geometry.dispose();
   wokMesh.geometry = wokWithEar;
+
+  // Paul 2026-12-21 (the little wok corner, finer: the wok and the hob): the induction plate gets a slim steel edge and its touch strip (a slider line with seven glowing marks along the front edge, like the main cooktop),
+  // the wok gets a steel strap with four rivets where the handle meets it, and a stir-fry is in the pan: a glossy film of oil with carrot coins, scallion rings, egg curds, bok choy leaves and a few chili rings (one
+  // vertex-colour mesh with its own glossy material, no texture, pieces laid out from a fixed hash so every visit is the same).
+  {
+    const hobTop = counterY + 0.055 + 0.014, fx = cookX - 0.198;
+    const edge = (sx, sz, x, z) => addGeometryToBucket(b, "side-kitchen", m.steel, new THREE.BoxGeometry(sx, 0.0022, sz), [x, hobTop + 0.0011, z]);
+    for (const sx of [-1, 1]) edge(0.003, 0.48, cookX + sx * 0.2085, cookZ);
+    for (const sz of [-1, 1]) edge(0.42, 0.003, cookX, cookZ + sz * 0.2385);
+    addGeometryToBucket(b, "side-kitchen", m.steel, new THREE.BoxGeometry(0.0035, 0.0006, 0.30), [fx, hobTop + 0.0004, cookZ]);
+    for (let i = 0; i < 7; i++) addGeometryToBucket(b, "side-kitchen", m.wokGlow, new THREE.BoxGeometry(0.011, 0.0006, 0.0045), [fx - 0.012, hobTop + 0.0005, cookZ + (i - 3) * 0.045]);
+    // the strap and its rivets, on the wall of the wok under the handle
+    addGeometryToBucket(b, "side-kitchen", m.wokSteel, new THREE.BoxGeometry(0.006, 0.05, 0.034), [cookX - 0.1845, counterY + 0.07 + 0.115, cookZ]);
+    for (const dy of [-0.014, 0.014]) for (const dz of [-0.011, 0.011]) addGeometryToBucket(b, "side-kitchen", m.wokSteel, new THREE.SphereGeometry(0.0045, 8, 6), [cookX - 0.1875, counterY + 0.07 + 0.115 + dy, cookZ + dz]);
+    // the stir-fry
+    const food = [], hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+    const piece = (geometry, hex, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+      geometry.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
+      const colour = new THREE.Color(hex), count = geometry.attributes.position.count, colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) colour.toArray(colors, i * 3);
+      geometry.deleteAttribute("uv"); geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); food.push(geometry);
+    };
+    const baseY = 0.0385; // the oil film, just over the pan's inner floor (local y 0.03)
+    piece(new THREE.CylinderGeometry(0.094, 0.094, 0.0025, 28), 0x7a4a18, 0, baseY, 0);
+    const spot = (n, spread) => { const a = hash(n) * Math.PI * 2, r = Math.sqrt(hash(n + 50)) * spread; return [Math.cos(a) * r, Math.sin(a) * r]; };
+    const dome = (x, z) => baseY + 0.07 * Math.max(0, 1 - (x * x + z * z) / (0.125 * 0.125)); // the food is heaped in a low mound, so it shows over the near rim from where a visitor stands
+    for (let i = 0; i < 9; i++) { const [x, z] = spot(i + 1, 0.115); piece(new THREE.CylinderGeometry(0.0155, 0.0155, 0.0045, 10), i % 2 ? 0xe27a2c : 0xd96a1e, x, dome(x, z) + 0.005, z, (hash(i + 7) - .5) * .5, hash(i + 9) * 6, (hash(i + 11) - .5) * .5); }
+    for (let i = 0; i < 12; i++) { const [x, z] = spot(i + 20, 0.115); piece(new THREE.TorusGeometry(0.0095, 0.0028, 5, 9), i % 3 ? 0x6fa24c : 0xcfe2a0, x, dome(x, z) + 0.009, z, Math.PI / 2 + (hash(i + 3) - .5) * .5, hash(i + 5) * 6, 0); }
+    for (let i = 0; i < 8; i++) { const [x, z] = spot(i + 40, 0.11); piece(new THREE.BoxGeometry(0.022, 0.012, 0.019), 0xf1d98a, x, dome(x, z) + 0.008, z, 0, hash(i + 13) * 6, (hash(i + 17) - .5) * .35); }
+    for (let i = 0; i < 6; i++) { const [x, z] = spot(i + 60, 0.105); piece(new THREE.SphereGeometry(0.02, 8, 6), 0x4d8a3a, x, dome(x, z) + 0.01, z, 0, hash(i + 21) * 6, (hash(i + 23) - .5) * .5, 1.5, 0.28, 0.85); piece(new THREE.BoxGeometry(0.02, 0.005, 0.007), 0xe6edc4, x + 0.014, dome(x, z) + 0.007, z, 0, hash(i + 21) * 6, 0); }
+    for (let i = 0; i < 5; i++) { const [x, z] = spot(i + 80, 0.105); piece(new THREE.TorusGeometry(0.0085, 0.0026, 5, 8), 0xc42a1c, x, dome(x, z) + 0.013, z, Math.PI / 2 + (hash(i + 31) - .5) * .5, hash(i + 33) * 6, 0); }
+    const stirFry = new THREE.Mesh(mergeGeometries(food, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38 }));
+    stirFry.name = "wok-kitchen-stirfry"; stirFry.userData.category = "side-kitchen"; stirFry.position.set(cookX, counterY + 0.07, cookZ); stirFry.castShadow = false; stirFry.receiveShadow = true;
+    scene.add(stirFry);
+  }
   // The tool rail, its tools and the shelf canisters are one vertex-colour mesh, built in buildRoom03WokTools.
 
   // Backsplash meets the counter top and the hood underside. The open end overruns the counter
@@ -10939,6 +10974,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     pictureLightInfo: () => ({ emissive: pictureLightMaterial ? pictureLightMaterial.emissiveIntensity : null, floor: PICTURE_LIGHT_FLOOR, moodValue: MOOD_LOOK[currentMood]?.pictureLightEmissive ?? 0 }),
     centerViewInfo: () => centerView ? { station: [...CENTER_STATION], yaw: centerView.yaw, pitch: centerView.pitch } : null,
     setLang: (value) => { nookLang = value === "en" ? "en" : "zh"; if (nookCaptionKey) nookCaption.textContent = nookCaptionText(nookCaptionKey); }, samplePixels, sampleNdc,
+    qaLook: (position, target, fov) => { camera.position.set(...position); controls.target.set(...target); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update(); render(); }, // QA only: put the camera anywhere (Room 01 has the same hook)
     setView: (azimuth = 0) => {
       const offset = camera.position.clone().sub(controls.target);
       const spherical = new THREE.Spherical().setFromVector3(offset);
