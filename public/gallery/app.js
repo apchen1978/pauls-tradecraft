@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=mg1";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=lyrics27";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -9,12 +9,14 @@ const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
-for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
+for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
 $("home").href = `/?lang=${lang}`;
 $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("sound-link").href = `/music-lounge/?lang=${lang}`;
 $("sound-link").textContent = copy.soundCta;
+$("lyrics-link").href = `https://apchen1978.github.io/ai-lyrics-generator-demo/?lang=${lang}`;
+$("lyrics-link").textContent = copy.lyricsCta;
 const shortsLink = $("shorts-link");
 if (shortsLink) {
   shortsLink.href = `/?lang=${lang}#showcase-short-film`;
@@ -237,8 +239,14 @@ function makePainting(piece, index) {
   return article;
 }
 PIECES.forEach((piece, index) => {
+  if (piece.id.startsWith("lyrics-")) return;
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
+});
+// Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
+LYRICS_COVERS.forEach((id) => {
+  const index = PIECES.findIndex((p) => p.id === id);
+  if (index >= 0) $("lyrics").append(makePainting(PIECES[index], index));
 });
 $("solo-section").hidden = false;
 
