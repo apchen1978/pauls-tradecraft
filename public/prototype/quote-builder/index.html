@@ -98,7 +98,7 @@ const copy = {
     print: "列印／存成 PDF", downloadPng: "下載成圖片", copyQuote: "複製為純文字",
     today: "送出報價當天", later: "三天後的溫和提醒", step1: "草稿 01", step2: "草稿 02", copy: "複製跟進訊息",
     footer: "示範用範例數字，不代表市場行情或建議定價。沒有資料送出；所有計算與圖片都在你的瀏覽器內完成。每列金額四捨五入至整數後加總；先扣折扣，再計稅。貨幣切換只改符號，不換匯。這份報價單是範本，非法律文件。示範／成效未驗證。",
-    invalid: "有品項的數量或單價未填妥，該列暫不計入。", blankName: "有品項未填寫名稱，該列暫不計入。", cap: "折扣已限制在小計以內。", depCap: "訂金比例已限制在 0%–100%。", empty: "請自行填寫",
+    invalid: "有品項的數量或單價未填妥，該列暫不計入。", blankName: "有品項未填寫名稱，該列暫不計入。", tooLarge: "金額超出上限（1,000 億），該列暫不計入。", negDiscount: "折扣不可為負數，已忽略。", cap: "折扣已限制在小計以內。", depCap: "訂金比例已限制在 0%–100%。", daysCap: "有效天數已限制在 1–365 天。", empty: "請自行填寫",
     removed: "刪除品項", copied: "已複製。", copyFail: "無法自動複製，請選取文字後複製。", pngFail: "圖片產生失敗，請改用列印／存成 PDF。", pngOk: "已下載報價單圖片。",
     contactBtn: "加 LINE 聯絡我們", contactNote: "示範：這裡可接你的 LINE 官方帳號或智慧客服；按鈕不會真的送出任何東西。",
   },
@@ -118,7 +118,7 @@ const copy = {
     print: "Print / save as PDF", downloadPng: "Download as image", copyQuote: "Copy as plain text",
     today: "When sending the quote", later: "A gentle note three days later", step1: "Draft 01", step2: "Draft 02", copy: "Copy follow-up",
     footer: "Illustrative figures only; not market rates or suggested prices. Nothing is sent anywhere; calculations and images are made in your browser. Each line is rounded to a whole unit before adding up; the discount comes off first, then tax. Currency changes the symbol only; there is no conversion. This is a template, not a legal document. Demo / outcomes unverified.",
-    invalid: "An item has an empty or invalid quantity or price; that row is excluded.", blankName: "An item is missing its name; that row is excluded.", cap: "Discount is capped at the subtotal.", depCap: "Deposit is capped between 0% and 100%.", empty: "Add your details",
+    invalid: "An item has an empty or invalid quantity or price; that row is excluded.", blankName: "An item is missing its name; that row is excluded.", tooLarge: "An amount exceeds the limit (100B); that row is excluded.", negDiscount: "Discount cannot be negative and was ignored.", cap: "Discount is capped at the subtotal.", depCap: "Deposit is capped between 0% and 100%.", daysCap: "Validity days are capped between 1 and 365.", empty: "Add your details",
     removed: "Remove item", copied: "Copied.", copyFail: "Automatic copy failed; please select and copy the text.", pngFail: "Could not make the image; please use Print / save as PDF.", pngOk: "Quote image downloaded.",
     contactBtn: "Add us on LINE", contactNote: "Demo: this is where your LINE Official Account or smart assistant would connect. The button sends nothing.",
   },
@@ -157,7 +157,7 @@ const templates = {
     tone: ["布料與安裝方式", "the fabric and installation"],
   },
 };
-const SHOP_PHONE = "0900-000-000", SHOP_LINE = "@sample";
+const SHOP_PHONE = "0900-000-000", SHOP_LINE = "@sample", MAX_AMOUNT = 1e11;
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh", active = "paint";
 const $ = (id) => document.getElementById(id), pick = (v) => v?.[lang === "zh" ? 0 : 1] || "";
 const num = (v) => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
@@ -214,29 +214,35 @@ function setLang(next) {
   render();
 }
 function calculate() {
-  let subtotal = 0, invalid = false, blankName = false; const lines = [];
+  let subtotal = 0, invalid = false, blankName = false, tooLarge = false; const lines = [];
   document.querySelectorAll(".row").forEach((el) => {
     const get = (f) => el.querySelector('[data-field="' + f + '"]').value;
     const name = get("name").trim(), unit = get("unit").trim(), qty = num(get("qty")), price = num(get("price"));
     const numOk = qty !== null && price !== null, nameOk = name !== "";
-    el.querySelector('[data-field="name"]').setAttribute("aria-invalid", String(!nameOk && (qty !== null && price !== null && (price > 0 || qty !== 1))));
-    el.querySelector('[data-field="qty"]').setAttribute("aria-invalid", String(qty === null));
-    el.querySelector('[data-field="price"]').setAttribute("aria-invalid", String(price === null));
+    const rowStarted = numOk && (price > 0 || qty !== 1);
+    const amount = numOk ? lineAmount(qty, price) : NaN;
+    const over = numOk && (!Number.isFinite(amount) || amount > MAX_AMOUNT || subtotal + amount > MAX_AMOUNT);
+    el.querySelector('[data-field="name"]').setAttribute("aria-invalid", String(!nameOk && rowStarted));
+    el.querySelector('[data-field="qty"]').setAttribute("aria-invalid", String(qty === null || over));
+    el.querySelector('[data-field="price"]').setAttribute("aria-invalid", String(price === null || over));
     if (!numOk) { invalid = true; return; }
-    if (!nameOk) { blankName = true; return; }
-    const amount = lineAmount(qty, price);
-    if (!Number.isFinite(amount)) { invalid = true; return; }
+    if (over) { tooLarge = true; return; }
+    if (!nameOk) { if (rowStarted) blankName = true; return; }
     subtotal += amount; lines.push({ name, unit, qty, price, amount });
   });
-  subtotal = Number.isFinite(subtotal) ? subtotal : 0;
-  const raw = num($("discount").value) ?? 0;
+  const discStr = $("discount").value, discNum = Number(discStr);
+  const negDiscount = discStr !== "" && Number.isFinite(discNum) && discNum < 0;
+  $("discount").setAttribute("aria-invalid", String(negDiscount));
+  const raw = num(discStr) ?? 0;
   let discount = $("discount-type").value === "percent" ? Math.round((subtotal * Math.min(raw, 100)) / 100) : Math.round(raw);
   const capped = raw > 0 && ($("discount-type").value === "percent" ? raw > 100 : discount > subtotal);
   discount = Math.min(discount, subtotal);
   const taxable = subtotal - discount, tax = Math.round((taxable * Number($("tax").value)) / 100), total = taxable + tax;
-  const depRaw = Number($("deposit").value), depCapped = $("deposit").value !== "" && Number.isFinite(depRaw) && (depRaw < 0 || depRaw > 100);
-  const dep = Math.min(100, Math.max(0, num($("deposit").value) ?? 0)), depositAmt = Math.round((total * dep) / 100);
-  return { lines, subtotal, discount, tax, total, invalid, blankName, capped, dep, depCapped, depositAmt, balance: total - depositAmt };
+  const depStr = $("deposit").value, depRaw = Number(depStr);
+  const depCapped = depStr !== "" && Number.isFinite(depRaw) && (depRaw < 0 || depRaw > 100);
+  $("deposit").setAttribute("aria-invalid", String(depCapped));
+  const dep = Math.min(100, Math.max(0, num(depStr) ?? 0)), depositAmt = Math.round((total * dep) / 100);
+  return { lines, subtotal, discount, tax, total, invalid, blankName, tooLarge, negDiscount, capped, dep, depCapped, depositAmt, balance: total - depositAmt };
 }
 function greet(client) {
   const named = !isDefaultClient(client.trim());
@@ -271,7 +277,10 @@ function issuerMeta() {
 const show = (id, on) => { $(id).hidden = !on; };
 function render() {
   const c = calculate(), t = copy[lang];
-  $("warning").textContent = [c.invalid ? t.invalid : "", c.blankName && c.lines.length ? t.blankName : "", c.capped ? t.cap : "", c.depCapped ? t.depCap : ""].filter(Boolean).join(" ");
+  const daysStr = $("days").value, daysRaw = Number(daysStr);
+  const daysCapped = daysStr !== "" && Number.isFinite(daysRaw) && (daysRaw < 1 || daysRaw > 365);
+  $("days").setAttribute("aria-invalid", String(daysCapped));
+  $("warning").textContent = [c.invalid ? t.invalid : "", c.tooLarge ? t.tooLarge : "", c.blankName ? t.blankName : "", c.negDiscount ? t.negDiscount : "", c.capped ? t.cap : "", c.depCapped ? t.depCap : "", daysCapped ? t.daysCap : ""].filter(Boolean).join(" ");
   $("out-client").textContent = $("client").value.trim() || "—"; $("out-project").textContent = $("project").value.trim() || "—";
   $("out-rows").replaceChildren();
   const labels = [t.item, t.unit, t.qty, t.price, t.amount];
@@ -344,8 +353,8 @@ function drawQuote(ctx, W, dry) {
   txt($("quote-date").textContent, W - P, y + 18, "22px " + SANS, MUTED, "right");
   y += 56; txt(t.quoteTitle, P, y, "700 58px " + SERIF, INK); y += 34; rule(y, 3); y += 52;
   const shop = $("issuer").value.trim(), meta = issuerMeta();
-  if (shop) { txt(shop, P, y, "700 32px " + SANS, INK); y += 40; }
-  if (meta) { txt(meta, P, y, "24px " + SANS, MUTED); y += 40; }
+  if (shop) { ctx.font = "700 32px " + SANS; for (const l of wrapLines(ctx, shop, W - 2 * P)) { txt(l, P, y, "700 32px " + SANS, INK); y += 40; } }
+  if (meta) { ctx.font = "24px " + SANS; for (const l of wrapLines(ctx, meta, W - 2 * P)) { txt(l, P, y, "24px " + SANS, MUTED); y += 34; } y += 6; }
   if (shop || meta) y += 14;
   const colW = (W - 2 * P - 40) / 2, rX = P + colW + 40;
   ctx.font = "28px " + SANS;
@@ -358,15 +367,19 @@ function drawQuote(ctx, W, dry) {
   clientLines.forEach((l, i) => txt(l, P + 24, y + 42 + i * 38, "28px " + SANS, INK));
   projectLines.forEach((l, i) => txt(l, rX, y + 42 + i * 38, "28px " + SANS, INK));
   y += metaBoxH + 26;
-  const cols = { name: P, unit: W * 0.49, qty: W * 0.60, price: W * 0.79, amount: W - P };
-  const maxNameW = cols.unit - P - 78;
+  const cols = { name: P, unit: W * 0.50, qty: W * 0.61, price: W * 0.80, amount: W - P };
+  const maxUnitW = 140, maxNameW = cols.unit - P - maxUnitW - 20;
   txt(t.item, cols.name, y, "700 22px " + SANS, MUTED); txt(t.unit, cols.unit, y, "700 22px " + SANS, MUTED, "right"); txt(t.qty, cols.qty, y, "700 22px " + SANS, MUTED, "right"); txt(t.price, cols.price, y, "700 22px " + SANS, MUTED, "right"); txt(t.amount, cols.amount, y, "700 22px " + SANS, MUTED, "right"); y += 18; rule(y, 2, "#c9c3b6"); y += 44;
   for (const l of c.lines) {
     ctx.font = "26px " + SANS;
     const nmLines = wrapLines(ctx, l.name, maxNameW);
+    ctx.font = "24px " + SANS;
+    const unitLines = wrapLines(ctx, l.unit, maxUnitW);
     nmLines.forEach((nl, i) => txt(nl, cols.name, y + i * 34, "26px " + SANS, INK));
-    txt(l.unit, cols.unit, y, "24px " + SANS, MUTED, "right"); txt(String(l.qty), cols.qty, y, "26px " + SANS, INK, "right"); txt(fmtPrice(l.price), cols.price, y, "26px " + SANS, INK, "right"); txt(fmt(l.amount), cols.amount, y, "26px " + SANS, INK, "right");
-    y += (nmLines.length - 1) * 34 + 18; rule(y, 1, LINE); y += 44;
+    unitLines.forEach((ul, i) => txt(ul, cols.unit, y + i * 30, "24px " + SANS, MUTED, "right"));
+    txt(String(l.qty), cols.qty, y, "26px " + SANS, INK, "right"); txt(fmtPrice(l.price), cols.price, y, "26px " + SANS, INK, "right"); txt(fmt(l.amount), cols.amount, y, "26px " + SANS, INK, "right");
+    const extraH = Math.max((nmLines.length - 1) * 34, (unitLines.length - 1) * 30);
+    y += extraH + 18; rule(y, 1, LINE); y += 44;
   }
   y += 8; const sx = W * 0.56;
   const sum = (label, val, big) => { txt(label, sx, y, (big ? "700 34px " : "26px ") + SANS, INK); txt(val, W - P, y, (big ? "700 34px " : "26px ") + SANS, INK, "right"); y += big ? 50 : 42; };
