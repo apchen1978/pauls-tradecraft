@@ -1,4 +1,4 @@
-import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js'
+import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js?v=2'
 
 const storage='traderadar.profile.v1'
 const el=(tag,cls,text)=>{

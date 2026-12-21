@@ -42,7 +42,7 @@ export default function TradeRadarFeature() {
               {en ? "Where could you sell your product next?" : "手上的產品，下一步可以賣到哪裡？"}
             </p>
             <p className="text-sm leading-5 text-ondark md:leading-relaxed lg:text-base">
-              {en ? "Set your minimum order and lead time in Company DNA. In Executive Overview, compare your picks with the radar’s and see which trial orders need renegotiating." : "在「公司設定」調整起訂量與交期，再到「總監戰情室」對照你的首選與雷達建議，看看哪家值得先談、哪些試單條件得重談。"}
+              {en ? "Check who’s behind each source and decide which buyers to approach first. Export a one-page executive brief, then pick up your saved research on this device." : "查清每條線索來自誰，對照公司的供貨條件，決定先跟哪家買家談。匯出一頁主管簡報，保存名單後，下次就能在這台裝置接著查。"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
