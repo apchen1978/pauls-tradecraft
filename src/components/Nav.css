@@ -20,9 +20,9 @@
 .portfolio-header .portfolio-brand {
   margin-right: auto;
   min-width: 0;
-  white-space: normal;
+  white-space: nowrap;
   color: #f6efdf;
-  font: 600 clamp(1.05rem, 5.3vw, 1.45rem)/1.1 Georgia, "Times New Roman", serif;
+  font: 600 clamp(.98rem, 4.3vw, 1.45rem)/1.1 Georgia, "Times New Roman", serif;
   letter-spacing: -.022em;
 }
 .portfolio-brand small {
