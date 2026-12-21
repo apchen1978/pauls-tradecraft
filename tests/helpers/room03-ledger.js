@@ -10,7 +10,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 191516, meshes: 180 }),
+  scene: Object.freeze({ vertices: 194271, meshes: 180 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
   openingDrawCalls: Object.freeze({ desktop: 109, phone: 110 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
@@ -117,6 +117,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-17", change: "Quiet Night nook: cane cabinet, fairy lights, shelf cat and flowers. Opening and seven mood draw counts unchanged.", vertices: 187195, meshes: 174, desktopCalls: 107, phoneCalls: 104 },
     { date: "2026-12-18", change: "Bay Night: blue dining coffee/saucer (+1,305 vertices, +4 meshes), two steam sprites with one shared texture, existing leaf cards sway. Mug normals repaired without geometry cost.", vertices: 188500, meshes: 178, desktopCalls: 109, phoneCalls: 110 },
     { date: "2026-12-21", change: "the little wok corner, finer (Paul): the induction plate gets a slim steel edge and a touch strip with seven glowing marks along its front edge, the wok a steel strap with four rivets under its handle, and a stir-fry is heaped in the pan (oil film, carrot coins, scallion rings, egg curds, bok choy leaves, chili rings; one vertex-colour mesh) plus a QA-only camera hook (qaLook); +2 meshes, +3,016 vertices, draw calls unchanged", vertices: 191516, meshes: 180, desktopCalls: 109, phoneCalls: 110 },
+    { date: "2026-12-22", change: "the olive oil and the tissues (Paul: the bottle looked like mould, show the whole tissue pack): the bottle moves along the wok counter right beside the hob, in line with the pack, and is deep olive glass with a cream label, thin gold lines, an olive-branch print, a gold foil collar and a black pourer; the tissue box is a rounded cream carton with a crisp sage band, gold lines, an olive-branch print and three tissues; same meshes, +2,755 vertices, draw calls unchanged", vertices: 194271, meshes: 180, desktopCalls: 109, phoneCalls: 110 },
 ]),
 });
 

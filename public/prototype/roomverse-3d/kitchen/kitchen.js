@@ -2976,11 +2976,26 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
     // Paul 2026-11-17: the wrapped pack looked like a plain white brick next to the record player. It is now a paper-napkin dispenser box (same footprint,
     // same spot): a cream carton with a soft sage band, an oval opening on top and two white napkins pulled up through it, rippled and leaning,
     // fanning out from the middle. No brand, no text. The two napkins stand 4 mm inside the carton so they grow out of the opening.
+    // Paul 2026-12-22 (a prettier box, fully on show): a rounded cream carton with a crisp sage band between two thin gold lines, a little olive-branch print on the front (no text), a darker opening
+    // and three tissues drawn up, the tallest a soft peak. The print is a few flattened leaves, so the box stays one vertex-colour mesh.
     const BODY_H = 0.062;
-    const body = new THREE.BoxGeometry(0.19, BODY_H, 0.105, 6, 3, 4);
-    paint(body, (y) => (y < -0.012 ? 0xe8e2d3 : y < 0.016 ? 0xc9d6c4 : 0xefeadd));
+    const body = roundedBoxGeometry([0.19, BODY_H, 0.105], 0.007);
+    paint(body, () => 0xf1eadb);
     body.translate(0, BODY_H / 2, 0);
-    const opening = new THREE.CircleGeometry(1, 24).scale(0.062, 0.022, 1).rotateX(-Math.PI / 2).translate(0, BODY_H + 0.0004, 0);
+    const band = roundedBoxGeometry([0.1916, 0.026, 0.1066], 0.0072);
+    paint(band, () => 0xb4c9b0);
+    band.translate(0, 0.028, 0);
+    const goldLines = [0.0145, -0.0145].map((dy) => { const g = new THREE.BoxGeometry(0.1922, 0.0013, 0.1072); paint(g, () => 0xc9a45a); g.translate(0, 0.028 + dy, 0); return g; });
+    const print = [];
+    { const FZ = -0.0535; // the front face (it faces the room once the pack is turned)
+      const stem = new THREE.BoxGeometry(0.062, 0.0014, 0.0008); paint(stem, () => 0x6f8c63); stem.translate(0, 0.028, FZ); print.push(stem);
+      for (let i = 0; i < 6; i++) {
+        const side = i % 2 ? 1 : -1, px = (i - 2.5) * 0.0105, leaf = new THREE.SphereGeometry(0.0072, 10, 6).scale(1.8, 0.55, 0.12);
+        leaf.rotateZ(side * 0.5); paint(leaf, () => (i % 2 ? 0x7d9a70 : 0x5f7d56)); leaf.translate(px, 0.028 + side * 0.0058, FZ); print.push(leaf);
+      }
+      for (const px of [-0.021, 0.019]) { const olive = new THREE.SphereGeometry(0.0034, 10, 6).scale(1, 1.15, 0.45); paint(olive, () => 0x4b4d3a); olive.translate(px, 0.0205, FZ); print.push(olive); }
+    }
+    const opening = new THREE.CircleGeometry(1, 28).scale(0.062, 0.022, 1).rotateX(-Math.PI / 2).translate(0, BODY_H + 0.0004, 0);
     paint(opening, () => 0x3b3732);
     const napkin = (w, h, baseX, tiltZ, tiltY, phase, curl) => {
       const g = new THREE.BoxGeometry(w, h, 0.0016, 12, 10, 1);
@@ -2995,7 +3010,7 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
       paint(g, (y, n) => (n > 0.9 ? 0xeceae3 : 0xf8f7f2));
       return g;
     };
-    const pack = mergeGeometries([body, opening, napkin(0.066, 0.078, -0.006, 0.07, 0.12, 0.4, 0.016), napkin(0.058, 0.052, 0.018, -0.2, -0.28, 2.2, -0.012)], false);
+    const pack = mergeGeometries([body, band, ...goldLines, ...print, opening, napkin(0.066, 0.078, -0.006, 0.07, 0.12, 0.4, 0.016), napkin(0.058, 0.052, 0.018, -0.2, -0.28, 2.2, -0.012), napkin(0.05, 0.036, 0.04, -0.34, 0.34, 4.1, 0.008)], false);
     pack.rotateY(0.18);
     // Paul 2026-10-31: on the dining table it crowded a glass, so it lives on the free front end of the small wok counter, beside the clay-red
     // credenza. Seated on the measured stone top (0 mm), kept 20 mm+ clear of the wok kitchen props (checked in the decor test).
@@ -8059,39 +8074,52 @@ function buildRoom03WindowCurtains(scene, materials) {
 // it reads in every mood, and it is drawn once, so nothing runs per frame. Numbers are decor, not a claim about a real appliance.
 function buildWokOliveOil(scene, paperNapkinPack) {
   const pack = new THREE.Box3().setFromObject(paperNapkinPack.mesh);
-  const x = pack.min.x - 0.034 - 0.012, z = (pack.min.z + pack.max.z) / 2;
   const counter = scene.getObjectByName("merged-wok-counter");
+  // Paul 2026-12-22: the bottle moves along the counter next to the stove (the hob's front edge is 0.24 m from the counter's middle), in line with the pack and clear of it, so the whole pack shows.
+  const counterBox = counter ? new THREE.Box3().setFromObject(counter) : null;
+  const x = (pack.min.x + pack.max.x) / 2, z = counterBox ? (counterBox.min.z + counterBox.max.z) / 2 - 0.24 - 0.02 - 0.034 : (pack.min.z + pack.max.z) / 2;
   const ray = new THREE.Raycaster(new THREE.Vector3(x, 1.3, z), new THREE.Vector3(0, -1, 0), 0, 1);
   const support = counter && ray.intersectObject(counter, true)[0];
   if (!support) throw new Error("Cannot measure the wok counter under the olive oil bottle");
   const parts = [];
-  const add = (geometry, hex) => {
+  // A deep olive-green glass bottle (not a bright green plastic one), a cream label with a thin gold line top and bottom and a small olive-branch print (no text), a gold foil collar and a black pourer.
+  const add = (geometry, hex, glass = false, at = [0, 0, 0]) => {
     const position = geometry.attributes.position;
     const colors = new Float32Array(position.count * 3);
     const color = new THREE.Color();
     for (let i = 0; i < position.count; i++) {
       const y = position.getY(i), x0 = position.getX(i);
       let tint = hex;
-      if (y >= 0.215) tint = 0x3b5a28; // deep green screw cap
-      else if (y >= 0.198 && y < 0.215) tint = 0xc9a45a; // narrow gold neck ring
-      else if (y >= 0.085 && y <= 0.125) tint = 0xe6cf7a; // blank golden paper label band
-      else if (Math.abs(x0) > 0.027 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19) tint = 0x8fc457; // leaf-green glass highlight
+      if (glass) {
+        const streak = Math.abs(x0) > 0.028 && Math.abs(x0) < 0.033 && y > 0.025 && y < 0.19;
+        tint = streak ? 0x4b6638 : y > 0.13 ? 0x2d4025 : 0x26371f; // soft highlight streaks on deep olive glass, a little lighter up the shoulder
+      }
       color.setHex(tint).toArray(colors, i * 3);
     }
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geometry.translate(x, support.point.y - 0.001, z);
+    geometry.translate(x + at[0], support.point.y - 0.001 + at[1], z + at[2]);
     parts.push(geometry);
   };
   const body = new THREE.LatheGeometry([
     [0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.125],
     [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.205],
     [0.014, 0.209], [0.014, 0.215], [0, 0.215],
-  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 20);
-  add(body, 0x5f9a3a);
-  const cap = new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16);
-  cap.translate(0, 0.2295, 0); add(cap, 0x3b5a28);
-  const capRim = new THREE.TorusGeometry(0.0145, 0.0015, 4, 16);
-  capRim.rotateX(Math.PI / 2); capRim.translate(0, 0.218, 0); add(capRim, 0xd2ae5e);
+  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 24);
+  add(body, 0x2a3c22, true);
+  // the cream label, 7 cm tall, wrapped round the body (a hair proud of the glass), two thin gold lines and the olive branch facing the room (-x)
+  const label = new THREE.CylinderGeometry(0.0346, 0.0346, 0.07, 28, 1, true); label.translate(0, 0.0805, 0); add(label, 0xe9dcc0);
+  for (const y of [0.0475, 0.1135]) { const line = new THREE.TorusGeometry(0.0349, 0.0007, 4, 28); line.rotateX(Math.PI / 2); line.translate(0, y, 0); add(line, 0xc9a45a); }
+  { const FX = -0.0352, branchY = 0.082;
+    const stem = new THREE.BoxGeometry(0.0007, 0.0012, 0.05); add(stem, 0x6f8c63, false, [FX, branchY, 0]);
+    for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, pz = (i - 2.5) * 0.0085, leaf = new THREE.SphereGeometry(0.0058, 10, 6).scale(0.12, 0.55, 1.8); leaf.rotateX(side * 0.5);
+      add(leaf, i % 2 ? 0x7d9a70 : 0x5a7852, false, [FX, branchY + side * 0.0045, pz]); }
+    for (const pz of [-0.017, 0.016]) { const olive = new THREE.SphereGeometry(0.0028, 10, 6).scale(0.45, 1.15, 1); add(olive, 0x4b4d3a, false, [FX, branchY - 0.0085, pz]); }
+    for (const [w, yy] of [[0.032, 0.062], [0.024, 0.0555]]) { const bar = new THREE.BoxGeometry(0.0006, 0.0018, w); add(bar, 0x6b5f45, false, [FX, yy, 0]); } // two unreadable lines of print
+  }
+  const foil = new THREE.CylinderGeometry(0.0148, 0.0152, 0.03, 20); foil.translate(0, 0.196, 0); add(foil, 0xc2a05a);
+  const pourer = new THREE.CylinderGeometry(0.0155, 0.0155, 0.017, 20); pourer.translate(0, 0.2235, 0); add(pourer, 0x1c1d1c);
+  const spout = new THREE.ConeGeometry(0.009, 0.0135, 16); spout.translate(0, 0.2375, 0); add(spout, 0x1c1d1c);
+  const collar = new THREE.TorusGeometry(0.0152, 0.0018, 4, 20); collar.rotateX(Math.PI / 2); collar.translate(0, 0.2145, 0); add(collar, 0xd2ae5e);
   const geometry = mergeGeometries(parts, false);
   parts.forEach((part) => part.dispose());
   geometry.computeVertexNormals();
