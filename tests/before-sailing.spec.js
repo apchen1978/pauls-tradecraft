@@ -10,7 +10,7 @@ for (const lang of ["zh", "en"]) {
       page.on("pageerror", e => errors.push(e.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
-      await expect(page.locator("#selected-works > #before-sailing:first-child")).toHaveCount(1);
+      await expect(page.locator("#business-stories > #before-sailing:first-child")).toHaveCount(1);
       await fits(page);
       for (const card of await page.locator("#animated-stories article").all()) {
         const poster = await card.locator(".story-card__poster").boundingBox();
@@ -18,7 +18,7 @@ for (const lang of ["zh", "en"]) {
         expect(poster.x + poster.width <= title.x || poster.y + poster.height <= title.y).toBe(true);
       }
       await page.locator("#top .hero-zone-action--business:visible").click();
-      await expect(page.locator("#before-sailing a")).toBeInViewport();
+      await expect(page.locator("#trade-radar a")).toBeInViewport();
       await page.locator("#before-sailing a").click();
       await expect(page).toHaveURL(new RegExp("/prototype/before-sailing/\\?lang=" + lang + "$"));
       await expect(page.locator("#ledger")).toContainText("$22,200");
@@ -140,6 +140,7 @@ test("direct manipulation: call cards, price track drag, payment-clock pin and c
   await act(page, "site");
   // price track: dragging the dot moves the quote; beyond the unlocked ceiling it turns into a warning
   const track = page.locator("#pt-track");
+  await track.scrollIntoViewIfNeeded();
   const box = await track.boundingBox();
   await page.mouse.move(box.x + 2, box.y + box.height / 2);
   await page.mouse.down();

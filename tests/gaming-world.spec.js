@@ -82,19 +82,20 @@ for (const lang of ["zh", "en"]) {
         await expect(mg).toBeVisible();
       }
 
-      // MG, TradeRadar and the multi-agent run follow Before Sailing in the homepage reading order.
+      // TradeRadar leads the shelf. MG follows Before Sailing.
       const quick = page.locator("#mg-quick-play a");
       await expect(quick).toHaveCount(1);
       await expect(quick).toBeVisible();
       await expect(quick).toHaveAttribute("href", await mgLink.getAttribute("href"));
       expect(await quick.evaluate((link) => {
-        const business = document.getElementById("selected-works");
+        const business = document.getElementById("business-stories");
         const quickPlay = link.closest("#mg-quick-play");
         const about = document.getElementById("about");
-        return Boolean(business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
-          quickPlay.nextElementSibling.id === "trade-radar" &&
-          quickPlay.nextElementSibling.nextElementSibling.id === "multi-agent-run" &&
-          quickPlay.nextElementSibling.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
+        return Boolean(document.querySelector("#selected-works > #trade-radar") &&
+          document.querySelector("#selected-works + .portfolio-shelf") &&
+          business.querySelector("#before-sailing").nextElementSibling === quickPlay &&
+          quickPlay.nextElementSibling.id === "multi-agent-run" &&
+          quickPlay.nextElementSibling.nextElementSibling === business.querySelector("#one-deal") &&
           business.nextElementSibling === about);
       })).toBe(true);
 

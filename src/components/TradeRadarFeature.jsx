@@ -5,10 +5,10 @@ export default function TradeRadarFeature() {
   const { lang } = useLang();
   const en = lang === "en";
   return (
-    <section id="trade-radar" aria-labelledby="trade-radar-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] px-4 pb-3 md:px-6 md:pb-6">
+    <section id="trade-radar" aria-labelledby="trade-radar-title" className="scroll-mt-24 px-4 py-3 md:px-6 md:py-5">
       <a
         href={`/prototype/trade-radar/?lang=${lang}`}
-        className="group mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr] lg:max-w-6xl"
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-40 overflow-hidden md:h-full">
           <img

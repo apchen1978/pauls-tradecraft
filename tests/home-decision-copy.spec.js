@@ -15,7 +15,8 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
       const covers = page.locator('[data-testid="hero-works"] li a');
       await expect(covers).toHaveCount(4);
-      await expect(page.locator('#top, #three-questions h3').filter({ hasText: /[?？]/ })).toHaveCount(0);
+      await expect(page.locator('#top > :not(#selected-works), #three-questions h3').filter({ hasText: /[?？]/ })).toHaveCount(0);
+      expect((await page.locator("#selected-works > #trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步可以賣到哪裡？" : "Where could you sell your product next?");
       const choices = page.locator("#one-deal ol > li, #before-sailing");
       await expect(choices).toHaveCount(5);
       await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
@@ -59,9 +60,15 @@ for (const lang of ["zh", "en"]) {
     const links = page.locator("#before-sailing a, #mg-quick-play a, #trade-radar a, #multi-agent-run a, #one-deal ol a");
     await expect(links).toHaveCount(8);
     await expect(links.nth(3)).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang);
-    await expect(links.nth(2)).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
+    await expect(links.first()).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
     await links.first().focus();
-    for (let i = 1; i < 8; i++) {
+    for (const link of await page.locator("[data-testid=hero-works] li a").all()) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+    }
+    await page.keyboard.press("Tab");
+    await expect(links.nth(1)).toBeFocused();
+    for (let i = 2; i < 8; i++) {
       await page.keyboard.press("Tab");
       await expect(links.nth(i)).toBeFocused();
       await expect(links.nth(i)).toHaveCSS("outline-style", "solid");
