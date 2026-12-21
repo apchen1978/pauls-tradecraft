@@ -3062,9 +3062,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#6b4f1d";
       g.font = "700 40px Georgia, 'Times New Roman', serif"; g.fillText("EMPLOYEE OF THE MONTH", 360, 96);
       g.font = "700 54px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif"; g.fillText("本月最佳員工", 360, 170);
-      g.fillStyle = "#2c2a26"; g.font = "700 150px Georgia, 'Times New Roman', serif"; g.fillText("CC", 360, 300);
+      g.fillStyle = "#2c2a26"; g.font = "700 150px Georgia, 'Times New Roman', serif"; g.fillText("AG", 360, 300);
       g.strokeStyle = "#b8923f"; g.lineWidth = 3; g.beginPath(); g.moveTo(180, 380); g.lineTo(540, 380); g.stroke();
-      g.fillStyle = "#6b4f1d"; g.font = "500 34px Georgia, 'Times New Roman', serif"; g.fillText("November 2026  ·  2026 年 11 月", 360, 424);
+      g.fillStyle = "#6b4f1d"; g.font = "500 34px Georgia, 'Times New Roman', serif"; g.fillText("December 2026  ·  2026 年 12 月", 360, 424);
       g.fillStyle = "#b8923f"; g.font = "700 44px sans-serif"; g.fillText("★  ★  ★", 360, 466);
       const plane = new THREE.PlaneGeometry(sx1 - sx0 - 2 * fw2, sy1 - sy0 - 2 * fw2).rotateY(Math.PI).translate((sx0 + sx1) / 2, (sy0 + sy1) / 2, FW - 0.0125);
       decorPlace("certificate", canvas, plane);
