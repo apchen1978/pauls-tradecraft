@@ -1,6 +1,7 @@
+import { freightCase, sampleTerms } from './freight.js'
 import { openResearch, recentCount } from './research.js?v=38'
 import { attachAssociate, clearBriefs } from './colleague.js?v=3'
-import { associate } from './associate.js?v=5'
+import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
@@ -114,6 +115,7 @@ let decision='', lot=100, example
 const entry=$('firstOrder')
 const lesson={route:'',check:'',edits:{}}
 let scene='sample'
+const freightReview={qty:sampleTerms.count,open:false,note:false}
 const day={phase:0,pick:'',accepted:false,drafts:{}}
 async function runDay(key){
   if(key==='copy'){
@@ -156,6 +158,11 @@ async function teach(button){
   focusCase()
 }
 function showCase(){
+  if(scene==='freight'){
+    freightCase(entry,zh,freightReview,example)
+    entry.hidden=false
+    return
+  }
   if(scene==='day'){
     associate(entry,zh,day,example)
     entry.hidden=false
@@ -912,6 +919,11 @@ shell()
 if(location.hash==='#method' && !$('method').hidden) $('method').open=true
 await refresh()
 if(params.get('guide')==='1') $('guide').showModal()
+else if(params.get('case')==='freight'){
+  example=await resolveLead(scenarioBuyers.sg,preset(backpack))
+  scene='freight'
+  showCase()
+}
 else if(params.get('case')==='sample')await caseAction('initial')
 else if(params.get('case')==='coach'){
   scene='coach'

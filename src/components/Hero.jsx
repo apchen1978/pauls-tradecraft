@@ -36,28 +36,20 @@ export default function Hero() {
           <TradeCompass />
         </div>
         <div className="portfolio-story relative">
-          <p className="hero-native" lang="en">AI-native</p>
+          <p className="hero-native" lang="en">AI-native <span aria-hidden>/</span> International Sales</p>
           <h1 className="headline-metallic">
             {h.headline.slice(0, split)}
             <span>{h.headline.slice(split)}</span>
           </h1>
+          <div className="hero-experience">
+            <strong>{h.byline}</strong>
+            <span>{h.experience}</span>
+            <span>{h.education}</span>
+          </div>
           <p className="portfolio-intro">{h.sub}</p>
-          <p className="portfolio-byline">
-            <span aria-hidden className="hero-gem" />
-            {h.byline}
-          </p>
-          <p className="portfolio-bio md:hidden">{h.credentialsLine}</p>
-          <ul className="portfolio-credentials hidden md:grid">
-            {h.credentials.map((c) => (
-              <li key={c.value}>
-                <strong>{c.value}</strong>
-                {c.label}
-              </li>
-            ))}
-          </ul>
           <div className="hero-brief">
-            <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=day`}>
-              {lang === "en" ? "Handle a sample request with AI" : "帶 AI 處理一封索樣信"} <ArrowRight size={17} aria-hidden />
+            <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}&case=freight`}>
+              {lang === "en" ? "Review a sample request" : "和 AI 審一封索樣信"} <ArrowRight size={17} aria-hidden />
             </a>
             <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
               <span className="hidden md:inline">{lang === "en" ? "Why 6 of 8 made the shortlist" : "看 8 家候選為何只留 6 家"}</span>
@@ -65,7 +57,7 @@ export default function Hero() {
             </a>
           </div>
           <p className="hero-disclosure">
-            {lang === "en" ? "TradeRadar · Scripted demo with synthetic data. Outcomes unverified." : "TradeRadar · 合成資料與預寫對話 · 示範／成效未驗證"}
+            {lang === "en" ? "TradeRadar · Scripted demo. Outcomes unverified." : "TradeRadar · 合成示範與預寫對話 · 成效未驗證"}
           </p>
           <div className="portfolio-actions">
             <div className="portfolio-zones grid grid-cols-3">
