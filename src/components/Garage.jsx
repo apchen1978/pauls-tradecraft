@@ -323,6 +323,12 @@ function MgSpotlight({ lang }) {
 export function GamingWorld() {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
+  // Thumbnails only (no game links here, by design): the four light-tech games, in the order of the Garage row.
+  const toyThumbs = (t.garage.items || [])
+    .filter((item) => item.branch === "light-tech")
+    .slice(0, 4)
+    .map((item) => resolveCardImage(item))
+    .filter(Boolean);
   const url = "https://apchen1978.github.io/ai-lyrics-generator-demo/";
   return (
     <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24 border-b border-line bg-[#091722] px-4 py-6 md:px-6">
@@ -343,10 +349,19 @@ export function GamingWorld() {
             </span>
           </div>
         </a>
-        <a href="#garage-branch-light-tech" className="mt-3 inline-flex min-h-11 items-center text-sm text-moss hover:text-gold focus-visible:outline focus-visible:outline-amber">
-          {lang === "en" ? "More to play · MG, Waste Time, WordForge and Jumpverse ↓" : "更多輕科技玩具 · MG、《浪費時間》、WordForge 和 Jumpverse ↓"}
-        </a>
       </article>
+      <div className="mx-auto max-w-6xl">
+        <a href="#garage-branch-light-tech" className="games-strip mt-3 flex min-h-11 max-w-full flex-wrap overflow-hidden items-center gap-x-4 gap-y-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-[#c3d3df] transition-colors hover:border-amber/40 hover:text-gold focus-visible:outline focus-visible:outline-amber">
+          <span className="flex shrink-0 -space-x-2" aria-hidden="true">
+            {toyThumbs.map((img, index) => (
+              <img key={index} src={img.src} alt="" width="64" height="48" loading="lazy" decoding="async" className="h-10 w-12 rounded-lg border-2 border-[#091722] bg-[#f8e8d3] object-cover" />
+            ))}
+          </span>
+          <span className="min-w-0 flex-1">
+            {lang === "en" ? "More to play · MG, Waste Time, WordForge and Jumpverse ↓" : "更多輕科技玩具 · MG、《浪費時間》、WordForge 和 Jumpverse ↓"}
+          </span>
+        </a>
+      </div>
     </section>
   );
 }
