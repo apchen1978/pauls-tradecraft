@@ -87,7 +87,7 @@
         <label>${t("客戶背景與已知事實","Background and known facts")}<textarea id="notes" rows="3" maxlength="1500"></textarea></label>
         <label>${t("我的下一步","My proposed move")}<textarea id="idea" rows="2" maxlength="500"></textarea></label>
         <button id="again">${t("填入上方示範","Use the demo above")}</button>
-        ${tabs("mode",[t("自帶 AI · 複製貼回","Bring your AI"),"Gemini"],mode)}
+        ${tabs("mode",[t("複製貼回","Copy & paste"),"Gemini"],mode)}
         <label>${t("核對將分享的全文","Review everything you’ll share")}<textarea id="packet" readonly rows="5"></textarea></label>
         <div id="outside">
           <button id="copy-packet" class="gold">${t("複製指令","Copy prompt")}</button>

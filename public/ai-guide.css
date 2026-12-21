@@ -1,0 +1,55 @@
+.ai-entry,.ai-help{
+  --ai-ink:#163932;--ai-faint:#50635e;--ai-bg:#fffdf7;--ai-edge:#d9d9ce;
+  --ai-soft:#eef2ed;--ai-main:#154d42;--ai-on:#fff;--ai-gold:#88602b
+}
+.ai-night{--ai-ink:#f5f4ee;--ai-faint:#bac8d9;--ai-bg:#122036;--ai-edge:#405168;--ai-soft:#0c182a;--ai-main:#f3cc90;--ai-on:#172134;--ai-gold:#f3cc90}
+button.ai-entry{color:var(--ai-main);background:var(--ai-soft);border:1px solid var(--ai-edge);font:600 14px/1.3 system-ui;min-height:44px;padding:8px 14px;border-radius:9px;white-space:nowrap;cursor:pointer;flex:none}
+button.ai-entry:before{content:"✦";color:var(--ai-gold);margin-right:7px}
+button.ai-entry:hover,.ai-help button:hover{border-color:var(--ai-main);color:var(--ai-main)}
+.ai-entry:focus-visible,.ai-help :focus-visible{outline:2px solid var(--ai-main);outline-offset:2px}
+dialog.ai-help{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:25px 28px;width:min(515px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;color:var(--ai-ink);background:var(--ai-bg);border:1px solid var(--ai-edge);border-radius:19px;box-shadow:0 24px 85px #040e1e66;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;text-align:left;color-scheme:light}
+dialog.ai-help.ai-night{color-scheme:dark}
+.ai-help::backdrop{background:#03101fc2;backdrop-filter:blur(5px)}
+.ai-help .ai-help-head,.ai-help .ai-help-tabs,.ai-help .ai-help-actions{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ai-help .ai-help-head{align-items:flex-start}
+.ai-help .ai-help-head small{color:var(--ai-gold);font:650 11px/1.4 system-ui;letter-spacing:.17em}
+.ai-help .ai-help-head h2{color:inherit;font:650 26px/1.35 Georgia,"Microsoft JhengHei",serif;letter-spacing:.01em;margin:5px 0}
+.ai-help button{background:transparent;border:1px solid var(--ai-edge);color:var(--ai-ink);border-radius:9px;min-height:44px;cursor:pointer;padding:10px 13px;font:600 15px/1.35 system-ui;box-shadow:none;letter-spacing:normal}
+.ai-help .ai-help-head button{font:24px/1 system-ui;width:44px;padding:0}
+.ai-help p,.ai-help .ai-help-topic{font-size:15px;line-height:1.65;letter-spacing:normal;margin:11px 0;color:var(--ai-faint);text-wrap:pretty}
+.ai-help .ai-help-topic{margin:0 0 17px}
+.ai-help .ai-help-tabs{background:var(--ai-soft);padding:4px;border-radius:11px;border:1px solid var(--ai-edge)}
+.ai-help .ai-help-tabs:empty{display:none}
+.ai-help .ai-help-tabs button{flex:1;border-color:transparent}
+.ai-help .ai-help-tabs button[aria-pressed=true]{background:var(--ai-bg);border-color:var(--ai-edge);color:var(--ai-main)}
+.ai-help ol{display:grid;gap:15px;margin:18px 0;padding:0;list-style:none}
+.ai-help li{display:flex;align-items:baseline;gap:12px;font-size:16px;line-height:1.6;color:var(--ai-ink);text-wrap:pretty}
+.ai-help li span{display:grid;place-items:center;width:26px;height:26px;flex:none;color:var(--ai-main);background:var(--ai-soft);border:1px solid var(--ai-edge);border-radius:50%;font:600 14px Georgia}
+.ai-help .ai-help-note,.ai-help .ai-help-demo{font-size:13px;line-height:1.6}
+.ai-help .ai-help-note{border-top:1px solid var(--ai-edge);padding-top:13px;margin-bottom:17px}
+.ai-help .ai-go,.ai-help .ai-go:hover{background:var(--ai-main);color:var(--ai-on);flex:1;border-color:transparent}
+.ai-help .ai-help-demo{margin-bottom:0}
+@media(max-width:560px){
+  button.ai-entry{font-size:13px;padding:7px 9px}
+  dialog.ai-help{padding:17px 16px}
+  .ai-help button{font-size:14px;padding:9px 8px}
+  .ai-help .ai-help-tabs button{padding-inline:3px}
+  .ai-help li{font-size:15px;gap:9px}
+  .ai-help ol{gap:12px;margin:15px 0}
+  .ai-help .ai-help-head h2{font-size:23px}
+}
+.top>.ai-entry,.masthead-inner>.ai-entry{margin-left:auto}
+#live-gemini-bar,#demo{scroll-margin-top:95px}
+@media(max-width:380px){#live-gemini-bar,#demo{scroll-margin-top:125px}}
+.top #story-link+.ai-entry{margin-left:0}
+.page .top:has(.ai-entry) .lang{flex:none}
+@media(max-width:720px){
+  .page .top:has(.ai-entry),.masthead .masthead-inner:has(.ai-entry){height:auto;flex-wrap:wrap;gap:5px 9px;padding-block:7px}
+  .masthead .masthead-inner:has(.ai-entry){padding-inline:12px}
+  .masthead .masthead-inner:has(.ai-entry) .brand{font-size:11px;letter-spacing:0}
+  .page .top:has(.ai-entry) #story-link{order:4;margin:0 0 0 auto;min-height:32px;display:inline-flex;align-items:center}
+  .page .top:has(.ai-entry) .eyebrow{display:none}
+  .page .top:has(.ai-entry) a.portfolio-return{font-size:12px}
+  .page .top:has(.ai-entry) .lang button{padding-inline:6px;min-width:38px}
+}
+@media(max-width:380px){.masthead .masthead-inner:has(.ai-entry) .brand{flex-basis:100%;min-height:24px}}
