@@ -1,5 +1,52 @@
 import { test, expect } from '@playwright/test'
 
+test('Director reranks the same companies and defers when no evidence qualifies',async({page})=>{
+  await page.goto('/prototype/trade-radar/?lang=en&research=director')
+  const first=page.locator('.dr-result h2')
+  await expect(first).toHaveText('Harbour Pet')
+  await page.selectOption('#dr-route','shelf')
+  await expect(first).toHaveText('Maple Trail')
+  await page.selectOption('#dr-gate','two')
+  await expect(first).toHaveText('No priority lead yet')
+  await page.getByRole('button',{name:'Undo',exact:true}).click()
+  await expect(first).toHaveText('Maple Trail')
+  await page.fill('#dr-veto','retail')
+  await page.click('.dr-controls button')
+  await expect(first).toHaveText('No priority lead yet')
+  await expect(page.locator('.dr-lead')).toHaveCount(3)
+  await page.locator('.dr-lead button').first().click()
+  await expect(page.locator('#rd-checks input:checked')).toHaveCount(0)
+})
+
+test('CSV preview, exclusion reasons, human source checks and saved history',async({page})=>{
+  await page.goto('/prototype/trade-radar/?lang=en')
+  const open=async()=>{await page.click('#apiBlueprintOpen');await page.click('#rd-open')}
+  await open()
+  const row='"Sample, Ltd",Japan,https://fixture-a.jp,Distributor,SKU,https://fixture-a.jp/item,unknown,role,Who buys?'
+  await page.locator('#rd-in input[type=file]').first().setInputFiles({name:'input.csv',mimeType:'text/csv',buffer:Buffer.from([row,row.replace('/item','/b'),row.replace('Sample','Other').replaceAll('fixture-a','fixture-b')].join('\n'))})
+  await expect(page.locator('#rd-raw')).toHaveValue(/Sample/)
+  await page.fill('#rd-known','fixture-b.jp')
+  await page.click('#rd-load')
+  await expect(page.locator('#rd-hits')).toContainText('Domain')
+  await expect(page.locator('.rd-metrics')).toContainText('1 domains')
+  await expect(page.locator('.rd-metrics')).toContainText('0 independent')
+  await page.selectOption('.rd-priority select','1')
+  await page.locator('#rd-source input').nth(0).check()
+  await page.locator('#rd-source input').nth(1).check()
+  await page.locator('#research summary').first().click()
+  page.on('dialog',d=>d.accept())
+  await page.getByText('Save list',{exact:true}).click()
+  await page.reload()
+  await open()
+  await page.locator('#research summary').first().click()
+  await page.locator('.rd-history button').first().click()
+  await expect(page.locator('.rd-metrics')).toContainText('1 independent')
+  await expect(page.locator('.rd-priority select')).toHaveValue('1')
+  await page.locator('#research summary').first().click()
+  await page.getByText('Delete',{exact:true}).click()
+  await expect(page.locator('.rd-history')).toHaveCount(0)
+})
+
 test('Gemini handoff keeps new claims unverified and skips refuted entities',async({page})=>{
   await page.route('https://generativelanguage.googleapis.com/**',route=>{
     const item={company:'Sample only',country:'UAE',website:'https://test-fixture.ae',sourceUrls:['https://test-fixture.ae/shop'],identified:'Y',evidence:'Product listing in sample',firstQuestion:'Who approves a new product?'}
