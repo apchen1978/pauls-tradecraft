@@ -264,28 +264,28 @@ export function buildChatPrompt({
 
   if (zh) {
     return [
-      `請開啟「連網搜尋」，幫我找出 8–10 家可能採購【${prod}】的【${mkt}】真實企業候選名單（優先找：${role}${strict ? '，限定此類型' : ''}）。`,
+      `請開啟「連網搜尋」，幫我找出最多 10 家可能採購【${prod}】的【${mkt}】真實企業候選名單（優先找：${role}${strict ? '，限定此類型' : ''}）。`,
       ...(mustInclude ? [`必須相關關鍵字：${mustInclude}`] : []),
       ...(exclude ? [`請排除：${exclude}`] : []),
       `排序優先順序：${lensText}。`,
       '',
-      '請嚴格遵守以下 4 條商務查核規則（非常重要）：',
+      '先查官網品項、展商名錄及原廠經銷網絡。不要湊數。符合通路但規格不同，保留為待查線索。',
       '1. 只列你能查到真實官網或公開名錄網址的公司，不要憑空編造公司名稱或聯絡信箱；查不到不等於公司不存在，請標「本輪未識別（NOT_IDENTIFIED_THIS_ROUND）」。同一網站的不同頁面只算 1 個來源；不同網域數僅為初步來源數量（不代表已完成來源獨立性與內容查核）。',
-      '2. 每家公司請用表格列出：公司名稱｜識別狀態（Y／PARTIAL／NOT_IDENTIFIED_THIS_ROUND）｜官網網址｜獨立來源數｜貨物流位置（進口批發／授權經銷／二級經銷／經銷候選／佣金代理／零售展間／採購代辦／工程承包／規格影響者）｜買斷狀態（已證實買斷／推測／待核，不可依類型或型錄猜測）｜角色判斷（TYPED／NEEDS_HUMAN／UNKNOWN）｜需求驅動（通路補貨／專案規格／雙軌／未知）｜策略與地理標籤（貼牌 OEM／製造兼採購／次級清倉／轉口節點；無證據寫未知，不可從港口城市或展間數猜轉口）｜公開頁面線索。',
+      '2. 僅輸出純文字，以 | 分隔九欄，無表頭、無個人資料。每條證據一行，找不到可回零家。公司名稱 | 市場 | 官網 HTTPS 網址 | 通路角色（推測） | 一項可核對的產品或通路線索 | 支持這項線索的 HTTPS 原頁 | 來源日期或未知 | 待核缺口（含買斷狀態） | 第一問。',
       '3. 清楚區分「已證實事實（如上市資訊、官方 dealer 頁）」「合理推測」與「待人工確認」；起訂量（MOQ）、買斷與否、官方授權、議價權、備庫存、選品責任、帳期、墊款、採購權限與更換意願一律標記「待人工確認」。',
       '4. 針對每家公司「缺失的那一軸」，寫 1 句寄樣或報價前最該先問清楚的問題（已證實項目不要重複提問）。',
     ].join('\n')
   }
 
   return [
-    `Please turn on Web Search and find 8–10 real companies in [${mkt}] that could source [${prod}] (focus on: ${role}${strict ? ', strict match' : ''}).`,
+    `Please turn on Web Search and find up to 10 real companies in [${mkt}] that could source [${prod}] (focus on: ${role}${strict ? ', strict match' : ''}).`,
     ...(mustInclude ? [`Must include terms: ${mustInclude}`] : []),
     ...(exclude ? [`Exclude: ${exclude}`] : []),
     `Ranking priority: ${lensText}.`,
     '',
     'Follow these 4 strict verification rules:',
     '1. List only real companies with a live website or public directory URL—never invent names or emails. Missing results do not prove a company does not exist; mark "NOT_IDENTIFIED_THIS_ROUND." Multiple pages on the same website count as 1 source; distinct domain count is only a preliminary indicator (not verified independence or content review).',
-    '2. Present a clean table with: Company | Identity (Y / PARTIAL / NOT_IDENTIFIED_THIS_ROUND) | Website URL | Independent source count | Trade position (importer / distributor candidate / authorized distributor / sub-distributor / commission agent / retailer-showroom / purchasing agent / contractor / specifier) | Title status (confirmed / inferred / unknown — never guess from type or catalogue alone) | Role status (TYPED / NEEDS_HUMAN / UNKNOWN) | Demand engine (stock-led / project-led / hybrid / unknown) | Tags (OEM private label / maker-buyer / closeout-surplus / re-export hub; never infer re-export from port city or showroom count alone) | Observed evidence.',
+    '2. Return plain text with exactly nine pipe-separated fields per evidence row. No heading or personal data. Zero results acceptable. Company | Market | Official HTTPS website | Proposed role | One product or channel observation | Supporting HTTPS page | Source date or unknown | Gap including title status | First question.',
     '3. Clearly separate confirmed facts (e.g., listing status, official dealer locator), reasonable inferences, and unknowns; mark MOQ, title transfer, official authorization, channel power, stocking, assortment curation, trade credit, advance financing, buying authority, and switching intent as "Unknown — ask a human."',
     '4. For each company, write one concise qualifying question targeting its missing axis before quoting or shipping samples (do not re-ask already confirmed facts).',
   ].join('\n')
@@ -565,11 +565,11 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
   }
 
   const structuredPrompt = [
-    `Use Google Search to find 6 to 8 real, verifiable B2B companies in "${mkt || 'global target market'}" that distribute, import, retail, or specify "${prod}".`,
+    `Use Google Search to find up to 10 real, verifiable B2B companies in "${mkt || 'global target market'}" that distribute, import, retail, or specify "${prod}".`,
     buyerType ? `Preferred buyer role: ${buyerType}${strict ? ' (strict match)' : ''}.` : '',
     mustInclude ? `Must relate to: ${mustInclude}.` : '',
     exclude ? `Exclude: ${exclude}.` : '',
-    `Language for text fields: ${zh ? 'Traditional Chinese (繁體中文)' : 'English'}.`,
+    `Never pad the list. Search manufacturer directories, company product pages and trade show directories. Language for text fields: ${zh ? 'Traditional Chinese (繁體中文)' : 'English'}.`,
     'Rules: Never invent company names or emails. Only include companies grounded in real search results. Multiple pages on the same website count as 1 source; Tier A requires at least 2 independent domains/organizations. Never infer title ownership, official authorization, sub-distribution, OEM outsourcing, or re-export status from type, catalogue, city, or showroom count alone. Always mark MOQ, channel power, stocking, credit terms, buying authority, and intent as unverified.',
     'Return ONLY a valid JSON array (no extra prose) where each item has keys:',
     'company, country, identified ("Y"|"PARTIAL"|"NOT_IDENTIFIED_THIS_ROUND"|"REFUTED"), roleStatus ("TYPED"|"NEEDS_HUMAN"|"UNKNOWN"), channelType, takesTitle (true|false|"unknown"), titleStatus ("inferred"|"unknown"), titleEvidence, reexportHub ("yes"|"no"|"unknown"), reexportEvidence, demandEngine ("channel_led"|"project_led"|"hybrid"|"unknown"), sourcingTags (array), website, evidence, sourceUrls (array of https URLs), unknowns, firstQuestion.',
@@ -710,7 +710,7 @@ function renderLiveResultsMarkup(liveState, zh) {
         <span class="live-badge-ok">${zh ? `即時搜尋結果 · 共 ${items.length} 家` : `LIVE RESULTS · ${items.length} COMPANIES`}</span>
         <small>${zh ? '由你的 Gemini API 即時檢索；來源數與分級僅供初步線索，請以來源連結與人工核對為準。' : 'Fetched via your Gemini key. Source count and tier are preliminary clues only—verify linked sources manually.'}</small>
       </div>
-      <button type="button" id="apiExportLiveCsv">${zh ? '下載即時名單 CSV' : 'Export live CSV'}</button>
+      <button type="button" id="rd-live">${zh?"帶入研究室":"Review leads"}</button><button type="button" id="apiExportLiveCsv">${zh ? '下載即時名單 CSV' : 'Export live CSV'}</button>
     </div>
     <div class="live-cards">
       ${items.map(it => {
@@ -766,19 +766,19 @@ export function renderApiDialog(dialog, {
   dialog.innerHTML = `<div class="api-head">
       <div>
         <span class="live-pill">${zh ? 'LIVE DISCOVERY · 找你自己的客戶' : 'LIVE DISCOVERY · YOUR OWN MARKET'}</span>
-        <h2 id="apiDialogTitle">${zh ? '用你自己的產品，找更多真實海外公司' : 'Find real overseas companies for your own product'}</h2>
+        <h2 id="apiDialogTitle">${zh ? '用自己的 AI 找海外買家' : 'Find buyers with your AI'}</h2>
       </div>
       <button id="apiClose" type="button" aria-label="${zh ? '關閉' : 'Close'}">✕</button>
     </div>
 
     <div class="api-mode-tabs" role="tablist" aria-label="${zh ? '選擇使用方式' : 'Choose how to search'}">
       <button type="button" role="tab" data-api-mode="chat" aria-selected="${modeTab === 'chat'}">
-        <b>${zh ? '方法一｜免 API Key（推薦）' : 'Option 1 · No API Key (Recommended)'}</b>
+        <b>${zh ? '01　複製貼回 · 免金鑰' : '01　Copy & paste · No key'}</b>
         <span>${zh ? '複製指令，直接貼進 ChatGPT / Gemini / DeepSeek' : 'Copy prompt into ChatGPT, Gemini, or DeepSeek'}</span>
       </button>
       <button type="button" role="tab" data-api-mode="byok" aria-selected="${modeTab === 'byok'}">
-        <b>${zh ? '方法二｜我有 Gemini API Key' : 'Option 2 · Live Search with Gemini Key'}</b>
-        <span>${zh ? '免後端，直接在此頁面搜出真實企業卡片' : 'Search live companies right inside TradeRadar'}</span>
+        <b>${zh ? '02　連接 Gemini' : 'Option 2 · Live Search with Gemini Key'}</b>
+        <span>${zh ? '自備金鑰，可能計費' : 'Search live companies right inside TradeRadar'}</span>
       </button>
     </div>
 
@@ -794,28 +794,30 @@ export function renderApiDialog(dialog, {
     ${modeTab === 'chat' ? `
       <section class="api-panel" id="apiPanelChat">
         <p class="api-lead">${zh
-          ? '沒有 API Key 也完全沒關係！下方已自動依你的產品與國家寫好「找買家指令」——只要一鍵複製，貼進你平常用的 <strong>ChatGPT、Gemini 或 DeepSeek</strong>（記得打開「連網搜尋」），10 秒就能拿到附真實官網與查核清單的候選名單。'
-          : 'No API key required. Copy this tailored buyer-search prompt below and paste it into <strong>ChatGPT, Gemini, or DeepSeek</strong> with Web Search enabled to get verifiable companies, live URLs, and qualifying questions.'}</p>
+          ? '先確認產品和市場，複製下方指令到能連網的 AI。把九欄回答帶回研究室，排除已知公司，再逐條開啟原頁查證。請移除機密。'
+          : 'Check the brief. Run the prompt in a web-enabled AI chat, then bring the nine columns back for review. Remove confidential details first.'}</p>
 
-        <pre class="api-code api-code-light" id="apiPreviewCode">${esc(brief.promptText)}</pre>
+
 
         <div class="api-actions">
           <button type="button" class="primary" id="apiCopyPrompt">${zh ? '一鍵複製「找買家指令」' : 'Copy buyer-search prompt'}</button>
+          <button type="button" id="rd-open">${zh?"貼回名單 · 買家研究室 ↗":"Paste results · Buyer research ↗"}</button>
           <span class="api-status" id="apiCopyStatus" role="status" aria-live="polite"></span>
         </div>
+        <pre class="api-code api-code-light" id="apiPreviewCode">${esc(brief.promptText)}</pre>
 
         <ol class="api-steps">
           <li>${zh ? '點上方按鈕複製完整指令（上方改產品或國家，指令會同步更新）。' : 'Click copy above (editing product or country updates the prompt live).'}</li>
           <li>${zh ? '打開你平常用的 ChatGPT、Gemini 或 DeepSeek，確認開啟「連網搜尋 / Web Search」。' : 'Open ChatGPT, Gemini, or DeepSeek and ensure Web Search is turned on.'}</li>
-          <li>${zh ? '貼上送出，即可拿到附官網連結與「首次該問什麼」的真實候選表。' : 'Paste and run to receive verified URLs plus first-contact qualifying questions.'}</li>
+          <li>${zh ? '將回答貼回研究室，網址與採購權仍須人工查證。' : 'Paste the results back and verify sources and buying authority.'}</li>
         </ol>
       </section>
     ` : `
       <section class="api-panel" id="apiPanelByok">
         <div class="api-trust-bar">
           <span>🔒 ${zh
-            ? '金鑰只暫存在此分頁記憶體，關閉視窗即自動清空；請求由你的瀏覽器直連 Google 官方 API，完全不經過本站伺服器。'
-            : 'Your key stays in browser memory only (cleared when closed) and connects directly to Google’s official API—never through this site.'}</span>
+            ? '搜尋可能計費。金鑰只暫存在此分頁記憶體，關閉視窗即自動清空；請求由你的瀏覽器直連 Google 官方 API，完全不經過本站伺服器。'
+            : 'Charges may apply. Your key stays in browser memory only (cleared when closed) and connects directly to Google’s official API—never through this site.'}</span>
         </div>
 
         <div class="api-key-row">
@@ -829,7 +831,7 @@ export function renderApiDialog(dialog, {
         </div>
 
         <details class="api-howto">
-          <summary>${zh ? '還沒有 Gemini API Key？1 分鐘免費申請步驟（免綁卡）' : 'Need a free Gemini API key? 1-minute setup'}</summary>
+          <summary>${zh ? '如何取得金鑰及確認額度？' : 'How to obtain a Gemini key'}</summary>
           <ol>
             <li>${zh ? '前往 Google AI Studio（aistudio.google.com）以 Google 帳號登入。' : 'Sign in to Google AI Studio (aistudio.google.com).'}</li>
             <li>${zh ? '點左側「Get API key」→「Create API key」，複製以 AIza 開頭的金鑰。' : 'Click "Get API key" → "Create API key" and copy the AIza... key.'}</li>

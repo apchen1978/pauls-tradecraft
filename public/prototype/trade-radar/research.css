@@ -1,0 +1,62 @@
+#rd-open,#rd-live,#research #rd-load,#research #rd-csv{background:#efc17e;color:#122839;border:1px solid #daab68;font-weight:700;padding:10px 16px}
+#research{width:min(1120px,96%);max-width:96vw;max-height:94dvh;border:0;border-radius:16px;padding:0;background:#f3f5f5;color:#153147;box-shadow:0 20px 100px #06182766}
+#research::backdrop{background:#051927b8;backdrop-filter:blur(5px)}
+.rd-head,.rd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd-head{background:linear-gradient(115deg,#0c2437,#21465c);padding:18px 26px;color:white;position:sticky;top:0;z-index:2;justify-content:space-between}
+#research h2{font:600 26px/1.4 Georgia,"Microsoft JhengHei",serif;color:inherit;margin:0}
+#research small{font-size:12px;color:#58707c;display:block}
+#research .rd-head small,#research #rd-challenge small{color:#f5ce93;font:600 11px/1.7 system-ui;letter-spacing:.16em}
+#research #rd-close{background:none;color:white;border:1px solid #ffffff52}
+.rd-wrap{padding:0 24px 24px}
+#research button,#research summary{min-height:42px;cursor:pointer;font-size:14px;padding:9px 13px;border-radius:7px}
+#research summary{font-weight:700;background:#e6eeef}
+#research details{margin-bottom:14px}
+#research p{margin:12px 0;font-size:14px;line-height:1.65}
+#research label{display:block;color:#405c6e;font-size:14px;margin:10px 0}
+#research textarea{font:15px/1.55 system-ui;width:100%;padding:10px;border:1px solid #bdcbd0;border-radius:7px;display:block;background:white;color:#132e40;margin-top:7px;resize:vertical}
+#research h3{margin:0;font-size:18px;color:inherit}
+#research .rd-tools>:first-child:not(button){margin-right:auto}
+.rd-grid{display:grid;grid-template-columns:28% 1fr;gap:18px;align-items:start}
+#rd-list{display:grid;gap:7px}
+#research #rd-list button{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:14px;font-size:16px;background:white;color:#1b3746}
+#rd-list small{margin-top:5px}
+#research #rd-list [aria-pressed=true]{background:#133348;color:#fff;border-color:#133348}
+#research #rd-list [aria-pressed=true] small{color:#b9d6da}
+#rd-card{background:white;padding:22px;border:1px solid #d8e1e3;border-radius:12px;min-width:0}
+#rd-source{border-top:1px solid #d0dbdd}
+#rd-source a,#rd-role a{color:#006b63;text-decoration:underline}
+#research input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 8px 0 0;accent-color:#11675f}
+#rd-checks{display:flex;gap:4px 14px;flex-wrap:wrap}
+#research #rd-checks label{margin:2px 0}
+#rd-challenge{margin:18px 0;background:#102f43;padding:16px 19px;border-radius:10px;color:white}
+#research #rd-challenge h3{margin-top:6px}#research #rd-challenge p{color:#bce4dd;margin:8px 0 0}
+#rd-error{color:#96371b}
+@media(max-width:700px){
+ .rd-grid{grid-template-columns:100%}
+ .rd-wrap{padding:0 12px 12px}
+ .rd-head{padding:12px}
+ #research h2{font-size:20px}
+ #research #rd-close{font-size:12px;padding:6px}
+ #research .rd-head small{font-size:9px}
+ #rd-card{padding:14px}
+ #rd-list{display:flex;overflow:auto}
+ #rd-list button{flex:0 0 70%}
+ #research textarea{font-size:16px}
+}
+@media print{body:has(#companyReport) main{display:none!important}#companyReport a{display:block;color:#13625d;font-size:9pt}}
+
+#research input[type=checkbox]{display:inline-block;min-height:0}
+#rd-challenge div{color:#e2e8ee;margin-top:8px}
+#research #rd-list button{display:block}
+#rd-source label{cursor:pointer}
+#research :focus-visible{outline:3px solid #ce9447;outline-offset:2px}
+
+@media print{
+ html:has(.buyer-print),body:has(.buyer-print){background:white!important}
+ #companyReport.buyer-print{font:11pt/1.55 'Segoe UI','Microsoft JhengHei',sans-serif}
+ #companyReport.buyer-print p{margin:6pt 0;white-space:pre-wrap}
+ #companyReport.buyer-print p:first-child{border-top:4pt solid #122f44;padding-top:11pt;color:#186860;font-weight:700;letter-spacing:.06em}
+ #companyReport.buyer-print h1{font:600 28pt Georgia;margin:12pt 0}
+ #companyReport.buyer-print h3{font-size:13pt;color:#18554f;margin:19pt 0 9pt;border-bottom:1px solid #afc7c9;padding-bottom:5pt;break-after:avoid}
+ #companyReport.buyer-print small{color:#56717b;display:block;margin-bottom:9pt}
+}
