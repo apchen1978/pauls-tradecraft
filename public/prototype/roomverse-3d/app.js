@@ -1475,7 +1475,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     }
     return prints[name];
   }
-  const AX = .35, AY = 1.70, AW = 1.07, AH = .76; // a larger frame for the 3:2 paintings; its bottom edge stays where it was (1.29 m), above the LED strip
+  const AX = .35, AY = 1.795, AW = 1.36, AH = .95; // Paul 2026-12-22: the choice above the sofa looked small beside the train by the door, so it grew from 1.07 x .76 to 1.36 x .95; its bottom edge stays where it was (1.29 m), above the LED strip
   add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#896347", roughness: .76 }), AX, AY, BACK + .02);
   add(new THREE.BoxGeometry(AW, AH, .006), new THREE.MeshStandardMaterial({ color: "#eee6d6", roughness: .96 }), AX, AY, BACK + .038, false);
   const PW = AW - .08, PH = PW / 1.5; // the painting fills more of the frame: about 4 cm of cream mat at the sides and 5 cm above and below, down from 7 cm all round (Paul, 2026-11-26: a little less white edge); it stays 3:2
@@ -1559,7 +1559,7 @@ let lanternMat = null;
   // The living room's main light (Paul, 2026-11-16: the ceiling had light but no fixture). A round washi-paper lantern on a short cord, after Codex's card 69 drawing (A2): a paper globe with a warm
   // glow, thin bamboo rings and a round canopy. It is built here (no model file): about 600 vertices, three meshes. Its glow follows the room's main light: bright in the day moods, dim at night
   // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
-  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.065 };
+  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.19 }; // raised 12.5 cm (2026-12-22) so it clears the top of the larger painting over the sofa
   { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
     const paper = canvasTex(256, 256, (ctx, w, h) => {
       const tone = ctx.createLinearGradient(0, 0, 0, h);
