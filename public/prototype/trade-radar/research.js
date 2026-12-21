@@ -1,4 +1,4 @@
-import {director} from './director.js'
+import {director} from './director.js?v=2'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()

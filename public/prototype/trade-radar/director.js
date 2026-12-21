@@ -1,3 +1,4 @@
+import {builder,intelligence,brief} from './strategy.js'
 // Local, reversible policy preview. Never writes to the source rows or the approval fields.
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
@@ -110,7 +111,22 @@ export function director(host,state,zh,inspect,back){
       t('每家列支持證據、反證、未知與下一問。上架不證明採購權；同源轉載不算獨立。證據不足請暫緩，不承諾價格、不寄信。','List supporting evidence, counterevidence, unknowns and next question. Listings do not show authority. Mirrors are one source. Hold if evidence is insufficient. Never quote or send email.')].join('\n')
     pack.append(text,node('p',t('不含公司名單或筆記。請確認暫緩詞沒有機密，再貼至 AI 聊天室。','No lead list or notes. Check hold terms for confidential data before pasting.')))
     act(pack,t('複製指令','Copy brief'),async()=>{try{await navigator.clipboard.writeText(text.value);note.textContent=t('已複製，未送出。','Copied, not sent.')}catch{text.focus();text.select()}})
-    host.append(mast,controls,result,list,foot,note,pack)
+    const nav=node('div',null,'nx-nav')
+    const desk=node('div'),panel=node('div',null,'nx-panel')
+    const context={t,rows,rule,state,inspect,ask,why,routes,gates,rank:proposed=>ordered(state.list,proposed),apply:proposed=>{policy={previous:rule,current:proposed};draw()}}
+    const screens=[null,builder,intelligence,brief]
+    const names=t(['研究順位','建立規則','企業情報','主管簡報'],['Priority','Build My Radar','Buyer Intelligence','Management Brief'])
+    function switchView(i){
+      if(!panel.hidden&&panel.querySelector('textarea[data-edited]')&&!confirm(t('離開會捨棄尚未匯出的內容，確定離開？','Leave and discard unsaved edits?')))return
+      desk.hidden=i!==0;panel.hidden=i===0;panel.replaceChildren()
+      Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+      if(i)screens[i](panel,context)
+    }
+    panel.oninput=e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.edited='true'}
+    names.forEach((label,i)=>act(nav,label,()=>switchView(i)))
+    desk.append(controls,result,list,foot,note,pack)
+    host.append(mast,nav,desk,panel)
+    switchView(0)
     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
   }
   draw()

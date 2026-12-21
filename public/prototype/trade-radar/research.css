@@ -129,3 +129,40 @@
 }
 
 #hero .radar-signature{font:italic clamp(15px,1.45vw,20px)/1.45 Georgia,serif;color:#ffda96;margin-top:4px}
+
+.nx-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#102d43;border-radius:10px;gap:5px;padding:5px;margin:12px 0 16px}
+#research .nx-nav button{border:0;background:transparent;color:#dbe8ed;font-weight:600;min-height:44px}
+#research .nx-nav [aria-pressed=true],#research button.nx-gold{background:linear-gradient(105deg,#ffe1ac,#edb871);color:#112c40;border:0}
+.nx-panel{border:1px solid #cbd5d9;background:white;border-radius:12px;padding:26px}
+#research .nx-panel small{color:#347064;font:600 13px/1.5 system-ui;letter-spacing:.05em}
+#research .nx-panel h2{margin-top:8px;font-size:27px}
+#research .nx-panel select{width:100%;background:#f2f6f6;border-radius:6px;margin:12px 0;min-height:45px}
+#research .nx-panel textarea{padding:14px;background:#fafbf9}
+.nx-proposal,.nx-paper{margin:20px 0;background:#f5f8fa;padding:22px;border-radius:11px}
+#research .nx-proposal{background:linear-gradient(115deg,#102c44,#174e56);color:#fff}
+#research .nx-proposal small,#research .nx-proposal h2{color:#ffda98}
+.nx-split{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}
+.nx-split>div{background:#f4f7f8;border-radius:10px;padding:20px;min-width:0}
+.nx-source{border-top:1px solid #d3dee2;margin:12px 0;padding:12px 0 0;break-inside:avoid}
+#research .nx-source a{color:#146659;text-decoration:underline}
+#research .nx-panel p{font-size:16px}
+#research .nx-split h3,#research .nx-paper h3{color:#0b6459}
+@media(max-width:700px){
+ .nx-nav{grid-template-columns:1fr 1fr}
+ #research .nx-nav button{font-size:13px;padding:5px}
+ .nx-panel,.nx-proposal,.nx-paper,.nx-split>div{padding:14px}
+ .nx-split{grid-template-columns:1fr}
+ #research .nx-panel h2{font-size:21px}
+ #research .nx-panel p{font-size:14px}
+ .dr-lead{grid-template-columns:64px 1fr auto}
+}
+@media print{#companyReport.nx-paper{margin:0;padding:0;background:white}#companyReport.nx-paper h2{font-size:22pt}#companyReport.nx-paper .nx-source h3{margin-top:0}}
+.nx-proof{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.nx-proof span{background:#e9f2ef;color:#1d554e;border:1px solid #d4e5df;padding:7px 11px;border-radius:6px}
+#research .nx-panel details{margin-block:17px}
+#research .nx-paper{margin-top:0;border-top:4px solid #1b5a5a}
+#research .nx-paper h3{margin-top:12px}
+#research .nx-paper .nx-source{background:white;padding:14px;border-radius:7px}
+#research .nx-paper p{margin:5px 0;font-size:15px}
+#research .dr-mast small{letter-spacing:.04em}
+@media print{#companyReport.nx-paper .nx-source{margin:6pt 0;padding-top:6pt}#companyReport.nx-paper h3{margin-top:8pt}}

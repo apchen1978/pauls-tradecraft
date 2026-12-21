@@ -1,5 +1,28 @@
 import { test, expect } from '@playwright/test'
 
+for (const lang of ['zh','en']) test('Draft policy, approve, review, brief '+lang,async({page})=>{
+  await page.setViewportSize({width:lang==='zh'?390:1440,height:900})
+  await page.goto('/prototype/trade-radar/?lang='+lang+'&research=director')
+  const tab=i=>page.locator('.nx-nav button').nth(i).click()
+  await tab(1)
+  const field=page.locator('.nx-panel textarea').first()
+  await field.fill('{"route":"no","veto":"","gate":"open"}')
+  await page.click('.nx-panel .rd-tools button')
+  await expect(page.locator('.nx-proposal button')).toHaveCount(0)
+  await field.fill(lang==='zh'?'先找零售；先看通路':'Retail first; role first')
+  await page.click('.nx-panel .rd-tools button')
+  await expect(page.locator('.nx-proposal')).toContainText('Maple Trail')
+  await expect(page.locator('.dr-result h2')).toHaveText('Harbour Pet')
+  await page.click('.nx-proposal button')
+  await expect(page.locator('.dr-result h2')).toHaveText('Maple Trail')
+  await tab(2)
+  await expect(page.locator('.nx-panel')).toContainText('Maple Trail')
+  await tab(3)
+  await page.locator('.nx-panel textarea').first().fill('Internal review')
+  await expect(page.locator('.nx-paper')).toContainText('Internal review')
+  expect(await page.locator('#research').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+})
+
 test('Director reranks the same companies and defers when no evidence qualifies',async({page})=>{
   await page.goto('/prototype/trade-radar/?lang=en&research=director')
   const first=page.locator('.dr-result h2')
