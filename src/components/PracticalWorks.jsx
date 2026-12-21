@@ -234,7 +234,7 @@ const FEATURED_COPY = {
       },
       "practical-tea-concierge": {
         role: "AI 客服 · 該轉人工就轉",
-        body: "試問送禮、沖泡或團購。常見問題按店家資料回答；折扣、交期等例外留給店主確認。",
+        body: "先用店家資料與規則試問，再用自己的金鑰接上 Gemini，讓 AI 理解送禮需求。折扣與交期由店主確認。",
         cta: "到雲霧茶室問一句",
       },
     },
@@ -252,7 +252,7 @@ const FEATURED_COPY = {
       },
       "practical-tea-concierge": {
         role: "AI customer service · Hand off the exceptions",
-        body: "Ask about gifts, brewing or a group order. The demo uses the shop’s information and leaves discounts and delivery commitments to the owner.",
+        body: "Try the shop rules first. Connect Gemini with your key to discuss a gift in your own words. The shop approves discounts and delivery dates.",
         cta: "Ask the tea concierge a question",
       },
     },

@@ -10,8 +10,8 @@ const features = {
   },
   quiet: {
     href: "/prototype/three-days-of-quiet/",
-    zh: ["三天沒回", "週一寄出的報價，週四還沒回音。", "飯店採購經理的信箱那頭，可能發生了什麼？換個角度讀這三天的沉默。", "打開收件匣"],
-    en: ["Three Days of Quiet", "You sent the quote on Monday. Still no reply on Thursday.", "What might be happening at the hotel? Consider what three days without a reply could mean before you follow up.", "Open the inbox"],
+    zh: ["三天沒回 · AI 協作原型", "週一寄出的報價，週四還沒回音。", "先看買家提過預算時，跟進問題怎麼變。再選「帶入我的案例」，貼回 AI 的反問或連接 Gemini。", "挑戰我的判斷"],
+    en: ["Three Days of Quiet · AI prototype", "You sent the quote on Monday. Still no reply on Thursday.", "See how a budget concern changes the follow-up. Choose “Use my case” to paste an AI reply or connect Gemini.", "Challenge Me"],
   },
   listen: {
     href: "https://apchen1978.github.io/one-listen/",

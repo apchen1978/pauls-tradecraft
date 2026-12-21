@@ -20,6 +20,7 @@ import WellSaidFeature from "./components/WellSaidFeature.jsx";
 import Showcase from "./components/Showcase.jsx";
 import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
+import AIPrototypeGuide from "./components/AIPrototypeGuide.jsx";
 import FlowLine from "./components/FlowLine.jsx";
 import Garage, { GamingWorld, EverydayWorkshop } from "./components/Garage.jsx";
 import Capabilities from "./components/Capabilities.jsx";
@@ -85,6 +86,7 @@ export default function BelowFold({ onReady }) {
       <WellSaidFeature />
       <PracticalSpotlight />
       <CollaborationStrip />
+      <AIPrototypeGuide />
       <AiLabEntry />
       {/* Paul 2026-12-14: animations stay in the open path, not behind a fold. The market-signal sequence
           (12 signals filtered stage by stage, one released by a person) plays as it scrolls into view. */}

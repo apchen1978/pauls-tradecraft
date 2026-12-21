@@ -793,7 +793,7 @@ const dict = {
       spark: "最初的那個夢，你還記得嗎？",
       note: "鎖住副歌第一句，試讀三種不同的下一句。也可以帶著自己的詞稿和 AI 一起改，把最像你的版本留下來。",
       cta: "一起寫詞",
-      boundary: "預寫示範免金鑰 · 可貼回 AI 改寫或自備 Gemini 金鑰 · 成效未驗證",
+      boundary: "AI 協作原型 · 預寫示範免金鑰 · 可貼回改寫或連接 Gemini · 成效未驗證",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",
@@ -895,7 +895,7 @@ const dict = {
           spark: "同一款窗簾，經銷商問庫存，設計師看光線。你先講哪一句？",
           note: "向四種模擬買家提案，聽完追問再改稿。也能帶入自己的產品，請 AI 扮演買家，逐條核對提案與產品資料。",
           cta: "試著說服買家",
-          boundary: "預寫示範 · 可選用外部 AI · 提案需人工核對 · 成效未驗證",
+          boundary: "AI 協作原型 · 預寫示範，可貼回或連接 Gemini · 人工核稿 · 成效未驗證",
           href: "/prototype/four-pitches/",
         },
         {
@@ -983,7 +983,7 @@ const dict = {
           spark: "報價寄出三天沒回，你會先降價 5% 嗎？",
           note: "換一條買家線索，看看 Challenge Me 會怎麼反問你。比較三版英文跟進稿，也能帶入自己的案例，請 AI 找出判斷盲點。",
           cta: "挑戰我的判斷",
-          boundary: "預寫示範 · 可選用外部 AI · 不自動寄信 · 成效未驗證",
+          boundary: "AI 協作原型 · 預寫示範，可貼回或連接 Gemini · 不自動寄信 · 成效未驗證",
           href: "/prototype/three-days-of-quiet/",
         },
         {
@@ -1953,7 +1953,7 @@ const dict = {
       spark: "Do you remember the dream that started it all?",
       note: "Lock the first line of the chorus and try three ways to follow it. Or bring your own lyrics, rewrite a line with AI and keep the take that sounds like you.",
       cta: "Write together",
-      boundary: "Prewritten demo · No key needed · Paste an AI reply or use your own Gemini key · Outcomes unverified",
+      boundary: "AI prototype · Prewritten demo · Paste a rewrite or connect Gemini · Outcomes unverified",
     },
     garage: {
       eyebrow: "Digital Garage · My creative-thinking garden",
@@ -2055,7 +2055,7 @@ const dict = {
           spark: "Same curtain. A distributor asks about stock. A designer asks about light. How do you open?",
           note: "Pitch to four simulated buyers and revise after each objection. Or bring your own product, let AI play the buyer and check your claims against the fact sheet.",
           cta: "Pitch to a buyer",
-          boundary: "Prewritten demo · Optional external AI · Human review required · Outcomes unverified",
+          boundary: "AI prototype · Prewritten demo, paste or Gemini · Human review required · Outcomes unverified",
           href: "/prototype/four-pitches/",
         },
         {
@@ -2143,7 +2143,7 @@ const dict = {
           spark: "Three days without a reply. Would you cut your price by 5%?",
           note: "Change one buyer signal and see how Challenge Me questions your next move. Compare three follow-up drafts or ask AI to challenge your own case.",
           cta: "Challenge Me",
-          boundary: "Prewritten demo · Optional external AI · No email sent · Outcomes unverified",
+          boundary: "AI prototype · Prewritten demo, paste or Gemini · No email sent · Outcomes unverified",
           href: "/prototype/three-days-of-quiet/",
         },
         {
