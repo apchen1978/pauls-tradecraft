@@ -550,6 +550,9 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await page.setViewportSize({width,height:width===390?844:960})
     await page.goto('/prototype/trade-radar/?case=day&lang='+lang)
     const panel=page.locator('#firstOrder')
+    const heroBag=panel.locator('.day-product img')
+    await expect(heroBag).toHaveAttribute('src', /backpack-800\.webp\?v=\d+/)
+    await expect(page.locator('#markets img[src*="backpack-800"]')).toHaveAttribute('src',await heroBag.getAttribute('src'))
     const click=async k=>{
       await panel.locator('[data-day="'+k+'"]').click()
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
