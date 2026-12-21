@@ -4,7 +4,7 @@ const dict = {
   zh: {
     brand: "Paul's Tradecraft",
     brandNote: "作品集總覽",
-    nav: { questions: "能做什麼", portfolio: "作品", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", aiCollab: "AI 協作", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "商務英文", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
+    nav: { questions: "能做什麼", portfolio: "作品", selectedWorks: "精選作品", showcase: "沉浸典藏", works: "商業作品", aiLab: "AI Lab", aiCollab: "AI 協作", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "Well Said 全站", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       kicker: "Paul Chen · 國際業務 × AI",
       headline: "把判斷教給 AI，把經驗留給團隊",
@@ -1161,7 +1161,7 @@ const dict = {
   en: {
     brand: "Paul's Tradecraft",
     brandNote: "Portfolio",
-    nav: { questions: "What I do", portfolio: "Works", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", aiCollab: "AI collaboration", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Business English", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
+    nav: { questions: "What I do", portfolio: "Works", selectedWorks: "Selected Works", showcase: "Immersive Collection", works: "Business Works", aiLab: "AI Lab", aiCollab: "AI collaboration", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Well Said courses", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       kicker: "Paul Chen · International business × AI",
       headline: "Teach AI how you decide. Pass it on to your team.",
@@ -1530,13 +1530,13 @@ const dict = {
     },
     about: {
       eyebrow: "About Me",
-      headline: "My background in international sales",
-      intro: "Formerly an international sales and marketing director. Accounting degree from NCCU; 15 years in international sales and market development, focused on Southeast Asia, the Middle East, and mainland China, with additional exposure to Europe and the US.",
+      headline: "International sales experience",
+      intro: "I earned my accounting degree at National Chengchi University (NCCU). My 15 years in international sales include a role as sales and marketing director. I focused on Southeast Asia, the Middle East, and mainland China, with additional experience in Europe and the US.",
       narrative: [
-        "I brought European, American, and Japanese brands into mainland China, organized local teams, and managed frontline sales reps and sales assistants across exclusive stores, wholesale, and project sales.",
-        "Across manufacturing, finance, international trade, and supply chains, I’ve dealt with costs, quotations, customers, suppliers, payments, risk, and decisions made with incomplete information.",
-        "My approach starts with a buyer’s email. What can we promise? What do we need to check? Write down the reasons, then let another rep try the method on a different email.",
-        "Bringing real commercial and accounting judgment to AI adoption means knowing where automation creates leverage—and where human accountability must stay in the loop.",
+        "I brought European, American, and Japanese brands into mainland China and led local sales and support teams across retail, wholesale, and project sales.",
+        "Working across manufacturing, finance, trade, and supply chains taught me to assess pricing and payment risks with incomplete information.",
+        "I start with a buyer’s email. What can we promise? What needs checking? We write down why, then another rep tries the method on a new email.",
+        "My sales and accounting experience helps me decide where AI can save time and where a person needs to review the decision.",
       ],
       signature: {
         lead: ["Judgment defines the boundary.", "Research widens the view.", "Evidence determines action."],
@@ -1718,7 +1718,7 @@ const dict = {
           title: "Well Said · Business English, anytime",
           lens: "Content people open every day: turning expertise into something they can practise again and again.",
           tag: "Four accents · Speaking and writing · Negotiation Studio",
-          hook: "Practise hearing a buyer’s question and deciding how to respond.",
+          hook: "Practice hearing a buyer’s question and deciding how to respond.",
           teaches: "Listen to four accents, draft emails and record your replies. In Negotiation Studio, negotiate by text with a simulated buyer and review feedback on both language and business judgement.",
           cta: "Explore all lessons",
           boundary: "Practice demo / outcomes not validated. All questions are original and made for personal study. The practice interface is in Chinese.",
@@ -2326,7 +2326,7 @@ const titles = {
 };
 const ogDescriptions = {
   zh: "從第一張海外訂單開始，跟 Paul Chen 一起帶 AI 查證買家、覆核寄樣條件，把判斷方法交給下一位同事。",
-  en: "Work through a first overseas order with Paul Chen. Brief an AI assistant, check buyer evidence and leave a decision guide for the next rep.",
+  en: "Work through a first overseas order with Paul Chen. Brief an AI assistant, check buyer evidence, and leave a decision guide for the next rep.",
 };
 
 // 首頁可由 `?lang=en` 進入英文版（雙語 demo 的「回作品集」連結會帶此參數）。

@@ -69,13 +69,13 @@
     "supplier-scorecard"
   ],
   "works": [
-    "Multi-agent buyer research — Four AI assistants looked for industrial lighting buyers in the UAE. Reviewers rejected 12, 7 and 0 claims across three rounds. Eight firms passed the data checks. Only six had evidence of a buying role. No emails were sent.",
     "TradeRadar — Start with a 100-unit backpack trial. Then offer 500 units and a factory audit. See which markets and buyers move up the list and what evidence you still need.",
+    "Multi-agent buyer research — Four AI assistants looked for industrial lighting buyers in the UAE. Reviewers rejected 12, 7 and 0 claims across three rounds. Eight firms passed the data checks. Only six had evidence of a buying role. No emails were sent.",
     "Before Sailing — What if the buyer pays 30 days late? Negotiate payment terms, compare peak cash needs under both scenarios and check whether you would exceed your credit limit."
   ],
   "workLinks": [
-    "https://paulstradecraft.com/ai-lab/orchestration/?lang=en",
     "https://paulstradecraft.com/prototype/trade-radar/?lang=en",
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=en",
     "https://paulstradecraft.com/prototype/before-sailing/?lang=en"
   ],
   "processTitle": "Start with the first export order",

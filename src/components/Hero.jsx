@@ -28,7 +28,7 @@ export default function Hero() {
               height={1024}
               className="hero-starport"
               fetchPriority="high"
-              decoding="async"
+              loading="eager"
             />
           </picture>
           <TradeCompass />
@@ -55,7 +55,7 @@ export default function Hero() {
             </a>
             <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-cards-title`}>
               <span className="hidden md:inline">{lang === "en" ? "Real AI check: 6 of 8 kept" : "看 AI 查核實錄：8 家留 6 家"}</span>
-              <span className="md:hidden">{lang === "en" ? "Real check: 6 of 8" : "查核實錄 8→6"}</span> <ArrowUpRight size={15} aria-hidden />
+              <span className="md:hidden">{lang === "en" ? "AI check: 6 of 8 kept" : "AI 查核實錄 8→6"}</span> <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
         </div>

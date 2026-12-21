@@ -215,6 +215,14 @@
 #explore-work > details[open] > summary { background: #163545; }
 
 /* Profile */
+@media (min-width: 1024px) {
+  #about .about-principles:lang(en) {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    column-gap: 1rem;
+    align-items: center;
+  }
+}
 #about .about-principles { padding-block: 1.5rem 0; border-top: 1px solid var(--folio-rule); }
 .about-principles > p:first-child { font-family: var(--folio-display); letter-spacing: .04em; color: var(--folio-gold); }
 .about-principles .font-mono { color: #a7cfd1; }

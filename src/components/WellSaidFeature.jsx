@@ -15,7 +15,7 @@ export default function WellSaidFeature() {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{en ? "Featured · Negotiation Studio" : "商務英文 · Negotiation Studio"}</p>
             <h2 id="well-said-title" className="mt-2 text-3xl font-semibold tracking-tight text-gold md:text-4xl">Well Said</h2>
             <p className="mt-3 text-lg font-semibold text-ondark">{en ? "The buyer wants 10% off. What do you say next?" : "買家開口就要降價 10%，你會怎麼用英文接話？"}</p>
-            <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-moss md:text-base">{en ? "Pick one of six buyers for five rounds of written negotiation. Call Time Out to try a different tone. Two coaches help you refine your English and spot promises you may not be authorised to make." : "從六位模擬買家中選一位，用英文談五回合。卡住就按 Time Out，試試更委婉或堅定的說法。英文教練幫你修措辭，商務教練提醒你，哪句話可能讓買家以為折扣已經核准。"}</p>
+            <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-moss md:text-base">{en ? "Pick one of six buyers for five rounds of written negotiation. Call Time Out to try a different tone. Two coaches help you refine your English and spot promises you may not be authorized to make." : "從六位模擬買家中選一位，用英文談五回合。卡住就按 Time Out，試試更委婉或堅定的說法。英文教練幫你修措辭，商務教練提醒你，哪句話可能讓買家以為折扣已經核准。"}</p>
             <span className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
               {en ? "Start negotiating" : "進入談判實戰室"}
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" />

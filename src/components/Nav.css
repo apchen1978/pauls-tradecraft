@@ -83,6 +83,12 @@
 .portfolio-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .portfolio-list + .portfolio-list { border-top: 1px solid #c5dbe429; padding-top: .375rem; margin-top: .375rem; }
 .portfolio-header .portfolio-list a { white-space: normal; line-height: 1.35; padding: .5rem .625rem; }
+.portfolio-list a:only-child { grid-column: 1 / -1; }
+.portfolio-list:first-child a:first-child {
+  grid-column: 1 / -1;
+  color: #eccb94;
+  background: #eccb9410;
+}
 .portfolio-list a:hover { background-color: #ffffff0a; }
 .portfolio-list:last-child a { color: #efd2a1; }
 @media (min-width: 768px) {

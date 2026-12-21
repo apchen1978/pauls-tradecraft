@@ -18,7 +18,7 @@ export default function OrchestrationFeature() {
             sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
             width="800"
             height="450"
-            alt={en ? "A desk under lamps with a map, a compass, papers marked with red crosses, a magnifying glass and a stack of sealed letters" : "檯燈下的書桌：地圖、羅盤、畫了紅叉的文件、放大鏡和一疊封好的信"}
+            alt={en ? "A desk under lamps with a map, a compass, papers marked with red crosses, a magnifying glass, and a stack of sealed letters" : "檯燈下的書桌：地圖、羅盤、畫了紅叉的文件、放大鏡和一疊封好的信"}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -54,7 +54,7 @@ export default function OrchestrationFeature() {
               : "第一輪退回的 12 條說法中，有 10 條把公司列為經銷商，來源卻沒這麼寫。重做兩次後，8 家通過資料查核。負責人再看買方身分的證據，只留下 6 家。"}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
               {en ? "Review the evidence" : "查看退件與覆核紀錄"} <ArrowRight aria-hidden="true" />
             </span>
             <span className="text-xs text-ondark/80">{en ? "Names withheld · No emails sent" : "公司已匿名 · 未寄出信件"}</span>

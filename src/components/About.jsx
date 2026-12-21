@@ -27,14 +27,14 @@ export default function About() {
             <p className="mt-5 max-w-[56ch] text-base font-semibold leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
             <details className="mt-4" open={typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches}>
               <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
-                {lang === "zh" ? "帶隊經歷、工作原則與提案" : "Team leadership, principles and proposals"}
+                {lang === "zh" ? "帶隊經歷、工作原則與提案" : "Team leadership, principles, and proposals"}
               </summary>
-              <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base">
+              <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base lg:mt-2 lg:max-w-none lg:space-y-3 lg:leading-relaxed">
                 {t.about.narrative.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
-              <div className="about-principles mt-8 md:mt-10">
+              <div className="about-principles mt-8 lg:mt-6">
                 <p className="max-w-[28ch] text-xl font-semibold leading-[1.25] text-gold md:text-2xl">
                   {t.about.signature.lead.map((line) => (
                     <span key={line} className="block">
@@ -42,7 +42,7 @@ export default function About() {
                     </span>
                   ))}
                 </p>
-                <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-ondark/90 md:text-base">
+                <p className="mt-3 max-w-[42ch] lg:mt-0 text-sm leading-relaxed text-ondark/90 md:text-base">
                   {t.about.signature.support.map((line) => (
                     <span key={line} className="block">
                       {line}
@@ -59,7 +59,7 @@ export default function About() {
                   </p>
                 )}
                 {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
-                  <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/10 pt-4">
+                  <div className="mt-5 flex flex-wrap lg:col-span-full gap-2.5 border-t border-white/10 pt-4">
                     {t.about.playbookCta && (
                       <a
                         href={playbookHref}

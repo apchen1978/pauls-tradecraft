@@ -19,7 +19,7 @@ for (const lang of ["zh", "en"]) {
     expect(hrefs.slice(works, works + 3)).toEqual(["/?lang=" + lang + "&view=business", WELL_SAID, "/?lang=" + lang + "&view=more"]);
     const english = page.locator(`#portfolio-destinations a[href="${WELL_SAID}"]`);
     await expect(english).toBeVisible();
-    await expect(english).toHaveText(lang === "zh" ? "商務英文" : "Business English");
+    await expect(english).toHaveText(lang === "zh" ? "Well Said 全站" : "Well Said courses");
     await expect(english).toHaveAttribute("target", "_blank");
     await expect(english).toHaveAttribute("rel", /noopener/);
     // the desktop bar must not overflow horizontally
