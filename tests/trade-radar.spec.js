@@ -246,6 +246,7 @@ test('Portfolio return link follows the selected language',async({page})=>{
     await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
     for(const [lang,name] of [['zh','回到作品集'],['en','Back to portfolio']]){
       if(lang==='en') await page.locator('#language').click()
+      await expect(page).toHaveTitle(lang==='en'?'TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft':'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
       const home=page.getByRole('link',{name,exact:true})
       await expect(home).toHaveAttribute('href','/?lang='+lang+'#trade-radar')
       expect((await home.boundingBox()).height).toBeGreaterThanOrEqual(44)

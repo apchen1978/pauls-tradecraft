@@ -6,7 +6,7 @@
   "kicker": "Paul Chen · 國際業務 × AI · 國際業務暨行銷總監",
   "title": "把判斷教給 AI，把經驗留給團隊。",
   "positioning": "選路 · 選人 · 能不能承諾 · 算不算得過",
-  "subtitle": "從第一張海外訂單開始，把 15 年國際業務與帶隊經驗、政大會計的風險判斷，用在一封客戶來信。AI 查證，主管覆核，換位同事再試一次。",
+  "subtitle": "新客索樣超出預算，該寄嗎？從第一張海外訂單開始，查採購權、算寄樣成本，再決定何時交主管核准。",
   "stats": [
     {
       "value": "955",
@@ -43,7 +43,7 @@
     }
   ],
   "leverageTitle": "HOW I WORK · 人定標準，AI 加速驗證",
-  "leverage": "用 TradeRadar 演練新客索樣。AI 先算費用，主管補上採購權與批樣條件，再換一封信檢查規則。AI Lab 提供公司範本與匿名查核實錄。",
+  "leverage": "把 15 年國際業務與帶隊經驗、政大會計的風險判斷，寫成團隊可用的規則。AI 整理依據，主管覆核，再讓同事用另一封信驗收。",
   "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE 製作與發行",
   "garageTitle": "把空間、音樂與故事做成能公開發行的內容。",
   "garageBody": "我定企劃與敘事，和 AI 從分鏡、原創配樂做到字幕、縮圖與發行。公開作品包括《雨霽首班車》。",
@@ -90,5 +90,7 @@
   ],
   "processTitle": "START WITH ONE QUESTION · 從一個問題開始",
   "process": "從一個卡住現場的問題開始——一筆拿不準毛利的報價、一條待開拓的新市場，或想導入 AI 的業務流程。先拆清卡點，再決定最小可落地的下一步。",
-  "disclaimer": "示範案例使用範例資料，成效未驗證。"
+  "disclaimer": "示範案例使用範例資料，成效未驗證。",
+  "leadDemo": "TradeRadar 海外商機雷達　｜　帶 AI 處理一封索樣信 →",
+  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&case=day"
 }

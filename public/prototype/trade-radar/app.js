@@ -235,6 +235,7 @@ function shell() {
   mountPet()
   mountWall()
   document.documentElement.lang=zh?'zh-Hant':'en'
+  document.title = t('TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft', 'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
