@@ -1,0 +1,220 @@
+/* TradeRadar 4.0: enterprise workspace. Loaded last. It restyles the shell, the market strip, the toolbar and
+   the company table; scoring, ranking and the supply trials are untouched. */
+:root{--gold:#cda668;--gold-soft:#f3e6cd;--forest:#0f3a35;--row:56px}
+.wrap{width:min(1560px,96%)}
+.fit-value,.score,.source-count,.gate-pill,#radar-kpi strong,.tabs b,.meta{font-variant-numeric:tabular-nums}
+
+/* Header */
+header{background:#fffdf9;border-bottom:1px solid #e2ddd0}
+header .wrap{min-height:56px;gap:10px}
+#home{min-height:44px;padding:3px 13px 3px 4px;font-size:13px;box-shadow:none}
+#home svg{width:26px;height:26px}
+.portfolio-name{font-size:15px;margin-left:2px;padding-left:12px}
+#mode{font-size:12px;padding:3px 9px}
+header button{min-height:38px}
+header #mode{white-space:nowrap}
+header #apiBlueprintOpen{background:var(--forest);border-color:var(--forest);color:#ffe3b0;font-size:13.5px;font-weight:650;white-space:nowrap}
+header #apiBlueprintOpen:hover{background:#17504a}
+
+/* Title strip: name, brand line, four figures and the assistant tools in one row */
+body:has(#journey) #hero,#hero{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 26px;min-height:0;margin-top:10px;
+  padding:9px 18px;border-radius:12px;color:#fff;background:linear-gradient(100deg,#0c2f2c,#14463f);border-bottom:2px solid var(--gold)
+}
+body:has(#journey) #hero:before,#hero:before{display:none}
+body:has(#journey) #hero h1,#hero h1{font-size:21px;line-height:1.25;letter-spacing:-.4px}
+#hero h1 span{font-size:14px;color:#ffd79b;font-weight:550}
+#hero .radar-signature{font-size:14px;line-height:1.35;margin:0}
+body:has(#journey) #hero p,#hero p{display:block;margin:0;font-size:11.5px;line-height:1.4;color:#c5dcd6}
+#radar-kpi{grid-column:auto;grid-row:auto;border:0;padding:0;display:flex;justify-content:center;gap:0}
+#radar-kpi div{display:grid;gap:0;padding:0 16px;border-left:1px solid #ffffff2b;justify-items:start}
+#radar-kpi div:first-child{padding-left:16px;border-left:1px solid #ffffff2b}
+#radar-kpi strong{font-size:22px;line-height:1.15}
+#radar-kpi span{font-size:11.5px;white-space:nowrap}
+#radar-kpi meter{display:none}
+#hero .radar-actions{grid-column:auto;gap:6px;flex-wrap:nowrap}
+#hero .radar-actions button,#hero #director-open,#hero #executive-open,#hero #guideOpen{min-height:36px;padding:4px 11px;font-size:13px;white-space:nowrap;color:#f6efe0;background:#ffffff14;border:1px solid #ffffff38}
+#hero .radar-actions button:first-child{color:#2c220f;background:#f2d6a2;border-color:#f2d6a2}
+#hero .radar-actions button:hover{filter:none;border-color:#ffe0a6;background:#ffffff26}
+#hero .radar-actions button:first-child:hover{background:#ffe5b8}
+
+/* Market strip: the six product pictures stay */
+#markets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+body:has(#journey) #markets button,#markets button{
+  display:grid;grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;gap:0 10px;align-items:center;
+  min-height:58px;padding:4px;border-radius:10px;text-align:left;position:relative;overflow:hidden
+}
+#markets button img{grid-row:1/3;width:68px;height:48px;border-radius:7px}
+#markets button b,body:has(#journey) #markets button:last-child b{align-self:end;font-size:11px;line-height:1.3;letter-spacing:.06em;padding:0;min-width:0;width:auto}
+#markets button>span{align-self:start;font-size:14px;line-height:1.25;overflow:hidden}
+#markets button>span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#markets small{display:none}
+#markets .compact-label{display:none!important}
+#markets .long-label{display:block!important}
+#markets button[aria-pressed=true]{background:#fff;border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest),inset 0 -4px var(--gold)}
+#markets button[aria-pressed=true]>span{font-weight:700;color:var(--forest)}
+
+#method{margin-top:8px;border-radius:10px}
+#method summary{min-height:36px;padding:5px 16px;font-size:13.5px}
+#method summary:after{font-size:17px}
+
+/* Workspace columns. Folding the filters gives the table their width. */
+.grid{gap:10px;margin-top:8px}
+@media(min-width:1100px){
+  .grid{grid-template-columns:212px minmax(0,1fr) 344px}
+  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr) 344px}
+}
+@media(min-width:1280px){
+  .grid{grid-template-columns:240px minmax(0,1fr) 370px}
+  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr) 400px}
+}
+@media(min-width:1400px){.grid{grid-template-columns:240px minmax(0,1fr) 400px}}
+@media(min-width:761px) and (max-width:1099px){
+  .grid{grid-template-columns:216px minmax(0,1fr)}
+  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr)}
+}
+.grid>*{border-radius:12px;box-shadow:none}
+#filters>summary{height:46px;padding:0 14px;font-size:13.5px;gap:8px;white-space:nowrap}
+#filters form{gap:11px;padding:12px 14px 16px}
+#filters label{font-size:13px}
+@media(min-width:761px){
+  #filters:not([open])>summary{height:auto;min-height:150px;padding:14px 0;border:0;writing-mode:vertical-rl;justify-content:flex-start;gap:8px}
+  #filters:not([open])>summary:after{margin:0;order:-1}
+}
+
+/* Toolbar */
+#results{container-type:inline-size}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-right:12px}
+.bar .tabs{flex:1 1 auto;height:46px;padding:0 0 0 14px;border:0;gap:14px;justify-content:flex-start}
+.bar .tabs button{white-space:nowrap;font-size:13.5px}
+.bar .toolbar{flex-wrap:nowrap;padding:0;gap:6px}
+.toolbar select{height:34px;padding:2px 6px;font-size:13px;max-width:118px}
+.toolbar #export{min-height:34px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.bar+.bar{border-top:1px solid var(--line);padding:5px 12px 3px 14px}
+.lens-bar{flex:1 1 320px;margin:0;padding:0;border:0;background:none}
+.lens-row{justify-content:flex-start}
+.lens-label{font-size:12px;letter-spacing:0;text-transform:none}
+.lens-group button{min-height:28px;padding:2px 10px;font-size:12.5px}
+.lens-note{margin-top:2px;font-size:11.5px;line-height:1.4}
+#termsJump,#openCompare{min-height:32px;padding:3px 10px;font-size:12.5px;white-space:nowrap}
+.meta{padding:0 14px;font-size:12px}
+.legend{padding:0 14px 6px;font-size:11.5px;line-height:1.45}
+.ranking-scope{margin:0;padding:6px 14px;border:0;border-bottom:1px solid #eadfc8;border-radius:12px 12px 0 0;background:#fdf8ec;color:#5d4a25;font-size:12px;line-height:1.4}
+
+/* Company table */
+.lead-head,.lead>button{display:grid;grid-template-columns:30px minmax(0,1fr) 44px 34px 48px 44px 58px;column-gap:8px;align-items:center;padding:0 88px 0 14px}
+.lead-head{position:relative;height:30px;background:#f3f5f0;border-block:1px solid var(--line);font-size:11.5px;font-weight:650;color:#4a625c}
+.lead-head span{white-space:nowrap}
+.lead-head span:first-child{grid-column:1/3}
+.lead-head span:nth-child(2){text-align:right}
+.lead-head span:nth-child(n+3){text-align:center}
+.lead-head span:last-child{position:absolute;right:12px;width:72px}
+.lead{border-top:0;border-bottom:1px solid #e8ece7}
+.lead>button{min-height:var(--row);padding-block:6px;font-weight:450}
+.lead:nth-child(odd){background:#fcfdfb}
+.lead.selected{background:#eaf4ee;box-shadow:inset 3px 0 var(--gold)}
+.lead .mark{width:30px;height:30px;border-radius:7px;background:#e3ebe5;color:#2b524a;font:650 11.5px Geist,system-ui}
+.lead .identity{min-width:0;line-height:1.3}
+.lead .identity strong{display:block;font-size:14.5px;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .identity small{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .supply-gap{margin:2px 4px 0 0;padding:0 6px;border-color:#d9ab8c;background:#fff4ec;color:#87431f;font-size:11.5px;font-weight:600;line-height:1.5}
+.fit-value{text-align:right;font-size:16px;font-weight:680;color:var(--forest)}
+.lead .score{justify-self:center;min-width:28px;min-height:24px;padding:1px 6px;font-size:13px;border-radius:6px}
+.lead .score.na{grid-column:3/5;justify-self:end;font-size:11.5px}
+.facts{display:contents}
+.facts .unit{display:none}
+.facts>*{justify-self:center;font-size:12.5px;white-space:nowrap}
+.source-count{color:#3f5a55;font-weight:600}
+.source-count[data-sources="0"]{color:#8b4a2a}
+.facts .gate-pill{margin:0;padding:1px 6px;font-size:12px}
+.gate-pill.gate-none{background:none;color:#5c706b;font-weight:500}
+.stage-pill{border-radius:999px;padding:1px 7px;font-size:11.5px;color:#51655f;background:#eef1ed}
+.facts .stage-pill{font-size:11.5px}
+.stage-pill[data-stage=reviewing]{background:#e2ecf8;color:#28527f}
+.stage-pill[data-stage=hold]{background:#fbeccd;color:#79500f}
+.actions{top:50%;bottom:auto;right:12px;transform:translateY(-50%)}
+.actions button{width:36px;min-height:36px;padding:0;color:#5d746e}
+
+@container (max-width:690px){
+  .bar .toolbar{flex:1 1 auto;padding:0 0 6px 14px}
+  .bar .toolbar #export{margin-left:auto}
+}
+
+/* Where the table column is narrow, each company becomes a compact entry instead of a squeezed row. */
+@container (max-width:545px){
+  .lead-head{display:none}
+  .lead>button{grid-template-columns:minmax(0,1fr) 38px 34px;row-gap:3px;padding:8px 92px 8px 12px}
+  .lead .mark{display:none}
+  .lead .score.na{grid-column:2/4}
+  .facts{display:flex;flex-wrap:wrap;gap:2px 10px;grid-column:1/-1}
+  .facts .unit{display:inline}
+  .facts .gate-pill.gate-none{padding-inline:0}
+  #list{border-top:1px solid var(--line)}
+}
+
+@media(max-width:1399px){
+  #markets .compact-label{display:block!important}
+  #markets .long-label{display:none!important}
+}
+@media(max-width:1180px){
+  body:has(#journey) #hero,#hero{grid-template-columns:minmax(0,1fr) auto}
+  #radar-kpi{grid-column:2;grid-row:1}
+  #hero .radar-actions{grid-column:1/-1;grid-row:auto;overflow-x:auto;justify-content:flex-start}
+}
+@media(max-width:940px){.portfolio-name{display:none}header #mode{white-space:normal}#share{padding-inline:8px}}
+@media(max-width:1080px){
+  #markets{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:3px}
+  body:has(#journey) #markets button,#markets button{flex:0 0 158px;scroll-snap-align:start}
+}
+@media(max-width:760px){
+  header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;min-height:52px;gap:5px 6px;padding:5px 0}
+  header button,#home,#hero .radar-actions button,#hero #director-open,#hero #executive-open,#hero #guideOpen{min-height:44px}
+  #home{justify-self:start;max-width:100%;padding:5px 8px 5px 4px;font-size:12px;gap:4px}
+  header #apiBlueprintOpen{padding:4px 8px;font-size:12px}
+  #home svg{width:24px;height:24px;padding:5px}
+  #homeLabel{overflow:hidden;text-overflow:ellipsis}
+  #share{margin-left:0;min-width:44px;padding:4px 7px}
+  #shareLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #share.is-copied #shareLabel{position:static;width:auto;height:auto;clip-path:none}
+  #language{min-width:44px;padding:4px 6px}
+  #mode{order:1;grid-column:1/-1;width:100%;max-width:none;margin:0;padding:1px 6px;font-size:11px;line-height:1.5;text-align:center}
+  body:has(#journey) #hero,#hero{grid-template-columns:minmax(0,1fr);gap:5px;padding:9px 12px;margin-top:7px}
+  #hero h1,body:has(#journey) #hero h1{font-size:18px}
+  #hero h1 span{display:inline;font-size:13px}
+  #hero .radar-signature{font-size:13px}
+  body:has(#journey) #hero p,#hero p{display:none}
+  #radar-kpi{grid-column:auto;grid-row:auto;justify-content:space-between}
+  #radar-kpi div,#radar-kpi div:first-child{display:flex;align-items:baseline;gap:4px;padding:0;border:0;text-align:left}
+  #radar-kpi strong{font-size:16px}
+  #radar-kpi span{font-size:10.5px}
+  #hero .radar-actions{gap:5px;margin-inline:-4px}
+  #hero .radar-actions button{flex:0 0 auto}
+  #markets{margin-top:6px;gap:6px}
+  body:has(#journey) #markets button,#markets button{flex:0 0 122px;grid-template-columns:46px minmax(0,1fr);gap:0 7px;min-height:50px;padding:3px}
+  #markets button img{width:46px;height:42px}
+  #markets button b,#markets button>span{align-self:auto;font-size:12px;text-align:left}
+  #method{margin-top:6px}
+  #method summary{min-height:44px;padding:4px 12px;display:flex}
+  #method:not([open]) summary span{display:none}
+  .grid{margin-top:6px;gap:6px}
+  #filters>summary{height:44px}
+  .bar .tabs{flex-basis:100%;height:44px;padding:0 10px;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line)}
+  .bar .tabs button{font-size:13px}
+  .bar{padding-right:10px}
+  .toolbar select{width:0;min-width:0;max-width:none;height:44px;flex:1 1 0;font-size:13px}
+  .toolbar #export,#termsJump,#openCompare{min-height:44px}
+  .lens-group button{min-height:44px;padding:2px 8px}
+  .lens-label{display:none}
+  .bar+.bar{padding:3px 10px}
+  .lens-bar{flex-basis:0}
+  .meta,.legend{padding-inline:12px}
+  .actions{right:4px}
+  .actions button{width:44px;min-height:44px}
+}
+@media(max-width:359px){
+  header .wrap{gap:4px}
+  #home{padding-right:7px}
+  .lens-bar{flex-basis:100%}
+  #radar-kpi{flex-wrap:wrap}
+  header #apiBlueprintOpen{white-space:normal;max-width:84px;line-height:1.2}
+}

@@ -284,6 +284,7 @@ function shell() {
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
+  $('apiBlueprintOpen').textContent=t('AI buyer research','AI 買家研究室')
   clearTimeout(shareTimer)
   $('share')?.classList.remove('is-copied')
   if($('shareLabel')) $('shareLabel').textContent=t('Share','分享')
@@ -297,7 +298,6 @@ function shell() {
     <button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
     <button id="executive-open" type="button" aria-haspopup="dialog">${t("Overview","總監戰情室")} ↗</button>
     <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")} ↗</button>
-    <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog">${t('Find real companies','找更多真實公司')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
   updateResume()
@@ -314,6 +314,9 @@ function shell() {
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' || m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+  // Keep the chosen market in view when the strip scrolls sideways.
+  const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
+  if(chosen && strip.scrollWidth>strip.clientWidth) strip.scrollLeft=chosen.offsetLeft-strip.offsetLeft-12
   if(!supply.hidden){
     const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
     tab.querySelector('b').textContent='SG / AE'
@@ -384,17 +387,17 @@ function tools() {
   $('radar-kpi').innerHTML=stats.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span>
     <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
   const shortCount=ids('short').length
-  $('tools').innerHTML=`<div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
+  $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
-    ${applied&&listOpen?`<button id="termsJump">${t('Supply terms','供貨條件')} ↓</button>`:''}
-    ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
     <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Tier A only','只看 A 級')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
-    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
-    ${renderLensBar(lens,zh)}
+    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div></div>
+    <div class="bar">${renderLensBar(lens,zh)}
+    ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
+    ${applied&&listOpen?`<button id="termsJump">${t('Supply terms','供貨條件')} ↓</button>`:''}</div>
     <div class="meta" aria-live="polite">${view==='all'?
       t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
-      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}</div>
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?' · '+t('Every row still needs verification','每一家都待查證'):''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
 
@@ -425,15 +428,20 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   spares:t('Spare parts do not meet this route’s need','備品條件未符合')
 })[k])
 function list() {
-  $('list').innerHTML=visible.map(r=>{
+  const head=visible.length?`<div class="lead-head" aria-hidden="true"><span>${t('Company / channel','公司／通路')}</span><span>${t('Fit','匹配度')}</span><span>${t('Tier','等級')}</span><span>${t('Sources','來源')}</span><span>${t('Checks','查核')}</span><span>${t('Status','狀態')}</span><span>${t('Actions','動作')}</span></div>`:''
+  $('list').innerHTML=head+visible.map(r=>{
     const checks=getChecks(r.id)
-    const gate=checks.length?evaluateGate(r,checks,zh):null
-    const gateTag=gate?` <em class="gate-pill gate-${gate.level}">${t('Gate','查核')} ${gate.done}/${gate.total}</em>`:''
+    const gate=evaluateGate(r,checks,zh), n=r.evidence.length, st=state(r.id).status
+    // Every sample market has one country, so the row names it only in lists that mix searches.
+    const why=[label(types[r.type]),view==='all'?null:label(r.country),reason(r)].filter(Boolean).join(' · ')
     return `<article class="lead ${selected===r.id?'selected':''}">
     <button data-open="${r.id}" aria-label="${esc(r.name)}" aria-expanded="${selected===r.id && !mobile.matches}">
       ${mark(r)}<span class="identity"><strong>${esc(r.name)}</strong>
-      <small>${label(types[r.type])} · ${label(r.country)}</small></span>${badge(r)}
-      <span class="info">${reason(r)}${supplyLabels(r).map(v=>` <em class="supply-gap">${v}</em>`).join('')}<small>${tr(r.confidence)} · ${tr('pending')} · ${tr(state(r.id).status)}${gateTag}</small></span></button>
+      <small title="${esc(why)}">${esc(why)}</small>${supplyLabels(r).map(v=>`<em class="supply-gap">${v}</em>`).join('')}</span>
+      ${r.score===null?'':`<span class="fit-value" aria-hidden="true">${r.score}</span>`}${badge(r)}
+      <span class="facts"><span class="source-count" data-sources="${Math.min(n,2)}"><span class="unit">${t('Sources','來源')} </span>${n}</span>
+      <span class="gate-pill gate-${checks.length||r.supplyGaps?.length?gate.level:'none'}"><span class="unit">${t('Checks','查核')} </span>${gate.done}/${gate.total}</span>
+      <span class="stage-pill" data-stage="${st}">${tr(st)}</span></span></button>
     <div class="actions">${bookmark(r,'star')}${bookmark(r,'short')}</div></article>`
   }).join('') ||
     `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
