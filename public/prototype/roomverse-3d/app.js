@@ -583,6 +583,28 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   tvWallPiece(new THREE.BoxGeometry(1.58, .94, .075), tvFrameMat, 0, 1.76, FRONT - .24, "tv-frame");
   const tvScreen = tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvScreenMat, 0, 1.76, FRONT - .282, "tv-screen", false);
   tvScreen.rotation.y = Math.PI;
+  // Paul 2026-12-23: switched off, the screen was one flat black sheet. A second plane 2 mm in front carries what its glass would mirror from the sofa side, soft and faint: the window (to the visitor's
+  // right, as in a mirror), the framed painting, the paper lantern and the two lamps, and a long diagonal sheen. It adds light only; its strength follows the feeling and almost vanishes on series night.
+  const tvGlassTex = canvasTex(512, 290, (ctx, w, h) => {
+    const X = (x) => (.5 - x / 1.48) * w, Y = (y) => (1 - (y - 1.34) / .84) * h, S = w / 1.48; // metres on the screen, seen from the room
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    const sheen = ctx.createLinearGradient(0, h, w, 0); sheen.addColorStop(0, "rgba(255,240,220,0)"); sheen.addColorStop(.52, "rgba(255,240,220,.05)"); sheen.addColorStop(.6, "rgba(255,240,220,.13)"); sheen.addColorStop(.72, "rgba(255,240,220,.04)"); sheen.addColorStop(1, "rgba(255,240,220,.08)");
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(2px)";
+    const pane = ctx.createLinearGradient(0, Y(1.82), 0, Y(1.34)); pane.addColorStop(0, "#e39a78"); pane.addColorStop(.42, "#ffb052"); pane.addColorStop(1, "#8f5a14");
+    ctx.fillStyle = pane; for (const x of [-.40, -.64]) ctx.fillRect(X(x), Y(1.815), .22 * S, .60 * S);
+    ctx.fillStyle = "#000"; ctx.fillRect(X(-.39), Y(1.63), .49 * S, .022 * S);
+    ctx.fillStyle = "rgba(170,130,90,.30)"; ctx.fillRect(X(-.30), Y(1.86), .10 * S, .56 * S); // a curtain
+    ctx.fillStyle = "rgba(150,110,80,.40)"; ctx.fillRect(X(.44), Y(1.83), .58 * S, .41 * S); ctx.fillStyle = "rgba(60,58,52,.9)"; ctx.fillRect(X(.40), Y(1.80), .50 * S, .35 * S); // the painting over the sofa
+    // the paper lantern on its cord, and the two lamp shades, each with a small warm halo
+    const halo = (x, y, r, a) => { const g = ctx.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * S); g.addColorStop(0, `rgba(255,170,70,${a})`); g.addColorStop(1, "rgba(255,150,60,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
+    halo(.02, 1.97, .20, .30); halo(-.33, 1.50, .16, .26); halo(.66, 1.42, .18, .26);
+    ctx.fillStyle = "#ffbe6a"; ctx.beginPath(); ctx.arc(X(.02), Y(1.97), .062 * S, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(X(.02) - 1, Y(2.18), 2, .16 * S);
+    ctx.fillStyle = "#f2a24e"; for (const [x, y, k] of [[-.33, 1.50, 1], [.66, 1.42, .9]]) { ctx.beginPath(); ctx.moveTo(X(x) - .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .058 * S * k, Y(y - .05)); ctx.lineTo(X(x) - .058 * S * k, Y(y - .05)); ctx.fill(); }
+    ctx.filter = "none";
+  });
+  const tvGlassMat = new THREE.MeshBasicMaterial({ map: tvGlassTex, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+  tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvGlassMat, 0, 1.76, FRONT - .284, "tv-glass-reflection", false).rotation.y = Math.PI;
   tvWallPiece(new THREE.BoxGeometry(1.5, .014, .012), tvStripMat, 0, 1.285, FRONT - .282, "tv-screen-lower-light", false);
   tvWallPiece(new THREE.PlaneGeometry(1.85, .28), tvWashMat, 0, 1.19, FRONT - .165, "tv-screen-wall-wash", false).rotation.y = Math.PI;
   // Grounded low cabinet with two quiet door faces and small brass pulls; no exposed wires.
@@ -3371,7 +3393,8 @@ let lanternMat = null;
     // Baked marker writing on the 60×90 cm face. Measured on the picture: main caps 4.0 cm
     // (the F in "Fri dinner 7pm" is 4.0 cm), note caps 3.0 cm, stroke 3.3 mm.
     // That dinner line is 30.5 cm across, half of the 60 cm width.
-    boardFaceMat.map = boardArtTexture("home-board-en-v5"); boardFaceMat.color.set("#ffffff"); boardFaceMat.needsUpdate = true;
+    // v6 (Paul 2026-12-23, the lower half was empty): the same writing plus a marker doodle along the bottom, home, a little train and a mountain with a flag, in the same black and red.
+    boardFaceMat.map = boardArtTexture("home-board-en-v6"); boardFaceMat.color.set("#ffffff"); boardFaceMat.needsUpdate = true;
     homeBoard.userData.lang = pack;
   }
   showBoardLanguage(lang);
@@ -3646,7 +3669,7 @@ let lanternMat = null;
     // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
     // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
     // foreground occlusion on both desktop and phone record views.
-    const plaqueAt = { x: -2.42, z: .815, yaw: Math.PI / 2 - .14 };
+    const plaqueAt = { x: -2.42, z: .794, yaw: Math.PI / 2 - .14 };
     const shepherdPlaque = buildShepherdPlaque({
       THREE,
       mergeGeometries,
@@ -3775,8 +3798,9 @@ let lanternMat = null;
     const m = MOODS[mood];
     const tint = { ...COOL_ROOM_TINT, ...MOOD_ROOM_TINT[mood] };
     const screenLevel = ({ rain: .1, family: .08, tech: .15, chic: .08, slow: .07, golden: .07, tv: .46 })[mood];
+    const tvGlass = ({ rain: .2, family: .3, tech: .14, chic: .3, slow: .3, golden: .36, tv: .035 })[mood];
     return {
-      hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
+      tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
       sofaBounce: mood === "tv" ? .72 : 0,
       floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
@@ -3796,6 +3820,7 @@ let lanternMat = null;
     shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.55, .35 + v.fill * .73); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
     if (tvScreenArtLoaded) tvScreenMat.color.setScalar(v.screenLevel);
+    tvGlassMat.opacity = v.tvGlass;
     updateRightArtLight(v);
     updateLeftArtLight(v);
     // The hall stand uses the same lamps. Only the soft floor contact lifts in brighter moods.
