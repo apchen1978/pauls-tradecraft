@@ -1,16 +1,23 @@
 import {routes,audits,defaults,compare} from './supply.js'
 
 import {journey,restart} from './journey.js?v=10'
+import {backpackBuyer} from './backpack-buyer.js?v=1'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
 const briefs=routes.map(r=>({...r}))
+// Set while the desk is mounted, so excluding a company can redraw the buyer alone.
+let drawBuyer=null
+export const refreshSupplyBuyer=()=>drawBuyer?.()
+export function clearSupplyBuyer(){drawBuyer=null;backpackBuyer.clear()}
 export function resetSupply(moq=defaults.moq){
   restart()
+  backpackBuyer.clear()
   Object.assign(offer,defaults,{moq})
   briefs.forEach((b,i)=>Object.assign(b,routes[i]))
 }
 
-export function supplyDesk(pool,zh,notify,onCompare){
+// excluded: () => ids of the companies the visitor ruled out
+export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
   const t=(cn,en)=>zh?cn:en
   const tr=pair=>pair[zh?0:1]
   const unit=t('件','units'), day=t('天','days')
@@ -26,6 +33,8 @@ export function supplyDesk(pool,zh,notify,onCompare){
     <label>${t('工廠認證／稽核','Factory audit')}<select id="audit">${[['unknown',t('待確認','Unknown')],['none',t('無有效報告','None current')],...audits.map(a=>[a,a])].map(([id,label])=>`<option value="${id}" ${offer.audit===id?'selected':''}>${label}</option>`).join('')}</select></label></div>
     <button class="reviewTerms">${t('帶入條件，回到推演 ↑','Use these terms in the walkthrough ↑')}</button>
     <div id="choice" aria-live="polite"></div>
+    <section class="buyer-rehearsal" id="backpackRehearsal" aria-labelledby="backpackRehearsalTitle"></section>
+    <p class="rh-live" id="backpackRehearsalLive" aria-live="polite"></p>
     <details class="limits"><summary>${t('調整假設的價格與交期上限','Edit assumed price and time limits')}</summary>
     ${briefs.map(b=>`<div class="inputs"><b>${tr(b.name)} · ${b.qty} ${unit}</b>${field(b.id+'-cap',t('美元／件','USD/unit'),b.cap,true)}${field(b.id+'-days',day,b.days)}</div>`).join('')}</details>
     <p class="fine">${t('數字是試算假設，未經買方確認。先選能承接的最小批量，同量先查限制較少的通路。未計運費和稅費。','Illustrative limits only. Prefer the smallest feasible lot, then fewer restrictions. Freight and taxes excluded.')}</p>
@@ -35,6 +44,8 @@ export function supplyDesk(pool,zh,notify,onCompare){
   function update(){
     const rows=compare(offer,briefs)
     onCompare(rows)
+    drawBuyer=()=>backpackBuyer.render(pick('backpackRehearsal'),{zh,offer,briefs,excluded:excluded(),best:rows?.find(r=>!r.gaps.length)})
+    drawBuyer()
     journey(pick('journey'),zh,offer,rows,{
       matches:i=>Object.keys(offer).every(k=>offer[k]===examples[i][k]),
       choose:i=>{
@@ -94,6 +105,7 @@ export function supplyDesk(pool,zh,notify,onCompare){
     const button=e.target.closest('button')
     if(!button)return
     e.stopPropagation()
+    if(backpackBuyer.click(button))return
     if(button.classList.contains('reviewTerms')){
       restart()
       update()
@@ -105,7 +117,7 @@ export function supplyDesk(pool,zh,notify,onCompare){
     const preset=examples[button.dataset.example]||defaults
     restart()
     Object.assign(offer,preset)
-    supplyDesk(pool,zh,notify,onCompare)
+    supplyDesk(pool,zh,notify,onCompare,excluded)
     const target=button.id?pick(button.id):pool.querySelector('[data-example="'+button.dataset.example+'"]')
     target.focus({preventScroll:true})
   }
