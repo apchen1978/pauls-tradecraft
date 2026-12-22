@@ -16,7 +16,7 @@ export const COLLECTION = {
     roomCollectionTitle: "從房間延伸的畫作",
     bayTitle: "灣區的光",
     bayNote: "紅木林、晨霧小港與金黃山丘，原本是 Room 03 的牆畫候選。三幅都是想像的概念畫，不是真實地點的照片。",
-    moreTitle: "日光與燈火之間", moreNote: "港邊的一天，和冬夜裡相聚的時刻。",
+    moreTitle: "日光與燈火之間", moreNote: "港邊的一天、柏林的早晨，和冬夜裡相聚的時刻。",
     tvTitle: "電視螢幕裡的畫面", tvNote: "Room 01、Room 03 與 Room 04 的電視在不同心情下播放的畫面，原本只在螢幕裡一閃而過，這裡可以慢慢看。都是想像的概念插畫，不是真實地點的照片。",
     moveTitle: "房間牆上的運動", moveNote: "Room 02 臥室牆上的三張運動海報：籃球、足球與跑步。都是想像的概念插畫，不是真實球員或賽事。",
     shTitle: "上海的一角", shNote: "從黃浦江上的一艘夜渡，走到弄堂裡的一扇門。兩幅插畫都能在 Room 04 的咖啡館裡找到。",
@@ -37,7 +37,7 @@ export const COLLECTION = {
     roomCollectionTitle: "Pictures from the rooms",
     bayTitle: "Light of the Bay Area",
     bayNote: "Redwoods, a small harbour in morning fog and golden hills began as wall-art candidates for Room 03. All three are imagined concept paintings, not photographs of real places.",
-    moreTitle: "Between Daylight and Lamplight", moreNote: "A day by the harbour, and moments together on a winter night.",
+    moreTitle: "Between Daylight and Lamplight", moreNote: "A day by the harbour, a morning in Berlin, and moments together on a winter night.",
     tvTitle: "Pictures on the TV Screens", tvNote: "The pictures the TVs in Rooms 01, 03 and 04 play in different moods, usually seen only in passing, here to look at slowly. All are imagined concept illustrations, not photographs of real places.",
     moveTitle: "Sport on the Walls", moveNote: "Three sports posters from the Room 02 bedroom: basketball, football and running. All are concept illustrations, not real players or matches.",
     shTitle: "A Corner of Shanghai", shNote: "From a night ferry on the Huangpu to a doorway in a quiet lane. Both illustrations hang in the Room 04 café.",
@@ -220,6 +220,14 @@ export const PIECES = [
     alt: { zh: "日光中的港口全景：左側工廠與貨車經道路接到右側裝船碼頭，遠處小船駛離，右下岸邊有文件小屋。", en: "A sunlit harbour panorama: a factory and trucks on the left connect by road to the loading quay on the right, a small ship departs in the distance, and a documents office sits on shore at the lower right." },
     caption: { zh: "工廠、貨車、碼頭，各忙著自己的一段。把視線放遠，才看見一趟出發是如何接起來的。", en: "Factory, trucks and quay each carry their part of the day. Step back, and a departure becomes a shared journey." },
     made: { zh: "沿用貿易街的港口設定，由 AI 畫成全景；Paul 保留構圖，再指定增加油彩筆觸與色層。", en: "AI painted a panorama of Trade Street’s existing harbour setting. Paul kept the composition and asked for more oil-paint brushwork and layered colour." },
+  },
+  {
+    id: "berlin-morning", date: "2026-12-23", frame: "pale-oak", width: 1536, height: 1024,
+    image: "assets/berlin-morning.webp", imageSmall: "assets/berlin-morning-mobile.webp", thumbnail: "assets/berlin-morning-thumb.webp",
+    title: { zh: "柏林晨光", en: "Berlin Morning" },
+    alt: { zh: "柏林公寓的霧藍灰厚窗簾垂至木地板，晨光穿過旁邊的米白紗簾，窗外是住宅屋頂與樹梢。", en: "Mist-blue curtains meet the parquet floor as morning light filters through ivory sheers in a Berlin apartment, with rooftops and treetops outside." },
+    caption: { zh: "厚窗簾把光擋住，紗簾把光留下來。想像中的一間柏林公寓，還沒有人醒來的早晨。", en: "The heavy curtain holds the light back; the sheer one lets it stay. An imagined Berlin apartment, before anyone is awake." },
+    made: { zh: "為 TradeRadar 的德國窗簾情境而畫。AI 從布料開始：遮光主簾要有亞麻織紋和下襬車縫，紗簾要透光，兩種布一眼就能分開；窗外只留下屋頂與樹梢，不放地標。", en: "Painted for the German curtain scenario in TradeRadar. AI began with the cloth: linen texture and a stitched hem on the blackout curtain, daylight through the sheer, so the two fabrics are easy to tell apart. Outside there are only rooftops and trees, no landmarks." }
   },
   {
     id: "nightglow-together", date: "2026-10-17", frame: "ebony-brass", width: 1024, height: 683,

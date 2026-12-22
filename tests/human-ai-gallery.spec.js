@@ -509,3 +509,22 @@ for (const lang of ["zh", "en"]) {
     await expect(page.locator("#pet")).toBeVisible();
   });
 }
+
+test("Berlin Morning joins the daylight section with its source, budgets and a direct link", async ({ page }) => {
+  const piece = PIECES.find((item) => item.id === "berlin-morning");
+  const record = JSON.parse(readFileSync(`${QA}/asset-manifest.json`, "utf8")).find((item) => item.id === piece.id);
+  expect(createHash("sha256").update(readFileSync(resolve(record.source))).digest("hex")).toBe(record.sourceSha256);
+  expect(record.derivatives.map(({ width, height }) => [width, height])).toEqual([[1536, 1024], [800, 533], [480, 320]]);
+  record.derivatives.forEach((derivative, index) => {
+    const path = resolve("public/gallery/assets", derivative.file);
+    expect(statSync(path).size).toBe(derivative.bytes);
+    expect(derivative.bytes).toBeLessThanOrEqual([300000, 100000, 45000][index]);
+    expect(createHash("sha256").update(readFileSync(path)).digest("hex")).toBe(derivative.sha256);
+  });
+  for (const lang of ["zh", "en"]) {
+    await page.goto(`${url(lang)}#berlin-morning`);
+    await expect(page.locator('#collection article[data-piece="berlin-morning"]')).toHaveCount(1);
+    await expect(page.locator("#viewer")).toBeVisible();
+    await expect(page.locator("#viewer")).toContainText(piece.title[lang]);
+  }
+});
