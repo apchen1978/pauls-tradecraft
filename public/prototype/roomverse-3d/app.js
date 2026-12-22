@@ -261,7 +261,42 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const sideMat = new THREE.MeshStandardMaterial({ color: "#dce3e8", roughness: .95 }); // lighter mist-blue echo balances the entry accent across the room
   const entrySideMat = new THREE.MeshStandardMaterial({ color: "#d0deea", roughness: .95 }); // mist-blue accent at the entry, echoing Room 03
   // side walls and ceiling cast too: otherwise window light leaks through them (a bright band on the right wall, a patch at the left)
-  [-1, 1].forEach((s) => { add(new THREE.PlaneGeometry(D, H + .3), s === 1 ? entrySideMat : sideMat, s * W / 2, H / 2 - .15, BACK + D / 2, true).rotation.y = -s * Math.PI / 2; });
+  // Paul 2026-12-23 (these two walls felt thinner than Room 02's): they were one flat colour. Now they carry Room 02's soft plaster finish (see loadPlaster), the corners and the line under the ceiling fall
+  // off gently (vertex colours on a finer plane), and pools of warm light come down from the ceiling (wallPools, below); its strength follows the downlights of each feeling.
+  sideMat.vertexColors = entrySideMat.vertexColors = true;
+  const sideWallGeo = new THREE.PlaneGeometry(D, H + .3, 30, 20);
+  { const P = sideWallGeo.attributes.position, c = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i) + H / 2 - .15, side = D / 2 - Math.abs(P.getX(i)), k = 1 - .13 * Math.exp(-side / .28) - .11 * Math.exp(-Math.max(0, H - y) / .20) - .09 * Math.exp(-Math.max(0, y) / .30); c[i * 3] = k; c[i * 3 + 1] = k * (1 - (1 - k) * .10); c[i * 3 + 2] = k * (1 - (1 - k) * .28); }
+    sideWallGeo.setAttribute("color", new THREE.BufferAttribute(c, 3)); }
+  [-1, 1].forEach((s) => { add(sideWallGeo, s === 1 ? entrySideMat : sideMat, s * W / 2, H / 2 - .15, BACK + D / 2, true).rotation.y = -s * Math.PI / 2; });
+  const wallPoolsMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: canvasTex(512, 300, (ctx, w, h) => {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "lighter";
+    for (const u of [.17, .5, .83]) { ctx.save(); ctx.translate(u * w, -h * .06); ctx.scale(.40, 1); // a scallop: narrow and bright at the top, wide and faint below
+      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, h * .86); g.addColorStop(0, "rgba(255,226,186,.95)"); g.addColorStop(.18, "rgba(255,220,176,.62)"); g.addColorStop(.5, "rgba(255,212,164,.22)"); g.addColorStop(1, "rgba(255,206,156,0)");
+      ctx.fillStyle = g; ctx.fillRect(-w * 2, 0, w * 4, h * 1.1); ctx.restore(); }
+  }) });
+  wallPoolsMat.map.wrapS = wallPoolsMat.map.wrapT = THREE.ClampToEdgeWrapping;
+  { const pool = (s) => new THREE.PlaneGeometry(D - .1, 2.3).rotateY(-s * Math.PI / 2).translate(s * (W / 2 - .004), H - .035 - 1.15, BACK + D / 2);
+    const m = new THREE.Mesh(mergeGeometries([pool(-1), pool(1)], false), wallPoolsMat); m.name = "side-wall-light-pools"; m.raycast = () => {}; scene.add(m); }
+  // Room 02's plaster picture, evened out to a light grey so it adds texture without darkening the paint, plus a few broad clouds as a brush leaves them. It arrives after the first view, one copy per wall size.
+  let plasterPromise = null; const plaster = { side: null, back: null };
+  function loadPlaster() {
+    return plasterPromise ||= new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const N = 768, make = document.createElement("canvas"); make.width = make.height = N; const ctx = make.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0, N, N);
+        const d = ctx.getImageData(0, 0, N, N), a = d.data, mean = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += a[i + k];
+        for (let k = 0; k < 3; k++) mean[k] /= a.length / 4;
+        const cloud = (x, y) => Math.sin(x * 6.283 + 1) * Math.sin(y * 6.283 * 2 + .6) * 3.4 + Math.sin(x * 6.283 * 3 + y * 6.283 + 2) * 2.4 + Math.sin(y * 6.283 * 3 - x * 6.283 * 2) * 1.8;
+        for (let i = 0, q = 0; i < a.length; i += 4, q++) { const c = cloud((q % N) / N, Math.floor(q / N) / N); for (let k = 0; k < 3; k++) a[i + k] = 243 + (a[i + k] - mean[k]) * 1.8 + c * .8; }
+        ctx.putImageData(d, 0, 0);
+        const tex = (ru, rv) => { const t = new THREE.CanvasTexture(make); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(ru, rv); return t; };
+        plaster.side = tex(D / 2.1, (H + .3) / 2.1); plaster.back = tex(1 / 2.1, 1 / 2.1); resolve(true);
+      };
+      img.onerror = () => { console.warn("ROOMVERSE plaster picture unavailable; the walls stay plain paint"); resolve(false); };
+      img.src = new URL("./bedroom/art/room02-e2-warm-wall-v1.webp", import.meta.url).href;
+    }).then((ok) => { if (ok) { dressWalls(); render(); } return ok; });
+  }
   add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: "#f6f2ea", emissive: "#f6f2ea", emissiveIntensity: .12 }), 0, H, BACK + D / 2, true).rotation.x = Math.PI / 2;
   // Paul 2026-12-20 (ceiling, finer): a plain stepped crown moulding round the ceiling (two bands, 1.6 and 3.4 cm out), one merged mesh in the skirting colour, so the walls end in a built edge instead of meeting the ceiling plane
   { const cm = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 }), g = [];
@@ -3851,7 +3886,7 @@ let lanternMat = null;
     shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.55, .35 + v.fill * .73); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
     if (tvScreenArtLoaded) tvScreenMat.color.setScalar(v.screenLevel);
-    tvGlassMat.opacity = v.tvGlass;
+    tvGlassMat.opacity = v.tvGlass; wallPoolsMat.opacity = .05 + v.down * .30;
     updateRightArtLight(v);
     updateLeftArtLight(v);
     // The hall stand uses the same lamps. Only the soft floor contact lifts in brighter moods.
@@ -3994,6 +4029,10 @@ let lanternMat = null;
     };
     requestAnimationFrame(step);
   }
+  function dressWalls() { // the leaf wallpaper takes stripes on both side walls outside golden hour; otherwise they are painted plaster, and so is the sofa wall when a plain paint is chosen
+    for (const material of [sideMat, entrySideMat]) { const map = state.wall === "botanical" && state.mood !== "golden" ? sideWallPaper() : plaster.side; if (material.map !== map) { material.map = map; material.needsUpdate = true; } }
+    if (!WALLS[state.wall].tex && wallMat.map !== plaster.back) { wallMat.map = plaster.back; wallMat.needsUpdate = true; }
+  }
   function apply() {
     const m = MOODS[state.mood];
     if (announced !== state.mood) { if (announced) live.textContent = MOODS[state.mood][state.lang] + ". " + MOODS[state.mood].why[state.lang]; announced = state.mood; }
@@ -4005,9 +4044,9 @@ let lanternMat = null;
     linen.color.set(CURTAINS[state.curtain].color);
     const w = WALLS[state.wall];
     if (w.tex) { const t = cache[state.wall] ||= w.tex(); t.repeat.set(1 / w.size, 1 / w.size); wallMat.map = t; wallMat.color.set("#ffffff"); }
-    else { wallMat.map = null; wallMat.color.set(w.paint); }
+    else { wallMat.map = plaster.back; wallMat.color.set(w.paint); }
     wallMat.needsUpdate = true;
-    for (const material of [sideMat, entrySideMat]) { const map = state.wall === "botanical" && state.mood !== "golden" ? sideWallPaper() : null; if (material.map !== map) { material.map = map; material.needsUpdate = true; } } // stripes on both side walls with the leaf wallpaper
+    dressWalls();
     rugMat.map = cache["rug-" + state.rug] ||= RUGS[state.rug].tex(); rugMat.needsUpdate = true;
     const floorFinish = FLOORS[state.floor];
     floorMat.map = cache["floor-" + state.floor] ||= floorFinish.tex();
@@ -5780,7 +5819,7 @@ let lanternMat = null;
     lanternInfo: () => { const globe = scene.getObjectByName("living-room-lantern"); return { fill: fill.position.toArray(), globe: globe ? globe.position.toArray() : null }; }, // QA: the room's fill light must sit at the lantern's centre
     robotPoint() { robotObj.updateWorldMatrix(true, true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(robotObj).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the window-side robot on screen
     tvScreenPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(tvScreen).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the TV screen on screen
-    wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map), sideMap: Boolean(sideMat.map), entrySideMap: Boolean(entrySideMat.map) }),
+    wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map && wallMat.map !== plaster.back), sideMap: Boolean(sideMat.map && sideMat.map !== plaster.side), entrySideMap: Boolean(entrySideMat.map && entrySideMat.map !== plaster.side), plaster: Boolean(plaster.side) }),
     dustState: () => ({ visible: dustPoints.visible, opacity: dustPoints.material.opacity, count: DUST_COUNT, beam: sunBeam.visible }),
     robotState: () => ({ expression, hopping, sleeping: robotSleeping, speaking: !robotBubble.hidden, mood: state.mood, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent, yaw: robotPivot.rotation.y, reducedMotion: still }),
     guideRobot() { scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(guidePivot), c = b.getCenter(new THREE.Vector3()).project(camera); return { min: b.min.toArray(), max: b.max.toArray(), ndc: { x: c.x, y: c.y, z: c.z }, bubble: !robotBubble.hidden && bubbleTarget === guidePivot, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent }; }, // local QA only
@@ -5799,7 +5838,7 @@ let lanternMat = null;
       return { swing: { min: swing.min.toArray(), max: swing.max.toArray() }, hits: Object.entries(near).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(swing)).map(([n]) => n) };
     },
     scheduleTvWallTextures() {
-      const loadWallMaterials = () => { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); void loadLeftWallArt(); };
+      const loadWallMaterials = () => { void loadPlaster(); void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); void loadLeftWallArt(); };
       const loadWhenIdle = () => {
         if (document.visibilityState !== "visible") { document.addEventListener("visibilitychange", loadWhenIdle, { once: true }); return; }
         if ("requestIdleCallback" in window) window.requestIdleCallback(loadWallMaterials, { timeout: 2500 });
