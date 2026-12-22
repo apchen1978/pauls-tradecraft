@@ -719,6 +719,65 @@ export function renderOnePagerHtml(data, locale = "zh") {
 </html>`;
 }
 
+// Paul 2026-12-22: the A4 sheet is tiny on a phone, so the same data and markup also make a one-column web page with large type (/files/onepager-zh.html and -en.html). The PDF is not touched:
+// these rules are only added to the web page. They use "html body" so they also win over the English-only ".latin" adjustments above.
+const WEB_CSS = `
+  html body { width: auto; max-width: 640px; height: auto; min-height: 100vh; margin: 0 auto; overflow: visible; font-size: 16px; }
+  html { background: #090b0e; -webkit-text-size-adjust: 100%; }
+  html body[class] .hero { padding: 28px 20px 24px; }
+  html body[class] .kicker { font-size: 12px; letter-spacing: 1px; line-height: 1.5; }
+  html body[class] .hero h1 { font-size: 30px; line-height: 1.3; margin-top: 14px; }
+  html body[class] .hero-rule { width: 56px; height: 2px; margin: 16px 0 14px; }
+  html body[class] .lead-demo { font-size: 18px; line-height: 1.5; }
+  html body[class] .positioning { font-size: 14px; line-height: 1.6; margin-top: 8px; }
+  html body[class] .sub { font-size: 16px; line-height: 1.65; margin-top: 8px; max-width: none; }
+  html body[class] .stats { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; padding-top: 16px; }
+  html body[class] .stat { border-left: 0; padding: 0; display: flex; align-items: baseline; gap: 12px; }
+  html body[class] .stat b { font-size: 24px; min-width: 76px; }
+  html body[class] .stat span { font-size: 13px; line-height: 1.45; margin: 0; }
+  html body[class] .works-band, html body[class] .col-main, html body[class] .col-rail { padding: 26px 20px; }
+  html body[class] .works-header { display: block; margin-bottom: 14px; }
+  html body[class] .works-heading { font-size: 22px; }
+  html body[class] .works-lead { font-size: 14px; line-height: 1.6; text-align: left; padding: 6px 0 0; }
+  html body[class] .work-card { display: grid; grid-template-columns: 30px 1fr 18px; gap: 4px 10px; padding: 16px 14px; align-items: start; }
+  html body[class] .work-card > :nth-child(3) { grid-column: 2 / -1; }
+  html body[class] .work-num, html body[class] .work-title { font-size: 17px; line-height: 1.4; }
+  html body[class] .work-card small, html body[class] .work-title + * { font-size: 13px; }
+  html body[class] .work-body { font-size: 15px; line-height: 1.65; }
+  html body[class] .work-card > :last-child { grid-column: 3; grid-row: 1; }
+  html body[class] .spread { display: block; }
+  html body[class] .col-rail { border-left: 0; }
+  html body[class] .sec-head h2, html body[class] .col-rail .sec-head h2 { font-size: 15px; letter-spacing: 1px; }
+  html body[class] .svc-row, html body[class] .deliverable { padding: 14px 0; gap: 12px; }
+  html body[class] .svc-idx, html body[class] .deliv-num { font-size: 13px; }
+  html body[class] .svc-head, html body[class] .deliverable h3 { font-size: 17px; line-height: 1.45; }
+  html body[class] .svc-body, html body[class] .deliverable p { font-size: 15px; line-height: 1.65; }
+  html body[class] .leverage { padding: 20px; }
+  html body[class] .eyebrow { font-size: 13px; }
+  html body[class] .leverage-body, html body[class] .garage-body, html body[class] .featured-body { font-size: 15px; line-height: 1.65; }
+  html body[class] .featured h3, html body[class] .garage h3 { font-size: 17px; }
+  html body[class] .works-secondary { grid-template-columns: 1fr; }
+  html body[class] .works-secondary li, html body[class] .works-secondary-label { font-size: 14px; }
+  html body[class] .closing { padding: 26px 20px 34px; }
+  html body[class] .closing-kicker { font-size: 12px; }
+  html body[class] .process { font-size: 18px; line-height: 1.65; margin-top: 10px; }
+  html body[class] .footer { display: block; font-size: 13px; margin-top: 18px; padding-top: 14px; }
+  html body[class] .footer-row { margin-top: 10px; flex-wrap: wrap; }
+  html body[class] .disclaimer { font-size: 12px; line-height: 1.6; }
+  .web-actions { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 20px 0; background: #090b0e; }
+  .web-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid rgba(212, 186, 122, .6); border-radius: 999px; color: #e4cd92; font-size: 14px; font-weight: 600; }
+`;
+
+export function renderOnePagerWebHtml(data, locale = "zh") {
+  const zh = locale === "zh";
+  const bar = `<nav class="web-actions"><a href="/?lang=${locale}">${zh ? "← 回作品集" : "← Portfolio"}</a><a href="/files/Paul-Tradecraft-OnePager-${locale.toUpperCase()}.pdf" download>${zh ? "下載 PDF" : "Download PDF"}</a></nav>`;
+  return renderOnePagerHtml(data, locale)
+    .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">')
+    .split(HERO_BACKDROP_URI || "\u0000").join("/images/hero-starport.webp")
+    .replace("</style>", `${WEB_CSS}</style>`)
+    .replace(/<body class="([a-z]+)">/, `<body class="$1">\n${bar}`);
+}
+
 export function chromeCandidates() {
   return [
     process.env.CHROME_PATH,
@@ -749,6 +808,10 @@ function main() {
   const data = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
   locale = locale || data.locale || "zh";
   if (locale !== "zh" && locale !== "en") locale = "zh";
+
+  // the phone-readable web page needs no Chrome, so it is written first
+  fs.mkdirSync(path.join(ROOT, "public", "files"), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, "public", "files", `onepager-${locale}.html`), renderOnePagerWebHtml(data, locale), "utf-8");
 
   const html = renderOnePagerHtml(data, locale);
   const tmpHtml = path.join(ROOT, `.onepager-${locale}.html`);
