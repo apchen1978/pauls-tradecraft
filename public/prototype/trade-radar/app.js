@@ -3,7 +3,8 @@ import { openResearch, recentCount } from './research.js?v=41'
 import { attachAssociate, clearBriefs } from './colleague.js?v=4'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=5'
+import { petDesk, resetPet } from './pet.js?v=7'
+import { clearRehearsal } from './buyer-rehearsal.js?v=2'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=4'
@@ -90,7 +91,8 @@ let handoffScenario = resolveHandoffScenario(params.get('handoff') || params.get
 function mountPet() {
   const petHost=$('petDesk')
   petHost.hidden=query.product!==markets[pet].product[0]
-  if(petHost.hidden) petHost.replaceChildren()
+  // Leaving the Japan bowl clears the simulated buyer's reaction.
+  if(petHost.hidden) { petHost.replaceChildren(); clearRehearsal() }
   else petRows=petDesk(petHost,zh,next=>{
     petRows=next
     if(view==='all') { selected=undefined; void refresh() }

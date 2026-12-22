@@ -1,5 +1,6 @@
 import {petRoutes} from './pet-routes.js'
 import {resolveHandoffScenario} from './moq-rules.js?v=3'
+import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=2'
 
 export function comparePet(moq,mixed){
   if(!Number.isInteger(moq)||moq<1||moq>1000000) return null
@@ -86,6 +87,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
       <label class="check"><input id="petMixed" type="checkbox" ${offer.mixed?'checked':''}>${t('Can mix colours in one order','同一張訂單可混色')}</label>
     </div>
     <p class="pet-trial-status" id="petTrialStatus" role="status" aria-live="polite"></p>
+    <section class="buyer-rehearsal" id="petRehearsal" aria-labelledby="petRehearsalTitle"></section>
     <div id="petOutcome" aria-live="polite"></div>
   </div>`
   const moq=el.querySelector('#petMoq'), mixed=el.querySelector('#petMixed'), outcome=el.querySelector('#petOutcome'), trialStatus=el.querySelector('#petTrialStatus')
@@ -153,6 +155,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
         }
       }
     }
+    renderRehearsal(el.querySelector('#petRehearsal'),{zh,moq:offer.moq,mixed:offer.mixed,excluded,best,conflictHref})
     return rows
   }
   el.oninput=()=>{
@@ -163,6 +166,12 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     onCompare(draw())
   }
   el.onclick=e=>{
+    // Rehearsal buttons only change the simulated buyer, never the trial terms or the ranking.
+    const rh=rehearsalClick(e.target,draw)
+    if(rh){
+      el.querySelector('#petRehearsal [data-rh="start"]')?.focus()
+      return
+    }
     if(e.target.closest('.pet-handoff-dismiss')){
       el.querySelector('.pet-handoff-note')?.remove()
       return

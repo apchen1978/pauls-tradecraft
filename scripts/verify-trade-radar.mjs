@@ -601,3 +601,20 @@ test('buyer-search prompt carries active trial assumption (omitted when unset), 
     }
   }
 })
+
+test('Japan bowl buyer rehearsal reads only pet0 limits and never invents a commitment', async()=>{
+  const {petBuyerReaction}=await import('../public/prototype/trade-radar/buyer-rehearsal.js')
+  const {petRoutes}=await import('../public/prototype/trade-radar/pet-routes.js')
+  const pet0=petRoutes.find(r=>r.buyer==='pet0')
+  const at=(q,m,x=[])=>petBuyerReaction(q,m,x)
+  assert.equal(at(100,true).state,'open')
+  assert.deepEqual(at(100,true).gaps,[])
+  assert.equal(at(pet0.qty,true).state,'open')
+  assert.deepEqual(at(pet0.qty+1,true).gaps,['moq'])
+  assert.deepEqual(at(300,true).gaps,['moq'])
+  assert.deepEqual(at(100,false).gaps,['mix'])
+  assert.deepEqual(at(300,false).gaps,['moq','mix'])
+  for(const bad of [NaN,0,1000001,2.5]) assert.equal(at(bad,true).state,'invalid')
+  assert.equal(at(100,true,['pet0']).state,'excluded')
+  assert.equal(at(100,true,['pet1']).route.company,'Pebble Paw Select')
+})
