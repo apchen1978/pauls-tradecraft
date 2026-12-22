@@ -189,7 +189,7 @@ export function renderGateMarkup(row, checkedKeys, zh) {
 }
 
 export function renderCompareDeck(host, rows, options) {
-  const { zh, activeLens, getChecks, approach, extraProductQuestion, risk, selectedId } = options
+  const { on = true, picked, zh, activeLens, getChecks, approach, extraProductQuestion, risk, selectedId } = options
   const t = (en, cn) => zh ? cn : en
   const label = pair => pair ? t(...pair) : t(...copy.unknown)
   const tr = k => label(copy[k])
@@ -204,7 +204,18 @@ export function renderCompareDeck(host, rows, options) {
     return
   }
 
-  const shown = rows.slice(0, 4)
+  const ids = picked ?? rows.slice(0, 4).map(r => r.id)
+  const shown = rows.filter(r => ids.includes(r.id)).slice(0, 4)
+  const mode = `<div class="compare-mode" role="group" aria-label="${t('Shortlist view', '候選檢視方式')}">
+    <button type="button" data-compare-mode="off" aria-pressed="${!on}">${t('List', '名單')} ${rows.length}</button>
+    <button type="button" data-compare-mode="on" aria-pressed="${on}">${t('Side by side', '並排比較')} ${shown.length} / ${rows.length}</button></div>`
+  host.hidden = false
+  host.classList.toggle('is-list', !on)
+  if (!on) { host.innerHTML = mode; return }
+  const full = shown.length >= 4
+  const picker = `<fieldset class="compare-picker"><legend>${t(`Selected ${shown.length} of ${rows.length}. Up to four side by side.`, `已選 ${shown.length}／共 ${rows.length} 家，並排最多四家。`)}</legend>
+    ${rows.map(r => { const c = shown.includes(r); return `<label class="${!c && full ? 'is-off' : ''}"><input type="checkbox" data-compare-pick="${esc(r.id)}" ${c ? 'checked' : ''} ${!c && full ? 'disabled' : ''}>${esc(r.name)}</label>` }).join('')}
+    ${full && rows.length > 4 ? `<small>${t('Untick one to choose another.', '先取消一家，才能換另一家。')}</small>` : ''}</fieldset>`
   const topScore = Math.max(...shown.map(r => r.score ?? -1))
   const topSources = Math.max(...shown.map(r => r.evidence.length))
   const lensName = (lenses[activeLens] ?? lenses.balanced).name[zh ? 1 : 0]
@@ -259,25 +270,26 @@ export function renderCompareDeck(host, rows, options) {
     </article>`
   }).join('')
 
-  host.hidden = false
-  host.innerHTML = `<div class="compare-head">
+  host.innerHTML = `${mode}${picker}<div class="compare-head">
     <div>
       <h2>${t('Shortlist decision matrix', '候選並排決策矩陣')} <span>(${shown.length}${rows.length > 4 ? ' / ' + rows.length : ''})</span></h2>
       <p>${t(`Lens: ${lensName} · Synthetic comparison for research priority only`, `目前視角：${lensName} · 僅用於排定研究與查證順序`)}</p>
     </div>
-    <button type="button" id="comparePrint">${t('Print comparison', '列印比較簡報')}</button>
+    <button type="button" id="comparePrint" ${shown.length < 2 ? 'disabled' : ''}>${t('Print comparison', '列印比較簡報')}</button>
   </div>
+  ${shown.length < 2 ? `<p>${t('Choose at least two companies to compare.', '至少選兩家才能比較。')}</p>` : ''}
   <div class="compare-grid cols-${shown.length}">${cards}</div>`
 }
 
 export function buildComparePrint(rows, options) {
-  const { zh, activeLens, getChecks, approach, productQuestion, risk } = options
+  const { all = rows, zh, activeLens, getChecks, approach, productQuestion, risk } = options
   const t = (en, cn) => zh ? cn : en
   const label = pair => pair ? t(...pair) : t(...copy.unknown)
   const tr = k => label(copy[k])
   const lensName = (lenses[activeLens] ?? lenses.balanced).name[zh ? 1 : 0]
   const shown = rows.slice(0, 4)
 
+  const rest = all.filter(r => !shown.includes(r))
   const headerCells = shown.map(r => `<th>${esc(r.name)}<br><small>${esc(label(r.country))} · ${esc(label(types[r.type]))}</small></th>`).join('')
   const rowHtml = (title, fn) => `<tr><th>${esc(title)}</th>${shown.map(r => `<td>${esc(fn(r))}</td>`).join('')}</tr>`
 
@@ -301,5 +313,6 @@ export function buildComparePrint(rows, options) {
   return `<b>TRADERADAR　/　${t('SHORTLIST COMPARISON BRIEF · SYNTHETIC', '候選買家並排比較簡報 · 合成示範')}</b>
     <h1>${t('Shortlist Decision Matrix', '候選買家決策比較表')}</h1>
     <p>${t(`Priority lens: ${lensName}. Research priority only; example domains and inboxes are not for outreach.`, `評分視角：${lensName}。僅供內部研究排序與主管覆核；示範網域與信箱不可用於實際聯絡。`)}</p>
+    <p>${t(`Comparing ${shown.length} of ${all.length} shortlisted companies.`, `候選共 ${all.length} 家，本表比較 ${shown.length} 家。`)}${rest.length ? ' ' + t('Not in this table: ', '未列入本表：') + esc(rest.map(r => r.name).join(zh ? '、' : ', ')) : ''}</p>
     ${table}`
 }

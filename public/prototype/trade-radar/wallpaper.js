@@ -130,12 +130,12 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
   const outcome = el.querySelector('#wallOutcome')
 
   function draw() {
-    const rows = compareWall(offer.moq, offer.width, offer.fire)
+    const all = compareWall(offer.moq, offer.width, offer.fire)
+    const rows = all?.filter(r => !excluded.includes(r.buyer)) ?? null
     const best = rows?.find(r => !r.gaps.length)
     if (!rows) {
       outcome.textContent = t('Enter a whole number from 1 to 1,000,000 rolls.', '請輸入 1 到 1,000,000 卷的整數。')
     } else {
-      const skip = best && excluded.includes(best.buyer)
       const gapText = {
         moq: t('MOQ exceeds this route', '起訂量超出此通路'),
         width: t('Roll width mismatch', '卷寬規格未符合'),
@@ -146,14 +146,13 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
         <h2>${best ? label(best.title) : t('No sample route fits', '目前規格無相符示範通路')}</h2>
         ${best
           ? `<p><strong>${best.company}</strong> · ${label(best.use)}</p><p><b>${t('Ask next: ', '下一步先問：')}</b>${label(best.next)}</p>`
-          : `<p>${t('Per-colour MOQ exceeds every sample route ceiling (500 rolls). Consider splitting colours or negotiating a framework contract before quoting.', '每色起訂卷數超出所有示範通路上限（500 卷）。建議先評估拆色機制或改談年度框架合約，再對外報價。')}</p>`}
-        ${skip ? `<p>${t('You excluded this buyer. Restore it from Excluded to show it again.', '你已排除此買家；如需重新顯示，可從排除名單還原。')}</p>` : ''}
+          : `<p>${offer.moq <= 500 ? t('Change the width, the fire report or the quantity, or hold for now. Do not quote yet.', '先調整卷寬、防火測報或數量，或先暫緩，暫不報價。') : t('Per-colour MOQ exceeds every sample route ceiling (500 rolls). Consider splitting colours or negotiating a framework contract before quoting.', '每色起訂卷數超出所有示範通路上限（500 卷）。建議先評估拆色機制或改談年度框架合約，再對外報價。')}</p>`}
       </div>
       <ul>${rows.map(r => `<li><b>${label(r.title)}</b>（${r.company}）· ${t('Assumed cap', '假設上限')} ${r.qty} ${t('rolls', '卷')} · ${r.gaps.map(k => gapText[k]).join(' · ') || t('Fits scenario', '符合試算條件')}</li>`).join('')}</ul>
       <p class="fine">${t('All names, roll ceilings and compliance rules are synthetic assumptions. A spec fit does not prove buying intent or consultant approval.', '公司名稱、單色上限與測報門檻皆為合成示範；符合試算不代表對方有採購意願或已通過專案審批。')}</p>`
     }
-    wallBuyer.render(el.querySelector('#wallRehearsal'), { zh, offer: { ...offer }, rows, excluded, best })
-    return rows
+    wallBuyer.render(el.querySelector('#wallRehearsal'), { zh, offer: { ...offer }, rows: all, excluded, best })
+    return all
   }
 
   el.oninput = () => {
