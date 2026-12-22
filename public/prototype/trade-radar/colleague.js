@@ -2,7 +2,7 @@
 const notes=new Map()
 export const clearBriefs=()=>notes.clear()
 
-export function attachAssociate(panel,row,zh,product,question,sources,blocked,gate){
+export function attachAssociate(panel,row,zh,product,question,sources,blocked,gate,productQuestion=''){
   const t=(cn,en)=>zh?cn:en
   const ideas={
     ae:t('先看展間展示哪些品牌，再反查品牌的阿聯經銷網。現有卷寬不同，仍可能有引進新品的能力。','Trace showroom brands to their UAE distributors. A different roll width need not rule out a new range.'),
@@ -23,6 +23,8 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     uk:'Do you source finished folding umbrellas directly, and does your backpack buyer also approve umbrella suppliers?',
     jp:row.entry?.[0]
   }
+  const eligibleProductQ=Boolean(productQuestion)&&!blocked&&Boolean(row.observation)&&row.match==='direct'&&row.score!==null
+  const emailQuestion=eligibleProductQ?(row.entry?.[0]||ask[market]):'Could you confirm whether your team handles this category before we send any product details?'
   const profile=row.observation?.[zh?1:0]??t('背景待核','Background unverified')
   const state=notes.get(id)??{instruction:'',mode:'research'}
   const section=panel.querySelector('.colleague')
@@ -64,7 +66,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     const tasks={
       research:t('核對登記主體、成立與營運日期、產品、通路及採購權。逐條附來源、日期與反證，缺資料就標待核。','Verify registration, operating history, products, distribution and purchasing authority. Cite dates and counterevidence. Mark gaps.'),
       pack:t('準備三頁提案大綱：買家用途、可供品項、試單待確認事項。只放有依據的規格，不先承諾價格與交期。','Outline three pages: buyer use, supported range and trial requirements. No unverified claims or commitments.'),
-      email:'Subject: Who reviews new product ranges at '+row.name+'?\n\nHello '+row.name+' team,\n\nCould you point me to the person who reviews new suppliers? '+ask[market]+'\n\nThank you.',
+      email:'Subject: Who reviews new product ranges at '+row.name+'?\n\nHello '+row.name+' team,\n\nCould you point me to the person who reviews new suppliers? '+emailQuestion+'\n\nThank you.',
       follow:t('先核對是否已寄出報價、哪個版本有效、效期及最後回覆。若有新回信，整理改動與待批條件。未查到前不催單。','Check whether a quote was sent, its revision, validity and last response. Flag changes for review before following up.')
     }
     const gateLine=gate?[
@@ -77,6 +79,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
       gateLine,
       t('主管補充','Manager note')+' — '+(input.value.trim()||t('未補充','None')),
       t('下一問','Next question')+' — '+question,
+      eligibleProductQ && productQuestion !== question ? t('確認後，第一個產品問題','First product question once verified')+' — '+productQuestion : null,
       blocked?t('先處理供貨缺口，暫不對外接洽。','Resolve supply gaps before outreach.'):null,
       !row.observation?tasks.research:tasks[mode.value],t('先交主管核准，不得自行發送或報價。','Approval required. Do not send or quote.')].filter(Boolean).join('\n\n')
     out.hidden=false

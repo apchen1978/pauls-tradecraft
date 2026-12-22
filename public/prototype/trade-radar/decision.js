@@ -1,6 +1,6 @@
-import { weights } from './model.js?v=9'
-import { types } from './providers.js?v=6'
-import { copy } from './copy.js'
+import { weights } from './model.js?v=10'
+import { types } from './providers.js?v=7'
+import { copy } from './copy.js?v=2'
 import { tier, tierClass } from './guide.js?v=7'
 import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
@@ -189,7 +189,7 @@ export function renderGateMarkup(row, checkedKeys, zh) {
 }
 
 export function renderCompareDeck(host, rows, options) {
-  const { zh, activeLens, getChecks, approach, risk, selectedId } = options
+  const { zh, activeLens, getChecks, approach, extraProductQuestion, risk, selectedId } = options
   const t = (en, cn) => zh ? cn : en
   const label = pair => pair ? t(...pair) : t(...copy.unknown)
   const tr = k => label(copy[k])
@@ -250,6 +250,7 @@ export function renderCompareDeck(host, rows, options) {
         <dd>${esc(risk(r))}</dd>
         <dt>${t('First question', '建議第一問')}</dt>
         <dd>${esc(approach(r))}</dd>
+        ${extraProductQuestion?.(r) ? `<dt>${esc(tr('productQuestion'))}</dt><dd class="cmp-product-q">${esc(extraProductQuestion(r))}</dd>` : ''}
       </dl>
       <div class="cmp-actions">
         <button type="button" data-compare-open="${esc(r.id)}">${t('Inspect', '檢視詳情')}</button>
@@ -270,7 +271,7 @@ export function renderCompareDeck(host, rows, options) {
 }
 
 export function buildComparePrint(rows, options) {
-  const { zh, activeLens, getChecks, approach, risk } = options
+  const { zh, activeLens, getChecks, approach, productQuestion, risk } = options
   const t = (en, cn) => zh ? cn : en
   const label = pair => pair ? t(...pair) : t(...copy.unknown)
   const tr = k => label(copy[k])
@@ -293,6 +294,7 @@ export function buildComparePrint(rows, options) {
       ${rowHtml(t('Remaining gaps', '尚待確認'), r => evaluateGate(r, getChecks(r.id), zh).open.join('；') || t('All 3 ticked', '三項已勾選'))}
       ${rowHtml(t('Risk note', '風險提醒'), r => risk(r))}
       ${rowHtml(t('Recommended first question', '建議第一問'), r => approach(r))}
+      ${productQuestion ? rowHtml(tr('productQuestion'), r => productQuestion(r) || t('Complete verification first', '先完成上述查核')) : ''}
     </tbody>
   </table>`
 

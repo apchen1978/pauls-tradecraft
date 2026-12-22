@@ -1134,3 +1134,113 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(errors).toEqual([])
   })
 }
+
+for (const lang of ['zh','en']) {
+  test(`Five markets render verified role-specific questions consistently without skipping checks · ${lang}`, async({page})=>{
+    const {markets}=await import('../public/prototype/trade-radar/providers.js')
+    const zh=lang==='zh'
+    const qi=zh?1:0
+    const entryLabel=zh?'開發切入點':'Possible approach'
+    const prodQLabel=zh?'確認後，第一個產品問題':'First product question once verified'
+    const verifyDirect=zh?'先了解誰核定樣品，以及試單需要哪些條件。':'Ask who approves samples and what the trial order requires.'
+    const verifyRelated=zh?'先取得最新產品清單，再挑選樣品。':'Request a current range list before selecting samples.'
+    const verifyGap=zh?'先處理供貨缺口，再談試單。':'Resolve the supply gaps before discussing an order.'
+    await page.setViewportSize({width:1440,height:960})
+    await page.evaluate(()=>window.print=()=>{})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    const panel=page.locator('#panel')
+    const ddFor=(root,label)=>root.locator('dt',{hasText:label}).locator('xpath=following-sibling::dd[1]')
+
+    const checks=[
+      {marketIdx:0,id:'ae'},
+      {marketIdx:1,id:'de'},
+      {marketIdx:2,id:'us'},
+      {marketIdx:3,id:'sg'},
+      {marketIdx:5,id:'uk'},
+    ]
+    for (const {marketIdx,id} of checks) {
+      const market=markets.find(m=>m.id===id)
+      await page.locator(`[data-market="${marketIdx}"]`).click()
+      await expect(page.locator('#list .lead')).toHaveCount(9)
+
+      // Role 0 (checkBuyer): role-specific entry is primary; no duplicate secondary row
+      await page.locator(`[data-open="${id}0"]`).click()
+      await expect(ddFor(panel,entryLabel)).toHaveText(market.entries[0][qi])
+      await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
+
+      // Roles 1 (checkSource), 2 (importer), 8 (brand): verification first + role-specific verified question
+      for (const idx of [1,2,8]) {
+        await page.locator(`[data-open="${id}${idx}"]`).click()
+        await expect(ddFor(panel,entryLabel)).toHaveText(verifyDirect)
+        await expect(ddFor(panel,prodQLabel)).toHaveText(market.entries[idx][qi])
+      }
+
+      // Check Digital Associate handoff + Single-company print on role 2 (importer)
+      await page.locator(`[data-open="${id}2"]`).click()
+      await panel.locator('.colleague summary').click()
+      await panel.locator('.compose').click()
+      const handoff=await panel.locator('.handoff textarea').inputValue()
+      expect(handoff).toContain(verifyDirect)
+      expect(handoff).toContain(market.entries[2][qi])
+      await page.locator('#briefPrint').click()
+      await expect(ddFor(page.locator('#companyReport'),entryLabel)).toHaveText(verifyDirect)
+      await expect(ddFor(page.locator('#companyReport'),prodQLabel)).toHaveText(market.entries[2][qi])
+      await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+
+      // Role 4 (adjacent manufacturer): range check first; NO verified product question
+      await page.locator(`[data-open="${id}4"]`).click()
+      await expect(ddFor(panel,entryLabel)).toHaveText(verifyRelated)
+      await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
+
+      // Role 5 (missing identity/category): gap check first; NO verified product question
+      await page.locator(`[data-open="${id}5"]`).click()
+      await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
+
+      // Compare deck + print consistency on AE (shortlist ae1 direct + ae4 related)
+      if (id==='ae') {
+        const csvEvent=page.waitForEvent('download')
+        await page.locator('#export').click()
+        const csvText=await readFile(await (await csvEvent).path(),'utf8')
+        expect(csvText).toContain(prodQLabel)
+        expect(csvText).toContain(market.entries[1][qi])
+        expect(csvText).toContain(market.entries[2][qi])
+        expect(csvText).not.toContain(market.entries[4][qi])
+        expect(csvText).not.toContain(market.entries[5][qi])
+
+        await page.locator('#list [data-id="ae1"][data-action="short"]').click()
+        await page.locator('#list [data-id="ae4"][data-action="short"]').click()
+        await page.locator('#openCompare').click()
+        const ae1Card=page.locator('#compareDeck [data-compare-id="ae1"]')
+        const ae4Card=page.locator('#compareDeck [data-compare-id="ae4"]')
+        await expect(ae1Card).toContainText(prodQLabel)
+        await expect(ae1Card).toContainText(market.entries[1][qi])
+        await expect(ae4Card).not.toContainText(prodQLabel)
+        await expect(ae4Card).toContainText(verifyRelated)
+        await page.locator('#comparePrint').click()
+        const tableText=await page.locator('#companyReport .cmp-print-table').innerText()
+        expect(tableText).toContain(prodQLabel)
+        expect(tableText).toContain(market.entries[1][qi])
+        expect(tableText).toContain(zh?'先完成上述查核':'Complete verification first')
+        await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+        await page.locator('[data-tab="all"]').click()
+      }
+
+      // Supply gap gate on SG: blocks product question across panel, handoff, and print
+      if (id==='sg') {
+        await page.locator('#moq').fill('300')
+        await page.locator('[data-open="sg0"]').click()
+        await expect(ddFor(panel,entryLabel)).toHaveText(verifyGap)
+        await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
+        await panel.locator('.colleague summary').click()
+        await panel.locator('.compose').click()
+        expect(await panel.locator('.handoff textarea').inputValue()).toContain(verifyGap)
+        expect(await panel.locator('.handoff textarea').inputValue()).not.toContain(prodQLabel)
+        await page.locator('#briefPrint').click()
+        await expect(ddFor(page.locator('#companyReport'),entryLabel)).toContainText(verifyGap)
+        await expect(page.locator('#companyReport')).not.toContainText(prodQLabel)
+        await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+        await page.locator('#restore').click()
+      }
+    }
+  })
+}

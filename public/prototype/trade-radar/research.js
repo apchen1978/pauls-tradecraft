@@ -425,7 +425,7 @@ export function openResearch({zh,product,country,live,trial,directorDemo,uk,jp,e
       url:'https://'+uk.names[idx].toLowerCase().replaceAll(' ','')+'.example/'+(idx===0?'catalogue':'fair'),
       claim:uk.notes[idx][zh?1:0],date:unknown,
       gap:t('整傘採購權、每色底量和新廠准入待核。','Confirm sourcing authority, minimum per colour and new vendor approval.'),
-      ask:[t('背包和雨傘由同一個採購團隊批樣嗎？','Does one team approve both bags and umbrellas?'),uk.entry[zh?1:0],t('除了替現貨加印，也直接向新工廠採購整傘嗎？','Do you also buy finished umbrellas from new factories?')][i]
+      ask:uk.entries?.[idx]?.[zh?1:0]??uk.entry[zh?1:0]
     })):[
       ['Harbour Pet',t('進口經銷','Importer'),t('型錄有海外品牌折疊碗，材質為 TPE。','Catalogue lists an imported folding bowl made of TPE.')],
       ['Maple Trail',t('連鎖零售','Retail chain'),t('公開募集犬貓食器提案，供應商資格待核。','Invites pet tableware proposals. Supplier eligibility unknown.')],
