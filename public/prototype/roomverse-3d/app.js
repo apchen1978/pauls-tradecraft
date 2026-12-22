@@ -2696,50 +2696,79 @@ let lanternMat = null;
         doormat.position.y += .006; // the mat lies on the tile, not in it
         const bx = (sx, sy, sz, x, y, z) => new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
         solid([[bx(.034, .014, GLEN, GX0 - .017, .007, GCZ), 0xb88c58], [bx(.005, .0146, GLEN, GX0 - .017, .0073, GCZ), 0xc7a45c]], "entry-threshold", false);
-        // the shoe cabinet (Paul 2026-12-20, second pass: no shoes in it, finer and more like real furniture): an oak cabinet built from real boards (two side panels, a back, a bottom, two dividers and a top) so the open bay
-        // has depth, a fluted (vertical slat) front on each flip-flap, a brass pull at each flap's top edge, a shadow gap under the top, and a wood grain (the sideboard's trick: one grain picture, vertex colours for the tone).
-        const CD = .27, CW = .39, CZ = 2.015, FACE = W / 2 - CD, B0 = .006, SIDE = .018;
-        const woodGrain = canvasTex(256, 256, (ctx, w, h) => {
+        // the shoe cabinet (third pass, Paul 2026-12-23: more refined, more like the real thing). A wall-hung walnut cabinet in the tone of the key board above it, 39 x 27 cm, from 12 cm to 90 cm off the floor:
+        // three equal flip-flaps cover the whole front with 3 mm reveals; each is a slim frame with a panel of half-round reeds and a brushed-brass lip along its top edge to pull it by. Every board you can see has
+        // softened edges. A honed travertine top sits on a dark shadow gap, and a warm light strip under the cabinet washes the tiles. The middle flap stays tipped open for the two umbrellas.
+        const CW = .39, CZ = 2.015, SIDE = .018, BOXD = .25, FACE = W / 2 - BOXD, FT = .020, Y0 = .124, Y1 = .872, PITCH = (Y1 - Y0) / 3;
+        const woodGrain = canvasTex(512, 512, (ctx, w, h) => { // walnut: fine pores over slow light and dark bands, drawn along u
           ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
-          for (let k = 0; k < 90; k++) { const y = (k * 29.7) % h, a = .03 + ((k * 7919) % 13) / 200; ctx.strokeStyle = `rgba(104,66,30,${a})`; ctx.lineWidth = .8 + (k % 3) * .8; ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x * .03 + k) * 2.2 + Math.sin(x * .011 + k * 3) * 3); ctx.stroke(); }
+          let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const wave = (y, k, amp) => { ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x / w * Math.PI * 2 + k) * amp + Math.sin(x / w * Math.PI * 4 + k * 2.3) * amp * .4); ctx.stroke(); };
+          for (let k = 0; k < 26; k++) { ctx.strokeStyle = `rgba(48,26,14,${.02 + rnd() * .05})`; ctx.lineWidth = 6 + rnd() * 20; wave(rnd() * h, k, 7); }
+          for (let k = 0; k < 230; k++) { ctx.strokeStyle = rnd() < .8 ? `rgba(40,20,10,${.02 + rnd() * .075})` : `rgba(255,238,214,${.06 + rnd() * .10})`; ctx.lineWidth = .5 + rnd() * 1.1; wave(rnd() * h, k * .37, 5); }
         });
         woodGrain.wrapS = woodGrain.wrapT = THREE.RepeatWrapping;
-        const wparts = [];
-        // a box with its own uv (grain runs along the board; vert: along the height), a vertex colour and a small random shift of the grain so no two boards match
-        const wb = (sx, sy, sz, cx, cy, cz, hex, vert = false, su = 1, sv = 1) => {
-          const g = new THREE.BoxGeometry(sx, sy, sz).translate(cx, cy, cz).toNonIndexed(); g.computeVertexNormals();
-          const uv = g.attributes.uv, nm = g.attributes.normal, off = Math.abs(Math.sin(cx * 91 + cy * 57 + cz * 33)) ;
-          for (let i = 0; i < uv.count; i++) { let u = uv.getX(i), v = uv.getY(i); if (vert ? Math.abs(nm.getY(i)) < .5 : Math.abs(nm.getY(i)) > .5) { const t = u; u = v; v = t; } uv.setXY(i, u * su + off, v * sv + off * .7); }
-          const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) c.toArray(a, i * 3);
-          g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); wparts.push(g); return g;
+        const wparts = [], WAL = 0x8d6a4c, WAL2 = 0x967153, INNER = 0xb39873;
+        const finish = (g, hex, vert, seed) => { // uv from the position (28 cm to a picture), the grain always along the board whichever face it is, shifted so no two boards match; one vertex colour
+          const uv = g.attributes.uv, P = g.attributes.position, N3 = g.attributes.normal, c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3), k = 1 / .28;
+          for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ax = Math.abs(N3.getX(i)), ay = Math.abs(N3.getY(i)), az = Math.abs(N3.getZ(i));
+            const along = ay > ax && ay > az ? (vert ? x : z) : vert ? y : az > ax ? x : z, across = ay > ax && ay > az ? (vert ? z : x) : !vert ? y : az > ax ? x : z;
+            uv.setXY(i, along * k + seed * .37, across * k + seed * .61); c.toArray(a, i * 3); }
+          g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); return g;
         };
-        const CAR = 0xb98a58, INNER = 0xa07848, FLAP = 0xd6ae78;
-        const yA = B0 + .07, yB = B0 + .87; // the carcass runs from the top of the plinth to the underside of the top
-        wb(CD - .03, .07, CW - .02, W / 2 - (CD - .03) / 2, B0 + .035, CZ, 0x3a2e24, false, .3, .3);                      // the recessed plinth (the shadow gap at the floor)
-        for (const sz of [-1, 1]) wb(CD, yB - yA, SIDE, W / 2 - CD / 2, (yA + yB) / 2, CZ + sz * (CW / 2 - SIDE / 2), CAR, true, .5, 1); // side panels, grain upright
-        wb(.012, yB - yA, CW - 2 * SIDE, W / 2 - .006, (yA + yB) / 2, CZ, INNER, true, .6, 1);                              // the back
-        const BAYS = [[.10, .32, false], [.34, .56, true], [.58, .80, false]];
-        wb(CD - .012, .03, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + .085, CZ, CAR, false, 1, .4);                // the bottom board
-        for (const y of [.33, .57]) wb(CD - .012, .02, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + y, CZ, CAR, false, 1, .3); // the two dividers
-        wb(CD - .012, .05, CW - 2 * SIDE, W / 2 - .012 - (CD - .012) / 2, B0 + .845, CZ, CAR, false, 1, .4);                // the board under the top
-        wb(CD + .014, .022, CW + .014, W / 2 - (CD + .014) / 2, B0 + .87 + .011 - .002, CZ, 0xdcb98a, false, 1, .5);        // the oak top, a little proud on three sides
-        wb(CD - .006, .006, CW - .012, W / 2 - (CD - .006) / 2 - .0, B0 + .866, CZ, 0x4a3a2c, false, .3, .3);               // a dark shadow gap under the top
-        // the flip-flaps: a backing board with fluted slats on its face; the open one is tipped out, empty
-        const FH = .22, FW = CW - 2 * SIDE - .004, OPEN = .52;
-        const flapParts = (y0, open) => { // built in the flap's own frame: x outward-normal (negative = toward the room), y up from the hinge, z along the width
-          const q = [], loc = (sx, sy, sz, cx, cy, cz, hex, vert, su, sv) => { const g = wb(sx, sy, sz, cx, cy, cz, hex, vert, su, sv); wparts.pop(); q.push(g); return g; };
-          loc(.010, FH, FW, 0, FH / 2, 0, 0xa9824f, false, 1, .6);                                                         // the backing board
-          const n = 23, step = FW / n; for (let i = 0; i < n; i++) loc(.007, FH - .014, step - .0028, -.0085, FH / 2, -FW / 2 + step * (i + .5), i % 2 ? FLAP : 0xcda26c, true, .06, 1);
-          loc(.011, .004, .16, -.0115, FH - .006, 0, 0xc7a45c, false, .1, .1);                                              // a brass pull along the top edge
-          loc(.004, .008, FW - .02, -.0095, FH - .009, 0, 0x6d5338, false, .2, .2);                                          // a groove above the slats
-          return q;
+        let boardNo = 0;
+        // a board with softened edges: sx deep (x), sy high, sz wide, centred at (x, y, z)
+        const board3 = (sx, sy, sz, x, y, z, r, hex, vert) => { boardNo++;
+          const g = new THREE.ExtrudeGeometry(roundRect(sz - 2 * r, sy - 2 * r, r * .6), { depth: sx - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 2, curveSegments: 2 }).translate(0, 0, -(sx - 2 * r) / 2).rotateY(-Math.PI / 2).translate(x, y, z);
+          return finish(g, hex, vert, boardNo); };
+        const plain = (sx, sy, sz, x, y, z, hex, vert) => { boardNo++; const g = new THREE.BoxGeometry(sx, sy, sz).toNonIndexed();
+          return finish(g.translate(x, y, z), hex, vert, boardNo); };
+        const midX = W / 2 - BOXD / 2, innerW = CW - 2 * SIDE;
+        for (const k of [-1, 1]) wparts.push(board3(BOXD, Y1 - Y0, SIDE, midX, (Y0 + Y1) / 2, CZ + k * (CW - SIDE) / 2, .002, WAL, true));
+        wparts.push(plain(.010, Y1 - Y0 - .02, innerW, W / 2 - .006, (Y0 + Y1) / 2, CZ, INNER, false));
+        for (const y of [Y0 + .009, Y0 + PITCH, Y0 + 2 * PITCH, Y1 - .009]) wparts.push(plain(BOXD - .012, .018, innerW, midX, y, CZ, y > Y0 + .02 && y < Y1 - .02 ? INNER : WAL, false));
+        // one flap, built at the origin: its back face on x = 0, its bottom edge on y = 0, facing -x
+        const FH = PITCH - .003, FWID = CW - .002, RIM = .015, brassParts = [];
+        const flap = () => {
+          const q = [board3(FT, FH, RIM, -FT / 2, FH / 2, -(FWID - RIM) / 2, .0018, WAL2, true), board3(FT, FH, RIM, -FT / 2, FH / 2, (FWID - RIM) / 2, .0018, WAL2, true),
+            board3(FT, RIM, FWID - 2 * RIM, -FT / 2, RIM / 2, 0, .0018, WAL2, false), board3(FT, RIM, FWID - 2 * RIM, -FT / 2, FH - RIM / 2, 0, .0018, WAL2, false), plain(.006, FH - .01, FWID - .01, -.003, FH / 2, 0, INNER, false)];
+          // the reeds: one ribbon, 27 half rounds of 8 facets with true round normals; the joints between them are darker
+          const N = 27, SEG = 8, RW = FWID - 2 * RIM + .002, step = RW / N, D = .0062, pos = [], nor = [], uv = [], col = [], idx = [], c0 = new THREE.Color(WAL2);
+          for (let r = 0; r < N; r++) { const tone = .93 + .12 * (Math.sin(r * 12.9898) * 43758.5453 % 1 + 1) / 2, base = pos.length / 3;
+            for (let i = 0; i <= SEG; i++) { const t = i / SEG * Math.PI, z = -RW / 2 + step * (r + .5 - .5 * Math.cos(t)), x = -.009 - D * Math.sin(t), nx = -Math.sin(t) * step * .5, nz = -Math.cos(t) * D, l = Math.hypot(nx, nz) || 1, k = tone * (.42 + .58 * Math.pow(Math.sin(t), .6));
+              for (const y of [RIM - .002, FH - RIM + .002]) { pos.push(x, y, z); nor.push(nx / l, 0, nz / l); uv.push(y / .28 + r * .43, z / .28 + r * .29); col.push(c0.r * k, c0.g * k, c0.b * k); } }
+            for (let i = 0; i < SEG; i++) { const a = base + i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+          q.push(g.toNonIndexed());
+          // the brass lip: a 2.5 mm plate over the top rail that turns down 9 mm in front, 14 cm wide
+          const lip = new THREE.Shape(); lip.moveTo(.004, 0); lip.lineTo(-.0245, 0); lip.quadraticCurveTo(-.0262, 0, -.0262, -.0018); lip.lineTo(-.0262, -.011); lip.lineTo(-.0238, -.011); lip.lineTo(-.0238, -.0024); lip.lineTo(.004, -.0024);
+          const brass = new THREE.ExtrudeGeometry(lip, { depth: .14, bevelEnabled: true, bevelSize: .0004, bevelThickness: .0004, bevelSegments: 1, curveSegments: 3 }).translate(0, FH + .0012, -.07);
+          return { q, brass };
         };
-        for (const [y0, y1, open] of BAYS) {
-          const q = flapParts(y0, open), rot = open ? OPEN : 0;
-          for (const g of q) { g.rotateZ(rot).translate(FACE - .008, B0 + y0, CZ); wparts.push(g); }
+        for (let i = 0; i < 3; i++) {
+          const { q, brass } = flap(), open = i === 1, put = (g) => g.rotateZ(open ? .50 : 0).translate(FACE - .001, Y0 + PITCH * i + .0015 + (open ? .009 : 0), CZ);
+          for (const g of q) wparts.push(put(g)); brassParts.push(put(brass));
         }
-        const woodMat = new THREE.MeshStandardMaterial({ map: woodGrain, vertexColors: true, roughness: .5 });
-        const cab = new THREE.Mesh(mergeGeometries(wparts, false), woodMat); cab.name = "entry-shoe-cabinet"; cab.castShadow = true; cab.receiveShadow = true; scene.add(cab);
+        const cab = new THREE.Mesh(mergeVertices(mergeGeometries(wparts, false), 1e-5), new THREE.MeshStandardMaterial({ map: woodGrain, vertexColors: true, roughness: .46 }));
+        cab.name = "entry-shoe-cabinet"; cab.castShadow = true; cab.receiveShadow = true; scene.add(cab);
+        const lips = new THREE.Mesh(mergeVertices(mergeGeometries(brassParts, false), 1e-5), new THREE.MeshStandardMaterial({ color: "#e0bb74", metalness: .3, roughness: .34 }));
+        lips.name = "entry-shoe-cabinet-brass"; lips.castShadow = true; lips.receiveShadow = true; scene.add(lips);
+        // the honed travertine top, 22 mm, 6 mm proud at the front and sides, on a recessed dark strip
+        const stoneTex = canvasTex(512, 512, (ctx, w, h) => {
+          ctx.fillStyle = "#e9dfcd"; ctx.fillRect(0, 0, w, h); let seed = 97; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          for (let k = 0; k < 60; k++) { const y = rnd() * h, k2 = rnd() * 6; ctx.strokeStyle = rnd() < .5 ? `rgba(186,158,120,${.05 + rnd() * .13})` : `rgba(255,250,240,${.10 + rnd() * .2})`; ctx.lineWidth = 2 + rnd() * 14; ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x / w * Math.PI * 2 + k2) * 6 + Math.sin(x / w * Math.PI * 6 + k2) * 2); ctx.stroke(); }
+          for (let k = 0; k < 150; k++) { ctx.fillStyle = `rgba(140,112,80,${.12 + rnd() * .25})`; ctx.beginPath(); ctx.ellipse(rnd() * w, rnd() * h, 1.5 + rnd() * 6, .6 + rnd() * 1.4, 0, 0, Math.PI * 2); ctx.fill(); }
+        });
+        stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+        const slabShape = roundRect(CW + .012 - .006, BOXD + FT + .006 - .006, .004), slab = new THREE.ExtrudeGeometry(slabShape, { depth: .022 - .006, bevelEnabled: true, bevelSize: .003, bevelThickness: .003, bevelSegments: 3, curveSegments: 4 });
+        { const uv = slab.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / .42, uv.getY(i) / .42); }
+        slab.translate(0, 0, .003).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(W / 2 - (BOXD + FT + .006) / 2, .880, CZ);
+        const stone = new THREE.Mesh(slab, new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .38 })); stone.name = "entry-shoe-cabinet-stone"; stone.castShadow = true; stone.receiveShadow = true; scene.add(stone);
+        solid([[bx(BOXD - .012, .010, CW - .020, W / 2 - (BOXD - .012) / 2, .876, CZ), 0x2b2019]], "entry-shoe-cabinet-gap", false);
+        // the light under the cabinet: a slim diffuser near the front and its wash on the tiles
+        const under = new THREE.Mesh(new THREE.BoxGeometry(.012, .004, CW - .06).translate(W / 2 - BOXD + .035, Y0 - .002, CZ), new THREE.MeshBasicMaterial({ color: "#ffdfae" })); under.name = "entry-shoe-cabinet-light"; scene.add(under);
+        const washTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,206,136,1)"); g.addColorStop(.45, "rgba(255,190,112,.45)"); g.addColorStop(1, "rgba(255,180,100,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+        const wash = new THREE.Mesh(new THREE.PlaneGeometry(.40, .60).rotateX(-Math.PI / 2).translate(W / 2 - .205, .0072, CZ), new THREE.MeshBasicMaterial({ map: washTex, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending })); wash.name = "entry-shoe-cabinet-wash"; scene.add(wash);
         // on the top: a ceramic key dish and a small succulent
         const topY = .006 + .896, tp = [];
         tp.push([new THREE.CylinderGeometry(.075, .064, .016, 40).translate(W / 2 - .135, topY + .008, 1.915), 0xeee3cd]);
@@ -5555,9 +5584,9 @@ let lanternMat = null;
   buildFoldingUmbrella(umbrella, { hex: 0xb06b79, seam: 0x935664, R: .027, LEN: .27 }); // dusty pink, leaning to the left
   const umbrella2 = new THREE.Group(); scene.add(umbrella2); // the second one, slate blue and a little shorter
   buildFoldingUmbrella(umbrella2, { hex: 0x3f527c, seam: 0x2d3b5c, R: .027, LEN: .235 });
-  // Paul 2026-12-22: the two folding umbrellas come back, lying in the mouth of the shoe cabinet's open flap (the middle bay: floor at y 0.346, 25.8 cm deep, 35.4 cm between the side panels), side by side and head
+  // Paul 2026-12-22: the two folding umbrellas come back, lying in the mouth of the shoe cabinet's open flap (the middle bay: floor at y 0.382, 25.8 cm deep, 35.4 cm between the side panels), side by side and head
   // to tail, each at 85 percent size so it fits the 35 cm width, a few degrees off square so they look set down by hand. (The stand's ceramic vessel stays in the corner, empty.)
-  { const BAY_X = W / 2 - .27, BAY_Z = 2.015, FLOOR = .006 + .34, K = .85;
+  { const BAY_X = W / 2 - .27, BAY_Z = 2.015, FLOOR = .124 + .748 / 3 + .009, K = .85;
     for (const [u, dx, sign, yaw, zEnd] of [[umbrella, .085, 1, .05, -.16], [umbrella2, .17, -1, -.06, .15]]) {
       u.scale.setScalar(K); u.rotation.order = "YXZ"; u.rotation.set(sign * Math.PI / 2, yaw, 0);
       u.position.set(BAY_X + dx, FLOOR + .027 * K + .001, BAY_Z + zEnd);
