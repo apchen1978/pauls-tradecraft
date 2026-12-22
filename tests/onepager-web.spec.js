@@ -11,6 +11,6 @@ for (const lang of ["zh", "en"]) {
     const text = await page.locator("body").innerText();
     for (const part of [data.title, data.subtitle, data.worksTitle, data.process]) expect(text).toContain(part);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    await expect(page.locator(`.web-actions a[href="/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf"]`)).toBeVisible();
+    await expect(page.locator(`.dock a[href="/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf"]`)).toBeVisible();
   });
 }

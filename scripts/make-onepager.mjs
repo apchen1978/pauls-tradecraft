@@ -719,63 +719,121 @@ export function renderOnePagerHtml(data, locale = "zh") {
 </html>`;
 }
 
-// Paul 2026-12-22: the A4 sheet is tiny on a phone, so the same data and markup also make a one-column web page with large type (/files/onepager-zh.html and -en.html). The PDF is not touched:
-// these rules are only added to the web page. They use "html body" so they also win over the English-only ".latin" adjustments above.
-const WEB_CSS = `
-  html body { width: auto; max-width: 640px; height: auto; min-height: 100vh; margin: 0 auto; overflow: visible; font-size: 16px; }
-  html { background: #090b0e; -webkit-text-size-adjust: 100%; }
-  html body[class] .hero { padding: 28px 20px 24px; }
-  html body[class] .kicker { font-size: 12px; letter-spacing: 1px; line-height: 1.5; }
-  html body[class] .hero h1 { font-size: 30px; line-height: 1.3; margin-top: 14px; }
-  html body[class] .hero-rule { width: 56px; height: 2px; margin: 16px 0 14px; }
-  html body[class] .lead-demo { font-size: 18px; line-height: 1.5; }
-  html body[class] .positioning { font-size: 14px; line-height: 1.6; margin-top: 8px; }
-  html body[class] .sub { font-size: 16px; line-height: 1.65; margin-top: 8px; max-width: none; }
-  html body[class] .stats { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; padding-top: 16px; }
-  html body[class] .stat { border-left: 0; padding: 0; display: flex; align-items: baseline; gap: 12px; }
-  html body[class] .stat b { font-size: 24px; min-width: 76px; }
-  html body[class] .stat span { font-size: 13px; line-height: 1.45; margin: 0; }
-  html body[class] .works-band, html body[class] .col-main, html body[class] .col-rail { padding: 26px 20px; }
-  html body[class] .works-header { display: block; margin-bottom: 14px; }
-  html body[class] .works-heading { font-size: 22px; }
-  html body[class] .works-lead { font-size: 14px; line-height: 1.6; text-align: left; padding: 6px 0 0; }
-  html body[class] .work-card { display: grid; grid-template-columns: 30px 1fr 18px; gap: 4px 10px; padding: 16px 14px; align-items: start; }
-  html body[class] .work-card > :nth-child(3) { grid-column: 2 / -1; }
-  html body[class] .work-num, html body[class] .work-title { font-size: 17px; line-height: 1.4; }
-  html body[class] .work-card small, html body[class] .work-title + * { font-size: 13px; }
-  html body[class] .work-body { font-size: 15px; line-height: 1.65; }
-  html body[class] .work-card > :last-child { grid-column: 3; grid-row: 1; }
-  html body[class] .spread { display: block; }
-  html body[class] .col-rail { border-left: 0; }
-  html body[class] .sec-head h2, html body[class] .col-rail .sec-head h2 { font-size: 15px; letter-spacing: 1px; }
-  html body[class] .svc-row, html body[class] .deliverable { padding: 14px 0; gap: 12px; }
-  html body[class] .svc-idx, html body[class] .deliv-num { font-size: 13px; }
-  html body[class] .svc-head, html body[class] .deliverable h3 { font-size: 17px; line-height: 1.45; }
-  html body[class] .svc-body, html body[class] .deliverable p { font-size: 15px; line-height: 1.65; }
-  html body[class] .leverage { padding: 20px; }
-  html body[class] .eyebrow { font-size: 13px; }
-  html body[class] .leverage-body, html body[class] .garage-body, html body[class] .featured-body { font-size: 15px; line-height: 1.65; }
-  html body[class] .featured h3, html body[class] .garage h3 { font-size: 17px; }
-  html body[class] .works-secondary { grid-template-columns: 1fr; }
-  html body[class] .works-secondary li, html body[class] .works-secondary-label { font-size: 14px; }
-  html body[class] .closing { padding: 26px 20px 34px; }
-  html body[class] .closing-kicker { font-size: 12px; }
-  html body[class] .process { font-size: 18px; line-height: 1.65; margin-top: 10px; }
-  html body[class] .footer { display: block; font-size: 13px; margin-top: 18px; padding-top: 14px; }
-  html body[class] .footer-row { margin-top: 10px; flex-wrap: wrap; }
-  html body[class] .disclaimer { font-size: 12px; line-height: 1.6; }
-  .web-actions { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 20px 0; background: #090b0e; }
-  .web-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid rgba(212, 186, 122, .6); border-radius: 999px; color: #e4cd92; font-size: 14px; font-weight: 600; }
+// Paul 2026-12-22: the A4 sheet is tiny on a phone, so the same data also makes a web page (/files/onepager-zh.html and -en.html) laid out the way common phone apps are:
+// a top bar, a hero card, three fact tiles, a sticky row of section tabs, a swipeable row of project cards (the next one peeks in), grouped lists, and a bottom action bar with
+// one solid button. Colour comes from the pictures; gold means "act". The PDF is not touched: only the words are shared.
+const WORK_ART = { "/prototype/trade-radar/": "/images/cover-trade-radar-800.webp", "/ai-lab/orchestration/": "/ai-lab/orchestration/hero-800.webp", "/prototype/before-sailing/": "/prototype/before-sailing/harbor-800.webp" };
+const APP_CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #07090e; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { font: 16px/1.65 system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #eef1f5; background: #07090e; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px; background: rgba(7, 9, 14, .92); backdrop-filter: blur(10px); }
+  .bar a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; font-size: 14px; color: #c9d1dc; }
+  .bar b { font-size: 15px; letter-spacing: .3px; }
+  .hero { margin: 4px 16px 0; border-radius: 22px; overflow: hidden; position: relative; background: #101a2a; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 60%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 12, 20, .55) 0%, rgba(8, 12, 20, .86) 45%, #0d1422 100%); }
+  .hero-in { position: relative; z-index: 1; padding: 24px 20px 20px; }
+  .kicker { font-size: 12px; line-height: 1.5; color: #d9c48a; letter-spacing: .6px; }
+  h1 { font-size: 28px; line-height: 1.32; margin-top: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tags span { font-size: 13px; line-height: 1; padding: 8px 11px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+  .sub { margin-top: 14px; font-size: 15px; color: #cbd3de; }
+  .lead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-top: 16px; padding: 10px 16px; border-radius: 16px; background: rgba(217, 196, 138, .16); color: #f1dfaa; font-weight: 700; line-height: 1.45; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 16px 0; }
+  .stat { background: #111826; border-radius: 16px; padding: 12px 8px; text-align: center; }
+  .stat b { display: block; font-size: 22px; line-height: 1.25; color: #f1dfaa; }
+  .stat span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: #aeb8c6; }
+  .tabs { position: sticky; top: 56px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; margin-top: 12px; background: #07090e; }
+  .tabs a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #151d2c; font-size: 14px; color: #dbe2ec; }
+  .tabs a[aria-current="true"] { background: #eef1f5; color: #0b1019; font-weight: 700; }
+  section { scroll-margin-top: 118px; padding-top: 20px; }
+  h2 { font-size: 22px; line-height: 1.35; margin: 0 16px; }
+  .hint { margin: 4px 16px 0; font-size: 14px; color: #9ba6b5; }
+  .works { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; padding: 14px 16px 6px; scrollbar-width: none; }
+  .works::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+  .work { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #111826; }
+  .work img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1a2436; }
+  .work div { padding: 14px 16px 16px; }
+  .work small { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: #cbd3de; }
+  .work h3 { font-size: 18px; line-height: 1.4; margin-top: 8px; }
+  .work p { margin-top: 6px; font-size: 14px; color: #b8c2cf; }
+  .work em { display: block; margin-top: 10px; font-style: normal; font-weight: 700; font-size: 14px; color: #e4cd92; }
+  .group { margin: 12px 16px 0; border-radius: 20px; background: #111826; overflow: hidden; }
+  .row { display: flex; gap: 14px; padding: 16px; }
+  .row + .row { border-top: 1px solid rgba(255, 255, 255, .08); }
+  .row i { flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #1c2638; font-style: normal; font-size: 13px; color: #e4cd92; }
+  .row h3 { font-size: 16px; line-height: 1.4; }
+  .row p { margin-top: 4px; font-size: 14.5px; color: #b8c2cf; }
+  .note { margin: 14px 16px 0; padding: 16px; border-radius: 20px; background: #151b29; border-left: 3px solid #d9c48a; }
+  .note b { font-size: 14px; color: #e4cd92; }
+  .note p { margin-top: 6px; font-size: 15px; color: #d4dbe5; }
+  .talk { margin: 14px 16px 0; padding: 22px 20px; border-radius: 22px; background: linear-gradient(160deg, #17233a, #0e1524); }
+  .talk p { font-size: 18px; line-height: 1.7; }
+  .foot { margin: 18px 16px 0; font-size: 12.5px; color: #8e99a8; }
+  .foot a { text-decoration: underline; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 10px; max-width: 640px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(9, 12, 18, .94); backdrop-filter: blur(12px); border-top: 1px solid rgba(255, 255, 255, .08); }
+  .dock a { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .dock .primary { flex: 1.4; background: #e4cd92; color: #14110a; }
+  .dock .ghost { flex: 1; background: #1a2334; color: #eef1f5; }
+`;
+// The tab of the section on screen is the lit one (the usual app behaviour).
+const APP_JS = `
+  const links = [...document.querySelectorAll(".tabs a")], mark = () => {
+    let on = links[0];
+    for (const a of links) { const s = document.querySelector(a.hash); if (s && s.getBoundingClientRect().top < innerHeight * .4) on = a; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links[links.length - 1];
+    links.forEach((a) => a.setAttribute("aria-current", a === on ? "true" : "false"));
+  };
+  addEventListener("scroll", mark, { passive: true }); mark();
 `;
 
 export function renderOnePagerWebHtml(data, locale = "zh") {
-  const zh = locale === "zh";
-  const bar = `<nav class="web-actions"><a href="/?lang=${locale}">${zh ? "← 回作品集" : "← Portfolio"}</a><a href="/files/Paul-Tradecraft-OnePager-${locale.toUpperCase()}.pdf" download>${zh ? "下載 PDF" : "Download PDF"}</a></nav>`;
-  return renderOnePagerHtml(data, locale)
-    .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">')
-    .split(HERO_BACKDROP_URI || "\u0000").join("/images/hero-starport.webp")
-    .replace("</style>", `${WEB_CSS}</style>`)
-    .replace(/<body class="([a-z]+)">/, `<body class="$1">\n${bar}`);
+  const zh = locale === "zh", other = zh ? "en" : "zh";
+  const t = zh ? { back: "‹ 作品集", swap: "EN", tabs: ["作品", "做法", "資料", "聊聊"], open: "打開看看 ›", talk: "聯絡我", pdf: "下載 PDF" }
+    : { back: "‹ Portfolio", swap: "中文", tabs: ["Work", "Approach", "Files", "Talk"], open: "Open ›", talk: "Contact me", pdf: "Download PDF" };
+  const pdf = `/files/Paul-Tradecraft-OnePager-${locale.toUpperCase()}.pdf`;
+  const rows = (items) => items.map((it, i) => `<div class="row"><i>${String(i + 1).padStart(2, "0")}</i><div>${it.head ? `<h3>${esc(it.head)}</h3>` : ""}<p>${esc(it.body)}</p></div></div>`).join("");
+  const works = (data.works || []).map((work, i) => {
+    const { head, body } = splitDash(work), url = new URL(data.workLinks[i]);
+    const documented = url.pathname === "/ai-lab/orchestration/";
+    const label = documented ? (zh ? "真實執行紀錄" : "Documented run") : (zh ? "示範資料" : "Sample data");
+    const art = WORK_ART[url.pathname];
+    return `<a class="work" href="${esc(data.workLinks[i])}">${art ? `<img src="${art}" alt="" width="800" height="450" loading="${i ? "lazy" : "eager"}">` : ""}<div><small>${label}</small><h3>${esc(head)}</h3><p>${esc(body)}</p><em>${t.open}</em></div></a>`;
+  }).join("");
+  const tags = String(data.positioning || "").split("·").map((x) => x.trim()).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+  return `<!doctype html>
+<html lang="${zh ? "zh-Hant" : "en"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<title>${esc(data.brand)} | ${esc(data.title)}</title>
+<style>${APP_CSS}</style>
+</head>
+<body>
+  <header class="bar"><a href="/?lang=${locale}">${t.back}</a><b>${esc(data.brand)}</b><a href="/files/onepager-${other}.html" hreflang="${other}">${t.swap}</a></header>
+  <div class="hero"><img src="/images/hero-starport.webp" alt=""><div class="hero-in">
+    <p class="kicker">${esc(data.kicker || "")}</p>
+    <h1>${esc(data.title || "")}</h1>
+    <div class="tags">${tags}</div>
+    <p class="sub">${esc(data.subtitle || "")}</p>
+    ${data.leadDemo ? `<a class="lead" href="${esc(data.leadHref)}"><span>${esc(data.leadDemo)}</span><span aria-hidden="true">›</span></a>` : ""}
+  </div></div>
+  <div class="stats">${(data.stats || []).map((s) => `<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
+  <nav class="tabs">${["works", "approach", "files", "talk"].map((id, i) => `<a href="#${id}">${t.tabs[i]}</a>`).join("")}</nav>
+  <section id="works"><h2>${esc(data.worksTitle || "")}</h2>${data.worksLead ? `<p class="hint">${esc(data.worksLead)}</p>` : ""}<div class="works">${works}</div></section>
+  <section id="approach"><h2>${esc(data.servicesTitle || "")}</h2><div class="group">${rows((data.services || []).map(splitDash))}</div>
+    ${data.leverage ? `<div class="note"><b>${esc(data.leverageTitle || "")}</b><p>${esc(data.leverage)}</p></div>` : ""}</section>
+  <section id="files"><h2>${esc(data.deliverablesTitle || "")}</h2><div class="group">${rows((data.deliverables || []).map((d) => ({ head: d.title, body: d.body })))}</div></section>
+  <section id="talk"><h2>${esc(data.processTitle || "")}</h2><div class="talk"><p>${esc(data.process || "")}</p></div>
+    <p class="foot">${esc(data.disclaimer || "")}<br>${esc(data.brand || "")} · <a href="https://${esc(data.url || "")}/?lang=${locale}">${esc(data.url || "")}</a></p></section>
+  <nav class="dock"><a class="primary" href="/?lang=${locale}#contact">${t.talk}</a><a class="ghost" href="${pdf}" download>${t.pdf}</a></nav>
+  <script>${APP_JS}</script>
+</body>
+</html>`;
 }
 
 export function chromeCandidates() {
