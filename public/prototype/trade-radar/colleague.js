@@ -27,9 +27,13 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
   const gateReady=gate?.level==='ready'
   const profile=row.observation?.[zh?1:0]??t('背景待核','Background unverified')
   const state=notes.get(id)??{instruction:'',mode:'research'}
+  // What the draft was written from. If this changes, the draft is kept but marked as older.
+  const basis=JSON.stringify([zh,question,productQuestion,blocked,gate?.done,gate?.open])
   const section=panel.querySelector('.colleague')
-  section.innerHTML=`<div class="colleague-title"><b>◆ DIGITAL ASSOCIATE</b><span>${t('規則示範','Simulation')}</span></div>
-    <p class="hypothesis"></p>
+  const title=`<div class="colleague-title"><b>◆ DIGITAL ASSOCIATE</b><span>${t('規則示範','Simulation')}</span></div>`
+  const note=panel.querySelector('.ai-note')
+  note.innerHTML=title+'<p class="hypothesis"></p>'
+  section.innerHTML=`${title}
     <details><summary>${t('交辦草稿 · 加入你的判斷','Task brief · Add your judgment')}</summary>
       <p class="basis"></p>
       <label>${t('主管補充 · 請勿填機密','Manager note · No sensitive data')}<textarea rows="2" maxlength="500" placeholder="${t('例如：先核對引進新品的權限','e.g. Check supplier approval first')}"></textarea></label>
@@ -49,7 +53,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
       <a href="/ai-lab/?lang=${zh?'zh':'en'}#company-context-kit" target="_blank" rel="noopener">${t('AI Lab · 如何準備企業上下文','AI Lab · Set up company context')} ↗</a>
     </details>`
   const find=s=>section.querySelector(s)
-  find('.hypothesis').textContent=blocked?t('供貨條件仍有缺口。先核對可接受的批量、價格和交期，再決定是否投入。','Supply gaps remain. Confirm volume, price and lead time first.'):idea
+  note.querySelector('.hypothesis').textContent=blocked?t('供貨條件仍有缺口。先核對可接受的批量、價格和交期，再決定是否投入。','Supply gaps remain. Confirm volume, price and lead time first.'):idea
   find('.basis').textContent=t('名單線索 · ','Record · ')+profile
   if(!row.observation)find('select').disabled=true
   const input=find('label textarea'),mode=find('select'),out=find('.handoff'),box=find('.handoff textarea')
@@ -60,7 +64,17 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     state.mode=mode.value
     notes.set(id,state)
     out.hidden=true
+    state.draft=null
   }
+  const fold=find('details')
+  fold.open=!!state.open
+  fold.ontoggle=()=>{state.open=fold.open;notes.set(id,state)}
+  if(state.draft&&state.draft.zh===zh){
+    box.value=state.draft.text
+    out.hidden=false
+    if(state.draft.basis!==basis) find('[role=status]').textContent=t('查核或供貨條件已改，這份草稿還是舊的，請重新產生。','Checks or supply terms changed. This draft is older; prepare it again.')
+  }
+  box.oninput=()=>{if(state.draft)state.draft.text=box.value}
   input.oninput=mode.onchange=remember
   find('.compose').onclick=()=>{
     const openChecks=gate?.open?.length?gate.open.join(zh?'；':'; '):t('無尚待勾選項目；仍須覆核最新公開資料與買方身分。','No open checkboxes; still double-check current public records and buyer role.')
@@ -101,6 +115,8 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
       blocked?t('先處理供貨缺口，暫不對外接洽。','Resolve supply gaps before outreach.'):null,
       !row.observation?tasks.research:tasks[mode.value],t('先交主管核准，不得自行發送或報價。','Approval required. Do not send or quote.')].filter(Boolean).join('\n\n')
     out.hidden=false
+    state.draft={text:box.value,basis,zh}
+    notes.set(id,state)
     find('[role=status]').textContent=''
     box.focus()
   }
