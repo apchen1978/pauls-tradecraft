@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="executive.css">
   <link rel="stylesheet" href="board.css">
   <link rel="stylesheet" href="freight.css">
-  <script type="module" src="app.js?v=59"></script>
-  <link rel="stylesheet" href="workspace.css?v=4">
+  <script type="module" src="app.js?v=60"></script>
+  <link rel="stylesheet" href="workspace.css?v=5">
 </head>
 <body>
   <header><div class="wrap">
@@ -40,7 +40,7 @@
     <section id="firstOrder" hidden></section>
     <section id="hero"></section>
     <nav id="markets"></nav>
-    <details id="method" hidden></details>
+    <nav id="steps" class="steps" hidden></nav>
     <section id="supplyDesk" hidden></section>
     <section id="petDesk" hidden></section>
     <section id="wallDesk" hidden></section>
@@ -50,7 +50,8 @@
     <div id="listGate" hidden></div>
     <div class="grid">
       <details id="terms" class="quick-terms" hidden></details>
-      <details id="filters" open><summary id="heading"></summary><form id="search"></form></details>
+      <section id="buyerCard" class="buyer-card" hidden></section>
+      <details id="filters"><summary id="heading"></summary><form id="search"></form></details>
       <section class="results" id="results">
         <p id="rankingScope" class="ranking-scope" aria-live="polite" hidden></p>
         <div id="tools"></div>
@@ -60,6 +61,8 @@
       </section>
       <aside id="panel"></aside>
     </div>
+    <details id="method" hidden></details>
+    <button type="button" id="toSteps" class="to-steps" hidden></button>
     <dialog id="drawer" aria-labelledby="company"></dialog>
     <dialog id="guide" class="guide"></dialog>
     <dialog id="apiDialog" class="api-dialog" aria-labelledby="apiDialogTitle"></dialog>

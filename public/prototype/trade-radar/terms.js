@@ -35,6 +35,7 @@ function say(f,raw,zh){
   return f.options?.find(o=>o[0]===raw)?.[1]??(raw===''?(zh?'未填':'blank'):raw)
 }
 
+export const termsChanged=()=>!!change?.edited.length
 export function forgetChange(){known=base=change=null}
 
 // state: {market, desk, zh, applied, complete, lead:{id,name,next}|null, excluded:[], gapsOf(id), nameOf(id)}
@@ -78,23 +79,24 @@ export function renderTerms(host,state){
     }
     known=now
   }
-  const html=result(state,all,t,zh)
+  const {html,why}=result(state,all,t,zh)
   const box=host.querySelector('.terms-result')
   if(box.innerHTML!==html) box.innerHTML=html
-  // The same words sit beside the full form, where a phone visitor is looking while editing.
+  // Beside the full form only the cause is repeated; that desk already names the company and the next step.
   const panel=desk.querySelector('.buyer-rehearsal')
   if(panel){
     let echo=desk.querySelector('.terms-echo')
     if(!echo){echo=document.createElement('div');echo.className='terms-result terms-echo';panel.before(echo)}
-    if(echo.innerHTML!==html) echo.innerHTML=html
-    echo.hidden=!html
+    const cause=change&&why?`<p><b>${t('Why','原因')}</b> ${why}</p>`:''
+    if(echo.innerHTML!==cause) echo.innerHTML=cause
+    echo.hidden=!cause
   }
 }
 
 function result(state,all,t,zh){
   const {lead,market}=state
-  if(!state.applied) return `<p>${t('Your search or saved list does not use these terms. Choose the product above to apply them.','目前的搜尋或儲存名單沒有套用這組條件。點上方產品即可套用。')}</p>`
-  if(!state.complete) return `<p><b>${t('Hold for now.','先暫緩。')}</b> ${t('Fill in the missing number to see who to check first.','補上空白的數字，才知道先查誰。')}</p>`
+  if(!state.applied) return {html:`<p>${t('Your search or saved list does not use these terms. Choose the product above to apply them.','目前的搜尋或儲存名單沒有套用這組條件。點上方產品即可套用。')}</p>`}
+  if(!state.complete) return {html:`<p><b>${t('Hold for now.','先暫緩。')}</b> ${t('Fill in the missing number to see who to check first.','補上空白的數字，才知道先查誰。')}</p>`}
   const line=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`
   const who=lead?`<b>${esc(lead.name)}</b>`:`<b>${t('Nobody yet. It is fine to hold.','目前沒有合適的對象，可以先暫緩。')}</b>`
   let why=''
@@ -110,12 +112,17 @@ function result(state,all,t,zh){
   }
   if(!why&&lead) why=t('Fits every term you set.','符合你設定的每一項條件。')
   const next=lead?esc(lead.next):t('Change one term, or keep the lead and wait. Do not quote yet.','改一項條件，或先留著線索。暫時不要報價。')
-  return `<dl>${line(t('Check first','先查誰'),who)}${why?line(t('Why','原因'),why):''}${line(t('Next','下一步'),next)}</dl>
-    <small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`
+  return {why,html:`<dl>${line(t('Check first','先查誰'),who)}${why?line(t('Why','原因'),why):''}${line(t('Next','下一步'),next)}</dl>
+    <small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}
 }
 
 export function bindTerms(host,deskOf,jump){
   const market=()=>shown.slice(0,2)
+  // Used by the step guide: set one quick field exactly as a visitor would, or put everything back.
+  const api={
+    set(i,value){const el=host.querySelector(`[data-term="${i}"]`);el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},
+    reset(){deskOf()?.querySelector(resets[market()])?.click()}
+  }
   host.addEventListener('input',e=>{
     const i=e.target.dataset.term, desk=deskOf()
     if(i===undefined||!desk) return
@@ -131,7 +138,8 @@ export function bindTerms(host,deskOf,jump){
     if(e.target.closest('[data-terms-jump]')) return jump()
     const b=e.target.closest('[data-terms-reset]')
     if(!b) return
-    deskOf()?.querySelector(resets[market()])?.click()
+    api.reset()
     host.querySelector('[data-terms-reset]').focus({preventScroll:true})
   })
+  return api
 }

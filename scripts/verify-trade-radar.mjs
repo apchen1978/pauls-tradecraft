@@ -862,3 +862,14 @@ test('US luggage trial: each preset has its own first check, the default keeps t
   assert.equal(paths,45)
   assert.equal(react({spares:'5'}).state,'invalid'); assert.equal(react({},['us8']).state,'excluded')
 })
+
+test('Buyer card questions are real lines from each conversation, in both languages', async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {teasers}=await import('../public/prototype/trade-radar/steps.js')
+  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella'}
+  assert.deepEqual(Object.keys(teasers),markets.map(m=>m.id))
+  for(const [id,[en,zh]] of Object.entries(teasers)){
+    const text=readFileSync(new URL(`../public/prototype/trade-radar/${files[id]}-dialogue.js`,import.meta.url),'utf8')
+    assert.ok(text.includes(en),id+' '+en); assert.ok(text.includes(zh),id+' '+zh)
+  }
+})

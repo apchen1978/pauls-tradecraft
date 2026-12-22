@@ -1,7 +1,8 @@
 import { freightCase, sampleTerms } from './freight.js'
 import { openResearch, recentCount } from './research.js?v=42'
 import { attachAssociate, clearBriefs } from './colleague.js?v=8'
-import { renderTerms, bindTerms } from './terms.js?v=1'
+import { renderTerms, bindTerms, termsChanged } from './terms.js?v=2'
+import { renderSteps, bindSteps, markStep, forgetSteps } from './steps.js?v=1'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=1'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
@@ -16,12 +17,12 @@ import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=9'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=10'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=14'
-import { renderGuide, tier, tierClass } from './guide.js?v=7'
+import { renderGuide, tier, tierClass } from './guide.js?v=8'
 import { firstOrder, updateCost } from './first-order.js?v=3'
 
 const $ = id => document.getElementById(id)
@@ -286,6 +287,7 @@ function shell() {
   $('home').href='/?lang='+lang()+'#trade-radar'
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
+  $('toSteps').textContent=t('↑ Steps','↑ 回到步驟')
   $('apiBlueprintOpen').textContent=t('AI buyer research','AI 買家研究室')
   clearTimeout(shareTimer)
   $('share')?.classList.remove('is-copied')
@@ -391,12 +393,13 @@ function tools() {
   const shortCount=ids('short').length
   $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
+    ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
+    <button type="button" id="listMore" aria-expanded="${listMore}" aria-controls="moreTools">${t('More','更多')}</button></div></div>
+    <div class="bar more" id="moreTools" ${listMore?'':'hidden'}><div class="toolbar">
     <select id="filter" aria-label="${t('Filter','篩選')}">${values([['',t('All leads','全部企業')],['high',t('Tier A only','只看 A 級')],['weak',t('Under 2 sources','少於兩份來源')],...['new','reviewing','hold'].map(k=>[k,tr(k)])],filter)}</select>
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
-    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div></div>
-    <div class="bar">${renderLensBar(lens,zh)}
-    ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
-    ${applied&&listOpen?`<button id="termsJump">${t('Supply terms','供貨條件')} ↓</button>`:''}</div>
+    <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
+    ${renderLensBar(lens,zh)}</div>
     <div class="meta" aria-live="polite">${view==='all'?
       t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
       t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?' · '+t('Every row still needs verification','每一家都待查證'):''}</div>
@@ -629,7 +632,8 @@ function whyHere(r,gaps){
 }
 
 // Side-by-side holds four. The visitor picks which; until then it is the first four in the current order.
-let compareOn=false, comparePick=null
+let compareOn=false, comparePick=null, listMore=false
+const leads=new Map()
 const seenNames=new Map()
 const comparePicks=()=>{
   const all=visible.map(r=>r.id), kept=comparePick?.filter(id=>all.includes(id))
@@ -649,6 +653,12 @@ function terms() {
   renderTerms($('terms'),{market:id,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf:x=>seenNames.get(x)??x,
     lead:lead?{id:lead.id,name:lead.name,next:approach(lead)}:null,
     gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(' · '):''}})
+  if(termsChanged()) markStep(2,id)
+  if(applied) leads.set(id,lead&&{id:lead.id,name:lead.name})
+  // The way in belongs to the six sample products. A custom search or the backpack walkthrough has its own flow.
+  const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
+  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,lead:leads.get(id)?.name,
+    paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
 }
 
 function render() {
@@ -698,7 +708,11 @@ async function run(q,walk=false) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : matchesPreset(pet) ? $('petDesk') : matchesPreset(curtain) ? $('curtainDesk') : matchesPreset(luggage) ? $('luggageDesk') : $('results')).scrollIntoView()
+  // A sample product stays at the top, where the steps say what to do; a search goes to its results.
+  if(narrow.matches && !$('method').open) {
+    if(walk) $('supplyDesk').scrollIntoView()
+    else if(!markets.some((m,i)=>matchesPreset(i))) $('results').scrollIntoView()
+  }
   $('panel').scrollTop=0
 }
 
@@ -915,6 +929,8 @@ document.addEventListener('click',async e=>{
     document.querySelector(`[data-tab="${tab}"]`).focus({preventScroll:true})
   }
   if(open) {
+    markStep(3)
+    terms()
     resetDossier()
     selected=open
     list()
@@ -931,7 +947,11 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
-  if(b.id==='termsJump') jumpToTerms()
+  if(b.id==='listMore') {
+    listMore=!listMore
+    tools()
+    $('listMore').focus({preventScroll:true})
+  }
   if(b.id==='briefPrint' || 'printBrief' in b.dataset) {
     $('companyReport')?.remove()
     const r=current()
@@ -1084,6 +1104,7 @@ document.addEventListener('click',async e=>{
     clearCurtainBuyer()
     resetUmbrella()
     resetLuggage()
+    forgetSteps()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))
@@ -1130,10 +1151,34 @@ $('apiDialog').addEventListener('input',e=>{
 $('apiDialog').addEventListener('toggle',e=>{
   if(e.target?.id==='apiDevFold') apiDevOpen=Boolean(e.target.open)
 },true)
-bindTerms($('terms'),()=>{const k=deskMarket();return k&&$(deskHosts[k])},jumpToTerms)
+const quickTerms=bindTerms($('terms'),()=>{const k=deskMarket();return k&&$(deskHosts[k])},jumpToTerms)
 // The umbrella desk never re-ranks, so it has no refresh of its own.
 $('umbrellaDesk').addEventListener('click',()=>setTimeout(terms))
 $('terms').open=!narrow.matches
+const stepActs={
+  products(){$('markets').scrollIntoView({block:'nearest'});$('markets').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},
+  terms(change){
+    if(change) return quickTerms.set(...change)
+    $('terms').open=true
+    $('terms').scrollIntoView({block:'nearest'})
+    $('terms').querySelector('[data-term]')?.focus({preventScroll:true})
+  },
+  reset(){quickTerms.reset()},
+  async open(){
+    if(view!=='all') { view='all'; filter=''; await refresh() }
+    const row=$('list').querySelector(`[data-open="${leads.get(deskMarket())?.id}"]`)??$('list').querySelector('[data-open]')
+    row?.click()
+    if(!mobile.matches) row?.scrollIntoView({block:'nearest'})
+  },
+  next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
+}
+bindSteps($('steps'),stepActs)
+// On a phone the talk is far below the list, so offer the way back while the steps are out of sight.
+new IntersectionObserver(([x])=>{$('toSteps').hidden=$('steps').hidden||x.isIntersecting||x.boundingClientRect.top>0}).observe($('steps'))
+$('toSteps').onclick=()=>{$('steps').scrollIntoView({block:'start'});$('steps').querySelector('[data-step-do]')?.focus({preventScroll:true})}
+// Capture phase: the backpack desk stops its own button clicks from bubbling this far.
+document.addEventListener('click',e=>{ if(e.target.closest?.('[data-rh=start]')) { markStep(4); setTimeout(terms) } },true)
+bindSteps($('buyerCard'),stepActs)
 bindDossier($('panel'))
 bindDossier($('drawer'))
 // Escape or the close button returns to the row, even after a refresh replaced it.
@@ -1145,8 +1190,6 @@ mobile.onchange=()=>{
   $('drawer').innerHTML=$('panel').innerHTML=''
   render()
 }
-narrow.onchange=()=>$('filters').open=!narrow.matches
-$('filters').open=!narrow.matches
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
 if(params.get('product')==='de'&&!params.has('task'))query=draft=preset(curtain)
 if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(umbrella)
@@ -1154,7 +1197,7 @@ if(params.get('product')==='us'&&!params.has('task'))query=draft=preset(luggage)
 if(params.get('product')==='sg'&&!params.has('task'))query=draft=preset(backpack)
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()
-if(location.hash==='#method' && !$('method').hidden) $('method').open=true
+if(location.hash==='#method' && !$('method').hidden) { $('method').open=true; requestAnimationFrame(()=>$('method').scrollIntoView()) }
 await refresh()
 if(params.get('guide')==='1') $('guide').showModal()
 else if(params.get('case')==='freight'){

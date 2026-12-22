@@ -3,6 +3,15 @@ import {readFile} from 'node:fs/promises'
 
 // The company panel has four tabs; these open the right one before a control inside it is used.
 const openPane=(scope,name)=>scope.locator('#tab-'+name).click()
+// Scoring lens, sort, filter and export sit under More.
+async function openMore(page){
+  const b=page.locator('#listMore')
+  if(await b.getAttribute('aria-expanded')!=='true') await b.click()
+}
+async function openFilters(page){
+  const f=page.locator('#filters')
+  if(!await f.evaluate(d=>d.open)) await f.locator(':scope>summary').click()
+}
 async function openBrief(scope){
   await openPane(scope,'contact')
   if(!await scope.locator('.colleague details').evaluate(d=>d.open)) await scope.locator('.colleague summary').click()
@@ -73,7 +82,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('#list')).not.toContainText('Quay Trail')
     await at('[data-market="0"]').click()
     await expect(at('#list')).toContainText('Saffron Arch')
-    if(mobile) await at('#heading').click()
+    await openFilters(page)
     await at('[name=strict]').check()
     await at('.advanced summary').click()
     await at('[name=extra]').fill('hotel')
@@ -93,6 +102,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await at('[data-market="1"]').click()
     await at('[data-id=de0][data-action=short]').first().click()
     await at('[data-market="2"]').click()
+    await openMore(page)
     await at('#sort').selectOption('name')
     await expect(at('.lead').first()).toContainText('Aster Reach')
     await at('#filter').selectOption('high')
@@ -114,6 +124,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('.lead')).toHaveCount(2)
     await expect(at('#list')).toContainText(lang==='zh'?'Researching':'研究中')
     const event=page.waitForEvent('download')
+    await openMore(page)
     await at('#export').click()
     const file=await event
     const text=await readFile(await file.path(),'utf8')
@@ -241,7 +252,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     await expect(page.locator('#journey')).toBeVisible()
     await expect(page.locator('.grid')).toBeVisible()
     await page.locator('#showList').click()
-    if(width===390)await page.locator('#heading').click()
+    await openFilters(page)
     await page.locator('[name=product]').fill('Notebook')
     await page.locator('#search button.primary').click()
     await expect(panel).toBeHidden()
@@ -691,6 +702,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
 
     // 1) Strategy Lens switches ranking dynamically: Oriel Bay overtakes Dune Meridian under Evidence-first
     await expect(page.locator('#list .lead').nth(1)).toContainText('Dune Meridian')
+    await openMore(page)
     await page.locator('[data-lens=evidence]').click()
     await expect(page.locator('[data-lens=evidence]')).toHaveAttribute('aria-pressed','true')
     await expect(page.locator('#list .lead').nth(1)).toContainText('Oriel Bay')
@@ -1211,6 +1223,7 @@ for (const lang of ['zh','en']) {
       // Compare deck + print consistency on AE (shortlist ae1 direct + ae4 related)
       if (id==='ae') {
         const csvEvent=page.waitForEvent('download')
+        await openMore(page)
         await page.locator('#export').click()
         const csvText=await readFile(await (await csvEvent).path(),'utf8')
         expect(csvText).toContain(prodQLabel)
@@ -1622,10 +1635,11 @@ test('Company table shows the fit number, keeps every shortlisted company and fo
   await expect(row('ae0').locator('.source-count')).toContainText('2')
   await expect(row('ae0').locator('.gate-pill')).toContainText('0/3')
   await expect(row('ae5').locator('.fit-value')).toHaveCount(0)
-  const before=(await page.locator('#results').boundingBox()).width
+  // Filters start folded and open from the keyboard.
+  await expect(page.locator('#search')).toBeHidden()
   await page.locator('#filters>summary').focus()
   await page.keyboard.press('Enter')
-  expect((await page.locator('#results').boundingBox()).width).toBeGreaterThan(before+100)
+  await expect(page.locator('#search')).toBeVisible()
   for(let i=0;i<5;i++) await page.locator('#list [data-action=short]').nth(i).click()
   await page.locator('[data-tab=short]').click()
   await expect(page.locator('#list .lead')).toHaveCount(5)
@@ -1849,3 +1863,56 @@ test('Shortlist of six: the list keeps all, the visitor picks four, print matche
   await page.locator('[data-compare-mode=off]').click()
   await expect(page.locator('#list .lead')).toHaveCount(6)
 })
+
+for(const width of [1440,390]) for(const lang of ['zh','en']) {
+  test(`Four steps: a first visitor always has one thing to do next, for all six products · ${width} ${lang}`,async({page})=>{
+    const errors=[], zh=lang==='zh', phone=width===390
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    const rail=page.locator('#steps'), now=rail.locator('[data-step-do]'), at=n=>expect(rail.locator('[aria-current=step]')).toHaveAttribute('data-step',String(n))
+    const first=page.locator('#list [data-open]').first()
+    const story={ae:['ae0','ae1'],de:['de0','de3'],us:['us0','us1'],sg:['sg0','pack-ae0'],jp:['pet0','pet1'],uk:['uk0','uk0']}
+    for(const id of ['ae','de','us','sg','jp','uk']){
+      await at(2)
+      await expect(now).toBeInViewport()
+      await expect(first).toHaveAttribute('data-open',story[id][0])
+      await now.click()
+      await at(3)
+      await expect(first).toHaveAttribute('data-open',story[id][1])
+      await expect(rail).toContainText(await first.getAttribute('aria-label'))
+      await now.click()
+      if(phone){
+        await expect(page.locator('#drawer')).toBeVisible()
+        await page.keyboard.press('Escape')
+      }
+      await at(4)
+      if(!phone) await expect(page.locator('#buyerCard')).toHaveClass(/is-now/)
+      await now.click()
+      const talk=page.locator('.buyer-rehearsal:visible')
+      await expect(talk.locator('.rh-line')).toBeInViewport()
+      await expect(talk.locator('.rh-id b').first()).toHaveText(await page.locator('#buyerCard b').innerText())
+      if(phone){
+        await page.locator('#toSteps').click()
+        await expect(rail).toBeInViewport()
+        await expect(page.locator('#toSteps')).toBeHidden()
+      }
+      await expect(now).toContainText(zh?'下一個產品':'Next product')
+      await now.click()
+    }
+    // Back at the first product, its round is remembered for this visit. Excluding the buyer pauses the card.
+    await expect(rail.locator('.is-done')).toHaveCount(4)
+    await page.locator('[data-open=ae1]').click()
+    await page.locator('.manage [data-action=out]:visible').first().click()
+    await expect(page.locator('#buyerCard button')).toBeDisabled()
+    // A custom search has no guide.
+    await openFilters(page)
+    await page.locator('[name=product]').fill('Notebook')
+    await page.locator('#search button.primary').click()
+    await expect(rail).toBeHidden()
+    await expect(page.locator('#buyerCard')).toBeHidden()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(errors).toEqual([])
+  })
+}
