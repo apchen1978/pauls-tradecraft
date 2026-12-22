@@ -314,6 +314,13 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await page.locator('[data-market="4"]').click()
     const outcome=page.locator('#petOutcome')
     await expect(page.locator('#list .lead')).toHaveCount(9)
+    await expect(page.locator('#radar-kpi div').nth(2).locator('strong')).toHaveText('6')
+    await expect(page.locator('#radar-kpi div').nth(3).locator('strong')).toHaveText('5')
+    if(width===1440){
+      await expect(page.locator('#panel')).toContainText('buying@pebblepawselect.example')
+      await expect(page.locator('#panel')).toContainText('pebblepawselect.example/shop')
+      await expect(page.locator('#panel')).toContainText('pebblepawselect.example/association')
+    }
     await expect(outcome.locator('.pet-review li')).toHaveCount(9)
     await expect(outcome.locator('.pet-team a')).toHaveAttribute('href','/ai-lab/?lang='+lang+'#company-context-kit')
     const top=page.locator('#list [data-open]').first()

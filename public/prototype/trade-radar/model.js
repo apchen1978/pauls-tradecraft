@@ -1,4 +1,4 @@
-import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=5'
+import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=6'
 import { deriveAnatomy, anatomyQuestions } from './anatomy.js?v=2'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})

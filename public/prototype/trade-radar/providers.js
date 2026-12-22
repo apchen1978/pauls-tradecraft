@@ -136,11 +136,25 @@ records.push({
 })
 
 const pet = markets.find(m=>m.id==='jp')
+// Synthetic demo inboxes (.example) and paired source records for Japan collapsible pet bowl routes.
+const petMeta = {
+  pet0: { inbox: 'buying', refs: ['shop', 'association'] },
+  pet1: { inbox: 'merchandising', refs: ['catalogue', 'association'] },
+  pet2: { inbox: 'shop', refs: ['shop'] },
+  pet3: { inbox: 'imports', refs: ['catalogue', 'fair'] },
+  pet4: { inbox: 'wholesale', refs: ['catalogue', 'association'] },
+  pet5: { inbox: 'sourcing', refs: ['catalogue'] },
+  pet6: { inbox: null, refs: ['catalogue', 'fair'] },
+  pet7: { inbox: null, refs: ['shop'] },
+  pet8: { inbox: null, refs: ['shop'] },
+}
 for(const {buyer:id,company:name,type,title:channel,observation,next:entry,use} of petRoutes){
   const domain=name.toLowerCase().replaceAll(' ','')+'.example'
+  const meta=petMeta[id] ?? { inbox: null, refs: ['catalogue'] }
   records.push({id,name,domain,type,channel,observation,entry,use,country:pet.country,aliases:pet.aliases,
     categories:[pet.product],tags:[...pet.product,...pet.synonyms],core:true,size:null,
-    signal:0.6,contact:null,evidence:[{label:sources.catalogue,ref:domain+'/catalogue'}]})
+    signal:0.6,contact:meta.inbox ? meta.inbox+'@'+domain : null,
+    evidence:meta.refs.map(key=>({label:sources[key],ref:domain+'/'+key}))})
 }
 
 export const norm = s => String(s ?? '').normalize('NFKC').trim().toLowerCase()
