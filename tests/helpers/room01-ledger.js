@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 273401, meshes: 416 }),
+  scene: Object.freeze({ vertices: 275027, meshes: 416 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 136, phone: 107 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -72,6 +72,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-20", change: "floor and ceiling, finer: a stepped crown moulding round the ceiling (one merged mesh, 192 vertices, +1 draw call) and the oak floor picture gets broad soft patches of light and shade plus a bump map from itself so plank joints and grain catch light; no other geometry", vertices: 272710, meshes: 424, desktopCalls: 136, phoneCalls: 107 },
       { date: "2026-12-22", change: "the shelf beside the TV wall tidied (Paul): six upright books, tallest to shortest, centred, instead of ten with a leaning pair, so the light strip shows (-8 meshes, -1,216 vertices); the painting by the front door is now First Train After Rain and the harbour joins the sofa-wall choices (textures only)", vertices: 271494, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
     { date: "2026-12-23", change: "things by the door, finer: the rose backpack keeps its smooth normals (no more facets), the autumn plant has a smooth 72-sided pot and curved, folded leaves with a pale midrib, and the coffee-table books lie wholly on the oval top; no new mesh, +1,907 vertices", vertices: 273401, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
+    { date: "2026-12-23", change: "the red scarf on the coat stand hangs like cloth (Paul: it looked like a hard shell): it bunches over the hook and its two tails fall side by side in uneven upright folds, with a fringe that follows the folded hem; same meshes, +1,626 vertices", vertices: 275027, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
 ]),
 });
 

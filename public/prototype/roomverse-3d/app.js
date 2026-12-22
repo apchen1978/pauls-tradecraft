@@ -5017,122 +5017,73 @@ let lanternMat = null;
     uv.needsUpdate = true;
     return geo;
   }
-  // Two tails over the hook. u = -1 and +1 are the hems; the middle rests on the hook.
-  // 兩條尾巴掛在鉤上，一邊 85 cm、一邊 75 cm（不對稱才像真的掛過）。
-  // u = -1 與 +1 是兩端下擺；中段貼在鉤子上。
-  function scarfCenterline() {
-    const pts = [];
-    for (let i = 0; i <= 48; i++) {
-      const u = i / 48 * 2 - 1;
-      const au = Math.abs(u);
-      const tail = u < 0 ? .85 : .75;
-      const drop = au < .07 ? 0 : Math.pow((au - .07) / .93, 1.06) * tail;
-      const y = .01 - drop;
-      const x = .098 + au * .018 + Math.sin(au * Math.PI) * .010 + Math.sin(u * Math.PI * 1.7) * .006 + Math.tanh(u * 4.5) * .170;
-      const z = Math.sin(u * Math.PI * 2) * .022 * (.3 + au) + u * .012 + Math.tanh(u * 4.5) * .006;
-      pts.push(new THREE.Vector3(x, y, z));
-    }
-    return pts;
+  // Paul 2026-12-23 (it looked like a hard red shell): the 30 cm cloth used to hang flat with its two tails held 34 cm apart. A real scarf bunches where it crosses the hook and falls in soft upright
+  // folds. The cloth is one surface S(u, f): u = -1 and +1 are the hems and 0 is the hook, f runs across the width. It crosses the hook bar about 5 cm wide, then each tail turns to face the room and
+  // opens to about 13 cm, the rest of the 30 cm taken up by folds of uneven depth. Tails 85 and 75 cm, side by side, one a little in front.
+  const SCARF_ROLL = .017;
+  function scarfPoint(u, f) {
+    const sgn = u < 0 ? -1 : 1, len = u < 0 ? .85 : .75, ease = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
+    const d = Math.abs(u) * len * (1 + (Math.abs(u) > .5 ? .012 * Math.sin(f * 6 + sgn) * (Math.abs(u) - .5) * 2 : 0)); // the hem is not a ruler line
+    const phi = Math.min(Math.PI / 2, d / SCARF_ROLL), open = ease(d / .62), turn = -sgn * ease(d / .20) * (Math.PI / 2 - .22 - sgn * .10);
+    const hang = Math.max(0, d - SCARF_ROLL * Math.PI / 2);
+    const cx = .088 + .022 * open - sgn * .020 * open + .005 * Math.sin(d * 7 + sgn), cz = sgn * (SCARF_ROLL * Math.sin(phi) + .050 * open + .010 * ease((d - .3) / .5)) + .004 * Math.sin(d * 9 + 1);
+    const cy = .012 + SCARF_ROLL * Math.cos(phi) - hang;
+    const wx = Math.cos(turn), wz = Math.sin(turn), nx = -Math.sin(turn) * sgn, nz = Math.cos(turn) * sgn; // across the width; outwards
+    const width = .046 + .070 * Math.pow(open, .7) + .014 * ease((d - .45) / .4);
+    const drift = sgn * .5 + d * 1.1, deep = (.007 + .0115 * open) * (1 - .22 * ease((d - .4) / .4));
+    const pleat = deep * (Math.sin(f * Math.PI * 6.3 + drift) + .42 * Math.sin(f * Math.PI * 10.7 - drift * 1.6 + 1.1)) * (.72 + .28 * Math.sin(f * 4 + sgn * 1.7));
+    const slide = .006 * open * Math.sin(f * Math.PI * 6.3 + drift + 1.2); // folds lean over a little instead of being pure sines
+    const a = f * width + slide, k = Math.sin(phi);
+    return { p: new THREE.Vector3(cx + wx * a + nx * pleat * k, cy + pleat * Math.cos(phi) * .5, cz + wz * a + nz * pleat * k), fold: pleat / Math.max(deep, 1e-5) };
   }
-  // Width is split so a soft fold can run down the middle, and the cloth has a real 1 cm edge.
-  // 布的截面是一圈封閉的圓角矩形：前緣、右側圓邊、後緣、左側圓邊。
-  // 這樣側面看到的是有厚度的布，不是兩片紙。中段最厚（1 cm），下擺稍薄，
-  // 邊緣再帶一點起伏；後緣用頂點色調暗，內側看起來比較深。
-  function knitScarf(points, width, thick, along, across) {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
-    const cols = across + 1;
-    const ring = cols * 2 + 2;
-    const positions = [], uvs = [], colors = [], indices = [];
-    const pushVertex = (p, u, v, frame, f, t, tone) => {
-      const { side, bin, fold } = frame;
-      const x = p.x + side.x * u + bin.x * (v + fold(f));
-      const y = p.y + side.y * u + bin.y * (v + fold(f));
-      const z = p.z + side.z * u + bin.z * (v + fold(f));
-      positions.push(x, y, z);
-      uvs.push(f, t * 4);
-      const shade = tone * THREE.MathUtils.clamp(1 + fold(f) * 11, .62, 1.36);
-      colors.push(shade, shade, shade);
+  // The section is a closed ring (front, rounded edge, back, rounded edge), so a side view shows a cloth edge. The offset follows the folded surface's own normal; the valleys are painted darker.
+  function knitScarf(width, thick, along, across) {
+    const cols = across + 1, ring = cols * 2 + 2, positions = [], uvs = [], colors = [], indices = [];
+    const dU = new THREE.Vector3(), dF = new THREE.Vector3(), n = new THREE.Vector3();
+    const at = (u, f, side, tone, t) => {
+      const here = scarfPoint(u, f), h = .004;
+      dF.subVectors(scarfPoint(u, Math.min(.5, f + h)).p, scarfPoint(u, Math.max(-.5, f - h)).p);
+      dU.subVectors(scarfPoint(Math.min(1, u + h), f).p, scarfPoint(Math.max(-1, u - h), f).p);
+      n.crossVectors(dU, dF).normalize(); // outwards on both tails
+      const half = thick * .5 * (.45 + .55 * Math.min(1, Math.abs(u) / .25)) * .8;
+      const p = here.p.addScaledVector(n, half * side);
+      positions.push(p.x, p.y, p.z); uvs.push(f + .5, t * 4);
+      const shade = tone * THREE.MathUtils.clamp(1 + here.fold * .36, .42, 1.32); colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
-      const t = i / along;
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t);
-      const up = Math.abs(tan.y) > .92 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      const bin = new THREE.Vector3().crossVectors(side, tan).normalize();
-      const pinch = THREE.MathUtils.lerp(.55, 1, Math.min(1, Math.abs(t * 2 - 1) / .35));
-      const w = width * pinch;
-      // 中段 1 cm、下擺 0.78 cm，邊緣再有一點沿長度的起伏。
-      const depth = thick * (1 - .22 * Math.pow(Math.abs(t * 2 - 1), 1.6)) * (1 + .04 * Math.sin(t * 11));
-      const half = depth / 2, bevel = half * .92;
-      const twist = (t * 2 - 1) * .30;
-      const ct = Math.cos(twist), st = Math.sin(twist);
-      const rotSide = new THREE.Vector3(side.x * ct + bin.x * st, side.y * ct + bin.y * st, side.z * ct + bin.z * st);
-      const rotBin = new THREE.Vector3(-side.x * st + bin.x * ct, -side.y * st + bin.y * ct, -side.z * st + bin.z * ct);
-      const frame = {
-        side: rotSide, bin: rotBin,
-        fold: (f) => Math.sin(t * Math.PI * 5.2) * Math.sin(f * Math.PI) * .028
-          + Math.sin(t * Math.PI * 2.3 + .6) * .008
-          + Math.sin(f * Math.PI * 3 + t * 6) * .004
-          + Math.sin(f * Math.PI * 2.6 + t * 3.1 + .5) * .016 * (.35 + .65 * Math.abs(t * 2 - 1))
-          + Math.sin(f * Math.PI * 5.4 - t * 7.3) * .004 * Math.abs(t * 2 - 1),
-      };
-      const inner = w / 2 - bevel;          // 前後緣的平面寬度
-      for (let j = 0; j < cols; j++) {       // 前緣（外側）
-        const f = j / across;
-        pushVertex(p, (f - .5) * 2 * inner, half * .92, frame, f, t, 1);
-      }
-      pushVertex(p, w / 2, 0, frame, 1, t, .94);   // 右側圓邊
-      for (let j = cols - 1; j >= 0; j--) {  // 後緣（內側，稍暗）
-        const f = j / across;
-        pushVertex(p, (f - .5) * 2 * inner, -half * .92, frame, f, t, .82);
-      }
-      pushVertex(p, -w / 2, 0, frame, 0, t, .94);  // 左側圓邊
+      const t = i / along, s = t * 2 - 1, u = Math.sign(s) * Math.pow(Math.abs(s), 1.35); // rows gather towards the hook, where the cloth bends most
+      for (let j = 0; j < cols; j++) at(u, j / across - .5, 1, 1, t);
+      at(u, .5, 0, .94, t);
+      for (let j = cols - 1; j >= 0; j--) at(u, j / across - .5, -1, .82, t);
+      at(u, -.5, 0, .94, t);
     }
-    for (let i = 0; i < along; i++) {
-      for (let k = 0; k < ring; k++) {
-        const a = i * ring + k, b = i * ring + (k + 1) % ring;
-        const c = (i + 1) * ring + k, d = (i + 1) * ring + (k + 1) % ring;
-        indices.push(a, b, c, b, d, c);
-      }
+    for (let i = 0; i < along; i++) for (let k = 0; k < ring; k++) {
+      const a = i * ring + k, b = i * ring + (k + 1) % ring, c = (i + 1) * ring + k, d = (i + 1) * ring + (k + 1) % ring;
+      indices.push(a, c, b, b, c, d);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    geo.userData.along = along;
-    geo.userData.across = across;
-    geo.userData.width = width;
-    geo.userData.thick = thick;
-    geo.userData.samples = curve.getPoints(48);
+    geo.setIndex(indices); geo.computeVertexNormals();
+    Object.assign(geo.userData, { along, across, width, thick, samples: Array.from({ length: 49 }, (_, i) => scarfPoint(i / 24 - 1, 0).p) });
     return geo;
   }
-  // 兩端各一片 8 cm 的流蘇面（貼圖帶透明），沿下擺的寬度延伸、順著尾巴方向垂下。
-  function scarfFringeGeometry(points, width, thick) {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
-    const positions = [], uvs = [], indices = [];
-    const len = .10;
-    for (const t of [0, 1]) {
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t).normalize();
-      const up = Math.abs(tan.y) > .92 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      const down = tan.clone().multiplyScalar(-1);
-      const out = new THREE.Vector3().crossVectors(side, down).normalize().multiplyScalar(thick / 2 + .0012);
-      const hw = width / 2, base = positions.length / 3;
-      const corner = (s, l) => p.clone().addScaledVector(side, s).addScaledVector(down, l).add(out);
-      const a = corner(-hw, 0), b = corner(hw, 0), c = corner(-hw, len), d = corner(hw, len);
-      for (const v of [a, b, c, d]) positions.push(v.x, v.y, v.z);
-      uvs.push(0, 1, 1, 1, 0, 0, 1, 0);
-      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  // The fringe follows the folded hem: a strip of columns hanging from it (the strand picture is transparent between the threads).
+  function scarfFringeGeometry(across) {
+    const positions = [], uvs = [], indices = [], len = .085;
+    for (const u of [-1, 1]) {
+      const base = positions.length / 3;
+      for (let j = 0; j <= across; j++) {
+        const f = j / across - .5, p = scarfPoint(u, f).p, sway = .004 * Math.sin(f * 17 + u);
+        for (const [k, v] of [[0, 1], [.5, .5], [1, 0]]) { positions.push(p.x + sway * k, p.y + .003 - len * k, p.z + sway * k); uvs.push(f + .5, v); }
+      }
+      for (let j = 0; j < across; j++) for (let r = 0; r < 2; r++) { const a = base + j * 3 + r; indices.push(a, a + 1, a + 3, a + 3, a + 1, a + 4); }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
+    geo.setIndex(indices); geo.computeVertexNormals();
     return geo;
   }
   function standPart(geo, mat, name, parent) {
@@ -5170,7 +5121,7 @@ let lanternMat = null;
     };
     standScarfMat.customProgramCacheKey = () => "room01-scarf-wool-v1";
     const fringeMat = new THREE.MeshStandardMaterial({
-      color: "#ffffff", roughness: .96, metalness: 0, side: THREE.DoubleSide,
+      color: "#b9787a", roughness: .96, metalness: 0, side: THREE.DoubleSide,
       map: scarfFringeTexture(), transparent: true, alphaTest: .35, depthWrite: false,
     });
     const baseMesh = standPart(weightedBaseGeometry(), standBaseMat, "hall-stand-base", group);
@@ -5200,10 +5151,9 @@ let lanternMat = null;
       if (kind === "scarf") {
         // 180 × 30 cm、厚 1 cm；兩條尾巴 85 cm 與 75 cm，兩端各有 8 cm 流蘇。
         const scarfWidth = .30, scarfThick = .01;
-        const line = scarfCenterline();
-        const scarf = standPart(knitScarf(line, scarfWidth, scarfThick, 48, 10), standScarfMat, "hall-stand-scarf", pivot);
+        const scarf = standPart(knitScarf(scarfWidth, scarfThick, 40, 30), standScarfMat, "hall-stand-scarf", pivot);
         scarf.castShadow = true;
-        const fringe = standPart(scarfFringeGeometry(line, scarfWidth, scarfThick), fringeMat, "hall-stand-scarf-fringe", pivot);
+        const fringe = standPart(scarfFringeGeometry(30), fringeMat, "hall-stand-scarf-fringe", pivot);
         fringe.castShadow = false;
         fringe.receiveShadow = false;
       }
