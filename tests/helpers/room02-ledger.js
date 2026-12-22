@@ -47,6 +47,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "the bed duvet is lofted: a soft crown, a turned-back ridge, creases in the open field and quilt shading. The sheet, the pillows and the foot throw are the same meshes moved or displaced, so vertices, meshes and draw calls stay 87,784 / 344 / 169 and 166.", vertices: 87784, meshes: 344, desktopCalls: 169, phoneCalls: 166 },
     { date: "2026-12-15", change: "the foot strip is a straight solid band again: the torn fringe is gone and the cloth follows the duvet crown. +459 vertices for the hidden underside, −1 mesh and −1 draw (desktop 168, phone 165) because the fringe mesh is gone.", vertices: 88243, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-15", change: "the foot runner is one continuous cloth that wraps the foot and the sides. +221 vertices, no new mesh or draw (desktop 168, phone 165).", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
+    { date: "2026-12-22", change: "Room 02 bed pillows restyled as a three-tier layer: oat and muted slate-chambray sleeping pillows, a wider olive-sage middle throw, and a lower ochre-camel lumbar. Same sewn meshes, so vertices, meshes and opening draws stay 88,464 / 343 / 168 and 165. Headroom unchanged.", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
   ]),
 });
 
