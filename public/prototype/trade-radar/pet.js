@@ -1,6 +1,6 @@
 import {petRoutes} from './pet-routes.js'
 import {resolveHandoffScenario} from './moq-rules.js?v=3'
-import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=2'
+import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=3'
 
 export function comparePet(moq,mixed){
   if(!Number.isInteger(moq)||moq<1||moq>1000000) return null
@@ -88,6 +88,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     </div>
     <p class="pet-trial-status" id="petTrialStatus" role="status" aria-live="polite"></p>
     <section class="buyer-rehearsal" id="petRehearsal" aria-labelledby="petRehearsalTitle"></section>
+    <p class="rh-live" id="petRehearsalLive" aria-live="polite"></p>
     <div id="petOutcome" aria-live="polite"></div>
   </div>`
   const moq=el.querySelector('#petMoq'), mixed=el.querySelector('#petMixed'), outcome=el.querySelector('#petOutcome'), trialStatus=el.querySelector('#petTrialStatus')
@@ -167,11 +168,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
   }
   el.onclick=e=>{
     // Rehearsal buttons only change the simulated buyer, never the trial terms or the ranking.
-    const rh=rehearsalClick(e.target,draw)
-    if(rh){
-      el.querySelector('#petRehearsal [data-rh="start"]')?.focus()
-      return
-    }
+    if(rehearsalClick(e.target)) return
     if(e.target.closest('.pet-handoff-dismiss')){
       el.querySelector('.pet-handoff-note')?.remove()
       return
