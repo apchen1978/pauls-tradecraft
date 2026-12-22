@@ -250,6 +250,44 @@ function makePlasterTexture() {
   return texture;
 }
 
+// Painted plaster (Paul 2026-12-23, as on Room 01's side walls): Room 02's plaster picture laid in world metres over any box wall, so its scale is the same on every wall, and a
+// gentle fall-off into the corners, under the ceiling and at the floor. No new geometry; until the picture arrives the wall is the plain paint. `box` is the room [minX, maxX, minZ, maxZ].
+const plasterUniforms = { plasterMap: { value: null }, plasterOn: { value: 0 } };
+function plasterWall(shader, box) {
+  Object.assign(shader.uniforms, plasterUniforms, { plasterRoom: { value: new THREE.Vector4(...box) } });
+  shader.vertexShader = "varying vec3 plasterAt; varying vec3 plasterN;\n" + shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    plasterAt = (modelMatrix * vec4(transformed, 1.0)).xyz; plasterN = mat3(modelMatrix) * normal;`);
+  shader.fragmentShader = "varying vec3 plasterAt; varying vec3 plasterN; uniform sampler2D plasterMap; uniform float plasterOn; uniform vec4 plasterRoom;\n" + shader.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+    vec3 pn = abs(plasterN);
+    if (pn.y < 0.7) {
+      bool facesX = pn.x > pn.z;
+      vec2 at = (facesX ? plasterAt.zy : plasterAt.xy) / 2.1;
+      diffuseColor.rgb *= mix(vec3(1.0), texture2D(plasterMap, at).rgb / 0.896, plasterOn);
+      float side = max(0.0, facesX ? min(plasterAt.z - plasterRoom.z, plasterRoom.w - plasterAt.z) : min(plasterAt.x - plasterRoom.x, plasterRoom.y - plasterAt.x));
+      float shade = 0.12 * exp(-side / 0.26) + 0.10 * exp(-max(0.0, 2.61 - plasterAt.y) / 0.20) + 0.08 * exp(-max(0.0, plasterAt.y) / 0.30);
+      diffuseColor.rgb *= vec3(1.0 - shade, 1.0 - shade * 1.02, 1.0 - shade * 0.94);
+    }`);
+}
+// The picture is evened out to a light grey first, so it adds texture without darkening the paint. It is asked for after the first view; if it fails the walls stay plain.
+function loadPlaster(done) {
+  const img = new Image();
+  img.onload = () => {
+    const N = 768, canvas = document.createElement("canvas"); canvas.width = canvas.height = N;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0, N, N);
+    const data = ctx.getImageData(0, 0, N, N), a = data.data, mean = [0, 0, 0], TAU = Math.PI * 2;
+    for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += a[i + k] / (N * N);
+    for (let i = 0, q = 0; i < a.length; i += 4, q++) {
+      const u = (q % N) / N * TAU, v = Math.floor(q / N) / N * TAU, cloud = Math.sin(u + 1) * Math.sin(v * 2 + 0.6) * 3.4 + Math.sin(u * 3 + v + 2) * 2.4 + Math.sin(v * 3 - u * 2) * 1.8; // broad clouds, as a brush leaves them
+      for (let k = 0; k < 3; k++) a[i + k] = 243 + (a[i + k] - mean[k]) * 1.5 + cloud * 0.8;
+    }
+    ctx.putImageData(data, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 8;
+    plasterUniforms.plasterMap.value = texture; plasterUniforms.plasterOn.value = 1; done();
+  };
+  img.onerror = () => console.warn("ROOMVERSE plaster picture unavailable; the walls stay plain paint");
+  img.src = new URL("../bedroom/art/room02-e2-warm-wall-v1.webp", import.meta.url).href;
+}
+
 function makeBrushedMetalTexture() {
   return makeTexture((ctx, w, h) => {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
@@ -634,6 +672,7 @@ function makeCellarDecor() {
           }
         }
       }
+      if (bottleUV.x > 2.5) outgoingLight += vec3(0.62, 0.34, 0.12) * bottleUV.y * bottleUV.y; // candle wax: the flame shines down through the top of the taper
       #include <opaque_fragment>
     `);
   };
@@ -922,8 +961,8 @@ function sceneAddToBucket(b, mesh, name) {
 
 // A framed cabinet front (Paul 2026-12-23: the main run read as four plain green slabs): eased outer edge, a flat rail all round (or none: a slab) and a panel set 9 mm back.
 // One small closed profile per front, hard edges kept by separate faces; the grain runs up the door and is shifted per front so neighbours do not repeat.
-function cabinetFrontGeometry(width, height, { depth = 0.0305, rail = 0.052, recess = 0.009, ease = 0.002, slab = false } = {}) {
-  const rings = [[0, 0], [0, depth - ease], [ease, depth], ...(slab ? [] : [[rail, depth], [rail + 0.006, depth - recess]])]; // [inset from the edge, z]
+function cabinetFrontGeometry(width, height, { depth = 0.0305, rail = 0.052, recess = 0.009, ease = 0.002, slope = 0.006, slab = false } = {}) {
+  const rings = [[0, 0], [0, depth - ease], [ease, depth], ...(slab ? [] : [[rail, depth], [rail + slope, depth - recess]])]; // [inset from the edge, z]
   const ring = ([inset, z]) => { const w = width / 2 - inset, h = height / 2 - inset; return [[-w, -h, z], [w, -h, z], [w, h, z], [-w, h, z]]; };
   const position = [], uv = [], index = [];
   const face = (corners) => {
@@ -1874,7 +1913,7 @@ function wineVessel(fill, scale = 1) {
     return g;
   };
   const shell = [...outer, ...wineBowl.slice().reverse()];
-  const glass = make(shell, shell.map(([, y]) => y >= 99 ? 0xabc6c5 : y <= 9 ? 0xafcbc6 : 0xfaffff));
+  const glass = make(shell, shell.map(([, y]) => y >= 99 ? 0xabc6c5 : y <= 9 ? 0xe4ebe6 : 0xfaffff));
   const radiusAt = (y) => {
     const i = wineBowl.findIndex(([, h]) => h >= y);
     const [r0, h0] = wineBowl[i - 1], [r1, h1] = wineBowl[i];
@@ -3005,7 +3044,7 @@ function buildRoom03NookDecor(scene) {
 
 // Thanksgiving-only table layer (Paul 2026-10-29: more than the everyday dinner): a burgundy wine bottle, two extra glasses of red wine, a bowl of
 // cranberries and a pair of brass candlesticks along the near edge of the table. One opaque mesh plus the same glass and liquid treatment as the place settings.
-function buildThanksgivingDecor(scene, reflectionEnv) {
+function buildThanksgivingDecor(scene, reflectionEnv, tableware) {
   const group = new THREE.Group();
   group.name = "mood-slot-thanksgiving-decor";
   group.userData.category = "tableware";
@@ -3101,6 +3140,113 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
     pack.rotateY(Math.PI / 2 - 0.18 - 0.1);
     place("paperNapkin", "napkin-pack", pack, packX, packZ, 0.105, counterHit.point.y);
   }
+  // Paul 2026-12-23 (refine the Thanksgiving table): helpers for the painted parts below.
+  const mix = (from, to, t) => new THREE.Color(from).lerp(new THREE.Color(to), THREE.MathUtils.clamp(t, 0, 1));
+  const paintBy = (geometry, colorAt) => { // colour from the position in the part's own space
+    const position = geometry.attributes.position, colors = new Float32Array(position.count * 3), tint = new THREE.Color();
+    for (let i = 0; i < position.count; i++) tint.set(colorAt(position.getX(i), position.getY(i), position.getZ(i))).toArray(colors, i * 3);
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    return geometry;
+  };
+  // A small ribbed pumpkin: ten lobes, a dimpled crown, darker creases and a bent, ridged stem.
+  const pumpkin = (radius, skin, crease, turn) => {
+    const body = new THREE.SphereGeometry(1, 50, 16), position = body.attributes.position;
+    const lobe = (x, z) => Math.abs(Math.cos(Math.atan2(z, x) * 5));
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i), flat = Math.hypot(x, z), rib = 0.86 + 0.14 * Math.pow(lobe(x, z), 0.55);
+      position.setXYZ(i, x * rib, y * 0.68 - (y > 0 ? 0.20 * Math.exp(-Math.pow(flat / 0.30, 2)) : 0), z * rib);
+    }
+    paintBy(body, (x, y, z) => mix(crease, skin, Math.pow(lobe(x, z), 0.6) + 0.25 * Math.max(0, y)));
+    body.scale(radius, radius, radius); body.computeBoundingBox(); body.translate(0, -body.boundingBox.min.y, 0);
+    const stem = new THREE.CylinderGeometry(0.10, 0.17, 0.42, 7, 4), sp = stem.attributes.position;
+    for (let i = 0; i < sp.count; i++) { const t = sp.getY(i) / 0.42 + 0.5; sp.setX(i, sp.getX(i) + 0.13 * t * t); }
+    paintBy(stem, (x, y) => mix(0x6d5a34, 0x9c8a55, y / 0.42 + 0.5));
+    stem.scale(radius, radius, radius).translate(0, body.boundingBox.max.y - body.boundingBox.min.y - 0.06 * radius, 0);
+    return mergeGeometries([body, stem], false).rotateY(turn);
+  };
+  // An autumn leaf: a five-lobed oak outline, cupped along its midrib, paler at the vein.
+  const leaf = (length, tone, edge, turn, x, z, lift, roll = 0) => {
+    const rows = 14, position = [], uv = [], index = [], colors = [], tint = new THREE.Color();
+    for (let i = 0; i <= rows; i++) {
+      const t = i / rows, half = 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.96 + 0.04)), 0.7) * (0.72 + 0.28 * Math.cos(t * Math.PI * 7)) + 0.006;
+      for (const k of [-1, -0.5, 0, 0.5, 1]) {
+        position.push(k * half * length, (0.10 * k * k * half / 0.3 + 0.10 * t * t + 0.02 * Math.sin(t * 9 + k)) * length, (t - 0.5) * length); uv.push(0.5, 0.5);
+        tint.copy(mix(tone, edge, Math.abs(k) * 0.8 + t * 0.3 - 0.1)); if (k === 0) tint.lerp(new THREE.Color(0xe7c888), 0.45); colors.push(tint.r, tint.g, tint.b);
+      }
+      if (i < rows) for (let k = 0; k < 4; k++) { const a = i * 5 + k; index.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); geometry.setIndex(index); geometry.computeVertexNormals();
+    return geometry.scale(1.22, 1.22, 1.22).rotateZ(roll).rotateY(turn).translate(x, lift, z);
+  };
+  const acorn = (x, z, turn) => {
+    const nut = paintBy(lathe([[0, 0], [0.0045, 0.002], [0.0068, 0.008], [0.0066, 0.014], [0, 0.0145]], 12), (px, y) => mix(0x7d4c22, 0xb27a3c, y / 0.012));
+    const cap = paintBy(lathe([[0.0062, 0.0125], [0.0082, 0.0135], [0.0076, 0.0180], [0.0040, 0.0205], [0.0010, 0.0210], [0.0008, 0.0250], [0, 0.0250]], 12), () => 0x5b4128);
+    return mergeGeometries([nut, cap], false).rotateZ(1.35).translate(-0.004, 0.0068, 0).rotateY(turn).translate(x, 0, z);
+  };
+  const cluster = (name, x, z, radius, lift, pieces) => place("decor", name, mergeGeometries(pieces, false), x, z, radius, tableYAt(x, z) + lift);
+  cluster("pumpkins-right", 0.362, 0.5, 0.078, 0.0012, [ // on the linen runner
+    pumpkin(0.043, 0xefe3c8, 0xc9b487, 0.3).translate(0.006, 0, -0.026), pumpkin(0.033, 0xd9792b, 0xa24a16, 1.1).translate(-0.012, 0, 0.042),
+    leaf(0.074, 0xb5482a, 0x8a2f1d, 0.7, 0.040, 0.030, 0.0045, -0.10), leaf(0.066, 0xd19a3a, 0xa9682a, -1.0, -0.040, 0.004, 0.0045, 0.12),
+    leaf(0.060, 0x8c7a3c, 0x6b5a2a, 2.5, -0.032, -0.056, 0.0045, 0.08), leaf(0.056, 0xc56a2c, 0x92421c, 0.1, 0.022, 0.062, 0.0045, 0.05),
+    acorn(0.036, 0.052, 0.5), acorn(0.046, 0.010, 2.2),
+  ]);
+  cluster("pumpkins-left", -0.655, 0.5, 0.055, 0, [ // on the wood, just past the end of the runner
+    pumpkin(0.032, 0xd98a34, 0xa65a1c, 0.8).translate(0.006, 0, -0.006),
+    leaf(0.066, 0xbb4d2b, 0x8a2f1d, 1.9, -0.026, 0.014, 0.0045, 0.10), leaf(0.056, 0xcf9a3c, 0xa56a2a, -0.5, 0.030, 0.030, 0.0045, -0.08), acorn(-0.012, 0.038, 1.0),
+  ]);
+  // A pumpkin pie at the free front corner, one slice already gone: crimped crust, a custard that is darker towards the edge, cream and a little tin plate.
+  {
+    const PX = 0.868, PZ = 0.748, R = 0.092, START = 0.62, SPAN = Math.PI * 2 - 0.80, steps = 80, pie = [];
+    pie.push(paintBy(lathe([[0, 0], [0.074, 0], [0.080, 0.003], [0.097, 0.0225], [0.0995, 0.0235], [0.0985, 0.0245], [0.0955, 0.0235], [0.078, 0.0045], [0, 0.0030]], 44), () => 0xb9b6ac));
+    const sweep = (profile, colorAt, wave = 0) => { // a turned part with the slice left out
+      const geometry = new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), steps, START, SPAN), position = geometry.attributes.position;
+      if (wave) for (let i = 0; i < position.count; i++) {
+        const row = i % profile.length, x = position.getX(i), z = position.getZ(i), a = Math.atan2(z, x), k = row >= 2 && row <= 6 ? Math.sin(a * 34) : 0;
+        position.setXYZ(i, x * (1 + 0.022 * k), position.getY(i) + wave * k, z * (1 + 0.022 * k));
+      }
+      return paintBy(geometry, colorAt);
+    };
+    const crust = (x, y) => mix(0xb9773a, 0xe0ac62, (y - 0.004) / 0.030 + 0.12 * Math.sin(x * 700));
+    pie.push(sweep([[0.076, 0.0042], [0.0935, 0.0245], [0.1000, 0.0265], [0.1005, 0.0315], [0.0950, 0.0345], [0.0890, 0.0320], [0.0860, 0.0270]], crust, 0.0016));
+    pie.push(sweep([[0.0875, 0.0285], [0.080, 0.0274], [0.060, 0.0272], [0.030, 0.0270], [0, 0.0268]], (x, y, z) => mix(0xc9702a, 0x94481a, Math.pow(Math.hypot(x, z) / R, 5) + 0.10 * Math.sin(x * 160) * Math.sin(z * 190))));
+    for (const [angle, flip] of [[START, 1], [START + SPAN, -1]]) { // the two cut faces
+      const outline = [[0, 0.0040], [0.076, 0.0042], [0.0935, 0.0245], [0.0875, 0.0285], [0.080, 0.0274], [0, 0.0268]], shape = new THREE.Shape(outline.map(([radius, y]) => new THREE.Vector2(radius * flip, y)));
+      const face = new THREE.ShapeGeometry(shape); paintBy(face, (x, y) => (y < 0.005 || Math.abs(x) > 0.086 ? 0xd9a860 : 0xd58438));
+      pie.push(face.rotateY(angle - Math.PI / 2 + (flip < 0 ? Math.PI : 0)));
+    }
+    const dollop = (radius, x, z) => paintBy(lathe([[0, 0], [1, 0.02], [1.02, 0.22], [0.80, 0.46], [0.74, 0.52], [0.52, 0.74], [0.46, 0.80], [0.20, 1.02], [0, 1.18]].map(([a, y]) => [a * radius, y * radius]), 18), (px, y) => mix(0xe6d8bd, 0xfffaf0, y / radius)).translate(x, 0.0268, z);
+    pie.push(dollop(0.0165, -0.006, -0.010));
+    for (let i = 0; i < 5; i++) { const a = START + 0.62 + i * 1.06; pie.push(dollop(0.0078, Math.sin(a) * 0.070, Math.cos(a) * 0.070)); }
+    place("decor", "pumpkin-pie", mergeGeometries(pie.map((part) => (part.index ? part : part.setIndex([...Array(part.attributes.position.count).keys()]))), false), PX, PZ, 0.1);
+  }
+  const soupLevels = []; // mm above the tabletop, one per bowl
+  // Butternut soup in the four bowls (they stood empty): a ribbon of cream, a few pumpkin seeds. The level is measured inside each real bowl.
+  {
+    tableware.updateMatrixWorld(true); // it may not be in the scene yet
+    const ceramic = tableware.children.filter((child) => child.isMesh);
+    for (const [index, setting] of tableware.userData.settings.entries()) {
+      const [x, , z] = setting.plateCenter;
+      raycaster.set(new THREE.Vector3(x, tableTop + 0.2, z), new THREE.Vector3(0, -1, 0));
+      const floor = ceramic.map((mesh) => raycaster.intersectObject(mesh, false)[0]).filter(Boolean).sort((a, b) => a.distance - b.distance)[0];
+      if (!floor) throw new Error(`Cannot measure the bowl of setting ${index}`);
+      soupLevels.push(Number(((floor.point.y + 0.032 - setting.tableY) * 1000).toFixed(1)));
+      const level = floor.point.y + 0.032, turn = index * 1.7 + 0.4; // 46 mm above the bowl's foot
+      const soup = lathe([[0, 0], [0.022, 0], [0.044, 0], [0.060, 0.0003], [0.0672, 0.0016]].reverse(), 32);
+      parts.decor.push(paintBy(soup, (px, y, pz) => mix(0xdf8a2c, 0xb9631c, Math.pow(Math.hypot(px, pz) / 0.067, 6))).translate(x, level, z));
+      const position = [], uv = [], normal = [], ribbon = [], coils = 44;
+      for (let i = 0; i <= coils; i++) {
+        const t = i / coils, a = turn + t * Math.PI * 3.4, radius = 0.007 + 0.036 * t, w = 0.0032 * Math.sin(Math.PI * (0.08 + 0.9 * t)) + 0.0006;
+        for (const k of [-1, 1]) { position.push(Math.cos(a) * (radius + k * w), 0.0006, Math.sin(a) * (radius + k * w)); uv.push(0.5, 0.5); normal.push(0, 1, 0); }
+        if (i < coils) { const b = i * 2; ribbon.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+      }
+      const swirl = new THREE.BufferGeometry();
+      swirl.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); swirl.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)); swirl.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); swirl.setIndex(ribbon.reverse());
+      parts.decor.push(paintBy(swirl, () => 0xf8ebcf).translate(x, level, z));
+      for (const [dx, dz, spin] of [[0.006, 0.004, 0.3], [-0.007, 0.008, 1.5], [0.001, -0.010, 2.4], [0.015, -0.006, 0.9]]) parts.decor.push(paintBy(new THREE.SphereGeometry(1, 8, 5).scale(0.0058, 0.0014, 0.0032), () => 0x6f7d3c).rotateY(spin + index).translate(x + dx, level + 0.0012, z + dz));
+    }
+  }
   for (const row of [0, 1]) {
     const NEAR_Z = row === 0 ? 0.72 : 0.28;
     // Burgundy-style wine bottle: dark green glass, a blank cream label band, a burgundy foil capsule.
@@ -3117,21 +3263,39 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
       });
       const { uv, position } = bottle.attributes;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, -2, position.getY(i));
-      place("decor", "wine-bottle", bottle, 0.17, NEAR_Z, 0.038);
+      const bottleY = place("decor", "wine-bottle", bottle, 0.17, NEAR_Z, 0.038);
+      // A drawn label in place of the blank one (no words): a gold sun over two vineyard hills with rows of vines, and three fine rules underneath.
+      const onLabel = (geometry, hex, dy, lift) => { // bend a flat shape round the bottle, facing the near side of the table
+        const position = geometry.attributes.position, radius = 0.03815 + lift;
+        for (let i = 0; i < position.count; i++) { const a = position.getX(i) / 0.038 - 0.08; position.setXYZ(i, 0.17 + Math.sin(a) * radius, bottleY + 0.100 + dy + position.getY(i), NEAR_Z + Math.cos(a) * radius); }
+        parts.decor.push(paint(geometry, () => hex));
+      };
+      const hill = (peak, width, height, hex, lift) => { const g = new THREE.PlaneGeometry(0.046, 1, 24, 1), v = g.attributes.position; for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) > 0 ? 0.002 + height * Math.exp(-Math.pow((v.getX(i) - peak) / width, 2)) : 0); onLabel(g, hex, -0.006, lift); };
+      onLabel(new THREE.CircleGeometry(0.0072, 24).translate(0.004, 0, 0), 0xcf9a3a, 0.013, 0.0001);
+      hill(-0.010, 0.012, 0.014, 0x8f9a5e, 0.0003); hill(0.012, 0.014, 0.010, 0x5f7142, 0.0005);
+      for (let i = 0; i < 6; i++) onLabel(new THREE.PlaneGeometry(0.0007, 0.0055 - Math.abs(i - 3) * 0.0006, 1, 1).rotateZ((3 - i) * 0.16).translate(0.003 + i * 0.0034, 0, 0), 0xd9c893, -0.0025, 0.0008);
+      for (const [width, dy, thick] of [[0.034, -0.0125, 0.0016], [0.022, -0.0170, 0.0009], [0.027, -0.0205, 0.0009]]) onLabel(new THREE.PlaneGeometry(width, thick, 12, 1), 0x6b4a2c, dy, 0.0002);
     }
     // Four lit tapers share one flame mesh; each small light stays with its wick.
-    const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.005], [0.014, 0.012], [0.009, 0.06], [0.014, 0.085], [0.018, 0.092], [0.012, 0.096], [0, 0.096]];
+    const holderProfile = [[0, 0], [0.034, 0], [0.036, 0.0025], [0.035, 0.0055], [0.027, 0.0080], [0.0165, 0.0115], [0.0105, 0.0190], [0.0085, 0.0300], [0.0125, 0.0345], [0.0132, 0.0380], [0.0125, 0.0415], [0.0080, 0.0460], [0.0088, 0.0640], [0.0115, 0.0780], [0.0190, 0.0850], [0.0200, 0.0885], [0.0185, 0.0905], [0.0135, 0.0915], [0.0125, 0.0960], [0, 0.0960]];
     // Move the whole holder assembly outside the napkin and fork footprints.
     const candleZ = row === 0 ? 0.878 : 0.122;
     // A shorter pair on the near edge leaves the platter visible. Seat each taper 2 mm into its cup.
     const waxHeight = row === 0 ? 0.145 : 0.19;
     for (const [index0, x] of [-0.24, 0.24].entries()) {
       const index = index0 + row * 2;
-      const y = place("decor", `candlestick-${index}`, paint(lathe(holderProfile, 14), () => 0xb08d4e), x, candleZ, 0.036);
+      const y = place("decor", `candlestick-${index}`, paint(lathe(holderProfile, 22), () => 0xb08d4e), x, candleZ, 0.036);
       const waxBase = y + holderProfile.at(-1)[1] - 0.002, waxTop = waxBase + waxHeight;
-      const candle = new THREE.CylinderGeometry(0.0095, 0.0105, waxHeight, 10);
-      candle.translate(x, waxBase + waxHeight / 2, candleZ);
-      parts.decor.push(paint(candle, (yy) => (yy > waxTop - 0.004 ? 0xcfc2a8 : 0xe9dfc9)));
+      // An ivory taper: a shallow melted pool at the wick, a soft shoulder, two runs of wax, and a glow that fades down from the flame (uv.x 3 marks wax for the shader).
+      const wax = [lathe([[0.0106, 0], [0.0105, waxHeight * 0.35], [0.0101, waxHeight * 0.7], [0.0098, waxHeight - 0.012], [0.0097, waxHeight - 0.004], [0.0088, waxHeight - 0.0006], [0.0072, waxHeight - 0.0004], [0.0050, waxHeight - 0.0024], [0, waxHeight - 0.0030]], 16)];
+      for (const [angle, run, bead] of [[0.5 + index * 1.9, 0.034 + 0.010 * (index % 2), 0.0021], [3.3 + index * 1.3, 0.018 + 0.008 * (index % 3), 0.0017]]) {
+        const drip = lathe([[0, 0], [bead, bead * 0.8], [bead * 1.05, bead * 1.8], [bead * 0.62, bead * 4.5], [bead * 0.5, run], [0, run + 0.001]], 8);
+        wax.push(drip.translate(Math.cos(angle) * 0.0098, waxHeight - run - 0.0015, Math.sin(angle) * 0.0098));
+      }
+      const candle = mergeGeometries(wax, false);
+      { const { uv, position } = candle.attributes; for (let i = 0; i < uv.count; i++) uv.setXY(i, 3, Math.exp(-(waxHeight - position.getY(i)) / 0.030)); }
+      candle.translate(x, waxBase, candleZ);
+      parts.decor.push(paint(candle, () => 0xf4ead6));
       const wick = new THREE.CylinderGeometry(0.0009, 0.0009, 0.012, 4);
       wick.translate(x, waxTop + 0.004, candleZ);
       parts.decor.push(paint(wick, () => 0x2b2b2b));
@@ -3223,6 +3387,7 @@ function buildThanksgivingDecor(scene, reflectionEnv) {
   group.userData.vertices = vertices;
   group.userData.items = items;
   group.userData.minNeighbourMm = minNeighbourMm;
+  group.userData.soupLevelsMm = soupLevels;
   return {
     group,
     paperNapkinPack: {
@@ -4991,28 +5156,65 @@ function buildRoomDoor(scene, m) {
   const OLIVE = 0xd2a24c /* Paul 2026-11-21: the room was green enough; a warm saffron-mustard leaf completes the slate blue and terracotta */, GLASS = 0xe2dccb, BRASS = 0xb08d4e;
   const top = LEAF_BOTTOM + LH, slotLow = 0.30, slotHigh = 1.80, stile = 0.15, slotW = 0.12;
   const leafBox = (z0, z1, y0, y1, hex) => colour(box(LEAF_T, y1 - y0, z1 - z0, 0, (y0 + y1) / 2, (z0 + z1) / 2), hex);
+  // Paul 2026-12-23 (the leaf read as one flat yellow board): two framed panels beside the light slot on both faces, a bead round the slot and reeded glass in it.
+  const frontDepth = 0.012, panelLow = -LW + stile + slotW, panelW = -panelLow, midRail = 0.92;
   const parts = [
     leafBox(-LW, -LW + stile, LEAF_BOTTOM, top, OLIVE),
-    leafBox(-LW + stile + slotW, 0, LEAF_BOTTOM, top, OLIVE),
+    colour(box(LEAF_T - 2 * frontDepth, top - LEAF_BOTTOM, panelW, 0, (LEAF_BOTTOM + top) / 2, panelLow + panelW / 2), OLIVE),
     leafBox(-LW + stile, -LW + stile + slotW, LEAF_BOTTOM, slotLow, OLIVE),
     leafBox(-LW + stile, -LW + stile + slotW, slotHigh, top, OLIVE),
-    colour(box(0.012, slotHigh - slotLow, slotW, 0, (slotLow + slotHigh) / 2, -LW + stile + slotW / 2), GLASS),
   ];
-  const leverZ = -LW + stile / 2, leverY = 1.0;
+  for (const side of [-1, 1]) for (const [y0, y1] of [[LEAF_BOTTOM, midRail], [midRail, top]]) {
+    const front = cabinetFrontGeometry(panelW, y1 - y0, { depth: frontDepth, rail: 0.092, recess: 0.0085, ease: 0, slope: 0.013 });
+    const normals = front.attributes.normal.clone(), at = front.attributes.position.clone();
+    front.rotateY(side * Math.PI / 2).translate(side * (LEAF_T / 2 - frontDepth), (y0 + y1) / 2, panelLow + panelW / 2);
+    colour(front, OLIVE);
+    for (let i = 0; i < at.count; i++) { // the moulding is painted a shade: deep where it faces down, light where it faces up
+      const shade = normals.getZ(i) > 0.99 ? 1 : normals.getY(i) > 0.3 ? 1.12 : normals.getY(i) < -0.3 ? 0.62 : 0.76, c = front.attributes.color;
+      c.setXYZ(i, c.getX(i) * shade, c.getY(i) * shade, c.getZ(i) * shade);
+    }
+    parts.push(front);
+  }
+  const slotZ = -LW + stile + slotW / 2, slotMid = (slotLow + slotHigh) / 2;
   for (const side of [-1, 1]) {
-    const rose = new THREE.CylinderGeometry(0.028, 0.028, 0.012, 14);
-    rose.rotateZ(Math.PI / 2);
-    parts.push(colour(place(rose, [side * (LEAF_T / 2 + 0.006), leverY, leverZ]), BRASS));
-    parts.push(colour(box(0.014, 0.018, 0.115, side * (LEAF_T / 2 + 0.019), leverY, leverZ + 0.0475), BRASS));
+    const flutes = 8, position = [], index = [];
+    for (let i = 0; i <= flutes * 6; i++) { // half-round reeds
+      const t = i / (flutes * 6), swell = Math.abs(Math.sin(t * flutes * Math.PI));
+      for (const y of [slotLow, slotHigh]) position.push(side * (0.003 + 0.005 * swell), y, slotZ + (t - 0.5) * slotW);
+      if (i < flutes * 6) { const a = i * 2; side > 0 ? index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) : index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const reeds = new THREE.BufferGeometry(); reeds.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); reeds.setIndex(index); reeds.computeVertexNormals();
+    colour(reeds, GLASS);
+    { const c = reeds.attributes.color; for (let i = 0; i < c.count; i++) { const t = (i >> 1) / (flutes * 6), swell = Math.abs(Math.sin(t * flutes * Math.PI)), low = i % 2 ? 1 : 0.86, k = (0.80 + 0.18 * swell) * low; c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k * 1.02); } } // grooves darker, a little deeper towards the floor
+    parts.push(reeds);
+    const bead = 0.009, x = side * (LEAF_T / 2 - 0.002);
+    for (const s of [-1, 1]) {
+      parts.push(colour(box(0.008, slotHigh - slotLow + 2 * bead, bead, x, slotMid, slotZ + s * (slotW + bead) / 2), 0xb98a38));
+      parts.push(colour(box(0.008, bead, slotW, x, slotMid + s * (slotHigh - slotLow + bead) / 2, slotZ), 0xb98a38));
+    }
   }
-  for (const y of [0.25, 1.0, 1.8]) {
-    const knuckle = new THREE.CylinderGeometry(0.011, 0.011, 0.10, 8);
-    parts.push(colour(place(knuckle, [-LEAF_T / 2 + 0.004, y, -0.004]), BRASS));
+  // Satin-brass furniture, one mesh of its own so it can shine: a stepped rose, a lever that swells and turns back at its end, a small key rose, and ball-tipped hinges.
+  const metal = [], leverZ = -LW + stile / 2, leverY = 1.0;
+  for (const side of [-1, 1]) {
+    const face = side * LEAF_T / 2, outward = (geometry) => geometry.rotateZ(-side * Math.PI / 2); // a lathe's +y becomes "away from the leaf"
+    const rose = (y, k) => metal.push(outward(turnedPart([[0, 0], [0.027 * k, 0], [0.027 * k, 0.004], [0.023 * k, 0.0075], [0.013 * k, 0.0090], [0.0105 * k, 0.012], [0, 0.012]], 26)).translate(face, y, leverZ));
+    rose(leverY, 1); rose(leverY - 0.075, 0.62);
+    metal.push(new THREE.BoxGeometry(0.004, 0.013, 0.003).translate(face + side * 0.0085, leverY - 0.075, leverZ));
+    metal.push(outward(new THREE.CylinderGeometry(0.0085, 0.0095, 0.022, 16).translate(0, 0.011, 0)).translate(face, leverY, leverZ));
+    const curve = new THREE.CatmullRomCurve3([[0.0225, 0, -0.004], [0.0255, 0, 0.012], [0.0260, 0.001, 0.050], [0.0255, 0.000, 0.088], [0.0210, -0.002, 0.106], [0.0130, -0.003, 0.112]].map(([x, y, z]) => new THREE.Vector3(side * x, y, z)));
+    const lever = new THREE.TubeGeometry(curve, 26, 0.0078, 10, false), lp = lever.attributes.position;
+    for (let i = 0; i < lp.count; i++) lp.setY(i, lp.getY(i) * (1 + 0.35 * Math.sin(Math.PI * THREE.MathUtils.clamp(lp.getZ(i) / 0.11, 0, 1))));
+    metal.push(lever.translate(face, leverY, leverZ), new THREE.SphereGeometry(0.0078, 12, 8).translate(face + side * 0.013, leverY - 0.003, leverZ + 0.112));
   }
+  for (const y of [0.25, 1.0, 1.8]) metal.push(turnedPart([[0, -0.062], [0.006, -0.060], [0.0075, -0.055], [0.005, -0.051], [0.011, -0.049], [0.011, 0.049], [0.005, 0.051], [0.0075, 0.055], [0.006, 0.060], [0, 0.062]], 12).translate(-LEAF_T / 2 + 0.004, y, -0.004));
+  const metalGeometry = mergeAll(metal);
   const leafGeometry = mergeAll(parts);
   const leafMesh = new THREE.Mesh(leafGeometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.82, metalness: 0.0 }));
   leafMesh.name = "room03-door-leaf-mesh"; leafMesh.userData.category = "door";
   leafMesh.castShadow = true; leafMesh.receiveShadow = true;
+  const hardwareMesh = new THREE.Mesh(metalGeometry, m.satinBrass);
+  hardwareMesh.name = "room03-door-hardware"; hardwareMesh.userData.category = "door"; hardwareMesh.castShadow = false; hardwareMesh.receiveShadow = true;
+  leafMesh.add(hardwareMesh); // a child of the leaf, so it turns with the door and counts in its bounds
   pivot.add(leafMesh);
   group.add(pivot);
 
@@ -5041,7 +5243,7 @@ function buildRoomDoor(scene, m) {
   const state = { angle: 0, target: 0, animating: false };
   const apply = (angle) => { state.angle = angle; pivot.rotation.y = angle; light.visible = angle > 0.001; pivot.updateMatrixWorld(true); };
   const mm = (v) => Number((v * 1000).toFixed(1));
-  const vertexCount = () => leafGeometry.attributes.position.count + light.geometry.attributes.position.count;
+  const vertexCount = () => leafGeometry.attributes.position.count + metalGeometry.attributes.position.count + light.geometry.attributes.position.count;
   return {
     group, leafMesh, light, pivot, vertices: vertexCount(),
     setMoodLight: (rgb) => lightMaterial.color.setRGB(...rgb),
@@ -5077,7 +5279,7 @@ function buildRoomDoor(scene, m) {
         casingMm: mm(C), wallDepthMm: mm(wallDepth), colour: "#8c9a70", frameColour: "oak",
         frameBounds: { min: frameBox.min.toArray(), max: frameBox.max.toArray() },
         leafBounds: { min: leafBox3.min.toArray(), max: leafBox3.max.toArray() },
-        meshes: 2, vertices: vertexCount(), frameBoxes: doorFrameBoxes().length,
+        meshes: 3, vertices: vertexCount(), frameBoxes: doorFrameBoxes().length,
       };
     },
   };
@@ -9339,6 +9541,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     applySurfaceFinish(); render();
     return { ...surfaceFinish };
   }
+  materials.wall.onBeforeCompile = (shader) => plasterWall(shader, [-2.94, 2.94, -2.34, 2.34]);
   const buckets = new Map();
   let yardLoaded = false;
   let wallArtLoaded = false;
@@ -9362,6 +9565,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     const pinkWall = materials.wall.clone(); pinkWall.name = "wall-entry-hall-pink"; pinkWall.color.setHex(0xe9bdb9);
     // Short contact falloff on the plaster behind each wall-mounted piece.
     pinkWall.onBeforeCompile = (shader) => {
+      plasterWall(shader, [-1.64, 1.64, 2.46, 3.74]);
       const tv = NOOK_TV, art = NOOK_PRINT;
       shader.uniforms.tvMount = { value: new THREE.Vector4(tv.x, tv.y - 0.011, tv.width / 2 + tv.bezel, tv.width * 9 / 32 + tv.bezel) };
       shader.uniforms.printMount = { value: new THREE.Vector4(art.z, art.y - 0.007, art.width / 2, art.height / 2) };
@@ -10342,6 +10546,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
         if (settled === total) wallArtLoaded = true;
         render();
       }));
+      requestAnimationFrame(() => loadPlaster(() => { if (!disposed) render(); }));
     }
   }
   const housePlaque = addHousePlaque(scene, () => render());
@@ -10464,7 +10669,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       },
     };
   }
-  const thanksgivingDecor = buildThanksgivingDecor(scene, reflectionEnv);
+  const thanksgivingDecor = buildThanksgivingDecor(scene, reflectionEnv, tablewareGroup);
   thanksgivingGroup = thanksgivingDecor.group;
   paperNapkinPack = thanksgivingDecor.paperNapkinPack;
   const wokOliveOil = buildWokOliveOil(scene, paperNapkinPack);
@@ -11095,7 +11300,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     };
     const courtyardMap = scene.getObjectByName("courtyard-background")?.material?.map?.name || null;
     const centerpieceFit = scene.getObjectByName("prop-tabletop-meyer-lemon-bowl")?.userData.fit || [];
-    const thanksgivingInfo = thanksgivingGroup ? { vertices: thanksgivingGroup.userData.vertices, meshes: thanksgivingGroup.children.filter((child) => child.isMesh).length, visible: thanksgivingGroup.visible, mounted: thanksgivingGroup.parent === scene, items: thanksgivingGroup.userData.items, minNeighbourMm: thanksgivingGroup.userData.minNeighbourMm } : null;
+    const thanksgivingInfo = thanksgivingGroup ? { vertices: thanksgivingGroup.userData.vertices, meshes: thanksgivingGroup.children.filter((child) => child.isMesh).length, visible: thanksgivingGroup.visible, mounted: thanksgivingGroup.parent === scene, items: thanksgivingGroup.userData.items, minNeighbourMm: thanksgivingGroup.userData.minNeighbourMm, soupLevelsMm: thanksgivingGroup.userData.soupLevelsMm } : null;
     const paperNapkinInfo = paperNapkinPack ? { vertices: paperNapkinPack.vertices, visible: paperNapkinPack.mesh.visible, mounted: paperNapkinPack.mesh.parent === scene, items: paperNapkinPack.items, bounds: boxFor("room03-counter-paper-napkins") } : null;
     const tablewareInfo = tablewareGroup ? { foodVariant: tablewareGroup.getObjectByName("room03-tableware-food")?.geometry === tablewareGroup.userData.foodVariants?.thanksgiving ? "turkey" : "chicken", vertices: tablewareGroup.userData.vertices, meshes: tablewareGroup.children.filter((child) => child.isMesh).length, settings: tablewareGroup.userData.settings, materials: tablewareGroup.userData.materials, colors: tablewareGroup.userData.colors, extras: tablewareGroup.userData.extras } : null;
     const coffeeMakerInfo = scene.getObjectByName("prop-drip-coffee-maker")?.userData.brewer || null;

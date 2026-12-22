@@ -17,8 +17,10 @@ test("the room door is cut through the right wall beside the cable-car painting 
   expect(door.sideGapMm).toBe(6);
   expect(door.floorGapMm).toBe(14);
   expect(door.wallDepthMm).toBe(120);
-  expect(door.meshes, "leaf and doorway light; the frame joins the shared trim mesh").toBe(2);
-  expect(door.vertices, "door budget").toBeLessThanOrEqual(800);
+  // Paul 2026-12-23: framed panels, reeded glass and a brass lever set of its own (2 -> 3 meshes; budget 800 -> 4,000, the vertex cap may be relaxed).
+  expect(door.meshes, "leaf, brass furniture and doorway light; the frame joins the shared trim mesh").toBe(3);
+  expect(door.vertices, "door budget").toBeLessThanOrEqual(4000);
+  expect(door.leafThicknessMm).toBe(40);
   const painting = await page.evaluate(() => window.__room03.info().propBounds?.["cable-car"] || null);
   const frame = door.frameBounds;
   // Frame sits on the right wall (face x 2.94), between the back corner and the painting (painting z -0.585 to 0.545), clear of the credenza (z from -0.80).
@@ -32,6 +34,7 @@ test("the room door is cut through the right wall beside the cable-car painting 
 
 test("the open leaf stays clear of the credenza, the robot and the painting", async ({ page }) => {
   await loadRoom(page, 1440);
+  await page.waitForFunction(() => window.__room03.robotInfo().ready, null, { timeout: 60000 }); // the robot arrives after the room; without this the check below read an empty record
   await page.evaluate(() => window.__room03.doorSnap(true));
   const result = await page.evaluate(() => ({ door: window.__room03.doorInfo(), leaf: window.__room03.doorLeafBounds(), credenza: window.__room03.info().credenza, robot: window.__room03.robotInfo() }));
   expect(result.door.angleDeg).toBe(70);
