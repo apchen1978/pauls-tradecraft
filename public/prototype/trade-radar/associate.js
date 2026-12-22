@@ -9,7 +9,7 @@ export function associate(host, zh, state, lead) {
   const action=(key,text,cls='')=>`<button type="button" data-day="${key}" class="${cls}">${text}</button>`
   const [primary,backup]=compare(defaults,routes).filter(r=>!r.gaps.length)
   const usd=n=>'US$'+n.toFixed(2)
-  const terms=`${defaults.moq} ${t('件起','min.')} · ${usd(defaults.price)} EXW · ${defaults.days} ${t('天','days')}`
+  const terms=`${defaults.moq} ${t('件起','min.')} · ${usd(defaults.price)} ${t('出廠價','EXW')} · ${defaults.days} ${t('天','days')}`
   const {cost,freight,count,budget}=sampleTerms
   const options={
     verify:{

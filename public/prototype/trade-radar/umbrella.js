@@ -65,13 +65,14 @@ export function umbrellaDesk(el,zh,excluded=[]){
     <div class="heading"><h2>${t('Print on a stock umbrella, or make a new one?','替現貨印標，還是新做一把傘？')}</h2></div>
     <p>${t(`A client wants ${ENQUIRY} umbrellas and laptop backpacks as one welcome gift. Two products, two samples, one event date.`,`客戶想用 ${ENQUIRY} 把傘搭配電腦背包，做成歡迎禮。兩項產品、兩份樣品，只有一個活動日。`)}</p>
     <img class="umbrella-art" src="umbrella-1200.webp?v=2" srcset="umbrella-800.webp?v=2 800w, umbrella-1200.webp?v=2 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('White Horse folding umbrella, open and in its travel sleeve','白馬商務摺疊傘，展開與收納示意')}">
-    <div class="presets" role="group" aria-label="${t('What can you supply?','你能供什麼？')}">${SUPPLIES.map(id=>`<button type="button" data-umbrella-supply="${id}">${choices[id]}</button>`).join('')}</div>
+    <div class="desk-controls"><div class="presets" role="group" aria-label="${t('What can you supply?','你能供什麼？')}">${SUPPLIES.map(id=>`<button type="button" data-umbrella-supply="${id}">${choices[id]}</button>`).join('')}</div></div>
     <section class="buyer-rehearsal" id="umbrellaRehearsal" aria-labelledby="umbrellaRehearsalTitle"></section>
     <p class="rh-live" id="umbrellaRehearsalLive" aria-live="polite"></p>
     <p class="fine">${t('This choice only changes the conversation, not the scores or the list. The enquiry and roles are synthetic.','這組選項只影響對話，不改分數或名單。詢單數量與職務分工皆為合成設定。')}</p>
   </div>`
+  const controls=el.querySelector('.desk-controls')
   function draw(){
-    for(const b of el.querySelectorAll('[data-umbrella-supply]')) b.setAttribute('aria-pressed',String(b.dataset.umbrellaSupply===state.supply))
+    for(const b of controls.querySelectorAll('[data-umbrella-supply]')) b.setAttribute('aria-pressed',String(b.dataset.umbrellaSupply===state.supply))
     buyer.render(el.querySelector('#umbrellaRehearsal'),{zh,supply:state.supply,excluded})
   }
   el.onclick=e=>{

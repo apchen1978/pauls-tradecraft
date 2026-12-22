@@ -1,6 +1,6 @@
 import {routes,audits,defaults,compare} from './supply.js'
 
-import {journey,restart} from './journey.js?v=10'
+import {journey,restart} from './journey.js?v=11'
 import {backpackBuyer} from './backpack-buyer.js?v=1'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
@@ -24,13 +24,15 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
   const field=(id,label,value,price=false)=>`<label>${label}<input id="${id}" type="number" min="${price ? 0.01 : 1}" step="${price ? 0.01 : 1}" inputmode="${price?'decimal':'numeric'}" required value="${Number.isFinite(value)?value:''}"></label>`
   pool.innerHTML=`<article id="journey"></article><div class="supply">
     <small>${t('旅行背包 · 通路試算 · 示範資料','Travel backpacks · Route simulator · Sample data')}</small>
-    <div class="heading"><h2>${t('工廠供貨條件','Supply terms')}</h2><button id="restore">${t('還原範例','Reset demo')}</button></div>
-    <div class="presets"><button data-example="0">${t('小量試單','Small trial')}</button><button data-example="1">${t('量產訂單','Volume order')}</button><button data-example="2">${t('驗廠範例','Audit example')}</button></div>
+    <div class="heading"><h2>${t('這批貨，走哪條通路？','Which route fits this supply?')}</h2></div>
+    <div class="desk-controls"><div class="presets"><button data-example="0">${t('小量試單','Small trial')}</button><button data-example="1">${t('量產訂單','Volume order')}</button><button data-example="2">${t('驗廠範例','Audit example')}</button></div>
     <div class="inputs">
-    ${field('moq',t('最低訂量 · 件','MOQ · units'),offer.moq)}
+    ${field('moq',t('起訂量 · 件','MOQ · units'),offer.moq)}
     ${field('price',t('出廠價 · 美元／件','EXW · USD/unit'),offer.price,true)}
-    ${field('days',t('確認樣品至出廠 · 天','Approval to EXW · days'),offer.days)}
+    ${field('days',t('出廠天數（樣品確認後）','Days to ex-works, after sample approval'),offer.days)}
     <label>${t('工廠認證／稽核','Factory audit')}<select id="audit">${[['unknown',t('待確認','Unknown')],['none',t('無有效報告','None current')],...audits.map(a=>[a,a])].map(([id,label])=>`<option value="${id}" ${offer.audit===id?'selected':''}>${label}</option>`).join('')}</select></label></div>
+    <button id="restore">${t('還原範例','Reset demo')}</button></div>
+    <a class="startWalk" href="?lang=${zh?'zh':'en'}&task=P">${t('想一步一步看？走一次六步推演 →','Prefer it step by step? Take the six-step walkthrough →')}</a>
     <button class="reviewTerms">${t('帶入條件，回到推演 ↑','Use these terms in the walkthrough ↑')}</button>
     <div id="choice" aria-live="polite"></div>
     <section class="buyer-rehearsal" id="backpackRehearsal" aria-labelledby="backpackRehearsalTitle"></section>
@@ -40,9 +42,11 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     <p class="fine">${t('數字是試算假設，未經買方確認。先選能承接的最小批量，同量先查限制較少的通路。未計運費和稅費。','Illustrative limits only. Prefer the smallest feasible lot, then fewer restrictions. Freight and taxes excluded.')}</p>
     </div><div id="comparison"></div>`
   const host=pool.querySelector('#comparison')
-  const pick=id=>pool.querySelector('#'+id)
+  const controls=pool.querySelector('.desk-controls')
+  const pick=id=>controls.querySelector('#'+id)??pool.querySelector('#'+id)
   function update(){
     const rows=compare(offer,briefs)
+    for(const b of controls.querySelectorAll('[data-example]'))b.setAttribute('aria-pressed',String(Object.keys(offer).every(k=>examples[b.dataset.example][k]===offer[k])))
     onCompare(rows)
     drawBuyer=()=>backpackBuyer.render(pick('backpackRehearsal'),{zh,offer,briefs,excluded:excluded(),best:rows?.find(r=>!r.gaps.length)})
     drawBuyer()
@@ -69,7 +73,7 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
         : t('同為 500 件，先查未列驗廠前提的通路。','Both lots are 500 units. Check the route with fewer assumed prerequisites first.')
     pick('choice').innerHTML=`<div class="winner" data-pick="${best?.id||'none'}"><small>${t('試算結果 · 優先查證','SCENARIO · FIRST CHECK')}</small>
     <h2>${best?tr(best.market)+' · '+tr(best.name):t('先調整供貨條件','Revisit supply terms')}</h2>
-    <p>${best?`${best.qty} ${unit} × ${money(offer.price)} = ${money(offer.price*best.qty)} EXW`:t('三條通路皆有缺口，先看通路比較。','Every route has a gap. Review the comparisons.')}</p><div class="explain">${reason}</div></div>`
+    <p>${best?`${best.qty} ${unit} × ${money(offer.price)} = ${money(offer.price*best.qty)}${t('（出廠價）',' EXW')}`:t('三條通路皆有缺口，先看通路比較。','Every route has a gap. Review the comparisons.')}</p><div class="explain">${reason}</div></div>`
     const question=best?t(`你們接受新海外供應商用現有版型加印標誌，先試做 ${best.qty} 件筆電背包嗎？目標出廠價和確認樣品後的交期是多少？${best.id==='audit'?'目前的 '+offer.audit+' 報告是否符合要求？':''}`,`Would you consider a new overseas supplier for ${best.qty} laptop backpacks with your logo on an existing design? What EXW price and production time after sample approval do you require?${best.id==='audit'?' Would a current '+offer.audit+' report qualify?':''}`):''
     host.innerHTML=`<div class="route-list"><h2>${t('通路比較','Route comparison')}</h2>
       <p class="fine">${t('以下為假設訂量、出廠價與交期上限。','Illustrative lots, EXW ceilings and lead times.')}</p>
@@ -117,9 +121,11 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     const preset=examples[button.dataset.example]||defaults
     restart()
     Object.assign(offer,preset)
-    supplyDesk(pool,zh,notify,onCompare,excluded)
-    const target=button.id?pick(button.id):pool.querySelector('[data-example="'+button.dataset.example+'"]')
-    target.focus({preventScroll:true})
+    // Filled in place: the controls may be sitting beside the list, not inside this desk.
+    for(const k of Object.keys(offer))pick(k).value=offer[k]
+    for(const b of briefs)for(const k of ['cap','days'])pick(b.id+'-'+k).value=b[k]
+    update()
+    button.focus({preventScroll:true})
   }
   update()
 }

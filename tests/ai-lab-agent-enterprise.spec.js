@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+// On a phone the supply terms start folded.
+const openTerms = async (page) => {
+  const d = page.locator('#terms');
+  if (await d.isVisible() && !(await d.evaluate((x) => x.open))) await d.locator(':scope>summary').click();
+};
+
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
     test(`AI Lab enterprise chapter: ${lang}, ${width}px, both replies remain human-reviewed`, async ({ page }) => {
@@ -371,6 +377,7 @@ test("TradeRadar Japan pet bowl preserves custom MOQ 275 & single-colour setting
     await expect(page.locator("#petDesk")).toBeVisible();
 
     // User enters custom MOQ = 275 and unchecks mixed colours
+    await openTerms(page);
     await page.locator("#petMoq").fill("275");
     await page.locator("#petMixed").uncheck();
     await expect(page.locator("#petMoq")).toHaveValue("275");
@@ -401,6 +408,7 @@ test("TradeRadar Japan pet bowl preserves custom MOQ 275 & single-colour setting
     await expect(page.locator("#petMixed")).not.toBeChecked();
 
     // Explicit Reset trial button restores defaults (100 & mixed) cleanly
+    await openTerms(page);
     await page.locator('[data-pet-reset]').click();
     await expect(page.locator("#petMoq")).toHaveValue("100");
     await expect(page.locator("#petMixed")).toBeChecked();

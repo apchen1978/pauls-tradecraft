@@ -1,5 +1,5 @@
 import {origins,origin,risks} from './provenance.js'
-import {meetingContext} from './executive.js?v=6'
+import {meetingContext} from './executive.js?v=7'
 import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=2'
 const routes={channel:/經銷|代理|進口|批發|distribut|import|wholesale/i,shelf:/上架|零售|連鎖|retail|chain/i,brand:/代工|品牌|OEM|brand/i,project:/工程|專案|project|contractor/i}
 const gates={open:/先看通路|先查通路|role first|role clues/i,review:/核過一頁|核對一頁|一頁原文|one reviewed|one source/i,two:/兩份獨立|兩個獨立|雙來源|(?:2|two) independent/i}
@@ -43,7 +43,7 @@ function field(parent,label,text){
   area.value=text;area.rows=2;area.maxLength=600;l.append(area);parent.append(l);return area
 }
 export function builder(box,{t,rule,apply,routes,gates,rows,rank}){
-  box.append(el('small','01　 /　 BUILD MY RADAR'),el('h2',t('把選客原則寫成一句話','Describe your ideal first lead')))
+  box.append(el('small','01　 /　 '+t('我的選客規則','BUILD MY RADAR')),el('h2',t('把選客原則寫成一句話','Describe your ideal first lead')))
   const example=t('我想先找零售連鎖，暫緩代印、安裝','Prioritise retail chains, hold printing, installation')
   const input=field(box,t('輸入自己的原則，或試用下方範例。','Type your policy or try the example.'),example)
   const bar=el('div',null,'rd-tools'),card=el('div',null,'nx-proposal')
@@ -79,7 +79,7 @@ export function builder(box,{t,rule,apply,routes,gates,rows,rank}){
   preview()
 }
 export function intelligence(box,{t,rows,inspect,ask,rule,why,state}){
-  box.append(el('small','02　 /　 BUYER INTELLIGENCE'))
+  box.append(el('small','02　 /　 '+t('買家情報','BUYER INTELLIGENCE')))
   const picker=el('select');picker.setAttribute('aria-label',t('企業','Company'))
   rows.forEach((r,i)=>picker.add(new Option(r.g.name,i)))
   const body=el('div')
@@ -134,7 +134,7 @@ export function brief(box,{t,rows,state,rule,routes,gates,why,ask}){
   const sheet=el('section',null,'folio33 cover33')
   const mast=el('header')
   const demo=state.kind==='demo'?t('合成示範 · 成效未驗證','Synthetic demo · Outcomes unverified'):state.mode
-  mast.append(el('b','TRADE RADAR   /   EXECUTIVE BRIEF'),el('h2',title),el('div',state.task),el('small',date+'　 /　 '+demo))
+  mast.append(el('b','TRADE RADAR   /   '+t('決策簡報','EXECUTIVE BRIEF')),el('h2',title),el('div',state.task),el('small',date+'　 /　 '+demo))
   const metrics=el('div',null,'metrics33')
   for(const [n,label] of [[rows.length,t('研究企業','Companies')],[total(1),t('優先追問','Ask first')],[total(2),t('補證據','Research')],[total(3),t('暫緩','Hold')]]){
     const cell=el('div')

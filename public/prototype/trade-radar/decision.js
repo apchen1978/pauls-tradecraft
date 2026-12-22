@@ -1,7 +1,7 @@
 import { weights } from './model.js?v=11'
 import { types } from './providers.js?v=8'
 import { copy } from './copy.js?v=2'
-import { tier, tierClass } from './guide.js?v=8'
+import { tier, tierClass } from './guide.js?v=9'
 import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -245,7 +245,7 @@ export function renderCompareDeck(host, rows, options) {
           <h3>${esc(r.name)}</h3>
           <small>${esc(label(r.country))} · ${esc(label(types[r.type]))}</small>
         </div>
-        <span class="score ${tierClass(k)}">${r.score === null ? tr('unknown') : r.score + ' · ' + k}</span>
+        <span class="score ${tierClass(k)}">${r.score === null ? tr('unknown') : k}</span>
       </div>
       ${tags ? `<div class="cmp-tags">${tags}</div>` : ''}
       ${renderAnatomyCompact(deriveAnatomy(r), zh)}
@@ -296,7 +296,7 @@ export function buildComparePrint(rows, options) {
   const table = `<table class="cmp-print-table">
     <thead><tr><th>${t('Dimension', '比較維度')}</th>${headerCells}</tr></thead>
     <tbody>
-      ${rowHtml(t('Fit score', '商業匹配度'), r => r.score === null ? tr('unknown') : `${r.score} / 100 (${tier(r.score)})`)}
+      ${rowHtml(t('Research tier', '研究等級'), r => r.score === null ? tr('unknown') : tier(r.score))}
       ${rowHtml(t('Buyer anatomy', '三軸解剖'), r => formatAnatomyChips(deriveAnatomy(r), zh).join(' · '))}
       ${rowHtml(t('Identity / role / title', '識別／角色／買斷'), r => { const a = deriveAnatomy(r); const i = zh ? 1 : 0; return `${(IDENTIFIED_STATES[a.identified] ?? IDENTIFIED_STATES.PARTIAL)[i]} · ${(ROLE_STATUS[a.roleStatus] ?? ROLE_STATUS.UNKNOWN)[i]} · ${titleDisplayLabel(a, zh)}` })}
       ${rowHtml(t('Readiness gate', '出手門檻'), r => { const g = evaluateGate(r, getChecks(r.id), zh); return `${g.badge} (${g.done}/${g.total})` })}

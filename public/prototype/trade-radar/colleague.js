@@ -30,7 +30,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
   // What the draft was written from. If this changes, the draft is kept but marked as older.
   const basis=JSON.stringify([zh,question,productQuestion,blocked,gate?.done,gate?.open])
   const section=panel.querySelector('.colleague')
-  const title=`<div class="colleague-title"><b>◆ DIGITAL ASSOCIATE</b><span>${t('規則示範','Simulation')}</span></div>`
+  const title=`<div class="colleague-title"><b>${t('AI 助理建議','AI assistant')}</b><span>${t('規則示範','Simulation')}</span></div>`
   const note=panel.querySelector('.ai-note')
   note.innerHTML=title+'<p class="hypothesis"></p>'
   section.innerHTML=`${title}
