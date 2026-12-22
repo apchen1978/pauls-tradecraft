@@ -1908,7 +1908,7 @@ const dict = {
           spark: "With the time you have left, what fits?",
           note: "Enter the minutes left and what you need to do. A time ruler shows what fits; change one number and the answer redraws at once.",
           cta: "Try it",
-          boundary: "It only adds up the time you type, your own estimate; nothing is saved. Chinese only for now.",
+          boundary: "It only adds up the time you type, your own estimate; nothing is saved.",
           href: "/prototype/time-fit/",
         },
         {
@@ -1917,7 +1917,7 @@ const dict = {
           spark: "Before you buy, work out if it is worth it.",
           note: "Enter the price and what each use saves; drag to see how many uses pay it back, with dots filling one by one.",
           cta: "Work it out",
-          boundary: "Only arithmetic on money, not durability or taste; not investment or buying advice; nothing is saved. Chinese only for now.",
+          boundary: "Only arithmetic on money, not durability or taste; not investment or buying advice; nothing is saved.",
           href: "/prototype/payback/",
         },
         {
@@ -1926,7 +1926,7 @@ const dict = {
           spark: "When do you have to restock at the latest?",
           note: "Enter what is left, how much you use a day and how many days delivery takes: see how long it lasts and the last day to order, one square per day.",
           cta: "Work it out",
-          boundary: "Only arithmetic on the numbers you type, no prices or discounts; nothing is saved. Chinese only for now.",
+          boundary: "Only arithmetic on the numbers you type, no prices or discounts; nothing is saved.",
           href: "/prototype/stock-left/",
         },
         {
