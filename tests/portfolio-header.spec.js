@@ -18,7 +18,7 @@ for (const width of [390, 1280]) {
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
       "#top", "#selected-works", "#about", "#explore-work",
-      "/?lang=zh&view=business", "/?lang=zh&view=lab", "/?lang=zh&view=more",
+      "/?lang=zh&view=business", "/?lang=zh&view=lab", "/?lang=zh&view=arts", "/?lang=zh&view=more",
     ]));
 
     await page.keyboard.press("Tab");
@@ -54,3 +54,28 @@ test("the header has no contact link; language stays a single zh/en control", as
   await lang.click();
   await expect(lang.locator(".is-current")).toHaveText("中");
 });
+
+for (const width of [390, 1440]) {
+  for (const [lang, label] of [["zh", "藝文典藏"], ["en", "Arts collection"]]) {
+    test(`arts collection is reachable from the collapsed menu at ${width}px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/?lang=${lang}`);
+      const trigger = page.locator("header button[aria-expanded]");
+      await trigger.click();
+      const link = page.locator(`#portfolio-destinations a[href="/?lang=${lang}&view=arts"]`);
+      await expect(link).toHaveCount(1);
+      expect((await link.innerText()).replace(/\u200b/g, "")).toBe(label);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", `/?lang=${lang}&view=arts`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`lang=${lang}&view=arts`));
+      const heading = page.locator("#top h1");
+      await expect(heading).toBeVisible();
+      expect((await heading.innerText()).replace(/\u200b/g, "")).toBe(label);
+      await expect(page.locator("#showcase")).toBeAttached();
+      await expect(page.locator("#portfolio-destinations")).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+}
