@@ -300,8 +300,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // Local +z faces into the room; the 2 cm leaf sits just in front of the right wall.
   const roomDoor = new THREE.Group(); roomDoor.name = "room-door";
   roomDoor.position.set(W / 2, 0, doorZ); roomDoor.rotation.y = -Math.PI / 2; scene.add(roomDoor);
-  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#c5a476", roughness: .9 });
-  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#d7bd91", roughness: .92 });
+  // Paul 2026-12-23: the oak door looked orange beside the walnut shoe cabinet, so its picture is toned part of the way towards the walnut (darker, less yellow); the same boards, one shade lighter than the cabinet.
+  const DOOR_TONE = "#d2ccd2";
+  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#8f6d50", roughness: .9 });
+  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#a5805f", roughness: .92 });
   const doorPiece = (geo, mat, x, y, z, name) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.name = name;
     mesh.castShadow = true; mesh.receiveShadow = true; roomDoor.add(mesh); return mesh;
@@ -335,7 +337,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     if (doorTexturePromise) return doorTexturePromise;
     doorTexturePromise = new Promise((resolve) => {
       image("door-oak-v1", false, (texture) => {
-        doorFaceMat.map = texture; doorFaceMat.color.set("#ffffff"); doorFaceMat.needsUpdate = true;
+        doorFaceMat.map = texture; doorFaceMat.color.set(DOOR_TONE); doorFaceMat.needsUpdate = true;
         doorTextureLoaded = true; resolve(true);
       }, () => { console.warn("ROOMVERSE door texture unavailable; using the plain wood door"); resolve(false); })();
     });
