@@ -25,10 +25,10 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
       await el.focus();
       await el.press("Enter");
     };
-    test("expand both levels, open a new tab and return to the exact card", async ({page}) => {
+    test("open the More collection, reveal the archive and return to the exact card", async ({page}) => {
       await page.goto("/?lang="+lang);
-      const outer=page.locator("details").filter({has:page.locator("#garage")}).locator(":scope > summary");
-      await press(outer);
+      await press(page.locator('#explore-work a[href*="view=more"]'));
+      await expect(page.locator("#garage-business-stories")).toBeVisible();
       await press(page.locator("#garage-more > summary"));
       const link=page.locator("#garage-one-send a").first();
       await expect(link).toHaveAttribute("target","_blank");
@@ -80,7 +80,7 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
     test("MG returns to its visible card at either breakpoint", async ({page})=>{
       await page.goto("/?lang="+lang+"#garage-branch-light-tech");
       const expected=width===390?"#mg-spotlight":"#garage-mg-mini-demo";
-      const link=page.locator('#garage a[href^="/mg-mini-demo/"]:visible');
+      const link=page.locator('#mg-spotlight[href^="/mg-mini-demo/"]:visible');
       const popup=page.waitForEvent("popup");
       await press(link);
       const work=await popup;

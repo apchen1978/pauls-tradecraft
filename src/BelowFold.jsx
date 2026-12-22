@@ -9,7 +9,6 @@ import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import HomeDecisions from "./components/HomeDecisions.jsx";
 import { BusinessShelf } from "./components/Hero.jsx";
 import { collections, currentPage, pageUrl } from "./portfolioPages.js";
-import MgQuickPlay from "./components/MgQuickPlay.jsx";
 import GarageFeature from "./components/GarageFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
@@ -25,7 +24,7 @@ import SelectedWorks from "./components/SelectedWorks.jsx";
 import AiLabEntry from "./components/AiLabEntry.jsx";
 import AIPrototypeGuide from "./components/AIPrototypeGuide.jsx";
 import FlowLine from "./components/FlowLine.jsx";
-import Garage, { GamingWorld, EverydayWorkshop } from "./components/Garage.jsx";
+import { MoreProjects } from "./components/Garage.jsx";
 import Capabilities from "./components/Capabilities.jsx";
 import CommercialOutcomes from "./components/CommercialOutcomes.jsx";
 import Library from "./components/Library.jsx";
@@ -141,14 +140,7 @@ function CollectionPage({ lang }) {
           <ImmersiveTeaser />
         </>
       )}
-      {currentPage === "more" && (
-        <>
-          <MgQuickPlay />
-          <GamingWorld />
-          <Garage />
-          <EverydayWorkshop />
-        </>
-      )}
+      {currentPage === "more" && <MoreProjects />}
     </>
   );
 }
