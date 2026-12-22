@@ -66,7 +66,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     const openChecks=gate?.open?.length?gate.open.join(zh?'；':'; '):t('無尚待勾選項目；仍須覆核最新公開資料與買方身分。','No open checkboxes; still double-check current public records and buyer role.')
     const directionLine=eligibleProductQ&&gateReady
       ? t('確認新供應商審批窗口後，可詢問：','After confirming who reviews new suppliers, ask: ')+(row.entry?.[0]||ask[market])
-      : t('先確認負責評選新供應商的窗口，以及貴司是否直接採購此品類。','Confirm who reviews new suppliers and whether the team sources this category directly.')
+      : t('先確認負責評選新供應商的窗口，以及貴公司是否直接採購此品類。','Confirm who reviews new suppliers and whether the team sources this category directly.')
     const checklistLines=[
       t('英文首次接洽準備清單（非完整信件）','English first-contact checklist (not a send-ready email)'),
       t('詢問方向：','Question direction: ')+directionLine,

@@ -35,7 +35,7 @@ export const markets = [
       6:['Are you expanding from decorative film into textured vinyl wallpaper, and is there a current buying window?','你們有打算從裝飾膜延伸到壓紋膠面壁紙嗎？目前是否有採購時程？'],
       7:['Category mismatch (ceramic tiles listed). Confirm whether they source wallcoverings at all before spending time here.','品類為磁磚設計，先確認是否完全不碰壁布，再決定是否略過。'],
       8:['For your private-label textures, do you require exclusive embossing cylinders and what backing weight or washability spec applies?','你們自有品牌壓紋款是否需要獨家壓花輥？對底材克重與耐擦洗有什麼要求？'],
-      9:['On hotel fit-outs, does your team choose the wallpaper mill directly or buy against the designer’s approved specification?','在飯店裝修案中，是由貴司直接選廠，還是依設計師核准的規格清單採購？'],
+      9:['On hotel fit-outs, does your team choose the wallpaper mill directly or buy against the designer’s approved specification?','在飯店裝修案中，是由貴公司直接選廠，還是依設計師核准的規格清單採購？'],
     },
   },
   {
@@ -53,14 +53,14 @@ export const markets = [
       4:['The workshop lists local cushion-cover sewing only. External fabric importing is not documented.','在地工坊只列抱枕套車縫加工，未見對外進口窗簾布的紀錄。'],
       6:['A trade listing mentions wholesale cushion-cover supply. No current curtain range or seasonal calendar is attached.','同業名錄列出抱枕套批發，未附現行窗簾系列或季節採購時程。'],
       8:['A private-label range offers muted linen tones. Fibre composition, double-width spec and care labelling are not specified.','自有品牌展示低飽和亞麻色系，未標明成分比例、寬幅規格或洗標要求。'],
-      9:['The exhibitor lists hospitality soft-furnishing fit-outs. It is unclear whether curtain fabric is bought direct or via an importer.','展商列有飯店軟裝案，窗簾布是由貴司直採還是透過進口商取得尚不明。'],
+      9:['The exhibitor lists hospitality soft-furnishing fit-outs. It is unclear whether curtain fabric is bought direct or via an importer.','展商列有飯店軟裝案，窗簾布是由貴公司直採還是透過進口商取得尚不明。'],
     },
     entries:{
       0:['Do your dealers order double-width bolts (280–300 cm) or ready-made panels, and what shrinkage limit after washing applies?','你們經銷網要的是 280–300 cm 寬幅整匹布還是成品窗簾？水洗縮率上限怎麼要求？'],
       1:['What blackout percentage and flame-retardant standard do your hotel drapery projects require before reviewing swatches?','飯店窗簾案看布樣前，需要符合哪一級遮光率與阻燃標準？'],
       2:['Which textile safety or care-labelling documents (for example OEKO-TEX or EU fibre labelling) are required to onboard a new mill?','導入新布廠需要哪些紡織安全或洗標文件（例如 OEKO-TEX 測試或歐盟成分標示）？'],
       3:['Do you develop exclusive curtain colourways with mills, or buy ready-made stock panels through a European wholesaler?','你們會與工廠開發獨家色，還是透過歐洲批發商採購現貨成品片？'],
-      4:['Alongside sewn cushion covers, do you import finished blackout linen fabrics for your sewing studio?','除了車縫抱枕套，貴司工坊也會自行進口遮光亞麻成品布嗎？'],
+      4:['Alongside sewn cushion covers, do you import finished blackout linen fabrics for your sewing studio?','除了車縫抱枕套，貴公司工坊也會自行進口遮光亞麻成品布嗎？'],
       5:['Verify this company’s legal name, home-textile focus and buying role before sending any fabric swatches.','資料缺漏，先核實公司主體、家紡品類與採購角色，再決定是否寄布樣。'],
       6:['Are you adding blackout curtains beside cushion covers, and when does your next seasonal range lock?','除了抱枕套，是否會延伸採購遮光窗簾？下一季選品何時定案？'],
       7:['Category mismatch (ceramic tiles listed). Confirm whether they touch home textiles before spending time here.','品類為磁磚設計，先確認是否完全不涉家紡窗簾，再決定是否略過。'],
@@ -126,7 +126,7 @@ export const markets = [
       6:['Are you adding branded laptop backpacks beside laptop sleeves for upcoming corporate gift seasons?','接下來的企業禮贈檔期，除了電腦內袋是否也會納入可印標電腦背包？'],
       7:['Category mismatch (ceramic tiles listed). Confirm whether they handle backpacks at all before spending time here.','品類為磁磚設計，先確認是否完全不碰背包，再決定是否略過。'],
       8:['For your private-label commuter packs, what fabric weight, water-resistance expectation and logo method (woven patch vs print) apply?','自有品牌通勤包指定哪種布料、防潑水要求，以及標誌作法（織標或印刷）？'],
-      9:['On corporate welcome kits, does your team choose the backpack factory directly or buy through a local gift distributor?','企業迎新禮盒的背包，是由貴司直接選廠，還是向本地禮贈經銷商採購？'],
+      9:['On corporate welcome kits, does your team choose the backpack factory directly or buy through a local gift distributor?','企業迎新禮盒的背包，是由貴公司直接選廠，還是向本地禮贈經銷商採購？'],
     },
   },
   {
@@ -164,7 +164,7 @@ export const markets = [
       6:['Are executive folding umbrellas on your upcoming travel-accessory shortlist, and who handles factory vetting?','商務摺疊傘是否在你們接下來的旅行配件清單內？新廠資格由誰審核？'],
       7:['Category mismatch (ceramic tiles listed). Confirm whether they source umbrellas before spending time here.','品類為磁磚設計，先確認是否完全不碰傘具，再決定是否略過。'],
       8:['For your private-label canopy colours, do you specify frame type (windproof fiberglass vs steel) and gift-sleeve packaging?','自有品牌傘布多色之外，傘骨結構（防風玻璃纖維或鋼骨）與禮盒／傘套有指定規格嗎？'],
-      9:['When assembling business travel kits, does your team approve the umbrella factory directly or buy through a local wholesaler?','組裝商旅禮盒時，是由貴司直接核准傘廠，還是向本地批發商拿貨？'],
+      9:['When assembling business travel kits, does your team approve the umbrella factory directly or buy through a local wholesaler?','組裝商旅禮盒時，是由貴公司直接核准傘廠，還是向本地批發商拿貨？'],
     },
   },
 ]
