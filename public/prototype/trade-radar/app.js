@@ -1,9 +1,10 @@
 import { freightCase, sampleTerms } from './freight.js'
-import { openResearch, recentCount } from './research.js?v=39'
+import { openResearch, recentCount } from './research.js?v=41'
 import { attachAssociate, clearBriefs } from './colleague.js?v=4'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=2'
+import { petDesk, resetPet } from './pet.js?v=5'
+import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=6'
@@ -85,6 +86,7 @@ const linksSupply = () => {
   const base=preset(backpack)
   return Object.keys(base).every(k=>k==='limit'||base[k]===query[k])
 }
+let handoffScenario = resolveHandoffScenario(params.get('handoff') || params.get('case'))?.id || null
 function mountPet() {
   const petHost=$('petDesk')
   petHost.hidden=query.product!==markets[pet].product[0]
@@ -92,7 +94,7 @@ function mountPet() {
   else petRows=petDesk(petHost,zh,next=>{
     petRows=next
     if(view==='all') { selected=undefined; void refresh() }
-  },ids('out'))
+  },ids('out'),handoffScenario)
 }
 function mountWall() {
   const wallHost=$('wallDesk')
@@ -917,11 +919,15 @@ document.addEventListener('click',async e=>{
   if(b.id==='close') $('drawer').close()
   if(b.id==='language') {
     zh=!zh
-    history.replaceState(null,'','?lang='+lang()+(!entry.hidden?'&case='+scene:!listOpen?'&task=P':''))
+    const jpActive=query.product===markets[pet].product[0]
+    const nextSearch='?lang='+lang()+
+      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):'')
+    history.replaceState(null,'',nextSearch)
     shell()
     await refresh()
   }
   if(b.id==='reset' && confirm(t('Clear saved searches, lists and statuses in this demo?','清除這個示範工具的搜尋、名單與狀態？'))) {
+    handoffScenario=null
     pool={}
     lens='balanced'
     clearBriefs()

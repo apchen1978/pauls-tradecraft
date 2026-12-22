@@ -322,7 +322,8 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
       await expect(page.locator('#panel')).toContainText('pebblepawselect.example/association')
     }
     await expect(outcome.locator('.pet-review li')).toHaveCount(9)
-    await expect(outcome.locator('.pet-team a')).toHaveAttribute('href','/ai-lab/?lang='+lang+'#company-context-kit')
+    await expect(outcome.locator('.pet-team a[href*="#company-context-kit"]')).toHaveAttribute('href','/ai-lab/?lang='+lang+'#company-context-kit')
+    await expect(outcome.locator('.pet-team a.pet-conflict-link')).toHaveAttribute('href','/ai-lab/agent-enterprise/?lang='+lang+'&from=jp')
     const top=page.locator('#list [data-open]').first()
     const pick=id=>expect(outcome.locator('.winner')).toHaveAttribute('data-pick',id)
     await pick('pet-boutique')

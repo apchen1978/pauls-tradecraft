@@ -98,7 +98,13 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
     assert.equal(rows.find(r=>r.scenarioPreferred)?.id??null,expected)
     if(expected) assert.equal(rows[0].id,expected)
     for(const row of rows.filter(r=>r.supplyGaps.length)) assert.ok(row.score<=49)
-    assert.ok(rows.every(r=>r.verification==='pending' && r.domain.endsWith('.example') && !r.contact))
+    const expectedInboxes=['pet0','pet1','pet2','pet3','pet4','pet5']
+    const expectedMultiSource=['pet0','pet1','pet3','pet4','pet6']
+    assert.ok(rows.every(r=>r.verification==='pending' && r.domain.endsWith('.example')))
+    assert.deepEqual(rows.filter(r=>r.contact).map(r=>r.id).sort(),expectedInboxes)
+    assert.deepEqual(rows.filter(r=>!r.contact).map(r=>r.id).sort(),['pet6','pet7','pet8'])
+    assert.ok(rows.filter(r=>expectedInboxes.includes(r.id)).every(r=>typeof r.contact==='string' && r.contact.endsWith('@'+r.domain)))
+    assert.deepEqual(rows.filter(r=>r.evidence.length>=2).map(r=>r.id).sort(),expectedMultiSource)
   }
   assert.equal(comparePet(0,true),null)
   const {rows}=await discover(query,['pet1'],undefined,comparePet(300,true))
