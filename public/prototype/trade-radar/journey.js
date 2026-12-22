@@ -1,4 +1,4 @@
-import { markets, scenarioBuyers, mock } from './providers.js?v=6'
+import { markets, scenarioBuyers, mock } from './providers.js?v=8'
 
 const creek = await mock.enrichment.company(scenarioBuyers.ae)
 
@@ -37,8 +37,8 @@ export function journey(el,zh,offer,rows,apply,notify){
     singapore?t('查海外採購條款。若 100 件只適用於本地加印，先查向工廠下單的最低數量。','Check overseas sourcing terms. If 100 units applies only to local printing, find the minimum factory order.'):
     t('查目錄外採購流程。確認誰能引進新工廠、誰能批樣，再安排寄樣。','Review the custom sourcing process. Identify who approves new factories and samples before sending a sample.')
   const question=lead?t('你們自行採購空白背包，還是由客戶提供？若自行採購，誰負責選品？','Do you buy unbranded bags or does the client supply them? If you buy them, who selects the designs?'):
-    audited?t(`首批 ${lot} 件，貴司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
-    t(`貴司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
+    audited?t(`首批 ${lot} 件，貴公司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
+    t(`貴公司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
   switch(step){
     case 0:
       title=t('這只背包，第一單賣去哪裡？','Where could this backpack sell first?')

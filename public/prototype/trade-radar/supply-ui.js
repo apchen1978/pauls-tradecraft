@@ -1,6 +1,6 @@
 import {routes,audits,defaults,compare} from './supply.js'
 
-import {journey,restart} from './journey.js?v=8'
+import {journey,restart} from './journey.js?v=10'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
 const briefs=routes.map(r=>({...r}))

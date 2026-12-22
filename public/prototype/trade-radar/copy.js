@@ -15,6 +15,7 @@ export const copy = {
   next:['Next step','下一步'], status:['Lead status','跟進狀態'], category:['Categories','產品類別'],
   name:['Company','企業'],site:['Website','網站'],reason:['Match reasons','匹配原因'],
   risk:['What to verify','待核實事項'],entry:['Possible approach','開發切入點'],
+  productQuestion:['First product question once verified','確認後，第一個產品問題'],
   sources:['Sample evidence','範例證據'], verification:['Verification','查證狀態'],
   opportunity:['Potential value','潛在價值'],size:['Employees','員工規模'],
   valueHigh:['A dealer or project channel could support a range trial. Confirm volumes first.','可評估通路或專案試單，先確認用量。'],

@@ -1,6 +1,6 @@
 import { freightCase, sampleTerms } from './freight.js'
-import { openResearch, recentCount } from './research.js?v=41'
-import { attachAssociate, clearBriefs } from './colleague.js?v=4'
+import { openResearch, recentCount } from './research.js?v=42'
+import { attachAssociate, clearBriefs } from './colleague.js?v=7'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=8'
@@ -8,14 +8,14 @@ import { clearRehearsal } from './buyer-rehearsal.js?v=3'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
 import { showMethod } from './method.js?v=4'
-import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=6'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=9'
-import { copy, icon } from './copy.js'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=6'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
+import { copy, icon } from './copy.js?v=2'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=8'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply } from './supply-ui.js?v=11'
+import { supplyDesk, resetSupply } from './supply-ui.js?v=13'
 import { renderGuide, tier, tierClass } from './guide.js?v=7'
 import { firstOrder, updateCost } from './first-order.js?v=3'
 
@@ -488,9 +488,18 @@ function syncLiveExpand() {
 const current = ()=>visible.find(r=>r.id===selected)
 const risk = r=>tr(r.score===null?'gap':r.confidence==='paired'?'riskHigh':'riskLow')
 const value = r=>tr(r.score===null?'unknown':r.signal===1 && r.match==='direct'?'valueHigh':'valueLow')
-const approach = r=>r.id.startsWith('pet') || (r.scenarioPreferred && !r.id.startsWith('sg')) || r.next==='checkBuyer'?label(r.entry):r.score===null?tr('gap'):
-  r.match==='related'?t('Request a current range list before selecting samples.','先取得最新產品清單，再挑選樣品。'):
-  t('Ask who approves samples and what the trial order requires.','先了解誰核定樣品，以及試單需要哪些條件。')
+const usesEntryAsPrimary = r => !r.supplyGaps?.length && r.score !== null && r.match !== 'related' &&
+  (r.id.startsWith('pet') || (r.scenarioPreferred && !r.id.startsWith('sg')) || r.next === 'checkBuyer')
+const approach = r => r.supplyGaps?.length
+  ? t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。')
+  : r.score===null ? tr('gap')
+  : r.match==='related' ? t('Request a current range list before selecting samples.','先取得最新產品清單，再挑選樣品。')
+  : usesEntryAsPrimary(r) ? label(r.entry)
+  : t('Ask who approves samples and what the trial order requires.','先了解誰核定樣品，以及試單需要哪些條件。')
+const verifiedProductQuestion = r =>
+  r.entry && r.score!==null && r.match==='direct' && !r.supplyGaps?.length ? label(r.entry) : ''
+const extraProductQuestion = r =>
+  verifiedProductQuestion(r) && !usesEntryAsPrimary(r) ? verifiedProductQuestion(r) : ''
 const refs = r=>r.evidence.map(s=>label(s.label)+' · '+s.ref).join('\n') || tr('unknown')
 function detail() {
   const r=current()
@@ -503,6 +512,7 @@ function detail() {
   const field=(k,v)=>`<dt>${tr(k)}</dt><dd>${esc(v)}</dd>`
   const brief=researchBrief(r)
   const out=pressed(r,'out')
+  const prodQ=extraProductQuestion(r)
   panel.innerHTML=`<div class="profile">${mark(r)}<div><h2 id="company">${esc(r.name)}</h2>
     <small>${esc(r.domain??tr('unknown'))}</small></div>
     ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
@@ -528,10 +538,10 @@ function detail() {
     <dl>${field('reason',[reason(r),...supplyLabels(r)].join(' · '))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
     ${field('sources',label(r.observation)+'\n'+refs(r))}${field('contact',r.contact??tr('unknown'))}
     <dt>${t('Operating since / buying authority / intent','開始營運年份／採購權／意願')}</dt><dd>${t('Not verified. Check the company register, then ask who can issue a purchase order.','均待核。先核對公司登記，再確認誰有權下單。')}</dd>
-    ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}</dl>
+    ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}${prodQ?field('productQuestion',prodQ):''}</dl>
     <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
     <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
-  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length,evaluateGate(r,getChecks(r.id),zh))
+  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length,evaluateGate(r,getChecks(r.id),zh),verifiedProductQuestion(r))
 }
 
 function render() {
@@ -544,7 +554,7 @@ function render() {
   if(!current()) selected=visible[0]?.id
   tools()
   const deck=$('compareDeck')
-  if(view==='short') renderCompareDeck(deck,visible,{zh,activeLens:lens,getChecks,approach,risk,selectedId:selected})
+  if(view==='short') renderCompareDeck(deck,visible,{zh,activeLens:lens,getChecks,approach,extraProductQuestion,risk,selectedId:selected})
   else { deck.hidden=true; deck.replaceChildren() }
   list()
   detail()
@@ -581,12 +591,12 @@ async function run(q,walk=false) {
 
 function download() {
   const columns=['demo','name','market','site','type','size','category','channel','fit','reason','contact','sources',
-    'confidence','verification','next','status','star','short','out','product','risk','entry']
+    'confidence','verification','next','status','star','short','out','product','risk','entry','productQuestion']
   const yn = b=>b?t('Yes','是'):t('No','否')
   const data=visible.map(r=>[tr('demo'),r.name,label(r.country),r.domain??tr('unknown'),label(types[r.type]),
     r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),[reason(r),...supplyLabels(r)].join(' · '),r.contact??tr('unknown'),
     label(r.observation)+' · '+refs(r),tr(r.confidence),tr('pending'),tr(r.next),tr(state(r.id).status),
-    ...['star','short','out'].map(k=>yn(pressed(r,k))),shown(r.query.product),risk(r),approach(r)])
+    ...['star','short','out'].map(k=>yn(pressed(r,k))),shown(r.query.product),risk(r),approach(r),verifiedProductQuestion(r)])
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([csv([columns.map(tr),...data])],{type:'text/csv;charset=utf-8'}))
   a.download=`TradeRadar-demo-${view}-${lang()}.csv`
@@ -763,7 +773,7 @@ document.addEventListener('click',async e=>{
     if(visible.length<2) return
     const target=document.createElement('article')
     target.id='companyReport'
-    target.innerHTML=buildComparePrint(visible,{zh,activeLens:lens,getChecks,approach,risk})
+    target.innerHTML=buildComparePrint(visible,{zh,activeLens:lens,getChecks,approach,productQuestion:verifiedProductQuestion,risk})
     document.body.append(target)
     window.addEventListener('afterprint',()=>target.remove(),{once:true})
     window.print()
@@ -812,7 +822,8 @@ document.addEventListener('click',async e=>{
       [t('Readiness gate','出手門檻'),`${gate.badge} (${gate.done}/${gate.total})` + (gate.open.length?` · ${t('Open: ','尚待確認：')}${gate.open.join(zh?'；':'; ')}`:'')],
       [t('Risk','待核實'),risk(r)+' '+t('Purchasing authority and intent remain unknown.','採購權與意願未知。')],
       [t('Who to contact','聯絡方向'),source.querySelector('.lead-contact p').textContent],
-      [t('First question','開發切入點'),r.supplyGaps?.length?supplyLabels(r).join(' · '):approach(r)],
+      [tr('entry'),r.supplyGaps?.length?supplyLabels(r).join(' · ')+' · '+approach(r):approach(r)],
+      ...(extraProductQuestion(r)?[[tr('productQuestion'),extraProductQuestion(r)]]:[]),
       [t('Source references','資料出處'),refs(r)]
     ]
     target.innerHTML=`<b>TRADERADAR　/　${t('SYNTHETIC COMPANY BRIEF','企業背景簡報 · 合成示範')}</b><h1>${esc(r.name)}</h1>
