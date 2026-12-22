@@ -10,19 +10,21 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 194271, meshes: 180 }),
+  scene: Object.freeze({ vertices: 205998, meshes: 181 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 109, phone: 110 }),
+  openingDrawCalls: Object.freeze({ desktop: 110, phone: 111 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 109, golden: 109, movie: 110, night: 109, dinner: 110, sunday: 110, thanksgiving: 115 }),
-    phone: Object.freeze({ daylight: 110, golden: 110, movie: 111, night: 110, dinner: 107, sunday: 111, thanksgiving: 112 }),
+    desktop: Object.freeze({ daylight: 110, golden: 110, movie: 111, night: 110, dinner: 111, sunday: 111, thanksgiving: 116 }),
+    phone: Object.freeze({ daylight: 111, golden: 111, movie: 112, night: 111, dinner: 108, sunday: 112, thanksgiving: 113 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
   // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
-  headroom: Object.freeze({ vertices: 15900, meshes: 19, desktopCalls: 12, phoneCalls: 12 }),
+  // Paul 2026-12-23: the vertex cap may be relaxed. `scene` is measured in daylight, but the room has opened on the Thanksgiving table since 2026-12-18, which
+  // adds 28,070 vertices (234,068 in all, 222,341 on main before this change, already over the old cap of 210,171). 15,900 -> 44,000 covers it with about 16,000 to spare.
+  headroom: Object.freeze({ vertices: 44000, meshes: 19, desktopCalls: 12, phoneCalls: 12 }),
   resizedPhoneCalls: 93,
   // Opening draw calls when the desktop window is resized (more of the room is in view at the wider sizes). Measured 2026-11-05 on main 4af7e5f;
   // 1440 px is the ledger's own number (openingDrawCalls.desktop). These were red against the 1440 cap of 80 before.
@@ -118,6 +120,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-18", change: "Bay Night: blue dining coffee/saucer (+1,305 vertices, +4 meshes), two steam sprites with one shared texture, existing leaf cards sway. Mug normals repaired without geometry cost.", vertices: 188500, meshes: 178, desktopCalls: 109, phoneCalls: 110 },
     { date: "2026-12-21", change: "the little wok corner, finer (Paul): the induction plate gets a slim steel edge and a touch strip with seven glowing marks along its front edge, the wok a steel strap with four rivets under its handle, and a stir-fry is heaped in the pan (oil film, carrot coins, scallion rings, egg curds, bok choy leaves, chili rings; one vertex-colour mesh) plus a QA-only camera hook (qaLook); +2 meshes, +3,016 vertices, draw calls unchanged", vertices: 191516, meshes: 180, desktopCalls: 109, phoneCalls: 110 },
     { date: "2026-12-22", change: "the olive oil and the tissues (Paul: the bottle looked like mould, show the whole tissue pack): the bottle moves along the wok counter right beside the hob, in line with the pack, and is deep olive glass with a cream label, thin gold lines, an olive-branch print, a gold foil collar and a black pourer; the tissue box is a rounded cream carton with a crisp sage band, gold lines, an olive-branch print and three tissues; same meshes, +2,755 vertices, draw calls unchanged", vertices: 194271, meshes: 180, desktopCalls: 109, phoneCalls: 110 },
+    { date: "2026-12-23", change: "the main kitchen run, finer (Paul): framed fronts laid out to follow the basin and the hob (seven doors, three drawers), dark reveals and a set-back toe kick, satin-brass Shaker hardware (turned door pulls, two cup pulls per drawer), a 45 mm stone in place of 90 mm, six even framed upper doors; on the counter a glass ketchup bottle and mustard jar with paper labels, an open salt pot, turned apples in a bowl that stands on the board and a cut orange, a two-tone sponge and a round dish brush; one shiny mesh and one satin-brass mesh added, one salt mesh saved: +11,727 vertices, +1 mesh, +1 draw call", vertices: 205998, meshes: 181, desktopCalls: 110, phoneCalls: 111 },
 ]),
 });
 
