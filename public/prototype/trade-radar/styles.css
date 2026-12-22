@@ -341,9 +341,29 @@ body:has(dialog[open]){overflow:hidden}
 .rh-body{margin-top:12px}
 .rh-intro,.rh-note,.rh-compare{margin:0 0 10px}
 .rh-compare{font-size:13px;background:#fff;border:1px dashed #d8c7a8;border-radius:8px;padding:7px 10px}
-.rh-line{margin:0 0 12px;padding:10px 12px;background:#fff;border-left:3px solid var(--rh-amber);border-radius:0 8px 8px 0}
-.rh-line p{margin:0}
-.rh-line p+p{margin-top:6px}
+.rh-live{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rh-changed{margin:0 0 10px;font-size:13px;color:#6b4a1c}
+.rh-talk{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.rh-talk li{padding:9px 12px;border-radius:10px;max-width:92%}
+.rh-talk p{margin:2px 0 0}
+.rh-talk p+p{margin-top:6px}
+.rh-talk b{font-size:12.5px}
+.rh-talk small{display:inline;font-size:12px;color:#5f6b75}
+.rh-line,.rh-said{justify-self:start;background:#fff;border:1px solid #e4dccd;border-bottom-left-radius:2px}
+.rh-line{border-left:3px solid var(--rh-amber);scroll-margin:12px;animation:rhFade .25s ease-out}
+.rh-talk .rh-line{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}
+.rh-face{display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.rh-line:focus{outline:none}
+.rh-line:focus-visible{outline:2px solid var(--rh-amber);outline-offset:2px}
+.rh-you{justify-self:end;background:#dfe8ef;border-bottom-right-radius:2px}
+.rh-replies{display:grid;gap:8px}
+.rh-replies>b,.rh-after>b{font-size:13px}
+.buyer-rehearsal .rh-replies button{background:#fff;color:var(--rh-ink);border:1px solid #9fb0bf;padding:10px 12px;text-align:left;justify-content:flex-start;font-weight:500;line-height:1.5}
+.buyer-rehearsal .rh-replies button:hover{border-color:var(--rh-ink);background:#f3f7fa}
+.rh-after{padding:10px 12px;border-radius:8px;background:#fff7e8;border:1px solid #e2c99c}
+.rh-after ul{margin:4px 0 0;padding-left:18px}
+.rh-notes{margin-top:12px;border-top:1px solid #e4dccd}
+.buyer-rehearsal .rh-notes summary{height:auto;min-height:44px;padding:11px 0;border:0;font-size:13px;font-weight:600;color:var(--rh-ink)}
 .rh-grid{display:grid;gap:8px}
 .rh-grid b{font-size:13px}
 .rh-grid ul{margin:3px 0 0;padding-left:18px}
@@ -360,6 +380,6 @@ body:has(dialog[open]){overflow:hidden}
 .rh-fine{margin:10px 0 0;font-size:12px;color:#5f6b75}
 .rh-swap .rh-photo{animation:rhFade .18s ease-out}
 @keyframes rhFade{from{opacity:.55}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.rh-swap .rh-photo{animation:none}}
+@media(prefers-reduced-motion:reduce){.rh-swap .rh-photo,.rh-line{animation:none}}
 /* Desktop: the bowl photo spans the rehearsal rows too and stays in view, so the left column never goes blank. */
 @media(min-width:801px){#petDesk .bowl-art{grid-row:1 / span 10;align-self:start;position:sticky;top:16px}}

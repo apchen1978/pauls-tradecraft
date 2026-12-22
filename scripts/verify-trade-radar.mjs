@@ -618,3 +618,34 @@ test('Japan bowl buyer rehearsal reads only pet0 limits and never invents a comm
   assert.equal(at(100,true,['pet0']).state,'excluded')
   assert.equal(at(100,true,['pet1']).route.company,'Pebble Paw Select')
 })
+
+test('Japan bowl conversation: every path is bilingual, remembers a promise and never commits the buyer', async()=>{
+  const {conversation,replies}=await import('../public/prototype/trade-radar/buyer-dialogue.js')
+  const terms=[[[],100],[['moq'],300],[['mix'],100],[['moq','mix'],300]]
+  let paths=0
+  for(const [gaps,moq] of terms){
+    const at=picks=>conversation({gaps,moq,limit:120},picks)
+    assert.equal(at([]).mood,gaps.length?'skeptical':'open')
+    for(const a of Object.keys(at([]).options)) for(const b of Object.keys(at([a]).options)){
+      const c=at([a,b]); paths++
+      assert.equal(c.done,true); assert.equal(c.options,null); assert.equal(c.turns.length,5)
+      assert.ok(c.follow.length)
+      for(const turn of c.turns) for(const [en,zh] of turn.text){
+        assert.match(zh,/[\u4e00-\u9fff]/); assert.doesNotMatch(en,/[\u4e00-\u9fff]/)
+        if(turn.who==='buyer'){
+          assert.doesNotMatch(zh,/我(要|會)下單|我接受|成交/)
+          assert.doesNotMatch(en,/I(’ll| will) order|I accept|we have a deal/i)
+        }
+      }
+    }
+    // The same request to order gets a different answer after a promise.
+    assert.notDeepEqual(at(['check','push']).turns.at(-1),at(['promise','push']).turns.at(-1))
+    assert.equal(at(['check','date']).mood,'open')
+    assert.equal(at(['promise']).mood,'skeptical')
+    assert.deepEqual(at(['nonsense']).picks,[])
+  }
+  assert.equal(paths,36)
+  assert.equal(replies('open',['check','date']),null)
+  const said=JSON.stringify(conversation({gaps:['moq'],moq:275,limit:130}).turns)
+  assert.ok(said.includes('275')&&said.includes('130'))
+})
