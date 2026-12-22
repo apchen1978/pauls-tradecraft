@@ -40,10 +40,10 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("the header has no contact link; language stays a single zh/en control", async ({ page }) => {
+test("the menu contains the contact link; language stays a single zh/en control", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=en");
-  await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
+  await expect(page.locator('#portfolio-destinations a[href="#contact"]')).toHaveText("Contact Paul");
   const lang = page.locator("header .portfolio-lang");
   await expect(lang).toBeVisible();
   await expect(lang).toContainText("中");

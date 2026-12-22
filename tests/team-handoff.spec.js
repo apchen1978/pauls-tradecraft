@@ -7,9 +7,15 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("/?lang=" + lang);
     await expect(page.locator(".hero-start")).toBeInViewport();
-    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-cards-title`);
+    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}&guide=0`);
     await page.locator(".hero-proof").click();
-    await expect(page.locator("#orch-cards-title")).toBeInViewport();
+    await expect(page.locator("#orch-guide")).toBeHidden();
+    await expect(page.locator("#orch-main h1")).toBeInViewport();
+    const summary = page.locator("#orch-summary-title");
+    await expect(summary).toHaveText(lang === "zh" ? "30 秒看結論" : "The result in 30 seconds");
+    await summary.scrollIntoViewIfNeeded();
+    await expect(summary).toBeInViewport();
+    await expect(page.locator("#orch-cards-title")).not.toBeInViewport();
     await page.goBack();
     await page.locator(".hero-start").click();
     await expect(page).toHaveURL(new URL("/prototype/trade-radar/?lang=" + lang, page.url()).href);

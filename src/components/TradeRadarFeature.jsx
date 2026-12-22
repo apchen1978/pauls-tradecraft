@@ -24,7 +24,7 @@ export default function TradeRadarFeature() {
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102e42]/80 via-[#102e42]/10 to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-[#102e42]/90"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102e42]/60 via-[#102e42]/5 to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-[#102e42]/75"
           />
         </div>
         <div className="flex flex-col items-start justify-center gap-2 px-5 py-4 md:gap-3 md:py-5 lg:px-10">
@@ -35,22 +35,19 @@ export default function TradeRadarFeature() {
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
               {en ? "TradeRadar" : "TradeRadar 海外商機雷達"}
             </h2>
-            <p lang="en" className="text-sm tracking-wide text-sky-100/80">B2B Opportunity Intelligence</p>
+            <p className="text-sm text-sky-100/85">{en ? "Sample data · No live search" : "示範資料 · 非即時企業搜尋"}</p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
-            <p className="text-base font-semibold leading-tight lg:text-lg">
-              {en ? "Where could you sell your product next?" : "手上的產品，下一步可以賣到哪裡？"}
+            <p className="text-lg font-semibold leading-snug lg:text-xl">
+              {en ? "Which buyer would you approach first?" : "這份名單，哪家值得先談？"}
             </p>
-            <p className="text-sm leading-5 text-ondark md:leading-relaxed lg:text-base">
-              {en ? "Check who’s behind each source and decide which buyers to approach first. Export a one-page executive brief, then pick up your saved research on this device." : "查清每條線索來自誰，對照公司的供貨條件，決定先跟哪家買家談。匯出一頁主管簡報，保存名單後，下次就能在這台裝置接著查。"}
+            <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
+              {en ? "Check sources, match leads to your supply terms and export a one-page executive brief." : "查核線索來源，對照供貨條件，選出優先接洽的買家，匯出一頁主管簡報。"}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
-              {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
-            </span>
-            <span className="text-xs text-sky-100/80">{en ? "Sample data · No live search" : "示範資料 · 非即時企業搜尋"}</span>
-          </div>
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
+            {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
+          </span>
         </div>
       </a>
     </section>

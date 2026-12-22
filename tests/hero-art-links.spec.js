@@ -7,12 +7,12 @@ for (const lang of ["zh", "en"]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}`);
       const hero = page.locator("section").first();
-      const gallery = page.locator('a[href*="view=arts"]');
+      const gallery = page.locator('#explore-work a[href*="view=arts"]');
       await expect(gallery).toHaveCount(1);
       await expect(gallery).toContainText(lang === "zh" ? "藝文典藏" : "Arts collection");
       await expect(hero.locator("a")).toHaveCount(2);
       await expect(hero.locator(".hero-start")).toHaveAttribute("href", `/prototype/trade-radar/?lang=${lang}`);
-      await expect(hero.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-cards-title`);
+      await expect(hero.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}&guide=0`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if (width === 390) {
         const row = await hero.locator("a").evaluateAll(links => links.map(a => ({

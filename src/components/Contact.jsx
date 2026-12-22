@@ -30,8 +30,8 @@ export default function Contact() {
           </motion.h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-moss">
             {lang === "en"
-              ? "Describe one decision and who makes it. Leave out customer names and quotes."
-              : "來信聊聊產品、工作卡在哪一步，以及現在由誰拍板。用一個匿名例子就好，請先別附客戶名單或報價單。"}
+              ? "Hiring or exploring a project? Tell me about the role or a decision your team needs help with. Please leave out customer names and quotes."
+              : "想談職缺或團隊合作？來信說說角色，或一個需要主管拍板的決定。請勿附客戶名單或報價單。"}
           </p>
           <motion.div
             initial={{ opacity: 0, y: 10 }}

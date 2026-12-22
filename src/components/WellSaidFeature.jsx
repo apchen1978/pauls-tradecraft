@@ -31,7 +31,7 @@ export default function WellSaidFeature() {
           className="group mt-6 flex min-h-11 items-center justify-between gap-4 border-t border-gold/25 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           <span className="min-w-0">
-            <strong className="text-base text-gold group-hover:underline">{en ? "Explore the full English learning site" : "完整英文學習站"}</strong>
+            <strong className="text-base text-gold group-hover:underline">{en ? "Full course site (Chinese interface)" : "完整英文學習站"}</strong>
             <span className="mt-1 block text-sm leading-relaxed text-ondark">{en ? "Everyday English, workplace practice, listening and vocabulary." : "生活英文、職場應用、聽力與字彙練習。"}</span>
           </span>
           <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden="true" />

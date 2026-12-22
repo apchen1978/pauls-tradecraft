@@ -8,7 +8,7 @@ export default function OrchestrationFeature() {
   return (
     <section id="multi-agent-run" aria-labelledby="multi-agent-run-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] px-4 py-4 md:px-6 md:pb-6">
       <a
-        href={`/ai-lab/orchestration/?lang=${lang}`}
+        href={`/ai-lab/orchestration/?lang=${lang}&guide=0`}
         className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-r from-[#1d2a24] to-[#111f1c] text-bone transition-colors hover:border-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-40 overflow-hidden md:h-full">
