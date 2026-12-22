@@ -109,6 +109,7 @@ export default function Nav() {
     { href: home("#explore-work"), label: en ? "All collections" : "所有分館" },
     { href: pageUrl("business", lang), label: en ? "Business tools" : "商務工具" },
     { href: "https://apchen1978.github.io/well-said/codex/", label: t.nav.english, external: true },
+    { href: pageUrl("arts", lang), label: en ? "Arts collection" : "藝文典藏" },
     { href: pageUrl("more", lang), label: en ? "More projects" : "更多作品" },
   ];
 
