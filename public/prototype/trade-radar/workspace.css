@@ -45,6 +45,12 @@ body:has(#journey) #markets button,#markets button{
   min-height:58px;padding:4px;border-radius:10px;text-align:left;position:relative;overflow:hidden
 }
 #markets button img{grid-row:1/3;width:68px;height:48px;border-radius:7px}
+#markets button img[src*="backpack-"]{width:44px;height:44px;justify-self:center}
+@media(max-width:760px){
+  #markets button img[src*="backpack-"]{width:38px;height:38px}
+  #markets button img[src*="carryon-"]{object-fit:cover}
+  #markets button img[src*="bowl-"]{height:32px;object-fit:cover}
+}
 #markets button b,body:has(#journey) #markets button:last-child b{align-self:end;font-size:11px;line-height:1.3;letter-spacing:.06em;padding:0;min-width:0;width:auto}
 #markets button>span{align-self:start;font-size:14px;line-height:1.25;overflow:hidden}
 #markets button>span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
