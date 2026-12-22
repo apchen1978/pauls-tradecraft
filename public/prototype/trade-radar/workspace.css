@@ -224,3 +224,70 @@ body:has(#journey) #markets button,#markets button{
   #radar-kpi{flex-wrap:wrap}
   header #apiBlueprintOpen{white-space:normal;max-width:84px;line-height:1.2}
 }
+
+/* Company panel: fixed summary, four tabs, one scroll area */
+#panel{padding:0 16px 16px;scroll-padding-top:170px}
+.dossier-head{position:sticky;top:0;z-index:2;margin:0 -16px;padding:14px 16px 0;background:#fff;border-bottom:1px solid var(--line)}
+.dossier-head .profile{margin:0;gap:10px}
+.dossier-head .profile>div{min-width:0}
+.dossier-head .mark{width:36px;height:36px;border-radius:8px;background:var(--forest);font:650 13px Geist,system-ui}
+.dossier-head h2{font-size:18px;line-height:1.25}
+.dossier-head small{font-size:12px}
+.dossier-facts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:9px}
+.dossier-facts .fit{display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:0;font-size:12.5px;font-weight:500;color:var(--muted)}
+.dossier-facts .fit .points{margin:0;font-size:17px;font-weight:700;color:var(--forest)}
+.dossier-facts .score{min-width:28px;font-size:13px;padding:1px 7px;border-radius:6px}
+.gate-chip{padding:2px 9px;border-radius:999px;background:#eef1ed;color:#3f5a55;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gate-chip.gate-blocked{background:#fde8e4;color:#8c2a1c}
+.gate-chip.gate-catalogue{background:#fff3d6;color:#7a4b12}
+.gate-chip.gate-ready{background:#dcf5ea;color:#115940}
+.dossier-head .manage{display:flex;flex-wrap:nowrap;gap:6px;margin:9px 0 0}
+.dossier-head .manage button{min-height:36px;padding:4px 9px;font-size:13px;white-space:nowrap}
+.dossier-head .manage button:first-child{flex:1 1 auto}
+.dossier-head .manage [data-action=star]{width:38px;padding:0;color:#5d746e}
+.dossier-head .manage [data-action=star][aria-pressed=true]{color:#b66e07}
+.dossier-tabs{display:grid;grid-template-columns:repeat(4,auto);margin:8px -6px 0}
+.dossier-tabs button{min-height:40px;padding:4px 2px;white-space:nowrap;border:0;border-radius:0;background:none;color:var(--muted);font-size:13.5px;font-weight:560}
+.dossier-tabs button:hover{background:#f1f5f1}
+.dossier-tabs [aria-selected=true]{color:var(--forest);font-weight:700;box-shadow:inset 0 -3px var(--gold)}
+.dossier-tabs button:focus-visible{outline-offset:-3px}
+[role=tabpanel]{padding-top:14px}
+[role=tabpanel]:focus-visible{outline-offset:-2px}
+[role=tabpanel] dl{margin:14px 0;font-size:13.5px}
+[role=tabpanel] h3{margin:16px 0 5px;font-size:14px;color:var(--forest)}
+[role=tabpanel] h3:first-child{margin-top:0}
+[role=tabpanel] h3 span{margin-left:3px;padding:0 6px;border-radius:5px;background:#eef1ed;font-size:12px}
+[role=tabpanel] dl.now{margin:0;padding:12px 14px;border:0;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;background:#fdf7ea}
+.now dt{margin-top:10px;font-size:12px;color:#7a5520}
+.now dt:first-child{margin-top:0}
+.now dd{color:#1f3b36;line-height:1.5}
+.now dt:first-child+dd{font-size:15px;font-weight:620}
+.why{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.why b{font-size:12px;color:var(--forest)}
+.why.is-blocked{border-color:#e0a094;background:#fff5f3}
+.why.is-blocked b{color:#8c2a1c}
+.ai-note{margin-top:12px;padding:11px 14px;border-radius:10px;background:linear-gradient(125deg,#10293e,#17484b);color:#f5f7f6}
+.ai-note .hypothesis{margin:5px 0 0;font-size:13.5px;line-height:1.6}
+[role=tabpanel] .score-parts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+[role=tabpanel] .score-parts summary{height:auto;min-height:44px;padding:4px 0;border:0;font-size:13.5px}
+.score-parts small:last-child{padding-bottom:11px}
+.source-list{list-style:none;display:grid;gap:7px;margin:7px 0;padding:0}
+.source-list li{display:grid;gap:1px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.source-list small{font-size:12px}
+.source-note{padding:8px 12px;border-radius:9px;background:#fdf7ea;color:#5d4417;font-size:13px}
+.missing{margin:5px 0 10px;padding-left:19px;font-size:13.5px;line-height:1.6}
+[role=tabpanel] .status{margin-bottom:12px}
+#pane-contact .colleague{margin-top:12px}
+.print-brief{width:100%;margin-top:12px;min-height:44px}
+@media(max-width:1099px){
+  #drawer{padding:0 16px 16px;scroll-padding-top:180px}
+  #drawer #close{min-width:44px;padding:0}
+  .dossier-head .manage button,.dossier-tabs button{min-height:44px}
+  .dossier-head .manage [data-action=star]{width:44px}
+  #drawer .colleague button,#drawer .colleague select{min-height:44px}
+}
+@media(max-width:374px){
+  .dossier-head .manage button{padding:4px 6px;font-size:12px}
+  .dossier-head .manage button:first-child svg{display:none}
+  .dossier-tabs button{font-size:12px}
+}

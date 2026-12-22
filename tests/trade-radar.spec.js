@@ -1,6 +1,13 @@
 import {test,expect} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
 
+// The company panel has four tabs; these open the right one before a control inside it is used.
+const openPane=(scope,name)=>scope.locator('#tab-'+name).click()
+async function openBrief(scope){
+  await openPane(scope,'contact')
+  if(!await scope.locator('.colleague details').evaluate(d=>d.open)) await scope.locator('.colleague summary').click()
+}
+
 for (const width of [1440,390]) for (const lang of ['zh','en']) {
   test(`TradeRadar search to local pool and CSV · ${width} ${lang}`, async({page,baseURL})=>{
     const issues=[]
@@ -74,11 +81,12 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await at('.primary').click()
     await expect(at('.lead')).toHaveCount(1)
     await expect(at('.lead')).toContainText('Dune Meridian')
-    await at('[data-action=star]').click()
+    await at('#list [data-action=star]').first().click()
     await open('ae1')
     await expect(at('.fit')).toContainText('92')
     await expect(at('.research')).toHaveAttribute('href',new RegExp('lang='+lang+'#mode-own'))
     await fit()
+    await openPane(page,'qualification')
     await at('#stage').selectOption('reviewing')
     await at('.manage [data-action=short]').click()
     if(mobile) await at('#close').click()
@@ -120,7 +128,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('[data-tab=short]')).toContainText('0')
     expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual(['unrelated'])
     await open('ae5')
-    await at('.colleague summary').click()
+    await openBrief(page)
     await expect(at('.colleague select')).toBeDisabled()
     await expect(at('.colleague .basis')).toContainText(lang==='zh'?'Background unverified':'背景待核')
     await expect(at('.fit')).toContainText(lang==='zh'?'Unknown':'未知')
@@ -646,7 +654,7 @@ for(const width of [390,1440]){
       await expect(page.locator('#radar-kpi strong').first()).toHaveText(String(await rows.count()))
       await rows.first().locator('[data-open]').click()
       const panel=page.locator(width===390?'#drawer':'#panel')
-      await panel.locator('.colleague summary').click()
+      await openBrief(panel)
       const instruction=panel.locator('.colleague label textarea')
       await expect(instruction).toHaveValue('')
       await instruction.fill('Verify SKU '+i)
@@ -692,12 +700,13 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     // 2) Pre-outreach readiness gate moves Hold -> Catalogue -> Ready and feeds Digital Associate handoff
     await page.locator('[data-open=ae1]').click()
     await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'先停':'Hold')
+    await openPane(panel,'qualification')
     await panel.locator('[data-gate-check=entity]').check()
     await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'可寄電子型錄':'Catalogue only')
     await panel.locator('[data-gate-check=authority]').check()
     await panel.locator('[data-gate-check=terms]').check()
     await expect(panel.locator('.gate-badge')).toContainText(lang==='zh'?'達標':'Ready')
-    await panel.locator('.colleague summary').click()
+    await openBrief(panel)
     await panel.locator('.compose').click()
     await expect(panel.locator('.handoff textarea')).toHaveValue(lang==='zh'?/已人工核對/:/Manually checked/)
     if(mobile) await page.locator('#close').click()
@@ -1180,7 +1189,7 @@ for (const lang of ['zh','en']) {
 
       // Check Digital Associate handoff + Single-company print on role 2 (importer)
       await page.locator(`[data-open="${id}2"]`).click()
-      await panel.locator('.colleague summary').click()
+      await openBrief(panel)
       await panel.locator('.compose').click()
       const handoff=await panel.locator('.handoff textarea').inputValue()
       expect(handoff).toContain(verifyDirect)
@@ -1234,7 +1243,7 @@ for (const lang of ['zh','en']) {
         await page.locator('[data-open="sg0"]').click()
         await expect(ddFor(panel,entryLabel)).toHaveText(verifyGap)
         await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
-        await panel.locator('.colleague summary').click()
+        await openBrief(panel)
         await panel.locator('.compose').click()
         expect(await panel.locator('.handoff textarea').inputValue()).toContain(verifyGap)
         expect(await panel.locator('.handoff textarea').inputValue()).not.toContain(prodQLabel)
@@ -1267,7 +1276,7 @@ for (const lang of ['zh','en']) {
 
     // 1) Direct buyer ae1 at 0/3 checks: product question must ONLY appear as backup
     await page.locator('[data-open="ae1"]').click()
-    await panel.locator('.colleague summary').click()
+    await openBrief(panel)
     const select=panel.locator('.colleague select')
     await expect(select.locator('option[value="email"]')).toHaveText(optionText)
     await expect(select).not.toContainText(zh?'英文開發信初稿':'Outreach draft')
@@ -1286,11 +1295,12 @@ for (const lang of ['zh','en']) {
     expect(unverifiedDirLine).not.toContain(ae.entries[1][0])
 
     // 2) After all 3 checks are ticked (ready): product question moves into Question direction; still no letter format
+    await openPane(panel,'qualification')
     await panel.locator('[data-gate-check="entity"]').check()
     await panel.locator('[data-gate-check="authority"]').check()
     await panel.locator('[data-gate-check="terms"]').check()
     await expect(panel.locator('.gate-badge')).toContainText(zh?'達標':'Ready')
-    await panel.locator('.colleague summary').click()
+    await openBrief(panel)
     await panel.locator('.colleague select').selectOption('email')
     await panel.locator('.compose').click()
     const verified=await panel.locator('.handoff textarea').inputValue()
@@ -1305,7 +1315,7 @@ for (const lang of ['zh','en']) {
 
     // 3) Adjacent category (ae4): no product question in checklist at all
     await page.locator('[data-open="ae4"]').click()
-    await panel.locator('.colleague summary').click()
+    await openBrief(panel)
     await panel.locator('.colleague select').selectOption('email')
     await panel.locator('.compose').click()
     const adjacent=await panel.locator('.handoff textarea').inputValue()
@@ -1317,7 +1327,7 @@ for (const lang of ['zh','en']) {
     await page.locator('[data-market="3"]').click()
     await page.locator('#moq').fill('300')
     await page.locator('[data-open="sg0"]').click()
-    await panel.locator('.colleague summary').click()
+    await openBrief(panel)
     await panel.locator('.colleague select').selectOption('email')
     await panel.locator('.compose').click()
     const blocked=await panel.locator('.handoff textarea').inputValue()
@@ -1620,4 +1630,98 @@ test('Company table shows the fit number, keeps every shortlisted company and fo
   await page.locator('[data-tab=short]').click()
   await expect(page.locator('#list .lead')).toHaveCount(5)
   await expect(page.locator('#compareDeck')).toBeVisible()
+})
+
+for(const width of [1440,390]) for(const lang of ['zh','en']) {
+  test(`Company panel: 100 to 300 bowls explains the new first company, tabs keep work, print is complete · ${width} ${lang}`,async({page})=>{
+    const errors=[], zh=lang==='zh', drawer=width===390
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
+    await page.addInitScript(()=>{window.print=()=>{}})
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?guide=0&product=jp&lang='+lang)
+    const panel=page.locator(drawer?'#drawer':'#panel'), first=page.locator('#list [data-open]').first()
+    const pane=name=>panel.locator('#pane-'+name), tab=name=>panel.locator('#tab-'+name)
+    const closed=()=>drawer?page.locator('#close').click():Promise.resolve()
+    await first.click()
+    await expect(page.locator('#company')).toHaveText('Pebble Paw Select')
+    await expect(pane('overview').locator('.why')).toContainText(zh?'試單量 100 件':'Trial lot 100 units')
+    await closed()
+    await page.locator('#petMoq').fill('300')
+    await expect(first).toHaveAttribute('aria-label','Daypack Tails Retail')
+    await first.click()
+    await expect(page.locator('#company')).toHaveText('Daypack Tails Retail')
+    await expect(pane('overview').locator('.why')).toContainText(zh?'試單量 300 件':'Trial lot 300 units')
+    await expect(pane('overview').locator('.now')).toContainText(zh?'查核未勾選':'Check not ticked')
+    await expect(pane('overview').locator('.now')).toContainText(zh?'先交主管核准':'A manager approves before')
+    // Keyboard: arrows wrap, Home and End jump, one tab stop.
+    await tab('overview').focus()
+    for(const [key,name] of [['ArrowLeft','contact'],['ArrowRight','overview'],['End','contact'],['Home','overview'],['ArrowRight','evidence']]){
+      await page.keyboard.press(key)
+      await expect(tab(name)).toBeFocused()
+      await expect(tab(name)).toHaveAttribute('aria-selected','true')
+      await expect(pane(name)).toBeVisible()
+      await expect(panel.locator('[role=tabpanel]:visible')).toHaveCount(1)
+      await expect(panel.locator('[role=tab][tabindex="0"]')).toHaveCount(1)
+    }
+    await expect(pane('evidence').locator('.source-note')).toContainText(zh?'不算 2 個獨立來源':'not 2 independent sources')
+    await expect(pane('evidence').locator('.source-list li')).toHaveCount(2)
+    // A draft and its edits survive tab switches; a new check marks the draft as older.
+    await openBrief(panel)
+    await panel.locator('.colleague label textarea').fill('Check barcode rules')
+    await panel.locator('.compose').click()
+    await panel.locator('.handoff textarea').fill('Edited by hand')
+    await tab('qualification').click()
+    await panel.locator('[data-gate-check=entity]').check()
+    await expect(tab('qualification')).toHaveAttribute('aria-selected','true')
+    await expect(panel.locator('[data-gate-check=entity]')).toBeFocused()
+    await expect(panel.locator('.gate-chip')).toContainText('1 / 3')
+    await tab('contact').click()
+    await expect(panel.locator('.handoff textarea')).toHaveValue('Edited by hand')
+    await expect(panel.locator('.colleague [role=status]')).toContainText(zh?'這份草稿還是舊的':'This draft is older')
+    // Print from any tab prints one whole company.
+    for(const name of ['evidence','contact']){
+      await tab(name).click()
+      await page.locator(name==='contact'?'[data-print-brief]':'#briefPrint').click()
+      const report=page.locator('#companyReport')
+      await expect(report).toHaveCount(1)
+      for(const text of ['Daypack Tails Retail','94 / 100','merchandising@daypacktailsretail.example','daypacktailsretail.example/catalogue','1/3',zh?'試單量 300 件':'Trial lot 300 units',zh?'待人工確認':'Ask a person'])
+        await expect(report).toContainText(text)
+      await expect(report).not.toContainText('Pebble Paw')
+      await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+      await expect(report).toHaveCount(0)
+    }
+    if(drawer){
+      expect(await panel.evaluate(d=>[...d.querySelectorAll('button,select,summary')].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<43.5).length)).toBe(0)
+      await page.keyboard.press('Escape')
+      await expect(panel).toBeHidden()
+      await expect(page.locator('#list [data-open=pet1]')).toBeFocused()
+    }
+    // The next company starts clean.
+    await page.locator('#list [data-open=pet0]').click()
+    await expect(tab('overview')).toHaveAttribute('aria-selected','true')
+    await expect(panel.locator('.gate-chip')).toContainText('0 / 3')
+    await tab('contact').click()
+    await expect(panel.locator('.colleague label textarea')).toHaveValue('')
+    await expect(panel.locator('.handoff')).toBeHidden()
+    await closed()
+    await page.locator('.pet-reset').click()
+    await expect(first).toHaveAttribute('aria-label','Pebble Paw Select')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(errors).toEqual([])
+  })
+}
+
+test('Company panel: a supply conflict and an empty record both say what to do next',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/prototype/trade-radar/?guide=0&lang=en')
+  await page.locator('[data-wall-preset=residential]').click()
+  await page.locator('[data-open=ae1]').click()
+  await expect(page.locator('#pane-overview .why')).toHaveClass(/is-blocked/)
+  await expect(page.locator('#pane-overview .now')).toContainText('Commercial fire test report required')
+  await page.locator('[data-open=ae5]').click()
+  await expect(page.locator('.dossier-facts .fit')).not.toContainText('0 / 100')
+  await expect(page.locator('.dossier-facts .fit')).toContainText('Unknown')
+  await page.locator('#tab-evidence').click()
+  await expect(page.locator('#pane-evidence')).toContainText('Start with the company register')
 })

@@ -1,6 +1,7 @@
 import { freightCase, sampleTerms } from './freight.js'
 import { openResearch, recentCount } from './research.js?v=42'
-import { attachAssociate, clearBriefs } from './colleague.js?v=7'
+import { attachAssociate, clearBriefs } from './colleague.js?v=8'
+import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=1'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=9'
@@ -16,7 +17,7 @@ import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=1
 import { copy, icon } from './copy.js?v=2'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=8'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
-import { deriveAnatomy, renderAnatomyBlock } from './anatomy.js?v=2'
+import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=14'
 import { renderGuide, tier, tierClass } from './guide.js?v=7'
@@ -563,38 +564,67 @@ function detail() {
     return
   }
   const field=(k,v)=>`<dt>${tr(k)}</dt><dd>${esc(v)}</dd>`
-  const brief=researchBrief(r)
-  const out=pressed(r,'out')
-  const prodQ=extraProductQuestion(r)
-  panel.innerHTML=`<div class="profile">${mark(r)}<div><h2 id="company">${esc(r.name)}</h2>
-    <small>${esc(r.domain??tr('unknown'))}</small></div>
-    ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
-    <p>${esc(label(r.country))} · ${label(types[r.type])} · ${r.size?esc(r.size)+' '+t('staff','人'):tr('unknown')}</p>
-    <p>${esc(category(r))} · ${label(r.channel)}</p>
-    <div class="colleague"></div>
-    <div class="manage"><button id="briefPrint">${t('Print / PDF','列印／PDF')}</button>${action(r,'short',tr(pressed(r,'short')?'remove':'add'),icon('short')+tr(pressed(r,'short')?'remove':'add'))}
-    ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>
-    <div class="lead-contact"><b>${t('First contact · demo only','第一聯絡窗口 · 示範')}</b>
-      <strong>${esc(r.contact??t('No inbox on file','尚無信箱'))}</strong>
-      <p>${r.type==='contractor'?t('Ask project procurement who issues the PO.','向專案採購確認誰簽發採購單。'):r.type==='retailer'?t('Ask the category buyer who approves new lines.','請品類買手確認誰能核准新品上架。'):t('Ask for the buyer who approves new suppliers.','請轉負責新供應商審批的採購主管。')}</p>
-    </div>
-    <label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
-    <div class="next"><b>${tr('next')}</b>${r.supplyGaps?.length ?
-      t('Resolve the supply gaps before discussing an order.','先處理供貨缺口，再談試單。'):r.id.startsWith('pet') || (r.scenarioPreferred && !r.id.startsWith('sg')) ?
-      approach(r):tr(r.next)}</div>
-    ${renderGateMarkup(r,getChecks(r.id),zh)}
-    ${renderAnatomyBlock(deriveAnatomy(r),zh)}
-    <div class="fit">${tr('fit')} <span class="points">${r.score===null?'':r.score+' / 100'}</span>${badge(r)}</div>
-    <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
-    <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
-    <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${tr('warning')}${r.supplyGaps?.length?t(' A supply conflict caps fit at 49.',' 供貨有衝突時，匹配度最高 49。'):''}</small>
-    <dl>${field('reason',[reason(r),...supplyLabels(r)].join(' · '))}${field('confidence',tr(r.confidence)+' · '+tr(r.verification))}
-    ${field('sources',label(r.observation)+'\n'+refs(r))}${field('contact',r.contact??tr('unknown'))}
-    <dt>${t('Operating since / buying authority / intent','開始營運年份／採購權／意願')}</dt><dd>${t('Not verified. Check the company register, then ask who can issue a purchase order.','均待核。先核對公司登記，再確認誰有權下單。')}</dd>
-    ${field('opportunity',value(r))}${field('risk',risk(r))}${field('entry',approach(r))}${prodQ?field('productQuestion',prodQ):''}</dl>
+  const brief=researchBrief(r), out=pressed(r,'out'), prodQ=extraProductQuestion(r)
+  const gate=evaluateGate(r,getChecks(r.id),zh), gaps=supplyLabels(r), blocked=!!r.supplyGaps?.length
+  const short=pressed(r,'short'), hosts=new Set(r.evidence.map(s=>s.ref.split('/')[0])).size
+  const head=`<div class="profile">${mark(r)}<div><h2 id="company">${esc(r.name)}</h2>
+      <small>${label(types[r.type])} · ${esc(label(r.country))}</small></div>
+      ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
+    <div class="dossier-facts"><span class="fit"><span>${tr('fit')}</span> <b class="points">${r.score===null?'':r.score+' / 100'}</b>${badge(r)}</span>
+      <span class="gate-chip gate-${gate.level}">${t('Checks','查核')} <b>${gate.done} / ${gate.total}</b></span></div>
+    <div class="manage">${action(r,'short',tr(short?'remove':'add'),icon('short')+(short?t('Shortlisted','已加入候選'):tr('add')))}
+      ${action(r,'star',tr('star'),icon('star'))}
+      <button id="briefPrint">${t('Print / PDF','列印／PDF')}</button>
+      ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>`
+  const overview=`<dl class="now"><dt>${t('Ask next','下一問')} · ${tr('entry')}</dt><dd>${esc(approach(r))}</dd>
+      <dt>${t('Biggest gap','最大缺口')}</dt><dd>${esc(biggestGap(r,gate))}</dd>
+      <dt>${t('Who handles it','由誰處理')}</dt><dd>${esc(t(`You check first: ${lower(tr(r.next))}. A manager approves before any outreach, quote or sample.`,`你先查：${tr(r.next)}。對外接洽、報價或寄樣前，先交主管核准。`))}</dd></dl>
+    <div class="why ${blocked?'is-blocked':''}"><b>${t('Why it ranks here','為什麼排在這裡')}</b><p>${esc(whyHere(r,gaps))}</p></div>
+    <div class="ai-note"></div>
+    <details class="score-parts" data-fold="score"><summary>${t('Six score parts','六項分數')}</summary>
+      <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
+      <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}" aria-label="${tr(p.key)}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
+      <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${blocked?t('A supply conflict caps fit at 49.','供貨有衝突時，匹配度最高 49。'):''}</small></details>
+    <dl>${prodQ?field('productQuestion',prodQ):''}${field('opportunity',value(r))}${field('risk',risk(r))}</dl>
+    <small>${tr('warning')}</small>`
+  const evidence=`<h3>${t('What the record says','紀錄上寫了什麼')}</h3>
+    <p>${r.observation?esc(label(r.observation)):t('Nothing on file. Verify the company and its range before anything else.','目前沒有紀錄。先核實公司主體和產品線，再做其他事。')}</p>
+    <dl>${field('reason',[reason(r),...gaps].join(' · '))}
+      <dt>${tr('category')}</dt><dd>${esc(category(r))} · ${label(r.channel)}</dd>
+      <dt>${tr('site')} / ${tr('size')}</dt><dd>${esc(r.domain??tr('unknown'))} · ${r.size?esc(r.size)+' '+t('staff','人'):tr('unknown')}</dd></dl>
+    <h3>${t('Where it comes from','線索從哪裡來')} <span>${r.evidence.length}</span></h3>
+    ${r.evidence.length?`<ul class="source-list">${r.evidence.map(s=>`<li><b>${esc(label(s.label))}</b><span>${esc(s.ref)}</span><small>${t('Date not recorded','未記錄日期')}</small></li>`).join('')}</ul>
+      <p class="source-note">${r.evidence.length>1&&hosts===1?t(`${r.evidence.length} records on one sample site. That is not ${r.evidence.length} independent sources.`,`${r.evidence.length} 筆紀錄都在同一個示範網站，不算 ${r.evidence.length} 個獨立來源。`):t('One record only. Find a second source that this company does not control.','只有一筆紀錄。請另找一個不是這家公司自己提供的來源。')}</p>`:
+      `<p class="source-note">${t('No source on file. Start with the company register.','沒有任何來源。先從公司登記查起。')}</p>`}
+    <h3>${t('Still missing','還缺什麼')}</h3>
+    <ul class="missing">${[t('Date of each record','每筆紀錄的日期'),t('Operating since: check the company register','開始營運年份：核對公司登記'),t('Buying authority: ask who can issue a purchase order','採購權：確認誰有權下單'),t('Intent to buy: unknown','採購意願：未知'),...(r.domain?[]:[t('Company website','公司網站')])].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
     <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
-  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),!!r.supplyGaps?.length,evaluateGate(r,getChecks(r.id),zh),verifiedProductQuestion(r))
+  const qualification=`<label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
+    ${renderGateMarkup(r,getChecks(r.id),zh)}
+    ${renderAnatomyBlock(deriveAnatomy(r),zh)}`
+  const contact=`<div class="lead-contact"><b>${t('First contact · demo only','第一聯絡窗口 · 示範')}</b>
+      <strong>${esc(r.contact??t('No inbox on file','尚無信箱'))}</strong><p>${contactAdvice(r)}</p></div>
+    <div class="colleague"></div>
+    <button type="button" class="print-brief" data-print-brief>${t('Print this company · PDF','列印這家公司 · PDF')}</button>`
+  renderDossier(panel,r.id,head,{overview,evidence,qualification,contact},zh)
+  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),blocked,gate,verifiedProductQuestion(r))
+}
+const lower=s=>s.charAt(0).toLowerCase()+s.slice(1)
+const contactAdvice=r=>r.type==='contractor'?t('Ask project procurement who issues the PO.','向專案採購確認誰簽發採購單。'):r.type==='retailer'?t('Ask the category buyer who approves new lines.','請品類買手確認誰能核准新品上架。'):t('Ask for the buyer who approves new suppliers.','請轉負責新供應商審批的採購主管。')
+// One gap only, worst first: supply conflict, unknown identity, open check, thin evidence.
+const biggestGap=(r,gate)=>r.supplyGaps?.length?supplyLabels(r).join(' · ')
+  :r.score===null?tr('gap')
+  :gate.open.length?t(`Check not ticked: “${gate.open[0]}”`,`查核未勾選：「${gate.open[0]}」`)
+  :risk(r)
+// The trial terms explain the order only while they are applied to this list.
+function whyHere(r,gaps){
+  if(view!=='all') return t('Saved record. The fit is the search score from when you saved it, without your current supply terms.','這是儲存的紀錄，匹配度是當時的搜尋分數，不含你現在的供貨條件。')
+  const terms=currentTrialAssumption(query.product)
+  if(r.supplyGaps?.length) return t('Conflicts with your supply terms: ','和你的供貨條件不合：')+gaps.join(' · ')+(terms?t('. Terms: ','。條件：')+terms:'')
+  if(r.supplyUnmodeled) return gaps.join(' · ')+t('. Ranked by the search only.','，只依搜尋條件排名。')
+  if(r.scenarioPreferred&&terms) return t('First route to check under your supply terms: ','依你的供貨條件，優先查證這條通路：')+terms
+  return reason(r)
 }
 
 function render() {
@@ -807,6 +837,7 @@ document.addEventListener('click',async e=>{
     return
   }
   if(compareOpen) {
+    resetDossier()
     selected=compareOpen
     render()
     $('panel').scrollTop=0
@@ -845,6 +876,7 @@ document.addEventListener('click',async e=>{
     document.querySelector(`[data-tab="${tab}"]`).focus({preventScroll:true})
   }
   if(open) {
+    resetDossier()
     selected=open
     list()
     detail()
@@ -861,13 +893,12 @@ document.addEventListener('click',async e=>{
     parent.querySelector(target)?.focus({preventScroll:true})
   }
   if(b.id==='termsJump') (!$('supplyDesk').hidden?$('supplyDesk'):!$('petDesk').hidden?$('petDesk'):!$('curtainDesk').hidden?$('curtainDesk'):!$('luggageDesk').hidden?$('luggageDesk'):$('wallDesk')).scrollIntoView()
-  if(b.id==='briefPrint') {
+  if(b.id==='briefPrint' || 'printBrief' in b.dataset) {
     $('companyReport')?.remove()
     const r=current()
     if(!r)return
     const target=document.createElement('article')
     target.id='companyReport'
-    const source=b.closest('aside,dialog')
     const gate=evaluateGate(r,getChecks(r.id),zh)
     const fields=[
       [t('Market / role','市場與角色'),label(r.country)+' · '+label(types[r.type])],
@@ -875,10 +906,15 @@ document.addEventListener('click',async e=>{
       [t('Operating since','開始營運年份'),t('Unknown. Check the registry.','待核對公司登記及營運紀錄。')],
       [t('Products / channel','產品與通路'),category(r)+' · '+label(r.channel)],
       [t('Evidence','背景線索'),label(r.observation)],
-      [t('Commercial fit','商業適配'),reason(r)+' · '+tr(r.confidence)],
+      [t('Commercial fit','商業適配'),(r.score===null?tr('unknown'):`${r.score} / 100 (${tier(r.score)})`)+' · '+reason(r)+' · '+tr(r.confidence)],
+      [t('Six score parts','六項分數'),r.parts.map(p=>`${tr(p.key)} ${p.factor===null?'?':Number(p.points.toFixed(1))}/${p.weight}`).join(' · ')],
+      [t('Why it ranks here','為什麼排在這裡'),whyHere(r,supplyLabels(r))],
+      [t('Lead status','跟進狀態'),tr(state(r.id).status)],
       [t('Readiness gate','出手門檻'),`${gate.badge} (${gate.done}/${gate.total})` + (gate.open.length?` · ${t('Open: ','尚待確認：')}${gate.open.join(zh?'；':'; ')}`:'')],
+      ...(gate.verified.length?[[t('Checked by hand','已人工核對'),gate.verified.join(zh?'；':'; ')]]:[]),
+      [t('Ask a person','待人工確認'),anatomyQuestions(deriveAnatomy(r),zh).join(' ')],
       [t('Risk','待核實'),risk(r)+' '+t('Purchasing authority and intent remain unknown.','採購權與意願未知。')],
-      [t('Who to contact','聯絡方向'),source.querySelector('.lead-contact p').textContent],
+      [t('Who to contact','聯絡方向'),contactAdvice(r)],
       [tr('entry'),r.supplyGaps?.length?supplyLabels(r).join(' · ')+' · '+approach(r):approach(r)],
       ...(extraProductQuestion(r)?[[tr('productQuestion'),extraProductQuestion(r)]]:[]),
       [t('Source references','資料出處'),refs(r)]
@@ -1047,6 +1083,12 @@ $('apiDialog').addEventListener('input',e=>{
 $('apiDialog').addEventListener('toggle',e=>{
   if(e.target?.id==='apiDevFold') apiDevOpen=Boolean(e.target.open)
 },true)
+bindDossier($('panel'))
+bindDossier($('drawer'))
+// Escape or the close button returns to the row, even after a refresh replaced it.
+$('drawer').addEventListener('close',()=>{
+  if(selected && !document.querySelector('dialog[open]')) $('list').querySelector(`[data-open="${selected}"]`)?.focus({preventScroll:true})
+})
 mobile.onchange=()=>{
   $('drawer').close()
   $('drawer').innerHTML=$('panel').innerHTML=''
