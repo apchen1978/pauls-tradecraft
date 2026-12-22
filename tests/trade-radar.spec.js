@@ -1444,3 +1444,37 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     expect(errors).toEqual([])
   })
 }
+
+test('Workspace first screen: six full companies on desktop, the list starts on a phone screen, nothing overflows',async({page})=>{
+  for(const [width,height] of [[1440,900],[1280,800],[1100,800],[768,1024],[390,844],[320,740]]) for(const lang of ['zh','en']){
+    await page.setViewportSize({width,height})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    await expect(page.locator('#list .lead')).toHaveCount(9)
+    const seen=await page.evaluate(()=>{
+      const rows=[...document.querySelectorAll('#list .lead')].map(r=>r.getBoundingClientRect())
+      return {full:rows.filter(r=>r.bottom<=innerHeight).length,top:rows[0].top,over:document.documentElement.scrollWidth-innerWidth}
+    })
+    expect(seen.over).toBeLessThanOrEqual(0)
+    if(width===1440) expect(seen.full).toBeGreaterThanOrEqual(6)
+    if(width===390) expect(seen.top).toBeLessThan(height)
+  }
+})
+
+test('Company table shows the fit number, keeps every shortlisted company and folds the filters',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/prototype/trade-radar/?guide=0&lang=en')
+  const row=id=>page.locator('#list .lead').filter({has:page.locator(`[data-open=${id}]`)})
+  await expect(row('ae0').locator('.fit-value')).toHaveText('100')
+  await expect(row('ae0').locator('.score')).toHaveText(/A$/)
+  await expect(row('ae0').locator('.source-count')).toContainText('2')
+  await expect(row('ae0').locator('.gate-pill')).toContainText('0/3')
+  await expect(row('ae5').locator('.fit-value')).toHaveCount(0)
+  const before=(await page.locator('#results').boundingBox()).width
+  await page.locator('#filters>summary').focus()
+  await page.keyboard.press('Enter')
+  expect((await page.locator('#results').boundingBox()).width).toBeGreaterThan(before+100)
+  for(let i=0;i<5;i++) await page.locator('#list [data-action=short]').nth(i).click()
+  await page.locator('[data-tab=short]').click()
+  await expect(page.locator('#list .lead')).toHaveCount(5)
+  await expect(page.locator('#compareDeck')).toBeVisible()
+})
