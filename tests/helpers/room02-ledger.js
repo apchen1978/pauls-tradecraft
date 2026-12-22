@@ -11,16 +11,16 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 98312, meshes: 343 }),
+  scene: Object.freeze({ vertices: 101788, meshes: 349 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 97659, meshes: 341 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 101135, meshes: 347 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
-  openingDrawCalls: Object.freeze({ desktop: 168, phone: 165 }),
+  openingDrawCalls: Object.freeze({ desktop: 175, phone: 172 }),
   // Draw calls after switching to each mood.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ focus: 168, weekend: 168, golden: 168, night: 169, sunday: 168, series: 170 }),
-    phone: Object.freeze({ focus: 165, weekend: 165, golden: 165, night: 166, sunday: 165, series: 167 }),
+    desktop: Object.freeze({ focus: 175, weekend: 175, golden: 175, night: 176, sunday: 175, series: 177 }),
+    phone: Object.freeze({ focus: 172, weekend: 172, golden: 172, night: 173, sunday: 172, series: 174 }),
   }),
   // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -50,6 +50,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-22", change: "Room 02 bed pillows restyled as a three-tier layer: oat and muted slate-chambray sleeping pillows, a wider olive-sage middle throw, and a lower ochre-camel lumbar. Same sewn meshes, so vertices, meshes and opening draws stay 88,464 / 343 / 168 and 165. Headroom unchanged.", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-23", change: "the sage throw and the lumbar are knife-edge cushions now: drawn-out corners, sides pulled in, a soft chop and creases from the corners, self-coloured piping; the sage is greyer and the camel lumbar wider and softer. +5,160 vertices, no new mesh or draw.", vertices: 93624, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-23", change: "the books and the small plant left of the TV, finer: two cloth hardbacks with overhanging boards, page blocks, rounded spines, gilt and a ribbon; a snake plant with folded, banded blades in a stoneware pot with a saucer and pebbles. The same two meshes, +4,688 vertices, no new draw.", vertices: 98312, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
+    { date: "2026-12-23", change: "window-sill story cluster: a terracotta succulent with saucer, a linen notebook and leaning postcard, and a half-full glass of water whose glint follows the mood. +3,476 vertices, +6 meshes, opening draws +7 desktop and +7 phone. Headroom unchanged.", vertices: 101788, meshes: 349, desktopCalls: 175, phoneCalls: 172 },
   ]),
 });
 
