@@ -1982,5 +1982,36 @@
         "sha256": "24d30657a2e0a0d1692fa701dcac3c7547e7bf944665b9e26abf3a1408c59630"
       }
     ]
+  },
+  {
+    "id": "berlin-morning",
+    "source": "docs/gallery/sources/berlin-morning.png",
+    "sourceSha256": "7939307774e527d1904d015bb9c11a1befee3b99ff5971c75b5e650fdc17aede",
+    "derivatives": [
+      {
+        "file": "berlin-morning.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 247238,
+        "quality": 85,
+        "sha256": "187cc22a93ec9fec6782d21f4495f864c9e3f5208d4e81fa58f227564e90e4b8"
+      },
+      {
+        "file": "berlin-morning-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 37046,
+        "quality": 78,
+        "sha256": "4d23c8835028f635c470d33c947738e5c8c307a5cfdd52ff0df6dff4dd96cdc0"
+      },
+      {
+        "file": "berlin-morning-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 9188,
+        "quality": 75,
+        "sha256": "004116d276f367a44d9ef63070977766a70275d718b203aa0f7475a512903f7c"
+      }
+    ]
   }
 ]
