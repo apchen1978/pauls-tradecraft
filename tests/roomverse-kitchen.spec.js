@@ -824,10 +824,20 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(propBounds.cookbooks.size[0]).toBeGreaterThanOrEqual(0.25);
     expect(propBounds.cookbooks.size[1]).toBeGreaterThanOrEqual(0.32);
     const living = info.room03LivingDetails;
-    expect(living.vertices).toBeLessThanOrEqual(3200); // New living details: task-card net geometry budget.
+    expect(living.vertices).toBeLessThanOrEqual(13500); // Paul 2026-12-23: 3,200 -> 13,500, the lemon tree has modelled leaves instead of cut-out cards (the vertex cap may be relaxed).
     expect(info.propGeometry["tv-console-living-set"].meshes).toBe(1); // Books, pottery, tray and olive sprig share one material batch.
     expect(info.propGeometry["window-side-table"].meshes).toBe(1); // Oak table, mug, coffee and open book are one vertex-colour batch.
-    expect(info.propGeometry["window-meyer-lemon-tree"].meshes).toBe(2); // Pot, trunk, branches and three 3D lemons are one batch; the painted leaf cards are the second mesh.
+    expect(info.propGeometry["window-meyer-lemon-tree"].meshes).toBe(2); // Pot, trunk and branches are one batch; twigs, leaves and lemons are the second mesh.
+    const lemons = await page.evaluate(() => {
+      const tree = window.__room03.plaqueMesh.parent.getObjectByName("prop-window-meyer-lemon-tree-leaf-cards");
+      return { leaves: tree.userData.leaves, fruit: tree.userData.fruit };
+    });
+    expect(lemons.leaves).toBeGreaterThanOrEqual(150);
+    expect(lemons.fruit).toHaveLength(7);
+    for (const { centre, stalkTop, size } of lemons.fruit) { // Paul 2026-12-23: one lemon used to float against the trunk (axis x -1.05, z 1.80, radius 18 mm)
+      expect(Math.hypot(centre[0] + 1.05, centre[2] - 1.80) - size, "a lemon hangs clear of the trunk").toBeGreaterThan(0.05);
+      expect(stalkTop[1], "the stalk meets the top of the fruit").toBeGreaterThan(centre[1]);
+    }
     expect(living.console.supportGapMm).toBeGreaterThanOrEqual(-1);
     expect(living.console.supportGapMm).toBeLessThanOrEqual(1);
     expect(living.console.highestItemY).toBeLessThan(living.console.screenFrameBottomY);
