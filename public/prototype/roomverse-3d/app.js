@@ -3072,8 +3072,13 @@ let lanternMat = null;
     const freeAt = (x, z, hx, hz) => {
       const probe = new THREE.Box3(new THREE.Vector3(x - hx - pad, coffeeTop, z - hz - pad), new THREE.Vector3(x + hx + pad, coffeeTop + .09, z + hz + pad));
       const inside = x - hx > coffeeBox.min.x + .03 && x + hx < coffeeBox.max.x - .03 && z - hz > coffeeBox.min.z + .03 && z + hz < coffeeBox.max.z - .03;
-      return inside && !occupied.some((b) => b.intersectsBox(probe));
+      return inside && !occupied.some((b) => b.intersectsBox(probe)) && onTop(x, z, hx, hz);
     };
+    // Paul 2026-12-23 (a corner of the books hung in the air): the top is an oval, so its bounding box is not enough. Rays down at the footprint's corners and edges (plus 1 cm) must all meet the table top.
+    const topRay = new THREE.Raycaster(), onTop = (x, z, hx, hz) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => {
+      topRay.set(new THREE.Vector3(x + i * (hx + .01), coffeeTop + .5, z + j * (hz + .01)), new THREE.Vector3(0, -1, 0));
+      const hit = topRay.intersectObject(coffeeObj, true)[0]; return !!hit && Math.abs(hit.point.y - coffeeTop) < .006;
+    }));
     const corners = [
       [coffeeBox.max.x - .12, coffeeBox.max.z - .12], [coffeeBox.max.x - .12, coffeeBox.min.z + .12],
       [coffeeBox.min.x + .12, coffeeBox.max.z - .12], [coffeeBox.min.x + .12, coffeeBox.min.z + .12],
@@ -3081,7 +3086,10 @@ let lanternMat = null;
       [(coffeeBox.min.x + coffeeBox.max.x) / 2, coffeeBox.min.z + .12], [coffeeBox.min.x + .12, (coffeeBox.min.z + coffeeBox.max.z) / 2],
     ];
     const take = (hx, hz) => {
-      for (const [x, z] of corners) if (freeAt(x, z, hx, hz)) {
+      // every spot on a 2 cm grid, nearest to the front right end first (the pile's old corner), so the paper-napkin pack keeps its own place at the back
+      const spots = []; for (let x = coffeeBox.min.x + .1; x < coffeeBox.max.x - .1; x += .02) for (let z = coffeeBox.min.z + .1; z < coffeeBox.max.z - .1; z += .02) spots.push([x, z]);
+      const [ox, oz] = corners[0]; spots.sort((p, q) => Math.hypot(p[0] - ox, p[1] - oz) - Math.hypot(q[0] - ox, q[1] - oz));
+      for (const [x, z] of spots) if (freeAt(x, z, hx, hz)) {
         occupied.push(new THREE.Box3(new THREE.Vector3(x - hx, coffeeTop, z - hz), new THREE.Vector3(x + hx, coffeeTop + .09, z + hz)));
         return [x, z];
       }
@@ -3096,7 +3104,7 @@ let lanternMat = null;
       parts.push(softTint(geometry, hex));
     };
     const slab = (w, d, r, thickness, bevel) => new THREE.ExtrudeGeometry(roundedRectShape(w, d, r), { depth: thickness, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 }).rotateX(-Math.PI / 2);
-    const bookSpot = take(.085, .07);
+    const bookSpot = take(.094, .076); // the pile's real half size with its small turn
     if (bookSpot) {
       const [bx, bz] = bookSpot;
       put(slab(.175, .135, .010, .020, .0025), 0x64755f, .10, [bx, coffeeTop + .011, bz]);
@@ -5476,12 +5484,11 @@ let lanternMat = null;
       const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
     };
-    const points = [[0,0],[.085,0],[.108,.018],[.13,.075],[.135,.14],[.119,.21],[.084,.265],[.081,.28],[.073,.28],[.072,.265]]
-      .map(([x,y]) => new THREE.Vector2(x,y));
-    const potGeo = new THREE.LatheGeometry(points, 32);
+    // Paul 2026-12-23 (the pot showed flat facets and a bumpy edge): the belly is one smooth curve now and the lathe has 72 sides; the rim keeps its rounded lip.
+    const belly = new THREE.SplineCurve([[.085,0],[.108,.018],[.13,.075],[.135,.14],[.119,.21],[.084,.265]].map(([x,y]) => new THREE.Vector2(x,y))).getPoints(22);
+    const points = [new THREE.Vector2(0,0), ...belly, ...[[.0835,.272],[.0822,.278],[.0795,.281],[.0762,.281],[.0735,.278],[.0725,.265]].map(([x,y]) => new THREE.Vector2(x,y))];
+    const potGeo = new THREE.LatheGeometry(points, 72);
     const pos = potGeo.attributes.position;
-    for (let i=0;i<pos.count;i++) { const y=pos.getY(i); const d=1 + .012*Math.sin(pos.getX(i)*72 + y*21)*Math.sin(pos.getZ(i)*59 + y*9); pos.setX(i,pos.getX(i)*d);pos.setZ(i,pos.getZ(i)*d); }
-    potGeo.computeVertexNormals();
     // Soft olive glaze over a warm unglazed clay foot, with quiet tonal variation.
     const potColors=new Float32Array(pos.count*3);
     for(let i=0;i<pos.count;i++){const y=pos.getY(i), c=new THREE.Color(y<.028?0xb18c6b:y>.242?0x798771:0x879780);c.multiplyScalar(.96+.035*Math.sin(y*75+pos.getX(i)*11));c.toArray(potColors,i*3);}
@@ -5502,12 +5509,15 @@ let lanternMat = null;
       stem.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1,0,0),dir));stem.translate(mid.x,mid.y,mid.z);branches.push(tintGeometry(stem,0x695137));
     }
     addPlantPart(softMerge(branches),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),"autumn-plant-branches");
-    // One curved, pointed leaf shared by every instance; shape is geometry, not a flat square.
-    const leaf=new THREE.BufferGeometry(), vs=[], inds=[]; const steps=8;
-    for(let j=0;j<=steps;j++){const t=j/steps,w=.023*Math.pow(Math.sin(Math.PI*t),.85); for(const side of [-1,1])vs.push(side*w,t*.085,.004*Math.sin(Math.PI*t));}
-    for(let j=0;j<steps;j++){let k=j*2;inds.push(k,k+1,k+2,k+1,k+3,k+2);}
-    leaf.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));leaf.setIndex(inds);leaf.computeVertexNormals();
-    const count=6*32, leaves=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,side:THREE.DoubleSide}),count);
+    // One pointed leaf shared by every instance (2026-12-23, finer): five points across, folded a little along the midrib, the tip arching over, a gentle wave on the edge, and a pale midrib and darker
+    // base painted in vertex colours that the per-leaf colour multiplies.
+    const leaf=new THREE.BufferGeometry(), vs=[], cs=[], inds=[]; const steps=12, across=[-1,-.5,0,.5,1];
+    for(let j=0;j<=steps;j++){const t=j/steps,w=.0245*Math.pow(Math.sin(Math.PI*Math.pow(t,.82)),.9);
+      for(const s of across){const fold=.32*Math.abs(s)*w, arch=-.020*t*t, wave=.0016*Math.sin(t*15)*s*s;
+        vs.push(s*w,t*.088-.006*t*t*t,fold+arch+wave); const rib=s===0?1.22:1, v=(.74+.26*Math.min(1,t*2.2))*rib; cs.push(v,v*(s===0?1.04:1),v*.98);}}
+    for(let j=0;j<steps;j++)for(let i=0;i<4;i++){const k=j*5+i;inds.push(k,k+1,k+5,k+1,k+6,k+5);}
+    leaf.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));leaf.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));leaf.setIndex(inds);leaf.computeVertexNormals();
+    const count=6*32, leaves=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,side:THREE.DoubleSide}),count);
     leaves.name='autumn-plant-leaves'; const dummy=new THREE.Object3D();let index=0;
     const green=new THREE.Color('#7f9a45'),orange=new THREE.Color('#c66d2b'),red=new THREE.Color('#922920');
     tips.forEach((tip,i)=>{const a=i*Math.PI*2/6+.18; for(let j=0;j<32;j++){
@@ -5595,7 +5605,7 @@ let lanternMat = null;
     bag.updateMatrixWorld(true); const inverse=bag.matrixWorld.clone().invert(), parts=[];
     bag.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
       geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,o.matrixWorld));
-      if (o.material.name === 'body') { const p=geo.attributes.position; geo.computeBoundingBox(); const box=geo.boundingBox, h=Math.max(.001,box.max.y-box.min.y); for(let i=0;i<p.count;i++){const t=(p.getY(i)-box.min.y)/h; p.setX(i,p.getX(i)+.012*Math.sin(Math.PI*t));} p.needsUpdate=true; geo.computeVertexNormals(); }
+      if (o.material.name === 'body') { const p=geo.attributes.position; geo.computeBoundingBox(); const box=geo.boundingBox, h=Math.max(.001,box.max.y-box.min.y); for(let i=0;i<p.count;i++){const t=(p.getY(i)-box.min.y)/h; p.setX(i,p.getX(i)+.012*Math.sin(Math.PI*t));} p.needsUpdate=true; } /* 2026-12-23: the model's own smooth normals stay; recomputing them on the unindexed copy shaded every triangle flat (visible facets) */
       const col=new THREE.Color(palette[o.material.name] || '#bb566c'), values=new Float32Array(geo.attributes.position.count*3);
       // Subtle uneven fading and darker lower fabric give the bag a lived-in cloth finish.
       geo.computeBoundingBox(); const pos=geo.attributes.position, bounds=geo.boundingBox;
