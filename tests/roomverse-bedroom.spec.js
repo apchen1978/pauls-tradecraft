@@ -756,8 +756,8 @@ test("the sage throw and ochre lumbar sit in a three-tier bed layer", async ({ p
   await enter(page);
   await page.waitForFunction(() => window.__bedroom.throwPillowFit()?.painted, null, { timeout: 30000 });
   const fit = await page.evaluate(() => window.__bedroom.throwPillowFit());
-  expect(fit.sageColor, "muted olive-sage").toBe("#7d8b6f");
-  expect(fit.mustardColor, "warm ochre-camel").toBe("#c2934b");
+  expect(fit.sageColor, "greyed sage (2026-12-23)").toBe("#8b8c7a");
+  expect(fit.mustardColor, "soft camel (2026-12-23)").toBe("#b38b58");
   expect(fit.chambrayColor, "muted slate-chambray").toBe("#8297ab");
   expect(fit.oatColor, "the oat sleeping pillow stays").toBe("#e8dfcf");
   expect(fit.weaveOwn, "the sage and lumbar weaves are their own cloth").toBe(true);
@@ -770,19 +770,19 @@ test("the sage throw and ochre lumbar sit in a three-tier bed layer", async ({ p
     }
   }
   // Bottoms press 4–16 mm into the duvet. The foot runner stays in that range too.
-  for (const [key, mm] of [["sageEmbedMm", 15.8], ["mustardEmbedMm", 14.1], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
+  for (const [key, mm] of [["sageEmbedMm", 11.6], ["mustardEmbedMm", 12.5], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(4);
     expect(fit[key], key).toBeLessThanOrEqual(16);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
   // Backs rest on the layer behind them: a few millimetres in, not a deep clip.
-  for (const [key, mm] of [["mustardBackPressMm", 5.6], ["sageBackPressMm", 6.6]]) {
+  for (const [key, mm] of [["mustardBackPressMm", 6.2], ["sageBackPressMm", 2.6]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(0);
     expect(fit[key], key).toBeLessThanOrEqual(8);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
-  expect(fit.mustardSleepGapMm).toBeCloseTo(141.2, 1);
-  expect(fit.sageSleepGapMm).toBeCloseTo(3.9, 1);
+  expect(fit.mustardSleepGapMm).toBeCloseTo(142.9, 1);
+  expect(fit.sageSleepGapMm).toBeCloseTo(8, 1);
   // Sage leans back about 19° and yaws 8–12° so it reads casual against the left sleeping pillow.
   expect(fit.sageLeanDeg).toBeGreaterThanOrEqual(15);
   expect(fit.sageLeanDeg).toBeLessThanOrEqual(22);
@@ -805,20 +805,20 @@ test("the sage throw and ochre lumbar sit in a three-tier bed layer", async ({ p
   expect(fit.duvetNightstandMm).toBeCloseTo(49.9, 1);
   expect(fit.duvetNightstandMm).toBeGreaterThan(0);
   // The throws stay clear of the mattress, frame, headboard and foot strip; piping does not z-fight.
-  expect(fit.mattressClearanceMm).toBeCloseTo(46.1, 1);
+  expect(fit.mattressClearanceMm).toBeCloseTo(55.3, 1);
   expect(fit.mattressClearanceMm).toBeGreaterThan(0);
-  expect(fit.frameClearanceMm).toBeCloseTo(266.1, 1);
+  expect(fit.frameClearanceMm).toBeCloseTo(275.3, 1);
   expect(fit.frameClearanceMm).toBeGreaterThan(0);
-  expect(fit.headboardClearanceMm).toBeCloseTo(387.6, 1);
+  expect(fit.headboardClearanceMm).toBeCloseTo(403.5, 1);
   expect(fit.headboardClearanceMm).toBeGreaterThan(0);
-  expect(fit.throwClearanceMm).toBeCloseTo(3.1, 1);
+  expect(fit.throwClearanceMm).toBeCloseTo(6.7, 1);
   expect(fit.throwClearanceMm).toBeGreaterThan(0);
-  expect(fit.pipingClearanceMm).toBeCloseTo(101.7, 0);
+  expect(fit.pipingClearanceMm).toBeCloseTo(91.8, 0);
   expect(fit.pipingClearanceMm).toBeGreaterThan(0);
-  expect(fit.footStripClearanceMm).toBeCloseTo(1226, 0);
+  expect(fit.footStripClearanceMm).toBeCloseTo(1220.1, 0);
   expect(fit.footStripClearanceMm).toBeGreaterThan(0);
-  expect(fit.sleepingClearanceMm).toBeCloseTo(3.9, 1);
-  expect(fit.addedVertices).toBe(1116);
+  expect(fit.sleepingClearanceMm).toBeCloseTo(8, 1);
+  expect(fit.addedVertices).toBe(3696); // 2026-12-23: a finer grid for the knife-edge shape and its creases
   expect(fit.addedMeshes).toBe(2);
   const info = await page.evaluate(() => window.__bedroom.info());
   expect(info.vertices).toBeLessThanOrEqual(CAPS.vertices);
