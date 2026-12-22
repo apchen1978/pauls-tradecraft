@@ -1,13 +1,9 @@
-import WorkAction from "./WorkAction.jsx";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { featuredWorks } from "../data/works.js";
-import { withDemoLang } from "../demoLinks.js";
 import TradeCompass from "./TradeCompass.jsx";
 import "./Hero.css";
 
 const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/negotiation.html";
-const HERO_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 export default function Hero() {
   const { lang, t } = useLang();
@@ -72,7 +68,7 @@ export function BusinessShelf() {
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         <div>
           <div className="portfolio-shelf-heading">
-            <a id="hero-works-label" href="#works">{lang === "en" ? "Featured work" : "精選作品"}<ArrowDown size={14} aria-hidden /></a>
+            <a id="hero-works-label" href="#works">{lang === "en" ? "Case details" : "作品詳解"}<ArrowDown size={14} aria-hidden /></a>
             <p className="hero-shelf-tags hidden min-[360px]:flex">
               <a className="inline-flex" href={`/?lang=${lang}&view=lab`}><span>{h.moreAiLab}</span></a>
               <a className="inline-flex" href={ENGLISH_URL} target="_blank" rel="noopener noreferrer">
@@ -84,50 +80,6 @@ export function BusinessShelf() {
                 <ArrowUpRight size={13} aria-hidden />
               </a>
             </p>
-          </div>
-        </div>
-      </div>
-      <div className="portfolio-shelf relative mx-auto max-w-7xl px-4 md:px-6">
-        <div data-testid="hero-works">
-          <ol aria-label={h.worksLabel} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
-            {featuredWorks.map((work, index) => {
-              const copy = work[lang] || work.zh;
-              const href = work.casePage?.href ? `${work.casePage.href}?lang=${lang}` : withDemoLang(work.link, lang);
-              const external = !work.casePage?.href && work.linkType !== "internal";
-              return (
-                <li key={work.id} className="w-[74%] max-w-[22rem] shrink-0 snap-start md:w-auto md:max-w-none md:shrink">
-                  <a
-                    href={href}
-                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="glass-card hero-work-card work-link flex h-full flex-col overflow-hidden rounded-card"
-                  >
-                    {HERO_ART[work.id] && (
-                      <div className="hero-work-media relative overflow-hidden border-b border-white/[0.08] bg-[#0B101B]">
-                        <img
-                          src={`/images/cover-biz-${HERO_ART[work.id]}-800.webp`}
-                          srcSet={`/images/cover-biz-${HERO_ART[work.id]}-800.webp 800w, /images/cover-biz-${HERO_ART[work.id]}.webp 1200w`}
-                          sizes="(min-width: 768px) 25vw, 74vw"
-                          width="800"
-                          height="356"
-                          alt=""
-                          decoding="async"
-                          className="hero-work-img aspect-[9/4] w-full object-cover object-center"
-                        />
-                        <span aria-hidden="true" className="hero-work-index">0{index + 1}</span>
-                      </div>
-                    )}
-                    <WorkAction cover external={external}>
-                      <span className="text-gold">{copy.title}</span>
-                    </WorkAction>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="portfolio-note">
-            <p>{h.worksNote}</p>
-            <p aria-hidden="true" className="flex items-center gap-1 md:hidden">{h.worksSwipeShort}<ArrowRight size={14} /></p>
-            <p className="sr-only md:hidden">{h.worksSwipe}</p>
           </div>
         </div>
       </div>

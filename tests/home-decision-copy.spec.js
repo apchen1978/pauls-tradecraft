@@ -16,8 +16,15 @@ for (const lang of ["zh", "en"]) {
       expect((await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步可以賣到哪裡？" : "Where could you sell your product next?");
       await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
       await page.goto(`/?lang=${lang}&view=business`);
-      const covers = page.locator('[data-testid="hero-works"] li a');
+      await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
+      const covers = page.locator("#one-deal .decision-cover");
       await expect(covers).toHaveCount(4);
+      await expect(page.locator("#one-deal .decision-cover:visible")).toHaveCount(4);
+      await expect(page.locator("#hero-works-label")).toHaveAttribute("href", "#works");
+      if (width >= 360) {
+        await expect(page.locator(".hero-shelf-tags a").first()).toHaveAttribute("href", "/?lang=" + lang + "&view=lab");
+        await expect(page.locator(".hero-shelf-tags a").last()).toHaveAttribute("href", /well-said\/codex\/negotiation.html/);
+      }
       await expect(page.locator("#one-deal ol > li")).toHaveCount(4);
       const choices = page.locator("#one-deal ol > li, #before-sailing");
       for (const [i, [slug, zh, zhAction, en, enAction]] of routes.entries()) {
@@ -38,12 +45,6 @@ for (const lang of ["zh", "en"]) {
         } else {
           await expect(link).not.toHaveAttribute("target", "_blank");
         }
-        if (i < 4) {
-          const cover = covers.nth(i);
-          const target = new URL(await cover.getAttribute("href"), page.url());
-          expect(target.searchParams.get("lang") || "zh").toBe(lang);
-          expect(await cover.getAttribute("target")).toBe(i === 2 ? "_blank" : null);
-        }
         const lines = choice.locator(".decision-question, .decision-result, .work-action");
         await expect(lines).toHaveCount(3);
         expect(new Set(await lines.allTextContents()).size).toBe(3);
@@ -60,7 +61,7 @@ for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [
       ["home", "#business-stories a", 3],
-      ["business", "[data-testid=hero-works] li a, #one-deal ol a", 8],
+      ["business", "#one-deal ol a", 4],
     ]) {
       if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
       const links = page.locator(selector);

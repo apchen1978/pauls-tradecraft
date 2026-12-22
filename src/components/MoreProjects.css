@@ -1,0 +1,62 @@
+/* More projects: featured work is large; the directory below gives the rest
+   a compact, scannable card on phones without dropping the original art/copy. */
+#more-featured-pair > section { min-width: 0; }
+#more-featured-pair .more-feature-card { min-width: 0; }
+@media (max-width: 767px) {
+  #garage .more-index-card, #everyday-workshop .more-index-card {
+    gap: .45rem;
+    padding: .9rem;
+    rotate: none;
+  }
+  #garage .more-index-card:has(> img), #everyday-workshop .more-index-card:has(> img) {
+    display: grid;
+    grid-template-columns: minmax(70px, 27%) minmax(0, 1fr);
+    column-gap: .8rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card:has(> img) > div:first-child {
+    grid-column: 1 / -1;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card:has(> img) > img {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    align-self: start;
+    aspect-ratio: 4 / 3;
+    margin-top: .2rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card > :is(h3,h4) {
+    font-size: 1.06rem;
+    line-height: 1.35;
+    margin-top: .2rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card:has(> img) > :is(h3,h4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card > p.font-semibold {
+    margin-top: 0;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card:has(> img) > p.font-semibold {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card > p[data-lens] {
+    grid-column: 1/-1;
+    margin-top: .25rem;
+    font-size: .82rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card:has(> img) > p[data-lens] { grid-row: 4; }
+  :is(#garage, #everyday-workshop) .more-index-card > div.mt-auto {
+    grid-column: 1/-1;
+    padding-top: .3rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card > div.mt-auto a {
+    min-height: 44px;
+    padding: .55rem .85rem;
+  }
+  :is(#garage, #everyday-workshop) .more-index-card > div.mt-auto p {
+    margin-top: .55rem;
+    padding-top: .4rem;
+  }
+}

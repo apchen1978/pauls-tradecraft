@@ -77,7 +77,16 @@ function useHashReveal(belowReady) {
     };
     const onHashChange = () => {
       const hash = window.location.hash;
-      if (!hash || revealHash(hash)) return;
+      if (!hash) return;
+      const target = revealHash(hash);
+      if (target) {
+        // This collection has direct in-page jumps and legacy shared URLs.
+        // Native fragment scrolling can occur before the lazy section settles.
+        if (currentPage === "more") requestAnimationFrame(() => {
+          if (window.location.hash === hash) scrollToElement(target);
+        });
+        return;
+      }
       const page = pageForHash(hash);
       if (page !== currentPage) location.replace(pageUrl(page, document.documentElement.lang === "en" ? "en" : "zh", hash));
     };

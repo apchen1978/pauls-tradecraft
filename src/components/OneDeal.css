@@ -64,9 +64,23 @@
 .decision-card .work-action {
   margin-top: 0.5rem;
 }
-/* Cover picture on top of each card: tablets and desktop only (phones already see the same covers at the top of the page). */
+/* One cover per decision. On a phone, a small image sits next to the question rather than repeating an image rail. */
 .decision-cover {
-  display: none;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 4;
+  object-fit: cover;
+  border-radius: .45rem;
+}
+@media (max-width: 767px) {
+  #one-deal .decision-card {
+    grid-template-columns: minmax(70px, 25%) minmax(0, 1fr);
+    column-gap: .8rem;
+  }
+  #one-deal .decision-cover { grid-column: 1; grid-row: 1 / span 2; align-self: start; aspect-ratio: 4 / 3; }
+  #one-deal .decision-card h3 { grid-column: 2; grid-row: 1; column-gap: .4rem; }
+  #one-deal .decision-question { grid-column: 2; grid-row: 2; }
+  #one-deal .decision-result, #one-deal .work-action { grid-column: 1 / -1; }
 }
 
 /* Tablet 2x2 unified architectural grid */

@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 275031, meshes: 417 }),
+  scene: Object.freeze({ vertices: 278963, meshes: 422 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 136, phone: 108 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -74,6 +74,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "things by the door, finer: the rose backpack keeps its smooth normals (no more facets), the autumn plant has a smooth 72-sided pot and curved, folded leaves with a pale midrib, and the coffee-table books lie wholly on the oval top; no new mesh, +1,907 vertices", vertices: 273401, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
     { date: "2026-12-23", change: "the red scarf on the coat stand hangs like cloth (Paul: it looked like a hard shell): it bunches over the hook and its two tails fall side by side in uneven upright folds, with a fringe that follows the folded hem; same meshes, +1,626 vertices", vertices: 275027, meshes: 416, desktopCalls: 136, phoneCalls: 107 },
     { date: "2026-12-23", change: "the switched-off TV mirrors the room faintly (one additive plane in front of the screen: +1 mesh, +4 vertices, one more draw call where the TV is in view), a marker doodle on the lower half of the home board (picture only), and the Shepherd plaque moves 2 cm away from the record player", vertices: 275031, meshes: 417, desktopCalls: 136, phoneCalls: 108 },
+    { date: "2026-12-23", change: "the shoe cabinet by the door, third pass (Paul: more refined, more real): a wall-hung walnut cabinet with three equal reeded flaps in slim frames, softened board edges, brushed-brass lips, a travertine top on a shadow gap and a warm light under it; five more meshes (brass, stone, gap, light, wash), +3,932 vertices", vertices: 278963, meshes: 422, desktopCalls: 136, phoneCalls: 108 },
 ]),
 });
 

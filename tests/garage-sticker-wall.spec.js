@@ -24,7 +24,8 @@ for (const width of [390, 1440]) {
     expect(look.paper).toBe("rgb(246, 243, 237)");
     expect(parseFloat(look.border)).toBeGreaterThanOrEqual(2); // 2.5px in the style; Chrome rounds it to whole device pixels
     expect(look.shadow).toContain("5px 5px");
-    expect(look.tilt).not.toBe("none");
+    if (width === 390) expect(look.tilt).toBe("none"); // the compact phone list is aligned
+    else expect(look.tilt).not.toBe("none");
     expect(look.highlighter).toContain("linear-gradient");
     expect(look.button).toBe("rgb(25, 58, 53)");
     expect(look.title).toBe("rgb(25, 58, 53)"); // dark ink text on paper, not the light text of the dark theme
