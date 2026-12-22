@@ -64,29 +64,22 @@ body:has(#journey) #markets button,#markets button{
 #method summary{min-height:36px;padding:5px 16px;font-size:13.5px}
 #method summary:after{font-size:17px}
 
-/* Workspace columns. Folding the filters gives the table their width. */
+/* Workspace columns.  */
 .grid{gap:10px;margin-top:8px}
 @media(min-width:1100px){
   .grid{grid-template-columns:212px minmax(0,1fr) 344px}
-  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr) 344px}
 }
 @media(min-width:1280px){
   .grid{grid-template-columns:240px minmax(0,1fr) 370px}
-  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr) 400px}
 }
 @media(min-width:1400px){.grid{grid-template-columns:240px minmax(0,1fr) 400px}}
 @media(min-width:761px) and (max-width:1099px){
   .grid{grid-template-columns:216px minmax(0,1fr)}
-  .grid:has(#filters:not([open])){grid-template-columns:46px minmax(0,1fr)}
 }
 .grid>*{border-radius:12px;box-shadow:none}
 #filters>summary{height:46px;padding:0 14px;font-size:13.5px;gap:8px;white-space:nowrap}
 #filters form{gap:11px;padding:12px 14px 16px}
 #filters label{font-size:13px}
-@media(min-width:761px){
-  #filters:not([open])>summary{height:auto;min-height:150px;padding:14px 0;border:0;writing-mode:vertical-rl;justify-content:flex-start;gap:8px}
-  #filters:not([open])>summary:after{margin:0;order:-1}
-}
 
 /* Toolbar */
 #results{container-type:inline-size}
@@ -294,20 +287,14 @@ body:has(#journey) #markets button,#markets button{
 
 /* Supply terms beside the list */
 @media(min-width:761px){
-  .grid{grid-template-rows:auto 1fr}
-  #terms,#filters{grid-column:1}
+  .grid{grid-template-rows:auto auto 1fr}
+  #terms,#buyerCard,#filters{grid-column:1}
   #terms{grid-row:1}
-  #filters{grid-row:2}
-  #results{grid-column:2;grid-row:1/3}
-  #terms[hidden]~#filters{grid-row:1/3}
-  /* Folded filters give their column to the table; the terms move above it. */
-  .grid:has(#filters:not([open])) #terms{grid-column:2}
-  .grid:has(#filters:not([open])) #filters{grid-row:1/3}
-  .grid:has(#filters:not([open])) #results{grid-row:2}
-  .grid:has(#filters:not([open])) .terms-body{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
-  .grid:has(#filters:not([open])) #terms .terms-result dl{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.6fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:1px 18px}
+  #buyerCard{grid-row:2}
+  #filters{grid-row:3}
+  #results{grid-column:2;grid-row:1/4}
 }
-@media(min-width:1100px){#panel{grid-column:3;grid-row:1/3}}
+@media(min-width:1100px){#panel{grid-column:3;grid-row:1/4}}
 .quick-terms{border-color:#d8c79f!important;background:#fffdf7!important}
 .quick-terms>summary{height:auto;min-height:44px;padding:5px 14px;border:0;gap:8px;font-size:13.5px}
 .quick-terms[open]>summary{border-bottom:1px solid #eadfc8}
@@ -352,3 +339,60 @@ body:has(#journey) #markets button,#markets button{
   #hero .radar-actions i{display:none}
   #hero .radar-actions button,#hero .radar-actions button:last-child{flex:1 1 auto;padding:4px 8px;font-size:12.5px}
 }
+
+/* The way in: four steps and one thing to do now */
+.steps{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;margin-top:8px;padding:5px 8px 5px 10px;border:1px solid #d8c79f;border-radius:12px;background:#fffdf7}
+.steps[hidden]{display:none}
+.steps ol{display:flex;gap:2px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center}
+.steps li+li:before{content:"";width:12px;height:1px;background:#cdbb91}
+.steps li button{min-height:36px;padding:3px 9px 3px 5px;border:0;background:none;gap:7px;font-size:13.5px;font-weight:560;color:#51655f;white-space:nowrap}
+.steps li i{display:grid;place-items:center;width:23px;height:23px;border:1px solid #c6b78f;border-radius:50%;font:650 12px Geist,system-ui;color:#6a5426}
+.steps .is-done i{background:#dcf0e6;border-color:#a9d3bf;color:#115940}
+.steps .is-now button{color:var(--forest);font-weight:700}
+.steps .is-now i{background:var(--forest);border-color:var(--forest);color:#ffe3b0}
+.step-now{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;font-size:13.5px;color:#4d3d17}
+.step-now button,.buyer-card.is-now button{min-height:36px;padding:4px 14px;border:0;background:#f2d6a2;color:#2c220f;font-size:13.5px;font-weight:700;white-space:nowrap}
+.step-now button:hover,.buyer-card.is-now button:hover{background:#ffdf9f}
+/* One gold button at a time: the step to do now. */
+#hero .radar-actions button:first-child{color:#f6efe0;background:#ffffff14;border-color:#ffffff38}
+#hero .radar-actions button:first-child:hover{background:#ffffff26}
+
+/* The simulated buyer, within sight of the list */
+.grid>.buyer-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:3px 11px;padding:12px 14px;background:#fbf8f2;border-color:#e4dccd}
+.grid>.buyer-card[hidden]{display:none}
+.buyer-card img{width:52px;height:52px;border-radius:9px;object-fit:cover}
+.buyer-card small{font-size:11.5px}
+.buyer-card b{font-size:14.5px;line-height:1.3}
+.buyer-card p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#23423c}
+.buyer-card button{grid-column:1/-1;margin-top:7px;width:100%;min-height:36px;font-size:13.5px}
+.buyer-card button:disabled{background:#eceee9;color:#5c706b}
+
+/* Everyday controls first; scoring lens, filter and export under More */
+.bar.more[hidden]{display:none}
+.bar.more{align-items:flex-start;background:#f8faf7}
+.bar.more .toolbar{flex:0 0 auto;padding:0}
+.meta{padding-top:7px;border-top:1px solid var(--line)}
+.legend{padding-top:0}
+#filters:not([open])>summary{border-bottom:0}
+@media(max-width:1279px){.steps{flex-wrap:wrap}.step-now{flex:1 1 320px}}
+@media(max-width:760px){
+  .steps{display:block;margin-top:6px;padding:4px 10px 9px}
+  .steps ol{justify-content:space-between}
+  .steps li{flex:0 0 auto}
+  .steps li+li:before{display:none}
+  .steps li button{min-height:44px;min-width:44px;padding:3px 4px}
+  .steps li:not(.is-now) button>span:not(.sr){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .step-now{justify-content:space-between;gap:10px;font-size:13px;line-height:1.4}
+  .step-now button,.buyer-card button{min-height:44px}
+  .step-now button{flex:0 0 auto;padding-inline:12px}
+  #results{order:-1}
+  .grid>.quick-terms{order:-2}
+  .bar .toolbar{flex:0 0 auto}
+  .bar .tabs{flex-basis:auto;border-bottom:0}
+}
+.to-steps{position:fixed;right:14px;bottom:16px;z-index:5;min-height:44px;padding:6px 15px;border:0;border-radius:999px;background:var(--forest);color:#ffe3b0;font-weight:650;box-shadow:0 4px 14px #0f3a3540}
+.to-steps:hover{background:#17504a}
+.to-steps[hidden]{display:none}
+@media(min-width:761px){.to-steps{display:none}}
+@media print{.to-steps{display:none}}
