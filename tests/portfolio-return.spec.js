@@ -8,8 +8,8 @@ test.beforeEach(async ({ context }) => {
   }
 });
 
-async function landed(page, lang, id) {
-  await expect(page).toHaveURL(new RegExp("/\\?lang=" + lang + "#" + id + "$"));
+async function landed(page, lang, id, view = "") {
+  await expect(page).toHaveURL(new RegExp("/\\?lang=" + lang + view + "#" + id + "$"));
   const card = page.locator("#" + id);
   await expect(card).toBeVisible();
   await expect(card).toBeInViewport();
@@ -60,7 +60,8 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
       ["overseas-customer-development", "ai-native-overseas-customer-roadmap", false],
     ]) {
       test(`return to ${id} without relying on history`, async ({page}) => {
-        await page.goto("/?lang="+lang);
+        const view = id === "workshop-bible-chart" ? "&view=more" : "";
+        await page.goto("/?lang="+lang+view);
         const card=page.locator("#"+id);
         const ancestors=page.locator("details").filter({has:card});
         for(const details of await ancestors.all()){
@@ -72,9 +73,9 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
         const work=popup ? await popup : page;
         const back=work.locator("a[data-portfolio-return]").first();
         await expect(back).toBeInViewport();
-        await expect(back).toHaveAttribute("href", "/?lang="+lang+"#"+id);
+        await expect(back).toHaveAttribute("href", "/?lang="+lang+view+"#"+id);
         await press(back);
-        await landed(work,lang,id);
+        await landed(work,lang,id,view);
       });
     }
     test("MG returns to its visible card at either breakpoint", async ({page})=>{

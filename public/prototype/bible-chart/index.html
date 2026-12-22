@@ -96,13 +96,15 @@
       .card, details.book { box-shadow: none; break-inside: avoid; } .books { grid-template-columns: 1fr 1fr; }
       .cell { width: 20px; height: 20px; font-size: 8px; } .cells { gap: 2px; padding: 2px 8px 8px; }
     }
+    .workshop-language { float:right; min-height:36px; border:1.5px solid var(--ink); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; background:var(--card); cursor:pointer; margin:0 0 4px 10px; }
+    @media print { .workshop-language { display:none !important; } }
   </style>
   <link rel="stylesheet" href="/portfolio-return.css">
-  <script defer src="/portfolio-return.js"></script>
+  <script src="/prototype/workshop-locale.js"></script>
 </head>
 <body>
 <main class="wrap">
-    <a class="portfolio-return" data-portfolio-return="workshop-bible-chart" href="/?lang=zh#workshop-bible-chart">← 回日常工坊</a>
+    <a class="portfolio-return" data-portfolio-return="workshop-bible-chart" href="/?lang=zh&view=more#workshop-bible-chart">← 回日常工坊</a>
   <p class="eyebrow">日常工坊 · 日常小工具 · 習慣</p>
   <h1>讀經進度表</h1>
   <p class="sub">全本聖經 66 卷、1189 章，一章一格：讀完點一下，劃一斜線；讀第二遍再點一下，畫成交叉。照著紙本進度表做的。</p>
@@ -162,7 +164,7 @@
   </section>
 
   <img class="cover" src="hero.webp" srcset="hero-800.webp 800w, hero.webp 1600w" sizes="(max-width: 600px) 100vw, 1100px" width="1600" height="800" alt="" loading="lazy" decoding="async">
-  <p class="foot">示範工具 · 只在你的瀏覽器裡運作 · 不連網、不上傳、不含廣告 · <a href="/?lang=zh#everyday-workshop" style="color:inherit">回日常工坊</a></p>
+  <p class="foot">示範工具 · 只在你的瀏覽器裡運作 · 不連網、不上傳、不含廣告 · <a href="/?lang=zh&view=more#everyday-workshop" style="color:inherit">回日常工坊</a></p>
 </main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="balloons" viewBox="0 0 32 32"><circle cx="11" cy="10" r="7" fill="#f472b6"/><circle cx="21" cy="8" r="6" fill="#fbbf24"/><circle cx="17" cy="18" r="5.5" fill="#38bdf8"/><path d="M11 17l5 8M21 14l-3 4M17 23.5l-1 3" stroke="#193a35" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol></svg>
@@ -170,6 +172,68 @@
 <script>
 (() => {
 "use strict";
+
+    const locale = window.workshopLocale({
+  "讀經進度表": "Bible reading chart",
+  "讀經進度表 · Paul's Tradecraft": "Bible reading chart · Paul's Tradecraft",
+  "讀經進度表· Paul's Tradecraft": "Bible reading chart · Paul's Tradecraft",
+  "全本聖經 66 卷、1189 章，一章一格：讀完劃一斜線，讀第二遍畫成交叉。設定完成日期，看每天約讀幾章。進度只存在你的裝置。": "The Bible: 66 books, 1,189 chapters, one cell per chapter. Mark each reading with a slash, then a cross for the second time. Set a target date and see the daily pace. Progress stays on your device.",
+  "一章一格，讀完劃一斜線。66 卷、1189 章，進度只存在你的裝置。": "One cell per chapter. Mark the first reading with a slash. 66 books, 1,189 chapters; progress stays on your device.",
+  "日常工坊 · 日常小工具 · 習慣": "Everyday Workshop · Everyday tools · Habits",
+  "全本聖經 66 卷、1189 章，一章一格：讀完點一下，劃一斜線；讀第二遍再點一下，畫成交叉。照著紙本進度表做的。": "The entire Bible: 66 books and 1,189 chapters, one cell per chapter. Tap after reading to draw a slash; tap again for your second reading to draw a cross. Based on a paper reading chart.",
+  "下載空白進度表（PDF · A4 · 4 頁）": "Download blank chart (Chinese PDF · A4 · 4 pages)",
+  "，印出來手寫也行。": ". Print it and mark it by hand.",
+  "讀經進度表-空白.pdf": "Bible-Reading-Chart-Blank-Chinese.pdf",
+  "總進度": "Overall reading progress",
+  "/ 1189 章": "/ 1189 chapters",
+  "舊約": "Old Testament",
+  "新約": "New Testament",
+  "讀過第二遍": "Read twice:",
+  "章": "chapters",
+  "完成": "Completed:",
+  "卷": "books",
+  "筆色": "Pen colour",
+  "藍筆": "Blue pen",
+  "黑筆": "Black pen",
+  "紅筆": "Red pen",
+  "綠筆": "Green pen",
+  "點一格：已讀（斜線）→ 第二遍（交叉）→ 清除。": "Tap a cell: read (slash) → second reading (cross) → clear.",
+  "每天讀多少": "Daily reading pace",
+  "我的計畫：每天約讀幾章": "My plan: chapters per day",
+  "開始": "Start",
+  "預計完成": "Target finish",
+  "快速設定：": "Quick presets:",
+  "十個月": "Ten months",
+  "一年": "One year",
+  "兩年": "Two years",
+  "選好開始與完成日期，就知道每天約讀幾章。": "Choose your start and finish dates to see the daily pace.",
+  "快速標記": "Quick marking",
+  "一次標好幾章": "Mark several chapters at once",
+  "哪一卷": "Book",
+  "從第": "From",
+  "到第": "To",
+  "標為已讀": "Mark as read",
+  "標為第二遍": "Mark as read twice",
+  "清除這幾章": "Clear these chapters",
+  "39 卷 · 929 章": "39 books · 929 chapters",
+  "27 卷 · 260 章": "27 books · 260 chapters",
+  "「聖經都是神所默示的，於教訓、督責、使人歸正、教導人學義，都是有益的；叫屬神的人得以完全，預備行各樣的善事。」": "“All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness: That the man of God may be perfect, throughly furnished unto all good works.”",
+  "提摩太後書 3:16–17（和合本）": "2 Timothy 3:16–17 (KJV)",
+  "帶走或清除": "Export or clear progress",
+  "帶走你的進度": "Take your progress with you",
+  "進度只存在這台裝置的瀏覽器裡，不會上傳。換手機或電腦時，複製進度碼，到另一台貼上。": "Progress stays in this browser and is never uploaded. When changing devices, copy the progress code and paste it into the other device.",
+  "複製進度碼": "Copy progress code",
+  "列印 / 存成 PDF": "Print / Save as PDF",
+  "清除全部進度": "Clear all progress",
+  "進度碼": "Progress code",
+  "貼上另一台的進度碼：": "Paste a progress code from another device:",
+  "貼在這裡": "Paste here",
+  "匯入": "Import",
+  "示範工具 · 只在你的瀏覽器裡運作 · 不連網、不上傳、不含廣告 ·": "Demo tool · Runs in your browser · No network requests for data, uploads or ads ·",
+  "回日常工坊": "Back to Everyday Workshop"
+});
+    const tr = locale.tr;
+
 const BOOKS = [
  ["創世記",50],["出埃及記",40],["利未記",27],["民數記",36],["申命記",34],["約書亞記",24],["士師記",21],["路得記",4],["撒母耳記上",31],["撒母耳記下",24],
  ["列王紀上",22],["列王紀下",25],["歷代志上",29],["歷代志下",36],["以斯拉記",10],["尼希米記",13],["以斯帖記",10],["約伯記",42],["詩篇",150],["箴言",31],
@@ -179,10 +243,13 @@ const BOOKS = [
  ["腓立比書",4],["歌羅西書",4],["帖撒羅尼迦前書",5],["帖撒羅尼迦後書",3],["提摩太前書",6],["提摩太後書",4],["提多書",3],["腓利門書",1],["希伯來書",13],["雅各書",5],
  ["彼得前書",5],["彼得後書",3],["約翰一書",5],["約翰二書",1],["約翰三書",1],["猶大書",1],["啟示錄",22]
 ];
+const EN_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
+const bookName = i => tr(BOOKS[i][0], EN_BOOKS[i]);
 const OT = 39, TOTAL = BOOKS.reduce((a, b) => a + b[1], 0), OT_TOTAL = BOOKS.slice(0, OT).reduce((a, b) => a + b[1], 0);
 const KEY = "paulsTradecraft.bibleChart.v1";
 const $ = (id) => document.getElementById(id);
 let state = fresh(), canStore = true;
+let qMessage = null, ioMessage = null;
 function fresh() { return { pen: 0, start: "", end: "", books: BOOKS.map((b) => "0".repeat(b[1])) }; }
 // a cell is one character: 0 = unread, otherwise (pen * 2 + pass) with pass 1 = read, 2 = second time
 const val = (pen, pass) => String(pen * 2 + pass);
@@ -199,17 +266,17 @@ function valid(s) {
     && (s.pen === undefined || [0, 1, 2, 3].includes(s.pen))
     && (s.start === undefined || typeof s.start === "string") && (s.end === undefined || typeof s.end === "string");
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { canStore = false; $("finishMsg").textContent = "這個瀏覽器無法儲存，重新整理後進度會歸零。可以先複製進度碼留著。"; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { canStore = false; $("finishMsg").textContent = tr("這個瀏覽器無法儲存，重新整理後進度會歸零。可以先複製進度碼留著。", "This browser cannot save progress. Refreshing will reset it. Copy your progress code to keep a backup."); } }
 
 /* ---------- build ---------- */
 function build() {
   const sel = $("qBook"); sel.innerHTML = "";
-  const og1 = document.createElement("optgroup"); og1.label = "舊約"; const og2 = document.createElement("optgroup"); og2.label = "新約";
-  BOOKS.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `${b[0]}（${b[1]} 章）`; (i < OT ? og1 : og2).appendChild(o); });
+  const og1 = document.createElement("optgroup"); og1.label = tr("舊約", "Old Testament"); const og2 = document.createElement("optgroup"); og2.label = tr("新約", "New Testament");
+  BOOKS.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = tr(`${bookName(i)}（${b[1]} 章）`, `${bookName(i)} (${b[1]} chapters)`); (i < OT ? og1 : og2).appendChild(o); });
   sel.append(og1, og2);
   BOOKS.forEach((b, i) => {
     const d = document.createElement("details"); d.className = "book"; d.dataset.i = i; d.id = "book" + i;
-    d.innerHTML = `<summary><span class="bname">${b[0]}</span><span class="bcount"><svg class="sticker" aria-hidden="true"><use href="#balloons"/></svg> <span class="n">0</span>/${b[1]}</span><span class="caret" aria-hidden="true">▶</span><span class="bbar"><i></i></span></summary><div class="cells"></div>`;
+    d.innerHTML = `<summary><span class="bname">${bookName(i)}</span><span class="bcount"><svg class="sticker" aria-hidden="true"><use href="#balloons"/></svg> <span class="n">0</span>/${b[1]}</span><span class="caret" aria-hidden="true">▶</span><span class="bbar"><i></i></span></summary><div class="cells"></div>`;
     const cells = d.querySelector(".cells");
     for (let c = 1; c <= b[1]; c++) { const x = document.createElement("button"); x.type = "button"; x.className = "cell"; x.dataset.c = c; x.textContent = c; cells.appendChild(x); }
     cells.addEventListener("click", (e) => { const t = e.target.closest(".cell"); if (t) tap(i, +t.dataset.c - 1); });
@@ -233,11 +300,12 @@ function setRange(i, from, to, how) {
 /* ---------- paint ---------- */
 function paintBook(i) {
   const d = $("book" + i), t = state.books[i], cells = d.querySelectorAll(".cell");
+  d.querySelector(".bname").textContent = bookName(i);
   let n = 0;
   cells.forEach((el, c) => {
     const v = t[c];
-    if (v === "0") { el.removeAttribute("data-s"); el.removeAttribute("data-pen"); el.setAttribute("aria-label", `${BOOKS[i][0]} 第 ${c + 1} 章，未讀`); }
-    else { n++; el.dataset.s = passOf(v); el.dataset.pen = penOf(v); el.setAttribute("aria-label", `${BOOKS[i][0]} 第 ${c + 1} 章，${passOf(v) === 1 ? "已讀" : "第二遍"}`); }
+    if (v === "0") { el.removeAttribute("data-s"); el.removeAttribute("data-pen"); el.setAttribute("aria-label", tr(`${BOOKS[i][0]} 第 ${c + 1} 章，未讀`, `${bookName(i)} chapter ${c + 1}, unread`)); }
+    else { n++; el.dataset.s = passOf(v); el.dataset.pen = penOf(v); el.setAttribute("aria-label", tr(`${BOOKS[i][0]} 第 ${c + 1} 章，${passOf(v) === 1 ? "已讀" : "第二遍"}`, `${bookName(i)} chapter ${c + 1}, ${passOf(v) === 1 ? "read" : "read twice"}`)); }
   });
   d.querySelector(".n").textContent = n; d.querySelector(".bbar i").style.width = (100 * n / BOOKS[i][1]) + "%";
   d.classList.toggle("done", n === BOOKS[i][1]);
@@ -251,24 +319,24 @@ function paintTotal() {
   const k = counts();
   $("readN").textContent = k.read; $("readPct").textContent = Math.round(1000 * k.read / TOTAL) / 10 + "%";
   $("stripBar").style.width = (100 * k.read / TOTAL) + "%"; $("strip").setAttribute("aria-valuenow", k.read);
-  $("otN").textContent = k.ot; $("ntN").textContent = k.nt; $("twoN").textContent = k.two; $("doneBooks").innerHTML = `完成 <b>${k.done}</b> 卷`;
-  if (canStore) $("finishMsg").textContent = k.read === TOTAL ? "全本讀完一遍了。願這段日子，成為你的祝福。" : "";
+  $("otN").textContent = k.ot; $("ntN").textContent = k.nt; $("twoN").textContent = k.two; $("doneBooks").innerHTML = tr(`完成 <b>${k.done}</b> 卷`, `Completed: <b>${k.done}</b> books`);
+  if (canStore) $("finishMsg").textContent = k.read === TOTAL ? tr("全本讀完一遍了。願這段日子，成為你的祝福。", "You have read the whole Bible once. May this time be a blessing to you.") : "";
   paintPlan(k);
 }
 function parseDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 function paintPlan(k = counts()) {
   const a = parseDate(state.start), b = parseDate(state.end), el = $("planMsg");
-  if (!a || !b) { el.textContent = "選好開始與完成日期，就知道每天約讀幾章。"; return; }
+  if (!a || !b) { el.textContent = tr("選好開始與完成日期，就知道每天約讀幾章。", "Choose your start and finish dates to see the daily pace."); return; }
   const day = 86400000, days = Math.round((b - a) / day) + 1;
-  if (days < 1) { el.textContent = "完成日期要在開始日期之後。"; return; }
+  if (days < 1) { el.textContent = tr("完成日期要在開始日期之後。", "The finish date must not be before the start date."); return; }
   const per = TOTAL / days, now = new Date(); now.setHours(0, 0, 0, 0);
   const idx = Math.min(Math.max(Math.round((now - a) / day) + 1, 0), days);
   const should = Math.round(per * idx), diff = k.read - should;
   const left = Math.max(Math.round((b - now) / day) + 1, 0);
-  let line = `全本 ${TOTAL} 章，共 ${days} 天，平均每天約 <strong>${per.toFixed(1)}</strong> 章。`;
-  if (idx === 0) line += " 還沒開始，從開始日期起算。";
-  else if (idx >= days && k.read < TOTAL) line += ` 預計完成日已到，還剩 ${TOTAL - k.read} 章。`;
-  else line += ` 按計畫，到今天約該讀完 ${should} 章；你讀了 ${k.read} 章，${diff >= 0 ? `超前約 ${diff} 章` : `落後約 ${-diff} 章`}。` + (diff < 0 && left > 0 && k.read < TOTAL ? ` 往後每天約 ${((TOTAL - k.read) / left).toFixed(1)} 章可以趕上。` : "");
+  let line = tr(`全本 ${TOTAL} 章，共 ${days} 天，平均每天約 <strong>${per.toFixed(1)}</strong> 章。`, `${TOTAL} chapters over ${days} days: about <strong>${per.toFixed(1)}</strong> chapters per day.`);
+  if (idx === 0) line += tr(" 還沒開始，從開始日期起算。", " Your plan has not started yet; the count begins on your start date.");
+  else if (idx >= days && k.read < TOTAL) line += tr(` 預計完成日已到，還剩 ${TOTAL - k.read} 章。`, ` Your target finish date has arrived; ${TOTAL - k.read} chapters remain.`);
+  else line += tr(` 按計畫，到今天約該讀完 ${should} 章；你讀了 ${k.read} 章，${diff >= 0 ? `超前約 ${diff} 章` : `落後約 ${-diff} 章`}。`, ` By today the plan calls for about ${should} chapters; you have read ${k.read}, ${diff >= 0 ? `about ${diff} ahead` : `about ${-diff} behind`}.`) + (diff < 0 && left > 0 && k.read < TOTAL ? tr(` 往後每天約 ${((TOTAL - k.read) / left).toFixed(1)} 章可以趕上。`, ` About ${((TOTAL - k.read) / left).toFixed(1)} chapters a day from now will catch you up.`) : "");
   el.innerHTML = line;
 }
 function paintPens() { document.querySelectorAll(".pen").forEach((p) => p.setAttribute("aria-pressed", String(+p.dataset.pen === state.pen))); }
@@ -295,28 +363,38 @@ function init() {
   $("qBook").addEventListener("change", syncQ); syncQ();
   const quick = (how) => {
     const i = +$("qBook").value, n = BOOKS[i][1], f = parseInt($("qFrom").value, 10), t = parseInt($("qTo").value, 10), m = $("qMsg");
-    if (!(f >= 1 && t >= f && t <= n)) { m.className = "msg bad"; m.textContent = `章數要在 1 到 ${n} 之間，而且「到」不能小於「從」。`; return; }
-    setRange(i, f, t, how); m.className = "msg"; m.textContent = `${BOOKS[i][0]} 第 ${f}–${t} 章，已${how === 0 ? "清除" : how === 1 ? "標為已讀" : "標為第二遍"}。`; $("book" + i).open = true;
+    if (!(f >= 1 && t >= f && t <= n)) { m.className = "msg bad"; qMessage = () => tr(`章數要在 1 到 ${n} 之間，而且「到」不能小於「從」。`, `Choose chapters from 1 to ${n}; To cannot be less than From.`); m.textContent = qMessage(); return; }
+    setRange(i, f, t, how); m.className = "msg"; qMessage = () => tr(`${BOOKS[i][0]} 第 ${f}–${t} 章，已${how === 0 ? "清除" : how === 1 ? "標為已讀" : "標為第二遍"}。`, `${bookName(i)} chapters ${f}–${t}: ${how === 0 ? "cleared" : how === 1 ? "marked as read" : "marked as read twice"}.`); m.textContent = qMessage(); $("book" + i).open = true;
   };
   $("qRead").addEventListener("click", () => quick(1)); $("qTwo").addEventListener("click", () => quick(2)); $("qClear").addEventListener("click", () => quick(0));
   $("exportBtn").addEventListener("click", async () => {
     const code = btoa(unescape(encodeURIComponent(JSON.stringify(state)))); const box = $("code"); box.hidden = false; box.value = code; box.select();
     let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch {}
-    $("ioMsg").className = "msg"; $("ioMsg").textContent = ok ? "進度碼已複製。到另一台貼上並按「匯入」。" : "請手動複製上面的進度碼。";
+    $("ioMsg").className = "msg"; ioMessage = () => ok ? tr("進度碼已複製。到另一台貼上並按「匯入」。", "Progress code copied. Paste it on your other device and press Import.") : tr("請手動複製上面的進度碼。", "Copy the progress code above manually."); $("ioMsg").textContent = ioMessage();
   });
   $("importBtn").addEventListener("click", () => {
     const m = $("ioMsg");
     try { const s = JSON.parse(decodeURIComponent(escape(atob($("importBox").value.trim())))); if (!valid(s)) throw new Error("bad");
       state = { pen: s.pen || 0, start: s.start || "", end: s.end || "", books: s.books }; save(); state.books.forEach((_, i) => paintBook(i)); paintTotal(); paintPens();
-      $("start").value = state.start; $("end").value = state.end; m.className = "msg"; m.textContent = "已匯入。";
-    } catch { m.className = "msg bad"; m.textContent = "這不是有效的進度碼，請確認有完整複製。"; }
+      $("start").value = state.start; $("end").value = state.end; m.className = "msg"; ioMessage = () => tr("已匯入。", "Imported."); m.textContent = ioMessage();
+    } catch { m.className = "msg bad"; ioMessage = () => tr("這不是有效的進度碼，請確認有完整複製。", "This is not a valid progress code. Check that you copied the whole code."); m.textContent = ioMessage(); }
   });
   let armed = 0;
   $("resetBtn").addEventListener("click", () => {
     const b = $("resetBtn");
-    if (!armed) { b.textContent = "再按一次，確定清除"; armed = setTimeout(() => { armed = 0; b.textContent = "清除全部進度"; }, 4000); return; }
-    clearTimeout(armed); armed = 0; b.textContent = "清除全部進度"; const keepPen = state.pen; state = fresh(); state.pen = keepPen; save();
-    state.books.forEach((_, i) => paintBook(i)); paintTotal(); $("start").value = ""; $("end").value = ""; $("ioMsg").className = "msg"; $("ioMsg").textContent = "已清除。";
+    if (!armed) { b.textContent = tr("再按一次，確定清除", "Press again to confirm"); armed = setTimeout(() => { armed = 0; b.textContent = tr("清除全部進度", "Clear all progress"); }, 4000); return; }
+    clearTimeout(armed); armed = 0; b.textContent = tr("清除全部進度", "Clear all progress"); const keepPen = state.pen; state = fresh(); state.pen = keepPen; save();
+    state.books.forEach((_, i) => paintBook(i)); paintTotal(); $("start").value = ""; $("end").value = ""; $("ioMsg").className = "msg"; ioMessage = () => tr("已清除。", "Cleared."); $("ioMsg").textContent = ioMessage();
+  });
+  locale.onChange(() => {
+    const groups = $("qBook").querySelectorAll("optgroup");
+    groups[0].label = tr("舊約", "Old Testament"); groups[1].label = tr("新約", "New Testament");
+    Array.from($("qBook").options).forEach((o, i) => { o.textContent = tr(`${bookName(i)}（${BOOKS[i][1]} 章）`, `${bookName(i)} (${BOOKS[i][1]} chapters)`); });
+    state.books.forEach((_, i) => paintBook(i)); paintTotal(); paintPens();
+    if (!canStore) $("finishMsg").textContent = tr("這個瀏覽器無法儲存，重新整理後進度會歸零。可以先複製進度碼留著。", "This browser cannot save progress. Refreshing will reset it. Copy your progress code to keep a backup.");
+    if (qMessage) $("qMsg").textContent = qMessage();
+    if (ioMessage) $("ioMsg").textContent = ioMessage();
+    $("resetBtn").textContent = armed ? tr("再按一次，確定清除", "Press again to confirm") : tr("清除全部進度", "Clear all progress");
   });
   $("printBtn").addEventListener("click", () => { document.querySelectorAll("details.book").forEach((d) => (d.open = true)); window.print(); });
 }
