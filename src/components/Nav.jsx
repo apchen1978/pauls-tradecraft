@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { currentPage, pageUrl } from "../portfolioPages.js";
-import { onePagerUrl } from "../data/onePager.js";
+import { onePagerLinkFor } from "../data/onePager.js";
 import "./Nav.css";
 
 const SPY_IDS = currentPage === "home" ? ["selected-works", "about", "explore-work", "contact"] : [];
@@ -170,7 +170,7 @@ export default function Nav() {
             <div className="portfolio-list">{primary.map(renderLink)}</div>
             <div className="portfolio-list">{secondary.map(renderLink)}</div>
             <div className="portfolio-list">
-              <a href={onePagerUrl(lang)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              <a href={onePagerLinkFor(lang)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 <FilePdf size={17} aria-hidden />
                 {t.hero.ctaOnePager}
               </a>

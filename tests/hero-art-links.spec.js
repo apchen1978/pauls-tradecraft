@@ -53,7 +53,7 @@ for (const lang of ["zh", "en"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/?lang=${lang}`);
     await page.locator("header button[aria-expanded]").click();
-    const link = page.locator(`header a[href="${file}"]`);
+    const link = page.locator(`header a[href="/files/onepager-${lang}.html"]`); // 2026-12-22: a phone gets the readable web page (it offers the PDF)
     await expect(link).toBeVisible();
     await expect(link).toHaveText(lang === "zh" ? "一頁簡介" : "One-pager");
   });

@@ -3,7 +3,7 @@ import { motion, useInView } from "motion/react";
 import { useLang } from "../i18n.jsx";
 import CoverImage from "./CoverImage.jsx";
 import { FilePdf } from "@phosphor-icons/react";
-import { onePagerUrl } from "../data/onePager.js";
+import { onePagerLinkFor, isPhoneViewport } from "../data/onePager.js";
 
 export default function About() {
   const { lang, t } = useLang();
@@ -128,13 +128,13 @@ export default function About() {
             </div>
             {/* Paul 2026-12-22: the one-pager left the hero in the slimming; keep one link beside the facts for people who pass it on. */}
             <a
-              href={onePagerUrl(lang)}
+              href={onePagerLinkFor(lang)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center justify-center gap-2 self-center text-sm font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <FilePdf size={16} weight="bold" aria-hidden="true" />
-              {lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
+              {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
             </a>
           </div>
         </div>
