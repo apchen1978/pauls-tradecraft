@@ -6,7 +6,7 @@ import WorkAction from "./WorkAction.jsx";
 import "./OneDeal.css";
 import { scrollToElement } from "../calmScroll.js";
 
-// The same covers as the four cards at the top of the page (cover-biz-*), shown on tablets and desktop only.
+// Each business decision has one cover and one primary action at the top of the collection.
 const COVER_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
 
 // Only the order and margin examples share the same case.
@@ -149,7 +149,7 @@ export default function OneDeal() {
         </div>
         <h2 id="one-deal-heading" className="mt-2 text-[1.625rem] font-semibold leading-tight tracking-tight text-bone md:text-[2.5rem]">{c.title}</h2>
         <p className="mt-2 hidden text-base leading-relaxed text-ondark md:block">{c.intro}</p>
-        <ol className="decision-grid">
+        <ol className="decision-grid" data-testid="business-decisions">
           {featuredWorks.map((work, index) => (
             <DealStep key={work.id} work={work} step={c.steps[work.id]} index={index} lang={lang} />
           ))}
@@ -163,7 +163,16 @@ export default function OneDeal() {
               return (
                 <div key={work.id}>
                   <dt className="font-semibold text-bone">{work[lang].title}</dt>
-                  <dd className="mt-1">{step.result} {step.detail}</dd>
+                  <dd className="mt-1">
+                    {step.result} {step.detail}
+                    {work.casePage?.href && (
+                      <span className="block">
+                        <a href={`${work.casePage.href}?lang=${lang}`} className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-gold hover:underline">
+                          {work.casePage.label[lang]}<ArrowRight size={14} aria-hidden />
+                        </a>
+                      </span>
+                    )}
+                  </dd>
                 </div>
               );
             })}
