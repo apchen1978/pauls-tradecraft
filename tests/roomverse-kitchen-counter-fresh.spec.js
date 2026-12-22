@@ -97,3 +97,17 @@ test("a sourdough board and a bowl of fruit stand on the kitchen counter, inside
     }
   }
 });
+
+test("the fruit bowl stands on the oak board, and the board stays on the counter", async ({ page }) => {
+  await page.goto(`${PAGE}?lang=zh`);
+  await page.waitForFunction(() => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0, null, { timeout: 120000 });
+  const info = await page.evaluate(() => window.__room03.info());
+  // Paul 2026-12-23: the bowl used to stand on the stone, inside the board; now its foot rests on the board and the board stays on the counter.
+  const board = info.propBounds["cutting-board"], fruit = info.counterFresh.fruitBowl;
+  expect(Math.abs(fruit.footY - board.max[1]) * 1000, "the fruit bowl stands on the oak board within 1 mm").toBeLessThanOrEqual(1);
+  for (const [centre, axis] of [[fruit.x, 0], [fruit.z, 2]]) {
+    expect(centre - fruit.footRadius, "the whole foot is on the board").toBeGreaterThanOrEqual(board.min[axis]);
+    expect(centre + fruit.footRadius, "the whole foot is on the board").toBeLessThanOrEqual(board.max[axis]);
+  }
+  expect(board.max[0], "the board does not overhang the counter end (x 2.23)").toBeLessThanOrEqual(2.23);
+});

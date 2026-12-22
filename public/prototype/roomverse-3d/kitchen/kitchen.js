@@ -717,7 +717,7 @@ function makeMaterials() {
     // Paul 2026-11-21 (colour-blocking, more vibrant): the oven-side base cabinets turn a dusty terracotta clay, the warm complement of the slate-blue credenza opposite.
     clay: std(0xb9735a, 0.88, { map: makeCabinetTexture() }),
     stone: std(COLORS.stone, 0.45, { map: makeFineNoise(23, 0.025) }),
-    black: std(COLORS.black, 0.44), steel: std(COLORS.steel, 0.38), brass: std(0xb58a50, 0.34, { metalness: 0.48 }),
+    black: std(COLORS.black, 0.44), steel: std(COLORS.steel, 0.38), brass: std(0xb58a50, 0.34, { metalness: 0.48 }), satinBrass: std(0xb99867, 0.27, { metalness: 0.72 }),
     hoodSteel: std(0xc4c9ca, 0.5, { map: makeBrushedMetalTexture(), metalness: 0.2 }),
     jute: std(COLORS.jute, 0.96, { map: makeRugTexture("blue-stripe") }), seat: std(0xb8a17e, 0.98, { map: makeSeatTexture() }),
     loungeFabric: std(0xe4d5bd, 0.98, { map: boucle }),
@@ -920,26 +920,98 @@ function sceneAddToBucket(b, mesh, name) {
   b.get(key).meshes.push(mesh);
 }
 
+// A framed cabinet front (Paul 2026-12-23: the main run read as four plain green slabs): eased outer edge, a flat rail all round (or none: a slab) and a panel set 9 mm back.
+// One small closed profile per front, hard edges kept by separate faces; the grain runs up the door and is shifted per front so neighbours do not repeat.
+function cabinetFrontGeometry(width, height, { depth = 0.0305, rail = 0.052, recess = 0.009, ease = 0.002, slab = false } = {}) {
+  const rings = [[0, 0], [0, depth - ease], [ease, depth], ...(slab ? [] : [[rail, depth], [rail + 0.006, depth - recess]])]; // [inset from the edge, z]
+  const ring = ([inset, z]) => { const w = width / 2 - inset, h = height / 2 - inset; return [[-w, -h, z], [w, -h, z], [w, h, z], [-w, h, z]]; };
+  const position = [], uv = [], index = [];
+  const face = (corners) => {
+    const base = position.length / 3;
+    for (const [x, y, z] of corners) { position.push(x, y, z); uv.push(y + z, x + width * 3.7); }
+    index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const a = ring(rings[i]), c = ring(rings[i + 1]);
+    for (let k = 0; k < 4; k++) face([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]]);
+  }
+  face(ring(rings.at(-1)));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index); geometry.computeVertexNormals();
+  return geometry;
+}
+
+// American Shaker hardware (Paul 2026-12-23: "the handles real American kitchens use"): turned door pulls and cast cup pulls, in satin brass.
+const turnedPart = (profile, segments = 12) => mergeVertices(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
+// An upright pull, 128 mm between posts: a bar that swells in the middle, a collar at each post, small ball ends, and stepped round feet. Origin on the door face.
+function doorPullGeometry() {
+  const reach = 0.030, half = 0.064, bar = [];
+  const side = [[0.0046, 0], [0.0060, 0.004], [0.0060, 0.010], [0.0046, 0.0125], [0.0042, 0.020], [0.0046, 0.040], [0.0060, 0.064]]; // from a post towards the middle
+  bar.push([0, -half - 0.0195], [0.0032, -half - 0.0185], [0.0050, -half - 0.0150], [0.0034, -half - 0.0110], [0.0040, -half - 0.0095], [0.0060, -half - 0.0075], [0.0060, -half - 0.0040]);
+  for (const [radius, d] of side) bar.push([radius, -half + d]);
+  const mirrored = bar.slice(0, -1).reverse().map(([radius, y]) => [radius, -y]);
+  const parts = [turnedPart([...bar, ...mirrored]).translate(0, 0, reach)];
+  const foot = [[0, 0], [0.0115, 0], [0.0115, 0.0018], [0.0095, 0.0030], [0.0080, 0.0034], [0.0074, 0.0052], [0.0046, 0.0085], [0.0040, 0.0160], [0.0048, reach]];
+  for (const y of [-half, half]) parts.push(turnedPart(foot, 14).rotateX(Math.PI / 2).translate(0, y, 0));
+  return mergeGeometries(parts, false);
+}
+// A cup pull, 96 mm wide: a quarter-round hood open underneath, a rolled lip, a raised back plate and its two screw heads. Origin at the lip line on the drawer face.
+function cupPullGeometry() {
+  const halfW = 0.048, high = 0.034, deep = 0.025, across = 22, down = 6;
+  const swell = (t) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 3)), 1 / 3); // full in the middle, rounding off at both ends
+  const shell = (inset, flip) => {
+    const position = [], uv = [], index = [];
+    for (let j = 0; j <= down; j++) for (let i = 0; i <= across; i++) {
+      const t = -Math.cos(i / across * Math.PI), s = swell(t), a = j / down * Math.PI / 2;
+      position.push(t * (halfW - inset), Math.max(0, high * s - inset) * Math.cos(a), 0.0018 + Math.max(0, deep * s - inset) * Math.sin(a)); uv.push(i / across, j / down);
+      if (i < across && j < down) { const p = j * (across + 1) + i, q = p + across + 1; flip ? index.push(p, p + 1, q, p + 1, q + 1, q) : index.push(p, q, p + 1, p + 1, q, q + 1); }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geometry.setIndex(index); geometry.computeVertexNormals(); return geometry;
+  };
+  const parts = [shell(0, false), shell(0.0016, true)];
+  const lip = []; for (let i = 0; i <= 24; i++) { const t = -Math.cos(i / 24 * Math.PI); lip.push(new THREE.Vector3(t * (halfW - 0.0004), 0, 0.0018 + deep * swell(t))); }
+  parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lip), 28, 0.0017, 5, false));
+  const plate = new THREE.Shape(), rim = 0.005; plate.moveTo(-halfW - rim, -0.003);
+  for (let i = 0; i <= 22; i++) { const t = -Math.cos(i / 22 * Math.PI); plate.lineTo(t * (halfW + rim), (high + rim) * swell(t)); }
+  plate.lineTo(halfW + rim, -0.003); plate.closePath();
+  parts.push(mergeVertices(new THREE.ExtrudeGeometry(plate, { depth: 0.0012, bevelEnabled: true, bevelSegments: 1, bevelThickness: 0.0007, bevelSize: 0.0007, curveSegments: 1 })));
+  return mergeGeometries(parts, false);
+}
+
 let sinkStationInfoRef = null;
 function buildKitchen(b, m) {
   // Straight olive cabinet run, kept low and uncluttered.
   // Leave an opening above the recessed basin: the old solid cabinet top
   // crossed the sink cavity and appeared as a green basin floor.
   addBox(b, "kitchen", m.olive, [4.24, 0.65, 0.62], [0, 0.435, -2.04]);
-  addBox(b, "kitchen", m.olive, [0.53, 0.10, 0.62], [-1.855, 0.81, -2.04]);
-  addBox(b, "kitchen", m.olive, [3.03, 0.10, 0.62], [0.605, 0.81, -2.04]);
-  addBox(b, "kitchen", m.olive, [0.68, 0.10, 0.12], [-1.25, 0.81, -2.29]);
-  addBox(b, "kitchen", m.olive, [0.68, 0.10, 0.08], [-1.25, 0.81, -1.77]);
-  addBox(b, "kitchen", m.olive, [4.0, 0.11, 0.54], [0, 0.055, -2.04]);
-  for (const x of [-1.55, -0.52, 0.52, 1.55]) {
-    addBox(b, "kitchen", m.olive, [0.99, 0.72, 0.035], [x, 0.47, -1.715]);
-    addBox(b, "hardware", m.black, [0.27, 0.018, 0.025], [x, 0.71, -1.69]);
+  // The carcass runs up to the slimmer 45 mm stone (it was a 90 mm slab).
+  const carcassTop = 0.912, upperH = carcassTop - 0.758, upperY = 0.758 + upperH / 2;
+  addBox(b, "kitchen", m.olive, [0.53, upperH, 0.62], [-1.855, upperY, -2.04]);
+  addBox(b, "kitchen", m.olive, [3.03, upperH, 0.62], [0.605, upperY, -2.04]);
+  addBox(b, "kitchen", m.olive, [0.68, upperH, 0.12], [-1.25, upperY, -2.29]);
+  addBox(b, "kitchen", m.olive, [0.68, upperH, 0.08], [-1.25, upperY, -1.77]);
+  // Paul 2026-12-23: a dark toe kick set 7 cm back, a dark reveal behind the fronts so every gap is a real shadow line, framed fronts that follow what is above them
+  // (a pair under the basin, three drawers under the hob) and satin-brass Shaker hardware.
+  addBox(b, "hardware", m.black, [4.12, 0.114, 0.50], [0, 0.057, -2.05]);
+  const FRONT_BACK = -1.7265, FRONT_FACE = FRONT_BACK + 0.0305, GAP = 0.007, LOW = 0.118, HIGH = 0.898;
+  addBox(b, "hardware", m.black, [4.21, 0.776, 0.006], [0, 0.508, FRONT_BACK - 0.0025]);
+  const front = (x0, x1, y0, y1, slab = false) => addGeometryToBucket(b, "kitchen", m.olive, cabinetFrontGeometry(x1 - x0 - GAP, y1 - y0 - GAP, { slab }), [(x0 + x1) / 2, (y0 + y1) / 2, FRONT_BACK]);
+  const doors = [[-2.112, -1.70, 1], [-1.70, -1.25, 1], [-1.25, -0.80, -1], [-0.80, -0.24, 1], [-0.24, 0.32, -1], [1.32, 1.716, 1], [1.716, 2.112, -1]]; // last value: the side the pull is on
+  for (const [x0, x1, side] of doors) { front(x0, x1, LOW, HIGH); addGeometryToBucket(b, "kitchen", m.satinBrass, doorPullGeometry(), [side > 0 ? x1 - 0.030 : x0 + 0.030, 0.770, FRONT_FACE]); }
+  // Three drawers under the hob: a plain slab on top and framed ones below, two cup pulls each because the drawers are a metre wide.
+  for (const [y0, y1, slab] of [[LOW, 0.418], [0.418, 0.718], [0.718, HIGH, true]]) {
+    front(0.32, 1.32, y0, y1, slab);
+    for (const dx of [-0.24, 0.24]) addGeometryToBucket(b, "kitchen", m.satinBrass, cupPullGeometry(), [0.82 + dx, slab ? 0.794 : y1 - 0.047, FRONT_FACE]);
   }
   // A true countertop opening with a recessed stainless basin. One holed slab
   // avoids visible seams across the stone front while staying in its old bucket.
   const sinkCenter = { x: -1.25, z: -2.02 };
   const sinkOpening = { width: 0.68, depth: 0.42 };
-  const counterTop = 0.955, counterBottom = 0.865;
+  const counterTop = 0.955, counterThickness = 0.045;
   const counterXMin = -2.23, counterXMax = 2.23;
   const counterZMin = -2.39, counterZMax = -1.65;
   const sinkXMin = sinkCenter.x - sinkOpening.width / 2, sinkXMax = sinkCenter.x + sinkOpening.width / 2;
@@ -951,7 +1023,7 @@ function buildKitchen(b, m) {
   sinkHole.moveTo(sinkXMin, sinkZMin); sinkHole.lineTo(sinkXMin, sinkZMax);
   sinkHole.lineTo(sinkXMax, sinkZMax); sinkHole.lineTo(sinkXMax, sinkZMin); sinkHole.closePath();
   counterShape.holes.push(sinkHole);
-  const counterGeometry = new THREE.ExtrudeGeometry(counterShape, { depth: 0.09, bevelEnabled: true, bevelSegments: 1, bevelThickness: 0.003, bevelSize: 0.003, curveSegments: 4 });
+  const counterGeometry = new THREE.ExtrudeGeometry(counterShape, { depth: counterThickness, bevelEnabled: true, bevelSegments: 1, bevelThickness: 0.003, bevelSize: 0.003, curveSegments: 4 });
   counterGeometry.rotateX(Math.PI / 2); counterGeometry.translate(0, counterTop, 0);
   addGeometryToBucket(b, "counter", m.stone, counterGeometry, [0, 0, 0]);
   {
@@ -982,9 +1054,14 @@ function buildKitchen(b, m) {
   addBox(b, "kitchen", m.olive, [4.24, 0.66, 0.42], [0, 1.78, -2.16]);
   // Handle-less push-to-open doors with a slim shadow gap along the lower edge (Paul 2026-10-29: make the top row more modern and technical), and the
   // far-left door is replaced by a built-in dish dryer (buildDishDryer).
-  for (const x of [-1.55, -0.52, 0.52, 1.55]) {
-    if (x !== -1.55) addBox(b, "kitchen", m.olive, [0.98, 0.61, 0.035], [x, 1.78, -1.94]);
-    if (x !== -1.55) addBox(b, "hardware", m.black, [0.96, 0.010, 0.006], [x, 1.4825, -1.9225]);
+  // Paul 2026-12-23: six even framed doors in place of three slabs, to match the base run, over a dark reveal; still without handles.
+  addBox(b, "hardware", m.black, [3.14, 0.60, 0.004], [0.538, 1.78, -1.9485]);
+  addBox(b, "hardware", m.black, [0.96, 0.010, 0.006], [-1.55, 1.4825, -1.9225]);
+  const UPPER_LEFT = -1.036, upperPitch = (2.112 - UPPER_LEFT) / 6;
+  for (let i = 0; i < 6; i++) {
+    const x = UPPER_LEFT + (i + 0.5) * upperPitch;
+    addGeometryToBucket(b, "kitchen", m.olive, cabinetFrontGeometry(upperPitch - 0.006, 0.61, { depth: 0.027, rail: 0.045, recess: 0.008 }), [x, 1.78, -1.9485]);
+    addBox(b, "hardware", m.black, [upperPitch - 0.02, 0.010, 0.006], [x, 1.4825, -1.9225]);
   }
   // Sink: exposed rim, sloped inner walls, brushed stainless basin floor, drain and a
   // restrained touchless gooseneck faucet. The sensor is visual only; no light.
@@ -6527,10 +6604,11 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     ]);
     shape(new THREE.TubeGeometry(spout, 12, 0.0042, 8, false), m.faucetSteel);
   });
+  const spongeFoam = new THREE.MeshStandardMaterial({ color: 0xdcb765 }), brushBristle = new THREE.MeshStandardMaterial({ color: 0xe9dcc0 }); // only their colours are used: the batch below bakes them into vertices
   buildPropGroup(scene, "sink-sponge-dish", [-1.50, counterY, -1.72], ({ shape, box }) => {
     shape(new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.056, 0.004], [0.059, 0.012], [0.052, 0.017], [0.030, 0.013], [0, 0.011]].map(([r, y]) => new THREE.Vector2(r, y)), 26), m.porcelain);
-    box(m.leafGreen, [0.080, 0.022, 0.052], [0.005, 0.027, 0.002], [0, 0.14, 0]); // the sponge sits in the dish, one corner proud
-    box(m.porcelain, [0.080, 0.008, 0.052], [0.005, 0.042, 0.002], [0, 0.14, 0]); // cream scrub face on top
+    box(spongeFoam, [0.084, 0.020, 0.054], [0.004, 0.024, 0.002], [0, 0.14, 0]); // honey-coloured foam, sitting in the dish
+    box(m.leafGreen, [0.084, 0.007, 0.054], [0.004, 0.0365, 0.002], [0, 0.14, 0]); // the thin green scouring face
   });
   // A real cloth, not stacked boxes (Paul 2026-12-09): a matte waffle-weave towel with rounded folds, a lifted corner and a terracotta stripe.
   // It keeps its own matte material (the shared hardware batch is glossy, 0.42 roughness), so it is one extra mesh and one extra draw call.
@@ -6541,14 +6619,16 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   buildPropGroup(scene, "sink-folded-towel", [-0.79, counterY, -1.79], ({ shape }) => {
     shape(buildFoldedTowelGeometry(), towelCloth);
   });
-  // sits 4.5 mm lower than the counter top, so the tilted bristle tips actually rest on the stone
-  buildPropGroup(scene, "sink-dish-brush", [-1.34, counterY - 0.0045, -1.735], ({ box, shape }) => {
-    // A small wooden dish brush leaning against the dish, bristles down: the everyday partner of the sponge, and no wall bracket to get wrong.
-    box(m.oak, [0.030, 0.016, 0.130], [0, 0.042, 0], [0.10, 0.18, 0]); // the back of the brush, tilted
-    shape(new THREE.CylinderGeometry(0.011, 0.013, 0.070, 12), m.oak, [0.006, 0.078, 0.060], [0.10, 0.18, 0]); // handle rising from the head
-    for (let row = 0; row < 2; row++) for (let col = 0; col < 5; col++) {
-      shape(new THREE.BoxGeometry(0.011, 0.018, 0.010), m.leafGreen, [-0.009 + col * 0.0105, 0.024 - row * 0.019, -0.050 + row * 0.030], [0.10, 0.18, 0]);
+  // A round-headed beech dish brush lying in front of the basin, bristles down, its handle rising a little (the old one read as loose blocks).
+  buildPropGroup(scene, "sink-dish-brush", [-1.372, counterY, -1.735], ({ shape }) => {
+    const turned = (profile, segments) => mergeVertices(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments).deleteAttribute("normal").deleteAttribute("uv"));
+    const wood = (geometry) => { geometry.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2)); geometry.computeVertexNormals(); return geometry; };
+    shape(wood(turned([[0, 0.017], [0.024, 0.017], [0.0275, 0.020], [0.028, 0.025], [0.024, 0.031], [0.012, 0.034], [0, 0.0345]], 24)), m.oak);
+    for (const [radius, count] of [[0.0215, 15], [0.0135, 9], [0.005, 4]]) for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2;
+      shape(new THREE.CylinderGeometry(0.0026, 0.0034, 0.0185, 5), brushBristle, [Math.cos(a) * radius, 0.0093, Math.sin(a) * radius], [Math.sin(a) * radius * 5, 0, -Math.cos(a) * radius * 5]);
     }
+    shape(wood(turned([[0, 0], [0.0075, 0.001], [0.0068, 0.03], [0.0062, 0.07], [0.0078, 0.12], [0.0088, 0.15], [0.0065, 0.166], [0, 0.169]], 12)), m.oak, [0.020, 0.0265, 0], [0, -0.1, -Math.PI / 2 + 0.09], [1, 1, 1]);
   });
   const sinkSoap = scene.getObjectByName("prop-sink-soap-dispenser");
   const sinkSponge = scene.getObjectByName("prop-sink-sponge-dish");
@@ -6578,7 +6658,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
   sinkStationInfoRef = () => JSON.parse(JSON.stringify(sinkStationBoxes));
 
   scene.updateMatrixWorld(true); // the station props were just created; merge in world space so they land where they belong
-  mergeWorldTintedMeshes([kettle, riceCooker, saucepan, counterMugs, ...sinkStationProps], [m.steel, m.black, m.mugGlaze, m.mugCoffee, m.porcelain, m.faucetSteel, m.leafGreen, m.oak], "prop-countertop-hardware-shared");
+  mergeWorldTintedMeshes([kettle, riceCooker, saucepan, counterMugs, ...sinkStationProps], [m.steel, m.black, m.mugGlaze, m.mugCoffee, m.porcelain, m.faucetSteel, m.leafGreen, m.oak, spongeFoam, brushBristle], "prop-countertop-hardware-shared");
 
   // One reduced solid-wood board leans against the wok-side backsplash; the former island board is removed.
   const cuttingBoard = buildPropGroup(scene, "cutting-board", [0, 0, 0], ({ shape }) => {
@@ -6603,14 +6683,30 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     // basin, drying after a wash, and the stove wall is left clean.
     const orient = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
     board.applyQuaternion(orient);
-    const x = 2.12, z = -2.03, y = counterY + thickness / 2 + 0.0030; // lying flat; the 3 mm covers the counter's front bevel under the board
+    const x = 2.085, z = -2.03, y = counterY + thickness / 2 + 0.0030; // lying flat; the 3 mm covers the counter's front bevel under the board
     shape(board, m.oak, [x, y, z]);
   });
   cuttingBoard.userData.nominalSizeM = [0.255, 0.315, 0.0195];
   // Oil has moved to the wok counter beside the paper pack. Keep a small salt cellar at the island end.
   buildPropGroup(scene, "counter-seasoning", [0, counterY, 0], ({ shape }) => {
-    shape(new THREE.CylinderGeometry(0.039, 0.043, 0.115, 8), m.porcelain, [1.84, 0.058, -1.96]);
-    shape(new THREE.CylinderGeometry(0.041, 0.041, 0.022, 8), m.stone, [1.84, 0.127, -1.96]);
+    // An open stoneware salt pot: a 4 mm wall you can see at the lip, a waist, coarse salt heaped inside and a small oak spoon (it was an eight-sided block).
+    const pot = [[0, 0], [0.034, 0], [0.038, 0.004], [0.043, 0.024], [0.0435, 0.046], [0.039, 0.064], [0.0385, 0.070], [0.0415, 0.077], [0.0405, 0.0795], [0.0375, 0.0785], [0.0350, 0.070], [0.0355, 0.062], [0.030, 0.0655], [0.018, 0.0705], [0, 0.0725]];
+    const stoneware = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, vertexColors: true });
+    const tint = (geometry, paint) => {
+      const p = geometry.attributes.position, colors = [];
+      for (let i = 0; i < p.count; i++) new THREE.Color(paint(Math.hypot(p.getX(i), p.getZ(i)), p.getY(i), i)).toArray(colors, i * 3);
+      geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); geometry.deleteAttribute("uv"); geometry.deleteAttribute("normal"); return geometry;
+    };
+    const body = new THREE.LatheGeometry(pot.map(([r, y]) => new THREE.Vector2(r, y)), 32); body.deleteAttribute("uv"); body.deleteAttribute("normal");
+    shape(tint(mergeVertices(body), (r, y, i) => {
+      if (r < 0.0352 && y > 0.06) return 0xf7f4ec; // the salt
+      if (y > 0.0765) return 0x9a7350; // bare clay where the glaze breaks at the lip
+      if (y < 0.012) return 0xa98563; // unglazed foot
+      return i % 5 === 0 ? 0xbdb199 : 0xc6bba3;
+    }), stoneware, [1.80, 0, -1.90]);
+    const spoon = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.012, 0.068, 0), new THREE.Vector3(0.020, 0.082, 0.004), new THREE.Vector3(0.050, 0.103, 0.008), new THREE.Vector3(0.076, 0.124, 0.012)]), 10, 0.0036, 7, false);
+    shape(tint(spoon, () => 0x9c6b3d), stoneware, [1.80, 0, -1.90], [0, 0.6, 0]);
+    shape(tint(new THREE.SphereGeometry(0.0062, 8, 6), () => 0x9c6b3d), stoneware, [1.80 + 0.0696, 0.1245, -1.90 - 0.033]);
   });
 
   // One mood-slot keeps the small tabletop centerpiece easy to replace later.
@@ -8277,8 +8373,8 @@ function buildRoom03WokTools(scene) {
 // free right end. One merged vertex-colour mesh; every piece stands on the counter top (0.955).
 function buildRoom03CounterFresh(scene) {
   const TOP = 0.955;
-  const parts = [];
-  const add = (geometry, hex, position, rotation = [0, 0, 0], scale = [1, 1, 1], local = null, localRotation = [0, 0, 0]) => {
+  const parts = [], glazed = []; // glazed: glass, glaze and fruit skin, which need a shine the matte bread and board must not have
+  const add = (geometry, hex, position, rotation = [0, 0, 0], scale = [1, 1, 1], local = null, localRotation = [0, 0, 0], into = parts) => {
     if (local) geometry.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...local), new THREE.Quaternion().setFromEuler(new THREE.Euler(...localRotation)), new THREE.Vector3(1, 1, 1))); // a part placed inside a rotated group
     geometry.applyMatrix4(new THREE.Matrix4().compose(
       new THREE.Vector3(...position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(...scale),
@@ -8290,9 +8386,18 @@ function buildRoom03CounterFresh(scene) {
     }
     geometry.deleteAttribute("uv");
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    parts.push(geometry);
+    into.push(geometry);
   };
   const lathe = (profile, segments) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments);
+  // A turned shape painted point by point: paint(angle, height 0..1, radius) returns a colour. The seam is welded, so the skin stays smooth all round.
+  const turned = (profile, segments, paint, position, rotation = [0, 0, 0], into = glazed) => {
+    const geometry = mergeVertices(lathe(profile, segments).deleteAttribute("uv").deleteAttribute("normal")), p = geometry.attributes.position, colors = [];
+    const top = Math.max(...profile.map(([, y]) => y));
+    for (let i = 0; i < p.count; i++) new THREE.Color(paint(Math.atan2(p.getZ(i), p.getX(i)), p.getY(i) / top, Math.hypot(p.getX(i), p.getZ(i)))).toArray(colors, i * 3);
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); geometry.computeVertexNormals();
+    geometry.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(1, 1, 1)));
+    into.push(geometry);
+  };
   // Board and boule at x 0.04, z -2.06.
   const BX = 0.04, BZ = -2.06, BOARD_H = 0.02;
   add(new THREE.CylinderGeometry(0.135, 0.135, BOARD_H, 28), 0xb88b5b, [BX, TOP + BOARD_H / 2, BZ]);
@@ -8345,27 +8450,59 @@ function buildRoom03CounterFresh(scene) {
   add(new THREE.SphereGeometry(0.033, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xe0b92d, [LX, TOP + 0.0004, LZ], [0, 0.4, 0], [1.25, 1, 1]);
   add(new THREE.CylinderGeometry(0.0325, 0.0325, 0.0008, 16), 0xf3e28f, [LX, TOP + 0.0006, LZ], [0, 0.4, 0], [1.25, 1, 1]);
   for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(0.058, 0.0006, 0.0014), 0xfaf1c4, [LX, TOP + 0.0011, LZ], [0, 0.4 + k * Math.PI / 6, 0], [1, 1, 1]);
-  // Bowl of fruit at x 2.02, z -2.04: glazed cream bowl, four apples around and one on top, one orange.
-  const FX = 2.02, FZ = -2.04;
-  add(lathe([[0, 0], [0.05, 0], [0.058, 0.006], [0.098, 0.04], [0.108, 0.07], [0.102, 0.072], [0.092, 0.05], [0.05, 0.016], [0, 0.014]], 20), 0xd9cdb8, [FX, TOP, FZ]);
-  const fruit = [[0.045, 0.0, 0xb5342b], [-0.04, 0.02, 0x9bb04a], [0.0, -0.045, 0xc43f30], [-0.005, 0.048, 0xa7b552], [0.005, 0.0, 0xd9822b]];
-  fruit.forEach(([dx, dz, hex], i) => {
-    const radius = i === 4 ? 0.036 : 0.034, lift = i === 4 ? 0.058 : 0.034;
-    add(new THREE.SphereGeometry(radius, 12, 9), hex, [FX + dx, TOP + lift + radius * 0.85, FZ + dz], [0, i, 0], [1, 0.9, 1]);
-  });
-  add(new THREE.CylinderGeometry(0.0012, 0.0016, 0.012, 4), 0x5a4630, [FX + 0.045, TOP + 0.034 + 0.034 * 1.7, FZ]);
-  // Two unbranded squeeze bottles set out while preparing food: muted tomato ketchup and mustard.
-  // They stand in front of the cutting board, clear of the oil bottle and the fruit bowl.
-  const squeeze = (x, color) => {
-    const profile = [[0,0],[0.031,0],[0.034,0.008],[0.034,0.113],[0.030,0.135],[0.017,0.151],[0.016,0.16],[0,0.16]];
-    add(lathe(profile, 16), color, [x, TOP, -1.94]);
-    add(new THREE.CylinderGeometry(0.017, 0.017, 0.012, 12), 0xe8dfca, [x, TOP + 0.164, -1.94]);
-    add(new THREE.CylinderGeometry(0.0343, 0.0343, 0.047, 16), 0xe1d5bf, [x, TOP + 0.075, -1.94]);
-    // A simple color mark on the blank label distinguishes the two sauces without a brand or text.
-    add(new THREE.CircleGeometry(0.010, 12), color, [x, TOP + 0.075, -1.905]);
+  // A bowl of fruit standing ON the oak board at the right end (its foot used to pass through the board), with an orange cut open in front of it.
+  const BOARD_TOP = TOP + 0.003 + 0.0195, FX = 2.075, FZ = -2.085, bowlY = BOARD_TOP - 0.0005;
+  turned([[0, 0], [0.046, 0], [0.049, 0.007], [0.060, 0.012], [0.086, 0.032], [0.101, 0.058], [0.1045, 0.072], [0.1025, 0.0745], [0.0995, 0.072], [0.095, 0.058], [0.080, 0.036], [0.054, 0.019], [0, 0.016]], 40,
+    (a, h, r) => (h > 0.93 ? 0xb9713f : h > 0.60 && h < 0.80 && r > 0.098 ? 0x5f7d86 : 0xe6dcc8), [FX, bowlY, FZ]);
+  const mix = (from, to, t) => new THREE.Color(from).lerp(new THREE.Color(to), Math.min(1, Math.max(0, t)));
+  const APPLE = [[0, 0.007], [0.007, 0.002], [0.014, 0], [0.023, 0.006], [0.031, 0.020], [0.0338, 0.036], [0.0328, 0.049], [0.027, 0.0585], [0.018, 0.0615], [0.009, 0.058], [0.0035, 0.052], [0, 0.0505]];
+  const apple = (dx, y, dz, tilt, skin, blush, turn) => {
+    turned(APPLE, 24, (a, h, r) => {
+      if (h > 0.8 && r < 0.012) return 0x9a8a3c; // the green-brown hollow round the stem
+      const streak = 0.5 + 0.28 * Math.sin(a * 11 + turn) + 0.22 * Math.sin(a * 23 + turn * 3);
+      return mix(skin, blush, 0.55 + 0.55 * Math.cos(a - turn) + 0.35 * (streak - 0.5) + 0.25 * (h - 0.5));
+    }, [FX + dx, bowlY + y, FZ + dz], tilt);
+    const stem = new THREE.Vector3(0, 0.060, 0).applyEuler(new THREE.Euler(...tilt));
+    add(new THREE.CylinderGeometry(0.0016, 0.0011, 0.020, 6), 0x5a4630, [FX + dx + stem.x, bowlY + y + stem.y, FZ + dz + stem.z], [tilt[0] + 0.25, 0, tilt[2] - 0.2]);
   };
-  squeeze(1.56, 0x963b30);
-  squeeze(1.66, 0xb99a45);
+  apple(0.037, 0.020, 0.018, [0.10, 0, -0.16], 0xd9a14a, 0xa8261f, 1.4);
+  apple(-0.034, 0.020, 0.024, [0.14, 0, 0.18], 0xb9bd55, 0xa3ad45, 0.6);
+  apple(-0.002, 0.021, -0.040, [-0.18, 0, 0.05], 0xdca64f, 0xb03024, 2.2);
+  apple(0.002, 0.064, 0.002, [0.16, 0, 0.12], 0xe0b055, 0xb22a22, 1.7);
+  // The cut orange: a whole-skin half lying back on the board, face up to the room, with pith, ten segments and their pale walls.
+  const OX = 2.10, OZ = -1.925, OR = 0.034, faceTilt = [0.62, 0, -0.12], orangeY = BOARD_TOP + OR * 0.90;
+  const onFace = (geometry, hex, lift, spin = 0) => add(geometry, hex, [OX, orangeY, OZ], faceTilt, [1, 1, 1], [0, lift, 0], [-Math.PI / 2, 0, spin], glazed);
+  add(new THREE.SphereGeometry(OR, 26, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0xd97a1f, [OX, orangeY, OZ], faceTilt, [1, 1, 1], null, [0, 0, 0], glazed);
+  onFace(new THREE.RingGeometry(OR * 0.90, OR, 32), 0xdd8226, 0.0002);
+  onFace(new THREE.CircleGeometry(OR * 0.905, 32), 0xf4dfb0, 0.0003);
+  for (let k = 0; k < 10; k++) onFace(new THREE.CircleGeometry(OR * 0.74, 5, 0.055, Math.PI / 5 - 0.11).translate(OR * 0.085 * Math.cos(Math.PI / 10), OR * 0.085 * Math.sin(Math.PI / 10), 0), k % 3 ? 0xe88a25 : 0xee9a35, 0.0007, k * Math.PI / 5);
+  // Two sauces in glass, two different shapes (Paul 2026-12-23: the old pair read as toy squeeze bottles): a slim-necked tomato ketchup bottle and a squat mustard jar.
+  // Paper labels carry a drawn tomato and a drawn mustard flower instead of a brand or words.
+  const SAUCE_Z = -1.95, label = (x, radius, y, height, lines, tilt) => {
+    const wrap = (r, h, at, hex) => add(new THREE.CylinderGeometry(r, r, h, 26, 1, true, -1.25, 2.5), hex, [x, TOP + at, SAUCE_Z], [0, tilt, 0]);
+    wrap(radius + 0.0006, height, y, 0xf0e6d0);
+    for (const s of [-1, 1]) wrap(radius + 0.0009, 0.0022, y + s * (height / 2 - 0.005), lines);
+    return (geometry, hex, dx, dy, lift) => { // a small flat shape on the curved front of the label
+      const a = dx / radius;
+      add(geometry, hex, [x + Math.sin(a + tilt) * (radius + 0.0009 + lift), TOP + y + dy, SAUCE_Z + Math.cos(a + tilt) * (radius + 0.0009 + lift)], [0, a + tilt, 0]);
+    };
+  };
+  const KX = 1.545, MX = 1.655;
+  turned([[0, 0.002], [0.026, 0], [0.0305, 0.004], [0.031, 0.012], [0.031, 0.092], [0.029, 0.106], [0.0215, 0.128], [0.0150, 0.146], [0.0135, 0.160], [0.0150, 0.162], [0.0150, 0.166], [0, 0.166]], 28,
+    (a, h) => (h > 0.93 ? 0xd9cbb8 : h > 0.86 ? 0x7b2a20 : mix(0x7d1710, 0xa3261a, h * 1.3)), [KX, TOP, SAUCE_Z]);
+  turned([[0, 0.164], [0.0168, 0.164], [0.0174, 0.166], [0.0174, 0.181], [0.0162, 0.1835], [0, 0.1838]], 22, () => 0xf1e9da, [KX, TOP, SAUCE_Z]);
+  const onKetchup = label(KX, 0.031, 0.052, 0.058, 0x9c2b20, 0.10);
+  onKetchup(new THREE.CircleGeometry(0.0108, 22).scale(1.12, 0.94, 1), 0xb8322a, 0, -0.002, 0.0006);
+  for (let k = 0; k < 5; k++) onKetchup(new THREE.CircleGeometry(0.0046, 3).scale(0.42, 1, 1).translate(0, 0.0032, 0).rotateZ((k - 2) * 0.72), 0x4f6b3a, 0, 0.0065, 0.0012);
+  turned([[0, 0.002], [0.030, 0], [0.0355, 0.004], [0.0365, 0.012], [0.0365, 0.064], [0.0345, 0.074], [0.0305, 0.080], [0.0305, 0.086], [0, 0.086]], 30,
+    (a, h) => (h > 0.90 ? 0xe5d9b8 : mix(0xa9761c, 0xc79a32, h * 1.2)), [MX, TOP, SAUCE_Z]);
+  turned([[0, 0.084], [0.0332, 0.084], [0.0338, 0.086], [0.0338, 0.098], [0.0322, 0.1002], [0, 0.1006]], 30, () => 0xb79255, [MX, TOP, SAUCE_Z]);
+  const onMustard = label(MX, 0.0365, 0.039, 0.044, 0xb98a2a, -0.12);
+  for (let k = 0; k < 4; k++) onMustard(new THREE.CircleGeometry(0.0052, 12).scale(0.8, 1, 1).translate(0, 0.0056, 0).rotateZ(k * Math.PI / 2 + Math.PI / 4), 0xdcae2e, 0, 0, 0.0006);
+  onMustard(new THREE.CircleGeometry(0.0024, 10), 0x7d6a24, 0, 0, 0.0012);
+  const glazedGeometry = mergeGeometries(glazed, false); glazed.forEach((part) => part.dispose()); glazedGeometry.computeVertexNormals();
+  const glazedMesh = new THREE.Mesh(glazedGeometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.24 }));
+  glazedMesh.name = "room03-counter-glazed"; glazedMesh.userData.category = "household-props"; glazedMesh.castShadow = true; glazedMesh.receiveShadow = true; scene.add(glazedMesh);
   const geometry = mergeGeometries(parts, false);
   parts.forEach((part) => part.dispose());
   geometry.computeVertexNormals();
@@ -8376,9 +8513,10 @@ function buildRoom03CounterFresh(scene) {
   scene.add(mesh);
   mesh.updateMatrixWorld(true);
   return {
-    vertices: geometry.attributes.position.count, mesh,
+    vertices: geometry.attributes.position.count + glazedGeometry.attributes.position.count, mesh,
+    fruitBowl: { footY: bowlY, x: FX, z: FZ, footRadius: 0.049 },
     bread: { dimensionsMm: [253, 123, 98], boardEmbedMm: 2, style: "golden quick-bread loaf in a metal pan" },
-    bounds: () => { scene.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(mesh); return { min: box.min.toArray(), max: box.max.toArray() }; },
+    bounds: () => { scene.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(mesh).union(new THREE.Box3().setFromObject(glazedMesh)); return { min: box.min.toArray(), max: box.max.toArray() }; },
   };
 }
 
@@ -9123,7 +9261,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   // Soft reflections (ported from Room 02): a tiny made-up room - pale ceiling, warm floor, one bright window panel - baked into an
   // environment map and given ONLY to the metals and glazes below. scene.environment stays unset, so walls, floor and wood keep their
   // exact lighting and no existing luminance check moves. Zero new meshes, zero draw calls.
-  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterBottleGlass: 0.88, waterSetGlass: 1.1 };
+  const reflectiveBase = { wokSteel: 0.15, hoodSteel: 0.2, steel: 0.3, brass: 0.9, satinBrass: 1.0, sinkSteel: 0.5, faucetSteel: 0.9, mugGlaze: 0.45, porcelain: 0.35, red: 0.4, oilGlass: 0.5, waterBottleGlass: 0.88, waterSetGlass: 1.1 };
   const reflectionMoodScale = { daylight: 1, golden: 0.8, movie: 0.3, night: 0.3, dinner: 0.6, sunday: 0.9, thanksgiving: 0.6 };
   const reflectionEnv = (() => {
     const room = new THREE.Scene();
@@ -10962,7 +11100,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     const tablewareInfo = tablewareGroup ? { foodVariant: tablewareGroup.getObjectByName("room03-tableware-food")?.geometry === tablewareGroup.userData.foodVariants?.thanksgiving ? "turkey" : "chicken", vertices: tablewareGroup.userData.vertices, meshes: tablewareGroup.children.filter((child) => child.isMesh).length, settings: tablewareGroup.userData.settings, materials: tablewareGroup.userData.materials, colors: tablewareGroup.userData.colors, extras: tablewareGroup.userData.extras } : null;
     const coffeeMakerInfo = scene.getObjectByName("prop-drip-coffee-maker")?.userData.brewer || null;
     const mainSinkInfo = { ...kitchenFixtures.sink, openingClear: sinkOpeningClear, basinFloorVisible, basinFinish: "brushed stainless steel", basinBottomY: kitchenFixtures.sink.bottomY, faucet: "center-rear high-arc gooseneck (visual only)", faucetMount: "centered on rear deck near backsplash", rearDeckOffsetMm: kitchenFixtures.sink.mountFromRearMm, control: "70 mm raised side lever with discreet infrared outlet sensor", leverLengthMm: 70, smartSensorVisualOnly: true };
-    return { room03LivingDetails: { ...room03LivingDetails.furnitureFit, fit: room03LivingDetails.fit, vertices: room03LivingDetails.vertices }, dishDryer: dishDryer.info(), credenza: credenza ? credenza.info() : null, thanksgivingDecor: thanksgivingInfo, paperNapkinPack: paperNapkinInfo, moodLook: { fields: MOOD_LOOK_FIELDS, moods: MOOD_LOOK }, tableware: tablewareInfo, screenContent, courtyardMap, renderFrame: renderer.info.render.frame, plaque, lounge, footToBody, diningChairQA, contactShadow: contactShadowInfo, lightMetrics, reflections: { envReady: Boolean(reflectionEnv), materials: Object.fromEntries(Object.keys(reflectiveBase).filter((k) => materials[k]).map((k) => [k, { hasEnv: materials[k].envMap === reflectionEnv, intensity: materials[k].envMapIntensity }])), sceneEnvironment: scene.environment !== null }, centerpieceFit, waterSet: scene.getObjectByName("prop-tabletop-water-set")?.userData.measure ?? null, wallpaper: grasscloth.info(), entryNook: entryNook.info(), nookDecor: { vertices: nookDecor.vertices, bounds: nookDecor.bounds() }, pendantPaper: (() => { const paper = scene.getObjectByName("pendant-paper-tiers"); const box = new THREE.Box3().setFromObject(scene.getObjectByName("room03-pendant-tiered")); return paper ? { tiers: PENDANT_TIERS.radii.length, radiiMm: PENDANT_TIERS.radii.map((r) => Math.round(r * 1000)), emissive: paper.material.emissiveIntensity, materialName: paper.material.name, vertices: paper.geometry.attributes.position.count, bounds: { min: box.min.toArray(), max: box.max.toArray() } } : null; })(), yardView, ottoman: { ...loungeOttoman.userData.measure(), meshes: loungeOttoman.children.length, vertices: loungeOttoman.children.reduce((n, child) => n + (child.geometry?.attributes.position.count || 0), 0) }, wallArtChoice: wallArt.choice, wallArtMean: { "cable-car": wallArt.regionMean("cable-car"), "redwood-path": wallArt.regionMean("redwood-path"), "lamp-wall": wallArt.regionMean("lamp-wall") }, lampWallArt: { bounds: boxFor("prop-room03-wall-art-lamp-wall"), imageBounds: wallArt.assets.lampWall.image.userData.bounds, status: wallArt.assets.lampWall.status }, title: ROOM_TITLE, dimensions: ROOM, mood: currentMood, yardLoaded, wallArtLoaded, wallArtAssets, moodSlots: moodSlotInfo, wallArtTextureSize: [wallArt.assets.cableCar.texture?.image?.naturalWidth || wallArt.assets.cableCar.texture?.image?.width || 0, wallArt.assets.cableCar.texture?.image?.naturalHeight || wallArt.assets.cableCar.texture?.image?.height || 0], wallArtColorSpace: wallArt.texture?.colorSpace || null, wallArtMaterial: wallArtImagePlane?.material?.type || null, wallArtLight: wallArtImagePlane ? wallArtImagePlane.material.color.toArray().map((v) => Number(v.toFixed(3))) : null, wallArtReceivesShadow: wallArtImagePlane?.receiveShadow ?? null, wallArtBounds: boxFor("prop-room03-wall-art"), wallArtCorners, wallArtPixels, wokZone, wokTile, wallArtClearanceBounds: { beams: boxFor("merged-structure"), hood: boxFor("merged-hood"), upperCabinets: boxFor("merged-kitchen") }, furniture: { ...furniture.status, urls: furniture.urls, tabletopEdgeHeightDeviation: furniture.tabletopEdgeHeightDeviation }, furnitureAssets, furnitureBounds: { table: boxFor("room03-table-glb"), chairs: chairBounds, pendant: boxFor("room03-pendant-tiered") }, propBounds, propGeometry, cuttingBoardFit, wokOliveOil: { vertices: wokOliveOil.vertices, material: wokOliveOil.material, bounds: wokOliveOil.bounds, supportY: wokOliveOil.supportY, gapMm: wokOliveOil.gapMm, embedMm: wokOliveOil.embedMm }, utensilCrockFit, pantryJarFit, electricKettleFit, dripCoffeeMakerFit, riceCookerFit, saucepanFit, windowBounds: { slider: boxFor("glass-slider-panel"), ajar: boxFor("glass-slider-panel-ajar") }, plantLeafCount: 0, plantLeafVerticesPerBlade: 0, lamps: lampInfo, curtains: room03Curtains.info(), kitchenHub: { vertices: kitchenHub.vertices, bounds: kitchenHub.bounds() }, wokTools: { vertices: wokTools.vertices, bounds: wokTools.bounds(), utensils: wokTools.utensils.map((tool) => ({ ...tool, heightMm: Math.round((tool.bounds.max[1] - tool.bounds.min[1]) * 1000) })), spiceJars: wokTools.spiceJars }, mainSink: mainSinkInfo, coffeeMaker: coffeeMakerInfo, wokOven: (() => { const item = scene.userData.wokOven; const bottom = item.centerY - item.height / 2; const top = item.centerY + item.height / 2; const counterBottom = item.counterBottomY; return { style: "built-in under-counter oven", nominalSizeMm: [Math.round(item.width * 1000), Math.round(item.height * 1000), Math.round(item.depth * 1000)], bayMm: [Math.round(item.bay.width * 1000), Math.round((item.bay.top - item.bay.bottom) * 1000)], sideClearanceMm: Math.round((item.bay.width - item.width) * 500), lowerClearanceMm: Math.round((bottom - 0.12) * 1000), upperClearanceMm: Math.round((counterBottom - top) * 1000), rearClearanceMm: Math.round((2.94 - item.backX) * 1000), controls: 0, display: item.display, handle: item.handle, cabinetPulls: item.cabinetPulls, cabinetPullOffsetFromOvenMm: item.cabinetPullOffsetFromOvenMm, displayPanelMm: [240, 60], glassMaterial: materials.ovenGlass.type, transparentGlass: materials.ovenGlass.transparent }; })(), wokMitts: (() => { const item = scene.userData.wokMitts; const box = new THREE.Box3().setFromObject(item.mesh); return { count: item.count, hookCount: item.hookCount, occupiedHooks: item.occupiedHooks, bounds: { min: box.min.toArray(), max: box.max.toArray(), size: box.getSize(new THREE.Vector3()).toArray() }, reachHeightMm: Math.round((box.min.y + box.max.y) * 500), lowerClearanceToCounterMm: item.lowerClearanceToCounterMm, vertices: item.mesh.geometry.attributes.position.count, shape: "one distinct thumb and four-finger mitt silhouette", pattern: item.pattern, print: { leaves: item.leafMotifs, flowers: item.flowerMotifs }, colorFamily: "cream cotton with sage botanical print", materialRoughness: item.mesh.material.roughness }; })(), counterFresh: { vertices: counterFresh.vertices, bounds: counterFresh.bounds(), bread: counterFresh.bread }, lampBlanket: { vertices: lampBlanket.vertices, bounds: lampBlanket.bounds(), legFit: lampBlanket.legFit }, credenzaDecor: { vertices: credenzaDecor.vertices, bounds: credenzaDecor.bounds(), cups: credenzaDecor.cups, keepsake: credenzaDecor.keepsake }, entryWallDetails: { vertices: entryWallDetails.vertices, bounds: entryWallDetails.bounds(), clock: entryWallDetails.clock, corkboard: entryWallDetails.corkboard, hooks: entryWallDetails.hooks, tote: entryWallDetails.tote, redTote: entryWallDetails.redTote, cap: entryWallDetails.cap, shelf: entryWallDetails.shelf }, softForms, cookbookCount: cookbookGroup?.userData.bookCount || 0, storageBoxCount: cookbookGroup?.userData.storageBoxCount || 0, counterMugCount: scene.getObjectByName("prop-counter-mugs")?.userData.mugCount || 0, wokSupport: { bounds: wokCabinetBounds, counter: wokCounterBounds, counterBottomY: wokCounterBounds ? wokCounterBounds.min[1] : null, counterTopY: wokCounterBounds ? wokCounterBounds.max[1] : null }, sceneBounds: { kitchen: boxFor("merged-kitchen"), counter: boxFor("merged-counter"), structure: boxFor("merged-structure"), hood: boxFor("merged-hood"), sideKitchen: boxFor("merged-side-kitchen"), wokBase: categoryBoxFor("wok-base-cabinet") }, materialColors: { wall: `#${materials.wall.color.getHexString()}`, cabinet: `#${materials.olive.color.getHexString()}`, hood: `#${materials.hoodSteel.color.getHexString()}`, ceiling: `#${materials.ceiling.color.getHexString()}`, windowBeam: `#${materials.windowBeam.color.getHexString()}`, beam: `#${materials.beam.color.getHexString()}`, floor: `#${materials.floor.color.getHexString()}` }, materialEmissiveIntensity: { ceiling: materials.ceiling.emissiveIntensity, windowBeam: materials.windowBeam.emissiveIntensity }, edgeRadii: EDGE_RADIUS_BY_CATEGORY, roundingSegments: ROUNDING_SEGMENTS, vertices, triangles, meshes, drawCallsLastFrame: renderer.info.render.calls, categories, rug: rugBounds, rugSamples: { rug: project([1.22, 0.022, 0.5]), floorBesideRug: project([1.72, 0.002, 0.5]) }, floorSamples: { farFromWindow: project([1.72, 0.002, 0.5]) }, pixelRatio: renderer.getPixelRatio(), canvas: [renderer.domElement.width, renderer.domElement.height], camera: camera.position.toArray(), cameraTarget: controls.target.toArray(), cameraFov: camera.fov, viewport: [stage.clientWidth, stage.clientHeight], wokOpeningWidth: 0, projectedRegions: { dining: project([0, 0.76, 0.5]), kitchen: project([0, 1.2, -2.0]), countertop: project([0, 0.955, -2.03]), cabinetSample: project([-0.52, 1.78, -1.9225]), pendant: project([0, 1.98, 0.15]), wallArt: project([2.908, 1.52, -0.02]), wokDoor: project(scene.getObjectByName("wok-kitchen-sloped-hood")?.position.toArray() || [2.68, 1.72, 1.68]), wokBowl: project(scene.getObjectByName("wok-kitchen-wok")?.position.toArray() || [2.64, 0.98, 1.68]), wokHood: project(scene.getObjectByName("wok-kitchen-sloped-hood")?.position.toArray() || [2.68, 1.72, 1.68]), wokGlow: project(scene.getObjectByName("wok-kitchen-hood-light")?.position.toArray() || [2.62, 1.55, 1.68]), wokBase: project([wokCabinetBounds.min[0] + wokCabinetBounds.size[0] / 2, wokCabinetBounds.min[1] + wokCabinetBounds.size[1] / 2, wokCabinetBounds.min[2] + wokCabinetBounds.size[2] / 2]), doorReveal: project(scene.getObjectByName("wok-kitchen-hood-light")?.position.toArray() || [2.62, 1.55, 1.68]), doorPanel: project([2.9, 1.62, 0.78]), wokOpening: project(scene.getObjectByName("wok-kitchen-wok")?.position.toArray() || [2.64, 0.98, 1.68]), wallBesideWok: project([2.9, 1.62, 0.78]), floorLamp: project(lampInfo["floor-reading-lamp"].center) } };
+    return { room03LivingDetails: { ...room03LivingDetails.furnitureFit, fit: room03LivingDetails.fit, vertices: room03LivingDetails.vertices }, dishDryer: dishDryer.info(), credenza: credenza ? credenza.info() : null, thanksgivingDecor: thanksgivingInfo, paperNapkinPack: paperNapkinInfo, moodLook: { fields: MOOD_LOOK_FIELDS, moods: MOOD_LOOK }, tableware: tablewareInfo, screenContent, courtyardMap, renderFrame: renderer.info.render.frame, plaque, lounge, footToBody, diningChairQA, contactShadow: contactShadowInfo, lightMetrics, reflections: { envReady: Boolean(reflectionEnv), materials: Object.fromEntries(Object.keys(reflectiveBase).filter((k) => materials[k]).map((k) => [k, { hasEnv: materials[k].envMap === reflectionEnv, intensity: materials[k].envMapIntensity }])), sceneEnvironment: scene.environment !== null }, centerpieceFit, waterSet: scene.getObjectByName("prop-tabletop-water-set")?.userData.measure ?? null, wallpaper: grasscloth.info(), entryNook: entryNook.info(), nookDecor: { vertices: nookDecor.vertices, bounds: nookDecor.bounds() }, pendantPaper: (() => { const paper = scene.getObjectByName("pendant-paper-tiers"); const box = new THREE.Box3().setFromObject(scene.getObjectByName("room03-pendant-tiered")); return paper ? { tiers: PENDANT_TIERS.radii.length, radiiMm: PENDANT_TIERS.radii.map((r) => Math.round(r * 1000)), emissive: paper.material.emissiveIntensity, materialName: paper.material.name, vertices: paper.geometry.attributes.position.count, bounds: { min: box.min.toArray(), max: box.max.toArray() } } : null; })(), yardView, ottoman: { ...loungeOttoman.userData.measure(), meshes: loungeOttoman.children.length, vertices: loungeOttoman.children.reduce((n, child) => n + (child.geometry?.attributes.position.count || 0), 0) }, wallArtChoice: wallArt.choice, wallArtMean: { "cable-car": wallArt.regionMean("cable-car"), "redwood-path": wallArt.regionMean("redwood-path"), "lamp-wall": wallArt.regionMean("lamp-wall") }, lampWallArt: { bounds: boxFor("prop-room03-wall-art-lamp-wall"), imageBounds: wallArt.assets.lampWall.image.userData.bounds, status: wallArt.assets.lampWall.status }, title: ROOM_TITLE, dimensions: ROOM, mood: currentMood, yardLoaded, wallArtLoaded, wallArtAssets, moodSlots: moodSlotInfo, wallArtTextureSize: [wallArt.assets.cableCar.texture?.image?.naturalWidth || wallArt.assets.cableCar.texture?.image?.width || 0, wallArt.assets.cableCar.texture?.image?.naturalHeight || wallArt.assets.cableCar.texture?.image?.height || 0], wallArtColorSpace: wallArt.texture?.colorSpace || null, wallArtMaterial: wallArtImagePlane?.material?.type || null, wallArtLight: wallArtImagePlane ? wallArtImagePlane.material.color.toArray().map((v) => Number(v.toFixed(3))) : null, wallArtReceivesShadow: wallArtImagePlane?.receiveShadow ?? null, wallArtBounds: boxFor("prop-room03-wall-art"), wallArtCorners, wallArtPixels, wokZone, wokTile, wallArtClearanceBounds: { beams: boxFor("merged-structure"), hood: boxFor("merged-hood"), upperCabinets: boxFor("merged-kitchen") }, furniture: { ...furniture.status, urls: furniture.urls, tabletopEdgeHeightDeviation: furniture.tabletopEdgeHeightDeviation }, furnitureAssets, furnitureBounds: { table: boxFor("room03-table-glb"), chairs: chairBounds, pendant: boxFor("room03-pendant-tiered") }, propBounds, propGeometry, cuttingBoardFit, wokOliveOil: { vertices: wokOliveOil.vertices, material: wokOliveOil.material, bounds: wokOliveOil.bounds, supportY: wokOliveOil.supportY, gapMm: wokOliveOil.gapMm, embedMm: wokOliveOil.embedMm }, utensilCrockFit, pantryJarFit, electricKettleFit, dripCoffeeMakerFit, riceCookerFit, saucepanFit, windowBounds: { slider: boxFor("glass-slider-panel"), ajar: boxFor("glass-slider-panel-ajar") }, plantLeafCount: 0, plantLeafVerticesPerBlade: 0, lamps: lampInfo, curtains: room03Curtains.info(), kitchenHub: { vertices: kitchenHub.vertices, bounds: kitchenHub.bounds() }, wokTools: { vertices: wokTools.vertices, bounds: wokTools.bounds(), utensils: wokTools.utensils.map((tool) => ({ ...tool, heightMm: Math.round((tool.bounds.max[1] - tool.bounds.min[1]) * 1000) })), spiceJars: wokTools.spiceJars }, mainSink: mainSinkInfo, coffeeMaker: coffeeMakerInfo, wokOven: (() => { const item = scene.userData.wokOven; const bottom = item.centerY - item.height / 2; const top = item.centerY + item.height / 2; const counterBottom = item.counterBottomY; return { style: "built-in under-counter oven", nominalSizeMm: [Math.round(item.width * 1000), Math.round(item.height * 1000), Math.round(item.depth * 1000)], bayMm: [Math.round(item.bay.width * 1000), Math.round((item.bay.top - item.bay.bottom) * 1000)], sideClearanceMm: Math.round((item.bay.width - item.width) * 500), lowerClearanceMm: Math.round((bottom - 0.12) * 1000), upperClearanceMm: Math.round((counterBottom - top) * 1000), rearClearanceMm: Math.round((2.94 - item.backX) * 1000), controls: 0, display: item.display, handle: item.handle, cabinetPulls: item.cabinetPulls, cabinetPullOffsetFromOvenMm: item.cabinetPullOffsetFromOvenMm, displayPanelMm: [240, 60], glassMaterial: materials.ovenGlass.type, transparentGlass: materials.ovenGlass.transparent }; })(), wokMitts: (() => { const item = scene.userData.wokMitts; const box = new THREE.Box3().setFromObject(item.mesh); return { count: item.count, hookCount: item.hookCount, occupiedHooks: item.occupiedHooks, bounds: { min: box.min.toArray(), max: box.max.toArray(), size: box.getSize(new THREE.Vector3()).toArray() }, reachHeightMm: Math.round((box.min.y + box.max.y) * 500), lowerClearanceToCounterMm: item.lowerClearanceToCounterMm, vertices: item.mesh.geometry.attributes.position.count, shape: "one distinct thumb and four-finger mitt silhouette", pattern: item.pattern, print: { leaves: item.leafMotifs, flowers: item.flowerMotifs }, colorFamily: "cream cotton with sage botanical print", materialRoughness: item.mesh.material.roughness }; })(), counterFresh: { vertices: counterFresh.vertices, bounds: counterFresh.bounds(), fruitBowl: counterFresh.fruitBowl, bread: counterFresh.bread }, lampBlanket: { vertices: lampBlanket.vertices, bounds: lampBlanket.bounds(), legFit: lampBlanket.legFit }, credenzaDecor: { vertices: credenzaDecor.vertices, bounds: credenzaDecor.bounds(), cups: credenzaDecor.cups, keepsake: credenzaDecor.keepsake }, entryWallDetails: { vertices: entryWallDetails.vertices, bounds: entryWallDetails.bounds(), clock: entryWallDetails.clock, corkboard: entryWallDetails.corkboard, hooks: entryWallDetails.hooks, tote: entryWallDetails.tote, redTote: entryWallDetails.redTote, cap: entryWallDetails.cap, shelf: entryWallDetails.shelf }, softForms, cookbookCount: cookbookGroup?.userData.bookCount || 0, storageBoxCount: cookbookGroup?.userData.storageBoxCount || 0, counterMugCount: scene.getObjectByName("prop-counter-mugs")?.userData.mugCount || 0, wokSupport: { bounds: wokCabinetBounds, counter: wokCounterBounds, counterBottomY: wokCounterBounds ? wokCounterBounds.min[1] : null, counterTopY: wokCounterBounds ? wokCounterBounds.max[1] : null }, sceneBounds: { kitchen: boxFor("merged-kitchen"), counter: boxFor("merged-counter"), structure: boxFor("merged-structure"), hood: boxFor("merged-hood"), sideKitchen: boxFor("merged-side-kitchen"), wokBase: categoryBoxFor("wok-base-cabinet") }, materialColors: { wall: `#${materials.wall.color.getHexString()}`, cabinet: `#${materials.olive.color.getHexString()}`, hood: `#${materials.hoodSteel.color.getHexString()}`, ceiling: `#${materials.ceiling.color.getHexString()}`, windowBeam: `#${materials.windowBeam.color.getHexString()}`, beam: `#${materials.beam.color.getHexString()}`, floor: `#${materials.floor.color.getHexString()}` }, materialEmissiveIntensity: { ceiling: materials.ceiling.emissiveIntensity, windowBeam: materials.windowBeam.emissiveIntensity }, edgeRadii: EDGE_RADIUS_BY_CATEGORY, roundingSegments: ROUNDING_SEGMENTS, vertices, triangles, meshes, drawCallsLastFrame: renderer.info.render.calls, categories, rug: rugBounds, rugSamples: { rug: project([1.22, 0.022, 0.5]), floorBesideRug: project([1.72, 0.002, 0.5]) }, floorSamples: { farFromWindow: project([1.72, 0.002, 0.5]) }, pixelRatio: renderer.getPixelRatio(), canvas: [renderer.domElement.width, renderer.domElement.height], camera: camera.position.toArray(), cameraTarget: controls.target.toArray(), cameraFov: camera.fov, viewport: [stage.clientWidth, stage.clientHeight], wokOpeningWidth: 0, projectedRegions: { dining: project([0, 0.76, 0.5]), kitchen: project([0, 1.2, -2.0]), countertop: project([0, 0.955, -2.03]), cabinetSample: project([-0.52, 1.78, -1.9225]), pendant: project([0, 1.98, 0.15]), wallArt: project([2.908, 1.52, -0.02]), wokDoor: project(scene.getObjectByName("wok-kitchen-sloped-hood")?.position.toArray() || [2.68, 1.72, 1.68]), wokBowl: project(scene.getObjectByName("wok-kitchen-wok")?.position.toArray() || [2.64, 0.98, 1.68]), wokHood: project(scene.getObjectByName("wok-kitchen-sloped-hood")?.position.toArray() || [2.68, 1.72, 1.68]), wokGlow: project(scene.getObjectByName("wok-kitchen-hood-light")?.position.toArray() || [2.62, 1.55, 1.68]), wokBase: project([wokCabinetBounds.min[0] + wokCabinetBounds.size[0] / 2, wokCabinetBounds.min[1] + wokCabinetBounds.size[1] / 2, wokCabinetBounds.min[2] + wokCabinetBounds.size[2] / 2]), doorReveal: project(scene.getObjectByName("wok-kitchen-hood-light")?.position.toArray() || [2.62, 1.55, 1.68]), doorPanel: project([2.9, 1.62, 0.78]), wokOpening: project(scene.getObjectByName("wok-kitchen-wok")?.position.toArray() || [2.64, 0.98, 1.68]), wallBesideWok: project([2.9, 1.62, 0.78]), floorLamp: project(lampInfo["floor-reading-lamp"].center) } };
   };
   const instance = {
     tablePhoneInfo, morningTouchInfo, autumnLeavesInfo,
