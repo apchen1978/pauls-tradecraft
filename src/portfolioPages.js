@@ -8,8 +8,8 @@ export const collections = [
 ];
 
 export function pageForHash(hash) {
-  if (/^#(showcase|feature-listen|animated-stories|immersive-teaser)/.test(hash)) return "arts";
-  if (/^#(ai-lab|ai-collaboration|human-ai-model|practical-|brand-spaces|mori-soft|feature-quiet|ag-example)/.test(hash)) return "lab";
+  if (/^#(showcase|feature-listen|immersive-teaser)/.test(hash)) return "arts";
+  if (/^#(animated-stories|ai-lab|ai-collaboration|human-ai-model|practical-|brand-spaces|mori-soft|feature-quiet|ag-example)/.test(hash)) return "lab";
   if (/^#(garage|mg-|gaming-world|everyday-workshop|workshop-|more-projects|more-featured)/.test(hash)) return "more";
   if (/^#well-said/.test(hash)) return "english";
   if (/^#(top|main|selected-works|business-stories|trade-radar|multi-agent-run|before-sailing|four-decisions|sail-title|about|explore-work|contact)/.test(hash)) return "home";
@@ -24,5 +24,6 @@ export function pageUrl(page, lang, hash = "") {
 }
 
 const view = new URLSearchParams(location.search).get("view");
-export const currentPage = view === "home" ? "home" : collections.some(({ id }) => id === view)
+// Animated stories moved from Arts to AI Lab; old explicit Arts bookmarks still land on the stories.
+export const currentPage = view === "arts" && /^#animated-stories/.test(location.hash) ? "lab" : view === "home" ? "home" : collections.some(({ id }) => id === view)
   ? view : location.hash.length > 1 ? pageForHash(location.hash) : "home";

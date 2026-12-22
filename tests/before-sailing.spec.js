@@ -12,7 +12,7 @@ for (const lang of ["zh", "en"]) {
       await page.goto("/?lang=" + lang);
       await expect(page.locator("#business-stories > #before-sailing:last-child")).toHaveCount(1);
       await fits(page);
-      await page.goto("/?lang=" + lang + "&view=arts");
+      await page.goto("/?lang=" + lang + "&view=lab");
       await expect(page.locator("#animated-stories article").first()).toBeVisible();
       for (const card of await page.locator("#animated-stories article").all()) {
         const poster = await card.locator(".story-card__poster").boundingBox();

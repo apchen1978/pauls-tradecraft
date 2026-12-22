@@ -49,9 +49,9 @@ for (const lang of ["zh", "en"]) {
         await expect(link).not.toHaveAttribute("target", "_blank");
       }
       for (const [view, ids] of Object.entries({
-        lab: ["human-ai-model", "ai-lab", "practical-featured"],
+        lab: ["human-ai-model", "ai-lab", "practical-featured", "animated-stories"],
         english: ["well-said"],
-        arts: ["showcase", "animated-stories"],
+        arts: ["showcase", "immersive-teaser"],
         more: ["gaming-world", "everyday-workshop", "garage"],
       })) {
         await page.locator("#top a").click();
