@@ -17,7 +17,8 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
       await expect(link).toHaveAttribute("href", path);
       const views = await menu.locator('a[href*="view="]:visible').evaluateAll(nodes =>
         nodes.map(a => new URL(a.href).searchParams.get("view")));
-      expect(views.slice(-4)).toEqual(["business", "english", "arts", "more"]);
+      expect(views.slice(-5)).toEqual(["business", "english", "arts", "more", "more"]);
+      await expect(menu.locator(`a[href="/?lang=${lang}&view=more#garage-branch-light-tech"]`)).toHaveCount(1);
       await link.click();
       await expect(page).toHaveURL(path);
       await expect(menu).toBeHidden();

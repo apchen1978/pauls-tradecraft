@@ -110,6 +110,7 @@ export default function Nav() {
     { href: pageUrl("business", lang), label: en ? "Business tools" : "商務工具" },
     { href: pageUrl("english", lang), label: t.nav.english },
     { href: pageUrl("arts", lang), label: en ? "Arts collection" : "藝文典藏" },
+    { href: pageUrl("more", lang, "#garage-branch-light-tech"), label: en ? "Interactive Playground" : "互動遊樂場" },
     { href: pageUrl("more", lang), label: en ? "More projects" : "更多作品" },
   ];
 
