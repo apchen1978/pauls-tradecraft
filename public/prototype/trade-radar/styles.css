@@ -419,3 +419,32 @@ body:has(dialog[open]){overflow:hidden}
   #umbrellaDesk .supply>:not(.umbrella-art){grid-column:2}
   #umbrellaDesk .umbrella-art{grid-column:1;grid-row:1 / span 8;align-self:start;margin:0;position:sticky;top:16px}
 }
+
+/* UAE wallpaper desk: the picture stays beside the talk with Layla Haddad. */
+#wallDesk .inputs label.check{justify-content:flex-start;margin-bottom:14px}
+@media(min-width:801px){
+  #wallDesk .wall-art{grid-area:auto;grid-column:1;grid-row:1 / span 9;align-self:start;position:sticky;top:16px}
+}
+
+/* US luggage desk: the conversation with Ray Coleman. */
+#luggageDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
+#luggageDesk .luggage-art{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto}
+#luggageDesk .presets{flex-wrap:wrap}
+#luggageDesk .presets button{flex:1 1 calc(50% - 6px);min-height:44px}
+#luggageDesk .presets [aria-pressed=true]{background:#124945;color:#fff}
+#luggageDesk .inputs{margin-bottom:16px}
+#luggageDesk .inputs label.wide,#luggageDesk .inputs label.check{grid-column:1/-1}
+#luggageDesk .inputs label.check{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:14px}
+#luggageDesk .inputs label.check input{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;accent-color:#12594a}
+#luggageDesk .winner{border-left:5px solid #c9a46a}
+#luggageDesk .winner p{margin-top:6px;line-height:1.6}
+#luggageDesk .luggage-review summary{min-height:50px;height:auto;padding:9px 0;font-size:15px}
+#luggageDesk .luggage-review ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:10px;margin:12px 0;padding:0}
+#luggageDesk .luggage-review li{background:#fff;border:1px solid var(--line);padding:14px;border-radius:10px;display:grid;gap:5px;align-content:start;font-size:14px}
+#luggageDesk .luggage-review em{color:#82501f;font-style:normal}
+@media(min-width:801px){
+  #luggageDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #luggageDesk .supply>:not(.luggage-art,#luggageOutcome){grid-column:2}
+  #luggageDesk .luggage-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0;position:sticky;top:16px}
+  #luggageOutcome{grid-column:1/-1}
+}

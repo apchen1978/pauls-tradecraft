@@ -748,3 +748,117 @@ test('UK umbrella conversation: every path is bilingual, two samples stay separa
   assert.equal(umbrellaBuyerReaction('made',['uk0']).state,'excluded')
   assert.equal(umbrellaBuyerReaction('made',['uk1']).state,'open')
 })
+
+test('Singapore backpack conversation: Marcus reads the trial numbers, every path is bilingual, no commitment', async()=>{
+  const {backpackConversation,KEYS}=await import('../public/prototype/trade-radar/backpack-dialogue.js')
+  const {backpackBuyerReaction}=await import('../public/prototype/trade-radar/backpack-buyer.js')
+  const {defaults,routes}=await import('../public/prototype/trade-radar/supply.js')
+  const react=(change={},excluded=[])=>backpackBuyerReaction({...defaults,...change},routes,excluded)
+  const cases={fits:react(),moq:react({moq:500}),days:react({days:26}),price:react({price:7.5})}
+  assert.deepEqual(Object.keys(cases),KEYS)
+  let paths=0
+  for(const [key,re] of Object.entries(cases)){
+    assert.equal(re.key,key)
+    const at=picks=>backpackConversation(re,picks)
+    assert.equal(at([]).mood,key==='fits'?'neutral':'skeptical')
+    for(const a of Object.keys(at([]).options)) for(const b of Object.keys(at([a]).options)){
+      const c=at([a,b]); paths++
+      assert.equal(c.done,true); assert.equal(c.turns.length,5); assert.ok(c.follow.length)
+      for(const turn of c.turns) for(const [en,zh] of turn.text){
+        assert.match(zh,/[\u4e00-\u9fff]/); assert.doesNotMatch(en,/[\u4e00-\u9fff]|undefined|NaN/); assert.doesNotMatch(zh,/undefined|NaN|貴司/)
+        if(turn.who==='buyer'){
+          assert.doesNotMatch(zh,/我(要|會)下單|我接受|成交/)
+          assert.doesNotMatch(en,/I(’ll| will) order|I accept|we have a deal/i)
+        }
+      }
+    }
+    assert.equal(at(['promise']).mood,'skeptical')
+    assert.equal(at(['promise','correct']).mood,'open')
+    assert.notDeepEqual(at(['check','push']).turns.at(-1),at(['promise','push']).turns.at(-1))
+  }
+  assert.equal(paths,36)
+  assert.match(backpackConversation(cases.moq).turns[0].text[0][1],/多出來的 400 件/)
+  // Both sides of each limit; quantity is raised before time, time before price.
+  assert.equal(react({moq:100}).key,'fits'); assert.equal(react({moq:101}).key,'moq')
+  assert.equal(react({days:21}).key,'fits'); assert.equal(react({days:22}).key,'days')
+  assert.equal(react({price:7}).key,'fits'); assert.equal(react({price:7.01}).key,'price')
+  assert.equal(react({moq:500,days:26,price:7.5}).key,'moq'); assert.equal(react({days:26,price:7.5}).key,'days')
+  // He does not ask about the audit report, so it does not restart the conversation.
+  assert.equal(react().terms,react({audit:'BSCI'}).terms); assert.notEqual(react().terms,react({days:19}).terms)
+  assert.equal(react({moq:0}).state,'invalid')
+  assert.equal(react({},['sg0']).state,'excluded'); assert.equal(react({},['sg1']).state,'open')
+})
+
+function walkBuyer(talk,start){
+  let paths=0
+  const at=picks=>talk(picks)
+  assert.equal(at([]).mood,start)
+  for(const a of Object.keys(at([]).options)) for(const b of Object.keys(at([a]).options)){
+    const c=at([a,b]); paths++
+    assert.equal(c.done,true); assert.equal(c.turns.length,5); assert.ok(c.follow.length)
+    for(const [en,zh] of [...c.turns.flatMap(turn=>turn.text),...c.follow]){
+      assert.match(zh,/[\u4e00-\u9fff]/); assert.doesNotMatch(en,/[\u4e00-\u9fff]|undefined|NaN/); assert.doesNotMatch(zh,/undefined|NaN|貴司|老闆|延米/)
+    }
+    for(const [en,zh] of c.turns.filter(turn=>turn.who==='buyer').flatMap(turn=>turn.text)){
+      assert.doesNotMatch(zh,/我(要|會)下單|我接受|成交/)
+      assert.doesNotMatch(en,/I(’ll| will) order|I accept|we have a deal/i)
+    }
+  }
+  assert.equal(at(['promise']).mood,'skeptical'); assert.equal(at(['promise','correct']).mood,'open')
+  assert.notDeepEqual(at(['check','push']).turns.at(-1),at(['promise','push']).turns.at(-1))
+  return paths
+}
+
+test('UAE wallpaper conversation: Layla reads her own route and asks about the finished wall', async()=>{
+  const {compareWall,wallDefaults}=await import('../public/prototype/trade-radar/wallpaper.js')
+  const {wallBuyerReaction}=await import('../public/prototype/trade-radar/wallpaper-buyer.js')
+  const {wallConversation,KEYS}=await import('../public/prototype/trade-radar/wallpaper-dialogue.js')
+  const react=(change={},excluded=[])=>{const o={...wallDefaults,...change};return wallBuyerReaction(compareWall(o.moq,o.width,o.fire),o,excluded)}
+  const cases={fits:react(),fire:react({fire:false}),width:react({width:'53'}),moq:react({moq:451})}
+  assert.deepEqual(Object.keys(cases),KEYS)
+  let paths=0
+  for(const [key,re] of Object.entries(cases)){
+    assert.equal(re.key,key)
+    paths+=walkBuyer(picks=>wallConversation(re,picks),key==='fits'?'neutral':'skeptical')
+    // She never names the fire test: the consultant decides.
+    assert.doesNotMatch(JSON.stringify([[],['check'],['ask'],['promise']].map(p=>wallConversation(re,p).turns)),/ASTM|EN 13501|Class A/)
+  }
+  assert.equal(paths,36)
+  assert.equal(react({moq:450}).key,'fits')
+  assert.equal(react({width:'53',fire:false,moq:500}).key,'fire'); assert.equal(react({width:'53',moq:500}).key,'width')
+  assert.match(wallConversation(cases.fits).turns[0].text[1][1],/第三卷的顏色深一點/)
+  assert.equal(react({moq:0}).state,'invalid'); assert.equal(react({},['ae1']).state,'excluded')
+})
+
+test('US luggage trial: each preset has its own first check, the default keeps the baseline, Ray remembers', async()=>{
+  const {compareLuggage,luggageRoutes,SPARES}=await import('../public/prototype/trade-radar/luggage-routes.js')
+  const {luggageDefaults}=await import('../public/prototype/trade-radar/luggage.js')
+  const {luggageBuyerReaction}=await import('../public/prototype/trade-radar/luggage-buyer.js')
+  const {luggageConversation,KEYS}=await import('../public/prototype/trade-radar/luggage-dialogue.js')
+  const names=markets.find(m=>m.id==='us').names
+  for(const r of luggageRoutes) assert.equal(r.company,names[Number(r.buyer.slice(2))])
+  const first=change=>compareLuggage({...luggageDefaults,...change}).find(r=>!r.gaps.length)?.buyer
+  assert.equal(first({}),'us0'); assert.equal(first({size:false}),'us2')
+  assert.equal(first({spares:'none'}),'us1'); assert.equal(first({test:false}),'us9')
+  assert.equal(first({size:false,test:false}),undefined)
+  // Parts on request are enough for a dealer, not for the brand or the importer.
+  const request=compareLuggage({...luggageDefaults,spares:'request'})
+  assert.deepEqual(request.filter(r=>r.gaps.length).map(r=>r.buyer).sort(),['us2','us8'])
+  assert.equal(compareLuggage({...luggageDefaults,spares:'2%'}),null)
+  const base={product:'Luggage',country:'United States',type:'distributor',limit:100}
+  const plain=(await discover(base)).rows
+  const scored=(await discover(base,[],mock,compareLuggage(luggageDefaults))).rows
+  assert.equal(plain.length,9)
+  assert.deepEqual(scored.map(r=>[r.id,r.score]),plain.map(r=>[r.id,r.score]))
+  const react=(change={},excluded=[])=>luggageBuyerReaction({...luggageDefaults,...change},excluded)
+  const cases={fits:react(),none:react({spares:'none'}),request:react({spares:'request'}),test:react({test:false}),size:react({size:false})}
+  assert.deepEqual(Object.keys(cases),KEYS)
+  assert.deepEqual(SPARES,['with','request','none'])
+  let paths=0
+  for(const [key,re] of Object.entries(cases)){
+    assert.equal(re.key,key)
+    paths+=walkBuyer(picks=>luggageConversation(re,picks),key==='fits'?'neutral':'skeptical')
+  }
+  assert.equal(paths,45)
+  assert.equal(react({spares:'5'}).state,'invalid'); assert.equal(react({},['us8']).state,'excluded')
+})

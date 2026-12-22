@@ -1,3 +1,5 @@
+import { wallBuyer } from './wallpaper-buyer.js?v=1'
+
 // Synthetic case: roll minimums, width preferences and fire-rating gates are scenario assumptions, not real buyer terms.
 const routes = [
   {
@@ -85,11 +87,13 @@ export function compareWall(moq, width, fire) {
   }).sort((a, b) => Number(!!a.gaps.length) - Number(!!b.gaps.length) || a.qty - b.qty)
 }
 
+export const clearWallBuyer = wallBuyer.clear
 export const wallDefaults = Object.freeze({ moq: 100, width: 'both', fire: true })
 const offer = { ...wallDefaults }
 
 export function resetWall() {
   Object.assign(offer, wallDefaults)
+  wallBuyer.clear()
 }
 
 export function wallDesk(el, zh, onCompare, excluded = []) {
@@ -115,6 +119,8 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
       </select></label>
       <label class="check"><input id="wallFire" type="checkbox" ${offer.fire ? 'checked' : ''}>${t('Commercial fire test report ready (ASTM E84 / EN 13501)', '已備妥商用防火測試報告（ASTM E84 / EN 13501）')}</label>
     </div>
+    <section class="buyer-rehearsal" id="wallRehearsal" aria-labelledby="wallRehearsalTitle"></section>
+    <p class="rh-live" id="wallRehearsalLive" aria-live="polite"></p>
     <div id="wallOutcome" aria-live="polite"></div>
   </div>`
 
@@ -146,6 +152,7 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
       <ul>${rows.map(r => `<li><b>${label(r.title)}</b>（${r.company}）· ${t('Assumed cap', '假設上限')} ${r.qty} ${t('rolls', '卷')} · ${r.gaps.map(k => gapText[k]).join(' · ') || t('Fits scenario', '符合試算條件')}</li>`).join('')}</ul>
       <p class="fine">${t('All names, roll ceilings and compliance rules are synthetic assumptions. A spec fit does not prove buying intent or consultant approval.', '公司名稱、單色上限與測報門檻皆為合成示範；符合試算不代表對方有採購意願或已通過專案審批。')}</p>`
     }
+    wallBuyer.render(el.querySelector('#wallRehearsal'), { zh, offer: { ...offer }, rows, excluded, best })
     return rows
   }
 
@@ -157,6 +164,7 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
   }
 
   el.onclick = e => {
+    if (wallBuyer.click(e.target)) return
     const button = e.target.closest('[data-wall-preset]')
     if (!button) return
     const presets = {
