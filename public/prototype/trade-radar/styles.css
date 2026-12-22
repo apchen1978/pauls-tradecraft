@@ -383,3 +383,28 @@ body:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.rh-swap .rh-photo,.rh-line{animation:none}}
 /* Desktop: the bowl photo spans the rehearsal rows too and stays in view, so the left column never goes blank. */
 @media(min-width:801px){#petDesk .bowl-art{grid-row:1 / span 10;align-self:start;position:sticky;top:16px}}
+
+/* Germany curtain desk: same frame as the bowl and wallpaper desks. */
+#curtainDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
+#curtainDesk [hidden]{display:none}
+#curtainDesk .curtain-art{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto}
+#curtainDesk .presets{flex-wrap:wrap}
+#curtainDesk .presets button{flex:1 1 calc(50% - 6px);min-height:44px}
+#curtainDesk .presets [aria-pressed=true]{background:#124945;color:#fff}
+#curtainDesk .inputs{margin-bottom:16px}
+#curtainDesk .inputs label.wide,#curtainDesk .inputs label.check{grid-column:1/-1}
+#curtainDesk .inputs label.check{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:14px}
+#curtainDesk .inputs label.check input{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;accent-color:#12594a}
+#curtainDesk .winner{border-left:5px solid #c9a46a}
+#curtainDesk .winner p{margin-top:6px;line-height:1.6}
+#curtainDesk .curtain-review summary{min-height:50px;height:auto;padding:9px 0;font-size:15px}
+#curtainDesk .curtain-review ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:10px;margin:12px 0;padding:0}
+#curtainDesk .curtain-review li{background:#fff;border:1px solid var(--line);padding:14px;border-radius:10px;display:grid;gap:5px;align-content:start;font-size:14px}
+#curtainDesk .curtain-review em{color:#82501f;font-style:normal}
+.rh-talk .rh-line.rh-faceless{grid-template-columns:1fr}
+@media(min-width:801px){
+  #curtainDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #curtainDesk .supply>:not(.curtain-art,#curtainOutcome){grid-column:2}
+  #curtainDesk .curtain-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0;position:sticky;top:16px}
+  #curtainOutcome{grid-column:1/-1}
+}
