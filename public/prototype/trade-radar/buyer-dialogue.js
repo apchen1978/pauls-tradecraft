@@ -3,6 +3,8 @@
 // later lines. There is no score and no "right answer": the recap only lists what still has to be checked.
 // Every line is [English, 中文]. She never places an order, accepts a price or grants approval.
 
+import {runScript,repliesFor} from './buyer-script.js?v=1'
+
 export const scenarioOf=gaps=>gaps.length>1?'both':gaps[0]??'open'
 
 const NO_COLOUR=[
@@ -86,9 +88,6 @@ const LAST={
   pushed:['You said it was no problem, and now you’d like the order first. I’m sorry, but I’d want to see it in writing before anything else.','您剛才說沒問題，現在又希望我先下單。不好意思，這樣我會更想先看到書面。']
 }
 
-export const replies=(key,picks)=>picks.length===0?FIRST[key]:picks.length===1?SECOND[picks[0]==='promise'?'promised':'steady']:null
-
-const DOUBT=new Set(['promise','vague','push','insist'])
 // Things the visitor said that now need follow-up, kept as plain work items.
 const FOLLOW={
   promise:['You agreed before the factory confirmed. Correct that with the buyer before going further.','你在工廠確認前就先答應了。往下談之前，先向買方更正。'],
@@ -99,22 +98,13 @@ const FOLLOW={
   correct:['You owe the buyer a written answer. Agree on a date for it.','你欠買方一份書面答覆。先約好哪一天給。']
 }
 
-// Pure: the whole conversation so far for these terms and picks. Unknown picks are ignored.
+const script=(m,q)=>({
+  opening:Object.fromEntries(['open','moq','mix','both'].map(k=>[k,opening(k,m,q)])),
+  first:FIRST,second,steady:SECOND.steady,promised:SECOND.promised,last:(key,pick)=>LAST[pick],follow:FOLLOW
+})
+export const replies=(key,picks)=>repliesFor(script(0,0),key,picks)
+
+// Pure: the whole conversation so far for these terms and picks.
 export function conversation({gaps,moq,limit},picks=[]){
-  const key=scenarioOf(gaps), valid=[]
-  for(const p of picks){const set=replies(key,valid);if(!set||!Object.hasOwn(set,p))break;valid.push(p)}
-  const start=gaps.length?'skeptical':'open'
-  const turns=[{who:'buyer',mood:start,text:opening(key,moq,limit)}]
-  if(valid[0]){
-    turns.push({who:'you',text:[FIRST[key][valid[0]]]})
-    turns.push({who:'buyer',mood:DOUBT.has(valid[0])?'skeptical':'open',text:second(key,valid[0])})
-  }
-  if(valid[1]){
-    const promised=valid[0]==='promise'
-    turns.push({who:'you',text:[SECOND[promised?'promised':'steady'][valid[1]]]})
-    turns.push({who:'buyer',mood:DOUBT.has(valid[1])?'skeptical':'open',text:[LAST[promised&&valid[1]==='push'?'pushed':valid[1]]]})
-  }
-  // A promise that was taken back is already corrected, so it is not listed again.
-  const follow=valid.filter(p=>FOLLOW[p]&&!(p==='promise'&&valid[1]==='correct')).map(p=>FOLLOW[p])
-  return {key,picks:valid,turns,mood:turns.at(-1).mood,options:replies(key,valid),done:valid.length===2,follow}
+  return runScript(script(moq,limit),scenarioOf(gaps),gaps.length?'skeptical':'open',picks)
 }

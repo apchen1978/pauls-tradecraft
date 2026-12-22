@@ -3,10 +3,11 @@ import { openResearch, recentCount } from './research.js?v=42'
 import { attachAssociate, clearBriefs } from './colleague.js?v=7'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=8'
-import { clearRehearsal } from './buyer-rehearsal.js?v=3'
+import { petDesk, resetPet } from './pet.js?v=9'
+import { clearRehearsal } from './buyer-rehearsal.js?v=4'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
+import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=1'
 import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
@@ -79,7 +80,8 @@ function notify(text) {
 const wall = markets.findIndex(m=>m.id==='ae')
 const backpack = markets.findIndex(m=>m.id==='sg')
 const pet = markets.findIndex(m=>m.id==='jp')
-let supplyRows=null, petRows=null, wallRows=null, refreshVersion=0
+const curtain = markets.findIndex(m=>m.id==='de')
+let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
 let listOpen=params.get('task')!=='P'
@@ -97,6 +99,15 @@ function mountPet() {
     petRows=next
     if(view==='all') { selected=undefined; void refresh() }
   },ids('out'),handoffScenario)
+}
+function mountCurtain() {
+  const host=$('curtainDesk')
+  host.hidden=query.product!==markets[curtain].product[0]
+  if(host.hidden) { host.replaceChildren(); curtainRows=null; clearCurtainBuyer() }
+  else curtainRows=curtainDesk(host,zh,next=>{
+    curtainRows=next
+    if(view==='all') { selected=undefined; void refresh() }
+  },ids('out'))
 }
 function mountWall() {
   const wallHost=$('wallDesk')
@@ -245,6 +256,7 @@ function shell() {
   }
   mountPet()
   mountWall()
+  mountCurtain()
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title = t('TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft', 'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
   $('home').href='/?lang='+lang()+'#trade-radar'
@@ -275,11 +287,11 @@ function shell() {
   })
   gate()
   const grid=document.querySelector('.grid')
-  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'))
-  else $('listGate').before(supply,$('petDesk'),$('wallDesk'))
+  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'))
+  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' || m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   if(!supply.hidden){
     const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
     tab.querySelector('b').textContent='SG / AE'
@@ -331,9 +343,10 @@ function tools() {
   const notice=$('rankingScope')
   const isPet=!$('petDesk').hidden
   const isWall=!$('wallDesk').hidden
-  notice.hidden=$('supplyDesk').hidden && !isPet && !isWall
-  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):linksSupply()
-  const activeRows=isPet?petRows:isWall?wallRows:supplyRows
+  const isCurtain=!$('curtainDesk').hidden
+  notice.hidden=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain
+  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):linksSupply()
+  const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:supplyRows
   const scope=notice.hidden?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
     !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
@@ -381,7 +394,9 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   audit:t('Audit requirement unresolved','驗廠條件尚未符合'),
   mix:t('Mixed colours required for this trial','此通路試單需可混色'),
   width:t('Roll width mismatch (53 vs 106 cm)','卷寬規格未符合（53／106 cm）'),
-  fire:t('Commercial fire test report required','缺少商用防火測報')
+  fire:t('Commercial fire test report required','缺少商用防火測報'),
+  form:t('Buys a different form (fabric vs finished)','收的供貨形式不同（布料／成品）'),
+  wash:t('Wash test report required','缺少洗滌測試報告')
 })[k])
 function list() {
   $('list').innerHTML=visible.map(r=>{
@@ -431,6 +446,8 @@ function currentTrialAssumption(effectiveProduct) {
       `每色起訂 ${moq} 卷｜卷寬 ${widthText}｜${fireText}（試算假設，未經買方確認）`
     )
   }
+  const curtainHost = $('curtainDesk')
+  if (curtainHost && !curtainHost.hidden && prodCanon === markets[curtain].product[0]) return curtainAssumption(t)
   const supplyHost = $('supplyDesk')
   if (supplyHost && !supplyHost.hidden && prodCanon === markets[backpack].product[0]) {
     const moq = $('moq')?.valueAsNumber
@@ -561,7 +578,7 @@ function render() {
 }
 async function refresh() {
   const version=++refreshVersion
-  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:null):null
+  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:null):null
   const cfg=lensConfig(lens)
   const nextReport=await discover(query,ids('out'),undefined,routes,cfg)
   if(version!==refreshVersion) return
@@ -585,7 +602,7 @@ async function run(q,walk=false) {
   shell()
   if(narrow.matches) $('filters').open=false
   await refresh()
-  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : matchesPreset(pet) ? $('petDesk') : $('results')).scrollIntoView()
+  if(narrow.matches && !$('method').open) (walk ? $('supplyDesk') : matchesPreset(pet) ? $('petDesk') : matchesPreset(curtain) ? $('curtainDesk') : $('results')).scrollIntoView()
   $('panel').scrollTop=0
 }
 
@@ -619,6 +636,7 @@ function changeLead(id,action,status) {
   if(action!=='status') notify(tr(action)+' · '+r.name+' '+(next[action]?'＋':'−'))
   if(action==='out' && !$('petDesk').hidden) mountPet()
   if(action==='out' && !$('wallDesk').hidden) mountWall()
+  if(action==='out' && !$('curtainDesk').hidden) mountCurtain()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
 }
@@ -654,7 +672,7 @@ function shareUrl(){
   }
   if(!listOpen) u.searchParams.set('task','P')
   const market=markets.find(m=>m.product.includes(query.product)&&m.country.includes(query.country))
-  if(market&&(market.id==='jp'||market.id==='uk')) u.searchParams.set('product',market.id)
+  if(market&&['jp','uk','de'].includes(market.id)) u.searchParams.set('product',market.id)
   return u.href
 }
 async function copyShareText(text){
@@ -803,7 +821,7 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
-  if(b.id==='termsJump') (!$('supplyDesk').hidden?$('supplyDesk'):!$('petDesk').hidden?$('petDesk'):$('wallDesk')).scrollIntoView()
+  if(b.id==='termsJump') (!$('supplyDesk').hidden?$('supplyDesk'):!$('petDesk').hidden?$('petDesk'):!$('curtainDesk').hidden?$('curtainDesk'):$('wallDesk')).scrollIntoView()
   if(b.id==='briefPrint') {
     $('companyReport')?.remove()
     const r=current()
@@ -934,7 +952,7 @@ document.addEventListener('click',async e=>{
     zh=!zh
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
-      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):'')
+      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':'')
     history.replaceState(null,'',nextSearch)
     shell()
     await refresh()
@@ -948,6 +966,8 @@ document.addEventListener('click',async e=>{
     resetSupply()
     resetPet()
     resetWall()
+    resetCurtain()
+    clearCurtainBuyer()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))
@@ -994,6 +1014,7 @@ mobile.onchange=()=>{
 narrow.onchange=()=>$('filters').open=!narrow.matches
 $('filters').open=!narrow.matches
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
+if(params.get('product')==='de'&&!params.has('task'))query=draft=preset(curtain)
 if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(markets.findIndex(m=>m.id==='uk'))
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()

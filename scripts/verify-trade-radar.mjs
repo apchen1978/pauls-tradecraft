@@ -658,3 +658,62 @@ test('Japan bowl conversation: every path is bilingual, remembers a promise and 
   const said=JSON.stringify(conversation({gaps:['moq'],moq:275,limit:130}).turns)
   assert.ok(said.includes('275')&&said.includes('130'))
 })
+
+test('Germany curtain desk: fabric or finished changes the first check, and the default keeps the baseline', async()=>{
+  const {compareCurtain,curtainRoutes}=await import('../public/prototype/trade-radar/curtain-routes.js')
+  const {curtainDefaults}=await import('../public/prototype/trade-radar/curtain.js')
+  const q={product:'Curtain',country:'Germany',type:'distributor',limit:100}
+  const shape=rows=>rows.map(r=>[r.id,r.score])
+  const base=(await discover(q)).rows, start=(await discover(q,[],undefined,compareCurtain(curtainDefaults))).rows
+  assert.deepEqual(shape(start),shape(base))
+  const first=o=>compareCurtain(o).find(r=>!r.gaps.length)?.buyer??null
+  const cap=id=>curtainRoutes.find(r=>r.buyer===id).caps
+  assert.equal(first(curtainDefaults),'de0')
+  assert.equal(first({supply:'fabric',metres:800,wash:true}),'de2')
+  assert.equal(first({supply:'finished',pieces:200,wash:true}),'de8')
+  assert.equal(first({supply:'finished',pieces:200,wash:false}),'de2')
+  assert.equal(first({supply:'finished',pieces:80,wash:true}),'de3')
+  assert.equal(first({supply:'fabric',metres:1001,wash:true}),null)
+  const gaps=(o,id)=>compareCurtain(o).find(r=>r.buyer===id).gaps
+  assert.deepEqual(gaps({supply:'finished',pieces:cap('de8').finished,wash:true},'de8'),[])
+  assert.deepEqual(gaps({supply:'finished',pieces:cap('de8').finished+1,wash:true},'de8'),['moq'])
+  assert.deepEqual(gaps({supply:'finished',pieces:500,wash:false},'de8'),['moq','wash'])
+  assert.deepEqual(gaps({supply:'fabric',metres:100,wash:false},'de8'),['form'])
+  // Advice follows the form on offer: no dye lots or fabric when only finished curtains are for sale.
+  const importer=compareCurtain({supply:'finished',pieces:200,wash:false}).find(r=>r.buyer==='de2')
+  assert.doesNotMatch(JSON.stringify([importer.use,importer.next]),/dye lot|整缸|窗簾布/)
+  // Only the numbers in use have to be valid.
+  assert.ok(compareCurtain({supply:'fabric',metres:300,pieces:NaN,wash:true}))
+  for(const bad of [{supply:'both',metres:300,pieces:0,wash:true},{supply:'finished',pieces:2.5,wash:true},{supply:'x',metres:1,pieces:1,wash:true}]) assert.equal(compareCurtain(bad),null)
+  const capped=(await discover(q,[],undefined,compareCurtain({supply:'finished',pieces:200,wash:true}))).rows
+  assert.equal(capped[0].id,'de8')
+  for(const row of capped.filter(r=>r.supplyGaps?.length&&r.score!==null)) assert.ok(row.score<=49)
+})
+
+test('Germany curtain conversation: every path is bilingual, documents come before price, no commitment', async()=>{
+  const {curtainConversation}=await import('../public/prototype/trade-radar/curtain-dialogue.js')
+  const {curtainBuyerReaction}=await import('../public/prototype/trade-radar/curtain-buyer.js')
+  let paths=0
+  for(const gaps of [[],['moq'],['wash'],['moq','wash'],['form']]){
+    const at=picks=>curtainConversation({gaps,pieces:500,limit:200},picks)
+    assert.equal(at([]).mood,gaps.length?'skeptical':'open')
+    for(const a of Object.keys(at([]).options)) for(const b of Object.keys(at([a]).options)){
+      const c=at([a,b]); paths++
+      assert.equal(c.done,true); assert.equal(c.turns.length,5); assert.ok(c.follow.length)
+      for(const turn of c.turns) for(const [en,zh] of turn.text){
+        assert.match(zh,/[\u4e00-\u9fff]/); assert.doesNotMatch(en,/[\u4e00-\u9fff]|undefined/); assert.doesNotMatch(zh,/undefined|貴司/)
+        if(turn.who==='buyer'){
+          assert.doesNotMatch(zh,/我(要|會)下單|我接受|成交/)
+          assert.doesNotMatch(en,/I(’ll| will) order|I accept|we have a deal/i)
+        }
+      }
+    }
+  }
+  assert.equal(paths,45)
+  assert.match(curtainConversation({gaps:['moq','wash'],pieces:500,limit:200}).turns[0].text[0][0],/Before we discuss price/)
+  // Fabric quantity is irrelevant to him; his own terms are not.
+  const base={supply:'both',metres:300,pieces:200,wash:true}, terms=o=>curtainBuyerReaction({...base,...o}).terms
+  assert.equal(terms({}),terms({metres:900}))
+  assert.notEqual(terms({}),terms({pieces:201})); assert.notEqual(terms({}),terms({wash:false}))
+  assert.equal(curtainBuyerReaction(base,['de8']).state,'excluded')
+})

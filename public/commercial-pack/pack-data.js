@@ -29,8 +29,8 @@ export const PRODUCTS = Object.freeze([
   {
     id: 'curtain',
     code: 'CURT-BLK',
-    image: '/prototype/trade-radar/curtain-1200.webp',
-    imageAlt: ['Draped blackout linen ready-made curtains in calm morning daylight', '晨光下垂墜感俐落的遮光亞麻成品窗簾'],
+    image: '/prototype/trade-radar/curtain-1200.webp?v=3',
+    imageAlt: ['Mist-blue curtains meet the parquet floor as morning light filters through ivory sheers in a Berlin apartment', '柏林公寓的霧藍灰厚窗簾垂至木地板，晨光穿過旁邊的米白紗簾'],
     name: ['Blackout Linen Ready-Made Curtains', '機能遮光成品窗簾'],
     market: ['Germany & Western Europe', '德國與西歐'],
     moq: ['300 pairs / colourway', '300 對／色'],
