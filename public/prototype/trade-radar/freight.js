@@ -18,7 +18,7 @@ export function freightCase(host, zh, state, lead) {
         <span>${t('企業禮贈品 · 每款','Per sample')} ${money(cost)}</span></div>
       </aside>
       <div class="rq-body">
-        <div class="rq-route"><span>09:17 AM　 /　 SINGAPORE</span><span>${t('模擬來信','SIMULATED EMAIL')}</span></div>
+        <div class="rq-route"><span>09:17 AM　 /　 ${t('新加坡','SINGAPORE')}</span><span>${t('模擬來信','SIMULATED EMAIL')}</span></div>
         <h1 id="rq-title">${t('客戶願意付運費了。<br>六款樣品，要全寄嗎？','They’ll pay for shipping.<br>Send all six samples?')}</h1>
         <blockquote>${t('「國際運費走我們的帳號。六款都能今天寄出嗎？」','“Please use our courier account. Can you send all six today?”')}</blockquote>
         <div class="rq-controls"><b>${t('試算寄樣數量','Try a quantity')}</b><div role="group" aria-label="${t('樣品款數','Number of samples')}">${options}</div></div>
@@ -40,12 +40,12 @@ export function freightCase(host, zh, state, lead) {
     </div>
     <div class="rq-disclosure">${t('合成示範 · 預寫對話 · 成效未驗證。寄件須人工核准。','Scripted demo with synthetic data. Outcomes unverified. All shipments need human approval.')}</div>
     <details class="rq-note rq-evidence" ${state.evidence ? 'open' : ''}>
-      <summary><span>${lead.name.toUpperCase()}　/　SG</span><b>${t('AI 查到了什麼，還缺什麼？','What did the AI find?')}</b></summary>
+      <summary><span>${lead.name.toUpperCase()}　/　${t('新加坡','SG')}</span><b>${t('AI 查到了什麼，還缺什麼？','What did the AI find?')}</b></summary>
       <p>${t('型錄與同業名錄','Catalogue and directory')} · ${lead.observation[zh?1:0]}</p>
       <p>${t('來信只提到運費到付。對方能否直接採購、誰有批樣權、何時選品，還要分別確認。','The email offers to pay freight. Verify direct purchasing authority, who signs off samples and when the review takes place.')}</p>
     </details>
     <details class="rq-note rq-field" ${state.note ? 'open' : ''}>
-      <summary><span>FIELD NOTES　/　01</span><b>${t('兩個網站，為什麼只算一份證據？','Two websites. How many independent sources?')}</b></summary>
+      <summary><span>${t('查證筆記','FIELD NOTES')}　/　01</span><b>${t('兩個網站，為什麼只算一份證據？','Two websites. How many independent sources?')}</b></summary>
       <p>${t('我們用合成名單測試 TradeRadar。同一家公司有企業官網和零售網站，兩站都提到進口業務。舊版允許研究員把它們勾成兩份獨立佐證，讓這家公司通過雙來源門檻。','We tested TradeRadar with a synthetic company whose corporate and retail sites both described its imports. The old review screen let us count both sites as independent, clearing a two-source requirement.')}</p>
       <p>${t('覆核時，我們改問「誰發布這段話？」現在同一集團只計一次，轉載不另計。若要找第二份證據，可以查原廠名錄，再核對它證明的是經銷關係，還是採購權。','We changed the question to “Who published this?” Related sites now count once and reprints add nothing. A manufacturer’s directory can corroborate distribution. Check separately who can approve a supplier.')}</p>
       <p>${t('仍須人查證 · 網站歸屬要靠人核對。即使兩份來源都成立，買方是否想下單仍未知。','Human review is still needed to identify the publishers. Even two independent sources leave buying intent open.')}</p>

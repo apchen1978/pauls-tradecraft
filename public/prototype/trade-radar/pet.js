@@ -81,23 +81,24 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     <div class="heading"><h2>${t('Where could this collapsible pet bowl sell first?','這個寵物摺疊水碗，第一單賣去哪裡？')}</h2></div>
     <p>${t('Change the factory minimum or colour policy to see which of nine sample accounts to check first.','從選物店到進口商，調整起訂量與混色條件，看看九家示範企業該先查誰。')}</p>
     <img class="bowl-art" src="bowl-1200.webp?v=3" srcset="bowl-800.webp?v=3 800w, bowl-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="676" alt="${t('Persimmon bowl with a navy rim, open with water and folded flat on a bag','柿橙色摺疊水碗與深藍碗緣，左側盛水，右側摺平掛包')}">
-    <div class="presets"><button type="button" data-pet-moq="100">${t('Small trial · 100 units','小量試賣 · 100 件')}</button><button type="button" data-pet-moq="300">${t('Larger lot · 300 units','量產起訂 · 300 件')}</button><button type="button" class="pet-reset" data-pet-reset="1">${t('Reset trial','重設試算')}</button></div>
+    <div class="desk-controls"><div class="presets"><button type="button" data-pet-moq="100">${t('Small trial · 100 units','小量試賣 · 100 件')}</button><button type="button" data-pet-moq="300">${t('Larger lot · 300 units','量產起訂 · 300 件')}</button><button type="button" class="pet-reset" data-pet-reset="1">${t('Reset trial','重設試算')}</button></div>
     <div class="inputs">
-      <label>${t('Factory MOQ · units','工廠最低訂量 · 件')}<input id="petMoq" type="number" min="1" max="1000000" step="1" inputmode="numeric" required value="${Number.isFinite(offer.moq)?offer.moq:''}"></label>
+      <label>${t('MOQ · units','起訂量 · 件')}<input id="petMoq" type="number" min="1" max="1000000" step="1" inputmode="numeric" required value="${Number.isFinite(offer.moq)?offer.moq:''}"></label>
       <label class="check"><input id="petMixed" type="checkbox" ${offer.mixed?'checked':''}>${t('Can mix colours in one order','同一張訂單可混色')}</label>
     </div>
-    <p class="pet-trial-status" id="petTrialStatus" role="status" aria-live="polite"></p>
+    <p class="pet-trial-status" id="petTrialStatus" role="status" aria-live="polite"></p></div>
     <section class="buyer-rehearsal" id="petRehearsal" aria-labelledby="petRehearsalTitle"></section>
     <p class="rh-live" id="petRehearsalLive" aria-live="polite"></p>
     <div id="petOutcome" aria-live="polite"></div>
   </div>`
+  const controls=el.querySelector('.desk-controls')
   const moq=el.querySelector('#petMoq'), mixed=el.querySelector('#petMixed'), outcome=el.querySelector('#petOutcome'), trialStatus=el.querySelector('#petTrialStatus')
   function draw(){
     const rows=comparePet(offer.moq,offer.mixed)?.filter(r=>!excluded.includes(r.buyer))??null
     const best=rows?.find(r=>!r.gaps.length)
     const isCustom=offer.moq!==defaults.moq||offer.mixed!==defaults.mixed
-    for(const b of el.querySelectorAll('[data-pet-moq]'))b.setAttribute('aria-pressed',Number(b.dataset.petMoq)===offer.moq&&offer.mixed)
-    const resetBtn=el.querySelector('[data-pet-reset]')
+    for(const b of controls.querySelectorAll('[data-pet-moq]'))b.setAttribute('aria-pressed',Number(b.dataset.petMoq)===offer.moq&&offer.mixed)
+    const resetBtn=controls.querySelector('[data-pet-reset]')
     if(resetBtn) resetBtn.disabled=!isCustom
     if(trialStatus){
       trialStatus.textContent=justReset
@@ -115,7 +116,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
       outcome.innerHTML=`<div class="winner" data-pick="${best?.id??'none'}">
         <small>${t('FIRST CHECK','優先查證')}　/　${summary}</small>
         <h2>${best?label(best.title)+' · '+best.company:t('No eligible route','暫無符合通路')}</h2>
-        <p>${best?label(best.use):rows.length?t('Review the minimum or mixed-colour terms before quoting.','先檢查最低訂量與混色條件，暫不報價。'):t('Restore a lead from Excluded.','請從排除名單還原企業。')}</p>
+        <p>${best?label(best.use):rows.length?t('Review the minimum or mixed-colour terms before quoting.','先檢查起訂量與混色條件，暫不報價。'):t('Restore a lead from Excluded.','請從排除名單還原企業。')}</p>
         ${best?`<p><b>${t('Ask next: ','下一步先問：')}</b>${label(best.next)}</p>`:''}
       </div>
       ${rows.length?`<details class="pet-review"><summary>${t('Compare trial limits and evidence','對照各家試單上限與證據')}</summary>

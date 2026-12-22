@@ -32,7 +32,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     <div class="heading"><h2>${t('When a wheel breaks, who takes care of it?','輪子壞了，誰來負責？')}</h2></div>
     <p>${t('A suitcase is really tested after it is sold. Choose what you can back up and see who to check first.','行李箱賣出去以後，才開始考驗。選你真正做得到的，看看先查誰。')}</p>
     <img class="luggage-art" src="carryon-1200.webp?v=2" srcset="carryon-800.webp?v=2 800w, carryon-1200.webp?v=2 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('A red ribbed carry-on on double wheels with its pull handle raised, in warm side light','暖色側光下的紅色直紋登機箱，雙輪設計，拉桿已拉起')}">
-    <div class="presets">
+    <div class="desk-controls"><div class="presets">
       <button type="button" data-luggage-preset="ready">${t('Tested, spares included','有測試，附備品')}</button>
       <button type="button" data-luggage-preset="large">${t('Larger case','大尺寸箱子')}</button>
       <button type="button" data-luggage-preset="bare">${t('No spare parts','沒有備品')}</button>
@@ -46,11 +46,12 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
       </select></label>
       <label class="check"><input id="luggageSize" type="checkbox">${t('Within 22 × 14 × 9 in, wheels and handle included','含輪子和把手，在 22 × 14 × 9 吋以內')}</label>
       <label class="check"><input id="luggageTest" type="checkbox">${t('Wheel and handle test report ready','已備輪子和拉桿測試報告')}</label>
-    </div>
+    </div></div>
     <section class="buyer-rehearsal" id="luggageRehearsal" aria-labelledby="luggageRehearsalTitle"></section>
     <p class="rh-live" id="luggageRehearsalLive" aria-live="polite"></p>
     <div id="luggageOutcome" aria-live="polite"></div>
   </div>`
+  const controls=el.querySelector('.desk-controls')
   const $=s=>el.querySelector(s)
   const size=$('#luggageSize'), test=$('#luggageTest'), spares=$('#luggageSpares'), outcome=$('#luggageOutcome')
   function fill(){
@@ -59,7 +60,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     spares.value=offer.spares
   }
   function draw(){
-    for(const b of el.querySelectorAll('[data-luggage-preset]')){
+    for(const b of controls.querySelectorAll('[data-luggage-preset]')){
       b.setAttribute('aria-pressed',String(Object.entries(presets[b.dataset.luggagePreset]).every(([k,v])=>offer[k]===v)))
     }
     const all=compareLuggage(offer)

@@ -1,32 +1,30 @@
-// Supply terms beside the list: a remote control for the one or two fields that move each market most.
-// It owns no terms and no arithmetic. Every edit goes to the field on the trial desk below, so there is one
-// state and one calculation. It also explains, in place, who to check first, what caused it and what is next.
-const fields={
-  ae:[['#wallWidth','Roll width','卷寬'],['#wallFire','Fire report','防火報告']],
-  de:[['#curtainSupply','Supply','供貨形式'],['#curtainWash','Wash report','洗滌報告']],
-  us:[['#luggageSpares','Spare parts','備品'],['#luggageTest','Wheel and handle test','輪子和拉桿測試']],
-  sg:[['#moq','MOQ','起訂量'],['#days','Days to ex-works','出廠天數']],
+// The supply terms live in one place. Each desk renders one block of controls; this puts that very block beside
+// the list, so there is no second copy to keep in step. It also explains what the last change did.
+const names={
+  ae:[['#wallMoq','MOQ','起訂量'],['#wallWidth','Width','卷寬'],['#wallFire','Fire report','防火報告']],
+  de:[['#curtainSupply','Supply','供貨形式'],['#curtainMetres','Fabric MOQ','布料起訂量'],['#curtainPieces','Finished MOQ','成品起訂量'],['#curtainWash','Wash report','洗滌報告']],
+  us:[['#luggageSpares','Spare parts','備品'],['#luggageSize','Carry-on size','登機尺寸'],['#luggageTest','Test report','測試報告']],
+  sg:[['#moq','MOQ','起訂量'],['#price','Ex-works price US$','出廠價 US$'],['#days','Days to ex-works','出廠天數'],['#audit','Factory audit','工廠稽核']],
   jp:[['#petMoq','MOQ','起訂量'],['#petMixed','Mixed colours','可混色']],
   uk:[['[data-umbrella-supply]','Supply','供貨方式']]
 }
-const resets={ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'.supply [data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
+const resets={ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
-const ownText=label=>[...label.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()
 
 let shown='', known=null, base=null, change=null, last=0
+export function forgetChange(){known=base=change=null}
+export const termsChanged=()=>!!change?.edited.length
 
-// Every control on the desk, short names first, so an edit made there is explained here too.
-function read(desk,market,zh){
-  const list=fields[market].map(([sel,en,cn])=>({sel,name:zh?cn:en}))
-  if(market==='uk'){
-    const all=[...desk.querySelectorAll(list[0].sel)]
-    const on=all.find(b=>b.getAttribute('aria-pressed')==='true')
-    return [{...list[0],raw:on?.dataset.umbrellaSupply??'',options:all.map(b=>[b.dataset.umbrellaSupply,b.textContent])}]
-  }
-  const named=new Map(list.map(f=>[f.sel,f.name]))
-  return [...desk.querySelectorAll('.inputs input,.inputs select')].map(el=>{
-    const sel='#'+el.id, options=el.tagName==='SELECT'?[...el.options].map(o=>[o.value,o.textContent]):null
-    return {sel,name:named.get(sel)??ownText(el.closest('label')),raw:el.type==='checkbox'?el.checked:el.value,options}
+function read(controls,market,zh){
+  return names[market].flatMap(([sel,en,cn])=>{
+    const name=zh?cn:en
+    if(market==='uk'){
+      const all=[...controls.querySelectorAll(sel)], on=all.find(b=>b.getAttribute('aria-pressed')==='true')
+      return [{sel,name,raw:on?.dataset.umbrellaSupply??'',options:all.map(b=>[b.dataset.umbrellaSupply,b.textContent])}]
+    }
+    const el=controls.querySelector(sel)
+    if(!el||el.closest('[hidden]')) return []
+    return [{sel,name,raw:el.type==='checkbox'?el.checked:el.value,options:el.tagName==='SELECT'?[...el.options].map(o=>[o.value,o.textContent]):null}]
   })
 }
 function say(f,raw,zh){
@@ -35,111 +33,82 @@ function say(f,raw,zh){
   return f.options?.find(o=>o[0]===raw)?.[1]??(raw===''?(zh?'未填':'blank'):raw)
 }
 
-export const termsChanged=()=>!!change?.edited.length
-export function forgetChange(){known=base=change=null}
-
-// state: {market, desk, zh, applied, complete, lead:{id,name,next}|null, excluded:[], gapsOf(id), nameOf(id)}
+// state: {market, desk, zh, applied, complete, lead:{id}|null, excluded:[], gapsOf(id), nameOf(id)}
+// Returns {now, why}: the terms in one line, and trusted HTML for what the last change did ('' when nothing changed).
 export function renderTerms(host,state){
   const {market,desk,zh}=state, t=(en,cn)=>zh?cn:en
-  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return}
-  host.hidden=false
-  const all=read(desk,market,zh), quick=fields[market].map(([sel])=>all.find(f=>f.sel===sel)).filter(Boolean)
-  const key=market+zh
-  if(shown!==key){
+  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return {now:'',why:''}}
+  if(shown!==market+zh){
     if(!shown.startsWith(market)) forgetChange()
-    shown=key
-    const open=host.open
-    host.innerHTML=`<summary><b>${t('Supply terms','供貨條件')}</b><span class="terms-now"></span></summary>
-      <div class="terms-body">${quick.map((f,i)=>`<label class="${typeof f.raw==='boolean'?'check':''}">${f.options?
-        `${esc(f.name)}<select data-term="${i}">${f.options.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`:
-        typeof f.raw==='boolean'?`<input type="checkbox" data-term="${i}">${esc(f.name)}`:
-        `${esc(f.name)}<input type="number" min="1" step="1" inputmode="numeric" data-term="${i}">`}</label>`).join('')}
-      <div class="terms-links"><button type="button" data-terms-reset>${t('Reset','還原預設')}</button><button type="button" data-terms-jump>${t('All terms and buyer','完整條件與買家')} ↓</button></div></div>
-      <div class="terms-result" role="status"></div>`
-    host.open=open
+    shown=market+zh
+    host.innerHTML=`<summary><b>${t('Supply terms','供貨條件')}</b><span class="terms-now"></span></summary><div class="terms-body"></div>
+      <button type="button" class="terms-jump" data-terms-jump>${t('See the trial and the buyer','看試算與買家')} ↓</button>`
   }
-  for(const [i,f] of quick.entries()){
-    const el=host.querySelector(`[data-term="${i}"]`)
-    if(el.type==='checkbox') el.checked=f.raw
-    else if(document.activeElement!==el&&el.value!==f.raw) el.value=f.raw
+  host.hidden=false
+  const body=host.querySelector('.terms-body'), fresh=desk.querySelector('.desk-controls')
+  if(fresh){
+    // A remounted desk brings a new block. The handlers stay where the desk put them.
+    const owner=fresh.closest('.supply').oninput?fresh.closest('.supply'):desk
+    fresh.oninput=e=>owner.oninput?.(e)
+    fresh.onclick=e=>owner.onclick?.(e)
+    body.replaceChildren(fresh)
   }
-  host.querySelector('.terms-now').textContent=quick.map(f=>f.name+' '+say(f,f.raw,zh)).join(' · ')
+  const controls=body.firstElementChild
+  if(!controls) return {now:'',why:''}
+  const all=read(controls,market,zh)
+  const line=all.map(f=>f.name+' '+say(f,f.raw,zh)).join(' · ')
+  host.querySelector('.terms-now').textContent=line
 
   const now={raw:Object.fromEntries(all.map(f=>[f.sel,f.raw])),lead:state.lead?.id??null,out:state.excluded.join()}
   if(!state.applied) forgetChange()
   else if(!known) known=now
   else{
-    const edited=Object.keys(now.raw).filter(k=>known.raw[k]!==undefined&&known.raw[k]!==now.raw[k])
+    const keys=[...new Set([...Object.keys(now.raw),...Object.keys(known.raw)])]
+    const edited=keys.filter(k=>known.raw[k]!==undefined&&now.raw[k]!==undefined&&known.raw[k]!==now.raw[k])
     if(edited.length||known.out!==now.out){
       // Typing 3, 30, 300 is one change, so keep comparing with the value before the first key.
       const same=change&&Date.now()-last<1500&&edited.length===1&&change.edited.join()===edited.join()
       if(!same) base=known
       last=Date.now()
-      change={edited:Object.keys(now.raw).filter(k=>base.raw[k]!==now.raw[k]),from:base.lead,raw:base.raw,out:base.out}
+      change={edited:Object.keys(now.raw).filter(k=>base.raw[k]!==undefined&&base.raw[k]!==now.raw[k]),from:base.lead,raw:base.raw,out:base.out}
     }
     known=now
   }
-  const {html,why}=result(state,all,t,zh)
-  const box=host.querySelector('.terms-result')
-  if(box.innerHTML!==html) box.innerHTML=html
-  // Beside the full form only the cause is repeated; that desk already names the company and the next step.
+  const why=state.applied&&state.complete&&change?cause(state,all,t,zh):''
+  // Repeat only the cause beside the buyer; that desk already names the company and the next step.
   const panel=desk.querySelector('.buyer-rehearsal')
   if(panel){
     let echo=desk.querySelector('.terms-echo')
-    if(!echo){echo=document.createElement('div');echo.className='terms-result terms-echo';panel.before(echo)}
-    const cause=change&&why?`<p><b>${t('Why','原因')}</b> ${why}</p>`:''
-    if(echo.innerHTML!==cause) echo.innerHTML=cause
-    echo.hidden=!cause
+    if(!echo){echo=document.createElement('div');echo.className='terms-echo';panel.before(echo)}
+    echo.innerHTML=why?`<b>${t('Why','原因')}</b> ${why}`:''
+    echo.hidden=!why
   }
+  return {now:line,why}
 }
 
-function result(state,all,t,zh){
-  const {lead,market}=state
-  if(!state.applied) return {html:`<p>${t('Your search or saved list does not use these terms. Choose the product above to apply them.','目前的搜尋或儲存名單沒有套用這組條件。點上方產品即可套用。')}</p>`}
-  if(!state.complete) return {html:`<p><b>${t('Hold for now.','先暫緩。')}</b> ${t('Fill in the missing number to see who to check first.','補上空白的數字，才知道先查誰。')}</p>`}
-  const line=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`
-  const who=lead?`<b>${esc(lead.name)}</b>`:`<b>${t('Nobody yet. It is fine to hold.','目前沒有合適的對象，可以先暫緩。')}</b>`
-  let why=''
-  if(market==='uk') why=t('This choice only changes the conversation below. The ranking stays the same.','這組選項只改變下方對話，排名不變。')
-  else if(change){
-    const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);return `${esc(f.name)} ${esc(say(f,change.raw[k],zh))} → ${esc(say(f,f.raw,zh))}`}).join(zh?'；':'; ')
-    const now=state.excluded, before=change.out?change.out.split(','):[]
-    const gone=now.filter(id=>!before.includes(id)).map(state.nameOf), back=before.filter(id=>!now.includes(id)).map(state.nameOf)
-    const cause=[diff,gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(zh?'；':'; ')
-    const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?state.gapsOf(from):''
-    if(cause) why=cause+(zh?'。':'. ')+(from?`${esc(state.nameOf(from))}${gaps?(zh?'：':': ')+esc(gaps):gone.includes(state.nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
-      :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
-  }
-  if(!why&&lead) why=t('Fits every term you set.','符合你設定的每一項條件。')
-  const next=lead?esc(lead.next):t('Change one term, or keep the lead and wait. Do not quote yet.','改一項條件，或先留著線索。暫時不要報價。')
-  return {why,html:`<dl>${line(t('Check first','先查誰'),who)}${why?line(t('Why','原因'),why):''}${line(t('Next','下一步'),next)}</dl>
-    <small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}
+function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
+  const stop=zh?'。':'. ', and=zh?'；':'; '
+  const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);return `${esc(f.name)} ${esc(say(f,change.raw[k],zh))} → ${esc(say(f,f.raw,zh))}`}).join(and)
+  if(market==='uk') return (diff?diff+stop:'')+t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')
+  const before=change.out?change.out.split(','):[]
+  const gone=excluded.filter(id=>!before.includes(id)).map(nameOf), back=before.filter(id=>!excluded.includes(id)).map(nameOf)
+  const what=[diff,gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
+  if(!what) return ''
+  const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?gapsOf(from):''
+  return what+stop+(from?`${esc(nameOf(from))}${gaps?(zh?'：':': ')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
+    :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
 }
 
-export function bindTerms(host,deskOf,jump){
-  const market=()=>shown.slice(0,2)
-  // Used by the step guide: set one quick field exactly as a visitor would, or put everything back.
-  const api={
-    set(i,value){const el=host.querySelector(`[data-term="${i}"]`);el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},
-    reset(){deskOf()?.querySelector(resets[market()])?.click()}
+export function bindTerms(host,jump){
+  host.addEventListener('click',e=>{ if(e.target.closest('[data-terms-jump]')) jump() })
+  // Used by the steps: change one field exactly as a visitor would, or put everything back.
+  return {
+    set(sel,value){
+      const el=host.querySelector(sel.startsWith('#')?sel:`${sel.slice(0,-1)}="${value}"]`)
+      if(!sel.startsWith('#')) return el.click()
+      el.value=value
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+    },
+    reset(){host.querySelector(resets[shown.slice(0,2)])?.click()}
   }
-  host.addEventListener('input',e=>{
-    const i=e.target.dataset.term, desk=deskOf()
-    if(i===undefined||!desk) return
-    e.stopPropagation()
-    const [sel]=fields[market()][i]
-    if(market()==='uk'){desk.querySelector(`[data-umbrella-supply="${e.target.value}"]`).click();return}
-    const source=desk.querySelector(sel)
-    if(source.type==='checkbox') source.checked=e.target.checked
-    else source.value=e.target.value
-    source.dispatchEvent(new Event('input',{bubbles:true}))
-  })
-  host.addEventListener('click',e=>{
-    if(e.target.closest('[data-terms-jump]')) return jump()
-    const b=e.target.closest('[data-terms-reset]')
-    if(!b) return
-    api.reset()
-    host.querySelector('[data-terms-reset]').focus({preventScroll:true})
-  })
-  return api
 }

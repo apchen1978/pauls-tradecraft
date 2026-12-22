@@ -34,7 +34,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     <div class="heading"><h2>${t('Sell the fabric, or the finished curtain?','賣布料，還是賣做好的窗簾？')}</h2></div>
     <p>${t('The same factory meets different buyers. Choose what you can supply and see who to check first.','同一家工廠，供貨形式不同，該先談的買家就不同。調整條件，看看先查誰。')}</p>
     <img class="curtain-art" src="curtain-1200.webp?v=3" srcset="curtain-800.webp?v=3 800w, curtain-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('Mist-blue curtains meet the parquet floor as morning light filters through ivory sheers in a Berlin apartment','柏林公寓的霧藍灰厚窗簾垂至木地板，晨光穿過旁邊的米白紗簾')}">
-    <div class="presets">
+    <div class="desk-controls"><div class="presets">
       <button type="button" data-curtain-preset="both">${t('Fabric and finished','布料、成品都供')}</button>
       <button type="button" data-curtain-preset="dyed">${t('Fabric · 800 m dyed','布料 · 訂染 800 直米')}</button>
       <button type="button" data-curtain-preset="finished">${t('Finished · 200 pcs','成品 · 200 片')}</button>
@@ -49,11 +49,12 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
       <label data-kind="fabric">${t('Fabric MOQ per colour · linear metres','布料每色起訂量 · 直米')}<input id="curtainMetres" type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>
       <label data-kind="finished">${t('Finished MOQ per colour · pieces','成品簾每色起訂量 · 片')}<input id="curtainPieces" type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>
       <label class="check"><input id="curtainWash" type="checkbox">${t('Wash test report ready (change in length and width)','已備洗滌測試報告（長寬變化）')}</label>
-    </div>
+    </div></div>
     <section class="buyer-rehearsal" id="curtainRehearsal" aria-labelledby="curtainRehearsalTitle"></section>
     <p class="rh-live" id="curtainRehearsalLive" aria-live="polite"></p>
     <div id="curtainOutcome" aria-live="polite"></div>
   </div>`
+  const controls=el.querySelector('.desk-controls')
   const $=s=>el.querySelector(s)
   const supply=$('#curtainSupply'), metres=$('#curtainMetres'), pieces=$('#curtainPieces'), wash=$('#curtainWash'), outcome=$('#curtainOutcome')
   function fill(){
@@ -63,8 +64,8 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     wash.checked=offer.wash
   }
   function draw(){
-    for(const box of el.querySelectorAll('[data-kind]')) box.hidden=offer.supply!=='both'&&offer.supply!==box.dataset.kind
-    for(const b of el.querySelectorAll('[data-curtain-preset]')){
+    for(const box of controls.querySelectorAll('[data-kind]')) box.hidden=offer.supply!=='both'&&offer.supply!==box.dataset.kind
+    for(const b of controls.querySelectorAll('[data-curtain-preset]')){
       b.setAttribute('aria-pressed',String(Object.entries(presets[b.dataset.curtainPreset]).every(([k,v])=>offer[k]===v)))
     }
     const all=compareCurtain(offer)

@@ -129,7 +129,7 @@ export function overview(box,ctx){
   const unresolved=queue.filter(r=>!r.g.sources.some(s=>s.checked)||r.g.priority===2)
   const blocked=queue.filter(r=>r.fit.flags.length)
   const next=queue.find(r=>!r.rank&&!r.fit.flags.length&&!r.fit.gaps.length&&r.g.priority!==2)
-  header(box,ctx,'TRADE RADAR   /   EXECUTIVE OVERVIEW',t('今天，先跟進誰？','Who needs your attention?'),state.mode+'　/　'+state.task)
+  header(box,ctx,'TRADE RADAR   /   '+t('總監戰情室','EXECUTIVE OVERVIEW'),t('今天，先跟進誰？','Who needs your attention?'),state.mode+'　/　'+state.task)
   const stats=el('div','ex-stats')
   stats.append(summary(t('研究企業','Companies'),rows.length,t('目前名單','Current batch')),summary(t('主管優先','Manager picks'),picks.length,t('優先追問','Ask first')),summary(t('缺證據','Evidence gaps'),unresolved.length,t('未查閱或待補','Unreviewed or flagged')),summary(t('供貨衝突','Supply gaps'),blocked.length,t('試算需重談','Revisit trial terms')))
   const body=el('div','ex-body'),left=el('div','ex-left'),side=el('div','ex-side')
@@ -151,10 +151,10 @@ export function overview(box,ctx){
     left.append(line)
   }
   const dna=el('div','ex-dna')
-  dna.append(el('small','','COMPANY DNA'),el('h3','',p.name||t('尚未設定','Not configured')),el('p','',p.product||t('設定自己的供貨條件','Define your supply terms')))
+  dna.append(el('small','',t('公司條件','COMPANY DNA')),el('h3','',p.name||t('尚未設定','Not configured')),el('p','',p.product||t('設定自己的供貨條件','Define your supply terms')))
   dna.append(el('div','ex-terms','MOQ  '+(p.moq||'—')+'　 /　'+(p.days||'—')+t(' 天',' days')+'　 /　'+mixes(t)[p.mix]),routeButton(t('編輯供貨條件','Edit company terms'),()=>go(5)))
   const signal=el('div','ex-signal')
-  signal.append(el('small','','NEXT MOVE'),el('h3','',next?.g.name||t('先補資料','Check terms first')),el('p','',t('雷達符合且試算未衝突的首家。未核實訂單或採購意願。','First radar match with comparable trial terms. No order or intent is verified.')))
+  signal.append(el('small','',t('下一步','NEXT MOVE')),el('h3','',next?.g.name||t('先補資料','Check terms first')),el('p','',t('雷達符合且試算未衝突的首家。未核實訂單或採購意願。','First radar match with comparable trial terms. No order or intent is verified.')))
   if(blocked.length)signal.append(el('p','ex-alert',blocked[0].g.name+' · '+blocked[0].fit.label))
   if(next){
     const s=selectSources(next.g,ctx.rule)[0]
@@ -187,7 +187,7 @@ export function overview(box,ctx){
 export function dna(box,ctx){
   const {state,t,go}=ctx
   const p=profile(state,t),labels=meta(t)
-  header(box,ctx,'TRADE RADAR   /   COMPANY DNA',t('我們能承諾什麼？','What can we commit to?'),t('明確設定公司的供貨條件與核准界線。','Define supply terms and approval limits.'))
+  header(box,ctx,'TRADE RADAR   /   '+t('公司條件','COMPANY DNA'),t('我們能承諾什麼？','What can we commit to?'),t('明確設定公司的供貨條件與核准界線。','Define supply terms and approval limits.'))
   const form=el('form','ex-dna-grid'),fields={},left=el('div','ex-left'),right=el('div','ex-side')
   box.append(form);form.append(left,right)
   const msg=el('p','ex-fine');msg.setAttribute('role','status')
@@ -212,7 +212,7 @@ export function dna(box,ctx){
   const feedback=()=>{
     try{
       const next=values(),count=ctx.rows.filter(r=>check(r.g,next,t).flags.length).length
-      output.replaceChildren(el('small','','IMPACT PREVIEW'),el('h3','',count+' / '+ctx.rows.length+t(' 家有供貨衝突',' supply conflicts')),el('p','',t('只試算件數、混色及交期。樣品、運費和付款政策供人工核准。','Checks volume, colours and lead time only. People approve sample, freight and payment terms.')))
+      output.replaceChildren(el('small','',t('影響試算','IMPACT PREVIEW')),el('h3','',count+' / '+ctx.rows.length+t(' 家有供貨衝突',' supply conflicts')),el('p','',t('只試算件數、混色及交期。樣品、運費和付款政策供人工核准。','Checks volume, colours and lead time only. People approve sample, freight and payment terms.')))
     }catch{output.textContent=t('請填產品並核對數字。','Check product and quantities.')}
   }
   const actions=el('div','rd-tools')
@@ -247,7 +247,7 @@ export function dna(box,ctx){
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }))
   const aid=el('div','ex-signal')
-  aid.append(el('small','','AI CO-WORKER'),el('h3','',t('用自己的 AI 整理公司背景','Draft with your AI')),
+  aid.append(el('small','',t('AI 協作','AI CO-WORKER')),el('h3','',t('用自己的 AI 整理公司背景','Draft with your AI')),
     el('p','',t('複製空白指令，在慣用聊天室補充去識別的公司描述。將 JSON 貼回，核對後才套用。','Copy the blank prompt, add a sanitised description in your AI chat, then paste JSON here. Review before applying.')))
   const prompt=el('textarea')
   prompt.readOnly=true;prompt.rows=4;prompt.setAttribute('aria-label','Prompt')

@@ -1,29 +1,29 @@
-import { freightCase, sampleTerms } from './freight.js'
-import { openResearch, recentCount } from './research.js?v=42'
-import { attachAssociate, clearBriefs } from './colleague.js?v=8'
-import { renderTerms, bindTerms, termsChanged } from './terms.js?v=2'
-import { renderSteps, bindSteps, markStep, forgetSteps } from './steps.js?v=1'
+import { freightCase, sampleTerms } from './freight.js?v=2'
+import { openResearch, recentCount } from './research.js?v=43'
+import { attachAssociate, clearBriefs } from './colleague.js?v=9'
+import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
+import { renderSteps, bindSteps, markStep, forgetSteps } from './steps.js?v=2'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=1'
-import { associate } from './associate.js?v=6'
+import { associate } from './associate.js?v=7'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=9'
+import { petDesk, resetPet } from './pet.js?v=10'
 import { clearRehearsal } from './buyer-rehearsal.js?v=4'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=3'
-import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=1'
-import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=1'
-import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=1'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=4'
+import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=2'
+import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=2'
+import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=2'
 import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=10'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=11'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=14'
-import { renderGuide, tier, tierClass } from './guide.js?v=8'
-import { firstOrder, updateCost } from './first-order.js?v=3'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=15'
+import { renderGuide, tier, tierClass } from './guide.js?v=9'
+import { firstOrder, updateCost } from './first-order.js?v=4'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -307,7 +307,7 @@ function shell() {
   updateResume()
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella'}
   const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella'}
-  renderGuide($('guide'),zh,!supply.hidden,()=>run(preset(backpack),true),markets,async i=>{
+  renderGuide($('guide'),zh,!supply.hidden&&walking,()=>run(preset(backpack),true),markets,markets.find((m,i)=>matchesPreset(i))?.id,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
   })
@@ -321,11 +321,9 @@ function shell() {
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
   if(chosen && strip.scrollWidth>strip.clientWidth) strip.scrollLeft=chosen.offsetLeft-strip.offsetLeft-12
-  if(!supply.hidden){
-    const tab=$('markets').querySelector('[data-market="'+backpack+'"]')
-    tab.querySelector('b').textContent='SG / AE'
-    tab.querySelector('small').textContent=t('Two-market walkthrough','雙市場推演')
-  }
+  $('markets').querySelector('[data-market="'+backpack+'"] b').textContent='SG + UAE'
+  // The six-step walkthrough is its own flow; beside the list it would be a second place to edit the terms.
+  if(!supply.hidden) $('journey').hidden=!walking
   showMethod($('method'), market, zh)
   if(market?.id==='uk'){
     const img=new Image()
@@ -334,7 +332,7 @@ function shell() {
     img.className='uk-art';img.loading='lazy'
     $('method').querySelector('.reasoning').prepend(img)
   }
-  if(!supply.hidden&&listOpen){
+  if(!supply.hidden&&listOpen&&walking){
     $('listGate').replaceChildren()
     $('journey').insertAdjacentHTML('afterend',`<button id="showList">${t('Back to leads ↑','回到企業名單 ↑')}</button>`)
   }
@@ -365,7 +363,7 @@ function gate() {
   if(hide) $('listGate').innerHTML=`<p>${t('The sample buyer list opens at step 4, Buyer.','示範名單會在推演第 4 步「買家」打開。')}</p>
     <button id="showList">${t('Show the list now','現在就看名單')}</button>`
 }
-document.addEventListener('journey-step',e=>{ if(e.detail>=3 && !listOpen) { listOpen=true; gate() } })
+document.addEventListener('journey-step',e=>{ if(e.detail>=3 && !listOpen) { listOpen=true; gate(); terms() } })
 
 function tools() {
   const count = k=>k==='all'?report.rows.length:ids(k).length
@@ -374,14 +372,16 @@ function tools() {
   const isWall=!$('wallDesk').hidden
   const isCurtain=!$('curtainDesk').hidden
   const isLuggage=!$('luggageDesk').hidden
-  notice.hidden=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage
+  const noDesk=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage
   const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):isLuggage?matchesPreset(luggage):linksSupply()
   const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:isLuggage?luggageRows:supplyRows
-  const scope=notice.hidden?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
+  const scope=noDesk?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
     !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
     t('Ranking uses your supply terms. The recommended trial route comes first when sorted by fit. Buyer acceptance is unverified.','已套用供貨條件；按匹配度排序時，優先顯示推演推薦的通路。買方是否接受仍待查證。')
   if(notice.textContent!==scope) notice.textContent=scope
+  // While the terms do apply, the answer above already says so.
+  notice.hidden=noDesk||(view==='all'&&applied&&!!activeRows&&listOpen)
   const stats=[
     [visible.length,t('Leads shown','目前名單')],
     [visible.filter(r=>tier(r.score)==='A').length,t('Priority A','優先研究 A')],
@@ -400,8 +400,8 @@ function tools() {
     <select id="sort" aria-label="${t('Sort','排序')}">${values([['score',t('Fit ↓','匹配度 ↓')],['name',t('Name A–Z','名稱 A–Z')],['confidence',t('Sources ↓','來源數 ↓')]],sort)}</select>
     <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
     ${renderLensBar(lens,zh)}</div>
-    <div class="meta" aria-live="polite">${view==='all'?
-      t(`${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates}`,`顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複`):
+    <div class="meta" aria-live="polite">${view==='all'&&deskMarket()?`<b>${t('Where: ','地區：')}${deskMarket()==='sg'?t('Singapore (100 units) and UAE (500 units)','新加坡（100 件）＋ 阿聯（500 件）'):label(markets.find(m=>m.id===deskMarket()).country)}</b> · `:''}${view==='all'?
+      t(`${visible.length} of ${report.available} companies<span class="extra"> · Duplicates merged: ${report.duplicates}</span>`,`顯示 ${visible.length} / ${report.available} 家<span class="extra"> · 已合併 ${report.duplicates} 筆重複</span>`):
       t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?' · '+t('Every row still needs verification','每一家都待查證'):''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
@@ -411,9 +411,11 @@ const mark = r=>`<span class="mark m${r.id.at(-1)}">${esc(initials(r))}</span>`
 const pressed = (r,k)=>!!state(r.id)[k]
 const action = (r,k,title,content)=>`<button data-id="${r.id}" data-action="${k}" title="${title}" aria-label="${title} · ${esc(r.name)}" aria-pressed="${pressed(r,k)}">${content}</button>`
 const bookmark = (r,k)=>action(r,k,tr(k),icon(k))
+const tierText=k=>({A:t('Research first','優先研究'),B:t('Look closer','值得再查'),C:t('Reference only','先當參考')})[k]??t('Not enough data','資料不足')
 const badge = r=>{
-  const k=tier(r.score), n=r.score??tr('unknown')
-  return `<span title="${tr('fit')} ${n}" class="score ${tierClass(k)}"><span class="sr">${tr('fit')} ${n} · </span>${k==='?'?tr('unknown'):k}</span>`
+  const k=tier(r.score)
+  // The grade is what a visitor acts on. The number stays as data for sorting and tests, not as a claim on screen.
+  return `<span title="${tierText(k)}" data-fit="${r.score??''}" class="score ${tierClass(k)}"><span class="sr">${tierText(k)} · </span>${k==='?'?tr('unknown'):k}</span>`
 }
 const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
@@ -433,17 +435,17 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通
   spares:t('Spare parts do not meet this route’s need','備品條件未符合')
 })[k])
 function list() {
-  const head=visible.length?`<div class="lead-head" aria-hidden="true"><span>${t('Company / channel','公司／通路')}</span><span>${t('Fit','匹配度')}</span><span>${t('Tier','等級')}</span><span>${t('Sources','來源')}</span><span>${t('Checks','查核')}</span><span>${t('Status','狀態')}</span><span>${t('Actions','動作')}</span></div>`:''
+  const head=visible.length?`<div class="lead-head" aria-hidden="true"><span>${t('Company / channel','公司／通路')}</span><span>${t('Tier','等級')}</span><span>${t('Sources','來源')}</span><span>${t('Checks','查核')}</span><span>${t('Status','狀態')}</span><span>${t('Actions','動作')}</span></div>`:''
   $('list').innerHTML=head+visible.map(r=>{
     const checks=getChecks(r.id)
     const gate=evaluateGate(r,checks,zh), n=r.evidence.length, st=state(r.id).status
     // Every sample market has one country, so the row names it only in lists that mix searches.
-    const why=[label(types[r.type]),view==='all'?null:label(r.country),reason(r)].filter(Boolean).join(' · ')
+    const why=[label(types[r.type]),view==='all'&&deskMarket()!=='sg'?null:label(r.country),reason(r)].filter(Boolean).join(' · ')
     return `<article class="lead ${selected===r.id?'selected':''}">
     <button data-open="${r.id}" aria-label="${esc(r.name)}" aria-expanded="${selected===r.id && !mobile.matches}">
       ${mark(r)}<span class="identity"><strong>${esc(r.name)}</strong>
       <small title="${esc(why)}">${esc(why)}</small>${supplyLabels(r).map(v=>`<em class="supply-gap">${v}</em>`).join('')}</span>
-      ${r.score===null?'':`<span class="fit-value" aria-hidden="true">${r.score}</span>`}${badge(r)}
+      ${badge(r)}
       <span class="facts"><span class="source-count" data-sources="${Math.min(n,2)}"><span class="unit">${t('Sources','來源')} </span>${n}</span>
       <span class="gate-pill gate-${checks.length||r.supplyGaps?.length?gate.level:'none'}"><span class="unit">${t('Checks','查核')} </span>${gate.done}/${gate.total}</span>
       <span class="stage-pill" data-stage="${st}">${tr(st)}</span></span></button>
@@ -574,7 +576,7 @@ function detail() {
   const head=`<div class="profile">${mark(r)}<div><h2 id="company">${esc(r.name)}</h2>
       <small>${label(types[r.type])} · ${esc(label(r.country))}</small></div>
       ${mobile.matches?`<button id="close" aria-label="${t('Close','關閉')}">${icon('close')}</button>`:''}</div>
-    <div class="dossier-facts"><span class="fit"><span>${tr('fit')}</span> <b class="points">${r.score===null?'':r.score+' / 100'}</b>${badge(r)}</span>
+    <div class="dossier-facts"><span class="fit">${badge(r)} <b>${tierText(tier(r.score))}</b></span>
       <span class="gate-chip gate-${gate.level}">${t('Checks','查核')} <b>${gate.done} / ${gate.total}</b></span></div>
     <div class="manage">${action(r,'short',tr(short?'remove':'add'),icon('short')+(short?t('Shortlisted','已加入候選'):tr('add')))}
       ${action(r,'star',tr('star'),icon('star'))}
@@ -588,7 +590,7 @@ function detail() {
     <details class="score-parts" data-fold="score"><summary>${t('Six score parts','六項分數')}</summary>
       <small>${esc([shown(brief.category),shown(r.query.country),r.query.type?label(types[r.query.type]):''].filter(Boolean).join(' · '))}</small>
       <div class="bars">${r.parts.map(p=>`<div>${tr(p.key)}<meter min="0" max="${p.weight||1}" value="${p.points}" aria-label="${tr(p.key)}"></meter><span>${p.factor===null?'?':Number(p.points.toFixed(1))} / ${p.weight}</span></div>`).join('')}</div>
-      <small>${t(`Normalized from ${r.total} points. Unknowns earn no points. `,`按 ${r.total} 分換算。未知項不計分。`)}${blocked?t('A supply conflict caps fit at 49.','供貨有衝突時，匹配度最高 49。'):''}</small></details>
+      <small>${t('How well the record matches your search, not how well it is verified. Unknowns earn no points. ','這是和搜尋條件的符合程度，不代表已經查證。未知項不計分。')}${blocked?t('A supply conflict keeps the tier at C.','供貨有衝突時，等級最高只到 C。'):''}</small></details>
     <dl>${prodQ?field('productQuestion',prodQ):''}${field('opportunity',value(r))}${field('risk',risk(r))}</dl>
     <small>${tr('warning')}</small>`
   const evidence=`<h3>${t('What the record says','紀錄上寫了什麼')}</h3>
@@ -632,7 +634,7 @@ function whyHere(r,gaps){
 }
 
 // Side-by-side holds four. The visitor picks which; until then it is the first four in the current order.
-let compareOn=false, comparePick=null, listMore=false
+let walking=params.get('task')==='P', compareOn=false, comparePick=null, listMore=false
 const leads=new Map()
 const seenNames=new Map()
 const comparePicks=()=>{
@@ -650,14 +652,21 @@ function terms() {
   // The list already carries the recommendation. Without one, hold, unless it was excluded or never modelled.
   const fits=routes?.some(r=>!r.gaps.length&&!gone.includes(r.buyer))
   const lead=uk?top:rows.find(r=>r.scenarioPreferred)??(fits?top:null)
-  renderTerms($('terms'),{market:id,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf:x=>seenNames.get(x)??x,
-    lead:lead?{id:lead.id,name:lead.name,next:approach(lead)}:null,
-    gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(' · '):''}})
+  const nameOf=x=>seenNames.get(x)??x
+  // The backpack walkthrough keeps the controls inside its own desk until the list opens.
+  const {why}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,
+    lead:lead&&{id:lead.id},gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(' · '):''}})
   if(termsChanged()) markStep(2,id)
-  if(applied) leads.set(id,lead&&{id:lead.id,name:lead.name})
-  // The way in belongs to the six sample products. A custom search or the backpack walkthrough has its own flow.
+  if(applied) {
+    const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
+    const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
+    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,
+      fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
+      lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:approach(lead)}:null})
+  }
+  // The answer belongs to the six sample products. A custom search or the walkthrough has its own flow.
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
-  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,lead:leads.get(id)?.name,
+  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
 }
 
@@ -696,6 +705,7 @@ async function refresh() {
 }
 async function run(q,walk=false) {
   listOpen=!walk
+  walking=walk
   scene='sample'
   entry.hidden=true
   query=draft=q
@@ -965,7 +975,7 @@ document.addEventListener('click',async e=>{
       [t('Operating since','開始營運年份'),t('Unknown. Check the registry.','待核對公司登記及營運紀錄。')],
       [t('Products / channel','產品與通路'),category(r)+' · '+label(r.channel)],
       [t('Evidence','背景線索'),label(r.observation)],
-      [t('Commercial fit','商業適配'),(r.score===null?tr('unknown'):`${r.score} / 100 (${tier(r.score)})`)+' · '+reason(r)+' · '+tr(r.confidence)],
+      [t('Commercial fit','商業適配'),(r.score===null?tr('unknown'):tier(r.score)+' '+tierText(tier(r.score)))+' · '+reason(r)+' · '+tr(r.confidence)],
       [t('Six score parts','六項分數'),r.parts.map(p=>`${tr(p.key)} ${p.factor===null?'?':Number(p.points.toFixed(1))}/${p.weight}`).join(' · ')],
       [t('Why it ranks here','為什麼排在這裡'),whyHere(r,supplyLabels(r))],
       [t('Lead status','跟進狀態'),tr(state(r.id).status)],
@@ -1078,7 +1088,7 @@ document.addEventListener('click',async e=>{
     notify(t('Live results CSV exported','已下載即時搜尋名單 CSV'))
     return
   }
-  if(b.id==='showList') { listOpen=true; gate(); $('results').scrollIntoView({block:'start'}) }
+  if(b.id==='showList') { listOpen=true; gate(); terms(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
   if(b.id==='share') { await handleShare(); return }
   if(b.id==='close') $('drawer').close()
@@ -1151,9 +1161,9 @@ $('apiDialog').addEventListener('input',e=>{
 $('apiDialog').addEventListener('toggle',e=>{
   if(e.target?.id==='apiDevFold') apiDevOpen=Boolean(e.target.open)
 },true)
-const quickTerms=bindTerms($('terms'),()=>{const k=deskMarket();return k&&$(deskHosts[k])},jumpToTerms)
+const quickTerms=bindTerms($('terms'),jumpToTerms)
 // The umbrella desk never re-ranks, so it has no refresh of its own.
-$('umbrellaDesk').addEventListener('click',()=>setTimeout(terms))
+$('terms').addEventListener('click',()=>{ if(deskMarket()==='uk') setTimeout(terms) })
 $('terms').open=!narrow.matches
 const stepActs={
   products(){$('markets').scrollIntoView({block:'nearest'});$('markets').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},
@@ -1161,12 +1171,12 @@ const stepActs={
     if(change) return quickTerms.set(...change)
     $('terms').open=true
     $('terms').scrollIntoView({block:'nearest'})
-    $('terms').querySelector('[data-term]')?.focus({preventScroll:true})
+    $('terms').querySelector('.desk-controls button,.desk-controls input')?.focus({preventScroll:true})
   },
   reset(){quickTerms.reset()},
   async open(){
     if(view!=='all') { view='all'; filter=''; await refresh() }
-    const row=$('list').querySelector(`[data-open="${leads.get(deskMarket())?.id}"]`)??$('list').querySelector('[data-open]')
+    const row=$('list').querySelector(`[data-open="${leads.get(deskMarket())?.lead?.id}"]`)??$('list').querySelector('[data-open]')
     row?.click()
     if(!mobile.matches) row?.scrollIntoView({block:'nearest'})
   },
