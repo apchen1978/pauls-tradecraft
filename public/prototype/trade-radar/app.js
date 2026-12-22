@@ -1,6 +1,6 @@
 import { freightCase, sampleTerms } from './freight.js'
 import { openResearch, recentCount } from './research.js?v=42'
-import { attachAssociate, clearBriefs } from './colleague.js?v=5'
+import { attachAssociate, clearBriefs } from './colleague.js?v=6'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=8'

@@ -1244,3 +1244,83 @@ for (const lang of ['zh','en']) {
     }
   })
 }
+
+for (const lang of ['zh','en']) {
+  test(`First-contact checklist replaces outreach draft and gates product questions until 3/3 · ${lang}`, async({page})=>{
+    const {markets}=await import('../public/prototype/trade-radar/providers.js')
+    const zh=lang==='zh'
+    const ae=markets.find(m=>m.id==='ae')
+    const sg=markets.find(m=>m.id==='sg')
+    const optionText=zh?'英文首次接洽準備清單':'English first-contact checklist'
+    const headerText=zh?'英文首次接洽準備清單（非完整信件）':'English first-contact checklist (not a send-ready email)'
+    const dirLabel=zh?'詢問方向：':'Question direction: '
+    const pendingLabel=zh?'待確認事項：':'Still to confirm: '
+    const backupLabel=zh?'後續備用（未完成查核前不得放入對外接洽）：':'Backup for later (do not include in outreach before verification): '
+    const reviewLabel=zh?'主管覆核：':'Manager review: '
+
+    await page.setViewportSize({width:1440,height:960})
+    await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+    const panel=page.locator('#panel')
+
+    // 1) Direct buyer ae1 at 0/3 checks: product question must ONLY appear as backup
+    await page.locator('[data-open="ae1"]').click()
+    await panel.locator('.colleague summary').click()
+    const select=panel.locator('.colleague select')
+    await expect(select.locator('option[value="email"]')).toHaveText(optionText)
+    await expect(select).not.toContainText(zh?'英文開發信初稿':'Outreach draft')
+    await select.selectOption('email')
+    await panel.locator('.compose').click()
+    const unverified=await panel.locator('.handoff textarea').inputValue()
+    expect(unverified).toContain(headerText)
+    expect(unverified).toContain(dirLabel)
+    expect(unverified).toContain(pendingLabel)
+    expect(unverified).toContain(reviewLabel)
+    expect(unverified).toContain(backupLabel+ae.entries[1][0])
+    expect(unverified).not.toContain('Subject:')
+    expect(unverified).not.toContain('Hello ')
+    expect(unverified).not.toContain('Thank you.')
+    const unverifiedDirLine=unverified.split('\n').find(l=>l.includes(dirLabel))||''
+    expect(unverifiedDirLine).not.toContain(ae.entries[1][0])
+
+    // 2) After all 3 checks are ticked (ready): product question moves into Question direction; still no letter format
+    await panel.locator('[data-gate-check="entity"]').check()
+    await panel.locator('[data-gate-check="authority"]').check()
+    await panel.locator('[data-gate-check="terms"]').check()
+    await expect(panel.locator('.gate-badge')).toContainText(zh?'達標':'Ready')
+    await panel.locator('.colleague summary').click()
+    await panel.locator('.colleague select').selectOption('email')
+    await panel.locator('.compose').click()
+    const verified=await panel.locator('.handoff textarea').inputValue()
+    expect(verified).toContain(headerText)
+    expect(verified).toContain(reviewLabel)
+    expect(verified).not.toContain(backupLabel)
+    const verifiedDirLine=verified.split('\n').find(l=>l.includes(dirLabel))||''
+    expect(verifiedDirLine).toContain(ae.entries[1][0])
+    expect(verified).not.toContain('Subject:')
+    expect(verified).not.toContain('Hello ')
+    expect(verified).not.toContain('Thank you.')
+
+    // 3) Adjacent category (ae4): no product question in checklist at all
+    await page.locator('[data-open="ae4"]').click()
+    await panel.locator('.colleague summary').click()
+    await panel.locator('.colleague select').selectOption('email')
+    await panel.locator('.compose').click()
+    const adjacent=await panel.locator('.handoff textarea').inputValue()
+    expect(adjacent).toContain(headerText)
+    expect(adjacent).not.toContain(ae.entries[4][0])
+    expect(adjacent).not.toContain(backupLabel)
+
+    // 4) Supply gap (sg0 with moq: 300): hold external contact; no product question in checklist
+    await page.locator('[data-market="3"]').click()
+    await page.locator('#moq').fill('300')
+    await page.locator('[data-open="sg0"]').click()
+    await panel.locator('.colleague summary').click()
+    await panel.locator('.colleague select').selectOption('email')
+    await panel.locator('.compose').click()
+    const blocked=await panel.locator('.handoff textarea').inputValue()
+    expect(blocked).toContain(headerText)
+    expect(blocked).toContain(zh?'供貨缺口尚未排除':'Supply gaps remain open')
+    expect(blocked).not.toContain(sg.entries[0][0])
+    expect(blocked).not.toContain(backupLabel)
+  })
+}

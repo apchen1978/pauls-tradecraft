@@ -24,7 +24,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
     jp:row.entry?.[0]
   }
   const eligibleProductQ=Boolean(productQuestion)&&!blocked&&Boolean(row.observation)&&row.match==='direct'&&row.score!==null
-  const emailQuestion=eligibleProductQ?(row.entry?.[0]||ask[market]):'Could you confirm whether your team handles this category before we send any product details?'
+  const gateReady=gate?.level==='ready'
   const profile=row.observation?.[zh?1:0]??t('背景待核','Background unverified')
   const state=notes.get(id)??{instruction:'',mode:'research'}
   const section=panel.querySelector('.colleague')
@@ -36,7 +36,7 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
       <label>${t('準備項目','Prepare')}<select>
         <option value="research">${t('企業背景調查','Account research')}</option>
         <option value="pack">Commercial Pack</option>
-        <option value="email">${t('英文開發信初稿','Outreach draft')}</option>
+        <option value="email">${t('英文首次接洽準備清單','English first-contact checklist')}</option>
         <option value="follow">${t('報價與回信追蹤','Quote follow-up')}</option>
       </select></label>
       <button class="compose">${t('產生交接稿','Prepare handoff')}</button>
@@ -63,10 +63,23 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
   }
   input.oninput=mode.onchange=remember
   find('.compose').onclick=()=>{
+    const openChecks=gate?.open?.length?gate.open.join(zh?'；':'; '):t('無尚待勾選項目；仍須覆核最新公開資料與買方身分。','No open checkboxes; still double-check current public records and buyer role.')
+    const directionLine=eligibleProductQ&&gateReady
+      ? t('確認新供應商審批窗口後，可詢問：','After confirming who reviews new suppliers, ask: ')+(row.entry?.[0]||ask[market])
+      : t('先確認負責評選新供應商的窗口，以及貴司是否直接採購此品類。','Confirm who reviews new suppliers and whether the team sources this category directly.')
+    const checklistLines=[
+      t('英文首次接洽準備清單（非完整信件）','English first-contact checklist (not a send-ready email)'),
+      t('詢問方向：','Question direction: ')+directionLine,
+      t('待確認事項：','Still to confirm: ')+(blocked?t('供貨缺口尚未排除；暫停對外接洽。','Supply gaps remain open; hold external contact.'):openChecks),
+      eligibleProductQ&&!gateReady
+        ? t('後續備用（未完成查核前不得放入對外接洽）：','Backup for later (do not include in outreach before verification): ')+(row.entry?.[0]||ask[market])
+        : null,
+      t('主管覆核：','Manager review: ')+t('確認接洽範圍、對象與核准狀態；未經覆核不得自行寄出、報價或承諾樣品。','Confirm scope, recipient and approval status; do not send, quote or promise samples without review.')
+    ].filter(Boolean).join('\n- ')
     const tasks={
       research:t('核對登記主體、成立與營運日期、產品、通路及採購權。逐條附來源、日期與反證，缺資料就標待核。','Verify registration, operating history, products, distribution and purchasing authority. Cite dates and counterevidence. Mark gaps.'),
       pack:t('準備三頁提案大綱：買家用途、可供品項、試單待確認事項。只放有依據的規格，不先承諾價格與交期。','Outline three pages: buyer use, supported range and trial requirements. No unverified claims or commitments.'),
-      email:'Subject: Who reviews new product ranges at '+row.name+'?\n\nHello '+row.name+' team,\n\nCould you point me to the person who reviews new suppliers? '+emailQuestion+'\n\nThank you.',
+      email:checklistLines,
       follow:t('先核對是否已寄出報價、哪個版本有效、效期及最後回覆。若有新回信，整理改動與待批條件。未查到前不催單。','Check whether a quote was sent, its revision, validity and last response. Flag changes for review before following up.')
     }
     const gateLine=gate?[
@@ -74,12 +87,17 @@ export function attachAssociate(panel,row,zh,product,question,sources,blocked,ga
       gate.verified.length?t('已人工核對','Manually checked')+' — '+gate.verified.join(zh?'；':'; '):null,
       gate.open.length?t('尚待確認','Still open')+' — '+gate.open.join(zh?'；':'; '):null
     ].filter(Boolean).join('\n'):null
+    const extraLine=(mode.value!=='email'&&eligibleProductQ&&productQuestion!==question)
+      ? (gateReady
+          ? t('確認後，第一個產品問題','First product question once verified')+' — '+productQuestion
+          : t('後續備用，未完成查核前勿對外接洽','Backup for later — do not put in outreach before verification')+' — '+productQuestion)
+      : null
     box.value=[t('合成示範 · 僅供內部覆核','Synthetic example · For internal review'),row.name+' · '+product,
       profile,sources,t('待驗假設','Hypothesis')+' — '+idea,
       gateLine,
       t('主管補充','Manager note')+' — '+(input.value.trim()||t('未補充','None')),
       t('下一問','Next question')+' — '+question,
-      eligibleProductQ && productQuestion !== question ? t('確認後，第一個產品問題','First product question once verified')+' — '+productQuestion : null,
+      extraLine,
       blocked?t('先處理供貨缺口，暫不對外接洽。','Resolve supply gaps before outreach.'):null,
       !row.observation?tasks.research:tasks[mode.value],t('先交主管核准，不得自行發送或報價。','Approval required. Do not send or quote.')].filter(Boolean).join('\n\n')
     out.hidden=false
