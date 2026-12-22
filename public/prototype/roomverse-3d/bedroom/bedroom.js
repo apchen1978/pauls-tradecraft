@@ -1194,24 +1194,24 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   });
   const pillowMat = pillowCloth(), pillowMatB = pillowCloth(), pillowMatC = pillowCloth(); // oat sleeping pillow, slate-chambray sleeping pillow, ochre lumbar
   pillowMatC.sheenColor.set("#ead7a8");
-  pillowMatC.map = weaveTexture("#c9a05a", "#8d6a32");
+  pillowMatC.map = weaveTexture("#c2a06a", "#8a6c40");
   pillowMatC.map.repeat.set(2.2, 2.8);
   pillowMatC.bumpMap = pillowBump.clone();
   pillowMatC.bumpMap.wrapS = pillowMatC.bumpMap.wrapT = THREE.RepeatWrapping;
   pillowMatC.bumpMap.repeat.set(2.4, 1.55);
   pillowMatC.bumpMap.offset.set(.18, .36);
   // Middle throw, same sewn construction. Muted olive-sage, echoing the desk chair and the sage-striped rug.
-  const SAGE_THROW = "#7d8b6f";
+  const SAGE_THROW = "#8b8c7a"; // 2026-12-23: greyer, so it sits with the linen
   const pillowMatSage = pillowCloth();
   pillowMatSage.color.set(SAGE_THROW);
   pillowMatSage.sheenColor.set("#d5dcc8");
-  pillowMatSage.map = weaveTexture("#8b987c", "#657056");
+  pillowMatSage.map = weaveTexture("#93957f", "#6b6d5b");
   pillowMatSage.map.repeat.set(2.4, 3.1);
   pillowMatSage.bumpMap = pillowBump.clone();
   pillowMatSage.bumpMap.wrapS = pillowMatSage.bumpMap.wrapT = THREE.RepeatWrapping;
   pillowMatSage.bumpMap.repeat.set(2.6, 1.65);
   pillowMatSage.bumpMap.offset.set(.31, .47);
-  const PILLOWS = { olive: ["#2f4258", "#c99a3b", "#e6dfd0"], stone: ["#2f4258", "#c99a3b", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#8fa9c4"], clay: ["#e8dfcf", "#8297ab", "#c2934b"] }; // oat + slate-chambray + ochre lumbar on the clay set
+  const PILLOWS = { olive: ["#2f4258", "#c99a3b", "#e6dfd0"], stone: ["#2f4258", "#c99a3b", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#8fa9c4"], clay: ["#e8dfcf", "#8297ab", "#b38b58"] }; // oat + slate-chambray + ochre lumbar on the clay set
   const setPillows = (set) => {
     const [a, b, c] = PILLOWS[set] ?? PILLOWS.olive;
     pillowMat.color.set(a); pillowMatB.color.set(b); pillowMatC.color.set(c);
@@ -1287,9 +1287,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     { name: "bed-pillow", w: .675, h: .19, d: .44, x: -.356, z: .253, yaw: .06, dent: .032, thread: "#ac977c", material: pillowMat },
     { name: "bed-pillow-2", w: .66, h: .204, d: .425, x: .356, z: .25, yaw: -.084, dent: .021, thread: "#9aa6b0", material: pillowMatB },
     // Ochre lumbar: front hero, lower and narrower, slightly right of centre, overlapping the sage throw.
-    { name: "bed-pillow-mustard", w: .392, h: .112, d: .168, x: .048, z: .660, yaw: -.09, pitch: 1.22, roll: .006, base: .105, dent: .014, thread: "#ead9b0", material: pillowMatC, accent: true, upright: true, chop: true },
+    { name: "bed-pillow-mustard", w: .47, h: .136, d: .205, x: .070, z: .646, yaw: -.09, pitch: 1.22, roll: .016, base: .1083, dent: .012, thread: "#9c7440", material: pillowMatC, accent: true, upright: true, chop: true },
     // Sage throw: middle layer, wider and taller than the lumbar, left of centre, yawed about 10°.
-    { name: "bed-pillow-sage", w: .548, h: .144, d: .268, x: -.168, z: .522, yaw: .175, pitch: 1.24, roll: -.022, base: .110, dent: .02, thread: "#d5dcc8", material: pillowMatSage, accent: true, upright: true, chop: true },
+    { name: "bed-pillow-sage", w: .555, h: .172, d: .285, x: -.168, z: .512, yaw: .175, pitch: 1.24, roll: -.018, base: .107, dent: .016, thread: "#7f8272", material: pillowMatSage, accent: true, upright: true, chop: true },
   ];
   const ease = THREE.MathUtils.smoothstep;
   const foldHeight = (z) => .031 + .027 * ease(z, .3, .49);
@@ -1321,7 +1321,31 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     return BED.top + puff + loft + turn * ease(along, .55, .75) + wrinkle * head * foot + crease;
   };
   // One profile for the mesh and for the fit check, so the measured pillow is the shape the builder sews.
+  // The two throws (2026-12-23, Paul: the layering is right but they still read as foam blocks): a knife-edge cushion with a feather filling. Four drawn-out corners, sides pulled in between them, thin at
+  // the seam and full in the middle with the weight low, a soft chop in the top edge, and creases that run in from the corners and pucker along the seam. The loaded bottom edge stays nearly straight.
+  const throwPoint = (u, v, spec, seed) => {
+    const { w, h, d, dent } = spec, loft = h / 2, au = Math.abs(u), av = Math.abs(v), bottom = ease(v, .2, 1);
+    const pinch = Math.exp(-(((u - (seed % 2 ? .05 : -.04)) / .24) ** 2)), chop = ease(-v, .25, 1);
+    const ear = (au * av) ** 6;
+    const px = u * (w / 2) * (1 - .055 * (1 - v * v) + .012 * ear) + .004 * Math.sin(v * 5 + seed) * au ** 4;
+    const pz = v * (d / 2) * (1 - (v < 0 ? .075 : .012) * (1 - u * u) + .015 * ear * (v < 0 ? 1 : .2)) + chop * .030 * pinch;
+    const full = Math.pow(Math.max(0, 1 - u ** 4), .62) * Math.pow(Math.max(0, 1 - av ** 3.2), .60) * (.90 + .16 * v);
+    const edge = Math.max(au, av);
+    let crease = 0;
+    for (const [cu, cv, k, ph] of [[-1, -1, 9, .3], [1, -1, 10, 1.4], [-1, 1, 8, 2.2], [1, 1, 9, .9]]) {
+      const du = (u - cu) * w / d, dv = v - cv, r = Math.hypot(du, dv), a = Math.atan2(Math.abs(dv), Math.abs(du));
+      crease += Math.sin(a * k + ph + seed + r * 1.1) * Math.exp(-(((r - .42) / .34) ** 2)) * (.8 + .2 * Math.sin(r * 9 + ph));
+    }
+    const pucker = (Math.sin(u * 31 + seed) * ease(av, .72, .97) + Math.sin(v * 21 + seed * 2) * ease(au, .80, .98)) * (1 - edge ** 24);
+    const hollow = Math.exp(-(((u - .12 + .1 * seed) / .42) ** 2 + ((v + .18) / .34) ** 2)), notch = pinch * Math.exp(-(((v + .70) / .30) ** 2));
+    const rim = .004 * Math.sin(3 * u + seed) * edge ** 4 * (1 - bottom);
+    const relief = (.0098 * crease * (h / .14) + .0030 * pucker) * Math.min(1, full * 1.8);
+    const upper = rim + loft * full - dent * hollow * full - .020 * notch * Math.min(1, full * 1.4) + relief;
+    const lower = rim - loft * .86 * full + relief * .35;
+    return { px, pz, upper, lower, rim, hollow: hollow * .5 + notch * .5, tuck: THREE.MathUtils.clamp(-crease * .55 * full - pucker * .25, -.35, .9), edge, loft, accent: true };
+  };
   const bedPillowPoint = (u, v, spec, seed) => {
+    if (spec.upright) return throwPoint(u, v, spec, seed);
     const { w, h, d, z, yaw, dent } = spec;
     const accent = spec.accent === true || seed === 2;
     const [px, outlineZ] = pillowOutline(u, v, w, d);
@@ -1350,7 +1374,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   const makeBedPillow = (spec, seed) => {
     const { name, x, z, yaw, thread, material } = spec;
-    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1);
+    const nx = spec.upright ? 44 : 20, nz = spec.upright ? 30 : 14, row = nx + 1, // the throws need the finer grid for their creases
+      n = row * (nz + 1);
     const pos = [], bottom = [], uv = [], idx = [], colors = [], seam = [];
     const point0 = bedPillowPoint(0, 0, spec, seed);
     const loft = point0.loft, base = spec.base ?? (point0.accent ? .046 : -.007);
@@ -1390,7 +1415,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const path = new THREE.CatmullRomCurve3(seam, true, "centripetal");
     const bedside = seed === 0;
     const piping = bedside ? linenFinish(material, compact, canvasTex) : new THREE.MeshStandardMaterial({ color: thread, roughness: 1 });
-    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, bedside ? 136 : 80, bedside ? .00365 : .003, 5, true), piping);
+    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, bedside ? 136 : spec.upright ? 150 : 80, bedside ? .00365 : spec.upright ? .0026 : .003, 5, true), piping);
     cord.name = "pillow-piping"; cord.castShadow = true; pillow.add(cord);
   };
   bedCovers.forEach(makeBedPillow);
