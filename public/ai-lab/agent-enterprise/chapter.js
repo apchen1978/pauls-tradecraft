@@ -1,4 +1,4 @@
-import { evaluateColorQuantities, resolveHandoffScenario } from "../../prototype/trade-radar/moq-rules.js?v=2";
+import { evaluateColorQuantities, resolveHandoffScenario } from "../../prototype/trade-radar/moq-rules.js?v=3";
 
 const COPY = {
   zh: {

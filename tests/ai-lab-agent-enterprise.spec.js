@@ -62,8 +62,8 @@ test("Commercial Decision Handoff 2.0: per-colour 100/150/200 audit, buyer limit
   // 1. Unit-level checks via shared moq-rules.js & executive.js
   await page.goto("/ai-lab/agent-enterprise/?lang=zh");
   const logicCheck = await page.evaluate(async () => {
-    const moqMod = await import("/prototype/trade-radar/moq-rules.js?v=2");
-    const execMod = await import("/prototype/trade-radar/executive.js?v=5");
+    const moqMod = await import("/prototype/trade-radar/moq-rules.js?v=3");
+    const execMod = await import("/prototype/trade-radar/executive.js?v=6");
     const tz = (zh) => zh;
     const te = (_zh, en) => en;
 
@@ -137,6 +137,32 @@ test("Commercial Decision Handoff 2.0: per-colour 100/150/200 audit, buyer limit
       te
     );
 
+    // 1e. Multi-colour order with unknown mixed-colour eligibility MUST NOT auto-pass (hold pending confirmation); single colour with unknown mix still passes
+    const unknownMixMulti = moqMod.evaluateColorQuantities({
+      totalMoq: 300,
+      perColourMoq: 150,
+      mixed: "unknown",
+      colourQuantities: [150, 150, 150],
+      buyerLimit: 500,
+    });
+    const unknownMixSingle = moqMod.evaluateColorQuantities({
+      totalMoq: 300,
+      perColourMoq: 150,
+      mixed: "unknown",
+      colourQuantities: [300],
+      buyerLimit: 500,
+    });
+    const execUnknownMixZh = execMod.checkTrialTerms(
+      { trial: { colourQuantities: [150, 150, 150], buyerLimit: 500, days: 30 } },
+      { moq: "300", perColour: "150", mix: "unknown", days: "30" },
+      tz
+    );
+    const execUnknownMixEn = execMod.checkTrialTerms(
+      { trial: { colourQuantities: [150, 150, 150], buyerLimit: 500, days: 30 } },
+      { moq: "300", perColour: "150", mix: "unknown", days: "30" },
+      te
+    );
+
     return {
       skewed: {
         total: skewed.total,
@@ -176,6 +202,23 @@ test("Commercial Decision Handoff 2.0: per-colour 100/150/200 audit, buyer limit
         mismatch: { valid: badMismatch.valid, reconfirm: badMismatch.needsReconfirmation, pass: badMismatch.overallQuantityPass, errs: badMismatch.validationErrors },
         execBadZh: execBadZh.flags,
         execMismatchEn: execMismatchEn.flags,
+      },
+      unknownMix: {
+        multi: {
+          valid: unknownMixMulti.valid,
+          mixed: unknownMixMulti.mixed,
+          mixedEligible: unknownMixMulti.mixedEligible,
+          requiresMixedConfirmation: unknownMixMulti.requiresMixedConfirmation,
+          overallPass: unknownMixMulti.overallQuantityPass,
+        },
+        single: {
+          valid: unknownMixSingle.valid,
+          mixedEligible: unknownMixSingle.mixedEligible,
+          requiresMixedConfirmation: unknownMixSingle.requiresMixedConfirmation,
+          overallPass: unknownMixSingle.overallQuantityPass,
+        },
+        execZh: { gaps: execUnknownMixZh.gaps, label: execUnknownMixZh.label, overallPass: execUnknownMixZh.evalResult?.overallQuantityPass },
+        execEn: { gaps: execUnknownMixEn.gaps, label: execUnknownMixEn.label, overallPass: execUnknownMixEn.evalResult?.overallQuantityPass },
       },
     };
   });
@@ -219,6 +262,23 @@ test("Commercial Decision Handoff 2.0: per-colour 100/150/200 audit, buyer limit
   expect(logicCheck.invalids.mismatch.errs).toContain("declared-total-mismatch");
   expect(logicCheck.invalids.execBadZh).toContain("逐色明細異常，請重新確認");
   expect(logicCheck.invalids.execMismatchEn).toContain("Verify colour breakdown");
+
+  // Multi-colour order with unknown mixed-colour eligibility must stay on hold (never auto-pass); single colour still passes
+  expect(logicCheck.unknownMix.multi.valid).toBe(true);
+  expect(logicCheck.unknownMix.multi.mixed).toBe("unknown");
+  expect(logicCheck.unknownMix.multi.mixedEligible).toBeNull();
+  expect(logicCheck.unknownMix.multi.requiresMixedConfirmation).toBe(true);
+  expect(logicCheck.unknownMix.multi.overallPass).toBe(false);
+  expect(logicCheck.unknownMix.single.valid).toBe(true);
+  expect(logicCheck.unknownMix.single.mixedEligible).toBe(true);
+  expect(logicCheck.unknownMix.single.requiresMixedConfirmation).toBe(false);
+  expect(logicCheck.unknownMix.single.overallPass).toBe(true);
+  expect(logicCheck.unknownMix.execZh.gaps).toContain("混色");
+  expect(logicCheck.unknownMix.execZh.label).toBe("待補條件");
+  expect(logicCheck.unknownMix.execZh.overallPass).toBe(false);
+  expect(logicCheck.unknownMix.execEn.gaps).toContain("mixing");
+  expect(logicCheck.unknownMix.execEn.label).toBe("Missing terms");
+  expect(logicCheck.unknownMix.execEn.overallPass).toBe(false);
 
   // 2. Direct share link, reload persistence, Options A/B/C, UI 100/150/200 audit, copy handoff, and clean public copy
   for (const [width, lang] of [[390, "zh"], [1440, "en"]]) {

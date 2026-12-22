@@ -1,5 +1,5 @@
 import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js?v=2'
-import {evaluateColorQuantities} from './moq-rules.js?v=2'
+import {evaluateColorQuantities} from './moq-rules.js?v=3'
 
 const storage='traderadar.profile.v1'
 const el=(tag,cls,text)=>{

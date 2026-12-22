@@ -1,5 +1,5 @@
 import {petRoutes} from './pet-routes.js'
-import {resolveHandoffScenario} from './moq-rules.js?v=2'
+import {resolveHandoffScenario} from './moq-rules.js?v=3'
 
 export function comparePet(moq,mixed){
   if(!Number.isInteger(moq)||moq<1||moq>1000000) return null

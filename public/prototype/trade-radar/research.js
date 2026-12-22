@@ -1,5 +1,5 @@
 import {independent,origin,origins,owner,risks} from './provenance.js'
-import {director} from './director.js?v=8'
+import {director} from './director.js?v=9'
 import {sourceHostKey} from './live-blueprint.js?v=9'
 
 const clean=s=>String(s??'').trim()

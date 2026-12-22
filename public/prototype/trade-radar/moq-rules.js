@@ -60,6 +60,8 @@ function isProvided(raw) {
  * - Exceeding buyerLimit fails overallQuantityPass.
  * - Carrying leftover stock (productionTotal > buyerAcceptedQty) flags requiresInventoryApproval
  *   and NEVER auto-passes overallQuantityPass.
+ * - Multi-colour orders with unknown mixed-colour eligibility flag requiresMixedConfirmation
+ *   and NEVER auto-pass overallQuantityPass.
  */
 export function evaluateColorQuantities({
   totalMoq = null,
@@ -156,6 +158,7 @@ export function evaluateColorQuantities({
       allColoursMet: null,
       mixed: mixState,
       mixedEligible: null,
+      requiresMixedConfirmation: false,
       buyerLimit: parsedBuyerLimit,
       withinBuyerLimit: null,
       exceedsBuyerLimit: false,
@@ -167,6 +170,7 @@ export function evaluateColorQuantities({
 
   const totalMoqMet = reqTotal === null ? null : productionTotal >= reqTotal
   const mixedEligible = colourCount <= 1 ? true : mixState === 'yes' ? true : mixState === 'no' ? false : null
+  const requiresMixedConfirmation = colourCount > 1 && mixedEligible === null
 
   const perColourResults = quantities.map((qty, index) => {
     const shortfall = reqPerColour === null ? 0 : Math.max(0, reqPerColour - qty)
@@ -215,6 +219,7 @@ export function evaluateColorQuantities({
     allColoursMet,
     mixed: mixState,
     mixedEligible,
+    requiresMixedConfirmation,
     buyerLimit: parsedBuyerLimit,
     withinBuyerLimit,
     exceedsBuyerLimit,
@@ -223,7 +228,8 @@ export function evaluateColorQuantities({
     overallQuantityPass:
       totalMoqMet !== false &&
       allColoursMet !== false &&
-      mixedEligible !== false &&
+      mixedEligible === true &&
+      !requiresMixedConfirmation &&
       withinBuyerLimit !== false &&
       !requiresInventoryApproval,
   }
