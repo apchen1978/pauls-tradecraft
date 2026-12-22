@@ -20,7 +20,7 @@ export const COPY = {
       badges: ["真實執行的紀錄，不是示範", "公司名稱已匿名", "不代表任何成效"],
       summaryTitle: "30 秒看結論",
       summary: [
-        "目標 8 家，查核後只有 6 家站得住，沒有硬湊滿。",
+        "8 家通過資料查核，負責人只留下有買方角色證據的 6 家。",
         "第一輪有 12 條說法被退，大多是把公司寫成「經銷商」，卻沒有任何網頁這樣說。",
         "6 封首次聯絡信都只是草稿，由人確認名單後才寫，最後一封也沒有寄出。",
       ],
@@ -184,7 +184,7 @@ export const COPY = {
       badges: ["A record of a real run, not a demo", "Company names removed", "Not a claim about results"],
       summaryTitle: "The result in 30 seconds",
       summary: [
-        "Target 8; after the checks only 6 held up, and the list was not padded to reach 8.",
+        "Eight companies passed the data checks. The decision-maker kept the six with evidence of a buying role.",
         "12 claims were rejected in the first round, mostly companies called a “distributor” when no web page says so.",
         "The 6 first-contact letters are drafts only, written after a person confirmed the shortlist, and none was sent.",
       ],

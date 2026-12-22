@@ -345,6 +345,12 @@
  .hero-proof span { text-decoration: underline; text-decoration-color: #eccb9499; text-underline-offset: .3em; }
  .hero-proof svg { color: var(--brass); flex: none; }
 }
+@media (max-width: 439px) {
+  .portfolio-hero:lang(zh) .hero-brief { column-gap: .5rem; }
+  .portfolio-hero:lang(zh) .hero-start { padding-inline: .5rem; }
+  .portfolio-hero:lang(zh) .hero-start svg { display: none; }
+  .portfolio-hero:lang(zh) .hero-proof { font-size: .83rem; }
+}
 @media(max-width:380px){.portfolio-hero:lang(en) .hero-start svg {display:none}}
 @media (max-width: 767px) and (max-height: 780px) {
   .hero-brief { margin-top: .75rem; }

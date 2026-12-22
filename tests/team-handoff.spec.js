@@ -7,9 +7,21 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("/?lang=" + lang);
     await expect(page.locator(".hero-start")).toBeInViewport();
-    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-cards-title`);
+    await expect(page.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-summary-title`);
     await page.locator(".hero-proof").click();
-    await expect(page.locator("#orch-cards-title")).toBeInViewport();
+    await expect(page.locator("#orch-guide")).toBeHidden();
+    await expect(page.locator("#orch-main h1")).toBeVisible();
+    const summary = page.locator("#orch-summary-title");
+    await expect(summary).toHaveText(lang === "zh" ? "30 秒看結論" : "The result in 30 seconds");
+    await expect(summary).toBeInViewport({ ratio: 1 });
+    const points = page.locator(".orch-summary li");
+    await expect(points.first()).toContainText(lang === "zh" ? "買方角色證據" : "evidence of a buying role");
+    await expect(points.nth(1)).toContainText("12");
+    await expect(points.last()).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => summary.evaluate(title =>
+      title.getBoundingClientRect().top - document.querySelector(".orch-top").getBoundingClientRect().bottom
+    )).toBeGreaterThanOrEqual(0);
+    await expect(page.locator("#orch-cards-title")).not.toBeInViewport();
     await page.goBack();
     await page.locator(".hero-start").click();
     await expect(page).toHaveURL(new URL("/prototype/trade-radar/?lang=" + lang, page.url()).href);

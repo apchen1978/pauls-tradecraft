@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
+import { EnvelopeSimple, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { currentPage, pageUrl } from "../portfolioPages.js";
 import { onePagerLinkFor } from "../data/onePager.js";
@@ -108,7 +108,7 @@ export default function Nav() {
     { href: pageUrl("lab", lang), label: "AI Lab", tier: "primary" },
     { href: home("#explore-work"), label: en ? "All collections" : "所有分館" },
     { href: pageUrl("business", lang), label: en ? "Business tools" : "商務工具" },
-    { href: "https://apchen1978.github.io/well-said/codex/", label: t.nav.english, external: true },
+    { href: pageUrl("english", lang), label: t.nav.english },
     { href: pageUrl("arts", lang), label: en ? "Arts collection" : "藝文典藏" },
     { href: pageUrl("more", lang), label: en ? "More projects" : "更多作品" },
   ];
@@ -116,7 +116,7 @@ export default function Nav() {
   const primary = links.filter((link) => link.tier);
   const secondary = links.filter((link) => !link.tier);
 
-  function renderLink({ href, label, external, tier }) {
+  function renderLink({ href, label, tier }) {
     const emphasis = {
       featured: "hover:bg-amber/12",
       major: "hover:bg-cyan/12",
@@ -126,14 +126,12 @@ export default function Nav() {
         key={href}
         href={href}
         aria-current={activeId && href.endsWith("#" + activeId) ? "location" : undefined}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         onClick={() => {
           setOpen(false);
         }}
         className={emphasis[tier] || "border-transparent"}
       >
         {label}
-        {external ? <ArrowUpRight size={14} aria-hidden /> : null}
       </a>
     );
   }
@@ -174,6 +172,10 @@ export default function Nav() {
               <a href={onePagerLinkFor(lang)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 <FilePdf size={17} aria-hidden />
                 {t.hero.ctaOnePager}
+              </a>
+              <a href={home("#contact")} onClick={() => setOpen(false)}>
+                <EnvelopeSimple size={17} aria-hidden />
+                {en ? "Contact Paul" : "聯絡 Paul"}
               </a>
             </div>
           </div>

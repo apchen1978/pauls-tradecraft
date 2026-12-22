@@ -1,8 +1,8 @@
 // Static hosting serves the same index for every collection. Keep old bookmarks working.
 export const collections = [
   { id: "business", zh: ["商務工具", "比較買家、試算利潤，評估供應商。"], en: ["Business tools", "Compare buyers, estimate margins, and assess suppliers."] },
-  { id: "lab", zh: ["AI Lab", "從茶行客服到軟裝選品，看 AI 怎麼協助接待客戶。"], en: ["AI Lab", "See how AI helps customers choose tea and home furnishings."] },
-  { id: "english", zh: ["Well Said", "生活與商務英文，從一句話開始。"], en: ["Well Said", "Everyday and business English, one sentence at a time."] },
+  { id: "lab", zh: ["AI Lab", "先判斷哪些資料能交給 AI，再試茶行客服。"], en: ["AI Lab", "Decide what AI can see, then try the tea shop assistant."] },
+  { id: "english", zh: ["Well Said", "買家要降價 10%，試著用英文回應。"], en: ["Well Said", "A buyer wants 10% off. Practice your reply."] },
   { id: "arts", zh: ["藝文典藏", "工作之外，我也和 AI 一起創作音樂、短片與立體空間。"], en: ["Arts collection", "Beyond work, I create music, short films, and 3D spaces with AI."] },
   { id: "more", zh: ["更多作品", "認識桌寵 MG，探索互動遊戲和生活工具。"], en: ["More projects", "Meet MG, my desktop pet, and explore games and everyday tools."] },
 ];
