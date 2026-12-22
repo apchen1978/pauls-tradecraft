@@ -820,6 +820,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "desk-note": { zh: "便條 2/3：「今晚早點睡，明天的光更好。」", en: "Note 2/3: “Go to bed early tonight; tomorrow's light is better.”" },
     "phone-music": { zh: "手機螢幕上的月亮，和杯子上的那一輪很像。", en: "The moon on the phone looks just like the one on the cup." },
     "bedside-phone-lit": { zh: "手機亮了一下：「到家了嗎？窗邊的燈幫你開著。」", en: "The phone lights up: “Home yet? I left the window lamp on for you.”" },
+    "window-sill-cluster": { zh: "窗台上有一小盆多肉、一本還沒看完的本子，和一杯水。", en: "On the sill: a small succulent, a notebook left for later, and a glass of water." },
   };
   const storyCaption = document.createElement("div");
   storyCaption.id = "propStory"; storyCaption.setAttribute("role", "status"); storyCaption.setAttribute("aria-live", "polite");
@@ -885,12 +886,14 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const point = tapRay.ray.intersectBox(new THREE.Box3().setFromObject(pocket).expandByScalar(.04), new THREE.Vector3());
       if (point && (!first || point.distanceTo(tapRay.ray.origin) <= first.distance + .05)) return "bedside-pocket";
     }
+    // A tap on the sill ledge itself also reads the cluster line. Do not use a world box here: that would steal taps meant for the record player under the window.
+    if (first) { for (let node = first.object; node; node = node.parent) if (node.name === "window-sill") return "window-sill-cluster"; }
     // The phone is 7 x 15 cm: a few pixels on a phone screen, so a ray through its slightly enlarged box counts too.
     // The phone (7 x 15 cm) and the desk note (9.5 cm) are a few pixels in the overview and a finger is wider than that (Paul 2026-11-11: the note was too small to
     // tap), so a tap within 34 px of one of them on screen counts, the nearest wins, as long as nothing solid is clearly in front of it.
     if (tapClient) {
       const rect = el.getBoundingClientRect(); let best = null, bestDistance = 34;
-      for (const small of ["bedside-phone", "desk-note"]) {
+      for (const small of ["bedside-phone", "desk-note", "window-sill-cluster"]) {
         const object = root.getObjectByName(small); if (!object || !object.visible) continue;
         const c = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()), p = c.clone().project(camera);
         if (p.z >= 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
@@ -1057,6 +1060,75 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     skyTime = time; skyMat.map = t; skyMat.color.set("#ffffff"); skyMat.needsUpdate = true; updateForeground(); render();
     return true;
   }
+
+  // Window-sill story cluster: the 9.5 cm sill sits dead centre of the opening look and was bare.
+  // Three shallow finds stand on the sill top (y 0.860): a terracotta succulent, a linen notebook with a leaning postcard, and a half-full glass of water.
+  // Measured neighbours: glass z -2.490, sash plane z -2.455 (y from 0.880), curtain inners x -0.650 / 0.655, curtain hem y 0.941, radiator top y 0.480, plaque far left.
+  const sillCluster = new THREE.Group(); sillCluster.name = "window-sill-cluster"; root.add(sillCluster);
+  const SILL = Object.freeze({ x0: -(WINDOW.w + .16) / 2, x1: (WINDOW.w + .16) / 2, y0: WINDOW.sill - ft - .005 - .015, top: WINDOW.sill - ft - .005 + .015, z0: -HD + .0275 - .0475, z1: -HD + .0275 + .0475 });
+  const sillGlassMat = new THREE.MeshPhysicalMaterial({ color: "#c5d5de", roughness: .08, metalness: .04, transparent: true, opacity: .52, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
+  const sillWaterMat = new THREE.MeshStandardMaterial({ color: "#5e9aaf", roughness: .22, metalness: 0, transparent: true, opacity: .92 });
+  const sillGlintMat = new THREE.MeshBasicMaterial({ color: "#fff6e4", transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending });
+  let sillGlint = null;
+  {
+    const paintG = (g, hex) => { const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
+    const sy = SILL.top, zc = -HD + .044; // sit in the reveal: in front of the glass, on the 9.5 cm sill, behind the curtain plane
+    const POT = { x: -.255, z: zc - .003 }, BOOK = { x: -.006, z: zc }, GLASS = { x: .258, z: zc };
+    const plantParts = [];
+    plantParts.push(paintG(new THREE.LatheGeometry([[0, 0], [.027, 0], [.0288, .0026], [.0288, .0042], [.021, .0042], [0, .0042]].map(([r, y]) => new THREE.Vector2(r, y)), 24).translate(POT.x, sy, POT.z), "#c98462")); // saucer
+    plantParts.push(paintG(new THREE.LatheGeometry([[0, .004], [.0195, .004], [.022, .008], [.0246, .036], [.026, .044], [.026, .0476], [.0224, .0476], [.0214, .0444], [0, .0428]].map(([r, y]) => new THREE.Vector2(r, y)), 24).translate(POT.x, sy, POT.z), "#c46a45"));
+    plantParts.push(paintG(new THREE.CircleGeometry(.0206, 20).rotateX(-Math.PI / 2).translate(POT.x, sy + .0432, POT.z), "#4a3424"));
+    for (let ring = 0; ring < 3; ring++) { // crisp rosette: three rings of plump leaves, smaller and more upright toward the centre
+      const n = [9, 7, 5][ring], len = [.024, .017, .011][ring], tilt = [1.12, .72, .28][ring], green = ["#4f7d4a", "#67945f", "#86ad7c"][ring];
+      for (let i = 0; i < n; i++) {
+        const a = (i + ring * .5) / n * Math.PI * 2;
+        const leaf = new THREE.SphereGeometry(1, 12, 8).scale(.007 - ring * .0009, len / 2, .0036).translate(0, len / 2, 0).rotateX(tilt).rotateY(a).translate(POT.x, sy + .043, POT.z);
+        plantParts.push(paintG(leaf, green));
+      }
+    }
+    const plant = new THREE.Mesh(mergeGeometries(plantParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 }));
+    plant.name = "window-sill-plant"; plant.castShadow = false; plant.receiveShadow = true; sillCluster.add(plant);
+    plantParts.forEach((g) => g.dispose());
+
+    const bookParts = [
+      paintG(new THREE.BoxGeometry(.098, .012, .050).rotateY(.06).translate(BOOK.x, sy + .006, BOOK.z), "#dcc7a4"),
+      paintG(new THREE.BoxGeometry(.090, .008, .044).rotateY(.06).translate(BOOK.x, sy + .0094, BOOK.z), "#f3ead8"),
+      paintG(new THREE.BoxGeometry(.098, .012, .004).rotateY(.06).translate(BOOK.x, sy + .006, BOOK.z - .023), "#c4a882"),
+    ];
+    const book = new THREE.Mesh(mergeGeometries(bookParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 }));
+    book.name = "window-sill-book"; book.castShadow = false; book.receiveShadow = true; sillCluster.add(book);
+    bookParts.forEach((g) => g.dispose());
+
+    const cardTex = canvasTex(192, 128, (ctx, w, h) => {
+      const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#f0b27a"); sky.addColorStop(.5, "#f3d2a4"); sky.addColorStop(1, "#8aa7b4"); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#8a5a48"; for (let i = 0; i < 9; i++) { const bw = 14 + (i * 5) % 8, bh = 22 + (i * 11) % 28; ctx.fillRect(8 + i * 20, h * .78 - bh, bw, bh + 8); }
+      ctx.fillStyle = "#d9c4a0"; ctx.fillRect(0, h * .78, w, h * .22);
+      ctx.strokeStyle = "#fff8ee"; ctx.lineWidth = 7; ctx.strokeRect(4, 4, w - 8, h - 8);
+    });
+    const PC = { w: .072, h: .050, t: .0018, tilt: .42 };
+    const card = new THREE.Mesh(new THREE.BoxGeometry(PC.w, PC.h, PC.t), new THREE.MeshStandardMaterial({ map: cardTex, roughness: .72 }));
+    const st = Math.sin(PC.tilt), ct = Math.cos(PC.tilt);
+    card.position.set(BOOK.x + .054, sy + ct * PC.h / 2 + st * PC.t / 2 + .0026, BOOK.z + .009);
+    card.rotation.x = PC.tilt; card.rotation.y = -.18; card.name = "window-sill-postcard"; card.castShadow = false; card.receiveShadow = true; sillCluster.add(card);
+
+    const tumbler = [[0, 0], [.0196, 0], [.021, .0034], [.0218, .066], [.0206, .072], [.0188, .072], [.018, .009], [0, .009]].map(([r, y]) => new THREE.Vector2(r, y));
+    const glassMesh = new THREE.Mesh(new THREE.LatheGeometry(tumbler, 32).translate(GLASS.x, sy, GLASS.z), sillGlassMat);
+    glassMesh.name = "window-sill-glass"; glassMesh.castShadow = false; glassMesh.receiveShadow = true; glassMesh.renderOrder = 2; sillCluster.add(glassMesh);
+    const water = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.0174, 0], [.0176, .030], [.016, .0326], [0, .0314]].map(([r, y]) => new THREE.Vector2(r, y)), 28).translate(GLASS.x, sy + .009, GLASS.z), sillWaterMat);
+    water.name = "window-sill-water"; water.castShadow = false; water.receiveShadow = false; sillCluster.add(water);
+    sillGlint = new THREE.Mesh(new THREE.SphereGeometry(.0062, 12, 8), sillGlintMat);
+    sillGlint.name = "window-sill-glint"; sillGlint.position.set(GLASS.x + .016, sy + .052, GLASS.z + .015); sillGlint.castShadow = false; sillGlint.raycast = () => {}; sillCluster.add(sillGlint);
+  }
+  const SILL_GLINT = {
+    focus: { color: "#fff6e4", opacity: .28 }, weekend: { color: "#ffe2b8", opacity: .34 }, golden: { color: "#ff9a3c", opacity: .92 },
+    night: { color: "#ffcf9a", opacity: .48 }, sunday: { color: "#ffe6cc", opacity: .3 }, series: { color: "#ffb978", opacity: .44 },
+  };
+  const applySillMood = (name) => {
+    const g = SILL_GLINT[name] ?? SILL_GLINT.focus;
+    sillGlintMat.color.set(g.color); sillGlintMat.opacity = g.opacity;
+    sillGlassMat.envMapIntensity = name === "golden" ? 1.35 : name === "night" || name === "series" ? 1.05 : .9;
+    sillGlassMat.roughness = name === "golden" ? .04 : .06;
+  };
 
   // A compact, painted cast-iron radiator beneath the window, in the clear strip between the record console and bed.
   // NYC/Brooklyn steam radiators are the inspiration, not a claim about this fictional tenant's exact heating system.
@@ -3235,6 +3307,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     updateBrooklynPrint(name);
     setBlind(m.blind);
     applyEnv(name);
+    applySillMood(name);
     for (const sp of sprites) sp.material.color.setScalar(SPRITE_TINT[name] ?? 1);
     if (ceil.glow) ceil.glow.material.opacity = CEILING_GLOW[name] ?? .5;
     refreshSwitchRockers();
@@ -3745,6 +3818,35 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const sashEl = root.getObjectByName("window-sash"), fgEl = root.getObjectByName("window-foreground");
       return { sash: sashEl.visible, foreground: fgEl.visible, sashBox: bx("window-sash"), fgBox: bx("window-foreground"),
         boxesHidden: ["window-frame-top", "window-frame-bottom", "window-frame-left", "window-frame-right", "window-mullion"].every((n) => !root.getObjectByName(n).visible) };
+    },
+    sillFit() { // local QA only: millimetre seat and clearance of the window-sill cluster
+      scene.updateMatrixWorld(true);
+      const box = (n) => new THREE.Box3().setFromObject(root.getObjectByName(n), true);
+      const mm = (v) => Math.round(v * 10000) / 10;
+      const sill = box("window-sill"), glass = box("window-glass"), sash = box("window-sash"), plaque = box("house-plaque"), radiator = box("brooklyn-radiator");
+      const curtains = []; root.getObjectByName("curtains")?.traverse((o) => { if (o.name === "curtain-panel") curtains.push(new THREE.Box3().setFromObject(o)); });
+      curtains.sort((a, b) => a.min.x - b.min.x);
+      const names = ["window-sill-plant", "window-sill-book", "window-sill-postcard", "window-sill-glass", "window-sill-water"];
+      const props = Object.fromEntries(names.map((n) => [n, box(n)]));
+      const inside = (b) => b.min.x >= sill.min.x + .004 && b.max.x <= sill.max.x - .004 && b.min.z >= sill.min.z + .002 && b.max.z <= sill.max.z - .003;
+      const gapX = (a, b) => Math.max(a.min.x - b.max.x, b.min.x - a.max.x);
+      return {
+        sill: { min: sill.min.toArray(), max: sill.max.toArray(), top: sill.max.y, depthMm: mm(sill.max.z - sill.min.z) },
+        glassZ: glass.max.z, sashZ: sash.max.z, sashY0: sash.min.y,
+        curtainInnerX: { left: curtains[0]?.max.x ?? null, right: curtains[1]?.min.x ?? null },
+        curtainHemY: Math.min(...curtains.map((c) => c.min.y)),
+        curtainBackZ: Math.min(...curtains.map((c) => c.min.z)),
+        plaqueGapMm: mm(Math.max(plaque.min.x - sill.max.x, sill.min.x - plaque.max.x, plaque.min.y - sill.max.y)),
+        radiatorGapMm: mm(sill.min.y - radiator.max.y),
+        seatMm: Object.fromEntries(names.map((n) => [n, mm(props[n].min.y - sill.max.y)])),
+        inside: Object.fromEntries(names.map((n) => [n, inside(props[n])])),
+        glassClearMm: Object.fromEntries(names.map((n) => [n, mm(props[n].min.z - glass.max.z)])),
+        sashClearMm: Object.fromEntries(names.map((n) => [n, mm(Math.min(props[n].min.x - sash.min.x, sash.max.x - props[n].max.x))])),
+        curtainClearMm: Object.fromEntries(names.map((n) => [n, { left: mm(gapX(props[n], curtains[0])), right: mm(curtains[1].min.x - props[n].max.x), hem: mm(curtains[0].min.y - props[n].max.y), back: mm(curtains[0].min.z - props[n].max.z) }])),
+        bounds: Object.fromEntries(names.map((n) => [n, { min: props[n].min.toArray(), max: props[n].max.toArray() }])),
+        glint: { opacity: sillGlintMat.opacity, color: "#" + sillGlintMat.color.getHexString() },
+        meshes: names.concat(["window-sill-glint"]).filter((n) => root.getObjectByName(n)),
+      };
     },
     inView(names) { // local QA only: where the named objects' centres land on screen (-1..1; z < 1 means in front of the camera)
       camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
