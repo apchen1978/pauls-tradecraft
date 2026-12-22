@@ -1358,7 +1358,7 @@ test("Room 02 late-night game: the record starts with the 夜戰 EDM loop in the
   await expect(page.locator("#propStory")).toContainText("夜戰");
   await page.waitForTimeout(1500);
   await page.mouse.click(spot.x, spot.y);
-  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, Morning Pour" }).toBe(4);
+  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, First Train After Rain" }).toBe(6);
   await page.evaluate(() => window.__bedroom.stopRecord());
   expect(errors).toEqual([]);
 });
