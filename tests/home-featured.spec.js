@@ -8,13 +8,15 @@ for (const lang of ["zh", "en"]) {
       const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
       expect(ids).toEqual(["trade-radar", "multi-agent-run", "before-sailing"]);
       await expect(page.locator(".hero-start")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
-      await expect(page.locator(".hero-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "&guide=0");
+      await expect(page.locator(".hero-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-summary-title");
       await expect(page.locator(".hero-proof svg")).toBeVisible();
       await expect(page.locator("#trade-radar a")).toHaveAttribute("href", await page.locator(".hero-start").getAttribute("href"));
       await expect(page.locator("#multi-agent-run a")).toHaveAttribute("href", await page.locator(".hero-proof").getAttribute("href"));
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "非即時企業搜尋" : "No live search");
+      await expect(page.locator(".hero-start")).toHaveText(lang === "zh" ? "試用 TradeRadar" : "Try TradeRadar");
+      await expect(page.locator(".hero-proof")).toHaveText(lang === "zh" ? "AI 查核實錄：為何 8 家留 6 家？" : "AI review: Why 6 of 8?");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "一頁主管簡報" : "one-page executive brief");
       if (lang === "en") {
-        await expect(page.locator(".hero-proof span:visible")).toHaveText(width === 390 ? "Why 6 of 8?" : "Why reviewers kept 6 of 8");
         await expect(page.locator("#about")).toContainText("National Chengchi University (NCCU)");
       }
       await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);

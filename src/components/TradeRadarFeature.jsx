@@ -38,8 +38,8 @@ export default function TradeRadarFeature() {
             <p className="text-sm text-sky-100/85">{en ? "Sample data · No live search" : "示範資料 · 非即時企業搜尋"}</p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
-            <p className="text-lg font-semibold leading-snug lg:text-xl">
-              {en ? "Which buyer would you approach first?" : "這份名單，哪家值得先談？"}
+            <p className="text-balance text-lg font-semibold leading-snug lg:text-xl">
+              {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
               {en ? "Check sources, match leads to your supply terms and export a one-page executive brief." : "查核線索來源，對照供貨條件，選出優先接洽的買家，匯出一頁主管簡報。"}

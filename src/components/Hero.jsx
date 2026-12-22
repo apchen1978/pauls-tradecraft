@@ -46,12 +46,10 @@ export default function Hero() {
           </p>
           <div className="hero-brief">
             <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}`}>
-              <span className="hidden md:inline">{lang === "en" ? "Compare sample buyers" : "用 TradeRadar 挑買家"}</span>
-              <span className="md:hidden">{lang === "en" ? "Try TradeRadar" : "試用 TradeRadar"}</span> <ArrowRight size={17} aria-hidden />
+              <span>{lang === "en" ? "Try TradeRadar" : "試用 TradeRadar"}</span> <ArrowRight size={17} aria-hidden />
             </a>
-            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}&guide=0`}>
-              <span className="hidden md:inline">{lang === "en" ? "Why reviewers kept 6 of 8" : "看人工覆核：8 家留 6 家"}</span>
-              <span className="md:hidden">{lang === "en" ? "Why 6 of 8?" : "人工覆核 8→6"}</span> <ArrowUpRight size={15} aria-hidden />
+            <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-summary-title`}>
+              <span>{lang === "en" ? "AI review: Why 6 of 8?" : "AI 查核實錄：為何 8 家留 6 家？"}</span> <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
         </div>

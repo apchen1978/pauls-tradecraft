@@ -13,7 +13,7 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width}px: five distinct decisions, readable results and one link per choice`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
-      expect((await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "這份名單，哪家值得先談？" : "Which buyer would you approach first?");
+      expect((await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步賣往哪裡？先找方向，再查證買家。" : "Where could your product sell next? Explore markets, then verify buyers.");
       await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
       await page.goto(`/?lang=${lang}&view=business`);
       await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
