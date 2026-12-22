@@ -342,7 +342,7 @@ export default function PracticalWorks() {
           </a>
         </div>
 
-        <ul className="mt-7 flex flex-wrap justify-center gap-5 lg:gap-6">
+        <ul className="mt-7 grid min-w-0 grid-cols-1 gap-5 md:auto-rows-fr md:grid-cols-2 lg:gap-6">
           {c.items.slice(2).map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
@@ -350,7 +350,7 @@ export default function PracticalWorks() {
               : {};
 
             return (
-              <li key={item.id} id={item.id} className="scroll-mt-24 flex w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]">
+              <li key={item.id} id={item.id} className="scroll-mt-24 flex min-w-0">
                 <article className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]">
                   <a
                     href={href}
