@@ -1,13 +1,14 @@
 import { freightCase, sampleTerms } from './freight.js'
 import { openResearch, recentCount } from './research.js?v=42'
 import { attachAssociate, clearBriefs } from './colleague.js?v=8'
+import { renderTerms, bindTerms } from './terms.js?v=1'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=1'
 import { associate } from './associate.js?v=6'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=9'
 import { clearRehearsal } from './buyer-rehearsal.js?v=4'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=2'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=3'
 import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=1'
 import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=1'
 import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=1'
@@ -15,7 +16,7 @@ import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=8'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=9'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
@@ -295,10 +296,10 @@ function shell() {
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
-    <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')} ↗</button>
+    <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')}<i> ↗</i></button>
     <button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
-    <button id="executive-open" type="button" aria-haspopup="dialog">${t("Overview","總監戰情室")} ↗</button>
-    <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")} ↗</button>
+    <button id="executive-open" type="button" aria-haspopup="dialog">${t("Overview","總監戰情室")}<i> ↗</i></button>
+    <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")}<i> ↗</i></button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
     <div id="radar-kpi"></div>`
   updateResume()
@@ -627,6 +628,29 @@ function whyHere(r,gaps){
   return reason(r)
 }
 
+// Side-by-side holds four. The visitor picks which; until then it is the first four in the current order.
+let compareOn=false, comparePick=null
+const seenNames=new Map()
+const comparePicks=()=>{
+  const all=visible.map(r=>r.id), kept=comparePick?.filter(id=>all.includes(id))
+  return kept??all.slice(0,4)
+}
+const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk'}
+const deskMarket=()=>Object.keys(deskHosts).find(k=>!$(deskHosts[k]).hidden)
+const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
+function terms() {
+  const id=deskMarket(), uk=id==='uk'
+  const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
+  const applied=view==='all'&&(id==='sg'?linksSupply():id?matchesPreset(markets.findIndex(m=>m.id===id)):false)
+  const gone=ids('out'), top=[...rows].sort(byFit)[0]
+  // The list already carries the recommendation. Without one, hold, unless it was excluded or never modelled.
+  const fits=routes?.some(r=>!r.gaps.length&&!gone.includes(r.buyer))
+  const lead=uk?top:rows.find(r=>r.scenarioPreferred)??(fits?top:null)
+  renderTerms($('terms'),{market:id,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf:x=>seenNames.get(x)??x,
+    lead:lead?{id:lead.id,name:lead.name,next:approach(lead)}:null,
+    gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(' · '):''}})
+}
+
 function render() {
   visible=rows.filter(r=>{
     if(filter==='high') return r.score>=80
@@ -637,14 +661,19 @@ function render() {
   if(!current()) selected=visible[0]?.id
   tools()
   const deck=$('compareDeck')
-  if(view==='short') renderCompareDeck(deck,visible,{zh,activeLens:lens,getChecks,approach,extraProductQuestion,risk,selectedId:selected})
+  const comparing=view==='short'&&compareOn&&visible.length>1
+  if(view==='short') renderCompareDeck(deck,visible,{on:compareOn,picked:comparePicks(),zh,activeLens:lens,getChecks,approach,extraProductQuestion,risk,selectedId:selected})
   else { deck.hidden=true; deck.replaceChildren() }
+  $('list').hidden=comparing
   list()
   detail()
+  terms()
 }
 async function refresh() {
   const version=++refreshVersion
-  const routes=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:null):null
+  const modelled=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:null):null
+  // An excluded company cannot stay the recommendation, so the list follows the desk to the next route.
+  const routes=modelled?.filter(r=>!r.buyer||!ids('out').includes(r.buyer))??null
   const cfg=lensConfig(lens)
   const nextReport=await discover(query,ids('out'),undefined,routes,cfg)
   if(version!==refreshVersion) return
@@ -652,6 +681,7 @@ async function refresh() {
   if(version!==refreshVersion) return
   report=nextReport
   rows=nextRows
+  for(const r of rows) seenNames.set(r.id,r.name)
   render()
 }
 async function run(q,walk=false) {
@@ -848,7 +878,14 @@ document.addEventListener('click',async e=>{
     await changeLead(compareRemove,'short')
     return
   }
+  if(b.dataset.compareMode) {
+    compareOn=b.dataset.compareMode==='on'
+    render()
+    document.querySelector(`[data-compare-mode="${b.dataset.compareMode}"]`)?.focus({preventScroll:true})
+    return
+  }
   if(b.id==='openCompare') {
+    compareOn=true
     view='short'
     selected=undefined
     filter=''
@@ -858,10 +895,11 @@ document.addEventListener('click',async e=>{
   }
   if(b.id==='comparePrint') {
     $('companyReport')?.remove()
-    if(visible.length<2) return
+    const picked=visible.filter(r=>comparePicks().includes(r.id))
+    if(picked.length<2) return
     const target=document.createElement('article')
     target.id='companyReport'
-    target.innerHTML=buildComparePrint(visible,{zh,activeLens:lens,getChecks,approach,productQuestion:verifiedProductQuestion,risk})
+    target.innerHTML=buildComparePrint(picked,{all:visible,zh,activeLens:lens,getChecks,approach,productQuestion:verifiedProductQuestion,risk})
     document.body.append(target)
     window.addEventListener('afterprint',()=>target.remove(),{once:true})
     window.print()
@@ -870,6 +908,7 @@ document.addEventListener('click',async e=>{
   if(market!==undefined) return run(preset(Number(market)))
   if(tab) {
     view=tab
+    compareOn=false
     selected=undefined
     filter=''
     await refresh()
@@ -892,7 +931,7 @@ document.addEventListener('click',async e=>{
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
   }
-  if(b.id==='termsJump') (!$('supplyDesk').hidden?$('supplyDesk'):!$('petDesk').hidden?$('petDesk'):!$('curtainDesk').hidden?$('curtainDesk'):!$('luggageDesk').hidden?$('luggageDesk'):$('wallDesk')).scrollIntoView()
+  if(b.id==='termsJump') jumpToTerms()
   if(b.id==='briefPrint' || 'printBrief' in b.dataset) {
     $('companyReport')?.remove()
     const r=current()
@@ -1051,6 +1090,14 @@ document.addEventListener('click',async e=>{
   }
 })
 document.addEventListener('change',async e=>{
+  const pick=e.target.dataset?.comparePick
+  if(pick) {
+    const now=comparePicks()
+    comparePick=now.includes(pick)?now.filter(id=>id!==pick):[...now,pick].slice(0,4)
+    render()
+    document.querySelector(`[data-compare-pick="${pick}"]`)?.focus({preventScroll:true})
+    return
+  }
   const checkKey=e.target.dataset?.gateCheck
   if(checkKey && selected) {
     const inDrawer=$('drawer').open
@@ -1083,6 +1130,10 @@ $('apiDialog').addEventListener('input',e=>{
 $('apiDialog').addEventListener('toggle',e=>{
   if(e.target?.id==='apiDevFold') apiDevOpen=Boolean(e.target.open)
 },true)
+bindTerms($('terms'),()=>{const k=deskMarket();return k&&$(deskHosts[k])},jumpToTerms)
+// The umbrella desk never re-ranks, so it has no refresh of its own.
+$('umbrellaDesk').addEventListener('click',()=>setTimeout(terms))
+$('terms').open=!narrow.matches
 bindDossier($('panel'))
 bindDossier($('drawer'))
 // Escape or the close button returns to the row, even after a refresh replaced it.

@@ -1629,7 +1629,9 @@ test('Company table shows the fit number, keeps every shortlisted company and fo
   for(let i=0;i<5;i++) await page.locator('#list [data-action=short]').nth(i).click()
   await page.locator('[data-tab=short]').click()
   await expect(page.locator('#list .lead')).toHaveCount(5)
-  await expect(page.locator('#compareDeck')).toBeVisible()
+  await page.locator('[data-compare-mode=on]').click()
+  await expect(page.locator('#compareDeck .cmp-card')).toHaveCount(4)
+  await expect(page.locator('[data-compare-pick]')).toHaveCount(5)
 })
 
 for(const width of [1440,390]) for(const lang of ['zh','en']) {
@@ -1724,4 +1726,126 @@ test('Company panel: a supply conflict and an empty record both say what to do n
   await expect(page.locator('.dossier-facts .fit')).toContainText('Unknown')
   await page.locator('#tab-evidence').click()
   await expect(page.locator('#pane-evidence')).toContainText('Start with the company register')
+})
+
+for(const width of [1440,390]) for(const lang of ['zh','en']) {
+  test(`Supply terms beside the list: one state, a stated cause, hold when nothing fits · ${width} ${lang}`,async({page})=>{
+    const errors=[], zh=lang==='zh', phone=width===390
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?guide=0&product=jp&lang='+lang)
+    const box=page.locator('#terms'), out=box.locator('.terms-result'), top=page.locator('#list [data-open]').first()
+    const pickMarket=async i=>{await page.locator(`[data-market="${i}"]`).click();await expect(box).toBeVisible();await box.evaluate(d=>{d.open=true})}
+    await expect(box.locator('.terms-now')).toContainText(zh?'起訂量 100':'MOQ 100')
+    if(phone){
+      await expect(box).not.toHaveAttribute('open','')
+      await box.locator('summary').click()
+    }
+    // The quick field drives the desk field, and the desk field drives the quick one.
+    const quick=box.locator('[data-term="0"]')
+    await quick.fill('')
+    await quick.pressSequentially('300')
+    await expect(page.locator('#petMoq')).toHaveValue('300')
+    await expect(top).toHaveAttribute('data-open','pet1')
+    await expect(out).toContainText('Daypack Tails Retail')
+    await expect(out).toContainText(zh?'起訂量 100 → 300。Pebble Paw Select：起訂量超出此通路':'MOQ 100 → 300. Pebble Paw Select: MOQ exceeds this route')
+    await expect(page.locator('#petDesk .terms-echo')).toContainText('100 → 300')
+    await page.waitForTimeout(1600)
+    await page.locator('#petMoq').fill('310')
+    await expect(quick).toHaveValue('310')
+    await expect(out).toContainText(zh?'先查的對象沒有變':'The first company to check stays the same')
+    await quick.fill('')
+    await expect(out).toContainText(zh?'先暫緩':'Hold for now')
+    await box.locator('[data-terms-reset]').click()
+    await expect(quick).toHaveValue('100')
+    await expect(top).toHaveAttribute('data-open','pet0')
+    // Every market: change, cause, exclude, restore. The list and the desk name the same company.
+    for(const [i,change,cause,first] of [
+      [0,()=>box.locator('[data-term="1"]').uncheck(),zh?'防火報告 有 → 沒有':'Fire report yes → no','ae0'],
+      [1,()=>box.locator('[data-term="0"]').selectOption('finished'),zh?'供貨形式':'Supply','de3'],
+      [2,()=>box.locator('[data-term="0"]').selectOption('none'),zh?'備品':'Spare parts','us1']]){
+      await pickMarket(i)
+      await change()
+      await expect(out).toContainText(cause)
+      await expect(top).toHaveAttribute('data-open',first)
+      const name=await top.getAttribute('aria-label')
+      await expect(out).toContainText(name)
+      await page.locator('#list [data-open]').first().click()
+      await page.locator('.manage [data-action=out]:visible').first().click()
+      await expect(out).toContainText((zh?'你排除了 ':'You excluded ')+name)
+      const next=await top.getAttribute('aria-label')
+      const desk=page.locator(['#wallOutcome','#curtainOutcome','#luggageOutcome'][i]+' .winner')
+      await expect(desk).toContainText(next)
+      await expect(out).toContainText(next)
+      await page.locator('[data-tab=out]').click()
+      await page.locator(`#list [data-open="${first}"]`).click()
+      await page.locator('.manage [data-action=out]:visible').first().click()
+      await page.locator('[data-tab=all]').click()
+      await expect(top).toHaveAttribute('data-open',first)
+    }
+    await pickMarket(3)
+    await box.locator('[data-term="0"]').fill('900')
+    await expect(out).toContainText(zh?'可以先暫緩':'It is fine to hold')
+    // UK: the choice never re-ranks, and says so. The jump reaches the desk and the buyer.
+    await pickMarket(5)
+    const ranking=await page.locator('#list').innerText()
+    await box.locator('[data-term="0"]').selectOption('made')
+    await expect(page.locator('[data-umbrella-supply=made]')).toHaveAttribute('aria-pressed','true')
+    await expect(out).toContainText(zh?'排名不變':'The ranking stays the same')
+    expect(await page.locator('#list').innerText()).toBe(ranking)
+    await page.locator('[data-umbrella-supply=stock]').click()
+    await expect(box.locator('[data-term="0"]')).toHaveValue('stock')
+    for(const [i,desk] of [[0,'#wallRehearsal'],[1,'#curtainRehearsal'],[2,'#luggageRehearsal'],[3,'#backpackRehearsal'],[4,'#petRehearsal'],[5,'#umbrellaRehearsal']]){
+      await pickMarket(i)
+      await page.evaluate(()=>scrollTo(0,0))
+      await box.locator('[data-terms-jump]').click()
+      const y=await page.locator(desk).evaluate(d=>d.closest('.supply').getBoundingClientRect().top)
+      expect(Math.abs(y)).toBeLessThan(400)
+      await expect(page.locator(desk)).toBeVisible()
+    }
+    if(phone){
+      const edge=await page.evaluate(()=>[...document.querySelectorAll('.radar-actions button:not([hidden])')].map(b=>b.getBoundingClientRect()).every(r=>r.left>=0&&r.right<=innerWidth&&r.height>=44))
+      expect(edge).toBe(true)
+    }
+    expect(await page.evaluate(()=>document.querySelectorAll('[id]').length===new Set([...document.querySelectorAll('[id]')].map(x=>x.id)).size)).toBe(true)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(errors).toEqual([])
+  })
+}
+
+test('Shortlist of six: the list keeps all, the visitor picks four, print matches the choice',async({page})=>{
+  await page.addInitScript(()=>{window.print=()=>{}})
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/prototype/trade-radar/?guide=0&lang=en')
+  for(let i=0;i<6;i++) await page.locator('#list [data-action=short]').nth(i).click()
+  await page.locator('[data-tab=short]').click()
+  await expect(page.locator('#list .lead')).toHaveCount(6)
+  await expect(page.locator('#compareDeck .cmp-card')).toHaveCount(0)
+  await page.locator('[data-compare-mode=on]').click()
+  await expect(page.locator('#list')).toBeHidden()
+  await expect(page.locator('.compare-picker legend')).toContainText('Selected 4 of 6')
+  const picks=page.locator('[data-compare-pick]')
+  await expect(picks).toHaveCount(6)
+  await expect(picks.nth(4)).toBeDisabled()
+  const out=await picks.nth(0).getAttribute('data-compare-pick'), into=await picks.nth(5).getAttribute('data-compare-pick')
+  const nameOf=async id=>(await page.locator(`label:has([data-compare-pick="${id}"])`).innerText()).trim()
+  await picks.nth(0).focus()
+  await page.keyboard.press('Space')
+  await expect(page.locator(`[data-compare-pick="${out}"]`)).toBeFocused()
+  await expect(page.locator('.compare-picker legend')).toContainText('Selected 3 of 6')
+  await page.locator(`[data-compare-pick="${into}"]`).check()
+  await expect(page.locator(`[data-compare-id="${into}"]`)).toBeVisible()
+  await expect(page.locator(`[data-compare-id="${out}"]`)).toHaveCount(0)
+  const [gone,added]=[await nameOf(out),await nameOf(into)]
+  await page.locator('#comparePrint').click()
+  const report=page.locator('#companyReport')
+  await expect(report.locator('thead')).toContainText(added)
+  await expect(report.locator('thead')).not.toContainText(gone)
+  await expect(report).toContainText('Comparing 4 of 6 shortlisted companies')
+  await expect(report).toContainText('Not in this table')
+  await expect(report).toContainText(gone)
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+  await page.locator('[data-compare-mode=off]').click()
+  await expect(page.locator('#list .lead')).toHaveCount(6)
 })
