@@ -1,6 +1,7 @@
 * { box-sizing: border-box; }
 body { background-color: #0D1E1B; background-attachment: scroll; }
 .guide-top { position: sticky; }
+.guide-top .back-pill { min-height: 44px; }
 .guide-language { display: flex; gap: 7px; }
 .guide-language a { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--body); text-decoration: none; font-size: 14px; font-weight: 650; }
 .guide-language a[aria-current="page"] { border-color: var(--gold); background: var(--gold); color: var(--deep); }

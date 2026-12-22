@@ -10,5 +10,10 @@ document.querySelectorAll("[data-destination]").forEach((link) => {
   if (link.dataset.destination === "agents") link.href = `/prototype/how-many-agents/?lang=${language}`;
 });
 document.querySelector("#brand-link").href = `/ai-lab/?lang=${language}#c12`;
+const homeLink = document.querySelector("#lab-home");
+if (homeLink) {
+  homeLink.href = `/?lang=${language}`;
+  homeLink.textContent = language === "en" ? "← Home" : "← 回首頁";
+}
 document.querySelector("#skip-link").textContent = language === "zh" ? "跳至內容" : "Skip to content";
 document.title = language === "zh" ? "負責人的 AI 入門：一頁指南 · AI Lab" : "A decision-maker’s first page on AI · AI Lab";

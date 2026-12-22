@@ -143,6 +143,11 @@ function render() {
   document.title = c.title;
   $("#skip-link").textContent = c.skip;
   $("#brand-link").href = `/ai-lab/?lang=${lang}`;
+  const homeLink = $("#lab-home");
+  if (homeLink) {
+    homeLink.href = `/?lang=${lang}`;
+    homeLink.textContent = lang === "en" ? "← Home" : "← 回首頁";
+  }
   document.querySelectorAll("[data-language-link]").forEach((a) => a.setAttribute("aria-current", a.dataset.languageLink === lang ? "page" : "false"));
 
   const hero = h("header", "orchestrator-hero");

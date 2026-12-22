@@ -593,6 +593,11 @@ function renderPage() {
   document.title = c.title;
   $("skip-link").textContent = c.skip;
   $("brand-link").href = `/ai-lab/?lang=${lang}`;
+  const homeLink = $("orch-home");
+  if (homeLink) {
+    homeLink.href = `/?lang=${lang}`;
+    homeLink.textContent = lang === "en" ? "← Home" : "← 回首頁";
+  }
   document.querySelectorAll("[data-language-link]").forEach((link) => link.setAttribute("aria-current", String(link.dataset.languageLink === lang ? "page" : "false")));
   const hero = h("section", "orch-hero orch-hero--split");
   const heroCopy = h("div", "orch-hero-copy");
