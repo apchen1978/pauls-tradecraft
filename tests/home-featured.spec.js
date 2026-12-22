@@ -16,7 +16,9 @@ for (const lang of ["zh", "en"]) {
         await expect(page.locator("#about")).toContainText("National Chengchi University (NCCU)");
       }
       await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);
-      await expect(page.locator('#about a[href$=".pdf"]')).toHaveCount(1);
+      // The phone uses the approved easy-reading HTML version; desktops keep the PDF.
+      const summaryLink = width < 701 ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`;
+      await expect(page.locator(`#about a[href="${summaryLink}"]`)).toHaveCount(1);
       await expect(page.locator("#multi-agent-run dd")).toHaveText(["12 → 7 → 0", "8 → 6"]);
       const text = (await page.locator("body").innerText()).replaceAll("\u200b", "");
       expect(text.match(/成效未驗證|Commercial outcomes are unverified/g)).toHaveLength(1);
@@ -25,13 +27,11 @@ for (const lang of ["zh", "en"]) {
       await page.locator('#explore-work a[href*="view=business"]').click();
       const selected = page.locator("#one-deal ol > li");
       await expect(selected).toHaveCount(4);
-      const hero = page.locator('[data-testid="hero-works"] li');
-      const clean = s => s.replace(/[\s\u200b]/g, "");
+      await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
+      await expect(selected.locator(".decision-cover:visible")).toHaveCount(4);
       const demos = ["overseas-lead-discovery-demo", "commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard"];
       for (const [i, slug] of demos.entries()) {
         const row = selected.nth(i);
-        const title = clean(await row.locator("h3").innerText()).slice(2);
-        expect(clean(await hero.nth(i).innerText())).toContain(title);
         const link = row.getByRole("link");
         await expect(link).toBeVisible();
         const url = new URL(await link.getAttribute("href"), page.url());
@@ -43,6 +43,11 @@ for (const lang of ["zh", "en"]) {
       await results.locator("summary").click();
       await expect(results.locator("#one-deal-note")).toBeVisible();
       await expect(results.locator("dd:visible")).toHaveCount(4);
+      for (const slug of ["overseas-lead-discovery", "commercial-decision-desk"]) {
+        const link = results.locator(`a[href="/cases/${slug}/?lang=${lang}"]`);
+        await expect(link).toBeVisible();
+        await expect(link).not.toHaveAttribute("target", "_blank");
+      }
       for (const [view, ids] of Object.entries({
         lab: ["human-ai-model", "ai-lab", "practical-featured"],
         english: ["well-said"],
