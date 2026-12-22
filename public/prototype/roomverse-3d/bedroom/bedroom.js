@@ -4,7 +4,7 @@ import { createFirstTrain } from "/music-lounge/first-train.js?v=auto";
 // Everything is drawn by code.
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
-import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
@@ -2359,22 +2359,60 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   skin(.265, .29, .17 + .053 + .0042, .295, -.02, 0, "room02-console-top-v1.webp", "game-console-skin", null);
   tp(box(.5, .006, .02), new THREE.MeshStandardMaterial({ color: "#fff1d6", emissive: "#ffd9a0", emissiveIntensity: 1.1 }), "tv-bay-led", .295, .418, .15); // a warm strip under the top, so the console stands out of the dark bay
-  // Paul 2026-12-14 (Room 02 polish): the left half of the TV unit's top was bare. A small cream pot with a snake-plant-like clump and two plain, textless books lie on it, left of the TV
-  // foot (which spans x -0.15 to 0.15). Each group is ONE vertex-coloured mesh (two meshes, two draw calls in all); the pot stands on the unit's top face at 45 cm, the books rest on each other.
-  { const paintG = (g, hex) => { const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
-    const TOP = .45, px = -.46, pz = .11, parts = []; // z +: towards the room. The panel (y 47.5 to 102 cm) is only 3.5 cm thick at z 0, so the pot stands 11 cm in front of it and no blade leans back more than 7.7 cm
-    parts.push(paintG(new THREE.LatheGeometry([[0, 0], [.038, 0], [.046, .012], [.052, .085], [.056, .092], [.056, .1], [.05, .1], [.047, .09], [0, .082]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(px, TOP, pz), "#e8dccb"));
-    parts.push(paintG(new THREE.CylinderGeometry(.045, .045, .006, 20).translate(px, TOP + .088, pz), "#3a2a1e"));
-    for (let i = 0; i < 12; i++) { // twelve blades round a golden-angle spiral: each a different height, lean and green, leaning out from the middle
-      const a = i * 2.4, h = .13 + ((i * 7) % 5) * .03, lean = .06 + ((i * 3) % 5) * .06, rad = .004 + (i % 4) * .004, hex = ["#4f7a45", "#5f8a45", "#3f6a33", "#6f9a52"][i % 4];
-      const blade = new THREE.ConeGeometry(.026, h, 5).translate(0, h / 2, 0).scale(1, 1, .3).rotateZ(-lean).rotateY(a).translate(px + Math.cos(a) * rad, TOP + .09, pz - Math.sin(a) * rad); parts.push(paintG(blade, hex));
+  // Paul 2026-12-14: the left half of the TV unit's top was bare, so a small pot plant and two textless books stand left of the TV foot (which spans x -0.15 to 0.15).
+  // Paul 2026-12-23 (finer): the books were two solid blocks and the plant twelve green cones. Now two cloth hardbacks, with boards that overhang a page block, a rounded spine with its hinge grooves, a gilt
+  // sun and rules and a ribbon; and a snake plant with folded, slightly twisting blades, pale margins and darker bands, in an oatmeal stoneware pot with a raw-clay foot, a saucer and pebbles on the soil.
+  // Each group is still ONE vertex-coloured mesh; the pot and the lower book stand on the unit's top face at 45 cm.
+  { const TOP = .45, px = -.455, pz = .115, C = (hex) => new THREE.Color(hex);
+    const tone = (g, colorAt) => { // to the plain form the merges need: no uv, no index, a colour per vertex (a fixed colour, or a function of the position)
+      const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, a = new Float32Array(P.count * 3), fixed = colorAt.isColor ? colorAt : null; q.deleteAttribute("uv");
+      for (let i = 0; i < P.count; i++) (fixed || colorAt(P.getX(i), P.getY(i), P.getZ(i))).toArray(a, i * 3);
+      q.setAttribute("color", new THREE.BufferAttribute(a, 3)); return q; };
+    const parts = [], at = (g) => g.translate(px, TOP, pz);
+    // the pot: raw clay below a clean glaze line, a slightly darker lip, on a shallow saucer
+    const V = (l) => l.map(([r, h]) => new THREE.Vector2(r, h)), wall = new THREE.SplineCurve(V([[.036, .008], [.045, .016], [.050, .040], [.053, .070], [.0545, .092]])).getPoints(14);
+    parts.push(tone(at(new THREE.LatheGeometry(V([[0, 0], [.050, 0], [.0585, .004], [.0605, .010], [.0585, .0105], [.050, .0065], [0, .006]]), 44)), C("#b98d66")));
+    const LINE = .028, cut = wall.findIndex((q) => q.y > LINE), q0 = wall[cut - 1], q1 = wall[cut], edgeR = q0.x + (q1.x - q0.x) * (LINE - q0.y) / (q1.y - q0.y);
+    parts.push(tone(at(new THREE.LatheGeometry([new THREE.Vector2(0, .006), ...wall.slice(0, cut), new THREE.Vector2(edgeR, LINE)], 44)), C("#b58560")));
+    parts.push(tone(at(new THREE.LatheGeometry([new THREE.Vector2(edgeR, LINE), new THREE.Vector2(edgeR + .0009, LINE + .0006), ...wall.slice(cut).map((q) => new THREE.Vector2(q.x + .0009, q.y))], 44)), C("#e7dccb")));
+    parts.push(tone(at(new THREE.LatheGeometry(V([[.0554, .092], [.0554, .0962], [.0538, .0985], [.0512, .0985], [.0496, .0965], [.0490, .080]]), 44)), C("#d6c6ad")));
+    parts.push(tone(at(new THREE.CircleGeometry(.0494, 30).rotateX(-Math.PI / 2).translate(0, .086, 0)), C("#3b2c20")));
+    for (let i = 0; i < 20; i++) { const a = i * 2.399, r = .014 + .030 * Math.sqrt((i + .5) / 20), k = .0034 + ((i * 7) % 5) * .0007; parts.push(tone(at(new THREE.IcosahedronGeometry(k, 1).scale(1.25, .7, 1).rotateY(a * 1.7).translate(Math.cos(a) * r, .0872 + k * .2, Math.sin(a) * r)), C(["#d8cdbb", "#b9ab97", "#a08f7a", "#c9b9a2"][i % 4]))); }
+    // the blades: seven points across, folded along the middle, widest a third of the way up, twisting and leaning a little. The TV panel is 9.75 cm behind the pot's centre, so blades that lean back lean less.
+    const deep = C("#2f5637"), mid = C("#5c8557"), margin = C("#c8c37e"), baseC = C("#93a06a");
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.399 + .5, H = [.262, .205, .236, .172, .224, .150, .246, .186, .134, .212, .160][i], wide = .0125 + H * .034, back = Math.max(0, -Math.sin(a)), lean = (.018 + ((i * 5) % 7) * .0062) * (1 - .45 * back), rad = .007 + (i % 5) * .0042, spin = a + 1.2 + ((i * 3) % 5) * .35, tw = (i % 2 ? 1 : -1) * (.35 + (i % 3) * .22);
+      const R = 16, across = [-1, -.8, -.42, 0, .42, .8, 1], pos = [], col = [], idx = [];
+      for (let j = 0; j <= R; j++) { const t = j / R, w = wide * Math.pow(Math.sin(Math.PI * Math.min(1, .20 + .80 * t)), .62) * (t > .93 ? Math.sqrt(Math.max(0, (1 - t) / .07)) : 1), th = spin + tw * t, off = rad + lean * Math.pow(t, 1.7), sway = .004 * Math.sin(t * 4 + i);
+        for (const q of across) { const fold = .42 * Math.abs(q) * w * (1 - .4 * t), lx = q * w, x = Math.cos(a) * off + Math.cos(th) * lx - Math.sin(th) * (fold + sway), z = Math.sin(a) * off + Math.sin(th) * lx + Math.cos(th) * (fold + sway);
+          pos.push(px + x, TOP + .084 + t * H - .06 * w * Math.abs(q), pz + z);
+          const band = .5 + .5 * Math.sin(t * H * 190 + Math.sin(q * 6 + i) * 1.5 + 1.1 * Math.sin(t * 23 + i * 2)), c = deep.clone().lerp(mid, .15 + .75 * band).lerp(baseC, .55 * Math.exp(-t / .07)); if (Math.abs(q) > .9) c.lerp(margin, .85); else if (Math.abs(q) > .7) c.lerp(margin, .12);
+          c.multiplyScalar((q === 0 ? .86 : 1) * (.72 + .28 * Math.min(1, t * 3.4))); col.push(c.r, c.g, c.b); } }
+      for (let j = 0; j < R; j++) for (let k = 0; k < 6; k++) { const n = j * 7 + k; idx.push(n, n + 7, n + 1, n + 1, n + 7, n + 8); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g.toNonIndexed());
     }
-    const plant = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }));
-    plant.name = "tv-unit-plant"; plant.castShadow = false; plant.receiveShadow = true; tv.add(plant);
-    const bx = -.29, bz = .105, // the books' back edge is at z 3.5 cm, clear of the panel's 1.75 cm half thickness
-      books = [paintG(new THREE.BoxGeometry(.2, .028, .14).rotateY(.08).translate(bx, TOP + .014, bz), "#c4622d"), paintG(new THREE.BoxGeometry(.18, .022, .125).rotateY(-.16).translate(bx + .004, TOP + .028 + .011, bz - .004), "#34496b")];
-    const bookMesh = new THREE.Mesh(mergeGeometries(books, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
-    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = false; bookMesh.receiveShadow = true; tv.add(bookMesh); }
+    const plant = new THREE.Mesh(mergeVertices(mergeGeometries(parts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide }));
+    plant.name = "tv-unit-plant"; plant.castShadow = true; plant.receiveShadow = true; tv.add(plant);
+    // a cloth hardback lying flat, its spine towards +z: L long (x), D deep (z), T thick
+    const hardback = (L, D, T, cloth, dark, ribbon) => { const q = [], B = .0028, gold = C("#d9b266"), add = (g, c) => q.push(tone(g, c));
+      for (const y of [B / 2, T - B / 2]) add(softBox(L, B, D - .008, .0025).translate(0, y, -.004), C(cloth));
+      const spine = new THREE.CylinderGeometry(T / 2, T / 2, L, 18, 1, true, 0, Math.PI).rotateZ(Math.PI / 2); // a half round along x ...
+      spine.computeBoundingBox(); if (spine.boundingBox.max.z < 1e-4) spine.rotateX(Math.PI); if (spine.boundingBox.max.y - spine.boundingBox.min.y < T * .9) spine.rotateX(-Math.PI / 2); spine.computeBoundingBox(); if (spine.boundingBox.max.z < 1e-4) spine.rotateY(Math.PI);
+      add(spine.scale(1, 1, .42).translate(0, T / 2, D / 2 - .0085), C(cloth));
+      for (const y of [.0002, T - .0002]) add(new THREE.BoxGeometry(L - .001, .0007, .0022).translate(0, y, D / 2 - .0125), C(dark)); // the hinge grooves
+      // the pages: thin leaves in slightly different creams, a touch uneven at the edges, 3 mm in from the boards
+      const N = Math.round((T - 2 * B) / .0016); for (let i = 0; i < N; i++) { const j = Math.sin(i * 12.9898) * 43758.5453 % 1, y = B + (i + .5) * (T - 2 * B) / N; add(new THREE.BoxGeometry(L - .0065 + j * .0008, (T - 2 * B) / N, D - .017 + j * .0008).translate(0, y, -.0055), C("#eee5d1").multiplyScalar(i % 2 ? 1 : .86 + .05 * j)); }
+      // gilt on the upper board and the spine: a small sun over a horizon and two rules, no words
+      const g1 = T + .0003; add(new THREE.RingGeometry(.0085, .0098, 28).rotateX(-Math.PI / 2).translate(0, g1, -.018), gold); add(new THREE.CircleGeometry(.0045, 20).rotateX(-Math.PI / 2).translate(0, g1, -.018), gold);
+      for (const [w, z] of [[.046, .004], [.030, .009]]) add(new THREE.PlaneGeometry(w, .0012).rotateX(-Math.PI / 2).translate(0, g1, z), gold);
+      for (const x of [-L * .36, L * .36]) add(new THREE.BoxGeometry(.0016, T * .62, .0006).translate(x, T / 2, D / 2 - .0085 + T * .205), gold);
+      add(new THREE.BoxGeometry(L * .30, .0016, .0006).translate(0, T / 2, D / 2 - .0085 + T * .2095), gold);
+      if (ribbon) { const strip = new THREE.PlaneGeometry(.005, .046, 1, 8), P = strip.attributes.position; for (let i = 0; i < P.count; i++) { const v = .5 - P.getY(i) / .046; P.setXYZ(i, L * .22 + P.getX(i) + .004 * v * v, T * .5 - Math.max(0, v - .3) * .017, -D / 2 + .004 - v * .026); } strip.computeVertexNormals(); add(strip, C(ribbon)); }
+      return mergeGeometries(q, false); };
+    const bx = -.285, bz = .108; // the pile keeps 3 cm from the TV panel
+    const low = hardback(.205, .145, .029, "#b1603d", "#6f3520", null).rotateY(.07).translate(bx, TOP, bz), up = hardback(.178, .126, .023, "#33475f", "#1b2738", "#b1603d").rotateY(Math.PI - .17).translate(bx + .004, TOP + .029, bz - .002);
+    const bookMesh = new THREE.Mesh(mergeVertices(mergeGeometries([low, up], false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, side: THREE.DoubleSide }));
+    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = true; bookMesh.receiveShadow = true; tv.add(bookMesh); }
   tp(box(.3, .012, .2), blackMat, "tv-foot", 0, .456, 0);
   tp(rb(.95, .55, .035), blackMat, "tv-panel", 0, .75, 0); // 47 cm to 102 cm
   const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), tvScreen); screenFace.name = "tv-screen"; screenFace.position.set(0, .75, .0185); tv.add(screenFace);

@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 93624, meshes: 343 }),
+  scene: Object.freeze({ vertices: 98312, meshes: 343 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 92971, meshes: 341 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 97659, meshes: 341 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 168, phone: 165 }),
   // Draw calls after switching to each mood.
@@ -49,6 +49,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "the foot runner is one continuous cloth that wraps the foot and the sides. +221 vertices, no new mesh or draw (desktop 168, phone 165).", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-22", change: "Room 02 bed pillows restyled as a three-tier layer: oat and muted slate-chambray sleeping pillows, a wider olive-sage middle throw, and a lower ochre-camel lumbar. Same sewn meshes, so vertices, meshes and opening draws stay 88,464 / 343 / 168 and 165. Headroom unchanged.", vertices: 88464, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-23", change: "the sage throw and the lumbar are knife-edge cushions now: drawn-out corners, sides pulled in, a soft chop and creases from the corners, self-coloured piping; the sage is greyer and the camel lumbar wider and softer. +5,160 vertices, no new mesh or draw.", vertices: 93624, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
+    { date: "2026-12-23", change: "the books and the small plant left of the TV, finer: two cloth hardbacks with overhanging boards, page blocks, rounded spines, gilt and a ribbon; a snake plant with folded, banded blades in a stoneware pot with a saucer and pebbles. The same two meshes, +4,688 vertices, no new draw.", vertices: 98312, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
   ]),
 });
 
