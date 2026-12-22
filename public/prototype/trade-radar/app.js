@@ -7,6 +7,7 @@ import { petDesk, resetPet } from './pet.js?v=9'
 import { clearRehearsal } from './buyer-rehearsal.js?v=4'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall } from './wallpaper.js?v=1'
+import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=1'
 import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=1'
 import { showMethod } from './method.js?v=4'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
@@ -81,6 +82,7 @@ const wall = markets.findIndex(m=>m.id==='ae')
 const backpack = markets.findIndex(m=>m.id==='sg')
 const pet = markets.findIndex(m=>m.id==='jp')
 const curtain = markets.findIndex(m=>m.id==='de')
+const umbrella = markets.findIndex(m=>m.id==='uk')
 let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
@@ -99,6 +101,13 @@ function mountPet() {
     petRows=next
     if(view==='all') { selected=undefined; void refresh() }
   },ids('out'),handoffScenario)
+}
+// Conversation only: it takes no part in the ranking.
+function mountUmbrella() {
+  const host=$('umbrellaDesk')
+  host.hidden=!matchesPreset(umbrella)
+  if(host.hidden) { host.replaceChildren(); clearUmbrellaBuyer() }
+  else umbrellaDesk(host,zh,ids('out'))
 }
 function mountCurtain() {
   const host=$('curtainDesk')
@@ -257,6 +266,7 @@ function shell() {
   mountPet()
   mountWall()
   mountCurtain()
+  mountUmbrella()
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title = t('TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft', 'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
   $('home').href='/?lang='+lang()+'#trade-radar'
@@ -287,8 +297,8 @@ function shell() {
   })
   gate()
   const grid=document.querySelector('.grid')
-  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'))
-  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'))
+  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'))
+  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' || m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
@@ -637,6 +647,7 @@ function changeLead(id,action,status) {
   if(action==='out' && !$('petDesk').hidden) mountPet()
   if(action==='out' && !$('wallDesk').hidden) mountWall()
   if(action==='out' && !$('curtainDesk').hidden) mountCurtain()
+  if(action==='out' && !$('umbrellaDesk').hidden) mountUmbrella()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
 }
@@ -952,7 +963,7 @@ document.addEventListener('click',async e=>{
     zh=!zh
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
-      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':'')
+      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(umbrella)?'&product=uk':'')
     history.replaceState(null,'',nextSearch)
     shell()
     await refresh()
@@ -968,6 +979,7 @@ document.addEventListener('click',async e=>{
     resetWall()
     resetCurtain()
     clearCurtainBuyer()
+    resetUmbrella()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))

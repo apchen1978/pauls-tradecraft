@@ -408,3 +408,14 @@ body:has(dialog[open]){overflow:hidden}
   #curtainDesk .curtain-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0;position:sticky;top:16px}
   #curtainOutcome{grid-column:1/-1}
 }
+
+/* UK umbrella desk: the conversation with Eleanor Shaw. */
+#umbrellaDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
+#umbrellaDesk .umbrella-art{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto}
+#umbrellaDesk .presets button{min-height:44px}
+#umbrellaDesk .presets [aria-pressed=true]{background:#124945;color:#fff}
+@media(min-width:801px){
+  #umbrellaDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #umbrellaDesk .supply>:not(.umbrella-art){grid-column:2}
+  #umbrellaDesk .umbrella-art{grid-column:1;grid-row:1 / span 8;align-self:start;margin:0;position:sticky;top:16px}
+}

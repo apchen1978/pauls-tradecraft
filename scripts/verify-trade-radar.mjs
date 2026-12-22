@@ -717,3 +717,34 @@ test('Germany curtain conversation: every path is bilingual, documents come befo
   assert.notEqual(terms({}),terms({pieces:201})); assert.notEqual(terms({}),terms({wash:false}))
   assert.equal(curtainBuyerReaction(base,['de8']).state,'excluded')
 })
+
+test('UK umbrella conversation: every path is bilingual, two samples stay separate, no commitment', async()=>{
+  const {umbrellaConversation,SUPPLIES}=await import('../public/prototype/trade-radar/umbrella-dialogue.js')
+  const {umbrellaBuyerReaction}=await import('../public/prototype/trade-radar/umbrella.js')
+  let paths=0
+  for(const supply of SUPPLIES){
+    const at=picks=>umbrellaConversation(supply,picks)
+    assert.equal(at([]).mood,supply==='stock'?'skeptical':'neutral')
+    for(const a of Object.keys(at([]).options)) for(const b of Object.keys(at([a]).options)){
+      const c=at([a,b]); paths++
+      assert.equal(c.done,true); assert.equal(c.turns.length,5); assert.ok(c.follow.length)
+      for(const turn of c.turns) for(const [en,zh] of turn.text){
+        assert.match(zh,/[\u4e00-\u9fff]/); assert.doesNotMatch(en,/[\u4e00-\u9fff]|undefined/); assert.doesNotMatch(zh,/undefined|貴司/)
+        // The 250-unit terms belong to another company.
+        assert.doesNotMatch(en+zh,/250/)
+        if(turn.who==='buyer'){
+          assert.doesNotMatch(zh,/我(要|會)下單|我接受|成交/)
+          assert.doesNotMatch(en,/I(’ll| will) order|I accept|we have a deal/i)
+        }
+      }
+    }
+    assert.match(at(['promise']).turns.at(-1).text[0][1],/我拿什麼交給客戶/)
+    assert.equal(at(['promise']).mood,'skeptical')
+    assert.match(at(['check','date']).turns.at(-1).text[0][1],/兩份批樣表分開/)
+    assert.equal(at(['check','date']).mood,'open')
+    assert.notDeepEqual(at(['check','push']).turns.at(-1),at(['promise','push']).turns.at(-1))
+  }
+  assert.equal(paths,27)
+  assert.equal(umbrellaBuyerReaction('made',['uk0']).state,'excluded')
+  assert.equal(umbrellaBuyerReaction('made',['uk1']).state,'open')
+})
