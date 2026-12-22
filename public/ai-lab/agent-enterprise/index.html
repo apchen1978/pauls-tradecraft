@@ -9,8 +9,8 @@
   <link rel="canonical" href="https://paulstradecraft.com/ai-lab/agent-enterprise/">
   <link rel="stylesheet" href="../styles.css?v=11">
   <link rel="stylesheet" href="../reading-ux.css?v=6">
-  <link rel="stylesheet" href="chapter.css">
-  <script type="module" src="chapter.js"></script>
+  <link rel="stylesheet" href="chapter.css?v=3">
+  <script type="module" src="chapter.js?v=3"></script>
 </head>
 <body class="enterprise-page">
   <a class="skip" href="#main" data-copy="skip">跳至內容</a>
@@ -80,6 +80,7 @@
             <p class="no" data-copy="human">留給人覆核</p>
             <h3 id="reply-title"></h3>
             <p id="reply-body"></p>
+            <article class="handoff-doc" id="handoff-card" aria-labelledby="handoff-heading"></article>
           </section>
         </div>
         <button id="reset" class="enterprise-reset" type="button" data-copy="reset">重做一次</button>
@@ -91,7 +92,7 @@
       <ol id="principles-list"></ol>
     </details>
     <nav class="enterprise-footer" aria-label="AI Lab and TradeRadar">
-      <a id="radar" href="/prototype/trade-radar/?lang=zh" data-copy="radar">回 TradeRadar 試其他供貨條件 →</a>
+      <a id="radar" href="/prototype/trade-radar/?lang=zh&product=jp" data-copy="radar">回 TradeRadar 日本水碗試算其他供貨條件 →</a>
     </nav>
   </main>
 </body>

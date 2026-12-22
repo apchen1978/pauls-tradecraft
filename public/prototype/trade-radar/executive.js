@@ -1,4 +1,5 @@
 import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js?v=2'
+import {evaluateColorQuantities} from './moq-rules.js?v=2'
 
 const storage='traderadar.profile.v1'
 const el=(tag,cls,text)=>{
@@ -45,22 +46,65 @@ export function contextLines(state,t){
   return Object.entries(meta(t)).filter(([k])=>p[k]&&p[k]!=='unknown').map(([k,v])=>v+' · '+(k==='mix'?mixes(t)[p[k]]:p[k]))
 }
 // Only explicitly entered trial assumptions are compared. Never parse quantities from a catalogue.
-function check(g,p,t){
+// When colourQuantities (per-colour array) is provided, verify every colour individually rather than assuming even splits.
+// Factory production total and buyer accepted quantity are evaluated separately from buyer upper limits and inventory carry.
+export function checkTrialTerms(g,p,t){
   const a=g.trial||{}
   const flags=[],gaps=[]
-  if(!a.volume||!p.moq)gaps.push(t('首批總量','volume'))
-  else if(+p.moq>+a.volume)flags.push(t('首批低於起訂量','Below MOQ'))
-  if(!a.colours)gaps.push(t('色數','colour count'))
+  const hasExplicitColours=Object.hasOwn(a,'colourQuantities')&&a.colourQuantities!==undefined&&a.colourQuantities!==null
+  const evalResult=hasExplicitColours
+    ? evaluateColorQuantities({
+        totalMoq:p.moq?+p.moq:null,
+        perColourMoq:p.perColour?+p.perColour:null,
+        mixed:p.mix,
+        colourQuantities:a.colourQuantities,
+        declaredTotal:a.volume??null,
+        buyerLimit:a.buyerLimit??null,
+        buyerAcceptedQty:a.buyerAcceptedQty??null,
+      })
+    : null
+  if(evalResult&&!evalResult.valid){
+    flags.push(t('逐色明細異常，請重新確認','Verify colour breakdown'))
+    if(!a.days||!p.days)gaps.push(t('交期','lead time'))
+    else if(+p.days>+a.days)flags.push(t('交期超出','Lead time too long'))
+    return {flags,gaps,evalResult,label:flags.join(' · ')}
+  }
+  const effVolume=evalResult?evalResult.productionTotal:(a.volume?+a.volume:0)
+  const effColours=evalResult?evalResult.colourCount:(a.colours?+a.colours:0)
+  if(!effVolume||!p.moq)gaps.push(t('首批總量','volume'))
+  else if(+p.moq>effVolume)flags.push(t('首批低於起訂量','Below MOQ'))
+  if(!effColours)gaps.push(t('色數','colour count'))
   else{
-    if(+a.colours>1&&p.mix==='no')flags.push(t('不接受混色','No mixed lot'))
-    if(+a.colours>1&&p.mix==='unknown')gaps.push(t('混色','mixing'))
+    if(effColours>1&&p.mix==='no')flags.push(t('不接受混色','No mixed lot'))
+    if(effColours>1&&p.mix==='unknown')gaps.push(t('混色','mixing'))
     if(!p.perColour)gaps.push(t('每色底量','colour minimum'))
-    else if(a.volume&&+a.colours*+p.perColour>+a.volume)flags.push(t('不足每色底量','Colour minimum not met'))
+    else if(evalResult){
+      if(evalResult.allColoursMet===false)flags.push(t('不足每色底量','Colour minimum not met'))
+    }else if(effVolume&&effColours*+p.perColour>effVolume)flags.push(t('不足每色底量','Colour minimum not met'))
+  }
+  if(evalResult){
+    if(evalResult.exceedsBuyerLimit)flags.push(t('超出買方上限','Exceeds buyer limit'))
+    if(evalResult.requiresInventoryApproval)flags.push(t(`我方承擔 ${evalResult.inventoryCarry} 件庫存，須負責人核准`,`We carry ${evalResult.inventoryCarry} units stock — approval required`))
+  }else if(effVolume){
+    const rawBuyerTake=a.buyerAcceptedQty!==undefined&&a.buyerAcceptedQty!==null&&a.buyerAcceptedQty!==''?Number(a.buyerAcceptedQty):effVolume
+    const rawBuyerLimit=a.buyerLimit!==undefined&&a.buyerLimit!==null&&a.buyerLimit!==''?Number(a.buyerLimit):null
+    if(!Number.isInteger(rawBuyerTake)||rawBuyerTake<0||rawBuyerTake>effVolume){
+      flags.push(t('買方承接量異常，請重新確認','Verify buyer intake quantity'))
+    }else{
+      if(rawBuyerLimit!==null&&Number.isInteger(rawBuyerLimit)&&rawBuyerLimit>0&&rawBuyerTake>rawBuyerLimit){
+        flags.push(t('超出買方上限','Exceeds buyer limit'))
+      }
+      if(effVolume>rawBuyerTake){
+        const carry=effVolume-rawBuyerTake
+        flags.push(t(`我方承擔 ${carry} 件庫存，須負責人核准`,`We carry ${carry} units stock — approval required`))
+      }
+    }
   }
   if(!a.days||!p.days)gaps.push(t('交期','lead time'))
   else if(+p.days>+a.days)flags.push(t('交期超出','Lead time too long'))
-  return {flags,gaps,label:flags.length?flags.join(' · '):gaps.length?t('待補條件','Missing terms'):t('試算初符','Trial fits on paper')}
+  return {flags,gaps,evalResult,label:flags.length?flags.join(' · '):gaps.length?t('待補條件','Missing terms'):t('試算初符','Trial fits on paper')}
 }
+const check=checkTrialTerms
 function assessments(state,rows,t){
   const p=profile(state,t)
   return actionQueue(rows).map(r=>({...r,fit:check(r.g,p,t),position:rows.indexOf(r)+1}))
