@@ -27,7 +27,8 @@ for (const lang of ["zh", "en"]) {
         expect((luminance(color) + .05) / (luminance(colors.bg) + .05)).toBeGreaterThanOrEqual(4.5);
       }
       for (const [view, selector, count] of [
-        ["arts", "#animated-stories-heading, #showcase-heading", 2],
+        ["arts", "#showcase-heading", 1],
+        ["lab", "#animated-stories-heading", 1],
         ["business", "#one-deal-heading, #library-heading", 2],
         ["home", "#explore-heading, #about h2, #contact h2", 3],
       ]) {

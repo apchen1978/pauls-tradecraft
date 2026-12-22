@@ -148,12 +148,13 @@ function Collection({ data, lang }) {
 function Shorts({ data }) {
   const { lang } = useLang();
   const serif = { fontFamily: '"Noto Serif TC","Songti TC",serif' };
+  const featured = data.shortFilms.filter((film) => film.featured !== false);
   return (
     <section id="showcase-short-film" aria-labelledby="showcase-short-film-title" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-8 text-[#f1e9da] md:px-12 md:py-10">
       <h3 id="showcase-short-film-title" className="text-[1.75rem] font-normal leading-[1.25] md:text-[2.25rem]" style={serif}>{data.filmLabel}</h3>
       <p className="mt-2 text-sm text-[#d3ad62] md:hidden">{lang === "zh" ? "左右滑動，選一部短片" : "Swipe to choose a film"}</p>
-      <ul className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-6 md:grid md:grid-cols-2 md:overflow-visible xl:grid-cols-4">
-        {data.shortFilms.map((film) => (
+      <ul className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-6 md:grid md:grid-cols-2 md:overflow-visible">
+        {featured.map((film) => (
           <li key={film.id} id={film.id} className="flex min-w-0 max-md:w-[87%] max-md:shrink-0 max-md:snap-start flex-col overflow-hidden rounded-lg border border-[#d3ad62]/25 bg-[#25201c]">
             <img src={film.image} width="800" height="450" alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
             <div className="flex flex-1 flex-col items-start p-4 md:p-5">
@@ -180,6 +181,7 @@ export default function Showcase() {
   const { lang, t } = useLang();
   const s = t.showcase;
   const items = s.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
+  const collection = items.find((item) => item.rooms)?.collection;
 
   return (
     <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line bg-white">
@@ -200,6 +202,20 @@ export default function Showcase() {
             {s.startCta}
           </a>
         </p>
+        {collection && (
+          <nav aria-label={lang === "en" ? "Arts collection directory" : "藝文典藏導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
+            {[
+              ["#immersive-teaser", "ROOMVERSE"],
+              ["#showcase-gallery", lang === "en" ? "Gallery" : "畫廊"],
+              ["#showcase-music", "Music Lounge"],
+              ["#showcase-short-film", collection.filmLabel],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="group inline-flex min-h-11 items-center justify-between gap-2 rounded-sm text-sm font-semibold text-[#f1e9da] transition-colors hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62] md:justify-start md:text-base">
+                {label}<ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
+              </a>
+            ))}
+          </nav>
+        )}
         <ol className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-14 lg:gap-8 xl:grid-cols-6 max-[768px]:mt-3">
           {items.filter((item) => item.rooms).map((item) => {
             const index = items.indexOf(item);
@@ -209,7 +225,7 @@ export default function Showcase() {
             <li className={`flex min-w-0 flex-col ${wide.li}`}>
               <p className="mx-auto mb-6 max-w-[34em] text-center text-base leading-relaxed text-moss md:mb-8 md:text-lg">{item.bridge}</p>
               {/* Gallery panel (Paul 2026-11-11): a dark warm band that breaks from the pale cards around it, covers as the main thing, museum-label captions. */}
-              <article className="w-full rounded-[1.25rem] bg-[#1d1915] px-5 py-12 text-[#f1e9da] md:px-12 md:py-20">
+              <article id="immersive-teaser" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-12 text-[#f1e9da] md:px-12 md:py-20">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>

@@ -44,9 +44,9 @@ for (const lang of ["zh", "en"]) {
       await expect(results.locator("#one-deal-note")).toBeVisible();
       await expect(results.locator("dd:visible")).toHaveCount(4);
       for (const [view, ids] of Object.entries({
-        lab: ["human-ai-model", "ai-lab", "practical-featured"],
+        lab: ["human-ai-model", "ai-lab", "practical-featured", "animated-stories"],
         english: ["well-said"],
-        arts: ["showcase", "animated-stories"],
+        arts: ["showcase", "immersive-teaser"],
         more: ["gaming-world", "everyday-workshop", "garage"],
       })) {
         await page.locator("#top a").click();

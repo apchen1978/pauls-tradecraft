@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-// Paul 2026-12-14: the five 35-second animated stories must be visible in the open path of the home page.
+// Paul 2026-12-14: The five 35-second animated stories live together in AI Lab.
 const STORIES = ["collab-story", "ai-learning-story", "one-deal-story", "supplier-story", "rfq-story"];
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`home ${lang} ${width}px: the animated stories band is open, links all five stories and has live motion`, async ({ page }) => {
+    test(`lab ${lang} ${width}px: the animated stories band is open, links all five stories and has live motion`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      await page.goto(`/?lang=${lang}&view=lab`, { waitUntil: "networkidle" });
       const band = page.locator("#animated-stories");
       await expect(band).toHaveCount(1);
       // not inside a closed fold
@@ -54,7 +54,7 @@ test("the stories themselves still start on their own", async ({ page }) => {
 test("reduced motion: the band is simply there, nothing drifts or pulses", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto("/?lang=zh", { waitUntil: "networkidle" });
+  await page.goto("/?lang=zh&view=lab", { waitUntil: "networkidle" });
   const duration = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#animated-stories img")).animationDuration));
   expect(duration).toBeLessThan(0.01);
   await context.close();

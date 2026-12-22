@@ -14,7 +14,6 @@ import GarageFeature from "./components/GarageFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
 import CollaborationStrip from "./components/CollaborationStrip.jsx";
-import ImmersiveTeaser from "./components/ImmersiveTeaser.jsx";
 import { WorksFlagship, default as Works } from "./components/Works.jsx";
 import DealReadiness from "./components/DealReadiness.jsx";
 import SemanticaCaseStudy from "./components/SemanticaCaseStudy.jsx";
@@ -128,6 +127,7 @@ function CollectionPage({ lang }) {
           <PracticalWorks />
           <GarageFeature name="quiet" />
           <CollaborationStrip />
+          <AnimatedStories />
           <AIPrototypeGuide />
           <SelectedWorks />
         </>
@@ -137,8 +137,6 @@ function CollectionPage({ lang }) {
         <>
           <Showcase />
           <GarageFeature name="listen" />
-          <AnimatedStories />
-          <ImmersiveTeaser />
         </>
       )}
       {currentPage === "more" && (
