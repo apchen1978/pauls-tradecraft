@@ -83,6 +83,13 @@ export const COPY = {
 
 export const TRACKS = [
   {
+    id: "a-window-before-dawn", title: { zh: "拂曉列車", en: "A Window Before Dawn" },
+    engine: "recording", seconds: 60, rooms: [], loungeOnly: true,
+    cover: "/music-lounge/covers/a-window-before-dawn.webp",
+    mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
+    made: { zh: "G 大調的鋼琴主題從暖墊音上浮出來，大提琴和切分鼓托住腳步。橋段留白後，808 帶回原來那句旋律，最後讓鋼琴的殘響和回音慢慢退去。", en: "A G-major piano theme rises through a warm pad, with cello and syncopated drums underneath. After a breath in the bridge, a tuned 808 brings the theme back and the piano fades into reverb and echo." },
+  },
+  {
     id: "a-light-left-on", title: { zh: lightLeftOn.title, en: lightLeftOn.titleEn }, recording: lightLeftOn.src,
     engine: "recording", seconds: 83, rooms: ["Room 01", "Room 02", "Room 03"], cover: lightLeftOn.cover,
     video: "https://www.youtube.com/watch?v=YAJyhePzBUk",
