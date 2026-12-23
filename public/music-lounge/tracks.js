@@ -83,7 +83,7 @@ export const COPY = {
 
 export const TRACKS = [
   {
-    id: "a-window-before-dawn", title: { zh: "拂曉列車", en: "A Window Before Dawn" },
+    id: "a-window-before-dawn", title: { zh: "拂曉列車", en: "A Window Before Dawn" }, recording: "/music-lounge/a-window-before-dawn.m4a?v=950e09b507",
     engine: "recording", seconds: 60, rooms: [], loungeOnly: true,
     cover: "/music-lounge/covers/a-window-before-dawn.webp",
     mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
@@ -182,7 +182,7 @@ export const TRACKS = [
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-2-v1.webp",
     mood: { zh: "外灘入夜，弱音小號壓著更重的拍", en: "Night on the Bund, a muted trumpet over a heavier swing." },
-    made: { zh: "這段 C 小調重搖擺以 66 BPM 演奏，一共 26 小節，像夜裡沿著外灘走一趟：鋼琴先輕輕唱出一句往下嘆的旋律，弱音小號在句尾回答；經過 Fm 橋段後，同一句旋律原樣回來，接著轉進較溫暖的關係大調段（Abmaj7–Ebmaj7–Dm7b5–G7b9）短暫放輕，再一口氣推上全曲唯一的高潮：鋼琴以八度、小號跟著一起唱這句旋律，最後慢慢收回，停在一個長長的低音 C。每一小節的旋律都是寫好的，樂器分段進場，帶一層小房間殘響；鋼琴、大提琴、木箱鼓、沙鈴和弱音小號都用真實取樣（鋼琴 CC BY 3.0，其餘 CC0）。播完這一輪才接下一首。", en: "A heavy-swing C-minor piece at 66 BPM, 26 bars long, like a walk along the Bund at night. The piano sings a quiet, falling phrase and a muted trumpet answers at the phrase ends. After a bridge on Fm the same phrase returns unchanged, then a warmer relative-major turn (Abmaj7–Ebmaj7–Dm7b5–G7b9) drops back before the one full swell, where the piano plays the tune in octaves and the trumpet sings it too. It then settles onto a long, low C. Every bar of the tune is written out, the instruments come in by sections, and a small room reverb sits around them; piano, cello, cajon, shaker and muted trumpet are all real samples (piano CC BY 3.0, the rest CC0). The next record follows after that pass." },
+    made: { zh: "像夜裡沿著外灘走一趟：鋼琴先唱一句往下嘆的旋律，弱音小號在句尾回答，全曲只推上一次高潮，最後停在一個長長的低音 C。鋼琴、大提琴、木箱鼓、沙鈴和弱音小號都用真實取樣（鋼琴 CC BY 3.0，其餘 CC0）。", en: "Like a walk along the Bund at night, the piano sings a falling phrase and a muted trumpet answers, building to a single swell before it settles on a long, low C. Piano, cello, cajon, shaker and muted trumpet are all real samples (piano CC BY 3.0, the rest CC0)." },
   },
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
