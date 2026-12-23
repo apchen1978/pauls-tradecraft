@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=light1";
+import { COPY, TRACKS } from "./tracks.js?v=light4";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
