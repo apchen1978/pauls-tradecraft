@@ -929,3 +929,16 @@ test('My list: unknown is never a yes, the worst answer wins, and easier doors c
   assert.ok(marketFor({market:{country:'DE'}},['windowTreatments']).checksToVerify.length)
   for(const code of ['AE','DE','US','JP','GB']) assert.ok(MARKETS[code],code)
 })
+
+test('Inside one grade, a route that passed the supply terms comes before one never tested',async()=>{
+  const {compareWall}=await import('../public/prototype/trade-radar/wallpaper.js')
+  const query={product:'Wallpaper',country:'United Arab Emirates',type:'distributor',limit:100}
+  const names=async routes=>(await discover(query,[],undefined,routes)).rows
+  const rows=await names(compareWall(300,'both',true))
+  const at=n=>rows.findIndex(r=>r.name===n)
+  assert.ok(at('Tamar Court')<at('Arch & Weft')&&at('Tamar Court')<at('Kite Arcade'),rows.map(r=>r.name+' '+r.score).join(', '))
+  // Grades still come first, and a list without a trial keeps its search order.
+  const g=rows.filter(r=>!r.scenarioPreferred).map(r=>r.score===null?3:r.score>=80?0:r.score>=50?1:2)
+  assert.deepEqual(g,[...g].sort())
+  const plain=(await names(null)).map(r=>r.score??-1); assert.deepEqual(plain,[...plain].sort((a,b)=>b-a))
+})

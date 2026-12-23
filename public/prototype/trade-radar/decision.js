@@ -1,4 +1,4 @@
-import { weights } from './model.js?v=11'
+import { weights } from './model.js?v=12'
 import { types } from './providers.js?v=8'
 import { copy } from './copy.js?v=2'
 import { tier, tierClass } from './guide.js?v=10'
