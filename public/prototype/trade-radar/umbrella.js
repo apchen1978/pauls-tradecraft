@@ -64,7 +64,7 @@ export function umbrellaDesk(el,zh,excluded=[]){
     <small>${t('Synthetic data · UK · No live buyer search','全合成資料 · 英國 · 未連接即時買家搜尋')}</small>
     <div class="heading"><h2>${t('Print on a stock umbrella, or make a new one?','替現貨印標，還是新做一把傘？')}</h2></div>
     <p>${t(`A client wants ${ENQUIRY} umbrellas and laptop backpacks as one welcome gift. Two products, two samples, one event date.`,`客戶想用 ${ENQUIRY} 把傘搭配電腦背包，做成歡迎禮。兩項產品、兩份樣品，只有一個活動日。`)}</p>
-    <img class="umbrella-art" src="umbrella-1200.webp?v=2" srcset="umbrella-800.webp?v=2 800w, umbrella-1200.webp?v=2 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('White Horse folding umbrella, open and in its travel sleeve','白馬商務摺疊傘，展開與收納示意')}">
+    <img class="umbrella-art" src="umbrella-1200.webp?v=3" srcset="umbrella-800.webp?v=3 800w, umbrella-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('White Horse folding umbrella, open and in its travel sleeve','白馬商務摺疊傘，展開與收納示意')}">
     <div class="desk-controls"><div class="presets" role="group" aria-label="${t('What can you supply?','你能供什麼？')}">${SUPPLIES.map(id=>`<button type="button" data-umbrella-supply="${id}">${choices[id]}</button>`).join('')}</div></div>
     <section class="buyer-rehearsal" id="umbrellaRehearsal" aria-labelledby="umbrellaRehearsalTitle"></section>
     <p class="rh-live" id="umbrellaRehearsalLive" aria-live="polite"></p>
