@@ -49,3 +49,49 @@ test("under-hood task light and induction glow follow evening moods", async ({ p
   expect(dinner.side, "dinner stays inside the seven-light cap by leaving the side point light off").toBe(0);
   expect(thanksgiving.side).toBe(0);
 });
+
+test("under-hood halo and tile wash keep a feathered map and sit clear of the mosaic", async ({ page }) => {
+  await loadRoom(page, 1440);
+  const glow = await page.evaluate(() => {
+    const scene = window.__room03.plaqueMesh.parent;
+    const wash = scene.getObjectByName("wok-kitchen-hood-tile-wash");
+    const halo = scene.getObjectByName("wok-kitchen-hood-halo");
+    const splash = [];
+    scene.traverse((object) => { if (object.name === "merged-backsplash") splash.push(object); });
+    const wokTiles = splash.find((mesh) => mesh.material?.name === "main-hob-azulejo");
+    wokTiles.updateWorldMatrix(true, false);
+    const position = wokTiles.geometry.attributes.position;
+    const e = wokTiles.matrixWorld.elements;
+    let tileFrontX = Infinity;
+    for (let index = 0; index < position.count; index++) {
+      const x = position.getX(index), y = position.getY(index), z = position.getZ(index);
+      const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+      if (wx > 2.5) tileFrontX = Math.min(tileFrontX, wx);
+    }
+    const edgeAlpha = (map) => {
+      const canvas = map.image, ctx = canvas.getContext("2d");
+      const sample = (x, y) => ctx.getImageData(x, y, 1, 1).data[3];
+      return Math.max(sample(0, 0), sample(canvas.width - 1, 0), sample(0, canvas.height - 1), sample(canvas.width - 1, canvas.height - 1), sample(0, Math.floor(canvas.height / 2)), sample(canvas.width - 1, Math.floor(canvas.height / 2)));
+    };
+    return {
+      washHasMap: Boolean(wash.material.map),
+      haloHasMap: Boolean(halo.material.map),
+      washDepthWrite: wash.material.depthWrite,
+      haloDepthWrite: halo.material.depthWrite,
+      washX: wash.position.x,
+      tileFrontX,
+      washClearanceMm: Math.round((tileFrontX - wash.position.x) * 1000),
+      washEdgeAlpha: edgeAlpha(wash.material.map),
+      haloEdgeAlpha: edgeAlpha(halo.material.map),
+      lightCount: window.__room03.info().lightMetrics.lightCount,
+    };
+  });
+  expect(glow.washHasMap, "tile wash uses a canvas alpha map").toBe(true);
+  expect(glow.haloHasMap, "hood halo uses a canvas alpha map").toBe(true);
+  expect(glow.washDepthWrite).toBe(false);
+  expect(glow.haloDepthWrite).toBe(false);
+  expect(glow.washClearanceMm, "wash sits in front of the mosaic, not through the tiles").toBeGreaterThanOrEqual(10);
+  expect(glow.washEdgeAlpha, "wash alpha is gone before the texture border").toBe(0);
+  expect(glow.haloEdgeAlpha, "halo alpha is gone before the texture border").toBe(0);
+  expect(glow.lightCount).toBe(9);
+});
