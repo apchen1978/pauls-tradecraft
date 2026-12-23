@@ -31,3 +31,16 @@ for (const lang of ["zh", "en"]) {
     });
   }
 }
+
+// The film link once took a row of its own and pushed the button below the screen.
+for (const [width, height] of [[390, 664], [320, 568], [768, 1024], [844, 390]]) {
+  for (const lang of ["zh", "en"]) {
+    test(`Room 04 enter button is on the first screen in ${lang} at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/prototype/roomverse-3d/cafe/?lang=${lang}`);
+      await expect(page.locator("#enter")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#roomFilm")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+}

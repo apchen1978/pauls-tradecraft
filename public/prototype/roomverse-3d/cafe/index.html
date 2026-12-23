@@ -127,7 +127,9 @@
     .welcome :is(#portfolioHome,#otherRooms) { border:0; padding:0; font-weight:500; }
     .welcome .brand { display:flex; gap:10px; align-items:center; letter-spacing:.18em; }
     .welcome .title-prefix, .welcome .subtitle-copy { display:none; }
-    .welcome .subtitle { margin:0; font-size:14px; }
+    /* Both links share one row, so the picture and its enter button start higher. */
+    .welcome .subtitle { margin:0; font-size:14px; display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; }
+    .welcome .subtitle #roomFilm { margin:0; }
     .welcome #streetArt { display:inline-flex; align-items:center; min-height:40px; text-decoration:none; }
     .welcome #streetArt:hover { text-decoration:underline; }
     .welcome .room { min-height:0; }
@@ -143,6 +145,19 @@
       .welcome .room { height:min(139vw - 56px, max(112vw, 100svh - 326px)); }
       html body.welcome :is(#stage,#poster) { height:100%; }
       .welcome .poster { background-position:center 88%; }
+      /* Until the visitor goes in, the cover shrinks with the screen so the button stays in view. */
+      .welcome .room:has(#poster:not([hidden])) { height:min(139vw - 56px, max(200px, 100svh - 336px)); }
+    }
+    @media (min-width:769px) {
+      .welcome .room:has(#poster:not([hidden])) { height:min(43.4vw, max(240px, 100svh - 270px)); }
+    }
+    @media (max-width:360px) {
+      .welcome .intro { padding-block:8px 2px; }
+      .welcome #lead { margin:6px 0; line-height:1.4; }
+      .welcome .poster { padding-bottom:26px; }
+    }
+    @media (min-width:481px) and (max-height:480px) {
+      .welcome .poster { place-items:start center; padding:12px 0 0; }
     }
   </style>
   <link rel="stylesheet" href="/portfolio-return.css">
@@ -165,8 +180,7 @@
       </div>
       <div>
         <p class="lead" id="lead"></p>
-        <p class="subtitle"><span class="subtitle-copy"><span id="subtitle"></span> · </span><a id="streetArt"></a></p>
-        <p><a id="roomFilm" href="https://youtu.be/hqDEfI5_Wag">在 YouTube 看完整影片 ↗</a></p>
+        <p class="subtitle"><span class="subtitle-copy"><span id="subtitle"></span> · </span><a id="streetArt"></a><a id="roomFilm" href="https://youtu.be/hqDEfI5_Wag">在 YouTube 看完整影片 ↗</a></p>
       </div>
     </section>
     <section class="room" aria-label="Room 04 3D room">
