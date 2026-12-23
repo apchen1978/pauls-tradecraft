@@ -27,7 +27,7 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
     };
     test("open the More collection, reveal the archive and return to the exact card", async ({page}) => {
       await page.goto("/?lang="+lang);
-      await press(page.locator('#explore-work a[href*="view=more"]'));
+      await press(page.locator('#explore-work a[href$="view=more"]'));
       await expect(page.locator("#garage-business-stories")).toBeVisible();
       await press(page.locator("#garage-more > summary"));
       const link=page.locator("#garage-one-send a").first();

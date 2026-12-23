@@ -7,6 +7,19 @@ export const collections = [
   { id: "more", zh: ["更多作品", "認識桌寵 MG，探索互動遊戲和生活工具。"], en: ["More projects", "Meet MG, my desktop pet, and explore games and everyday tools."] },
 ];
 
+// Entries rendered under #explore-work ("All collections" / "所有分館").
+export const exploreCollections = [
+  ...collections.slice(0, 4).map((item) => ({ ...item, key: item.id, hash: "" })),
+  {
+    key: "playground",
+    id: "more",
+    hash: "#garage-branch-light-tech",
+    zh: ["互動遊樂場", "從桌寵 MG 開始，體驗拼字、節奏與輕互動小遊戲。"],
+    en: ["Interactive Playground", "Start with MG, my desktop pet, then try word, rhythm, and light-tech games."],
+  },
+  ...collections.slice(4).map((item) => ({ ...item, key: item.id, hash: "" })),
+];
+
 export function pageForHash(hash) {
   if (/^#(showcase|feature-listen|immersive-teaser)/.test(hash)) return "arts";
   if (/^#(animated-stories|ai-lab|ai-collaboration|human-ai-model|practical-|brand-spaces|mori-soft|feature-quiet|ag-example)/.test(hash)) return "lab";
