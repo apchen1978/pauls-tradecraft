@@ -3305,6 +3305,26 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const decals = new THREE.Mesh(mergeGeometries([wash(-0.85), wash(1.3), pool]), glowDecalMaterial);
     decals.name = "light-glow-decals"; decals.renderOrder = 2; decals.castShadow = false; decals.receiveShadow = false; decals.raycast = () => {}; scene.add(decals);
   }
+  // Soft evening warmth for the Lounge taupe wall and the two seating pools (closing / series, a hint in rain). No new real light: one clamped feathered
+  // texture on four quads, 16 mm off the plaster and 14 mm above the rugs, so the planes stay clear of the wainscot cap, the Lounge frames, the television
+  // and the cat nook. The older sconce washes sit 6 mm off the wall and are clipped by those frames; these sit on the open plaster above the pictures.
+  const eveningGlowTexture = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+    g.clearRect(0, 0, 128, 128);
+    const gr = g.createRadialGradient(64, 64, 3, 64, 64, 50); // alpha reaches 0 at radius 50, well inside the 64 px half-canvas, so every border stays empty
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.28, "rgba(255,255,255,0.48)"); gr.addColorStop(0.62, "rgba(255,255,255,0.12)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+  })();
+  const eveningGlowMaterial = new THREE.MeshBasicMaterial({ map: eveningGlowTexture, color: new THREE.Color(1.22, 0.84, 0.46), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: THREE.DoubleSide });
+  eveningGlowMaterial.visible = false;
+  {
+    const wallWash = (z) => new THREE.PlaneGeometry(0.78, 0.86).rotateY(-Math.PI / 2).translate(X1 - 0.016, 2.02, z); // above the Lounge prints (tops ~1.50) and clear of the oak cap (1.115)
+    const loungePool = new THREE.PlaneGeometry(1.18, 1.36).rotateX(-Math.PI / 2).translate(2.32, 0.026, 1.38); // on the Lounge rug, in front of the banquette
+    const windowPool = new THREE.PlaneGeometry(1.12, 1.12).rotateX(-Math.PI / 2).translate(-2.28, 0.028, 0.62); // window-seat rug; the standing-lamp pool stays at z 2.0, the cat at z 3.12
+    const eveningGlow = new THREE.Mesh(mergeGeometries([wallWash(-0.85), wallWash(1.3), loungePool, windowPool]), eveningGlowMaterial);
+    eveningGlow.name = "evening-warm-glow"; eveningGlow.renderOrder = 2; eveningGlow.castShadow = false; eveningGlow.receiveShadow = false; eveningGlow.raycast = () => {}; scene.add(eveningGlow);
+  }
   // The mesh diet (2026-11-20): only the arrival lamp set is built at load; the other is built the first time it is chosen (`ensureLamp`, called by setLook). info() counts hidden meshes,
   // and the unused set was 3 meshes and about 4,500 vertices. The groups are in the scene from the start.
   let ensureLamp = () => {};
@@ -4796,7 +4816,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     sun.intensity = live.sun; sun.color.copy(live.sunColor); sun.position.copy(live.sunPosition);
     hemi.intensity = live.hemi; hemi.color.copy(live.hemiSky); hemi.groundColor.copy(live.hemiGround);
     ambient.intensity = live.ambient; lamp.intensity = live.lamp;
-    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = on; haloBig.opacity = live.glow * 0.9; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
+    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = eveningGlowMaterial.visible = on; haloBig.opacity = live.glow * 0.9; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; eveningGlowMaterial.opacity = live.glow * 0.58; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
     for (const spot of trackLights) { spot.intensity = live.track; spot.color.copy(live.trackColor); }
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;

@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 261874, meshes: 145 }),
+  scene: Object.freeze({ vertices: 261890, meshes: 146 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -152,5 +152,6 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-15", change: "Lounge polish: the two poufs get a cloth of their own (the bench's weave and bump in a fixed colour; one more batch, +1 mesh), pleats twice as deep, a soft sag in the top, and the second pouf lower and narrower; three shallow dark-oak panels on the bench front (plain boxes, +72 vertices); measured with the same flow against the ledger's 259,726 and 142, which was the last measured main", vertices: 259798, meshes: 143, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-20", change: "rain on the glass, livelier: sixteen drops that sit and then run a little way down the street window and the front window, each pulling a thin trail (two instanced meshes of one quad each: +2 meshes, +8 vertices; drawn only in the rain mood, +2 draw calls there; opening draw calls unchanged); moved by the ambient tick, so a still visitor costs nothing", vertices: 259806, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-21", change: "the little stove (Paul: the kettle right of the record player, finer): the pour-over kettle now stands on a 26 x 22 cm induction hob (black body, steel rim and front trim, four feet, two burner rings, a steel knob and a lit dot) and is a gooseneck kettle (belly with a base ring and a steel band, a long arched spout, lid with a wooden knob, handle with two rivets); same batches, no new mesh or draw call, +2,068 vertices; the vertex cap rises 260,000 to 263,000", vertices: 261874, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-23", change: "evening Lounge and window-seat warmth: two feathered sconce washes on the taupe plaster above the banquette pictures, a soft pool on the Lounge rug and a second pool on the window-seat rug (one merged mesh, +16 vertices, +1 mesh); hidden in the day moods, so the opening draw calls stay 75 / 65; caps unchanged", vertices: 261890, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
