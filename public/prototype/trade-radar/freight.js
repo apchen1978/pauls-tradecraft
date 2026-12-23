@@ -13,7 +13,7 @@ export function freightCase(host, zh, state, lead) {
     <article class="request" aria-labelledby="rq-title">
       <aside class="rq-product">
         <div class="rq-brand">TRADE<span>RADAR</span>　 /　 ${t('寄樣審核','SAMPLE REVIEW')}</div>
-        <img src="backpack-800.webp?v=4" width="800" height="800" alt="${t('白馬徽章的琥珀色商務背包','Amber business backpack with a white horse emblem')}">
+        <img src="backpack-800.webp?v=5" width="800" height="800" alt="${t('白馬徽章的琥珀色商務背包','Amber business backpack with a white horse emblem')}">
         <div class="rq-item"><b>${t('商務旅行背包','Travel backpack')}</b>
         <span>${t('企業禮贈品 · 每款','Per sample')} ${money(cost)}</span></div>
       </aside>

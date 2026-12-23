@@ -1,11 +1,11 @@
-import { freightCase, sampleTerms } from './freight.js?v=2'
+import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=43'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
 import { forgetDoors } from './doors.js?v=1'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=3'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
-import { associate } from './associate.js?v=7'
+import { associate } from './associate.js?v=8'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=12'
 import { clearRehearsal } from './buyer-rehearsal.js?v=5'
@@ -22,9 +22,9 @@ import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, rende
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=17'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=18'
 import { renderGuide, tier, tierClass } from './guide.js?v=10'
-import { firstOrder, updateCost } from './first-order.js?v=4'
+import { firstOrder, updateCost } from './first-order.js?v=5'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -318,7 +318,7 @@ function shell() {
   else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' || m.id==='jp' ? 4 : m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : m.id==='jp' ? 4 : m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   $('marketsHint').textContent=t(`← Swipe · ${markets.length} products →`,`← 左右滑動 · ${markets.length} 款產品 →`)
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')

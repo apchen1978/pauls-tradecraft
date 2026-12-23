@@ -1,6 +1,6 @@
 import {routes,audits,defaults,compare} from './supply.js'
 
-import {journey,restart} from './journey.js?v=11'
+import {journey,restart} from './journey.js?v=12'
 import {backpackBuyer} from './backpack-buyer.js?v=2'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
@@ -26,7 +26,7 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     <small>${t('旅行背包 · 通路試算 · 示範資料','Travel backpacks · Route simulator · Sample data')}</small>
     <div class="heading"><h2>${t('這批貨，走哪條通路？','Which route fits this supply?')}</h2></div>
     <p class="desk-intro">${t('同一款背包，新加坡收 100 件小單，阿聯從 500 件談起。調整條件，看看先走哪一條。','The same backpack: Singapore takes a small lot of 100, the UAE starts from 500. Change the terms and see which route comes first.')}</p>
-    <div class="art-side"><img class="backpack-art" src="backpack-1200.webp?v=4" srcset="backpack-800.webp?v=4 800w, backpack-1200.webp?v=4 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}"></div>
+    <div class="art-side"><img class="backpack-art" src="backpack-1200.webp?v=5" srcset="backpack-800.webp?v=5 800w, backpack-1200.webp?v=5 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}"></div>
     <div class="desk-controls"><div class="presets"><button data-example="0">${t('小量試單','Small trial')}</button><button data-example="1">${t('量產訂單','Volume order')}</button><button data-example="2">${t('驗廠範例','Audit example')}</button></div>
     <div class="inputs">
     ${field('moq',t('起訂量 · 件','MOQ · units'),offer.moq)}
