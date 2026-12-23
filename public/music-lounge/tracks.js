@@ -1,4 +1,5 @@
 import { firstTrain } from "./first-train.js?v=nylon1";
+import { lightLeftOn } from "./a-light-left-on.js?v=light1";
 export const COPY = {
   zh: {
     title: "人機協作 Music Lounge",
@@ -81,6 +82,13 @@ export const COPY = {
 };
 
 export const TRACKS = [
+  {
+    id: "a-light-left-on", title: { zh: lightLeftOn.title, en: lightLeftOn.titleEn }, recording: lightLeftOn.src,
+    engine: "recording", seconds: 83, rooms: ["Room 01", "Room 02", "Room 03"], cover: lightLeftOn.cover,
+    video: "https://www.youtube.com/watch?v=dw28kSycO9c",
+    mood: { zh: "以前找燈的人，今晚替別人留一盞。", en: "Someone who once looked for a light now leaves one on." },
+    made: { zh: "這是短片《那盞燈還亮著》導演剪輯版的配樂，鋼琴先彈六個音，吉他和暖銅色的主旋律接著唱。雨停時轉進 D 大調，像天亮了。最後回到 A 大調，鋼琴再彈一次開頭那幾個音。", en: "Written for the director’s cut of the short film Leave the Light On, it opens with six piano notes, then guitar and a warm, brassy lead take up the tune. When the rain stops, the music turns to D major like morning. It comes home in A major, and the piano returns to its opening notes." },
+  },
   {
     id: "one-listen-stardust", title: { zh: "僅此一次・星塵", en: "One Listen · Stardust" },
     recording: "/music-lounge/one-listen-stardust-space.m4a",
