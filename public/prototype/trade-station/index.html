@@ -13,7 +13,7 @@
   <title>貿易雷達站 · TradeRadar Station | Paul’s Tradecraft</title>
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="styles.css?v=1">
-  <script type="module" src="app.js?v=1"></script>
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <header><a id="home" href="/?lang=zh" data-en="← Portfolio">← 作品集</a><b><span data-en="TradeRadar Station">貿易雷達站</span></b><span class="demo" data-en="Demo · Results not proven">示範 · 成效未驗證</span>
@@ -27,7 +27,7 @@
     <section><h3 data-en="Use the AI you already have. No key needed">用你平常的 AI，不用金鑰</h3><ol><li><button type="button" id="copy" class="gold" data-en="Copy the instruction">複製指令</button><textarea id="prompt" rows="4" readonly hidden aria-label="指令"></textarea></li><li data-en="Paste it into ChatGPT, Claude, Gemini or any AI that can search the web.">貼到 ChatGPT、Claude、Gemini 或其他能上網的 AI。</li><li><label><span data-en="Paste the AI’s answer here">把 AI 的回覆貼回來</span><textarea name="answer" rows="4" maxlength="200000"></textarea></label><button type="button" id="take" data-en="Run the six stops">跑六站</button></li></ol></section>
     <details><summary data-en="Or use your own Gemini key and run it here">或用自己的 Gemini 金鑰，在這裡直接跑</summary><div class="two"><label><span data-en="Key">金鑰</span><input name="key" type="password" autocomplete="off" spellcheck="false"></label><label><span data-en="Model name">模型名稱</span><input name="model" value="gemini-3.5-flash-lite" maxlength="60" spellcheck="false"></label></div>
       <button type="button" id="go" data-en="Look things up and run">查資料並跑六站</button>
-      <ul><li><b data-en="We never receive your key.">我們收不到你的金鑰。</b> <span data-en="This page has no server of its own. The key goes straight to Google.">這一頁沒有自己的伺服器，金鑰只直接送給 Google。</span></li><li><b data-en="Your browser enforces it.">瀏覽器會擋。</b> <span data-en="This page may only connect to this site and Google. Anything else is blocked.">這一頁設定成只能連本站和 Google，連去別的地方會被擋下。</span></li><li><b data-en="It is cleared after each run.">用完就清掉。</b> <span data-en="It is not saved in your browser.">每跑一次就清空，也不會存進瀏覽器。</span></li><li><b data-en="You can check.">可以自己查。</b> <span data-en="Press F12 and open Network to see where every request goes.">按 F12，打開「網路」，就能看到每一筆連線送去哪裡。</span></li><li data-en="Still unsure? Use the way above, or make a new key with a spending limit and delete it afterwards.">還是不放心，就用上面的方法。或開一把有用量上限的新金鑰，用完刪掉。</li></ul><p data-en="Google bills your account for the usage.">費用由你的 Google 帳號支付。</p></details>
+      <ul><li><b data-en="We never receive your key.">我們收不到你的金鑰。</b> <span data-en="This page has no server of its own. The key goes straight to Google.">這一頁沒有自己的伺服器，金鑰只直接送給 Google。</span></li><li><b data-en="Your browser enforces it.">瀏覽器會擋。</b> <span data-en="This page may only connect to this site and Google. Anything else is blocked.">這一頁設定成只能連本站和 Google，連去別的地方會被擋下。</span></li><li><b data-en="It is cleared after each run.">用完就清掉。</b> <span data-en="It is not saved in your browser.">每跑一次就清空，也不會存進瀏覽器。</span></li><li><b data-en="You can check.">可以自己查。</b> <span data-en="Press F12 and open Network to see where every request goes.">按 F12，打開「網路」，就能看到每一筆連線送去哪裡。</span></li><li data-en="Still unsure? Use the way above, or make a test key with a spending limit, and delete it at Google when you are done.">還是不放心，就用上面的方法。或開一把有用量上限的測試金鑰，試完到 Google 把它刪掉，最放心。</li></ul><p data-en="Google bills your account for the usage.">費用由你的 Google 帳號支付。</p></details>
     <p id="mineSay" role="status"></p></form></dialog>
   <div id="say" role="status"></div>
 </body>

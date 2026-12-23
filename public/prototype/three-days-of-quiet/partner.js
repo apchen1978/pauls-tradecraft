@@ -96,7 +96,7 @@
           <button id="review">${t("檢視回覆","Review reply")}</button> <button id="sample">${t("試用預寫回覆","Try prewritten reply")}</button>
         </div>
         <div id="gemini">
-          <p>${t("確認後將上方全文直接傳給 Google，可能產生費用。限用受限測試金鑰，單次使用，不儲存。","Confirm to send the preview directly to Google. Charges may apply. Use a restricted test key once. No key is saved.")}</p>
+          <p>${t("確認後，上方全文會傳給 Google，可能計費。我們收不到你的金鑰：它從你的瀏覽器直接送到 Google，送出後欄位就清空。試完到 Google 把這把金鑰刪掉，最放心。","Once you confirm, the text above goes to Google. Charges may apply. We never receive your key: it goes straight from your browser to Google, and the box is emptied when you send. When you are done, delete the key at Google to be safest.")}</p>
           <input aria-label="Gemini model" id="model" value="gemini-3.5-flash-lite">
           <input type="password" autocomplete="off" id="token" placeholder="Gemini API Key" aria-label="Gemini API Key">
           <button id="send-ai" class="gold">${t("確認並請 Gemini 挑戰我","Confirm & challenge with Gemini")}</button>

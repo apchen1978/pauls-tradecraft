@@ -1,5 +1,5 @@
 import { STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, openItems, next, short, goodsPrice } from './case.js?v=1'
-import { instruction, read, ask } from './run.js?v=1'
+import { instruction, read, ask } from './run.js?v=2'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh')

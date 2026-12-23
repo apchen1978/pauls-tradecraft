@@ -1,5 +1,5 @@
 import {independent as confirmations} from './provenance.js'
-import {sourceHostKey} from './live-blueprint.js?v=11'
+import {sourceHostKey} from './live-blueprint.js?v=12'
 
 export const decisionLabel=(g,t)=>t(['未指定','優先追問','補證據','暫緩'],['Not set','Ask first','Research','Hold'])[g.priority||0]
 

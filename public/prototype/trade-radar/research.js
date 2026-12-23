@@ -1,6 +1,6 @@
 import {independent,origin,origins,owner,risks} from './provenance.js'
-import {director} from './director.js?v=12'
-import {sourceHostKey} from './live-blueprint.js?v=11'
+import {director} from './director.js?v=13'
+import {sourceHostKey} from './live-blueprint.js?v=12'
 
 const clean=s=>String(s??'').trim()
 const key=s=>clean(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
