@@ -264,7 +264,7 @@ export default function Showcase() {
                             <p className="sr-only">{room.desc}</p>
                             {room.no === "Room 03" && (
                               <a
-                                href="https://youtu.be/RzeHUf38DJc"
+                                href="https://youtu.be/-y2LkT6mdGY"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-[#f2c48a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]"

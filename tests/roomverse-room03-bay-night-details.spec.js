@@ -11,7 +11,7 @@ for (const [lang, width, reducedMotion, label] of [
     await page.emulateMedia({ reducedMotion });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/prototype/roomverse-3d/kitchen/?mood=daylight&lang=" + lang);
-    await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/RzeHUf38DJc");
+    await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/-y2LkT6mdGY");
     await page.waitForFunction(() => window.__room03?.bayNightDetails()?.steam, null, { timeout: 120000 });
     const state = () => page.evaluate(() => window.__room03.bayNightDetails());
     const initial = await state();
@@ -69,7 +69,7 @@ for (const [lang, width] of [["zh", 1440], ["en", 390]]) {
     await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang + "&from=home");
     await expect(page.locator("#bayCover, #enter")).toHaveCount(0);
     await expect(page.locator("#kitchenRoom")).toHaveCount(1);
-    await expect(page.locator("#bayNightFilm")).toHaveAttribute("href","https://youtu.be/RzeHUf38DJc");
+    await expect(page.locator("#bayNightFilm")).toHaveAttribute("href","https://youtu.be/-y2LkT6mdGY");
     await expect(page.locator(".intro #bayNightFilm")).toBeVisible();
     await page.waitForFunction(() => window.__room03?.info().mood === "thanksgiving");
     await expect(page.locator("#stage canvas")).toBeInViewport({ ratio: .5 });
