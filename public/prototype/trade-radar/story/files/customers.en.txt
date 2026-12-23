@@ -1,0 +1,15 @@
+﻿Our clients
+
+Write one section for each client. Three are enough to start. Begin with the one you would hate to lose.
+
+[Client code (for example: Germany A)]
+
+- What they buy:
+- How often they usually order:
+- Date of the last order:
+- What they care about most (price, dates, colour, packing...):
+- What they asked that we have not answered:
+- What went wrong before, and how we fixed it:
+- Who here knows them best:
+
+Leave out: bank details, passwords, private phone numbers.
