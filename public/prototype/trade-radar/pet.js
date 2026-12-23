@@ -1,6 +1,6 @@
 import {petRoutes} from './pet-routes.js'
 import {resolveHandoffScenario} from './moq-rules.js?v=3'
-import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=4'
+import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=5'
 
 export function comparePet(moq,mixed){
   if(!Number.isInteger(moq)||moq<1||moq>1000000) return null

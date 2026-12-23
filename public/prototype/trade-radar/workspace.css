@@ -598,3 +598,26 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
   .backpack-art{margin:0;position:sticky;top:16px}
   #journey[hidden]~.supply>:is(#choice,.limits,.fine){grid-column:1/-1}
 }
+
+/* After the talk: one answer, then the work that goes deeper */
+.rh-door{margin-top:12px;padding:15px 16px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.rh-door h4{margin:0;font-size:14px;font-weight:600;color:var(--muted)}
+.door-out .door-answer{margin:3px 0 0;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:var(--forest);font-variant-numeric:tabular-nums}
+.door-out .door-answer.is-bad{color:#a03c1c}
+.door-out .door-why{margin:7px 0 0;font-size:14px;line-height:1.55}
+.door-out dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:12px 0 9px;padding:0;border:0}
+.door-out dl div{padding:8px 11px;border-radius:9px;background:#f4f7f5}
+.door-out dt{margin:0;font-size:12px;font-weight:450;color:var(--muted)}
+.door-out dd{margin:1px 0 0;font-size:15px;font-weight:650;color:var(--forest);font-variant-numeric:tabular-nums}
+.door-out .is-bad dd{color:#a03c1c}
+.door-out small{font-size:12px}
+.buyer-rehearsal .door-edit{margin-top:9px;border-top:1px solid var(--line)}
+.buyer-rehearsal .door-edit summary{height:auto;min-height:44px;padding:6px 0;border:0;font-size:13px;font-weight:600;color:var(--green)}
+.door-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-bottom:13px}
+.door-fields label{display:flex;flex-direction:column;justify-content:flex-end;font-size:12.5px;font-weight:500;color:#35514b}
+.door-fields input{height:44px;font-size:16px;font-weight:550}
+.door-next{display:grid;justify-content:stretch;justify-items:start;gap:3px;padding:12px 15px;border-radius:10px;background:var(--forest);color:#dcebe5;font-size:13px;font-weight:450;line-height:1.45;text-align:left;text-decoration:none}
+.door-next b{font-size:15px;color:#ffe3b0}
+.door-next:hover{background:#17504a}
+.door-english{min-height:44px;margin-top:2px;font-size:13px;color:var(--green)}
+.door-note{margin-top:1px;font-size:12px}

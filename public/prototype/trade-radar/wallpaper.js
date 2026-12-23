@@ -1,4 +1,4 @@
-import { wallBuyer } from './wallpaper-buyer.js?v=1'
+import { wallBuyer } from './wallpaper-buyer.js?v=2'
 
 // Synthetic case: roll minimums, width preferences and fire-rating gates are scenario assumptions, not real buyer terms.
 const routes = [

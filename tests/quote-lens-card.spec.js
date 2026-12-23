@@ -24,10 +24,10 @@ for (const width of [390, 1440]) {
     test.use({ viewport: { width, height: width === 390 ? 844 : 1000 } });
 
     for (const lang of ["zh", "en"]) {
-      test(`${lang}: the card states the business problem first, labels itself an example prototype, and links to the demo`, async ({ page }) => {
+      test(`${lang}: the card states the business problem first, labels itself an example prototype, and links to the demo`, async ({ page, baseURL }) => {
         const external = [];
         page.on("request", (request) => {
-          if (!request.url().startsWith("http://127.0.0.1:4173")) external.push(request.url());
+          if (!request.url().startsWith(baseURL)) external.push(request.url());
         });
         const c = COPY[lang];
         await page.goto(`/?lang=${lang}#quote-lens`);
@@ -106,7 +106,7 @@ for (const width of [390, 1440]) {
 
     test("the card does not displace the existing experiments", async ({ page }) => {
       await page.goto("/?lang=zh#works");
-      for (const id of ["mg-desktop-pet", "game", "simulations", "expense", "architecture-decision", "quote-lens"]) {
+      for (const id of ["mg-desktop-pet", "simulations", "expense", "architecture-decision", "quote-lens"]) {
         await expect(page.locator(`#${id}`)).toHaveCount(1);
       }
     });

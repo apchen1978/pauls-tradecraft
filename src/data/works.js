@@ -770,8 +770,8 @@ export const works = [
       href: "/cases/overseas-lead-discovery/",
       label: { zh: "閱讀客戶開發案例頁", en: "Read the Lead Discovery case page" },
     },
-    secondaryLink: "https://apchen1978.github.io/overseas-lead-discovery-demo/#mode-own",
-    secondaryLinkLabel: { zh: "帶入我的產品與市場", en: "Bring my product and market" },
+    secondaryLink: "/prototype/trade-radar/?list=own",
+    secondaryLinkLabel: { zh: "在 TradeRadar 排我的名單", en: "Sort my own list in TradeRadar" },
     decisionQuestion: {
       zh: "在談條件之前，該先接觸哪些客戶？",
       en: "Before any terms are discussed, which buyers should we reach first?",

@@ -1,6 +1,6 @@
 // Germany curtain desk: sell fabric or finished curtains? The answer changes who to check first.
 import {compareCurtain} from './curtain-routes.js?v=1'
-import {curtainBuyer} from './curtain-buyer.js?v=1'
+import {curtainBuyer} from './curtain-buyer.js?v=2'
 
 export const curtainDefaults=Object.freeze({supply:'both',metres:300,pieces:80,wash:true})
 const presets={

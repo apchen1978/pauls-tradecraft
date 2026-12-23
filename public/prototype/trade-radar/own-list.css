@@ -1,0 +1,74 @@
+/* "My list" dialog. Same order as the main screen: the answer on top, the list, then the questions. */
+#ownList{width:min(1080px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:0;border-radius:16px;background:#f6f7f5;color:#16302b;box-shadow:0 20px 90px #06182766}
+#ownList::backdrop{background:#051927b8}
+#ownList :is(h2,h3,p,ol,ul,fieldset){margin:0;padding:0;border:0}
+#ownList header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;min-height:0;background:#fffdf9;border-bottom:1px solid #e2ddd0}
+#ownList header small{font-size:11px;letter-spacing:.14em;color:#8a6420}
+#ownList h2{font-size:21px;line-height:1.3}
+#ownList button,#ownList select{min-height:44px;padding:8px 14px;border:1px solid #cfd8d3;border-radius:10px;background:#fff;color:#16302b;font-size:14px;cursor:pointer}
+#ownList button:disabled{opacity:.45;cursor:default}
+#ownList :focus-visible{outline:3px solid #b9822f;outline-offset:2px}
+#ownList h3:focus{outline:none}
+.ol-answer{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:14px 26px;padding:18px 22px;background:linear-gradient(110deg,#0f3a35,#174e47);color:#fff}
+.ol-answer small{font-size:12.5px;color:#cfe3dc}
+.ol-answer h3{font-size:24px;line-height:1.25;overflow-wrap:anywhere}
+.ol-answer p{font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.ol-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;padding:14px 22px;align-items:start}
+.ol-side,.ol-edit,.ol-market{background:#fff;border:1px solid #e2e7e3;border-radius:12px;padding:16px}
+.ol-side>label{font-size:14px;font-weight:600}
+#ownList textarea{display:block;box-sizing:border-box;width:100%;margin:6px 0 10px;padding:10px;border:1px solid #cfd8d3;border-radius:10px;font:16px/1.5 inherit;font-family:inherit;resize:vertical}
+.ol-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#ownList .ol-main{background:#d8ab5a;border-color:#d8ab5a;color:#2a2110;font-weight:700}
+.ol-count,.ol-note{font-size:13px;color:#5d6f69}
+.ol-note:not(:empty){margin-top:8px}
+#ownList .ol-list{list-style:none;margin-top:12px;display:grid;gap:8px}
+#ownList .ol-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:left;padding:11px 13px}
+#ownList .ol-list button[aria-pressed=true]{border-color:#0f3a35;box-shadow:inset 0 0 0 1px #0f3a35;background:#eff6f3}
+.ol-list b{font-size:15.5px;overflow-wrap:anywhere}
+.ol-list small{grid-column:1/-1;font-size:13px;line-height:1.5;color:#5d6f69}
+.ol-tier{align-self:start;padding:2px 9px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#eceeec;color:#4b5a55}
+.ol-tier.t-ENGAGE{background:#d5f0e0;color:#0d5a3c}
+.ol-tier.t-VERIFY{background:#fdeccb;color:#7a4e08}
+.ol-edit-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.ol-edit h3{font-size:18px;overflow-wrap:anywhere;scroll-margin-top:12px}
+#ownList .ol-q{min-width:0;padding:0;margin:14px 0 0}
+#ownList .ol-q legend{margin:0;padding:0;font-size:15px;font-weight:600}
+.ol-q p,.ol-edit details>p,.ol-empty{font-size:13px;line-height:1.55;color:#5d6f69}
+.ol-tag{margin-left:6px;padding:1px 7px;border-radius:6px;background:#fdeccb;color:#7a4e08;font-size:12px}
+.ol-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.ol-chips label{position:relative;margin:0}
+.ol-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0;opacity:0;cursor:pointer}
+.ol-chips span{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 15px;border:1px solid #cfd8d3;border-radius:10px;background:#fff;font-size:14.5px}
+.ol-chips input:checked+span{background:#0f3a35;border-color:#0f3a35;color:#fff;font-weight:650}
+.ol-chips input:focus-visible+span{outline:3px solid #b9822f;outline-offset:2px}
+.ol-check{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14.5px}
+.ol-check input{width:19px;height:19px;min-height:0;margin:0;accent-color:#0f3a35}
+#ownList summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14.5px;font-weight:650;color:#0f3a35}
+.ol-market{margin:0 22px;padding:4px 16px}
+.ol-market[open]{padding-bottom:16px}
+.ol-market label{font-size:14px}
+.ol-checks{margin-top:10px;font-size:14px;line-height:1.6}
+#ownList .ol-checks ul{padding-left:20px;margin-bottom:8px}
+.ol-checks small{color:#5d6f69}
+#ownList footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:14px 22px 20px;border:0}
+#ownList footer a{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:650;color:#0f5a50}
+#ownList footer p{flex-basis:100%;font-size:13px;line-height:1.55;color:#5d6f69}
+#ownListOpen{margin-left:auto;white-space:nowrap}
+#ownListOpen+.toolbar{margin-left:0}
+@media(max-width:480px){
+  /* No row of its own: it sits beside the two small lines, so the first company stays on the first screen. */
+  #tools{position:relative}
+  #tools .meta,#tools .legend{padding-right:126px}
+  #ownListOpen{position:absolute;right:10px;bottom:8px;z-index:1;width:106px;min-height:44px;padding:4px 6px;white-space:normal;line-height:1.25}
+}
+@media(max-width:760px){
+  #ownList{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  #ownList header{padding:10px 16px}
+  #ownList h2{font-size:18px}
+  .ol-answer{grid-template-columns:1fr;gap:10px;padding:14px 16px}
+  .ol-body{grid-template-columns:minmax(0,1fr);padding:12px 16px}
+  .ol-market{margin:0 16px}
+  #ownList footer{padding:14px 16px 24px}
+}
+.method-case{margin:0;padding:12px 23px;border-top:1px solid var(--line);font-size:14px;line-height:1.65}
+.method-case span{color:var(--muted)}

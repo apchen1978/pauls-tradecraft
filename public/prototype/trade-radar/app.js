@@ -2,18 +2,19 @@ import { freightCase, sampleTerms } from './freight.js?v=2'
 import { openResearch, recentCount } from './research.js?v=43'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
+import { forgetDoors } from './doors.js?v=1'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=3'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=7'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=10'
-import { clearRehearsal } from './buyer-rehearsal.js?v=4'
+import { petDesk, resetPet } from './pet.js?v=11'
+import { clearRehearsal } from './buyer-rehearsal.js?v=5'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=4'
-import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=2'
-import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=2'
-import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=2'
-import { showMethod } from './method.js?v=4'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=5'
+import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=3'
+import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=3'
+import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=3'
+import { showMethod } from './method.js?v=5'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
@@ -21,7 +22,7 @@ import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, rende
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=16'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=17'
 import { renderGuide, tier, tierClass } from './guide.js?v=9'
 import { firstOrder, updateCost } from './first-order.js?v=4'
 
@@ -393,6 +394,7 @@ function tools() {
     <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
   const shortCount=ids('short').length
   $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b${count(k)?'':' class="zero"'}>${count(k)}</b></button>`).join('')}</div>
+    <button type="button" id="ownListOpen" data-own-list aria-haspopup="dialog">${t('Use my list','換成我的名單')}</button>
     <div class="toolbar">
     ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
     <button type="button" id="listMore" aria-expanded="${listMore}" aria-controls="moreTools">${t('More','更多')}</button></div></div>
@@ -605,8 +607,7 @@ function detail() {
       `<p class="source-note">${t('No source on file. Start with the company register.','沒有任何來源。先從公司登記查起。')}</p>`}
     <h3>${t('Still missing','還缺什麼')}</h3>
     <ul class="missing">${[t('Date of each record','每筆紀錄的日期'),t('Operating since: check the company register','開始營運年份：核對公司登記'),t('Buying authority: ask who can issue a purchase order','採購權：確認誰有權下單'),t('Intent to buy: unknown','採購意願：未知'),...(r.domain?[]:[t('Company website','公司網站')])].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <a class="research" target="_blank" rel="noopener noreferrer" href="https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=${lang()}#mode-own">${t('Open Overseas Lead Discovery ↗','開啟海外客戶開發 ↗')}</a>
-    <small>${t('Review separately. No company data is sent.','另開頁面深入研究，不傳送企業資料。')}</small>`
+    <button type="button" class="research" data-own-list aria-haspopup="dialog">${t('Check my own companies the same way','用同樣方式看我的公司')}</button>`
   const qualification=`<label class="status">${tr('status')}<select id="stage">${options(['new','reviewing','hold'],state(r.id).status)}</select></label>
     ${renderGateMarkup(r,getChecks(r.id),zh)}
     ${renderAnatomyBlock(deriveAnatomy(r),zh)}`
@@ -646,6 +647,13 @@ const comparePicks=()=>{
   return kept??all.slice(0,4)
 }
 const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk'}
+// The visitor's own list loads only when asked for.
+let ownList
+async function openMyList(){
+  try { ownList??=await import('./own-list.js?v=1') }
+  catch { notify(t('Could not open. Check the connection and try again.','打不開，請確認網路後再試一次。')); return }
+  if(!document.querySelector('#ownList')) ownList.openOwnList({zh,market:markets.find((m,i)=>matchesPreset(i))?.id})
+}
 const deskMarket=()=>Object.keys(deskHosts).find(k=>!$(deskHosts[k]).hidden)
 const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
 function terms() {
@@ -967,6 +975,7 @@ document.addEventListener('click',async e=>{
     $('drawer').close()
     return
   }
+  if('ownList' in b.dataset) { void openMyList(); return }
   if(b.id==='listMore') {
     listMore=!listMore
     tools()
@@ -1125,6 +1134,8 @@ document.addEventListener('click',async e=>{
     resetUmbrella()
     resetLuggage()
     forgetSteps()
+    forgetDoors()
+    ownList?.forgetOwnList()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     notify(t('Demo reset','已重設示範'))
@@ -1233,6 +1244,7 @@ else if(params.get('case')==='coach'){
   await runDay('initial')
 }
 
+if(params.get('list')==='own')await openMyList()
 if(params.get('research')==='executive')$('executive-open').click()
 if(params.get('research')==='director')$('director-open').click()
 if(params.get('research')==='demo'){openResearch({zh,product:'Wallpaper',country:'UAE'});$('rd-demo').click()}
