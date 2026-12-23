@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  ["overseas-lead-discovery-demo", "先聯絡誰", "看買家短名單", "contact first", "See the buyer shortlist"],
+  ["trade-radar", "先聯絡誰", "看先找哪一家", "contact first", "See who comes first"],
   ["commercial-decision-desk", "現在能答應嗎", "看接單判斷", "say yes", "See the order decision"],
   ["trade-profit-navigator-demo", "降價", "試算讓價後利潤", "price cut", "Check profit after a discount"],
   ["supplier-scorecard", "哪家能當主力", "比較供應商", "main supplier", "Compare suppliers"],
@@ -38,7 +38,7 @@ for (const lang of ["zh", "en"]) {
         const url = new URL(await link.getAttribute("href"), page.url());
         expect(url.pathname.endsWith(`/${slug}/`)).toBe(true);
         expect(url.searchParams.get("lang") || "zh").toBe(lang);
-        if (i < 3) {
+        if (i === 1 || i === 2) {
           await expect(link).toHaveAttribute("target", "_blank");
           await expect(link).toHaveAttribute("rel", /noopener/);
           await expect(link).toHaveAccessibleName(/另開分頁|opens in a new tab/);

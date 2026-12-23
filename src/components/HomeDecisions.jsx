@@ -1,9 +1,12 @@
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { featuredWorks } from "../data/works.js";
+import { deliveryWork, featuredWorks } from "../data/workGroups.js";
 import { withDemoLang } from "../demoLinks.js";
 import { pageUrl } from "../portfolioPages.js";
 import { oneDealCopy } from "./OneDeal.jsx";
+
+// TradeRadar leads the homepage and answers "who first", so this list starts after the buyer is found.
+const nextWorks = [...featuredWorks.slice(1), deliveryWork];
 
 // Paul 2026-12-22: the homepage was slimmed too far. Keep the clean first screen, but name the four
 // business tools here (text only, no covers) so a visitor can find them without opening the collection.
@@ -16,12 +19,12 @@ export default function HomeDecisions() {
       <div className="mx-auto max-w-[1232px]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="four-decisions-heading" className="text-xl font-semibold text-bone md:text-2xl">
-            {en ? "Four calls before you take an order" : "接單前的四個業務判斷"}
+            {en ? "You found a buyer. Four calls come next" : "找到買家之後，還有四個判斷"}
           </h2>
           <p className="text-xs text-moss">{en ? "Sample data" : "示範資料"}</p>
         </div>
         <ol className="mt-4 grid gap-x-10 md:grid-cols-2">
-          {featuredWorks.map((work, index) => {
+          {nextWorks.map((work, index) => {
             const external = work.linkType !== "internal";
             return (
               <li key={work.id} className="border-t border-gold/25">
@@ -47,7 +50,7 @@ export default function HomeDecisions() {
           href={pageUrl("business", lang)}
           className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold"
         >
-          {en ? "How each tool works" : "看四件作品怎麼運作"} <ArrowRight size={15} aria-hidden />
+          {en ? "How each tool works" : "看每件作品怎麼運作"} <ArrowRight size={15} aria-hidden />
         </a>
       </div>
     </section>

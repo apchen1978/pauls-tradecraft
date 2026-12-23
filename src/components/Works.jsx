@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { firstContainerStory, works } from "../data/works.js";
+import { deliveryWork, mergedWorks } from "../data/workGroups.js";
 import { withDemoLang } from "../demoLinks.js";
 import GlobalBusinessDevelopment from "./GlobalBusinessDevelopment.jsx";
 import TradeDecisionWorkflow from "./TradeDecisionWorkflow.jsx";
@@ -37,12 +38,9 @@ const WIDE_CARDS = {
   "overseas-lead-discovery": { balance: true },
   "global-business-development": { balance: true },
   "trade-profit-navigator": { balance: true },
+  "supplier-scorecard": {},
 };
 const WORK_FOLD_LABELS = {
-  related: {
-    zh: { more: "看相關作品", less: "收起相關作品" },
-    en: { more: "Explore related works", less: "Hide related works" },
-  },
   process: {
     zh: { more: "看運作流程", less: "收起運作流程" },
     en: { more: "See how it works", less: "Hide how it works" },
@@ -64,16 +62,10 @@ function WorkFoldToggle({ open, onToggle, controls, labels, className = "mt-4" }
 // render a second card in this catalog.
 const CATALOG_OMIT_IDS = new Set(["mori-soft-furnishing-website", "game"]);
 
-// Public narrative top-3 (C): the Commercial Decision Desk is featured separately; the flagship wall is GBD + Trade Profit Navigator.
-// The market-entry research stays on this wall as GBD's evidence case so
-// #ai-native-market-entry resolves. It is not a fourth flagship and not field-validated.
-const PUBLIC_COMMERCIAL_WALL_IDS = new Set([
-  "overseas-lead-discovery",
-  "global-business-development",
-  "trade-profit-navigator",
-  "supplier-scorecard",
-  "ai-native-market-entry",
-]);
+// One card per question: works that answer the same question sit in the merged fold below the wall, so their
+// addresses (#overseas-lead-discovery, #ai-native-market-entry ...) still resolve; App.jsx opens the fold.
+const PUBLIC_COMMERCIAL_WALL_IDS = new Set(["trade-profit-navigator", "supplier-scorecard"]);
+const MERGED_IDS = new Set(mergedWorks.flatMap((group) => group.ids));
 
 function stageLabel(work, lang) {
   const stage = work.case?.stage;
@@ -773,18 +765,38 @@ function FeaturedSystem({ work }) {
   );
 }
 
+// The last step had a tool but no way in from here: what the buyer receives once the terms are agreed.
+function DeliveryCard() {
+  const { lang } = useLang();
+  const en = lang === "en";
+  return (
+    <article id={deliveryWork.id} className="grid scroll-mt-28 overflow-hidden rounded-card border border-line surface-paper md:grid-cols-[0.8fr_1.2fr]">
+      <img src="/prototype/trade-radar/curtain-800.webp" alt="" width="800" height="600" loading="lazy" decoding="async" className="aspect-[16/9] h-full w-full object-cover md:aspect-auto md:max-h-72" />
+      <div className="flex flex-col items-start justify-center p-5 md:p-8">
+        <h3 className="text-xl font-medium tracking-[-0.02em] md:text-2xl">{deliveryWork[lang].title}</h3>
+        <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-moss md:text-base">
+          {en ? "A deck, a one-page spec card, the first email in English and a trial-order checklist, ready together." : "簡報、一頁規格條件卡、英文開發信和試單把關表，一次備齊。"}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+          <a href={`${deliveryWork.link}?lang=${lang}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+            {en ? "Open Commercial Pack" : "打開商務交付包"} <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+          </a>
+          <a href={`/editorial-pitch/?lang=${lang}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+            {en ? "See the visual pitch deck" : "看旗艦視覺提案簡報"} <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 // ② 旗艦提前：商務決策工作台旗艦展示是獨立頂層區塊（id="#works" 保留給導覽「作品」），
 // 以 works 主標題開場「成果先」；其餘卡片目錄（見 Works）只保留分組標題、不重複大標題。
 export function WorksFlagship() {
   const { lang, t } = useLang();
-  const { open, toggle } = useFold();
+  const { open } = useFold();
   const [subFirst, subRest] = firstSentence(t.works.sub);
   const featuredSystem = works.find((work) => work.id === "commercial-decision-desk");
-  // Paul 2026-11-26: Overseas Lead Discovery leads the section (SME owners read it at a glance); the decision desk block below is unchanged.
-  const leadFeatured = works.find((work) => work.id === "overseas-lead-discovery");
-  const adjacentWorks = ["global-business-development", "trade-profit-navigator", "quote-lens"]
-    .map((id) => works.find((work) => work.id === id))
-    .filter(Boolean);
   return (
     <section id="works" aria-labelledby="works-flagship-heading" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 md:px-6 md:py-36">
       <div className="border-b border-line pb-10">
@@ -798,22 +810,10 @@ export function WorksFlagship() {
           </a>
           <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-moss">{firstContainerStory.note[lang]}</p>
         </div>
-        <WorkFoldToggle open={open} onToggle={toggle} controls="works-also-explore-nav" labels={WORK_FOLD_LABELS.related} />
-        <nav id="works-also-explore-nav" aria-labelledby="works-also-explore" className={`mt-7 flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5 ${open ? "flex" : "hidden md:flex"}`}>
-          <span id="works-also-explore" className="text-xs font-semibold text-moss">{t.works.alsoExplore}</span>
-          {adjacentWorks.map((work) => (
-            <span key={work.id} className="flex flex-col gap-0.5">
-              <a href={`#${work.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
-                {work[lang].title}<ArrowUpRight size={14} weight="bold" aria-hidden="true" />
-              </a>
-              {work.entryQuestion && <span className="text-xs text-moss">{work.entryQuestion[lang]}</span>}
-            </span>
-          ))}
-        </nav>
       </div>
       <div className="mt-12 grid gap-8 md:gap-10">
-        {leadFeatured && <FeaturedSystem work={leadFeatured} />}
         <FeaturedSystem work={featuredSystem} />
+        <DeliveryCard />
       </div>
     </section>
   );
@@ -827,7 +827,7 @@ export default function Works() {
     label: t.works.sections[id],
     note: t.works.sections.notes[id],
     works: [...works]
-      .filter((w) => w.section === id && w.id !== featuredSystem.id && w.id !== "overseas-lead-discovery" && !CATALOG_OMIT_IDS.has(w.id) && (id !== "commercial" || PUBLIC_COMMERCIAL_WALL_IDS.has(w.id)))
+      .filter((w) => w.section === id && w.id !== featuredSystem.id && !MERGED_IDS.has(w.id) && !CATALOG_OMIT_IDS.has(w.id) && (id !== "commercial" || PUBLIC_COMMERCIAL_WALL_IDS.has(w.id)))
       .sort((a, b) => {
         if (a.id === "architecture-decision") return 1;
         if (b.id === "architecture-decision") return -1;
@@ -1053,6 +1053,28 @@ export default function Works() {
           {sections.slice(1).map((sec, si) => renderSection(sec, si + 1))}
         </details>
       )}
+      <details id="merged-works" className="group/merged scroll-mt-24 border-t border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-lg font-medium tracking-[-0.02em] text-ink md:text-xl">{lang === "zh" ? "已整合的作品" : "Works that joined another"}</span>
+            <span className="mt-1 block text-sm text-moss">{lang === "zh" ? "回答同一個問題的作品收在一起，原本的內容都還在。" : "Works that answer the same question now share one card. The originals are kept here."}</span>
+          </span>
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line text-forest transition-transform duration-300 group-open/merged:rotate-180">
+            <CaretDown size={14} weight="bold" />
+          </span>
+        </summary>
+        {mergedWorks.map((group) => (
+          <div key={group.href} className="border-t border-line py-7">
+            <h3 className="text-lg font-medium tracking-[-0.02em]">
+              <a href={withDemoLang(group.href, lang)} className="inline-flex min-h-11 items-center gap-1.5 text-forest hover:text-amber">{group.into[lang]} <ArrowUpRight size={15} weight="bold" aria-hidden="true" /></a>
+            </h3>
+            {group.links.map((id) => works.find((w) => w.id === id)).map((w) => (
+              <a key={w.id} href={withDemoLang(w.link, lang)} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 w-fit max-w-full items-center gap-1.5 text-sm text-ink underline decoration-forest/25 underline-offset-4 hover:text-amber">{w[lang].title} <ArrowUpRight size={13} weight="bold" aria-hidden="true" /></a>
+            ))}
+            {group.ids.length > 0 && <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-3 md:gap-y-8">{group.ids.map((id) => renderCard(works.find((w) => w.id === id)))}</div>}
+          </div>
+        ))}
+      </details>
     </section>
   );
 }

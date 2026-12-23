@@ -413,21 +413,23 @@ export const works = [
   },
   {
     id: "simulations",
-    section: "labs",
-    featuredRank: 5,
+    section: "operations",
+    featuredRank: 1,
     cover: "/images/cover-simulations-v2.webp",
     imageAlt: { zh: "Pilot 模擬套件：三輪模擬、證據文件與檢查節點", en: "Pilot Simulation Suite: three rounds, evidence packets, and inspection checkpoints" },
-    link: "/pilot-evidence/#rounds",
-    linkLabel: { zh: "檢視模擬證據", en: "View Simulations" },
+    link: "/pilot-evidence/",
+    linkLabel: { zh: "看追蹤器與模擬紀錄", en: "See the tracker and the rounds" },
+    secondaryLink: "https://apchen1978.github.io/curtain-sales-pilot-demo/",
+    secondaryLinkLabel: { zh: "看一頁案例簡報", en: "See the one-page case brief" },
     span: "col-span-1",    verified: true,
     zh: {
-      title: "Pilot 模擬套件",
-      desc: "三輪主流程模擬：基礎、資料、報價版本；另有一輪資訊很少的稽核。",
+      title: "窗簾 Pilot：從追蹤到一頁簡報",
+      desc: "用一份追蹤器，從商機記到報價和跟進。跑過三輪模擬，再加一輪資訊很少的稽核，最後收成一頁簡報。",
       tag: "模擬 · 驗證",
     },
     en: {
-      title: "Pilot Simulation Suite",
-      desc: "Three core rounds: baseline, data model, quote versioning; plus low-information audit 004.",
+      title: "Curtain Pilot: from tracker to one-page brief",
+      desc: "One tracker from lead to quote to follow-up. Three simulated rounds and one low-information audit, then a one-page brief.",
       tag: "Simulation · Verification",
     },
     case: {
@@ -1270,13 +1272,13 @@ export const works = [
     imageAlt: { zh: "Trade Profit Navigator 商業價值槓桿原型", en: "Trade Profit Navigator value-capture prototype" },
     zh: {
       title: "貿易利潤導航",
-      desc: "報價看起來有 25% 邊際貢獻率——真的撐得住嗎？",
+      desc: "報價看起來有 25% 邊際貢獻率，真的撐得住嗎？賺錢的單，也要看現金夠不夠先墊。",
       tag: "價值捕捉 · Economics · Trade",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
       title: "Trade Profit Navigator",
-      desc: "The quote shows a 25% contribution margin—does it actually hold?",
+      desc: "The quote shows a 25% contribution margin. Does it hold, and can you afford to front the cash?",
       tag: "Value capture · Economics · Trade",
       caseSummary: "Not who captures the most value, but where the next credible lever is and what must be risked, proven, or changed to capture it.",
     },
@@ -1462,7 +1464,3 @@ export const firstContainerStory = {
     en: "Four stations on one storyline: the path, the people, whether to commit, and whether the numbers hold. The four works are strung along this line.",
   },
 };
-
-// Keep the hero and the demo walkthrough in the same order.
-export const featuredWorks = ["overseas-lead-discovery", "commercial-decision-desk", "trade-profit-navigator", "supplier-scorecard"]
-  .map(id => works.find(work => work.id === id));

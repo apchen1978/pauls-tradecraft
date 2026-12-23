@@ -61,7 +61,8 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
     ]) {
       test(`return to ${id} without relying on history`, async ({page}) => {
         const view = id === "workshop-bible-chart" ? "&view=more" : "";
-        await page.goto("/?lang="+lang+view);
+        // The hash opens the collection this card lives in now.
+        await page.goto("/?lang="+lang+view+"#"+id);
         const card=page.locator("#"+id);
         const ancestors=page.locator("details").filter({has:card});
         for(const details of await ancestors.all()){

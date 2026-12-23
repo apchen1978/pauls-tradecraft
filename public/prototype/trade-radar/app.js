@@ -18,12 +18,12 @@ import { showMethod } from './method.js?v=5'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=11'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=12'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=17'
-import { renderGuide, tier, tierClass } from './guide.js?v=9'
+import { renderGuide, tier, tierClass } from './guide.js?v=10'
 import { firstOrder, updateCost } from './first-order.js?v=4'
 
 const $ = id => document.getElementById(id)

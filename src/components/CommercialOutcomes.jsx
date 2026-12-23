@@ -1,10 +1,11 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
+import { withDemoLang } from "../demoLinks.js";
 
 // One short thread: the sentence that ties the works together, and a link to each
 // stage. The per-stage detail already lives in the work cards, so it is not repeated.
 export default function CommercialOutcomes() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const content = t.outcomes;
   return (
     <section id="outcomes" aria-labelledby="outcomes-heading" className="scroll-mt-24 border-b border-line bg-bone">
@@ -18,7 +19,7 @@ export default function CommercialOutcomes() {
           {content.items.map((item, index) => (
             <li key={item.label}>
               <a
-                href={item.href}
+                href={withDemoLang(item.href, lang)}
                 {...(/^https?:/.test(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="inline-flex items-center gap-1.5 rounded-pill border border-forest/25 bg-forest/[0.05] px-3.5 py-2 text-sm font-semibold text-forest transition-colors hover:border-amber/60 hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
               >

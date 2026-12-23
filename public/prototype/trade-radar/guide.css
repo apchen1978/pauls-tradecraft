@@ -48,3 +48,5 @@ dialog.guide::backdrop{background:#10273ecc}
 .guide-products button:hover{border-color:var(--green)}
 .guide-products small{color:var(--muted);line-height:1.35}
 .guide-products .who{display:block;margin-top:2px;color:var(--ink,inherit);font-size:.82em;line-height:1.45;font-weight:400;text-align:left}
+.guide-next{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.6}
+.guide-own{min-height:44px;margin:4px 0 0 4px;padding:6px 14px;border:1px solid #0f3a35;border-radius:10px;background:#fff;color:#0f3a35;font-size:14px;font-weight:650;cursor:pointer}

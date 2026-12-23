@@ -18,16 +18,14 @@ for (const [name, width, height] of [["phone", 390, 844], ["desktop", 1440, 900]
     }
   });
 
-  test(`${name}: first-screen motion runs (aurora, kicker gem, gold sheen, immersive glow)`, async ({ page }) => {
+  test(`${name}: first-screen motion runs (aurora, headline sheen, gold sheen)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/?lang=zh");
     const running = await page.evaluate(() => {
       const named = (sel, pseudo) => { const el = document.querySelector(sel); return el ? getComputedStyle(el, pseudo).animationName : "missing"; };
-      return { aurora: named(".hero-aurora"), gem: named(".hero-gem"), immersive: named(".hero-zone-action--immersive"), headline: named("h1.headline-metallic"), gold: named(".btn-gold-tech", "::after") };
+      return { aurora: named(".hero-aurora"), headline: named("h1.headline-metallic"), gold: named(".btn-gold-tech", "::after") };
     });
     expect(running.aurora).toBe("aurora-drift");
-    expect(running.gem).toBe("eyebrow-ring");
-    expect(running.immersive).toBe("immersive-pulse");
     expect(running.headline).toBe("headline-sheen");
     if (running.gold !== "missing") expect(running.gold).toBe("gold-sheen");
   });

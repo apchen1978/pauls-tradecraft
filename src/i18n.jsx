@@ -172,7 +172,7 @@ const dict = {
         notes: {
           commercial: "比較買家、訂單條件、利潤與供應商。往下還有銷售試點與其他實驗。",
           operations: "把商機推進到能簽的試點與工作流程：銷售 Pilot 案例簡報、追蹤器與決策溝通。這些是方法與試點，不是已驗證的成交成果。",
-          labs: "把想法快速做成可運行的軟體並測試：遊戲、桌寵、模擬套件與互動概念。它們不是主要服務，保留下來作為實驗紀錄。",
+          labs: "把想法快速做成可運行的軟體並測試：桌寵、支出時間線與互動概念。它們不是主要服務，保留下來作為實驗紀錄。",
         },
       },
       labsNote: "快速把想法變成可運行的軟體並測試。",
@@ -230,7 +230,7 @@ const dict = {
       pathStatement: "先弄清公司能交付什麼，再確認買方的理由與證據，最後看條件是否足以承諾。每一步都留下依據，也標明未知。",
       boundary: "這些作品展示可操作的判斷流程與交付內容；不保證，也不宣稱已取得營收、ROI 或商業採用成果。",
       items: [
-        { label: "看見商機", href: "#global-business-development" },
+        { label: "看見商機", href: "/prototype/trade-radar/" },
         { label: "看清交易", href: "#commercial-decision-desk" },
         { label: "測試經濟性", href: "#trade-profit-navigator" },
         { label: "控制承諾", href: "https://apchen1978.github.io/payment-concentration-demo/" },
@@ -1329,7 +1329,7 @@ const dict = {
         notes: {
           commercial: "Compare buyers, order terms, margins and suppliers. Sales pilots and experiments follow.",
           operations: "Pilots and workflows that move an opportunity toward a signable deal: a sales pilot case brief, a tracker and decision communication. These are methods and pilots, not proven closed-deal results.",
-          labs: "Ideas turned quickly into working software and tested: a game, a desktop pet, simulation kits and interactive concepts. They are not the main service; they stay as a record of experiments.",
+          labs: "Ideas turned quickly into working software and tested: a desktop pet, a spending timeline and interactive concepts. They are not the main service; they stay as a record of experiments.",
         },
       },
       labsNote: "Rapidly turning ideas into working software and testing them.",
@@ -1387,7 +1387,7 @@ const dict = {
       pathStatement: "From company reality, to a buyer-relevant reason, to whether you can commit—each step leaves evidence and unknowns, not just opinions.",
       boundary: "These pieces demonstrate working judgment flows and deliverables. They do not claim guaranteed revenue, ROI, or commercial adoption.",
       items: [
-        { label: "Spot the opportunity", href: "#global-business-development" },
+        { label: "Spot the opportunity", href: "/prototype/trade-radar/" },
         { label: "Understand the deal", href: "#commercial-decision-desk" },
         { label: "Test the economics", href: "#trade-profit-navigator" },
         { label: "Control commitment", href: "https://apchen1978.github.io/payment-concentration-demo/" },
