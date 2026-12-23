@@ -1,4 +1,5 @@
 import { createFirstTrain } from "/music-lounge/first-train.js?v=auto";
+import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 // ROOMVERSE studio (bedroom): a second room, built apart from the living room so that room stays untouched.
 // Stage 1: the empty shell (walls, floor, window, door), daylight and three floor zones. Stage 2: the sleep zone (bed, bedding, bedside). Stage 3: the work/game zone (desk, ultrawide monitor, console, chair). Stage 4: the lounge (sofa, coffee table, TV, bookshelf). Stage 5: lived-in details (books, posters, plant, fittings). Stage 6: four moods (lighting). Stage 7: the vinyl corner. Stage 8: round-1 swaps (feature wall, rug, window, bedding, posters), the house plaque. Stage 9: Codex's painted surfaces (floor, walls, rugs, oak, fabrics, screen, books).
 // Everything is drawn by code.
@@ -792,7 +793,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (story === "vinyl-corner") { // the record corner: a tap starts a piece, every next tap goes to the next one (round the four), a tap on the tonearm stops it
       if (recordMusic.state().playing && armTapped()) { recordMusic.stop(); deckSync(); showPropStory("vinyl-lifted"); return; } // a tap on the tonearm lifts the needle
       const now = recordMusic.next(); if (now >= 0) vinylFound = true; deckSync();
-      showPropStory(now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
+      showPropStory(now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
     if (story) showPropStory(story === "bedside-phone" && mood === "night" ? "phone-music" : story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
@@ -809,6 +810,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、808 低音和鋼琴弦樂，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, deep 808 bass and piano with strings building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-morning": { zh: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。點唱片換下一首，點唱針停止。", en: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-train": { zh: "♪ 雨霽首班車。點唱片換下一首，點唱針停止。", en: "♪ First Train After Rain. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-light": { zh: "♪ 留燈的人。點唱片換下一首，點唱針停止。", en: "♪ A Light Left On. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-golden": { zh: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。點唱片換下一首，點唱針停止。", en: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808 groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-lifted": { zh: "唱針抬起來了。再點唱片，從頭開始。", en: "The needle is lifted. Tap the record to start again." },
     "vinyl-music-b": { zh: "♪ 防火梯的雨（B 面）。🎹 慢一點的深夜鋼琴，窗外下著雨。點唱片換下一首，點唱針停止。", en: "♪ Fire Escape Rain (side B). 🎹 A slower late-night piano, rain at the window. Tap the record for the next piece, tap the needle to stop." },
@@ -831,16 +833,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // 0 = side A (Brooklyn Windowsill), 1 = side B (Fire Escape Rain), 2 = Series Night, 3 = Late-Night Game. The first tap starts the piece that matches the mood (series night: 2, late-night game: 3, else 0).
   const recordMusic = (() => {
     const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(), morning = createMorningMusic(), golden = createGoldenTideMusic(); let current = -1;
-    const train = createFirstTrain({ onError: () => { current = -1; deckSync(); } });
-    const order = [0, 1, 2, 3, 6, 4, 5];
-    const stopAll = () => { train.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
-    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : golden.start(0); current = ok ? i : -1; return current; };
+    const train = createFirstTrain({ onError: () => { current = -1; deckSync(); } }), light = createLightLeftOn({ onError: () => { current = -1; deckSync(); } });
+    const order = [0, 1, 2, 3, 6, 7, 4, 5];
+    const stopAll = () => { train.stop(); light.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
+    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : i === 7 ? light.start() : golden.start(0); current = ok ? i : -1; return current; };
     return {
       start: (w) => startAt(w === 1 ? 1 : 0) >= 0,
       stop() { stopAll(); current = -1; },
       resume() { base.resume?.(); epic.resume?.(); game.resume?.(); morning.resume?.(); golden.resume?.(); },
       next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : order[(order.indexOf(current) + 1) % order.length]); }, // returns the piece now playing, or -1
       state() {
+        if (current === 7) return { ...light.state(), side: 7 };
         if (current === 6) return { ...train.state(), side: 6 };
         if (current === 5) { const gt = golden.state(); return { ...gt, side: 5, title: "金色潮汐", titleEn: "Golden Tide", golden: true }; }
         if (current === 4) { const m = morning.state(); return { ...m, side: 4, title: "早安咖啡", titleEn: "Morning Pour", morning: true }; }

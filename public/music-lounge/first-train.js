@@ -6,9 +6,9 @@ export const firstTrain = {
   cover: "/music-lounge/covers/first-train.webp",
 };
 
-// Rooms 01–03 mix generated pieces with a single recorded side.
+// Rooms 01–03 mix generated pieces with recorded sides; a-light-left-on.js uses the same player.
 // The café uses its existing media-session player and the same recording URL.
-export function createFirstTrain({ onEnded, onError } = {}) {
+export function createRecording(track, { onEnded, onError } = {}) {
   let current;
   function stop() {
     const audio = current;
@@ -32,14 +32,16 @@ export function createFirstTrain({ onEnded, onError } = {}) {
     audio.onended = () => {
       if (current === audio) onEnded?.();
     };
-    audio.src = firstTrain.src;
+    audio.src = track.src;
     audio.play().catch(fail);
     return true;
   }
   function state() {
-    return { title: firstTrain.title, titleEn: firstTrain.titleEn, backend: "media",
+    return { title: track.title, titleEn: track.titleEn, backend: "media",
       playing: !!current && !current.paused, pending: !!current && current.readyState < 3,
       currentTime: current?.currentTime ?? 0 };
   }
   return { start, stop, state };
 }
+
+export const createFirstTrain = (options) => createRecording(firstTrain, options);
