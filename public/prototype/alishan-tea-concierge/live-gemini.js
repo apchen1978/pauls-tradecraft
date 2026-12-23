@@ -1,4 +1,4 @@
-// 雲霧茶室｜選用現場 Gemini 2.5 Flash 試聊模組（BYOK，Key 僅存記憶體，直連 Google API）
+// 雲霧茶室｜選用現場 Gemini 試聊模組（BYOK，Key 僅存記憶體，直連 Google API）
 // Authority boundary: commercial-policy.js owns SKU resolution, quantity parsing (>10 jin),
 // price-to-SKU binding, stock/shipping math, approval/handoff gates, and all-output auditing.
 // The model only interprets intent and phrases around program-verified facts.
@@ -12,9 +12,9 @@ import {
   findSkuSpans,
   resolveContextSkus,
 } from "./commercial-policy.js?v=4";
-import { buildEscalationReply } from "./engine.js?v=9";
+import { buildEscalationReply } from "./engine.js?v=10";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 function buildCatalogSnapshot(products, lang) {
@@ -622,8 +622,8 @@ export async function askLiveGemini({ apiKey, userText, lang = "zh", products, f
       productIds: [],
       rulesApplied: ["RULE-PRICE-DB-ONLY"],
       whySafe: isEn
-        ? "Live Gemini 2.5 Flash reply grounded with the current store catalog JSON."
-        : "由 Gemini 2.5 Flash 根據即時商品表 JSON 生成回覆。",
+        ? "Live Gemini reply grounded with the current store catalog JSON."
+        : "由 Gemini 根據即時商品表 JSON 生成回覆。",
       handoff: false,
     };
   }

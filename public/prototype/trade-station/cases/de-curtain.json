@@ -1,0 +1,406 @@
+{
+ "schema": "trade-case/1",
+ "id": "de-curtain",
+ "title": "遮光窗簾，賣到德國",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 11,
+  "pages": 7
+ },
+ "product": {
+  "name": "成品遮光窗簾",
+  "spec": "140 × 245 cm · 聚酯 · 打孔",
+  "unit": "片",
+  "image": "../trade-radar/curtain-1200.webp",
+  "moq": 200
+ },
+ "market": {
+  "name": "德國",
+  "port": "漢堡",
+  "currency": "歐元",
+  "radar": "de"
+ },
+ "inputs": {
+  "qty": {
+   "v": 600,
+   "basis": "found",
+   "src": "factory",
+   "note": "每款每色最少 200 片，先做 3 色"
+  },
+  "price": {
+   "v": 6.5,
+   "basis": "yours",
+   "note": "你開的價，含海運到漢堡"
+  },
+  "goods": {
+   "v": 4.5,
+   "basis": "found",
+   "src": "factory",
+   "note": "標準遮光簾 4.5 到 14 美元，先用最低。另一家較小片的，500 片起 3.90"
+  },
+  "packing": {
+   "v": 0.15,
+   "basis": "assumed",
+   "note": "一般袋裝加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.004,
+   "basis": "assumed",
+   "src": "peer",
+   "note": "同行一片包成 35 × 20 × 5 cm，再加外箱"
+  },
+  "freightPerCbm": {
+   "v": 95,
+   "basis": "found",
+   "src": "sea",
+   "note": "上海到漢堡 70 到 95 美元；台灣航線沒查到"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "還沒算。縮水、色牢度報告的費用沒有查到"
+  },
+  "shelf": {
+   "v": 21.5,
+   "basis": "found",
+   "src": "shelf",
+   "note": "兩片裝 42.99 歐元，一片約 21.50。也有賣 34.99 的"
+  },
+  "tax": {
+   "v": 19,
+   "basis": "assumed",
+   "note": "德國增值稅"
+  },
+  "shopShare": {
+   "v": 47.3,
+   "basis": "found",
+   "src": "margin",
+   "note": "家飾專賣店 2013 年的數字，偏舊"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "先估。美國批發業約 14% 到 41%"
+  },
+  "duty": {
+   "v": 12,
+   "basis": "found",
+   "src": "duty",
+   "note": "合成纖維窗簾，報價前要對官方稅則"
+  },
+  "fx": {
+   "v": 0.9354,
+   "basis": "found",
+   "src": "ecb",
+   "note": "1 美元換 0.9354 歐元"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 32,
+   "basis": "found",
+   "src": "sea",
+   "note": "中國到漢堡約 30 到 35 天"
+  }
+ },
+ "companies": [
+  {
+   "name": "進口批發商 A",
+   "role": "家用紡織進口與批發",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "做紡織品進口和批發多年",
+     "src": "masked"
+    },
+    {
+     "t": "有賣打孔簾和遮光簾，供應歐洲零售商",
+     "src": "masked"
+    }
+   ],
+   "ask": "遮光簾現在向哪個地區採購？會不會看亞洲的新工廠？"
+  },
+  {
+   "name": "進口商 B",
+   "role": "家用紡織進口商",
+   "buyer": "YES",
+   "category": "UNKNOWN",
+   "imports": "YES",
+   "asia": "YES",
+   "source": "UNKNOWN",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "自稱是家用紡織進口商，在亞洲有據點",
+     "src": "masked"
+    }
+   ],
+   "ask": "你們的品項裡有沒有成品窗簾？"
+  },
+  {
+   "name": "窗簾布商 C",
+   "role": "窗簾布與訂製窗簾",
+   "buyer": "YES",
+   "category": "PARTIAL",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "窗簾布按自己的配色整櫃進口",
+     "src": "masked"
+    }
+   ],
+   "ask": "除了進布，會不會進做好的窗簾？"
+  },
+  {
+   "name": "品牌商 D",
+   "role": "窗簾品牌與批發",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "批發遮光簾，有自己的品牌",
+     "src": "masked"
+    }
+   ],
+   "ask": "你們的窗簾是自己的工廠做，還是外面採購？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做成品遮光簾，140 × 245 公分，打孔。",
+   "每色最少 200 片，可以用你們的標籤和包裝。",
+   "樣品約 5 個工作天，核准後約 30 天出貨。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "約在法蘭克福家紡展見面",
+    "note": "2027 年 1 月 12 到 15 日，只開放專業買家。線上單日票 38 歐元起。",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "一片完整成品，兩張同色布樣",
+   "水洗前後的長寬，布重每平方米幾克",
+   "成分標、洗滌標和包裝樣"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "先問清楚收布還是收成品。寄錯形式，等於沒寄。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "最快，每色 200 片起。",
+   "src": "factory"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 0,
+   "perUnit": 0.45,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "標籤、吊卡和袋子每片多不到 1 美元，先算 0.45。",
+   "src": "factory"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 0,
+   "perUnit": 1.2,
+   "mouldDays": 21,
+   "sampleDays": 14,
+   "makeDays": 45,
+   "note": "要重新織布，成品約 600 片起。加價和天數是先估的。",
+   "src": "factory"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到漢堡的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "shrink",
+   "stop": "deal",
+   "t": "水洗縮多少可以接受，用哪一種測法",
+   "who": "問買方，寫進規格"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "lot",
+   "stop": "make",
+   "t": "同一張訂單的布，是不是同一缸染",
+   "who": "問工廠，留封樣比色"
+  },
+  {
+   "id": "label",
+   "stop": "ship",
+   "t": "德文成分標：纖維名稱和比例",
+   "who": "成分按重量由多到少寫",
+   "src": "label"
+  },
+  {
+   "id": "hs",
+   "stop": "ship",
+   "t": "稅號和 12% 關稅，請進口商再確認",
+   "who": "查歐盟官方稅則"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "合成纖維窗簾的關稅約 12%，由買方付",
+    "src": "duty"
+   },
+   {
+    "t": "在歐盟賣紡織品，要標示纖維成分",
+    "src": "label"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Dairui：窗簾批發採購指南",
+   "url": "https://dairui-curtain.com/curtain-wholesale-guide-how-to-source-quality-curtains-for-your-business/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer",
+   "title": "紹興鑫蘭：打孔遮光簾",
+   "url": "https://shaoxingxinlan.en.made-in-china.com/product/AGNpFUdYlscw/China-Custom-Blackout-Curtains-with-Grommet-Design-Thermal-Insulated-Polyester-Fabric-Window-Curtains.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "shelf",
+   "title": "Desenimo：遮光簾 140×245，兩片裝",
+   "url": "https://desenimo.de/Verdunkelungsvorhaenge-mit-Oesen-2-Stk-Samt-Creme-140x245-cm",
+   "kind": "零售價格"
+  },
+  {
+   "id": "margin",
+   "title": "維基百科：德國零售毛利（2013）",
+   "url": "https://de.wikipedia.org/wiki/Handelsspanne",
+   "kind": "舊資料"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo：美國批發毛利",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "行業整理"
+  },
+  {
+   "id": "duty",
+   "title": "The Trade Hub：歐盟 6303 稅率",
+   "url": "https://www.thetradehub.eu/en/customs/classification-guide/6303",
+   "kind": "整理網站，非官方"
+  },
+  {
+   "id": "ecb",
+   "title": "歐洲央行參考匯率（2026-12-22）",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "kind": "官方"
+  },
+  {
+   "id": "sea",
+   "title": "Suaid Global：各航線併櫃費用",
+   "url": "https://suaidglobal.com/insights/lcl-shipping-rates/",
+   "kind": "參考價"
+  },
+  {
+   "id": "fair",
+   "title": "Heimtextil 2027 觀展資訊",
+   "url": "https://heimtextil.messefrankfurt.com/frankfurt/en/planning-preparation/visitors.html",
+   "kind": "官方"
+  },
+  {
+   "id": "label",
+   "title": "歐盟 1007/2011 紡織品標示規則",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1007",
+   "kind": "官方"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}

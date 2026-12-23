@@ -1,0 +1,381 @@
+{
+ "schema": "trade-case/1",
+ "id": "ae-wallpaper",
+ "title": "壁紙，賣到阿聯",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 9,
+  "pages": 6
+ },
+ "product": {
+  "name": "不織布壁紙",
+  "spec": "53 cm × 10 m 一卷",
+  "unit": "卷",
+  "image": "../trade-radar/wallpaper-1200.webp",
+  "moq": 100
+ },
+ "market": {
+  "name": "阿聯",
+  "port": "杜拜",
+  "currency": "迪拉姆",
+  "radar": "ae"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "factory",
+   "note": "工廠最少 5 箱，每箱 20 卷。先做 5 個花色"
+  },
+  "price": {
+   "v": 8.9,
+   "basis": "yours",
+   "note": "你開的價，含海運到杜拜"
+  },
+  "goods": {
+   "v": 5.8,
+   "basis": "found",
+   "tiers": [
+    [
+     100,
+     5.8
+    ],
+    [
+     1000,
+     5.6
+    ],
+    [
+     3000,
+     5.3
+    ]
+   ],
+   "src": "factory",
+   "note": "100 卷起 5.80，1,000 卷起 5.60，3,000 卷起 5.30"
+  },
+  "packing": {
+   "v": 0.2,
+   "basis": "assumed",
+   "note": "熱縮膜加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.0024,
+   "basis": "found",
+   "src": "factory",
+   "note": "一箱 20 卷，29 × 29 × 55 cm"
+  },
+  "freightPerCbm": {
+   "v": 115,
+   "basis": "found",
+   "src": "freight",
+   "note": "上海到杜拜 75 到 115 美元；台灣航線沒查到"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "還沒算。飯店工程多半會要防火報告"
+  },
+  "shelf": {
+   "v": 156,
+   "basis": "found",
+   "src": "shelf",
+   "note": "同尺寸不織布壁紙的網售價，也有賣 279 到 327 的"
+  },
+  "tax": {
+   "v": 5,
+   "basis": "assumed",
+   "note": "阿聯增值稅"
+  },
+  "shopShare": {
+   "v": 45,
+   "basis": "assumed",
+   "note": "裝潢店毛利，先估"
+  },
+  "importerShare": {
+   "v": 30,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "進口商毛利，先估。美國批發業約 14% 到 41%"
+  },
+  "duty": {
+   "v": 5,
+   "basis": "found",
+   "src": "duty",
+   "note": "一般貨物按到岸價課 5%"
+  },
+  "fx": {
+   "v": 3.6725,
+   "basis": "assumed",
+   "note": "迪拉姆對美元的固定匯率"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 24,
+   "basis": "found",
+   "src": "freight",
+   "note": "上海到杜拜約 20 到 28 天"
+  }
+ },
+ "companies": [
+  {
+   "name": "裝潢材料商 A",
+   "role": "壁紙、地板和布料供應與施工",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "供應和施工多年，做飯店和商辦工程",
+     "src": "masked"
+    },
+    {
+     "t": "代理許多國際品牌",
+     "src": "masked"
+    }
+   ],
+   "ask": "除了代理品牌，會不會直接向亞洲工廠訂壁紙？"
+  },
+  {
+   "name": "品牌代理 B",
+   "role": "英國布料和壁紙代理",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "UNKNOWN",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "代理歐洲布料和壁紙品牌，做過飯店和餐廳",
+     "src": "masked"
+    }
+   ],
+   "ask": "價位較低的系列，會考慮英國以外的來源嗎？"
+  },
+  {
+   "name": "居家電商 C",
+   "role": "居家與壁紙電商",
+   "buyer": "UNKNOWN",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "在阿聯網站上賣壁紙",
+     "src": "masked"
+    }
+   ],
+   "ask": "你們的壁紙由誰進口？自己訂，還是向代理商拿？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做不織布壁紙，53 公分寬，10 米一卷。",
+   "最少 100 卷，每個花色一箱 20 卷。",
+   "樣本約 7 天，核准後約 15 天出貨。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "約在 INDEX Dubai 見面",
+    "note": "2027 年 6 月 1 到 3 日，杜拜世貿中心。2026 年停辦過，出發前再確認。",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "三個花色各一張 A4 樣，一卷完整品",
+   "對花尺寸、批號和耐光等級",
+   "有防火報告就附上"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "先問做住宅還是飯店，要看的樣本不一樣。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 15,
+   "note": "最快，但花色別家也有。"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 0,
+   "perUnit": 0.3,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 15,
+   "note": "標籤紙和樣本冊換成買方的，每卷先估 0.30。"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 900,
+   "perUnit": 0,
+   "mouldDays": 20,
+   "sampleDays": 14,
+   "makeDays": 30,
+   "note": "要做新的印刷滾筒，費用和天數是先估的。"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到杜拜的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "fire",
+   "stop": "deal",
+   "t": "用在住宅還是飯店，要不要防火報告",
+   "who": "問買方，再對照當地民防局規定",
+   "src": "fire"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "batch",
+   "stop": "make",
+   "t": "同一面牆的壁紙，是不是同一批號",
+   "who": "問工廠，多備幾卷同批的"
+  },
+  {
+   "id": "hs",
+   "stop": "ship",
+   "t": "壁紙稅號和 5% 關稅，請進口商再確認",
+   "who": "查杜拜海關",
+   "src": "duty"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "一般貨物按到岸價課 5% 關稅，由買方付",
+    "src": "duty"
+   },
+   {
+    "t": "會燃燒的裝修材料，要先經民防局核准",
+    "src": "fire"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "廣州 MyWow：不織布壁紙 0.53 × 10 m",
+   "url": "https://wallcoverings.en.made-in-china.com/product/qfDrMFKEEzWO/China-2024-Newly-0-53X10m-130GSM-Wallpaper-for-Home-Nonwoven-Wallpaper.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer",
+   "title": "同廠：PVC 壁紙，一箱 29 公斤",
+   "url": "https://wallcoverings.en.made-in-china.com/product/zfcrEMaTFHVA/China-Wholesale-Interior-Wall-Decor-Wallpaper-Roll-0-53X10m-260GSM-PVC-Wallpaper.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "shelf",
+   "title": "Desertcart：灰色壁紙 53 cm × 10 m",
+   "url": "https://www.desertcart.ae/products/307293728-plain-grey-wallpaper-linen-effect-glitter-textured-paste-the-wall.md",
+   "kind": "零售價格"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo：美國批發毛利",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "行業整理"
+  },
+  {
+   "id": "duty",
+   "title": "阿聯政府：海關與關稅",
+   "url": "https://u.ae/information-and-services/finance-and-investment/taxation/clearing-the-customs-and-paying-customs-duty",
+   "kind": "官方"
+  },
+  {
+   "id": "freight",
+   "title": "DTFU：中國到杜拜海運",
+   "url": "https://www.dtfulogistics.com/news/shipping-cost-from-china-to-dubai/",
+   "kind": "參考價"
+  },
+  {
+   "id": "fair",
+   "title": "INDEX Dubai 2027",
+   "url": "https://archup.net/event/index-dubai-2027/",
+   "kind": "展會資訊"
+  },
+  {
+   "id": "fire",
+   "title": "杜拜市政府：防火規定",
+   "url": "https://www.dm.gov.ae/wp-content/uploads/2024/11/5-1-1-Concerning-Fire-Prevention.pdf",
+   "kind": "官方"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}

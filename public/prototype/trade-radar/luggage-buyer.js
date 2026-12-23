@@ -1,7 +1,7 @@
 // Ray Coleman: the simulated buyer for the US luggage trial, tied to the synthetic account Aster Reach (us8).
 import {compareLuggage,luggageRoutes} from './luggage-routes.js?v=1'
 import {luggageConversation} from './luggage-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=2'
+import {createBuyerPanel} from './buyer-panel.js?v=3'
 
 const ACCOUNT='us8'
 const route=luggageRoutes.find(r=>r.buyer===ACCOUNT)

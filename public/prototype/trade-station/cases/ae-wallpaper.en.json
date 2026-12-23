@@ -1,0 +1,381 @@
+{
+ "schema": "trade-case/1",
+ "id": "ae-wallpaper",
+ "title": "Wallpaper to the UAE",
+ "run": {
+  "date": "2026-12-23",
+  "by": "an AI agent looked things up and a program did the sums",
+  "searches": 9,
+  "pages": 6
+ },
+ "product": {
+  "name": "Non-woven wallpaper",
+  "spec": "53 cm × 10 m roll",
+  "unit": "rolls",
+  "image": "../trade-radar/wallpaper-1200.webp",
+  "moq": 100
+ },
+ "market": {
+  "name": "the UAE",
+  "port": "Dubai",
+  "currency": "dirhams",
+  "radar": "ae"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "factory",
+   "note": "The factory needs 5 cartons of 20 rolls. Start with 5 designs"
+  },
+  "price": {
+   "v": 8.9,
+   "basis": "yours",
+   "note": "Your price, including sea freight to Dubai"
+  },
+  "goods": {
+   "v": 5.8,
+   "basis": "found",
+   "tiers": [
+    [
+     100,
+     5.8
+    ],
+    [
+     1000,
+     5.6
+    ],
+    [
+     3000,
+     5.3
+    ]
+   ],
+   "src": "factory",
+   "note": "5.80 from 100 rolls, 5.60 from 1,000, 5.30 from 3,000"
+  },
+  "packing": {
+   "v": 0.2,
+   "basis": "assumed",
+   "note": "Shrink wrap and carton, our guess"
+  },
+  "cbmPerUnit": {
+   "v": 0.0024,
+   "basis": "found",
+   "src": "factory",
+   "note": "20 rolls in a 29 × 29 × 55 cm carton"
+  },
+  "freightPerCbm": {
+   "v": 115,
+   "basis": "found",
+   "src": "freight",
+   "note": "Shanghai to Dubai is US$75 to 115. No Taiwan rate found"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "Export papers and customs, our guess"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "Not counted yet. Hotel projects usually ask for a fire report"
+  },
+  "shelf": {
+   "v": 156,
+   "basis": "found",
+   "src": "shelf",
+   "note": "Online price for the same size. Others ask AED 279 to 327"
+  },
+  "tax": {
+   "v": 5,
+   "basis": "assumed",
+   "note": "UAE VAT"
+  },
+  "shopShare": {
+   "v": 45,
+   "basis": "assumed",
+   "note": "Décor shop margin, our guess"
+  },
+  "importerShare": {
+   "v": 30,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "Our guess. US wholesalers run about 14% to 41%"
+  },
+  "duty": {
+   "v": 5,
+   "basis": "found",
+   "src": "duty",
+   "note": "5% of the landed value for most goods"
+  },
+  "fx": {
+   "v": 3.6725,
+   "basis": "assumed",
+   "note": "The dirham is pegged to the dollar"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 24,
+   "basis": "found",
+   "src": "freight",
+   "note": "Shanghai to Dubai takes about 20 to 28 days"
+  }
+ },
+ "companies": [
+  {
+   "name": "Interior supplier A",
+   "role": "Supplies and installs wallpaper, floors and fabric",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "Many years of supply and installation for hotels and offices",
+     "src": "masked"
+    },
+    {
+     "t": "Carries many international brands",
+     "src": "masked"
+    }
+   ],
+   "ask": "Besides the brands you carry, do you order wallpaper directly from factories in Asia?"
+  },
+  {
+   "name": "Brand agent B",
+   "role": "Agent for British fabric and wallpaper",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "UNKNOWN",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Carries European fabric and wallpaper brands, with hotel and restaurant work",
+     "src": "masked"
+    }
+   ],
+   "ask": "For a lower-priced range, would you look beyond Britain?"
+  },
+  {
+   "name": "Online home shop C",
+   "role": "Online home and wallpaper shop",
+   "buyer": "UNKNOWN",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "Sells wallpaper online in the UAE",
+     "src": "masked"
+    }
+   ],
+   "ask": "Who imports your wallpaper? Do you order it or buy from an agent?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "We make non-woven wallpaper, 53 cm wide, 10 m a roll.",
+   "The minimum is 100 rolls, with 20 rolls a design.",
+   "Samples take about 7 days. We ship about 15 days after approval."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Contact purchasing by phone or website",
+    "note": "First ask who buys this kind of product."
+   },
+   {
+    "id": "expo",
+    "name": "Meet at INDEX Dubai",
+    "note": "1 to 3 June 2027, Dubai World Trade Centre. The 2026 fair was postponed, so check again.",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "An A4 piece of three designs and one full roll",
+   "Pattern repeat, batch number and light fastness",
+   "Add the fire report if you have one"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Answer first, then send",
+    "note": "Ask if it is for homes or hotels. They need different samples."
+   },
+   {
+    "id": "send",
+    "name": "Send samples now",
+    "note": "Faster, but they may reach someone who never orders."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Existing design, no logo",
+   "means": "What the factory already makes",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 15,
+   "note": "The fastest, but others have the same designs."
+  },
+  {
+   "id": "label",
+   "name": "Existing design, buyer’s logo",
+   "means": "Private label",
+   "setup": 0,
+   "perUnit": 0.3,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 15,
+   "note": "The buyer’s label and sample book, our guess is 0.30 a roll."
+  },
+  {
+   "id": "new",
+   "name": "A new design",
+   "means": "OEM if the buyer designs it, ODM if the factory does",
+   "setup": 900,
+   "perUnit": 0,
+   "mouldDays": 20,
+   "sampleDays": 14,
+   "makeDays": 30,
+   "note": "New printing cylinders are needed. Cost and days are our guess."
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "Sea freight from Taiwan to Dubai",
+   "who": "Ask two forwarders"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "Payment: how much deposit, and when the balance is due",
+   "who": "Factories often ask 30% as a deposit and 70% before shipping. You set the limit"
+  },
+  {
+   "id": "fire",
+   "stop": "deal",
+   "t": "Homes or hotels, and is a fire report needed",
+   "who": "Ask the buyer, then check civil defence rules",
+   "src": "fire"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "A firm factory quote and delivery date",
+   "who": "Ask at least two factories"
+  },
+  {
+   "id": "batch",
+   "stop": "make",
+   "t": "Is one wall covered from one batch",
+   "who": "Ask the factory and keep spare rolls from the same batch"
+  },
+  {
+   "id": "hs",
+   "stop": "ship",
+   "t": "Customs code and the 5% duty, confirmed by the importer",
+   "who": "Check with Dubai Customs",
+   "src": "duty"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "Names and quantities match on the invoice, packing list and bill of lading",
+   "who": "Check line by line before shipping"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "Most goods pay 5% duty on the landed value, paid by the buyer",
+    "src": "duty"
+   },
+   {
+    "t": "Finishes that can burn need civil defence approval first",
+    "src": "fire"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Guangzhou MyWow: non-woven wallpaper, 0.53 × 10 m",
+   "url": "https://wallcoverings.en.made-in-china.com/product/qfDrMFKEEzWO/China-2024-Newly-0-53X10m-130GSM-Wallpaper-for-Home-Nonwoven-Wallpaper.html",
+   "kind": "factory site"
+  },
+  {
+   "id": "peer",
+   "title": "Same factory: PVC wallpaper, 29 kg a carton",
+   "url": "https://wallcoverings.en.made-in-china.com/product/zfcrEMaTFHVA/China-Wholesale-Interior-Wall-Decor-Wallpaper-Roll-0-53X10m-260GSM-PVC-Wallpaper.html",
+   "kind": "factory site"
+  },
+  {
+   "id": "shelf",
+   "title": "Desertcart: grey wallpaper, 53 cm × 10 m",
+   "url": "https://www.desertcart.ae/products/307293728-plain-grey-wallpaper-linen-effect-glitter-textured-paste-the-wall.md",
+   "kind": "retail price"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo: US wholesale margins",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "industry summary"
+  },
+  {
+   "id": "duty",
+   "title": "UAE government: customs duty",
+   "url": "https://u.ae/information-and-services/finance-and-investment/taxation/clearing-the-customs-and-paying-customs-duty",
+   "kind": "official"
+  },
+  {
+   "id": "freight",
+   "title": "DTFU: China to Dubai by sea",
+   "url": "https://www.dtfulogistics.com/news/shipping-cost-from-china-to-dubai/",
+   "kind": "reference price"
+  },
+  {
+   "id": "fair",
+   "title": "INDEX Dubai 2027",
+   "url": "https://archup.net/event/index-dubai-2027/",
+   "kind": "fair listing"
+  },
+  {
+   "id": "fire",
+   "title": "Dubai Municipality: fire prevention",
+   "url": "https://www.dm.gov.ae/wp-content/uploads/2024/11/5-1-1-Concerning-Fire-Prevention.pdf",
+   "kind": "official"
+  },
+  {
+   "id": "masked",
+   "title": "Company sites (names left out here)",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "hidden"
+  }
+ ],
+ "masked": true
+}

@@ -1,0 +1,353 @@
+{
+ "schema": "trade-case/1",
+ "id": "us-carryon",
+ "title": "Carry-on cases to the US",
+ "run": {
+  "date": "2026-12-23",
+  "by": "an AI agent looked things up and a program did the sums",
+  "searches": 10,
+  "pages": 5
+ },
+ "product": {
+  "name": "Hard-shell polycarbonate carry-on",
+  "spec": "20 inch · four wheels · TSA lock",
+  "unit": "cases",
+  "image": "../trade-radar/carryon-1200.webp",
+  "moq": 500
+ },
+ "market": {
+  "name": "the US",
+  "port": "Los Angeles",
+  "currency": "US dollars",
+  "radar": "us"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "factory",
+   "note": "Minimum order on a wholesale site"
+  },
+  "price": {
+   "v": 28.5,
+   "basis": "yours",
+   "note": "Your price, including sea freight to Los Angeles"
+  },
+  "goods": {
+   "v": 20.0,
+   "basis": "found",
+   "src": "factory",
+   "note": "Zip cases are US$18 to 20. We use the top. Aluminium frames cost 90 to 105. All are factories in China"
+  },
+  "packing": {
+   "v": 0.8,
+   "basis": "assumed",
+   "note": "Dust bag and carton, our guess"
+  },
+  "cbmPerUnit": {
+   "v": 0.058,
+   "basis": "assumed",
+   "note": "One per carton, our guess"
+  },
+  "freightPerCbm": {
+   "v": 80,
+   "basis": "found",
+   "src": "freight",
+   "note": "Kaohsiung to Los Angeles, August 2025"
+  },
+  "papers": {
+   "v": 250,
+   "basis": "assumed",
+   "note": "Export papers and customs, our guess"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "Not counted yet. Ask a lab about wheel, handle and drop tests"
+  },
+  "shelf": {
+   "v": 99.99,
+   "basis": "found",
+   "src": "shelf",
+   "note": "Similar cases sell for about US$90 to 136"
+  },
+  "tax": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "US shelf prices leave out sales tax"
+  },
+  "shopShare": {
+   "v": 50,
+   "basis": "found",
+   "src": "retail",
+   "note": "Shops often double the cost of accessories, a 50% margin"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "Our guess. US wholesalers run about 14% to 41%"
+  },
+  "duty": {
+   "v": 20,
+   "basis": "found",
+   "src": "duty",
+   "note": "Hard plastic cases made in Taiwan. About 57.5% if made in China"
+  },
+  "fx": {
+   "v": 1,
+   "basis": "assumed",
+   "note": "Already in US dollars"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 20,
+   "basis": "found",
+   "src": "freight",
+   "note": "Taiwan to Los Angeles takes about 15 to 22 days"
+  }
+ },
+ "companies": [
+  {
+   "name": "Luggage brand A",
+   "role": "Luggage brand that also handles private labels",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Has designed and sold luggage for many years, including private labels",
+     "src": "masked"
+    },
+    {
+     "t": "Sells through department stores, specialty shops and online",
+     "src": "masked"
+    }
+   ],
+   "ask": "Where are your hard-shell cases made, and would you look at Taiwan?"
+  },
+  {
+   "name": "Luggage brand B",
+   "role": "Luggage brand in California",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "Designed in California and sold on its own site",
+     "src": "masked"
+    }
+   ],
+   "ask": "Where is your factory now, and are you looking for a second one since the duty changes?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "We make 20-inch hard-shell carry-ons with four wheels and a TSA lock.",
+   "The minimum is 500. They are made in Taiwan, so the duty differs from China.",
+   "Spare wheels can ship with the order. We agree on the share first."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Contact purchasing by phone or website",
+    "note": "First ask who buys this kind of product."
+   },
+   {
+    "id": "expo",
+    "name": "Meet at the US travel goods show",
+    "note": "Listed for 8 to 10 February 2027 in Las Vegas. Another site says undecided, so ask the organiser.",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "One finished case and a spare set of wheels",
+   "Outside size with wheels, weight and volume",
+   "Records of wheel, handle and drop tests"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Answer first, then send",
+    "note": "A sample case is bulky to send. First check that they want a new factory."
+   },
+   {
+    "id": "send",
+    "name": "Send samples now",
+    "note": "Faster, but they may reach someone who never orders."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Existing design, no logo",
+   "means": "What the factory already makes",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "The fastest, but others sell the same shape.",
+   "src": "factory"
+  },
+  {
+   "id": "label",
+   "name": "Existing design, buyer’s logo",
+   "means": "Private label",
+   "setup": 300,
+   "perUnit": 0.5,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 40,
+   "note": "The buyer’s badge and tags. The cost is our guess. Peers quote 15 to 45 days.",
+   "src": "factory"
+  },
+  {
+   "id": "new",
+   "name": "A new design",
+   "means": "OEM if the buyer designs it, ODM if the factory does",
+   "setup": 12000,
+   "perUnit": 0,
+   "mouldDays": 45,
+   "sampleDays": 21,
+   "makeDays": 50,
+   "note": "A new shell mould is needed. Cost and days are our guess.",
+   "src": "factory"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "Sea freight from Taiwan to Los Angeles",
+   "who": "Ask two forwarders"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "Payment: how much deposit, and when the balance is due",
+   "who": "Factories often ask 30% as a deposit and 70% before shipping. You set the limit"
+  },
+  {
+   "id": "spare",
+   "stop": "deal",
+   "t": "Who pays for parts, labour and postage under warranty",
+   "who": "Ask the buyer and write it into the contract"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "A firm factory quote and delivery date",
+   "who": "Ask at least two factories"
+  },
+  {
+   "id": "origin",
+   "stop": "make",
+   "t": "Does it truly count as made in Taiwan: where is the main work done",
+   "who": "Ask a customs broker and keep production records"
+  },
+  {
+   "id": "fcl",
+   "stop": "ship",
+   "t": "About 29 m³, close to a full 20-foot container. Ask for that price",
+   "who": "It may cost less than sharing one"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "Names and quantities match on the invoice, packing list and bill of lading",
+   "who": "Check line by line before shipping"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "Hard plastic cases: 20% from Taiwan, about 57.5% from China, paid by the buyer",
+    "src": "duty"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Global Sources: metallic PC hard-shell case",
+   "url": "https://www.globalsources.com/knowledge/hardside-luggage-has-metallic-pc-shell/",
+   "kind": "factory site"
+  },
+  {
+   "id": "peer",
+   "title": "CLK: 20-inch folding hard-shell",
+   "url": "https://www.clkluggage.com/product/pc-foldable-carryon-luggage-1270.html",
+   "kind": "factory site"
+  },
+  {
+   "id": "peer2",
+   "title": "Xuanlu: 20-inch aluminium-frame case",
+   "url": "https://xuanlubags.com/20-inch-aluminum-frame-pc-luggage/",
+   "kind": "factory site"
+  },
+  {
+   "id": "shelf",
+   "title": "Walmart: 20-inch hard-shell case",
+   "url": "https://www.walmart.com/ip/Skyway-Luggage-20-Nimbus-4-0-Hardside-8-Wheel-Spinner-Luggage-Carry-On/1327746933",
+   "kind": "retail price"
+  },
+  {
+   "id": "retail",
+   "title": "Racklify: retail margins by category",
+   "url": "https://racklify.com/encyclopedia/retail-margin-benchmarks-typical-margins-by-category-and-what-to-expect/",
+   "kind": "industry summary"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo: US wholesale margins",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "industry summary"
+  },
+  {
+   "id": "duty",
+   "title": "Borderless: US duty for 4202 (7 Dec 2026)",
+   "url": "https://borderless.us/hts/4202",
+   "kind": "not official"
+  },
+  {
+   "id": "freight",
+   "title": "Welltrans: Taiwan to the US by sea",
+   "url": "https://welltrans-logistics.com/?p=3723",
+   "kind": "reference price"
+  },
+  {
+   "id": "fair",
+   "title": "Travel goods show 2027",
+   "url": "https://www.cantonfair.net/event/69610-tga-show",
+   "kind": "fair listing"
+  },
+  {
+   "id": "masked",
+   "title": "Company sites (names left out here)",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "hidden"
+  }
+ ],
+ "masked": true
+}

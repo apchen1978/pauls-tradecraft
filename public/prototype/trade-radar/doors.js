@@ -81,6 +81,8 @@ export const doors={
     next:{en:'Before you post two samples, decide who pays.',zh:'寄兩份樣品之前，先決定誰出錢。',name:['The sample decision','寄樣決策'],href:l=>`/prototype/trade-radar/?lang=${l}&case=sample`}
   }
 }
+// The same product in TradeRadar Station, where one case runs from the first question to the ship.
+export const stationCase={jp:'jp-pet-bowl',de:'de-curtain',ae:'ae-wallpaper',us:'us-carryon',sg:'sg-backpack',uk:'uk-umbrella'}
 const ENGLISH='https://apchen1978.github.io/well-said/codex/negotiation.html'
 
 // Changed numbers last for this visit, per product, and never leave the page.
@@ -94,6 +96,7 @@ export function renderDoor(host,id,re,zh){
   host.innerHTML=`<h4>${esc(p(d.ask(re)))}</h4><div class="door-out" aria-live="polite"></div>
     <details class="door-edit"><summary>${t('Use your own numbers','換成你的數字')}</summary><div class="door-fields">${d.fields.map(([k,en,cn,,step,min])=>`<label>${esc(t(en,cn))}<input type="number" data-door-field="${k}" min="${min}" step="${step}" inputmode="decimal"></label>`).join('')}</div></details>
     <a class="door-next" href="${esc(d.next.href(l))}"${d.next.out?' target="_blank" rel="noopener"':''}><span>${esc(t(d.next.en,d.next.zh))}</span><b>${esc(p(d.next.name))} ${d.next.out?'↗':'→'}</b></a>
+    <a class="door-english door-station" href="/prototype/trade-station/?lang=${l}&case=${stationCase[id]}">${t('See this product through all six stops →','看這款產品走完六站 →')}</a>
     <a class="door-english" href="${ENGLISH}" target="_blank" rel="noopener">${t('Say it in English: practise a negotiation in Well Said ↗','用英文談一次：Well Said 談判實戰室 ↗')}</a>
     <small class="door-note">${t('Each work uses its own sample order.','每件作品各用自己的示範訂單。')}</small>`
   const out=host.querySelector('.door-out')

@@ -117,7 +117,7 @@ test("lists each release once and defers all music modules and piano samples unt
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('.track-card [aria-pressed="true"]')).toHaveCount(1);
-    await expect.poll(() => requests.some((url) => url.endsWith(track.engine === "recording" ? "/" + track.id + ".m4a" : engineFile[track.engine]))).toBe(true);
+    await expect.poll(() => requests.some((url) => url.endsWith(track.engine === "recording" ? (track.recording ?? "/" + track.id + ".m4a").split("?")[0] : engineFile[track.engine]))).toBe(true);
   }
   for (const source of ["/night-score.js", "/cafe/sound.js", "/bedroom/sound.js", "/kitchen/sound.js"]) {
     await expect.poll(() => requests.some((url) => url.endsWith(source))).toBe(true);

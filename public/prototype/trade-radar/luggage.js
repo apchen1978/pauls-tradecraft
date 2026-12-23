@@ -1,6 +1,6 @@
 // US luggage desk: what happens when a wheel breaks? The answer changes who to check first.
 import {compareLuggage} from './luggage-routes.js?v=1'
-import {luggageBuyer} from './luggage-buyer.js?v=2'
+import {luggageBuyer} from './luggage-buyer.js?v=3'
 
 export const luggageDefaults=Object.freeze({size:true,test:true,spares:'with'})
 const presets={

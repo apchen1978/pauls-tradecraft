@@ -1,0 +1,401 @@
+{
+ "schema": "trade-case/1",
+ "id": "uk-umbrella",
+ "title": "摺疊傘，賣到英國",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 9,
+  "pages": 8
+ },
+ "product": {
+  "name": "自動開收摺疊傘",
+  "spec": "8 骨 · 自動開收 · 附傘套",
+  "unit": "把",
+  "image": "../trade-radar/umbrella-1200.webp",
+  "moq": 200
+ },
+ "market": {
+  "name": "英國",
+  "port": "費利克斯托",
+  "currency": "英鎊",
+  "radar": "uk"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "peer",
+   "note": "同行每款每色 200 到 500 把起"
+  },
+  "price": {
+   "v": 6.2,
+   "basis": "yours",
+   "note": "你開的價，含海運到英國"
+  },
+  "goods": {
+   "v": 4.0,
+   "basis": "found",
+   "tiers": [
+    [
+     50,
+     5
+    ],
+    [
+     500,
+     4
+    ],
+    [
+     5000,
+     2
+    ]
+   ],
+   "src": "factory",
+   "note": "50 把起 5 美元，500 把起 4 美元，5,000 把起 2 美元"
+  },
+  "packing": {
+   "v": 0.15,
+   "basis": "assumed",
+   "note": "傘套加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.0015,
+   "basis": "assumed"
+  },
+  "freightPerCbm": {
+   "v": 85,
+   "basis": "found",
+   "src": "freight",
+   "note": "中國到北歐 40 到 85 美元；台灣航線沒查到"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "還沒算。抗風測試的費用要問檢驗單位"
+  },
+  "shelf": {
+   "v": 23.04,
+   "basis": "found",
+   "src": "shelf",
+   "note": "自動摺疊傘的網售價。也有賣 9.98 和 45 英鎊的"
+  },
+  "tax": {
+   "v": 20,
+   "basis": "found",
+   "src": "duty",
+   "note": "英國增值稅"
+  },
+  "shopShare": {
+   "v": 50,
+   "basis": "found",
+   "src": "retail",
+   "note": "配件常見賣價是進價的兩倍，也就是毛利 50%"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "先估。美國批發業約 14% 到 41%"
+  },
+  "duty": {
+   "v": 4,
+   "basis": "found",
+   "src": "duty",
+   "note": "摺疊傘，英國政府稅則"
+  },
+  "fx": {
+   "v": 0.7821,
+   "basis": "found",
+   "src": "ecb",
+   "note": "用歐洲央行 12 月 22 日的兩個匯率換算"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 33,
+   "basis": "found",
+   "src": "sea",
+   "note": "上海到費利克斯托約 28 到 35 天"
+  }
+ },
+ "companies": [
+  {
+   "name": "促銷禮品商 A",
+   "role": "促銷用傘與印標",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "賣很多種可印標的傘，部分從國外採購",
+     "src": "masked"
+    }
+   ],
+   "ask": "摺疊傘向哪些國家採購？會不會看台灣的工廠？"
+  },
+  {
+   "name": "雨傘專賣 B",
+   "role": "雨傘專賣，另有批發站",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "專賣雨傘，另外經營批發網站",
+     "src": "masked"
+    }
+   ],
+   "ask": "批發站的摺疊傘，是自己進口的嗎？"
+  },
+  {
+   "name": "雨傘品牌 C",
+   "role": "英國雨傘品牌",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "做傘數十年，供應大型連鎖店",
+     "src": "masked"
+    },
+    {
+     "t": "也替客戶照規格開發",
+     "src": "masked"
+    }
+   ],
+   "ask": "你們會向外面的工廠採購摺疊傘嗎？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做自動開收摺疊傘，8 骨。",
+   "500 把起，傘面和傘套可以印標。",
+   "也可以和背包配成一套，兩樣分開核准。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "約在伯明罕 Spring Fair 見面",
+    "note": "2027 年 2 月 7 到 10 日，NEC 展館。訪客票免費。",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "一把完整成品，一塊印好標誌的傘布",
+   "張開直徑、收起長度、重量",
+   "開收次數的測試紀錄"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "先問是現貨加印，還是整把新做。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "最快，標誌到英國再印。",
+   "src": "peer"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 100,
+   "perUnit": 0.35,
+   "mouldDays": 0,
+   "sampleDays": 8,
+   "makeDays": 30,
+   "note": "工廠印好傘面和傘套，費用先估。樣品一把 30 到 80 美元，大單可退。",
+   "src": "peer"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 800,
+   "perUnit": 0.8,
+   "mouldDays": 20,
+   "sampleDays": 14,
+   "makeDays": 45,
+   "note": "握把或傘布重做，費用和天數是先估的。",
+   "src": "peer"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到英國的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "wind",
+   "stop": "deal",
+   "t": "抗風要做到什麼程度，用哪一種測法",
+   "who": "問買方，寫進規格"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "canopy",
+   "stop": "make",
+   "t": "標誌顏色在防水布上會不會跑色",
+   "who": "先印一塊，曬過再核准"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "摺疊傘關稅 4%，由買方付",
+    "src": "duty"
+   },
+   {
+    "t": "進口時要付 20% 增值稅",
+    "src": "duty"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "廣州 Mangou：自動開收三折傘",
+   "url": "https://mangou.en.made-in-china.com/product/qTOrCmzbbucP/China-Factory-Price-Custom-Logo-Top-Quality-Auto-Open-Close-3-Fold-Umbrella.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer",
+   "title": "MM Umbrella：起訂量、樣品和付款",
+   "url": "https://mmumbrella.com/pricing/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer2",
+   "title": "OVIDA：8 骨自動傘",
+   "url": "https://www.ovidaumbrella.com/oem-custom-logo-automatic-open-close-foldable-umbrella-8-ribs-parasol-umbrella-wholesale-sombrillas-product/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "tw",
+   "title": "台灣友富洋傘：批量進口說明（2026-03）",
+   "url": "https://yfumbrella.com/how-to-import-umbrellas-in-bulk-customs-transportation-and-oem-details-yo-fu-umbrellas/",
+   "kind": "台灣工廠"
+  },
+  {
+   "id": "duty",
+   "title": "英國政府稅則：6601 91",
+   "url": "https://www.trade-tariff.service.gov.uk/commodities/6601910000",
+   "kind": "官方"
+  },
+  {
+   "id": "shelf",
+   "title": "OnBuy：自動摺疊傘",
+   "url": "https://www.onbuy.com/gb/p/windproof-automatic-folding-umbrella-compact-and~p244015989/",
+   "kind": "零售價格"
+  },
+  {
+   "id": "retail",
+   "title": "Racklify：各類零售毛利",
+   "url": "https://racklify.com/encyclopedia/retail-margin-benchmarks-typical-margins-by-category-and-what-to-expect/",
+   "kind": "行業整理"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo：美國批發毛利",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "行業整理"
+  },
+  {
+   "id": "ecb",
+   "title": "歐洲央行參考匯率（2026-12-22）",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "kind": "官方"
+  },
+  {
+   "id": "freight",
+   "title": "Suaid Global：每立方米併櫃費用",
+   "url": "https://suaidglobal.com/insights/lcl-cost-per-cbm/",
+   "kind": "參考價"
+  },
+  {
+   "id": "sea",
+   "title": "Tonlexing：深圳到費利克斯托",
+   "url": "https://www.tonlexing.com/shipping-from-shenzhen-to-felixstowe/",
+   "kind": "參考價"
+  },
+  {
+   "id": "fair",
+   "title": "Spring Fair 2027",
+   "url": "https://www.springfair.com/plan-your-visit",
+   "kind": "官方"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}
