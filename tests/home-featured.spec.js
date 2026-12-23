@@ -19,7 +19,12 @@ for (const lang of ["zh", "en"]) {
       if (lang === "en") {
         await expect(page.locator("#about")).toContainText("National Chengchi University (NCCU)");
       }
-      await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);
+      // TradeRadar is the lead work above; the list picks up after the buyer is found.
+      const next = page.locator("#four-decisions ol a");
+      await expect(next).toHaveCount(4);
+      for (const [i, slug] of ["commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard", "commercial-pack"].entries()) {
+        await expect(next.nth(i)).toHaveAttribute("href", new RegExp(`/${slug}/`));
+      }
       // The phone uses the approved easy-reading HTML version; desktops keep the PDF.
       const summaryLink = width < 701 ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`;
       await expect(page.locator(`#about a[href="${summaryLink}"]`)).toHaveCount(1);
@@ -36,7 +41,7 @@ for (const lang of ["zh", "en"]) {
       await expect(selected).toHaveCount(4);
       await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
       await expect(selected.locator(".decision-cover:visible")).toHaveCount(4);
-      const demos = ["overseas-lead-discovery-demo", "commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard"];
+      const demos = ["trade-radar", "commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard"];
       for (const [i, slug] of demos.entries()) {
         const row = selected.nth(i);
         const link = row.getByRole("link");

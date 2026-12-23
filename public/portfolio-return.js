@@ -47,7 +47,7 @@
     let anchor = link.dataset.portfolioReturn;
     if (from === "map" && (room || link.hasAttribute("data-map-entry"))) anchor = "marketing-map";
     if (from === "brand" && room) anchor = "immersive-teaser";
-    if (path === "/pilot-evidence/" && location.hash === "#rounds") anchor = "simulations";
+    if (path === "/pilot-evidence/") anchor = "simulations";
     const group = anchor === "overseas-lead-discovery" ? "works" : anchor.split("-")[0];
     const section = viaCase ? "case" : group;
     if (!Object.hasOwn(labels, section)) continue;

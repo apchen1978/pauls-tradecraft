@@ -1,4 +1,4 @@
-import { featuredWorks } from "../data/works.js";
+import { featuredWorks } from "../data/workGroups.js";
 import { ArrowDown, ArrowRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
@@ -7,7 +7,7 @@ import "./OneDeal.css";
 import { scrollToElement } from "../calmScroll.js";
 
 // Each business decision has one cover and one primary action at the top of the collection.
-const COVER_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
+const COVERS = { "trade-radar": "/images/cover-trade-radar-800.webp", "commercial-decision-desk": "/images/cover-biz-decision-800.webp", "trade-profit-navigator": "/images/cover-biz-profit-800.webp", "supplier-scorecard": "/images/cover-biz-supplier-800.webp" };
 
 // Only the order and margin examples share the same case.
 export const oneDealCopy = {
@@ -18,12 +18,12 @@ export const oneDealCopy = {
     note: "接單與利潤共用同一筆 14.4 萬美元示範訂單，買家與工廠各用獨立範例。示範中的「米」指一米成品寬度，為成品供貨，不含現場安裝；商品成本為示意假設，不代表任何供應商報價。",
     more: "看示範結果與試算條件",
     steps: {
-      "overseas-lead-discovery": {
+      "trade-radar": {
         question: "這批買家，先聯絡誰？",
-        see: "請 AI 整理來源，業務確認誰有採購權。",
-        cta: "看買家短名單",
-        result: "12 家候選買家中，先聯絡 4 家。",
-        detail: "其中 3 家是要求很高的大型買家；最容易進門的 2 家反而還沒資格：一家的證據只有第三方來源，一家的產品類別只有部分吻合。",
+        see: "依供貨條件排名單，業務確認誰有採購權。",
+        cta: "看先找哪一家",
+        result: "德國窗簾的 9 家示範公司中，先研究 2 家。",
+        detail: "改一項供貨條件，順序和第一句要問的話會跟著變。也能換成你自己的名單，最多 20 家。",
       },
       "commercial-decision-desk": {
         question: "客戶催我確認，現在能答應嗎？",
@@ -46,6 +46,11 @@ export const oneDealCopy = {
         result: "價格敏感型範例中，新廠在 3 家中得分最高，證據不足，暫不列為主廠。",
         detail: "在價格敏感型情境下，先看必過的條件，再檢查認證資料。試著補上證據，看看排名怎麼變。",
       },
+      "commercial-pack": {
+        question: "要交給買家哪些文件？",
+        see: "一次備齊簡報、規格條件卡、開發信和試單把關表。",
+        cta: "看整套交付文件",
+      },
     },
     quick: "快速練習",
     storyCta: "看一筆生意怎麼判斷",
@@ -61,12 +66,12 @@ export const oneDealCopy = {
     note: "Order and margin share one USD 144,000 example; buyers and factories use separate samples. In the demos, 'metre' means one metre of finished width, supplied as finished goods and excluding on-site installation; the goods cost is an illustrative assumption, not a supplier quote.",
     more: "Sample results and assumptions",
     steps: {
-      "overseas-lead-discovery": {
+      "trade-radar": {
         question: "Which buyers do I contact first?",
-        see: "Ask AI for sources. Verify buying roles.",
-        cta: "See the buyer shortlist",
-        result: "Contact 4 of the 12 potential buyers first.",
-        detail: "Three of those four are large buyers with demanding requirements. The two easiest doors are not yet qualified: one has only third-party evidence, the other matches only part of the product category.",
+        see: "Leads follow your supply terms. You verify who can buy.",
+        cta: "See who comes first",
+        result: "Of 9 sample companies for curtains in Germany, research 2 first.",
+        detail: "Change one supply term and the order and the first question change with it. You can also use your own list of up to 20 companies.",
       },
       "commercial-decision-desk": {
         question: "Can I say yes to the buyer now?",
@@ -89,6 +94,11 @@ export const oneDealCopy = {
         result: "Of 3 factories, the new one scores highest in the price-sensitive case. It still lacks evidence to qualify as the primary supplier.",
         detail: "In the price-sensitive scenario, check the must-pass conditions and certification first. Add evidence to see how the ranking changes.",
       },
+      "commercial-pack": {
+        question: "What do I hand the buyer?",
+        see: "A deck, a one-page spec card, the first email and a trial-order checklist, in one place.",
+        cta: "See the full pack",
+      },
     },
     quick: "Quick exercises",
     storyCta: "See how one deal is judged",
@@ -108,8 +118,8 @@ function DealStep({ step, work, index, lang }) {
         href={withDemoLang(work.link, lang)}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
-        {COVER_ART[work.id] ? (
-          <img className="decision-cover" src={`/images/cover-biz-${COVER_ART[work.id]}-800.webp`} alt="" width="800" height="356" loading="lazy" decoding="async" />
+        {COVERS[work.id] ? (
+          <img className="decision-cover" src={COVERS[work.id]} alt="" width="800" height="356" loading="lazy" decoding="async" />
         ) : null}
         <h3><span aria-hidden="true">0{index + 1}</span>{work[lang].title}</h3>
         <p className="decision-question">{step.question}</p>
@@ -125,8 +135,8 @@ function DealStep({ step, work, index, lang }) {
 function openTool(item) {
   const trigger = document.getElementById(item.trigger);
   if (!trigger) return;
-  const catalog = trigger.closest("details[data-collection]");
-  if (catalog) catalog.open = true;
+  // The six-gate walk sits on a card inside the merged works; open every fold around it.
+  for (let el = trigger.parentElement; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
   trigger.click();
   requestAnimationFrame(() => {
     const panel = document.getElementById(item.panel);

@@ -1,7 +1,7 @@
 import { weights } from './model.js?v=11'
 import { types } from './providers.js?v=8'
 import { copy } from './copy.js?v=2'
-import { tier, tierClass } from './guide.js?v=9'
+import { tier, tierClass } from './guide.js?v=10'
 import { deriveAnatomy, formatAnatomyChips, anatomyQuestions, renderAnatomyCompact, IDENTIFIED_STATES, ROLE_STATUS, titleDisplayLabel } from './anatomy.js?v=2'
 
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')

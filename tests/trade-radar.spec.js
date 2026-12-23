@@ -2183,5 +2183,11 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`My list answers first,
   await expect(own.locator('[data-own-print]')).toBeDisabled()
   await page.goto('/prototype/trade-radar/?guide=0&list=own&lang='+lang)
   await expect(own.locator('.ol-answer h3')).toBeVisible()
+  // The guide names the list and opens it.
+  await page.goto('/prototype/trade-radar/?guide=1&lang='+lang)
+  await expect(page.locator('#guide .guide-next li')).toHaveCount(2)
+  await page.locator('#guide [data-own-list]').click()
+  await expect(page.locator('#guide')).toBeHidden()
+  await expect(own.locator('.ol-answer h3')).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -17,7 +17,7 @@ for (const width of [390, 1280]) {
     expect(destinations).not.toContain("#garage-branch-light-tech");
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
-      "#top", "#selected-works", "#about", "#explore-work",
+      "#top", "/prototype/trade-radar/?lang=zh", "#selected-works", "#about", "#explore-work",
       "/?lang=zh&view=business", "/?lang=zh&view=lab", "/?lang=zh&view=arts", "/?lang=zh&view=more",
       "/?lang=zh&view=more#garage-branch-light-tech",
     ]));

@@ -12,6 +12,11 @@ export const guide = {
     ['Change one supply term and the first company may change. The card says why.','改一項供貨條件，第一家可能會換，卡片會說明原因。'],
     ['Practise with the simulated buyer before you quote.','報價前，先和模擬買家練習一次。'],
   ],
+  nextTitle:['What to do after that','接著可以做'],
+  afterTalk:['Finish the talk and you get one worked answer, such as what a smaller lot really leaves. Type in your own numbers, then follow one link to the next work.',
+    '和買家談完，會算出一個答案，例如拆成小批還賺不賺。可以換成你的數字，再接到下一件作品。'],
+  ownList:['Have companies in mind already? Paste up to 20 names and see who to contact first.','手上已經有公司？貼上名稱，最多 20 家，看先聯絡誰。'],
+  ownOpen:['Use my list','換成我的名單'],
   caseTitle:['This case in three sentences','這一案，三句話'],
   // Names and limits match the default terms and the "Try" button of each product.
   cases:{

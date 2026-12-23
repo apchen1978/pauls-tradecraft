@@ -1,4 +1,4 @@
-import { guide, tier } from './guide-copy.js?v=6'
+import { guide, tier } from './guide-copy.js?v=7'
 
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
@@ -13,6 +13,8 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, c
     <p class="guide-answer">${t(guide.answer)}</p>
     <h3>${t(current?guide.caseTitle:guide.stepsTitle)}</h3>
     <ol class="guide-steps">${(guide.cases[current]??guide.steps).map(s=>`<li>${t(s)}</li>`).join('')}</ol>
+    <h3>${t(guide.nextTitle)}</h3>
+    <ul class="guide-next"><li>${t(guide.afterTalk)}</li><li>${t(guide.ownList)} <button type="button" class="guide-own" data-guide="close" data-own-list aria-haspopup="dialog">${t(guide.ownOpen)}</button></li></ul>
     <h3 id="guideProductsTitle">${t(guide.productsTitle)}</h3>
     <div class="guide-products" role="group" aria-labelledby="guideProductsTitle">
       ${markets.map((market,i)=>`<button type="button" data-guide-preset="${i}">

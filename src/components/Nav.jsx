@@ -103,6 +103,7 @@ export default function Nav() {
   const home = (hash) => currentPage === "home" ? hash : pageUrl("home", lang, hash);
   const en = lang === "en";
   const links = [
+    { href: `/prototype/trade-radar/?lang=${lang}`, label: "TradeRadar", tier: "primary" },
     { href: home("#selected-works"), label: en ? "Featured work" : "精選作品", tier: "primary" },
     { href: home("#about"), label: t.nav.about, tier: "primary" },
     { href: pageUrl("lab", lang), label: "AI Lab", tier: "primary" },

@@ -43,7 +43,7 @@ for (const width of [390, 1440]) {
         await expect(link).toHaveAttribute("href", c.href);
         await expect(link).toHaveAttribute("target", "_blank");
         await expect(link).toHaveAttribute("rel", /noopener/);
-        // the card sits in the experiments and prototypes section, not in the curated commercial wall
+        // it joined the Trade Profit Navigator card and keeps its own record in the merged fold
         await expect(page.locator("#works-catalog, #works").locator("#quote-lens")).toHaveCount(1);
         // nothing is fetched from outside the site while the portfolio loads (the demo is a link, not an embed)
         expect(external).toEqual([]);
@@ -53,20 +53,25 @@ for (const width of [390, 1440]) {
     }
 
     for (const lang of ["zh", "en"]) {
-      test(`${lang}: the flagship "also explore" row links to the card, and the card leads the experiments`, async ({ page }) => {
-        await page.goto(`/?lang=${lang}#works`);
-        const nav = page.locator("#works-also-explore-nav");
-        await expect(nav.locator('a[href="#quote-lens"]')).toHaveCount(1);
-        // the two existing links are still there
-        await expect(nav.locator('a[href="#global-business-development"]')).toHaveCount(1);
-        await expect(nav.locator('a[href="#trade-profit-navigator"]')).toHaveCount(1);
-        // in the experiments group the card now comes before the desktop pet (DOM order; on wide screens they can share a row)
-        const cardFirst = await page.evaluate(() => {
-          const a = document.getElementById("quote-lens");
-          const b = document.getElementById("mg-desktop-pet");
-          return Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
-        });
-        expect(cardFirst).toBe(true);
+      test(`${lang}: works that joined another card keep their address and open on arrival`, async ({ page }) => {
+        await page.goto(`/?lang=${lang}&view=business`);
+        const merged = page.locator("#merged-works");
+        await expect(merged).toHaveCount(1);
+        await expect(merged).not.toHaveAttribute("open", "");
+        for (const id of ["overseas-lead-discovery", "global-business-development", "ai-native-market-entry", "quote-lens", "tracker", "casebrief"]) {
+          await expect(merged.locator(`#${id}`)).toHaveCount(1);
+          await expect(page.locator(`#${id}`)).toHaveCount(1);
+          await page.goto("about:blank");
+          await page.goto(`/?lang=${lang}#${id}`);
+          await expect(merged).toHaveAttribute("open", "");
+          await expect(page.locator(`#${id}`)).toBeInViewport();
+          await page.goto(`/?lang=${lang}&view=business`);
+        }
+        // The six-gate walk sits on a merged card; its shortcut still opens it.
+        await page.locator("#one-deal-quick button").nth(1).click();
+        await expect(page.locator("#trade-decision-workflow")).toBeVisible();
+        await expect(page.locator("#commercial-pack a").first()).toHaveAttribute("href", `/commercial-pack/?lang=${lang}`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       });
     }
 
@@ -83,22 +88,6 @@ for (const width of [390, 1440]) {
         await expect(link).toContainText(lang === "en" ? "interactive prototype" : "互動原型");
         // the card's own primary link is unchanged
         await expect(page.locator('#trade-profit-navigator a[href*="trade-profit-navigator-demo"]').first()).toBeVisible();
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow).toBeLessThanOrEqual(0);
-      });
-    }
-
-    for (const lang of ["zh", "en"]) {
-      test(`${lang}: each "also explore" link carries a one-line question, and the links still work`, async ({ page }) => {
-        await page.goto(`/?lang=${lang}#works`);
-        const nav = page.locator("#works-also-explore-nav");
-        const expected = lang === "zh"
-          ? ["這個商機，值得先投入資源嗎？", "利潤還撐得住嗎？", "現金墊得起嗎？"]
-          : ["Is this opportunity worth committing resources to first?", "Does the margin still hold?", "Can you afford to front the cash?"];
-        for (const q of expected) await expect(nav).toContainText(q);
-        for (const href of ["#global-business-development", "#trade-profit-navigator", "#quote-lens"]) {
-          await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(1);
-        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow).toBeLessThanOrEqual(0);
       });
