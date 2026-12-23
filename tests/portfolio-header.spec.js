@@ -101,6 +101,9 @@ for (const width of [390, 1440]) {
       await expect(menu).toBeHidden();
       const section = page.locator("#garage-branch-light-tech");
       await expect(section.getByRole("heading", { level: 3 })).toBeInViewport();
+      await expect(section.locator("article").first()).toHaveAttribute("id", "garage-mg-mini-demo");
+      await expect(section.locator("#mg-spotlight")).toBeInViewport();
+      await expect(page.locator('main a[href*="/mg-mini-demo/"]:visible')).toHaveCount(1);
       await expect(section.locator('a[href*="wordforge.html"]')).toBeAttached();
       await expect(section.locator('a[href*="jumpverse.html"]')).toBeAttached();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

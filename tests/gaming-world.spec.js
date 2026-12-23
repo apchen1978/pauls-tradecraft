@@ -10,16 +10,18 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/?lang=${lang}&view=more`, { waitUntil: "networkidle" });
       const band = page.locator("#gaming-world");
       const branch = page.locator("#garage-branch-light-tech");
-      const pair = page.locator("#more-featured-pair");
+      const pair = branch.locator("#more-featured-pair");
       const mg = pair.locator("#garage-mg-mini-demo");
       const mgLink = mg.locator('a[href*="/mg-mini-demo/"]');
       const lyric = band.locator('article a[href*="ai-lyrics-generator-demo"]');
       await expect(pair.locator("article")).toHaveCount(2);
+      await expect(branch.locator("article").first()).toHaveAttribute("id", "garage-mg-mini-demo");
       await expect(mgLink).toBeVisible();
       await expect(lyric).toBeVisible();
       await expect(page.locator('main a[href*="/mg-mini-demo/"]:visible')).toHaveCount(1);
       await expect(page.locator('main a[href*="ai-lyrics-generator-demo"]:visible')).toHaveCount(1);
-      await expect(page.locator('#garage a[href="#gaming-world"], #garage a[href*="/mg-mini-demo/"]')).toHaveCount(0);
+      await expect(page.locator('#garage a[href="#gaming-world"]')).toHaveCount(0);
+      await expect(branch.locator('a[href*="/mg-mini-demo/"]')).toHaveCount(1);
       await expect(mgLink).toHaveAttribute("id", "mg-spotlight");
       expect(new URL(await mgLink.getAttribute("href"), page.url()).searchParams.get("lang") ?? "zh").toBe(lang);
       expect(new URL(await lyric.getAttribute("href")).searchParams.get("lang") ?? "zh").toBe(lang);
@@ -27,7 +29,7 @@ for (const lang of ["zh", "en"]) {
       await expect(lyric).toHaveAttribute("target", "_blank");
       const cards = branch.locator("ol > li");
       await expect(cards).toHaveCount(5); // MG moved to the one featured entry, five other toys stay.
-      const links = await branch.locator("article a").evaluateAll(nodes => nodes.map(a => a.href));
+      const links = await branch.locator("ol > li article a").evaluateAll(nodes => nodes.map(a => a.href));
       GAMES.forEach((needle, i) => expect(links[i]).toContain(needle));
       expect(links[3]).toContain("/prototype/code-words/");
       expect(links[4]).toContain("one-listen");
@@ -63,7 +65,7 @@ for (const lang of ["zh", "en"]) {
       await portal.click();
       await expect(page).toHaveURL(new RegExp(`lang=${lang}#garage-branch-light-tech$`));
       await expect(branch.getByRole("heading", { level: 3 })).toBeInViewport();
-      const moved = await branch.locator("article a").evaluateAll(nodes => nodes.slice(0,3).map(a => a.href));
+      const moved = await branch.locator("ol > li article a").evaluateAll(nodes => nodes.slice(0,3).map(a => a.href));
       expect(moved).toEqual([
         lang === "en" ? "https://apchen1978.github.io/wastetime/?lang=en" : "https://apchen1978.github.io/wastetime/",
         "https://apchen1978.github.io/signal-rift-typing-demo/wordforge.html",
