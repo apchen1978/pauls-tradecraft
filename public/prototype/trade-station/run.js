@@ -113,7 +113,7 @@ export async function ask(key,model,prompt,zh=true){
   if(!/^[\w.-]{3,60}$/.test(model)) throw Error(t('模型名稱不對。','That model name does not look right.'))
   let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}]})})}
   catch{throw Error(t('連不上 Google。請檢查網路。','Could not reach Google. Check your connection.'))}
-  if(!r.ok) throw Error(r.status===429?t('這把金鑰的額度用完了，請晚點再試。','This key has reached its limit. Try again later.'):r.status===404?t('找不到這個模型，請換一個名稱。','Google does not know that model. Try another name.'):t(`Google 沒有接受這次請求（${r.status}）。請檢查金鑰。`,`Google did not accept the request (${r.status}). Check the key.`))
+  if(!r.ok) throw Error(r.status===429?t('Google 沒有讓這把金鑰上網查。免費方案不能用連網搜尋，要先開通付費；已經開通的話，等一分鐘再試。','Google did not let this key search the web. The free plan cannot, so billing must be on. If it is, wait a minute and try again.'):r.status===404?t('找不到這個模型，請換一個名稱。','Google does not know that model. Try another name.'):t(`Google 沒有接受這次請求（${r.status}）。請檢查金鑰。`,`Google did not accept the request (${r.status}). Check the key.`))
   const out=((await r.json()).candidates?.[0]?.content?.parts??[]).map(p=>p.text??'').join('')
   if(!out) throw Error(t('AI 沒有回覆內容，請再試一次。','The AI sent nothing back. Please try again.'))
   return out

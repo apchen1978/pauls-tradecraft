@@ -1,5 +1,5 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
-import { openResearch, recentCount } from './research.js?v=45'
+import { openResearch, recentCount } from './research.js?v=46'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
 import { forgetDoors } from './doors.js?v=2'
@@ -19,7 +19,7 @@ import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.j
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=12'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=11'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=12'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=20'
