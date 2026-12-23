@@ -31,7 +31,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     <small>${t('Synthetic data · United States · No live buyer search','全合成資料 · 美國 · 未連接即時買家搜尋')}</small>
     <div class="heading"><h2>${t('When a wheel breaks, who takes care of it?','輪子壞了，誰來負責？')}</h2></div>
     <p>${t('A suitcase is really tested after it is sold. Choose what you can back up and see who to check first.','行李箱賣出去以後，才開始考驗。選你真正做得到的，看看先查誰。')}</p>
-    <img class="luggage-art" src="carryon-1200.webp?v=2" srcset="carryon-800.webp?v=2 800w, carryon-1200.webp?v=2 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('A red ribbed carry-on on double wheels with its pull handle raised, in warm side light','暖色側光下的紅色直紋登機箱，雙輪設計，拉桿已拉起')}">
+    <img class="luggage-art" src="carryon-1200.webp?v=3" srcset="carryon-800.webp?v=3 800w, carryon-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('Red ribbed carry-on with twin wheels, a plane luggage tag and a three-dial lock','紅色直紋雙輪登機箱，提把掛著飛機圖案吊牌，側面有三碼鎖')}">
     <div class="desk-controls"><div class="presets">
       <button type="button" data-luggage-preset="ready">${t('Tested, spares included','有測試，附備品')}</button>
       <button type="button" data-luggage-preset="large">${t('Larger case','大尺寸箱子')}</button>
