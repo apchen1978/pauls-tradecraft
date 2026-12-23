@@ -97,7 +97,7 @@
         </div>
         <div id="gemini">
           <p>${t("確認後將上方全文直接傳給 Google，可能產生費用。限用受限測試金鑰，單次使用，不儲存。","Confirm to send the preview directly to Google. Charges may apply. Use a restricted test key once. No key is saved.")}</p>
-          <input aria-label="Gemini model" id="model" value="gemini-2.5-flash">
+          <input aria-label="Gemini model" id="model" value="gemini-3.5-flash-lite">
           <input type="password" autocomplete="off" id="token" placeholder="Gemini API Key" aria-label="Gemini API Key">
           <button id="send-ai" class="gold">${t("確認並請 Gemini 挑戰我","Confirm & challenge with Gemini")}</button>
         </div>

@@ -1,4 +1,4 @@
-import {sourceHostKey} from './live-blueprint.js?v=9'
+import {sourceHostKey} from './live-blueprint.js?v=10'
 
 export const origins=t=>({
   own:t('企業自述','Company statement'),group:t('關聯企業','Affiliate'),

@@ -1,7 +1,7 @@
 // Jens Albrecht: the simulated buyer for the Germany curtain trial, tied to the synthetic account Havel Day (de8).
 import {compareCurtain,curtainRoutes} from './curtain-routes.js?v=1'
 import {curtainConversation} from './curtain-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=2'
+import {createBuyerPanel} from './buyer-panel.js?v=3'
 
 const ACCOUNT='de8'
 const route=curtainRoutes.find(r=>r.buyer===ACCOUNT)

@@ -1,6 +1,6 @@
 // Layla Haddad: the simulated buyer for the UAE wallpaper trial, tied to the synthetic account Dune Meridian (ae1).
 import {wallConversation} from './wallpaper-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=2'
+import {createBuyerPanel} from './buyer-panel.js?v=3'
 
 const ACCOUNT='ae1'
 

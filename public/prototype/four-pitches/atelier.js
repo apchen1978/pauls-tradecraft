@@ -229,7 +229,7 @@
       <div class="columns"><div>
       <textarea aria-label="Prompt" id="packet" readonly rows="8"></textarea>
       <div ${model?"":"hidden"}><p>${t("由瀏覽器直接送至 Google，可能計費。請使用受限金鑰，僅供本次請求。","Sent directly to Google. Charges may apply. Use a restricted, single-use key.")}</p>
-      <input id="model-id" aria-label="Model ID" value="gemini-2.5-flash"><input type="password" id="api" placeholder="Gemini API Key" autocomplete="off" aria-label="Gemini API Key"></div>
+      <input id="model-id" aria-label="Model ID" value="gemini-3.5-flash-lite"><input type="password" id="api" placeholder="Gemini API Key" autocomplete="off" aria-label="Gemini API Key"></div>
       <button class="green" id="go">${model?t("確認送至 Gemini","Confirm & send to Gemini"):t("複製共創指令","Copy prompt")}</button></div>
       <div><p>${model?t("Gemini 回覆後，請核對引用的事實再決定是否採用。","Review the cited fact before accepting a Gemini suggestion."):t("在 AI 聊天室送出指令，將買家追問、事實編號與開場分三行貼回。","Send the prompt to your AI and paste three lines: question, fact ID and opening.")}</p>
       <textarea aria-label="AI response" id="raw" maxlength="4000" rows="4"></textarea>

@@ -1,0 +1,93 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { check, money, breakEven, ceiling, days, ranked, next, openItems } from '../public/prototype/trade-station/case.js'
+const load=()=>JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/jp-pet-bowl.json',import.meta.url),'utf8'))
+const near=(a,b,d=.01)=>assert.ok(Math.abs(a-b)<d,a+' vs '+b)
+
+test('the case is complete, and a number called found names its source',()=>{
+  const c=load(); assert.deepEqual(check(c),[])
+  assert.ok(check({...c,companies:[{name:'X',facts:[]}]}).includes('company.X'))
+  assert.ok(check({...c,inputs:{...c.inputs,fx:{v:161,basis:'found'}}}).includes('source.fx'))
+  assert.ok(check({...c,inputs:{...c.inputs,qty:{v:NaN,basis:'yours'}}}).includes('inputs.qty'))
+  assert.deepEqual(check({}),['schema'])
+})
+test('money, worked by hand',()=>{
+  const c=load(),m=money(c)
+  // 1,600 - (740 + 150 + 300 + 90 + 180) = 140. A repeat order has no logo mould: 440. 3,000 pieces: 1.68 m3.
+  near(m.left,140); near(money(c,{repeat:true}).left,440); near(money(c,{qty:3000}).left,4800-2220-450-300-151.2-180)
+  near(money(c,{test:250}).left,-110)
+  const q=breakEven(c); assert.ok(money(c,{qty:q}).left>=0&&money(c,{qty:q-1}).left<0); assert.equal(q,803)
+  // 980/1.1 x .6 x .75 / 1.039 / 161.6
+  near(ceiling(c),2.388,.005); near(ceiling(c,498),1.213,.005)
+  c.inputs.price.v=.8; assert.equal(breakEven(c),null)
+})
+test('days follow the route',()=>{
+  const c=load(); assert.equal(days(c).total,43)
+  c.choices.route='new'; assert.equal(days(c).total,109); near(money(c).left,-1360)
+})
+test('the next step moves in the order of a deal and never skips an unknown',()=>{
+  const c=load(); assert.equal(next(c).key,'pick')
+  assert.equal(ranked(c)[0].at,0); assert.deepEqual(ranked(c)[0].why,['asia'])
+  c.choices.company=c.companies[0].name; assert.deepEqual([next(c).key,next(c).why],['ask',['asia']])
+  c.companies[0].asia='NO'; assert.equal(next(c).key,'other')
+  c.companies[0].asia='YES'; assert.equal(next(c).key,'contact')
+  c.choices.contact='site'; assert.equal(next(c).key,'sample')
+  c.choices.sample='answer'; assert.equal(next(c).key,'open'); assert.equal(next(c).n,5)
+  c.inputs.qty.v=999; assert.equal(next(c).key,'moq'); c.inputs.qty.v=1000
+  c.inputs.test.v=250; assert.equal(next(c).key,'loss'); c.inputs.test.v=0
+  c.choices.closed=c.open.filter(o=>o.stop!=='ship').map(o=>o.id); assert.equal(next(c).key,'approve')
+  c.choices.approved=true; assert.deepEqual([next(c).stop,openItems(c).length],['ship',3])
+  c.choices.closed=c.open.map(o=>o.id); assert.equal(next(c).key,'done')
+})
+const IDS=['jp-pet-bowl','de-curtain','ae-wallpaper','us-carryon','sg-backpack','uk-umbrella']
+const each=(id,l='')=>JSON.parse(readFileSync(new URL(`../public/prototype/trade-station/cases/${id}${l}.json`,import.meta.url),'utf8'))
+test('six cases: complete, same numbers in both languages, no real company, no forbidden words',()=>{
+  for(const id of IDS){
+    const a=each(id),b=each(id,'.en')
+    for(const c of [a,b]){assert.deepEqual(check(c),[],id);assert.ok(c.product.moq>0&&c.inputs.qty.v>=c.product.moq,id);assert.equal(c.masked,true);assert.ok(money(c).left>0,id);assert.ok(c.inputs.price.v<=ceiling(c),id+' price is above what the buyer can pay')}
+    const same=c=>JSON.stringify([Object.entries(c.inputs).map(([k,i])=>[k,i.v,i.basis,i.src,i.tiers]),c.routes.map(r=>[r.id,r.setup,r.perUnit,r.mouldDays,r.sampleDays,r.makeDays]),c.companies.map(x=>[x.buyer,x.category,x.imports,x.asia,x.source,x.barrier]),c.open.map(o=>[o.id,o.stop]),c.sources.map(s=>s.url)])
+    assert.equal(same(a),same(b),id)
+    assert.doesNotMatch(JSON.stringify({...b,sources:b.sources.map(s=>({...s,url:''}))}),/[\u3400-\u9fff]/,id)
+    assert.doesNotMatch(JSON.stringify(a)+JSON.stringify(b),/japell|doggyman|petio|richell|petsara|acus|b&d textiles|curtaincy|deconovo|nafees|design library|design-library|ebarza|ricardo|traveler.s choice|travelerchoice|aquaholic|gift ?market|premium.marketing|gopromotional|fulton|umbrella ?heaven|虛構|老闆|延米|貴司/i,id)
+  }
+})
+
+import { instruction, read } from '../public/prototype/trade-station/run.js'
+test('the second case works with the same sums',()=>{
+  const c=JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/de-curtain.json',import.meta.url),'utf8'))
+  assert.deepEqual(check(c),[])
+  // 600 x 6.5 - 600 x 4.5 - 600 x (.15 + .45) - 2.4 x 95 - 180 = 432
+  near(money(c).left,432); assert.equal(days(c).total,76)
+  // 21.5/1.19 x .527 x .75 / 1.12 / .9354. At 34.99 a pair the buyer cannot pay 6.50.
+  near(ceiling(c),6.816,.01); assert.ok(ceiling(c,17.5)<c.inputs.price.v)
+  assert.doesNotMatch(JSON.stringify(c),/acus|b&d|bd-textiles|curtaincy|deconovo|虛構|老闆|延米|貴司/i)
+})
+const answer=()=>({title:'摺疊傘，賣到英國',unit:'把',port:'費利克斯托',currency:'英鎊',inputs:{goods:{v:3,basis:'found',src:'s1'},price:{v:5,basis:'found',src:'nope'},cbmPerUnit:{v:.002},shelf:{v:20},tax:{v:20},duty:{v:6.5},fx:{v:.78},seaDays:{v:32}},
+  companies:[{name:'Has source',buyer:'YES',category:'STRONG',imports:'YES',asia:'maybe',facts:[{t:'x',src:'s1'}]},{name:'No source',buyer:'YES',facts:[{t:'y',src:'zz'}]}],sources:[{id:'s1',title:'<img src=x>',url:'https://example.com/a'},{id:'s2',url:'javascript:alert(1)'}]})
+test('any AI answer becomes a case, but a claim without a source never counts as found',()=>{
+  const {c,dropped}=read('好的，以下是結果：\n```json\n'+JSON.stringify(answer())+'\n```',{market:'英國',goods:'2.5',price:''},true,'2026-12-23')
+  assert.deepEqual(check(c),[]); assert.equal(dropped,1); assert.equal(c.companies.length,1); assert.equal(c.companies[0].asia,'UNKNOWN')
+  assert.deepEqual([c.inputs.goods.v,c.inputs.goods.basis],[2.5,'yours']); assert.equal(c.inputs.price.basis,'assumed'); assert.equal(c.sources.length,1)
+  assert.equal(next(c).key,'pick')
+  const none=answer(); none.companies=[none.companies[1]]; assert.throws(()=>read(JSON.stringify(none)),/來源/)
+  const gap=answer(); delete gap.inputs.shelf; assert.throws(()=>read(JSON.stringify(gap)),/零售價/)
+  assert.throws(()=>read('抱歉，我不能上網'),/JSON/); assert.throws(()=>read('{"a":'),/JSON/)
+})
+test('the instruction asks for sources and leaves the sums to the program',()=>{
+  const t=instruction({product:'傘',market:'英國',goods:3}); for(const w of ['https','UNKNOWN','不要計算利潤','不要收集個人姓名']) assert.ok(t.includes(w),w)
+})
+test('the page can reach only this site and the one AI address, and never stores a key',()=>{
+  const at=f=>readFileSync(new URL('../public/prototype/trade-station/'+f,import.meta.url),'utf8')
+  assert.match(at('index.html'),/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com;/); assert.match(at('index.html'),/script-src 'self';/)
+  assert.doesNotMatch(at('app.js')+at('run.js')+at('case.js'),/localStorage|sessionStorage|document\.cookie|sendBeacon/)
+})
+
+test('the factory price follows the quantity until the visitor types a price',()=>{
+  const c=each('sg-backpack')
+  // 300 x (20.5 - 15 - 1.3) - 180 - 4.2 x 150 - 180 = 270; at 500 the unit price drops to 14
+  near(money(c).left,270); near(money(c,{qty:500}).lines[0][1],7000); near(money(c,{qty:299}).lines[0][1],8970); near(money(c,{qty:10}).lines[0][1],300)
+  c.inputs.goods={v:12,basis:'yours'}; near(money(c,{qty:500}).lines[0][1],6000)
+  assert.ok(check({...c,inputs:{...c.inputs,goods:{v:1,basis:'yours',tiers:[[5,1],[2,1]]}}}).includes('tiers.goods'))
+  for(const id of IDS){const x=each(id),t=x.inputs.goods.tiers;if(t){assert.equal(x.inputs.goods.v,money(x).lines[0][1]/x.inputs.qty.v,id);assert.ok(t[0][0]<=x.inputs.qty.v)}}
+})

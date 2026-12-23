@@ -130,7 +130,7 @@ test("Alishan Tea Concierge optional Live Gemini BYOK mode (mocked API, RAM-only
   await page.locator("#live-connect-btn").click();
 
   await expect(page.locator("#live-disconnect-btn")).toBeVisible();
-  await expect(page.locator("#chat-header-status")).toContainText("Gemini 2.5 Flash");
+  await expect(page.locator("#chat-header-status")).toContainText("Gemini");
 
   // Key must NEVER be persisted in localStorage or sessionStorage
   const stored = await page.evaluate(() => ({

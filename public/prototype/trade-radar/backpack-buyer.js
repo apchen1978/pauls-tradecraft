@@ -1,7 +1,7 @@
 // Marcus Tan: the simulated buyer for the Singapore backpack trial, tied to the synthetic account Quay Trail (sg0).
 import {compare} from './supply.js'
 import {backpackConversation} from './backpack-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=2'
+import {createBuyerPanel} from './buyer-panel.js?v=3'
 
 const ACCOUNT='sg0', ROUTE='sg'
 

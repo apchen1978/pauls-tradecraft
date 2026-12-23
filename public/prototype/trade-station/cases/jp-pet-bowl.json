@@ -1,0 +1,449 @@
+{
+ "schema": "trade-case/1",
+ "id": "jp-pet-bowl",
+ "title": "摺疊水碗，賣到日本",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 14,
+  "pages": 6
+ },
+ "product": {
+  "name": "矽膠摺疊寵物水碗",
+  "spec": "大號 16 cm · 約 100 g · 附金屬扣",
+  "unit": "件",
+  "image": "../trade-radar/bowl-1200.webp?v=4",
+  "moq": 1000
+ },
+ "market": {
+  "name": "日本",
+  "port": "東京",
+  "currency": "日圓",
+  "radar": "jp"
+ },
+ "inputs": {
+  "qty": {
+   "v": 1000,
+   "basis": "found",
+   "src": "kean",
+   "note": "工廠網站寫的最少訂量"
+  },
+  "price": {
+   "v": 1.6,
+   "basis": "yours",
+   "note": "你開的價，含海運到東京"
+  },
+  "goods": {
+   "v": 0.74,
+   "basis": "found",
+   "src": "kean",
+   "note": "工廠網站標價，不是正式報價。沒寫含不含運到港口"
+  },
+  "packing": {
+   "v": 0.15,
+   "basis": "assumed",
+   "note": "彩卡加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.00056,
+   "basis": "assumed"
+  },
+  "freightPerCbm": {
+   "v": 90,
+   "basis": "assumed",
+   "src": "freight",
+   "note": "中國到日本約 30 到 90 美元；台灣航線沒查到，先用最高"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "src": "sgs",
+   "note": "還沒算。SGS 類似項目標價港幣 1,920，約 250 美元"
+  },
+  "shelf": {
+   "v": 980,
+   "basis": "found",
+   "src": "yahoo",
+   "note": "同類商品從 460 到 1,000 日圓上下，也有賣 3,860 的"
+  },
+  "tax": {
+   "v": 10,
+   "basis": "assumed",
+   "note": "日本消費稅"
+  },
+  "shopShare": {
+   "v": 40,
+   "basis": "found",
+   "src": "margin",
+   "note": "行業網站寫 30% 到 45%"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "先估。美國批發業約 14% 到 41%"
+  },
+  "duty": {
+   "v": 3.9,
+   "basis": "found",
+   "src": "tariff",
+   "note": "稅號 3924 的 WTO 稅率，分類待確認"
+  },
+  "fx": {
+   "v": 161.6,
+   "basis": "found",
+   "src": "fx",
+   "note": "12 月 21 日收盤"
+  },
+  "approveDays": {
+   "v": 5,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 6,
+   "basis": "found",
+   "src": "mol",
+   "note": "東京到基隆 6 天，反方向，當參考"
+  }
+ },
+ "companies": [
+  {
+   "name": "總經銷 A",
+   "role": "寵物用品總經銷",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "業務寫明批發、進出口，也自己企劃商品",
+     "src": "masked"
+    },
+    {
+     "t": "全國有物流據點，在海外有子公司",
+     "src": "masked"
+    }
+   ],
+   "ask": "除了海外子公司，你們會直接向亞洲工廠進貨嗎？"
+  },
+  {
+   "name": "品牌商 B",
+   "role": "寵物品牌與製造商",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "業務寫明製造、銷售和進出口",
+     "src": "masked"
+    },
+    {
+     "t": "賣給許多國內批發商",
+     "src": "masked"
+    }
+   ],
+   "ask": "外出用品是自己生產，還是也向外採購成品？"
+  },
+  {
+   "name": "品牌商 C",
+   "role": "寵物品牌與製造商",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "業務寫明製造、銷售和進出口",
+     "src": "masked"
+    }
+   ],
+   "ask": "新品項會找外面的工廠代工嗎？"
+  },
+  {
+   "name": "專門網店 D",
+   "role": "寵物食器專門網店",
+   "buyer": "UNKNOWN",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "正在賣同類的摺疊矽膠碗",
+     "src": "masked"
+    }
+   ],
+   "ask": "這款碗由誰供應？會不會考慮換工廠？"
+  },
+  {
+   "name": "製造商 E",
+   "role": "塑膠用品製造商",
+   "buyer": "PARTIAL",
+   "category": "PARTIAL",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "自己有工廠，做家庭和寵物用品",
+     "src": "masked"
+    }
+   ],
+   "ask": "哪些寵物用品不是自己工廠做的？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做矽膠摺疊水碗，大小兩種，附金屬扣。",
+   "最少 1,000 件，可以印你們的商標。",
+   "樣品約 7 天，核准後約 25 天出貨。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "約在東京寵物展見面",
+    "note": "2027 年 4 月 1 日是商談專用日。展位已滿，可以用訪客身分去。",
+    "src": "expo"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "大小各一個，選兩個顏色",
+   "一頁規格：尺寸、重量、材質、包裝",
+   "標明是示意樣，還是量產樣"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "確認他們會向亞洲進貨，才花這筆錢。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 7,
+   "note": "工廠寫現貨顏色 7 天出貨。最快，但別家也買得到一樣的。",
+   "src": "mould"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 300,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 25,
+   "note": "商標改模約 200 到 400 美元，只付一次。工廠寫客製要 15 到 35 天。",
+   "src": "mould"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 1800,
+   "perUnit": 0,
+   "mouldDays": 28,
+   "sampleDays": 21,
+   "makeDays": 49,
+   "note": "新模具約 600 到 3,000 美元，時間最長。",
+   "src": "mould"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到東京的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "test",
+   "stop": "deal",
+   "t": "買方要不要檢驗報告，費用誰付",
+   "who": "問買方，再問檢驗單位"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "cert",
+   "stop": "make",
+   "t": "食品級矽膠的證書，要看到正本",
+   "who": "工廠網站只寫有，沒附編號",
+   "src": "kean"
+  },
+  {
+   "id": "hs",
+   "stop": "ship",
+   "t": "矽膠碗的稅號：算塑膠，還是橡膠",
+   "who": "問日本報關行"
+  },
+  {
+   "id": "law",
+   "stop": "ship",
+   "t": "寵物碗不必做食品申報，請對方再確認",
+   "who": "問日本檢疫所或進口商",
+   "src": "osaka"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "塑膠餐具和家庭用品的關稅 3.9%，由買方付",
+    "src": "tariff"
+   },
+   {
+    "t": "寵物餐具不屬於寵物食品法",
+    "src": "petlaw"
+   },
+   {
+    "t": "不是給人飲食用的，不必做食品申報",
+    "src": "osaka"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "tariff",
+   "title": "日本海關稅率表第 39 類（2026-12-03 版）",
+   "url": "https://www.customs.go.jp/tariff/2026_12_03/data/j_39.htm",
+   "kind": "官方"
+  },
+  {
+   "id": "mould",
+   "title": "Mitour Silicone：寵物矽膠品代工說明",
+   "url": "https://www.mymitour.com/custom-silicone-pet-products-oem-guide",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "kean",
+   "title": "Kean Silicone：摺疊狗碗",
+   "url": "https://www.keansilicone.com/dog-water-bottle/Collapsible_Dog_Bowl_Wholesale_2642.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "yahoo",
+   "title": "Yahoo! 購物：摺疊矽膠碗",
+   "url": "https://shopping.yahoo.co.jp/search/%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%9C%E3%82%A6%E3%83%AB%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF/32687/",
+   "kind": "零售價格"
+  },
+  {
+   "id": "margin",
+   "title": "寵物店開業指南：用品毛利",
+   "url": "https://kaigyou.more-andf.jp/pnl-simulator/pet-shop",
+   "kind": "行業網站"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo：美國批發毛利",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "行業整理"
+  },
+  {
+   "id": "fx",
+   "title": "OANDA：美元日圓",
+   "url": "https://www.oanda.jp/lab-education/market_news/report_usdjpy_20261222/",
+   "kind": "匯率"
+  },
+  {
+   "id": "mol",
+   "title": "MOL Logistics：東京到基隆船期",
+   "url": "https://www.mol-logistics-group.com/hubfs/mol-logistics-group.com/file/services/sea/lcl/KEL_Schedule-update-2026-Apr-27-1.pdf?hsLang=en",
+   "kind": "船期表"
+  },
+  {
+   "id": "freight",
+   "title": "UPFreights：中國到日本海運",
+   "url": "https://upfreights.com/shipping-china-to-japan",
+   "kind": "參考價"
+  },
+  {
+   "id": "sgs",
+   "title": "SGS：廚具食品接觸檢測",
+   "url": "https://ticmall.sgs.com/tc/service_details/hl-cookware-food-contact-material-test-service-us-market",
+   "kind": "參考價"
+  },
+  {
+   "id": "petlaw",
+   "title": "日本寵物用品法規（2017）",
+   "url": "https://netshop.impress.co.jp/node/4090",
+   "kind": "行業文章"
+  },
+  {
+   "id": "osaka",
+   "title": "大阪檢疫所：需申報的對象",
+   "url": "https://www.forth.go.jp/keneki/osaka/syokuhin-kanshi/todokedetaishou.html",
+   "kind": "官方"
+  },
+  {
+   "id": "expo",
+   "title": "Interpets 東京 2027",
+   "url": "https://monosashi-media.com/event/interpets-tokyo-2027/",
+   "kind": "展會資訊"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}

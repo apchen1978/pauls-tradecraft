@@ -23,6 +23,18 @@ export default function HomeDecisions() {
           </h2>
           <p className="text-xs text-moss">{en ? "Sample data" : "示範資料"}</p>
         </div>
+        <a
+          href={`/prototype/trade-station/?lang=${lang}`}
+          className="group mt-4 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-gold/45 bg-gold/10 px-4 py-3 hover:border-gold focus-visible:outline-2 focus-visible:outline-gold md:px-5 md:py-4"
+        >
+          <span>
+            <strong className="text-base text-gold group-hover:underline md:text-lg">{en ? "TradeRadar Station" : "貿易雷達站"}</strong>
+            <span className="mt-1 block text-sm leading-relaxed text-ondark">
+              {en ? "Follow one order through six stops and see what people do and what AI does." : "一個案子走完六站，看人和 AI 各做什麼。"}
+            </span>
+          </span>
+          <ArrowRight className="shrink-0 text-gold" size={20} aria-hidden />
+        </a>
         <ol className="mt-4 grid gap-x-10 md:grid-cols-2">
           {nextWorks.map((work, index) => {
             const external = work.linkType !== "internal";

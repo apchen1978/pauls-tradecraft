@@ -11,7 +11,7 @@
 //   door               key in doors.js: the sum and the link shown once the talk is over
 //   compare(ctx,t), excluded(t), invalid(t)   plain text; handoff(ctx,t) trusted HTML
 // }
-import {renderDoor} from './doors.js?v=1'
+import {renderDoor} from './doors.js?v=2'
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 
