@@ -1,3 +1,4 @@
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import {routes,audits,defaults,compare} from './supply.js'
 
 import {journey,restart} from './journey.js?v=12'
@@ -12,6 +13,7 @@ export function clearSupplyBuyer(){drawBuyer=null;backpackBuyer.clear()}
 export function resetSupply(moq=defaults.moq){
   restart()
   backpackBuyer.clear()
+  clearNext('pack')
   Object.assign(offer,defaults,{moq})
   briefs.forEach((b,i)=>Object.assign(b,routes[i]))
 }
@@ -66,7 +68,7 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
       host.innerHTML=''
       return
     }
-    const best=rows.find(r=>!r.gaps.length)
+    const best=firstOf('pack',rows,r=>r.id)
     const money=v=>'US$'+v.toLocaleString('en-US',{maximumFractionDigits:2})
     const reason = !best ? '' : rows[1].gaps.length
       ? t('只有這條通路符合本次假設。','Only this route fits the trial assumptions.')
@@ -76,7 +78,7 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     pick('choice').innerHTML=`<div class="winner" data-pick="${best?.id||'none'}"><small>${t('試算結果 · 優先查證','SCENARIO · FIRST CHECK')}</small>
     <h2>${best?tr(best.market)+' · '+tr(best.name):t('先調整供貨條件','Revisit supply terms')}</h2>
     <p>${best?`${best.qty} ${unit} × ${money(offer.price)} = ${money(offer.price*best.qty)}${t('（出廠價）',' EXW')}`:t('三條通路皆有缺口，先看通路比較。','Every route has a gap. Review the comparisons.')}</p><div class="explain">${reason}</div></div>`
-    const question=best?t(`你們接受新海外供應商用現有版型加印標誌，先試做 ${best.qty} 件筆電背包嗎？目標出廠價和確認樣品後的交期是多少？${best.id==='audit'?'目前的 '+offer.audit+' 報告是否符合要求？':''}`,`Would you consider a new overseas supplier for ${best.qty} laptop backpacks with your logo on an existing design? What EXW price and production time after sample approval do you require?${best.id==='audit'?' Would a current '+offer.audit+' report qualify?':''}`):''
+    const ctx={company:best?tr(best.market)+' · '+tr(best.name):'',key:best?.id,qty:best?.qty,audit:best?.id==='audit'&&offer.audit!=='none'?offer.audit:''}
     host.innerHTML=`<div class="route-list"><h2>${t('通路比較','Route comparison')}</h2>
       <p class="fine">${t('以下為假設訂量、出廠價與交期上限。','Illustrative lots, EXW ceilings and lead times.')}</p>
       ${rows.map(b=>{
@@ -87,17 +89,8 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
         <p>${tr(b.fact)}</p>
         </details>`
       }).join('')}
-      ${best?`<div class="question"><b>${t('下一步先問','Ask next')}</b><p id="trialQuestion">${question}</p>
-        <button id="copyTrial">${t('複製問題','Copy question')}</button></div>`:''}</div>`
-    if(best) pick('copyTrial').onclick=async()=>{
-      try {
-        await navigator.clipboard.writeText(question)
-        notify(t('已複製問題','Question copied'))
-      } catch {
-        window.getSelection().selectAllChildren(pick('trialQuestion'))
-        notify(t('請手動複製選取文字','Copy selected text manually'))
-      }
-    }
+      <div id="packNext">${nextHtml('pack',ctx,zh)}</div></div>`
+    pick('packNext').onclick=e=>{e.stopPropagation();nextClick(e.target,'pack',ctx,zh,update,host)}
   }
   const form=pool.querySelector('.supply')
   form.oninput=()=>{

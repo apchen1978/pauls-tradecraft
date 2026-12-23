@@ -1,5 +1,5 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
-import { openResearch, recentCount } from './research.js?v=44'
+import { openResearch, recentCount } from './research.js?v=45'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
 import { forgetDoors } from './doors.js?v=2'
@@ -7,22 +7,22 @@ import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './step
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=8'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=13'
+import { petDesk, resetPet } from './pet.js?v=14'
 import { clearRehearsal } from './buyer-rehearsal.js?v=6'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=6'
-import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=5'
-import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=5'
-import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=5'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=7'
+import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=6'
+import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=6'
+import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=6'
 import { showMethod } from './method.js?v=5'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
 import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
 import { copy, icon } from './copy.js?v=2'
 import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=12'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=10'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=11'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=19'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=20'
 import { renderGuide, tier, tierClass } from './guide.js?v=10'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
@@ -1213,6 +1213,8 @@ bindSteps($('buyerCard'),stepActs)
 bindDossier($('panel'))
 bindDossier($('drawer'))
 // Escape or the close button returns to the row, even after a refresh replaced it.
+// Closing the window really clears the key, as the notice says.
+$('apiDialog').addEventListener('close',()=>{sessionGeminiKey='';const k=$('apiGeminiKey');if(k) k.value=''})
 $('drawer').addEventListener('close',()=>{
   if(selected && !document.querySelector('dialog[open]')) $('list').querySelector(`[data-open="${selected}"]`)?.focus({preventScroll:true})
 })

@@ -1,4 +1,4 @@
-import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js?v=3'
+import {actionQueue,decisionLabel,selectSources,evidenceLabel} from './judgement.js?v=4'
 import {evaluateColorQuantities} from './moq-rules.js?v=3'
 
 const storage='traderadar.profile.v1'
