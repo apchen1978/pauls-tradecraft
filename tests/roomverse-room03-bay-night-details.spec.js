@@ -23,6 +23,7 @@ for (const [lang, width, reducedMotion, label] of [
       expect(initial.updates).toBe(0);
       await page.evaluate(() => window.__room03.setMood("golden"));
       expect((await state()).leaf).toEqual(initial.leaf);
+      expect((await state()).steamTime, "one still curl when the visitor prefers less motion").toBe(initial.steamTime);
       expect((await state()).updates).toBe(0);
     } else {
       await page.evaluate(() => {
@@ -39,6 +40,11 @@ for (const [lang, width, reducedMotion, label] of [
         return next.updates > old.updates && next.leaf.some((value, i) => Math.abs(value - old.leaf[i]) > .0005);
       }, before);
       expect((await state()).reducedMotion).toBe(false);
+      await page.waitForFunction(old => window.__room03.bayNightDetails().steamTime !== old, (await state()).steamTime); // the steam moves
+      const golden = (await state()).steamStrength;
+      await page.evaluate(() => window.__room03.setMood("movie"));
+      expect((await state()).steamStrength, "steam shows less in the dark").toBeLessThan(golden);
+      await page.evaluate(() => window.__room03.setMood("golden"));
       await page.locator("#stage canvas").screenshot({ path: testInfo.outputPath("lemon-tree.png") });
       await page.evaluate(() => {
         const room = window.__room03;

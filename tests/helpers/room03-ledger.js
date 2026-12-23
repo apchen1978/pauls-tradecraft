@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 217553, meshes: 182 }),
+  scene: Object.freeze({ vertices: 225013, meshes: 183 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 111, phone: 112 }),
+  openingDrawCalls: Object.freeze({ desktop: 112, phone: 111 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 111, golden: 111, movie: 112, night: 111, dinner: 112, sunday: 112, thanksgiving: 117 }),
-    phone: Object.freeze({ daylight: 112, golden: 112, movie: 113, night: 112, dinner: 109, sunday: 113, thanksgiving: 114 }),
+    desktop: Object.freeze({ daylight: 112, golden: 112, movie: 113, night: 112, dinner: 112, sunday: 113, thanksgiving: 117 }),
+    phone: Object.freeze({ daylight: 111, golden: 111, movie: 112, night: 111, dinner: 109, sunday: 112, thanksgiving: 114 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -124,6 +124,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the main kitchen run, finer (Paul): framed fronts laid out to follow the basin and the hob (seven doors, three drawers), dark reveals and a set-back toe kick, satin-brass Shaker hardware (turned door pulls, two cup pulls per drawer), a 45 mm stone in place of 90 mm, six even framed upper doors; on the counter a glass ketchup bottle and mustard jar with paper labels, an open salt pot, turned apples in a bowl that stands on the board and a cut orange, a two-tone sponge and a round dish brush; one shiny mesh and one satin-brass mesh added, one salt mesh saved: +11,727 vertices, +1 mesh, +1 draw call", vertices: 205998, meshes: 181, desktopCalls: 110, phoneCalls: 111 },
     { date: "2026-12-23", change: "the yellow door, the painted walls and the Thanksgiving table (Paul): the door gets two framed panels a side, reeded glass in a bead and a satin-brass lever set (+1 mesh, +1 draw call); the walls a plaster finish and soft corners in the shader, no geometry; Thanksgiving only, soup in the four bowls, pumpkins with leaves and acorns, a pumpkin pie, ivory candles with wax runs on turned holders and a drawn wine label (same four meshes, no extra draw call): +2,478 vertices in every mood, +12,822 in Thanksgiving (246,890 in all)", vertices: 208476, meshes: 182, desktopCalls: 111, phoneCalls: 112 },
     { date: "2026-12-23", change: "the Meyer lemon tree (Paul): 224 modelled leaves on real twigs instead of 132 alpha-cut cards with ragged edges, seven lemons hanging from their own twigs (one used to float against the trunk); the 84 KB leaf picture is no longer downloaded: +9,077 vertices, meshes and draw calls unchanged (Thanksgiving 255,967)", vertices: 217553, meshes: 182, desktopCalls: 111, phoneCalls: 112 },
+    { date: "2026-12-23", change: "the blue cup on the everyday table and its steam (Paul: make them look real): a hand-thrown mug and saucer (blue glaze breaking to brown at the lip, iron specks, bare clay foot, strap handle) in one mesh, coffee with a paler rim and a few bubbles, a soft contact shadow; the steam of both cups is drawn by a small shader instead of a repainted canvas: +7,460 vertices, +1 mesh, opening draw calls +1 desktop and -1 phone (Thanksgiving 263,427)", vertices: 225013, meshes: 183, desktopCalls: 112, phoneCalls: 111 },
 ]),
 });
 
