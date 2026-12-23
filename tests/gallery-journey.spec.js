@@ -27,6 +27,10 @@ for (const [width, lang] of [[390, "zh"], [1440, "en"]]) {
       await expect(page.locator("#exhibit-room-number")).toHaveText("ROOM " + number);
       await expect(page.locator("#shanghai-track")).toHaveAttribute("href", `/music-lounge/?lang=${lang}#${track}`);
       await expect(page.locator("#shanghai-room")).toHaveAttribute("href", new RegExp(`^/prototype/roomverse-3d/${room}\\?lang=${lang}(&|$)`));
+      if (number === "03") {
+        await expect(page.locator("#room-film")).toBeVisible();
+        await expect(page.locator("#room-film")).toHaveAttribute("href", "https://youtu.be/-y2LkT6mdGY");
+      }
       const study = page.locator("#study-link");
       if (number === "02") {
         await expect(study).toBeHidden();
