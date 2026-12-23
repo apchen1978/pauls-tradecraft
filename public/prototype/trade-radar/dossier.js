@@ -5,7 +5,8 @@ const names={overview:['Overview','總覽'],evidence:['Evidence','證據'],quali
 
 let company=null, tab='overview', places={}, folds={}
 
-export function renderDossier(panel,id,head,panes,zh){
+// foot: optional markup kept in reach at the bottom, on every tab.
+export function renderDossier(panel,id,head,panes,zh,foot=''){
   const same=company===id
   if(!same){company=id;tab='overview';places={};folds={}}
   else if(panel.querySelector('.dossier-head')) places[tab]=panel.scrollTop
@@ -13,7 +14,7 @@ export function renderDossier(panel,id,head,panes,zh){
   panel.innerHTML=`<div class="dossier-head">${head}
     <div class="dossier-tabs" role="tablist" aria-label="${zh?'企業資料':'Company details'}">${TABS.map(k=>
       `<button type="button" role="tab" id="tab-${k}" data-dossier="${k}" aria-controls="pane-${k}">${name(k)}</button>`).join('')}</div></div>
-    ${TABS.map(k=>`<section role="tabpanel" id="pane-${k}" aria-labelledby="tab-${k}" tabindex="0">${panes[k]}</section>`).join('')}`
+    ${TABS.map(k=>`<section role="tabpanel" id="pane-${k}" aria-labelledby="tab-${k}" tabindex="0">${panes[k]}</section>`).join('')}${foot?`<div class="dossier-foot">${foot}</div>`:''}`
   for(const d of panel.querySelectorAll('details[data-fold]')){
     d.open=!!folds[d.dataset.fold]
     d.ontoggle=()=>{folds[d.dataset.fold]=d.open}

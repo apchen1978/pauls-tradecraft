@@ -561,3 +561,23 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
   #hero>div:first-child{display:block}
   #hero h1{white-space:nowrap}
 }
+
+/* Phone: say that the products scroll, and keep the next step within reach of an open company */
+.markets-hint{display:none}
+@media(max-width:1080px){.markets-hint{display:block;margin:1px 0 0;text-align:center;font-size:12px;line-height:1.3;color:var(--muted)}}
+@media(max-width:760px){.steps{margin-top:4px}}
+.dossier-foot{position:sticky;bottom:0;z-index:2;margin:14px -16px -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+.dossier-foot button{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--gold);color:#2a1f0a;font-size:14.5px;font-weight:700}
+.dossier-foot button:hover{background:#eac27b}
+@media(max-width:1099px){
+  #drawer:has(.dossier-foot){padding-bottom:0}
+  .dossier-foot{margin-bottom:0}
+}
+@media(max-width:760px){
+  /* Tabs and More share one line; an empty list needs no "0". */
+  .bar:first-child{flex-wrap:nowrap;gap:4px;padding-right:8px}
+  .bar .tabs{flex:1 1 auto;min-width:0;gap:4px;padding:0 0 0 12px;justify-content:space-between}
+  .bar .tabs button{font-size:12.5px;gap:4px}
+  .bar .tabs .zero{display:none}
+  .bar #listMore{min-width:48px;padding:4px 7px;font-size:12.5px}
+}

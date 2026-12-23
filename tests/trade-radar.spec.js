@@ -2021,3 +2021,40 @@ for(const lang of ['zh','en']) test(`Answer first, for all six products: region,
     if(i===3) await expect(answer.locator('.ans-where')).toHaveText(zh?'阿拉伯聯合大公國':'United Arab Emirates')
   }
 })
+
+for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an open company leads straight to the buyer · ${lang}`,async({page})=>{
+  const zh=lang==='zh', errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+  await expect(page.locator('#marketsHint')).toBeInViewport()
+  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 6 款產品':'Swipe · 6 products')
+  expect((await page.locator('#list .lead').first().boundingBox()).y).toBeLessThan(844)
+  for(let i=0;i<6;i++){
+    await page.locator(`[data-market="${i}"]`).click()
+    await page.locator('#list [data-open]').first().click()
+    const next=page.locator('#drawer [data-next-talk]')
+    // In reach without scrolling, on every tab.
+    for(const tab of ['overview','qualification','contact']){
+      await page.locator('#drawer #tab-'+tab).click()
+      await expect(next).toBeInViewport({ratio:1})
+    }
+    await next.click()
+    await expect(page.locator('#drawer')).toBeHidden()
+    const line=page.locator('.buyer-rehearsal:visible .rh-line')
+    await expect(line).toBeInViewport()
+    await expect(line).toBeFocused()
+    await expect(page.locator('#steps li').nth(3)).toHaveClass(/is-done/)
+  }
+  // No buyer to practise with, no button.
+  await page.locator('[data-market="0"]').click()
+  await page.locator('[data-open=ae1]').click()
+  await page.locator('#drawer .manage [data-action=out]').click()
+  await page.locator('#list [data-open]').first().click()
+  await expect(page.locator('#drawer')).toBeVisible()
+  await expect(page.locator('[data-next-talk]')).toHaveCount(0)
+  await page.setViewportSize({width:1440,height:900})
+  await expect(page.locator('#marketsHint')).toBeHidden()
+  await expect(page.locator('[data-next-talk]')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
