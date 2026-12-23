@@ -49,7 +49,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     await expect(film).toBeVisible();
     await expect(film.getByRole("heading", { name: lang === "zh" ? "光影短章" : "Light & Sound Shorts" })).toBeVisible();
     const entries = [
-      ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 62, "dDc45yeOFZI", null, "leave-the-light-on-mobile.webp"],
+      ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 82.5, "dw28kSycO9c", null, "leave-the-light-on-directors-cut.webp"],
       ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
     ];
     await expect(film.getByRole("listitem")).toHaveCount(entries.length);
@@ -58,8 +58,8 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     for (const [id, zh, en, seconds, youtube, bilibili, image] of entries) {
       const card = film.locator(`#${id}`);
       await expect(card.getByRole("heading", { name: lang === "zh" ? zh : en })).toBeVisible();
-      await expect(card.getByText(lang === "zh" ? `光影短章 · ${seconds} 秒` : `Light & Sound Shorts · ${seconds} seconds`)).toBeVisible();
-      await expect(card.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", id === "leave-the-light-on" ? `https://www.youtube.com/shorts/${youtube}` : `https://youtu.be/${youtube}`);
+      await expect(card.getByText(id === "leave-the-light-on" ? (lang === "zh" ? `導演剪輯版 · ${seconds} 秒` : `Director’s Cut · ${seconds} seconds`) : (lang === "zh" ? `光影短章 · ${seconds} 秒` : `Light & Sound Shorts · ${seconds} seconds`))).toBeVisible();
+      await expect(card.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", id === "leave-the-light-on" ? `https://www.youtube.com/watch?v=${youtube}` : `https://youtu.be/${youtube}`);
       if (bilibili) await expect(card.getByRole("link", { name: lang === "zh" ? "在 B 站觀看" : "Watch on Bilibili" })).toHaveAttribute("href", `https://www.bilibili.com/video/${bilibili}/`);
       await expect(card.locator("img")).toHaveAttribute("src", `/images/${image}`);
       await expect.poll(() => card.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
@@ -80,7 +80,7 @@ for (const lang of ["zh", "en"]) {
     await expect(card).toHaveAttribute("id", "leave-the-light-on");
     await expect(card).toBeInViewport();
     await expect(card.getByRole("paragraph").last()).not.toBeEmpty();
-    await expect(card.locator("a")).toHaveAttribute("href", "https://www.youtube.com/shorts/dDc45yeOFZI");
+    await expect(card.locator("a")).toHaveAttribute("href", "https://www.youtube.com/watch?v=dw28kSycO9c");
     await expect.poll(() => card.locator("img").evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     // The gallery route keeps the visitor on the featured film even though the collection is open.
     await expect(page.locator("#showcase-collection")).toBeVisible();
