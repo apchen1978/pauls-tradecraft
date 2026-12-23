@@ -105,6 +105,16 @@ function CollectionPage({ lang }) {
         <>
           <BusinessShelf />
           <OneDeal />
+          <section id="after-rate-decision" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-10 md:px-6 md:pb-16">
+            <a href={`/prototype/after-rate-decision/?lang=${lang}`} className="group grid gap-3 rounded-card border border-line bg-paper p-5 text-ink transition-colors hover:border-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber md:grid-cols-[1fr_auto] md:items-center md:p-7">
+              <div>
+                <p className="text-xs font-semibold tracking-widest text-moss">{en ? "MACRO ECONOMICS · INTERACTIVE" : "宏觀經濟 · 互動決策"}</p>
+                <h2 className="mt-1 text-xl font-medium tracking-tight md:text-2xl">{en ? "After the Rate Decision" : "一碼之後"}</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-moss">{en ? "Earnings rise, shares fall. Change interest rates, valuation and exchange-rate assumptions to see what happens to a tech company and an export order." : "企業獲利成長，股價卻跌了？改變利率、估值與匯率假設，看科技股與出口訂單如何連動。"} {en ? "Illustrative scenario." : "示範情境。"}</p>
+              </div>
+              <span className="font-semibold text-forest group-hover:text-amber">{en ? "Try the scenario →" : "親手試算 →"}</span>
+            </a>
+          </section>
           <GarageFeature name="sample" />
           <DecisionMoment />
           <WorksFlagship />

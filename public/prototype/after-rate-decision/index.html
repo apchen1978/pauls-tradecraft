@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="一碼之後：親手試算利率、科技股估值與出口利潤的連動。示範情境，非投資預測。">
+<meta name="color-scheme" content="light"><title>一碼之後 · Paul's Tradecraft</title>
+<link rel="canonical" href="https://paulstradecraft.com/prototype/after-rate-decision/">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body><main class="shell">
+<header class="mast"><a id="back" href="/?lang=zh&view=business#after-rate-decision">← 商務工具</a><span class="brand">PAUL'S TRADECRAFT</span><button id="language" type="button">EN</button></header>
+<section class="intro"><div class="kicker" data-t="kicker">宏觀經濟 · 互動決策</div><h1 data-t="title">一碼之後<span>。</span></h1><p class="deck" data-t="deck"></p><div class="edition" data-t="edition"></div></section>
+<section class="scenario" aria-labelledby="scenario-title">
+<div class="section-head"><span class="number">01</span><div><h2 id="scenario-title" data-t="scenarioTitle"></h2><p data-t="scenarioSub"></p></div></div>
+<div class="choice-grid" id="choices" role="group" aria-labelledby="scenario-title">
+<button type="button" data-choice="hike" aria-pressed="true"><span class="choice-icon">↗</span><b data-t="hike"></b><small data-t="hikeDetail"></small></button>
+<button type="button" data-choice="hold" aria-pressed="false"><span class="choice-icon">→</span><b data-t="hold"></b><small data-t="holdDetail"></small></button>
+<button type="button" data-choice="cut" aria-pressed="false"><span class="choice-icon">↘</span><b data-t="cut"></b><small data-t="cutDetail"></small></button></div>
+</section>
+<section class="world" aria-labelledby="result-title"><div class="result" aria-live="polite"><div><span class="kicker inverse" data-t="resultLabel"></span><h2 id="result-title"></h2><p id="result-sub"></p></div><div class="big" id="change"></div></div>
+<div class="stock"><div class="stock-head"><div><span class="kicker" data-t="stockLabel"></span><h3 data-t="stockTitle"></h3></div><span class="pill" data-t="hypothetical"></span></div>
+<div class="bars"><div><span data-t="before"></span><div class="bar-track"><div class="bar baseline" id="before-bar"></div></div><b>300</b></div><div><span data-t="after"></span><div class="bar-track"><div class="bar scenario-bar" id="after-bar"></div></div><b id="price"></b></div></div>
+<div class="equation"><div><small data-t="eps"></small><strong id="earnings"></strong></div><span>×</span><div><small data-t="pe"></small><strong id="multiple"></strong></div><span>=</span><div><small data-t="implied"></small><strong id="implied"></strong></div></div>
+<div class="sliders"><label for="growth"><span data-t="growth"></span><output id="growth-out"></output></label><input id="growth" type="range" min="-20" max="40" step="5" value="20"><label for="pe"><span data-t="peAfter"></span><output id="pe-out"></output></label><input id="pe" type="range" min="15" max="40" step="1" value="22"></div>
+<p class="insight" id="stock-insight"></p><p class="micro" data-t="etf"></p></div>
+<div class="business"><div class="section-head"><span class="number">02</span><div><h2 data-t="businessTitle"></h2><p data-t="businessSub"></p></div></div>
+<div class="controls"><label for="fx"><span data-t="fx"></span><output id="fx-out"></output></label><input id="fx" type="range" min="30" max="36" step=".1" value="33.5"><label for="loan"><span data-t="loan"></span><output id="loan-out"></output></label><input id="loan" type="range" min="2" max="6" step=".25" value="4.25"></div>
+<div class="money-grid"><article><span data-t="revenue"></span><strong id="revenue"></strong><small id="revenue-delta"></small></article><article><span data-t="interest"></span><strong id="interest"></strong><small id="interest-delta"></small></article><article class="profit"><span data-t="profit"></span><strong id="profit"></strong><small id="profit-delta"></small></article></div>
+<p class="micro" data-t="businessFormula"></p><p class="insight" id="business-insight"></p></div>
+</section>
+<section class="learning"><div class="section-head"><span class="number">03</span><div><h2 data-t="evidenceTitle"></h2><p data-t="evidenceSub"></p></div></div>
+<div class="facts"><article><small data-t="confirmed"></small><b>4.00–4.25%</b><p data-t="fedFact"></p><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" rel="noopener" target="_blank" data-t="fedSource"></a></article><article><small data-t="confirmed"></small><b>3.8% / 3.4%</b><p data-t="pceFact"></p><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf" rel="noopener" target="_blank" data-t="beaSource"></a></article></div>
+<details><summary data-t="learn"></summary><dl><dt>PCE</dt><dd data-t="pceDef"></dd><dt>Core PCE</dt><dd data-t="coreDef"></dd><dt>CPI</dt><dd data-t="cpiDef"></dd><dt data-t="rateDefTitle"></dt><dd data-t="rateDef"></dd></dl></details>
+<div class="takeaway"><div><b data-t="takeaway"></b><p data-t="takeawayText"></p></div><button type="button" id="reset" data-t="reset"></button></div></section>
+<footer><p data-t="disclaimer"></p><a id="back-bottom" href="/?lang=zh&view=business#after-rate-decision" data-t="back"></a></footer>
+</main></body></html>
