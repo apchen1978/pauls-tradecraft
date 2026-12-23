@@ -1,7 +1,7 @@
 // Jens Albrecht: the simulated buyer for the Germany curtain trial, tied to the synthetic account Havel Day (de8).
 import {compareCurtain,curtainRoutes} from './curtain-routes.js?v=1'
 import {curtainConversation} from './curtain-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=1'
+import {createBuyerPanel} from './buyer-panel.js?v=2'
 
 const ACCOUNT='de8'
 const route=curtainRoutes.find(r=>r.buyer===ACCOUNT)
@@ -40,7 +40,7 @@ function notes(re,t){
 export const curtainBuyer=createBuyerPanel({
   titleId:'curtainRehearsalTitle', liveId:'curtainRehearsalLive', account:'Havel Day',
   // Portraits by Codex (2026-12-23): albrecht-{neutral,skeptical,open}-{480,800}.webp, loaded only inside this desk.
-  portrait:'albrecht', portraitReady:true, altLang:()=>'de',
+  door:'de', portrait:'albrecht', portraitReady:true, altLang:()=>'de',
   text:t=>({
     name:'Jens Albrecht', altName:'', initials:'JA',
     role:t('Category manager, curtains · Berlin','柏林 · 窗簾品類經理'),

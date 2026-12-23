@@ -1,6 +1,6 @@
 // Layla Haddad: the simulated buyer for the UAE wallpaper trial, tied to the synthetic account Dune Meridian (ae1).
 import {wallConversation} from './wallpaper-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=1'
+import {createBuyerPanel} from './buyer-panel.js?v=2'
 
 const ACCOUNT='ae1'
 
@@ -11,7 +11,7 @@ export function wallBuyerReaction(rows,offer,excluded=[]){
   if(!mine) return {state:'invalid'}
   // One worry at a time: the report, then the width, then the quantity.
   const key=['fire','width','moq'].find(k=>mine.gaps.includes(k))??'fits'
-  return {state:mine.gaps.length?'skeptical':'open',key,gaps:mine.gaps,moq:offer.moq,limit:mine.qty,
+  return {state:mine.gaps.length?'skeptical':'open',key,gaps:mine.gaps,moq:offer.moq,limit:mine.qty,width:offer.width,
     terms:`${offer.moq}|${offer.width}|${offer.fire}`}
 }
 
@@ -36,7 +36,7 @@ function notes(re,t){
 export const wallBuyer=createBuyerPanel({
   titleId:'wallRehearsalTitle', liveId:'wallRehearsalLive', account:'Dune Meridian',
   // Portraits by Astra (2026-12-23): haddad-{neutral,skeptical,open}-{480,800}.webp, loaded only inside this desk.
-  portrait:'haddad', portraitReady:true, altLang:()=>'en',
+  door:'ae', portrait:'haddad', portraitReady:true, altLang:()=>'en',
   text:t=>({
     name:'Layla Haddad', altName:'', initials:'LH',
     role:t('Hotel project manager · Dubai','杜拜 · 飯店專案經理'),

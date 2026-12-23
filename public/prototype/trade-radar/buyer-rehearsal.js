@@ -2,7 +2,7 @@
 // Select (pet0). She only reads pet0's assumed lot limit and mixed-colour need, plus the current trial terms.
 import {petRoutes} from './pet-routes.js'
 import {conversation} from './buyer-dialogue.js?v=2'
-import {createBuyerPanel} from './buyer-panel.js?v=1'
+import {createBuyerPanel} from './buyer-panel.js?v=2'
 
 const ACCOUNT='pet0'
 const route=()=>petRoutes.find(r=>r.buyer===ACCOUNT)
@@ -14,7 +14,7 @@ export function petBuyerReaction(moq,mixed,excluded=[]){
   if(excluded.includes(ACCOUNT)) return {state:'excluded',route:r}
   if(!Number.isInteger(moq)||moq<1||moq>1000000) return {state:'invalid',route:r}
   const gaps=[...(moq>r.qty?['moq']:[]),...(r.mixed&&!mixed?['mix']:[])]
-  return {state:gaps.length?'skeptical':'open',gaps,route:r,moq,mixed:Boolean(mixed),terms:`${moq}|${Boolean(mixed)}`}
+  return {state:gaps.length?'skeptical':'open',gaps,route:r,moq,limitQty:r.qty,mixed:Boolean(mixed),terms:`${moq}|${Boolean(mixed)}`}
 }
 
 function notes(re,t){
@@ -41,7 +41,7 @@ function notes(re,t){
 const panel=createBuyerPanel({
   titleId:'petRehearsalTitle', liveId:'petRehearsalLive', account:'Pebble Paw Select',
   // Portraits by Codex (2026-12-22): sato-{neutral,skeptical,open}-{480,800}.webp, loaded only inside the Japan bowl desk.
-  portrait:'sato', portraitReady:true, altLang:zh=>zh?'en':'ja',
+  door:'jp', portrait:'sato', portraitReady:true, altLang:zh=>zh?'en':'ja',
   text:t=>({
     name:t('Haruka Sato','佐藤 遥'), altName:t('佐藤 遥','Haruka Sato'), initials:t('HS','佐藤'),
     role:t('Category buyer · Pet boutique, Tokyo','東京 · 寵物選物店品類買手'),

@@ -53,5 +53,6 @@ export function showMethod(panel, market, zh) {
     <div class="reasoning">
       ${[clue, check, question].map((text,i)=>`<div><h3>${labels[i]}</h3><p>${text}</p>${i===2&&gate?`<p><strong>${zh?'何時能談試單？':'When to discuss a trial order?'}</strong> ${gate}</p>`:''}</div>`).join('')}
     </div>
+    <p class="method-case"><strong>${zh?'相關，不等於值得追。':'Relevant does not mean worth pursuing.'}</strong> ${zh?'先前研究美國市場，第一輪找到 6 家相關公司。查證後，沒有一家有足夠證據算可能買家，只留下 4 條還要人查的通路。':'An earlier study of the US market found 6 relevant companies. After checking, none had enough evidence to count as a possible buyer. Four channels were left for a person to verify.'} <span>${zh?'示範供應商，真實公開資料，不是成交紀錄。':'Demo supplier, real public information. Not a record of deals.'}</span></p>
     <small>${zh?'匿名示範。切換上方品項，比較查證方式。採購意願仍待確認。':'Illustrative examples. Switch products above to compare checks. Buying intent remains unknown.'}</small>`
 }

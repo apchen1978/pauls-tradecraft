@@ -873,3 +873,59 @@ test('Buyer card questions are real lines from each conversation, in both langua
     assert.ok(text.includes(en),id+' '+en); assert.ok(text.includes(zh),id+' '+zh)
   }
 })
+
+test('After-talk sums: worked by hand, both languages, both sides of the edge, honest links', async()=>{
+  const {doors,valuesOf}=await import('../public/prototype/trade-radar/doors.js')
+  const {existsSync}=await import('node:fs')
+  assert.deepEqual(Object.keys(doors).sort(),markets.map(m=>m.id).sort())
+  const en=(a)=>a, zh=(a,b)=>b
+  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{}}
+  const run=(id,change={},r=re[id],t=en)=>doors[id].solve({...valuesOf(id),...change},r,t)
+  // (4.2 - 2.8) x 120 - 180 = -12; x 300 = 240; break-even 180 / 1.4 = 128.6; 2.8 + 180/120 = 4.30
+  assert.match(run('jp').answer,/120 units lose US\$12$/); assert.equal(run('jp').bad,true)
+  assert.deepEqual(run('jp').rows.map(r=>r[1]),['−US$12','US$240','129 units','US$4.30'])
+  assert.equal(run('jp',{price:4.3}).bad,false); assert.match(run('jp',{price:4.3}).answer,/leave US\$0$/)
+  assert.equal(run('jp',{price:2}).rows.some(r=>/even lot/.test(r[0])),false)
+  assert.match(run('sg').answer,/^40 days, not 18$/)
+  // 40 m / 1.06 m = 37.7, so 38 strips; 50 m / 2.7 m = 18 strips a roll, so 3 rolls. 53 cm: 76 strips, 5 rolls.
+  assert.match(run('ae').answer,/^3 rolls, 37 seams$/); assert.match(run('ae',{},{width:'53'}).answer,/^5 rolls, 75 seams$/)
+  assert.equal(run('ae',{roll:2}).bad,true)
+  assert.match(run('de').answer,/278\.4/); assert.match(run('de').why,/8\.1/); assert.equal(run('de',{shrink:100}).bad,true)
+  assert.match(run('us').answer,/US\$0\.28/); assert.match(run('us',{part:20}).why,/more than the postage/)
+  assert.match(run('uk').answer,/umbrella within 30 days/); assert.match(run('uk',{bag:60}).answer,/backpack within 15 days/)
+  assert.equal(run('uk',{event:40}).bad,true)
+  for(const [id,d] of Object.entries(doors)){
+    const a=run(id), b=run(id,{},re[id],zh)
+    const lines=x=>[x.answer,x.why,...x.rows.flat().filter(v=>typeof v==='string')].join(' ')
+    assert.doesNotMatch(lines(a),/[\u4e00-\u9fff]|undefined|NaN/); assert.match(b.answer+b.why,/[\u4e00-\u9fff]/); assert.doesNotMatch(lines(b),/undefined|NaN|貴司|老闆|延米/)
+    for(const l of ['zh','en']){
+      const href=d.next.href(l)
+      assert.match(href,new RegExp('lang='+l)); assert.equal(Boolean(d.next.out),href.startsWith('https://apchen1978.github.io/'))
+      if(!d.next.out) assert.ok(existsSync(new URL('../public'+href.split('?')[0]+'index.html',import.meta.url)),href)
+    }
+  }
+})
+
+test('My list: unknown is never a yes, the worst answer wins, and easier doors come first inside a tier', async()=>{
+  const {judge,rank,addNames,samples,company,OPTIONS,MAX}=await import('../public/prototype/trade-radar/own-rules.js')
+  const {MARKETS,marketFor}=await import('../public/prototype/trade-radar/own-markets.js')
+  const good={name:'A',buyer:'YES',category:'STRONG',imports:'YES',asia:'YES',source:'YES'}
+  assert.deepEqual(judge(good),{tier:'ENGAGE',why:[]})
+  for(const k of ['buyer','category','imports','asia','source']){
+    assert.deepEqual(judge({...good,[k]:'UNKNOWN'}),{tier:'VERIFY',why:[k]})
+    assert.deepEqual(judge({...good,[k]:'made up'}),{tier:'VERIFY',why:[k]})
+  }
+  assert.equal(judge({...good,buyer:'PARTIAL'}).tier,'VERIFY'); assert.equal(judge({...good,category:'PARTIAL'}).tier,'VERIFY')
+  assert.equal(judge({...good,category:'WEAK'}).tier,'HOLD'); assert.equal(judge({...good,asia:'NO'}).tier,'HOLD')
+  assert.equal(judge({...good,asia:'NO',imports:'NO'}).tier,'EXCLUDE'); assert.equal(judge({...good,sanctioned:true}).tier,'EXCLUDE')
+  // The optional answers never move a company to another tier.
+  for(const k of ['barrier','supplierChange','peopleChange','need']) for(const v of OPTIONS[k]) assert.equal(judge({...good,[k]:v}).tier,'ENGAGE')
+  assert.deepEqual(rank([{...good,name:'hard',barrier:'HIGH'},{...good,name:'open',asia:'UNKNOWN',barrier:'LOW'},{...good,name:'easy',barrier:'LOW'},{...good,name:'?'}]).map(r=>r.c.name),['easy','hard','?','open'])
+  const r=addNames([company({name:'Acme'})],'acme\n\nBeta\r\n'+Array.from({length:25},(_,i)=>'c'+i).join('\n'))
+  assert.equal(r.list.length,MAX); assert.equal(r.repeated,1); assert.equal(r.over,7)
+  for(const zh of [true,false]) assert.deepEqual(rank(samples(zh)).map(x=>x.tier),['ENGAGE','VERIFY','EXCLUDE'])
+  // A product nobody studied gets no invented checks.
+  assert.deepEqual(marketFor({market:{country:'US'}},[]).checksToVerify,[])
+  assert.ok(marketFor({market:{country:'DE'}},['windowTreatments']).checksToVerify.length)
+  for(const code of ['AE','DE','US','JP','GB']) assert.ok(MARKETS[code],code)
+})

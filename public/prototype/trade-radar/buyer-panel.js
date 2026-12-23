@@ -8,8 +8,11 @@
 //   react(ctx)         {state:'open'|'skeptical'|'invalid'|'excluded'|'missing', terms, ...}
 //   talk(re,picks)     result of runScript
 //   notes(re,t)        {basis:[[label,text]], check:[], unknown:[]}
+//   door               key in doors.js: the sum and the link shown once the talk is over
 //   compare(ctx,t), excluded(t), invalid(t)   plain text; handoff(ctx,t) trusted HTML
 // }
+import {renderDoor} from './doors.js?v=1'
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 
 const shared=t=>({
@@ -92,7 +95,7 @@ export function createBuyerPanel(profile){
       body=`${other?`<p class="rh-compare">${esc(other)}</p>`:''}
         ${state.restarted?`<p class="rh-changed">${esc(c.changed)}</p>`:''}
         <ol class="rh-talk">${talk.turns.map((turn,i)=>turnHtml(turn,i===talk.turns.length-1,c,t)).join('')}</ol>
-        ${talk.done?`<div class="rh-after"><b>${esc(c.after)}</b><ul>${[...talk.follow.map(p=>t(...p)),...L.check].map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`
+        ${talk.done?`<div class="rh-after"><b>${esc(c.after)}</b><ul>${[...talk.follow.map(p=>t(...p)),...L.check].map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>${profile.door?'<div class="rh-door"></div>':''}`
           :`<div class="rh-replies" role="group" aria-label="${esc(c.choose)}"><b>${esc(c.choose)}</b>${Object.entries(talk.options).map(([id,p])=>`<button type="button" data-rh="reply" data-rh-reply="${id}">${esc(t(...p))}</button>`).join('')}</div>`}
         <details class="rh-notes"><summary>${esc(c.notes)}</summary>
         <div class="rh-grid">
@@ -113,6 +116,8 @@ export function createBuyerPanel(profile){
       </div>
       <div class="rh-body">${body}</div>
       <p class="rh-fine">${esc(c.fine)}</p>`
+    const door=host.querySelector('.rh-door')
+    if(door) renderDoor(door,profile.door,re,ctx.zh)
   }
 
   // True when handled. Only this panel redraws, so the trial results, the ranking and an open research

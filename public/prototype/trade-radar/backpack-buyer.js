@@ -1,7 +1,7 @@
 // Marcus Tan: the simulated buyer for the Singapore backpack trial, tied to the synthetic account Quay Trail (sg0).
 import {compare} from './supply.js'
 import {backpackConversation} from './backpack-dialogue.js?v=1'
-import {createBuyerPanel} from './buyer-panel.js?v=1'
+import {createBuyerPanel} from './buyer-panel.js?v=2'
 
 const ACCOUNT='sg0', ROUTE='sg'
 
@@ -40,7 +40,7 @@ function notes(re,t){
 export const backpackBuyer=createBuyerPanel({
   titleId:'backpackRehearsalTitle', liveId:'backpackRehearsalLive', account:'Quay Trail',
   // Portraits by Astra (2026-12-23): tan-{neutral,skeptical,open}-{480,800}.webp, loaded only inside this desk.
-  portrait:'tan', portraitReady:true, altLang:()=>'en',
+  door:'sg', portrait:'tan', portraitReady:true, altLang:()=>'en',
   text:t=>({
     name:'Marcus Tan', altName:'', initials:'MT',
     role:t('Business development, corporate gifts · Singapore','新加坡 · 企業禮贈品業務開發'),

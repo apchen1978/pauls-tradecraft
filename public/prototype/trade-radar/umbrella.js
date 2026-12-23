@@ -1,6 +1,6 @@
 // UK umbrella desk: print on stock, or make a new umbrella? The choice only sets up the conversation with the
 // simulated buyer Eleanor Shaw (synthetic account Alder Quay Gifts, uk0). It never changes scores or the ranking.
-import {createBuyerPanel} from './buyer-panel.js?v=1'
+import {createBuyerPanel} from './buyer-panel.js?v=2'
 import {ENQUIRY,SUPPLIES,umbrellaConversation} from './umbrella-dialogue.js?v=1'
 
 const ACCOUNT='uk0'
@@ -34,7 +34,7 @@ function notes(re,t){
 const buyer=createBuyerPanel({
   titleId:'umbrellaRehearsalTitle', liveId:'umbrellaRehearsalLive', account:'Alder Quay Gifts',
   // Portraits by Astra (2026-12-23): shaw-{neutral,skeptical,open}-{480,800}.webp, loaded only inside this desk.
-  portrait:'shaw', portraitReady:true, altLang:()=>'en',
+  door:'uk', portrait:'shaw', portraitReady:true, altLang:()=>'en',
   text:t=>({
     name:'Eleanor Shaw', altName:'', initials:'ES',
     role:t('Corporate merchandise buying manager · London','倫敦 · 企業禮贈品採購經理'),
