@@ -27,7 +27,10 @@ for (const lang of ["zh", "en"]) {
       const text = (await page.locator("body").innerText()).replaceAll("\u200b", "");
       expect(text.match(/成效未驗證|Commercial outcomes are unverified/g)).toHaveLength(1);
       await expect(page.locator("#showcase, #garage, #well-said, #practical-featured")).toHaveCount(0);
-      await expect(page.locator("#explore-work a")).toHaveCount(5);
+      await expect(page.locator("#explore-work a")).toHaveCount(6);
+      const playgroundLink = page.locator(`#explore-work a[href="/?lang=${lang}&view=more#garage-branch-light-tech"]`);
+      await expect(playgroundLink).toHaveCount(1);
+      await expect(playgroundLink).toContainText(lang === "zh" ? "互動遊樂場" : "Interactive Playground");
       await page.locator('#explore-work a[href*="view=business"]').click();
       const selected = page.locator("#one-deal ol > li");
       await expect(selected).toHaveCount(4);
@@ -60,10 +63,16 @@ for (const lang of ["zh", "en"]) {
       })) {
         await page.locator("#top a").click();
         await expect(page.locator("#explore-work")).toBeInViewport();
-        await page.locator('#explore-work a[href*="view=' + view + '"]').click();
+        await page.locator(`#explore-work a[href="/?lang=${lang}&view=${view}"]`).click();
         for (const id of ids) await expect(page.locator("#" + id)).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       }
+      await page.locator("#top a").click();
+      await expect(page.locator("#explore-work")).toBeInViewport();
+      await page.locator(`#explore-work a[href="/?lang=${lang}&view=more#garage-branch-light-tech"]`).click();
+      await expect(page).toHaveURL(new RegExp(`lang=${lang}&view=more#garage-branch-light-tech$`));
+      await expect(page.locator("#garage-branch-light-tech")).toBeVisible();
+      await expect(page.locator("#mg-spotlight")).toBeInViewport();
       await expect(page.locator("#everyday-workshop ol a:visible")).toHaveCount(4);
       await expect(page.locator('#gaming-world article a[target="_blank"]')).toHaveAttribute("href",
         "https://apchen1978.github.io/ai-lyrics-generator-demo/" + (lang === "en" ? "?lang=en" : ""));

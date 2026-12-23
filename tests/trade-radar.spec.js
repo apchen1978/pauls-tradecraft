@@ -2021,3 +2021,76 @@ for(const lang of ['zh','en']) test(`Answer first, for all six products: region,
     if(i===3) await expect(answer.locator('.ans-where')).toHaveText(zh?'阿拉伯聯合大公國':'United Arab Emirates')
   }
 })
+
+for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an open company leads straight to the buyer · ${lang}`,async({page})=>{
+  const zh=lang==='zh', errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
+  await expect(page.locator('#marketsHint')).toBeInViewport()
+  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 6 款產品':'Swipe · 6 products')
+  expect((await page.locator('#list .lead').first().boundingBox()).y).toBeLessThan(844)
+  for(let i=0;i<6;i++){
+    await page.locator(`[data-market="${i}"]`).click()
+    await page.locator('#list [data-open]').first().click()
+    const next=page.locator('#drawer [data-next-talk]')
+    // In reach without scrolling, on every tab.
+    for(const tab of ['overview','qualification','contact']){
+      await page.locator('#drawer #tab-'+tab).click()
+      await expect(next).toBeInViewport({ratio:1})
+    }
+    await next.click()
+    await expect(page.locator('#drawer')).toBeHidden()
+    const line=page.locator('.buyer-rehearsal:visible .rh-line')
+    await expect(line).toBeInViewport()
+    await expect(line).toBeFocused()
+    await expect(page.locator('#steps li').nth(3)).toHaveClass(/is-done/)
+  }
+  // No buyer to practise with, no button.
+  await page.locator('[data-market="0"]').click()
+  await page.locator('[data-open=ae1]').click()
+  await page.locator('#drawer .manage [data-action=out]').click()
+  await page.locator('#list [data-open]').first().click()
+  await expect(page.locator('#drawer')).toBeVisible()
+  await expect(page.locator('[data-next-talk]')).toHaveCount(0)
+  await page.setViewportSize({width:1440,height:900})
+  await expect(page.locator('#marketsHint')).toBeHidden()
+  await expect(page.locator('[data-next-talk]')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+for(const width of [1440,390]) test(`All six trial desks share one layout: large picture, buyer, result, no overlap while scrolling · ${width}`,async({page})=>{
+  const desks=['#wallDesk','#curtainDesk','#luggageDesk','#supplyDesk','#petDesk','#umbrellaDesk']
+  await page.setViewportSize({width,height:900})
+  await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
+  for(let i=0;i<6;i++){
+    await page.locator(`[data-market="${i}"]`).click()
+    const desk=page.locator(desks[i]), art=desk.locator('img[class$="-art"]')
+    await expect(art).toBeVisible()
+    for(const talking of [false,true]){
+      if(talking) await desk.locator('[data-rh=start]').click()
+      const seen=await desk.evaluate(async d=>{
+        const img=d.querySelector('img[class$="-art"]'), box=e=>e.getBoundingClientRect(), o=box(d), a=box(img), k=box(d.querySelector('.buyer-rehearsal'))
+        const result=d.querySelector('.winner'), top=o.top+scrollY
+        let overlap=0
+        for(let y=top-600;result&&y<top+d.offsetHeight;y+=120){
+          scrollTo(0,y)
+          await new Promise(r=>requestAnimationFrame(r))
+          const p=box(img), q=box(result)
+          if(p.right>q.left+2&&q.right>p.left+2) overlap=Math.max(overlap,Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top))
+        }
+        return {left:a.left-o.left,share:a.width/o.width,buyer:(k.left-o.left)/o.width,overlap,loaded:img.naturalWidth>0}
+      })
+      expect(seen.left,desks[i]).toBeLessThan(2)
+      expect(seen.overlap,desks[i]).toBeLessThanOrEqual(0)
+      if(width===1440){
+        expect(seen.share).toBeGreaterThan(.45)
+        expect(seen.buyer).toBeGreaterThan(.5)
+      } else expect(seen.share).toBeGreaterThan(.95)
+    }
+  }
+  // The walkthrough has its own picture of the bag, so it is not shown twice.
+  await page.goto('/prototype/trade-radar/?task=P&lang=zh')
+  await expect(page.locator('#journey .pack img')).toBeVisible()
+  await expect(page.locator('.backpack-art')).toBeHidden()
+})

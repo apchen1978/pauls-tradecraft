@@ -2,8 +2,8 @@ import { freightCase, sampleTerms } from './freight.js?v=2'
 import { openResearch, recentCount } from './research.js?v=43'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
-import { renderSteps, bindSteps, markStep, forgetSteps } from './steps.js?v=2'
-import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=1'
+import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=3'
+import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=7'
 import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=10'
@@ -21,7 +21,7 @@ import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, rende
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=15'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=16'
 import { renderGuide, tier, tierClass } from './guide.js?v=9'
 import { firstOrder, updateCost } from './first-order.js?v=4'
 
@@ -318,6 +318,7 @@ function shell() {
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' || m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+  $('marketsHint').textContent=t(`← Swipe · ${markets.length} products →`,`← 左右滑動 · ${markets.length} 款產品 →`)
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
   if(chosen && strip.scrollWidth>strip.clientWidth) strip.scrollLeft=chosen.offsetLeft-strip.offsetLeft-12
@@ -391,7 +392,7 @@ function tools() {
   $('radar-kpi').innerHTML=stats.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span>
     <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
   const shortCount=ids('short').length
-  $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b>${count(k)}</b></button>`).join('')}</div>
+  $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b${count(k)?'':' class="zero"'}>${count(k)}</b></button>`).join('')}</div>
     <div class="toolbar">
     ${view!=='short'&&shortCount>=2?`<button id="openCompare" type="button">${t(`Compare (${shortCount})`,`並排比較 (${shortCount})`)}</button>`:''}
     <button type="button" id="listMore" aria-expanded="${listMore}" aria-controls="moreTools">${t('More','更多')}</button></div></div>
@@ -401,8 +402,8 @@ function tools() {
     <button id="export" ${visible.length?'':'disabled'}>${icon('down')} ${t('CSV','下載 CSV')}</button></div>
     ${renderLensBar(lens,zh)}</div>
     <div class="meta" aria-live="polite">${view==='all'&&deskMarket()?`<b>${t('Where: ','地區：')}${deskMarket()==='sg'?t('Singapore (100 units) and UAE (500 units)','新加坡（100 件）＋ 阿聯（500 件）'):label(markets.find(m=>m.id===deskMarket()).country)}</b> · `:''}${view==='all'?
-      t(`${visible.length} of ${report.available} companies<span class="extra"> · Duplicates merged: ${report.duplicates}</span>`,`顯示 ${visible.length} / ${report.available} 家<span class="extra"> · 已合併 ${report.duplicates} 筆重複</span>`):
-      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?' · '+t('Every row still needs verification','每一家都待查證'):''}</div>
+      t(`<span class="extra">${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates} · </span>`,`<span class="extra">顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複 · </span>`):
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
 
@@ -613,7 +614,10 @@ function detail() {
       <strong>${esc(r.contact??t('No inbox on file','尚無信箱'))}</strong><p>${contactAdvice(r)}</p></div>
     <div class="colleague"></div>
     <button type="button" class="print-brief" data-print-brief>${t('Print this company · PDF','列印這家公司 · PDF')}</button>`
-  renderDossier(panel,r.id,head,{overview,evidence,qualification,contact},zh)
+  // On a phone the company covers the page, so the way to step 4 comes along.
+  const foot=mobile.matches&&!$('buyerCard').hidden&&!$('buyerCard').querySelector('button')?.disabled?
+    `<button type="button" data-next-talk>${t('Next: practise with the buyer','下一步：和買家練習')}</button>`:''
+  renderDossier(panel,r.id,head,{overview,evidence,qualification,contact},zh,foot)
   attachAssociate(panel,r,zh,category(r),approach(r),refs(r),blocked,gate,verifiedProductQuestion(r))
 }
 const lower=s=>s.charAt(0).toLowerCase()+s.slice(1)
@@ -685,8 +689,8 @@ function render() {
   else { deck.hidden=true; deck.replaceChildren() }
   $('list').hidden=comparing
   list()
-  detail()
   terms()
+  detail()
 }
 async function refresh() {
   const version=++refreshVersion
@@ -956,6 +960,12 @@ document.addEventListener('click',async e=>{
     const target=`[data-id="${id}"][data-action="${action}"]`
     const parent=inDrawer && $('drawer').open?$('drawer'):inPanel?$('panel'):$('list')
     parent.querySelector(target)?.focus({preventScroll:true})
+  }
+  if('nextTalk' in b.dataset) {
+    // Closing hands focus back to the row first; the talk takes over after that.
+    $('drawer').addEventListener('close',()=>setTimeout(startTalk),{once:true})
+    $('drawer').close()
+    return
   }
   if(b.id==='listMore') {
     listMore=!listMore

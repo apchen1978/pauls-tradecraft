@@ -39,7 +39,7 @@ for (const width of [1440, 390]) {
       await page.locator("#lang").click();
       await expect(page.locator("#status")).toContainText("concept image");
       await expect(image).toHaveAttribute("alt", /concept image/);
-      await expect(page.locator("#bayNightFilm")).toHaveAttribute("href", "https://youtu.be/RzeHUf38DJc");
+      await expect(page.locator("#bayNightFilm")).toHaveAttribute("href", "https://youtu.be/-y2LkT6mdGY");
       await expect(page.locator("#portfolioHome")).toBeVisible();
       await expect(page.locator("#headerOtherRooms")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`fallback-${width}-en.png`), fullPage: true });
@@ -47,7 +47,7 @@ for (const width of [1440, 390]) {
       await page.context().route("https://youtu.be/**", (route) => route.fulfill({ status: 200, body: "" }));
       await page.locator("#bayNightFilm").click();
       const popup = await popupPromise;
-      await popup.waitForURL("https://youtu.be/RzeHUf38DJc");
+      await popup.waitForURL("https://youtu.be/-y2LkT6mdGY");
       await popup.close();
       await page.locator("#headerOtherRooms").click();
       await expect(page.locator(".travel-door-dialog")).toBeVisible();

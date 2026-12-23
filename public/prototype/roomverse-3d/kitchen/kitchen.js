@@ -10359,6 +10359,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     const look = MOOD_LOOK[name]; if (!look) return;
     currentMood = name;
     bayNightDetails?.setDiningVisible(!look.tableware);
+    bayNightDetails?.setMood(name);
     if (name === "thanksgiving") requestThanksgivingPictures();
     applyTablePhone(name);
     applyMorningTouches(name);
@@ -10569,31 +10570,136 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     cup.name = "bay-night-blue-coffee";
     cup.position.set(x, surfaceY + 0.008, z);
     scene.add(cup);
-    const glaze = new THREE.MeshStandardMaterial({ color: 0x32658a, roughness: 0.34 });
-    const ceramic = new THREE.MeshStandardMaterial({ color: 0xb7cbd4, roughness: 0.47 });
-    const coffee = new THREE.MeshStandardMaterial({ color: 0x28190e, roughness: 0.28 });
-    const lathe = (profile) => new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 48);
-    const part = (g, m, y = 0) => { const mesh = new THREE.Mesh(g, m); mesh.position.y = y; mesh.castShadow = true; mesh.receiveShadow = true; cup.add(mesh); };
-    part(lathe([[0,0],[.033,0],[.0375,.0035],[.040,.008],[.040,.09],[.0392,.0944],[.0376,.0952],[.0356,.0948],[.0342,.09],[.0342,.014],[.032,.011],[0,.011]]), glaze);
-    const handle = new THREE.CatmullRomCurve3([[.039,.069,0],[.057,.072,0],[.067,.059,0],[.066,.041,0],[.054,.029,0],[.038,.028,0]].map(v => new THREE.Vector3(...v)));
-    part(new THREE.TubeGeometry(handle, 24, .0048, 10, false), glaze);
-    part(new THREE.CircleGeometry(.0338, 48).rotateX(-Math.PI / 2), coffee, .080);
-    part(lathe([[0,0],[.052,0],[.066,.002],[.074,.009],[.074,.011],[.067,.013],[.050,.008],[0,.008]]), ceramic, -.008);
-    const canvas = document.createElement("canvas");
-    canvas.width = 72; canvas.height = 128;
-    const ctx = canvas.getContext("2d"), pixels = ctx.createImageData(72, 128);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
-    const mistMaterial = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, opacity: .82 });
-    const mist = (name, location, scale) => {
-      const sprite = new THREE.Sprite(mistMaterial);
-      sprite.name = name; sprite.center.set(.5, 0); sprite.position.set(...location);
-      sprite.scale.set(scale, scale * 1.84, 1); sprite.raycast = () => {}; scene.add(sprite);
-      return sprite;
+    // Paul 2026-12-23 (make the blue cup and its steam look real): a hand-thrown stoneware mug. A blue glaze that pools dark in the belly and breaks to brown at the lip and on the
+    // handle's edges, iron specks, faint throwing rings, a bare clay foot, an oat-coloured inside and saucer, and coffee with a paler ring where it meets the wall.
+    const speckCanvas = document.createElement("canvas"); speckCanvas.width = speckCanvas.height = 512;
+    {
+      const c = speckCanvas.getContext("2d"); let seed = 19; const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+      c.fillStyle = "#f4f4f4"; c.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 260; i++) { // glaze runs: long soft streaks, lighter and darker
+        const x = random() * 512, y = random() * 512, h = 60 + random() * 190, w = 2 + random() * 9, tone = random() > 0.5 ? "255,255,255" : "120,130,150";
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(${tone},0)`); g.addColorStop(0.5, `rgba(${tone},${0.10 + random() * 0.14})`); g.addColorStop(1, `rgba(${tone},0)`);
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+      }
+      for (let i = 0; i < 420; i++) { const big = random() > 0.9; c.fillStyle = `rgba(48,34,26,${0.25 + random() * 0.45})`; c.beginPath(); c.ellipse(random() * 512, random() * 512, big ? 2.6 : 0.7 + random(), big ? 2.0 : 0.7 + random(), random() * 3, 0, Math.PI * 2); c.fill(); }
+    }
+    const speckMap = new THREE.CanvasTexture(speckCanvas); speckMap.colorSpace = THREE.SRGBColorSpace; speckMap.wrapS = speckMap.wrapT = THREE.RepeatWrapping; speckMap.anisotropy = 8;
+    const glaze = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: speckMap, vertexColors: true, roughness: 0.42, clearcoat: 0.65, clearcoatRoughness: 0.16, envMap: reflectionEnv });
+    const coffee = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.05, envMap: reflectionEnv });
+    materials.cupGlaze = glaze; reflectiveBase.cupGlaze = 0.42; materials.cupCoffee = coffee; reflectiveBase.cupCoffee = 0.22; // the reflections follow the mood like every other glaze
+    applyReflections(currentMood);
+    const mixTone = (from, to, t) => new THREE.Color(from).lerp(new THREE.Color(to), THREE.MathUtils.clamp(t, 0, 1));
+    const DEEP = 0x1b4468, BLUE = 0x376d96, BREAK = 0x8a5f3f, CLAY = 0xa57c58, OAT = 0xd9ccb2;
+    const painted = (geometry, colorAt) => {
+      const p = geometry.attributes.position, colors = [];
+      for (let i = 0; i < p.count; i++) colorAt(p.getX(i), p.getY(i), p.getZ(i), i).toArray(colors, i * 3);
+      geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); return geometry;
     };
-    const blueSteam = mist("bay-night-blue-coffee-steam", [x, surfaceY + .101, z], .12);
-    const seatSteam = mist("bay-night-window-coffee-steam", [-2.145, .591, -1.265], .105);
+    const lathe = (outline, segments = 64) => { // a smooth turned form; the picture is laid on in centimetres so specks keep their size
+      const curve = new THREE.SplineCurve(outline.map(([x0, y0]) => new THREE.Vector2(x0, y0))), points = curve.getPoints(outline.length * 3);
+      points[0].x = points[points.length - 1].x = 0; for (const point of points) point.x = Math.max(0, point.x);
+      const geometry = new THREE.LatheGeometry(points, segments), { uv } = geometry.attributes; let run = 0; const along = points.map((point, i) => (run += i ? point.distanceTo(points[i - 1]) : 0));
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, along[i % points.length] / 0.12);
+      return geometry;
+    };
+    const part = (g, m, y = 0, casts = true) => { const mesh = new THREE.Mesh(g, m); mesh.position.y = y; mesh.castShadow = casts; mesh.receiveShadow = true; cup.add(mesh); return mesh; };
+    const body = lathe([[0, .0022], [.018, .002], [.026, .0002], [.0292, .0004], [.0305, .003], [.0345, .0085], [.0383, .019], [.0398, .034], [.0397, .052], [.0389, .070], [.0384, .084], [.0386, .0915], [.0379, .0946], [.0366, .0952], [.0354, .0942], [.0349, .088], [.0352, .070], [.0360, .045], [.0345, .022], [.027, .011], [.012, .009], [0, .009]]);
+    { const p = body.attributes.position; // throwing rings, and the slight wobble no wheel avoids
+      for (let i = 0; i < p.count; i++) { const px = p.getX(i), py = p.getY(i), pz = p.getZ(i), a = Math.atan2(pz, px), k = 1 + 0.0045 * Math.sin(py * 900 + a) * THREE.MathUtils.smoothstep(py, .012, .03) + 0.005 * Math.sin(a * 2 + .8); p.setXYZ(i, px * k, py, pz * k); } }
+    const inner = (px, py, pz) => py > .0088 && Math.hypot(px, pz) < (py > .02 ? .0368 : .0275) && py < .0946;
+    painted(body, (px, py, pz) => {
+      const a = Math.atan2(pz, px), drip = .0092 + .0016 * Math.sin(a * 5 + 1) + .0010 * Math.sin(a * 11);
+      if (inner(px, py, pz)) return mixTone(OAT, BREAK, (py - .0905) / .005);
+      if (py < drip) return mixTone(CLAY, 0x7d5a3e, (py - drip + .0022) / .0022);
+      const height = (py - drip) / .085;
+      return mixTone(DEEP, BLUE, 0.15 + 0.95 * height + 0.10 * Math.sin(a * 3 + py * 60)).lerp(new THREE.Color(BREAK), 0.85 * THREE.MathUtils.smoothstep(py, .0895, .0945));
+    });
+    // A pulled strap handle: flat in section, wider where it is pressed onto the wall, thumb-high at the top.
+    const strap = (() => {
+      const curve = new THREE.CatmullRomCurve3([[.0355, .0745, 0], [.0480, .0785, 0], [.0610, .0735, 0], [.0672, .0590, 0], [.0640, .0425, 0], [.0535, .0300, 0], [.0362, .0245, 0]].map(v => new THREE.Vector3(...v)));
+      const steps = 36, around = 14, position = [], uv = [], index = [], colors = [], centre = new THREE.Vector3(), tangent = new THREE.Vector3();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, end = Math.pow(Math.abs(t * 2 - 1), 5), wide = .0072 + .0046 * end - .0008 * t, thick = .0036 + .0030 * end;
+        curve.getPointAt(t, centre); curve.getTangentAt(t, tangent);
+        for (let k = 0; k <= around; k++) {
+          const a = k / around * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), sx = Math.sign(c) * Math.pow(Math.abs(c), .75) * thick, sz = Math.sign(q) * Math.pow(Math.abs(q), .75) * wide;
+          position.push(centre.x - tangent.y * sx, centre.y + tangent.x * sx, sz); uv.push(k / around * .4, t);
+          mixTone(DEEP, BLUE, .75 - .5 * t).lerp(new THREE.Color(BREAK), .55 * Math.pow(Math.abs(q), 6) * (1 - end)).toArray(colors, colors.length);
+          if (i < steps && k < around) { const b0 = i * (around + 1) + k; index.push(b0, b0 + 1, b0 + around + 1, b0 + 1, b0 + around + 2, b0 + around + 1); }
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      g.setIndex(index); g.computeVertexNormals(); return g;
+    })();
+    const saucer = lathe([[0, .0015], [.024, .0015], [.030, 0], [.033, .0006], [.050, .0030], [.066, .0072], [.0735, .0112], [.0748, .0124], [.0738, .0134], [.0660, .0104], [.0500, .0066], [.0355, .0062], [.0325, .0078], [.0300, .0068], [.012, .0066], [0, .0066]]);
+    painted(saucer, (px, py, pz) => { const q = Math.hypot(px, pz), a = Math.atan2(pz, px); return mixTone(OAT, BLUE, THREE.MathUtils.smoothstep(q, .0655 + .0012 * Math.sin(a * 6), .0705)).lerp(new THREE.Color(BREAK), .75 * THREE.MathUtils.smoothstep(q, .0728, .0745)); });
+    body.computeVertexNormals(); { const n = body.attributes.normal, rows = n.count / 65; for (let i = 0; i < rows; i++) { const j = n.count - rows + i, v = new THREE.Vector3(n.getX(i) + n.getX(j), n.getY(i) + n.getY(j), n.getZ(i) + n.getZ(j)).normalize(); n.setXYZ(i, v.x, v.y, v.z); n.setXYZ(j, v.x, v.y, v.z); } } // no seam where the turn closes
+    { const { uv, position: q } = saucer.attributes; for (let i = 0; i < uv.count; i++) uv.setXY(i, q.getX(i) / .16 + .3, q.getZ(i) / .16 + .6); } // laid on flat, so the specks do not pinch in the middle
+    saucer.translate(0, -.0078, 0);
+    const stoneware = mergeGeometries([body, strap, saucer], false); [body, strap, saucer].forEach(g => g.dispose());
+    part(stoneware, glaze);
+    // The coffee climbs the wall a hair, is thin and red-brown there, nearly black in the middle, with a few last bubbles at one side.
+    const surface = new THREE.LatheGeometry([[.0352, .0012], [.0344, .0004], [.0330, .0001], [.0300, 0], [.0200, 0], [.0090, 0], [0, 0]].map(v => new THREE.Vector2(...v)), 48);
+    painted(surface, (px, py, pz) => { const q = Math.hypot(px, pz) / .0352; return mixTone(0x1a0d07, 0x3a1d0e, q * q).lerp(new THREE.Color(0x9a6234), .9 * THREE.MathUtils.smoothstep(q, .925, .985)); });
+    const bubbles = [[2.3, .0318, .0011], [2.42, .0322, .0008], [2.52, .0314, .0013], [2.66, .0321, .0009], [2.2, .0305, .0007], [.7, .0320, .0009], [.82, .0316, .0006]].map(([a, q, size]) => painted(new THREE.SphereGeometry(size, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(Math.cos(a) * q, .0002, Math.sin(a) * q), () => new THREE.Color(0xb98755)));
+    part(mergeGeometries([surface, ...bubbles], false), coffee, .0800, false);
+    // A soft shadow where the saucer meets the wood; it keeps the cup on the table in the moods with flat light.
+    const shadeCanvas = document.createElement("canvas"); shadeCanvas.width = shadeCanvas.height = 128;
+    { const c = shadeCanvas.getContext("2d"), g = c.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, "rgba(30,16,8,.62)"); g.addColorStop(.52, "rgba(30,16,8,.50)"); g.addColorStop(.74, "rgba(30,16,8,.16)"); g.addColorStop(1, "rgba(30,16,8,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }
+    const shadeMap = new THREE.CanvasTexture(shadeCanvas); shadeMap.colorSpace = THREE.SRGBColorSpace;
+    const contact = new THREE.MeshBasicMaterial({ map: shadeMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    { const mesh = part(new THREE.PlaneGeometry(.20, .20).rotateX(-Math.PI / 2), contact, -.0072, false); mesh.receiveShadow = false; mesh.raycast = () => {}; }
+    // Steam, drawn on the graphics card: a low mist over the coffee draws together into two sheets that sway, roll at their edges, tear and thin out. It always stands upright and turns to face the visitor.
+    // The two cups (dining table, window side table) share the program and differ in size and seed.
+    const steamMaterials = [];
+    const mist = (name, location, width, seed) => {
+      const material = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, toneMapped: false,
+        uniforms: { time: { value: 0 }, seed: { value: seed }, tint: { value: new THREE.Color(1, 1, 1) }, strength: { value: .5 } },
+        vertexShader: `varying vec2 at;
+          void main() {
+            at = uv;
+            vec3 right = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
+            vec3 foot = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+            gl_Position = projectionMatrix * viewMatrix * vec4(foot + right * position.x + vec3(0.0, position.y, 0.0), 1.0);
+          }`,
+        fragmentShader: `precision highp float;
+          varying vec2 at; uniform float time, seed, strength; uniform vec3 tint;
+          float hash(vec2 p) { p = mod(p, 289.0); vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+          float noise(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+          float cloud(vec2 p) { return 0.55 * noise(p) + 0.29 * noise(p * 2.03 + 7.1) + 0.16 * noise(p * 4.1 + 3.7); }
+          float bell(float v) { return exp(-v * v); }
+          float sheet(float x, float y, float k) {
+            float rise = y * 2.7 - time * 0.36 + 200.0;
+            float middle = (cloud(vec2(rise, k * 11.0 + seed)) - 0.5) * mix(0.12, 1.7, y) + (k - 0.5) * mix(0.30, 0.10, y);
+            float wide = mix(0.15, 0.42, y) * (0.6 + 0.8 * noise(vec2(rise * 0.9, k * 5.0 + seed + 20.0)));
+            float d = (x - middle) / wide;
+            float veil = bell(d * 1.15) * 0.62;
+            float roll = bell((d - 0.72) / 0.42) * 0.42 * noise(vec2(rise * 1.1, seed + 40.0 + k)) + bell((d + 0.78) / 0.46) * 0.36 * noise(vec2(rise * 1.1, seed + 60.0 + k)); // curled edges catch more light, now on one side, now on the other
+            float torn = smoothstep(0.26, 0.66, cloud(vec2((x - middle) * 2.2 + 50.0, y * 3.4 - time * 0.46 + k * 9.0 + seed + 200.0)));
+            return (veil + roll) * mix(1.0, torn, smoothstep(0.05, 0.45, y));
+          }
+          void main() {
+            float x = at.x * 2.0 - 1.0, y = at.y;
+            float low = bell(x * 2.9) * smoothstep(0.22, 0.09, y) * 0.26 * cloud(vec2(x * 3.0 + seed + 50.0, y * 5.0 - time * 0.3 + 200.0));
+            float body = (sheet(x, y, 0.0) + 0.7 * sheet(x, y, 1.0)) * smoothstep(0.05, 0.24, y) * (1.0 - y) * sqrt(1.0 - y);
+            float alpha = (low + body) * strength * smoothstep(1.0, 0.62, abs(x)) * smoothstep(0.02, 0.08, y);
+            gl_FragColor = vec4(tint, clamp(alpha, 0.0, 0.6));
+          }`,
+      });
+      steamMaterials.push(material);
+      const height = width * 1.75, mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height).translate(0, height / 2 - width * .09, 0), material);
+      mesh.name = name; mesh.position.set(...location); mesh.renderOrder = 5; mesh.raycast = () => {}; scene.add(mesh);
+      return mesh;
+    };
+    const blueSteam = mist("bay-night-blue-coffee-steam", [x, surfaceY + .101, z], .135, 3.1);
+    const seatSteam = mist("bay-night-window-coffee-steam", [-2.145, .591, -1.265], .105, 8.6);
+    // Steam only shows the light around it: brighter by day, warm and low at night.
+    const STEAM_LIGHT = { daylight: [0xffffff, .56], golden: [0xfff0d8, .54], sunday: [0xffffff, .54], night: [0xffe2bc, .44], movie: [0xe6dfe6, .34] };
+    const lightSteam = (name) => { const [hex, strength] = STEAM_LIGHT[name] || [0xffe8c8, .34]; for (const material of steamMaterials) { material.uniforms.tint.value.set(hex).convertLinearToSRGB(); material.uniforms.strength.value = strength; } };
+    lightSteam(currentMood);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const probe = new THREE.Vector3();
     const leafCentre = leaf?.geometry.boundingSphere.center.clone().applyMatrix4(leaf.matrixWorld);
@@ -10603,10 +10709,11 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       return Math.abs(probe.x) <= 1.16 && Math.abs(probe.y) <= 1.20 && probe.z > -1 && probe.z < 1;
     };
     let shown = true, alive = true, last = -Infinity, updates = 0;
-    const paint = (t) => { paintNookSteam(pixels, 2 * t + 3); ctx.putImageData(pixels, 0, 0); map.needsUpdate = true; };
-    paint(0);
+    const FRAME = matchMedia("(pointer: coarse)").matches ? 82 : 48; // ms between idle frames: steam at 12 a second looks jerky on a desk screen; phones keep the gentler pace
+    const paint = (t) => { for (const material of steamMaterials) material.uniforms.time.value = t % 540; };
+    paint(12);
     function update(now) {
-      if (!alive || document.hidden || motion.matches || now - last < 82) return;
+      if (!alive || document.hidden || motion.matches || now - last < FRAME) return;
       const plantVisible = visible(leafCentre);
       const steamVisible = (shown && visible(blueSteam.position)) || visible(seatSteam.position);
       if (!plantVisible && !steamVisible) return;
@@ -10620,28 +10727,31 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     let onscreen = true;
     const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; });
     observer.observe(stage);
-    // Reuse existing room renders where possible; a stopped room idles at no more than 12 frames per second.
+    // Reuse existing room renders where possible; a stopped room idles at no more than 12 frames per second on a phone, 20 on a desktop.
     const pulse = setInterval(() => {
-      if (onscreen && !document.hidden && !motion.matches && performance.now() - bayNightLastFrame >= 82 &&
+      if (onscreen && !document.hidden && !motion.matches && performance.now() - bayNightLastFrame >= FRAME &&
         (visible(leafCentre) || (shown && visible(blueSteam.position)) || visible(seatSteam.position))) render();
-    }, 84);
+    }, FRAME + 2);
     const resetMotion = () => {
       if (motion.matches) {
         if (leafHome) leaf.position.copy(leafHome);
-        paint(0);
+        paint(12);
       }
       render();
     };
     motion.addEventListener("change", resetMotion);
     return {
       update,
+      setMood: lightSteam,
       setDiningVisible(on) { shown = on; cup.visible = blueSteam.visible = on; },
-      info: () => ({ leaf: leaf?.position.toArray(), updates, cup: cup.position.toArray(), steam: blueSteam.position.toArray(), diningVisible: shown, reducedMotion: motion.matches }),
+      info: () => ({ leaf: leaf?.position.toArray(), updates, cup: cup.position.toArray(), steam: blueSteam.position.toArray(), steamTime: steamMaterials[0].uniforms.time.value, steamStrength: steamMaterials[0].uniforms.strength.value, diningVisible: shown, reducedMotion: motion.matches }),
       dispose() {
         alive = false; clearInterval(pulse); observer.disconnect(); motion.removeEventListener("change", resetMotion);
-        map.dispose(); mistMaterial.dispose();
+        for (const mesh of [blueSteam, seatSteam]) mesh.geometry.dispose();
+        for (const material of steamMaterials) material.dispose();
+        for (const texture of [speckMap, shadeMap]) texture.dispose();
         cup.traverse(o => o.geometry?.dispose());
-        for (const material of [glaze, ceramic, coffee]) material.dispose();
+        for (const material of [glaze, coffee, contact]) material.dispose();
         scene.remove(cup, blueSteam, seatSteam);
       },
     };

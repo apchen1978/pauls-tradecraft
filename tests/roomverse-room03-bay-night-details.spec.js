@@ -11,7 +11,7 @@ for (const [lang, width, reducedMotion, label] of [
     await page.emulateMedia({ reducedMotion });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/prototype/roomverse-3d/kitchen/?mood=daylight&lang=" + lang);
-    await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/RzeHUf38DJc");
+    await expect(page.getByRole("link",{name:new RegExp(label)})).toHaveAttribute("href", "https://youtu.be/-y2LkT6mdGY");
     await page.waitForFunction(() => window.__room03?.bayNightDetails()?.steam, null, { timeout: 120000 });
     const state = () => page.evaluate(() => window.__room03.bayNightDetails());
     const initial = await state();
@@ -23,6 +23,7 @@ for (const [lang, width, reducedMotion, label] of [
       expect(initial.updates).toBe(0);
       await page.evaluate(() => window.__room03.setMood("golden"));
       expect((await state()).leaf).toEqual(initial.leaf);
+      expect((await state()).steamTime, "one still curl when the visitor prefers less motion").toBe(initial.steamTime);
       expect((await state()).updates).toBe(0);
     } else {
       await page.evaluate(() => {
@@ -39,6 +40,11 @@ for (const [lang, width, reducedMotion, label] of [
         return next.updates > old.updates && next.leaf.some((value, i) => Math.abs(value - old.leaf[i]) > .0005);
       }, before);
       expect((await state()).reducedMotion).toBe(false);
+      await page.waitForFunction(old => window.__room03.bayNightDetails().steamTime !== old, (await state()).steamTime); // the steam moves
+      const golden = (await state()).steamStrength;
+      await page.evaluate(() => window.__room03.setMood("movie"));
+      expect((await state()).steamStrength, "steam shows less in the dark").toBeLessThan(golden);
+      await page.evaluate(() => window.__room03.setMood("golden"));
       await page.locator("#stage canvas").screenshot({ path: testInfo.outputPath("lemon-tree.png") });
       await page.evaluate(() => {
         const room = window.__room03;
@@ -63,7 +69,7 @@ for (const [lang, width] of [["zh", 1440], ["en", 390]]) {
     await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang + "&from=home");
     await expect(page.locator("#bayCover, #enter")).toHaveCount(0);
     await expect(page.locator("#kitchenRoom")).toHaveCount(1);
-    await expect(page.locator("#bayNightFilm")).toHaveAttribute("href","https://youtu.be/RzeHUf38DJc");
+    await expect(page.locator("#bayNightFilm")).toHaveAttribute("href","https://youtu.be/-y2LkT6mdGY");
     await expect(page.locator(".intro #bayNightFilm")).toBeVisible();
     await page.waitForFunction(() => window.__room03?.info().mood === "thanksgiving");
     await expect(page.locator("#stage canvas")).toBeInViewport({ ratio: .5 });
