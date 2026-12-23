@@ -1,4 +1,5 @@
 // Germany curtain desk: sell fabric or finished curtains? The answer changes who to check first.
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import {compareCurtain} from './curtain-routes.js?v=1'
 import {curtainBuyer} from './curtain-buyer.js?v=3'
 
@@ -11,7 +12,7 @@ const presets={
 }
 const offer={...curtainDefaults}
 
-export function resetCurtain(){Object.assign(offer,curtainDefaults)}
+export function resetCurtain(){Object.assign(offer,curtainDefaults);clearNext('curtain')}
 export const clearCurtainBuyer=curtainBuyer.clear
 
 // One line for research prompts, or '' while a needed quantity is missing.
@@ -54,6 +55,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     <p class="rh-live" id="curtainRehearsalLive" aria-live="polite"></p>
     <div id="curtainOutcome" aria-live="polite"></div>
   </div>`
+  let ctx={}
   const controls=el.querySelector('.desk-controls')
   const $=s=>el.querySelector(s)
   const supply=$('#curtainSupply'), metres=$('#curtainMetres'), pieces=$('#curtainPieces'), wash=$('#curtainWash'), outcome=$('#curtainOutcome')
@@ -70,7 +72,8 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     }
     const all=compareCurtain(offer)
     const rows=all?.filter(r=>!excluded.includes(r.buyer))??null
-    const best=rows?.find(r=>!r.gaps.length)
+    const best=firstOf('curtain',rows,r=>r.company)
+    ctx={company:best?.company??'',more:best?.next,kind:best?.kind,metres:offer.metres,pieces:offer.pieces}
     if(!rows) outcome.textContent=t('Enter a whole number from 1 to 1,000,000.','請輸入 1 到 1,000,000 的整數。')
     else{
       const unit=r=>r.kind==='fabric'?t('linear metres/colour','直米／每色'):t('pieces/colour','片／每色')
@@ -81,8 +84,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
         <small>${t('FIRST CHECK','優先查證')}　/　${t(`${fits} of ${rows.length} routes fit the terms`,`${rows.length} 條通路中有 ${fits} 條符合試算`)}</small>
         <h2>${best?label(best.title)+' · '+best.company:t('No route fits yet','暫無符合通路')}</h2>
         <p>${best?label(best.use):t('Review the quantity or the test report before quoting.','先檢查數量或測試報告，暫不報價。')}</p>
-        ${best?`<p><b>${t('Ask next: ','下一步先問：')}</b>${label(best.next)}</p>`:''}
-      </div>
+      </div>${nextHtml('curtain',ctx,zh)}
       <details class="curtain-review"><summary>${t(`Compare all ${rows.length} routes`,`對照 ${rows.length} 條通路`)}</summary>
         <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)} · ${t('Assumed cap','假設上限')} ${r.cap.toLocaleString('en-US')} ${unit(r)}</span><em>${status(r)}</em></li>`).join('')}</ul>
       </details>
@@ -97,7 +99,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     onCompare(draw())
   }
   el.onclick=e=>{
-    if(curtainBuyer.click(e.target)) return
+    if(curtainBuyer.click(e.target)||nextClick(e.target,'curtain',ctx,zh,draw,el)) return
     const next=presets[e.target.closest('[data-curtain-preset]')?.dataset.curtainPreset]
     if(!next) return
     Object.assign(offer,next)

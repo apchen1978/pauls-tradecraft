@@ -1,3 +1,4 @@
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import {petRoutes} from './pet-routes.js'
 import {resolveHandoffScenario} from './moq-rules.js?v=3'
 import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=6'
@@ -50,6 +51,7 @@ const offer=readSavedOffer()??{...defaults}
 
 export function resetPet(){
   Object.assign(offer,defaults)
+  clearNext('pet')
   clearSavedOffer()
 }
 
@@ -92,10 +94,12 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     <div id="petOutcome" aria-live="polite"></div>
   </div>`
   const controls=el.querySelector('.desk-controls')
+  let ctx={}
   const moq=el.querySelector('#petMoq'), mixed=el.querySelector('#petMixed'), outcome=el.querySelector('#petOutcome'), trialStatus=el.querySelector('#petTrialStatus')
   function draw(){
     const rows=comparePet(offer.moq,offer.mixed)?.filter(r=>!excluded.includes(r.buyer))??null
-    const best=rows?.find(r=>!r.gaps.length)
+    const best=firstOf('pet',rows,r=>r.company)
+    ctx={company:best?.company??'',more:best?.next,mixed:offer.mixed,moq:offer.moq}
     const isCustom=offer.moq!==defaults.moq||offer.mixed!==defaults.mixed
     for(const b of controls.querySelectorAll('[data-pet-moq]'))b.setAttribute('aria-pressed',Number(b.dataset.petMoq)===offer.moq&&offer.mixed)
     const resetBtn=controls.querySelector('[data-pet-reset]')
@@ -117,8 +121,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
         <small>${t('FIRST CHECK','優先查證')}　/　${summary}</small>
         <h2>${best?label(best.title)+' · '+best.company:t('No eligible route','暫無符合通路')}</h2>
         <p>${best?label(best.use):rows.length?t('Review the minimum or mixed-colour terms before quoting.','先檢查起訂量與混色條件，暫不報價。'):t('Restore a lead from Excluded.','請從排除名單還原企業。')}</p>
-        ${best?`<p><b>${t('Ask next: ','下一步先問：')}</b>${label(best.next)}</p>`:''}
-      </div>
+      </div>${nextHtml('pet',ctx,zh)}
       ${rows.length?`<details class="pet-review"><summary>${t('Compare trial limits and evidence','對照各家試單上限與證據')}</summary>
         <p>${t('Check eligible retailers first, then other channels. Start with the smallest feasible lot limit in each group.','先看符合條件的零售通路，再看其他通路。同組先查單批上限較小、適合試單的對象。')}</p>
         <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)} · ${t('Assumed limit','假設上限')} ${r.qty}</span>
@@ -168,6 +171,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     onCompare(draw())
   }
   el.onclick=e=>{
+    if(nextClick(e.target,'pet',ctx,zh,draw,el)) return
     // Rehearsal buttons only change the simulated buyer, never the trial terms or the ranking.
     if(rehearsalClick(e.target)) return
     if(e.target.closest('.pet-handoff-dismiss')){

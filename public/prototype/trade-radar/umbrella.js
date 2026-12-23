@@ -1,5 +1,6 @@
 // UK umbrella desk: print on stock, or make a new umbrella? The choice only sets up the conversation with the
 // simulated buyer Eleanor Shaw (synthetic account Alder Quay Gifts, uk0). It never changes scores or the ranking.
+import {clearNext,nextHtml,nextClick} from './next-answer.js?v=1'
 import {createBuyerPanel} from './buyer-panel.js?v=3'
 import {ENQUIRY,SUPPLIES,umbrellaConversation} from './umbrella-dialogue.js?v=1'
 
@@ -51,7 +52,7 @@ const buyer=createBuyerPanel({
 })
 
 export const clearUmbrellaBuyer=buyer.clear
-export function resetUmbrella(){state.supply='unsure';buyer.clear()}
+export function resetUmbrella(){state.supply='unsure';buyer.clear();clearNext('umbrella')}
 
 export function umbrellaDesk(el,zh,excluded=[]){
   const t=(en,cn)=>zh?cn:en
@@ -68,15 +69,17 @@ export function umbrellaDesk(el,zh,excluded=[]){
     <div class="desk-controls"><div class="presets" role="group" aria-label="${t('What can you supply?','你能供什麼？')}">${SUPPLIES.map(id=>`<button type="button" data-umbrella-supply="${id}">${choices[id]}</button>`).join('')}</div></div>
     <section class="buyer-rehearsal" id="umbrellaRehearsal" aria-labelledby="umbrellaRehearsalTitle"></section>
     <p class="rh-live" id="umbrellaRehearsalLive" aria-live="polite"></p>
+    <div id="umbrellaNext"></div>
     <p class="fine">${t('This choice only changes the conversation, not the scores or the list. The enquiry and roles are synthetic.','這組選項只影響對話，不改分數或名單。詢單數量與職務分工皆為合成設定。')}</p>
   </div>`
   const controls=el.querySelector('.desk-controls')
   function draw(){
     for(const b of controls.querySelectorAll('[data-umbrella-supply]')) b.setAttribute('aria-pressed',String(b.dataset.umbrellaSupply===state.supply))
     buyer.render(el.querySelector('#umbrellaRehearsal'),{zh,supply:state.supply,excluded})
+    el.querySelector('#umbrellaNext').innerHTML=nextHtml('umbrella',{},zh)
   }
   el.onclick=e=>{
-    if(buyer.click(e.target)) return
+    if(buyer.click(e.target)||nextClick(e.target,'umbrella',{},zh,draw,el)) return
     const next=e.target.closest('[data-umbrella-supply]')?.dataset.umbrellaSupply
     if(!next) return
     state.supply=next

@@ -826,10 +826,14 @@ export function renderApiDialog(dialog, {
       </section>
     ` : `
       <section class="api-panel" id="apiPanelByok">
-        <div class="api-trust-bar">
-          <span>🔒 ${zh
-            ? '搜尋可能計費。金鑰只暫存在此分頁記憶體，關閉視窗即自動清空；請求由你的瀏覽器直連 Google 官方 API，完全不經過本站伺服器。'
-            : 'Charges may apply. Your key stays in browser memory only (cleared when closed) and connects directly to Google’s official API—never through this site.'}</span>
+        <div class="api-trust">
+          <h3>${zh ? '我們收不到你的金鑰。' : 'We never receive your key.'}</h3>
+          <ul>
+            <li>${zh ? '金鑰從你的瀏覽器直接送到 Google，不經過我們。這個網站也沒有存金鑰的地方。' : 'It goes straight from your browser to Google, not through us. This site has nowhere to store it.'}</li>
+            <li>${zh ? '關掉這個視窗，金鑰就清掉。' : 'Close this window and the key is cleared.'}</li>
+            <li>${zh ? '不用相信我們，可以自己查：按 F12，打開「網路」，看每一筆連線送去哪裡。' : 'You need not take our word for it. Press F12, open Network and see where every request goes.'}</li>
+          </ul>
+          <p>${zh ? '還是不放心，就用「複製貼回」，不需要金鑰。或開一把有用量上限的新金鑰，用完刪掉。費用由你的 Google 帳號支付。' : 'Still unsure? Use “Copy & paste”, which needs no key. Or make a new key with a spending limit and delete it afterwards. Google bills your account.'}</p>
         </div>
 
         <div class="api-key-row">
