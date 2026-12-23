@@ -1,0 +1,401 @@
+{
+ "schema": "trade-case/1",
+ "id": "uk-umbrella",
+ "title": "Folding umbrellas to the UK",
+ "run": {
+  "date": "2026-12-23",
+  "by": "an AI agent looked things up and a program did the sums",
+  "searches": 9,
+  "pages": 8
+ },
+ "product": {
+  "name": "Automatic folding umbrella",
+  "spec": "8 ribs · opens and closes by button · with sleeve",
+  "unit": "umbrellas",
+  "image": "../trade-radar/umbrella-1200.webp",
+  "moq": 200
+ },
+ "market": {
+  "name": "the UK",
+  "port": "Felixstowe",
+  "currency": "pounds",
+  "radar": "uk"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "peer",
+   "note": "Peers start at 200 to 500 per design and colour"
+  },
+  "price": {
+   "v": 6.2,
+   "basis": "yours",
+   "note": "Your price, including sea freight to the UK"
+  },
+  "goods": {
+   "v": 4.0,
+   "basis": "found",
+   "tiers": [
+    [
+     50,
+     5
+    ],
+    [
+     500,
+     4
+    ],
+    [
+     5000,
+     2
+    ]
+   ],
+   "src": "factory",
+   "note": "US$5 from 50, 4 from 500, 2 from 5,000"
+  },
+  "packing": {
+   "v": 0.15,
+   "basis": "assumed",
+   "note": "Sleeve and carton, our guess"
+  },
+  "cbmPerUnit": {
+   "v": 0.0015,
+   "basis": "assumed"
+  },
+  "freightPerCbm": {
+   "v": 85,
+   "basis": "found",
+   "src": "freight",
+   "note": "China to northern Europe is US$40 to 85. No Taiwan rate found"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "Export papers and customs, our guess"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "Not counted yet. Ask a lab about a wind test"
+  },
+  "shelf": {
+   "v": 23.04,
+   "basis": "found",
+   "src": "shelf",
+   "note": "Online price for an automatic umbrella. Others sell at £9.98 and £45"
+  },
+  "tax": {
+   "v": 20,
+   "basis": "found",
+   "src": "duty",
+   "note": "UK VAT"
+  },
+  "shopShare": {
+   "v": 50,
+   "basis": "found",
+   "src": "retail",
+   "note": "Shops often double the cost of accessories, a 50% margin"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "Our guess. US wholesalers run about 14% to 41%"
+  },
+  "duty": {
+   "v": 4,
+   "basis": "found",
+   "src": "duty",
+   "note": "Folding umbrellas, UK government tariff"
+  },
+  "fx": {
+   "v": 0.7821,
+   "basis": "found",
+   "src": "ecb",
+   "note": "Worked out from two ECB rates on 22 December"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 33,
+   "basis": "found",
+   "src": "sea",
+   "note": "Shanghai to Felixstowe takes about 28 to 35 days"
+  }
+ },
+ "companies": [
+  {
+   "name": "Promotional firm A",
+   "role": "Promotional umbrellas and printing",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "Sells many umbrellas for printing and buys some from abroad",
+     "src": "masked"
+    }
+   ],
+   "ask": "Which countries supply your folding umbrellas, and would you look at Taiwan?"
+  },
+  {
+   "name": "Umbrella shop B",
+   "role": "Umbrella shop with a trade site",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "Sells only umbrellas and runs a separate trade site",
+     "src": "masked"
+    }
+   ],
+   "ask": "Do you import the folding umbrellas on your trade site?"
+  },
+  {
+   "name": "Umbrella brand C",
+   "role": "British umbrella brand",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Has made umbrellas for decades and supplies large chains",
+     "src": "masked"
+    },
+    {
+     "t": "Also develops products to a client’s specification",
+     "src": "masked"
+    }
+   ],
+   "ask": "Do you buy folding umbrellas from outside factories?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "We make 8-rib folding umbrellas that open and close by button.",
+   "The minimum is 500, with a logo on the canopy or sleeve.",
+   "They can be paired with a backpack. Each is approved separately."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Contact purchasing by phone or website",
+    "note": "First ask who buys this kind of product."
+   },
+   {
+    "id": "expo",
+    "name": "Meet at Spring Fair, Birmingham",
+    "note": "7 to 10 February 2027 at the NEC. Visitor tickets are free.",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "One finished umbrella and one printed piece of canopy",
+   "Open width, folded length and weight",
+   "A record of how many times it was opened and closed"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Answer first, then send",
+    "note": "Ask if they print on stock or want a new umbrella."
+   },
+   {
+    "id": "send",
+    "name": "Send samples now",
+    "note": "Faster, but they may reach someone who never orders."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Existing design, no logo",
+   "means": "What the factory already makes",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "The fastest. The logo is printed in the UK.",
+   "src": "peer"
+  },
+  {
+   "id": "label",
+   "name": "Existing design, buyer’s logo",
+   "means": "Private label",
+   "setup": 100,
+   "perUnit": 0.35,
+   "mouldDays": 0,
+   "sampleDays": 8,
+   "makeDays": 30,
+   "note": "The factory prints the canopy and sleeve. The cost is our guess. A sample is US$30 to 80, refunded on large orders.",
+   "src": "peer"
+  },
+  {
+   "id": "new",
+   "name": "A new design",
+   "means": "OEM if the buyer designs it, ODM if the factory does",
+   "setup": 800,
+   "perUnit": 0.8,
+   "mouldDays": 20,
+   "sampleDays": 14,
+   "makeDays": 45,
+   "note": "A new handle or canopy. Cost and days are our guess.",
+   "src": "peer"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "Sea freight from Taiwan to the UK",
+   "who": "Ask two forwarders"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "Payment: how much deposit, and when the balance is due",
+   "who": "Factories often ask 30% as a deposit and 70% before shipping. You set the limit"
+  },
+  {
+   "id": "wind",
+   "stop": "deal",
+   "t": "How much wind must it stand, and by which test",
+   "who": "Ask the buyer and write it down"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "A firm factory quote and delivery date",
+   "who": "Ask at least two factories"
+  },
+  {
+   "id": "canopy",
+   "stop": "make",
+   "t": "Does the logo colour hold on coated cloth",
+   "who": "Print one piece and leave it in the sun before approval"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "Names and quantities match on the invoice, packing list and bill of lading",
+   "who": "Check line by line before shipping"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "Duty on folding umbrellas is 4%, paid by the buyer",
+    "src": "duty"
+   },
+   {
+    "t": "20% VAT is due on import",
+    "src": "duty"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Guangzhou Mangou: automatic three-fold umbrella",
+   "url": "https://mangou.en.made-in-china.com/product/qTOrCmzbbucP/China-Factory-Price-Custom-Logo-Top-Quality-Auto-Open-Close-3-Fold-Umbrella.html",
+   "kind": "factory site"
+  },
+  {
+   "id": "peer",
+   "title": "MM Umbrella: minimums, samples and payment",
+   "url": "https://mmumbrella.com/pricing/",
+   "kind": "factory site"
+  },
+  {
+   "id": "peer2",
+   "title": "OVIDA: 8-rib automatic umbrella",
+   "url": "https://www.ovidaumbrella.com/oem-custom-logo-automatic-open-close-foldable-umbrella-8-ribs-parasol-umbrella-wholesale-sombrillas-product/",
+   "kind": "factory site"
+  },
+  {
+   "id": "tw",
+   "title": "Yo Fu Umbrella, Taiwan: buying in bulk (Mar 2026)",
+   "url": "https://yfumbrella.com/how-to-import-umbrellas-in-bulk-customs-transportation-and-oem-details-yo-fu-umbrellas/",
+   "kind": "factory in Taiwan"
+  },
+  {
+   "id": "duty",
+   "title": "UK government tariff: 6601 91",
+   "url": "https://www.trade-tariff.service.gov.uk/commodities/6601910000",
+   "kind": "official"
+  },
+  {
+   "id": "shelf",
+   "title": "OnBuy: automatic folding umbrella",
+   "url": "https://www.onbuy.com/gb/p/windproof-automatic-folding-umbrella-compact-and~p244015989/",
+   "kind": "retail price"
+  },
+  {
+   "id": "retail",
+   "title": "Racklify: retail margins by category",
+   "url": "https://racklify.com/encyclopedia/retail-margin-benchmarks-typical-margins-by-category-and-what-to-expect/",
+   "kind": "industry summary"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo: US wholesale margins",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "industry summary"
+  },
+  {
+   "id": "ecb",
+   "title": "ECB reference rates (22 Dec 2026)",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "kind": "official"
+  },
+  {
+   "id": "freight",
+   "title": "Suaid Global: shared-container cost per m³",
+   "url": "https://suaidglobal.com/insights/lcl-cost-per-cbm/",
+   "kind": "reference price"
+  },
+  {
+   "id": "sea",
+   "title": "Tonlexing: Shenzhen to Felixstowe",
+   "url": "https://www.tonlexing.com/shipping-from-shenzhen-to-felixstowe/",
+   "kind": "reference price"
+  },
+  {
+   "id": "fair",
+   "title": "Spring Fair 2027",
+   "url": "https://www.springfair.com/plan-your-visit",
+   "kind": "official"
+  },
+  {
+   "id": "masked",
+   "title": "Company sites (names left out here)",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "hidden"
+  }
+ ],
+ "masked": true
+}

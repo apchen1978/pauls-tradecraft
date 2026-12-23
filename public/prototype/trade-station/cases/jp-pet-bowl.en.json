@@ -1,0 +1,449 @@
+{
+ "schema": "trade-case/1",
+ "id": "jp-pet-bowl",
+ "title": "Folding pet bowls to Japan",
+ "run": {
+  "date": "2026-12-23",
+  "by": "an AI agent looked things up and a program did the sums",
+  "searches": 14,
+  "pages": 6
+ },
+ "product": {
+  "name": "Silicone folding pet bowl",
+  "spec": "Large, 16 cm · about 100 g · with a metal clip",
+  "unit": "pcs",
+  "image": "../trade-radar/bowl-1200.webp?v=4",
+  "moq": 1000
+ },
+ "market": {
+  "name": "Japan",
+  "port": "Tokyo",
+  "currency": "yen",
+  "radar": "jp"
+ },
+ "inputs": {
+  "qty": {
+   "v": 1000,
+   "basis": "found",
+   "src": "kean",
+   "note": "Minimum order on a factory site"
+  },
+  "price": {
+   "v": 1.6,
+   "basis": "yours",
+   "note": "Your price, including sea freight to Tokyo"
+  },
+  "goods": {
+   "v": 0.74,
+   "basis": "found",
+   "src": "kean",
+   "note": "Listed on a factory site, not a firm quote. It does not say if delivery to port is included"
+  },
+  "packing": {
+   "v": 0.15,
+   "basis": "assumed",
+   "note": "Card and carton, our guess"
+  },
+  "cbmPerUnit": {
+   "v": 0.00056,
+   "basis": "assumed"
+  },
+  "freightPerCbm": {
+   "v": 90,
+   "basis": "assumed",
+   "src": "freight",
+   "note": "China to Japan is about US$30 to 90. No Taiwan rate found, so we use the top"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "Export papers and customs, our guess"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "src": "sgs",
+   "note": "Not counted yet. A similar SGS test is listed at HK$1,920, about US$250"
+  },
+  "shelf": {
+   "v": 980,
+   "basis": "found",
+   "src": "yahoo",
+   "note": "Similar bowls sell for about ¥460 to ¥1,000. One shop asks ¥3,860"
+  },
+  "tax": {
+   "v": 10,
+   "basis": "assumed",
+   "note": "Japanese consumption tax"
+  },
+  "shopShare": {
+   "v": 40,
+   "basis": "found",
+   "src": "margin",
+   "note": "A trade site says 30% to 45%"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "Our guess. US wholesalers run about 14% to 41%"
+  },
+  "duty": {
+   "v": 3.9,
+   "basis": "found",
+   "src": "tariff",
+   "note": "WTO rate for heading 3924; the code still needs checking"
+  },
+  "fx": {
+   "v": 161.6,
+   "basis": "found",
+   "src": "fx",
+   "note": "Close on 21 December"
+  },
+  "approveDays": {
+   "v": 5,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 6,
+   "basis": "found",
+   "src": "mol",
+   "note": "Tokyo to Keelung takes 6 days. This is the reverse trip"
+  }
+ },
+ "companies": [
+  {
+   "name": "Distributor A",
+   "role": "Pet goods distributor",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "Lists wholesale, import and export, and its own product planning",
+     "src": "masked"
+    },
+    {
+     "t": "Has depots across the country and a company abroad",
+     "src": "masked"
+    }
+   ],
+   "ask": "Apart from your company abroad, do you buy directly from factories in Asia?"
+  },
+  {
+   "name": "Brand B",
+   "role": "Pet brand and maker",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Lists making, selling, import and export",
+     "src": "masked"
+    },
+    {
+     "t": "Sells to many wholesalers at home",
+     "src": "masked"
+    }
+   ],
+   "ask": "Do you make your travel items, or also buy them finished?"
+  },
+  {
+   "name": "Brand C",
+   "role": "Pet brand and maker",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "YES",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Lists making, selling, import and export",
+     "src": "masked"
+    }
+   ],
+   "ask": "Do outside factories make any of your new items?"
+  },
+  {
+   "name": "Online shop D",
+   "role": "Online shop for pet bowls",
+   "buyer": "UNKNOWN",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "Sells a similar folding silicone bowl",
+     "src": "masked"
+    }
+   ],
+   "ask": "Who supplies this bowl, and would you consider another factory?"
+  },
+  {
+   "name": "Maker E",
+   "role": "Plastic goods maker",
+   "buyer": "PARTIAL",
+   "category": "PARTIAL",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "Has its own factories for home and pet goods",
+     "src": "masked"
+    }
+   ],
+   "ask": "Which of your pet items are made elsewhere?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "We make silicone folding bowls in two sizes, with a metal clip.",
+   "The minimum is 1,000, and we can add your logo.",
+   "Samples take about 7 days. We ship about 25 days after approval."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Contact purchasing by phone or website",
+    "note": "First ask who buys this kind of product."
+   },
+   {
+    "id": "expo",
+    "name": "Meet at the Tokyo pet fair",
+    "note": "1 April 2027 is for business visitors only. Stands are full, but you can still visit.",
+    "src": "expo"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "One of each size, in two colours",
+   "One page: size, weight, material, packing",
+   "Say if it is a mock-up or a production sample"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Answer first, then send",
+    "note": "Spend the money once you know they buy from Asia."
+   },
+   {
+    "id": "send",
+    "name": "Send samples now",
+    "note": "Faster, but they may reach someone who never orders."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Existing design, no logo",
+   "means": "What the factory already makes",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 7,
+   "note": "The factory ships stock colours in 7 days. It is the fastest, but others can buy the same bowl.",
+   "src": "mould"
+  },
+  {
+   "id": "label",
+   "name": "Existing design, buyer’s logo",
+   "means": "Private label",
+   "setup": 300,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 25,
+   "note": "Changing the mould for a logo costs about US$200 to 400, once. The factory says custom orders take 15 to 35 days.",
+   "src": "mould"
+  },
+  {
+   "id": "new",
+   "name": "A new design",
+   "means": "OEM if the buyer designs it, ODM if the factory does",
+   "setup": 1800,
+   "perUnit": 0,
+   "mouldDays": 28,
+   "sampleDays": 21,
+   "makeDays": 49,
+   "note": "A new mould costs about US$600 to 3,000 and takes the longest.",
+   "src": "mould"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "Sea freight from Taiwan to Tokyo",
+   "who": "Ask two forwarders"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "Payment: how much deposit, and when the balance is due",
+   "who": "Factories often ask 30% as a deposit and 70% before shipping. You set the limit"
+  },
+  {
+   "id": "test",
+   "stop": "deal",
+   "t": "Does the buyer want a test report, and who pays",
+   "who": "Ask the buyer, then a test lab"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "A firm factory quote and delivery date",
+   "who": "Ask at least two factories"
+  },
+  {
+   "id": "cert",
+   "stop": "make",
+   "t": "See the actual certificate for food-grade silicone",
+   "who": "The factory site claims it but shows no number",
+   "src": "kean"
+  },
+  {
+   "id": "hs",
+   "stop": "ship",
+   "t": "Customs code for silicone: plastic or rubber",
+   "who": "Ask a customs broker in Japan"
+  },
+  {
+   "id": "law",
+   "stop": "ship",
+   "t": "Pet bowls need no food filing. Ask them to confirm",
+   "who": "Ask the quarantine office or the importer",
+   "src": "osaka"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "Names and quantities match on the invoice, packing list and bill of lading",
+   "who": "Check line by line before shipping"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "Duty on plastic tableware and household goods is 3.9%, paid by the buyer",
+    "src": "tariff"
+   },
+   {
+    "t": "Pet bowls fall outside the pet food law",
+    "src": "petlaw"
+   },
+   {
+    "t": "Goods not meant for people to eat or drink from need no food filing",
+    "src": "osaka"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "tariff",
+   "title": "Japan customs tariff, chapter 39 (3 Dec 2026)",
+   "url": "https://www.customs.go.jp/tariff/2026_12_03/data/j_39.htm",
+   "kind": "official"
+  },
+  {
+   "id": "mould",
+   "title": "Mitour Silicone: OEM guide for pet products",
+   "url": "https://www.mymitour.com/custom-silicone-pet-products-oem-guide",
+   "kind": "factory site"
+  },
+  {
+   "id": "kean",
+   "title": "Kean Silicone: folding dog bowls",
+   "url": "https://www.keansilicone.com/dog-water-bottle/Collapsible_Dog_Bowl_Wholesale_2642.html",
+   "kind": "factory site"
+  },
+  {
+   "id": "yahoo",
+   "title": "Yahoo! Shopping Japan: folding silicone bowls",
+   "url": "https://shopping.yahoo.co.jp/search/%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%9C%E3%82%A6%E3%83%AB%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF/32687/",
+   "kind": "retail price"
+  },
+  {
+   "id": "margin",
+   "title": "Pet shop guide: margins on goods",
+   "url": "https://kaigyou.more-andf.jp/pnl-simulator/pet-shop",
+   "kind": "trade site"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo: US wholesale margins",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "industry summary"
+  },
+  {
+   "id": "fx",
+   "title": "OANDA: dollar and yen",
+   "url": "https://www.oanda.jp/lab-education/market_news/report_usdjpy_20261222/",
+   "kind": "exchange rate"
+  },
+  {
+   "id": "mol",
+   "title": "MOL Logistics: Tokyo to Keelung schedule",
+   "url": "https://www.mol-logistics-group.com/hubfs/mol-logistics-group.com/file/services/sea/lcl/KEL_Schedule-update-2026-Apr-27-1.pdf?hsLang=en",
+   "kind": "sailing schedule"
+  },
+  {
+   "id": "freight",
+   "title": "UPFreights: China to Japan by sea",
+   "url": "https://upfreights.com/shipping-china-to-japan",
+   "kind": "reference price"
+  },
+  {
+   "id": "sgs",
+   "title": "SGS: cookware food-contact test",
+   "url": "https://ticmall.sgs.com/tc/service_details/hl-cookware-food-contact-material-test-service-us-market",
+   "kind": "reference price"
+  },
+  {
+   "id": "petlaw",
+   "title": "Rules for pet goods in Japan (2017)",
+   "url": "https://netshop.impress.co.jp/node/4090",
+   "kind": "trade article"
+  },
+  {
+   "id": "osaka",
+   "title": "Osaka quarantine: what must be filed",
+   "url": "https://www.forth.go.jp/keneki/osaka/syokuhin-kanshi/todokedetaishou.html",
+   "kind": "official"
+  },
+  {
+   "id": "expo",
+   "title": "Interpets Tokyo 2027",
+   "url": "https://monosashi-media.com/event/interpets-tokyo-2027/",
+   "kind": "fair listing"
+  },
+  {
+   "id": "masked",
+   "title": "Company sites (names left out here)",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "hidden"
+  }
+ ],
+ "masked": true
+}

@@ -138,7 +138,7 @@ test("four pitches: the address picks the language and the listener, the arrow k
 
 test("the Digital Garage lists the Four Pitches card and keeps the language in its link", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en&view=more");
   const link = page.locator('#garage a[href^="/prototype/four-pitches/"]');
   await expect(link).toHaveCount(1);
   await expect(link).toHaveAttribute("href", "/prototype/four-pitches/?lang=en");

@@ -2,7 +2,7 @@
 // Select (pet0). She only reads pet0's assumed lot limit and mixed-colour need, plus the current trial terms.
 import {petRoutes} from './pet-routes.js'
 import {conversation} from './buyer-dialogue.js?v=2'
-import {createBuyerPanel} from './buyer-panel.js?v=2'
+import {createBuyerPanel} from './buyer-panel.js?v=3'
 
 const ACCOUNT='pet0'
 const route=()=>petRoutes.find(r=>r.buyer===ACCOUNT)

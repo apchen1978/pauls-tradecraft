@@ -159,6 +159,9 @@ export default function OneDeal() {
         </div>
         <h2 id="one-deal-heading" className="mt-2 text-[1.625rem] font-semibold leading-tight tracking-tight text-bone md:text-[2.5rem]">{c.title}</h2>
         <p className="mt-2 hidden text-base leading-relaxed text-ondark md:block">{c.intro}</p>
+        <a href={`/prototype/trade-station/?lang=${lang}`} className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold">
+          {lang === "en" ? "Follow one order through all six stops: TradeRadar Station" : "一個案子走完六站：貿易雷達站"}<ArrowRight size={16} weight="bold" aria-hidden="true" />
+        </a>
         <ol className="decision-grid" data-testid="business-decisions">
           {featuredWorks.map((work, index) => (
             <DealStep key={work.id} work={work} step={c.steps[work.id]} index={index} lang={lang} />

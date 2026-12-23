@@ -1,8 +1,8 @@
 // 雲霧茶室｜前端互動邏輯（嚴格 CSP、零 inline script、中英雙語即時切換）
 import { COPY, GEMINI_WORKER_SNIPPET, KNOWLEDGE_BASE, MERCHANT_RULES, PRODUCTS, SCENARIOS } from "./data.js";
 import { applyOrderTurn, computeTrayEstimate, createEmptyOrderState } from "./commercial-policy.js?v=4";
-import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=9";
-import { askLiveGemini } from "./live-gemini.js?v=7";
+import { answerByProduct, answerByScenario, answerFreeText } from "./engine.js?v=10";
+import { askLiveGemini } from "./live-gemini.js?v=8";
 
 let currentLang = new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "zh";
 let currentFilter = "all";

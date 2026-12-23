@@ -1,0 +1,386 @@
+{
+ "schema": "trade-case/1",
+ "id": "sg-backpack",
+ "title": "商務背包，賣到新加坡",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 8,
+  "pages": 7
+ },
+ "product": {
+  "name": "可加印標誌的電腦背包",
+  "spec": "20 公升以下 · 尼龍 · 放得下 15.6 吋筆電",
+  "unit": "個",
+  "image": "../trade-radar/backpack-1200.webp",
+  "moq": 200
+ },
+ "market": {
+  "name": "新加坡",
+  "port": "新加坡",
+  "currency": "新幣",
+  "radar": "sg"
+ },
+ "inputs": {
+  "qty": {
+   "v": 300,
+   "basis": "found",
+   "src": "factory",
+   "note": "這家 200 個起，但 300 個單價才降到一半。同行多寫 300 到 500"
+  },
+  "price": {
+   "v": 20.5,
+   "basis": "yours",
+   "note": "你開的價，含海運到新加坡"
+  },
+  "goods": {
+   "v": 15.0,
+   "basis": "found",
+   "tiers": [
+    [
+     200,
+     30
+    ],
+    [
+     300,
+     15
+    ],
+    [
+     500,
+     14
+    ],
+    [
+     3000,
+     13
+    ]
+   ],
+   "src": "factory",
+   "note": "200 個起 30，300 個起 15，500 個起 14，3,000 個起 13"
+  },
+  "packing": {
+   "v": 0.3,
+   "basis": "assumed",
+   "note": "塑膠袋加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.014,
+   "basis": "assumed"
+  },
+  "freightPerCbm": {
+   "v": 150,
+   "basis": "found",
+   "src": "freight",
+   "note": "台北到新加坡 80 到 200 美元，取中間"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "還沒算。企業禮品通常先看樣，不一定要報告"
+  },
+  "shelf": {
+   "v": 60,
+   "basis": "assumed",
+   "src": "shelf",
+   "note": "企業客戶付約 30 到 80 新幣，尼龍商務包先取 60"
+  },
+  "tax": {
+   "v": 9,
+   "basis": "found",
+   "src": "gst",
+   "note": "新加坡消費稅"
+  },
+  "shopShare": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "禮品商直接賣給企業，中間沒有零售店"
+  },
+  "importerShare": {
+   "v": 40,
+   "basis": "assumed",
+   "note": "禮品商毛利，先估"
+  },
+  "duty": {
+   "v": 0,
+   "basis": "found",
+   "src": "customs",
+   "note": "背包不在新加坡的應稅清單裡"
+  },
+  "fx": {
+   "v": 1.3011,
+   "basis": "found",
+   "src": "ecb",
+   "note": "用歐洲央行 12 月 22 日的兩個匯率換算"
+  },
+  "approveDays": {
+   "v": 4,
+   "basis": "assumed",
+   "note": "活動日期很趕，核准通常也快"
+  },
+  "seaDays": {
+   "v": 12,
+   "basis": "found",
+   "src": "freight",
+   "note": "台灣到新加坡約 5 到 12 天"
+  }
+ },
+ "companies": [
+  {
+   "name": "企業禮品商 A",
+   "role": "企業禮品，新馬越都有辦公室",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "賣很多種企業禮品，寫明直接和工廠合作",
+     "src": "masked"
+    }
+   ],
+   "ask": "背包的合作工廠在哪些國家？會不會加一家台灣的？"
+  },
+  {
+   "name": "企業禮品商 B",
+   "role": "企業禮品與印標",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "LOW",
+   "facts": [
+    {
+     "t": "做印標背包多年，100 個起",
+     "src": "masked"
+    },
+    {
+     "t": "客戶有企業、學校和政府單位",
+     "src": "masked"
+    }
+   ],
+   "ask": "你們備現貨加印，還是每次向工廠下單？"
+  },
+  {
+   "name": "企業禮品商 C",
+   "role": "企業禮品",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "UNKNOWN",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "提供上萬種可印標的禮品",
+     "src": "masked"
+    }
+   ],
+   "ask": "背包這一類，由誰挑工廠？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做電腦背包，放得下 15.6 吋筆電。",
+   "300 個起，可以印客戶的標誌。",
+   "先告訴我們活動日期，再往回排交期。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "等新加坡企業禮品展",
+    "note": "2026 年是 7 月 29 到 30 日。2027 年的日期要看主辦方公布。",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "一個素面成品，一個印好標誌的",
+   "標誌的位置、大小和顏色",
+   "實際能放的筆電尺寸"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "先問活動日期，趕不上就不必寄。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 32,
+   "note": "最快，標誌到新加坡再印。",
+   "src": "factory"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 180,
+   "perUnit": 1,
+   "mouldDays": 0,
+   "sampleDays": 10,
+   "makeDays": 32,
+   "note": "標誌每個 1 美元起。一個樣品要 180 美元，先算進來。",
+   "src": "factory"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 500,
+   "perUnit": 2,
+   "mouldDays": 0,
+   "sampleDays": 12,
+   "makeDays": 45,
+   "note": "重新打版，通常 1,000 個起。費用和天數是先估的。",
+   "src": "factory"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到新加坡的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "date",
+   "stop": "deal",
+   "t": "活動是哪一天，貨要哪天到",
+   "who": "問買方，寫進訂單"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "logo",
+   "stop": "make",
+   "t": "標誌打樣由誰核准",
+   "who": "問清楚是禮品商，還是他的客戶"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "背包進口沒有關稅",
+    "src": "customs"
+   },
+   {
+    "t": "進口時要付 9% 消費稅，由買方付",
+    "src": "gst"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Lebon：尼龍商務電腦背包",
+   "url": "https://bagslebon.en.made-in-china.com/product/QubYkHTEsPWd/China-Custom-Nylon-Business-Office-Laptop-Backpack.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer",
+   "title": "Junyuan：客製電腦背包",
+   "url": "https://junyuanbags.com/custom-laptop-backpack-manufacturer",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer2",
+   "title": "KALI：客製背包與付款條件",
+   "url": "https://www.kalisbags.com/custom-backpack-manufacturer/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "shelf",
+   "title": "新加坡企業背包價格指南",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "網址已隱去"
+  },
+  {
+   "id": "customs",
+   "title": "新加坡海關：進口手續",
+   "url": "https://www.customs.gov.sg/doing-business/import-operations/import-procedures/",
+   "kind": "官方"
+  },
+  {
+   "id": "gst",
+   "title": "新加坡稅務局：進口消費稅",
+   "url": "https://www.iras.gov.sg/taxes/goods-services-tax-%28gst%29/claiming-gst-%28input-tax%29/importing-of-goods/index",
+   "kind": "官方"
+  },
+  {
+   "id": "ecb",
+   "title": "歐洲央行參考匯率（2026-12-22）",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "kind": "官方"
+  },
+  {
+   "id": "freight",
+   "title": "FreightAmigo：台北到新加坡",
+   "url": "https://www.freightamigo.com/en/blog/popular-route/shipping-from-taipei-to-singapore/",
+   "kind": "參考價"
+  },
+  {
+   "id": "fair",
+   "title": "新加坡企業禮品展",
+   "url": "https://cantonfair.net/event/63261-singapore-premier-corporate-gift-show",
+   "kind": "展會資訊"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}

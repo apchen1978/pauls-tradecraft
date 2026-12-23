@@ -1,0 +1,353 @@
+{
+ "schema": "trade-case/1",
+ "id": "us-carryon",
+ "title": "登機箱，賣到美國",
+ "run": {
+  "date": "2026-12-23",
+  "by": "AI agent 查資料，程式計算",
+  "searches": 10,
+  "pages": 5
+ },
+ "product": {
+  "name": "聚碳酸酯硬殼登機箱",
+  "spec": "20 吋 · 四輪 · TSA 鎖",
+  "unit": "個",
+  "image": "../trade-radar/carryon-1200.webp",
+  "moq": 500
+ },
+ "market": {
+  "name": "美國",
+  "port": "洛杉磯",
+  "currency": "美元",
+  "radar": "us"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "found",
+   "src": "factory",
+   "note": "批發網站寫的最少訂量"
+  },
+  "price": {
+   "v": 28.5,
+   "basis": "yours",
+   "note": "你開的價，含海運到洛杉磯"
+  },
+  "goods": {
+   "v": 20.0,
+   "basis": "found",
+   "src": "factory",
+   "note": "硬殼登機箱 18 到 20 美元，先用最高。鋁框款要 90 到 105。都是中國工廠的價"
+  },
+  "packing": {
+   "v": 0.8,
+   "basis": "assumed",
+   "note": "防塵袋加外箱，先估"
+  },
+  "cbmPerUnit": {
+   "v": 0.058,
+   "basis": "assumed",
+   "note": "一箱一個，先估"
+  },
+  "freightPerCbm": {
+   "v": 80,
+   "basis": "found",
+   "src": "freight",
+   "note": "高雄到洛杉磯，2025 年 8 月的價"
+  },
+  "papers": {
+   "v": 250,
+   "basis": "assumed",
+   "note": "出口文件和報關，先估"
+  },
+  "test": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "還沒算。輪子、拉桿和落地測試的費用要問檢驗單位"
+  },
+  "shelf": {
+   "v": 99.99,
+   "basis": "found",
+   "src": "shelf",
+   "note": "同類登機箱約 90 到 136 美元"
+  },
+  "tax": {
+   "v": 0,
+   "basis": "assumed",
+   "note": "美國標價不含銷售稅"
+  },
+  "shopShare": {
+   "v": 50,
+   "basis": "found",
+   "src": "retail",
+   "note": "配件常見賣價是進價的兩倍，也就是毛利 50%"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "src": "whole",
+   "note": "先估。美國批發業約 14% 到 41%"
+  },
+  "duty": {
+   "v": 20,
+   "basis": "found",
+   "src": "duty",
+   "note": "塑膠硬殼箱，台灣製。中國製約 57.5%"
+  },
+  "fx": {
+   "v": 1,
+   "basis": "assumed",
+   "note": "同樣用美元"
+  },
+  "approveDays": {
+   "v": 7,
+   "basis": "assumed"
+  },
+  "seaDays": {
+   "v": 20,
+   "basis": "found",
+   "src": "freight",
+   "note": "台灣到洛杉磯約 15 到 22 天"
+  }
+ },
+ "companies": [
+  {
+   "name": "行李箱品牌 A",
+   "role": "行李箱品牌，也做自有品牌代工",
+   "buyer": "YES",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "HIGH",
+   "facts": [
+    {
+     "t": "設計和銷售行李箱多年，也有自有品牌業務",
+     "src": "masked"
+    },
+    {
+     "t": "賣進百貨、專賣店和網路",
+     "src": "masked"
+    }
+   ],
+   "ask": "硬殼箱由哪裡的工廠做？會不會評估台灣製？"
+  },
+  {
+   "name": "行李箱品牌 B",
+   "role": "加州行李箱品牌",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "MEDIUM",
+   "facts": [
+    {
+     "t": "在加州設計，自己在網路上賣",
+     "src": "masked"
+    }
+   ],
+   "ask": "現在的工廠在哪裡？關稅變動後有沒有在找第二家？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "我們做硬殼登機箱，20 吋，四輪，TSA 鎖。",
+   "500 個起，台灣製，關稅和中國製不同。",
+   "備品可以隨貨附上，先談好比例。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "從官網或電話聯絡採購",
+    "note": "先問這類產品由哪一位負責。"
+   },
+   {
+    "id": "expo",
+    "name": "約在美國旅行用品展見面",
+    "note": "查到是 2027 年 2 月 8 到 10 日，拉斯維加斯。另一個網站寫未定，要向主辦方確認。",
+    "src": "fair"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "一個完整成品，加一組替換輪",
+   "外尺寸含輪子、重量、容量",
+   "輪子、拉桿、落地測試的紀錄"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先回答問題，再寄樣品",
+    "note": "樣品箱很大，運費也貴，先確認對方在找新工廠。"
+   },
+   {
+    "id": "send",
+    "name": "直接寄樣品",
+    "note": "比較快，但可能寄給不下單的人。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "現成款，不印商標",
+   "means": "用工廠現有的款式",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 30,
+   "note": "最快，但外型別家也有。",
+   "src": "factory"
+  },
+  {
+   "id": "label",
+   "name": "現成款，加買方商標",
+   "means": "自有品牌（private label）",
+   "setup": 300,
+   "perUnit": 0.5,
+   "mouldDays": 0,
+   "sampleDays": 7,
+   "makeDays": 40,
+   "note": "換成買方的牌子和吊牌，費用先估。同行寫 15 到 45 天。",
+   "src": "factory"
+  },
+  {
+   "id": "new",
+   "name": "重新設計一款",
+   "means": "買方出設計是 OEM，工廠出設計是 ODM",
+   "setup": 12000,
+   "perUnit": 0,
+   "mouldDays": 45,
+   "sampleDays": 21,
+   "makeDays": 50,
+   "note": "要開新的箱殼模具，費用和天數是先估的。",
+   "src": "factory"
+  }
+ ],
+ "open": [
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "台灣到洛杉磯的海運費",
+   "who": "問兩家貨代"
+  },
+  {
+   "id": "pay",
+   "stop": "deal",
+   "t": "付款條件：訂金多少，尾款何時付",
+   "who": "同行常寫訂金 30%，出貨前付清 70%。底線由你決定"
+  },
+  {
+   "id": "spare",
+   "stop": "deal",
+   "t": "保固期內，零件、人工和運費誰付",
+   "who": "問買方，寫進合約"
+  },
+  {
+   "id": "goods",
+   "stop": "make",
+   "t": "工廠的正式報價和交期",
+   "who": "問至少兩家工廠"
+  },
+  {
+   "id": "origin",
+   "stop": "make",
+   "t": "真的符合「台灣製」嗎：主要工序在哪裡做",
+   "who": "問報關行，保留生產紀錄"
+  },
+  {
+   "id": "fcl",
+   "stop": "ship",
+   "t": "約 29 立方米，接近一個 20 呎櫃，問整櫃價",
+   "who": "整櫃可能比併櫃便宜"
+  },
+  {
+   "id": "docs",
+   "stop": "ship",
+   "t": "發票、裝箱單、提單上的名稱和數量一致",
+   "who": "出貨前逐項核對"
+  }
+ ],
+ "ship": {
+  "facts": [
+   {
+    "t": "塑膠硬殼箱：台灣製 20%，中國製約 57.5%，由買方付",
+    "src": "duty"
+   }
+  ]
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "factory",
+   "title": "Global Sources：金屬感 PC 硬殼箱",
+   "url": "https://www.globalsources.com/knowledge/hardside-luggage-has-metallic-pc-shell/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer",
+   "title": "CLK：20 吋可摺硬殼箱",
+   "url": "https://www.clkluggage.com/product/pc-foldable-carryon-luggage-1270.html",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "peer2",
+   "title": "Xuanlu：20 吋鋁框硬殼箱",
+   "url": "https://xuanlubags.com/20-inch-aluminum-frame-pc-luggage/",
+   "kind": "工廠網站"
+  },
+  {
+   "id": "shelf",
+   "title": "Walmart：20 吋硬殼箱",
+   "url": "https://www.walmart.com/ip/Skyway-Luggage-20-Nimbus-4-0-Hardside-8-Wheel-Spinner-Luggage-Carry-On/1327746933",
+   "kind": "零售價格"
+  },
+  {
+   "id": "retail",
+   "title": "Racklify：各類零售毛利",
+   "url": "https://racklify.com/encyclopedia/retail-margin-benchmarks-typical-margins-by-category-and-what-to-expect/",
+   "kind": "行業整理"
+  },
+  {
+   "id": "whole",
+   "title": "SaleHoo：美國批發毛利",
+   "url": "https://www.salehoo.com/reports/wholesale-margins",
+   "kind": "行業整理"
+  },
+  {
+   "id": "duty",
+   "title": "Borderless：美國 4202 稅率（2026-12-07）",
+   "url": "https://borderless.us/hts/4202",
+   "kind": "整理網站，非官方"
+  },
+  {
+   "id": "freight",
+   "title": "Welltrans：台灣到美國海運",
+   "url": "https://welltrans-logistics.com/?p=3723",
+   "kind": "參考價"
+  },
+  {
+   "id": "fair",
+   "title": "旅行用品展 2027",
+   "url": "https://www.cantonfair.net/event/69610-tga-show",
+   "kind": "展會資訊"
+  },
+  {
+   "id": "masked",
+   "title": "公司官網（公開版不列名稱）",
+   "url": "https://paulstradecraft.com/prototype/trade-station/",
+   "kind": "已隱去"
+  }
+ ],
+ "masked": true
+}

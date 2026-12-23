@@ -1,6 +1,6 @@
 // TradeRadar 3-Tier Live Discovery Engine (v2)
 // Tier 1 (Default, zero key): Plain-language buyer-search prompt ready to paste into ChatGPT / Gemini / DeepSeek.
-// Tier 2 (Optional BYOK): Direct browser-to-Google Gemini 2.5 Flash + Google Search Grounding (key stays in RAM only).
+// Tier 2 (Optional BYOK): Direct browser-to-Google Gemini + Google Search Grounding (key stays in RAM only).
 // Tier 3 (Collapsed for teams/devs): Multi-provider (Gemini / OpenAI / Claude / DeepSeek) architecture & JSON brief.
 import { anatomyPromptSchema, IDENTIFIED_STATES, ROLE_STATUS, SOURCING_TAGS } from './anatomy.js?v=2'
 
@@ -200,14 +200,14 @@ const csvCell = value => {
   return `"${s.replaceAll('"', '""')}"`
 }
 
-export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
 
 export const PROVIDERS = Object.freeze([
   {
     id: 'gemini',
     name: 'Gemini API + Google Search',
     envVar: 'GEMINI_API_KEY',
-    modelHint: 'gemini-2.5-flash / gemini-2.5-pro',
+    modelHint: 'gemini-3.5-flash-lite / gemini-3.8-flash',
     searchTool: 'google_search (Search Grounding)',
     noteZh: '直接啟用內建 Google Search Grounding，邊搜尋真實企業官網與展商頁、邊按下方 JSON 格式整理來源網址與待查項。',
     noteEn: 'Enable built-in Google Search Grounding to fetch live company websites and trade directories while outputting structured source URLs.',
@@ -216,7 +216,7 @@ export const PROVIDERS = Object.freeze([
     id: 'openai',
     name: 'OpenAI API + Web Search',
     envVar: 'OPENAI_API_KEY',
-    modelHint: 'gpt-5 / gpt-4.1 (Responses API)',
+    modelHint: 'OpenAI Responses API',
     searchTool: 'web_search_preview + Structured Outputs',
     noteZh: '透過 Responses API 掛載 Web Search 與 Structured Outputs，強制每家候選公司附上至少兩個獨立來源網址才進短名單。',
     noteEn: 'Use the Responses API with Web Search and Structured Outputs to require two independent source URLs per shortlisted company.',
@@ -225,7 +225,7 @@ export const PROVIDERS = Object.freeze([
     id: 'claude',
     name: 'Claude API + Search / MCP',
     envVar: 'ANTHROPIC_API_KEY',
-    modelHint: 'claude-sonnet-4 / claude-opus-4',
+    modelHint: 'claude-sonnet-5-5 / claude-opus-5-5',
     searchTool: 'web_search tool or Trade Directory MCP',
     noteZh: '搭配內建 Web Search 工具或公司內部展商／海關名錄 MCP，將初篩名單交由同一套證據分級與人工審核門檻過濾。',
     noteEn: 'Pair Claude with built-in web search or an internal directory/customs MCP server, then apply the same evidence gates before outreach.',

@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
         page.on("request", (request) => {
           if (origin && !request.url().startsWith(origin)) external.push(request.url());
         });
-        await page.goto(`/?lang=${c.lang}`);
+        await page.goto(`/?lang=${c.lang}&view=business`);
         origin = new URL(page.url()).origin;
         const entry = page.locator("#one-deal-quick");
         await entry.scrollIntoViewIfNeeded();
@@ -34,7 +34,7 @@ for (const width of [390, 1440]) {
     }
 
     test("both quick-start entries are reachable by keyboard", async ({ page }) => {
-      await page.goto("/?lang=zh");
+      await page.goto("/?lang=zh&view=business");
       const entry = page.locator("#one-deal-quick");
       await expect(entry.getByRole("button")).toHaveCount(2);
       await entry.getByRole("button").first().focus();

@@ -18,7 +18,7 @@ function buildPayloadPreview(userText, lang, productIds, ruleIds, handoff) {
   return JSON.stringify(
     {
       endpoint: "POST /api/chat",
-      model: "gemini-2.5-flash (production target)",
+      model: "gemini-3.5-flash-lite (production target)",
       lang,
       customerMessage: userText,
       groundedCatalogIds: productIds,

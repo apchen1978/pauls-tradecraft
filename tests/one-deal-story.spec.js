@@ -54,7 +54,7 @@ test("reduced motion stays paused and legible on Scene 3 (Ready for review)", as
 });
 
 test("home: the One Deal section links to the 35-second One Deal story in the page language", async ({ page }) => {
-  await page.goto("/?lang=en");
+  await page.goto("/?lang=en&view=business");
   const link = page.locator("#one-deal-quick").getByRole("link", { name: "See how one deal is judged" });
   await expect(link).toHaveAttribute("href", /\/prototype\/one-deal-story\/\?from=home&lang=en/);
 });
