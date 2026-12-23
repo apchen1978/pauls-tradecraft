@@ -84,7 +84,7 @@ export function journey(el,zh,offer,rows,apply,notify){
       <div>${lot} × US$${offer.price}　/　${offer.days} ${t('天','days')}</div>
       <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} ${t('出廠價','EXW')}</strong></div>`:''
   el.innerHTML=`<ol class="journey-steps" aria-label="${t('推演步驟','Walkthrough steps')}">${steps}</ol><div class="scene">
-    <div class="pack ${step?'inflight':''}"><img src="backpack-1200.webp?v=4" srcset="backpack-800.webp?v=4 800w, backpack-1200.webp?v=4 1200w" sizes="(max-width:800px) 260px, 430px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}">${manifest||`<span>${t('旅行背包','TRAVEL PACK')}</span>`}</div>
+    <div class="pack ${step?'inflight':''}"><img src="backpack-1200.webp?v=5" srcset="backpack-800.webp?v=5 800w, backpack-1200.webp?v=5 1200w" sizes="(max-width:800px) 260px, 430px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}">${manifest||`<span>${t('旅行背包','TRAVEL PACK')}</span>`}</div>
     <div class="brief"><small>${t('旅行背包  /  示範','TRAVEL BACKPACK  /  DEMO')}　${step+1} / 6</small>
     <h2 tabindex="-1">${title}</h2><p>${body}</p>${action}
     <div class="advance">${step?button('back','← '+t('上一步','Back')):''}
