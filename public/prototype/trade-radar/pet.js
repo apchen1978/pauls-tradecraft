@@ -80,7 +80,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
     <small>${t('Synthetic data · Japan · No live buyer search','全合成資料 · 日本 · 未連接即時買家搜尋')}</small>
     <div class="heading"><h2>${t('Where could this collapsible pet bowl sell first?','這個寵物摺疊水碗，第一單賣去哪裡？')}</h2></div>
     <p>${t('Change the factory minimum or colour policy to see which of nine sample accounts to check first.','從選物店到進口商，調整起訂量與混色條件，看看九家示範企業該先查誰。')}</p>
-    <img class="bowl-art" src="bowl-1200.webp?v=3" srcset="bowl-800.webp?v=3 800w, bowl-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="676" alt="${t('Persimmon bowl with a navy rim, open with water and folded flat on a bag','柿橙色摺疊水碗與深藍碗緣，左側盛水，右側摺平掛包')}">
+    <img class="bowl-art" src="bowl-1200.webp?v=4" srcset="bowl-800.webp?v=4 800w, bowl-1200.webp?v=4 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="676" alt="${t('Sky-blue bowl with an embossed Shiba Inu face, open with water and folded flat on a bag','天藍色摺疊水碗帶有柴犬浮雕，左側盛水，右側摺平掛包')}">
     <div class="desk-controls"><div class="presets"><button type="button" data-pet-moq="100">${t('Small trial · 100 units','小量試賣 · 100 件')}</button><button type="button" data-pet-moq="300">${t('Larger lot · 300 units','量產起訂 · 300 件')}</button><button type="button" class="pet-reset" data-pet-reset="1">${t('Reset trial','重設試算')}</button></div>
     <div class="inputs">
       <label>${t('MOQ · units','起訂量 · 件')}<input id="petMoq" type="number" min="1" max="1000000" step="1" inputmode="numeric" required value="${Number.isFinite(offer.moq)?offer.moq:''}"></label>

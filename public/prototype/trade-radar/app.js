@@ -7,7 +7,7 @@ import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './step
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=7'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=11'
+import { petDesk, resetPet } from './pet.js?v=12'
 import { clearRehearsal } from './buyer-rehearsal.js?v=5'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
 import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=5'
@@ -318,7 +318,7 @@ function shell() {
   else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 4 : m.id==='jp' || m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' || m.id==='jp' ? 4 : m.id==='de' ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   $('marketsHint').textContent=t(`← Swipe · ${markets.length} products →`,`← 左右滑動 · ${markets.length} 款產品 →`)
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
