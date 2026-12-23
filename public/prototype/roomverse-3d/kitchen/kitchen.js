@@ -486,6 +486,54 @@ function makeSunPatchTexture() {
   });
 }
 
+// Clamp-wrapped glow maps: alpha hits 0 well inside the canvas so a light plane never shows a rectangular edge.
+function makeClampedGlowTexture(paint, width = 128, height = 128) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  paint(canvas.getContext("2d"), width, height);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function makeHoodHaloTexture() {
+  return makeClampedGlowTexture((ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.04, w * 0.5, h * 0.5, w * 0.42);
+    glow.addColorStop(0, "rgba(255,220,170,0.90)");
+    glow.addColorStop(0.40, "rgba(255,196,130,0.38)");
+    glow.addColorStop(0.74, "rgba(255,184,118,0.08)");
+    glow.addColorStop(1, "rgba(255,176,110,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+function makeHoodTileWashTexture() {
+  return makeClampedGlowTexture((ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    // Canvas top is the hood side of the wash: warmer near the LED, fading down the mosaic.
+    const vertical = ctx.createLinearGradient(0, 0, 0, h);
+    vertical.addColorStop(0, "rgba(255,214,160,0)");
+    vertical.addColorStop(0.14, "rgba(255,206,148,0.50)");
+    vertical.addColorStop(0.36, "rgba(255,196,132,0.82)");
+    vertical.addColorStop(0.68, "rgba(255,186,120,0.26)");
+    vertical.addColorStop(1, "rgba(255,176,110,0)");
+    ctx.fillStyle = vertical;
+    ctx.fillRect(0, 0, w, h);
+    const feather = ctx.createRadialGradient(w * 0.5, h * 0.38, w * 0.05, w * 0.5, h * 0.42, Math.min(w, h) * 0.42);
+    feather.addColorStop(0, "rgba(255,255,255,1)");
+    feather.addColorStop(0.58, "rgba(255,255,255,0.62)");
+    feather.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = feather;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "source-over";
+  }, 128, 160);
+}
+
 function makeLoungeShadowTexture() {
   return makeTexture((ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
@@ -832,7 +880,8 @@ function makeMaterials() {
     wokGlow: new THREE.MeshBasicMaterial({ color: 0xffd39a, transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
     inductionHeat: new THREE.MeshBasicMaterial({ color: 0xff6a32, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
     hoodLed: new THREE.MeshBasicMaterial({ color: 0xffe2b8, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
-    hoodHalo: new THREE.MeshBasicMaterial({ color: 0xffc888, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
+    hoodHalo: new THREE.MeshBasicMaterial({ color: 0xffc888, map: makeHoodHaloTexture(), transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
+    hoodTileWash: new THREE.MeshBasicMaterial({ color: 0xffc888, map: makeHoodTileWashTexture(), transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     reveal: new THREE.MeshBasicMaterial({ color: 0xffc477, transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide }),
   };
 }
@@ -1583,12 +1632,13 @@ function buildSideKitchen(b, m, scene) {
   const hoodHalo = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.22), m.hoodHalo);
   hoodHalo.position.set(cookX - 0.04, 1.588, cookZ); hoodHalo.rotation.x = Math.PI / 2;
   hoodHalo.name = "wok-kitchen-hood-halo"; hoodHalo.userData.category = "side-kitchen";
-  hoodHalo.castShadow = false; hoodHalo.receiveShadow = false;
+  hoodHalo.castShadow = false; hoodHalo.receiveShadow = false; hoodHalo.renderOrder = 2;
   scene.add(hoodHalo);
-  const tileWash = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), m.hoodHalo);
-  tileWash.position.set(2.905, 1.28, cookZ); tileWash.rotation.y = -Math.PI / 2;
+  // Mosaic faces sit at x ≈ 2.903. The old wash at 2.905 sliced through those proud tiles and left a hard rectangle with diagonal clips.
+  const tileWash = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), m.hoodTileWash);
+  tileWash.position.set(2.888, 1.28, cookZ); tileWash.rotation.y = -Math.PI / 2;
   tileWash.name = "wok-kitchen-hood-tile-wash"; tileWash.userData.category = "side-kitchen";
-  tileWash.castShadow = false; tileWash.receiveShadow = false;
+  tileWash.castShadow = false; tileWash.receiveShadow = false; tileWash.renderOrder = 2;
   scene.add(tileWash);
   const sideLight = new THREE.PointLight(0xffad64, 0, 0.95, 2); sideLight.position.set(cookX - 0.02, 1.575, cookZ); sideLight.name = "side-kitchen-warm-source"; scene.add(sideLight);
   // Four-hook rail on the room-facing side wall beside the oven. The former
@@ -10546,7 +10596,8 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     materials.warmGlow.opacity = look.warmGlow;
     materials.wokGlow.opacity = look.wokGlow;
     materials.hoodLed.opacity = look.hoodTask;
-    materials.hoodHalo.opacity = look.hoodTask * 0.42;
+    materials.hoodHalo.opacity = look.hoodTask * 0.34;
+    materials.hoodTileWash.opacity = look.hoodTask * 0.42;
     materials.inductionHeat.opacity = look.inductionHeat;
     wokSteam.apply(name);
     materials.sunlight.opacity = look.sunlightOpacity;
