@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Commercial Pack Studio · 從高級簡報到商務交付包 | Paul’s Tradecraft</title>
+  <link rel="canonical" href="https://paulstradecraft.com/commercial-pack/">
+  <meta name="description" content="把一份高級視覺提案簡報，依產品與目標買家通路即時轉化為四件套 Commercial Pack：8 頁簡報分鏡、一頁規格條件卡、英文首封開發信與試單把關表。">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="./styles.css?v=1">
+  <script type="module" src="./app.js?v=2"></script>
+</head>
+<body>
+  <header class="cp-bar">
+    <nav class="cp-bar-links" aria-label="Navigation">
+      <a class="cp-link" id="backPortfolio" href="/?lang=zh">← 回作品集</a>
+      <a class="cp-link is-accent" id="backPitch" href="/editorial-pitch/?lang=zh">← 旗艦視覺提案簡報</a>
+    </nav>
+    <div class="cp-bar-tools">
+      <span class="cp-demo-pill" id="demoPill">示範工作台 · 合成資料 · 不自動外寄</span>
+      <div class="cp-lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cp-wrap">
+    <section class="cp-hero">
+      <div>
+        <p class="cp-kicker" id="heroKicker"></p>
+        <h1 id="heroTitle"></h1>
+        <p id="heroSub"></p>
+      </div>
+      <div class="cp-hero-actions">
+        <button type="button" class="cp-btn is-primary" id="printPack"></button>
+        <button type="button" class="cp-btn" id="exportJson"></button>
+      </div>
+    </section>
+
+    <div class="cp-grid">
+      <aside class="cp-rail" aria-label="Commercial pack configuration">
+        <section class="cp-block">
+          <h2 id="productTitle"></h2>
+          <div class="cp-choice-list" id="productList"></div>
+        </section>
+        <section class="cp-block">
+          <h2 id="channelTitle"></h2>
+          <div class="cp-choice-list" id="channelList"></div>
+        </section>
+        <section class="cp-block">
+          <h2 id="customTitle"></h2>
+          <div class="cp-fields">
+            <label><span id="lblBrand"></span><input id="inBrand" type="text" maxlength="60"></label>
+            <label><span id="lblMarket"></span><input id="inMarket" type="text" maxlength="60"></label>
+            <label><span id="lblMoq"></span><input id="inMoq" type="text" maxlength="40"></label>
+            <label><span id="lblLead"></span><input id="inLead" type="text" maxlength="40"></label>
+          </div>
+          <div class="cp-reset-row">
+            <small id="localNote"></small>
+            <button type="button" class="cp-link-btn" id="resetCustom"></button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="cp-stage" aria-label="Commercial pack deliverables">
+        <div class="cp-tabs" id="packTabs" role="tablist"></div>
+        <div class="cp-panel" id="panel-deck" role="tabpanel"></div>
+        <div class="cp-panel" id="panel-spec" role="tabpanel" hidden></div>
+        <div class="cp-panel" id="panel-email" role="tabpanel" hidden></div>
+        <div class="cp-panel" id="panel-gate" role="tabpanel" hidden></div>
+      </section>
+    </div>
+
+    <footer class="cp-foot">
+      <span id="footNote"></span>
+      <span>Paul’s Tradecraft</span>
+    </footer>
+  </main>
+
+  <article id="cpPrintReport" aria-hidden="true"></article>
+  <div id="cpNotice" role="status" aria-live="polite"></div>
+</body>
+</html>

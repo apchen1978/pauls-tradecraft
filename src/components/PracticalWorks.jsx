@@ -29,10 +29,10 @@ const CONTENT = {
         index: "02",
         category: "第 2 步 · 客人來問",
         title: "雲霧茶室｜阿里山茶行 AI 客服",
-        subtitle: "6 款茶葉資料庫 → 5 個常見提問 → 三步接上 AI",
+        subtitle: "免金鑰試用：把冬片改成售完，看客服改推哪款、何時轉人工",
         description:
-          "你得到：一位先接住客人提問的 AI 客服。試問送禮推薦、冷泡沖泡、運費庫存與批發議價；每則回覆都能掀開看背後的資料與店家規則。示範店家，範例價格。",
-        tags: ["茶葉資料庫", "防呆不亂報價", "Gemini API 教學"],
+          "你得到：一位先接住客人提問的 AI 客服。把冬片切成售完，立刻看客服怎麼避開缺貨商品、改推現貨並把議價與大宗訂單轉交人工。示範店家，範例價格。",
+        tags: ["免金鑰試用", "庫存與報價紅線", "人工交接"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
           "/prototype/alishan-tea-concierge/hero-800.webp 800w, /prototype/alishan-tea-concierge/hero.webp 1400w",
@@ -137,10 +137,10 @@ const CONTENT = {
         index: "02",
         category: "Step 2 · Customers ask",
         title: "Cloud Mist Tea House · Alishan AI Concierge",
-        subtitle: "6-tea database → 5 common questions → 3 steps to connect AI",
+        subtitle: "No API key needed: mark Winter Sprout sold out and see what it recommends",
         description:
-          "You get: an AI concierge that picks up customer questions first. Try gift picks, cold-brew ratios, shipping and stock, and wholesale discount guardrails; open any reply to see the data and shop rules behind it. Demo shop, sample prices.",
-        tags: ["Tea Database", "Price Guardrails", "Gemini API Guide"],
+          "You get: an AI concierge that picks up customer questions first. Mark Winter Sprout sold out to watch it steer away from out-of-stock tea, suggest live alternatives, and hand pricing or bulk requests to a human. Demo shop, sample prices.",
+        tags: ["No API Key Needed", "Stock & Price Guardrails", "Human Handoff"],
         coverSrc: "/prototype/alishan-tea-concierge/hero.webp",
         coverSrcSet:
           "/prototype/alishan-tea-concierge/hero-800.webp 800w, /prototype/alishan-tea-concierge/hero.webp 1400w",
@@ -221,6 +221,97 @@ const CONTENT = {
   },
 };
 
+const FEATURED_COPY = {
+  zh: {
+    label: "實用人機協作",
+    title: "給小店的兩個 AI 實作",
+    intro: "先讓客人看懂你的產品，再接住他們的問題。兩個可親手操作的示範，看看人與 AI 怎麼分工。",
+    copy: {
+      "practical-mori": {
+        role: "品牌官網 · 把需求說清楚",
+        body: "切換日照與遮光，看同一個空間的差別，再把想要的效果整理成店家能接手的需求單。",
+        cta: "走進 MORI 官網",
+      },
+      "practical-tea-concierge": {
+        role: "AI 客服 · 該轉人工就轉",
+        body: "先用店家資料與規則試問，再用自己的金鑰接上 Gemini，讓 AI 理解送禮需求。折扣與交期由店主確認。",
+        cta: "到雲霧茶室問一句",
+      },
+    },
+    note: "示範作品，非實際營運成果。",
+  },
+  en: {
+    label: "Practical human–AI collaboration",
+    title: "Two ways a small shop can use AI",
+    intro: "Help shoppers understand what you offer, then answer their questions. Try two demos that show where AI helps and where people take over.",
+    copy: {
+      "practical-mori": {
+        role: "Brand website · Clarify what the shopper needs",
+        body: "Compare daylight and shade in the same room, then turn what you like into a brief a shop can work from.",
+        cta: "Explore the MORI website",
+      },
+      "practical-tea-concierge": {
+        role: "AI customer service · Hand off the exceptions",
+        body: "Try the shop rules first. Connect Gemini with your key to discuss a gift in your own words. The shop approves discounts and delivery dates.",
+        cta: "Ask the tea concierge a question",
+      },
+    },
+    note: "Demos, not verified business results.",
+  },
+};
+
+export function PracticalSpotlight() {
+  const { lang } = useLang();
+  const source = CONTENT[lang] || CONTENT.zh;
+  const copy = FEATURED_COPY[lang] || FEATURED_COPY.zh;
+  const cards = source.items.filter((item) => Object.hasOwn(copy.copy, item.id));
+
+  return (
+    <section id="practical-featured" aria-labelledby="practical-featured-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] text-bone">
+      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-14">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{copy.label}</p>
+        <h2 id="practical-featured-title" className="mt-2 text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-gold md:text-[2.25rem]">{copy.title}</h2>
+        <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-moss md:text-base">{copy.intro}</p>
+        <ul className="mt-6 grid min-w-0 gap-4 md:grid-cols-2 md:gap-6">
+          {cards.map((item) => {
+            const card = copy.copy[item.id];
+            return (
+              <li key={item.id} id={item.id} className="scroll-mt-24 min-w-0" data-practical-spotlight={item.id}>
+                <a
+                  href={item.external ? item.href : withDemoLang(item.href, lang)}
+                  {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-white/15 bg-white/[0.04] hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  <img
+                    src={item.coverSrc}
+                    srcSet={item.coverSrcSet}
+                    sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 46vw, 600px"
+                    alt=""
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full object-cover"
+                  />
+                  <div className="flex flex-1 flex-col p-4 md:p-5">
+                    <p className="text-xs font-semibold text-cyan">{card.role}</p>
+                    <h3 className="mt-1.5 text-lg font-semibold leading-snug text-gold md:text-xl">{item.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-moss">{card.body}</p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start text-sm font-semibold text-gold underline decoration-gold/45 underline-offset-4 group-hover:decoration-gold">
+                      {card.cta}<ArrowUpRight size={15} weight="bold" aria-hidden="true" className="shrink-0" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-xs text-moss">{copy.note}</p>
+      </div>
+    </section>
+  );
+}
+
 export default function PracticalWorks() {
   const { lang } = useLang();
   const c = CONTENT[lang] || CONTENT.zh;
@@ -246,17 +337,20 @@ export default function PracticalWorks() {
           <p className="mt-2.5 text-sm leading-relaxed text-ondark md:text-base">
             {c.lead}
           </p>
+          <a href="#practical-featured" className="mt-3 inline-flex min-h-11 items-center rounded-field text-sm font-semibold text-gold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+            {lang === "en" ? "See steps 1–2: MORI and the Alishan Tea Concierge" : "看第 1、2 步：MORI 與雲霧茶室"}
+          </a>
         </div>
 
-        <ul className="mt-7 flex flex-wrap justify-center gap-5 lg:gap-6">
-          {c.items.map((item) => {
+        <ul className="mt-7 grid min-w-0 grid-cols-1 gap-5 md:auto-rows-fr md:grid-cols-2 lg:gap-6">
+          {c.items.slice(2).map((item) => {
             const href = item.external ? item.href : withDemoLang(item.href, lang);
             const linkProps = item.external
               ? { target: "_blank", rel: "noopener noreferrer" }
               : {};
 
             return (
-              <li key={item.id} className="flex w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]">
+              <li key={item.id} id={item.id} className="scroll-mt-24 flex min-w-0">
                 <article className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]">
                   <a
                     href={href}

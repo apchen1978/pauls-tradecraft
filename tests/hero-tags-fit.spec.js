@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The small tags on the hero label row (AI Lab, Business English, Garage, Daily Workshop) sit to the right of the
+// The small tags on the hero label row (AI Lab and Business English) sit to the right of the
 // "Four commercial works" label. They must never run into the label, never leave the screen, and the ones
 // that cannot fit on a narrow phone must be hidden (they stay reachable from the menu).
 const WIDTHS = [360, 375, 380, 390, 412, 430, 440, 480, 520, 600, 640, 720, 800, 1024, 1440];
@@ -9,13 +9,13 @@ for (const lang of ["zh", "en"]) {
   for (const width of WIDTHS) {
     test(`hero tags ${lang} ${width}px: inside the screen, clear of the label, AI Lab first`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      await page.goto(`/?lang=${lang}&view=business`, { waitUntil: "networkidle" });
       const m = await page.evaluate(() => {
         const label = document.getElementById("hero-works-label");
         const range = document.createRange();
         range.selectNodeContents(label);
         const labelRight = range.getBoundingClientRect().right;
-        const tags = [...document.querySelectorAll('section#top a[href="#ai-lab"], section#top a[href="#garage"], section#top a[href="#everyday-workshop"], section#top a[href*="well-said"]')]
+        const tags = [...document.querySelectorAll('main .hero-shelf-tags a')]
           .filter((a) => a.offsetParent)
           .map((a) => {
             const r = a.querySelector("span").getBoundingClientRect();
@@ -24,14 +24,14 @@ for (const lang of ["zh", "en"]) {
         return { labelRight, tags, scroll: document.documentElement.scrollWidth - innerWidth };
       });
       const hrefs = m.tags.map((tag) => tag.href);
-      expect(hrefs[0]).toBe("#ai-lab");
+      expect(hrefs[0]).toBe("/?lang=" + lang + "&view=lab");
       await expect(page.locator('section#top a[href="#garage-branch-light-tech"]')).toHaveCount(0);
       for (const tag of m.tags) {
         expect(tag.right, `${tag.href} stays on screen`).toBeLessThanOrEqual(width);
         expect(tag.left, `${tag.href} clears the label`).toBeGreaterThanOrEqual(m.labelRight + 4);
       }
       expect(hrefs[1]).toContain("well-said");
-      if (width >= 1024) expect(m.tags).toHaveLength(4);
+      expect(m.tags).toHaveLength(2);
       expect(m.scroll).toBeLessThanOrEqual(1);
     });
   }

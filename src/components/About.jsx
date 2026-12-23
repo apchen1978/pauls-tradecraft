@@ -1,16 +1,21 @@
-import { motion } from "motion/react";
+import { useRef } from "react";
+import { motion, useInView } from "motion/react";
 import { useLang } from "../i18n.jsx";
 import CoverImage from "./CoverImage.jsx";
+import { FilePdf } from "@phosphor-icons/react";
+import { onePagerLinkFor, isPhoneViewport } from "../data/onePager.js";
 
 export default function About() {
   const { lang, t } = useLang();
+  const portrait = useRef(null);
+  const nearby = useInView(portrait, { once: true, margin: "600px 0px" });
   const playbookHref = lang === "en" ? "/cases/global-hub-playbook/?lang=en" : "/cases/global-hub-playbook/";
   const gtmHref = lang === "en" ? "/cases/brand-gtm-playbook/?lang=en" : "/cases/brand-gtm-playbook/";
   const editorialPitchHref = lang === "en" ? "/editorial-pitch/?lang=en" : "/editorial-pitch/?lang=zh";
   return (
     <section id="about" className="scroll-mt-24 border-b border-line bg-bone text-ink">
-      <div className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-20">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-20">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -20,80 +25,90 @@ export default function About() {
             <p className="eyebrow text-cyan">{t.about.eyebrow}</p>
             <h2 className="mt-4 text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.about.headline}</h2>
             <p className="mt-5 max-w-[56ch] text-base font-semibold leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
-            <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base">
-              {t.about.narrative.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="about-principles mt-8 md:mt-10">
-              <p className="max-w-[28ch] text-xl font-semibold leading-[1.25] text-gold md:text-2xl">
-                {t.about.signature.lead.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
+            <details className="mt-4" open={typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches}>
+              <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
+                {lang === "zh" ? "帶隊經歷、工作原則與提案" : "Team leadership, principles, and proposals"}
+              </summary>
+              <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base lg:mt-2 lg:max-w-none lg:space-y-3 lg:leading-relaxed">
+                {t.about.narrative.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
                 ))}
-              </p>
-              <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-ondark/90 md:text-base">
-                {t.about.signature.support.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </p>
-              {t.about.signature.secondary && (
-                <p className="mt-4 max-w-[48ch] font-mono text-xs font-medium tracking-[0.1em] text-cyan">
-                  {t.about.signature.secondary.map((line) => (
+              </div>
+              <div className="about-principles mt-8 lg:mt-6">
+                <p className="max-w-[28ch] text-xl font-semibold leading-[1.25] text-gold md:text-2xl">
+                  {t.about.signature.lead.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
                 </p>
-              )}
-              {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
-                <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/10 pt-4">
-                  {t.about.playbookCta && (
-                    <a
-                      href={playbookHref}
-                      className="inline-flex items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
-                    >
-                      <span>{t.about.playbookCta}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                  {t.about.gtmCta && (
-                    <a
-                      href={gtmHref}
-                      className="inline-flex items-center gap-2 rounded-field border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-ondark transition-colors hover:border-gold/55 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                    >
-                      <span>{t.about.gtmCta}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                  {t.about.editorialPitchCta && (
-                    <a
-                      href={editorialPitchHref}
-                      className="inline-flex items-center gap-2 rounded-field border border-gold/35 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:border-gold/65 hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                    >
-                      <span>{t.about.editorialPitchCta}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
+                <p className="mt-3 max-w-[42ch] lg:mt-0 text-sm leading-relaxed text-ondark/90 md:text-base">
+                  {t.about.signature.support.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+                {t.about.signature.secondary && (
+                  <p className="mt-4 max-w-[48ch] font-mono text-xs font-medium tracking-[0.1em] text-cyan">
+                    {t.about.signature.secondary.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
+                  <div className="mt-5 flex flex-wrap lg:col-span-full gap-2.5 border-t border-white/10 pt-4">
+                    {t.about.playbookCta && (
+                      <a
+                        href={playbookHref}
+                        className="inline-flex items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                      >
+                        <span>{t.about.playbookCta}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {t.about.gtmCta && (
+                      <a
+                        href={gtmHref}
+                        className="inline-flex items-center gap-2 rounded-field border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-ondark transition-colors hover:border-gold/55 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      >
+                        <span>{t.about.gtmCta}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {t.about.editorialPitchCta && (
+                      <a
+                        href={editorialPitchHref}
+                        className="inline-flex items-center gap-2 rounded-field border border-gold/35 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:border-gold/65 hover:bg-gold/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      >
+                        <span>{t.about.editorialPitchCta}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </details>
           </motion.div>
 
           <div className="flex flex-col gap-4">
-            <figure className="glass-card hairline-gradient relative overflow-hidden rounded-card bg-[#070B14]">
-              <CoverImage
-                src="/images/paul-art.webp"
-                alt="Paul"
-                className="aspect-[4/5] w-full object-cover object-[50%_24%]"
-              />
+            <figure ref={portrait} className="aspect-[4/5] max-md:aspect-[5/3] glass-card hairline-gradient relative overflow-hidden rounded-card bg-[#070B14]">
+              {(nearby || typeof IntersectionObserver === "undefined") && (
+                <CoverImage
+                  src="/images/paul-art.webp?v=future-city"
+                  alt="Paul"
+                  className="h-full w-full object-cover object-[50%_24%]"
+                />
+              )}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#07090E]/90 via-[#07090E]/35 to-transparent"
               />
+              <figcaption className="absolute inset-x-0 bottom-0 px-3 py-2 text-center text-xs leading-5 text-white/90 md:py-4 md:text-sm">
+                {lang === "zh" ? "依本人照片以 AI 繪製的肖像示意" : "AI-illustrated portrait based on my photo"}
+              </figcaption>
             </figure>
 
             <div className="about-facts grid grid-cols-3">
@@ -111,6 +126,16 @@ export default function About() {
                 </motion.div>
               ))}
             </div>
+            {/* Paul 2026-12-22: the one-pager left the hero in the slimming; keep one link beside the facts for people who pass it on. */}
+            <a
+              href={onePagerLinkFor(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-center text-sm font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <FilePdf size={16} weight="bold" aria-hidden="true" />
+              {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
+            </a>
           </div>
         </div>
       </div>

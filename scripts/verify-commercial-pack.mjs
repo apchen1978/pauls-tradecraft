@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from '../public/commercial-pack/pack-data.js';
+
+const BANNED = ['虛構', '中間層', 'A2A', 'CDD', '老闆'];
+
+test('all 9 product x channel combinations produce complete bilingual 4-part packs with zero banned terms', () => {
+  assert.equal(PRODUCTS.length, 3);
+  assert.equal(CHANNELS.length, 3);
+  for (const lang of ['zh', 'en']) {
+    for (const p of PRODUCTS) {
+      for (const c of CHANNELS) {
+        const pack = buildPack(p.id, c.id, {}, lang);
+        assert.equal(pack.slides.length, 8);
+        assert.ok(pack.specRows.some(r => r.status === 'fact'));
+        assert.ok(pack.specRows.some(r => r.status === 'unknown'));
+        assert.match(pack.enEmail, /^Subject:/);
+        assert.equal(pack.followUp.length, 3);
+        assert.equal(pack.jsonExport.schemaVersion, 'commercial-pack.v1');
+        assert.equal(pack.jsonExport.demo, true);
+        const serialized = JSON.stringify(pack.jsonExport);
+        for (const word of BANNED) {
+          assert.equal(serialized.includes(word), false, `Found banned term "${word}" in ${p.id}/${c.id}/${lang}`);
+        }
+      }
+    }
+  }
+});
+
+test('custom brief overrides propagate cleanly into deck, spec sheet, outreach email and JSON export', () => {
+  const pack = buildPack('curtain', 'distributor', {
+    brand: 'Nordic Weave Co.',
+    market: 'Austria & Switzerland',
+    moq: '250 pairs',
+    leadTime: '30 days'
+  }, 'en');
+  assert.equal(pack.brand, 'Nordic Weave Co.');
+  assert.equal(pack.market, 'Austria & Switzerland');
+  assert.match(pack.enEmail, /Nordic Weave Co\./);
+  assert.match(pack.enEmail, /250 pairs/);
+  assert.equal(pack.jsonExport.product.moq, '250 pairs');
+});
+
+test('pre-sample gate transitions cleanly from hold to digital pack to ready', () => {
+  assert.equal(evaluatePackGate([], 'zh').level, 'hold');
+  assert.equal(evaluatePackGate(['entity'], 'zh').level, 'catalogue');
+  assert.equal(evaluatePackGate(['entity', 'compliance', 'approver'], 'en').level, 'catalogue');
+  assert.equal(evaluatePackGate(GATE_ITEMS.map(i => i.id), 'zh').level, 'ready');
+  // Unknown keys are ignored
+  assert.equal(evaluatePackGate(['fake-key'], 'en').done, 0);
+});

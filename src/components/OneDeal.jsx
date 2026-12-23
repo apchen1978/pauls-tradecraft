@@ -6,39 +6,42 @@ import WorkAction from "./WorkAction.jsx";
 import "./OneDeal.css";
 import { scrollToElement } from "../calmScroll.js";
 
+// Each business decision has one cover and one primary action at the top of the collection.
+const COVER_ART = { "overseas-lead-discovery": "lead", "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier" };
+
 // Only the order and margin examples share the same case.
-const copy = {
+export const oneDealCopy = {
   zh: {
     eyebrow: "精選作品",
-    title: "一筆訂單，四個決定",
+    title: "一個團隊，四個業務判斷",
     intro: "接單和利潤用同一筆示範訂單。買家與供應商另有案例。",
     note: "接單與利潤共用同一筆 14.4 萬美元示範訂單，買家與工廠各用獨立範例。示範中的「米」指一米成品寬度，為成品供貨，不含現場安裝；商品成本為示意假設，不代表任何供應商報價。",
     more: "看示範結果與試算條件",
     steps: {
       "overseas-lead-discovery": {
         question: "這批買家，先聯絡誰？",
-        see: "看優先名單、入選理由和還要查證的資料。",
+        see: "請 AI 整理來源，業務確認誰有採購權。",
         cta: "看買家短名單",
         result: "12 家候選買家中，先聯絡 4 家。",
         detail: "其中 3 家是要求很高的大型買家；最容易進門的 2 家反而還沒資格：一家的證據只有第三方來源，一家的產品類別只有部分吻合。",
       },
       "commercial-decision-desk": {
         question: "客戶催我確認，現在能答應嗎？",
-        see: "先看能否接單，再看缺什麼證據、找誰確認。",
+        see: "請 AI 標出矛盾，主管決定先補哪份文件。",
         cta: "看接單判斷",
         result: "付款條件互相矛盾，5 項待確認，先暫緩接單。",
         detail: "付款條件互相矛盾、訂單量未確認、付款保障未定。要補 5 項確認，判斷才會前進，其中只有解決付款矛盾能單獨讓判斷往前。",
       },
       "trade-profit-navigator": {
         question: "客戶要求降價，這筆還賺多少？",
-        see: "調整售價或成本，看哪個變動最影響利潤。",
+        see: "用試算核對成本，讓主管決定讓價空間。",
         cta: "試算讓價後利潤",
         result: "扣掉資金成本後，這筆示範單的調整後邊際貢獻是 33,144 美元。",
         detail: "示範單邊際貢獻 36,000 美元，扣掉資金成本後的調整後邊際貢獻是 33,144 美元，比示範的底線 28,800 美元多 4,344 美元。照預設條件，售價降約 3% 就會碰到底線。",
       },
       "supplier-scorecard": {
         question: "哪家能當主力？哪家還要補資料？",
-        see: "看推薦名單和放行依據，分數高也得過關。",
+        see: "請 AI 列出缺件，採購核對認證再定主廠。",
         cta: "比較供應商",
         result: "價格敏感型範例中，新廠在 3 家中得分最高，證據不足，暫不列為主廠。",
         detail: "在價格敏感型情境下，先看必過的條件，再檢查認證資料。試著補上證據，看看排名怎麼變。",
@@ -53,35 +56,35 @@ const copy = {
   },
   en: {
     eyebrow: "Selected works",
-    title: "One order, four decisions",
+    title: "Four sales decisions",
     intro: "The order decision and profit check use the same sample order. Buyers and suppliers have their own examples.",
     note: "Order and margin share one USD 144,000 example; buyers and factories use separate samples. In the demos, 'metre' means one metre of finished width, supplied as finished goods and excluding on-site installation; the goods cost is an illustrative assumption, not a supplier quote.",
     more: "Sample results and assumptions",
     steps: {
       "overseas-lead-discovery": {
         question: "Which buyers do I contact first?",
-        see: "See who made the list, why and what to verify.",
+        see: "Ask AI for sources. Verify buying roles.",
         cta: "See the buyer shortlist",
         result: "Contact 4 of the 12 potential buyers first.",
         detail: "Three of those four are large buyers with demanding requirements. The two easiest doors are not yet qualified: one has only third-party evidence, the other matches only part of the product category.",
       },
       "commercial-decision-desk": {
         question: "Can I say yes to the buyer now?",
-        see: "See the decision, missing evidence and who to ask.",
+        see: "AI flags conflicting terms. You decide what to verify first.",
         cta: "See the order decision",
         result: "Hold the order. Payment terms conflict and five checks remain.",
         detail: "Payment terms contradict each other, the order volume is unconfirmed and payment security is undecided. Five confirmations are needed before the recommendation moves; only resolving the payment contradiction moves it on its own.",
       },
       "trade-profit-navigator": {
         question: "What’s my profit after a price cut?",
-        see: "Test which matters more, price or cost.",
+        see: "Check the costs before setting a discount limit.",
         cta: "Check profit after a discount",
         result: "After funding cost, this example order has an adjusted contribution margin of USD 33,144.",
         detail: "The example order has a USD 36,000 contribution margin. After funding cost the adjusted contribution margin is USD 33,144, which is USD 4,344 above the example minimum of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to the minimum.",
       },
       "supplier-scorecard": {
         question: "Who can be our main supplier? Who needs more proof?",
-        see: "See who qualifies and why scores alone aren’t enough.",
+        see: "AI lists missing records. Buyers verify certificates before choosing.",
         cta: "Compare suppliers",
         result: "Of 3 factories, the new one scores highest in the price-sensitive case. It still lacks evidence to qualify as the primary supplier.",
         detail: "In the price-sensitive scenario, check the must-pass conditions and certification first. Add evidence to see how the ranking changes.",
@@ -105,6 +108,9 @@ function DealStep({ step, work, index, lang }) {
         href={withDemoLang(work.link, lang)}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
+        {COVER_ART[work.id] ? (
+          <img className="decision-cover" src={`/images/cover-biz-${COVER_ART[work.id]}-800.webp`} alt="" width="800" height="356" loading="lazy" decoding="async" />
+        ) : null}
         <h3><span aria-hidden="true">0{index + 1}</span>{work[lang].title}</h3>
         <p className="decision-question">{step.question}</p>
         <p className="decision-result">{step.see}</p>
@@ -132,7 +138,7 @@ function openTool(item) {
 
 export default function OneDeal() {
   const { lang } = useLang();
-  const c = copy[lang];
+  const c = oneDealCopy[lang];
   return (
     <section id="one-deal" aria-labelledby="one-deal-heading" className="relative scroll-mt-24 border-b border-line">
       <span id="try-it" aria-hidden="true" className="absolute top-0 scroll-mt-24" />
@@ -143,7 +149,7 @@ export default function OneDeal() {
         </div>
         <h2 id="one-deal-heading" className="mt-2 text-[1.625rem] font-semibold leading-tight tracking-tight text-bone md:text-[2.5rem]">{c.title}</h2>
         <p className="mt-2 hidden text-base leading-relaxed text-ondark md:block">{c.intro}</p>
-        <ol className="decision-grid">
+        <ol className="decision-grid" data-testid="business-decisions">
           {featuredWorks.map((work, index) => (
             <DealStep key={work.id} work={work} step={c.steps[work.id]} index={index} lang={lang} />
           ))}
@@ -157,7 +163,16 @@ export default function OneDeal() {
               return (
                 <div key={work.id}>
                   <dt className="font-semibold text-bone">{work[lang].title}</dt>
-                  <dd className="mt-1">{step.result} {step.detail}</dd>
+                  <dd className="mt-1">
+                    {step.result} {step.detail}
+                    {work.casePage?.href && (
+                      <span className="block">
+                        <a href={`${work.casePage.href}?lang=${lang}`} className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-gold hover:underline">
+                          {work.casePage.label[lang]}<ArrowRight size={14} aria-hidden />
+                        </a>
+                      </span>
+                    )}
+                  </dd>
                 </div>
               );
             })}

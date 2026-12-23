@@ -1,4 +1,5 @@
 import { firstTrain } from "./first-train.js?v=nylon1";
+import { lightLeftOn } from "./a-light-left-on.js?v=light1";
 export const COPY = {
   zh: {
     title: "人機協作 Music Lounge",
@@ -87,6 +88,20 @@ export const TRACKS = [
     cover: "/music-lounge/covers/a-window-before-dawn.webp",
     mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
     made: { zh: "G 大調的鋼琴主題從暖墊音上浮出來，大提琴和切分鼓托住腳步。橋段留白後，808 帶回原來那句旋律，最後讓鋼琴的殘響和回音慢慢退去。", en: "A G-major piano theme rises through a warm pad, with cello and syncopated drums underneath. After a breath in the bridge, a tuned 808 brings the theme back and the piano fades into reverb and echo." },
+  },
+  {
+    id: "a-light-left-on", title: { zh: lightLeftOn.title, en: lightLeftOn.titleEn }, recording: lightLeftOn.src,
+    engine: "recording", seconds: 83, rooms: ["Room 01", "Room 02", "Room 03"], cover: lightLeftOn.cover,
+    video: "https://www.youtube.com/watch?v=dw28kSycO9c",
+    mood: { zh: "以前找燈的人，今晚替別人留一盞。", en: "Someone who once looked for a light now leaves one on." },
+    made: { zh: "這是短片《那盞燈還亮著》導演剪輯版的配樂，鋼琴先彈六個音，吉他和暖銅色的主旋律接著唱。雨停時轉進 D 大調，像天亮了。最後回到 A 大調，鋼琴再彈一次開頭那幾個音。", en: "Written for the director’s cut of the short film Leave the Light On, it opens with six piano notes, then guitar and a warm, brassy lead take up the tune. When the rain stops, the music turns to D major like morning. It comes home in A major, and the piano returns to its opening notes." },
+  },
+  {
+    id: "one-listen-stardust", title: { zh: "僅此一次・星塵", en: "One Listen · Stardust" },
+    recording: "/music-lounge/one-listen-stardust-space.m4a",
+    engine: "recording", seconds: 70, rooms: [], loungeOnly: true, cover: "/music-lounge/covers/one-listen-stardust.webp",
+    mood: { zh: "一聲遠鐘落下，低音在星光裡慢慢走近。", en: "A distant bell fades as the bass draws closer." },
+    made: { zh: "《僅此一次》的兩條旋律隔空對唱，回聲在左右聲道間慢慢淡去。十四秒後，808 低音接住旋律，最後只剩琴鍵的餘韻。", en: "The two melodies from One Listen trade phrases as echoes drift between the speakers. The 808 bass enters fourteen seconds in, leaving the last few notes to the keys." },
   },
   {
     id: "bund-swing-no-trumpet", title: { zh: "十里洋場 · 無小號版", en: "The Bund Swing · No Trumpet" },

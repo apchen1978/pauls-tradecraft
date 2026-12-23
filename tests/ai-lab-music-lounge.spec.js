@@ -162,12 +162,13 @@ test("public entry, remembered language and direct recording links stay silent u
   await page.locator("#player-pause").click();
   await expect(page.locator("#player-status")).toHaveText("Playing");
   await page.locator("#player-next").click();
-  await expect(page.locator("#player-title")).toHaveText("Morning Pour · Extended");
+  await expect(page.locator("#player-title")).toHaveText("A Light Left On");
   await expect(page.locator("#player-status")).toHaveText("Playing");
   await expect(page.locator(".track-card.is-live")).toHaveCount(1);
   expect(media).toHaveLength(2);
   expect(media[0]).toContain("/music-lounge/first-train.m4a?v=");
   expect(musicTracks.find(t => t.id === "first-train").rooms).toEqual(["Room 01", "Room 02", "Room 03", "Room 04"]);
+  expect(musicTracks.find(t => t.id === "a-light-left-on").rooms).toEqual(["Room 01", "Room 02", "Room 03"]);
 });
 
 test("Shanghai swing and the original retain separate silent, reversible links", async ({ page }) => {

@@ -11,7 +11,7 @@ for (const lang of ["zh", "en"]) {
       await page.goto("/music-lounge/?lang=" + lang + "#a-window-before-dawn");
       const card = page.locator("#a-window-before-dawn");
       await expect(page.locator(".track-card")).toHaveCount(TRACKS.length);
-      expect(TRACKS.length).toBe(20);
+      expect(TRACKS.length).toBe(22);
       await expect(card.getByRole("heading")).toHaveText(TRACKS[0].title[lang]);
       await expect(page.locator("#recent-list .track-card").first()).toHaveAttribute("id", "a-window-before-dawn");
       await expect.poll(() => card.locator("img").evaluate(i => i.complete && i.naturalWidth)).toBe(800);

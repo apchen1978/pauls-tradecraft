@@ -57,13 +57,17 @@
     .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    .workshop-language { float:right; min-height:36px; border:1.5px solid var(--ink); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; background:var(--card); cursor:pointer; margin:0 0 4px 10px; }
+    @media print { .workshop-language { display:none !important; } }
   </style>
   <link rel="canonical" href="https://paulstradecraft.com/prototype/stock-left/">
   <meta property="og:image" content="https://paulstradecraft.com/prototype/stock-left/hero.webp">
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script src="/prototype/workshop-locale.js"></script>
 </head>
 <body>
   <main class="wrap">
-    <p class="eyebrow"><a href="/#everyday-workshop" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
+    <p class="eyebrow"><a data-portfolio-return="workshop-stock-left" href="/?lang=zh&view=more#workshop-stock-left" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
     <h1>還夠用幾天？</h1>
     <p class="sub">家裡的咖啡豆、貓砂、衛生紙：看它還能撐幾天，最晚哪一天要下單。</p>
 
@@ -97,6 +101,35 @@
 
   <script>
   (function () {
+
+    const locale = window.workshopLocale({
+  "還夠用幾天？": "How many days are left?",
+  "還夠用幾天？ · Paul's Tradecraft": "How many days are left? · Paul's Tradecraft",
+  "還夠用幾天？· Paul's Tradecraft": "How many days are left? · Paul's Tradecraft",
+  "家裡的咖啡豆、貓砂、衛生紙：看它還能撐幾天，最晚哪一天要下單。": "Coffee beans, cat litter or toilet paper: see how long your supply lasts and the latest day to reorder.",
+  "填數字": "Enter the numbers",
+  "快用完的東西": "Item running low",
+  "還剩多少": "Quantity left",
+  "單位": "Unit",
+  "右邊是單位：克、包、捲都可以。": "Enter a unit on the right: g, bag, or roll, for example.",
+  "每天大概用多少": "Approximate daily use",
+  "和上面同一個單位。例如每天兩杯，約 30 克。": "Use the same unit. For example, two cups of coffee use about 30 g a day.",
+  "下單後幾天到貨": "Days from ordering to arrival",
+  "天。網購、宅配、去店裡買都算。": "Days, whether you order online or shop in store.",
+  "想多留幾天緩衝": "Extra days of buffer",
+  "天。怕延遲、怕忘記，就多留一點。": "Days. Allow a little extra for delays or if you forget.",
+  "拖一拖看：": "Slide to explore: ",
+  "今天": "Today",
+  "往後看幾天": "Days ahead",
+  "夠用": "Enough",
+  "緩衝": "Buffer",
+  "用完了": "Out of stock",
+  "最晚下單日": "Reorder deadline",
+  "只算你填的數字，是你自己的估計；不含價格、折扣或口味，也不存任何資料。": "Only the numbers you enter are used, based on your estimates. No prices, discounts or taste preferences are included, and no data is stored.",
+  "這是業務口中的「補貨點」：用量 × 到貨天數，再多留一點緩衝。搬回家裡，一樣好用。": "In business, this is the reorder point: usage × delivery lead time, plus a buffer. It works at home too."
+});
+    const tr = locale.tr;
+
     var $ = function (id) { return document.getElementById(id); };
     // amounts: a number above 0 with at most 2 decimals; days: a whole number from 0 to 90
     function amount(text) {
@@ -111,15 +144,15 @@
       var n = parseInt(s, 10);
       return n >= 0 && n <= 90 ? n : null;
     }
-    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("zh-Hant", { maximumFractionDigits: 2 }); }
-    function nameOf() { return ($("name").value || "").trim() || "這個東西"; }
+    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString(tr("zh-Hant", "en-US"), { maximumFractionDigits: 2 }); }
+    function nameOf() { return ($("name").value || "").trim() || tr("這個東西", "the item"); }
     function unitOf() { return ($("unit").value || "").trim(); }
     var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
     function dateOf(offset) {
       var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset);
-      return (d.getMonth() + 1) + "/" + d.getDate() + "（週" + WEEK[d.getDay()] + "）";
+      return tr((d.getMonth() + 1) + "/" + d.getDate() + "（週" + WEEK[d.getDay()] + "）", d.toLocaleDateString("en-US", { month: "short", day: "numeric", weekday: "short" }));
     }
-    function when(offset) { return offset === 0 ? "今天" : offset === 1 ? "明天" : offset + " 天後"; }
+    function when(offset) { return offset === 0 ? tr("今天", "today") : offset === 1 ? tr("明天", "tomorrow") : tr(offset + " 天後", "in " + offset + " days"); }
     function setHelp(id, ok, good, bad) {
       $(id).setAttribute("aria-invalid", ok ? "false" : "true");
       $(id + "-help").className = ok ? "help" : "help bad";
@@ -135,31 +168,33 @@
 
     function update() {
       var left = amount($("left").value), daily = amount($("daily").value), lead = days($("lead").value), buffer = days($("buffer").value);
-      setHelp("left", left !== null, "右邊是單位：克、包、捲都可以。", "請填大於 0 的數字。");
-      setHelp("daily", daily !== null, "和上面同一個單位。例如每天兩杯，約 30 克。", "請填大於 0 的數字。");
-      setHelp("lead", lead !== null, "天。網購、宅配、去店裡買都算。", "請填 0 到 90 的整數。");
-      setHelp("buffer", buffer !== null, "天。怕延遲、怕忘記，就多留一點。", "請填 0 到 90 的整數。");
+      setHelp("left", left !== null, tr("右邊是單位：克、包、捲都可以。", "Enter a unit on the right: g, bag, or roll, for example."), tr("請填大於 0 的數字。", "Enter a number greater than 0."));
+      setHelp("daily", daily !== null, tr("和上面同一個單位。例如每天兩杯，約 30 克。", "Use the same unit. For example, two cups of coffee use about 30 g a day."), tr("請填大於 0 的數字。", "Enter a number greater than 0."));
+      setHelp("lead", lead !== null, tr("天。網購、宅配、去店裡買都算。", "Days, whether you order online or shop in store."), tr("請填 0 到 90 的整數。", "Enter a whole number from 0 to 90."));
+      setHelp("buffer", buffer !== null, tr("天。怕延遲、怕忘記，就多留一點。", "Days. Allow a little extra for delays or if you forget."), tr("請填 0 到 90 的整數。", "Enter a whole number from 0 to 90."));
 
       var answer = $("answer"), main = $("answer-main"), detail = $("answer-detail"), state = $("state"), strip = $("days");
       strip.replaceChildren();
       if (left === null || daily === null || lead === null || buffer === null) {
-        answer.className = "answer idle"; main.textContent = "先把四個數字填好"; detail.textContent = "";
-        slider.disabled = true; state.className = "state"; state.textContent = ""; $("day-label").textContent = "今天";
+        answer.className = "answer idle"; main.textContent = tr("先把四個數字填好", "Enter all four numbers first"); detail.textContent = "";
+        slider.disabled = true; state.className = "state"; state.textContent = ""; $("day-label").textContent = tr("今天", "Today");
         return;
       }
       // full days it lasts: on day `last` there is still a whole day's use; on day last + 1 it runs short
       var last = Math.floor(left / daily + 1e-9);
       var orderBy = last - lead - buffer; // the latest day to order so it arrives with `buffer` days still in hand
-      main.textContent = "還能用 " + last + " 天";
+      main.textContent = tr("還能用 " + last + " 天", "Enough for " + last + (last === 1 ? " day" : " days"));
       if (orderBy <= 0) {
         answer.className = "answer urgent";
         var spare = last - lead;
-        detail.textContent = "今天就該下單了。" + (spare >= 0
-          ? "今天訂，" + lead + " 天後到貨時還剩 " + spare + " 天份，比你想留的 " + buffer + " 天少。"
-          : "今天訂也會先斷貨 " + (-spare) + " 天，可以先去店裡買一點撐著。");
+        detail.textContent = tr("今天就該下單了。", "Order today. ") + (spare === buffer
+          ? tr("今天訂，" + lead + " 天後到貨時還剩 " + spare + " 天份，剛好符合你想留的緩衝。", "If you order today, arrival in " + lead + " days leaves exactly your " + spare + "-day buffer.")
+          : spare >= 0
+          ? tr("今天訂，" + lead + " 天後到貨時還剩 " + spare + " 天份，比你想留的 " + buffer + " 天少。", "If you order today, arrival in " + lead + " days leaves " + spare + " days of stock, less than your " + buffer + "-day buffer.")
+          : tr("今天訂也會先斷貨 " + (-spare) + " 天，可以先去店裡買一點撐著。", "Even if you order today, there will be a gap of " + (-spare) + ((-spare) === 1 ? " day." : " days.") + " Buy a little locally to tide you over."));
       } else {
         answer.className = "answer";
-        detail.textContent = "用到 " + dateOf(last) + "。最晚 " + when(orderBy) + "，" + dateOf(orderBy) + "下單，到貨時還剩 " + buffer + " 天份。";
+        detail.textContent = tr("用到 " + dateOf(last) + "。最晚 " + when(orderBy) + "，" + dateOf(orderBy) + "下單，到貨時還剩 " + buffer + " 天份。", "Lasts until " + dateOf(last) + ". Order by " + when(orderBy) + " (" + dateOf(orderBy) + ") to have " + buffer + " days of stock left on arrival.");
       }
 
       // the strip: one square per day, from today to a little past the run-out day
@@ -169,7 +204,7 @@
       if (!touched) slider.value = "0";
       if (Number(slider.value) > span) slider.value = String(span);
       var day = Number(slider.value);
-      $("day-label").textContent = day === 0 ? "今天" : "第 " + day + " 天，" + dateOf(day);
+      $("day-label").textContent = day === 0 ? tr("今天", "Today") : tr("第 " + day + " 天，" + dateOf(day), "Day " + day + " · " + dateOf(day));
       for (var i = 1; i <= span; i++) {
         var cell = document.createElement("span");
         var kind = i > last ? " out" : (i > last - buffer ? " buffer" : "");
@@ -179,18 +214,28 @@
 
       var leftThen = Math.round((left - daily * day) * 100) / 100;
       if (leftThen < daily && day > last) {
-        line(state, "state short", "已經用完 " + (day - last) + " 天了", "到 " + dateOf(day) + "，" + nameOf() + "在第 " + last + " 天之後就不夠一天用了。");
+        line(state, "state short", tr("已經用完 " + (day - last) + " 天了", "Out for " + (day - last) + " days"), tr("到 " + dateOf(day) + "，" + nameOf() + "在第 " + last + " 天之後就不夠一天用了。", "By " + dateOf(day) + ", " + nameOf() + " has not had a full day of supply since day " + last + "."));
       } else if (orderBy > 0 && day === orderBy) {
-        line(state, "state order", "就是今天：該下單了", "這天訂，" + lead + " 天後到貨，那時還剩 " + buffer + " 天份的" + nameOf() + "。");
+        line(state, "state order", tr("就是今天：該下單了", "This is the reorder day"), tr("這天訂，" + lead + " 天後到貨，那時還剩 " + buffer + " 天份的" + nameOf() + "。", "Order on this day; it arrives in " + lead + " days, with " + buffer + " days of " + nameOf() + " left."));
       } else if (orderBy > 0 && day > orderBy) {
         var arrive = day + lead;
-        line(state, "state short", "已經過了最晚下單日", "這天才訂，要到第 " + arrive + " 天才到貨" + (arrive > last ? "，中間會斷貨 " + (arrive - last) + " 天。" : "，緩衝只剩 " + (last - arrive) + " 天。"));
+        line(state, "state short", tr("已經過了最晚下單日", "Past the reorder deadline"), tr("這天才訂，要到第 " + arrive + " 天才到貨" + (arrive > last ? "，中間會斷貨 " + (arrive - last) + " 天。" : "，緩衝只剩 " + (last - arrive) + " 天。"), "Ordering on this day means delivery on day " + arrive + (arrive > last ? ", with a stock gap of " + (arrive - last) + " days." : ", leaving only " + (last - arrive) + " days of buffer.")));
       } else {
-        line(state, "state", "還剩 " + fmt(Math.max(leftThen, 0)) + (unitOf() ? " " + unitOf() : "") + "（約 " + Math.max(last - day, 0) + " 天份）",
-          day === 0 ? "這是今天的" + nameOf() + "。往右拖，看看每一天還剩多少。" : "到 " + dateOf(day) + " 為止，照你填的用量。");
+        var qty = fmt(Math.max(leftThen, 0)) + (unitOf() ? " " + unitOf() : "");
+        var daysLeft = Math.max(last - day, 0);
+        line(state, "state", tr("還剩 " + qty + "（約 " + daysLeft + " 天份）", qty + " left (about " + daysLeft + (daysLeft === 1 ? " day" : " days") + ")"),
+          day === 0 ? tr("這是今天的" + nameOf() + "。往右拖，看看每一天還剩多少。", "This is today's supply of " + nameOf() + ". Drag right to see the daily balance.") : tr("到 " + dateOf(day) + " 為止，照你填的用量。", "By " + dateOf(day) + ", based on the usage you entered."));
       }
     }
 
+    var edited = { name: false, unit: false };
+    function samples() {
+      if (!edited.name) $("name").value = tr("咖啡豆", "Coffee beans");
+      if (!edited.unit) $("unit").value = tr("克", "g");
+    }
+    ["name", "unit"].forEach(function (id) { $(id).addEventListener("input", function () { edited[id] = true; }); });
+    samples();
+    locale.onChange(function () { samples(); update(); });
     ["name", "unit", "left", "daily", "lead", "buffer"].forEach(function (id) { $(id).addEventListener("input", update); });
     slider.addEventListener("input", function () { touched = true; update(); });
     update();

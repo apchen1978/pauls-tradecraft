@@ -1,4 +1,4 @@
-import { markets, scenarioBuyers, mock } from './providers.js?v=2'
+import { markets, scenarioBuyers, mock } from './providers.js?v=8'
 
 const creek = await mock.enrichment.company(scenarioBuyers.ae)
 
@@ -12,7 +12,7 @@ export function journey(el,zh,offer,rows,apply,notify){
   const route=rows?.find(r=>!r.gaps.length)
   const labels=zh?['產品','用途','通路','買家','證據','行動']:['Product','Use','Channel','Buyer','Evidence','Act']
   const button=(key,text,active)=>`<button data-move="${key}" ${active===undefined?'':'aria-pressed="'+active+'"'}>${text}</button>`
-  const costs=rows?`${offer.moq} ${t('件起','min.')} · US$${offer.price} EXW · ${offer.days} ${t('天','days')}`:''
+  const costs=rows?`${offer.moq} ${t('件起','min.')} · US$${offer.price} ${t('出廠價','EXW')} · ${offer.days} ${t('天','days')}`:''
   if(!route && step)restart()
   const steps=labels.map((label,i)=>`<li><button type="button" data-move="step${i}" ${i===step?'aria-current="step"':''} ${i>0&&!route?'disabled':''}><span class="step-number" aria-hidden="true">${i+1}</span><strong>${label}</strong></button></li>`).join('')
   let title, body='', action=''
@@ -37,8 +37,8 @@ export function journey(el,zh,offer,rows,apply,notify){
     singapore?t('查海外採購條款。若 100 件只適用於本地加印，先查向工廠下單的最低數量。','Check overseas sourcing terms. If 100 units applies only to local printing, find the minimum factory order.'):
     t('查目錄外採購流程。確認誰能引進新工廠、誰能批樣，再安排寄樣。','Review the custom sourcing process. Identify who approves new factories and samples before sending a sample.')
   const question=lead?t('你們自行採購空白背包，還是由客戶提供？若自行採購，誰負責選品？','Do you buy unbranded bags or does the client supply them? If you buy them, who selects the designs?'):
-    audited?t(`首批 ${lot} 件，貴司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
-    t(`貴司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
+    audited?t(`首批 ${lot} 件，貴公司接受 ${offer.audit} 報告嗎？請問由誰確認有效期與工廠範圍？`,`For a ${lot}-unit trial, would you accept a ${offer.audit} report? Who verifies its validity and scope?`):
+    t(`貴公司能向新海外工廠採購 ${lot} 件現有版型的筆電背包嗎？首批樣品由誰審批？`,`Can you source ${lot} laptop backpacks in an existing design from a new overseas factory? Who approves the first sample?`)
   switch(step){
     case 0:
       title=t('這只背包，第一單賣去哪裡？','Where could this backpack sell first?')
@@ -79,12 +79,12 @@ export function journey(el,zh,offer,rows,apply,notify){
         ${button('copy',askBuyer?t('複製問題','Copy question'):t('複製查證事項','Copy research note'))}
         <p class="future">${t('本次為合成資料示範。供貨條件符合試單假設，買方是否接受新供應商仍待查證。','Synthetic example. The offer fits the trial assumptions. Whether the buyer accepts new suppliers remains open.')}</p>`
   }
-  const manifest=step?`<div class="manifest"><small>${t('試單推演','TRIAL BRIEF')}　/　${singapore?'SG':'AE'}</small>
+  const manifest=step?`<div class="manifest"><small>${t('試單推演','TRIAL BRIEF')}　/　${singapore?t('新加坡','SG'):t('阿聯','AE')}</small>
       <b>${step>=4?name:location+' · '+tr(route.name)}</b>
       <div>${lot} × US$${offer.price}　/　${offer.days} ${t('天','days')}</div>
-      <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} EXW</strong></div>`:''
+      <strong>${step>=4?location+' · ':''}US$${(lot*offer.price).toLocaleString('en-US',{maximumFractionDigits:2})} ${t('出廠價','EXW')}</strong></div>`:''
   el.innerHTML=`<ol class="journey-steps" aria-label="${t('推演步驟','Walkthrough steps')}">${steps}</ol><div class="scene">
-    <div class="pack ${step?'inflight':''}"><img src="backpack-1200.webp?v=2" srcset="backpack-800.webp?v=2 800w, backpack-1200.webp?v=2 1200w" sizes="(max-width:800px) 260px, 430px" width="1200" height="1200" alt="${t('琥珀色旅行背包','Amber travel backpack')}">${manifest||'<span>TRAVEL PACK</span>'}</div>
+    <div class="pack ${step?'inflight':''}"><img src="backpack-1200.webp?v=4" srcset="backpack-800.webp?v=4 800w, backpack-1200.webp?v=4 1200w" sizes="(max-width:800px) 260px, 430px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}">${manifest||`<span>${t('旅行背包','TRAVEL PACK')}</span>`}</div>
     <div class="brief"><small>${t('旅行背包  /  示範','TRAVEL BACKPACK  /  DEMO')}　${step+1} / 6</small>
     <h2 tabindex="-1">${title}</h2><p>${body}</p>${action}
     <div class="advance">${step?button('back','← '+t('上一步','Back')):''}

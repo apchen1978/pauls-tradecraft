@@ -271,3 +271,31 @@ test("rules are deterministic and do not mutate frozen inputs", () => {
   });
   assert.deepEqual(run(), run());
 });
+
+test("a fixed score cannot promote a conditional leader, even without rank-changing evidence", () => {
+  for (const key of GATES) {
+    for (const status of ["path", "unknown", "fail", "pass"]) {
+      const rows = structuredClone(suppliers);
+      const candidate = rows.find(row => row.id === "C");
+      for (const gate of GATES) candidate.gates[gate].status = "pass";
+      candidate.gates[key].status = status;
+      for (const datum of Object.values(candidate.data)) Object.assign(datum, { level:"verified", score:5 });
+      const outcome = decide(price, rows);
+      if (status === "fail") {
+        assert.ok(!outcome.ranking.some(row => row.id === "C"));
+        assert.equal(outcome.primary.id, "A");
+      } else if (status === "pass") {
+        assert.equal(outcome.primary.id, "C");
+        assert.equal(outcome.primary.eligibility, "eligible");
+      } else {
+        assert.equal(outcome.ranking[0].id, "C");
+        assert.equal(outcome.primary, null);
+        assert.deepEqual(outcome.pendingEvidence.missing.map(g => g.key), [key]);
+        assert.equal(outcome.pendingEvidence.missing[0].evidenceRef, candidate.gates[key].evidenceRef);
+        assert.ok(outcome.reevaluateWhen.some(item => item.gate === key));
+        assert.match(outcome.trial.scope.en, /no formal purchase order/);
+        assertLocales(outcome.pendingEvidence.reason);
+      }
+    }
+  }
+});

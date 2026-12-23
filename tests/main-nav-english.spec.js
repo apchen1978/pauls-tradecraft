@@ -2,30 +2,51 @@ import { expect, test } from "@playwright/test";
 
 const WELL_SAID = "https://apchen1978.github.io/well-said/codex/";
 
-for (const lang of ["zh", "en"]) {
-  test(`main nav ${lang}: Business English sits right after AI Lab and opens Well Said in a new tab`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/?lang=${lang}`);
-    const links = page.locator("header nav a");
-    const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
-    const aiLab = hrefs.indexOf("#ai-lab");
-    expect(aiLab).toBeGreaterThan(-1);
-    expect(hrefs[aiLab + 1]).toBe(WELL_SAID);
-    const english = page.locator(`header nav a[href="${WELL_SAID}"]`).first();
-    await expect(english).toHaveText(lang === "zh" ? "商務英文" : "Business English");
-    await expect(english).toHaveAttribute("target", "_blank");
-    await expect(english).toHaveAttribute("rel", /noopener/);
-    // the desktop bar must not overflow horizontally
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
+  test.describe(`main nav ${lang} at ${width}px`, () => {
+    test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 });
+
+    test("Well Said opens the localized collection with both original external links", async ({ page }) => {
+      await page.goto(`/?lang=${lang}`);
+      const path = `/?lang=${lang}&view=english`;
+      await expect(page.locator('#explore-work a[href*="view=english"]')).toHaveAttribute("href", path);
+      if (width === 1440) await expect(page.locator('header .portfolio-links a[href*="view=lab"]')).toBeVisible();
+      await page.locator(".portfolio-menu button").click();
+      const menu = page.locator("#portfolio-destinations");
+      const link = menu.getByRole("link", { name: "Well Said", exact: true });
+      await expect(link).toHaveAttribute("href", path);
+      const views = await menu.locator('a[href*="view="]:visible').evaluateAll(nodes =>
+        nodes.map(a => new URL(a.href).searchParams.get("view")));
+      expect(views.slice(-5)).toEqual(["business", "english", "arts", "more", "more"]);
+      await expect(menu.locator(`a[href="/?lang=${lang}&view=more#garage-branch-light-tech"]`)).toHaveCount(1);
+      await link.click();
+      await expect(page).toHaveURL(path);
+      await expect(menu).toBeHidden();
+      const feature = page.locator("#well-said a");
+      await expect(feature.first()).toHaveAttribute("href", WELL_SAID + "negotiation.html");
+      await expect(feature.first()).toContainText("Time Out");
+      await expect(feature.last()).toHaveAttribute("href", WELL_SAID);
+      await expect(feature.last()).toContainText(lang === "en" ? "Chinese interface" : "完整英文學習站");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.goBack();
+      await expect(page.locator(".hero-start")).toBeVisible();
+    });
+
+    test("Contact Paul works from home and collections", async ({ page }) => {
+      for (const view of ["", "&view=lab"]) {
+        await page.goto(`/?lang=${lang}${view}`);
+        const trigger = page.locator(".portfolio-menu button");
+        const link = page.locator('#portfolio-destinations a[href$="#contact"]');
+        if (width === 390) await trigger.tap();
+        else await trigger.press("Enter");
+        await expect(link).toBeInViewport();
+        await expect(link).toHaveAccessibleName(lang === "zh" ? "聯絡 Paul" : "Contact Paul");
+        if (width === 390) await link.tap();
+        else await link.press("Enter");
+        await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        await expect(page).toHaveURL(`/?lang=${lang}#contact`);
+        await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
+      }
+    });
   });
 }
-
-test("main nav: the English entry is also in the phone menu", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?lang=en");
-  await page.getByRole("button", { name: "Open menu" }).click();
-  const english = page.locator(`header a[href="${WELL_SAID}"]`).last();
-  await expect(english).toBeVisible();
-  await expect(english).toHaveAttribute("target", "_blank");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-});

@@ -15,6 +15,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 function loadHeroBackdropUri() {
+  const port = path.join(ROOT, "public/images/hero-starport.webp");
+  if (fs.existsSync(port)) return `data:image/webp;base64,${fs.readFileSync(port).toString("base64")}`;
   // Prefer JPEG so Chrome print-to-pdf embeds native /DCTDecode (~170 KB EN PDF instead of >1 MB lossless Flate)
   const jpgPath = path.join(__dirname, "assets", "editorial-pitch", "onepager-hero.jpg");
   if (fs.existsSync(jpgPath)) {
@@ -78,22 +80,18 @@ export function renderOnePagerHtml(data, locale = "zh") {
     })
     .join("");
 
-  // Works stay plain strings in JSON (the parity gate reads them); workLinks[i] links the title before "—"
-  const worksList = (data.works || [])
-    .map((w, i) => {
-      const href = (data.workLinks || [])[i];
-      const { head, body } = splitDash(w);
-      const num = String(i + 1).padStart(2, "0");
-      const tierCls = i < 4 ? "work-card work-flagship" : "work-card work-studio";
-      if (!head) {
-        return `<li class="${tierCls}"><span class="work-num mono">${num}</span><p class="work-body">${esc(w)}</p></li>`;
-      }
-      const titleHtml = href
-        ? `<a class="work-title" href="${esc(href)}"><span>${esc(head)}</span><span class="arrow" aria-hidden="true">↗</span></a>`
-        : `<span class="work-title"><span>${esc(head)}</span></span>`;
-      return `<li class="${tierCls}"><div class="work-head"><span class="work-num mono">${num}</span>${titleHtml}</div><p class="work-body">${esc(body)}</p></li>`;
-    })
-    .join("");
+  // One link per row, including the description and evidence label.
+  const worksList = data.works.map((work, i) => {
+    const { head, body } = splitDash(work);
+    const documented = new URL(data.workLinks[i]).pathname === "/ai-lab/orchestration/";
+    const label = documented ? (isCJK ? "真實執行紀錄" : "Documented run") : (isCJK ? "示範資料" : "Sample data");
+    return `<li><a class="work-card" href="${esc(data.workLinks[i])}">
+      <span class="work-num mono">${String(i + 1).padStart(2, "0")}</span>
+      <span class="work-title">${esc(head)}<small>${label}</small></span>
+      <span class="work-body">${esc(body)}</span>
+      <svg width="14" height="14" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="#856d36" stroke-width="1.4"><path d="M2 10l8-8M4 2h6v6"/></svg>
+    </a></li>`;
+  }).join("");
 
   const worksSecondaryList = (data.worksSecondary || [])
     .map((w) => `<li>${esc(w)}</li>`)
@@ -130,7 +128,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   const disclaimer = data.disclaimer ? `<p class="disclaimer">${esc(data.disclaimer)}</p>` : "";
 
   const siteHref = data.url ? `https://${String(data.url).replace(/^https?:\/\//, "")}` : "";
-  const site = data.url ? link(siteHref, data.url, "footer-site") : "";
+  const site = data.url ? link(siteHref + "/?lang=" + locale, data.url, "footer-site") : "";
   const email = data.email ? link(`mailto:${data.email}`, data.email) : "";
   const line = data.lineUrl ? link(data.lineUrl, data.lineLabel || "LINE") : "";
   const contact = [email, line].filter(Boolean).join('<span class="dot"> · </span>');
@@ -144,6 +142,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
 <html lang="${htmlLang}">
 <head>
 <meta charset="utf-8">
+<title>${esc(data.brand)} | ${esc(data.worksTitle)}</title>
 <style>
   /* Swiss Architectural Luxury Monograph:
      1) Deep Cool Obsidian-Slate Cinematic Hero (#090B0E + bespoke architectural light/shadow)
@@ -184,7 +183,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 84% 50%;
+    object-position: 80% 65%;
     opacity: 0.94;
   }
   .hero-scrim {
@@ -204,7 +203,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 3mm;
     font-size: 7.4pt;
     font-weight: 700;
-    letter-spacing: 1.7pt;
+    letter-spacing: ${isCJK ? "1.7pt" : "1.1pt"};
     color: #d4ba7a;
     text-transform: uppercase;
   }
@@ -216,6 +215,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     background: #b59a58;
   }
   .hero h1 {
+    text-wrap: balance;
     margin-top: 3mm;
     max-width: ${isCJK ? "126mm" : "136mm"};
     font-size: ${isCJK ? "20.4pt" : "17.6pt"};
@@ -229,6 +229,16 @@ export function renderOnePagerHtml(data, locale = "zh") {
     height: 0.45mm;
     background: #b59a58;
     margin: 2.6mm 0 2.2mm;
+  }
+  .lead-demo {
+    display: inline-block;
+    margin: 0 0 1.4mm;
+    color: #ffe0a1;
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-underline-offset: 2pt;
   }
   .positioning {
     font-size: 8.8pt;
@@ -311,6 +321,15 @@ export function renderOnePagerHtml(data, locale = "zh") {
     gap: 3.6mm;
   }
 
+  .col-main > section:has(.services), .col-rail > section:has(.deliverables) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .spread :is(.services, .deliverables) {
+    flex: 1;
+    justify-content: space-around;
+  }
   .sec-head {
     display: flex;
     align-items: center;
@@ -374,13 +393,14 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .svc-body {
     margin-top: 0.9mm;
-    font-size: ${isCJK ? "7.95pt" : "7.65pt"};
+    font-size: 8.9pt;
     line-height: ${isCJK ? "1.5" : "1.4"};
     color: #404850;
   }
 
   /* Left Column Bottom: How I Work editorial manifesto (clean architectural gold rule) */
   .leverage {
+    margin: 4.5mm 14mm;
     padding: 0.6mm 0 0.6mm 3.8mm;
     border-left: 0.55mm solid #a08648;
   }
@@ -397,7 +417,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .leverage-body {
     margin-top: 1.2mm;
-    font-size: ${isCJK ? "7.95pt" : "7.6pt"};
+    font-size: 9pt;
     line-height: ${isCJK ? "1.52" : "1.42"};
     color: #2c333a;
   }
@@ -412,7 +432,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     grid-template-columns: 6.5mm 1fr;
     gap: 1.8mm;
     align-items: baseline;
-    padding: 2mm 0;
+    padding: 2.4mm 0;
     border-top: 0.26mm solid #d5dbe1;
   }
   .deliverable:first-child {
@@ -436,7 +456,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
   }
   .deliverable p {
     margin-top: 0.65mm;
-    font-size: ${isCJK ? "7.5pt" : "7.25pt"};
+    font-size: 8.8pt;
     line-height: ${isCJK ? "1.45" : "1.37"};
     color: #464f58;
   }
@@ -519,57 +539,22 @@ export function renderOnePagerHtml(data, locale = "zh") {
     color: #5b646e;
     text-align: right;
   }
-  .works {
-    list-style: none;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.4mm 4.2mm;
-  }
+  .works { list-style: none; background: white; border-top: .55mm solid #a08648; }
+  .works li + li { border-top: .25mm solid #d5dbe1; }
   .work-card {
-    background: #ffffff;
-    border: 0.25mm solid #dde2e7;
-    border-top: 0.5mm solid #a08648;
-    padding: 2mm 2.7mm 2.1mm;
+    display: grid;
+    grid-template-columns: 8mm 48mm 1fr 4mm;
+    gap: 3mm;
+    align-items: center;
+    padding: 4.3mm 3mm;
   }
-  .work-studio {
-    border-top-color: #2b333b;
-  }
-  .work-head {
-    display: flex;
-    align-items: baseline;
-    gap: 2mm;
-  }
-  .work-num {
-    font-size: 6.7pt;
-    font-weight: 700;
-    letter-spacing: 0.8pt;
-    color: #856d36;
-    flex-shrink: 0;
-  }
-  .work-studio .work-num {
-    color: #525b64;
-  }
-  .work-title {
-    flex: 1 1 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 2mm;
-    font-size: ${isCJK ? "8.8pt" : "8.45pt"};
-    font-weight: 700;
-    color: #12161a;
-  }
-  .work-title .arrow {
-    font-size: 7.4pt;
-    color: #856d36;
-    flex-shrink: 0;
-  }
-  .work-body {
-    margin-top: 0.85mm;
-    font-size: ${isCJK ? "7.25pt" : "7.15pt"};
-    line-height: ${isCJK ? "1.42" : "1.33"};
-    color: #444d56;
-  }
+  .works li:first-child { background: #10283b; color: white; }
+  .work-num { font-size: 10pt; color: #856d36; }
+  .work-title { font-size: 10pt; font-weight: 700; line-height: 1.32; }
+  .work-title small { display:block; margin-top: 1mm; color: #57636e; font-size: 7.6pt; font-weight: 500; }
+  .works li:first-child :is(small, .work-num) { color: #f1d097; }
+  .works li:first-child svg { stroke: #f1d097; }
+  .work-body { font-size: 9.1pt; line-height: 1.48; text-wrap: pretty; }
   .works-secondary-label {
     font-size: 7pt;
     color: #5b646e;
@@ -660,16 +645,12 @@ export function renderOnePagerHtml(data, locale = "zh") {
   .latin .col-main { padding: 4.8mm 6.8mm 4.4mm 14mm; gap: 2.8mm; }
   .latin .col-rail { padding: 4.8mm 14mm 4.4mm 6.2mm; gap: 2.6mm; }
   .latin .sec-head { margin-bottom: 2mm; }
-  .latin .svc-row { padding: 1.7mm 0; }
-  .latin .svc-body { font-size: 7.45pt; line-height: 1.37; }
-  .latin .deliverable { padding: 1.5mm 0; }
-  .latin .deliverable p { font-size: 7.15pt; line-height: 1.34; }
   .latin .garage { padding-top: 2.4mm; }
   .latin .works-band { padding: 4.4mm 14mm 4.6mm; }
-  .latin .works-header { flex-direction: column; gap: 0.6mm; margin-bottom: 2.1mm; }
+  .latin .works-header { gap: 2mm; margin-bottom: 3mm; }
   .latin .works-lead { text-align: left; padding-left: 7.6mm; }
-  .latin .works { gap: 1.9mm 4mm; }
-  .latin .work-card { padding: 1.8mm 2.6mm 1.9mm; }
+  .latin .work-body { font-size: 8.8pt; }
+  .latin .work-card { grid-template-columns: 8mm 38mm 1fr 4mm; }
   .latin .closing { padding: 4.1mm 14mm 4.5mm; }
   .latin .footer { margin-top: 2.5mm; padding-top: 1.9mm; }
 </style>
@@ -682,6 +663,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
       <div class="kicker">${esc(data.kicker || "")}</div>
       <h1 class="serif">${esc(data.title || "")}</h1>
       <div class="hero-rule"></div>
+      ${data.leadDemo ? link(data.leadHref, data.leadDemo, "lead-demo") : ""}
       ${data.positioning ? `<p class="positioning">${esc(data.positioning)}</p>` : ""}
       <p class="sub">${esc(data.subtitle || "")}</p>
       <div class="stats">${stats}</div>
@@ -689,22 +671,6 @@ export function renderOnePagerHtml(data, locale = "zh") {
   </header>
 
   <main class="editorial">
-    <div class="spread">
-      <div class="col-main">
-        ${featured}
-        <section>
-          <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
-          <ul class="services">${servicesList}</ul>
-        </section>
-        ${leverage}
-      </div>
-
-      <aside class="col-rail">
-        ${deliverables ? `<section><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
-        ${garage}
-      </aside>
-    </div>
-
     <section class="works-band">
       <div class="works-header">
         <h2 class="works-heading serif">${worksHeading}</h2>
@@ -713,6 +679,22 @@ export function renderOnePagerHtml(data, locale = "zh") {
       <ul class="works">${worksList}</ul>
       ${data.worksSecondary && data.worksSecondary.length ? `<p class="works-secondary-label">${esc(data.worksSecondaryLabel || "")}</p><ul class="works-secondary">${worksSecondaryList}</ul>` : ""}
     </section>
+    <div class="spread">
+      <div class="col-main">
+        ${featured}
+        <section>
+          <div class="sec-head"><h2>${esc(data.servicesTitle || "")}</h2></div>
+          <ul class="services">${servicesList}</ul>
+        </section>
+      </div>
+
+      <aside class="col-rail">
+        ${deliverables ? `<section><div class="sec-head"><h2>${esc(data.deliverablesTitle || "")}</h2></div><div class="deliverables">${deliverables}</div></section>` : ""}
+        ${garage}
+      </aside>
+    </div>
+
+    ${leverage}
   </main>
 
   <section class="closing">
@@ -733,6 +715,123 @@ export function renderOnePagerHtml(data, locale = "zh") {
       document.body.classList.add("fonts-ready");
     }
   </script>
+</body>
+</html>`;
+}
+
+// Paul 2026-12-22: the A4 sheet is tiny on a phone, so the same data also makes a web page (/files/onepager-zh.html and -en.html) laid out the way common phone apps are:
+// a top bar, a hero card, three fact tiles, a sticky row of section tabs, a swipeable row of project cards (the next one peeks in), grouped lists, and a bottom action bar with
+// one solid button. Colour comes from the pictures; gold means "act". The PDF is not touched: only the words are shared.
+const WORK_ART = { "/prototype/trade-radar/": "/images/cover-trade-radar-800.webp", "/ai-lab/orchestration/": "/ai-lab/orchestration/hero-800.webp", "/prototype/before-sailing/": "/prototype/before-sailing/harbor-800.webp" };
+const APP_CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #07090e; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { font: 16px/1.65 system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #eef1f5; background: #07090e; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px; background: rgba(7, 9, 14, .92); backdrop-filter: blur(10px); }
+  .bar a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; font-size: 14px; color: #c9d1dc; }
+  .bar b { font-size: 15px; letter-spacing: .3px; }
+  .hero { margin: 4px 16px 0; border-radius: 22px; overflow: hidden; position: relative; background: #101a2a; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 60%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 12, 20, .55) 0%, rgba(8, 12, 20, .86) 45%, #0d1422 100%); }
+  .hero-in { position: relative; z-index: 1; padding: 24px 20px 20px; }
+  .kicker { font-size: 12px; line-height: 1.5; color: #d9c48a; letter-spacing: .6px; }
+  h1 { font-size: 28px; line-height: 1.32; margin-top: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tags span { font-size: 13px; line-height: 1; padding: 8px 11px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+  .sub { margin-top: 14px; font-size: 15px; color: #cbd3de; }
+  .lead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-top: 16px; padding: 10px 16px; border-radius: 16px; background: rgba(217, 196, 138, .16); color: #f1dfaa; font-weight: 700; line-height: 1.45; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 16px 0; }
+  .stat { background: #111826; border-radius: 16px; padding: 12px 8px; text-align: center; }
+  .stat b { display: block; font-size: 22px; line-height: 1.25; color: #f1dfaa; }
+  .stat span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: #aeb8c6; }
+  .tabs { position: sticky; top: 56px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; margin-top: 12px; background: #07090e; }
+  .tabs a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #151d2c; font-size: 14px; color: #dbe2ec; }
+  .tabs a[aria-current="true"] { background: #eef1f5; color: #0b1019; font-weight: 700; }
+  section { scroll-margin-top: 118px; padding-top: 20px; }
+  h2 { font-size: 22px; line-height: 1.35; margin: 0 16px; }
+  .hint { margin: 4px 16px 0; font-size: 14px; color: #9ba6b5; }
+  .works { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; padding: 14px 16px 6px; scrollbar-width: none; }
+  .works::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+  .work { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #111826; }
+  .work img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1a2436; }
+  .work div { padding: 14px 16px 16px; }
+  .work small { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: #cbd3de; }
+  .work h3 { font-size: 18px; line-height: 1.4; margin-top: 8px; }
+  .work p { margin-top: 6px; font-size: 14px; color: #b8c2cf; }
+  .work em { display: block; margin-top: 10px; font-style: normal; font-weight: 700; font-size: 14px; color: #e4cd92; }
+  .group { margin: 12px 16px 0; border-radius: 20px; background: #111826; overflow: hidden; }
+  .row { display: flex; gap: 14px; padding: 16px; }
+  .row + .row { border-top: 1px solid rgba(255, 255, 255, .08); }
+  .row i { flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #1c2638; font-style: normal; font-size: 13px; color: #e4cd92; }
+  .row h3 { font-size: 16px; line-height: 1.4; }
+  .row p { margin-top: 4px; font-size: 14.5px; color: #b8c2cf; }
+  .note { margin: 14px 16px 0; padding: 16px; border-radius: 20px; background: #151b29; border-left: 3px solid #d9c48a; }
+  .note b { font-size: 14px; color: #e4cd92; }
+  .note p { margin-top: 6px; font-size: 15px; color: #d4dbe5; }
+  .talk { margin: 14px 16px 0; padding: 22px 20px; border-radius: 22px; background: linear-gradient(160deg, #17233a, #0e1524); }
+  .talk p { font-size: 18px; line-height: 1.7; }
+  .foot { margin: 18px 16px 0; font-size: 12.5px; color: #8e99a8; }
+  .foot a { text-decoration: underline; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 10px; max-width: 640px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(9, 12, 18, .94); backdrop-filter: blur(12px); border-top: 1px solid rgba(255, 255, 255, .08); }
+  .dock a { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .dock .primary { flex: 1.4; background: #e4cd92; color: #14110a; }
+  .dock .ghost { flex: 1; background: #1a2334; color: #eef1f5; }
+`;
+// The tab of the section on screen is the lit one (the usual app behaviour).
+const APP_JS = `
+  const links = [...document.querySelectorAll(".tabs a")], mark = () => {
+    let on = links[0];
+    for (const a of links) { const s = document.querySelector(a.hash); if (s && s.getBoundingClientRect().top < innerHeight * .4) on = a; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links[links.length - 1];
+    links.forEach((a) => a.setAttribute("aria-current", a === on ? "true" : "false"));
+  };
+  addEventListener("scroll", mark, { passive: true }); mark();
+`;
+
+export function renderOnePagerWebHtml(data, locale = "zh") {
+  const zh = locale === "zh", other = zh ? "en" : "zh";
+  const t = zh ? { back: "‹ 作品集", swap: "EN", tabs: ["作品", "做法", "資料", "聊聊"], open: "打開看看 ›", talk: "聯絡我", pdf: "下載 PDF" }
+    : { back: "‹ Portfolio", swap: "中文", tabs: ["Work", "Approach", "Files", "Talk"], open: "Open ›", talk: "Contact me", pdf: "Download PDF" };
+  const pdf = `/files/Paul-Tradecraft-OnePager-${locale.toUpperCase()}.pdf`;
+  const rows = (items) => items.map((it, i) => `<div class="row"><i>${String(i + 1).padStart(2, "0")}</i><div>${it.head ? `<h3>${esc(it.head)}</h3>` : ""}<p>${esc(it.body)}</p></div></div>`).join("");
+  const works = (data.works || []).map((work, i) => {
+    const { head, body } = splitDash(work), url = new URL(data.workLinks[i]);
+    const documented = url.pathname === "/ai-lab/orchestration/";
+    const label = documented ? (zh ? "真實執行紀錄" : "Documented run") : (zh ? "示範資料" : "Sample data");
+    const art = WORK_ART[url.pathname];
+    return `<a class="work" href="${esc(data.workLinks[i])}">${art ? `<img src="${art}" alt="" width="800" height="450" loading="${i ? "lazy" : "eager"}">` : ""}<div><small>${label}</small><h3>${esc(head)}</h3><p>${esc(body)}</p><em>${t.open}</em></div></a>`;
+  }).join("");
+  const tags = String(data.positioning || "").split("·").map((x) => x.trim()).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+  return `<!doctype html>
+<html lang="${zh ? "zh-Hant" : "en"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<title>${esc(data.brand)} | ${esc(data.title)}</title>
+<style>${APP_CSS}</style>
+</head>
+<body>
+  <header class="bar"><a href="/?lang=${locale}">${t.back}</a><b>${esc(data.brand)}</b><a href="/files/onepager-${other}.html" hreflang="${other}">${t.swap}</a></header>
+  <div class="hero"><img src="/images/hero-starport.webp" alt=""><div class="hero-in">
+    <p class="kicker">${esc(data.kicker || "")}</p>
+    <h1>${esc(data.title || "")}</h1>
+    <div class="tags">${tags}</div>
+    <p class="sub">${esc(data.subtitle || "")}</p>
+    ${data.leadDemo ? `<a class="lead" href="${esc(data.leadHref)}"><span>${esc(data.leadDemo)}</span><span aria-hidden="true">›</span></a>` : ""}
+  </div></div>
+  <div class="stats">${(data.stats || []).map((s) => `<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
+  <nav class="tabs">${["works", "approach", "files", "talk"].map((id, i) => `<a href="#${id}">${t.tabs[i]}</a>`).join("")}</nav>
+  <section id="works"><h2>${esc(data.worksTitle || "")}</h2>${data.worksLead ? `<p class="hint">${esc(data.worksLead)}</p>` : ""}<div class="works">${works}</div></section>
+  <section id="approach"><h2>${esc(data.servicesTitle || "")}</h2><div class="group">${rows((data.services || []).map(splitDash))}</div>
+    ${data.leverage ? `<div class="note"><b>${esc(data.leverageTitle || "")}</b><p>${esc(data.leverage)}</p></div>` : ""}</section>
+  <section id="files"><h2>${esc(data.deliverablesTitle || "")}</h2><div class="group">${rows((data.deliverables || []).map((d) => ({ head: d.title, body: d.body })))}</div></section>
+  <section id="talk"><h2>${esc(data.processTitle || "")}</h2><div class="talk"><p>${esc(data.process || "")}</p></div>
+    <p class="foot">${esc(data.disclaimer || "")}<br>${esc(data.brand || "")} · <a href="https://${esc(data.url || "")}/?lang=${locale}">${esc(data.url || "")}</a></p></section>
+  <nav class="dock"><a class="primary" href="/?lang=${locale}#contact">${t.talk}</a><a class="ghost" href="${pdf}" download>${t.pdf}</a></nav>
+  <script>${APP_JS}</script>
 </body>
 </html>`;
 }
@@ -767,6 +866,10 @@ function main() {
   const data = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
   locale = locale || data.locale || "zh";
   if (locale !== "zh" && locale !== "en") locale = "zh";
+
+  // the phone-readable web page needs no Chrome, so it is written first
+  fs.mkdirSync(path.join(ROOT, "public", "files"), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, "public", "files", `onepager-${locale}.html`), renderOnePagerWebHtml(data, locale), "utf-8");
 
   const html = renderOnePagerHtml(data, locale);
   const tmpHtml = path.join(ROOT, `.onepager-${locale}.html`);

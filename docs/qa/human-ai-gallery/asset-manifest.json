@@ -1,63 +1,125 @@
 [
   {
+    "id": "mg-harbour",
+    "source": "docs/gallery/sources/mg-harbour.png",
+    "sourceSha256": "10708e74453952eb8da202a518202b6387476f576907927c02398eab1e915a9d",
+    "derivatives": [
+      {
+        "file": "mg-harbour.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 327160,
+        "quality": 91,
+        "sha256": "3b8671777a6fa205ed129eb52ecdb59df6642e3014f594768f2c44ca921a45cd"
+      },
+      {
+        "file": "mg-harbour-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 133546,
+        "quality": 90,
+        "sha256": "cebfc3cad1c467c79f3f33defb3fe28686ac27226e6fcce24d5ae27370dd872b"
+      },
+      {
+        "file": "mg-harbour-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 42016,
+        "quality": 86,
+        "sha256": "9728635bbf3acf9f94a5494bb4c01c7b3974dd1d19c272b1fc690d253ed89150"
+      }
+    ]
+  },
+  {
+    "id": "starry-departure",
+    "source": "docs/gallery/sources/starry-departure.png",
+    "sourceSha256": "1448fa43e0c10f244d0853a859c43268b3f9726bd336dc4c84e965f5fb686af0",
+    "derivatives": [
+      {
+        "file": "starry-departure.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 235204,
+        "quality": "existing approved file, unchanged",
+        "sha256": "473f7d9337ec30ebf7ac465883998a83ff19fe670a2b4a9b9aa0bc6e500764d3"
+      },
+      {
+        "file": "starry-departure-mobile.webp",
+        "width": 828,
+        "height": 552,
+        "bytes": 48598,
+        "quality": "existing approved file, unchanged",
+        "sha256": "c10e9862f35c4c9ae8a3e8a520b49fa0031dc5afd9bc9fadb2a113c525b37a45"
+      },
+      {
+        "file": "starry-departure-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 25794,
+        "quality": 86,
+        "sha256": "ce13eb7862ff1c4af7b81e2d1cfa2d768bf483def68f3a4ea6e46c4ee56340e0"
+      }
+    ]
+  },
+  {
     "id": "imagined-harbor",
-    "source": "gallery-01-imagined-harbor.png",
-    "sourceSha256": "aa9c978e3ac11bf11721f2283af3410f6f444f2444d0c117fbe15db49a477f8e",
+    "source": "docs/gallery/sources/imagined-harbor-classic.png",
+    "sourceSha256": "d7dd1182ed3deeddec15ca66d5f1554a9822bb048d3930cfcda05f58efd96421",
     "derivatives": [
       {
         "file": "imagined-harbor.webp",
-        "width": 1024,
-        "height": 683,
-        "bytes": 89916,
-        "quality": "existing approved file, unchanged",
-        "sha256": "8d39bf82650614e722f1bca375bf214f3a2bc82444889c12a25ae3d8f70c02ce"
+        "width": 1536,
+        "height": 1024,
+        "bytes": 333968,
+        "quality": 88,
+        "sha256": "276ac9694bd57021dc9fc734ec20b6fbc7549d4be2e535f4f8825e65b384bd85"
       },
       {
         "file": "imagined-harbor-mobile.webp",
-        "width": 800,
-        "height": 533,
-        "bytes": 86932,
-        "quality": "existing approved file, unchanged",
-        "sha256": "e7e103dbb50da11e290a8857b7375d39088855c3eda59d7673181e854f83d3e7"
+        "width": 810,
+        "height": 540,
+        "bytes": 79478,
+        "quality": 78,
+        "sha256": "abe63539f59020ee2e838a51f2a467480b235d4047cebf30007f5d02e306db85"
       },
       {
         "file": "imagined-harbor-thumb.webp",
         "width": 480,
         "height": 320,
-        "bytes": 43974,
-        "quality": 86,
-        "sha256": "43eaae686aaa6deac4c2cba05199a063dbc11a05f0cc0c72874e49c307151215"
+        "bytes": 32552,
+        "quality": 79,
+        "sha256": "592567638d2612c3820ddd538551cfb1145cd2970a8907ccaaef7b28a1c4771d"
       }
     ]
   },
   {
     "id": "modern-harbor",
-    "source": "right-wall-harbor-v1.png",
-    "sourceSha256": "33a61ee6d52cd66ddf7cc5721af815edfa3e069d46353a74a3893c950f6c8376",
+    "source": "docs/gallery/sources/modern-harbor-morning.png",
+    "sourceSha256": "7329ba2c96c4337891eac0ba9893db6ed1c44e5a2365eecd7a72cd79de7036e9",
     "derivatives": [
       {
         "file": "modern-harbor.webp",
         "width": 1024,
         "height": 683,
-        "bytes": 89276,
-        "quality": "existing approved file, unchanged",
-        "sha256": "796ba00b00c374f85f1ee725a33dbc3934f436728eebde9af0d547bf37f9ad28"
+        "bytes": 88320,
+        "quality": 46,
+        "sha256": "9629738c433d10534507cf3a99c1fec09ac02c3de161c65a2c564a878985734c"
       },
       {
         "file": "modern-harbor-mobile.webp",
         "width": 800,
         "height": 533,
-        "bytes": 86164,
-        "quality": "existing approved file, unchanged",
-        "sha256": "a569c6179fb927ab38e94f578f2793c0e8a4691552915fc1614773b3e51b732a"
+        "bytes": 74174,
+        "quality": 65,
+        "sha256": "1e8f2fc1e6f6da276515d4663b1fc1390c0f550010bc50b4d03a2de1040b1844"
       },
       {
         "file": "modern-harbor-thumb.webp",
         "width": 480,
         "height": 320,
-        "bytes": 44524,
-        "quality": 84,
-        "sha256": "b6146a5c3d98076e7088a71a31b01e2838417c855b75d6eefe099964cb03f197"
+        "bytes": 33666,
+        "quality": 75,
+        "sha256": "0b8b0b911fb9f142b9c550f5dd3a98519fbcb8b7b5cc9b6b11229983ebbc094f"
       }
     ]
   },
@@ -187,32 +249,32 @@
   },
   {
     "id": "harbor-dusk",
-    "source": "docs/gallery/sources/harbor-dusk-clean-master.png",
-    "sourceSha256": "9dc7ba3164935f31cab4cd184c54a8d713a7b99d97e84378b7f16cfaafce58e9",
+    "source": "docs/gallery/sources/harbor-dusk-crane.png",
+    "sourceSha256": "1c9c7e1de39dc3041bb2dc1df0c0b988e462540042f4a712c173d2478004abfe",
     "derivatives": [
       {
         "file": "harbor-dusk.webp",
-        "width": 1024,
-        "height": 576,
-        "bytes": 99448,
-        "quality": 85,
-        "sha256": "46a39581dec70ec2f66fb95cf3ab8eaa8bbeff108bb87249fef546e3be5805af"
+        "width": 1672,
+        "height": 941,
+        "bytes": 325992,
+        "quality": 89,
+        "sha256": "232dab7b4894c5c94aae0744581e3e9afd180195f00de73daea112213cb62dd1"
       },
       {
         "file": "harbor-dusk-mobile.webp",
         "width": 800,
         "height": 450,
-        "bytes": 60308,
-        "quality": 85,
-        "sha256": "5b5b67cd47eb615416a33203247b1a29fc1bcbfffc6800067c2863353996e022"
+        "bytes": 65456,
+        "quality": 80,
+        "sha256": "c0163d1b7849c99a5d703c10b3c37b0748d54ce4821bbee7e707f5bbc261f4cd"
       },
       {
         "file": "harbor-dusk-thumb.webp",
         "width": 480,
         "height": 270,
-        "bytes": 22098,
+        "bytes": 34552,
         "quality": 86,
-        "sha256": "547ca26aeddad56361f7d9fef9ecd70c6528673e29e40cb5575be76150fd6c67"
+        "sha256": "274f11494152c8cb1e44e8dfdc400772ebdfd675206b495a3bca02274128856f"
       }
     ]
   },
@@ -1918,6 +1980,37 @@
         "bytes": 31846,
         "quality": 72,
         "sha256": "24d30657a2e0a0d1692fa701dcac3c7547e7bf944665b9e26abf3a1408c59630"
+      }
+    ]
+  },
+  {
+    "id": "berlin-morning",
+    "source": "docs/gallery/sources/berlin-morning.png",
+    "sourceSha256": "7939307774e527d1904d015bb9c11a1befee3b99ff5971c75b5e650fdc17aede",
+    "derivatives": [
+      {
+        "file": "berlin-morning.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 247238,
+        "quality": 85,
+        "sha256": "187cc22a93ec9fec6782d21f4495f864c9e3f5208d4e81fa58f227564e90e4b8"
+      },
+      {
+        "file": "berlin-morning-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 37046,
+        "quality": 78,
+        "sha256": "4d23c8835028f635c470d33c947738e5c8c307a5cfdd52ff0df6dff4dd96cdc0"
+      },
+      {
+        "file": "berlin-morning-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 9188,
+        "quality": 75,
+        "sha256": "004116d276f367a44d9ef63070977766a70275d718b203aa0f7475a512903f7c"
       }
     ]
   }

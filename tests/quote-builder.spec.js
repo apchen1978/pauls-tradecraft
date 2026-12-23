@@ -107,3 +107,34 @@ test("quote builder: issuer, auto quote number, payment terms, sample toggle, no
   await expect(page.locator("#contact-note")).toBeVisible();
   expect(await page.locator("a[href*='contact']").count()).toBe(0);
 });
+
+test("quote builder: DSH audit gaps G1-G3, G6, G7 (single blank name, negative discount, overflow cap, days cap)", async ({ page }) => {
+  await page.goto("/prototype/quote-builder/?lang=zh");
+  // G1: blank template untouched has no warning; filling price without name warns immediately even on 1 row
+  await page.locator('[data-template="blank"]').click();
+  await expect(page.locator("#warning")).toHaveText("");
+  const r = page.locator(".row").first();
+  await r.locator('[data-field="price"]').fill("10");
+  await expect(r.locator('[data-field="name"]')).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#warning")).toContainText("未填寫名稱");
+  await expect(page.locator("#out-subtotal")).toHaveText("NT$0");
+  // G2: negative discount warns and sets aria-invalid
+  await r.locator('[data-field="name"]').fill("項目");
+  await page.locator("#discount").fill("-10");
+  await expect(page.locator("#discount")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#warning")).toContainText("不可為負數");
+  // G3 & G6: huge amount above MAX_AMOUNT is excluded cleanly (no Infinity/NaN/silent 0) with aria-invalid
+  await page.locator("#discount").fill("0");
+  await r.locator('[data-field="price"]').fill("1e306");
+  await expect(r.locator('[data-field="price"]')).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#warning")).toContainText("超出上限");
+  await expect(page.locator("#out-total")).toHaveText("NT$0");
+  expect(await page.locator("body").innerText()).not.toMatch(/∞|NaN|Infinity/);
+  // Deposit % cap & G7 days cap
+  await r.locator('[data-field="price"]').fill("1000");
+  await page.locator("#deposit").fill("30");
+  await expect(page.locator("#label-deposit")).toHaveText("訂金 30%");
+  await page.locator("#days").fill("-5");
+  await expect(page.locator("#days")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#warning")).toContainText("1–365 天");
+});

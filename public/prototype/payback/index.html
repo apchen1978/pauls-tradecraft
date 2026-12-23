@@ -47,13 +47,17 @@
     .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    .workshop-language { float:right; min-height:36px; border:1.5px solid var(--ink); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; background:var(--card); cursor:pointer; margin:0 0 4px 10px; }
+    @media print { .workshop-language { display:none !important; } }
   </style>
   <link rel="canonical" href="https://paulstradecraft.com/prototype/payback/">
   <meta property="og:image" content="https://paulstradecraft.com/prototype/payback/hero.webp">
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script src="/prototype/workshop-locale.js"></script>
 </head>
 <body>
   <main class="wrap">
-    <p class="eyebrow"><a href="/#everyday-workshop" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
+    <p class="eyebrow"><a data-portfolio-return="workshop-payback" href="/?lang=zh&view=more#workshop-payback" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
     <h1>用幾次才回本？</h1>
     <p class="sub">買之前先算：這個東西要用幾次，才比你原本的做法划算。</p>
 
@@ -79,6 +83,27 @@
 
   <script>
   (function () {
+
+    const locale = window.workshopLocale({
+  "用幾次才回本？": "How many uses until it pays back?",
+  "用幾次才回本？ · Paul's Tradecraft": "How many uses until it pays back? · Paul's Tradecraft",
+  "用幾次才回本？· Paul's Tradecraft": "How many uses until it pays back? · Paul's Tradecraft",
+  "買之前先算：這個東西要用幾次，才比你原本的做法划算。": "Before buying, see how many uses make it cheaper than your current routine.",
+  "填數字": "Enter the numbers",
+  "想買的東西": "Item you want to buy",
+  "它要多少錢": "Purchase price",
+  "元": "Currency units",
+  "每次用它，省下多少": "Savings per use",
+  "元。例如：不用再每次買一杯飲料，省 20 元。": "Use the same currency as the price. For example, skip a purchased drink and save 20.",
+  "我大概每週用幾次": "How often do I use it each week?",
+  "次（不填也可以）": "Uses (optional)",
+  "拖一拖看：如果我用了": "Slide to try: if I use it",
+  "次": "times",
+  "假設用了幾次": "Number of uses to try",
+  "這是你自己的估計，只算錢，不含耐用度、喜歡程度或其他因素。": "These are your own estimates. Only money is considered, not durability, preference or other factors."
+});
+    const tr = locale.tr;
+
     var $ = function (id) { return document.getElementById(id); };
     // money: a number above 0 with at most 2 decimals; weekly uses: a whole number of 1 or more
     function money(text) {
@@ -93,8 +118,8 @@
       var n = parseInt(s, 10);
       return n >= 1 && n <= 1000 ? n : null;
     }
-    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("zh-Hant", { maximumFractionDigits: 2 }); }
-    function nameOf() { return ($("name").value || "").trim() || "這個東西"; }
+    function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString(tr("zh-Hant", "en-US"), { maximumFractionDigits: 2 }); }
+    function nameOf() { return ($("name").value || "").trim() || tr("這個東西", "the item"); }
 
     var slider = $("uses");
     var userTouchedSlider = false;
@@ -102,7 +127,7 @@
     function weeksText(breakEven, perWeek) {
       var weeks = Math.ceil(breakEven / perWeek);
       var months = Math.round(weeks / 4.345 * 10) / 10;
-      return "每週用 " + perWeek + " 次，大約 " + weeks + " 週" + (weeks >= 5 ? "（約 " + months + " 個月）" : "") + "回本。";
+      return tr("每週用 " + perWeek + " 次，大約 " + weeks + " 週" + (weeks >= 5 ? "（約 " + months + " 個月）" : "") + "回本。", "At " + perWeek + " uses a week, break even in about " + weeks + (weeks === 1 ? " week" : " weeks") + (weeks >= 5 ? " (about " + months + " months)" : "") + ".");
     }
 
     function update() {
@@ -113,11 +138,11 @@
       $("per").setAttribute("aria-invalid", per === null ? "true" : "false");
       $("week").setAttribute("aria-invalid", ($("week").value.trim() !== "" && perWeek === null) ? "true" : "false");
       $("price-help").className = price === null ? "help bad" : "help";
-      $("price-help").textContent = price === null ? "請填大於 0 的數字（元）。" : "元";
+      $("price-help").textContent = price === null ? tr("請填大於 0 的數字（元）。", "Enter a number above 0 (currency units).") : tr("元", "Currency units");
       $("per-help").className = per === null ? "help bad" : "help";
-      $("per-help").textContent = per === null ? "請填大於 0 的數字（元）。" : "元。例如：不用再每次買一杯飲料，省 20 元。";
+      $("per-help").textContent = per === null ? tr("請填大於 0 的數字（元）。", "Enter a number above 0 (currency units).") : tr("元。例如：不用再每次買一杯飲料，省 20 元。", "Use the same currency as the price. For example, skip a purchased drink and save 20.");
       $("week-help").className = ($("week").value.trim() !== "" && perWeek === null) ? "help bad" : "help";
-      $("week-help").textContent = ($("week").value.trim() !== "" && perWeek === null) ? "請填 1 以上的整數，或留空。" : "次（不填也可以）";
+      $("week-help").textContent = ($("week").value.trim() !== "" && perWeek === null) ? tr("請填 1 以上的整數，或留空。", "Enter a whole number of at least 1 or leave it blank.") : tr("次（不填也可以）", "Uses (optional)");
 
       var answer = $("answer");
       var main = $("answer-main");
@@ -127,7 +152,7 @@
       dots.replaceChildren();
       if (price === null || per === null) {
         answer.className = "answer idle";
-        main.textContent = "先填價錢和每次省多少";
+        main.textContent = tr("先填價錢和每次省多少", "Enter the price and savings per use");
         detail.textContent = "";
         slider.disabled = true;
         state.className = "state short"; state.textContent = "";
@@ -136,8 +161,8 @@
       }
       var breakEven = Math.ceil(price / per - 1e-9);
       answer.className = "answer";
-      main.textContent = "要用 " + breakEven + " 次才回本";
-      detail.textContent = (perWeek ? weeksText(breakEven, perWeek) : "填上你每週大概用幾次，就知道要多久。");
+      main.textContent = tr("要用 " + breakEven + " 次才回本", "Break even after " + breakEven + (breakEven === 1 ? " use" : " uses"));
+      detail.textContent = (perWeek ? weeksText(breakEven, perWeek) : tr("填上你每週大概用幾次，就知道要多久。", "Enter your weekly uses to see how long it takes."));
 
       // the slider reaches twice the break-even point (at least 10), and starts at the break-even point once the user has not moved it
       slider.disabled = false;
@@ -156,16 +181,25 @@
       }
       if (uses < breakEven) {
         state.className = "state short";
-        state.innerHTML = "還差 " + fmt(-diff) + " 元回本<small>用 " + uses + " 次，" + nameOf() + "已經幫你省了 " + fmt(saved) + " 元（它花了 " + fmt(price) + " 元）。</small>";
+        writeState(tr("還差 " + fmt(-diff) + " 元回本", fmt(-diff) + " currency units left to break even"), tr("用 " + uses + " 次，" + nameOf() + "已經幫你省了 " + fmt(saved) + " 元（它花了 " + fmt(price) + " 元）。", "After " + uses + " uses, " + nameOf() + " has saved " + fmt(saved) + " (purchase price: " + fmt(price) + ", same currency)."));
       } else if (diff === 0 || uses === breakEven && diff < per) {
         state.className = "state even";
-        state.innerHTML = (diff === 0 ? "剛好回本" : "回本了") + "<small>用 " + uses + " 次，省下 " + fmt(saved) + " 元，" + nameOf() + "的 " + fmt(price) + " 元就算回來了。從下一次開始，省的都是你的。</small>";
+        writeState(diff === 0 ? tr("剛好回本", "Exactly break even") : tr("回本了", "Paid for itself"), tr("用 " + uses + " 次，省下 " + fmt(saved) + " 元，" + nameOf() + "的 " + fmt(price) + " 元就算回來了。從下一次開始，省的都是你的。", "After " + uses + " uses, you have saved " + fmt(saved) + ", covering the " + fmt(price) + " cost of " + nameOf() + ". Further uses save you more."));
       } else {
         state.className = "state gain";
-        state.innerHTML = "多省 " + fmt(diff) + " 元<small>用 " + uses + " 次，省下 " + fmt(saved) + " 元，扣掉 " + nameOf() + "的 " + fmt(price) + " 元之後還有剩。</small>";
+        writeState(tr("多省 " + fmt(diff) + " 元", fmt(diff) + " currency units saved beyond cost"), tr("用 " + uses + " 次，省下 " + fmt(saved) + " 元，扣掉 " + nameOf() + "的 " + fmt(price) + " 元之後還有剩。", "After " + uses + " uses, you saved " + fmt(saved) + ", more than the " + fmt(price) + " cost of " + nameOf() + "."));
       }
     }
 
+    function writeState(big, detail) {
+      var el = $("state"); el.replaceChildren(document.createTextNode(big));
+      var small = document.createElement("small"); small.textContent = detail; el.append(small);
+    }
+    var editedName = false;
+    function sampleName() { if (!editedName) $("name").value = tr("保溫瓶", "Vacuum flask"); }
+    $("name").addEventListener("input", function () { editedName = true; });
+    sampleName();
+    locale.onChange(function () { sampleName(); update(); });
     ["name", "price", "per", "week"].forEach(function (id) { $(id).addEventListener("input", update); });
     slider.addEventListener("input", function () { userTouchedSlider = true; update(); });
     update();

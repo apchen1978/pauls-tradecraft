@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="AI Lab 特別章節：用一筆摺疊水碗詢價，練習讓 Agent 查證條件，再交給人判斷。">
+  <title>2027，企業如何把工作交給 Agent？｜AI Lab</title>
+  <link rel="canonical" href="https://paulstradecraft.com/ai-lab/agent-enterprise/">
+  <link rel="stylesheet" href="../styles.css?v=11">
+  <link rel="stylesheet" href="../reading-ux.css?v=6">
+  <link rel="stylesheet" href="chapter.css?v=3">
+  <script type="module" src="chapter.js?v=4"></script>
+</head>
+<body class="enterprise-page">
+  <a class="skip" href="#main" data-copy="skip">跳至內容</a>
+  <header class="top">
+    <a id="lab-return" class="back-pill" href="../?lang=zh#agent-enterprise-entry" data-copy="back">返回 AI Lab</a>
+    <div class="enterprise-controls">
+      <button type="button" id="mode" aria-pressed="false" data-copy="mode">深色</button>
+      <div class="lang" id="languages" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" lang="zh-Hant" aria-label="繁體中文" aria-pressed="true">中</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <header class="enterprise-intro">
+      <p class="kicker" data-copy="kicker">AI Lab · 2027 特別章節</p>
+      <h1 data-copy="title">企業如何把工作交給 Agent？</h1>
+      <p class="lead" data-copy="lead">先拿一筆訂單試手：客戶要 300 個摺疊寵物水碗，三色各 100 個。你手上有兩份資料，但起訂量寫得不一樣。</p>
+      <p class="demo" data-copy="demo">示範／合成資料，成效未驗證。不叫用即時模型，不寄信、不下單。</p>
+    </header>
+
+    <section class="enterprise-workspace" aria-labelledby="case-title">
+      <p class="no" data-copy="evidenceStep">01 · 看證據</p>
+      <h2 id="case-title" data-copy="caseTitle">同一個品項，兩種起訂量</h2>
+      <div class="enterprise-evidence">
+        <article class="enterprise-doc">
+          <p class="mono" data-copy="docA">A · 商品目錄 v1</p>
+          <h3 data-copy="ruleA">混色合計 300 個</h3>
+          <p data-copy="calcA">100 + 100 + 100 = 300，照這份文件可以往下查。</p>
+        </article>
+        <article class="enterprise-doc">
+          <p class="mono" data-copy="docB">B · 報價附件 v2</p>
+          <h3 data-copy="ruleB">每色至少 300 個</h3>
+          <p data-copy="calcB">3 × 300 = 900，照這份文件每色都不夠。</p>
+        </article>
+      </div>
+      <noscript><p>請開啟 JavaScript，才能操作示範。Enable JavaScript to try the exercise.</p></noscript>
+      <fieldset id="choices" class="enterprise-choices" hidden>
+        <legend data-copy="question">02 · 換你判斷：現在怎麼回客戶？</legend>
+        <div class="enterprise-buttons">
+          <button type="button" data-choice="accept" aria-pressed="false" data-copy="accept">先答應客戶</button>
+          <button type="button" data-choice="review" aria-pressed="false" data-copy="review">標待查，先核對</button>
+          <button type="button" data-choice="reject" aria-pressed="false" data-copy="reject">直接拒單</button>
+        </div>
+      </fieldset>
+      <div id="outcome-live" role="status" aria-live="polite" aria-atomic="true">
+        <section class="enterprise-outcome" id="feedback" aria-labelledby="status-title" hidden>
+          <p class="no" data-copy="decisionStep">Agent 的建議</p>
+          <h3 id="status-title" tabindex="-1" data-copy="status">待查 · 先不要承諾</h3>
+          <p id="feedback-text"></p>
+          <div class="enterprise-draft">
+            <strong data-copy="draftTitle">交業務覆核的查證問題</strong>
+            <p data-copy="draft">這個摺疊水碗，三色各 100 個能合併成一筆 300 個試單嗎？目前適用的是混色合計，還是每色分開計算？請提供適用版本及生效日。</p>
+          </div>
+        </section>
+      </div>
+      <div id="followup" hidden>
+        <fieldset class="enterprise-choices">
+          <legend data-copy="followTitle">03 · 試看工廠怎麼回</legend>
+          <div class="enterprise-buttons enterprise-buttons-two">
+            <button type="button" data-answer="total" aria-pressed="false" data-copy="total">書面確認：混色合計 300 個</button>
+            <button type="button" data-answer="color" aria-pressed="false" data-copy="color">書面確認：每色至少 150 個</button>
+          </div>
+        </fieldset>
+        <div id="reply-live" role="status" aria-live="polite" aria-atomic="true">
+          <section class="enterprise-outcome" id="reply" hidden>
+            <p class="no" data-copy="human">留給人覆核</p>
+            <h3 id="reply-title"></h3>
+            <p id="reply-body"></p>
+            <article class="handoff-doc" id="handoff-card" aria-labelledby="handoff-heading"></article>
+          </section>
+        </div>
+        <button id="reset" class="enterprise-reset" type="button" data-copy="reset">重做一次</button>
+      </div>
+    </section>
+
+    <details class="enterprise-principles" id="principles">
+      <summary data-copy="principlesTitle">把這次試玩變成團隊的五個工作規則</summary>
+      <ol id="principles-list"></ol>
+    </details>
+    <nav class="enterprise-footer" aria-label="AI Lab and TradeRadar">
+      <a id="radar" href="/prototype/trade-radar/?lang=zh&product=jp" data-copy="radar">回 TradeRadar 日本水碗試算其他供貨條件 →</a>
+    </nav>
+  </main>
+</body>
+</html>

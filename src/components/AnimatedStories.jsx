@@ -56,11 +56,12 @@ export default function AnimatedStories() {
         <p className="eyebrow">{c.eyebrow}</p>
         <h2 id="animated-stories-heading" className="mt-3 max-w-3xl text-[1.6rem] font-semibold leading-[1.2] tracking-[-0.02em] text-bone md:text-[2.25rem]">{c.headline}</h2>
         <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-ondark md:text-base">{c.intro}</p>
-        <ul className="mt-5 grid gap-3 md:mt-7 md:grid-cols-2 md:gap-4 xl:grid-cols-5">
+        <p className="mt-2 text-sm text-gold md:hidden">{lang === "zh" ? "左右滑動，選一個故事" : "Swipe to choose a story"}</p>
+        <ul className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:overflow-visible md:mt-7 md:grid-cols-2 md:gap-4 xl:grid-cols-5">
           {STORIES.map((story) => {
             const s = story[lang] ?? story.zh;
             return (
-              <li key={story.id} className="flex">
+              <li key={story.id} className="flex max-md:w-[86%] max-md:shrink-0 max-md:snap-start">
                 <article className="story-card group relative flex w-full flex-col overflow-hidden rounded-card max-md:grid max-md:grid-cols-[31%_1fr] max-md:gap-x-3 max-md:gap-y-1 max-md:p-3">
                   <a
                     href={`/prototype/${story.id}/?from=home&lang=${lang}`}

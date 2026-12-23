@@ -1,0 +1,171 @@
+#rd-open,#rd-live,#research #rd-load,#research #rd-csv{background:#efc17e;color:#122839;border:1px solid #daab68;font-weight:700;padding:10px 16px}
+#research{width:min(1120px,96%);max-width:96vw;max-height:94dvh;border:0;border-radius:16px;padding:0;background:#f3f5f5;color:#153147;box-shadow:0 20px 100px #06182766}
+#research::backdrop{background:#051927b8;backdrop-filter:blur(5px)}
+.rd-head,.rd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd-head{background:linear-gradient(115deg,#0c2437,#21465c);padding:18px 26px;color:white;position:sticky;top:0;z-index:2;justify-content:space-between}
+#research h2{font:600 26px/1.4 Georgia,"Microsoft JhengHei",serif;color:inherit;margin:0}
+#research small{font-size:12px;color:#58707c;display:block}
+#research .rd-head small,#research #rd-challenge small{color:#f5ce93;font:600 11px/1.7 system-ui;letter-spacing:.16em}
+#research #rd-close{background:none;color:white;border:1px solid #ffffff52}
+.rd-wrap{padding:0 24px 24px}
+#research button,#research summary{min-height:42px;cursor:pointer;font-size:14px;padding:9px 13px;border-radius:7px}
+#research summary{font-weight:700;background:#e6eeef}
+#research details{margin-bottom:14px}
+#research p{margin:12px 0;font-size:14px;line-height:1.65}
+#research label{display:block;color:#405c6e;font-size:14px;margin:10px 0}
+#research textarea{font:15px/1.55 system-ui;width:100%;padding:10px;border:1px solid #bdcbd0;border-radius:7px;display:block;background:white;color:#132e40;margin-top:7px;resize:vertical}
+#research h3{margin:0;font-size:18px;color:inherit}
+#research .rd-tools>:first-child:not(button){margin-right:auto}
+.rd-grid{display:grid;grid-template-columns:28% 1fr;gap:18px;align-items:start}
+#rd-list{display:grid;gap:7px}
+#research #rd-list button{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:14px;font-size:16px;background:white;color:#1b3746}
+#rd-list small{margin-top:5px}
+#research #rd-list [aria-pressed=true]{background:#133348;color:#fff;border-color:#133348}
+#research #rd-list [aria-pressed=true] small{color:#b9d6da}
+#rd-card{background:white;padding:22px;border:1px solid #d8e1e3;border-radius:12px;min-width:0}
+#rd-source{border-top:1px solid #d0dbdd}
+#rd-source a,#rd-role a{color:#006b63;text-decoration:underline}
+#research input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 8px 0 0;accent-color:#11675f}
+#rd-checks{display:flex;gap:4px 14px;flex-wrap:wrap}
+#research #rd-checks label{margin:2px 0}
+#rd-challenge{margin:18px 0;background:#102f43;padding:16px 19px;border-radius:10px;color:white}
+#research #rd-challenge h3{margin-top:6px}#research #rd-challenge p{color:#bce4dd;margin:8px 0 0}
+#rd-error{color:#96371b}
+@media(max-width:700px){
+ .rd-grid{grid-template-columns:100%}
+ .rd-wrap{padding:0 12px 12px}
+ .rd-head{padding:12px}
+ #research h2{font-size:20px}
+ #research #rd-close{font-size:12px;padding:6px}
+ #research .rd-head small{font-size:9px}
+ #rd-card{padding:14px}
+ #rd-list{display:flex;overflow:auto}
+ #rd-list button{flex:0 0 70%}
+ #research textarea{font-size:16px}
+}
+@media print{body:has(#companyReport) main{display:none!important}#companyReport a{display:block;color:#13625d;font-size:9pt}}
+
+#research input[type=checkbox]{display:inline-block;min-height:0}
+#rd-challenge div{color:#e2e8ee;margin-top:8px}
+#research #rd-list button{display:block}
+#rd-source label{cursor:pointer}
+#research :focus-visible{outline:3px solid #ce9447;outline-offset:2px}
+
+@media print{
+ html:has(.buyer-print),body:has(.buyer-print){background:white!important}
+ #companyReport.buyer-print{font:11pt/1.55 'Segoe UI','Microsoft JhengHei',sans-serif}
+ #companyReport.buyer-print p{margin:6pt 0;white-space:pre-wrap}
+ #companyReport.buyer-print p:first-child{border-top:4pt solid #122f44;padding-top:11pt;color:#186860;font-weight:700;letter-spacing:.06em}
+ #companyReport.buyer-print h1{font:600 28pt Georgia;margin:12pt 0}
+ #companyReport.buyer-print h3{font-size:13pt;color:#18554f;margin:19pt 0 9pt;border-bottom:1px solid #afc7c9;padding-bottom:5pt;break-after:avoid}
+ #companyReport.buyer-print small{color:#56717b;display:block;margin-bottom:9pt}
+}
+
+#research .rd-metrics{display:flex;gap:8px;flex-wrap:wrap}
+.rd-metrics b{background:#ecf2f4;color:#24465c;padding:7px 11px;border-radius:6px;font-size:13px}
+.rd-metrics b:last-child{background:#e3f4ed;color:#135748}
+.rd-alert{margin:12px 0;padding:11px 14px;border-left:3px solid #cd8c39;background:#fff6e7}
+#rd-hits summary{color:#81450c}
+.rd-history{width:100%;display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-top:1px solid #d3dada;padding:9px 0}
+.rd-history strong{margin-right:auto}
+#research input[type=file]{margin-top:14px;max-width:100%;height:auto;padding:7px;background:white}
+#research #rd-source label{display:inline-block;margin-right:14px}
+#research summary{cursor:pointer}
+
+#research #rd-card{scroll-margin-top:100px}
+#research .rd-priority{padding-top:12px;border-top:1px solid #ffffff35;margin-top:12px}
+#research .rd-priority select,#research .rd-priority button{background:#fff;color:#102f43;padding:8px 11px;border:0;width:auto;border-radius:6px;min-height:40px}
+#research .rd-priority button{background:#f6ce93;margin-left:auto}
+#research .rd-evidence-h{margin:18px 0 10px}
+#research #rd-source a{display:block;width:fit-content}
+#research #rd-list .rd-badge{color:#945209;background:#fff2da;padding:2px 7px;border-radius:4px;width:fit-content}
+#research #rd-count{background:#e6edf2;border-radius:8px;color:#153a50;font-weight:600;padding:11px 16px;text-align:center}
+#research #rd-card h2{font-size:23px}
+#research .rd-head small{letter-spacing:.18em}
+#research #rd-body>.rd-tools{gap:6px}
+@media(max-width:700px){
+ #research #rd-count{font-size:12px;word-spacing:-1px;padding:7px}
+ #research .rd-tools{gap:6px}
+ #research #rd-card h2{font-size:18px;flex:1 1 100%}
+ #research #rd-body h3{font-size:16px}
+ #research #rd-list button{min-height:65px}
+ #research .rd-head{padding:10px}
+ #research #rd-task{font-size:12px}
+}
+
+.radar-actions{flex-wrap:wrap}
+#hero #director-open{background:#ecbf7c;color:#142e42}
+#research [hidden]{display:none!important}
+#research .dr-host{padding:22px;background:#eef3f6}
+#research .dr-mast small{font:600 12px monospace;letter-spacing:.15em;color:#167360}
+#research .dr-mast h2{margin:6px 0;font-size:25px}
+.dr-controls{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:12px;align-items:end;background:white;border-radius:12px;padding:14px 17px;border:1px solid #d6e0e6}
+#research .dr-controls label{display:grid;gap:7px;margin:0;font-weight:600}
+#research .dr-controls input,#research .dr-controls select{min-height:44px;margin:0;width:100%;min-width:0;color:#1a3448;background:#f5f8fa}
+#research .dr-controls button,#research #rd-director{background:#103f4c;color:white}
+.dr-result{background:radial-gradient(ellipse at 94% 0%,#266563,transparent 66%),#102f47;color:white;margin:15px 0;padding:20px 24px;border-radius:12px}
+#research .dr-result small{color:#a4dcd1;letter-spacing:.12em}
+#research .dr-result h2{font:600 31px Georgia,"Microsoft JhengHei";margin-top:7px;color:#ffd298}
+#research .dr-result p{margin:6px 0;color:#f1f6fa}
+.dr-result strong{display:block;padding-top:10px;border-top:1px solid #ffffff36;margin-top:12px;font-weight:500;color:#ffe0b2}
+.dr-list{margin:12px 0 18px;background:white;border:1px solid #d6e0e6;border-radius:12px}
+.dr-lead{padding:11px 18px;display:grid;grid-template-columns:75px 1fr 1fr auto;gap:10px;align-items:center}
+.dr-lead+.dr-lead{border-top:1px solid #e4e9ed}
+.dr-lead span:first-child{font:600 16px monospace;color:#196662}
+.dr-lead b{font-size:16px}
+.dr-lead span:nth-child(3){font-size:14px;color:#485e69}
+@media(max-width:780px){
+ #research .dr-host{padding:12px}
+ #research .dr-mast h2{font-size:19px}
+ .dr-controls{grid-template-columns:1fr 1fr;padding:10px}
+ #research .dr-controls label{font-size:12px;min-width:0}
+ .dr-controls label:nth-child(3){grid-column:1/-1}
+ .dr-controls button{grid-column:1/-1}
+ .dr-result{padding:15px}
+ .dr-lead{grid-template-columns:52px 1fr auto;padding:9px}
+ .dr-lead span:nth-child(3){grid-column:2/4}
+ .dr-lead button{grid-column:3;grid-row:1}
+ #hero .radar-actions{grid-column:1/-1}
+}
+
+#hero .radar-signature{font:italic clamp(15px,1.45vw,20px)/1.45 Georgia,serif;color:#ffda96;margin-top:4px}
+
+.nx-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#102d43;border-radius:10px;gap:5px;padding:5px;margin:12px 0 16px}
+#research .nx-nav button{border:0;background:transparent;color:#dbe8ed;font-weight:600;min-height:44px}
+#research .nx-nav [aria-pressed=true],#research button.nx-gold{background:linear-gradient(105deg,#ffe1ac,#edb871);color:#112c40;border:0}
+.nx-panel{border:1px solid #cbd5d9;background:white;border-radius:12px;padding:26px}
+#research .nx-panel small{color:#347064;font:600 13px/1.5 system-ui;letter-spacing:.05em}
+#research .nx-panel h2{margin-top:8px;font-size:27px}
+#research .nx-panel select{width:100%;background:#f2f6f6;border-radius:6px;margin:12px 0;min-height:45px}
+#research .nx-panel textarea{padding:14px;background:#fafbf9}
+.nx-proposal,.nx-paper{margin:20px 0;background:#f5f8fa;padding:22px;border-radius:11px}
+#research .nx-proposal{background:linear-gradient(115deg,#102c44,#174e56);color:#fff}
+#research .nx-proposal small,#research .nx-proposal h2{color:#ffda98}
+.nx-split{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}
+.nx-split>div{background:#f4f7f8;border-radius:10px;padding:20px;min-width:0}
+.nx-source{border-top:1px solid #d3dee2;margin:12px 0;padding:12px 0 0;break-inside:avoid}
+#research .nx-source a{color:#146659;text-decoration:underline}
+#research .nx-panel p{font-size:16px}
+#research .nx-split h3,#research .nx-paper h3{color:#0b6459}
+@media(max-width:700px){
+ .nx-nav{grid-template-columns:1fr 1fr}
+ #research .nx-nav button{font-size:13px;padding:5px}
+ .nx-panel,.nx-proposal,.nx-paper,.nx-split>div{padding:14px}
+ .nx-split{grid-template-columns:1fr}
+ #research .nx-panel h2{font-size:21px}
+ #research .nx-panel p{font-size:14px}
+ .dr-lead{grid-template-columns:64px 1fr auto}
+}
+@media print{#companyReport.nx-paper{margin:0;padding:0;background:white}#companyReport.nx-paper h2{font-size:22pt}#companyReport.nx-paper .nx-source h3{margin-top:0}}
+.nx-proof{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.nx-proof span{background:#e9f2ef;color:#1d554e;border:1px solid #d4e5df;padding:7px 11px;border-radius:6px}
+#research .nx-panel details{margin-block:17px}
+#research .nx-paper{margin-top:0;border-top:4px solid #1b5a5a}
+#research .nx-paper h3{margin-top:12px}
+#research .nx-paper .nx-source{background:white;padding:14px;border-radius:7px}
+#research .nx-paper p{margin:5px 0;font-size:15px}
+#research .dr-mast small{letter-spacing:.04em}
+@media print{#companyReport.nx-paper .nx-source{margin:6pt 0;padding-top:6pt}#companyReport.nx-paper h3{margin-top:8pt}}
+#research .dr-steps{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:12px;background:#e6eef3;color:#153a50;font-variant-numeric:tabular-nums}
+#research .dr-host [role=status]:has(strong){padding:12px 16px;border-left:3px solid #bb822f;background:#fff5df;color:#453519;overflow-wrap:anywhere}
+#research .dr-host [role=status] span{display:block;margin-top:4px}

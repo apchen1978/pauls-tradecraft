@@ -36,7 +36,7 @@ export default function ImmersiveTeaser() {
         <ul className="relative mt-6 grid grid-cols-4 gap-3 max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
           {rooms.map((room) => (
             <li key={room.no} className="max-md:w-[58%] max-md:shrink-0 max-md:snap-start">
-              <a href={room.href} className="group block overflow-hidden rounded-card border border-line bg-card/90 transition-colors hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <a href={room.href.replace("from=home", `from=brand&lang=${lang}`)} className="group block overflow-hidden rounded-card border border-line bg-card/90 transition-colors hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
                 <div className="aspect-[4/3] overflow-hidden bg-[#070B14]">
                   <img src={room.image} alt={room.imageAlt} width="800" height="600" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" style={{ objectPosition: room.objectPosition }} />
                 </div>
@@ -49,7 +49,7 @@ export default function ImmersiveTeaser() {
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a href={`/prototype/roomverse-3d/?from=home${lang === "en" ? "&lang=en" : ""}`} className="inline-flex items-center gap-2 rounded-field bg-gold px-5 py-3 text-sm font-semibold text-pine transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+          <a href={`/prototype/roomverse-3d/?from=brand${lang === "en" ? "&lang=en" : ""}`} className="inline-flex items-center gap-2 rounded-field bg-gold px-5 py-3 text-sm font-semibold text-pine transition-colors hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
             {c.open}
             <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
           </a>

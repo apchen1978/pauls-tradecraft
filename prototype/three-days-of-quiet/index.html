@@ -117,16 +117,26 @@
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/three-days-of-quiet/">
   <script src="/seo-lang.js?v=1" defer></script>
   <link rel="stylesheet" href="./cinema.css">
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <link rel="stylesheet" href="./partner.css">
+  <link rel="stylesheet" href="/ai-guide.css">
+  <script type="module" src="/ai-entry.js" data-studio="quiet"></script>
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
   <main class="page">
     <div class="top">
-      <p class="eyebrow" id="eyebrow"></p>
+      <a class="portfolio-return" data-portfolio-return="garage-three-days-of-quiet" href="/?lang=zh#garage-three-days-of-quiet">← 回創意孵化</a>
+      <a id="story-link" href="#story"></a>
+      <button class="ai-entry ai-night" type="button" aria-haspopup="dialog">用自己的 AI</button>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="zh" aria-pressed="true">中文</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
+    <section id="partner"></section>
+    <div id="story">
+    <p class="eyebrow" id="eyebrow"></p>
     <div class="meta">
       <span class="synthetic" id="synthetic"></span>
       <p class="progress" id="progress" aria-live="polite"></p>
@@ -145,6 +155,8 @@
     </section>
 
     <p class="boundary" id="boundary"></p>
+    <a href="#partner" id="to-desk"></a>
+    </div>
   </main>
 
   <script>
@@ -511,7 +523,7 @@
       if (focus) {
         var h = document.getElementById("step-heading");
         if (h) h.focus({ preventScroll: true });
-        window.scrollTo(0, 0);
+        document.getElementById("story").scrollIntoView();
       }
     }
 
@@ -532,5 +544,6 @@
     render(false);
   })();
   </script>
+  <script src="./partner.js"></script>
 </body>
 </html>

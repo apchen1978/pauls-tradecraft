@@ -1,19 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
+import { EnvelopeSimple, CaretDown, FilePdf, List, X } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { openGarageThenScroll } from "../sectionLinks.js";
-import { onePagerUrl } from "../data/onePager.js";
+import { currentPage, pageUrl } from "../portfolioPages.js";
+import { onePagerLinkFor } from "../data/onePager.js";
 import "./Nav.css";
 
-const ENGLISH_URL = "https://apchen1978.github.io/well-said/codex/";
-const SPY_IDS = ["selected-works", "about", "showcase", "ai-lab", "works", "garage", "capabilities", "trade-notes"];
-
-// On the homepage a hash scrolls in place. Anywhere else, the same item returns home.
-function sectionHref(hash) {
-  const path = window.location.pathname;
-  const onHome = path === "/" || path === "/index.html";
-  return onHome ? hash : `/${hash}`;
-}
+const SPY_IDS = currentPage === "home" ? ["selected-works", "about", "explore-work", "contact"] : [];
 
 export default function Nav() {
   const { lang, t, toggle } = useLang();
@@ -108,23 +100,24 @@ export default function Nav() {
     };
   }, [open]);
 
+  const home = (hash) => currentPage === "home" ? hash : pageUrl("home", lang, hash);
+  const en = lang === "en";
   const links = [
-    { href: sectionHref("#selected-works"), label: t.nav.portfolio, tier: "primary" },
-    { href: sectionHref("#about"), label: t.nav.about, tier: "primary" },
-    { href: sectionHref("#ai-lab"), label: t.nav.aiCollab, tier: "primary" },
-    { href: "#showcase", label: t.nav.showcase },
-    { href: "#works", label: t.nav.works },
-    { href: ENGLISH_URL, label: t.nav.english, external: true },
-    { href: "#garage", label: t.nav.garage },
-    { href: "#everyday-workshop", label: t.nav.workshop },
-    { href: "#capabilities", label: t.nav.services },
-    { href: "#trade-notes", label: t.nav.notes },
+    { href: home("#selected-works"), label: en ? "Featured work" : "精選作品", tier: "primary" },
+    { href: home("#about"), label: t.nav.about, tier: "primary" },
+    { href: pageUrl("lab", lang), label: "AI Lab", tier: "primary" },
+    { href: home("#explore-work"), label: en ? "All collections" : "所有分館" },
+    { href: pageUrl("business", lang), label: en ? "Business tools" : "商務工具" },
+    { href: pageUrl("english", lang), label: t.nav.english },
+    { href: pageUrl("arts", lang), label: en ? "Arts collection" : "藝文典藏" },
+    { href: pageUrl("more", lang, "#garage-branch-light-tech"), label: en ? "Interactive Playground" : "互動遊樂場" },
+    { href: pageUrl("more", lang), label: en ? "More projects" : "更多作品" },
   ];
 
   const primary = links.filter((link) => link.tier);
   const secondary = links.filter((link) => !link.tier);
 
-  function renderLink({ href, label, external, tier }) {
+  function renderLink({ href, label, tier }) {
     const emphasis = {
       featured: "hover:bg-amber/12",
       major: "hover:bg-cyan/12",
@@ -134,15 +127,12 @@ export default function Nav() {
         key={href}
         href={href}
         aria-current={activeId && href.endsWith("#" + activeId) ? "location" : undefined}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         onClick={() => {
-          if (href === "#garage") openGarageThenScroll();
           setOpen(false);
         }}
         className={emphasis[tier] || "border-transparent"}
       >
         {label}
-        {external ? <ArrowUpRight size={14} aria-hidden /> : null}
       </a>
     );
   }
@@ -150,7 +140,7 @@ export default function Nav() {
   return (
     <header className="portfolio-header sticky top-0 z-50">
       <nav className="mx-auto flex max-w-7xl items-center px-4 md:px-6">
-        <a href="#top" className="portfolio-brand" onClick={() => setOpen(false)}>
+        <a href={home("#top")} className="portfolio-brand" onClick={() => setOpen(false)}>
           <svg width="34" height="34" viewBox="-20 -20 40 40" fill="none" aria-hidden="true">
             <circle r="15" stroke="currentColor" strokeWidth=".9" />
             <path d="M-10-10 10 10M-10 10 10-10" stroke="currentColor" strokeWidth=".8" />
@@ -161,7 +151,7 @@ export default function Nav() {
               </g>
             ))}
           </svg>
-          <span>{t.brand}<small>{t.hero.kicker}</small></span>
+          <span>{t.brand}<small>{en ? "Paul Chen · Sales × AI" : t.hero.kicker}</small></span>
         </a>
         <div className="portfolio-links hidden xl:flex">{primary.map(renderLink)}</div>
         <div className="portfolio-menu" ref={menuRef}>
@@ -180,9 +170,13 @@ export default function Nav() {
             <div className="portfolio-list">{primary.map(renderLink)}</div>
             <div className="portfolio-list">{secondary.map(renderLink)}</div>
             <div className="portfolio-list">
-              <a href={onePagerUrl(lang)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              <a href={onePagerLinkFor(lang)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 <FilePdf size={17} aria-hidden />
                 {t.hero.ctaOnePager}
+              </a>
+              <a href={home("#contact")} onClick={() => setOpen(false)}>
+                <EnvelopeSimple size={17} aria-hidden />
+                {en ? "Contact Paul" : "聯絡 Paul"}
               </a>
             </div>
           </div>

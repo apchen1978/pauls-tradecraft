@@ -656,10 +656,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
 
   // Painted textures (Codex, cards 45 and 46) are given to a material only when they have loaded, so nothing flashes black; until then the material
   // keeps a flat colour of the same family.
-  // The three Lounge prints (Room 03's leaf poster, the dusk harbour from Rooms 01 and 02 cropped to 4:3 from its middle, Room 03's sun poster) are cells 9 to 11 of the wall-print atlas, so they
+  // The three Lounge prints (Room 03's leaf poster, Room 01's dusk harbour cropped to 4:3, Room 03's sun poster) are cells 9 to 11 of the wall-print atlas, so they
   // cost no mesh and no draw call of their own (Paul, 2026-11-15, to free mesh slots). Frames are built with the Lounge, the pictures join the atlas mesh.
   const LOUNGE_PRINTS = [{ i: 9, z: 1.33 }, { i: 10, z: 1.7 }, { i: 11, z: 2.07 }], LOUNGE_PRINT_GEOM = Object.freeze({ PW: 0.30, PH: 0.225, PY: 1.37, WALL_X: 3.2 });
-  const LOUNGE_FILES = ["../../kitchen/art/room03-print-poster-leaf-v1.webp", "../../tex/left-wall-harbor-dusk-v1.webp", "../../kitchen/art/room03-print-poster-sun-v1.webp"]; // relative to art/
+  const LOUNGE_FILES = ["../../kitchen/art/room03-print-poster-leaf-v1.webp", "../../tex/left-wall-harbor-dusk-mobile-v2.webp", "../../kitchen/art/room03-print-poster-sun-v1.webp"]; // relative to art/
   // The "I love SH" poster, the Employee of the Month notice and the magazine covers are drawn on one shared 1024 x 1024 canvas and drawn as one mesh (the mesh diet, 2026-11-16: two
   // meshes and two draw calls fewer, about the same texture memory as three separate canvases). Each is drawn on its own canvas as before, then copied into its own rectangle with a gap
   // (so mipmaps do not bleed between them); its plane's UVs are mapped into that rectangle.
@@ -940,6 +940,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     add("left-wall", mergeGeometries(pieces), materials.wall, 0, 0, 0);
   }
   // The rain layer's material and mesh (the mesh is built with the front window below); live.rainGlass (0 to 1) fades it with the mood.
+  const rainDrift = { drops: null, trails: null, step: null, state: null }; // a few drops that now and then run down the two big panes (built with the rain layer below, moved by the ambient tick)
   const rainGlass = { mesh: null, material: new THREE.MeshBasicMaterial({ map: makeRainGlassTexture(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }) }; // unlit: the drops catch the sky outside, not the lamps inside
   // Black steel glazing: an outer frame, two uprights and one rail, 5 cm wide and 6 cm deep, set at the glass plane inside the reveal.
   const wz = WINDOW.z1 - WINDOW.z0, wy = WINDOW.y1 - WINDOW.y0, GLASS_X = X0 - 0.11, bar = 0.05, barDepth = 0.06;
@@ -1339,10 +1340,29 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.009, 14).translate(-1.72, y + 0.005, z - 0.12), { tile: 1 });
     part("black", new THREE.CylinderGeometry(0.013, 0.016, 0.055, 12).translate(-1.72, y + 0.038, z - 0.12), { tile: 1 });
     part("oak", rodGeometry([-1.57, y + 0.006, z - 0.12], [-1.48, y + 0.006, z - 0.13], 0.003, 5), { tile: 1 });
-    // Pour-over kettle and dripper to the right of the barista robot, kept behind the visitor counter.
-    part("black", new THREE.LatheGeometry([[0, 0], [0.052, 0], [0.06, 0.085], [0.042, 0.12], [0, 0.12]].map(([r, h]) => new THREE.Vector2(r, h)), 18).translate(0.14, y, z), { tile: 1 });
-    part("black", new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI).rotateZ(Math.PI / 2).translate(0.195, y + 0.08, z), { tile: 1 });
-    part("steel", rodGeometry([0.1, y + 0.09, z], [0.02, y + 0.145, z + 0.02], 0.004, 6), { tile: 1 });
+    // Pour-over kettle on a small induction hob, to the right of the barista robot, kept behind the visitor counter (Paul 2026-12-21: the little stove right of the record player, finer).
+    // The hob is a 26 x 22 cm black body with a slim steel rim and front trim, four feet, two thin burner rings, a steel knob and a small lit dot; the gooseneck kettle stands on it: a belly with a base ring and a
+    // steel band, a long arched spout, a lid with a wooden knob and a black handle held by two rivets.
+    {
+      const hx = 0.14, hy = y + 0.044; // the hob's top; the kettle stands on it
+      slab("black", [0.01, 0.27], [y + 0.004, y + 0.040], [z - 0.11, z + 0.11], { tile: 1 });
+      slab("steel", [0.008, 0.272], [y + 0.040, y + 0.044], [z - 0.112, z - 0.104], { tile: 1 }); slab("steel", [0.008, 0.272], [y + 0.040, y + 0.044], [z + 0.104, z + 0.112], { tile: 1 });
+      slab("steel", [0.008, 0.016], [y + 0.040, y + 0.044], [z - 0.104, z + 0.104], { tile: 1 }); slab("steel", [0.264, 0.272], [y + 0.040, y + 0.044], [z - 0.104, z + 0.104], { tile: 1 });
+      slab("steel", [0.012, 0.268], [y + 0.034, y + 0.037], [z + 0.110, z + 0.113], { tile: 1 }); // a slim steel trim along the front
+      for (const [fx, fz] of [[0.03, z - 0.09], [0.25, z - 0.09], [0.03, z + 0.09], [0.25, z + 0.09]]) part("steel", new THREE.CylinderGeometry(0.011, 0.012, 0.004, 10).translate(fx, y + 0.002, fz), { tile: 1 });
+      for (const [r, w] of [[0.074, 0.0016], [0.046, 0.0012]]) part("gold", new THREE.TorusGeometry(r, w, 5, 40).rotateX(Math.PI / 2).translate(hx, hy + 0.0005, z), { tile: 1 }); // the burner rings
+      part("steel", new THREE.CylinderGeometry(0.0145, 0.0145, 0.016, 16).rotateX(Math.PI / 2).translate(0.215, y + 0.022, z + 0.118), { tile: 1 }); // the knob
+      part("gold", new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 8).rotateX(Math.PI / 2).translate(0.172, y + 0.022, z + 0.1125), { tile: 1 }); // the lit dot
+      // the kettle
+      part("black", new THREE.LatheGeometry([[0, 0], [0.056, 0], [0.062, 0.010], [0.066, 0.040], [0.066, 0.070], [0.058, 0.102], [0.046, 0.116], [0.040, 0.120], [0, 0.120]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(hx, hy, z), { tile: 1 });
+      part("steel", new THREE.TorusGeometry(0.0665, 0.0022, 6, 28).rotateX(Math.PI / 2).translate(hx, hy + 0.058, z), { tile: 1 }); // a steel band round the belly
+      part("steel", new THREE.TorusGeometry(0.060, 0.0022, 6, 28).rotateX(Math.PI / 2).translate(hx, hy + 0.008, z), { tile: 1 }); // the base ring
+      part("steel", new THREE.CylinderGeometry(0.045, 0.045, 0.006, 20).translate(hx, hy + 0.123, z), { tile: 1 }); // the lid
+      part("oakDeep", new THREE.SphereGeometry(0.0115, 12, 8).translate(hx, hy + 0.1335, z), { tile: 1 }); // its wooden knob
+      part("steel", tubeGeometry([[hx - 0.058, hy + 0.030, z], [hx - 0.076, hy + 0.040, z], [hx - 0.093, hy + 0.070, z], [hx - 0.105, hy + 0.105, z], [hx - 0.116, hy + 0.127, z], [hx - 0.124, hy + 0.130, z]], 0.0062, 18, 6), { tile: 1 }); // the gooseneck spout
+      part("black", new THREE.TorusGeometry(0.044, 0.0065, 6, 20, Math.PI).rotateZ(-Math.PI / 2).translate(hx + 0.058, hy + 0.066, z), { tile: 1 }); // the handle
+      for (const dy of [0.03, 0.102]) part("steel", new THREE.SphereGeometry(0.0045, 8, 6).translate(hx + 0.064, hy + dy, z), { tile: 1 }); // its two rivets
+    }
     part("glass", new THREE.CylinderGeometry(0.038, 0.044, 0.08, 14, 1, true).translate(0.36, y + 0.04, z), { tile: 1 });
     part("steel", new THREE.ConeGeometry(0.052, 0.07, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.125, z), { tile: 1 });
     part("paper", new THREE.ConeGeometry(0.044, 0.063, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.13, z), { tile: 1 });
@@ -2967,6 +2987,52 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       rainGlass.mesh = new THREE.Mesh(mergeGeometries(geos, false), rainGlass.material);
       rainGlass.mesh.name = "rain-on-glass"; rainGlass.mesh.visible = false; rainGlass.mesh.renderOrder = 2; rainGlass.mesh.castShadow = false; rainGlass.mesh.receiveShadow = false; rainGlass.mesh.raycast = () => {}; // rain never catches a tap
       scene.add(rainGlass.mesh);
+      // Paul 2026-12-20 (rain, livelier): sixteen drops that sit, then run a little way down the street window and the front window, stop, and run again, each pulling a thin wet trail; one instanced mesh for the
+      // drops and one for the trails (two draw calls, only in the rain mood). They are moved by the ambient tick (about 10 frames a second, the same switches as the dust), so a still visitor costs nothing.
+      {
+        const dropTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), cx = 32, cy = 34, rx = 20, ry = 25;
+          g.fillStyle = "rgba(220,235,250,.14)"; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); g.lineCap = "round";
+          g.strokeStyle = "rgba(14,24,38,.55)"; g.lineWidth = 6; g.beginPath(); g.ellipse(cx, cy, rx * .86, ry * .86, 0, -.12 * Math.PI, .62 * Math.PI); g.stroke();
+          g.strokeStyle = "rgba(246,251,255,.7)"; g.lineWidth = 3.5; g.beginPath(); g.ellipse(cx, cy, rx * .86, ry * .86, 0, .86 * Math.PI, 1.46 * Math.PI); g.stroke();
+          g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(cx - 7, cy - 10, 4, 5, -.5, 0, 7); g.fill();
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+        const trailTex = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 64; const g = c.getContext("2d"), lg = g.createLinearGradient(0, 0, 0, 64);
+          lg.addColorStop(0, "rgba(235,245,255,0)"); lg.addColorStop(1, "rgba(235,245,255,.8)"); g.fillStyle = lg; g.fillRect(2, 0, 4, 64);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+        const mk = (map) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+        const N = 16, plane = new THREE.PlaneGeometry(1, 1);
+        const drops = new THREE.InstancedMesh(plane, mk(dropTex), N), trails = new THREE.InstancedMesh(plane, mk(trailTex), N);
+        for (const [m, name] of [[drops, "rain-drift-drops"], [trails, "rain-drift-trails"]]) { m.name = name; m.visible = false; m.renderOrder = 2; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.raycast = () => {}; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+        const panesDrift = [ // [rotY, fixed coordinate, horizontal range, vertical range]
+          { rotY: Math.PI / 2, fix: GLASS_X + 0.0045, axis: "z", lo: WINDOW.z0 + 0.1, hi: WINDOW.z1 - 0.1, y0: WINDOW.y0 + 0.1, y1: WINDOW.y1 - 0.1 },
+          { rotY: Math.PI, fix: zf - 0.0045, axis: "x", lo: WIN.x0 + 0.1, hi: WIN.x1 - 0.1, y0: WIN.y0 + 0.1, y1: WIN.y1 - 0.1 },
+        ];
+        let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // its own random numbers: the room's shared stream is untouched
+        const state = Array.from({ length: N }, (_, i) => ({ pane: i % 2, h: 0, y: 0, vy: 0, rest: 0, run: 0, trail: 0, size: 1, phase: rnd() * 6 }));
+        const respawn = (d, first) => { const P = panesDrift[d.pane]; d.h = P.lo + rnd() * (P.hi - P.lo); d.y = first ? P.y0 + rnd() * (P.y1 - P.y0) : P.y1 - rnd() * 0.25; d.vy = 0.07 + rnd() * 0.09; d.rest = rnd() * 3; d.run = 0.1 + rnd() * 0.3; d.trail = 0.01; d.size = 0.8 + rnd() * 0.6; d.trailMax = 0.1 + rnd() * 0.2; };
+        state.forEach((d) => respawn(d, true));
+        const o = new THREE.Object3D(), tmp = new THREE.Vector3();
+        const place = () => {
+          state.forEach((d, i) => {
+            const P = panesDrift[d.pane], dw = 0.022 * d.size, dh = 0.03 * d.size;
+            tmp.set(P.axis === "z" ? P.fix : d.h, d.y + dh / 2, P.axis === "z" ? d.h : P.fix);
+            o.position.copy(tmp); o.rotation.set(0, P.rotY, 0); o.scale.set(dw, dh, 1); o.updateMatrix(); drops.setMatrixAt(i, o.matrix);
+            const tl = Math.max(0.005, d.trail); tmp.y = d.y + dh * 0.85 + tl / 2; o.position.copy(tmp); o.scale.set(0.005, tl, 1); o.updateMatrix(); trails.setMatrixAt(i, o.matrix);
+          });
+          drops.instanceMatrix.needsUpdate = true; trails.instanceMatrix.needsUpdate = true;
+        };
+        place();
+        rainDrift.drops = drops; rainDrift.trails = trails; rainDrift.state = () => state.map((d) => ({ pane: d.pane, h: +d.h.toFixed(3), y: +d.y.toFixed(3), rest: +d.rest.toFixed(2), trail: +d.trail.toFixed(3) }));
+        rainDrift.step = (dt, t) => {
+          for (const d of state) {
+            if (d.rest > 0) { d.rest -= dt; continue; }
+            const dy = d.vy * (0.75 + 0.5 * Math.sin(t * 3 + d.phase)) * dt; d.y -= dy; d.run -= dy; d.trail = Math.min(d.trailMax, d.trail + dy * 1.2);
+            if (d.run <= 0) { d.rest = 1.2 + rnd() * 5; d.run = 0.12 + rnd() * 0.35; }
+            if (d.y < panesDrift[d.pane].y0 - 0.05) respawn(d, false);
+          }
+          place();
+        };
+      }
     }
     const hx = DOOR.x1 - stile - 0.045; // a long D-pull bar on the latch side, standing off the glass on two posts
     part("black", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
@@ -2996,9 +3062,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#6b4f1d";
       g.font = "700 40px Georgia, 'Times New Roman', serif"; g.fillText("EMPLOYEE OF THE MONTH", 360, 96);
       g.font = "700 54px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif"; g.fillText("本月最佳員工", 360, 170);
-      g.fillStyle = "#2c2a26"; g.font = "700 150px Georgia, 'Times New Roman', serif"; g.fillText("CC", 360, 300);
+      g.fillStyle = "#2c2a26"; g.font = "700 150px Georgia, 'Times New Roman', serif"; g.fillText("AG", 360, 300);
       g.strokeStyle = "#b8923f"; g.lineWidth = 3; g.beginPath(); g.moveTo(180, 380); g.lineTo(540, 380); g.stroke();
-      g.fillStyle = "#6b4f1d"; g.font = "500 34px Georgia, 'Times New Roman', serif"; g.fillText("November 2026  ·  2026 年 11 月", 360, 424);
+      g.fillStyle = "#6b4f1d"; g.font = "500 34px Georgia, 'Times New Roman', serif"; g.fillText("December 2026  ·  2026 年 12 月", 360, 424);
       g.fillStyle = "#b8923f"; g.font = "700 44px sans-serif"; g.fillText("★  ★  ★", 360, 466);
       const plane = new THREE.PlaneGeometry(sx1 - sx0 - 2 * fw2, sy1 - sy0 - 2 * fw2).rotateY(Math.PI).translate((sx0 + sx1) / 2, (sy0 + sy1) / 2, FW - 0.0125);
       decorPlace("certificate", canvas, plane);
@@ -3062,7 +3128,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const drawAtlas = (images) => {
       const canvas = document.createElement("canvas"); canvas.width = 2048; canvas.height = 1536; const g = canvas.getContext("2d");
       images.forEach((img, i) => {
-        if (i === 10) g.drawImage(img, img.width * 0.125, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph); // the harbour: its middle 75 % is 4:3
+        // Shift the 4:3 crop left to keep the stern, crane and dock worker inside the frame.
+        if (i === 10) g.drawImage(img, img.width / 16, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
         else g.drawImage(img, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
       });
       const atlas = new THREE.CanvasTexture(canvas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = maxAnisotropy; return atlas;
@@ -4671,9 +4738,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let dustLast = 0;
   let vibeTime = 0;
   const dustTimer = () => { // the ambient tick (about 10 frames a second, only while something ambient is shown, the visitor is active and reduced motion is off)
-    if ((!dust.visible && !neonSign.visible && !(live.sun > 0.5)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
+    if ((!dust.visible && !neonSign.visible && !(live.sun > 0.5) && !(rainDrift.drops && rainDrift.drops.visible)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
     const now = performance.now(), dt = dustLast ? Math.min(0.25, (now - dustLast) / 1000) : 0.1; vibeTime += dt;
     if (dust.visible) stepDust(dt);
+    if (rainDrift.drops && rainDrift.drops.visible) rainDrift.step(dt, vibeTime);
     if (live.sun > 0.5) sun.intensity = live.sun * (1 + 0.04 * Math.sin(vibeTime * 0.5)); // a slow cloud-like breathing of the sun (about 4%, one breath per 12 s) gives the afternoon a lazy pulse
     if (neonSign.visible) { const dip = (vibeTime % 11) > 10.55 && (vibeTime % 0.3) < 0.12 ? 0.55 : 1; neonSign.material.opacity = live.neon * dip * (0.97 + 0.03 * Math.sin(vibeTime * 9)); neonHalo.material.opacity = neonSign.material.opacity * 0.8; } // a faint hum and, now and then, a quick flicker
     dustLast = now; renderAmbient();
@@ -4733,7 +4801,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
     steam.material.opacity = live.steam;
-    if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; } // drops on the glass, only in the rain mood
+    if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; if (rainDrift.drops) { const on = rg > 0.02; rainDrift.drops.visible = rainDrift.trails.visible = on; rainDrift.drops.material.opacity = rainDrift.trails.material.opacity = rg * 0.9; } } // drops on the glass, only in the rain mood
     materials.tvScreen.emissiveIntensity = live.tv; tvLight.intensity = Math.max(0, live.tv - 0.4) * 4; // by day the screen plays dimly (a cafe television is never a black hole) and lights nothing; on series night it lights the lounge
     materials.paleOak.color.copy(live.stoolColor); // the stools' pale oak follows the mood
   materials.cane.color.copy(live.caneSeat); materials.leather.color.copy(live.leatherSeat); // and so do the seat surfaces
@@ -5145,6 +5213,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // The audit must look at every design, not only the ones built so far (the mesh diet builds the others when chosen), so it builds them first; do not take counts after calling it.
     lazyBuilt: () => { const n = (sets) => Object.fromEntries(Object.entries(sets).map(([k, g]) => [k, g.children.length])); return { clocks: n(clockSets), lamps: n(lampSets), stools: n(stoolSets) }; },
     lazyWeight: () => { let v = 0, m = 0; for (const set of [...Object.values(clockSets), ...Object.values(lampSets), ...Object.values(stoolSets)]) set.traverse((o) => { if (o.isMesh) { m++; v += o.geometry.attributes.position.count; } }); return { v, m }; },
+    rainDriftState: () => ({ visible: !!rainDrift.drops?.visible, drops: rainDrift.state ? rainDrift.state() : [] }),
     beansVisible: () => beansMesh?.count ?? 0, robotHop, setView, view: () => viewName, views: () => Object.keys(STATIONS), setCenterView, centerLook, isCenter: () => viewName === "middle",
     streetMaterials: () => ({ separate: materials.street !== materials.streetFront, left: materials.street.map?.userData.file, front: materials.streetFront.map?.userData.file }),
     menuCopy: PROVISIONAL_MENUS, menuTextureKinds: () => [Boolean(materials.menuA.map?.isCanvasTexture), Boolean(materials.menuB.map?.isCanvasTexture)], lookDefaults: DEFAULT_LOOK, setLook, randomLook, resetLook, look: () => ({ ...currentLook }), lookGroups: () => Object.fromEntries(Object.entries(LOOK_GROUPS).map(([g, o]) => [g, Object.keys(o)])),

@@ -71,13 +71,17 @@
     .cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 18px 0 0; border: 2px solid var(--ink); border-radius: 16px; object-fit: cover; }
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    .workshop-language { float:right; min-height:36px; border:1.5px solid var(--ink); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; background:var(--card); cursor:pointer; margin:0 0 4px 10px; }
+    @media print { .workshop-language { display:none !important; } }
   </style>
   <link rel="canonical" href="https://paulstradecraft.com/prototype/time-fit/">
   <meta property="og:image" content="https://paulstradecraft.com/prototype/time-fit/hero.webp">
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script src="/prototype/workshop-locale.js"></script>
 </head>
 <body>
   <main class="wrap">
-    <p class="eyebrow"><a href="/#everyday-workshop" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
+    <p class="eyebrow"><a data-portfolio-return="workshop-time-fit" href="/?lang=zh&view=more#workshop-time-fit" style="color:inherit;text-decoration:none">← 日常工坊</a></p>
     <h1>下課前做得完嗎？</h1>
     <p class="sub">先看排不排得下，再開始。</p>
 
@@ -124,13 +128,33 @@
 
   <script>
   (function () {
+
+    const locale = window.workshopLocale({
+  "下課前做得完嗎？": "Will it all fit before class ends?",
+  "下課前做得完嗎？ · Paul's Tradecraft": "Will it all fit before class ends? · Paul's Tradecraft",
+  "下課前做得完嗎？· Paul's Tradecraft": "Will it all fit before class ends? · Paul's Tradecraft",
+  "先看排不排得下，再開始。填你剩下的時間和要做的事，一條時間尺告訴你哪些做得完。": "See how much fits before you start. Enter the time left and your tasks to see what you can finish.",
+  "先看排不排得下，再開始。": "See what fits before you start.",
+  "我還剩": "Time left",
+  "少 5 分鐘": "Subtract 5 minutes",
+  "多 5 分鐘": "Add 5 minutes",
+  "分鐘": "min",
+  "時間尺：照清單順序排": "Timeline: tasks in list order",
+  "要做的事（可以改名字和分鐘）": "Tasks (edit the names and minutes)",
+  "＋ 加一件事": "+ Add a task",
+  "暫停": "Pause",
+  "重設": "Reset",
+  "時間是你估的，可以隨時調整。": "These are your own time estimates. Adjust them anytime."
+});
+    const tr = locale.tr;
+
     var STEP = 5;
     var state = {
       left: 40,
       tasks: [
-        { id: 1, name: "寫作業", min: "15" },
-        { id: 2, name: "複習單字", min: "15" },
-        { id: 3, name: "整理書包", min: "15" }
+        { id: 1, name: tr("寫作業", "Do homework"), sample: ["寫作業", "Do homework"], min: "15" },
+        { id: 2, name: tr("複習單字", "Review vocabulary"), sample: ["複習單字", "Review vocabulary"], min: "15" },
+        { id: 3, name: tr("整理書包", "Pack schoolbag"), sample: ["整理書包", "Pack schoolbag"], min: "15" }
       ],
       nextId: 4,
       running: null // { index, name, total, endAt, remaining, paused }
@@ -151,15 +175,15 @@
       li.className = "task";
       li.dataset.id = String(task.id);
       var name = document.createElement("input");
-      name.type = "text"; name.value = task.name; name.maxLength = 30; name.placeholder = "做什麼？"; name.setAttribute("aria-label", "事情名稱");
+      name.type = "text"; name.value = task.name; name.maxLength = 30; name.placeholder = tr("做什麼？", "What to do?"); name.setAttribute("aria-label", tr("事情名稱", "Task name"));
       var min = document.createElement("input");
-      min.type = "text"; min.className = "min"; min.inputMode = "numeric"; min.value = task.min; min.setAttribute("aria-label", "要花幾分鐘");
+      min.type = "text"; min.className = "min"; min.inputMode = "numeric"; min.value = task.min; min.setAttribute("aria-label", tr("要花幾分鐘", "Minutes needed"));
       var del = document.createElement("button");
-      del.type = "button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label", "刪掉這件事");
+      del.type = "button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label", tr("刪掉這件事", "Remove this task"));
       var badge = document.createElement("p");
       badge.className = "badge"; badge.dataset.role = "badge";
       li.append(name, min, del, badge);
-      name.addEventListener("input", function () { task.name = name.value; update(); });
+      name.addEventListener("input", function () { task.name = name.value; task.sample = null; update(); });
       min.addEventListener("input", function () { task.min = min.value; update(); });
       del.addEventListener("click", function () {
         state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
@@ -172,7 +196,7 @@
       tasksEl.replaceChildren.apply(tasksEl, state.tasks.map(buildRow));
     }
 
-    function nameOf(task) { return (task.name || "").trim() || "這件事"; }
+    function nameOf(task) { return (task.name || "").trim() || tr("這件事", "this task"); }
 
     function compute() {
       var left = parseMin($("left").value);
@@ -194,7 +218,7 @@
       state.left = c.left;
       leftInput.setAttribute("aria-invalid", c.left === null ? "true" : "false");
       hint.hidden = c.left !== null;
-      if (c.left === null) hint.textContent = "先填你還剩幾分鐘（1 以上的整數）。";
+      if (c.left === null) hint.textContent = tr("先填你還剩幾分鐘（1 以上的整數）。", "Enter the minutes left (a whole number of at least 1).");
 
       // per-task status
       var rowEls = tasksEl.querySelectorAll(".task");
@@ -206,15 +230,15 @@
         minInput.setAttribute("aria-invalid", row.valid ? "false" : "true");
         if (!row.valid) {
           badge.className = "badge bad";
-          badge.textContent = "分鐘要填 1 以上的整數，這一項先不排。";
+          badge.textContent = tr("分鐘要填 1 以上的整數，這一項先不排。", "Enter a whole number of at least 1 minute; this task is excluded for now.");
         } else if (c.left === null) {
           badge.className = "badge"; badge.textContent = "";
         } else if (row.end <= c.left) {
           badge.className = "badge ok";
-          badge.textContent = "✓ 放得下（第 " + row.start + "–" + row.end + " 分鐘）";
+          badge.textContent = tr("✓ 放得下（第 " + row.start + "–" + row.end + " 分鐘）", "✓ Fits (minutes " + row.start + "–" + row.end + ")");
         } else {
           badge.className = "badge over";
-          badge.textContent = "✗ 這輪放不下（要到第 " + row.end + " 分鐘，超出 " + (row.end - Math.max(c.left, row.start)) + " 分鐘）";
+          badge.textContent = tr("✗ 這輪放不下（要到第 " + row.end + " 分鐘，超出 " + (row.end - Math.max(c.left, row.start)) + " 分鐘）", "✗ Does not fit (ends at minute " + row.end + ", " + (row.end - Math.max(c.left, row.start)) + " min over)");
         }
       });
 
@@ -229,9 +253,9 @@
       var valid = c.rows.filter(function (r) { return r.valid; });
       if (c.left === null || valid.length === 0) {
         verdict.className = "verdict idle";
-        main.textContent = c.left === null ? "先填剩下的時間" : "先加一件要做的事";
+        main.textContent = c.left === null ? tr("先填剩下的時間", "Enter the time left") : tr("先加一件要做的事", "Add a task first");
         detail.textContent = "";
-        ruler.setAttribute("aria-label", "時間尺還是空的");
+        ruler.setAttribute("aria-label", tr("時間尺還是空的", "The timeline is empty"));
       } else {
         var span = Math.max(c.left, c.total);
         valid.forEach(function (row) {
@@ -258,26 +282,26 @@
           var tick = document.createElement("span"); tick.style.left = (t / span * 100) + "%"; tick.textContent = t;
           ticks.append(tick);
         }
-        var end = document.createElement("span"); end.className = "end"; end.style.left = (c.left / span * 100) + "%"; end.textContent = "下課 " + c.left;
+        var end = document.createElement("span"); end.className = "end"; end.style.left = (c.left / span * 100) + "%"; end.textContent = tr("下課 " + c.left, "End " + c.left);
         if (c.left / span > 0.8) end.style.transform = "translateX(-100%)";
         ticks.append(end);
 
         var firstOver = valid.filter(function (r) { return r.end > c.left; })[0];
         if (c.total > c.left) {
           verdict.className = "verdict over";
-          main.textContent = "超出 " + (c.total - c.left) + " 分鐘";
-          detail.textContent = "「" + nameOf(firstOver.task) + "」這輪放不下。你來決定縮短哪一件，或之後再做。";
-          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，比剩下的 " + c.left + " 分鐘多 " + (c.total - c.left) + " 分鐘");
+          main.textContent = tr("超出 " + (c.total - c.left) + " 分鐘", (c.total - c.left) + " min over");
+          detail.textContent = tr("「" + nameOf(firstOver.task) + "」這輪放不下。你來決定縮短哪一件，或之後再做。", "“" + nameOf(firstOver.task) + "” does not fit. Choose what to shorten or do later.");
+          ruler.setAttribute("aria-label", tr("共 " + c.total + " 分鐘，比剩下的 " + c.left + " 分鐘多 " + (c.total - c.left) + " 分鐘", c.total + " minutes total, " + (c.total - c.left) + " more than the " + c.left + " minutes left"));
         } else if (c.total === c.left) {
           verdict.className = "verdict ok";
-          main.textContent = "剛好排得下";
-          detail.textContent = "全部 " + c.total + " 分鐘，剛好用完。";
-          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，剛好排得下");
+          main.textContent = tr("剛好排得下", "Fits exactly");
+          detail.textContent = tr("全部 " + c.total + " 分鐘，剛好用完。", "All " + c.total + " minutes are used.");
+          ruler.setAttribute("aria-label", tr("共 " + c.total + " 分鐘，剛好排得下", c.total + " minutes total; fits exactly"));
         } else {
           verdict.className = "verdict ok";
-          main.textContent = "排得下，還多 " + (c.left - c.total) + " 分鐘";
-          detail.textContent = "全部 " + c.total + " 分鐘，留一點緩衝也不錯。";
-          ruler.setAttribute("aria-label", "共 " + c.total + " 分鐘，排得下，還多 " + (c.left - c.total) + " 分鐘");
+          main.textContent = tr("排得下，還多 " + (c.left - c.total) + " 分鐘", "Fits, with " + (c.left - c.total) + " min to spare");
+          detail.textContent = tr("全部 " + c.total + " 分鐘，留一點緩衝也不錯。", c.total + " minutes total. A little buffer is useful.");
+          ruler.setAttribute("aria-label", tr("共 " + c.total + " 分鐘，排得下，還多 " + (c.left - c.total) + " 分鐘", c.total + " minutes total; fits with " + (c.left - c.total) + " minutes to spare"));
         }
       }
 
@@ -287,8 +311,8 @@
       if (state.running) { start.hidden = true; }
       else {
         start.hidden = false;
-        if (first) { start.disabled = false; start.textContent = "開始" + nameOf(first.task) + " · " + first.min + " 分鐘"; start.dataset.index = String(state.tasks.indexOf(first.task)); }
-        else { start.disabled = true; start.textContent = "先加一件要做的事"; }
+        if (first) { start.disabled = false; start.textContent = tr("開始" + nameOf(first.task) + " · " + first.min + " 分鐘", "Start " + nameOf(first.task) + " · " + first.min + " min"); start.dataset.index = String(state.tasks.indexOf(first.task)); }
+        else { start.disabled = true; start.textContent = tr("先加一件要做的事", "Add a task first"); }
       }
     }
 
@@ -309,7 +333,7 @@
         $("clock").classList.add("done");
         $("clock").textContent = "00:00";
         $("pause").hidden = true;
-        $("timer-name").textContent = run.name + " · 時間到";
+        $("timer-name").textContent = run.name + tr(" · 時間到", " · Time is up");
       }
     }
     function startTask() {
@@ -317,11 +341,11 @@
       var firstValid = c.rows.filter(function (r) { return r.valid; })[0];
       if (!firstValid) return;
       var total = firstValid.min * 60000;
-      state.running = { name: nameOf(firstValid.task), total: total, endAt: Date.now() + total, remaining: total, paused: false };
+      state.running = { name: nameOf(firstValid.task), sample: firstValid.task.sample, total: total, endAt: Date.now() + total, remaining: total, paused: false };
       $("timer").hidden = false;
-      $("timer-name").textContent = "進行中：" + state.running.name;
+      $("timer-name").textContent = tr("進行中：", "In progress: ") + state.running.name;
       $("clock").classList.remove("done");
-      $("pause").hidden = false; $("pause").textContent = "暫停";
+      $("pause").hidden = false; $("pause").textContent = tr("暫停", "Pause");
       $("start").hidden = true;
       clearInterval(tick);
       tick = setInterval(paintTimer, 250);
@@ -332,13 +356,13 @@
       if (!run || run.remaining === 0) return;
       if (run.paused) {
         run.paused = false; run.endAt = Date.now() + run.remaining;
-        $("pause").textContent = "暫停";
-        $("timer-name").textContent = "進行中：" + run.name;
+        $("pause").textContent = tr("暫停", "Pause");
+        $("timer-name").textContent = tr("進行中：", "In progress: ") + run.name;
         clearInterval(tick); tick = setInterval(paintTimer, 250);
       } else {
         run.remaining = Math.max(0, run.endAt - Date.now()); run.paused = true;
-        $("pause").textContent = "繼續";
-        $("timer-name").textContent = "暫停中：" + run.name;
+        $("pause").textContent = tr("繼續", "Resume");
+        $("timer-name").textContent = tr("暫停中：", "Paused: ") + run.name;
         clearInterval(tick); tick = null;
       }
       paintTimer();
@@ -365,6 +389,24 @@
     $("pause").addEventListener("click", pauseResume);
     $("reset").addEventListener("click", resetTimer);
 
+    locale.onChange(function () {
+      state.tasks.forEach(function (task, i) {
+        var li = tasksEl.querySelectorAll(".task")[i];
+        if (task.sample) { task.name = tr(task.sample[0], task.sample[1]); li.querySelector("input:not(.min)").value = task.name; }
+        var name = li.querySelector("input:not(.min)");
+        name.placeholder = tr("做什麼？", "What to do?"); name.setAttribute("aria-label", tr("事情名稱", "Task name"));
+        li.querySelector("input.min").setAttribute("aria-label", tr("要花幾分鐘", "Minutes needed"));
+        li.querySelector(".del").setAttribute("aria-label", tr("刪掉這件事", "Remove this task"));
+      });
+      var run = state.running;
+      if (run) {
+        if (run.sample) run.name = tr(run.sample[0], run.sample[1]);
+        $("timer-name").textContent = run.remaining === 0 ? run.name + tr(" · 時間到", " · Time is up") : (run.paused ? tr("暫停中：", "Paused: ") : tr("進行中：", "In progress: ")) + run.name;
+        $("pause").textContent = run.paused ? tr("繼續", "Resume") : tr("暫停", "Pause");
+        paintTimer();
+      }
+      update();
+    });
     renderRows();
     update();
   })();

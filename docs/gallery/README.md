@@ -4,6 +4,12 @@
 
 ## 新增畫作
 
+〈黃昏的港口〉岸橋版的原稿為 `docs/gallery/sources/harbor-dusk-crane.png`，沿用舊作構圖，依 Paul 指示加入近景岸橋。畫廊、Room 01 使用全幅，Room 04 用手機圖取 4:3 局部。畫廊直達位置為 `/gallery/?lang=zh#harbor-dusk`。
+
+〈星夜出港〉沿用首頁 #1801、#1802 核准的 1536×1024 與 828×552 WebP。480×320 縮圖由同一份 ImageGen 原稿 `docs/gallery/sources/starry-departure.png` 等比縮小。畫廊直達位置為 `/gallery/?lang=zh#starry-departure`。
+
+〈柏林晨光〉原為 TradeRadar 德國窗簾主圖，Paul 於 2026-12-23 指示收入畫廊。原稿 `docs/gallery/sources/berlin-morning.png`（1536×1024）由 Astra 以內建 ImageGen 繪製，三種 WebP 由原稿等比輸出，不裁切。畫面是想像的公寓，沒有可辨識地標、人物、文字或品牌。畫廊直達位置為 `/gallery/?lang=zh#berlin-morning`。
+
 1. 先確認來源、公開使用權限及 Paul 核可；來源不明不放。保留 PNG 原稿，不以網站壓縮圖取代原稿。
 2. 用技術轉檔輸出不裁切 WebP：一般橫圖約 1024px 寬、大圖；800px 手機圖；480px 縮圖。保持原圖比例（直圖亦同）。既有核准圖可直接複製，勿反覆壓縮。不要把可讀文字、品牌或未核可的人物內容帶入畫面。
 3. 圖放 `public/gallery/assets/`，以描述性英文 id 命名（例如 `piece.webp`、`piece-mobile.webp`、`piece-thumb.webp`）。
@@ -20,8 +26,8 @@
 
 | id | 原始來源與製作證據 |
 | --- | --- |
-| imagined-harbor | Paul 核准保留的帆船版；桌面右牆畫作來源包 `畫廊第1幅_想像的港口`，內含原 PNG、asset-metadata.json；上層 PROMPT_concept-B.md 記錄內建 ImageGen 構圖。1024／800px WebP 原檔直接沿用。 |
-| modern-harbor | #397（main 87455c8）；`public/prototype/roomverse-3d/tex/right-wall-harbor-v1.webp` 與 mobile 版原檔直接沿用；原 PNG 及提示詞保留桌面右牆畫作正式版包。 |
+| imagined-harbor | 以桌面來源包 `畫廊第1幅_想像的港口` 的帆船原稿為底，使用 ImageGen 整理前景貨物並修正共同搬貨的姿勢。Paul 核准的古典精修原稿存於 `docs/gallery/sources/imagined-harbor-classic.png`，等比輸出三種 WebP。 |
+| modern-harbor | 以 #397 的右牆畫作原稿為底，參考黃昏、星夜兩幅，用 ImageGen 精修。新版原稿 `docs/gallery/sources/modern-harbor-morning.png`，畫廊與 Room 01、02 共用相同的桌機及手機圖（right-wall-harbor v2）。 |
 | trade-street | 本輪桌面畫廊提案包 `trade-street-painterly-v2.png`；PROMPT_v1_exact.txt 與 PROMPTS.md 記錄 ImageGen 生成及 Paul 的筆觸修改；正式 PNG／1024／800px WebP 另存桌面 `貿易街完稿`。參考既有貿易街地圖與 app.js mapAlt／handoff.js，不新增世界設定。 |
 | nightglow-together | `prototype/teammate-type/assets/nightglow-finale-postcard.png`；Git b4205d7、4251cd6；`.github/qa/december-lamp-story/ART.md` 記錄 ImageGen、站位及細節調整。既有正式站終章可見，本輪僅技術縮圖。 |
 | clocktower-map | Git 3048bcc／#247；既有 `easter-clocktower.webp`。桌面封存的彩蛋交稿包含 `原稿/easter-clocktower.png`、README.md 和 ImageGen 方法；本輪由原 PNG 技術縮圖。 |

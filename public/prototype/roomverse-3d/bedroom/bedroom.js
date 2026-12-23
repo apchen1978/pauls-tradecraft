@@ -1,10 +1,11 @@
 import { createFirstTrain } from "/music-lounge/first-train.js?v=auto";
+import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 // ROOMVERSE studio (bedroom): a second room, built apart from the living room so that room stays untouched.
 // Stage 1: the empty shell (walls, floor, window, door), daylight and three floor zones. Stage 2: the sleep zone (bed, bedding, bedside). Stage 3: the work/game zone (desk, ultrawide monitor, console, chair). Stage 4: the lounge (sofa, coffee table, TV, bookshelf). Stage 5: lived-in details (books, posters, plant, fittings). Stage 6: four moods (lighting). Stage 7: the vinyl corner. Stage 8: round-1 swaps (feature wall, rug, window, bedding, posters), the house plaque. Stage 9: Codex's painted surfaces (floor, walls, rugs, oak, fabrics, screen, books).
 // Everything is drawn by code.
 // Units are metres. North is the window wall (z = -ROOM.d / 2); the door is on the south wall.
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
-import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
@@ -792,7 +793,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (story === "vinyl-corner") { // the record corner: a tap starts a piece, every next tap goes to the next one (round the four), a tap on the tonearm stops it
       if (recordMusic.state().playing && armTapped()) { recordMusic.stop(); deckSync(); showPropStory("vinyl-lifted"); return; } // a tap on the tonearm lifts the needle
       const now = recordMusic.next(); if (now >= 0) vinylFound = true; deckSync();
-      showPropStory(now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
+      showPropStory(now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
     if (story) showPropStory(story === "bedside-phone" && mood === "night" ? "phone-music" : story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
@@ -809,6 +810,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "vinyl-music-game": { zh: "♪ 夜戰。⚡ 140 BPM 的電子脈衝、808 低音和鋼琴弦樂，一路推向落下，會一直循環。點唱片換下一首，點唱針停止。", en: "♪ Late-Night Game. ⚡ A 140 BPM electronic pulse, deep 808 bass and piano with strings building to the drop; it loops. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-morning": { zh: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。點唱片換下一首，點唱針停止。", en: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-train": { zh: "♪ 雨霽首班車。點唱片換下一首，點唱針停止。", en: "♪ First Train After Rain. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-light": { zh: "♪ 留燈的人。點唱片換下一首，點唱針停止。", en: "♪ A Light Left On. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-golden": { zh: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。點唱片換下一首，點唱針停止。", en: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808 groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-lifted": { zh: "唱針抬起來了。再點唱片，從頭開始。", en: "The needle is lifted. Tap the record to start again." },
     "vinyl-music-b": { zh: "♪ 防火梯的雨（B 面）。🎹 慢一點的深夜鋼琴，窗外下著雨。點唱片換下一首，點唱針停止。", en: "♪ Fire Escape Rain (side B). 🎹 A slower late-night piano, rain at the window. Tap the record for the next piece, tap the needle to stop." },
@@ -820,6 +822,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "desk-note": { zh: "便條 2/3：「今晚早點睡，明天的光更好。」", en: "Note 2/3: “Go to bed early tonight; tomorrow's light is better.”" },
     "phone-music": { zh: "手機螢幕上的月亮，和杯子上的那一輪很像。", en: "The moon on the phone looks just like the one on the cup." },
     "bedside-phone-lit": { zh: "手機亮了一下：「到家了嗎？窗邊的燈幫你開著。」", en: "The phone lights up: “Home yet? I left the window lamp on for you.”" },
+    "window-sill-cluster": { zh: "窗台上有一小盆多肉、一本還沒看完的本子，和一杯水。", en: "On the sill: a small succulent, a notebook left for later, and a glass of water." },
   };
   const storyCaption = document.createElement("div");
   storyCaption.id = "propStory"; storyCaption.setAttribute("role", "status"); storyCaption.setAttribute("aria-live", "polite");
@@ -830,16 +833,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // 0 = side A (Brooklyn Windowsill), 1 = side B (Fire Escape Rain), 2 = Series Night, 3 = Late-Night Game. The first tap starts the piece that matches the mood (series night: 2, late-night game: 3, else 0).
   const recordMusic = (() => {
     const base = createRoomRecord(), epic = createNightMusic(), game = createGameMusic(), morning = createMorningMusic(), golden = createGoldenTideMusic(); let current = -1;
-    const train = createFirstTrain({ onError: () => { current = -1; deckSync(); } });
-    const order = [0, 1, 2, 3, 6, 4, 5];
-    const stopAll = () => { train.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
-    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : golden.start(0); current = ok ? i : -1; return current; };
+    const train = createFirstTrain({ onError: () => { current = -1; deckSync(); } }), light = createLightLeftOn({ onError: () => { current = -1; deckSync(); } });
+    const order = [0, 1, 2, 3, 6, 7, 4, 5];
+    const stopAll = () => { train.stop(); light.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
+    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : i === 7 ? light.start() : golden.start(0); current = ok ? i : -1; return current; };
     return {
       start: (w) => startAt(w === 1 ? 1 : 0) >= 0,
       stop() { stopAll(); current = -1; },
       resume() { base.resume?.(); epic.resume?.(); game.resume?.(); morning.resume?.(); golden.resume?.(); },
       next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : order[(order.indexOf(current) + 1) % order.length]); }, // returns the piece now playing, or -1
       state() {
+        if (current === 7) return { ...light.state(), side: 7 };
         if (current === 6) return { ...train.state(), side: 6 };
         if (current === 5) { const gt = golden.state(); return { ...gt, side: 5, title: "金色潮汐", titleEn: "Golden Tide", golden: true }; }
         if (current === 4) { const m = morning.state(); return { ...m, side: 4, title: "早安咖啡", titleEn: "Morning Pour", morning: true }; }
@@ -885,12 +889,14 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const point = tapRay.ray.intersectBox(new THREE.Box3().setFromObject(pocket).expandByScalar(.04), new THREE.Vector3());
       if (point && (!first || point.distanceTo(tapRay.ray.origin) <= first.distance + .05)) return "bedside-pocket";
     }
+    // A tap on the sill ledge itself also reads the cluster line. Do not use a world box here: that would steal taps meant for the record player under the window.
+    if (first) { for (let node = first.object; node; node = node.parent) if (node.name === "window-sill") return "window-sill-cluster"; }
     // The phone is 7 x 15 cm: a few pixels on a phone screen, so a ray through its slightly enlarged box counts too.
     // The phone (7 x 15 cm) and the desk note (9.5 cm) are a few pixels in the overview and a finger is wider than that (Paul 2026-11-11: the note was too small to
     // tap), so a tap within 34 px of one of them on screen counts, the nearest wins, as long as nothing solid is clearly in front of it.
     if (tapClient) {
       const rect = el.getBoundingClientRect(); let best = null, bestDistance = 34;
-      for (const small of ["bedside-phone", "desk-note"]) {
+      for (const small of ["bedside-phone", "desk-note", "window-sill-cluster"]) {
         const object = root.getObjectByName(small); if (!object || !object.visible) continue;
         const c = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()), p = c.clone().project(camera);
         if (p.z >= 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
@@ -1058,6 +1064,75 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     return true;
   }
 
+  // Window-sill story cluster: the 9.5 cm sill sits dead centre of the opening look and was bare.
+  // Three shallow finds stand on the sill top (y 0.860): a terracotta succulent, a linen notebook with a leaning postcard, and a half-full glass of water.
+  // Measured neighbours: glass z -2.490, sash plane z -2.455 (y from 0.880), curtain inners x -0.650 / 0.655, curtain hem y 0.941, radiator top y 0.480, plaque far left.
+  const sillCluster = new THREE.Group(); sillCluster.name = "window-sill-cluster"; root.add(sillCluster);
+  const SILL = Object.freeze({ x0: -(WINDOW.w + .16) / 2, x1: (WINDOW.w + .16) / 2, y0: WINDOW.sill - ft - .005 - .015, top: WINDOW.sill - ft - .005 + .015, z0: -HD + .0275 - .0475, z1: -HD + .0275 + .0475 });
+  const sillGlassMat = new THREE.MeshPhysicalMaterial({ color: "#c5d5de", roughness: .08, metalness: .04, transparent: true, opacity: .52, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
+  const sillWaterMat = new THREE.MeshStandardMaterial({ color: "#5e9aaf", roughness: .22, metalness: 0, transparent: true, opacity: .92 });
+  const sillGlintMat = new THREE.MeshBasicMaterial({ color: "#fff6e4", transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending });
+  let sillGlint = null;
+  {
+    const paintG = (g, hex) => { const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
+    const sy = SILL.top, zc = -HD + .044; // sit in the reveal: in front of the glass, on the 9.5 cm sill, behind the curtain plane
+    const POT = { x: -.255, z: zc - .003 }, BOOK = { x: -.006, z: zc }, GLASS = { x: .258, z: zc };
+    const plantParts = [];
+    plantParts.push(paintG(new THREE.LatheGeometry([[0, 0], [.027, 0], [.0288, .0026], [.0288, .0042], [.021, .0042], [0, .0042]].map(([r, y]) => new THREE.Vector2(r, y)), 24).translate(POT.x, sy, POT.z), "#c98462")); // saucer
+    plantParts.push(paintG(new THREE.LatheGeometry([[0, .004], [.0195, .004], [.022, .008], [.0246, .036], [.026, .044], [.026, .0476], [.0224, .0476], [.0214, .0444], [0, .0428]].map(([r, y]) => new THREE.Vector2(r, y)), 24).translate(POT.x, sy, POT.z), "#c46a45"));
+    plantParts.push(paintG(new THREE.CircleGeometry(.0206, 20).rotateX(-Math.PI / 2).translate(POT.x, sy + .0432, POT.z), "#4a3424"));
+    for (let ring = 0; ring < 3; ring++) { // crisp rosette: three rings of plump leaves, smaller and more upright toward the centre
+      const n = [9, 7, 5][ring], len = [.024, .017, .011][ring], tilt = [1.12, .72, .28][ring], green = ["#4f7d4a", "#67945f", "#86ad7c"][ring];
+      for (let i = 0; i < n; i++) {
+        const a = (i + ring * .5) / n * Math.PI * 2;
+        const leaf = new THREE.SphereGeometry(1, 12, 8).scale(.007 - ring * .0009, len / 2, .0036).translate(0, len / 2, 0).rotateX(tilt).rotateY(a).translate(POT.x, sy + .043, POT.z);
+        plantParts.push(paintG(leaf, green));
+      }
+    }
+    const plant = new THREE.Mesh(mergeGeometries(plantParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 }));
+    plant.name = "window-sill-plant"; plant.castShadow = false; plant.receiveShadow = true; sillCluster.add(plant);
+    plantParts.forEach((g) => g.dispose());
+
+    const bookParts = [
+      paintG(new THREE.BoxGeometry(.098, .012, .050).rotateY(.06).translate(BOOK.x, sy + .006, BOOK.z), "#dcc7a4"),
+      paintG(new THREE.BoxGeometry(.090, .008, .044).rotateY(.06).translate(BOOK.x, sy + .0094, BOOK.z), "#f3ead8"),
+      paintG(new THREE.BoxGeometry(.098, .012, .004).rotateY(.06).translate(BOOK.x, sy + .006, BOOK.z - .023), "#c4a882"),
+    ];
+    const book = new THREE.Mesh(mergeGeometries(bookParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 }));
+    book.name = "window-sill-book"; book.castShadow = false; book.receiveShadow = true; sillCluster.add(book);
+    bookParts.forEach((g) => g.dispose());
+
+    const cardTex = canvasTex(192, 128, (ctx, w, h) => {
+      const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#f0b27a"); sky.addColorStop(.5, "#f3d2a4"); sky.addColorStop(1, "#8aa7b4"); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#8a5a48"; for (let i = 0; i < 9; i++) { const bw = 14 + (i * 5) % 8, bh = 22 + (i * 11) % 28; ctx.fillRect(8 + i * 20, h * .78 - bh, bw, bh + 8); }
+      ctx.fillStyle = "#d9c4a0"; ctx.fillRect(0, h * .78, w, h * .22);
+      ctx.strokeStyle = "#fff8ee"; ctx.lineWidth = 7; ctx.strokeRect(4, 4, w - 8, h - 8);
+    });
+    const PC = { w: .072, h: .050, t: .0018, tilt: .42 };
+    const card = new THREE.Mesh(new THREE.BoxGeometry(PC.w, PC.h, PC.t), new THREE.MeshStandardMaterial({ map: cardTex, roughness: .72 }));
+    const st = Math.sin(PC.tilt), ct = Math.cos(PC.tilt);
+    card.position.set(BOOK.x + .054, sy + ct * PC.h / 2 + st * PC.t / 2 + .0026, BOOK.z + .009);
+    card.rotation.x = PC.tilt; card.rotation.y = -.18; card.name = "window-sill-postcard"; card.castShadow = false; card.receiveShadow = true; sillCluster.add(card);
+
+    const tumbler = [[0, 0], [.0196, 0], [.021, .0034], [.0218, .066], [.0206, .072], [.0188, .072], [.018, .009], [0, .009]].map(([r, y]) => new THREE.Vector2(r, y));
+    const glassMesh = new THREE.Mesh(new THREE.LatheGeometry(tumbler, 32).translate(GLASS.x, sy, GLASS.z), sillGlassMat);
+    glassMesh.name = "window-sill-glass"; glassMesh.castShadow = false; glassMesh.receiveShadow = true; glassMesh.renderOrder = 2; sillCluster.add(glassMesh);
+    const water = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.0174, 0], [.0176, .030], [.016, .0326], [0, .0314]].map(([r, y]) => new THREE.Vector2(r, y)), 28).translate(GLASS.x, sy + .009, GLASS.z), sillWaterMat);
+    water.name = "window-sill-water"; water.castShadow = false; water.receiveShadow = false; sillCluster.add(water);
+    sillGlint = new THREE.Mesh(new THREE.SphereGeometry(.0062, 12, 8), sillGlintMat);
+    sillGlint.name = "window-sill-glint"; sillGlint.position.set(GLASS.x + .016, sy + .052, GLASS.z + .015); sillGlint.castShadow = false; sillGlint.raycast = () => {}; sillCluster.add(sillGlint);
+  }
+  const SILL_GLINT = {
+    focus: { color: "#fff6e4", opacity: .28 }, weekend: { color: "#ffe2b8", opacity: .34 }, golden: { color: "#ff9a3c", opacity: .92 },
+    night: { color: "#ffcf9a", opacity: .48 }, sunday: { color: "#ffe6cc", opacity: .3 }, series: { color: "#ffb978", opacity: .44 },
+  };
+  const applySillMood = (name) => {
+    const g = SILL_GLINT[name] ?? SILL_GLINT.focus;
+    sillGlintMat.color.set(g.color); sillGlintMat.opacity = g.opacity;
+    sillGlassMat.envMapIntensity = name === "golden" ? 1.35 : name === "night" || name === "series" ? 1.05 : .9;
+    sillGlassMat.roughness = name === "golden" ? .04 : .06;
+  };
+
   // A compact, painted cast-iron radiator beneath the window, in the clear strip between the record console and bed.
   // NYC/Brooklyn steam radiators are the inspiration, not a claim about this fictional tenant's exact heating system.
   const radiator = new THREE.Group(); radiator.name = "brooklyn-radiator"; radiator.position.set(.105, .29, -HD + .06); root.add(radiator);
@@ -1192,19 +1267,26 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     color: "#f3eee3", roughness: .84, metalness: 0, sheen: .3, sheenRoughness: .85,
     sheenColor: new THREE.Color("#f4ead6"), bumpMap: pillowBump, bumpScale: .65, side: THREE.DoubleSide,
   });
-  const pillowMat = pillowCloth(), pillowMatB = pillowCloth(), pillowMatC = pillowCloth(); // oat sleeping pillow, chambray sleeping pillow, mustard throw
-  // The second throw, same sewn construction. Dried rose, the dusty pink a Brooklyn bedroom would put beside mustard and chambray.
-  const ROSE_THROW = "#c4877c";
-  const pillowMatRose = pillowCloth();
-  pillowMatRose.color.set(ROSE_THROW);
-  pillowMatRose.sheenColor.set("#f0d4ce");
-  pillowMatRose.map = weaveTexture("#e7c9c3", "#a56d64");
-  pillowMatRose.map.repeat.set(2.4, 3.1);
-  pillowMatRose.bumpMap = pillowBump.clone();
-  pillowMatRose.bumpMap.wrapS = pillowMatRose.bumpMap.wrapT = THREE.RepeatWrapping;
-  pillowMatRose.bumpMap.repeat.set(2.6, 1.65);
-  pillowMatRose.bumpMap.offset.set(.31, .47);
-  const PILLOWS = { olive: ["#2f4258", "#c99a3b", "#e6dfd0"], stone: ["#2f4258", "#c99a3b", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#8fa9c4"], clay: ["#e8dfcf", "#8fa9c4", "#c99a3b"] }; // oat + chambray + mustard on the clay set
+  const pillowMat = pillowCloth(), pillowMatB = pillowCloth(), pillowMatC = pillowCloth(); // oat sleeping pillow, slate-chambray sleeping pillow, ochre lumbar
+  pillowMatC.sheenColor.set("#ead7a8");
+  pillowMatC.map = weaveTexture("#c2a06a", "#8a6c40");
+  pillowMatC.map.repeat.set(2.2, 2.8);
+  pillowMatC.bumpMap = pillowBump.clone();
+  pillowMatC.bumpMap.wrapS = pillowMatC.bumpMap.wrapT = THREE.RepeatWrapping;
+  pillowMatC.bumpMap.repeat.set(2.4, 1.55);
+  pillowMatC.bumpMap.offset.set(.18, .36);
+  // Middle throw, same sewn construction. Muted olive-sage, echoing the desk chair and the sage-striped rug.
+  const SAGE_THROW = "#8b8c7a"; // 2026-12-23: greyer, so it sits with the linen
+  const pillowMatSage = pillowCloth();
+  pillowMatSage.color.set(SAGE_THROW);
+  pillowMatSage.sheenColor.set("#d5dcc8");
+  pillowMatSage.map = weaveTexture("#93957f", "#6b6d5b");
+  pillowMatSage.map.repeat.set(2.4, 3.1);
+  pillowMatSage.bumpMap = pillowBump.clone();
+  pillowMatSage.bumpMap.wrapS = pillowMatSage.bumpMap.wrapT = THREE.RepeatWrapping;
+  pillowMatSage.bumpMap.repeat.set(2.6, 1.65);
+  pillowMatSage.bumpMap.offset.set(.31, .47);
+  const PILLOWS = { olive: ["#2f4258", "#c99a3b", "#e6dfd0"], stone: ["#2f4258", "#c99a3b", "#e6dfd0"], mist: ["#f1ede4", "#b9573f", "#8fa9c4"], clay: ["#e8dfcf", "#8297ab", "#b38b58"] }; // oat + slate-chambray + ochre lumbar on the clay set
   const setPillows = (set) => {
     const [a, b, c] = PILLOWS[set] ?? PILLOWS.olive;
     pillowMat.color.set(a); pillowMatB.color.set(b); pillowMatC.color.set(c);
@@ -1212,16 +1294,25 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   setPillows(chosen.bedding);
   art("room02-pillow-cotton-v1.webp", { repeat: [2.3, 1.5], apply: (t) => {
-    pillowMatB.map = pillowMatC.map = t;
-    const roseWeave = t.clone(); // its own copy, so the slubs do not line up with the mustard pillow
-    roseWeave.wrapS = roseWeave.wrapT = THREE.RepeatWrapping;
-    roseWeave.repeat.set(2.55, 1.72);
-    roseWeave.offset.set(.38, .21);
-    roseWeave.rotation = .62;
-    roseWeave.center.set(.5, .5);
-    roseWeave.needsUpdate = true;
-    pillowMatRose.map = roseWeave;
-    pillowMatRose.needsUpdate = true;
+    pillowMatB.map = t;
+    const sageWeave = t.clone(); // its own copy, so the slubs do not line up with the lumbar
+    sageWeave.wrapS = sageWeave.wrapT = THREE.RepeatWrapping;
+    sageWeave.repeat.set(2.55, 1.72);
+    sageWeave.offset.set(.38, .21);
+    sageWeave.rotation = .62;
+    sageWeave.center.set(.5, .5);
+    sageWeave.needsUpdate = true;
+    pillowMatSage.map = sageWeave;
+    pillowMatSage.needsUpdate = true;
+    const lumbarWeave = t.clone();
+    lumbarWeave.wrapS = lumbarWeave.wrapT = THREE.RepeatWrapping;
+    lumbarWeave.repeat.set(2.15, 2.45);
+    lumbarWeave.offset.set(.17, .53);
+    lumbarWeave.rotation = -.28;
+    lumbarWeave.center.set(.5, .5);
+    lumbarWeave.needsUpdate = true;
+    pillowMatC.map = lumbarWeave;
+    pillowMatC.needsUpdate = true;
     setPillows(chosen.bedding);
   } });
   const bed = new THREE.Group(); bed.name = "bed"; root.add(bed);
@@ -1269,11 +1360,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // folded duvet while the top carries an off-centre hollow and short draw lines.
   const bedCovers = [
     { name: "bed-pillow", w: .675, h: .19, d: .44, x: -.356, z: .253, yaw: .06, dent: .032, thread: "#ac977c", material: pillowMat },
-    { name: "bed-pillow-2", w: .66, h: .204, d: .425, x: .356, z: .25, yaw: -.084, dent: .021, thread: "#b8896a", material: pillowMatB },
-    // Mustard stands in front of the chambray pillow, centred on it, leaning back about 17°.
-    { name: "bed-pillow-mustard", w: .49, h: .134, d: .25, x: .356, z: .517, yaw: -.08, pitch: 1.27, roll: .015, base: .108, dent: .016, thread: "#f0e2b4", material: pillowMatC, accent: true, upright: true, chop: true },
-    // Rose stands in front of the oat pillow, centred on it, the opposite small tilt.
-    { name: "bed-pillow-rose", w: .49, h: .134, d: .25, x: -.356, z: .525, yaw: .08, pitch: 1.27, roll: -.015, base: .111, dent: .018, thread: "#e7cfc8", material: pillowMatRose, accent: true, upright: true, chop: true },
+    { name: "bed-pillow-2", w: .66, h: .204, d: .425, x: .356, z: .25, yaw: -.084, dent: .021, thread: "#9aa6b0", material: pillowMatB },
+    // Ochre lumbar: front hero, lower and narrower, slightly right of centre, overlapping the sage throw.
+    { name: "bed-pillow-mustard", w: .47, h: .136, d: .205, x: .070, z: .646, yaw: -.09, pitch: 1.22, roll: .016, base: .1083, dent: .012, thread: "#9c7440", material: pillowMatC, accent: true, upright: true, chop: true },
+    // Sage throw: middle layer, wider and taller than the lumbar, left of centre, yawed about 10°.
+    { name: "bed-pillow-sage", w: .555, h: .172, d: .285, x: -.168, z: .512, yaw: .175, pitch: 1.24, roll: -.018, base: .107, dent: .016, thread: "#7f8272", material: pillowMatSage, accent: true, upright: true, chop: true },
   ];
   const ease = THREE.MathUtils.smoothstep;
   const foldHeight = (z) => .031 + .027 * ease(z, .3, .49);
@@ -1305,13 +1396,37 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     return BED.top + puff + loft + turn * ease(along, .55, .75) + wrinkle * head * foot + crease;
   };
   // One profile for the mesh and for the fit check, so the measured pillow is the shape the builder sews.
+  // The two throws (2026-12-23, Paul: the layering is right but they still read as foam blocks): a knife-edge cushion with a feather filling. Four drawn-out corners, sides pulled in between them, thin at
+  // the seam and full in the middle with the weight low, a soft chop in the top edge, and creases that run in from the corners and pucker along the seam. The loaded bottom edge stays nearly straight.
+  const throwPoint = (u, v, spec, seed) => {
+    const { w, h, d, dent } = spec, loft = h / 2, au = Math.abs(u), av = Math.abs(v), bottom = ease(v, .2, 1);
+    const pinch = Math.exp(-(((u - (seed % 2 ? .05 : -.04)) / .24) ** 2)), chop = ease(-v, .25, 1);
+    const ear = (au * av) ** 6;
+    const px = u * (w / 2) * (1 - .055 * (1 - v * v) + .012 * ear) + .004 * Math.sin(v * 5 + seed) * au ** 4;
+    const pz = v * (d / 2) * (1 - (v < 0 ? .075 : .012) * (1 - u * u) + .015 * ear * (v < 0 ? 1 : .2)) + chop * .030 * pinch;
+    const full = Math.pow(Math.max(0, 1 - u ** 4), .62) * Math.pow(Math.max(0, 1 - av ** 3.2), .60) * (.90 + .16 * v);
+    const edge = Math.max(au, av);
+    let crease = 0;
+    for (const [cu, cv, k, ph] of [[-1, -1, 9, .3], [1, -1, 10, 1.4], [-1, 1, 8, 2.2], [1, 1, 9, .9]]) {
+      const du = (u - cu) * w / d, dv = v - cv, r = Math.hypot(du, dv), a = Math.atan2(Math.abs(dv), Math.abs(du));
+      crease += Math.sin(a * k + ph + seed + r * 1.1) * Math.exp(-(((r - .42) / .34) ** 2)) * (.8 + .2 * Math.sin(r * 9 + ph));
+    }
+    const pucker = (Math.sin(u * 31 + seed) * ease(av, .72, .97) + Math.sin(v * 21 + seed * 2) * ease(au, .80, .98)) * (1 - edge ** 24);
+    const hollow = Math.exp(-(((u - .12 + .1 * seed) / .42) ** 2 + ((v + .18) / .34) ** 2)), notch = pinch * Math.exp(-(((v + .70) / .30) ** 2));
+    const rim = .004 * Math.sin(3 * u + seed) * edge ** 4 * (1 - bottom);
+    const relief = (.0098 * crease * (h / .14) + .0030 * pucker) * Math.min(1, full * 1.8);
+    const upper = rim + loft * full - dent * hollow * full - .020 * notch * Math.min(1, full * 1.4) + relief;
+    const lower = rim - loft * .86 * full + relief * .35;
+    return { px, pz, upper, lower, rim, hollow: hollow * .5 + notch * .5, tuck: THREE.MathUtils.clamp(-crease * .55 * full - pucker * .25, -.35, .9), edge, loft, accent: true };
+  };
   const bedPillowPoint = (u, v, spec, seed) => {
+    if (spec.upright) return throwPoint(u, v, spec, seed);
     const { w, h, d, z, yaw, dent } = spec;
     const accent = spec.accent === true || seed === 2;
     const [px, outlineZ] = pillowOutline(u, v, w, d);
     // Pinch the top seam between two soft shoulders. Leave the loaded base alone.
     const pinch = Math.exp(-(((u - (seed % 2 ? -.13 : .08)) / .29) ** 2));
-    const pz = outlineZ + (accent ? ease(-v, .48, 1) * (.021 * pinch - .005 * (1 - u * u)) : 0);
+    const pz = outlineZ + (accent ? ease(-v, .48, 1) * (.026 * pinch - .006 * (1 - u * u)) : 0);
     const along = z + pz * Math.cos(yaw) - px * Math.sin(yaw);
     const edge = Math.max(Math.abs(u), Math.abs(v)), corner = (u * v) ** 4;
     const dome = Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), .41);
@@ -1327,14 +1442,15 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       : .017 * (1 - hollow) * ease(.45 - v, 0, .5);
     const upper = rim * (1 - dome) + (loft + fullness) * dome - dent * hollow * dome
       - .022 * tuck * dome + .005 * Math.sin(13 * u + 4 * v + seed) * dome * edge
-      - (spec.chop ? .022 * pinch * Math.exp(-(((v + .72) / .26) ** 2)) * (1 - edge ** 8) : 0);
+      - (spec.chop ? .028 * pinch * Math.exp(-(((v + .72) / .26) ** 2)) * (1 - edge ** 8) : 0);
     const support = accent ? -loft : -loft + (foldHeight(along) + .002) * ease(along, .18, .29);
     const lower = THREE.MathUtils.lerp(rim, support, Math.min(1, dome * 1.63));
     return { px, pz, upper, lower, rim, hollow, tuck, edge, loft, accent };
   };
   const makeBedPillow = (spec, seed) => {
     const { name, x, z, yaw, thread, material } = spec;
-    const nx = 20, nz = 14, row = nx + 1, n = row * (nz + 1);
+    const nx = spec.upright ? 44 : 20, nz = spec.upright ? 30 : 14, row = nx + 1, // the throws need the finer grid for their creases
+      n = row * (nz + 1);
     const pos = [], bottom = [], uv = [], idx = [], colors = [], seam = [];
     const point0 = bedPillowPoint(0, 0, spec, seed);
     const loft = point0.loft, base = spec.base ?? (point0.accent ? .046 : -.007);
@@ -1374,7 +1490,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const path = new THREE.CatmullRomCurve3(seam, true, "centripetal");
     const bedside = seed === 0;
     const piping = bedside ? linenFinish(material, compact, canvasTex) : new THREE.MeshStandardMaterial({ color: thread, roughness: 1 });
-    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, bedside ? 136 : 80, bedside ? .00365 : .003, 5, true), piping);
+    const cord = new THREE.Mesh(new THREE.TubeGeometry(path, bedside ? 136 : spec.upright ? 150 : 80, bedside ? .00365 : spec.upright ? .0026 : .003, 5, true), piping);
     cord.name = "pillow-piping"; cord.castShadow = true; pillow.add(cord);
   };
   bedCovers.forEach(makeBedPillow);
@@ -2318,22 +2434,60 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   skin(.265, .29, .17 + .053 + .0042, .295, -.02, 0, "room02-console-top-v1.webp", "game-console-skin", null);
   tp(box(.5, .006, .02), new THREE.MeshStandardMaterial({ color: "#fff1d6", emissive: "#ffd9a0", emissiveIntensity: 1.1 }), "tv-bay-led", .295, .418, .15); // a warm strip under the top, so the console stands out of the dark bay
-  // Paul 2026-12-14 (Room 02 polish): the left half of the TV unit's top was bare. A small cream pot with a snake-plant-like clump and two plain, textless books lie on it, left of the TV
-  // foot (which spans x -0.15 to 0.15). Each group is ONE vertex-coloured mesh (two meshes, two draw calls in all); the pot stands on the unit's top face at 45 cm, the books rest on each other.
-  { const paintG = (g, hex) => { const col = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
-    const TOP = .45, px = -.46, pz = .11, parts = []; // z +: towards the room. The panel (y 47.5 to 102 cm) is only 3.5 cm thick at z 0, so the pot stands 11 cm in front of it and no blade leans back more than 7.7 cm
-    parts.push(paintG(new THREE.LatheGeometry([[0, 0], [.038, 0], [.046, .012], [.052, .085], [.056, .092], [.056, .1], [.05, .1], [.047, .09], [0, .082]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(px, TOP, pz), "#e8dccb"));
-    parts.push(paintG(new THREE.CylinderGeometry(.045, .045, .006, 20).translate(px, TOP + .088, pz), "#3a2a1e"));
-    for (let i = 0; i < 12; i++) { // twelve blades round a golden-angle spiral: each a different height, lean and green, leaning out from the middle
-      const a = i * 2.4, h = .13 + ((i * 7) % 5) * .03, lean = .06 + ((i * 3) % 5) * .06, rad = .004 + (i % 4) * .004, hex = ["#4f7a45", "#5f8a45", "#3f6a33", "#6f9a52"][i % 4];
-      const blade = new THREE.ConeGeometry(.026, h, 5).translate(0, h / 2, 0).scale(1, 1, .3).rotateZ(-lean).rotateY(a).translate(px + Math.cos(a) * rad, TOP + .09, pz - Math.sin(a) * rad); parts.push(paintG(blade, hex));
+  // Paul 2026-12-14: the left half of the TV unit's top was bare, so a small pot plant and two textless books stand left of the TV foot (which spans x -0.15 to 0.15).
+  // Paul 2026-12-23 (finer): the books were two solid blocks and the plant twelve green cones. Now two cloth hardbacks, with boards that overhang a page block, a rounded spine with its hinge grooves, a gilt
+  // sun and rules and a ribbon; and a snake plant with folded, slightly twisting blades, pale margins and darker bands, in an oatmeal stoneware pot with a raw-clay foot, a saucer and pebbles on the soil.
+  // Each group is still ONE vertex-coloured mesh; the pot and the lower book stand on the unit's top face at 45 cm.
+  { const TOP = .45, px = -.455, pz = .115, C = (hex) => new THREE.Color(hex);
+    const tone = (g, colorAt) => { // to the plain form the merges need: no uv, no index, a colour per vertex (a fixed colour, or a function of the position)
+      const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, a = new Float32Array(P.count * 3), fixed = colorAt.isColor ? colorAt : null; q.deleteAttribute("uv");
+      for (let i = 0; i < P.count; i++) (fixed || colorAt(P.getX(i), P.getY(i), P.getZ(i))).toArray(a, i * 3);
+      q.setAttribute("color", new THREE.BufferAttribute(a, 3)); return q; };
+    const parts = [], at = (g) => g.translate(px, TOP, pz);
+    // the pot: raw clay below a clean glaze line, a slightly darker lip, on a shallow saucer
+    const V = (l) => l.map(([r, h]) => new THREE.Vector2(r, h)), wall = new THREE.SplineCurve(V([[.036, .008], [.045, .016], [.050, .040], [.053, .070], [.0545, .092]])).getPoints(14);
+    parts.push(tone(at(new THREE.LatheGeometry(V([[0, 0], [.050, 0], [.0585, .004], [.0605, .010], [.0585, .0105], [.050, .0065], [0, .006]]), 44)), C("#b98d66")));
+    const LINE = .028, cut = wall.findIndex((q) => q.y > LINE), q0 = wall[cut - 1], q1 = wall[cut], edgeR = q0.x + (q1.x - q0.x) * (LINE - q0.y) / (q1.y - q0.y);
+    parts.push(tone(at(new THREE.LatheGeometry([new THREE.Vector2(0, .006), ...wall.slice(0, cut), new THREE.Vector2(edgeR, LINE)], 44)), C("#b58560")));
+    parts.push(tone(at(new THREE.LatheGeometry([new THREE.Vector2(edgeR, LINE), new THREE.Vector2(edgeR + .0009, LINE + .0006), ...wall.slice(cut).map((q) => new THREE.Vector2(q.x + .0009, q.y))], 44)), C("#e7dccb")));
+    parts.push(tone(at(new THREE.LatheGeometry(V([[.0554, .092], [.0554, .0962], [.0538, .0985], [.0512, .0985], [.0496, .0965], [.0490, .080]]), 44)), C("#d6c6ad")));
+    parts.push(tone(at(new THREE.CircleGeometry(.0494, 30).rotateX(-Math.PI / 2).translate(0, .086, 0)), C("#3b2c20")));
+    for (let i = 0; i < 20; i++) { const a = i * 2.399, r = .014 + .030 * Math.sqrt((i + .5) / 20), k = .0034 + ((i * 7) % 5) * .0007; parts.push(tone(at(new THREE.IcosahedronGeometry(k, 1).scale(1.25, .7, 1).rotateY(a * 1.7).translate(Math.cos(a) * r, .0872 + k * .2, Math.sin(a) * r)), C(["#d8cdbb", "#b9ab97", "#a08f7a", "#c9b9a2"][i % 4]))); }
+    // the blades: seven points across, folded along the middle, widest a third of the way up, twisting and leaning a little. The TV panel is 9.75 cm behind the pot's centre, so blades that lean back lean less.
+    const deep = C("#2f5637"), mid = C("#5c8557"), margin = C("#c8c37e"), baseC = C("#93a06a");
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.399 + .5, H = [.262, .205, .236, .172, .224, .150, .246, .186, .134, .212, .160][i], wide = .0125 + H * .034, back = Math.max(0, -Math.sin(a)), lean = (.018 + ((i * 5) % 7) * .0062) * (1 - .45 * back), rad = .007 + (i % 5) * .0042, spin = a + 1.2 + ((i * 3) % 5) * .35, tw = (i % 2 ? 1 : -1) * (.35 + (i % 3) * .22);
+      const R = 16, across = [-1, -.8, -.42, 0, .42, .8, 1], pos = [], col = [], idx = [];
+      for (let j = 0; j <= R; j++) { const t = j / R, w = wide * Math.pow(Math.sin(Math.PI * Math.min(1, .20 + .80 * t)), .62) * (t > .93 ? Math.sqrt(Math.max(0, (1 - t) / .07)) : 1), th = spin + tw * t, off = rad + lean * Math.pow(t, 1.7), sway = .004 * Math.sin(t * 4 + i);
+        for (const q of across) { const fold = .42 * Math.abs(q) * w * (1 - .4 * t), lx = q * w, x = Math.cos(a) * off + Math.cos(th) * lx - Math.sin(th) * (fold + sway), z = Math.sin(a) * off + Math.sin(th) * lx + Math.cos(th) * (fold + sway);
+          pos.push(px + x, TOP + .084 + t * H - .06 * w * Math.abs(q), pz + z);
+          const band = .5 + .5 * Math.sin(t * H * 190 + Math.sin(q * 6 + i) * 1.5 + 1.1 * Math.sin(t * 23 + i * 2)), c = deep.clone().lerp(mid, .15 + .75 * band).lerp(baseC, .55 * Math.exp(-t / .07)); if (Math.abs(q) > .9) c.lerp(margin, .85); else if (Math.abs(q) > .7) c.lerp(margin, .12);
+          c.multiplyScalar((q === 0 ? .86 : 1) * (.72 + .28 * Math.min(1, t * 3.4))); col.push(c.r, c.g, c.b); } }
+      for (let j = 0; j < R; j++) for (let k = 0; k < 6; k++) { const n = j * 7 + k; idx.push(n, n + 7, n + 1, n + 1, n + 7, n + 8); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g.toNonIndexed());
     }
-    const plant = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }));
-    plant.name = "tv-unit-plant"; plant.castShadow = false; plant.receiveShadow = true; tv.add(plant);
-    const bx = -.29, bz = .105, // the books' back edge is at z 3.5 cm, clear of the panel's 1.75 cm half thickness
-      books = [paintG(new THREE.BoxGeometry(.2, .028, .14).rotateY(.08).translate(bx, TOP + .014, bz), "#c4622d"), paintG(new THREE.BoxGeometry(.18, .022, .125).rotateY(-.16).translate(bx + .004, TOP + .028 + .011, bz - .004), "#34496b")];
-    const bookMesh = new THREE.Mesh(mergeGeometries(books, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
-    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = false; bookMesh.receiveShadow = true; tv.add(bookMesh); }
+    const plant = new THREE.Mesh(mergeVertices(mergeGeometries(parts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide }));
+    plant.name = "tv-unit-plant"; plant.castShadow = true; plant.receiveShadow = true; tv.add(plant);
+    // a cloth hardback lying flat, its spine towards +z: L long (x), D deep (z), T thick
+    const hardback = (L, D, T, cloth, dark, ribbon) => { const q = [], B = .0028, gold = C("#d9b266"), add = (g, c) => q.push(tone(g, c));
+      for (const y of [B / 2, T - B / 2]) add(softBox(L, B, D - .008, .0025).translate(0, y, -.004), C(cloth));
+      const spine = new THREE.CylinderGeometry(T / 2, T / 2, L, 18, 1, true, 0, Math.PI).rotateZ(Math.PI / 2); // a half round along x ...
+      spine.computeBoundingBox(); if (spine.boundingBox.max.z < 1e-4) spine.rotateX(Math.PI); if (spine.boundingBox.max.y - spine.boundingBox.min.y < T * .9) spine.rotateX(-Math.PI / 2); spine.computeBoundingBox(); if (spine.boundingBox.max.z < 1e-4) spine.rotateY(Math.PI);
+      add(spine.scale(1, 1, .42).translate(0, T / 2, D / 2 - .0085), C(cloth));
+      for (const y of [.0002, T - .0002]) add(new THREE.BoxGeometry(L - .001, .0007, .0022).translate(0, y, D / 2 - .0125), C(dark)); // the hinge grooves
+      // the pages: thin leaves in slightly different creams, a touch uneven at the edges, 3 mm in from the boards
+      const N = Math.round((T - 2 * B) / .0016); for (let i = 0; i < N; i++) { const j = Math.sin(i * 12.9898) * 43758.5453 % 1, y = B + (i + .5) * (T - 2 * B) / N; add(new THREE.BoxGeometry(L - .0065 + j * .0008, (T - 2 * B) / N, D - .017 + j * .0008).translate(0, y, -.0055), C("#eee5d1").multiplyScalar(i % 2 ? 1 : .86 + .05 * j)); }
+      // gilt on the upper board and the spine: a small sun over a horizon and two rules, no words
+      const g1 = T + .0003; add(new THREE.RingGeometry(.0085, .0098, 28).rotateX(-Math.PI / 2).translate(0, g1, -.018), gold); add(new THREE.CircleGeometry(.0045, 20).rotateX(-Math.PI / 2).translate(0, g1, -.018), gold);
+      for (const [w, z] of [[.046, .004], [.030, .009]]) add(new THREE.PlaneGeometry(w, .0012).rotateX(-Math.PI / 2).translate(0, g1, z), gold);
+      for (const x of [-L * .36, L * .36]) add(new THREE.BoxGeometry(.0016, T * .62, .0006).translate(x, T / 2, D / 2 - .0085 + T * .205), gold);
+      add(new THREE.BoxGeometry(L * .30, .0016, .0006).translate(0, T / 2, D / 2 - .0085 + T * .2095), gold);
+      if (ribbon) { const strip = new THREE.PlaneGeometry(.005, .046, 1, 8), P = strip.attributes.position; for (let i = 0; i < P.count; i++) { const v = .5 - P.getY(i) / .046; P.setXYZ(i, L * .22 + P.getX(i) + .004 * v * v, T * .5 - Math.max(0, v - .3) * .017, -D / 2 + .004 - v * .026); } strip.computeVertexNormals(); add(strip, C(ribbon)); }
+      return mergeGeometries(q, false); };
+    const bx = -.285, bz = .108; // the pile keeps 3 cm from the TV panel
+    const low = hardback(.205, .145, .029, "#b1603d", "#6f3520", null).rotateY(.07).translate(bx, TOP, bz), up = hardback(.178, .126, .023, "#33475f", "#1b2738", "#b1603d").rotateY(Math.PI - .17).translate(bx + .004, TOP + .029, bz - .002);
+    const bookMesh = new THREE.Mesh(mergeVertices(mergeGeometries([low, up], false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, side: THREE.DoubleSide }));
+    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = true; bookMesh.receiveShadow = true; tv.add(bookMesh); }
   tp(box(.3, .012, .2), blackMat, "tv-foot", 0, .456, 0);
   tp(rb(.95, .55, .035), blackMat, "tv-panel", 0, .75, 0); // 47 cm to 102 cm
   const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), tvScreen); screenFace.name = "tv-screen"; screenFace.position.set(0, .75, .0185); tv.add(screenFace);
@@ -2631,7 +2785,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const part = (geo, mat, z, cast) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; m.receiveShadow = true; m.castShadow = cast; g.add(m); return m; };
     const gold = new THREE.MeshStandardMaterial({ color: "#b8934e", roughness: .42, metalness: .55 }), goldDark = new THREE.MeshStandardMaterial({ color: "#6f5428", roughness: .5, metalness: .4 });
     part(box(1.04, .74, .034), gold, 0, true); part(box(.96, .66, .036), goldDark, 0, false); part(box(.92, .62, .038), gold, 0, false);
-    const harbor = texLoader.load(new URL("../tex/right-wall-harbor-v1.webp", import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; renderSoon?.(); });
+    const harborFile = compact ? "right-wall-harbor-mobile-v2.webp" : "right-wall-harbor-v2.webp";
+    const harbor = texLoader.load(new URL("../tex/" + harborFile, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; renderSoon?.(); });
     part(new THREE.PlaneGeometry(.9, .6), new THREE.MeshStandardMaterial({ map: harbor, roughness: .8 }), .0205, false); }
   // one bigger print on the window wall above the headboard (it faces the visitor): the basketball poster (A1). When the TV wall shows the sport set, this one
   // switches to the planet print so the same picture never hangs twice.
@@ -3155,6 +3310,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     updateBrooklynPrint(name);
     setBlind(m.blind);
     applyEnv(name);
+    applySillMood(name);
     for (const sp of sprites) sp.material.color.setScalar(SPRITE_TINT[name] ?? 1);
     if (ceil.glow) ceil.glow.material.opacity = CEILING_GLOW[name] ?? .5;
     refreshSwitchRockers();
@@ -3454,13 +3610,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     },
     bedSoft() { // local QA only
       const bx = (n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return { min: b.min.toArray(), max: b.max.toArray() }; };
-      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), pillow2: root.getObjectByName("bed-pillow-2") ? bx("bed-pillow-2") : null, mustard: root.getObjectByName("bed-pillow-mustard") ? bx("bed-pillow-mustard") : null, rose: root.getObjectByName("bed-pillow-rose") ? bx("bed-pillow-rose") : null, cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
+      return { duvet: bx("bed-duvet"), pillow: bx("bed-pillow"), pillow2: root.getObjectByName("bed-pillow-2") ? bx("bed-pillow-2") : null, mustard: root.getObjectByName("bed-pillow-mustard") ? bx("bed-pillow-mustard") : null, sage: root.getObjectByName("bed-pillow-sage") ? bx("bed-pillow-sage") : null, cushion: root.getObjectByName("bed-cushion") ? bx("bed-cushion") : null, throw: bx("bed-throw"), mattress: bx("bed-mattress"), frame: bx("bed-frame") };
     },
-    // Clearances of the rose throw against the shapes the bed builder uses: the sewn pillow profile,
+    // Clearances of the sage throw and ochre lumbar against the shapes the bed builder uses: the sewn pillow profile,
     // the painted duvet crown (after the loader's folds), and the mattress, frame and headboard boxes.
     throwPillowFit() {
-      const roseMesh = root.getObjectByName("bed-pillow-rose");
-      if (!roseMesh) return null;
+      const sageMesh = root.getObjectByName("bed-pillow-sage");
+      if (!sageMesh) return null;
       const mm = (metres) => Math.round(metres * 10000) / 10;
       const coverSamples = (cover, seed, n) => {
         const mesh = root.getObjectByName(cover.name);
@@ -3485,10 +3641,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         }
         return worst;
       };
-      const roseIndex = bedCovers.findIndex((cover) => cover.name === "bed-pillow-rose");
-      const rose = coverSamples(bedCovers[roseIndex], roseIndex, 18);
+      const sageIndex = bedCovers.findIndex((cover) => cover.name === "bed-pillow-sage");
+      const sage = coverSamples(bedCovers[sageIndex], sageIndex, 18);
       const gaps = {};
-      bedCovers.forEach((cover, seed) => { if (seed === roseIndex) return; gaps[cover.name] = minDist(rose.all, coverSamples(cover, seed, 14).all); });
+      bedCovers.forEach((cover, seed) => { if (seed === sageIndex) return; gaps[cover.name] = minDist(sage.all, coverSamples(cover, seed, 14).all); });
       const mustardIndex = bedCovers.findIndex((cover) => cover.name === "bed-pillow-mustard");
       const mustard = coverSamples(bedCovers[mustardIndex], mustardIndex, 16);
       const embedOf = (points, crownAt, limit = .04) => {
@@ -3500,7 +3656,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         }
         return counted ? deepest : null;
       };
-      let roseSeat = [], mustardSeat = [], sleepEmbed = null, throwEmbed = null, throwPoints = [];
+      let sageSeat = [], mustardSeat = [], sleepEmbed = null, throwEmbed = null, throwPoints = [];
       let duvetMattress = null, duvetFrame = null, duvetHead = null, duvetNightstand = null;
       if (duvetPainted) {
         const duvet = root.getObjectByName("bed-duvet");
@@ -3546,7 +3702,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
             return Number.isFinite(deepest) ? mm(deepest) : null;
           });
         };
-        roseSeat = seatDepths(bedCovers[roseIndex]);
+        sageSeat = seatDepths(bedCovers[sageIndex]);
         mustardSeat = seatDepths(bedCovers[mustardIndex]);
         const sleepBottoms = [0, 1].flatMap((seed) => coverSamples(bedCovers[seed], seed, 12).bottom);
         sleepEmbed = embedOf(sleepBottoms, crownAt);
@@ -3577,9 +3733,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       let head = Infinity;
       for (const k of [0, 1]) {
         const cy = .385 + k * .235, cz = north - .045;
-        head = Math.min(head, boxGap(rose.all, [BED.x - frameHalfX, cy - .1125, cz - .045], [BED.x + frameHalfX, cy + .1125, cz + .045]));
+        head = Math.min(head, boxGap(sage.all.concat(mustard.all), [BED.x - frameHalfX, cy - .1125, cz - .045], [BED.x + frameHalfX, cy + .1125, cz + .045]));
       }
-      const piping = roseMesh.getObjectByName("pillow-piping");
+      const piping = sageMesh.getObjectByName("pillow-piping");
       const leanDeg = (mesh) => {
         const origin = new THREE.Vector3(), axis = new THREE.Vector3(0, 0, 1);
         mesh.updateWorldMatrix(true, true);
@@ -3607,12 +3763,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       };
       return {
         painted: duvetPainted,
-        roseColor: "#" + pillowMatRose.color.getHexString(),
+        sageColor: "#" + pillowMatSage.color.getHexString(),
         mustardColor: "#" + pillowMatC.color.getHexString(),
         chambrayColor: "#" + pillowMatB.color.getHexString(),
         oatColor: "#" + pillowMat.color.getHexString(),
-        weaveOwn: pillowMatRose.map !== pillowMatC.map && pillowMatRose.map !== pillowMatB.map,
-        roseSeatMm: roseSeat, roseEmbedMm: roseSeat.length ? Math.max(...roseSeat) : null,
+        weaveOwn: pillowMatSage.map !== pillowMatC.map && pillowMatSage.map !== pillowMatB.map && pillowMatC.map !== pillowMatB.map,
+        sageSeatMm: sageSeat, sageEmbedMm: sageSeat.length ? Math.max(...sageSeat) : null,
         mustardSeatMm: mustardSeat, mustardEmbedMm: mustardSeat.length ? Math.max(...mustardSeat) : null,
         sleepEmbedMm: sleepEmbed === null ? null : mm(sleepEmbed),
         throwEmbedMm: throwEmbed === null ? null : mm(throwEmbed),
@@ -3620,22 +3776,36 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         duvetFrameMm: duvetFrame === null ? null : mm(duvetFrame),
         duvetHeadMm: duvetHead === null ? null : mm(duvetHead),
         duvetNightstandMm: duvetNightstand === null ? null : mm(duvetNightstand),
-        mattressClearanceMm: mm(boxGap(rose.all, [BED.x - BED.w / 2, BED.top - .22, BED.z - mattressHalfZ], [BED.x + BED.w / 2, BED.top, BED.z + mattressHalfZ])),
-        frameClearanceMm: mm(boxGap(rose.all, [BED.x - frameHalfX, .07, BED.z - frameHalfZ], [BED.x + frameHalfX, .26, BED.z + frameHalfZ])),
+        mattressClearanceMm: mm(Math.min(
+          boxGap(sage.all, [BED.x - BED.w / 2, BED.top - .22, BED.z - mattressHalfZ], [BED.x + BED.w / 2, BED.top, BED.z + mattressHalfZ]),
+          boxGap(mustard.all, [BED.x - BED.w / 2, BED.top - .22, BED.z - mattressHalfZ], [BED.x + BED.w / 2, BED.top, BED.z + mattressHalfZ]),
+        )),
+        frameClearanceMm: mm(Math.min(
+          boxGap(sage.all, [BED.x - frameHalfX, .07, BED.z - frameHalfZ], [BED.x + frameHalfX, .26, BED.z + frameHalfZ]),
+          boxGap(mustard.all, [BED.x - frameHalfX, .07, BED.z - frameHalfZ], [BED.x + frameHalfX, .26, BED.z + frameHalfZ]),
+        )),
         headboardClearanceMm: mm(head),
         throwClearanceMm: mm(gaps["bed-pillow-mustard"]),
         sleepingClearanceMm: mm(Math.min(gaps["bed-pillow"], gaps["bed-pillow-2"])),
-        mustardBackPressMm: mm(profilePress(mustard.all, root.getObjectByName("bed-pillow-2"), bedCovers[1], 1)),
-        roseBackPressMm: mm(profilePress(rose.all, root.getObjectByName("bed-pillow"), bedCovers[0], 0)),
-        mustardSleepGapMm: mm(minDist(mustard.all, navy.all)),
-        roseSleepGapMm: mm(minDist(rose.all, oat.all)),
+        mustardBackPressMm: mm(Math.max(
+          profilePress(mustard.all, sageMesh, bedCovers[sageIndex], sageIndex),
+          profilePress(mustard.all, root.getObjectByName("bed-pillow-2"), bedCovers[1], 1),
+          profilePress(mustard.all, root.getObjectByName("bed-pillow"), bedCovers[0], 0),
+        )),
+        sageBackPressMm: mm(Math.max(
+          profilePress(sage.all, root.getObjectByName("bed-pillow"), bedCovers[0], 0),
+          profilePress(sage.all, root.getObjectByName("bed-pillow-2"), bedCovers[1], 1),
+        )),
+        mustardSleepGapMm: mm(Math.min(minDist(mustard.all, navy.all), minDist(mustard.all, oat.all))),
+        sageSleepGapMm: mm(minDist(sage.all, oat.all)),
         mustardLeanDeg: leanDeg(root.getObjectByName("bed-pillow-mustard")),
-        roseLeanDeg: leanDeg(roseMesh),
+        sageLeanDeg: leanDeg(sageMesh),
         mustardTiltDeg: Math.round(root.getObjectByName("bed-pillow-mustard").rotation.y * 1800 / Math.PI) / 10,
-        roseTiltDeg: Math.round(roseMesh.rotation.y * 1800 / Math.PI) / 10,
-        footStripClearanceMm: mm(minDist(rose.all.concat(mustard.all), throwPoints)),
-        pipingClearanceMm: mm(minDist(rose.seam, mustard.seam) - .006),
-        addedVertices: roseMesh.geometry.attributes.position.count + piping.geometry.attributes.position.count,
+        sageTiltDeg: Math.round(sageMesh.rotation.y * 1800 / Math.PI) / 10,
+        sageYawDeg: Math.round(sageMesh.rotation.y * 1800 / Math.PI) / 10,
+        footStripClearanceMm: mm(minDist(sage.all.concat(mustard.all), throwPoints)),
+        pipingClearanceMm: mm(minDist(sage.seam, mustard.seam) - .006),
+        addedVertices: sageMesh.geometry.attributes.position.count + piping.geometry.attributes.position.count,
         addedMeshes: 2,
       };
     },
@@ -3651,6 +3821,35 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const sashEl = root.getObjectByName("window-sash"), fgEl = root.getObjectByName("window-foreground");
       return { sash: sashEl.visible, foreground: fgEl.visible, sashBox: bx("window-sash"), fgBox: bx("window-foreground"),
         boxesHidden: ["window-frame-top", "window-frame-bottom", "window-frame-left", "window-frame-right", "window-mullion"].every((n) => !root.getObjectByName(n).visible) };
+    },
+    sillFit() { // local QA only: millimetre seat and clearance of the window-sill cluster
+      scene.updateMatrixWorld(true);
+      const box = (n) => new THREE.Box3().setFromObject(root.getObjectByName(n), true);
+      const mm = (v) => Math.round(v * 10000) / 10;
+      const sill = box("window-sill"), glass = box("window-glass"), sash = box("window-sash"), plaque = box("house-plaque"), radiator = box("brooklyn-radiator");
+      const curtains = []; root.getObjectByName("curtains")?.traverse((o) => { if (o.name === "curtain-panel") curtains.push(new THREE.Box3().setFromObject(o)); });
+      curtains.sort((a, b) => a.min.x - b.min.x);
+      const names = ["window-sill-plant", "window-sill-book", "window-sill-postcard", "window-sill-glass", "window-sill-water"];
+      const props = Object.fromEntries(names.map((n) => [n, box(n)]));
+      const inside = (b) => b.min.x >= sill.min.x + .004 && b.max.x <= sill.max.x - .004 && b.min.z >= sill.min.z + .002 && b.max.z <= sill.max.z - .003;
+      const gapX = (a, b) => Math.max(a.min.x - b.max.x, b.min.x - a.max.x);
+      return {
+        sill: { min: sill.min.toArray(), max: sill.max.toArray(), top: sill.max.y, depthMm: mm(sill.max.z - sill.min.z) },
+        glassZ: glass.max.z, sashZ: sash.max.z, sashY0: sash.min.y,
+        curtainInnerX: { left: curtains[0]?.max.x ?? null, right: curtains[1]?.min.x ?? null },
+        curtainHemY: Math.min(...curtains.map((c) => c.min.y)),
+        curtainBackZ: Math.min(...curtains.map((c) => c.min.z)),
+        plaqueGapMm: mm(Math.max(plaque.min.x - sill.max.x, sill.min.x - plaque.max.x, plaque.min.y - sill.max.y)),
+        radiatorGapMm: mm(sill.min.y - radiator.max.y),
+        seatMm: Object.fromEntries(names.map((n) => [n, mm(props[n].min.y - sill.max.y)])),
+        inside: Object.fromEntries(names.map((n) => [n, inside(props[n])])),
+        glassClearMm: Object.fromEntries(names.map((n) => [n, mm(props[n].min.z - glass.max.z)])),
+        sashClearMm: Object.fromEntries(names.map((n) => [n, mm(Math.min(props[n].min.x - sash.min.x, sash.max.x - props[n].max.x))])),
+        curtainClearMm: Object.fromEntries(names.map((n) => [n, { left: mm(gapX(props[n], curtains[0])), right: mm(curtains[1].min.x - props[n].max.x), hem: mm(curtains[0].min.y - props[n].max.y), back: mm(curtains[0].min.z - props[n].max.z) }])),
+        bounds: Object.fromEntries(names.map((n) => [n, { min: props[n].min.toArray(), max: props[n].max.toArray() }])),
+        glint: { opacity: sillGlintMat.opacity, color: "#" + sillGlintMat.color.getHexString() },
+        meshes: names.concat(["window-sill-glint"]).filter((n) => root.getObjectByName(n)),
+      };
     },
     inView(names) { // local QA only: where the named objects' centres land on screen (-1..1; z < 1 means in front of the camera)
       camera.updateMatrixWorld(); scene.updateMatrixWorld(true);

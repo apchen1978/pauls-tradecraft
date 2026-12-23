@@ -56,9 +56,9 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(61);
+  expect(PIECES).toHaveLength(63);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
-  expect(PIECES.slice(5, 10).map((piece) => piece.id)).toEqual([
+  expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
     "roomverse-room02-brooklyn-concept",
     "roomverse-room03-bay-area-kitchen-concept",
@@ -145,7 +145,7 @@ test("collection: bilingual records, local images, provenance and required-field
   const harbour = manifest.filter((p) => ["imagined-harbor", "modern-harbor"].includes(p.id));
   for (const record of harbour) {
     const full = record.derivatives[0];
-    const source = record.id === "modern-harbor" ? "public/prototype/roomverse-3d/tex/right-wall-harbor-v1.webp" : null;
+    const source = record.id === "modern-harbor" ? "public/prototype/roomverse-3d/tex/right-wall-harbor-v2.webp" : null;
     if (source) expect(readFileSync(`public/gallery/assets/${full.file}`).equals(readFileSync(source))).toBe(true);
   }
 });
@@ -163,6 +163,8 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("article.painting")).toHaveCount(PIECES.length);
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
+      await expect(page.locator("#solo h3")).toHaveText([PIECES[2].title[lang], PIECES[3].title[lang]]);
+      await expect(page.locator("#solo article").last()).toHaveAttribute("data-piece", "starry-departure");
       const [leftArt, rightArt] = await page.locator("#harbours .art-button").evaluateAll(buttons =>
         buttons.map(button => button.getBoundingClientRect().toJSON()));
       if (width === 390) {
@@ -327,16 +329,19 @@ for (const width of [390, 768, 1440]) {
       await expect(entry).toHaveAttribute("href", url(lang));
       expect((await entry.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await entry.scrollIntoViewIfNeeded();
-      const coverImages = entry.locator(".gallery-entry-cover img");
-      await expect(coverImages).toHaveCount(3);
-      for (const image of await coverImages.all()) {
-        await expect.poll(() => image.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
-        await image.evaluate((im) => im.decode());
-      }
-      expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/gallery/assets/")).length)).toBe(3);
+      // AI Lab now uses a text link. Gallery artwork loads only after navigation.
+      await expect(entry).toHaveAccessibleName(lang === "zh" ? "人機協作畫廊" : "The Human–AI Gallery");
+      expect(await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/gallery/assets/")).length)).toBe(0);
       await page.screenshot({ path: `${QA}/entry-${lang}-${width}.jpg`, quality: 88 });
       await entry.click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[lang].title);
+      for (const id of ["stage-after-show", "trade-street", "nightglow-together", "mg-harbour"]) {
+        const image = page.locator(`#collection [data-piece="${id}"] img`);
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveAttribute("src", PIECES.find(piece => piece.id === id).thumbnail);
+        await image.evaluate(im => im.decode());
+        expect(await image.evaluate(im => im.naturalWidth)).toBeGreaterThan(0);
+      }
       await page.locator(`.languages a[lang="${lang === "zh" ? "en" : "zh-Hant"}"]`).click();
       const other = lang === "zh" ? "en" : "zh";
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[other].title);
@@ -484,3 +489,42 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await expect(page).toHaveURL(/#record-sleeves$/);
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test("MG portrait deep link, full resolution and desk pet entry " + lang, async ({ page }) => {
+    const mobile = lang === "zh";
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 });
+    await page.goto(url(lang) + "#mg-harbour");
+    await loaded(page);
+    const piece = PIECES.find(p => p.id === "mg-harbour");
+    await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
+    expect(await page.locator("#viewer-image").evaluate(img => img.currentSrc)).toContain(mobile ? piece.imageSmall : piece.image);
+    await page.click("#zoom-open");
+    await expect.poll(() => page.locator("#zoom-image").evaluate(img => img.naturalWidth)).toBe(1254);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    const link = page.locator('[data-piece="mg-harbour"] a');
+    await expect(link).toHaveAttribute("href", "/mg-mini-demo/?lang=" + lang);
+    await link.click();
+    await expect(page.locator("#pet")).toBeVisible();
+  });
+}
+
+test("Berlin Morning joins the daylight section with its source, budgets and a direct link", async ({ page }) => {
+  const piece = PIECES.find((item) => item.id === "berlin-morning");
+  const record = JSON.parse(readFileSync(`${QA}/asset-manifest.json`, "utf8")).find((item) => item.id === piece.id);
+  expect(createHash("sha256").update(readFileSync(resolve(record.source))).digest("hex")).toBe(record.sourceSha256);
+  expect(record.derivatives.map(({ width, height }) => [width, height])).toEqual([[1536, 1024], [800, 533], [480, 320]]);
+  record.derivatives.forEach((derivative, index) => {
+    const path = resolve("public/gallery/assets", derivative.file);
+    expect(statSync(path).size).toBe(derivative.bytes);
+    expect(derivative.bytes).toBeLessThanOrEqual([300000, 100000, 45000][index]);
+    expect(createHash("sha256").update(readFileSync(path)).digest("hex")).toBe(derivative.sha256);
+  });
+  for (const lang of ["zh", "en"]) {
+    await page.goto(`${url(lang)}#berlin-morning`);
+    await expect(page.locator('#collection article[data-piece="berlin-morning"]')).toHaveCount(1);
+    await expect(page.locator("#viewer")).toBeVisible();
+    await expect(page.locator("#viewer")).toContainText(piece.title[lang]);
+  }
+});

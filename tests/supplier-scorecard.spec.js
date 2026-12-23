@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { extname, resolve } from "node:path";
@@ -108,7 +109,7 @@ test("supplier scorecard: scenarios, weights, sensitivity toggles and evidence r
   const flip=page.locator(".sensitivity-item").first();
   await flip.locator("input").first().check();
   await expect(page.locator("#hero-primary")).toContainText("C");
-  await expect(page.locator("#hero-primary")).not.toContainText("待補證據");
+  await expect(page.locator("#hero-primary")).toContainText("尚未定案 · C 待補證據");
   await expect(page.locator("#evidence-cards .supplier-card").nth(2)).toContainText("待核實");
   await page.locator("#evidence-cards .supplier-card").nth(2).locator(".evidence-tag.unknown").first().click();
   await expect(page.locator("#evidence-dialog")).toContainText("示範待核實紀錄");
@@ -227,7 +228,7 @@ test("assumptions keep the active scenario and every custom weight", async ({pag
     const bars = page.locator("#rank-bars"), original = await bars.innerText();
     const switches = page.locator(".sensitivity-item").first().locator("input");
     await switches.first().check();
-    await expect(page.locator("#hero-primary")).toContainText(["A","B","C","A"][i]);
+    await expect(page.locator("#hero-primary")).toContainText(["A","B","尚未定案 · C 待補證據","A"][i]);
     expect(await bars.innerText()).not.toEqual(original);
     await expect(label).toHaveText(scenario);
     expect(await weights()).toEqual(prior);
@@ -243,6 +244,140 @@ test("assumptions keep the active scenario and every custom weight", async ({pag
       await page.locator("[data-pick=B]").click();
       await expect(page.locator("#page-title")).toContainText("C to B");
       expect(await weights()).toEqual(prior);
+    }
+  }
+});
+
+// Review replies are untrusted notes. They must never become verified scores.
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`supplier review: copy, validate, confirm and export (${lang}, ${width})`, async ({page}) => {
+      const zh = lang === "zh";
+      await page.setViewportSize({width, height: width === 390 ? 844 : 900});
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {value:{writeText: async value => { window.lastCopy = value; }}});
+      });
+      await page.goto(base + "?lang=" + lang);
+      await expect(page.locator("#review-download")).toBeHidden();
+      await page.locator("#profile-controls button").nth(2).click();
+      await page.locator("#custom-compare summary").click();
+      await page.locator('[data-cf="name"]').first().fill("PRIVATE");
+      await page.locator('[data-cf="cert"]').first().selectOption("fail");
+      await page.locator("#custom-compare summary").click();
+      await page.locator("#review-product").fill("Curtains");
+      await page.locator("#review-copy").click();
+      const brief = await page.evaluate(() => window.lastCopy);
+      expect(brief).toContain(zh ? "價格敏感型" : "Price-sensitive");
+      expect(brief).toContain(zh ? "認證 未通過" : "Certification fail");
+      expect(brief).toContain("Curtains");
+      expect(brief).not.toContain("PRIVATE");
+      const decision = await page.locator("#decision-summary").innerText();
+      await page.locator("#review-return summary").click();
+      await page.locator("#review-demo").click();
+      await expect(page.locator("#review-items section")).toHaveCount(3);
+      await expect(page.locator("#review-error")).toContainText(zh ? "示範資料" : "Sample data");
+      await expect(page.locator("#review-items")).toContainText(zh ? "示範證書" : "Sample certificate");
+      await page.locator("#review-clear").click();
+      const input = page.locator("#review-input");
+      await expect(input).toHaveValue("");
+      await input.fill("F1 | Cert | check | annex | request\nF9 | wrong");
+      await page.locator("#review-parse").click();
+      await expect(page.locator("#review-error")).toContainText("2");
+      await expect(page.locator("#review-results")).toBeHidden();
+      await input.fill("F1 | Cert | <img src=x> | | request\nF2｜Quality｜check｜annex｜follow up");
+      await page.locator("#review-parse").click();
+      await expect(page.locator("#review-items img")).toHaveCount(0);
+      await expect(page.locator("#review-items")).toContainText(zh ? "待補來源" : "Source needed");
+      await expect(page.locator("#review-items")).toContainText(zh ? "未提供資料" : "No entry");
+      await expect(page.locator("#review-export")).toBeDisabled();
+      await page.locator("#review-confirm").check();
+      await page.locator("#review-export").click();
+      expect(await page.evaluate(() => window.lastCopy)).toContain("follow up");
+      await expect(page.locator("#decision-summary")).toHaveText(decision, {useInnerText:true});
+      await input.fill("changed");
+      await expect(page.locator("#review-confirm")).not.toBeChecked();
+      await page.locator("#review-team summary").click();
+      const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#review-download").click()]);
+      const data = JSON.parse(readFileSync(await download.path(), "utf8"));
+      expect(data).toMatchObject({language:lang, prompt:brief, requiresHumanReview:true});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+}
+
+test("supplier review: manual copy and language change", async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {value:undefined}));
+  await page.goto(base + "?lang=zh");
+  await page.locator("#review-product").fill("Sample");
+  await page.locator("#review-copy").click();
+  await expect(page.locator("#review-status")).toContainText("手動");
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator("#review-brief")).toHaveValue(/Steady replenishment · Sample/);
+});
+
+for (const lang of ["zh","en"]) {
+  test("initial choice tests price and certification in isolation · " + lang, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base + "?lang=" + lang);
+    const desk = await page.locator("#decision-summary").textContent();
+    const pick = key => page.locator('[data-test-case="' + key + '"]').click();
+    const result = page.locator("#round-outcome strong");
+    await page.locator('[data-pick="C"]').click();
+    await expect(result).toContainText("· A");
+    await pick("price");
+    await expect(result).toContainText(lang === "zh" ? "暫不定案" : "No lead");
+    await pick("pass");
+    await expect(result).toContainText("· C");
+    await expect(page.locator("#round-outcome")).toContainText(lang === "zh" ? "未查驗文件" : "No documents verified");
+    await pick("fail");
+    await expect(result).toContainText("· A");
+    await pick("pending");
+    await expect(result).toContainText(lang === "zh" ? "暫不定案" : "No lead");
+    expect(await page.locator("#decision-summary").textContent()).toBe(desk);
+    await page.locator("#round-reset").click();
+    await expect(page.locator("#round-test")).toBeHidden();
+    await page.locator('[data-pick="B"]').click();
+    await expect(page.locator('[data-test-case="steady"]')).toHaveAttribute("aria-pressed","true");
+  });
+}
+
+for (const lang of ["zh", "en"]) {
+  test("score assumptions never clear certification or approve C · " + lang, async ({page}) => {
+    const zh = lang === "zh";
+    await page.goto(base + "?lang=" + lang);
+    await page.locator('[data-pick="C"]').click();
+    await page.locator('[data-test-case="price"]').click();
+    await page.locator('[data-test-case="pass"]').click();
+    await expect(page.locator("#round-outcome strong")).toContainText("· C");
+    await page.locator("#profile-controls button").nth(2).click();
+    const switches = page.locator(".sensitivity-item").first().locator("input");
+    await switches.first().check();
+    await expect(page.locator("#hero-primary")).toContainText(zh ? "尚未定案" : "Undecided");
+    await expect(page.locator("#decision-summary .role-name").first()).toHaveText(zh ? "待補證據" : "Evidence pending");
+    await expect(page.locator("#scenario-result")).toContainText(zh ? "分數排名第一" : "ranks first on score");
+    await expect(page.locator("#reevaluate-list")).toContainText(zh ? "認證" : "certification");
+    await expect(page.locator(".trial-scope")).toContainText(zh ? "不下正式採購單" : "no formal purchase order");
+    await page.locator("#human-confirm").click();
+    await expect(page.locator("#confirm-status")).toContainText(zh ? "尚未指定主廠" : "No primary supplier");
+    await switches.last().check();
+    await expect(page.locator("#hero-primary")).toContainText("A ·");
+    await expect(page.locator("#confirm-status")).toBeHidden();
+    await switches.last().uncheck();
+    await expect(page.locator("#hero-primary")).toContainText(zh ? "待補證據" : "Evidence pending");
+    await expect(page.locator("#round-outcome strong")).toContainText("· C");
+  });
+}
+
+test("built scorecard versions its stylesheet, entry point and module imports by content", () => {
+  const folder = "prototype/supplier-scorecard";
+  for (const [parent, files] of [["index.html", ["styles.css","app.js"]], ["app.js", ["model.js","content.js","review.js"]]]) {
+    const source = readFileSync(resolve(ROOT,folder,parent),"utf8");
+    const built = readFileSync(resolve("dist",folder,parent),"utf8");
+    expect(built).not.toContain("?v=auto");
+    for (const file of files) {
+      const hash = createHash("sha1").update(readFileSync(resolve("dist",folder,file))).digest("hex").slice(0,10);
+      expect(source).toContain(file + "?v=auto");
+      expect(built).toContain(file + "?v=" + hash);
     }
   }
 });

@@ -1,0 +1,79 @@
+#rd-resume[hidden],#research #rd-save-now[hidden],#research .proof33 [hidden]{display:none!important}
+#rd-resume,#research #rd-save-now{background:#efc586;color:#102638;font-weight:700}
+#research .proof33{margin:14px 0;padding:15px;background:#f1f6f7;border:1px solid #cbdade;border-radius:10px;overflow-wrap:anywhere}
+#research .proof33 select,#research .proof33 textarea{width:100%;margin:8px 0;min-height:42px}
+#research .risk33{color:#864005;background:#fff1dc;padding:10px}
+#research .tools33{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+#research .tools33 label{flex:1 1 210px;min-width:0}
+#research .tools33 textarea{min-height:44px;height:46px}
+#research .board33,#companyReport.board33{font:14px/1.48 "Segoe UI","Microsoft JhengHei",sans-serif;color:#143347;border:0;padding:0;margin:0;overflow-wrap:anywhere;background:transparent}
+.board33 .folio33{background:white;margin:0 auto 20px;border:1px solid #d5e0e6;border-radius:12px;overflow:hidden}
+.board33 .folio33 header{background:linear-gradient(90deg,#081e31 31%,transparent 93%),url(voyage.webp) right center/cover #091f32;color:white;padding:28px 4%;display:block;position:static;height:auto}
+.board33 .folio33 header b,.board33 .strip33{font:bold 11px/1.5 "Segoe UI",sans-serif;letter-spacing:.17em;color:#ffda9b}
+:is(#research,#companyReport) .board33 h2,#companyReport.board33 h2{font:normal 36px/1.24 Georgia,"PMingLiU",serif;color:white;margin:12px 0}
+.board33 .folio33 header small{color:#e2ecf4!important}
+.board33 .metrics33{display:grid;grid-template-columns:repeat(4,1fr);margin:0 4%;border-bottom:1px solid #c9d8df;padding:16px 0}
+.metrics33>div{display:flex;gap:10px;align-items:center}
+.metrics33 strong{font:normal 32px Georgia;color:#076762}
+.metrics33>div:last-child strong{color:#a3601a}
+.board33 .rule33,.board33 .fine33,.board33 .record33{margin:12px 4%;color:#41596a}
+.board33 .fine33{font-size:.9em}
+.board33 .record33:not(:empty){border-top:1px solid #abc4c8;padding:10px 0;font-weight:bold}
+.board33 .agenda33{background:#eef6f5;border-left:3px solid #148579;margin:14px 4%;padding:12px 16px}
+.board33 .register33{margin:0 4%}
+.board33 .line33{display:grid;grid-template-columns:9% 37% 21% 20% 13%;padding:9px 1%;border-bottom:1px solid #dce4e9;break-inside:avoid}
+.line33 span:nth-child(2){font-weight:600}
+.line33 span:last-child{text-align:right}
+.line33.status1 span:nth-child(3),.dims33 .done33{color:#00665f;font-weight:bold}
+.line33.status3 span:nth-child(3){color:#894810}
+.line33.key33{background:#102c40;color:white;font-weight:bold}
+.board33 .strip33{background:#0b2538;padding:16px 4%}
+:is(#research,#companyReport) .folio33 .nx-source{margin:0;padding:24px 4%;border:0;border-bottom:1px solid #cedae2;line-height:1.45}
+:is(#research,#companyReport) .folio33 .nx-source h3{color:#112c41;font:normal 28px/1.2 Georgia,"PMingLiU",serif;margin:5px 0 14px}
+.board33 .nx-source small{color:#14685e;font-weight:bold}
+.board33 .dims33{display:grid;grid-template-columns:repeat(5,1fr);background:#eff4f6;margin-bottom:12px;font-size:.9em;color:#4a6273}
+.dims33>div{padding:10px}
+.dims33 strong{display:block}
+.board33 .pair33{display:grid;grid-template-columns:19% 1fr;padding:5px 0;white-space:pre-wrap}
+.board33 .pair33 b{padding-right:6px}
+.board33 .url33{margin-left:19%;color:#486474;font-size:.86em}
+.board33 .warn33{color:#914500}
+.board33 .ask33{color:#00645d;font-weight:600;border-top:1px solid #d5e1e6;padding-top:9px;margin-top:6px}
+@media screen and (max-width:740px){
+ #research .board33 h2{font-size:26px}
+ .board33 .folio33 header{background-image:linear-gradient(90deg,#081e31, #081e3177),url(voyage-800.webp);padding:18px 5%}
+ .board33 .metrics33,.board33 .dims33{grid-template-columns:1fr 1fr;gap:3px}
+ .board33 .line33{grid-template-columns:1fr 1fr;gap:4px;font-size:13px}
+ .line33 span:nth-child(2){grid-column:1/-1;grid-row:1;font-size:15px}
+ .line33 span:nth-child(3){text-align:right}
+ .line33:not(.key33) span:nth-child(4)::before{content:"Authority · "}
+ :lang(zh) .line33:not(.key33) span:nth-child(4)::before{content:"採購權 · "}
+ .line33 span:last-child::before{content:"✓ "}
+ .board33 .line33.key33{display:none}
+ .board33 .pair33{display:block}
+ .pair33 b{display:block}
+ .board33 .url33{margin:0}
+ #research .tools33{gap:6px}
+}
+@media print{
+ html:has(#companyReport.board33),body:has(#companyReport.board33){background:#fff!important}
+ #companyReport.board33{print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:10pt;line-height:1.36}
+ #companyReport.board33 .folio33{border:0;overflow:visible;border-radius:0;break-before:page;margin:0}
+ #companyReport.board33 .folio33:first-child{break-before:auto}
+ #companyReport.board33 .line33{padding:5pt 1%}
+ #companyReport.board33 .metrics33>div{display:block}
+ #companyReport.board33 .metrics33 strong{display:block;font-size:23pt}
+ #companyReport.board33 .folio33 .nx-source{padding:16pt 2%;font-size:10pt}
+ #companyReport.board33 .nx-source h3{font-size:18pt}
+ #companyReport.board33 .dims33>div{padding:5pt}
+ #companyReport.board33 .pair33{padding:3pt 0}
+ #companyReport.board33 .folio33 header{padding:18pt 4%}
+ #companyReport.board33 h2{font-size:25pt}
+ #companyReport.board33 .metrics33{padding:9pt 0}
+}
+#research .board33 .folio33 header small{font-size:12px;letter-spacing:.03em}
+#research .tools33 textarea{height:48px;min-height:48px}
+#research .tools33{padding:12px 2%;background:#fff;border-bottom:1px solid #d8e2e6}
+@media screen and (max-width:740px){#research .tools33{display:grid;grid-template-columns:1fr 1fr;padding:10px;align-items:end}#research .tools33 label{font-size:12px}#research .tools33 button{font-size:12px;padding:6px}}
+#research .cover33{scroll-margin-top:70px}
+#research .board33 .pending33,#companyReport .pending33{font-weight:600;color:#125651;margin-bottom:4px}

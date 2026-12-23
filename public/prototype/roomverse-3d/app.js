@@ -102,7 +102,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const baseFov = () => (camera.aspect < .8 ? 66 : 46);
   const phoneViewport = matchMedia("(max-width: 600px)");
   const phoneActions = matchMedia("(max-width: 768px)");
-  let fovProjectionUpdates = 0;
+  let fovProjectionUpdates = 0, viewShift = 0; // viewShift: how far (as a fraction of the picture's height) the picture window is slid down on a phone at the entry end
+  const ENTRY_SHIFT = .14;
   // The house plaque's right edge (TX + 0.35 m) is the first thing a phone window-view clips.
   // 66° still misses it on a tall canvas; 44° misses it once the English stage is only a little
   // wider than 0.8. Ask for the vertical fov that puts that edge at 0.96 NDC from the level
@@ -138,8 +139,13 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   }
   function syncFov() {
     const next = fovForYaw();
-    if (Math.abs(camera.fov - next) < 1e-4) return;
-    camera.fov = next;
+    // Paul 2026-12-20: on a phone the first-step-in view opens the lens to about 89 degrees to fit the whole door wall across a narrow screen, which gave about 30% of the picture to bare ceiling. The picture window
+    // slides down by 14% of its height at the entry end (a shifted lens, no rotation, so what fits across does not change and the orbit is untouched); it is 0 at the window end, where nothing changes.
+    const yawNow = Math.atan2(camera.position.x - orbitCenter.x, camera.position.z - orbitCenter.z), wantShift = camera.aspect < .8 ? ENTRY_SHIFT * Math.pow(Math.max(0, -Math.sin(yawNow)), 2) : 0;
+    if (Math.abs(camera.fov - next) < 1e-4 && Math.abs(viewShift - wantShift) < 1e-4) return;
+    camera.fov = next; viewShift = wantShift;
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    if (wantShift > 5e-4 && vw > 0 && vh > 0) camera.setViewOffset(vw, vh, 0, Math.round(vh * wantShift), vw, vh); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     fovProjectionUpdates++;
   }
@@ -157,6 +163,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       camera.position.copy(cameraAt(viewTheta));
       camera.lookAt(orbitCenter);
     }
+    camera.clearViewOffset(); viewShift = 0; // the size changed: syncFov re-applies the entry shift for the new size
     camera.updateProjectionMatrix(); // aspect changes need this even when the base fov number does not
     if (!director) controls.update();
   }
@@ -186,6 +193,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       }
       ctx.fillStyle = "rgba(50,25,8,.35)"; ctx.fillRect(0, r * plank, w, 1.5);
     }
+    // Paul 2026-12-20 (floor, finer): broad soft patches of light and shade so the 2.6 repeats of this picture do not read as a pattern (kept inside the picture so its edges still match; its own generator keeps the room's random stream as it was)
+    for (let k = 0; k < 16; k++) { const s1 = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, s2 = Math.abs(Math.sin(k * 78.233) * 12543.7) % 1, s3 = Math.abs(Math.sin(k * 39.425) * 9871.3) % 1;
+      const cx = 190 + s1 * (w - 380), cy = 190 + s2 * (h - 380), r = 110 + s3 * 80, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, k % 2 ? "rgba(255,226,170,.10)" : "rgba(60,30,10,.10)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
     noise(ctx, w, h, .03, 20000);
   });
   floorTex.repeat.set(2.6, 2.6);
@@ -228,7 +239,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   };
   const FRONT = BACK + D;
   const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
-  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55, bumpMap: floorTex, bumpScale: 1.2 }); // the plank joints and grain also catch light a little (the oak picture doubles as its own bump map)
   const floor = add(new THREE.PlaneGeometry(W, D), floorMat, 0, 0, BACK + D / 2, false);
   floor.rotation.x = -Math.PI / 2;
   // back wall = one shape with the window cut out, so a wallpaper covers the whole wall, around the window too
@@ -250,8 +261,51 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const sideMat = new THREE.MeshStandardMaterial({ color: "#dce3e8", roughness: .95 }); // lighter mist-blue echo balances the entry accent across the room
   const entrySideMat = new THREE.MeshStandardMaterial({ color: "#d0deea", roughness: .95 }); // mist-blue accent at the entry, echoing Room 03
   // side walls and ceiling cast too: otherwise window light leaks through them (a bright band on the right wall, a patch at the left)
-  [-1, 1].forEach((s) => { add(new THREE.PlaneGeometry(D, H + .3), s === 1 ? entrySideMat : sideMat, s * W / 2, H / 2 - .15, BACK + D / 2, true).rotation.y = -s * Math.PI / 2; });
+  // Paul 2026-12-23 (these two walls felt thinner than Room 02's): they were one flat colour. Now they carry Room 02's soft plaster finish (see loadPlaster), the corners and the line under the ceiling fall
+  // off gently (vertex colours on a finer plane), and pools of warm light come down from the ceiling (wallPools, below); its strength follows the downlights of each feeling.
+  sideMat.vertexColors = entrySideMat.vertexColors = true;
+  const sideWallGeo = new THREE.PlaneGeometry(D, H + .3, 30, 20);
+  { const P = sideWallGeo.attributes.position, c = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i) + H / 2 - .15, side = D / 2 - Math.abs(P.getX(i)), k = 1 - .13 * Math.exp(-side / .28) - .11 * Math.exp(-Math.max(0, H - y) / .20) - .09 * Math.exp(-Math.max(0, y) / .30); c[i * 3] = k; c[i * 3 + 1] = k * (1 - (1 - k) * .10); c[i * 3 + 2] = k * (1 - (1 - k) * .28); }
+    sideWallGeo.setAttribute("color", new THREE.BufferAttribute(c, 3)); }
+  [-1, 1].forEach((s) => { add(sideWallGeo, s === 1 ? entrySideMat : sideMat, s * W / 2, H / 2 - .15, BACK + D / 2, true).rotation.y = -s * Math.PI / 2; });
+  const wallPoolsMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: canvasTex(512, 300, (ctx, w, h) => {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "lighter";
+    for (const u of [.17, .5, .83]) { ctx.save(); ctx.translate(u * w, -h * .06); ctx.scale(.40, 1); // a scallop: narrow and bright at the top, wide and faint below
+      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, h * .86); g.addColorStop(0, "rgba(255,226,186,.95)"); g.addColorStop(.18, "rgba(255,220,176,.62)"); g.addColorStop(.5, "rgba(255,212,164,.22)"); g.addColorStop(1, "rgba(255,206,156,0)");
+      ctx.fillStyle = g; ctx.fillRect(-w * 2, 0, w * 4, h * 1.1); ctx.restore(); }
+  }) });
+  wallPoolsMat.map.wrapS = wallPoolsMat.map.wrapT = THREE.ClampToEdgeWrapping;
+  { const pool = (s) => new THREE.PlaneGeometry(D - .1, 2.3).rotateY(-s * Math.PI / 2).translate(s * (W / 2 - .004), H - .035 - 1.15, BACK + D / 2);
+    const m = new THREE.Mesh(mergeGeometries([pool(-1), pool(1)], false), wallPoolsMat); m.name = "side-wall-light-pools"; m.raycast = () => {}; scene.add(m); }
+  // Room 02's plaster picture, evened out to a light grey so it adds texture without darkening the paint, plus a few broad clouds as a brush leaves them. It arrives after the first view, one copy per wall size.
+  let plasterPromise = null; const plaster = { side: null, back: null };
+  function loadPlaster() {
+    return plasterPromise ||= new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const N = 768, make = document.createElement("canvas"); make.width = make.height = N; const ctx = make.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0, N, N);
+        const d = ctx.getImageData(0, 0, N, N), a = d.data, mean = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += a[i + k];
+        for (let k = 0; k < 3; k++) mean[k] /= a.length / 4;
+        const cloud = (x, y) => Math.sin(x * 6.283 + 1) * Math.sin(y * 6.283 * 2 + .6) * 3.4 + Math.sin(x * 6.283 * 3 + y * 6.283 + 2) * 2.4 + Math.sin(y * 6.283 * 3 - x * 6.283 * 2) * 1.8;
+        for (let i = 0, q = 0; i < a.length; i += 4, q++) { const c = cloud((q % N) / N, Math.floor(q / N) / N); for (let k = 0; k < 3; k++) a[i + k] = 243 + (a[i + k] - mean[k]) * 1.8 + c * .8; }
+        ctx.putImageData(d, 0, 0);
+        const tex = (ru, rv) => { const t = new THREE.CanvasTexture(make); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(ru, rv); return t; };
+        plaster.side = tex(D / 2.1, (H + .3) / 2.1); plaster.back = tex(1 / 2.1, 1 / 2.1); resolve(true);
+      };
+      img.onerror = () => { console.warn("ROOMVERSE plaster picture unavailable; the walls stay plain paint"); resolve(false); };
+      img.src = new URL("./bedroom/art/room02-e2-warm-wall-v1.webp", import.meta.url).href;
+    }).then((ok) => { if (ok) { dressWalls(); render(); } return ok; });
+  }
   add(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: "#f6f2ea", emissive: "#f6f2ea", emissiveIntensity: .12 }), 0, H, BACK + D / 2, true).rotation.x = Math.PI / 2;
+  // Paul 2026-12-20 (ceiling, finer): a plain stepped crown moulding round the ceiling (two bands, 1.6 and 3.4 cm out), one merged mesh in the skirting colour, so the walls end in a built edge instead of meeting the ceiling plane
+  { const cm = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 }), g = [];
+    const band = (len, hgt, proj, wall) => { // wall: 0 back, 1 front, 2 left, 3 right; the box hangs from the ceiling and stands out from the wall
+      const horiz = wall < 2, geo = new THREE.BoxGeometry(horiz ? len : proj, hgt, horiz ? proj : len);
+      const x = wall === 2 ? -W / 2 + proj / 2 : wall === 3 ? W / 2 - proj / 2 : 0, z = wall === 0 ? BACK + proj / 2 : wall === 1 ? BACK + D - proj / 2 : BACK + D / 2;
+      g.push(geo.translate(x, H - hgt / 2, z)); };
+    for (const [hgt, proj] of [[.032, .016], [.016, .034]]) { band(W, hgt, proj, 0); band(W, hgt, proj, 1); band(D - 2 * proj, hgt, proj, 2); band(D - 2 * proj, hgt, proj, 3); }
+    const crown = new THREE.Mesh(mergeGeometries(g, false), cm); crown.name = "ceiling-crown"; crown.castShadow = false; crown.receiveShadow = true; scene.add(crown); }
   const wood = new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: .6 });
   const skirting = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 });
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, BACK + .01, false);
@@ -281,8 +335,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // Local +z faces into the room; the 2 cm leaf sits just in front of the right wall.
   const roomDoor = new THREE.Group(); roomDoor.name = "room-door";
   roomDoor.position.set(W / 2, 0, doorZ); roomDoor.rotation.y = -Math.PI / 2; scene.add(roomDoor);
-  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#c5a476", roughness: .9 });
-  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#d7bd91", roughness: .92 });
+  // Paul 2026-12-23: the oak door looked orange beside the walnut shoe cabinet, so its picture is toned part of the way towards the walnut (darker, less yellow); the same boards, one shade lighter than the cabinet.
+  const DOOR_TONE = "#d2ccd2";
+  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#8f6d50", roughness: .9 });
+  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#a5805f", roughness: .92 });
   const doorPiece = (geo, mat, x, y, z, name) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.name = name;
     mesh.castShadow = true; mesh.receiveShadow = true; roomDoor.add(mesh); return mesh;
@@ -316,7 +372,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     if (doorTexturePromise) return doorTexturePromise;
     doorTexturePromise = new Promise((resolve) => {
       image("door-oak-v1", false, (texture) => {
-        doorFaceMat.map = texture; doorFaceMat.color.set("#ffffff"); doorFaceMat.needsUpdate = true;
+        doorFaceMat.map = texture; doorFaceMat.color.set(DOOR_TONE); doorFaceMat.needsUpdate = true;
         doorTextureLoaded = true; resolve(true);
       }, () => { console.warn("ROOMVERSE door texture unavailable; using the plain wood door"); resolve(false); })();
     });
@@ -564,6 +620,28 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   tvWallPiece(new THREE.BoxGeometry(1.58, .94, .075), tvFrameMat, 0, 1.76, FRONT - .24, "tv-frame");
   const tvScreen = tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvScreenMat, 0, 1.76, FRONT - .282, "tv-screen", false);
   tvScreen.rotation.y = Math.PI;
+  // Paul 2026-12-23: switched off, the screen was one flat black sheet. A second plane 2 mm in front carries what its glass would mirror from the sofa side, soft and faint: the window (to the visitor's
+  // right, as in a mirror), the framed painting, the paper lantern and the two lamps, and a long diagonal sheen. It adds light only; its strength follows the feeling and almost vanishes on series night.
+  const tvGlassTex = canvasTex(512, 290, (ctx, w, h) => {
+    const X = (x) => (.5 - x / 1.48) * w, Y = (y) => (1 - (y - 1.34) / .84) * h, S = w / 1.48; // metres on the screen, seen from the room
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    const sheen = ctx.createLinearGradient(0, h, w, 0); sheen.addColorStop(0, "rgba(255,240,220,0)"); sheen.addColorStop(.52, "rgba(255,240,220,.05)"); sheen.addColorStop(.6, "rgba(255,240,220,.13)"); sheen.addColorStop(.72, "rgba(255,240,220,.04)"); sheen.addColorStop(1, "rgba(255,240,220,.08)");
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(2px)";
+    const pane = ctx.createLinearGradient(0, Y(1.82), 0, Y(1.34)); pane.addColorStop(0, "#e39a78"); pane.addColorStop(.42, "#ffb052"); pane.addColorStop(1, "#8f5a14");
+    ctx.fillStyle = pane; for (const x of [-.40, -.64]) ctx.fillRect(X(x), Y(1.815), .22 * S, .60 * S);
+    ctx.fillStyle = "#000"; ctx.fillRect(X(-.39), Y(1.63), .49 * S, .022 * S);
+    ctx.fillStyle = "rgba(170,130,90,.30)"; ctx.fillRect(X(-.30), Y(1.86), .10 * S, .56 * S); // a curtain
+    ctx.fillStyle = "rgba(150,110,80,.40)"; ctx.fillRect(X(.44), Y(1.83), .58 * S, .41 * S); ctx.fillStyle = "rgba(60,58,52,.9)"; ctx.fillRect(X(.40), Y(1.80), .50 * S, .35 * S); // the painting over the sofa
+    // the paper lantern on its cord, and the two lamp shades, each with a small warm halo
+    const halo = (x, y, r, a) => { const g = ctx.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * S); g.addColorStop(0, `rgba(255,170,70,${a})`); g.addColorStop(1, "rgba(255,150,60,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
+    halo(.02, 1.97, .20, .30); halo(-.33, 1.50, .16, .26); halo(.66, 1.42, .18, .26);
+    ctx.fillStyle = "#ffbe6a"; ctx.beginPath(); ctx.arc(X(.02), Y(1.97), .062 * S, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(X(.02) - 1, Y(2.18), 2, .16 * S);
+    ctx.fillStyle = "#f2a24e"; for (const [x, y, k] of [[-.33, 1.50, 1], [.66, 1.42, .9]]) { ctx.beginPath(); ctx.moveTo(X(x) - .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .058 * S * k, Y(y - .05)); ctx.lineTo(X(x) - .058 * S * k, Y(y - .05)); ctx.fill(); }
+    ctx.filter = "none";
+  });
+  const tvGlassMat = new THREE.MeshBasicMaterial({ map: tvGlassTex, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+  tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvGlassMat, 0, 1.76, FRONT - .284, "tv-glass-reflection", false).rotation.y = Math.PI;
   tvWallPiece(new THREE.BoxGeometry(1.5, .014, .012), tvStripMat, 0, 1.285, FRONT - .282, "tv-screen-lower-light", false);
   tvWallPiece(new THREE.PlaneGeometry(1.85, .28), tvWashMat, 0, 1.19, FRONT - .165, "tv-screen-wall-wash", false).rotation.y = Math.PI;
   // Grounded low cabinet with two quiet door faces and small brass pulls; no exposed wires.
@@ -758,33 +836,12 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       parts.push(painted(new THREE.CylinderGeometry(r + .0006, r + .0006, bandH, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * .8, spineZ - .0003), band));
       const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
     };
-    // Seven upright books on the upper left shelf, close together (3 mm apart), heights varied, the last one leaning a little away. Colours from the room:
-    // navy, cream with a rust band, rust, olive, navy, mustard, plum.
-    const uprights = [["navy", .040, .315, 0x34445e], ["cream", .036, .285, 0xe2d9c4, 0xa65a3c], ["rust", .043, .345, 0x9c4f35], ["olive", .038, .300, 0x6f7a4e],
-      ["navy-short", .036, .270, 0x34445e], ["mustard", .034, .290, 0xc19243], ["plum", .037, .262, 0x6e3b52]];
-    // Paul 2026-11-19 (t257u): seven books standing dead straight looked unreal. The first five stand upright 3 mm apart from near the left side; the last two
-    // lean 16 degrees at the open end: the mustard one rests its spine-side cover on the top corner of the short navy book (its foot corner on the board),
-    // and the plum one lies flush against the mustard one, its foot on the board too. Positions are solved from the angle, so nothing floats or cuts in.
-    const LEAN = 16 * Math.PI / 180;
-    let edge = -.2455, support = null; // Paul 2026-11-21: the top shelf should be full: the five upright books now start at the left end of the shelf and three more stand after the leaning pair, out to the right end
-    uprights.forEach(([name, w, h, cover, band], i) => {
-      const volume = new THREE.Group(); volume.name = `shelf-book-${name}`;
-      mesh(volume, bookGeometry(w, h, .086, cover, band), bookMat, 0, 0, 0);
-      if (i < 5) { // upright; the edge runs left to right with 3 mm between books
-        place(volume, "left-upper", edge + w / 2, w + .002, .091); edge += w + .003;
-        support = { name: volume.name, right: edge - .003, top: h, w };
-        return;
-      }
-      volume.rotation.z = LEAN; // the top tips towards the upright books
-      // foot corner x: against the upright's top corner (tall enough) or with its own top corner on that book's face; or flush on the previous leaning book
-      const foot = support.leaning ? support.foot + support.w / Math.cos(LEAN)
-        : support.right + (h * Math.cos(LEAN) >= support.top ? support.top * Math.tan(LEAN) : h * Math.sin(LEAN));
-      place(volume, "left-upper", foot + w / 2 * Math.cos(LEAN), .06, .091);
-      Object.assign(shelfDecor.children[shelfDecor.children.length - 1].userData, { leansOn: support.name, leanDeg: 16, bookW: w, bookH: h, contact: support.leaning ? "face" : "corner" });
-      support = { name: volume.name, leaning: true, foot, w };
-    });
-    edge = support.foot + support.w / Math.cos(LEAN) + .003; // the books after the leaning pair stand upright against its foot, 3 mm apart, out to the right-hand light strip
-    for (const [name, w, h, cover, band] of [["teal", .040, .318, 0x3f6466], ["sand", .036, .282, 0xcdbd98, 0x8a5a3a], ["wine", .042, .335, 0x6a2f3a]]) {
+    // Paul 2026-12-22 (he saw it as crowded and untidy, with the light strips hidden): six books on the upper left shelf, all standing straight, 3 mm apart, tallest to
+    // shortest from the left, in the middle of the shelf so the warm strip on each side shows. Colours from the room: rust, navy, olive, cream with a rust band, mustard, plum.
+    const uprights = [["rust", .043, .330, 0x9c4f35], ["navy", .040, .315, 0x34445e], ["olive", .038, .300, 0x6f7a4e], ["cream", .036, .288, 0xe2d9c4, 0xa65a3c],
+      ["mustard", .035, .276, 0xc19243], ["plum", .036, .264, 0x6e3b52]];
+    let edge = -(uprights.reduce((sum, [, w]) => sum + w, 0) + .003 * (uprights.length - 1)) / 2;
+    for (const [name, w, h, cover, band] of uprights) {
       const volume = new THREE.Group(); volume.name = `shelf-book-${name}`;
       mesh(volume, bookGeometry(w, h, .086, cover, band), bookMat, 0, 0, 0);
       place(volume, "left-upper", edge + w / 2, w + .002, .091); edge += w + .003;
@@ -1080,7 +1137,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       rightArtDiffuser = new THREE.MeshStandardMaterial({ color: "#ffe6b9", emissive: "#ffd59a", emissiveIntensity: 0, roughness: .7 });
       piece(new THREE.PlaneGeometry(.45, .025), rightArtDiffuser, 0, .515, .17, "right-wall-light-diffuser").rotation.x = Math.PI / 2;
       updateRightArtLight(shown ?? lights());
-      const name = compactRender ? "right-wall-harbor-mobile-v1" : "right-wall-harbor-v1";
+      const name = compactRender ? "right-wall-first-train-mobile-v1" : "right-wall-first-train-v1"; // Paul 2026-12-22: First Train After Rain (a 3:2 repaint of the gallery picture); the harbour moved to the sofa-wall choices
       image(name, false, (texture) => {
         rightPaintingMat.map = texture; rightPaintingMat.emissiveMap = texture;
         rightPaintingMat.color.set("#ffffff"); rightPaintingMat.needsUpdate = true;
@@ -1229,7 +1286,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       leftPictureSpot.target.name = "left-wall-picture-spot-target";
       leftWallArtGroup.add(leftPictureSpot, leftPictureSpot.target);
       updateLeftArtLight(shown ?? lights());
-      const name = compactRender ? "left-wall-harbor-dusk-mobile-v1" : "left-wall-harbor-dusk-v1";
+      const name = compactRender ? "left-wall-harbor-dusk-mobile-v2" : "left-wall-harbor-dusk-v2";
       const fetchArt = (attempt) => image(name, false, (texture) => {
         leftPaintingMat.map = texture; leftPaintingMat.emissiveMap = texture;
         leftPaintingMat.color.set("#ffffff"); leftPaintingMat.needsUpdate = true;
@@ -1459,13 +1516,14 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     "alishan-tea-mist": { zh: "阿里山・雲海茶席", en: "Tea Above the Clouds" },
     "shanghai-ferry-night": { zh: "上海・夜渡江面", en: "Shanghai Night Ferry" },
     "alishan-tea-garden": { zh: "阿里山・茶園雲徑", en: "A Path Through Alishan Tea" },
+    harbor: { zh: "晨光裡的港口", en: "A Harbour in Morning Light" }, // Paul 2026-12-22: it hung by the front door until now
   };
   const prints = {}, printLoader = new THREE.TextureLoader();
   const printMat = new THREE.MeshStandardMaterial({ roughness: .85 });
   function printFor(name) {
     if (!prints[name]) {
       const ferry = name === "shanghai-ferry-night";
-      const path = ferry ? "/gallery/assets/roomverse-room04-shanghai-ferry-night.webp?v=2" : `./art/wall-print-${name}-v1.webp`;
+      const path = ferry ? "/gallery/assets/roomverse-room04-shanghai-ferry-night.webp?v=2" : name === "harbor" ? `./tex/right-wall-harbor${compactRender ? "-mobile" : ""}-v2.webp` : `./art/wall-print-${name}-v1.webp`;
       prints[name] = printLoader.load(new URL(path, import.meta.url).href, () => render());
       if (ferry) {
         // Fit the 5:4 original to the 3:2 frame without stretching the moon.
@@ -1476,7 +1534,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     }
     return prints[name];
   }
-  const AX = .35, AY = 1.70, AW = 1.07, AH = .76; // a larger frame for the 3:2 paintings; its bottom edge stays where it was (1.29 m), above the LED strip
+  const AX = .35, AY = 1.795, AW = 1.36, AH = .95; // Paul 2026-12-22: the choice above the sofa looked small beside the train by the door, so it grew from 1.07 x .76 to 1.36 x .95; its bottom edge stays where it was (1.29 m), above the LED strip
   add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#896347", roughness: .76 }), AX, AY, BACK + .02);
   add(new THREE.BoxGeometry(AW, AH, .006), new THREE.MeshStandardMaterial({ color: "#eee6d6", roughness: .96 }), AX, AY, BACK + .038, false);
   const PW = AW - .08, PH = PW / 1.5; // the painting fills more of the frame: about 4 cm of cream mat at the sides and 5 cm above and below, down from 7 cm all round (Paul, 2026-11-26: a little less white edge); it stays 3:2
@@ -1560,7 +1618,7 @@ let lanternMat = null;
   // The living room's main light (Paul, 2026-11-16: the ceiling had light but no fixture). A round washi-paper lantern on a short cord, after Codex's card 69 drawing (A2): a paper globe with a warm
   // glow, thin bamboo rings and a round canopy. It is built here (no model file): about 600 vertices, three meshes. Its glow follows the room's main light: bright in the day moods, dim at night
   // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
-  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.065 };
+  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.19 }; // raised 12.5 cm (2026-12-22) so it clears the top of the larger painting over the sofa
   { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
     const paper = canvasTex(256, 256, (ctx, w, h) => {
       const tone = ctx.createLinearGradient(0, 0, 0, h);
@@ -2623,7 +2681,7 @@ let lanternMat = null;
         const clogs = asset.scene, colours = { upper: "#d6c69f", sole: "#c8b88e", lining: "#e6694a", loop: "#d6c69f" };
         clogs.traverse((o) => { if (!o.isMesh) return; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); /* the v2 file carries no normals */ o.castShadow = true; o.receiveShadow = true; const c = colours[o.material.name]; if (c) { o.material = o.material.clone(); o.material.color.set(c); o.material.vertexColors = false; o.material.roughness = Math.max(o.material.roughness, .82); } });
         clogs.scale.multiplyScalar(.93); { const b = new THREE.Box3().setFromObject(clogs), c = b.getCenter(new THREE.Vector3()); clogs.position.set(-c.x, -b.min.y, -c.z); } // 20 cm wide, so the pair fits between the door frame and the umbrella stand
-        PROPS.shoes.position.set(W / 2 - .03 - .1235, 0, 1.883); PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
+        PROPS.shoes.position.set(W / 2 - .43, .006, 2.0); /* 2026-12-20: on the tile, in front of the new shoe cabinet */ PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
         PROPS.shoesInfo = { ready: true, placed: true, size: new THREE.Box3().setFromObject(clogs).getSize(new THREE.Vector3()).toArray() };
       }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; }); }; // 336 KB: fetched when the camera turns toward the door wall (not on the first screen)
       // The key hooks (Paul's photo): a brushed-aluminium flat bar with four round-capped pegs, hung at coat-hook height on the wall over the thermostat and the light switch, clear of the couplet. One peg holds a ring
@@ -2655,6 +2713,131 @@ let lanternMat = null;
       cardParts.push([new THREE.TorusGeometry(.0105, .0009, 8, 28).translate(0, CARD.y0 + .012, .0034), CORD], [new THREE.TorusGeometry(.0115, .0012, 8, 28).rotateY(Math.PI / 2).translate(0, -.003, 0), STEEL], [new THREE.CapsuleGeometry(.0035, .016, 4, 10).translate(0, CARD.y0 + .02, .0032), STEEL]);
       const cardGeos = cardParts.map(([g, hex]) => [g.rotateY(-Math.PI / 2).translate(hookX - .001, hookY, hookZ), hex]);
       PROPS.keyRail = PROPS.keycard = solid(cardGeos, "entry-keycard");
+
+      // ---- Paul 2026-12-20 (the Taipei front door, finer; quality first, vertices open): a tiled drop-off zone (玄關落塵區), a slim shoe cabinet, and a walnut key board with an EasyCard and the house keys ----
+      // The zone is a tile patch 80 cm deep in front of the door's wall (z from the door's left edge to the front wall), edged by an oak threshold bar with a brass inlay; the doormat is lifted onto it. The shoe cabinet
+      // (39 x 27 x 87 cm: a dark plinth, three flip-flaps, the middle one tipped open, an oak top) stands in the strip between the door frame (z 1.775) and the umbrella stand, which moves to the corner;
+      // the clogs stand on the tile in front of it, toes to the cabinet. The key rail gets a backboard and three more things on its pegs.
+      {
+        const GX0 = W / 2 - .80, GX1 = W / 2, GZ0 = doorZ - .46, GZ1 = FRONT - .004, GCX = (GX0 + GX1) / 2, GCZ = (GZ0 + GZ1) / 2, GLEN = GZ1 - GZ0;
+        const tileCanvas = document.createElement("canvas"); tileCanvas.width = tileCanvas.height = 512;
+        { const g = tileCanvas.getContext("2d"); let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          g.fillStyle = "#c9c1b3"; g.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 2600; i++) { const v = 150 + Math.floor(rnd() * 90); g.fillStyle = `rgba(${v},${v - 6},${v - 16},${.10 + rnd() * .22})`; g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1 + rnd() * 3); }
+          for (let i = 0; i < 170; i++) { g.fillStyle = rnd() < .5 ? "rgba(255,255,255,.38)" : "rgba(90,80,70,.30)"; g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 1.4 + rnd() * 3.2, 0, Math.PI * 2); g.fill(); } // terrazzo chips
+          g.strokeStyle = "#8f877b"; g.lineWidth = 4; for (const q of [0, 256]) { g.beginPath(); g.moveTo(q, 0); g.lineTo(q, 512); g.stroke(); g.beginPath(); g.moveTo(0, q); g.lineTo(512, q); g.stroke(); } // grout: a tile is 30 cm, the picture is 2 x 2 tiles
+        }
+        const tileTex = new THREE.CanvasTexture(tileCanvas); tileTex.colorSpace = THREE.SRGBColorSpace; tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.anisotropy = 8; tileTex.repeat.set((GX1 - GX0) / .6, GLEN / .6);
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(GX1 - GX0, .006, GLEN).translate(GCX, .003, GCZ), new THREE.MeshStandardMaterial({ map: tileTex, roughness: .5 }));
+        tile.name = "entry-genkan-tile"; tile.receiveShadow = true; scene.add(tile); PROPS.genkan = tile;
+        doormat.position.y += .006; // the mat lies on the tile, not in it
+        const bx = (sx, sy, sz, x, y, z) => new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
+        solid([[bx(.034, .014, GLEN, GX0 - .017, .007, GCZ), 0xb88c58], [bx(.005, .0146, GLEN, GX0 - .017, .0073, GCZ), 0xc7a45c]], "entry-threshold", false);
+        // the shoe cabinet (third pass, Paul 2026-12-23: more refined, more like the real thing). A wall-hung walnut cabinet in the tone of the key board above it, 39 x 27 cm, from 12 cm to 90 cm off the floor:
+        // three equal flip-flaps cover the whole front with 3 mm reveals; each is a slim frame with a panel of half-round reeds and a brushed-brass lip along its top edge to pull it by. Every board you can see has
+        // softened edges. A honed travertine top sits on a dark shadow gap, and a warm light strip under the cabinet washes the tiles. The middle flap stays tipped open for the two umbrellas.
+        const CW = .39, CZ = 2.015, SIDE = .018, BOXD = .25, FACE = W / 2 - BOXD, FT = .020, Y0 = .124, Y1 = .872, PITCH = (Y1 - Y0) / 3;
+        const woodGrain = canvasTex(512, 512, (ctx, w, h) => { // walnut: fine pores over slow light and dark bands, drawn along u
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const wave = (y, k, amp) => { ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x / w * Math.PI * 2 + k) * amp + Math.sin(x / w * Math.PI * 4 + k * 2.3) * amp * .4); ctx.stroke(); };
+          for (let k = 0; k < 26; k++) { ctx.strokeStyle = `rgba(48,26,14,${.02 + rnd() * .05})`; ctx.lineWidth = 6 + rnd() * 20; wave(rnd() * h, k, 7); }
+          for (let k = 0; k < 230; k++) { ctx.strokeStyle = rnd() < .8 ? `rgba(40,20,10,${.02 + rnd() * .075})` : `rgba(255,238,214,${.06 + rnd() * .10})`; ctx.lineWidth = .5 + rnd() * 1.1; wave(rnd() * h, k * .37, 5); }
+        });
+        woodGrain.wrapS = woodGrain.wrapT = THREE.RepeatWrapping;
+        const wparts = [], WAL = 0x8d6a4c, WAL2 = 0x967153, INNER = 0xb39873;
+        const finish = (g, hex, vert, seed) => { // uv from the position (28 cm to a picture), the grain always along the board whichever face it is, shifted so no two boards match; one vertex colour
+          const uv = g.attributes.uv, P = g.attributes.position, N3 = g.attributes.normal, c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3), k = 1 / .28;
+          for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ax = Math.abs(N3.getX(i)), ay = Math.abs(N3.getY(i)), az = Math.abs(N3.getZ(i));
+            const along = ay > ax && ay > az ? (vert ? x : z) : vert ? y : az > ax ? x : z, across = ay > ax && ay > az ? (vert ? z : x) : !vert ? y : az > ax ? x : z;
+            uv.setXY(i, along * k + seed * .37, across * k + seed * .61); c.toArray(a, i * 3); }
+          g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); return g;
+        };
+        let boardNo = 0;
+        // a board with softened edges: sx deep (x), sy high, sz wide, centred at (x, y, z)
+        const board3 = (sx, sy, sz, x, y, z, r, hex, vert) => { boardNo++;
+          const g = new THREE.ExtrudeGeometry(roundRect(sz - 2 * r, sy - 2 * r, r * .6), { depth: sx - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 2, curveSegments: 2 }).translate(0, 0, -(sx - 2 * r) / 2).rotateY(-Math.PI / 2).translate(x, y, z);
+          return finish(g, hex, vert, boardNo); };
+        const plain = (sx, sy, sz, x, y, z, hex, vert) => { boardNo++; const g = new THREE.BoxGeometry(sx, sy, sz).toNonIndexed();
+          return finish(g.translate(x, y, z), hex, vert, boardNo); };
+        const midX = W / 2 - BOXD / 2, innerW = CW - 2 * SIDE;
+        for (const k of [-1, 1]) wparts.push(board3(BOXD, Y1 - Y0, SIDE, midX, (Y0 + Y1) / 2, CZ + k * (CW - SIDE) / 2, .002, WAL, true));
+        wparts.push(plain(.010, Y1 - Y0 - .02, innerW, W / 2 - .006, (Y0 + Y1) / 2, CZ, INNER, false));
+        for (const y of [Y0 + .009, Y0 + PITCH, Y0 + 2 * PITCH, Y1 - .009]) wparts.push(plain(BOXD - .012, .018, innerW, midX, y, CZ, y > Y0 + .02 && y < Y1 - .02 ? INNER : WAL, false));
+        // one flap, built at the origin: its back face on x = 0, its bottom edge on y = 0, facing -x
+        const FH = PITCH - .003, FWID = CW - .002, RIM = .015, brassParts = [];
+        const flap = () => {
+          const q = [board3(FT, FH, RIM, -FT / 2, FH / 2, -(FWID - RIM) / 2, .0018, WAL2, true), board3(FT, FH, RIM, -FT / 2, FH / 2, (FWID - RIM) / 2, .0018, WAL2, true),
+            board3(FT, RIM, FWID - 2 * RIM, -FT / 2, RIM / 2, 0, .0018, WAL2, false), board3(FT, RIM, FWID - 2 * RIM, -FT / 2, FH - RIM / 2, 0, .0018, WAL2, false), plain(.006, FH - .01, FWID - .01, -.003, FH / 2, 0, INNER, false)];
+          // the reeds: one ribbon, 27 half rounds of 8 facets with true round normals; the joints between them are darker
+          const N = 27, SEG = 8, RW = FWID - 2 * RIM + .002, step = RW / N, D = .0062, pos = [], nor = [], uv = [], col = [], idx = [], c0 = new THREE.Color(WAL2);
+          for (let r = 0; r < N; r++) { const tone = .93 + .12 * (Math.sin(r * 12.9898) * 43758.5453 % 1 + 1) / 2, base = pos.length / 3;
+            for (let i = 0; i <= SEG; i++) { const t = i / SEG * Math.PI, z = -RW / 2 + step * (r + .5 - .5 * Math.cos(t)), x = -.009 - D * Math.sin(t), nx = -Math.sin(t) * step * .5, nz = -Math.cos(t) * D, l = Math.hypot(nx, nz) || 1, k = tone * (.42 + .58 * Math.pow(Math.sin(t), .6));
+              for (const y of [RIM - .002, FH - RIM + .002]) { pos.push(x, y, z); nor.push(nx / l, 0, nz / l); uv.push(y / .28 + r * .43, z / .28 + r * .29); col.push(c0.r * k, c0.g * k, c0.b * k); } }
+            for (let i = 0; i < SEG; i++) { const a = base + i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+          q.push(g.toNonIndexed());
+          // the brass lip: a 2.5 mm plate over the top rail that turns down 9 mm in front, 14 cm wide
+          const lip = new THREE.Shape(); lip.moveTo(.004, 0); lip.lineTo(-.0245, 0); lip.quadraticCurveTo(-.0262, 0, -.0262, -.0018); lip.lineTo(-.0262, -.011); lip.lineTo(-.0238, -.011); lip.lineTo(-.0238, -.0024); lip.lineTo(.004, -.0024);
+          const brass = new THREE.ExtrudeGeometry(lip, { depth: .14, bevelEnabled: true, bevelSize: .0004, bevelThickness: .0004, bevelSegments: 1, curveSegments: 3 }).translate(0, FH + .0012, -.07);
+          return { q, brass };
+        };
+        for (let i = 0; i < 3; i++) {
+          const { q, brass } = flap(), open = i === 1, put = (g) => g.rotateZ(open ? .50 : 0).translate(FACE - .001, Y0 + PITCH * i + .0015 + (open ? .009 : 0), CZ);
+          for (const g of q) wparts.push(put(g)); brassParts.push(put(brass));
+        }
+        const cab = new THREE.Mesh(mergeVertices(mergeGeometries(wparts, false), 1e-5), new THREE.MeshStandardMaterial({ map: woodGrain, vertexColors: true, roughness: .46 }));
+        cab.name = "entry-shoe-cabinet"; cab.castShadow = true; cab.receiveShadow = true; scene.add(cab);
+        const lips = new THREE.Mesh(mergeVertices(mergeGeometries(brassParts, false), 1e-5), new THREE.MeshStandardMaterial({ color: "#e0bb74", metalness: .3, roughness: .34 }));
+        lips.name = "entry-shoe-cabinet-brass"; lips.castShadow = true; lips.receiveShadow = true; scene.add(lips);
+        // the honed travertine top, 22 mm, 6 mm proud at the front and sides, on a recessed dark strip
+        const stoneTex = canvasTex(512, 512, (ctx, w, h) => {
+          ctx.fillStyle = "#e9dfcd"; ctx.fillRect(0, 0, w, h); let seed = 97; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          for (let k = 0; k < 60; k++) { const y = rnd() * h, k2 = rnd() * 6; ctx.strokeStyle = rnd() < .5 ? `rgba(186,158,120,${.05 + rnd() * .13})` : `rgba(255,250,240,${.10 + rnd() * .2})`; ctx.lineWidth = 2 + rnd() * 14; ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x / w * Math.PI * 2 + k2) * 6 + Math.sin(x / w * Math.PI * 6 + k2) * 2); ctx.stroke(); }
+          for (let k = 0; k < 150; k++) { ctx.fillStyle = `rgba(140,112,80,${.12 + rnd() * .25})`; ctx.beginPath(); ctx.ellipse(rnd() * w, rnd() * h, 1.5 + rnd() * 6, .6 + rnd() * 1.4, 0, 0, Math.PI * 2); ctx.fill(); }
+        });
+        stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+        const slabShape = roundRect(CW + .012 - .006, BOXD + FT + .006 - .006, .004), slab = new THREE.ExtrudeGeometry(slabShape, { depth: .022 - .006, bevelEnabled: true, bevelSize: .003, bevelThickness: .003, bevelSegments: 3, curveSegments: 4 });
+        { const uv = slab.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / .42, uv.getY(i) / .42); }
+        slab.translate(0, 0, .003).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2).translate(W / 2 - (BOXD + FT + .006) / 2, .880, CZ);
+        const stone = new THREE.Mesh(slab, new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .38 })); stone.name = "entry-shoe-cabinet-stone"; stone.castShadow = true; stone.receiveShadow = true; scene.add(stone);
+        solid([[bx(BOXD - .012, .010, CW - .020, W / 2 - (BOXD - .012) / 2, .876, CZ), 0x2b2019]], "entry-shoe-cabinet-gap", false);
+        // the light under the cabinet: a slim diffuser near the front and its wash on the tiles
+        const under = new THREE.Mesh(new THREE.BoxGeometry(.012, .004, CW - .06).translate(W / 2 - BOXD + .035, Y0 - .002, CZ), new THREE.MeshBasicMaterial({ color: "#ffdfae" })); under.name = "entry-shoe-cabinet-light"; scene.add(under);
+        const washTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,206,136,1)"); g.addColorStop(.45, "rgba(255,190,112,.45)"); g.addColorStop(1, "rgba(255,180,100,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+        const wash = new THREE.Mesh(new THREE.PlaneGeometry(.40, .60).rotateX(-Math.PI / 2).translate(W / 2 - .205, .0072, CZ), new THREE.MeshBasicMaterial({ map: washTex, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending })); wash.name = "entry-shoe-cabinet-wash"; scene.add(wash);
+        // on the top: a ceramic key dish and a small succulent
+        const topY = .006 + .896, tp = [];
+        tp.push([new THREE.CylinderGeometry(.075, .064, .016, 40).translate(W / 2 - .135, topY + .008, 1.915), 0xeee3cd]);
+        tp.push([new THREE.CylinderGeometry(.06, .06, .004, 40).translate(W / 2 - .135, topY + .0155, 1.915), 0xb7a98d]);
+        tp.push([new THREE.CylinderGeometry(.04, .032, .05, 28).translate(W / 2 - .115, topY + .025, 2.13), 0xb9603a]);
+        tp.push([new THREE.CylinderGeometry(.036, .036, .004, 24).translate(W / 2 - .115, topY + .051, 2.13), 0x3a2a1e]);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; tp.push([new THREE.ConeGeometry(.0125, .062, 6).translate(0, .031, 0).rotateZ(.62).rotateY(a).translate(W / 2 - .115, topY + .05, 2.13), i % 2 ? 0x7da46c : 0x5f8d58]); }
+        for (let i = 0; i < 3; i++) tp.push([new THREE.ConeGeometry(.011, .055, 6).translate(0, .0275, 0).rotateZ(.15).rotateY(i * 2.1).translate(W / 2 - .115, topY + .05, 2.13), 0x8db77a]);
+        solid(tp, "entry-shoe-cabinet-top");
+        // the key board: a walnut backboard behind the rail, an EasyCard on a lanyard, the house keys on a ring with a red leather tag
+        const board = [[bx(.016, .13, .44, W / 2 - .008, RAIL.y, RAIL.z), 0x6a4a33], [bx(.0165, .006, .44, W / 2 - .0083, RAIL.y + .062, RAIL.z), 0x7b5940]];
+        solid(board, "entry-key-board", false);
+        const hang = (geo, hex, pegIndex, dy = 0) => [geo.rotateY(-Math.PI / 2).translate(hookX - .001, hookY + dy, RAIL.z + PEG_Z[pegIndex]), hex];
+        const hk = [];
+        // the EasyCard on its lanyard (peg 1): a blue card with a white band and an orange dot, a thin black cord
+        hk.push(hang(ex(roundRect(.054, .086, .006), .0022).translate(0, -.062, 0), 0x2e69b0, 0));
+        hk.push(hang(new THREE.BoxGeometry(.054, .011, .0008).translate(0, -.082, .0024), 0xf2f4f6, 0));
+        hk.push(hang(new THREE.CircleGeometry(.0085, 24).translate(0, -.046, .0024), 0xf08a24, 0));
+        hk.push(hang(new THREE.TorusGeometry(.0105, .0009, 6, 24).translate(0, -.0125, .001), 0x15161a, 0));
+        // the house keys (peg 2): a steel ring, a brass key and a nickel key, and a red leather tag
+        hk.push(hang(new THREE.TorusGeometry(.0125, .0013, 8, 28).translate(0, -.016, .001), 0xcfd2d6, 1));
+        const keyGeos = (hex, dx, dy, rot, len) => {
+          const bow = new THREE.CylinderGeometry(.0095, .0095, .002, 22).rotateX(Math.PI / 2).translate(0, -.0475, 0);
+          const blade = new THREE.BoxGeometry(.0065, len, .0016).translate(0, -.0475 - len / 2 - .006, 0);
+          const teeth = [.3, .55, .8].map((t) => new THREE.BoxGeometry(.0034, .0036, .0016).translate(.005, -.0475 - .006 - len * t, 0));
+          return [bow, blade, ...teeth].map((g) => hang(g.rotateZ(rot).translate(dx, dy, 0), hex, 1));
+        };
+        hk.push(...keyGeos(0xcaa45a, -.007, -.004, .1, .038), ...keyGeos(0xc9ced4, .009, -.012, -.13, .034));
+        hk.push(hang(ex(roundRect(.022, .036, .006), .002).translate(-.014, -.062, .0016), 0xb8352a, 1));
+        hk.push(hang(new THREE.TorusGeometry(.0055, .0008, 6, 16).translate(-.014, -.04, .0016), 0xcfd2d6, 1));
+        solid(hk, "entry-key-board-items");
+      }
     }
 
     // ---- 3. series night: the coffee table, the remote on the sofa ----
@@ -2977,8 +3160,13 @@ let lanternMat = null;
     const freeAt = (x, z, hx, hz) => {
       const probe = new THREE.Box3(new THREE.Vector3(x - hx - pad, coffeeTop, z - hz - pad), new THREE.Vector3(x + hx + pad, coffeeTop + .09, z + hz + pad));
       const inside = x - hx > coffeeBox.min.x + .03 && x + hx < coffeeBox.max.x - .03 && z - hz > coffeeBox.min.z + .03 && z + hz < coffeeBox.max.z - .03;
-      return inside && !occupied.some((b) => b.intersectsBox(probe));
+      return inside && !occupied.some((b) => b.intersectsBox(probe)) && onTop(x, z, hx, hz);
     };
+    // Paul 2026-12-23 (a corner of the books hung in the air): the top is an oval, so its bounding box is not enough. Rays down at the footprint's corners and edges (plus 1 cm) must all meet the table top.
+    const topRay = new THREE.Raycaster(), onTop = (x, z, hx, hz) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => {
+      topRay.set(new THREE.Vector3(x + i * (hx + .01), coffeeTop + .5, z + j * (hz + .01)), new THREE.Vector3(0, -1, 0));
+      const hit = topRay.intersectObject(coffeeObj, true)[0]; return !!hit && Math.abs(hit.point.y - coffeeTop) < .006;
+    }));
     const corners = [
       [coffeeBox.max.x - .12, coffeeBox.max.z - .12], [coffeeBox.max.x - .12, coffeeBox.min.z + .12],
       [coffeeBox.min.x + .12, coffeeBox.max.z - .12], [coffeeBox.min.x + .12, coffeeBox.min.z + .12],
@@ -2986,7 +3174,10 @@ let lanternMat = null;
       [(coffeeBox.min.x + coffeeBox.max.x) / 2, coffeeBox.min.z + .12], [coffeeBox.min.x + .12, (coffeeBox.min.z + coffeeBox.max.z) / 2],
     ];
     const take = (hx, hz) => {
-      for (const [x, z] of corners) if (freeAt(x, z, hx, hz)) {
+      // every spot on a 2 cm grid, nearest to the front right end first (the pile's old corner), so the paper-napkin pack keeps its own place at the back
+      const spots = []; for (let x = coffeeBox.min.x + .1; x < coffeeBox.max.x - .1; x += .02) for (let z = coffeeBox.min.z + .1; z < coffeeBox.max.z - .1; z += .02) spots.push([x, z]);
+      const [ox, oz] = corners[0]; spots.sort((p, q) => Math.hypot(p[0] - ox, p[1] - oz) - Math.hypot(q[0] - ox, q[1] - oz));
+      for (const [x, z] of spots) if (freeAt(x, z, hx, hz)) {
         occupied.push(new THREE.Box3(new THREE.Vector3(x - hx, coffeeTop, z - hz), new THREE.Vector3(x + hx, coffeeTop + .09, z + hz)));
         return [x, z];
       }
@@ -3001,7 +3192,7 @@ let lanternMat = null;
       parts.push(softTint(geometry, hex));
     };
     const slab = (w, d, r, thickness, bevel) => new THREE.ExtrudeGeometry(roundedRectShape(w, d, r), { depth: thickness, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 }).rotateX(-Math.PI / 2);
-    const bookSpot = take(.085, .07);
+    const bookSpot = take(.094, .076); // the pile's real half size with its small turn
     if (bookSpot) {
       const [bx, bz] = bookSpot;
       put(slab(.175, .135, .010, .020, .0025), 0x64755f, .10, [bx, coffeeTop + .011, bz]);
@@ -3268,7 +3459,8 @@ let lanternMat = null;
     // Baked marker writing on the 60×90 cm face. Measured on the picture: main caps 4.0 cm
     // (the F in "Fri dinner 7pm" is 4.0 cm), note caps 3.0 cm, stroke 3.3 mm.
     // That dinner line is 30.5 cm across, half of the 60 cm width.
-    boardFaceMat.map = boardArtTexture("home-board-en-v5"); boardFaceMat.color.set("#ffffff"); boardFaceMat.needsUpdate = true;
+    // v6 (Paul 2026-12-23, the lower half was empty): the same writing plus a marker doodle along the bottom, home, a little train and a mountain with a flag, in the same black and red.
+    boardFaceMat.map = boardArtTexture("home-board-en-v6"); boardFaceMat.color.set("#ffffff"); boardFaceMat.needsUpdate = true;
     homeBoard.userData.lang = pack;
   }
   showBoardLanguage(lang);
@@ -3543,7 +3735,7 @@ let lanternMat = null;
     // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
     // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
     // foreground occlusion on both desktop and phone record views.
-    const plaqueAt = { x: -2.42, z: .815, yaw: Math.PI / 2 - .14 };
+    const plaqueAt = { x: -2.42, z: .794, yaw: Math.PI / 2 - .14 };
     const shepherdPlaque = buildShepherdPlaque({
       THREE,
       mergeGeometries,
@@ -3672,8 +3864,9 @@ let lanternMat = null;
     const m = MOODS[mood];
     const tint = { ...COOL_ROOM_TINT, ...MOOD_ROOM_TINT[mood] };
     const screenLevel = ({ rain: .1, family: .08, tech: .15, chic: .08, slow: .07, golden: .07, tv: .46 })[mood];
+    const tvGlass = ({ rain: .2, family: .3, tech: .14, chic: .3, slow: .3, golden: .36, tv: .035 })[mood];
     return {
-      hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
+      tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
       sofaBounce: mood === "tv" ? .72 : 0,
       floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
@@ -3693,6 +3886,7 @@ let lanternMat = null;
     shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.55, .35 + v.fill * .73); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
     if (tvScreenArtLoaded) tvScreenMat.color.setScalar(v.screenLevel);
+    tvGlassMat.opacity = v.tvGlass; wallPoolsMat.opacity = .05 + v.down * .30;
     updateRightArtLight(v);
     updateLeftArtLight(v);
     // The hall stand uses the same lamps. Only the soft floor contact lifts in brighter moods.
@@ -3835,6 +4029,10 @@ let lanternMat = null;
     };
     requestAnimationFrame(step);
   }
+  function dressWalls() { // the leaf wallpaper takes stripes on both side walls outside golden hour; otherwise they are painted plaster, and so is the sofa wall when a plain paint is chosen
+    for (const material of [sideMat, entrySideMat]) { const map = state.wall === "botanical" && state.mood !== "golden" ? sideWallPaper() : plaster.side; if (material.map !== map) { material.map = map; material.needsUpdate = true; } }
+    if (!WALLS[state.wall].tex && wallMat.map !== plaster.back) { wallMat.map = plaster.back; wallMat.needsUpdate = true; }
+  }
   function apply() {
     const m = MOODS[state.mood];
     if (announced !== state.mood) { if (announced) live.textContent = MOODS[state.mood][state.lang] + ". " + MOODS[state.mood].why[state.lang]; announced = state.mood; }
@@ -3846,13 +4044,14 @@ let lanternMat = null;
     linen.color.set(CURTAINS[state.curtain].color);
     const w = WALLS[state.wall];
     if (w.tex) { const t = cache[state.wall] ||= w.tex(); t.repeat.set(1 / w.size, 1 / w.size); wallMat.map = t; wallMat.color.set("#ffffff"); }
-    else { wallMat.map = null; wallMat.color.set(w.paint); }
+    else { wallMat.map = plaster.back; wallMat.color.set(w.paint); }
     wallMat.needsUpdate = true;
-    for (const material of [sideMat, entrySideMat]) { const map = state.wall === "botanical" && state.mood !== "golden" ? sideWallPaper() : null; if (material.map !== map) { material.map = map; material.needsUpdate = true; } } // stripes on both side walls with the leaf wallpaper
+    dressWalls();
     rugMat.map = cache["rug-" + state.rug] ||= RUGS[state.rug].tex(); rugMat.needsUpdate = true;
     const floorFinish = FLOORS[state.floor];
     floorMat.map = cache["floor-" + state.floor] ||= floorFinish.tex();
     floorMat.map.repeat.set(...floorFinish.repeat);
+    floorMat.bumpMap = state.floor === "oak" ? floorMat.map : null;
     floorMat.color.set("#ffffff");
     floorMat.roughness = state.floor === "oak" ? (({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55) : floorFinish.roughness;
     floorMat.metalness = floorFinish.metalness;
@@ -4385,7 +4584,7 @@ let lanternMat = null;
     const r = renderer.domElement.getBoundingClientRect();
     tap.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(tap, camera);
-    renderer.domElement.style.cursor = ray.intersectObject(roomDoor, true).length ? "pointer" : "";
+    renderer.domElement.style.cursor = ray.intersectObject(roomDoor, true).length || (rightWallArtGroup && ray.intersectObject(rightWallArtGroup, true).length) ? "pointer" : "";
   });
   // a quiet easter egg: tap the little robot and it hops, turns to look at you, then turns back.
   // Only a tap counts (a drag to turn the room does not); with reduced motion it just turns to look.
@@ -4502,15 +4701,15 @@ let lanternMat = null;
   let musicTrack = -1, musicTimer = 0, musicHinted = false, lastTouch = performance.now(), musicStopped = false, musicAuto = false;
   const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } };
   const MUSIC_LINES = {
-    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！", "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點我，就換下一首！"],
-    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!", "♪ First Train After Rain. Nylon strings in the morning light. Tap me again for the next one!"],
+    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！", "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點我，就換下一首！", "♪ 留燈的人。巷口有一扇窗亮著，鋼琴慢慢走回家。再點我，就換下一首！"],
+    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!", "♪ First Train After Rain. Nylon strings in the morning light. Tap me again for the next one!", "♪ A Light Left On. A lit window, and a piano walking home. Tap me again for the next one!"],
     auto: { zh: "♪ 電視喇叭輕輕放著音樂。點喇叭可以關掉。", en: "♪ Music from the TV speakers. Tap a speaker to turn it off." },
     hint: { zh: "點我選歌，或試試旁邊的唱片機 🎵", en: "Tap me to DJ, or try the record player 🎵" }, // Paul 2026-11-19: the music lives on the record player now
   };
-  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1", "/music-lounge/covers/first-train.webp"];
+  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1", "/music-lounge/covers/first-train.webp", "/music-lounge/covers/a-light-left-on.webp"];
   const RECORD_LINES = {
-    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：早安咖啡。再點唱片機就停。", "♪ 正在播放：早安咖啡 ☕ 陽光 D 大調輕快律動。下一首：週日華爾滋。再點唱片機就停。", "♪ 正在播放：週日華爾滋 🎹 三拍子的午後鋼琴。下一首：金色潮汐。再點唱片機就停。", "♪ 正在播放：金色潮汐 🌅 陽光 F 大調鋼琴長笛與 808。下一首：雨霽首班車。再點唱片機就停。", "♪ 正在播放：雨霽首班車。下一首：晨曦。再點唱片機就停。"],
-    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Morning Pour. Tap the record player again to stop.", "♪ Now playing: Morning Pour ☕ Sunlit D-major morning groove. Next: Sunday Waltz. Tap the record player again to stop.", "♪ Now playing: Sunday Waltz 🎹 A Sunday-afternoon piano in three. Next: Golden Tide. Tap the record player again to stop.", "♪ Now playing: Golden Tide 🌅 Sunlit F-major piano, flute and 808 groove. Next: First Train After Rain. Tap the record player again to stop.", "♪ Now playing: First Train After Rain. Next: Afternoon at the window. Tap the record player again to stop."],
+    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：早安咖啡。再點唱片機就停。", "♪ 正在播放：早安咖啡 ☕ 陽光 D 大調輕快律動。下一首：週日華爾滋。再點唱片機就停。", "♪ 正在播放：週日華爾滋 🎹 三拍子的午後鋼琴。下一首：金色潮汐。再點唱片機就停。", "♪ 正在播放：金色潮汐 🌅 陽光 F 大調鋼琴長笛與 808。下一首：雨霽首班車。再點唱片機就停。", "♪ 正在播放：雨霽首班車。下一首：留燈的人。再點唱片機就停。", "♪ 正在播放：留燈的人。下一首：晨曦。再點唱片機就停。"],
+    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Morning Pour. Tap the record player again to stop.", "♪ Now playing: Morning Pour ☕ Sunlit D-major morning groove. Next: Sunday Waltz. Tap the record player again to stop.", "♪ Now playing: Sunday Waltz 🎹 A Sunday-afternoon piano in three. Next: Golden Tide. Tap the record player again to stop.", "♪ Now playing: Golden Tide 🌅 Sunlit F-major piano, flute and 808 groove. Next: First Train After Rain. Tap the record player again to stop.", "♪ Now playing: First Train After Rain. Next: A Light Left On. Tap the record player again to stop.", "♪ Now playing: A Light Left On. Next: Afternoon at the window. Tap the record player again to stop."],
   };
   let musicFromRecord = false; // who started the music: the record player's card follows the pieces it started; everything else keeps the robot's
   function recordPlayerInView() {
@@ -4538,6 +4737,13 @@ let lanternMat = null;
     musicFromRecord = fromRecord;
     musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
+  }
+  // Paul 2026-12-22: the painting by the front door is First Train After Rain, so a tap on it plays the piece of the same name (track 7); a second tap while it plays stops it.
+  function paintingTap() {
+    musicHinted = true;
+    if (roomMusic.state().playing && roomMusic.state().track === 7) { toggleMusic(); return; }
+    musicStopped = false; musicAuto = true; musicFromRecord = false; musicTrack = 7;
+    if (roomMusic.start(musicTrack, musicOptions)) announceMusic(musicTrack);
   }
   // Series night and the TV wall can start music on a gesture. Respect a manual stop.
   function autoMusic() {
@@ -4627,7 +4833,7 @@ let lanternMat = null;
       if (cc.z < 1 && Math.hypot(e.clientX - (r.left + ((cc.x + 1) / 2) * r.width), e.clientY - (r.top + ((1 - cc.y) / 2) * r.height)) <= 44) { tapKeycard(); return; } }
     if (ray.intersectObject(sideboard.recordPlayer.group, true).length) { recordFound = true; recordRing.hidden = true; toggleMusic(true); return; } // the record player on the sideboard (Paul 2026-11-18) switches the same music on or off
     const hitGuide = ray.intersectObject(guidePivot, true).length > 0;
-    if (!hitGuide && !ray.intersectObject(robotObj, true).length) { if (ray.intersectObject(roomDoor, true).length) onTravelChoice(); return; } // tapping the door opens the shared destination chooser
+    if (!hitGuide && !ray.intersectObject(robotObj, true).length) { if (rightWallArtGroup && ray.intersectObject(rightWallArtGroup, true).length) paintingTap(); else if (ray.intersectObject(roomDoor, true).length) onTravelChoice(); return; } // tapping the door opens the shared destination chooser
     const pivot = hitGuide ? guidePivot : robotPivot, home = hitGuide ? guideHome : robotHome;
     hopping = true;
     const hop = ++hopRun;
@@ -4906,122 +5112,73 @@ let lanternMat = null;
     uv.needsUpdate = true;
     return geo;
   }
-  // Two tails over the hook. u = -1 and +1 are the hems; the middle rests on the hook.
-  // 兩條尾巴掛在鉤上，一邊 85 cm、一邊 75 cm（不對稱才像真的掛過）。
-  // u = -1 與 +1 是兩端下擺；中段貼在鉤子上。
-  function scarfCenterline() {
-    const pts = [];
-    for (let i = 0; i <= 48; i++) {
-      const u = i / 48 * 2 - 1;
-      const au = Math.abs(u);
-      const tail = u < 0 ? .85 : .75;
-      const drop = au < .07 ? 0 : Math.pow((au - .07) / .93, 1.06) * tail;
-      const y = .01 - drop;
-      const x = .098 + au * .018 + Math.sin(au * Math.PI) * .010 + Math.sin(u * Math.PI * 1.7) * .006 + Math.tanh(u * 4.5) * .170;
-      const z = Math.sin(u * Math.PI * 2) * .022 * (.3 + au) + u * .012 + Math.tanh(u * 4.5) * .006;
-      pts.push(new THREE.Vector3(x, y, z));
-    }
-    return pts;
+  // Paul 2026-12-23 (it looked like a hard red shell): the 30 cm cloth used to hang flat with its two tails held 34 cm apart. A real scarf bunches where it crosses the hook and falls in soft upright
+  // folds. The cloth is one surface S(u, f): u = -1 and +1 are the hems and 0 is the hook, f runs across the width. It crosses the hook bar about 5 cm wide, then each tail turns to face the room and
+  // opens to about 13 cm, the rest of the 30 cm taken up by folds of uneven depth. Tails 85 and 75 cm, side by side, one a little in front.
+  const SCARF_ROLL = .017;
+  function scarfPoint(u, f) {
+    const sgn = u < 0 ? -1 : 1, len = u < 0 ? .85 : .75, ease = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
+    const d = Math.abs(u) * len * (1 + (Math.abs(u) > .5 ? .012 * Math.sin(f * 6 + sgn) * (Math.abs(u) - .5) * 2 : 0)); // the hem is not a ruler line
+    const phi = Math.min(Math.PI / 2, d / SCARF_ROLL), open = ease(d / .62), turn = -sgn * ease(d / .20) * (Math.PI / 2 - .22 - sgn * .10);
+    const hang = Math.max(0, d - SCARF_ROLL * Math.PI / 2);
+    const cx = .088 + .022 * open - sgn * .020 * open + .005 * Math.sin(d * 7 + sgn), cz = sgn * (SCARF_ROLL * Math.sin(phi) + .050 * open + .010 * ease((d - .3) / .5)) + .004 * Math.sin(d * 9 + 1);
+    const cy = .012 + SCARF_ROLL * Math.cos(phi) - hang;
+    const wx = Math.cos(turn), wz = Math.sin(turn), nx = -Math.sin(turn) * sgn, nz = Math.cos(turn) * sgn; // across the width; outwards
+    const width = .046 + .070 * Math.pow(open, .7) + .014 * ease((d - .45) / .4);
+    const drift = sgn * .5 + d * 1.1, deep = (.007 + .0115 * open) * (1 - .22 * ease((d - .4) / .4));
+    const pleat = deep * (Math.sin(f * Math.PI * 6.3 + drift) + .42 * Math.sin(f * Math.PI * 10.7 - drift * 1.6 + 1.1)) * (.72 + .28 * Math.sin(f * 4 + sgn * 1.7));
+    const slide = .006 * open * Math.sin(f * Math.PI * 6.3 + drift + 1.2); // folds lean over a little instead of being pure sines
+    const a = f * width + slide, k = Math.sin(phi);
+    return { p: new THREE.Vector3(cx + wx * a + nx * pleat * k, cy + pleat * Math.cos(phi) * .5, cz + wz * a + nz * pleat * k), fold: pleat / Math.max(deep, 1e-5) };
   }
-  // Width is split so a soft fold can run down the middle, and the cloth has a real 1 cm edge.
-  // 布的截面是一圈封閉的圓角矩形：前緣、右側圓邊、後緣、左側圓邊。
-  // 這樣側面看到的是有厚度的布，不是兩片紙。中段最厚（1 cm），下擺稍薄，
-  // 邊緣再帶一點起伏；後緣用頂點色調暗，內側看起來比較深。
-  function knitScarf(points, width, thick, along, across) {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
-    const cols = across + 1;
-    const ring = cols * 2 + 2;
-    const positions = [], uvs = [], colors = [], indices = [];
-    const pushVertex = (p, u, v, frame, f, t, tone) => {
-      const { side, bin, fold } = frame;
-      const x = p.x + side.x * u + bin.x * (v + fold(f));
-      const y = p.y + side.y * u + bin.y * (v + fold(f));
-      const z = p.z + side.z * u + bin.z * (v + fold(f));
-      positions.push(x, y, z);
-      uvs.push(f, t * 4);
-      const shade = tone * THREE.MathUtils.clamp(1 + fold(f) * 11, .62, 1.36);
-      colors.push(shade, shade, shade);
+  // The section is a closed ring (front, rounded edge, back, rounded edge), so a side view shows a cloth edge. The offset follows the folded surface's own normal; the valleys are painted darker.
+  function knitScarf(width, thick, along, across) {
+    const cols = across + 1, ring = cols * 2 + 2, positions = [], uvs = [], colors = [], indices = [];
+    const dU = new THREE.Vector3(), dF = new THREE.Vector3(), n = new THREE.Vector3();
+    const at = (u, f, side, tone, t) => {
+      const here = scarfPoint(u, f), h = .004;
+      dF.subVectors(scarfPoint(u, Math.min(.5, f + h)).p, scarfPoint(u, Math.max(-.5, f - h)).p);
+      dU.subVectors(scarfPoint(Math.min(1, u + h), f).p, scarfPoint(Math.max(-1, u - h), f).p);
+      n.crossVectors(dU, dF).normalize(); // outwards on both tails
+      const half = thick * .5 * (.45 + .55 * Math.min(1, Math.abs(u) / .25)) * .8;
+      const p = here.p.addScaledVector(n, half * side);
+      positions.push(p.x, p.y, p.z); uvs.push(f + .5, t * 4);
+      const shade = tone * THREE.MathUtils.clamp(1 + here.fold * .36, .42, 1.32); colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
-      const t = i / along;
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t);
-      const up = Math.abs(tan.y) > .92 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      const bin = new THREE.Vector3().crossVectors(side, tan).normalize();
-      const pinch = THREE.MathUtils.lerp(.55, 1, Math.min(1, Math.abs(t * 2 - 1) / .35));
-      const w = width * pinch;
-      // 中段 1 cm、下擺 0.78 cm，邊緣再有一點沿長度的起伏。
-      const depth = thick * (1 - .22 * Math.pow(Math.abs(t * 2 - 1), 1.6)) * (1 + .04 * Math.sin(t * 11));
-      const half = depth / 2, bevel = half * .92;
-      const twist = (t * 2 - 1) * .30;
-      const ct = Math.cos(twist), st = Math.sin(twist);
-      const rotSide = new THREE.Vector3(side.x * ct + bin.x * st, side.y * ct + bin.y * st, side.z * ct + bin.z * st);
-      const rotBin = new THREE.Vector3(-side.x * st + bin.x * ct, -side.y * st + bin.y * ct, -side.z * st + bin.z * ct);
-      const frame = {
-        side: rotSide, bin: rotBin,
-        fold: (f) => Math.sin(t * Math.PI * 5.2) * Math.sin(f * Math.PI) * .028
-          + Math.sin(t * Math.PI * 2.3 + .6) * .008
-          + Math.sin(f * Math.PI * 3 + t * 6) * .004
-          + Math.sin(f * Math.PI * 2.6 + t * 3.1 + .5) * .016 * (.35 + .65 * Math.abs(t * 2 - 1))
-          + Math.sin(f * Math.PI * 5.4 - t * 7.3) * .004 * Math.abs(t * 2 - 1),
-      };
-      const inner = w / 2 - bevel;          // 前後緣的平面寬度
-      for (let j = 0; j < cols; j++) {       // 前緣（外側）
-        const f = j / across;
-        pushVertex(p, (f - .5) * 2 * inner, half * .92, frame, f, t, 1);
-      }
-      pushVertex(p, w / 2, 0, frame, 1, t, .94);   // 右側圓邊
-      for (let j = cols - 1; j >= 0; j--) {  // 後緣（內側，稍暗）
-        const f = j / across;
-        pushVertex(p, (f - .5) * 2 * inner, -half * .92, frame, f, t, .82);
-      }
-      pushVertex(p, -w / 2, 0, frame, 0, t, .94);  // 左側圓邊
+      const t = i / along, s = t * 2 - 1, u = Math.sign(s) * Math.pow(Math.abs(s), 1.35); // rows gather towards the hook, where the cloth bends most
+      for (let j = 0; j < cols; j++) at(u, j / across - .5, 1, 1, t);
+      at(u, .5, 0, .94, t);
+      for (let j = cols - 1; j >= 0; j--) at(u, j / across - .5, -1, .82, t);
+      at(u, -.5, 0, .94, t);
     }
-    for (let i = 0; i < along; i++) {
-      for (let k = 0; k < ring; k++) {
-        const a = i * ring + k, b = i * ring + (k + 1) % ring;
-        const c = (i + 1) * ring + k, d = (i + 1) * ring + (k + 1) % ring;
-        indices.push(a, b, c, b, d, c);
-      }
+    for (let i = 0; i < along; i++) for (let k = 0; k < ring; k++) {
+      const a = i * ring + k, b = i * ring + (k + 1) % ring, c = (i + 1) * ring + k, d = (i + 1) * ring + (k + 1) % ring;
+      indices.push(a, c, b, b, c, d);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    geo.userData.along = along;
-    geo.userData.across = across;
-    geo.userData.width = width;
-    geo.userData.thick = thick;
-    geo.userData.samples = curve.getPoints(48);
+    geo.setIndex(indices); geo.computeVertexNormals();
+    Object.assign(geo.userData, { along, across, width, thick, samples: Array.from({ length: 49 }, (_, i) => scarfPoint(i / 24 - 1, 0).p) });
     return geo;
   }
-  // 兩端各一片 8 cm 的流蘇面（貼圖帶透明），沿下擺的寬度延伸、順著尾巴方向垂下。
-  function scarfFringeGeometry(points, width, thick) {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
-    const positions = [], uvs = [], indices = [];
-    const len = .10;
-    for (const t of [0, 1]) {
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t).normalize();
-      const up = Math.abs(tan.y) > .92 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      const down = tan.clone().multiplyScalar(-1);
-      const out = new THREE.Vector3().crossVectors(side, down).normalize().multiplyScalar(thick / 2 + .0012);
-      const hw = width / 2, base = positions.length / 3;
-      const corner = (s, l) => p.clone().addScaledVector(side, s).addScaledVector(down, l).add(out);
-      const a = corner(-hw, 0), b = corner(hw, 0), c = corner(-hw, len), d = corner(hw, len);
-      for (const v of [a, b, c, d]) positions.push(v.x, v.y, v.z);
-      uvs.push(0, 1, 1, 1, 0, 0, 1, 0);
-      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  // The fringe follows the folded hem: a strip of columns hanging from it (the strand picture is transparent between the threads).
+  function scarfFringeGeometry(across) {
+    const positions = [], uvs = [], indices = [], len = .085;
+    for (const u of [-1, 1]) {
+      const base = positions.length / 3;
+      for (let j = 0; j <= across; j++) {
+        const f = j / across - .5, p = scarfPoint(u, f).p, sway = .004 * Math.sin(f * 17 + u);
+        for (const [k, v] of [[0, 1], [.5, .5], [1, 0]]) { positions.push(p.x + sway * k, p.y + .003 - len * k, p.z + sway * k); uvs.push(f + .5, v); }
+      }
+      for (let j = 0; j < across; j++) for (let r = 0; r < 2; r++) { const a = base + j * 3 + r; indices.push(a, a + 1, a + 3, a + 3, a + 1, a + 4); }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
+    geo.setIndex(indices); geo.computeVertexNormals();
     return geo;
   }
   function standPart(geo, mat, name, parent) {
@@ -5059,7 +5216,7 @@ let lanternMat = null;
     };
     standScarfMat.customProgramCacheKey = () => "room01-scarf-wool-v1";
     const fringeMat = new THREE.MeshStandardMaterial({
-      color: "#ffffff", roughness: .96, metalness: 0, side: THREE.DoubleSide,
+      color: "#b9787a", roughness: .96, metalness: 0, side: THREE.DoubleSide,
       map: scarfFringeTexture(), transparent: true, alphaTest: .35, depthWrite: false,
     });
     const baseMesh = standPart(weightedBaseGeometry(), standBaseMat, "hall-stand-base", group);
@@ -5089,10 +5246,9 @@ let lanternMat = null;
       if (kind === "scarf") {
         // 180 × 30 cm、厚 1 cm；兩條尾巴 85 cm 與 75 cm，兩端各有 8 cm 流蘇。
         const scarfWidth = .30, scarfThick = .01;
-        const line = scarfCenterline();
-        const scarf = standPart(knitScarf(line, scarfWidth, scarfThick, 48, 10), standScarfMat, "hall-stand-scarf", pivot);
+        const scarf = standPart(knitScarf(scarfWidth, scarfThick, 40, 30), standScarfMat, "hall-stand-scarf", pivot);
         scarf.castShadow = true;
-        const fringe = standPart(scarfFringeGeometry(line, scarfWidth, scarfThick), fringeMat, "hall-stand-scarf-fringe", pivot);
+        const fringe = standPart(scarfFringeGeometry(30), fringeMat, "hall-stand-scarf-fringe", pivot);
         fringe.castShadow = false;
         fringe.receiveShadow = false;
       }
@@ -5373,12 +5529,11 @@ let lanternMat = null;
       const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
     };
-    const points = [[0,0],[.085,0],[.108,.018],[.13,.075],[.135,.14],[.119,.21],[.084,.265],[.081,.28],[.073,.28],[.072,.265]]
-      .map(([x,y]) => new THREE.Vector2(x,y));
-    const potGeo = new THREE.LatheGeometry(points, 32);
+    // Paul 2026-12-23 (the pot showed flat facets and a bumpy edge): the belly is one smooth curve now and the lathe has 72 sides; the rim keeps its rounded lip.
+    const belly = new THREE.SplineCurve([[.085,0],[.108,.018],[.13,.075],[.135,.14],[.119,.21],[.084,.265]].map(([x,y]) => new THREE.Vector2(x,y))).getPoints(22);
+    const points = [new THREE.Vector2(0,0), ...belly, ...[[.0835,.272],[.0822,.278],[.0795,.281],[.0762,.281],[.0735,.278],[.0725,.265]].map(([x,y]) => new THREE.Vector2(x,y))];
+    const potGeo = new THREE.LatheGeometry(points, 72);
     const pos = potGeo.attributes.position;
-    for (let i=0;i<pos.count;i++) { const y=pos.getY(i); const d=1 + .012*Math.sin(pos.getX(i)*72 + y*21)*Math.sin(pos.getZ(i)*59 + y*9); pos.setX(i,pos.getX(i)*d);pos.setZ(i,pos.getZ(i)*d); }
-    potGeo.computeVertexNormals();
     // Soft olive glaze over a warm unglazed clay foot, with quiet tonal variation.
     const potColors=new Float32Array(pos.count*3);
     for(let i=0;i<pos.count;i++){const y=pos.getY(i), c=new THREE.Color(y<.028?0xb18c6b:y>.242?0x798771:0x879780);c.multiplyScalar(.96+.035*Math.sin(y*75+pos.getX(i)*11));c.toArray(potColors,i*3);}
@@ -5399,12 +5554,15 @@ let lanternMat = null;
       stem.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1,0,0),dir));stem.translate(mid.x,mid.y,mid.z);branches.push(tintGeometry(stem,0x695137));
     }
     addPlantPart(softMerge(branches),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),"autumn-plant-branches");
-    // One curved, pointed leaf shared by every instance; shape is geometry, not a flat square.
-    const leaf=new THREE.BufferGeometry(), vs=[], inds=[]; const steps=8;
-    for(let j=0;j<=steps;j++){const t=j/steps,w=.023*Math.pow(Math.sin(Math.PI*t),.85); for(const side of [-1,1])vs.push(side*w,t*.085,.004*Math.sin(Math.PI*t));}
-    for(let j=0;j<steps;j++){let k=j*2;inds.push(k,k+1,k+2,k+1,k+3,k+2);}
-    leaf.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));leaf.setIndex(inds);leaf.computeVertexNormals();
-    const count=6*32, leaves=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,side:THREE.DoubleSide}),count);
+    // One pointed leaf shared by every instance (2026-12-23, finer): five points across, folded a little along the midrib, the tip arching over, a gentle wave on the edge, and a pale midrib and darker
+    // base painted in vertex colours that the per-leaf colour multiplies.
+    const leaf=new THREE.BufferGeometry(), vs=[], cs=[], inds=[]; const steps=12, across=[-1,-.5,0,.5,1];
+    for(let j=0;j<=steps;j++){const t=j/steps,w=.0245*Math.pow(Math.sin(Math.PI*Math.pow(t,.82)),.9);
+      for(const s of across){const fold=.32*Math.abs(s)*w, arch=-.020*t*t, wave=.0016*Math.sin(t*15)*s*s;
+        vs.push(s*w,t*.088-.006*t*t*t,fold+arch+wave); const rib=s===0?1.22:1, v=(.74+.26*Math.min(1,t*2.2))*rib; cs.push(v,v*(s===0?1.04:1),v*.98);}}
+    for(let j=0;j<steps;j++)for(let i=0;i<4;i++){const k=j*5+i;inds.push(k,k+1,k+5,k+1,k+6,k+5);}
+    leaf.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));leaf.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));leaf.setIndex(inds);leaf.computeVertexNormals();
+    const count=6*32, leaves=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,side:THREE.DoubleSide}),count);
     leaves.name='autumn-plant-leaves'; const dummy=new THREE.Object3D();let index=0;
     const green=new THREE.Color('#7f9a45'),orange=new THREE.Color('#c66d2b'),red=new THREE.Color('#922920');
     tips.forEach((tip,i)=>{const a=i*Math.PI*2/6+.18; for(let j=0;j<32;j++){
@@ -5427,7 +5585,7 @@ let lanternMat = null;
     scene.add(group);return {group,pot,leaves,buds};
   }
   // Compact umbrella stand by the entrance: a ceramic vessel and one folded umbrella.
-  const umbrellaStand = new THREE.Group(); umbrellaStand.name='entry-umbrella-stand'; umbrellaStand.position.set(2.38,0,2.08);
+  const umbrellaStand = new THREE.Group(); umbrellaStand.name='entry-umbrella-stand'; umbrellaStand.position.set(W / 2 - .105, .006, 2.30); /* 2026-12-20: in the corner, beside the new shoe cabinet, on the tile */
   // Original hand-painted botanical ornament: cobalt, leaf green and warm ochre on ivory.
   const paintedCeramic=canvasTex(512,512,(ctx,w,h)=>{
     ctx.fillStyle='#eee2ca';ctx.fillRect(0,0,w,h);
@@ -5442,7 +5600,7 @@ let lanternMat = null;
   const standProfile=[[0,0],[.060,0],[.068,.01],[.078,.04],[.085,.11],[.080,.17],[.085,.195],[.090,.205],[.077,.205],[.071,.19],[.067,.17],[.063,.02],[0,.02]].map(([x,y])=>new THREE.Vector2(x,y));
   const vesselGeometry=new THREE.LatheGeometry(standProfile,48); const vp=vesselGeometry.attributes.position; for(let i=0;i<vp.count;i++){const x=vp.getX(i),z=vp.getZ(i),y=vp.getY(i);if(y>.015 && y<.19){const f=1+.035*Math.cos(Math.atan2(z,x)*12);vp.setX(i,x*f);vp.setZ(i,z*f);}} vesselGeometry.computeVertexNormals();
   const vessel=new THREE.Mesh(vesselGeometry,standMat);vessel.castShadow=true;vessel.receiveShadow=true;umbrellaStand.add(vessel);
-  const umbrella=new THREE.Group(); umbrella.rotation.z=.08;umbrella.position.set(0,.025,0);umbrellaStand.add(umbrella);
+  const umbrella=new THREE.Group(); umbrella.rotation.z=.08;umbrella.position.set(0,.025,0);scene.add(umbrella);
   // Paul 2026-11-21 (with his own photos): a compact folding umbrella, not a long straight one. A dusty-pink canopy gathered into a fat, crumpled tube with a seam down it and a blunt closed end, a black
   // cylindrical handle with a small silver auto-open button on its side, and a black webbing wrist loop; it stands handle up in the stand, the handle showing above the rim.
   const buildFoldingUmbrella = (umbrella, { hex, seam: seamHex, R, LEN }) => { // R: the tube's radius; LEN: its length; about 6 cm of the canopy shows above the rim
@@ -5465,10 +5623,15 @@ let lanternMat = null;
     }
   };
   buildFoldingUmbrella(umbrella, { hex: 0xb06b79, seam: 0x935664, R: .027, LEN: .27 }); // dusty pink, leaning to the left
-  umbrella.rotation.order = "ZYX"; umbrella.rotation.set(0, .6, .065); umbrella.position.set(-.029, .025, .003);
-  const umbrella2 = new THREE.Group(); umbrellaStand.add(umbrella2); // the second one, slate blue and a little shorter, leaning to the right
+  const umbrella2 = new THREE.Group(); scene.add(umbrella2); // the second one, slate blue and a little shorter
   buildFoldingUmbrella(umbrella2, { hex: 0x3f527c, seam: 0x2d3b5c, R: .027, LEN: .235 });
-  umbrella2.rotation.order = "ZYX"; umbrella2.rotation.set(0, 3.5, -.07); umbrella2.position.set(.029, .025, -.004);
+  // Paul 2026-12-22: the two folding umbrellas come back, lying in the mouth of the shoe cabinet's open flap (the middle bay: floor at y 0.382, 25.8 cm deep, 35.4 cm between the side panels), side by side and head
+  // to tail, each at 85 percent size so it fits the 35 cm width, a few degrees off square so they look set down by hand. (The stand's ceramic vessel stays in the corner, empty.)
+  { const BAY_X = W / 2 - .27, BAY_Z = 2.015, FLOOR = .124 + .748 / 3 + .009, K = .85;
+    for (const [u, dx, sign, yaw, zEnd] of [[umbrella, .085, 1, .05, -.16], [umbrella2, .17, -1, -.06, .15]]) {
+      u.scale.setScalar(K); u.rotation.order = "YXZ"; u.rotation.set(sign * Math.PI / 2, yaw, 0);
+      u.position.set(BAY_X + dx, FLOOR + .027 * K + .001, BAY_Z + zEnd);
+    } }
   scene.add(umbrellaStand);
   buildHallStand();
   buildSuitcase();
@@ -5487,7 +5650,7 @@ let lanternMat = null;
     bag.updateMatrixWorld(true); const inverse=bag.matrixWorld.clone().invert(), parts=[];
     bag.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
       geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,o.matrixWorld));
-      if (o.material.name === 'body') { const p=geo.attributes.position; geo.computeBoundingBox(); const box=geo.boundingBox, h=Math.max(.001,box.max.y-box.min.y); for(let i=0;i<p.count;i++){const t=(p.getY(i)-box.min.y)/h; p.setX(i,p.getX(i)+.012*Math.sin(Math.PI*t));} p.needsUpdate=true; geo.computeVertexNormals(); }
+      if (o.material.name === 'body') { const p=geo.attributes.position; geo.computeBoundingBox(); const box=geo.boundingBox, h=Math.max(.001,box.max.y-box.min.y); for(let i=0;i<p.count;i++){const t=(p.getY(i)-box.min.y)/h; p.setX(i,p.getX(i)+.012*Math.sin(Math.PI*t));} p.needsUpdate=true; } /* 2026-12-23: the model's own smooth normals stay; recomputing them on the unindexed copy shaded every triangle flat (visible facets) */
       const col=new THREE.Color(palette[o.material.name] || '#bb566c'), values=new Float32Array(geo.attributes.position.count*3);
       // Subtle uneven fading and darker lower fabric give the bag a lived-in cloth finish.
       geo.computeBoundingBox(); const pos=geo.attributes.position, bounds=geo.boundingBox;
@@ -5656,7 +5819,7 @@ let lanternMat = null;
     lanternInfo: () => { const globe = scene.getObjectByName("living-room-lantern"); return { fill: fill.position.toArray(), globe: globe ? globe.position.toArray() : null }; }, // QA: the room's fill light must sit at the lantern's centre
     robotPoint() { robotObj.updateWorldMatrix(true, true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(robotObj).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the window-side robot on screen
     tvScreenPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(tvScreen).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the TV screen on screen
-    wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map), sideMap: Boolean(sideMat.map), entrySideMap: Boolean(entrySideMat.map) }),
+    wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map && wallMat.map !== plaster.back), sideMap: Boolean(sideMat.map && sideMat.map !== plaster.side), entrySideMap: Boolean(entrySideMat.map && entrySideMat.map !== plaster.side), plaster: Boolean(plaster.side) }),
     dustState: () => ({ visible: dustPoints.visible, opacity: dustPoints.material.opacity, count: DUST_COUNT, beam: sunBeam.visible }),
     robotState: () => ({ expression, hopping, sleeping: robotSleeping, speaking: !robotBubble.hidden, mood: state.mood, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent, yaw: robotPivot.rotation.y, reducedMotion: still }),
     guideRobot() { scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(guidePivot), c = b.getCenter(new THREE.Vector3()).project(camera); return { min: b.min.toArray(), max: b.max.toArray(), ndc: { x: c.x, y: c.y, z: c.z }, bubble: !robotBubble.hidden && bubbleTarget === guidePivot, phrase: robotBubble.querySelector("[data-bubble-copy]").textContent }; }, // local QA only
@@ -5675,7 +5838,7 @@ let lanternMat = null;
       return { swing: { min: swing.min.toArray(), max: swing.max.toArray() }, hits: Object.entries(near).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(swing)).map(([n]) => n) };
     },
     scheduleTvWallTextures() {
-      const loadWallMaterials = () => { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); void loadLeftWallArt(); };
+      const loadWallMaterials = () => { void loadPlaster(); void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); void loadLeftWallArt(); };
       const loadWhenIdle = () => {
         if (document.visibilityState !== "visible") { document.addEventListener("visibilitychange", loadWhenIdle, { once: true }); return; }
         if ("requestIdleCallback" in window) window.requestIdleCallback(loadWallMaterials, { timeout: 2500 });

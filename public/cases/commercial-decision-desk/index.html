@@ -78,15 +78,21 @@
     html:not([data-lang="en"]) .en { display:none; }
     html[data-lang="en"] main > :not(.crumb):not(.en) { display:none; }
     html[data-lang="en"] .en { margin-top:28px; padding-top:0; border-top:0; }
+    .case-contact { margin-top:32px; padding:20px; background:#fffaf1; border:1px solid var(--line); border-radius:14px; }
+    .case-contact h2 { margin:0; padding:0; border:0; font-size:21px; }
+    .case-contact .ctas { margin-top:16px; }
+    .case-contact a:focus-visible { outline:3px solid var(--pine); outline-offset:3px; }
   </style>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/cases/commercial-decision-desk/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/cases/commercial-decision-desk/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/cases/commercial-decision-desk/">
   <script src="/seo-lang.js?v=1" defer></script>
+  <link rel="stylesheet" href="/portfolio-return.css">
+  <script defer src="/portfolio-return.js"></script>
 </head>
 <body>
   <main class="wrap">
-    <p class="crumb"><a href="/">Paul's Tradecraft</a> · Cases · Commercial Decision Desk <span class="lang-switch" aria-label="Language"><button type="button" data-set-lang="zh" aria-pressed="true">繁中</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></span></p>
+    <p class="crumb"><a data-portfolio-return="commercial-decision-desk" href="/">Paul's Tradecraft</a> · Cases · Commercial Decision Desk <span class="lang-switch" aria-label="Language"><button type="button" data-set-lang="zh" aria-pressed="true">繁中</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></span></p>
     <p class="eyebrow">CASE · COMMERCIAL DECISION</p>
     <h1>訂單看起來不錯——現在能不能承諾？</h1>
     <p class="theme-line">承諾不是憑感覺：先找出這筆交易還缺哪個答案。</p>
@@ -165,6 +171,15 @@
     <h2>主線位置</h2>
     <p>上游：<a href="/#global-business-development">海外商業開發判斷</a> · 下游：<a href="/#trade-profit-navigator">貿易利潤導航</a> · 垂直證據：<a href="/pilot-evidence/">Pilot 追蹤器</a></p>
 
+    <aside class="case-contact">
+        <h2>客戶催你確認，還缺哪份證據？</h2>
+        <p>用匿名情境說說卡在哪一步、由誰決定。請勿附上客戶名單或報價單。</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/?lang=zh#contact">和 Paul 討論</a>
+          <a class="btn btn-secondary" href="/files/Paul-Tradecraft-OnePager-ZH.pdf" download>下載一頁簡介 (PDF)</a>
+        </div>
+      </aside>
+
     <div class="en" lang="en">
       <p class="eyebrow">ENGLISH SUMMARY</p>
       <h2 style="margin-top:10px">Commercial Decision Desk — can we commit now?</h2>
@@ -206,6 +221,14 @@
       <strong>Design or usefulness claim, not a fact:</strong> missing information is never filled in as fact; the output is intended as a meeting hand-over.<br/>
       <strong>Self-reported by the author, not independently verified:</strong> the export payment practice described above.<br/>
       <strong>Not verified:</strong> win rate, revenue, ROI, cross-industry validity, or replacement of legal/credit diligence.</p>
+      <aside class="case-contact">
+        <h2>What do you still need before you can say yes?</h2>
+        <p>Describe the bottleneck and who decides. Leave out customer names and quotes.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="/?lang=en#contact">Talk to Paul</a>
+          <a class="btn btn-secondary" href="/files/Paul-Tradecraft-OnePager-EN.pdf" download>Download one-pager (PDF)</a>
+        </div>
+      </aside>
     </div>
 
     <footer>

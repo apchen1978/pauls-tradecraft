@@ -20,7 +20,7 @@ export const COPY = {
       badges: ["真實執行的紀錄，不是示範", "公司名稱已匿名", "不代表任何成效"],
       summaryTitle: "30 秒看結論",
       summary: [
-        "目標 8 家，查核後只有 6 家站得住，沒有硬湊滿。",
+        "8 家通過資料查核，負責人只留下有買方角色證據的 6 家。",
         "第一輪有 12 條說法被退，大多是把公司寫成「經銷商」，卻沒有任何網頁這樣說。",
         "6 封首次聯絡信都只是草稿，由人確認名單後才寫，最後一封也沒有寄出。",
       ],
@@ -146,7 +146,7 @@ export const COPY = {
     },
     cards: {
       no: "04", title: "這一次的數字",
-      lead: "全部來自這次執行的紀錄。數字只描述這一次，不代表這套做法的成效。",
+      lead: "8 家通過資料查核，負責人只留下有買方角色證據的 6 家。以下數字只描述這次執行，不代表普遍成效。",
       items: [
         ["13", "次 AI 助手執行", "搜尋員 3、補充員 3、資料查核 3、撰稿員 2、信件查核 2。"],
         ["約 13 分鐘", "AI 實際工作時間", "共 781 秒、178 次工具操作（搜尋、開網頁等）。從開始到結束約 67 分鐘，包含等待與人工關卡。"],
@@ -184,7 +184,7 @@ export const COPY = {
       badges: ["A record of a real run, not a demo", "Company names removed", "Not a claim about results"],
       summaryTitle: "The result in 30 seconds",
       summary: [
-        "Target 8; after the checks only 6 held up, and the list was not padded to reach 8.",
+        "Eight companies passed the data checks. The decision-maker kept the six with evidence of a buying role.",
         "12 claims were rejected in the first round, mostly companies called a “distributor” when no web page says so.",
         "The 6 first-contact letters are drafts only, written after a person confirmed the shortlist, and none was sent.",
       ],
@@ -310,7 +310,7 @@ export const COPY = {
     },
     cards: {
       no: "04", title: "The numbers from this run",
-      lead: "All from the record of this run. The numbers describe this one run, not how well the approach works.",
+      lead: "Eight companies passed the data checks. The decision-maker kept the six with evidence of a buying role. These figures describe this run only.",
       items: [
         ["13", "agent runs", "Researcher 3, enricher 3, data checks 3, writer 2, letter checks 2."],
         ["About 13 min", "of AI working time", "781 seconds and 178 tool actions (searches, page opens and so on). Start to finish took about 67 minutes, including waits and the human gate."],
@@ -525,6 +525,22 @@ function buildReflect(c) {
   return section;
 }
 
+function buildContact() {
+  const en = lang === "en";
+  const section = h("section", "orch-section");
+  const title = h("h2", null, en ? "Which AI findings need a second look?" : "哪些 AI 查核結果，還需要人再看一次？");
+  const note = h("p", null, en ? "Describe the bottleneck and who decides. Leave out customer names and quotes." : "用匿名情境說說卡在哪一步、由誰決定。請勿附上客戶名單或報價單。");
+  const actions = h("div", "orch-links");
+  const contact = h("a", null, en ? "Talk to Paul" : "和 Paul 討論");
+  contact.href = `/?lang=${lang}#contact`;
+  const pdf = h("a", null, en ? "Download one-pager (PDF)" : "下載一頁簡介 (PDF)");
+  pdf.href = `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`;
+  pdf.download = "";
+  add(actions, contact, pdf);
+  add(section, title, note, actions);
+  return section;
+}
+
 function buildLinks(c) {
   const x = c.links;
   const section = h("section", "orch-section"); section.setAttribute("aria-label", x.title);
@@ -577,6 +593,11 @@ function renderPage() {
   document.title = c.title;
   $("skip-link").textContent = c.skip;
   $("brand-link").href = `/ai-lab/?lang=${lang}`;
+  const homeLink = $("orch-home");
+  if (homeLink) {
+    homeLink.href = `/?lang=${lang}`;
+    homeLink.textContent = lang === "en" ? "← Home" : "← 回首頁";
+  }
   document.querySelectorAll("[data-language-link]").forEach((link) => link.setAttribute("aria-current", String(link.dataset.languageLink === lang ? "page" : "false")));
   const hero = h("section", "orch-hero orch-hero--split");
   const heroCopy = h("div", "orch-hero-copy");
@@ -593,7 +614,7 @@ function renderPage() {
   const summary = h("section", "orch-summary"); summary.setAttribute("aria-labelledby", "orch-summary-title");
   const summaryList = h("ul"); c.hero.summary.forEach((t) => summaryList.append(h("li", null, t)));
   add(summary, Object.assign(h("h2", null, c.hero.summaryTitle), { id: "orch-summary-title" }), summaryList);
-  $("orch-main").replaceChildren(hero, summary, buildArch(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildRethink(c), buildSpecs(c), buildLinks(c), buildGuide(c));
+  $("orch-main").replaceChildren(hero, summary, buildArch(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildRethink(c), buildSpecs(c), buildContact(), buildLinks(c), buildGuide(c));
   renderSpec(c); renderTimeline(c);
 }
 

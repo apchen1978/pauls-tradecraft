@@ -736,12 +736,14 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
     expect(pillow.min[1]).toBeGreaterThan(b.mattress.max[1] - .02);
     expect(pillow.min[1]).toBeLessThan(b.mattress.max[1]);
   }
-  expect(b.mustard, "the mustard throw stands in front of the chambray pillow").toBeTruthy();
-  expect(b.rose, "the rose throw stands in front of the oat pillow").toBeTruthy();
+  expect(b.mustard, "the ochre lumbar stands in front of the sage throw").toBeTruthy();
+  expect(b.sage, "the sage throw stands in front of the sleeping pillows").toBeTruthy();
   expect(b.mustard.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
   expect(b.mustard.max[1]).toBeLessThan(b.mattress.max[1] + .42);
-  expect(b.rose.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
-  expect(b.rose.max[1]).toBeLessThan(b.mattress.max[1] + .42);
+  expect(b.sage.min[1]).toBeGreaterThan(b.mattress.max[1] - .03);
+  expect(b.sage.max[1]).toBeLessThan(b.mattress.max[1] + .42);
+  expect(b.sage.max[1], "the middle sage throw sits taller than the front lumbar").toBeGreaterThan(b.mustard.max[1]);
+  expect(b.mustard.max[2], "the lumbar sits further forward than the sage throw").toBeGreaterThan(b.sage.max[2]);
   expect(b.throw.max[0]).toBeLessThan(2); // the folded wall edge stays inside the room
   expect(b.throw.max[2] - b.mattress.max[2]).toBeLessThan(.12); // the hem falls close to the foot
   expect(b.throw.min[1]).toBeGreaterThan(.18); // the hem hangs down over the foot and the sides, and stops above the feet
@@ -750,17 +752,17 @@ test("bed soft goods: the duvet drapes over the mattress without touching the fr
   expect(b.throw.max[2] - b.throw.min[2]).toBeLessThan(.8); // a runner at the foot, not a second blanket
 });
 
-test("the mustard and rose throws stand centred on the sleeping pillows", async ({ page }) => {
+test("the sage throw and ochre lumbar sit in a three-tier bed layer", async ({ page }) => {
   await enter(page);
   await page.waitForFunction(() => window.__bedroom.throwPillowFit()?.painted, null, { timeout: 30000 });
   const fit = await page.evaluate(() => window.__bedroom.throwPillowFit());
-  expect(fit.roseColor, "dried rose").toBe("#c4877c");
-  expect(fit.mustardColor, "mustard ochre").toBe("#c99a3b");
-  expect(fit.chambrayColor, "chambray blue").toBe("#8fa9c4");
+  expect(fit.sageColor, "greyed sage (2026-12-23)").toBe("#8b8c7a");
+  expect(fit.mustardColor, "soft camel (2026-12-23)").toBe("#b38b58");
+  expect(fit.chambrayColor, "muted slate-chambray").toBe("#8297ab");
   expect(fit.oatColor, "the oat sleeping pillow stays").toBe("#e8dfcf");
-  expect(fit.weaveOwn, "the rose weave is its own cloth").toBe(true);
+  expect(fit.weaveOwn, "the sage and lumbar weaves are their own cloth").toBe(true);
   // Test the outer bearing points as well as the middle of each loaded edge.
-  for (const depths of [fit.roseSeatMm, fit.mustardSeatMm]) {
+  for (const depths of [fit.sageSeatMm, fit.mustardSeatMm]) {
     expect(depths).toHaveLength(11);
     for (const depth of depths) {
       expect(depth).toBeGreaterThanOrEqual(4);
@@ -768,31 +770,31 @@ test("the mustard and rose throws stand centred on the sleeping pillows", async 
     }
   }
   // Bottoms press 4–16 mm into the duvet. The foot runner stays in that range too.
-  for (const [key, mm] of [["roseEmbedMm", 14.7], ["mustardEmbedMm", 14.3], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
+  for (const [key, mm] of [["sageEmbedMm", 11.6], ["mustardEmbedMm", 12.5], ["sleepEmbedMm", 10.2], ["throwEmbedMm", 8]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(4);
     expect(fit[key], key).toBeLessThanOrEqual(16);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
-  // Backs rest on the sewn sleeping pillows: a few millimetres in, not a deep clip.
-  for (const [key, mm] of [["mustardBackPressMm", 5.1], ["roseBackPressMm", 5]]) {
+  // Backs rest on the layer behind them: a few millimetres in, not a deep clip.
+  for (const [key, mm] of [["mustardBackPressMm", 6.2], ["sageBackPressMm", 2.6]]) {
     expect(fit[key], key).toBeGreaterThanOrEqual(0);
     expect(fit[key], key).toBeLessThanOrEqual(8);
     expect(fit[key], key).toBeCloseTo(mm, 1);
   }
-  expect(fit.mustardSleepGapMm).toBeCloseTo(8, 1);
-  expect(fit.roseSleepGapMm).toBeCloseTo(4.4, 1);
-  // About 17° off vertical, inside 15–20°, with a 3–6° tilt in opposite directions.
-  for (const key of ["mustardLeanDeg", "roseLeanDeg"]) {
-    expect(fit[key], key).toBeGreaterThanOrEqual(15);
-    expect(fit[key], key).toBeLessThanOrEqual(20);
-    expect(fit[key], key).toBeCloseTo(17.2, 1);
-  }
-  expect(fit.mustardTiltDeg).toBeCloseTo(-4.6, 1);
-  expect(fit.roseTiltDeg).toBeCloseTo(4.6, 1);
-  expect(Math.abs(fit.mustardTiltDeg)).toBeGreaterThanOrEqual(3);
-  expect(Math.abs(fit.mustardTiltDeg)).toBeLessThanOrEqual(6);
-  expect(Math.abs(fit.roseTiltDeg)).toBeGreaterThanOrEqual(3);
-  expect(Math.abs(fit.roseTiltDeg)).toBeLessThanOrEqual(6);
+  expect(fit.mustardSleepGapMm).toBeCloseTo(142.9, 1);
+  expect(fit.sageSleepGapMm).toBeCloseTo(8, 1);
+  // Sage leans back about 19° and yaws 8–12° so it reads casual against the left sleeping pillow.
+  expect(fit.sageLeanDeg).toBeGreaterThanOrEqual(15);
+  expect(fit.sageLeanDeg).toBeLessThanOrEqual(22);
+  expect(fit.sageLeanDeg).toBeCloseTo(19, 1);
+  expect(fit.mustardLeanDeg).toBeGreaterThanOrEqual(15);
+  expect(fit.mustardLeanDeg).toBeLessThanOrEqual(22);
+  expect(fit.mustardLeanDeg).toBeCloseTo(20.1, 1);
+  expect(fit.sageYawDeg).toBeGreaterThanOrEqual(8);
+  expect(fit.sageYawDeg).toBeLessThanOrEqual(12);
+  expect(fit.sageYawDeg).toBeCloseTo(10, 1);
+  expect(fit.mustardTiltDeg).toBeCloseTo(-5.2, 1);
+  expect(fit.sageTiltDeg).toBeCloseTo(10, 1);
   // The duvet itself stays off the mattress, frame, headboard and nightstand.
   expect(fit.duvetMattressMm).toBeCloseTo(1.9, 1);
   expect(fit.duvetMattressMm).toBeGreaterThan(0);
@@ -802,21 +804,21 @@ test("the mustard and rose throws stand centred on the sleeping pillows", async 
   expect(fit.duvetHeadMm).toBeGreaterThan(0);
   expect(fit.duvetNightstandMm).toBeCloseTo(49.9, 1);
   expect(fit.duvetNightstandMm).toBeGreaterThan(0);
-  // The throws do not meet, and they stay clear of the mattress, frame, headboard and foot strip.
-  expect(fit.mattressClearanceMm).toBeCloseTo(51.9, 1);
+  // The throws stay clear of the mattress, frame, headboard and foot strip; piping does not z-fight.
+  expect(fit.mattressClearanceMm).toBeCloseTo(55.3, 1);
   expect(fit.mattressClearanceMm).toBeGreaterThan(0);
-  expect(fit.frameClearanceMm).toBeCloseTo(271.9, 1);
+  expect(fit.frameClearanceMm).toBeCloseTo(275.3, 1);
   expect(fit.frameClearanceMm).toBeGreaterThan(0);
-  expect(fit.headboardClearanceMm).toBeCloseTo(418.2, 1);
+  expect(fit.headboardClearanceMm).toBeCloseTo(403.5, 1);
   expect(fit.headboardClearanceMm).toBeGreaterThan(0);
-  expect(fit.throwClearanceMm).toBeCloseTo(210, 0);
+  expect(fit.throwClearanceMm).toBeCloseTo(6.7, 1);
   expect(fit.throwClearanceMm).toBeGreaterThan(0);
-  expect(fit.pipingClearanceMm).toBeCloseTo(204.4, 0);
+  expect(fit.pipingClearanceMm).toBeCloseTo(91.8, 0);
   expect(fit.pipingClearanceMm).toBeGreaterThan(0);
-  expect(fit.footStripClearanceMm).toBeCloseTo(1344.1, 0);
+  expect(fit.footStripClearanceMm).toBeCloseTo(1220.1, 0);
   expect(fit.footStripClearanceMm).toBeGreaterThan(0);
-  expect(fit.sleepingClearanceMm).toBeCloseTo(4.4, 1);
-  expect(fit.addedVertices).toBe(1116);
+  expect(fit.sleepingClearanceMm).toBeCloseTo(8, 1);
+  expect(fit.addedVertices).toBe(3696); // 2026-12-23: a finer grid for the knife-edge shape and its creases
   expect(fit.addedMeshes).toBe(2);
   const info = await page.evaluate(() => window.__bedroom.info());
   expect(info.vertices).toBeLessThanOrEqual(CAPS.vertices);
@@ -1281,11 +1283,11 @@ test("Room 02 the record player by the window plays side A on a real piano when 
   await expect(page.locator("#propStory")).toContainText("防火梯的雨");
   await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).notes, { timeout: 15000, message: "side B plays notes" }).toBeGreaterThan(12);
   await page.waitForTimeout(1500);
-  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [6, "雨霽首班車"], [4, "早安咖啡"], [5, "金色潮汐"], [0, "布魯克林窗台"]]) { // taps round the seven pieces and back to the first
+  for (const [side, title] of [[2, "追劇夜"], [3, "夜戰"], [6, "雨霽首班車"], [7, "留燈的人"], [4, "早安咖啡"], [5, "金色潮汐"], [0, "布魯克林窗台"]]) { // taps round the eight pieces and back to the first
     await page.mouse.click(spot.x, spot.y);
     await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "every tap goes to the next piece" }).toBe(side);
     expect((await page.evaluate(() => window.__bedroom.recordState())).title).toBe(title);
-    if (side === 6) {
+    if (side === 6 || side === 7) {
       await expect.poll(() => page.evaluate(() => window.__bedroom.recordState().currentTime), { timeout: 15000 }).toBeGreaterThan(.15);
       await expect(page.locator("#propStory")).toContainText(title);
     }
@@ -1356,7 +1358,7 @@ test("Room 02 late-night game: the record starts with the 夜戰 EDM loop in the
   await expect(page.locator("#propStory")).toContainText("夜戰");
   await page.waitForTimeout(1500);
   await page.mouse.click(spot.x, spot.y);
-  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, Morning Pour" }).toBe(4);
+  await expect.poll(async () => (await page.evaluate(() => window.__bedroom.recordState())).side, { timeout: 8000, message: "the second tap goes to the next piece, First Train After Rain" }).toBe(6);
   await page.evaluate(() => window.__bedroom.stopRecord());
   expect(errors).toEqual([]);
 });

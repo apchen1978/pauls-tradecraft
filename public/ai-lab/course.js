@@ -308,6 +308,9 @@ function render(section) {
   const lead = el("p", "sub", x.lead); lead.id = "c24-lead";
   const meta = el("p", "demo", `${x.minutes}。${x.demo}`);
   section.append(no, title, lead, meta);
+  const practice = el("a", "text-link", lang() === "en" ? "Review a tea shop reply before it goes out →" : "實作：替雲霧茶室把關一封回覆 →");
+  practice.href = `tea-review/?lang=${lang()}&from=course`;
+  section.append(practice);
   x.lessons.forEach((l) => section.append(buildLesson(x, l)));
   const nets = el("section", "course-nets");
   nets.setAttribute("aria-labelledby", "course-nets-title");

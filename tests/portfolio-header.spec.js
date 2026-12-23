@@ -17,8 +17,9 @@ for (const width of [390, 1280]) {
     expect(destinations).not.toContain("#garage-branch-light-tech");
     expect(new Set(destinations).size).toBe(destinations.length);
     expect(destinations).toEqual(expect.arrayContaining([
-      "#top", "#selected-works", "#showcase", "#works", "#ai-lab", "#garage",
-      "#everyday-workshop", "#capabilities", "#trade-notes", "#about",
+      "#top", "#selected-works", "#about", "#explore-work",
+      "/?lang=zh&view=business", "/?lang=zh&view=lab", "/?lang=zh&view=arts", "/?lang=zh&view=more",
+      "/?lang=zh&view=more#garage-branch-light-tech",
     ]));
 
     await page.keyboard.press("Tab");
@@ -40,10 +41,10 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("the header has no contact link; language stays a single zh/en control", async ({ page }) => {
+test("the menu contains the contact link; language stays a single zh/en control", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=en");
-  await expect(page.locator('header a[href="#contact"]')).toHaveCount(0);
+  await expect(page.locator('#portfolio-destinations a[href="#contact"]')).toHaveText("Contact Paul");
   const lang = page.locator("header .portfolio-lang");
   await expect(lang).toBeVisible();
   await expect(lang).toContainText("中");
@@ -54,3 +55,60 @@ test("the header has no contact link; language stays a single zh/en control", as
   await lang.click();
   await expect(lang.locator(".is-current")).toHaveText("中");
 });
+
+for (const width of [390, 1440]) {
+  for (const [lang, label] of [["zh", "藝文典藏"], ["en", "Arts collection"]]) {
+    test(`arts collection is reachable from the collapsed menu at ${width}px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/?lang=${lang}`);
+      const trigger = page.locator("header button[aria-expanded]");
+      await trigger.click();
+      const link = page.locator(`#portfolio-destinations a[href="/?lang=${lang}&view=arts"]`);
+      await expect(link).toHaveCount(1);
+      expect((await link.innerText()).replace(/\u200b/g, "")).toBe(label);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", `/?lang=${lang}&view=arts`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`lang=${lang}&view=arts`));
+      const heading = page.locator("#top h1");
+      await expect(heading).toBeVisible();
+      expect((await heading.innerText()).replace(/\u200b/g, "")).toBe(label);
+      await expect(page.locator("#showcase")).toBeAttached();
+      await expect(page.locator("#portfolio-destinations")).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+}
+
+
+for (const width of [390, 1440]) {
+  for (const [lang, label] of [["zh", "互動遊樂場"], ["en", "Interactive Playground"]]) {
+    test(`playground jumps directly to light-tech toys (${lang}, ${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/?lang=${lang}`);
+      const trigger = page.locator("header button[aria-expanded]");
+      const menu = page.locator("#portfolio-destinations");
+      const href = `/?lang=${lang}&view=more#garage-branch-light-tech`;
+      await trigger.click();
+      const link = menu.locator(`a[href="${href}"]`);
+      await expect(link).toHaveCount(1);
+      expect((await link.innerText()).replace(/\u200b/g, "")).toBe(label);
+      await expect(link).toBeInViewport();
+      if (width===1440) await link.press("Enter");
+      else await link.click();
+      await expect(page).toHaveURL(new RegExp(`lang=${lang}&view=more#garage-branch-light-tech$`));
+      await expect(menu).toBeHidden();
+      const section = page.locator("#garage-branch-light-tech");
+      await expect(section.getByRole("heading", { level: 3 })).toBeInViewport();
+      await expect(section.locator("article").first()).toHaveAttribute("id", "garage-mg-mini-demo");
+      await expect(section.locator("#mg-spotlight")).toBeInViewport();
+      await expect(page.locator('main a[href*="/mg-mini-demo/"]:visible')).toHaveCount(1);
+      await expect(section.locator('a[href*="wordforge.html"]')).toBeAttached();
+      await expect(section.locator('a[href*="jumpverse.html"]')).toBeAttached();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.goBack();
+      await expect(page.locator(".hero-start")).toBeVisible();
+    });
+  }
+}

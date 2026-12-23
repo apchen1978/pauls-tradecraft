@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // Paul 2026-12-14: animations that exist are shown, and the page gets quiet motion on phones and desktops.
 for (const [name, width, height] of [["phone", 390, 844], ["desktop", 1440, 900]]) {
-  test(`${name}: the market-signal animation is in the open path and plays when it scrolls into view`, async ({ page }) => {
+  test(`${name}: the market-signal animation is in the open path on Business tools and plays when it scrolls into view`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/?lang=zh");
+    await page.goto("/?lang=zh&view=business");
     const figure = page.locator(".decision-flow").first();
     await expect(page.locator("details:has(.decision-flow)")).toHaveCount(0);
     await expect(figure).toHaveAttribute("data-started", "false");
@@ -59,8 +59,9 @@ test("reduced motion: no reveal hiding, the figure is simply finished, the sheen
   await page.goto("/?lang=zh", { waitUntil: "networkidle" });
   await expect(page.locator("html.reveal-ready")).toHaveCount(0);
   await expect(page.locator(".reveal-wait")).toHaveCount(0);
-  await expect(page.locator(".decision-flow").first()).toHaveAttribute("data-complete", "true");
   const duration = await page.evaluate(() => getComputedStyle(document.querySelector(".hero-aurora")).animationDuration);
   expect(parseFloat(duration)).toBeLessThan(0.01);
+  await page.goto("/?lang=zh&view=business", { waitUntil: "networkidle" });
+  await expect(page.locator(".decision-flow").first()).toHaveAttribute("data-complete", "true");
   await context.close();
 });

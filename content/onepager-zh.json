@@ -4,53 +4,49 @@
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
   "kicker": "Paul Chen · 國際業務 × AI · 國際業務暨行銷總監",
-  "title": "從產品到市場，把商務判斷做成團隊用得上的工具。",
-  "positioning": "選路 · 選人 · 能不能承諾 · 算不算得過",
-  "subtitle": "累積 15 年國際業務、通路與團隊管理經驗，以政大會計的訓練看毛利與風險。從選市場、找買家到報價與交付，把現場經驗變成團隊能用、負責人能核對的流程。",
+  "title": "把判斷教給 AI，把經驗留給團隊。",
+  "positioning": "查核買家 · 開拓市場 · 評估收款風險",
+  "subtitle": "我把海外開發的經驗整理成團隊能接手的流程。AI 找線索、列出來源，主管根據證據決定下一步。",
   "stats": [
     {
       "value": "955",
-      "label": "TOEIC（2019）· 跨國商務英文實戰"
+      "label": "TOEIC（2019）· 商務英文"
     },
     {
       "value": "15年",
-      "label": "國際業務、通路與團隊管理（含總監歷練）"
+      "label": "國際業務、通路開發與帶隊經驗"
     },
     {
       "value": "NCCU",
-      "label": "政大會計 · 毛利風控與商務底層邏輯"
+      "label": "政大會計 · 成本與風險管理"
     }
   ],
-  "servicesTitle": "WHAT I HELP MOVE FORWARD · 我能一起推進什麼",
+  "servicesTitle": "我如何帶團隊做判斷",
   "services": [
-    "國際業務判斷 — 報價與簽約前，把邊際貢獻、付款條件、交期責任與關鍵缺口攤在同一張桌，讓負責人憑證據拍板。",
-    "把做法變成工具 — 將老手腦中的選客、核價與覆核標準，封裝成可複製的工作台與表單，新人也能穩定上手。",
-    "用 AI 又不失控 — 先跑通人工判斷再分段交給 agent；資料邊界、覆核關卡與決策紀錄從第一天就寫死。"
+    "國際業務判斷 — 先分清經銷商、製造商和實際採購者，再決定哪家公司值得聯絡。",
+    "把經驗做成工具 — 把起訂量、驗廠要求和供貨能力放在一起，讓同事看懂推薦順序為何改變。",
+    "AI 查證與人工覆核 — 每條說法都要附來源。證據不足就退回重查，名單交由負責人確認。"
   ],
-  "deliverablesTitle": "WHAT THE TEAM LEAVES WITH · 團隊最後帶走什麼",
+  "deliverablesTitle": "團隊可以接手的三份資料",
   "deliverables": [
     {
-      "title": "決策基準單頁化",
-      "body": "目標、門檻、已知與未知收進同一張檢核畫面，團隊開會五分鐘對齊卡點。"
+      "title": "買家查核表",
+      "body": "記下每家公司的採購角色、資料來源和保留或排除的理由。"
     },
     {
-      "title": "交接即用的工具組",
-      "body": "不是停在簡報裡的方法論，而是有欄位、有維護窗口、現場就能打開跑的輕量工具。"
+      "title": "市場開發簡報",
+      "body": "列出優先市場、通路和待查線索，附上下一個要問買家的問題。"
     },
     {
-      "title": "可追溯的行動清單",
-      "body": "清楚標出待補證據、下一個該問買家或工廠的問題，以及保留給負責人的拍板點。"
+      "title": "付款條件比較表",
+      "body": "對照收款日、最高墊款與可用額度，標出需要主管核准的條件。"
     }
   ],
-  "leverageTitle": "HOW I WORK · 人定標準，AI 加速驗證",
-  "leverage": "方向、風險底線與驗收標準由我定調；先做出可點擊原型，再調度多個 AI agents 從業務、財務與實作角度交叉挑戰，逐項核驗過關才交付上線。",
-  "garageLabel": "ROOMVERSE SESSIONS · YOUTUBE 製作與發行",
-  "garageTitle": "把空間、音樂與故事做成能公開發行的內容。",
-  "garageBody": "我定企劃與敘事，帶 AI 夥伴把互動 3D 空間與原創配樂做成一小時陪伴影片、電影感短片。從分鏡、字幕、縮圖到 YouTube 上架與驗收，已有《雨霽首班車》《慢一格》等公開作品。",
-  "garageHref": "https://www.youtube.com/channel/UCF42KalzdEG_GT5umgqXUcg",
-  "worksTitle": "主力作品，可以直接打開試試",
-  "worksHref": "https://paulstradecraft.com/#showcase",
-  "worksLead": "從第一張訂單出發，先找買家、算利潤、看清承諾，再看 3D 空間體驗與 AI 實務。",
+  "leverageTitle": "一次真實退件",
+  "leverage": "第一輪退回的 12 條說法中，有 10 條把公司列為經銷商，來源卻沒有這麼寫。這正是人工覆核要追問的地方。",
+  "worksTitle": "三大旗艦作品",
+  "worksHref": "https://paulstradecraft.com/?lang=zh#selected-works",
+  "worksLead": "點選作品，查看查核紀錄或親手試做決策。",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -73,22 +69,18 @@
     "supplier-scorecard"
   ],
   "works": [
-    "海外客戶開發 — 從單一產品切入，排出優先買家名單、排除不適配者，並標明待補證據。",
-    "商務決策工作台 — 承諾接單前，同頁核對邊際貢獻、收款條件與未知缺口，支撐負責人拍板。",
-    "貿易利潤導航 — 拆解出口前費用、資金佔用與關稅敏感度，一眼揪出最傷邊際貢獻的假設。",
-    "供應商評級台 — 先過合規與交期硬門檻，再比較品質與成本；關鍵證據未齊不指定主廠。",
-    "ROOMVERSE 3D — 走進四座互動光影空間，即時換牆、調光、賞畫聽曲，把產品規格轉譯為空間感。",
-    "AI Lab — 涵蓋個人到企業導入實務與 AI Orchestrator 編排：AI 分工覆核，報價或暫緩由人拍板。"
+    "TradeRadar｜海外商機雷達 — 同一只旅行背包，從 100 件試單改成 500 件並接受驗廠，優先市場和買家會怎麼變？切換供貨條件，找出下一步要查的證據。",
+    "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
+    "離港之前 — 客戶晚付 30 天，公司得先墊多少錢？試談付款條件，比較準時和延遲收款的最高墊款，看看哪個方案會超過可用額度。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/cases/overseas-lead-discovery/?lang=zh",
-    "https://paulstradecraft.com/cases/commercial-decision-desk/",
-    "https://apchen1978.github.io/trade-profit-navigator-demo/?case=gulf-001",
-    "https://paulstradecraft.com/prototype/supplier-scorecard/?lang=zh",
-    "https://paulstradecraft.com/prototype/roomverse-3d/?lang=zh",
-    "https://paulstradecraft.com/ai-lab/?lang=zh"
+    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh",
+    "https://paulstradecraft.com/prototype/before-sailing/?lang=zh"
   ],
-  "processTitle": "START WITH ONE QUESTION · 從一個問題開始",
-  "process": "從一個卡住現場的問題開始——一筆拿不準毛利的報價、一條待開拓的新市場，或想導入 AI 的業務流程。先拆清卡點，再決定最小可落地的下一步。",
-  "disclaimer": "示範案例使用範例資料，成效未驗證。"
+  "processTitle": "從第一張海外訂單開始",
+  "process": "如果明天只能跟進一家買家，你會選誰？帶著產品和供貨條件，一起找出支持這個決定的證據。",
+  "disclaimer": "示範案例使用範例資料，成效未驗證。",
+  "leadDemo": "八家通過查核，為什麼只留六家？",
+  "leadHref": "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh#orch-cards-title"
 }

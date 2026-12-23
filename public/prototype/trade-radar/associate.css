@@ -48,3 +48,13 @@
 .day-lab span{display:block;color:#80521f;font-size:11px;letter-spacing:.1em}
 .day-lab strong{font-size:15px}
 .day-lab:hover strong{text-decoration:underline;text-underline-offset:4px}
+
+#handoff-check {border-block:1px solid #cad7cf;padding:16px 0;scroll-margin-top:6rem}
+#handoff-check h2 {font-size:1.3rem;color:#173b35;line-height:1.4;margin:0 0 8px}
+#handoff-check .handoff-price {color:#7b542c;font-size:.85rem;margin-top:5px}
+.handoff-controls {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-block:12px}
+.handoff-controls button {min-height:44px;padding:6px 3px;font-size:.9rem;background:#fffdf7;border:1px solid #6c9389;color:#164a40;line-height:1.3}
+.handoff-controls button[aria-pressed=true] {background:#174e45;color:white;border-color:#174e45}
+.handoff-controls button:focus-visible {outline:3px solid #975015;outline-offset:2px}
+#handoff-check [data-answer] {font-size:1rem;line-height:1.65;color:#17483f}
+#handoff-check [hidden] {display:none}

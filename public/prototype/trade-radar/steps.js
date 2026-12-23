@@ -1,0 +1,79 @@
+// The answer first: who to look for, the first question and why, then one thing to do next. Reads and presses
+// what is already on the page; owns no terms and no scores.
+const steps=[['Product','選產品'],['Supply terms','改條件'],['First company','看先找誰'],['Buyer practice','和買家練習']]
+
+// term: the one change that tells each market's story. ask: a real line from that buyer's conversation.
+const guides={
+  ae:{item:['This wallpaper','這款壁紙'],term:['#wallWidth','106'],try:['Try: offer 106 cm only','試試：只供 106 cm'],name:['Layla Haddad','Layla Haddad'],art:'haddad',box:'wallRehearsal',ask:['How do you compare the rolls before they leave?','貴公司出貨前，怎麼比對每一卷？']},
+  de:{item:['This curtain','這款窗簾'],term:['#curtainSupply','finished'],try:['Try: finished curtains only','試試：只供成品簾'],name:['Jens Albrecht','Jens Albrecht'],art:'albrecht',box:'curtainRehearsal',ask:['Was the test done on a finished curtain, or only on the fabric?','測的是做好的窗簾，還是只有布？']},
+  us:{item:['This suitcase','這只行李箱'],term:['#luggageSpares','none'],try:['Try: no spare parts','試試：不附備品'],name:['Ray Coleman','Ray Coleman'],art:'coleman',box:'luggageRehearsal',ask:['Who pays the postage?','郵資誰付？']},
+  sg:{item:['This backpack','這只背包'],term:['#moq','500'],try:['Try: MOQ 500','試試：起訂量 500'],name:['Marcus Tan','Marcus Tan'],art:'tan',box:'backpackRehearsal',ask:['Is that leaving your factory, or arriving at my warehouse in Singapore?','是出廠，還是到我新加坡的倉庫？']},
+  jp:{item:['This pet bowl','這個水碗'],term:['#petMoq','300'],try:['Try: MOQ 300','試試：起訂量 300'],name:['Haruka Sato','佐藤 遥'],art:'sato',box:'petRehearsal',ask:['could you confirm the minimum per colour and the restock lead time?','可以先確認每色最低量和補貨時間嗎？']},
+  uk:{item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']}
+}
+export const teasers=Object.fromEntries(Object.entries(guides).map(([k,g])=>[k,g.ask]))
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+
+// Done marks are kept per product for this visit only. Nothing is stored and nothing is scored.
+const seen=new Map()
+let current=null
+export function markStep(step,market=current){
+  if(!market) return
+  if(!seen.has(market)) seen.set(market,new Set([1]))
+  seen.get(market).add(step)
+}
+export const forgetSteps=()=>seen.clear()
+
+// state: {market, zh, lead:{name,where,role,tier,tierText,ask}|null, complete, terms, why (trusted), fits, paused}
+export function renderSteps(host,card,state){
+  const {market,zh,lead,paused}=state, g=guides[market]
+  current=market??null
+  host.hidden=!g
+  card.hidden=!g
+  if(!g) return
+  markStep(1)
+  const t=(en,cn)=>zh?cn:en, p=pair=>esc(pair[zh?1:0]), done=seen.get(market)
+  const now=[2,3,4].find(n=>!done.has(n))??5
+  const [text,act]={
+    2:[p(g.try),'try'],
+    3:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
+    4:[t(`Practise with ${p(g.name)}`,`和 ${p(g.name)} 練習`),'talk'],
+    5:[t('Next product','下一個產品'),'next']
+  }[now]
+  const cell=(cls,k,v)=>`<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`
+  const answer=lead?
+      cell('ans-who',t(`${p(g.item)}: look for`,`${p(g.item)}，先找`),`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span><span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span></span>`)
+      +cell('ans-ask',t('First question','第一句問'),esc(lead.ask))
+      +cell('ans-why',t('Why','為什麼'),state.why||esc(state.fits))
+    :cell('ans-who',t(`${p(g.item)}: look for`,`${p(g.item)}，先找`),`<strong>${state.complete?t('Nobody yet','目前沒有合適的對象'):t('Not ready','還不能判斷')}</strong>`)
+      +cell('ans-ask',t('Next','下一步'),state.complete?t('It is fine to hold. Change one term, or keep the lead and wait. Do not quote yet.','可以先暫緩。改一項條件，或先留著線索，暫時不要報價。'):t('Hold for now. Fill in the missing number first.','先暫緩，把空白的數字補上。'))
+      +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')
+  const html=`<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
+    <dl role="status">${answer}</dl>
+    <div class="ans-do"><button type="button" data-step-do="${act}">${text}</button>${now===5?`<small>${t('One full round done.','走完一輪了。')}</small>`:`<small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
+  if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
+  host.setAttribute('aria-label',t('The answer, and what to do next','先看答案，再看下一步'))
+  const talk=`<img src="${g.art}-neutral-480.webp" width="56" height="56" alt=""><div><small>${t('Simulated buyer','模擬買家')}</small><b>${p(g.name)}</b><p>${t('“','「')}${esc((s=>s[0].toUpperCase()+s.slice(1))(g.ask[zh?1:0]))}${t('”','」')}</p></div>
+    <button type="button" data-step-do="talk" ${paused?'disabled':''}>${paused?t('Company excluded','公司已排除'):t('Practise','開始練習')}</button>`
+  card.classList.toggle('is-now',now===4)
+  if(card.dataset.html!==talk){card.dataset.html=talk;card.innerHTML=talk}
+}
+
+// act: {products, terms, open, reset, next}
+export function bindSteps(root,act){
+  root.addEventListener('click',e=>{
+    const step=e.target.closest('[data-step]')?.dataset.step, what=e.target.closest('[data-step-do]')?.dataset.stepDo
+    const g=guides[current]
+    if(!g||(!step&&!what)) return
+    if(step==='1') return act.products()
+    if(step==='2') return act.terms()
+    if(step==='3'||what==='open') return act.open()
+    if(what==='try') return act.terms(g.term)
+    if(what==='reset') return act.reset()
+    if(what==='next') return act.next()
+    const box=document.getElementById(g.box)
+    box.querySelector('.rh-start')?.click()
+    box.scrollIntoView({block:'start'})
+    box.querySelector('.rh-line,.rh-note')?.focus?.({preventScroll:true})
+  })
+}

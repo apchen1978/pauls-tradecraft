@@ -1,16 +1,15 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
-// Paul 2026-12-19: the fifth of the top five works (多 agent 實錄) joins the main line, right after TradeRadar.
 // Every figure here is from the real run recorded on /ai-lab/orchestration/ (trace.jsonl and its step notes).
 export default function OrchestrationFeature() {
   const { lang } = useLang();
   const en = lang === "en";
   return (
-    <section id="multi-agent-run" aria-labelledby="multi-agent-run-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] px-4 pb-3 md:px-6 md:pb-6">
+    <section id="multi-agent-run" aria-labelledby="multi-agent-run-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] px-4 py-4 md:px-6 md:pb-6">
       <a
-        href={`/ai-lab/orchestration/?lang=${lang}`}
-        className="group mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-r from-[#1d2a24] to-[#111f1c] text-bone transition-colors hover:border-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr] lg:max-w-6xl"
+        href={`/ai-lab/orchestration/?lang=${lang}#orch-summary-title`}
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-r from-[#1d2a24] to-[#111f1c] text-bone transition-colors hover:border-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-40 overflow-hidden md:h-full">
           <img
@@ -19,7 +18,7 @@ export default function OrchestrationFeature() {
             sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
             width="800"
             height="450"
-            alt={en ? "A desk under lamps with a map, a compass, papers marked with red crosses, a magnifying glass and a stack of sealed letters" : "檯燈下的書桌：地圖、羅盤、畫了紅叉的文件、放大鏡和一疊封好的信"}
+            alt={en ? "A desk under lamps with a map, a compass, papers marked with red crosses, a magnifying glass, and a stack of sealed letters" : "檯燈下的書桌：地圖、羅盤、畫了紅叉的文件、放大鏡和一疊封好的信"}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -35,27 +34,30 @@ export default function OrchestrationFeature() {
           </p>
           <div className="space-y-1">
             <h2 id="multi-agent-run-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
-              {en ? "Multi-agent run" : "多 agent 實錄"}
+              {en ? "Finding industrial lighting buyers in the UAE" : "四個 AI 助手，尋找阿聯酋工業照明買家"}
             </h2>
-            <p className="text-sm tracking-wide text-ondark/80">
-              {en ? "Four AI agents split the search for overseas distributors" : "四個 AI 分工找海外經銷商"}
-            </p>
           </div>
-          <div className="space-y-1 md:space-y-1.5">
-            <p className="text-base font-semibold leading-tight lg:text-lg">
-              {en ? "If AI splits the search for buyers, how far can you trust the result?" : "讓 AI 分工找買家，結果能信到什麼程度？"}
-            </p>
-            <p className="text-sm leading-5 text-ondark md:leading-relaxed lg:text-base">
-              {en
-                ? "To win a first overseas order, you first need the right buyers. In this run, 12 claims failed the first check, and only 6 of the 8 target companies held up. A person confirmed the shortlist, and no letter was sent."
-                : "想拿到第一張海外訂單，得先找對買家。這次實際跑下來，第一輪就有 12 條說法查核沒過，目標 8 家只有 6 家站得住；名單由人確認，信一封都沒寄。"}
-            </p>
-          </div>
+          <dl className="grid w-full grid-cols-2 gap-3 border-y border-gold/25 py-3">
+            {[
+              [en ? "Claims rejected per round" : "三輪各退回的說法數", "12 → 7 → 0"],
+              [en ? "Checked → shortlisted" : "通過查核 → 人工保留", "8 → 6"],
+            ].map(([label, value]) => (
+              <div key={value}>
+                <dt className="text-xs text-ondark">{label}</dt>
+                <dd className="mt-1 text-xl font-semibold text-gold md:text-2xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm leading-relaxed text-ondark lg:text-base">
+            {en
+              ? "Ten of the first 12 rejected claims called a company a distributor without supporting evidence. After two revisions, eight firms passed the data checks. A human reviewer found evidence of a buying role for six."
+              : "第一輪退回的 12 條說法中，有 10 條把公司列為經銷商，來源卻沒這麼寫。重做兩次後，8 家通過資料查核。負責人再看買方身分的證據，只留下 6 家。"}
+          </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-bone">
-              {en ? "See how the run went" : "看這次怎麼跑"} <ArrowRight aria-hidden="true" />
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
+              {en ? "Review the evidence" : "查看退件與覆核紀錄"} <ArrowRight aria-hidden="true" />
             </span>
-            <span className="text-xs text-ondark/80">{en ? "Record of a real run · Company names removed · Not a claim about results" : "真實執行紀錄 · 公司名稱已匿名 · 不代表成效"}</span>
+            <span className="text-xs text-ondark/80">{en ? "Names withheld · No emails sent" : "公司已匿名 · 未寄出信件"}</span>
           </div>
         </div>
       </a>

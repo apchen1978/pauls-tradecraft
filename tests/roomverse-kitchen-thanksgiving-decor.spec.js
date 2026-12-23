@@ -29,9 +29,15 @@ test("the Thanksgiving table layer (bottle, two extra glasses, cranberries, cand
   const info = await page.evaluate(() => window.__room03.info());
   const decor = info.thanksgivingDecor;
   expect(decor.meshes, "one opaque mesh, glass, wine and a shared flame mesh").toBe(4);
-  expect(decor.vertices, "geometry budget for the layer").toBeLessThanOrEqual(6000);
+  // Paul 2026-12-23 (refine the table, the vertex cap may be relaxed): 6,000 -> 18,000 for the soup, the pumpkins, the pie, finer candles and the drawn wine label.
+  expect(decor.vertices, "geometry budget for the layer").toBeLessThanOrEqual(18000);
+  expect(decor.soupLevelsMm, "soup in all four bowls").toHaveLength(4);
+  for (const level of decor.soupLevelsMm) { // the bowl stands on two plates; its rim is 70 mm above its foot
+    expect(level, "the soup is above the floor of the bowl").toBeGreaterThan(40);
+    expect(level, "the soup stays below the rim").toBeLessThan(66);
+  }
   const names = decor.items.map((item) => item.name).sort();
-  expect(names).toEqual(["bread-plate", "candlestick-0", "candlestick-1", "candlestick-2", "candlestick-3", "cranberry-bowl", "wine-bottle", "wine-glass-0", "wine-glass-1", "wine-glass-2", "wine-glass-3"]);
+  expect(names).toEqual(["bread-plate", "candlestick-0", "candlestick-1", "candlestick-2", "candlestick-3", "cranberry-bowl", "pumpkin-pie", "pumpkins-left", "pumpkins-right", "wine-bottle", "wine-glass-0", "wine-glass-1", "wine-glass-2", "wine-glass-3"]);
   for (const item of decor.items) expect(item.gapMm, `${item.name} rests on the tabletop`).toBeLessThanOrEqual(1);
   for (const item of decor.items) expect(item.gapMm, `${item.name} is not sunk into the table`).toBeGreaterThanOrEqual(-1);
   expect(decor.items.find((item) => item.name === "wine-bottle").heightMm, "a standard 750 ml bottle is about 30 cm").toBeGreaterThanOrEqual(295);
@@ -66,6 +72,14 @@ test("the Thanksgiving table layer (bottle, two extra glasses, cranberries, cand
       const distance = Math.hypot(item.x - setting.plateCenter[0], item.z - setting.plateCenter[2]) - item.radius - 0.135;
       expect(distance * 1000, `${item.name} clears the plate at ${setting.plateCenter[0]}, ${setting.plateCenter[2]}`).toBeGreaterThanOrEqual(30);
     }
+  }
+  // The new pieces clear every glass, mug and the table edge as well.
+  for (const name of ["pumpkin-pie", "pumpkins-left", "pumpkins-right"]) {
+    const item = decor.items.find((entry) => entry.name === name);
+    for (const setting of info.tableware.settings) for (const [centre, radius] of [[setting.wineCenter, 0.044], [setting.waterCenter, 0.04]]) {
+      expect((Math.hypot(item.x - centre[0], item.z - centre[2]) - item.radius - radius) * 1000, `${name} clears the glass at ${centre[0]}, ${centre[2]}`).toBeGreaterThanOrEqual(8);
+    }
+    expect(Math.abs(item.x) + item.radius, `${name} stays on the table`).toBeLessThan(0.98);
   }
   if (QA) {
     await page.locator(".room").screenshot({ path: `${QA}/thanksgiving-candles-1440.png` });

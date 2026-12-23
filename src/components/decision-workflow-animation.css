@@ -389,7 +389,7 @@
     position: relative;
     display: block;
     height: auto;
-    margin: 1.7rem 0 0 0.38rem;
+    margin: 1.7rem 0 2.6rem 0.38rem;
     padding: 0;
   }
 
@@ -399,7 +399,7 @@
     position: absolute;
     z-index: 0;
     top: 0.3rem;
-    bottom: 0.65rem;
+    bottom: 0.61rem; /* the line ends at the centre of the target on the last stage */
     left: 0;
     width: 1px;
   }
@@ -431,8 +431,10 @@
     transform: none;
   }
 
+  /* The last stage is only as tall as its marker, so the rail stops at the bull's-eye; its text may run on below. */
   .decision-flow__stage:last-child {
-    min-height: 3.55rem;
+    min-height: 0;
+    height: 1.2rem;
     padding-bottom: 0;
   }
 
@@ -455,18 +457,28 @@
     border-color: var(--flow-amber);
   }
 
-  /* 靶心（手機）：最後一關的小圓點外面多兩圈，像靶；動畫跑到這一關時彈出並漾開一圈 */
+  /* Bull's-eye (phone): the last stage ends the rail with a target: solid centre, two rings, in the amber of the theme.
+     The ring element is ::after; the centre is the stage's own dot. The last animation step pops it in and ripples once. */
+  .decision-flow__stage:nth-child(5)::before {
+    left: -0.27rem;
+    top: 0.32rem;
+    width: 0.54rem;
+    height: 0.54rem;
+    border: 0;
+    background: var(--flow-amber);
+  }
+
   .decision-flow__stage:nth-child(5)::after {
     content: "";
     position: absolute;
     z-index: 0;
-    left: -0.65rem;
-    top: -0.06rem;
-    width: 1.3rem;
-    height: 1.3rem;
-    border: 2px solid rgb(138 106 43 / 0.5);
+    left: -0.8rem;
+    top: -0.21rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 2px solid var(--flow-amber);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 0.22rem var(--color-paper), inset 0 0 0 0.3rem rgb(138 106 43 / 0.35);
+    background: radial-gradient(circle, transparent 0 0.4rem, var(--flow-amber) 0.4rem 0.5rem, transparent 0.5rem);
     pointer-events: none;
   }
 
@@ -628,13 +640,13 @@
     from {
       transform: scale(0.5);
       opacity: 0;
-      box-shadow: inset 0 0 0 0.22rem var(--color-paper), inset 0 0 0 0.3rem rgb(138 106 43 / 0.35), 0 0 0 0 rgb(138 106 43 / 0.5);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--flow-amber) 55%, transparent);
     }
     45% { transform: scale(1.22); opacity: 1; }
     to {
       transform: scale(1);
       opacity: 1;
-      box-shadow: inset 0 0 0 0.22rem var(--color-paper), inset 0 0 0 0.3rem rgb(138 106 43 / 0.35), 0 0 0 0.95rem rgb(138 106 43 / 0);
+      box-shadow: 0 0 0 0.95rem color-mix(in srgb, var(--flow-amber) 0%, transparent);
     }
   }
 

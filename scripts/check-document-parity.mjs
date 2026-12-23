@@ -33,25 +33,24 @@ for (const [index, locale] of [[0, "ZH"], [1, "EN"]]) {
 // after the approved prefix, and the works intro is no longer pinned word for word. The 23/23 pilot figure stays out:
 // it was removed from the site on 2026-10-05 because it had no run record.
 const expected = {
-  positioningEn: "Path · People · Commitment · Numbers",
-  positioningZh: "選路 · 選人 · 能不能承諾 · 算不算得過",
+  positioningEn: "Buyer verification · Market development · Payment risk",
+  positioningZh: "查核買家 · 開拓市場 · 評估收款風險",
   kicker: {
     ZH: `${siteKickers.ZH} · 國際業務`,
     EN: `${siteKickers.EN} · International sales`,
   },
   disclaimer: {
     ZH: "示範案例使用範例資料，成效未驗證。",
-    EN: "Demo cases use example data; outcomes not verified.",
+    EN: "Demos use sample data. Commercial outcomes are unverified.",
   },
   capabilities: {
-    ZH: ["國際業務判斷", "把做法變成工具", "用 AI 又不失控"],
-    EN: ["International sales judgment", "Turning how-to into tools", "AI without losing control"],
+    ZH: ["國際業務判斷", "把經驗做成工具", "AI 查證與人工覆核"],
+    EN: ["International sales judgment", "Tools for the sales team", "Human review of AI research"],
   },
-  // Paul 2026-12-13: the four commercial works lead, in the order of the home page (customer development, decision desk,
-  // profit navigator, supplier scorecard); ROOMVERSE 3D and AI Lab follow. Trade Street and "Which Step Holds?" left the one-pager.
+  // Match the three homepage flagships in their published order.
   proofWorks: {
-    ZH: ["主力作品，可以直接打開試試", "海外客戶開發", "商務決策工作台", "貿易利潤導航", "供應商評級台", "ROOMVERSE 3D", "AI Lab"],
-    EN: ["Main works you can open and try", "Overseas Lead Discovery", "Commercial Decision Desk", "Trade Profit Navigator", "Supplier Scorecard", "ROOMVERSE 3D", "AI Lab"],
+    ZH: ["三大旗艦作品", "TradeRadar｜海外商機雷達", "多 Agent 協作實錄", "離港之前"],
+    EN: ["Three flagship projects", "TradeRadar", "Multi-agent buyer research", "Before Sailing"],
   },
 };
 
@@ -83,7 +82,7 @@ check(/id:\s*"commercial-decision-desk"[\s\S]{0,250}?featuredRank:\s*1/.test(wor
 for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   const proofSurface = [data.worksTitle, data.worksLead, ...(data.works || [])].filter(Boolean);
   const narrative = [
-    data.title, data.positioning, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
+    data.title, data.positioning, data.leadDemo, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
     ...(data.services || []), ...(data.works || []),
     ...(data.deliverables || []).flatMap((item) => [item.title, item.body]),
   ].join("\n");
@@ -97,12 +96,20 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
+  const links = ["prototype/trade-radar", "ai-lab/orchestration", "prototype/before-sailing"]
+    .map(path => `https://paulstradecraft.com/${path}/?lang=${locale.toLowerCase()}`);
+  check(data.leadDemo?.includes(locale === "ZH" ? "八家通過查核" : "Eight companies passed") &&
+    data.leadHref === links[1] + "#orch-cards-title", `${locale} must lead with the buyer verification record`);
+  check(links.every((url, i) => data.workLinks?.[i] === url &&
+    data.works?.[i]?.startsWith(expected.proofWorks[locale][i + 1] + " — ")),
+    `${locale} project titles and language-specific links must match the homepage`);
   check(Boolean(data.worksLead), `${locale} missing works intro`);
   check(!/各自獨立|stay separate/i.test(data.worksLead || ""), `${locale} works intro still says the works stay separate`);
   check(!data.email && !/@gmail|@/.test(JSON.stringify(data)), `${locale} still prints an email address`);
   check(!data.lineLabel && !data.lineUrl && !/line\.me|\bLINE\b/.test(JSON.stringify(data)), `${locale} still carries the removed LINE contact`);
   check(orderedContains(data.services || [], expected.capabilities[locale]), `${locale} human capability hierarchy is stale`);
   check(orderedInText(proofSurface.join("\n"), expected.proofWorks[locale]), `${locale} selected proof ordering is stale`);
+  check(data.works?.length === 3 && data.workLinks?.length === 3, `${locale} needs exactly three linked flagships`);
   check(Boolean(data.leverage), `${locale} missing how-I-work explanation`);
   check(!data.worksSecondary?.length, `${locale} one-pager should not regress into a secondary work inventory`);
   check(!/中間層|A2A|\bCDD\b|ROI|轉換率|成交率|老闆|老板|\bboss\b|\bowner\b/i.test(narrative), `${locale} public copy breaks a standing rule`);

@@ -20,9 +20,9 @@
 .portfolio-header .portfolio-brand {
   margin-right: auto;
   min-width: 0;
-  white-space: normal;
+  white-space: nowrap;
   color: #f6efdf;
-  font: 600 clamp(1.05rem, 5.3vw, 1.45rem)/1.1 Georgia, "Times New Roman", serif;
+  font: 600 clamp(.98rem, 4.3vw, 1.45rem)/1.1 Georgia, "Times New Roman", serif;
   letter-spacing: -.022em;
 }
 .portfolio-brand small {
@@ -83,6 +83,12 @@
 .portfolio-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .portfolio-list + .portfolio-list { border-top: 1px solid #c5dbe429; padding-top: .375rem; margin-top: .375rem; }
 .portfolio-header .portfolio-list a { white-space: normal; line-height: 1.35; padding: .5rem .625rem; }
+.portfolio-list a:only-child { grid-column: 1 / -1; }
+.portfolio-list:first-child a:first-child {
+  grid-column: 1 / -1;
+  color: #eccb94;
+  background: #eccb9410;
+}
 .portfolio-list a:hover { background-color: #ffffff0a; }
 .portfolio-list:last-child a { color: #efd2a1; }
 @media (min-width: 768px) {
@@ -103,4 +109,13 @@
   .portfolio-list:nth-child(2) { border: 0; padding: 0; margin: 0; }
   .portfolio-links { margin-left: .5rem; }
   .portfolio-lang { margin-left: .35rem; }
+}
+
+@media (max-width: 480px) {
+  .portfolio-brand svg { flex: none; width: 28px; }
+  .portfolio-brand small { font-size: .625rem; letter-spacing: 0; }
+}
+@media (max-width: 374px) {
+  .portfolio-brand small { display: none; }
+  .portfolio-header .portfolio-brand { font-size: .92rem; gap: .25rem; }
 }

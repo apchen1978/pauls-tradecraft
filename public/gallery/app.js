@@ -1,4 +1,4 @@
-import { COLLECTION, PIECES, validatePieces } from "./pieces.js?v=vinylrain2";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=berlin1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -9,12 +9,14 @@ const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
-for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
+for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
 $("home").href = `/?lang=${lang}`;
 $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
 $("sound-link").href = `/music-lounge/?lang=${lang}`;
 $("sound-link").textContent = copy.soundCta;
+$("lyrics-link").href = `https://apchen1978.github.io/ai-lyrics-generator-demo/?lang=${lang}`;
+$("lyrics-link").textContent = copy.lyricsCta;
 const shortsLink = $("shorts-link");
 if (shortsLink) {
   shortsLink.href = `/?lang=${lang}#showcase-short-film`;
@@ -154,6 +156,7 @@ function showPainting(index) {
   image.alt = piece.alt[lang];
   image.src = piece.image;
   $("viewer-art").className = `viewer-art frame-${piece.frame}`;
+  $("viewer-art").classList.toggle("morning-harbour", piece.id === "modern-harbor");
   $("viewer-title").textContent = piece.title[lang];
   $("viewer-caption").textContent = piece.caption[lang];
   $("viewer-made").textContent = piece.made[lang];
@@ -175,6 +178,16 @@ function openPainting(index, button) {
   dialog.showModal();
   document.body.classList.add("viewing");
 }
+// Keep distant rows out of the first download even if native lazy loading prefetches several screens.
+const upcoming = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    upcoming.unobserve(target);
+    target.src = target.dataset.thumbnail;
+    delete target.dataset.thumbnail;
+  }
+}, { rootMargin: "600px 0px" }) : null;
+
 function makePainting(piece, index) {
   const article = document.createElement("article");
   article.className = "painting";
@@ -185,12 +198,16 @@ function makePainting(piece, index) {
   button.setAttribute("aria-label", copy.open + piece.title[lang]);
   button.setAttribute("aria-haspopup", "dialog");
   const image = document.createElement("img");
-  image.src = piece.thumbnail;
   image.width = piece.width;
   image.height = piece.height;
   image.alt = piece.alt[lang];
   image.loading = index < 2 ? "eager" : "lazy";
   image.decoding = "async";
+  if (index < 2 || !upcoming) image.src = piece.thumbnail;
+  else {
+    image.dataset.thumbnail = piece.thumbnail;
+    upcoming.observe(image);
+  }
   button.append(image);
   button.addEventListener("click", () => openPainting(index, button));
   const title = document.createElement(roomCollectionIds.has(piece.id) || roomPair(piece) ? "h4" : "h3");
@@ -213,17 +230,29 @@ function makePainting(piece, index) {
     link.setAttribute("aria-label", link.textContent + " · " + piece.title[lang]);
     article.append(link);
   }
+  if (piece.id === "mg-harbour") {
+    const play = document.createElement("a");
+    play.href = "/mg-mini-demo/?lang=" + lang;
+    play.textContent = english ? "Play with MG →" : "去找 MG 玩 →";
+    article.append(play);
+  }
   return article;
 }
 PIECES.forEach((piece, index) => {
-  const slot = piece.id.startsWith("sleeve-") ? "sleeves" : piece.id === "harbor-dusk" ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
+  if (piece.id.startsWith("lyrics-")) return;
+  const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
+});
+// Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
+LYRICS_COVERS.forEach((id) => {
+  const index = PIECES.findIndex((p) => p.id === id);
+  if (index >= 0) $("lyrics").append(makePainting(PIECES[index], index));
 });
 $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || piece.id === "room01-taipei-xiangshan"));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor", "berlin-morning"].includes(piece.id)));
 }
 
 const roomFilms = {

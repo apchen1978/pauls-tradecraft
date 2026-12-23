@@ -67,6 +67,10 @@ Use a separate authenticated backend with server-held secrets, tenant isolation,
 - `npx playwright test tests/trade-radar.spec.js` exercises real browser flows at 390 and 1440 in both languages.
 - Run the normal site checks in [SITE_RULES.md](SITE_RULES.md) separately. No new package scripts.
 
+### UAE wallpaper spec scenario
+
+The default UAE wallpaper preset includes a commercial spec simulator (`wallpaper.js`) modeling three real-world export filters: per-colour roll MOQ, roll width (`53 cm` residential vs. `106 cm` contract vinyl, or both), and commercial fire test reports (ASTM E84 / EN 13501). Under the default dual-width, fire-certified 100-roll assumption, baseline UAE scores and order remain unchanged. Switching to `106 cm` contract vinyl at 300 rolls elevates the hospitality project distributor (`Dune Meridian`) to first place and flags residential-width/MOQ conflicts on `Saffron Arch`; switching to `53 cm` without a fire report caps hospitality project routes at 49 and locks their pre-outreach readiness gate to `Hold · Supply gaps open`. All roll caps and rules are synthetic assumptions.
+
 ### Backpack scenario ranking
 
 The default backpack preset ranks from the same simulated route comparison as the walkthrough. The default 100-unit case preserves the Singapore search order and scores. If a different route is recommended, its sample buyer is included before the result limit and shown first when sorted by fit. Route conflicts remove channel points and cap fit at 49; tags explain the gap. This does not establish individual acceptance or buying intent. Custom search filters and saved lists keep their search-based ranking and show that distinction.
@@ -82,3 +86,9 @@ See [Human–AI co-creation and the manager’s role](TRADE_RADAR_CO_CREATION.md
 The default route opens the five-product sample list. The counters follow the visible rows. A listed demo inbox does not prove reachability. The separate guided route still opens the backpack list at the buyer stage. The company brief prints through the browser, including evidence, unknowns and a first contact direction.
 
 The digital associate offers an alternative research path and editable internal handoffs for company research, a commercial pack outline, a draft email or quotation follow-up. Templates use sample records and a per-company manager note kept in page memory. They do not research live accounts, send messages, monitor an inbox or run unattended. The AI Lab link opens the company context kit without sending the draft.
+
+## Decision depth (priority lens, readiness gate and shortlist matrix)
+
+- **Priority lens**: Switches between `Balanced` (default 30/25/15/15/10/5), `Evidence-first` (40% source weight, allowing two-source leads such as Oriel Bay to rise above single-source role matches), and `Channel-first` (60% combined role and channel weight). Unknown leads remain unscored under every lens.
+- **Pre-outreach readiness gate**: Each company detail panel exposes three market-tailored manual verification checkboxes (company/range, buying authority, and trial/spec requirements). Local progress updates a three-tier readiness gate (`Hold`, `Catalogue only · $0`, `Ready for single-sample approval`), feeds into the digital associate handoff and print brief, and never overrides unresolved supply conflicts or unconfirmed company records.
+- **Shortlist decision matrix**: Shortlisting two or more companies unlocks a side-by-side comparison deck in the Shortlist tab (up to four companies) comparing lens scores, six-dimension breakdowns, readiness progress, source strength, main risks and next questions, with a printable A4 comparison table. All state stays inside `trade-radar.demo.v1` and clears on Demo reset.

@@ -10,45 +10,21 @@ const samples = [
 ];
 
 for (const sample of samples) {
-  test(`hero work titles keep the gold colour and preserve layout (${sample.name})`, async ({ page }) => {
+  test(`business decision titles keep the gold colour and preserve layout (${sample.name})`, async ({ page }) => {
     await mkdir(output, { recursive: true });
     await page.setViewportSize({ width: sample.width, height: sample.height });
-    await page.goto(`/?lang=${sample.lang}`, { waitUntil: "networkidle" });
-    const titles = page.locator('[data-testid="hero-works"] a > span > span:first-child');
+    await page.goto(`/?lang=${sample.lang}&view=business`, { waitUntil: "networkidle" });
+    const titles = page.locator("#one-deal .decision-card h3");
     await expect(titles).toHaveCount(4);
-    // The hero is a dark glass theme now: the four work titles carry the gold token (the kicker is sky blue,
-    // so the old "same colour as the kicker" check no longer describes the design).
-    await expect(titles.first()).toHaveClass(/text-gold/);
-
-    // Swap the gold class out and back, for a reviewable before/after pair.
-    await titles.evaluateAll((nodes) => nodes.forEach((node) => {
-      node.classList.remove("text-gold");
-      node.classList.add("text-ink");
-    }));
-    await page.screenshot({ path: `${output}/before-${sample.name}.png` });
-    await titles.evaluateAll((nodes) => nodes.forEach((node) => {
-      node.classList.remove("text-ink");
-      node.classList.add("text-gold");
-    }));
+    await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
+    // The one remaining rail uses the editorial gold token, not duplicate hero cards.
+    await expect(titles.first()).toHaveCSS("color", "rgb(236, 203, 148)");
     await page.screenshot({ path: `${output}/after-${sample.name}.png` });
-
-    const colors = await page.evaluate(() => {
-      // a probe element with the gold utility gives the reference colour without hard-coding a value
-      const probe = document.createElement("span");
-      probe.className = "text-gold";
-      document.body.append(probe);
-      const gold = getComputedStyle(probe).color;
-      probe.remove();
-      const titles = [...document.querySelectorAll('[data-testid="hero-works"] a > span > span:first-child')];
-      return {
-        gold,
-        titles: titles.map((node) => getComputedStyle(node).color),
-        cardClass: document.querySelector('[data-testid="hero-works"] li a').className,
-        scrollWidth: document.documentElement.scrollWidth,
-      };
-    });
-    expect(colors.titles).toEqual([colors.gold, colors.gold, colors.gold, colors.gold]);
-    expect(colors.cardClass).toContain("glass-card");
+    const colors = await page.evaluate(() => ({
+      titles: [...document.querySelectorAll("#one-deal .decision-card h3")].map(node => getComputedStyle(node).color),
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(colors.titles).toEqual(Array(4).fill("rgb(236, 203, 148)"));
     expect(colors.scrollWidth).toBeLessThanOrEqual(sample.width);
   });
 }

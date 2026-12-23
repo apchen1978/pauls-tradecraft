@@ -15,6 +15,13 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
+    <loc>https://paulstradecraft.com/ai-lab/pelican-ride/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/ai-lab/pelican-ride/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/ai-lab/pelican-ride/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/ai-lab/pelican-ride/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
     <loc>https://paulstradecraft.com/ai-lab/ai-orchestrator/</loc>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/ai-lab/ai-orchestrator/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/ai-lab/ai-orchestrator/?lang=en"/>
@@ -479,5 +486,33 @@
   <url>
     <loc>https://paulstradecraft.com/prototype/bible-chart/</loc>
     <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://paulstradecraft.com/prototype/quote-builder/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/quote-builder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/quote-builder/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/quote-builder/"/>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://paulstradecraft.com/prototype/group-buy-catalog/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/group-buy-catalog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/group-buy-catalog/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/group-buy-catalog/"/>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://paulstradecraft.com/prototype/booking-reminders/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/booking-reminders/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/booking-reminders/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/booking-reminders/"/>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://paulstradecraft.com/prototype/repeat-customers/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/repeat-customers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/repeat-customers/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/prototype/repeat-customers/"/>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>

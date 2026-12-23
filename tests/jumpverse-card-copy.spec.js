@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Paul 2026-12-17: the Jumpverse card in Light-tech toys now describes the game as it is — a precision rhythm
 // platformer with six movement modes, 11 levels, a level editor and an original 128 BPM loop — instead of the old
-// "跑酷平台冒險 / Parkour Platformer" copy. Both languages, on the deep-linked fold (4th card, first cell of row 2).
+// "跑酷平台冒險 / Parkour Platformer" copy. Both languages, on the same deep-linked fold, after the featured MG moved to the top.
 // The card title is an <h4> in the light-tech row; the Chinese line-break helper adds zero-width spaces between
 // words, so copy is compared after stripping those.
 
@@ -26,7 +26,7 @@ const CASES = [
 for (const c of CASES) {
   test(`Jumpverse card (${c.lang}) reads as the precision rhythm platformer`, async ({ page }) => {
     await page.goto(`/?lang=${c.lang}#garage-branch-light-tech`, { waitUntil: "networkidle" });
-    const card = page.locator("#garage-branch-light-tech article").nth(3);
+    const card = page.locator("#garage-branch-light-tech article").filter({ has: page.locator('a[href*="jumpverse.html"]') });
     await expect(card).toBeVisible();
     expect(plain(await card.locator("h4").innerText())).toBe(c.title);
     const text = plain(await card.innerText());
@@ -44,7 +44,7 @@ for (const c of CASES) {
 test("Jumpverse card on a phone shows the new title and spark (the long note is desktop-only)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=zh#garage-branch-light-tech", { waitUntil: "networkidle" });
-  const card = page.locator("#garage-branch-light-tech article").nth(3);
+  const card = page.locator("#garage-branch-light-tech article").filter({ has: page.locator('a[href*="jumpverse.html"]') });
   await expect(card.locator("h4")).toBeVisible();
   expect(plain(await card.locator("h4").innerText())).toBe("Jumpverse · 精準節奏平台");
   const text = plain(await card.innerText());

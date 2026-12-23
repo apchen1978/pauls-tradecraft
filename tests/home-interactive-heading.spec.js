@@ -12,7 +12,7 @@ for (const lang of ["zh", "en"]) {
   for (const width of [320, 390, 768, 1440]) {
     test(`showcase heading and directory stay legible at ${width}px in ${lang}`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
-      await page.goto("/?lang=" + lang);
+      await page.goto("/?lang=" + lang + "&view=arts");
       const section = page.locator("#showcase");
       await section.scrollIntoViewIfNeeded();
       await page.evaluate(() => document.fonts.ready);
@@ -26,19 +26,26 @@ for (const lang of ["zh", "en"]) {
       for (const color of [colors.label, colors.heading]) {
         expect((luminance(color) + .05) / (luminance(colors.bg) + .05)).toBeGreaterThanOrEqual(4.5);
       }
-      const headings = page.locator("#one-deal-heading, #animated-stories-heading, #explore-heading, #about h2, #showcase-heading, #library-heading, #contact h2");
-      await expect(headings).toHaveCount(7);
-      expect(await headings.evaluateAll(nodes => nodes.every(h =>
-        h.clientWidth > 0 && h.scrollWidth <= h.clientWidth + 1 && h.scrollHeight <= h.clientHeight + 1
-      ))).toBe(true);
-      const groups = page.locator("#explore-work > details > summary");
+      for (const [view, selector, count] of [
+        ["arts", "#showcase-heading", 1],
+        ["lab", "#animated-stories-heading", 1],
+        ["business", "#one-deal-heading, #library-heading", 2],
+        ["home", "#explore-heading, #about h2, #contact h2", 3],
+      ]) {
+        if (view !== "arts") await page.goto("/?lang=" + lang + "&view=" + view);
+        const headings = page.locator(selector);
+        await expect(headings).toHaveCount(count);
+        expect(await headings.evaluateAll(nodes => nodes.every(h =>
+          h.clientWidth > 0 && h.scrollWidth <= h.clientWidth + 1 && h.scrollHeight <= h.clientHeight + 1
+        ))).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      const groups = page.locator("#explore-work a");
       await expect(groups).toHaveCount(5);
-      const first = groups.first();
-      await first.press("Enter");
-      await expect(page.locator("#explore-work > details[open]")).toHaveCount(1);
-      await first.press("Enter");
-      await expect(page.locator("#explore-work > details[open]")).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await groups.first().press("Enter");
+      await expect(page.locator("#one-deal")).toBeVisible();
+      await page.locator("#top a").press("Enter");
+      await expect(page.locator("#explore-work")).toBeInViewport();
     });
   }
 }

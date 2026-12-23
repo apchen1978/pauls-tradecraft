@@ -21,7 +21,15 @@ for (const page of ["four-pitches", "read-the-numbers", "launch-plan", "rfq-90-s
   const html = readFileSync(new URL(`../prototype/${page}/index.html`, import.meta.url), "utf8");
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) { new Script(match[1], { filename: `${page}/index.html` }); checks++; }
 }
-for (const url of ["#contact", "/files/guide.pdf", "/prototype/the-witness-tag/", "https://example.com/prototype/decision-adversary/", "mailto:paul@example.com"]) {
+// Some pages are single-language, but still need the portfolio language on return.
+for (const page of ["the-witness-tag", "project-buyer", "trade-show-samples", "concession-map", "handback-sheet", "time-fit", "payback", "stock-left", "bible-chart", "quote-builder", "group-buy-catalog", "booking-reminders", "repeat-customers"]) {
+  for (const lang of ["zh", "en"]) {
+    const path = `/prototype/${page}/`;
+    assert.equal(withDemoLang(path, lang), `${path}?lang=${lang}`);
+    checks++;
+  }
+}
+for (const url of ["#contact", "/files/guide.pdf", "/prototype/unknown/", "https://example.com/prototype/decision-adversary/", "mailto:paul@example.com"]) {
   assert.equal(withDemoLang(url, "en"), url);
   checks++;
 }

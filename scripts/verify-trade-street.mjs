@@ -579,8 +579,8 @@ test("connected: case -> 12 steps -> Trade Street -> case, and every target exis
   const steps = read("../prototype/one-container-12-steps/index.html");
   const app = read("../prototype/trade-street/app.js");
   for (const lang of ["zh", "en"]) {
-    assert.ok(caseHtml.includes(`href="/prototype/one-container-12-steps/?lang=${lang}"`), `case links to the 12 steps (${lang})`);
-    assert.ok(caseHtml.includes(`href="/prototype/trade-street/?lang=${lang}"`), `case links to Trade Street (${lang})`);
+    assert.ok(caseHtml.includes(`href="/prototype/one-container-12-steps/?from=first-container-case&amp;lang=${lang}"`), `case links to the 12 steps (${lang})`);
+    assert.ok(caseHtml.includes(`href="/prototype/trade-street/?from=first-container-case&amp;lang=${lang}"`), `case links to Trade Street (${lang})`);
   }
   assert.ok(steps.includes(`href="/prototype/trade-street/?lang=' + lang + '"`) || steps.includes("/prototype/trade-street/?lang="), "12 steps links to Trade Street");
   assert.match(steps, /play: "走一趟貿易街（互動版）"/);

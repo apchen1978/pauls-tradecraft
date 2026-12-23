@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鵜鶘騎行記 · AI Lab · Paul's Tradecraft</title>
+<meta name="description" content="一句提示詞，做成一個可以玩的網頁：陪鵜鶘從海邊一路騎到畫布邊緣。One prompt, one playable page: ride with a pelican from the coast to the edge of the canvas.">
+<link rel="canonical" href="https://paulstradecraft.com/ai-lab/pelican-ride/">
+<link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/ai-lab/pelican-ride/"><link rel="alternate" hreflang="en" href="https://paulstradecraft.com/ai-lab/pelican-ride/?lang=en"><link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/ai-lab/pelican-ride/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Paul's Tradecraft"><meta property="og:title" content="鵜鶘騎行記 · The Pelican Ride">
+<meta property="og:description" content="一句提示詞，做成一個可以玩的網頁。One prompt, one playable page."><meta property="og:url" content="https://paulstradecraft.com/ai-lab/pelican-ride/"><meta property="og:image" content="https://paulstradecraft.com/ai-lab/pelican-ride/cover.webp"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png"><script src="/seo-lang.js?v=1" defer></script>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="一隻鵜鶘騎著腳踏車">
+<style>
+.p *{vector-effect:none}.w{fill:var(--w)}.ws{fill:var(--ws)}.bl{fill:var(--bl)}.bp{fill:var(--bp)}.bk{fill:var(--bk)}.lg{fill:var(--lg)}
+.ln{fill:none;stroke-linecap:round;stroke-linejoin:round}.fr{stroke:var(--fr)}.fd{stroke:var(--fd)}.tr{stroke:var(--tr)}.mt{stroke:var(--mt)}.lgs{stroke:var(--lg)}.lgd{stroke:var(--lgd)}
+.rig{display:none}.wire .rig{display:block}
+.wire .art *{fill:none!important;stroke:var(--wire)!important;stroke-width:2!important;opacity:1!important}
+.wire .art .solid{fill:var(--wire)!important;fill-opacity:.1!important}
+.rig .bn{stroke:#ff5a36;stroke-width:3.5;fill:none}.rig .jt{fill:#fff;stroke:#ff5a36;stroke-width:3}.rig .hd{stroke:var(--wire);stroke-width:1.5;stroke-dasharray:6 5;fill:none}.rig .hp{fill:var(--wire)}
+.sway{animation:sw 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes sw{from{transform:skewX(-7deg)}to{transform:skewX(8deg)}}
+@media(prefers-reduced-motion:reduce){.sway{animation:none}}
+</style>
+<defs id="defs"><linearGradient id="beam"><stop offset="0" stop-color="#fff0b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></linearGradient><clipPath id="cA"><path id="cAp"/></clipPath><clipPath id="cB"><path id="cBp"/></clipPath></defs>
+<g id="bgs"></g><g id="pels"></g><g id="fishes"></g><g id="fgs"></g><path id="edge" fill="none" stroke="#fff" stroke-width="7"/>
+</svg>
+<nav id="top" aria-label="AI Lab"><a id="back" href="/ai-lab/?lang=zh#pelican-ride-entry">← AI Lab</a><button type="button" id="about-btn">怎麼做的</button><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></nav>
+<header><div><h1 id="title">能騎多遠，就騎多遠</h1><h2 id="place">海邊</h2><p id="cap"></p></div><div id="dist"><span id="dl"></span><div id="km"></div><span id="fc"></span></div></header>
+<footer><div id="route" role="group" aria-label="路線"></div>
+<div id="acts"><button id="go" type="button">按住加速</button><button id="beak" type="button">張嘴</button><button id="bell" type="button">車鈴</button><button id="bone" type="button" aria-pressed="false">骨架</button><button id="play" type="button">暫停</button><button id="copy" type="button">複製SVG</button></div></footer>
+<dialog id="about" aria-labelledby="ab-t"><h2 id="ab-t"></h2><blockquote lang="en">A pelican riding a bicycle. Take it as far as it can possibly go.</blockquote><div id="ab-b"></div><button type="button" id="ab-x"></button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

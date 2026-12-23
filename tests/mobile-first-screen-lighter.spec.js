@@ -45,7 +45,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
       const eyebrow = rect("#showcase > div > p:first-of-type");
       const suggestedStart = rect("#showcase > div > p:nth-of-type(3)");
       const firstCover = rect("#showcase ol > li:first-child article img");
-      const heroCover = document.querySelector('[data-testid="hero-works"] li img')?.getBoundingClientRect();
+      const heroCover = document.querySelector('#selected-works > #trade-radar img')?.getBoundingClientRect();
       const suggestedLink = rect("#showcase > div > p:nth-of-type(3) a");
       const images = performance.getEntriesByType("resource")
         .filter((entry) => /\.(webp|png|jpe?g)(\?|$)/i.test(entry.name))
@@ -59,7 +59,7 @@ for (const { width, height, lang } of MOBILE_CASES) {
         showcaseHeader: { top: eyebrow.top, bottom: Math.max(suggestedStart.bottom, suggestedLink.bottom), height: Math.max(suggestedStart.bottom, suggestedLink.bottom) - eyebrow.top },
         firstInteractiveImage: firstCover,
         firstCoverVisible: Math.max(0, Math.min(innerHeight, firstCover.bottom) - Math.max(0, firstCover.top)),
-        heroCoverOnScreen: Boolean(heroCover) && heroCover.top >= 0 && heroCover.bottom <= innerHeight,
+        heroCoverOnScreen: Boolean(heroCover) && heroCover.height >= 120 && heroCover.top >= 0 && heroCover.bottom <= innerHeight,
         suggestedLink,
         scrollWidth: document.documentElement.scrollWidth,
         smallestHeroTarget: Math.round(Math.min(...[...document.querySelectorAll("section#top a")].map((link) => link.getBoundingClientRect().height).filter((height) => height > 0))),
@@ -73,6 +73,9 @@ for (const { width, height, lang } of MOBILE_CASES) {
     console.log(`MOBILE_FIRST_SCREEN ${JSON.stringify({ ...metrics, imageRequests: uniqueRequests })}`);
 
     expect(uniqueRequests.some((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toBe(false);
+    expect(uniqueRequests).not.toContain("/images/hero-starport.webp");
+    expect(imageRequests.filter(path => path === "/images/hero-starport-mobile.webp")).toHaveLength(1);
+    await page.locator("#top .hero-starport").evaluate(image => image.decode());
     expect(uniqueRequests).not.toContain("/images/showcase-trade-street-cover.webp");
     expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
     expect(metrics.smallestHeroTarget).toBeGreaterThanOrEqual(44);
@@ -80,8 +83,8 @@ for (const { width, height, lang } of MOBILE_CASES) {
     expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
     expect(metrics.suggestedLink.height).toBeGreaterThanOrEqual(44);
     expect(metrics.suggestedLink.width).toBeGreaterThanOrEqual(44);
-    // The hero carries four cover cards, so the colourful work that "arrives sooner" is a hero card:
-    // it must be on the first screen.
+    // TradeRadar precedes the four cards. Its full cover must be on the first screen.
+    await page.locator("#selected-works > #trade-radar img").evaluate(image => image.decode());
     expect(metrics.heroCoverOnScreen).toBe(true);
 
     const workLinks = page.locator('[data-testid="hero-works"] li a'); // the AI Lab and Garage pills sit in the same block
@@ -112,21 +115,23 @@ for (const { width, height, lang } of MOBILE_CASES) {
   });
 }
 
-test("desktop 1440: hero portrait and layout remain in place", async ({ page }) => {
+test("desktop 1440: the harbor opens the page and the portrait appears in About", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const imageRequests = [];
   page.on("request", (request) => {
     if (request.resourceType() === "image") imageRequests.push(new URL(request.url()).pathname);
   });
   await page.goto("/?lang=zh", { waitUntil: "networkidle" });
-  const portrait = page.locator('section#top picture img');
-  await expect(portrait).toBeVisible();
+  const scene = page.locator('section#top picture img');
+  await expect(scene).toBeVisible();
   await expect(page.locator("#showcase-heading")).toBeVisible();
   await expect(page.locator('section#top a[href="#showcase"]:visible')).toHaveCount(1);
   await expect(page.locator('a[href="#contact"]')).toHaveCount(0);
-  const currentSrc = await portrait.evaluate((image) => image.currentSrc);
-  expect(currentSrc).toContain("/images/paul-art.webp");
-  expect(imageRequests.filter((path) => /\/images\/paul-art(?:-800)?\.webp$/.test(path))).toEqual(["/images/paul-art.webp"]);
+  await scene.evaluate(image => image.decode());
+  expect(await scene.evaluate(image => image.currentSrc)).toContain("/images/hero-starport.webp");
+  expect(imageRequests.filter(path => path === "/images/hero-starport.webp")).toHaveLength(1);
+  expect(imageRequests).not.toContain("/images/hero-starport-mobile.webp");
+  expect(imageRequests).not.toContain("/images/paul-art.webp");
 
   const metrics = await page.evaluate(() => {
     const box = (selector) => {
@@ -141,5 +146,10 @@ test("desktop 1440: hero portrait and layout remain in place", async ({ page }) 
   expect(metrics.hero.top).toBeLessThan(120);
   expect(metrics.showcase.top).toBeGreaterThan(metrics.hero.bottom);
   await page.screenshot({ path: `${SHOTS}/after-1440x1000-zh.png` });
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  const portrait = page.locator('#about img[alt="Paul"]');
+  await expect(portrait).toBeVisible();
+  await portrait.evaluate(image => image.decode());
+  expect(await portrait.evaluate(image => image.currentSrc)).toContain("/images/paul-art.webp");
   console.log(`DESKTOP_FIRST_SCREEN ${JSON.stringify({ ...metrics, imageRequests })}`);
 });

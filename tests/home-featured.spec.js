@@ -2,18 +2,40 @@ import { expect, test } from "@playwright/test";
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
-    test(`home ${lang} ${width} keeps the same four demos and reveals destinations`, async ({ page }) => {
+    test(`home ${lang} ${width} keeps three features and links to the full collections`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
-      const selected = page.locator("#selected-works ol > li");
+      const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
+      expect(ids).toEqual(["trade-radar", "multi-agent-run", "before-sailing"]);
+      await expect(page.locator(".hero-start")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
+      await expect(page.locator(".hero-proof")).toHaveAttribute("href", "/ai-lab/orchestration/?lang=" + lang + "#orch-summary-title");
+      await expect(page.locator(".hero-proof svg")).toBeVisible();
+      await expect(page.locator("#trade-radar a")).toHaveAttribute("href", await page.locator(".hero-start").getAttribute("href"));
+      await expect(page.locator("#multi-agent-run a")).toHaveAttribute("href", await page.locator(".hero-proof").getAttribute("href"));
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "非即時企業搜尋" : "No live search");
+      await expect(page.locator(".hero-start")).toHaveText(lang === "zh" ? "試用 TradeRadar" : "Try TradeRadar");
+      await expect(page.locator(".hero-proof")).toHaveText(lang === "zh" ? "AI 查核實錄：為何 8 家留 6 家？" : "AI review: Why 6 of 8?");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "一頁主管簡報" : "one-page executive brief");
+      if (lang === "en") {
+        await expect(page.locator("#about")).toContainText("National Chengchi University (NCCU)");
+      }
+      await expect(page.locator("#four-decisions ol > li")).toHaveCount(4);
+      // The phone uses the approved easy-reading HTML version; desktops keep the PDF.
+      const summaryLink = width < 701 ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`;
+      await expect(page.locator(`#about a[href="${summaryLink}"]`)).toHaveCount(1);
+      await expect(page.locator("#multi-agent-run dd")).toHaveText(["12 → 7 → 0", "8 → 6"]);
+      const text = (await page.locator("body").innerText()).replaceAll("\u200b", "");
+      expect(text.match(/成效未驗證|Commercial outcomes are unverified/g)).toHaveLength(1);
+      await expect(page.locator("#showcase, #garage, #well-said, #practical-featured")).toHaveCount(0);
+      await expect(page.locator("#explore-work a")).toHaveCount(5);
+      await page.locator('#explore-work a[href*="view=business"]').click();
+      const selected = page.locator("#one-deal ol > li");
       await expect(selected).toHaveCount(4);
-      const hero = page.locator('[data-testid="hero-works"] li');
-      const clean = s => s.replace(/[\s\u200b]/g, "");
+      await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
+      await expect(selected.locator(".decision-cover:visible")).toHaveCount(4);
       const demos = ["overseas-lead-discovery-demo", "commercial-decision-desk", "trade-profit-navigator-demo", "supplier-scorecard"];
       for (const [i, slug] of demos.entries()) {
         const row = selected.nth(i);
-        const title = clean(await row.locator("h3").innerText()).slice(2);
-        expect(clean(await hero.nth(i).innerText())).toContain(title);
         const link = row.getByRole("link");
         await expect(link).toBeVisible();
         const url = new URL(await link.getAttribute("href"), page.url());
@@ -21,16 +43,30 @@ for (const lang of ["zh", "en"]) {
         expect(url.searchParams.get("lang") || "zh").toBe(lang);
       }
       await expect(page.locator("details[data-collection][open]")).toHaveCount(0);
-      expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(10000);
       const results = page.locator("#one-deal details");
       await results.locator("summary").click();
       await expect(results.locator("#one-deal-note")).toBeVisible();
       await expect(results.locator("dd:visible")).toHaveCount(4);
-      await page.locator('#top a[href="#works"]:visible').click();
-      await expect(page.locator("#works")).toBeInViewport();
-      await page.locator('#top a[href="#ai-lab"]:visible').click();
-      await expect(page.locator("#ai-lab")).toBeInViewport({ timeout: 8000 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      for (const slug of ["overseas-lead-discovery", "commercial-decision-desk"]) {
+        const link = results.locator(`a[href="/cases/${slug}/?lang=${lang}"]`);
+        await expect(link).toBeVisible();
+        await expect(link).not.toHaveAttribute("target", "_blank");
+      }
+      for (const [view, ids] of Object.entries({
+        lab: ["human-ai-model", "ai-lab", "practical-featured", "animated-stories"],
+        english: ["well-said"],
+        arts: ["showcase", "immersive-teaser"],
+        more: ["gaming-world", "everyday-workshop", "garage"],
+      })) {
+        await page.locator("#top a").click();
+        await expect(page.locator("#explore-work")).toBeInViewport();
+        await page.locator('#explore-work a[href*="view=' + view + '"]').click();
+        for (const id of ids) await expect(page.locator("#" + id)).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+      await expect(page.locator("#everyday-workshop ol a:visible")).toHaveCount(4);
+      await expect(page.locator('#gaming-world article a[target="_blank"]')).toHaveAttribute("href",
+        "https://apchen1978.github.io/ai-lyrics-generator-demo/" + (lang === "en" ? "?lang=en" : ""));
     });
   }
 }

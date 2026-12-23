@@ -1,4 +1,5 @@
 import { createFirstTrain } from "/music-lounge/first-train.js?v=auto";
+import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 // Room 01's music (Paul, 2026-11-16: the living room has speakers but plays nothing; light music is welcome, it need not be jazz, and it must be original. 2026-11-17: make it richer, bright and
 // major, livelier with a vibraphone layer, a cinematic piece for series night with more bass, and a real piano instead of the MIDI-like keyboard; two pieces are enough).
 // 2026-11-17 (later): the day piece is now Room 04's first record, 慢板, played faster by Room 04's own engine (see createRoomMusic at the end); this file's own engine plays the series-night piece. (Earlier: two pieces made with the browser's own audio synthesis plus a real sampled piano (piano.js: Salamander Grand Piano, CC BY 3.0, credited on the page). No song, melody or arrangement is borrowed:
@@ -18,14 +19,15 @@ import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour 
 import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=auto"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
-// Room 01's music: eight pieces, with the recorded side last.
+// Room 01's music: nine pieces, with the two recorded sides last.
 export function createRoomMusic() {
   const night = createNightMusic(), day = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), golden = createGoldenTideMusic(), piano = createPiano();
-  const train = createFirstTrain();
+  const train = createFirstTrain(), light = createLightLeftOn();
   let active = "day";
   return {
     start(track = 0, options = {}) {
-      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop();
+      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop();
+      if (track === 8) { active = "light"; return light.start(); }
       if (track === 7) { active = "train"; return train.start(); }
       if (track === 6) { active = "golden"; return golden.start(0, { fade: options.fade }); }
       if (track === 5) { active = "waltz"; return waltz.start(); }
@@ -35,10 +37,11 @@ export function createRoomMusic() {
       if (track === 2) { active = "swing"; return day.start(3, false, { vinyl: false, fade: options.fade }); }
       active = "night"; return night.start(0, options);
     },
-    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); },
+    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); },
     next() { if (active === "night" || active === "groove") night.next(); },
-    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車"],
+    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人"],
     state() {
+      if (active === "light") return { ...light.state(), track: 8, group: "day", playlist: false };
       if (active === "train") return { ...train.state(), track: 7, group: "day", playlist: false };
       if (active === "golden") return { ...golden.state(), track: 6, group: "day", playlist: false, piano: piano.ready() };
       if (active === "waltz") return { ...waltz.state(), track: 5, group: "day", playlist: false, piano: piano.ready() };

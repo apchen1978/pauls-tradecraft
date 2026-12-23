@@ -59,8 +59,8 @@ export function firstOrder(host,lead,zh,choice,moq,trial,kind,reply){
     t('「這 100 件能直接向海外新廠採購嗎？首批樣品由誰核准？」','“Can you source 100 units directly from a new overseas factory? Who approves the first sample?”')
   const intro=`<div class="fo-file">
     <div class="fo-label">TRADERADAR　 /　${t('第一張訂單之前','BEFORE THE FIRST ORDER')}</div>
-    <img src="backpack-800.webp?v=2" width="800" height="800" alt="${t('琥珀色筆電背包','Amber laptop backpack')}">
-    <div class="fo-terms"><b>${t('工廠條件','Factory terms')}</b> ${defaults.moq} ${t('件起','min.')} · US$${defaults.price.toFixed(2)} EXW · ${defaults.days} ${t('天','days')}</div>
+    <img src="backpack-800.webp?v=4" width="800" height="800" alt="${t('有白馬徽章與折傘側袋的琥珀色筆電背包','Amber laptop backpack with a white horse emblem and a side pocket holding a folding umbrella')}">
+    <div class="fo-terms"><b>${t('工廠條件','Factory terms')}</b> ${defaults.moq} ${t('件起','min.')} · US$${defaults.price.toFixed(2)} ${t('出廠價','EXW')} · ${defaults.days} ${t('天','days')}</div>
   </div>
   <div class="fo-pick">
     <div class="fo-label">${t('新加坡　/　企業禮贈品','SINGAPORE　/　CORPORATE GIFTS')}</div>
@@ -102,7 +102,7 @@ export function firstOrder(host,lead,zh,choice,moq,trial,kind,reply){
     <textarea class="fo-prompt" rows="7" readonly hidden aria-label="${t('AI 協作指令','AI brief')}"></textarea>
     <div class="fo-label fo-second">${t('換個條件　/　通路試算','CHANGE ONE TERM　/　ROUTE TEST')}</div>
     <h2>${t('同一只背包，換誰先談？','Same bag. Who comes first?')}</h2>
-    <p>${t('只改工廠起訂量。單價與交期固定在','Change only the factory minimum. Keep')} US$${defaults.price.toFixed(2)} EXW · ${defaults.days} ${t('天。','days.')}</p>
+    <p>${t('只改工廠起訂量。單價與交期固定在','Change only the factory minimum. Keep')} US$${defaults.price.toFixed(2)} ${t('出廠價','EXW')} · ${defaults.days} ${t('天。','days.')}</p>
     <div class="fo-actions">${[100,500].map(n=>`<button data-case="${n}" aria-pressed="${moq===n}">${n} ${t('件起','units min.')}</button>`).join('')}</div>
     <div class="fo-route" role="status"><small>${t('優先查證 · 示範假設','Research first · Illustrative')}</small><b>${display(route.market)} · ${display(route.name)}</b>
     ${moq===100?t('兩地都能試，先查較小的 100 件訂單。','Both routes fit. Start with the smaller 100-unit trial.'):t('新加坡的 100 件低於工廠起訂量。改查阿聯能否引進目錄外款式。','The Singapore trial is below the minimum. Ask UAE buyers if they can add a design outside their catalogue.')}</div>

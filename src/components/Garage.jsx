@@ -1,11 +1,13 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
+import MgQuickPlay from "./MgQuickPlay.jsx";
+import "./MoreProjects.css";
 
 // Digital Garage, on the page: a sticker wall. Every experiment is a hard-edged card,
-// tilted a few degrees, with a highlighter-marked spark. The light-tech toy row
-// shows first; three experiments follow on every screen size; the rest, and the
-// wide card, sit under one toggle. Palette stays inside the site
+// tilted a few degrees, with a highlighter-marked spark. The business stories
+// and light-tech toys have separate direct destinations; the extra business
+// experiments and wide card sit under one toggle. Palette stays inside the site
 // tokens (bone / white / soft, ink borders). The highlighter band and the headline mark use
 // the coral "pop" accent; the "featured" and "latest" badges stay gold.
 const TILT = ["-rotate-[1.2deg]", "rotate-[0.8deg]", "-rotate-[0.5deg]", "rotate-[1.1deg]", "-rotate-[0.9deg]", "rotate-[0.4deg]"];
@@ -20,56 +22,62 @@ const CREATIVE_IMAGES = [
   ["signal-rift-typing-demo/wordforge", "/images/creative-wordforge.webp?v=2"],
   ["signal-rift-typing-demo/jumpverse", "/images/creative-jumpverse.webp?v=2"],
   ["wastetime", "/images/creative-waste-time.webp?v=2"],
-  ["ai-lyrics-generator-demo", "/images/creative-lyrics.webp"],
-  ["/prototype/code-words/", "/images/creative-code-words.webp"],
-  ["one-listen", "/images/creative-one-listen.webp"],
-  ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp"],
-  ["/prototype/launch-plan/", "/images/creative-launch-plan.webp"],
-  ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp"],
-  ["/prototype/project-buyer/", "/images/creative-project-buyer.webp"],
-  ["/prototype/trade-show-samples/", "/images/creative-trade-show.webp"],
-  ["/prototype/concession-map/", "/images/creative-concession-map.webp"],
-  ["/prototype/handback-sheet/", "/images/creative-handback-sheet.webp"],
-  ["/prototype/decision-adversary/", "/prototype/decision-adversary/hero-800.webp"],
-  ["/prototype/three-days-of-quiet/", "/prototype/three-days-of-quiet/hero-800.webp"],
-  ["/prototype/four-pitches/", "/images/creative-four-pitches.webp"],
-  ["/prototype/bring-paul-into-room/", "/images/creative-bring-paul.webp"],
-  ["ai-trade-deal-desk-demo", "/images/creative-trade-deal-desk.webp"],
-  ["/prototype/second-source-light-lesson/", "/images/creative-second-source.webp"],
-  ["/prototype/the-witness-tag/", "/images/creative-witness-tag.webp"],
-  ["/prototype/worth-reading/", "/images/creative-worth-reading.webp"],
-  ["the-sample", "/images/creative-the-sample.webp"],
-  ["coincidence-detector", "/images/creative-coincidence.webp"],
-  ["/prototype/one-container-12-steps/", "/images/creative-12-steps.webp"],
-  ["quiet-window", "/images/creative-quiet-window.webp"],
-  ["the-box", "/images/creative-the-box.webp"],
-  ["/prototype/same-factory-different-buyer/", "/images/creative-same-factory.webp"],
-  ["/prototype/garage-opportunity-reframing-002/", "/images/creative-reframing.webp"],
-  ["/prototype/factory-secret-menu/", "/images/creative-factory-menu.webp"],
-  ["/prototype/one-send/", "/images/creative-one-send.webp"],
+  ["/prototype/code-words/", "/images/creative-code-words.webp?v=3", 600],
+  ["one-listen", "/images/creative-one-listen.webp?v=3", 600],
+  ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp?v=3", 600],
+  ["/prototype/launch-plan/", "/images/creative-launch-plan.webp?v=3", 600],
+  ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp?v=3", 600],
+  ["/prototype/project-buyer/", "/images/creative-project-buyer.webp?v=3", 600],
+  ["/prototype/trade-show-samples/", "/images/creative-trade-show.webp?v=3", 600],
+  ["/prototype/concession-map/", "/images/creative-concession-map.webp?v=3", 600],
+  ["/prototype/handback-sheet/", "/images/creative-handback-sheet.webp?v=3", 600],
+  ["/prototype/decision-adversary/", "/images/creative-decision.webp?v=3", 400],
+  ["/prototype/three-days-of-quiet/", "/images/creative-quiet-days.webp?v=3", 400],
+  ["/prototype/four-pitches/", "/images/creative-four-pitches.webp?v=3", 600],
+  ["/prototype/bring-paul-into-room/", "/images/creative-bring-paul.webp?v=3", 600],
+  ["ai-trade-deal-desk-demo", "/images/creative-trade-deal-desk.webp?v=3", 600],
+  ["/prototype/second-source-light-lesson/", "/images/creative-second-source.webp?v=3", 600],
+  ["/prototype/the-witness-tag/", "/images/creative-witness-tag.webp?v=3", 600],
+  ["/prototype/worth-reading/", "/images/creative-worth-reading.webp?v=3", 600],
+  ["the-sample", "/images/creative-the-sample.webp?v=3", 600],
+  ["coincidence-detector", "/images/creative-coincidence.webp?v=3", 600],
+  ["/prototype/one-container-12-steps/", "/images/creative-12-steps.webp?v=3", 600],
+  ["quiet-window", "/images/creative-quiet-window.webp?v=3", 600],
+  ["the-box", "/images/creative-the-box.webp?v=3", 600],
+  ["/prototype/same-factory-different-buyer/", "/images/creative-same-factory.webp?v=3", 600],
+  ["/prototype/garage-opportunity-reframing-002/", "/images/creative-reframing.webp?v=3", 600],
+  ["/prototype/factory-secret-menu/", "/images/creative-factory-menu.webp?v=3", 600],
+  ["/prototype/one-send/", "/images/creative-one-send.webp?v=3", 400],
 ];
 
 function resolveCardImage(item) {
-  if (item.image) return { ...item.image, fit: "contain" };
+  if (item.image) return { fit: "contain", ...item.image };
   if (item.cover) return null;
   const hit = CREATIVE_IMAGES.find(([needle]) => item.href?.includes(needle));
   if (!hit) return null;
-  const src = hit[1];
-  const isHero = src.endsWith("/hero-800.webp");
+  const [, src, height] = hit;
   return {
     src,
-    width: isHero ? 800 : 640,
-    height: isHero ? 400 : 480,
+    width: height ? 800 : 640,
+    height: height ?? 480,
     alt: "",
-    fit: isHero ? "cover" : "contain",
+    fit: height === 400 ? "wide" : height ? "art" : "contain",
   };
+}
+
+// Card anchors are stable across translations and product reordering.
+function returnId(item) {
+  if (!item.href?.startsWith("/")) return undefined;
+  const slug = item.href.split("?")[0].split("/").filter(Boolean).at(-1);
+  return item.cover ? `workshop-${slug}` : `garage-${slug.replace(/^garage-/, "")}`;
 }
 
 function Card({ item, g, index, titleAs: Title = "h3" }) {
   const cardImage = resolveCardImage(item);
   return (
     <article
-      className={`flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
+      id={returnId(item)}
+      className={`more-index-card scroll-mt-24 flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:rotate-0 md:p-6 ${TILT[index % TILT.length]} ${FILL[index % FILL.length]} ${SHADOW}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="rounded-full border-2 border-ink bg-bone px-2.5 py-1 text-xs font-semibold text-ink">{item.tag}</p>
@@ -98,7 +106,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
         />
       ) : null}
       {cardImage ? (
-        // Cute sticker art (matching MG on warm paper #fbeedf) or wide watercolor prototype cover.
+        // Keep the original game stickers inset and show the painted covers edge to edge.
         <img
           src={cardImage.src}
           width={cardImage.width}
@@ -106,7 +114,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
           alt={cardImage.alt}
           loading="lazy"
           decoding="async"
-          className={`mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "cover" ? "aspect-[2/1] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
+          className={cardImage.fit === "portrait" ? "mt-4 aspect-square w-full rounded-xl border-2 border-ink object-contain" : `mt-4 w-full rounded-xl border-2 border-ink bg-[#fbeedf] ${cardImage.fit === "wide" ? "aspect-[2/1] object-cover" : cardImage.fit === "art" ? "aspect-[4/3] object-cover" : "aspect-[4/3] object-contain p-1.5"}`}
         />
       ) : null}
       <Title className="mt-5 text-[1.375rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink md:text-[1.5rem]">{item.title}</Title>
@@ -138,7 +146,7 @@ function Card({ item, g, index, titleAs: Title = "h3" }) {
 function WideCard({ item, g }) {
   const wideImage = resolveCardImage(item);
   return (
-    <article className="flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
+    <article id={returnId(item)} className="scroll-mt-24 flex w-full flex-col rounded-[1.25rem] border-[2.5px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] md:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         {wideImage ? (
           <img
@@ -148,7 +156,7 @@ function WideCard({ item, g }) {
             alt={wideImage.alt}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/3] w-full shrink-0 rounded-xl border-2 border-ink bg-[#fbeedf] object-contain p-1.5 md:w-56"
+            className="aspect-[2/1] w-full shrink-0 rounded-xl border-2 border-ink object-cover md:w-[34%]"
           />
         ) : null}
         <div className="min-w-0 max-w-2xl flex-1">
@@ -204,7 +212,9 @@ function Headline({ text, mark }) {
 export default function Garage() {
   const { lang, t } = useLang();
   const g = t.garage;
-  const items = g.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
+  // Keep MG out of the small-card list: its featured entry is first inside the playground.
+  const items = g.items.filter((item) => !item.href.startsWith("/mg-mini-demo/"))
+    .map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
   const regular = items.filter((item) => !item.wide && !item.branch);
   const wideItem = items.find((item) => item.wide && !item.branch);
   const branches = (g.branches || [])
@@ -217,133 +227,102 @@ export default function Garage() {
 
   return (
     <section id="garage" aria-labelledby="garage-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 py-10 md:px-6 md:py-14">
         <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
         <h2 id="garage-heading" className="mt-6 max-w-[12ch] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[4rem]">
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
 
-        {/* Light-tech toys stay in their own group, and that group is the first row: the four games (MG, Waste Time, WordForge, then Jumpverse) come first, then the rest. Then three experiments, then the hands-on stories. Everything else, the wide card included, sits under one toggle. */}
+        <div id="garage-business-stories" className="mt-8 scroll-mt-24 border-t border-ink/20 pt-6 md:mt-12 md:pt-9">
+          <h3 className="text-2xl font-semibold text-ink md:text-3xl">{lang === "en" ? "Business stories" : "商務故事"}</h3>
+          <p className="mt-3 text-base leading-relaxed text-moss">{g.storyLabel}</p>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3 md:gap-7">
+            {firstThree.map((item, index) => (
+              <li key={item.href} className="flex">
+                <Card item={item} g={g} index={index} />
+              </li>
+            ))}
+          </ol>
+          {storyItems.length ? (
+            <div className="mt-6 md:mt-10">
+              <ol className="grid gap-4 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
+                {storyItems.map((item, index) => (
+                  <li key={item.href} className="flex">
+                    <Card item={item} g={g} index={index + 3} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+          {rest.length || wideItem ? (
+            <details id="garage-more" className="group/more mt-6">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-3 rounded-full border-[2.5px] border-ink bg-white px-5 py-3 text-sm font-semibold text-ink shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber [&::-webkit-details-marker]:hidden">
+                <span>{g.moreLabel}</span>
+                <span aria-hidden="true" className="text-lg leading-none transition-transform duration-200 group-open/more:rotate-45">+</span>
+              </summary>
+              <ol className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:gap-7">
+                {rest.map((item, index) => (
+                  <li key={item.href} className="flex">
+                    <Card item={item} g={g} index={index + 3} />
+                  </li>
+                ))}
+                {wideItem ? (
+                  <li key={wideItem.href} className="flex md:col-span-3">
+                    <WideCard item={wideItem} g={g} />
+                  </li>
+                ) : null}
+              </ol>
+            </details>
+          ) : null}
+        </div>
         {branches.map((branch) => (
-          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-10 md:mt-14">
-            <h3 className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-sm font-semibold text-ink shadow-[3px_3px_0_var(--color-ink)]">{branch.label}</h3>
-            {branch.note ? <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
-            {/* Paul 2026-12-17 / 12-19: on phones the compact MG card is the MG entry of this row (the big MG card below is hidden there), so MG shows once, under its label. */}
-            {branch.id === "light-tech" ? <MgSpotlight lang={lang} /> : null}
-            <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-7">
+          <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-12 scroll-mt-24 border-t border-ink/20 pt-8 md:mt-16 md:pt-10">
+            <h3 className="text-2xl font-semibold text-ink md:text-3xl">{branch.label}</h3>
+            {branch.note ? <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
+            {branch.id === "light-tech" && (
+              <div id="more-featured-pair" className="mt-6 grid gap-4 md:grid-cols-2 md:gap-5">
+                <MgQuickPlay titleAs="h4" />
+                <GamingWorld titleAs="h4" />
+              </div>
+            )}
+            <ol className="mt-6 grid gap-4 md:grid-cols-3 md:gap-7">
               {branch.items.map((item, index) => (
-                <li key={item.href} className={`flex${branch.id === "light-tech" && item.href.startsWith("/mg-mini-demo/") ? " max-md:hidden" : ""}`}>
+                <li key={item.href} className="flex">
                   <Card item={item} g={g} index={index} titleAs="h4" />
                 </li>
               ))}
             </ol>
-            {branch.id === "light-tech" ? (
-              <a href="#gaming-world" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-                {lang === "en" ? "See the lyrics workbench (early work)" : "看歌詞工作台（早期作品）"}
-              </a>
-            ) : null}
           </div>
         ))}
-        <ol className="mt-10 grid gap-6 md:mt-14 md:grid-cols-3 md:gap-7">
-          {firstThree.map((item, index) => (
-            <li key={item.href} className="flex">
-              <Card item={item} g={g} index={index} />
-            </li>
-          ))}
-        </ol>
-        {storyItems.length ? (
-          <div className="mt-14 md:mt-20">
-            <p className="inline-block -rotate-1 rounded-2xl border-[2.5px] border-ink bg-white px-4 py-1.5 text-xs font-semibold tracking-[0.04em] text-ink md:text-sm">{g.storyLabel}</p>
-            <ol className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
-              {storyItems.map((item, index) => (
-                <li key={item.href} className="flex">
-                  <Card item={item} g={g} index={index + 3} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-        {rest.length || wideItem ? (
-          <details id="garage-more" className="group/more mt-6">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-3 rounded-full border-[2.5px] border-ink bg-white px-5 py-3 text-sm font-semibold text-ink shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber [&::-webkit-details-marker]:hidden">
-              <span>{g.moreLabel}</span>
-              <span aria-hidden="true" className="text-lg leading-none transition-transform duration-200 group-open/more:rotate-45">+</span>
-            </summary>
-            <ol className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:gap-7">
-              {rest.map((item, index) => (
-                <li key={item.href} className="flex">
-                  <Card item={item} g={g} index={index + 3} />
-                </li>
-              ))}
-              {wideItem ? (
-                <li key={wideItem.href} className="flex md:col-span-3">
-                  <WideCard item={wideItem} g={g} />
-                </li>
-              ) : null}
-            </ol>
-          </details>
-        ) : null}
       </div>
     </section>
   );
 }
 
-// Paul 2026-12-16: on phones the shelf tag 「桌寵 MG」 is hidden, so the games area opens with a big MG card instead.
-// Paul 2026-12-17: the playable games now live in the Garage's light-tech row, so this promo sits there, at the start of the games.
-// Desktop keeps the tag and the Garage card; this one is phone and small-tablet only.
-function MgSpotlight({ lang }) {
-  const en = lang === "en";
-  return (
-    <a
-      id="mg-spotlight"
-      href={withDemoLang("/mg-mini-demo/", lang)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="mt-8 flex items-center gap-4 rounded-[1.25rem] border-[2.5px] border-ink bg-[#fbeedf] p-4 text-ink shadow-[5px_5px_0_var(--color-ink)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:hidden"
-    >
-      <img src="/images/mg-editorial-character-800.webp" alt="" width="800" height="800" loading="lazy" decoding="async" className="size-28 shrink-0 rounded-xl border-2 border-ink bg-[#f8e8d3] object-contain" />
-      <span className="min-w-0 flex-1">
-        <span className="inline-block -rotate-2 rounded-full border-2 border-ink bg-gold px-2.5 py-0.5 text-xs font-semibold text-pine">{en ? "Desk pet · MG" : "桌寵 MG"}</span>
-        <span className="mt-2 block text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">{en ? "Play with MG" : "和 MG 玩一下"}</span>
-        <span className="mt-1 block text-sm leading-snug text-moss">{en ? "Dress-up, a 15-second fish game, a small surprise every day." : "換裝、15 秒接小魚乾，每天一個小驚喜。"}</span>
-        <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">{en ? "Open MG" : "開始玩"} <ArrowUpRight size={14} aria-hidden="true" /></span>
-      </span>
-    </a>
-  );
-}
-
-// Lyrics workbench (early work) immediately after the Garage. It keeps the old #gaming-world anchor; the playable games
-// (MG, Waste Time, WordForge, then Jumpverse under them) now all live in the light-tech toys row of the Garage.
-export function GamingWorld() {
+// Keep the legacy anchor for return links from the lyrics studio.
+export function GamingWorld({ titleAs: Title = "h2" } = {}) {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
-  const items = g.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
-  const [lead, ...others] = items;
+  const url = "https://apchen1978.github.io/ai-lyrics-generator-demo/";
   return (
-    <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
-        <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
-        <h2 id="gaming-world-heading" className="mt-6 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.5rem]">
-          <Headline text={g.headline} mark={g.headlineMark} />
-        </h2>
-        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
-        <a href="#garage-branch-light-tech" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-          {lang === "en" ? "Play MG, Waste Time, WordForge and Jumpverse in Light-tech toys" : "到「輕科技玩具」玩 MG、《浪費時間》、WordForge 和 Jumpverse"}
+    <section id="gaming-world" aria-labelledby="gaming-world-heading" className="scroll-mt-24">
+      <article className="h-full">
+        <a href={lang === "en" ? url + "?lang=en" : url} target="_blank" rel="noopener noreferrer"
+          className="more-feature-card group flex h-full flex-col overflow-hidden rounded-2xl border border-amber/30 bg-[linear-gradient(120deg,#243750,#101e31_62%,#27232a)] transition-colors hover:border-amber/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
+          <img src="/images/creative-lyrics.webp?v=4" alt="" width="800" height="400" loading="lazy" decoding="async"
+            className="aspect-[2/1] w-full object-cover" />
+          <div className="flex flex-1 flex-col gap-3 p-5 md:p-6">
+            <p className="text-sm font-semibold tracking-wide text-gold">{g.title}</p>
+            <Title id="gaming-world-heading" className="text-balance font-serif text-2xl leading-tight text-bone">{g.spark}</Title>
+            <p className="text-sm leading-relaxed text-[#d1dbe6] md:text-base">{g.note}</p>
+            <p className="text-xs leading-relaxed text-[#afbecf]">{g.boundary}</p>
+            <span className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-amber/40 px-4 text-sm font-semibold text-gold group-hover:bg-amber/10">
+              {g.cta} <ArrowUpRight size={16} aria-hidden />
+            </span>
+          </div>
         </a>
-        <div className="mt-10 md:mt-14">
-          <WideCard item={lead} g={g} />
-        </div>
-        {others.length ? (
-          <ol className="mt-8 grid gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
-            {others.map((item, index) => (
-              <li key={item.href} className="flex">
-                <Card item={item} g={g} index={index + 1} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-      </div>
+      </article>
     </section>
   );
 }
@@ -356,13 +335,13 @@ export function EverydayWorkshop() {
   const items = g.items.map((item) => ({ ...item, cover: item.href, href: withDemoLang(item.href, lang) }));
   return (
     <section id="everyday-workshop" aria-labelledby="everyday-workshop-heading" className="scroll-mt-24 overflow-x-clip border-b border-line bg-bone">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-24">
+      <div className="mx-auto max-w-7xl px-5 py-10 md:px-6 md:py-14">
         <p className="inline-block -rotate-2 rounded-2xl bg-ink px-4 py-1.5 text-xs font-semibold tracking-[0.06em] text-bone md:text-sm">{g.eyebrow}</p>
         <h2 id="everyday-workshop-heading" className="mt-6 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.5rem]">
           <Headline text={g.headline} mark={g.headlineMark} />
         </h2>
         <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-moss md:text-lg">{g.intro}</p>
-        <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
+        <ol className="mt-6 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-7 xl:grid-cols-4">
           {items.map((item, index) => (
             <li key={item.href} className="flex">
               <Card item={item} g={g} index={index} />
@@ -371,5 +350,29 @@ export function EverydayWorkshop() {
         </ol>
       </div>
     </section>
+  );
+}
+
+// The directory leads to three distinct paths; the playground starts with MG.
+export function MoreProjects() {
+  const { lang } = useLang();
+  const en = lang === "en";
+  const sections = [
+    ["#garage-business-stories", en ? "Business stories" : "商務故事"],
+    ["#garage-branch-light-tech", en ? "Light-tech toys" : "輕科技玩具"],
+    ["#everyday-workshop", en ? "Everyday Workshop" : "日常工坊"],
+  ];
+  return (
+    <>
+      <nav id="more-projects-directory" aria-label={en ? "Explore more projects" : "更多作品導覽"} className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 pb-5 md:px-6">
+        {sections.map(([href, label]) => (
+          <a key={href} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber/30 px-4 text-sm font-medium text-gold hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-gold">
+            {label}<ArrowDown size={14} aria-hidden />
+          </a>
+        ))}
+      </nav>
+      <Garage />
+      <EverydayWorkshop />
+    </>
   );
 }

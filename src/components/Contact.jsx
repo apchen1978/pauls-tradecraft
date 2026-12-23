@@ -16,7 +16,7 @@ export default function Contact() {
       : "mailto:paulchen1978@gmail.com?subject=%E7%B6%B2%E7%AB%99%E4%B8%8A%E7%9C%8B%E5%88%B0%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A&body=Paul%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0A%0A%E6%88%91%E5%9C%A8%E7%B6%B2%E7%AB%99%E4%B8%8A%E7%9C%8B%E5%88%B0%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E3%80%82";
   return (
     <section id="contact" className="relative isolate scroll-mt-24 overflow-hidden text-bone">
-      <div className="relative mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-20">
+      <div className="relative mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-20">
         <TradeCompass />
         <div className="relative">
           <motion.h2
@@ -28,6 +28,11 @@ export default function Contact() {
           >
             {t.contact.headline}
           </motion.h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-moss">
+            {lang === "en"
+              ? "Hiring or exploring a project? Tell me about the role or a decision your team needs help with. Please leave out customer names and quotes."
+              : "想談職缺或團隊合作？來信說說角色，或一個需要主管拍板的決定。請勿附客戶名單或報價單。"}
+          </p>
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}

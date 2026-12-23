@@ -5,6 +5,7 @@ import { scrollToElement, useCalmScroll } from "./calmScroll.js";
 import { useReveal } from "./reveal.js";
 import { useMediaFailsafe } from "./mediaFailsafe.js";
 import ZhPhrase from "./zhPhrase.js";
+import { currentPage, pageForHash, pageUrl } from "./portfolioPages.js";
 import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
 import Footer from "./components/Footer.jsx";
@@ -51,7 +52,10 @@ function SkipLink() {
 // into the library or the collapsed works catalog land on visible content.
 function revealHash(hash) {
   if (!hash || hash.length < 2) return null;
-  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  const id = decodeURIComponent(hash.slice(1));
+  // The mobile version of the MG card replaces its desktop counterpart.
+  const compactMG = id === "garage-mg-mini-demo" && window.matchMedia("(max-width: 767px)").matches;
+  const target = document.getElementById(compactMG ? "mg-spotlight" : id);
   if (!target) return null;
   let expanded = false;
   for (let el = target.parentElement; el; el = el.parentElement) {
@@ -71,7 +75,21 @@ function useHashReveal(belowReady) {
       const link = event.target.closest?.('a[href^="#"]');
       if (link) revealHash(link.getAttribute("href"));
     };
-    const onHashChange = () => revealHash(window.location.hash);
+    const onHashChange = () => {
+      const hash = window.location.hash;
+      if (!hash) return;
+      const target = revealHash(hash);
+      if (target) {
+        // This collection has direct in-page jumps and legacy shared URLs.
+        // Native fragment scrolling can occur before the lazy section settles.
+        if (currentPage === "more") requestAnimationFrame(() => {
+          if (window.location.hash === hash) scrollToElement(target);
+        });
+        return;
+      }
+      const page = pageForHash(hash);
+      if (page !== currentPage) location.replace(pageUrl(page, document.documentElement.lang === "en" ? "en" : "zh", hash));
+    };
     document.addEventListener("click", onClick, true);
     window.addEventListener("hashchange", onHashChange);
     // A target inside a just-opened panel can move as fonts and images above it
@@ -111,7 +129,7 @@ export default function App() {
         <div className="min-h-[100dvh]">
           <Nav />
           <main id="main">
-            <Hero />
+            {currentPage === "home" && <Hero />}
             <BelowFoldBoundary>
               <BelowFold onReady={onBelowReady} />
             </BelowFoldBoundary>

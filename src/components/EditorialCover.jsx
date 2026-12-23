@@ -30,34 +30,23 @@ export default function EditorialCover({ work, lang }) {
 
   return (
     <div className="editorial-cover editorial-cover--pet" lang={lang}>
-      {/* Paul 2026-12-17: on a wide card the cover is the designed MG cover card — the same art as the share card and
-          the OG image (party-hat MG at the sunlit desk, the eight moods, and the compact editorial title). */}
-      <picture className="editorial-cover__pet-art">
-        <source media="(min-width: 840px)" srcSet="/images/cover-mg-desktop-pet.webp" type="image/webp" />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-          width="1440"
-          height="810"
-          alt={lang === "zh" ? "MG 封面：戴著派對帽的橘色小貓坐在暖陽木桌前，旁邊是八種光影的小卡" : "MG cover: the orange kitten in a party hat at the sunlit desk, with cards for the eight moods"}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      {/* A narrow card (phone) keeps the compact editorial strip. */}
-      <div className="editorial-cover__pet-compact" aria-hidden="true">
-        <div className="editorial-cover__brand">Paul’s Tradecraft<span /></div>
-        <div className="editorial-cover__pet">
-          <div>
-            <p className="editorial-cover__mg">MG<span>.</span></p>
-            <p className="editorial-cover__pet-name">Desktop Pet</p>
-            <p className="editorial-cover__pet-note">{lang === "zh" ? "桌上的小夥伴" : "A little companion on your desktop"}</p>
-          </div>
-          <picture>
-            <source media="(min-width: 769px)" srcSet="/images/mg-editorial-character.webp" type="image/webp" />
-            <img src="/images/mg-editorial-character-800.webp" width="800" height="800" alt="" loading="lazy" />
-          </picture>
-        </div>
+      <div className="editorial-cover__pet-copy">
+        <span className="editorial-cover__pet-brand">Paul’s Tradecraft</span>
+        <p className="editorial-cover__mg">MG<span>.</span></p>
+        <p className="editorial-cover__pet-name" lang="en">Cozy Desk Pet</p>
+        <p className="editorial-cover__pet-note">{lang === "zh" ? "桌上的小夥伴" : "A little company at your desk"}</p>
+        <p className="editorial-cover__pet-moods">{lang === "zh" ? "八種光影　·　換裝　·　接小魚乾" : "8 desk moods　·　Dress up　·　Catch fish"}</p>
       </div>
+      <img
+        src="/images/mg-harbour-320.webp"
+        srcSet="/images/mg-harbour-320.webp 320w, /images/mg-harbour-800.webp 800w"
+        sizes="(min-width: 1024px) 456px, (min-width: 768px) 36vw, 44vw"
+        width="800"
+        height="800"
+        alt={lang === "zh" ? "港邊暮色中，橘貓 MG 在檯燈下托著腮。" : "MG rests his cheeks on his paws beside a desk lamp at dusk."}
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   );
 }

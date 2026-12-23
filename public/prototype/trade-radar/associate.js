@@ -1,3 +1,4 @@
+import { sampleTerms } from './freight.js'
 import { compare, defaults, routes } from './supply.js'
 
 const labChapter='#company-context-kit'
@@ -8,12 +9,12 @@ export function associate(host, zh, state, lead) {
   const action=(key,text,cls='')=>`<button type="button" data-day="${key}" class="${cls}">${text}</button>`
   const [primary,backup]=compare(defaults,routes).filter(r=>!r.gaps.length)
   const usd=n=>'US$'+n.toFixed(2)
-  const terms=`${defaults.moq} ${t('件起','min.')} · ${usd(defaults.price)} EXW · ${defaults.days} ${t('天','days')}`
-  const cost=15,freight=90,count=6,budget=50
+  const terms=`${defaults.moq} ${t('件起','min.')} · ${usd(defaults.price)} ${t('出廠價','EXW')} · ${defaults.days} ${t('天','days')}`
+  const {cost,freight,count,budget}=sampleTerms
   const options={
     verify:{
       title:t('先確認誰能批樣','Verify the approver first'),
-      rule:t('未確認採購權前，只交電子型錄。確認批樣人和日期後，再提議一件現貨。','Offer a digital catalogue until buying authority is clear. Then confirm the reviewer and date before proposing one stock sample.'),
+      rule:t('先確認能否直接採購、誰能批樣、何時選品。缺一項就先提供電子型錄，三項齊全再提一件現貨送審。','Offer a digital catalogue until direct buying authority, sample approver and review date are confirmed. Then propose one stock sample for approval.'),
       units:1
     },
     pair:{
@@ -73,6 +74,7 @@ export function associate(host, zh, state, lead) {
       <blockquote><b>${lead.name} · ${t('次日模擬回信','Next simulated reply')}</b>${t('「國際運費走我們的帳號，六款今天能出嗎？」','“Use our courier account. Can all six go out today?”')}</blockquote>
       <p>${t('假設已確認到付。若按原要求寄六款，我方仍負擔 US$90。','Assume freight collect is confirmed. All six would still cost us US$90.')}</p>
       <div class="day-rule"><b>${state.accepted?t('套用你核准的規則','Your approved rule'):t('沿用原規則','Original policy')} · ${t('樣品成本試算','Sample cost')} ${units} × $15 = $${amount}</b>${result}</div>
+      ${state.accepted && state.pick==='verify' ? handoff(t,cost,budget) : ''}
       <p>${t('交給下一位同事的工作指令 · 可改寫','Edit the handoff for the next rep')}</p>
       <textarea aria-label="${t('工作交代','Reusable brief')}" rows="5" maxlength="2000"></textarea>
       ${action('copy',t('複製工作指令','Copy handoff'),'day-primary')}<span role="status"></span>
@@ -84,7 +86,7 @@ export function associate(host, zh, state, lead) {
   }
   host.innerHTML=`<div class="day-board">
     <div class="day-product"><div class="day-mark">TRADERADAR　/　PAUL × AI</div>
-    <img src="backpack-800.webp?v=2" alt="${t('琥珀色筆電背包','Amber laptop backpack')}" width="800" height="800">
+    <img src="backpack-800.webp?v=4" alt="${t('有白馬徽章與折傘側袋的琥珀色筆電背包','Amber laptop backpack with a white horse emblem and a side pocket holding a folding umbrella')}" width="800" height="800">
     <div class="day-spec"><b>${t('旅行背包　／　企業禮贈品','Travel backpack · Corporate gifts')}</b>${terms}</div></div>
     <section class="day-content"><div class="day-line"><b>${stage}　/　${chapter}</b>${step?action('reset',t('重新開始','Restart')):''}</div>
       ${content}
@@ -94,6 +96,17 @@ export function associate(host, zh, state, lead) {
     <button data-case="replay">${t('試做自己的寄樣規則','Design your sample policy')}</button>
     <button data-case="help">${t('使用導覽','Guide')}</button><button data-case="desk">${t('直接進工作台 →','Open workspace →')}</button></div>`
   if(step!==3)return
+  const check=host.querySelector('#handoff-check')
+  if(check){
+    const controls=check.querySelectorAll('button')
+    const answers=check.querySelectorAll('[data-answer]')
+    controls.forEach((button,i)=>{
+      button.onclick=()=>{
+        controls.forEach((choice,j)=>choice.setAttribute('aria-pressed',String(i===j)))
+        answers.forEach((answer,j)=>{answer.hidden=i!==j})
+      }
+    })
+  }
   const box=host.querySelector('textarea')
   const draftKey=[state.accepted?state.pick:'original',zh].join('-')
   box.value=state.drafts[draftKey]??[
@@ -103,4 +116,25 @@ export function associate(host, zh, state, lead) {
     t('運費到付不能證明採購權。只提建議，不自行聯絡、寄樣或承諾。','Freight collect does not prove authority. Advise only. Never contact, ship or commit on my behalf.')
   ].filter(Boolean).join('\n')
   box.oninput=()=>{state.drafts[draftKey]=box.value;host.querySelector('[role=status]').textContent=''}
+}
+
+// Compare two policies on one unchanged request, then add the missing evidence.
+function handoff(t,cost,budget){
+  const cases=[
+    [t('原額度','Limit only'),
+      t(`US$${cost} 低於 US$${budget}。費用過關，但原規則沒說要先問誰。仍須由人核准寄件。`,`US$${cost} is below US$${budget}. The limit says nothing about who can buy. A person must still approve shipment.`)],
+    [t('新規則','New rule'),
+      t('先準備電子型錄，支出 US$0。請買家確認能否直接向新廠採購、由誰批樣、何時選品。','Prepare a digital catalogue. Spend US$0. Ask about direct purchasing, who approves samples and when the review takes place.')],
+    [t('補齊資料','With proof'),
+      t(`買家已確認能直採，採購主管下週三批樣。可提一件現貨送審，列明我方負擔 US$${cost}。等主管核准再寄。`,`The buyer confirms direct sourcing. The purchasing lead reviews samples next Wednesday. Request approval for one US$${cost} sample. Wait for a manager before shipping.`)]
+  ]
+  return `<section id="handoff-check" aria-labelledby="handoff-title">
+    <h2 id="handoff-title">${t('第三封信，換同事接手','A colleague takes the third email')}</h2>
+    <p>${t('「改寄黑色一款就好，運費到付，今天能出嗎？」','“Just one black sample, freight collect. Can it go out today?”')}</p>
+    <p class="handoff-price">${t('我方樣品成本','Our sample cost')} · US$${cost}　/　${t('模擬來信','Simulated email')}</p>
+    <div class="handoff-controls" role="group" aria-labelledby="handoff-title">
+      ${cases.map(([label],i)=>`<button type="button" aria-pressed="${i===1}">${label}</button>`).join('')}
+    </div>
+    <div aria-live="polite" aria-atomic="true">${cases.map(([,answer],i)=>`<p data-answer ${i===1?'':'hidden'}>${answer}</p>`).join('')}</div>
+  </section>`
 }
