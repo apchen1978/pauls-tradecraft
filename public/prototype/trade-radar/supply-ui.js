@@ -25,6 +25,8 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
   pool.innerHTML=`<article id="journey"></article><div class="supply">
     <small>${t('旅行背包 · 通路試算 · 示範資料','Travel backpacks · Route simulator · Sample data')}</small>
     <div class="heading"><h2>${t('這批貨，走哪條通路？','Which route fits this supply?')}</h2></div>
+    <p class="desk-intro">${t('同一款背包，新加坡收 100 件小單，阿聯從 500 件談起。調整條件，看看先走哪一條。','The same backpack: Singapore takes a small lot of 100, the UAE starts from 500. Change the terms and see which route comes first.')}</p>
+    <div class="art-side"><img class="backpack-art" src="backpack-1200.webp?v=4" srcset="backpack-800.webp?v=4 800w, backpack-1200.webp?v=4 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t('有白馬徽章與折傘側袋的琥珀色旅行背包','Amber travel backpack with a white horse emblem and a side pocket holding a folding umbrella')}"></div>
     <div class="desk-controls"><div class="presets"><button data-example="0">${t('小量試單','Small trial')}</button><button data-example="1">${t('量產訂單','Volume order')}</button><button data-example="2">${t('驗廠範例','Audit example')}</button></div>
     <div class="inputs">
     ${field('moq',t('起訂量 · 件','MOQ · units'),offer.moq)}
@@ -34,9 +36,9 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     <button id="restore">${t('還原範例','Reset demo')}</button></div>
     <a class="startWalk" href="?lang=${zh?'zh':'en'}&task=P">${t('想一步一步看？走一次六步推演 →','Prefer it step by step? Take the six-step walkthrough →')}</a>
     <button class="reviewTerms">${t('帶入條件，回到推演 ↑','Use these terms in the walkthrough ↑')}</button>
-    <div id="choice" aria-live="polite"></div>
     <section class="buyer-rehearsal" id="backpackRehearsal" aria-labelledby="backpackRehearsalTitle"></section>
     <p class="rh-live" id="backpackRehearsalLive" aria-live="polite"></p>
+    <div id="choice" aria-live="polite"></div>
     <details class="limits"><summary>${t('調整假設的價格與交期上限','Edit assumed price and time limits')}</summary>
     ${briefs.map(b=>`<div class="inputs"><b>${tr(b.name)} · ${b.qty} ${unit}</b>${field(b.id+'-cap',t('美元／件','USD/unit'),b.cap,true)}${field(b.id+'-days',day,b.days)}</div>`).join('')}</details>
     <p class="fine">${t('數字是試算假設，未經買方確認。先選能承接的最小批量，同量先查限制較少的通路。未計運費和稅費。','Illustrative limits only. Prefer the smallest feasible lot, then fewer restrictions. Freight and taxes excluded.')}</p>
