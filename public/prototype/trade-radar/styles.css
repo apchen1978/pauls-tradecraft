@@ -382,7 +382,7 @@ body:has(dialog[open]){overflow:hidden}
 @keyframes rhFade{from{opacity:.55}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.rh-swap .rh-photo,.rh-line{animation:none}}
 /* Desktop: the bowl photo spans the rehearsal rows too and stays in view, so the left column never goes blank. */
-@media(min-width:801px){#petDesk .bowl-art{grid-row:1 / span 10;align-self:start;position:sticky;top:16px}}
+@media(min-width:801px){#petDesk .bowl-art{grid-row:1 / span 10;align-self:start}}
 
 /* Germany curtain desk: same frame as the bowl and wallpaper desks. */
 #curtainDesk{--navy:#10273e;--gold:#ffbf68;max-width:1080px;margin:18px auto}
@@ -405,7 +405,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(min-width:801px){
   #curtainDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #curtainDesk .supply>:not(.curtain-art,#curtainOutcome){grid-column:2}
-  #curtainDesk .curtain-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0;position:sticky;top:16px}
+  #curtainDesk .curtain-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0}
   #curtainOutcome{grid-column:1/-1}
 }
 
@@ -423,7 +423,7 @@ body:has(dialog[open]){overflow:hidden}
 /* UAE wallpaper desk: the picture stays beside the talk with Layla Haddad. */
 #wallDesk .inputs label.check{justify-content:flex-start;margin-bottom:14px}
 @media(min-width:801px){
-  #wallDesk .wall-art{grid-area:auto;grid-column:1;grid-row:1 / span 9;align-self:start;position:sticky;top:16px}
+  #wallDesk .wall-art{grid-area:auto;grid-column:1;grid-row:1 / span 9;align-self:start}
 }
 
 /* US luggage desk: the conversation with Ray Coleman. */
@@ -445,6 +445,6 @@ body:has(dialog[open]){overflow:hidden}
 @media(min-width:801px){
   #luggageDesk .supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #luggageDesk .supply>:not(.luggage-art,#luggageOutcome){grid-column:2}
-  #luggageDesk .luggage-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0;position:sticky;top:16px}
+  #luggageDesk .luggage-art{grid-column:1;grid-row:1 / span 10;align-self:start;margin:0}
   #luggageOutcome{grid-column:1/-1}
 }
