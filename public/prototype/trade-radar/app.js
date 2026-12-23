@@ -21,7 +21,7 @@ import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, rende
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=9'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=15'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=16'
 import { renderGuide, tier, tierClass } from './guide.js?v=9'
 import { firstOrder, updateCost } from './first-order.js?v=4'
 

@@ -547,7 +547,7 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
 }
 
 /* The walkthrough's own button shows only in the walkthrough; beside the list there is a way in instead. */
-.startWalk{display:none;min-height:44px;font-size:13.5px}
+.startWalk{display:none;justify-self:start;min-height:44px;font-size:13.5px}
 #journey[hidden]~.supply .reviewTerms{display:none}
 #journey[hidden]~.supply .startWalk{display:inline-flex}
 #journey[hidden]{display:none}
@@ -580,4 +580,21 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
   .bar .tabs button{font-size:12.5px;gap:4px}
   .bar .tabs .zero{display:none}
   .bar #listMore{min-width:48px;padding:4px 7px;font-size:12.5px}
+}
+
+/* Backpack desk: the same layout as the other five. The walkthrough already shows the bag, so it keeps its own. */
+.art-side,#supplyDesk .desk-intro{display:none}
+#journey[hidden]~.supply .art-side{display:block}
+.backpack-art{display:block;width:100%;height:auto;margin:14px 0;border-radius:12px}
+#journey[hidden]~.supply .desk-intro{display:block}
+#supplyDesk:has(>#journey[hidden]){display:block;max-width:1080px}
+#supplyDesk:has(>#journey[hidden])>div{padding:0;border:0;border-radius:0;background:none}
+#supplyDesk:has(>#journey[hidden])>#comparison{margin-top:18px}
+#supplyDesk[hidden]{display:none!important}
+@media(min-width:801px){
+  #journey[hidden]~.supply{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #journey[hidden]~.supply>:not(.art-side,#choice,.limits,.fine){grid-column:2}
+  #journey[hidden]~.supply .art-side{grid-column:1;grid-row:1 / span 8}
+  .backpack-art{margin:0;position:sticky;top:16px}
+  #journey[hidden]~.supply>:is(#choice,.limits,.fine){grid-column:1/-1}
 }
