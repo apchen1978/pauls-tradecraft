@@ -41,7 +41,7 @@ for (const lang of ["zh", "en"]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       }
       const groups = page.locator("#explore-work a");
-      await expect(groups).toHaveCount(5);
+      await expect(groups).toHaveCount(6);
       await groups.first().press("Enter");
       await expect(page.locator("#one-deal")).toBeVisible();
       await page.locator("#top a").press("Enter");

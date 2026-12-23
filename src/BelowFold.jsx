@@ -8,7 +8,7 @@ import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import HomeDecisions from "./components/HomeDecisions.jsx";
 import { BusinessShelf } from "./components/Hero.jsx";
-import { collections, currentPage, pageUrl } from "./portfolioPages.js";
+import { collections, currentPage, exploreCollections, pageUrl } from "./portfolioPages.js";
 import GarageFeature from "./components/GarageFeature.jsx";
 import OneDeal from "./components/OneDeal.jsx";
 import HumanAiEditorial from "./components/HumanAiEditorial.jsx";
@@ -72,9 +72,9 @@ function CollectionIndex({ lang }) {
       <div className="mx-auto max-w-[1232px]">
         <h2 id="explore-heading">{lang === "en" ? "Explore more work" : "探索更多作品"}</h2>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
-          {collections.map(({ id, [lang]: [title, description] }) => (
-            <li key={id} className="border-t border-gold/25 md:last:odd:col-span-full">
-              <a href={pageUrl(id, lang)} className="group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
+          {exploreCollections.map(({ key, id, hash, [lang]: [title, description] }) => (
+            <li key={key} className="border-t border-gold/25 md:last:odd:col-span-full">
+              <a href={pageUrl(id, lang, hash)} className="group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
                 <span>
                   <strong className="text-lg text-gold group-hover:underline">{title}</strong>
                   <span className="mt-1 block text-sm leading-relaxed text-ondark">{description}</span>
