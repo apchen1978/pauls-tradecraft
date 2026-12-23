@@ -10,6 +10,8 @@
 
 〈柏林晨光〉原為 TradeRadar 德國窗簾主圖，Paul 於 2026-12-23 指示收入畫廊。原稿 `docs/gallery/sources/berlin-morning.png`（1536×1024）由 Astra 以內建 ImageGen 繪製，三種 WebP 由原稿等比輸出，不裁切。畫面是想像的公寓，沒有可辨識地標、人物、文字或品牌。畫廊直達位置為 `/gallery/?lang=zh#berlin-morning`。
 
+「旅途中的靜物」沿用 TradeRadar 六幅核准概念圖的生成原稿，含《柏林晨光》精修版，保留 #berlin-morning 連結。系列入口 /gallery/?lang=zh#trade-stills。原稿與 WebP 記錄見 docs/qa/human-ai-gallery/asset-manifest.json。舊版柏林原稿保留於 Git 歷史。
+
 1. 先確認來源、公開使用權限及 Paul 核可；來源不明不放。保留 PNG 原稿，不以網站壓縮圖取代原稿。
 2. 用技術轉檔輸出不裁切 WebP：一般橫圖約 1024px 寬、大圖；800px 手機圖；480px 縮圖。保持原圖比例（直圖亦同）。既有核准圖可直接複製，勿反覆壓縮。不要把可讀文字、品牌或未核可的人物內容帶入畫面。
 3. 圖放 `public/gallery/assets/`，以描述性英文 id 命名（例如 `piece.webp`、`piece-mobile.webp`、`piece-thumb.webp`）。
@@ -95,3 +97,7 @@ Paul 指示：Room 03 沒有掛上牆的灣區畫作放進畫廊，讓收藏更�
 晨霧小港與金黃山丘是 2026-10-27 的 Room 03 繪圖交付（Codex，內建 ImageGen），三幅原稿 SHA256 與衍生圖尺寸、bytes、SHA256 見 `docs/qa/human-ai-gallery/asset-manifest.json`。衍生圖保持 4:3 原比例（1200×900、800×600、480×360），不裁切。
 
 生成過程使用原創提示，不含特定藝術家或作品名、品牌、文字、簽名或清楚的人臉；這是人工目視檢查，沒有做外部相似性檢索或法律審查。這些畫沒有被放進 Room 03 的 3D 場景；Room 03 實際掛的是纜車與紅木林步道兩幅（見 `room03-human-touch-r1-provenance.md`）。
+
+## Lyrics Generator 3.0 封面來源
+
+#1847 的 27 個展位中，14 幅沿用原畫廊紀錄，13 幅來自 ai-lyrics-generator-demo 的 covers 目錄（版本 14338030d58f43a3d9724bafc5618f224dad95a6）。來源是當時轉檔使用的 WebP，未追溯為生成模型的原始輸出。來源副本保存在 docs/gallery/sources/lyrics-*.webp。清單記錄來源庫、版本、原路徑、來源與三個衍生檔的 SHA-256。原轉檔先限制長圖寬度至 1280，再由該圖製作 800 與 480 兩版，品質依序為 82、80、78。

@@ -309,3 +309,28 @@ dialog button:hover { background: #463b30; }
   display: inline-flex; align-items: center; min-height: 44px;
   color: var(--gold); text-decoration: none; font-weight: 600;
 }
+
+/* TradeRadar still lifes: two rows, each fitted to the native canvas ratios. */
+#trade-stills { scroll-margin-top: 16px; padding-top: 24px; }
+.trade-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:24px; }
+.trade-heading h2 { font: 500 clamp(28px,3vw,42px)/1.2 Georgia,"Noto Serif TC","PMingLiU",serif; margin:9px 0 0; letter-spacing:.04em; }
+#trade-link { display:inline-flex; align-items:center; min-height:44px; font-size:14px; color:var(--gold); }
+#trade-wall { display:flex; flex-wrap:wrap; gap:28px 24px; }
+#trade-wall .painting { flex:1 0 calc((100% - 48px) / 3); }
+#trade-wall .painting:nth-child(n+4) { flex-basis:calc((100% - 48px) * .267); }
+#trade-wall .painting[data-piece="sky-blue-pause"] { flex-basis:calc((100% - 48px) * .466); }
+#trade-wall .art-button { --frame-w:8px; background:#201f1c; }
+#trade-wall .art-button::after { width:29px; height:29px; font-size:17px; bottom:12px; right:12px; }
+#trade-wall h3 { display:flex; align-items:baseline; margin:14px 0 0; font-size:clamp(16px,5.8cqw,19px); font-weight:550; }
+#trade-wall h3 span { margin-left:auto; font: 13px system-ui; color:var(--muted); white-space:nowrap; padding-left:6px; }
+#trade-wall .painting p { display:none; }
+@media(max-width:1000px) {
+  #trade-wall .painting:nth-child(n) { flex:0 0 calc(50% - 12px); }
+  #trade-wall h3 { font-size:17px; }
+}
+@media(max-width:650px) {
+  .trade-heading { flex-wrap:wrap; gap:4px; margin-bottom:14px; }
+  #trade-wall .painting:nth-child(n) { flex-basis:100%; }
+  #trade-wall h3 { margin-top:10px; }
+  #trade-wall { row-gap:26px; }
+}

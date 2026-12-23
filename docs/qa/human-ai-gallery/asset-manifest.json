@@ -1986,31 +1986,628 @@
   {
     "id": "berlin-morning",
     "source": "docs/gallery/sources/berlin-morning.png",
-    "sourceSha256": "7939307774e527d1904d015bb9c11a1befee3b99ff5971c75b5e650fdc17aede",
+    "sourceSha256": "df55d822dc7bec62542497569f3de62baa1133d4cbe85e11990ebdd859d294ed",
     "derivatives": [
       {
         "file": "berlin-morning.webp",
         "width": 1536,
         "height": 1024,
-        "bytes": 247238,
-        "quality": 85,
-        "sha256": "187cc22a93ec9fec6782d21f4495f864c9e3f5208d4e81fa58f227564e90e4b8"
+        "bytes": 167756,
+        "quality": 82,
+        "sha256": "c35b338294779cd43157e07ecbe89719699185c904fcee5306ef3fd0ab779b44"
       },
       {
         "file": "berlin-morning-mobile.webp",
         "width": 800,
         "height": 533,
-        "bytes": 37046,
-        "quality": 78,
-        "sha256": "4d23c8835028f635c470d33c947738e5c8c307a5cfdd52ff0df6dff4dd96cdc0"
+        "bytes": 35748,
+        "quality": 80,
+        "sha256": "ef842a6d90d67c567547645c15bc3fdd191806ab10f4e83f82d7fc8e2b4e69aa"
       },
       {
         "file": "berlin-morning-thumb.webp",
         "width": 480,
         "height": 320,
-        "bytes": 9188,
-        "quality": 75,
-        "sha256": "004116d276f367a44d9ef63070977766a70275d718b203aa0f7475a512903f7c"
+        "bytes": 10492,
+        "quality": 78,
+        "sha256": "52f8f553219de02b4dd39621ff27ff02c146740f657b86599c711e6574cc5b78"
+      }
+    ]
+  },
+  {
+    "id": "golden-frond",
+    "source": "docs/gallery/sources/golden-frond.png",
+    "sourceSha256": "e89de5944b7b72cf65c6f664b4b3ffacffd15de67a9dbc18283f20dc6239827e",
+    "derivatives": [
+      {
+        "file": "golden-frond.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 255170,
+        "quality": 82,
+        "sha256": "ae4ee996e1fbbd3f1b88a169dad7e55086f2128434e6f218374c0be2a2fc3b4d"
+      },
+      {
+        "file": "golden-frond-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 72076,
+        "quality": 80,
+        "sha256": "ef8884733431781a62b0335820c6c1ba3430a81812c19206aefeb052ff48d48c"
+      },
+      {
+        "file": "golden-frond-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 26410,
+        "quality": 78,
+        "sha256": "cb085327f7a2752b4b5782b2c0ed9d2fc7c5b9714e0ffa44853670ab35950b43"
+      }
+    ]
+  },
+  {
+    "id": "flight-tag",
+    "source": "docs/gallery/sources/flight-tag.png",
+    "sourceSha256": "c0fc921dcbe0514c3711ce18d6bf99086653993a76da56ca85ffbad7024c1f30",
+    "derivatives": [
+      {
+        "file": "flight-tag.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 58716,
+        "quality": 82,
+        "sha256": "9a40ddaf4779ce908778c7caab49d9fce0e5276b32a92b5091899c3cd4567037"
+      },
+      {
+        "file": "flight-tag-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 22222,
+        "quality": 80,
+        "sha256": "7203a0439e6ac1c4fa60e812991918435ef4eaf23217dec4fc94eedf2dc4c17b"
+      },
+      {
+        "file": "flight-tag-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 10190,
+        "quality": 78,
+        "sha256": "816f0203c0c1a14140479ac65f79509b5b394285a167b8214a25fd07916380c3"
+      }
+    ]
+  },
+  {
+    "id": "first-departure",
+    "source": "docs/gallery/sources/first-departure.png",
+    "sourceSha256": "7eeeefb5d060777076ecb3a7b9a0eee3a3ae061888d7ab2f6c580b4f6870ce6f",
+    "derivatives": [
+      {
+        "file": "first-departure.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 288902,
+        "quality": 82,
+        "sha256": "45a8376d3e9a1c281a661d1d2bff52ca3dc4144d6702e487e5aeb53b5901aa4d"
+      },
+      {
+        "file": "first-departure-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 107906,
+        "quality": 80,
+        "sha256": "5e376da5c6bf4e9f51e914a71a947bc7129d66e60d046092e75bfc2256b91c96"
+      },
+      {
+        "file": "first-departure-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 28434,
+        "quality": 78,
+        "sha256": "f65132a997f93627d2fe95031907c077dd11f03786fb09bb9eac1a5a75db1436"
+      }
+    ]
+  },
+  {
+    "id": "sky-blue-pause",
+    "source": "docs/gallery/sources/sky-blue-pause.png",
+    "sourceSha256": "4c92d24e1c4320ed5d8dc92874db2d3cb8b0cc81d62b8ef6b96a1febe2c81913",
+    "derivatives": [
+      {
+        "file": "sky-blue-pause.webp",
+        "width": 1671,
+        "height": 941,
+        "bytes": 145306,
+        "quality": 82,
+        "sha256": "2bc09564a6a43113747d5ddbabcd09405ed7266d687a463ea5c5e68b5fe4fe0c"
+      },
+      {
+        "file": "sky-blue-pause-mobile.webp",
+        "width": 800,
+        "height": 451,
+        "bytes": 33302,
+        "quality": 80,
+        "sha256": "e8d0823ca1e705da4a64eba068f45762e2c5d8dbe224ff672d02407059b2a51b"
+      },
+      {
+        "file": "sky-blue-pause-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 12972,
+        "quality": 78,
+        "sha256": "076f2a6a579d1940d9cdb8f6b39e4cd2942f6ede5cba758050f90e69adffa56a"
+      }
+    ]
+  },
+  {
+    "id": "london-rain",
+    "source": "docs/gallery/sources/london-rain.png",
+    "sourceSha256": "44e88718ce846bf455a2460c8fb2ff71bf58fa2ca017b43d9de07ef470189183",
+    "derivatives": [
+      {
+        "file": "london-rain.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 183504,
+        "quality": 82,
+        "sha256": "09b7842d6b8d43ae0226df266e307af82ec59080db07000f972829dc3ac29b5a"
+      },
+      {
+        "file": "london-rain-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 79320,
+        "quality": 80,
+        "sha256": "fbf74533eb487b56e77520bf7b07a6a91d7019b1817f6a66d64f14697c14aa96"
+      },
+      {
+        "file": "london-rain-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 27558,
+        "quality": 78,
+        "sha256": "ef547563cc7cb8c20ca668d66a8c1fed5ef8cd6dfecc0c495cbaa0269e83816c"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-alley-kitchen",
+    "source": "docs/gallery/sources/lyrics-classic-alley-kitchen.webp",
+    "sourceSha256": "b66e31bd952a331c0ec6fc42260a8b58ddf96354adcb1367e118d805672cf414",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-alley-kitchen.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-alley-kitchen.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 167944,
+        "quality": 82,
+        "sha256": "b0f24ac13bc477baec1849dc93246af0dbb8cef01736cc8ea357ceb4a7b43881"
+      },
+      {
+        "file": "lyrics-classic-alley-kitchen-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 70418,
+        "quality": 80,
+        "sha256": "3e2f5d1f072dfac6379c1554b9dc0cb82204b2f8ec87a7dc14f7e97865ee7fe3"
+      },
+      {
+        "file": "lyrics-classic-alley-kitchen-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 25598,
+        "quality": 78,
+        "sha256": "8ded65e37914d3e097bdaabf975d2ef1264a6f047ab6904f6c889747d79487a5"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-blue-310",
+    "source": "docs/gallery/sources/lyrics-classic-blue-310.webp",
+    "sourceSha256": "eb23bb9dd13a1db5531105403e19ad817c2d17b9eec63fd84a2564f2c5dc3319",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-blue-310.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-blue-310.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 45544,
+        "quality": 82,
+        "sha256": "2b307095822a17efa87c0b1b82376f5eefb0daeedf6f1a6186108e30114f10eb"
+      },
+      {
+        "file": "lyrics-classic-blue-310-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 22362,
+        "quality": 80,
+        "sha256": "c2226c63b035bf12e1226ed8fffd8d6b8c4b99a76685fcd11883c24f406a2169"
+      },
+      {
+        "file": "lyrics-classic-blue-310-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 9842,
+        "quality": 78,
+        "sha256": "703e64b699f3eeb0a0667bf5344c6b4a616bfe6c26bf47cd21d4ea4dedefc8e8"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-chalk-summer",
+    "source": "docs/gallery/sources/lyrics-classic-chalk-summer.webp",
+    "sourceSha256": "d1399c102683b3256ddc8288ccc66ba198eb12468080030623783550e89be347",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-chalk-summer.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-chalk-summer.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 88080,
+        "quality": 82,
+        "sha256": "83b1678c71f02a73dcba7a7d9cb3d57edf7cabfd58d2a36e8d36a3617a19f73f"
+      },
+      {
+        "file": "lyrics-classic-chalk-summer-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 41018,
+        "quality": 80,
+        "sha256": "1fbc78d86ef327585fa7df1cc2104e5b8907e711fe7afdcfc6bd1dc463eadea4"
+      },
+      {
+        "file": "lyrics-classic-chalk-summer-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 17722,
+        "quality": 78,
+        "sha256": "16b974a6e43e421a254bf86fe4ee5bd767154ae4b290da11a07946067b1ac485"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-half-step",
+    "source": "docs/gallery/sources/lyrics-classic-half-step.webp",
+    "sourceSha256": "5122a1153c39d4aa74ade6403425a686514706495987c5bd40d3d302bed38f67",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-half-step.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-half-step.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 110242,
+        "quality": 82,
+        "sha256": "27e6a130898929f4c693ee15a556b901980fced4c29b7b67ecbff42bcf732736"
+      },
+      {
+        "file": "lyrics-classic-half-step-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 53742,
+        "quality": 80,
+        "sha256": "010ddf7f7d3e6853ee6f82521967e3851a7696b90cbbdcd01815bf8041fd198e"
+      },
+      {
+        "file": "lyrics-classic-half-step-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 22758,
+        "quality": 78,
+        "sha256": "bb28fb9629fc740c1b416369486966b335f5103d8391dfb28f660d65a31ae1fe"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-ink-signatures",
+    "source": "docs/gallery/sources/lyrics-classic-ink-signatures.webp",
+    "sourceSha256": "6ec41d99016f9cc738f0dea2f9fe8454079a87272f1e3099944207ed563bd6df",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-ink-signatures.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-ink-signatures.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 96420,
+        "quality": 82,
+        "sha256": "44deacf7f857d04c69a5f3c3b150d256ad2cb36e0a47864dbf91862b4c65fc03"
+      },
+      {
+        "file": "lyrics-classic-ink-signatures-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 44146,
+        "quality": 80,
+        "sha256": "0cc730e29ea86f27c0a047ff30476f20cc0640500bd80744d99e4ea8efb68669"
+      },
+      {
+        "file": "lyrics-classic-ink-signatures-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 18180,
+        "quality": 78,
+        "sha256": "fc12843308d2c9788e37be6e1c2f0d7b73a7d4cbc90c7acf30feb43955c03a02"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-night-window",
+    "source": "docs/gallery/sources/lyrics-classic-night-window.webp",
+    "sourceSha256": "5cf39a92e01fcac4b8d82d5278a30493879dfe8a1b8bc1e802cc434a503313c4",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-night-window.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-night-window.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 43420,
+        "quality": 82,
+        "sha256": "21c36829f37e5ed3f640a30612f392cd272885943c97ecc0f0267f71576ebe5a"
+      },
+      {
+        "file": "lyrics-classic-night-window-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 20036,
+        "quality": 80,
+        "sha256": "80805c6b6c091127d5183977be4e12b3f447764e831e229f7c2aaada43d25825"
+      },
+      {
+        "file": "lyrics-classic-night-window-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 9212,
+        "quality": 78,
+        "sha256": "ce4670c40b05eff57f16000a977ca5e94fe1006635c4b178e9cdaa894bb016fe"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-platform-goodbye",
+    "source": "docs/gallery/sources/lyrics-classic-platform-goodbye.webp",
+    "sourceSha256": "611c82a882f0c3edec057e411e2332b68b322aa5b906c496b106f681c11a9ede",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-platform-goodbye.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-platform-goodbye.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 93056,
+        "quality": 82,
+        "sha256": "b58c29d2cc051b7081fff6fdaa63aae410e7957b80952c2a6b4c4e9567eb78c6"
+      },
+      {
+        "file": "lyrics-classic-platform-goodbye-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 39532,
+        "quality": 80,
+        "sha256": "2385ad292ef39f503fa97977a7e874682639d7f6ac72b9b014a0e4ede7780bdb"
+      },
+      {
+        "file": "lyrics-classic-platform-goodbye-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 15106,
+        "quality": 78,
+        "sha256": "fdf5508b162cc150d348fd6857862fe5834f61d3e9039bd76e37698bcd35ef46"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-porch-light",
+    "source": "docs/gallery/sources/lyrics-classic-porch-light.webp",
+    "sourceSha256": "ce32a151df26eec084828bc62ecee455d1e71f8fc453456c74d7f00462a5c472",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-porch-light.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-porch-light.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 104714,
+        "quality": 82,
+        "sha256": "55da345e82577029f697265758835f6aa55f57fdb8270e54c72c4141b6ecd7b7"
+      },
+      {
+        "file": "lyrics-classic-porch-light-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 41974,
+        "quality": 80,
+        "sha256": "357b7bdd381ea920c84c11e629eea322345b0cd5fc41c60e03b4201a98786f0d"
+      },
+      {
+        "file": "lyrics-classic-porch-light-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 13944,
+        "quality": 78,
+        "sha256": "fc65904597c54a261c4b0824ad24483d8397e27d969ff10b5b992dc857da2074"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-salty-afternoon",
+    "source": "docs/gallery/sources/lyrics-classic-salty-afternoon.webp",
+    "sourceSha256": "9231eec7e7ee7ac079a7977d71c7406404d12953a928785e4a480199501e02a1",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-salty-afternoon.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-salty-afternoon.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 98008,
+        "quality": 82,
+        "sha256": "7ad2cbb0449c18b2025cd525901d25fa5baaa17cab3b9a3576eda934c3a638fc"
+      },
+      {
+        "file": "lyrics-classic-salty-afternoon-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 40906,
+        "quality": 80,
+        "sha256": "7ca75da77fee2437da6cf52f3f9ae22cc6ab20bc7817e064871ab53c6ee141e0"
+      },
+      {
+        "file": "lyrics-classic-salty-afternoon-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 14372,
+        "quality": 78,
+        "sha256": "507cdf10d03080b037f17ba2d3682b559e0da211adb6de0e8fac0c2f94ba9530"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-solo-seat",
+    "source": "docs/gallery/sources/lyrics-classic-solo-seat.webp",
+    "sourceSha256": "4ef6b1b80daecb67d0ff06972957c6ccec1b36636e6564599585e95e3c1baaf5",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-solo-seat.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-solo-seat.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 103526,
+        "quality": 82,
+        "sha256": "22a53da5cd718427660d6c8bba44d30e0d5fc006c6c6d29123d73d8650c98cb1"
+      },
+      {
+        "file": "lyrics-classic-solo-seat-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 45252,
+        "quality": 80,
+        "sha256": "7af46fdd2468ff96d667ac9e506b8e9bd40976714c7b43faf4472733e949e1a4"
+      },
+      {
+        "file": "lyrics-classic-solo-seat-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 16048,
+        "quality": 78,
+        "sha256": "1b5f9880c9fc39e27ac42597cc88bec21cc8749eae94a7b067c81d60a6647a9e"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-classic-three-am-city",
+    "source": "docs/gallery/sources/lyrics-classic-three-am-city.webp",
+    "sourceSha256": "8ab82c1dbaa6734e9da1ec39dc4526d668f8674cc2b8c4b84b8610a942c2d806",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/classic-three-am-city.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-classic-three-am-city.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 67122,
+        "quality": 82,
+        "sha256": "69c2a398c8cbe9487e8e21450f631d73574b0c1bc808ada84375bfea819dd859"
+      },
+      {
+        "file": "lyrics-classic-three-am-city-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 31236,
+        "quality": 80,
+        "sha256": "194db5971a4c4294d4be79585c1619d7d7dcc31060b6a723d8774facf4bed1f3"
+      },
+      {
+        "file": "lyrics-classic-three-am-city-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 13144,
+        "quality": 78,
+        "sha256": "7a985dc4f82c261be94c9c796ffc2e35b30fcf61875acd9fc6e3bb20610ad931"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-dusk-studio",
+    "source": "docs/gallery/sources/lyrics-dusk-studio.webp",
+    "sourceSha256": "a851a8a741c8bc7a612d99627cee3f03c66808e818b94e1d14cf526f1df70344",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/dusk-studio.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-dusk-studio.webp",
+        "width": 1280,
+        "height": 427,
+        "bytes": 63718,
+        "quality": 82,
+        "sha256": "c48821cafdf29a346e8670f45a11a0e72ad13736ce90368fab699cbadb118e63"
+      },
+      {
+        "file": "lyrics-dusk-studio-mobile.webp",
+        "width": 800,
+        "height": 267,
+        "bytes": 26628,
+        "quality": 80,
+        "sha256": "087254c9c6e39708ef09ca95bc572a9116f86a5ded49452d2394e5f4ff7b254c"
+      },
+      {
+        "file": "lyrics-dusk-studio-thumb.webp",
+        "width": 480,
+        "height": 160,
+        "bytes": 10414,
+        "quality": 78,
+        "sha256": "fb9e3f0c567e6b15d7d6e7e4ff0cb368ba9efa7b125446ce7cae9001c1d77c61"
+      }
+    ]
+  },
+  {
+    "id": "lyrics-first-dream",
+    "source": "docs/gallery/sources/lyrics-first-dream.webp",
+    "sourceSha256": "15b764a112ca4daccde26a52f9fcefaf38c9f498192562e6d3e649fba0e623b2",
+    "sourceRepo": "apchen1978/ai-lyrics-generator-demo",
+    "sourceRevision": "14338030d58f43a3d9724bafc5618f224dad95a6",
+    "sourcePath": "covers/first-dream.webp",
+    "derivatives": [
+      {
+        "file": "lyrics-first-dream.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 325934,
+        "quality": 82,
+        "sha256": "c2d3d1963b528db63b5cb0894a769d1e0ca81c2b0db0c0d997ead1d569fb2ffd"
+      },
+      {
+        "file": "lyrics-first-dream-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 149196,
+        "quality": 80,
+        "sha256": "511a9d943e363b6990cecc1ab7c3377685247847c72879d5ac40bcfff577e079"
+      },
+      {
+        "file": "lyrics-first-dream-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 55462,
+        "quality": 78,
+        "sha256": "11f35c8f4c9a61f7944acbd76d5ba58d61aa8f81e6cf358cb3351bb9c7d54b9c"
       }
     ]
   }

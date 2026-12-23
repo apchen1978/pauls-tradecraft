@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=berlin1";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=trade1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -33,6 +33,10 @@ document.querySelectorAll(".languages a").forEach((a) => {
 });
 
 const english = lang === "en";
+$("trade-label").textContent = english ? "TRADERADAR   /   PRODUCT STUDIES" : "TRADERADAR   /   商務產品系列";
+$("trade-title").textContent = english ? "Still Life in Transit" : "旅途中的靜物";
+$("trade-link").href = `/prototype/trade-radar/?lang=${lang}`;
+$("trade-link").textContent = english ? "Explore TradeRadar →" : "前往海外商機雷達 →";
 const night = $("night");
 const lightingKey = "gallery.lighting";
 night.querySelector("span").textContent = english ? "Night" : "夜間展廳";
@@ -183,6 +187,10 @@ const upcoming = typeof IntersectionObserver === "function" ? new IntersectionOb
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
     upcoming.unobserve(target);
+    if (target.dataset.preview) {
+      target.srcset = target.dataset.preview;
+      delete target.dataset.preview;
+    }
     target.src = target.dataset.thumbnail;
     delete target.dataset.thumbnail;
   }
@@ -206,6 +214,10 @@ function makePainting(piece, index) {
   if (index < 2 || !upcoming) image.src = piece.thumbnail;
   else {
     image.dataset.thumbnail = piece.thumbnail;
+    if (piece.market) {
+      image.sizes = "(max-width: 650px) 90vw, (max-width: 1000px) 44vw, 40vw";
+      image.dataset.preview = `${piece.thumbnail} 480w, ${piece.imageSmall} 800w`;
+    }
     upcoming.observe(image);
   }
   button.append(image);
@@ -215,6 +227,11 @@ function makePainting(piece, index) {
   const caption = document.createElement("p");
   caption.textContent = piece.caption[lang];
   article.append(button, title, caption);
+  if (piece.market) {
+    const place = document.createElement("span");
+    place.textContent = piece.market[lang];
+    title.append(place);
+  }
   const exhibit = exhibitByPiece.get(piece.id);
   if (exhibit) {
     const link = document.createElement("a");
@@ -240,6 +257,10 @@ function makePainting(piece, index) {
 }
 PIECES.forEach((piece, index) => {
   if (piece.id.startsWith("lyrics-")) return;
+  if (piece.market) {
+    $("trade-wall").append(makePainting(piece, index));
+    return;
+  }
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
@@ -252,7 +273,7 @@ $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor", "berlin-morning"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
@@ -272,7 +293,7 @@ function showExhibition() {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "record-sleeves" ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "trade-stills" || slug === "record-sleeves" ? location.hash : ""; });
   if (paintingIndex >= 0) {
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
@@ -280,6 +301,7 @@ function showExhibition() {
     return;
   }
   if (!exhibit) {
+    if (slug === "trade-stills") $("trade-stills").scrollIntoView();
     if (slug === "journey") journey.scrollIntoView();
     if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
     return;
