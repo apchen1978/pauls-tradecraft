@@ -212,7 +212,7 @@ function Headline({ text, mark }) {
 export default function Garage() {
   const { lang, t } = useLang();
   const g = t.garage;
-  // The desk pet now appears once in the featured pair, rather than again in this list.
+  // Keep MG out of the small-card list: its featured entry is first inside the playground.
   const items = g.items.filter((item) => !item.href.startsWith("/mg-mini-demo/"))
     .map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
   const regular = items.filter((item) => !item.wide && !item.branch);
@@ -280,6 +280,12 @@ export default function Garage() {
           <div key={branch.id} id={`garage-branch-${branch.id}`} className="mt-12 scroll-mt-24 border-t border-ink/20 pt-8 md:mt-16 md:pt-10">
             <h3 className="text-2xl font-semibold text-ink md:text-3xl">{branch.label}</h3>
             {branch.note ? <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-moss">{branch.note}</p> : null}
+            {branch.id === "light-tech" && (
+              <div id="more-featured-pair" className="mt-6 grid gap-4 md:grid-cols-2 md:gap-5">
+                <MgQuickPlay titleAs="h4" />
+                <GamingWorld titleAs="h4" />
+              </div>
+            )}
             <ol className="mt-6 grid gap-4 md:grid-cols-3 md:gap-7">
               {branch.items.map((item, index) => (
                 <li key={item.href} className="flex">
@@ -295,7 +301,7 @@ export default function Garage() {
 }
 
 // Keep the legacy anchor for return links from the lyrics studio.
-export function GamingWorld() {
+export function GamingWorld({ titleAs: Title = "h2" } = {}) {
   const { lang, t } = useLang();
   const g = t.gamingWorld;
   const url = "https://apchen1978.github.io/ai-lyrics-generator-demo/";
@@ -308,7 +314,7 @@ export function GamingWorld() {
             className="aspect-[2/1] w-full object-cover" />
           <div className="flex flex-1 flex-col gap-3 p-5 md:p-6">
             <p className="text-sm font-semibold tracking-wide text-gold">{g.title}</p>
-            <h2 id="gaming-world-heading" className="text-balance font-serif text-2xl leading-tight text-bone">{g.spark}</h2>
+            <Title id="gaming-world-heading" className="text-balance font-serif text-2xl leading-tight text-bone">{g.spark}</Title>
             <p className="text-sm leading-relaxed text-[#d1dbe6] md:text-base">{g.note}</p>
             <p className="text-xs leading-relaxed text-[#afbecf]">{g.boundary}</p>
             <span className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-amber/40 px-4 text-sm font-semibold text-gold group-hover:bg-amber/10">
@@ -347,7 +353,7 @@ export function EverydayWorkshop() {
   );
 }
 
-// The collection starts with two featured direct links, then three distinct paths.
+// The directory leads to three distinct paths; the playground starts with MG.
 export function MoreProjects() {
   const { lang } = useLang();
   const en = lang === "en";
@@ -365,10 +371,6 @@ export function MoreProjects() {
           </a>
         ))}
       </nav>
-      <div id="more-featured-pair" className="mx-auto grid max-w-7xl gap-4 px-4 pb-8 md:grid-cols-2 md:gap-5 md:px-6 md:pb-12">
-        <MgQuickPlay />
-        <GamingWorld />
-      </div>
       <Garage />
       <EverydayWorkshop />
     </>

@@ -3,7 +3,7 @@ import { useLang } from "../i18n.jsx";
 
 const PET_URL = "/mg-mini-demo/";
 
-export default function MgQuickPlay() {
+export default function MgQuickPlay({ titleAs: Title = "h2" } = {}) {
   const { lang, t } = useLang();
   const en = lang === "en";
   const mg = t.garage.items.find(item => item.href.startsWith(PET_URL));
@@ -33,7 +33,7 @@ export default function MgQuickPlay() {
           </div>
           <div className="flex flex-1 flex-col gap-3 p-5 md:p-6">
             <p className="text-sm font-semibold tracking-wide text-gold">{en ? "Take a break · MG" : "放鬆一下 · 桌寵 MG"}</p>
-            <h2 id="mg-feature-heading" className="text-balance font-serif text-2xl leading-tight text-bone">{en ? "Meet MG, the desk pet" : "來跟桌寵 MG 一起玩"}</h2>
+            <Title id="mg-feature-heading" className="text-balance font-serif text-2xl leading-tight text-bone">{en ? "Meet MG, the desk pet" : "來跟桌寵 MG 一起玩"}</Title>
             <p className="text-sm leading-relaxed text-[#d1dbe6] md:text-base">{en ? "Dress up MG, catch fish in 15 seconds and discover a little surprise each day." : "替 MG 換裝，挑戰 15 秒接小魚乾，每天還有一個小驚喜。"} {mg.note}</p>
             <p className="text-xs leading-relaxed text-[#afbecf]">{mg.boundary}</p>
             <span className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-amber/40 px-4 text-sm font-semibold text-gold group-hover:bg-amber/10">
