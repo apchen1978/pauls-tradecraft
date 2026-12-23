@@ -71,9 +71,14 @@ export function bindSteps(root,act){
     if(what==='try') return act.terms(g.term)
     if(what==='reset') return act.reset()
     if(what==='next') return act.next()
-    const box=document.getElementById(g.box)
-    box.querySelector('.rh-start')?.click()
-    box.scrollIntoView({block:'start'})
-    box.querySelector('.rh-line,.rh-note')?.focus?.({preventScroll:true})
+    startTalk()
   })
+}
+// Opens the current product's buyer talk, wherever the visitor asked for it.
+export function startTalk(){
+  const box=document.getElementById(guides[current]?.box)
+  if(!box) return
+  box.querySelector('.rh-start')?.click()
+  box.scrollIntoView({block:'start'})
+  box.querySelector('.rh-line,.rh-note')?.focus?.({preventScroll:true})
 }
