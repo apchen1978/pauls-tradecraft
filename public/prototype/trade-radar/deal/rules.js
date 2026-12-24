@@ -1,6 +1,6 @@
 // Six plain questions about the visitor's own client. Same corners and same verdict as the walk with Jens.
 // Plain rules, written in advance: no AI sets a score, and nothing here predicts an order.
-import { DIMS, verdict } from '../walk/score.js?v=1'
+import { DIMS, verdict } from '../walk/score.js?v=2'
 // q: the question on the page. picks: [score, answer]. say: one line to send the client. low: what to do when the corner is bad.
 export const SIX={
   reach:{none:['還沒聯絡','Not contacted yet'],q:['他有回你嗎？','Do they answer you?'],picks:[[5,['有回，也約好下一次的日期','Yes, and we have a date for the next step']],[3,['回過，還沒有日期','They replied, no date yet']],[1,['寫了兩次都沒回','I wrote twice, no reply']]],

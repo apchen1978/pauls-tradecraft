@@ -2,8 +2,9 @@
 // Every text is [中文, English]. He never places an order and never accepts a price; at best he takes it further.
 // say: what he says, with his face. picks: what you can do. A pick may set scores, leave a debt (something agreed
 // before it was confirmed) or a cause (why the talk went the way it did).
+import { gear } from './pack.js?v=2'
 const known=(v,why)=>({v,by:'known',why}),guess=(v,why)=>({v,by:'guess',why})
-export const BUYER={name:'Jens Albrecht',company:'Havel Day',portrait:'../albrecht',role:['柏林 · 窗簾品類經理','Category manager, curtains · Berlin'],
+export const BUYER={name:'Jens Albrecht',company:'Havel Day',portrait:'../albrecht',kind:['自有品牌','Private label'],role:['柏林 · 窗簾品類經理','Category manager, curtains · Berlin'],
   product:['遮光窗簾，賣到德國','Blackout curtains to Germany']}
 
 // From the offer: his first order is up to 200 a colour, and he wants a wash report before anything else.
@@ -84,3 +85,12 @@ export const END={
 export const OTHERS=[
   {name:'Elbe Loom',role:['進口商','Importer'],score:{fit:3,volume:5,power:null,pay:null,reorder:2,reach:2},why:['量最大，但會拿你比價，還不知道誰拍板。先放第二。','The largest lots, but it will compare prices and nobody knows who decides. Second.']},
   {name:'Fadenlicht',role:['飯店供貨商','Hotel supplier'],score:{fit:1,volume:3,power:null,pay:null,reorder:2,reach:2},why:['它買布，不買做好的窗簾。東西對不上，再熟也沒用。','It buys fabric, not finished curtains. If the product does not fit, nothing else helps.']}]
+const SELF={go:['六個角都有了，沒有明顯的缺口。','All six corners are covered, with no clear gap.'],hold:['有一個角太低，先放下。改問 Elbe Loom：樣品由誰決定？','One corner is too low, so set him aside. Ask Elbe Loom next: who decides on the sample?'],ask:['角比另外兩家多，也知道下一句要問什麼。','More corners than the other two, and you know what to ask next.']}
+// Always in this order: cares about, fears, how much, never say, when to let go.
+const facts=s=>{const lot=s.done[5]?.p.id==='fewer',q=s.pieces===400?300:180;return [
+  [['最在意','Cares most about'],'known',['洗過會不會變短。先看報告，再談價格。','If it shrinks in the wash. The report first, then the price.']],
+  [['最怕','Fears most'],s.scar?'known':'none',s.scar?['同一組兩片顏色不一樣。去年他花了三個月處理。','Two panels in a set that do not match. It cost him three months last year.']:['沒有問到。下次問：「之前哪裡讓您最頭痛？」','You did not find out. Next time ask: “What gave you the most trouble before?”']],
+  [['一次買多少','How much at once'],lot?'known':'guess',lot?[`兩個顏色，每色 ${q} 片起談。`,`Two colours, starting around ${q} each.`]:['三個顏色，每色不超過 200 片。','Three colours, no more than 200 each.']],
+  [['千萬別說','Never say'],'known',['「什麼都測過了，您放心。」','“Everything has been tested. Do not worry.”']],
+  [['什麼時候放下他','When to let go'],'guess',['報告給了，兩週內問兩次都沒有回；或堅持第一單就貨到 60 天，又不肯讓你查信用。','He has the report and does not answer twice in two weeks. Or he insists on 60 days for the first order and will not let you check credit.']]]}
+export default {id:'de',BUYER,START:{},STEPS,DEBT,DEBTCAUSE,END,OTHERS,SELF,facts,gear,last:['「總監看樣品的時候，最在意哪一點？」','“When the director looks at the sample, what matters most?”']}

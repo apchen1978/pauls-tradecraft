@@ -122,6 +122,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
         <h2>${best?label(best.title)+' · '+best.company:t('No eligible route','暫無符合通路')}</h2>
         <p>${best?label(best.use):rows.length?t('Review the minimum or mixed-colour terms before quoting.','先檢查起訂量與混色條件，暫不報價。'):t('Restore a lead from Excluded.','請從排除名單還原企業。')}</p>
       </div>${nextHtml('pet',ctx,zh)}
+      <a class="walk-door" href="walk/?buyer=jp&lang=${zh?'zh':'en'}"><b>${t('Is this client worth going after?','這位客戶，值得積極聯絡嗎？')}</b> ${t('Eight steps with Haruka Sato, who never says no','走八步，聽懂佐藤小姐的客氣話')} →</a>
       ${rows.length?`<details class="pet-review"><summary>${t('Compare trial limits and evidence','對照各家試單上限與證據')}</summary>
         <p>${t('Check eligible retailers first, then other channels. Start with the smallest feasible lot limit in each group.','先看符合條件的零售通路，再看其他通路。同組先查單批上限較小、適合試單的對象。')}</p>
         <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)} · ${t('Assumed limit','假設上限')} ${r.qty}</span>

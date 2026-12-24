@@ -1,0 +1,22 @@
+﻿Minimum per colour and restock time (a written answer for the client)
+
+Product:
+Updated on:
+
+Colour / minimum per colour / in stock now?
+1.
+2.
+
+Smallest first order in total:
+How many colours can be mixed:
+
+Restocking
+Days from order to leaving the factory:
+Days in transit, about:
+Extra days in high season:
+Order before this date for high season:
+
+[Not confirmed yet]
+Item / who to ask / date of the answer:
+
+(Writing note, delete before sending) Leave out any number of days the factory has not confirmed.

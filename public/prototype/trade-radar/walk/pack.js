@@ -12,8 +12,9 @@ export function gear(s){
   if(s.scar) l.splice(1,0,l.splice(2,1)[0])
   return l.filter(x=>x.on)
 }
-export function packPrompt(s,zh){
-  const names=gear(s).filter(x=>x.who==='ai').map(x=>x.name[zh?0:1])
+// list: what gear() returned for this client.
+export function packPrompt(list,zh){
+  const names=list.filter(x=>x.who==='ai').map(x=>x.name[zh?0:1])
   return zh?`我要去見一位客戶，請幫我準備一份商務交付包。我會附上舊資料和這位客戶的畫像。
 
 請先寫這幾份草稿，每份不超過一頁：
@@ -26,7 +27,7 @@ ${names.map(n=>'- '+n).join('\n')}
 - 價格、交期和付款條件留空格，由我填。
 - 用客戶看得懂的話。要給國外客戶的，中文和英文各一份。
 
-最後給我一張清單：哪些已經齊了、哪些還缺、哪一樣缺了就先不要去見他。`:`I am going to see a client. Help me prepare a commercial pack. I will attach old files and a profile of this client.
+最後給我一張清單：哪些已經齊了、哪些還缺、哪一樣缺了就先不要去見這位客戶。`:`I am going to see a client. Help me prepare a commercial pack. I will attach old files and a profile of this client.
 
 Draft these first, each no longer than one page:
 ${names.map(n=>'- '+n).join('\n')}
