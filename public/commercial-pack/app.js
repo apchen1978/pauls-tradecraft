@@ -270,7 +270,7 @@ function renderChrome() {
   $('heroKicker').textContent = t('COMMERCIAL PACK STUDIO · 高級 DECK 轉化能力', 'COMMERCIAL PACK STUDIO · DECK-TO-PACK ENGINE');
   $('heroTitle').textContent = t('把一份高級簡報，轉成整套能落地的 Commercial Pack', 'Turn an Editorial Pitch Deck into a Field-Ready Commercial Pack');
   $('heroSub').textContent = t(
-    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（附 FACT / UNKNOWN 邊界）、首次接洽準備清單與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
+    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（分開列出已知和待確認）、首次接洽準備清單與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
     'Choose a product brief and target channel to assemble a four-part B2B deliverable pack: an 8-slide photo-story sequence, a one-page spec sheet with FACT/UNKNOWN boundaries, a first-contact checklist, and a pre-sample gate—printable as A4 PDF or exportable as JSON for PPTX/PDF/video generation.'
   );
   $('printPack').textContent = t('列印整套 A4 Commercial Pack', 'Print A4 Commercial Pack');

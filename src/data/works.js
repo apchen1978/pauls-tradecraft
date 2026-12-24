@@ -628,7 +628,7 @@ export const works = [
         en: "A profitable quote does not mean cash is sufficient: materials and labor are paid first while the client pays in instalments, sometimes late. A quote sheet's margin does not show how much you must front, for how long, or how far costs can overrun before profit reaches zero.",
       },
       approach: {
-        zh: "把同一張報價拆成收入、直接成本、預估資金成本與利潤四組，並列「預估利潤」與「最大現金缺口」；再給出損益兩平緩衝，以及對利潤影響最大的項目。兩個範例情境（專案型服務、本地窗簾／軟裝報價）都可以即時調整假設；缺少的資料保留 UNKNOWN，不用猜的補上。",
+        zh: "把同一張報價拆成收入、直接成本、預估資金成本與利潤四組，並列「預估利潤」與「最大現金缺口」；再給出損益兩平緩衝，以及對利潤影響最大的項目。兩個範例情境（專案型服務、本地窗簾／軟裝報價）都可以即時調整假設；缺少的資料標成「待確認」，不用猜的補上。",
         en: "Split one quote into revenue, direct costs, estimated financing cost, and profit; show estimated profit beside the maximum cash gap; then show the break-even cushion and what affects profit the most. Two example scenarios (a project-based service and a local curtain / soft-furnishing order) can be adjusted live; missing inputs stay UNKNOWN rather than being guessed.",
       },
       tools: {
