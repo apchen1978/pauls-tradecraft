@@ -1,0 +1,26 @@
+﻿After-sales on one page (for the client's service desk)
+
+Product and model:
+
+If it breaks, who to call
+Contact:
+We reply within (days):
+
+[Covered]
+Part / part number / how long
+Wheel:
+Handle:
+Lock:
+Zip:
+
+[Not covered]
+For example: drops, home repairs
+
+Where the spares are kept, and how many sets:
+Who pays the postage for a part:
+Days to restock the spares:
+
+[Not confirmed yet]
+Item / who to ask / date of the answer:
+
+(Writing note, delete before sending) If the factory has not agreed, do not write "free" or "any time".

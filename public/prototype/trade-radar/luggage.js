@@ -78,6 +78,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
       <h2>${best?label(best.title)+' · '+best.company:t('No route fits yet','暫無符合通路')}</h2>
       <p>${best?label(best.use):t('Review the size, the test report or the spare parts before quoting.','先檢查尺寸、測試報告或備品，暫不報價。')}</p>
     </div>${nextHtml('luggage',ctx,zh)}
+      <a class="walk-door" href="walk/?buyer=us&lang=${zh?'zh':'en'}"><b>${t('Is this client worth going after?','這位客戶，值得積極聯絡嗎？')}</b> ${t('Eight steps with Ray, who only asks what happens when it breaks','走八步，看 Ray 為什麼一直問輪子壞了怎麼辦')} →</a>
     <details class="luggage-review"><summary>${t(`Compare all ${rows.length} routes`,`對照 ${rows.length} 條通路`)}</summary>
       <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)}</span><em>${status(r)}</em></li>`).join('')}</ul>
     </details>

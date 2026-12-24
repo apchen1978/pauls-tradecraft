@@ -416,12 +416,12 @@ function buildSlideHtml(lang, index) {
           <p class="mono" style="margin-top:20px;font-size:14px;color:#e3c15a;">/files/PaulTradecraft-Capability-Brief.pdf</p>
         </div>
         <div style="padding:30px 28px;border-radius:16px;background:rgba(212,160,23,0.12);border:1.5px solid #d4a017;">
-          <span class="mono" style="font-size:14px;color:#d4a017;font-weight:700;">03 · TALK</span>
+          <span class="mono" style="font-size:14px;color:#d4a017;font-weight:700;">03 · DECIDE</span>
           <h3 style="margin-top:12px;font-size:25px;color:#fff7e3;">${isZh ? '回到作品集的四個決定' : 'Back to the four decisions'}</h3>
           <p style="margin-top:12px;font-size:17px;line-height:1.6;color:rgba(244,239,230,0.88);">
             ${isZh ? '四個決定的說明在作品集主線。' : 'The four decisions are explained on the main line of the portfolio.'}
           </p>
-          <p class="mono" style="margin-top:20px;font-size:14px;color:#f7d56b;">paulstradecraft.com/#selected-works</p>
+          <p class="mono" style="margin-top:20px;font-size:14px;color:#f7d56b;">paulstradecraft.com/#four-decisions</p>
         </div>
       </div>
       <footer class="foot">

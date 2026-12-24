@@ -1,12 +1,12 @@
-import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=5';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=8';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const params = new URLSearchParams(location.search);
 let lang = params.get('lang') === 'en' ? 'en' : 'zh';
-let productId = PRODUCTS.some(p => p.id === params.get('product')) ? params.get('product') : 'wallcovering';
-let channelId = CHANNELS.some(c => c.id === params.get('channel')) ? params.get('channel') : 'hospitality';
+let productId = PRODUCTS.some(p => p.id === params.get('product')) ? params.get('product') : PRODUCTS[0].id;
+let channelId = CHANNELS.some(c => c.id === params.get('channel')) ? params.get('channel') : 'showroom';
 let activeTab = 'deck';
 let checkedGate = [];
 let custom = { brand: '', market: '', moq: '', leadTime: '' };
@@ -77,26 +77,64 @@ function specLead(pack) {
   return t(`報價前，還有 ${open} 項要確認`, `${open} items to confirm before a quote`);
 }
 
-function renderStage() {
-  const pack = buildPack(productId, channelId, custom, lang);
-  const gate = evaluatePackGate(checkedGate, lang);
+function storyboard(pack) {
+  return `
+    <div class="cp-section-head">
+      <h3>${esc(t('8 頁高級簡報敘事節奏（可直接轉 PPTX / 16:9 PDF）', '8-Slide Photo-Story Sequence (Ready for PPTX / 16:9 PDF)'))}</h3>
+      <span>${esc(t('一頁一個商業命題 · 拒絕拼單價規格表', 'One thesis per slide · Zero commodity dumping'))}</span>
+    </div>
+    <div class="cp-story-grid">
+      ${pack.slides.map(s => `
+        <article class="cp-story-card">
+          <div class="cp-story-top">
+            <span class="cp-story-no">${esc(s.no)}</span>
+            <span class="cp-story-rhythm">${esc(s.rhythm)}</span>
+          </div>
+          <h4>${esc(s.title)}</h4>
+          <p>${esc(s.note)}</p>
+        </article>`).join('')}
+    </div>`;
+}
 
-  // Tabs
-  const tabs = [
-    ['deck', t('件 01', 'Part 01'), t('高級簡報分鏡（8 頁）', 'Editorial Deck (8 Slides)')],
-    ['spec', t('件 02', 'Part 02'), t('一頁規格與條件卡', 'One-Page Spec Sheet')],
-    ['contact', t('件 03', 'Part 03'), t('首次接洽準備清單', 'First-Contact Checklist')],
-    ['gate', t('件 04', 'Part 04'), t(`試單把關表 (${gate.done}/${gate.total})`, `Sample Gate (${gate.done}/${gate.total})`)]
-  ];
-  $('packTabs').innerHTML = tabs.map(([id, k, title]) => `
-    <button type="button" class="cp-tab" role="tab" data-tab="${id}" aria-selected="${id === activeTab}">
-      <span>${esc(k)}</span><strong>${esc(title)}</strong>
-    </button>`).join('');
+// The real slides, with the files to take away. Pictures and files are fixed: they do not follow the visitor's conditions.
+const deckFile = (name, language = lang) => `./backpack/${name.replace('*', language)}`;
+function deckGallery(pack) {
+  return `
+    <div class="cp-deck-head">
+      <h3>${esc(t('8 頁簡報，可以直接帶走', 'The 8-slide deck, ready to take away'))}</h3>
+      <div class="cp-deck-files">
+        <a href="${deckFile('commercial-pack-backpack-*.pdf')}" download>${esc(t('下載 PDF', 'Download PDF'))}</a>
+        <a href="${deckFile('commercial-pack-backpack-*.pptx')}" download>${esc(t('下載可編輯 PPTX', 'Download editable PPTX'))}</a>
+      </div>
+    </div>
+    <ol class="cp-deck-grid">
+      ${pack.slides.map((s, i) => `
+        <li><button type="button" data-slide="${i}" aria-label="${esc(t(`放大第 ${i + 1} 頁：${s.title}`, `Enlarge slide ${i + 1}: ${s.title}`))}">
+          <img src="${deckFile(`*-${s.no}-800.webp`)}" width="800" height="450" loading="lazy" decoding="async" alt="">
+        </button></li>`).join('')}
+    </ol>
+    <p class="cp-deck-note">${esc(t('固定範例：畫面、數字和檔案不會跟著你選的條件改。圖片為示意，規格為示範設定。', 'A fixed sample: pictures, figures, and files do not follow the conditions you pick. Pictures are illustrations; specifications are demo settings.'))}</p>`;
+}
 
-  // Panel 01: Editorial Deck Storyboard
-  const pDeck = $('panel-deck');
-  pDeck.hidden = activeTab !== 'deck';
-  pDeck.innerHTML = `
+let slideIndex = 0;
+function showSlide(index) {
+  const { slides } = buildPack(productId, channelId, custom, lang), view = $('cpDeckView');
+  slideIndex = Math.min(Math.max(index, 0), slides.length - 1);
+  const slide = slides[slideIndex];
+  $('deckViewImage').src = deckFile(`*-${slide.no}-1600.webp`);
+  $('deckViewImage').alt = slide.title;
+  $('deckViewCount').textContent = `${slideIndex + 1} / ${slides.length}`;
+  $('deckViewPrev').textContent = t('上一頁', 'Previous');
+  $('deckViewNext').textContent = t('下一頁', 'Next');
+  $('deckViewClose').textContent = t('關閉', 'Close');
+  $('deckViewPrev').disabled = slideIndex === 0;
+  $('deckViewNext').disabled = slideIndex === slides.length - 1;
+  view.setAttribute('aria-label', t('背包簡報', 'Backpack deck'));
+  if (!view.open) view.showModal();
+}
+
+function photoHero(pack) {
+  return `
     <div class="cp-slide-hero">
       <div class="cp-slide-copy">
         <div>
@@ -113,22 +151,56 @@ function renderStage() {
       <div class="cp-slide-media">
         <img src="${esc(pack.product.image)}" alt="${esc(pack.product.imageAlt[lang === 'zh' ? 1 : 0])}" width="1200" height="676">
       </div>
-    </div>
-    <div class="cp-section-head">
-      <h3>${esc(t('8 頁高級簡報敘事節奏（可直接轉 PPTX / 16:9 PDF）', '8-Slide Photo-Story Sequence (Ready for PPTX / 16:9 PDF)'))}</h3>
-      <span>${esc(t('一頁一個商業命題 · 拒絕拼單價規格表', 'One thesis per slide · Zero commodity dumping'))}</span>
-    </div>
-    <div class="cp-story-grid">
-      ${pack.slides.map(s => `
-        <article class="cp-story-card">
-          <div class="cp-story-top">
-            <span class="cp-story-no">${esc(s.no)}</span>
-            <span class="cp-story-rhythm">${esc(s.rhythm)}</span>
-          </div>
-          <h4>${esc(s.title)}</h4>
-          <p>${esc(s.note)}</p>
-        </article>`).join('')}
     </div>`;
+}
+
+// The product on plain paper, with hairlines to HTML labels. On a phone the lines give way to numbers and a list.
+function calloutHero(pack) {
+  const pick = pair => pair[lang === 'zh' ? 1 : 0];
+  const { cutout, cutoutAlt, callouts } = pack.product;
+  const k = 460 / 1200; // the bag is a 460 px square at x 174 on an 808 x 480 sheet; styles.css holds the same numbers as percentages
+  const line = ({ at, side }) => {
+    const x = 174 + at[0] * k, y = 4 + at[1] * k, end = side === 'left' ? 154 : 652;
+    return `<line class="is-halo" x1="${x}" y1="${y}" x2="${end}" y2="${y}"/><line x1="${x}" y1="${y}" x2="${end}" y2="${y}"/><circle cx="${x}" cy="${y}" r="5.5"/>`;
+  };
+  return `
+    <figure class="cp-callouts">
+      <h3>${esc(pick(pack.product.name))}</h3>
+      <div class="cp-callout-sheet">
+        <div class="cp-callout-bag">
+          <img src="./${cutout}-920.webp" srcset="./${cutout}-680.webp 680w, ./${cutout}-920.webp 920w" sizes="(max-width: 720px) 320px, 460px" width="920" height="920" alt="${esc(pick(cutoutAlt))}">
+          ${callouts.map((c, i) => `<span class="cp-dot is-${c.id}" aria-hidden="true">${i + 1}</span>`).join('')}
+          <span class="cp-dot is-pocket-left" aria-hidden="true">${callouts.length}</span>
+        </div>
+        <svg class="cp-callout-lines" viewBox="0 0 808 480" aria-hidden="true">${callouts.map(line).join('')}</svg>
+        <ol>${callouts.map(c => `<li class="is-${c.id}"><strong>${esc(pick(c.label))}</strong><span>${esc(pick(c.text))}</span></li>`).join('')}</ol>
+      </div>
+      <figcaption>${esc(unit([pack.brand, pack.market, pack.moq].join(' · ')))}<br>${esc(t('示範商品，規格為示範設定', 'Sample product, demo specifications'))}</figcaption>
+    </figure>`;
+}
+
+function renderStage() {
+  const pack = buildPack(productId, channelId, custom, lang);
+  const gate = evaluatePackGate(checkedGate, lang);
+
+  // Tabs
+  const tabs = [
+    ['deck', t('件 01', 'Part 01'), pack.product.deck ? t('背包簡報（8 頁）', 'Backpack Deck (8 Slides)') : t('高級簡報分鏡（8 頁）', 'Editorial Deck (8 Slides)')],
+    ['spec', t('件 02', 'Part 02'), t('一頁規格與條件卡', 'One-Page Spec Sheet')],
+    ['contact', t('件 03', 'Part 03'), t('首次接洽準備清單', 'First-Contact Checklist')],
+    ['gate', t('件 04', 'Part 04'), t(`試單把關表 (${gate.done}/${gate.total})`, `Sample Gate (${gate.done}/${gate.total})`)]
+  ];
+  $('packTabs').innerHTML = tabs.map(([id, k, title]) => `
+    <button type="button" class="cp-tab" role="tab" data-tab="${id}" aria-selected="${id === activeTab}">
+      <span>${esc(k)}</span><strong>${esc(title)}</strong>
+    </button>`).join('');
+
+  // Panel 01: Editorial Deck Storyboard
+  const pDeck = $('panel-deck');
+  pDeck.hidden = activeTab !== 'deck';
+  pDeck.innerHTML = `
+    ${pack.product.callouts ? calloutHero(pack) : photoHero(pack)}
+    ${pack.product.deck ? deckGallery(pack) : storyboard(pack)}`;
 
   // Panel 02: One-Page Buyer Spec & Terms Sheet
   const pSpec = $('panel-spec');
@@ -276,6 +348,10 @@ document.addEventListener('click', e => {
     render();
     return;
   }
+  if (btn.dataset.slide) { showSlide(Number(btn.dataset.slide)); return; }
+  if (btn.id === 'deckViewPrev') { showSlide(slideIndex - 1); return; }
+  if (btn.id === 'deckViewNext') { showSlide(slideIndex + 1); return; }
+  if (btn.id === 'deckViewClose') { $('cpDeckView').close(); return; }
   if (btn.dataset.tab) {
     activeTab = btn.dataset.tab;
     renderStage();
@@ -327,5 +403,12 @@ document.addEventListener('change', e => {
   renderStage();
   document.querySelector(`[data-gate="${gateId}"]`)?.focus({ preventScroll: true });
 });
+
+$('cpDeckView').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') showSlide(slideIndex + 1);
+  else if (e.key === 'ArrowLeft') showSlide(slideIndex - 1);
+});
+$('cpDeckView').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // a click beside the slide
+$('cpDeckView').addEventListener('close', () => document.querySelector(`[data-slide="${slideIndex}"]`)?.focus());
 
 render();

@@ -380,6 +380,7 @@ const dict = {
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
         "現在，我用同一封客戶來信帶人和 AI 練習。先找出還不能答應的條件，再把理由寫下來，換一位同事、換一封信，檢查他能不能接手。",
         "懂商業與財務風險的人來帶 AI 導入，不會為了技術而堆疊系統，而是看清哪裡值得提速、哪裡必須由人把關。",
+        "這個作品集想示範一件事：在 AI 時代，一個人或一家小公司，怎麼跟 AI 一起把生意做完。現成的工具先拿來用，重複的工作交給 agent，見面、握手、簽約留給自己。我用最熟的貿易當例子，老師、會計師、作家也能照這個方法拆自己的工作。",
       ],
       signature: {
         lead: ["立界 · 賦能 · 證行"],
@@ -391,6 +392,7 @@ const dict = {
         { value: "NCCU", label: "政大會計與財務風控底子" },
         { value: "AI 協作", label: "商業系統 × 3D 全端實作" },
       ],
+      flowCta: "自動化，長什麼樣子？",
       playbookCta: "跨區業務中心營運框架（0→1 與採購）",
       gtmCta: "品牌行銷與 GTM 轉譯框架",
       editorialPitchCta: "10 頁旗艦視覺提案簡報",
@@ -1537,6 +1539,7 @@ const dict = {
         "Working across manufacturing, finance, trade, and supply chains taught me to assess pricing and payment risks with incomplete information.",
         "I start with a buyer’s email. What can we promise? What needs checking? We write down why, then another rep tries the method on a new email.",
         "My sales and accounting experience helps me decide where AI can save time and where a person needs to review the decision.",
+        "This portfolio shows one thing: how one person, or one small firm, can finish a whole deal together with AI. Use the tools that already exist, give the repeated work to agents, and keep the meeting, the handshake and the signature for yourself. I use trade because I know it best. A teacher, an accountant or a writer can sort their own work the same way.",
       ],
       signature: {
         lead: ["Judgment defines the boundary.", "Research widens the view.", "Evidence determines action."],
@@ -1547,6 +1550,7 @@ const dict = {
         { value: "NCCU", label: "Accounting & financial risk" },
         { value: "AI-Native", label: "Commercial tools & 3D builds" },
       ],
+      flowCta: "What does automation look like?",
       playbookCta: "0→1 Global Hub & Sourcing Playbook",
       gtmCta: "Brand & B2B GTM Playbook",
       editorialPitchCta: "10-Slide Editorial Pitch Deck",
