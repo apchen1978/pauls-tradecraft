@@ -1694,11 +1694,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         const step = Math.PI * 2 / 28;
         labels.push(new THREE.CylinderGeometry(0.042 * WATER_S + 0.0004, 0.042 * WATER_S + 0.0004, 0.062 * WATER_S, 12, 1, true, -6 * step, 12 * step).rotateY(yaw).translate(x, y0 + 0.105 * WATER_S, z));
       }
-      const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 256;
-      { const g = canvas.getContext("2d"); g.fillStyle = "#f6efe2"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#2f5f73"; g.fillRect(0, 0, 512, 22); g.fillRect(0, 234, 512, 22);
-        g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#b9893a"; g.lineWidth = 6; g.beginPath(); g.arc(256, 92, 52, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = "#3a2a1c"; g.font = "italic 700 58px Georgia, 'Times New Roman', serif"; g.fillText("SH", 256, 94);
-        g.font = "italic 700 40px Georgia, 'Times New Roman', serif"; g.fillText("Slowly Cafe", 256, 176); g.fillStyle = "#2f5f73"; g.font = "600 20px Georgia, serif"; g.fillText("STILL WATER", 256, 212); }
+      const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 512;
+      { const g = canvas.getContext("2d"); g.fillStyle = "#f6efe2"; g.fillRect(0, 0, 1024, 512); g.fillStyle = "#2f5f73"; g.fillRect(0, 0, 1024, 44); g.fillRect(0, 468, 1024, 44);
+        // Paul 2026-11-18: the gold ring holds the whole name, "SH Slowly Cafe"; "SH" alone in the ring read as just the city (same badge as the name card).
+        g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#b9893a";
+        g.lineWidth = 10; g.beginPath(); g.arc(512, 214, 156, 0, Math.PI * 2); g.stroke();
+        g.lineWidth = 4; g.beginPath(); g.arc(512, 214, 140, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#3a2a1c"; g.font = "italic 700 78px Georgia, 'Times New Roman', serif"; g.fillText("SH", 512, 158);
+        g.font = "italic 700 52px Georgia, 'Times New Roman', serif"; g.fillText("Slowly", 512, 218);
+        g.font = "600 30px Georgia, serif"; g.fillText("C A F E", 512, 270);
+        g.fillStyle = "#2f5f73"; g.font = "600 40px Georgia, serif"; g.fillText("STILL WATER", 512, 424); }
       const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
       const label = new THREE.Mesh(mergeGeometries(labels), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2 }));
       label.name = "pastry-slowly-water-labels"; scene.add(label);
