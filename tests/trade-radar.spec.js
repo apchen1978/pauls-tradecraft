@@ -1964,6 +1964,10 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
       }
       await at(4)
       if(!phone) await expect(page.locator('#buyerCard')).toHaveClass(/is-now/)
+      // The practice CTA names the simulated buyer's company, which is not always the ranked first company.
+      const practiceFirm=(await page.locator('#buyerCard small').innerText()).split('·').at(-1).trim()
+      await expect(now).toContainText(practiceFirm)
+      await expect(now).toContainText((await page.locator('#buyerCard b').innerText()).trim())
       await now.click()
       const talk=page.locator('.buyer-rehearsal:visible')
       await expect(talk.locator('.rh-line')).toBeInViewport()

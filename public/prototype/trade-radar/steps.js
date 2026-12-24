@@ -37,7 +37,7 @@ export function renderSteps(host,card,state){
   const [text,act]={
     2:[p(g.try),'try'],
     3:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
-    4:[t(`Practise with ${p(g.name)}`,`和 ${p(g.name)} 練習`),'talk'],
+    4:[t(`Practise with ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
     5:[t('Next product','下一個產品'),'next']
   }[now]
   const cell=(cls,k,v)=>`<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`
