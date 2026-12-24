@@ -17,7 +17,7 @@ const routes = [
     ],
     next: [
       'Which roll width (53 cm or 106 cm) moves fastest in your showrooms, and who approves new collections?',
-      '你們展間主力補貨是 53 公分 還是 106 公分 卷寬？由誰決定引進新系列？'
+      '你們展間主力補貨是 53 公分還是 106 公分卷寬？由誰決定引進新系列？'
     ]
   },
   {
@@ -30,11 +30,11 @@ const routes = [
     needsFire: true,
     use: [
       'Specify heavy textured vinyl (106 cm) with documented flame-spread ratings for Gulf hotel fit-outs.',
-      '供應中東飯店工程用 106 公分 寬幅壓紋膠面壁布，須先附合規防火測試報告才能進樣冊。'
+      '供應中東飯店工程用 106 公分寬幅壓紋膠面壁布，須先附合規防火測試報告才能進樣冊。'
     ],
     next: [
       'Which fire standard (ASTM E84 Class A or EN 13501-1) does your hotel specifier require before reviewing a 106 cm sample book?',
-      '你們飯店專案顧問在看 106 公分 樣冊前，要求哪一份防火測報（ASTM E84 Class A 或 EN 13501-1）？'
+      '你們飯店專案顧問在看 106 公分樣冊前，要求哪一份防火測報（ASTM E84 Class A 或 EN 13501-1）？'
     ]
   },
   {
@@ -105,19 +105,19 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
   el.innerHTML = `<div class="supply">
     <small>${t('Synthetic data · UAE · Commercial wallpaper spec simulator', '全合成資料 · 阿聯 · 壁紙外銷規格試算')}</small>
     <div class="heading"><h2>${t('Which UAE channel fits your wallpaper specs first?', '這批壁紙的規格條件，適合先切阿聯哪條通路？')}</h2></div>
-    <p>${t('Gulf hotel buyers check roll width (53 cm residential vs. 106 cm contract vinyl) and fire test reports before looking at patterns. Adjust your factory terms to see which buyer routes open or close.', '中東建材與飯店買家先看卷寬（53 公分 住宅 vs. 106 公分 工程寬幅）與防火測報，再挑花色。調整工廠供貨規格，立即看哪條通路可行、哪條會卡關。')}</p>
+    <p>${t('Gulf hotel buyers check roll width (53 cm residential vs. 106 cm contract vinyl) and fire test reports before looking at patterns. Adjust your factory terms to see which buyer routes open or close.', '中東建材與飯店買家先看卷寬（53 公分住宅 vs. 106 公分工程寬幅）與防火測報，再挑花色。調整工廠供貨規格，立即看哪條通路可行、哪條會卡關。')}</p>
     <img class="wall-art" src="wallpaper-1200.webp" srcset="wallpaper-800.webp 800w, wallpaper-1200.webp 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="676" alt="${t('Textured vinyl wallpaper roll with botanical embossing in warm light', '暖光下展開的壓紋膠面壁紙卷與細緻紋理')}">
     <div class="desk-controls"><div class="presets">
       <button type="button" data-wall-preset="standard">${t('Dual width · 100 rolls · Fire cert', '雙寬幅 · 100 卷 · 有防火測報')}</button>
       <button type="button" data-wall-preset="residential">${t('53 cm only · No fire cert', '僅 53 公分 · 無防火測報')}</button>
-      <button type="button" data-wall-preset="contract">${t('106 cm contract · 300 rolls · Fire cert', '106 公分 工程寬 · 300 卷 · 有測報')}</button>
+      <button type="button" data-wall-preset="contract">${t('106 cm contract · 300 rolls · Fire cert', '106 公分工程寬 · 300 卷 · 有測報')}</button>
     </div>
     <div class="inputs">
       <label>${t('MOQ per colour · rolls', '每色起訂量 · 卷')}<input id="wallMoq" type="number" min="1" max="1000000" step="1" inputmode="numeric" required value="${Number.isFinite(offer.moq) ? offer.moq : ''}"></label>
       <label>${t('Available roll width', '可供應卷寬')}<select id="wallWidth">
-        <option value="both" ${offer.width === 'both' ? 'selected' : ''}>${t('53 cm & 106 cm (both)', '53 公分 ＆ 106 公分 皆可供')}</option>
-        <option value="53" ${offer.width === '53' ? 'selected' : ''}>${t('53 cm residential only', '僅 53 公分 住宅寬幅')}</option>
-        <option value="106" ${offer.width === '106' ? 'selected' : ''}>${t('106 cm contract vinyl only', '僅 106 公分 工程寬幅')}</option>
+        <option value="both" ${offer.width === 'both' ? 'selected' : ''}>${t('53 cm & 106 cm (both)', '53 公分 ＆ 106 公分皆可供')}</option>
+        <option value="53" ${offer.width === '53' ? 'selected' : ''}>${t('53 cm residential only', '僅 53 公分住宅寬幅')}</option>
+        <option value="106" ${offer.width === '106' ? 'selected' : ''}>${t('106 cm contract vinyl only', '僅 106 公分工程寬幅')}</option>
       </select></label>
       <label class="check"><input id="wallFire" type="checkbox" ${offer.fire ? 'checked' : ''}>${t('Commercial fire test report ready (ASTM E84 / EN 13501)', '已備妥商用防火測試報告（ASTM E84 / EN 13501）')}</label>
     </div></div>

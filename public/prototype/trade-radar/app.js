@@ -11,20 +11,20 @@ import { coCreate } from './co-create.js'
 import { petDesk, resetPet } from './pet.js?v=15'
 import { clearRehearsal } from './buyer-rehearsal.js?v=6'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=8'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=9'
 import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=7'
 import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=7'
 import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=7'
 import { showMethod } from './method.js?v=5'
-import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=9'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=13'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=10'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=14'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=14'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=15'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=13'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=22'
-import { renderGuide, tier, tierClass } from './guide.js?v=11'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=23'
+import { renderGuide, tier, tierClass } from './guide.js?v=12'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
 const $ = id => document.getElementById(id)
@@ -478,7 +478,7 @@ function currentTrialAssumption(effectiveProduct) {
       ? t('53 cm only', '僅 53 公分')
       : widthVal === '106'
         ? t('106 cm only', '僅 106 公分')
-        : t('53 cm & 106 cm', '53 公分 與 106 公分')
+        : t('53 cm & 106 cm', '53 公分與 106 公分')
     const fireText = $('wallFire')?.checked
       ? t('fire test report ready', '已備防火測報')
       : t('no fire test report', '未備防火測報')
@@ -582,7 +582,7 @@ function detail() {
       ${action(r,'star',tr('star'),icon('star'))}
       <button id="briefPrint">${t('Print / PDF','列印／PDF')}</button>
       ${action(r,'out',tr(out?'restore':'exclude'),tr(out?'restore':'exclude'))}</div>`
-  const overview=`<dl class="now"><dt>${t('Ask next','下一問')} · ${tr('entry')}</dt><dd>${esc(approach(r))}</dd>
+  const overview=`<dl class="now"><dt>${t('Ask next','下一問')} · ${tr('entry')}</dt><dd>${esc(askFor(r))}</dd>
       <dt>${t('Biggest gap','最大缺口')}</dt><dd>${esc(biggestGap(r,gate))}</dd>
       <dt>${t('Who handles it','由誰處理')}</dt><dd>${esc(t(`You check first: ${lower(tr(r.next))}. A manager approves before any outreach, quote or sample.`,`你先查：${tr(r.next)}。對外接洽、報價或寄樣前，先交主管核准。`))}</dd></dl>
     <div class="why ${blocked?'is-blocked':''}"><b>${t('Why it ranks here','為什麼排在這裡')}</b><p>${esc(whyHere(r,gaps))}</p></div>
@@ -616,7 +616,7 @@ function detail() {
   const foot=mobile.matches&&!$('buyerCard').hidden&&!$('buyerCard').querySelector('button')?.disabled?
     `<button type="button" data-next-talk>${t('Next: practise with the buyer','下一步：和買家練習')}</button>`:''
   renderDossier(panel,r.id,head,{overview,evidence,qualification,contact},zh,foot)
-  attachAssociate(panel,r,zh,category(r),approach(r),refs(r),blocked,gate,verifiedProductQuestion(r))
+  attachAssociate(panel,r,zh,category(r),askFor(r),refs(r),blocked,gate,verifiedProductQuestion(r))
 }
 const lower=s=>s.charAt(0).toLowerCase()+s.slice(1)
 const contactAdvice=r=>r.type==='contractor'?t('Ask project procurement who issues the PO.','向專案採購確認誰簽發採購單。'):r.type==='retailer'?t('Ask the category buyer who approves new lines.','請品類買手確認誰能核准新品上架。'):t('Ask for the buyer who approves new suppliers.','請轉負責新供應商審批的採購主管。')
@@ -656,6 +656,8 @@ const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').query
 // The answer card asks the same first question as the product's desk, so each company has one first question.
 const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella'}
 const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company||q.company===lead.name)?q.ask[zh?1:0]:approach(lead)}
+// The company panel, the side-by-side view and the brief use that same question for the company the desk names.
+const askFor=r=>{const q=view==='all'&&askOf(deskQuestion[deskMarket()]);return q&&q.company&&q.company===r.name?q.ask[zh?1:0]:approach(r)}
 function terms() {
   const id=deskMarket(), uk=id==='uk'
   const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
@@ -693,7 +695,7 @@ function render() {
   tools()
   const deck=$('compareDeck')
   const comparing=view==='short'&&compareOn&&visible.length>1
-  if(view==='short') renderCompareDeck(deck,visible,{on:compareOn,picked:comparePicks(),zh,activeLens:lens,getChecks,approach,extraProductQuestion,risk,selectedId:selected})
+  if(view==='short') renderCompareDeck(deck,visible,{on:compareOn,picked:comparePicks(),zh,activeLens:lens,getChecks,approach:askFor,extraProductQuestion,risk,selectedId:selected})
   else { deck.hidden=true; deck.replaceChildren() }
   $('list').hidden=comparing
   list()
@@ -753,7 +755,7 @@ function download() {
   const data=visible.map(r=>[tr('demo'),r.name,label(r.country),r.domain??tr('unknown'),label(types[r.type]),
     r.size??tr('unknown'),category(r),label(r.channel),r.score??tr('unknown'),[reason(r),...supplyLabels(r)].join(' · '),r.contact??tr('unknown'),
     label(r.observation)+' · '+refs(r),tr(r.confidence),tr('pending'),tr(r.next),tr(state(r.id).status),
-    ...['star','short','out'].map(k=>yn(pressed(r,k))),shown(r.query.product),risk(r),approach(r),verifiedProductQuestion(r)])
+    ...['star','short','out'].map(k=>yn(pressed(r,k))),shown(r.query.product),risk(r),askFor(r),verifiedProductQuestion(r)])
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([csv([columns.map(tr),...data])],{type:'text/csv;charset=utf-8'}))
   a.download=`TradeRadar-demo-${view}-${lang()}.csv`
@@ -1011,7 +1013,7 @@ document.addEventListener('click',async e=>{
       [t('Ask a person','待人工確認'),anatomyQuestions(deriveAnatomy(r),zh).join(' ')],
       [t('Risk','待核實'),risk(r)+' '+t('Purchasing authority and intent remain unknown.','採購權與意願未知。')],
       [t('Who to contact','聯絡方向'),contactAdvice(r)],
-      [tr('entry'),r.supplyGaps?.length?supplyLabels(r).join(' · ')+' · '+approach(r):approach(r)],
+      [tr('entry'),r.supplyGaps?.length?supplyLabels(r).join(' · ')+' · '+approach(r):askFor(r)],
       ...(extraProductQuestion(r)?[[tr('productQuestion'),extraProductQuestion(r)]]:[]),
       [t('Source references','資料出處'),refs(r)]
     ]

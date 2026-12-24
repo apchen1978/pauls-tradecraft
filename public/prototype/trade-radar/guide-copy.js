@@ -25,7 +25,7 @@ export const guide = {
       ['With an MOQ of 100, start with Quay Trail in Singapore. Raise it to 500 and Creek Parcel in the UAE comes first.','起訂量 100 件，先找新加坡的 Quay Trail。改成 500 件，第一家會換成阿聯的 Creek Parcel。'],
       ['Ask the first question on the card, then practise with Marcus from Quay Trail.','問卡片上的第一句，再和 Quay Trail 的 Marcus 練習。']],
     ae:[
-      ['You want to sell wallpaper in the UAE. Décor dealers look at quantity; hotel projects look at 106 cm width and the fire report.','你想把壁紙賣進阿聯。裝潢經銷商看數量，飯店工程看 106 公分 寬幅和防火報告。'],
+      ['You want to sell wallpaper in the UAE. Décor dealers look at quantity; hotel projects look at 106 cm width and the fire report.','你想把壁紙賣進阿聯。裝潢經銷商看數量，飯店工程看 106 公分寬幅和防火報告。'],
       ['If you supply both widths, start with Saffron Arch. Offer 106 cm only and Dune Meridian, a hotel supplier, comes first.','兩種寬幅都能供，先找 Saffron Arch。只供 106 公分，第一家會換成做飯店案的 Dune Meridian。'],
       ['Ask the first question on the card, then practise with Layla from Dune Meridian, the hotel supplier. She cares most about the finished wall.','問卡片上的第一句，再和 Layla 練習。她在做飯店案的 Dune Meridian，最在意貼好以後的牆面。']],
     de:[

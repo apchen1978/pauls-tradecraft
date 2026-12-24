@@ -1,4 +1,4 @@
-import { guide, tier } from './guide-copy.js?v=8'
+import { guide, tier } from './guide-copy.js?v=9'
 
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
