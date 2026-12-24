@@ -1,0 +1,5 @@
+/* Same book as ../story/styles.css; only what differs here: where the two phone screens sit, and the way to the other story. */
+.p5{left:28.04%;top:12.00%;width:43.75%;height:72.14%}.p8{left:34.73%;top:12.36%;width:30.45%;height:52.14%}
+.p5{padding:6cqw 3cqw 3cqw;gap:3cqw}.p5 .q{font-size:3.9cqw}.p5 .a{font-size:3.7cqw}.p5 mark{display:block;margin-top:1.4cqw;padding:1.8cqw 2cqw;background:#ffe59a;color:inherit;font-size:4.3cqw;font-weight:650;line-height:1.45}.p5 .n{font-size:3.9cqw}
+.p8{padding:4.6cqw 1.9cqw 3cqw;gap:1.8cqw}.p8 .q{font-size:3.1cqw}.p8 ul{list-style:none;display:grid;gap:1.6cqw}.p8 li{padding:1.1cqw 1.6cqw;border-left:.9cqw solid #d2a429;background:#fff;border-radius:.6cqw}.p8 li b{font-size:3.5cqw;line-height:1.35;color:#1d2a33}.p8 li span{display:block;font-size:2.9cqw;color:#a2342a}.p8 .n{font-size:3.2cqw}
+[lang=en] .p5 mark{font-size:3.8cqw;line-height:1.35}[lang=en] .p5 .q,[lang=en] .p5 .a,[lang=en] .p5 .n{font-size:3.5cqw}[lang=en] .p8 .q,[lang=en] .p8 .n{font-size:2.8cqw}[lang=en] .p8 li b{font-size:3.1cqw}[lang=en] .p8 li span{font-size:2.6cqw}

@@ -6,6 +6,10 @@ const say=()=>{const zh=root.lang!=='en',name=zh?'秀琴姐的雷達':'Xiuqin’
   door.querySelector('span').textContent=card.querySelector('b').textContent=name
   card.querySelector('i').textContent=zh?'每家公司都有一套自己的雷達，只是長在老員工的腦袋裡。':'Every company has its own radar. It lives in the heads of the people who have been there longest.'
   card.querySelector('em').textContent=go
+  const next=document.getElementById('storyCard2');next.href=zh?'story-xiaoqing/':'story-xiaoqing/en/'
+  next.querySelector('b').textContent=zh?'小晴的雷達':'Xiaoqing’s Radar'
+  next.querySelector('i').textContent=zh?'爸爸閃到腰那天，公司的雷達也躺平了。':'The day Dad threw out his back, the company’s radar went down with him.'
+  next.querySelector('em').textContent=go
   const find=document.getElementById('findCard');find.href='find/?lang='+(zh?'zh':'en')
   find.querySelector('b').textContent=zh?'換一個詞，就能找你的客戶':'Change one word, find your buyers'
   find.querySelector('i').textContent=zh?'把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。':'Put in your product, copy it, and paste it into the AI you already use. No key needed.'
