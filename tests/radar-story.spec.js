@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+const STORY = "/prototype/trade-radar/story/";
+
+for (const [width, path] of [[1440, ""], [1440, "en/"], [390, ""], [390, "en/"], [320, ""], [320, "en/"]]) {
+  test(`Xiuqin's Radar: twelve pictures, every link works, words stay on the phones · ${width} ${path || "zh"}`, async ({ page, request }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(STORY + path);
+    const pictures = page.locator("figure img");
+    await expect(pictures).toHaveCount(12);
+    for (let i = 0; i < 12; i += 1) {
+      await pictures.nth(i).scrollIntoViewIfNeeded();
+      await expect.poll(() => pictures.nth(i).evaluate((x) => x.naturalWidth)).toBe(1200);
+    }
+    for (const screen of await page.locator(".screen").all()) {
+      expect(await screen.evaluate((x) => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (path) expect(await page.locator("main").innerText()).not.toMatch(/[\u3400-\u9fff]/);
+    if (width === 1440) {
+      for (const href of await page.locator("a[href]").evaluateAll((l) => [...new Set(l.map((x) => x.href))])) expect((await request.get(href)).ok(), href).toBe(true);
+      for (const file of await page.locator("a[download]").evaluateAll((l) => l.map((x) => x.href))) expect((await (await request.get(file)).text()).length, file).toBeGreaterThan(150);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the radar opens the story in the page language, and the first comic leads on to it", async ({ page }) => {
+  await page.goto("/prototype/trade-radar/?lang=zh");
+  const door = page.locator("#storyDoor");
+  await expect(door).toContainText("秀琴姐的雷達");
+  await page.locator("#language").click();
+  await expect(door).toContainText("Xiuqin");
+  await expect(page.locator("#storyCard")).toHaveAttribute("href", "story/en/");
+  await door.click();
+  await expect(page.locator("h1")).toHaveText("Xiuqin’s Radar");
+  await page.goto("/prototype/ask-xiuqin/");
+  await page.locator(".end a").click();
+  await expect(page.locator("#c2")).toBeInViewport();
+});

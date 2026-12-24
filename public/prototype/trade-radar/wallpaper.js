@@ -1,3 +1,4 @@
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import { wallBuyer } from './wallpaper-buyer.js?v=3'
 
 // Synthetic case: roll minimums, width preferences and fire-rating gates are scenario assumptions, not real buyer terms.
@@ -93,6 +94,7 @@ const offer = { ...wallDefaults }
 
 export function resetWall() {
   Object.assign(offer, wallDefaults)
+  clearNext('wall')
   wallBuyer.clear()
 }
 
@@ -124,6 +126,7 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
     <div id="wallOutcome" aria-live="polite"></div>
   </div>`
 
+  let ctx = {}
   const moq = el.querySelector('#wallMoq')
   const width = el.querySelector('#wallWidth')
   const fire = el.querySelector('#wallFire')
@@ -140,7 +143,8 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
     for (const b of controls.querySelectorAll('[data-wall-preset]')) b.setAttribute('aria-pressed', String(Object.entries(presets[b.dataset.wallPreset]).every(([k, v]) => offer[k] === v)))
     const all = compareWall(offer.moq, offer.width, offer.fire)
     const rows = all?.filter(r => !excluded.includes(r.buyer)) ?? null
-    const best = rows?.find(r => !r.gaps.length)
+    const best = firstOf('wall', rows, r => r.company)
+    ctx = { company: best?.company ?? '', more: best?.next, width: offer.width }
     if (!rows) {
       outcome.textContent = t('Enter a whole number from 1 to 1,000,000 rolls.', '請輸入 1 到 1,000,000 卷的整數。')
     } else {
@@ -153,9 +157,9 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
         <small>${t('SCENARIO · FIRST CHECK', '試算結果 · 優先查證')}</small>
         <h2>${best ? label(best.title) : t('No sample route fits', '目前規格無相符示範通路')}</h2>
         ${best
-          ? `<p><strong>${best.company}</strong> · ${label(best.use)}</p><p><b>${t('Ask next: ', '下一步先問：')}</b>${label(best.next)}</p>`
+          ? `<p><strong>${best.company}</strong> · ${label(best.use)}</p>`
           : `<p>${offer.moq <= 500 ? t('Change the width, the fire report or the quantity, or hold for now. Do not quote yet.', '先調整卷寬、防火測報或數量，或先暫緩，暫不報價。') : t('Per-colour MOQ exceeds every sample route ceiling (500 rolls). Consider splitting colours or negotiating a framework contract before quoting.', '每色起訂卷數超出所有示範通路上限（500 卷）。建議先評估拆色機制或改談年度框架合約，再對外報價。')}</p>`}
-      </div>
+      </div>${nextHtml('wall', ctx, zh)}
       <ul>${rows.map(r => `<li><b>${label(r.title)}</b>（${r.company}）· ${t('Assumed cap', '假設上限')} ${r.qty} ${t('rolls', '卷')} · ${r.gaps.map(k => gapText[k]).join(' · ') || t('Fits scenario', '符合試算條件')}</li>`).join('')}</ul>
       <p class="fine">${t('All names, roll ceilings and compliance rules are synthetic assumptions. A spec fit does not prove buying intent or consultant approval.', '公司名稱、單色上限與測報門檻皆為合成示範；符合試算不代表對方有採購意願或已通過專案審批。')}</p>`
     }
@@ -171,7 +175,7 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
   }
 
   el.onclick = e => {
-    if (wallBuyer.click(e.target)) return
+    if (wallBuyer.click(e.target) || nextClick(e.target, 'wall', ctx, zh, draw, el)) return
     const button = e.target.closest('[data-wall-preset]')
     if (!button) return
     const next = presets[button.dataset.wallPreset]

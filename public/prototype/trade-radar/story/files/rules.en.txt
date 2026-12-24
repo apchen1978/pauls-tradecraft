@@ -1,0 +1,26 @@
+﻿Our rules
+
+Each rule has two lines. The reason matters more than the rule. When people or AI change, the reason tells you when the rule can change too.
+
+[Example (replace it with your own)]
+
+- Rule: If one colour needs two dye lots, ask the client before shipping.
+- Why: Curtains hang in pairs, and even a small difference shows.
+
+[Our rules]
+
+- Rule:
+- Why:
+- Who said so:
+
+[Always ask the owner first]
+
+- Compensation above:
+- Clients who must pay a deposit first:
+- The lowest price we accept:
+
+[Always done by people]
+
+- Payments, and any change of bank account
+- Sending quotes and contracts
+- Agreeing to later payment

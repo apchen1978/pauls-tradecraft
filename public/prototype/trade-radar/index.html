@@ -6,21 +6,24 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>TradeRadar · 海外商機雷達 | Paul’s Tradecraft</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <link rel="stylesheet" href="journey.css?v=3">
   <link rel="stylesheet" href="guide.css?v=5">
   <link rel="stylesheet" href="first-order.css?v=1">
   <link rel="stylesheet" href="associate.css?v=2">
   <link rel="stylesheet" href="console.css?v=3">
   <link rel="stylesheet" href="decision.css?v=4">
-  <link rel="stylesheet" href="live-blueprint.css?v=2">
+  <link rel="stylesheet" href="live-blueprint.css?v=3">
   <link rel="stylesheet" href="research.css?v=36">
   <link rel="stylesheet" href="executive.css">
   <link rel="stylesheet" href="board.css">
   <link rel="stylesheet" href="freight.css">
-  <script type="module" src="app.js?v=71"></script>
-  <link rel="stylesheet" href="workspace.css?v=10">
+  <script type="module" src="app.js?v=76"></script>
+  <link rel="stylesheet" href="workspace.css?v=11">
   <link rel="stylesheet" href="own-list.css?v=1">
+  <link rel="stylesheet" href="story-door.css?v=2">
+  <link rel="stylesheet" href="next-answer.css?v=1">
+  <script type="module" src="story-door.js?v=2"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -29,6 +32,7 @@
       <span id="homeLabel">回到作品集</span>
     </a>
     <span class="portfolio-name" lang="en">Paul’s Tradecraft</span>
+      <a id="storyDoor" class="story-door" href="story/" aria-label="秀琴姐的雷達：看故事"><img src="story/door.webp" alt="" width="40" height="40"><span>秀琴姐的雷達</span></a>
     <span id="mode"></span>
     <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog"></button>
     <button id="share" type="button" aria-label="分享 TradeRadar 連結">
@@ -63,6 +67,8 @@
       </section>
       <aside id="panel"></aside>
     </div>
+    <a id="storyCard" class="story-card" href="story/"><img src="story/share.jpg" alt="" width="1200" height="630" loading="lazy"><span><b>秀琴姐的雷達</b><i>每家公司都有一套自己的雷達，只是長在老員工的腦袋裡。</i><em>看故事 →</em></span></a>
+    <a id="findCard" class="find-card" href="find/?lang=zh"><b>換一個詞，就能找你的客戶</b><i>把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。</i><em>試試看 →</em></a>
     <details id="method" hidden></details>
     <button type="button" id="toSteps" class="to-steps" hidden></button>
     <dialog id="drawer" aria-labelledby="company"></dialog>

@@ -618,8 +618,8 @@ export async function runLiveGeminiSearch({ apiKey, product, country, buyerType,
     }
     if (res.status === 429) {
       throw new Error(zh
-        ? '目前此 Gemini API Key 達到暫時額度上限（HTTP 429），請稍候一分鐘再試。'
-        : 'Rate limit or quota reached on this Gemini key (HTTP 429). Please wait a moment and retry.')
+        ? 'Google 沒有讓這把金鑰上網查（HTTP 429）。免費方案的金鑰不能用連網搜尋，要先在 Google 開通付費。不想開通，就用左邊的「複製貼回」。如果已經開通，等一分鐘再試。'
+        : 'Google did not let this key search the web (HTTP 429). Free-plan keys cannot use web search until billing is turned on at Google. If you would rather not, use “Copy & paste”. If billing is on, wait a minute and try again.')
     }
     throw new Error(zh
       ? `Gemini 搜尋失敗（HTTP ${res.status}）${detail ? '：' + detail.slice(0, 120) : ''}`
@@ -674,7 +674,7 @@ export function renderLiveExpandCard(host, { shownProduct, shownCountry, count, 
     : 'Want real overseas companies for your own product?'
   const body = zh
     ? `公開示範區先用 ${count} 家範例讓你體驗篩選與把關。想換成自己的產品與市場？免寫程式——直接帶走整理好的「找買家指令」貼進你平常用的 ChatGPT、Gemini 或 DeepSeek，或貼入自己的 Gemini API Key 在這裡直接搜「${shownProduct} × ${shownCountry}」的真實公司。`
-    : `This demo uses ${count} sample leads so you can explore the workflow keyless. To search your own product: copy a ready-to-paste buyer prompt into ChatGPT, Gemini, or DeepSeek—or paste a free Gemini API key to search "${shownProduct} · ${shownCountry}" live right here.`
+    : `This demo uses ${count} sample leads so you can explore the workflow keyless. To search your own product: copy a ready-to-paste buyer prompt into ChatGPT, Gemini, or DeepSeek—or paste your own Gemini API key to search "${shownProduct} · ${shownCountry}" live right here.`
   const cta = zh ? '開啟三種找真實公司的方式' : 'See 3 ways to find real companies'
   const pill = zh ? '零程式上手 · 支援真實搜尋' : 'NO-CODE READY · LIVE DISCOVERY'
 
@@ -826,10 +826,14 @@ export function renderApiDialog(dialog, {
       </section>
     ` : `
       <section class="api-panel" id="apiPanelByok">
-        <div class="api-trust-bar">
-          <span>🔒 ${zh
-            ? '搜尋可能計費。金鑰只暫存在此分頁記憶體，關閉視窗即自動清空；請求由你的瀏覽器直連 Google 官方 API，完全不經過本站伺服器。'
-            : 'Charges may apply. Your key stays in browser memory only (cleared when closed) and connects directly to Google’s official API—never through this site.'}</span>
+        <div class="api-trust">
+          <h3>${zh ? '我們收不到你的金鑰。' : 'We never receive your key.'}</h3>
+          <ul>
+            <li>${zh ? '金鑰從你的瀏覽器直接送到 Google，不經過我們。這個網站也沒有存金鑰的地方。' : 'It goes straight from your browser to Google, not through us. This site has nowhere to store it.'}</li>
+            <li>${zh ? '關掉這個視窗，金鑰就清掉。' : 'Close this window and the key is cleared.'}</li>
+            <li>${zh ? '不用相信我們，可以自己查：按 F12，打開「網路」，看每一筆連線送去哪裡。' : 'You need not take our word for it. Press F12, open Network and see where every request goes.'}</li>
+          </ul>
+          <p>${zh ? '還是不放心，就用「複製貼回」，不需要金鑰。或開一把有用量上限的測試金鑰，試完到 Google 把它刪掉，最放心。Google 的免費方案不能連網搜尋，要先開通付費，費用由你的 Google 帳號支付。' : 'Still unsure? Use “Copy & paste”, which needs no key. Or make a test key with a spending limit, and delete it at Google when you are done. Google’s free plan cannot search the web, so billing must be on. Google bills your account.'}</p>
         </div>
 
         <div class="api-key-row">

@@ -116,9 +116,13 @@ test("homepage: the AI Lab entry preserves section order and links to the lab", 
     await expect(entry.locator("[data-lab-actions] a")).toHaveCount(2);
     await expect(entry.locator("ol li")).toHaveCount(0);
     await expect(entry.locator(`a[href="/ai-lab/?lang=${lang}"]`)).toHaveCount(1);
-    // Retain the existing section order from BelowFold; this change only refines the Lab entry.
-    const showcaseBeforeAiLab = await page.evaluate(() => Boolean(document.getElementById("showcase").compareDocumentPosition(document.getElementById("ai-lab")) & Node.DOCUMENT_POSITION_FOLLOWING));
-    expect(showcaseBeforeAiLab).toBe(true);
+    // The arts and lab sections now have independent portfolio routes.
+    await expect(page.locator("#showcase")).toHaveCount(0);
+    await expect(page.locator("#practical-featured")).toBeVisible();
+    expect(await entry.evaluate(el => Boolean(el.compareDocumentPosition(document.getElementById("practical-featured")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await page.goto(`/?lang=${lang}#showcase`);
+    await expect(page.locator("#showcase")).toBeVisible();
+    await expect(page.locator("#ai-lab")).toHaveCount(0);
   }
 });
 

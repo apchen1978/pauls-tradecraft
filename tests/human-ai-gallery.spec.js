@@ -3,7 +3,7 @@ const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { COLLECTION, PIECES, validatePieces } from "../public/gallery/pieces.js";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "../public/gallery/pieces.js";
 
 const QA = resolve("docs/qa/human-ai-gallery");
 mkdirSync(QA, { recursive: true });
@@ -22,7 +22,7 @@ for (const lang of ["zh", "en"]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(url(lang));
       const label = lang === "zh" ? "到房間看這幅" : "See this painting in the room";
-      const open = (id) => page.locator(`[data-piece="${id}"] button`).click();
+      const open = (id) => page.locator(`#room-collection [data-piece="${id}"] button, #harbours [data-piece="${id}"] button`).click();
       const roomLink = page.getByRole("link", { name: label });
       await open("room01-alishan-forest-train");
       await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?mood=rain&print=alishan-forest-train&lang=${lang}`);
@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(63);
+  expect(PIECES).toHaveLength(82);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -160,7 +160,9 @@ for (const width of [390, 768, 1440]) {
       await page.goto(url(lang));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[lang].title);
       await expect(page.locator("#subtitle")).toHaveText(COLLECTION[lang].subtitle);
-      await expect(page.locator("article.painting")).toHaveCount(PIECES.length);
+      await expect(page.locator("#lyrics article.painting")).toHaveCount(27);
+      const ids = await page.locator("article.painting").evaluateAll(cards => cards.map(card => card.dataset.piece));
+      expect(ids.sort()).toEqual([...PIECES.filter(p => !p.id.startsWith("lyrics-")).map(p => p.id), ...LYRICS_COVERS].sort());
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
       await expect(page.locator("#solo h3")).toHaveText([PIECES[2].title[lang], PIECES[3].title[lang]]);
@@ -255,7 +257,8 @@ for (const width of [390, 768, 1440]) {
       await expect(page.getByRole("dialog")).not.toBeVisible();
       await expect(first).toBeFocused();
       for (let i = 0; i < PIECES.length; i++) {
-        await page.getByRole("button", { name: openName(lang, i), exact: true }).click();
+        const area = PIECES[i].id.startsWith("lyrics-") ? "#lyrics" : "section:not(#lyrics-covers)";
+        await page.locator(area).getByRole("button", { name: openName(lang, i), exact: true }).click();
         await loaded(page);
         await expect(page.locator("#viewer-caption")).toHaveText(PIECES[i].caption[lang]);
         await expect(page.locator("#viewer-made")).toHaveText(PIECES[i].made[lang]);
@@ -427,7 +430,7 @@ test("every painting names one of the six drawn frames, and the page applies tha
     const button = article.querySelector(".art-button");
     return { id: article.dataset.piece, cls: [...button.classList].find((c) => c.startsWith("frame-")), image: getComputedStyle(button).borderImageSource, band: parseFloat(getComputedStyle(button).borderTopWidth) };
   }));
-  expect(frames).toHaveLength(PIECES.length);
+  expect(frames).toHaveLength(PIECES.length + 14);
   for (const item of frames) {
     const piece = PIECES.find((p) => p.id === item.id);
     expect(item.cls).toBe(`frame-${piece.frame}`);
@@ -445,7 +448,7 @@ test("album sleeves and existing Shanghai art lead to their own silent tracks", 
   for (const lang of ["zh", "en"]) {
     await page.goto(url(lang) + "#record-sleeves");
     await expect(page.locator("#sleeves article")).toHaveCount(7);
-    const artwork = page.locator('[data-piece="sleeve-brooklyn-night-vinyl"]');
+    const artwork = page.locator('#sleeves [data-piece="sleeve-brooklyn-night-vinyl"]');
     await expect(artwork.locator(".sound-link")).toHaveCount(0);
     await artwork.locator("button").click();
     await expect(page.locator("#viewer-title")).toHaveText(lang === "zh" ? "布魯克林・雨夜黑膠" : "Brooklyn Rain & Vinyl");
@@ -453,7 +456,7 @@ test("album sleeves and existing Shanghai art lead to their own silent tracks", 
     await loaded(page);
     await page.keyboard.press("Escape");
     for (const piece of PIECES.filter(item => item.track)) {
-      const card = page.locator('[data-piece="' + piece.id + '"]');
+      const card = page.locator('section:not(#lyrics-covers) [data-piece="' + piece.id + '"]');
       const href = "/music-lounge/?lang=" + lang + "#" + piece.track;
       await expect(card.locator(".sound-link")).toHaveAttribute("href", href);
       await card.locator("button").click();
@@ -485,7 +488,7 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await expect(page.locator("#brooklyn-windowsill .painting-link")).toHaveAttribute("href", "/gallery/?lang=" + lang + "#brooklyn-blue-hour");
     await page.locator("#golden-tide a.track-cover").click();
     await page.locator("#close").click();
-    await expect(page.locator('[data-piece="sleeve-golden-tide"] button')).toBeFocused();
+    await expect(page.locator('#sleeves [data-piece="sleeve-golden-tide"] button')).toBeFocused();
     await expect(page).toHaveURL(/#record-sleeves$/);
   });
 }
@@ -510,7 +513,7 @@ for (const lang of ["zh", "en"]) {
   });
 }
 
-test("Berlin Morning joins the daylight section with its source, budgets and a direct link", async ({ page }) => {
+test("Berlin Morning joins the TradeRadar section with its source, budgets and a direct link", async ({ page }) => {
   const piece = PIECES.find((item) => item.id === "berlin-morning");
   const record = JSON.parse(readFileSync(`${QA}/asset-manifest.json`, "utf8")).find((item) => item.id === piece.id);
   expect(createHash("sha256").update(readFileSync(resolve(record.source))).digest("hex")).toBe(record.sourceSha256);
@@ -523,8 +526,67 @@ test("Berlin Morning joins the daylight section with its source, budgets and a d
   });
   for (const lang of ["zh", "en"]) {
     await page.goto(`${url(lang)}#berlin-morning`);
-    await expect(page.locator('#collection article[data-piece="berlin-morning"]')).toHaveCount(1);
+    await expect(page.locator('#trade-wall article[data-piece="berlin-morning"]')).toHaveCount(1);
     await expect(page.locator("#viewer")).toBeVisible();
     await expect(page.locator("#viewer")).toContainText(piece.title[lang]);
+  }
+});
+
+test("TradeRadar still lifes keep their proportions, links and viewing order", async ({ page }) => {
+  const series = PIECES.filter(piece => piece.market);
+  expect(series.map(piece => piece.market.id)).toEqual(["ae", "de", "us", "sg", "jp", "uk"]);
+  const manifest = JSON.parse(readFileSync(resolve(QA, "asset-manifest.json"), "utf8"));
+  for (const piece of series) {
+    const record = manifest.find(item => item.id === piece.id);
+    expect(createHash("sha256").update(readFileSync(record.source)).digest("hex")).toBe(record.sourceSha256);
+    expect(record.derivatives).toHaveLength(3);
+    for (const asset of record.derivatives) {
+      const bytes = readFileSync(resolve("public/gallery/assets", asset.file));
+      expect(bytes.length).toBe(asset.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);
+    }
+  }
+  for (const lang of ["zh", "en"]) for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url(lang) + "#trade-stills");
+    const buttons = page.locator("#trade-wall button");
+    await expect(buttons).toHaveCount(6);
+    await expect(page.locator("#trade-link")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);
+    await noOverflow(page);
+    await buttons.first().focus();
+    await page.keyboard.press("Enter");
+    for (const [i, piece] of series.entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
+      await loaded(page);
+      const ratio = await page.locator("#viewer-image").evaluate(img => img.naturalWidth / img.naturalHeight);
+      expect(Math.abs(ratio - piece.width / piece.height)).toBeLessThan(.005);
+    }
+    await page.keyboard.press("Escape");
+    await expect(buttons.first()).toBeFocused();
+  }
+});
+
+test("Lyrics exhibition registers 13 cover sources and reuses 14 existing paintings", () => {
+  const manifest = JSON.parse(readFileSync(resolve(QA, "asset-manifest.json"), "utf8"));
+  expect(new Set(LYRICS_COVERS).size).toBe(27);
+  const added = LYRICS_COVERS.filter(id => id.startsWith("lyrics-"));
+  expect(added).toHaveLength(13);
+  for (const id of LYRICS_COVERS) {
+    expect(PIECES.filter(piece => piece.id === id)).toHaveLength(1);
+    expect(manifest.filter(item => item.id === id)).toHaveLength(1);
+  }
+  for (const id of added) {
+    const record = manifest.find(item => item.id === id);
+    const piece = PIECES.find(item => item.id === id);
+    expect(record.sourcePath).toBe("covers/" + id.slice(7) + ".webp");
+    expect(record.sourceRevision).toMatch(/^[a-f0-9]{40}$/);
+    expect(createHash("sha256").update(readFileSync(record.source)).digest("hex")).toBe(record.sourceSha256);
+    expect(record.derivatives.map(item => "assets/" + item.file)).toEqual([piece.image, piece.imageSmall, piece.thumbnail]);
+    for (const asset of record.derivatives) {
+      const bytes = readFileSync(resolve("public/gallery/assets", asset.file));
+      expect(bytes.length).toBe(asset.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);
+    }
   }
 });

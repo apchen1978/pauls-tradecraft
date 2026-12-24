@@ -771,7 +771,7 @@ function DeliveryCard() {
   const en = lang === "en";
   return (
     <article id={deliveryWork.id} className="grid scroll-mt-28 overflow-hidden rounded-card border border-line surface-paper md:grid-cols-[0.8fr_1.2fr]">
-      <img src="/prototype/trade-radar/curtain-800.webp" alt="" width="800" height="600" loading="lazy" decoding="async" className="aspect-[16/9] h-full w-full object-cover md:aspect-auto md:max-h-72" />
+      <img src="/prototype/trade-radar/curtain-800.webp?v=4" alt="" width="800" height="600" loading="lazy" decoding="async" className="aspect-[16/9] h-full w-full object-cover md:aspect-auto md:max-h-72" />
       <div className="flex flex-col items-start justify-center p-5 md:p-8">
         <h3 className="text-xl font-medium tracking-[-0.02em] md:text-2xl">{deliveryWork[lang].title}</h3>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-moss md:text-base">

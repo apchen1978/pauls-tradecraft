@@ -1,4 +1,5 @@
 // US luggage desk: what happens when a wheel breaks? The answer changes who to check first.
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import {compareLuggage} from './luggage-routes.js?v=1'
 import {luggageBuyer} from './luggage-buyer.js?v=3'
 
@@ -11,7 +12,7 @@ const presets={
 }
 const offer={...luggageDefaults}
 
-export function resetLuggage(){Object.assign(offer,luggageDefaults);luggageBuyer.clear()}
+export function resetLuggage(){Object.assign(offer,luggageDefaults);clearNext('luggage');luggageBuyer.clear()}
 export const clearLuggageBuyer=luggageBuyer.clear
 
 // One line for research prompts.
@@ -31,7 +32,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     <small>${t('Synthetic data · United States · No live buyer search','全合成資料 · 美國 · 未連接即時買家搜尋')}</small>
     <div class="heading"><h2>${t('When a wheel breaks, who takes care of it?','輪子壞了，誰來負責？')}</h2></div>
     <p>${t('A suitcase is really tested after it is sold. Choose what you can back up and see who to check first.','行李箱賣出去以後，才開始考驗。選你真正做得到的，看看先查誰。')}</p>
-    <img class="luggage-art" src="carryon-1200.webp?v=2" srcset="carryon-800.webp?v=2 800w, carryon-1200.webp?v=2 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('A red ribbed carry-on on double wheels with its pull handle raised, in warm side light','暖色側光下的紅色直紋登機箱，雙輪設計，拉桿已拉起')}">
+    <img class="luggage-art" src="carryon-1200.webp?v=3" srcset="carryon-800.webp?v=3 800w, carryon-1200.webp?v=3 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="800" alt="${t('Red ribbed carry-on with twin wheels, a plane luggage tag and a three-dial lock','紅色直紋雙輪登機箱，提把掛著飛機圖案吊牌，側面有三碼鎖')}">
     <div class="desk-controls"><div class="presets">
       <button type="button" data-luggage-preset="ready">${t('Tested, spares included','有測試，附備品')}</button>
       <button type="button" data-luggage-preset="large">${t('Larger case','大尺寸箱子')}</button>
@@ -51,6 +52,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     <p class="rh-live" id="luggageRehearsalLive" aria-live="polite"></p>
     <div id="luggageOutcome" aria-live="polite"></div>
   </div>`
+  let ctx={}
   const controls=el.querySelector('.desk-controls')
   const $=s=>el.querySelector(s)
   const size=$('#luggageSize'), test=$('#luggageTest'), spares=$('#luggageSpares'), outcome=$('#luggageOutcome')
@@ -65,7 +67,8 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     }
     const all=compareLuggage(offer)
     const rows=all.filter(r=>!excluded.includes(r.buyer))
-    const best=rows.find(r=>!r.gaps.length)
+    const best=firstOf('luggage',rows,r=>r.company)
+    ctx={company:best?.company??'',more:best?.next}
     const gap={size:t('Over the carry-on limit','超出登機尺寸'),test:t('Wheel and handle test required','缺少輪子和拉桿測試'),
       spares:offer.spares==='none'?t('Spare parts required','需要備品'):t('Spare parts must ship with the goods','備品需隨貨附上')}
     const status=r=>r.gaps.map(k=>gap[k]).join(' · ')||(r.signoff?t('Fits so far · Test sign-off to confirm','目前符合 · 測試由誰簽核待確認'):t('Fits scenario','符合試算條件'))
@@ -74,8 +77,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
       <small>${t('FIRST CHECK','優先查證')}　/　${t(`${fits} of ${rows.length} routes fit the terms`,`${rows.length} 條通路中有 ${fits} 條符合試算`)}</small>
       <h2>${best?label(best.title)+' · '+best.company:t('No route fits yet','暫無符合通路')}</h2>
       <p>${best?label(best.use):t('Review the size, the test report or the spare parts before quoting.','先檢查尺寸、測試報告或備品，暫不報價。')}</p>
-      ${best?`<p><b>${t('Ask next: ','下一步先問：')}</b>${label(best.next)}</p>`:''}
-    </div>
+    </div>${nextHtml('luggage',ctx,zh)}
     <details class="luggage-review"><summary>${t(`Compare all ${rows.length} routes`,`對照 ${rows.length} 條通路`)}</summary>
       <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)}</span><em>${status(r)}</em></li>`).join('')}</ul>
     </details>
@@ -89,7 +91,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     onCompare(draw())
   }
   el.onclick=e=>{
-    if(luggageBuyer.click(e.target)) return
+    if(luggageBuyer.click(e.target)||nextClick(e.target,'luggage',ctx,zh,draw,el)) return
     const next=presets[e.target.closest('[data-luggage-preset]')?.dataset.luggagePreset]
     if(!next) return
     Object.assign(offer,next)
