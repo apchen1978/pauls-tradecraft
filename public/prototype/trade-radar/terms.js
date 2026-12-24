@@ -96,7 +96,7 @@ function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
   const what=[diff?t('You changed ','你把')+diff:'',gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
   if(!what) return ''
   const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?gapsOf(from):''
-  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first, because: ',' 不再排第一，因為')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
+  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first. ',' 不再排第一，因為')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
     :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
 }
 

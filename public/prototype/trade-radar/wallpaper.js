@@ -160,7 +160,7 @@ export function wallDesk(el, zh, onCompare, excluded = []) {
           ? `<p><strong>${best.company}</strong> · ${label(best.use)}</p>`
           : `<p>${offer.moq <= 500 ? t('Change the width, the fire report or the quantity, or hold for now. Do not quote yet.', '先調整卷寬、防火測報或數量，或先暫緩，暫不報價。') : t('Per-colour MOQ exceeds every sample route ceiling (500 rolls). Consider splitting colours or negotiating a framework contract before quoting.', '每色起訂卷數超出所有示範通路上限（500 卷）。建議先評估拆色機制或改談年度框架合約，再對外報價。')}</p>`}
       </div>${nextHtml('wall', ctx, zh)}
-      <ul>${rows.map(r => `<li><b>${label(r.title)}</b>（${r.company}）· ${t('Assumed cap', '假設上限')} ${r.qty} ${t('rolls', '卷')} · ${r.gaps.map(k => gapText[k]).join(' · ') || t('Fits scenario', '符合試算條件')}</li>`).join('')}</ul>
+      <ul>${rows.map(r => `<li><b>${label(r.title)}</b>${t(` (${r.company}) `, `（${r.company}）`)}· ${t('Assumed cap', '假設上限')} ${r.qty} ${t('rolls', '卷')} · ${r.gaps.map(k => gapText[k]).join(' · ') || t('Fits scenario', '符合試算條件')}</li>`).join('')}</ul>
       <p class="fine">${t('All names, roll ceilings and compliance rules are synthetic assumptions. A spec fit does not prove buying intent or consultant approval.', '公司名稱、單色上限與測報門檻皆為合成示範；符合試算不代表對方有採購意願或已通過專案審批。')}</p>`
     }
     wallBuyer.render(el.querySelector('#wallRehearsal'), { zh, offer: { ...offer }, rows: all, excluded, best })
