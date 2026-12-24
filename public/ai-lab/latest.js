@@ -5,6 +5,22 @@
 
 export const LATEST = [
   {
+    date: "2026-12-23",
+    tag: "inUse",
+    zh: {
+      title: "Claude Code 的創造者分享 12 個新用法：任務給大一點，再讓它自己驗收",
+      what: "Claude Code 的創造者、Anthropic 的 Boris Cherny 在 2026 年 12 月 23 日於 X 分享他現在的 12 個用法。白話說：大任務交給一個專案，由它自己分派小幫手，卡住再回來問人；工作放到雲端跑，電腦關了也繼續；用自動模式，由另一個 Claude 判斷哪些指令可以直接放行；給它一套自己驗收的方法，例如打開網站實際點點看，他說這條到今天仍和一年前一樣實用；例行維護排成每週自動執行；像交代同事一樣講目標，不講步驟；把平常用的工具接給它，它才看得到你看得到的東西；把產品、設計、安全原則寫成文件；程式審查多半交給 Claude；給一個數字目標，讓它一直改到做到；看不懂的程式，請它做成解說影片或互動頁；最後，交代比原本想要的再多一步，因為模型每隔幾個月就變強。我們讀的是中文翻譯截圖與二手整理，第 11 條只在二手整理裡看到；說法來自做 Claude 的公司本身。",
+      took: "對不寫大型系統、但天天交辦 AI 改網站的人，最有用的是三條。第 4 條：這個網站每次改版都要看中英文、手機和桌機兩種寬度，我們打算把這套檢查寫成一個驗收技能，讓 AI 改完自己看過、附截圖再交給人（見第 07 章）。第 8 條：網站已經有寫給 AI 看的網站規則和作曲指南，接著補一份產品原則，寫明「中小企業負責人或大學生要一眼看懂」，利潤用語照台灣會計說法，AI 就不用自己猜。第 5 條：時好時壞的自動測試，適合排成每週例行任務。第 9、10 條比較適合大型工程團隊，我們暫時用不到。",
+    },
+    en: {
+      title: "Claude Code's creator shares 12 new habits: give bigger tasks, then let it check its own work",
+      what: "On 23 December 2026, Boris Cherny, who created Claude Code at Anthropic, shared on X the 12 ways he uses it now. In plain words: hand a big task to one project and let it assign helpers, coming back to you only when stuck; run work in the cloud so it continues with the laptop closed; use auto mode, where a second Claude decides which commands can go ahead; give it a way to check its own work, such as opening the site and clicking through, which he says is as useful today as a year ago; schedule routine upkeep to run every week; state the goal, not the steps, as you would to a colleague; connect the tools you use, so it sees what you see; write product, design and security principles down as documents; let Claude do most code review; give it a number to hit and let it keep improving until it gets there; when code is hard to follow, ask it for an explainer video or interactive page; and finally, ask for one step more than you planned, because the model gets stronger every few months. We read a Chinese translation in screenshots and a secondhand summary, and tip 11 appears only in the summary; the claims come from the company that makes Claude.",
+      took: "For someone who doesn't build large systems but hands AI website changes every day, three tips matter most. Tip 4: every change to this site needs a look in Chinese and English, at phone and desktop widths, so we plan to write that check as a verify skill, letting AI look at its own work and attach screenshots before a person reviews it (see chapter 07). Tip 8: the site already has written rules and a composing guide for AI; next comes a product principles file that says a small-business decision-maker or a university student must get it at a glance, and that profit terms follow Taiwan accounting usage, so AI doesn't have to guess. Tip 5: automated tests that pass one day and fail the next are a good fit for a weekly routine. Tips 9 and 10 suit large engineering teams more, and we don't need them yet.",
+    },
+    source: "https://x.com/bcherny/status/2135821781680509089",
+    more: { url: "/ai-lab/?lang={lang}#c7", zh: "看第 07 章：驗證怎麼做", en: "Chapter 07: how we verify" },
+  },
+  {
     date: "2026-12-19",
     tag: "watching",
     zh: {
