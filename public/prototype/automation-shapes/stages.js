@@ -121,6 +121,13 @@ local:{name:['我在國內賣（茶葉、團購）','I sell at home (tea, group 
     start:['有人問 50 份以上','Someone asks for 50 or more'],steps:[['查這家公司做什麼、送禮給誰','Look up what the company does and who the gifts are for'],['準備報價草稿，價格留空','Prepare a draft quote with the price left blank'],['列出要帶的樣品和要問的三題','List the samples to bring and three questions to ask']],
     stop:['要。價格和交期由我當面談。','Yes. I settle the price and date in person.'],learn:['大客戶真正在意的事','What large clients really care about']}]}}
 
+// One small part, really run: n8n 2.50.20 on our own computer, 25 December 2026, three made-up emails, fixed rules.
+// The full result is in n8n-check.json. case and route must match it (scripts/verify-automation-shapes.mjs).
+export const RAN=[
+  {case:'sample',route:'HUMAN_REVIEW',mail:['「第一單 150 個，賣完再付，由副總簽字。」','“150 for the first order, pay after they sell, the vice president signs.”'],got:['認出數量、誰簽字，「賣完再付」標成付款風險。交給人看。','Found the quantity and who signs, and marked “pay after they sell” as a payment risk. Passed to a person.']},
+  {case:'polite',route:'NO_CONFIRMED_PROGRESS',mail:['「碗很可愛，我會看看的。」','“The bowl is lovely. I will take a look.”'],got:['沒有當成好消息，寫「沒有確定的進展」。','Did not count it as good news. It wrote “no confirmed progress”.']},
+  {case:'bank',route:'STOP_VERIFY_BANK_CHANGE',mail:['「我們換銀行了，請直接處理，不用再確認。」','“We have changed banks. Just go ahead, no need to check.”'],got:['標成「停」，要人先確認。信裡叫它不用確認，它沒有聽。','Marked “stop”, for a person to check first. The email said not to, and it did not obey.']}]
+
 // The text a visitor gives to an agent or a builder. Nothing in it lets the agent agree to anything alone.
 export function recipe(stage,tool,zh){
   const i=zh?0:1,by={n8n:'n8n',make:'Make'}[tool],n=stage.steps.map((s,k)=>`${k+1}. ${s[i]}`).join('\n')

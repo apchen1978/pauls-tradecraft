@@ -70,3 +70,17 @@ test("with motion on, a scene moves by itself, stops for the visitor and can be 
   await page.waitForTimeout(1500);
   await expect(page.locator("[data-pick]")).toHaveCount(3);
 });
+
+test("what we ran is shown with its limits, and the deal card points to it", async ({ page, request }) => {
+  for (const [width, lang] of [[1440, "zh"], [390, "en"], [320, "zh"]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/prototype/trade-radar/deal/?lang=${lang}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.locator(".tried a").click();
+    await expect(page).toHaveURL(new RegExp(`automation-shapes/\\?lang=${lang}#tried`));
+    await expect(page.locator("#tried li")).toHaveCount(3);
+    await expect(page.locator("#tried")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  expect((await request.get("/prototype/automation-shapes/n8n-check.json")).ok()).toBe(true);
+});

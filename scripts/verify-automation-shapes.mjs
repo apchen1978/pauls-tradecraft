@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { TRACKS, TOOLS, WHO, recipe } from '../public/prototype/automation-shapes/stages.js'
+import { TRACKS, TOOLS, WHO, RAN, recipe } from '../public/prototype/automation-shapes/stages.js'
 import { SHAPES, USED, play } from '../public/prototype/automation-shapes/shapes.js'
 
 const HAN=/[㐀-鿿]/,all=Object.values(TRACKS).flatMap(t=>t.stages)
@@ -33,3 +33,12 @@ test('six scenes: every choice reaches an end, a careless one shows its cost, an
   assert.ok(!SHAPES.find(s=>s.id==='relay').nodes.some(([w])=>w==='agent'))
 })
 test('every step of a deal names the shapes it uses',()=>{for(const s of all){assert.ok(USED[s.id]?.length,s.id);USED[s.id].forEach(k=>assert.ok(SHAPES.some(x=>x.id===k)))}})
+test('the part we really ran matches its result file, and the page says what is not connected',()=>{
+  const at=f=>readFileSync(new URL('../public/prototype/'+f,import.meta.url),'utf8'),r=JSON.parse(at('automation-shapes/n8n-check.json'))
+  assert.equal(r.status,'success');assert.deepEqual(RAN.map(x=>[x.case,x.route]),r.cases.map(x=>[x.case,x.route]))
+  for(const c of r.cases){assert.equal(c.assertion,'PASS');assert.equal(c.sendEmail,false);assert.equal(c.requiresHuman,true)}
+  RAN.forEach(x=>{pair(x.mail);pair(x.got)})
+  assert.doesNotMatch(JSON.stringify(r),/token|key|@|C:\\\\/i)
+  const app=at('automation-shapes/app.js'),deal=at('trade-radar/deal/app.js')
+  assert.match(app,/還沒有接真的信箱、LINE 或 AI 模型，也還沒做「停住，等人按批准」那一步/);assert.match(app,/Not yet connected to a real inbox, LINE or an AI model/);assert.match(deal,/還沒接真的信箱和 AI/)
+})
