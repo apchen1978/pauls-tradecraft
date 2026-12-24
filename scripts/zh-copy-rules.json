@@ -20,6 +20,14 @@
   "shownFields": {
     "public/pilot-evidence/app.js": ["score", "margin"]
   },
+  "exceptions 說明": "Paul 同意保留的句子。只放行寫在 sentence 裡的那一句，同一個檔案的其他地方照樣檢查。句子改了或刪了，測試會提醒把這一項拿掉。",
+  "exceptions": [
+    {
+      "file": "public/prototype/trade-station/run.js",
+      "sentence": "查不到的答案寫 UNKNOWN，不要猜。",
+      "why": "這是給訪客複製去問 AI 的指令，程式要靠 UNKNOWN 這個字讀回答案。Paul 2026-12-24 同意。"
+    }
+  ],
   "scan": {
     "folders": ["src", "public", "prototype", "content"],
     "files": ["index.html"],

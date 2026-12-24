@@ -9,7 +9,7 @@
 // a page prints it as it stands; when one does, name its file and field under shownFields in the rules file.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { extname, join, relative, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { parse } from "@babel/parser";
@@ -149,12 +149,17 @@ export function check(source, file, rules = compileRules(CONFIG.rules), shownFie
   return [...found.values()].sort((a, b) => a.line - b.line);
 }
 
+// Blank an approved sentence before checking, so only that sentence is let through.
+export const letThrough = (source, file, exceptions = CONFIG.exceptions) => exceptions.filter((item) => item.file === file).reduce((text, item) => text.replaceAll(item.sentence, blank(item.sentence)), source);
+
 export function scanSite(root = ROOT, config = CONFIG) {
   const files = [...config.scan.files], rules = compileRules(config.rules);
   const visit = (dir) => { for (const item of readdirSync(join(root, dir), { withFileTypes: true })) { const path = `${dir}/${item.name}`; if (item.isDirectory()) visit(path); else if (config.scan.extensions.includes(extname(item.name))) files.push(path); } };
   config.scan.folders.forEach(visit);
   const kept = files.filter((file) => !config.scan.skip.some((part) => `/${file}`.includes(part)));
-  return { count: kept.length, hits: kept.flatMap((file) => check(readFileSync(join(root, file), "utf8"), relative(root, join(root, file)).replaceAll("\\", "/"), rules)) };
+  const read = (file) => readFileSync(join(root, file), "utf8").replaceAll("\r\n", "\n");
+  const expired = config.exceptions.filter((item) => !kept.includes(item.file) || !read(item.file).includes(item.sentence));
+  return { count: kept.length, expired, hits: kept.flatMap((file) => check(letThrough(read(file), file, config.exceptions), file, rules)) };
 }
 
 export const report = ({ count, hits }) => (hits.length
@@ -184,6 +189,12 @@ if (process.env.NODE_TEST_CONTEXT) {
     assert.deepEqual(lines("const s = { zh: 'highlight、slow、low-fidelity', en: '' };"), []);
     assert.deepEqual(lines("const words = { '快用完的東西': 'Item running low' }; const row = { name: '公司甲', barrier: 'HIGH' };"), []);
   });
+  test("例外只放行登記的那一句", () => {
+    const exceptions = [{ file: "a.js", sentence: "查不到就寫 UNKNOWN。" }], source = "const zh = `查不到就寫 UNKNOWN。\n狀態 UNKNOWN`;";
+    assert.deepEqual(lines(letThrough(source, "a.js", exceptions), "a.js"), ["2:UNKNOWN"]);
+    assert.equal(lines(letThrough(source, "b.js", exceptions), "b.js").length, 2);
+  });
+  test("沒有過期的例外", () => { assert.deepEqual(scanSite().expired.map((item) => `${item.file}：${item.sentence}`), [], "這些例外的句子已經不在了，請從 zh-copy-rules.json 拿掉"); });
   test("網站中文版沒有禁用詞", () => { const result = scanSite(); assert.ok(result.count > 100, "掃描範圍不對，檔案太少"); assert.equal(result.hits.length, 0, report(result)); });
 } else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = scanSite();
