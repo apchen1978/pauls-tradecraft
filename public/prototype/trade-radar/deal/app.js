@@ -1,0 +1,72 @@
+import { DIMS } from '../walk/score.js?v=1'
+import { hexSvg, values, grow } from '../walk/hex.js?v=1'
+import { load, save, forget } from '../lesson/deal.js?v=1'
+import { SIX, ORDER, now, dealText } from './rules.js?v=1'
+
+const params=new URLSearchParams(location.search),$=s=>document.querySelector(s)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
+let zh=(params.get('lang')||navigator.language).startsWith('zh'),deal=load(),kept=true,sure=false
+const t=(a,b)=>zh?a:b,two=p=>p[zh?0:1],lang=()=>zh?'zh':'en'
+const keep=()=>{kept=save(deal);const x=$('#kept');if(x) x.textContent=store()}
+const store=()=>kept?t('只存在這台裝置的瀏覽器，我們收不到。','Kept in this browser on this device only. We never receive it.'):t('這個瀏覽器不讓網頁記住資料，關掉就沒有了。要留的話，請先列印或複製。','This browser will not keep the card. Print or copy it before you close the page.')
+const dim=k=>DIMS.find(d=>d.id===k)
+const LABEL={new:['先從第一封信開始','Start with the first message'],go:['積極聯絡','Go after them'],ask:['先問清楚，再決定','Ask more first'],hold:['先停一下，別急著答應','Stop here before you agree to more']}
+
+const question=(k,i)=>{const x=SIX[k],a=deal.six[k];return `<fieldset data-six="${k}"><legend><b>${i+1}</b>${two(x.q)}</legend><div class="opts">${x.picks.map(([v,s])=>`<button type="button" data-set="${v}" aria-pressed="${a?.v===v}">${two(s)}</button>`).join('')}<button type="button" data-set="0" class="none" aria-pressed="${!a}">${two(x.none??['還沒問','Not asked yet'])}</button></div>
+  ${a&&k!=='reach'?`<label class="sure"><input type="checkbox" data-known="${k}" ${a.by==='known'?'checked':''}> <span>${t('這是他親口說的，或我查到的','They told me this, or I checked it')}</span></label>`:''}</fieldset>`}
+function next(){
+  const n=now(deal.six),x=n.on&&SIX[n.on],name=n.on&&two(dim(n.on).name),l=lang()
+  const [title,why]=n.do==='fix'?[two(x.low),t(`因為「${name}」這一角太低，先處理它，其他的可以等。`,`“${name}” is too low. Deal with it first. The rest can wait.`)]
+    :n.do==='check'?[t('把猜的，變成問到的','Turn a guess into an answer'),t(`看起來不錯，但有 ${n.guessed.length} 個重要的角是你猜的。先問「${name}」這一角。`,`It looks good, but ${n.guessed.length===1?'one important corner is a guess':`${n.guessed.length} important corners are guesses`}. Start with “${name}”.`)]
+    :n.do==='pack'?[t('可以準備資料，約他談了','Get the papers ready and set a date'),t('重要的都問到了。順序照他最在意的事排，報價單最後才拿出來。','You have asked what matters. Put first what they care about most, and bring out the price last.')]
+    :[t(`先問一題：${name}`,`Ask one thing: ${name}`),deal.six[n.on]?t('這一角只問到一半，再問深一點。','You have half of this corner. Ask a little more.'):t('這一角還是空的。一次只問一題，他比較願意回。','This corner is still empty. One question at a time gets more replies.')]
+  return `<p class="verdict ${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</p><h2>${t('現在先做這一件','The one thing to do now')}</h2><p class="do">${title}</p><p>${why}</p>
+  ${n.do==='ask'||n.do==='check'?`<blockquote class="line">${zh?'「':'“'}${two(x.say)}${zh?'」':'”'}</blockquote><button type="button" data-copyline>${t('複製這一句','Copy this line')}</button>`:''}
+  ${n.do==='pack'?`<ul class="files">${[['spec',['規格卡','Spec card']],['sample',['樣品卡','Sample card']],['director',['給拍板的人看的一頁','One page for the person who decides']],['quote',['報價單','Quotation']]].map(([f,s])=>`<li><a href="../walk/files/${f}.${l}.txt" download="${two(s)}.txt">${two(s)}</a></li>`).join('')}</ul>`:''}`
+}
+const peek=()=>{const n=now(deal.six);return `<b class="${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</b><span>${t('看先做哪一件','See what comes first')} ↓</span>`}
+const board=()=>`${hexSvg(deal.six,zh,{name:deal.client||t('這位客戶','This client')})}
+  <p class="legend"><span><svg viewBox="0 0 16 16"><circle class="dot known" cx="8" cy="8" r="6"/></svg>${t('問到的','Told')}</span><span><svg viewBox="0 0 16 16"><circle class="dot guess" cx="8" cy="8" r="6"/></svg>${t('我猜的','My guess')}</span><span><b>?</b>${t('還沒問','Not asked')}</span></p>`
+const FRIEND={yes:['他有自己的貨代，先報 FOB','They have a forwarder: quote FOB first'],no:['他要我們安排，報 CIF，寫明運費保留到哪一天','We arrange it: quote CIF and say how long the freight holds'],unknown:['先問他有沒有自己的貨代','Ask first if they have a forwarder']}
+const NUM={goods:['FOB 貨價','FOB value'],freight:['海運費','Sea freight'],insurance:['保險費','Insurance'],profit:['邊際貢獻','Expected profit']}
+const ship=()=>{const rows=[[t('港口','Ports'),esc([deal.from,deal.to].filter(Boolean).join(' → '))],[t('怎麼報','How to quote'),deal.friend?two(FRIEND[deal.friend]):''],...Object.keys(NUM).filter(k=>deal.known[k]!==undefined).map(k=>[two(NUM[k]),'US$'+deal.known[k].toLocaleString('en-US')])].filter(x=>x[1])
+  return rows.length?`<dl class="facts">${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:`<p>${t('還沒算。他問價錢之前，先弄清楚運費誰付、風險誰扛。','Not worked out yet. Before they ask for a price, know who pays the freight and who carries the risk.')}</p>`}
+const input=(k,label,max,hint='')=>`<label><span>${label}</span><input id="${k}" maxlength="${max}" value="${esc(deal[k])}" placeholder="${hint}" autocomplete="off"></label>`
+
+// What comes out of the printer: one sheet, with the answers in words.
+const paper=()=>`<h2>${esc([deal.product,deal.market].filter(Boolean).join(' → ')||t('這筆生意','This deal'))}</h2>${deal.client?`<p>${esc(deal.client)}</p>`:''}<div class="reason"><div>${board()}</div><div class="now">${next()}</div></div>
+  <dl class="facts">${ORDER.map(k=>{const a=deal.six[k];return `<div><dt>${two(dim(k).name)}</dt><dd>${a?`<i class="by ${a.by}">${a.by==='known'?t('問到的','Told'):t('我猜的','My guess')}</i> ${two(SIX[k].picks.find(p=>p[0]===a.v)[1])}`:`<i class="by none">${two(SIX[k].none??['還沒問','Not asked yet'])}</i>`}</dd></div>`}).join('')}</dl><h3 class="fh">${t('運費和報價','Freight and quote')}</h3>${ship()}<p class="fine">${new Date().toLocaleDateString(zh?'zh-TW':'en-GB',{year:'numeric',month:'long',day:'numeric'})} · ${t('規則是預先寫好的，不預測成交。','The rules were written in advance and do not forecast an order.')} paulstradecraft.com</p>`
+
+function draw(focus){
+  document.documentElement.lang=zh?'zh-Hant':'en';document.title=t('這筆生意，現在先做哪一件？','This deal: what comes first?')+' | Paul’s Tradecraft'
+  const l=lang()
+  $('#app').innerHTML=`<nav class="top"><a href="../?lang=${l}">← ${t('海外商機雷達','TradeRadar')}</a><span>${t('不預測成交','No forecast of an order')}</span><button type="button" id="lang">${t('English','中文')}</button></nav>
+  <header class="head"><h1>${t('這筆生意，現在先做哪一件？','This deal: what comes first?')}</h1><p>${t('想一位你手上的客戶，回答六題。不知道的，就選「還沒問」。','Think of one client you have now and answer six questions. If you do not know, choose “Not asked yet”.')}</p></header>
+  <form class="who" autocomplete="off">${input('product',t('你賣什麼？','What do you sell?'),60,t('例如：毛巾','Such as: towels'))}${input('market',t('賣到哪裡？','Where to?'),40,t('例如：日本','Such as: Japan'))}${input('client',t('哪一位客戶？（寫代號就好）','Which client? (a nickname is fine)'),60,t('例如：東京 A','Such as: Tokyo A'))}</form>
+  <div class="stage"><div class="qs">${ORDER.map(question).join('')}<a class="peek" href="#next">${peek()}</a></div>
+    <aside class="board"><div id="hex">${board()}</div><div id="next" class="now" role="status">${next()}</div></aside></div>
+  <section class="ship"><h2>${t('運費和報價','Freight and quote')}</h2>${ship()}<a href="../fob-or-cif/?lang=${l}">${t('FOB 還是 CIF？算好再放回這裡','FOB or CIF? Work it out and bring it back')} →</a></section>
+  <section class="ask"><h2>${t('整張帶走，交給你的 AI 接著想','Take the whole card to your own AI')}</h2><p>${t('它會看到你填的每一格，也知道哪些還沒問、哪些是你猜的。','It sees every box you filled, and knows what you have not asked and what you guessed.')}</p><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${esc(dealText(deal,zh))}</pre><button type="button" id="copy">${t('複製，貼給你的 AI','Copy for your AI')}</button><button type="button" id="print" class="plain">${t('列印，或存成 PDF','Print, or save as PDF')}</button></section>
+  <section class="more"><p><span id="kept">${store()}</span> ${t('用別人的電腦，走之前請清掉。','On a shared computer, clear it before you leave.')}</p><button type="button" id="clear" class="plain">${sure?t('確定清掉？再按一次','Clear it? Press again'):t('清掉這張卡','Clear this card')}</button>
+    <ul><li><a href="../find/?lang=${l}">${t('還沒有客戶？換一個詞，就能找你的客戶','No client yet? Change one word, find your buyers')} →</a></li><li><a href="../walk/?lang=${l}">${t('不知道怎麼問？看一次示範，八步認識一位客戶','Not sure how to ask? Watch one client in eight steps')} →</a></li></ul></section><article class="card" id="paper">${paper()}</article>`
+  if(focus) $(focus)?.focus({preventScroll:true})
+}
+// Only the parts that changed are redrawn, so typing and tapping never jump.
+function fresh(before){$('#text').textContent=dealText(deal,zh);$('#copy').textContent=t('複製，貼給你的 AI','Copy for your AI');$('#next').innerHTML=next();$('.peek').innerHTML=peek();$('#paper').innerHTML=paper();$('#hex').innerHTML=board();if(before) grow($('#hex .hex'),before,values(deal.six))}
+const copy=(b,text,from)=>navigator.clipboard.writeText(text).then(()=>{b.textContent=t('✓ 已複製','✓ Copied')},()=>{getSelection().selectAllChildren($(from));b.textContent=t('已選取，請手動複製','Selected. Please copy it by hand')})
+document.addEventListener('submit',e=>e.preventDefault())
+document.addEventListener('input',e=>{const k=e.target.id;if(['product','market','client'].includes(k)){deal[k]=e.target.value;keep();$('#text').textContent=dealText({...load(),...(kept?{}:deal)},zh);$('#paper').innerHTML=paper();if(k==='client') $('#hex').innerHTML=board()}})
+document.addEventListener('change',e=>{const k=e.target.dataset?.known;if(k){deal.six[k].by=e.target.checked?'known':'guess';keep();fresh()}})
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return
+  if(b.id!=='clear'&&sure){sure=false;$('#clear').textContent=t('清掉這張卡','Clear this card')}
+  if(b.dataset.set!==undefined){const k=b.closest('[data-six]').dataset.six,v=Number(b.dataset.set),before=values(deal.six)
+    if(v) deal.six[k]={v,by:k==='reach'?'known':deal.six[k]?.by??'guess'};else delete deal.six[k]
+    keep();b.closest('fieldset').outerHTML=question(k,ORDER.indexOf(k));$(`[data-six=${k}] [data-set="${v}"]`).focus({preventScroll:true});return fresh(before)}
+  if('copyline' in b.dataset) return copy(b,two(SIX[now(deal.six).on].say),'#next .line')
+  if(b.id==='copy') return copy(b,$('#text').textContent,'#text')
+  if(b.id==='print') return print()
+  if(b.id==='clear'){if(!sure){sure=true;b.textContent=t('確定清掉？再按一次','Clear it? Press again');return}sure=false;forget();deal=load();draw('h1');return scrollTo(0,0)}
+  if(b.id==='lang'){zh=!zh;const u=new URL(location);u.searchParams.set('lang',lang());history.replaceState(null,'',u);draw('#lang')}
+})
+draw()

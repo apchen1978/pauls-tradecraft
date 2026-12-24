@@ -1,6 +1,7 @@
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
 import { TERMS, START, good, compare, whose } from './terms.js?v=1'
 import { FOLLOW, instruction } from './prompt.js?v=1'
+import { load, save } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),term='fob',guess='',friend='',spot=-1
@@ -8,6 +9,11 @@ const t=(a,b)=>zh?a:b,two=p=>p[zh?0:1]
 const usd=n=>(n<0?'−':'')+'US$'+Math.abs(Math.round(n)).toLocaleString('en-US')
 const form={product:t('遮光窗簾','blackout curtains'),from:t('基隆','Keelung'),to:t('漢堡','Hamburg')}
 const nums={...START},mine=new Set()
+// Only the visitor's own words and numbers go to and from the card. The examples on this page never do.
+const deal=load(),own=new Set()
+for(const k of ['product','from','to']) if(deal[k]){form[k]=deal[k];own.add(k)}
+for(const [k,v] of Object.entries(deal.known)) if(good(k,v)){nums[k]=v;mine.add(k)}
+friend=deal.friend
 
 const STOP=[['工廠','Factory'],['出口港','Port of loading'],['海上','At sea'],['進口港','Port of arrival'],['客戶倉庫','Client’s warehouse']]
 const ICON=['M4 40V22l10 6v-6l10 6v-6l10 6V8h6v32zM10 34h5M20 34h5M30 34h5','M6 40h32M14 40V8h6v32M20 12h18v6M38 18v6M34 24h8v7h-8z','M4 28h36l-6 11H11zM12 28V17h18v11M20 17V9h5v8M4 42q5-4 9 0t9 0 9 0 9 0','M38 40H6M30 40V8h-6v32M24 12H6v6M6 18v6M2 24h8v7H2z','M4 40V18L22 7l18 11v22zM13 40V26h18v14M13 33h18']
@@ -74,6 +80,7 @@ function draw(){
     </form><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></div></section>
   ${desk.own()}
   <section class="after"><h2>${t('拿到答案，還有問題？','Got the answer, and more questions?')}</h2><p>${t('在<b>同一個對話</b>裡接著問，你的 AI 記得剛才說過什麼。','Go on in the <b>same conversation</b>. Your AI remembers what was said.')}</p>${desk.follow()}
+    <div class="carry"><p><b>${t('算好了？','Worked it out?')}</b> ${t('把你改過的產品、港口和數字，放回「這筆生意」小卡。範例數字不會放進去。','Put the product, ports and numbers you changed on your deal card. The example numbers stay here.')}</p><button type="button" id="carry">${t('放回小卡','Put it on the card')} →</button></div>
     <p><a href="../find/?lang=${l}">${t('還沒有客戶？先看「換一個詞，就能找你的客戶」','No client yet? Start with “Change one word, find your buyers”')} →</a></p></section>`
 }
 const fresh=()=>{$('#text').innerHTML=marked();$('#copy').textContent=t('複製這段話','Copy this')}
@@ -81,7 +88,7 @@ document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('input',e=>{
   if(desk.input(e)) return
   const k=e.target.id
-  if(k in form){form[k]=e.target.value;return fresh()}
+  if(k in form){form[k]=e.target.value;own.add(k);return fresh()}
   if(k in nums){const v=Number(e.target.value);if(e.target.value.trim()===''||!good(k,v)) return;nums[k]=v;mine.add(k);if(k==='rise') $('#riseNow').textContent=v+'%';$('#sums').innerHTML=sums();fresh()}
 })
 document.addEventListener('change',e=>{const k=e.target.id;if(k in nums&&(e.target.value.trim()===''||!good(k,Number(e.target.value)))) e.target.value=nums[k]})
@@ -96,6 +103,7 @@ document.addEventListener('click',e=>{
   if(d.spot){spot=Number(d.spot);for(const y of document.querySelectorAll('[data-spot]')) y.setAttribute('aria-pressed',String(y.dataset.spot===d.spot));$('.spot').innerHTML=spotText();return}
   if(d.guess){guess=d.guess;return again('#quiz',quiz(),`[data-guess=${guess}]`)}
   if(d.friend){friend=d.friend;return again('#friend',friendBox(),`[data-friend=${friend}]`)}
+  if(b.id==='carry'){save({...Object.fromEntries([...own].map(k=>[k,form[k]])),known:state().known,friend});location.href=`../deal/?lang=${zh?'zh':'en'}`;return}
   if(b.id==='copy') return desk.copy(b,instruction(state(),zh),'#text')
   if(b.id==='copySay') return navigator.clipboard.writeText(two(FRIEND[friend].say)).then(()=>{b.textContent=t('✓ 已複製','✓ Copied')},()=>getSelection().selectAllChildren($('.line')))
   if(b.id==='lang') desk.switching(()=>{const P={product:['遮光窗簾','blackout curtains'],from:['基隆','Keelung'],to:['漢堡','Hamburg']};for(const k in P) if(P[k].includes(form[k])) form[k]=P[k][zh?1:0];zh=!zh;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})

@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+const R = "/prototype/trade-radar/";
+const set = (page, k, v) => page.locator(`[data-six=${k}] [data-set="${v}"]`).click();
+
+for (const [width, lang] of [[1280, "zh"], [390, "en"], [320, "zh"]]) {
+  test(`own client: six answers, one thing to do, kept and cleared · ${width} ${lang}`, async ({ page, request }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${R}deal/?lang=${lang}`);
+    await expect(page.locator("#hex .none")).toHaveCount(6);
+    await page.locator("#client").fill("<b>A</b>");
+    for (const k of ["reach", "fit", "volume", "power", "reorder", "pay"]) await set(page, k, 5);
+    await expect(page.locator("#next .verdict")).toHaveClass(/ask/); // all of it still a guess
+    for (const k of ["fit", "volume", "power", "pay"]) await page.locator(`[data-known=${k}]`).check();
+    await expect(page.locator("#next .verdict")).toHaveClass(/go/);
+    await expect(page.locator("#next .files a")).toHaveCount(4);
+    await set(page, "pay", 1);
+    await expect(page.locator("#next .verdict")).toHaveClass(/hold/);
+    await page.reload();
+    await expect(page.locator('[data-six=pay] [data-set="1"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#client")).toHaveValue("<b>A</b>");
+    await expect(page.locator("#text b, #paper h2 b")).toHaveCount(0);
+    if (width < 900) await expect(page.locator(".peek b")).toHaveClass("hold");
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("#paper .facts").first().locator("div")).toHaveCount(6);
+    await expect(page.locator(".qs")).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+    if (lang === "en") expect((await page.locator("main").innerText()).replace("中文", "")).not.toMatch(/[㐀-鿿]/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const href of await page.locator("main a[href]").evaluateAll((l) => [...new Set(l.map((x) => x.href))])) expect((await request.get(href)).ok(), href).toBe(true);
+    await page.locator("#clear").click();
+    await expect(page.locator("#hex .none")).toHaveCount(0);
+    await page.locator("#clear").click();
+    await expect(page.locator("#hex .none")).toHaveCount(6);
+    expect(await page.evaluate(() => localStorage.getItem("radar-deal"))).toBeNull();
+    expect(errors).toEqual([]);
+  });
+}
+
+test("one deal goes from find to the card, to FOB or CIF and back, without the example numbers", async ({ page }) => {
+  await page.goto(`${R}find/?lang=zh`);
+  await page.locator("#product").fill("毛巾");
+  await page.locator("[data-market=日本]").click();
+  await page.locator("[data-follow=trust]").click();
+  await page.locator("#company").fill("東京 A");
+  expect(await page.evaluate(() => localStorage.length)).toBe(0); // nothing is kept before the button
+  await page.locator("#carry").click();
+  await expect(page.locator("#product")).toHaveValue("毛巾");
+  await expect(page.locator("#client")).toHaveValue("東京 A");
+  await set(page, "fit", 3);
+  await page.locator(".ship a").click();
+  await expect(page.locator("#product")).toHaveValue("毛巾");
+  await page.locator("#freight").fill("450");
+  await page.locator("[data-friend=no]").click();
+  await page.locator("#carry").click();
+  await expect(page.locator("section.ship")).toContainText("US$450");
+  await expect(page.locator("section.ship")).not.toContainText("3,600");
+  await expect(page.locator("section.ship")).not.toContainText("漢堡");
+  await expect(page.locator('[data-six=fit] [data-set="3"]')).toHaveAttribute("aria-pressed", "true");
+  await page.goto(`${R}find/?lang=zh`);
+  await expect(page.locator("#market")).toHaveValue("日本");
+});
+
+test("a broken or blocked store never breaks the page", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("radar-deal", "{broken"));
+  await page.goto(`${R}deal/?lang=zh`);
+  await expect(page.locator("#hex .none")).toHaveCount(6);
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  await page.goto(`${R}deal/?lang=zh`);
+  await page.locator("#product").fill("毛巾");
+  await expect(page.locator("#kept")).toContainText("不讓網頁記住");
+  await expect(page.locator("#text")).toContainText("毛巾");
+});
