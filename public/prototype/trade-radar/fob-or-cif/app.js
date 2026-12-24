@@ -70,7 +70,7 @@ function draw(){
       <div class="ports"><label><span>${t('從哪個港出？','From which port?')}</span><input id="from" maxlength="40" value="${esc(form.from)}"></label><label><span>${t('到哪個港？','To which port?')}</span><input id="to" maxlength="40" value="${esc(form.to)}"></label></div>
       <p class="tip">${t('上面算式裡你改過的數字，也會一起放進去。沒改過的範例數字不會。','Numbers you changed in the sums above go in too. The example numbers do not.')}</p>
       <div class="go"><b>2</b><button type="button" id="copy">${t('複製這段話','Copy this')}</button></div>
-      <p class="paste"><b>3</b><span>${t('打開 ChatGPT、Gemini、DeepSeek，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
+      <p class="paste"><b>3</b><span>${t('打開 ChatGPT、Gemini、DeepSeek、豆包，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
     </form><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></div></section>
   ${desk.own()}
   <section class="after"><h2>${t('拿到答案，還有問題？','Got the answer, and more questions?')}</h2><p>${t('在<b>同一個對話</b>裡接著問，你的 AI 記得剛才說過什麼。','Go on in the <b>same conversation</b>. Your AI remembers what was said.')}</p>${desk.follow()}
