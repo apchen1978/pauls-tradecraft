@@ -90,6 +90,27 @@ a{color:inherit}
 .cp-slide-media{position:relative;min-height:220px;background:#0a0d0c}
 .cp-slide-media img{display:block;width:100%;height:100%;object-fit:cover}
 
+/* Product with callouts: no box, the panel's own paper is the ground */
+.cp-callouts{margin:0 0 34px}
+.cp-callouts h3{margin:2px 0 6px;font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);line-height:1.3;font-weight:600;color:var(--ink)}
+.cp-callout-sheet{position:relative;aspect-ratio:808/480}
+.cp-callout-bag{position:absolute;left:21.535%;top:.833%;width:56.931%;aspect-ratio:1}
+.cp-callout-bag::before{content:"";position:absolute;left:13.5%;bottom:3%;width:70%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#28190f6b,#28190f00)}
+.cp-callout-bag img{position:relative;display:block;width:100%;height:100%}
+.cp-callout-lines{position:absolute;inset:0;width:100%;height:100%}
+.cp-callout-lines line{stroke:var(--ink);stroke-width:1.1}
+.cp-callout-lines .is-halo{stroke:var(--chalk);stroke-width:4;opacity:.75}
+.cp-callout-lines circle{fill:var(--gold);stroke:var(--chalk);stroke-width:2}
+.cp-callout-sheet ol{margin:0;padding:0;list-style:none}
+.cp-callout-sheet li{position:absolute;width:18%;font-size:14px;line-height:1.5;color:var(--ink-muted)}
+.cp-callout-sheet li strong{display:block;font-size:15.5px;color:var(--ink)}
+.cp-callout-sheet li span{display:block}
+.cp-callout-sheet li.is-patch{left:0;top:28%}
+.cp-callout-sheet li.is-cloth{left:0;top:68.6%}
+.cp-callout-sheet li.is-pocket{left:82%;top:62.2%}
+.cp-dot{display:none}
+.cp-callouts figcaption{margin-top:12px;font-size:12.5px;line-height:1.6;color:var(--ink-muted)}
+
 .cp-section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px}
 .cp-section-head h3{margin:0;font-size:17px;color:var(--ink)}
 .cp-section-head span{font-size:12.5px;color:var(--ink-muted)}
@@ -181,6 +202,17 @@ a{color:inherit}
   .cp-tab{border-bottom:1px solid #d8d0c0}
   .cp-panel{padding:16px 14px 20px}
   .cp-story-grid{grid-template-columns:1fr}
+  .cp-callout-sheet{aspect-ratio:auto}
+  .cp-callout-bag{position:relative;left:auto;top:auto;width:min(100%,320px);margin:0 auto 14px}
+  .cp-callout-lines{display:none}
+  .cp-dot{position:absolute;display:block;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid var(--gold);border-radius:50%;background:var(--chalk);color:var(--ink);font-size:13px;line-height:23px;font-weight:700;text-align:center}
+  .cp-dot.is-patch{left:27.6%;top:31%}
+  .cp-dot.is-cloth{left:21.8%;top:73.3%}
+  .cp-dot.is-pocket{left:75.4%;top:66.7%}
+  .cp-callout-sheet ol{counter-reset:callout}
+  .cp-callout-sheet .cp-callout-bag+svg+ol li{position:relative;left:auto;top:auto;width:auto;padding:11px 0 11px 34px;border-top:1px solid #e2dac9;font-size:15.5px;counter-increment:callout}
+  .cp-callout-sheet li strong{font-size:16px}
+  .cp-callout-sheet li::before{content:counter(callout);position:absolute;left:0;color:#80601f;font-weight:700}
   /* label above, value below: the value gets the full width of a phone */
   .cp-spec-table,.cp-spec-table tbody,.cp-spec-table tr,.cp-spec-table th,.cp-spec-table td{display:block;width:auto}
   .cp-spec-table tr{border-top:1px solid #e2dac9;padding:11px 0}

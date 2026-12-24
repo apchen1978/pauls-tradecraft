@@ -25,6 +25,31 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
     await page.locator('#inMoq').fill('250 pairs');
     await expect(page.locator('.cp-slide-hero')).toContainText('Solstice Textiles');
 
+    // The backpack is the one product shown as a cutout with callouts; the others keep their room photo
+    await expect(page.locator('.cp-callouts')).toHaveCount(0);
+    await page.locator('[data-product=backpack]').click();
+    const callouts = page.locator('.cp-callouts');
+    await expect(callouts).toContainText('Solstice Textiles');
+    await expect(callouts.locator('li')).toHaveCount(3);
+    await expect.poll(() => callouts.locator('img').evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+    // each mark sits on the bag itself, not on the paper beside it
+    const onBag = await callouts.evaluate((figure, phone) => {
+      const img = figure.querySelector('img'), box = img.getBoundingClientRect(), canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 300; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, 300, 300);
+      return [...figure.querySelectorAll(phone ? '.cp-dot' : 'circle')].map(mark => {
+        const r = mark.getBoundingClientRect(), x = (r.left + r.width / 2 - box.left) / box.width * 300, y = (r.top + r.height / 2 - box.top) / box.height * 300;
+        return ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data[3];
+      });
+    }, width === 390);
+    expect(onBag).toEqual([255, 255, 255]);
+    const bag = await callouts.locator('.cp-callout-bag').boundingBox();
+    for (const label of await callouts.locator('li').all()) { // no label covers the picture
+      const box = await label.boundingBox();
+      expect(box.x + box.width <= bag.x + 1 || box.x >= bag.x + bag.width - 1 || box.y >= bag.y + bag.height - 1).toBe(true);
+    }
+    await fit();
+    await page.locator('[data-product=curtain]').click();
+
     // 3) Inspect Spec Sheet (Part 02) & First-Contact Checklist (Part 03)
     await page.locator('[data-tab=spec]').click();
     const open = page.locator('.cp-spec-group.is-unknown');

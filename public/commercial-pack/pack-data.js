@@ -55,6 +55,13 @@ export const PRODUCTS = Object.freeze([
     code: 'PACK-15L',
     image: '/prototype/trade-radar/backpack-1200.webp',
     imageAlt: ['Structured minimalist commuter laptop backpack in warm studio light', '暖調光影下結構俐落的商務通勤筆電背包'],
+    // Cut out of the same photo. Only parts a visitor can see in the picture are pointed at; `at` is the spot in the 1200 px square.
+    cutout: 'backpack-cutout',
+    callouts: [
+      { id: 'patch', side: 'left', at: [388, 372], label: ['Brand patch', '品牌標'], text: ['Yours, woven or debossed', '可換成你的織標或壓印'] },
+      { id: 'cloth', side: 'left', at: [262, 880], label: ['Fabric', '布面'], text: ['Water-repellent 900D weave', '防潑水 900D 耐磨織布'] },
+      { id: 'pocket', side: 'right', at: [905, 800], label: ['Side pocket', '側袋'], text: ['Holds a folding umbrella', '直接放得下折傘'] }
+    ],
     name: ['Structured Corporate Laptop Backpack', '商務訂製筆電背包'],
     market: ['Singapore & Gulf Corporate', '新加坡與中東企業採購'],
     moq: ['100 units (existing pattern)', '100 件（現成版型）'],
