@@ -37,6 +37,19 @@ test('all 9 product x channel combinations produce complete bilingual 4-part pac
   }
 });
 
+test('the finished backpack deck says the same as the pack data', async () => {
+  const { readFile, access } = await import('node:fs/promises');
+  const script = await readFile(new URL('./build-backpack-deck.py', import.meta.url), 'utf8');
+  const product = PRODUCTS.find(p => p.id === 'backpack');
+  assert.equal(product.deck.length, 8);
+  const flat = script.replaceAll('\\n', ' ').replace(/\s+/g, '');
+  for (const slide of product.deck) for (const text of slide.title) assert.ok(flat.includes(text.replace(/\s+/g, '')), text);
+  assert.ok(product.moq[1].startsWith('100 件') && script.includes('100 件起，21 天出廠') && product.leadTime[1].startsWith('21 天') && product.incoterm[1].includes('深圳'));
+  for (const word of BANNED) assert.equal(JSON.stringify(product.deck).includes(word), false);
+  for (const lang of ['zh', 'en']) for (const name of [`commercial-pack-backpack-${lang}.pdf`, `commercial-pack-backpack-${lang}.pptx`, ...product.deck.flatMap((_, i) => [800, 1600].map(w => `${lang}-0${i + 1}-${w}.webp`))])
+    await access(new URL(`../public/commercial-pack/backpack/${name}`, import.meta.url));
+});
+
 test('callouts stay bilingual and never point at parts the photo does not show', () => {
   const { callouts } = PRODUCTS.find(p => p.id === 'backpack');
   assert.equal(callouts.length, 3);
