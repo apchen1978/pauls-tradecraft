@@ -1,0 +1,29 @@
+{
+  "說明": "中文版文案的禁用詞清單。要加規則，在下面的 rules 加一項；要停用，把那一項刪掉。改完跑 npm test。",
+  "rules": [
+    {
+      "name": "英文狀態標籤",
+      "why": "中文讀者看不懂的內部標籤，請寫成中文，例如「待確認」「高」「中」「低」。",
+      "words": ["UNKNOWN", "HIGH", "MEDIUM", "LOW", "NOT_IDENTIFIED"],
+      "wholeWord": true,
+      "ignoreCase": true
+    },
+    {
+      "name": "已淘汰的會計用語",
+      "why": "這幾個詞已停用，請改用目前採用的說法。",
+      "words": ["淨貢獻", "紙上毛利", "實拿", "貢獻毛益"],
+      "wholeWord": false,
+      "ignoreCase": false
+    }
+  ],
+  "shownFields 說明": "程式裡的單一資料值（例如 barrier: HIGH）平常不檢查，因為多半只在內部使用。確定會原樣印在中文畫面上的，在這裡登記檔案和欄位名稱。",
+  "shownFields": {
+    "public/pilot-evidence/app.js": ["score", "margin"]
+  },
+  "scan": {
+    "folders": ["src", "public", "prototype", "content"],
+    "files": ["index.html"],
+    "extensions": [".js", ".jsx", ".mjs", ".html", ".json"],
+    "skip": ["/vendor/", "/files/", "/fonts/", ".min.js"]
+  }
+}
