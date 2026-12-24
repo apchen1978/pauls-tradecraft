@@ -4,6 +4,7 @@ import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=6'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=5'
+import { renderDial, slideRows, pointAt } from './radar-dial.js?v=1'
 import { askOf } from './next-answer.js?v=2'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=8'
@@ -436,6 +437,7 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Supply not tested','這家沒做�
 })[k])
 function list() {
   const head=visible.length?`<div class="lead-head" aria-hidden="true"><span>${t('Company / channel','公司／通路')}</span><span>${t('Tier','等級')}</span><span>${t('Sources','來源')}</span><span>${t('Checks','查核')}</span><span>${t('Status','狀態')}</span><span>${t('Actions','動作')}</span></div>`:''
+  const slide=deskMarket()?slideRows($('list')):null
   $('list').innerHTML=head+visible.map(r=>{
     const checks=getChecks(r.id)
     const gate=evaluateGate(r,checks,zh), n=r.evidence.length, st=state(r.id).status
@@ -454,6 +456,7 @@ function list() {
     `<div class="empty">${filter?t('No results for this filter. Try All leads.','此條件查無企業，試試「全部企業」。'):
     view==='all'?t('No sample match. Try a preset above or remove a restriction.','範例資料沒有符合項目。試試上方情境或減少條件。'):
     t('Nothing here yet. Choose a company in Results.','目前沒有紀錄，請從搜尋結果選擇企業。')}</div>`
+  slide?.()
   syncLiveExpand()
 }
 
@@ -683,6 +686,10 @@ function terms() {
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
   renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
+  renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
+    product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
+    rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
+    open:x=>$('list').querySelector(`[data-open="${x}"]`)?.click()}:null)
 }
 
 function render() {
@@ -1215,6 +1222,8 @@ const stepActs={
   next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
 }
 bindSteps($('steps'),stepActs)
+$('list').addEventListener('pointerover',e=>pointAt(e.target.closest('.lead')?.querySelector('[data-open]').dataset.open))
+$('list').addEventListener('pointerleave',()=>pointAt(null))
 // On a phone the talk is far below the list, so offer the way back while the steps are out of sight.
 new IntersectionObserver(([x])=>{$('toSteps').hidden=$('steps').hidden||x.isIntersecting||x.boundingClientRect.top>0}).observe($('steps'))
 $('toSteps').onclick=()=>{$('steps').scrollIntoView({block:'start'});$('steps').querySelector('[data-step-do]')?.focus({preventScroll:true})}
