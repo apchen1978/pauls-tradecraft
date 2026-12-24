@@ -1,0 +1,63 @@
+/* The checking desk, inside the 30-second result */
+.replay { --cool: 158, 224, 193; --red: #c8402f; margin: 14px -20px 16px; }
+.replay-stage { position: relative; }
+.replay-desk { position: relative; height: 352px; overflow: hidden; border-block: 1px solid rgba(184,153,102,.35); background: radial-gradient(90% 120% at 50% 30%, #24483f 0, #16332d 46%, #0b1d19 100%); }
+.replay.is-small .replay-desk { height: 268px; }
+.replay-desk > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.replay-lamp { inset: -10px 0 0; background: conic-gradient(from 142deg at 50% -4%, transparent 0, rgba(255,226,164,.2) 14deg, rgba(255,232,180,.34) 38deg, rgba(255,226,164,.2) 62deg, transparent 76deg); -webkit-mask-image: linear-gradient(#000 20%, transparent 92%); mask-image: linear-gradient(#000 20%, transparent 92%); filter: blur(6px); }
+.replay-pool { width: 78%; height: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,160,.26), transparent); }
+.replay-post { display: grid; justify-items: center; gap: 1px; width: 130px; color: var(--bone); text-align: center; }
+.replay-post span { display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid rgb(var(--cool)); border-radius: 50%; background: #10312aee; box-shadow: 0 0 0 6px rgba(var(--cool), .12), 0 10px 24px rgba(0,0,0,.45); }
+.replay-post.is-human span { border-color: #f0c777; background: #4a3714f2; box-shadow: 0 0 0 6px rgba(240,199,119,.16), 0 0 34px rgba(255,205,110,.45); }
+.replay svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.replay-post b, .replay-tray b { margin-top: 5px; font-size: 14px; line-height: 1.2; font-weight: 650; }
+.replay-desk small { color: #cfe3d9; font-size: 12px; line-height: 1.2; }
+.replay-post.is-human small { color: #ffdf9f; }
+.replay-pulse { width: 66px; height: 66px; border: 2px solid #ff9c83; border-radius: 50%; }
+.replay-tray { display: grid; justify-items: center; width: 110px; padding-top: 44px; color: var(--bone); }
+.replay-tray i { position: absolute; top: 0; left: 50%; width: 58px; height: 38px; margin-left: -29px; border-radius: 3px; background: linear-gradient(#fbf4e2, #e6dabf); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.replay-tray i:nth-child(1) { transform: rotate(-7deg); } .replay-tray i:nth-child(2) { transform: rotate(4deg); }
+.replay-tray i:nth-child(3) { background: repeating-linear-gradient(transparent 0 6px, rgba(70,60,40,.24) 6px 7px) 8px 8px / 42px 22px no-repeat, linear-gradient(#fffaf0, #eee3ca); }
+.replay-tally { display: grid; justify-items: center; width: 100px; text-align: center; }
+.replay-tally b { min-width: 1.2em; color: #ffab94; font-size: 58px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: color .3s; }
+.replay-tally[data-tone="good"] b { color: var(--mint); } .replay-tally[data-tone="gold"] b { color: #f3cb80; }
+.replay-slip { width: 90px; height: 58px; padding: 9px 9px 0; border-radius: 3px; background: linear-gradient(160deg, #fffaf0, #efe4cb); box-shadow: 0 1px 0 #fff inset, 0 7px 16px rgba(0,0,0,.42); opacity: 0; }
+.replay-slip em { display: none; color: #2f2a1f; font-size: 13px; font-style: normal; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.replay-slip i { display: block; height: 3px; margin-top: 7px; border-radius: 2px; background: rgba(70,60,40,.26); } .replay-slip i + i { width: 62%; }
+.replay-slip.says-role em { display: block; } .replay-slip.says-role i { margin-top: 6px; }
+.replay-slip strong { position: absolute; left: 70%; top: 60%; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--red); border-radius: 6px; color: var(--red); background: rgba(255,240,232,.55); font: 800 19px/1 "Noto Serif TC", "PMingLiU", Georgia, serif; opacity: 0; }
+.replay-firm { display: grid; place-items: center; width: 76px; height: 58px; border: 1px solid rgba(var(--cool), .75); border-radius: 10px; background: linear-gradient(#1f4c41, #143a31); color: #dff5ea; box-shadow: 0 7px 16px rgba(0,0,0,.4); opacity: 0; transition: background .35s, border-color .35s, color .35s; }
+.replay-firm svg { grid-area: 1 / 1; transition: opacity .3s, transform .3s; } .replay-firm .l { opacity: 0; transform: scale(.6); }
+.replay-firm strong { position: absolute; right: -7px; top: -7px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--mint); color: #0d2b23; font-size: 13px; line-height: 1; }
+.replay-firm.is-in { border-color: #f0c777; background: linear-gradient(#6b5122, #4a3714); color: #ffecc4; } .replay-firm.is-in strong { background: #f3cb80; }
+.replay-firm.is-out { border-color: rgba(200,210,205,.45); border-style: dashed; background: #1b2f2a; color: #b9c8c1; }
+.replay-firm.is-letter { border-color: #fff3d6; background: linear-gradient(160deg, #fffaf0, #ecdfc2); color: #6a4d17; } .replay-firm.is-letter .f { opacity: 0; transform: scale(.6); } .replay-firm.is-letter .l { opacity: 1; transform: none; }
+.replay-tag { padding: 2px 12px; border-radius: 999px; font-size: 13px; line-height: 1.6; font-weight: 650; white-space: nowrap; opacity: 0; }
+.replay-tag.is-keep { background: #f3cb80; color: #2c2108; } .replay-tag.is-drop { border: 1px solid rgba(200,210,205,.6); color: #dbe6e1; }
+.replay-tabs .replay-again { display: grid; place-items: center; border-color: var(--gold); color: var(--bone); font-size: 14.5px; font-weight: 650; text-align: center; }
+.replay-tabs .replay-again[hidden] { display: none; }
+.replay-tabs b { transition: opacity .3s; } .replay-tabs .is-yet b { opacity: 0; }
+.replay-say { min-height: 78px; padding: 12px 20px 0; }
+.replay-say p { margin: 0; color: var(--bone); font-size: 1.12rem; font-weight: 650; line-height: 1.45; text-wrap: pretty; }
+.replay-say p + p { margin-top: 3px; color: var(--body); font-size: 15px; font-weight: 400; }
+.replay-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 12px 20px 0; }
+.replay-tabs button { display: grid; gap: 1px; min-height: 54px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.18); color: var(--body); font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; }
+.replay-tabs b { color: var(--bone); font-size: 14.5px; font-weight: 650; }
+.replay-tabs button:hover { border-color: rgba(184,153,102,.8); } .replay-tabs button[aria-current] { border-color: var(--gold); background: rgba(184,153,102,.2); }
+.replay-tabs button:focus-visible, .replay-again:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.replay.is-small .replay-post { width: 104px; } .replay.is-small .replay-post span { width: 46px; height: 46px; } .replay.is-small .replay-post svg { width: 23px; height: 23px; }
+.replay.is-small .replay-post b, .replay.is-small .replay-tray b { font-size: 13px; } .replay.is-small .replay-pulse { width: 50px; height: 50px; }
+.replay.is-small .replay-tray { width: 84px; padding-top: 34px; } .replay.is-small .replay-tray i { width: 44px; height: 29px; margin-left: -22px; background-size: 30px 15px, auto; }
+.replay.is-small .replay-tally { width: 78px; } .replay.is-small .replay-tally b { font-size: 42px; }
+.replay.is-small .replay-slip { width: 50px; height: 37px; padding: 6px 5px 0; } .replay.is-small .replay-slip em { font-size: 11px; letter-spacing: -.02em; } [lang="en"] .replay.is-small .replay-slip em { font-size: 8.5px; }
+.replay.is-small .replay-slip i { height: 2px; margin-top: 4px; } .replay.is-small .replay-slip strong { width: 21px; height: 21px; border-width: 1.5px; border-radius: 4px; font-size: 13px; }
+.replay.is-small .replay-firm { width: 46px; height: 37px; border-radius: 8px; } .replay.is-small .replay-firm svg { width: 22px; height: 22px; } .replay.is-small .replay-firm strong { width: 16px; height: 16px; right: -5px; top: -5px; font-size: 10px; }
+.replay.is-small .replay-tag { padding: 1px 8px; font-size: 12px; }
+@media (max-width: 640px) {
+  /* On a phone the three conclusions stay on the first screen, and the desk follows them. */
+  .orch-summary { display: flex; flex-direction: column; } .orch-summary .replay { order: 1; margin-bottom: 0; }
+  .replay-say { min-height: 106px; }
+  .replay-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .replay-tabs button { padding: 6px 8px; }
+}
+@media print { .replay { display: none; } }
