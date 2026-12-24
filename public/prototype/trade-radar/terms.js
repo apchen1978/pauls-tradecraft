@@ -1,11 +1,11 @@
 // The supply terms live in one place. Each desk renders one block of controls; this puts that very block beside
 // the list, so there is no second copy to keep in step. It also explains what the last change did.
 const names={
-  ae:[['#wallMoq','MOQ','起訂量'],['#wallWidth','Width','卷寬'],['#wallFire','Fire report','防火報告']],
-  de:[['#curtainSupply','Supply','供貨形式'],['#curtainMetres','Fabric MOQ','布料起訂量'],['#curtainPieces','Finished MOQ','成品起訂量'],['#curtainWash','Wash report','洗滌報告']],
+  ae:[['#wallMoq','MOQ','起訂量','rolls','卷'],['#wallWidth','Width','卷寬'],['#wallFire','Fire report','防火報告']],
+  de:[['#curtainSupply','Supply','供貨形式'],['#curtainMetres','Fabric MOQ','布料起訂量','m','直米'],['#curtainPieces','Finished MOQ','成品起訂量','pcs','片'],['#curtainWash','Wash report','洗滌報告']],
   us:[['#luggageSpares','Spare parts','備品'],['#luggageSize','Carry-on size','登機尺寸'],['#luggageTest','Test report','測試報告']],
-  sg:[['#moq','MOQ','起訂量'],['#price','Ex-works price US$','出廠價 US$'],['#days','Lead time, days','交期'],['#audit','Factory audit','工廠稽核']],
-  jp:[['#petMoq','MOQ','起訂量'],['#petMixed','Mixed colours','可混色']],
+  sg:[['#moq','MOQ','起訂量','pcs','件'],['#price','Ex-works price US$','出廠價 US$'],['#days','Lead time','交期','days','天'],['#audit','Factory audit','工廠稽核']],
+  jp:[['#petMoq','MOQ','起訂量','pcs','件'],['#petMixed','Mixed colours','可混色']],
   uk:[['[data-umbrella-supply]','Supply','供貨方式']]
 }
 const resets={ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
@@ -16,21 +16,21 @@ export function forgetChange(){known=base=change=null}
 export const termsChanged=()=>!!change?.edited.length
 
 function read(controls,market,zh){
-  return names[market].flatMap(([sel,en,cn])=>{
-    const name=zh?cn:en
+  return names[market].flatMap(([sel,en,cn,ue,uc])=>{
+    const name=zh?cn:en, unit=zh?uc:ue
     if(market==='uk'){
       const all=[...controls.querySelectorAll(sel)], on=all.find(b=>b.getAttribute('aria-pressed')==='true')
       return [{sel,name,raw:on?.dataset.umbrellaSupply??'',options:all.map(b=>[b.dataset.umbrellaSupply,b.textContent])}]
     }
     const el=controls.querySelector(sel)
     if(!el||el.closest('[hidden]')) return []
-    return [{sel,name,raw:el.type==='checkbox'?el.checked:el.value,options:el.tagName==='SELECT'?[...el.options].map(o=>[o.value,o.textContent]):null}]
+    return [{sel,name,unit,raw:el.type==='checkbox'?el.checked:el.value,options:el.tagName==='SELECT'?[...el.options].map(o=>[o.value,o.textContent]):null}]
   })
 }
 function say(f,raw,zh){
   if(raw===true) return zh?'有':'yes'
   if(raw===false) return zh?'沒有':'no'
-  return f.options?.find(o=>o[0]===raw)?.[1]??(raw===''?(zh?'未填':'blank'):raw)
+  return f.options?.find(o=>o[0]===raw)?.[1]??(raw===''?(zh?'未填':'blank'):f.unit?`${raw}${zh?' ':' '}${f.unit}`:raw)
 }
 
 // state: {market, desk, zh, applied, complete, lead:{id}|null, excluded:[], gapsOf(id), nameOf(id)}
@@ -88,14 +88,15 @@ export function renderTerms(host,state){
 
 function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
   const stop=zh?'。':'. ', and=zh?'；':'; '
-  const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);return `${esc(f.name)} ${esc(say(f,change.raw[k],zh))} → ${esc(say(f,f.raw,zh))}`}).join(and)
-  if(market==='uk') return (diff?diff+stop:'')+t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')
+  // One plain sentence: what you changed, then what it did to the first company.
+  const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);return zh?`${esc(f.name)}從「${esc(say(f,change.raw[k],zh))}」改成「${esc(say(f,f.raw,zh))}」`:`${esc(f.name)} from “${esc(say(f,change.raw[k],zh))}” to “${esc(say(f,f.raw,zh))}”`}).join(zh?'，':', ')
+  if(market==='uk') return (diff?t('You changed ','你把')+diff+stop:'')+t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')
   const before=change.out?change.out.split(','):[]
   const gone=excluded.filter(id=>!before.includes(id)).map(nameOf), back=before.filter(id=>!excluded.includes(id)).map(nameOf)
-  const what=[diff,gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
+  const what=[diff?t('You changed ','你把')+diff:'',gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
   if(!what) return ''
   const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?gapsOf(from):''
-  return what+stop+(from?`${esc(nameOf(from))}${gaps?(zh?'：':': ')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
+  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first, because: ',' 不再排第一，因為')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
     :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
 }
 

@@ -11,12 +11,6 @@ body:has(#journey) #hero p,#hero p{display:block;margin:5px 0 0;font-size:13px;c
 .radar-actions button{color:#193440;background:#ffda96;border:none;min-height:42px}
 .radar-actions button:last-child{background:#ffffff12;color:white;border:1px solid #ffffff57}
 .radar-actions button:hover{filter:brightness(1.1)}
-#radar-kpi{grid-column:1/-1;border-top:1px solid #99c9cf52;display:grid;grid-template-columns:repeat(4,1fr);padding-top:10px}
-#radar-kpi div{display:flex;gap:14px;align-items:center;padding-inline:16px;border-left:1px solid #99c9cf52}
-#radar-kpi div:first-child{border:none;padding-left:0}
-#radar-kpi strong{font:600 34px/1.15 Geist,system-ui;font-variant-numeric:tabular-nums}
-#radar-kpi div:nth-child(2) strong{color:#ffcb80}
-#radar-kpi span{font-size:14px;color:#cee3e4}
 #markets{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 body:has(#journey) #markets button,#markets button{display:grid;grid-template-columns:35% 1fr;gap:0 11px;padding:6px;text-align:left;align-items:center;overflow-wrap:anywhere}
 #markets button img{width:100%;height:68px;grid-row:1/3;object-fit:cover;border-radius:8px}
@@ -50,9 +44,6 @@ body:has(#journey) #markets button,#markets button{display:grid;grid-template-co
  #hero p,body:has(#journey) #hero p{font-size:11px}
  .radar-actions{gap:4px}
  .radar-actions button{font-size:12px;padding:4px 7px}
- #radar-kpi div{display:block;text-align:center;padding:0 3px}
- #radar-kpi strong{font-size:26px}
- #radar-kpi span{display:block;font-size:11px}
  #markets{gap:5px}
  body:has(#journey) #markets button,#markets button{padding:3px;display:flex;flex-direction:column;justify-content:start;text-align:center;gap:2px}
  #markets button img{height:42px;width:100%;border-radius:5px}
@@ -84,12 +75,6 @@ body:has(#journey) #markets button,#markets button{display:grid;grid-template-co
 @media(max-width:360px){
  #markets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-#radar-kpi div{position:relative;padding-bottom:8px}
-#radar-kpi meter{appearance:none;position:absolute;bottom:0;left:6%;width:86%;height:3px;background:#ffffff2b;border:none;border-radius:3px}
-#radar-kpi div:first-child meter{left:0}
-#radar-kpi meter::-webkit-meter-bar{height:3px;border:none;background:#ffffff0d}
-#radar-kpi meter::-webkit-meter-optimum-value{background:#71ceba}
-#radar-kpi div:nth-child(2) meter::-webkit-meter-optimum-value{background:#ffca78}
 .colleague{margin-top:13px;padding:14px 15px 6px;background:linear-gradient(125deg,#10293e,#17484b);border-radius:10px;color:#f5f7f6}
 .colleague-title{display:flex;gap:4px;align-items:center;justify-content:space-between;color:#ffd593;font-size:11px;letter-spacing:.05em}
 .colleague .hypothesis{margin:8px 0 6px;line-height:1.65}

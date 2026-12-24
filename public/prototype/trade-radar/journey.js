@@ -1,4 +1,4 @@
-import { markets, scenarioBuyers, mock } from './providers.js?v=8'
+import { markets, scenarioBuyers, mock } from './providers.js?v=9'
 
 const creek = await mock.enrichment.company(scenarioBuyers.ae)
 

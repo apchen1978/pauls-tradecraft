@@ -1,6 +1,6 @@
-import {overview,dna} from './executive.js?v=10'
-import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=5'
-import {builder,intelligence,brief} from './strategy.js?v=11'
+import {overview,dna} from './executive.js?v=11'
+import {decisionLabel,actionQueue,selectSources,evidenceLabel} from './judgement.js?v=6'
+import {builder,intelligence,brief} from './strategy.js?v=12'
 // Local, reversible policy preview. Never writes to the source rows or the approval fields.
 import {independent as confirmations,risks} from './provenance.js'
 

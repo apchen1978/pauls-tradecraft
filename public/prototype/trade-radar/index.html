@@ -11,15 +11,15 @@
   <link rel="stylesheet" href="guide.css?v=5">
   <link rel="stylesheet" href="first-order.css?v=1">
   <link rel="stylesheet" href="associate.css?v=2">
-  <link rel="stylesheet" href="console.css?v=3">
+  <link rel="stylesheet" href="console.css?v=4">
   <link rel="stylesheet" href="decision.css?v=4">
-  <link rel="stylesheet" href="live-blueprint.css?v=3">
+  <link rel="stylesheet" href="live-blueprint.css?v=4">
   <link rel="stylesheet" href="research.css?v=36">
   <link rel="stylesheet" href="executive.css">
   <link rel="stylesheet" href="board.css">
   <link rel="stylesheet" href="freight.css">
-  <script type="module" src="app.js?v=76"></script>
-  <link rel="stylesheet" href="workspace.css?v=11">
+  <script type="module" src="app.js?v=77"></script>
+  <link rel="stylesheet" href="workspace.css?v=12">
   <link rel="stylesheet" href="own-list.css?v=1">
   <link rel="stylesheet" href="story-door.css?v=2">
   <link rel="stylesheet" href="next-answer.css?v=1">
@@ -34,7 +34,7 @@
     <span class="portfolio-name" lang="en">Paul’s Tradecraft</span>
       <a id="storyDoor" class="story-door" href="story/" aria-label="秀琴姐的雷達：看故事"><img src="story/door.webp" alt="" width="40" height="40"><span>秀琴姐的雷達</span></a>
     <span id="mode"></span>
-    <button id="apiBlueprintOpen" class="api-trigger" type="button" aria-haspopup="dialog" aria-controls="apiDialog"></button>
+    <a id="findOpen" href="find/?lang=zh">找自己的客戶</a>
     <button id="share" type="button" aria-label="分享 TradeRadar 連結">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/></svg>
       <span id="shareLabel">分享</span>
@@ -74,7 +74,15 @@
     <dialog id="drawer" aria-labelledby="company"></dialog>
     <dialog id="guide" class="guide"></dialog>
     <dialog id="apiDialog" class="api-dialog" aria-labelledby="apiDialogTitle"></dialog>
-    <footer><button id="dayCase" data-day="reset"></button><button id="teachCase" data-co="start"></button><button data-case="replay" id="replayCase"></button><span id="storage"></span><button id="reset"></button></footer>
+    <section id="moreTools" class="more-tools" aria-labelledby="moreToolsTitle"><h2 id="moreToolsTitle">更多工具</h2><div>
+      <button id="dayCase" data-day="reset" type="button"></button>
+      <button id="executive-open" type="button" aria-haspopup="dialog"></button>
+      <button id="director-open" type="button" aria-haspopup="dialog"></button>
+      <button id="teachCase" data-co="start" type="button"></button>
+      <button data-case="replay" id="replayCase" type="button"></button>
+      <button id="apiBlueprintOpen" type="button" aria-haspopup="dialog" aria-controls="apiDialog"></button>
+    </div></section>
+    <footer><span id="storage"></span><button id="reset"></button></footer>
     <div role="status" id="notice"></div>
   </main>
 </body>

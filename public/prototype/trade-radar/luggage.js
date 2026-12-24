@@ -1,5 +1,5 @@
 // US luggage desk: what happens when a wheel breaks? The answer changes who to check first.
-import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=2'
 import {compareLuggage} from './luggage-routes.js?v=1'
 import {luggageBuyer} from './luggage-buyer.js?v=3'
 
@@ -68,7 +68,7 @@ export function luggageDesk(el,zh,onCompare,excluded=[]){
     const all=compareLuggage(offer)
     const rows=all.filter(r=>!excluded.includes(r.buyer))
     const best=firstOf('luggage',rows,r=>r.company)
-    ctx={company:best?.company??'',more:best?.next}
+    ctx={company:best?.company??''}
     const gap={size:t('Over the carry-on limit','超出登機尺寸'),test:t('Wheel and handle test required','缺少輪子和拉桿測試'),
       spares:offer.spares==='none'?t('Spare parts required','需要備品'):t('Spare parts must ship with the goods','備品需隨貨附上')}
     const status=r=>r.gaps.map(k=>gap[k]).join(' · ')||(r.signoff?t('Fits so far · Test sign-off to confirm','目前符合 · 測試由誰簽核待確認'):t('Fits scenario','符合試算條件'))

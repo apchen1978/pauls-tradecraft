@@ -1,5 +1,5 @@
 // Germany curtain desk: sell fabric or finished curtains? The answer changes who to check first.
-import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=2'
 import {compareCurtain} from './curtain-routes.js?v=1'
 import {curtainBuyer} from './curtain-buyer.js?v=3'
 
@@ -73,7 +73,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
     const all=compareCurtain(offer)
     const rows=all?.filter(r=>!excluded.includes(r.buyer))??null
     const best=firstOf('curtain',rows,r=>r.company)
-    ctx={company:best?.company??'',more:best?.next,kind:best?.kind,metres:offer.metres,pieces:offer.pieces}
+    ctx={company:best?.company??'',kind:best?.kind,metres:offer.metres,pieces:offer.pieces}
     if(!rows) outcome.textContent=t('Enter a whole number from 1 to 1,000,000.','請輸入 1 到 1,000,000 的整數。')
     else{
       const unit=r=>r.kind==='fabric'?t('linear metres/colour','直米／每色'):t('pieces/colour','片／每色')

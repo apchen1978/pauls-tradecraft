@@ -1,29 +1,30 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
-import { openResearch, recentCount } from './research.js?v=46'
+import { openResearch, recentCount } from './research.js?v=47'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
-import { renderTerms, bindTerms, termsChanged } from './terms.js?v=4'
+import { renderTerms, bindTerms, termsChanged } from './terms.js?v=5'
 import { forgetDoors } from './doors.js?v=2'
-import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=3'
+import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=4'
+import { askOf } from './next-answer.js?v=2'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=8'
 import { coCreate } from './co-create.js'
-import { petDesk, resetPet } from './pet.js?v=14'
+import { petDesk, resetPet } from './pet.js?v=15'
 import { clearRehearsal } from './buyer-rehearsal.js?v=6'
 import { resolveHandoffScenario } from './moq-rules.js?v=3'
-import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=7'
-import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=6'
-import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=6'
-import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=6'
+import { wallDesk, resetWall, clearWallBuyer } from './wallpaper.js?v=8'
+import { luggageDesk, resetLuggage, clearLuggageBuyer, luggageAssumption } from './luggage.js?v=7'
+import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v=7'
+import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=7'
 import { showMethod } from './method.js?v=5'
-import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=12'
+import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=9'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=13'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=13'
-import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=12'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=14'
+import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=13'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=21'
-import { renderGuide, tier, tierClass } from './guide.js?v=10'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=22'
+import { renderGuide, tier, tierClass } from './guide.js?v=11'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
 const $ = id => document.getElementById(id)
@@ -263,9 +264,15 @@ async function caseAction(key){
   if(key!=='initial')focusCase()
 }
 function shell() {
-  $('dayCase').textContent=t('Meet your AI assistant','AI 同事的第一天')
-  $('teachCase').textContent=t('Train your AI assistant','帶一位 AI 業務助理')
-  $('replayCase').textContent=t('Try the sample decision','挑戰寄樣決策')
+  // One row of extra tools below the list, each with what it is for, so the top of the page leads to the answer.
+  $('moreToolsTitle').textContent=t('More tools','更多工具')
+  const tool=(id,name,what)=>{$(id).innerHTML=`<b>${name}</b><small>${what}</small>`}
+  tool('dayCase',t('AI sales briefing','AI 業務晨報'),t('One day with an AI teammate','看 AI 同事一天怎麼跑'))
+  tool('executive-open',t('Overview','總監戰情室'),t('A manager’s view of the whole list','主管看整批名單的進度'))
+  tool('director-open',t('My rules','我的選客規則'),t('Hand your rules to a colleague','把你的選客經驗交給同事'))
+  tool('teachCase',t('Train your AI assistant','帶一位 AI 業務助理'),t('Practise briefing an AI to find buyers','練習怎麼交代 AI 找客戶'))
+  tool('replayCase',t('Try the sample decision','挑戰寄樣決策'),t('Should you send a free sample?','該不該寄樣？試一次'))
+  tool('apiBlueprintOpen',t('Advanced: AI search prompt','進階：AI 搜尋指令'),t('Full prompt, API key and developer format','完整指令、金鑰和開發者格式'))
   if(!entry.hidden)showCase()
   const supply=$('supplyDesk')
   supply.hidden=query.product!==markets[backpack].product[0]
@@ -289,7 +296,8 @@ function shell() {
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('toSteps').textContent=t('↑ Steps','↑ 回到步驟')
-  $('apiBlueprintOpen').textContent=t('AI buyer research','AI 買家研究室')
+  $('findOpen').textContent=t('Find your own buyers','找自己的客戶')
+  $('findOpen').href='find/?lang='+(zh?'zh':'en')
   clearTimeout(shareTimer)
   $('share')?.classList.remove('is-copied')
   if($('shareLabel')) $('shareLabel').textContent=t('Share','分享')
@@ -299,16 +307,13 @@ function shell() {
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
-    <div class="radar-actions"><button data-day="reset">${t('AI sales briefing','AI 業務晨報')}<i> ↗</i></button>
-    <button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
-    <button id="executive-open" type="button" aria-haspopup="dialog">${t("Overview","總監戰情室")}<i> ↗</i></button>
-    <button id="director-open" type="button" aria-haspopup="dialog">${t("My rules","我的選客規則")}<i> ↗</i></button>
-    <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>
-    <div id="radar-kpi"></div>`
+    <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
+    <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   updateResume()
+  const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國'}
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella'}
   const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella'}
-  renderGuide($('guide'),zh,!supply.hidden&&walking,()=>run(preset(backpack),true),markets,markets.find((m,i)=>matchesPreset(i))?.id,async i=>{
+  renderGuide($('guide'),zh,!supply.hidden&&walking,walkFour,markets,markets.find((m,i)=>matchesPreset(i))?.id,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
   })
@@ -318,12 +323,12 @@ function shell() {
   else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : ['jp','de'].includes(m.id) ? 4 : ['us','uk'].includes(m.id) ? 3 : 2}" alt="" width="80" height="60"><b>${m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : ['jp','de'].includes(m.id) ? 4 : ['us','uk'].includes(m.id) ? 3 : 2}" alt="" width="80" height="60"><b>${zh?codeZh[m.id]:m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   $('marketsHint').textContent=t(`← Swipe · ${markets.length} products →`,`← 左右滑動 · ${markets.length} 款產品 →`)
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
   if(chosen && strip.scrollWidth>strip.clientWidth) strip.scrollLeft=chosen.offsetLeft-strip.offsetLeft-12
-  $('markets').querySelector('[data-market="'+backpack+'"] b').textContent='SG + UAE'
+  $('markets').querySelector('[data-market="'+backpack+'"] b').textContent=t('SG + UAE','新加坡＋阿聯')
   // The six-step walkthrough is its own flow; beside the list it would be a second place to edit the terms.
   if(!supply.hidden) $('journey').hidden=!walking
   showMethod($('method'), market, zh)
@@ -384,14 +389,6 @@ function tools() {
   if(notice.textContent!==scope) notice.textContent=scope
   // While the terms do apply, the answer above already says so.
   notice.hidden=noDesk||(view==='all'&&applied&&!!activeRows&&listOpen)
-  const stats=[
-    [visible.length,t('Leads shown','目前名單')],
-    [visible.filter(r=>tier(r.score)==='A').length,t('Priority A','優先研究 A')],
-    [visible.filter(r=>r.contact).length,t('Inbox listed','有示範信箱')],
-    [visible.filter(r=>r.evidence.length>=2).length,t('2+ sources','兩筆以上來源')]
-  ]
-  $('radar-kpi').innerHTML=stats.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span>
-    <meter min="0" max="${visible.length||1}" value="${n}" aria-label="${l}"></meter></div>`).join('')
   const shortCount=ids('short').length
   $('tools').innerHTML=`<div class="bar"><div class="tabs">${titles.map(k=>`<button data-tab="${k}" aria-pressed="${k===view}">${tr(k)} <b${count(k)?'':' class="zero"'}>${count(k)}</b></button>`).join('')}</div>
     <button type="button" id="ownListOpen" data-own-list aria-haspopup="dialog">${t('Use my list','換成我的名單')}</button>
@@ -405,7 +402,7 @@ function tools() {
     ${renderLensBar(lens,zh)}</div>
     <div class="meta" aria-live="polite">${view==='all'&&deskMarket()?`<b>${t('Where: ','地區：')}${deskMarket()==='sg'?t('Singapore (100 units) and UAE (500 units)','新加坡（100 件）＋ 阿聯（500 件）'):label(markets.find(m=>m.id===deskMarket()).country)}</b> · `:''}${view==='all'?
       t(`<span class="extra">${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates} · </span>`,`<span class="extra">顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複 · </span>`):
-      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}${view==='all'&&visible.some(r=>r.supplyUnmodeled)?`<span class="untested">${t('. Companies marked “Route not simulated” are graded by the search only, not by your supply terms.','。未納入通路試算的公司只依搜尋條件評級，不受供貨條件影響。')}</span>`:''}</div>
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}${view==='all'&&visible.some(r=>r.supplyUnmodeled)?`<span class="untested">${t('. Companies marked “Supply not tested” are ranked by the search only, so your supply terms do not move them.','。標「這家沒做供貨試算」的公司只看搜尋條件排序，改供貨條件不會動到它。')}</span>`:''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
 
@@ -423,13 +420,13 @@ const badge = r=>{
 const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
   r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
-const supplyLabels=r=>r.supplyUnmodeled ? [t('Route not simulated','未納入通路試算')] : (r.supplyGaps??[]).map(k=>({
+const supplyLabels=r=>r.supplyUnmodeled ? [t('Supply not tested','這家沒做供貨試算')] : (r.supplyGaps??[]).map(k=>({
   moq:t('MOQ exceeds this route','起訂量超出此通路'),
   price:t('Price exceeds this route’s cap','單價超出此通路上限'),
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
   audit:t('Audit requirement unresolved','驗廠條件尚未符合'),
   mix:t('Mixed colours required for this trial','此通路試單需可混色'),
-  width:t('Roll width mismatch (53 vs 106 cm)','卷寬規格未符合（53／106 cm）'),
+  width:t('Roll width does not match (53 or 106 cm)','它要的卷寬你供不了（53／106 公分）'),
   fire:t('Commercial fire test report required','缺少商用防火測報'),
   form:t('Buys a different form (fabric vs finished)','收的供貨形式不同（布料／成品）'),
   wash:t('Wash test report required','缺少洗滌測試報告'),
@@ -478,10 +475,10 @@ function currentTrialAssumption(effectiveProduct) {
     if (!Number.isInteger(moq) || moq < 1 || moq > 1000000) return ''
     const widthVal = $('wallWidth')?.value || 'both'
     const widthText = widthVal === '53'
-      ? t('53 cm only', '僅 53 cm')
+      ? t('53 cm only', '僅 53 公分')
       : widthVal === '106'
-        ? t('106 cm only', '僅 106 cm')
-        : t('53 cm & 106 cm', '53 cm 與 106 cm')
+        ? t('106 cm only', '僅 106 公分')
+        : t('53 cm & 106 cm', '53 公分 與 106 公分')
     const fireText = $('wallFire')?.checked
       ? t('fire test report ready', '已備防火測報')
       : t('no fire test report', '未備防火測報')
@@ -656,6 +653,9 @@ async function openMyList(){
 }
 const deskMarket=()=>Object.keys(deskHosts).find(k=>!$(deskHosts[k]).hidden)
 const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
+// The answer card asks the same first question as the product's desk, so each company has one first question.
+const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella'}
+const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company||q.company===lead.name)?q.ask[zh?1:0]:approach(lead)}
 function terms() {
   const id=deskMarket(), uk=id==='uk'
   const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
@@ -667,14 +667,14 @@ function terms() {
   const nameOf=x=>seenNames.get(x)??x
   // The backpack walkthrough keeps the controls inside its own desk until the list opens.
   const {why}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,
-    lead:lead&&{id:lead.id},gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(' · '):''}})
+    lead:lead&&{id:lead.id},gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(zh?'、':'; '):''}})
   if(termsChanged()) markStep(2,id)
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
     leads.set(id,{complete:uk||!!routes,why:why&&why+moved,
       fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
-      lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:approach(lead)}:null})
+      lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:firstAsk(id,lead)}:null})
   }
   // The answer belongs to the six sample products. A custom search or the walkthrough has its own flow.
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
@@ -714,6 +714,14 @@ async function refresh() {
   rows=nextRows
   for(const r of rows) seenNames.set(r.id,r.name)
   render()
+}
+// The guide's main button walks the four steps of the product already on screen, not another product.
+async function walkFour(){
+  const i=markets.findIndex((m,k)=>matchesPreset(k))
+  if(i<0||!listOpen) await run(preset(i<0?0:i))
+  const steps=$('steps')
+  steps.scrollIntoView({block:'start'})
+  steps.querySelector('[aria-current=step]')?.focus({preventScroll:true})
 }
 async function run(q,walk=false) {
   listOpen=!walk

@@ -351,8 +351,6 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await page.locator('[data-market="4"]').click()
     const outcome=page.locator('#petOutcome')
     await expect(page.locator('#list .lead')).toHaveCount(9)
-    await expect(page.locator('#radar-kpi div').nth(2).locator('strong')).toHaveText('6')
-    await expect(page.locator('#radar-kpi div').nth(3).locator('strong')).toHaveText('5')
     if(width===1440){
       await expect(page.locator('#panel')).toContainText('buying@pebblepawselect.example')
       await expect(page.locator('#panel')).toContainText('pebblepawselect.example/shop')
@@ -686,7 +684,6 @@ for(const width of [390,1440]){
       await page.locator('[data-market="'+i+'"]').click()
       const rows=page.locator('#list .lead')
       await expect(rows.first()).toBeVisible()
-      await expect(page.locator('#radar-kpi strong').first()).toHaveText(String(await rows.count()))
       await rows.first().locator('[data-open]').click()
       const panel=page.locator(width===390?'#drawer':'#panel')
       await openBrief(panel)
@@ -707,7 +704,7 @@ for(const width of [390,1440]){
       if(width===390)await page.locator('#close').click()
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
-    await page.locator('#hero [data-day=reset]').click()
+    await page.locator('#dayCase').click()
     await expect(page.locator('.day-board')).toBeVisible()
   })
 }

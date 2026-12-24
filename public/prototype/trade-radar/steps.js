@@ -4,12 +4,12 @@ const steps=[['Product','選產品'],['Supply terms','改條件'],['First compan
 
 // term: the one change that tells each market's story. ask: a real line from that buyer's conversation.
 const guides={
-  ae:{item:['This wallpaper','這款壁紙'],term:['#wallWidth','106'],try:['Try: offer 106 cm only','試試：只供 106 cm'],name:['Layla Haddad','Layla Haddad'],art:'haddad',box:'wallRehearsal',ask:['How do you compare the rolls before they leave?','貴公司出貨前，怎麼比對每一卷？']},
-  de:{item:['This curtain','這款窗簾'],term:['#curtainSupply','finished'],try:['Try: finished curtains only','試試：只供成品簾'],name:['Jens Albrecht','Jens Albrecht'],art:'albrecht',box:'curtainRehearsal',ask:['Was the test done on a finished curtain, or only on the fabric?','測的是做好的窗簾，還是只有布？']},
-  us:{item:['This suitcase','這只行李箱'],term:['#luggageSpares','none'],try:['Try: no spare parts','試試：不附備品'],name:['Ray Coleman','Ray Coleman'],art:'coleman',box:'luggageRehearsal',ask:['Who pays the postage?','郵資誰付？']},
-  sg:{item:['This backpack','這只背包'],term:['#moq','500'],try:['Try: MOQ 500','試試：起訂量 500'],name:['Marcus Tan','Marcus Tan'],art:'tan',box:'backpackRehearsal',ask:['Is that leaving your factory, or arriving at my warehouse in Singapore?','是出廠，還是到我新加坡的倉庫？']},
-  jp:{item:['This pet bowl','這個水碗'],term:['#petMoq','300'],try:['Try: MOQ 300','試試：起訂量 300'],name:['Haruka Sato','佐藤 遥'],art:'sato',box:'petRehearsal',ask:['could you confirm the minimum per colour and the restock lead time?','可以先確認每色最低量和補貨時間嗎？']},
-  uk:{item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']}
+  ae:{firm:'Dune Meridian',item:['This wallpaper','這款壁紙'],term:['#wallWidth','106'],try:['Try: offer 106 cm only','試試：只供 106 公分'],name:['Layla Haddad','Layla Haddad'],art:'haddad',box:'wallRehearsal',ask:['How do you compare the rolls before they leave?','貴公司出貨前，怎麼比對每一卷？']},
+  de:{firm:'Havel Day',item:['This curtain','這款窗簾'],term:['#curtainSupply','finished'],try:['Try: finished curtains only','試試：只供成品簾'],name:['Jens Albrecht','Jens Albrecht'],art:'albrecht',box:'curtainRehearsal',ask:['Was the test done on a finished curtain, or only on the fabric?','測的是做好的窗簾，還是只有布？']},
+  us:{firm:'Aster Reach',item:['This suitcase','這只行李箱'],term:['#luggageSpares','none'],try:['Try: no spare parts','試試：不附備品'],name:['Ray Coleman','Ray Coleman'],art:'coleman',box:'luggageRehearsal',ask:['Who pays the postage?','郵資誰付？']},
+  sg:{firm:'Quay Trail',item:['This backpack','這只背包'],term:['#moq','500'],try:['Try: MOQ 500','試試：起訂量 500'],name:['Marcus Tan','Marcus Tan'],art:'tan',box:'backpackRehearsal',ask:['Is that leaving your factory, or arriving at my warehouse in Singapore?','是出廠，還是到我新加坡的倉庫？']},
+  jp:{firm:'Pebble Paw Select',item:['This pet bowl','這個水碗'],term:['#petMoq','300'],try:['Try: MOQ 300','試試：起訂量 300'],name:['Haruka Sato','佐藤 遥'],art:'sato',box:'petRehearsal',ask:['could you confirm the minimum per colour and the restock lead time?','可以先確認每色最低量和補貨時間嗎？']},
+  uk:{firm:'Alder Quay Gifts',item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']}
 }
 export const teasers=Object.fromEntries(Object.entries(guides).map(([k,g])=>[k,g.ask]))
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -53,7 +53,7 @@ export function renderSteps(host,card,state){
     <div class="ans-do"><button type="button" data-step-do="${act}">${text}</button>${now===5?`<small>${t('One full round done.','走完一輪了。')}</small>`:`<small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
   host.setAttribute('aria-label',t('The answer, and what to do next','先看答案，再看下一步'))
-  const talk=`<img src="${g.art}-neutral-480.webp" width="56" height="56" alt=""><div><small>${t('Simulated buyer','模擬買家')}</small><b>${p(g.name)}</b><p>${t('“','「')}${esc((s=>s[0].toUpperCase()+s.slice(1))(g.ask[zh?1:0]))}${t('”','」')}</p></div>
+  const talk=`<img src="${g.art}-neutral-480.webp" width="56" height="56" alt=""><div><small>${t('Simulated buyer','模擬買家')} · ${esc(g.firm)}</small><b>${p(g.name)}</b><p>${t('“','「')}${esc((s=>s[0].toUpperCase()+s.slice(1))(g.ask[zh?1:0]))}${t('”','」')}</p></div>
     <button type="button" data-step-do="talk" ${paused?'disabled':''}>${paused?t('Company excluded','公司已排除'):t('Practise','開始練習')}</button>`
   card.classList.toggle('is-now',now===4)
   if(card.dataset.html!==talk){card.dataset.html=talk;card.innerHTML=talk}
