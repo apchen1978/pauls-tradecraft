@@ -116,15 +116,13 @@ a{color:inherit}
 .cp-spec-group.is-unknown th[scope="row"]{color:var(--ink);font-weight:650}
 .cp-spec-note{margin:22px 0 0;font-size:12.5px;color:var(--ink-muted)}
 
-/* Deliverable 03: Outreach Email & Cadence */
-.cp-email-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.cp-copy-btn{min-height:38px;padding:6px 14px;border-radius:8px;border:0;background:var(--pine);color:#ffffff;font:600 13px/1.2 var(--sans);cursor:pointer}
-.cp-copy-btn:hover{filter:brightness(1.08)}
-.cp-copy-status{font-size:12.5px;font-weight:600;color:var(--pine)}
-.cp-email-box{margin:0;padding:16px 18px;border-radius:12px;background:#ffffff;border:1px solid var(--line);font:13.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#172521}
-.cp-cadence{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#ffffff;border:1px solid var(--line)}
-.cp-cadence h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
-.cp-cadence ol{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--ink-muted)}
+/* Deliverable 03: First-contact checklist (rows share the spec sheet's quiet table) */
+.cp-contact-rows tr:first-child th,.cp-contact-rows tr:first-child td{border-top:2px solid var(--gold)}
+.cp-contact-rows th{color:var(--ink);font-weight:650}
+.cp-cadence-title{margin:32px 0 8px;font-size:13px;font-weight:700;color:var(--ink-muted)}
+.cp-cadence{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.6;color:var(--ink);font-variant-numeric:tabular-nums}
+.cp-cadence li{display:grid;grid-template-columns:30% 1fr;padding:12px 0;border-top:1px solid #e2dac9}
+.cp-cadence span{color:var(--ink-muted)}
 
 /* Deliverable 04: Sample & Trial Gate Checklist */
 .cp-gate-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-radius:12px;margin-bottom:12px;border:1px solid var(--line);background:#ffffff}
@@ -167,7 +165,6 @@ a{color:inherit}
   .pr-spec .pr-step{width:auto;padding-top:9pt;border-top:0;font-weight:700}
   .pr-spec .is-unknown .pr-step{color:#8c6b2d;border-bottom:1.5pt solid #c9a255}
   .pr-spec .is-unknown th{color:#141a18;font-weight:650}
-  .pr-pre{margin:0;padding:8pt 10pt;background:#f8f6f0;border:1px solid #d5cfc2;font:8.5pt/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
   .pr-list{margin:4pt 0 0;padding-left:15pt;font-size:9pt}
   .pr-foot{margin-top:12pt;padding-top:6pt;border-top:1px solid #d5cfc2;font-size:8pt;color:#5b6762}
 }
@@ -190,7 +187,11 @@ a{color:inherit}
   .cp-spec-table th,.cp-spec-table td{border:0;padding:0}
   .cp-spec-table th{font-size:13px}
   .cp-spec-table td{font-size:15.5px}
-  .cp-spec-table tr:first-child{border-top:0;padding:24px 0 8px}
+  .cp-spec-group tr:first-child{border-top:0;padding:24px 0 8px}
+  .cp-contact-rows tr:first-child{border-top:2px solid var(--gold)}
+  .cp-contact-rows tr:first-child th,.cp-contact-rows tr:first-child td{border-top:0}
+  .cp-cadence li{display:block;font-size:15.5px;padding:11px 0}
+  .cp-cadence span{display:block;font-size:13px}
   .cp-spec-group:first-child tr:first-child{padding-top:0}
   .cp-spec-table .cp-spec-group .cp-spec-step{padding:0;border:0}
   .cp-spec-group.is-unknown tr:first-child{border-bottom:2px solid var(--gold)}
