@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-const STORY = "/prototype/trade-radar/story/";
+const STORIES = { "Xiuqin’s Radar": "/prototype/trade-radar/story/", "Xiaoqing’s Radar": "/prototype/trade-radar/story-xiaoqing/" };
 
-for (const [width, path] of [[1440, ""], [1440, "en/"], [390, ""], [390, "en/"], [320, ""], [320, "en/"]]) {
-  test(`Xiuqin's Radar: twelve pictures, every link works, words stay on the phones · ${width} ${path || "zh"}`, async ({ page, request }) => {
+for (const [name, STORY] of Object.entries(STORIES)) for (const [width, path] of [[1440, ""], [1440, "en/"], [390, ""], [390, "en/"], [320, ""], [320, "en/"]]) {
+  test(`${name}: twelve pictures, every link works, words stay on the phones · ${width} ${path || "zh"}`, async ({ page, request }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -35,8 +35,12 @@ test("the radar opens the story in the page language, and the first comic leads 
   await page.locator("#language").click();
   await expect(door).toContainText("Xiuqin");
   await expect(page.locator("#storyCard")).toHaveAttribute("href", "story/en/");
+  await expect(page.locator("#storyCard2")).toHaveAttribute("href", "story-xiaoqing/en/");
+  await expect(page.locator("#storyCard2")).toContainText("Xiaoqing");
   await door.click();
   await expect(page.locator("h1")).toHaveText("Xiuqin’s Radar");
+  await page.locator(".works a").last().click();
+  await expect(page.locator("h1")).toHaveText("Xiaoqing’s Radar");
   await page.goto("/prototype/ask-xiuqin/");
   await page.locator(".end a").click();
   await expect(page.locator("#c2")).toBeInViewport();
