@@ -14,6 +14,12 @@ test('all 9 product x channel combinations produce complete bilingual 4-part pac
         assert.equal(pack.slides.length, 8);
         assert.ok(pack.specRows.some(r => r.status === 'fact'));
         assert.ok(pack.specRows.some(r => r.status === 'unknown'));
+        // Demo products: a test report is something the supplier must provide, never a confirmed fact.
+        const report = pack.specRows.find(r => r.label === (lang === 'zh' ? '測報與合規文件' : 'Test reports & compliance'));
+        assert.equal(report.status, 'unknown');
+        assert.match(report.value, lang === 'zh' ? /^須由供應商提供/ : /^Supplier to provide/);
+        assert.equal(pack.jsonExport.product.certs, report.value);
+        assert.equal(pack.specGroups.flatMap(g => g.rows).length, pack.specRows.length);
         assert.match(pack.enEmail, /^Subject:/);
         assert.equal(pack.followUp.length, 3);
         assert.equal(pack.jsonExport.schemaVersion, 'commercial-pack.v1');
