@@ -14,7 +14,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`The radar stands where
   await rested(page)
   const closest=async()=>{
     const all=await dots(page), order=[...all].sort((a,b)=>a.r-b.r).map(d=>d.id)
-    expect(all).toHaveLength(9)
+    expect(all).toHaveLength(await page.locator('#list .lead').count())
     // The company on the answer card, the first row and the closest dot are one and the same.
     expect(order[0]).toBe(await page.locator('#list [data-open]').first().getAttribute('data-open'))
     // Grades never cross: every A is inside every B, and so on.
@@ -39,21 +39,26 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`The radar stands where
   await page.locator('.dial button').click()
   await rested(page)
   await expect(page.locator('#steps')).not.toHaveClass(/dial-wait/)
-  // Without an answer nobody stands in gold, and the other products keep their card as it was.
+  // Without an answer nobody stands in gold.
   if(width===1440){
     await page.locator('#wallMoq').fill('5000')
     await expect(page.locator('#steps .ans-who strong')).not.toHaveText('Dune Meridian')
     await rested(page)
     await expect(page.locator('.dial canvas')).not.toHaveAttribute('aria-label',/最靠近的是/)
   }
-  await page.locator('[data-market="1"]').click()
-  await expect(page.locator('.dial')).toHaveCount(0)
-  await expect(page.locator('#steps')).not.toHaveClass(/has-dial/)
-  await page.locator('[data-market="0"]').click()
-  // The page keeps the visitor's terms per product, so the radar comes back to whatever the list says now.
-  await expect(page.locator('.dial')).toHaveAttribute('data-state','playing')
-  await rested(page)
-  await closest()
+  // Every product has its own radar, and it agrees with its own list before and after the change.
+  for(const i of [1,2,3,4,5]){
+    await page.locator(`[data-market="${i}"]`).click()
+    await expect(page.locator('.dial')).toHaveAttribute('data-state','playing')
+    await rested(page)
+    const all=await dots(page)
+    for(const a of all) for(const b of all) if(a.id<b.id) expect(Math.hypot(a.x-b.x,a.y-b.y),`${i} ${a.id} ${b.id}`).toBeGreaterThan(14)
+    await closest()
+    await page.locator('#steps [data-step-do=try]').click()
+    await expect(page.locator('#steps .ans-why')).toContainText(lang==='zh'?'改成「':' to “')
+    await rested(page)
+    await closest()
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   expect(errors).toEqual([])
 })

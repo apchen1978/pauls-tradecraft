@@ -6,17 +6,20 @@ const SEATS=[-24,27,152,-146,-70,74,101,-110,-170,-48,54,-168].map(d=>d*Math.PI/
 const INK={A:['#c9f2df','#7fd0ae'],B:['#fbe9c4','#dcbf86'],C:['#c3d3cd','#8aa59c'],'?':['#0000','#0000'],lead:['#ffe9b8','#d8a245']}
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), part=(t,a,b)=>clamp((t-a)/(b-a))
-const out=x=>1-(1-x)**3, both=x=>x<.5?4*x**3:1-(-2*x+2)**3/2
-const INTRO={rings:[0,650],sweep:[450,2250],move:[2300,3250],lead:[3150,3900],end:4300}, SHIFT={wave:[0,800],move:[180,1080],lead:[950,1500],end:1700}
+const out=x=>1-(1-x)**3, land=x=>x<=0?0:x>=1?1:1+2.1*(x-1)**3+1.1*(x-1)**2
+// Companies go to their places one after another, the first to ask last. gap: the time between two of them.
+const INTRO={rings:[0,650],sweep:[450,2250],from:2300,gap:165,hop:640}, SHIFT={wave:[0,800],from:160,gap:115,hop:680}
+const timed=(plan,turns)=>{const last=plan.from+Math.max(0,turns-1)*plan.gap+plan.hop;return {...plan,lead:[last-140,last+560],end:last+900}}
+let plan=INTRO
 
 let box,canvas,ctx,say,again,host,open=()=>{}
 let W=0,H=0,aside=false,zh=true,photo=null
-let dots=new Map(),lead=null,fell=null,key='',mode=null,start=0,frame=0,played=false,hover=null
+let dots=new Map(),lead=null,fell=null,key='',mode=null,start=0,frame=0,played=false,hover=null,shownFor=null,focus=.5,fresh=false
 
 const words=()=>({
   start:zh?'從你的貨和供貨條件開始':'Your goods, your terms',
   sweep:zh?`把 ${live().length} 家示範公司都看一遍`:`Check ${live().length} sample companies`,
-  move:zh?'合條件的靠近，不合的退到外圈':'Good fits move in',
+  move:zh?'合條件的，靠近中間':'Good fits move in',
   shift:zh?'條件變了，重新排一次':'New terms, new order',
   rest:zh?'越靠近中間，越該先找':'Closer in, ask sooner'
 })
@@ -46,19 +49,22 @@ function size(){
   draw()
 }
 
-// state: {zh, rows:[{id,name,mark,tier,gap}] in list order or null to keep them, lead:id|null, product, img, open(id)}; null takes the radar away.
+const empty=()=>{cancelAnimationFrame(frame);mode=null;dots.clear();lead=fell=hover=null;key=''}
+// state: {market, zh, rows:[{id,name,mark,tier,gap}] in list order or null to keep them, lead:id|null, product, img, open(id)}; null takes the radar away.
 export function renderDial(where,state){
-  if(!state){cancelAnimationFrame(frame);mode=null;dots.clear();lead=fell=hover=null;key='';box?.remove();where.classList.remove('has-dial','dial-wait');return}
+  if(!state){empty();shownFor=null;box?.remove();where.classList.remove('has-dial','dial-wait');return}
   if(!box) build()
+  // Another product, another nine companies: everyone gets a new seat.
+  if(shownFor!==state.market){empty();shownFor=state.market}
   host=where;zh=state.zh;open=state.open
-  if(photo!==state.img){photo=state.img;if(photo&&!photo.complete) photo.addEventListener('load',()=>draw(),{once:true})}
+  if(photo!==state.img){photo=state.img;focus=state.focus??.5;if(photo&&!photo.complete) photo.addEventListener('load',()=>draw(),{once:true})}
   host.classList.add('has-dial')
   // The answer card rewrites itself; the radar goes back in without starting again.
   if(box.parentNode!==host) host.prepend(box)
   if(state.rows){
     const next=JSON.stringify([state.lead,state.rows.map(r=>[r.id,r.tier,r.gap])])
     if(next!==key){
-      const first=!key;key=next
+      const first=!key;key=next;fresh=first
       const was=lead;lead=state.lead
       fell=was&&was!==lead?was:null
       place(state.rows)
@@ -75,34 +81,42 @@ function place(rows){
   const seen=new Set(rows.map(r=>r.id)), at={A:0,B:0,C:0,'?':0}, many={A:0,B:0,C:0,'?':0}
   for(const r of rows) many[r.tier]++
   for(const d of dots.values()){d.from=d.r;d.old=d.look;if(!seen.has(d.id)) d.gone=true}
-  for(const r of rows){
-    const d=dots.get(r.id)??{id:r.id,a:SEATS[dots.size%SEATS.length],from:.93,r:.93,old:null}
+  for(const [i,r] of rows.entries()){
+    const d=dots.get(r.id)??{id:r.id,seat:SEATS[dots.size%SEATS.length],from:.93,r:.93,old:null,turn:0}
     const n=at[r.tier]++, step=many[r.tier]>1?n/(many[r.tier]-1):.5
     const [a,b]={A:[.4,.47],B:[.6,.72],C:[.86,.95],'?':[.97,.97]}[r.tier]
-    Object.assign(d,{name:r.name,mark:r.mark,tier:r.tier,gap:r.gap,gone:false,to:r.id===lead? .36:a+(b-a)*step,look:r.id===lead?'lead':r.tier})
+    Object.assign(d,{n:i,name:r.name,mark:r.mark,tier:r.tier,gap:r.gap,gone:false,to:r.id===lead? .36:a+(b-a)*step,look:r.id===lead?'lead':r.tier})
+    // Whoever is first steps round to the side of the answer, if not there already, and goes back afterwards.
+    d.aTo=d.look==='lead'&&Math.abs(d.seat)>.7?-.09:d.seat
+    d.a??=d.seat;d.aFrom=d.a
     dots.set(r.id,d)
   }
 }
 function play(kind){
   if(calm.matches||document.hidden||!host?.isConnected){mode=null;settle();return}
-  if(kind==='intro'){played=true;for(const d of dots.values()) d.from=.93;host.classList.add('dial-wait')}
+  if(kind==='intro'){played=true;for(const d of dots.values()){d.from=.93;d.a=d.aFrom=d.aTo}host.classList.add('dial-wait')}
   else host.classList.remove('dial-wait')
   mode=kind;start=0;hover=null;box.dataset.state='playing'
+  // Those who stay put take no turn. On a change the old first steps out before anyone else moves.
+  const going=[...dots.values()].filter(d=>d.gone||d.old===null||Math.abs(d.to-d.from)>.02||d.id===lead)
+  const order=d=>d.id===lead?1e3:d.id===fell||d.gone?-1:100-d.n
+  going.sort((a,b)=>order(a)-order(b)).forEach((d,i)=>{d.turn=i})
+  plan=timed(kind==='intro'?INTRO:SHIFT,going.length)
   cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);label()
 }
 function tick(now){
   start||=now
-  const t=now-start, plan=mode==='intro'?INTRO:SHIFT
+  const t=now-start
   if(t>=plan.end) return finish()
   if(t>=plan.lead[0]) host.classList.remove('dial-wait')
   draw(t)
-  const w=words(), line=mode==='shift'?w.shift:t<INTRO.sweep[0]+150?w.start:t<INTRO.move[0]?w.sweep:t<INTRO.lead[0]?w.move:w.rest
+  const w=words(), line=mode==='shift'?(fresh?w.move:w.shift):t<INTRO.sweep[0]+150?w.start:t<plan.from?w.sweep:t<plan.lead[0]?w.move:w.rest
   if(say.textContent!==line) say.textContent=line
   frame=requestAnimationFrame(tick)
 }
 function finish(){cancelAnimationFrame(frame);mode=null;settle()}
 function settle(){
-  for(const [id,d] of dots) if(d.gone) dots.delete(id);else{d.r=d.from=d.to;d.old=d.look}
+  for(const [id,d] of dots) if(d.gone) dots.delete(id);else{d.r=d.from=d.to;d.a=d.aFrom=d.aTo;d.old=d.look}
   host?.classList.remove('dial-wait')
   if(box) box.dataset.state='rest'
   label();draw()
@@ -116,7 +130,8 @@ function label(){
 }
 
 const geo=()=>{const small=W<390, rx=Math.min(W/2-(small?14:22),(H/2-(small?11:17))/TILT);return {cx:W/2,cy:H/2+(small?7:9),rx,size:small?9.5:11}}
-const spot=(d,r=d.r)=>{const g=geo();return {x:g.cx+Math.cos(d.a)*r*g.rx,y:g.cy+Math.sin(d.a)*r*g.rx*TILT}}
+const spot=(d,r=d.r,a=d.a)=>{const g=geo();return {x:g.cx+Math.cos(a)*r*g.rx,y:g.cy+Math.sin(a)*r*g.rx*TILT}}
+const goal=d=>spot(d,d.to??d.r,d.aTo??d.a)
 // Where each company stands, in CSS pixels from the canvas corner.
 export const spots=()=>live().map(d=>{const p=spot(d);return {id:d.id,x:p.x,y:p.y-geo().size*.9,r:d.r}})
 function hit(e){
@@ -128,7 +143,8 @@ function hit(e){
 const ring=(g,r,dy=0)=>{ctx.beginPath();ctx.ellipse(g.cx,g.cy+dy,r*g.rx,r*g.rx*TILT,0,0,TAU)}
 function draw(t=null){
   if(!ctx||!W) return
-  const g=geo(), intro=mode==='intro', plan=intro?INTRO:SHIFT, moving=mode&&t!==null
+  if(mode) t??=0
+  const g=geo(), intro=mode==='intro', moving=mode&&t!==null
   const grow=intro&&moving?out(part(t,...plan.rings)):1, gold=moving?out(part(t,...plan.lead)):1
   ctx.clearRect(0,0,W,H)
   table(g,grow)
@@ -138,18 +154,17 @@ function draw(t=null){
     if(k<1){ring(g,.1+out(k)*.98);ctx.strokeStyle=`rgba(240,205,140,${.6*(1-k)})`;ctx.lineWidth=2;ctx.stroke()}
   }
   const items=[]
-  let n=0
   for(const d of dots.values()){
-    const wait=intro?n*28:n*18;n++
-    let k=1,show=1,pop=0
+    let x=1,k=1,show=1,pop=0
     if(moving){
-      k=both(part(t,plan.move[0]+wait,plan.move[1]+wait-120))
+      {const go=plan.from+d.turn*plan.gap;x=part(t,go,go+plan.hop);k=land(x)}
       if(intro){const seen=plan.sweep[0]+(plan.sweep[1]-plan.sweep[0])*turn(d.a), s=part(t,seen,seen+260);show=out(s);pop=1-part(t,seen,seen+620);if(t<seen) pop=0}
       else if(d.old===null) show=k
       d.r=d.from+((d.gone?1.15:d.to)-d.from)*k
+      d.a=d.aFrom+Math.atan2(Math.sin(d.aTo-d.aFrom),Math.cos(d.aTo-d.aFrom))*k
     }
-    if(d.gone) show=1-k
-    items.push({d,k,show,pop,p:spot(d),lift:Math.sin(k*Math.PI)*(Math.abs((d.to??0)-d.from)>.02?7:0)})
+    if(d.gone) show=1-x
+    items.push({d,k:x,show,pop,p:spot(d),lift:Math.sin(x*Math.PI)*(Math.abs((d.to??0)-d.from)>.02?g.size*1.1:0)})
   }
   const top=items.find(i=>i.d.id===lead)
   if(top) glory(g,top,gold,t)
@@ -198,7 +213,7 @@ function glory(g,{p,k},gold,t){
   ctx.translate(p.x,p.y);ctx.scale(1,TILT)
   const pool=ctx.createRadialGradient(0,0,0,0,0,g.size*4.4);pool.addColorStop(0,`rgba(246,200,110,${.62*gold})`);pool.addColorStop(1,'rgba(246,200,110,0)')
   ctx.fillStyle=pool;ctx.beginPath();ctx.arc(0,0,g.size*4.4,0,TAU);ctx.fill()
-  const wave=t===null?.55:(part(t,...(mode==='intro'?INTRO.lead:SHIFT.lead))*1.5)%1
+  const wave=t===null?.55:(part(t,...plan.lead)*1.5)%1
   ctx.strokeStyle=`rgba(250,214,140,${t===null?.4:.8*(1-wave)})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,g.size*(1.5+wave*2.4),0,TAU);ctx.stroke()
   ctx.restore()
   if(aside){
@@ -214,7 +229,7 @@ function product(g,k){
   ctx.save();ctx.globalAlpha=k
   ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(g.cx,g.cy+r*.42,r*.95,r*.36,0,0,TAU);ctx.fill()
   ctx.beginPath();ctx.arc(g.cx,y,r*(.7+.3*k),0,TAU);ctx.fillStyle='#123f38';ctx.fill()
-  if(photo?.complete&&photo.naturalWidth){ctx.save();ctx.clip();const w=photo.naturalWidth,h=photo.naturalHeight,c=Math.min(w,h)*.86;ctx.drawImage(photo,(w-c)/2,(h-c)/2,c,c,g.cx-r,y-r,r*2,r*2);ctx.restore()}
+  if(photo?.complete&&photo.naturalWidth){ctx.save();ctx.clip();const w=photo.naturalWidth,h=photo.naturalHeight,c=Math.min(w,h)*.86;ctx.drawImage(photo,(w-c)*focus,(h-c)/2,c,c,g.cx-r,y-r,r*2,r*2);ctx.restore()}
   ctx.strokeStyle='#e3b965';ctx.lineWidth=2;ctx.stroke()
   ctx.beginPath();ctx.arc(g.cx,y,r+2.6,0,TAU);ctx.strokeStyle='rgba(227,185,101,.3)';ctx.lineWidth=1;ctx.stroke()
   ctx.restore()
@@ -250,9 +265,15 @@ function tag(g,i,show){
   ctx.save();ctx.globalAlpha=show
   ctx.font=`650 ${g.size+.5}px Geist,system-ui,sans-serif`
   const w=ctx.measureText(i.d.name).width+14, h=g.size+8
-  // Beside the company when there is room, otherwise above or below it.
-  const beside=i.p.x+at.r+5+w<W-4, above=at.y-at.r-h-4
-  const x=beside?i.p.x+at.r+5:clamp(i.p.x-w/2,4,W-w-4), y=beside?at.y-h/2-(first?3:0):above>2?above:at.y+at.r+5
+  // Of the places round the company, take the one that hides the least of the others.
+  const e=pinAt(g,{d:{...i.d,r:i.d.to??i.d.r},p:goal(i.d),lift:0},first?1.22:1), at0=goal(i.d)
+  const others=[{x:g.cx,y:g.cy-g.size,r:g.size*1.7},...live().filter(d=>d!==i.d).map(d=>{const q=goal(d);return {x:q.x,y:q.y-g.size*.9,r:g.size,name:d.id===lead||d.id===fell}})]
+  const places=[[e.r+5,-h/2-(first?3:0)],[e.r+5,-h-1],[e.r+5,2],[-w/2,-e.r-h-4],[-w/2,e.r+5],[-w-e.r-5,-h/2],[-w-e.r-5,-h-1],[-w-e.r-5,2]].map(([dx,dy],n)=>{
+    const X=at0.x+dx, Y=e.y+dy, off=Math.max(0,4-X)+Math.max(0,X+w-W+4)+Math.max(0,2-Y)+Math.max(0,Y+h-H+2)
+    const hides=others.reduce((sum,o)=>sum+Math.max(0,o.r+1-Math.hypot(o.x-clamp(o.x,X,X+w),o.y-clamp(o.y,Y,Y+h)))*(o.name?2:1),0)
+    return {dx,dy,cost:off*5+hides*3+n*.6}
+  }).sort((a,b)=>a.cost-b.cost)
+  const x=clamp(i.p.x+places[0].dx,4,W-w-4), y=clamp(at.y+places[0].dy,2,H-h-2)
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,h/2):ctx.rect(x,y,w,h)
   ctx.fillStyle=first?'#f3cd86':'rgba(6,32,28,.88)';ctx.fill()
   if(!first){ctx.strokeStyle=i.d.gap?'#f0936a':'rgba(200,240,225,.5)';ctx.lineWidth=1;ctx.stroke()}

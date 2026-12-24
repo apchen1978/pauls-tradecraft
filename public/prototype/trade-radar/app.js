@@ -437,7 +437,7 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Supply not tested','這家沒做�
 })[k])
 function list() {
   const head=visible.length?`<div class="lead-head" aria-hidden="true"><span>${t('Company / channel','公司／通路')}</span><span>${t('Tier','等級')}</span><span>${t('Sources','來源')}</span><span>${t('Checks','查核')}</span><span>${t('Status','狀態')}</span><span>${t('Actions','動作')}</span></div>`:''
-  const slide=dialMarkets.includes(deskMarket())?slideRows($('list')):null
+  const slide=deskMarket()?slideRows($('list')):null
   $('list').innerHTML=head+visible.map(r=>{
     const checks=getChecks(r.id)
     const gate=evaluateGate(r,checks,zh), n=r.evidence.length, st=state(r.id).status
@@ -654,8 +654,6 @@ async function openMyList(){
   catch { notify(t('Could not open. Check the connection and try again.','打不開，請確認網路後再試一次。')); return }
   if(!document.querySelector('#ownList')) ownList.openOwnList({zh,market:markets.find((m,i)=>matchesPreset(i))?.id})
 }
-// Products whose answer card carries the radar. A sample first; the others follow once it is approved.
-const dialMarkets=['ae']
 const deskMarket=()=>Object.keys(deskHosts).find(k=>!$(deskHosts[k]).hidden)
 const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
 // The answer card asks the same first question as the product's desk, so each company has one first question.
@@ -688,7 +686,7 @@ function terms() {
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
   renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
-  renderDial($('steps'),guided&&dialMarkets.includes(id)?{zh,lead:leads.get(id)?.lead?.id??null,
+  renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>$('list').querySelector(`[data-open="${x}"]`)?.click()}:null)
