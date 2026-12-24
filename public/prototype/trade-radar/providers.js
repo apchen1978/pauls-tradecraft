@@ -17,7 +17,7 @@ export const markets = [
     names:['Saffron Arch','Dune Meridian','Oriel Bay','Kite Arcade','Cedar Loom','Palm Atrium','Vale Paper','Ember Pier','Arch & Weft','Tamar Court'],
     notes:{
       0:['The dealer catalogue lists textured vinyl in bulk rolls and sample books. A directory confirms dealer distribution. Required fire standards are not listed.','經銷型錄列出整卷壓紋膠面壁紙與樣冊，同業名錄確認有經銷網；未列指定防火標準。'],
-      1:['An exhibitor profile mentions hospitality wallcovering supply. It does not state whether 106 cm contract width or fire test reports are required.','展商簡介提到飯店壁布供貨，未寫是否要求 106 cm 工程寬幅或防火測試報告。'],
+      1:['An exhibitor profile mentions hospitality wallcovering supply. It does not state whether 106 cm contract width or fire test reports are required.','展商簡介提到飯店壁布供貨，未寫是否要求 106 公分工程寬幅或防火測試報告。'],
       2:['The wholesale catalogue lists imported vinyl collections and a sourcing desk. Approval criteria for new overseas mills are not shown.','批發目錄列出進口膠面系列與採購窗口，新海外工廠的准入標準未公開。'],
       3:['The showroom shop sells single residential rolls online. No bulk, contract-width or trade-account terms are shown.','線上門市以單卷住宅壁紙零售，未列工程寬幅、批量或經銷條件。'],
       4:['The exhibitor lists local decorative-film cutting and installation only. External wallpaper sourcing is not documented.','展商只列在地裝飾膜裁切與施工，未見對外採購壁紙的紀錄。'],
@@ -26,7 +26,7 @@ export const markets = [
       9:['The exhibitor lists hotel fit-out projects across the Gulf. It is unclear whether the contractor or project consultant specifies the wallcovering.','展商列有波斯灣飯店裝修案，壁布是由承包商還是專案顧問指定尚不明。'],
     },
     entries:{
-      0:['Do your dealers stock 53 cm retail rolls, 106 cm contract rolls, or both—and what per-pattern minimum do you expect?','你們經銷網常備的是 53 cm 零售卷、106 cm 工程寬幅，還是兩種都要？每款花色的最低訂量是多少？'],
+      0:['Do your dealers stock 53 cm retail rolls, 106 cm contract rolls, or both—and what per-pattern minimum do you expect?','你們經銷網常備的是 53 公分零售卷、106 公分工程寬幅，還是兩種都要？每款花色的最低訂量是多少？'],
       1:['Which fire test report (for example EN 13501-1 or ASTM E84) must be attached before your hospitality team reviews a sample book?','飯店團隊看樣本冊之前，須先附上哪一份防火測試報告（如 EN 13501-1 或 ASTM E84）？'],
       2:['Who approves adding a new overseas wallpaper factory, and do you import sample books before the first container order?','由誰核准新增海外壁紙廠？第一櫃下單前會先進口樣本冊嗎？'],
       3:['Do you buy wallpaper direct from factories, or replenish single rolls through a local distributor?','你們是直接向工廠進口壁紙，還是透過本地經銷商單卷補貨？'],
@@ -56,7 +56,7 @@ export const markets = [
       9:['The exhibitor lists hospitality soft-furnishing fit-outs. It is unclear whether curtain fabric is bought direct or via an importer.','展商列有飯店軟裝案，窗簾布是由貴公司直採還是透過進口商取得尚不明。'],
     },
     entries:{
-      0:['Do your dealers order double-width bolts (280–300 cm) or ready-made panels, and what shrinkage limit after washing applies?','你們經銷網要的是 280–300 cm 寬幅整匹布還是成品窗簾？水洗縮率上限怎麼要求？'],
+      0:['Do your dealers order double-width bolts (280–300 cm) or ready-made panels, and what shrinkage limit after washing applies?','你們經銷網要的是 280–300 公分寬幅整匹布還是成品窗簾？水洗縮率上限怎麼要求？'],
       1:['What blackout percentage and flame-retardant standard do your hotel drapery projects require before reviewing swatches?','飯店窗簾案看布樣前，需要符合哪一級遮光率與阻燃標準？'],
       2:['Which textile safety or care-labelling documents (for example OEKO-TEX or EU fibre labelling) are required to onboard a new mill?','導入新布廠需要哪些紡織安全或洗標文件（例如 OEKO-TEX 測試或歐盟成分標示）？'],
       3:['Do you develop exclusive curtain colourways with mills, or buy ready-made stock panels through a European wholesaler?','你們會與工廠開發獨家色，還是透過歐洲批發商採購現貨成品片？'],

@@ -2,7 +2,7 @@
    the company table; scoring, ranking and the supply trials are untouched. */
 :root{--gold:#d8ab5a;--forest:#0f3a35;--row:54px;--line:#e5e9e5;--muted:#5d6f69;background:#f6f7f5}
 .wrap{width:min(1560px,96%)}
-.fit-value,.score,.source-count,.gate-pill,#radar-kpi strong,.tabs b,.meta{font-variant-numeric:tabular-nums}
+.fit-value,.score,.source-count,.gate-pill,.tabs b,.meta{font-variant-numeric:tabular-nums}
 
 /* Header */
 header{background:#fffdf9;border-bottom:1px solid #e2ddd0}
@@ -13,8 +13,8 @@ header .wrap{min-height:56px;gap:10px}
 #mode{font-size:12px;padding:3px 9px}
 header button{min-height:38px}
 header #mode{white-space:nowrap}
-header #apiBlueprintOpen{background:var(--forest);border-color:var(--forest);color:#ffe3b0;font-size:13.5px;font-weight:650;white-space:nowrap}
-header #apiBlueprintOpen:hover{background:#17504a}
+header #findOpen{min-height:38px;padding:7px 12px;border:1px solid var(--forest);border-radius:8px;background:var(--forest);color:#ffe3b0;font-size:13.5px;font-weight:650;white-space:nowrap;text-decoration:none}
+header #findOpen:hover,header #findOpen:focus-visible{background:#17504a}
 
 /* Title strip: name, brand line, four figures and the assistant tools in one row */
 body:has(#journey) #hero,#hero{
@@ -26,12 +26,6 @@ body:has(#journey) #hero h1,#hero h1{font-size:21px;line-height:1.25;letter-spac
 #hero h1 span{font-size:14px;color:#ffd79b;font-weight:550}
 #hero .radar-signature{font-size:14px;line-height:1.35;margin:0}
 body:has(#journey) #hero p,#hero p{display:block;margin:0;font-size:11.5px;line-height:1.4;color:#c5dcd6}
-#radar-kpi{grid-column:auto;grid-row:auto;border:0;padding:0;display:flex;justify-content:center;gap:0}
-#radar-kpi div{display:grid;gap:0;padding:0 16px;border-left:1px solid #ffffff2b;justify-items:start}
-#radar-kpi div:first-child{padding-left:16px;border-left:1px solid #ffffff2b}
-#radar-kpi strong{font-size:22px;line-height:1.15}
-#radar-kpi span{font-size:11.5px;white-space:nowrap}
-#radar-kpi meter{display:none}
 #hero .radar-actions{grid-column:auto;gap:6px;flex-wrap:nowrap}
 #hero .radar-actions button,#hero #director-open,#hero #executive-open,#hero #guideOpen{min-height:36px;padding:4px 11px;font-size:13px;white-space:nowrap;color:#f6efe0;background:#ffffff14;border:1px solid #ffffff38}
 #hero .radar-actions button:first-child{color:#2c220f;background:#f2d6a2;border-color:#f2d6a2}
@@ -147,7 +141,6 @@ body:has(#journey) #markets button,#markets button{
 }
 @media(max-width:1180px){
   body:has(#journey) #hero,#hero{grid-template-columns:minmax(0,1fr) auto}
-  #radar-kpi{grid-column:2;grid-row:1}
   #hero .radar-actions{grid-column:1/-1;grid-row:auto;overflow-x:auto;justify-content:flex-start}
 }
 @media(max-width:940px){.portfolio-name{display:none}header #mode{white-space:normal}#share{padding-inline:8px}}
@@ -157,9 +150,9 @@ body:has(#journey) #markets button,#markets button{
 }
 @media(max-width:760px){
   header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;min-height:52px;gap:5px 6px;padding:5px 0}
-  header button,#home,#hero .radar-actions button,#hero #director-open,#hero #executive-open,#hero #guideOpen{min-height:44px}
+  header button,header #findOpen,#home,#hero .radar-actions button,#hero #guideOpen{min-height:44px}
   #home{justify-self:start;max-width:100%;padding:5px 8px 5px 4px;font-size:12px;gap:4px}
-  header #apiBlueprintOpen{padding:4px 8px;font-size:12px}
+  header #findOpen{padding:4px 8px;font-size:12px}
   #home svg{width:24px;height:24px;padding:5px}
   #homeLabel{overflow:hidden;text-overflow:ellipsis}
   #share{margin-left:0;min-width:44px;padding:4px 7px}
@@ -172,10 +165,6 @@ body:has(#journey) #markets button,#markets button{
   #hero h1 span{display:inline;font-size:13px}
   #hero .radar-signature{font-size:13px}
   body:has(#journey) #hero p,#hero p{display:none}
-  #radar-kpi{grid-column:auto;grid-row:auto;justify-content:space-between}
-  #radar-kpi div,#radar-kpi div:first-child{display:flex;align-items:baseline;gap:4px;padding:0;border:0;text-align:left}
-  #radar-kpi strong{font-size:16px}
-  #radar-kpi span{font-size:10.5px}
   #hero .radar-actions{gap:5px;margin-inline:-4px}
   #hero .radar-actions button{flex:0 0 auto}
   #markets{margin-top:6px;gap:6px}
@@ -204,7 +193,6 @@ body:has(#journey) #markets button,#markets button{
   header .wrap{gap:4px}
   #home{padding-right:7px}
   .lens-bar{flex-basis:100%}
-  #radar-kpi{flex-wrap:wrap}
   header #apiBlueprintOpen{white-space:normal;max-width:84px;line-height:1.2}
 }
 
@@ -372,6 +360,8 @@ body:has(#journey) #markets button,#markets button{
 .to-steps:hover{background:#17504a}
 .to-steps[hidden]{display:none}
 @media(min-width:761px){.to-steps{display:none}}
+/* On a phone the floating button sits over the page's last row, so leave room below the reset button. */
+@media(max-width:760px){.more-tools+footer{padding-bottom:84px}}
 @media print{.to-steps{display:none}}
 
 /* ---- Surface: neutral page, one dark block for the answer, gold only for what to do now ---- */
@@ -390,10 +380,6 @@ body:has(#journey) #hero,#hero{margin-top:4px;padding:8px 2px;border:0;border-ra
 #hero h1 span{color:var(--muted);font-weight:500}
 #hero .radar-signature{color:#9a7430;font-size:14px}
 body:has(#journey) #hero p,#hero p{color:var(--muted)}
-#radar-kpi div,#radar-kpi div:first-child{border-left-color:var(--line)}
-#radar-kpi strong{font-size:20px;color:var(--forest)}
-#radar-kpi div:nth-child(2) strong{color:#a3701a}
-#radar-kpi span{color:var(--muted)}
 #hero .radar-actions button,#hero #director-open,#hero #executive-open,#hero #guideOpen,#hero .radar-actions button:first-child{color:#2b4a44;background:#fff;border:1px solid #dbe2dd;font-weight:550}
 #hero .radar-actions button:hover,#hero .radar-actions button:first-child:hover{background:#f1f5f2;border-color:#bccac2}
 
@@ -543,7 +529,6 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
 }
 @media(min-width:1181px) and (max-width:1360px){#hero>div:first-child{display:block}}
 @media(max-width:760px){
-  #radar-kpi,.meta .extra{display:none}
   .steps ol{margin-bottom:0}
   .ans-do small{display:none}
 }
@@ -623,3 +608,13 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
 .door-next:hover{background:#17504a}
 .door-english{min-height:44px;margin-top:2px;font-size:13px;color:var(--green)}
 .door-note{margin-top:1px;font-size:12px}
+
+/* More tools: one row below the list, each with what it is for. */
+.more-tools{margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.more-tools h2{margin:0 0 10px;font-size:15px;font-weight:680;color:#10483f}
+.more-tools>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.more-tools button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:9px 13px;text-align:left;border-radius:10px;background:#fff}
+.more-tools button b{font-size:14px;font-weight:650;color:#10483f}
+.more-tools button small{font-size:12.5px;font-weight:450;color:var(--muted);line-height:1.4}
+.more-tools button:hover,.more-tools button:focus-visible{border-color:var(--green);background:var(--pale)}
+@media(max-width:760px){.more-tools>div{grid-template-columns:1fr}}

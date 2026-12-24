@@ -1,6 +1,6 @@
 // UK umbrella desk: print on stock, or make a new umbrella? The choice only sets up the conversation with the
 // simulated buyer Eleanor Shaw (synthetic account Alder Quay Gifts, uk0). It never changes scores or the ranking.
-import {clearNext,nextHtml,nextClick} from './next-answer.js?v=1'
+import {clearNext,nextHtml,nextClick} from './next-answer.js?v=2'
 import {createBuyerPanel} from './buyer-panel.js?v=3'
 import {ENQUIRY,SUPPLIES,umbrellaConversation} from './umbrella-dialogue.js?v=1'
 

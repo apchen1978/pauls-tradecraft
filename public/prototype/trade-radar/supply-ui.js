@@ -1,7 +1,7 @@
-import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=2'
 import {routes,audits,defaults,compare} from './supply.js'
 
-import {journey,restart} from './journey.js?v=12'
+import {journey,restart} from './journey.js?v=14'
 import {backpackBuyer} from './backpack-buyer.js?v=4'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}

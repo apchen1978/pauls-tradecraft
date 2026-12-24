@@ -1,4 +1,4 @@
-import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
+import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=2'
 import {petRoutes} from './pet-routes.js'
 import {resolveHandoffScenario} from './moq-rules.js?v=3'
 import {renderRehearsal,rehearsalClick} from './buyer-rehearsal.js?v=6'
@@ -99,7 +99,7 @@ export function petDesk(el,zh,onCompare,excluded=[],handoffKey=null){
   function draw(){
     const rows=comparePet(offer.moq,offer.mixed)?.filter(r=>!excluded.includes(r.buyer))??null
     const best=firstOf('pet',rows,r=>r.company)
-    ctx={company:best?.company??'',more:best?.next,mixed:offer.mixed,moq:offer.moq}
+    ctx={company:best?.company??'',mixed:offer.mixed,moq:offer.moq}
     const isCustom=offer.moq!==defaults.moq||offer.mixed!==defaults.mixed
     for(const b of controls.querySelectorAll('[data-pet-moq]'))b.setAttribute('aria-pressed',Number(b.dataset.petMoq)===offer.moq&&offer.mixed)
     const resetBtn=controls.querySelector('[data-pet-reset]')

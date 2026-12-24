@@ -4,12 +4,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const n=v=>Number(v).toLocaleString('en-US')
 const memory={}
 const of=id=>memory[id]??={reply:'',aside:[]}
+// The question last shown on each desk, so the answer card above asks the very same one.
+const shown={}
+export const askOf=id=>shown[id]
 export const clearNext=id=>{delete memory[id]}
 
 // say: the next question for the client. do: something to work out first. off: offer to put this company aside.
 export const QUESTIONS={
-  wall:{ask:()=>['Do you mostly restock 53 cm or 106 cm rolls?','你們主力補貨是 53 公分，還是 106 公分寬？'],
-    replies:c=>[...['53','106'].map(w=>c.width==='both'||c.width===w
+  // A hotel-project route only takes 106 cm, so it gets a question about its own projects, not a choice of widths.
+  wall:{ask:c=>c.hotel?['Do your hotel projects use the 106 cm width?','你們飯店工程用的是 106 公分寬嗎？']:['Do you mostly restock 53 cm or 106 cm rolls?','你們主力補貨是 53 公分，還是 106 公分寬？'],
+    replies:c=>c.hotel?[
+      c.width==='53'
+        ?{id:'106',name:['Yes, 106 cm','是，106 公分'],do:['You cannot supply that width now. Ask the factory before you promise anything.','你現在供不了這個寬度。先問工廠，不要先答應。'],off:true}
+        :{id:'106',name:['Yes, 106 cm','是，106 公分'],do:['You can supply that width. The fire report decides the rest.','這個寬度你供得上，剩下看防火報告。'],say:['Which fire test must the sample book carry?','樣冊要附哪一份防火測試報告？']},
+      {id:'other',name:['Another width','用別的寬度'],do:['Ask which width before you promise anything.','先問清楚要哪個寬度，不要先答應。'],off:true},
+      {id:'unknown',do:['Ask who specifies the wallcovering for their hotel projects.','問他們飯店案的壁布由誰指定。']}]
+    :[...['53','106'].map(w=>c.width==='both'||c.width===w
       ?{id:w,name:[w+' cm',w+' 公分'],do:['You can supply that width.','這個寬度你供得上。'],say:['Who decides when you take on a new collection?','引進新系列，由誰決定？']}
       :{id:w,name:[w+' cm',w+' 公分'],do:['You cannot supply that width now. Ask the factory before you promise anything.','你現在供不了這個寬度。先問工廠，不要先答應。'],off:true}),
       {id:'unknown',do:['Look at the sample books on their website, or ask who buys for the showroom.','先看他們官網的樣本冊，或問展間由誰採購。']}]},
@@ -52,14 +62,14 @@ export const firstOf=(id,rows,who)=>rows?.find(r=>!r.gaps.length&&!of(id).aside.
 export function nextHtml(id,c,zh){
   const two=p=>esc(p[zh?1:0]),t=(en,cn)=>zh?cn:en,q=QUESTIONS[id],m=of(id),list=q.replies(c),r=list.find(x=>x.id===m.reply)
   const back=m.aside.length?`<p class="na-aside">${t(`Put aside: ${m.aside.length}.`,`已先放後面 ${m.aside.length} 家。`)} <button type="button" data-na="restore">${t('Bring back','放回來')}</button></p>`:''
-  if(!c.company&&c.company!==undefined) return `<div class="next-answer">${back||`<p>${t('No route fits yet. Change the terms first.','還沒有符合的通路，先調整條件。')}</p>`}</div>`
+  if(!c.company&&c.company!==undefined){delete shown[id];return `<div class="next-answer">${back||`<p>${t('No route fits yet. Change the terms first.','還沒有符合的通路，先調整條件。')}</p>`}</div>`}
   const copy=k=>`<button type="button" class="na-copy" data-na="${k}">${t('Copy this to ask the client','複製這句，拿去問客戶')}</button>`
+  shown[id]={company:c.company??'',ask:q.ask(c)}
   return `<div class="next-answer"><p class="na-step">${t('Ask the client first','先問客戶這一句')}${c.company?` · ${esc(c.company)}`:''}</p>
     <p class="na-ask">${two(q.ask(c))}</p>${copy('copy-ask')}
     <p class="na-step">${t('What did they say?','他怎麼回答？')}</p>
     <div class="na-replies" role="group">${list.map(x=>`<button type="button" data-na="reply" data-v="${x.id}" aria-pressed="${x.id===m.reply}">${two(x.name??UNKNOWN)}</button>`).join('')}</div>
     <div class="na-then" role="status">${r?`<p>${two(r.do)}</p>${r.say?`<p class="na-step">${t('Then ask','接著問')}</p><p class="na-ask">${two(r.say)}</p>${copy('copy-say')}`:''}${r.off&&c.company?`<button type="button" data-na="aside">${t('Put this company aside, see the next','這家先放後面，看下一家')}</button>`:''}`:''}</div>${back}
-    ${c.more?`<p class="na-more"><b>${t('Also worth asking this kind of client:','這類客戶還可以問：')}</b> ${two(c.more)}</p>`:''}
     <p class="na-note">${t('Written in advance, for practice. Nothing is sent, and the list keeps its order.','預先寫好的建議，供練習用。不會寄出任何訊息，也不改名單排序。')}</p></div>`
 }
 // Returns true when the click was ours. redraw() draws the desk again; the button pressed keeps the focus.

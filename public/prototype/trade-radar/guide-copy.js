@@ -23,27 +23,27 @@ export const guide = {
     sg:[
       ['You have a backpack that can carry a client’s logo. The Singapore route takes a small lot of 100; the UAE routes take 500.','你有一款可以加印標誌的背包。新加坡這條通路收 100 件小單，阿聯那兩條收 500 件。'],
       ['With an MOQ of 100, start with Quay Trail in Singapore. Raise it to 500 and Creek Parcel in the UAE comes first.','起訂量 100 件，先找新加坡的 Quay Trail。改成 500 件，第一家會換成阿聯的 Creek Parcel。'],
-      ['Ask who can place the order and who approves the sample, then practise with Marcus.','先問清楚誰能下單、誰批樣品，再和 Marcus 練習一次。']],
+      ['Ask the first question on the card, then practise with Marcus from Quay Trail.','問卡片上的第一句，再和 Quay Trail 的 Marcus 練習。']],
     ae:[
-      ['You want to sell wallpaper in the UAE. Décor dealers look at quantity; hotel projects look at 106 cm width and the fire report.','你想把壁紙賣進阿聯。裝潢經銷商看數量，飯店工程看 106 cm 寬幅和防火報告。'],
-      ['If you supply both widths, start with Saffron Arch. Offer 106 cm only and Dune Meridian, a hotel supplier, comes first.','兩種寬幅都能供，先找 Saffron Arch。只供 106 cm，第一家會換成做飯店案的 Dune Meridian。'],
-      ['Ask who approves new collections, then practise with Layla, who cares most about the finished wall.','先問誰核准新系列，再和 Layla 練習。她最在意貼好以後的牆面。']],
+      ['You want to sell wallpaper in the UAE. Décor dealers look at quantity; hotel projects look at 106 cm width and the fire report.','你想把壁紙賣進阿聯。裝潢經銷商看數量，飯店工程看 106 公分寬幅和防火報告。'],
+      ['If you supply both widths, start with Saffron Arch. Offer 106 cm only and Dune Meridian, a hotel supplier, comes first.','兩種寬幅都能供，先找 Saffron Arch。只供 106 公分，第一家會換成做飯店案的 Dune Meridian。'],
+      ['Ask the first question on the card, then practise with Layla from Dune Meridian, the hotel supplier. She cares most about the finished wall.','問卡片上的第一句，再和 Layla 練習。她在做飯店案的 Dune Meridian，最在意貼好以後的牆面。']],
     de:[
       ['The same factory can sell curtain fabric or finished curtains. The first buyer to look for is not the same.','同一家工廠，可以賣窗簾布，也可以賣做好的窗簾，先找的買家不一樣。'],
       ['If you supply both, start with Linden Fold, a fabric dealer. Sell finished curtains only and Birken Haus, a shop, comes first.','兩種都供，先找布料經銷商 Linden Fold。只供成品簾，第一家會換成零售店 Birken Haus。'],
-      ['Ask which form they buy and whether they need a wash report, then practise with Jens.','先問對方收哪一種、要不要洗滌報告，再和 Jens 練習。']],
+      ['Ask the first question on the card, then practise with Jens from Havel Day.','問卡片上的第一句，再和 Havel Day 的 Jens 練習。']],
     us:[
       ['After a suitcase is sold, a wheel may break. Who takes care of it decides which buyer to look for.','行李箱賣出去以後，輪子可能會壞。誰來負責，決定先找哪種買家。'],
       ['Tested and shipped with spare parts, start with Juniper Route. Without spare parts, Mesa Roam, a travel-kit supplier, comes first.','有測試又附備品，先找經銷商 Juniper Route。不附備品，第一家會換成做商旅套組的 Mesa Roam。'],
-      ['Ask who pays to ship a replacement part, then practise with Ray.','先問換零件的運費誰付，再和 Ray 練習。']],
+      ['Ask the first question on the card, then practise with Ray from Aster Reach.','問卡片上的第一句，再和 Aster Reach 的 Ray 練習。']],
     jp:[
       ['A pet boutique wants a small trial in mixed colours. A chain looks at listing and replenishment.','寵物選物店想少量混色試賣，連鎖店看的是上架和補貨。'],
       ['With an MOQ of 100, start with Pebble Paw Select. Raise it to 300 and Daypack Tails Retail, a chain, comes first.','起訂量 100 件，先找 Pebble Paw Select。改成 300 件，第一家會換成連鎖店 Daypack Tails Retail。'],
-      ['Ask who approves the listing and the minimum per colour, then practise with Haruka Sato.','先問誰核准上架、每色最少幾件，再和佐藤練習。']],
+      ['Ask the first question on the card, then practise with Haruka Sato from Pebble Paw Select.','問卡片上的第一句，再和 Pebble Paw Select 的佐藤練習。']],
     uk:[
       ['A client wants an umbrella and a laptop backpack as one welcome gift. You can print on stock, or make a new umbrella.','客戶想把傘和電腦背包做成一份歡迎禮。傘可以現貨加印，也可以整把新做。'],
       ['Start with Alder Quay Gifts. The supply choice changes the talk, not the ranking.','先找 Alder Quay Gifts。供貨方式只改變對話，不改變排名。'],
-      ['Ask who approves each of the two samples, then practise with Eleanor.','先問兩份樣品各由誰批，再和 Eleanor 練習。']],
+      ['Ask the first question on the card, then practise with Eleanor from Alder Quay Gifts.','問卡片上的第一句，再和 Alder Quay Gifts 的 Eleanor 練習。']],
   },
   labelsTitle:['What the labels mean','標籤怎麼讀'],
   tiers:[
@@ -56,7 +56,7 @@ export const guide = {
     'EXW＝出廠價，不含運費；起訂量＝最少要訂多少件；「雙來源」＝有兩筆紀錄，不代表互相獨立；「單一來源」＝只有一筆。'],
   demo:['This is a demo with synthetic data. Company names and websites are made up for the example. The page does not search the web and sends nothing.',
     '這是示範，用的是合成資料，公司名稱和網址都是範例。頁面不會上網搜尋，也不會寄出任何訊息。'],
-  start:['Start the six-step walkthrough','從六步推演開始'],
+  start:['Walk the four steps','跟著四步走一次'],
   go:['Start reading','開始看'],
   list:['Go straight to the list','直接看名單'],
   close:['Close guide','關閉導覽'],

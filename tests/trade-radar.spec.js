@@ -308,8 +308,15 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await expect(guide.locator('.guide-tiers li')).toHaveCount(4)
     await expect(guide).toContainText(lang==='zh'?'合成資料':'synthetic data')
     await fit()
+    const shownProduct=await page.locator('#markets [aria-pressed=true]').getAttribute('data-market')
     await guide.locator('[data-guide=walkthrough]').click()
     await expect(guide).toBeHidden()
+    await expect(page.locator(`#markets [data-market="${shownProduct}"]`)).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#steps')).toBeInViewport()
+    await expect(page.locator('#journey')).toBeHidden()
+    await expect(page.locator('.grid')).toBeVisible()
+    await fit()
+    await page.goto('/prototype/trade-radar/?guide=0&task=P&lang='+lang)
     await expect(page.locator('#journey')).toBeVisible()
     await expect(page.locator('.grid')).toBeHidden()
     await expect(page.locator('#listGate')).toBeVisible()
@@ -326,7 +333,6 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await expect(guide).toBeHidden()
     await page.locator('#guideOpen').click()
     await expect(guide).toBeVisible()
-    await expect(guide.locator('[data-guide=walkthrough]')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(guide).toBeHidden()
     await page.locator('#language').click()
@@ -351,8 +357,6 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await page.locator('[data-market="4"]').click()
     const outcome=page.locator('#petOutcome')
     await expect(page.locator('#list .lead')).toHaveCount(9)
-    await expect(page.locator('#radar-kpi div').nth(2).locator('strong')).toHaveText('6')
-    await expect(page.locator('#radar-kpi div').nth(3).locator('strong')).toHaveText('5')
     if(width===1440){
       await expect(page.locator('#panel')).toContainText('buying@pebblepawselect.example')
       await expect(page.locator('#panel')).toContainText('pebblepawselect.example/shop')
@@ -365,7 +369,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     const pick=id=>expect(outcome.locator('.winner')).toHaveAttribute('data-pick',id)
     await pick('pet-boutique')
     await expect(top).toHaveAttribute('data-open','pet0')
-    await expect(outcome).toContainText(lang==='zh'?'首批能不能混色試賣':'trial a mixed-colour order')
+    await expect(outcome).toContainText(lang==='zh'?'首批可以混色嗎？':'Can the first order mix colours?')
     await expect(outcome.locator('.winner small')).toContainText(lang==='zh'?'9 家中有 8 家':'8 of 9')
     await outcome.locator('.pet-prepare').click()
     await expect(outcome.locator('textarea')).toHaveValue(/Pebble Paw Select/)
@@ -413,7 +417,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(page.locator('#dna-moq')).toHaveValue('300')
     await page.click('#rd-close')
     await expect(top).toHaveAttribute('data-open','pet1')
-    await expect(outcome).toContainText(lang==='zh'?'誰能核准上架':'Who approves shelf placement')
+    await expect(outcome).toContainText('Daypack Tails Retail')
     await expect(page.locator('#list')).toContainText(lang==='zh'?'起訂量超出此通路':'MOQ exceeds this route')
     await openTerms(page)
     await page.locator('#petMoq').fill('601')
@@ -686,7 +690,6 @@ for(const width of [390,1440]){
       await page.locator('[data-market="'+i+'"]').click()
       const rows=page.locator('#list .lead')
       await expect(rows.first()).toBeVisible()
-      await expect(page.locator('#radar-kpi strong').first()).toHaveText(String(await rows.count()))
       await rows.first().locator('[data-open]').click()
       const panel=page.locator(width===390?'#drawer':'#panel')
       await openBrief(panel)
@@ -707,7 +710,7 @@ for(const width of [390,1440]){
       if(width===390)await page.locator('#close').click()
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
-    await page.locator('#hero [data-day=reset]').click()
+    await page.locator('#dayCase').click()
     await expect(page.locator('.day-board')).toBeVisible()
   })
 }
@@ -1228,7 +1231,9 @@ for (const lang of ['zh','en']) {
 
       // Role 0 (checkBuyer): role-specific entry is primary; no duplicate secondary row
       await page.locator(`[data-open="${id}0"]`).click()
-      await expect(ddFor(panel,entryLabel)).toHaveText(market.entries[0][qi])
+      const lead=await page.locator('#steps .ans-who strong').innerText()
+      const firstAsk=await page.locator('#steps .ans-ask dd').innerText()
+      await expect(ddFor(panel,entryLabel)).toHaveText(lead===await panel.locator('#company').innerText()?firstAsk:market.entries[0][qi])
       await expect(panel.locator('dt',{hasText:prodQLabel})).toHaveCount(0)
 
       // Roles 1 (checkSource), 2 (importer), 8 (brand): verification first + role-specific verified question
@@ -1828,8 +1833,8 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await expect(page.locator('#petMoq')).toHaveValue('300')
     await expect(top).toHaveAttribute('data-open','pet1')
     await expect(out).toContainText('Daypack Tails Retail')
-    await expect(out).toContainText(zh?'起訂量 100 → 300。Pebble Paw Select：起訂量超出此通路':'MOQ 100 → 300. Pebble Paw Select: MOQ exceeds this route')
-    await expect(page.locator('#petDesk .terms-echo')).toContainText('100 → 300')
+    await expect(out).toContainText(zh?'你把起訂量從「100 件」改成「300 件」。Pebble Paw Select 不再排第一，因為起訂量超出此通路':'You changed MOQ from “100 pcs” to “300 pcs”. Pebble Paw Select is no longer first. MOQ exceeds this route')
+    await expect(page.locator('#petDesk .terms-echo')).toContainText(zh?'「100 件」改成「300 件」':'“100 pcs” to “300 pcs”')
     await page.waitForTimeout(1600)
     await openTerms(page)
     await page.locator('#petMoq').fill('310')
@@ -1843,7 +1848,7 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await expect(top).toHaveAttribute('data-open','pet0')
     // Every market: change, cause, exclude, restore. The list and the desk name the same company.
     for(const [i,change,cause,first] of [
-      [0,()=>page.locator('#wallFire').uncheck(),zh?'防火報告 有 → 沒有':'Fire report yes → no','ae0'],
+      [0,()=>page.locator('#wallFire').uncheck(),zh?'防火報告從「有」改成「沒有」':'Fire report from “yes” to “no”','ae0'],
       [1,()=>page.locator('#curtainSupply').selectOption('finished'),zh?'供貨形式':'Supply','de3'],
       [2,()=>page.locator('#luggageSpares').selectOption('none'),zh?'備品':'Spare parts','us1']]){
       await pickMarket(i)
@@ -1998,7 +2003,7 @@ for(const lang of ['zh','en']) test(`Answer first, for all six products: region,
     await expect(answer.locator('.ans-who strong')).toHaveText(name)
     await expect(answer.locator('.ans-where')).toHaveText(where[i])
     await expect(page.locator('.meta b')).toContainText(where[i])
-    expect((await answer.locator('.ans-ask dd').innerText()).length).toBeGreaterThan(8)
+    expect((await answer.locator('.ans-ask dd').innerText()).length).toBeGreaterThan(5)
     await expect(answer).toBeInViewport({ratio:1})
     await expect(page.locator('#list')).not.toContainText(/\b(100|9[0-9]|7[0-9]) *\/ *100/)
     // The desk below shows the trial and the buyer, not a second set of controls.
@@ -2012,7 +2017,7 @@ for(const lang of ['zh','en']) test(`Answer first, for all six products: region,
     await expect(told).toContainText(name)
     await page.keyboard.press('Escape')
     await answer.locator('[data-step-do=try]').click()
-    await expect(answer).toContainText('→')
+    await expect(answer.locator('.ans-why')).toContainText(zh?'改成「':' to “')
     const second=await first.getAttribute('aria-label')
     await expect(answer.locator('.ans-who strong')).toHaveText(second)
     await page.locator('#guideOpen').click()

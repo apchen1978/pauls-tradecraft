@@ -667,27 +667,14 @@ export function buildLiveCsv(items, zh = true) {
   return '\uFEFF' + rows.join('\r\n')
 }
 
-export function renderLiveExpandCard(host, { shownProduct, shownCountry, count, zh }) {
+export function renderLiveExpandCard(host, { shownProduct, shownCountry, zh }) {
   if (!host) return
-  const title = zh
-    ? '想找「你自己的產品」的真實海外公司？'
-    : 'Want real overseas companies for your own product?'
-  const body = zh
-    ? `公開示範區先用 ${count} 家範例讓你體驗篩選與把關。想換成自己的產品與市場？免寫程式——直接帶走整理好的「找買家指令」貼進你平常用的 ChatGPT、Gemini 或 DeepSeek，或貼入自己的 Gemini API Key 在這裡直接搜「${shownProduct} × ${shownCountry}」的真實公司。`
-    : `This demo uses ${count} sample leads so you can explore the workflow keyless. To search your own product: copy a ready-to-paste buyer prompt into ChatGPT, Gemini, or DeepSeek—or paste your own Gemini API key to search "${shownProduct} · ${shownCountry}" live right here.`
-  const cta = zh ? '開啟三種找真實公司的方式' : 'See 3 ways to find real companies'
-  const pill = zh ? '零程式上手 · 支援真實搜尋' : 'NO-CODE READY · LIVE DISCOVERY'
-
+  // One line: the plain page first. The full prompt, the API key and the developer format sit behind "Advanced".
+  const lang = zh ? 'zh' : 'en'
   host.hidden = false
-  host.innerHTML = `<div class="live-expand-head">
-      <span class="live-pill">${pill}</span>
-      <h3>${esc(title)}</h3>
-    </div>
-    <p>${esc(body)}</p>
-    <div class="live-expand-actions">
-      <button type="button" class="live-expand-btn" data-open-api-blueprint="1">${esc(cta)} →</button>
-      <small>${zh ? '示範區維持離線 · 金鑰絕不存檔或上傳至本站' : 'Demo stays offline · API keys are never saved or sent to this site'}</small>
-    </div>`
+  host.innerHTML = `<p>${esc(zh ? `想找「${shownProduct} × ${shownCountry}」的真實公司？` : `Want real companies for "${shownProduct} · ${shownCountry}"?`)}
+      <a href="find/?lang=${lang}">${zh ? '換一個詞，複製貼給你平常用的 AI →' : 'Change one word, then paste it into the AI you use →'}</a></p>
+    <button type="button" class="live-expand-btn" data-open-api-blueprint="1">${zh ? '進階做法' : 'Advanced'}</button>`
 }
 
 function renderLiveResultsMarkup(liveState, zh) {
