@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 262492, meshes: 146 }),
+  scene: Object.freeze({ vertices: 262500, meshes: 146 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -155,5 +155,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-23", change: "evening Lounge and window-seat warmth: two feathered sconce washes on the taupe plaster above the banquette pictures, a soft pool on the Lounge rug and a second pool on the window-seat rug (one merged mesh, +16 vertices, +1 mesh); hidden in the day moods, so the opening draw calls stay 75 / 65; caps unchanged", vertices: 261890, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "red-brick shelves: real cafe sizes and clustered props, hollow welded mugs, and a tighter bottle-glass mask so pothos leaves stay matte; same batches, +558 vertices, meshes and opening draw calls unchanged", vertices: 262448, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "shelf defect pass: canister and mug bands sit outside the lathe walls, books show cloth spines, and the upper-right water station no longer overlaps the pothos, tumbler or bud vase; +44 vertices, meshes and opening draw calls unchanged", vertices: 262492, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-24", change: "cat corner: the golden-hour floor sun patch is a softer amber dapple on the open wood in front of the basket, and the rattan basket and olive food mat join the existing contact-shadow batch; +8 vertices, meshes and opening draw calls unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

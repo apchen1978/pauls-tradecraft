@@ -4362,6 +4362,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const MAT = { x: -2.06, z: 3.30, w: 0.48, d: 0.30, t: 0.004 }, MAT_TOP = NOOK_FLOOR + MAT.t;
     part("olive", new THREE.BoxGeometry(MAT.w, MAT.t, MAT.d).translate(MAT.x, NOOK_FLOOR + MAT.t / 2, MAT.z), { tile: 0.6 });
     registerSupport("cat-mat-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
+    addContactShadow(CAT_NOOK.x, CAT_NOOK.z, 0.76, 0.76, NOOK_FLOOR + 0.001);
+    addContactShadow(MAT.x, MAT.z, 0.52, 0.34, NOOK_FLOOR + 0.001);
     const matSurface = { shape: "rect", x0: MAT.x - MAT.w / 2, x1: MAT.x + MAT.w / 2, z0: MAT.z - MAT.d / 2, z1: MAT.z + MAT.d / 2, y: MAT_TOP };
     const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]]; // outer wall, rolled rim, inner wall, inner floor
     const foodBowl = { x: -2.17, z: 3.30, scale: 1 }, waterBowl = { x: -1.955, z: 3.30, scale: 1.15 };
@@ -4449,16 +4451,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     // the sun on the basket: two soft additive patches (cushion height and floor) and a little warmth on the cat; hidden until a mood with sun asks for them
     { const canvas = document.createElement("canvas"); canvas.width = 128; canvas.height = 128; const g = canvas.getContext("2d");
-      const wash = g.createRadialGradient(64, 64, 0, 64, 64, 64); wash.addColorStop(0, "rgba(255,255,255,1)"); wash.addColorStop(0.45, "rgba(255,255,255,0.55)"); wash.addColorStop(1, "rgba(255,255,255,0)");
+      const wash = g.createRadialGradient(64, 64, 0, 64, 64, 64); wash.addColorStop(0, "rgba(255,236,196,0.70)"); wash.addColorStop(0.32, "rgba(255,220,160,0.38)"); wash.addColorStop(0.68, "rgba(255,206,140,0.12)"); wash.addColorStop(1, "rgba(255,196,120,0)");
       g.fillStyle = wash; g.fillRect(0, 0, 128, 128);
       const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
-      const onCushion = new THREE.PlaneGeometry(0.60, 0.60).rotateX(-Math.PI / 2).translate(CAT_NOOK.x, CUSHION_TOP + 0.002, CAT_NOOK.z);
-      const onFloor = new THREE.PlaneGeometry(1.25, 0.80).rotateX(-Math.PI / 2).rotateY(-0.35).translate(CAT_NOOK.x + 0.25, NOOK_FLOOR + 0.002, CAT_NOOK.z - 0.05);
-      const patch = new THREE.Mesh(mergeGeometries([onCushion, onFloor].map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry))), new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.5, 1.0, 0.55), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      const onCushion = new THREE.PlaneGeometry(0.56, 0.56).rotateX(-Math.PI / 2).translate(CAT_NOOK.x, CUSHION_TOP + 0.002, CAT_NOOK.z);
+      const onFloor = new THREE.PlaneGeometry(0.92, 0.62).rotateX(-Math.PI / 2).rotateY(-0.48).translate(CAT_NOOK.x + 0.10, NOOK_FLOOR + 0.002, CAT_NOOK.z - 0.30);
+      const patch = new THREE.Mesh(mergeGeometries([onCushion, onFloor].map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry))), new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.0, 0.68, 0.30), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: true }));
       patch.name = "cat-sun-patch"; patch.renderOrder = 2; patch.visible = false; patch.castShadow = false; patch.receiveShadow = false; patch.raycast = () => {}; scene.add(patch);
       let level = 0;
       const warmCat = () => { const m = catRef.group?.userData.sunMaterial; if (m) { m.emissive.setRGB(1.0, 0.55, 0.22); m.emissiveIntensity = level * 0.2; } };
-      catRef.setSun = (next, instant) => { level = next; patch.visible = next > 0.03; patch.material.opacity = next * 0.55; warmCat(); if (instant) render(); };
+      catRef.setSun = (next, instant) => { level = next; patch.visible = next > 0.03; patch.material.opacity = next * 0.25; warmCat(); if (instant) render(); };
       catRef.warmCat = warmCat; }
     // the cat itself: one mesh, loaded after the first frame
     afterFirstFrame.push(() => import("./cat.js?v=auto").then(({ loadCat }) => loadCat()).then((cat) => {
