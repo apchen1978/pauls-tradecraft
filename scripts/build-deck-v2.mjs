@@ -3,6 +3,12 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { naiveRank, rankSuppliers } from '../public/prototype/supplier-scorecard/model.js';
+import { profiles } from '../public/prototype/supplier-scorecard/content.js';
+
+// `--only=4,5` redraws just those slides (WebP, plus one single-page PDF each in the temp folder) and leaves the full PDFs alone.
+const only = (process.argv.find((arg) => arg.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean).map(Number);
+const wanted = only.length ? only : [1, 2, 3, 4, 5, 6, 7, 8];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -19,9 +25,10 @@ function dataUri(filePath, mime) {
   return `data:${mime};base64,${b64}`;
 }
 
-function pngShotAsJpegUri(filePath) {
+// box: keep only this part of the capture (left, top, right, bottom), at the same 3:2 shape.
+function pngShotAsJpegUri(filePath, box = '') {
   const tmpJpg = filePath.replace(/\.png$/i, '.jpg');
-  execFileSync('python', ['-c', `from PIL import Image; im = Image.open(r'${filePath}').convert('RGB'); im.thumbnail((1500, 1000), Image.Resampling.LANCZOS); im.save(r'${tmpJpg}', 'JPEG', quality=88, optimize=True)`]);
+  execFileSync('python', ['-c', `from PIL import Image; im = Image.open(r'${filePath}').convert('RGB')${box ? `.crop((${box}))` : ''}; im.thumbnail((1500, 1000), Image.Resampling.LANCZOS); im.save(r'${tmpJpg}', 'JPEG', quality=88, optimize=True)`]);
   return dataUri(tmpJpg, 'image/jpeg');
 }
 
@@ -29,8 +36,8 @@ const imgs = {
   coverDeck: dataUri(path.join(rootDir, 'public', 'images', 'cover-deck-v2.webp'), 'image/webp'),
   harbor: dataUri(path.join(rootDir, 'public', 'gallery', 'assets', 'modern-harbor.webp'), 'image/webp'),
   cafeWide: dataUri(path.join(rootDir, 'public', 'gallery', 'assets', 'roomverse-room04-shanghai-slowly-cover-v3-wide.webp'), 'image/webp'),
-  s01_zh: pngShotAsJpegUri(path.join(shotsDir, '01-zh.png')),
-  s01_en: pngShotAsJpegUri(path.join(shotsDir, '01-en.png')),
+  s01_zh: pngShotAsJpegUri(path.join(shotsDir, '01-zh.png'), '161, 215, 2239, 1600'), // starts below the page's own bar and a half-cut paragraph
+  s01_en: pngShotAsJpegUri(path.join(shotsDir, '01-en.png'), '161, 215, 2239, 1600'),
   s02_zh: pngShotAsJpegUri(path.join(shotsDir, '02-zh.png')),
   s02_en: pngShotAsJpegUri(path.join(shotsDir, '02-en.png')),
   s03_zh: pngShotAsJpegUri(path.join(shotsDir, '03-zh.png')),
@@ -41,6 +48,47 @@ const imgs = {
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Slide 05. The two sample factories are the opening rows of the "bring your own factories" table in the Supplier Scorecard (customRows in its app.js);
+// every score is worked out by the scorecard's own model, so the slide cannot drift from the tool.
+function factoryScores() {
+  const claimed = (score) => ({ score, level: 'claimed' }), verified = (score) => ({ score, level: 'verified' });
+  const factory = (id, certification, quality, delivery, cost) => ({
+    id,
+    gates: { certification: { status: certification }, capacity: { status: 'pass' }, traceability: { status: 'pass' } },
+    data: { quality, delivery, cost, compliance: certification === 'pass' ? verified(4) : { score: null, level: 'unknown' }, finance: claimed(3), cooperation: claimed(4) },
+  });
+  const rows = [factory('A', 'pass', verified(4), verified(4), verified(3)), factory('B', 'unknown', claimed(5), claimed(5), verified(5))];
+  const face = naiveRank(profiles[0], rows), checked = rankSuppliers(profiles[0], rows).ranked;
+  return Object.fromEntries(rows.map(({ id }) => {
+    const range = checked.find((entry) => entry.id === id);
+    return [id, { face: Math.round(face.find((entry) => entry.id === id).score), low: Math.round(range.low), high: Math.round(range.high), eligible: range.eligibility === 'eligible' }];
+  }));
+}
+
+function factoryChart(isZh) {
+  const { A, B } = factoryScores();
+  if (!(B.face > A.face && A.eligible && !B.eligible)) throw new Error('Slide 05: the scores no longer support its headline');
+  // Type is large on purpose: on a phone the whole slide is about 370 px wide.
+  const x = (score) => 340 + (score - 50) * 12, ink = '#f4efe6', soft = 'rgba(244,239,230,0.72)', gold = '#d8b25c', side = 1000;
+  const t = (px, py, text, size, fill, extra = '') => `<text x="${px}" y="${py}" font-size="${size}" fill="${fill}" ${extra}>${esc(text)}</text>`;
+  const ticks = [50, 60, 70, 80, 90, 100].map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="40" y2="410" stroke="rgba(244,239,230,0.10)"/>${t(x(v), 446, v, 22, soft, 'text-anchor="middle"')}`).join('');
+  const row = (y, name, score, lead, verdict, reason) => `
+    ${t(0, y + 12, name, 34, lead ? ink : soft, 'font-weight="600"')}
+    <rect x="${x(score.low)}" y="${y - 14}" width="${x(score.high) - x(score.low)}" height="28" fill="${lead ? gold : 'rgba(244,239,230,0.18)'}"/>
+    ${t(x(score.low) - 12, y + 9, score.low, 26, lead ? gold : soft, 'text-anchor="end"')}
+    ${score.high === score.face ? '' : t(x(score.high) + 12, y + 9, score.high, 26, soft)}
+    <line x1="${x(score.face)}" x2="${x(score.face)}" y1="${y - 28}" y2="${y + 14}" stroke="${ink}" stroke-width="4"/>
+    ${t(x(score.face), y - 44, `${isZh ? '帳面' : 'Face score'} ${score.face}`, lead ? 28 : 40, ink, `text-anchor="middle" font-weight="${lead ? 500 : 700}"`)}
+    ${t(side, y - 6, verdict, 36, lead ? gold : ink, 'font-weight="700"')}
+    ${t(side, y + 34, reason, 25, soft)}`;
+  return `<svg width="1424" height="500" viewBox="0 0 1424 500" style="display:block;font-variant-numeric:tabular-nums;" font-family="inherit" role="img">
+    ${ticks}
+    ${row(138, isZh ? '工廠乙（低價）' : 'Factory B (low price)', B, false, isZh ? '先補文件' : 'Documents first', isZh ? '認證待核實，品質與交期只有自述' : 'Certification still pending')}
+    ${row(312, isZh ? '工廠甲' : 'Factory A', A, true, isZh ? '建議主力' : 'Suggested lead', isZh ? '認證通過，品質與交期已驗證' : 'Certified, delivery verified')}
+    ${t(x(50), 490, isZh ? '滿分 100。直線是帳面分數，橫條是查證後可能落在的範圍。' : 'Out of 100. Line: face score. Bar: where it may land once checked.', 22, soft)}
+  </svg>`;
 }
 
 function buildSlideHtml(lang, index) {
@@ -249,7 +297,7 @@ function buildSlideHtml(lang, index) {
         </div>
       </div>
       <footer class="foot">
-        <span>${isZh ? '實際線上示範介面擷取（虛構情境資料・非真實商業成果）' : 'LIVE PROTOTYPE CAPTURES (SYNTHETIC DEMO DATA · NOT CLAIMED ROI)'}</span>
+        <span>${isZh ? '示範介面擷取 · 示範資料，成效未驗證' : 'LIVE PROTOTYPE CAPTURES (SYNTHETIC DEMO DATA · NOT CLAIMED ROI)'}</span>
         <span class="num">04 / 08</span>
       </footer>
     `;
@@ -257,40 +305,14 @@ function buildSlideHtml(lang, index) {
     theme = 'dark';
     inner = `
       <div>
-        <p class="eyebrow">05 · ${isZh ? '商務作品鏈 03 → 04 · 現金測壓與工廠評級' : 'WORKFLOW PROOF 03 → 04 · CASH TIMING & SUPPLIER GATES'}</p>
-        <h2 class="serif" style="margin-top:16px;font-size:${isZh ? '44px' : '42px'};line-height:1.15;font-weight:600;color:#f6f1e7;">
-          ${isZh ? '把出口前費用與現金暴露算實，別被「低價最高分」帶偏' : 'Test cash timing live, and let evidence gates outrank raw low-price scores'}
+        <p class="eyebrow">05 · ${isZh ? '商務作品鏈 03 → 04' : 'WORKFLOW PROOF 03 → 04'}</p>
+        <h2 class="serif" style="margin-top:16px;font-size:${isZh ? '52px' : '48px'};line-height:1.15;font-weight:600;color:#f6f1e7;">
+          ${isZh ? '分數最高的工廠，這次還不能當主力' : 'The top-scoring factory cannot lead this order yet'}
         </h2>
       </div>
-      <div style="display:grid;grid-template-columns:735px 1fr;gap:36px;margin:14px 0 8px;align-items:start;">
-        <div style="display:flex;flex-direction:column;">
-          <div class="shot-frame" style="width:735px;aspect-ratio:3/2;">
-            <img src="${ui03}" alt="" />
-          </div>
-          <p style="margin-top:14px;font-size:16px;color:rgba(244,239,230,0.85);">
-            <strong style="color:#d4a017;">${isZh ? '03｜毛利與現金流試算台' : '03 | Trade Profit Navigator'}</strong> · ${isZh ? '即調出口前費用與訂金，看清現金缺口與優先槓桿' : 'Live adjustment of pre-export cost & deposit leverage'}
-          </p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:16px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 20px;border-radius:12px;background:rgba(244,239,230,0.06);border:1px solid rgba(212,160,23,0.34);">
-            <div>
-              <span style="font-size:12px;letter-spacing:0.1em;color:rgba(244,239,230,0.62);">${isZh ? '只看分數第一名' : 'NAIVE SCORE #1'}</span>
-              <div style="margin-top:4px;font-size:24px;font-weight:700;color:#e59987;">${isZh ? '工廠乙（低價） 86' : 'Factory B 86'}</div>
-              <span style="font-size:13px;color:rgba(244,239,230,0.68);">${isZh ? '認證未過・自述偏多 → 暫不作為主力' : 'Unverified cert ・ withheld from primary'}</span>
-            </div>
-            <div style="border-left:1px solid rgba(244,239,230,0.16);padding-left:18px;">
-              <span style="font-size:12px;letter-spacing:0.1em;color:#d4a017;font-weight:700;">${isZh ? '門檻＋證據建議主力' : 'EVIDENCE PRIMARY'}</span>
-              <div style="margin-top:4px;font-size:24px;font-weight:700;color:#7de0b1;">${isZh ? '工廠甲 71–76' : 'Factory A 71–76'}</div>
-              <span style="font-size:13px;color:rgba(244,239,230,0.78);">${isZh ? '認證與產能通過・證據區間完整' : 'Passed gates ・ verified evidence band'}</span>
-            </div>
-          </div>
-          <div class="shot-frame" style="width:100%;aspect-ratio:3/2;max-height:368px;">
-            <img src="${ui04}" alt="" />
-          </div>
-        </div>
-      </div>
+      ${factoryChart(isZh)}
       <footer class="foot">
-        <span>${isZh ? '示範設定（例：35% 報價毛利基準）僅供模擬試算，非業務承諾或底線保證' : 'DEMO SETTINGS ONLY (35% ILLUSTRATIVE QUOTE BASELINE) · NO GUARANTEED RETURNS'}</span>
+        <span>${isZh ? '示範資料，成效未驗證 · 權重採穩定補貨型 · 現金時間差另見 03 毛利與現金流試算台' : 'Sample data, outcomes unverified · Steady-replenishment weights · Cash timing: see work 03, Trade Profit Navigator'}</span>
         <span class="num">05 / 08</span>
       </footer>
     `;
@@ -437,10 +459,10 @@ function buildPrintDeckHtml(lang) {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: only.length ? 2 : 1 });
 
 for (const lang of ['zh', 'en']) {
-  for (let i = 1; i <= 8; i++) {
+  for (const i of wanted) {
     const html = buildSlideHtml(lang, i);
     await page.setContent(html, { waitUntil: 'load' });
     await page.waitForTimeout(120);
@@ -457,6 +479,14 @@ for (const lang of ['zh', 'en']) {
       (ogPngPath ? `; im.resize((1467, 826), Image.Resampling.LANCZOS).save(r'${ogPngPath}', 'PNG', optimize=True)` : '')
     ]);
     console.log(`Rendered ${lang}-${num}.webp`);
+  }
+
+  if (only.length) {
+    for (const i of only) {
+      await page.setContent(buildSlideHtml(lang, i), { waitUntil: 'load' });
+      await page.pdf({ path: path.join(tmpPngDir, `${lang}-${String(i).padStart(2, '0')}.pdf`), width: '1600px', height: '900px', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+    }
+    continue;
   }
 
   // Export multi-page 16:9 PDF
@@ -476,5 +506,5 @@ for (const lang of ['zh', 'en']) {
 }
 
 await browser.close();
-rmSync(tmpPngDir, { recursive: true, force: true });
+if (!only.length) rmSync(tmpPngDir, { recursive: true, force: true });
 console.log('Deck v2 build complete.');

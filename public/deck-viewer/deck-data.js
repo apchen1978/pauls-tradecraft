@@ -58,8 +58,8 @@ export const DECK_META = {
       {
         no: "05",
         tag: "03 → 04 實證",
-        title: "後端把關：算清現金時間差與工廠風險",
-        speakerNote: "03 讓負責人直接調動費用與訂金看現金壓力；04 示範『總分最高 86 的低價廠，為什麼不能輕易交給它主力單』。",
+        title: "分數最高的工廠，這次還不能當主力",
+        speakerNote: "03 讓負責人直接調動費用與訂金看現金壓力；04 示範帳面最高 86 分的低價廠，為什麼還不能接主力單：認證待核實，查證後可能落在 61 到 93 分；工廠甲則穩穩落在 71 到 76。",
         actionLabel: "試玩 04 供應商評級台",
         actionHref: "/prototype/supplier-scorecard/?lang=zh",
       },
@@ -147,8 +147,8 @@ export const DECK_META = {
       {
         no: "05",
         tag: "03 → 04 Proof",
-        title: "Back-end check: cash timing and supplier risk",
-        speakerNote: "Work 03 tests cash exposure live; Work 04 demonstrates why the highest raw score factory (86) loses primary allocation when gates fail.",
+        title: "The top-scoring factory cannot lead this order yet",
+        speakerNote: "Work 03 tests cash exposure live; Work 04 shows why the factory with the highest face score (86) cannot lead yet: its certification is pending, so it may land anywhere from 61 to 93, while Factory A holds at 71 to 76.",
         actionLabel: "Try 04 Supplier Scorecard",
         actionHref: "/prototype/supplier-scorecard/?lang=en",
       },
