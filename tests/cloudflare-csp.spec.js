@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const origin = "https://static.cloudflareinsights.com";
 const routes = ["/", "/prototype/ai-funnel/", "/prototype/alishan-tea-concierge/",
-  "/prototype/enterprise-ai-path/", "/prototype/supplier-scorecard/"];
+  "/prototype/enterprise-ai-path/", "/prototype/supplier-scorecard/", "/prototype/trade-radar/walk/", "/prototype/trade-radar/find/",
+  "/prototype/trade-radar/fob-or-cif/", "/prototype/trade-radar/story/", "/prototype/trade-radar/story/en/"];
 
 for (const path of routes) {
   test(`Cloudflare beacon paths and CSP boundaries on ${path}`, async ({ page }) => {
@@ -31,7 +32,9 @@ for (const path of routes) {
     expect(result).toEqual({ loaded: [true, true, false], count: 2, inline: false });
     const expectedConnect = path === "/prototype/alishan-tea-concierge/"
       ? /connect-src 'self' https:\/\/generativelanguage\.googleapis\.com(?:;|$)/
-      : /connect-src 'self'(?:;|$)/;
+      : /find|fob-or-cif/.test(path)
+        ? /connect-src 'self' https:\/\/api\.deepseek\.com https:\/\/api\.openai\.com https:\/\/generativelanguage\.googleapis\.com https:\/\/api\.anthropic\.com(?:;|$)/
+        : /connect-src 'self'(?:;|$)/;
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]'))
       .toHaveAttribute("content", expectedConnect);
   });
