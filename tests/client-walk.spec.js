@@ -33,7 +33,7 @@ for (const [width, lang] of [[1280, "zh"], [390, "en"], [320, "zh"]]) {
     await expect(page.locator(".verdict")).toHaveClass(/hold/);
     await expect(page.locator(".causes li")).toHaveCount(5);
     await expect(page.locator(".bag .miss")).toHaveCount(1);
-    await page.locator(".yours a").click();
+    await page.locator(".yours a").last().click();
     await expect(page.locator("[data-follow=profile]")).toHaveAttribute("aria-pressed", "true");
     expect(errors).toEqual([]);
   });

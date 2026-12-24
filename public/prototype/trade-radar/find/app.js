@@ -1,5 +1,6 @@
 import { FOLLOW, instruction } from './prompt.js?v=2'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
+import { load, save } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),copied=false
@@ -12,7 +13,8 @@ const SHOW={
   first:l=>['../../trade-show-samples/?lang='+l,['手上三張名片，先聯絡誰','Three business cards. Who comes first?'],['展後送樣決策','The Sample Decision']],
   reply:l=>['../../the-unanswered-email/?lang='+l,['客戶問了一句，沒人回，後來怎麼了','A client asked, nobody answered. What happened next?'],['那封沒有回的信','The Email Nobody Answered']],
   profit:l=>['../../after-rate-decision/?lang='+l,['成本、匯率、關稅變了，利潤還剩多少','Costs, exchange rates and tariffs move. What profit is left?'],['一碼之後','After the Rate Decision']]}
-const form={product:PRODUCTS[0][zh?0:1],market:MARKETS[0][zh?0:1],special:''}
+const deal=load(),form={product:deal.product||PRODUCTS[0][zh?0:1],market:deal.market||MARKETS[0][zh?0:1],special:deal.special}
+const going=()=>`${form.product.trim()||'…'} → ${form.market.trim()||'…'}`
 // A real run on 2026-12-24. We opened the pages it cited; what each page really says is written here in our own words.
 const RUN=[
   {name:'Tealife',href:'https://japanesetea.sg/to-suppliers/',what:['官網寫著歡迎日本茶的供應商來談，不過茶一定要是日本產的。','Its site welcomes suppliers of Japanese tea, but the tea must come from Japan.'],ask:['第一次最少要進多少？','What is the smallest first order?']},
@@ -62,10 +64,11 @@ function draw(){
     ${desk.follow()}
     <ul><li>${t('先點開它給的網頁，看是不是真的這樣寫。','Open the pages it gives you and see if they really say so.')}</li>
       <li>${t('不要貼上客戶名單、底價和銀行帳號。','Do not paste in client lists, your lowest price or bank details.')}</li></ul>
+    <div class="carry"><p><b>${t('有想先問的那一家了？','Have one company to ask first?')}</b> ${t('放進「這筆生意」小卡，回答六題，看現在先做哪一件事。','Put it on your deal card, answer six questions and see the one thing to do now.')}</p><button type="button" id="carry"><span id="going">${esc(going())}</span> ${t('放進小卡','Put it on the card')} →</button></div>
     <p><a href="../fob-or-cif/?lang=${zh?'zh':'en'}">${t('客人有興趣，要報價了？看「FOB 還是 CIF？」','They are interested and want a price? See “FOB or CIF?”')} →</a></p>
     <p><a href="../story/${zh?'':'en/'}">${t('找到客戶以後呢？看《秀琴姐的雷達》','And after you find a client? Read Xiuqin’s Radar')} →</a></p></section>`
 }
-const fresh=()=>{$('#text').innerHTML=marked();if(copied){copied=false;$('#copy').textContent=t('複製這段話','Copy this')}
+const fresh=()=>{$('#text').innerHTML=marked();$('#going').textContent=going();if(copied){copied=false;$('#copy').textContent=t('複製這段話','Copy this')}
   for(const k of ['product','market']) for(const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed',String(b.dataset[k]===form[k]))}
 document.addEventListener('input',e=>{if(desk.input(e)) return
   if(e.target.id in form){form[e.target.id]=e.target.value;fresh()}})
@@ -73,6 +76,7 @@ document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||desk.click(b)) return
   for(const k of ['product','market']) if(b.dataset[k]!==undefined){form[k]=b.dataset[k];$('#'+k).value=form[k];return fresh()}
+  if(b.id==='carry'){const client=$('#company')?.value.trim();save({product:form.product,market:form.market,special:form.special,...(client?{client}:{})});location.href=`../deal/?lang=${zh?'zh':'en'}`;return}
   if(b.id==='copy'){copied=true;return desk.copy(b,instruction(form,zh),'#text')}
   if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};form.product=swap(PRODUCTS,form.product);form.market=swap(MARKETS,form.market);zh=!zh;copied=false;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })

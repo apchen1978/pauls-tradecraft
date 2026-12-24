@@ -1,0 +1,16 @@
+// One deal, carried from page to page. It lives in this browser only and is saved when the visitor presses a button.
+// Everything read back is cleaned again: the store can hold anything.
+const KEY='radar-deal',TEXT={product:60,market:40,special:120,client:60,from:40,to:40},NUMS=['goods','freight','insurance','profit'],SIX=['fit','volume','power','pay','reorder','reach']
+const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f【】]/g,' ').replace(/\s+/g,' ').trim().slice(0,n):''
+export function clean(raw){
+  const r=raw&&typeof raw==='object'?raw:{},d={known:{},six:{},friend:['yes','no','unknown'].includes(r.friend)?r.friend:''}
+  for(const [k,n] of Object.entries(TEXT)) d[k]=text(r[k],n)
+  for(const k of NUMS){const v=r.known?.[k];if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e8) d.known[k]=v}
+  for(const k of SIX){const x=r.six?.[k];if([1,3,5].includes(x?.v)) d.six[k]={v:x.v,by:x.by==='known'?'known':'guess'}}
+  return d
+}
+export const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch{return clean()}}
+export const has=d=>!!(d.product||d.market||d.client||Object.keys(d.six).length||Object.keys(d.known).length)
+// Returns false when the browser will not keep it, so the page can say so.
+export const save=part=>{try{localStorage.setItem(KEY,JSON.stringify(clean({...load(),...part})));return true}catch{return false}}
+export const forget=()=>{try{localStorage.removeItem(KEY)}catch{}}
