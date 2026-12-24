@@ -7,7 +7,9 @@ const say=()=>{const zh=root.lang!=='en',name=zh?'秀琴姐的雷達':'Xiuqin’
   card.querySelector('i').textContent=zh?'每家公司都有一套自己的雷達，只是長在老員工的腦袋裡。':'Every company has its own radar. It lives in the heads of the people who have been there longest.'
   card.querySelector('em').textContent=go
   const next=document.getElementById('storyCard2');next.href=zh?'story-xiaoqing/':'story-xiaoqing/en/'
-  next.querySelector('b').textContent=zh?'小晴的雷達':'Xiaoqing’s Radar'
+  const door2=document.getElementById('storyDoor2'),name2=zh?'小晴的雷達':'Xiaoqing’s Radar';door2.href=next.href
+  door2.setAttribute('aria-label',name2+(zh?'：看故事':': read the story'))
+  door2.querySelector('span').textContent=next.querySelector('b').textContent=name2
   next.querySelector('i').textContent=zh?'爸爸閃到腰那天，公司的雷達也躺平了。':'The day Dad threw out his back, the company’s radar went down with him.'
   next.querySelector('em').textContent=go
   const find=document.getElementById('findCard');find.href='find/?lang='+(zh?'zh':'en')
