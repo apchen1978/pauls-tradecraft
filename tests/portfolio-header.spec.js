@@ -90,6 +90,11 @@ for (const width of [390, 1440]) {
       const trigger = page.locator("header button[aria-expanded]");
       const menu = page.locator("#portfolio-destinations");
       const href = `/?lang=${lang}&view=more#garage-branch-light-tech`;
+      const explore = page.locator("#explore-work");
+      await expect(explore.locator(`a[href="${href}"]`)).toContainText("MG");
+      const more = explore.locator(`a[href="/?lang=${lang}&view=more"]`);
+      await expect(more).toContainText(lang === "en" ? "How many days are left?" : "還夠用幾天？");
+      await expect(more).not.toContainText("MG");
       await trigger.click();
       const link = menu.locator(`a[href="${href}"]`);
       await expect(link).toHaveCount(1);
