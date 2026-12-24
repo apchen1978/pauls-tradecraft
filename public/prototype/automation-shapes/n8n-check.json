@@ -1,0 +1,49 @@
+{
+  "test": "n8n CLI synthetic rules only",
+  "version": "2.50.20",
+  "status": "success",
+  "startedAt": "2026-12-24T17:12:51.135Z",
+  "stoppedAt": "2026-12-24T17:12:52.243Z",
+  "cases": [
+    {
+      "case": "sample",
+      "quantity": 150,
+      "decisionAuthority": "副總",
+      "payment": "賣完再付",
+      "reorder": null,
+      "route": "HUMAN_REVIEW",
+      "risk": "PAYMENT_TERMS",
+      "sendEmail": false,
+      "requiresHuman": true,
+      "source": "synthetic-rule-smoke-test",
+      "assertion": "PASS"
+    },
+    {
+      "case": "polite",
+      "quantity": null,
+      "decisionAuthority": null,
+      "payment": null,
+      "reorder": null,
+      "route": "NO_CONFIRMED_PROGRESS",
+      "risk": null,
+      "sendEmail": false,
+      "requiresHuman": true,
+      "source": "synthetic-rule-smoke-test",
+      "assertion": "PASS"
+    },
+    {
+      "case": "bank",
+      "quantity": null,
+      "decisionAuthority": null,
+      "payment": null,
+      "reorder": null,
+      "route": "STOP_VERIFY_BANK_CHANGE",
+      "risk": "BANK_CHANGE",
+      "sendEmail": false,
+      "requiresHuman": true,
+      "source": "synthetic-rule-smoke-test",
+      "assertion": "PASS"
+    }
+  ],
+  "external_calls": "No external integration nodes, no configured LLM or email"
+}

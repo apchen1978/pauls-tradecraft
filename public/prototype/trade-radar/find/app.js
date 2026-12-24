@@ -63,6 +63,7 @@ function draw(){
     <p>${t('不用貼回來給我們。在<b>同一個對話</b>裡接著問，你的 AI 記得剛才查過什麼。','No need to bring it back to us. Go on in the <b>same conversation</b>. Your AI remembers what it just looked up.')}</p>
     ${desk.follow()}
     <ul><li>${t('先點開它給的網頁，看是不是真的這樣寫。','Open the pages it gives you and see if they really say so.')}</li>
+      <li>${t('要的家數多，就買現成的名單或進出口紀錄，讓 agent 每週比對一次。先聯絡誰，還是你挑。','Need many more? Buy a ready-made list or trade records and let an agent compare them each week. You still choose whom to contact.')}</li>
       <li>${t('不要貼上客戶名單、底價和銀行帳號。','Do not paste in client lists, your lowest price or bank details.')}</li></ul>
     <div class="carry"><p><b>${t('有想先問的那一家了？','Have one company to ask first?')}</b> ${t('放進「這筆生意」小卡，回答六題，看現在先做哪一件事。','Put it on your deal card, answer six questions and see the one thing to do now.')}</p><button type="button" id="carry"><span id="going">${esc(going())}</span> ${t('放進小卡','Put it on the card')} →</button></div>
     <p><a href="../fob-or-cif/?lang=${zh?'zh':'en'}">${t('客人有興趣，要報價了？看「FOB 還是 CIF？」','They are interested and want a price? See “FOB or CIF?”')} →</a></p>

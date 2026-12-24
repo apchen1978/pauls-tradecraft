@@ -14,6 +14,8 @@ const LABEL={new:['先從第一封信開始','Start with the first message'],go:
 
 const question=(k,i)=>{const x=SIX[k],a=deal.six[k];return `<fieldset data-six="${k}"><legend><b>${i+1}</b>${two(x.q)}</legend><div class="opts">${x.picks.map(([v,s])=>`<button type="button" data-set="${v}" aria-pressed="${a?.v===v}">${two(s)}</button>`).join('')}<button type="button" data-set="0" class="none" aria-pressed="${!a}">${two(x.none??['還沒問','Not asked yet'])}</button></div>
   ${a&&k!=='reach'?`<label class="sure"><input type="checkbox" data-known="${k}" ${a.by==='known'?'checked':''}> <span>${t('這是他親口說的，或我查到的','They told me this, or I checked it')}</span></label>`:''}</fieldset>`}
+// Who does what, said once, where the work is.
+const HAND={ask:['草稿可以請 agent 先寫，你看過再寄。','An agent can write the draft. You read it before it goes.'],fix:['這一件要你自己談，不要交出去。','This one is yours to settle. Do not hand it over.'],pack:['規格和樣品卡請 agent 先填，價格和日期留給你。','Let an agent fill in the spec and sample cards. Leave the price and dates to you.']}
 function next(){
   const n=now(deal.six),x=n.on&&SIX[n.on],name=n.on&&two(dim(n.on).name),l=lang()
   const [title,why]=n.do==='fix'?[two(x.low),t(`因為「${name}」這一角太低，先處理它，其他的可以等。`,`“${name}” is too low. Deal with it first. The rest can wait.`)]
@@ -22,6 +24,7 @@ function next(){
     :[t(`先問一題：${name}`,`Ask one thing: ${name}`),deal.six[n.on]?t('這一角只問到一半，再問深一點。','You have half of this corner. Ask a little more.'):t('這一角還是空的。一次只問一題，他比較願意回。','This corner is still empty. One question at a time gets more replies.')]
   return `<p class="verdict ${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</p><h2>${t('現在先做這一件','The one thing to do now')}</h2><p class="do">${title}</p><p>${why}</p>
   ${n.do==='ask'||n.do==='check'?`<blockquote class="line">${zh?'「':'“'}${two(x.say)}${zh?'」':'”'}</blockquote><button type="button" data-copyline>${t('複製這一句','Copy this line')}</button>`:''}
+  <p class="hand">${HAND[n.do==='fix'?'fix':n.do==='pack'?'pack':'ask'][zh?0:1]}</p>
   ${n.do==='pack'?`<ul class="files">${[['spec',['規格卡','Spec card']],['sample',['樣品卡','Sample card']],['director',['給拍板的人看的一頁','One page for the person who decides']],['quote',['報價單','Quotation']]].map(([f,s])=>`<li><a href="../walk/files/${f}.${l}.txt" download="${two(s)}.txt">${two(s)}</a></li>`).join('')}</ul>`:''}`
 }
 const peek=()=>{const n=now(deal.six);return `<b class="${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</b><span>${t('看先做哪一件','See what comes first')} ↓</span>`}
@@ -46,7 +49,7 @@ function draw(focus){
   <div class="stage"><div class="qs">${ORDER.map(question).join('')}<a class="peek" href="#next">${peek()}</a></div>
     <aside class="board"><div id="hex">${board()}</div><div id="next" class="now" role="status">${next()}</div></aside></div>
   <section class="ship"><h2>${t('運費和報價','Freight and quote')}</h2>${ship()}<a href="../fob-or-cif/?lang=${l}">${t('FOB 還是 CIF？算好再放回這裡','FOB or CIF? Work it out and bring it back')} →</a></section>
-  <section class="ask"><h2>${t('整張帶走，交給你的 AI 接著想','Take the whole card to your own AI')}</h2><p>${t('它會看到你填的每一格，也知道哪些還沒問、哪些是你猜的。','It sees every box you filled, and knows what you have not asked and what you guessed.')}</p><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${esc(dealText(deal,zh))}</pre><button type="button" id="copy">${t('複製，貼給你的 AI','Copy for your AI')}</button><button type="button" id="print" class="plain">${t('列印，或存成 PDF','Print, or save as PDF')}</button></section>
+  <section class="ask"><h2>${t('整張帶走，交給你的 AI 接著想','Take the whole card to your own AI')}</h2><p>${t('它會看到你填的每一格，也知道哪些還沒問、哪些是你猜的。','It sees every box you filled, and knows what you have not asked and what you guessed.')}</p><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${esc(dealText(deal,zh))}</pre><button type="button" id="copy">${t('複製，貼給你的 AI','Copy for your AI')}</button><button type="button" id="print" class="plain">${t('列印，或存成 PDF','Print, or save as PDF')}</button><p class="tried">${t('「讀回信、標出要你決定的事」這一段，我們用三封假信在 n8n 跑過固定規則，還沒接真的信箱和 AI。','We have run “read the reply, mark what you must decide” in n8n with three made-up emails and fixed rules. It is not connected to a real inbox or AI yet.')} <a href="../../automation-shapes/?lang=${l}#tried">${t('看結果','See the result')}</a></p></section>
   <section class="more"><p><span id="kept">${store()}</span> ${t('用別人的電腦，走之前請清掉。','On a shared computer, clear it before you leave.')}</p><button type="button" id="clear" class="plain">${sure?t('確定清掉？再按一次','Clear it? Press again'):t('清掉這張卡','Clear this card')}</button>
     <ul><li><a href="../find/?lang=${l}">${t('還沒有客戶？換一個詞，就能找你的客戶','No client yet? Change one word, find your buyers')} →</a></li><li><a href="../walk/?lang=${l}">${t('不知道怎麼問？看一次示範，八步認識一位客戶','Not sure how to ask? Watch one client in eight steps')} →</a></li></ul></section><article class="card" id="paper">${paper()}</article>`
   if(focus) $(focus)?.focus({preventScroll:true})
