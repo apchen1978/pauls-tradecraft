@@ -1,0 +1,24 @@
+﻿Spec card (for quality control, one page)
+
+Product:
+Size (width x length):
+Material and share:
+Weight (g per square metre):
+Make (eyelets, hooks, hems):
+Colours and codes:
+
+[After washing]
+Test method:
+Test date:
+Change in length %:
+Change in width %:
+Tested on: [ ] finished product  [ ] fabric only
+
+[Keeping one colour the same]
+Is one order made from one dye lot:
+If one lot is not enough: ask the client before shipping
+
+[Not confirmed yet]
+Item / whom to ask / date of the answer:
+
+(Writing note, delete before sending) Without a report, do not write "complies".

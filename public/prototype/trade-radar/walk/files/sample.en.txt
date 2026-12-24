@@ -1,0 +1,20 @@
+﻿Sample card (send it with the sample)
+
+Sample number:
+Date sent:
+This is: [ ] a mock-up  [ ] a production sample
+If a mock-up, how production will differ:
+
+Product:
+Colour and code:
+Dye lot or batch:
+
+Please look at these three things:
+1.
+2.
+3.
+
+Please tell us by:
+Contact:
+
+We kept an identical sealed sample: [ ] yes  [ ] no
