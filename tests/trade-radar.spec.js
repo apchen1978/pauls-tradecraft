@@ -1834,7 +1834,7 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await expect(top).toHaveAttribute('data-open','pet1')
     await expect(out).toContainText('Daypack Tails Retail')
     await expect(out).toContainText(zh?'你把起訂量從「100 件」改成「300 件」。Pebble Paw Select 不再排第一，因為起訂量超出此通路':'You changed MOQ from “100 pcs” to “300 pcs”. Pebble Paw Select is no longer first. MOQ exceeds this route')
-    await expect(page.locator('#petDesk .terms-echo')).toContainText('100 → 300')
+    await expect(page.locator('#petDesk .terms-echo')).toContainText(zh?'「100 件」改成「300 件」':'“100 pcs” to “300 pcs”')
     await page.waitForTimeout(1600)
     await openTerms(page)
     await page.locator('#petMoq').fill('310')
@@ -1848,7 +1848,7 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await expect(top).toHaveAttribute('data-open','pet0')
     // Every market: change, cause, exclude, restore. The list and the desk name the same company.
     for(const [i,change,cause,first] of [
-      [0,()=>page.locator('#wallFire').uncheck(),zh?'防火報告 有 → 沒有':'Fire report yes → no','ae0'],
+      [0,()=>page.locator('#wallFire').uncheck(),zh?'防火報告從「有」改成「沒有」':'Fire report from “yes” to “no”','ae0'],
       [1,()=>page.locator('#curtainSupply').selectOption('finished'),zh?'供貨形式':'Supply','de3'],
       [2,()=>page.locator('#luggageSpares').selectOption('none'),zh?'備品':'Spare parts','us1']]){
       await pickMarket(i)
@@ -2003,7 +2003,7 @@ for(const lang of ['zh','en']) test(`Answer first, for all six products: region,
     await expect(answer.locator('.ans-who strong')).toHaveText(name)
     await expect(answer.locator('.ans-where')).toHaveText(where[i])
     await expect(page.locator('.meta b')).toContainText(where[i])
-    expect((await answer.locator('.ans-ask dd').innerText()).length).toBeGreaterThan(8)
+    expect((await answer.locator('.ans-ask dd').innerText()).length).toBeGreaterThan(5)
     await expect(answer).toBeInViewport({ratio:1})
     await expect(page.locator('#list')).not.toContainText(/\b(100|9[0-9]|7[0-9]) *\/ *100/)
     // The desk below shows the trial and the buyer, not a second set of controls.

@@ -656,8 +656,9 @@ const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').query
 // The answer card asks the same first question as the product's desk, so each company has one first question.
 const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella'}
 const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company||q.company===lead.name)?q.ask[zh?1:0]:approach(lead)}
-// The company panel, the side-by-side view and the brief use that same question for the company the desk names.
-const askFor=r=>{const q=view==='all'&&askOf(deskQuestion[deskMarket()]);return q&&q.company&&q.company===r.name?q.ask[zh?1:0]:approach(r)}
+// The company panel, the side-by-side view and the brief use that same question for the company the desk names,
+// or, when the desk names none (the umbrella desk), for the company the answer card puts first.
+const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
 function terms() {
   const id=deskMarket(), uk=id==='uk'
   const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
