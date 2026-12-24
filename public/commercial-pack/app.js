@@ -101,7 +101,7 @@ function photoHero(pack) {
 // The product on plain paper, with hairlines to HTML labels. On a phone the lines give way to numbers and a list.
 function calloutHero(pack) {
   const pick = pair => pair[lang === 'zh' ? 1 : 0];
-  const { cutout, callouts, imageAlt } = pack.product;
+  const { cutout, cutoutAlt, callouts } = pack.product;
   const k = 460 / 1200; // the bag is a 460 px square at x 174 on an 808 x 480 sheet; styles.css holds the same numbers as percentages
   const line = ({ at, side }) => {
     const x = 174 + at[0] * k, y = 4 + at[1] * k, end = side === 'left' ? 154 : 652;
@@ -112,8 +112,9 @@ function calloutHero(pack) {
       <h3>${esc(pick(pack.product.name))}</h3>
       <div class="cp-callout-sheet">
         <div class="cp-callout-bag">
-          <img src="./${cutout}-920.webp" srcset="./${cutout}-680.webp 680w, ./${cutout}-920.webp 920w" sizes="(max-width: 720px) 320px, 460px" width="920" height="920" alt="${esc(pick(imageAlt))}">
+          <img src="./${cutout}-920.webp" srcset="./${cutout}-680.webp 680w, ./${cutout}-920.webp 920w" sizes="(max-width: 720px) 320px, 460px" width="920" height="920" alt="${esc(pick(cutoutAlt))}">
           ${callouts.map((c, i) => `<span class="cp-dot is-${c.id}" aria-hidden="true">${i + 1}</span>`).join('')}
+          <span class="cp-dot is-pocket-left" aria-hidden="true">${callouts.length}</span>
         </div>
         <svg class="cp-callout-lines" viewBox="0 0 808 480" aria-hidden="true">${callouts.map(line).join('')}</svg>
         <ol>${callouts.map(c => `<li class="is-${c.id}"><strong>${esc(pick(c.label))}</strong><span>${esc(pick(c.text))}</span></li>`).join('')}</ol>

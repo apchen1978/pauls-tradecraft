@@ -207,8 +207,9 @@ a{color:inherit}
   .cp-callout-lines{display:none}
   .cp-dot{position:absolute;display:block;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid var(--gold);border-radius:50%;background:var(--chalk);color:var(--ink);font-size:13px;line-height:23px;font-weight:700;text-align:center}
   .cp-dot.is-patch{left:27.6%;top:31%}
-  .cp-dot.is-cloth{left:21.8%;top:73.3%}
+  .cp-dot.is-cloth{left:36%;top:73.3%}
   .cp-dot.is-pocket{left:75.4%;top:66.7%}
+  .cp-dot.is-pocket-left{left:12.4%;top:66.7%}
   .cp-callout-sheet ol{counter-reset:callout}
   .cp-callout-sheet .cp-callout-bag+svg+ol li{position:relative;left:auto;top:auto;width:auto;padding:11px 0 11px 34px;border-top:1px solid #e2dac9;font-size:15.5px;counter-increment:callout}
   .cp-callout-sheet li strong{font-size:16px}

@@ -41,7 +41,7 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
         return ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data[3];
       });
     }, width === 390);
-    expect(onBag).toEqual([255, 255, 255]);
+    expect(onBag).toEqual(width === 390 ? [255, 255, 255, 255] : [255, 255, 255]); // the phone marks both side pockets
     const bag = await callouts.locator('.cp-callout-bag').boundingBox();
     for (const label of await callouts.locator('li').all()) { // no label covers the picture
       const box = await label.boundingBox();
