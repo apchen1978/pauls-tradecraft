@@ -123,6 +123,28 @@ a{color:inherit}
 .cp-story-card h4{margin:0 0 5px;font-size:14.5px;line-height:1.35;color:var(--ink)}
 .cp-story-card p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-muted)}
 
+/* A finished deck: the slides themselves, then one click to enlarge */
+.cp-deck-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:0 0 16px;padding-top:22px;border-top:2px solid var(--gold)}
+.cp-deck-head h3{margin:0;font-family:var(--serif);font-size:clamp(20px,2vw,25px);line-height:1.3;font-weight:600;color:var(--ink)}
+.cp-deck-files{display:flex;flex-wrap:wrap;gap:8px}
+.cp-deck-files a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.cp-deck-files a:first-child{background:var(--ink);color:#f8f4ec}
+.cp-deck-files a:hover{border-color:var(--gold)}
+.cp-deck-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.cp-deck-grid button{display:block;width:100%;padding:0;border:1px solid #ddd4c2;background:none;cursor:zoom-in}
+.cp-deck-grid button:hover{border-color:var(--gold)}
+.cp-deck-grid img{display:block;width:100%;height:auto}
+.cp-deck-grid button:focus-visible,.cp-deck-files a:focus-visible,.cp-view-bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cp-deck-note{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-muted)}
+#cpDeckView{width:min(1600px,96vw,calc((100dvh - 110px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:#0a0d0c;color:#f3efe6}
+#cpDeckView::backdrop{background:#050706e6}
+#cpDeckView img{display:block;width:100%;height:auto}
+.cp-view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px}
+.cp-view-bar span{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cp-view-bar button{min-height:44px;padding:8px 16px;border:1px solid #4a544f;border-radius:8px;background:none;color:inherit;font:600 14px/1.2 var(--sans);cursor:pointer}
+.cp-view-bar button:disabled{opacity:.4;cursor:default}
+.cp-view-bar button:last-child{margin-left:auto}
+
 /* Deliverable 02: Spec & Terms Sheet */
 /* No boxes, no pills: whitespace and hairlines carry the three steps; gold is kept for what is still open. */
 .cp-spec-lead{margin:2px 0 20px;font-family:var(--serif);font-size:clamp(22px,2.4vw,30px);line-height:1.3;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -201,7 +223,9 @@ a{color:inherit}
   .cp-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cp-tab{border-bottom:1px solid #d8d0c0}
   .cp-panel{padding:16px 14px 20px}
-  .cp-story-grid{grid-template-columns:1fr}
+  .cp-story-grid,.cp-deck-grid{grid-template-columns:1fr}
+  .cp-deck-files a{flex:1 1 auto;justify-content:center}
+  .cp-view-bar button{padding:8px 12px}
   .cp-callout-sheet{aspect-ratio:auto}
   .cp-callout-bag{position:relative;left:auto;top:auto;width:min(100%,320px);margin:0 auto 14px}
   .cp-callout-lines{display:none}

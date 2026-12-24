@@ -17,6 +17,17 @@ export const PRODUCTS = Object.freeze([
       { id: 'cloth', side: 'left', at: [262, 880], label: ['Fabric', '布面'], text: ['Water-repellent 900D weave', '防潑水 900D 耐磨織布'] },
       { id: 'pocket', side: 'right', at: [905, 800], label: ['Two side pockets', '雙側袋'], text: ['Umbrella on one side, flask on the other', '一邊折傘，一邊保溫瓶'] }
     ],
+    // A finished deck, built by scripts/build-backpack-deck.py. Titles and notes repeat what is on its slides.
+    deck: [
+      { rhythm: ['Cover', '封面'], title: ['One bag for the whole working day', '一只背包，陪客人走完一整天'], note: ['Open on the picture. Say the product name once, then move on.', '先讓畫面說話，品名講一次就往下。'] },
+      { rhythm: ['Stance', '立場'], title: ['Hands first. Specifications second.', '客人會先伸手，才會看規格。'], note: ['One line. Pause. Then go to the bag itself.', '只念這一句，停一下，再翻到背包本身。'] },
+      { rhythm: ['Outside', '外觀'], title: ['Everything sits within reach', '東西都放在順手的地方'], note: ['Point at the parts in this order: patch, left pocket, fabric, right pocket.', '照這個順序指：品牌標、左側袋、布面、右側袋。'] },
+      { rhythm: ['Inside', '內裝'], title: ['The laptop hangs clear of the floor', '筆電懸空放，不碰到包底'], note: ['The sleeve is stitched above the floor of the bag. Show it on the real sample.', '夾層車縫的位置高於包底，用實際樣品指給對方看。'] },
+      { rhythm: ['Travel', '出差'], title: ['At the airport, it rides on your case', '到了機場，直接套上行李箱'], note: ['Only for buyers whose customers travel. Skip it otherwise.', '客人常出差才講這頁，不然跳過。'] },
+      { rhythm: ['Your mark', '品牌標'], title: ['Put your mark on it', '標，換成你的'], note: ['Ask what their logo looks like. Fine lines suit a woven label; a simple shape suits debossing.', '問對方的標長什麼樣子：細線條適合織標，簡單圖形適合壓印。'] },
+      { rhythm: ['Terms', '條件'], title: ['From 100 units, 21 days ex-factory', '100 件起，21 天出廠'], note: ['These are indicative demo terms. Day 0 starts when the swatch is approved and the deposit arrives.', '這些是示範條件。色樣確認、定金到位那天，才算第 0 天。'] },
+      { rhythm: ['Next step', '下一步'], title: ['3 items to confirm before a quote', '報價前，還有 3 項要確認'], note: ['Do not quote until the three items are settled. End on the question and wait for the answer.', '三項沒談清楚之前不報價。停在最後那個問題，等對方回答。'] }
+    ],
     name: ['Structured Corporate Laptop Backpack', '商務訂製筆電背包'],
     market: ['Singapore & Gulf Corporate', '新加坡與中東企業採購'],
     moq: ['100 units (existing pattern)', '100 件（現成版型）'],
@@ -207,7 +218,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
 
   const heroSub = pick(channel.coreAngle);
 
-  const slides = [
+  const slides = product.deck ? product.deck.map((slide, i) => ({ no: String(i + 1).padStart(2, '0'), rhythm: pick(slide.rhythm), title: pick(slide.title), note: pick(slide.note) })) : [
     {
       no: '01',
       rhythm: zh ? '暗調空間開場' : 'Dark Cinematic Hero',
