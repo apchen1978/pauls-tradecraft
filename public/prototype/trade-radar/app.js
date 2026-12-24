@@ -1,7 +1,7 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=46'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
-import { renderTerms, bindTerms, termsChanged } from './terms.js?v=3'
+import { renderTerms, bindTerms, termsChanged } from './terms.js?v=4'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=3'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
@@ -16,13 +16,13 @@ import { umbrellaDesk, resetUmbrella, clearUmbrellaBuyer } from './umbrella.js?v
 import { curtainDesk, resetCurtain, clearCurtainBuyer, curtainAssumption } from './curtain.js?v=6'
 import { showMethod } from './method.js?v=5'
 import { types, sizes, markets, hasCompany, scenarioBuyers } from './providers.js?v=8'
-import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=11'
+import { discover, resolveLead, byFit, csv, researchBrief } from './model.js?v=12'
 import { copy, icon } from './copy.js?v=2'
-import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=12'
+import { isLens, lensConfig, normalizeChecks, evaluateGate, renderLensBar, renderGateMarkup, renderCompareDeck, buildComparePrint } from './decision.js?v=13'
 import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpandCard, renderApiDialog } from './live-blueprint.js?v=12'
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
-import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=20'
+import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=21'
 import { renderGuide, tier, tierClass } from './guide.js?v=10'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
@@ -405,7 +405,7 @@ function tools() {
     ${renderLensBar(lens,zh)}</div>
     <div class="meta" aria-live="polite">${view==='all'&&deskMarket()?`<b>${t('Where: ','地區：')}${deskMarket()==='sg'?t('Singapore (100 units) and UAE (500 units)','新加坡（100 件）＋ 阿聯（500 件）'):label(markets.find(m=>m.id===deskMarket()).country)}</b> · `:''}${view==='all'?
       t(`<span class="extra">${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates} · </span>`,`<span class="extra">顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複 · </span>`):
-      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}</div>
+      t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}${view==='all'&&visible.some(r=>r.supplyUnmodeled)?`<span class="untested">${t('. Companies marked “Route not simulated” are graded by the search only, not by your supply terms.','。未納入通路試算的公司只依搜尋條件評級，不受供貨條件影響。')}</span>`:''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
 }
 

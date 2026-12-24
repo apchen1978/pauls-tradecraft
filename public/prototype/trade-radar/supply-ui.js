@@ -2,7 +2,7 @@ import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=1'
 import {routes,audits,defaults,compare} from './supply.js'
 
 import {journey,restart} from './journey.js?v=12'
-import {backpackBuyer} from './backpack-buyer.js?v=3'
+import {backpackBuyer} from './backpack-buyer.js?v=4'
 const examples=[defaults,{moq:500,price:7.5,days:26,audit:'unknown'},{moq:500,price:8.5,days:32,audit:'BSCI'}]
 const offer={...defaults}
 const briefs=routes.map(r=>({...r}))
@@ -33,7 +33,7 @@ export function supplyDesk(pool,zh,notify,onCompare,excluded=()=>[]){
     <div class="inputs">
     ${field('moq',t('起訂量 · 件','MOQ · units'),offer.moq)}
     ${field('price',t('出廠價 · 美元／件','EXW · USD/unit'),offer.price,true)}
-    ${field('days',t('出廠天數（樣品確認後）','Days to ex-works, after sample approval'),offer.days)}
+    ${field('days',t('交期（樣品確認後幾天出廠）','Lead time (days to ex-works after sample approval)'),offer.days)}
     <label>${t('工廠認證／稽核','Factory audit')}<select id="audit">${[['unknown',t('待確認','Unknown')],['none',t('無有效報告','None current')],...audits.map(a=>[a,a])].map(([id,label])=>`<option value="${id}" ${offer.audit===id?'selected':''}>${label}</option>`).join('')}</select></label></div>
     <button id="restore">${t('還原範例','Reset demo')}</button></div>
     <a class="startWalk" href="?lang=${zh?'zh':'en'}&task=P">${t('想一步一步看？走一次六步推演 →','Prefer it step by step? Take the six-step walkthrough →')}</a>

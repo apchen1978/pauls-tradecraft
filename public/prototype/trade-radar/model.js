@@ -1,5 +1,6 @@
 import { mock, norm, productMatch, scenarioBuyers } from './providers.js?v=8'
 import { deriveAnatomy, anatomyQuestions } from './anatomy.js?v=2'
+import { tier } from './guide-copy.js?v=7'
 
 export const weights = Object.freeze({product:30,type:25,market:15,channel:15,contact:10,evidence:5})
 
@@ -33,7 +34,12 @@ export async function resolveLead(id,q,ports=mock,config=weights) {
   return assess({...row,contact,evidence},q,config)
 }
 
+// Inside one grade, a company whose route passed the supply terms comes before one the terms never tested
+// or found a conflict in. Without a trial nothing is marked, so the search order stays as it was.
+const grade = r => 'ABC?'.indexOf(tier(r.score))
+const untested = r => Number(!!(r.supplyUnmodeled || r.supplyGaps?.length))
 export const byFit = (a,b)=>Number(!!b.scenarioPreferred)-Number(!!a.scenarioPreferred) ||
+  grade(a)-grade(b) || untested(a)-untested(b) ||
   (b.score ?? -1)-(a.score ?? -1)
 
 // Both screens read the simulator's route result. These are route assumptions,

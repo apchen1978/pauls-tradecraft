@@ -23,7 +23,7 @@ function notes(re,t){
   if(re.gaps.includes('moq')) check.push(t(`Ask the factory whether ${re.qty} pieces are possible on an existing bag, and at what price.`,`問工廠用現有的包能否做 ${re.qty} 件，價格多少。`))
   if(re.gaps.includes('days')) check.push(t('Ask the factory which stage can be shortened, and what that costs.','問工廠哪一段能縮短，要加多少費用。'))
   if(re.gaps.includes('price')) check.push(t('Split the price into bag, logo and packing.','把價格拆成包、印標、包裝三項。'))
-  check.push(t('Add sampling and shipping to the factory days before you give an arrival date.','給到貨日期之前，先把打樣和運送加進出廠天數。'))
+  check.push(t('Add sampling and shipping to the lead time before you give an arrival date.','給到貨日期之前，先把打樣和運送加進交期。'))
   return {check,unknown:[
     t('Sampling time and shipping time (to check)','打樣時間與運送時間（待核）'),
     t('The client’s delivery date (to ask)','客戶要拿到的日期（待問）'),

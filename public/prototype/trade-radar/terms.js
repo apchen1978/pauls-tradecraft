@@ -4,7 +4,7 @@ const names={
   ae:[['#wallMoq','MOQ','起訂量'],['#wallWidth','Width','卷寬'],['#wallFire','Fire report','防火報告']],
   de:[['#curtainSupply','Supply','供貨形式'],['#curtainMetres','Fabric MOQ','布料起訂量'],['#curtainPieces','Finished MOQ','成品起訂量'],['#curtainWash','Wash report','洗滌報告']],
   us:[['#luggageSpares','Spare parts','備品'],['#luggageSize','Carry-on size','登機尺寸'],['#luggageTest','Test report','測試報告']],
-  sg:[['#moq','MOQ','起訂量'],['#price','Ex-works price US$','出廠價 US$'],['#days','Days to ex-works','出廠天數'],['#audit','Factory audit','工廠稽核']],
+  sg:[['#moq','MOQ','起訂量'],['#price','Ex-works price US$','出廠價 US$'],['#days','Lead time, days','交期'],['#audit','Factory audit','工廠稽核']],
   jp:[['#petMoq','MOQ','起訂量'],['#petMixed','Mixed colours','可混色']],
   uk:[['[data-umbrella-supply]','Supply','供貨方式']]
 }
