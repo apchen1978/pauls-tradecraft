@@ -1394,8 +1394,8 @@ export const works = [
     section: "commercial",
     cover: "/images/cover-biz-supplier.webp",
     imageAlt: {
-      zh: "供應商評級台封面：以證據、資格門檻與敏感度比較候選供應商的水彩示意圖",
-      en: "Supplier Scorecard cover: a watercolor illustration of evidence, eligibility gates, and sensitivity across supplier candidates",
+      zh: "供應商評級台封面：工廠中的材料樣本、卡尺與查核表（示意圖）",
+      en: "Supplier Scorecard cover: an illustrative factory scene with material samples, a caliper, and a checklist",
     },
     icon: "briefcase",
     link: "/prototype/supplier-scorecard/",
