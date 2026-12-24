@@ -85,6 +85,7 @@ export function curtainDesk(el,zh,onCompare,excluded=[]){
         <h2>${best?label(best.title)+' · '+best.company:t('No route fits yet','暫無符合通路')}</h2>
         <p>${best?label(best.use):t('Review the quantity or the test report before quoting.','先檢查數量或測試報告，暫不報價。')}</p>
       </div>${nextHtml('curtain',ctx,zh)}
+      <a class="walk-door" href="walk/?lang=${zh?'zh':'en'}"><b>${t('Is this client worth going after?','這位客戶，值得積極聯絡嗎？')}</b> ${t('Eight steps with Jens, and six corners that take shape','走八步，看 Jens 的六個角怎麼長出來')} →</a>
       <details class="curtain-review"><summary>${t(`Compare all ${rows.length} routes`,`對照 ${rows.length} 條通路`)}</summary>
         <ul>${rows.map(r=>`<li><b>${r.company}</b><span>${label(r.title)} · ${t('Assumed cap','假設上限')} ${r.cap.toLocaleString('en-US')} ${unit(r)}</span><em>${status(r)}</em></li>`).join('')}</ul>
       </details>

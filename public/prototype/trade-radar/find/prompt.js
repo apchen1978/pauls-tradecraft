@@ -76,6 +76,45 @@ Tell me in plain words:
 4. Before I let them pay later, which three things must I ask?
 
 Give a web address and date for each point. Do not decide for me or promise that the company is safe.`},
+  {id:'profile',name:['幫我畫出這位客戶','Draw me this client'],ask:'company',
+    zh:c=>`請幫我畫出【${c||'你剛才說先問的那一家'}】的客戶畫像，先連網查，再寫。
+
+先給我一句結論：積極聯絡、先補問，還是先放下。
+
+再用一張表，看六件事，每件 0 到 5 分：
+1. 產品合不合
+2. 他要的量，我做不做得到
+3. 我找到的人，能不能決定
+4. 付錢穩不穩
+5. 會不會再買
+6. 找得到人嗎
+
+每一件都要寫：
+- 這是「查到的」還是「推測的」。查到的要附網址。
+- 沒有查到，就寫「還沒問」，不要給分，也不要猜。
+- 下一句我該問他什麼，一次一題。
+
+最後寫三行：他可能最在意什麼、最怕什麼、什麼情況我該先放下他。
+只寫公司和採購的事，不要寫個人隱私。`,
+    en:c=>`Draw me a client profile of [${c||'the company you said to ask first'}]. Search the web first, then write.
+
+Start with one line: go after them, ask more first, or set aside.
+
+Then a table of six things, each scored 0 to 5:
+1. Does my product fit
+2. Can I make the quantity they want
+3. Can the person I found decide
+4. How safe is payment
+5. Will they reorder
+6. Can I reach them
+
+For each one write:
+- Whether it was "found" or is a "guess". Give the web address for anything found.
+- If you found nothing, write "not asked". No score and no guessing.
+- What I should ask them next, one question at a time.
+
+End with three lines: what they may care about most, what they may fear, and when I should let them go.
+Company and buying matters only, nothing private.`},
   {id:'first',name:['第一句怎麼開口？','What do I say first?'],ask:'company',
     zh:c=>`我想聯絡【${c||'你剛才說先問的那一家'}】。
 
@@ -132,4 +171,3 @@ Then show the sums step by step and tell me:
 
 List taxes and other charges as "not included yet". Do not guess a number.`}
 ]
-export const follow=(id,text,zh)=>FOLLOW.find(f=>f.id===id)[zh?'zh':'en'](String(text??'').replace(/[\u0000-\u0008\u000b-\u001f]/g,' ').trim().slice(0,2000))
