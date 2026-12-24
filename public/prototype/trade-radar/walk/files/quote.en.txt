@@ -1,4 +1,4 @@
-﻿Quotation (bring it out last)
+﻿Quotation (Note to self: bring it out last. Delete this bracket before sending)
 
 Date:
 Valid until:
@@ -16,7 +16,7 @@ Delivery: __ days from [ ] sample approval  [ ] receipt of deposit
 [Not included]
 For example: import charges, local delivery, extra tests
 
-[Needs the owner's approval first]
+[Internal, delete before sending: needs approval from the person in charge first]
 A lower price, later payment, earlier delivery
 
 Bank details are sent separately. Please confirm them by phone before paying.

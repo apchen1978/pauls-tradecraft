@@ -4,15 +4,17 @@ export function gear(s){
   const l=[
     {id:'lot',on:!!s.scar,name:['同一缸的照片','Photos from one dye lot'],who:'you',why:['他去年吃過虧：兩片顏色不一樣。這張照片比任何介紹都有用。','Last year two panels did not match. This photo does more than any brochure.']},
     {id:'report',on:true,name:['洗滌測試報告','Wash test report'],who:'you',missing:!s.report,why:s.report?['他先看文件，再談價格。用筆圈出方法、日期、長和寬各縮多少。','Documents first, price later. Circle the method, the date and the change in length and width.']:['現在還沒有。先送測，寫清楚哪一天會好。','You do not have one yet. Book the test and write down the day it will be ready.']},
-    {id:'director',on:(s.score.power?.v??0)>=3,name:['給總監看的一頁','One page for the director'],who:'ai',file:'director',why:['拍板的人你見不到，Jens 要替你說。幫他把話先寫好。','You will not meet the person who decides. Jens speaks for you, so write it for him.']},
+    {id:'sample',on:true,name:['樣品和樣品卡','Sample and sample card'],who:'you',file:'sample',why:['他會先摸布。寫明是示意樣還是量產樣，要跟出貨的是同一款。','He will feel the fabric first. Say if it is a mock-up or a production sample. It must be what you ship.']},
     {id:'spec',on:true,name:['規格卡','Spec card'],who:'ai',file:'spec',why:['品管要看的。一張寫完，不用他來回問。','Quality will check it. One card, so he need not keep asking.']},
-    {id:'sample',on:true,name:['樣品和樣品卡','Sample and sample card'],who:'you',file:'sample',why:['寫明是示意樣還是量產樣。樣品要跟出貨的是同一款。','Say if it is a mock-up or a production sample. It must be what you ship.']},
+    {id:'director',on:(s.score.power?.v??0)>=3,name:['給總監看的一頁','One page for the director'],who:'ai',file:'director',why:['拍板的人你見不到，Jens 要替你說。幫他把話先寫好。','You will not meet the person who decides. Jens speaks for you, so write it for him.']},
     {id:'quote',on:true,name:['報價單','Quotation'],who:'ai',file:'quote',link:l=>`../fob-or-cif/?lang=${l}`,linkName:['FOB 還是 CIF？','FOB or CIF?'],why:['最後才拿出來。數量、運費算到哪裡、有效到哪一天，都要寫。','Bring it out last. State the quantity, how far the freight goes and how long it holds.']}]
+  // With an old colour problem, the fabric itself comes right after the photos. Otherwise the report leads.
+  if(s.scar) l.splice(1,0,l.splice(2,1)[0])
   return l.filter(x=>x.on)
 }
 export function packPrompt(s,zh){
   const names=gear(s).filter(x=>x.who==='ai').map(x=>x.name[zh?0:1])
-  return zh?`我要去見一位客戶，請幫我準備一份 Commercial Pack。我會附上舊資料和這位客戶的畫像。
+  return zh?`我要去見一位客戶，請幫我準備一份商務交付包。我會附上舊資料和這位客戶的畫像。
 
 請先寫這幾份草稿，每份不超過一頁：
 ${names.map(n=>'- '+n).join('\n')}

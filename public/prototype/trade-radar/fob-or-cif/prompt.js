@@ -2,7 +2,7 @@ const clean=(s,n)=>String(s??'').replace(/[\u0000-\u001f【】]/g,' ').replace(/
 // known: only the numbers the visitor typed. The example numbers on the page never go into the text.
 export function instruction({product,from,to,known={}},zh){
   const p=clean(product,60)||(zh?'我的產品':'my product'),a=clean(from,40)||(zh?'出口港':'the port of loading'),b=clean(to,40)||(zh?'進口港':'the port of discharge')
-  const N=zh?{goods:'FOB 貨價',freight:'海運費',insurance:'保險費',profit:'這批預計賺'}:{goods:'FOB value of the goods',freight:'sea freight',insurance:'insurance',profit:'expected profit'}
+  const N=zh?{goods:'FOB 貨價',freight:'海運費',insurance:'保險費',profit:'這批的邊際貢獻'}:{goods:'FOB value of the goods',freight:'sea freight',insurance:'insurance',profit:'expected profit'}
   const have=Object.keys(N).filter(k=>known[k]!==undefined).map(k=>`${N[k]} US$${known[k]}`),miss=Object.keys(N).filter(k=>known[k]===undefined).map(k=>N[k])
   return zh?`我想把【${p}】從【${a}】用船運到【${b}】。請幫我想：該報 FOB 還是 CIF？
 
@@ -24,7 +24,7 @@ ${miss.length?`我還沒問到的：${miss.join('、')}\n`:''}
 - 不要把「運費誰付」和「風險誰扛」講成同一件事。
 - 如果是用貨櫃出貨，告訴我要不要改用 FCA 或 CIP，為什麼。
 - 稅、報關費和港口雜費先列成「還沒算」。
-- 不要替我答應客人，最後由我決定。`:`I want to ship [${p}] by sea from [${a}] to [${b}]. Help me think: should I quote FOB or CIF?
+- 不要替我答應客戶，最後由我決定。`:`I want to ship [${p}] by sea from [${a}] to [${b}]. Help me think: should I quote FOB or CIF?
 
 Numbers I know: ${have.length?have.join(', '):'none yet'}
 ${miss.length?`Numbers I have not asked for yet: ${miss.join(', ')}\n`:''}
@@ -69,8 +69,8 @@ It must ask for:
 - The insurance cost, which cover it is, and what it does and does not pay for
 
 Leave blanks for what I have not given you (weight, volume, number of cartons). Do not make them up.`},
-  {id:'change',name:['客人要我改報 CIF','The client wants CIF instead'],ask:'reply',
-    zh:c=>`我報了 FOB，客人要我改成 CIF。${c?`他的原話是：\n「${c}」\n`:''}
+  {id:'change',name:['客戶要我改報 CIF','The client wants CIF instead'],ask:'reply',
+    zh:c=>`我報了 FOB，客戶要我改成 CIF。${c?`他的原話是：\n「${c}」\n`:''}
 請用大白話告訴我：
 1. 改成 CIF，我多扛了哪些事？
 2. 回覆他之前，要先跟貨代要哪幾個數字？
@@ -105,8 +105,8 @@ Use Incoterms 2020 and give the pages. This is not legal advice, so where you ar
 請用大白話告訴我：
 1. 這種情況寫 FOB，中間會有哪一段沒人說清楚算誰的？
 2. 改寫 FCA，差在哪裡？要寫哪個地點？
-3. 如果客人用信用狀付款，要不要「已裝船」提單？FCA 能不能拿到？
-4. 客人只習慣 FOB，我要怎麼跟他說？一句話就好。
+3. 如果客戶用信用狀付款，要不要「已裝船」提單？FCA 能不能拿到？
+4. 客戶只習慣 FOB，我要怎麼跟他說？一句話就好。
 
 以 Incoterms 2020 為準，附網頁。不確定就說不確定。`,
     en:()=>`My goods go in a container. I hand them to the carrier at a terminal or depot, before they are loaded on the ship.

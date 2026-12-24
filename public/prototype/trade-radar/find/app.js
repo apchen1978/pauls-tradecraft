@@ -43,7 +43,7 @@ function draw(){
       <label><span>${t('想賣去哪裡？','Where to?')}</span><input id="market" maxlength="40" value="${esc(form.market)}"></label>${chips('market',MARKETS)}
       <label><span>${t('你的產品有什麼特別？（可以不填）','What is special about it? (optional)')}</span><input id="special" maxlength="120" value="${esc(form.special)}" placeholder="${t('例如：台灣高山烏龍，自有茶園','Such as: high-mountain oolong from our own farm in Taiwan')}"></label>
       <div class="go"><b>2</b><button type="button" id="copy">${t('複製這段話','Copy this')}</button></div>
-      <p class="paste"><b>3</b><span>${t('打開 DeepSeek、豆包、ChatGPT、Gemini，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
+      <p class="paste"><b>3</b><span>${t('打開 ChatGPT、Gemini、DeepSeek，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
     </form><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></section>
   ${desk.own()}
   <section class="run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>

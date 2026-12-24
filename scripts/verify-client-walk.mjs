@@ -24,7 +24,7 @@ test('a corner nobody asked about has no score and is never counted as good',()=
   for(const o of OTHERS) assert.notEqual(verdict(Object.fromEntries(Object.entries(o.score).filter(([,v])=>v!==null).map(([k,v])=>[k,{v}]))).kind,'go')
 })
 test('the bag follows the client: his old trouble comes first, and a missing report is called missing',()=>{
-  const best=at(['ready','label','who','before','check','fewer','deposit']); assert.equal(gear(best)[0].id,'lot'); assert.ok(gear(best).some(x=>x.id==='director'))
+  const best=at(['ready','label','who','before','check','fewer','deposit']); assert.deepEqual(gear(best).map(x=>x.id),['lot','sample','report','spec','director','quote'])
   const poor=at(['later','label','skip','boast','promise','yes','open']); assert.equal(gear(poor)[0].id,'report'); assert.equal(gear(poor)[0].missing,true); assert.ok(!gear(poor).some(x=>['lot','director'].includes(x.id)))
   for(const x of gear(best)) if(x.file) for(const l of ['zh','en']) assert.ok(existsSync(new URL(`../public/prototype/trade-radar/walk/files/${x.file}.${l}.txt`,import.meta.url)))
   for(const zh of [true,false]) assert.doesNotMatch(packPrompt(best,zh),/undefined|null/)
