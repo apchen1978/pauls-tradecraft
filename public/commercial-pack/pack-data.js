@@ -55,6 +55,15 @@ export const PRODUCTS = Object.freeze([
     code: 'PACK-15L',
     image: '/prototype/trade-radar/backpack-1200.webp',
     imageAlt: ['Structured minimalist commuter laptop backpack in warm studio light', '暖調光影下結構俐落的商務通勤筆電背包'],
+    // Cut out of the same photo. Only parts a visitor can see in the picture are pointed at; `at` is the spot in the 1200 px square.
+    // The left pocket and the unbranded steel flask are painted in (Paul 2026-12-24): the photo only shows the right side.
+    cutout: 'backpack-cutout',
+    cutoutAlt: ['Orange backpack with navy trim, a steel flask in the left side pocket and a folding umbrella in the right', '橘色背包配深藍滾邊，左側袋放不鏽鋼保溫瓶，右側袋放折傘'],
+    callouts: [
+      { id: 'patch', side: 'left', at: [388, 372], label: ['Brand patch', '品牌標'], text: ['Yours, woven or debossed', '可換成你的織標或壓印'] },
+      { id: 'cloth', side: 'left', at: [262, 880], label: ['Fabric', '布面'], text: ['Water-repellent 900D weave', '防潑水 900D 耐磨織布'] },
+      { id: 'pocket', side: 'right', at: [905, 800], label: ['Two side pockets', '雙側袋'], text: ['Umbrella on one side, flask on the other', '一邊折傘，一邊保溫瓶'] }
+    ],
     name: ['Structured Corporate Laptop Backpack', '商務訂製筆電背包'],
     market: ['Singapore & Gulf Corporate', '新加坡與中東企業採購'],
     moq: ['100 units (existing pattern)', '100 件（現成版型）'],

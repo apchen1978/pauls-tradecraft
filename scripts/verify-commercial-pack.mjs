@@ -37,6 +37,15 @@ test('all 9 product x channel combinations produce complete bilingual 4-part pac
   }
 });
 
+test('callouts stay bilingual and never point at parts the photo does not show', () => {
+  const { callouts } = PRODUCTS.find(p => p.id === 'backpack');
+  assert.equal(callouts.length, 3);
+  for (const c of callouts) {
+    assert.ok(c.label.every(Boolean) && c.text.every(Boolean) && c.at.every(v => v > 0 && v < 1200));
+    assert.doesNotMatch([...c.label, ...c.text].join(' '), /laptop|sleeve|pass-through|筆電|夾層|拉桿/);
+  }
+});
+
 test('custom brief overrides propagate cleanly into deck, spec sheet and JSON export', () => {
   const pack = buildPack('curtain', 'distributor', {
     brand: 'Nordic Weave Co.',

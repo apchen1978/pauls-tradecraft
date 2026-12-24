@@ -1,4 +1,4 @@
-import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=5';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=6';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -77,6 +77,52 @@ function specLead(pack) {
   return t(`報價前，還有 ${open} 項要確認`, `${open} items to confirm before a quote`);
 }
 
+function photoHero(pack) {
+  return `
+    <div class="cp-slide-hero">
+      <div class="cp-slide-copy">
+        <div>
+          <div class="cp-slide-tag">${esc(t('SLIDE 01 · 電影感主視覺預覽', 'SLIDE 01 · EDITORIAL HERO PREVIEW'))}</div>
+          <h3>${esc(pack.heroTitle)}</h3>
+        </div>
+        <p>${esc(pack.heroSub)}</p>
+        <div class="cp-slide-meta">
+          <span>${esc(pack.brand)}</span>
+          <span>${esc(pack.market)}</span>
+          <span>${esc(pack.moq)}</span>
+        </div>
+      </div>
+      <div class="cp-slide-media">
+        <img src="${esc(pack.product.image)}" alt="${esc(pack.product.imageAlt[lang === 'zh' ? 1 : 0])}" width="1200" height="676">
+      </div>
+    </div>`;
+}
+
+// The product on plain paper, with hairlines to HTML labels. On a phone the lines give way to numbers and a list.
+function calloutHero(pack) {
+  const pick = pair => pair[lang === 'zh' ? 1 : 0];
+  const { cutout, cutoutAlt, callouts } = pack.product;
+  const k = 460 / 1200; // the bag is a 460 px square at x 174 on an 808 x 480 sheet; styles.css holds the same numbers as percentages
+  const line = ({ at, side }) => {
+    const x = 174 + at[0] * k, y = 4 + at[1] * k, end = side === 'left' ? 154 : 652;
+    return `<line class="is-halo" x1="${x}" y1="${y}" x2="${end}" y2="${y}"/><line x1="${x}" y1="${y}" x2="${end}" y2="${y}"/><circle cx="${x}" cy="${y}" r="5.5"/>`;
+  };
+  return `
+    <figure class="cp-callouts">
+      <h3>${esc(pick(pack.product.name))}</h3>
+      <div class="cp-callout-sheet">
+        <div class="cp-callout-bag">
+          <img src="./${cutout}-920.webp" srcset="./${cutout}-680.webp 680w, ./${cutout}-920.webp 920w" sizes="(max-width: 720px) 320px, 460px" width="920" height="920" alt="${esc(pick(cutoutAlt))}">
+          ${callouts.map((c, i) => `<span class="cp-dot is-${c.id}" aria-hidden="true">${i + 1}</span>`).join('')}
+          <span class="cp-dot is-pocket-left" aria-hidden="true">${callouts.length}</span>
+        </div>
+        <svg class="cp-callout-lines" viewBox="0 0 808 480" aria-hidden="true">${callouts.map(line).join('')}</svg>
+        <ol>${callouts.map(c => `<li class="is-${c.id}"><strong>${esc(pick(c.label))}</strong><span>${esc(pick(c.text))}</span></li>`).join('')}</ol>
+      </div>
+      <figcaption>${esc(unit([pack.brand, pack.market, pack.moq].join(' · ')))}<br>${esc(t('示範商品，規格為示範設定', 'Sample product, demo specifications'))}</figcaption>
+    </figure>`;
+}
+
 function renderStage() {
   const pack = buildPack(productId, channelId, custom, lang);
   const gate = evaluatePackGate(checkedGate, lang);
@@ -97,23 +143,7 @@ function renderStage() {
   const pDeck = $('panel-deck');
   pDeck.hidden = activeTab !== 'deck';
   pDeck.innerHTML = `
-    <div class="cp-slide-hero">
-      <div class="cp-slide-copy">
-        <div>
-          <div class="cp-slide-tag">${esc(t('SLIDE 01 · 電影感主視覺預覽', 'SLIDE 01 · EDITORIAL HERO PREVIEW'))}</div>
-          <h3>${esc(pack.heroTitle)}</h3>
-        </div>
-        <p>${esc(pack.heroSub)}</p>
-        <div class="cp-slide-meta">
-          <span>${esc(pack.brand)}</span>
-          <span>${esc(pack.market)}</span>
-          <span>${esc(pack.moq)}</span>
-        </div>
-      </div>
-      <div class="cp-slide-media">
-        <img src="${esc(pack.product.image)}" alt="${esc(pack.product.imageAlt[lang === 'zh' ? 1 : 0])}" width="1200" height="676">
-      </div>
-    </div>
+    ${pack.product.callouts ? calloutHero(pack) : photoHero(pack)}
     <div class="cp-section-head">
       <h3>${esc(t('8 頁高級簡報敘事節奏（可直接轉 PPTX / 16:9 PDF）', '8-Slide Photo-Story Sequence (Ready for PPTX / 16:9 PDF)'))}</h3>
       <span>${esc(t('一頁一個商業命題 · 拒絕拼單價規格表', 'One thesis per slide · Zero commodity dumping'))}</span>
