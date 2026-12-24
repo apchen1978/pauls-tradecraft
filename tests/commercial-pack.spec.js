@@ -16,6 +16,10 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
     await page.locator('#packLink').click();
     await expect(page).toHaveURL(new RegExp('/commercial-pack/\\?lang=' + lang));
     await expect(page.locator('.cp-story-card')).toHaveCount(8);
+    // Paul 2026-12-25: the backpack comes first and is what the page opens on, then wallcovering
+    expect(await page.locator('[data-product]').evaluateAll(items => items.map(i => i.dataset.product))).toEqual(['backpack', 'wallcovering', 'curtain']);
+    await expect(page.locator('[data-product=backpack]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.cp-callouts')).toBeVisible();
     await fit();
 
     // 2) Switch product & channel + enter custom brand/MOQ override

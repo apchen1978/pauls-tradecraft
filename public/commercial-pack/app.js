@@ -1,12 +1,12 @@
-import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=6';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=7';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const params = new URLSearchParams(location.search);
 let lang = params.get('lang') === 'en' ? 'en' : 'zh';
-let productId = PRODUCTS.some(p => p.id === params.get('product')) ? params.get('product') : 'wallcovering';
-let channelId = CHANNELS.some(c => c.id === params.get('channel')) ? params.get('channel') : 'hospitality';
+let productId = PRODUCTS.some(p => p.id === params.get('product')) ? params.get('product') : PRODUCTS[0].id;
+let channelId = CHANNELS.some(c => c.id === params.get('channel')) ? params.get('channel') : 'showroom';
 let activeTab = 'deck';
 let checkedGate = [];
 let custom = { brand: '', market: '', moq: '', leadTime: '' };
