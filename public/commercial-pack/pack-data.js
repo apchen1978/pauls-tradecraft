@@ -21,6 +21,11 @@ export const PRODUCTS = Object.freeze([
       'ASTM E84 Class A / EN 13501-1 B-s1,d0 flame-spread test reports available on request.',
       '可提供 ASTM E84 Class A / EN 13501-1 B-s1,d0 商用防火測試報告供專案送審。'
     ],
+    // What the spec sheet, slide 05 and the JSON say: this is a demo product, so no report exists yet and none may read as confirmed.
+    certNeeds: [
+      'Supplier to provide: ASTM E84 Class A or EN 13501-1 B-s1,d0 flame-spread test report.',
+      '須由供應商提供：ASTM E84 Class A 或 EN 13501-1 B-s1,d0 防火測試報告。'
+    ],
     tactileProof: [
       'Deep embossed botanical & woven reliefs that absorb corridor glare and survive luggage scuffs.',
       '立體壓紋在暖光走廊能柔化反光，並承受高頻率行李碰撞與清潔擦拭。'
@@ -44,6 +49,10 @@ export const PRODUCTS = Object.freeze([
       'OEKO-TEX Standard 100 fabric compliance and ISO wash-shrinkage report ready for retail QA.',
       '備妥 OEKO-TEX Standard 100 織品安全檢驗與 ISO 水洗縮率報告供零售品保核對。'
     ],
+    certNeeds: [
+      'Supplier to provide: OEKO-TEX Standard 100 certificate and ISO wash-shrinkage report.',
+      '須由供應商提供：OEKO-TEX Standard 100 證書與 ISO 水洗縮率報告。'
+    ],
     tactileProof: [
       'Natural dry-hand linen drape without the stiff plastic backing common in low-cost blackout curtains.',
       '保有天然亞麻垂墜與乾爽手感，去除低價塗層遮光簾常見的塑膠硬挺感。'
@@ -66,6 +75,10 @@ export const PRODUCTS = Object.freeze([
     certs: [
       'REACH material compliance and 10 kg strap-load cycle test available; BSCI factory audit on request.',
       '可提供 REACH 材質合規與 10 公斤背帶負重測試；需驗廠通路可另提供 BSCI 報告。'
+    ],
+    certNeeds: [
+      'Supplier to provide: REACH material report and 10 kg strap-load test; BSCI audit if the channel requires one.',
+      '須由供應商提供：REACH 材質報告與 10 公斤背帶負重測試；通路要求驗廠時另附 BSCI 報告。'
     ],
     tactileProof: [
       'Clean architectural silhouette that holds its shape empty and elevates corporate onboarding kits.',
@@ -226,7 +239,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
       no: '05',
       rhythm: zh ? '合規與測報門檻' : 'Compliance Gate',
       title: zh ? '先備妥測試文件，不讓專案卡在送審' : 'Compliance documented before submittal',
-      note: pick(product.certs)
+      note: pick(product.certNeeds)
     },
     {
       no: '06',
@@ -252,11 +265,18 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
     { label: zh ? '產品品項' : 'Product line', value: `${prodName} (${product.code})`, status: 'fact' },
     { label: zh ? '目標市場與通路' : 'Market & channel', value: `${market} · ${chanName}`, status: 'fact' },
     { label: zh ? '核心結構規格' : 'Core specification', value: pick(product.specSummary), status: 'fact' },
-    { label: zh ? '測報與合規文件' : 'Test reports & compliance', value: pick(product.certs), status: 'fact' },
     { label: zh ? '試單參考起訂與交期' : 'Indicative trial MOQ & lead time', value: `${moq} · ${leadTime} (${pick(product.incoterm)})`, status: 'inference' },
-    { label: zh ? '正式報價、付款起算日與色差允收' : 'Firm quote, payment clock & tolerances', value: zh ? '待確認：須核實買方目標量、測試版本與交付條件後另行報價。' : 'Pending verification: confirm target volume, test standard, and delivery terms before quoting.', status: 'unknown' },
-    { label: zh ? '買方採購權與批樣時程' : 'Buying authority & review date', value: zh ? '未知：須於首次接洽確認誰核准新供應商及下一季選品日期。' : 'Unknown: verify who approves new suppliers and the next range review date on first contact.', status: 'unknown' }
+    { label: zh ? '測報與合規文件' : 'Test reports & compliance', value: pick(product.certNeeds), status: 'unknown' },
+    { label: zh ? '正式報價、付款起算日與色差允收' : 'Firm quote, payment clock & tolerances', value: zh ? '核實買方目標量、測試版本與交付條件後，另行報價。' : 'Confirm target volume, test standard, and delivery terms before quoting.', status: 'unknown' },
+    { label: zh ? '買方採購權與批樣時程' : 'Buying authority & review date', value: zh ? '首次接洽時，確認誰核准新供應商及下一季選品日期。' : 'On first contact, ask who approves new suppliers and when the next range review is.', status: 'unknown' }
   ];
+
+  // The sheet reads in three steps: what is set, what is an estimate, what still has to be settled before a quote.
+  const specGroups = [
+    ['fact', zh ? '已知條件（示範設定）' : 'Known (demo settings)'],
+    ['inference', zh ? '試算基準' : 'Indicative'],
+    ['unknown', zh ? '待確認' : 'To confirm']
+  ].map(([status, label]) => ({ status, label, rows: specRows.filter(r => r.status === status) }));
 
   const enEmail = [
     `Subject: ${product.name[0]} for ${channel.name[0]} — spec brief & one quick question`,
@@ -304,7 +324,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
       leadTime,
       incoterm: pick(product.incoterm),
       specSummary: pick(product.specSummary),
-      certs: pick(product.certs),
+      certs: pick(product.certNeeds),
       tactileProof: pick(product.tactileProof)
     },
     channel: {
@@ -334,6 +354,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
     heroSub,
     slides,
     specRows,
+    specGroups,
     enEmail,
     followUp,
     jsonExport

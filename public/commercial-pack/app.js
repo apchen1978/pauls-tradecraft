@@ -1,4 +1,4 @@
-import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=3';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=4';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -26,15 +26,6 @@ function syncUrl() {
   next.set('product', productId);
   next.set('channel', channelId);
   history.replaceState(null, '', `${location.pathname}?${next.toString()}`);
-}
-
-function statusBadge(status) {
-  const text = {
-    fact: t('已確認 FACT', 'Confirmed FACT'),
-    inference: t('試算基準 INFERENCE', 'Indicative INFERENCE'),
-    unknown: t('待核實 UNKNOWN', 'Open UNKNOWN')
-  }[status] || status;
-  return `<span class="cp-badge is-${status}">${esc(text)}</span>`;
 }
 
 function renderRail() {
@@ -72,6 +63,15 @@ function renderRail() {
 
   $('localNote').textContent = t('只在本頁預覽，不上傳任何資料', 'Preview stays in browser only');
   $('resetCustom').textContent = t('重設輸入', 'Reset inputs');
+}
+
+// Keep a number and its unit on one line.
+const unit = v => String(v).replace(/(\d) (cm|kg|days|pairs|units|rolls|天|對|卷|件|公斤|吋)/g, '$1\u00a0$2');
+
+// The one line to take away: how much is still open.
+function specLead(pack) {
+  const open = pack.specGroups.find(g => g.status === 'unknown').rows.length;
+  return t(`報價前，還有 ${open} 項要確認`, `${open} items to confirm before a quote`);
 }
 
 function renderStage() {
@@ -131,19 +131,17 @@ function renderStage() {
   const pSpec = $('panel-spec');
   pSpec.hidden = activeTab !== 'spec';
   pSpec.innerHTML = `
-    <div class="cp-section-head">
-      <h3>${esc(t('一頁買家規格與商務條件卡', 'One-Page Buyer Spec & Commercial Terms'))}</h3>
-      <span>${esc(t('清楚區分已確認規格與待核項目', 'Separates confirmed specs from open items'))}</span>
-    </div>
-    <table class="cp-spec-table" aria-label="${esc(t('買家規格與商務條件', 'Buyer spec and terms'))}">
-      <tbody>
-        ${pack.specRows.map(r => `
-          <tr>
-            <th scope="row">${esc(r.label)}</th>
-            <td>${esc(r.value)}</td>
-            <td>${statusBadge(r.status)}</td>
+    <h3 class="cp-spec-lead">${esc(specLead(pack))}</h3>
+    <table class="cp-spec-table" role="table" aria-label="${esc(t('買家規格與商務條件', 'Buyer spec and terms'))}">
+      ${pack.specGroups.map(g => `
+        <tbody class="cp-spec-group is-${g.status}" role="rowgroup">
+          <tr role="row"><th class="cp-spec-step" role="columnheader" scope="rowgroup" colspan="2">${esc(g.label)}</th></tr>
+          ${g.rows.map(r => `
+          <tr role="row">
+            <th role="rowheader" scope="row">${esc(r.label)}</th>
+            <td role="cell">${esc(unit(r.value))}</td>
           </tr>`).join('')}
-      </tbody>
+        </tbody>`).join('')}
     </table>
     <p class="cp-spec-note">${esc(t('示範文件：表中參考起訂量與交期僅作商業結構示範，不構成正式報價、認證保證或交貨承諾。', 'Synthetic demo sheet: indicative MOQ and lead times illustrate structure only and are not firm quotes or commitments.'))}</p>`;
 
@@ -228,9 +226,11 @@ function buildPrintHtml() {
     </section>
     <section class="pr-sec">
       <h2>02 · ${esc(t('一頁買家規格與商務條件卡', 'One-Page Buyer Spec & Commercial Terms'))}</h2>
-      <table class="pr-table"><tbody>
-        ${pack.specRows.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(r.value)} [${esc(r.status.toUpperCase())}]</td></tr>`).join('')}
-      </tbody></table>
+      <p class="pr-lead">${esc(specLead(pack))}</p>
+      <table class="pr-table pr-spec">${pack.specGroups.map(g => `<tbody class="is-${g.status}">
+        <tr><th class="pr-step" colspan="2">${esc(g.label)}</th></tr>
+        ${g.rows.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(unit(r.value))}</td></tr>`).join('')}
+      </tbody>`).join('')}</table>
     </section>
     <section class="pr-sec">
       <h2>03 · ${esc(t('英文首封開發信與跟進節奏', 'Opening Outreach Email & Follow-Up Cadence'))}</h2>

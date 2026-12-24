@@ -27,8 +27,13 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
 
     // 3) Inspect Spec Sheet (Part 02) & Outreach Email (Part 03)
     await page.locator('[data-tab=spec]').click();
-    await expect(page.locator('.cp-badge.is-fact').first()).toBeVisible();
-    await expect(page.locator('.cp-badge.is-unknown').first()).toBeVisible();
+    const open = page.locator('.cp-spec-group.is-unknown');
+    await expect(page.locator('.cp-spec-group')).toHaveCount(3);
+    await expect(page.locator('.cp-spec-lead')).toContainText('3');
+    await expect(open.locator('td')).toHaveCount(3);
+    await expect(open).toContainText('OEKO-TEX'); // a demo product has no report yet, so it is never listed as set
+    // the value column stays readable: at least 200 px wide on a phone
+    for (const cell of await page.locator('.cp-spec-table td').all()) expect((await cell.boundingBox()).width).toBeGreaterThanOrEqual(200);
     await expect(page.locator('.cp-spec-table')).toContainText('250 pairs');
     await fit();
 
