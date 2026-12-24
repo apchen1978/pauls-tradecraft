@@ -265,7 +265,7 @@ async function caseAction(key){
 }
 function shell() {
   // One row of extra tools below the list, each with what it is for, so the top of the page leads to the answer.
-  $('moreToolsTitle').textContent=t('More tools','更多工具')
+  $('sideToolsTitle').textContent=t('More tools','更多工具')
   const tool=(id,name,what)=>{$(id).innerHTML=`<b>${name}</b><small>${what}</small>`}
   tool('dayCase',t('AI sales briefing','AI 業務晨報'),t('One day with an AI teammate','看 AI 同事一天怎麼跑'))
   tool('executive-open',t('Overview','總監戰情室'),t('A manager’s view of the whole list','主管看整批名單的進度'))

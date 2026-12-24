@@ -361,7 +361,7 @@ body:has(#journey) #markets button,#markets button{
 .to-steps[hidden]{display:none}
 @media(min-width:761px){.to-steps{display:none}}
 /* On a phone the floating button sits over the page's last row, so leave room below the reset button. */
-@media(max-width:760px){#moreTools+footer{padding-bottom:84px}}
+@media(max-width:760px){.more-tools+footer{padding-bottom:84px}}
 @media print{.to-steps{display:none}}
 
 /* ---- Surface: neutral page, one dark block for the answer, gold only for what to do now ---- */
