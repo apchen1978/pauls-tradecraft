@@ -4,6 +4,38 @@
 
 export const PRODUCTS = Object.freeze([
   {
+    id: 'backpack',
+    code: 'PACK-15L',
+    image: '/prototype/trade-radar/backpack-1200.webp',
+    imageAlt: ['Structured minimalist commuter laptop backpack in warm studio light', '暖調光影下結構俐落的商務通勤筆電背包'],
+    // Cut out of the same photo. Only parts a visitor can see in the picture are pointed at; `at` is the spot in the 1200 px square.
+    // The left pocket and the unbranded steel flask are painted in (Paul 2026-12-24): the photo only shows the right side.
+    cutout: 'backpack-cutout',
+    cutoutAlt: ['Orange backpack with navy trim, a steel flask in the left side pocket and a folding umbrella in the right', '橘色背包配深藍滾邊，左側袋放不鏽鋼保溫瓶，右側袋放折傘'],
+    callouts: [
+      { id: 'patch', side: 'left', at: [388, 372], label: ['Brand patch', '品牌標'], text: ['Yours, woven or debossed', '可換成你的織標或壓印'] },
+      { id: 'cloth', side: 'left', at: [262, 880], label: ['Fabric', '布面'], text: ['Water-repellent 900D weave', '防潑水 900D 耐磨織布'] },
+      { id: 'pocket', side: 'right', at: [905, 800], label: ['Two side pockets', '雙側袋'], text: ['Umbrella on one side, flask on the other', '一邊折傘，一邊保溫瓶'] }
+    ],
+    name: ['Structured Corporate Laptop Backpack', '商務訂製筆電背包'],
+    market: ['Singapore & Gulf Corporate', '新加坡與中東企業採購'],
+    moq: ['100 units (existing pattern)', '100 件（現成版型）'],
+    leadTime: ['21 days ex-factory', '21 天出廠'],
+    incoterm: ['EXW / FOB Shenzhen', 'EXW／FOB 深圳'],
+    specSummary: [
+      'Water-repellent 900D ballistic weave; suspended 16" laptop sleeve; luggage pass-through; subtle woven or debossed branding.',
+      '防潑水 900D 耐磨織布；懸浮防震 16 吋筆電夾層；行李箱拉桿帶；支援低調織標或壓印標誌。'
+    ],
+    certNeeds: [
+      'Supplier to provide: REACH material report and 10 kg strap-load test; BSCI audit if the channel requires one.',
+      '須由供應商提供：REACH 材質報告與 10 公斤背帶負重測試；通路要求驗廠時另附 BSCI 報告。'
+    ],
+    tactileProof: [
+      'Clean architectural silhouette that holds its shape empty and elevates corporate onboarding kits.',
+      '空包依然挺括不塌陷，讓企業迎新與高階禮贈品呈現精品配件而非消耗贈品感。'
+    ]
+  },
+  {
     id: 'wallcovering',
     code: 'WALL-106',
     image: '/prototype/trade-radar/wallpaper-1200.webp',
@@ -49,38 +81,6 @@ export const PRODUCTS = Object.freeze([
       'Natural dry-hand linen drape without the stiff plastic backing common in low-cost blackout curtains.',
       '保有天然亞麻垂墜與乾爽手感，去除低價塗層遮光簾常見的塑膠硬挺感。'
     ]
-  },
-  {
-    id: 'backpack',
-    code: 'PACK-15L',
-    image: '/prototype/trade-radar/backpack-1200.webp',
-    imageAlt: ['Structured minimalist commuter laptop backpack in warm studio light', '暖調光影下結構俐落的商務通勤筆電背包'],
-    // Cut out of the same photo. Only parts a visitor can see in the picture are pointed at; `at` is the spot in the 1200 px square.
-    // The left pocket and the unbranded steel flask are painted in (Paul 2026-12-24): the photo only shows the right side.
-    cutout: 'backpack-cutout',
-    cutoutAlt: ['Orange backpack with navy trim, a steel flask in the left side pocket and a folding umbrella in the right', '橘色背包配深藍滾邊，左側袋放不鏽鋼保溫瓶，右側袋放折傘'],
-    callouts: [
-      { id: 'patch', side: 'left', at: [388, 372], label: ['Brand patch', '品牌標'], text: ['Yours, woven or debossed', '可換成你的織標或壓印'] },
-      { id: 'cloth', side: 'left', at: [262, 880], label: ['Fabric', '布面'], text: ['Water-repellent 900D weave', '防潑水 900D 耐磨織布'] },
-      { id: 'pocket', side: 'right', at: [905, 800], label: ['Two side pockets', '雙側袋'], text: ['Umbrella on one side, flask on the other', '一邊折傘，一邊保溫瓶'] }
-    ],
-    name: ['Structured Corporate Laptop Backpack', '商務訂製筆電背包'],
-    market: ['Singapore & Gulf Corporate', '新加坡與中東企業採購'],
-    moq: ['100 units (existing pattern)', '100 件（現成版型）'],
-    leadTime: ['21 days ex-factory', '21 天出廠'],
-    incoterm: ['EXW / FOB Shenzhen', 'EXW／FOB 深圳'],
-    specSummary: [
-      'Water-repellent 900D ballistic weave; suspended 16" laptop sleeve; luggage pass-through; subtle woven or debossed branding.',
-      '防潑水 900D 耐磨織布；懸浮防震 16 吋筆電夾層；行李箱拉桿帶；支援低調織標或壓印標誌。'
-    ],
-    certNeeds: [
-      'Supplier to provide: REACH material report and 10 kg strap-load test; BSCI audit if the channel requires one.',
-      '須由供應商提供：REACH 材質報告與 10 公斤背帶負重測試；通路要求驗廠時另附 BSCI 報告。'
-    ],
-    tactileProof: [
-      'Clean architectural silhouette that holds its shape empty and elevates corporate onboarding kits.',
-      '空包依然挺括不塌陷，讓企業迎新與高階禮贈品呈現精品配件而非消耗贈品感。'
-    ]
   }
 ]);
 
@@ -95,7 +95,7 @@ export const CHANNELS = Object.freeze([
     ],
     thesis: [
       'Showroom buyers pay for the confidence their own end-clients feel the moment they touch the sample.',
-      '展間買家願意付高價，買的是終端屋主摸到樣品那一秒的信任感與成交把握。'
+      '展間買家願意付高價，買的是終端客人摸到樣品那一秒的信任感與成交把握。'
     ],
     metricFocus: [
       'Display conversion, swatch-book presentation, cohesive palette breadth, and reliable reorder lead times.',
