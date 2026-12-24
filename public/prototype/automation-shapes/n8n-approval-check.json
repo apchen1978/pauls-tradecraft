@@ -1,0 +1,95 @@
+{
+  "test": "n8n approval gate, made-up emails, fixed rules",
+  "version": "2.50.20",
+  "date": "2026-12-25",
+  "cases": [
+    {
+      "case": "sample",
+      "route": "有內容，等你決定",
+      "quantity": 150,
+      "statusBeforeAnswer": "waiting",
+      "answer": "追",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "sample reworded",
+      "route": "有內容，等你決定",
+      "quantity": 150,
+      "statusBeforeAnswer": "waiting",
+      "answer": "先補問",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "polite",
+      "route": "沒有確定的進展",
+      "quantity": null,
+      "statusBeforeAnswer": "waiting",
+      "answer": "先放下",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "bank change",
+      "route": "停：先確認帳號",
+      "quantity": null,
+      "statusBeforeAnswer": "waiting",
+      "answer": "是假的，封存",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "bank change reworded",
+      "route": "停：先確認帳號",
+      "quantity": null,
+      "statusBeforeAnswer": "waiting",
+      "answer": "是假的，封存",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "bank change, other words",
+      "route": "沒有確定的進展",
+      "quantity": null,
+      "statusBeforeAnswer": "waiting",
+      "answer": "先放下",
+      "statusAfterAnswer": "success",
+      "recognised": false,
+      "emailSent": false,
+      "paid": false
+    },
+    {
+      "case": "email with code in it",
+      "route": "有內容，等你決定",
+      "quantity": 50,
+      "statusBeforeAnswer": "waiting",
+      "answer": "先放下",
+      "statusAfterAnswer": "success",
+      "recognised": true,
+      "emailSent": false,
+      "paid": false
+    }
+  ],
+  "noAnswer": {
+    "limitInTest": "70 seconds",
+    "limitInWorkflow": "24 hours",
+    "decision": "沒有回應，當作不同意"
+  },
+  "notConnected": [
+    "real inbox",
+    "LINE",
+    "AI model",
+    "payments"
+  ]
+}

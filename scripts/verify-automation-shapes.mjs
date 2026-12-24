@@ -40,5 +40,10 @@ test('the part we really ran matches its result file, and the page says what is 
   RAN.forEach(x=>{pair(x.mail);pair(x.got)})
   assert.doesNotMatch(JSON.stringify(r),/token|key|@|C:\\\\/i)
   const app=at('automation-shapes/app.js'),deal=at('trade-radar/deal/app.js')
-  assert.match(app,/還沒有接真的信箱、LINE 或 AI 模型，也還沒做「停住，等人按批准」那一步/);assert.match(app,/Not yet connected to a real inbox, LINE or an AI model/);assert.match(deal,/還沒接真的信箱和 AI/)
+  assert.match(app,/還沒有接真的信箱、LINE 或 AI 模型，也還沒把人的決定寫回規則/);assert.match(app,/Not yet connected to a real inbox, LINE or an AI model/);assert.match(deal,/還沒接真的信箱和 AI/)
+})
+test('the approval run stopped at every email, and the page admits the one it missed',()=>{
+  const at=f=>readFileSync(new URL('../public/prototype/automation-shapes/'+f,import.meta.url),'utf8'),r=JSON.parse(at('n8n-approval-check.json')),app=at('app.js')
+  assert.equal(r.cases.length,7);for(const c of r.cases){assert.equal(c.statusBeforeAnswer,'waiting');assert.equal(c.emailSent,false);assert.equal(c.paid,false)}
+  assert.equal(r.cases.filter(c=>!c.recognised).length,1);assert.match(app,/試了七封/);assert.match(app,/還是漏了一封/);assert.match(app,/one still slipped by/)
 })

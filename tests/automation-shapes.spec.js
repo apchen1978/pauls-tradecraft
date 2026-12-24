@@ -82,5 +82,5 @@ test("what we ran is shown with its limits, and the deal card points to it", asy
     await expect(page.locator("#tried")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
-  expect((await request.get("/prototype/automation-shapes/n8n-check.json")).ok()).toBe(true);
+  for (const f of ["n8n-check", "n8n-approval-check"]) expect((await request.get(`/prototype/automation-shapes/${f}.json`)).ok()).toBe(true);
 });
