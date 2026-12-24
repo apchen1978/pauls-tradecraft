@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test scripts/verify-trade-decision-workflow.mjs scripts/verify-profit-calculator.mjs scripts/verify-teammate-toy.mjs scripts/verify-code-words-toy.mjs scripts/verify-trade-street.mjs scripts/verify-lantern.mjs scripts/verify-room-mode-materials.mjs scripts/verify-supplier-scorecard.mjs scripts/verify-trade-station.mjs scripts/verify-unanswered-email.mjs scripts/verify-rate-decision.mjs scripts/verify-fob-or-cif.mjs scripts/verify-client-walk.mjs scripts/verify-deal-card.mjs",
+    "test": "node --test scripts/verify-trade-decision-workflow.mjs scripts/verify-profit-calculator.mjs scripts/verify-teammate-toy.mjs scripts/verify-code-words-toy.mjs scripts/verify-trade-street.mjs scripts/verify-lantern.mjs scripts/verify-room-mode-materials.mjs scripts/verify-supplier-scorecard.mjs scripts/verify-trade-station.mjs scripts/verify-unanswered-email.mjs scripts/verify-rate-decision.mjs scripts/verify-fob-or-cif.mjs scripts/verify-client-walk.mjs scripts/verify-deal-card.mjs scripts/verify-automation-shapes.mjs",
     "sweep:views": "node scripts/sweep-view-limits.mjs"
   },
   "dependencies": {

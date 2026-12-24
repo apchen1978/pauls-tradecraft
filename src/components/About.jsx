@@ -60,6 +60,15 @@ export default function About() {
                 )}
                 {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
                   <div className="mt-5 flex flex-wrap lg:col-span-full gap-2.5 border-t border-white/10 pt-4">
+                    {t.about.flowCta && (
+                      <a
+                        href={`/prototype/automation-shapes/?lang=${lang}`}
+                        className="inline-flex items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                      >
+                        <span>{t.about.flowCta}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    )}
                     {t.about.playbookCta && (
                       <a
                         href={playbookHref}

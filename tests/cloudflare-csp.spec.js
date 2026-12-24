@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const origin = "https://static.cloudflareinsights.com";
 const routes = ["/", "/prototype/ai-funnel/", "/prototype/alishan-tea-concierge/",
-  "/prototype/enterprise-ai-path/", "/prototype/supplier-scorecard/", "/prototype/trade-radar/walk/", "/prototype/trade-radar/deal/", "/prototype/trade-radar/find/",
+  "/prototype/enterprise-ai-path/", "/prototype/supplier-scorecard/", "/prototype/trade-radar/walk/", "/prototype/trade-radar/deal/", "/prototype/automation-shapes/", "/prototype/trade-radar/find/",
   "/prototype/trade-radar/fob-or-cif/", "/prototype/trade-radar/story/", "/prototype/trade-radar/story/en/"];
 
 for (const path of routes) {
