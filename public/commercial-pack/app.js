@@ -1,4 +1,4 @@
-import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=4';
+import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=5';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -68,6 +68,9 @@ function renderRail() {
 // Keep a number and its unit on one line.
 const unit = v => String(v).replace(/(\d) (cm|kg|days|pairs|units|rolls|天|對|卷|件|公斤|吋)/g, '$1\u00a0$2');
 
+const contactLead = () => t('開口之前，先備好這 4 件事', 'Four things to have ready before you reach out');
+const cadence = pack => pack.followUp.map(step => step.split(/\s*[｜|]\s*/));
+
 // The one line to take away: how much is still open.
 function specLead(pack) {
   const open = pack.specGroups.find(g => g.status === 'unknown').rows.length;
@@ -82,7 +85,7 @@ function renderStage() {
   const tabs = [
     ['deck', t('件 01', 'Part 01'), t('高級簡報分鏡（8 頁）', 'Editorial Deck (8 Slides)')],
     ['spec', t('件 02', 'Part 02'), t('一頁規格與條件卡', 'One-Page Spec Sheet')],
-    ['email', t('件 03', 'Part 03'), t('英文開發信與跟進', 'Outreach & Cadence')],
+    ['contact', t('件 03', 'Part 03'), t('首次接洽準備清單', 'First-Contact Checklist')],
     ['gate', t('件 04', 'Part 04'), t(`試單把關表 (${gate.done}/${gate.total})`, `Sample Gate (${gate.done}/${gate.total})`)]
   ];
   $('packTabs').innerHTML = tabs.map(([id, k, title]) => `
@@ -145,24 +148,22 @@ function renderStage() {
     </table>
     <p class="cp-spec-note">${esc(t('示範文件：表中參考起訂量與交期僅作商業結構示範，不構成正式報價、認證保證或交貨承諾。', 'Synthetic demo sheet: indicative MOQ and lead times illustrate structure only and are not firm quotes or commitments.'))}</p>`;
 
-  // Panel 03: Outreach Email & Follow-Up Cadence
-  const pEmail = $('panel-email');
-  pEmail.hidden = activeTab !== 'email';
-  pEmail.innerHTML = `
-    <div class="cp-email-bar">
-      <div class="cp-section-head">
-        <h3>${esc(t('英文首封開發信（依通路語言改寫）', 'Channel-Tailored Opening Email'))}</h3>
-      </div>
-      <div>
-        <button type="button" class="cp-copy-btn" id="copyEmail">${esc(t('複製英文開發信', 'Copy English email'))}</button>
-        <span class="cp-copy-status" id="copyEmailStatus" role="status"></span>
-      </div>
-    </div>
-    <pre class="cp-email-box" lang="en">${esc(pack.enEmail)}</pre>
-    <div class="cp-cadence">
-      <h4>${esc(t('10 天跟進節奏（先對焦需求，不強推寄樣）', '10-Day Follow-Up Cadence (Qualify before sampling)'))}</h4>
-      <ol>${pack.followUp.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
-    </div>`;
+  // Panel 03: First-contact checklist
+  const pContact = $('panel-contact');
+  pContact.hidden = activeTab !== 'contact';
+  pContact.innerHTML = `
+    <h3 class="cp-spec-lead">${esc(contactLead())}</h3>
+    <table class="cp-spec-table" role="table" aria-label="${esc(t('首次接洽準備清單', 'First-contact checklist'))}">
+      <tbody class="cp-contact-rows" role="rowgroup">
+        ${pack.firstContact.map(r => `
+        <tr role="row">
+          <th role="rowheader" scope="row">${esc(r.label)}</th>
+          <td role="cell">${esc(unit(r.value))}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <h4 class="cp-cadence-title">${esc(t('接下來 10 天', 'The next 10 days'))}</h4>
+    <ol class="cp-cadence">${cadence(pack).map(([day, step]) => `<li><span>${esc(day)}</span>${esc(step)}</li>`).join('')}</ol>`;
 
   // Panel 04: Sample & Trial Gate Checklist
   const pGate = $('panel-gate');
@@ -197,8 +198,8 @@ function renderChrome() {
   $('heroKicker').textContent = t('COMMERCIAL PACK STUDIO · 高級 DECK 轉化能力', 'COMMERCIAL PACK STUDIO · DECK-TO-PACK ENGINE');
   $('heroTitle').textContent = t('把一份高級簡報，轉成整套能落地的 Commercial Pack', 'Turn an Editorial Pitch Deck into a Field-Ready Commercial Pack');
   $('heroSub').textContent = t(
-    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（附 FACT / UNKNOWN 邊界）、英文首封開發信與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
-    'Choose a product brief and target channel to assemble a four-part B2B deliverable pack: an 8-slide photo-story sequence, a one-page spec sheet with FACT/UNKNOWN boundaries, a channel-tuned English email, and a pre-sample gate—printable as A4 PDF or exportable as JSON for PPTX/PDF/video generation.'
+    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（附 FACT / UNKNOWN 邊界）、首次接洽準備清單與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
+    'Choose a product brief and target channel to assemble a four-part B2B deliverable pack: an 8-slide photo-story sequence, a one-page spec sheet with FACT/UNKNOWN boundaries, a first-contact checklist, and a pre-sample gate—printable as A4 PDF or exportable as JSON for PPTX/PDF/video generation.'
   );
   $('printPack').textContent = t('列印整套 A4 Commercial Pack', 'Print A4 Commercial Pack');
   $('exportJson').textContent = t('匯出 Brief JSON', 'Export Brief JSON');
@@ -233,8 +234,11 @@ function buildPrintHtml() {
       </tbody>`).join('')}</table>
     </section>
     <section class="pr-sec">
-      <h2>03 · ${esc(t('英文首封開發信與跟進節奏', 'Opening Outreach Email & Follow-Up Cadence'))}</h2>
-      <pre class="pr-pre">${esc(pack.enEmail)}</pre>
+      <h2>03 · ${esc(t('首次接洽準備清單', 'First-Contact Checklist'))}</h2>
+      <p class="pr-lead">${esc(contactLead())}</p>
+      <table class="pr-table pr-spec"><tbody>
+        ${pack.firstContact.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(unit(r.value))}</td></tr>`).join('')}
+      </tbody></table>
       <ol class="pr-list">${pack.followUp.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     </section>
     <section class="pr-sec">
@@ -253,7 +257,7 @@ function render() {
   syncUrl();
 }
 
-document.addEventListener('click', async e => {
+document.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!btn) return;
   if (btn.dataset.lang) {
@@ -282,16 +286,6 @@ document.addEventListener('click', async e => {
     checkedGate = [];
     render();
     notify(t('已重設為範本預設值', 'Reset to template defaults'));
-    return;
-  }
-  if (btn.id === 'copyEmail') {
-    const pack = buildPack(productId, channelId, custom, lang);
-    try {
-      await navigator.clipboard.writeText(pack.enEmail);
-      $('copyEmailStatus').textContent = t('已複製英文開發信', 'English email copied');
-    } catch {
-      $('copyEmailStatus').textContent = t('請手動選取複製', 'Please copy manually');
-    }
     return;
   }
   if (btn.id === 'printPack') {

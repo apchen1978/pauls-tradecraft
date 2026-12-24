@@ -17,10 +17,6 @@ export const PRODUCTS = Object.freeze([
       '106 cm contract vinyl & 53 cm residential rolls; fabric-backed embossing; washable Type II surface.',
       '提供 106 cm 工程寬幅與 53 cm 住宅寬幅；布底壓紋結構、Type II 耐擦洗膠面。'
     ],
-    certs: [
-      'ASTM E84 Class A / EN 13501-1 B-s1,d0 flame-spread test reports available on request.',
-      '可提供 ASTM E84 Class A / EN 13501-1 B-s1,d0 商用防火測試報告供專案送審。'
-    ],
     // What the spec sheet, slide 05 and the JSON say: this is a demo product, so no report exists yet and none may read as confirmed.
     certNeeds: [
       'Supplier to provide: ASTM E84 Class A or EN 13501-1 B-s1,d0 flame-spread test report.',
@@ -45,10 +41,6 @@ export const PRODUCTS = Object.freeze([
       'Triple-weave linen-look blackout (85–95% light block); 280 cm wide fabric; concealed eyelet or wave header.',
       '三層織造亞麻感遮光布（85–95% 遮光）；280 cm 寬幅布料；支援打孔與蛇形簾頭。'
     ],
-    certs: [
-      'OEKO-TEX Standard 100 fabric compliance and ISO wash-shrinkage report ready for retail QA.',
-      '備妥 OEKO-TEX Standard 100 織品安全檢驗與 ISO 水洗縮率報告供零售品保核對。'
-    ],
     certNeeds: [
       'Supplier to provide: OEKO-TEX Standard 100 certificate and ISO wash-shrinkage report.',
       '須由供應商提供：OEKO-TEX Standard 100 證書與 ISO 水洗縮率報告。'
@@ -71,10 +63,6 @@ export const PRODUCTS = Object.freeze([
     specSummary: [
       'Water-repellent 900D ballistic weave; suspended 16" laptop sleeve; luggage pass-through; subtle woven or debossed branding.',
       '防潑水 900D 耐磨織布；懸浮防震 16 吋筆電夾層；行李箱拉桿帶；支援低調織標或壓印標誌。'
-    ],
-    certs: [
-      'REACH material compliance and 10 kg strap-load cycle test available; BSCI factory audit on request.',
-      '可提供 REACH 材質合規與 10 公斤背帶負重測試；需驗廠通路可另提供 BSCI 報告。'
     ],
     certNeeds: [
       'Supplier to provide: REACH material report and 10 kg strap-load test; BSCI audit if the channel requires one.',
@@ -278,34 +266,24 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
     ['unknown', zh ? '待確認' : 'To confirm']
   ].map(([status, label]) => ({ status, label, rows: specRows.filter(r => r.status === status) }));
 
-  const enEmail = [
-    `Subject: ${product.name[0]} for ${channel.name[0]} — spec brief & one quick question`,
-    '',
-    `Hello ${channel.buyerRole[0]} team,`,
-    '',
-    `We prepare ${product.name[0].toLowerCase()} ranges tailored for ${channel.name[0].toLowerCase()} programs in ${custom.market?.trim() || product.market[0]}.`,
-    `${product.tactileProof[0]} ${product.certs[0]}`,
-    '',
-    `Rather than sending an unrequested price sheet, I put together a concise 8-slide overview and a one-page spec summary (indicative baseline: ${custom.moq?.trim() || product.moq[0]}, ${custom.leadTime?.trim() || product.leadTime[0]}).`,
-    '',
-    `Before we discuss physical samples: ${channel.firstAsk[0]}`,
-    '',
-    `If helpful, I can send the digital deck PDF right away for an internal review.`,
-    '',
-    'Best regards,',
-    brand
-  ].join('\n');
+  // A first-contact checklist instead of a letter: no outreach draft before there is a real client (docs/SITE_RULES.md), the same choice as in TradeRadar.
+  const firstContact = [
+    { label: zh ? '找對人' : 'Reach the right person', value: zh ? `${pick(channel.buyerRole)}。先確認由誰核准新供應商。` : `${pick(channel.buyerRole)}. First find out who approves new suppliers.` },
+    { label: zh ? '先問清楚' : 'Ask this first', value: pick(channel.firstAsk) },
+    { label: zh ? '備好文件' : 'Have the papers ready', value: pick(product.certNeeds) },
+    { label: zh ? '先不承諾' : 'Hold back promises', value: zh ? '單價、交期與測試結果；規格卡上的待確認項目談清楚後再說。' : 'Price, lead time, and test results, until the open items on the spec sheet are settled.' }
+  ];
 
   const followUp = zh
     ? [
-        'Day 0｜寄出英文首封信（附 16:9 簡報 PDF，不主動報最低價、不先寄實體樣品）。',
-        'Day 4｜若無回覆，發一則 3 行簡短追蹤：只重申該通路最在乎的一份測報或規格細節，不催促下單。',
-        'Day 10｜收到回信確認批樣窗口與選品日期後，再依「試單把關表」向主管提報單件送審。'
+        '第 0 天｜確認窗口，帶著簡報與上面的問題開口；不報最低價，也不先寄樣品。',
+        '第 4 天｜沒有回覆，只補一項對方在乎的測報或規格，不催下單。',
+        '第 10 天｜知道誰批樣、何時選品後，才進「試單把關表」。'
       ]
     : [
-        'Day 0 | Send concise opening email with the 16:9 PDF deck (no unsolicited price dumping or sample dispatch).',
-        'Day 4 | Short 3-line follow-up referencing one compliance or spec detail relevant to their channel—no hard push.',
-        'Day 10 | Once approver and review window are confirmed, escalate through the Sample Gate for single-sample sign-off.'
+        'Day 0 | Confirm the contact, then open with the deck and that question. No lowest price, no samples yet.',
+        'Day 4 | No reply: add one test report or spec detail they care about. Do not push for an order.',
+        'Day 10 | Once you know who approves samples and when, move to the Sample Gate.'
       ];
 
   const jsonExport = {
@@ -338,7 +316,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
     deckStoryboard: slides,
     specSheet: specRows,
     outreach: {
-      emailEnglish: enEmail,
+      firstContact,
       followUpCadence: followUp
     }
   };
@@ -355,7 +333,7 @@ export function buildPack(productId, channelId, custom = {}, lang = 'zh') {
     slides,
     specRows,
     specGroups,
-    enEmail,
+    firstContact,
     followUp,
     jsonExport
   };

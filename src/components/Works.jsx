@@ -775,7 +775,7 @@ function DeliveryCard() {
       <div className="flex flex-col items-start justify-center p-5 md:p-8">
         <h3 className="text-xl font-medium tracking-[-0.02em] md:text-2xl">{deliveryWork[lang].title}</h3>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-moss md:text-base">
-          {en ? "A deck, a one-page spec card, the first email in English and a trial-order checklist, ready together." : "簡報、一頁規格條件卡、英文開發信和試單把關表，一次備齊。"}
+          {en ? "A deck, a one-page spec card, a first-contact checklist and a trial-order checklist, ready together." : "簡報、一頁規格條件卡、首次接洽準備清單和試單把關表，一次備齊。"}
         </p>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
           <a href={`${deliveryWork.link}?lang=${lang}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest hover:text-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
