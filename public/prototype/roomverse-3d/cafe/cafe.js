@@ -2408,14 +2408,23 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const profile = [[0, 0], [R * 0.70, 0], [R * 0.90, 0.0024], [R, 0.007], [R * 1.01, H * 0.82], [R * 1.03, H * 0.93], [R * 0.99, H], [R * 0.90, H * 0.975], [R * 0.86, H * 0.90], [R * 0.84, 0.009], [R * 0.72, 0.0062], [0, 0.0062]];
       put(lathe(profile, 22).translate(x, y, z), color);
       const outer = R * 1.02, loop = outer - 0.0035, tube = kind === "espresso" ? 0.0032 : 0.0038, hy = H * 0.52, hr = H * 0.22;
+      const wallAt = (yy) => {
+        const knots = [[0.007, R], [H * 0.82, R * 1.01], [H * 0.93, R * 1.03], [H, R * 0.99]];
+        for (let i = 1; i < knots.length; i++) if (yy <= knots[i][0] || i === knots.length - 1) {
+          const [y0, r0] = knots[i - 1], [y1, r1] = knots[i], t = Math.min(1, Math.max(0, (yy - y0) / Math.max(1e-6, y1 - y0)));
+          return r0 + (r1 - r0) * t;
+        }
+        return R;
+      };
+      const bandRing = (yy, hBand, hex) => {
+        const r0 = wallAt(yy - hBand / 2) + 0.0009, r1 = wallAt(yy + hBand / 2) + 0.0009;
+        put(new THREE.CylinderGeometry(r1, r0, hBand, 22, 1, true).translate(x, y + yy, z), hex);
+      };
       put(weldSmooth(new THREE.TorusGeometry(hr, tube, 6, 10, Math.PI).rotateZ(-Math.PI / 2 * handle).translate(x + handle * loop, y + hy, z)), color);
       for (const side of [-1, 1]) put(weldSmooth(new THREE.SphereGeometry(tube, 6, 4).translate(x + handle * loop, y + hy + side * hr, z)), color);
       if (foot) put(lathe([[outer - 0.001, 0.0012], [outer + 0.0014, 0.0012], [outer + 0.0014, 0.0054], [outer - 0.001, 0.0054]], 20).translate(x, y, z), foot);
-      if (band) put(new THREE.CylinderGeometry(outer + 0.0004, outer + 0.0004, 0.0042, 20, 1, true).translate(x, y + H * 0.48, z), band);
-      if (souvenir) {
-        put(new THREE.CylinderGeometry(outer + 0.0005, outer + 0.0005, 0.0075, 20, 1, true).translate(x, y + 0.014, z), 0x2d4154);
-        put(new THREE.CylinderGeometry(outer + 0.0006, outer + 0.0006, 0.0024, 20, 1, true).translate(x, y + H * 0.93, z), 0xc4a46a);
-      }
+      if (band) bandRing(H * 0.48, 0.0042, band);
+      if (souvenir) { bandRing(0.014, 0.0075, 0x2d4154); bandRing(H * 0.93, 0.0024, 0xc4a46a); }
       rest(x, y, outer + 0.004, dz);
     };
     const tumbler = (x, y, color, collar, h, rTop, dz = 0, { lid = true, straw = false } = {}) => {
@@ -2430,7 +2439,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const canister = (x, y, totalH, R, color, lidColor, dz = 0, knob = 0xc4a46a) => {
       const z = zS + dz, h = totalH - 0.042;
       tint(lathe([[0, 0], [R * 0.86, 0], [R, 0.006], [R * 1.02, 0.016], [R * 1.01, h * 0.70], [R * 0.90, h * 0.86], [R * 0.76, h - 0.004], [R * 0.72, h + 0.004], [R * 0.72, h + 0.010], [0, h + 0.010]], 22).translate(x, y, z), color);
-      tint(new THREE.CylinderGeometry(R * 1.015, R * 1.015, Math.min(0.028, h * 0.28), 20, 1, true).translate(x, y + h * 0.42, z), 0xf2eadc);
+      const bandH = Math.min(0.028, h * 0.28), y0 = h * 0.42 - bandH / 2, y1 = h * 0.42 + bandH / 2;
+      const rAt = (yy) => { const t = Math.min(1, Math.max(0, (yy - 0.016) / Math.max(1e-6, h * 0.70 - 0.016))); return R * 1.02 + (R * 1.01 - R * 1.02) * t; };
+      tint(new THREE.CylinderGeometry(rAt(y1) + 0.0012, rAt(y0) + 0.0012, bandH, 22, 1, true).translate(x, y + h * 0.42, z), 0xf2eadc);
       tint(lathe([[0, 0], [R * 0.86, 0], [R * 1.04, 0.003], [R * 1.06, 0.008], [R * 1.02, 0.014], [R * 0.36, 0.017], [0, 0.017]], 20).translate(x, y + h + 0.008, z), lidColor);
       tint(lathe([[0, 0], [0.006, 0], [0.0072, 0.004], [0.005, 0.010], [0.008, 0.014], [0.007, 0.018], [0, 0.018]], 12).translate(x, y + h + 0.024, z), knob);
       rest(x, y, R * 1.06, dz);
@@ -2459,28 +2470,29 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       tint(new THREE.SphereGeometry(0.0018, 5, 4).translate(cx + 0.002, lower + 0.062, cz + 0.0255), 0xb86646);
       rest(cx, lower, 0.034, -0.006); }
     // upper shelf: triangular canister trio, tapering books, two mugs, pothos, carafe and bud vase
-    canister(-2.355, upper, 0.210, 0.0575, 0x6f8569, 0x5c3e28, -0.018);
-    canister(-2.185, upper, 0.150, 0.0495, 0xb86646, 0x5c3e28, 0.016);
-    canister(-2.025, upper, 0.105, 0.0415, 0x3e5263, 0xa67c52, -0.010, 0xa67c52);
+    canister(-2.400, upper, 0.210, 0.0575, 0x6f8569, 0x5c3e28, -0.018);
+    canister(-2.270, upper, 0.150, 0.0495, 0xb86646, 0x5c3e28, 0.026);
+    canister(-2.155, upper, 0.105, 0.0415, 0x3e5263, 0xa67c52, -0.014, 0xa67c52);
     [[0x2d4154, 0.22, 0.16, 0.030], [0x9e5339, 0.20, 0.15, 0.026], [0xc69b4e, 0.18, 0.14, 0.022]].forEach(([c, w, d, h], i) => {
-      const yaw = i * 0.06 - 0.04, yb = upper + [0.015, 0.043, 0.067][i], put = (g, hex) => tint(g.rotateY(yaw).translate(-1.84, yb, BACK + 0.12), hex);
-      put(new THREE.BoxGeometry(w, h, d - 0.008), c);
-      put(new THREE.BoxGeometry(w - 0.010, h - 0.006, d).translate(0.002, 0, 0.005), 0xf0e8d6);
-      put(new THREE.BoxGeometry(0.005, h + 0.0004, d - 0.006).translate(-w / 2 + 0.002, 0, -0.001), c === 0x2d4154 ? 0xc4a46a : 0x3a2a22);
+      const yaw = 0.04 - i * 0.03, yb = upper + [0.015, 0.043, 0.067][i], put = (g, hex) => tint(g.rotateY(yaw).translate(-1.990, yb, BACK + 0.118), hex);
+      put(new THREE.BoxGeometry(w, h, d), c); // cloth cover; the +Z face is the hardcover spine
+      put(new THREE.BoxGeometry(w - 0.006, h - 0.006, d - 0.006).translate(0.003, 0, -0.001), 0xf0e8d6); // pages recessed, peeking on the right fore-edge
+      put(new THREE.BoxGeometry(w * 0.72, 0.0032, 0.0014).translate(0, h * 0.22, d / 2 + 0.0005), c === 0x2d4154 ? 0xc4a46a : 0x3a2a22);
     });
-    registerSupport("shelf-cup-or-canister--1.84-2.185", "rest", { base: { x: -1.84, y: upper, z: BACK + 0.12, radius: 0.082 }, surface: shelfSupport(upper) });
-    mug(-1.670, upper, 0x6f8569, { yaw: -0.35, dz: 0.018, kind: "latte", foot: 0xd8c4a4 });
-    mug(-1.545, upper, 0xe6d3b0, { handle: -1, yaw: 0.5, dz: -0.012, kind: "espresso", band: 0x8aa084 });
-    tumbler(-1.24, upper, 0x8aa084, 0xc8cac6, 0.175, 0.0435, 0.008, { lid: true });
-    tint(lathe([[0, 0], [0.018, 0], [0.022, 0.005], [0.020, 0.012], [0.028, 0.036], [0.0365, 0.068], [0.034, 0.098], [0.022, 0.122], [0.0185, 0.136], [0.020, 0.144], [0.0165, 0.148], [0.0145, 0.142], [0.016, 0.128], [0.026, 0.100], [0.030, 0.068], [0.022, 0.034], [0.014, 0.016], [0, 0.014]], 20).translate(-1.1, upper, zS - 0.006), 0xefe6d6);
-    tint(new THREE.CylinderGeometry(0.030, 0.030, 0.008, 18, 1, true).translate(-1.1, upper + 0.062, zS - 0.006), 0x8aa084);
-    rest(-1.1, upper, 0.037, -0.006);
+    registerSupport("shelf-cup-or-canister--1.99-2.185", "rest", { base: { x: -1.990, y: upper, z: BACK + 0.118, radius: 0.082 }, surface: shelfSupport(upper) });
+    mug(-1.808, upper, 0x6f8569, { yaw: -0.2, dz: 0.020, kind: "latte", foot: 0xd8c4a4, handle: 1 });
+    mug(-1.668, upper, 0xe6d3b0, { handle: 1, yaw: 0.35, dz: -0.014, kind: "espresso", band: 0x8aa084 });
+    tumbler(-1.168, upper, 0x8aa084, 0xc8cac6, 0.175, 0.0435, 0.016, { lid: true });
+    tint(lathe([[0, 0], [0.018, 0], [0.022, 0.005], [0.020, 0.012], [0.028, 0.036], [0.0365, 0.068], [0.034, 0.098], [0.022, 0.122], [0.0185, 0.136], [0.020, 0.144], [0.0165, 0.148], [0.0145, 0.142], [0.016, 0.128], [0.026, 0.100], [0.030, 0.068], [0.022, 0.034], [0.014, 0.016], [0, 0.014]], 20).translate(-1.052, upper, zS - 0.004), 0xefe6d6);
+    { const yb = 0.062, t = (yb - 0.036) / (0.068 - 0.036), rb = 0.028 + (0.0365 - 0.028) * t, rt = 0.028 + (0.0365 - 0.028) * ((yb + 0.004 - 0.036) / 0.032);
+      tint(new THREE.CylinderGeometry(rt + 0.0010, rb + 0.0010, 0.008, 20, 1, true).translate(-1.052, upper + yb, zS - 0.004), 0x8aa084); }
+    rest(-1.052, upper, 0.037, -0.004);
     // The pothos on the upper shelf (Paul: the leaves did not obey physics; vines hung straight down THROUGH the shelf board). A real trailing pothos stands in an open pot with soil, and its
     // vines climb out of the soil, drape over the FRONT rim, clear the shelf's front edge (the board is 0.24 m deep, the pot centre 0.13 m in, so the edge is 0.11 m in front of the
     // centre) and only then hang down, with small heart-shaped leaves on short stalks along them, all facing out. Physics check by the numbers: every vine point is above the board
     // (y >= shelf top) until its z is past the front edge; the lowest tip is 0.30 m under the shelf top, above the mugs on the lower shelf.
     {
-      const potX = -1.42, edgeZ = BACK + 0.24, soilY = upper + 0.112;
+      const potX = -1.508, edgeZ = BACK + 0.24, soilY = upper + 0.112;
       registerSupport("pothos-pot-on-shelf", "rest", { base: { x: potX, y: upper, z: zS, radius: 0.052 }, surface: shelfSupport(upper) });
       tint(lathe([[0, 0], [0.048, 0], [0.054, 0.006], [0.064, 0.092], [0.068, 0.112], [0.070, 0.120], [0.066, 0.125], [0.060, 0.120], [0.058, 0.110], [0.050, 0.014], [0, 0.014]], 22).translate(potX, upper, zS), 0xefe6d6);
       tint(new THREE.CircleGeometry(0.058, 18).rotateX(-Math.PI / 2).translate(potX, soilY, zS), 0x3e2d20);
@@ -2726,16 +2738,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       // Paul 2026-11-22: the glass carafe read as fake (too transparent) and blocked the record player, so the water moved
       // off the counter: a stoneware jug with two small cups now stands on the upper back-bar shelf, where a cafe keeps a
       // help-yourself water station. Opaque glaze instead of clear glass, and nothing in front of the player.
-      const juX = -1.30, juZ = BACK + 0.13, juY = 2.15 + 0.035;
+      const juX = -1.338, juZ = BACK + 0.102, juY = 2.15 + 0.035;
       const glazed = (g) => part("loungeDetail", colorize(g, 0x9aae9a), { tile: 1 });
       const jug = [[0, 0.002], [0.042, 0.002], [0.048, 0.010], [0.050, 0.055], [0.045, 0.100], [0.032, 0.135], [0.024, 0.160], [0.026, 0.172], [0.023, 0.176], [0.020, 0.170], [0.020, 0.150], [0.028, 0.120], [0.040, 0.070], [0, 0.030]];
       glazed(new THREE.LatheGeometry(jug.map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(juX, juY, juZ));
       glazed(new THREE.TorusGeometry(0.022, 0.0035, 6, 14, Math.PI * 1.15).rotateY(Math.PI / 2).rotateZ(0.4).translate(juX - 0.046, juY + 0.105, juZ));
       registerSupport("bar-shelf-water-jug", "rest", { base: { x: juX, y: juY, z: juZ, radius: 0.05 },
         surface: { shape: "rect", x0: -2.5, x1: -1, z0: BACK, z1: BACK + 0.24, y: juY } });
-      for (const [cx, cz] of [[-1.44, juZ + 0.02], [-1.15, juZ - 0.01]]) {
+      for (const [name, cx, cz] of [["bar-shelf-water-cup--1.44", -1.392, BACK + 0.188], ["bar-shelf-water-cup--1.15", -1.286, BACK + 0.188]]) {
         glazed(new THREE.LatheGeometry([[0, 0.001], [0.022, 0.001], [0.025, 0.005], [0.024, 0.045], [0.026, 0.052], [0.023, 0.050], [0.021, 0.006], [0, 0.006]].map(([r, h]) => new THREE.Vector2(r, h)), 18).translate(cx, juY, cz));
-        registerSupport(`bar-shelf-water-cup-${cx}`, "rest", { base: { x: cx, y: juY, z: cz, radius: 0.026 },
+        registerSupport(name, "rest", { base: { x: cx, y: juY, z: cz, radius: 0.026 },
           surface: { shape: "rect", x0: -2.5, x1: -1, z0: BACK, z1: BACK + 0.24, y: juY } });
       }
       // Black lacquer foot, a rolled brass skirt and a press cap above the spindle.

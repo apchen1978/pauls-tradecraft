@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 262448, meshes: 146 }),
+  scene: Object.freeze({ vertices: 262492, meshes: 146 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -154,5 +154,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-21", change: "the little stove (Paul: the kettle right of the record player, finer): the pour-over kettle now stands on a 26 x 22 cm induction hob (black body, steel rim and front trim, four feet, two burner rings, a steel knob and a lit dot) and is a gooseneck kettle (belly with a base ring and a steel band, a long arched spout, lid with a wooden knob, handle with two rivets); same batches, no new mesh or draw call, +2,068 vertices; the vertex cap rises 260,000 to 263,000", vertices: 261874, meshes: 145, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-23", change: "evening Lounge and window-seat warmth: two feathered sconce washes on the taupe plaster above the banquette pictures, a soft pool on the Lounge rug and a second pool on the window-seat rug (one merged mesh, +16 vertices, +1 mesh); hidden in the day moods, so the opening draw calls stay 75 / 65; caps unchanged", vertices: 261890, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "red-brick shelves: real cafe sizes and clustered props, hollow welded mugs, and a tighter bottle-glass mask so pothos leaves stay matte; same batches, +558 vertices, meshes and opening draw calls unchanged", vertices: 262448, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-24", change: "shelf defect pass: canister and mug bands sit outside the lathe walls, books show cloth spines, and the upper-right water station no longer overlaps the pothos, tumbler or bud vase; +44 vertices, meshes and opening draw calls unchanged", vertices: 262492, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
