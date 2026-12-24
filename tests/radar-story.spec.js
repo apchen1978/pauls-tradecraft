@@ -37,6 +37,10 @@ test("the radar opens the story in the page language, and the first comic leads 
   await expect(page.locator("#storyCard")).toHaveAttribute("href", "story/en/");
   await expect(page.locator("#storyCard2")).toHaveAttribute("href", "story-xiaoqing/en/");
   await expect(page.locator("#storyCard2")).toContainText("Xiaoqing");
+  const a = await page.locator("#storyCard").boundingBox(), b = await page.locator("#storyCard2").boundingBox();
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(b.x).toBeGreaterThan(a.x + a.width);
+  await expect(page.locator("#storyDoor2")).toHaveAttribute("href", /story-xiaoqing\/en\/$/);
   await door.click();
   await expect(page.locator("h1")).toHaveText("Xiuqin’s Radar");
   await page.locator(".works a").last().click();
@@ -44,4 +48,14 @@ test("the radar opens the story in the page language, and the first comic leads 
   await page.goto("/prototype/ask-xiuqin/");
   await page.locator(".end a").click();
   await expect(page.locator("#c2")).toBeInViewport();
+});
+
+test("the header with both stories fits every desktop width", async ({ page }) => {
+  await page.goto("/prototype/trade-radar/?lang=en");
+  await expect(page.locator("#storyDoor2")).toContainText("Xiaoqing");
+  for (const width of [761, 820, 941, 1024, 1061, 1201, 1280, 1380, 1381, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+    expect(await page.locator("header").evaluate((x) => x.offsetHeight), String(width)).toBeLessThan(70);
+  }
 });
