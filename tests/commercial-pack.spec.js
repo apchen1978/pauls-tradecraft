@@ -25,23 +25,25 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
     await page.locator('#inMoq').fill('250 pairs');
     await expect(page.locator('.cp-slide-hero')).toContainText('Solstice Textiles');
 
-    // 3) Inspect Spec Sheet (Part 02) & Outreach Email (Part 03)
+    // 3) Inspect Spec Sheet (Part 02) & First-Contact Checklist (Part 03)
     await page.locator('[data-tab=spec]').click();
     const open = page.locator('.cp-spec-group.is-unknown');
     await expect(page.locator('.cp-spec-group')).toHaveCount(3);
-    await expect(page.locator('.cp-spec-lead')).toContainText('3');
+    await expect(page.locator('#panel-spec .cp-spec-lead')).toContainText('3');
     await expect(open.locator('td')).toHaveCount(3);
     await expect(open).toContainText('OEKO-TEX'); // a demo product has no report yet, so it is never listed as set
     // the value column stays readable: at least 200 px wide on a phone
-    for (const cell of await page.locator('.cp-spec-table td').all()) expect((await cell.boundingBox()).width).toBeGreaterThanOrEqual(200);
-    await expect(page.locator('.cp-spec-table')).toContainText('250 pairs');
+    for (const cell of await page.locator('#panel-spec td').all()) expect((await cell.boundingBox()).width).toBeGreaterThanOrEqual(200);
+    await expect(page.locator('#panel-spec')).toContainText(/250\spairs/);
     await fit();
 
-    await page.locator('[data-tab=email]').click();
-    await expect(page.locator('.cp-email-box')).toContainText('Solstice Textiles');
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.locator('#copyEmail').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Solstice Textiles');
+    await page.locator('[data-tab=contact]').click();
+    const contact = page.locator('#panel-contact');
+    await expect(contact.locator('.cp-contact-rows tr')).toHaveCount(4);
+    await expect(contact.locator('.cp-cadence li')).toHaveCount(3);
+    await expect(contact).not.toContainText('Subject:');
+    for (const cell of await contact.locator('td').all()) expect((await cell.boundingBox()).width).toBeGreaterThanOrEqual(200);
+    await fit();
 
     // 4) Interactive Sample Gate (Part 04)
     await page.locator('[data-tab=gate]').click();

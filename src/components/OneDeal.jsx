@@ -48,7 +48,7 @@ export const oneDealCopy = {
       },
       "commercial-pack": {
         question: "要交給買家哪些文件？",
-        see: "一次備齊簡報、規格條件卡、開發信和試單把關表。",
+        see: "一次備齊簡報、規格條件卡、首次接洽準備清單和試單把關表。",
         cta: "看整套交付文件",
       },
     },
@@ -96,7 +96,7 @@ export const oneDealCopy = {
       },
       "commercial-pack": {
         question: "What do I hand the buyer?",
-        see: "A deck, a one-page spec card, the first email and a trial-order checklist, in one place.",
+        see: "A deck, a one-page spec card, a first-contact checklist and a trial-order checklist, in one place.",
         cta: "See the full pack",
       },
     },

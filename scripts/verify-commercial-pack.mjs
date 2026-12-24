@@ -20,7 +20,11 @@ test('all 9 product x channel combinations produce complete bilingual 4-part pac
         assert.match(report.value, lang === 'zh' ? /^須由供應商提供/ : /^Supplier to provide/);
         assert.equal(pack.jsonExport.product.certs, report.value);
         assert.equal(pack.specGroups.flatMap(g => g.rows).length, pack.specRows.length);
-        assert.match(pack.enEmail, /^Subject:/);
+        // A checklist, never a letter: no outreach draft before there is a real client.
+        assert.equal(pack.firstContact.length, 4);
+        assert.deepEqual(pack.jsonExport.outreach.firstContact, pack.firstContact);
+        assert.doesNotMatch(JSON.stringify(pack.jsonExport), /Subject:|Best regards|Hello |emailEnglish/);
+        assert.ok(pack.followUp.every(step => /^(第 \d+ 天｜|Day \d+ \| )/.test(step)));
         assert.equal(pack.followUp.length, 3);
         assert.equal(pack.jsonExport.schemaVersion, 'commercial-pack.v1');
         assert.equal(pack.jsonExport.demo, true);
@@ -33,7 +37,7 @@ test('all 9 product x channel combinations produce complete bilingual 4-part pac
   }
 });
 
-test('custom brief overrides propagate cleanly into deck, spec sheet, outreach email and JSON export', () => {
+test('custom brief overrides propagate cleanly into deck, spec sheet and JSON export', () => {
   const pack = buildPack('curtain', 'distributor', {
     brand: 'Nordic Weave Co.',
     market: 'Austria & Switzerland',
@@ -42,8 +46,7 @@ test('custom brief overrides propagate cleanly into deck, spec sheet, outreach e
   }, 'en');
   assert.equal(pack.brand, 'Nordic Weave Co.');
   assert.equal(pack.market, 'Austria & Switzerland');
-  assert.match(pack.enEmail, /Nordic Weave Co\./);
-  assert.match(pack.enEmail, /250 pairs/);
+  assert.ok(pack.specRows.some(r => r.value.includes('250 pairs') && r.value.includes('30 days')));
   assert.equal(pack.jsonExport.product.moq, '250 pairs');
 });
 
