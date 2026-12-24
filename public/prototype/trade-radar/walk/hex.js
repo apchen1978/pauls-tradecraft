@@ -1,5 +1,5 @@
 // The six corners as one shape. Solid dot: they told you. Hollow dot: a guess. A dash at the rim: nobody has asked.
-import { DIMS } from './score.js?v=1'
+import { DIMS } from './score.js?v=2'
 const R=108,C=[190,160],at=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3;return [C[0]+Math.cos(a)*R*v/5,C[1]+Math.sin(a)*R*v/5]}
 const path=l=>l.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')
 export const values=score=>DIMS.map(d=>score[d.id]?.v??0)

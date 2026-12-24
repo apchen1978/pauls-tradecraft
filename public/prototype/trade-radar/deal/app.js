@@ -1,7 +1,7 @@
-import { DIMS } from '../walk/score.js?v=1'
-import { hexSvg, values, grow } from '../walk/hex.js?v=1'
+import { DIMS } from '../walk/score.js?v=2'
+import { hexSvg, values, grow } from '../walk/hex.js?v=2'
 import { load, save, forget } from '../lesson/deal.js?v=1'
-import { SIX, ORDER, now, dealText } from './rules.js?v=1'
+import { SIX, ORDER, now, dealText } from './rules.js?v=2'
 
 const params=new URLSearchParams(location.search),$=s=>document.querySelector(s)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
