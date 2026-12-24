@@ -177,6 +177,7 @@ if (process.env.NODE_TEST_CONTEXT) {
     assert.deepEqual(lines("const words = { '實拿金額': 'Take-home' };"), ["1:實拿"]);
     assert.deepEqual(lines("const V = () => <p>Not_Identified</p>;", "sample.jsx"), ["1:Not_Identified"]);
     assert.deepEqual(lines('<html lang="zh-Hant"><body>\n<p>證據 <b>HIGH</b></p>\n<img alt="風險 medium"></body></html>', "sample.html"), ["2:HIGH", "3:medium"]);
+    assert.deepEqual(lines("const row = { zh: '草稿：PLANNED — Not Sent', en: 'NOT SENT' };"), ["1:PLANNED", "1:Not Sent"]);
     assert.deepEqual(lines('{\n "note": "買方身分 UNKNOWN"\n}', "case.json"), ["2:UNKNOWN"]);
   });
   test("英文版、註解和程式內部的值不會誤報", () => {

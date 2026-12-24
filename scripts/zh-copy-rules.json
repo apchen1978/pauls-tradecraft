@@ -3,8 +3,8 @@
   "rules": [
     {
       "name": "英文狀態標籤",
-      "why": "中文讀者看不懂的內部標籤，請寫成中文，例如「待確認」「高」「中」「低」。",
-      "words": ["UNKNOWN", "HIGH", "MEDIUM", "LOW", "NOT_IDENTIFIED"],
+      "why": "中文讀者看不懂的內部標籤，請寫成中文，例如「待確認」「推測」「未發送」「高」「中」「低」。",
+      "words": ["UNKNOWN", "HIGH", "MEDIUM", "LOW", "NOT_IDENTIFIED", "INFERRED", "INFERENCE", "PLANNED", "NOT ISSUED", "NOT SENT", "NOT SUPPORTED", "NEEDS EVIDENCE", "STILL OPEN", "NOT DEFEATED"],
       "wholeWord": true,
       "ignoreCase": true
     },
