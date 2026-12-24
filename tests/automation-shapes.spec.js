@@ -84,3 +84,29 @@ test("what we ran is shown with its limits, and the deal card points to it", asy
   }
   for (const f of ["n8n-check", "n8n-approval-check"]) expect((await request.get(`/prototype/automation-shapes/${f}.json`)).ok()).toBe(true);
 });
+
+for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"]]) {
+  test(`polished proof and loop remain navigable · ${width} ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${PAGE}?lang=${lang}&shape=loop#tried`);
+    await expect(page.locator("#tried")).toBeInViewport();
+    await expect(page.locator(".proof-number")).toHaveText("7/7");
+    await expect(page.locator(".proof-cases li")).toHaveCount(3);
+    await expect(page.locator(".proof-lesson")).toContainText(lang === "zh" ? "還是漏了一封" : "one still slipped by");
+    await expect(page.locator(".proof-limits")).toContainText(lang === "zh" ? "還沒有接真的信箱" : "Not yet connected to a real inbox");
+    await page.locator('.section-links a[href="#tabs"]').click();
+    await expect(page.locator("#tabs")).toBeInViewport();
+    await expect(page.locator(".loop-return")).toBeVisible();
+    await expect(page.locator(".scene-status")).toHaveText(lang === "zh" ? "準備開始" : "Ready to start");
+    await page.locator("[data-start]").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".scene-status")).toHaveText(lang === "zh" ? "等你決定" : "Your decision");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".scene-status")).toHaveText(lang === "zh" ? "示範結束" : "Scene complete");
+    await page.locator(".proof-link").click();
+    await expect(page.locator("#tried")).toBeInViewport();
+    await expect(page).toHaveURL(/shape=loop#tried$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
