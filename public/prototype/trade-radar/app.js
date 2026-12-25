@@ -312,8 +312,8 @@ function shell() {
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
-    <button type="button" id="easyOpen" data-view="easy">${t('Easy','簡單看')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
+  placePick()
   updateResume()
   const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國'}
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella'}
@@ -409,6 +409,9 @@ function tools() {
       t(`<span class="extra">${visible.length} of ${report.available} companies · Duplicates merged: ${report.duplicates} · </span>`,`<span class="extra">顯示 ${visible.length} / ${report.available} 家 · 已合併 ${report.duplicates} 筆重複 · </span>`):
       t(`${visible.length} across all searches · Fit at time of saving`,`跨搜尋共 ${visible.length} 家 · 採記錄當時的匹配度`)}${visible.length?(view==='all'?'':' · ')+t('Every row still needs verification','每一家都待查證'):''}${view==='all'&&visible.some(r=>r.supplyUnmodeled)?`<span class="untested">${t('. Companies marked “Supply not tested” are ranked by the search only, so your supply terms do not move them.','。標「這家沒做供貨試算」的公司只看搜尋條件排序，改供貨條件不會動到它。')}</span>`:''}</div>
     <p class="legend">${t('A research first · B worth a closer look · C reference only. This sets research order, not buying intent.','A 優先研究 · B 值得再查 · C 先當參考。只排研究順序，不代表對方會下單。')}</p>`
+  // On a phone the notes follow the list, so the first company stays on the first screen.
+  document.querySelector('#results>.legend')?.remove()
+  if(narrow.matches) $('list').after($('tools').querySelector('.legend'))
 }
 
 const initials = r=>r.name.split(' ').filter(w=>w!=='&').map(w=>w[0]).join('').slice(0,2)
@@ -647,6 +650,15 @@ let walking=params.get('task')==='P', compareOn=false, comparePick=null, listMor
 const leads=new Map()
 // Easy view: the company whose dot was pressed, until the order changes.
 let peek=null
+// The two versions, side by side: in the title row, or under the products where the title row is full.
+const viewPick=$('viewPick')
+function placePick(){
+  viewPick.setAttribute('aria-label',t('Which version','選擇版本'))
+  viewPick.children[0].textContent=t('Simple','簡單版')
+  viewPick.children[1].textContent=t('Standard','標準版')
+  narrow.matches?$('marketsFoot').prepend(viewPick):$('hero').querySelector('.radar-actions').prepend(viewPick)
+}
+narrow.addEventListener('change',placePick)
 const dotSays=(r,routes)=>{
   const s=t('. ','。'), end=x=>/[。.]$/.test(x)?x:x+t('.','。'), who=label(types[r.type])
   if(r.score===null) return who+s+t('Too little on file to place it.','資料太少，還排不出來。')
@@ -704,7 +716,8 @@ function terms() {
   // Only the six samples have an easy view. Anything else needs the list, so the full desk shows.
   const easy=guided&&easyWanted()&&view==='all'
   document.documentElement.classList.toggle('is-easy',easy)
-  $('easyOpen').hidden=easy||!guided
+  viewPick.hidden=!guided
+  for(const b of viewPick.children) b.setAttribute('aria-pressed',String((b.dataset.view==='easy')===easy))
   $('toSteps').textContent=easy?t('↑ The answer','↑ 回到答案'):t('↑ Steps','↑ 回到步驟')
   const order=[...rows].map(r=>r.id+r.score).join()
   if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
@@ -1152,6 +1165,7 @@ document.addEventListener('click',async e=>{
     return
   }
   if(b.dataset.view) {
+    if(b.getAttribute('aria-pressed')==='true') return
     const easy=b.dataset.view==='easy'
     setView(easy)
     if(easy&&view!=='all') { view='all'; filter=''; await refresh() } else terms()

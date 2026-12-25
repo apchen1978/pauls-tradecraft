@@ -67,7 +67,7 @@ export function renderEasyMore(host,{zh,on,tried,total,names}){
       <ul>${tried.map(k=>`<li><small>${esc(names[k])}</small><b>${esc(pick(cases[k].keep,zh))}</b></li>`).join('')}</ul>
       <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
         :`${t('From sample data. All six tried. ','來自示範資料。六款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Now with your own product','換成你的產品')} →</a>`}</p></section>`:'')
-    +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the full desk','打開完整工作台')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
+    +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the standard version','打開標準版')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
 }
 export function bindEasy(root,set){

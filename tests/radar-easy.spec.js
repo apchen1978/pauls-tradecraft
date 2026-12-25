@@ -21,7 +21,8 @@ for (const [width, height, lang] of [[1440, 900, "zh"], [390, 844, "zh"], [390, 
       await expect(page.locator("[data-ez][aria-pressed=true]")).toHaveCount(1);
       await expect(page.locator("#list")).toBeHidden();
       await expect(page.locator("#sideTools")).toBeHidden();
-      await expect(page.locator("#easyOpen")).toBeHidden();
+      await expect(page.locator("#viewPick [data-view=easy]")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#viewPick [data-view=full]")).toBeVisible();
       await expect(page.locator("main > section[id$=Desk]:visible")).toHaveCount(0);
       for (const b of await page.locator("[data-ez]").all()) {
         const box = await b.boundingBox();
@@ -128,7 +129,7 @@ test("the full desk is one press away, keeps the terms, and is remembered; so is
   await expect(page.locator("#wallWidth")).toHaveValue("106");
   await page.reload();
   await expect(page.locator("#list")).toBeVisible();
-  await page.locator("#easyOpen").click();
+  await page.locator("#viewPick [data-view=easy]").click();
   await expect(page.locator("#list")).toBeHidden();
   await page.reload();
   await expect(page.locator("[data-ez]").first()).toBeVisible();

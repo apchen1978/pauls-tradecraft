@@ -1,5 +1,10 @@
 /* The easy view. It hides the desk, not the data: every part is still in the page and one press away. */
-.ez-top,#easyMore[hidden],#easyOpen[hidden]{display:none}
+.ez-top,#easyMore[hidden],.view-pick[hidden]{display:none}
+/* Two versions, side by side. */
+.view-pick{display:inline-flex;gap:3px;padding:3px;border:1px solid #c9d3cd;border-radius:11px;background:#e4eae6}
+#viewPick#viewPick button[data-view]{min-height:36px;padding:4px 15px;border:0;border-radius:8px;background:none;color:#40514b;font-size:14px;font-weight:600}
+#viewPick#viewPick button[data-view]:hover{color:#0f3a35}
+#viewPick#viewPick button[data-view][aria-pressed=true]{background:#0f3a35;color:#fff}
 .is-easy :is(.grid,#sideTools,#method,.steps>ol,#hero p){display:none!important}
 /* Of the product's desk, only the buyer talk, and only once it has begun. */
 .is-easy main>section[id$=Desk]:not(:has(.rh-talk,.rh-note)){display:none!important}
@@ -52,11 +57,11 @@
   .steps .ez-pick [aria-pressed=true]:before{content:none}
   .is-easy .dial{margin-bottom:0}
   .is-easy .dial p{bottom:3px}
-  #hero .radar-actions{gap:4px}
-  #hero .radar-actions button{padding-inline:9px}
-  .ez-top .ez-hint{margin-top:7px}
-  .is-easy .steps dl{margin-top:11px;padding-top:9px}
-  .is-easy .ans-who strong{font-size:22px}
-  .is-easy .ans-ask dd{font-size:16px}
+  #tools .extra{display:none}
+  #tools .meta{min-height:54px;display:flow-root}
+  #results>.legend{margin:0;padding:10px 14px 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+  #marketsFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px}
+  .view-pick{padding:2px}
+  #viewPick#viewPick button[data-view]{min-height:44px;padding:4px 17px;font-size:14.5px}
 }
 @media print{#easyMore{display:none}}
