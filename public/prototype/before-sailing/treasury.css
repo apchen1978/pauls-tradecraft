@@ -86,3 +86,12 @@
 #treasury textarea{width:100%;font:14px/1.5 system-ui;background:#fffdf5;color:#173747;padding:8px;border-radius:6px}
 #treasury .fd-next{font-size:13px}
 #treasury .fd-stop{padding:7px 10px;background:#573931;color:#ffdfb9;font-weight:600;border-radius:6px;font-size:13px}
+
+/* The part of the curve that needs money you do not have, and the way it runs in along the days. */
+#treasury .fd-chart-over{fill:#d8603f;fill-opacity:.62}
+#treasury .fd-chart-gap{fill:#fff;font:700 12px var(--pt-number)}
+#treasury .fd-chart-limit{stroke:#fff3d2;stroke-width:1.5}
+#treasury .is-due .fd-run{clip-path:inset(-10px 100% -10px 0)}
+#treasury .is-fresh .fd-run{animation:fd-run 1.3s cubic-bezier(.3,.1,.2,1) both}
+@keyframes fd-run{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px -10px -10px 0)}}
+@media(prefers-reduced-motion:reduce){#treasury .is-fresh .fd-run{animation:none}#treasury .is-due .fd-run{clip-path:none}}
