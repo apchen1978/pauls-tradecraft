@@ -684,6 +684,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const afterFirstFrame = [];
   const catRef = { group: null, setSun: null }; // the cat, once it has loaded; setSun(level 0..1) is set by the cat corner and called by the mood code
   let tabletRig = null; // its lit screen and pulse, built with the lounge
+  let printerRig = null; // the counter's receipt printer: print(), screen(), state() (2026-12-26)
   let phoneScreen = null; // the phone on the side table: one lit line per mood, and nothing to tap (Paul: keep it lighter than the tablet)
   const atlasRef = { mesh: null, scan: null, half: null }; // the scan-code and latte atlas: its latte half is drawn on the marble Lounge cup (set when the Lounge is built)
   const tabletRef = { at: null }; // the tablet on the marble lounge table: where it lies (set where the table is built)
@@ -2765,6 +2766,75 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       addContactShadow(bX, bZ, 0.095, 0.095, top + 0.0006);
       registerSupport("bar-service-bell", "rest", { base: { x: bX, y: top, z: bZ, radius: 0.0322 },
         surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: top } });
+
+    // 2026-12-26 (Paul's "4"): a small receipt printer on the staff half of the counter, left of the record player and in plain view (it first stood behind the checkout stand, which hid it), facing the guests.
+    // Tap it and a slim receipt feeds out of the slot on top, printed with the mood's slow line, a running number and the wall-clock time; it hangs a few seconds and
+    // slips back. The body joins the existing black / champagne / paper / gold batches (no new mesh); only the paper strip is its own mesh, hidden until printed.
+    // Clear of its neighbours: the record player's left edge is at x 0.34 (printer to 0.245), the stoneware jar on the left ends near x 0.03. The counter has swung a few cm here, so it takes the wave's shift at its x.
+    {
+      const PX = 0.19, W = 0.11, D = 0.14, H = 0.085, RW = 0.058, RL = 0.17, SH = counterShift(PX), PZ = -0.82 + SH; // PZ includes the wave's shift (about -4 cm here)
+      slab("black", [PX - W / 2, PX + W / 2], [top, top + H], [PZ - D / 2, PZ + D / 2], { tile: 1 });
+      slab("champagne", [PX - 0.05, PX + 0.05], [top + H, top + H + 0.008], [PZ - 0.062, PZ + 0.05], { tile: 1 }); // the lid over the paper roll
+      slab("paper", [PX - 0.032, PX + 0.032], [top + H, top + H + 0.003], [PZ + 0.052, PZ + 0.068], { tile: 1 }); // the paper edge showing in the slot
+      slab("champagne", [PX - 0.045, PX - 0.03], [top + 0.048, top + 0.054], [PZ + D / 2, PZ + D / 2 + 0.002], { tile: 1 }); // the feed button
+      slab("gold", [PX + 0.034, PX + 0.044], [top + 0.049, top + 0.053], [PZ + D / 2, PZ + D / 2 + 0.002], { tile: 1 }); // the status light
+      addContactShadow(PX, PZ, W + 0.03, D + 0.03, top + 0.0006);
+      registerSupport("counter-receipt-printer", "rest", { base: { x: PX, y: top, z: PZ, radius: Math.hypot(W / 2, D / 2) },
+        surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0 + SH, z1: c.z1 + SH, y: top } });
+
+      const RECEIPT_MOODS = { morning: ["早安 · 剛開店", "Good morning · just open"], noon: ["午後 · 慢慢來", "Afternoon · take your time"], golden: ["黃金時刻 · 慢一點", "Golden hour · slow down"],
+        rain: ["下雨天 · 多坐一會", "Rainy day · stay a little longer"], closing: ["打烊後 · 明天見", "After closing · see you tomorrow"], series: ["追劇夜 · 再一集", "Series night · one more episode"] };
+      const receiptCanvas = document.createElement("canvas"); receiptCanvas.width = 256; receiptCanvas.height = 750;
+      const receiptTexture = new THREE.CanvasTexture(receiptCanvas); receiptTexture.colorSpace = THREE.SRGBColorSpace; receiptTexture.anisotropy = 4;
+      const receipt = new THREE.Mesh(new THREE.PlaneGeometry(RW, RL).translate(0, RL / 2, 0), new THREE.MeshStandardMaterial({ map: receiptTexture, roughness: 0.92, side: THREE.DoubleSide, emissive: 0x3a3328, emissiveMap: receiptTexture, emissiveIntensity: 0.5 }));
+      receipt.name = "counter-receipt-paper"; receipt.position.set(PX, top + H + 0.002, PZ + 0.06); receipt.rotation.x = -0.22; // leans back a little, so its printed face looks up and out to the guest
+      receipt.scale.y = 0.001; receipt.visible = false; receipt.castShadow = false; receipt.receiveShadow = false; scene.add(receipt);
+      let receiptNo = 0, receiptRun = 0, receiptLine = "";
+      const drawReceipt = () => {
+        const g = receiptCanvas.getContext("2d"), w = receiptCanvas.width, h = receiptCanvas.height, font = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif";
+        const [zh, en] = RECEIPT_MOODS[currentMood] ?? RECEIPT_MOODS.golden; receiptLine = `${zh} / ${en}`;
+        const now = new Date(), clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        g.fillStyle = "#f7f1e3"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a2018"; g.strokeStyle = "#2a2018"; g.textBaseline = "middle";
+        g.textAlign = "center"; g.font = "700 32px Georgia, serif"; g.fillText("SH · SLOWLY", w / 2, 52);
+        g.font = `700 22px ${font}`; g.fillText("上海慢板咖啡館", w / 2, 90);
+        const rule = (y) => { g.lineWidth = 2; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(18, y); g.lineTo(w - 18, y); g.stroke(); g.setLineDash([]); };
+        rule(122);
+        g.textAlign = "left"; g.font = `20px ${font}`; g.fillText(`No. ${String(receiptNo).padStart(4, "0")}`, 22, 154); g.textAlign = "right"; g.fillText(clock, w - 22, 154);
+        rule(186);
+        g.textAlign = "center"; g.font = `700 27px ${font}`; g.fillText(zh, w / 2, 232);
+        g.font = "20px Georgia, serif"; const words = en.split(" · "); g.fillText(words[0], w / 2, 274); g.fillText(words[1] ?? "", w / 2, 304);
+        rule(340);
+        g.textAlign = "left"; g.font = `20px ${font}`; g.fillText("1 × 慢一點", 22, 380); g.textAlign = "right"; g.fillText("Take it slow", w - 22, 380);
+        g.textAlign = "left"; g.fillText("合計 TOTAL", 22, 424); g.textAlign = "right"; g.font = `700 22px ${font}`; g.fillText("0.00", w - 22, 424);
+        rule(462);
+        g.textAlign = "center"; g.font = `20px ${font}`; g.fillText("謝謝光臨", w / 2, 504); g.font = "18px Georgia, serif"; g.fillText("Thank you · come again", w / 2, 536);
+        // a plain barcode, drawn from the receipt number so every receipt differs a little
+        let seed = receiptNo * 9301 + 49297; for (let x = 28; x < w - 28;) { seed = (seed * 9301 + 49297) % 233280; const bar = 2 + Math.floor((seed / 233280) * 4); g.fillRect(x, 580, bar, 92); x += bar + 2 + (seed % 3); }
+        g.font = `14px ${font}`; g.textAlign = "center"; g.fillText(`SH-${String(receiptNo).padStart(4, "0")}-${currentMood}`, w / 2, 702);
+        receiptTexture.needsUpdate = true;
+      };
+      const showAmount = (e) => { receipt.scale.y = Math.max(0.001, e); receiptTexture.repeat.set(1, Math.max(0.001, e)); receiptTexture.offset.set(0, 1 - Math.max(0.001, e)); }; // the strip shows the top part of the print, so lines appear at the slot and move up
+      // The scene is drawn only while the strip moves (feeding out, tucking back); while it hangs there nothing redraws.
+      const print = () => {
+        const run = ++receiptRun; receiptNo += 1; drawReceipt(); receipt.visible = true;
+        const calm = reducedMotion(), ease = (k) => k * k * (3 - 2 * k);
+        const animate = (from, to, ms, done) => {
+          const t0 = performance.now();
+          const frame = (now) => {
+            if (run !== receiptRun) return;
+            const k = ms ? Math.min(1, (now - t0) / ms) : 1;
+            showAmount(from + (to - from) * ease(k)); render();
+            if (k < 1) requestAnimationFrame(frame); else done();
+          };
+          requestAnimationFrame(frame);
+        };
+        const tuck = () => animate(1, 0, calm ? 0 : 800, () => { if (run === receiptRun) { receipt.visible = false; render(); } });
+        animate(0, 1, calm ? 0 : 1600, () => setTimeout(() => { if (run === receiptRun) tuck(); }, 9000));
+        return receiptNo;
+      };
+      const printerBox = new THREE.Box3(new THREE.Vector3(PX - W / 2, top, PZ - D / 2), new THREE.Vector3(PX + W / 2, top + H + 0.01, PZ + D / 2));
+      printerRig = { print, screen: () => projectBounds(printerBox), state: () => ({ shown: receipt.visible, amount: receipt.scale.y, number: receiptNo, line: receiptLine }) };
+    }
     // Paul 2026-11-23: it stood beside the checkout and clipped the robots' name card (x 1.02), so it moves left of the cup
     // board, on the barista robot's side of the bar. It takes the counter's own curve shift at its x (the lesson from the
     // biscuit plate and the cup board: a fixed world z floats or sinks on this curved counter), and the spot was checked
@@ -5259,7 +5329,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     recordScreen: () => projectBox(platterPivot),
     dripScreen: () => projectBounds(dripBounds),
     dustState: () => ({ visible: dust.visible, opacity: dust.material.opacity, count: DUST_COUNT, sample: [dustPositions[0], dustPositions[1], dustPositions[2]] }),
-    tabletScreen: () => (tabletRig ? projectBox(tabletRig.screen) : null), tabletState: () => tabletRig?.state() ?? null, pokeTablet: () => tabletRig?.poke(),
+    tabletScreen: () => (tabletRig ? projectBox(tabletRig.screen) : null), printReceipt: () => printerRig?.print(), printerScreen: () => printerRig?.screen() ?? null, receiptState: () => printerRig?.state() ?? null, tabletState: () => tabletRig?.state() ?? null, pokeTablet: () => tabletRig?.poke(),
   // Paul 2026-11-23: the phone answers a tap the way the tablet does. The screen rect lets the page float a 44 px tap
   // target over it on a phone, where the screen itself is only 5 cm of 3D.
   phoneScreen: () => (phoneScreen ? projectBox(phoneScreen.mesh) : null), pokePhone: () => phoneScreen?.tap(), phoneState: () => phoneScreen?.state() ?? null,
