@@ -33,8 +33,9 @@ function say(f,raw,zh){
   return f.options?.find(o=>o[0]===raw)?.[1]??(raw===''?(zh?'未填':'blank'):f.unit?`${raw}${zh?' ':' '}${f.unit}`:raw)
 }
 
-// state: {market, desk, zh, applied, complete, lead:{id}|null, excluded:[], gapsOf(id), nameOf(id)}
-// Returns {now, why}: the terms in one line, and trusted HTML for what the last change did ('' when nothing changed).
+// state: {market, desk, zh, applied, complete, lead:{id}|null, excluded:[], fit:{ok,of}|null, gapsOf(id), nameOf(id)}
+// Returns {now, why, was}: the terms in one line, trusted HTML for what the last change did ('' when nothing changed),
+// and how many companies fitted before that change (null when nothing changed).
 export function renderTerms(host,state){
   const {market,desk,zh}=state, t=(en,cn)=>zh?cn:en
   if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return {now:'',why:''}}
@@ -59,7 +60,7 @@ export function renderTerms(host,state){
   const line=all.map(f=>f.name+' '+say(f,f.raw,zh)).join(' · ')
   host.querySelector('.terms-now').textContent=line
 
-  const now={raw:Object.fromEntries(all.map(f=>[f.sel,f.raw])),lead:state.lead?.id??null,out:state.excluded.join()}
+  const now={raw:Object.fromEntries(all.map(f=>[f.sel,f.raw])),lead:state.lead?.id??null,out:state.excluded.join(),fit:state.fit?.ok??null}
   if(!state.applied) forgetChange()
   else if(!known) known=now
   else{
@@ -70,7 +71,7 @@ export function renderTerms(host,state){
       const same=change&&Date.now()-last<1500&&edited.length===1&&change.edited.join()===edited.join()
       if(!same) base=known
       last=Date.now()
-      change={edited:Object.keys(now.raw).filter(k=>base.raw[k]!==undefined&&base.raw[k]!==now.raw[k]),from:base.lead,raw:base.raw,out:base.out}
+      change={edited:Object.keys(now.raw).filter(k=>base.raw[k]!==undefined&&base.raw[k]!==now.raw[k]),from:base.lead,raw:base.raw,out:base.out,fit:base.fit}
     }
     known=now
   }
@@ -83,7 +84,7 @@ export function renderTerms(host,state){
     echo.innerHTML=why?`<b>${t('Why','原因')}</b> ${why}`:''
     echo.hidden=!why
   }
-  return {now:line,why}
+  return {now:line,why,was:why?change.fit:null}
 }
 
 function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){

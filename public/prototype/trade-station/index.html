@@ -14,12 +14,15 @@
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="styles.css?v=2">
   <script type="module" src="app.js?v=3"></script>
+  <link rel="stylesheet" href="../trade-radar/path.css?v=auto">
+  <script type="module" src="../trade-radar/path.js?v=auto"></script>
 </head>
 <body>
   <header><a id="home" href="/?lang=zh" data-en="← Portfolio">← 作品集</a><b><span data-en="TradeRadar Station">貿易雷達站</span></b><span class="demo" data-en="Demo · Results not proven">示範 · 成效未驗證</span>
     <div><button id="open" type="button" data-en="Open a case">打開案件檔</button><button id="save" type="button" data-en="Save case">存案件檔</button><button id="print" type="button" data-en="Print report">列印報表</button><button id="lang" type="button">English</button><input id="file" type="file" accept=".json" aria-label="案件檔" hidden></div></header>
   <div class="cases"><p data-en="One order, six stops: see what people do and what AI does.">一個案子，六站，看人和 AI 各做什麼。</p><button type="button" id="new" class="gold" aria-haspopup="dialog" data-en="+ Try your own product">＋ 換你的產品</button><div id="cases"></div></div>
   <main id="app"><p>載入中…</p></main>
+  <section id="dealPath" class="deal-path" data-at="station"></section>
   <dialog id="mine" aria-labelledby="mineTitle"><form>
     <div class="top"><h2 id="mineTitle" data-en="Run it with your own product">換你的產品跑一次</h2><button type="button" data-shut data-en="Close ×">關閉 ×</button></div>
     <div class="two"><label><span data-en="Product">產品</span><input name="product" required maxlength="80" placeholder="例如：帆布托特包，38 × 40 公分" data-hint-en="Such as canvas tote bags, 38 × 40 cm"></label><label><span data-en="Selling to">賣到哪裡</span><input name="market" required maxlength="40" placeholder="例如：澳洲" data-hint-en="Such as Australia"></label>
