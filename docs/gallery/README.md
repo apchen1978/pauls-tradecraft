@@ -101,3 +101,8 @@ Paul 指示：Room 03 沒有掛上牆的灣區畫作放進畫廊，讓收藏更�
 ## Lyrics Generator 3.0 封面來源
 
 #1847 的 27 個展位中，14 幅沿用原畫廊紀錄，13 幅來自 ai-lyrics-generator-demo 的 covers 目錄（版本 14338030d58f43a3d9724bafc5618f224dad95a6）。來源是當時轉檔使用的 WebP，未追溯為生成模型的原始輸出。來源副本保存在 docs/gallery/sources/lyrics-*.webp。清單記錄來源庫、版本、原路徑、來源與三個衍生檔的 SHA-256。原轉檔先限制長圖寬度至 1280，再由該圖製作 800 與 480 兩版，品質依序為 82、80、78。
+
+
+## 商務的四個瞬間（2026-12-25）
+
+Paul 核准把 TradeRadar 與 #1968 的商務決策、利潤和供應商三張寫實概念封面一併典藏。來源為 `public/images/cover-trade-radar.webp`、`cover-biz-decision.webp`、`cover-biz-profit.webp`、`cover-biz-supplier.webp`，基準 `31bcce345da480edd98c429161d9c33199ee04c4`；沿用核准全幅 WebP，800px、480px 版本按 2:1 等比縮小。四幅均為想像的 AI 概念影像，非紀錄照片。來源及衍生圖 SHA256 與尺寸見資產清單。系列入口 `/gallery/?lang=zh#business-covers`。

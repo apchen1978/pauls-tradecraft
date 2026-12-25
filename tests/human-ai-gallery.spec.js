@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(82);
+  expect(PIECES).toHaveLength(86);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -583,6 +583,22 @@ test("Lyrics exhibition registers 13 cover sources and reuses 14 existing painti
     expect(record.sourceRevision).toMatch(/^[a-f0-9]{40}$/);
     expect(createHash("sha256").update(readFileSync(record.source)).digest("hex")).toBe(record.sourceSha256);
     expect(record.derivatives.map(item => "assets/" + item.file)).toEqual([piece.image, piece.imageSmall, piece.thumbnail]);
+    for (const asset of record.derivatives) {
+      const bytes = readFileSync(resolve("public/gallery/assets", asset.file));
+      expect(bytes.length).toBe(asset.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(asset.sha256);
+    }
+  }
+});
+
+test("business cover collection preserves four approved images and original proportions", () => {
+  const series = PIECES.filter(piece => piece.id.startsWith("business-cover-"));
+  expect(series.map(piece => piece.id)).toEqual(["business-cover-radar", "business-cover-decision", "business-cover-profit", "business-cover-supplier"]);
+  const manifest = JSON.parse(readFileSync(resolve(QA, "asset-manifest.json"), "utf8"));
+  for (const piece of series) {
+    const record = manifest.find(item => item.id === piece.id);
+    expect(createHash("sha256").update(readFileSync(record.source)).digest("hex")).toBe(record.sourceSha256);
+    expect(record.derivatives.map(({width,height}) => [width,height])).toEqual([[1200,600],[800,400],[480,240]]);
     for (const asset of record.derivatives) {
       const bytes = readFileSync(resolve("public/gallery/assets", asset.file));
       expect(bytes.length).toBe(asset.bytes);

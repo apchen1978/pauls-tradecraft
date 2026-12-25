@@ -2,7 +2,7 @@
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "從一個 idea，到一幅能停下來看的畫。",
+    title: "人機協作畫廊", subtitle: "86 幅畫作，從一個 idea，到一幅能停下來看的畫。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -23,7 +23,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 27 首專屬封面，其中 14 幅同時展於各房間與唱片封套，13 幅為本區新收錄。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "From a first idea, to a picture worth pausing for.",
+    title: "The Human–AI Gallery", subtitle: "86 artworks, from a first idea to pictures worth pausing for.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -720,6 +720,38 @@ export const PIECES = [
     alt: { zh: "夕陽斜照的木桌上攤開無字亞麻精裝冊，旁置黃銅鋼筆與乾燥夏花。", en: "An open blank cream linen hardcover book on a dusk-lit wooden desk beside a brass fountain pen and dried flowers." },
     caption: { zh: "Lyrics Generator 3.0 英文詞庫〈Signatures in Ink〉專屬封面。", en: "Dedicated cover for Signatures in Ink in the Lyrics Generator 3.0 library." },
     made: { zh: "保留空白紙面與斜影，不放任何可讀文字或標誌。", en: "Kept the linen pages blank and free of readable words, relying on light and shadow." },
+  },
+  {
+    id: "business-cover-radar", date: "2026-12-25", frame: "ebony-brass", width: 1200, height: 600,
+    image: "assets/business-cover-radar.webp", imageSmall: "assets/business-cover-radar-mobile.webp", thumbnail: "assets/business-cover-radar-thumb.webp",
+    title: {zh: "飛向市場", en: "A Flight Toward the Market"},
+    alt: {zh: "一架白色客機飛越晨霧中的港灣，細緻光軌向遠方延伸。", en: "A white aircraft crosses a misty harbour at dawn, with delicate routes reaching into the distance."},
+    caption: {zh: "以航行中的視角，想像尋找海外市場的第一步。", en: "An imagined first step into overseas markets, seen from a journey in flight."},
+    made: {zh: "沿用 TradeRadar 已核准的寫實概念封面，以藍灰晨光和細緻航線呈現探索感。", en: "The approved TradeRadar concept cover uses slate-blue dawn light and subtle routes to suggest exploration."},
+  },
+  {
+    id: "business-cover-decision", date: "2026-12-25", frame: "ebony-brass", width: 1200, height: 600,
+    image: "assets/business-cover-decision.webp", imageSmall: "assets/business-cover-decision-mobile.webp", thumbnail: "assets/business-cover-decision-thumb.webp",
+    title: {zh: "港灣前的一紙承諾", en: "Before the Commitment"},
+    alt: {zh: "港灣暮色映在辦公桌上，一份文件與鋼筆靜靜等待。", en: "Harbour twilight falls across an office desk where a document and fountain pen wait."},
+    caption: {zh: "在承諾訂單之前，留一刻核對條件。", en: "A moment to check the terms before committing to an order."},
+    made: {zh: "Paul 希望與雷達的寫實質感一致，AI 以深藍港景、暖金桌燈與合約構圖完成商務決策工作台封面。", en: "Paul asked for a realistic visual language matching TradeRadar; AI used a blue harbour, amber desk light and contract composition for the Commercial Decision Desk."},
+  },
+  {
+    id: "business-cover-profit", date: "2026-12-25", frame: "ebony-brass", width: 1200, height: 600,
+    image: "assets/business-cover-profit.webp", imageSmall: "assets/business-cover-profit-mobile.webp", thumbnail: "assets/business-cover-profit-thumb.webp",
+    title: {zh: "燈下的利潤", en: "Margin by Lamplight"},
+    alt: {zh: "暖光下的計算機、報表與筆，窗外是藍色暮光中的港口。", en: "A calculator, worksheets and pen under warm light, with a blue-hour harbour outside."},
+    caption: {zh: "一筆訂單的價格、成本與利潤，在桌上慢慢釐清。", en: "The price, cost and margin of an order come into focus at the desk."},
+    made: {zh: "以和決策工作台呼應的港景與光影，讓報表與計算機成為貿易利潤導航的主角。", en: "A harbour and lighting echo the decision desk, with worksheets and a calculator as the protagonists of Trade Profit Navigator."},
+  },
+  {
+    id: "business-cover-supplier", date: "2026-12-25", frame: "ebony-brass", width: 1200, height: 600,
+    image: "assets/business-cover-supplier.webp", imageSmall: "assets/business-cover-supplier-mobile.webp", thumbnail: "assets/business-cover-supplier-thumb.webp",
+    title: {zh: "證據的紋理", en: "The Texture of Evidence"},
+    alt: {zh: "工廠工作台上排列著織物、材料樣本、卡尺與查核表。", en: "Fabric, material samples, a caliper and a checklist arranged on a factory workbench."},
+    caption: {zh: "選擇供應商之前，先把眼前的證據看清楚。", en: "Look closely at the evidence before choosing a supplier."},
+    made: {zh: "以真實感材質與工廠背景呈現品檢情境，作為供應商評級台的概念封面。", en: "Realistic materials and a factory backdrop evoke an imagined inspection for the Supplier Scorecard cover."},
   },
 ];
 

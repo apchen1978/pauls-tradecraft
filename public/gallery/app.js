@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=trade1";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=businesscovers1";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -33,6 +33,11 @@ document.querySelectorAll(".languages a").forEach((a) => {
 });
 
 const english = lang === "en";
+$("business-cover-label").textContent = english ? "BUSINESS   /   EDITORIAL IMAGERY" : "BUSINESS   /   商務影像";
+$("business-cover-title").textContent = english ? "Business in Four Frames" : "商務的四個瞬間";
+$("business-cover-note").textContent = english ? "Four AI-created photographic-style concept covers, from overseas markets to order decisions, margins and supplier checks. Not documentary photographs." : "從海外市場到接單、利潤與供應商查核，四幅寫實攝影風格的 AI 概念封面，並非實景照片。";
+$("business-cover-link").href = `/?lang=${lang}&view=business#one-deal`;
+$("business-cover-link").textContent = english ? "Explore the business tools →" : "前往商務工具 →";
 $("trade-label").textContent = english ? "TRADERADAR   /   PRODUCT STUDIES" : "TRADERADAR   /   商務產品系列";
 $("trade-title").textContent = english ? "Still Life in Transit" : "旅途中的靜物";
 $("trade-link").href = `/prototype/trade-radar/?lang=${lang}`;
@@ -257,6 +262,10 @@ function makePainting(piece, index) {
 }
 PIECES.forEach((piece, index) => {
   if (piece.id.startsWith("lyrics-")) return;
+  if (piece.id.startsWith("business-cover-")) {
+    $("business-cover-wall").append(makePainting(piece, index));
+    return;
+  }
   if (piece.market) {
     $("trade-wall").append(makePainting(piece, index));
     return;
@@ -273,7 +282,7 @@ $("solo-section").hidden = false;
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
@@ -293,7 +302,7 @@ function showExhibition() {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "trade-stills" || slug === "record-sleeves" ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "trade-stills" || slug === "business-covers" || slug === "record-sleeves" ? location.hash : ""; });
   if (paintingIndex >= 0) {
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
@@ -302,6 +311,7 @@ function showExhibition() {
   }
   if (!exhibit) {
     if (slug === "trade-stills") $("trade-stills").scrollIntoView();
+    if (slug === "business-covers") $("business-covers").scrollIntoView();
     if (slug === "journey") journey.scrollIntoView();
     if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
     return;

@@ -2610,5 +2610,133 @@
         "sha256": "11f35c8f4c9a61f7944acbd76d5ba58d61aa8f81e6cf358cb3351bb9c7d54b9c"
       }
     ]
+  },
+  {
+    "id": "business-cover-radar",
+    "source": "public/images/cover-trade-radar.webp",
+    "sourceRevision": "31bcce345da480edd98c429161d9c33199ee04c4",
+    "sourceSha256": "d456bb15adc7c6116fecbbae55b889bd0134013bd77b1f5bc88d6265b30b12f1",
+    "derivatives": [
+      {
+        "file": "business-cover-radar.webp",
+        "width": 1200,
+        "height": 600,
+        "bytes": 40922,
+        "quality": "existing approved cover; unchanged",
+        "sha256": "d456bb15adc7c6116fecbbae55b889bd0134013bd77b1f5bc88d6265b30b12f1"
+      },
+      {
+        "file": "business-cover-radar-mobile.webp",
+        "width": 800,
+        "height": 400,
+        "bytes": 11204,
+        "quality": 80,
+        "sha256": "5a41c0af39e334fac72bf4f7c7d40ca4ca5198100ec74b8fa045c1b21bd2cd68"
+      },
+      {
+        "file": "business-cover-radar-thumb.webp",
+        "width": 480,
+        "height": 240,
+        "bytes": 4664,
+        "quality": 78,
+        "sha256": "4467ae87635e1c86ed884c38ee3a27527567fdeefc8adafc3e076d468ce62616"
+      }
+    ]
+  },
+  {
+    "id": "business-cover-decision",
+    "source": "public/images/cover-biz-decision.webp",
+    "sourceRevision": "31bcce345da480edd98c429161d9c33199ee04c4",
+    "sourceSha256": "cfc657528a6bd1a9030cae5bf2b908e4b231bb81a469e6c6ee0e2ea21aa19c49",
+    "derivatives": [
+      {
+        "file": "business-cover-decision.webp",
+        "width": 1200,
+        "height": 600,
+        "bytes": 57342,
+        "quality": "existing approved cover; unchanged",
+        "sha256": "cfc657528a6bd1a9030cae5bf2b908e4b231bb81a469e6c6ee0e2ea21aa19c49"
+      },
+      {
+        "file": "business-cover-decision-mobile.webp",
+        "width": 800,
+        "height": 400,
+        "bytes": 29194,
+        "quality": 80,
+        "sha256": "c5e116e3e5420d0e9df27150605f60539c4bdf8b24b025eab00c6b3739f2a23b"
+      },
+      {
+        "file": "business-cover-decision-thumb.webp",
+        "width": 480,
+        "height": 240,
+        "bytes": 13064,
+        "quality": 78,
+        "sha256": "fb3732a2be7da49c619d11437893b3125b058542b90ce2116dc6313ee8163c80"
+      }
+    ]
+  },
+  {
+    "id": "business-cover-profit",
+    "source": "public/images/cover-biz-profit.webp",
+    "sourceRevision": "31bcce345da480edd98c429161d9c33199ee04c4",
+    "sourceSha256": "3b7a4b36d11b71ea5a6e8527aeecb23944087b1b443a7688bd00b5cee0a606a9",
+    "derivatives": [
+      {
+        "file": "business-cover-profit.webp",
+        "width": 1200,
+        "height": 600,
+        "bytes": 46890,
+        "quality": "existing approved cover; unchanged",
+        "sha256": "3b7a4b36d11b71ea5a6e8527aeecb23944087b1b443a7688bd00b5cee0a606a9"
+      },
+      {
+        "file": "business-cover-profit-mobile.webp",
+        "width": 800,
+        "height": 400,
+        "bytes": 26530,
+        "quality": 80,
+        "sha256": "5fe85f92d03ee30e09b262fcb79114008c32824b66ed6155763977d79198bbd1"
+      },
+      {
+        "file": "business-cover-profit-thumb.webp",
+        "width": 480,
+        "height": 240,
+        "bytes": 12876,
+        "quality": 78,
+        "sha256": "4bab0e8dcecb15b0cf5e7ec59332093b8f92e568f9b38037726bdf089913503f"
+      }
+    ]
+  },
+  {
+    "id": "business-cover-supplier",
+    "source": "public/images/cover-biz-supplier.webp",
+    "sourceRevision": "31bcce345da480edd98c429161d9c33199ee04c4",
+    "sourceSha256": "862aaab64ecdfe1f8b80e84f31b9f145574c47515b4e4998d3ab4208089aeb73",
+    "derivatives": [
+      {
+        "file": "business-cover-supplier.webp",
+        "width": 1200,
+        "height": 600,
+        "bytes": 103244,
+        "quality": "existing approved cover; unchanged",
+        "sha256": "862aaab64ecdfe1f8b80e84f31b9f145574c47515b4e4998d3ab4208089aeb73"
+      },
+      {
+        "file": "business-cover-supplier-mobile.webp",
+        "width": 800,
+        "height": 400,
+        "bytes": 49222,
+        "quality": 80,
+        "sha256": "a9213f7ab0cdc5f8156f9c282f97db6ec32251fa93e18fab124ce5b13d99ca09"
+      },
+      {
+        "file": "business-cover-supplier-thumb.webp",
+        "width": 480,
+        "height": 240,
+        "bytes": 19264,
+        "quality": 78,
+        "sha256": "9841c6f38bcb529ec5f862d585e7928b5af82c32dfab963d97e0c367ba7758d3"
+      }
+    ]
   }
 ]
