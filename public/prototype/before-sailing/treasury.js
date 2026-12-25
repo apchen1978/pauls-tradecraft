@@ -37,6 +37,7 @@ export function minimumDeposit(m,cash){
   return funding(m,cash,0,lo/10).shortfall<1e-7?lo/10:null
 }
 
+let drawn='',due=false,watch
 export function treasury(m,limit,goal,en,held,terms){
   const host=document.getElementById('treasury')
   const t=(cn,english)=>en?english:cn
@@ -111,7 +112,7 @@ export function treasury(m,limit,goal,en,held,terms){
     // Step curves preserve exact event-day balances rather than inventing gradual cash moves.
     const maxNeed=Math.max(1,c,a.peak,b.peak),end=Math.max(1,m.flows.at(-1)?.day??1)
     const power=10**Math.floor(Math.log10(maxNeed))
-    const hi=([1,2,5,10].find(n=>n*power>=maxNeed)??10)*power
+    const hi=([1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*power>=maxNeed)??10)*power
     const x=day=>+(38+294*day/end).toFixed(2)
     const y=n=>+(130-116*n/hi).toFixed(2)
     const path=v=>v.points.reduce((s,p)=>s+' H'+x(p.day)+' V'+y(p.amount),'M38 130')+' H332'
@@ -119,11 +120,20 @@ export function treasury(m,limit,goal,en,held,terms){
     const peakPoint=v=>v.points.find(p=>p.amount===v.peak)
     const marker=(v,cls)=>{const p=peakPoint(v);return p&&v.peak>0?`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="3.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`:''}
     const grid=[hi,hi/2,0].map(n=>`<path class="fd-chart-grid" d="M38 ${y(n)} H332"/><text class="fd-chart-tick" x="32" y="${y(n)+3}" text-anchor="end">${tick(n)}</text>`).join('')
+    // What lies above the cash available has to come from somewhere else: same red as the water in tide.js.
+    const over=a.shortfall>0?`<clipPath id="fd-over"><rect x="38" y="0" width="294" height="${y(c)}"/></clipPath>`:''
+    const gap=a.shortfall>0?`<path class="fd-chart-over" clip-path="url(#fd-over)" d="${path(a)} V130 H38 Z"/>`:''
+    // The picture runs in once for each new shape, and only when it is in front of the visitor:
+    // on a phone the desk is folded, so it waits until it is opened and scrolled to.
+    const shape=path(a)+path(b)+hi+c
+    if(shape!==drawn)due=true
+    drawn=shape
+    const wait=due?' is-due':''
     const dayLabel=t('第 '+end+' 天','Day '+end)
     const hasIntermediateChange=v=>v.points.some((p,i)=>p.day>0&&p.day<end&&p.amount!==(v.points[i-1]?.amount??0))
     const showTimeline=hasIntermediateChange(a)||hasIntermediateChange(b)
     const pct=n=>Math.max(0,Math.min(100,100*n/maxNeed)).toFixed(2)
-    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><svg class="fd-peak-track" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="9" y="3" rx="1.5"/><rect class="${cls}" width="${pct(v.peak)}" height="9" y="3" rx="1.5"/><line class="fd-peak-limit" x1="${pct(c)}" x2="${pct(c)}" y1="0" y2="15" vector-effect="non-scaling-stroke"/></svg></div>`
+    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><svg class="fd-peak-track" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="9" y="3" rx="1.5"/><g class="fd-run"><rect class="${cls}" width="${pct(v.peak)}" height="9" y="3" rx="1.5"/>${v.shortfall>0?`<rect class="fd-chart-over" x="${pct(c)}" width="${(pct(v.peak)-pct(c)).toFixed(2)}" height="9" y="3"/>`:''}</g><line class="fd-peak-limit" x1="${pct(c)}" x2="${pct(c)}" y1="0" y2="15" vector-effect="non-scaling-stroke"/></svg></div>`
     const fundingCost=v=>v.internalCost===null?null:v.interest+v.internalCost
     const costs=[fundingCost(a),fundingCost(b)]
     const costMax=Math.max(1,...costs.map(v=>v??0))
@@ -136,21 +146,24 @@ export function treasury(m,limit,goal,en,held,terms){
       <div class="fd-key"><span><i class="fd-dot fd-dot-current" aria-hidden="true"></i>${t('原條件最高墊款','Current peak')}<b>${money(a.peak)}</b></span><span><i class="fd-dot fd-dot-proposed" aria-hidden="true"></i>${t('試談預付最高墊款','Deposit peak')}<b>${money(b.peak)}</b></span></div>
       <p class="fd-peak-insight">${b.peak<a.peak?t('最高墊款減少 '+money(a.peak-b.peak),'Peak funding reduced by '+money(a.peak-b.peak)):t('最高墊款與原條件相同。','Peak funding unchanged.')}</p>
       <div class="fd-chart-cash"><i aria-hidden="true"></i>${t('自有資金','Cash available')} · ${money(c)}</div>
-      ${showTimeline?`<svg class="fd-chart" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
+      ${showTimeline?`<svg class="fd-chart${wait}" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
         <defs>
           <linearGradient id="fd-current-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#ffc584" stop-opacity=".32"/><stop offset="1" stop-color="#ffc584" stop-opacity=".03"/></linearGradient>
           <linearGradient id="fd-proposed-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#63ded0" stop-opacity=".28"/><stop offset="1" stop-color="#63ded0" stop-opacity=".03"/></linearGradient>
+          ${over}
         </defs>
         ${grid}
+        <g class="fd-run">
         <path fill="url(#fd-current-fill)" d="${path(a)} V130 H38 Z"/>
         <path fill="url(#fd-proposed-fill)" d="${path(b)} V130 H38 Z"/>
+        ${gap}</g>
         <path class="fd-chart-limit" d="M38 ${y(c)} H332"/>
-        <path class="fd-path-current" d="${path(a)}"/><path class="fd-path-proposed" d="${path(b)}"/>
+        <g class="fd-run"><path class="fd-path-current" d="${path(a)}"/><path class="fd-path-proposed" d="${path(b)}"/>
         ${eventPoints(a,'fd-peak-current')}${eventPoints(b,'fd-peak-proposed')}
-        ${marker(a,'fd-peak-current')}${marker(b,'fd-peak-proposed')}
+        ${marker(a,'fd-peak-current')}${marker(b,'fd-peak-proposed')}</g>
         <text class="fd-chart-tick" x="38" y="148">${t('裝船日','Shipment')}</text>
         <text class="fd-chart-tick" x="332" y="148" text-anchor="end">${dayLabel}</text>
-      </svg><p class="fd-chart-note">${t('線越高，墊款越多；於實際收付款日升降。','Higher means more funding; the line changes on cash movement days.')}</p>`:`<div class="fd-peak-bars">
+      </svg><p class="fd-chart-note">${t('線越高，墊款越多；於實際收付款日升降。','Higher means more funding; the line changes on cash movement days.')}</p>`:`<div class="fd-peak-bars${wait}">
         ${peakBar(t('原條件','Current'),a,'fd-cost-current')}
         ${peakBar(t('試談預付','Upfront'),b,'fd-cost-proposed')}
       </div><p class="fd-chart-note">${t('超過虛線即代表自有資金不足。單批出貨期間墊款持平，以額度比較呈現。','Past the dashed line means a cash shortfall. Single-batch funding stays level, so the comparison shows peak needs.')}</p>`}
@@ -181,6 +194,16 @@ export function treasury(m,limit,goal,en,held,terms){
         `“To schedule materials, we propose a ${proposed}% advance (${money(m.sales*proposed/100)}) before shipment, credited against invoices proportionally. Please confirm payment dates and triggers.”`)}</p><p>${t('按試談比例、內規與免短借條件取高值。須覆核，未發送。','Uses the highest of proposed deposit, policy and no-loan threshold. Draft only.')}</p></details>`:''}
       <p>${t('利率參考台灣新台幣統計，非美元貸款報價。','TWD reference rate, not a USD loan quote.')}</p>`
     results.querySelector('textarea').value=memo
+    watch?.disconnect()
+    if(due){
+      const chart=results.querySelector('.fd-chart,.fd-peak-bars')
+      watch=new IntersectionObserver(news=>{
+        if(news.at(-1).intersectionRatio<.6)return
+        watch.disconnect();due=false
+        chart.classList.replace('is-due','is-fresh')
+      },{threshold:[0,.6]})
+      watch.observe(chart)
+    }
   }
   const fields=[cash,apr,deposit,floor,transfer,internal]
   const feedback=host.querySelector('#fund-feedback')

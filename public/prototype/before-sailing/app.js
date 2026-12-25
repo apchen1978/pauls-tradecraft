@@ -1,9 +1,11 @@
 import { treasury } from './treasury.js?v=auto';
+import { tide } from './tide.js?v=auto';
 import { harbor } from './harbor.js?v=auto';
 import { goal,limit,ceiling,quoteAllowed,model,buffer,dye,outstanding } from './economics.js?v=auto';
 import { renderDeskPing,renderCrossCall,renderProbe,quoteMood,renderTrapInspector,renderCastDossier,loadCodex,recordEnding,classifyEnding,renderCodex } from './story.js?v=auto';
 
 const $ = selector => document.querySelector(selector);
+const water = tide($('#tide'));
 const sunset = harbor($('canvas'));
 let en = new URLSearchParams(location.search).get('lang') === 'en';
 const t = (zh,english) => en ? english : zh;
@@ -199,7 +201,7 @@ function decisionNote(){
 function options(){
   if(s.step<2){
     const title=s.step?t('下一個談判窗口','Next contact'):t('談判窗口','Negotiation contacts');
-    return (s.step?'':decisionNote())+line(title,s.step?t('六點前要回覆','Reply by six'):t('18:00 前回覆','Reply by 18:00'))+
+    return line(title,s.step?t('六點前要回覆','Reply by six'):t('18:00 前回覆','Reply by 18:00'))+
       callsLeft()+'<div class="pt-choices pt-callgrid">'+['buy','site','mill'].filter(k=>!s.calls.includes(k)).map(k=>callCard(k,t(...phone[k].job),t(...phone[k].ask))).join('')+'</div>';
   }
   if(s.step===2){
@@ -272,6 +274,7 @@ function updateLedger(){
   const stat=(label,n,good,sub,meter)=>`<div class="pt-metric"><span class="pt-label">${label}</span><div class="pt-metrics ${good?'pt-good':'pt-bad'}"><b class="pt-val">${money(n)}</b><span class="pt-goal">${sub}</span></div>${meter}</div>`;
   const stage=[t('買方條件','Buyer’s terms'),t('暫估','Estimate'),t('試算','Your offer'),s.pin==='ship'?t('預覽 · 裝船日起算','Preview · Shipment'):t('預覽 · 簽收日起算','Preview · Site receipt'),drop?t('暫緩','On hold'):s.delay?t('壓力測試','Stress test'):t('訂單試算','Order')][s.step];
   const summary=[stage,rate(s.price)+'/m²',s.split?t('分兩批','Two lots'):t('單批','One lot'),s.credit?t('布廠放帳','Mill credit'):t('布款現付','Cash to mill')].join(' · ');
+  water(s.step===4?null:m.peak,limit,money,t);
   treasury(drop?model(s,true,s.delay):m,limit,goal,en,drop,summary);
   $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
     ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
@@ -634,6 +637,7 @@ function render(){
   $('.pt-room').dataset.step=s.step;
   progressRail();
   $('#scene').innerHTML=s.step===4?verdict():message();
+  $('#stakes').innerHTML=s.step?'':decisionNote();
   $('#turn').innerHTML=options();
   $('#tools').innerHTML=`<div class="pt-tool-row">${s.step?button('undo',t('上一步','Back one step'),'pt-flat'):''}
     <details><summary>${held()?t('若照簽的收支','If accepted'):t('看收支明細','Cash ledger')}</summary><div id="cash"></div></details></div>${s.step>0&&s.step<4?renderCastDossier(s.calls,s.probed,en):''}`;
