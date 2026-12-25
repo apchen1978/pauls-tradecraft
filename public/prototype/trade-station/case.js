@@ -65,6 +65,12 @@ export function days(c){
   const legs=[['mould',r.mouldDays],['sample',r.sampleDays],['approve',val(c,'approveDays')],['make',r.makeDays],['sea',val(c,'seaDays')]].filter(l=>l[1]>0)
   return {legs,total:legs.reduce((s,l)=>s+l[1],0)}
 }
+// Compare routes on the same current order without changing its selected route.
+export const compareRoutes=c=>c.routes.map(r=>({
+  id:r.id,
+  left:money(c,{route:r.id}).left,
+  total:days({...c,choices:{...c.choices,route:r.id}}).total
+}))
 export const openItems=c=>c.open.filter(o=>!c.choices.closed.includes(o.id))
 
 // Below what the factory will make in one order.

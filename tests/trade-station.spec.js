@@ -36,6 +36,66 @@ for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"
   });
 }
 
+for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"]]) {
+  test(`production comparison uses signed results and current route · ${width} ${lang}`, async ({ page }, testInfo) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${PAGE}?lang=${lang}&case=jp-pet-bowl`);
+    await page.locator("nav [data-stop=make]").click();
+    const row = id => page.locator(`[data-route-result="${id}"]`);
+    const values = () => page.locator(".route-result-value").allTextContents();
+    const durations = () => page.locator(".route-result-days").allTextContents();
+    const readGeometry = id => row(id).locator(".route-result-track").evaluate(svg => {
+      const track = svg.getBoundingClientRect();
+      const bar = svg.querySelector(".route-gain,.route-loss");
+      const rect = bar.getBoundingClientRect();
+      return { width: rect.width/track.width, start: (rect.left-track.left)/track.width,
+        fill: getComputedStyle(bar).fill, track: track.width };
+    });
+    expect(await values()).toEqual(["+US$440", "+US$140", "−US$1,360"]);
+    expect(await durations()).toEqual([25, 43, 109].map(n => n + (lang === "zh" ? " 天" : " days")));
+    await expect(row("label")).toHaveAttribute("aria-current", "true");
+    const plain = await readGeometry("plain"), label = await readGeometry("label"), redesign = await readGeometry("new");
+    expect(plain.track).toBeGreaterThan(100);
+    expect(plain.start).toBeCloseTo(.5, 2);
+    expect(plain.width).toBeCloseTo(440/1360/2, 2);
+    expect(label.width).toBeCloseTo(140/1360/2, 2);
+    expect(redesign.start).toBeCloseTo(0, 2);
+    expect(redesign.width).toBeCloseTo(.5, 2);
+    expect(plain.fill).not.toBe(redesign.fill);
+    await expect(page.locator(".route-comparison [style]")).toHaveCount(0);
+    await page.locator(".route-comparison").screenshot({ path: testInfo.outputPath("production-compare.png") });
+    await page.locator("[data-pick=route][data-v=new]").click();
+    await expect(row("new")).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".answer dd").first()).toHaveText("US$1,360");
+    await expect(page.locator(".answer dt").first()).toHaveText(lang === "zh" ? "第一批會賠" : "First order loses");
+    await expect(page.locator(".answer dd").nth(1)).toHaveText(lang === "zh" ? "109 天" : "109 days");
+    await expect(page.locator("[data-at=make] .big")).toHaveText(lang === "zh" ? "109 天" : "109 days");
+    expect(await values()).toEqual(["+US$440", "+US$140", "−US$1,360"]);
+    await page.locator("nav [data-stop=deal]").click();
+    await page.locator("[data-in=price]").fill("1.8");
+    await page.locator("[data-in=price]").press("Tab");
+    await page.locator("nav [data-stop=make]").click();
+    expect(await values()).toEqual(["+US$640", "+US$340", "−US$1,160"]);
+    await page.locator("#lang").click();
+    await expect(row("new").locator(".route-result-days")).toHaveText(lang === "zh" ? "109 days" : "109 天");
+    await expect(row("new")).toHaveAttribute("aria-current", "true");
+    expect(await values()).toEqual(["+US$640", "+US$340", "−US$1,160"]);
+    expect(await durations()).toEqual([25, 43, 109].map(n => n + (lang === "zh" ? " days" : " 天")));
+    await page.locator("nav [data-stop=deal]").click();
+    await page.locator("[data-in=price]").fill("1.16");
+    await page.locator("[data-in=price]").press("Tab");
+    await page.locator("nav [data-stop=make]").click();
+    await expect(row("plain").locator(".route-result-value")).toHaveText("US$0");
+    const zero = await readGeometry("plain");
+    expect(zero.width).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("decisions move the answer and survive a language change", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh&case=de-curtain`);
   const answer = page.locator(".answer h1");

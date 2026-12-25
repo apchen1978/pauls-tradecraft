@@ -57,6 +57,14 @@ jobs:
         run: npx playwright test tests/gaming-world.spec.js tests/language-url-sync.spec.js tests/jumpverse-card-copy.spec.js tests/portfolio-header.spec.js --reporter=line
       - name: Before Sailing settlement handoff
         run: npx playwright test tests/before-sailing.spec.js --grep 'poster, negotiation, replay and reservation' --reporter=line
+      - name: TradeRadar Station production comparison
+        run: npx playwright test tests/trade-station.spec.js --grep 'production comparison uses signed results' --reporter=line --output=trade-station-qa
+      - name: Save production comparison screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: trade-station-production-comparison
+          path: trade-station-qa/**/production-compare.png
+          retention-days: 3
       - name: TradeRadar ranking and walkthrough
         run: |
           node --test scripts/verify-trade-radar.mjs
