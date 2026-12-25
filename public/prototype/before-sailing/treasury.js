@@ -123,11 +123,11 @@ export function treasury(m,limit,goal,en,held,terms){
     const hasIntermediateChange=v=>v.points.some((p,i)=>p.day>0&&p.day<end&&p.amount!==(v.points[i-1]?.amount??0))
     const showTimeline=hasIntermediateChange(a)||hasIntermediateChange(b)
     const pct=n=>Math.max(0,Math.min(100,100*n/maxNeed)).toFixed(2)
-    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><div class="fd-peak-track"><i class="${cls}" style="width:${pct(v.peak)}%"></i><i class="fd-peak-limit" style="left:${pct(c)}%"></i></div></div>`
+    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><svg class="fd-peak-track" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="9" y="3" rx="1.5"/><rect class="${cls}" width="${pct(v.peak)}" height="9" y="3" rx="1.5"/><line class="fd-peak-limit" x1="${pct(c)}" x2="${pct(c)}" y1="0" y2="15" vector-effect="non-scaling-stroke"/></svg></div>`
     const fundingCost=v=>v.internalCost===null?null:v.interest+v.internalCost
     const costs=[fundingCost(a),fundingCost(b)]
     const costMax=Math.max(1,...costs.map(v=>v??0))
-    const costRow=(label,value,cls)=>`<div class="fd-cost-row"><span>${label}</span><b>${dollars(value)}</b><div class="fd-cost-track" aria-hidden="true">${value===null?'':`<i class="${cls}" style="width:${Math.min(100,value/costMax*100).toFixed(2)}%"></i>`}</div></div>`
+    const costRow=(label,value,cls)=>`<div class="fd-cost-row"><span>${label}</span><b>${dollars(value)}</b><svg class="fd-cost-track" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="6" rx="1.5"/>${value===null?'':`<rect class="${cls}" width="${Math.min(100,value/costMax*100).toFixed(2)}" height="6" rx="1.5"/>`}</svg></div>`
     const eventPoints=(v,cls)=>v.points.map(p=>`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="2.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`).join('')
     status.textContent=a.shortfall?t('缺口 ','Gap ')+money(a.shortfall):t('資金足夠','Covered')
     const row=(label,x,z)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${z}</td></tr>`
