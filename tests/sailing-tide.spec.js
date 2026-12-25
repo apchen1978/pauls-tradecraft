@@ -31,31 +31,37 @@ test("Before Sailing: with reduced motion the water is simply at its level", asy
   await expect(page.locator("#tide svg")).toContainText("$22,200", { timeout: 1000 });
 });
 
-test("Management desk chart: marks what exceeds the cash, on a scale that fits, and only runs in when it changes", async ({ page }) => {
+test("Management desk: what exceeds the cash is red in the bars and in the curve, and it runs in only when it changes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [suffix, gap] of [["", "7,200"], ["-food", "7,300"]]) {
+  for (const suffix of ["", "-food"]) {
     await page.goto(`/prototype/before-sailing${suffix}/?lang=zh`);
-    const chart = page.locator(".fd-chart");
-    await expect(chart.locator(".fd-chart-gap")).toContainText(gap);
-    await expect(chart).toContainText("$25k");
+    const bars = page.locator(".fd-peak-bars");
+    await expect(bars.locator(".fd-chart-over")).toHaveCount(1); // the buyer's terms; the 30% deposit stays within
+    await expect(bars).toHaveClass(/is-fresh/);
     await page.locator("#fund-apr").fill("3");
-    await expect(chart).not.toHaveClass(/is-fresh/);
+    await expect(bars).not.toHaveClass(/is-fresh|is-due/);
     await page.locator("#fund-cash").fill("30000");
-    await expect(chart).toHaveClass(/is-fresh/);
-    await expect(chart.locator(".fd-chart-over")).toHaveCount(0);
+    await expect(bars).toHaveClass(/is-fresh/);
+    await expect(bars.locator(".fd-chart-over")).toHaveCount(0);
   }
+  await page.goto("/prototype/before-sailing/?lang=zh");
+  await page.locator('[data-do="site"]').click();
+  await expect(page.locator(".fd-chart")).toContainText("$15k");
+  await expect(page.locator(".fd-chart .fd-chart-over")).toHaveCount(0);
+  await page.locator("#fund-cash").fill("5000");
+  await expect(page.locator(".fd-chart .fd-chart-over")).toHaveCount(1);
 });
 
-test("Phone: the folded desk keeps its curve waiting until it is opened and seen", async ({ page }) => {
+test("Phone: the folded desk keeps its picture waiting until it is opened and seen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const suffix of ["", "-food"]) {
     await page.goto(`/prototype/before-sailing${suffix}/?lang=zh`);
-    const chart = page.locator(".fd-chart");
+    const bars = page.locator(".fd-peak-bars");
     await page.waitForTimeout(600);
-    await expect(chart).toHaveClass(/is-due/);
+    await expect(bars).toHaveClass(/is-due/);
     await page.locator("#treasury > details > summary").click();
-    await chart.scrollIntoViewIfNeeded();
-    await expect(chart).toHaveClass(/is-fresh/);
-    await expect.poll(() => chart.locator(".fd-run").first().evaluate((g) => g.getAnimations().every((a) => a.playState === "finished"))).toBe(true);
+    await bars.scrollIntoViewIfNeeded();
+    await expect(bars).toHaveClass(/is-fresh/);
+    await expect.poll(() => bars.locator(".fd-run").first().evaluate((g) => g.getAnimations().every((a) => a.playState === "finished"))).toBe(true);
   }
 });

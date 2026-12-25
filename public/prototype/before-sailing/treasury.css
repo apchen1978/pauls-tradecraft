@@ -9,6 +9,28 @@
 #treasury .fd-inputs{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
 #treasury label{display:grid;align-content:end;gap:5px;font-size:13px;min-width:0}
 #treasury input{min-width:0;width:100%;font:600 16px var(--pt-number);padding:9px;color:white;border:1px solid #597682;background:#193d4c;border-radius:7px;min-height:44px}
+#treasury .fd-field{position:relative;display:block;min-width:0}
+#treasury .fd-field-percent input{padding-right:25px;appearance:textfield;-moz-appearance:textfield}
+#treasury .fd-field-percent input::-webkit-inner-spin-button,#treasury .fd-field-percent input::-webkit-outer-spin-button{appearance:none;margin:0}
+#treasury .fd-unit{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#c6dbdc;font:600 13px var(--pt-number);pointer-events:none}
+#treasury .fd-actions{display:flex;justify-content:flex-end;gap:8px;margin:10px 0 4px}
+#treasury .fd-actions button{min-height:44px;padding:8px 16px;border-radius:8px;font:650 13px var(--pt-sans);cursor:pointer;border:1px solid #688591;color:#dceceb;background:transparent}
+#treasury #fund-apply{background:#ffd19e;color:#172f37;border-color:#ffd19e}
+#treasury .fd-actions button:focus-visible{outline:2px solid #63ded0;outline-offset:2px}
+#treasury #fund-feedback{min-height:1.4em;margin:0 0 8px;color:#90e9dc;font-size:12px;text-align:right}
+#treasury .fd-peak-bars{display:grid;gap:9px;margin:8px 0}
+#treasury .fd-peak-row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:7px;align-items:center;font-size:11.5px;color:#d5e6e8}
+#treasury .fd-peak-track{display:block;width:100%;height:15px;overflow:visible}
+#treasury .fd-track-bg{fill:#ffffff10}
+#treasury .fd-peak-limit{stroke:#c0d6da;stroke-width:2;stroke-dasharray:3 2}
+#treasury .fd-cost{border-top:1px solid #42616b;margin-top:9px;padding-top:9px}
+#treasury .fd-cost h4{margin:0 0 6px;font:600 12px var(--pt-sans);color:#f1f7f4}
+#treasury .fd-cost h4 span{color:#abc4ca;font:500 10px var(--pt-number);margin-left:4px}
+#treasury .fd-cost-row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;color:#d5e6e8;font-size:11.5px;margin-bottom:6px}
+#treasury .fd-cost-row b{font-variant-numeric:tabular-nums}
+#treasury .fd-cost-track{grid-column:1/-1;display:block;width:100%;height:6px}
+#treasury .fd-cost-current{fill:#ffc584}
+#treasury .fd-cost-proposed{fill:#63ded0}
 #treasury .fd-chart-panel{margin:14px 0 12px;padding:12px 10px 9px;border:1px solid #42616b;border-radius:12px;background:linear-gradient(160deg,#183747,#102a38)}
 #treasury .fd-chart-panel h3{font:600 14px/1.4 var(--pt-sans);margin:0 0 8px;color:#f1f7f4}
 #treasury .fd-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:11.5px;line-height:1.35}
@@ -19,6 +41,7 @@
 #treasury .fd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 #treasury .fd-dot-current{background:#ffc584}
 #treasury .fd-dot-proposed{background:#63ded0}
+#treasury .fd-peak-insight{font:650 12px/1.4 var(--pt-sans);color:#90e9dc;margin:7px 0 0}
 #treasury .fd-chart-cash{font:500 11px/1.4 var(--pt-sans);color:#c0d6da;margin:8px 0 2px}
 #treasury .fd-chart-cash i{display:inline-block;width:18px;border-top:1px dashed #9ab8b9;vertical-align:3px;margin-right:5px}
 #treasury .fd-chart{display:block;width:100%;height:auto;fill:none;overflow:visible}
@@ -89,7 +112,7 @@
 
 /* The part of the curve that needs money you do not have, and the way it runs in along the days. */
 #treasury .fd-chart-over{fill:#d8603f;fill-opacity:.62}
-#treasury .fd-chart-gap{fill:#fff;font:700 12px var(--pt-number)}
+#treasury .fd-peak-bars .fd-chart-over{fill-opacity:1}
 #treasury .fd-chart-limit{stroke:#fff3d2;stroke-width:1.5}
 #treasury .is-due .fd-run{clip-path:inset(-10px 100% -10px 0)}
 #treasury .is-fresh .fd-run{animation:fd-run 1.3s cubic-bezier(.3,.1,.2,1) both}
