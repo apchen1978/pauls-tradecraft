@@ -56,7 +56,7 @@ export function easyTop(market,zh,tried){
   return `<div class="ez-top"><p class="ez-say">${esc(pick(c.say,zh))}</p>
     <div class="ez-pick" role="group" aria-labelledby="ezAsk"><b id="ezAsk">${esc(pick(c.ask,zh))}</b>
     <div>${c.choices.map(([v,en,cn])=>`<button type="button" data-ez="${v}" aria-pressed="${v===now}">${esc(zh?cn:en)}</button>`).join('')}</div></div>
-    ${tried?'':`<p class="ez-hint">${zh?'換一個試試，看第一家怎麼變。':'Pick another one and watch the first company.'}</p>`}</div>`
+    ${tried?'':`<p class="ez-hint">${market==='uk'?(zh?'換個做法，看看買家會怎麼問。':'Try another option and see what the buyer asks.'):(zh?'換一個試試，看第一家怎麼變。':'Pick another one and watch the first company.')}</p>`}</div>`
 }
 // Below the card: one line for each product tried in this visit, then the way to everything else.
 export function renderEasyMore(host,{zh,on,tried,total,names}){

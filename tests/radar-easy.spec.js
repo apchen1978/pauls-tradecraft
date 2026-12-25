@@ -154,3 +154,26 @@ test("a link to one tool, a list already worked on, or a search of one's own ope
   await page.goto(url("ae", "zh"));
   await expect(page.locator("#list")).toBeVisible();
 });
+
+
+for (const lang of ["zh", "en"]) {
+  test(`practice versus recommendation and UK hint · ${lang}`, async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(url("uk",lang));
+    await expect(page.locator(".ez-hint")).toHaveText(lang==="zh"?"換個做法，看看買家會怎麼問。":"Try another option and see what the buyer asks.");
+    const recommended=await first(page);
+    await page.locator('[data-ez="made"]').click();
+    await expect(page.locator("#steps .ans-who strong")).toHaveText(recommended);
+    await expect(page.locator("#steps [data-step-do=talk]")).not.toContainText(lang==="zh"?"獨立模擬":"Separate practice");
+    await page.goto(url("jp",lang));
+    await page.locator('[data-ez="300"]').click();
+    await expect(page.locator("#steps .ans-who strong")).toHaveText("Daypack Tails Retail");
+    await expect(page.locator("#steps [data-step-do=talk]")).toContainText(lang==="zh"?"獨立模擬":"Separate practice");
+    await expect(page.locator("#steps [data-step-do=talk]")).toContainText("Pebble Paw Select");
+    await expect(page.locator("#steps .ans-do small")).toContainText(lang==="zh"?"練習對象與上方推薦不同":"Practice buyer differs from the recommendation");
+    await page.locator('[data-ez="100"]').click();
+    await expect(page.locator("#steps .ans-who strong")).toHaveText("Pebble Paw Select");
+    await expect(page.locator("#steps .ans-do small")).not.toContainText(lang==="zh"?"練習對象與上方推薦不同":"Practice buyer differs from the recommendation");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}
