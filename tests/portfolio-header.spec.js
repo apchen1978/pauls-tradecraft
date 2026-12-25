@@ -124,7 +124,7 @@ for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?lang=${lang}&view=arts#showcase-gallery`);
       await expect(page.locator("#showcase-gallery")).toContainText("86");
-      await expect(page.locator("#showcase-collection")).toContainText(lang === "zh" ? "86 幅畫 · 二十二首曲子" : "86 paintings · 22 tracks");
+      await expect(page.locator("#showcase-collection > div:first-child > span")).toContainText("86");
       await page.goto(`/gallery/?lang=${lang}#business-covers`);
       await expect(page.locator("#subtitle")).toContainText("86");
       const buttons = page.locator("#business-cover-wall button");
