@@ -15,7 +15,8 @@ export const LEDGER = Object.freeze({
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
   // Paul, 2026-12-21: the vertex cap may rise when a change needs it; raised 260,000 to 263,000 for the kettle hob (mesh and draw-call caps unchanged).
-  caps: Object.freeze({ vertices: 263000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
+  // Paul, 2026-12-26: loosen the budget (the scene sat at 262,500 of 263,000 vertices and 146 of 150 meshes). Vertices 263,000 -> 290,000 and meshes 150 -> 160 (about +10%); the draw-call caps stay (opening 75 / 65 against 115 / 105).
+  caps: Object.freeze({ vertices: 290000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -156,5 +157,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-24", change: "red-brick shelves: real cafe sizes and clustered props, hollow welded mugs, and a tighter bottle-glass mask so pothos leaves stay matte; same batches, +558 vertices, meshes and opening draw calls unchanged", vertices: 262448, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "shelf defect pass: canister and mug bands sit outside the lathe walls, books show cloth spines, and the upper-right water station no longer overlaps the pothos, tumbler or bud vase; +44 vertices, meshes and opening draw calls unchanged", vertices: 262492, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "cat corner: the golden-hour floor sun patch is a softer amber dapple on the open wood in front of the basket, and the rattan basket and olive food mat join the existing contact-shadow batch; +8 vertices, meshes and opening draw calls unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "caps raised by Paul (vertices 263,000 -> 290,000, meshes 150 -> 160); no scene change, so the measured totals are unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
