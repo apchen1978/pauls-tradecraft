@@ -147,7 +147,7 @@ test("public entry, remembered language and direct recording links stay silent u
   });
   await page.goto("/music-lounge/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator("#player-title")).toHaveText("Brooklyn Windowsill");
+  await expect(page.locator("#player-title")).toHaveText("Series Night");
   await page.goto("/music-lounge/?lang=zh#first-train");
   await expect(page.locator("#player-title")).toHaveText("雨霽首班車");
   await expect(page.locator("#first-train")).toBeInViewport();
