@@ -41,7 +41,11 @@ export function treasury(m,limit,goal,en,held,terms){
   const host=document.getElementById('treasury')
   const t=(cn,english)=>en?english:cn
   const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})
-  const field=(id,label,value,max,step,optional=false)=>`<label>${label}<input type="number" id="fund-${id}" inputmode="decimal" min="0" max="${max}" ${optional?'':'required'} step="${step}" value="${value}"></label>`
+  const defaults=[limit,2.236,30,30,0,'']
+  const field=(id,label,value,max,step,optional=false)=>{
+    const percent=max===100
+    return `<label>${label}<span class="fd-field${percent?' fd-field-percent':''}"><input type="number" id="fund-${id}" inputmode="decimal" min="0" max="${max}" ${optional?'':'required'} step="${step}" value="${value}">${percent?'<span class="fd-unit" aria-hidden="true">%</span>':''}</span></label>`
+  }
   if(host.dataset.lang!==String(en)){
     const prior=Array.from(host.querySelectorAll('input'),el=>el.value)
     const old=host.querySelector('details')?.open
@@ -64,6 +68,8 @@ export function treasury(m,limit,goal,en,held,terms){
       ${field('transfer',t('可內調資金','Internal pool'),0,10000000,1)}
       ${field('internal',t('內調年率 %','Internal APR %'),'',100,.001,true)}</div>
       <p class="fd-assume">${t('底線為示範公司內規，可修改。內調年率留空表示成本待核。','Illustrative company policy. Leave internal rate blank if unknown.')}</p>
+      <div class="fd-actions"><button type="button" id="fund-reset">${t('重置','Reset')}</button><button type="button" id="fund-apply">${t('確認試算','Confirm calculation')}</button></div>
+      <p id="fund-feedback" role="status"></p>
       <div id="fund-results" aria-live="polite"></div>
       <details class="fd-source"><summary>${t('利率來源與計算方式','Rate source and calculation')}</summary>
         <p><a target="_blank" rel="noopener" href="https://www.cbc.gov.tw/tw/cp-302-194209-e9729-1.html">${t('台灣央行 · 2026 年 10 月附表 ↗','Taiwan central bank · Oct 2026 table ↗')}</a></p>
@@ -114,13 +120,23 @@ export function treasury(m,limit,goal,en,held,terms){
     const marker=(v,cls)=>{const p=peakPoint(v);return p&&v.peak>0?`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="3.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`:''}
     const grid=[hi,hi/2,0].map(n=>`<path class="fd-chart-grid" d="M38 ${y(n)} H332"/><text class="fd-chart-tick" x="32" y="${y(n)+3}" text-anchor="end">${tick(n)}</text>`).join('')
     const dayLabel=t('第 '+end+' 天','Day '+end)
+    const hasIntermediateChange=v=>v.points.some((p,i)=>p.day>0&&p.day<end&&p.amount!==(v.points[i-1]?.amount??0))
+    const showTimeline=hasIntermediateChange(a)||hasIntermediateChange(b)
+    const pct=n=>Math.max(0,Math.min(100,100*n/maxNeed)).toFixed(2)
+    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><svg class="fd-peak-track" viewBox="0 0 100 15" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="9" y="3" rx="1.5"/><rect class="${cls}" width="${pct(v.peak)}" height="9" y="3" rx="1.5"/><line class="fd-peak-limit" x1="${pct(c)}" x2="${pct(c)}" y1="0" y2="15" vector-effect="non-scaling-stroke"/></svg></div>`
+    const fundingCost=v=>v.internalCost===null?null:v.interest+v.internalCost
+    const costs=[fundingCost(a),fundingCost(b)]
+    const costMax=Math.max(1,...costs.map(v=>v??0))
+    const costRow=(label,value,cls)=>`<div class="fd-cost-row"><span>${label}</span><b>${dollars(value)}</b><svg class="fd-cost-track" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="6" rx="1.5"/>${value===null?'':`<rect class="${cls}" width="${Math.min(100,value/costMax*100).toFixed(2)}" height="6" rx="1.5"/>`}</svg></div>`
+    const eventPoints=(v,cls)=>v.points.map(p=>`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="2.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`).join('')
     status.textContent=a.shortfall?t('缺口 ','Gap ')+money(a.shortfall):t('資金足夠','Covered')
     const row=(label,x,z)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${z}</td></tr>`
     results.innerHTML=`${hurdle>0?`<div class="fd-stop">${t("原案免訂金，低於內規。業務須先提報。","Original offer has no deposit. Escalate before signing.")}</div>`:""}<section class="fd-chart-panel" aria-labelledby="fund-chart-title">
-      <h3 id="fund-chart-title">${t('墊款走勢','Funding over time')}</h3>
+      <h3 id="fund-chart-title">${showTimeline?t('墊款走勢','Funding over time'):t('最高墊款與自有資金','Peak funding vs. available cash')}</h3>
       <div class="fd-key"><span><i class="fd-dot fd-dot-current" aria-hidden="true"></i>${t('原條件最高墊款','Current peak')}<b>${money(a.peak)}</b></span><span><i class="fd-dot fd-dot-proposed" aria-hidden="true"></i>${t('試談預付最高墊款','Deposit peak')}<b>${money(b.peak)}</b></span></div>
+      <p class="fd-peak-insight">${b.peak<a.peak?t('最高墊款減少 '+money(a.peak-b.peak),'Peak funding reduced by '+money(a.peak-b.peak)):t('最高墊款與原條件相同。','Peak funding unchanged.')}</p>
       <div class="fd-chart-cash"><i aria-hidden="true"></i>${t('自有資金','Cash available')} · ${money(c)}</div>
-      <svg class="fd-chart" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
+      ${showTimeline?`<svg class="fd-chart" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
         <defs>
           <linearGradient id="fd-current-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#ffc584" stop-opacity=".32"/><stop offset="1" stop-color="#ffc584" stop-opacity=".03"/></linearGradient>
           <linearGradient id="fd-proposed-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#63ded0" stop-opacity=".28"/><stop offset="1" stop-color="#63ded0" stop-opacity=".03"/></linearGradient>
@@ -130,10 +146,20 @@ export function treasury(m,limit,goal,en,held,terms){
         <path fill="url(#fd-proposed-fill)" d="${path(b)} V130 H38 Z"/>
         <path class="fd-chart-limit" d="M38 ${y(c)} H332"/>
         <path class="fd-path-current" d="${path(a)}"/><path class="fd-path-proposed" d="${path(b)}"/>
+        ${eventPoints(a,'fd-peak-current')}${eventPoints(b,'fd-peak-proposed')}
         ${marker(a,'fd-peak-current')}${marker(b,'fd-peak-proposed')}
         <text class="fd-chart-tick" x="38" y="148">${t('裝船日','Shipment')}</text>
         <text class="fd-chart-tick" x="332" y="148" text-anchor="end">${dayLabel}</text>
-      </svg><p class="fd-chart-note">${t('線越高，墊款越多；於實際收付款日跳升或下降。下表保留完整數字。','Higher means more funding. The line changes on cash movement days; exact figures are below.')}</p></section>
+      </svg><p class="fd-chart-note">${t('線越高，墊款越多；於實際收付款日升降。','Higher means more funding; the line changes on cash movement days.')}</p>`:`<div class="fd-peak-bars">
+        ${peakBar(t('原條件','Current'),a,'fd-cost-current')}
+        ${peakBar(t('試談預付','Upfront'),b,'fd-cost-proposed')}
+      </div><p class="fd-chart-note">${t('超過虛線即代表自有資金不足。單批出貨期間墊款持平，以額度比較呈現。','Past the dashed line means a cash shortfall. Single-batch funding stays level, so the comparison shows peak needs.')}</p>`}
+      <div class="fd-cost" aria-label="${t('預估資金成本','Estimated funding cost')}">
+        <h4>${t('預估資金成本','Estimated funding cost')} <span>USD</span></h4>
+        ${costRow(t('原條件','Current'),costs[0],'fd-cost-current')}
+        ${costRow(t('試談預付','Upfront'),costs[1],'fd-cost-proposed')}
+        <p class="fd-chart-note">${costs.some(v=>v===null)?t('內調年率待核；未確定的成本不顯示為零。','Internal rate pending; unconfirmed costs are not treated as zero.'):t('利息與內調成本合計，隨利率及資金條件即時更新。','Loan interest plus internal funding cost; updates as rates and funding change.')}</p>
+      </div></section>
       <table><thead><tr><th>USD</th><th>${t('原條件','Current')}</th><th>${t('預付','Upfront')} ${d}%</th></tr></thead><tbody>
       ${row(t('最高墊款','Peak need'),money(a.peak),money(b.peak))}
       ${row(t('內部調度','Internal draw'),money(a.used),money(b.used))}
@@ -156,6 +182,22 @@ export function treasury(m,limit,goal,en,held,terms){
       <p>${t('利率參考台灣新台幣統計，非美元貸款報價。','TWD reference rate, not a USD loan quote.')}</p>`
     results.querySelector('textarea').value=memo
   }
-  host.oninput=draw
+  const fields=[cash,apr,deposit,floor,transfer,internal]
+  const feedback=host.querySelector('#fund-feedback')
+  host.oninput=event=>{if(fields.includes(event.target)){feedback.textContent='';draw()}}
+  function confirm(){
+    const invalid=fields.find(el=>!el.validity.valid)
+    if(invalid){invalid.reportValidity();draw();return}
+    if(fields.includes(document.activeElement))document.activeElement.blur()
+    draw()
+    feedback.textContent=t('試算已更新','Calculation updated')
+  }
+  host.querySelector('#fund-apply').onclick=confirm
+  host.onkeydown=event=>{if(event.key==='Enter'&&fields.includes(event.target)){event.preventDefault();confirm()}}
+  host.querySelector('#fund-reset').onclick=()=>{
+    fields.forEach((el,i)=>{el.value=defaults[i]})
+    draw()
+    feedback.textContent=t('已恢復示範數值','Demo values restored')
+  }
   draw()
 }
