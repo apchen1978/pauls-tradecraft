@@ -1,41 +1,187 @@
+/* One desk under a lamp: deep green for the desk, warm light, and paper where something is read closely. */
 * { box-sizing: border-box; }
-body { background-color: #0D1E1B; background-attachment: scroll; }
-.orch-top { position: sticky; }
+:root { --deep: #0c211c; --gold: #e6bd70; --mint: #93e2be; --warn: #ffa78d; --body: #c6d6cd; --meta: #a9bfb4; --bone: #fbf6ea; --line: rgba(196, 220, 208, .18); --card: #17382f; }
+body { background: #0f2a24; }
+.orch-top { position: sticky; background: rgba(9, 27, 23, .93); border-bottom-color: rgba(230, 189, 112, .25); }
 .orch-top .back-pill { min-height: 44px; }
-#orch-summary-title, #orch-cards-title { scroll-margin-top: 80px; }
+.orch-main h2 { scroll-margin-top: 84px; }
+/* A title rises 22px as it arrives, after the link has already scrolled to it. */
+.orch-motion .orch-section h2 { scroll-margin-top: 106px; }
 .orch-language { display: flex; gap: 7px; }
 .orch-language a { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--body); text-decoration: none; font-size: 14px; font-weight: 650; }
 .orch-language a[aria-current="page"] { border-color: var(--gold); background: var(--gold); color: var(--deep); }
-.orch-main { width: min(100% - 32px, 960px); margin: 0 auto; padding: 38px 0 56px; display: grid; gap: 44px; }
-.orch-main > * { min-width: 0; }
-.orch-kicker { margin: 0; color: var(--gold); font: 700 12px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; letter-spacing: .08em; }
-.orch-hero h1 { max-width: 22em; margin: 11px 0 0; color: var(--bone); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
-.orch-hero--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 350px); gap: 24px; align-items: center; }
-.orch-hero-copy { min-width: 0; }
-.orch-hero-art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid rgba(184,153,102,.35); display: block; box-shadow: 0 14px 34px rgba(0,0,0,.38); }
-@media (max-width: 780px) { .orch-hero--split { grid-template-columns: 1fr; gap: 18px; } }
-.orch-dek { max-width: 46em; margin: 14px 0 0; color: var(--body); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
-.orch-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.orch-badges li { padding: 4px 12px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--gold); font-size: 13px; line-height: 1.5; }
-.orch-section h2 { margin: 0; color: var(--bone); font-size: clamp(1.3rem, 3vw, 1.7rem); line-height: 1.25; letter-spacing: -.02em; }
-.orch-lead { max-width: 48em; margin: 8px 0 0; color: var(--body); line-height: 1.65; }
-.orch-no { margin: 0 0 6px; color: var(--mint); font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+main.orch-main { max-width: none; margin: 0; padding: 0 0 48px; }
+/* Every section runs edge to edge and keeps its words in the same 1080 px column. */
+.orch-main > section { padding: 56px max(20px, calc((100% - 1080px) / 2)); }
+.orch-kicker { margin: 0; color: var(--gold); font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: .04em; }
 
-/* architecture */
-.orch-flow { display: grid; gap: 12px; margin-top: 20px; }
-.orch-lane { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-.orch-node { flex: 1 1 150px; min-width: 0; padding: 12px 14px; border: 1px solid rgba(158,224,193,.5); border-radius: 14px; background: rgba(158,224,193,.06); }
-.orch-node strong { display: block; color: var(--bone); font-size: 15px; }
-.orch-node small { display: block; margin-top: 4px; color: var(--meta); font-size: 12.5px; line-height: 1.45; }
-.orch-node code { color: var(--mint); font: 12px/1.4 ui-monospace, Consolas, monospace; }
-.orch-node-human { border-color: var(--gold); background: rgba(184,153,102,.1); }
-.orch-node-human strong { color: var(--gold); }
-.orch-node-end { border-style: dashed; background: transparent; }
-.orch-arrow { align-self: center; color: var(--mint); font-size: 18px; line-height: 1; }
-.orch-loop { margin: 0; padding: 10px 14px; border: 1px dashed rgba(242,181,140,.6); border-radius: 12px; color: var(--warn); font-size: 14px; line-height: 1.5; }
-.orch-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--meta); font-size: 13px; }
-.orch-legend span { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; vertical-align: middle; }
-.orch-legend .l-agent { background: var(--mint); } .orch-legend .l-human { background: var(--gold); } .orch-legend .l-loop { background: var(--warn); }
+.orch-main > .orch-hero { position: relative; isolation: isolate; overflow: hidden; padding-block: 60px 52px; background: #1a120b; }
+.orch-hero-art { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 60%; height: 100%; object-fit: cover; object-position: 62% 45%; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 58%); mask-image: linear-gradient(90deg, transparent 4%, #000 58%); }
+.orch-hero-copy { max-width: 560px; }
+.orch-hero .orch-dek { max-width: 480px; }
+.orch-hero h1 { margin: 12px 0 0; color: var(--bone); font-size: clamp(2rem, 4.1vw, 3.05rem); line-height: 1.16; letter-spacing: -.03em; white-space: normal; text-wrap: balance; }
+.orch-hero h1 span { display: block; }
+.orch-hero h1 span:first-child { color: var(--gold); font-size: .62em; line-height: 1.4; letter-spacing: -.01em; }
+.orch-dek { margin: 14px 0 0; color: #e4ddce; font-size: 1.03rem; line-height: 1.68; text-wrap: pretty; }
+.orch-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.orch-badges li { padding: 4px 12px; border-radius: 999px; background: rgba(230, 189, 112, .2); color: #ffe2a8; font-size: 13.5px; line-height: 1.5; }
+
+.orch-section h2 { margin: 0; color: var(--bone); font-size: clamp(1.5rem, 3vw, 2.05rem); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.orch-lead { max-width: 46em; margin: 10px 0 0; color: var(--body); line-height: 1.65; }
+.orch-no { margin: 0 0 8px; color: var(--gold); font-size: 15px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.orch-section { scroll-margin-top: 66px; }
+.orch-section > h3 { margin: 30px 0 0; color: var(--bone); font-size: 1.15rem; }
+.orch-small { min-height: 44px; padding: 8px 18px; border: 1px solid var(--gold); border-radius: 999px; background: transparent; color: var(--gold); font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.orch-small:hover { background: var(--gold); color: var(--deep); }
+
+/* Paper: the same names for the colours, turned over for dark ink on a light sheet. */
+.orch-paper { --gold: #85560c; --mint: #12634a; --warn: #b43b20; --body: #3c4a44; --meta: #55635c; --bone: #1d2b26; --line: rgba(60, 50, 25, .2); --card: #fffaf0; overflow-x: clip; background: #f3ead7; color: var(--body); }
+.orch-paper :focus-visible { outline-color: #12634a; }
+
+/* 30-second result: the desk is the stage, the three conclusions stand under it like captions */
+.orch-main > .orch-summary { padding-block: 34px 52px; background: radial-gradient(60% 80% at 50% 0, #24544a, transparent), #0f2a24; }
+.orch-summary h2 { margin: 0; color: var(--bone); font-size: clamp(1.5rem, 3vw, 2.05rem); line-height: 1.25; letter-spacing: -.02em; }
+.orch-summary > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; margin: 24px 0 0; padding: 0; color: var(--bone); line-height: 1.6; list-style: none; }
+.orch-summary > ul li { padding-top: 12px; border-top: 2px solid var(--gold); font-size: 16px; text-wrap: pretty; }
+.orch-main .replay { overflow: hidden; margin: 18px 0 0; padding-bottom: 18px; border: 1px solid rgba(230, 189, 112, .4); border-radius: 18px; background: #0b1f1a; box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
+.orch-main .replay-desk { border-top: 0; }
+
+/* 01 the route */
+#orch-arch { padding-bottom: 32px; background: #14372f; }
+.orch-flow { display: grid; gap: 14px; margin-top: 26px; }
+.orch-lane { display: flex; align-items: stretch; gap: 10px; }
+.orch-node { position: relative; flex: 1 1 0; min-width: 0; padding: 16px 18px; border: 1px solid transparent; border-radius: 14px; background: #1f4d41; transition: transform .25s, background .25s, box-shadow .25s; }
+.orch-node strong { display: block; color: var(--bone); font-size: 17px; }
+.orch-node small { display: block; margin-top: 5px; color: #c3d8ce; font-size: 14px; line-height: 1.5; }
+.orch-node-human { background: var(--gold); }
+.orch-node-human strong { color: #2a1d05; }
+.orch-node-human small { color: #46330e; }
+.orch-node-end { border: 1px dashed rgba(230, 189, 112, .6); background: transparent; }
+.orch-node.is-on { transform: translateY(-5px); background: #2f7765; box-shadow: 0 0 0 3px var(--mint), 0 14px 30px rgba(0, 0, 0, .35); }
+.orch-node-human.is-on { background: #ffd88f; box-shadow: 0 0 0 4px rgba(255, 226, 160, .55), 0 0 46px rgba(255, 210, 120, .5); }
+.orch-node-end.is-on { background: rgba(230, 189, 112, .16); box-shadow: 0 0 0 3px var(--gold); }
+.orch-arrow { align-self: center; color: var(--mint); font-size: 19px; line-height: 1; }
+.orch-loop { margin: 0; padding: 11px 18px; border-radius: 12px; background: rgba(255, 140, 110, .15); color: #ffc0ab; font-size: 15px; line-height: 1.5; transition: background .2s, color .2s; }
+.orch-loop.is-on { background: #c04630; color: #fff; }
+.orch-flow-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
+.orch-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; color: var(--body); font-size: 14px; }
+.orch-legend span { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 50%; vertical-align: -1px; }
+.orch-legend .l-agent { background: var(--mint); }
+.orch-legend .l-human { background: var(--gold); }
+.orch-legend .l-loop { background: var(--warn); }
+
+/* 02 step by step: one column per phase */
+#orch-timeline { padding-top: 32px; background: #14372f; }
+.orch-tl-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.orch-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+.orch-phase { padding: 14px 10px 10px; border-radius: 14px; background: #0f2a24; }
+.orch-phase h3 { margin: 0 4px 10px; color: var(--bone); font-size: 15.5px; line-height: 1.3; }
+.orch-phase[data-phase="4"] { background: #3a2f17; }
+.orch-phase[data-phase="4"] h3 { color: var(--gold); }
+.orch-phase ol { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.orch-step { display: grid; gap: 5px; width: 100%; min-height: 58px; padding: 9px 11px; border: 0; border-radius: 9px; background: #1d473c; color: #dcebe3; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s; }
+.orch-step:hover { background: #265a4c; }
+.orch-step.is-reject { background: #57332a; color: #ffe3d9; }
+.orch-step.is-reject:hover { background: #6b3e33; }
+.orch-step.is-human { background: #66501f; color: #fff1d0; }
+.orch-step.is-human:hover { background: #7a6026; }
+.orch-step[aria-pressed="true"] { background: var(--bone); color: #14261f; box-shadow: 0 8px 22px rgba(0, 0, 0, .4); transform: translateY(-2px); }
+.orch-step:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.orch-step-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
+.orch-step small { opacity: .85; font-size: 12.5px; font-weight: 400; line-height: 1.4; }
+.orch-badge { color: var(--body); font-size: 12.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.orch-badge.is-reject { color: #ffb7a1; }
+.orch-badge.is-pass { color: var(--mint); }
+.orch-badge.is-human { color: #ffdc98; }
+.orch-step[aria-pressed="true"] .orch-badge { color: #35564a; }
+.orch-step[aria-pressed="true"] .is-reject { color: #b43b20; }
+.orch-step[aria-pressed="true"] .is-human { color: #85560c; }
+.orch-detail { --bone: #1d2b26; --body: #3c4a44; --meta: #55635c; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 28px; align-content: start; align-items: start; min-height: 192px; margin-top: 14px; padding: 22px 24px; border-top: 5px solid #3d9b7c; border-radius: 14px; background: #fbf4e4; }
+.orch-detail[data-kind="reject"] { border-top-color: #d9543a; }
+.orch-detail[data-kind="human"] { border-top-color: #dda640; }
+.orch-detail > * { grid-column: 1; }
+.orch-detail h3 { margin: 0; color: var(--bone); font-size: 1.25rem; line-height: 1.35; }
+.orch-detail p { max-width: 44em; margin: 4px 0 0; color: var(--body); line-height: 1.65; }
+.orch-facts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; color: var(--meta); font-size: 14px; line-height: 1.6; }
+.orch-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.orch-codes li { padding: 3px 12px; border-radius: 6px; background: #f8d9cd; color: #8c2c15; font-size: 14px; font-weight: 600; }
+.orch-nav { display: flex; gap: 8px; }
+.orch-detail > .orch-nav { grid-column: 2; grid-row: 1 / span 3; }
+.orch-nav button { min-height: 44px; padding: 8px 18px; border: 1px solid #35564a; border-radius: 999px; background: transparent; color: #1d3a31; font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer; }
+.orch-nav button:hover:not(:disabled) { background: #1d473c; color: #fff; }
+.orch-nav button:disabled { opacity: .35; cursor: default; }
+.orch-nav button:focus-visible { outline: 2px solid #12634a; outline-offset: 3px; }
+
+/* 03 before and after, on paper */
+.orch-case { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 28px; }
+.orch-case-col { position: relative; padding: 20px 22px 62px; border-radius: 4px; background: #fffdf6; box-shadow: 0 10px 26px rgba(90, 68, 25, .2); }
+.orch-case-before { rotate: -1deg; }
+.orch-case-after { rotate: .8deg; }
+.orch-case-col h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
+.orch-case-col p { margin: 0; color: var(--bone); line-height: 1.7; }
+.orch-case-before h3 { color: var(--warn); }
+.orch-case-check h3 { color: var(--gold); }
+.orch-case-after h3 { color: var(--mint); }
+.orch-seal { position: absolute; right: 18px; bottom: 12px; display: grid; place-items: center; width: 42px; height: 42px; border: 2.5px solid currentColor; border-radius: 8px; color: #c8402f; font: 800 24px/1 "Noto Serif TC", "PMingLiU", Georgia, serif; transform: rotate(-11deg); }
+.orch-case-after .orch-seal { border-radius: 50%; color: #1b7d5e; }
+.orch-lesson { max-width: 46em; margin: 30px 0 0; color: var(--bone); font-size: 1.12rem; font-weight: 600; line-height: 1.65; }
+.orch-case2 { max-width: 52em; margin-top: 14px; color: var(--body); line-height: 1.7; }
+.orch-case2 strong { color: var(--bone); }
+
+/* 04 numbers you can count */
+.orch-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 36px; margin-top: 30px; }
+.orch-card { display: flex; flex-direction: column; padding-top: 16px; border-top: 1px solid var(--line); }
+.orch-card-num { color: var(--bone); font-size: 2.5rem; font-weight: 680; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.orch-card-label { margin-top: 4px; color: var(--gold); font-size: 15px; font-weight: 650; }
+.orch-card p { margin: 0; color: var(--body); font-size: 14.5px; line-height: 1.6; }
+.orch-marks { display: grid; align-content: center; gap: 5px; min-height: 58px; margin: 10px 0; }
+.orch-marks > div { display: flex; flex-wrap: wrap; gap: 5px; min-height: 13px; }
+.orch-marks i { width: 13px; height: 13px; border-radius: 50%; background: var(--mint); }
+.orch-marks > div { align-items: center; }
+.orch-marks b { width: 1.7em; color: var(--bone); font-size: 14px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+.orch-marks .src { background: #7fb7d6; }
+.orch-marks .bad { background: #ff8c6e; }
+.orch-marks .gold { background: var(--gold); }
+.orch-marks .wide { width: 30px; height: 21px; border-radius: 4px; }
+.orch-marks .none { border: 1.5px dashed #8ba399; background: transparent; }
+.orch-marks .bar { flex-wrap: nowrap; height: 21px; border-radius: 6px; background: #245848; overflow: hidden; }
+.orch-marks .bar i { width: 19.4%; height: 100%; border-radius: 0; transform-origin: 0 50%; }
+
+/* 05 who keeps what */
+#orch-main .orch-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.orch-list { padding: 24px 26px; border-radius: 16px; }
+.orch-list h3 { margin: 0; font-size: 1.25rem; }
+.orch-list ul { margin: 12px 0 0; padding-left: 1.15em; line-height: 1.7; }
+.orch-list li + li { margin-top: 5px; }
+.orch-list-agent { background: #1f4d41; color: #dcebe3; }
+.orch-list-agent h3 { color: var(--mint); }
+.orch-list-human { background: var(--gold); color: #35270a; }
+.orch-list-human h3 { color: #2a1d05; }
+.orch-why { max-width: 46em; margin: 20px 0 0; color: var(--body); line-height: 1.7; }
+.orch-split + .orch-why { color: var(--bone); font-size: 1.12rem; font-weight: 600; }
+.orch-lessons { max-width: 46em; margin: 12px 0 0; padding-left: 1.4em; color: var(--bone); line-height: 1.7; }
+.orch-lessons li + li { margin-top: 5px; }
+.orch-lessons li::marker { color: var(--gold); font-weight: 700; }
+
+/* 06 next version, on paper */
+.orch-mine { margin-top: 26px; padding: 24px 28px; border-radius: 16px; background: #14372f; }
+.orch-mine h3 { margin: 0; color: #ffdb9a; font-size: 1.25rem; line-height: 1.4; }
+.orch-mine p { max-width: 50em; margin: 10px 0 0; color: #eef5f0; line-height: 1.75; }
+.orch-rule { margin-top: 26px; }
+.orch-rule h3 { margin: 0; color: var(--bone); font-size: 1.15rem; }
+.orch-rule p { max-width: 50em; margin: 8px 0 0; line-height: 1.75; }
+.orch-roles { margin: 12px 0 0; padding: 0; list-style: none; }
+.orch-role { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4px 24px; padding: 15px 0; border-top: 1px solid var(--line); }
+.orch-role-top { display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 6px 12px; }
+.orch-role-top strong { color: var(--bone); font-size: 1.06rem; }
+.orch-role-tag { padding: 2px 11px; border-radius: 6px; background: #d5e8dc; color: #0f5540; font-size: 13.5px; font-weight: 650; line-height: 1.6; }
+.orch-role.is-keep .orch-role-tag { background: #f0cf8e; color: #56380a; }
+.orch-role p { margin: 0; line-height: 1.7; }
+.orch-box { padding: 22px 24px; border-radius: 14px; background: #fffdf6; }
+.orch-box h3 { margin: 0; color: var(--bone); font-size: 1.12rem; }
+.orch-box ul, .orch-box ol { margin: 10px 0 0; padding-left: 1.3em; line-height: 1.7; }
+.orch-note { margin: 12px 0 0; color: var(--meta); font-size: 14px; line-height: 1.6; }
+.orch-rethink-src { color: var(--gold); white-space: nowrap; }
 
 /* specs */
 .orch-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
@@ -47,97 +193,21 @@ body { background-color: #0D1E1B; background-attachment: scroll; }
 .orch-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; padding: 0; list-style: none; }
 .orch-chips li { padding: 2px 10px; border: 1px solid rgba(158,224,193,.5); border-radius: 999px; color: var(--mint); font: 12px/1.6 ui-monospace, Consolas, monospace; }
 .orch-spec pre { max-height: 420px; margin: 0; padding: 14px; overflow: auto; border-radius: 12px; background: rgba(0,0,0,.28); color: var(--body); font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.orch-note { margin: 10px 0 0; color: var(--meta); font-size: 13px; line-height: 1.5; }
 
-/* timeline */
-.orch-timeline { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
-.orch-steps { position: relative; display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.orch-step { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); color: var(--body); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.orch-step[aria-pressed="true"] { border-color: rgba(158,224,193,.7); background: rgba(158,224,193,.1); color: var(--bone); }
-.orch-step:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.orch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--meta); }
-.orch-dot.is-reject { background: var(--warn); } .orch-dot.is-pass { background: var(--mint); } .orch-dot.is-human { background: var(--gold); }
-.orch-step-label { min-width: 0; overflow-wrap: anywhere; }
-.orch-step-label small { display: block; color: var(--meta); font: 11.5px/1.4 ui-monospace, Consolas, monospace; }
-.orch-badge { padding: 1px 9px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; line-height: 1.6; white-space: nowrap; }
-.orch-badge.is-reject { color: var(--warn); } .orch-badge.is-pass { color: var(--mint); } .orch-badge.is-human { color: var(--gold); } .orch-badge.is-na { color: var(--meta); }
-.orch-detail { position: sticky; top: 76px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 16px 16px 0; background: var(--card); }
-.orch-detail[data-kind="reject"] { border-left-color: var(--warn); }
-.orch-detail[data-kind="human"] { border-left-color: var(--gold); }
-.orch-detail h3 { margin: 0; color: var(--bone); font-size: 1.1rem; line-height: 1.35; }
-.orch-detail p { margin: 10px 0 0; color: var(--body); line-height: 1.65; }
-.orch-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--meta); font: 12.5px/1.6 ui-monospace, Consolas, monospace; }
-.orch-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
-.orch-codes li { padding: 2px 10px; border: 1px solid rgba(242,181,140,.6); border-radius: 999px; color: var(--warn); font-size: 12.5px; }
-.orch-nav { display: flex; gap: 8px; margin-top: 14px; }
-.orch-nav button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--body); font: inherit; font-size: 14px; cursor: pointer; }
-.orch-nav button:disabled { opacity: .4; cursor: default; }
-.orch-nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-/* QA case */
-.orch-case { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-.orch-case-col { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-case-col h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; }
-.orch-case-col p { margin: 0; color: var(--body); line-height: 1.65; }
-.orch-case-before { border-color: rgba(242,181,140,.55); } .orch-case-before h3 { color: var(--warn); }
-.orch-case-check { border-color: rgba(184,153,102,.55); } .orch-case-check h3 { color: var(--gold); }
-.orch-case-after { border-color: rgba(158,224,193,.55); } .orch-case-after h3 { color: var(--mint); }
-.orch-lesson { max-width: 46em; margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--mint); color: var(--bone); line-height: 1.65; }
-.orch-case2 { margin-top: 16px; padding: 14px 16px; border: 1px dashed rgba(189,205,195,.4); border-radius: 14px; color: var(--body); line-height: 1.65; }
-.orch-case2 strong { color: var(--bone); }
-
-/* cards */
-.orch-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-.orch-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-card-num { display: block; color: var(--bone); font-size: 1.7rem; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.orch-card-label { display: block; margin-top: 6px; color: var(--mint); font-size: 13px; font-weight: 650; }
-.orch-card p { margin: 6px 0 0; color: var(--meta); font-size: 13.5px; line-height: 1.55; }
-
-/* reflection */
-.orch-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
-.orch-list { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-list h3 { margin: 0; color: var(--bone); font-size: 1.05rem; }
-.orch-list ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--body); line-height: 1.7; }
-.orch-list-agent { border-color: rgba(158,224,193,.4); } .orch-list-human { border-color: rgba(184,153,102,.5); }
-.orch-why { max-width: 46em; margin: 16px 0 0; color: var(--body); line-height: 1.7; }
-.orch-section > h3 { margin: 22px 0 0; color: var(--bone); font-size: 1.05rem; }
-.orch-lessons { margin: 14px 0 0; padding-left: 1.3em; max-width: 46em; color: var(--bone); line-height: 1.7; }
-.orch-lessons li::marker { color: var(--gold); font-weight: 700; }
-.orch-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.orch-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid rgba(184,153,102,.5); border-radius: 999px; color: var(--bone); background: rgba(255,255,255,.035); font-size: .9rem; font-weight: 650; text-decoration: none; text-wrap: balance; }
-.orch-links a:hover { border-color: var(--gold); background: rgba(184,153,102,.1); }
-/* section 06: fold roles into one main agent */
-.orch-section { scroll-margin-top: 80px; }
-.orch-mine { margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(184,153,102,.55); border-left: 3px solid var(--gold); border-radius: 0 14px 14px 0; background: rgba(184,153,102,.08); }
-.orch-mine h3, .orch-rule h3 { margin: 0; color: var(--gold); font-size: 1rem; line-height: 1.4; }
-.orch-mine p, .orch-rule p { max-width: 46em; margin: 8px 0 0; color: var(--bone); line-height: 1.7; }
-.orch-rule { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-rule h3 { color: var(--mint); }
-.orch-rule p { color: var(--body); }
-.orch-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
-.orch-role { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-role-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.orch-role-top strong { color: var(--bone); font-size: 1rem; }
-.orch-role-tag { padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 12.5px; font-weight: 650; line-height: 1.6; }
-.orch-role.is-keep { border-color: rgba(184,153,102,.55); } .orch-role.is-keep .orch-role-tag { color: var(--gold); }
-.orch-role.is-fold .orch-role-tag, .orch-role.is-become .orch-role-tag { color: var(--mint); }
-.orch-role p { margin: 8px 0 0; color: var(--body); font-size: 14.5px; line-height: 1.65; }
-.orch-box { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.orch-box h3 { margin: 0; color: var(--bone); font-size: 1.05rem; }
-.orch-box ul, .orch-box ol { margin: 10px 0 0; padding-left: 1.3em; color: var(--body); line-height: 1.7; }
-.orch-box-rules { border-color: rgba(158,224,193,.4); } .orch-box-test { border-color: rgba(184,153,102,.5); }
-.orch-rethink-src { color: var(--gold); white-space: nowrap; }
-/* 30-second result, right under the hero */
-.orch-summary { padding: 18px 20px; border: 1px solid rgba(184,153,102,.55); border-radius: 16px; background: rgba(184,153,102,.08); }
-.orch-summary h2 { margin: 0; color: var(--gold); font-size: 1.05rem; letter-spacing: .02em; }
-.orch-summary ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--bone); line-height: 1.7; }
-.orch-summary li + li { margin-top: 4px; }
+/* what to read next */
+.orch-main > .orch-specs { padding-bottom: 24px; }
+.orch-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.orch-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 18px; border: 1px solid rgba(230, 189, 112, .55); border-radius: 999px; color: var(--bone); font-size: 15px; font-weight: 650; text-decoration: none; }
+.orch-links a:hover { border-color: var(--gold); background: rgba(230, 189, 112, .14); }
+div.orch-links a:first-child { border-color: var(--gold); background: var(--gold); color: #2a1d05; }
+div.orch-links a:first-child:hover { background: #f4d190; }
+.orch-main > section:last-of-type { padding-block: 8px 24px; }
 
 /* first-visit guide */
 .orch-guide-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 6px 14px 6px 6px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(184,153,102,.14); color: var(--bone); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
 .orch-guide-open::before { content: "?"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--deep); font-size: 13px; font-weight: 700; }
 .orch-guide-open:hover { background: rgba(184,153,102,.26); }
-dialog.orch-guide { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid rgba(184,153,102,.55); border-radius: 18px; background: #12241f; color: var(--body); box-shadow: 0 20px 60px rgba(0,0,0,.55); overflow: auto; }
+dialog.orch-guide { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid rgba(184,153,102,.55); border-radius: 18px; background: #14372f; color: var(--body); box-shadow: 0 20px 60px rgba(0,0,0,.55); overflow: auto; }
 dialog.orch-guide::backdrop { background: rgba(6,14,12,.78); }
 .orch-guide-body { position: relative; padding: 22px 24px 20px; }
 .orch-guide-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--meta); font-size: 26px; line-height: 1; cursor: pointer; }
@@ -169,21 +239,56 @@ dialog.orch-guide::backdrop { background: rgba(6,14,12,.78); }
 .orch-noscript { max-width: 42em; margin: 24px auto; padding: 0 16px; color: var(--body); }
 [hidden] { display: none !important; }
 
+/* Things arrive as they come into view. Without motion they are simply there. */
+@media screen {
+  .orch-motion .orch-section > * { opacity: 0; transform: translateY(22px); transition: opacity .6s, transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .orch-motion .orch-section.is-seen > * { opacity: 1; transform: none; }
+  .orch-motion .orch-section.is-seen > :nth-child(2) { transition-delay: .1s; }
+  .orch-motion .orch-section.is-seen > :nth-child(n+3) { transition-delay: .2s; }
+  .orch-motion .orch-marks i { transform: scale(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1) calc(.35s + var(--n, 0) * 38ms); }
+  .orch-motion .orch-marks .bar i { transform: scaleX(0); transition: transform 1s cubic-bezier(.2, .7, .2, 1) .4s; }
+  .orch-motion .is-seen .orch-marks i { transform: none; }
+  .orch-motion .orch-seal { opacity: 0; transform: rotate(-11deg) scale(2.3); transition: opacity .16s .95s, transform .3s cubic-bezier(.5, 0, .3, 1) .95s; }
+  .orch-motion .orch-case-after .orch-seal { transition-delay: 1.7s; }
+  .orch-motion .is-seen .orch-seal { opacity: 1; transform: rotate(-11deg); }
+}
+
 @media (max-width: 860px) {
-  .orch-timeline { grid-template-columns: minmax(0, 1fr); }
-  .orch-detail { position: static; }
-  .orch-case, .orch-cards, .orch-split { grid-template-columns: minmax(0, 1fr); }
+  .orch-case, .orch-cards, #orch-main .orch-split { grid-template-columns: minmax(0, 1fr); }
+  .orch-case { gap: 18px; }
+  .orch-cards { gap: 26px; }
+  .orch-marks { min-height: 0; }
+  .orch-summary > ul { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+  .orch-summary > ul li { padding: 0 0 0 14px; border: 0; border-left: 2px solid var(--gold); }
+  .orch-role { grid-template-columns: minmax(0, 1fr); }
+  /* The phases become cards to swipe; the next one shows at the edge. */
+  .orch-steps { position: relative; display: flex; gap: 10px; margin-inline: -20px; padding: 4px 20px 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; }
+  .orch-phase { flex: 0 0 min(76%, 290px); scroll-snap-align: start; }
+  .orch-detail { grid-template-columns: minmax(0, 1fr); min-height: 300px; margin-top: 4px; padding: 18px; }
+  .orch-detail > .orch-nav { grid-column: 1; grid-row: auto; margin-top: 10px; }
+}
+@media (max-width: 780px) {
+  .orch-main > .orch-hero { padding-top: min(50vw, 260px); }
+  .orch-hero .orch-dek { max-width: none; }
+  .orch-hero-art { inset: 0 0 auto; width: 100%; height: min(62vw, 320px); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+  .orch-lane { flex-direction: column; gap: 7px; }
+  .orch-lane .orch-arrow { transform: rotate(90deg); font-size: 16px; }
+  .orch-node { flex: none; padding: 12px 16px; }
+  .orch-node.is-on { transform: none; }
+  .orch-tl-top { display: block; }
+  .orch-play { margin-top: 14px; }
 }
 @media (max-width: 639px) {
-  .orch-main { width: calc(100% - 32px); padding-top: 24px; gap: 36px; }
-  .orch-hero h1 { font-size: 2rem; }
-  .orch-lane { flex-direction: column; }
-  .orch-lane .orch-arrow { transform: rotate(90deg); }
-  .orch-node { flex: 0 0 auto; }
+  .orch-main > section { padding: 42px 16px; }
+  .orch-main > .orch-summary { padding-block: 20px 34px; }
+  .orch-summary h2 { font-size: 1.35rem; }
+  .orch-main > .orch-hero { padding-bottom: 32px; }
+  .orch-main .replay { margin: 16px -8px 0; }
+  .orch-steps { margin-inline: -16px; padding-inline: 16px; scroll-padding-left: 16px; }
   .orch-spec { padding: 14px; }
+  .orch-mine, .orch-list { padding: 20px 18px; }
   .orch-links { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .orch-links a { justify-content: flex-start; min-height: 48px; }
-  .orch-summary { padding: 16px; }
+  .orch-links a { min-height: 48px; }
   .orch-guide-body { padding: 18px 16px 16px; }
   .orch-guide h2 { font-size: 1.2rem; }
   .orch-guide-terms { grid-template-columns: minmax(0, 1fr); gap: 2px; }

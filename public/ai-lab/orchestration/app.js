@@ -2,7 +2,7 @@
 // The trace is read from trace.jsonl and the four specs from agents/*.md, as used in the run.
 // First-visit reading order (Paul 2026-12-19, same pattern as the other four top works): a short guide,
 // the 30-second result up front, plain role names, and the raw English specs kept for technical readers at the end.
-import { buildReplay } from "./replay.js?v=1";
+import { buildReplay } from "./replay.js?v=2";
 
 const LEAD_URL = "https://apchen1978.github.io/overseas-lead-discovery-demo/";
 const AGENTS = ["researcher", "enricher", "qa", "writer"];
@@ -341,6 +341,12 @@ export const COPY = {
   },
 };
 
+const UI = {
+  zh: { phases: ["第 1 輪", "第 2 輪", "第 3 輪", "換人看", "寫信"], play: "播放這 18 步", pause: "暫停", run: "再跑一次", stamp: "退" },
+  en: { phases: ["Round 1", "Round 2", "Round 3", "A human looks", "Letters"], play: "Play the 18 steps", pause: "Pause", run: "Run it again", stamp: "✕" },
+};
+const calm = typeof matchMedia === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const $ = (id) => document.getElementById(id);
 function h(tag, className, text) {
   const node = document.createElement(tag);
@@ -352,7 +358,7 @@ function add(parent, ...children) { parent.append(...children); return parent; }
 
 const params = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
 const lang = params.get("lang") === "en" ? "en" : "zh";
-const state = { step: 0, agent: "researcher", trace: [], specs: {}, specError: false };
+const state = { step: 3, agent: "researcher", trace: [], specs: {}, specError: false };
 
 function parseSpec(text) {
   const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -375,28 +381,51 @@ function buildArch(c) {
   const x = c.arch;
   const section = h("section", "orch-section"); section.setAttribute("aria-labelledby", "orch-arch-title"); section.id = "orch-arch";
   const head = sectionHead(x, "orch-arch-head"); head.querySelector("h2").id = "orch-arch-title";
-  const flow = h("div", "orch-flow");
+  const flow = h("div", "orch-flow"), nodes = [];
   const lane = (items, humanIndex, endIndex) => {
     const el = h("div", "orch-lane");
     items.forEach(([name, note], i) => {
       const node = h("div", `orch-node${i === humanIndex ? " orch-node-human" : ""}${i === endIndex ? " orch-node-end" : ""}`);
       add(node, h("strong", null, name), h("small", null, note));
-      el.append(node);
+      el.append(node); nodes.push(node);
       if (i < items.length - 1) { const arrow = h("span", "orch-arrow", "→"); arrow.setAttribute("aria-hidden", "true"); el.append(arrow); }
     });
     return el;
   };
-  add(flow, lane(x.lane1, -1, -1), h("p", "orch-loop", x.loop), lane(x.lane2, 0, 3));
-  const legend = h("ul", "orch-legend");
+  const loop = h("p", "orch-loop", x.loop);
+  add(flow, lane(x.lane1, -1, -1), loop, lane(x.lane2, 0, 3));
+  const foot = h("div", "orch-flow-foot"), legend = h("ul", "orch-legend");
   [["l-agent", x.legend[0]], ["l-human", x.legend[1]], ["l-loop", x.legend[2]]].forEach(([cls, label]) => { const li = h("li"); add(li, h("span", cls), document.createTextNode(label)); legend.append(li); });
-  add(section, head, flow, legend);
+  foot.append(legend);
+  // The route this run really took: two rounds sent back, a third that passed, the human gate, then letters checked twice.
+  const route = [0, 1, 2, 3, "back", 1, 2, 3, "back", 1, 2, 3, 4, 5, 6, 5, 6, 7];
+  let timer = 0;
+  const run = () => {
+    clearTimeout(timer);
+    let i = 0;
+    const step = () => {
+      [...nodes, loop].forEach((n) => n.classList.remove("is-on"));
+      if (i >= route.length) return;
+      const at = route[i++];
+      (at === "back" ? loop : nodes[at]).classList.add("is-on");
+      timer = setTimeout(step, at === 4 ? 1300 : at === 7 ? 1500 : at === "back" ? 620 : 400);
+    };
+    step();
+  };
+  if (!calm) { const again = h("button", "orch-small", UI[lang].run); again.type = "button"; again.addEventListener("click", run); foot.append(again); once(flow, run, 0.7); }
+  add(section, head, flow, foot);
   return section;
+}
+// Runs something the first time a part of the page is properly in view. A tall part may never show the whole share, so half a screen also counts.
+function once(node, show, share) {
+  const watch = new IntersectionObserver((news) => { const e = news.at(-1); if (e.isIntersecting && (e.intersectionRatio >= share || e.intersectionRect.height > innerHeight * 0.5)) { watch.disconnect(); show(); } }, { threshold: [0, 0.08, 0.2, 0.4, 0.55, 0.7, 0.85] });
+  watch.observe(node);
 }
 
 // Section 06: what we would fold into one main agent next time, and what stays separate. A plan, not a result.
 function buildRethink(c) {
   const x = c.rethink;
-  const section = h("section", "orch-section orch-rethink"); section.setAttribute("aria-labelledby", "orch-rethink-title"); section.id = "orch-rethink";
+  const section = h("section", "orch-section orch-rethink orch-paper"); section.setAttribute("aria-labelledby", "orch-rethink-title"); section.id = "orch-rethink";
   const head = sectionHead(x, "orch-rethink-head"); head.querySelector("h2").id = "orch-rethink-title";
   const mine = h("div", "orch-mine"); add(mine, h("h3", null, x.myTitle), h("p", null, x.my));
   const rule = h("div", "orch-rule"); add(rule, h("h3", null, x.ruleTitle), h("p", null, x.rule));
@@ -451,28 +480,50 @@ function buildTimeline(c) {
   const x = c.timeline;
   const section = h("section", "orch-section"); section.setAttribute("aria-labelledby", "orch-tl-title"); section.id = "orch-timeline";
   const head = sectionHead(x, "orch-tl-head"); head.querySelector("h2").id = "orch-tl-title";
-  const wrap = h("div", "orch-timeline");
-  const list = h("ol", "orch-steps"); list.id = "orch-steps"; list.setAttribute("aria-label", x.list);
+  const play = h("button", "orch-small orch-play", UI[lang].play); play.type = "button"; play.id = "orch-play"; play.addEventListener("click", () => (state.playing ? stopSteps() : playSteps(c)));
+  const top = h("div", "orch-tl-top"); add(top, head, play);
+  const list = h("div", "orch-steps"); list.id = "orch-steps"; list.setAttribute("role", "group"); list.setAttribute("aria-label", x.list);
   const detail = h("div", "orch-detail"); detail.id = "orch-detail"; detail.setAttribute("role", "region"); detail.setAttribute("aria-live", "polite");
-  add(wrap, list, detail);
-  add(section, head, wrap);
+  add(section, top, list, detail);
   return section;
+}
+const phaseOf = (row) => (row.step >= 14 ? 4 : row.step >= 12 ? 3 : Math.max(1, row.round) - 1);
+// From the first step, or from where the visitor stopped it.
+function playSteps(c) {
+  const final = state.trace.length - 1; if (final < 0) return;
+  let at = state.paused && state.step < final ? state.step + 1 : 0;
+  state.playing = true; $("orch-play").textContent = UI[lang].pause; $("orch-detail").setAttribute("aria-live", "off");
+  const go = () => { state.step = at; renderTimeline(c); if (at >= final) { stopSteps(); state.paused = false; return; } at += 1; state.timer = setTimeout(go, 1900); };
+  go();
+}
+function stopSteps() {
+  clearTimeout(state.timer); if (state.playing) state.paused = true; state.playing = false;
+  if ($("orch-play")) $("orch-play").textContent = UI[lang].play;
+  $("orch-detail")?.setAttribute("aria-live", "polite");
 }
 
 function renderTimeline(c) {
   const x = c.timeline; const list = $("orch-steps"); if (!list) return;
   const start = state.trace.length ? new Date(state.trace[0].ts).getTime() : 0;
-  list.replaceChildren(...state.trace.map((row) => {
-    const kind = kindOf(row);
-    const li = h("li"); const b = h("button", "orch-step"); b.type = "button"; b.dataset.step = String(row.step);
-    b.setAttribute("aria-pressed", String(row.step === state.step));
-    const label = h("span", "orch-step-label"); add(label, document.createTextNode(x.steps[row.step][0]), h("small", null, `${x.step(row.step)} · ${x.agents[row.agent]}`));
-    const badge = h("span", `orch-badge is-${kind === "na" ? "na" : kind}`, kind === "human" ? x.result.human : x.result[row.result === "n/a" ? "na" : row.result]);
-    add(b, h("span", `orch-dot is-${kind}`), label, badge);
-    b.addEventListener("click", () => { state.step = row.step; renderTimeline(c); });
-    li.append(b);
-    return li;
-  }));
+  const pick = (step) => { stopSteps(); state.paused = false; state.step = step; renderTimeline(c); };
+  // One column per phase, built once, so a pressed button keeps the keyboard focus.
+  if (!list.childElementCount) UI[lang].phases.forEach((name, p) => {
+    const rows = state.trace.filter((r) => phaseOf(r) === p); if (!rows.length) return;
+    const col = h("div", "orch-phase"), ol = h("ol"); col.dataset.phase = String(p + 1); add(col, h("h3", null, name), ol);
+    rows.forEach((row) => {
+      const kind = kindOf(row), li = h("li"), b = h("button", `orch-step is-${kind}`); b.type = "button"; b.dataset.step = String(row.step);
+      const badge = h("span", `orch-badge is-${kind}`, kind === "human" ? x.result.human : x.result[row.result === "n/a" ? "na" : row.result]);
+      const foot = h("span", "orch-step-foot"); add(foot, h("small", null, `${x.step(row.step)} · ${x.agents[row.agent]}`), badge);
+      add(b, h("span", "orch-step-label", x.steps[row.step][0]), foot);
+      b.addEventListener("click", () => pick(row.step));
+      li.append(b); ol.append(li);
+    });
+    list.append(col);
+  });
+  list.querySelectorAll(".orch-step").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === state.step)));
+  // On a phone the columns sit side by side; keep the chosen one in sight without moving the page.
+  const col = list.querySelector('[aria-pressed="true"]')?.closest(".orch-phase");
+  if (col && list.scrollWidth > list.clientWidth) list.scrollTo({ left: col.offsetLeft - 16, behavior: calm ? "auto" : "smooth" });
   const row = state.trace.find((r) => r.step === state.step) || state.trace[0]; if (!row) return;
   const kind = kindOf(row); const detail = $("orch-detail");
   detail.dataset.kind = kind; detail.replaceChildren();
@@ -489,28 +540,43 @@ function renderTimeline(c) {
   const nav = h("div", "orch-nav");
   const prev = h("button", null, x.prev); prev.type = "button"; prev.disabled = row.step <= state.trace[0].step;
   const next = h("button", null, x.next); next.type = "button"; next.disabled = row.step >= state.trace[state.trace.length - 1].step;
-  prev.addEventListener("click", () => { state.step = Math.max(state.trace[0].step, row.step - 1); renderTimeline(c); });
-  next.addEventListener("click", () => { state.step = Math.min(state.trace[state.trace.length - 1].step, row.step + 1); renderTimeline(c); });
+  // The two buttons are drawn again with each step, so hand the focus on.
+  const move = (by, side) => { pick(row.step + by); const pair = $("orch-detail").querySelectorAll(".orch-nav button"); (pair[side].disabled ? pair[1 - side] : pair[side]).focus({ preventScroll: true }); };
+  prev.addEventListener("click", () => move(-1, 0));
+  next.addEventListener("click", () => move(1, 1));
   add(nav, prev, next); detail.append(nav);
 }
 
 function buildCase(c) {
   const x = c.qa;
-  const section = h("section", "orch-section"); section.setAttribute("aria-labelledby", "orch-qa-title");
+  const section = h("section", "orch-section orch-paper"); section.setAttribute("aria-labelledby", "orch-qa-title");
   const head = sectionHead(x, "orch-qa-head"); head.querySelector("h2").id = "orch-qa-title";
   const grid = h("div", "orch-case");
-  [["before", x.before], ["check", x.check], ["after", x.after]].forEach(([k, [t, p]]) => { const col = h("div", `orch-case-col orch-case-${k}`); add(col, h("h3", null, t), h("p", null, p)); grid.append(col); });
+  [["before", x.before], ["check", x.check], ["after", x.after]].forEach(([k, [t, p]]) => { const col = h("div", `orch-case-col orch-case-${k}`); add(col, h("h3", null, t), h("p", null, p)); if (k !== "check") { const seal = h("span", "orch-seal", k === "before" ? UI[lang].stamp : "✓"); seal.setAttribute("aria-hidden", "true"); col.append(seal); } grid.append(col); });
   const second = h("div", "orch-case2"); add(second, h("strong", null, x.second[0] + (lang === "en" ? ": " : "：")), document.createTextNode(x.second[1]));
   add(section, head, grid, h("p", "orch-lesson", x.lesson), second);
   return section;
 }
 
+// Each number as something to count: one mark is one run, one address, one claim, one letter or one company. The bar is 13 of 67 minutes.
+function picture(i) {
+  const box = h("div", "orch-marks"); box.setAttribute("aria-hidden", "true");
+  let n = 0;
+  const marks = (count, cls) => { const row = h("div"); for (let k = 0; k < count; k++) { const m = h("i", cls(k)); m.style.setProperty("--n", n++); row.append(m); } box.append(row); };
+  if (i === 0) marks(13, () => "ai");
+  if (i === 1) { const bar = h("div", "bar"); bar.append(h("i")); box.append(bar); }
+  if (i === 2) marks(27, () => "src");
+  if (i === 3) [12, 7, 0].forEach((k) => { marks(k, () => "bad"); box.lastChild.prepend(h("b", null, String(k))); });
+  if (i === 4) marks(6, (k) => (k < 2 ? "bad wide" : "ok wide"));
+  if (i === 5) marks(8, (k) => (k < 6 ? "gold wide" : "none wide"));
+  return box;
+}
 function buildCards(c) {
   const x = c.cards;
   const section = h("section", "orch-section"); section.setAttribute("aria-labelledby", "orch-cards-title");
   const head = sectionHead(x, "orch-cards-head"); head.querySelector("h2").id = "orch-cards-title";
   const grid = h("div", "orch-cards");
-  x.items.forEach(([num, label, note]) => { const card = h("div", "orch-card"); add(card, h("span", "orch-card-num", num), h("span", "orch-card-label", label), h("p", null, note)); grid.append(card); });
+  x.items.forEach(([num, label, note], i) => { const card = h("div", "orch-card"); add(card, h("span", "orch-card-num", num), h("span", "orch-card-label", label), picture(i), h("p", null, note)); grid.append(card); });
   add(section, head, grid);
   return section;
 }
@@ -603,21 +669,26 @@ function renderPage() {
   document.querySelectorAll("[data-language-link]").forEach((link) => link.setAttribute("aria-current", String(link.dataset.languageLink === lang ? "page" : "false")));
   const hero = h("section", "orch-hero orch-hero--split");
   const heroCopy = h("div", "orch-hero-copy");
+  // Break the title after its colon rather than in the middle of a word.
+  const cut = c.hero.title.search(/[：:]/) + 1, title = h("h1"); add(title, h("span", null, c.hero.title.slice(0, cut)), h("span", null, c.hero.title.slice(cut)));
   const badges = h("ul", "orch-badges"); c.hero.badges.forEach((t) => badges.append(h("li", null, t)));
   const guideOpen = h("button", "orch-guide-open", c.guide.open); guideOpen.type = "button"; guideOpen.id = "orch-guide-open";
   guideOpen.addEventListener("click", openGuide);
-  add(heroCopy, h("p", "orch-kicker", c.hero.kicker), h("h1", null, c.hero.title), guideOpen, h("p", "orch-dek", c.hero.dek), h("p", "orch-dek", c.hero.brief), badges);
+  add(heroCopy, h("p", "orch-kicker", c.hero.kicker), title, guideOpen, h("p", "orch-dek", c.hero.dek), h("p", "orch-dek", c.hero.brief), badges);
   const heroArt = h("img", "orch-hero-art");
   heroArt.src = "/ai-lab/orchestration/hero-800.webp";
   heroArt.srcset = "/ai-lab/orchestration/hero-800.webp 800w, /ai-lab/orchestration/hero.webp 1400w";
-  heroArt.sizes = "(max-width:780px) 92vw, 350px";
+  heroArt.sizes = "(max-width:780px) 100vw, 64vw";
   heroArt.width = 800; heroArt.height = 450; heroArt.alt = ""; heroArt.decoding = "async";
   add(hero, heroCopy, heroArt);
   const summary = h("section", "orch-summary"); summary.setAttribute("aria-labelledby", "orch-summary-title");
   const summaryList = h("ul"); c.hero.summary.forEach((t) => summaryList.append(h("li", null, t)));
   add(summary, Object.assign(h("h2", null, c.hero.summaryTitle), { id: "orch-summary-title" }), summaryList);
   $("orch-main").replaceChildren(hero, summary, buildArch(c), buildTimeline(c), buildCase(c), buildCards(c), buildReflect(c), buildRethink(c), buildSpecs(c), buildContact(), buildLinks(c), buildGuide(c));
-  renderSpec(c); renderTimeline(c);
+  renderSpec(c);
+  if (calm) return;
+  document.documentElement.classList.add("orch-motion");
+  document.querySelectorAll("#orch-main > .orch-section").forEach((s) => once(s, () => s.classList.add("is-seen"), 0.08));
 }
 
 async function load() {
