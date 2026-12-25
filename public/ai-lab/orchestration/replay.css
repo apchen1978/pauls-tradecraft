@@ -2,7 +2,8 @@
 .replay { --cool: 158, 224, 193; --red: #c8402f; margin: 14px -20px 16px; }
 .replay-stage { position: relative; }
 .replay-desk { position: relative; height: 352px; overflow: hidden; border-block: 1px solid rgba(184,153,102,.35); background: radial-gradient(90% 120% at 50% 30%, #24483f 0, #16332d 46%, #0b1d19 100%); }
-.replay.is-small .replay-desk { height: 268px; }
+/* By screen width, not by script: the height is right from the first paint, so links into the page land where they should. */
+@media (max-width: 590px) { .replay-desk { height: 268px; } }
 .replay-desk > * { position: absolute; left: 0; top: 0; will-change: transform; }
 .replay-lamp { inset: -10px 0 0; background: conic-gradient(from 142deg at 50% -4%, transparent 0, rgba(255,226,164,.2) 14deg, rgba(255,232,180,.34) 38deg, rgba(255,226,164,.2) 62deg, transparent 76deg); -webkit-mask-image: linear-gradient(#000 20%, transparent 92%); mask-image: linear-gradient(#000 20%, transparent 92%); filter: blur(6px); }
 .replay-pool { width: 78%; height: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,160,.26), transparent); }

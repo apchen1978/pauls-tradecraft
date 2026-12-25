@@ -165,7 +165,7 @@ export function buildReplay(lang, trace) {
   again.onclick = () => (box.dataset.state !== "rest" ? skip() : play(0, 4));
   again.hidden = calm.matches;
 
-  new ResizeObserver(() => { W = desk.clientWidth; H = desk.clientHeight; small = W < 560; box.classList.toggle("is-small", small); draw(); }).observe(desk);
+  new ResizeObserver(() => { W = desk.clientWidth; H = desk.clientHeight; small = innerWidth <= 590; box.classList.toggle("is-small", small); draw(); }).observe(desk);
   // Start once, when the desk is really in front of the visitor and the first-visit guide is out of the way.
   if (!calm.matches) {
     scene = 0; time = 0; whole = true; box.dataset.state = "waiting";

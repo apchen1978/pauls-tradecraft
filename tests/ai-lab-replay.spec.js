@@ -55,3 +55,41 @@ test("Checking desk: waits for the first-visit guide, and stands still for reduc
   await page.locator(".replay-tabs button").first().click();
   await expect(page.locator(".replay-tally b")).toHaveText("12");
 });
+
+test("Run record: the 18 steps play by themselves, pause, and keep the keyboard focus", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${PAGE}?lang=zh&guide=0`);
+  await expect(page.locator(".orch-phase")).toHaveCount(5);
+  const pressed = page.locator('.orch-step[aria-pressed="true"]'), play = page.locator("#orch-play");
+  await play.click();
+  await expect(pressed).toHaveAttribute("data-step", "0");
+  await expect(pressed).toHaveAttribute("data-step", "1", { timeout: 4000 });
+  await play.click();
+  const at = await pressed.getAttribute("data-step");
+  await page.waitForTimeout(2300);
+  await expect(pressed).toHaveAttribute("data-step", at);
+  await page.locator('.orch-step[data-step="7"]').click();
+  await expect(page.locator('.orch-step[data-step="7"]')).toBeFocused();
+  await page.locator(".orch-nav button").last().press("Enter");
+  await expect(pressed).toHaveAttribute("data-step", "8");
+  await expect(page.locator(".orch-nav button").last()).toBeFocused();
+  // Every section becomes visible when it is reached.
+  for (const s of await page.locator("#orch-main > .orch-section").all()) { await s.scrollIntoViewIfNeeded(); await expect(s).toHaveClass(/is-seen/); }
+  await expect.poll(() => page.locator("#orch-main > .orch-section > *").evaluateAll((l) => l.filter((n) => getComputedStyle(n).opacity !== "1").length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+for (const width of [390, 1440]) test(`Run record ${width}: a link into the page stops with its title below the bar`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  for (const id of ["orch-qa-title", "orch-cards-title", "orch-reflect-title"]) {
+    await page.goto("about:blank");
+    await page.goto(`${PAGE}?lang=zh#${id}`);
+    const gap = () => page.evaluate((x) => document.getElementById(x).getBoundingClientRect().top - document.querySelector(".orch-top").getBoundingClientRect().bottom, id);
+    await expect.poll(gap).toBeGreaterThanOrEqual(0);
+    await page.waitForTimeout(1200);
+    expect(await gap()).toBeGreaterThanOrEqual(0);
+    expect(await gap()).toBeLessThan(120);
+  }
+});
