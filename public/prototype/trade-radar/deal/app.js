@@ -33,6 +33,7 @@ function next(){
   <p class="hand">${HAND[n.do==='fix'?'fix':n.do==='pack'?'pack':'ask'][zh?0:1]}</p>
   ${n.do==='pack'?`<ul class="files">${[['spec',['規格卡','Spec card']],['sample',['樣品卡','Sample card']],['director',['給拍板的人看的一頁','One page for the person who decides']],['quote',['報價單','Quotation']]].map(([f,s])=>`<li><a href="../walk/files/${f}.${l}.txt" download="${two(s)}.txt">${two(s)}</a></li>`).join('')}</ul>`:''}`
 }
+const progress=()=>{const n=ORDER.filter(k=>deal.six[k]).length;return t(`已填 ${n} / 6`,`${n} / 6 answered`)}
 const peek=()=>{const n=now(deal.six);return `<b class="${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</b><span>${todo(n)[0]}</span><i aria-hidden="true">↓</i>`}
 const board=()=>`${hexSvg(deal.six,zh,{name:deal.client||t('這位客戶','This client')})}
   <p class="legend"><span><svg viewBox="0 0 16 16"><circle class="dot known" cx="8" cy="8" r="6"/></svg>${t('問到的','Told')}</span><span><svg viewBox="0 0 16 16"><circle class="dot guess" cx="8" cy="8" r="6"/></svg>${t('我猜的','My guess')}</span><span><b>?</b>${t('還沒問','Not asked')}</span></p>`
@@ -52,8 +53,8 @@ function draw(focus){
   $('#app').innerHTML=`<nav class="top"><a href="../?lang=${l}">← ${t('海外商機雷達','TradeRadar')}</a><span>${t('不預測成交','No forecast of an order')}</span><button type="button" id="lang">${t('English','中文')}</button></nav>
   <header class="head"><h1>${t('這筆生意，現在先做哪一件？','This deal: what comes first?')}</h1><p>${t('想一位你手上的客戶，回答六題。不知道的，就選「還沒問」。','Think of one client you have now and answer six questions. If you do not know, choose “Not asked yet”.')}</p>${demo?`<p class="demo" role="status">${t('這是範例，改了也不會存。','This is an example. Changes are not saved.')} <button type="button" id="mine" class="plain">${t('換成我的客戶','Use my own client')}</button></p>`:has(deal)?'':`<button type="button" id="demo" class="plain">${t('先看一個範例','Show me an example first')}</button>`}</header>
   <form class="who" autocomplete="off">${input('product',t('你賣什麼？','What do you sell?'),60,t('例如：毛巾','Such as: towels'))}${input('market',t('賣到哪裡？','Where to?'),40,t('例如：日本','Such as: Japan'))}${input('client',t('哪一位客戶？（寫代號就好）','Which client? (a nickname is fine)'),60,t('例如：東京 A','Such as: Tokyo A'))}</form>
-  <div class="stage"><div class="qs">${ORDER.map(question).join('')}<a class="peek" href="#next">${peek()}</a></div>
-    <aside class="board"><div id="hex">${board()}</div><div id="next" class="now" role="status">${next()}</div></aside></div>
+  <div class="stage"><div class="qs" id="questions"><header class="qs-head"><h2>${t('六題，找出下一步','Six questions, one next step')}</h2><span id="progress">${progress()}</span></header>${ORDER.map(question).join('')}<a class="peek" href="#next">${peek()}</a></div>
+    <aside class="board"><div id="next" class="now" role="status">${next()}</div><a class="back" href="#questions">↑ ${t('回到六題','Back to the questions')}</a><div id="hex">${board()}</div></aside></div>
   <section class="ship"><h2>${t('運費和報價','Freight and quote')}</h2>${ship()}<a href="../fob-or-cif/?lang=${l}">${t('FOB 還是 CIF？算好再放回這裡','FOB or CIF? Work it out and bring it back')} →</a></section>
   <section class="ask"><h2>${t('整張帶走，交給你的 AI 接著想','Take the whole card to your own AI')}</h2><p>${t('它會看到你填的每一格，也知道哪些還沒問、哪些是你猜的。','It sees every box you filled, and knows what you have not asked and what you guessed.')}</p><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${esc(dealText(deal,zh))}</pre><button type="button" id="copy">${t('複製，貼給你的 AI','Copy for your AI')}</button><button type="button" id="print" class="plain">${t('列印，或存成 PDF','Print, or save as PDF')}</button><p class="tried">${t('「讀回信、停住等你決定」這一段，我們用模擬信件在 n8n 跑過，用的是固定規則，還沒接真的信箱和 AI。','We have run “read the reply, then stop until you decide” in n8n with made-up emails and fixed rules. It is not connected to a real inbox or AI yet.')} <a href="../../automation-shapes/?lang=${l}#tried">${t('看結果','See the result')}</a></p></section>
   <section class="more"><p><span id="kept">${store()}</span> ${t('用別人的電腦，走之前請清掉。','On a shared computer, clear it before you leave.')}</p>${demo?'':`<button type="button" id="clear" class="plain">${sure?t('確定清掉？再按一次','Clear it? Press again'):t('清掉這張卡','Clear this card')}</button>`}
@@ -61,7 +62,7 @@ function draw(focus){
   if(focus) $(focus)?.focus({preventScroll:true})
 }
 // Only the parts that changed are redrawn, so typing and tapping never jump.
-function fresh(before){$('#text').textContent=dealText(deal,zh);$('#copy').textContent=t('複製，貼給你的 AI','Copy for your AI');$('#next').innerHTML=next();$('.peek').innerHTML=peek();$('#paper').innerHTML=paper();$('#hex').innerHTML=board();if(before) grow($('#hex .hex'),before,values(deal.six))}
+function fresh(before){$('#progress').textContent=progress();$('#text').textContent=dealText(deal,zh);$('#copy').textContent=t('複製，貼給你的 AI','Copy for your AI');$('#next').innerHTML=next();$('.peek').innerHTML=peek();$('#paper').innerHTML=paper();$('#hex').innerHTML=board();if(before) grow($('#hex .hex'),before,values(deal.six))}
 const copy=(b,text,from)=>navigator.clipboard.writeText(text).then(()=>{b.textContent=t('✓ 已複製','✓ Copied')},()=>{getSelection().selectAllChildren($(from));b.textContent=t('已選取，請手動複製','Selected. Please copy it by hand')})
 document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('input',e=>{const k=e.target.id;if(['product','market','client'].includes(k)){deal[k]=e.target.value;keep();$('#text').textContent=dealText(demo?deal:{...load(),...(kept?{}:deal)},zh);$('#paper').innerHTML=paper();if(k==='client') $('#hex').innerHTML=board()}})
@@ -70,7 +71,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b) return
   if(b.id!=='clear'&&sure){sure=false;$('#clear').textContent=t('清掉這張卡','Clear this card')}
   if(b.dataset.set!==undefined){const k=b.closest('[data-six]').dataset.six,v=Number(b.dataset.set),before=values(deal.six)
-    if(v) deal.six[k]={v,by:k==='reach'?'known':deal.six[k]?.by??'guess'};else delete deal.six[k]
+    // "They told me" was said about the old answer. A different answer starts as a guess again.
+    if(v) deal.six[k]={v,by:k==='reach'?'known':deal.six[k]?.v===v?deal.six[k].by:'guess'};else delete deal.six[k]
     keep();b.closest('fieldset').outerHTML=question(k,ORDER.indexOf(k));$(`[data-six=${k}] [data-set="${v}"]`).focus({preventScroll:true});return fresh(before)}
   if('copyline' in b.dataset) return copy(b,two(SIX[now(deal.six).on].say),'#next .line')
   if(b.id==='demo'){demo=true;deal=example();return draw('#mine')}
