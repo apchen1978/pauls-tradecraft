@@ -1,61 +1,81 @@
-// Automatic cache-busting for the prototype pages (CC, 2026-11-15).
+// Automatic cache-busting for the whole site.
 //
-// Browsers and Cloudflare keep a script for up to 4 hours (max-age=14400), so a changed script is only fetched when its URL changes. Until now every PR had to
-// bump a "?v=N" number by hand (and agents had to be told the next number). Instead, write the placeholder `?v=auto` after any script or stylesheet URL under
-// public/prototype or public/pilot-evidence (the folders in scanDirs below), for example:
-//     import("./cafe.js?v=auto")      <script type="module" src="page.js?v=auto">
-// At build time this plugin rewrites each placeholder to `?v=<hash of that file's final content>`. A file's hash includes the hashes written into it, so when cafe.js
-// changes, page.js changes too, and so does the URL that index.html uses for page.js. Nobody edits a version number any more; a changed file always gets a new URL.
+// Browsers and Cloudflare keep a script or stylesheet for up to 4 hours (max-age=14400), so a changed file only reaches visitors when its address changes.
+// After the build this reads every page, script and stylesheet in dist and puts `?v=<code>` on each reference to one of our own .js or .css files. The code is
+// made from the content of that file and of everything it imports in turn, so when a file changes, its address and the address of every file above it change too.
+// Nobody edits a version number: a hand-written `?v=8`, the older `?v=auto` and no version at all all end up the same way.
 //
-// Rules: paths are relative to the file that contains them (or start with "/" for the site root); a target that does not exist, a cycle, or a leftover `?v=auto`
-// fails the build, so a mistake can never ship silently. In `vite dev` the placeholder stays as written (no caching to defeat).
+// What it rewrites: src and href in pages; import, export-from and import() in scripts; @import in stylesheets; and `?v=auto` anywhere.
+// What it leaves alone: /assets/ (Vite already names those by content), vendor folders and fonts (they do not change), other sites, and addresses that do not
+// exist in dist. A `?v=auto` that points at nothing fails the build. In `vite dev` nothing is rewritten.
+//
+// The deploy copies some pages into dist after the build, so the workflow runs it again:   node scripts/vite-auto-asset-versions.mjs dist
+// Running it twice gives the same result as running it once.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const TOKEN = /([A-Za-z0-9_./-]+\.(?:m?js|css))\?v=auto/g;
 const TEXT = /\.(?:html|m?js|css)$/;
+const FILE = String.raw`(?<path>[\w./@~-]+\.(?:m?js|css))(?:\?v=[\w.-]*)?`;
+const AUTO = String.raw`(?<path>[\w./@~-]+\.(?:m?js|css))\?v=auto`;
+const IMPORTS = new RegExp(String.raw`(?<before>(?:\bfrom|\bimport)\s*\(?\s*(?<quote>["']))${FILE}(?=\k<quote>)`, "g");
+const RULES = {
+  html: [new RegExp(String.raw`(?<before><(?:script|link)\b[^>]*?\s(?:src|href)=(?<quote>["']))${FILE}(?=\k<quote>)`, "g"), IMPORTS],
+  js: [IMPORTS],
+  css: [new RegExp(String.raw`(?<before>@import\s+(?:url\(\s*)?(?<quote>["']?))${FILE}(?=\k<quote>)`, "g")],
+};
+const ANY_AUTO = new RegExp(`(?<before>)${AUTO}`, "g");
+const skipped = (file) => /(^|\/)(assets|vendor|fonts)\//.test(file);
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (TEXT.test(name)) out.push(full);
+export function stampSite(distDir = "dist") {
+  const root = resolve(distDir), name = (file) => relative(root, file).replaceAll("\\", "/");
+  const files = [];
+  (function walk(dir) { for (const entry of readdirSync(dir)) { const full = join(dir, entry); if (statSync(full).isDirectory()) walk(full); else if (TEXT.test(entry) && !/^assets\//.test(name(full)) && !/(^|\/)(vendor|fonts)\//.test(name(full))) files.push(full); } })(root);
+  const source = new Map(files.map((file) => [file, readFileSync(file, "utf8")]));
+  const rulesFor = (file) => [...RULES[/\.html$/.test(file) ? "html" : /\.css$/.test(file) ? "css" : "js"], ANY_AUTO];
+  const targetOf = (file, path) => {
+    if (/^\/\//.test(path) || (/^[^./]/.test(path) && !/\.(html|css)$/.test(file))) return null; // another host, or a bare package name
+    const target = path.startsWith("/") ? join(root, path) : resolve(dirname(file), path);
+    return existsSync(target) && !skipped(name(target)) ? target : null;
+  };
+  // The text without version codes, and the files it uses: neither depends on the order the files are read in, so import cycles are fine.
+  const plain = new Map(), uses = new Map();
+  for (const [file, text] of source) {
+    const found = new Set();
+    let bare = text;
+    for (const rule of rulesFor(file)) bare = bare.replace(rule, (...match) => { const { before, path } = match.at(-1), target = targetOf(file, path); if (target) { found.add(target); return before + path; } return match[0]; });
+    plain.set(file, bare); uses.set(file, found);
   }
-  return out;
+  const codes = new Map();
+  const codeOf = (file) => {
+    if (codes.has(file)) return codes.get(file);
+    const all = new Set([file]);
+    for (const each of all) for (const next of uses.get(each) ?? []) all.add(next);
+    const hash = createHash("sha1");
+    for (const each of [...all].sort()) hash.update(`${name(each)}\n${plain.get(each) ?? readFileSync(each, "utf8")}\n`);
+    codes.set(file, hash.digest("hex").slice(0, 10));
+    return codes.get(file);
+  };
+  let changed = 0, references = 0;
+  for (const [file, text] of source) {
+    let next = text;
+    for (const rule of rulesFor(file)) next = next.replace(rule, (...match) => {
+      const { before, path } = match.at(-1), target = targetOf(file, path);
+      if (target) { references++; return `${before}${path}?v=${codeOf(target)}`; }
+      if (/\?v=auto$/.test(match[0])) throw new Error(`asset versions: ${name(file)} refers to ${path}?v=auto, which does not exist`);
+      return match[0];
+    });
+    if (next !== text) { writeFileSync(file, next); changed++; }
+  }
+  return { files: files.length, references, changed };
 }
 
-export function autoAssetVersions({ distDir = "dist", scanDirs = ["dist/prototype", "dist/pilot-evidence"] } = {}) {
-  return {
-    name: "auto-asset-versions",
-    apply: "build",
-    enforce: "post",
-    closeBundle: {
-      order: "post",
-      handler() {
-        const root = resolve(distDir), scans = scanDirs.map((dir) => resolve(dir)).filter((dir) => existsSync(dir));
-        const done = new Map(), stack = [];
-        const finalize = (file) => {
-          if (done.has(file)) return done.get(file);
-          if (stack.includes(file)) throw new Error(`auto-asset-versions: a ?v=auto cycle through ${file}`);
-          stack.push(file);
-          const before = readFileSync(file, "utf8");
-          const after = before.replace(TOKEN, (match, path) => {
-            const target = path.startsWith("/") ? join(root, path) : resolve(dirname(file), path);
-            if (!existsSync(target)) throw new Error(`auto-asset-versions: ${file} refers to ${path}?v=auto, which does not exist (${target})`);
-            return `${path}?v=${finalize(target)}`;
-          });
-          if (after !== before) writeFileSync(file, after);
-          stack.pop();
-          const hash = createHash("sha1").update(after).digest("hex").slice(0, 10);
-          done.set(file, hash);
-          return hash;
-        };
-        const files = scans.flatMap((dir) => walk(dir));
-        for (const file of files) finalize(file);
-        const left = files.filter((file) => readFileSync(file, "utf8").includes("?v=auto"));
-        if (left.length) throw new Error(`auto-asset-versions: ?v=auto left in ${left.join(", ")}`);
-      },
-    },
-  };
+export function autoAssetVersions({ distDir = "dist" } = {}) {
+  return { name: "auto-asset-versions", apply: "build", enforce: "post", closeBundle: { order: "post", handler() { if (existsSync(resolve(distDir))) stampSite(distDir); } } };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { files, references, changed } = stampSite(process.argv[2] ?? "dist");
+  console.log(`Asset versions: ${references} references in ${files} files (${changed} rewritten).`);
 }
