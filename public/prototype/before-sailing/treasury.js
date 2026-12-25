@@ -120,7 +120,10 @@ export function treasury(m,limit,goal,en,held,terms){
     const marker=(v,cls)=>{const p=peakPoint(v);return p&&v.peak>0?`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="3.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`:''}
     const grid=[hi,hi/2,0].map(n=>`<path class="fd-chart-grid" d="M38 ${y(n)} H332"/><text class="fd-chart-tick" x="32" y="${y(n)+3}" text-anchor="end">${tick(n)}</text>`).join('')
     const dayLabel=t('第 '+end+' 天','Day '+end)
-    const flat=m.flows.every(e=>e.day===0||e.day===end)
+    const hasIntermediateChange=v=>v.points.some((p,i)=>p.day>0&&p.day<end&&p.amount!==(v.points[i-1]?.amount??0))
+    const showTimeline=hasIntermediateChange(a)||hasIntermediateChange(b)
+    const pct=n=>Math.max(0,Math.min(100,100*n/maxNeed)).toFixed(2)
+    const peakBar=(label,v,cls)=>`<div class="fd-peak-row" aria-label="${label} · ${money(v.peak)}"><span>${label}</span><div class="fd-peak-track"><i class="${cls}" style="width:${pct(v.peak)}%"></i><i class="fd-peak-limit" style="left:${pct(c)}%"></i></div></div>`
     const fundingCost=v=>v.internalCost===null?null:v.interest+v.internalCost
     const costs=[fundingCost(a),fundingCost(b)]
     const costMax=Math.max(1,...costs.map(v=>v??0))
@@ -129,10 +132,11 @@ export function treasury(m,limit,goal,en,held,terms){
     status.textContent=a.shortfall?t('缺口 ','Gap ')+money(a.shortfall):t('資金足夠','Covered')
     const row=(label,x,z)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${z}</td></tr>`
     results.innerHTML=`${hurdle>0?`<div class="fd-stop">${t("原案免訂金，低於內規。業務須先提報。","Original offer has no deposit. Escalate before signing.")}</div>`:""}<section class="fd-chart-panel" aria-labelledby="fund-chart-title">
-      <h3 id="fund-chart-title">${t('墊款走勢','Funding over time')}</h3>
+      <h3 id="fund-chart-title">${showTimeline?t('墊款走勢','Funding over time'):t('最高墊款與自有資金','Peak funding vs. available cash')}</h3>
       <div class="fd-key"><span><i class="fd-dot fd-dot-current" aria-hidden="true"></i>${t('原條件最高墊款','Current peak')}<b>${money(a.peak)}</b></span><span><i class="fd-dot fd-dot-proposed" aria-hidden="true"></i>${t('試談預付最高墊款','Deposit peak')}<b>${money(b.peak)}</b></span></div>
+      <p class="fd-peak-insight">${b.peak<a.peak?t('最高墊款減少 '+money(a.peak-b.peak),'Peak funding reduced by '+money(a.peak-b.peak)):t('最高墊款與原條件相同。','Peak funding unchanged.')}</p>
       <div class="fd-chart-cash"><i aria-hidden="true"></i>${t('自有資金','Cash available')} · ${money(c)}</div>
-      <svg class="fd-chart" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
+      ${showTimeline?`<svg class="fd-chart" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
         <defs>
           <linearGradient id="fd-current-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#ffc584" stop-opacity=".32"/><stop offset="1" stop-color="#ffc584" stop-opacity=".03"/></linearGradient>
           <linearGradient id="fd-proposed-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#63ded0" stop-opacity=".28"/><stop offset="1" stop-color="#63ded0" stop-opacity=".03"/></linearGradient>
@@ -146,7 +150,10 @@ export function treasury(m,limit,goal,en,held,terms){
         ${marker(a,'fd-peak-current')}${marker(b,'fd-peak-proposed')}
         <text class="fd-chart-tick" x="38" y="148">${t('裝船日','Shipment')}</text>
         <text class="fd-chart-tick" x="332" y="148" text-anchor="end">${dayLabel}</text>
-      </svg><p class="fd-chart-note">${flat?t('裝船墊款到收款日才下降，期間沒有其他收付款，因此線條持平。','Funding stays level between shipment and collection when there are no other cash movements.'):t('線越高，墊款越多；於實際收付款日升降。','Higher means more funding; the line changes on cash movement days.')}</p>
+      </svg><p class="fd-chart-note">${t('線越高，墊款越多；於實際收付款日升降。','Higher means more funding; the line changes on cash movement days.')}</p>`:`<div class="fd-peak-bars">
+        ${peakBar(t('原條件','Current'),a,'fd-cost-current')}
+        ${peakBar(t('試談預付','Upfront'),b,'fd-cost-proposed')}
+      </div><p class="fd-chart-note">${t('超過虛線即代表自有資金不足。單批出貨期間墊款持平，以額度比較呈現。','Past the dashed line means a cash shortfall. Single-batch funding stays level, so the comparison shows peak needs.')}</p>`}
       <div class="fd-cost" aria-label="${t('預估資金成本','Estimated funding cost')}">
         <h4>${t('預估資金成本','Estimated funding cost')} <span>USD</span></h4>
         ${costRow(t('原條件','Current'),costs[0],'fd-cost-current')}
@@ -186,6 +193,7 @@ export function treasury(m,limit,goal,en,held,terms){
     feedback.textContent=t('試算已更新','Calculation updated')
   }
   host.querySelector('#fund-apply').onclick=confirm
+  host.onkeydown=event=>{if(event.key==='Enter'&&fields.includes(event.target)){event.preventDefault();confirm()}}
   host.querySelector('#fund-reset').onclick=()=>{
     fields.forEach((el,i)=>{el.value=defaults[i]})
     draw()
