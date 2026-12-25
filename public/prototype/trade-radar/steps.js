@@ -39,10 +39,12 @@ export function renderSteps(host,card,state){
   const t=(en,cn)=>zh?cn:en, p=pair=>esc(pair[zh?1:0]), done=seen.get(market)
   // The easy view already shows the first company, so its step is done as soon as a term has changed.
   const now=[2,3,4].find(n=>!done.has(n)&&!(easy&&n===3&&lead))??5
+  // The fixed rehearsal is a separate simulated buyer, not a new recommendation.
+  const separatePractice=Boolean(lead&&lead.name!==g.firm)
   const [text,act]={
     2:[p(g.try),'try'],
     3:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
-    4:[t(`Practise with ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
+    4:[t(`${separatePractice?'Separate practice:':'Practise with'} ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,separatePractice?`獨立模擬：${esc(g.firm)} 的 ${p(g.name)}`:`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
     5:[t('Next product','下一個產品'),'next']
   }[now]
   const cell=(cls,k,v)=>`<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`
@@ -59,7 +61,7 @@ export function renderSteps(host,card,state){
       +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')
   const html=`${easy?easyTop(market,zh,done.has(2)):''}<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
     <dl role="status">${answer}</dl>
-    <div class="ans-do">${easy&&act==='try'?'':`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
+    <div class="ans-do">${easy&&act==='try'?'':`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${act==='talk'&&separatePractice?t('Practice buyer differs from the recommendation. ','練習對象與上方推薦不同。'):''}${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
   host.dataset.market=market
   if(host.dataset.html!==html){
     // The card is written anew, so the choice that was pressed gets the keyboard back.
