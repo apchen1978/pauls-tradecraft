@@ -97,6 +97,7 @@ for (const width of [390, 1440]) test(`Run record ${width}: a link into the page
 for (const lang of ["zh", "en"]) test(`Checking desk ${lang}: every result stays up long enough to be read`, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${PAGE}?lang=${lang}&guide=0`);
+  await expect(page.locator(".replay-again")).toBeVisible(); // it is built once the log has loaded
   // Time each result from the moment it is told to the moment the next scene speaks.
   const shown = await page.evaluate(() => new Promise((done) => {
     const box = document.querySelector(".replay"), more = box.querySelectorAll(".replay-say p")[1], line = more.previousSibling, out = [];
