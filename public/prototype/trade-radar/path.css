@@ -1,0 +1,30 @@
+.deal-path{margin:34px auto 0;color:#16302b;font-size:15px;line-height:1.55}
+.deal-path h2{margin:0 0 10px;font:700 18px/1.4 inherit;font-family:inherit;text-align:left}
+.deal-path dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 26px;border:1px solid #d9e1dc;border-radius:14px;background:#fff}
+.deal-path dl>div{padding:14px 18px;border:0}
+.deal-path dl>div+div{border-left:1px solid #e3e9e5}
+.deal-path dl>div:last-child{background:#fdf8ec;border-radius:0 13px 13px 0}
+.deal-path dt{margin:0 0 2px;font-size:14px;font-weight:700;color:#0f5a50}
+.deal-path dl>div:last-child dt{color:#7a4e08}
+.deal-path dd{margin:0;color:#2c443d}
+.deal-path ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.deal-path li{display:grid;margin:0}
+.deal-path li>*{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-content:stretch;justify-items:start;align-items:start;gap:2px;font-weight:400;text-align:left;min-height:44px;padding:15px 18px;border:1px solid #cbd5cf;border-radius:14px;background:#fff;color:inherit;text-decoration:none}
+.deal-path small{font-size:13px;color:#56675f}
+.deal-path b{font-size:19px;line-height:1.35}
+.deal-path span{color:#3c524b}
+.deal-path em{margin-top:6px;font-style:normal;font-weight:700;color:#0f5a50}
+.deal-path a:hover{border-color:#0f3a35;background:#f3f8f5}
+.deal-path a:focus-visible{outline:3px solid #b9822f;outline-offset:2px}
+.deal-path [aria-current]{border-color:transparent;background:#e7efeb}
+.deal-path [aria-current] em{color:#56675f;font-weight:600}
+@media(max-width:760px){
+  .deal-path dl,.deal-path ol{grid-template-columns:minmax(0,1fr)}
+  .deal-path dl>div+div{border-left:0;border-top:1px solid #e3e9e5}
+  .deal-path dl>div:last-child{border-radius:0 0 13px 13px}
+  .deal-path ol{gap:9px}
+  .deal-path li>*{grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:11px 15px}
+  .deal-path b,.deal-path span{grid-column:1/-1}
+  .deal-path em{grid-area:1/2;margin:0;font-size:14px}
+}
+@media print{.deal-path{display:none}}

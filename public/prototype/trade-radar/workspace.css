@@ -619,3 +619,15 @@ body:has(#journey) #markets button,#markets button{display:block;position:relati
 .more-tools button small{font-size:12.5px;font-weight:450;color:var(--muted);line-height:1.4}
 .more-tools button:hover,.more-tools button:focus-visible{border-color:var(--green);background:var(--pale)}
 @media(max-width:760px){.more-tools>div{grid-template-columns:1fr}}
+
+/* How many of the tested companies the terms fit, on the line above the name so the card grows by nothing. */
+.steps .ans-who dt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.ans-fit{display:inline-flex;align-items:center;gap:7px;color:#dcebe5}
+.ans-fit b{font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.ans-fit.is-moved b{color:#ffd98c}
+.ans-fit i{display:inline-flex;gap:3px}
+.ans-fit u{width:9px;height:9px;border:1px solid #a9c8bf;border-radius:3px;text-decoration:none}
+.ans-fit .on{border-color:#bfe6d3;background:#bfe6d3}
+.ans-fit .lost{border-color:#ffd98c}
+.ans-do .ans-more{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:230px;font-size:13.5px;font-weight:600;line-height:1.35;color:#ffe3ae;text-underline-offset:3px}
+@media(max-width:760px){.ans-do .ans-more{display:flex;max-width:none}.ans-fit{gap:5px}.ans-fit i{gap:2px}.ans-fit u{width:5px;border-radius:2px}}

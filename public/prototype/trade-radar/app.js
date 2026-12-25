@@ -674,19 +674,22 @@ function terms() {
   const fits=routes?.some(r=>!r.gaps.length&&!gone.includes(r.buyer))
   const lead=uk?top:rows.find(r=>r.scenarioPreferred)??(fits?top:null)
   const nameOf=x=>seenNames.get(x)??x
+  // Only the companies the desk really tested are counted. The umbrella's supply choice never changes the ranking, so it has no count.
+  const tested=routes?.filter(r=>!r.buyer||!gone.includes(r.buyer)), fit=tested?.length?{ok:tested.filter(r=>!r.gaps.length).length,of:tested.length}:null
   // The backpack walkthrough keeps the controls inside its own desk until the list opens.
-  const {why}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,
+  const {why,was}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,fit,
     lead:lead&&{id:lead.id},gapsOf:x=>unmet(routes?.find(r=>r.buyer?r.buyer===x:r.id===(x.startsWith('sg')?'sg':'ae')),offerNow(),zh)})
   if(termsChanged()) markStep(2,id)
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
-    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,
+    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,fit:fit&&{...fit,was},
       fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
       lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:firstAsk(id,lead)}:null})
   }
   // The answer belongs to the six sample products. A custom search or the walkthrough has its own flow.
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
+  if(id) $('dealPath').dataset.market=id
   renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
