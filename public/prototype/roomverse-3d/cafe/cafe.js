@@ -726,7 +726,24 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85 }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xbfa77e, map: brushedSteel, roughness: 0.3, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.006, metalness: 0.92, emissive: 0x2a2010, emissiveIntensity: 0.3 }), // Paul 2026-11-18: the checkout stand, a light brushed champagne metal like a retail tablet stand
-    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.44 }),
+    stone: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.32 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vStoneWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvStoneWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vStoneWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _warp = sin(vStoneWP.x * 9.5 - vStoneWP.z * 7.8) * .65 + cos(vStoneWP.x * 18. + vStoneWP.z * 14.) * .28;
+            float _v1 = 1. - smoothstep(.0, .14, abs(sin(vStoneWP.x * 6.2 + vStoneWP.z * 4.9 + _warp * 1.35)));
+            float _v2 = 1. - smoothstep(.0, .18, abs(sin(vStoneWP.x * 11.4 - vStoneWP.z * 8.6 - _warp * .95)));
+            float _cloud = .5 + .5 * sin(vStoneWP.x * 4.1 - vStoneWP.z * 3.6 + _warp * .7);
+            vec3 _marble = mix(vec3(.94, .925, .905), vec3(1.), _cloud);
+            _marble = mix(_marble, vec3(.72, .69, .655), clamp(_v1 * .52 + _v2 * .26, 0., .64));
+            diffuseColor.rgb *= _marble;`);
+      };
+      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v2";
+      return mat;
+    })(),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
     chalk: new THREE.MeshStandardMaterial({ color: COLORS.chalk, roughness: 0.95 }),
     plant: new THREE.MeshStandardMaterial({ color: COLORS.plant, roughness: 0.9 }),
@@ -757,18 +774,72 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   });
   Object.assign(materials, {
     // The new lamps: one translucent glowing material coloured per part with vertex colours (leaves, globes, rings), and a woven bamboo one.
-    lampGlow: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.55, emissive: 0xffc77a, emissiveIntensity: 0.12, transparent: true, opacity: 0.93, side: THREE.DoubleSide, depthWrite: false }),
+    lampGlow: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.74, emissive: 0xffb866, emissiveIntensity: 0.12, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vLampWN;\nvarying vec3 vLampWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvLampWN = normalize(mat3(modelMatrix) * objectNormal);\nvLampWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vLampWN;\nvarying vec3 vLampWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _paperFibre = .93 + .07 * sin(vLampWP.y * 260. + vLampWP.x * 140. + vLampWP.z * 110.);
+            float _topShade = smoothstep(-.15, .55, vLampWN.y);
+            float _coreMask = step(.93, vColor.b);
+            diffuseColor.rgb *= mix(mix(vec3(1., .96, .88), vec3(.78, .70, .58), _topShade) * _paperFibre, vec3(1.), _coreMask);`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            float _under = smoothstep(.35, -.42, vLampWN.y);
+            float _coreOrb = step(.93, vColor.b);
+            float _paperWeave = .92 + .08 * sin(vLampWP.y * 260. + vLampWP.x * 140. + vLampWP.z * 110.);
+            vec3 _tierTint = mix(vec3(.16, .10, .05), vec3(.86, .62, .34), _under);
+            totalEmissiveRadiance *= mix(_tierTint * _paperWeave, vec3(1.12, .88, .58), _coreOrb);`);
+      };
+      mat.customProgramCacheKey = () => "room04-paper-ring-pendant-v2";
+      return mat;
+    })(),
     floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
-    sconceGlow: new THREE.MeshStandardMaterial({ color: 0xf3e2c2, roughness: 0.8, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
+    sconceGlow: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2, map: makeLinenShadeTexture(), roughness: 0.88, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vSconceWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvSconceWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vSconceWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _sh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
+            float _hem = smoothstep(0., .12, _sh) * smoothstep(1., .88, _sh);
+            diffuseColor.rgb *= mix(vec3(.86, .78, .68), vec3(1., .97, .92), _hem);`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            float _bh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
+            float _bulb = exp(-pow((_bh - .44) * 2.2, 2.));
+            float _slub = .95 + .05 * sin(vSconceWP.y * 300. + vSconceWP.z * 180.);
+            vec3 _hue = mix(vec3(.46, .30, .16), vec3(.90, .74, .52), _bulb);
+            totalEmissiveRadiance *= _hue * (.26 + .62 * _bulb) * _slub;`);
+      };
+      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v1";
+      return mat;
+    })(),
     leather: new THREE.MeshStandardMaterial({ color: 0xb5583a, roughness: 0.5 }),
     leatherBlack: new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.6 }),
     kraft: new THREE.MeshStandardMaterial({ color: 0xc9a272, roughness: 0.85 }),
     lid: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.6 }),
     tablet: new THREE.MeshStandardMaterial({ color: 0x1d2a33, roughness: 0.25, emissive: 0x9fc5d6, emissiveIntensity: 0.35 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xe2bd74, roughness: 0.3, metalness: 0.78, emissive: 0x4d3812, emissiveIntensity: 0.7 }), // metalness 1 rendered black here (nothing but the small reflection map to light it), so a little diffuse stays
-    paleOak: new THREE.MeshStandardMaterial({ color: 0xd8b886, roughness: 0.6 }), // Paul 2026-11-22: the pale, silky oak of the curved-back bar stools
+    paleOak: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xd8b886, roughness: 0.58 }); // Paul 2026-11-22: the pale, silky oak of the curved-back bar stools
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vPaleWP;\nvarying vec3 vPaleWN;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvPaleWP = (modelMatrix * vec4(transformed, 1.)).xyz;\nvPaleWN = normalize(mat3(modelMatrix) * objectNormal);");
+        sh.fragmentShader = "varying vec3 vPaleWP;\nvarying vec3 vPaleWN;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _horiz = smoothstep(.35, .85, abs(vPaleWN.y));
+            float _ring = mix(vPaleWP.x * 78. + vPaleWP.z * 78. + sin(vPaleWP.y * 16.) * 2.2, vPaleWP.x * 46. + sin(vPaleWP.z * 28.) * 1.8, _horiz);
+            float _grain = .5 + .5 * sin(_ring + sin(_ring * .35) * 1.4);
+            float _pore = .5 + .5 * sin(vPaleWP.y * 190. + vPaleWP.x * 160.);
+            diffuseColor.rgb *= mix(.90, 1.06, _grain * .78 + _pore * .22);`);
+      };
+      mat.customProgramCacheKey = () => "room04-pale-oak-grain-v1";
+      return mat;
+    })(),
     cane: new THREE.MeshStandardMaterial({ color: 0xcaa66b, roughness: 0.85, bumpMap: makeCaneBumpTexture(), bumpScale: 0.018 }),
     bentwood: new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.55 }),
     loungeSeat: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0], vertexColors: true, roughness: 0.93, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.8, sheen: 0.65, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) }),
@@ -809,7 +880,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     leafDark: new THREE.MeshStandardMaterial({ color: 0x3f6a33, roughness: 0.8, side: THREE.DoubleSide }),
     bloom: new THREE.MeshStandardMaterial({ color: 0xf3f1e6, roughness: 0.9 }),
     soil: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
-    pot: new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.6 }),
+    pot: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.44 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vPotWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvPotWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vPotWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _wheel = .975 + .025 * sin(vPotWP.y * 145.);
+            float _speck = smoothstep(.78, .96, sin(vPotWP.x * 310. + vPotWP.y * 190.) * cos(vPotWP.z * 290. - vPotWP.y * 230.));
+            float _base = mix(.86, 1.03, smoothstep(.02, .44, vPotWP.y));
+            diffuseColor.rgb *= _wheel * _base * mix(1., .84, _speck * .45);`);
+      };
+      mat.customProgramCacheKey = () => "room04-stoneware-pot-v1";
+      return mat;
+    })(),
     iron: new THREE.MeshStandardMaterial({ color: 0x25272a, roughness: 0.5, metalness: 0.35 }),
     water: new THREE.MeshStandardMaterial({ color: 0xcfe0e4, roughness: 0.05, transparent: true, opacity: 0.45, depthWrite: false }),
   });
@@ -906,7 +991,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       diffuseColor.a = .075 + .34 * grazing * grazing + .09 * strip;
       #include <opaque_fragment>`);
   };
-  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32, iron: 0.55 };
+  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, pot: 0.42, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.62, frame: 0.5, black: 0.32, iron: 0.55 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -3196,9 +3281,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         };
       }
     }
-    const hx = DOOR.x1 - stile - 0.045; // a long D-pull bar on the latch side, standing off the glass on two posts
-    part("black", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
-    for (const y of [0.99, 1.51]) part("black", rodGeometry([hx, y, dz - 0.03], [hx, y, dz - 0.07], 0.01, 8), { tile: 1 });
+    const hx = DOOR.x1 - stile - 0.045; // a long brushed-brass D-pull bar on the latch side, matching the doormat inlay and storage pull
+    part("brassRail", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
+    for (const y of [0.99, 1.51]) part("brassRail", rodGeometry([hx, y, dz - 0.03], [hx, y, dz - 0.07], 0.01, 8), { tile: 1 });
     for (const y of [0.4, 1.1, 1.8]) part("black", new THREE.CylinderGeometry(0.014, 0.014, 0.05, 10).rotateX(Math.PI / 2).translate(DOOR.x0 + 0.02, y, dz - 0.04), { tile: 1 }); // hinge knuckles
     // The street behind it: the painted Xintiandi view, tinted with the mood, on a big plane 1.6 m outside the wall.
     const street2 = add("front-street-view", new THREE.PlaneGeometry(7.2, 4.8), materials.streetFront, -0.5, 1.6, FW + T + 1.6, { cast: false, receive: false });
@@ -4980,7 +5065,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     sun.intensity = live.sun; sun.color.copy(live.sunColor); sun.position.copy(live.sunPosition);
     hemi.intensity = live.hemi; hemi.color.copy(live.hemiSky); hemi.groundColor.copy(live.hemiGround);
     ambient.intensity = live.ambient; lamp.intensity = live.lamp;
-    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = eveningGlowMaterial.visible = on; haloBig.opacity = live.glow * 0.9; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; eveningGlowMaterial.opacity = live.glow * 0.58; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
+    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = eveningGlowMaterial.visible = on; haloBig.opacity = live.glow * 0.42; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; eveningGlowMaterial.opacity = live.glow * 0.58; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
     for (const spot of trackLights) { spot.intensity = live.track; spot.color.copy(live.trackColor); }
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
@@ -4995,7 +5080,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = Math.max(live.pendant * 1.5, (live.lounge || 0) * 1.5); materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = Math.max(live.pendant * 1.5, (live.lounge || 0) * 1.5); materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
