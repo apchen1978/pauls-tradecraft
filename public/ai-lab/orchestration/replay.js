@@ -44,6 +44,9 @@ const mix = (a, b, k) => a + (b - a) * k;
 // A fixed little disorder, so the slips look put down by hand and land the same way every time.
 const wobble = (i) => ((i * 47) % 11) - 5;
 const FLY = 0.95, DROPPED = [2, 5];
+// How fast the desk moves (1 = the scene lengths below), and how long a result stays up so that it can be read to the end.
+const RATE = 0.68;
+const readTime = (text, lang) => 1 + (lang === "zh" ? text.length / 8 : text.split(/\s+/).length * 0.3);
 
 export function buildReplay(lang, trace) {
   const x = TEXT[lang];
@@ -78,7 +81,7 @@ export function buildReplay(lang, trace) {
     if (i === 2) { const done = 0.6 + 7 * pace[2] + FLY; return { done, hold: done + 1.1, len: done + 1.1 }; }
     return i === 3 ? { done: 2.9, hold: 4.2, len: 4.2 } : { done: 1.3, hold: 2.3, len: 2.3 };
   });
-  let W = 0, H = 0, small = false, scene = 4, time = scenes[4].hold, last = 4, begun = 0, frame = 0, started = false, whole = false, shown = "";
+  let W = 0, H = 0, small = false, scene = 4, time = scenes[4].hold, last = 4, before = 0, frame = 0, started = false, whole = false, shown = "";
 
   const at = () => {
     const w = small ? 50 : 90, h = small ? 37 : 58, gx = small ? Math.min(56, (W - 10) / 6) : 108, y1 = small ? 184 : 230, gy = small ? 48 : 72, top = small ? 74 : 92;
@@ -147,10 +150,12 @@ export function buildReplay(lang, trace) {
     }
   }
   function tick(now) {
-    begun ||= now; time = (now - begun) / 1000;
-    const s = scenes[scene];
+    const s = scenes[scene], dt = Math.min(0.1, (now - (before || now)) / 1000); before = now;
+    // Once the result is told, the desk waits for the reader. A scene played alone stays as it is, so it need not wait.
+    const waiting = scene < last && time >= s.done && time < s.hold;
+    time += dt * (waiting ? (s.hold - s.done) / readTime(x.say[scene].join(" "), lang) : RATE);
     if (scene === last && time >= s.hold) return rest(last);
-    if (time >= s.len) { scene += 1; begun = now; time = 0; }
+    if (time >= s.len) { scene += 1; time = 0; }
     draw(); frame = requestAnimationFrame(tick);
   }
   function label() { again.textContent = box.dataset.state !== "rest" ? x.skip : x.play; }
@@ -159,7 +164,7 @@ export function buildReplay(lang, trace) {
   function play(from, to) {
     started = true; whole = to > from;
     if (calm.matches) return rest(to);
-    cancelAnimationFrame(frame); scene = from; last = to; begun = 0; time = 0; box.dataset.state = "playing"; label(); draw(); frame = requestAnimationFrame(tick);
+    cancelAnimationFrame(frame); scene = from; last = to; before = 0; time = 0; box.dataset.state = "playing"; label(); draw(); frame = requestAnimationFrame(tick);
   }
   const skip = () => { started = true; rest(4); };
   again.onclick = () => (box.dataset.state !== "rest" ? skip() : play(0, 4));
