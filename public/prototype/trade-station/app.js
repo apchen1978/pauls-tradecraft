@@ -1,4 +1,4 @@
-import { STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, openItems, next, short, goodsPrice } from './case.js?v=1'
+import { STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=2'
 import { instruction, read, ask } from './run.js?v=2'
 
 const params=new URLSearchParams(location.search)
@@ -42,6 +42,33 @@ const three=(ai,sum,you)=>`<div class="three"><section><h3>${t('AI 查了什麼'
 const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`
 const missing=l=>join(l.map(k=>say2(MISS[k])))
 
+// One common zero-centred scale for all routes, not a forecast or a second scoring model.
+function productionCompare(){
+  const rows=compareRoutes(c)
+  const scale=Math.max(1,...rows.filter(r=>Number.isFinite(r.left)).map(r=>Math.abs(r.left)))
+  const bar=n=>{
+    if(!Number.isFinite(n))return ''
+    const w=Math.abs(n)/scale*100
+    return `<rect class="${n<0?'route-loss':'route-gain'}" x="${n<0?100-w:100}" y="3" width="${w}" height="8" rx="1.5"/>`
+  }
+  return `<div class="route-comparison">
+    <h4>${t('第一批盈虧 × 抵達天數','First-lot result × days to arrival')}</h4>
+    <div class="route-scale" aria-hidden="true"><span>${t('虧損','Loss')}</span><span>US$0</span><span>${t('剩餘','Surplus')}</span></div>
+    <ol class="route-results">${rows.map((r,i)=>{
+      const selected=r.id===c.choices.route
+      // A small nonzero result must not read as break-even after whole-dollar rounding.
+      const result=!Number.isFinite(r.left)?t('待核','Check input'):r.left!==0&&Math.abs(r.left)<.005?(r.left>0?'+':'−')+'<US$0.01':(r.left>0?'+':'')+(r.left!==0&&Math.abs(r.left)<.5?usd2(r.left):usd(r.left))
+      const duration=Number.isFinite(r.total)?r.total+' '+t('天','days'):t('待核','Check input')
+      return `<li data-route-result="${esc(r.id)}"${selected?' aria-current="true" class="route-selected"':''}>
+        <b class="route-name">${esc(c.routes[i].name)}</b>${selected?`<span class="route-choice">${t('已選','Selected')}</span>`:''}
+        <div class="route-result-meta"><strong class="route-result-value ${r.left<0?'is-loss':''}">${esc(result)}</strong><span class="route-result-days">${duration}</span></div>
+        <svg class="route-result-track" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><rect class="route-track-bg" width="200" height="14" rx="2"/>${bar(r.left)}<line class="route-zero" x1="100" x2="100" y1="0" y2="14" vector-effect="non-scaling-stroke"/></svg>
+      </li>`
+    }).join('')}</ol>
+    <small>${t('依目前數量、單價與費用試算。續單不重複計一次性費用。','Uses current quantity, price and costs. Repeat orders skip the one-off costs.')}</small>
+  </div>`
+}
+
 function headline(){
   const n=next(c),x=n.x
   return {
@@ -79,8 +106,8 @@ const VIEW={
       t(`照零售 ${val(c,'shelf')} ${esc(c.market.currency)}往回推，對方最多付得起 <b>${usd2(cap)}</b>${val(c,'price')>cap?'，你開的價太高了':''}`,`Working back from ${val(c,'shelf')} ${esc(c.market.currency)} on the shelf, the buyer can pay at most <b>${usd2(cap)}</b>${val(c,'price')>cap?'. Your price is too high':''}`)].filter(Boolean))}`,
     `<div class="fields">${field('price',t('你開的單價','Your unit price'),d)}${field('qty',t('這批數量','Quantity'),esc(c.product.unit))}</div>${items('deal')}`)},
   make:()=>{const d=days(c);return three(
-    `<p>${t('三種做法的費用和時間','Cost and time for three routes')} ${cite(c.routes[0].src)}</p>${list(c.routes.map(r=>`<b>${esc(r.name)}</b>${t('：開頭費用',': ')} ${usd(r.setup)}${t('',' up front')}${r.perUnit?t(`，每${esc(c.product.unit)}多 ${usd2(r.perUnit)}`,`, plus ${usd2(r.perUnit)} each`):''}${t('，','; ')}${left(money(c,{route:r.id}).left)}`))}`,
-    `<p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
+    `<p>${t('三種做法的費用和時間','Cost and time for three routes')} ${cite(c.routes[0].src)}</p>${list(c.routes.map(r=>`<b>${esc(r.name)}</b>${t('：開頭費用',': ')} ${usd(r.setup)}${t('',' up front')}${r.perUnit?t(`，每${esc(c.product.unit)}多 ${usd2(r.perUnit)}`,`, plus ${usd2(r.perUnit)} each`):''}`))}`,
+    `${productionCompare()}<p class="route-timeline-label">${t('已選方案的時程','Selected route timeline')}</p><p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
     pick('route',c.routes,c.choices.route)+items('make')+`<label class="ok-box"><input type="checkbox" data-approved ${c.choices.approved?'checked':''}> ${t('買方已核准樣品，可以開始生產','The buyer has approved the sample. Production can start')}</label>`)},
   ship:()=>{const m=money(c),n=openItems(c).length;return three(
     c.ship.facts.length?list(c.ship.facts.map(f=>esc(f.t)+' '+cite(f.src))):`<p>${t('還沒有查到進口規定。','No import rules found yet.')}</p>`,

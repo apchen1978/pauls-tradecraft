@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { check, money, breakEven, ceiling, days, ranked, next, openItems } from '../public/prototype/trade-station/case.js'
+import { check, money, breakEven, ceiling, days, compareRoutes, ranked, next, openItems } from '../public/prototype/trade-station/case.js'
 const load=()=>JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/jp-pet-bowl.json',import.meta.url),'utf8'))
 const near=(a,b,d=.01)=>assert.ok(Math.abs(a-b)<d,a+' vs '+b)
 
@@ -26,6 +26,21 @@ test('days follow the route',()=>{
   const c=load(); assert.equal(days(c).total,43)
   c.choices.route='new'; assert.equal(days(c).total,109); near(money(c).left,-1360)
 })
+test('production comparisons use current inputs and do not change the selected route',()=>{
+  const c=load(),before=JSON.stringify(c)
+  const rows=compareRoutes(c)
+  assert.deepEqual(rows.map(r=>r.id),['plain','label','new'])
+  assert.deepEqual(rows.map(r=>r.total),[25,43,109])
+  rows.forEach((r,i)=>near(r.left,[440,140,-1360][i]))
+  assert.equal(JSON.stringify(c),before)
+  c.choices.route='new';assert.deepEqual(compareRoutes(c),rows)
+  c.inputs.price.v=1.8
+  compareRoutes(c).forEach((r,i)=>near(r.left,[640,340,-1160][i]))
+  c.inputs.price.v=1.16
+  assert.equal(compareRoutes(c)[0].left,0)
+  c.inputs.qty.v=1001;near(compareRoutes(c)[0].left,.27)
+  c.inputs.qty.v=999;near(compareRoutes(c)[0].left,-.27)
+})
 test('the next step moves in the order of a deal and never skips an unknown',()=>{
   const c=load(); assert.equal(next(c).key,'pick')
   assert.equal(ranked(c)[0].at,0); assert.deepEqual(ranked(c)[0].why,['asia'])
@@ -48,6 +63,15 @@ test('six cases: complete, same numbers in both languages, no real company, no f
     for(const c of [a,b]){assert.deepEqual(check(c),[],id);assert.ok(c.product.moq>0&&c.inputs.qty.v>=c.product.moq,id);assert.equal(c.masked,true);assert.ok(money(c).left>0,id);assert.ok(c.inputs.price.v<=ceiling(c),id+' price is above what the buyer can pay')}
     const same=c=>JSON.stringify([Object.entries(c.inputs).map(([k,i])=>[k,i.v,i.basis,i.src,i.tiers]),c.routes.map(r=>[r.id,r.setup,r.perUnit,r.mouldDays,r.sampleDays,r.makeDays]),c.companies.map(x=>[x.buyer,x.category,x.imports,x.asia,x.source,x.barrier]),c.open.map(o=>[o.id,o.stop]),c.sources.map(s=>s.url)])
     assert.equal(same(a),same(b),id)
+    const before=JSON.stringify(a),rows=compareRoutes(a)
+    assert.deepEqual(rows,compareRoutes(b),id)
+    for(const r of rows){
+      const scenario={...a,choices:{...a.choices,route:r.id}}
+      assert.equal(r.left,money(scenario).left,id)
+      assert.equal(r.total,days(scenario).total,id)
+      assert.ok(Number.isFinite(r.left)&&Number.isFinite(r.total),id)
+    }
+    assert.equal(JSON.stringify(a),before,id)
     assert.doesNotMatch(JSON.stringify({...b,sources:b.sources.map(s=>({...s,url:''}))}),/[\u3400-\u9fff]/,id)
     assert.doesNotMatch(JSON.stringify(a)+JSON.stringify(b),/japell|doggyman|petio|richell|petsara|acus|b&d textiles|curtaincy|deconovo|nafees|design library|design-library|ebarza|ricardo|traveler.s choice|travelerchoice|aquaholic|gift ?market|premium.marketing|gopromotional|fulton|umbrella ?heaven|虛構|老闆|延米|貴司/i,id)
   }
