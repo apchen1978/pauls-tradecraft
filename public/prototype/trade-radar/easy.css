@@ -63,5 +63,8 @@
   #marketsFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px}
   .view-pick{padding:2px}
   #viewPick#viewPick button[data-view]{min-height:44px;padding:4px 17px;font-size:14.5px}
+  .is-easy .steps dl{margin-top:11px;padding-top:9px}
+  .is-easy .ans-who strong{font-size:22px}
+  .is-easy .ans-ask dd{font-size:16px}
 }
 @media print{#easyMore{display:none}}
