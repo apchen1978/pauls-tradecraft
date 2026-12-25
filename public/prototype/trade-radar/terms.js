@@ -89,14 +89,16 @@ export function renderTerms(host,state){
 function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
   const stop=zh?'。':'. ', and=zh?'；':'; '
   // One plain sentence: what you changed, then what it did to the first company.
-  const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);return zh?`${esc(f.name)}從「${esc(say(f,change.raw[k],zh))}」改成「${esc(say(f,f.raw,zh))}」`:`${esc(f.name)} from “${esc(say(f,change.raw[k],zh))}” to “${esc(say(f,f.raw,zh))}”`}).join(zh?'，':', ')
+  const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);const was=esc(say(f,change.raw[k],zh)),now=esc(say(f,f.raw,zh)),brief=was.length+now.length<(zh?16:26)
+    // Two long option names in one line bury the point, so only short ones show what it was before.
+    return zh?`${esc(f.name)}${brief?`從「${was}」`:''}改成「${now}」`:`${esc(f.name)}${brief?` from “${was}”`:''} to “${now}”`}).join(zh?'，':', ')
   if(market==='uk') return (diff?t('You changed ','你把')+diff+stop:'')+t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')
   const before=change.out?change.out.split(','):[]
   const gone=excluded.filter(id=>!before.includes(id)).map(nameOf), back=before.filter(id=>!excluded.includes(id)).map(nameOf)
   const what=[diff?t('You changed ','你把')+diff:'',gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
   if(!what) return ''
   const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?gapsOf(from):''
-  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first. ',' 不再排第一，因為')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
+  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first. ',' 不再排第一：')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
     :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
 }
 

@@ -1,10 +1,11 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
-import { renderTerms, bindTerms, termsChanged } from './terms.js?v=6'
+import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=5'
-import { renderDial, slideRows, pointAt } from './radar-dial.js?v=1'
+import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
+import { unmet } from './reasons.js?v=1'
 import { askOf } from './next-answer.js?v=2'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=8'
@@ -427,7 +428,7 @@ const supplyLabels=r=>r.supplyUnmodeled ? [t('Supply not tested','這家沒做�
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
   audit:t('Audit requirement unresolved','驗廠條件尚未符合'),
   mix:t('Mixed colours required for this trial','此通路試單需可混色'),
-  width:t('Roll width does not match (53 or 106 cm)','它要的卷寬你供不了（53／106 公分）'),
+  width:t('Roll width does not match','卷寬不合'),
   fire:t('Commercial fire test report required','缺少商用防火測報'),
   form:t('Buys a different form (fabric vs finished)','收的供貨形式不同（布料／成品）'),
   wash:t('Wash test report required','缺少洗滌測試報告'),
@@ -662,6 +663,8 @@ const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company
 // The company panel, the side-by-side view and the brief use that same question for the company the desk names,
 // or, when the desk names none (the umbrella desk), for the company the answer card puts first.
 const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
+// The terms as they stand on the page, for the sentence that explains a change.
+const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
 function terms() {
   const id=deskMarket(), uk=id==='uk'
   const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
@@ -673,7 +676,7 @@ function terms() {
   const nameOf=x=>seenNames.get(x)??x
   // The backpack walkthrough keeps the controls inside its own desk until the list opens.
   const {why}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,
-    lead:lead&&{id:lead.id},gapsOf:x=>{const r=rows.find(v=>v.id===x);return r?.supplyGaps?.length?supplyLabels(r).join(zh?'、':'; '):''}})
+    lead:lead&&{id:lead.id},gapsOf:x=>unmet(routes?.find(r=>r.buyer?r.buyer===x:r.id===(x.startsWith('sg')?'sg':'ae')),offerNow(),zh)})
   if(termsChanged()) markStep(2,id)
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')

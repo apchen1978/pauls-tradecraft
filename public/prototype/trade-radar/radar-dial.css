@@ -6,11 +6,10 @@
 .steps .dial button{position:absolute;left:8px;top:6px;min-height:32px;padding:3px 11px;border:1px solid #ffffff33;border-radius:999px;background:#0b2f2ab8;color:#dcece6;font-size:12px;font-weight:550}
 .dial button:hover{border-color:#ffe0a6;color:#fff}
 .dial button[hidden]{display:none}
-.steps.has-dial dl{grid-template-columns:auto minmax(0,1fr);transition:opacity .5s}
+.steps.has-dial dl{grid-template-columns:auto minmax(0,1fr)}
 .steps.has-dial dl>.ans-why{grid-column:1/-1;margin-top:7px;padding:0;border:0}
 .steps.has-dial .ans-why dt{display:inline;margin-right:8px}
 .steps.has-dial .ans-why dd{display:inline}
-.steps.dial-wait dl{opacity:.32}
 @media(max-width:1279px){.steps.has-dial dl{grid-template-columns:minmax(180px,.8fr) minmax(0,1.3fr)}.steps.has-dial{padding-left:350px}.dial{width:336px}}
 @media(max-width:980px){
   .steps.has-dial{padding:0 14px 13px;min-height:0}
@@ -29,5 +28,4 @@
   #hero{position:relative}
   #hero .radar-actions{position:absolute;right:4px;top:2px;width:auto}
 }
-@media(prefers-reduced-motion:reduce){.steps.has-dial dl{transition:none}}
 @media print{.dial{display:none}.steps.has-dial{padding-left:20px}}
