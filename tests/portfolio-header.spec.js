@@ -117,3 +117,27 @@ for (const width of [390, 1440]) {
     });
   }
 }
+
+for (const width of [390, 1440]) {
+  for (const lang of ["zh", "en"]) {
+    test(`business cover gallery is accessible at ${width}px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/?lang=${lang}&view=arts#showcase-gallery`);
+      await expect(page.locator("#showcase-gallery")).toContainText("86");
+      await expect(page.locator("#showcase-collection > div:first-child > span")).toContainText("86");
+      await page.goto(`/gallery/?lang=${lang}#business-covers`);
+      await expect(page.locator("#subtitle")).toContainText("86");
+      const buttons = page.locator("#business-cover-wall button");
+      await expect(buttons).toHaveCount(4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      for (let i = 0; i < 4; i++) {
+        await buttons.nth(i).click();
+        await expect(page.locator("#viewer")).toBeVisible();
+        await expect.poll(() => page.locator("#viewer-image").evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(page.locator("#viewer")).not.toBeVisible();
+      }
+      await expect(page.locator("#business-cover-link")).toHaveAttribute("href", `/?lang=${lang}&view=business#one-deal`);
+    });
+  }
+}
