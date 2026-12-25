@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 267979, meshes: 149 }),
+  scene: Object.freeze({ vertices: 268577, meshes: 149 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -160,5 +160,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-26", change: "caps raised by Paul (vertices 263,000 -> 290,000, meshes 150 -> 160); no scene change, so the measured totals are unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-26", change: "barista robots and back-bar workbench craft pass (Paul): terminate robot side seams flush at the head ring, add curved pill rear cooling vents and charge indicator bar, chamfered ear cups, antenna collar and woven scarf drape; upgrade espresso machine with turned walnut portafilter handles, cream brass-bezel pressure gauge, chrome button rims and steam-wand grip; add silicone tamping mat, hollow knock box with coffee bed, turned walnut tamper and bristle brush; add digital coffee scale, glass server with brewed coffee, ceramic V60 dripper, charcoal barista prep mat and softly pleated hanging linen towels (+5,351 vertices, +2 merged batches for back-bar beans/scarf, opening draw calls unchanged at 75 / 65)", vertices: 267851, meshes: 148, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-26", change: "counter receipt printer (Paul: tap it and a slim receipt prints, with the mood line): a black body, champagne lid, feed button and status light join the existing batches, plus one paper-strip mesh that stays hidden until printed; +128 vertices, +1 mesh, opening draw calls unchanged", vertices: 267979, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "back-bar prep cups natural layout (Paul): replace the four equal-spaced scaled cups with two stacked 24-segment espresso demitasses, an inverted wide-bowl latte cup draining rim-down, a 24-segment flared glass tasting cup and a straight-sided ceramic mug on a ribbed silicone prep mat (+598 vertices, meshes and opening draw calls unchanged at 149 / 75 / 65)", vertices: 268577, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

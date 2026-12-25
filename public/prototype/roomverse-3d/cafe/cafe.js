@@ -1505,14 +1505,50 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       part("paper", new THREE.ConeGeometry(0.054, 0.074, 20, 1, true).rotateX(Math.PI).translate(px, dy + 0.042, z), { tile: 1 });
       part("beans", new THREE.CylinderGeometry(0.032, 0.016, 0.016, 16).translate(px, dy + 0.032, z), { tile: 1 });
     }
-    // Charcoal silicone barista prep mat so the white ceramic prep cups read crisply off the marble back bar.
+    // Charcoal silicone barista prep mat with drainage ribs so the white ceramic prep cups read crisply off the marble back bar.
     const prepMatY = y + 0.004;
     slab("black", [0.51, 1.13], [y, prepMatY], [z - 0.082, z + 0.082], { tile: 1 });
     for (const bx of [0.51, 1.124]) slab("black", [bx, bx + 0.006], [prepMatY, prepMatY + 0.0025], [z - 0.082, z + 0.082], { tile: 1 });
     for (const bz of [z - 0.082, z + 0.076]) slab("black", [0.51, 1.13], [prepMatY, prepMatY + 0.0025], [bz, bz + 0.006], { tile: 1 });
+    for (let r = 0; r < 3; r++) {
+      const rz = z - 0.034 + r * 0.034;
+      slab("black", [0.525, 1.115], [prepMatY, prepMatY + 0.0008], [rz - 0.002, rz + 0.002], { tile: 1 });
+    }
     registerSupport("barista-prep-mat-on-backbar", "rest", { base: { x: 0.82, y, z, radius: 0.08 }, surface: backBarSupport });
-    // Cups progress from espresso to mug; the third is glass. Handles face right but each leans its own few degrees (Paul 2026-12-14: more natural), and no two are on the same line.
-    for (const [x, scale, material, yaw, dz] of [[0.58, 0.9, "ceramic", 0.2, 0.004], [0.72, 1.1, "ceramic", -0.3, -0.005], [0.88, 1.22, "glass", 0.35, 0.003], [1.05, 1.32, "ceramic", -0.15, -0.004]]) ceramicCup({ x, y: prepMatY, z: z + dz, scale, saucer: false, spoon: false, material, detail: "small", yaw });
+    // Natural barista prep layout: (1) two nested espresso demitasses stacked on the left, (2) a wide tulip latte bowl resting upside-down to drain, (3) a smooth glass tasting cup, and (4) a straight-sided mug on the right.
+    {
+      const addPrepCup = (pts, segs, cx, cy, cz, { mat = "ceramic", flip = false, handlePts = null, yaw = 0 } = {}) => {
+        const g = weldSmooth(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), segs));
+        if (flip) g.rotateX(Math.PI);
+        part(mat, g.translate(cx, cy, cz), { tile: 1 });
+        if (handlePts) {
+          const curve = new THREE.CatmullRomCurve3(handlePts.map(([dx, dy]) => {
+            const hy = flip ? -dy : dy;
+            return new THREE.Vector3(cx + dx * Math.cos(yaw), cy + hy, cz + dx * Math.sin(yaw));
+          }));
+          part(mat, new THREE.TubeGeometry(curve, 14, 0.0042, 8, false), { tile: 1 });
+        }
+      };
+      // 1. Stacked espresso pair (demitasse profile, 24 segments)
+      const espPts = [[0, 0.001], [0.017, 0.001], [0.0195, 0.004], [0.022, 0.012], [0.0275, 0.044], [0.0285, 0.049], [0.0268, 0.051], [0.0245, 0.049], [0.020, 0.015], [0.015, 0.009], [0, 0.009]];
+      const espGrip = [[0.026, 0.041], [0.040, 0.042], [0.048, 0.033], [0.046, 0.020], [0.036, 0.014], [0.023, 0.017]];
+      addPrepCup(espPts, 24, 0.585, prepMatY, z + 0.008, { handlePts: espGrip, yaw: 0.42 });
+      addPrepCup(espPts, 24, 0.587, prepMatY + 0.030, z + 0.005, { handlePts: espGrip, yaw: -0.48 });
+
+      // 2. Inverted wide-bowl latte cup draining rim-down on the mat
+      const lattePts = [[0, 0.002], [0.021, 0.002], [0.0225, 0.0004], [0.025, 0.0004], [0.0265, 0.004], [0.035, 0.017], [0.043, 0.036], [0.0455, 0.054], [0.045, 0.058], [0.0428, 0.059], [0.0408, 0.057], [0.0385, 0.038], [0.030, 0.020], [0.021, 0.012], [0, 0.011]];
+      const latteGrip = [[0.042, 0.048], [0.056, 0.050], [0.065, 0.041], [0.063, 0.027], [0.051, 0.019], [0.036, 0.021]];
+      addPrepCup(lattePts, 24, 0.77, prepMatY + 0.059, z - 0.007, { flip: true, handlePts: latteGrip, yaw: 2.38 });
+
+      // 3. Smooth 24-segment flared glass tasting cup (handleless, with thick glass base)
+      const glassPts = [[0, 0.001], [0.024, 0.001], [0.0255, 0.004], [0.030, 0.058], [0.0325, 0.064], [0.0305, 0.0655], [0.0285, 0.0635], [0.0245, 0.014], [0.020, 0.010], [0, 0.010]];
+      addPrepCup(glassPts, 24, 0.945, prepMatY, z + 0.012, { mat: "glass" });
+
+      // 4. Straight-sided cylindrical stoneware mug on the right
+      const mugPts = [[0, 0.001], [0.031, 0.001], [0.0335, 0.004], [0.0345, 0.078], [0.0355, 0.082], [0.0335, 0.0835], [0.0312, 0.0815], [0.030, 0.012], [0.026, 0.008], [0, 0.008]];
+      const mugGrip = [[0.034, 0.068], [0.052, 0.069], [0.059, 0.054], [0.059, 0.032], [0.050, 0.020], [0.033, 0.022]];
+      addPrepCup(mugPts, 24, 1.062, prepMatY, z - 0.008, { handlePts: mugGrip, yaw: 2.72 });
+    }
     for (let i = 0; i < 3; i++) part("ceramic", new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.061, 0.008], [0.062, 0.012]].map(([r, h]) => new THREE.Vector2(r, h)), 16).translate(1.2, y + i * 0.012, z), { tile: 1 });
     part("ceramic", new THREE.CylinderGeometry(0.023, 0.023, 0.075, 12, 1, true).translate(1.34, y + 0.038, z), { tile: 1 });
     for (let i = 0; i < 5; i++) part("steel", rodGeometry([1.33 + i * 0.004, y + 0.015, z], [1.30 + i * 0.01, y + 0.13, z + 0.006], 0.0015, 5), { tile: 1 });
