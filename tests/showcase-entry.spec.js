@@ -17,7 +17,7 @@ for (const width of [390, 768, 1440]) {
       await page.goto(`/?lang=${lang}#showcase`);
       await page.locator("#showcase details:has(article) > summary").click();
       const section = page.locator("#showcase");
-      await expect(section.getByRole("heading", { level: 2 })).toHaveText(lang === "zh" ? loose("沉浸典藏", { exact: true }) : "Immersive Collection");
+      await expect(section.getByRole("heading", { level: 2 })).toHaveText(lang === "zh" ? loose("走進房間，看畫，聽音樂", { exact: true }) : "Walk into a room, see the paintings, hear the music");
       await expect(section.locator("article")).toHaveCount(destinations.length);
       for (const [index, destination] of destinations.entries()) {
         const card = section.locator("article").nth(index);
@@ -67,12 +67,12 @@ for (const width of [390, 768, 1440]) {
       await section.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `output/showcase-entry/after-${lang}-${width}.png` });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      const start = section.getByRole("link", { name: loose(lang === "zh" ? "從《街角的秘密》開始" : "Try Secrets on the Corner") });
+      // Paul 2026-12-25: the suggested start is Room 04, Shanghai, Slowly.
+      const start = section.getByRole("link", { name: loose(lang === "zh" ? "從 Room 04 上海·慢板開始" : "Start with Room 04, Shanghai, Slowly") });
       const popupPromise = page.waitForEvent("popup");
       await start.click();
       const popup = await popupPromise;
-      await expect(popup).toHaveURL(url => url.pathname === "/prototype/secrets-on-the-corner/" && url.searchParams.get("lang") === lang);
-      await expect(popup.locator("h1")).toContainText(lang === "zh" ? "街角的秘密" : "Secrets on the Corner");
+      await expect(popup).toHaveURL(url => url.pathname === "/prototype/roomverse-3d/cafe/" && url.searchParams.get("lang") === lang);
       await popup.close();
     });
   }

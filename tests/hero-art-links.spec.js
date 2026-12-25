@@ -9,7 +9,7 @@ for (const lang of ["zh", "en"]) {
       const hero = page.locator("section").first();
       const gallery = page.locator('#explore-work a[href*="view=arts"]');
       await expect(gallery).toHaveCount(1);
-      await expect(gallery).toContainText(lang === "zh" ? "藝文典藏" : "Arts collection");
+      await expect(gallery).toContainText(lang === "zh" ? "AI 藝文特區" : "AI Arts");
       await expect(hero.locator("a")).toHaveCount(2);
       await expect(hero.locator(".hero-start")).toHaveAttribute("href", `/prototype/trade-radar/?lang=${lang}`);
       await expect(hero.locator(".hero-proof")).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-summary-title`);

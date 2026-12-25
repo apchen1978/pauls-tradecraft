@@ -33,6 +33,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .lead { font-size: 14px; }
 }
 #title::before { content: "PAUL × AI   /   "; }
+/* Chinese page: the Chinese name is the big title; the English "The Gallery" wordmark stays on the English page only (Paul 2026-12-25 review). */
+html:lang(zh) .intro .masthead { display: none; }
+html:lang(zh) #title { font: 600 clamp(34px, 5.6vw, 64px)/1.15 "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif; letter-spacing: .04em; color: inherit; }
+html:lang(zh) #title::before { display: block; margin-bottom: 10px; font: 650 12px/1.4 system-ui, sans-serif; letter-spacing: .15em; color: var(--gold); content: "PAUL × AI"; }
+.about-note { width: 100%; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 #hint { color: var(--muted); }
 .exhibition { border-top: 1px solid var(--line); padding-top: 34px; margin-bottom: 68px; }
 .section-heading { display: flex; align-items: baseline; gap: 40px; justify-content: space-between; margin-bottom: 26px; }
@@ -101,6 +106,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot .cross-link { gap: 8px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
 .sound-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
 .sound-link::after { content: "→"; transition: transform .2s ease; }
+/* The Lyrics Generator link already ends in ↗ (it opens another site), so it takes no second arrow. */
+#lyrics-link::after { content: none; }
 .sound-link:hover, .sound-link:focus-visible { background: rgba(240, 195, 106, .2); }
 .sound-link:hover::after { transform: translateX(3px); }
 .foot .cross-link::after { content: "→"; transition: transform .2s ease; }

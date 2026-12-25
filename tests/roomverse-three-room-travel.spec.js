@@ -9,8 +9,8 @@ const URLS = {
 };
 const TITLES = {
   room01: "Room 01｜客廳",
-  room02: "Room 02｜Brooklyn Studio",
-  room03: "Room 03｜Bay Area Kitchen",
+  room02: "Room 02｜布魯克林套房",
+  room03: "Room 03｜灣區廚房",
 };
 const ROOM04_TITLE = "Room 04｜上海·慢板"; // Room 04 joined the shared chooser: every one of these three rooms now offers the other two AND Room 04 (it is listed, but it is not one of the three rooms this spec drives)
 const CHOOSER_CARDS = 3;

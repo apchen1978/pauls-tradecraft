@@ -52,7 +52,7 @@ test("lists each release once and defers all music modules and piano samples unt
   await expect(page.locator(".track-card")).toHaveCount(musicTracks.length);
   await expect(page.locator(".track-cover")).toHaveCount(musicTracks.length);
   await expect(page.locator(".track-cover img")).toHaveCount(musicTracks.length);
-  await expect(page.locator("#featured-list h3")).toHaveText(["布魯克林窗台"]);
+  await expect(page.locator("#featured-list h3")).toHaveText(["追劇夜"]);
   await expect(page.locator("#recent-list h3").first()).toHaveText("拂曉列車");
   await expect(page.locator("#recent-list h3").nth(1)).toHaveText("十里洋場 · 無小號版");
   await expect(page.locator("#recent-list h3").nth(2)).toHaveText("雨霽首班車");

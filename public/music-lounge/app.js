@@ -22,7 +22,6 @@ for (const [id, key] of Object.entries({
   title: "title",
   subtitle: "subtitle",
   split: "split",
-  credit: "credit",
   hint: "hint",
   "featured-title": "featured",
   "featured-note": "featuredNote",
@@ -70,11 +69,11 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "featured", ids: ["brooklyn-windowsill"] },
+  { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
   { id: "recent", ids: ["a-window-before-dawn", "bund-swing-no-trumpet", "first-train", "a-light-left-on", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
-  { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
+  { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
+  { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
 
 // Brooklyn Windowsill lets the visitor pick the melody voice on its card (Paul 2026-11-27); ?lead= in the address still works.
@@ -528,7 +527,8 @@ function makeTrackCard(track) {
     actions.append(link);
   }
   if (video) addLink(video, lang === "en" ? "Watch film" : "看影片");
-  const room = ROOM_HREF[track.rooms[0]];
+  // "Enter room" opens the room the track was written for (home), not simply the first room it plays in.
+  const room = ROOM_HREF[track.home || track.rooms[0]];
   if (room) addLink(room + "?lang=" + lang, lang === "en" ? "Enter room" : "進房間");
   top.append(heading, actions);
 

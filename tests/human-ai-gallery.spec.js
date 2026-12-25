@@ -160,9 +160,9 @@ for (const width of [390, 768, 1440]) {
       await page.goto(url(lang));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[lang].title);
       await expect(page.locator("#subtitle")).toHaveText(COLLECTION[lang].subtitle);
-      await expect(page.locator("#lyrics article.painting")).toHaveCount(27);
+      await expect(page.locator("#lyrics article.painting")).toHaveCount(13);
       const ids = await page.locator("article.painting").evaluateAll(cards => cards.map(card => card.dataset.piece));
-      expect(ids.sort()).toEqual([...PIECES.filter(p => !p.id.startsWith("lyrics-")).map(p => p.id), ...LYRICS_COVERS].sort());
+      expect(ids.sort()).toEqual(PIECES.map(p => p.id).sort());
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
       await expect(page.locator("#solo h3")).toHaveText([PIECES[2].title[lang], PIECES[3].title[lang]]);

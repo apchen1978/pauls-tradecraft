@@ -156,7 +156,7 @@ test("Room 04 Codex art: the clock hands show the real time, series night has on
 
 test("Room 04 switches language and keeps the choice in the address", async ({ page }) => {
   await open(page, 1440);
-  await expect(page.locator("#subtitle")).toHaveText("上海·慢板");
+  await expect(page.locator("#subtitle")).toHaveText("上海的一間咖啡館");
   await page.locator("#lang").click();
   await expect(page.locator("#subtitle")).toHaveText("A cafe in Shanghai");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

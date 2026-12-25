@@ -505,7 +505,7 @@ test("ROOMVERSE 3D is promoted to Showcase (no longer in Garage) and links in th
 });
 
 test("homepage Showcase: ROOMVERSE 3D is a formal work with its tag, cover and a link in the visitor's language", async ({ page }) => {
-  for (const [lang, title, tag] of [["zh", "一間房，一種光。", "ROOMVERSE · 空間幻境　館藏"], ["en", "One room, one light.", "ROOMVERSE 3D · Gallery"]]) {
+  for (const [lang, title, tag] of [["zh", "一間房，一種光。", "ROOMVERSE · 四間房"], ["en", "One room, one light.", "ROOMVERSE · Four rooms"]]) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto(`/?lang=${lang}#showcase`);

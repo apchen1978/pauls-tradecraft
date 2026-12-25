@@ -6,19 +6,19 @@ import { useLang } from "../i18n.jsx";
 // from the Showcase data, so no new pictures are added; the full Showcase stays where it is.
 const copy = {
   zh: {
-    eyebrow: "沉浸典藏 · IMMERSIVE",
+    eyebrow: "AI 藝文特區 · ROOMVERSE",
     headline: "商業，也可以被走進去。",
     body: "我把待過的行業的底層思維，做成工具鏈和展示。ROOMVERSE 四間房是其中一個例子：它來自我做過的家居行業，也展示 AI 人機協作能畫、能作曲，把腦中的想法具象化。這就是 AI+：「+」後面，可以是各行各業、各種不同的能力。看的時候可以想想：換成你的行業，這套思維會長成什麼樣子？",
     open: "走進 ROOMVERSE",
-    all: "看完整沉浸典藏",
+    all: "看完整 AI 藝文特區",
     note: "插畫示意 · 人機協作，非實際販售商品。",
   },
   en: {
-    eyebrow: "IMMERSIVE COLLECTION",
+    eyebrow: "AI ARTS · ROOMVERSE",
     headline: "Business you can walk into.",
     body: "I turned how I think in the trades I worked in into a toolchain and showcases. The four ROOMVERSE rooms are one example: they come from the home-decor trade, and they also show what human-AI collaboration can paint and compose, making an idea in my head something you can see. That is AI+: whatever comes after the “+” can be any industry, any skill. As you look, ask yourself: in your industry, what would this way of thinking turn into?",
     open: "Step into ROOMVERSE",
-    all: "See the full collection",
+    all: "See all of AI Arts",
     note: "Illustrated study · human-AI build; not products for sale.",
   },
 };

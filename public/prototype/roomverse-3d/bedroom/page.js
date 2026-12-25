@@ -3,7 +3,7 @@ import { initTravelDoor } from "../travel-door.js?v=7";
 const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看其他房間" }, en: { button: "Travel to another room", bubble: "Explore other rooms" } };
 const COPY = {
   zh: {
-    title: "Room 02｜Brooklyn Studio",
+    title: "Room 02｜布魯克林套房",
     lead: "紅磚樓的燈一盞盞亮起。挑一張黑膠，坐在窗邊，從六種光影裡選一個今晚的布魯克林。",
     enter: "進來房間待一會", loading: "房間準備中…", failed: "這台裝置打不開 3D。",
     note: "插畫示意｜人機協作空間習作。下方可自由替換主牆、織品、窗飾與掛畫，或一鍵隨機重組；窗景與海報皆為概念創作，非實際地點或商品。",

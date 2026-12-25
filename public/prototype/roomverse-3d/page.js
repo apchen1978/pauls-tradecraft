@@ -5,14 +5,14 @@ const COPY = {
   zh: {
     title: "換一道光，\n房間就換了心情",
     lead: "試試清晨的光，或午後的雨。換一面牆、一張地毯，再選窗簾和掛畫。拖一下轉動房間，或點「看電視牆」。",
-    enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D，先看看上面的房間圖。",
+    enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D。先看看這張房間圖，或在 YouTube 看完整影片。",
     note: "插畫示意｜人機協作空間習作。家具、畫作與織品先以插畫定調，再轉譯為 3D 幾何與即時光影互動；非實際販售商品，真實色澤與質感以現場樣品與光線為準。",
     home: "⌂ 作品集首頁", homeLabel: "回到作品集首頁", portal: "看看其他房間", portalHint: "選一間繼續逛。", lang: "EN", open: "點我變風格 ▸", close: "收起 ◂", fullScreen: "全螢幕", exitFullScreen: "退出",
   },
   en: {
     title: "One room, many ways to come home",
     lead: "Try morning light or a rainy afternoon. Choose the walls, rug, curtains and art. Drag to turn the room, or tap ‘Turn to the TV wall’.",
-    enter: "Come sit in the living room", loading: "Setting up the room…", failed: "3D can't open on this device; the picture above shows the room.",
+    enter: "Come sit in the living room", loading: "Setting up the room…", failed: "3D can't open on this device. See the room in this picture, or watch the full film on YouTube.",
     note: "Illustrated study created with AI. Drawings guided the furniture, fabrics and artwork. Code brings the room and its changing light to life. For real interiors, check samples in the light of the room.",
     home: "⌂ Portfolio home", homeLabel: "Back to portfolio home", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", lang: "中", open: "Tap to restyle ▸", close: "Hide ◂", fullScreen: "Full screen", exitFullScreen: "Exit",
   },
@@ -61,6 +61,7 @@ function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
+  if ($("roomNo")) $("roomNo").textContent = lang === "en" ? "Room 01 · Living Room" : "Room 01 · 客廳";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   updatePaintingLink();
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
