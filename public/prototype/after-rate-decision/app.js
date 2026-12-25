@@ -63,10 +63,43 @@ function renderProtect(s,x,p){
   showLimit("discount",p.discount,"%",l=>{const diff=Math.round((l.value-s.discount)*100)/100;return en?(diff<0?"Reduce current concession by "+Math.abs(diff).toFixed(2)+" pp.":"Remaining room "+diff.toFixed(2)+" pp."):(diff<0?"需收回目前讓價 "+Math.abs(diff).toFixed(2)+" 個百分點":"距目前尚有 "+diff.toFixed(2)+" 個百分點")});
   showLimit("share",p.share,"%",()=>t.shareLimitNote);showLimit("fx",p.minFx,"",()=>en?"Holding concession and tariff share unchanged":"讓價與關稅分攤不變");
 }
+// A horizontal waterfall: every leg starts at the last balance, on one scale that
+// includes zero, the target and every cumulative balance (including losses).
+// Geometry uses SVG attributes so the site's restrictive CSP remains intact.
+function renderBridge(drivers,x,p){
+  const t=strings[lang],en=lang==="en",rows=[{key:"base",label:t.baseContribution,from:0,to:x.baseProfit,amount:x.baseProfit,total:true}];
+  let balance=x.baseProfit;
+  for(const [key,value] of drivers){
+    const prior=balance;balance+=value;
+    rows.push({key,label:t[key+"Driver"],from:prior,to:balance,amount:value,total:false});
+  }
+  rows.push({key:"scenario",label:t.currentContribution,from:0,to:x.profit,amount:x.profit,total:true});
+  const values=[0,p.target,...rows.flatMap(r=>[r.from,r.to])],low=Math.min(...values),high=Math.max(...values),span=high-low||1;
+  const pos=n=>6+988*(n-low)/span;
+  const svgEl=(tag,attrs)=>{const node=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [key,val] of Object.entries(attrs))node.setAttribute(key,String(val));return node};
+  $("bridge-legend").textContent=(en?"Dashed: target ":"虛線：目標 ")+currency(p.target)+(en?" · Thin: zero · Each change starts at the preceding balance.":" · 細線：零 · 每項變動承接上一段餘額。");
+  const list=rows.map(r=>{
+    const li=document.createElement("li"),caption=document.createElement("div"),label=document.createElement("span"),val=document.createElement("b");
+    li.dataset.bridgeKey=r.key;li.dataset.from=String(r.from);li.dataset.to=String(r.to);
+    if(r.total)li.classList.add("bridge-total");
+    label.textContent=r.label;val.textContent=r.total?currency(r.amount):delta(r.amount);caption.className="bridge-caption";caption.append(label,val);
+    const track=svgEl("svg",{viewBox:"0 0 1000 16",preserveAspectRatio:"none",class:"bridge-track","aria-hidden":"true"});
+    const a=pos(r.from),b=pos(r.to),tone=r.key==="base"?"base":r.amount<0?"loss":r.amount>0?"gain":"unchanged";
+    track.append(svgEl("rect",{class:"bridge-rail",x:6,y:3,width:988,height:10,rx:3}),svgEl("line",{class:"bridge-zero",x1:pos(0),x2:pos(0),y1:0,y2:16,"vector-effect":"non-scaling-stroke"}));
+    track.append(svgEl("rect",{class:"bridge-bar "+tone,x:Math.min(a,b),y:3,width:Math.abs(b-a),height:10,rx:2}));
+    // Endpoints remain identifiable even for a tiny or zero amount; never exaggerate bar width.
+    track.append(svgEl("line",{class:"bridge-end "+tone,x1:b,x2:b,y1:3,y2:13,"vector-effect":"non-scaling-stroke"}));
+    track.append(svgEl("line",{class:"bridge-target",x1:pos(p.target),x2:pos(p.target),y1:0,y2:16,"vector-effect":"non-scaling-stroke"}));
+    li.append(caption,track);return li;
+  });
+  $("drivers").replaceChildren(...list);
+  $("bridge-gap").textContent=p.headroom<0?t.gapShort+" "+currency(-p.headroom):p.headroom===0?(en?"Exactly at target.":"剛好達到目標。"):t.gapGood+" "+currency(p.headroom);
+  $("bridge-gap").classList.toggle("bridge-deficit",p.headroom<0);
+}
 function clearOrder(){
   $("input-error").hidden=false;$("input-error").textContent=strings[lang].invalid;document.querySelector("[data-t=businessSub]").textContent=strings[lang].invalid;document.querySelector("[data-t=tariffNote]").textContent=strings[lang].invalid;$("protect-margin").classList.remove("margin-fail");
   for(const id of ["revenue","interest","profit","revenue-delta","interest-delta","profit-delta","biggest","base-contribution","current-contribution","target-contribution","target-gap","discount-limit","share-limit","fx-limit","tariff-breakdown"])$(id).textContent="—";
-  $("margin-status").textContent=strings[lang].invalid;$("gap-label").textContent=strings[lang].targetContribution;for(const id of ["discount-limit-note","share-limit-note","fx-limit-note","business-insight"])$(id).textContent="";$("drivers").replaceChildren();promptText="";$("ai-prompt").value="";invalidateCopy();
+  $("margin-status").textContent=strings[lang].invalid;$("gap-label").textContent=strings[lang].targetContribution;for(const id of ["discount-limit-note","share-limit-note","fx-limit-note","business-insight"])$(id).textContent="";$("drivers").replaceChildren();$("bridge-legend").textContent="";$("bridge-gap").textContent="";$("bridge-gap").classList.remove("bridge-deficit");promptText="";$("ai-prompt").value="";invalidateCopy();
 }
 function render(){
   const s=readScenario(),o=s.order,t=strings[lang],en=lang==="en";renderStock(s);
@@ -85,7 +118,7 @@ function render(){
   $("tariff-breakdown").textContent=(en?"Buyer burden: USD ":"買方負擔：USD ")+num(x.buyerTariffUSD,2)+(en?" · Seller burden: ":"；賣方負擔：")+currency(x.sellerTariff);
   const drivers=Object.entries(x.drivers),max=Math.max(...drivers.map(([,v])=>Math.abs(v)));
   $("biggest").textContent=max===0?(en?"No change from baseline.":"與基準無差異。"):t.biggestLabel+drivers.filter(([,v])=>Math.abs(v)===max).map(([key,v])=>t[key+"Driver"]+" "+delta(v)).join(en?" / ":"、");
-  $("drivers").replaceChildren(...drivers.map(([key,v])=>{const li=document.createElement("li"),label=document.createElement("span"),val=document.createElement("b");label.textContent=t[key+"Driver"];val.textContent=delta(v);li.append(label,val);return li}));
+  renderBridge(drivers,x,p);
   $("business-insight").textContent=s.share===0&&s.tariff>0?(en?"The buyer pays the assumed tariff, but may still request a concession. Confirm terms before promising a price.":"即使由買方負擔關稅，也可能要求讓價。先確認成本分攤及報價條件，再作承諾。"):(en?"Tariff allocation or concessions may outweigh a rate move. Each assumption is independent.":"關稅分攤或讓價可能遠超一碼升息的影響；每項假設獨立。");
   renderProtect(s,x,p);promptText=negotiationPrompt({scenario:s,result:x,limits:p,lang});$("ai-prompt").value=promptText;$("copy-prompt").disabled=!$("copy-approved").checked;
 }
