@@ -102,7 +102,7 @@ export default function About() {
             </details>
           </motion.div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-24">
             <figure ref={portrait} className="aspect-[4/5] max-md:aspect-[5/3] glass-card hairline-gradient relative overflow-hidden rounded-card bg-[#070B14]">
               {(nearby || typeof IntersectionObserver === "undefined") && (
                 <CoverImage
@@ -131,7 +131,7 @@ export default function About() {
                   className="flex flex-col items-center gap-1.5 px-1 py-2 text-center"
                 >
                   <span className="font-semibold">{s.value}</span>
-                  <span className="text-xs leading-snug text-ondark/85">{s.label}</span>
+                  <span className="text-[.8125rem] leading-snug text-ondark/85">{s.label}</span>
                 </motion.div>
               ))}
             </div>
