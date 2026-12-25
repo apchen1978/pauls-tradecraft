@@ -17,7 +17,7 @@ const COPY = {
     fullScreen: "全螢幕", exitFullScreen: "退出", portal: "傳送門", viewsLabel: "選擇視角",
     enter: "進來咖啡廳坐坐", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。", canvas: "Room 04 上海咖啡廳的 3D 房間", moodsLabel: "選擇時段與天氣",
     robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", recordLabel: "唱機：點一下播放，再點一下停止", morningLine: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。再點一下就停。", waltzLine: "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點一下就換下一首。", trainLine: "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點一下就停。", goldenLine: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點一下就停。", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "早安，歡迎光臨。要來一杯嗎？", robotChoose: "看看其他房間",
-    guideTitle: "先試這三個", guideClose: "知道了 ×", guideOpen: "？ 玩法提示",
+    guideTitle: "先試這三個", guideClose: "知道了 ×", guideOpen: "再看一次玩法提示",
     guideTips: ["下方換個時段，試試「黃金時刻」。", "點吧台的機器人咖啡師，聽它說話。", "按「隨機搭一間咖啡廳」，換一間新的店。"],
     splitPaul: "Paul 決定：方向、品味、要不要上線。", splitAi: "AI 做：概念圖、3D、程式和曲子。", splitHow: "看完整製作過程 →",
     moreSwaps: "更多搭配",
@@ -70,7 +70,7 @@ const COPY = {
     fullScreen: "Full screen", exitFullScreen: "Exit", portal: "Travel", viewsLabel: "Choose a view",
     enter: "Come sit in the cafe", loading: "Preparing the room…", failed: "This device cannot open the 3D scene.", canvas: "3D room of the Room 04 Shanghai cafe", moodsLabel: "Choose a time and weather",
     robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", recordLabel: "Record player: tap to play, tap again to stop", morningLine: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone. Tap again to stop.", waltzLine: "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap again for the next one.", trainLine: "♪ First Train After Rain. Nylon strings in the morning light. Tap again to stop.", goldenLine: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808. Tap again to stop.", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Good morning, welcome. Can I get you something?", robotChoose: "See the other rooms",
-    guideTitle: "Try these three", guideClose: "Got it ×", guideOpen: "? How to play",
+    guideTitle: "Try these three", guideClose: "Got it ×", guideOpen: "Show the tips again",
     guideTips: ["Below, change the time of day. Try Golden hour.", "Tap the robot barista at the counter to hear it talk.", "Press Build me a random cafe for a brand-new look."],
     splitPaul: "Paul decides: the direction, the taste, and whether it goes live.", splitAi: "AI does: the concept art, the 3D, the code and the music.", splitHow: "See how it was made →",
     moreSwaps: "More options",
@@ -162,7 +162,7 @@ function renderGuide(welcome) {
   const copy = COPY[lang];
   $("guideTitle").textContent = copy.guideTitle;
   $("guideClose").textContent = copy.guideClose;
-  $("guideOpen").textContent = copy.guideOpen;
+  $("guideOpen").setAttribute("aria-label", copy.guideOpen); $("guideOpen").title = copy.guideOpen;
   $("guideTips").replaceChildren(...copy.guideTips.map((tip) => { const li = document.createElement("li"); li.textContent = tip; return li; }));
   $("splitPaul").textContent = copy.splitPaul; $("splitAi").textContent = copy.splitAi;
   $("splitHow").textContent = copy.splitHow; $("splitHow").href = `/ai-lab/how-made/?lang=${lang}`;
@@ -170,6 +170,7 @@ function renderGuide(welcome) {
   $("lead").hidden = !welcome;
   $("roomGuide").hidden = welcome || guideClosed;
   $("guideOpen").hidden = welcome || !guideClosed;
+  document.body.classList.toggle("room-in", !welcome);
 }
 function setGuideClosed(closed) {
   guideClosed = closed;
