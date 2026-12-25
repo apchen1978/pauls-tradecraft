@@ -125,6 +125,8 @@ jobs:
           cp -r prototype/trade-street/appendix dist/prototype/trade-street/
           mkdir -p dist/prototype/second-source-light-lesson
           cp prototype/second-source-light-lesson/index.html dist/prototype/second-source-light-lesson/index.html
+      - name: Version every script and stylesheet (again, for the pages copied in above)
+        run: node scripts/vite-auto-asset-versions.mjs dist
       - name: One-Pager editorial review guardrail
         run: |
           # inventory 變更（新增/移除 Works）時要求編輯審查 One-Pager

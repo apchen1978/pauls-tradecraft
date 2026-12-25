@@ -24,7 +24,7 @@
 7. **每版都新舊對照聽。** 新舊版用同樣的整體音量（LUFS）比，給 Paul 兩個 mp3（整首各一、必要時主奏單獨一軌），放在 Paul 電腦桌面的「<曲名>_對聽」資料夾；碰不到這台電腦的 agent，直接把檔案傳給 Paul。舊版要能用網址參數聽到（例如夜色外灘的 `?take=bund-v5`）。
 - 換掉預錄音檔時，網址一定要跟著變，否則訪客會繼續聽到舊檔。分兩種情況：
   - **Room 04 的唱片**：換新檔名（例如 `room04-track-2-v6`），同時更新 `cafe.js` 的 `ROOM04_TRACK_VERSIONS` 和 `scripts/render-room04-music.mjs`。
-  - **音樂廳的錄音**：檔名不變，把網址後面的 `?v=` 換成新檔的版本碼（檔案 SHA-256 的前 10 碼）。網址寫在 `public/music-lounge/tracks.js` 或該曲自己的 `.js`；改了之後，也要更新 `app.js` 裡的 `tracks.js?v=` 和 `index.html` 裡的 `app.js?v=`。
+  - **音樂廳的錄音**：檔名不變，把網址後面的 `?v=` 換成新檔的版本碼（檔案 SHA-256 的前 10 碼）。網址寫在 `public/music-lounge/tracks.js` 或該曲自己的 `.js`。程式檔的版本碼由建置自動產生，不用手動改。
 - 音樂廳卡片的「製作筆記」中英文要跟著改，寫成一般人看得懂的話。
 - 照 `SITE_RULES.md` 開草稿 PR；Paul 沒說 merge 就不 merge；上線後到網站實際按播放確認。
 
