@@ -41,7 +41,7 @@ export default function Hero() {
             <span>{h.education}</span>
           </div>
           <p className="portfolio-intro">{h.sub}</p>
-          <p className="mt-4 font-semibold text-gold md:text-lg">
+          <p className="mt-4 font-semibold text-[var(--folio-gold)] md:text-lg">
             {lang === "en" ? "Your first export order: which buyer comes first?" : "第一張海外訂單，該先跟哪家買家談？"}
           </p>
           <div className="hero-brief">
