@@ -2444,3 +2444,23 @@ input {
     grid-template-columns: 1fr;
   }
 }
+
+.cost-note p + p {
+  margin-top: 0.5rem;
+}
+
+/* Keep the four English desktop shortcuts aligned across platform fonts.
+   Flexible equal-width tracks allow labels to wrap inside their own pill. */
+@media (min-width: 1200px) {
+  html[lang="en"] .jump-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  html[lang="en"] .jump-pill {
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    padding-inline: 0.55rem;
+  }
+}

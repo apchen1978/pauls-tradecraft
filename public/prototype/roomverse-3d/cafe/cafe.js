@@ -751,7 +751,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     robotBody: new THREE.MeshPhysicalMaterial({ color: 0xf7f5ef, roughness: 0.30, clearcoat: 1, clearcoatRoughness: 0.10 }),
     robotDark: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.30, metalness: 0.70 }),
     robotGlow: new THREE.MeshBasicMaterial({ vertexColors: true }),
-    scarf: new THREE.MeshStandardMaterial({ color: 0x66763f, roughness: 0.92 }),
+    scarf: new THREE.MeshPhysicalMaterial({ color: 0x66763f, roughness: 0.90, bumpMap: fabric.bump, bumpScale: 1.5, sheen: 0.55, sheenRoughness: 0.70, sheenColor: new THREE.Color(0xd5dab8) }),
     coffee: new THREE.MeshStandardMaterial({ color: 0x3b2418, roughness: 0.35 }),
     mugGlaze: new THREE.MeshStandardMaterial({ color: 0xb0533c, roughness: 0.30 }), // Room 03's brick-red glaze (the record-corner mug)
     warm: new THREE.MeshBasicMaterial({ color: 0xffe0aa }),
@@ -1264,24 +1264,42 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       add("machine-panel-face", new THREE.PlaneGeometry(0.225, 0.094).rotateX(screenTilt).translate(mx + lift.x, screenY + lift.y, screenZ + lift.z), new THREE.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.25, color: 0x888888 }), 0, 0, 0, { cast: false });
     }
     for (const dx of [-0.17, 0.17]) part("warm", new THREE.SphereGeometry(0.008, 8, 6).translate(mx + dx, y0 + H - 0.025, front + 0.011), { tile: 1 });
-    // Front face: two group heads with portafilters (black handles pointing at the room), a gauge and four buttons.
+    // Front face: two group heads with portafilters (turned walnut handles pointing at the room), a cream-dial gauge and chrome-ringed brew buttons.
+    const portafilterHandle = (from, to) => {
+      const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), len = dir.length();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      const grip = weldSmooth(new THREE.LatheGeometry([
+        [0.007, 0], [0.011, 0.014], [0.0125, 0.036], [0.0155, len * 0.76], [0.015, len * 0.92], [0.010, len], [0.0005, len],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 16)).applyQuaternion(q).translate(...from);
+      part("oakDark", grip, { tile: 1 });
+      part("steel", new THREE.CylinderGeometry(0.012, 0.010, 0.016, 14).translate(0, 0.008, 0).applyQuaternion(q).translate(...from), { tile: 1 });
+      part("gold", new THREE.CylinderGeometry(0.011, 0.0125, 0.006, 14).translate(0, len - 0.004, 0).applyQuaternion(q).translate(...from), { tile: 1 });
+    };
     for (const dx of [-0.17, 0.17]) {
-      part("steel", new THREE.CylinderGeometry(0.034, 0.034, 0.05, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.02), { tile: 1 });
+      part("steel", new THREE.CylinderGeometry(0.036, 0.036, 0.052, 24).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.02), { tile: 1 });
+      part("steel", new THREE.TorusGeometry(0.036, 0.003, 6, 24).translate(mx + dx, y0 + 0.27, front + 0.046), { tile: 1 });
       part("black", new THREE.CylinderGeometry(0.031, 0.027, 0.03, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.265, front + 0.06), { tile: 1 });
-      if (dx < 0) part("black", rodGeometry([mx + dx, y0 + 0.265, front + 0.07], [mx + dx - 0.045, y0 + 0.22, front + 0.19], 0.012), { tile: 1 });
-      for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.222, front + 0.058], [mx + dx + sx, y0 + 0.195, front + 0.078], 0.004, 6), { tile: 1 });
+      if (dx < 0) portafilterHandle([mx + dx, y0 + 0.265, front + 0.072], [mx + dx - 0.048, y0 + 0.218, front + 0.205]);
+      for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.222, front + 0.058], [mx + dx + sx, y0 + 0.195, front + 0.078], 0.0042, 6), { tile: 1 });
     }
-    // The second portafilter rests on a side cradle, at the same slight downward angle.
+    // The second portafilter rests on a side cradle, with a matching turned walnut handle.
     slab("steel", [mx + 0.24, mx + 0.34], [y0 + 0.13, y0 + 0.138], [front + 0.04, front + 0.11], { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.018, 16).rotateX(Math.PI / 2).translate(mx + 0.29, y0 + 0.15, front + 0.08), { tile: 1 });
-    part("black", rodGeometry([mx + 0.29, y0 + 0.15, front + 0.08], [mx + 0.315, y0 + 0.10, front + 0.19], 0.011), { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.034, 0.034, 0.014, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.006), { tile: 1 });
-    part("black", new THREE.CylinderGeometry(0.028, 0.028, 0.004, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.014), { tile: 1 });
-    part("steel", rodGeometry([mx - 0.27, y0 + 0.31, front + 0.018], [mx - 0.257, y0 + 0.327, front + 0.019], 0.002, 5), { tile: 1 });
-    for (let i = 0; i < 4; i++) part("black", new THREE.CylinderGeometry(0.01, 0.01, 0.008, 12).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.004), { tile: 1 });
-    // Steam wand at the front right corner: a tap on the front, a tube that runs out and down, a tip in the milk pitcher the barista holds.
-    part("black", new THREE.SphereGeometry(0.014, 12, 8).translate(mx + W / 2 - 0.05, y0 + 0.25, front + 0.01), { tile: 1 });
+    part("steel", new THREE.CylinderGeometry(0.028, 0.026, 0.020, 18).rotateX(Math.PI / 2).translate(mx + 0.29, y0 + 0.15, front + 0.08), { tile: 1 });
+    portafilterHandle([mx + 0.29, y0 + 0.15, front + 0.088], [mx + 0.318, y0 + 0.098, front + 0.205]);
+    // Dual-look Italian pressure gauge: chrome barrel, brass bezel ring, ivory dial face, dark indicator needle and center pin.
+    part("steel", new THREE.CylinderGeometry(0.035, 0.035, 0.014, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.006), { tile: 1 });
+    part("gold", new THREE.TorusGeometry(0.032, 0.0028, 6, 24).translate(mx - 0.27, y0 + 0.31, front + 0.014), { tile: 1 });
+    part("paper", new THREE.CylinderGeometry(0.029, 0.029, 0.003, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.0135), { tile: 1 });
+    part("black", rodGeometry([mx - 0.27, y0 + 0.31, front + 0.016], [mx - 0.252, y0 + 0.326, front + 0.0165], 0.0018, 5), { tile: 1 });
+    part("gold", new THREE.SphereGeometry(0.0035, 8, 6).translate(mx - 0.27, y0 + 0.31, front + 0.0165), { tile: 1 });
+    for (let i = 0; i < 4; i++) {
+      part("steel", new THREE.CylinderGeometry(0.0125, 0.013, 0.006, 14).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.003), { tile: 1 });
+      part("black", new THREE.CylinderGeometry(0.009, 0.009, 0.009, 12).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.006), { tile: 1 });
+    }
+    // Steam wand at the front right corner: swivel collar, cool-touch rubber grip sleeve, stainless wand and tip in the milk pitcher.
+    part("steel", new THREE.SphereGeometry(0.015, 12, 8).translate(mx + W / 2 - 0.05, y0 + 0.25, front + 0.01), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 - 0.05, y0 + 0.25, front + 0.01], [mx + W / 2 + 0.02, y0 + 0.25, front + 0.06], 0.0065), { tile: 1 });
+    part("black", rodGeometry([mx + W / 2 + 0.018, y0 + 0.25, front + 0.058], [mx + W / 2 + 0.028, y0 + 0.205, front + 0.094], 0.0095), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 + 0.02, y0 + 0.25, front + 0.06], [mx + W / 2 + 0.035, y0 + 0.17, front + 0.12], 0.006), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 + 0.035, y0 + 0.17, front + 0.12], [mx + W / 2 + 0.04, y0 + 0.13, front + 0.125], 0.0052), { tile: 1 });
     // Drip tray with a grille, and four feet.
@@ -1335,12 +1353,26 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // Cards 58 + 53 P2: a workable service run between grinder, wash area, prep cups and small glassware.
   {
     const z = BACK + 0.25, y = barTop;
-    // Knock box, tamper and brush sit in the small gap between the grinder and machine.
-    part("black", new THREE.CylinderGeometry(0.055, 0.06, 0.09, 14).translate(-1.69, y + 0.045, z + 0.03), { tile: 1 });
-    part("steel", rodGeometry([-1.73, y + 0.07, z - 0.015], [-1.65, y + 0.07, z + 0.075], 0.005, 6), { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.009, 14).translate(-1.72, y + 0.005, z - 0.12), { tile: 1 });
-    part("black", new THREE.CylinderGeometry(0.013, 0.016, 0.055, 12).translate(-1.72, y + 0.038, z - 0.12), { tile: 1 });
-    part("oak", rodGeometry([-1.57, y + 0.006, z - 0.12], [-1.48, y + 0.006, z - 0.13], 0.003, 5), { tile: 1 });
+    // Knock box, turned walnut tamper and bristle brush on a silicone tamping mat between the grinder and espresso machine.
+    const matY = y + 0.004;
+    slab("black", [-1.86, -1.60], [y, matY], [z - 0.16, z + 0.12], { tile: 1 });
+    registerSupport("tamping-mat-on-backbar", "rest", { base: { x: -1.73, y, z: z - 0.02, radius: 0.12 }, surface: backBarSupport });
+    // Hollow knock box with a dark coffee-puck bed and rubber-sleeved knock bar.
+    part("black", weldSmooth(new THREE.LatheGeometry([
+      [0, 0], [0.054, 0], [0.060, 0.012], [0.057, 0.092], [0.052, 0.095], [0.050, 0.088], [0.050, 0.032], [0, 0.032],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 20)).translate(-1.73, matY, z + 0.04), { tile: 1 });
+    part("steel", new THREE.TorusGeometry(0.054, 0.0024, 6, 24).rotateX(Math.PI / 2).translate(-1.73, matY + 0.094, z + 0.04), { tile: 1 });
+    part("beans", new THREE.CylinderGeometry(0.048, 0.048, 0.012, 16).translate(-1.73, matY + 0.038, z + 0.04), { tile: 1 });
+    part("black", rodGeometry([-1.78, matY + 0.074, z - 0.002], [-1.68, matY + 0.074, z + 0.082], 0.0065, 8), { tile: 1 });
+    // Polished steel tamper with turned walnut handle.
+    part("steel", new THREE.CylinderGeometry(0.029, 0.029, 0.011, 20).translate(-1.77, matY + 0.0055, z - 0.105), { tile: 1 });
+    part("oakDark", weldSmooth(new THREE.LatheGeometry([
+      [0.011, 0], [0.010, 0.016], [0.018, 0.044], [0.017, 0.064], [0.009, 0.074], [0.0005, 0.076],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 16)).translate(-1.77, matY + 0.011, z - 0.105), { tile: 1 });
+    // Counter sweep brush: oak handle with flared pale bristle fan.
+    part("oak", rodGeometry([-1.67, matY + 0.006, z - 0.11], [-1.62, matY + 0.006, z - 0.125], 0.0045, 6), { tile: 1 });
+    part("steel", rodGeometry([-1.63, matY + 0.006, z - 0.122], [-1.615, matY + 0.006, z - 0.126], 0.0055, 6), { tile: 1 });
+    part("kraft", new THREE.ConeGeometry(0.011, 0.024, 10).rotateZ(Math.PI / 2 + 0.25).translate(-1.605, matY + 0.007, z - 0.128), { tile: 1 });
     // Pour-over kettle on a small induction hob, to the right of the barista robot, kept behind the visitor counter (Paul 2026-12-21: the little stove right of the record player, finer).
     // The hob is a 26 x 22 cm black body with a slim steel rim and front trim, four feet, two thin burner rings, a steel knob and a small lit dot; the gooseneck kettle stands on it: a belly with a base ring and a
     // steel band, a long arched spout, a lid with a wooden knob and a black handle held by two rivets.
@@ -1364,11 +1396,38 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       part("black", new THREE.TorusGeometry(0.044, 0.0065, 6, 20, Math.PI).rotateZ(-Math.PI / 2).translate(hx + 0.058, hy + 0.066, z), { tile: 1 }); // the handle
       for (const dy of [0.03, 0.102]) part("steel", new THREE.SphereGeometry(0.0045, 8, 6).translate(hx + 0.064, hy + dy, z), { tile: 1 }); // its two rivets
     }
-    part("glass", new THREE.CylinderGeometry(0.038, 0.044, 0.08, 14, 1, true).translate(0.36, y + 0.04, z), { tile: 1 });
-    part("steel", new THREE.ConeGeometry(0.052, 0.07, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.125, z), { tile: 1 });
-    part("paper", new THREE.ConeGeometry(0.044, 0.063, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.13, z), { tile: 1 });
+    // Pour-over station: digital coffee scale, tapered glass range server with brewed coffee, and ribbed cream V60 ceramic dripper.
+    {
+      const px = 0.38, scaleH = 0.015, sy = y + scaleH;
+      slab("black", [px - 0.065, px + 0.065], [y, sy - 0.002], [z - 0.072, z + 0.072], { tile: 1 });
+      slab("steel", [px - 0.056, px + 0.056], [sy - 0.002, sy], [z - 0.056, z + 0.048], { tile: 1 });
+      slab("visor", [px - 0.045, px + 0.045], [sy - 0.002, sy + 0.0005], [z + 0.052, z + 0.068], { tile: 1 });
+      part("warm", new THREE.BoxGeometry(0.028, 0.001, 0.004).translate(px, sy + 0.0006, z + 0.06), { tile: 1 });
+      registerSupport("pourover-scale-on-backbar", "rest", { base: { x: px, y, z, radius: 0.065 }, surface: backBarSupport });
+      // Tapered glass carafe with curved handle and amber-dark coffee brew inside.
+      part("glass", weldSmooth(new THREE.LatheGeometry([
+        [0, 0.001], [0.045, 0.001], [0.051, 0.012], [0.049, 0.042], [0.038, 0.082], [0.039, 0.094], [0.042, 0.097], [0.037, 0.097], [0.035, 0.082],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 24)).translate(px, sy, z), { tile: 1 });
+      part("glass", tubeGeometry([[px + 0.038, sy + 0.082, z], [px + 0.064, sy + 0.076, z], [px + 0.066, sy + 0.044, z], [px + 0.049, sy + 0.022, z]], 0.0042, 12, 6), { tile: 1 });
+      part("coffee", new THREE.LatheGeometry([[0, 0.003], [0.047, 0.005], [0.047, 0.038], [0, 0.038]].map(([r, h]) => new THREE.Vector2(r, h)), 20).translate(px, sy, z), { tile: 1 });
+      // Fluted ceramic V60 dripper with collar base, handle ring, folded paper filter and dark coffee grounds bed.
+      const dy = sy + 0.095;
+      part("ceramic", new THREE.CylinderGeometry(0.047, 0.048, 0.006, 24).translate(px, dy + 0.003, z), { tile: 1 });
+      part("ceramic", weldSmooth(new THREE.LatheGeometry([
+        [0.015, 0.004], [0.054, 0.066], [0.056, 0.068], [0.051, 0.068], [0.013, 0.006],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 24)).translate(px, dy, z), { tile: 1 });
+      part("ceramic", new THREE.TorusGeometry(0.018, 0.0038, 6, 16, Math.PI * 1.4).rotateZ(-Math.PI * 0.7).translate(px + 0.048, dy + 0.042, z), { tile: 1 });
+      part("paper", new THREE.ConeGeometry(0.054, 0.074, 20, 1, true).rotateX(Math.PI).translate(px, dy + 0.042, z), { tile: 1 });
+      part("beans", new THREE.CylinderGeometry(0.032, 0.016, 0.016, 16).translate(px, dy + 0.032, z), { tile: 1 });
+    }
+    // Charcoal silicone barista prep mat so the white ceramic prep cups read crisply off the marble back bar.
+    const prepMatY = y + 0.004;
+    slab("black", [0.51, 1.13], [y, prepMatY], [z - 0.082, z + 0.082], { tile: 1 });
+    for (const bx of [0.51, 1.124]) slab("black", [bx, bx + 0.006], [prepMatY, prepMatY + 0.0025], [z - 0.082, z + 0.082], { tile: 1 });
+    for (const bz of [z - 0.082, z + 0.076]) slab("black", [0.51, 1.13], [prepMatY, prepMatY + 0.0025], [bz, bz + 0.006], { tile: 1 });
+    registerSupport("barista-prep-mat-on-backbar", "rest", { base: { x: 0.82, y, z, radius: 0.08 }, surface: backBarSupport });
     // Cups progress from espresso to mug; the third is glass. Handles face right but each leans its own few degrees (Paul 2026-12-14: more natural), and no two are on the same line.
-    for (const [x, scale, material, yaw, dz] of [[0.58, 0.9, "ceramic", 0.2, 0.004], [0.72, 1.1, "ceramic", -0.3, -0.005], [0.88, 1.22, "glass", 0.35, 0.003], [1.05, 1.32, "ceramic", -0.15, -0.004]]) ceramicCup({ x, y, z: z + dz, scale, saucer: false, spoon: false, material, detail: "small", yaw });
+    for (const [x, scale, material, yaw, dz] of [[0.58, 0.9, "ceramic", 0.2, 0.004], [0.72, 1.1, "ceramic", -0.3, -0.005], [0.88, 1.22, "glass", 0.35, 0.003], [1.05, 1.32, "ceramic", -0.15, -0.004]]) ceramicCup({ x, y: prepMatY, z: z + dz, scale, saucer: false, spoon: false, material, detail: "small", yaw });
     for (let i = 0; i < 3; i++) part("ceramic", new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.061, 0.008], [0.062, 0.012]].map(([r, h]) => new THREE.Vector2(r, h)), 16).translate(1.2, y + i * 0.012, z), { tile: 1 });
     part("ceramic", new THREE.CylinderGeometry(0.023, 0.023, 0.075, 12, 1, true).translate(1.34, y + 0.038, z), { tile: 1 });
     for (let i = 0; i < 5; i++) part("steel", rodGeometry([1.33 + i * 0.004, y + 0.015, z], [1.30 + i * 0.01, y + 0.13, z + 0.006], 0.0015, 5), { tile: 1 });
@@ -1391,10 +1450,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     slab("paper", [1.41, 1.52], [y + 0.002, y + 0.009], [z + 0.055, z + 0.14], { tile: 1 });
     // Three water glasses at the far right, spaced away from the wash basin.
     for (const x of [2.28, 2.47, 2.66]) part("glass", new THREE.CylinderGeometry(0.038, 0.031, 0.085, 12, 1, true).translate(x, y + 0.043, z), { tile: 1 });
-    // A dry wiping cloth and two hooks below the menus, above the countertop.
-    for (const x of [0.52, 0.72]) { part("black", rodGeometry([x, 1.4, BACK + 0.018], [x, 1.4, BACK + 0.07], 0.005, 6), { tile: 1 }); }
-    slab("paper", [0.49, 0.56], [1.2, 1.39], [BACK + 0.07, BACK + 0.083]);
-    slab("leafDark", [0.69, 0.77], [1.24, 1.39], [BACK + 0.07, BACK + 0.083]);
+    // Draped, softly pleated barista wiping towels hanging on brass-tipped pegs below the menus.
+    for (const [tx, matKey, stripeKey, drop, phase] of [[0.52, "paper", "scarf", 0.215, 0.4], [0.72, "scarf", "paper", 0.195, 1.9]]) {
+      part("black", new THREE.CylinderGeometry(0.011, 0.012, 0.008, 12).rotateX(Math.PI / 2).translate(tx, 1.40, BACK + 0.012), { tile: 1 });
+      part("black", rodGeometry([tx, 1.40, BACK + 0.014], [tx, 1.40, BACK + 0.058], 0.0045, 8), { tile: 1 });
+      part("gold", new THREE.SphereGeometry(0.007, 10, 6).translate(tx, 1.40, BACK + 0.061), { tile: 1 });
+      const towelGeo = (yStart, yEnd, zBias) => {
+        const g = new THREE.PlaneGeometry(1, 1, 10, 12), pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) * 2; // -1..1 across width
+          const t = 0.5 - pos.getY(i); // 0 at hook, 1 at bottom hem
+          const frac = yStart + t * (yEnd - yStart);
+          const halfW = 0.009 + Math.pow(frac, 0.65) * 0.036;
+          const fold = Math.sin(u * Math.PI * 1.65 + phase) * 0.0075 * Math.pow(frac, 0.8) + Math.cos(u * Math.PI * 2.8 - phase) * 0.0025 * frac;
+          const hangZ = BACK + 0.044 + (1 - Math.pow(frac, 0.5)) * 0.014 + fold + zBias;
+          pos.setXYZ(i, tx + u * halfW, 1.396 - frac * drop, hangZ);
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      part(matKey, towelGeo(0, 1, 0), { tile: 1 });
+      part(stripeKey, towelGeo(0.84, 0.90, 0.0012), { tile: 1 });
+    }
     // A small lidded waste bin sits beside the back bar, outside the robots' floor clearance.
     part("steel", new THREE.CylinderGeometry(0.115, 0.105, 0.34, 16, 1, true).translate(2.75, 0.17, -1.44), { tile: 1 });
     part("black", new THREE.CylinderGeometry(0.118, 0.118, 0.018, 16).translate(2.75, 0.349, -1.44), { tile: 1 });
@@ -1750,9 +1827,34 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const glow = (geometry, hex) => add2("robotGlow", colorize(geometry, hex));
     const CYAN = 0xbff0ff, AMBER = 0xffc15a;
     add2("robotBody", eggGeometry());
-    // Panel seams: a ring under the head, a ring above the hips, and a seam down each side, hairline grooves in dark metal.
+    // Panel seams: a ring under the head, a ring above the hips, and a side seam that terminates flush at the head ring (no overshoot).
     for (const y of [0.075, 0.5]) { const ring = new THREE.TorusGeometry(eggRadius(y) + 0.0015, 0.0013, 4, 40); ring.rotateX(Math.PI / 2); add2("robotDark", ring).position.y = y; }
-    for (const side of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = 0.08 + (i / 14) * 0.46; pts.push(new THREE.Vector3(side * (eggRadius(y) + 0.0015), y, 0)); } add2("robotDark", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0012, 4, false)); }
+    for (const side of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = 0.075 + (i / 14) * 0.425; pts.push(new THREE.Vector3(side * (eggRadius(y) + 0.0015), y, 0)); } add2("robotDark", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0012, 4, false)); }
+    // Rear service details on the back (-Z) of the shell, clear of the scarf (0.295-0.339) and terracotta waist (0.142-0.187):
+    // three sleek horizontal pill-shaped cooling slots above the scarf and a matching rounded charge-bar pill below it.
+    {
+      const backStrip = (yc, halfH, halfAng, lift) => {
+        const g = new THREE.PlaneGeometry(1, 1, 12, 4), pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) * 2, v = pos.getY(i) * 2;
+          const cap = Math.sqrt(Math.max(0.15, 1 - Math.pow(Math.max(0, Math.abs(u) - 0.72) / 0.28, 2)));
+          const ang = Math.PI + u * halfAng;
+          const y = yc + v * halfH * cap;
+          const r = eggRadius(y) + lift;
+          pos.setXYZ(i, r * Math.sin(ang), y, r * Math.cos(ang));
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      // Three slim curved cooling vent slots above the scarf (flush, no boxy outline)
+      for (const [vy, span] of [[0.422, 0.14], [0.406, 0.17], [0.390, 0.14]]) {
+        add2("robotDark", backStrip(vy, 0.0038, span, 0.0024));
+      }
+      // Sleek pill-shaped charge/status bar in the lower torso (mirrors the front chest status capsule)
+      add2("robotDark", backStrip(0.242, 0.0135, 0.17, 0.0026));
+      glow(backStrip(0.242, 0.0044, 0.11, 0.0040), CYAN);
+      glow(backStrip(0.242, 0.0044, 0.025, 0.0043).rotateY(0.115), AMBER);
+    }
     // The visor: a dark glass screen with a hairline warm rim. The face (eyes and smile) is its own texture, projected flat from the front (see robotFace above).
     const visorGeometry = new THREE.SphereGeometry(1, 28, 16);
     { const vp = visorGeometry.attributes.position, vu = visorGeometry.attributes.uv; for (let i = 0; i < vp.count; i++) vu.setXY(i, 0.5 + 0.5 * vp.getX(i), 0.5 + 0.5 * vp.getY(i)); }
@@ -1767,12 +1869,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       .translate(0, visor.position.y, visor.position.z);
     graphite(lensFrame(turn([[132, -85], [146, -14], [143, 1], [135, 6], [126, 4]], 32)));
     glow(lensFrame(turn([[139, 3], [137, 6], [134, 6]], 32)), 0xffcf87);
-    // Ear modules like a headset: a dark disc on each side of the head with a lit ring, and a short antenna with an amber tip.
+    // Ear modules like a headset: stepped chamfered graphite cups with a lit cyan ring, plus a collared antenna mast with an amber tip.
     for (const sx of [-1, 1]) {
-      const disc = new THREE.CylinderGeometry(0.03, 0.03, 0.022, 14); disc.rotateZ(Math.PI / 2); disc.translate(sx * (eggRadius(0.42) + 0.006), 0.42, -0.006); add2("robotDark", disc);
-      const ring = new THREE.TorusGeometry(0.019, 0.0028, 5, 16); ring.rotateY(Math.PI / 2); ring.translate(sx * (eggRadius(0.42) + 0.0175), 0.42, -0.006); glow(ring, CYAN);
+      const cup = turn([[26, -6], [33, -2], [33, 12], [29, 18], [24, 19], [20, 15], [0, 15]], 20);
+      cup.rotateZ(-sx * Math.PI / 2).translate(sx * (eggRadius(0.42) + 0.001), 0.42, -0.006);
+      graphite(cup);
+      const ring = new THREE.TorusGeometry(0.020, 0.0028, 6, 20); ring.rotateY(Math.PI / 2); ring.translate(sx * (eggRadius(0.42) + 0.019), 0.42, -0.006); glow(ring, CYAN);
     }
-    add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.06, 8).translate(0.02, 0.62, -0.01));
+    graphite(turn([[10, -4], [9, 6], [6, 12], [3.5, 16]], 12).translate(0.02, 0.588, -0.01));
+    add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.056, 8).translate(0.02, 0.624, -0.01));
     glow(new THREE.SphereGeometry(0.0095, 10, 6).translate(0.02, 0.655, -0.01), AMBER);
     // Wrap the collar, piping and waist trim around the same shell as the face.
     const trim = (profile) => weldSmooth(new THREE.LatheGeometry(profile.map(([h, offset]) =>
@@ -1781,20 +1886,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     graphite(trim([[181, 0], [182, 3], [186, 3], [187, -3]]));
     add2("scarf", trim([[295, -4], [296, 6], [301, 12], [315, 14], [332, 11], [338, 6], [339, -4]]));
     glow(trim([[302, 12.6], [304, 13.3]]), 0xffcf87);
-    // Two overlapped silk points sweep down the left side. Map the whole fold to the egg.
+    // Two overlapped silk points sweep down the left side. Map the whole fold smoothly to the egg with gentle vertical cloth ripples.
     for (const layer of [0, 1]) {
       const drape = (u, t, offset = 0) => {
         const angle = -0.53 + t * (layer ? -0.25 : 0.09) + u * (0.077 + t * 0.024);
         const y = 0.314 - t * (layer ? 0.081 : 0.105) - u * t * 0.012;
-        const r = eggRadius(y) + 0.005 + layer * 0.009 + (1 - u * u) * 0.005 + t ** 3 * 0.007 + offset;
+        const ripple = Math.sin(u * Math.PI * 1.4) * 0.0018 * t;
+        const r = eggRadius(y) + 0.005 + layer * 0.009 + (1 - u * u) * 0.005 + t ** 3 * 0.007 + ripple + offset;
         return new THREE.Vector3(r * Math.sin(angle), y, r * Math.cos(angle));
       };
-      const fold = new THREE.PlaneGeometry(1, 1, 4, 5), pos = fold.attributes.position;
+      const fold = new THREE.PlaneGeometry(1, 1, 8, 9), pos = fold.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const p = drape(pos.getX(i) * 2, 0.5 - pos.getY(i));
         pos.setXYZ(i, p.x, p.y, p.z);
       }
-      const hem = new THREE.PlaneGeometry(1, 1, 4, 1), edge = hem.attributes.position;
+      const hem = new THREE.PlaneGeometry(1, 1, 8, 1), edge = hem.attributes.position;
       for (let i = 0; i < edge.count; i++) {
         const p = drape(edge.getX(i) * 2, 0.91 - edge.getY(i) * 0.026, 0.0006);
         edge.setXYZ(i, p.x, p.y, p.z);
