@@ -37,6 +37,8 @@ for(const width of [390,1440]) for(const lang of ['zh','en']){
     await page.click('[data-pick=route][data-v='+route+']')
     await page.click('#lot-open')
     await expect(page.locator('#lot-review form')).toBeVisible()
+    await expect(page.locator('.lot-money')).toContainText(lang==='zh'?'已列首批成本':'Included first-lot costs')
+    await expect(page.locator('.lot-summary p').filter({hasText:lang==='zh'?'不等於免費':'not free'})).toBeVisible()
     expect(new URL(page.url()).search).toBe('?lang='+lang)
     await expect(page.locator('#current-contribution')).not.toBeVisible()
     await expect(page.locator('#ai-prompt')).toHaveValue('')

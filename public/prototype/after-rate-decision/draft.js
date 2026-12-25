@@ -51,8 +51,9 @@ export async function reviewLot(language,apply,skip){
       <p>${source}</p>
       <div class="lot-money">
         <div>${t('營收','Sales')} · USD<strong>${fmt(lot.sales)}</strong>${fmt(lot.qty)} × USD ${fmt(lot.price)}</div>
-        <div>${t('成本','Cost')} · USD<strong>${fmt(lot.cost)}</strong>${t('已含一次性費用','Setup included')}</div>
+        <div>${t('已列首批成本','Included first-lot costs')} · USD<strong>${fmt(lot.cost)}</strong>${t('已含一次性費用','Setup included')}</div>
       </div>
+      <p>${t('零值可能是尚未估價，不等於免費。若有未列費用，請改用手動輸入，將費用補入台幣成本合計。','Zero may mean not yet estimated, not free. To include unlisted costs, enter the full local cost manually.')}</p>
       <details><summary>${t('查看首批成本明細 · USD','First-lot breakdown · USD')}</summary>
       ${lot.lines.map(([k,v])=>`<div>${t(...costs[k])}<b>${fmt(v)}</b></div>`).join('')}</details>
       <p>${t('這是試算快照，未確認前不計算議價底線。草稿限本分頁使用一次，10 分鐘內有效。','No negotiation limits until you confirm. This one-use sample expires after 10 minutes.')}</p>
