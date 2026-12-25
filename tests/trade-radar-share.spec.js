@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fullDesk } from "./radar-full-desk.js";
+
+test.use(fullDesk);
 
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {

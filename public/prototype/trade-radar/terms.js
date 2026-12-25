@@ -38,7 +38,7 @@ function say(f,raw,zh){
 // and how many companies fitted before that change (null when nothing changed).
 export function renderTerms(host,state){
   const {market,desk,zh}=state, t=(en,cn)=>zh?cn:en
-  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return {now:'',why:''}}
+  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return {now:'',why:'',brief:''}}
   if(shown!==market+zh){
     if(!shown.startsWith(market)) forgetChange()
     shown=market+zh
@@ -55,7 +55,7 @@ export function renderTerms(host,state){
     body.replaceChildren(fresh)
   }
   const controls=body.firstElementChild
-  if(!controls) return {now:'',why:''}
+  if(!controls) return {now:'',why:'',brief:''}
   const all=read(controls,market,zh)
   const line=all.map(f=>f.name+' '+say(f,f.raw,zh)).join(' · ')
   host.querySelector('.terms-now').textContent=line
@@ -75,7 +75,8 @@ export function renderTerms(host,state){
     }
     known=now
   }
-  const why=state.applied&&state.complete&&change?cause(state,all,t,zh):''
+  // brief leaves out what was changed, for a card where the choice itself is in view.
+  const [what,then]=state.applied&&state.complete&&change?cause(state,all,t,zh):['',''], why=what+then, brief=what&&then
   // Repeat only the cause beside the buyer; that desk already names the company and the next step.
   const panel=desk.querySelector('.buyer-rehearsal')
   if(panel){
@@ -84,7 +85,7 @@ export function renderTerms(host,state){
     echo.innerHTML=why?`<b>${t('Why','原因')}</b> ${why}`:''
     echo.hidden=!why
   }
-  return {now:line,why,was:why?change.fit:null}
+  return {now:line,why,brief,was:why?change.fit:null}
 }
 
 function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
@@ -93,14 +94,14 @@ function cause({lead,market,excluded,nameOf,gapsOf},all,t,zh){
   const diff=change.edited.map(k=>{const f=all.find(x=>x.sel===k);const was=esc(say(f,change.raw[k],zh)),now=esc(say(f,f.raw,zh)),brief=was.length+now.length<(zh?16:26)
     // Two long option names in one line bury the point, so only short ones show what it was before.
     return zh?`${esc(f.name)}${brief?`從「${was}」`:''}改成「${now}」`:`${esc(f.name)}${brief?` from “${was}”`:''} to “${now}”`}).join(zh?'，':', ')
-  if(market==='uk') return (diff?t('You changed ','你把')+diff+stop:'')+t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')
+  if(market==='uk') return [diff?t('You changed ','你把')+diff+stop:'',t('Only the talk changes. The ranking stays the same.','只改變對話，排名不變。')]
   const before=change.out?change.out.split(','):[]
   const gone=excluded.filter(id=>!before.includes(id)).map(nameOf), back=before.filter(id=>!excluded.includes(id)).map(nameOf)
   const what=[diff?t('You changed ','你把')+diff:'',gone.length?t('You excluded ','你排除了 ')+esc(gone.join('、')):'',back.length?t('You restored ','你還原了 ')+esc(back.join('、')):''].filter(Boolean).join(and)
-  if(!what) return ''
+  if(!what) return ['','']
   const from=change.from&&change.from!==lead?.id?change.from:null, gaps=from?gapsOf(from):''
-  return what+stop+(from?`${esc(nameOf(from))}${gaps?t(' is no longer first. ',' 不再排第一：')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
-    :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'')
+  return [what+stop,from?`${esc(nameOf(from))}${gaps?t(' is no longer first. ',' 不再排第一：')+esc(gaps):gone.includes(nameOf(from))?t(' is off the list',' 已離開名單'):t(' still fits, but is no longer the first to check',' 仍符合，但不再是第一家')}${zh?'。':'.'}`
+    :lead?t('The first company to check stays the same.','先查的對象沒有變。'):'']
 }
 
 export function bindTerms(host,jump){

@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
+import { fullDesk } from './radar-full-desk.js'
+
+test.use(fullDesk)
 
 // The company panel has four tabs; these open the right one before a control inside it is used.
 const openPane=(scope,name)=>scope.locator('#tab-'+name).click()

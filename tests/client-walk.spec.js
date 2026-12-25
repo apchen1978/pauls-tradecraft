@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fullDesk } from "./radar-full-desk.js";
+
+test.use(fullDesk);
 
 const PAGE = "/prototype/trade-radar/walk/";
 const walk = async (page, picks) => { for (const x of picks) { await page.locator(`[data-pick=${x}]`).click(); await page.locator("[data-next]").click(); } };
