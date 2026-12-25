@@ -3,7 +3,8 @@ import { openResearch, recentCount } from './research.js?v=47'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
-import { renderSteps, bindSteps, markStep, forgetSteps, startTalk } from './steps.js?v=5'
+import { renderSteps, bindSteps, markStep, forgetSteps, startTalk, triedMarkets } from './steps.js?v=5'
+import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=1'
 import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
 import { unmet } from './reasons.js?v=1'
 import { askOf } from './next-answer.js?v=2'
@@ -64,6 +65,7 @@ try {
     if(isLens(data.lens)) lens = data.lens
   }
 } catch { persisted=false }
+startView(params,Object.keys(pool).length>0)
 let view='all', filter='', sort='score', selected, rows=[], visible=[], report
 let apiMode='chat', apiProvider='gemini', apiDevOpen=false, apiCustomProduct, apiCustomCountry, sessionGeminiKey=''
 let liveSearchState={loading:false,error:'',results:null}
@@ -310,6 +312,7 @@ function shell() {
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
+    <button type="button" id="easyOpen" data-view="easy">${t('Easy','簡單看')}</button>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   updateResume()
   const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國'}
@@ -642,6 +645,14 @@ function whyHere(r,gaps){
 // Side-by-side holds four. The visitor picks which; until then it is the first four in the current order.
 let walking=params.get('task')==='P', compareOn=false, comparePick=null, listMore=false
 const leads=new Map()
+// Easy view: the company whose dot was pressed, until the order changes.
+let peek=null
+const dotSays=(r,routes)=>{
+  const s=t('. ','。'), end=x=>/[。.]$/.test(x)?x:x+t('.','。'), who=label(types[r.type])
+  if(r.score===null) return who+s+t('Too little on file to place it.','資料太少，還排不出來。')
+  const gap=r.supplyGaps?.length?unmet(routes?.find(x=>x.buyer===r.id),offerNow(),zh)||supplyLabels(r).join(t(', ','、')):''
+  return who+s+end(gap||tierText(tier(r.score))+t(': ','：')+reason(r))
+}
 const seenNames=new Map()
 const comparePicks=()=>{
   const all=visible.map(r=>r.id), kept=comparePick?.filter(id=>all.includes(id))
@@ -677,25 +688,34 @@ function terms() {
   // Only the companies the desk really tested are counted. The umbrella's supply choice never changes the ranking, so it has no count.
   const tested=routes?.filter(r=>!r.buyer||!gone.includes(r.buyer)), fit=tested?.length?{ok:tested.filter(r=>!r.gaps.length).length,of:tested.length}:null
   // The backpack walkthrough keeps the controls inside its own desk until the list opens.
-  const {why,was}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,fit,
+  const {why,brief,was}=renderTerms($('terms'),{market:listOpen?id:null,desk:id&&$(deskHosts[id]),zh,applied,complete:uk||!!routes,excluded:gone,nameOf,fit,
     lead:lead&&{id:lead.id},gapsOf:x=>unmet(routes?.find(r=>r.buyer?r.buyer===x:r.id===(x.startsWith('sg')?'sg':'ae')),offerNow(),zh)})
   if(termsChanged()) markStep(2,id)
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
-    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,fit:fit&&{...fit,was},
+    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,brief:brief&&brief+moved,fit:fit&&{...fit,was},
       fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
       lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:firstAsk(id,lead)}:null})
   }
   // The answer belongs to the six sample products. A custom search or the walkthrough has its own flow.
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
   if(id) $('dealPath').dataset.market=id
-  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),
+  // Only the six samples have an easy view. Anything else needs the list, so the full desk shows.
+  const easy=guided&&easyWanted()&&view==='all'
+  document.documentElement.classList.toggle('is-easy',easy)
+  $('easyOpen').hidden=easy||!guided
+  $('toSteps').textContent=easy?t('↑ The answer','↑ 回到答案'):t('↑ Steps','↑ 回到步驟')
+  const order=[...rows].map(r=>r.id+r.score).join()
+  if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
+  const dot=easy&&peek&&rows.find(r=>r.id===peek.id)
+  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
-    open:x=>$('list').querySelector(`[data-open="${x}"]`)?.click()}:null)
+    open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
+  renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
 }
 
 function render() {
@@ -737,7 +757,7 @@ async function walkFour(){
   if(i<0||!listOpen) await run(preset(i<0?0:i))
   const steps=$('steps')
   steps.scrollIntoView({block:'start'})
-  steps.querySelector('[aria-current=step]')?.focus({preventScroll:true})
+  steps.querySelector(easyWanted()?'[data-ez][aria-pressed=true]':'[aria-current=step]')?.focus({preventScroll:true})
 }
 async function run(q,walk=false) {
   listOpen=!walk
@@ -1131,6 +1151,15 @@ document.addEventListener('click',async e=>{
     notify(t('Live results CSV exported','已下載即時搜尋名單 CSV'))
     return
   }
+  if(b.dataset.view) {
+    const easy=b.dataset.view==='easy'
+    setView(easy)
+    if(easy&&view!=='all') { view='all'; filter=''; await refresh() } else terms()
+    const to=$(easy?'steps':'results')
+    to.scrollIntoView({block:'start'})
+    to.querySelector(easy?'[data-ez][aria-pressed=true]':'[data-tab]')?.focus({preventScroll:true})
+    return
+  }
   if(b.id==='showList') { listOpen=true; gate(); terms(); $('results').scrollIntoView({block:'start'}) }
   if(b.id==='export') download()
   if(b.id==='share') { await handleShare(); return }
@@ -1162,6 +1191,7 @@ document.addEventListener('click',async e=>{
     ownList?.forgetOwnList()
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
+    forgetView()
     notify(t('Demo reset','已重設示範'))
   }
 })
@@ -1228,6 +1258,7 @@ const stepActs={
   next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
 }
 bindSteps($('steps'),stepActs)
+bindEasy($('steps'),quickTerms.set)
 $('list').addEventListener('pointerover',e=>pointAt(e.target.closest('.lead')?.querySelector('[data-open]').dataset.open))
 $('list').addEventListener('pointerleave',()=>pointAt(null))
 // On a phone the talk is far below the list, so offer the way back while the steps are out of sight.

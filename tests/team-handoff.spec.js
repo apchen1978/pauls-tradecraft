@@ -26,6 +26,9 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await page.locator(".hero-start").click();
     await expect(page).toHaveURL(new URL("/prototype/trade-radar/?lang=" + lang, page.url()).href);
     await expect(page.locator("#hero h1")).toContainText("TradeRadar");
+    // A first visit gets the easy view; the list is one press away.
+    await expect(page.locator("#steps .ans-who strong")).toBeInViewport();
+    await page.locator("#easyMore [data-view=full]").click();
     await expect(page.locator("#list .lead").first()).toBeVisible();
 
     // The homepage opens buyer search. The sample exercise has its own deep link.

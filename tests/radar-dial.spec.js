@@ -1,4 +1,7 @@
 import {expect,test} from '@playwright/test'
+import { fullDesk } from './radar-full-desk.js'
+
+test.use(fullDesk)
 
 const home='/prototype/trade-radar/?guide=0&lang='
 // Import the very file the page loaded (its version code changes with its content); any other address is a second, empty copy.

@@ -1,0 +1,79 @@
+// The easy view: one short case, one thing to choose, one answer, one line worth keeping. The full desk is one press away.
+// It owns no terms and no scores. Each choice presses the desk's own control, and the answer is the one the desk already worked out.
+const KEY='trade-radar.view'
+const pick=(pair,zh)=>pair[zh?1:0]
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+
+// term: the desk control that is pressed. choices: value, then its name in plain words.
+// keep: what every choice of this case shows. It must stay true of the sample data; tests/radar-easy.spec.js checks it.
+const cases={
+  ae:{say:['You make wallpaper and want to sell it in the UAE. Homes mostly use 53 cm rolls, hotels 106 cm.','你做壁紙，想賣進阿聯。住家多用 53 公分寬，飯店多用 106 公分。'],
+    ask:['Which width can you supply?','你能供哪種寬度？'],term:'#wallWidth',
+    choices:[['both','Both','兩種都有'],['53','53 cm only','只有 53 公分'],['106','106 cm only','只有 106 公分']],
+    keep:['Offer one width less, and fewer companies fit.','少供一種寬度，能找的公司就變少。']},
+  de:{say:['You make blackout curtains and want to sell them in Germany. You can sell the fabric, or the finished curtain.','你做遮光窗簾，想賣進德國。可以賣布，也可以賣做好的窗簾。'],
+    ask:['Which one do you sell?','你要賣哪一種？'],term:'#curtainSupply',
+    choices:[['both','Both','兩種都賣'],['fabric','Fabric only','只賣布'],['finished','Finished only','只賣做好的']],
+    keep:['Fabric and finished curtains do not start with the same company.','賣布和賣做好的窗簾，先找的不是同一家。']},
+  us:{say:['You make carry-on suitcases and want to sell them in the US. After the sale, a wheel may break.','你做登機箱，想賣進美國。賣出去以後，輪子可能會壞。'],
+    ask:['What do you do about spare parts?','備用零件，你怎麼給？'],term:'#luggageSpares',
+    choices:[['with','Ship with the goods','跟貨一起出'],['request','Send when it breaks','壞了再寄'],['none','None','沒有']],
+    keep:['The less you cover after the sale, the fewer companies fit.','售後管得越少，能找的公司就越少。']},
+  sg:{say:['You make travel backpacks and are looking at Singapore and the UAE.','你做旅行背包，想賣到新加坡或阿聯。'],
+    ask:['What is your smallest order?','最少要訂幾件？'],term:'#moq',
+    choices:[['100','100 pcs','100 件'],['300','300 pcs','300 件'],['500','500 pcs','500 件']],
+    keep:['A bigger minimum order can change which country comes first.','起訂量變大，先找的國家也可能跟著換。']},
+  jp:{say:['You make folding pet bowls and want to sell them in Japan.','你做寵物摺疊水碗，想賣進日本。'],
+    ask:['What is your smallest order?','最少要訂幾件？'],term:'#petMoq',
+    choices:[['100','100 pcs','100 件'],['300','300 pcs','300 件']],
+    keep:['Small lots start with a boutique, larger lots with a chain.','量小先找選物店，量大先找連鎖店。']},
+  uk:{say:['A client wants an umbrella and a laptop backpack as one welcome gift.','客戶想把傘和電腦背包，做成一份歡迎禮。'],
+    ask:['How will you make the umbrella?','傘，你打算怎麼做？'],term:'[data-umbrella-supply]',
+    choices:[['stock','Print on stock','現貨加印'],['made','Make a new one','整把新做'],['unsure','Not sure yet','還沒決定']],
+    keep:['Some terms do not change whom to ask first, only what they ask you.','有些條件不會換掉第一家，只會改變他問你什麼。']}
+}
+export const easyCases=cases
+
+// A link to a particular tool opens the full desk, and so does a list the visitor has already worked on.
+let wanted=true
+export function startView(params,hasWork){
+  let saved=null
+  try{saved=localStorage.getItem(KEY)}catch{}
+  const asked=params.get('view')
+  const tool=['task','case','research','list','handoff'].some(k=>params.has(k))||location.hash==='#method'
+  wanted=asked==='full'||asked==='easy'?asked==='easy':tool?false:saved?saved!=='full':!hasWork
+  return wanted
+}
+export const easyWanted=()=>wanted
+export function setView(easy){wanted=easy;try{localStorage.setItem(KEY,easy?'easy':'full')}catch{}}
+export function forgetView(){try{localStorage.removeItem(KEY)}catch{}}
+
+const valueNow=term=>term.startsWith('#')?document.querySelector(term)?.value:document.querySelector(`${term}[aria-pressed=true]`)?.dataset.umbrellaSupply
+
+// The case and its one question, above the answer.
+export function easyTop(market,zh,tried){
+  const c=cases[market],now=valueNow(c.term)
+  return `<div class="ez-top"><p class="ez-say">${esc(pick(c.say,zh))}</p>
+    <div class="ez-pick" role="group" aria-labelledby="ezAsk"><b id="ezAsk">${esc(pick(c.ask,zh))}</b>
+    <div>${c.choices.map(([v,en,cn])=>`<button type="button" data-ez="${v}" aria-pressed="${v===now}">${esc(zh?cn:en)}</button>`).join('')}</div></div>
+    ${tried?'':`<p class="ez-hint">${zh?'換一個試試，看第一家怎麼變。':'Pick another one and watch the first company.'}</p>`}</div>`
+}
+// Below the card: one line for each product tried in this visit, then the way to everything else.
+export function renderEasyMore(host,{zh,on,tried,total,names}){
+  host.hidden=!on
+  if(!on) return
+  const t=(en,cn)=>zh?cn:en,left=total-tried.length
+  const html=(tried.length?`<section class="ez-notes" aria-labelledby="ezNotes"><h2 id="ezNotes">${t('Worth keeping','記住這幾句')}</h2>
+      <ul>${tried.map(k=>`<li><small>${esc(names[k])}</small><b>${esc(pick(cases[k].keep,zh))}</b></li>`).join('')}</ul>
+      <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
+        :`${t('From sample data. All six tried. ','來自示範資料。六款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Now with your own product','換成你的產品')} →</a>`}</p></section>`:'')
+    +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the full desk','打開完整工作台')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
+  if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
+}
+export function bindEasy(root,set){
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('[data-ez]')
+    if(!b||b.getAttribute('aria-pressed')==='true') return
+    set(cases[root.dataset.market].term,b.dataset.ez)
+  })
+}

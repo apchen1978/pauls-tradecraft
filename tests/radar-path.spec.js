@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fullDesk } from "./radar-full-desk.js";
+
+test.use(fullDesk);
 
 const RADAR = "/prototype/trade-radar/", DEAL = RADAR + "deal/", STATION = "/prototype/trade-station/";
 const watch = (page) => { const errors = []; page.on("pageerror", (e) => errors.push(e.message)); return errors; };
