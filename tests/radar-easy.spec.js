@@ -40,6 +40,9 @@ test("the card and the gold button stay on a phone's first screen after a choice
   await page.goto(url("ae", "zh"));
   await page.locator('[data-ez="106"]').click();
   await expect(page.locator("#steps [data-step-do=talk]")).toBeInViewport({ ratio: 1 });
+  // The choices keep clear of the line above the answer.
+  const gap = await page.evaluate(() => document.querySelector("#steps dl").getBoundingClientRect().top - document.querySelector(".ez-pick").getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(8);
 });
 
 test("a choice is the desk's own control, keeps the keyboard, and gives the same answer as the full desk", async ({ page }) => {
