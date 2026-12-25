@@ -20,7 +20,7 @@
 }
 #showcase { backdrop-filter: none; }
 #main + footer { background: #091722; }
-:is(#one-deal-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
+:is(#one-deal-heading, #four-decisions-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
     #about h2, #showcase-heading, #library-heading, #contact h2) {
   color: var(--folio-paper);
   font-family: var(--folio-display);
@@ -30,7 +30,7 @@
   letter-spacing: -.018em;
   text-wrap: balance;
 }
-:is(#one-deal-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
+:is(#one-deal-heading, #four-decisions-heading, #animated-stories-heading, #explore-heading, #decision-flow-title,
     #about h2, #showcase-heading, #library-heading, #contact h2):lang(zh) {
   padding-bottom: .16em;
   font-weight: 600;
@@ -192,6 +192,20 @@
 @media (min-width: 768px) and (max-width: 1279px) {
   #animated-stories li:last-child { grid-column: 1 / -1; }
   #animated-stories li:last-child article { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+}
+
+/* Homepage: one gold (the button gold), and rows whose titles are paper so only numbers and arrows are gold. */
+#multi-agent-run, #four-decisions, #about, #explore-work { --color-gold: var(--folio-gold); }
+.home-row { transition: background-color .2s; }
+.home-row svg { transition: transform .2s; }
+.home-row-title { color: var(--folio-paper); }
+@media (hover: hover) {
+  li > .home-row { margin-inline: -.75rem; padding-inline: .75rem; }
+  .home-row:hover { background-color: #eccb9414; }
+  .home-row:hover svg { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-row:hover svg { transform: none; }
 }
 
 /* Work directory */

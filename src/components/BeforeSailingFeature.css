@@ -36,7 +36,7 @@
   margin-inline-start: .875rem;
 }
 .sail-story h2 {
-  font: 700 clamp(2rem, 4vw, 3.25rem)/1.2 Georgia, "Songti TC", serif;
+  font: 700 clamp(1.75rem, 3.2vw, 2.5rem)/1.2 Georgia, "Songti TC", serif;
   margin: .375rem 0 .5rem;
   color: #fff4df;
 }

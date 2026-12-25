@@ -9,7 +9,10 @@ import { oneDealCopy } from "./OneDeal.jsx";
 const nextWorks = [...featuredWorks.slice(1), deliveryWork];
 
 // Paul 2026-12-22: the homepage was slimmed too far. Keep the clean first screen, but name the four
-// business tools here (text only, no covers) so a visitor can find them without opening the collection.
+// business tools here so a visitor can find them without opening the collection.
+// Paul 2026-12-25: a small cover beside each one (this replaces "text only, no covers").
+const THUMBS = { "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier", "commercial-pack": "handover" };
+
 export default function HomeDecisions() {
   const { lang } = useLang();
   const en = lang === "en";
@@ -18,24 +21,24 @@ export default function HomeDecisions() {
     <section id="four-decisions" aria-labelledby="four-decisions-heading" className="scroll-mt-24 px-4 py-6 md:px-6 md:py-10">
       <div className="mx-auto max-w-[1232px]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="four-decisions-heading" className="text-xl font-semibold text-bone md:text-2xl">
+          <h2 id="four-decisions-heading">
             {en ? "You found a buyer. Four calls come next" : "找到買家之後，還有四個判斷"}
           </h2>
-          <p className="text-xs text-moss">{en ? "Sample data" : "示範資料"}</p>
+          <p className="text-sm text-ondark">{en ? "Sample data" : "示範資料"}</p>
         </div>
         <a
           href={`/prototype/trade-station/?lang=${lang}`}
-          className="group mt-4 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-gold/45 bg-gold/10 px-4 py-3 hover:border-gold focus-visible:outline-2 focus-visible:outline-gold md:px-5 md:py-4"
+          className="home-row group mt-5 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-gold/45 bg-[var(--folio-panel)] px-4 py-3 hover:border-gold focus-visible:outline-2 focus-visible:outline-gold md:px-5 md:py-4"
         >
           <span>
-            <strong className="text-base text-gold group-hover:underline md:text-lg">{en ? "TradeRadar Station" : "貿易雷達站"}</strong>
+            <strong className="home-row-title text-lg group-hover:underline">{en ? "TradeRadar Station" : "貿易雷達站"}</strong>
             <span className="mt-1 block text-sm leading-relaxed text-ondark">
               {en ? "Follow one order through six stops and see what people do and what AI does." : "一個案子走完六站，看人和 AI 各做什麼。"}
             </span>
           </span>
           <ArrowRight className="shrink-0 text-gold" size={20} aria-hidden />
         </a>
-        <ol className="mt-4 grid gap-x-10 md:grid-cols-2">
+        <ol className="mt-4 grid gap-x-12 md:grid-cols-2">
           {nextWorks.map((work, index) => {
             const external = work.linkType !== "internal";
             return (
@@ -43,14 +46,26 @@ export default function HomeDecisions() {
                 <a
                   href={withDemoLang(work.link, lang)}
                   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex min-h-11 items-center justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:outline-gold"
+                  className="home-row group flex min-h-11 items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold"
                 >
-                  <span>
-                    <strong className="text-base text-gold group-hover:underline md:text-lg">
-                      <span aria-hidden="true" className="mr-2 font-mono text-sm text-moss">0{index + 1}</span>
+                  <img
+                    src={`/images/home-thumb-${THUMBS[work.id]}.webp`}
+                    width="384"
+                    height="256"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[3/2] w-[104px] shrink-0 rounded-lg object-cover md:w-[168px]"
+                  />
+                  <span className="flex-1">
+                    <strong className="home-row-title text-lg group-hover:underline">
+                      <span aria-hidden="true" className="mr-2 font-mono text-sm text-gold">0{index + 1}</span>
                       {work[lang].title}
                     </strong>
-                    <span className="mt-1 block text-sm leading-relaxed text-ondark">{steps[work.id].question}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-ondark">
+                      {/* Each question wraps as a whole, so a phone never splits 哪家. */}
+                      {steps[work.id].question.match(/[^？]+？?/g).map((q) => <span key={q} className="inline-block">{q}</span>)}
+                    </span>
                   </span>
                   <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden />
                 </a>
