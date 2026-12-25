@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 262500, meshes: 146 }),
+  scene: Object.freeze({ vertices: 267851, meshes: 148 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -158,5 +158,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-24", change: "shelf defect pass: canister and mug bands sit outside the lathe walls, books show cloth spines, and the upper-right water station no longer overlaps the pothos, tumbler or bud vase; +44 vertices, meshes and opening draw calls unchanged", vertices: 262492, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "cat corner: the golden-hour floor sun patch is a softer amber dapple on the open wood in front of the basket, and the rattan basket and olive food mat join the existing contact-shadow batch; +8 vertices, meshes and opening draw calls unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-26", change: "caps raised by Paul (vertices 263,000 -> 290,000, meshes 150 -> 160); no scene change, so the measured totals are unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "barista robots and back-bar workbench craft pass (Paul): terminate robot side seams flush at the head ring, add curved pill rear cooling vents and charge indicator bar, chamfered ear cups, antenna collar and woven scarf drape; upgrade espresso machine with turned walnut portafilter handles, cream brass-bezel pressure gauge, chrome button rims and steam-wand grip; add silicone tamping mat, hollow knock box with coffee bed, turned walnut tamper and bristle brush; add digital coffee scale, glass server with brewed coffee, ceramic V60 dripper, charcoal barista prep mat and softly pleated hanging linen towels (+5,351 vertices, +2 merged batches for back-bar beans/scarf, opening draw calls unchanged at 75 / 65)", vertices: 267851, meshes: 148, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });
