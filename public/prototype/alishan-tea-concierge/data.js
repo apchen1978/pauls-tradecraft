@@ -644,6 +644,9 @@ export const COPY = {
     costNoteTitle: "關於實務用量與誠實成本觀念",
     costNoteBody:
       "對一般單店或中小型茶行而言，每天數十到數百則客服問答屬於輕量文字 token 用量（實際費率請以 Google AI for Developers 官方最新 Gemini API 定價為準，本示範不代為估算固定月費）。真正決定成敗的通常不是模型費，而是「商品表有沒有維護乾淨」以及「轉人工的界線有沒有劃清楚」。",
+    lineBotTitle: "想知道接上 LINE 之後會怎樣？",
+    lineBotBody: "另有一頁瀏覽器模擬：不用 LINE 帳號、不連 Gemini，直接試問價、售完、殺價，再看轉給真人後機器人怎麼安靜下來。",
+    lineBotLink: "試試 LINE 客服模擬 →",
     footerNote: "Paul's Tradecraft · 實用商業作品示範｜「雲霧茶室」為教學示範商戶，價格、庫存與對話案例皆為範例資料，成效未驗證。",
     footerBack: "← 回到 Paul's Tradecraft 首頁",
   },
@@ -874,6 +877,9 @@ export const COPY = {
     costNoteTitle: "Practical Cost & Governance Perspective",
     costNoteBody:
       "For an independent tea shop handling dozens to hundreds of customer questions a day, text token usage stays light (check Google AI for Developers for current Gemini API rates; this demo avoids quoting fixed monthly estimates). What decides success isn't the model bill—it is keeping your product table accurate and drawing a crisp human-handoff line.",
+    lineBotTitle: "Curious what this looks like inside LINE?",
+    lineBotBody: "A separate browser simulation: no LINE account, no Gemini. Ask about price, a sold-out tea and a bargain, then watch the bot go quiet once a person takes over.",
+    lineBotLink: "Try the LINE concierge simulation →",
     footerNote: "Paul's Tradecraft · Practical Business Work Demo | 'Cloud Mist Tea House' is a sample teaching storefront with illustrative prices and inventory; outcomes not verified.",
     footerBack: "← Back to Paul's Tradecraft Home",
   },
