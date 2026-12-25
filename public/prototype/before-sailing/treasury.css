@@ -20,18 +20,17 @@
 #treasury #fund-feedback{min-height:1.4em;margin:0 0 8px;color:#90e9dc;font-size:12px;text-align:right}
 #treasury .fd-peak-bars{display:grid;gap:9px;margin:8px 0}
 #treasury .fd-peak-row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:7px;align-items:center;font-size:11.5px;color:#d5e6e8}
-#treasury .fd-peak-track{position:relative;height:15px;border-radius:4px;background:#ffffff10}
-#treasury .fd-peak-track>i:first-child{display:block;height:100%;border-radius:4px}
-#treasury .fd-peak-limit{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed #c0d6da;transform:translateX(-1px);z-index:1}
+#treasury .fd-peak-track{display:block;width:100%;height:15px;overflow:visible}
+#treasury .fd-track-bg{fill:#ffffff10}
+#treasury .fd-peak-limit{stroke:#c0d6da;stroke-width:2;stroke-dasharray:3 2}
 #treasury .fd-cost{border-top:1px solid #42616b;margin-top:9px;padding-top:9px}
 #treasury .fd-cost h4{margin:0 0 6px;font:600 12px var(--pt-sans);color:#f1f7f4}
 #treasury .fd-cost h4 span{color:#abc4ca;font:500 10px var(--pt-number);margin-left:4px}
 #treasury .fd-cost-row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;color:#d5e6e8;font-size:11.5px;margin-bottom:6px}
 #treasury .fd-cost-row b{font-variant-numeric:tabular-nums}
-#treasury .fd-cost-track{grid-column:1/-1;height:6px;background:#ffffff10;border-radius:4px;overflow:hidden}
-#treasury .fd-cost-track i{display:block;height:100%;border-radius:4px}
-#treasury .fd-cost-current{background:#ffc584}
-#treasury .fd-cost-proposed{background:#63ded0}
+#treasury .fd-cost-track{grid-column:1/-1;display:block;width:100%;height:6px}
+#treasury .fd-cost-current{fill:#ffc584}
+#treasury .fd-cost-proposed{fill:#63ded0}
 #treasury .fd-chart-panel{margin:14px 0 12px;padding:12px 10px 9px;border:1px solid #42616b;border-radius:12px;background:linear-gradient(160deg,#183747,#102a38)}
 #treasury .fd-chart-panel h3{font:600 14px/1.4 var(--pt-sans);margin:0 0 8px;color:#f1f7f4}
 #treasury .fd-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:11.5px;line-height:1.35}
