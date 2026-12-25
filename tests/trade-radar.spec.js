@@ -1833,7 +1833,7 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await expect(page.locator('#petMoq')).toHaveValue('300')
     await expect(top).toHaveAttribute('data-open','pet1')
     await expect(out).toContainText('Daypack Tails Retail')
-    await expect(out).toContainText(zh?'你把起訂量從「100 件」改成「300 件」。Pebble Paw Select 不再排第一，因為起訂量超出此通路':'You changed MOQ from “100 pcs” to “300 pcs”. Pebble Paw Select is no longer first. MOQ exceeds this route')
+    await expect(out).toContainText(zh?'你把起訂量從「100 件」改成「300 件」。Pebble Paw Select 不再排第一：這裡假設它首批最多收 120 件，你的起訂量是 300 件':'You changed MOQ from “100 pcs” to “300 pcs”. Pebble Paw Select is no longer first. We assume it takes at most 120 pcs at first; your minimum is 300')
     await expect(page.locator('#petDesk .terms-echo')).toContainText(zh?'「100 件」改成「300 件」':'“100 pcs” to “300 pcs”')
     await page.waitForTimeout(1600)
     await openTerms(page)

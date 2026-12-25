@@ -23,6 +23,9 @@ const words=()=>({
   shift:zh?'條件變了，重新排一次':'New terms, new order',
   rest:zh?'越靠近中間，越該先找':'Closer in, ask sooner'
 })
+// The names on show now, as boxes in CSS pixels, for the tests.
+let shownNames=[]
+export const names=()=>shownNames
 const live=()=>[...dots.values()].filter(d=>!d.gone)
 
 function build(){
@@ -52,7 +55,7 @@ function size(){
 const empty=()=>{cancelAnimationFrame(frame);mode=null;dots.clear();lead=fell=hover=null;key=''}
 // state: {market, zh, rows:[{id,name,mark,tier,gap}] in list order or null to keep them, lead:id|null, product, img, open(id)}; null takes the radar away.
 export function renderDial(where,state){
-  if(!state){empty();shownFor=null;box?.remove();where.classList.remove('has-dial','dial-wait');return}
+  if(!state){empty();shownFor=null;box?.remove();where.classList.remove('has-dial');return}
   if(!box) build()
   // Another product, another nine companies: everyone gets a new seat.
   if(shownFor!==state.market){empty();shownFor=state.market}
@@ -94,8 +97,7 @@ function place(rows){
 }
 function play(kind){
   if(calm.matches||document.hidden||!host?.isConnected){mode=null;settle();return}
-  if(kind==='intro'){played=true;for(const d of dots.values()){d.from=.93;d.a=d.aFrom=d.aTo}host.classList.add('dial-wait')}
-  else host.classList.remove('dial-wait')
+  if(kind==='intro'){played=true;for(const d of dots.values()){d.from=.93;d.a=d.aFrom=d.aTo}}
   mode=kind;start=0;hover=null;box.dataset.state='playing'
   // Those who stay put take no turn. On a change the old first steps out before anyone else moves.
   const going=[...dots.values()].filter(d=>d.gone||d.old===null||Math.abs(d.to-d.from)>.02||d.id===lead)
@@ -108,7 +110,6 @@ function tick(now){
   start||=now
   const t=now-start
   if(t>=plan.end) return finish()
-  if(t>=plan.lead[0]) host.classList.remove('dial-wait')
   draw(t)
   const w=words(), line=mode==='shift'?(fresh?w.move:w.shift):t<INTRO.sweep[0]+150?w.start:t<plan.from?w.sweep:t<plan.lead[0]?w.move:w.rest
   if(say.textContent!==line) say.textContent=line
@@ -117,7 +118,6 @@ function tick(now){
 function finish(){cancelAnimationFrame(frame);mode=null;settle()}
 function settle(){
   for(const [id,d] of dots) if(d.gone) dots.delete(id);else{d.r=d.from=d.to;d.a=d.aFrom=d.aTo;d.old=d.look}
-  host?.classList.remove('dial-wait')
   if(box) box.dataset.state='rest'
   label();draw()
 }
@@ -171,7 +171,14 @@ function draw(t=null){
   items.push({mid:true,p:{x:g.cx,y:g.cy}})
   items.sort((a,b)=>a.p.y-b.p.y)
   for(const i of items) i.mid?product(g,grow):pin(g,i,gold)
-  for(const i of items) if(!i.mid&&(i.d.id===hover||i.d.id===lead||i.d.id===fell)) tag(g,i,i.d.id===lead?gold:i.d.id===fell&&moving?i.k:1)
+  // Names: the first, the one that just stepped back, the one pointed at, then the runners-up where there is room.
+  const named=[lead,fell,hover].filter((id,n,all)=>id&&all.indexOf(id)===n)
+  // The caption and the replay button are already there, so names keep off them too.
+  const taken=[say,again].filter(e=>e.offsetWidth).map(e=>({x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}))
+  const next=items.filter(i=>!i.mid&&!i.d.gone&&i.d.tier!=='?'&&!named.includes(i.d.id)&&i.d.n<(W<390?2:3)).sort((a,b)=>a.d.n-b.d.n)
+  for(const id of named){const i=items.find(x=>x.d?.id===id);if(i) tag(g,i,id===lead?gold:id===fell&&moving?i.k:1,taken)}
+  if(lead) for(const i of next) tag(g,i,gold,taken,true)
+  shownNames=taken.filter(b=>b.id)
 }
 // The beam starts on the far left and goes round once. How far round a seat is, 0 to 1.
 const turn=a=>((a-Math.PI)%TAU+TAU)%TAU/TAU
@@ -259,7 +266,8 @@ function pin(g,i,gold){
   ctx.fillStyle=look==='?'?'#d5e6df':'#12352f';ctx.font=`700 ${(at.r*.86).toFixed(1)}px Geist,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.mark,p.x,at.y+.5)
   ctx.restore()
 }
-function tag(g,i,show){
+// quiet: a runner-up. It gives way rather than cover a company or another name.
+function tag(g,i,show,taken,quiet=false){
   if(show<=.05||i.show<=.5) return
   const first=i.d.id===lead, at=pinAt(g,i,first?1.22:1)
   ctx.save();ctx.globalAlpha=show
@@ -268,15 +276,20 @@ function tag(g,i,show){
   // Of the places round the company, take the one that hides the least of the others.
   const e=pinAt(g,{d:{...i.d,r:i.d.to??i.d.r},p:goal(i.d),lift:0},first?1.22:1), at0=goal(i.d)
   const others=[{x:g.cx,y:g.cy-g.size,r:g.size*1.7},...live().filter(d=>d!==i.d).map(d=>{const q=goal(d);return {x:q.x,y:q.y-g.size*.9,r:g.size,name:d.id===lead||d.id===fell}})]
-  const places=[[e.r+5,-h/2-(first?3:0)],[e.r+5,-h-1],[e.r+5,2],[-w/2,-e.r-h-4],[-w/2,e.r+5],[-w-e.r-5,-h/2],[-w-e.r-5,-h-1],[-w-e.r-5,2]].map(([dx,dy],n)=>{
+  const places=[[e.r+5,-h/2-(first?3:0)],[e.r+5,-h-1],[e.r+5,2],[-w/2,-e.r-h-4],[-w/2,e.r+5],[-w-e.r-5,-h/2],[-w-e.r-5,-h-1],[-w-e.r-5,2],
+    ...[.15,.3,.7,.85].flatMap(k=>[[-w*k,e.r+5],[-w*k,-e.r-h-4]])].map(([dx,dy],n)=>{
     const X=at0.x+dx, Y=e.y+dy, off=Math.max(0,4-X)+Math.max(0,X+w-W+4)+Math.max(0,2-Y)+Math.max(0,Y+h-H+2)
     const hides=others.reduce((sum,o)=>sum+Math.max(0,o.r+1-Math.hypot(o.x-clamp(o.x,X,X+w),o.y-clamp(o.y,Y,Y+h)))*(o.name?2:1),0)
-    return {dx,dy,cost:off*5+hides*3+n*.6}
+    const meets=taken.reduce((sum,b)=>sum+Math.max(0,Math.min(X+w,b.x+b.w)-Math.max(X,b.x)+3)*Math.max(0,Math.min(Y+h,b.y+b.h)-Math.max(Y,b.y)+3),0)
+    return {dx,dy,X,Y,clash:off+hides+meets,cost:off*5+hides*3+meets*2+n*.6}
   }).sort((a,b)=>a.cost-b.cost)
+  const best=places[0]
+  if(quiet&&best.clash>4){ctx.restore();return}
+  taken.push({id:i.d.id,x:best.X,y:best.Y,w,h})
   const x=clamp(i.p.x+places[0].dx,4,W-w-4), y=clamp(at.y+places[0].dy,2,H-h-2)
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,h/2):ctx.rect(x,y,w,h)
-  ctx.fillStyle=first?'#f3cd86':'rgba(6,32,28,.88)';ctx.fill()
-  if(!first){ctx.strokeStyle=i.d.gap?'#f0936a':'rgba(200,240,225,.5)';ctx.lineWidth=1;ctx.stroke()}
+  ctx.fillStyle=first?'#f3cd86':quiet?'rgba(8,40,35,.7)':'rgba(6,32,28,.88)';ctx.fill()
+  if(!first&&!quiet){ctx.strokeStyle=i.d.gap?'#f0936a':'rgba(200,240,225,.5)';ctx.lineWidth=1;ctx.stroke()}
   ctx.fillStyle=first?'#2a1f0a':'#eef8f4';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i.d.name,x+w/2,y+h/2+.5)
   ctx.restore()
 }
