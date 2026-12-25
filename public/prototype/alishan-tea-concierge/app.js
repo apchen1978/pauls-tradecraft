@@ -83,6 +83,8 @@ function updateStaticCopy() {
   const footerBack = document.getElementById("footer-back-link");
   if (backLink) backLink.href = backHref;
   if (footerBack) footerBack.href = backHref;
+  const lineBot = document.getElementById("line-bot-link");
+  if (lineBot) lineBot.href = `line-bot/?lang=${currentLang}`;
 
   const heroImg = document.querySelector(".hero-media img");
   if (heroImg) {

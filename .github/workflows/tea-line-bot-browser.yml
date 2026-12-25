@@ -1,0 +1,25 @@
+name: Tea LINE bot browser
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "public/prototype/alishan-tea-concierge/**"
+      - "tests/tea-line-bot.spec.js"
+      - "scripts/verify-line-bot.mjs"
+      - ".github/workflows/tea-line-bot-browser.yml"
+permissions:
+  contents: read
+jobs:
+  tea-line-bot-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/verify-line-bot.mjs
+      - run: npx playwright install --with-deps chrome
+      - run: npx playwright test tests/tea-line-bot.spec.js tests/alishan-tea-concierge.spec.js --reporter=line
