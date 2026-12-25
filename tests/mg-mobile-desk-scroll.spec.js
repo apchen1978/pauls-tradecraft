@@ -122,7 +122,9 @@ test("phone: the fish game locks scroll while it runs, then scrolling works agai
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("#stage")).touchAction)).toBe("pan-y");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(500);
-  await swipe(cdp, page, 140, 620, 260);
+  // MG walks about. A swipe that starts on MG drags MG, as it should, so this one starts on the other side of the desk.
+  const mg = await page.locator("#pet").boundingBox();
+  await swipe(cdp, page, mg.x + mg.width / 2 < 195 ? 330 : 60, 620, 260);
   expect(await scrollY(page)).toBeGreaterThan(150);
   expect(errors).toEqual([]);
   await ctx.close();

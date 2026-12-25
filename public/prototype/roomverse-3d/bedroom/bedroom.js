@@ -3345,8 +3345,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   }, { repeat: [1, 4] });
   const windowPaint = {};
   const swapWindow = () => { const v = chosen.window; if (v === "roller" || v === "bamboo") { blindFabric.material.map = (v === "bamboo" ? windowPaint.bamboo ?? bambooTex : windowPaint.roller ?? rollerTex); blindFabric.material.needsUpdate = true; } };
-  art("room02-a4-roller-linen-v1.webp", { repeat: [3.9, .45], apply: (t) => { windowPaint.roller = t; swapWindow(); } });
-  art("room02-a4-bamboo-blind-v1.webp", { repeat: [3.9, .45], apply: (t) => { windowPaint.bamboo = t; swapWindow(); } });
+  // Fetched when that blind is chosen; until it arrives the code-drawn weave shows. The room opens with linen curtains, so neither is needed at the start.
+  const BLIND_FILES = { roller: "room02-a4-roller-linen-v1.webp", bamboo: "room02-a4-bamboo-blind-v1.webp" }, blindRequested = {};
+  const loadBlindArt = (k) => { if (!BLIND_FILES[k] || blindRequested[k]) return; blindRequested[k] = true; art(BLIND_FILES[k], { repeat: [3.9, .45], apply: (t) => { windowPaint[k] = t; swapWindow(); } }); };
+  loadBlindArt(chosen.window);
   art("room02-curtain-linen-v1.webp", { repeat: [.85, 3.65], /* sill-length: the weave keeps the same size on the shorter panel */ apply: (t) => { linenMat.map = t; linenMat.needsUpdate = true; } });
   const rollerTex = blindFabric.material.map;
   const oakBorderRug = canvasTex(256, 256, (ctx, w, h) => {
@@ -3372,6 +3374,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (kind === "wall" && CHOICES.wall[value]) { applyWallTint(value); featureMat.map = value === "paper" ? stripeTex : wallCement; featureMat.needsUpdate = true; }
     else if (kind === "rug" && CHOICES.rug[value]) { if (value === "stripe") loadRugArt("stripe"); loungeRugMat.map = value === "oak" ? (rugCache.oak ??= CHOICES.rug.oak()) : CHOICES.rug[value](); const cut = (value === "modern" && !!rugArt.modern) || (value === "oat" && !!rugArt.oat); loungeRugMat.transparent = cut; loungeRugMat.alphaTest = cut ? .45 : 0; loungeRugMat.needsUpdate = true; }
     else if (kind === "window" && CHOICES.window.includes(value)) {
+      loadBlindArt(value);
       blindFabric.material.map = value === "bamboo" ? (windowPaint.bamboo ?? bambooTex) : (windowPaint.roller ?? rollerTex); blindFabric.material.needsUpdate = true;
       curtains.visible = value === "linen";
     } else if (kind === "bedding" && CHOICES.bedding[value]) {

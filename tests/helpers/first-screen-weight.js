@@ -23,8 +23,9 @@ export async function measureFirstScreen(page, baseURL, room, { quietMs = 6000, 
   const enter = page.locator("#enter");
   if (await enter.isVisible().catch(() => false)) {
     await enter.click();
-    await page.waitForFunction((h) => !!window[h], room.hook, { timeout: capMs }).catch(() => {});
   }
+  // Room 03 opens by itself. Without this wait only its scripts were counted (0.26 MB) and the check passed without measuring the room.
+  await page.waitForFunction((h) => !!window[h], room.hook, { timeout: capMs });
   const start = Date.now();
   lastNew = Date.now();
   while (Date.now() - lastNew < quietMs && Date.now() - start < capMs) await page.waitForTimeout(250);
