@@ -91,6 +91,14 @@ for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"
     await expect(row("plain").locator(".route-result-value")).toHaveText("US$0");
     const zero = await readGeometry("plain");
     expect(zero.width).toBe(0);
+    for (const [qty, text, cls] of [[1001, "+US$0.27", ".route-gain"], [999, "−US$0.27", ".route-loss"]]) {
+      await page.locator("nav [data-stop=deal]").click();
+      await page.locator("[data-in=qty]").fill(String(qty));
+      await page.locator("[data-in=qty]").press("Tab");
+      await page.locator("nav [data-stop=make]").click();
+      await expect(row("plain").locator(".route-result-value")).toHaveText(text);
+      await expect(row("plain").locator(cls)).toHaveCount(1);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(errors).toEqual([]);
   });

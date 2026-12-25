@@ -36,6 +36,10 @@ test('production comparisons use current inputs and do not change the selected r
   c.choices.route='new';assert.deepEqual(compareRoutes(c),rows)
   c.inputs.price.v=1.8
   compareRoutes(c).forEach((r,i)=>near(r.left,[640,340,-1160][i]))
+  c.inputs.price.v=1.16
+  assert.equal(compareRoutes(c)[0].left,0)
+  c.inputs.qty.v=1001;near(compareRoutes(c)[0].left,.27)
+  c.inputs.qty.v=999;near(compareRoutes(c)[0].left,-.27)
 })
 test('the next step moves in the order of a deal and never skips an unknown',()=>{
   const c=load(); assert.equal(next(c).key,'pick')

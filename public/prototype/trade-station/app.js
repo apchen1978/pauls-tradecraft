@@ -56,11 +56,12 @@ function productionCompare(){
     <div class="route-scale" aria-hidden="true"><span>${t('虧損','Loss')}</span><span>US$0</span><span>${t('剩餘','Surplus')}</span></div>
     <ol class="route-results">${rows.map((r,i)=>{
       const selected=r.id===c.choices.route
-      const result=Number.isFinite(r.left)?(r.left>0?'+':'')+usd(r.left):t('待核','Check input')
+      // A small nonzero result must not read as break-even after whole-dollar rounding.
+      const result=!Number.isFinite(r.left)?t('待核','Check input'):r.left!==0&&Math.abs(r.left)<.005?(r.left>0?'+':'−')+'<US$0.01':(r.left>0?'+':'')+(r.left!==0&&Math.abs(r.left)<.5?usd2(r.left):usd(r.left))
       const duration=Number.isFinite(r.total)?r.total+' '+t('天','days'):t('待核','Check input')
       return `<li data-route-result="${esc(r.id)}"${selected?' aria-current="true" class="route-selected"':''}>
         <b class="route-name">${esc(c.routes[i].name)}</b>${selected?`<span class="route-choice">${t('已選','Selected')}</span>`:''}
-        <div class="route-result-meta"><strong class="route-result-value ${r.left<0?'is-loss':''}">${result}</strong><span class="route-result-days">${duration}</span></div>
+        <div class="route-result-meta"><strong class="route-result-value ${r.left<0?'is-loss':''}">${esc(result)}</strong><span class="route-result-days">${duration}</span></div>
         <svg class="route-result-track" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><rect class="route-track-bg" width="200" height="14" rx="2"/>${bar(r.left)}<line class="route-zero" x1="100" x2="100" y1="0" y2="14" vector-effect="non-scaling-stroke"/></svg>
       </li>`
     }).join('')}</ol>
