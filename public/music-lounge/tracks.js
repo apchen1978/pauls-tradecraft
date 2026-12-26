@@ -162,7 +162,7 @@ export const TRACKS = [
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
     mood: { zh: "晴朗的西岸，鋼琴和沙鈴一起亮著", en: "Piano and shaker shine in clear West Coast sun." },
-    made: { zh: "以 G 大調和四和弦循環寫成，一共 24 小節；後 8 小節加入高點變奏、呼吸留白與輕微漸慢收束並落回 G。Room 03 的唱片機也會播放這首。", en: "A 24-bar G-major four-chord piece; the final 8 bars introduce a syncopated high-phrase variation, open breathing space, and a slight ritardando cadence home to G. Room 03’s record player also plays it." },
+    made: { zh: "像西岸晴朗的一天：一開始只有鋼琴，太陽慢慢爬高，第 19 小節的高音 C 最亮，然後午後安靜下來，回到 G。旋律和和弦跟原版一模一樣；第 3 小節加入沙鈴，第 5 小節加入輕輕的大鼓，第 17 到 20 小節的高音句上方多一個小鈴，最後的 G 和和弦多響幾秒。以 G 大調四和弦循環寫成，92 BPM，一共 24 小節。Room 03 的唱片機也會播放這首。", en: "Like a clear West Coast day: it opens on the piano alone, the sun climbs, the high C in bar 19 is the brightest moment, then the afternoon settles and the tune comes home to G. The melody and chords are exactly as before; the shaker comes in at bar 3, a soft kick at bar 5, a small bell rings over the high phrases in bars 17 to 20, and the last G and its chord ring on for a few seconds. A 24-bar, four-chord piece in G major at 92 BPM. Room 03’s record player also plays it." },
   },
   {
     id: "afternoon-alley", title: { zh: "午後弄堂", en: "Afternoon Alley" }, rooms: ["Room 03", "Room 04"], engine: "cafe", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-1-v1.webp",
