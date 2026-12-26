@@ -1,13 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 async function openFlow(page, lang = "zh") {
-  await page.goto(`/?lang=${lang}`);
+  await page.goto(`/?lang=${lang}&view=business`);
   // Paul 2026-12-14: the market-signal figure sits in the open path again (not behind a fold); it plays as it scrolls into view.
   await expect(page.locator("details:has(.decision-flow)")).toHaveCount(0);
-  const figure = page.locator(".decision-flow").first();
+  const figure = page.locator(".decision-flow");
+  await expect(figure).toHaveCount(1);
   await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toBeVisible();
   return figure;
 }
+
+test.afterEach(async ({ page }) => {
+  expect(await page.pageErrors()).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
 
 test.describe("market-signal animation ends on a bullseye (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

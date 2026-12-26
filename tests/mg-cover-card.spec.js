@@ -5,16 +5,10 @@ async function openMgCard(page, width, height) {
   await page.setViewportSize({ width, height });
   const requests = [];
   page.on("request", (r) => { if (/cover-mg-desktop-pet|mg-harbour/.test(r.url())) requests.push(r.url().split("/").pop()); });
-  await page.goto("/?lang=zh", { waitUntil: "load" });
-  // the MG card lives in the folded works catalogue: open its <details> so the lazy cover can load
-  await page.evaluate(() => {
-    const c = document.querySelector(".editorial-cover--pet");
-    if (c) {
-      let d = c.closest("details");
-      while (d) { d.open = true; d = d.parentElement?.closest("details"); }
-    }
-  });
-  const cover = page.locator("#mg-desktop-pet .editorial-cover--pet");
+  await page.goto("/?lang=zh&view=business", { waitUntil: "load" });
+  const fold = page.locator("#works-catalog > details:has(#mg-desktop-pet)");
+  await fold.locator(":scope > summary").click();
+  const cover = fold.locator("#mg-desktop-pet .editorial-cover--pet");
   await expect(cover).toHaveCount(1);
   await cover.scrollIntoViewIfNeeded();
   return { cover, requests };
@@ -52,6 +46,9 @@ test("the MG card keeps the compact editorial strip on a phone and does not fetc
   await expect(cover.locator(".editorial-cover__pet-moods")).toBeHidden();
   await expect(cover.locator(".editorial-cover__pet-name")).toHaveText("Cozy Desk Pet");
   await expect.poll(() => cover.locator("img").evaluate(i => i.currentSrc.split("/").pop())).toBe("mg-harbour-320.webp");
+  await cover.locator("img").evaluate(image => image.decode());
+  expect(requests).toContain("mg-harbour-320.webp");
+  expect(requests).not.toContain("mg-harbour-800.webp");
   expect(requests).not.toContain("cover-mg-desktop-pet.webp");
   const box = await cover.boundingBox();
   expect(box.width).toBeLessThan(380);
