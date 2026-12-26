@@ -202,3 +202,64 @@ for (const lang of ["zh", "en"]) {
     }
   });
 }
+
+async function tabToSecondDecision(page, key) {
+  const card = page.locator("#four-decisions ol a").nth(1);
+  for (let attempt = 0; attempt < 50; attempt++) {
+    await page.keyboard.press(key);
+    if (await card.evaluate(link => link === document.activeElement)) break;
+  }
+  await expect(card).toBeFocused();
+}
+
+async function expectNavigationLanding(page, hash) {
+  await expect(page).toHaveURL(new RegExp(hash + "$"));
+  await expect.poll(() => page.locator(hash).evaluate(async (target, isTop) => {
+    // Confirm that the first correct frame is not overwritten by ongoing scrolling.
+    const until = performance.now() + 500;
+    do {
+      const position = isTop ? window.scrollY : target.getBoundingClientRect().top - 88;
+      if (Math.abs(position) > 1) return position;
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < until);
+    return 0;
+  }, hash === "#top")).toBe(0);
+}
+
+for (const lang of ["zh", "en"]) {
+  for (const hash of ["#top", "#selected-works"]) {
+    test(`desktop ${lang}: ${hash} lands after direct click, Tab and Shift+Tab`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      const home = "/?lang=" + lang;
+      const link = page.locator(`header a[href="${hash}"]:visible`);
+      await page.goto(home);
+      await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+      await menuJump(page, "about");
+      await link.click();
+      await expectNavigationLanding(page, hash);
+
+      await page.goto(home);
+      await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+      await expect(page.locator("#four-decisions ol a").nth(1)).toBeVisible();
+      for (const key of ["Tab", "Shift+Tab"]) {
+        await tabToSecondDecision(page, key);
+        await link.click();
+        await expectNavigationLanding(page, hash);
+      }
+    });
+  }
+
+  test(`phone ${lang}: returning to the top exposes the full title`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/?lang=" + lang);
+    await menuJump(page, "about");
+    await page.locator("header .portfolio-brand").click();
+    await expectNavigationLanding(page, "#top");
+    await expect(page.locator("#top h1")).toBeInViewport({ ratio: 1 });
+    const [title, header] = await Promise.all([
+      page.locator("#top h1").boundingBox(),
+      page.locator("header").boundingBox(),
+    ]);
+    expect(title.y).toBeGreaterThanOrEqual(header.y + header.height);
+  });
+}
