@@ -130,9 +130,51 @@ const BUND_SCORE = {
     22: [[0, 75, 0.9, 0.86], [1, 79, 0.9, 0.9], [2, 83, 1.4, 1], [3.72, 79, 0.3, 0.7]],
   },
 };
+// Adagio, take 5 (Paul 2026-12-26: rework 慢板 the way 追劇夜 is built; Room 01's 晨曦 plays the same score at 100 bpm). One story: an
+// afternoon in an old Shanghai cafe, someone remembers something, lets it rise once, and puts the cup down. Every bar's tune is written:
+// the opening line (F E D C, B D E, G E D, C B A) comes back unchanged at bar 12 and the answered line carries the one swell at bars 20-22.
+// The band comes in by sections: piano and one bass note first, brushes from bar 4, strings only in the quiet turn and the swell, and
+// the last bar is one held chord with a long C on top. ?take=adagio-v4 keeps the previous take (random sparse notes) for comparison.
+const ADAGIO_V4 = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "adagio-v4";
+const ADAGIO_THEME = [
+  [[0, 77, 1], [1, 76, 0.5], [1.5, 74, 0.5], [2, 72, 2]],                  // Dm9: F E D, down to C
+  [[0.5, 71, 0.5], [1, 74, 1], [2, 76, 1.5]],                              // G13: B D, up to E
+  [[0, 79, 1.5], [1.5, 76, 0.5], [2, 74, 2]],                              // Cmaj9: G E, and D held
+  [[1, 72, 1], [2, 71, 1], [3, 69, 1]],                                    // Am9: a breath, then C B A
+];
+const ADAGIO_THEME_B = [
+  [[0, 77, 1], [1, 76, 0.5], [1.5, 74, 0.5], [2, 77, 1], [3, 81, 1]],      // Dm9: the same start turns up to A
+  [[0, 79, 1.5], [1.5, 77, 0.5], [2, 76, 2]],                              // G13: G F, and E held
+  [[0, 76, 1], [1, 74, 0.5], [1.5, 72, 0.5], [2, 71, 1], [3, 72, 1]],      // Cmaj9: E D C B C
+  [[0.5, 76, 1.5]],                                                        // Am9: one E, and room to breathe
+];
+const ADAGIO_SCORE = {
+  tune: [
+    ...ADAGIO_THEME,                                                        // 0-3 the line, quietly
+    ...ADAGIO_THEME_B,                                                      // 4-7 the line answered
+    [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 81, 1.5], [3.5, 79, 0.5]], // 8 Am9: C E G A G
+    [[0, 77, 1.5], [1.5, 76, 0.5], [2, 74, 1], [3, 72, 1]],                // 9 Dm9: F E D C
+    [[0, 71, 0.5], [0.5, 74, 0.5], [1, 77, 0.5], [1.5, 79, 0.5], [2, 83, 1.5], [3.5, 81, 0.5]], // 10 G13: climbs to B
+    [[0, 79, 2], [2.5, 76, 1]],                                             // 11 Cmaj9: G held, E
+    ...ADAGIO_THEME,                                                        // 12-15 the line comes back unchanged
+    [[0, 76, 2], [2.5, 72, 1]],                                             // 16 Fmaj9: the quiet turn, E C
+    [[0, 74, 2], [2.5, 71, 1]],                                             // 17 Em7: D B
+    [[0, 72, 1.5], [1.5, 74, 0.5], [2, 77, 1.5]],                           // 18 Dm9: C D F, leaning up
+    [[0, 74, 0.5], [0.5, 77, 0.5], [1, 79, 0.5], [1.5, 81, 0.5], [2, 83, 1], [3, 81, 1]], // 19 G13: climbs into the swell
+    ADAGIO_THEME_B[0], ADAGIO_THEME_B[1], ADAGIO_THEME_B[2],                // 20-22 the swell: the answered line, in octaves
+    [[0, 81, 1.5], [1.5, 79, 0.5], [2, 76, 2]],                             // 23 Am9: A G E, letting go
+    [[0, 71, 1], [1.5, 74, 1], [3, 79, 1]],                                 // 24 G13: B D G
+    [[0, 76, 1], [1.5, 74, 1], [2.5, 72, 3.5]],                             // 25 Cmaj9: E D, and a long C
+  ],
+  level: [0.49, 0.54, 0.58, 0.62, 0.68, 0.75, 0.81, 0.75, 0.86, 0.9, 0.96, 0.9, 0.83, 0.86, 0.9, 0.81,
+    0.54, 0.58, 0.66, 0.98, 1.52, 1.6, 1.48, 1.18, 0.81, 0.64], // about 8 dB from the quietest bar to the swell; scaled so the whole piece is as loud as take 4
+  octave: new Set([20, 21, 22]),                                             // piano doubles the tune an octave down
+  pad: { 20: [57, 64], 21: [59, 65], 22: [55, 64], 23: [57, 64] },           // the strings come back under the swell
+  lead: {},
+};
 export const CAFE_ALLEY_BARS = CLASSIC ? 18 : 26; // one pass of 午後弄堂; Room 03 advances its record on this count
 const TRACKS = [
-  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
+  { title: "慢板", bpm: 58, swing: 0.18, filter: 2100, length: CLASSIC ? 18 : 26, warm: true, score: CLASSIC || ADAGIO_V4 ? null : ADAGIO_SCORE, bass: [[0, 0, 1.8], [2.5, 7, 1.2]], brush: [[1, 0.05, true], [3, 0.05, true], [1.66, 0.022], [3.66, 0.022]], stabs: [[0, 0.085]],
     bars: pass(ADAGIO, [ADAGIO[3], ADAGIO[0], ADAGIO[1], ADAGIO[2]], [
       copyBar(ADAGIO[1], { ending: true, tune: [[0, 71, 1], [1.5, 74, 1], [3, 79, 1]] }), // G13: B, D, then G
       copyBar(ADAGIO[2], { ending: true, tune: [[0, 76, 1], [1.5, 79, 1], [2.5, 72, 1.5]] }), // Cmaj9: E, G, and C held
@@ -461,7 +503,7 @@ export function createRoomSound() {
     const inBar = barIndex % track.bars.length;
     const isBridge = chorus === 4 && Boolean(track.bridge), isFinale = chorus === 5 && Boolean(track.bridge), isFinaleEnd = isFinale && inBar === track.bars.length - 1;
     const bar = isBridge ? track.bridge[inBar] : isFinaleEnd ? track.finaleEnd : track.bars[inBar];
-    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, score = horn ? track.score : null, barGain = score ? score.level[inBar] : bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio/Bund at Night extension turns
+    const stopTime = Boolean(bar.stopTime), finaleBoost = isFinale ? 1.12 : 1, score = horn || warm ? track.score : null, barGain = score ? score.level[inBar] : bar.soft ?? 1; // finale <= +15% louder than chorus 3; bar.soft softens Adagio/Bund at Night extension turns
     if (isFinaleEnd) {
       bar.chord.forEach((note, i) => piano(t0 + i * (track.strum ?? 0.012), note, 0.08 * finaleBoost, barLength * 0.92, track.filter));
       bass(t0, bar.bass, beat * 2.8, polish);
@@ -505,19 +547,25 @@ export function createRoomSound() {
         bundHit(1, t0 + at * beat + 0.02, 0.86 + i * 0.01, 0.024 + i * 0.006, 0.2, 2450));
     } else {
       // Room 01 borrows the score at 100 bpm. Leave that take and the classic arrangement alone.
+      // Adagio take 5: piano and one bass note for the first four bars, brushes from bar 4, no brushes in the quiet turn (16-18), and the last bar held.
+      const intro = score && inBar < 4, hush = score && inBar >= 16 && inBar < 19, last = score && inBar === track.bars.length - 1;
       if (trackIndex === 0 && warm && !tempo) {
         const touch = bar.ending ? ADAGIO_TOUCH.at(inBar - track.bars.length) : ADAGIO_TOUCH[inBar % 4];
         bar.chord.forEach((note, i) => piano(t0 + touch.roll[i] / 1000, note,
-          track.stabs[0][1] * barGain * touch.weight * ADAGIO_VOICING[i], barLength * touch.hold, track.filter, room));
-      } else for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
-      for (const [at, shift, length] of track.bass) bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * length, bossa ? "bossa" : room ? "warm" : false, barGain);
+          track.stabs[0][1] * barGain * touch.weight * ADAGIO_VOICING[i], barLength * (last ? 1.4 : touch.hold), track.filter, room));
+      } else for (const [at, level] of track.stabs) bar.chord.forEach((note, i) => piano(Math.max(0, t0 + at * beat + (track.lead && at % 1 ? track.swing * beat : 0) + i * (track.strum ?? 0.045)), note, level * finaleBoost * barGain, barLength * (last ? 1.4 : track.short ?? (at ? 0.4 : 0.95)), track.filter, room)); // the strum, and a stab where the loop has one
+      for (const [at, shift, length] of track.bass) {
+        if ((intro || last) && at) continue;
+        bass(Math.max(0, t0 + at * beat), bar.bass + shift, beat * (last ? 3.6 : length), bossa ? "bossa" : room ? "warm" : false, score ? Math.sqrt(barGain) : barGain);
+      }
       if (bar.walk) bar.walk.forEach((note, i) => bass(t0 + i * beat, note, beat * 0.92, polish)); // a walking bass: one note on every beat
       if (track.kick) for (let i = 0; i < 4; i++) kick(t0 + i * beat, track.kick * (i % 2 ? 0.7 : 1) * finaleBoost);
-      for (const [at, level, swung] of track.brush) brush(Math.max(0, t0 + at * beat + (swung ? track.swing * beat : 0)), level * finaleBoost * barGain, polish || room, room);
+      if (!intro && !hush && !last) for (const [at, level, swung] of track.brush) brush(Math.max(0, t0 + at * beat + (swung ? track.swing * beat : 0)), level * finaleBoost * barGain, polish || room, room);
     }
-    if (warm && bar.pad && realStrings.ready()) bar.pad.forEach((midi, idx) => { // very light CC0 violin pad on Adagio bars 16-19 only; skips silently if not loaded
+    const pad = warm ? (score?.pad?.[inBar] ?? bar.pad) : null, padGain = score?.pad?.[inBar] ? 0.015 * barGain : 0.015;
+    if (pad && realStrings.ready()) pad.forEach((midi, idx) => { // very light CC0 violin pad on Adagio bars 16-19 (and, in take 5, under the swell, 20-23); skips silently if not loaded
       const micro = Math.sin(barIndex * 4.3 + idx * 1.9) * 0.008;
-      if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, 0.015, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
+      if (realStrings.play(ctx, outFor(true), Math.max(0, t0 + micro), midi, padGain, barLength * 1.02, idx ? 3 : -3)) noteCount += 1;
     });
     if (horn && kit) playAnswer(inBar, t0, beat, score ? Math.sqrt(barGain) : barGain);
     else if (horn && BUND_NIGHT_HORN[inBar]) BUND_NIGHT_HORN[inBar].forEach(([at, midi, beats], idx) => { // smoky muted-trumpet echoes on Bund at Night phrase tails, bridge, and cadence
@@ -607,12 +655,12 @@ export function createRoomSound() {
   return {
     // Render short sections so offline processing has a bounded number of
     // live nodes. Mix their releases into the next section, including the loop.
-    async renderTrack(index, sampleRate = 44100, passes = 2) {
+    async renderTrack(index, sampleRate = 44100, passes = 2, bpm = 0) { // bpm: render at another tempo, as Room 01 plays 慢板 (晨曦) at 100
       if (ctx) throw new Error("Offline rendering needs a fresh Room 04 sound engine.");
       const track = TRACKS[index];
       const bars = (track.length ?? BARS_PER_TRACK) * passes;
-      const frameAt = (bar) => Math.round(bar * 240 / track.bpm * sampleRate);
-      const frames = frameAt(bars) + (track.horn && !CLASSIC ? Math.round(1.4 * sampleRate) : 0); // Let the last answer release into silence in the web master.
+      const frameAt = (bar) => Math.round(bar * 240 / (bpm || track.bpm) * sampleRate);
+      const frames = frameAt(bars) + (track.horn && !CLASSIC ? Math.round(1.4 * sampleRate) : track.score && !CLASSIC ? Math.round(2.4 * sampleRate) : 0); // Let the last answer (Bund at Night) or the held last chord (Adagio take 5) release into silence in the web master.
       // Every section starts a little after time zero: a note placed slightly early (a micro-timing of a few
       // milliseconds) would otherwise get a negative time, which an offline context refuses.
       const pre = Math.round(sampleRate * 0.05);
@@ -622,7 +670,7 @@ export function createRoomSound() {
       if (!CLASSIC && track.horn && !await loadBundKit()) throw new Error("Room 04 Bund samples could not be loaded.");
       if (!CLASSIC && track.lead && (!await realHorn.load(ctx) || !await realReed.load(ctx))) throw new Error("Room 04 Bund Swing wind samples could not be loaded.");
       const buffer = ctx.createBuffer(2, frames, sampleRate);
-      trackIndex = index;
+      trackIndex = index; tempo = bpm || 0;
       seed = 7 + index * 31;
       while (barIndex < bars) {
         const start = frameAt(barIndex);
