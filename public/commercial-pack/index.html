@@ -9,13 +9,19 @@
   <link rel="canonical" href="https://paulstradecraft.com/commercial-pack/">
   <meta name="description" content="把一份高級視覺提案簡報，依產品與目標買家通路即時轉化為四件套 Commercial Pack：8 頁簡報分鏡、一頁規格條件卡、首次接洽準備清單與試單把關表。">
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="modulepreload" href="./pack-data.js?v=8">
+  <link rel="stylesheet" href="./styles.css?v=auto">
   <!-- First: app.js rewrites the address and drops where the visitor came from. -->
   <script type="module" src="/radar-return.js?v=1"></script>
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=auto"></script>
 </head>
 <body>
-  <header class="cp-bar">
+  <div id="packLoading" role="status">
+    <strong lang="en">Commercial Pack</strong>
+    <p>正在準備交付包… <span lang="en">Loading your pack…</span></p>
+    <a href="/">回作品集 · <span lang="en">Portfolio</span></a>
+  </div>
+  <header class="cp-bar" hidden>
     <nav class="cp-bar-links" aria-label="Navigation">
       <a class="cp-link" id="backPortfolio" href="/?lang=zh">← 回作品集</a>
       <a class="cp-link is-accent" id="backPitch" href="/editorial-pitch/?lang=zh">← 旗艦視覺提案簡報</a>
@@ -29,16 +35,16 @@
     </div>
   </header>
 
-  <main class="cp-wrap">
+  <main class="cp-wrap" hidden>
     <section class="cp-hero">
       <div>
         <p class="cp-kicker" id="heroKicker"></p>
         <h1 id="heroTitle"></h1>
         <p id="heroSub"></p>
       </div>
-      <div class="cp-hero-actions">
-        <button type="button" class="cp-btn is-primary" id="printPack"></button>
-        <button type="button" class="cp-btn" id="exportJson"></button>
+      <div class="cp-release">
+        <div role="status" id="releaseStatus"></div>
+        <button type="button" class="cp-btn is-primary" id="checkRelease" disabled aria-controls="panel-gate"></button>
       </div>
     </section>
 
@@ -51,6 +57,7 @@
         <section class="cp-block">
           <h2 id="channelTitle"></h2>
           <div class="cp-choice-list" id="channelList"></div>
+          <button type="button" class="cp-link-btn" id="channelChecks" aria-controls="panel-gate"></button>
         </section>
         <section class="cp-block">
           <h2 id="customTitle"></h2>
@@ -68,6 +75,10 @@
       </aside>
 
       <section class="cp-stage" aria-label="Commercial pack deliverables">
+        <div class="cp-output-actions">
+          <button type="button" class="cp-btn is-primary" id="printPack"></button>
+          <button type="button" class="cp-btn" id="exportJson"></button>
+        </div>
         <div class="cp-tabs" id="packTabs" role="tablist"></div>
         <div class="cp-panel" id="panel-deck" role="tabpanel"></div>
         <div class="cp-panel" id="panel-spec" role="tabpanel" hidden></div>

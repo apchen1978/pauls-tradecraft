@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { check, money, breakEven, ceiling, days, compareRoutes, ranked, next, openItems } from '../public/prototype/trade-station/case.js'
+import { setApproval, approved, reconcile, check, money, breakEven, ceiling, days, compareRoutes, ranked, next, openItems } from '../public/prototype/trade-station/case.js'
 const load=()=>JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/jp-pet-bowl.json',import.meta.url),'utf8'))
 const near=(a,b,d=.01)=>assert.ok(Math.abs(a-b)<d,a+' vs '+b)
 
@@ -52,7 +52,7 @@ test('the next step moves in the order of a deal and never skips an unknown',()=
   c.inputs.qty.v=999; assert.equal(next(c).key,'moq'); c.inputs.qty.v=1000
   c.inputs.test.v=250; assert.equal(next(c).key,'loss'); c.inputs.test.v=0
   c.choices.closed=c.open.filter(o=>o.stop!=='ship').map(o=>o.id); assert.equal(next(c).key,'approve')
-  c.choices.approved=true; assert.deepEqual([next(c).stop,openItems(c).length],['ship',3])
+  setApproval(c,true); assert.deepEqual([next(c).stop,openItems(c).length],['ship',3])
   c.choices.closed=c.open.map(o=>o.id); assert.equal(next(c).key,'done')
 })
 const IDS=['jp-pet-bowl','de-curtain','ae-wallpaper','us-carryon','sg-backpack','uk-umbrella']
@@ -114,4 +114,25 @@ test('the factory price follows the quantity until the visitor types a price',()
   c.inputs.goods={v:12,basis:'yours'}; near(money(c,{qty:500}).lines[0][1],6000)
   assert.ok(check({...c,inputs:{...c.inputs,goods:{v:1,basis:'yours',tiers:[[5,1],[2,1]]}}}).includes('tiers.goods'))
   for(const id of IDS){const x=each(id),t=x.inputs.goods.tiers;if(t){assert.equal(x.inputs.goods.v,money(x).lines[0][1]/x.inputs.qty.v,id);assert.ok(t[0][0]<=x.inputs.qty.v)}}
+})
+
+test('approval follows its context, including stored cases',()=>{
+  for(const [field,v] of [['company',load().companies[1].name],['sample','send'],['route','plain']]){
+    const c=load()
+    c.companies.slice(0,2).forEach(x=>Object.assign(x,{buyer:'YES',category:'STRONG',imports:'YES',asia:'YES',source:'YES'}))
+    Object.assign(c.choices,{company:c.companies[0].name,contact:'site',sample:'answer',closed:c.open.map(o=>o.id)})
+    setApproval(c,true)
+    assert.equal(next(c).key,'done')
+    const old=c.choices[field]
+    c.choices[field]=v
+    assert.ok(money(c).left>0)
+    assert.equal(next(c).key,'approve')
+    reconcile(c)
+    c.choices[field]=old
+    assert.equal(approved(c),false)
+    assert.equal(next(c).key,'approve')
+    c.choices.approved=true;delete c.choices.approval;reconcile(c)
+    assert.equal(c.choices.recheck,true)
+    assert.equal(next(c).key,'approve')
+  }
 })

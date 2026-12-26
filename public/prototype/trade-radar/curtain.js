@@ -12,7 +12,13 @@ const presets={
 }
 const offer={...curtainDefaults}
 
-export function resetCurtain(){Object.assign(offer,curtainDefaults);clearNext('curtain')}
+export function resetCurtain(supply,pieces,wash){
+  Object.assign(offer,curtainDefaults)
+  if(['fabric','finished'].includes(supply)&&['80','200','300'].includes(pieces)&&['0','1'].includes(wash)){
+    Object.assign(offer,{supply,pieces:Number(pieces),wash:wash==='1'})
+  }
+  clearNext('curtain')
+}
 export const clearCurtainBuyer=curtainBuyer.clear
 
 // One line for research prompts, or '' while a needed quantity is missing.

@@ -70,7 +70,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
-  { id: "recent", ids: ["a-window-before-dawn", "first-train", "a-light-left-on", "rain-at-the-shikumen", "one-listen-stardust"] },
+  { id: "recent", ids: ["lights-at-the-landing", "first-train", "a-light-left-on", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
@@ -673,6 +673,20 @@ function makeVersionRow(track) {
 for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
+
+const picks = document.createElement("nav");
+picks.className = "listening-picks";
+picks.setAttribute("aria-label", COPY[lang].featured);
+const picksLabel = document.createElement("strong");
+picksLabel.textContent = lang === "en" ? "Featured tracks" : "主打三首";
+picks.append(picksLabel);
+for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"]) {
+  const link = document.createElement("a");
+  link.href = "#" + id;
+  link.textContent = byId.get(id).title[lang];
+  picks.append(link);
+}
+$("featured-list").after(picks);
 
 function locateTrackFromHash() {
   const id = location.hash.slice(1);

@@ -53,3 +53,23 @@ await page.locator("#my-order summary").click();await page.locator("#negotiation
 await page.locator("#back-bottom").click();await expect(page.locator("#after-rate-decision")).toBeVisible();
 });
 }
+for(const width of [390,1440])for(const lang of ['zh','en'])test('Order shortcut and local reset '+width+lang,async({page})=>{
+  await page.setViewportSize({width,height:width===390?844:900})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/prototype/after-rate-decision/?lang='+lang)
+  for(const sel of ['#back','#language','#order-jump','#my-order summary'])expect((await page.locator(sel).boundingBox()).height).toBeGreaterThanOrEqual(44)
+  await page.click('[data-choice=hold]')
+  await page.locator('#order-jump').press('Enter')
+  await expect(page.locator('#order-usdSales')).toBeFocused()
+  await page.fill('#order-fx','0')
+  await expect(page.locator('#copy-prompt')).toBeDisabled()
+  await page.locator('#order-reset').press('Enter')
+  await expect(page.locator('#order-note')).toBeInViewport()
+  await expect(page.locator('#order-reset')).toBeFocused()
+  await expect(page.locator('#order-fx')).toHaveValue('33')
+  await expect(page.locator('[data-choice=hold]')).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#price')).toHaveText('324')
+  await page.click('#reset')
+  await expect(page.locator('#back')).toBeInViewport()
+  await expect(page.locator('[data-choice=hike]')).toHaveAttribute('aria-pressed','true')
+})

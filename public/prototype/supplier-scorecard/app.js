@@ -143,7 +143,14 @@ function renderEvidenceCards() {
     const article = document.createElement("article"); article.className = "supplier-card";
     const heading = document.createElement("div"); heading.className = "supplier-card-heading";
     heading.innerHTML = `<span class="supplier-letter">${supplier.id}</span><div><h3>${escapeHTML(supplierName(supplier.id))}</h3><span class="eligibility ${gate.kind}">${escapeHTML(gate.text)}</span></div>`;
-    const portrait = document.createElement("img"); portrait.src = `supplier-${supplier.id.toLowerCase()}.webp`; portrait.srcset = `supplier-${supplier.id.toLowerCase()}-800.webp 480w, supplier-${supplier.id.toLowerCase()}.webp 800w`; portrait.sizes = "(max-width: 700px) calc(100vw - 48px), 340px"; portrait.alt = ""; portrait.loading = "lazy"; portrait.onerror = () => portrait.remove();
+    const portrait = document.createElement("img");
+    const art = `supplier-${supplier.id.toLowerCase()}`;
+    portrait.loading = "lazy";
+    portrait.alt = "";
+    portrait.onerror = () => portrait.remove();
+    portrait.sizes = "(max-width: 700px) calc(100vw - 48px), 340px";
+    portrait.srcset = `${art}-800.webp 480w, ${art}.webp 800w`;
+    portrait.src = `${art}.webp`;
     const gateList = document.createElement("ul"); gateList.className = "gate-list";
     for (const key of gateKeys) {
       const item = original.gates[key]; const li = document.createElement("li");
@@ -407,7 +414,7 @@ const roundCopy = {
   zh: {
     badge: "供應商評級台　／　30 秒採購挑戰", skip: "直接進工作台 ↓", reset: "重新選廠",
     intro: "報價最低，能當主廠嗎？",
-    brief: "這批貨每月補一次，最怕斷貨。先選一家主力，再拆開查核資料。",
+    brief: "每月補貨，最怕斷貨。先選主廠，再看證據。",
     pitch: ["產能充足，交期穩定", "品質出色，產能偏緊", "報價最低，認證辦理中"],
     facts: ["交期與產能 5/5，已有交付紀錄佐證。", "品質 5/5 已核實，交期仍是廠方自述。", "成本 5/5 已核實，認證與交付仍待查。"],
     reconsider: "看過證據，你還選原來那家嗎？",
@@ -422,7 +429,7 @@ const roundCopy = {
   en: {
     badge: "Supplier Scorecard   /   30-second challenge", skip: "Go to workbench ↓", reset: "Start over",
     intro: "Can the lowest bidder be your lead supplier?",
-    brief: "You restock every month. A missed shipment means empty shelves. Pick a lead supplier before you see the evidence.",
+    brief: "Restock monthly. Pick a supplier to avoid shortages, then check the evidence.",
     pitch: ["Reliable delivery at scale", "High quality, tight capacity", "Lowest quote, certification in progress"],
     facts: ["Delivery and capacity score 5/5, backed by records.", "Quality is verified at 5/5. Delivery is self-reported.", "Cost scores 5/5. Certification and delivery still need checking."],
     reconsider: "Does the evidence change your pick?",
@@ -514,7 +521,7 @@ function renderRound() {
     const art = "supplier-" + id.toLowerCase();
     const action = firstPick ? firstPick === id ? t.keep : t.change : t.choose;
     return `<button type="button" data-pick="${id}" class="factory-pick ${id === firstPick ? "initial-pick" : ""}">
-      <img alt="" src="${art}-800.webp" srcset="${art}-800.webp 800w, ${art}.webp 1600w" sizes="(max-width:760px) 26vw, 360px">
+      <img alt="" src="${art}-800.webp" srcset="${art}-800.webp 480w, ${art}.webp 800w" sizes="(max-width:760px) 26vw, 360px">
       <span class="factory-details"><strong>${id} · ${supplierName(id)}</strong>
       <span>${firstPick ? t.facts[i] : t.pitch[i]}</span>
       <b>${action} ${id}　→</b></span></button>`;

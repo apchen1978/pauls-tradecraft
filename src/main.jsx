@@ -1,11 +1,35 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
-// Geist 字型已透過 index.css 的 @font-face 只載 latin 子集
 import "./index.css";
-import App from "./App.jsx";
+import "./components/Nav.css";
+import "./components/Hero.css";
+import { currentPage } from "./portfolioPages.js";
+import { homeIntro } from "./homeIntro.js";
 
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const root = document.getElementById("root");
+const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+
+// Paint working links while React and the application download. Avoid painting
+// the homepage on collection URLs or interrupting a deep link.
+if (currentPage === "home" && (!location.hash || location.hash === "#top")) {
+  const intro = document.getElementById("home-intro").content.cloneNode(true);
+  const copy = homeIntro[lang];
+  const title = intro.querySelector("h1");
+  const split = copy.headline.indexOf(lang === "en" ? "." : "，") + 1;
+  title.querySelector("span").textContent = copy.headline.slice(split);
+  title.prepend(copy.headline.slice(0, split));
+  for (const node of intro.querySelectorAll("[data-copy]")) {
+    node.textContent = copy[node.dataset.copy];
+  }
+  intro.querySelector(".hero-start").href = `/prototype/trade-radar/?lang=${lang}`;
+  intro.querySelector(".hero-proof").href = `/ai-lab/orchestration/?lang=${lang}#orch-summary-title`;
+  root.append(intro);
+}
+
+import("./mount.jsx").then(({ mount }) => mount(root)).catch(error => {
+  console.error(error);
+  const retry = document.createElement("button");
+  retry.className = "m-6 min-h-11 text-gold underline";
+  retry.textContent = lang === "en" ? "Reload the portfolio" : "重新載入作品集";
+  retry.onclick = () => location.reload();
+  root.append(retry);
+});

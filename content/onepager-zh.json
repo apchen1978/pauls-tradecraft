@@ -3,18 +3,18 @@
   "lang": "zh-Hant",
   "brand": "Paul's Tradecraft",
   "url": "paulstradecraft.com",
-  "kicker": "Paul Chen · 國際業務 × AI · 國際業務暨行銷總監",
+  "kicker": "Paul Chen · 國際業務 × AI · 曾任國際業務暨行銷總監",
   "title": "把判斷教給 AI，把經驗留給團隊。",
   "positioning": "查核買家 · 開拓市場 · 評估收款風險",
-  "subtitle": "我把海外開發的經驗整理成團隊能接手的流程。AI 找線索、列出來源，主管根據證據決定下一步。",
+  "subtitle": "我在中國大陸從零建立在地團隊，帶領一線業務與銷售支援，涵蓋專賣店、批發與工程專案。現在，AI 整理買家線索，主管核對證據，再決定是否寄樣。",
   "stats": [
+    {
+      "value": "15年",
+      "label": "國際業務經驗"
+    },
     {
       "value": "955",
       "label": "TOEIC（2019）· 商務英文"
-    },
-    {
-      "value": "15年",
-      "label": "國際業務、通路開發與帶隊經驗"
     },
     {
       "value": "NCCU",
@@ -69,18 +69,19 @@
     "supplier-scorecard"
   ],
   "works": [
-    "TradeRadar｜海外商機雷達 — 同一只旅行背包，從 100 件試單改成 500 件並接受驗廠，優先市場和買家會怎麼變？切換供貨條件，找出下一步要查的證據。",
+    "TradeRadar｜海外商機雷達 — 同一只旅行背包，起訂量從 100 件調到 500 件，優先接洽的買家會從新加坡換到阿聯嗎？改一次條件，看原因和第一句該問什麼。",
     "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
     "離港之前 — 客戶晚付 30 天，公司得先墊多少錢？試談付款條件，比較準時和延遲收款的最高墊款，看看哪個方案會超過可用額度。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
-    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh",
+    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&product=sg",
+    "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh#orch-summary-title",
     "https://paulstradecraft.com/prototype/before-sailing/?lang=zh"
   ],
   "processTitle": "從第一張海外訂單開始",
   "process": "如果明天只能跟進一家買家，你會選誰？帶著產品和供貨條件，一起找出支持這個決定的證據。",
   "disclaimer": "示範案例使用範例資料，成效未驗證。",
-  "leadDemo": "八家通過查核，為什麼只留六家？",
-  "leadHref": "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh#orch-cards-title"
+  "leadDemo": "試用 TradeRadar",
+  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&product=sg",
+  "reviewLabel": "為何 8 家留 6 家？"
 }

@@ -24,7 +24,7 @@ export function now(six){
   if(open.length===6) return {kind:'new',do:'ask',on:'reach'}
   // A bad fit ends it. Everything else that is bad can still be repaired, so it comes before any new question.
   if(bad.length) return {kind:v.kind==='hold'?'hold':'ask',do:'fix',on:['fit','pay','volume'].find(k=>bad.includes(k))??bad[0]}
-  if(open.length) return {kind:v.kind==='go'&&!guessed.length?'go':'ask',do:'ask',on:open[0]}
+  if(open.length) return {kind:v.kind==='go'&&must.every(k=>six[k]?.by==='known')?'go':'ask',do:'ask',on:open[0]}
   if(guessed.length) return {kind:'ask',do:'check',on:guessed[0],guessed}
   if(v.kind!=='go') return {kind:'ask',do:'ask',on:half[0]}
   return {kind:'go',do:'pack',on:null}

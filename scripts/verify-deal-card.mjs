@@ -14,7 +14,7 @@ test('every mix of answers gives one thing to do, and never cheers a guess or a 
     const n=now(six),bad=ORDER.filter(k=>six[k]?.v===1)
     assert.ok(n.do==='pack'?n.on===null:SIX[n.on],JSON.stringify(six))
     if(bad.length){assert.equal(n.do,'fix');assert.ok(bad.includes(n.on));assert.notEqual(n.kind,'go')}
-    if(n.kind==='go') for(const k of ['fit','volume','power','pay']) if(six[k]) assert.ok(six[k].by==='known'&&six[k].v>=3)
+    if(n.kind==='go') for(const k of ['fit','volume','power','pay']) assert.ok(six[k]?.by==='known'&&six[k].v>=3)
     if(n.do==='pack') assert.equal(Object.keys(six).length,6)
   }
 })
@@ -28,4 +28,18 @@ test('the text for an AI says what is not asked and what is a guess, in one lang
   const zh=dealText(d,true),en=dealText(d,false)
   assert.equal(zh.match(/：還沒問/g).length,3);assert.match(zh,/找得到人嗎：還沒聯絡/);assert.match(zh,/我猜的/);assert.match(zh,/海運費 US\$300/);assert.equal(en.match(/: not asked/g).length,3);assert.doesNotMatch(en,/[㐀-鿿]/)
   for(const s of [zh,en]) assert.doesNotMatch(s,/undefined|NaN|null/)
+})
+
+import './verify-deal-snapshot.mjs'
+
+test('unanswered payment blocks go without overriding a hold or blocking a known payment',()=>{
+  const five=Object.fromEntries(ORDER.filter(k=>k!=='pay').map(k=>[k,{v:5,by:'known'}]))
+  assert.deepEqual(now(five),{kind:'ask',do:'ask',on:'pay'})
+  assert.equal(now({...five,fit:{v:1,by:'known'}}).kind,'hold')
+  assert.equal(now({...five,pay:{v:5,by:'guess'}}).kind,'ask')
+  assert.equal(now({...five,pay:{v:1,by:'known'}}).kind,'hold')
+  const checked={...five,pay:{v:5,by:'known'}}
+  assert.deepEqual(now(checked),{kind:'go',do:'pack',on:null})
+  const {reorder,...rest}=checked
+  assert.deepEqual(now(rest),{kind:'go',do:'ask',on:'reorder'})
 })

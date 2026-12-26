@@ -1221,7 +1221,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Diamond quilting, a height field only. The linen colour stays the same; the stitches just catch the light.
   duvetMat.bumpMap = canvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#2c2c2c"; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#101010"; ctx.lineWidth = 3.4;
     const step = 28;
     for (let i = -10; i < 20; i++) {
       ctx.beginPath();
@@ -1232,7 +1232,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       ctx.stroke();
     }
   }, { repeat: [7, 9], srgb: false });
-  duvetMat.bumpScale = 1.05;
+  duvetMat.bumpScale = 2.8; // was 1.05: the diamond stitches were there but almost invisible (2026-12-26)
   const throwMat = new THREE.MeshStandardMaterial({ map: weaveTexture("#4b5059", "#33373d"), roughness: 1 });
   const beddingArt = {};
   let duvetPainted = false;
@@ -2120,16 +2120,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     let seed = 271;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < w; i += 3) {
-      ctx.fillStyle = "rgba(64,50,38,.072)";
+      ctx.fillStyle = "rgba(52,40,30,.15)"; // 2026-12-26: threads a clear step darker, so the weave reads at sofa distance
       ctx.fillRect(i, 0, 1, h); ctx.fillRect(0, i, w, 1);
       for (let j = 0; j < 13; j++) {
         const start = random() * w;
-        ctx.fillStyle = j % 2 ? "rgba(82,68,54,.123)" : "rgba(255,255,255,.86)";
+        ctx.fillStyle = j % 2 ? "rgba(72,58,44,.22)" : "rgba(255,255,255,.88)";
         ctx.fillRect(i, start, 1.3, 3 + j); ctx.fillRect(random() * w, i, 2 + j, 1);
       }
     }
   }, { repeat: [1, 1] });
-  const sofaMat = new THREE.MeshStandardMaterial({ color: "#8197ab", map: sofaLinen, vertexColors: true, roughness: .94 });
+  const sofaWeave = sofaLinen.clone(); sofaWeave.colorSpace = THREE.NoColorSpace; sofaWeave.needsUpdate = true; // the same weave as a height field: the threads catch the light (2026-12-26)
+  const sofaMat = new THREE.MeshStandardMaterial({ color: "#8197ab", map: sofaLinen, bumpMap: sofaWeave, bumpScale: 2.6, vertexColors: true, roughness: .94 });
   const sofaFrameMat = sofaMat.clone(); sofaFrameMat.color.multiplyScalar(.84); // Paul 2026-11-28: more depth. The frame (base, arms, back) is a shade deeper than the cushions, so the seat and back cushions stand out of it
   const sofaLegMat = woodMat("#b38759", { rough: .7, tint: "#e3d6cc" });
   const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint reflection of the window and the room
@@ -2968,7 +2969,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // one slim mirror door, a dark rail top and bottom. 160 x 55 cm, 225 cm high, clear of the door (x < -0.7) and the light switch.
   { const W = { w: 1.6, d: .55, h: 2.25, x: .4 }, wz = HD - W.d / 2, g = new THREE.Group(); g.name = "wardrobe"; g.visible = centred; root.add(g); // shown while standing in the middle (the opening look)
     const mirrorTex = canvasTex(64, 256, (ctx, w, h) => { const gr = ctx.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#c9d3da"); gr.addColorStop(.35, "#eef3f5"); gr.addColorStop(.5, "#d6dee3"); gr.addColorStop(1, "#aeb9c1"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(26, 0); ctx.lineTo(10, h); ctx.lineTo(-8, h); ctx.fill(); }); // a soft glass sheen, so the mirror reads as glass
-    const doorMat = new THREE.MeshStandardMaterial({ map: woodTex("#e4d3b6", "rgba(110,76,40,A)", "rgba(255,240,215,A)"), roughness: .55 }); // plain veneer, drawn here: the painted oak is a strip made for boards and stretches on a tall door
+    const veneer = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#e0cba8"; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const y = (i * 53) % h; ctx.strokeStyle = i % 3 ? `rgba(104,70,36,${(.08 + (i % 6) * .025).toFixed(3)})` : `rgba(255,240,215,${(.12 + (i % 4) * .03).toFixed(3)})`; ctx.lineWidth = .9 + (i % 4) * .7; ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(w * .3, y + ((i * 7) % 11) - 5, w * .65, y + ((i * 11) % 11) - 5, w, y + ((i * 5) % 9) - 4); ctx.stroke(); } }), veneerBump = veneer.clone(); veneerBump.colorSpace = THREE.NoColorSpace; veneerBump.needsUpdate = true;
+    const doorMat = new THREE.MeshStandardMaterial({ map: veneer, bumpMap: veneerBump, bumpScale: 1.6, roughness: .46 }); // plain veneer, drawn here: the painted oak is a strip made for boards and stretches on a tall door
     const wp = hold(g), mirrorMat = new THREE.MeshStandardMaterial({ map: mirrorTex, color: "#ffffff", roughness: .08, metalness: .6, envMapIntensity: 1.2 }), railMat = new THREE.MeshStandardMaterial({ color: "#3a3c3f", roughness: .4, metalness: .5 });
     const dz = HD - W.d + .03; // the door plane, 3 cm inside the front edge; the room is north of the wall (smaller z)
     wp(box(W.w, W.h, W.d - .05), wallMat, "wardrobe-carcass", W.x, W.h / 2, HD - (W.d - .05) / 2);

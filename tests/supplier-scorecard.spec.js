@@ -380,3 +380,21 @@ test("built scorecard versions its stylesheet, entry point and module imports by
     }
   }
 });
+
+for (const lang of ["zh", "en"]) {
+  test(`short phone shows all three initial factory choices · ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 659 });
+    await page.goto(`${base}?lang=${lang}`);
+    const cards = page.locator("#round [data-pick]");
+    await expect(cards).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    for (const card of await cards.all()) {
+      await expect(card).toBeInViewport({ ratio: 1 });
+      expect((await card.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.locator('[data-pick="C"]').click();
+    await expect(page.locator("#round")).toHaveAttribute("data-stage", "review");
+    await expect(page.locator("#round-outcome")).toContainText(lang === "zh" ? "認證" : "certification");
+  });
+}
