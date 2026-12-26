@@ -1,3 +1,4 @@
+import {openCard} from '../opportunity.js?v=auto'
 import { DIMS } from '../walk/score.js?v=2'
 import { hexSvg, values, grow } from '../walk/hex.js?v=2'
 import { load, isCurrent, replaceDeal, dependent, identity, changesDeal, forget, has, clean } from '../lesson/deal.js?v=1'
@@ -46,10 +47,22 @@ function todo(n){
     :n.do==='pack'?[t('可以準備資料，約他談了','Get the papers ready and set a date'),t('重要的都問到了。順序照他最在意的事排，報價單最後才拿出來。','You have asked what matters. Put first what they care about most, and bring out the price last.')]
     :[t(`先問一題：${name}`,`Ask one thing: ${name}`),deal.six[n.on]?t('這一角只問到一半，再問深一點。','You have half of this corner. Ask a little more.'):t('這一角還是空的。一次只問一題，他比較願意回。','This corner is still empty. One question at a time gets more replies.')]
 }
+// Only the three fields already visible to the visitor and rule-generated advice.
+function takeDeal(){
+  const n=now(deal.six), [action,why]=todo(n)
+  const verified=ORDER.filter(k=>deal.six[k]?.by==='known').length
+  const waiting=ORDER.filter(k=>deal.six[k]?.by!=='known').map(k=>two(dim(k).name))
+  openCard({id:'deal',zh,company:deal.client,where:deal.market,product:deal.product,
+    flag:two(LABEL[n.kind]),why,action,
+    terms:progress()+t(' · 已確認 ',' · Confirmed ')+verified+'/6',
+    pending:waiting.join(t('、',', ')),
+    ask:n.on&&n.do!=='fix'?two(SIX[n.on].say):''})
+}
 function next(){
   const n=now(deal.six),x=n.on&&SIX[n.on],l=lang(),[title,why]=todo(n)
   return `<p class="verdict ${n.kind==='new'?'ask':n.kind}">${two(LABEL[n.kind])}</p><h2>${t('現在先做這一件','The one thing to do now')}</h2><p class="do">${title}</p><p>${why}</p>
   ${n.do==='ask'||n.do==='check'?`<blockquote class="line">${zh?'「':'“'}${two(x.say)}${zh?'」':'”'}</blockquote><button type="button" data-copyline>${t('複製這一句','Copy this line')}</button>`:''}
+  ${!demo&&deal.product&&deal.market&&deal.client&&Object.keys(deal.six).length?`<button id="takeDeal" type="button" class="take-opportunity">${t('帶走我的海外商機卡','Get my export card')} ↓</button>`:''}
   <p class="hand">${HAND[n.do==='fix'?'fix':n.do==='pack'?'pack':'ask'][zh?0:1]}</p>
   ${n.do==='pack'?`<ul class="files">${[['spec',['規格卡','Spec card']],['sample',['樣品卡','Sample card']],['director',['給拍板的人看的一頁','One page for the person who decides']],['quote',['報價單','Quotation']]].map(([f,s])=>`<li><a href="../walk/files/${f}.${l}.txt" download="${two(s)}.txt">${two(s)}</a></li>`).join('')}</ul>`:''}`
 }
@@ -163,6 +176,7 @@ document.addEventListener('click',e=>{
     // "They told me" was said about the old answer. A different answer starts as a guess again.
     if(v) deal.six[k]={v,by:k==='reach'?'known':deal.six[k]?.v===v?deal.six[k].by:'guess'};else delete deal.six[k]
     keep();b.closest('fieldset').outerHTML=question(k,ORDER.indexOf(k));$(`[data-six=${k}] [data-set="${v}"]`).focus({preventScroll:true});return fresh(before)}
+  if(b.id==='takeDeal')return takeDeal()
   if('copyline' in b.dataset) return copy(b,two(SIX[now(deal.six).on].say),'#next .line')
   if(b.id==='demo'){demo=true;deal=example();return draw('#mine')}
   if(b.id==='mine'){demo=false;reloadCard();return $('#product').focus()}
