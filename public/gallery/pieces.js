@@ -562,10 +562,10 @@ export const PIECES = [
     made: { zh: "Paul 希望將茶園另畫成系列第三幅；AI 參考石棹茶園照片裡的茶樹、山坡與霧氣，創作這幅想像的景色。", en: "Paul asked for a third painting devoted to the tea fields. AI used photographs of Shizhuo's tea bushes, slopes and mist as references for this imagined scene." },
   },
   {
-    id: "sleeve-brooklyn-night-vinyl", date: "2026-12-17", frame: "ebony-brass", width: 1254, height: 1254,
-    image: "assets/brooklyn-night-vinyl.webp?v=2", imageSmall: "assets/brooklyn-night-vinyl-mobile.webp?v=2", thumbnail: "assets/brooklyn-night-vinyl-thumb.webp?v=2",
+    id: "sleeve-brooklyn-night-vinyl", date: "2026-12-27", frame: "ebony-brass", width: 1254, height: 1254,
+    image: "assets/brooklyn-night-vinyl.webp?v=3", imageSmall: "assets/brooklyn-night-vinyl-mobile.webp?v=3", thumbnail: "assets/brooklyn-night-vinyl-thumb.webp?v=3",
     title: { zh: "布魯克林・雨夜黑膠", en: "Brooklyn Rain & Vinyl" },
-    alt: { zh: "暖燈照亮黑膠和唱針，藍色雨窗旁掛著英文木牌，左側深色唱片套上有一枚白馬印記。", en: "Warm lamplight falls on a record and stylus beside a blue rain-streaked window. A wooden plaque hangs above, and a white horse adorns the dark sleeve on the left." },
+    alt: { zh: "雨滴掛在玻璃上，窗外是水塔、防火梯和遠處的城市燈火。暖燈照亮木牌、白馬唱片套與黑膠上的唱針。", en: "Beyond the raindrops on the window are a rooftop water tank, a fire escape and distant city lights. A lamp lights the wooden plaque, the white horse on a sleeve and the stylus on the record." },
     caption: { zh: "窗外是藍色的雨。窗內，暖光沿著黑膠的細紋走了一圈。", en: "Blue rain outside. Inside, warm light traces a circle in the grooves." },
     made: { zh: "Paul 選定布魯克林雨夜、唱片機與木牌，和 AI 共創這張方形封面。白馬藏在左側的唱片套上。", en: "Paul chose the rainy Brooklyn setting, the turntable and the plaque for this square artwork co-created with AI. A small white horse is tucked onto a record sleeve." },
   },
