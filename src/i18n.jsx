@@ -477,7 +477,7 @@ const dict = {
               imageWidth: 800, imageHeight: 1099, imageRatio: "4 / 5", objectPosition: "center",
             },
             {
-              no: "Room 02", name: "布魯克林套房", light: "藍色時刻",
+              no: "Room 02", name: "Brooklyn Studio", light: "藍色時刻",
               desc: "一個人住的紐約套房：睡覺、工作、打電動、追劇、窩沙發。六種感覺，牆面、地毯、窗簾、寢具隨你換。",
               cta: "走進去看", href: "/prototype/roomverse-3d/bedroom/?from=home",
               image: "/prototype/roomverse-3d/bedroom/poster-night-mobile.webp",
@@ -485,7 +485,7 @@ const dict = {
               imageWidth: 800, imageHeight: 1112, imageRatio: "4 / 5", objectPosition: "center",
             },
             {
-              no: "Room 03", name: "灣區廚房", light: "灣區晨光",
+              no: "Room 03", name: "Bay Area Kitchen", light: "灣區晨光",
               desc: "灣區中世紀現代風的開放廚房與餐區：橡木餐桌、鼠尾草綠櫃體、通往小院的玻璃門。站進房間裡拖曳環顧一圈，再切換金色時光與夜晚。",
               cta: "走進去看", href: "/prototype/roomverse-3d/kitchen/?from=home",
               image: "/prototype/roomverse-3d/kitchen/poster-bay-mobile.webp",
@@ -1689,7 +1689,7 @@ const dict = {
             boundary: "Paintings are concept illustrations, not real places or products; the music is played live by code, not a studio recording.",
             paintings: [
               { id: "alishan", src: "/gallery/assets/room01-alishan-forest-train-mobile.webp", w: 800, h: 533, name: "Alishan Forest Train", alt: "A concept painting of a small train in the Alishan forest." },
-              { id: "interior", src: "/gallery/assets/roomverse-room04-shanghai-slowly-interior-concept-mobile.webp", w: 750, h: 937, name: "ROOMVERSE 04 · Shanghai, Slowly", alt: "A concept painting of the Shanghai, Slowly cafe interior: a robot barista behind the counter, a chalkboard menu, a round table by the window and warm afternoon light." },
+              { id: "interior", src: "/gallery/assets/roomverse-room04-shanghai-slowly-interior-concept-mobile.webp", w: 750, h: 937, name: "ROOMVERSE 04 · Shanghai Adagio", alt: "A concept painting of the Shanghai Adagio cafe interior: a robot barista behind the counter, a chalkboard menu, a round table by the window and warm afternoon light." },
               { id: "bluehour", src: "/gallery/assets/room02-blue-hour-mobile.webp", w: 800, h: 450, name: "Brooklyn at Blue Hour", alt: "A concept painting of Brooklyn at blue hour: brick houses, a fire escape and one warmly lit window, with the Manhattan skyline beyond." },
               { id: "bund", src: "/gallery/assets/room04-shanghai-river-evening-mobile.webp", w: 800, h: 533, name: "Huangpu at Dusk", alt: "A view across the Huangpu toward Pudong in the evening mist." },
               { id: "lemons", src: "/gallery/assets/room03-lemons-mobile.webp", w: 800, h: 600, name: "Lemons on a Blue Plate", alt: "A concept still life of lemons on a blue plate." },

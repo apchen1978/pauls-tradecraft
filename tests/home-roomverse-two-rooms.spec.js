@@ -13,10 +13,9 @@ for (const lang of ["zh", "en"]) {
       const card = page.locator("#showcase article").first();
       await expect(card.getByRole("heading", { level: 4 })).toHaveCount(4);
       await expect(card.getByRole("heading", { level: 4 }).nth(0)).toContainText(lang === "zh" ? "客廳" : "Living Room");
-      await expect(card.getByRole("heading", { level: 4 }).nth(1)).toContainText(lang === "zh" ? "布魯克林套房" : "Brooklyn Studio");
-      await expect(card.getByRole("heading", { level: 4 }).nth(2)).toContainText(lang === "zh" ? "灣區廚房" : "Bay Area Kitchen");
-      const bayName = lang === "zh" ? "灣區廚房" : "Bay Area Kitchen";
-      const bayCard = card.locator("li").filter({ has: page.getByRole("heading", { name: bayName, exact: true }) });
+      await expect(card.getByRole("heading", { level: 4 }).nth(1)).toContainText("Brooklyn Studio");
+      await expect(card.getByRole("heading", { level: 4 }).nth(2)).toContainText("Bay Area Kitchen");
+      const bayCard = card.locator("li").filter({ has: page.getByRole("heading", { name: "Bay Area Kitchen", exact: true }) });
       await expect(bayCard).toHaveCount(1);
       await expect(bayCard.locator('a[href="https://youtu.be/-y2LkT6mdGY"]')).toHaveCount(1);
       await expect(card.getByRole("heading", { level: 4 }).nth(3)).toContainText(lang === "zh" ? "上海·慢板" : "Shanghai, Slowly");
@@ -26,7 +25,7 @@ for (const lang of ["zh", "en"]) {
       // Paul 2026-10-31: Room 03 is finished, so it shows like the other rooms with no work-in-progress label; the card opens it straight from home.
       await expect(card.getByText(lang === "zh" ? "施工中" : "Work in progress")).toHaveCount(0);
       // Gallery panel (Paul 2026-11-11): every room link reads "Step inside" and is told apart by the room name in its accessible name.
-      await expect(card.getByRole("link", { name: new RegExp(bayName) })).toHaveAttribute("href", `/prototype/roomverse-3d/kitchen/?from=home&lang=${lang}`);
+      await expect(card.getByRole("link", { name: /Bay Area Kitchen/ })).toHaveAttribute("href", `/prototype/roomverse-3d/kitchen/?from=home&lang=${lang}`);
       await card.scrollIntoViewIfNeeded();
       await page.waitForTimeout(500);
       // all covers load (images are lazy on phones)

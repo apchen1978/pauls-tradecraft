@@ -61,7 +61,6 @@ function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
-  if ($("roomNo")) $("roomNo").textContent = lang === "en" ? "Room 01 · Living Room" : "Room 01 · 客廳";
   $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
   updatePaintingLink();
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;

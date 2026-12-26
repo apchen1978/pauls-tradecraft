@@ -12,7 +12,7 @@ export const COLLECTION = {
     tpPairTitle: "Room 01・台北客廳，從午後到日落", tpPairLink: "走進台北客廳 →",
     bayPairTitle: "Room 03・灣區的早晨", bayPairLink: "走進灣區餐廚 →",
     roomverseTitle: "ROOMVERSE：四間房的概念畫作",
-    roomverseNote: "Room 01 的暖光客廳、Room 02 的布魯克林套房、Room 03 的灣區廚房，與 Room 04 的上海紅磚咖啡廳。Room 04 有街角透窗與店內兩幅想像畫作。",
+    roomverseNote: "Room 01 的暖光客廳、Room 02 的 Brooklyn Studio、Room 03 的灣區廚房，與 Room 04 的上海紅磚咖啡廳。Room 04 有街角透窗與店內兩幅想像畫作。",
     roomCollectionTitle: "從房間延伸的畫作",
     bayTitle: "灣區的光",
     bayNote: "紅木林、晨霧小港與金黃山丘，原本是 Room 03 的牆畫候選。",

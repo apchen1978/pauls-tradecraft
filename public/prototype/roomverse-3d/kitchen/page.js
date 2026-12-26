@@ -2,7 +2,7 @@ import { initTravelDoor } from "../travel-door.js?v=7";
 const ROOM_TITLE = "Room 03｜Bay Area Kitchen";
 const COPY = {
   zh: {
-    title: "Room 03｜灣區廚房",
+    title: ROOM_TITLE,
     welcome: "海霧還繞著金門大橋，檸檬樹的影子已經落在餐桌上。進來坐坐，看看這間灣區餐廚從早到晚的光。",
     enter: "走進灣區餐廚", cover: "灣區餐廚概念圖，三層紙吊燈下擺著一碗檸檬，窗外是霧中的金門大橋。",
     lead: "致敬灣區中世紀現代主義的開放餐廚。拖曳視角，看斜陽穿過落地玻璃門，在木樑、中島與庭園之間流轉。",

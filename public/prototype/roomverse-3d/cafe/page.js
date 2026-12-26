@@ -7,7 +7,7 @@ const ROOM_TITLE = "Room 04｜Shanghai, Slowly";
 // Texts marked PROVISIONAL are CC's first drafts; Paul has not chosen the note, the menu or the robot's lines yet.
 const COPY = {
   zh: {
-    title: "Room 04｜上海·慢板", subtitle: "上海的一間咖啡館",
+    title: ROOM_TITLE, subtitle: "上海·慢板",
     place: "ROOM 04 · 上海慢板", welcome: "石庫門前的雨剛停。電車駛過街角，窗邊的橘貓還在睡，咖啡已經端上桌。",
     cover: "上海紅磚咖啡館，窗外是電車和東方明珠，機器人咖啡師在吧台為客人準備咖啡。",
     lead: "上海街角的紅磚慢板咖啡館，窗邊光影與橡木吧台靜候入座。拖曳環顧空間，輕點黑板、機器人、唱機與冰滴塔，還有角落那隻愛曬太陽的橘貓，隨不同時段感受光線流轉。",
