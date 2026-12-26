@@ -107,6 +107,73 @@ const TRACKS = [
       { bass: 41, chord: [57, 62, 67, 72], tune: [[1.38, 67, 0.23, 0.66], [1.87, 65, 1.72, 0.85]] }, // F6/9
     ] },
 ];
+// Afternoon Ascending take 2 (Paul 2026-12-26: rework 午後上行 the way 追劇夜 is built). Story: 「午後沿著山坡小路一步一步往上走，到坡頂看見整片晴空，再慢慢走回家。」
+// Only the right hand changes; chords, bass, drums, strings, brass, tempo, form and the bar-by-bar loudness stay as they were.
+// The hook is one step up the hill, C D F A, written in F and played in E-flat. Bars 0-3 are the theme; bars 24 and 26 bring bars 0 and 2 back unchanged;
+// the single highest note (E6) is in bar 28; the hook lets go in the last bars and the piece ends on one held F. ?take=ascending-v1 keeps the earlier take.
+// Each note is [beat, midi, length in beats, touch].
+const ASCENDING_V1 = typeof location !== "undefined" && new URLSearchParams(location.search).get("take") === "ascending-v1";
+const ASC_HOOK = [[0.5, 72, 0.5, 0.8], [1, 74, 0.5, 0.85], [1.5, 77, 1, 0.9], [2.5, 81, 1.5, 1.0]]; // C D F A: one step up the path
+const ASC_THEME_3 = [[0.5, 74, 0.5, 0.8], [1, 77, 0.5, 0.85], [1.5, 79, 1, 0.9], [2.5, 81, 1.5, 1.0]]; // D F G A over Gm9
+const ASCENDING_TUNE = [
+  // 0-3: the theme, quiet piano first
+  ASC_HOOK,
+  [[0.5, 79, 0.5, 0.8], [1, 77, 0.5, 0.8], [1.5, 76, 2, 0.9]], // Dm9: G F E
+  ASC_THEME_3,
+  [[0.5, 82, 0.5, 0.85], [1, 81, 0.5, 0.8], [1.5, 79, 2.5, 0.95]], // C13: Bb A G, leaning home
+  // 4-13: the climb; strings come in at bar 6
+  [[0.5, 76, 0.5, 0.8], [1, 77, 0.5, 0.85], [1.5, 81, 1, 0.9], [2.5, 84, 1.5, 1.0]], // Fmaj9: E F A C
+  [[0.5, 84, 0.5, 0.85], [1, 83, 0.5, 0.8], [1.5, 81, 2, 0.9]], // Am9: C B A
+  [[0.5, 81, 0.5, 0.8], [1, 78, 0.5, 0.8], [1.5, 75, 0.5, 0.85], [2, 72, 0.5, 0.8], [2.5, 74, 1.5, 0.9]], // D7b9: A F# Eb C D
+  [[0, 74, 1.5, 0.95], [2, 77, 0.5, 0.8], [2.5, 79, 1.5, 0.9]], // Gm9: D, F G
+  [], // C7 altered: the piano comps
+  [[0.5, 77, 0.5, 0.8], [1, 79, 0.5, 0.85], [1.5, 81, 1, 0.9], [2.5, 84, 1.5, 1.0]], // Fmaj9: F G A C, the hook a step higher
+  [[0.5, 86, 0.5, 0.85], [1, 84, 0.5, 0.8], [1.5, 81, 0.5, 0.8], [2, 79, 0.5, 0.8], [2.5, 75, 1.5, 0.9]], // F9: D C A G Eb
+  [[0.5, 74, 0.5, 0.8], [1, 77, 0.5, 0.85], [1.5, 81, 1, 0.9], [2.5, 84, 1.5, 1.0]], // Bbmaj9: D F A C
+  [[0.5, 84, 0.5, 0.85], [1, 80, 0.5, 0.8], [1.5, 77, 2, 0.9]], // Bbm9: C Ab F
+  [[0.5, 76, 0.5, 0.75], [1, 77, 2.5, 0.85]], // Fmaj9/A: E F, held
+  // 14-21: the bridge climbs through the flat keys
+  [[0.5, 72, 0.5, 0.8], [1, 75, 0.5, 0.85], [1.5, 77, 1, 0.9], [2.5, 80, 1.5, 1.0]], // Fm9: C Eb F Ab
+  [[0.5, 79, 0.5, 0.8], [1, 77, 0.5, 0.8], [1.5, 74, 2, 0.9]], // Bb13: G F D
+  [[0.5, 70, 0.5, 0.8], [1, 74, 0.5, 0.85], [1.5, 77, 1, 0.9], [2.5, 79, 1.5, 1.0]], // Ebmaj9: Bb D F G
+  [[0.5, 82, 0.5, 0.85], [1, 79, 0.5, 0.8], [1.5, 75, 2, 0.9]], // Abmaj9: Bb G Eb
+  [[0.5, 77, 0.5, 0.8], [1, 79, 0.5, 0.85], [1.5, 82, 1, 0.9], [2.5, 80, 1.5, 0.95]], // Db13#11: F G Bb Ab
+  [[0.5, 79, 0.5, 0.85], [1, 81, 0.5, 0.85], [1.5, 82, 1, 0.95], [2.5, 86, 1.5, 1.05]], // Gm9: G A Bb D
+  [[0, 86, 1.5, 1.05], [1.5, 84, 0.5, 0.85], [2, 82, 0.5, 0.85], [2.5, 79, 1.5, 0.95]], // C13: D C Bb G
+  [], // C7 altered: brushes swell
+  // 22-23: the breath, then a two-note pickup
+  [],
+  [[3, 67, 0.5, 0.7], [3.5, 70, 0.5, 0.8]], // C13: G Bb, into the return
+  // 24-31: the hilltop; bars 0 and 2 come back unchanged, brass answers in between, the one high E in bar 28
+  ASC_HOOK,
+  [],
+  ASC_THEME_3,
+  [],
+  [[0.5, 79, 0.5, 0.85], [1, 81, 0.5, 0.9], [1.5, 84, 1, 1.0], [2.5, 88, 1.5, 1.1]], // Am9: G A C E, the peak
+  [],
+  [[0.5, 86, 0.5, 0.9], [1, 84, 0.5, 0.85], [1.5, 82, 0.5, 0.85], [2, 81, 0.5, 0.85], [2.5, 79, 1.5, 0.95]], // Gm9: D C Bb A G
+  [],
+  // 32-41: walking back down; the hook stops short, then one held F
+  [[0.5, 72, 0.5, 0.75], [1, 74, 0.5, 0.75], [1.5, 77, 2, 0.8]], // Fmaj9: C D F, no A this time
+  [],
+  [[0.5, 74, 0.5, 0.7], [1, 77, 2, 0.75]], // Bbmaj9: D F
+  [],
+  [[1, 76, 0.5, 0.7], [1.5, 77, 2, 0.7]], // Fmaj9/A: E F
+  [],
+  [[1.5, 70, 0.5, 0.65], [2, 74, 1.5, 0.7]], // Gm9: Bb D
+  [[1.5, 72, 0.5, 0.6], [2, 70, 1.5, 0.65]], // C13: C Bb
+  [],
+  [[0.5, 77, 5, 0.85]], // F6/9: one long F
+];
+// One climb to one top: soft start, a slow rise through the head and the bridge, a breath, the hilltop peaking at bar 28, then the walk back down.
+TRACKS[1].level = [
+  .78, .8, .82, .84, .86, .88, .9, .92, .94, .96, .98, 1, .98, .96, // 0-13
+  1, 1.03, 1.06, 1.09, 1.12, 1.15, 1.18, 1.1, // 14-21
+  .64, .7, // 22-23
+  1.2, 1.24, 1.28, 1.32, 1.4, 1.32, 1.26, 1.2, // 24-31, top at 28
+  1.04, .96, .9, .84, .78, .72, .66, .6, .54, .5, // 32-41
+];
+if (!CLASSIC && !ASCENDING_V1) TRACKS[1].bars.forEach((bar, i) => { bar.tune = ASCENDING_TUNE[i].map((note) => [...note]); });
 for (const t of TRACKS) if (t.transpose) for (const b of t.bars) { // a track may be written in one key and played in another: shift every note by `transpose` semitones
   b.bass += t.transpose; b.chord = b.chord.map((m) => m + t.transpose);
   if (b.bass2 !== undefined) b.bass2 += t.transpose; if (b.chord2) b.chord2 = b.chord2.map((m) => m + t.transpose);
@@ -299,7 +366,8 @@ function createNightMusic({ surfaceGain = 0.09 } = {}) { // the cinematic engine
         const intro = pos < 2, climb = pos >= 6 && pos < 14, build = pos >= 14 && pos < 22;
         const breath = pos >= 22 && pos < 24, peak = pos >= 24 && pos < 32, outro = pos >= 32;
         const ending = pos === track.formBars - 1;
-        const level = outro ? 1 - (pos - 32) * .085 : peak ? 1.28 : build ? 1.12 : breath ? .72 : 1;
+        const sectionLevel = outro ? 1 - (pos - 32) * .085 : peak ? 1.28 : build ? 1.12 : breath ? .72 : 1;
+        const level = track.level && !CLASSIC && !ASCENDING_V1 ? track.level[pos] : sectionLevel; // take 2: a written level per bar, one top at bar 28
         // Start with a soft brush pulse and let the kit reach its usual level over four bars.
         const opening = pos < 4;
         const drumGain = opening ? [.62, .72, .82, .92][pos] : 1;
@@ -435,4 +503,5 @@ function createNightMusic({ surfaceGain = 0.09 } = {}) { // the cinematic engine
     state: () => ({ playing, context: ctx ? ctx.state : "none", bars: barIndex, notes: noteCount, track: trackIndex, title: TRACKS[trackIndex].title, group: TRACKS[trackIndex].group, playlist, piano: realPiano.ready(), strings: realStrings.ready() }),
   };
 }
-export { createNightMusic };
+const ascendingTake = { tune: ASCENDING_TUNE, level: TRACKS[1].level }; // read-only view of 午後上行 take 2 for the tests
+export { createNightMusic, ascendingTake };
