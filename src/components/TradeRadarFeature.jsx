@@ -1,5 +1,6 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
+import ResultStrip from "./ResultStrip.jsx";
 
 export default function TradeRadarFeature() {
   const { lang } = useLang();
@@ -45,6 +46,13 @@ export default function TradeRadarFeature() {
               {en ? "Check sources, match leads to your supply terms and export a one-page executive brief." : "查核線索來源，對照供貨條件，選出優先接洽的買家，匯出一頁主管簡報。"}
             </p>
           </div>
+          <ResultStrip
+            items={
+              en
+                ? [["Offer hotel width only", "4 → 3 buyers fit"], ["First buyer to contact", "Dealer → hotel supplier"]]
+                : [["壁紙只供飯店寬幅", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
+            }
+          />
           <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
             {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
           </span>

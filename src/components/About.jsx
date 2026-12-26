@@ -24,7 +24,18 @@ export default function About() {
           >
             <p className="eyebrow text-cyan">{t.about.eyebrow}</p>
             <h2 className="mt-4 text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.about.headline}</h2>
-            <p className="mt-5 max-w-[56ch] text-base font-semibold leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
+            <div className="about-record mt-5 max-w-[34em] border-l-2 border-gold pl-4 md:pl-5">
+              <p className="text-balance text-xl font-semibold leading-snug text-gold md:text-[1.625rem]">{t.about.record.lead}</p>
+              <p className="mt-2 text-base leading-relaxed text-bone">{t.about.record.support}</p>
+              <a
+                href={playbookHref}
+                className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-cyan underline decoration-cyan/35 underline-offset-4 hover:decoration-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+              >
+                <span>{t.about.playbookCta}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <p className="mt-5 max-w-[56ch] text-base leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
             <a
               href={onePagerLinkFor(lang)}
               target="_blank"
@@ -36,18 +47,10 @@ export default function About() {
             </a>
             <details className="mt-4" open={typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches}>
               <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
-                {lang === "zh" ? "帶隊經歷、工作原則與提案" : "Team leadership, principles, and proposals"}
+                {lang === "zh" ? "做事方法、工作原則與提案" : "How I work, principles, and proposals"}
               </summary>
               <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base lg:mt-2 lg:max-w-none lg:space-y-3 lg:leading-relaxed">
-                <p>{t.about.narrative[0]}</p>
-                <a
-                  href={playbookHref}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
-                >
-                  <span>{t.about.playbookCta}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-                {t.about.narrative.slice(1).map((paragraph) => (
+                {t.about.narrative.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>

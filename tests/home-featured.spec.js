@@ -97,8 +97,9 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await expect(summary).toHaveAttribute("target", "_blank");
     await expect(summary).toHaveAttribute("href", width === 390
       ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`);
-    if (width === 390) await about.locator("summary").click();
-    const story = about.locator('.about-copy > p:first-child + a[href*="global-hub-playbook"]');
+    // The team he built comes first, in view without opening anything, with the case beside it.
+    const story = about.locator('.about-record a[href*="global-hub-playbook"]');
+    await expect(about.locator(".about-record")).toContainText(lang === "zh" ? "從零建立在地團隊" : "brands into mainland China");
     await expect(story).toBeVisible();
     await expect(about.locator('a[href*="global-hub-playbook"]')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
