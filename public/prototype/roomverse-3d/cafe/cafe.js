@@ -1054,7 +1054,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const refresh = () => {
       const s = state();
       drawFace(s, blink, gaze);
-      loungeCompanionRef?.userData.setFace?.(s);
+      if (!companionHappyTimer) loungeCompanionRef?.userData.setFace?.(s);
       if (live) renderAmbient();
     };
     const schedule = () => {
@@ -5447,6 +5447,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
       .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
       .then((companion) => {
+        companion.userData.baseY = companion.position.y;
+        companion.userData.baseYaw = companion.rotation.y;
         loungeCompanionRef = companion;
         companion.userData.setFace?.(robotFace.state().state);
         scene.add(companion);
@@ -6082,6 +6084,32 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     return { left, right, top, bottom };
   };
   const projectBox = (object) => projectBounds(new THREE.Box3().setFromObject(object));
+  let companionHopRun = 0, companionHappyTimer = 0;
+  function pokeCompanion() {
+    const c = loungeCompanionRef;
+    if (!c) return;
+    clearTimeout(companionHappyTimer);
+    c.userData.setFace?.("happy");
+    render();
+    companionHappyTimer = setTimeout(() => {
+      companionHappyTimer = 0;
+      c.userData.setFace?.(robotFace.state().state);
+      render();
+    }, 2600);
+    if (reducedMotion()) return;
+    const run = ++companionHopRun, t0 = performance.now(), T = 520;
+    const baseY = c.userData.baseY ?? 0.02, baseYaw = c.userData.baseYaw ?? -1.35;
+    const step = (now) => {
+      if (run !== companionHopRun || !loungeCompanionRef) return;
+      const k = Math.min(1, (now - t0) / T);
+      c.position.y = baseY + Math.sin(k * Math.PI) * 0.032;
+      c.rotation.y = baseYaw + Math.sin(k * Math.PI * 2) * 0.14;
+      dirtyShadows(); render();
+      if (k < 1) requestAnimationFrame(step);
+      else { c.position.y = baseY; c.rotation.y = baseYaw; dirtyShadows(); render(); }
+    };
+    requestAnimationFrame(step);
+  }
   let robotRest = robot.position.y, hopRun = 0;
   function robotHop() {
     if (reducedMotion()) return;
@@ -6274,6 +6302,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     menuScreen: () => projectBounds(new THREE.Box3(new THREE.Vector3(-0.25, 1.66, BACK), new THREE.Vector3(2.45, 2.34, BACK + 0.05))), // the two chalk menu boards
     robotScreen: () => projectBox(robot),
     baristaScreen: () => projectBox(baristaRobot),
+    companionScreen: () => (loungeCompanionRef ? projectBox(loungeCompanionRef) : null),
     noteScreen: () => projectBox(note),
     recordScreen: () => projectBox(platterPivot),
     dripScreen: () => projectBounds(dripBounds),
@@ -6292,7 +6321,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     playRecord, stopRecordPlayback, onRecordTrack: (listener) => { recordTrackListeners.push(listener); },
     onRecordPlayback: (listener) => { recordStateListeners.push(listener); },
     recordNext: () => usingSynth ? roomSound.next() : player.next(),
-    pokeRobot: () => robotFace.poke(), robotFaceState: () => robotFace.state(),
+    pokeRobot: () => robotFace.poke(), pokeCompanion, robotFaceState: () => robotFace.state(),
   // QA hook: the phone screen is 5 cm wide, so a click test cannot reliably land on it; this runs the same tap path.
   tapPhone: () => { phoneScreen?.tap(); return phoneScreen ? "tapped" : "no phone"; },
     recordPlaying: () => recordPlaying,
@@ -6337,7 +6366,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     dispose() {
       document.removeEventListener("visibilitychange", syncRecordVisibility);
       roomSound.stop(); usingSynth = false; player.dispose();
-      cancelAnimationFrame(moodTween); renderer.dispose();
+      cancelAnimationFrame(moodTween); clearTimeout(companionHappyTimer); renderer.dispose();
     },
   };
   onReady(instance);
