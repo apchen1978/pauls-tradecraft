@@ -17,7 +17,8 @@ for (const lang of ['zh','en']) {
     }
   })
 
-  for (const width of [390,1440]) test('Radar to all three stories · '+lang+width, async ({page,baseURL}) => {
+  for (const [width,reduce] of [[390],[1440],[390,true]]) test('Radar to all three stories · '+lang+width+(reduce?' reduced motion':''), async ({page,baseURL}) => {
+    if (reduce) await page.emulateMedia({reducedMotion:'reduce'})
     const errors = []
     page.on('pageerror',e=>errors.push(e.message))
     page.on('response',r=>{if(r.status()>=400) errors.push(r.url())})
@@ -75,6 +76,12 @@ for (const lang of ['zh','en']) {
         await click('[data-gift=made]')
         await act('chat')
         await expect(page.locator('.quote')).toContainText('100')
+        if (reduce) {
+          // The preceding click can leave the pointer just inside the reply's bottom edge.
+          const reply = page.locator('[data-reply=promise]')
+          await reply.hover()
+          await expect(reply).toHaveCSS('transform','none')
+        }
       } else {
         await page.locator('#spinner').press('Enter')
         await click('[data-choice=read]')
