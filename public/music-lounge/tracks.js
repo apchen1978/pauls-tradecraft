@@ -170,7 +170,7 @@ export const TRACKS = [
     made: { zh: "這段 F 大調 bossa 循環以 74 BPM 演奏，樂句走兩遍、經由橋段回到主進行後，再接一段 bossa 風格的半音下行低音鏈與三全音代理屬七延伸段（Am9–Ab13–Gm9–Gb13）滑回 Fmaj9 並落在 F，一共 26 小節；加上小房間殘響、帶泛音的切分低音與輕重拍刷鼓。Room 03 的唱片機也會播放同一段音樂。", en: "This 74 BPM F-major bossa loop states the phrase twice and passes through a short bridge, then extends with a bossa chromatic-descending bass and tritone-substitution turn (Am9–Ab13–Gm9–Gb13) gliding back to Fmaj9 before cadencing on F, 26 bars in all, with a small room reverb, overtone-warmed syncopated bass and accented brushes. Room 03’s record player uses the same piece." },
   },
   {
-    id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/music-lounge/covers/brooklyn-windowsill.webp?v=1",
+    id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/gallery/assets/sleeve-brooklyn-windowsill-mobile.webp?v=2",
     mood: { zh: "窗外的燈一盞盞亮起。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Electric piano rolls over a slow R&B groove. The bass slides into place, and the melody arrives just behind the beat." },
     made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音。旋律不是一條連續的線，而是短短的點綴與呼應，兩遍用不同的音並刻意慢半拍，主奏音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, and the bass glides to the next root every fourth bar. The melody is short ornaments and answers rather than a continuous line, with different notes on each pass played a little behind the beat, and the lead voice can be changed on the card. Two bars land on D, 32 bars in all." },
   },
