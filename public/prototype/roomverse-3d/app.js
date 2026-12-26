@@ -5361,13 +5361,12 @@ let lanternMat = null;
     // Paul 2026-11-01: a premium red hardshell, standing under the right-wall harbour painting — then "毛邊修掉、拉桿做實在". Clean pass: two
     // lacquered shell halves with a real opening groove, a slim chrome handle that reads solid, four spinner wheels with hubcaps in a visible gap,
     // and nothing else on the silhouette. No corner blobs, no dangling tag: at this distance the clean outline is what reads as expensive.
+    // Paul 2026-12-27: relocated from the doorway wall (now occupied by the ported Room 04 entry banquette) to the opposite front-left corner beside the coat rack and left of the TV wall.
     const artBox = rightWallArtGroup ? new THREE.Box3().setFromObject(rightWallArtGroup) : null;
-    const wallX = artBox ? artBox.min.x : W / 2 - .02;
-
-    const yaw = -1.02; // turned further toward the room, so the handle bar and the wheel line both read from the sofa side
-    const centre = new THREE.Vector3(wallX - .36, 0, .36);
+    const yaw = 0.48;
+    const centre = new THREE.Vector3(-1.74, 0, 2.02);
     centre.x = Math.min(W / 2 - .42, Math.max(-W / 2 + .42, centre.x));
-    centre.z = Math.min(FRONT - .5, Math.max(BACK + .5, centre.z));
+    centre.z = Math.min(FRONT - .34, Math.max(BACK + .5, centre.z));
 
     const CASE_W = .40, CASE_D = .235, BODY_H = .52, WHEEL_H = .072;
     const RED = 0x9c1d17, METAL = 0xd2d6dc, CHROME = 0xe8ebef, DARK = 0x08090a;
@@ -5525,7 +5524,8 @@ let lanternMat = null;
   // A restrained autumn arrangement beside the harbour wall, with no new lights.
   function buildAutumnPlant() {
     const group = new THREE.Group(); group.name = "red-leaf-plant";
-    group.position.set(2.31, 0, -0.65); group.scale.y = 0.85;
+    // Paul 2026-12-27: relocated beside the small coffee table (x ≈ 0.35, z ≈ -0.60) so the doorway wall hosts the ported Room 04 banquette.
+    group.position.set(1.18, 0, -0.62); group.scale.y = 0.85;
     const addPlantPart = (geometry, material, name) => {
       const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
@@ -5637,14 +5637,160 @@ let lanternMat = null;
   buildHallStand();
   buildSuitcase();
   const renewalCouplet = buildRenewalCouplet();
+  // ---------- Ported Room 04 Entry Banquette (Paul 2026-12-27) ----------
+  // Reuses Room 04's original oak-and-terracotta Lounge banquette along Room 01's east doorway wall (under the harbour painting, clear of the corner side table and inward door swing), scaled cleanly to 1.72 m.
+  function buildEntryBanquette() {
+    const group = new THREE.Group();
+    group.name = "room01-entry-banquette";
+    const bx = 2.275, bz = -0.38; // z spans -1.24 .. +0.48 (26 cm clear of corner side table, 24.5 cm clear of door jamb)
+    const wood = walnutMaps();
+    const oakMat = new THREE.MeshStandardMaterial({ color: 0xf6dfc0, roughness: 0.68, metalness: 0.03, map: wood.map, roughnessMap: wood.roughnessMap });
+    const oakDeepMat = new THREE.MeshStandardMaterial({ color: 0xc29870, roughness: 0.74, metalness: 0.03, map: wood.map, roughnessMap: wood.roughnessMap });
+    const fabricTex = canvasTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#dfd7cf"; ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) {
+        ctx.fillStyle = y % 4 === 0 ? "rgba(90,72,62,0.08)" : "rgba(255,255,255,0.06)";
+        ctx.fillRect(0, y, w, 1);
+      }
+      for (let x = 0; x < w; x += 4) {
+        ctx.fillStyle = "rgba(80,62,54,0.05)";
+        ctx.fillRect(x, 0, 1, h);
+      }
+    });
+    fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping; fabricTex.repeat.set(6, 6);
+    const seatMat = new THREE.MeshPhysicalMaterial({ color: 0x795650, vertexColors: true, roughness: 0.92, map: fabricTex, sheen: 0.55, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) });
+    const accentMat = new THREE.MeshPhysicalMaterial({ color: 0x9d8964, roughness: 0.92, map: fabricTex, sheen: 0.55, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) });
+    const pillowMat = new THREE.MeshPhysicalMaterial({ color: 0xc9bdae, vertexColors: true, roughness: 0.94, map: fabricTex, sheen: 0.4 });
+    const throwMat = new THREE.MeshStandardMaterial({ color: 0xd9cdbb, roughness: 0.97, map: fabricTex, side: THREE.DoubleSide });
+    const detailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+
+    const colorGeo = (geo, hex) => {
+      const c = new THREE.Color(hex), n = geo.attributes.position.count, cols = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) c.toArray(cols, i * 3);
+      geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+      return geo;
+    };
+    const rBox = (w, h, d, r, bevel = 0, segs = 4) => {
+      const sh = new THREE.Shape(), x = w / 2 - bevel, y = h / 2 - bevel, rr = Math.max(0.001, r - bevel);
+      sh.moveTo(-x + rr, -y); sh.lineTo(x - rr, -y); sh.quadraticCurveTo(x, -y, x, -y + rr); sh.lineTo(x, y - rr); sh.quadraticCurveTo(x, y, x - rr, y);
+      sh.lineTo(-x + rr, y); sh.quadraticCurveTo(-x, y, -x, y - rr); sh.lineTo(-x, -y + rr); sh.quadraticCurveTo(-x, -y, -x + rr, -y);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, d - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: segs });
+      g.translate(0, 0, -(d - 2 * bevel) / 2); g.computeVertexNormals();
+      return g;
+    };
+    const cushionGeo = (w, h, d, sag = 0.01) => {
+      const g = new THREE.SphereGeometry(1, 24, 14), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const sx = Math.sign(x) * Math.abs(x) ** 0.62, sz = Math.sign(z) * Math.abs(z) ** 0.62;
+        const dip = y > 0 ? sag * Math.exp(-((sx / 0.45) ** 2 + (sz / 0.45) ** 2) * 1.6) * y ** 3 : 0;
+        p.setXYZ(i, sx * w / 2, y * h / 2 - dip, sz * d / 2);
+      }
+      p.needsUpdate = true; g.computeVertexNormals();
+      return g;
+    };
+    const weltGeo = (w, d, y, x, z, radius = 0.0038) => {
+      const pts = Array.from({ length: 36 }, (_, i) => {
+        const a = i * Math.PI * 2 / 36, c = Math.cos(a), s = Math.sin(a);
+        return new THREE.Vector3(x + w * 0.495 * Math.sign(c) * Math.abs(c) ** 0.62, y, z + d * 0.495 * Math.sign(s) * Math.abs(s) ** 0.62);
+      });
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 36, radius, 5, true);
+    };
+    const addMesh = (geo, mat, name) => {
+      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
+    };
+
+    // Oak plinth, bench body, three fielded dark-oak front panels, exposed end returns, and upper oak backrest board.
+    addMesh(rBox(0.46, 0.07, 1.64, 0.012, 0.006).translate(bx + 0.02, 0.035, bz), oakDeepMat, "banquette-plinth");
+    addMesh(rBox(0.54, 0.33, 1.72, 0.032, 0.014).translate(bx, 0.225, bz), oakMat, "banquette-body");
+    for (const dz of [-0.545, 0, 0.545]) {
+      addMesh(new THREE.BoxGeometry(0.006, 0.185, 0.43).translate(bx - 0.272, 0.23, bz + dz), oakDeepMat, "banquette-panel");
+    }
+    for (const sz of [-1, 1]) {
+      addMesh(rBox(0.47, 0.28, 0.04, 0.014, 0.007).translate(bx, 0.24, bz + sz * 0.84), oakDeepMat, "banquette-end-return");
+    }
+    addMesh(rBox(0.068, 0.45, 1.72, 0.024, 0.012).translate(bx + 0.228, 0.60, bz), oakMat, "banquette-back-board");
+
+    // Three rounded terracotta seat cushions with subtle tonal variation & welted piping.
+    [
+      [-0.545, 0.540, 0.106, 0.530, 0.010, 0xe5d9cd],
+      [0.000, 0.548, 0.102, 0.536, 0.015, 0xffffff],
+      [0.545, 0.540, 0.108, 0.530, 0.011, 0xe5e8df],
+    ].forEach(([dz, w, h, d, sag, tone]) => {
+      addMesh(colorGeo(cushionGeo(d, h, w, sag).translate(bx - 0.025, 0.404, bz + dz), tone), seatMat, "banquette-cushion");
+      addMesh(colorGeo(weltGeo(d, w, 0.407, bx - 0.025, bz + dz, 0.0036), 0x8f6758), detailMat, "banquette-welt");
+    });
+
+    // Padded vertical-channel backrest with grooves, buttons, and bulging cloth channels.
+    addMesh(colorGeo(rBox(0.11, 0.355, 1.67, 0.042, 0.02).translate(bx + 0.145, 0.642, bz), 0xf7f2ed), seatMat, "banquette-back-pad");
+    for (let k = 0; k <= 8; k++) {
+      const sz = bz - 0.76 + k * 0.19;
+      addMesh(colorGeo(new THREE.CylinderGeometry(0.0022, 0.0022, 0.30, 4).translate(bx + 0.089, 0.642, sz), 0x35100c), detailMat, "banquette-seam");
+      for (const by of [0.575, 0.715]) {
+        addMesh(colorGeo(new THREE.SphereGeometry(0.009, 8, 5).scale(0.4, 1, 1).translate(bx + 0.087, by, sz), 0x6a2a20), detailMat, "banquette-button");
+      }
+    }
+    for (let k = 0; k < 8; k++) {
+      addMesh(colorGeo(new THREE.SphereGeometry(1, 12, 8).scale(0.010, 0.15, 0.088).translate(bx + 0.089, 0.642, bz - 0.76 + (k + 0.5) * 0.19), 0xf7f2ed), seatMat, "banquette-channel");
+    }
+
+    // Two warm mustard-tan accent pillows & one loose cream pillow.
+    const makePillow = (rx, ry, depth, mat, tintHex, x, y, z, tilt) => {
+      const g = new THREE.SphereGeometry(1, 20, 12), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
+        p.setXYZ(i, rx * Math.sign(px) * Math.abs(px) ** 0.62, ry * Math.sign(py) * Math.abs(py) ** 0.62, pz * depth);
+      }
+      g.computeVertexNormals();
+      g.rotateZ(tilt).rotateY(-Math.PI / 2).translate(x, y, z);
+      if (tintHex != null) colorGeo(g, tintHex);
+      addMesh(g, mat, "banquette-pillow");
+    };
+    makePillow(0.165, 0.155, 0.058, accentMat, null, bx + 0.015, 0.605, bz - 0.54, 0.10);
+    makePillow(0.165, 0.155, 0.058, accentMat, null, bx + 0.015, 0.605, bz + 0.52, -0.14);
+    makePillow(0.132, 0.125, 0.045, pillowMat, 0xf2e9df, bx - 0.12, 0.555, bz - 0.55, -0.20);
+
+    // Narrow draped woven throw over the right-middle seat edge.
+    const tp = [], ti = [];
+    for (let r = 0; r <= 10; r++) {
+      const u = r / 10, x = bx - 0.32 + u * 0.35;
+      for (let c = 0; c <= 7; c++) {
+        const v = c / 7, z = bz + 0.06 + v * 0.28;
+        const drop = Math.max(0, (0.13 - u) / 0.13);
+        tp.push(x, 0.459 - drop * 0.095 + 0.004 * Math.sin(v * 15 + u * 5) - 0.006 * Math.sin(u * Math.PI), z);
+        if (r < 10 && c < 7) { const a = r * 8 + c; ti.push(a, a + 1, a + 8, a + 1, a + 9, a + 8); }
+      }
+    }
+    const throwGeo = new THREE.BufferGeometry();
+    throwGeo.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3));
+    throwGeo.setIndex(ti); throwGeo.computeVertexNormals();
+    addMesh(throwGeo, throwMat, "banquette-throw");
+
+    // Soft contact shadow grounding the banquette on the hardwood floor.
+    const shTex = canvasTex(128, 128, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.08, w / 2, h / 2, w * 0.48);
+      g.addColorStop(0, "rgba(24,18,16,0.38)"); g.addColorStop(1, "rgba(24,18,16,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.88), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    sh.name = "banquette-contact-shadow"; sh.rotation.x = -Math.PI / 2; sh.position.set(bx, 0.0025, bz);
+    group.add(sh);
+
+    scene.add(group);
+    return group;
+  }
+
+  const entryBanquette = buildEntryBanquette();
   const autumnPlant = buildAutumnPlant();
   // Reuse the original Room 02 procedural backpack; optional loading must not block the room.
   let casualBackpack = null, casualBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-    const bag=place(asset,{height:.42,x:2.18,z:-.025});
-    bag.rotation.y=-Math.PI/2 + .10; bag.updateMatrixWorld(true);
+    // Paul 2026-12-27: relocated beside the coat rack & sideboard end on the opposite wall, paired with the red suitcase.
+    const bagX = -1.96, bagZ = 1.56;
+    const bag=place(asset,{height:.42,x:bagX,z:bagZ});
+    bag.rotation.y=Math.PI/2 - .18; bag.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(bag); const c=b.getCenter(new THREE.Vector3());
-    bag.position.add(new THREE.Vector3(2.18-c.x,-b.min.y,-.025-c.z));
+    bag.position.add(new THREE.Vector3(bagX-c.x,-b.min.y,bagZ-c.z));
     const palette={body:'#a86070',strap:'#714b50',zip:'#b99d80',base:'#70494c'};
     // The source has four untextured materials. Bake their colours and local transforms into
     // one mesh so the backpack keeps its palette without four separate draw calls.
@@ -5679,11 +5825,11 @@ let lanternMat = null;
     const dark = new THREE.MeshStandardMaterial({color:0x513c38,roughness:1});
     function charmPart(r,x,y,z,mat=cloth) { const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);o.position.set(x,y,z);charm.add(o); }
     charmPart(.025,0,0,0); charmPart(.020,0,.036,0); charmPart(.009,0,.052,-.014); charmPart(.009,0,.052,.014);
-    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,-.019,.039,-.007,dark); charmPart(.003,-.019,.039,.007,dark);
+    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,.019,.039,-.007,dark); charmPart(.003,.019,.039,.007,dark);
     const cord=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,.035,6),dark);cord.position.set(0,.076,0);charm.add(cord);
-    charm.position.set(1.96,.29,-.015);scene.add(charm);
+    charm.position.set(bagX + .14,.29,bagZ + .02);scene.add(charm);
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
-    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(2.18,.0025,-.025);scene.add(shadow);render();
+    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
   // Paul 2026-11-18: the floor under the 福杯滿溢 scroll and the home board was empty. A second copy of Room 02's campus backpack (the same model, 1.15x its
   // 46 cm, so about 53 cm tall) stands there, back to the left wall, front to the room, set on the floor by its measured lowest point (0.5 mm in) and its back
@@ -5835,7 +5981,7 @@ let lanternMat = null;
     doorSwingBounds() { // local QA only: the open leaf (and handle) against the furniture near the door
       scene.updateMatrixWorld(true);
       const swing = new THREE.Box3().setFromObject(doorSwing);
-      const near = { sofa: sofaObj, sideTable: tableObj, tableLamp: tableLampObj, floorLamp: lampObj, coffee: coffeeObj, plant: plantObj, chair: chairObj, robot: robotObj, doorRobot: guidePivot };
+      const near = { sofa: sofaObj, sideTable: tableObj, tableLamp: tableLampObj, floorLamp: lampObj, coffee: coffeeObj, plant: plantObj, chair: chairObj, robot: robotObj, doorRobot: guidePivot, entryBanquette };
       return { swing: { min: swing.min.toArray(), max: swing.max.toArray() }, hits: Object.entries(near).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(swing)).map(([n]) => n) };
     },
     scheduleTvWallTextures() {
