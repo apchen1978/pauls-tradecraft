@@ -695,6 +695,9 @@ const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]),
 const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
 function updateCardLink(id,lead,route){
   const el=$('cardLaunch')
+  // Keep the first leads visible. The simple view hides the entire results column.
+  if(easyWanted()) $('easyMore').before(el)
+  else $('list').after(el)
   el.hidden=!id||!lead
   if(el.hidden){el.replaceChildren();el.onclick=null;return}
   const terms=id==='uk'?document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.textContent:currentTrialAssumption(query.product)
