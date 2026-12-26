@@ -40,6 +40,35 @@ jobs:
       - name: Build
         run: npm run build
 
+  homepage-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+      - name: Check homepage anchors, keyboard navigation and collection bookmarks
+        run: >-
+          npx playwright test
+          tests/mobile-first-screen-lighter.spec.js
+          tests/home-featured.spec.js
+          tests/arts-curation.spec.js
+          --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
+      - name: Save failed navigation traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-navigation-traces
+          path: test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 3
+
   homepage-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
