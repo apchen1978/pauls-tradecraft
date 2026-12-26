@@ -191,9 +191,9 @@ function makePlasterTextures() {
   const cg = colorCanvas.getContext("2d");
   cg.fillStyle = "#faf8f4"; cg.fillRect(0, 0, size, size);
   let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 36; i++) {
-    const cx = rnd() * size, cy = rnd() * size, r = 56 + rnd() * 96, warm = rnd() > 0.45;
-    const tint = warm ? "226,216,202" : "255,253,249", alpha = warm ? 0.045 : 0.055;
+  for (let i = 0; i < 42; i++) {
+    const cx = rnd() * size, cy = rnd() * size, r = 52 + rnd() * 108, warm = rnd() > 0.42;
+    const tint = warm ? "212,197,178" : "255,252,246", alpha = warm ? 0.08 : 0.075;
     for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
       const grad = cg.createRadialGradient(cx + ox, cy + oy, r * 0.1, cx + ox, cy + oy, r);
       grad.addColorStop(0, `rgba(${tint},${alpha})`);
@@ -206,12 +206,12 @@ function makePlasterTextures() {
   const bg = bumpCanvas.getContext("2d"), bumpImg = bg.createImageData(size, size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const idx = (y * size + x) * 4;
-    const grain = (rnd() - 0.5) * 14;
-    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.45));
-    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.45));
-    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.45));
-    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 12;
-    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 48));
+    const grain = (rnd() - 0.5) * 18;
+    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.62));
+    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.62));
+    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.62));
+    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 16;
+    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 56));
     bumpImg.data[idx] = bumpImg.data[idx + 1] = bumpImg.data[idx + 2] = bv; bumpImg.data[idx + 3] = 255;
   }
   cg.putImageData(colorImg, 0, 0); bg.putImageData(bumpImg, 0, 0);
@@ -409,8 +409,8 @@ function makeFabricTextures() {
   };
   const coarse = noiseGrid(4), fine = noiseGrid(8);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const twill = Math.sin(((x + y) % 8) / 8 * Math.PI * 2), patch = sample(coarse, 4, x, y) * 0.55 + sample(fine, 8, x, y) * 0.45 - 0.5, grain = (rnd() - 0.5) * 8, i = (y * N + x) * 4;
-    const b = Math.max(0, Math.min(255, 128 + twill * 15 + patch * 28 + grain)), m = Math.max(0, Math.min(255, 232 + twill * 4 + patch * 22 + grain * 0.6));
+    const twill = Math.sin(((x + y) % 8) / 8 * Math.PI * 2), patch = sample(coarse, 4, x, y) * 0.55 + sample(fine, 8, x, y) * 0.45 - 0.5, grain = (rnd() - 0.5) * 10, i = (y * N + x) * 4;
+    const b = Math.max(0, Math.min(255, 128 + twill * 22 + patch * 34 + grain)), m = Math.max(0, Math.min(255, 224 + twill * 6 + patch * 30 + grain * 0.7));
     bump.image.data.set([b, b, b, 255], i); map.image.data.set([m, m, m, 255], i);
   }
   bump.g.putImageData(bump.image, 0, 0); map.g.putImageData(map.image, 0, 0);
@@ -542,24 +542,33 @@ function makeRugTexture(rectangular = false) {
 function makeBambooTexture() {
   const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 256;
   const g = canvas.getContext("2d");
-  g.fillStyle = "#c79a58"; g.fillRect(0, 0, 256, 256);
-  for (let i = -8; i < 24; i++) { g.strokeStyle = i % 2 ? "#e5c58a" : "#d9b270"; g.lineWidth = 5; g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke(); }
-  g.strokeStyle = "rgba(90,60,30,.35)"; g.lineWidth = 1.2; for (let i = -8; i < 24; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke(); }
+  g.fillStyle = "#966734"; g.fillRect(0, 0, 256, 256);
+  for (let i = -8; i < 24; i++) {
+    g.strokeStyle = i % 3 === 0 ? "#dab678" : (i % 2 ? "#cba05d" : "#b68846");
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke();
+    g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke();
+  }
+  g.strokeStyle = "rgba(54,32,10,.48)"; g.lineWidth = 1.6;
+  for (let i = -8; i < 24; i++) {
+    g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke();
+    g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke();
+  }
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(3, 2); texture.anisotropy = 8; return texture;
 }
 // A linen drum shade for the standing lamp: near-white weave (threads in both directions, a little slub) with soft vertical shading so it reads as cloth stretched on a frame, not paper.
 function makeLinenShadeTexture() {
   const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 256;
   const g = canvas.getContext("2d");
-  g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = "#f7efe0"; g.fillRect(0, 0, 512, 256);
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let x = 0; x < 512; x += 2) { g.fillStyle = `rgba(120,95,60,${0.035 + rnd() * 0.05})`; g.fillRect(x, 0, 1, 256); }
-  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(120,95,60,${0.03 + rnd() * 0.045})`; g.fillRect(0, y, 512, 1); }
-  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(150,120,80,${0.08 + rnd() * 0.1})`; g.fillRect(rnd() * 512, rnd() * 256, 6 + rnd() * 18, 1); }
+  for (let x = 0; x < 512; x += 2) { g.fillStyle = `rgba(116,88,52,${0.05 + rnd() * 0.065})`; g.fillRect(x, 0, 1, 256); }
+  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(116,88,52,${0.045 + rnd() * 0.06})`; g.fillRect(0, y, 512, 1); }
+  for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(140,108,68,${0.10 + rnd() * 0.12})`; g.fillRect(rnd() * 512, rnd() * 256, 6 + rnd() * 22, 1); }
   const fold = g.createLinearGradient(0, 0, 512, 0);
-  for (let i = 0; i <= 8; i++) { fold.addColorStop(i / 8, i % 2 ? "rgba(255,244,222,0)" : "rgba(110,80,45,.07)"); }
+  for (let i = 0; i <= 10; i++) { fold.addColorStop(i / 10, i % 2 ? "rgba(255,244,222,0)" : "rgba(104,74,40,.09)"); }
   g.fillStyle = fold; g.fillRect(0, 0, 512, 256);
-  const hem = g.createLinearGradient(0, 0, 0, 256); hem.addColorStop(0, "rgba(110,80,45,.10)"); hem.addColorStop(0.08, "rgba(110,80,45,0)"); hem.addColorStop(0.92, "rgba(110,80,45,0)"); hem.addColorStop(1, "rgba(110,80,45,.12)");
+  const hem = g.createLinearGradient(0, 0, 0, 256); hem.addColorStop(0, "rgba(104,74,40,.15)"); hem.addColorStop(0.09, "rgba(104,74,40,0)"); hem.addColorStop(0.90, "rgba(104,74,40,0)"); hem.addColorStop(1, "rgba(104,74,40,.17)");
   g.fillStyle = hem; g.fillRect(0, 0, 512, 256);
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 8; return texture;
 }
@@ -712,7 +721,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const brushedSteel = makeBrushedSteelTexture();
   const fabric = makeFabricTextures();
   const materials = {
-    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.48 }),
+    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.62 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: makePlankTexture(), bumpScale: 1.4, emissive: COLORS.ceiling, emissiveIntensity: 0.16 }), // a ceiling faces away from every light; a little glow stands in for light bounced up off the floor
     floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.62 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x9a4f33, roughness: 0.93 }),
@@ -720,8 +729,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     oakDeep: new THREE.MeshStandardMaterial({ color: 0xa5773f, roughness: 0.78 }), // the recessed panel fields: a shade darker than the frames around them
     oakDark: new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.8 }), // the toe-kicks
     olive: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.75 }),
-    wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.62, emissive: COLORS.olive, emissiveIntensity: 0.26 }),
-    wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x596a47, roughness: 0.55, emissive: COLORS.olive, emissiveIntensity: 0.33 }), // the battens, a shade lighter than the panel so the board-and-batten relief reads on a wall the sun never reaches
+    wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.58, emissive: COLORS.olive, emissiveIntensity: 0.19 }),
+    wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x526242, roughness: 0.52, emissive: COLORS.olive, emissiveIntensity: 0.21 }), // architectural eggshell millwork: subtle relief without glowing stripes on shadowed walls
     brassRail: new THREE.MeshStandardMaterial({ color: 0xb8842e, roughness: 0.36, metalness: 0.8, emissive: 0x5a3a0c, emissiveIntensity: 0.75 }), // the foot rail stands in the low sun, where the lamps' pale brass burnt out to cream
     black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.42, metalness: 0.18 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
@@ -738,11 +747,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
             float _v1 = 1. - smoothstep(.0, .14, abs(sin(vStoneWP.x * 6.2 + vStoneWP.z * 4.9 + _warp * 1.35)));
             float _v2 = 1. - smoothstep(.0, .18, abs(sin(vStoneWP.x * 11.4 - vStoneWP.z * 8.6 - _warp * .95)));
             float _cloud = .5 + .5 * sin(vStoneWP.x * 4.1 - vStoneWP.z * 3.6 + _warp * .7);
-            vec3 _marble = mix(vec3(.94, .925, .905), vec3(1.), _cloud);
-            _marble = mix(_marble, vec3(.72, .69, .655), clamp(_v1 * .52 + _v2 * .26, 0., .64));
+            vec3 _marble = mix(vec3(.91, .89, .865), vec3(1.), _cloud);
+            _marble = mix(_marble, vec3(.66, .625, .59), clamp(_v1 * .62 + _v2 * .32, 0., .72));
             diffuseColor.rgb *= _marble;`);
       };
-      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v2";
+      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v3";
       return mat;
     })(),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
@@ -812,7 +821,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       return mat;
     })(),
     floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
-    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
+    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.8, emissive: 0xffa84e, emissiveIntensity: 0.12, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
     sconceGlow: (() => {
       const mat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2, map: makeLinenShadeTexture(), roughness: 0.88, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide });
@@ -3710,7 +3719,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const R = r * k, H = r * k * 0.26;
       const prof = [[0.0005, H], [R * 0.55, H * 0.86], [R * 0.88, H * 0.5], [R, H * 0.12], [R * 1.004, -H * 0.12], [R * 0.97, -H * 0.36], [R * 0.86, -H * 0.58], [R * 0.55, -H * 0.88], [0.0005, -H]];
       const shell = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 14);
-      const shellC = shadeByFacing(colorize(shell, 0xffffff), 0xd8d0bc, 0xfff4dc);
+      const shellC = shadeByFacing(colorize(shell, 0xffffff), 0xc3b292, 0xffe9c2);
       const yy = 2.3 - (2.3 - y) * k + lift; lp("bamboo", shellC.translate(cx + dx * k, yy, cz + dz * k));
       lp("black", new THREE.CylinderGeometry(0.006, 0.008, 0.014, 8).translate(cx + dx * k, yy + H + 0.005, cz + dz * k));
       cord(lp, cx + dx * k, cz + dz * k, yy + H + 0.011, ROOM.height - 0.018, cx + dx * k * 0.4, cz + dz * k * 0.4);
@@ -5795,7 +5804,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The wall is either a painted colour or one of Room 01's wallpapers (a colour choice replaces the paper, as in Room 01).
   let rugChosen = false; // once the visitor picks a rug (or the random cafe does), the mood stops changing it
   let wainscotChosen = false; // once the visitor picks a wainscot colour themselves, a paper no longer changes it
-  function applyWainscot() { const key = currentLook.wainscot, hex = LOOK_GROUPS.wainscot[key]; const c = hex ?? LOOK_GROUPS.back[currentLook.back]; materials.wainscot.color.setHex(c); materials.wainscot.emissive.setHex(c); materials.wainscotTrim.color.setHex(c).lerp(new THREE.Color(0xffffff), 0.07); materials.wainscotTrim.emissive.setHex(c); } // the panelling stands on walls the sun never reaches, so it carries a little of its own colour (it read as black)
+  function applyWainscot() { const key = currentLook.wainscot, hex = LOOK_GROUPS.wainscot[key]; const c = hex ?? LOOK_GROUPS.back[currentLook.back]; materials.wainscot.color.setHex(c); materials.wainscot.emissive.setHex(c); materials.wainscotTrim.color.setHex(c).lerp(new THREE.Color(0xffffff), 0.03); materials.wainscotTrim.emissive.setHex(c); } // architectural eggshell millwork: subtle relief without glowing bright stripes on shadowed walls
   const wallpaperTextures = {};
   function applyWall() {
     const paper = LOOK_GROUPS.wallpaper[currentLook.wallpaper];
