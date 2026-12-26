@@ -80,9 +80,10 @@ function useHashReveal(belowReady) {
       if (!hash) return;
       const target = revealHash(hash);
       if (target) {
-        // This collection has direct in-page jumps and legacy shared URLs.
-        // Native fragment scrolling can occur before the lazy section settles.
-        if (currentPage === "more") requestAnimationFrame(() => {
+        // More can shift as lazy sections appear. In Arts, an in-flight native
+        // scroll or Lenis frame can outlast the previous fragment. Re-align
+        // only if this is still the latest destination on the next frame.
+        if (currentPage === "more" || currentPage === "arts") requestAnimationFrame(() => {
           if (window.location.hash === hash) scrollToElement(target);
         });
         return;
