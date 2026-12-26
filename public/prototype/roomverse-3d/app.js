@@ -3519,10 +3519,11 @@ let lanternMat = null;
   // reads as a personal blessing beside the large harbour painting, not a competing poster.
   function buildRenewalCouplet() {
     const width = .229, height = .70;
-    const suitcaseZ = soft.suitcaseInfo?.centre?.[1] ?? .36;
+    // Keep the "重新得力" scroll cleanly on the north side of the entry door (z = 0.36), clear of the key hooks and thermostat on the south jamb, independent of where the suitcase moved.
+    const coupletZ = .36;
     const group = new THREE.Group();
     group.name = "renewal-couplet";
-    group.position.set(W / 2, 1.61, suitcaseZ);
+    group.position.set(W / 2, 1.61, coupletZ);
     group.rotation.y = -Math.PI / 2;
     scene.add(group);
 
@@ -5361,10 +5362,10 @@ let lanternMat = null;
     // Paul 2026-11-01: a premium red hardshell, standing under the right-wall harbour painting — then "毛邊修掉、拉桿做實在". Clean pass: two
     // lacquered shell halves with a real opening groove, a slim chrome handle that reads solid, four spinner wheels with hubcaps in a visible gap,
     // and nothing else on the silhouette. No corner blobs, no dangling tag: at this distance the clean outline is what reads as expensive.
-    // Paul 2026-12-27: relocated from the doorway wall (now occupied by the ported Room 04 entry banquette) to the opposite front-left corner beside the coat rack and left of the TV wall.
+    // Paul 2026-12-27: positioned closer to the living-room side beside the sideboard/coat-rack zone, turned so the +z face (HAPPY FLIGHT white airplane tag + travel stickers) faces directly into the living room.
     const artBox = rightWallArtGroup ? new THREE.Box3().setFromObject(rightWallArtGroup) : null;
-    const yaw = 0.48;
-    const centre = new THREE.Vector3(-1.74, 0, 2.02);
+    const yaw = 2.45;
+    const centre = new THREE.Vector3(-1.72, 0, 1.52);
     centre.x = Math.min(W / 2 - .42, Math.max(-W / 2 + .42, centre.x));
     centre.z = Math.min(FRONT - .34, Math.max(BACK + .5, centre.z));
 
@@ -5524,8 +5525,8 @@ let lanternMat = null;
   // A restrained autumn arrangement beside the harbour wall, with no new lights.
   function buildAutumnPlant() {
     const group = new THREE.Group(); group.name = "red-leaf-plant";
-    // Paul 2026-12-27: relocated beside the small coffee table (x ≈ 0.35, z ≈ -0.60) so the doorway wall hosts the ported Room 04 banquette.
-    group.position.set(1.18, 0, -0.62); group.scale.y = 0.85;
+    // Paul 2026-12-27: placed cleanly beside the round side table holding the red coffee mug (TX = 1.70, TZ = -1.75), well clear of the rug slippers and framing the corner between the sofa and entry banquette; trimmed slightly in X/Z so it nestles naturally.
+    group.position.set(2.26, 0, -1.74); group.scale.set(0.88, 0.85, 0.88);
     const addPlantPart = (geometry, material, name) => {
       const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
@@ -5795,10 +5796,10 @@ let lanternMat = null;
   // Reuse the original Room 02 procedural backpack; optional loading must not block the room.
   let casualBackpack = null, casualBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-    // Paul 2026-12-27: relocated beside the coat rack & sideboard end on the opposite wall, paired with the red suitcase.
-    const bagX = -1.96, bagZ = 1.56;
+    // Paul 2026-12-27: tucked in the front-left corner beside the coat rack & left TV-wall bookcase, leaving clear breathing room for the red suitcase closer to the living room.
+    const bagX = -1.78, bagZ = 2.04;
     const bag=place(asset,{height:.42,x:bagX,z:bagZ});
-    bag.rotation.y=Math.PI/2 - .18; bag.updateMatrixWorld(true);
+    bag.rotation.y=Math.PI - .28; bag.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(bag); const c=b.getCenter(new THREE.Vector3());
     bag.position.add(new THREE.Vector3(bagX-c.x,-b.min.y,bagZ-c.z));
     const palette={body:'#a86070',strap:'#714b50',zip:'#b99d80',base:'#70494c'};
@@ -5835,9 +5836,9 @@ let lanternMat = null;
     const dark = new THREE.MeshStandardMaterial({color:0x513c38,roughness:1});
     function charmPart(r,x,y,z,mat=cloth) { const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);o.position.set(x,y,z);charm.add(o); }
     charmPart(.025,0,0,0); charmPart(.020,0,.036,0); charmPart(.009,0,.052,-.014); charmPart(.009,0,.052,.014);
-    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,.019,.039,-.007,dark); charmPart(.003,.019,.039,.007,dark);
+    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,0,.039,-.019,dark); charmPart(.003,.007,.039,-.019,dark);
     const cord=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,.035,6),dark);cord.position.set(0,.076,0);charm.add(cord);
-    charm.position.set(bagX + .14,.29,bagZ + .02);scene.add(charm);
+    charm.position.set(bagX + .04,.29,bagZ - .14);scene.add(charm);
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
@@ -6378,7 +6379,7 @@ let lanternMat = null;
       scene.updateMatrixWorld(true);const box=o=>new THREE.Box3().setFromObject(o);const b=box(autumnPlant.group), p=box(autumnPlant.pot);
       const frame=rightWallArtGroup?.getObjectByName('right-wall-frame-0-horizontal');
       const frameGroup=rightWallArtGroup ? new THREE.Box3().setFromObject(frame) : null;
-      const checks={suitcase:soft.suitcaseGroup,sideTable:tableObj,doorRobot:guidePivot,sideboard:sideboard.oak};
+      const checks={suitcase:soft.suitcaseGroup,sideTable:tableObj,doorRobot:guidePivot,sideboard:sideboard.oak,slippers:PROPS.slippers,entryBanquette};
       const collisions=Object.entries(checks).filter(([,o])=>box(o).intersectsBox(b)).map(([n])=>n);
       const saved=doorSwing.rotation.y;let doorHits=0,suitcaseDoorHits=0;for(let i=0;i<=40;i++){doorSwing.rotation.y=-DOOR_OPEN*i/40;scene.updateMatrixWorld(true);const door=box(doorSwing);if(door.intersectsBox(b))doorHits++;if(door.intersectsBox(box(soft.suitcaseGroup)))suitcaseDoorHits++;}doorSwing.rotation.y=saved;scene.updateMatrixWorld(true);
       return {bounds:{min:b.min.toArray(),max:b.max.toArray()},potBottomMm:p.min.y*1000,heightMm:(b.max.y-p.min.y)*1000,leaves:autumnPlant.leaves.count,buds:autumnPlant.buds.count,collisions,doorHits,suitcaseDoorHits,frameBottomClearMm:frameGroup?(frameGroup.min.y-b.max.y)*1000:null,robotHitsTv:box(guidePivot).intersectsBox(box(scene.getObjectByName("tv-console"))),frameLoaded:!!frame};
