@@ -245,11 +245,14 @@ export function showFieldNotes(steps,{id,zh,easy,openLab}){
     launch.type='button'
     launch.className='field-launch'
     launch.setAttribute('aria-haspopup','dialog')
-    steps.after(launch)
   }
   launch.id=id==='jp'?'bowlLaunch':'marketLaunch'
-  launch.innerHTML=`<span>${field.country.toUpperCase()}${t('　/　FIELD NOTES','　/　實查手記')}</span>
-    <b>${easy?field.hook:field.challenge}</b>
-    <strong>${easy?t('Explore three routes','探索三條路'):t('Review the evidence','看查證過程')} →</strong>`
+  launch.classList.toggle('compact',!easy)
+  const anchor=easy?steps:document.getElementById('viewPick')
+  if(anchor.nextElementSibling!==launch)anchor.after(launch)
+  launch.title=easy?field.hook:field.challenge
+  launch.innerHTML=easy?`<span>${field.country.toUpperCase()}${t('　/　FIELD NOTES','　/　實查手記')}</span>
+    <b>${field.hook}</b>
+    <strong>${t('Explore three routes','探索三條路')} →</strong>`:t('Field notes','實查手記')
   launch.onclick=()=>fieldNotes({zh,easy,openLab,id,field})
 }

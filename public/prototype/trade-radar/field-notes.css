@@ -119,4 +119,15 @@
   .bf-foot button{line-height:1.4;padding:6px}
   .bf-proof summary span{max-width:45%;text-align:right}
 }
+/* Keep the standard desk's shortlist on the first screen, beside the view switch. */
+:is(#bowlLaunch,#marketLaunch).compact{
+  display:inline-flex;width:auto;flex:none;min-height:44px;margin:0;padding:6px 14px;
+  border-radius:10px;border-color:#cdbb92;background:#fff6df;color:#684b19;font-size:14px;font-weight:680;white-space:nowrap
+}
+@media(max-width:760px){
+  #marketsFoot:has(.field-launch){gap:6px}
+  #marketsFoot:has(.field-launch) #viewPick button[data-view]{padding-inline:9px}
+  #marketsFoot :is(#bowlLaunch,#marketLaunch).compact{padding-inline:7px;font-size:13px}
+  #marketsFoot:has(.field-launch) .markets-hint{margin-left:auto;text-wrap:balance}
+}
 @media print{:is(#bowlLaunch,#marketLaunch),:is(#bowlField,#marketField){display:none!important}}

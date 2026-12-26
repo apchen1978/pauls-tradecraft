@@ -659,6 +659,8 @@ function placePick(){
   viewPick.children[0].textContent=t('Simple','簡單版')
   viewPick.children[1].textContent=t('Standard','標準版')
   narrow.matches?$('marketsFoot').prepend(viewPick):$('hero').querySelector('.radar-actions').prepend(viewPick)
+  const notes=document.querySelector('.field-launch.compact')
+  if(notes)viewPick.after(notes)
 }
 narrow.addEventListener('change',placePick)
 const dotSays=(r,routes)=>{
