@@ -69,3 +69,5 @@ jobs:
         run: |
           node --test scripts/verify-trade-radar.mjs
           npx playwright test tests/trade-radar.spec.js --reporter=line
+      - name: TradeRadar deal identity and repeat orders
+        run: npx playwright test tests/deal-card.spec.js tests/deal-snapshot.spec.js --reporter=line

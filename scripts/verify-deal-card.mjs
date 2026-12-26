@@ -29,3 +29,5 @@ test('the text for an AI says what is not asked and what is a guess, in one lang
   assert.equal(zh.match(/：還沒問/g).length,3);assert.match(zh,/找得到人嗎：還沒聯絡/);assert.match(zh,/我猜的/);assert.match(zh,/海運費 US\$300/);assert.equal(en.match(/: not asked/g).length,3);assert.doesNotMatch(en,/[㐀-鿿]/)
   for(const s of [zh,en]) assert.doesNotMatch(s,/undefined|NaN|null/)
 })
+
+import './verify-deal-snapshot.mjs'
