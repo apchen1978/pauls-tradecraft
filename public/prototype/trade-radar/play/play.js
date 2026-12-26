@@ -1,3 +1,4 @@
+import {QUESTIONS} from '../next-answer.js?v=auto'
 import {openCard} from '../opportunity.js?v=auto'
 import {readStory,rememberStory,clearStories} from './progress.js?v=auto'
 import {img,instructions} from './art.js?v=auto'
@@ -257,7 +258,7 @@ function leaveRule(){
 function curtainData(){
  const terms={supply:game.supply,metres:300,pieces:game.pieces,wash:game.wash}
  const list=compareCurtain(terms)
- return {best:list[0],matched:list.filter(a=>!a.gaps.length),re:curtainBuyerReaction(terms)}
+ return {list,best:list[0],matched:list.filter(a=>!a.gaps.length),re:curtainBuyerReaction(terms)}
 }
 function shop(){
  const {best,matched,re}=curtainData(),fabric=game.supply==='fabric'
@@ -390,18 +391,22 @@ function saveProgress(){
 }
 function chapterCard(){
  const us=chapter==='zhe',de=isX()
- const best=us?rows()[0]:de?curtainData().best:null
+ const routes=us?rows():de?curtainData().list:null
+ const best=routes?.[0]
  const company=best?.company||'Alder Quay Gifts'
  const how=us?current():terms()
  const why=best?pair(best.use):L('型錄有傘與背包的套組，須分別確認由誰審樣。','The catalogue pairs umbrellas and bags. Verify who approves each sample.')
  const practice=us?'Ray · Aster Reach':de?'Jens · Havel Day':'Eleanor · Alder Quay Gifts'
- const ask=best?pair(best.next):giftCheck()
+ const first=us?QUESTIONS.luggage:de?QUESTIONS.curtain:QUESTIONS.umbrella
+ const ask=pair(first.ask(best||{}))
+ const follow=best?pair(best.next):giftCheck()
+ const fit=routes?{of:routes.length,ok:routes.filter(r=>!r.gaps.length).length}:null
  const tools=document.createElement('div')
  tools.className='story-takeaway'
  tools.innerHTML=`<button class="take-opportunity" type="button">${L('帶走海外商機卡','Get my export card')} ↓</button>
   <a class="link desk-link" target="_blank" rel="noopener">${L('沿用「'+how+'」，去工作台查證','Check these terms in the desk · '+how)} ↗</a>`
  tools.querySelector('a').href=$('desk').href
- tools.querySelector('button').onclick=()=>openCard({id:us?'us':de?'de':'uk',zh,terms:how,company,why,ask,practice})
+ tools.querySelector('button').onclick=()=>openCard({id:us?'us':de?'de':'uk',zh,terms:how,company,why,ask,practice,follow,fit,spares:parts,supply:game.supply,gift:game.gift})
  stage.querySelector('.notebook').after(tools)
 }
 function homeScreen(){

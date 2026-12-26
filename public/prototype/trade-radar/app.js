@@ -693,11 +693,13 @@ const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company
 const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
 // The terms as they stand on the page, for the sentence that explains a change.
 const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
-function updateCardLink(id,lead,route){
+function updateCardLink(id,lead,route,fit){
   const el=$('cardLaunch')
   // Keep the first leads visible. The simple view hides the entire results column.
   if(easyWanted()) $('easyMore').before(el)
   else $('list').after(el)
+  const quick=$('steps').querySelector('.quick-card')
+  if(quick)quick.hidden=true
   el.hidden=!id||!lead
   if(el.hidden){el.replaceChildren();el.onclick=null;return}
   const terms=id==='uk'?document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.textContent:currentTrialAssumption(query.product)
@@ -705,9 +707,14 @@ function updateCardLink(id,lead,route){
   const why=route?.use?label(route.use):id==='uk'?t('The catalogue pairs umbrellas with backpacks. Verify who sources each item.','型錄有傘和背包套組，兩項產品的採購窗口要分開核對。'):label(lead.observation)||reason(lead)
   el.innerHTML=`<div><b>${esc(lead.name)} · ${esc(label(lead.country))}</b><small>${t('Reason, first question and three checks','先查的原因、第一句問法和三件待辦')}</small></div>
     <button type="button" class="take-opportunity">${t('Get my export card','帶走海外商機卡')} ↓</button>`
-  el.onclick=e=>{
-    if(e.target.closest('button'))openCard({id,zh,where:label(lead.country),company:lead.name,terms,why,ask:route?.next?label(route.next):firstAsk(id,lead)})
-  }
+  const show=()=>openCard({
+    id,zh,where:label(lead.country),company:lead.name,terms,why,fit,
+    ask:firstAsk(id,lead),follow:route?.next?label(route.next):'',
+    spares:$('luggageSpares')?.value,supply:$('curtainSupply')?.value,
+    gift:document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.dataset.umbrellaSupply
+  })
+  el.querySelector('button').onclick=show
+  if(quick){quick.hidden=false;quick.onclick=show}
 }
 
 function terms() {
@@ -744,13 +751,13 @@ function terms() {
   const order=[...rows].map(r=>r.id+r.score).join()
   if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
   const dot=easy&&peek&&rows.find(r=>r.id===peek.id)
-  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
+  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,fromStory:applied&&params.get('product')===id&&params.get('story')===({de:'xiu',uk:'qing',us:'zhe'})[id],peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
     paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
-  updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id))
+  updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
   showFieldNotes($('steps'), {
     id: guided && applied ? id : null, zh, easy,
@@ -1293,11 +1300,17 @@ const stepActs={
     $('terms').querySelector('.desk-controls button,.desk-controls input')?.focus({preventScroll:true})
   },
   reset(){quickTerms.reset()},
-  async open(){
-    if(view!=='all') { view='all'; filter=''; await refresh() }
-    const row=$('list').querySelector(`[data-open="${leads.get(deskMarket())?.lead?.id}"]`)??$('list').querySelector('[data-open]')
+  async open(evidence=false){
+    const id=leads.get(deskMarket())?.lead?.id
+    if(view!=='all'||(evidence&&filter)) { view='all'; filter=''; await refresh() }
+    const row=$('list').querySelector(`[data-open="${id}"]`)??(evidence?null:$('list').querySelector('[data-open]'))
     row?.click()
     if(!mobile.matches) row?.scrollIntoView({block:'nearest'})
+    if(evidence&&row){
+      const tab=$(mobile.matches?'drawer':'panel').querySelector('[data-dossier="evidence"]')
+      tab?.click()
+      tab?.focus()
+    }
   },
   next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
 }
