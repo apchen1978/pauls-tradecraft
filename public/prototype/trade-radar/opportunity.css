@@ -1,0 +1,41 @@
+#opportunity{position:fixed;inset:0;margin:auto;width:min(94vw,540px);max-width:94vw;height:fit-content;max-height:92dvh;padding:0;border:0;border-radius:16px;background:#fffaf0;color:#123c37;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 70px #001c2266}
+#opportunity::backdrop{background:#001c22a8}
+#opportunity canvas{width:100%;display:block}
+#opportunity .oc-controls{display:flex;gap:5px;padding:8px;position:sticky;top:0;background:#fffaf0;z-index:2}
+#opportunity button{flex:1 0 auto;display:block;margin:0;padding:5px;min-height:44px;border:1px solid #b3c7b7;border-radius:9px;background:white;color:#123c37;font:600 14px system-ui;cursor:pointer}
+#opportunity button:first-child{background:#10544b;color:white}
+#opportunity [role=status]:not(:empty),#opportunity details{padding:8px 18px}
+#opportunity summary{display:block;font:600 15px/44px system-ui;cursor:pointer;color:#123c37}
+#opportunity textarea{width:100%;font:16px/1.6 system-ui;min-height:48vh}
+#opportunity button:focus-visible,.take-opportunity:focus-visible{outline:3px solid #aa5214;outline-offset:2px}
+.take-opportunity{display:flex;justify-content:center;align-items:center;gap:9px;font-size:16px;font-weight:700;min-height:48px;padding:8px 15px;border-radius:10px;background:#104d44;color:white;border:1px solid #104d44;cursor:pointer}
+.take-opportunity:hover{background:#163d36;color:white}
+#cardLaunch{max-width:1080px;margin:12px auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fbf4df;color:#173931;border-left:4px solid #c58337;padding:10px 16px;border-radius:6px}
+#cardLaunch[hidden]{display:none}
+#cardLaunch small{display:block;font-size:14px}
+#cardLaunch button{flex:none}
+#stage .take-opportunity{width:100%;margin:16px 0 0}
+#stage .desk-link{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--pine);font-weight:700;text-align:center}
+#progressShelf{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0 0;font-size:14px}
+#progressShelf button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#progressShelf b{color:var(--pine)}
+.book .earned{background:#ffdc91;color:#183d32}
+.ez-hint a{color:inherit;font-weight:700;text-underline-offset:3px}
+@media(max-width:640px){
+ #cardLaunch{align-items:stretch;flex-direction:column;gap:7px;padding:10px}
+ #opportunity button{font-size:13px}
+ .rh-after{padding-bottom:58px}
+ .rh-after ul{padding-right:10px}
+}
+@media print{
+ body:has(#opportunity[open]){height:auto!important;overflow:visible!important;background:white!important;margin:0!important}
+ body:has(#opportunity[open])>:not(#opportunity),#opportunity[open]>:not(canvas){display:none!important}
+ #opportunity[open]{position:static!important;display:block!important;max-width:none!important;max-height:none!important;width:100%!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+ #opportunity[open]::backdrop{background:white}
+ #opportunity[open] canvas{width:auto!important;max-height:91vh;max-width:100%;margin:auto}
+}
+
+#steps .ans-ask dt{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#steps .quick-card:not([hidden]){display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 4px;background:none;border:0;color:#ffe0a1;font:600 13px system-ui;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#steps .quick-card[hidden]{display:none}
+#steps .quick-card:focus-visible{outline:2px solid white}

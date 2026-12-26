@@ -372,8 +372,11 @@ const dict = {
       eyebrow: "關於我",
       headline: "從商業現場長出的判斷力",
       intro: "國際業務暨行銷總監出身，政大會計系（NCCU）畢業，15 年國際業務與跨國市場開發，主力深耕東南亞、中東與中國大陸本地市場，並涉足歐美。",
+      record: {
+        lead: "曾把歐美與日本品牌帶進中國大陸，從零建立在地團隊。",
+        support: "帶過一線業務與銷售支援，走過專賣店、批發與工程專案。",
+      },
       narrative: [
-        "曾把歐美與日本品牌帶進中國大陸，從零建立在地團隊，帶過一線業務與銷售支援，走過專賣店、批發與工程專案。",
         "橫跨製造、財務會計、國際貿易與供應鏈，每天面對的都是報價、毛利、交期、付款與風險——也練就了在資訊不全時，先把邊界看清楚再出手的習慣。",
         "現在，我用同一封客戶來信帶人和 AI 練習。先找出還不能答應的條件，再把理由寫下來，換一位同事、換一封信，檢查他能不能接手。",
         "懂商業與財務風險的人來帶 AI 導入，不會為了技術而堆疊系統，而是看清哪裡值得提速、哪裡必須由人把關。",
@@ -1527,8 +1530,11 @@ const dict = {
       eyebrow: "About Me",
       headline: "International sales experience",
       intro: "I earned my accounting degree at National Chengchi University (NCCU). My 15 years in international sales include a role as sales and marketing director. I focused on Southeast Asia, the Middle East, and mainland China, with additional experience in Europe and the US.",
+      record: {
+        lead: "I brought European, American, and Japanese brands into mainland China.",
+        support: "I led local sales and support teams across retail, wholesale, and project sales.",
+      },
       narrative: [
-        "I brought European, American, and Japanese brands into mainland China and led local sales and support teams across retail, wholesale, and project sales.",
         "Working across manufacturing, finance, trade, and supply chains taught me to assess pricing and payment risks with incomplete information.",
         "I start with a buyer’s email. What can we promise? What needs checking? We write down why, then another rep tries the method on a new email.",
         "My sales and accounting experience helps me decide where AI can save time and where a person needs to review the decision.",

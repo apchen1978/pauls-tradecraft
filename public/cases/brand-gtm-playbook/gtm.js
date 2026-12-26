@@ -339,6 +339,13 @@ function getInitialLang() {
 }
 
 let currentLang = getInitialLang();
+// Links inside this site keep the language the visitor is reading.
+const inLang = (href) => {
+  if (!href.startsWith("/")) return href;
+  const url = new URL(href, window.location.origin);
+  if (!url.searchParams.has("lang")) url.searchParams.set("lang", currentLang);
+  return url.pathname + url.search + url.hash;
+};
 let currentModeId = "experience";
 
 function renderLayers(t) {
@@ -395,7 +402,7 @@ function renderModePanel(t) {
   m.proofs.forEach((proof) => {
     const a = document.createElement("a");
     a.className = "proof-chip";
-    a.href = proof.href;
+    a.href = inLang(proof.href);
     a.textContent = proof.label + " →";
     if (proof.external) {
       a.target = "_blank";
@@ -516,6 +523,8 @@ function renderPage() {
     ctaPitch.href = currentLang === "en" ? "/editorial-pitch/?lang=en" : "/editorial-pitch/?lang=zh";
   }
   document.getElementById("cta-home").textContent = t.ctaHome;
+  for (const id of ["crumb-home", "cta-home"]) document.getElementById(id).href = inLang("/");
+  document.getElementById("footer-cta").href = inLang("/#selected-works");
 
   document.getElementById("layers-eyebrow").textContent = t.layersEyebrow;
   document.getElementById("layers-h2").textContent = t.layersH2;

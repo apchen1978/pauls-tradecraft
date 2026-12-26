@@ -38,12 +38,15 @@ export function renderSteps(host,card,state){
   markStep(1)
   const t=(en,cn)=>zh?cn:en, p=pair=>esc(pair[zh?1:0]), done=seen.get(market)
   // The easy view already shows the first company, so its step is done as soon as a term has changed.
+  // When a story has already set the supply terms, go straight to evidence.
+  const reviewStory=state.fromStory&&!easy&&!done.has(3)&&lead
+  if(reviewStory) done.add(2)
   const now=[2,3,4].find(n=>!done.has(n)&&!(easy&&n===3&&lead))??5
   // The fixed rehearsal is a separate simulated buyer, not a new recommendation.
   const separatePractice=Boolean(lead&&lead.name!==g.firm)
   const [text,act]={
     2:[p(g.try),'try'],
-    3:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
+    3:reviewStory?[t(`Check the evidence for ${esc(lead.name)}`,`查 ${esc(lead.name)} 的證據`),'evidence']:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
     4:[t(`${separatePractice?'Separate practice:':'Practise with'} ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,separatePractice?`獨立模擬：${esc(g.firm)} 的 ${p(g.name)}`:`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
     5:[t('Next product','下一個產品'),'next']
   }[now]
@@ -53,7 +56,7 @@ export function renderSteps(host,card,state){
   const count=f?`<span class="ans-fit${moved?' is-moved':''}">${t(`<b>${n}</b> of ${f.of} tested fit`,`試算 ${f.of} 家，符合 <b>${n}</b> 家`)}<i aria-hidden="true">${Array.from({length:f.of},(_,i)=>`<u class="${i<f.ok?'on':moved&&i<f.was?'lost':''}"></u>`).join('')}</i></span>`:''
   const answer=lead?
       cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${count}`,`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span>${easy?'':`<span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span>`}</span>`)
-      +cell('ans-ask',t('First question','第一句問'),esc(lead.ask))
+      +cell('ans-ask',t('First question','第一句問')+`<button type="button" class="quick-card" aria-haspopup="dialog" hidden>${t('View card','看商機卡')} ↗</button>`,esc(lead.ask))
       +cell('ans-why',t('Why','為什麼'),(easy?state.brief:state.why)||esc(state.fits))
       +(easy?cell('ans-peek',state.peek?esc(state.peek.name):t('And the others?','別家呢？'),state.peek?esc(state.peek.text):t('Press a dot on the radar to see why it sits there.','點雷達上的圓點，看它為什麼排在那裡。')):'')
     :cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${state.complete?count:''}`,`<strong>${state.complete?t('Nobody yet','目前沒有合適的對象'):t('Not ready','還不能判斷')}</strong>`)
@@ -84,6 +87,7 @@ export function bindSteps(root,act){
     if(!g||(!step&&!what)) return
     if(step==='1') return act.products()
     if(step==='2') return act.terms()
+    if(what==='evidence') return act.open(true)
     if(step==='3'||what==='open') return act.open()
     if(what==='try') return act.terms(g.term)
     if(what==='reset') return act.reset()

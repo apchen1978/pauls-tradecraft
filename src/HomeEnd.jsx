@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { exploreCollections, pageUrl } from "./portfolioPages.js";
+import ImmersiveTeaser from "./components/ImmersiveTeaser.jsx";
 import About from "./components/About.jsx";
 import FlowLine from "./components/FlowLine.jsx";
 import Contact from "./components/Contact.jsx";
@@ -34,6 +35,7 @@ export default function HomeEnd({ lang, onReady }) {
   return (
     <MotionConfig reducedMotion="user">
       <About />
+      <ImmersiveTeaser />
       <CollectionIndex lang={lang} />
       <FlowLine />
       <Contact />

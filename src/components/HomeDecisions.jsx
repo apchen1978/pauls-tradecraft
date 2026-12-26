@@ -13,6 +13,14 @@ const nextWorks = [...featuredWorks.slice(1), deliveryWork];
 // Paul 2026-12-25: a small cover beside each one (this replaces "text only, no covers").
 const THUMBS = { "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier", "commercial-pack": "handover" };
 
+// What each tool finds with its own sample order, so the answer is in view before anyone clicks. "|" marks where a line may break.
+const RESULTS = {
+  "commercial-decision-desk": ["US$144,000 詢價 →| 先別承諾", "US$144,000 enquiry →| don’t commit yet"],
+  "trade-profit-navigator": ["降 5% →| 比底線少 US$2,856", "5% off →| US$2,856 below your floor"],
+  "supplier-scorecard": ["報價最低 →| 還不能當主廠", "Lowest quote →| not the main factory yet"],
+  "commercial-pack": ["8 頁簡報、規格卡、|試單把關表", "8-page deck, spec card,| trial-order checklist"],
+};
+
 export default function HomeDecisions() {
   const { lang } = useLang();
   const en = lang === "en";
@@ -34,6 +42,9 @@ export default function HomeDecisions() {
             <strong className="home-row-title text-lg group-hover:underline">{en ? "TradeRadar Station" : "貿易雷達站"}</strong>
             <span className="mt-1 block text-sm leading-relaxed text-ondark">
               {en ? "Follow one order through six stops and see what people do and what AI does." : "一個案子走完六站，看人和 AI 各做什麼。"}
+            </span>
+            <span className="home-result mt-1 block text-[.9375rem] font-semibold leading-snug text-gold md:text-lg">
+              {en ? "Costs up 10% → US$140 profit becomes a US$6 loss" : "成本多 10% → 賺 US$140 變成虧 US$6"}
             </span>
           </span>
           <ArrowRight className="shrink-0 text-gold" size={20} aria-hidden />
@@ -66,6 +77,7 @@ export default function HomeDecisions() {
                       {/* Each question wraps as a whole, so a phone never splits 哪家. */}
                       {steps[work.id].question.match(/[^？]+？?/g).map((q) => <span key={q} className="inline-block">{q}</span>)}
                     </span>
+                    <span className="home-result mt-1 block text-[.9375rem] font-semibold leading-snug text-gold md:text-base">{RESULTS[work.id][en ? 1 : 0].split("|").map((part) => [part.startsWith(" ") ? " " : "", <span key={part} className="inline-block">{part.trim()}</span>])}</span>
                   </span>
                   <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden />
                 </a>
