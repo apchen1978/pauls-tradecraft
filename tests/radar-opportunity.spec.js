@@ -69,3 +69,44 @@ test('First client code on a carried case and protected second client',async({pa
   await page.click('#undo-edit')
   await expect(page.locator('#client')).toHaveValue('客戶甲')
 })
+
+for(const lang of ['zh','en']){
+  test('All 17 choices keep the opening question on the export card · '+lang,async({page})=>{
+    await page.setViewportSize({width:390,height:844})
+    await page.goto(radar+'?lang='+lang+'&view=easy')
+    let count=0
+    for(let i=0;i<6;i++){
+      await page.locator('[data-market="'+i+'"]').click()
+      for(const choice of await page.locator('[data-ez]').all()){
+        await choice.click()
+        const ask=await page.locator('.ans-ask dd').innerText()
+        const leader=await page.locator('.ans-who strong').innerText()
+        await page.locator('#steps .quick-card').click()
+        const lines=(await page.locator('#opportunity textarea').inputValue()).split('\n')
+        expect(lines).toContain((lang==='zh'?'第一句問':'Ask first')+' · '+ask)
+        expect(lines.join(' ')).toContain(leader)
+        expect(lines.join(' ')).toContain(lang==='zh'?'何時暫緩':'When to pause')
+        expect(lines.join(' ')).toContain(lang==='zh'?'確認後追問':'Then ask')
+        if(i===5)expect(lines.join(' ')).toContain(lang==='zh'?'排名不變':'not the ranking')
+        else expect(lines.join(' ')).toContain(lang==='zh'?'家符合':'tested fit')
+        await page.keyboard.press('Escape')
+        count++
+      }
+    }
+    expect(count).toBe(17)
+  })
+  test('Story hands off to company evidence instead of a repeat choice · '+lang,async({page})=>{
+    for(const [width,query] of [[390,'us&story=zhe&spares=none'],[1440,'de&story=xiu&supply=finished&pieces=80&wash=1'],[390,'uk&story=qing&supply=made']]){
+      await page.setViewportSize({width,height:844})
+      await page.goto(radar+'?view=full&lang='+lang+'&product='+query)
+      const first=await page.locator('.ans-who strong').innerText()
+      const evidence=page.locator('[data-step-do=evidence]')
+      await expect(evidence).toContainText(first)
+      await evidence.press('Enter')
+      await expect(page.locator('#company:visible')).toHaveText(first)
+      await expect(page.locator('#tab-evidence:visible')).toHaveAttribute('aria-selected','true')
+      await expect(page.locator('#pane-evidence:visible')).toHaveCount(1)
+      await expect(evidence).toHaveCount(0)
+    }
+  })
+}

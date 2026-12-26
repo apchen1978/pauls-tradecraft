@@ -10,7 +10,34 @@ const evidence={
  jp:['核對材質、混色起訂量及買方的補貨方式。','Verify material, mixed-colour minimums and how the buyer reorders.'],
  sg:['分清本地加印與海外採購，確認核樣人和到貨日。','Separate printing from overseas buying. Verify sample approval and arrival date.']
 }
-function cardText({id,zh,where,company,terms,why,ask,practice,product,action,pending,flag}){
+// A stop condition is a question to verify, not a finding about the buyer.
+function pauseAt({id,spares,supply,gift},L){
+ switch(id){
+  case 'us':return spares==='none'?L('若對方要求提供備品，先暫緩。','Pause if spare parts are required.'):
+    spares==='request'?L('若備品必須隨貨附上，先暫緩。','Pause if parts must ship with the order.'):
+    L('若保固或郵資責任未談妥，先不承諾。','Do not commit before agreeing coverage and postage.')
+  case 'de':return supply==='fabric'?L('若對方只收成品簾，暫停布料提案。','Pause a fabric offer if only finished panels are accepted.'):
+    supply==='finished'?L('若對方只收布料，暫停成品簾提案。','Pause a finished-panel offer if only fabric is accepted.'):
+    L('尚未確認採購單位前，先不報價。','Confirm the buying unit before quoting.')
+  case 'ae':return L('若指定卷寬無法供應，暫停這款提案。','Pause this offer if the required width is unavailable.')
+  case 'jp':return L('若首批數量或混色條件不合，先不接單。','Hold if first-lot or colour terms do not match.')
+  case 'sg':return L('若首批低於起訂量，先取得低量核准。','Get an exception before accepting a trial below the minimum.')
+  case 'uk':return gift==='stock'?L('若現貨不符指定配件，先不承諾加印。','Hold printing if the stock item lacks the requested trim.'):
+    L('兩件樣品的確認日未定，先不承諾整套到貨日。','Do not promise joint delivery before both approvals are scheduled.')
+ }
+}
+
+function secondQuestion(id,gift,L){
+ if(id==='uk'){
+  if(gift==='stock')return L('現貨原本就有指定滾邊和拉鍊傘套嗎？','Does the stock item already have the trim and zipped sleeve?')
+  if(gift==='made')return L('100 把是整批數量，還是每個顏色的起訂量？','Is 100 the total order or the minimum for each colour?')
+  return L('哪些可以直接加印，哪些要重新打樣？','Which details need a new sample rather than printing on stock?')
+ }
+ return L('樣品要交給誰確認？最晚哪一天要到？','Who approves the sample and when does it need to arrive?')
+}
+
+function cardText(data){
+ const {id,zh,where,company,terms,why,ask,practice,product,action,pending,flag,follow,fit,gift}=data
  const L=(cn,en)=>zh?cn:en
  const tr=a=>a[zh?0:1]
  const title=L('海外商機卡','Export opportunity')
@@ -22,15 +49,19 @@ function cardText({id,zh,where,company,terms,why,ask,practice,product,action,pen
     L('記下誰負責、何時回覆。承諾前由人核准。','Name the owner and follow-up date. Get approval before committing.')],
   heading:L('下一步','Follow-up'),practice:'',
   disclaimer:L('依自行填答整理 · 未獨立核實 · 僅供內部使用','Based on your answers · Not independently verified · Internal use only')}
+ const scope=fit?L(`試算 ${fit.of} 家，${fit.ok} 家符合`,`${fit.ok} of ${fit.of} tested fit`):L('供貨方式改變問法，排名不變','Terms change the conversation, not the ranking')
+ const next=follow&&follow!==ask?follow:secondQuestion(id,gift,L)
  const steps=[tr(evidence[id]),L('向工廠確認可供規格、數量與出廠日。','Confirm specs, available quantity and EXW date with the factory.'),
   L('找有權核准的人，約定下一次確認時間。','Identify the approver and agree on a follow-up date.')]
  return {title,market:where||tr(destinations[id]),product:tr(products[id]),company,
   facts:[[L('供貨條件','Supply terms'),terms],[L('為什麼先查','Why check first'),why],
-    [L('第一句問','Ask first'),ask]],
+    [L('第一句問','Ask first'),ask],
+    [L('確認後追問','Then ask'),next],
+    [L('何時暫緩','When to pause'),pauseAt(data,L)]],
   steps,heading:L('明天上班，先做三件事','Three things to check next'),
   practice:practice?L('另場對話練習 · ','Separate rehearsal · ')+practice:'',
   disclaimer:L('合成示範 · 成效未驗證。採購權、意願與交易條件仍待查證。','Synthetic demo · Outcomes unverified. Verify authority, intent and terms.'),
-  flag:L('優先查證','Check first')}
+  flag:L('優先查證','Check first')+'   /   '+scope}
 }
 
 // Measure the translated text before drawing. The same image is previewed, saved and printed.
@@ -78,12 +109,15 @@ function draw(canvas,card,photo){
  }
  text('TradeRadar   /   '+card.title,34,46,21,'#ffda90',true)
  location.forEach((s,i)=>text(s,34,87+31*i,22,'#fffaf0'))
- text(card.flag,34,123+offset,18,'#ffda90',true)
+ ctx.font=font(18,true)
+ const flagSize=Math.min(18,(photo?364:566)*18/Math.max(1,ctx.measureText(card.flag).width))
+ text(card.flag,34,123+offset,flagSize,'#ffda90',true)
  name.forEach((s,i)=>text(s,34,165+offset+i*40,34,'white',true))
  let y=headH
  rect(0,y,640,5,'#dda053')
  for(const [i,block] of blocks.entries()){
   if(i===2)rect(0,y,640,63+34*block.lines.length,'#f8e9c8')
+  if(i===4)rect(0,y,640,63+34*block.lines.length,'#f9e2d8')
   text(block.label,34,y+31,19,red,true)
   y+=66
   for(const s of block.lines){text(s,34,y,24,ink,i===2);y+=34}
