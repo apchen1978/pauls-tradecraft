@@ -34,7 +34,7 @@ function mast(){
  $('original').href=root+'story-zhe/'+L('','en/')
  $('original').textContent=L('讀原作 ↗','Read the story ↗')
  $('desk').textContent=L('美國行李箱工作台 ↗','US luggage desk ↗')
- $('desk').href=root+'?lang='+L('zh','en')+'&product=us&view=full'
+ if(chapter)updateDeskLink()
  $('lang').textContent=L('EN','中文')
  $('restart').lastElementChild.textContent=L('重玩','Restart')
  $('restart').setAttribute('aria-label',L('從頭重玩','Restart'))
@@ -209,7 +209,7 @@ function zheClick(e){
  if(act==='photo'){fitGuess='';render(2)}
  if(act==='radar'){picks=[];point='';render(3)}
  if(dot){point=dot;showRadar(false)}
- if(spare){point='';parts=spare;picks=[];showRadar()}
+ if(spare){point='';parts=spare;picks=[];updateDeskLink();showRadar()}
  if(act==='talk'||act==='retry'){picks=[];render(4)}
  if(reply){picks.push(reply);render(4)}
  if(act==='finish')render(5)
@@ -356,6 +356,20 @@ function giftCheck(){return {stock:L('現貨原本就有指定滾邊和拉鍊傘
 const ids=['xiu','qing','zhe']
 let chapter='', game={},games={},savedZ=null
 const isX=()=>chapter==='xiu'
+function updateDeskLink(){
+ const product={xiu:'de',qing:'uk',zhe:'us'}[chapter]
+ const params=new URLSearchParams({lang:L('zh','en'),product,view:'full'})
+ if(scene>=3){
+  params.set('story',chapter)
+  if(isX()){
+   params.set('supply',game.supply)
+   params.set('pieces',game.pieces)
+   params.set('wash',game.wash?'1':'0')
+  }else if(chapter==='qing')params.set('supply',game.gift)
+  else params.set('spares',parts)
+ }
+ $('desk').href=root+'?'+params
+}
 const titleOf=k=>({xiu:L('秀琴姐的最後一課','Xiuqin’s last lesson'),qing:L('小晴的倫敦雨','Xiaoqing in London'),zhe:L('阿哲的第一天','Zhe’s first day')})[k]
 const template=()=>({scene:0,doc:null,found:false,spread:0,rule:'',supply:'fabric',pieces:80,wash:true,person:'',closed:false,logo:'',sent:false,batch:6,gift:'unsure',history:[]})
 const stage=$('stage')
@@ -385,7 +399,6 @@ function dress(){
  document.title=name+' · TradeRadar';$('title').textContent=name
  $('series').textContent=isX()?L('德國篇　／　米色的秘密','Germany · Shades of beige'):L('英國篇　／　兩個日期','UK · Two dates')
  $('original').href=root+(isX()?'story/':'story-xiaoqing/')+L('','en/')
- $('desk').href=root+'?lang='+L('zh','en')+'&product='+(isX()?'de':'uk')+'&view=full'
  $('desk').textContent=(isX()?L('德國窗簾工作台','Curtain desk'):L('英國雨傘工作台','Umbrella desk'))+' ↗'
  $('confirmTitle').textContent=L('從頭再玩這一篇？','Restart this story?')
  const steps=isX()?L(['舊信','比色','交班','新客','談判','筆記'],['Mail','Match','Rule','Leads','Talk','Notes']):L(['展場','開傘','分批','禮盒','談判','筆記'],['Fair','Logo','Ship','Kit','Talk','Notes'])
