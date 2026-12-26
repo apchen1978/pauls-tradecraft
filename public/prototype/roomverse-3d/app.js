@@ -5648,31 +5648,44 @@ let lanternMat = null;
   buildHallStand();
   buildSuitcase();
   const renewalCouplet = buildRenewalCouplet();
-  // ---------- Ported Room 04 Entry Banquette (Paul 2026-12-27) ----------
-  // Reuses Room 04's original oak-and-terracotta Lounge banquette along Room 01's east doorway wall (under the harbour painting, clear of the corner side table and inward door swing), scaled cleanly to 1.72 m.
+  // ---------- Ported Room 04 Entry Banquette — Room 01 2-Seater Honey-Oak & Oat-Linen Edition (Paul 2026-12-27) ----------
+  // Reuses Room 04's banquette craft in Room 01's airy Taipei living-room palette (light honey-oak matching the TV console & sideboard, warm oat-linen upholstery, 2 proportional adult seats & 2 coordinated sage/slate pillows).
   function buildEntryBanquette() {
     const group = new THREE.Group();
     group.name = "room01-entry-banquette";
-    const bx = 2.275, bz = -0.38; // z spans -1.24 .. +0.48 (26 cm clear of corner side table, 24.5 cm clear of door jamb)
-    const wood = walnutMaps();
-    const oakMat = new THREE.MeshStandardMaterial({ color: 0xf6dfc0, roughness: 0.68, metalness: 0.03, map: wood.map, roughnessMap: wood.roughnessMap });
-    const oakDeepMat = new THREE.MeshStandardMaterial({ color: 0xc29870, roughness: 0.74, metalness: 0.03, map: wood.map, roughnessMap: wood.roughnessMap });
+    const bx = 2.275, bz = -0.46; // 1.56 m wide 2-seater (z spans -1.24 .. +0.32, centered nicely under the painting with 40 cm breathing room to the door jamb)
+    const oakGrain = canvasTex(64, 128, (ctx, w, h) => {
+      const img = ctx.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const wave = Math.sin(x * 0.42 + Math.sin(y * 0.08) * 1.9);
+        const pore = Math.sin(y * 0.72 + x * 0.14);
+        const i = (y * w + x) * 4;
+        img.data[i] = Math.max(0, Math.min(255, Math.round(218 + wave * 12 + pore * 4)));
+        img.data[i + 1] = Math.max(0, Math.min(255, Math.round(184 + wave * 10 + pore * 3)));
+        img.data[i + 2] = Math.max(0, Math.min(255, Math.round(142 + wave * 8 + pore * 2)));
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    });
+    oakGrain.wrapS = oakGrain.wrapT = THREE.RepeatWrapping; oakGrain.repeat.set(2, 3);
+    const oakMat = new THREE.MeshStandardMaterial({ color: 0xf4e4cc, roughness: 0.68, metalness: 0.02, map: oakGrain });
+    const oakDeepMat = new THREE.MeshStandardMaterial({ color: 0xd0b28a, roughness: 0.74, metalness: 0.02, map: oakGrain });
     const fabricTex = canvasTex(128, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#dfd7cf"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#e8e1d7"; ctx.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 2) {
-        ctx.fillStyle = y % 4 === 0 ? "rgba(90,72,62,0.08)" : "rgba(255,255,255,0.06)";
+        ctx.fillStyle = y % 4 === 0 ? "rgba(110,96,82,0.06)" : "rgba(255,255,255,0.07)";
         ctx.fillRect(0, y, w, 1);
       }
       for (let x = 0; x < w; x += 4) {
-        ctx.fillStyle = "rgba(80,62,54,0.05)";
+        ctx.fillStyle = "rgba(100,86,74,0.045)";
         ctx.fillRect(x, 0, 1, h);
       }
     });
     fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping; fabricTex.repeat.set(6, 6);
-    const seatMat = new THREE.MeshPhysicalMaterial({ color: 0x795650, vertexColors: true, roughness: 0.92, map: fabricTex, sheen: 0.55, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) });
-    const accentMat = new THREE.MeshPhysicalMaterial({ color: 0x9d8964, roughness: 0.92, map: fabricTex, sheen: 0.55, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) });
-    const pillowMat = new THREE.MeshPhysicalMaterial({ color: 0xc9bdae, vertexColors: true, roughness: 0.94, map: fabricTex, sheen: 0.4 });
-    const throwMat = new THREE.MeshStandardMaterial({ color: 0xd9cdbb, roughness: 0.97, map: fabricTex, side: THREE.DoubleSide });
+    const seatMat = new THREE.MeshPhysicalMaterial({ color: 0xc8b8a4, vertexColors: true, roughness: 0.92, map: fabricTex, sheen: 0.45, sheenRoughness: 0.68, sheenColor: new THREE.Color(0xfaf3e8) });
+    const sagePillowMat = new THREE.MeshPhysicalMaterial({ color: 0x8ea080, roughness: 0.92, map: fabricTex, sheen: 0.48, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xeef2e6) });
+    const slatePillowMat = new THREE.MeshPhysicalMaterial({ color: 0x768fa0, roughness: 0.92, map: fabricTex, sheen: 0.48, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xe4edf2) });
+    const throwMat = new THREE.MeshStandardMaterial({ color: 0xf0e9dc, roughness: 0.96, map: fabricTex, side: THREE.DoubleSide });
     const detailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
 
     const colorGeo = (geo, hex) => {
@@ -5711,42 +5724,41 @@ let lanternMat = null;
       const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
     };
 
-    // Oak plinth, bench body, three fielded dark-oak front panels, exposed end returns, and upper oak backrest board.
-    addMesh(rBox(0.46, 0.07, 1.64, 0.012, 0.006).translate(bx + 0.02, 0.035, bz), oakDeepMat, "banquette-plinth");
-    addMesh(rBox(0.54, 0.33, 1.72, 0.032, 0.014).translate(bx, 0.225, bz), oakMat, "banquette-body");
-    for (const dz of [-0.545, 0, 0.545]) {
-      addMesh(new THREE.BoxGeometry(0.006, 0.185, 0.43).translate(bx - 0.272, 0.23, bz + dz), oakDeepMat, "banquette-panel");
+    // Light honey-oak plinth, 1.56 m 2-seater bench body, two clean fielded front panels, end returns, and upper oak backrest board.
+    addMesh(rBox(0.46, 0.07, 1.48, 0.012, 0.006).translate(bx + 0.02, 0.035, bz), oakDeepMat, "banquette-plinth");
+    addMesh(rBox(0.55, 0.32, 1.56, 0.032, 0.014).translate(bx, 0.22, bz), oakMat, "banquette-body");
+    for (const dz of [-0.37, 0.37]) {
+      addMesh(new THREE.BoxGeometry(0.006, 0.18, 0.61).translate(bx - 0.277, 0.225, bz + dz), oakDeepMat, "banquette-panel");
     }
     for (const sz of [-1, 1]) {
-      addMesh(rBox(0.47, 0.28, 0.04, 0.014, 0.007).translate(bx, 0.24, bz + sz * 0.84), oakDeepMat, "banquette-end-return");
+      addMesh(rBox(0.48, 0.27, 0.04, 0.014, 0.007).translate(bx, 0.235, bz + sz * 0.76), oakDeepMat, "banquette-end-return");
     }
-    addMesh(rBox(0.068, 0.45, 1.72, 0.024, 0.012).translate(bx + 0.228, 0.60, bz), oakMat, "banquette-back-board");
+    addMesh(rBox(0.068, 0.45, 1.56, 0.024, 0.012).translate(bx + 0.232, 0.595, bz), oakMat, "banquette-back-board");
 
-    // Three rounded terracotta seat cushions with subtle tonal variation & welted piping.
+    // Two generous, adult-scale warm oat-linen seat cushions (0.735 m wide each) with tonal piping.
     [
-      [-0.545, 0.540, 0.106, 0.530, 0.010, 0xe5d9cd],
-      [0.000, 0.548, 0.102, 0.536, 0.015, 0xffffff],
-      [0.545, 0.540, 0.108, 0.530, 0.011, 0xe5e8df],
+      [-0.372, 0.735, 0.114, 0.540, 0.011, 0xfaf5ee],
+      [0.372, 0.735, 0.116, 0.540, 0.013, 0xf2ebe1],
     ].forEach(([dz, w, h, d, sag, tone]) => {
-      addMesh(colorGeo(cushionGeo(d, h, w, sag).translate(bx - 0.025, 0.404, bz + dz), tone), seatMat, "banquette-cushion");
-      addMesh(colorGeo(weltGeo(d, w, 0.407, bx - 0.025, bz + dz, 0.0036), 0x8f6758), detailMat, "banquette-welt");
+      addMesh(colorGeo(cushionGeo(d, h, w, sag).translate(bx - 0.025, 0.402, bz + dz), tone), seatMat, "banquette-cushion");
+      addMesh(colorGeo(weltGeo(d, w, 0.405, bx - 0.025, bz + dz, 0.0038), 0xa1907a), detailMat, "banquette-welt");
     });
 
-    // Padded vertical-channel backrest with grooves, buttons, and bulging cloth channels.
-    addMesh(colorGeo(rBox(0.11, 0.355, 1.67, 0.042, 0.02).translate(bx + 0.145, 0.642, bz), 0xf7f2ed), seatMat, "banquette-back-pad");
-    for (let k = 0; k <= 8; k++) {
-      const sz = bz - 0.76 + k * 0.19;
-      addMesh(colorGeo(new THREE.CylinderGeometry(0.0022, 0.0022, 0.30, 4).translate(bx + 0.089, 0.642, sz), 0x35100c), detailMat, "banquette-seam");
-      for (const by of [0.575, 0.715]) {
-        addMesh(colorGeo(new THREE.SphereGeometry(0.009, 8, 5).scale(0.4, 1, 1).translate(bx + 0.087, by, sz), 0x6a2a20), detailMat, "banquette-button");
+    // Tailored vertical-channel backrest (6 wider channels across 1.50 m) with soft taupe seams & covered buttons.
+    addMesh(colorGeo(rBox(0.112, 0.355, 1.51, 0.042, 0.02).translate(bx + 0.148, 0.640, bz), 0xf9f5ee), seatMat, "banquette-back-pad");
+    for (let k = 0; k <= 6; k++) {
+      const sz = bz - 0.66 + k * 0.22;
+      addMesh(colorGeo(new THREE.CylinderGeometry(0.0020, 0.0020, 0.30, 4).translate(bx + 0.091, 0.640, sz), 0x8f7e6b), detailMat, "banquette-seam");
+      for (const by of [0.575, 0.710]) {
+        addMesh(colorGeo(new THREE.SphereGeometry(0.009, 8, 5).scale(0.4, 1, 1).translate(bx + 0.089, by, sz), 0xa3927d), detailMat, "banquette-button");
       }
     }
-    for (let k = 0; k < 8; k++) {
-      addMesh(colorGeo(new THREE.SphereGeometry(1, 12, 8).scale(0.010, 0.15, 0.088).translate(bx + 0.089, 0.642, bz - 0.76 + (k + 0.5) * 0.19), 0xf7f2ed), seatMat, "banquette-channel");
+    for (let k = 0; k < 6; k++) {
+      addMesh(colorGeo(new THREE.SphereGeometry(1, 12, 8).scale(0.010, 0.15, 0.102).translate(bx + 0.091, 0.640, bz - 0.66 + (k + 0.5) * 0.22), 0xfaf6ef), seatMat, "banquette-channel");
     }
 
-    // Two warm mustard-tan accent pillows & one loose cream pillow.
-    const makePillow = (rx, ry, depth, mat, tintHex, x, y, z, tilt) => {
+    // Just two harmonized accent pillows (soft sage-olive + muted slate-blue) echoing the main sofa cushions and rug.
+    const makePillow = (rx, ry, depth, mat, x, y, z, tilt) => {
       const g = new THREE.SphereGeometry(1, 20, 12), p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
@@ -5754,21 +5766,19 @@ let lanternMat = null;
       }
       g.computeVertexNormals();
       g.rotateZ(tilt).rotateY(-Math.PI / 2).translate(x, y, z);
-      if (tintHex != null) colorGeo(g, tintHex);
       addMesh(g, mat, "banquette-pillow");
     };
-    makePillow(0.165, 0.155, 0.058, accentMat, null, bx + 0.015, 0.605, bz - 0.54, 0.10);
-    makePillow(0.165, 0.155, 0.058, accentMat, null, bx + 0.015, 0.605, bz + 0.52, -0.14);
-    makePillow(0.132, 0.125, 0.045, pillowMat, 0xf2e9df, bx - 0.12, 0.555, bz - 0.55, -0.20);
+    makePillow(0.175, 0.165, 0.060, sagePillowMat, bx + 0.012, 0.605, bz - 0.48, 0.12);
+    makePillow(0.170, 0.160, 0.058, slatePillowMat, bx + 0.012, 0.602, bz + 0.47, -0.14);
 
-    // Narrow draped woven throw over the right-middle seat edge.
+    // Narrow draped cream knit throw over the front-right seat edge.
     const tp = [], ti = [];
     for (let r = 0; r <= 10; r++) {
-      const u = r / 10, x = bx - 0.32 + u * 0.35;
+      const u = r / 10, x = bx - 0.325 + u * 0.355;
       for (let c = 0; c <= 7; c++) {
-        const v = c / 7, z = bz + 0.06 + v * 0.28;
+        const v = c / 7, z = bz - 0.02 + v * 0.28;
         const drop = Math.max(0, (0.13 - u) / 0.13);
-        tp.push(x, 0.459 - drop * 0.095 + 0.004 * Math.sin(v * 15 + u * 5) - 0.006 * Math.sin(u * Math.PI), z);
+        tp.push(x, 0.460 - drop * 0.095 + 0.004 * Math.sin(v * 15 + u * 5) - 0.006 * Math.sin(u * Math.PI), z);
         if (r < 10 && c < 7) { const a = r * 8 + c; ti.push(a, a + 1, a + 8, a + 1, a + 9, a + 8); }
       }
     }
@@ -5780,10 +5790,10 @@ let lanternMat = null;
     // Soft contact shadow grounding the banquette on the hardwood floor.
     const shTex = canvasTex(128, 128, (ctx, w, h) => {
       const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.08, w / 2, h / 2, w * 0.48);
-      g.addColorStop(0, "rgba(24,18,16,0.38)"); g.addColorStop(1, "rgba(24,18,16,0)");
+      g.addColorStop(0, "rgba(24,18,16,0.34)"); g.addColorStop(1, "rgba(24,18,16,0)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     });
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.88), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.72), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
     sh.name = "banquette-contact-shadow"; sh.rotation.x = -Math.PI / 2; sh.position.set(bx, 0.0025, bz);
     group.add(sh);
 
