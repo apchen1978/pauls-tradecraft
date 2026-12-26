@@ -52,3 +52,36 @@ export async function takeLot(hash){
     return validLot(lot)?lot:null
   }catch{return null}
 }
+// Only built-in demonstrations use this one-time return path. Keep the station's
+// state separate from the lot reviewed on the rate page. No figures in the URL.
+const returnKey = 'trade-station.return.v1'
+
+export async function rememberStation(lot, state) {
+  if (!validLot(lot)) throw Error('Invalid sample')
+  const digest = await fingerprint(JSON.stringify({ lot, state }))
+  sessionStorage.setItem(returnKey, JSON.stringify({ lot, state, digest }))
+}
+
+export function returnToStation(lot, lang, result) {
+  const pending = JSON.parse(sessionStorage.getItem(returnKey))
+  if (!validLot(lot) || !pending || JSON.stringify(pending.lot) !== JSON.stringify(lot)) return false
+  const token = crypto.randomUUID()
+  if (pending.token) return false
+  sessionStorage.setItem(returnKey, JSON.stringify({ ...pending, token, result }))
+  location.assign('../trade-station/?lang=' + lang + '&case=' + lot.id + '&stop=make#resume-' + token)
+  return true
+}
+
+export async function takeReturn(hash, id) {
+  if (!hash.startsWith('#resume-')) return null
+  try {
+    const record = JSON.parse(sessionStorage.getItem(returnKey))
+    if (!record?.token || hash !== '#resume-' + record.token || record.lot?.id !== id) return null
+    sessionStorage.removeItem(returnKey)
+    const { lot, state, digest } = record
+    if (!validLot(lot) || digest !== await fingerprint(JSON.stringify({ lot, state }))) return null
+    return record
+  } catch {
+    return null
+  }
+}

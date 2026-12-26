@@ -1,0 +1,83 @@
+/* Order review: the paper side is editable, the dark side shows the calculation. */
+#review-host {scroll-margin-top:14px}
+.review {
+  --paper:#fffcf5;
+  --teal:#143f3b;
+  margin-top:16px;
+  background:var(--paper);
+  border:1px solid #d7d6c6;
+  border-radius:16px;
+  box-shadow:0 5px 22px #153b3008;
+  color:#153934;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.review button {font-weight:650}
+.review button:disabled {cursor:default}
+.review-start {
+  width:100%;display:flex;justify-content:space-between;gap:16px;align-items:center;
+  border:none;border-radius:16px;background:transparent;padding:18px 24px;
+  text-align:left;scroll-margin-top:12px
+}
+.review-start:hover {background:#f5edda}
+.review-start strong {display:block;font:700 clamp(20px,2vw,27px)/1.4 Georgia,"Songti TC",serif}
+.review-start small,#review-advice small {font-size:14px;color:#7e5820}
+.review-action {color:#144b44;border-bottom:2px solid #c69647;white-space:nowrap}
+.review-applied {background:#e4eee5;border-radius:10px;margin:0 20px 18px;padding:14px 18px}
+#review-body {padding:0 24px 18px}
+.review-context {color:#55695f;padding-block:12px;border-top:1px solid #dedccd}
+.review-columns {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.review-inputs {padding-block:10px}
+.review-inputs h2 {font-size:20px;margin-bottom:12px}
+.review-options,.review-fields {display:grid;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.review-options button {font-size:15px;padding:6px;line-height:1.3}
+.review-options [aria-pressed=true] {color:white;background:var(--teal);border-color:var(--teal)}
+.review-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.review label {display:block;margin:14px 0 10px;font-size:15px;font-weight:600}
+.review input,.review select {
+  display:block;width:100%;min-width:0;min-height:46px;font:inherit;font-size:17px;
+  border:1px solid #b5c5bb;border-radius:8px;background:white;color:#183c35;margin-top:5px;padding:8px 10px
+}
+#review-shock[aria-pressed=true] {background:#f5e7c7;color:#67440d;border:1px solid #d8ba7c}
+.review-inputs p,.review-fine,.review-history p {font-size:14px;color:#52665d;margin-top:8px}
+.review-totals {
+  border-radius:13px;background:linear-gradient(125deg,#0d322f,#1b504b);
+  padding:clamp(18px,3vw,34px);color:#f3ecdc;
+  display:flex;flex-direction:column;justify-content:center;gap:8px
+}
+.review-figures {display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:16px;font-size:15px}
+.review-figures strong {display:block;color:white;font:600 clamp(21px,2vw,34px)/1.55 Georgia,serif}
+.review-bar {display:block;width:100%;height:12px;margin:4px 0 12px}
+.review-gap {font-size:22px;color:#f5d596}
+.review-gap[data-loss=true] {color:#ffb89c}
+.review-totals p {font-size:15px}
+#review-advice {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#f3efe3;border-radius:12px;padding:18px 20px;margin-top:18px}
+#review-advice h3 {font-size:19px;margin:3px 0}
+#review-advice small:last-child {display:block;color:#59665f;margin-top:6px}
+.review-actions {display:grid;gap:8px}
+.review-actions button:first-child {background:var(--teal);color:#fff;border-color:var(--teal)}
+#review-message:not(:empty) {padding:10px 0;font-weight:600}
+.review-history {margin-top:12px;border-top:1px solid #dbddcf}
+.review-history summary {padding-block:12px;cursor:pointer;font-weight:650}
+.review-history p {margin:0;padding:10px 0;border-bottom:1px solid #dbddcf}
+.review-history button {margin:8px 8px 0 0}
+@media(max-width:900px){
+  .review-columns,#review-advice {grid-template-columns:1fr;gap:12px}
+  .review-start {padding:14px 16px}
+  #review-body {padding:0 14px 14px}
+  .review-inputs {padding:0}
+  .review-options button {font-size:14px}
+  .review-options:lang(en) {grid-template-columns:1fr 1fr}
+  .review-start:lang(en) {flex-wrap:wrap;gap:4px}
+  .review-applied {margin:0 14px 12px}
+  #review-advice {padding:14px}
+}
+@media(max-width:420px){
+  .review-start {flex-wrap:wrap;gap:6px}
+  .review-figures {gap:8px}
+  .review-figures strong {font-size:19px}
+  .review label {font-size:14px}
+}
+.review-next {padding:12px 16px;background:#e3eeea;border-radius:12px;margin-top:10px}
+.review-quote {padding:12px 14px;background:#e4eee5;border-radius:10px;font-size:15px}
+.review-quote[data-warning=true],.review-applied[data-warning=true] {background:#fce8dd;color:#80331e}
