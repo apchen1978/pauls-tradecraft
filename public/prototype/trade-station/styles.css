@@ -61,3 +61,6 @@ dialog section,dialog details{margin-top:16px;padding:14px 16px;border-radius:12
 .lot-link{background:#e7f0ea;border-radius:12px;padding:14px;margin-block:16px}
 .lot-link #lot-open{background:var(--forest);color:white;border:0;font-weight:650;padding:12px 16px;border-radius:8px;width:100%;min-height:44px}
 .lot-link small{display:block;margin-top:8px;line-height:1.55;color:var(--muted)}
+
+#app .review-note{background:#fff1d4;color:#703901;border-left:4px solid #d8ab5a;padding:10px 14px;border-radius:6px;font-size:14px}
+article h2:focus-visible{outline:2px solid var(--forest);outline-offset:3px}

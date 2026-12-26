@@ -198,3 +198,36 @@ for (const lang of ["zh", "en"]) {
     await expect(page.locator("[data-case=de-curtain]")).toHaveAttribute("aria-pressed", "true");
   });
 }
+
+for(const width of [390,1440])for(const lang of ['zh','en'])test('approval and station position '+width+lang,async({page})=>{
+  await page.setViewportSize({width,height:width===390?844:900})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto(PAGE+'?case=jp-pet-bowl&lang='+lang+'&stop=make')
+  const go=s=>page.locator('nav [data-stop='+s+']').press('Enter')
+  const box=page.locator('[data-approved]')
+  await expect(page.locator('article h2')).toBeInViewport()
+  await expect(box).toBeDisabled()
+  await go('find');await page.click('[data-co="0"]')
+  await go('sample');await page.click('[data-pick=sample][data-v=answer]')
+  await go('make');await expect(page.locator('article h2')).toBeInViewport()
+  await expect(page.locator('[data-pick=route]').first()).toBeInViewport()
+  await box.check()
+  await page.click('[data-pick=route][data-v=label]');await expect(box).toBeChecked()
+  await page.click('#lang');await expect(page.locator('html')).toHaveAttribute('lang',lang==='zh'?'en':'zh-Hant')
+  await expect(box).toBeChecked()
+  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#save')])
+  const saved=JSON.parse((await import('node:fs')).readFileSync(await file.path()))
+  const reopen=async x=>page.setInputFiles('#file',{name:'case.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(x))})
+  await page.click('[data-pick=route][data-v=plain]');await expect(box).not.toBeChecked()
+  await page.click('[data-pick=route][data-v=label]');await expect(box).not.toBeChecked()
+  await expect(page.locator('article .review-note')).toBeVisible()
+  await reopen(saved);await page.waitForSelector('[data-case][aria-pressed=true]',{state:'detached'});await go('make')
+  await expect(box).toBeChecked()
+  await go('find');await page.click('[data-co="1"]');await go('make');await expect(box).not.toBeChecked()
+  delete saved.choices.approval
+  await reopen(saved);await expect(page.locator('.answer .review-note')).toBeVisible()
+  await go('make');await expect(box).not.toBeChecked()
+  await box.check();await go('sample');await page.click('[data-pick=sample][data-v=send]')
+  await go('make');await expect(box).not.toBeChecked()
+  await expect(page.locator('article h2')).toBeFocused()
+})
