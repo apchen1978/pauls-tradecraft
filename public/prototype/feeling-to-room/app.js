@@ -132,7 +132,7 @@ function setDocumentLanguage() {
   document.querySelector('meta[name="description"]').content = copy[state.lang].metaDescription;
   document.querySelectorAll("[data-copy]").forEach(el => { const key = el.dataset.copy; el.textContent = copy[state.lang][key]; });
   document.querySelectorAll("[data-lang]").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.lang === state.lang)));
-  const home = document.querySelector(".home-link"); home.href = `/?lang=${state.lang}#showcase`;
+  document.querySelectorAll(".home-link, .wordmark").forEach(a => { a.href = `/?lang=${state.lang}#showcase`; });
   const footer = document.querySelector(".site-foot a"); footer.href = `/prototype/roomverse-3d/?lang=${state.lang}`;
   const url = new URL(location.href); url.searchParams.set("lang",state.lang); history.replaceState(null,"",url);
 }
