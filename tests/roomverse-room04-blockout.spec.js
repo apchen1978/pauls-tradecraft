@@ -127,7 +127,7 @@ test("Room 04 moods: six buttons, each sets its look inside the draw-call budget
   await expect(page.locator("#robotHit")).toBeVisible();
   await page.locator("#robotHit").click();
   await expect(page.locator("#bubble")).toBeVisible();
-  await expect(page.locator("#bubble [data-line]")).toContainText("要來一杯嗎");
+  await expect(page.locator("#bubble [data-line]")).toContainText("今天想喝點什麼");
   await page.locator("#bubble [data-close]").click();
   await expect(page.locator("#bubble")).toBeHidden();
   await expect(page.locator("#noteHit")).toBeVisible();

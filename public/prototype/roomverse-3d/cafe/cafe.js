@@ -59,18 +59,18 @@ const MOODS = Object.freeze({
   series: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.44, hemiSky: 0x6f80b8, hemiGround: 0x413d4c, ambient: 0.17, track: 2.4, trackColor: 0xffc27a, exposure: 1.1, sky: 0x232b44, street: 0x8696cc, lamp: 2.4, reflect: 0.45, steam: 0.4, tv: 1, pendant: 1.1, shaft: 0, neon: 0.9, glow: 0.6 , stoolColor: 0x2b2422, caneSeat: 0x2a2422, leatherSeat: 0x241d1c}),
 });
 
-// PROVISIONAL menu wording. Paul can revise this data without changing the lettering function.
+// Menu wording (Paul 2026-12-26: the whole board in Simplified, footer included). Paul can revise this data without changing the lettering function.
 export const PROVISIONAL_MENUS = Object.freeze({
   coffee: Object.freeze({
     heading: "Coffee", headingZh: "咖啡",
     // English first, then the Shanghai Simplified-Chinese name (Paul, 2026-11-19): 澳白 is what mainland cafes call a flat white, 拿铁 a latte.
     items: Object.freeze(["Americano 美式咖啡 18元", "Espresso 浓缩咖啡 18元", "Cappuccino 卡布奇诺 24元", "Latte 拿铁 26元", "Flat White 澳白 28元", "Mocha 摩卡 30元", "Osmanthus Latte 桂花拿铁 36元"]),
-    footer: "Slow down · 慢慢來",
+    footer: "Slow down · 慢慢来",
   }),
   other: Object.freeze({
     heading: "Not coffee", headingZh: "其他饮品",
     items: Object.freeze(["Apple Juice 苹果汁 22元", "Orange Juice 橙汁 24元", "Iced Tea 冰红茶 18元", "Hot Chocolate 热巧克力 28元", "Sparkling Water 气泡水 16元", "Osmanthus Tea 桂花茶 26元", "Daily Cake 今日蛋糕 32元"]),
-    footer: "Slow down · 慢慢來",
+    footer: "Slow down · 慢慢来",
   }),
 });
 

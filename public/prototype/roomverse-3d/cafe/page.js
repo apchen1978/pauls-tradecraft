@@ -4,7 +4,7 @@ import { initTravelDoor } from "../travel-door.js?v=auto";
 const ROOM_TITLE = "Room 04｜Shanghai, Slowly";
 
 // Room 04 | Shanghai, Slowly. The page: title, the room, five mood buttons, the barista robot (tap it) and a paper note (tap it).
-// Texts marked PROVISIONAL are CC's first drafts; Paul has not chosen the note, the menu or the robot's lines yet.
+// Paul 2026-12-26 picked the greeting, the robot's mood lines, the note (kept), the menu picks and the board footer (1C 2B 3A 4B 5B).
 const COPY = {
   zh: {
     title: ROOM_TITLE, subtitle: "上海·慢板",
@@ -17,7 +17,7 @@ const COPY = {
     portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁",
     fullScreen: "全螢幕", exitFullScreen: "退出", portal: "傳送門", viewsLabel: "選擇視角",
     enter: "進來咖啡廳坐坐", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。", canvas: "Room 04 上海咖啡廳的 3D 房間", moodsLabel: "選擇時段與天氣",
-    robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", printerLabel: "小票機：點一下印一張慢板小票", recordLabel: "唱機：點一下播放，再點一下停止", morningLine: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。再點一下就停。", waltzLine: "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點一下就換下一首。", trainLine: "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點一下就停。", goldenLine: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點一下就停。", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "早安，歡迎光臨。要來一杯嗎？", robotChoose: "看看其他房間",
+    robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", printerLabel: "小票機：點一下印一張慢板小票", recordLabel: "唱機：點一下播放，再點一下停止", morningLine: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。再點一下就停。", waltzLine: "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點一下就換下一首。", trainLine: "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點一下就停。", goldenLine: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點一下就停。", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "歡迎光臨，今天想喝點什麼？", robotChoose: "看看其他房間",
     guideTitle: "先試這三個", guideClose: "知道了 ×", guideOpen: "再看一次玩法提示",
     guideTips: ["下方換個時段，試試「黃金時刻」。", "點吧台的機器人咖啡師，聽它說話。", "按「隨機搭一間咖啡廳」，換一間新的店。"],
     splitPaul: "Paul 決定：方向、品味、要不要上線。", splitAi: "AI 做：概念圖、3D、程式和曲子。", splitHow: "看完整製作過程 →",
@@ -57,8 +57,8 @@ const COPY = {
     baristaLabel: "咖啡機旁的機器人：點我說話", baristaLines: ["嗶嗶，正在打奶泡，等我一下 ☕", "今天的豆子是雲南的，帶一點果香。", "拉花練了三千次，這杯是愛心。❤️", "蒸氣好燙，請別靠太近喔。", "另一隻負責招呼，我負責手藝。🤖", "你聽，奶泡的聲音像下雨。"],
     catLabel: "橘貓：點一下牠", catLines: ["喵～ 😺", "呼嚕呼嚕… 😽", "（翻個身，繼續睡）😴", "別吵，我在曬太陽 😼", "喵？是要開罐罐了嗎 🐟", "這個墊子是我的。😸"],
     menuLabel: "菜單：點一下，聽聽現在的推薦",
-    menuPick: { morning: "早晨先來一杯 Flat White，慢慢醒。", noon: "午後來杯 Iced Tea，配一塊 Daily Cake。", golden: "這個光，我推薦 Osmanthus Latte。", rain: "下雨天，一杯熱的 Hot Chocolate。", closing: "打烊前最後一杯：Osmanthus Tea。", series: "追劇夜：Mocha，配一塊 Daily Cake。" },
-    robotMood: { morning: "早安，剛開店。", noon: "午後，最適合來杯卡布奇諾。", golden: "這個光，咖啡會更好喝。", rain: "下雨天，多點一杯熱的吧。", closing: "打烊了，但你可以再坐一會。", series: "今晚追哪一部？我去煮杯熱的。" },
+    menuPick: { morning: "早上來杯澳白，慢慢醒。", noon: "午後來杯冰紅茶，配一塊今日蛋糕。", golden: "這個時候，配一杯桂花拿鐵。", rain: "下雨天，喝杯熱巧克力。", closing: "打烊前最後一杯：桂花茶。", series: "追劇夜：摩卡配今日蛋糕。" },
+    robotMood: { morning: "早安，剛開店，第一杯最香。", noon: "午後，來杯冰的？", golden: "坐窗邊吧，光正好。", rain: "下雨了，慢慢坐，不趕。", closing: "打烊了，但你可以再坐一會。", series: "今晚追哪一部？我去煮杯熱的。" },
   },
   en: {
     title: ROOM_TITLE, subtitle: "A cafe in Shanghai",
@@ -71,7 +71,7 @@ const COPY = {
     portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home",
     fullScreen: "Full screen", exitFullScreen: "Exit", portal: "Travel", viewsLabel: "Choose a view",
     enter: "Come sit in the cafe", loading: "Preparing the room…", failed: "This device cannot open the 3D scene.", canvas: "3D room of the Room 04 Shanghai cafe", moodsLabel: "Choose a time and weather",
-    robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", printerLabel: "Receipt printer: tap to print a slow receipt", recordLabel: "Record player: tap to play, tap again to stop", morningLine: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone. Tap again to stop.", waltzLine: "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap again for the next one.", trainLine: "♪ First Train After Rain. Nylon strings in the morning light. Tap again to stop.", goldenLine: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808. Tap again to stop.", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Good morning, welcome. Can I get you something?", robotChoose: "See the other rooms",
+    robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", printerLabel: "Receipt printer: tap to print a slow receipt", recordLabel: "Record player: tap to play, tap again to stop", morningLine: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone. Tap again to stop.", waltzLine: "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap again for the next one.", trainLine: "♪ First Train After Rain. Nylon strings in the morning light. Tap again to stop.", goldenLine: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808. Tap again to stop.", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Welcome in. What can I get you today?", robotChoose: "See the other rooms",
     guideTitle: "Try these three", guideClose: "Got it ×", guideOpen: "Show the tips again",
     guideTips: ["Below, change the time of day. Try Golden hour.", "Tap the robot barista at the counter to hear it talk.", "Press Build me a random cafe for a brand-new look."],
     splitPaul: "Paul decides: the direction, the taste, and whether it goes live.", splitAi: "AI does: the concept art, the 3D, the code and the music.", splitHow: "See how it was made →",
@@ -111,8 +111,8 @@ const COPY = {
     baristaLabel: "The robot at the machine: tap to talk", baristaLines: ["Beep, steaming the milk, one moment ☕", "Today's beans are from Yunnan, a little fruity.", "Three thousand practice pours: this one is a heart. ❤️", "The steam is hot, please stand back a little.", "The other one greets you, I do the craft. 🤖", "Listen: the milk sounds like rain."],
     catLabel: "The ginger cat: tap it", catLines: ["Meow~ 😺", "Purr, purr... 😽", "(rolls over, back to sleep) 😴", "Shh, I am sunbathing. 😼", "Meow? Is it tin time? 🐟", "This cushion is mine. 😸"],
     menuLabel: "Menu: tap to hear the pick for right now",
-    menuPick: { morning: "Morning: a Flat White, to wake up slowly.", noon: "Afternoon: an Iced Tea with a slice of the Daily Cake.", golden: "In this light, I recommend the Osmanthus Latte.", rain: "A rainy day: a hot Hot Chocolate.", closing: "Last call: an Osmanthus Tea.", series: "Series night: a Mocha with the Daily Cake." },
-    robotMood: { morning: "Good morning, just opened.", noon: "Afternoons call for a cappuccino.", golden: "Coffee tastes better in this light.", rain: "Rainy day: another hot one?", closing: "We're closed, but stay a while.", series: "What are we watching tonight? I'll make something hot." },
+    menuPick: { morning: "Morning: a Flat White, to wake up slowly.", noon: "Afternoon: an Iced Tea with a slice of the Daily Cake.", golden: "At this hour: an Osmanthus Latte.", rain: "A rainy day: a hot chocolate.", closing: "Last call: an Osmanthus Tea.", series: "Series night: a Mocha with the Daily Cake." },
+    robotMood: { morning: "Good morning, just opened. The first cup is the best.", noon: "Afternoon. Something cold?", golden: "Take the window seat. The light is just right.", rain: "It's raining. Stay as long as you like.", closing: "We're closed, but stay a while.", series: "What are we watching tonight? I'll make something hot." },
   },
 };
 const $ = (id) => document.getElementById(id);
