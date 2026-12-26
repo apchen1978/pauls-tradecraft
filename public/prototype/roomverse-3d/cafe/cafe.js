@@ -4648,44 +4648,298 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         state: () => ({ night, screen: screenMat.emissiveIntensity, glow: glowMat.opacity, x: at.x, y: at.top, z: at.z }),
       };
     })();
-    // ---------- the cat's corner (Paul, 2026-11-15: in the corner to the left of the door, where nothing stood) ----------
-    // An orange-and-white tabby sleeps curled in a rattan basket with a cushion; a food bowl and a water bowl stand on a mat beside it. The basket, cushion, mat, bowls, kibble and water are
-    // ordinary parts of the existing batches (no mesh of their own); only the cat (cat.js, an image-to-3D shape drawn with a shader) is one new mesh, loaded after the first frame.
-    // Dimensions (after NS): basket 70 cm across and 17 cm high, cushion 60 cm across, cat 46 cm across and 19 cm high (a big adult curled up; the model as exported is 40 cm); food bowl 15 cm, water bowl 17.5 cm.
-    const CAT_NOOK = { x: -2.70, z: 3.12 }, NOOK_FLOOR = 0.012, CAT_YAW = 2.16, NS = 1.15; // NS: the corner is 15% over the first build (Paul: it read too small from across the room); the cat is then 46 cm across, a big tabby, still a real size // yaw: the cat faces into the room (towards +x and -z)
-    const BASKET_FLOOR_TOP = NOOK_FLOOR + 0.02 * NS, CUSHION_TOP = BASKET_FLOOR_TOP + 0.05 * NS, CAT_BOTTOM = CUSHION_TOP - 0.008; // the cat sinks 8 mm into the cushion
+    // ---------- the cat's corner (Paul, 2026-11-15; boutique sanctuary craft pass 2026-12-26) ----------
+    // An orange-and-white tabby sleeps curled in a hand-woven rattan basket with a front entry dip, plush cream-oat cushion and draped terracotta knit corner;
+    // a soft woven oatmeal corner rug anchors the nook; a Nordic honey-oak elevated twin-bowl feeder sits on a rounded olive silicone spill-guard mat beside a glossy
+    // glazed treat jar; a mini oak-and-sisal scratching post with dangling pom-pom, terracotta cat-grass pot on a saucer, yarn ball, felt mouse and teaser wand finish the corner.
+    const CAT_NOOK = { x: -2.70, z: 3.12 }, NOOK_FLOOR = 0.012, CAT_YAW = 2.16, NS = 1.15;
+    const BASKET_FLOOR_TOP = NOOK_FLOOR + 0.02 * NS, CUSHION_TOP = BASKET_FLOOR_TOP + 0.05 * NS, CAT_BOTTOM = CUSHION_TOP - 0.008;
     const lathe = (profile, segments, x, y, z) => new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * NS, h * NS)), segments).translate(x, y, z);
-    part("cane", lathe([[0, 0], [0.26, 0], [0.29, 0.012], [0.305, 0.075], [0.30, 0.138], [0.29, 0.15], [0.278, 0.14], [0.283, 0.075], [0.268, 0.032], [0, 0.02]], 28, CAT_NOOK.x, NOOK_FLOOR, CAT_NOOK.z), { tile: 0.35 });
-    // Rolled braided basket rim and darker base ring for handcrafted depth
-    part("cane", new THREE.TorusGeometry(0.289 * NS, 0.0155 * NS, 10, 40).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.147 * NS, CAT_NOOK.z), { tile: 0.35 });
-    part("oakDeep", new THREE.TorusGeometry(0.287 * NS, 0.0055 * NS, 6, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.012 * NS, CAT_NOOK.z), { tile: 1 });
-    part("loungeSeat", colorize(lathe([[0, 0], [0.25, 0], [0.262, 0.012], [0.26, 0.036], [0.24, 0.05], [0, 0.052]], 28, CAT_NOOK.x, BASKET_FLOOR_TOP, CAT_NOOK.z), 0xffffff), { tile: 0.5 });
-    part("loungeDetail", colorize(new THREE.TorusGeometry(0.245 * NS, 0.0052 * NS, 7, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, BASKET_FLOOR_TOP + 0.044 * NS, CAT_NOOK.z), 0x8f6b4b), { tile: 1 });
+
+    // 1. Hand-woven rattan texture (paired SRGB color + bump) for the cat basket
+    const makeRattanWeaveTexture = () => {
+      const N = 256;
+      const cCol = document.createElement("canvas"), cBump = document.createElement("canvas");
+      cCol.width = cCol.height = cBump.width = cBump.height = N;
+      const gc = cCol.getContext("2d"), gb = cBump.getContext("2d");
+      gc.fillStyle = "#664724"; gc.fillRect(0, 0, N, N);
+      gb.fillStyle = "#2a2a2a"; gb.fillRect(0, 0, N, N);
+      const coils = 16, ch = N / coils, stakes = 12, sw = N / stakes;
+      const tones = ["#c89b60", "#b6864a", "#d7b17b", "#be8e53"];
+      for (let r = 0; r < coils; r++) {
+        const y0 = r * ch;
+        for (let c = 0; c < stakes; c++) {
+          const x0 = c * sw;
+          const phase = (r + c) % 2 === 0;
+          const grad = gc.createLinearGradient(0, y0 + 1, 0, y0 + ch - 1);
+          grad.addColorStop(0, phase ? "#a0723b" : "#8c6130");
+          grad.addColorStop(0.45, tones[(r * 3 + c) % tones.length]);
+          grad.addColorStop(1, "#704d26");
+          gc.fillStyle = grad;
+          gc.fillRect(x0 + 1, y0 + 1.5, sw - 2, ch - 3);
+          // subtle horizontal fiber highlight
+          gc.fillStyle = phase ? "rgba(255,232,190,0.22)" : "rgba(255,220,170,0.12)";
+          gc.fillRect(x0 + 2, y0 + ch * 0.32, sw - 4, 2);
+          // bump gradient for coiled reed relief
+          const bGrad = gb.createLinearGradient(0, y0 + 1, 0, y0 + ch - 1);
+          bGrad.addColorStop(0, "#404040");
+          bGrad.addColorStop(0.5, phase ? "#efefef" : "#c8c8c8");
+          bGrad.addColorStop(1, "#383838");
+          gb.fillStyle = bGrad;
+          gb.fillRect(x0 + 1, y0 + 1.5, sw - 2, ch - 3);
+        }
+        // vertical binding stake hints between cells
+        for (let c = 0; c < stakes; c++) {
+          const sx = c * sw;
+          gc.fillStyle = "rgba(86,58,28,0.62)";
+          gc.fillRect(sx - 1.5, y0, 3, ch);
+          gb.fillStyle = "#5a5a5a";
+          gb.fillRect(sx - 1.5, y0, 3, ch);
+        }
+      }
+      const map = new THREE.CanvasTexture(cCol), bump = new THREE.CanvasTexture(cBump);
+      map.colorSpace = THREE.SRGBColorSpace;
+      for (const t of [map, bump]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1.3); t.anisotropy = maxAnisotropy; }
+      return { map, bump };
+    };
+    const rattanTex = makeRattanWeaveTexture();
+    const rattanMat = new THREE.MeshStandardMaterial({ map: rattanTex.map, bumpMap: rattanTex.bump, bumpScale: 0.015, roughness: 0.84 });
+
+    // Front entry dip facing into the room centre so the sleeping cat's chin and chest peek out softly
+    const dipDir = new THREE.Vector2(0.76, -0.65).normalize();
+    const rimDipAt = (dx, dz) => {
+      const len = Math.hypot(dx, dz) || 1;
+      const align = (dx / len) * dipDir.x + (dz / len) * dipDir.y;
+      return Math.pow(Math.max(0, (align - 0.15) / 0.85), 1.7) * 0.032 * NS;
+    };
+    const basketLathe = lathe([[0, 0], [0.26, 0], [0.29, 0.012], [0.305, 0.075], [0.30, 0.138], [0.29, 0.15], [0.278, 0.14], [0.283, 0.075], [0.268, 0.032], [0, 0.02]], 36, 0, 0, 0);
+    {
+      const pos = basketLathe.attributes.position, uv = basketLathe.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+        const hNorm = THREE.MathUtils.clamp((py - 0.065 * NS) / (0.085 * NS), 0, 1);
+        const ny = py - rimDipAt(px, pz) * hNorm * hNorm;
+        pos.setY(i, ny);
+        uv.setY(i, ny / (0.16 * NS));
+      }
+      basketLathe.computeVertexNormals();
+      basketLathe.translate(CAT_NOOK.x, NOOK_FLOOR, CAT_NOOK.z);
+    }
+    const rimPts = [];
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const rx = Math.cos(a) * 0.289 * NS, rz = Math.sin(a) * 0.289 * NS;
+      rimPts.push(new THREE.Vector3(CAT_NOOK.x + rx, NOOK_FLOOR + 0.147 * NS - rimDipAt(rx, rz), CAT_NOOK.z + rz));
+    }
+    const basketRim = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 48, 0.0165 * NS, 10, true);
+    // Two small curved rattan side-ear handles perpendicular to the front dip
+    const basketHandles = [];
+    const perpX = -dipDir.y, perpZ = dipDir.x;
+    for (const sgn of [-1, 1]) {
+      const basePts = [];
+      for (let k = 0; k <= 6; k++) {
+        const t = k / 6, ang = (t - 0.5) * 0.55;
+        const dx = (perpX * Math.cos(ang) - perpZ * Math.sin(ang)) * sgn;
+        const dz = (perpX * Math.sin(ang) + perpZ * Math.cos(ang)) * sgn;
+        const rad = 0.295 * NS;
+        const lift = Math.sin(t * Math.PI) * 0.032 * NS;
+        basePts.push(new THREE.Vector3(CAT_NOOK.x + dx * rad, NOOK_FLOOR + 0.140 * NS - rimDipAt(dx * rad, dz * rad) + lift, CAT_NOOK.z + dz * rad));
+      }
+      basketHandles.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(basePts), 14, 0.0085 * NS, 7, false));
+    }
+    add("cat-basket-rattan", mergeGeometries([basketLathe, basketRim, ...basketHandles].map((g) => indexed(g))), rattanMat, 0, 0, 0, { cast: true, receive: true });
+    part("oakDeep", new THREE.TorusGeometry(0.287 * NS, 0.0058 * NS, 6, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.012 * NS, CAT_NOOK.z), { tile: 1 });
+
+    // 2. Plush cream-oatmeal cushion (in loungePouf for fabric sheen & vertex colours) + quilted rim welt + draped terracotta knit corner
+    {
+      const cGeo = lathe([[0, 0], [0.25, 0], [0.262, 0.012], [0.26, 0.036], [0.24, 0.05], [0, 0.052]], 32, CAT_NOOK.x, BASKET_FLOOR_TOP, CAT_NOOK.z);
+      const pos = cGeo.attributes.position, n = pos.count, colors = new Float32Array(n * 3);
+      const cCenter = new THREE.Color(0xf1e6d2), cEdge = new THREE.Color(0xdccbb0), tmp = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        const rr = Math.hypot(pos.getX(i) - CAT_NOOK.x, pos.getZ(i) - CAT_NOOK.z) / (0.262 * NS);
+        tmp.copy(cCenter).lerp(cEdge, THREE.MathUtils.clamp(rr, 0, 1));
+        colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+      }
+      cGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      part("loungePouf", cGeo, { tile: 0.5 });
+      part("loungeDetail", colorize(new THREE.TorusGeometry(0.245 * NS, 0.0055 * NS, 7, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, BASKET_FLOOR_TOP + 0.044 * NS, CAT_NOOK.z), 0xb39a7a), { tile: 1 });
+
+      // Small soft terracotta-rust knit blanket corner draped snugly over the front-right dipped rim with a rounded hanging hem
+      const knitU = 14, knitV = 10, kPos = [], kUv = [], kIdx = [];
+      const bAngle = Math.atan2(dipDir.y, dipDir.x) - 0.46; // front-right side of the dipped opening
+      for (let u = 0; u <= knitU; u++) {
+        const fu = u / knitU; // 0 = inside on cushion, 0.50 = crest over dipped rim, 1 = outer drape
+        const taper = fu > 0.5 ? 1 - 0.34 * Math.pow((fu - 0.5) / 0.5, 1.3) : 1 - 0.14 * Math.pow(1 - fu / 0.5, 1.5);
+        for (let v = 0; v <= knitV; v++) {
+          const fv = v / knitV;
+          const vMid = (fv - 0.5) * 2; // -1..1
+          const ang = bAngle + vMid * 0.31 * taper;
+          const dx = Math.cos(ang), dz = Math.sin(ang);
+          const rimY = NOOK_FLOOR + 0.156 * NS - rimDipAt(dx * 0.289 * NS, dz * 0.289 * NS);
+          const innerY = CUSHION_TOP + 0.005;
+          let rad, py;
+          if (fu < 0.44) {
+            const t = fu / 0.44;
+            rad = THREE.MathUtils.lerp(0.165, 0.278, t) * NS;
+            py = THREE.MathUtils.lerp(innerY, rimY + 0.011, Math.pow(t, 1.45));
+          } else if (fu < 0.62) {
+            const t = (fu - 0.44) / 0.18;
+            rad = THREE.MathUtils.lerp(0.278, 0.314, t) * NS;
+            py = rimY + 0.011 + Math.sin(t * Math.PI) * 0.008;
+          } else {
+            const t = (fu - 0.62) / 0.38;
+            const roundLift = Math.pow(Math.abs(vMid), 1.9) * 0.036 * NS * t;
+            rad = THREE.MathUtils.lerp(0.314, 0.312, t) * NS + Math.sin(fv * Math.PI * 3.0) * 0.003 * t;
+            py = THREE.MathUtils.lerp(rimY + 0.011, NOOK_FLOOR + 0.056 * NS, Math.pow(t, 1.05)) + roundLift;
+          }
+          // Soft fabric ripple across width
+          py += Math.sin(fv * Math.PI * 3.0 + fu * 2.2) * 0.0028 * (0.25 + 0.75 * fu);
+          kPos.push(CAT_NOOK.x + dx * rad, py, CAT_NOOK.z + dz * rad);
+          kUv.push(fu * 1.4, fv * 1.1);
+          if (u < knitU && v < knitV) {
+            const a = u * (knitV + 1) + v;
+            kIdx.push(a, a + 1, a + knitV + 1, a + 1, a + knitV + 2, a + knitV + 1);
+          }
+        }
+      }
+      const knitGeo = new THREE.BufferGeometry();
+      knitGeo.setAttribute("position", new THREE.Float32BufferAttribute(kPos, 3));
+      knitGeo.setAttribute("uv", new THREE.Float32BufferAttribute(kUv, 2));
+      knitGeo.setIndex(kIdx); knitGeo.computeVertexNormals();
+      // Give the knit corner a warm shadow fold gradient
+      const kCol = new Float32Array((knitU + 1) * (knitV + 1) * 3), kBase = new THREE.Color(0xc4694b), kFold = new THREE.Color(0x9b4830);
+      for (let i = 0; i < kCol.length / 3; i++) {
+        const u = Math.floor(i / (knitV + 1)) / knitU, v = (i % (knitV + 1)) / knitV;
+        const t = 0.5 + 0.5 * Math.sin(v * Math.PI * 3.0 + u * 2.2);
+        const edge = 1 - 0.14 * Math.pow(Math.abs((v - 0.5) * 2), 2);
+        tmp.copy(kBase).lerp(kFold, 0.38 * (1 - t)).multiplyScalar(edge);
+        kCol[i * 3] = tmp.r; kCol[i * 3 + 1] = tmp.g; kCol[i * 3 + 2] = tmp.b;
+      }
+      knitGeo.setAttribute("color", new THREE.BufferAttribute(kCol, 3));
+      part("loungePouf", knitGeo, { tile: 1 });
+    }
     registerSupport("cat-basket-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
     registerSupport("cat-cushion-in-basket", "ground", { bottomY: BASKET_FLOOR_TOP, floorY: BASKET_FLOOR_TOP });
-    registerSupport("cat-on-cushion", "ground", { bottomY: CAT_BOTTOM, floorY: CUSHION_TOP, tolerance: 0.010 }); // it lies in the soft cushion, 8 mm deep
-    // the mat and the two bowls (right of the basket, in front of the street window), with a raised silicone spill-guard lip
+    registerSupport("cat-on-cushion", "ground", { bottomY: CAT_BOTTOM, floorY: CUSHION_TOP, tolerance: 0.010 });
+
+    // 3. Soft woven cream-oatmeal cotton corner rug (+1 mesh) framing the basket, scratching post, and toys
+    {
+      const makeCatRugTexture = () => {
+        const W = 256, H = 256, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+        // Main soft oval body
+        const cx = W / 2, cy = H / 2, rx = 114, ry = 104;
+        // Soft fringe ticks around the oval perimeter
+        g.strokeStyle = "#dfd4c1"; g.lineWidth = 2.2;
+        for (let i = 0; i < 84; i++) {
+          const a = (i / 84) * Math.PI * 2;
+          const wobble = 4 + (i % 3) * 1.8;
+          g.beginPath();
+          g.moveTo(cx + Math.cos(a) * (rx - 1), cy + Math.sin(a) * (ry - 1));
+          g.lineTo(cx + Math.cos(a) * (rx + wobble), cy + Math.sin(a) * (ry + wobble));
+          g.stroke();
+        }
+        // Oatmeal cotton fill
+        g.fillStyle = "#ece3d4";
+        g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        // Subtle woven horizontal grain lines
+        g.save(); g.beginPath(); g.ellipse(cx, cy, rx - 1, ry - 1, 0, 0, Math.PI * 2); g.clip();
+        for (let y = 0; y < H; y += 3) {
+          g.fillStyle = y % 6 === 0 ? "rgba(182,165,138,0.16)" : "rgba(255,250,240,0.18)";
+          g.fillRect(0, y, W, 1.5);
+        }
+        for (let x = 0; x < W; x += 5) {
+          g.fillStyle = "rgba(165,148,122,0.08)";
+          g.fillRect(x, 0, 1, H);
+        }
+        g.restore();
+        // Muted sage & terracotta concentric border bands
+        g.strokeStyle = "#7d8d72"; g.lineWidth = 7;
+        g.beginPath(); g.ellipse(cx, cy, rx - 13, ry - 12, 0, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "#c06e52"; g.lineWidth = 4;
+        g.beginPath(); g.ellipse(cx, cy, rx - 24, ry - 22, 0, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "rgba(220,206,184,0.65)"; g.lineWidth = 2; g.setLineDash([4, 4]);
+        g.beginPath(); g.ellipse(cx, cy, rx - 31, ry - 29, 0, 0, Math.PI * 2); g.stroke();
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAnisotropy;
+        return tex;
+      };
+      const catRugMat = new THREE.MeshStandardMaterial({ map: makeCatRugTexture(), alphaTest: 0.4, roughness: 0.96, side: THREE.DoubleSide });
+      add("cat-nook-rug", new THREE.PlaneGeometry(0.98, 0.92).rotateX(-Math.PI / 2).rotateY(-0.18), catRugMat, -2.72, NOOK_FLOOR + 0.0014, 2.86, { cast: false, receive: true });
+    }
+
+    // 4. Rounded olive silicone spill-guard mat + Nordic honey-oak elevated twin-bowl feeding stand
     const MAT = { x: -2.06, z: 3.30, w: 0.48, d: 0.30, t: 0.004 }, MAT_TOP = NOOK_FLOOR + MAT.t;
-    part("olive", new THREE.BoxGeometry(MAT.w, MAT.t, MAT.d).translate(MAT.x, NOOK_FLOOR + MAT.t / 2, MAT.z), { tile: 0.6 });
-    for (const sx of [-1, 1]) part("olive", new THREE.BoxGeometry(0.010, 0.0035, MAT.d).translate(MAT.x + sx * (MAT.w / 2 - 0.005), MAT_TOP + 0.00175, MAT.z), { tile: 0.6 });
-    for (const sz of [-1, 1]) part("olive", new THREE.BoxGeometry(MAT.w, 0.0035, 0.010).translate(MAT.x, MAT_TOP + 0.00175, MAT.z + sz * (MAT.d / 2 - 0.005)), { tile: 0.6 });
+    part("olive", roundedBox(MAT.w, MAT.d, MAT.t, 0.036, 0.0016, 6).rotateX(-Math.PI / 2).translate(MAT.x, NOOK_FLOOR + MAT.t / 2, MAT.z), { tile: 0.6 });
+    {
+      // Smooth continuous rounded perimeter lip
+      const hw = MAT.w / 2 - 0.005, hd = MAT.d / 2 - 0.005, cr = 0.032;
+      const corners = [
+        [hw - cr, hd - cr, 0],
+        [-hw + cr, hd - cr, Math.PI / 2],
+        [-hw + cr, -hd + cr, Math.PI],
+        [hw - cr, -hd + cr, Math.PI * 1.5],
+      ];
+      const lipPts = [];
+      for (const [cx, cz, a0] of corners) {
+        for (let k = 0; k <= 5; k++) {
+          const a = a0 + (k / 5) * (Math.PI / 2);
+          lipPts.push(new THREE.Vector3(MAT.x + cx + Math.cos(a) * cr, MAT_TOP + 0.0022, MAT.z + cz + Math.sin(a) * cr));
+        }
+      }
+      part("olive", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPts, true), 64, 0.0032, 6, true), { tile: 0.6 });
+    }
     registerSupport("cat-mat-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
-    addContactShadow(CAT_NOOK.x, CAT_NOOK.z, 0.76, 0.76, NOOK_FLOOR + 0.001);
+    addContactShadow(CAT_NOOK.x, CAT_NOOK.z, 0.78, 0.78, NOOK_FLOOR + 0.001);
     addContactShadow(MAT.x, MAT.z, 0.52, 0.34, NOOK_FLOOR + 0.001);
     const matSurface = { shape: "rect", x0: MAT.x - MAT.w / 2, x1: MAT.x + MAT.w / 2, z0: MAT.z - MAT.d / 2, z1: MAT.z + MAT.d / 2, y: MAT_TOP };
-    const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]]; // outer wall, rolled rim, inner wall, inner floor
+
+    const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]];
     const foodBowl = { x: -2.17, z: 3.30, scale: 1 }, waterBowl = { x: -1.955, z: 3.30, scale: 1.15 };
-    for (const [name, key, bowl, rimHex] of [["food", "ceramic", foodBowl, 0x8c7056], ["water", "terracotta", waterBowl, 0x6e4332]]) { // brown kibble reads best in a white bowl
-      part(key, lathe(BOWL.map(([r, h]) => [r * bowl.scale, h * bowl.scale]), 22, bowl.x, MAT_TOP, bowl.z), { tile: 0.5 });
-      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0615 * bowl.scale * NS, 0.0026 * NS, 6, 28).rotateX(Math.PI / 2).translate(bowl.x, MAT_TOP + 0.0455 * bowl.scale * NS, bowl.z), rimHex), { tile: 1 });
-      registerSupport(`cat-${name}-bowl-on-mat`, "rest", { base: { x: bowl.x, y: MAT_TOP, z: bowl.z, radius: 0.046 * bowl.scale * NS }, surface: matSurface });
+    // Honey-oak elevated twin-bowl stand (0.415 × 0.210 m, top deck 56 mm above the mat so even the larger water bowl clears the mat by >1 cm)
+    const STAND_W = 0.415, STAND_D = 0.210, STAND_T = 0.014, STAND_TOP = MAT_TOP + 0.056, STAND_BOTTOM = STAND_TOP - STAND_T;
+    {
+      const sw = STAND_W / 2, sd = STAND_D / 2, sr = 0.024;
+      const deckShape = new THREE.Shape();
+      deckShape.moveTo(-sw + sr, -sd); deckShape.lineTo(sw - sr, -sd); deckShape.quadraticCurveTo(sw, -sd, sw, -sd + sr);
+      deckShape.lineTo(sw, sd - sr); deckShape.quadraticCurveTo(sw, sd, sw - sr, sd);
+      deckShape.lineTo(-sw + sr, sd); deckShape.quadraticCurveTo(-sw, sd, -sw, sd - sr);
+      deckShape.lineTo(-sw, -sd + sr); deckShape.quadraticCurveTo(-sw, -sd, -sw + sr, -sd);
+      for (const b of [foodBowl, waterBowl]) {
+        const hole = new THREE.Path();
+        hole.absarc(b.x - MAT.x, -(b.z - MAT.z), 0.0625 * b.scale * NS, 0, Math.PI * 2, true);
+        deckShape.holes.push(hole);
+      }
+      const deck = new THREE.ExtrudeGeometry(deckShape, { depth: STAND_T - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 24 });
+      deck.rotateX(-Math.PI / 2);
+      deck.translate(MAT.x, STAND_BOTTOM + 0.002, MAT.z);
+      deck.computeVertexNormals();
+      part("oak", deck, { tile: 0.45 });
+      // Four slim slightly splayed honey-oak legs from MAT_TOP up into the deck underside
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          part("oak", rodGeometry(
+            [MAT.x + sx * (sw - 0.022), MAT_TOP, MAT.z + sz * (sd - 0.022)],
+            [MAT.x + sx * (sw - 0.032), STAND_BOTTOM + 0.006, MAT.z + sz * (sd - 0.032)],
+            0.0095, 10
+          ), { tile: 0.45 });
+        }
+      }
+      registerSupport("cat-feeder-stand-on-mat", "rest", { base: { x: MAT.x, y: MAT_TOP, z: MAT.z, radius: 0.09 }, surface: matSurface });
     }
-    // kibble: a small mound of 22 pieces on the inner floor of the food bowl, its top 5 mm or more under the rim
-    { const floorY = MAT_TOP + 0.010 * foodBowl.scale * NS;
-      // A full bowl of dry food (Paul: the kibble must be visible, small pellets like coffee beans). One low mound that fills the bowl and heaps 6 mm over the rim in the middle,
-      // wearing a painted texture of about 260 brown pellets with a crease and a highlight each, and the same picture as a bump map for relief. It is one small mesh of its own
-      // (105 vertices, fewer than the 22 loose pieces it replaces) because it needs its own picture.
-      const rimY = MAT_TOP + 0.046 * foodBowl.scale * NS, inner = 0.054 * foodBowl.scale * NS + 0.006, top = rimY + 0.006;
+    const standSurface = { shape: "rect", x0: MAT.x - STAND_W / 2, x1: MAT.x + STAND_W / 2, z0: MAT.z - STAND_D / 2, z1: MAT.z + STAND_D / 2, y: STAND_TOP };
+    const foodBowlBaseY = STAND_TOP - 0.034 * foodBowl.scale * NS;
+    const waterBowlBaseY = STAND_TOP - 0.034 * waterBowl.scale * NS;
+    for (const [name, key, bowl, baseY, rimHex] of [
+      ["food", "ceramic", foodBowl, foodBowlBaseY, 0x8c7056],
+      ["water", "terracotta", waterBowl, waterBowlBaseY, 0x6e4332],
+    ]) {
+      part(key, lathe(BOWL.map(([r, h]) => [r * bowl.scale, h * bowl.scale]), 24, bowl.x, baseY, bowl.z), { tile: 0.5 });
+      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0615 * bowl.scale * NS, 0.0026 * NS, 6, 28).rotateX(Math.PI / 2).translate(bowl.x, baseY + 0.0455 * bowl.scale * NS, bowl.z), rimHex), { tile: 1 });
+      registerSupport(`cat-${name}-bowl-on-stand`, "rest", { base: { x: bowl.x, y: STAND_TOP, z: bowl.z, radius: 0.060 * bowl.scale * NS }, surface: standSurface });
+    }
+    // kibble: full mound of dry food pellets sitting inside the elevated food bowl
+    { const floorY = foodBowlBaseY + 0.010 * foodBowl.scale * NS;
+      const rimY = foodBowlBaseY + 0.046 * foodBowl.scale * NS, inner = 0.054 * foodBowl.scale * NS + 0.006, top = rimY + 0.006;
       const mound = new THREE.LatheGeometry([[inner, floorY + 0.004], [0.050, top - 0.018], [0.036, top - 0.008], [0.018, top - 0.002], [0, top]].map(([r, h]) => new THREE.Vector2(r, h - floorY)), 20).translate(foodBowl.x, floorY, foodBowl.z);
       { const pos = mound.attributes.position, uv = mound.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, 0.5 + (pos.getX(i) - foodBowl.x) / (2 * inner), 0.5 + (pos.getZ(i) - foodBowl.z) / (2 * inner)); }
       const kibbleTexture = (() => {
@@ -4696,8 +4950,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           const x = rnd() * 256, y = rnd() * 256, a = rnd() * Math.PI, rx = 7 + rnd() * 3, ry = 5 + rnd() * 2, tone = rnd();
           g.save(); g.translate(x, y); g.rotate(a);
           g.fillStyle = tone < 0.33 ? "#7a4422" : tone < 0.66 ? "#8c5129" : "#6a3a1c"; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
-          g.fillStyle = "rgba(255,214,160,.28)"; g.beginPath(); g.ellipse(-rx * 0.3, -ry * 0.35, rx * 0.45, ry * 0.32, 0, 0, Math.PI * 2); g.fill(); // a highlight
-          g.strokeStyle = "rgba(30,14,5,.75)"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-rx * 0.7, 0); g.quadraticCurveTo(0, ry * 0.25, rx * 0.7, 0); g.stroke(); // the crease of a bean
+          g.fillStyle = "rgba(255,214,160,.28)"; g.beginPath(); g.ellipse(-rx * 0.3, -ry * 0.35, rx * 0.45, ry * 0.32, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(30,14,5,.75)"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-rx * 0.7, 0); g.quadraticCurveTo(0, ry * 0.25, rx * 0.7, 0); g.stroke();
           g.restore();
         }
         const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = maxAnisotropy; return texture;
@@ -4705,28 +4959,67 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       add("cat-kibble", mound, new THREE.MeshStandardMaterial({ map: kibbleTexture, bumpMap: kibbleTexture, bumpScale: 1.4, roughness: 0.62 }), 0, 0, 0, { cast: false });
       registerSupport("cat-kibble-in-bowl", "rest", { base: { x: foodBowl.x, y: floorY + 0.0003, z: foodBowl.z, radius: inner - 0.002 }, surface: { shape: "circle", x: foodBowl.x, z: foodBowl.z, radius: inner + 0.002, y: floorY } });
     }
-    // water: a clear disc 8 mm under the rim of the water bowl
-    part("water", new THREE.CylinderGeometry(0.066 * NS, 0.066 * NS, 0.004, 20).translate(waterBowl.x, MAT_TOP + 0.046 * waterBowl.scale * NS - 0.008, waterBowl.z), { tile: 1 });
-    // ---------- the cat's corner, richer (Paul, 2026-12-14: "how to make the cat area richer") ----------
-    // A ball of rust-red yarn with a loose thread trailing towards the basket, a small grey felt mouse, a pot of cat grass against the left wall and a cream treat jar with a paw on it beside the
-    // mat. They share one vertex-coloured mesh (+1 draw call), except the pot and the grass, which join the existing terracotta, soil and leaf batches. Every piece stands on the floor (registered
-    // for the ground audit). Plus a soft warm patch of sun on the cushion and the floor round the basket, and a little warmth on the cat, both following the mood's sun: the intro says the cat
-    // is "sunbathing", and the basket sits in the corner away from the window light.
+    // water: clear disc 8 mm under the elevated water bowl rim + delicate meniscus glint ring
+    {
+      const waterY = waterBowlBaseY + 0.046 * waterBowl.scale * NS - 0.008;
+      const waterR = 0.056 * waterBowl.scale * NS;
+      part("water", new THREE.CylinderGeometry(waterR, waterR, 0.004, 24).translate(waterBowl.x, waterY, waterBowl.z), { tile: 1 });
+      part("loungeDetail", colorize(new THREE.TorusGeometry(waterR - 0.001, 0.0014, 5, 28).rotateX(Math.PI / 2).translate(waterBowl.x, waterY + 0.0022, waterBowl.z), 0xdbecef), { tile: 1 });
+    }
+
+    // 5. Boutique mini oak-and-sisal scratching post, lush cat grass pot on saucer, glossy treat jar, and richer play toys
     { const F0 = NOOK_FLOOR, things = [];
       const tint = (geometry, hex) => { things.push(colorize(geometry, hex)); };
-      // yarn ball (r 42 mm) with three tilted wound bands, and its loose thread lying on the floor
-      const BALL = { x: -2.50, z: 2.60, r: 0.042 }, ballY = F0 + BALL.r;
+
+      // Mini oak-and-sisal scratching post (clear of floor lamp at (-2.88, 2.00) and left wall at -3.18)
+      { const S = { x: -2.94, z: 2.40 };
+        part("oak", new THREE.LatheGeometry([[0, 0], [0.115, 0], [0.115, 0.016], [0.109, 0.022], [0, 0.022]].map(([r, h]) => new THREE.Vector2(r, h)), 28).translate(S.x, F0, S.z), { tile: 0.45 });
+        addContactShadow(S.x, S.z, 0.28, 0.28, F0 + 0.001);
+        // Core cylinder + 26 alternating natural sisal rope coils
+        part("loungeDetail", colorize(new THREE.CylinderGeometry(0.036, 0.036, 0.295, 18).translate(S.x, F0 + 0.020 + 0.295 / 2, S.z), 0xb89c6f), { tile: 1 });
+        for (let i = 0; i < 26; i++) {
+          const cy = F0 + 0.025 + i * 0.011;
+          part("loungeDetail", colorize(new THREE.TorusGeometry(0.039, 0.0056, 6, 20).rotateX(Math.PI / 2).translate(S.x, cy, S.z), i % 2 ? 0xcfb68a : 0xbfa477), { tile: 1 });
+        }
+        // Rounded honey-oak top cap
+        part("oak", new THREE.LatheGeometry([[0, 0], [0.056, 0], [0.056, 0.012], [0.048, 0.018], [0, 0.018]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(S.x, F0 + 0.315, S.z), { tile: 0.45 });
+        // Dangling rust-red felt pom-pom on a curved twine cord
+        const cordCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(S.x + 0.040, F0 + 0.316, S.z + 0.030),
+          new THREE.Vector3(S.x + 0.056, F0 + 0.278, S.z + 0.044),
+          new THREE.Vector3(S.x + 0.060, F0 + 0.240, S.z + 0.048),
+        ]);
+        tint(new THREE.TubeGeometry(cordCurve, 10, 0.0022, 5, false), 0xc4aa7e);
+        tint(new THREE.SphereGeometry(0.020, 14, 10).translate(S.x + 0.060, F0 + 0.228, S.z + 0.048), 0xc25438);
+        registerSupport("cat-scratcher-ground", "ground", { bottomY: F0, floorY: F0 }); }
+
+      // Yarn ball (r 42 mm) with five crisscrossed wound bands and a fuller curled trailing thread
+      const BALL = { x: -2.48, z: 2.62, r: 0.042 }, ballY = F0 + BALL.r;
       tint(new THREE.SphereGeometry(BALL.r, 20, 14).translate(BALL.x, ballY, BALL.z), 0xb8553a);
-      for (const [rx, ry] of [[0.5, 0.2], [-0.7, 1.1], [0.2, 2.1]]) tint(new THREE.TorusGeometry(BALL.r + 0.0006, 0.0017, 5, 28).rotateX(Math.PI / 2 + rx).rotateY(ry).translate(BALL.x, ballY, BALL.z), 0xd9805c);
+      for (const [rx, ry, hex] of [
+        [0.5, 0.2, 0xd9805c],
+        [-0.7, 1.1, 0xc86546],
+        [0.2, 2.1, 0xd9805c],
+        [1.15, 0.85, 0x9f432b],
+        [-0.35, 2.65, 0xe08f6b],
+      ]) tint(new THREE.TorusGeometry(BALL.r + 0.0007, 0.0018, 5, 28).rotateX(Math.PI / 2 + rx).rotateY(ry).translate(BALL.x, ballY, BALL.z), hex);
       { const dir = new THREE.Vector3(-0.35, -0.45, 0.82).normalize(), start = new THREE.Vector3(BALL.x, ballY, BALL.z).addScaledVector(dir, BALL.r - 0.0005), yT = F0 + 0.0035;
-        const curve = new THREE.CatmullRomCurve3([start, new THREE.Vector3(-2.548, yT, 2.682), new THREE.Vector3(-2.598, yT, 2.722), new THREE.Vector3(-2.626, yT, 2.704), new THREE.Vector3(-2.668, yT, 2.752)]);
-        tint(new THREE.TubeGeometry(curve, 30, 0.0035, 5), 0xb8553a); }
+        const curve = new THREE.CatmullRomCurve3([
+          start,
+          new THREE.Vector3(-2.532, yT, 2.695),
+          new THREE.Vector3(-2.585, yT, 2.742),
+          new THREE.Vector3(-2.622, yT, 2.716),
+          new THREE.Vector3(-2.655, yT, 2.768),
+          new THREE.Vector3(-2.615, yT, 2.812),
+        ]);
+        tint(new THREE.TubeGeometry(curve, 36, 0.0035, 5), 0xb8553a); }
       registerSupport("cat-yarn-ball-ground", "ground", { bottomY: ballY - BALL.r, floorY: F0 });
-      // a small grey felt mouse (about 10 cm nose to tail tip), turned a little away from the ball
-      { const parts = [], MOUSE = { x: -2.30, z: 2.50, yaw: 0.7 };
-        parts.push(new THREE.SphereGeometry(1, 16, 10).scale(0.052, 0.026, 0.030).translate(0, 0.026, 0));
-        for (const side of [-1, 1]) parts.push(new THREE.SphereGeometry(1, 10, 8).scale(0.013, 0.015, 0.0035).rotateX(side * 0.5).translate(0.020, 0.046, side * 0.019));
-        const body = parts.map((g) => colorize(g, 0x9a9fa8)), ear = body.splice(1, 2).map((g) => g);
+
+      // Small grey felt mouse with outer grey ear shells, pink inner ears, dark eyes, pink nose, whiskers and curled tail
+      { const MOUSE = { x: -2.28, z: 2.52, yaw: 0.72 };
+        const body = new THREE.SphereGeometry(1, 16, 10).scale(0.052, 0.026, 0.030).translate(0, 0.026, 0);
+        const outerEars = [-1, 1].map((side) => colorize(new THREE.SphereGeometry(1, 10, 8).scale(0.0145, 0.0165, 0.0038).rotateX(side * 0.5).translate(0.0185, 0.0465, side * 0.0205), 0x868c96));
+        const innerEars = [-1, 1].map((side) => colorize(new THREE.SphereGeometry(1, 10, 8).scale(0.011, 0.0125, 0.0026).rotateX(side * 0.5).translate(0.0205, 0.046, side * 0.0185), 0xd9a6a2));
         const nose = colorize(new THREE.SphereGeometry(0.0052, 8, 6).translate(0.051, 0.025, 0), 0xe3a09c);
         const eyes = [-1, 1].map((side) => colorize(new THREE.SphereGeometry(0.0032, 8, 6).translate(0.036, 0.032, side * 0.014), 0x1d1d22));
         const whiskers = [-1, 1].flatMap((side) => [
@@ -4734,30 +5027,63 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           colorize(rodGeometry([0.043, 0.022, side * 0.008], [0.051, 0.019, side * 0.031], 0.0007, 4), 0xe8e2d8),
         ]);
         const tail = colorize(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.050, 0.014, 0), new THREE.Vector3(-0.086, 0.007, 0.022), new THREE.Vector3(-0.118, 0.0035, -0.012)]), 12, 0.0022, 5), 0xd1928f);
-        for (const g of [...body, nose, ...eyes, ...whiskers, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
-        for (const g of ear) { const pink = colorize(g, 0xd9a6a2); things.push(pink.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z)); }
+        for (const g of [colorize(body, 0x9a9fa8), ...outerEars, ...innerEars, nose, ...eyes, ...whiskers, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
         registerSupport("cat-felt-mouse-ground", "ground", { bottomY: F0, floorY: F0 }); }
-      // the treat jar: a cream stoneware body, a teal band, a silicone gasket ring, a wooden lid with a knob and a small paw print facing the room
+
+      // Mini wooden cat teaser wand resting on the floor near the mouse
+      { const W0 = [-2.36, F0 + 0.0035, 2.74], W1 = [-2.12, F0 + 0.0035, 2.86];
+        part("oak", rodGeometry(W0, W1, 0.0032, 8), { tile: 0.45 });
+        const stringCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(W1[0], W1[1], W1[2]),
+          new THREE.Vector3(-2.06, F0 + 0.003, 2.84),
+          new THREE.Vector3(-2.02, F0 + 0.003, 2.79),
+        ]);
+        tint(new THREE.TubeGeometry(stringCurve, 10, 0.0014, 4, false), 0xd8cdb8);
+        part("gold", new THREE.SphereGeometry(0.006, 10, 8).translate(-2.02, F0 + 0.006, 2.79), { tile: 1 });
+        // Three soft curved felt feather ribbons fanning gently on the floor
+        for (const [dx, dz, hex] of [
+          [0.048, -0.018, 0xf2e6d0],
+          [0.056, 0.004, 0xc96548],
+          [0.042, 0.022, 0xe8d5b7],
+        ]) {
+          const fc = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-2.02, F0 + 0.003, 2.79),
+            new THREE.Vector3(-2.02 + dx * 0.55, F0 + 0.007, 2.79 + dz * 0.55),
+            new THREE.Vector3(-2.02 + dx, F0 + 0.0025, 2.79 + dz),
+          ]);
+          tint(new THREE.TubeGeometry(fc, 8, 0.0038, 5, false).scale(1, 0.45, 1).translate(0, F0 * 0.55, 0), hex);
+        }
+        registerSupport("cat-wand-ground", "ground", { bottomY: F0, floorY: F0 }); }
+
+      // Glossy glazed ceramic treat jar with oak wood lid & knob, teal band, silicone gasket ring and paw print
       { const J = { x: -1.62, z: 3.34, yaw: 2.356 };
-        tint(new THREE.LatheGeometry([[0, 0], [0.046, 0], [0.052, 0.010], [0.054, 0.070], [0.050, 0.115], [0.040, 0.125], [0, 0.125]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xefe3cc);
-        tint(new THREE.CylinderGeometry(0.0548, 0.0548, 0.022, 24, 1, true).translate(J.x, F0 + 0.044, J.z), 0x4f7f7a);
+        part("ceramic", new THREE.LatheGeometry([[0, 0], [0.046, 0], [0.052, 0.010], [0.054, 0.070], [0.050, 0.115], [0.040, 0.125], [0, 0.125]].map(([r, h]) => new THREE.Vector2(r, h)), 28).translate(J.x, F0, J.z), { tile: 0.5 });
+        part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0548, 0.0548, 0.022, 28, 1, true).translate(J.x, F0 + 0.044, J.z), 0x4f7f7a), { tile: 1 });
         tint(new THREE.TorusGeometry(0.0425, 0.0024, 6, 24).rotateX(Math.PI / 2).translate(J.x, F0 + 0.1245, J.z), 0xe6d9be);
-        tint(new THREE.LatheGeometry([[0, 0.125], [0.043, 0.125], [0.045, 0.133], [0.036, 0.139], [0, 0.139]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xb07a45);
-        tint(new THREE.SphereGeometry(0.0105, 10, 8).translate(J.x, F0 + 0.148, J.z), 0xb07a45);
+        part("oak", new THREE.LatheGeometry([[0, 0.125], [0.043, 0.125], [0.045, 0.133], [0.036, 0.139], [0, 0.139]].map(([r, h]) => new THREE.Vector2(r, h)), 28).translate(J.x, F0, J.z), { tile: 0.45 });
+        part("oak", new THREE.SphereGeometry(0.0105, 12, 8).translate(J.x, F0 + 0.148, J.z), { tile: 0.45 });
         const paw = [[0, 0.0, 0.0085, 0.0062], [-0.0105, 0.0105, 0.0042, 0.0042], [-0.0035, 0.0145, 0.0042, 0.0042], [0.0035, 0.0145, 0.0042, 0.0042], [0.0105, 0.0105, 0.0042, 0.0042]];
         for (const [dx, dy, sx, sy] of paw) tint(new THREE.SphereGeometry(1, 8, 6).scale(sx, sy, 0.0016).translate(dx, dy - 0.004, 0.0552).rotateY(J.yaw).translate(J.x, F0 + 0.090, J.z), 0x3d3a36);
         registerSupport("cat-treat-jar-ground", "ground", { bottomY: F0, floorY: F0 }); }
+
       add("cat-corner-things", mergeGeometries(things), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), 0, 0, 0, { cast: false });
-      // the pot of cat grass: a small terracotta pot on a matching drip saucer against the left wall, soil and about forty blades
-      { const P = { x: -3.02, z: 2.62 }, saucerH = 0.012, soilY = F0 + saucerH + 0.096;
+
+      // Lush cat grass pot on matching terracotta drip saucer with pale soil pebbles
+      { const P = { x: -2.98, z: 2.66 }, saucerH = 0.012, soilY = F0 + saucerH + 0.096;
         part("terracotta", new THREE.LatheGeometry([[0, 0], [0.064, 0], [0.071, 0.006], [0.074, 0.016], [0.068, 0.016], [0.063, 0.009], [0, 0.009]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(P.x, F0, P.z), { tile: 0.5 });
         part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0 + saucerH, P.z), { tile: 0.5 });
         part("soil", new THREE.CylinderGeometry(0.069, 0.069, 0.004, 20).translate(P.x, soilY, P.z), { tile: 0.5 });
+        for (const [px, pz, pr, col] of [
+          [-0.028, 0.018, 0.007, 0xcbc0ab],
+          [0.032, -0.015, 0.006, 0xbab09b],
+          [0.010, 0.034, 0.0065, 0xd4c8b4],
+          [-0.018, -0.030, 0.0055, 0xa89d8a],
+        ]) part("loungeDetail", colorize(new THREE.SphereGeometry(pr, 8, 6).scale(1.2, 0.55, 0.9).translate(P.x + px, soilY + 0.003, P.z + pz), col), { tile: 1 });
         let seed = 4107; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-        for (let i = 0; i < 40; i++) {
-          const a = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * 0.056, h = 0.12 + rnd() * 0.09, lean = 0.10 + rnd() * 0.22, w = 0.0034;
+        for (let i = 0; i < 56; i++) {
+          const a = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * 0.058, h = 0.11 + rnd() * 0.11, lean = 0.11 + rnd() * 0.25, w = 0.0034;
           const bx = P.x + Math.cos(a) * rad, bz = P.z + Math.sin(a) * rad, ox = Math.cos(a), oz = Math.sin(a), px = -oz * w, pz = ox * w;
-          const y0 = soilY + 0.002, mid = h * 0.55, tipOut = lean * h * 1.6, midOut = lean * h * 0.55;
+          const y0 = soilY + 0.002, mid = h * 0.55, tipOut = lean * h * 1.65, midOut = lean * h * 0.55;
           const verts = [bx - px, y0, bz - pz, bx + px, y0, bz + pz, bx + ox * midOut - px * 0.7, y0 + mid, bz + oz * midOut - pz * 0.7, bx + ox * midOut + px * 0.7, y0 + mid, bz + oz * midOut + pz * 0.7, bx + ox * tipOut, y0 + h, bz + oz * tipOut];
           const blade = new THREE.BufferGeometry(); blade.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3)); blade.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blade.computeVertexNormals();
           blade.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(10).fill(0), 2));
