@@ -1306,9 +1306,19 @@ mobile.onchange=()=>{
   render()
 }
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
-if(params.get('product')==='de'&&!params.has('task'))query=draft=preset(curtain)
-if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(umbrella)
-if(params.get('product')==='us'&&!params.has('task'))query=draft=preset(luggage)
+// Seed only the matching desk, once. Later edits and resets belong to the workbench.
+if(params.get('product')==='de'&&!params.has('task')){
+  query=draft=preset(curtain)
+  if(params.get('story')==='xiu')resetCurtain(params.get('supply'),params.get('pieces'),params.get('wash'))
+}
+if(params.get('product')==='uk'&&!params.has('task')){
+  query=draft=preset(umbrella)
+  if(params.get('story')==='qing')resetUmbrella(params.get('supply'))
+}
+if(params.get('product')==='us'&&!params.has('task')){
+  query=draft=preset(luggage)
+  if(params.get('story')==='zhe')resetLuggage(params.get('spares'))
+}
 if(params.get('product')==='sg'&&!params.has('task'))query=draft=preset(backpack)
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()

@@ -1,6 +1,6 @@
 // US luggage desk: what happens when a wheel breaks? The answer changes who to check first.
 import {clearNext,firstOf,nextHtml,nextClick} from './next-answer.js?v=2'
-import {compareLuggage} from './luggage-routes.js?v=1'
+import {compareLuggage,SPARES} from './luggage-routes.js?v=1'
 import {luggageBuyer} from './luggage-buyer.js?v=3'
 
 export const luggageDefaults=Object.freeze({size:true,test:true,spares:'with'})
@@ -12,7 +12,11 @@ const presets={
 }
 const offer={...luggageDefaults}
 
-export function resetLuggage(){Object.assign(offer,luggageDefaults);clearNext('luggage');luggageBuyer.clear()}
+export function resetLuggage(spares){
+  Object.assign(offer,luggageDefaults)
+  if(SPARES.includes(spares))offer.spares=spares
+  clearNext('luggage');luggageBuyer.clear()
+}
 export const clearLuggageBuyer=luggageBuyer.clear
 
 // One line for research prompts.

@@ -52,7 +52,10 @@ const buyer=createBuyerPanel({
 })
 
 export const clearUmbrellaBuyer=buyer.clear
-export function resetUmbrella(){state.supply='unsure';buyer.clear();clearNext('umbrella')}
+export function resetUmbrella(supply){
+  state.supply=SUPPLIES.includes(supply)?supply:'unsure'
+  buyer.clear();clearNext('umbrella')
+}
 
 export function umbrellaDesk(el,zh,excluded=[]){
   const t=(en,cn)=>zh?cn:en
