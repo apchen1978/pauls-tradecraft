@@ -2505,8 +2505,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     addContactShadow(x, z, 0.48, 0.48, 0.015);
   };
-  chair(SEAT.x, SEAT.z + 0.62, Math.PI);
-  chair(SEAT.x + 0.62, SEAT.z, -Math.PI / 2);
+  chair(SEAT.x - 0.18, SEAT.z + 0.56, Math.PI - 0.30);
+  chair(SEAT.x + 0.50, SEAT.z - 0.12, -Math.PI / 2 - 0.28);
   // Table: a 60 cm oak top with a rounded edge on a black cast pedestal and a three-foot base.
   part("oak", place(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 48).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
   part("oak", place(new THREE.TorusGeometry(0.3, 0.0105, 8, 48).rotateX(Math.PI / 2).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
@@ -4066,16 +4066,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     throwCloth.setIndex(throwIndices); throwCloth.computeVertexNormals();
     part("loungeThrow", throwCloth);
 
-    const ax = 1.60, az = 2.28;
-    const chairPart = (key, g) => part(key, place(g, ax, az, Math.PI, 0.012));
+    const ax = 1.68, az = 2.32, aYaw = Math.PI + 0.32;
+    const chairPart = (key, g) => part(key, place(g, ax, az, aYaw, 0.012));
     const armchairLegTips = [];
+    const rotArmchair = (px, py, pz) => ({
+      x: ax + px * Math.cos(aYaw) + pz * Math.sin(aYaw),
+      y: py + 0.012,
+      z: az - px * Math.sin(aYaw) + pz * Math.cos(aYaw),
+    });
     for (const side of [-1, 1]) {
       for (const end of [-1, 1]) {
         const upper = [side * 0.265, 0.35, end * 0.241];
         const leg = chairPart("oakDeep", rodGeometry([side * 0.304, 0.003, end * 0.287], upper, 0.025));
         leg.computeBoundingBox();
         const label = `lounge-armchair-leg-${side}-${end}`;
-        armchairLegTips.push({ name: `${label}-seat`, tip: { x: ax - upper[0], y: upper[1] + 0.012, z: az - upper[2] } });
+        armchairLegTips.push({ name: `${label}-seat`, tip: rotArmchair(upper[0], upper[1], upper[2]) });
         registerSupport(`${label}-ground`, "ground", { bottomY: leg.boundingBox.min.y, floorY: 0.012, tolerance: 0.006 });
       }
       chairPart("oakDeep", tubeGeometry([[side * 0.31, 0.34, 0.23], [side * 0.343, 0.61, 0.22],
@@ -4087,7 +4092,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       z0: armchairSeat.boundingBox.min.z, z1: armchairSeat.boundingBox.max.z, y: armchairSeat.boundingBox.min.y };
     for (const { name, tip } of armchairLegTips) registerSupport(name, "embed", { tip, surface: armchairSupport });
     chairPart("loungeChair", cushionGeometry(0.615, 0.105, 0.55, 0.009).translate(0, 0.377, 0.026));
-    detail(cushionWeltGeometry(0.615, 0.55, 0.381, ax, az - 0.026, 0.0045), LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0]);
+    detail(place(cushionWeltGeometry(0.615, 0.55, 0.381, 0, 0.026, 0.0045), ax, az, aYaw, 0), LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0]);
     chairPart("loungeChair", roundedBox(0.615, 0.43, 0.118, 0.061, 0.035).rotateX(-0.12).translate(0, 0.574, -0.264));
     // Paul 2026-11-22 (finer lounge detail, redone): the armchair uses the bench's real upholstery detail in its own petrol colours with a cream wool yarn: four buttoned channel seams on the back
     // front, three plain ones on the REAR of the back (so it looks finished from behind), a centre crease with a ladder stitch down the seat.
@@ -4651,21 +4656,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const BASKET_FLOOR_TOP = NOOK_FLOOR + 0.02 * NS, CUSHION_TOP = BASKET_FLOOR_TOP + 0.05 * NS, CAT_BOTTOM = CUSHION_TOP - 0.008; // the cat sinks 8 mm into the cushion
     const lathe = (profile, segments, x, y, z) => new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * NS, h * NS)), segments).translate(x, y, z);
     part("cane", lathe([[0, 0], [0.26, 0], [0.29, 0.012], [0.305, 0.075], [0.30, 0.138], [0.29, 0.15], [0.278, 0.14], [0.283, 0.075], [0.268, 0.032], [0, 0.02]], 28, CAT_NOOK.x, NOOK_FLOOR, CAT_NOOK.z), { tile: 0.35 });
+    // Rolled braided basket rim and darker base ring for handcrafted depth
+    part("cane", new THREE.TorusGeometry(0.289 * NS, 0.0155 * NS, 10, 40).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.147 * NS, CAT_NOOK.z), { tile: 0.35 });
+    part("oakDeep", new THREE.TorusGeometry(0.287 * NS, 0.0055 * NS, 6, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.012 * NS, CAT_NOOK.z), { tile: 1 });
     part("loungeSeat", colorize(lathe([[0, 0], [0.25, 0], [0.262, 0.012], [0.26, 0.036], [0.24, 0.05], [0, 0.052]], 28, CAT_NOOK.x, BASKET_FLOOR_TOP, CAT_NOOK.z), 0xffffff), { tile: 0.5 });
+    part("loungeDetail", colorize(new THREE.TorusGeometry(0.245 * NS, 0.0052 * NS, 7, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, BASKET_FLOOR_TOP + 0.044 * NS, CAT_NOOK.z), 0x8f6b4b), { tile: 1 });
     registerSupport("cat-basket-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
     registerSupport("cat-cushion-in-basket", "ground", { bottomY: BASKET_FLOOR_TOP, floorY: BASKET_FLOOR_TOP });
     registerSupport("cat-on-cushion", "ground", { bottomY: CAT_BOTTOM, floorY: CUSHION_TOP, tolerance: 0.010 }); // it lies in the soft cushion, 8 mm deep
-    // the mat and the two bowls (right of the basket, in front of the street window)
+    // the mat and the two bowls (right of the basket, in front of the street window), with a raised silicone spill-guard lip
     const MAT = { x: -2.06, z: 3.30, w: 0.48, d: 0.30, t: 0.004 }, MAT_TOP = NOOK_FLOOR + MAT.t;
     part("olive", new THREE.BoxGeometry(MAT.w, MAT.t, MAT.d).translate(MAT.x, NOOK_FLOOR + MAT.t / 2, MAT.z), { tile: 0.6 });
+    for (const sx of [-1, 1]) part("olive", new THREE.BoxGeometry(0.010, 0.0035, MAT.d).translate(MAT.x + sx * (MAT.w / 2 - 0.005), MAT_TOP + 0.00175, MAT.z), { tile: 0.6 });
+    for (const sz of [-1, 1]) part("olive", new THREE.BoxGeometry(MAT.w, 0.0035, 0.010).translate(MAT.x, MAT_TOP + 0.00175, MAT.z + sz * (MAT.d / 2 - 0.005)), { tile: 0.6 });
     registerSupport("cat-mat-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
     addContactShadow(CAT_NOOK.x, CAT_NOOK.z, 0.76, 0.76, NOOK_FLOOR + 0.001);
     addContactShadow(MAT.x, MAT.z, 0.52, 0.34, NOOK_FLOOR + 0.001);
     const matSurface = { shape: "rect", x0: MAT.x - MAT.w / 2, x1: MAT.x + MAT.w / 2, z0: MAT.z - MAT.d / 2, z1: MAT.z + MAT.d / 2, y: MAT_TOP };
     const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]]; // outer wall, rolled rim, inner wall, inner floor
     const foodBowl = { x: -2.17, z: 3.30, scale: 1 }, waterBowl = { x: -1.955, z: 3.30, scale: 1.15 };
-    for (const [name, key, bowl] of [["food", "ceramic", foodBowl], ["water", "terracotta", waterBowl]]) { // brown kibble reads best in a white bowl
+    for (const [name, key, bowl, rimHex] of [["food", "ceramic", foodBowl, 0x8c7056], ["water", "terracotta", waterBowl, 0x6e4332]]) { // brown kibble reads best in a white bowl
       part(key, lathe(BOWL.map(([r, h]) => [r * bowl.scale, h * bowl.scale]), 22, bowl.x, MAT_TOP, bowl.z), { tile: 0.5 });
+      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0615 * bowl.scale * NS, 0.0026 * NS, 6, 28).rotateX(Math.PI / 2).translate(bowl.x, MAT_TOP + 0.0455 * bowl.scale * NS, bowl.z), rimHex), { tile: 1 });
       registerSupport(`cat-${name}-bowl-on-mat`, "rest", { base: { x: bowl.x, y: MAT_TOP, z: bowl.z, radius: 0.046 * bowl.scale * NS }, surface: matSurface });
     }
     // kibble: a small mound of 22 pieces on the inner floor of the food bowl, its top 5 mm or more under the rim
@@ -4716,23 +4728,30 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         for (const side of [-1, 1]) parts.push(new THREE.SphereGeometry(1, 10, 8).scale(0.013, 0.015, 0.0035).rotateX(side * 0.5).translate(0.020, 0.046, side * 0.019));
         const body = parts.map((g) => colorize(g, 0x9a9fa8)), ear = body.splice(1, 2).map((g) => g);
         const nose = colorize(new THREE.SphereGeometry(0.0052, 8, 6).translate(0.051, 0.025, 0), 0xe3a09c);
+        const eyes = [-1, 1].map((side) => colorize(new THREE.SphereGeometry(0.0032, 8, 6).translate(0.036, 0.032, side * 0.014), 0x1d1d22));
+        const whiskers = [-1, 1].flatMap((side) => [
+          colorize(rodGeometry([0.043, 0.024, side * 0.008], [0.052, 0.027, side * 0.032], 0.0007, 4), 0xe8e2d8),
+          colorize(rodGeometry([0.043, 0.022, side * 0.008], [0.051, 0.019, side * 0.031], 0.0007, 4), 0xe8e2d8),
+        ]);
         const tail = colorize(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.050, 0.014, 0), new THREE.Vector3(-0.086, 0.007, 0.022), new THREE.Vector3(-0.118, 0.0035, -0.012)]), 12, 0.0022, 5), 0xd1928f);
-        for (const g of [...body, nose, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
+        for (const g of [...body, nose, ...eyes, ...whiskers, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
         for (const g of ear) { const pink = colorize(g, 0xd9a6a2); things.push(pink.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z)); }
         registerSupport("cat-felt-mouse-ground", "ground", { bottomY: F0, floorY: F0 }); }
-      // the treat jar: a cream stoneware body, a teal band, a wooden lid with a knob and a small paw print facing the room
+      // the treat jar: a cream stoneware body, a teal band, a silicone gasket ring, a wooden lid with a knob and a small paw print facing the room
       { const J = { x: -1.62, z: 3.34, yaw: 2.356 };
         tint(new THREE.LatheGeometry([[0, 0], [0.046, 0], [0.052, 0.010], [0.054, 0.070], [0.050, 0.115], [0.040, 0.125], [0, 0.125]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xefe3cc);
         tint(new THREE.CylinderGeometry(0.0548, 0.0548, 0.022, 24, 1, true).translate(J.x, F0 + 0.044, J.z), 0x4f7f7a);
+        tint(new THREE.TorusGeometry(0.0425, 0.0024, 6, 24).rotateX(Math.PI / 2).translate(J.x, F0 + 0.1245, J.z), 0xe6d9be);
         tint(new THREE.LatheGeometry([[0, 0.125], [0.043, 0.125], [0.045, 0.133], [0.036, 0.139], [0, 0.139]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xb07a45);
         tint(new THREE.SphereGeometry(0.0105, 10, 8).translate(J.x, F0 + 0.148, J.z), 0xb07a45);
         const paw = [[0, 0.0, 0.0085, 0.0062], [-0.0105, 0.0105, 0.0042, 0.0042], [-0.0035, 0.0145, 0.0042, 0.0042], [0.0035, 0.0145, 0.0042, 0.0042], [0.0105, 0.0105, 0.0042, 0.0042]];
         for (const [dx, dy, sx, sy] of paw) tint(new THREE.SphereGeometry(1, 8, 6).scale(sx, sy, 0.0016).translate(dx, dy - 0.004, 0.0552).rotateY(J.yaw).translate(J.x, F0 + 0.090, J.z), 0x3d3a36);
         registerSupport("cat-treat-jar-ground", "ground", { bottomY: F0, floorY: F0 }); }
       add("cat-corner-things", mergeGeometries(things), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), 0, 0, 0, { cast: false });
-      // the pot of cat grass: a small terracotta pot on the floor against the left wall, soil and about forty blades
-      { const P = { x: -3.02, z: 2.62 }, soilY = F0 + 0.096;
-        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0, P.z), { tile: 0.5 });
+      // the pot of cat grass: a small terracotta pot on a matching drip saucer against the left wall, soil and about forty blades
+      { const P = { x: -3.02, z: 2.62 }, saucerH = 0.012, soilY = F0 + saucerH + 0.096;
+        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.064, 0], [0.071, 0.006], [0.074, 0.016], [0.068, 0.016], [0.063, 0.009], [0, 0.009]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(P.x, F0, P.z), { tile: 0.5 });
+        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0 + saucerH, P.z), { tile: 0.5 });
         part("soil", new THREE.CylinderGeometry(0.069, 0.069, 0.004, 20).translate(P.x, soilY, P.z), { tile: 0.5 });
         let seed = 4107; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
         for (let i = 0; i < 40; i++) {
@@ -4902,7 +4921,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let ensureStool = () => {};
   const buildEveryLook = () => { for (const k of Object.keys(clockSets)) ensureClock(k); for (const k of Object.keys(lampSets)) ensureLamp(k); for (const k of Object.keys(stoolSets)) ensureStool(k); };
   {
-    const POS = [[-1.2, 0.18, 0.3], [-0.45, 0.2, -0.4], [0.65, 0.18, 0.1], [1.75, 0.2, -0.3]]; // x, z, yaw
+    const POS = [[-1.12, 0.20, 0.18], [-0.36, 0.20, -0.18], [0.44, 0.19, 0.08], [1.26, 0.20, -0.22]]; // x, z, yaw: evenly spaced along the curve, clear of the window chair and Lounge edge
     const rail = (r, y) => r - (0.055 * y) / 0.63; // the legs splay: 20.5 cm radius at the floor, 15 cm under the seat
     const buildStool = (kind) => {
       const lb = lampBuilder();
@@ -4961,7 +4980,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     ensureStool(DEFAULT_LOOK.stool);
   }
   scene.add(...Object.values(stoolSets)); for (const [name, set] of Object.entries(stoolSets)) set.visible = name === DEFAULT_LOOK.stool;
-  for (const [x, z] of [[-1.2, 0.18], [-0.45, 0.2], [0.65, 0.18], [1.75, 0.2]]) addContactShadow(x, z + counterShift(x), 0.46, 0.46);
+  for (const [x, z] of [[-1.12, 0.20], [-0.36, 0.20], [0.44, 0.19], [1.26, 0.20]]) addContactShadow(x, z + counterShift(x), 0.46, 0.46);
   const shadowPieces = [...bigContactPlanes, ...contactShadowPlanes.map((geometry) => ({ geometry, opacity: 0.6 }))].map(({ geometry, opacity }) => {
     const g = geometry.index ? geometry : geometry; const n = g.attributes.position.count, rgba = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) rgba[i * 4 + 3] = opacity;
