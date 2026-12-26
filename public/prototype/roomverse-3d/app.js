@@ -186,7 +186,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       let x = -((r * 397) % 520);
       while (x < w) {
         const len = 380 + rnd() * 320, tone = 128 + rnd() * 14;
-        ctx.fillStyle = `rgb(${tone + 44},${tone - 2},${tone - 46})`; ctx.fillRect(x, r * plank, len, plank);
+        ctx.fillStyle = `rgb(${tone + 32},${tone + 3},${tone - 30})`; ctx.fillRect(x, r * plank, len, plank); // designer grade: a paler, less orange oak (was +44/-2/-46) so the floor stops dominating the warm room
         for (let g = 0; g < 10; g++) { ctx.strokeStyle = `rgba(90,50,20,${.04 + rnd() * .06})`; ctx.lineWidth = 1 + rnd(); ctx.beginPath(); const y = r * plank + 3 + rnd() * (plank - 6); ctx.moveTo(x, y); ctx.bezierCurveTo(x + len * .3, y + 3, x + len * .6, y - 3, x + len, y + 1); ctx.stroke(); }
         if (rnd() < .35) { ctx.fillStyle = "rgba(90,50,20,.18)"; ctx.beginPath(); ctx.ellipse(x + rnd() * len, r * plank + plank / 2, 9, 4, 0, 0, 7); ctx.fill(); } // a knot now and then
         ctx.fillStyle = "rgba(50,25,8,.4)"; ctx.fillRect(x, r * plank, 2, plank);
@@ -2390,6 +2390,9 @@ let lanternMat = null;
       float s = 5.0; // a tile is about 20 cm: a thread about 0.8 mm, a slub 0.8 to 4 cm
       float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
       diffuseColor.rgb *= .78 + .44 * wv;
+      // designer grade: the painted orange is pulled toward a muted clay, less saturated and a touch deeper, so the one colour accent sits calmly beside the oat sofa
+      float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+      diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .66) * vec3(.95, .92, .9);
       float drift = sin(vWP.x * 9. + vWP.y * 5.) * .5 + sin(vWP.z * 7. - vWP.y * 11.) * .5;
       diffuseColor.rgb *= 1. + .05 * drift;
       diffuseColor.rgb *= mix(.74, 1., smoothstep(floorY, floorY + .1, vWP.y));
