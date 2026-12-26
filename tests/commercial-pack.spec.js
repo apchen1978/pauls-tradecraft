@@ -163,3 +163,30 @@ for (const width of [390, 1440]) for (const lang of ['zh', 'en']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+for (const lang of ['zh', 'en']) {
+  test(`Commercial Pack · ${lang}: the first visible action is ready for a tap`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    let release;
+    const loading = new Promise(resolve => { release = resolve; });
+    await page.route('**/commercial-pack/pack-data.js*', async route => {
+      await loading;
+      await route.continue();
+    });
+    await page.goto('/commercial-pack/?lang=' + lang, { waitUntil: 'commit' });
+    const action = page.locator('#checkRelease');
+    try {
+      await expect(page.locator('#packLoading')).toBeVisible();
+      await expect(page.locator('.cp-bar')).toBeHidden();
+      await expect(action).toBeHidden();
+      await expect(action).toBeDisabled();
+    } finally {
+      release();
+    }
+    await expect(action).toBeVisible();
+    await expect(action).toContainText(lang === 'en' ? 'Review sample checks' : '查看試單把關表');
+    await action.click();
+    await expect(page.locator('.cp-gate-banner')).toBeInViewport();
+    await expect(page.locator('#packLoading')).toHaveCount(0);
+  });
+}
