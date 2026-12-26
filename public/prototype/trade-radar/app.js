@@ -1,5 +1,6 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
+import { showBowlFieldNotes } from './bowl-field.js?v=auto'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
@@ -729,6 +730,10 @@ function terms() {
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
+  showBowlFieldNotes($('steps'), {
+    active: guided && applied && id==='jp', zh, easy,
+    openLab: trial=>openResearch({zh,product:label(markets[pet].product),country:label(markets[pet].country),trial})
+  })
 }
 
 function render() {
