@@ -120,3 +120,36 @@ test("a checked mark belongs to one answer: a different answer is a guess until 
   await page.locator("[data-known=power]").check();
   await expect(page.locator("#next .verdict")).toHaveClass(/go/);
 });
+
+for(const width of [390,1440]) for(const lang of ['zh','en']) test('identity review '+width+lang,async({page})=>{
+  await page.setViewportSize({width,height:width===390?844:900})
+  await page.goto(R+'deal/?lang='+lang)
+  await page.click('#demo');await page.click('#mine')
+  await expect(page.locator('#hex .none')).toHaveCount(6)
+  await page.fill('#client','Demo A');await page.fill('#product','Bags');await page.fill('#market','UK')
+  for(const k of ['reach','fit','volume','power','reorder','pay'])await set(page,k,5)
+  for(const k of ['fit','volume','power','pay'])await page.check('[data-known='+k+']')
+  await page.click('.ship a');await page.fill('#from','Port A');await page.fill('#to','Port B')
+  await page.fill('#freight','458');await page.click('[data-friend=no]');await page.click('#carry')
+  await page.fill('#client','Demo B')
+  await expect(page.locator('#copy')).toBeHidden()
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('radar-deal')))
+  expect((await saved()).client).toBe('Demo A')
+  await page.emulateMedia({media:'print'});await expect(page.locator('#paper')).toBeHidden()
+  await page.emulateMedia({media:'screen'});await page.click('#undo-edit')
+  await expect(page.locator('#client')).toHaveValue('Demo A')
+  await page.fill('#client','Demo AA');await page.click('#correct-deal')
+  await expect(page.locator('#next .verdict')).toHaveClass(/go/)
+  await expect(page.locator('.ship')).toContainText('458')
+  await page.fill('#client','Demo B');await page.fill('#market','Japan');await page.fill('#product','Tea')
+  await page.locator('#replace-deal').press('Enter');await page.reload()
+  expect(await saved()).toMatchObject({product:'Tea',market:'Japan',client:'Demo B',six:{},friend:'',from:'',to:''})
+  expect(Object.keys((await saved()).known)).toHaveLength(0)
+  await expect(page.locator('#hex .none')).toHaveCount(6)
+  await page.click('.ship a');await expect(page.locator('#product')).toHaveValue('Tea')
+  await page.click('#carry')
+  for(const id of ['text','paper']){
+    await expect(page.locator('#'+id)).not.toContainText(/458|Port A|Demo A/)
+    await expect(page.locator('#'+id)).toContainText('Demo B')
+  }
+})

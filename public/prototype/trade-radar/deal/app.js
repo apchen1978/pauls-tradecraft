@@ -1,6 +1,6 @@
 import { DIMS } from '../walk/score.js?v=2'
 import { hexSvg, values, grow } from '../walk/hex.js?v=2'
-import { load, save, forget, has, clean } from '../lesson/deal.js?v=1'
+import { load, replaceDeal, dependent, identity, same, forget, has, clean } from '../lesson/deal.js?v=1'
 import { SIX, ORDER, now, dealText } from './rules.js?v=2'
 
 const params=new URLSearchParams(location.search),$=s=>document.querySelector(s)
@@ -10,7 +10,7 @@ const t=(a,b)=>zh?a:b,two=p=>p[zh?0:1],lang=()=>zh?'zh':'en'
 // One made-up client who looks ready, with one thing that should stop you. It is never saved, so it cannot replace the visitor's own card.
 const words=()=>({product:t('寵物摺疊水碗','Folding pet bowls'),market:t('日本','Japan'),client:t('東京 A（範例）','Tokyo A (example)')})
 const example=()=>({...clean({six:{reach:{v:5,by:'known'},fit:{v:5,by:'known'},volume:{v:3,by:'known'},power:{v:3,by:'known'},reorder:{v:3,by:'guess'},pay:{v:1,by:'known'}}}),...words()})
-const keep=()=>{if(demo) return;kept=save(deal);const x=$('#kept');if(x) x.textContent=store()}
+const keep=()=>{if(demo) return;kept=replaceDeal(deal);const x=$('#kept');if(x) x.textContent=store()}
 const store=()=>kept?t('只存在這台裝置的瀏覽器，我們收不到。','Kept in this browser on this device only. We never receive it.'):t('這個瀏覽器不讓網頁記住資料，關掉就沒有了。要留的話，請先列印或複製。','This browser will not keep the card. Print or copy it before you close the page.')
 const dim=k=>DIMS.find(d=>d.id===k)
 const LABEL={new:['先從第一封信開始','Start with the first message'],go:['積極聯絡','Go after them'],ask:['先問清楚，再決定','Ask more first'],hold:['先停一下，別急著答應','Stop here before you agree to more']}
@@ -59,16 +59,65 @@ function draw(focus){
   <section class="ask"><h2>${t('整張帶走，交給你的 AI 接著想','Take the whole card to your own AI')}</h2><p>${t('它會看到你填的每一格，也知道哪些還沒問、哪些是你猜的。','It sees every box you filled, and knows what you have not asked and what you guessed.')}</p><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${esc(dealText(deal,zh))}</pre><button type="button" id="copy">${t('複製，貼給你的 AI','Copy for your AI')}</button><button type="button" id="print" class="plain">${t('列印，或存成 PDF','Print, or save as PDF')}</button><p class="tried">${t('「讀回信、停住等你決定」這一段，我們用模擬信件在 n8n 跑過，用的是固定規則，還沒接真的信箱和 AI。','We have run “read the reply, then stop until you decide” in n8n with made-up emails and fixed rules. It is not connected to a real inbox or AI yet.')} <a href="../../automation-shapes/?lang=${l}#tried">${t('看結果','See the result')}</a></p></section>
   <section class="more"><p><span id="kept">${store()}</span> ${t('用別人的電腦，走之前請清掉。','On a shared computer, clear it before you leave.')}</p>${demo?'':`<button type="button" id="clear" class="plain">${sure?t('確定清掉？再按一次','Clear it? Press again'):t('清掉這張卡','Clear this card')}</button>`}
     <ul><li><a href="../find/?lang=${l}">${t('還沒有客戶？換一個詞，就能找你的客戶','No client yet? Change one word, find your buyers')} →</a></li><li><a href="../walk/?lang=${l}">${t('不知道怎麼問？看一次示範，八步認識一位客戶','Not sure how to ask? Watch one client in eight steps')} →</a></li></ul></section><article class="card" id="paper">${paper()}</article>`
+  existing=new Set(identity.filter(k=>deal[k]))
+  if(demo) for(const field of document.querySelectorAll('.who input')) field.readOnly=true
   if(focus) $(focus)?.focus({preventScroll:true})
 }
 // Only the parts that changed are redrawn, so typing and tapping never jump.
 function fresh(before){$('#progress').textContent=progress();$('#text').textContent=dealText(deal,zh);$('#copy').textContent=t('複製，貼給你的 AI','Copy for your AI');$('#next').innerHTML=next();$('.peek').innerHTML=peek();$('#paper').innerHTML=paper();$('#hex').innerHTML=board();if(before) grow($('#hex .hex'),before,values(deal.six))}
 const copy=(b,text,from)=>navigator.clipboard.writeText(text).then(()=>{b.textContent=t('✓ 已複製','✓ Copied')},()=>{getSelection().selectAllChildren($(from));b.textContent=t('已選取，請手動複製','Selected. Please copy it by hand')})
 document.addEventListener('submit',e=>e.preventDefault())
-document.addEventListener('input',e=>{const k=e.target.id;if(['product','market','client'].includes(k)){deal[k]=e.target.value;keep();$('#text').textContent=dealText(demo?deal:{...load(),...(kept?{}:deal)},zh);$('#paper').innerHTML=paper();if(k==='client') $('#hex').innerHTML=board()}})
+let pending=false
+let existing=new Set(identity.filter(k=>deal[k]))
+document.addEventListener('focusout',e=>{
+  if(!pending&&identity.includes(e.target.id)&&deal[e.target.id]) existing.add(e.target.id)
+})
+const draft=()=>Object.fromEntries(identity.map(k=>[k,$('#'+k).value]))
+function review(active){
+  pending=active
+  $('#identity-review')?.remove()
+  document.body.classList.toggle('editing-deal',active)
+  if(!active) return
+  $('.who').insertAdjacentHTML('afterend',`<section id="identity-review">
+    <strong>${t('這還是同一筆生意嗎？','Is this still the same deal?')}</strong>
+    <p>${t('新案件只保留上方三欄。原有六題、查證、港口、貨代與報價都會清除。確認前不儲存。','A new deal keeps only the three fields above. It clears answers, checks, ports, forwarder and quote. Nothing is saved until you choose.')}</p>
+    <button id="replace-deal">${t('確認換新案件','Start a new deal')}</button>
+    <button class="plain" id="correct-deal">${t('只更正名稱，保留資料','Correct spelling only · keep answers')}</button>
+    <button class="plain" id="undo-edit">${t('取消','Cancel')}</button>
+  </section>`)
+}
+document.addEventListener('input',e=>{
+  if(demo||!identity.includes(e.target.id)) return
+  const fields=draft()
+  if((dependent(deal)||existing.has(e.target.id)||pending)&&!same(fields,deal)) return review(true)
+  if(pending) review(false)
+  Object.assign(deal,fields)
+  keep()
+  fresh()
+})
+window.addEventListener('pageshow',event=>{
+  if(event.persisted&&!demo){review(false);deal=load();draw()}
+})
 document.addEventListener('change',e=>{const k=e.target.dataset?.known;if(k){deal.six[k].by=e.target.checked?'known':'guess';keep();fresh()}})
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b) return
+  if(pending){
+    if(b.id==='lang'){
+      const fields=draft()
+      zh=!zh
+      const u=new URL(location);u.searchParams.set('lang',lang());history.replaceState(null,'',u)
+      draw()
+      for(const k of identity) $('#'+k).value=fields[k]
+      review(true)
+      return
+    }
+    if(!['replace-deal','correct-deal','undo-edit'].includes(b.id)) return
+    if(b.id!=='undo-edit'){
+      deal=clean(b.id==='replace-deal'?draft():{...deal,...draft()})
+      keep()
+    }
+    review(false);sure=false;return draw('#client')
+  }
   if(b.id!=='clear'&&sure){sure=false;$('#clear').textContent=t('清掉這張卡','Clear this card')}
   if(b.dataset.set!==undefined){const k=b.closest('[data-six]').dataset.six,v=Number(b.dataset.set),before=values(deal.six)
     // "They told me" was said about the old answer. A different answer starts as a guess again.

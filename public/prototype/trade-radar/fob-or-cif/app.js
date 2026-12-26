@@ -1,7 +1,7 @@
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
 import { TERMS, START, good, compare, whose } from './terms.js?v=1'
 import { FOLLOW, instruction } from './prompt.js?v=1'
-import { load, save } from '../lesson/deal.js?v=1'
+import { load, save, has, dependent } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),term='fob',guess='',friend='',spot=-1
@@ -11,6 +11,7 @@ const form={product:t('遮光窗簾','blackout curtains'),from:t('基隆','Keelu
 const nums={...START},mine=new Set()
 // Only the visitor's own words and numbers go to and from the card. The examples on this page never do.
 const deal=load(),own=new Set()
+const linked=has(deal)||dependent(deal)
 for(const k of ['product','from','to']) if(deal[k]){form[k]=deal[k];own.add(k)}
 for(const [k,v] of Object.entries(deal.known)) if(good(k,v)){nums[k]=v;mine.add(k)}
 friend=deal.friend
@@ -72,7 +73,7 @@ function draw(){
   <section class="part"><h2>${t('最後問一句：客戶有自己的貨代嗎？','Last, one question: does the client have a forwarder?')}</h2><div id="friend">${friendBox()}</div></section>
   <section class="part box"><h2>${t('用貨櫃出？再多看一眼','Shipping in a container? One more look')}</h2><p>${t('貨櫃通常在碼頭或貨櫃場就交出去，還沒上船。FOB 是從「裝上船」那一刻算的，中間那一段容易說不清楚。國際商會的文章認為，貨櫃運輸更適合用 <b>FCA</b>（貨交承運人：在約定地點把貨交給買方指定的承運人，就算交貨）。','A container is usually handed over at a terminal or depot, before it is on the ship. FOB counts from the moment the goods are on board, so the part in between is easily left unclear. An ICC article says <b>FCA</b> (Free Carrier: delivery is done once the goods are handed to the buyer’s carrier at the agreed place) suits container transport better.')} <small>${link(FOBSOURCE,t('來源','Source'))}</small></p><p>${t('很多人還是習慣寫 FOB。先問貨代一句就好：<b>「貨在哪裡、哪一天交給你？」</b>','Many people still write FOB. One question to the forwarder is enough: <b>“Where and on which day do we hand the goods to you?”</b>')}</p></section>
   <section class="part"><h2>${t('換成你的貨，問你的 AI','Now with your goods, and your AI')}</h2><div class="work"><form autocomplete="off">
-      <label><b>1</b><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" maxlength="60" value="${esc(form.product)}"></label>
+      <label><b>1</b><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" ${linked?'readonly':''} maxlength="60" value="${esc(form.product)}">${linked?`<a href="../deal/?lang=${zh?'zh':'en'}">${t('回小卡更換產品','Change product on card')}</a>`:''}</label>
       <div class="ports"><label><span>${t('從哪個港出？','From which port?')}</span><input id="from" maxlength="40" value="${esc(form.from)}"></label><label><span>${t('到哪個港？','To which port?')}</span><input id="to" maxlength="40" value="${esc(form.to)}"></label></div>
       <p class="tip">${t('上面算式裡你改過的數字，也會一起放進去。沒改過的範例數字不會。','Numbers you changed in the sums above go in too. The example numbers do not.')}</p>
       <div class="go"><b>2</b><button type="button" id="copy">${t('複製這段話','Copy this')}</button></div>
@@ -103,9 +104,9 @@ document.addEventListener('click',e=>{
   if(d.spot){spot=Number(d.spot);for(const y of document.querySelectorAll('[data-spot]')) y.setAttribute('aria-pressed',String(y.dataset.spot===d.spot));$('.spot').innerHTML=spotText();return}
   if(d.guess){guess=d.guess;return again('#quiz',quiz(),`[data-guess=${guess}]`)}
   if(d.friend){friend=d.friend;return again('#friend',friendBox(),`[data-friend=${friend}]`)}
-  if(b.id==='carry'){save({...Object.fromEntries([...own].map(k=>[k,form[k]])),known:state().known,friend});location.href=`../deal/?lang=${zh?'zh':'en'}`;return}
+  if(b.id==='carry'){if(!save({...Object.fromEntries([...own].map(k=>[k,form[k]])),known:state().known,friend},deal)) return alert(t('小卡已更換或無法儲存，請重開小卡。','Card changed or unavailable. Reopen the card.'));location.href=`../deal/?lang=${zh?'zh':'en'}`;return}
   if(b.id==='copy') return desk.copy(b,instruction(state(),zh),'#text')
   if(b.id==='copySay') return navigator.clipboard.writeText(two(FRIEND[friend].say)).then(()=>{b.textContent=t('✓ 已複製','✓ Copied')},()=>getSelection().selectAllChildren($('.line')))
-  if(b.id==='lang') desk.switching(()=>{const P={product:['遮光窗簾','blackout curtains'],from:['基隆','Keelung'],to:['漢堡','Hamburg']};for(const k in P) if(P[k].includes(form[k])) form[k]=P[k][zh?1:0];zh=!zh;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
+  if(b.id==='lang') desk.switching(()=>{const P={product:['遮光窗簾','blackout curtains'],from:['基隆','Keelung'],to:['漢堡','Hamburg']};for(const k in P) if(!own.has(k)&&P[k].includes(form[k])) form[k]=P[k][zh?1:0];zh=!zh;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })
 draw()
