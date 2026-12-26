@@ -77,13 +77,46 @@
     <script src="/seo-lang.js?v=1" defer></script>
   </head>
   <body>
-    <div id="root">
-      <!-- Placeholder shown until React mounts, then replaced by the nav and light hero. -->
-      <div class="md:hidden" aria-hidden="true">
-        <header class="sticky top-0 z-50 border-b border-bone/15 bg-pine/95"><div class="mx-auto h-[68px] max-w-7xl"></div></header>
-        <section class="min-h-[calc(100svh-68px)] border-b border-line bg-bone"></section>
-      </div>
-    </div>
+    <div id="root"></div>
+    <template id="home-intro">
+      <header class="portfolio-header">
+        <nav class="mx-auto flex max-w-7xl items-center px-4 md:px-6">
+          <div class="portfolio-brand inline-flex items-center gap-[.45rem]">
+            <svg width="34" height="34" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle r="15"/><circle r="9"/>
+              <path d="M-10-10 10 10M-10 10 10-10M0-20 4-4 20 0 4 4 0 20-4 4-20 0-4-4Z"/>
+            </svg>
+            <span>Paul's Tradecraft<small data-copy="brand"></small></span>
+          </div>
+        </nav>
+      </header>
+      <main class="portfolio-hero relative isolate overflow-hidden">
+        <div class="hero-aurora" aria-hidden="true"></div>
+        <div class="portfolio-stage relative mx-auto max-w-7xl px-4 md:px-6">
+          <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <picture>
+              <source media="(min-width: 769px)" srcset="/images/hero-starport.webp" type="image/webp">
+              <img class="hero-starport" src="/images/hero-starport-mobile.webp" alt="" width="1536" height="1024" fetchpriority="high">
+            </picture>
+          </div>
+          <div class="portfolio-story relative">
+            <p class="hero-native" lang="en">AI-native <span aria-hidden="true">/</span> International Sales</p>
+            <h1 class="headline-metallic"><span></span></h1>
+            <div class="hero-experience">
+              <strong data-copy="byline"></strong>
+              <span data-copy="experience"></span>
+              <span data-copy="education"></span>
+            </div>
+            <p class="portfolio-intro" data-copy="sub"></p>
+            <p class="mt-4 font-semibold text-[var(--brass)] md:text-lg" data-copy="question"></p>
+            <div class="hero-brief">
+              <a class="hero-start"><span data-copy="start"></span><svg width="17" height="17" aria-hidden="true"><path d="M2 8.5H15M9 3l6 5.5L9 14" fill="none" stroke="currentColor"/></svg></a>
+              <a class="hero-proof"><span data-copy="proof"></span><svg width="17" height="17" aria-hidden="true"><path d="M3 14L14 3M4 3h10v10" fill="none" stroke="currentColor"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </template>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
