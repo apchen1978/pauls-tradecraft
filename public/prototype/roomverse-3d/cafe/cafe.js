@@ -4777,11 +4777,12 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         const disc = new THREE.RingGeometry(0, 0.143, 32, 4).rotateX(-Math.PI / 2).translate(px, SOIL_Y, pz), dp = disc.attributes.position.count, dc = new Float32Array(dp * 3);
         for (let i = 0; i < dp; i++) c2.set("#4a3526").offsetHSL(0, 0, (n2() - .5) * .06).toArray(dc, i * 3);
         disc.setAttribute("color", new THREE.Float32BufferAttribute(dc, 3)); disc.deleteAttribute("uv"); part("loungeDetail", disc); }
-      for (let i = 0; i < 6; i++) { const a = i * 1.9 + .4, d = .035 + (i % 3) * .03, pr = .008 + (i % 2) * .003;
-        detail(new THREE.SphereGeometry(pr, 6, 4).scale(1.2, .55, 1).translate(px + Math.cos(a) * d, SOIL_Y + pr * .3, pz + Math.sin(a) * d), i % 2 ? 0xa49a8c : 0xcfc6b8); }
-      for (let m = 0; m < 16; m++) { // mulch chips and a few pale pebbles on the soil
-        const ang = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * 0.125, pebble = m % 5 === 0;
-        detail(new THREE.SphereGeometry(pebble ? 0.011 : 0.014 + rnd() * 0.008, 6, 3).scale(1.2, 0.45, 0.9).rotateY(rnd() * 3).translate(px + Math.cos(ang) * rad, SOIL_Y + 0.004, pz + Math.sin(ang) * rad), pebble ? 0x8f887c : [0x5a4026, 0x4a3320, 0x6b5236][m % 3]);
+      // Paul 2026-12-27: dress the soil surface with a clean, natural layer of bright white/ivory river pebbles.
+      const whitePebbles = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe7e3db, 0xf5f1e8];
+      for (let m = 0; m < 44; m++) {
+        const ang = m * 2.399963 + (rnd() - 0.5) * 0.25, rad = 0.130 * Math.sqrt((m + 0.4) / 44);
+        const pr = 0.011 + rnd() * 0.0065;
+        detail(new THREE.SphereGeometry(pr, 6, 4).scale(1.18, 0.46, 0.92).rotateY(rnd() * Math.PI).translate(px + Math.cos(ang) * rad, SOIL_Y + pr * 0.34, pz + Math.sin(ang) * rad), whitePebbles[m % whitePebbles.length]);
       }
       // (no saucer: its inner floor lay exactly on the Lounge rug's surface and flickered on phones; Paul, 2026-11-16)
       // The narrow base meets the branch. Offset shoulders and a raised midrib give the blade a cupped silhouette.
@@ -4874,6 +4875,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       }
       pot.setAttribute("color", new THREE.BufferAttribute(pc, 3));
       const parts = [pot, colorize(new THREE.CircleGeometry(.0725, 24).rotateX(-Math.PI / 2).translate(0, .270, 0), 0x463321)], tips = [], base = new THREE.Vector3(0, .265, 0);
+      // Paul 2026-12-27: top the red-leaf pot beside the Chesterfield sofa with clean white/ivory river pebbles.
+      {
+        const whitePebbles = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe7e3db, 0xf5f1e8];
+        let pSeed = 23; const pRnd = () => ((pSeed = (pSeed * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 24; i++) {
+          const a = i * 2.399963, rad = 0.059 * Math.sqrt((i + 0.5) / 24), pr = 0.0075 + pRnd() * 0.0032;
+          parts.push(colorize(new THREE.SphereGeometry(pr, 6, 4).scale(1.18, 0.48, 0.92).rotateY(pRnd() * Math.PI).translate(Math.cos(a) * rad, 0.270 + pr * 0.36, Math.sin(a) * rad), whitePebbles[i % whitePebbles.length]));
+        }
+      }
       for (let i = 0; i < 6; i++) {
         const a = i * Math.PI * 2 / 6 + .18, r = .095 + (i % 3) * .014, tip = new THREE.Vector3(Math.cos(a) * r, 0.79 + i * .063, Math.sin(a) * r); tips.push(tip);
         const stem = new THREE.CylinderGeometry(.003, .006, base.distanceTo(tip), 6, 1).toNonIndexed(); stem.rotateZ(Math.PI / 2);

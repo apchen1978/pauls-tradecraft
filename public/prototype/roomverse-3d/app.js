@@ -5542,10 +5542,20 @@ let lanternMat = null;
     const pot=addPlantPart(potGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72}),"autumn-plant-pot");
     // Merge the dark soil with the stems: one material and one draw call.
     const tintGeometry=(geometry,hex)=>{const c=new THREE.Color(hex),n=geometry.attributes.position.count,colors=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(colors,i*3);geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));return geometry;};
-    // Recess the soil inside the thick rim; a dark narrow contact ring suggests ambient occlusion.
+    // Recess the soil inside the thick rim; a dark narrow contact ring suggests ambient occlusion, topped with a clean bed of white river pebbles (Paul 2026-12-27).
     const soilGeo=tintGeometry(new THREE.CircleGeometry(.0725,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.270,0),0x463321);
     const rimShadow=tintGeometry(new THREE.RingGeometry(.061,.073,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.2708,0),0x231a13);
-    const branches=[soilGeo,rimShadow]; const tips=[]; const base=new THREE.Vector3(0,.265,0);
+    const branches=[soilGeo,rimShadow];
+    {
+      const tones=[0xfaf8f3,0xf0ece3,0xffffff,0xe7e3db,0xf4f0e8];
+      let pSeed=19; const pRnd=()=>((pSeed=(pSeed*16807)%2147483647)/2147483647);
+      for(let i=0;i<28;i++){
+        const a=i*2.399963, rad=0.059*Math.sqrt((i+0.5)/28), pr=0.0075+pRnd()*0.0035;
+        const stone=new THREE.SphereGeometry(pr,6,4).toNonIndexed().scale(1.18,0.48,0.92).rotateY(pRnd()*Math.PI).translate(Math.cos(a)*rad,0.270+pr*0.36,Math.sin(a)*rad);
+        branches.push(tintGeometry(stone,tones[i%tones.length]));
+      }
+    }
+    const tips=[]; const base=new THREE.Vector3(0,.265,0);
     for(let i=0;i<6;i++) {
       const a=i*Math.PI*2/6+.18, r=.095+(i%3)*.014;
       const tip=new THREE.Vector3(Math.cos(a)*r,0.79+i*.063,Math.sin(a)*r); tips.push(tip);
@@ -5884,7 +5894,7 @@ let lanternMat = null;
     const stone = mergeVertices(rawStone);
     rawStone.dispose();
     stone.computeBoundingBox();
-    const tones = [0xede6d8, 0xd5cbbb, 0xf5efe2, 0xdedbd3, 0xe9dfce].map((hex) => new THREE.Color(hex));
+    const tones = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe8e4dc, 0xf5f1e8].map((hex) => new THREE.Color(hex));
     let gravelSeed = 31;
     const jitter = () => (gravelSeed = gravelSeed * 16807 % 2147483647) / 2147483647;
     const pebbles = [];
