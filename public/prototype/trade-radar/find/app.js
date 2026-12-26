@@ -1,6 +1,6 @@
 import { FOLLOW, instruction } from './prompt.js?v=2'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
-import { load, save } from '../lesson/deal.js?v=1'
+import { load, save, same, has, dependent, replaceDeal } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),copied=false
@@ -77,7 +77,14 @@ document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||desk.click(b)) return
   for(const k of ['product','market']) if(b.dataset[k]!==undefined){form[k]=b.dataset[k];$('#'+k).value=form[k];return fresh()}
-  if(b.id==='carry'){const client=$('#company')?.value.trim();save({product:form.product,market:form.market,special:form.special,...(client?{client}:{})});location.href=`../deal/?lang=${zh?'zh':'en'}`;return}
+  if(b.id==='carry'){
+    const part={product:form.product,market:form.market,special:form.special,client:$('#company')?.value.trim()||''}
+    const current=load()
+    const changed=!same(current,part)&&(has(current)||dependent(current))
+    if(changed&&!confirm(t('換新案件會清掉先前的查證和報價。確定換新案件？如只更正名稱，請取消並回小卡修改。','Start a new deal and clear previous checks and quotes? For spelling corrections cancel and edit the card.'))) return
+    if(!(changed?replaceDeal(part):save(part,deal))) return alert(t('無法儲存，請重新核對小卡。','Could not save. Check your card again.'))
+    location.href=`../deal/?lang=${zh?'zh':'en'}`;return
+  }
   if(b.id==='copy'){copied=true;return desk.copy(b,instruction(form,zh),'#text')}
   if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};form.product=swap(PRODUCTS,form.product);form.market=swap(MARKETS,form.market);zh=!zh;copied=false;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })
