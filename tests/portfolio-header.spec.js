@@ -141,3 +141,26 @@ for (const width of [390, 1440]) {
     });
   }
 }
+
+
+for (const width of [390, 1440]) {
+  for (const lang of ["zh", "en"]) {
+    test(`collection headings stay compact and reachable (${lang}, ${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const view of ["business", "lab", "english", "arts", "more"]) {
+        await page.goto(`/?lang=${lang}&view=${view}`);
+        const top = page.locator("[data-collection-header]");
+        await expect(top).toBeVisible();
+        await expect(top.getByRole("heading", { level: 1 })).toBeVisible();
+        const back = top.getByRole("link");
+        await expect(back).toHaveAttribute("href", `/?lang=${lang}#explore-work`);
+        const size = await top.boundingBox();
+        expect(size.height).toBeLessThanOrEqual(88);
+        expect((await back.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      await page.goto(`/?lang=${lang}`);
+      await expect(page.locator("[data-collection-header]")).toHaveCount(0);
+    });
+  }
+}
