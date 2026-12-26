@@ -84,3 +84,25 @@ for (const lang of ["zh", "en"]) {
     });
   }
 }
+
+for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
+  test(`About exposes the summary and the team case in reading order · ${lang} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto("/?lang=" + lang);
+    if (width === 390) await page.locator("header button[aria-expanded]").click();
+    await page.locator('header a[href="#about"]:visible').click();
+    const about = page.locator("#about");
+    const summary = about.locator('p + a[href*="onepager" i]');
+    await expect(summary).toBeInViewport({ ratio: 1 });
+    await expect(summary).toHaveAttribute("target", "_blank");
+    await expect(summary).toHaveAttribute("href", width === 390
+      ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`);
+    if (width === 390) await about.locator("summary").click();
+    const story = about.locator('.about-copy > p:first-child + a[href*="global-hub-playbook"]');
+    await expect(story).toBeVisible();
+    await expect(about.locator('a[href*="global-hub-playbook"]')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await story.click();
+    await expect(page).toHaveURL(new URL("/cases/global-hub-playbook/" + (lang === "en" ? "?lang=en" : ""), page.url()).href);
+  });
+}

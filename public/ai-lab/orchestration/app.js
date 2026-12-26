@@ -2,7 +2,7 @@
 // The trace is read from trace.jsonl and the four specs from agents/*.md, as used in the run.
 // First-visit reading order (Paul 2026-12-19, same pattern as the other four top works): a short guide,
 // the 30-second result up front, plain role names, and the raw English specs kept for technical readers at the end.
-import { buildReplay } from "./replay.js?v=2";
+import { buildReplay } from "./replay.js?v=3";
 
 const LEAD_URL = "https://apchen1978.github.io/overseas-lead-discovery-demo/";
 const AGENTS = ["researcher", "enricher", "qa", "writer"];
@@ -703,7 +703,14 @@ async function load() {
   } catch { state.trace = []; }
   renderTimeline(c);
   const replay = buildReplay(lang, state.trace);
-  if (replay) $("orch-summary-title").after(replay);
+  if (replay) {
+    const title = $("orch-summary-title");
+    title.after(replay.box);
+    const shortcut = h("button", "orch-review-link", lang === "zh" ? "為何排除另外 2 家？" : "Why were two left out?");
+    shortcut.type = "button";
+    shortcut.onclick = replay.showHumanReview;
+    title.parentElement.querySelector("li").append(shortcut);
+  }
   // Sections are drawn by script, so a link to one (e.g. #orch-rethink from AI Lab chapter 08) scrolls once they exist.
   if (location.hash) { try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" }); } catch {} }
   await Promise.all(AGENTS.map(async (name) => {
