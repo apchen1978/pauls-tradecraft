@@ -40,16 +40,6 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     }
     await expect(wellSaid.locator("img")).toHaveAttribute("loading", "lazy");
     await expect(wellSaid.locator("audio, video, iframe, canvas, [autoplay]")).toHaveCount(0);
-    await wellSaid.scrollIntoViewIfNeeded();
-    await expect.poll(() => wellSaid.locator("img").evaluate(img => img.complete && img.naturalWidth === 800)).toBe(true);
-    const geometry = await wellSaid.locator(".home-well-said-card").evaluate(card => {
-      const copy = card.querySelector(".home-well-said-copy").getBoundingClientRect();
-      const img = card.querySelector("img").getBoundingClientRect();
-      return { copyTop: copy.top, imgTop: img.top, copyRight: copy.right, imgLeft: img.left };
-    });
-    if (width === 390) expect(geometry.imgTop).toBeGreaterThan(geometry.copyTop);
-    else expect(geometry.imgLeft).toBeGreaterThanOrEqual(geometry.copyRight - 1);
-    if (out) await wellSaid.screenshot({ path: `${out}/well-said-${lang}-${width}.png` });
     await expect(page.locator("#explore-work a")).toHaveCount(6);
     await expect(page.locator("#showcase")).toHaveCount(0); // full collection stays on its own page
     const roomLinks = collection.locator(".home-immersive-room");
@@ -69,6 +59,16 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     expect(requests.filter(path => /\/roomverse-3d\/.*\.(js|glb|mp3|m4a|ogg)$|\/music-lounge\//i.test(path))).toEqual([]);
     expect(errors).toEqual([]);
     if (out) await collection.screenshot({ path: `${out}/home-${lang}-${width}-collection.png` });
+    await wellSaid.scrollIntoViewIfNeeded();
+    await expect.poll(() => wellSaid.locator("img").evaluate(img => img.complete && img.naturalWidth === 800)).toBe(true);
+    const geometry = await wellSaid.locator(".home-well-said-card").evaluate(card => {
+      const copy = card.querySelector(".home-well-said-copy").getBoundingClientRect();
+      const img = card.querySelector("img").getBoundingClientRect();
+      return { copyTop: copy.top, imgTop: img.top, copyRight: copy.right, imgLeft: img.left };
+    });
+    if (width === 390) expect(geometry.imgTop).toBeGreaterThan(geometry.copyTop);
+    else expect(geometry.imgLeft).toBeGreaterThanOrEqual(geometry.copyRight - 1);
+    if (out) await wellSaid.screenshot({ path: `${out}/well-said-${lang}-${width}.png` });
     await page.goto(`/?lang=${lang}#home-immersive-collection`);
     await expect(collection.getByRole("heading")).toBeInViewport();
     await expect(page.locator("#hero, #top").first()).toBeAttached();
