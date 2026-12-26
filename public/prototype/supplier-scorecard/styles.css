@@ -146,3 +146,14 @@
 #round-outcome strong{color:#ffdda3;font-size:19px}
 #round-outcome p{margin:5px 0;max-width:76ch}
 #round-outcome small{color:#c9ddd4}
+
+/* Tap targets: bigger hit areas, same look. Padding is cancelled by negative margin where it would move layout. */
+.portfolio-nav a,.masthead .brand{display:inline-flex;align-items:center;min-height:44px;margin-block:-8px}
+.judgment-teaser a,.answer-hint{position:relative}
+.judgment-teaser a::after,.answer-hint::after{content:"";position:absolute;left:0;right:0;top:50%;height:40px;transform:translateY(-50%)}
+.weights summary,.role-refs summary,.custom-compare summary{padding-block:12px;margin-block:-12px}
+.page-footer a,#related-links a{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px}
+.weight-row input[type=range]{height:40px;margin-block:-4px}
+.assumption-switch{min-height:44px}
+.custom-row input,.custom-row select{min-height:40px}
+@media(max-width:760px){.portfolio-nav a{margin-block:-4px}}
