@@ -2738,5 +2738,36 @@
         "sha256": "9841c6f38bcb529ec5f862d585e7928b5af82c32dfab963d97e0c367ba7758d3"
       }
     ]
+  },
+  {
+    "id": "sleeve-lights-at-the-landing",
+    "source": "docs/gallery/sources/sleeve-lights-at-the-landing.png",
+    "sourceSha256": "4edd300b0fe037aa346f861b17e4508fe7a3e17ed8a6a25290b0f9d4813ecbb5",
+    "derivatives": [
+      {
+        "file": "sleeve-lights-at-the-landing.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 428156,
+        "quality": 91,
+        "sha256": "b737b7b7e226a165de92934c5a1387711ccc03c5085a3475a61138af1b06affb"
+      },
+      {
+        "file": "sleeve-lights-at-the-landing-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 141558,
+        "quality": 86,
+        "sha256": "9d86059b1291b8232f14e1ee5bea087413ec004bfe5568e064205e1c6a2479f5"
+      },
+      {
+        "file": "sleeve-lights-at-the-landing-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 38454,
+        "quality": 80,
+        "sha256": "b68b9822395fe9b30f548f131aad9d040afc77b5ef60cf866ec0fb8b4bd9b3a7"
+      }
+    ]
   }
 ]
