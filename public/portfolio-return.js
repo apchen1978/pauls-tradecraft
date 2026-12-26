@@ -5,7 +5,7 @@
     garage: ["回創意孵化", "Digital Garage"],
     workshop: ["回日常工坊", "Everyday Workshop"],
     practical: ["回實用商務工具", "Practical tools"],
-    showcase: ["回沉浸典藏", "Showcase"],
+    showcase: ["回 AI 藝文特區", "AI Arts"],
     overseas: ["回延伸閱讀", "Further reading"],
     how: ["回延伸閱讀", "Further reading"],
     human: ["回 AI 協作", "AI collaboration"],

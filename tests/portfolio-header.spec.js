@@ -57,7 +57,7 @@ test("the menu contains the contact link; language stays a single zh/en control"
 });
 
 for (const width of [390, 1440]) {
-  for (const [lang, label] of [["zh", "藝文典藏"], ["en", "Arts collection"]]) {
+  for (const [lang, label] of [["zh", "AI 藝文特區"], ["en", "AI Arts"]]) {
     test(`arts collection is reachable from the collapsed menu at ${width}px (${lang})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?lang=${lang}`);

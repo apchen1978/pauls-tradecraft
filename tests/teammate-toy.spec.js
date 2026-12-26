@@ -230,12 +230,12 @@ test.describe("nav names", () => {
     await page.goto("/?lang=zh");
     await page.getByRole("button", { name: "開啟選單" }).click();
     const menu = page.locator("header");
-    await expect(menu.getByRole("link", { name: "沉浸典藏", exact: true })).toHaveAttribute("href", "#showcase");
+    await expect(menu.getByRole("link", { name: "AI 藝文特區", exact: true })).toHaveAttribute("href", "#showcase");
     await expect(menu.getByRole("link", { name: "商業作品", exact: true })).toHaveAttribute("href", "#works");
     await page.goto("/?lang=en");
     await page.getByRole("button", { name: "Open menu" }).click();
     const enMenu = page.locator("header");
-    await expect(enMenu.getByRole("link", { name: "Immersive Collection", exact: true })).toHaveAttribute("href", "#showcase");
+    await expect(enMenu.getByRole("link", { name: "AI Arts", exact: true })).toHaveAttribute("href", "#showcase");
     await expect(enMenu.getByRole("link", { name: "Business Works", exact: true })).toHaveAttribute("href", "#works");
   });
 });
@@ -254,9 +254,9 @@ test.describe("garage listing", () => {
       const showcase = page.locator("#showcase");
       const card = showcase.getByRole("heading", { name: "十二月的燈" });
       await expect(card).toBeVisible();
-      await expect(showcase.getByRole("heading", { level: 2 })).toHaveText("沉浸典藏");
+      await expect(showcase.getByRole("heading", { level: 2 })).toHaveText("走進房間，看畫，聽音樂");
       await expect(showcase.getByText("選一個你想走進去的場景，親手體驗人機協作的光影與節奏。")).toBeVisible();
-      await expect(showcase.getByText("從《街角的秘密》開始")).toBeVisible();
+      await expect(showcase.getByText("從 Room 04 上海·慢板開始")).toBeVisible();
       await expect(showcase.getByText("示範／成效未驗證。", { exact: true })).toHaveCount(0);
       await expect(showcase.getByText("走進照夜鎮，選選你的反應，遇見和你合拍的隊友。")).toBeVisible();
       await expect(showcase.getByText("看看自己在團隊裡，會怎麼陪大家完成一件事。")).toBeVisible();
@@ -278,9 +278,9 @@ test.describe("garage listing", () => {
       const enShowcase = page.locator("#showcase");
       const enCard = enShowcase.getByRole("heading", { name: "December Lights" });
       await expect(enCard).toBeVisible();
-      await expect(enShowcase.getByRole("heading", { level: 2 })).toHaveText("Immersive Collection");
+      await expect(enShowcase.getByRole("heading", { level: 2 })).toHaveText("Walk into a room, see the paintings, hear the music");
       await expect(enShowcase.getByText("Step into a scene that draws you in and experience human–AI craft firsthand.")).toBeVisible();
-      await expect(enShowcase.getByText("Try Secrets on the Corner")).toBeVisible();
+      await expect(enShowcase.getByText("Start with Room 04, Shanghai, Slowly")).toBeVisible();
       await expect(enShowcase.getByText("Demo / outcomes not validated.", { exact: true })).toHaveCount(0);
       await expect(enShowcase.getByText("Step into Nightglow, choose how you would respond, and meet your teammates.")).toBeVisible();
       await expect(enShowcase.getByText("Explore how you might help a team get something done.")).toBeVisible();

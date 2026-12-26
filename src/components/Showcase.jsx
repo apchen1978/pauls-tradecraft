@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
@@ -186,7 +186,7 @@ export default function Showcase() {
   return (
     <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line bg-white">
       <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-28 max-[768px]:py-1">
-        <p className="text-xs font-semibold tracking-[0.08em] text-amber md:text-sm max-[768px]:leading-[1.3]">{s.eyebrow}</p>
+        {s.eyebrow ? <p className="text-xs font-semibold tracking-[0.08em] text-amber md:text-sm max-[768px]:leading-[1.3]">{s.eyebrow}</p> : null}
         <h2 id="showcase-heading" className="mt-4 max-w-[10em] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-amber md:text-[3.5rem] max-[768px]:mt-1 max-[768px]:text-[1.875rem] max-[768px]:leading-[1.05]">
           {s.headline}
         </h2>
@@ -203,15 +203,16 @@ export default function Showcase() {
           </a>
         </p>
         {collection && (
-          <nav aria-label={lang === "en" ? "Arts collection directory" : "藝文典藏導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
+          <nav aria-label={lang === "en" ? "AI Arts directory" : "AI 藝文特區導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
             {[
+              // Same order as the sections below; these stay on this page, so the arrow points down (Paul 2026-12-25 review).
               ["#immersive-teaser", "ROOMVERSE"],
+              ["#showcase-short-film", collection.filmLabel],
               ["#showcase-gallery", lang === "en" ? "Gallery" : "畫廊"],
               ["#showcase-music", "Music Lounge"],
-              ["#showcase-short-film", collection.filmLabel],
             ].map(([href, label]) => (
               <a key={href} href={href} className="group inline-flex min-h-11 items-center justify-between gap-2 rounded-sm text-sm font-semibold text-[#f1e9da] transition-colors hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62] md:justify-start md:text-base">
-                {label}<ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
+                {label}<ArrowDown size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
               </a>
             ))}
           </nav>
