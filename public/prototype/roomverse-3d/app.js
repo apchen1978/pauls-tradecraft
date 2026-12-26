@@ -5685,7 +5685,6 @@ let lanternMat = null;
     const seatMat = new THREE.MeshPhysicalMaterial({ color: 0xc8b8a4, vertexColors: true, roughness: 0.92, map: fabricTex, sheen: 0.45, sheenRoughness: 0.68, sheenColor: new THREE.Color(0xfaf3e8) });
     const sagePillowMat = new THREE.MeshPhysicalMaterial({ color: 0x8ea080, roughness: 0.92, map: fabricTex, sheen: 0.48, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xeef2e6) });
     const slatePillowMat = new THREE.MeshPhysicalMaterial({ color: 0x768fa0, roughness: 0.92, map: fabricTex, sheen: 0.48, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xe4edf2) });
-    const throwMat = new THREE.MeshStandardMaterial({ color: 0xf0e9dc, roughness: 0.96, map: fabricTex, side: THREE.DoubleSide });
     const detailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
 
     const colorGeo = (geo, hex) => {
@@ -5771,22 +5770,6 @@ let lanternMat = null;
     makePillow(0.175, 0.165, 0.060, sagePillowMat, bx + 0.012, 0.605, bz - 0.48, 0.12);
     makePillow(0.170, 0.160, 0.058, slatePillowMat, bx + 0.012, 0.602, bz + 0.47, -0.14);
 
-    // Narrow draped cream knit throw over the front-right seat edge.
-    const tp = [], ti = [];
-    for (let r = 0; r <= 10; r++) {
-      const u = r / 10, x = bx - 0.325 + u * 0.355;
-      for (let c = 0; c <= 7; c++) {
-        const v = c / 7, z = bz - 0.02 + v * 0.28;
-        const drop = Math.max(0, (0.13 - u) / 0.13);
-        tp.push(x, 0.460 - drop * 0.095 + 0.004 * Math.sin(v * 15 + u * 5) - 0.006 * Math.sin(u * Math.PI), z);
-        if (r < 10 && c < 7) { const a = r * 8 + c; ti.push(a, a + 1, a + 8, a + 1, a + 9, a + 8); }
-      }
-    }
-    const throwGeo = new THREE.BufferGeometry();
-    throwGeo.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3));
-    throwGeo.setIndex(ti); throwGeo.computeVertexNormals();
-    addMesh(throwGeo, throwMat, "banquette-throw");
-
     // Soft contact shadow grounding the banquette on the hardwood floor.
     const shTex = canvasTex(128, 128, (ctx, w, h) => {
       const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.08, w / 2, h / 2, w * 0.48);
@@ -5840,15 +5823,6 @@ let lanternMat = null;
     const merged=new THREE.Mesh(softMerge(parts),bagMaterial);
     merged.name='room01-backpack-mesh';merged.castShadow=true;merged.receiveShadow=true;bag.clear();bag.add(merged);
     bag.name='room01-casual-backpack';scene.add(bag);casualBackpack=bag;
-    // A small fabric bear charm hangs from the bag, facing into the room.
-    const charm = new THREE.Group(); charm.name = 'backpack-bear-charm';
-    const cloth = new THREE.MeshStandardMaterial({color:0xeac5a8,roughness:1});
-    const dark = new THREE.MeshStandardMaterial({color:0x513c38,roughness:1});
-    function charmPart(r,x,y,z,mat=cloth) { const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);o.position.set(x,y,z);charm.add(o); }
-    charmPart(.025,0,0,0); charmPart(.020,0,.036,0); charmPart(.009,0,.052,-.014); charmPart(.009,0,.052,.014);
-    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,0,.039,-.019,dark); charmPart(.003,.007,.039,-.019,dark);
-    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,.035,6),dark);cord.position.set(0,.076,0);charm.add(cord);
-    charm.position.set(bagX + .04,.29,bagZ - .14);scene.add(charm);
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
