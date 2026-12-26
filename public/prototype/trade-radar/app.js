@@ -1,3 +1,4 @@
+import {openCard} from './opportunity.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { showFieldNotes } from './field-notes.js?v=auto'
@@ -5,7 +6,7 @@ import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk, triedMarkets } from './steps.js?v=5'
-import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=1'
+import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=auto'
 import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
 import { unmet } from './reasons.js?v=1'
 import { askOf } from './next-answer.js?v=2'
@@ -692,6 +693,20 @@ const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company
 const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
 // The terms as they stand on the page, for the sentence that explains a change.
 const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
+function updateCardLink(id,lead,route){
+  const el=$('cardLaunch')
+  el.hidden=!id||!lead
+  if(el.hidden){el.replaceChildren();el.onclick=null;return}
+  const terms=id==='uk'?document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.textContent:currentTrialAssumption(query.product)
+  if(!terms){el.hidden=true;el.onclick=null;return}
+  const why=route?.use?label(route.use):id==='uk'?t('The catalogue pairs umbrellas with backpacks. Verify who sources each item.','型錄有傘和背包套組，兩項產品的採購窗口要分開核對。'):label(lead.observation)||reason(lead)
+  el.innerHTML=`<div><b>${esc(lead.name)} · ${esc(label(lead.country))}</b><small>${t('Reason, first question and three checks','先查的原因、第一句問法和三件待辦')}</small></div>
+    <button type="button" class="take-opportunity">${t('Get my export card','帶走海外商機卡')} ↓</button>`
+  el.onclick=e=>{
+    if(e.target.closest('button'))openCard({id,zh,where:label(lead.country),company:lead.name,terms,why,ask:route?.next?label(route.next):firstAsk(id,lead)})
+  }
+}
+
 function terms() {
   const id=deskMarket(), uk=id==='uk'
   const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
@@ -732,6 +747,7 @@ function terms() {
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
+  updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id))
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
   showFieldNotes($('steps'), {
     id: guided && applied ? id : null, zh, easy,
