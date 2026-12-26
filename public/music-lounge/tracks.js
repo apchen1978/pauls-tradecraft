@@ -9,7 +9,7 @@ export const COPY = {
     credit: "Paul × AI 共同創作",
     hint: "挑一首，點了再聽。一次播放一首。",
     featured: "主打",
-    featuredNote: "打開下方選單，試試同一段旋律換成吉他或薩克斯風。",
+    featuredNote: "播放中也能換主奏，聽聽下一句的變化。",
     morning: "早晨",
     morningNote: "窗邊的第一道光。",
     afternoon: "午後",
@@ -48,7 +48,7 @@ export const COPY = {
     credit: "Paul × AI, co-created",
     hint: "Choose a track and press play. One track at a time.",
     featured: "Featured",
-    featuredNote: "Try the same phrase on guitar or saxophone with the selector below.",
+    featuredNote: "Change the lead as you listen. It comes in on the next phrase.",
     morning: "Morning",
     morningNote: "The first light at the window.",
     afternoon: "Afternoon",
@@ -171,8 +171,8 @@ export const TRACKS = [
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/gallery/assets/sleeve-brooklyn-windowsill-mobile.webp?v=2",
-    mood: { zh: "窗外的燈一盞盞亮起。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Electric piano rolls over a slow R&B groove. The bass slides into place, and the melody arrives just behind the beat." },
-    made: { zh: "這首 32 小節的曲子講一個傍晚：坐在布魯克林的窗台，看對街的燈一盞一盞亮起，整條街都亮的時候最熱鬧，然後夜慢慢安靜下來。開頭那句旋律像燈一盞一盞亮起，到第 17 小節整條街亮起來時原樣回來；全曲只有一個最高點，在第 21 小節，最後停在一個長長的低音 D。先是鋼琴和低音，接著電鋼琴、鼓、小提琴長音（CC0 取樣）和銅管依序加入，主奏音色可在卡片上換。", en: "This 32-bar piece is one evening on a Brooklyn windowsill: the lights across the street come on one by one, the street is fullest once it is all lit, and then the night grows quiet. The opening phrase rises like lamps coming on and returns unchanged at bar 17 when the whole street lights up; there is one high point, at bar 21, and it ends on one long low D. Piano and bass start alone, then electric piano, drums, sustained violins (CC0 samples) and horns join in turn, and the lead voice can be changed on the card." },
+    mood: { zh: "晨光爬上窗台。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Morning light on the sill. Electric piano rolls over a slow R&B groove, the melody just behind the beat." },
+    made: { zh: "這首 32 小節的曲子講一個早晨：坐在布魯克林的窗台，看陽光一格一格爬上對街的紅磚牆，整條街都照亮的時候最亮，然後光慢慢移開，屋裡安靜下來。開頭那句旋律像光一格一格往上爬，到第 17 小節整條街照亮時原樣回來；全曲只有一個最高點，在第 21 小節，最後停在一個長長的低音 D。先是鋼琴和低音，接著電鋼琴、鼓、小提琴長音（CC0 取樣）和銅管依序加入，主奏音色可在卡片上換。", en: "This 32-bar piece is one morning on a Brooklyn windowsill: sunlight climbs the brick wall across the street, the street is brightest once it is all lit, and then the light moves on and the room goes quiet. The opening phrase climbs like the light and returns unchanged at bar 17 when the whole street is lit; there is one high point, at bar 21, and it ends on one long low D. Piano and bass start alone, then electric piano, drums, sustained violins (CC0 samples) and horns join in turn, and the lead voice can be changed on the card." },
   },
   {
     id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/gallery/assets/sleeve-adagio-mobile.webp?v=2",

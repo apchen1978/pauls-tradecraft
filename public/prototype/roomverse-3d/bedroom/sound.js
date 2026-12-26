@@ -197,13 +197,13 @@ const HOOK_V2_STRENGTH = {
 // The harmony at the peak (Paul 2026-11-27: borrow a chord there, or add a turnaround). Bar 19 turns Am7 into A7(b9), the dominant that pulls the line up to the high A over Dm9 at bar 20 (the same chord Series Night uses before its wave);
 // bar 21 turns G13 into Bbmaj7, a chord borrowed from the minor key, which falls to C on the next bar and gives the descent a bitter-sweet colour. The beat, the bass pattern and the comp rhythm stay as they were.
 const CLIMAX_CHORDS = { 19: { bass: 45, comp: [55, 58, 61, 64] }, 21: { bass: 46, comp: [58, 62, 65, 69] } }; // A7(b9): G Bb C# E over A; Bbmaj7: Bb D F A
-// Take 2 of side A. The story in one sentence: at dusk you sit on a Brooklyn windowsill and watch the lights across the street come on one by one; when the whole street is lit it is
-// at its fullest, and then the night slowly goes quiet. The instruments come in one after another (the piano chords and the bass, then the hats and the electric piano, then the drums with the tune at bar 4,
+// Take 2 of side A. The story in one sentence: in the morning you sit on a Brooklyn windowsill and watch the sunlight climb the brick wall across the street; when the whole street is lit
+// it is at its brightest, and then the light moves on and the room goes quiet. The instruments come in one after another (the piano chords and the bass, then the hats and the electric piano, then the drums with the tune at bar 4,
 // a soft pad at bar 8, then at bar 16 the light comes on: sub, strings and horns), and leave the same way. The tune is written note by note. Its opening phrase (bars 4 to 7, three notes rising like
-// lamps coming on: A C D, then E G B) comes back unchanged at bar 16 and its first bar once more at bar 24. The one high note of the piece is the A at bar 20; bars 14 and 15 hold back before it.
+// the light climbing: A C D, then E G B) comes back unchanged at bar 16 and its first bar once more at bar 24. The one high note of the piece is the A at bar 20; bars 14 and 15 hold back before it.
 // The last bar is one long low D. [step, midi, length in steps], keyed by the bar's place in the 32 (bars cycle Dm9, G13, Cmaj9, Am7; bar 19 is A7(b9) and bar 21 Bbmaj7).
 const WINDOW_THEME = [
-  [[2, 69, 2], [4, 72, 2], [6, 74, 6], [13, 72, 3]],   // Dm9: A C D, then C (the first lamps)
+  [[2, 69, 2], [4, 72, 2], [6, 74, 6], [13, 72, 3]],   // Dm9: A C D, then C (the first light)
   [[0, 71, 4], [6, 67, 2], [8, 69, 8]],                // G13: B, G A
   [[2, 64, 2], [4, 67, 2], [6, 71, 6], [13, 69, 3]],   // Cmaj9: E G B, then A (the same rising shape one step on)
   [[0, 69, 4], [6, 67, 2], [8, 64, 8]],                // Am7 (A7 at bar 19): A G E, no C so it sits on both chords
@@ -223,7 +223,7 @@ const WINDOW_TUNE = {
   21: [[0, 77, 6], [8, 74, 4], [12, 70, 4]],                           // Bbmaj7: F D Bb, falling away
   22: [[2, 72, 2], [4, 71, 2], [6, 67, 6], [13, 69, 3]],               // Cmaj9: C B G, then A
   23: [[0, 69, 8], [10, 64, 6]],                                       // Am7: A, E
-  24: WINDOW_THEME[0],                                                 // Dm9: the first lamps once more, quietly
+  24: WINDOW_THEME[0],                                                 // Dm9: the first light once more, quietly
   25: [[0, 71, 6], [8, 67, 8]],                                        // G13: B G
   26: [[4, 64, 2], [6, 67, 8]],                                        // Cmaj9: E G
   27: [[8, 69, 8]],                                                    // Am7: A
