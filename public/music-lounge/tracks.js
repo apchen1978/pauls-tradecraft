@@ -10,6 +10,7 @@ export const COPY = {
     hint: "挑一首，點了再聽。一次播放一首。",
     featured: "主打",
     featuredNote: "目前寫得最完整的一首，從頭聽到尾最好。",
+    voiceNote: "播放中也能換主奏，聽聽下一句的變化。",
     morning: "早晨",
     morningNote: "窗邊的第一道光。",
     afternoon: "午後",
@@ -49,6 +50,7 @@ export const COPY = {
     hint: "Choose a track and press play. One track at a time.",
     featured: "Featured",
     featuredNote: "The most complete piece so far. Best heard from start to finish.",
+    voiceNote: "Change the lead as you listen. It comes in on the next phrase.",
     morning: "Morning",
     morningNote: "The first light at the window.",
     afternoon: "Afternoon",
@@ -171,7 +173,7 @@ export const TRACKS = [
   },
   {
     id: "brooklyn-windowsill", title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" }, rooms: ["Room 02", "Room 03"], engine: "bedroom", index: 0, cover: "/gallery/assets/sleeve-brooklyn-windowsill-mobile.webp?v=2",
-    mood: { zh: "窗外的燈一盞盞亮起。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Electric piano rolls over a slow R&B groove. The bass slides into place, and the melody arrives just behind the beat." },
+    mood: { zh: "晨光爬上窗台。電鋼琴鋪開和弦，低音滑進下一拍，旋律慢半步才跟上。", en: "Morning light on the sill. Electric piano rolls over a slow R&B groove, the melody just behind the beat." },
     made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音。旋律不是一條連續的線，而是短短的點綴與呼應，兩遍用不同的音並刻意慢半拍，主奏音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, and the bass glides to the next root every fourth bar. The melody is short ornaments and answers rather than a continuous line, with different notes on each pass played a little behind the beat, and the lead voice can be changed on the card. Two bars land on D, 32 bars in all." },
   },
   {

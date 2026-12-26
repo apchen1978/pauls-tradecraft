@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=night24";
+import { COPY, TRACKS } from "./tracks.js?v=press1-versions";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -34,8 +34,10 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
-$("library-title").textContent = lang === "en" ? "All tracks" : "全部曲目";
+$("library-title").textContent = lang === "en" ? "Listen by time of day" : "依時段選曲";
 $("recent-title").textContent = lang === "en" ? "Recent releases" : "近期作品";
+$("to-recent").textContent = lang === "en" ? "Recent" : "近期作品";
+$("to-library").textContent = lang === "en" ? "By time" : "依時段";
 $("samples").innerHTML = (lang === "en" ? "Edited and mixed samples" : "取樣經剪輯與混音") +
   ' · <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano ↗</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0 ↗</a> · VCSL / VSCO 2 CE · Versilian Studios, Sam Gossner, Simon Dalzell, Elan Hickler · CC0';
 $("library-nav").setAttribute("aria-label", lang === "en" ? "Browse by time of day" : "依時段找音樂");
@@ -127,6 +129,7 @@ for (const [step, control] of [[-1, bar.prev], [1, bar.next]]) {
 function showBar(track, statusText) {
   bar.kicker.textContent = copy.nowPlaying;
   bar.title.textContent = track.title[lang];
+  bar.title.href = "#" + track.id;
   bar.status.textContent = statusText;
   barTrack = track;
   bar.stop.hidden = false;
@@ -148,6 +151,7 @@ function hideBar() {
   const focusTransport = [bar.stop, bar.prev, bar.next].includes(document.activeElement);
   bar.kicker.textContent = lang === "en" ? "Ready to play" : "待播放";
   bar.title.textContent = barTrack.title[lang];
+  bar.title.href = "#" + barTrack.id;
   bar.thumb.style.backgroundImage = `url("${barTrack.cover}")`;
   bar.status.textContent = "";
   bar.stop.hidden = bar.prev.hidden = bar.next.hidden = true;
@@ -578,14 +582,13 @@ function makeTrackCard(track) {
   made.className = "track-made";
   made.textContent = track.made[lang];
   notes.append(summary);
-  if (featured) notes.append($("featured-note"));
   notes.append(made);
+  if (featured) top.append($("featured-note")); // why this piece leads, under its Play row
 
   const status = document.createElement("p");
   status.className = "track-status";
   status.setAttribute("role", "status");
   statuses.set(track.id, status);
-  const extras = [];
   if (track.id === "brooklyn-windowsill") {
     const pick = document.createElement("div");
     pick.className = "voice-pick";
@@ -605,12 +608,21 @@ function makeTrackCard(track) {
       brooklynLead = select.value;
       if (active?.track.id === track.id) active.handle.player.setLead?.(brooklynLead); // takes effect from the next notes
     });
-    pick.append(label, select);
-    extras.push(pick);
+    // Main #2062: the hint about changing the lead sits with the lead control on Brooklyn's card.
+    const voiceNote = document.createElement("p");
+    voiceNote.className = "voice-note";
+    voiceNote.textContent = copy.voiceNote;
+    pick.append(label, select, voiceNote);
+    top.append(pick);
   }
   if (track.rooms.length) notes.append(roomBlock);
-  notes.append(...extras);
-  item.append(cover, top, notes);
+  const liner = document.createElement("div");
+  liner.className = "liner";
+  liner.append(notes);
+  if (painting) liner.append(painting);
+  // On a card that is not featured, Brooklyn's lead control sits with the notes so it lines up with the text, not the cover.
+  const leadPick = top.querySelector(".voice-pick");
+  if (leadPick && !featured) liner.append(leadPick);
   if (VERSIONS[track.id]) {
     const versions = document.createElement("details");
     versions.className = "versions";
@@ -620,9 +632,9 @@ function makeTrackCard(track) {
     const list = document.createElement("ul");
     list.append(...VERSIONS[track.id].map((id) => makeVersionRow(byId.get(id))));
     versions.append(label, list);
-    item.append(versions);
+    liner.append(versions);
   }
-  if (painting) item.append(painting);
+  item.append(cover, top, liner);
   item.append(status);
   return item;
 }
@@ -685,6 +697,11 @@ for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"
   const link = document.createElement("a");
   link.href = "#" + id;
   link.textContent = byId.get(id).title[lang];
+  const sleeve = document.createElement("img");
+  sleeve.src = byId.get(id).cover;
+  sleeve.alt = "";
+  sleeve.width = sleeve.height = 52;
+  link.prepend(sleeve);
   picks.append(link);
 }
 $("featured-list").after(picks);

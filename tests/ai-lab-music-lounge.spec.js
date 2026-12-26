@@ -8,6 +8,25 @@ const evidence = path.resolve("docs/qa/ai-lab-music-lounge");
 const otherTakes = { "morning-pour-extended": "morning-pour", "sunday-waltz-extended": "sunday-waltz", "bund-swing-no-trumpet": "bund-swing" };
 const cardTracks = musicTracks.filter(track => !otherTakes[track.id]);
 
+test("the lead control is on the sleeve and the player returns to its track without starting audio", async ({ page }) => {
+  for (const [lang, width, height] of [["en", 320, 640], ["zh", 390, 844], ["en", 1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/music-lounge/?lang=" + lang);
+    const play = page.locator("#featured-list .play-button");
+    await expect(play).toBeInViewport({ ratio: 1 });
+    const box = await play.boundingBox();
+    expect(box.y + box.height).toBeLessThan((await page.locator("#player-bar").boundingBox()).y);
+    await expect(page.locator("#voice-brooklyn")).toBeVisible();
+    await page.locator("#voice-brooklyn").selectOption("guitar");
+    await page.locator("#to-recent").press("Enter");
+    await expect(page.locator("#recent-title")).toBeInViewport();
+    await page.locator("#player-title").press("Enter");
+    await expect(play).toBeInViewport();
+    await expect(page.locator("#voice-brooklyn")).toHaveValue("guitar");
+    await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+  }
+});
+
 test("AI Lab links to the bilingual Music Lounge", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ai-lab/?lang=zh");

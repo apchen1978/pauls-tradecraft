@@ -4128,52 +4128,127 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (let i = 0; i < 4; i++) slab("paper", [spikeX - 0.025, spikeX + 0.025], [T + 0.012 + i * 0.012, T + 0.0138 + i * 0.012], [spikeZ - 0.02 + (i % 2) * 0.006, spikeZ + 0.02 + (i % 2) * 0.006], { tile: 1 });
     registerSupport("bar-receipt-spike", "rest", { base: { x: spikeX, y: T, z: spikeZ, radius: 0.03 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
 
-    // Paul 2026-12-27: morning-rush takeaway kraft paper bag (with vermilion sun emblem & golden arc) + two branded takeaway cups at the counter pickup zone.
+    // Paul 2026-12-27: authentic tapered V-gusset kraft paper takeaway bag ("Paul's" printed emblem) + two branded takeaway cups, positioned cleanly right of the WiFi card, payment pad & counter note, and left of the pastry case.
     {
-      const bagX = 1.04, bagZ = -0.49, bagYaw = 0.22;
-      const bw = 0.148, bh = 0.185, bd = 0.088;
+      const bagX = 1.115, bagZ = -0.60, bagYaw = 0.10;
+      const bwBot = 0.132, bwTop = 0.128, bdBot = 0.074, bdTop = 0.044, bh = 0.172;
       const bagPlace = (g) => g.rotateY(bagYaw).translate(bagX, T, bagZ);
-      // Cream kraft paper bag body with slightly tapered sides & subtle top rim fold.
-      part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(bw, bh, bd).translate(0, bh / 2, 0)), 0xefe5d0), { tile: 1 });
-      part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(bw + 0.002, 0.012, bd + 0.002).translate(0, bh - 0.006, 0)), 0xe2d4b8), { tile: 1 });
-      // Dark interior opening recess at top of bag.
-      part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(bw - 0.014, 0.004, bd - 0.014).translate(0, bh - 0.001, 0)), 0x9b8668), { tile: 1 });
-      // Side gusset fold creases.
-      for (const sx of [-1, 1]) {
-        part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(0.003, bh - 0.02, 0.006).translate(sx * (bw / 2 + 0.0005), bh / 2, 0)), 0xcbb99a), { tile: 1 });
-      }
-      // Twin twisted kraft paper loop handles (front & back faces).
-      for (const sz of [-1, 1]) {
-        const hz = sz * (bd / 2 - 0.012);
-        const hPts = [
-          [-0.032, bh - 0.006, hz], [-0.034, bh + 0.034, hz], [-0.018, bh + 0.058, hz],
-          [0, bh + 0.064, hz], [0.018, bh + 0.058, hz], [0.034, bh + 0.034, hz], [0.032, bh - 0.006, hz],
-        ];
-        part("loungeDetail", colorize(bagPlace(tubeGeometry(hPts, 0.0028, 16, 5)), 0xc7ab7e), { tile: 1 });
-      }
-      // Signature vermilion-orange sun circle + thin golden arc emblem on front face (+z).
-      const fz = bd / 2 + 0.0012;
-      part("loungeDetail", colorize(bagPlace(new THREE.CylinderGeometry(0.036, 0.036, 0.0015, 22).rotateX(Math.PI / 2).translate(0, bh * 0.48, fz)), 0xd94426), { tile: 1 });
-      part("gold", bagPlace(new THREE.TorusGeometry(0.045, 0.0022, 4, 24, Math.PI * 1.45).rotateZ(0.65).translate(0, bh * 0.48, fz + 0.0006)), { tile: 1 });
-      addContactShadow(bagX, bagZ, bw + 0.05, bd + 0.05, T + 0.0006);
-      registerSupport("bar-morning-takeaway-bag", "rest", { base: { x: bagX, y: T, z: bagZ, radius: 0.078 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
 
-      // Two branded morning-rush takeaway coffee cups beside the bag (cream cup + vermilion belly-band sleeve + coffee-bean dot + white snap lid).
+      // Build a hollow, tapered kraft paper bag shell with pinched inward V-gusset side folds & subtle paper-crease vertex shading (reads as crisp folded paper, never a wooden block).
+      const buildPaperBagShell = (inset = 0, yStart = 0.001, yEnd = bh, isInner = false) => {
+        const rows = 5;
+        const ringPts = (t) => {
+          const w = (bwBot + (bwTop - bwBot) * t) / 2 - inset;
+          const d = (bdBot + (bdTop - bdBot) * t) / 2 - inset;
+          // Inward V-gusset crease on both left/right sides (deepest near mid-top).
+          const gusset = (0.011 + 0.008 * t) * (isInner ? 0.85 : 1);
+          // Subtle soft outward belly bulge on the front/back paper faces near lower third.
+          const belly = Math.sin(t * Math.PI) * (1 - t * 0.45) * 0.0038;
+          return [
+            [-w, d + belly * 0.3], [0, d + belly], [w, d + belly * 0.3],
+            [w - gusset, 0],
+            [w, -d - belly * 0.3], [0, -d - belly], [-w, -d - belly * 0.3],
+            [-w + gusset, 0],
+          ];
+        };
+        const pos = [], cols = [], idx = [];
+        const basePaper = new THREE.Color(isInner ? 0xc7b89c : 0xf6efe0);
+        const foldShade = new THREE.Color(isInner ? 0x99896e : 0xd3c4aa);
+        const bottomCrease = new THREE.Color(isInner ? 0x8e7e64 : 0xddd0b8);
+        const tmp = new THREE.Color();
+        const perRing = 8;
+        for (let r = 0; r <= rows; r++) {
+          const t = r / rows, y = yStart + t * (yEnd - yStart);
+          const pts = ringPts(t);
+          for (let k = 0; k < perRing; k++) {
+            const [px, pz] = pts[k];
+            pos.push(px, y, pz);
+            // Darken the pinched V-gusset valleys (k = 3, 7) and crisp base fold so paper creases pop naturally.
+            const isGusset = k === 3 || k === 7;
+            if (isGusset) tmp.copy(foldShade);
+            else tmp.copy(bottomCrease).lerp(basePaper, Math.min(1, 0.25 + t * 0.85));
+            if (isInner) tmp.multiplyScalar(0.74 + 0.26 * t);
+            cols.push(tmp.r, tmp.g, tmp.b);
+          }
+          if (r < rows) {
+            for (let k = 0; k < perRing; k++) {
+              const next = (k + 1) % perRing;
+              const a = r * perRing + k, b = r * perRing + next;
+              const c = (r + 1) * perRing + k, d = (r + 1) * perRing + next;
+              if (isInner) idx.push(a, c, b, b, c, d);
+              else idx.push(a, b, c, b, d, c);
+            }
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      };
+      // Outer paper wall, inner hollow paper cavity, crisp paper floor, and thin folded top rim.
+      part("loungeDetail", bagPlace(buildPaperBagShell(0, 0.0005, bh, false)), { tile: 1 });
+      part("loungeDetail", bagPlace(buildPaperBagShell(0.0022, 0.012, bh, true)), { tile: 1 });
+      part("loungeDetail", colorize(bagPlace(new THREE.PlaneGeometry(bwBot - 0.006, bdBot - 0.006).rotateX(-Math.PI / 2).translate(0, 0.014, 0)), 0xa8977c), { tile: 1 });
+      // Thin folded paper top rim lip connecting outer & inner paper walls.
+      for (const sz of [-1, 1]) {
+        part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(bwTop, 0.0028, 0.0032).translate(0, bh - 0.001, sz * (bdTop / 2 - 0.0012))), 0xfaf5ea), { tile: 1 });
+      }
+      // Subtle paper-glue reinforcement patches inside the upper rim where the handles attach.
+      for (const sz of [-1, 1]) {
+        part("loungeDetail", colorize(bagPlace(new THREE.BoxGeometry(0.068, 0.022, 0.0018).translate(0, bh - 0.016, sz * (bdTop / 2 - 0.0032))), 0xe5d8c0), { tile: 1 });
+      }
+      // Delicate twin twisted kraft-paper cord handles with a slight natural lean.
+      for (const sz of [-1, 1]) {
+        const hz = sz * (bdTop / 2 - 0.0035), leanZ = sz * 0.006;
+        const hPts = [
+          [-0.026, bh - 0.010, hz], [-0.028, bh + 0.026, hz + leanZ * 0.5], [-0.015, bh + 0.048, hz + leanZ],
+          [0, bh + 0.053, hz + leanZ * 1.1], [0.015, bh + 0.048, hz + leanZ], [0.028, bh + 0.026, hz + leanZ * 0.5], [0.026, bh - 0.010, hz],
+        ];
+        part("loungeDetail", colorize(bagPlace(tubeGeometry(hPts, 0.0020, 14, 5)), 0xcab086), { tile: 1 });
+      }
+      // Boutique printed "Paul's" serif emblem flush along the upper-middle tapered front paper face (+z), cleanly visible above the two takeaway cups.
+      const frontTilt = Math.atan2((bdBot - bdTop) / 2, bh);
+      const emblemT = 0.58, emblemY = bh * emblemT;
+      const emblemZ = (bdBot / 2 + (bdTop - bdBot) / 2 * emblemT) + 0.0036;
+      {
+        const logoCanvas = document.createElement("canvas"); logoCanvas.width = 256; logoCanvas.height = 144;
+        const lg = logoCanvas.getContext("2d");
+        lg.clearRect(0, 0, 256, 144);
+        lg.strokeStyle = "#b08448"; lg.lineWidth = 3;
+        lg.beginPath(); lg.moveTo(46, 26); lg.lineTo(210, 26); lg.moveTo(46, 118); lg.lineTo(210, 118); lg.stroke();
+        lg.fillStyle = "#3a2216"; lg.textAlign = "center"; lg.textBaseline = "middle";
+        lg.font = "italic 700 66px Georgia, 'Times New Roman', serif";
+        lg.fillText("Paul's", 128, 66);
+        lg.fillStyle = "#7b4e32"; lg.font = "600 17px Georgia, 'Times New Roman', serif";
+        lg.fillText("SLOW CAFE", 128, 102);
+        const logoTex = new THREE.CanvasTexture(logoCanvas);
+        logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8;
+        const logoGeo = bagPlace(new THREE.PlaneGeometry(0.094, 0.053).rotateX(-frontTilt).translate(0, emblemY, emblemZ));
+        const logoMesh = new THREE.Mesh(logoGeo, new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+        logoMesh.name = "bar-takeaway-bag-logo";
+        scene.add(logoMesh);
+      }
+      addContactShadow(bagX, bagZ, bwBot + 0.045, bdBot + 0.045, T + 0.0006);
+      registerSupport("bar-morning-takeaway-bag", "rest", { base: { x: bagX, y: T, z: bagZ, radius: 0.072 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
+
+      // Two branded morning-rush takeaway cups placed cleanly in front of the bag (well clear of the WiFi card, payment pad, counter note, and pastry case).
       [
-        [0.835, -0.475],
-        [0.915, -0.515],
+        [1.080, -0.445],
+        [1.152, -0.460],
       ].forEach(([cx, cz], idx) => {
         const cupH = 0.092;
-        part("paper", new THREE.CylinderGeometry(0.031, 0.023, cupH, 18).translate(cx, T + cupH / 2, cz), { tile: 1 });
+        part("paper", new THREE.CylinderGeometry(0.030, 0.022, cupH, 18).translate(cx, T + cupH / 2, cz), { tile: 1 });
         // Vermilion-red belly-band sleeve.
-        part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0294, 0.0262, 0.038, 18, 1, true).translate(cx, T + 0.048, cz), 0xc93822), { tile: 1 });
+        part("loungeDetail", colorize(new THREE.CylinderGeometry(0.0285, 0.0254, 0.038, 18, 1, true).translate(cx, T + 0.048, cz), 0xc93822), { tile: 1 });
         // Minimal dark espresso bean mark on front of sleeve.
-        part("loungeDetail", colorize(new THREE.SphereGeometry(0.0052, 8, 6).scale(0.75, 1.25, 0.45).translate(cx, T + 0.048, cz + 0.0278), 0x3b2216), { tile: 1 });
+        part("loungeDetail", colorize(new THREE.SphereGeometry(0.0050, 8, 6).scale(0.75, 1.25, 0.45).translate(cx, T + 0.048, cz + 0.0268), 0x3b2216), { tile: 1 });
         // Crisp white snap-on dome lid.
-        part("paper", new THREE.CylinderGeometry(0.0332, 0.0332, 0.007, 18).translate(cx, T + cupH + 0.003, cz), { tile: 1 });
-        part("paper", new THREE.CylinderGeometry(0.0285, 0.0318, 0.009, 18).translate(cx, T + cupH + 0.0105, cz), { tile: 1 });
-        addContactShadow(cx, cz, 0.068, 0.068, T + 0.0006);
-        registerSupport(`bar-morning-takeaway-cup-${idx}`, "rest", { base: { x: cx, y: T, z: cz, radius: 0.025 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
+        part("paper", new THREE.CylinderGeometry(0.0322, 0.0322, 0.007, 18).translate(cx, T + cupH + 0.003, cz), { tile: 1 });
+        part("paper", new THREE.CylinderGeometry(0.0276, 0.0308, 0.009, 18).translate(cx, T + cupH + 0.0105, cz), { tile: 1 });
+        addContactShadow(cx, cz, 0.066, 0.066, T + 0.0006);
+        registerSupport(`bar-morning-takeaway-cup-${idx}`, "rest", { base: { x: cx, y: T, z: cz, radius: 0.024 }, surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: T } });
       });
     }
   }
