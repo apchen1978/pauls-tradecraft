@@ -153,3 +153,40 @@ for(const width of [390,1440]) for(const lang of ['zh','en']) test('identity rev
     await expect(page.locator('#'+id)).toContainText('Demo B')
   }
 })
+
+for (const lang of ['zh','en']) for (const width of [320,390,1440]) {
+  test('unanswered payment keeps the verdict at ask · '+lang+' '+width, async ({page})=>{
+    await page.setViewportSize({width,height:844})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.goto(R+'deal/?lang='+lang)
+    const label=lang==='zh'?'先問清楚，再決定':'Ask more first'
+    const question=lang==='zh'?'第一單，您希望怎麼付款？':'How would you like to pay for the first order?'
+    const checkOpen=async()=>{
+      await expect(page.locator('#progress')).toContainText('5 / 6')
+      for(const selector of ['#next .verdict','.peek b','#paper .verdict']){
+        await expect(page.locator(selector)).toHaveText(label)
+        await expect(page.locator(selector)).toHaveClass(/ask/)
+      }
+      await expect(page.locator('#next .line')).toContainText(question)
+      await expect(page.locator('#next .files a, #paper .files a')).toHaveCount(0)
+      if(width<900) await expect(page.locator('.peek')).toBeVisible()
+      await page.emulateMedia({media:'print'})
+      await expect(page.locator('#paper .verdict')).toBeVisible()
+      await page.emulateMedia({media:'screen'})
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    for(const k of ['reach','fit','volume','power','reorder']) await set(page,k,5)
+    for(const k of ['fit','volume','power']) await page.check('[data-known='+k+']')
+    await checkOpen()
+    await set(page,'pay',5)
+    await expect(page.locator('#next .verdict')).toHaveText(label)
+    await page.check('[data-known=pay]')
+    await expect(page.locator('#next .verdict')).toHaveClass(/go/)
+    await set(page,'pay',0)
+    await checkOpen()
+    await page.reload()
+    await checkOpen()
+    await set(page,'pay',1)
+    await expect(page.locator('#next .verdict')).toHaveClass(/hold/)
+  })
+}
