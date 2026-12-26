@@ -43,3 +43,8 @@ body{--ink:#40232a;--accent:#8b343c;--paper:#fbf5ec;--tone:#f3e8db;--muted:#6251
   .open nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
   .open nav a{font-size:17px}
 }
+
+.open .play-this{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:8px 16px;border-radius:9px;background:var(--accent);color:#fff;font:700 16px/1.45 system-ui,sans-serif;text-decoration:none}
+.open .play-this:hover{text-decoration:underline}
+.open .play-this:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media print{.open .play-this{display:none}}
