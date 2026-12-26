@@ -1,5 +1,7 @@
-import { samples, validLot, sendLot, costs as LINE } from './lot.js?v=auto'
-import { approved, setApproval, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=2'
+import { renderReview } from './review.js?v=auto'
+import { snapshot, restore } from './review-model.js?v=auto'
+import { samples, validLot, sendLot, rememberStation, takeReturn, costs as LINE } from './lot.js?v=auto'
+import { approved, setApproval, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=auto'
 import { instruction, read, ask } from './run.js?v=2'
 
 const params=new URLSearchParams(location.search)
@@ -32,6 +34,24 @@ const MORE={
   ship:l=>[[`/prototype/before-sailing/?lang=${l}`,t('離港之前','Before Sailing'),t('晚收錢 30 天，要多墊多少','Paid 30 days late: how much more do you put up?')],[`/prototype/one-container-12-steps/?lang=${l}`,t('出海前的 12 步','12 Steps Before One Container Ships'),t('一個貨櫃離港前的每一步','Every step before one container leaves')]]
 }
 let c,stop='find',shown=''
+let orderId, fxEstimate
+
+function nextOrder() {
+  orderId = crypto.randomUUID()
+  fxEstimate = null
+  c.choices.closed = []
+  setApproval(c, false)
+  c.choices.sample = null
+  c.choices.contact = null
+  stop = 'deal'
+  draw()
+  $('.review-start').focus({ preventScroll: true })
+  $('.review-start').scrollIntoView({ block: 'start' })
+  const note = document.createElement('p')
+  note.className = 'review-next'
+  note.textContent = t('下一筆先沿用原條件。試著改單價或數量，再看預留後剩多少。買方與樣品須重新確認。','The next order starts with the same terms. Try another price or quantity. Recheck buyer and sample approvals.')
+  $('#review-host').append(note)
+}
 
 const src=id=>c.sources.find(s=>s.id===id)
 const cite=id=>{const s=src(id);return s&&id!=='masked'?`<a class="cite" target="_blank" rel="noopener noreferrer" href="${esc(s.url)}" title="${esc(s.title)}">${t('來源','source')} ↗</a>`:''}
@@ -52,7 +72,7 @@ function riskLink(){
   if(!samples.some(([id])=>id===shown)) return `<p>${t('自訂案件不傳送資料。','Custom cases stay here. ')}<a href="../after-rate-decision/?lang=${zh?'zh':'en'}">${t('前往《一碼之後》手動輸入','Enter figures manually in After the Rate Decision')}</a></p>`
   if(!validLot(currentLot())) return `<p role="alert">${t('請核對首批成本、數量和單價。單價須為正數，最多兩位小數，訂單金額為 1 至 1,000 萬美元。','Check costs and quantity. Use a positive price with up to two decimals and USD 1–10,000,000 in sales.')}</p>`
   return `<div class="lot-link"><button type="button" id="lot-open">${t('拿這筆訂單試算議價與匯率風險','Test negotiation and FX risk for this order')} →</button>
-    <small>${t('只帶第一批數字和方案，不含客戶資料。請先存檔，返回時會重開示範案件。','Only first-lot figures and route travel, without buyer details. Save first. Returning reopens the original sample.')}</small></div>`
+    <small>${t('只帶首批數字和方案。示範訂單在這個分頁暫存 10 分鐘，套用後可帶回匯率試算。','Only the lot figures and route travel. Return with the FX scenario within 10 minutes in this tab.')}</small></div>`
 }
 function productionCompare(){
   const rows=compareRoutes(c)
@@ -115,7 +135,7 @@ const VIEW={
      ${list([short(c)?`<b class="low">${t(`低於工廠最少訂量 ${units(c.product.moq)}`,`Below the factory minimum of ${units(c.product.moq)}`)}</b>`:'',q?t(`打平要 <b>${units(q)}</b>`,`Breaks even at <b>${units(q)}</b>`):t('這個單價，賣再多也不會打平','At this price no quantity breaks even'),
       m.lines.find(l=>l[0]==='setup')[1]?t(`第二批不用再付一次性費用，${left(again.left)}`,`A repeat order skips the one-off costs and ${left(again.left)}`):'',
       t(`照零售 ${val(c,'shelf')} ${esc(c.market.currency)}往回推，對方最多付得起 <b>${usd2(cap)}</b>${val(c,'price')>cap?'，你開的價太高了':''}`,`Working back from ${val(c,'shelf')} ${esc(c.market.currency)} on the shelf, the buyer can pay at most <b>${usd2(cap)}</b>${val(c,'price')>cap?'. Your price is too high':''}`)].filter(Boolean))}`,
-    `<div class="fields">${field('price',t('你開的單價','Your unit price'),d)}${field('qty',t('這批數量','Quantity'),esc(c.product.unit))}</div>${items('deal')}`)},
+    `<div class="fields">${field('price',t('你開的單價','Your unit price'),d)}${field('qty',t('這批數量','Quantity'),esc(c.product.unit))}</div><p class="review-quote" hidden></p>${items('deal')}`)},
   make:()=>{const d=days(c);return three(
     `<p>${t('三種做法的費用和時間','Cost and time for three routes')} ${cite(c.routes[0].src)}</p>${list(c.routes.map(r=>`<b>${esc(r.name)}</b>${t('：開頭費用',': ')} ${usd(r.setup)}${t('',' up front')}${r.perUnit?t(`，每${esc(c.product.unit)}多 ${usd2(r.perUnit)}`,`, plus ${usd2(r.perUnit)} each`):''}`))}`,
     `${productionCompare()}${riskLink()}<p class="route-timeline-label">${t('已選方案的時程','Selected route timeline')}</p><p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
@@ -140,10 +160,12 @@ function draw(keep){
   $('#app').innerHTML=`<section class="answer"><div class="say"><small>${esc(c.title)} · ${t('全案下一步','Next for this case')}</small><h1>${esc(h)}</h1><p>${esc(why)}</p>${c.choices.recheck?`<p class="review-note" role="status">${approvalNote()}</p>`:''}${n.stop!==stop?`<button type="button" class="gold" data-stop="${n.stop}">${t(`到第 ${STOPS.indexOf(n.stop)+1} 站處理`,`Go to stop ${STOPS.indexOf(n.stop)+1}`)}</button>`:''}</div>
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>
+    <div id="review-host"></div>
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
     <details class="sources"><summary>${t('這個案子怎麼跑出來的','How this case was made')}</summary><p>${esc(c.run.date)}${t('，',', ')}${esc(c.run.by)}${t('。','.')} ${c.run.searches?t(`搜尋 ${c.run.searches} 次，逐頁讀了 ${c.run.pages} 頁，其他來自搜尋摘要。`,`${c.run.searches} searches and ${c.run.pages} pages read in full. The rest comes from search summaries.`):''}</p><p><i class="b-found">${say2(BASIS.found)}</i> ${t('有來源','has a source')}　<i class="b-assumed">${say2(BASIS.assumed)}</i> ${t('還沒有人確認','nobody has confirmed it')}　<i class="b-yours">${say2(BASIS.yours)}</i> ${t('由你決定','your call')}</p><ol>${c.sources.filter(s=>s.id!=='masked').map(s=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${esc(s.title)}</a> <small>${esc(s.kind)}</small></li>`).join('')}</ol></details>`
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
+  renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder })
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
 }
 const say=x=>{$('#say').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>{$('#say').textContent=''},4000)}
@@ -156,18 +178,23 @@ function go(s){
   locate()
 }
 
-$('#app').addEventListener('click',e=>{
+$('#app').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return
   const d=b.dataset
   if(b.id==='lot-open'){
     b.disabled=true
-    sendLot(currentLot(),zh?'zh':'en').catch(()=>{
+    const lot = currentLot()
+    try {
+      await rememberStation(lot, snapshot(c, orderId))
+      await sendLot(lot, zh ? 'zh' : 'en')
+    } catch {
       b.disabled=false
       say(t('無法開啟草稿，請確認分頁儲存權限或手動輸入。','Draft unavailable. Check tab storage or enter manually.'))
-    })
+    }
     return
   }
   if(d.stop) return go(d.stop)
+  if(d.co || d.pick) fxEstimate = null
   if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
   if(d.pick){c.choices[d.pick]=d.v;reconcile(c);draw(`[data-pick="${d.pick}"][data-v="${d.v}"]`)}
@@ -179,12 +206,25 @@ $('#app').addEventListener('change',e=>{
   const k=x.dataset.in;if(!k) return
   const v=Number(x.value),bad=x.value.trim()===''||!Number.isFinite(v)||v<0||(k==='qty'&&(!Number.isInteger(v)||v<1||v>1e6))
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
+  fxEstimate = null
   if(v!==(k==='goods'?goodsPrice(c):val(c,k))) c.inputs[k]={v,basis:'yours',note:k==='price'||k==='qty'?'':t('你改過的數字','You changed this')}
   draw(`[data-in="${k}"]`)
 })
 
 const mark=name=>{shown=name;for(const b of document.querySelectorAll('[data-case]')){const on=name===b.dataset.case||name==='local-'+b.dataset.case;b.setAttribute('aria-pressed',String(on));if(on) b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}}
-const load=(x,at,name='')=>{const bad=check(x);if(bad.length) throw Error(bad.slice(0,3).join(', '));reconcile(x);c=x;mark(name);stop=at??next(c).stop;draw()}
+function load(x, at, name = '', keepOrder = false) {
+  const bad = check(x)
+  if (bad.length) throw Error(bad.slice(0,3).join(', '))
+  if (!keepOrder) {
+    orderId = crypto.randomUUID()
+    fxEstimate = null
+  }
+  reconcile(x)
+  c = x
+  mark(name)
+  stop = at ?? next(c).stop
+  draw()
+}
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f) return
   try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
@@ -205,7 +245,27 @@ $('#print').onclick=()=>{
 
 const file=name=>`cases/${name}${zh?'':'.en'}.json?v=1`
 async function show(name,keep){
-  try{const r=await fetch(file(name));if(!r.ok) throw Error();const x=await r.json();if(keep) keep(x);load(x,keep?stop:params.get('stop')==='make'&&name===params.get('case')?'make':undefined,name)}
+  try {
+    const r = await fetch(file(name))
+    if (!r.ok) throw Error()
+    const x = await r.json()
+    if (keep) keep(x)
+    const at = keep ? stop : params.get('stop') === 'make' && name === params.get('case') ? 'make' : undefined
+    if (!keep && location.hash.startsWith('#resume-')) {
+      const record = await takeReturn(location.hash, name)
+      history.replaceState(null, '', location.pathname + location.search)
+      const restored = record && restore(x, record)
+      if (restored) {
+        orderId = record.state.orderId
+        const result = record.result
+        fxEstimate = Number.isFinite(result?.fx) && Number.isFinite(result?.profit) ? result : {}
+        load(restored, 'make', name, true)
+        return
+      }
+      say(t('暫存已失效，已開啟原始範例。','Draft unavailable. Showing the original sample.'))
+    }
+    load(x, at, name, Boolean(keep))
+  }
   catch{mark('');$('#app').innerHTML=`<p>${t('這個案件檔打不開。','This case did not open.')} <a href="./?lang=${zh?'zh':'en'}">${t('看示範案件','See the sample cases')}</a></p>`}
 }
 
@@ -260,4 +320,5 @@ const want=params.get('case')??'',priv=want.startsWith('local-')
 words()
 await show(/^[a-z0-9-]{1,60}$/.test(want)?want:'jp-pet-bowl')
 
-if(params.get('stop')==='make'&&stop==='make') locate()
+if (fxEstimate) $('#review-host').scrollIntoView({ block: 'start' })
+else if (params.get('stop') === 'make' && stop === 'make') locate()
