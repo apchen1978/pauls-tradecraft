@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 281512, meshes: 151 }),
+  scene: Object.freeze({ vertices: 284986, meshes: 151 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 77, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -167,5 +167,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-26", change: "architectural material polish pass: softer eggshell wainscot millwork (panel/batten emissive balance), richer limewash plaster clouding and mineral bump, toasted bamboo-weave cloud pendants, warmer woven linen floor-lamp shade, richer Lounge upholstery twill, and clearer counter marble veining (room04-stone-marble-vein-v3); textures/materials only, 0 vertices / 0 meshes / 0 draw calls added", vertices: 287417, meshes: 154, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "rising steam over the three white cupping cups on the counter oak board (cuppingSteam, 3 x 18 soft additive points reusing steamTexture in one frustum-culled Points draw, stepped at 10 fps by the existing dustTimer and paused when hidden, idle or reduced motion); 0 vertices / 0 meshes / 0 opening draw calls added", vertices: 287417, meshes: 154, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Lounge Chesterfield leather sofa + cognac leather club armchair + crimson bistro chairs, wider 74 cm window table with red coffee cup & morning-rush takeaway bag (Paul): replace Lounge banquette with vintage oxblood leather 3-seater Chesterfield (rolled scrolled arms, sculpted 3D diamond-tufted backrest, 3 plump leather seat cushions, turned walnut feet with brass ferrules, antique brass nailhead trim, procedural pull-up leather texture), refine Lounge single armchair into matching warm cognac-tan diamond-tufted leather club chair with walnut frame, leather arm pads & brass ferrules, switch default window bentwood chairs to glossy bistro crimson red around a wider 74 cm oak bistro table with a crimson ceramic coffee cup & saucer, and add cream kraft takeaway paper bag (vermilion sun + gold arc emblem) with two terracotta-sleeved takeaway cups at the counter pickup zone (-5,905 vertices, -3 meshes, opening draw calls unchanged at 77 / 65)", vertices: 281512, meshes: 151, desktopCalls: 77, phoneCalls: 65 },
+  { date: "2026-12-27", change: "Room 04 sofa-side planters white river pebbles (Paul): dress both the Lounge corner floor plant (44 white/ivory pebbles) and the near-end red-leaf plant (24 white/ivory pebbles) over their pot soil (+3,474 vertices, same batches, meshes 151 and opening draw calls unchanged at 77 / 65)", vertices: 284986, meshes: 151, desktopCalls: 77, phoneCalls: 65 },
 ]),
 });
