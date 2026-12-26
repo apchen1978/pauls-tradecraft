@@ -74,6 +74,16 @@ summary::before { content: "+"; margin-right: 8px; color: var(--gold); }
 details[open] summary::before { content: "−"; }
 .notes p { margin: 6px 0 12px; }
 .painting-link { align-self: start; }
+/* Paul 2026-12-26: the other take of a track sits inside that track's card. */
+.versions { font-size: 15px; margin-top: 2px; width: 100%; }
+.versions ul { list-style: none; margin: 4px 0 8px; padding: 0; }
+.version-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-block: 18px; }
+.version-row > div:first-child { flex: 1 1 160px; min-width: 0; }
+.version-row h4 { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.version-row .duration { display: block; color: var(--dim); font-size: 13px; }
+.version-row .track-mood { margin-top: 4px; color: var(--dim); }
+.version-row .track-actions { margin-top: 0; display: flex; gap: 8px; }
+.version-row.is-live h4, .version-row:target h4 { color: var(--gold); }
 .track-list:not(#featured-list) .painting-link { margin-top: 6px; }
 /* Share row sizes so a painting link or a long translation cannot offset Play. */
 @media (min-width: 601px) {

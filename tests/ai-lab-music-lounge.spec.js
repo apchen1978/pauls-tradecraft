@@ -4,6 +4,9 @@ import path from "node:path";
 import { TRACKS as musicTracks } from "../public/music-lounge/tracks.js";
 
 const evidence = path.resolve("docs/qa/ai-lab-music-lounge");
+// Paul 2026-12-26 「每組留一首」: these takes sit under their track's 「其他版本」 instead of having cards of their own.
+const otherTakes = { "morning-pour-extended": "morning-pour", "sunday-waltz-extended": "sunday-waltz", "bund-swing-no-trumpet": "bund-swing" };
+const cardTracks = musicTracks.filter(track => !otherTakes[track.id]);
 
 test("AI Lab links to the bilingual Music Lounge", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -49,19 +52,24 @@ test("lists each release once and defers all music modules and piano samples unt
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/music-lounge/?lang=zh");
-  await expect(page.locator(".track-card")).toHaveCount(musicTracks.length);
-  await expect(page.locator(".track-cover")).toHaveCount(musicTracks.length);
-  await expect(page.locator(".track-cover img")).toHaveCount(musicTracks.length);
+  await expect(page.locator(".track-card")).toHaveCount(cardTracks.length);
+  await expect(page.locator(".track-cover")).toHaveCount(cardTracks.length);
+  await expect(page.locator(".track-cover img")).toHaveCount(cardTracks.length);
+  await expect(page.locator(".version-row")).toHaveCount(Object.keys(otherTakes).length);
   await expect(page.locator("#featured-list h3")).toHaveText(["追劇夜"]);
   await expect(page.locator("#recent-list h3").first()).toHaveText("拂曉列車");
-  await expect(page.locator("#recent-list h3").nth(1)).toHaveText("十里洋場 · 無小號版");
-  await expect(page.locator("#recent-list h3").nth(2)).toHaveText("雨霽首班車");
-  for (const track of musicTracks) {
-    await expect(page.locator("#" + track.id + " h3")).toHaveText(track.title.zh);
+  await expect(page.locator("#recent-list h3").nth(1)).toHaveText("雨霽首班車");
+  await expect(page.locator("#recent-list h3").nth(2)).toHaveText("留燈的人");
+  for (const [take, home] of Object.entries(otherTakes)) {
+    await expect(page.locator(`#${home} .versions summary`)).toHaveText("其他版本（1）");
+    await expect(page.locator(`#${home} .versions #${take} h4`)).toHaveText(musicTracks.find(track => track.id === take).title.zh);
+  }
+  for (const track of cardTracks) {
+    await expect(page.locator("#" + track.id + " .track-heading h3")).toHaveText(track.title.zh);
   }
   expect(requests.some(url => url.endsWith(".m4a"))).toBe(false);
   const coverImages = page.locator(".track-cover img");
-  for (let index = 0; index < musicTracks.length; index += 1) {
+  for (let index = 0; index < cardTracks.length; index += 1) {
     const image = coverImages.nth(index);
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -77,13 +85,13 @@ test("lists each release once and defers all music modules and piano samples unt
   await page.screenshot({ path: path.join(evidence, "desktop-zh.png"), fullPage: true });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".track-card")).toHaveCount(musicTracks.length);
+  await expect(page.locator(".track-card")).toHaveCount(cardTracks.length);
   await expect(page.locator("#featured-list .play-button")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(evidence, "mobile-zh.png"), fullPage: true });
 
   await page.goto("/music-lounge/?lang=en");
-  await expect(page.locator(".track-card")).toHaveCount(musicTracks.length);
+  await expect(page.locator(".track-card")).toHaveCount(cardTracks.length);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Human–AI Music Lounge");
   await expect(page.locator("#window-afternoon h3")).toHaveText("Morning Light");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -113,7 +121,8 @@ test("lists each release once and defers all music modules and piano samples unt
 
   const engineFile = { night: "/night-score.js", morning: "/morning-score.js", golden: "/golden-tide-score.js", cafe: "/cafe/sound.js", bedroom: "/bedroom/sound.js", bay: "/kitchen/sound.js", game: "/bedroom/game-score.js", waltz: "/music-lounge/sunday-waltz.js" };
   for (const track of musicTracks) {
-    const button = page.locator(`[data-track="${track.id}"] .play-button`);
+    const button = page.locator(otherTakes[track.id] ? `#${track.id} .play-button` : `#${track.id} > .track-top .play-button`);
+    if (otherTakes[track.id]) await page.locator(`#${otherTakes[track.id]} .versions:not([open]) summary`).click();
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('.track-card [aria-pressed="true"]')).toHaveCount(1);
@@ -131,7 +140,7 @@ test("lists each release once and defers all music modules and piano samples unt
   const mobileRequests = [];
   mobile.on("request", (request) => mobileRequests.push(new URL(request.url()).pathname));
   await mobile.goto("/music-lounge/?lang=en");
-  await expect(mobile.locator(".track-card")).toHaveCount(musicTracks.length);
+  await expect(mobile.locator(".track-card")).toHaveCount(cardTracks.length);
   await expect.poll(() => mobileRequests.some((url) => url.includes("/audio/piano/"))).toBe(false);
   await mobile.locator('[data-track="fire-escape-rain"] .play-button').tap();
   await expect(mobile.locator('[data-track="fire-escape-rain"] .play-button')).toHaveAttribute("aria-pressed", "true");
@@ -171,14 +180,20 @@ test("public entry, remembered language and direct recording links stay silent u
   expect(musicTracks.find(t => t.id === "a-light-left-on").rooms).toEqual(["Room 01", "Room 02", "Room 03"]);
 });
 
-test("Shanghai swing and the original retain separate silent, reversible links", async ({ page }) => {
+test("each other take keeps its own silent link inside its track's card and plays from there", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/music-lounge/?lang=en#bund-swing-no-trumpet");
   await expect(page.locator("#player-title")).toHaveText("The Bund Swing · No Trumpet");
-  await page.locator("#bund-swing-no-trumpet summary").click();
-  await page.locator('#bund-swing-no-trumpet a[href="#bund-swing"]').click();
-  await expect(page.locator("#player-title")).toHaveText("The Bund Swing");
-  await page.locator("#bund-swing summary").click();
-  await page.locator('#bund-swing a[href="#bund-swing-no-trumpet"]').click();
-  await expect(page.locator("#player-title")).toHaveText("The Bund Swing · No Trumpet");
-  await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+  await expect(page.locator("#bund-swing .versions")).toHaveAttribute("open", "");
+  await expect(page.locator("#bund-swing .versions summary")).toHaveText("Other versions (1)");
+  await expect(page.locator("#bund-swing-no-trumpet")).toBeInViewport();
+  await expect(page.locator(".track-card.is-live, .version-row.is-live")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const play = page.locator("#bund-swing-no-trumpet .play-button");
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#bund-swing-no-trumpet")).toHaveClass(/is-live/);
+  await expect(page.locator("#bund-swing > .track-top .play-button")).toHaveAttribute("aria-pressed", "false");
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
 });
