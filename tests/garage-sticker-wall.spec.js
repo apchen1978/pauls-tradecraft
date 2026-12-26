@@ -38,14 +38,26 @@ for (const width of [390, 1440]) {
 test("every Garage card, including the ones under the toggle, has its own hand-marker stroke (no two rows stamped alike)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/?lang=en#garage");
-  await page.evaluate(() => { document.getElementById("garage-more").open = true; });
+  await page.locator("#garage-more > summary").click();
+  await expect(page.locator("#garage article")).toHaveCount(31);
+  const pair = page.locator("#garage-branch-light-tech #more-featured-pair article");
+  await expect(pair).toHaveCount(2);
+  await expect(pair.nth(0).locator("#mg-spotlight")).toHaveAttribute("href", "/mg-mini-demo/?lang=en");
+  await expect(pair.nth(1).getByRole("link")).toHaveAttribute("href", "https://apchen1978.github.io/ai-lyrics-generator-demo/?lang=en");
+  for (const [i, src] of ["/images/mg-harbour-320.webp", "/images/creative-lyrics.webp?v=4"].entries()) {
+    const image = pair.nth(i).locator("img");
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute("src", src);
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img => img.decode());
+  }
   const info = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll("#garage article")];
+    const cards = [...document.querySelectorAll("#garage article:not(#more-featured-pair article)")];
     const strokes = cards.map((card) => { const s = card.querySelector("span.mark"); return s ? getComputedStyle(s).backgroundImage : ""; });
     const slants = new Set(strokes.map((image) => (image.match(/(\d+)deg/) || [])[1]).filter(Boolean));
-    return { cards: cards.length, marked: strokes.filter(Boolean).length, distinct: new Set(strokes.filter(Boolean)).size, slants: slants.size, borders: cards.map((card) => parseFloat(getComputedStyle(card).borderTopWidth)) };
+    return { cards: cards.length, marked: strokes.filter(image => image.includes("linear-gradient")).length, distinct: new Set(strokes.filter(Boolean)).size, slants: slants.size, borders: cards.map((card) => parseFloat(getComputedStyle(card).borderTopWidth)) };
   });
-  expect(info.cards).toBeGreaterThanOrEqual(20);
+  expect(info.cards).toBe(29);
   expect(info.marked).toBe(info.cards); // every card, wide card included
   expect(info.distinct).toBeGreaterThanOrEqual(5); // six marker styles in use
   expect(info.slants).toBeGreaterThanOrEqual(4); // and several different angles
