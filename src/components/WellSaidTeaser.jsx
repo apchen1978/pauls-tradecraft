@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 
-// London café illustration reused from Well Said's own published cover
-// (apchen1978/well-said, codex/images/life-london-cafe.webp).
+// Taipei life-conversation illustration reused from Well Said's own published artwork
+// (apchen1978/well-said, codex/images/life-taipei.webp).
 const copy = {
   zh: {
     eyebrow: "英文學習 · 生活與工作",
@@ -11,6 +11,7 @@ const copy = {
     intro: "從五座城市的 39 堂生活會話，到商務寫作與談判練習。把英文放回真實情境，按自己的程度練習。",
     learn: "開始英文學習",
     negotiate: "商務談判實戰室",
+    imageAlt: "台北街邊早餐店，兩位女士在櫃檯交談，遠方是台北 101。",
   },
   en: {
     eyebrow: "ENGLISH FOR LIFE & WORK",
@@ -19,6 +20,7 @@ const copy = {
     intro: "Explore 39 everyday conversations across five cities, then practise business writing and negotiation in realistic situations at your own level.",
     learn: "Start learning English",
     negotiate: "Negotiation Studio",
+    imageAlt: "Two women chat at a Taipei breakfast stall, with Taipei 101 in the distance.",
   },
 };
 
@@ -38,7 +40,7 @@ export default function WellSaidTeaser() {
             <a href="https://apchen1978.github.io/well-said/codex/negotiation.html" target="_blank" rel="noopener noreferrer" className="home-well-said-secondary">{c.negotiate}<ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
         </div>
-        <img className="home-well-said-image" src="/images/home-well-said-london.webp" alt="" width="800" height="533" loading="lazy" decoding="async" />
+        <img className="home-well-said-image" src="/images/home-well-said-taipei.webp" alt={c.imageAlt} width="800" height="533" loading="lazy" decoding="async" />
       </div>
     </section>
   );

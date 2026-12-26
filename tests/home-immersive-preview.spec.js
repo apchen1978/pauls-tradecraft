@@ -39,6 +39,8 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
       expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
     await expect(wellSaid.locator("img")).toHaveAttribute("loading", "lazy");
+    await expect(wellSaid.locator("img")).toHaveAttribute("src", "/images/home-well-said-taipei.webp");
+    await expect(wellSaid.locator("img")).toHaveAttribute("alt", lang === "zh" ? /台北/ : /Taipei/);
     await expect(wellSaid.locator("audio, video, iframe, canvas, [autoplay]")).toHaveCount(0);
     await expect(page.locator("#explore-work a")).toHaveCount(6);
     await expect(page.locator("#showcase")).toHaveCount(0); // full collection stays on its own page
