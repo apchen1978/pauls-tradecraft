@@ -105,11 +105,22 @@ for (const lang of ['zh','en']) {
         await act('talk')
       }
       await expect(page.locator('.buyerCaption')).toContainText(({xiu:'Jens',qing:'Eleanor',zhe:'Ray'})[id])
+      if (reduce) {
+        await page.locator('[data-reply]:not([data-reply=promise])').first().click()
+        await click('details.log summary')
+        await checkHover('[data-reply]',3)
+        await act(id==='zhe'?'retry':'chat')
+      }
       await click('[data-reply=promise]')
+      if (reduce) await checkHover('[data-reply]',3)
       await click('[data-reply=correct]')
       await fits()
       await act('finish')
       await expect(page.locator('.notebook li')).toHaveCount(id==='zhe'?3:4)
+      if (reduce) {
+        await click('#prompt summary')
+        await checkHover('[data-act=promptCopy]',1)
+      }
       await fits()
       const link = page.locator('#desk')
       if (id==='zhe') await expect(page.locator('#stage a.link')).toHaveAttribute('href',await link.evaluate(a=>a.href))
