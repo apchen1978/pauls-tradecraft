@@ -302,12 +302,12 @@ async function stepBrooklyn(page, url, barCount, side = 0) {
   }, { count: barCount, side });
 }
 
-test("Brooklyn Windowsill keeps default and ?take=classic identical to origin/main (f3968f17) while ?take=v2-rnb runs deterministically with Rhodes lead, fills, and low-end cleanup", async ({ page }) => {
-  // 1. Default and ?take=classic match frozen origin/main (f3968f17) bar-by-bar.
-  const defRes = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32);
+test("Brooklyn Windowsill keeps ?take=brooklyn-v1 (the default before take 2, 2026-12-26) and ?take=classic identical to origin/main (f3968f17) while ?take=v2-rnb runs deterministically with Rhodes lead, fills, and low-end cleanup", async ({ page }) => {
+  // 1. ?take=brooklyn-v1 (the old default, kept for listening side by side with take 2) and ?take=classic match frozen origin/main (f3968f17) bar-by-bar.
+  const defRes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=brooklyn-v1", 32);
   const clsRes = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=classic", 32);
-  expect(defRes.leadVoice, "default lead voice remains orchestra").toBe("orchestra");
-  expect(defRes.bars, "default 32 bars match origin/main event-for-event").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
+  expect(defRes.leadVoice, "brooklyn-v1 lead voice remains orchestra").toBe("orchestra");
+  expect(defRes.bars, "brooklyn-v1 32 bars match origin/main event-for-event").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
   expect(clsRes.bars, "classic 32 bars match origin/main event-for-event").toEqual(MAIN_BROOKLYN_CLASSIC_BARS);
 
   // 2. ?take=v2-rnb defaults to Rhodes, is deterministic across runs, and differs from default on fills & lead bars.
@@ -364,7 +364,8 @@ test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserve
   expect(sideARnb.bars, "Side A v2-rnb matches origin/main event-for-event").toEqual(MAIN_BROOKLYN_V2_RNB_BARS);
   expect(sideAHook.bars, "Side A v2-hook matches origin/main event-for-event").toEqual(MAIN_BROOKLYN_V2_HOOK_BARS);
   expect(sideAMelody.leadVoice, "Side A under ?take=v2-melody keeps default orchestra lead").toBe("orchestra");
-  expect(sideAMelody.bars, "Side A under ?take=v2-melody is identical to Side A default").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
+  const sideADefault = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32, 0);
+  expect(sideAMelody.bars, "Side A under ?take=v2-melody is identical to Side A default (take 2)").toEqual(sideADefault.bars);
 
   // 2. Side B default, ?take=classic, ?take=v2-rnb, and ?take=v2-hook match frozen origin/main (060f3fe2).
   const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32, 1);

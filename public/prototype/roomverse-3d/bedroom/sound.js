@@ -120,6 +120,9 @@ const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" || TAK
 const RNB = VARIANT === "v2-rnb";
 const HOOK_V2 = VARIANT === "v2-hook";
 const MELODY_B_V2 = VARIANT === "v2-melody";
+// Side A take 2 (Paul 2026-12-26, the music rewrite after Series Night): the default from now on. ?take=brooklyn-v1 plays the take before it, ?take=classic the first one; v2-rnb and v2-hook keep the old line.
+const BROOKLYN_V1 = TAKE === "brooklyn-v1";
+const NEW_A = !CLASSIC && !RNB && !HOOK_V2 && !BROOKLYN_V1;
 let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
@@ -194,11 +197,49 @@ const HOOK_V2_STRENGTH = {
 // The harmony at the peak (Paul 2026-11-27: borrow a chord there, or add a turnaround). Bar 19 turns Am7 into A7(b9), the dominant that pulls the line up to the high A over Dm9 at bar 20 (the same chord Series Night uses before its wave);
 // bar 21 turns G13 into Bbmaj7, a chord borrowed from the minor key, which falls to C on the next bar and gives the descent a bitter-sweet colour. The beat, the bass pattern and the comp rhythm stay as they were.
 const CLIMAX_CHORDS = { 19: { bass: 45, comp: [55, 58, 61, 64] }, 21: { bass: 46, comp: [58, 62, 65, 69] } }; // A7(b9): G Bb C# E over A; Bbmaj7: Bb D F A
+// Take 2 of side A. The story in one sentence: at dusk you sit on a Brooklyn windowsill and watch the lights across the street come on one by one; when the whole street is lit it is
+// at its fullest, and then the night slowly goes quiet. The instruments come in one after another (the piano chords and the bass, then the hats and the electric piano, then the drums with the tune at bar 4,
+// a soft pad at bar 8, then at bar 16 the light comes on: sub, strings and horns), and leave the same way. The tune is written note by note. Its opening phrase (bars 4 to 7, three notes rising like
+// lamps coming on: A C D, then E G B) comes back unchanged at bar 16 and its first bar once more at bar 24. The one high note of the piece is the A at bar 20; bars 14 and 15 hold back before it.
+// The last bar is one long low D. [step, midi, length in steps], keyed by the bar's place in the 32 (bars cycle Dm9, G13, Cmaj9, Am7; bar 19 is A7(b9) and bar 21 Bbmaj7).
+const WINDOW_THEME = [
+  [[2, 69, 2], [4, 72, 2], [6, 74, 6], [13, 72, 3]],   // Dm9: A C D, then C (the first lamps)
+  [[0, 71, 4], [6, 67, 2], [8, 69, 8]],                // G13: B, G A
+  [[2, 64, 2], [4, 67, 2], [6, 71, 6], [13, 69, 3]],   // Cmaj9: E G B, then A (the same rising shape one step on)
+  [[0, 69, 4], [6, 67, 2], [8, 64, 8]],                // Am7 (A7 at bar 19): A G E, no C so it sits on both chords
+];
+const WINDOW_TUNE = {
+  4: WINDOW_THEME[0], 5: WINDOW_THEME[1], 6: WINDOW_THEME[2], 7: WINDOW_THEME[3],
+  8: [[2, 69, 2], [4, 72, 2], [6, 74, 4], [10, 76, 2], [12, 77, 4]],   // Dm9: the same start, and it keeps climbing: A C D E F
+  9: [[0, 79, 6], [8, 76, 2], [10, 74, 6]],                            // G13: G E D
+  10: [[2, 72, 2], [4, 74, 2], [6, 76, 6], [13, 74, 3]],               // Cmaj9: C D E, then D
+  11: [[0, 72, 4], [6, 71, 2], [8, 69, 8]],                            // Am7: C B A
+  12: [[4, 77, 4], [10, 76, 2], [12, 74, 4]],                          // Dm9: F E D, a sigh
+  13: [[4, 76, 4], [10, 74, 2], [12, 71, 4]],                          // G13: E D B, the sigh a step lower
+  14: [[4, 67, 10]],                                                   // Cmaj9: holding back, one long G
+  15: [[12, 64, 2], [14, 67, 2]],                                      // Am7: only piano and bass, then E G lead into the return
+  16: WINDOW_THEME[0], 17: WINDOW_THEME[1], 18: WINDOW_THEME[2], 19: WINDOW_THEME[3], // the light comes on: the opening phrase, unchanged, with the whole band
+  20: [[0, 74, 2], [2, 77, 2], [4, 81, 8], [13, 79, 3]],               // Dm9: D F and up to the one high A, then G
+  21: [[0, 77, 6], [8, 74, 4], [12, 70, 4]],                           // Bbmaj7: F D Bb, falling away
+  22: [[2, 72, 2], [4, 71, 2], [6, 67, 6], [13, 69, 3]],               // Cmaj9: C B G, then A
+  23: [[0, 69, 8], [10, 64, 6]],                                       // Am7: A, E
+  24: WINDOW_THEME[0],                                                 // Dm9: the first lamps once more, quietly
+  25: [[0, 71, 6], [8, 67, 8]],                                        // G13: B G
+  26: [[4, 64, 2], [6, 67, 8]],                                        // Cmaj9: E G
+  27: [[8, 69, 8]],                                                    // Am7: A
+  28: [[4, 69, 4], [10, 65, 6]],                                       // Dm9: A F, the drums have gone
+  29: [[4, 67, 4], [10, 64, 6]],                                       // G13: G E
+  30: [[2, 69, 6], [10, 67, 4]],                                       // Dm9: A G
+  31: [[0, 62, 30]],                                                   // Dm: one long low D
+};
+// How loud each bar is (the whole mix, after the compressor): one rise to bar 20 and down again, about 8 dB from the quiet start to the peak. Bars 14 and 15 hold back before the light comes on.
+const WINDOW_LEVEL = [.62, .64, .7, .74, .8, .82, .84, .84, .88, .9, .92, .94, .98, 1, .82, .66, 1.1, 1.12, 1.15, 1.2, 1.42, 1.16, 1.08, 1, .9, .84, .78, .74, .68, .64, .6, .56];
+export const windowTake = { theme: WINDOW_THEME, tune: WINDOW_TUNE, level: WINDOW_LEVEL }; // read by tests/roomverse-room02-brooklyn-bars16-17.spec.js
 const SCALE = [0, 2, 4, 5, 7, 9, 11]; // C major, the key of all four chords
 const thirdBelow = (midi) => { const pc = ((midi % 12) + 12) % 12, i = SCALE.indexOf(pc); if (i < 0) return midi - 4; const j = i - 2, octave = Math.floor(midi / 12) + (j < 0 ? -1 : 0); return octave * 12 + SCALE[(j + 7) % 7]; };
 
 export function createRoomRecord() {
-  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, rseed = 53, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0;
+  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, rseed = 53, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0, shape = null;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time, like a record
   const rrnd = () => (rseed = (rseed * 16807) % 2147483647) / 2147483647; // independent seed for ?take=v2-rnb so default rnd() never shifts
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000;
@@ -365,11 +406,13 @@ export function createRoomRecord() {
     const pull = !CLASSIC && section === 15; // the one bar before the answer: only the piano and the bass, then the drums and strings arrive together
     const arc = [0.96, 0.86, 1.02, 0.78][section % 4];
     const lean = Math.sin(section * 2.18);
-    const hasKick = !ending && !pull && local !== 12 && local !== 13;
+    const intro = NEW_A && section < 4; // take 2: the piano and the bass alone for two bars, the hats from bar 2, the drums from bar 4
+    if (NEW_A && shape) shape.gain.setTargetAtTime(WINDOW_LEVEL[section], Math.max(t0 - 0.05, ctx.currentTime), 0.35);
+    const hasKick = !ending && !pull && !intro && local !== 12 && local !== 13;
     if (hasKick) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) kick(pos(at(i) + jitter(6)), (i === 0 ? 0.46 : 0.29) * (RNB && section >= 16 && section <= 27 && i === 0 ? 0.84 : 1));
-    if (!CLASSIC && !ending && section >= 16 && local !== 12 && local !== 13) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) sub808(pos(at(i) + jitter(3)), chord.bass, (i === 0 ? 0.074 : 0.042) * (section === 20 ? (RNB ? 1.18 : 1.35) : 1), STEP * (i === 0 ? 6 : 3)); // the second half hits harder: an 808-style sub rings under every kick
+    if (!CLASSIC && !ending && section >= 16 && local !== 12 && local !== 13 && !(NEW_A && section > 23)) for (const i of (barIndex % 4 === 3 ? [0, 7, 10, 14] : [0, 10])) sub808(pos(at(i) + jitter(3)), chord.bass, (i === 0 ? 0.074 : 0.042) * (section === 20 ? (RNB ? 1.18 : 1.35) : 1), STEP * (i === 0 ? 6 : 3)); // the second half hits harder: an 808-style sub rings under every kick
     const snareLag = RNB ? 0.01 : 0.014 + 0.005 * lean; // ?take=v2-rnb: laid-back 10 ms R&B snare pocket
-    if (!ending && !pull) {
+    if (!ending && !pull && !intro) {
       snare(pos(at(4) + snareLag + jitter(5)), 0.5); snare(pos(at(12) + snareLag + jitter(5)), 0.55);
       if (barIndex % 2) {
         const ghostStep = RNB && barIndex % 4 === 1 ? 9 : 15;
@@ -385,12 +428,12 @@ export function createRoomRecord() {
     }
     const lift = section >= 16 && section < FORM_BARS - 4; // the second pass is the fuller chorus: same hat level, sixteenths instead of eighths, then the cadence thins out
     const hatStep = !ending && (lift || (local >= 8 && local <= 11)) ? 1 : 2;
-    for (let i = 0; i < BAR_STEPS; i += hatStep) if (!pull) {
+    for (let i = 0; i < BAR_STEPS; i += hatStep) if (!pull && !(NEW_A && section < 2)) {
       const hatExtraSwing = RNB && i % 2 ? 0.03 * STEP : 0;
       const hatGain = (0.51 + lean * 0.064) * (i % 4 === 0 ? 0.13 : 0.075) * (RNB ? 1 + 0.12 * Math.sin(barIndex * 2.3 + i * 1.1) : 1);
       hat(pos(at(i) + hatExtraSwing + jitter(4)), hatGain, false);
     }
-    if (!ending && !pull && barIndex % 4 === 3) hat(pos(at(14)), 0.12, true);
+    if (!ending && !pull && !intro && barIndex % 4 === 3) hat(pos(at(14)), 0.12, true);
     // the sub bass (under ?take=v2-rnb on bars 16-27 beat 1, ducks behind kick+sub808 for cleaner low-end headroom)
     const rnbDuckBeat1 = RNB && hasKick && section >= 16 && section <= 27;
     bass(pos(at(0)), ending && section === FORM_BARS - 1 ? 38 : chord.bass, 0.245, STEP * (ending ? 11 : 5), rnbDuckBeat1); if (!ending && !pull) { bass(pos(at(7)), chord.bass + (barIndex % 2 ? 7 : 0), 0.142, STEP * 2); bass(pos(at(10)), chord.bass, 0.182, STEP * 3.5); }
@@ -402,12 +445,13 @@ export function createRoomRecord() {
     if (!CLASSIC && !ending && section >= 2) chord.comp.forEach((midi, k) => keys(pos(at(0) + k * 0.03 + jitter(5)), midi, vary(0.017), STEP * 8, RNB ? -0.28 + k * 0.04 : 0.25 - k * 0.1)); // a warm electric piano rolls the chord with the piano: the Rhodes colour of R&B
     // the melody, a little behind the beat: absent for the first two bars of each sixteen, then phrase A, phrase B, then A again; the last two bars cadence on D
     if (ending) {
-      const line = HOOK_V2
+      const line = NEW_A ? WINDOW_TUNE[section] : HOOK_V2
         ? (section === FORM_BARS - 2 ? [[2, 76, 4], [8, 72, 5]] : [[0, 74, 14]])
         : (section === FORM_BARS - 2 ? [[2, 69, 6], [10, 67, 4]] : [[0, 62, 14]]);
       for (const [i, midi, length] of line) {
         if (CLASSIC) piano(pos(at(i) + 0.014 + jitter(8)), midi, vary(0.09), STEP * (length + 1), 0.2);
         else if (HOOK_V2) lead(pos(at(i) + 0.028 + rjitter(5)), midi, rvary(0.082), STEP * (length + 1), 0.2, false);
+        else if (NEW_A) lead(pos(at(i) + 0.03 + jitter(6)), midi, vary(0.085), STEP * (length + 1), 0.2, false);
         else lead(pos(at(i) + 0.03 + jitter(6)), midi, vary(0.09), STEP * (length + 1), 0.2, false);
       }
     } // the last two bars land on D, in the chosen voice
@@ -425,6 +469,16 @@ export function createRoomRecord() {
           if (section >= 16 && section <= 23 && length >= 5) lead(pos(time + 0.012), thirdBelow(midi), gain * 0.5, STEP * (length + 0.8), -0.1, false);
           if (n === 0 && (section === 20 || section === 24)) bell(pos(time + 0.02), midi + 12, 0.025 * strength, STEP * 10, 0.35);
         });
+      } else if (NEW_A) {
+        const strength = Math.min(1.2, 0.5 + 0.5 * WINDOW_LEVEL[section]), lag = 0.03 + 0.01 * Math.sin(barIndex * 0.7);
+        (WINDOW_TUNE[section] || []).forEach(([i, midi, length], n, notes) => {
+          const last = n === notes.length - 1;
+          const time = pos(at(i) + lag + jitter(3) + (last ? 0.012 : 0));
+          const gain = vary(0.09) * strength * (n === 0 ? 1.04 : last ? 0.9 : 1);
+          lead(time, midi, gain, STEP * (length + (last ? 1.4 : 0.8)), 0.2, n === 0);
+          if ([17, 18, 20, 21, 22, 23].includes(section) && length >= 6) lead(time + 0.012, thirdBelow(midi), gain * 0.5, STEP * (length + 1), -0.1, false); // a third below on the long notes of the full band (not over A7 at bar 19)
+          if (n === 0 && (section === 16 || section === 20)) bell(time + 0.02, midi + 12, 0.028 * strength, STEP * 10, 0.35); // a bell when the light comes on and on the peak
+        });
       } else {
         const strength = STRENGTH[section] ?? 0.8, lag = 0.032 + 0.012 * Math.sin(barIndex * 0.7);
         (LICKS[section] || []).forEach(([i, midi, length], n) => {
@@ -437,19 +491,19 @@ export function createRoomRecord() {
           if (n === 0 && (section === 17 || section === 20 || section === 26)) bell(time + 0.02, midi + 12, 0.03 * strength, STEP * 10, 0.35); // a bell an octave up on the peak and its echoes
         });
       }
-      if (!HOOK_V2 && section === 7) bell(pos(at(8) + 0.03), 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
-      if (!CLASSIC && !HOOK_V2 && (section === 12 || section === 14)) piano(pos(at(8) + 0.02), chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
-      else if (!CLASSIC && !HOOK_V2 && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(pos(at(13) + 0.02), chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(pos(at(15) + 0.02), chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
-      if (second && section >= 18 && section <= 27) chord.comp.slice(1).forEach((midi, k) => { keys(pos(at(6) + k * 0.018), midi, vary(0.026), STEP * 3, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); keys(pos(at(10) + k * 0.018), midi, vary(0.03), STEP * 4, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); }); // a soft electric piano doubles the comp stabs
+      if (!HOOK_V2 && !NEW_A && section === 7) bell(pos(at(8) + 0.03), 76, 0.02, STEP * 8, 0.3); // the faint hint of what is coming
+      if (!CLASSIC && !HOOK_V2 && !NEW_A && (section === 12 || section === 14)) piano(pos(at(8) + 0.02), chord.comp[3] + 12, 0.06, STEP * 10, 0.25); // the breath: only the piano, one long high note
+      else if (!CLASSIC && !HOOK_V2 && !NEW_A && section >= 8 && section <= 29 && section % 2 === 1 && !(LICKS[section] || []).some(([i]) => i >= 12)) { piano(pos(at(13) + 0.02), chord.comp[2] + 12, 0.05, STEP * 2, 0.25); piano(pos(at(15) + 0.02), chord.comp[3] + 12, 0.045, STEP * 3, 0.3); } // the piano as an ornament: two soft high notes at the end of every other bar
+      if (second && section >= 18 && section <= (NEW_A ? 23 : 27)) chord.comp.slice(1).forEach((midi, k) => { keys(pos(at(6) + k * 0.018), midi, vary(0.026), STEP * 3, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); keys(pos(at(10) + k * 0.018), midi, vary(0.03), STEP * 4, RNB ? 0.22 + k * 0.04 : -0.25 + k * 0.12); }); // a soft electric piano doubles the comp stabs
       if (section >= 19 && section <= 22) { ooh(pos(at(0) + 0.02), chord.comp[2], 0.022, STEP * 15); ooh(pos(at(0) + 0.03), chord.comp[3], 0.018, STEP * 15); } // a wordless "ooh" under the climb and the peak
-      if (section >= 6 && section <= 29) pad(pos(at(0)), chord.comp, section < 8 ? 0.008 : section < 12 ? 0.013 : section < 16 ? 0.022 : section === 16 ? 0.03 : section < 20 ? 0.017 : section < 24 ? 0.024 : 0.014, STEP * 15, RNB ? 0.25 : 0); // the light sustained layer, swelling in each bar and fullest at the peak
+      if (NEW_A ? section >= 8 && section <= 29 : section >= 6 && section <= 29) pad(pos(at(0)), chord.comp, NEW_A ? (section < 16 ? 0.015 : section < 24 ? 0.024 : 0.014) : section < 8 ? 0.008 : section < 12 ? 0.013 : section < 16 ? 0.022 : section === 16 ? 0.03 : section < 20 ? 0.017 : section < 24 ? 0.024 : 0.014, STEP * 15, RNB ? 0.25 : 0); // the light sustained layer, swelling in each bar and fullest at the peak
     }
     if (!CLASSIC && section === 15) riser(pos(at(4)), STEP * 12, 0.014); // the breath in, rising through the bar
     if (!CLASSIC && section === 16) { // the light comes on: air, a deep sub, and the strings swell in on the chord
       impact(pos(at(0) + 0.005), 0.018); sub808(pos(at(0) + (RNB ? 0.018 : 0)), chord.bass - 12, RNB ? 0.28 : 0.055, STEP * 6);
       chord.comp.forEach((midi, k) => strings(pos(at(0) + k * 0.02), midi + 12, 0.021, STEP * 24, -0.3 + k * 0.2, false));
     }
-    if (!CLASSIC && section === FORM_BARS - 1) { // the fade out: one soft high D rings on in the hall, a bell far above it, and the groove has left
+    if (!CLASSIC && !NEW_A && section === FORM_BARS - 1) { // the fade out: one soft high D rings on in the hall, a bell far above it, and the groove has left
       lead(pos(at(6)), 74, 0.04, STEP * 40, 0.2, false); bell(pos(at(8)), 86, 0.016, STEP * 40, 0.3);
     }
     barIndex += 1; nextTime += BAR_STEPS * STEP;
@@ -511,7 +565,7 @@ export function createRoomRecord() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
         ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11; rseed = 53;
-        master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(side ? 0.8 : 0.56, ctx.currentTime + 0.6); master.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(side ? 0.8 : 0.56, ctx.currentTime + 0.6); if (side === 0 && NEW_A) { shape = ctx.createGain(); shape.gain.value = WINDOW_LEVEL[0]; master.connect(shape); shape.connect(ctx.destination); } else { shape = null; master.connect(ctx.destination); } // take 2: the bar-by-bar level rides on the whole mix
         const dusty = ctx.createBiquadFilter(); dusty.type = "lowpass"; dusty.frequency.value = 6500; // a little dust off the top
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -18; compressor.knee.value = 8; compressor.ratio.value = 4; compressor.attack.value = 0.004; compressor.release.value = 0.14;
         bus = ctx.createGain(); bus.connect(dusty); dusty.connect(compressor); compressor.connect(master);
