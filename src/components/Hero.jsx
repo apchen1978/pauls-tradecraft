@@ -42,14 +42,14 @@ export default function Hero() {
           </div>
           <p className="portfolio-intro">{h.sub}</p>
           <p className="mt-4 font-semibold text-[var(--folio-gold)] md:text-lg">
-            {lang === "en" ? "Your first export order: which buyer comes first?" : "第一張海外訂單，該先跟哪家買家談？"}
+            {h.question}
           </p>
           <div className="hero-brief">
             <a className="hero-start" href={`/prototype/trade-radar/?lang=${lang}`}>
-              <span>{lang === "en" ? "Try TradeRadar" : "試用 TradeRadar"}</span> <ArrowRight size={17} aria-hidden />
+              <span>{h.start}</span> <ArrowRight size={17} aria-hidden />
             </a>
             <a className="hero-proof" href={`/ai-lab/orchestration/?lang=${lang}#orch-summary-title`}>
-              <span>{lang === "en" ? "AI review: Why 6 of 8?" : "AI 查核實錄：為何 8 家留 6 家？"}</span> <ArrowUpRight size={15} aria-hidden />
+              <span>{h.proof}</span> <ArrowUpRight size={15} aria-hidden />
             </a>
           </div>
         </div>
