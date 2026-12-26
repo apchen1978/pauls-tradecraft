@@ -71,9 +71,21 @@ function revealHash(hash) {
 
 function useHashReveal(belowReady) {
   useEffect(() => {
+    const isDesktopAbout = (hash) =>
+      currentPage === "home" && hash === "#about" && document.documentElement.classList.contains("lenis");
+    const alignNextFrame = (target, hash) => requestAnimationFrame(() => {
+      if (window.location.hash === hash) scrollToElement(target);
+    });
     const onClick = (event) => {
       const link = event.target.closest?.('a[href^="#"]');
-      if (link) revealHash(link.getAttribute("href"));
+      if (!link) return;
+      const hash = link.getAttribute("href");
+      const target = revealHash(hash);
+      // Shift+Tab back to a card and select About again: no hashchange fires.
+      if (target && hash === window.location.hash && isDesktopAbout(hash) &&
+          !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        alignNextFrame(target, hash);
+      }
     };
     const onHashChange = () => {
       const hash = window.location.hash;
@@ -83,10 +95,9 @@ function useHashReveal(belowReady) {
         // Tabbing through decision cards can move the viewport before Lenis
         // sees the new position. Reconcile About just like Arts and More,
         // only while the fragment is still current.
-        const desktopAbout = currentPage === "home" && hash === "#about" && document.documentElement.classList.contains("lenis");
-        if (currentPage === "more" || currentPage === "arts" || desktopAbout) requestAnimationFrame(() => {
-          if (window.location.hash === hash) scrollToElement(target);
-        });
+        if (currentPage === "more" || currentPage === "arts" || isDesktopAbout(hash)) {
+          alignNextFrame(target, hash);
+        }
         return;
       }
       const page = pageForHash(hash);
