@@ -143,9 +143,12 @@ $("zoom-close").textContent = copy.zoomClose;
 $("zoom-hint").textContent = copy.zoomHint;
 let selected = 0;
 let trigger;
+let focusBeforeViewer;
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
+  $("catalog-position").textContent = (english ? "Gallery " : "全館 ") + String(selected + 1).padStart(2, "0") + " / " + PIECES.length;
+  dialog.scrollTop = 0;
   const exhibit = exhibitByPiece.get(piece.id);
   const track = $("viewer-track");
   track.hidden = !exhibit && !piece.track;
@@ -183,6 +186,7 @@ function showPainting(index) {
 }
 function openPainting(index, button) {
   trigger = button;
+  focusBeforeViewer = document.activeElement;
   showPainting(index);
   dialog.showModal();
   document.body.classList.add("viewing");
@@ -281,6 +285,75 @@ LYRICS_COVERS.filter((id) => id.startsWith("lyrics-")).forEach((id) => {
 });
 $("solo-section").hidden = false;
 
+// Use the existing section headings in both languages. The index never duplicates paintings.
+const directory = $("directory");
+const indexLinks = $("index-links");
+$("index-label").textContent = english ? "Index" : "展覽目錄";
+const sections = new Map();
+for (const heading of document.querySelectorAll(".exhibition h2")) {
+  const section = heading.closest(".exhibition");
+  if (!section.id) section.id = heading.id.replace(/-title$/, "-gallery");
+  section.tabIndex = -1;
+  sections.set(section.id, section);
+  const link = document.createElement("a");
+  link.href = "#" + section.id;
+  link.textContent = heading.textContent;
+  link.addEventListener("click", () => {
+    directory.open = false;
+    section.focus({ preventScroll: true });
+  });
+  indexLinks.append(link);
+}
+directory.addEventListener("keydown", event => {
+  if (event.key === "Escape" && directory.open) {
+    directory.open = false;
+    directory.querySelector("summary").focus();
+  }
+});
+document.addEventListener("click", event => {
+  if (!directory.contains(event.target)) directory.open = false;
+});
+directory.addEventListener("focusout", event => {
+  if (event.relatedTarget && !directory.contains(event.relatedTarget)) directory.open = false;
+});
+
+// Native swipe remains available. Buttons step by the measured distance between cards.
+for (const row of document.querySelectorAll(".art-grid:not(.solo-grid,.harbours)")) {
+  const items = row.children;
+  if (items.length < 2) continue;
+  const controls = document.createElement("div");
+  controls.className = "rail-controls";
+  const count = document.createElement("span");
+  const step = () => items[1].offsetLeft - items[0].offsetLeft;
+  const current = () => Math.max(0, Math.min(items.length - 1, Math.round(row.scrollLeft / (step() || 1))));
+  function arrow(direction, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-controls", row.id);
+    button.setAttribute("aria-label", label);
+    button.textContent = direction === 1 ? "→" : "←";
+    button.addEventListener("click", () => row.scrollTo({ left: (current() + direction) * step() }));
+    return button;
+  }
+  const prev = arrow(-1, english ? "Scroll left" : "向左看");
+  const next = arrow(1, english ? "Scroll right" : "向右看");
+  function update() {
+    if (!controls.offsetWidth) return;
+    const index = current();
+    count.textContent = (index + 1) + " / " + items.length;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+  }
+  controls.append(prev, count, next);
+  row.after(controls);
+  row.addEventListener("scroll", update, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(update).observe(row);
+  else {
+    update();
+    window.addEventListener("resize", update);
+  }
+}
+
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
   return PIECES.findIndex(piece => piece.id === slug && (piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
@@ -303,7 +376,7 @@ function showExhibition() {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "trade-stills" || slug === "business-covers" || slug === "record-sleeves" ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || sections.has(slug) ? location.hash : ""; });
   if (paintingIndex >= 0) {
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
@@ -311,10 +384,8 @@ function showExhibition() {
     return;
   }
   if (!exhibit) {
-    if (slug === "trade-stills") $("trade-stills").scrollIntoView();
-    if (slug === "business-covers") $("business-covers").scrollIntoView();
+    sections.get(slug)?.scrollIntoView();
     if (slug === "journey") journey.scrollIntoView();
-    if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
     return;
   }
   const art = $("shanghai-art");
@@ -518,6 +589,7 @@ dialog.addEventListener("keydown", (event) => {
   }
 });
 dialog.addEventListener("close", () => {
+  if (dialog.open) return;
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
@@ -525,7 +597,10 @@ dialog.addEventListener("close", () => {
     history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
     document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
   }
-  trigger?.focus({ preventScroll: true });
+  // The close event is queued. A visitor may already have focused the index or another link.
+  if (document.activeElement === document.body || document.activeElement === focusBeforeViewer) {
+    trigger?.focus({ preventScroll: true });
+  }
 });
 dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;

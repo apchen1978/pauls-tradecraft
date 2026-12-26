@@ -299,3 +299,38 @@ test("a fixed score cannot promote a conditional leader, even without rank-chang
     }
   }
 });
+
+import { applyHistory, assess, clean, example } from "../public/prototype/supplier-scorecard/performance.js";
+
+test("three batches are validated and each performance trigger works independently", () => {
+  assert.deepEqual(assess(clean()), []);
+  assert.deepEqual(assess(example()), ["quality", "late", "complaints"]);
+  const rows = clean();
+  rows[2] = [2, 2, 0];
+  assert.deepEqual(assess(rows), []);
+  rows[1][0] = 1;
+  assert.deepEqual(assess(rows), ["late"]);
+  rows[1][0] = 0;
+  rows[2][1] = 2.01;
+  assert.deepEqual(assess(rows), ["quality"]);
+  rows[2][1] = 2;
+  rows[0][2] = 1;
+  assert.deepEqual(assess(rows), ["complaints"]);
+  for (const row of [[null,0,0],[1.5,0,0],[0,101,0],[0,0,-1],[0,0,NaN]]) {
+    assert.equal(assess([row, ...clean().slice(1)]), null);
+  }
+});
+
+test("a hold never promotes a runner-up or clears an eligibility gate", () => {
+  for (const profile of profiles) {
+    const initial = decide(profile, suppliers);
+    const reviewed = applyHistory(initial, {A:example(), B:example(), C:clean()});
+    assert.equal(reviewed.primary, null);
+    assert.deepEqual(reviewed.ranking, initial.ranking);
+    assert.equal(applyHistory(initial, {A:clean(),B:clean()}).primary?.id, initial.primary?.id);
+  }
+  const pending = decide(price, suppliers);
+  assert.deepEqual(applyHistory(pending, {C:clean()}).pendingEvidence, pending.pendingEvidence);
+  assert.equal(applyHistory(decide(stable, suppliers), {B:example()}).backup, null);
+  assert.equal(applyHistory(decide(stable, suppliers), {A:example()}).performanceHold, "A");
+});

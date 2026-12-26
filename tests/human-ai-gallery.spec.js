@@ -430,7 +430,7 @@ test("every painting names one of the six drawn frames, and the page applies tha
     const button = article.querySelector(".art-button");
     return { id: article.dataset.piece, cls: [...button.classList].find((c) => c.startsWith("frame-")), image: getComputedStyle(button).borderImageSource, band: parseFloat(getComputedStyle(button).borderTopWidth) };
   }));
-  expect(frames).toHaveLength(PIECES.length + 14);
+  expect(frames).toHaveLength(PIECES.length); // each of the 14 shared Lyrics covers now hangs once, in its own section (Paul 2026-12-25 review)
   for (const item of frames) {
     const piece = PIECES.find((p) => p.id === item.id);
     expect(item.cls).toBe(`frame-${piece.frame}`);
@@ -476,6 +476,15 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await page.goto("/music-lounge/?lang=" + lang);
     for (const piece of PIECES.filter(item => item.track)) {
       const card = page.locator("#" + piece.track);
+      if (await card.evaluate((el) => el.classList.contains("version-row"))) {
+        // A second take now sits under its track's 「其他版本」 (Paul 2026-12-26 「每組留一首」): the painting's listen link still opens that take's row.
+        await page.goto("/gallery/?lang=" + lang + "#" + piece.id);
+        await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
+        await page.locator("#viewer-track").click();
+        await expect(card).toBeInViewport();
+        await page.goto("/music-lounge/?lang=" + lang);
+        continue;
+      }
       const link = card.locator("a.track-cover");
       await expect(link).toHaveAttribute("href", "/gallery/?lang=" + lang + "#" + piece.id);
       await link.click();

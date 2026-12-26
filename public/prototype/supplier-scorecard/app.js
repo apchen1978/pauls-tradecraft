@@ -1,3 +1,5 @@
+import { setupPerformance } from "./performance-ui.js?v=auto";
+import { applyHistory } from "./performance.js?v=auto";
 import { setupReview } from "./review.js?v=auto";
 import { copy, profiles, suppliers } from "./content.js?v=auto";
 import { decide, naiveRank, normalizeWeights, preOrderChecks, rankSuppliers, sensitivity, levers } from "./model.js?v=auto";
@@ -52,7 +54,9 @@ const displayEvidence = (supplier) => ({ ...supplier, data: Object.fromEntries(d
   return [dim, override === undefined ? supplier.data[dim] : { score: override, level: "verified", assumed: true, note: { zh: "互動假設，不是新證據。", en: "Interactive assumption, not new evidence." }, evidenceRef: supplier.data[dim].evidenceRef }];
 })) });
 const currentSuppliers = () => suppliers.map(displayEvidence);
-const currentDecision = () => decide(profileForMath(), currentSuppliers());
+const historyReview = setupPerformance(suppliers, () => { state.confirmed = false; render(); });
+const withHistory = decision => applyHistory(decision, historyReview.records);
+const currentDecision = () => withHistory(decide(profileForMath(), currentSuppliers()));
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 
 function setLanguage(lang) {
@@ -84,15 +88,18 @@ function renderStaticCopy() {
 }
 
 function updateDefaultAnswer() {
+  historyReview.render(state.lang, decide(profileForMath(), currentSuppliers()).primary?.id);
   const decision = currentDecision();
   const scenario = state.profileId === "custom" ? $t().profileCustom : activeProfile().name[state.lang];
   document.querySelector("[data-copy=defaultScenario]").textContent = `${$t().currentScenario}${scenario}${state.profileId === profiles[0].id ? $t().defaultSuffix : ""}`;
   const pendingId = decision.pendingEvidence?.supplierId;
-  $("hero-primary").textContent = decision.primary ? `${decision.primary.id} · ${supplierName(decision.primary.id)}` : (pendingId ? `${$t().undecided} · ${pendingId} ${$t().pending}` : $t().pending);
+  $("hero-primary").textContent = decision.performanceHold
+    ? decision.performanceHold + (state.lang === "zh" ? " · 履約待複核，暫不定案" : " · On hold for review")
+    : decision.primary ? `${decision.primary.id} · ${supplierName(decision.primary.id)}` : (pendingId ? `${$t().undecided} · ${pendingId} ${$t().pending}` : $t().pending);
   const hint = document.querySelector("[data-copy=answerHint]");
   if (hint) hint.textContent = state.profileId === profiles[0].id ? $t().answerHint : state.profileId === "price-sensitive" ? $t().answerHintSame : $t().answerHintOther;
   $("hero-backup").textContent = decision.backup ? `${decision.backup.id} · ${supplierName(decision.backup.id)}` : $t().noBackup;
-  const conditional = decision.pendingEvidence?.supplierId ?? decision.ranking.find((entry) => entry.eligibility === "conditional")?.id;
+  const conditional = (decision.performanceHold ? null : decision.pendingEvidence?.supplierId) ?? decision.ranking.find((entry) => entry.eligibility === "conditional")?.id;
   $("hero-conditional").textContent = conditional ? `${conditional} · ${$t().pending}` : $t().eligible;
 }
 
@@ -455,7 +462,7 @@ function renderRoundTest() {
   const scenario = certificate ? suppliers.map(s => s.id !== "C" ? s : {
     ...s, gates: { ...s.gates, certification: { ...s.gates.certification, status: certificate } },
   }) : suppliers;
-  const decision = decide(profile, scenario);
+  const decision = withHistory(decide(profile, scenario));
   const lead = decision.primary?.id;
   const result = lead ? (zh ? "主廠建議 · " : "Proposed lead · ") + lead
     : (zh ? "主廠暫不定案" : "No lead supplier yet");
@@ -484,7 +491,7 @@ function renderRoundTest() {
     ${priceFirst ? '<div class="round-options"><b>' + (zh ? "C 認證" : "C certification") + '</b>' + gates.join("") + '</div>' : ""}
     <div id="round-outcome" role="status">
       <strong>${zh ? "模擬 · " : "Simulation · "}${result}</strong>
-      <p>${reasons[certificate || (priceFirst ? "pending" : "steady")]}</p>
+      <p>${decision.performanceHold ? decision.pendingEvidence.reason[state.lang] : reasons[certificate || (priceFirst ? "pending" : "steady")]}</p>
       <small>${zh ? "只試算這一幕，未查驗文件。下方工作台維持原設定。" : "No documents verified. This test leaves the workbench unchanged."}</small>
     </div>`;
 }
@@ -512,9 +519,10 @@ function renderRound() {
   $("round-reset").textContent = t.reset;
   const cards = $("round-cards");
   if (done) {
-    const lead = decide(profiles[0], suppliers).primary.id;
+    const verdict = withHistory(decide(profiles[0], suppliers));
+    const lead = verdict.primary?.id ?? verdict.performanceHold;
     cards.innerHTML = `<div class="round-verdict"><img alt="" src="supplier-${lead.toLowerCase()}-800.webp">
-      <div><h2>${t.verdict(lead)}</h2><p>${t.takeaway}</p><p>${t.reasons[suppliers.findIndex(s => s.id === finalPick)]}</p></div></div>`;
+      <div><h2>${verdict.performanceHold ? (state.lang === "zh" ? "主廠暫不定案" : "No lead supplier yet") : t.verdict(lead)}</h2><p>${verdict.performanceHold ? verdict.pendingEvidence.reason[state.lang] : t.takeaway}</p>${verdict.performanceHold ? "" : "<p>" + t.reasons[suppliers.findIndex(s => s.id === finalPick)] + "</p>"}</div></div>`;
     return;
   }
   cards.innerHTML = suppliers.map(({id}, i) => {
