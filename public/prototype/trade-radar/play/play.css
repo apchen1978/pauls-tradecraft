@@ -129,7 +129,10 @@ dialog{max-width:min(380px,90vw);background:var(--paper);border:2px solid var(--
  :lang(en) h1 br{display:initial}
 }
 @media(max-width:364px){#sound span,.series i{display:none}.tools button{padding:0 8px}nav span{font-size:11px}.brand{font-size:21px}section,.page3 section,.page4 section,.page5 section{padding:14px}.parts button{font-size:13px}.page3 #dial{width:223px}.choice{font-size:14px}.actions{gap:10px}.page4 .buyer{padding:12px}.bottom a{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ .choice:hover,.choice:active{transform:none}
+}
 .tap.left{right:auto;left:5%}
 #spinner .tap{background:#1d1b18a6;padding:3px 7px;border-radius:12px}
 .envelope{position:absolute;top:23%;left:50%;width:clamp(120px,35%,190px);aspect-ratio:1.65;background:#eddab1;border:1px solid #946439;border-radius:6px;filter:drop-shadow(2px 6px 6px #211a1166);pointer-events:none;animation:mail 1.34s both;perspective:480px}

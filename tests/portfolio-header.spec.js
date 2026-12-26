@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PIECES } from "../public/gallery/pieces.js";
 
 for (const width of [390, 1280]) {
   test(`portfolio navigation at ${width}px keeps every destination reachable once`, async ({ page }) => {
@@ -123,10 +124,11 @@ for (const width of [390, 1440]) {
     test(`business cover gallery is accessible at ${width}px (${lang})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/?lang=${lang}&view=arts#showcase-gallery`);
-      await expect(page.locator("#showcase-gallery")).toContainText("86");
-      await expect(page.locator("#showcase-collection > div:first-child > span")).toContainText("86");
+      const count = String(PIECES.length);
+      await expect(page.locator("#showcase-gallery")).toContainText(count);
+      await expect(page.locator("#showcase-collection > div:first-child > span")).toContainText(count);
       await page.goto(`/gallery/?lang=${lang}#business-covers`);
-      await expect(page.locator("#subtitle")).toContainText("86");
+      await expect(page.locator("#subtitle")).toContainText(count);
       const buttons = page.locator("#business-cover-wall button");
       await expect(buttons).toHaveCount(4);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

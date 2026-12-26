@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=adagio5";
+import { COPY, TRACKS } from "./tracks.js?v=press1-adagio";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -35,8 +35,10 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
-$("library-title").textContent = lang === "en" ? "All tracks" : "全部曲目";
+$("library-title").textContent = lang === "en" ? "Listen by time of day" : "依時段選曲";
 $("recent-title").textContent = lang === "en" ? "Recent releases" : "近期作品";
+$("to-recent").textContent = lang === "en" ? "Recent" : "近期作品";
+$("to-library").textContent = lang === "en" ? "By time" : "依時段";
 $("samples").innerHTML = (lang === "en" ? "Edited and mixed samples" : "取樣經剪輯與混音") +
   ' · <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano ↗</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0 ↗</a> · VCSL / VSCO 2 CE · Versilian Studios, Sam Gossner, Simon Dalzell, Elan Hickler · CC0';
 $("library-nav").setAttribute("aria-label", lang === "en" ? "Browse by time of day" : "依時段找音樂");
@@ -121,6 +123,7 @@ for (const [step, control] of [[-1, bar.prev], [1, bar.next]]) {
 function showBar(track, statusText) {
   bar.kicker.textContent = copy.nowPlaying;
   bar.title.textContent = track.title[lang];
+  bar.title.href = "#" + track.id;
   bar.status.textContent = statusText;
   barTrack = track;
   bar.stop.hidden = false;
@@ -142,6 +145,7 @@ function hideBar() {
   const focusTransport = [bar.stop, bar.prev, bar.next].includes(document.activeElement);
   bar.kicker.textContent = lang === "en" ? "Ready to play" : "待播放";
   bar.title.textContent = barTrack.title[lang];
+  bar.title.href = "#" + barTrack.id;
   bar.thumb.style.backgroundImage = `url("${barTrack.cover}")`;
   bar.status.textContent = "";
   bar.stop.hidden = bar.prev.hidden = bar.next.hidden = true;
@@ -453,6 +457,7 @@ const exhibitTracks = new Map([
 
 // Some covers and their room paintings are different works. Keep both destinations.
 const coverArt = new Map([
+  ["lights-at-the-landing", "sleeve-lights-at-the-landing"],
   ["first-train", "sleeve-first-train"],
   ["brooklyn-windowsill", "sleeve-brooklyn-windowsill"],
   ["golden-tide", "sleeve-golden-tide"],
@@ -569,7 +574,6 @@ function makeTrackCard(track) {
   made.className = "track-made";
   made.textContent = track.made[lang];
   notes.append(summary);
-  if (featured) notes.append($("featured-note"));
   notes.append(made);
   if (track.id === "bund-swing-no-trumpet" || track.id === "bund-swing") {
     const original = track.id === "bund-swing";
@@ -585,7 +589,6 @@ function makeTrackCard(track) {
   status.className = "track-status";
   status.setAttribute("role", "status");
   statuses.set(track.id, status);
-  const extras = [];
   if (track.id === "brooklyn-windowsill") {
     const pick = document.createElement("div");
     pick.className = "voice-pick";
@@ -606,12 +609,15 @@ function makeTrackCard(track) {
       if (active?.track.id === track.id) active.handle.player.setLead?.(brooklynLead); // takes effect from the next notes
     });
     pick.append(label, select);
-    extras.push(pick);
+    pick.append($("featured-note"));
+    top.append(pick);
   }
   if (track.rooms.length) notes.append(roomBlock);
-  notes.append(...extras);
-  item.append(cover, top, notes);
-  if (painting) item.append(painting);
+  const liner = document.createElement("div");
+  liner.className = "liner";
+  liner.append(notes);
+  if (painting) liner.append(painting);
+  item.append(cover, top, liner);
   item.append(status);
   return item;
 }
@@ -631,6 +637,11 @@ for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"
   const link = document.createElement("a");
   link.href = "#" + id;
   link.textContent = byId.get(id).title[lang];
+  const sleeve = document.createElement("img");
+  sleeve.src = byId.get(id).cover;
+  sleeve.alt = "";
+  sleeve.width = sleeve.height = 52;
+  link.prepend(sleeve);
   picks.append(link);
 }
 $("featured-list").after(picks);

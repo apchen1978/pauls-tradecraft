@@ -3519,10 +3519,11 @@ let lanternMat = null;
   // reads as a personal blessing beside the large harbour painting, not a competing poster.
   function buildRenewalCouplet() {
     const width = .229, height = .70;
-    const suitcaseZ = soft.suitcaseInfo?.centre?.[1] ?? .36;
+    // Keep the "重新得力" scroll cleanly on the north side of the entry door (z = 0.36), clear of the key hooks and thermostat on the south jamb, independent of where the suitcase moved.
+    const coupletZ = .36;
     const group = new THREE.Group();
     group.name = "renewal-couplet";
-    group.position.set(W / 2, 1.61, suitcaseZ);
+    group.position.set(W / 2, 1.61, coupletZ);
     group.rotation.y = -Math.PI / 2;
     scene.add(group);
 
@@ -5361,13 +5362,12 @@ let lanternMat = null;
     // Paul 2026-11-01: a premium red hardshell, standing under the right-wall harbour painting — then "毛邊修掉、拉桿做實在". Clean pass: two
     // lacquered shell halves with a real opening groove, a slim chrome handle that reads solid, four spinner wheels with hubcaps in a visible gap,
     // and nothing else on the silhouette. No corner blobs, no dangling tag: at this distance the clean outline is what reads as expensive.
+    // Paul 2026-12-27: positioned closer to the living-room side beside the sideboard/coat-rack zone, turned so the +z face (HAPPY FLIGHT white airplane tag + travel stickers) faces directly into the living room.
     const artBox = rightWallArtGroup ? new THREE.Box3().setFromObject(rightWallArtGroup) : null;
-    const wallX = artBox ? artBox.min.x : W / 2 - .02;
-
-    const yaw = -1.02; // turned further toward the room, so the handle bar and the wheel line both read from the sofa side
-    const centre = new THREE.Vector3(wallX - .36, 0, .36);
+    const yaw = 2.45;
+    const centre = new THREE.Vector3(-1.72, 0, 1.52);
     centre.x = Math.min(W / 2 - .42, Math.max(-W / 2 + .42, centre.x));
-    centre.z = Math.min(FRONT - .5, Math.max(BACK + .5, centre.z));
+    centre.z = Math.min(FRONT - .34, Math.max(BACK + .5, centre.z));
 
     const CASE_W = .40, CASE_D = .235, BODY_H = .52, WHEEL_H = .072;
     const RED = 0x9c1d17, METAL = 0xd2d6dc, CHROME = 0xe8ebef, DARK = 0x08090a;
@@ -5525,7 +5525,8 @@ let lanternMat = null;
   // A restrained autumn arrangement beside the harbour wall, with no new lights.
   function buildAutumnPlant() {
     const group = new THREE.Group(); group.name = "red-leaf-plant";
-    group.position.set(2.31, 0, -0.65); group.scale.y = 0.85;
+    // Paul 2026-12-27: placed cleanly beside the round side table holding the red coffee mug (TX = 1.70, TZ = -1.75), well clear of the rug slippers and framing the corner between the sofa and entry banquette; trimmed slightly in X/Z so it nestles naturally.
+    group.position.set(2.26, 0, -1.74); group.scale.set(0.88, 0.85, 0.88);
     const addPlantPart = (geometry, material, name) => {
       const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
@@ -5542,10 +5543,20 @@ let lanternMat = null;
     const pot=addPlantPart(potGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72}),"autumn-plant-pot");
     // Merge the dark soil with the stems: one material and one draw call.
     const tintGeometry=(geometry,hex)=>{const c=new THREE.Color(hex),n=geometry.attributes.position.count,colors=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(colors,i*3);geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));return geometry;};
-    // Recess the soil inside the thick rim; a dark narrow contact ring suggests ambient occlusion.
+    // Recess the soil inside the thick rim; a dark narrow contact ring suggests ambient occlusion, topped with a clean bed of white river pebbles (Paul 2026-12-27).
     const soilGeo=tintGeometry(new THREE.CircleGeometry(.0725,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.270,0),0x463321);
     const rimShadow=tintGeometry(new THREE.RingGeometry(.061,.073,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.2708,0),0x231a13);
-    const branches=[soilGeo,rimShadow]; const tips=[]; const base=new THREE.Vector3(0,.265,0);
+    const branches=[soilGeo,rimShadow];
+    {
+      const tones=[0xfaf8f3,0xf0ece3,0xffffff,0xe7e3db,0xf4f0e8];
+      let pSeed=19; const pRnd=()=>((pSeed=(pSeed*16807)%2147483647)/2147483647);
+      for(let i=0;i<28;i++){
+        const a=i*2.399963, rad=0.059*Math.sqrt((i+0.5)/28), pr=0.0075+pRnd()*0.0035;
+        const stone=new THREE.SphereGeometry(pr,6,4).toNonIndexed().scale(1.18,0.48,0.92).rotateY(pRnd()*Math.PI).translate(Math.cos(a)*rad,0.270+pr*0.36,Math.sin(a)*rad);
+        branches.push(tintGeometry(stone,tones[i%tones.length]));
+      }
+    }
+    const tips=[]; const base=new THREE.Vector3(0,.265,0);
     for(let i=0;i<6;i++) {
       const a=i*Math.PI*2/6+.18, r=.095+(i%3)*.014;
       const tip=new THREE.Vector3(Math.cos(a)*r,0.79+i*.063,Math.sin(a)*r); tips.push(tip);
@@ -5637,14 +5648,298 @@ let lanternMat = null;
   buildHallStand();
   buildSuitcase();
   const renewalCouplet = buildRenewalCouplet();
+  // ---------- Ported Room 04 Entry Banquette — Room 01 2-Seater Honey-Oak & Oat-Linen Edition (Paul 2026-12-27) ----------
+  // Reuses Room 04's banquette craft in Room 01's airy Taipei living-room palette (light honey-oak matching the TV console & sideboard, warm oat-linen upholstery, 2 proportional adult seats & 2 coordinated sage/slate pillows).
+  function buildEntryBanquette() {
+    const group = new THREE.Group();
+    group.name = "room01-entry-banquette";
+    const bx = 2.265, bz = -0.42; // 1.76 m wide (+13%) proportional 2-seater (z spans -1.30 .. +0.46, 26.5 cm clear of door jamb & 27 cm clear of corner autumn plant)
+    const oakGrain = canvasTex(64, 128, (ctx, w, h) => {
+      const img = ctx.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        // Straight, lightly wandering oak fibres instead of a conspicuous chevron-like wave.
+        const wave = Math.sin(x * 0.64 + Math.sin(y * 0.043 + x * 0.06) * 0.28);
+        const pore = Math.sin(x * 1.74 + Math.sin(y * 0.032) * 0.42);
+        const i = (y * w + x) * 4;
+        img.data[i] = Math.max(0, Math.min(255, Math.round(219 + wave * 6 + pore * 2)));
+        img.data[i + 1] = Math.max(0, Math.min(255, Math.round(188 + wave * 5 + pore * 2)));
+        img.data[i + 2] = Math.max(0, Math.min(255, Math.round(149 + wave * 4 + pore * 1.5)));
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    });
+    oakGrain.wrapS = oakGrain.wrapT = THREE.RepeatWrapping; oakGrain.repeat.set(2, 3);
+    const oakMat = new THREE.MeshStandardMaterial({ color: 0xf4e4cc, roughness: 0.68, metalness: 0.02, map: oakGrain });
+    const oakDeepMat = new THREE.MeshStandardMaterial({ color: 0xdfc5a2, roughness: 0.76, metalness: 0.02, map: oakGrain });
+    const fabricTex = canvasTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#f0e9df"; ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) {
+        ctx.fillStyle = y % 4 === 0 ? "rgba(110,96,82,0.035)" : "rgba(255,255,255,0.045)";
+        ctx.fillRect(0, y, w, 1);
+      }
+      for (let x = 0; x < w; x += 4) {
+        ctx.fillStyle = "rgba(100,86,74,0.026)";
+        ctx.fillRect(x, 0, 1, h);
+      }
+    });
+    fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping; fabricTex.repeat.set(4, 4);
+    const seatMat = new THREE.MeshPhysicalMaterial({ color: 0xd7c9b7, vertexColors: true, roughness: 0.94, map: fabricTex, bumpMap: fabricTex, bumpScale: 0.014, sheen: 0.40, sheenRoughness: 0.68, sheenColor: new THREE.Color(0xfaf3e8) });
+    // The three cushions share one cloth draw. A two-panel atlas leaves the side cushions plain
+    // and gives only the little ochre lumbar a woven, concentric lozenge with border stitches.
+    const pillowAtlas = canvasTex(512, 256, (ctx) => {
+      ctx.fillStyle = "#f0e9df"; ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = "#c69a50"; ctx.fillRect(256, 0, 256, 256);
+      const diamond = (x, y, rx, ry, stroke, width) => {
+        ctx.strokeStyle = stroke; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x-rx, y); ctx.lineTo(x, y-ry);
+        ctx.lineTo(x+rx, y); ctx.lineTo(x, y+ry); ctx.closePath(); ctx.stroke();
+      };
+      diamond(384, 128, 94, 94, "#8b623b", 6);
+      diamond(384, 128, 76, 76, "#e8d2a4", 10);
+      diamond(384, 128, 50, 50, "#966640", 5);
+      diamond(384, 128, 29, 29, "#e4c891", 9);
+      diamond(384, 128, 12, 13, "#8b623b", 4);
+      for (const y of [20, 236]) {
+        ctx.fillStyle = "#a27642"; ctx.fillRect(274, y-5, 220, 10);
+        ctx.fillStyle = "#e8d2a4";
+        for (let x=279; x<491; x+=12) ctx.fillRect(x, y-2, 6, 4);
+      }
+      // Fine warp and weft over both panels, so the motif follows the sewn surface rather than
+      // reading as an applied sticker. Thick lines remain legible at normal camera distance.
+      for (let y=0; y<256; y+=2) {
+        ctx.fillStyle = y%4===0 ? "rgba(93,75,58,0.07)" : "rgba(255,255,255,0.06)";
+        ctx.fillRect(0, y, 512, 1);
+      }
+      for (let x=0; x<512; x+=4) {
+        ctx.fillStyle = "rgba(94,78,61,0.055)"; ctx.fillRect(x, 0, 1, 256);
+      }
+    });
+    const pillowMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, map: pillowAtlas, bumpMap: fabricTex, bumpScale: 0.026, sheen: 0.48, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xeee8d9) });
+    const detailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+
+    const colorGeo = (geo, hex) => {
+      const c = new THREE.Color(hex), n = geo.attributes.position.count, cols = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) c.toArray(cols, i * 3);
+      geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+      return geo;
+    };
+    const rBox = (w, h, d, r, bevel = 0, segs = 4) => {
+      const sh = new THREE.Shape(), x = w / 2 - bevel, y = h / 2 - bevel, rr = Math.max(0.001, r - bevel);
+      sh.moveTo(-x + rr, -y); sh.lineTo(x - rr, -y); sh.quadraticCurveTo(x, -y, x, -y + rr); sh.lineTo(x, y - rr); sh.quadraticCurveTo(x, y, x - rr, y);
+      sh.lineTo(-x + rr, y); sh.quadraticCurveTo(-x, y, -x, y - rr); sh.lineTo(-x, -y + rr); sh.quadraticCurveTo(-x, -y, -x + rr, -y);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, d - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: segs });
+      g.translate(0, 0, -(d - 2 * bevel) / 2); g.computeVertexNormals();
+      return g;
+    };
+    const cushionGeo = (w, h, d, sag = 0.01) => {
+      const g = new THREE.SphereGeometry(1, 24, 14), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const sx = Math.sign(x) * Math.abs(x) ** 0.62, sz = Math.sign(z) * Math.abs(z) ** 0.62;
+        const dip = y > 0 ? sag * Math.exp(-((sx / 0.45) ** 2 + (sz / 0.45) ** 2) * 1.6) * y ** 3 : 0;
+        p.setXYZ(i, sx * w / 2, y * h / 2 - dip, sz * d / 2);
+      }
+      p.needsUpdate = true; g.computeVertexNormals();
+      return g;
+    };
+    const weltGeo = (w, d, y, x, z, radius = 0.0038) => {
+      const pts = Array.from({ length: 36 }, (_, i) => {
+        const a = i * Math.PI * 2 / 36, c = Math.cos(a), s = Math.sin(a);
+        return new THREE.Vector3(x + w * 0.495 * Math.sign(c) * Math.abs(c) ** 0.62, y, z + d * 0.495 * Math.sign(s) * Math.abs(s) ** 0.62);
+      });
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 36, radius, 5, true);
+    };
+    const addMesh = (geo, mat, name) => {
+      const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
+    };
+
+    // Light honey-oak plinth, 1.76 m 2-seater bench body, two clean fielded front panels, end returns, and upper oak backrest board.
+    addMesh(rBox(0.48, 0.07, 1.68, 0.012, 0.006).translate(bx + 0.02, 0.035, bz), oakDeepMat, "banquette-plinth");
+    addMesh(rBox(0.57, 0.32, 1.76, 0.032, 0.014).translate(bx, 0.22, bz), oakMat, "banquette-body");
+    for (const dz of [-0.42, 0.42]) {
+      addMesh(new THREE.BoxGeometry(0.006, 0.18, 0.70).translate(bx - 0.287, 0.225, bz + dz), oakDeepMat, "banquette-panel");
+    }
+    for (const sz of [-1, 1]) {
+      addMesh(rBox(0.50, 0.27, 0.04, 0.014, 0.007).translate(bx, 0.235, bz + sz * 0.86), oakDeepMat, "banquette-end-return");
+    }
+    addMesh(rBox(0.068, 0.46, 1.76, 0.024, 0.012).translate(bx + 0.242, 0.60, bz), oakMat, "banquette-back-board");
+
+    // Two generous, adult-scale warm oat-linen seat cushions (0.835 m wide each) with tonal piping.
+    [
+      [-0.422, 0.835, 0.132, 0.560, 0.008, 0xfaf5ee],
+      [0.422, 0.835, 0.134, 0.560, 0.010, 0xf2ebe1],
+    ].forEach(([dz, w, h, d, sag, tone]) => {
+      const centerY = 0.410, seamOffset = 0.012;
+      addMesh(colorGeo(cushionGeo(d, h, w, sag).translate(bx - 0.025, centerY, bz + dz), tone), seatMat, "banquette-cushion");
+      // Tailored piping follows the actual rounded pad at the seam height.
+      const shrink = Math.sqrt(1 - (seamOffset / (h / 2)) ** 2) ** 0.62 * 1.007;
+      addMesh(colorGeo(weltGeo(d * shrink, w * shrink, centerY + seamOffset, bx - 0.025, bz + dz, 0.0025), 0xbca990), detailMat, "banquette-welt");
+    });
+
+    // Tailored vertical-channel backrest (7 wider channels across 1.71 m) with soft taupe seams & covered buttons.
+    addMesh(colorGeo(rBox(0.115, 0.365, 1.71, 0.042, 0.02).translate(bx + 0.155, 0.646, bz), 0xf9f5ee), seatMat, "banquette-back-pad");
+    for (let k = 0; k <= 7; k++) {
+      const sz = bz - 0.77 + k * 0.22;
+      addMesh(colorGeo(new THREE.CylinderGeometry(0.0017, 0.0017, 0.31, 4).translate(bx + 0.094, 0.646, sz), 0xbaab98), detailMat, "banquette-seam");
+      for (const by of [0.580, 0.718]) {
+        addMesh(colorGeo(new THREE.SphereGeometry(0.0065, 8, 5).scale(0.4, 1, 1).translate(bx + 0.093, by, sz), 0xc2b29d), detailMat, "banquette-button");
+      }
+    }
+    // Each stitched channel is one rectangular fabric surface with its edges tucked back into the upholstered board.
+    // Keep the same 13 x 9 (117) vertices and seven meshes as the old oval bolsters.
+    for (let k = 0; k < 7; k++) {
+      const pos = [], uv = [], idx = [], rows = 8, cols = 12;
+      const cz = bz - 0.77 + (k + 0.5) * 0.22;
+      for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
+        const v = i / rows, u = j / cols;
+        const crown = Math.pow(Math.max(0, Math.sin(Math.PI * u) * Math.sin(Math.PI * v)), 0.65);
+        const x = bx + 0.098 - 0.019 * crown;
+        pos.push(x, 0.490 + v * 0.312, cz + (u - 0.5) * 0.219);
+        uv.push(u, v);
+        if (i < rows && j < cols) { const a = i * (cols + 1) + j, b = a + 1, c = a + cols + 1; idx.push(a, b, c, b, c + 1, c); }
+      }
+      const channel = new THREE.BufferGeometry();
+      channel.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      channel.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      channel.setIndex(idx); channel.computeVertexNormals();
+      addMesh(colorGeo(channel, 0xfaf6ef), seatMat, "banquette-channel");
+    }
+
+    // The three accent pillows use Room 02's upright feather-cushion profile at banquette scale:
+    // two sewn faces, a drawn-in middle edge, soft top chop, corner wrinkles and a weighted lower bulge.
+    // A 13 x 10 grid per face (260 vertices total) replaces each 273-vertex ellipsoid; the closed rim is
+    // sewn into the same mesh, not an additional piping draw call.
+    const ease = THREE.MathUtils.smoothstep;
+    const pillowPoint = (u, v, w, h, d, seed) => {
+      const au = Math.abs(u), av = Math.abs(v), bottom = ease(v, .2, 1);
+      const pinch = Math.exp(-(((u - (seed % 2 ? .05 : -.04)) / .24) ** 2)), chop = ease(-v, .25, 1);
+      const ear = (au * av) ** 6;
+      const px = u * w / 2 * (1 - .055 * (1 - v * v) + .012 * ear) + .003 * Math.sin(v * 5 + seed) * au ** 4;
+      const pz = v * d / 2 * (1 - (v < 0 ? .075 : .012) * (1 - u * u) + .015 * ear * (v < 0 ? 1 : .2)) + chop * .021 * pinch;
+      const full = Math.pow(Math.max(0, 1 - u ** 4), .62) * Math.pow(Math.max(0, 1 - av ** 3.2), .60) * (.90 + .16 * v);
+      const edge = Math.max(au, av);
+      let crease = 0;
+      for (const [cu, cv, k, ph] of [[-1, -1, 9, .3], [1, -1, 10, 1.4], [-1, 1, 8, 2.2], [1, 1, 9, .9]]) {
+        const du = (u - cu) * w / d, dv = v - cv, r = Math.hypot(du, dv), a = Math.atan2(Math.abs(dv), Math.abs(du));
+        crease += Math.sin(a * k + ph + seed + r * 1.1) * Math.exp(-(((r - .42) / .34) ** 2)) * (.8 + .2 * Math.sin(r * 9 + ph));
+      }
+      const pucker = (Math.sin(u * 23 + seed) * ease(av, .72, .97) + Math.sin(v * 17 + seed * 2) * ease(au, .80, .98)) * (1 - edge ** 24);
+      const hollow = Math.exp(-(((u - .12 + .1 * seed) / .42) ** 2 + ((v + .18) / .34) ** 2));
+      const notch = pinch * Math.exp(-(((v + .70) / .30) ** 2));
+      const rim = .003 * Math.sin(3 * u + seed) * edge ** 4 * (1 - bottom);
+      const relief = (.0065 * crease * (h / .14) + .002 * pucker) * Math.min(1, full * 1.8);
+      const upper = rim + h / 2 * full - .009 * hollow * full - .014 * notch * Math.min(1, full * 1.4) + relief;
+      const lower = rim - h / 2 * .86 * full + relief * .35;
+      const shade = THREE.MathUtils.clamp(1 - .12 * hollow + .09 * crease * full - .17 * edge ** 6, .68, 1);
+      return { px, pz, upper, lower, shade };
+    };
+    const seats = group.children.filter(m => m.name === "banquette-cushion");
+    const backs = group.children.filter(m => m.name === "banquette-back-pad" || m.name === "banquette-channel");
+    const fitRay = new THREE.Raycaster();
+    const contactGap = (mesh, kind) => {
+      mesh.updateMatrixWorld(true);
+      const p = mesh.geometry.attributes.position, v = new THREE.Vector3(), origin = new THREE.Vector3();
+      let gap = Infinity;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        if (kind === "seat" ? v.y > -.075 : v.x < .005) continue;
+        v.applyMatrix4(mesh.matrixWorld);
+        if (kind === "seat") fitRay.set(origin.set(v.x, 1, v.z), new THREE.Vector3(0, -1, 0));
+        else fitRay.set(origin.set(bx - .9, v.y, v.z), new THREE.Vector3(1, 0, 0));
+        const hit = fitRay.intersectObjects(kind === "seat" ? seats : backs, false)[0];
+        if (hit) gap = Math.min(gap, kind === "seat" ? v.y - hit.point.y : hit.point.x - v.x);
+      }
+      return gap;
+    };
+    const makePillow = (w, d, h, tint, z, tilt, seed) => {
+      const cols = 12, rows = 9, stride = cols + 1, n = stride * (rows + 1);
+      const pos = [], back = [], uv = [], idx = [], color = [];
+      const dye = new THREE.Color(tint);
+      const cos = Math.cos(tilt), sin = Math.sin(tilt);
+      const point = (px, pz, thickness, v) => [
+        -thickness - v * .026, -pz * cos - px * sin, -pz * sin + px * cos,
+      ];
+      for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+        const u = i / cols * 2 - 1, v = j / rows * 2 - 1;
+        const q = pillowPoint(u, v, w, h, d, seed);
+        pos.push(...point(q.px, q.pz, q.upper + .0016, v));
+        back.push(...point(q.px, q.pz, q.lower - .0016, v));
+        uv.push((seed === 3 ? .508 : .008) + i / cols * .484, .012 + j / rows * .976); color.push(dye.r * q.shade, dye.g * q.shade, dye.b * q.shade);
+      }
+      pos.push(...back); uv.push(...uv);
+      for (let i = 0; i < n; i++) color.push(dye.r * .86, dye.g * .86, dye.b * .86);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
+        idx.push(a, c, b, b, c, d, n + a, n + b, n + c, n + b, n + d, n + c);
+      }
+      const band = (a, b) => idx.push(a, n + a, b, b, n + a, n + b);
+      for (let i = 0; i < cols; i++) { band(i, i + 1); band(n - i - 1, n - i - 2); }
+      for (let j = 0; j < rows; j++) { band((j + 1) * stride, j * stride); band(j * stride + cols, (j + 1) * stride + cols); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+      g.setIndex(idx); g.computeVertexNormals();
+      const mesh = addMesh(g, pillowMat, "banquette-pillow");
+      mesh.position.set(bx + .012, .616, z);
+      // Fit the loaded edge against the actual seat and back surfaces, not their bounding boxes.
+      // Two bounded passes account for the slight interaction between the back lean and the seat crown.
+      for (let pass = 0; pass < 2; pass++) {
+        const backGap = contactGap(mesh, "back");
+        if (Number.isFinite(backGap)) mesh.position.x += backGap + .0015;
+        const seatGap = contactGap(mesh, "seat");
+        if (Number.isFinite(seatGap)) mesh.position.y -= seatGap + .002;
+      }
+      group.userData.pillowFit ||= [];
+      group.userData.pillowFit.push({ seatGapMm: contactGap(mesh, "seat") * 1000, backGapMm: contactGap(mesh, "back") * 1000, vertices: g.attributes.position.count });
+    };
+    makePillow(.37, .35, .128, 0xb95d50, bz - .55, .10, 1);
+    // The smaller ochre lumbar borrows Room 02's mustard accent, not its bed-sized proportions.
+    makePillow(.30, .235, .098, 0xffffff, bz + .045, .055, 3);
+    makePillow(.36, .34, .124, 0x60878d, bz + .54, -.12, 2);
+
+    // Only after the individual pieces have been fitted: combine compatible indexed meshes by their
+    // existing materials. All parts stay at their original positions; material/normal/UV/colour attributes
+    // are preserved, with one draw (and shadow draw) per batch instead of per tiny button or panel.
+    const batch = (material, name) => {
+      const members = group.children.filter(m => m.isMesh && m.material === material && m.geometry.index);
+      if (members.length < 2) return;
+      const parts = members.map(m => { m.updateMatrix(); return m.geometry.clone().applyMatrix4(m.matrix); });
+      const combined = mergeGeometries(parts, false);
+      parts.forEach(g => g.dispose());
+      if (!combined) return;
+      for (const m of members) { group.remove(m); m.geometry.dispose(); }
+      addMesh(combined, material, name);
+    };
+    batch(pillowMat, "banquette-pillow-batch");
+    batch(seatMat, "banquette-upholstery-batch");
+    batch(detailMat, "banquette-detail-batch");
+
+    // Soft contact shadow grounding the banquette on the hardwood floor.
+    const shTex = canvasTex(128, 128, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.08, w / 2, h / 2, w * 0.48);
+      g.addColorStop(0, "rgba(24,18,16,0.34)"); g.addColorStop(1, "rgba(24,18,16,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 1.92), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    sh.name = "banquette-contact-shadow"; sh.rotation.x = -Math.PI / 2; sh.position.set(bx, 0.0025, bz);
+    group.add(sh);
+
+    scene.add(group);
+    return group;
+  }
+
+  const entryBanquette = buildEntryBanquette();
   const autumnPlant = buildAutumnPlant();
   // Reuse the original Room 02 procedural backpack; optional loading must not block the room.
   let casualBackpack = null, casualBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-    const bag=place(asset,{height:.42,x:2.18,z:-.025});
-    bag.rotation.y=-Math.PI/2 + .10; bag.updateMatrixWorld(true);
+    // Paul 2026-12-27: tucked in the front-left corner beside the coat rack & left TV-wall bookcase, leaving clear breathing room for the red suitcase closer to the living room.
+    const bagX = -1.78, bagZ = 2.04;
+    const bag=place(asset,{height:.42,x:bagX,z:bagZ});
+    bag.rotation.y=Math.PI - .28; bag.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(bag); const c=b.getCenter(new THREE.Vector3());
-    bag.position.add(new THREE.Vector3(2.18-c.x,-b.min.y,-.025-c.z));
+    bag.position.add(new THREE.Vector3(bagX-c.x,-b.min.y,bagZ-c.z));
     const palette={body:'#a86070',strap:'#714b50',zip:'#b99d80',base:'#70494c'};
     // The source has four untextured materials. Bake their colours and local transforms into
     // one mesh so the backpack keeps its palette without four separate draw calls.
@@ -5673,17 +5968,8 @@ let lanternMat = null;
     const merged=new THREE.Mesh(softMerge(parts),bagMaterial);
     merged.name='room01-backpack-mesh';merged.castShadow=true;merged.receiveShadow=true;bag.clear();bag.add(merged);
     bag.name='room01-casual-backpack';scene.add(bag);casualBackpack=bag;
-    // A small fabric bear charm hangs from the bag, facing into the room.
-    const charm = new THREE.Group(); charm.name = 'backpack-bear-charm';
-    const cloth = new THREE.MeshStandardMaterial({color:0xeac5a8,roughness:1});
-    const dark = new THREE.MeshStandardMaterial({color:0x513c38,roughness:1});
-    function charmPart(r,x,y,z,mat=cloth) { const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);o.position.set(x,y,z);charm.add(o); }
-    charmPart(.025,0,0,0); charmPart(.020,0,.036,0); charmPart(.009,0,.052,-.014); charmPart(.009,0,.052,.014);
-    charmPart(.010,0,-.024,-.016); charmPart(.010,0,-.024,.016); charmPart(.003,-.019,.039,-.007,dark); charmPart(.003,-.019,.039,.007,dark);
-    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,.035,6),dark);cord.position.set(0,.076,0);charm.add(cord);
-    charm.position.set(1.96,.29,-.015);scene.add(charm);
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
-    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(2.18,.0025,-.025);scene.add(shadow);render();
+    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
   // Paul 2026-11-18: the floor under the 福杯滿溢 scroll and the home board was empty. A second copy of Room 02's campus backpack (the same model, 1.15x its
   // 46 cm, so about 53 cm tall) stands there, back to the left wall, front to the room, set on the floor by its measured lowest point (0.5 mm in) and its back
@@ -5738,7 +6024,7 @@ let lanternMat = null;
     const stone = mergeVertices(rawStone);
     rawStone.dispose();
     stone.computeBoundingBox();
-    const tones = [0xede6d8, 0xd5cbbb, 0xf5efe2, 0xdedbd3, 0xe9dfce].map((hex) => new THREE.Color(hex));
+    const tones = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe8e4dc, 0xf5f1e8].map((hex) => new THREE.Color(hex));
     let gravelSeed = 31;
     const jitter = () => (gravelSeed = gravelSeed * 16807 % 2147483647) / 2147483647;
     const pebbles = [];
@@ -5835,7 +6121,7 @@ let lanternMat = null;
     doorSwingBounds() { // local QA only: the open leaf (and handle) against the furniture near the door
       scene.updateMatrixWorld(true);
       const swing = new THREE.Box3().setFromObject(doorSwing);
-      const near = { sofa: sofaObj, sideTable: tableObj, tableLamp: tableLampObj, floorLamp: lampObj, coffee: coffeeObj, plant: plantObj, chair: chairObj, robot: robotObj, doorRobot: guidePivot };
+      const near = { sofa: sofaObj, sideTable: tableObj, tableLamp: tableLampObj, floorLamp: lampObj, coffee: coffeeObj, plant: plantObj, chair: chairObj, robot: robotObj, doorRobot: guidePivot, entryBanquette };
       return { swing: { min: swing.min.toArray(), max: swing.max.toArray() }, hits: Object.entries(near).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(swing)).map(([n]) => n) };
     },
     scheduleTvWallTextures() {
@@ -5924,6 +6210,7 @@ let lanternMat = null;
     },
     propVerts: () => Object.fromEntries(Object.entries(PROPS).filter(([, o]) => o && o.geometry).map(([k, o]) => [k, o.geometry.attributes.position.count])),
     propFit: () => PROPS.fit(),
+    entryBanquetteFit() { return entryBanquette.userData.pillowFit || []; },
     qaLook(p, t, fov) { intro = false; controls.enabled = false; camera.position.set(...p); controls.target.set(...t); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...t); render(); },
     frameProbe() { // local QA only (2026-11-20): the living-room surfaces the small props stand on
       scene.updateMatrixWorld(true); const bx = (o) => { const q = new THREE.Box3().setFromObject(o, true); return { min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }; };
@@ -6222,7 +6509,7 @@ let lanternMat = null;
       scene.updateMatrixWorld(true);const box=o=>new THREE.Box3().setFromObject(o);const b=box(autumnPlant.group), p=box(autumnPlant.pot);
       const frame=rightWallArtGroup?.getObjectByName('right-wall-frame-0-horizontal');
       const frameGroup=rightWallArtGroup ? new THREE.Box3().setFromObject(frame) : null;
-      const checks={suitcase:soft.suitcaseGroup,sideTable:tableObj,doorRobot:guidePivot,sideboard:sideboard.oak};
+      const checks={suitcase:soft.suitcaseGroup,sideTable:tableObj,doorRobot:guidePivot,sideboard:sideboard.oak,slippers:PROPS.slippers,entryBanquette};
       const collisions=Object.entries(checks).filter(([,o])=>box(o).intersectsBox(b)).map(([n])=>n);
       const saved=doorSwing.rotation.y;let doorHits=0,suitcaseDoorHits=0;for(let i=0;i<=40;i++){doorSwing.rotation.y=-DOOR_OPEN*i/40;scene.updateMatrixWorld(true);const door=box(doorSwing);if(door.intersectsBox(b))doorHits++;if(door.intersectsBox(box(soft.suitcaseGroup)))suitcaseDoorHits++;}doorSwing.rotation.y=saved;scene.updateMatrixWorld(true);
       return {bounds:{min:b.min.toArray(),max:b.max.toArray()},potBottomMm:p.min.y*1000,heightMm:(b.max.y-p.min.y)*1000,leaves:autumnPlant.leaves.count,buds:autumnPlant.buds.count,collisions,doorHits,suitcaseDoorHits,frameBottomClearMm:frameGroup?(frameGroup.min.y-b.max.y)*1000:null,robotHitsTv:box(guidePivot).intersectsBox(box(scene.getObjectByName("tv-console"))),frameLoaded:!!frame};

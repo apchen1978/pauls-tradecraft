@@ -11,7 +11,11 @@ body.qing{--pine:#12496a;--rust:#8e4317;--amber:#ffd062;--paper:#fffdf5;backgrou
 .cover span{display:grid;place-items:center;position:absolute;left:14px;top:15px;background:#fff8e6;color:var(--tone);border-radius:50%;height:42px;width:42px;font:700 italic 21px Georgia;box-shadow:2px 2px var(--tone)}
 .synopsis{padding:19px 24px 21px;color:var(--ink)}.synopsis small,.synopsis em{color:var(--tone);font-weight:750;letter-spacing:.04em;font-size:14px;font-style:normal}.synopsis b{display:block;font:900 clamp(23px,2vw,31px)/1.2 var(--serif);margin:6px 0 10px;color:var(--tone)}
 .synopsis em{display:block;padding-top:11px;border-top:1px dashed #bfb098;margin-top:16px}.synopsis p{line-height:1.6}
-@media(hover:hover){.book:hover{transform:translateY(-6px)}.files button:hover{transform:translateY(-5px)}.book:hover em{text-decoration:underline;text-underline-offset:5px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .book:hover{transform:translateY(-6px)}
+ .files button:hover{transform:translateY(-5px)}
+}
+@media(hover:hover){.book:hover em{text-decoration:underline;text-underline-offset:5px}}
 .xiu .stage,.qing .stage{box-shadow:0 6px 0 var(--pine),0 14px 30px #53331119}
 :is(.xiu,.qing) section{padding:clamp(22px,3vw,42px)}
 :is(.xiu,.qing) .series{gap:10px}

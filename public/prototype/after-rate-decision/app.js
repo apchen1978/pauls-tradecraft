@@ -1,5 +1,5 @@
 import {reviewLot} from './draft.js?v=auto'
-import {samples,routes} from '../trade-station/lot.js?v=auto'
+import {samples,routes,returnToStation} from '../trade-station/lot.js?v=auto'
 let review, appliedLot
 import {presets,base,calculate,invalidOrder,protectMargin} from "./model.js";
 import {negotiationPrompt} from "./negotiation.js";
@@ -116,7 +116,7 @@ function render(){
     const route=routes.get(appliedLot.route)[+en]
     $("lot-source").textContent=(en?'Adapted from Station · ':'雷達站試算起點 · ')+source+' · '+route+' · '+num(appliedLot.qty)+' × USD '+num(appliedLot.price,2)
     $("lot-back").href='../trade-station/?lang='+lang+'&case='+appliedLot.id+'&stop=make'
-    $("lot-back").textContent=en?'Reopen Station sample →':'重開雷達站示範 →'
+    $("lot-back").textContent=en?'Return to my order →':'帶回原訂單 →'
   }
   const s=readScenario(),o=s.order,t=strings[lang],en=lang==="en";renderStock(s);
   const bad=invalidOrder(o),els=document.querySelectorAll("[data-order]");els.forEach(el=>el.setAttribute("aria-invalid",String(bad.includes(el.dataset.order))));
@@ -177,6 +177,23 @@ $("order-reset").addEventListener("click",()=>{
 });
 $("copy-approved").addEventListener("change",()=>{$("copy-prompt").disabled=!promptText||!$("copy-approved").checked;$("copy-status").textContent=""});
 $("copy-prompt").addEventListener("click",async()=>{if(!promptText||!$("copy-approved").checked)return;try{await navigator.clipboard.writeText(promptText);$("copy-status").textContent=strings[lang].copied}catch{$("ai-prompt").focus();$("ai-prompt").select();$("copy-status").textContent=strings[lang].copyFallback}});
+$("lot-back").addEventListener("click", event => {
+  if (!appliedLot || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const scenario = readScenario()
+  const sameOrder = scenario.order.usdSales === appliedLot.sales
+  const valid = !invalidOrder(scenario.order).length &&
+    [scenario.fx, scenario.loan, scenario.discount, scenario.share].every(Number.isFinite)
+  const result = valid && sameOrder ? { fx: scenario.fx, profit: calculate(scenario).profit } : null
+  try {
+    if (returnToStation(appliedLot, lang, result)) return
+  } catch {
+    // The browser may have disabled tab storage after the transfer.
+  }
+  $("lot-source").textContent = lang === "zh"
+    ? "暫存已失效。請用瀏覽器返回，或在雷達站打開已存的案件檔。"
+    : "The draft is unavailable. Go back in your browser or open your saved Station file."
+})
 function startDemo(){setPreset(chosen);translate()}
 function applyLot(order,lot){
   appliedLot=lot
