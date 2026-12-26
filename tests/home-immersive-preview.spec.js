@@ -24,8 +24,32 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     if (out) await page.screenshot({ path: `${out}/home-${lang}-${width}-first.png` });
     const collection = page.locator("#home-immersive-collection");
     await expect(collection.getByRole("heading", { name: lang === "zh" ? "沉浸典藏" : "Immersive Collection" })).toBeVisible();
-    const order = await page.evaluate(() => ["selected-works", "about", "home-immersive-collection", "explore-work", "contact"].map(id => document.getElementById(id).getBoundingClientRect().top));
+    const order = await page.evaluate(() => ["selected-works", "about", "home-well-said", "home-immersive-collection", "explore-work", "contact"].map(id => document.getElementById(id).getBoundingClientRect().top));
     expect(order.every((top, i) => i === 0 || top > order[i - 1])).toBe(true);
+    const wellSaid = page.locator("#home-well-said");
+    await expect(wellSaid.getByRole("heading", { name: "Well Said" })).toBeVisible();
+    await expect(wellSaid.locator("a")).toHaveCount(2);
+    const labels = lang === "zh" ? ["開始英文學習", "商務談判實戰室"] : ["Start learning English", "Negotiation Studio"];
+    const targets = ["https://apchen1978.github.io/well-said/codex/", "https://apchen1978.github.io/well-said/codex/negotiation.html"];
+    for (const [i, label] of labels.entries()) {
+      const link = wellSaid.getByRole("link", { name: label });
+      await expect(link).toHaveAttribute("href", targets[i]);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(wellSaid.locator("img")).toHaveAttribute("loading", "lazy");
+    await expect(wellSaid.locator("audio, video, iframe, canvas, [autoplay]")).toHaveCount(0);
+    await wellSaid.scrollIntoViewIfNeeded();
+    await expect.poll(() => wellSaid.locator("img").evaluate(img => img.complete && img.naturalWidth === 800)).toBe(true);
+    const geometry = await wellSaid.locator(".home-well-said-card").evaluate(card => {
+      const copy = card.querySelector(".home-well-said-copy").getBoundingClientRect();
+      const img = card.querySelector("img").getBoundingClientRect();
+      return { copyTop: copy.top, imgTop: img.top, copyRight: copy.right, imgLeft: img.left };
+    });
+    if (width === 390) expect(geometry.imgTop).toBeGreaterThan(geometry.copyTop);
+    else expect(geometry.imgLeft).toBeGreaterThanOrEqual(geometry.copyRight - 1);
+    if (out) await wellSaid.screenshot({ path: `${out}/well-said-${lang}-${width}.png` });
     await expect(page.locator("#explore-work a")).toHaveCount(6);
     await expect(page.locator("#showcase")).toHaveCount(0); // full collection stays on its own page
     const roomLinks = collection.locator(".home-immersive-room");
