@@ -21,6 +21,9 @@ for (const lang of ["zh", "en"]) {
       await expect(proof).toHaveAttribute("href", `/ai-lab/orchestration/?lang=${lang}#orch-summary-title`);
       await expect(page.locator("#four-decisions")).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
+      const mark = await page.locator(".portfolio-brand svg").boundingBox();
+      const name = await page.locator(".portfolio-brand span").boundingBox();
+      expect(mark.x + mark.width).toBeLessThanOrEqual(name.x);
       await action.focus();
       top = (await action.boundingBox()).y;
     } finally {
