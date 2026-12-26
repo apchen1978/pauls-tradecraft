@@ -188,11 +188,16 @@ test("Room 04 plays the sides in the written order and goes round again", async 
   const title = () => page.evaluate(() => window.__room04.soundState().title);
   await expect.poll(title, { timeout: 15000 }).toBe("慢板");
   const seen = ["慢板"];
-  for (let step = 0; step < 5; step++) {
+  for (let step = 0; step < 6; step++) {
     const before = seen[seen.length - 1];
     await page.evaluate(() => window.__room04.recordNext());
     await expect.poll(title, { timeout: 15000 }).not.toBe(before);
     seen.push(await title());
+    if (step === 4) {
+      await expect(page.locator("audio")).toHaveAttribute("src", /lights-at-the-landing\.m4a\?v=/);
+      await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /lights-at-the-landing\.webp/);
+      await expect(page.locator("#bubble [data-line]")).toContainText("渡口的燈");
+    }
     if (step === 3) {
       await expect(page.locator("audio")).toHaveAttribute("src", /first-train\.m4a\?v=/);
       await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /first-train\.webp/);
@@ -200,7 +205,7 @@ test("Room 04 plays the sides in the written order and goes round again", async 
     }
     if (step === 2) await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v6\.(m4a|ogg)$/);
   }
-  expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "雨霽首班車", "慢板"]);
+  expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "雨霽首班車", "渡口的燈", "慢板"]);
 });
 
 test("Room 04 the record round continues with Morning Pour, Sunday Waltz, and ends with Golden Tide, with its own line and cover", async ({ page }) => {

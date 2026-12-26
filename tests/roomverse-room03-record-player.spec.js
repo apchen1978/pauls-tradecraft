@@ -107,6 +107,9 @@ test("Room 03 a glowing ring points at the record player; one tap plays West Coa
   await expect.poll(async () => (await state()).light.currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
   expect((await state()).light.title).toBe("留燈的人");
   expect((await state()).train.playing).toBe(false);
+  expect(await page.evaluate(() => window.__room03.nextRecordPiece())).toBe(10);
+  await expect.poll(async () => (await state()).ferry.currentTime, {timeout:15000}).toBeGreaterThan(.15);
+  expect((await state()).ferry.title).toBe("渡口的燈");
   expect(await page.evaluate(() => window.__room03.nextRecordPiece()), "it loops back to the first piece").toBe(0);
   await expect.poll(async () => (await state()).bay.playing, { timeout: 8000 }).toBe(true);
   // The next tap stops it.
