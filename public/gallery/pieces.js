@@ -586,10 +586,10 @@ export const PIECES = [
     made: { zh: "為同名樂曲畫的封面。近處的燈照著木紋，遠處一排船窗，到了水裡就散成短短的金色筆觸。", en: "Painted for the track of the same name. A lantern brings out the grain of the wood. Across the water, a row of lit windows breaks into short strokes of gold." },
   },
   {
-    id: "sleeve-brooklyn-windowsill", track: "brooklyn-windowsill", date: "2026-12-17", frame: "walnut-gold", width: 1254, height: 1254,
-    image: "assets/sleeve-brooklyn-windowsill.webp", imageSmall: "assets/sleeve-brooklyn-windowsill-mobile.webp", thumbnail: "assets/sleeve-brooklyn-windowsill-thumb.webp",
+    id: "sleeve-brooklyn-windowsill", track: "brooklyn-windowsill", date: "2026-12-27", frame: "walnut-gold", width: 1254, height: 1254,
+    image: "assets/sleeve-brooklyn-windowsill.webp?v=2", imageSmall: "assets/sleeve-brooklyn-windowsill-mobile.webp?v=2", thumbnail: "assets/sleeve-brooklyn-windowsill-thumb.webp?v=2",
     title: { zh: "布魯克林窗台", en: "Brooklyn Windowsill" },
-    alt: { zh: "窗台上擺著咖啡、盆栽和三本書，窗外是磚樓的防火梯與屋頂水塔。", en: "Coffee, a potted plant and three books on a sill overlooking a brick building with a fire escape and rooftop water tower." },
+    alt: { zh: "晨光落在窗台的熱咖啡、綠葉和三本書上，窗外是磚樓的防火梯與屋頂水塔。", en: "Morning light falls on steaming coffee, green leaves and three books on a sill overlooking a brick building with a fire escape and rooftop water tower." },
     caption: { zh: "隔街的防火梯還在陰影裡，陽光已經爬上書脊。", en: "The fire escape across the street is still in shadow. Sunlight has reached the spines of the books." },
     made: { zh: "畫廊版沿用唱片封面的構圖，以油畫筆觸描出杯沿的亮光、窗台的木紋和對街的紅磚。", en: "This gallery interpretation keeps the sleeve’s composition, using oil-style brushstrokes on the rim of the cup, the wood grain and the brickwork across the street." },
   },

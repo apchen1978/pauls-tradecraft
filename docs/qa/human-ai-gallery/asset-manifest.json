@@ -1737,32 +1737,32 @@
   },
   {
     "id": "sleeve-brooklyn-windowsill",
-    "source": "exec-22958bc2-67fc-4cb5-b917-49a8bcb753e6.png",
-    "sourceSha256": "e7594090d6ca8a1241cdba998a17e091a24015a0989189c64af427ea87e4b2ce",
+    "source": "docs/gallery/sources/sleeve-brooklyn-windowsill-refined.png",
+    "sourceSha256": "fbed1e7007fb69c1abad85ca01d524e5741ee3a594c7bf962aa10ec18a35c5ac",
     "derivatives": [
       {
         "file": "sleeve-brooklyn-windowsill.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 316894,
-        "quality": 88,
-        "sha256": "a4cd2a90708f7c5b72217c10e886a926e2b9da0951ae18806757661f24f3f893"
+        "bytes": 552960,
+        "quality": 91,
+        "sha256": "067245650ca5bb977fc2cf7503caa00af2f9e6669c54882f50759d61e909875c"
       },
       {
         "file": "sleeve-brooklyn-windowsill-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 127430,
-        "quality": 82,
-        "sha256": "d2984710ec190c3d726282566016c6a8cd7008f540b8e5ae3ac0d7747cc0ea67"
+        "bytes": 194122,
+        "quality": 86,
+        "sha256": "c2a5992a91de7d8092a604c2c9063292c58cb90a724a71e4ec147f6a00461a05"
       },
       {
         "file": "sleeve-brooklyn-windowsill-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 47946,
-        "quality": 79,
-        "sha256": "5c97fcd956856aa6b487258bdd2bbe8e635b6427389454e82fef959910e782b5"
+        "bytes": 59420,
+        "quality": 80,
+        "sha256": "036c9ea39c10286833e78295badd7debc3138e244134fbb523dd22192a434800"
       }
     ]
   },
