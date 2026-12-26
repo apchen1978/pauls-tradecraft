@@ -103,7 +103,9 @@ test('the instruction asks for sources and leaves the sums to the program',()=>{
 })
 test('the page can reach only this site and the one AI address, and never stores a key',()=>{
   const at=f=>readFileSync(new URL('../public/prototype/trade-station/'+f,import.meta.url),'utf8')
-  assert.match(at('index.html'),/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com;/); assert.match(at('index.html'),/script-src 'self';/)
+  assert.match(at('index.html'),/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com;/)
+  assert.equal(at('index.html').match(/script-src [^;]+;/)?.[0],
+    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/;")
   assert.doesNotMatch(at('app.js')+at('run.js')+at('case.js'),/localStorage|sessionStorage|document\.cookie|sendBeacon/)
 })
 
@@ -134,5 +136,67 @@ test('approval follows its context, including stored cases',()=>{
     c.choices.approved=true;delete c.choices.approval;reconcile(c)
     assert.equal(c.choices.recheck,true)
     assert.equal(next(c).key,'approve')
+  }
+})
+
+import { snapshot, restore, proposal, variance, stress, ruleAt, validBook, validRecord } from '../public/prototype/trade-station/review-model.js'
+import { samples } from '../public/prototype/trade-station/lot.js'
+import { randomUUID } from 'node:crypto'
+
+const outcome = (extra = {}) => ({
+  id: randomUUID(), time: Date.now(), qty: 1200, status: 'paid', sales: 1920, cost: 1638,
+  received: 1920, spent: 1801.80, reason: null, ...extra
+})
+
+test('review uses the same lot costs and keeps receipts separate from overruns', () => {
+  const plan = money(load(), { qty: 1200 })
+  const row = outcome({ sales: plan.sales, cost: plan.cost })
+  assert.deepEqual(variance(row), { plan: 282, actual: 118.2, gap: -163.8, salesChange: 0, costChange: 163.8 })
+  assert.deepEqual(stress(plan, proposal([row])), { reserve: 163.8, left: 118.2 })
+  const repeat = outcome({ status: 'repeat', spent: 1500, received: 1900 })
+  const lost = outcome({ status: 'lost', spent: null, received: null, reason: 'timing' })
+  assert.deepEqual(proposal([row, repeat, lost]), { rate: .05, shortReceipts: 1, count: 2, reason: 'timing' })
+  assert.equal(variance(lost), null)
+  assert.equal(proposal([{ ...lost, status: 'declined', reason: 'unclear' }]).count, 0)
+})
+
+test('only approved review versions affect the reserve and earlier versions can be restored', () => {
+  const book = { v: 1, rows: [outcome()], versions: [] }
+  assert.equal(ruleAt(book), null)
+  book.versions.push({ source: 1, end: 1 })
+  book.rows.push(outcome({ spent: 1000 }))
+  assert.equal(ruleAt(book).rate, .1)
+  book.versions.push({ source: 2, end: 2 })
+  assert.equal(ruleAt(book).rate, .05)
+  book.versions.push({ source: 0, end: 2 })
+  assert.equal(ruleAt(book), null)
+  book.versions.push({ source: 1, end: 1 })
+  assert.equal(ruleAt(book).rate, .1)
+  assert.ok(validBook(book))
+  for (const patch of [{ received: null }, { spent: -1 }, { cost: 0 }, { spent: 2.333 }, { qty: 0 }, { status: 'lost' }])
+    assert.equal(validRecord(outcome(patch)), false)
+  assert.equal(validBook({ ...book, versions: [{ source: 2, end: 1 }] }), false)
+  assert.equal(validBook({ ...book, rows: [book.rows[0], book.rows[0]] }), false)
+})
+
+test('six localized samples restore inputs, route and choices only against the same lot', () => {
+  for (const [id] of samples) {
+    const sample = lang => JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/' + id + lang + '.json', import.meta.url)))
+    const c = sample('')
+    c.inputs.qty = { v: 1200, basis: 'yours', note: '' }
+    c.choices.company = c.companies[0].name
+    c.choices.sample = c.sample.ways[0].id
+    c.choices.contact = c.contact.ways[0].id
+    setApproval(c, true)
+    const state = snapshot(c, randomUUID())
+    const lot = { ...money(c), price: c.inputs.price.v, route: c.choices.route }
+    const localized = sample('.en')
+    const result = restore(localized, { lot, state })
+    assert.equal(result.choices.company, localized.companies[0].name)
+    assert.equal(approved(result), true)
+    assert.equal(result.inputs.qty.v, 1200)
+    assert.equal(restore(localized, { lot: { ...lot, cost: 123 }, state }), null)
+    assert.equal(restore(localized, { lot, state: { ...state, buyer: 99 } }), null)
+    assert.equal(restore(localized, { lot, state: { ...state, edits: { qty: 1200, extra: 1 } } }), null)
   }
 })

@@ -1025,7 +1025,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const refresh = () => {
       const s = state();
       drawFace(s, blink, gaze);
-      loungeCompanionRef?.userData.setFace?.(s);
+      if (!companionHappyTimer) loungeCompanionRef?.userData.setFace?.(s);
       if (live) renderAmbient();
     };
     const schedule = () => {
@@ -2355,6 +2355,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   }
 
   let mugSteam = null; // the record mug's rising steam (built with the other steam below)
+  const cuppingRims = []; // exact world rim positions of the three white cupping cups on the counter oak board
   let recordPlaying = false, recordRaf = 0, animationStart = 0, armFrom = 0;
   // Paul 2026-11-17: while the record played the stylus came down BEHIND the record, 0.195 m from its centre (the record is 0.113 m in radius), so the arm never touched it
   // (Rooms 02 and 03 rest on the record). The pivot is 0.160 m from the platter centre and the arm is about 0.134 m long, so the stylus lands where the arm points toward the
@@ -3028,6 +3029,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         const cx = bxm + along * Math.cos(boardAngle) + across * Math.sin(boardAngle);
         const cz = boardZLocal - along * Math.sin(boardAngle) + across * Math.cos(boardAngle);
         ceramicCup({ x: cx, y: boardTop, z: cz, coffee: true, spoon: false, service: true, yaw });
+        cuppingRims.push({ x: cx, y: boardTop + 0.067, z: cz + partShift });
         registerSupport(`bar-cupping-cup-${index}`, "rest", {
           base: { x: cx, y: boardTop, z: cz + partShift, radius: 0.0635 },
           surface: { shape: "circle", x: cx, z: cz + partShift, radius: Math.min(depth / 2 - Math.abs(across), width / 2 - Math.abs(along)), y: boardTop },
@@ -5240,6 +5242,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
       .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
       .then((companion) => {
+        companion.userData.baseY = companion.position.y;
+        companion.userData.baseYaw = companion.rotation.y;
         loungeCompanionRef = companion;
         companion.userData.setFace?.(robotFace.state().state);
         scene.add(companion);
@@ -5479,6 +5483,44 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     update(7.3);
     return { points, update };
   })();
+  // Gentle rising steam curls over the three white cupping cups on the counter oak board: 18 soft additive points per cup in one Points draw.
+  // A still curl renders on frame 0; it rises and sways smoothly via the existing ambient tick (10 fps, paused when hidden, idle or reduced motion).
+  const cuppingSteam = (() => {
+    const PER_CUP = 18, COUNT = cuppingRims.length * PER_CUP;
+    const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT), cup: new Uint8Array(COUNT) };
+    for (let c = 0; c < cuppingRims.length; c++) {
+      for (let j = 0; j < PER_CUP; j++) {
+        const i = c * PER_CUP + j;
+        data.cup[i] = c;
+        data.seed[i] = (j * 0.618034 + c * 0.37 + 0.06 * Math.sin(i * 4.7)) % 1;
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
+    const material = new THREE.PointsMaterial({ map: steamTexture, size: 0.068, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
+    const points = new THREE.Points(geometry, material); points.name = "cupping-cups-steam"; points.raycast = () => {};
+    scene.add(points);
+    const update = (t) => {
+      for (let i = 0; i < COUNT; i++) {
+        const rim = cuppingRims[data.cup[i]], s = data.seed[i];
+        const life = (t * 0.24 + s) % 1, widen = 0.22 + life * 1.45;
+        const sway = Math.sin(t * 0.85 + life * 5.0 + s * 6.2) * 0.011 * widen + Math.sin(s * 37) * 0.007 * widen;
+        const drift = Math.cos(t * 0.68 + life * 4.2 + s * 7.1) * 0.008 * widen + Math.cos(s * 29) * 0.005 * widen;
+        data.pos[i * 3] = rim.x + sway + life * 0.012;
+        data.pos[i * 3 + 1] = rim.y + life * 0.18;
+        data.pos[i * 3 + 2] = rim.z + drift;
+        const fade = Math.sin(Math.PI * Math.min(1, life * 1.04)) * (1 - life * 0.45);
+        data.col[i * 3] = fade; data.col[i * 3 + 1] = fade * 0.98; data.col[i * 3 + 2] = fade * 0.93;
+      }
+      geometry.attributes.position.needsUpdate = true;
+      geometry.attributes.color.needsUpdate = true;
+    };
+    update(4.2);
+    geometry.computeBoundingSphere();
+    if (geometry.boundingSphere) geometry.boundingSphere.radius += 0.08;
+    return { points, update };
+  })();
 
   // ---------- lights ----------
   // Track light over the counter: one black rail and four heads. The warmest light in the room is the one on the menus.
@@ -5588,9 +5630,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let dustLast = 0;
   let vibeTime = 0;
   const dustTimer = () => { // the ambient tick (about 10 frames a second, only while something ambient is shown, the visitor is active and reduced motion is off)
-    if ((!dust.visible && !neonSign.visible && !(live.sun > 0.5) && !(rainDrift.drops && rainDrift.drops.visible)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
+    if ((!dust.visible && !neonSign.visible && !cuppingSteam.points.visible && !(live.sun > 0.5) && !(rainDrift.drops && rainDrift.drops.visible)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
     const now = performance.now(), dt = dustLast ? Math.min(0.25, (now - dustLast) / 1000) : 0.1; vibeTime += dt;
     if (dust.visible) stepDust(dt);
+    if (cuppingSteam.points.visible) cuppingSteam.update(vibeTime + 4.2);
     if (rainDrift.drops && rainDrift.drops.visible) rainDrift.step(dt, vibeTime);
     if (live.sun > 0.5) sun.intensity = live.sun * (1 + 0.04 * Math.sin(vibeTime * 0.5)); // a slow cloud-like breathing of the sun (about 4%, one breath per 12 s) gives the afternoon a lazy pulse
     if (neonSign.visible) { const dip = (vibeTime % 11) > 10.55 && (vibeTime % 0.3) < 0.12 ? 0.55 : 1; neonSign.material.opacity = live.neon * dip * (0.97 + 0.03 * Math.sin(vibeTime * 9)); neonHalo.material.opacity = neonSign.material.opacity * 0.8; } // a faint hum and, now and then, a quick flicker
@@ -5651,6 +5694,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
     steam.material.opacity = live.steam;
+    cuppingSteam.points.visible = live.steam > 0.02; cuppingSteam.points.material.opacity = live.steam * 0.95;
     if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; if (rainDrift.drops) { const on = rg > 0.02; rainDrift.drops.visible = rainDrift.trails.visible = on; rainDrift.drops.material.opacity = rainDrift.trails.material.opacity = rg * 0.9; } } // drops on the glass, only in the rain mood
     materials.tvScreen.emissiveIntensity = live.tv; tvLight.intensity = Math.max(0, live.tv - 0.4) * 4; // by day the screen plays dimly (a cafe television is never a black hole) and lights nothing; on series night it lights the lounge
     materials.paleOak.color.copy(live.stoolColor); // the stools' pale oak follows the mood
@@ -5835,6 +5879,32 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     return { left, right, top, bottom };
   };
   const projectBox = (object) => projectBounds(new THREE.Box3().setFromObject(object));
+  let companionHopRun = 0, companionHappyTimer = 0;
+  function pokeCompanion() {
+    const c = loungeCompanionRef;
+    if (!c) return;
+    clearTimeout(companionHappyTimer);
+    c.userData.setFace?.("happy");
+    render();
+    companionHappyTimer = setTimeout(() => {
+      companionHappyTimer = 0;
+      c.userData.setFace?.(robotFace.state().state);
+      render();
+    }, 2600);
+    if (reducedMotion()) return;
+    const run = ++companionHopRun, t0 = performance.now(), T = 520;
+    const baseY = c.userData.baseY ?? 0.02, baseYaw = c.userData.baseYaw ?? -1.35;
+    const step = (now) => {
+      if (run !== companionHopRun || !loungeCompanionRef) return;
+      const k = Math.min(1, (now - t0) / T);
+      c.position.y = baseY + Math.sin(k * Math.PI) * 0.032;
+      c.rotation.y = baseYaw + Math.sin(k * Math.PI * 2) * 0.14;
+      dirtyShadows(); render();
+      if (k < 1) requestAnimationFrame(step);
+      else { c.position.y = baseY; c.rotation.y = baseYaw; dirtyShadows(); render(); }
+    };
+    requestAnimationFrame(step);
+  }
   let robotRest = robot.position.y, hopRun = 0;
   function robotHop() {
     if (reducedMotion()) return;
@@ -6027,6 +6097,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     menuScreen: () => projectBounds(new THREE.Box3(new THREE.Vector3(-0.25, 1.66, BACK), new THREE.Vector3(2.45, 2.34, BACK + 0.05))), // the two chalk menu boards
     robotScreen: () => projectBox(robot),
     baristaScreen: () => projectBox(baristaRobot),
+    companionScreen: () => (loungeCompanionRef ? projectBox(loungeCompanionRef) : null),
     noteScreen: () => projectBox(note),
     recordScreen: () => projectBox(platterPivot),
     dripScreen: () => projectBounds(dripBounds),
@@ -6045,7 +6116,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     playRecord, stopRecordPlayback, onRecordTrack: (listener) => { recordTrackListeners.push(listener); },
     onRecordPlayback: (listener) => { recordStateListeners.push(listener); },
     recordNext: () => usingSynth ? roomSound.next() : player.next(),
-    pokeRobot: () => robotFace.poke(), robotFaceState: () => robotFace.state(),
+    pokeRobot: () => robotFace.poke(), pokeCompanion, robotFaceState: () => robotFace.state(),
   // QA hook: the phone screen is 5 cm wide, so a click test cannot reliably land on it; this runs the same tap path.
   tapPhone: () => { phoneScreen?.tap(); return phoneScreen ? "tapped" : "no phone"; },
     recordPlaying: () => recordPlaying,
@@ -6090,7 +6161,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     dispose() {
       document.removeEventListener("visibilitychange", syncRecordVisibility);
       roomSound.stop(); usingSynth = false; player.dispose();
-      cancelAnimationFrame(moodTween); renderer.dispose();
+      cancelAnimationFrame(moodTween); clearTimeout(companionHappyTimer); renderer.dispose();
     },
   };
   onReady(instance);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const origin = "https://static.cloudflareinsights.com";
-const routes = ["/", "/prototype/ai-funnel/", "/prototype/alishan-tea-concierge/",
+const routes = ["/", "/prototype/trade-station/", "/prototype/ai-funnel/", "/prototype/alishan-tea-concierge/",
   "/prototype/enterprise-ai-path/", "/prototype/supplier-scorecard/", "/prototype/trade-radar/walk/", "/prototype/trade-radar/deal/", "/prototype/automation-shapes/", "/prototype/trade-radar/find/",
   "/prototype/trade-radar/fob-or-cif/", "/prototype/trade-radar/story/", "/prototype/trade-radar/story/en/",
   "/prototype/trade-radar/story-xiaoqing/", "/prototype/trade-radar/story-xiaoqing/en/"];
@@ -31,7 +31,7 @@ for (const path of routes) {
       return { loaded, count: window.beacons, inline: Boolean(window.inlineRan) };
     }, origin);
     expect(result).toEqual({ loaded: [true, true, false], count: 2, inline: false });
-    const expectedConnect = path === "/prototype/alishan-tea-concierge/"
+    const expectedConnect = ["/prototype/alishan-tea-concierge/", "/prototype/trade-station/"].includes(path)
       ? /connect-src 'self' https:\/\/generativelanguage\.googleapis\.com(?:;|$)/
       : /find|fob-or-cif/.test(path)
         ? /connect-src 'self' https:\/\/api\.deepseek\.com https:\/\/api\.openai\.com https:\/\/generativelanguage\.googleapis\.com https:\/\/api\.anthropic\.com(?:;|$)/

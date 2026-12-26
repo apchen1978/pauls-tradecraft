@@ -459,6 +459,7 @@ const exhibitTracks = new Map([
 
 // Some covers and their room paintings are different works. Keep both destinations.
 const coverArt = new Map([
+  ["lights-at-the-landing", "sleeve-lights-at-the-landing"],
   ["first-train", "sleeve-first-train"],
   ["brooklyn-windowsill", "sleeve-brooklyn-windowsill"],
   ["golden-tide", "sleeve-golden-tide"],
