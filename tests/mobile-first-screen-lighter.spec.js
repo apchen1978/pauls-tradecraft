@@ -170,3 +170,32 @@ for (const lang of ["zh", "en"]) {
     await checkWidth(page, 1440);
   });
 }
+
+// Tab can still be scrolling the decision list when the header link is clicked.
+for (const lang of ["zh", "en"]) {
+  test(`desktop ${lang}: About settles below the header after tabbing into decisions`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/?lang=" + lang);
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    const second = page.locator("#four-decisions ol a").nth(1);
+    await expect(second).toBeVisible();
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      if (await second.evaluate(link => link === document.activeElement)) break;
+    }
+    await expect(second).toBeFocused();
+    await page.locator('header .portfolio-links a[href="#about"]').click();
+    await expect(page).toHaveURL(/#about$/);
+    const about = page.locator("#about");
+    await expect(about).toBeInViewport();
+    // A native jump may hit 88px for one frame before an older animation resumes.
+    await expect.poll(() => about.evaluate(async section => {
+      for (let frame = 0; frame < 5; frame++) {
+        await new Promise(requestAnimationFrame);
+        const top = Math.round(section.getBoundingClientRect().top);
+        if (top !== 88) return top;
+      }
+      return 88;
+    })).toBe(88);
+  });
+}

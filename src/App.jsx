@@ -80,10 +80,11 @@ function useHashReveal(belowReady) {
       if (!hash) return;
       const target = revealHash(hash);
       if (target) {
-        // More can shift as lazy sections appear. In Arts, an in-flight native
-        // scroll or Lenis frame can outlast the previous fragment. Re-align
-        // only if this is still the latest destination on the next frame.
-        if (currentPage === "more" || currentPage === "arts") requestAnimationFrame(() => {
+        // Tabbing through decision cards can move the viewport before Lenis
+        // sees the new position. Reconcile About just like Arts and More,
+        // only while the fragment is still current.
+        const desktopAbout = currentPage === "home" && hash === "#about" && document.documentElement.classList.contains("lenis");
+        if (currentPage === "more" || currentPage === "arts" || desktopAbout) requestAnimationFrame(() => {
           if (window.location.hash === hash) scrollToElement(target);
         });
         return;
