@@ -42,6 +42,21 @@ main.orch-main { max-width: none; margin: 0; padding: 0 0 48px; }
 .orch-main > .orch-summary { padding-block: 34px 52px; background: radial-gradient(60% 80% at 50% 0, #24544a, transparent), #0f2a24; }
 .orch-summary h2 { margin: 0; color: var(--bone); font-size: clamp(1.5rem, 3vw, 2.05rem); line-height: 1.25; letter-spacing: -.02em; }
 .orch-summary > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; margin: 24px 0 0; padding: 0; color: var(--bone); line-height: 1.6; list-style: none; }
+.orch-review-link {
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.orch-review-link::after { content: " →"; }
+.orch-review-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .orch-summary > ul li { padding-top: 12px; border-top: 2px solid var(--gold); font-size: 16px; text-wrap: pretty; }
 .orch-main .replay { overflow: hidden; margin: 18px 0 0; padding-bottom: 18px; border: 1px solid rgba(230, 189, 112, .4); border-radius: 18px; background: #0b1f1a; box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
 .orch-main .replay-desk { border-top: 0; }

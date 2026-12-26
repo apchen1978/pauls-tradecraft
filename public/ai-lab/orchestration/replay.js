@@ -182,5 +182,11 @@ export function buildReplay(lang, trace) {
     document.addEventListener("close", () => setTimeout(go, 350), true);
   }
   label(); draw();
-  return box;
+  function showHumanReview() {
+    const reviewScene = 3;
+    play(reviewScene, reviewScene);
+    buttons[reviewScene].focus({ preventScroll: true });
+    box.scrollIntoView({ block: "center" });
+  }
+  return { box, showHumanReview };
 }

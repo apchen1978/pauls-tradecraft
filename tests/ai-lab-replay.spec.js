@@ -113,3 +113,22 @@ for (const lang of ["zh", "en"]) test(`Checking desk ${lang}: every result stays
   // At most 9 Chinese characters or 3.6 English words a second.
   for (const { text, s } of shown) expect(s, text).toBeGreaterThanOrEqual(lang === "zh" ? text.length / 9 : text.split(/\s+/).length / 3.6);
 });
+
+for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
+  test(`Homepage summary opens the human review · ${lang} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto("/?lang=" + lang);
+    await page.locator(".hero-proof").click();
+    const shortcut = page.locator(".orch-summary li:first-child .orch-review-link");
+    await expect(shortcut).toBeInViewport({ ratio: 1 });
+    await expect(shortcut).toContainText(lang === "zh" ? "為何排除另外 2 家" : "Why were two left out");
+    await shortcut.press("Enter");
+    await expect(page.locator(".replay")).toHaveAttribute("data-scene", "4");
+    await expect(page.locator(".replay-tabs button").nth(3)).toBeFocused();
+    await expect(page.locator(".replay")).toHaveAttribute("data-state", "rest", { timeout: 9000 });
+    await expect(page.locator(".replay-tally b")).toHaveText("6");
+    await expect(page.locator(".replay-firm.is-out")).toHaveCount(2);
+    await expect(page.locator(".replay-say")).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
