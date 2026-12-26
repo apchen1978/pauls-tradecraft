@@ -131,7 +131,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
   const site = data.url ? link(siteHref + "/?lang=" + locale, data.url, "footer-site") : "";
   const email = data.email ? link(`mailto:${data.email}`, data.email) : "";
   const line = data.lineUrl ? link(data.lineUrl, data.lineLabel || "LINE") : "";
-  const contact = [email, line].filter(Boolean).join('<span class="dot"> · </span>');
+  const contactLink = link(siteHref + "/?lang=" + locale + "#contact", isCJK ? "聯絡 Paul" : "Contact Paul", "footer-contact");
+  const contact = [contactLink, email, line].filter(Boolean).join('<span class="dot"> · </span>');
   const left = [esc(data.brand || ""), site].filter(Boolean).join('<span class="dot"> · </span>');
 
   const heroImg = HERO_BACKDROP_URI
@@ -240,6 +241,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     text-decoration: underline;
     text-underline-offset: 2pt;
   }
+  .review-link { margin-left: 5mm; font-size: 9pt; color: #f2e5c9; text-decoration: underline; text-underline-offset: 2pt; }
   .positioning {
     font-size: 8.8pt;
     font-weight: 600;
@@ -627,7 +629,7 @@ export function renderOnePagerHtml(data, locale = "zh") {
     font-weight: 600;
     flex-shrink: 0;
   }
-  .footer-site {
+  .footer-site, .footer-contact {
     border-bottom: 0.3mm solid rgba(212, 186, 122, 0.55);
     padding-bottom: 0.2mm;
   }
@@ -663,7 +665,8 @@ export function renderOnePagerHtml(data, locale = "zh") {
       <div class="kicker">${esc(data.kicker || "")}</div>
       <h1 class="serif">${esc(data.title || "")}</h1>
       <div class="hero-rule"></div>
-      ${data.leadDemo ? link(data.leadHref, data.leadDemo, "lead-demo") : ""}
+      ${link(data.leadHref, data.leadDemo, "lead-demo")}
+      ${link(data.workLinks[1], data.reviewLabel, "review-link")}
       ${data.positioning ? `<p class="positioning">${esc(data.positioning)}</p>` : ""}
       <p class="sub">${esc(data.subtitle || "")}</p>
       <div class="stats">${stats}</div>
@@ -741,6 +744,7 @@ const APP_CSS = `
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   .tags span { font-size: 13px; line-height: 1; padding: 8px 11px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
   .sub { margin-top: 14px; font-size: 15px; color: #cbd3de; }
+  .review-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #f1dfaa; text-decoration: underline; text-underline-offset: 4px; }
   .lead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-top: 16px; padding: 10px 16px; border-radius: 16px; background: rgba(217, 196, 138, .16); color: #f1dfaa; font-weight: 700; line-height: 1.45; font-size: 15px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 16px 0; }
   .stat { background: #111826; border-radius: 16px; padding: 12px 8px; text-align: center; }
@@ -820,7 +824,8 @@ export function renderOnePagerWebHtml(data, locale = "zh") {
     <h1>${esc(data.title || "")}</h1>
     <div class="tags">${tags}</div>
     <p class="sub">${esc(data.subtitle || "")}</p>
-    ${data.leadDemo ? `<a class="lead" href="${esc(data.leadHref)}"><span>${esc(data.leadDemo)}</span><span aria-hidden="true">›</span></a>` : ""}
+    <a class="lead" href="${esc(data.leadHref)}"><span>${esc(data.leadDemo)}</span><span aria-hidden="true">›</span></a>
+    <a class="review-link" href="${esc(data.workLinks[1])}">${esc(data.reviewLabel)}</a>
   </div></div>
   <div class="stats">${(data.stats || []).map((s) => `<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
   <nav class="tabs">${["works", "approach", "files", "talk"].map((id, i) => `<a href="#${id}">${t.tabs[i]}</a>`).join("")}</nav>
