@@ -34,3 +34,6 @@ body.editing-deal #app>:not(.top,.who,.head,#identity-review),body.editing-deal 
 #identity-review button{min-height:44px;margin:5px 6px 5px 0;padding:9px 14px;border-radius:8px}
 #replace-deal{background:#163e38;color:white}
 @media print{#identity-review{display:none!important}}
+
+#repeat-order{display:block;margin:0 auto 18px;min-height:44px;max-width:100%;white-space:normal}
+@media print{#repeat-order{display:none}}

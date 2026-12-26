@@ -10,16 +10,24 @@ export function clean(raw){
   return d
 }
 export const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch{return clean()}}
-export const has=d=>!!(d.product||d.market||d.client||Object.keys(d.six).length||Object.keys(d.known).length)
+export const has=d=>!!(d.product||d.market||d.client||dependent(d))
 // Returns false when the browser will not keep it, so the page can say so.
 export const identity=['product','market','client']
 export const same=(a,b)=>identity.every(k=>clean(a)[k]===clean(b)[k])
 export const dependent=d=>!!(d.from||d.to||d.friend||d.special||Object.keys(d.known).length||Object.keys(d.six).length)
-export const replaceDeal=d=>{try{localStorage.setItem(KEY,JSON.stringify(clean(d)));return true}catch{return false}}
+// Compare the whole cleaned snapshot. A repeat order may have identical names.
+export const isCurrent=original=>!!original&&JSON.stringify(clean(original))===JSON.stringify(load())
+export function replaceDeal(d,original){
+  if(!isCurrent(original)) return false
+  try{localStorage.setItem(KEY,JSON.stringify(clean(d)));return true}catch{return false}
+}
 export function save(part,original){
   const current=load(), merged=clean({...current,...part})
-  if(!same(original,current)) return false
+  if(!isCurrent(original)) return false
   if(!same(current,merged) && (has(current)||dependent(current))) return false
-  return replaceDeal(merged)
+  return replaceDeal(merged,original)
 }
-export const forget=()=>{try{localStorage.removeItem(KEY)}catch{}}
+export function forget(original){
+  if(!isCurrent(original)) return false
+  try{localStorage.removeItem(KEY);return true}catch{return false}
+}
