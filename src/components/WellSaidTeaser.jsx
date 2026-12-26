@@ -6,7 +6,6 @@ import { useLang } from "../i18n.jsx";
 const copy = {
   zh: {
     eyebrow: "英文學習 · 生活與工作",
-    title: "Well Said",
     subtitle: "把英文說得自然、清楚、得體。",
     intro: "從五座城市的 39 堂生活會話，到商務寫作與談判練習。把英文放回真實情境，按自己的程度練習。",
     learn: "開始英文學習",
@@ -15,7 +14,6 @@ const copy = {
   },
   en: {
     eyebrow: "ENGLISH FOR LIFE & WORK",
-    title: "Well Said",
     subtitle: "Speak naturally, clearly and with the right tone.",
     intro: "Explore 39 everyday conversations across five cities, then practise business writing and negotiation in realistic situations at your own level.",
     learn: "Start learning English",
@@ -32,7 +30,7 @@ export default function WellSaidTeaser() {
       <div className="home-well-said-card mx-auto max-w-[1232px]">
         <div className="home-well-said-copy">
           <p className="home-well-said-kicker">{c.eyebrow}</p>
-          <h2 id="home-well-said-heading">{c.title}</h2>
+          <h2 id="home-well-said-heading">Well <em>Said</em></h2>
           <p className="home-well-said-subtitle">{c.subtitle}</p>
           <p className="home-well-said-intro">{c.intro}</p>
           <div className="home-well-said-actions">

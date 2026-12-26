@@ -373,7 +373,8 @@
 .home-well-said-card { display: grid; grid-template-columns: 1.1fr 1fr; overflow: hidden; border-radius: 7px; background: #f4eee1; color: #172e3b; border: 1px solid #bba98a; }
 .home-well-said-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(1.35rem, 3.3vw, 3rem); min-width: 0; }
 .home-well-said-kicker { color: #705b35; font-size: .72rem; font-weight: 700; letter-spacing: .13em; line-height: 1.4; }
-#home-well-said-heading { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.1rem, 4.2vw, 3.55rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.03; margin-top: .65rem; color: #172e3b; }
+#home-well-said-heading { font-family: "Baskerville", "Baskerville Old Face", Georgia, "Times New Roman", serif; font-size: clamp(2.35rem, 4.65vw, 3.85rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin-top: .55rem; color: #172e3b; }
+#home-well-said-heading em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.075em; }
 .home-well-said-subtitle { font-size: clamp(1rem, 1.55vw, 1.25rem); font-weight: 600; line-height: 1.5; margin-top: .65rem; }
 .home-well-said-intro { color: #46565a; line-height: 1.7; font-size: .94rem; margin-top: .65rem; max-width: 42ch; }
 .home-well-said-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.15rem; margin-top: 1.3rem; }

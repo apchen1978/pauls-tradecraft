@@ -28,6 +28,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     expect(order.every((top, i) => i === 0 || top > order[i - 1])).toBe(true);
     const wellSaid = page.locator("#home-well-said");
     await expect(wellSaid.getByRole("heading", { name: "Well Said" })).toBeVisible();
+    await expect(wellSaid.locator("#home-well-said-heading em")).toHaveCSS("font-style", "italic");
     await expect(wellSaid.locator("a")).toHaveCount(2);
     const labels = lang === "zh" ? ["開始英文學習", "商務談判實戰室"] : ["Start learning English", "Negotiation Studio"];
     const targets = ["https://apchen1978.github.io/well-said/codex/", "https://apchen1978.github.io/well-said/codex/negotiation.html"];
