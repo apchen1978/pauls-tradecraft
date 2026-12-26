@@ -375,3 +375,43 @@ dialog::backdrop { background: rgb(12 27 35 / .7); }
 .sunny-reply-paper .sunny-reply-postscript { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-soft); }
 
 .reply-slot strong { display: block; margin-bottom: 10px; }
+
+/* Same corner, new evening: the artwork changes instead of animating the scene. */
+.scene-period { position: absolute; z-index: 2; bottom: 25px; left: 25px; max-width: calc(100% - 50px); padding: 6px 13px; border: 1px solid #fff8e975; background: #132735db; color: #fff8e9; border-radius: 99px; font-size: .82rem; font-weight: 750; }
+.scenario-preview { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); align-items: center; gap: 18px; flex-basis: 100%; }
+.scenario-preview picture { display: block; }
+.scenario-preview img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.scenario-return { display: inline-flex; align-items: center; min-height: 44px; color: var(--night); font-weight: 750; }
+.comparison-snapshots picture { display: block; margin: 8px 0 13px; }
+.comparison-snapshots img { display: block; width: 100%; height: auto; border-radius: 4px; }
+/* An annotated letter ends with a choice, not a scored quiz. */
+.next-move { max-width: 780px; margin: 30px auto; padding: clamp(18px, 3vw, 28px); border-top: 2px solid var(--cinnamon); background: #f1eee3; color: var(--night); }
+.next-move h4 { margin-top: 0; font-family: Georgia, "Songti TC", serif; font-size: clamp(1.25rem, 2vw, 1.6rem); }
+.move-evidence { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.move-evidence .clue-part, .next-move > .clue-part { background: #fbf9f3; padding: 14px; margin: 8px 0; overflow-wrap: anywhere; }
+.move-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 24px 0 8px; }
+.move-option { min-height: 48px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf8; color: var(--night); padding: 10px; font-weight: 700; text-align: start; overflow-wrap: anywhere; }
+.move-option:hover { border-color: var(--cinnamon); }
+.move-option[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: white; }
+.move-detail:not(:empty) { border-left: 3px solid var(--cinnamon); padding: 12px 15px; margin-top: 18px; background: var(--sheet); }
+.move-priority { color: var(--night); font-weight: 650; }
+@media (max-width: 699px) {
+  .scene-period { left: 15px; bottom: 15px; max-width: calc(100% - 30px); }
+  .scenario-preview { grid-template-columns: minmax(92px, 36%) minmax(0, 1fr); gap: 12px; }
+  .scenario-preview img { aspect-ratio: 4 / 5; object-fit: cover; }
+  .comparison-snapshots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .comparison-snapshots > div { padding: 10px 8px; font-size: .82rem; }
+  .comparison-snapshots img { aspect-ratio: 800 / 1422; object-fit: cover; }
+  .move-evidence, .move-options { grid-template-columns: 1fr; }
+  .next-move { padding: 15px; }
+}
+/* Align weekend hotspots with the drawn objects; the weekday coordinates stay intact. */
+.scene[data-period="weekend"] .hotspot-bags { left: 29%; top: 47%; }
+.scene[data-period="weekend"] .hotspot-queue { left: 60%; top: 58%; }
+.scene[data-period="weekend"] .hotspot-lamp { left: 93%; top: 15%; }
+@media (max-width: 699px) {
+  .scene[data-period="weekend"] .hotspot-window { left: 23%; top: 49%; }
+  .scene[data-period="weekend"] .hotspot-bags { left: 14%; top: 56%; }
+  .scene[data-period="weekend"] .hotspot-queue { left: 60%; top: 62%; }
+  .scene[data-period="weekend"] .hotspot-lamp { left: 91%; top: 16%; }
+}

@@ -43,7 +43,7 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="scene hero-scene" id="scene">
         <picture>
-          <source media="(max-width: 699px)" srcset="assets/queue-mobile.webp">
+          <source id="scene-mobile" media="(max-width: 699px)" srcset="assets/queue-mobile.webp">
           <img src="assets/queue-desktop.webp" alt="" id="scene-image" width="1600" height="900">
         </picture>
         <button class="hotspot hotspot-window" type="button" data-clue="window" aria-pressed="false"><span class="hotspot-label"></span></button>
@@ -57,6 +57,7 @@
           <a class="hero-prompt" href="#first-impression" data-i18n="heroPrompt">先記下第一眼</a>
         </div>
         <span class="scene-corner" aria-hidden="true"></span>
+        <span class="scene-period" id="scene-period" aria-live="polite"></span>
       </div>
     </section>
 
@@ -95,7 +96,10 @@
             <button type="button" data-scenario="weekday" aria-pressed="true"></button>
             <button type="button" data-scenario="weekend" aria-pressed="false"></button>
           </div>
-          <p class="scenario-compare-prompt" data-i18n="comparePrompt">兩個時段都點過「隊伍」，就能查看對照。</p>
+          <div class="scenario-preview">
+            <picture><source id="scenario-preview-mobile" media="(max-width: 699px)"><img id="scenario-preview-image" width="1600" height="900" alt="" loading="lazy"></picture>
+            <div><p class="scenario-compare-prompt" data-i18n="comparePrompt">兩個時段都點過「隊伍」，就能查看對照。</p><a class="scenario-return" href="#scene" data-i18n="scenarioReturn">回到街角，看這個傍晚 ↗</a></div>
+          </div>
         </div>
       </details>
 
@@ -121,12 +125,12 @@
         <span class="comparison-index" aria-hidden="true">↔</span>
         <div>
           <h2 id="comparison-title" data-i18n="compareTitle">把兩個時段放在一起看</h2>
-          <p data-i18n="compareHint">同一幅插畫呈現兩種時段設定。</p>
+          <p data-i18n="compareHint">同一街角，兩個傍晚。兩幅畫是範例情境，不是連續的實地記錄。</p>
         </div>
       </div>
       <div class="comparison-snapshots">
-        <div><span data-i18n="compareWeekdayLabel">平日傍晚</span><p id="comparison-weekday"></p></div>
-        <div><span data-i18n="compareWeekendLabel">週末傍晚</span><p id="comparison-weekend"></p></div>
+        <div><span data-i18n="compareWeekdayLabel">平日傍晚</span><picture><source media="(max-width: 699px)" srcset="assets/queue-mobile.webp"><img id="comparison-weekday-image" src="assets/queue-desktop.webp" width="1600" height="900" alt="" loading="lazy"></picture><p id="comparison-weekday"></p></div>
+        <div><span data-i18n="compareWeekendLabel">週末傍晚</span><picture><source media="(max-width: 699px)" srcset="assets/weekend-mobile.webp"><img id="comparison-weekend-image" src="assets/weekend-desktop.webp" width="1600" height="900" alt="" loading="lazy"></picture><p id="comparison-weekend"></p></div>
       </div>
       <div class="comparison-reading">
         <p><strong data-i18n="compareSharedLabel">兩個情境都看見</strong><span data-i18n="compareShared">幾位客人在等候。</span></p>
