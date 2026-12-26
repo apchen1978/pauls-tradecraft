@@ -430,3 +430,8 @@ $('cpDeckView').addEventListener('click', e => { if (e.target === e.currentTarge
 $('cpDeckView').addEventListener('close', () => document.querySelector(`[data-slide="${slideIndex}"]`)?.focus());
 
 render();
+// Expose the localized controls only after the initial render and listener setup.
+$('checkRelease').disabled = false;
+document.querySelector('.cp-bar').hidden = false;
+document.querySelector('.cp-wrap').hidden = false;
+$('packLoading').remove();

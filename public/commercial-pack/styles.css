@@ -22,6 +22,12 @@
 html,body{margin:0;padding:0;background:var(--bg);color:#f3efe6;font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 
+#packLoading{max-width:64rem;margin:auto;padding:12vh 24px;color:var(--gold-soft)}
+#packLoading strong{font:600 28px var(--serif)}
+#packLoading p{color:var(--chalk)}
+#packLoading a{display:inline-block;padding:12px 0}
+.cp-bar[hidden],.cp-wrap[hidden]{display:none}
+
 /* Top navigation bar */
 .cp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 24px;border-bottom:1px solid var(--line-dark);background:#0a0d0c;position:sticky;top:0;z-index:20}
 .cp-bar-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

@@ -73,7 +73,12 @@ for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"
       await expect(page.locator(".peek")).toContainText(answer);
     }
     await page.locator('[data-six=pay] [data-set="5"]').click();
-    await page.locator("#client").fill("X");
+    // Demo identity is read-only. Verify a real keystroke cannot edit or persist it.
+    const client = page.locator("#client");
+    const original = await client.inputValue();
+    await expect(client).not.toBeEditable();
+    await client.press("X");
+    await expect(client).toHaveValue(original);
     expect(await stored()).toBeNull();
     await page.locator("#mine").click();
     await expect(page.locator("#client")).toHaveValue("");

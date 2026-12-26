@@ -1,5 +1,4 @@
 import { Component, useCallback, useEffect, useState } from "react";
-import { MotionConfig } from "motion/react";
 import { LangProvider, useLang } from "./i18n.jsx";
 import { scrollToElement, useCalmScroll } from "./calmScroll.js";
 import { useReveal } from "./reveal.js";
@@ -12,12 +11,8 @@ import Footer from "./components/Footer.jsx";
 import BelowFold from "./BelowFold.jsx";
 import MgEgg from "./components/MgEgg.jsx";
 
-// The sections below the hero used to load as a second, lazy chunk. That meant a
-// visitor first waited for the main script, then for a second request, and saw an
-// empty block meanwhile; if that second request stalled or the cached page pointed
-// at a chunk a deploy had replaced, everything under the hero stayed blank with no
-// error. They now ship with the main bundle, so there is no second request to lose.
-// The boundary below only catches a render error inside those sections.
+// Keep the hero and navigation in the main bundle. A section import or render
+// failure should leave navigation and a visible reload action available.
 class BelowFoldBoundary extends Component {
   state = { failed: false };
 
@@ -32,7 +27,7 @@ class BelowFoldBoundary extends Component {
         <p>內容載入失敗，請重新整理頁面。</p>
         <p>Content failed to load. Please reload the page.</p>
         <p>
-          <a href="">重新整理 · Reload</a>
+          <button type="button" onClick={() => window.location.reload()}>重新整理 · Reload</button>
         </p>
       </div>
     );
@@ -145,21 +140,19 @@ export default function App() {
   useMediaFailsafe();
   return (
     <LangProvider>
-      <MotionConfig reducedMotion="user">
-        <SkipLink />
-        <ZhPhrase />
-        <div className="min-h-[100dvh]">
-          <Nav />
-          <main id="main">
-            {currentPage === "home" && <Hero />}
-            <BelowFoldBoundary>
-              <BelowFold onReady={onBelowReady} />
-            </BelowFoldBoundary>
-          </main>
-          <Footer />
-        </div>
-        <MgEgg />
-      </MotionConfig>
+      <SkipLink />
+      <ZhPhrase />
+      <div className="min-h-[100dvh]">
+        <Nav />
+        <main id="main">
+          {currentPage === "home" && <Hero />}
+          <BelowFoldBoundary>
+            <BelowFold onReady={onBelowReady} />
+          </BelowFoldBoundary>
+        </main>
+        <Footer />
+      </div>
+      <MgEgg />
     </LangProvider>
   );
 }
