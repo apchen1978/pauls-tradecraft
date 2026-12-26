@@ -5893,10 +5893,10 @@ let lanternMat = null;
       group.userData.pillowFit ||= [];
       group.userData.pillowFit.push({ seatGapMm: contactGap(mesh, "seat") * 1000, backGapMm: contactGap(mesh, "back") * 1000, vertices: g.attributes.position.count });
     };
-    makePillow(.37, .35, .128, 0x8ea080, bz - .55, .10, 1);
+    makePillow(.37, .35, .128, 0xb95d50, bz - .55, .10, 1);
     // The smaller ochre lumbar borrows Room 02's mustard accent, not its bed-sized proportions.
     makePillow(.30, .235, .098, 0xffffff, bz + .045, .055, 3);
-    makePillow(.36, .34, .124, 0x768fa0, bz + .54, -.12, 2);
+    makePillow(.36, .34, .124, 0x60878d, bz + .54, -.12, 2);
 
     // Only after the individual pieces have been fitted: combine compatible indexed meshes by their
     // existing materials. All parts stay at their original positions; material/normal/UV/colour attributes
