@@ -73,6 +73,24 @@ for(const lang of ['zh','en']) for(const width of [320,390,1440]) test.describe(
     await p.click('#undo-edit')
     await expect(p.locator('#client')).toHaveValue(A.client)
   })
+  test('Find can name a blank client, but a simultaneous market change needs confirmation',async({page:p})=>{
+    const blank={...A,client:''}
+    await write(p,blank)
+    await p.goto(url('find'))
+    await p.click('[data-follow=trust]')
+    await p.fill('#company','Tokyo A')
+    await p.fill('#market','Germany')
+    const dialogs=[]
+    p.on('dialog',d=>{dialogs.push(d.type());return d.dismiss()})
+    await p.click('#carry')
+    expect(dialogs).toEqual(['confirm'])
+    expect(await read(p)).toEqual(blank)
+    await p.fill('#market',A.market)
+    await p.click('#carry')
+    await expect(p.locator('#client')).toHaveValue('Tokyo A')
+    expect(dialogs).toEqual(['confirm'])
+    expect(await read(p)).toEqual(A)
+  })
   test('Find with blank company does not inherit client or special',async({page:p})=>{
     await p.goto(url('find'))
     await p.fill('#market','Germany')

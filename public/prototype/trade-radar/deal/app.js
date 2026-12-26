@@ -1,6 +1,6 @@
 import { DIMS } from '../walk/score.js?v=2'
 import { hexSvg, values, grow } from '../walk/hex.js?v=2'
-import { load, isCurrent, replaceDeal, dependent, identity, same, forget, has, clean } from '../lesson/deal.js?v=1'
+import { load, isCurrent, replaceDeal, dependent, identity, changesDeal, forget, has, clean } from '../lesson/deal.js?v=1'
 import { SIX, ORDER, now, dealText } from './rules.js?v=2'
 
 const params=new URLSearchParams(location.search),$=s=>document.querySelector(s)
@@ -91,7 +91,7 @@ document.addEventListener('submit',e=>e.preventDefault())
 let pending=false,repeat=false
 let existing=new Set(identity.filter(k=>deal[k]))
 document.addEventListener('focusout',e=>{
-  if(!pending&&identity.includes(e.target.id)&&deal[e.target.id]) existing.add(e.target.id)
+  if(!pending&&identity.includes(e.target.id)&&clean(deal)[e.target.id]) existing.add(e.target.id)
 })
 const draft=()=>Object.fromEntries(identity.map(k=>[k,$('#'+k).value]))
 function review(active){
@@ -112,7 +112,10 @@ document.addEventListener('input',e=>{
   if(demo||!identity.includes(e.target.id)||stale()) return
   if(repeat) return
   const fields=draft()
-  if((dependent(deal)||existing.has(e.target.id)||pending)&&!same(fields,deal)) return review(true)
+  // A first client code can take several keystrokes, even on a card with answers or a quote.
+  const firstClient=e.target.id==='client'&&!existing.has('client')
+  const original=firstClient?{...deal,client:''}:deal
+  if((pending||existing.has(e.target.id)||dependent(deal))&&changesDeal(original,fields)) return review(true)
   if(pending) review(false)
   Object.assign(deal,fields)
   keep()

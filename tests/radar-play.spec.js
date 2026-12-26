@@ -56,6 +56,8 @@ for (const lang of ['zh','en']) {
         await expect(page.locator('.ticket')).toContainText('Linden Fold')
         await click('[data-supply=finished]')
         await expect(page.locator('.ticket')).toContainText('Birken Haus')
+        await page.selectOption('#pieces','300')
+        await page.uncheck('#wash')
         await act('chat')
       } else if (id==='qing') {
         await click('[data-person=watch]')
@@ -81,6 +83,7 @@ for (const lang of ['zh','en']) {
         await act('radar')
         for(const [term,count] of [['request',4],['with',6],['none',2]]){
           await click('[data-spare='+term+']')
+          expect(await page.locator('#desk').evaluate(a=>new URL(a.href).searchParams.get('spares'))).toBe(term)
           await expect(page.locator('#dial .hit')).toHaveCount(count)
         }
         await expect(page.locator('#match')).toContainText('Mesa Roam')
@@ -93,6 +96,27 @@ for (const lang of ['zh','en']) {
       await act('finish')
       await expect(page.locator('.notebook li')).toHaveCount(id==='zhe'?3:4)
       await fits()
+      const link = page.locator('#desk')
+      if (id==='zhe') await expect(page.locator('#stage a.link')).toHaveAttribute('href',await link.evaluate(a=>a.href))
+      const [desk] = await Promise.all([page.waitForEvent('popup'), link.press('Enter')])
+      await desk.setViewportSize({width,height:844})
+      await expect(desk.locator('html')).toHaveAttribute('lang',lang==='en'?'en':'zh-Hant')
+      const terms = desk.locator('#terms')
+      await expect(terms).toBeVisible()
+      if (!await terms.evaluate(el=>el.open)) await terms.locator('summary').click()
+      if (id==='xiu') {
+        await expect(desk.locator('#curtainSupply')).toHaveValue('finished')
+        await expect(desk.locator('#curtainPieces')).toHaveValue('300')
+        await expect(desk.locator('#curtainWash')).not.toBeChecked()
+        await expect(desk.locator('#curtainOutcome .winner')).toContainText('Elbe Loom')
+      } else if (id==='qing') {
+        await expect(desk.locator('[data-umbrella-supply=made]')).toHaveAttribute('aria-pressed','true')
+      } else {
+        await expect(desk.locator('#luggageSpares')).toHaveValue('none')
+        await expect(desk.locator('#luggageOutcome .winner')).toContainText('Mesa Roam')
+      }
+      expect(await desk.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await desk.close()
       await click('#home')
     }
     await click('[data-book=xiu]')

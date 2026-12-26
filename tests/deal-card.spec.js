@@ -3,6 +3,39 @@ import { expect, test } from "@playwright/test";
 const R = "/prototype/trade-radar/";
 const set = (page, k, v) => page.locator(`[data-six=${k}] [data-set="${v}"]`).click();
 
+for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
+  test(`first client code keeps the answers, changing it requires confirmation · ${width} ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${R}find/?lang=${lang}`);
+    await page.fill("#special", "Cotton");
+    await page.click("[data-follow=trust]");
+    await page.click("#carry");
+    await set(page, "fit", 3);
+    const client = page.locator("#client");
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("radar-deal")));
+    const blank = await saved();
+    await page.fill("#product", "Tea");
+    await client.fill("B-02");
+    await expect(page.locator("#identity-review")).toBeVisible();
+    await page.click("#undo-edit");
+    expect(await saved()).toEqual(blank);
+    await expect(client).toHaveValue("");
+
+    await client.pressSequentially("A-01");
+    await client.blur();
+    await expect(page.locator("#identity-review")).toHaveCount(0);
+    expect(await saved()).toMatchObject({ client: "A-01", special: "Cotton", six: { fit: { v: 3 } } });
+
+    await client.fill("B-02");
+    await expect(page.locator("#identity-review")).toBeVisible();
+    expect((await saved()).client).toBe("A-01");
+    await page.locator("#replace-deal").press("Enter");
+    await page.reload();
+    await expect(client).toHaveValue("B-02");
+    expect(await saved()).toMatchObject({ special: "", six: {} });
+  });
+}
+
 for (const [width, lang] of [[1280, "zh"], [390, "en"], [320, "zh"]]) {
   test(`own client: six answers, one thing to do, kept and cleared · ${width} ${lang}`, async ({ page, request }) => {
     const errors = [];
