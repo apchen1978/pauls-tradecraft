@@ -1,3 +1,4 @@
+import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstTrain } from "/music-lounge/first-train.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
@@ -191,9 +192,9 @@ function makePlasterTextures() {
   const cg = colorCanvas.getContext("2d");
   cg.fillStyle = "#faf8f4"; cg.fillRect(0, 0, size, size);
   let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 36; i++) {
-    const cx = rnd() * size, cy = rnd() * size, r = 56 + rnd() * 96, warm = rnd() > 0.45;
-    const tint = warm ? "226,216,202" : "255,253,249", alpha = warm ? 0.045 : 0.055;
+  for (let i = 0; i < 42; i++) {
+    const cx = rnd() * size, cy = rnd() * size, r = 52 + rnd() * 108, warm = rnd() > 0.42;
+    const tint = warm ? "212,197,178" : "255,252,246", alpha = warm ? 0.08 : 0.075;
     for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
       const grad = cg.createRadialGradient(cx + ox, cy + oy, r * 0.1, cx + ox, cy + oy, r);
       grad.addColorStop(0, `rgba(${tint},${alpha})`);
@@ -206,12 +207,12 @@ function makePlasterTextures() {
   const bg = bumpCanvas.getContext("2d"), bumpImg = bg.createImageData(size, size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const idx = (y * size + x) * 4;
-    const grain = (rnd() - 0.5) * 14;
-    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.45));
-    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.45));
-    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.45));
-    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 12;
-    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 48));
+    const grain = (rnd() - 0.5) * 18;
+    colorImg.data[idx] = Math.max(0, Math.min(255, colorImg.data[idx] + grain * 0.62));
+    colorImg.data[idx + 1] = Math.max(0, Math.min(255, colorImg.data[idx + 1] + grain * 0.62));
+    colorImg.data[idx + 2] = Math.max(0, Math.min(255, colorImg.data[idx + 2] + grain * 0.62));
+    const wave = Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 16;
+    const bv = Math.max(0, Math.min(255, 128 + wave + (rnd() - 0.5) * 56));
     bumpImg.data[idx] = bumpImg.data[idx + 1] = bumpImg.data[idx + 2] = bv; bumpImg.data[idx + 3] = 255;
   }
   cg.putImageData(colorImg, 0, 0); bg.putImageData(bumpImg, 0, 0);
@@ -409,8 +410,8 @@ function makeFabricTextures() {
   };
   const coarse = noiseGrid(4), fine = noiseGrid(8);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const twill = Math.sin(((x + y) % 8) / 8 * Math.PI * 2), patch = sample(coarse, 4, x, y) * 0.55 + sample(fine, 8, x, y) * 0.45 - 0.5, grain = (rnd() - 0.5) * 8, i = (y * N + x) * 4;
-    const b = Math.max(0, Math.min(255, 128 + twill * 15 + patch * 28 + grain)), m = Math.max(0, Math.min(255, 232 + twill * 4 + patch * 22 + grain * 0.6));
+    const twill = Math.sin(((x + y) % 8) / 8 * Math.PI * 2), patch = sample(coarse, 4, x, y) * 0.55 + sample(fine, 8, x, y) * 0.45 - 0.5, grain = (rnd() - 0.5) * 10, i = (y * N + x) * 4;
+    const b = Math.max(0, Math.min(255, 128 + twill * 22 + patch * 34 + grain)), m = Math.max(0, Math.min(255, 224 + twill * 6 + patch * 30 + grain * 0.7));
     bump.image.data.set([b, b, b, 255], i); map.image.data.set([m, m, m, 255], i);
   }
   bump.g.putImageData(bump.image, 0, 0); map.g.putImageData(map.image, 0, 0);
@@ -542,24 +543,33 @@ function makeRugTexture(rectangular = false) {
 function makeBambooTexture() {
   const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 256;
   const g = canvas.getContext("2d");
-  g.fillStyle = "#c79a58"; g.fillRect(0, 0, 256, 256);
-  for (let i = -8; i < 24; i++) { g.strokeStyle = i % 2 ? "#e5c58a" : "#d9b270"; g.lineWidth = 5; g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke(); }
-  g.strokeStyle = "rgba(90,60,30,.35)"; g.lineWidth = 1.2; for (let i = -8; i < 24; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke(); }
+  g.fillStyle = "#966734"; g.fillRect(0, 0, 256, 256);
+  for (let i = -8; i < 24; i++) {
+    g.strokeStyle = i % 3 === 0 ? "#dab678" : (i % 2 ? "#cba05d" : "#b68846");
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke();
+    g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke();
+  }
+  g.strokeStyle = "rgba(54,32,10,.48)"; g.lineWidth = 1.6;
+  for (let i = -8; i < 24; i++) {
+    g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 256, 256); g.stroke();
+    g.beginPath(); g.moveTo(i * 16 + 256, 0); g.lineTo(i * 16, 256); g.stroke();
+  }
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(3, 2); texture.anisotropy = 8; return texture;
 }
 // A linen drum shade for the standing lamp: near-white weave (threads in both directions, a little slub) with soft vertical shading so it reads as cloth stretched on a frame, not paper.
 function makeLinenShadeTexture() {
   const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 256;
   const g = canvas.getContext("2d");
-  g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = "#f7efe0"; g.fillRect(0, 0, 512, 256);
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let x = 0; x < 512; x += 2) { g.fillStyle = `rgba(120,95,60,${0.035 + rnd() * 0.05})`; g.fillRect(x, 0, 1, 256); }
-  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(120,95,60,${0.03 + rnd() * 0.045})`; g.fillRect(0, y, 512, 1); }
-  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(150,120,80,${0.08 + rnd() * 0.1})`; g.fillRect(rnd() * 512, rnd() * 256, 6 + rnd() * 18, 1); }
+  for (let x = 0; x < 512; x += 2) { g.fillStyle = `rgba(116,88,52,${0.05 + rnd() * 0.065})`; g.fillRect(x, 0, 1, 256); }
+  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(116,88,52,${0.045 + rnd() * 0.06})`; g.fillRect(0, y, 512, 1); }
+  for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(140,108,68,${0.10 + rnd() * 0.12})`; g.fillRect(rnd() * 512, rnd() * 256, 6 + rnd() * 22, 1); }
   const fold = g.createLinearGradient(0, 0, 512, 0);
-  for (let i = 0; i <= 8; i++) { fold.addColorStop(i / 8, i % 2 ? "rgba(255,244,222,0)" : "rgba(110,80,45,.07)"); }
+  for (let i = 0; i <= 10; i++) { fold.addColorStop(i / 10, i % 2 ? "rgba(255,244,222,0)" : "rgba(104,74,40,.09)"); }
   g.fillStyle = fold; g.fillRect(0, 0, 512, 256);
-  const hem = g.createLinearGradient(0, 0, 0, 256); hem.addColorStop(0, "rgba(110,80,45,.10)"); hem.addColorStop(0.08, "rgba(110,80,45,0)"); hem.addColorStop(0.92, "rgba(110,80,45,0)"); hem.addColorStop(1, "rgba(110,80,45,.12)");
+  const hem = g.createLinearGradient(0, 0, 0, 256); hem.addColorStop(0, "rgba(104,74,40,.15)"); hem.addColorStop(0.09, "rgba(104,74,40,0)"); hem.addColorStop(0.90, "rgba(104,74,40,0)"); hem.addColorStop(1, "rgba(104,74,40,.17)");
   g.fillStyle = hem; g.fillRect(0, 0, 512, 256);
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 8; return texture;
 }
@@ -712,7 +722,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const brushedSteel = makeBrushedSteelTexture();
   const fabric = makeFabricTextures();
   const materials = {
-    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.48 }),
+    wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.62 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: makePlankTexture(), bumpScale: 1.4, emissive: COLORS.ceiling, emissiveIntensity: 0.16 }), // a ceiling faces away from every light; a little glow stands in for light bounced up off the floor
     floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.62 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x9a4f33, roughness: 0.93 }),
@@ -720,8 +730,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     oakDeep: new THREE.MeshStandardMaterial({ color: 0xa5773f, roughness: 0.78 }), // the recessed panel fields: a shade darker than the frames around them
     oakDark: new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.8 }), // the toe-kicks
     olive: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.75 }),
-    wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.62, emissive: COLORS.olive, emissiveIntensity: 0.26 }),
-    wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x596a47, roughness: 0.55, emissive: COLORS.olive, emissiveIntensity: 0.33 }), // the battens, a shade lighter than the panel so the board-and-batten relief reads on a wall the sun never reaches
+    wainscot: new THREE.MeshStandardMaterial({ color: COLORS.olive, roughness: 0.58, emissive: COLORS.olive, emissiveIntensity: 0.19 }),
+    wainscotTrim: new THREE.MeshStandardMaterial({ color: 0x526242, roughness: 0.52, emissive: COLORS.olive, emissiveIntensity: 0.21 }), // architectural eggshell millwork: subtle relief without glowing stripes on shadowed walls
     brassRail: new THREE.MeshStandardMaterial({ color: 0xb8842e, roughness: 0.36, metalness: 0.8, emissive: 0x5a3a0c, emissiveIntensity: 0.75 }), // the foot rail stands in the low sun, where the lamps' pale brass burnt out to cream
     black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.42, metalness: 0.18 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
@@ -738,11 +748,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
             float _v1 = 1. - smoothstep(.0, .14, abs(sin(vStoneWP.x * 6.2 + vStoneWP.z * 4.9 + _warp * 1.35)));
             float _v2 = 1. - smoothstep(.0, .18, abs(sin(vStoneWP.x * 11.4 - vStoneWP.z * 8.6 - _warp * .95)));
             float _cloud = .5 + .5 * sin(vStoneWP.x * 4.1 - vStoneWP.z * 3.6 + _warp * .7);
-            vec3 _marble = mix(vec3(.94, .925, .905), vec3(1.), _cloud);
-            _marble = mix(_marble, vec3(.72, .69, .655), clamp(_v1 * .52 + _v2 * .26, 0., .64));
+            vec3 _marble = mix(vec3(.91, .89, .865), vec3(1.), _cloud);
+            _marble = mix(_marble, vec3(.66, .625, .59), clamp(_v1 * .62 + _v2 * .32, 0., .72));
             diffuseColor.rgb *= _marble;`);
       };
-      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v2";
+      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v3";
       return mat;
     })(),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
@@ -765,7 +775,22 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     chip: new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.6 }),
     visor: new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.22, metalness: 0.15 }),
     // The Room 04 robots are a barista edition of the family: same egg, but a glossy clear-coated shell, dark metal joints and seams, a lit visor and ear modules.
-    robotBody: new THREE.MeshPhysicalMaterial({ color: 0xf7f5ef, roughness: 0.30, clearcoat: 1, clearcoatRoughness: 0.10 }),
+    robotBody: (() => {
+      const mat = new THREE.MeshPhysicalMaterial({ color: 0xf7f5ef, roughness: 0.30, clearcoat: 1, clearcoatRoughness: 0.10 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying float vRobotLY;\n" + sh.vertexShader
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRobotLY = position.y;");
+        sh.fragmentShader = "varying float vRobotLY;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _rGrad = smoothstep(0.05, 0.56, vRobotLY);
+            diffuseColor.rgb *= mix(vec3(0.94, 0.92, 0.89), vec3(1.0, 0.995, 0.985), _rGrad);`)
+          .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+            { float _rFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.8);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.97, 0.92), _rFres * 0.16); }`);
+      };
+      mat.customProgramCacheKey = () => "room04-robot-shell-v1";
+      return mat;
+    })(),
     robotDark: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.30, metalness: 0.70 }),
     robotGlow: new THREE.MeshBasicMaterial({ vertexColors: true }),
     scarf: new THREE.MeshPhysicalMaterial({ color: 0x66763f, roughness: 0.90, bumpMap: fabric.bump, bumpScale: 1.5, sheen: 0.55, sheenRoughness: 0.70, sheenColor: new THREE.Color(0xd5dab8) }),
@@ -797,7 +822,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       return mat;
     })(),
     floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
-    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
+    bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.8, emissive: 0xffa84e, emissiveIntensity: 0.12, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
     sconceGlow: (() => {
       const mat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2, map: makeLinenShadeTexture(), roughness: 0.88, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide });
@@ -936,33 +961,73 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   })();
   // The robots' faces (Paul, 2026-11-15: the bar eyes looked stiff). The eyes and smile are drawn on the visor's own texture, so a face costs no extra mesh: warm cream eyes with a
   // soft glow, a small smile, a slow blink and an occasional sideways glance. Closing and series night make them sleepy; while the record plays they smile with happy arcs.
-  const FACE_W = 512, FACE_H = 220, FACE_INK = "#fff0d2", FACE_GLOW = "#ffc98a";
+  const FACE_W = 512, FACE_H = 220, FACE_INK = "#fff4d6", FACE_GLOW = "#ffc16a";
   const faceCanvas = document.createElement("canvas"); faceCanvas.width = FACE_W; faceCanvas.height = FACE_H;
   const faceCtx = faceCanvas.getContext("2d");
   const faceTexture = new THREE.CanvasTexture(faceCanvas); faceTexture.colorSpace = THREE.SRGBColorSpace;
+  let loungeCompanionRef = null;
   const drawFace = (state, blink, gaze) => {
     const g = faceCtx, cy = 96, gx = gaze * 7;
-    g.clearRect(0, 0, FACE_W, FACE_H); g.fillStyle = "#000"; g.fillRect(0, 0, FACE_W, FACE_H);
-    g.save(); g.shadowColor = FACE_GLOW; g.shadowBlur = 18; g.strokeStyle = FACE_INK; g.fillStyle = FACE_INK; g.lineCap = "round";
+    g.clearRect(0, 0, FACE_W, FACE_H);
+    const bg = g.createLinearGradient(0, 0, 0, FACE_H);
+    bg.addColorStop(0, "#141d26"); bg.addColorStop(0.55, "#070b10"); bg.addColorStop(1, "#04060a");
+    g.fillStyle = bg; g.fillRect(0, 0, FACE_W, FACE_H);
+    g.save(); g.lineCap = "round";
+    // Subtle rosy cheeks beneath outer eye edges
     for (const sx of [-1, 1]) {
-      const x = FACE_W / 2 + sx * 70 + gx;
-      if (blink && state !== "happy") { g.lineWidth = 8; g.beginPath(); g.moveTo(x - 17, cy + 4); g.lineTo(x + 17, cy + 4); g.stroke(); }
-      else if (state === "happy") { g.lineWidth = 10; g.beginPath(); g.arc(x, cy + 16, 22, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-      else if (state === "sleepy") { g.beginPath(); g.ellipse(x, cy + 8, 18, 14, 0, 0, Math.PI); g.closePath(); g.fill(); }
-      else { g.beginPath(); g.roundRect(x - 16, cy - 30, 32, 62, 16); g.fill(); }
+      const cx = FACE_W / 2 + sx * 116 + gx * 0.6;
+      g.fillStyle = state === "sleepy" ? "rgba(140, 78, 72, 0.42)" : "rgba(236, 138, 114, 0.62)";
+      g.beginPath(); g.ellipse(cx, cy + 44, 26, 11, 0, 0, Math.PI * 2); g.fill();
     }
-    g.lineWidth = state === "happy" ? 9 : 7; g.beginPath();
-    if (state === "happy") g.arc(FACE_W / 2 + gx * 0.4, 138, 34, Math.PI * 0.12, Math.PI * 0.88);
-    else if (state === "sleepy") g.arc(FACE_W / 2 + gx * 0.4, 152, 17, Math.PI * 0.18, Math.PI * 0.82);
-    else g.arc(FACE_W / 2 + gx * 0.4, 146, 26, Math.PI * 0.15, Math.PI * 0.85);
-    g.stroke(); g.restore(); faceTexture.needsUpdate = true;
+    // Eyes
+    g.shadowColor = FACE_GLOW; g.shadowBlur = 18; g.strokeStyle = FACE_INK; g.fillStyle = FACE_INK;
+    for (const sx of [-1, 1]) {
+      const x = FACE_W / 2 + sx * 68 + gx;
+      if (blink && state !== "happy") {
+        g.lineWidth = 8; g.beginPath(); g.moveTo(x - 19, cy + 4); g.lineTo(x + 19, cy + 4); g.stroke();
+      } else if (state === "happy") {
+        g.lineWidth = 11; g.beginPath(); g.arc(x, cy + 16, 23, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+      } else if (state === "sleepy") {
+        g.lineWidth = 9; g.beginPath(); g.arc(x, cy - 2, 20, Math.PI * 0.16, Math.PI * 0.84); g.stroke();
+      } else {
+        g.fillStyle = "#ffc765"; g.beginPath(); g.ellipse(x, cy, 20, 29, 0, 0, Math.PI * 2); g.fill();
+        g.shadowBlur = 0; g.fillStyle = FACE_INK; g.beginPath(); g.ellipse(x, cy - 2, 16, 23, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x - 6, cy - 12, 6, 8, -0.2, 0, Math.PI * 2); g.fill();
+        g.shadowBlur = 18;
+      }
+    }
+    // Smile
+    g.shadowBlur = 10; g.strokeStyle = FACE_INK; g.lineWidth = state === "happy" ? 10 : 8; g.beginPath();
+    if (state === "happy") g.arc(FACE_W / 2 + gx * 0.4, 134, 34, Math.PI * 0.12, Math.PI * 0.88);
+    else if (state === "sleepy") g.arc(FACE_W / 2 + gx * 0.4, 152, 16, Math.PI * 0.18, Math.PI * 0.82);
+    else g.arc(FACE_W / 2 + gx * 0.4, 140, 25, Math.PI * 0.16, Math.PI * 0.84);
+    g.stroke();
+    // Mood corner glyph (upper right)
+    g.shadowBlur = 8;
+    if (state === "rain") {
+      g.fillStyle = "#9ed8f0"; g.shadowColor = "#7ec4e8";
+      g.beginPath(); g.moveTo(414, 38); g.quadraticCurveTo(428, 60, 414, 72); g.quadraticCurveTo(400, 60, 414, 38); g.fill();
+    } else if (state === "sleepy") {
+      g.fillStyle = "#ffd99a"; g.shadowColor = "#ffc16a";
+      g.font = "600 28px sans-serif"; g.fillText("zZ", 392, 68);
+      g.beginPath(); g.arc(444, 52, 12, 0.35, Math.PI * 1.65); g.arc(450, 49, 10, Math.PI * 1.55, 0.45, true); g.fill();
+    } else if (state === "happy") {
+      g.fillStyle = "#ffe296"; g.shadowColor = "#ffc16a";
+      g.font = "700 42px sans-serif"; g.fillText("♪", 408, 72);
+    }
+    g.restore(); faceTexture.needsUpdate = true;
   };
   drawFace("default", false, 0);
   materials.robotVisor = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.22, metalness: 0.15, emissive: 0xffffff, emissiveMap: faceTexture, emissiveIntensity: 1 });
   const robotFace = (() => {
     let mood = "default", music = false, blink = false, gaze = 0, timer = 0, live = false;
     const state = () => (music ? "happy" : mood);
-    const refresh = () => { drawFace(state(), blink, gaze); if (live) renderAmbient(); };
+    const refresh = () => {
+      const s = state();
+      drawFace(s, blink, gaze);
+      loungeCompanionRef?.userData.setFace?.(s);
+      if (live) renderAmbient();
+    };
     const schedule = () => {
       clearTimeout(timer); if (!live || reducedMotion()) return;
       timer = setTimeout(() => { if (document.hidden || performance.now() - lastActive > 30000) schedule(); else blinkOnce(); }, 2600 + Math.random() * 3400);
@@ -973,7 +1038,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     };
     return {
       start: () => { live = true; schedule(); },
-      setMood: (name) => { const next = name === "closing" || name === "series" ? "sleepy" : "default"; if (next !== mood) { mood = next; refresh(); } },
+      setMood: (name) => {
+        const next = name === "closing" || name === "series" ? "sleepy" : name === "rain" ? "rain" : "default";
+        if (next !== mood) { mood = next; refresh(); }
+      },
       setMusic: (on) => { if (on !== music) { music = on; refresh(); } },
       poke: () => { if (live && !reducedMotion() && !blink) blinkOnce(); },
       state: () => ({ state: state(), blink, gaze }),
@@ -1942,7 +2010,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // and steams milk with the pitcher at the wand. Both are 15% over their 60 cm design height so they read from across the room.
   const robot = new THREE.Group(); robot.name = "robot-barista"; // the greeter's egg and arms (it hops); its pedestal is static
   const ROBOT_SCALE = 1.15, EGG_BASE = 0.86;
-  const buildRobot = (group) => {
+  const buildRobot = (group, { role = "greeter" } = {}) => {
     const local = new THREE.Group(); group.add(local);
     const add2 = (key, geometry) => { const mesh = new THREE.Mesh(geometry, materials[key]); mesh.castShadow = key !== "robotGlow"; mesh.receiveShadow = true; local.add(mesh); return mesh; };
     const glow = (geometry, hex) => add2("robotGlow", colorize(geometry, hex));
@@ -1996,8 +2064,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       cup.rotateZ(-sx * Math.PI / 2).translate(sx * (eggRadius(0.42) + 0.001), 0.42, -0.006);
       graphite(cup);
       const ring = new THREE.TorusGeometry(0.020, 0.0028, 6, 20); ring.rotateY(Math.PI / 2); ring.translate(sx * (eggRadius(0.42) + 0.019), 0.42, -0.006); glow(ring, CYAN);
+      const earGold = new THREE.TorusGeometry(0.025, 0.0018, 5, 16); earGold.rotateY(Math.PI / 2); earGold.translate(sx * (eggRadius(0.42) + 0.016), 0.42, -0.006); add2("gold", earGold);
     }
     graphite(turn([[10, -4], [9, 6], [6, 12], [3.5, 16]], 12).translate(0.02, 0.588, -0.01));
+    add2("gold", new THREE.TorusGeometry(0.010, 0.0016, 4, 12).rotateX(Math.PI / 2).translate(0.02, 0.594, -0.01));
     add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.056, 8).translate(0.02, 0.624, -0.01));
     glow(new THREE.SphereGeometry(0.0095, 10, 6).translate(0.02, 0.655, -0.01), AMBER);
     // Wrap the collar, piping and waist trim around the same shell as the face.
@@ -2043,11 +2113,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (const dx of [-0.017, 0, 0.017]) glow(new THREE.CircleGeometry(0.004, 10)
       .translate(dx, 0.246, statusZ + 0.0112), dx > 0 ? AMBER : CYAN);
     // Aim a pair of soft gripper pads at the work, independently of the elbow angle.
-    const limb = (target, approach, spread, resting = false) => {
+    const limb = (target, approach, spread, resting = false, elbowOverride = null) => {
       const side = resting ? -1 : 1;
       const shoulder = new THREE.Vector3(side * 0.201, 0.282, 0.047);
-      const elbow = resting ? new THREE.Vector3(-0.255, 0.208, 0.066)
-        : new THREE.Vector3(0.241, 0.188, 0.173);
+      const elbow = elbowOverride || (resting ? new THREE.Vector3(-0.255, 0.208, 0.066)
+        : new THREE.Vector3(0.241, 0.188, 0.173));
       const palm = target.clone().addScaledVector(approach, -0.048);
       const along = (p, dir, g) => g.applyQuaternion(new THREE.Quaternion()
         .setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)).translate(p.x, p.y, p.z);
@@ -2080,7 +2150,32 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         graphite(along(point(0.05, 0.0106), approach, turn([[0, -9], [7.7, -6], [8, 6], [6, 11], [0, 11]], 8)));
       }
     };
-    limb(new THREE.Vector3(-0.245, 0.153, 0.166), new THREE.Vector3(0, -0.6, 0.8), new THREE.Vector3(1, 0, 0), true);
+    if (role === "greeter") {
+      // Friendly raised welcoming wave clear of the turntable tonearm
+      limb(
+        new THREE.Vector3(-0.255, 0.305, 0.165),
+        new THREE.Vector3(-0.25, 0.72, 0.65).normalize(),
+        new THREE.Vector3(0.85, 0.25, 0.45).normalize(),
+        true,
+        new THREE.Vector3(-0.265, 0.235, 0.115)
+      );
+    } else {
+      limb(new THREE.Vector3(-0.245, 0.153, 0.166), new THREE.Vector3(0, -0.6, 0.8), new THREE.Vector3(1, 0, 0), true);
+      // Crossed-back café apron straps + brass center rivet for the barista robot
+      for (const sx of [-1, 1]) {
+        const pts = [];
+        for (let i = 0; i <= 8; i++) {
+          const t = i / 8;
+          const y = 0.32 - t * 0.145;
+          const x = sx * (0.10 - t * 0.22);
+          const ang = Math.asin(THREE.MathUtils.clamp(x / (eggRadius(y) + 0.008), -0.9, 0.9));
+          const r = eggRadius(y) + 0.008;
+          pts.push(new THREE.Vector3(r * Math.sin(ang), y, -r * Math.cos(ang)));
+        }
+        add2("terracotta", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.0065, 4, false));
+      }
+      add2("gold", new THREE.SphereGeometry(0.007, 8, 6).translate(0, 0.245, -(eggRadius(0.245) + 0.009)));
+    }
     return { local, limb };
   };
   // Merge a robot's parts by material (the robot still moves as one group), so each robot costs a handful of draw calls.
@@ -2114,7 +2209,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   };
 
   const RG = { x: 0.8, z: -1.28 }; // the greeter
-  const greeter = buildRobot(robot);
+  const greeter = buildRobot(robot, { role: "greeter" });
   const GREETER_CUP = new THREE.Vector3(1.08, c.height, -0.8); // the cup it has just set down on the counter
   {
     pedestal(RG.x, RG.z);
@@ -2130,9 +2225,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let baristaPose = null;
   const PITCHER = new THREE.Vector3(mx + MACHINE.W / 2 + 0.04, machineY0 + 0.135, machineFront + 0.125); // where the wand tip sits: inside the pitcher
   {
-    const RB = { x: -0.5, z: -1.62 }, yaw = Math.atan2(PITCHER.x - RB.x, PITCHER.z - RB.z); // it faces the wand
+    const RB = { x: -0.5, z: -1.62 }, yaw = Math.atan2(PITCHER.x - RB.x, PITCHER.z - RB.z) - 0.22; // turned slightly so guests catch a hint of its visor
     pedestal(RB.x, RB.z);
-    const barista = baristaPose = buildRobot(baristaRobot);
+    const barista = baristaPose = buildRobot(baristaRobot, { role: "barista" });
     barista.local.position.set(RB.x, EGG_BASE, RB.z); barista.local.rotation.y = yaw; barista.local.scale.setScalar(ROBOT_SCALE); baristaRobot.updateMatrixWorld(true);
     // Pinch the outer arc of the steel handle, clear of the pitcher and steam wand.
     const handleRadius = 0.027;
@@ -2141,6 +2236,30 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const localAxis = (x, z) => new THREE.Vector3(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
     barista.limb(hand, localAxis(0, -1), localAxis(1, 0));
     consolidateRobot(barista.local);
+    // Curved rear nameplate badge (SH-04 · YU) added after consolidateRobot so it keeps its crisp canvas texture
+    {
+      const bCv = document.createElement("canvas"); bCv.width = 256; bCv.height = 84;
+      const bg = bCv.getContext("2d");
+      bg.fillStyle = "#23262b"; bg.fillRect(0, 0, 256, 84);
+      bg.strokeStyle = "#caa364"; bg.lineWidth = 5; bg.strokeRect(4, 4, 248, 76);
+      bg.fillStyle = "#f2e2c2"; bg.font = "700 32px sans-serif"; bg.textAlign = "center"; bg.textBaseline = "middle";
+      bg.fillText("SH-04 · YU", 118, 43);
+      bg.fillStyle = "#ffc15a"; bg.shadowColor = "#ff9d2e"; bg.shadowBlur = 10;
+      bg.beginPath(); bg.arc(224, 42, 8, 0, Math.PI * 2); bg.fill();
+      const bTex = new THREE.CanvasTexture(bCv); bTex.colorSpace = THREE.SRGBColorSpace;
+      const bGeo = new THREE.PlaneGeometry(0.11, 0.036, 8, 1), bPos = bGeo.attributes.position;
+      for (let i = 0; i < bPos.count; i++) {
+        const lx = bPos.getX(i), ly = bPos.getY(i);
+        const y = 0.364 + ly;
+        const r = eggRadius(y) + 0.0055;
+        const ang = Math.PI + lx / r;
+        bPos.setXYZ(i, r * Math.sin(ang), y, r * Math.cos(ang));
+      }
+      bGeo.computeVertexNormals();
+      const badge = new THREE.Mesh(bGeo, new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.42, metalness: 0.35 }));
+      badge.name = "robot-barista-badge";
+      barista.local.add(badge);
+    }
     scene.add(baristaRobot);
     // The milk pitcher in the hand (steel, with a handle) and a white milk surface at its mouth.
     part("steel", new THREE.LatheGeometry([[0.0005, 0], [0.028, 0], [0.037, 0.08], [0.033, 0.09], [0.0005, 0.09]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(PITCHER.x, PITCHER.y - 0.05, PITCHER.z), { tile: 1 });
@@ -2256,14 +2375,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const ROOM04_ORDER = [0, 3, 1, 2];
   // Keep the synth fallback on its own four scores. The recording has no synth equivalent.
   const trainSide = titles.length + 4;
-  const mediaOrder = [...ROOM04_ORDER, trainSide];
+  const landingSide = trainSide + 1;
+  const extras = new Map([[trainSide, firstTrain], [landingSide, landing]]);
+  const mediaOrder = [...ROOM04_ORDER, ...extras.keys()];
   const ROOM04_TRACK_VERSIONS = [["v5", "v4"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
-    tracks: mediaOrder.map((index) => index === trainSide ? {
-      title: firstTrain.title, titleEn: firstTrain.titleEn,
-      sources: [{ type: 'audio/mp4; codecs="mp4a.40.2"', src: firstTrain.src }],
-      artwork: [{ src: firstTrain.cover, type: "image/webp" }],
+    tracks: mediaOrder.map((index) => extras.has(index) ? {
+      title: extras.get(index).title, titleEn: extras.get(index).titleEn,
+      sources: [{ type: 'audio/mp4; codecs="mp4a.40.2"', src: extras.get(index).src }],
+      artwork: [{ src: extras.get(index).cover, type: "image/webp" }],
     } : ({
       title: titles[index],
       titleEn: ["Slow Tempo", "Lane in the Afternoon", "Night on the Bund", "Bund Swing"][index],
@@ -2284,7 +2405,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         return;
       }
       const side = mediaOrder[position];
-      if (side === trainSide) { player.play(0); return; }
+      if (extras.has(side)) { player.play(0); return; }
       usingSynth = roomSound.start(side, !document.hidden && currentMood === "rain", {
         playlist: true, order: ROOM04_ORDER, onTrack: announceRecord,
       });
@@ -2341,7 +2462,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...mediaOrder, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // five recordings, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
+      const round = [...mediaOrder, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // six recordings, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
       if (recordTrack === titles.length) {
         player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
@@ -2377,7 +2498,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
     const track = Math.max(0, index >= 0 ? mediaOrder[index] : recordTrack);
-    return { playing, pending, currentTime, track, train: track === trainSide, title: track === trainSide ? firstTrain.title : titles[track], playlist: index >= 0,
+    return { playing, pending, currentTime, track, train: track === trainSide, landing: track === landingSide, title: extras.get(track)?.title ?? titles[track], playlist: index >= 0,
       context: "none", bars: 0, notes: Math.floor(currentTime * 100), rain: rainBed.state().rain, backend: "media" };
   }
 
@@ -3601,7 +3722,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       const R = r * k, H = r * k * 0.26;
       const prof = [[0.0005, H], [R * 0.55, H * 0.86], [R * 0.88, H * 0.5], [R, H * 0.12], [R * 1.004, -H * 0.12], [R * 0.97, -H * 0.36], [R * 0.86, -H * 0.58], [R * 0.55, -H * 0.88], [0.0005, -H]];
       const shell = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 14);
-      const shellC = shadeByFacing(colorize(shell, 0xffffff), 0xd8d0bc, 0xfff4dc);
+      const shellC = shadeByFacing(colorize(shell, 0xffffff), 0xc3b292, 0xffe9c2);
       const yy = 2.3 - (2.3 - y) * k + lift; lp("bamboo", shellC.translate(cx + dx * k, yy, cz + dz * k));
       lp("black", new THREE.CylinderGeometry(0.006, 0.008, 0.014, 8).translate(cx + dx * k, yy + H + 0.005, cz + dz * k));
       cord(lp, cx + dx * k, cz + dz * k, yy + H + 0.011, ROOM.height - 0.018, cx + dx * k * 0.4, cz + dz * k * 0.4);
@@ -5109,12 +5230,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       cat.position.set(CAT_NOOK.x, CAT_BOTTOM, CAT_NOOK.z); cat.rotation.y = CAT_YAW; cat.scale.setScalar(NS); scene.add(cat); catRef.group = cat; cat.traverse((o) => { if (o.isMesh && !cat.userData.sunMaterial) cat.userData.sunMaterial = o.material; }); catRef.warmCat?.(); catRef.cushionTop = CUSHION_TOP; catRef.scale = NS; dirtyShadows(); render();
     }).catch((error) => console.warn("the cat did not load", error)));
 
-    // The quiet companion stands outside the rug, at the Lounge's open edge, clear of the entry path.
-    const loungeRobotSpot = { x: 1.15, y: 0.012, z: 0.72, yaw: -1.35 };
-    addContactShadow(loungeRobotSpot.x, loungeRobotSpot.z, 0.33, 0.28, loungeRobotSpot.y + 0.001);
+    // The quiet companion stands on a low matte-black wireless charging dock with a warm-amber ring light.
+    const loungeRobotSpot = { x: 1.15, y: 0.020, z: 0.72, yaw: -1.35 };
+    part("black", new THREE.CylinderGeometry(0.155, 0.165, 0.008, 28).translate(loungeRobotSpot.x, 0.012 + 0.004, loungeRobotSpot.z), { tile: 1 });
+    part("steel", new THREE.TorusGeometry(0.156, 0.0022, 5, 28).rotateX(Math.PI / 2).translate(loungeRobotSpot.x, 0.0195, loungeRobotSpot.z), { tile: 1 });
+    part("robotGlow", colorize(new THREE.TorusGeometry(0.138, 0.0026, 5, 28).rotateX(Math.PI / 2).translate(loungeRobotSpot.x, 0.0205, loungeRobotSpot.z), 0xffc15a), { tile: 1 });
+    registerSupport("lounge-companion-dock-ground", "ground", { bottomY: 0.012, floorY: 0.012 });
+    addContactShadow(loungeRobotSpot.x, loungeRobotSpot.z, 0.36, 0.34, 0.013);
     afterFirstFrame.push(() => import("./lounge-companion.js?v=auto")
       .then(({ loadLoungeCompanion }) => loadLoungeCompanion(loungeRobotSpot))
-      .then((companion) => { scene.add(companion); render(); })
+      .then((companion) => {
+        loungeCompanionRef = companion;
+        companion.userData.setFace?.(robotFace.state().state);
+        scene.add(companion);
+        render();
+      })
       .catch((error) => console.warn("Lounge companion did not load", error)));
 
     rugRef.loungeDefault = makeRugTexture(true);
@@ -5677,7 +5807,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // The wall is either a painted colour or one of Room 01's wallpapers (a colour choice replaces the paper, as in Room 01).
   let rugChosen = false; // once the visitor picks a rug (or the random cafe does), the mood stops changing it
   let wainscotChosen = false; // once the visitor picks a wainscot colour themselves, a paper no longer changes it
-  function applyWainscot() { const key = currentLook.wainscot, hex = LOOK_GROUPS.wainscot[key]; const c = hex ?? LOOK_GROUPS.back[currentLook.back]; materials.wainscot.color.setHex(c); materials.wainscot.emissive.setHex(c); materials.wainscotTrim.color.setHex(c).lerp(new THREE.Color(0xffffff), 0.07); materials.wainscotTrim.emissive.setHex(c); } // the panelling stands on walls the sun never reaches, so it carries a little of its own colour (it read as black)
+  function applyWainscot() { const key = currentLook.wainscot, hex = LOOK_GROUPS.wainscot[key]; const c = hex ?? LOOK_GROUPS.back[currentLook.back]; materials.wainscot.color.setHex(c); materials.wainscot.emissive.setHex(c); materials.wainscotTrim.color.setHex(c).lerp(new THREE.Color(0xffffff), 0.03); materials.wainscotTrim.emissive.setHex(c); } // architectural eggshell millwork: subtle relief without glowing bright stripes on shadowed walls
   const wallpaperTextures = {};
   function applyWall() {
     const paper = LOOK_GROUPS.wallpaper[currentLook.wallpaper];

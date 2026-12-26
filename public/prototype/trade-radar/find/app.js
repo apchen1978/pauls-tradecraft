@@ -1,6 +1,6 @@
 import { FOLLOW, instruction } from './prompt.js?v=2'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
-import { load, save, isCurrent, same, has, dependent, replaceDeal } from '../lesson/deal.js?v=1'
+import { load, save, isCurrent, changesDeal, replaceDeal } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),copied=false
@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{
     const part={product:form.product,market:form.market,special:form.special,client:$('#company')?.value.trim()||''}
     if(!isCurrent(deal)) return alert(t('小卡已變更，請重新載入再操作。','The card changed. Reload before continuing.'))
     const current=load()
-    const changed=!same(current,part)&&(has(current)||dependent(current))
+    const changed=changesDeal(current,part)
     if(changed&&!confirm(t('換新案件會清掉先前的查證和報價。確定換新案件？如只更正名稱，請取消並回小卡修改。','Start a new deal and clear previous checks and quotes? For spelling corrections cancel and edit the card.'))) return
     if(!(changed?replaceDeal({...part,special:part.special===deal.special?'':part.special},deal):save(part,deal))) return alert(t('無法儲存，請重新核對小卡。','Could not save. Check your card again.'))
     location.href=`../deal/?lang=${zh?'zh':'en'}`;return
