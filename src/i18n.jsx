@@ -1,3 +1,4 @@
+import { homeIntro } from "./homeIntro.js";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 const dict = {
@@ -7,11 +8,7 @@ const dict = {
     nav: { questions: "能做什麼", portfolio: "作品", selectedWorks: "精選作品", showcase: "AI 藝文特區", works: "商業作品", aiLab: "AI Lab", aiCollab: "AI 協作", garage: "創意孵化", games: "創意遊戲", workshop: "日常工坊", notes: "國貿筆記", english: "Well Said", services: "我的工作方式", verification: "驗證", method: "方法", process: "流程", library: "延伸閱讀", about: "關於我", contact: "聯絡", skipToContent: "跳至主要內容", openMenu: "開啟選單", closeMenu: "關閉選單" },
     hero: {
       kicker: "Paul Chen · 國際業務 × AI",
-      headline: "把判斷教給 AI，把經驗留給團隊",
-      byline: "曾任國際業務暨行銷總監",
-      sub: "我把海外開發做成團隊能交接的流程。AI 整理買家線索，主管核對證據，再決定是否寄樣。",
-      experience: "15 年國際業務",
-      education: "政大會計 NCCU",
+      ...homeIntro.zh,
       background: "從第一張海外訂單開始，我陪中小企業把找買家、查證和寄樣的經驗，整理成 AI 能執行、主管能覆核、同事能接手的工作方法。",
       youGet: "從一個重要問題開始",
       outcomesHeadline: "你現在最像哪一種情況？",
@@ -1166,11 +1163,7 @@ const dict = {
     nav: { questions: "What I do", portfolio: "Works", selectedWorks: "Selected Works", showcase: "AI Arts", works: "Business Works", aiLab: "AI Lab", aiCollab: "AI collaboration", garage: "Garage", games: "Games", workshop: "Workshop", notes: "Trade Notes", english: "Well Said", services: "How I Work", verification: "Verification", method: "Method", process: "Process", library: "Go deeper", about: "About", contact: "Contact", skipToContent: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu" },
     hero: {
       kicker: "Paul Chen · International business × AI",
-      headline: "Teach AI how you decide. Pass it on to your team.",
-      byline: "Former International Sales & Marketing Director",
-      sub: "I make export prospecting repeatable. AI finds leads. Managers check the evidence and decide whether to send samples.",
-      experience: "15 years in export sales",
-      education: "NCCU Accounting",
+      ...homeIntro.en,
       background: "I help small teams pursue their first overseas order. AI gathers evidence, a manager decides what to promise, and the next rep gets a clear brief.",
       youGet: "Start with one important question",
       outcomesHeadline: "Which situation feels most familiar right now?",

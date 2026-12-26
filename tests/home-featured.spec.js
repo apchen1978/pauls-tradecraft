@@ -84,3 +84,72 @@ for (const lang of ["zh", "en"]) {
     });
   }
 }
+
+for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
+  test(`About exposes the summary and the team case in reading order · ${lang} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto("/?lang=" + lang);
+    if (width === 390) await page.locator("header button[aria-expanded]").click();
+    await page.locator('header a[href="#about"]:visible').click();
+    const about = page.locator("#about");
+    const summary = about.locator('p + a[href*="onepager" i]');
+    await expect(summary).toBeInViewport({ ratio: 1 });
+    await expect(summary).toHaveAttribute("target", "_blank");
+    await expect(summary).toHaveAttribute("href", width === 390
+      ? `/files/onepager-${lang}.html` : `/files/Paul-Tradecraft-OnePager-${lang.toUpperCase()}.pdf`);
+    if (width === 390) await about.locator("summary").click();
+    const story = about.locator('.about-copy > p:first-child + a[href*="global-hub-playbook"]');
+    await expect(story).toBeVisible();
+    await expect(about.locator('a[href*="global-hub-playbook"]')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await story.click();
+    await expect(page).toHaveURL(new URL("/cases/global-hub-playbook/" + (lang === "en" ? "?lang=en" : ""), page.url()).href);
+  });
+}
+
+test("home can open TradeRadar without downloading the collections", async ({ page }) => {
+  const requests = [];
+  page.on("request", request => {
+    if (/\/CollectionPage[-.]/.test(request.url())) requests.push(request.url());
+  });
+  await page.goto("/?lang=en");
+  await expect(page.locator(".hero-start")).toBeInViewport();
+  await expect(page.locator("#four-decisions ol a")).toHaveCount(4);
+  await expect(page.locator("#contact")).toBeAttached();
+  expect(requests).toEqual([]);
+  await page.locator('#explore-work a[href*="view=arts"]').click();
+  await expect(page.locator("#showcase")).toBeVisible();
+  expect(requests.length).toBeGreaterThan(0);
+});
+
+test("a slow About import keeps the first action live and honours an early navigation", async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(/\/HomeEnd[-.].*js/, async route => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto("/?lang=en", { waitUntil: "commit" });
+    await expect(page.locator(".hero-start")).toBeInViewport();
+    await expect(page.locator("#four-decisions ol a")).toHaveCount(4);
+    await expect(page.locator("#about")).toHaveCount(0);
+    await page.locator('header .portfolio-links a[href="#about"]').click();
+    await expect(page).toHaveURL(/#about$/);
+  } finally {
+    release();
+  }
+  await expect(page.locator("#about")).toBeInViewport();
+});
+
+test("a failed collection import offers a working reload for the same bookmark", async ({ page }) => {
+  // Chrome may request the module twice when a preload fails.
+  const chunk = /\/CollectionPage[-.].*js/;
+  await page.route(chunk, route => route.abort());
+  await page.goto("/?lang=en&view=arts#showcase-gallery");
+  const reload = page.getByRole("button", { name: /Reload/ });
+  await expect(reload).toBeVisible();
+  await page.unroute(chunk);
+  await reload.click();
+  await expect(page.locator("#showcase-gallery")).toBeInViewport();
+});

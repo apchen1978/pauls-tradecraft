@@ -1,5 +1,6 @@
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
+import { showFieldNotes } from './field-notes.js?v=auto'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
@@ -312,6 +313,7 @@ function shell() {
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
+    <a id="playStories" href="play/?lang=${lang()}"><img alt="" src="story-xiaoqing/door.webp" width="28" height="28"><span>${t('Play stories','玩故事')}</span></a>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   placePick()
   updateResume()
@@ -657,6 +659,8 @@ function placePick(){
   viewPick.children[0].textContent=t('Simple','簡單版')
   viewPick.children[1].textContent=t('Standard','標準版')
   narrow.matches?$('marketsFoot').prepend(viewPick):$('hero').querySelector('.radar-actions').prepend(viewPick)
+  const notes=document.querySelector('.field-launch.compact')
+  if(notes)viewPick.after(notes)
 }
 narrow.addEventListener('change',placePick)
 const dotSays=(r,routes)=>{
@@ -729,6 +733,13 @@ function terms() {
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
+  showFieldNotes($('steps'), {
+    id: guided && applied ? id : null, zh, easy,
+    openLab: trial=>{
+      const market=markets.find(m=>m.id===id)
+      openResearch({zh,product:label(market.product),country:label(market.country),trial})
+    }
+  })
 }
 
 function render() {
@@ -1295,9 +1306,19 @@ mobile.onchange=()=>{
   render()
 }
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
-if(params.get('product')==='de'&&!params.has('task'))query=draft=preset(curtain)
-if(params.get('product')==='uk'&&!params.has('task'))query=draft=preset(umbrella)
-if(params.get('product')==='us'&&!params.has('task'))query=draft=preset(luggage)
+// Seed only the matching desk, once. Later edits and resets belong to the workbench.
+if(params.get('product')==='de'&&!params.has('task')){
+  query=draft=preset(curtain)
+  if(params.get('story')==='xiu')resetCurtain(params.get('supply'),params.get('pieces'),params.get('wash'))
+}
+if(params.get('product')==='uk'&&!params.has('task')){
+  query=draft=preset(umbrella)
+  if(params.get('story')==='qing')resetUmbrella(params.get('supply'))
+}
+if(params.get('product')==='us'&&!params.has('task')){
+  query=draft=preset(luggage)
+  if(params.get('story')==='zhe')resetLuggage(params.get('spares'))
+}
 if(params.get('product')==='sg'&&!params.has('task'))query=draft=preset(backpack)
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()

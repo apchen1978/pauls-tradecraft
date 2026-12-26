@@ -25,12 +25,29 @@ export default function About() {
             <p className="eyebrow text-cyan">{t.about.eyebrow}</p>
             <h2 className="mt-4 text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[2.75rem]">{t.about.headline}</h2>
             <p className="mt-5 max-w-[56ch] text-base font-semibold leading-relaxed text-bone md:text-lg">{t.about.intro}</p>
+            <a
+              href={onePagerLinkFor(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 mt-2 text-sm font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <FilePdf size={16} weight="bold" aria-hidden="true" />
+              {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
+            </a>
             <details className="mt-4" open={typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches}>
               <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
                 {lang === "zh" ? "帶隊經歷、工作原則與提案" : "Team leadership, principles, and proposals"}
               </summary>
               <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base lg:mt-2 lg:max-w-none lg:space-y-3 lg:leading-relaxed">
-                {t.about.narrative.map((paragraph) => (
+                <p>{t.about.narrative[0]}</p>
+                <a
+                  href={playbookHref}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                >
+                  <span>{t.about.playbookCta}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                {t.about.narrative.slice(1).map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
@@ -58,7 +75,7 @@ export default function About() {
                     ))}
                   </p>
                 )}
-                {(t.about.playbookCta || t.about.gtmCta || t.about.editorialPitchCta) && (
+                {(t.about.flowCta || t.about.gtmCta || t.about.editorialPitchCta) && (
                   <div className="mt-5 flex flex-wrap lg:col-span-full gap-2.5 border-t border-white/10 pt-4">
                     {t.about.flowCta && (
                       <a
@@ -66,15 +83,6 @@ export default function About() {
                         className="inline-flex items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
                       >
                         <span>{t.about.flowCta}</span>
-                        <span aria-hidden="true">→</span>
-                      </a>
-                    )}
-                    {t.about.playbookCta && (
-                      <a
-                        href={playbookHref}
-                        className="inline-flex items-center gap-2 rounded-field border border-cyan/35 bg-cyan/10 px-4 py-2 text-sm font-semibold text-cyan transition-colors hover:border-cyan/65 hover:bg-cyan/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
-                      >
-                        <span>{t.about.playbookCta}</span>
                         <span aria-hidden="true">→</span>
                       </a>
                     )}
@@ -135,16 +143,6 @@ export default function About() {
                 </motion.div>
               ))}
             </div>
-            {/* Paul 2026-12-22: the one-pager left the hero in the slimming; keep one link beside the facts for people who pass it on. */}
-            <a
-              href={onePagerLinkFor(lang)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-center text-sm font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              <FilePdf size={16} weight="bold" aria-hidden="true" />
-              {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
-            </a>
           </div>
         </div>
       </div>

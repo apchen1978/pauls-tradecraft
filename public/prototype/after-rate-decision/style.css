@@ -29,3 +29,11 @@
 #lot-origin a{display:block;color:var(--green)}
 @media(max-width:760px){#lot-review{grid-template-columns:1fr;margin-top:12px}#lot-review button{width:100%}.lot-money strong{font-size:22px}}
 #lot-note{color:var(--red);font-size:14px;margin-bottom:10px}
+
+.mast #back,.mast #language,.shell summary,#order-jump,#order-reset,#reset,#lot-back,#lot-review a{min-height:44px;box-sizing:border-box}
+.mast #back,#order-jump,#lot-back,#lot-review a{display:inline-flex;align-items:center}
+#order-jump{margin-top:14px;padding:9px 18px;border-radius:24px;border:1px solid var(--dark);color:var(--dark);background:var(--paper);font-weight:650;cursor:pointer}
+#order-jump:hover{background:var(--dark);color:white}
+#my-order{scroll-margin-top:18px}
+#order-note{display:block;color:var(--green);font-weight:650;font-size:14px}
+#order-note:not(:empty){margin-top:8px}

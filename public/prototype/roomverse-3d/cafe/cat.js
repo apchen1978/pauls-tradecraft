@@ -8,6 +8,7 @@
 // and the tail wraps along the front (+z) to the right. All the numbers below are positions in that space.
 import * as THREE from "../vendor/three.module.min.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
+import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 
 export const CAT_FILE = "../models/room04-cat-v1.glb"; // relative to this file
 
@@ -24,6 +25,9 @@ const FRAGMENT = /* glsl */ `
     const vec3 CREAM = vec3(0.965, 0.888, 0.776);
     const vec3 PINK = vec3(0.815, 0.366, 0.351);
     const vec3 LASH = vec3(0.150, 0.060, 0.020);
+    const vec3 WARM_PINK = vec3(0.865, 0.495, 0.465);
+    const vec3 CREAM_TAIL = vec3(0.955, 0.870, 0.740);
+    const vec3 LASH_DEEP = vec3(0.090, 0.032, 0.012);
     const vec2 HEAD = vec2(-0.10, 0.04);          // head centre on the floor plan (x, z)
     float facing = smoothstep(0.15, 0.55, n.z);    // surfaces that look to the front
 
@@ -50,15 +54,40 @@ const FRAGMENT = /* glsl */ `
     vec3 c = mix(ORANGE, DARK, clamp(stripes, 0.0, 1.0) * 0.92);
     c = mix(c, CREAM, white);
 
+    // soft cream tail tip on the curled right end
+    float tailTip = smoothstep(0.065, 0.115, p.x) * smoothstep(0.085, 0.120, p.z) * (1.0 - smoothstep(0.045, 0.072, p.y));
+    c = mix(c, CREAM_TAIL, tailTip * 0.85);
+
+    // soft peach-pink inner-ear shading on both front-facing ear hollows
+    float earY = smoothstep(0.114, 0.126, p.y) * (1.0 - smoothstep(0.152, 0.164, p.y));
+    float earZ = smoothstep(0.040, 0.065, p.z) * (1.0 - smoothstep(0.110, 0.128, p.z));
+    float earL = (1.0 - smoothstep(0.008, 0.019, abs(p.x + 0.145))) * earY * earZ * facing;
+    float earR = (1.0 - smoothstep(0.008, 0.019, abs(p.x + 0.055))) * earY * earZ * facing;
+    c = mix(c, WARM_PINK, max(earL, earR) * 0.72);
+
+    // soft rosy cheek warmth + subtle whisker-pad dots
+    float cheekL = 1.0 - smoothstep(0.010, 0.026, length((p - vec3(-0.132, 0.066, 0.128)) * vec3(1.0, 1.4, 1.2)));
+    float cheekR = 1.0 - smoothstep(0.010, 0.026, length((p - vec3(-0.068, 0.066, 0.128)) * vec3(1.0, 1.4, 1.2)));
+    c = mix(c, WARM_PINK, max(cheekL, cheekR) * facing * 0.24);
+    float padDots = (
+      (1.0 - smoothstep(0.0014, 0.0030, length(p - vec3(-0.118, 0.065, 0.134)))) +
+      (1.0 - smoothstep(0.0014, 0.0030, length(p - vec3(-0.124, 0.060, 0.133)))) +
+      (1.0 - smoothstep(0.0014, 0.0030, length(p - vec3(-0.082, 0.065, 0.134)))) +
+      (1.0 - smoothstep(0.0014, 0.0030, length(p - vec3(-0.076, 0.060, 0.133))))
+    ) * facing;
+    c = mix(c, LASH_DEEP * 1.4, clamp(padDots, 0.0, 1.0) * 0.42);
+
     // closed eyes (two short curved lines), pink nose, on the face only
-    float eyeL = (1.0 - smoothstep(0.0025, 0.0055, abs(p.y - (0.080 + 45.0 * pow(p.x + 0.140, 2.0))))) * (1.0 - smoothstep(0.011, 0.016, abs(p.x + 0.140)));
-    float eyeR = (1.0 - smoothstep(0.0025, 0.0055, abs(p.y - (0.080 + 45.0 * pow(p.x + 0.060, 2.0))))) * (1.0 - smoothstep(0.011, 0.016, abs(p.x + 0.060)));
+    float eyeL = (1.0 - smoothstep(0.0028, 0.0058, abs(p.y - (0.080 + 45.0 * pow(p.x + 0.140, 2.0))))) * (1.0 - smoothstep(0.011, 0.016, abs(p.x + 0.140)));
+    float eyeR = (1.0 - smoothstep(0.0028, 0.0058, abs(p.y - (0.080 + 45.0 * pow(p.x + 0.060, 2.0))))) * (1.0 - smoothstep(0.011, 0.016, abs(p.x + 0.060)));
     float eyes = max(eyeL, eyeR) * facing * step(0.085, p.z);
     float nose = (1.0 - smoothstep(0.0045, 0.0085, length((p - vec3(-0.100, 0.0705, 0.1345)) * vec3(1.0, 1.2, 1.0)))) * facing;
-    // short fur: fine streaks along the body and a little grain, a few per cent either way
-    float fur = sin(theta * 140.0 + p.y * 310.0 + sin(p.x * 95.0) * 2.0) * 0.5 + sin(p.x * 420.0 + p.z * 380.0) * sin(p.y * 520.0) * 0.5;
-    c *= 1.0 + 0.055 * fur;
-    c = mix(c, LASH, eyes * 0.9);
+    // multi-scale short fur: fine streaks along the body plus soft tuft grain
+    float fur = sin(theta * 140.0 + p.y * 310.0 + sin(p.x * 95.0) * 2.0) * 0.48
+      + sin(p.x * 420.0 + p.z * 380.0) * sin(p.y * 520.0) * 0.34
+      + sin(theta * 64.0 - p.y * 140.0 + p.z * 90.0) * 0.18;
+    c *= 1.0 + 0.085 * fur;
+    c = mix(c, LASH_DEEP, eyes * 0.94);
     c = mix(c, PINK, nose);
     return c;
   }
@@ -69,10 +98,10 @@ export function catMaterial() {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = GLSL + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vCatPos = position; vCatNormal = normal;");
     shader.fragmentShader = GLSL + FRAGMENT + shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb = catColour(vCatPos, normalize(vCatNormal));")
-      // a soft halo of fur at grazing angles, so the outline is not a hard plastic edge
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  { float catRim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.4); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.22 + 0.035, catRim * 0.65); }");
+      // a soft halo of sunlit cream fur at grazing angles, so the outline is not a hard plastic edge
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  { float catRim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.3); diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.22, vec3(1.0, 0.90, 0.76), 0.45), catRim * 0.68); }");
   };
-  material.customProgramCacheKey = () => "room04-cat-v2";
+  material.customProgramCacheKey = () => "room04-cat-v3";
   return material;
 }
 
@@ -107,5 +136,31 @@ export async function loadCat() {
     m.material = material; m.castShadow = true; m.receiveShadow = true;
   });
   group.add(gltf.scene);
+  // Delicate 3D whiskers (3 per cheek) merged into one mesh AFTER adding gltf.scene so cat.traverse binds sunMaterial to the body first.
+  const whiskers = [];
+  for (const side of [-1, 1]) {
+    for (const [dy, dzTip, len, droop] of [
+      [0.068, 0.012, 0.048, -0.002],
+      [0.064, 0.006, 0.055, -0.006],
+      [0.060, 0.000, 0.045, -0.010],
+    ]) {
+      const x0 = -0.100 + side * 0.022;
+      const z0 = 0.128;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x0, dy, z0),
+        new THREE.Vector3(x0 + side * (len * 0.55), dy + droop * 0.35, z0 + dzTip * 0.6 + 0.004),
+        new THREE.Vector3(x0 + side * len, dy + droop, z0 + dzTip),
+      ]);
+      whiskers.push(new THREE.TubeGeometry(curve, 6, 0.0008, 4, false));
+    }
+  }
+  const whiskerMesh = new THREE.Mesh(
+    mergeGeometries(whiskers),
+    new THREE.MeshStandardMaterial({ color: 0xf8efe2, roughness: 0.7 })
+  );
+  whiskerMesh.name = "room04-cat-whiskers";
+  whiskerMesh.castShadow = false;
+  whiskerMesh.receiveShadow = false;
+  group.add(whiskerMesh);
   return group;
 }

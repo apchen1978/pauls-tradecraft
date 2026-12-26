@@ -10,7 +10,29 @@ export function clean(raw){
   return d
 }
 export const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch{return clean()}}
-export const has=d=>!!(d.product||d.market||d.client||Object.keys(d.six).length||Object.keys(d.known).length)
-// Returns false when the browser will not keep it, so the page can say so.
-export const save=part=>{try{localStorage.setItem(KEY,JSON.stringify(clean({...load(),...part})));return true}catch{return false}}
-export const forget=()=>{try{localStorage.removeItem(KEY)}catch{}}
+export const has=d=>!!(d.product||d.market||d.client||dependent(d))
+export const identity=['product','market','client']
+// Only the first client code can be added without reviewing a card that already has answers or quotes.
+export function changesDeal(current,next){
+  const before=clean(current),after=clean(next)
+  if(!has(before)) return false
+  if(!before.client) before.client=after.client
+  return identity.some(k=>before[k]!==after[k])
+}
+export const dependent=d=>!!(d.from||d.to||d.friend||d.special||Object.keys(d.known).length||Object.keys(d.six).length)
+// Compare the whole cleaned snapshot. A repeat order may have identical names.
+export const isCurrent=original=>!!original&&JSON.stringify(clean(original))===JSON.stringify(load())
+export function replaceDeal(d,original){
+  if(!isCurrent(original)) return false
+  try{localStorage.setItem(KEY,JSON.stringify(clean(d)));return true}catch{return false}
+}
+export function save(part,original){
+  const current=load(), merged=clean({...current,...part})
+  if(!isCurrent(original)) return false
+  if(changesDeal(current,merged)) return false
+  return replaceDeal(merged,original)
+}
+export function forget(original){
+  if(!isCurrent(original)) return false
+  try{localStorage.removeItem(KEY);return true}catch{return false}
+}

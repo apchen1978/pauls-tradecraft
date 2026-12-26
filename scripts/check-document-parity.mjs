@@ -36,8 +36,8 @@ const expected = {
   positioningEn: "Buyer verification · Market development · Payment risk",
   positioningZh: "查核買家 · 開拓市場 · 評估收款風險",
   kicker: {
-    ZH: `${siteKickers.ZH} · 國際業務`,
-    EN: `${siteKickers.EN} · International sales`,
+    ZH: `${siteKickers.ZH} · 曾任國際業務暨行銷總監`,
+    EN: `${siteKickers.EN} · Former International Sales & Marketing Director`,
   },
   disclaimer: {
     ZH: "示範案例使用範例資料，成效未驗證。",
@@ -82,24 +82,27 @@ check(/id:\s*"commercial-decision-desk"[\s\S]{0,250}?featuredRank:\s*1/.test(wor
 for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   const proofSurface = [data.worksTitle, data.worksLead, ...(data.works || [])].filter(Boolean);
   const narrative = [
-    data.title, data.positioning, data.leadDemo, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
+    data.title, data.positioning, data.leadDemo, data.reviewLabel, data.subtitle, data.worksLead, data.leverage, data.process, data.disclaimer,
     ...(data.services || []), ...(data.works || []),
     ...(data.deliverables || []).flatMap((item) => [item.title, item.body]),
   ].join("\n");
   check(data.stats?.length === 3, `${locale} should show three stat cells`);
   check(!JSON.stringify(data.stats || []).includes("23/23"), `${locale} still includes the removed 23/23 figure`);
-  // Paul 2026-12-07: the three stat cells are TOEIC 955, 15 years of international sales and trade, and the NCCU accounting base (risk control and business logic).
-  check(data.stats?.[0]?.value === "955", `${locale} missing TOEIC 955`);
-  check(data.stats?.[1]?.value === (locale === "ZH" ? "15年" : "15 yrs"), `${locale} second stat is not the 15 years of international sales`);
-  check(data.stats?.[2]?.value === "NCCU", `${locale} third stat is not the NCCU accounting card`);
+  check(data.stats?.[0]?.value === (locale === "ZH" ? "15年" : "15 yrs"), `${locale} must put sales experience first`);
+  const toeic = locale === "ZH" ? "TOEIC（2019）" : "TOEIC (2019)";
+  check(data.stats?.[1]?.value === "955" && data.stats[1].label.startsWith(toeic), `${locale} second stat must show TOEIC 955 with the 2019 test year`);
+  check(data.stats?.[2]?.value === "NCCU", `${locale} missing NCCU in third position`);
   check(!/前職|Former role/i.test(JSON.stringify(data)), `${locale} still says former role`);
   check(data.kicker?.startsWith(siteKickers[locale]) && data.kicker.startsWith(expected.kicker[locale]),
     `${locale} kicker drifted from the site Hero line: site="${siteKickers[locale]}", One-pager="${data.kicker}" (must start with "${expected.kicker[locale]}")`);
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
   const links = ["prototype/trade-radar", "ai-lab/orchestration", "prototype/before-sailing"]
     .map(path => `https://paulstradecraft.com/${path}/?lang=${locale.toLowerCase()}`);
-  check(data.leadDemo?.includes(locale === "ZH" ? "八家通過查核" : "Eight companies passed") &&
-    data.leadHref === links[1] + "#orch-cards-title", `${locale} must lead with the buyer verification record`);
+  links[0] += "&product=sg";
+  links[1] += "#orch-summary-title";
+  check(data.leadDemo === (locale === "ZH" ? "試用 TradeRadar" : "Try TradeRadar") &&
+    data.leadHref === links[0], `${locale} must lead with the backpack demo`);
+  check(data.reviewLabel === (locale === "ZH" ? "為何 8 家留 6 家？" : "Why keep 6 of 8?"), `${locale} missing review shortcut`);
   check(links.every((url, i) => data.workLinks?.[i] === url &&
     data.works?.[i]?.startsWith(expected.proofWorks[locale][i + 1] + " — ")),
     `${locale} project titles and language-specific links must match the homepage`);

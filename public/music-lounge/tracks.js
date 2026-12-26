@@ -1,3 +1,4 @@
+import { landing } from "./lights-at-the-landing.js?v=auto";
 import { firstTrain } from "./first-train.js?v=nylon1";
 import { lightLeftOn } from "./a-light-left-on.js?v=light1";
 export const COPY = {
@@ -83,11 +84,10 @@ export const COPY = {
 
 export const TRACKS = [
   {
-    id: "a-window-before-dawn", title: { zh: "拂曉列車", en: "A Window Before Dawn" }, recording: "/music-lounge/a-window-before-dawn.m4a?v=950e09b507",
-    engine: "recording", seconds: 60, rooms: [], loungeOnly: true,
-    cover: "/music-lounge/covers/a-window-before-dawn.webp",
-    mood: { zh: "天快亮了，玻璃映著一扇還亮著的窗。", en: "Dawn is close. One lit window passes in the glass." },
-    made: { zh: "G 大調的鋼琴主題從暖墊音上浮出來，大提琴和切分鼓托住腳步。橋段留白後，808 帶回原來那句旋律，最後讓鋼琴的殘響和回音慢慢退去。", en: "A G-major piano theme rises through a warm pad, with cello and syncopated drums underneath. After a breath in the bridge, a tuned 808 brings the theme back and the piano fades into reverb and echo." },
+    id: "lights-at-the-landing", title: { zh: landing.title, en: landing.titleEn }, recording: landing.src,
+    engine: "recording", seconds: 185, rooms: ["Room 01", "Room 03", "Room 04"], cover: landing.cover,
+    mood: { zh: "船繞過橋墩，一整排窗都亮了。", en: "The ferry clears the bridge and a whole row of windows lights up." },
+    made: { zh: "鋼琴把一句話留到下一小節，大提琴從空隙裡接住。鼓聲收起來，再讓弦樂帶回那排燈。", en: "The piano carries a phrase over the bar line and the cello answers in the space it leaves. The drums fall away before the strings bring the lights back." },
   },
   {
     id: "a-light-left-on", title: { zh: lightLeftOn.title, en: lightLeftOn.titleEn }, recording: lightLeftOn.src,

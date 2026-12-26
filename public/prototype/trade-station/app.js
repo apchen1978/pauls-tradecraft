@@ -1,5 +1,5 @@
 import { samples, validLot, sendLot, costs as LINE } from './lot.js?v=auto'
-import { STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=2'
+import { approved, setApproval, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=2'
 import { instruction, read, ask } from './run.js?v=2'
 
 const params=new URLSearchParams(location.search)
@@ -119,32 +119,42 @@ const VIEW={
   make:()=>{const d=days(c);return three(
     `<p>${t('三種做法的費用和時間','Cost and time for three routes')} ${cite(c.routes[0].src)}</p>${list(c.routes.map(r=>`<b>${esc(r.name)}</b>${t('：開頭費用',': ')} ${usd(r.setup)}${t('',' up front')}${r.perUnit?t(`，每${esc(c.product.unit)}多 ${usd2(r.perUnit)}`,`, plus ${usd2(r.perUnit)} each`):''}`))}`,
     `${productionCompare()}${riskLink()}<p class="route-timeline-label">${t('已選方案的時程','Selected route timeline')}</p><p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
-    pick('route',c.routes,c.choices.route)+items('make')+`<label class="ok-box"><input type="checkbox" data-approved ${c.choices.approved?'checked':''}> ${t('買方已核准樣品，可以開始生產','The buyer has approved the sample. Production can start')}</label>`)},
+    pick('route',c.routes,c.choices.route)+items('make')+`<label class="ok-box"><input type="checkbox" data-approved ${approved(c)?'checked':''} ${!picked(c)||!c.choices.sample?'disabled':''}> ${t('買方已核准樣品，可以開始生產','The buyer has approved the sample. Production can start')}</label>${c.choices.recheck||!picked(c)||!c.choices.sample?'<p class="review-note">'+approvalNote()+'</p>':''}`)},
   ship:()=>{const m=money(c),n=openItems(c).length;return three(
     c.ship.facts.length?list(c.ship.facts.map(f=>esc(f.t)+' '+cite(f.src))):`<p>${t('還沒有查到進口規定。','No import rules found yet.')}</p>`,
     `<p>${t(`還有 <b>${n}</b> 件事沒有答案。`,`Still open: <b>${n}</b>.`)}</p><p>${t(`這批 ${units(m.qty)}，約 ${m.cbm.toFixed(2)} 立方米${m.cbm<1?'，不到 1 立方米也收 1 立方米的錢':''}。`,`${units(m.qty)} take up about ${m.cbm.toFixed(2)} m³${m.cbm<1?'. Under 1 m³ is still charged as 1 m³':''}.`)}</p>`,
     items('ship'))}
 }
+const approvalNote=()=>c.choices.recheck
+  ? t('原核准與目前條件不符或缺少紀錄。請重新向買方確認樣品，並覆核付款與產品文件。','Approval missing or out of date. Reconfirm the sample with the buyer and review payment and product documents.')
+  : t('請先選買方與送樣方式，再確認核准。','Choose a buyer and sample method before confirming approval.')
 const settled=s=>{
   if(s==='find') return !!picked(c)&&!blocking(picked(c)).length
   if(s==='contact'||s==='sample') return !!c.choices[s]
-  return c.open.filter(o=>o.stop===s).every(o=>c.choices.closed.includes(o.id))&&(s!=='make'||c.choices.approved)&&(s!=='deal'||money(c).left>=0)
+  return c.open.filter(o=>o.stop===s).every(o=>c.choices.closed.includes(o.id))&&(s!=='make'||approved(c))&&(s!=='deal'||money(c).left>=0)
 }
 const arrow=(s,dir)=>`<button type="button" data-stop="${s}">${dir<0?'← ':''}${say2(NAME[s])}${dir>0?' →':''}</button>`
 
 function draw(keep){
   const n=next(c),[h,why]=headline(),m=money(c),i=STOPS.indexOf(stop),l=zh?'zh':'en'
-  $('#app').innerHTML=`<section class="answer"><div class="say"><small>${esc(c.title)} · ${t('現在先做','Do this next')}</small><h1>${esc(h)}</h1><p>${esc(why)}</p>${n.stop!==stop?`<button type="button" class="gold" data-stop="${n.stop}">${t(`到第 ${STOPS.indexOf(n.stop)+1} 站處理`,`Go to stop ${STOPS.indexOf(n.stop)+1}`)}</button>`:''}</div>
+  $('#app').innerHTML=`<section class="answer"><div class="say"><small>${esc(c.title)} · ${t('全案下一步','Next for this case')}</small><h1>${esc(h)}</h1><p>${esc(why)}</p>${c.choices.recheck?`<p class="review-note" role="status">${approvalNote()}</p>`:''}${n.stop!==stop?`<button type="button" class="gold" data-stop="${n.stop}">${t(`到第 ${STOPS.indexOf(n.stop)+1} 站處理`,`Go to stop ${STOPS.indexOf(n.stop)+1}`)}</button>`:''}</div>
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
-    <article data-at="${stop}"><div class="head"><h2><small>${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
+    <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
     <details class="sources"><summary>${t('這個案子怎麼跑出來的','How this case was made')}</summary><p>${esc(c.run.date)}${t('，',', ')}${esc(c.run.by)}${t('。','.')} ${c.run.searches?t(`搜尋 ${c.run.searches} 次，逐頁讀了 ${c.run.pages} 頁，其他來自搜尋摘要。`,`${c.run.searches} searches and ${c.run.pages} pages read in full. The rest comes from search summaries.`):''}</p><p><i class="b-found">${say2(BASIS.found)}</i> ${t('有來源','has a source')}　<i class="b-assumed">${say2(BASIS.assumed)}</i> ${t('還沒有人確認','nobody has confirmed it')}　<i class="b-yours">${say2(BASIS.yours)}</i> ${t('由你決定','your call')}</p><ol>${c.sources.filter(s=>s.id!=='masked').map(s=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${esc(s.title)}</a> <small>${esc(s.kind)}</small></li>`).join('')}</ol></details>`
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
 }
 const say=x=>{$('#say').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>{$('#say').textContent=''},4000)}
-const go=(s,move)=>{stop=s;draw(`nav [data-stop="${s}"]`);if(move) $('article').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function locate(){
+  $('article').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function go(s){
+  stop=s
+  draw('article h2')
+  locate()
+}
 
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b) return
@@ -157,15 +167,15 @@ $('#app').addEventListener('click',e=>{
     })
     return
   }
-  if(d.stop) return go(d.stop,!b.closest('nav'))
-  if(d.co){c.choices.company=c.companies[d.co].name;return draw(`[data-co="${d.co}"]`)}
+  if(d.stop) return go(d.stop)
+  if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
-  if(d.pick){c.choices[d.pick]=d.v;draw(`[data-pick="${d.pick}"][data-v="${d.v}"]`)}
+  if(d.pick){c.choices[d.pick]=d.v;reconcile(c);draw(`[data-pick="${d.pick}"][data-v="${d.v}"]`)}
 })
 $('#app').addEventListener('change',e=>{
   const x=e.target
   if(x.dataset.close){const s=new Set(c.choices.closed);x.checked?s.add(x.dataset.close):s.delete(x.dataset.close);c.choices.closed=[...s];return draw(`[data-close="${x.dataset.close}"]`)}
-  if('approved' in x.dataset){c.choices.approved=x.checked;return draw('[data-approved]')}
+  if('approved' in x.dataset){setApproval(c,x.checked);return draw('[data-approved]')}
   const k=x.dataset.in;if(!k) return
   const v=Number(x.value),bad=x.value.trim()===''||!Number.isFinite(v)||v<0||(k==='qty'&&(!Number.isInteger(v)||v<1||v>1e6))
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
@@ -174,7 +184,7 @@ $('#app').addEventListener('change',e=>{
 })
 
 const mark=name=>{shown=name;for(const b of document.querySelectorAll('[data-case]')){const on=name===b.dataset.case||name==='local-'+b.dataset.case;b.setAttribute('aria-pressed',String(on));if(on) b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}}
-const load=(x,at,name='')=>{const bad=check(x);if(bad.length) throw Error(bad.slice(0,3).join(', '));c=x;mark(name);stop=at??next(c).stop;draw()}
+const load=(x,at,name='')=>{const bad=check(x);if(bad.length) throw Error(bad.slice(0,3).join(', '));reconcile(x);c=x;mark(name);stop=at??next(c).stop;draw()}
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f) return
   try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
@@ -185,7 +195,7 @@ $('#print').onclick=()=>{
   const [h,why]=headline(),m=money(c),d=days(c),x=picked(c),p=document.createElement('article');p.id='report'
   const w=(k,id)=>esc(c[k].ways.find(o=>o.id===id)?.name??t('還沒決定','Not decided')),row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`
   p.innerHTML=`<p class="k">${t('貿易雷達站 · 案件報表','TradeRadar Station · Case report')} · ${esc(c.run.date)}</p><h1>${esc(c.title)}</h1><p class="lead">${esc(h)}<br><small>${esc(why)}</small></p>
-   <table>${row(say2(NAME.find),x?esc(x.name)+t('：',': ')+(blocking(x).length?t('還差 ','unknown: ')+missing(blocking(x)):t('五題都有答案','all five answered')):t('還沒選','Not chosen'))}${row(say2(NAME.contact),w('contact',c.choices.contact))}${row(say2(NAME.sample),w('sample',c.choices.sample))}
+   <table>${row(t('樣品核准','Sample approval'),approved(c)?t('已核准','Approved'):c.choices.recheck?approvalNote():t('待核准','Pending'))}${row(say2(NAME.find),x?esc(x.name)+t('：',': ')+(blocking(x).length?t('還差 ','unknown: ')+missing(blocking(x)):t('五題都有答案','all five answered')):t('還沒選','Not chosen'))}${row(say2(NAME.contact),w('contact',c.choices.contact))}${row(say2(NAME.sample),w('sample',c.choices.sample))}
    ${row(say2(NAME.deal),`${units(m.qty)}, ${usd2(val(c,'price'))} ${t('一件','each')}, ${left(m.left)}. ${t('成本：','Costs: ')}${join(m.lines.filter(l=>l[1]).map(l=>say2(LINE[l[0]])+' '+usd(l[1])))}`)}
    ${row(say2(NAME.make),`${esc(route(c).name)}, ${d.total} ${t('天：','days: ')}${join(d.legs.map(l=>say2(LEG[l[0]])+' '+l[1]))}`)}${row(t('還沒有答案','Still open'),openItems(c).map(o=>esc(o.t)).join('<br>')||t('沒有','None'))}</table>
    <h2>${t('先估、還沒確認的數字','Guesses nobody has confirmed')}</h2><p>${join(Object.entries(c.inputs).filter(([,i])=>i.basis==='assumed').map(([k,i])=>say2(LABEL[k])+' '+(k==='goods'?goodsPrice(c):i.v)))}</p>
@@ -220,6 +230,7 @@ $('#lang').onclick=async()=>{
   await show(name,x=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
     x.choices={...old.choices,company:at<0?null:x.companies[at].name}
+    if(approved(old)) setApproval(x,true)
     x.companies.forEach((y,i)=>{for(const k of ['buyer','category','imports','asia','source']) y[k]=old.companies[i][k]})
     for(const k in old.inputs) if(old.inputs[k].basis==='yours'||old.inputs[k].v!==x.inputs[k].v) x.inputs[k]={v:old.inputs[k].v,basis:'yours',note:''}
   })
@@ -248,3 +259,5 @@ $('#go').onclick=async e=>{if(!f.reportValidity()) return
 const want=params.get('case')??'',priv=want.startsWith('local-')
 words()
 await show(/^[a-z0-9-]{1,60}$/.test(want)?want:'jp-pet-bowl')
+
+if(params.get('stop')==='make'&&stop==='make') locate()

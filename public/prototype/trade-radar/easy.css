@@ -1,3 +1,4 @@
+@import url('./field-notes.css?v=auto');
 /* The easy view. It hides the desk, not the data: every part is still in the page and one press away. */
 .ez-top,#easyMore[hidden],.view-pick[hidden]{display:none}
 /* Two versions, side by side. */

@@ -34,12 +34,16 @@ function invalidateCopy(){ $("copy-approved").checked=false;$("copy-status").tex
 function translate(){
   const t=strings[lang],en=lang==="en";document.documentElement.lang=en?"en":"zh-Hant";document.title=(en?"After the Rate Decision":"一碼之後")+" · Paul's Tradecraft";
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t[el.dataset.t]);
+  $("order-jump").textContent=en?"Go to order calculator ↓":"直接試算訂單 ↓";
+  $("order-reset").textContent=en?"Reset order only":"只重設訂單";
+  $("order-note").textContent="";
   $("language").textContent=en?"中文":"EN";for(const id of ["back","back-bottom"]){$(id).textContent=t.back;$(id).href="/?lang="+lang+"&view=business#after-rate-decision";}
   for(const id of ["fx","loan","discount"]){$(id+"-exact").setAttribute("aria-label",t[id]+(en?" (exact value)":"（精確值）"))}
   document.querySelectorAll("[data-next]").forEach(a=>{const u=new URL(a.getAttribute("href"),location.href);if(u.origin===location.origin||en)u.searchParams.set("lang",lang);else u.searchParams.delete("lang");a.href=u.href});
   const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);invalidateCopy();review?.draw();render();
 }
 function setPreset(c){
+  $("order-note").textContent="";
   chosen=c;const p=presets[c],current=readOrder(),b=invalidOrder(current).length?base:current;
   $("growth").value=20;$("pe").value=p.pe;setExact("fx",Math.min(100,Math.max(10,b.fx+p.fx-base.fx)));setExact("loan",Math.min(30,Math.max(0,b.loan+p.loan-base.loan)));
   document.querySelectorAll("[data-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.choice===c)));invalidateCopy();render();
@@ -134,11 +138,21 @@ function render(){
   $("business-insight").textContent=s.share===0&&s.tariff>0?(en?"The buyer pays the assumed tariff, but may still request a concession. Confirm terms before promising a price.":"即使由買方負擔關稅，也可能要求讓價。先確認成本分攤及報價條件，再作承諾。"):(en?"Tariff allocation or concessions may outweigh a rate move. Each assumption is independent.":"關稅分攤或讓價可能遠超一碼升息的影響；每項假設獨立。");
   renderProtect(s,x,p);promptText=negotiationPrompt({scenario:s,result:x,limits:p,lang});$("ai-prompt").value=promptText;$("copy-prompt").disabled=!$("copy-approved").checked;
 }
-function changed(){invalidateCopy();render()}
-function resetAll(){
+function changed(){$("order-note").textContent="";invalidateCopy();render()}
+function resetOrder(){
+  $("order-note").textContent="";
   appliedLot=null
   $("lot-origin").hidden=true
-  document.querySelectorAll("[data-order]").forEach(el=>el.value=String(base[el.dataset.order]));$("tariff").value=10;$("share").value=0;$("share-exact").value=50;setExact("discount",0);setPreset("hike");$("choices").querySelector("[data-choice=hike]").focus();
+  document.querySelectorAll("[data-order]").forEach(el=>el.value=String(base[el.dataset.order]));$("tariff").value=10;$("share").value=0;$("share-exact").value=50;setExact("discount",0);
+  setExact("fx",presets[chosen].fx);
+  setExact("loan",presets[chosen].loan);
+  changed();
+}
+function resetAll(){
+  resetOrder();
+  setPreset("hike");
+  $("choices").querySelector("[data-choice=hike]").focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:"instant"});
 }
 document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.choice)));
 ["growth","pe","tariff"].forEach(id=>$(id).addEventListener("input",changed));
@@ -149,7 +163,18 @@ for(const id of ["fx","loan","discount"]){
 document.querySelectorAll("[data-order]").forEach(el=>el.addEventListener("input",()=>{for(const id of ["fx","loan","discount"])syncSlider(id,readNum($(id+"-exact")));changed()}));
 $("share").addEventListener("change",changed);$("share-exact").addEventListener("input",changed);
 $("language").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";translate()});
-$("reset").addEventListener("click",resetAll);$("order-reset").addEventListener("click",resetAll);
+$("reset").addEventListener("click",resetAll);
+$("order-jump").addEventListener("click",()=>{
+  $("my-order").open=true;
+  $("order-usdSales").focus({preventScroll:true});
+  $("my-order").scrollIntoView({block:"start",behavior:"instant"});
+});
+$("order-reset").addEventListener("click",()=>{
+  resetOrder();
+  $("order-note").textContent=lang==="en"?"Demo order restored. Scenario unchanged.":"已恢復示範訂單，利率情境不變。";
+  $("order-reset").focus({preventScroll:true});
+  $("order-reset").scrollIntoView({block:"nearest",behavior:"instant"});
+});
 $("copy-approved").addEventListener("change",()=>{$("copy-prompt").disabled=!promptText||!$("copy-approved").checked;$("copy-status").textContent=""});
 $("copy-prompt").addEventListener("click",async()=>{if(!promptText||!$("copy-approved").checked)return;try{await navigator.clipboard.writeText(promptText);$("copy-status").textContent=strings[lang].copied}catch{$("ai-prompt").focus();$("ai-prompt").select();$("copy-status").textContent=strings[lang].copyFallback}});
 function startDemo(){setPreset(chosen);translate()}

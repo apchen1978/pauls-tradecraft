@@ -12,6 +12,13 @@ const say=()=>{const zh=root.lang!=='en',name=zh?'秀琴姐的雷達':'Xiuqin’
   door2.querySelector('span').textContent=next.querySelector('b').textContent=name2
   next.querySelector('i').textContent=zh?'爸爸閃到腰那天，公司的雷達也躺平了。':'The day Dad threw out his back, the company’s radar went down with him.'
   next.querySelector('em').textContent=go
+  const third=document.getElementById('storyCard3'),door3=document.getElementById('storyDoor3')
+  const zhe=zh?'阿哲的雷達':'Zhe’s Radar'
+  door3.href=third.href=zh?'story-zhe/':'story-zhe/en/'
+  door3.setAttribute('aria-label',zhe+(zh?'：看故事':': read the story'))
+  door3.querySelector('span').textContent=third.querySelector('b').textContent=zhe
+  third.querySelector('i').textContent=zh?'修了八年行李箱。做外銷第一天，他先翻保固頁。':'Eight years fixing suitcases. His first lead in export sales came from a warranty page.'
+  third.querySelector('em').textContent=go
   const find=document.getElementById('findCard');find.href='find/?lang='+(zh?'zh':'en')
   find.querySelector('b').textContent=zh?'換一個詞，就能找你的客戶':'Change one word, find your buyers'
   find.querySelector('i').textContent=zh?'把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。':'Put in your product, copy it, and paste it into the AI you already use. No key needed.'

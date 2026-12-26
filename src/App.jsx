@@ -1,5 +1,4 @@
 import { Component, useCallback, useEffect, useState } from "react";
-import { MotionConfig } from "motion/react";
 import { LangProvider, useLang } from "./i18n.jsx";
 import { scrollToElement, useCalmScroll } from "./calmScroll.js";
 import { useReveal } from "./reveal.js";
@@ -12,12 +11,8 @@ import Footer from "./components/Footer.jsx";
 import BelowFold from "./BelowFold.jsx";
 import MgEgg from "./components/MgEgg.jsx";
 
-// The sections below the hero used to load as a second, lazy chunk. That meant a
-// visitor first waited for the main script, then for a second request, and saw an
-// empty block meanwhile; if that second request stalled or the cached page pointed
-// at a chunk a deploy had replaced, everything under the hero stayed blank with no
-// error. They now ship with the main bundle, so there is no second request to lose.
-// The boundary below only catches a render error inside those sections.
+// Keep the hero and navigation in the main bundle. A section import or render
+// failure should leave navigation and a visible reload action available.
 class BelowFoldBoundary extends Component {
   state = { failed: false };
 
@@ -32,7 +27,7 @@ class BelowFoldBoundary extends Component {
         <p>內容載入失敗，請重新整理頁面。</p>
         <p>Content failed to load. Please reload the page.</p>
         <p>
-          <a href="">重新整理 · Reload</a>
+          <button type="button" onClick={() => window.location.reload()}>重新整理 · Reload</button>
         </p>
       </div>
     );
@@ -71,20 +66,42 @@ function revealHash(hash) {
 
 function useHashReveal(belowReady) {
   useEffect(() => {
+    const usesLenis = () => document.documentElement.classList.contains("lenis");
+    const isHomeTop = (hash) => currentPage === "home" && hash === "#top";
+    const needsHomeAlignment = (hash) => isHomeTop(hash) || (
+      currentPage === "home" && usesLenis() && (hash === "#about" || hash === "#selected-works")
+    );
+    const alignIfCurrent = (target, hash) => {
+      if (window.location.hash !== hash) return;
+      if (isHomeTop(hash)) {
+        // The hero starts below the sticky header. Returning home must go to the document top.
+        if (usesLenis()) scrollToElement(document.documentElement);
+        else window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        scrollToElement(target);
+      }
+    };
+    const alignNextFrame = (target, hash) => requestAnimationFrame(() => alignIfCurrent(target, hash));
     const onClick = (event) => {
       const link = event.target.closest?.('a[href^="#"]');
-      if (link) revealHash(link.getAttribute("href"));
+      if (!link) return;
+      const hash = link.getAttribute("href");
+      const target = revealHash(hash);
+      // Selecting the same destination again does not fire hashchange.
+      if (target && hash === window.location.hash && needsHomeAlignment(hash) &&
+          !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        alignNextFrame(target, hash);
+      }
     };
     const onHashChange = () => {
       const hash = window.location.hash;
       if (!hash) return;
       const target = revealHash(hash);
       if (target) {
-        // This collection has direct in-page jumps and legacy shared URLs.
-        // Native fragment scrolling can occur before the lazy section settles.
-        if (currentPage === "more") requestAnimationFrame(() => {
-          if (window.location.hash === hash) scrollToElement(target);
-        });
+        // A pending scroll can overwrite the native jump. Reconcile the current fragment.
+        if (currentPage === "more" || currentPage === "arts" || needsHomeAlignment(hash)) {
+          alignNextFrame(target, hash);
+        }
         return;
       }
       const page = pageForHash(hash);
@@ -101,7 +118,7 @@ function useHashReveal(belowReady) {
       // Re-align only while the visitor is still on that anchor: if they have jumped elsewhere in the
       // meantime, the late align must not pull them back (it used to interrupt the next jump).
       const initialHash = window.location.hash;
-      const align = () => { if (window.location.hash === initialHash) scrollToElement(initial); };
+      const align = () => alignIfCurrent(initial, initialHash);
       requestAnimationFrame(align);
       if (document.readyState !== "complete") window.addEventListener("load", align, { once: true });
       document.fonts?.ready.then(align);
@@ -123,21 +140,19 @@ export default function App() {
   useMediaFailsafe();
   return (
     <LangProvider>
-      <MotionConfig reducedMotion="user">
-        <SkipLink />
-        <ZhPhrase />
-        <div className="min-h-[100dvh]">
-          <Nav />
-          <main id="main">
-            {currentPage === "home" && <Hero />}
-            <BelowFoldBoundary>
-              <BelowFold onReady={onBelowReady} />
-            </BelowFoldBoundary>
-          </main>
-          <Footer />
-        </div>
-        <MgEgg />
-      </MotionConfig>
+      <SkipLink />
+      <ZhPhrase />
+      <div className="min-h-[100dvh]">
+        <Nav />
+        <main id="main">
+          {currentPage === "home" && <Hero />}
+          <BelowFoldBoundary>
+            <BelowFold onReady={onBelowReady} />
+          </BelowFoldBoundary>
+        </main>
+        <Footer />
+      </div>
+      <MgEgg />
     </LangProvider>
   );
 }

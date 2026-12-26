@@ -76,6 +76,29 @@ export const openItems=c=>c.open.filter(o=>!c.choices.closed.includes(o.id))
 // Below what the factory will make in one order.
 export const short=c=>c.product.moq>0&&val(c,'qty')<c.product.moq
 
+// An approval belongs to one buyer, sample method and production route.
+function scope(c){
+  const {company,sample,route:id}=c.choices
+  if(!picked(c)||!sample||!c.sample.ways.some(w=>w.id===sample)||!route(c)) return null
+  return {caseId:c.id,company,sample,route:id}
+}
+export function approved(c){
+  const now=scope(c),saved=c.choices.approval
+  return c.choices.approved===true && !!now && !!saved && Object.keys(now).every(k=>saved[k]===now[k])
+}
+export function setApproval(c,on){
+  const proof=on?scope(c):null
+  c.choices.approved=!!proof
+  c.choices.approval=proof
+  c.choices.recheck=!!on&&!proof
+}
+export function reconcile(c){
+  if(c.choices.approved&&!approved(c)){
+    setApproval(c,false)
+    c.choices.recheck=true
+  }
+}
+
 // The single next thing to do, in the order a deal really moves.
 export function next(c){
   const x=picked(c),m=money(c),open=openItems(c)
@@ -89,7 +112,7 @@ export function next(c){
   if(m.left<0) return {stop:'deal',key:'loss',m}
   const before=open.filter(o=>o.stop!=='ship')
   if(before.length) return {stop:before[0].stop,key:'open',o:before[0],n:before.length}
-  if(!c.choices.approved) return {stop:'make',key:'approve'}
+  if(!approved(c)) return {stop:'make',key:'approve'}
   if(open.length) return {stop:'ship',key:'open',o:open[0],n:open.length}
   return {stop:'ship',key:'done'}
 }

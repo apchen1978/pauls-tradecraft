@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f1e4"><title>外銷小劇場 · TradeRadar</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="play.css?v=auto">
+<link rel="stylesheet" href="stories.css?v=auto">
+<script type="module" src="play.js?v=auto"></script></head>
+<body>
+<header><div class="wide top">
+<a class="brand" id="radarHome" href="../?lang=zh"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="5"/><path d="M20 20L35 10A18 18 0 0 1 37 25Z" fill="#efb04e"/><circle cx="13" cy="10" r="3" fill="#bd4121" stroke="#fff"/></svg>TradeRadar<span id="sub"></span></a>
+<div class="tools"><button id="home" aria-label="故事集">☰ <span>故事集</span></button>
+<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="hear" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="mute" d="m17 9 5 6m0-6-5 6"/></svg><span></span></button>
+<button id="lang">EN</button>
+<button id="restart"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span></span></button>
+</div></div></header>
+<main class="wide"><div class="heading" id="heading"><div class="series"><strong id="title"></strong><i id="series"></i></div><nav id="nav"></nav></div>
+<article id="stage"></article>
+<div class="bottom"><span id="demo"></span><div><a id="original" target="_blank" rel="noopener"></a><a id="desk" target="_blank" rel="noopener"></a></div></div></main>
+<noscript><a href="../story/">閱讀原作 / Read the comic</a></noscript>
+<dialog id="confirm"><form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmBody"></p><div class="actions"><button id="cancel" value="cancel"></button><button id="ok" class="primary" value="yes"></button></div></form></dialog>
+</body></html>

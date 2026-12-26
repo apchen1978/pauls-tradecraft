@@ -55,3 +55,36 @@ for (const lang of ["zh", "en"]) {
     }
   });
 }
+
+for (const lang of ["zh", "en"]) {
+  test(`desktop arts directory and history settle on the last selection ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(`/?lang=${lang}&view=arts`);
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+
+    async function landed(id) {
+      await expect(page).toHaveURL(new RegExp("#" + id + "$"));
+      const target = page.locator("#" + id);
+      await expect(target).toBeInViewport();
+      // A native jump may show the right section for just one frame.
+      await expect.poll(() => target.evaluate(async element => {
+        const start = window.scrollY;
+        for (let frame = 0; frame < 3; frame++) {
+          await new Promise(requestAnimationFrame);
+          if (window.scrollY !== start) return false;
+        }
+        const box = element.getBoundingClientRect();
+        return box.bottom > document.querySelector("header").getBoundingClientRect().bottom && box.top < innerHeight;
+      })).toBe(true);
+    }
+
+    for (const id of ["showcase-music", "showcase-short-film"]) {
+      await page.locator(`#showcase nav a[href="#${id}"]`).click();
+      await landed(id);
+    }
+    await page.goBack();
+    await landed("showcase-music");
+    await page.goForward();
+    await landed("showcase-short-film");
+  });
+}

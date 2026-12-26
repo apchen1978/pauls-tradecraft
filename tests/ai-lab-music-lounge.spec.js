@@ -57,7 +57,9 @@ test("lists each release once and defers all music modules and piano samples unt
   await expect(page.locator(".track-cover img")).toHaveCount(cardTracks.length);
   await expect(page.locator(".version-row")).toHaveCount(Object.keys(otherTakes).length);
   await expect(page.locator("#featured-list h3")).toHaveText(["追劇夜"]);
-  await expect(page.locator("#recent-list h3").first()).toHaveText("拂曉列車");
+  await expect(page.locator(".listening-picks a")).toHaveText(["追劇夜", "渡口的燈", "布魯克林窗台"]);
+  await expect(page.locator("#a-window-before-dawn")).toHaveCount(0);
+  await expect(page.locator("#recent-list h3").first()).toHaveText("渡口的燈");
   await expect(page.locator("#recent-list h3").nth(1)).toHaveText("雨霽首班車");
   await expect(page.locator("#recent-list h3").nth(2)).toHaveText("留燈的人");
   for (const [take, home] of Object.entries(otherTakes)) {
