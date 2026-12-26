@@ -71,7 +71,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["brooklyn-windowsill"] },
-  { id: "recent", ids: ["a-window-before-dawn", "bund-swing-no-trumpet", "first-train", "a-light-left-on", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen", "one-listen-stardust"] },
+  { id: "recent", ids: ["lights-at-the-landing", "bund-swing-no-trumpet", "first-train", "a-light-left-on", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
@@ -620,6 +620,20 @@ const byId = new Map(TRACKS.map((track) => [track.id, track]));
 for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
+
+const picks = document.createElement("nav");
+picks.className = "listening-picks";
+picks.setAttribute("aria-label", COPY[lang].featured);
+const picksLabel = document.createElement("strong");
+picksLabel.textContent = lang === "en" ? "Featured tracks" : "主打三首";
+picks.append(picksLabel);
+for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"]) {
+  const link = document.createElement("a");
+  link.href = "#" + id;
+  link.textContent = byId.get(id).title[lang];
+  picks.append(link);
+}
+$("featured-list").after(picks);
 
 function locateTrackFromHash() {
   const id = location.hash.slice(1);
