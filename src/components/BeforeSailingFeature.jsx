@@ -1,5 +1,6 @@
 import WorkAction from "./WorkAction.jsx";
 import { useLang } from "../i18n.jsx";
+import ResultStrip from "./ResultStrip.jsx";
 import "./BeforeSailingFeature.css";
 
 const base = "/prototype/before-sailing/";
@@ -23,6 +24,10 @@ export default function BeforeSailingFeature() {
               ? "Make two calls and pick terms. Compare peak cash needs with your credit limit for on-time and late payment."
               : "打兩通電話，選付款條款。對照準時和晚收時的最高墊款，看會不會超過額度。"}
             </p>
+            <ResultStrip
+              className="my-4"
+              items={en ? [["The order earns", "US$5,400"], ["Yet cash falls short", "US$7,200"]] : [["這筆訂單帳上賺", "US$5,400"], ["出貨時，現金卻還差", "US$7,200"]]}
+            />
             <div>
               <a className="work-link" href={base + "?lang=" + lang}>
                 <WorkAction>{en ? "Try negotiating payment terms" : "試談付款條款"}</WorkAction>
