@@ -175,12 +175,12 @@ export const TRACKS = [
     made: { zh: "以 D 小調的四和弦循環、swung sixteenths 和電鋼琴滾奏打底，低音每四小節滑向下一個根音。旋律不是一條連續的線，而是短短的點綴與呼應，兩遍用不同的音並刻意慢半拍，主奏音色可在卡片上換。最後兩小節落在 D，一輪 32 小節。", en: "A D-minor four-chord loop, swung sixteenths and a rolled electric piano set the foundation, and the bass glides to the next root every fourth bar. The melody is short ornaments and answers rather than a continuous line, with different notes on each pass played a little behind the beat, and the lead voice can be changed on the card. Two bars land on D, 32 bars in all." },
   },
   {
-    id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-0-v1.webp",
+    id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/gallery/assets/sleeve-adagio-mobile.webp?v=2",
     mood: { zh: "很慢的 swing，樂句之間留著空", en: "A slow swing, with space left between the phrases." },
     made: { zh: "這首以 58 BPM 演奏 Dm9、G13、Cmaj9、Am9，主樂句走兩遍、經由 Am9 轉回後，再接一段 C 大調級進下行（Fmaj9–Em7–Dm9–G13）延伸並回到原進行，最後落在 C，一共 26 小節；延伸段鋪一層極輕的真小提琴長音（CC0 取樣）。Room 01 重用這段音樂時，改為 100 BPM 並拿掉黑膠底聲。", en: "At 58 BPM this moves through Dm9, G13, Cmaj9 and Am9, states the phrase twice and turns through Am9, then extends with a C-major stepwise descending turn (Fmaj9–Em7–Dm9–G13) back into the main progression before cadencing on C, 26 bars in all; the extension adds a very soft sustained violin layer (CC0 samples). Room 01 reuses it at 100 BPM without the vinyl crackle." },
   },
   {
-    id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-2-v1.webp",
+    id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/gallery/assets/sleeve-bund-at-night-mobile.webp?v=2",
     mood: { zh: "外灘入夜，弱音小號壓著更重的拍", en: "Night on the Bund, a muted trumpet over a heavier swing." },
     made: { zh: "像夜裡沿著外灘走一趟：鋼琴先唱一句往下嘆的旋律，弱音小號在句尾回答，全曲只推上一次高潮，最後停在一個長長的低音 C。鋼琴、大提琴、木箱鼓、沙鈴和弱音小號都用真實取樣（鋼琴 CC BY 3.0，其餘 CC0）。", en: "Like a walk along the Bund at night, the piano sings a falling phrase and a muted trumpet answers, building to a single swell before it settles on a long, low C. Piano, cello, cajon, shaker and muted trumpet are all real samples (piano CC BY 3.0, the rest CC0)." },
   },

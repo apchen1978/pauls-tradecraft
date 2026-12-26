@@ -1644,94 +1644,94 @@
   },
   {
     "id": "sleeve-adagio",
-    "source": "sleeve-adagio-morning.png",
-    "sourceSha256": "8b4fd3490353d4bbef413ccdeb5d506aa9715af47dd5ebc6752c9c948b65fe36",
+    "source": "docs/gallery/sources/sleeve-adagio-refined.png",
+    "sourceSha256": "69592561680379edb959fcb42e1244c767f7e98431205eac253752d31ce3b9c5",
     "derivatives": [
       {
         "file": "sleeve-adagio.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 191658,
-        "quality": 88,
-        "sha256": "75866cbb2cca477c2c8b064798d539581ffaaf78a362f34a890ec19fa89f9a32"
+        "bytes": 395740,
+        "quality": 91,
+        "sha256": "651899b293b2e6a65f0d8cd322a751efdf84990421e5437ef9534c8d8f6c5f8c"
       },
       {
         "file": "sleeve-adagio-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 59852,
-        "quality": 82,
-        "sha256": "5089668bea921febcc49caf523d3062d31c9340cd06dd3175a3805c50a6d5103"
+        "bytes": 120996,
+        "quality": 86,
+        "sha256": "aa7fae1e1ca40e2cebd01b1e59cc0f5f4a8ad3a525212e124509813efd93ae79"
       },
       {
         "file": "sleeve-adagio-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 21326,
-        "quality": 79,
-        "sha256": "edc227e33ef44ecafa67ce3b6369c53e133798024e452105a928f137b528762f"
+        "bytes": 30328,
+        "quality": 80,
+        "sha256": "da3220d56438aa87eb6d1e7694efb167f6fb981caf86e18008443afcf1863b63"
       }
     ]
   },
   {
     "id": "sleeve-bund-at-night",
-    "source": "sleeve-bund-at-night.png",
-    "sourceSha256": "60864dc59a6d86f290a6ceb5add2f794740de3bd1e87bdb4e9392409fc5faa78",
+    "source": "docs/gallery/sources/sleeve-bund-at-night-refined.png",
+    "sourceSha256": "a3b25437f966c2c2e36699b8c537773e098ce4fe7892035831de6c9783c83fac",
     "derivatives": [
       {
         "file": "sleeve-bund-at-night.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 186594,
-        "quality": 88,
-        "sha256": "87e63899e0d91960fd47481af46a69fb0b7247aacc1fe97ec939dff2d3dc6077"
+        "bytes": 362916,
+        "quality": 91,
+        "sha256": "e69ef7d244cd42682307961103a9a25ae84c5c3c31f41f6a7744e4c573da3dbe"
       },
       {
         "file": "sleeve-bund-at-night-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 55492,
-        "quality": 82,
-        "sha256": "9933d31a987c539909c13a0220e25a2486c92dca85c932d89963999803a358dd"
+        "bytes": 118854,
+        "quality": 86,
+        "sha256": "78311339df2b365b1ecb17d800475c90c4386418eb58316f15a380f5b72afd76"
       },
       {
         "file": "sleeve-bund-at-night-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 16798,
-        "quality": 79,
-        "sha256": "6ac3d3998239455f599e48e5fa57a008a7da773d32225123f4bf2ac2defcf525"
+        "bytes": 30126,
+        "quality": 80,
+        "sha256": "56489fee5ca52243dd2ec5f1df6a5022860ab5f19971f426e5fc18edff5e49ef"
       }
     ]
   },
   {
     "id": "sleeve-brooklyn-night-vinyl",
-    "source": "Brooklyn-Rain-Vinyl-Opal.png",
-    "sourceSha256": "156b8717b0afc78a50b7c9f5a47ae0b4e8b8ca1c8a1ea257967635f90ef4183a",
+    "source": "docs/gallery/sources/brooklyn-rain-vinyl-refined.png",
+    "sourceSha256": "7f33e16daae3dbeb1e46848d331513135b7f70660d4426d30c84846ef9766b3d",
     "derivatives": [
       {
         "file": "brooklyn-night-vinyl.webp",
         "width": 1254,
         "height": 1254,
-        "bytes": 210860,
-        "quality": 83,
-        "sha256": "d83b4b5b402ff792c6b20c8e5bb88c0e52d739ac2be19b67f83cc68bc87cf205"
+        "bytes": 509372,
+        "quality": 91,
+        "sha256": "cb10450531023d6ef6942468bee1d53b0596d465fece79148f87d1da831d3e95"
       },
       {
         "file": "brooklyn-night-vinyl-mobile.webp",
         "width": 800,
         "height": 800,
-        "bytes": 91036,
-        "quality": 79,
-        "sha256": "c81c82791bb0b5b02e3582aad0d7320e232adfcc8f84c115761e9db7168a028c"
+        "bytes": 165030,
+        "quality": 86,
+        "sha256": "693ebddfb360270e76b4e54569fb3cc0f82f9c69a1460777f2adc23b270d270f"
       },
       {
         "file": "brooklyn-night-vinyl-thumb.webp",
         "width": 480,
         "height": 480,
-        "bytes": 31432,
-        "quality": 76,
-        "sha256": "2b2b2bbe9708b1c38b0cb2b1505b7e80967abb0307bcf7d92986f63666b7b121"
+        "bytes": 42788,
+        "quality": 80,
+        "sha256": "4b6886ac6db1175cc268f1bc602d8809909a600e25848b3fab9a30d07c1d4d88"
       }
     ]
   },
