@@ -59,3 +59,22 @@ test("the header with both stories fits every desktop width", async ({ page }) =
     expect(await page.locator("header").evaluate((x) => x.offsetHeight), String(width)).toBeLessThan(70);
   }
 });
+for(const lang of ['zh','en'])for(const width of [320,390,1440]){
+  test('Zhe warranty reveal and return '+lang+width,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    await page.click('#storyCard3')
+    await expect(page.locator('h1')).toHaveText(lang==='zh'?'阿哲的雷達':'Zhe’s Radar')
+    await expect(page.locator('figure img')).toHaveCount(6)
+    const clause=page.locator('.warranty strong')
+    await expect(clause).toBeHidden()
+    await page.locator('.warranty summary').press('Enter')
+    await expect(clause).toBeVisible()
+    expect(await page.locator('.warranty').evaluate(e=>e.scrollHeight<=e.clientHeight+1)).toBeTruthy()
+    await page.click('.yours summary')
+    await expect(page.locator('#prompt')).toContainText(lang==='zh'?'售後':'warranty')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+    await page.click('.yours a')
+    await expect(page.locator('[data-market="2"]')).toHaveAttribute('aria-pressed','true')
+  })
+}
