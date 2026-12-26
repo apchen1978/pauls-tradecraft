@@ -12,7 +12,7 @@ const posters = [
 ];
 const copy = {
   zh: {
-    title: "AI 藝文特區",
+    title: "沉浸典藏",
     firstRoom: "台北客廳",
     intro: "四間城市房間，四種生活光景。走進 3D 空間，感受光影變化，也能聆聽 Paul 與 AI 合作的原創音樂。",
     entrance: "進入房間",
@@ -21,7 +21,7 @@ const copy = {
     note: "房間概念封面 · 點擊進入互動作品",
   },
   en: {
-    title: "AI Arts",
+    title: "Immersive Collection",
     firstRoom: "Taipei Living Room",
     intro: "Four rooms, four city rhythms. Step inside a 3D space, watch the light change, or listen to original music created by Paul and AI.",
     entrance: "Step inside",

@@ -23,7 +23,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
       .toEqual(["trade-radar", "multi-agent-run", "before-sailing"]);
     if (out) await page.screenshot({ path: `${out}/home-${lang}-${width}-first.png` });
     const collection = page.locator("#home-immersive-collection");
-    await expect(collection.getByRole("heading", { name: lang === "zh" ? "AI 藝文特區" : "AI Arts" })).toBeVisible();
+    await expect(collection.getByRole("heading", { name: lang === "zh" ? "沉浸典藏" : "Immersive Collection" })).toBeVisible();
     const order = await page.evaluate(() => ["selected-works", "about", "home-immersive-collection", "explore-work", "contact"].map(id => document.getElementById(id).getBoundingClientRect().top));
     expect(order.every((top, i) => i === 0 || top > order[i - 1])).toBe(true);
     await expect(page.locator("#explore-work a")).toHaveCount(6);
