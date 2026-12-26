@@ -139,11 +139,17 @@ export function treasury(m,limit,goal,en,held,terms){
     const costMax=Math.max(1,...costs.map(v=>v??0))
     const costRow=(label,value,cls)=>`<div class="fd-cost-row"><span>${label}</span><b>${dollars(value)}</b><svg class="fd-cost-track" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fd-track-bg" width="100" height="6" rx="1.5"/>${value===null?'':`<rect class="${cls}" width="${Math.min(100,value/costMax*100).toFixed(2)}" height="6" rx="1.5"/>`}</svg></div>`
     const eventPoints=(v,cls)=>v.points.map(p=>`<circle class="${cls}" cx="${x(p.day)}" cy="${y(p.amount)}" r="2.3"><title>${t('第 '+p.day+' 天','Day '+p.day)} · ${money(p.amount)}</title></circle>`).join('')
-    status.textContent=a.shortfall?t('缺口 ','Gap ')+money(a.shortfall):t('資金足夠','Covered')
+    const position=v=>{
+      const cents=Math.round((c-v.peak)*100)
+      if(!cents) return t('剛好足夠','Exactly covered')
+      return (cents<0?t('缺口 ','Gap '):t('餘裕 ','Surplus '))+money(Math.abs(cents)/100)
+    }
+    status.textContent=t('原案 ','Original ')+position(a)
     const row=(label,x,z)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${z}</td></tr>`
     results.innerHTML=`${hurdle>0?`<div class="fd-stop">${t("原案免訂金，低於內規。業務須先提報。","Original offer has no deposit. Escalate before signing.")}</div>`:""}<section class="fd-chart-panel" aria-labelledby="fund-chart-title">
       <h3 id="fund-chart-title">${showTimeline?t('墊款走勢','Funding over time'):t('最高墊款與自有資金','Peak funding vs. available cash')}</h3>
-      <div class="fd-key"><span><i class="fd-dot fd-dot-current" aria-hidden="true"></i>${t('原條件最高墊款','Current peak')}<b>${money(a.peak)}</b></span><span><i class="fd-dot fd-dot-proposed" aria-hidden="true"></i>${t('試談預付最高墊款','Deposit peak')}<b>${money(b.peak)}</b></span></div>
+      <div class="fd-key"><span><i class="fd-dot fd-dot-current" aria-hidden="true"></i>${t('原條件最高墊款','Current peak')}<b>${money(a.peak)}</b><strong class="fd-balance">${position(a)}</strong></span><span><i class="fd-dot fd-dot-proposed" aria-hidden="true"></i>${t('試談預付 '+d+'% 最高墊款','Proposed '+d+'% peak')}<b>${money(b.peak)}</b><strong class="fd-balance">${position(b)}</strong></span></div>
+      <p class="fd-assumption">${t('以自有資金 '+money(c)+' 比較，未計內調或短借。試談預付尚未承諾。','Against '+money(c)+' cash before transfers or loans. The proposed deposit is not agreed.')}</p>
       <p class="fd-peak-insight">${b.peak<a.peak?t('最高墊款減少 '+money(a.peak-b.peak),'Peak funding reduced by '+money(a.peak-b.peak)):t('最高墊款與原條件相同。','Peak funding unchanged.')}</p>
       <div class="fd-chart-cash"><i aria-hidden="true"></i>${t('自有資金','Cash available')} · ${money(c)}</div>
       ${showTimeline?`<svg class="fd-chart${wait}" viewBox="0 0 342 154" role="img" aria-label="${t('墊款隨時間變化，越高代表墊款越多；原條件最高墊款 ','Funding over time: higher means more funding; current peak ')}${money(a.peak)} · ${t('試談預付最高墊款 ','Deposit peak ')}${money(b.peak)}">
