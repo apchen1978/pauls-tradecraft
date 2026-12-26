@@ -71,18 +71,29 @@ function revealHash(hash) {
 
 function useHashReveal(belowReady) {
   useEffect(() => {
-    const isDesktopAbout = (hash) =>
-      currentPage === "home" && hash === "#about" && document.documentElement.classList.contains("lenis");
-    const alignNextFrame = (target, hash) => requestAnimationFrame(() => {
-      if (window.location.hash === hash) scrollToElement(target);
-    });
+    const usesLenis = () => document.documentElement.classList.contains("lenis");
+    const isHomeTop = (hash) => currentPage === "home" && hash === "#top";
+    const needsHomeAlignment = (hash) => isHomeTop(hash) || (
+      currentPage === "home" && usesLenis() && (hash === "#about" || hash === "#selected-works")
+    );
+    const alignIfCurrent = (target, hash) => {
+      if (window.location.hash !== hash) return;
+      if (isHomeTop(hash)) {
+        // The hero starts below the sticky header. Returning home must go to the document top.
+        if (usesLenis()) scrollToElement(document.documentElement);
+        else window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        scrollToElement(target);
+      }
+    };
+    const alignNextFrame = (target, hash) => requestAnimationFrame(() => alignIfCurrent(target, hash));
     const onClick = (event) => {
       const link = event.target.closest?.('a[href^="#"]');
       if (!link) return;
       const hash = link.getAttribute("href");
       const target = revealHash(hash);
-      // Shift+Tab back to a card and select About again: no hashchange fires.
-      if (target && hash === window.location.hash && isDesktopAbout(hash) &&
+      // Selecting the same destination again does not fire hashchange.
+      if (target && hash === window.location.hash && needsHomeAlignment(hash) &&
           !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         alignNextFrame(target, hash);
       }
@@ -92,10 +103,8 @@ function useHashReveal(belowReady) {
       if (!hash) return;
       const target = revealHash(hash);
       if (target) {
-        // Tabbing through decision cards can move the viewport before Lenis
-        // sees the new position. Reconcile About just like Arts and More,
-        // only while the fragment is still current.
-        if (currentPage === "more" || currentPage === "arts" || isDesktopAbout(hash)) {
+        // A pending scroll can overwrite the native jump. Reconcile the current fragment.
+        if (currentPage === "more" || currentPage === "arts" || needsHomeAlignment(hash)) {
           alignNextFrame(target, hash);
         }
         return;
@@ -114,7 +123,7 @@ function useHashReveal(belowReady) {
       // Re-align only while the visitor is still on that anchor: if they have jumped elsewhere in the
       // meantime, the late align must not pull them back (it used to interrupt the next jump).
       const initialHash = window.location.hash;
-      const align = () => { if (window.location.hash === initialHash) scrollToElement(initial); };
+      const align = () => alignIfCurrent(initial, initialHash);
       requestAnimationFrame(align);
       if (document.readyState !== "complete") window.addEventListener("load", align, { once: true });
       document.fonts?.ready.then(align);
