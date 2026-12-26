@@ -182,6 +182,13 @@ function calloutHero(pack) {
 function renderStage() {
   const pack = buildPack(productId, channelId, custom, lang);
   const gate = evaluatePackGate(checkedGate, lang);
+  const next = gate.level === 'hold'
+    ? t('先整理規格卡供內部核對。確認買方身分與測報前，暫緩報價與寄樣。',
+        'Prepare the spec sheet for internal review. Verify the buyer and test reports before quoting or sending samples.')
+    : gate.note;
+  $('releaseStatus').innerHTML = `<strong>${esc(gate.badge)}</strong><p>${esc(next)}</p>`;
+  $('channelChecks').textContent = $('checkRelease').textContent = t('查看試單把關表', 'Review sample checks') + ` · ${gate.done}/${gate.total} →`;
+
 
   // Tabs
   const tabs = [
@@ -267,11 +274,11 @@ function renderChrome() {
   $('backPitch').href = `/editorial-pitch/?lang=${lang}`;
   $('demoPill').textContent = t('示範工作台 · 合成資料 · 不自動外寄', 'Demo Studio · Synthetic · No auto-send');
 
-  $('heroKicker').textContent = t('COMMERCIAL PACK STUDIO · 高級 DECK 轉化能力', 'COMMERCIAL PACK STUDIO · DECK-TO-PACK ENGINE');
-  $('heroTitle').textContent = t('把一份高級簡報，轉成整套能落地的 Commercial Pack', 'Turn an Editorial Pitch Deck into a Field-Ready Commercial Pack');
+  $('heroKicker').textContent = t('商務交付包', 'COMMERCIAL PACK');
+  $('heroTitle').textContent = t('哪些文件可以先給買家？', 'What can you send the buyer today?');
   $('heroSub').textContent = t(
-    '選擇產品與目標通路，即時產出四件套商務交付物：8 頁電影感簡報分鏡、一頁規格條件卡（分開列出已知和待確認）、首次接洽準備清單與試單把關表——支援一鍵列印 A4 商業手冊，或匯出 JSON 銜接本機 PPTX／PDF／短片管線。',
-    'Choose a product brief and target channel to assemble a four-part B2B deliverable pack: an 8-slide photo-story sequence, a one-page spec sheet with FACT/UNKNOWN boundaries, a first-contact checklist, and a pre-sample gate—printable as A4 PDF or exportable as JSON for PPTX/PDF/video generation.'
+    '選擇產品與通路，先整理提案和規格卡，再確認報價、寄樣前還缺哪些資料。',
+    'Choose a product and sales channel. Prepare the deck and spec sheet, then check what you still need before quoting or sending samples.'
   );
   $('printPack').textContent = t('列印整套 A4 Commercial Pack', 'Print A4 Commercial Pack');
   $('exportJson').textContent = t('匯出 Brief JSON', 'Export Brief JSON');
@@ -338,12 +345,22 @@ document.addEventListener('click', e => {
     render();
     return;
   }
+  if (btn.id === 'checkRelease' || btn.id === 'channelChecks') {
+    activeTab = 'gate';
+    renderStage();
+    const tab = document.querySelector('[data-tab="gate"]');
+    tab.focus({ preventScroll: true });
+    $('packTabs').scrollIntoView({ block: 'start' });
+    return;
+  }
   if (btn.dataset.product) {
+    if (productId !== btn.dataset.product) checkedGate = [];
     productId = btn.dataset.product;
     render();
     return;
   }
   if (btn.dataset.channel) {
+    if (channelId !== btn.dataset.channel) checkedGate = [];
     channelId = btn.dataset.channel;
     render();
     return;
@@ -390,6 +407,7 @@ document.addEventListener('input', e => {
   else if (id === 'inMoq') custom.moq = e.target.value;
   else if (id === 'inLead') custom.leadTime = e.target.value;
   else return;
+  checkedGate = [];
   renderStage();
 });
 

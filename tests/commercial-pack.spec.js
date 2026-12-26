@@ -130,3 +130,36 @@ for (const width of [1440, 390]) for (const lang of ['zh', 'en']) {
     expect(issues).toEqual([]);
   });
 }
+
+for (const width of [390, 1440]) for (const lang of ['zh', 'en']) {
+  test(`Commercial Pack · ${width} ${lang}: buyer checks stay tied to this brief`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto('/commercial-pack/?lang=' + lang);
+    const summary = page.locator('#checkRelease');
+    const status = page.locator('#releaseStatus');
+    await expect(summary).toBeInViewport({ ratio: 1 });
+    await expect(status).toContainText(lang === 'zh' ? '規格卡' : 'spec sheet');
+    await summary.press('Enter');
+    const tab = page.locator('[data-tab=gate]');
+    await expect(tab).toBeFocused();
+    await expect(page.locator('.cp-gate-banner')).toBeInViewport({ ratio: 1 });
+    const checks = page.locator('[data-gate]');
+    for (let i = 0; i < 4; i++) {
+      await checks.nth(i).check();
+      await expect(summary).toContainText((i + 1) + '/4');
+      await expect(status.locator('strong')).toHaveText(await page.locator('.cp-gate-banner strong').innerText());
+    }
+    await page.locator('[data-product=wallcovering]').click();
+    await expect(summary).toContainText('0/4');
+    await checks.first().check();
+    await page.locator('[data-channel=hospitality]').click();
+    await expect(page.locator('#channelChecks')).toContainText('0/4');
+    await page.locator('[data-tab=spec]').click();
+    await page.locator('#channelChecks').click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await checks.first().check();
+    await page.locator('#inMarket').fill('Sample market');
+    await expect(summary).toContainText('0/4');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
