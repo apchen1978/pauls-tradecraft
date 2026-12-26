@@ -74,9 +74,9 @@ function CollectionIndex({ lang }) {
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
           {exploreCollections.map(({ key, id, hash, [lang]: [title, description] }) => (
             <li key={key} className="border-t border-gold/25 md:last:odd:col-span-full">
-              <a href={pageUrl(id, lang, hash)} className="group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
+              <a href={pageUrl(id, lang, hash)} className="home-row group flex items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold">
                 <span>
-                  <strong className="text-lg text-gold group-hover:underline">{title}</strong>
+                  <strong className="home-row-title text-lg group-hover:underline">{title}</strong>
                   <span className="mt-1 block text-sm leading-relaxed text-ondark">{description}</span>
                 </span>
                 <ArrowUpRight className="shrink-0 text-gold" size={20} aria-hidden />

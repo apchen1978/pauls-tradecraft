@@ -90,7 +90,10 @@
     .moods button { min-height:44px; padding:9px 14px; border:1px solid #a9a38f; border-radius:999px; background:var(--paper); color:var(--brick); font:700 14px system-ui,"Noto Sans TC",sans-serif; cursor:pointer; }
     .moods button[aria-pressed="true"] { background:var(--brick); border-color:var(--brick); color:#fff; }
     .mood-note { min-height:1.4em; margin:8px clamp(12px,2vw,28px) 0; color:var(--muted); font-size:13px; line-height:1.5; }
-    .view-buttons { position:absolute; z-index:4; top:10px; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:8px; }
+    /* The view buttons sit above the objects' tap areas (both were z-index 4 and the later tap areas won, so in the record view a robot or the drip tower covered "Counter", "Window seat" and more, 2026-12-26).
+       The strip itself lets taps through to the objects beneath its gaps; only the buttons take them. */
+    .view-buttons { position:absolute; z-index:5; top:10px; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:8px; pointer-events:none; }
+    .view-buttons button { pointer-events:auto; }
     .center-view[aria-pressed="true"] { background:#c9742e; border-color:#fff; }
     .center-view { min-height:44px; padding:9px 14px; border:1px solid #fff9; border-radius:999px; background:#3a2a1fe8; color:#fff; font:700 14px system-ui,"Noto Sans TC",sans-serif; cursor:pointer; }
     .swap-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px clamp(12px,2vw,28px) 0; }
@@ -226,6 +229,7 @@
       <button class="tap-target" id="phoneHit" type="button" hidden></button>
       <button class="tap-target" id="robotHit" type="button" hidden></button>
       <button class="tap-target" id="noteHit" type="button" hidden></button>
+      <button class="tap-target" id="printerHit" type="button" hidden></button>
       <button class="tap-target" id="recordHit" type="button" hidden></button>
       <button class="tap-target" id="dripHit" type="button" hidden></button>
       <div class="bubble" id="bubble" role="dialog" hidden><img data-cover width="72" height="72" alt="" hidden><p data-title></p><p data-line></p><a data-travel data-travel-door-trigger href="/prototype/roomverse-3d/"></a><button data-close type="button">×</button></div>

@@ -1,3 +1,6 @@
+import {reviewLot} from './draft.js?v=auto'
+import {samples,routes} from '../trade-station/lot.js?v=auto'
+let review, appliedLot
 import {presets,base,calculate,invalidOrder,protectMargin} from "./model.js";
 import {negotiationPrompt} from "./negotiation.js";
 import {extra} from "./strings-v11.js";
@@ -34,7 +37,7 @@ function translate(){
   $("language").textContent=en?"中文":"EN";for(const id of ["back","back-bottom"]){$(id).textContent=t.back;$(id).href="/?lang="+lang+"&view=business#after-rate-decision";}
   for(const id of ["fx","loan","discount"]){$(id+"-exact").setAttribute("aria-label",t[id]+(en?" (exact value)":"（精確值）"))}
   document.querySelectorAll("[data-next]").forEach(a=>{const u=new URL(a.getAttribute("href"),location.href);if(u.origin===location.origin||en)u.searchParams.set("lang",lang);else u.searchParams.delete("lang");a.href=u.href});
-  const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);invalidateCopy();render();
+  const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);invalidateCopy();review?.draw();render();
 }
 function setPreset(c){
   chosen=c;const p=presets[c],current=readOrder(),b=invalidOrder(current).length?base:current;
@@ -102,6 +105,15 @@ function clearOrder(){
   $("margin-status").textContent=strings[lang].invalid;$("gap-label").textContent=strings[lang].targetContribution;for(const id of ["discount-limit-note","share-limit-note","fx-limit-note","business-insight"])$(id).textContent="";$("drivers").replaceChildren();$("bridge-legend").textContent="";$("bridge-gap").textContent="";$("bridge-gap").classList.remove("bridge-deficit");promptText="";$("ai-prompt").value="";invalidateCopy();
 }
 function render(){
+  if(document.body.classList.contains('reviewing')) return
+  if(appliedLot){
+    const en=lang==='en'
+    const source=samples.find(([id])=>id===appliedLot.id)[en?2:1]
+    const route=routes.get(appliedLot.route)[+en]
+    $("lot-source").textContent=(en?'Adapted from Station · ':'雷達站試算起點 · ')+source+' · '+route+' · '+num(appliedLot.qty)+' × USD '+num(appliedLot.price,2)
+    $("lot-back").href='../trade-station/?lang='+lang+'&case='+appliedLot.id+'&stop=make'
+    $("lot-back").textContent=en?'Reopen Station sample →':'重開雷達站示範 →'
+  }
   const s=readScenario(),o=s.order,t=strings[lang],en=lang==="en";renderStock(s);
   const bad=invalidOrder(o),els=document.querySelectorAll("[data-order]");els.forEach(el=>el.setAttribute("aria-invalid",String(bad.includes(el.dataset.order))));
   $("custom-share-row").hidden=$("share").value!=="custom";
@@ -124,6 +136,8 @@ function render(){
 }
 function changed(){invalidateCopy();render()}
 function resetAll(){
+  appliedLot=null
+  $("lot-origin").hidden=true
   document.querySelectorAll("[data-order]").forEach(el=>el.value=String(base[el.dataset.order]));$("tariff").value=10;$("share").value=0;$("share-exact").value=50;setExact("discount",0);setPreset("hike");$("choices").querySelector("[data-choice=hike]").focus();
 }
 document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.choice)));
@@ -138,4 +152,21 @@ $("language").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";translate
 $("reset").addEventListener("click",resetAll);$("order-reset").addEventListener("click",resetAll);
 $("copy-approved").addEventListener("change",()=>{$("copy-prompt").disabled=!promptText||!$("copy-approved").checked;$("copy-status").textContent=""});
 $("copy-prompt").addEventListener("click",async()=>{if(!promptText||!$("copy-approved").checked)return;try{await navigator.clipboard.writeText(promptText);$("copy-status").textContent=strings[lang].copied}catch{$("ai-prompt").focus();$("ai-prompt").select();$("copy-status").textContent=strings[lang].copyFallback}});
-setPreset(chosen);translate();
+function startDemo(){setPreset(chosen);translate()}
+function applyLot(order,lot){
+  appliedLot=lot
+  $("lot-origin").hidden=false
+  for(const el of document.querySelectorAll("[data-order]")) el.value=order[el.dataset.order]
+  $("tariff").value=0
+  $("share").value=0
+  setExact('discount',0)
+  setPreset('hold')
+  translate()
+  $("my-order").open=true
+  $("order-fx").focus({preventScroll:true})
+  $("lot-origin").scrollIntoView({block:'start'})
+}
+if(location.hash.startsWith('#lot-')){
+  review=await reviewLot(()=>lang,applyLot,startDemo)
+  translate()
+}else startDemo()

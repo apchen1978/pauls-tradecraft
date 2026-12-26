@@ -10,7 +10,7 @@ for (const lang of ["zh", "en"]) {
       page.on("pageerror", e => errors.push(e.message));
       await page.goto("/music-lounge/?lang=" + lang + "#a-window-before-dawn");
       const card = page.locator("#a-window-before-dawn");
-      await expect(page.locator(".track-card")).toHaveCount(TRACKS.length);
+      await expect(page.locator(".track-card")).toHaveCount(TRACKS.length - 3); // three other takes sit inside their track's card
       expect(TRACKS.length).toBe(22);
       await expect(card.getByRole("heading")).toHaveText(TRACKS[0].title[lang]);
       await expect(page.locator("#recent-list .track-card").first()).toHaveAttribute("id", "a-window-before-dawn");

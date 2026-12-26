@@ -408,7 +408,7 @@ function buildArch(c) {
       if (i >= route.length) return;
       const at = route[i++];
       (at === "back" ? loop : nodes[at]).classList.add("is-on");
-      timer = setTimeout(step, at === 4 ? 1300 : at === 7 ? 1500 : at === "back" ? 620 : 400);
+      timer = setTimeout(step, at === 4 ? 1900 : at === 7 ? 2100 : at === "back" ? 1050 : 720);
     };
     step();
   };
@@ -493,7 +493,9 @@ function playSteps(c) {
   const final = state.trace.length - 1; if (final < 0) return;
   let at = state.paused && state.step < final ? state.step + 1 : 0;
   state.playing = true; $("orch-play").textContent = UI[lang].pause; $("orch-detail").setAttribute("aria-live", "off");
-  const go = () => { state.step = at; renderTimeline(c); if (at >= final) { stopSteps(); state.paused = false; return; } at += 1; state.timer = setTimeout(go, 1900); };
+  // Each step stays as long as its own text takes to read.
+  const stay = () => { const s = $("orch-detail").textContent; return 1600 + (lang === "zh" ? s.length * 35 : s.split(/\s+/).length * 110); };
+  const go = () => { state.step = at; renderTimeline(c); if (at >= final) { stopSteps(); state.paused = false; return; } at += 1; state.timer = setTimeout(go, stay()); };
   go();
 }
 function stopSteps() {

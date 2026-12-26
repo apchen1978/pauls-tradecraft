@@ -14,7 +14,7 @@ export const ROOMS = Object.freeze([
   }),
   Object.freeze({
     id: "room02",
-    name: Object.freeze({ zh: "Room 02｜布魯克林套房", en: "Room 02 · Brooklyn Studio" }),
+    name: Object.freeze({ zh: "Room 02｜Brooklyn Studio", en: "Room 02 · Brooklyn Studio" }),
     city: Object.freeze({ zh: "紐約 · 布魯克林", en: "Brooklyn, New York" }),
     cover: Object.freeze({
       thumb: "/gallery/assets/roomverse-room02-brooklyn-concept-thumb.webp",
@@ -26,7 +26,7 @@ export const ROOMS = Object.freeze([
   }),
   Object.freeze({
     id: "room03",
-    name: Object.freeze({ zh: "Room 03｜灣區廚房", en: "Room 03 · Bay Area Kitchen" }),
+    name: Object.freeze({ zh: "Room 03｜Bay Area Kitchen", en: "Room 03 · Bay Area Kitchen" }),
     city: Object.freeze({ zh: "舊金山灣區", en: "San Francisco Bay Area" }),
     cover: Object.freeze({
       thumb: "/gallery/assets/roomverse-room03-bay-area-kitchen-concept-thumb.webp",

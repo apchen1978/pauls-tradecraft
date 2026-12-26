@@ -1,3 +1,4 @@
+import { samples, validLot, sendLot, costs as LINE } from './lot.js?v=auto'
 import { STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=2'
 import { instruction, read, ask } from './run.js?v=2'
 
@@ -17,11 +18,11 @@ const NAME={find:['找客戶','Find buyers'],contact:['初次接觸','First cont
 const ASKS={find:['先問哪一家？','Which company first?'],contact:['第一次怎麼開口？','What do we say first?'],sample:['樣品什麼時候寄？','When do samples go out?'],deal:['這個價能答應嗎？','Can we agree to this price?'],make:['用哪一種做法？','Which way do we make it?'],ship:['出貨前還要確認什麼？','What is left to check before it ships?']}
 const TIER={ENGAGE:['先聯絡','Contact'],VERIFY:['先查證','Check first'],HOLD:['先放著','Set aside'],EXCLUDE:['不用找','Skip']}
 const MISS={buyer:['會不會自己下單','places its own orders'],category:['產品合不合','sells this kind of product'],imports:['會不會進口','imports'],asia:['買不買亞洲貨','buys from Asia'],source:['有沒有官網資料','has its own public page']}
-const LINE={goods:['貨款','Goods'],packing:['包裝','Packing'],setup:['一次性費用','One-off costs'],freight:['海運','Sea freight'],papers:['文件和報關','Papers and customs'],test:['檢驗','Testing']}
 const LEG={mould:['開模','Mould'],sample:['打樣','Sample'],approve:['買方核准','Approval'],make:['生產','Production'],sea:['海運','Sea']}
 const BASIS={found:['查到','Found'],assumed:['先估','Guess'],yours:['你定的','Yours']}
 const PIC={find:'/images/cover-biz-lead-800.webp',contact:'/images/cover-biz-decision-800.webp',sample:'/images/interlude-sample.webp',deal:'/images/cover-biz-profit-800.webp',make:'/images/cover-biz-supplier-800.webp',ship:'/prototype/before-sailing/harbor-800.webp'}
-const CASES=[['jp-pet-bowl','bowl',['水碗 → 日本','Bowls → Japan']],['de-curtain','curtain',['窗簾 → 德國','Curtains → Germany']],['ae-wallpaper','wallpaper',['壁紙 → 阿聯','Wallpaper → UAE']],['us-carryon','carryon',['登機箱 → 美國','Carry-ons → US']],['sg-backpack','backpack',['背包 → 新加坡','Backpacks → Singapore']],['uk-umbrella','umbrella',['摺疊傘 → 英國','Umbrellas → UK']]]
+const caseArt=['bowl','curtain','wallpaper','carryon','backpack','umbrella']
+const CASES=samples.map(([id,...name],i)=>[id,caseArt[i],name])
 const MORE={
   find:l=>[[`/prototype/trade-radar/?lang=${l}${c.market.radar?'&product='+c.market.radar:''}`,'TradeRadar',t('改供貨條件，看先找誰；再和模擬買家練習','Change your supply terms, see who comes first, then practise with a simulated buyer')]],
   contact:l=>[[`/commercial-pack/?lang=${l}`,'Commercial Pack',t('把產品整理成買家看得懂的簡報和規格卡','Turn the product into a deck and a spec card a buyer can use')]],
@@ -43,6 +44,16 @@ const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`
 const missing=l=>join(l.map(k=>say2(MISS[k])))
 
 // One common zero-centred scale for all routes, not a forecast or a second scoring model.
+function currentLot(){
+  const {qty,sales,cost,lines}=money(c)
+  return {v:1,at:Date.now(),id:shown,route:c.choices.route,qty,price:val(c,'price'),sales,cost,lines}
+}
+function riskLink(){
+  if(!samples.some(([id])=>id===shown)) return `<p>${t('自訂案件不傳送資料。','Custom cases stay here. ')}<a href="../after-rate-decision/?lang=${zh?'zh':'en'}">${t('前往《一碼之後》手動輸入','Enter figures manually in After the Rate Decision')}</a></p>`
+  if(!validLot(currentLot())) return `<p role="alert">${t('請核對首批成本、數量和單價。單價須為正數，最多兩位小數，訂單金額為 1 至 1,000 萬美元。','Check costs and quantity. Use a positive price with up to two decimals and USD 1–10,000,000 in sales.')}</p>`
+  return `<div class="lot-link"><button type="button" id="lot-open">${t('拿這筆訂單試算議價與匯率風險','Test negotiation and FX risk for this order')} →</button>
+    <small>${t('只帶第一批數字和方案，不含客戶資料。請先存檔，返回時會重開示範案件。','Only first-lot figures and route travel, without buyer details. Save first. Returning reopens the original sample.')}</small></div>`
+}
 function productionCompare(){
   const rows=compareRoutes(c)
   const scale=Math.max(1,...rows.filter(r=>Number.isFinite(r.left)).map(r=>Math.abs(r.left)))
@@ -88,8 +99,8 @@ function headline(){
 const VIEW={
   find:()=>{const x=picked(c);return three(
     `<ul class="cos">${ranked(c).map(r=>`<li><button type="button" data-co="${r.at}" aria-pressed="${c.choices.company===r.x.name}"><b>${esc(r.x.name)}</b><span class="t-${r.tier}">${say2(TIER[r.tier])}</span><small>${esc(r.x.role)}</small></button><p>${r.x.facts.map(f=>esc(f.t)+' '+cite(f.src)).join('<br>')}</p></li>`).join('')}</ul>${c.masked?`<small>${t('公開版用代號，背後是查得到的公司。','Names are hidden here. Each one stands for a real company we looked up.')}</small>`:''}`,
-    list(ranked(c).map(r=>`<b>${esc(r.x.name)}</b>${t('：',': ')}${r.why.length?t(`差 ${r.why.length} 題（${missing(r.why)}）`,`${r.why.length} unknown (${missing(r.why)})`):t('五題都有答案','all five answered')}`))+`<small>${t('查不到就算沒有答案，不會當成「是」。','If we cannot find it, it counts as unknown, never as a yes.')}</small>`,
-    x?`<p>${t('你選了','You chose')} <b>${esc(x.name)}</b>${t('。要問的是：','. Ask them:')}</p><blockquote>${esc(x.ask)}</blockquote>${blocking(x).map(k=>`<fieldset><legend>${t(say2(MISS[k])+'？','Does it '+{buyer:'place its own orders',category:'sell this kind of product',imports:'import',asia:'buy from Asia',source:'have its own public page'}[k]+'?')}</legend>${[['YES',t('問到了：是','They said yes')],['NO',t('不是','They said no')]].map(([v,w])=>`<button type="button" data-ans="${k}" data-v="${v}">${w}</button>`).join('')}</fieldset>`).join('')||`<p class="ok">${t('五題都有答案，可以聯絡。','All five are answered. You can contact them.')}</p>`}`:`<p>${t('從名單選一家。','Choose a company from the list.')}</p>`)},
+    `<p>${t('每家問五題，看哪家已經有最多答案：','Five questions for each company. Who already has the most answers?')}</p><ul class="known">${ranked(c).map(r=>`<li><b>${esc(r.x.name)}</b><span aria-hidden="true">${Object.keys(MISS).map(k=>`<i class="${r.why.includes(k)?'':'on'}"></i>`).join('')}</span><em>${r.why.length?t(`差 ${r.why.length} 題`,`${r.why.length} unknown`):t('五題都有答案','all five answered')}</em>${r.why.length?`<small>${missing(r.why)}</small>`:''}</li>`).join('')}</ul><small>${t('查不到就算沒有答案，不會當成「是」。','If we cannot find it, it counts as unknown, never as a yes.')}</small>`,
+    x?`<p>${t('你選了','You chose')} <b>${esc(x.name)}</b>${t('。要問的是：','. Ask them:')}</p><blockquote>${esc(x.ask)}</blockquote>${blocking(x).map(k=>`<fieldset><legend>${t(say2(MISS[k])+'？','Does it '+{buyer:'place its own orders',category:'sell this kind of product',imports:'import',asia:'buy from Asia',source:'have its own public page'}[k]+'?')}</legend>${[['YES',t('問到了：是','They said yes')],['NO',t('不是','They said no')]].map(([v,w])=>`<button type="button" data-ans="${k}" data-v="${v}">${w}</button>`).join('')}</fieldset>`).join('')||`<p class="ok">${t('五題都有答案，可以聯絡。','All five are answered. You can contact them.')}</p>`}`:(r=>`<p>${t(`建議先問 <b>${esc(r.x.name)}</b>，它缺的答案最少。你也可以從名單選別家。`,`We suggest <b>${esc(r.x.name)}</b>: it has the fewest answers missing. You can choose another from the list.`)}</p><button type="button" class="gold" data-co="${r.at}">${t('就問這一家','Ask this one')}</button>`)(ranked(c)[0]))},
   contact:()=>three(
     `<p>${t('開口時說這三件事：','Say these three things:')}</p>${list(c.contact.say.map(esc))}`,
     picked(c)?`<p>${t('第一個問題只問這一句：','Then ask only this:')}</p><blockquote>${esc(picked(c).ask)}</blockquote>`:`<p>${t('先到第 1 站選一家公司。','Choose a company at stop 1 first.')}</p>`,
@@ -107,7 +118,7 @@ const VIEW={
     `<div class="fields">${field('price',t('你開的單價','Your unit price'),d)}${field('qty',t('這批數量','Quantity'),esc(c.product.unit))}</div>${items('deal')}`)},
   make:()=>{const d=days(c);return three(
     `<p>${t('三種做法的費用和時間','Cost and time for three routes')} ${cite(c.routes[0].src)}</p>${list(c.routes.map(r=>`<b>${esc(r.name)}</b>${t('：開頭費用',': ')} ${usd(r.setup)}${t('',' up front')}${r.perUnit?t(`，每${esc(c.product.unit)}多 ${usd2(r.perUnit)}`,`, plus ${usd2(r.perUnit)} each`):''}`))}`,
-    `${productionCompare()}<p class="route-timeline-label">${t('已選方案的時程','Selected route timeline')}</p><p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
+    `${productionCompare()}${riskLink()}<p class="route-timeline-label">${t('已選方案的時程','Selected route timeline')}</p><p class="big">${d.total} ${t('天','days')}</p><ol class="legs">${d.legs.map(l=>`<li data-grow="${l[1]}"><b>${l[1]}</b><small>${say2(LEG[l[0]])}</small></li>`).join('')}</ol><small>${t(`從打樣到抵達${esc(c.market.port)}。清關和內陸運送還沒算。`,`From the first sample to arrival in ${esc(c.market.port)}. Customs and local delivery are not included.`)}</small>`,
     pick('route',c.routes,c.choices.route)+items('make')+`<label class="ok-box"><input type="checkbox" data-approved ${c.choices.approved?'checked':''}> ${t('買方已核准樣品，可以開始生產','The buyer has approved the sample. Production can start')}</label>`)},
   ship:()=>{const m=money(c),n=openItems(c).length;return three(
     c.ship.facts.length?list(c.ship.facts.map(f=>esc(f.t)+' '+cite(f.src))):`<p>${t('還沒有查到進口規定。','No import rules found yet.')}</p>`,
@@ -138,6 +149,14 @@ const go=(s,move)=>{stop=s;draw(`nav [data-stop="${s}"]`);if(move) $('article').
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b) return
   const d=b.dataset
+  if(b.id==='lot-open'){
+    b.disabled=true
+    sendLot(currentLot(),zh?'zh':'en').catch(()=>{
+      b.disabled=false
+      say(t('無法開啟草稿，請確認分頁儲存權限或手動輸入。','Draft unavailable. Check tab storage or enter manually.'))
+    })
+    return
+  }
   if(d.stop) return go(d.stop,!b.closest('nav'))
   if(d.co){c.choices.company=c.companies[d.co].name;return draw(`[data-co="${d.co}"]`)}
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
@@ -154,11 +173,11 @@ $('#app').addEventListener('change',e=>{
   draw(`[data-in="${k}"]`)
 })
 
-const mark=name=>{shown=name;for(const b of document.querySelectorAll('[data-case]')) b.setAttribute('aria-pressed',String(name===b.dataset.case||name==='local-'+b.dataset.case))}
-const load=(x,at)=>{const bad=check(x);if(bad.length) throw Error(bad.slice(0,3).join(', '));c=x;stop=at??next(c).stop;draw()}
+const mark=name=>{shown=name;for(const b of document.querySelectorAll('[data-case]')){const on=name===b.dataset.case||name==='local-'+b.dataset.case;b.setAttribute('aria-pressed',String(on));if(on) b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}}
+const load=(x,at,name='')=>{const bad=check(x);if(bad.length) throw Error(bad.slice(0,3).join(', '));c=x;mark(name);stop=at??next(c).stop;draw()}
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f) return
-  try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));mark('');say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
+  try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
 $('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download=c.id+'-'+c.run.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 const LABEL={goods:['工廠單價（美元）','factory price (US$)'],price:['你開的單價（美元）','your price (US$)'],qty:['數量','quantity'],packing:['每件包裝（美元）','packing each (US$)'],cbmPerUnit:['每件體積（立方米）','volume each (m³)'],freightPerCbm:['每立方米海運（美元）','sea freight per m³ (US$)'],papers:['文件和報關（美元）','papers and customs (US$)'],test:['檢驗（美元）','testing (US$)'],shelf:['零售價','shelf price'],tax:['當地稅（%）','local tax (%)'],shopShare:['零售商毛利（%）','shop margin (%)'],importerShare:['進口商毛利（%）','importer margin (%)'],duty:['關稅（%）','duty (%)'],fx:['匯率','exchange rate'],approveDays:['買方核准（天）','approval (days)'],seaDays:['海運（天）','sea (days)']}
@@ -176,7 +195,7 @@ $('#print').onclick=()=>{
 
 const file=name=>`cases/${name}${zh?'':'.en'}.json?v=1`
 async function show(name,keep){
-  try{const r=await fetch(file(name));if(!r.ok) throw Error();const x=await r.json();if(keep) keep(x);load(x,keep?stop:undefined);mark(name)}
+  try{const r=await fetch(file(name));if(!r.ok) throw Error();const x=await r.json();if(keep) keep(x);load(x,keep?stop:params.get('stop')==='make'&&name===params.get('case')?'make':undefined,name)}
   catch{mark('');$('#app').innerHTML=`<p>${t('這個案件檔打不開。','This case did not open.')} <a href="./?lang=${zh?'zh':'en'}">${t('看示範案件','See the sample cases')}</a></p>`}
 }
 
@@ -202,7 +221,7 @@ $('#lang').onclick=async()=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
     x.choices={...old.choices,company:at<0?null:x.companies[at].name}
     x.companies.forEach((y,i)=>{for(const k of ['buyer','category','imports','asia','source']) y[k]=old.companies[i][k]})
-    for(const k in old.inputs) if(old.inputs[k].v!==x.inputs[k].v) x.inputs[k]={v:old.inputs[k].v,basis:'yours',note:''}
+    for(const k in old.inputs) if(old.inputs[k].basis==='yours'||old.inputs[k].v!==x.inputs[k].v) x.inputs[k]={v:old.inputs[k].v,basis:'yours',note:''}
   })
   $('#lang').focus({preventScroll:true})
 }
@@ -214,7 +233,7 @@ f.addEventListener('submit',e=>e.preventDefault())
 $('#new').onclick=()=>{tell('');mine.showModal()}
 mine.querySelector('[data-shut]').onclick=()=>mine.close()
 mine.addEventListener('close',()=>{f.elements.key.value=''})
-const take=answer=>{const r=read(answer,given(),zh);load(r.c);mark('');mine.close()
+const take=answer=>{const r=read(answer,given(),zh);load(r.c);mine.close()
   say(t(`完成。${r.dropped?`有 ${r.dropped} 家沒附來源，沒有放進來。`:''}公司和數字都要再查證。`,`Done. ${r.dropped?`Left out for having no source: ${r.dropped}. `:''}Check every company and number yourself.`))}
 $('#copy').onclick=async()=>{if(!f.reportValidity()) return
   const x=instruction(given(),zh);$('#prompt').value=x;$('#prompt').hidden=false

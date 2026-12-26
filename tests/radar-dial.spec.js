@@ -1,7 +1,11 @@
 import {expect,test} from '@playwright/test'
+import { fullDesk } from './radar-full-desk.js'
+
+test.use(fullDesk)
 
 const home='/prototype/trade-radar/?guide=0&lang='
-const dots=page=>page.evaluate(async()=>{const m=await import(document.querySelector('script[src^="app.js"]').src.replace(/app\.js.*/,'radar-dial.js?v=2'));return m.spots()})
+// Import the very file the page loaded (its version code changes with its content); any other address is a second, empty copy.
+const dots=page=>page.evaluate(async()=>{const m=await import(performance.getEntriesByType('resource').find(e=>e.name.includes('/radar-dial.js')).name);return m.spots()})
 const rested=page=>expect(page.locator('.dial')).toHaveAttribute('data-state','rest',{timeout:9000})
 
 for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`The radar stands where the list stands, and moves when a term changes · ${width} ${lang}`,async({page})=>{
@@ -88,7 +92,7 @@ for(const [width,least] of [[1440,3],[500,2],[390,2]]) test(`The front-runners c
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto(home+'zh')
   const look=()=>page.evaluate(async()=>{
-    const m=await import(document.querySelector('script[src^="app.js"]').src.replace(/app\.js.*/,'radar-dial.js?v=2')), at=s=>{const e=document.querySelector(s);return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+    const m=await import(performance.getEntriesByType('resource').find(e=>e.name.includes('/radar-dial.js')).name), at=s=>{const e=document.querySelector(s);return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
     return {names:m.names(),caption:at('.dial p'),wide:document.querySelector('.dial canvas').clientWidth}
   })
   for(let i=0;i<6;i++){

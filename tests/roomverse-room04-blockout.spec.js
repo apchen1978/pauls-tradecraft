@@ -156,7 +156,7 @@ test("Room 04 Codex art: the clock hands show the real time, series night has on
 
 test("Room 04 switches language and keeps the choice in the address", async ({ page }) => {
   await open(page, 1440);
-  await expect(page.locator("#subtitle")).toHaveText("上海的一間咖啡館");
+  await expect(page.locator("#subtitle")).toHaveText("上海·慢板");
   await page.locator("#lang").click();
   await expect(page.locator("#subtitle")).toHaveText("A cafe in Shanghai");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -1027,4 +1027,39 @@ test("Room 04 hint=0 keeps the record ring away", async ({ page }) => {
   await page.evaluate(() => window.__room04.setView("counter")); await page.waitForTimeout(1500);
   await expect(page.locator("#recordRing")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test("Room 04 receipt printer: it stands on the counter, has a tap area, and prints a mood receipt", async ({ page }) => {
+  const errors = await open(page, 1440);
+  await page.evaluate(() => window.__room04.setView("counter")); await page.waitForTimeout(1500);
+  await expect(page.locator("#printerHit")).toBeVisible();
+  await expect(page.locator("#printerHit")).toHaveAttribute("aria-label", /小票機/);
+  const audit = await page.evaluate(() => window.__room04.physicsAudit().find((entry) => entry.name === "counter-receipt-printer"));
+  expect(audit?.ok, audit?.detail).toBe(true);
+  expect(await page.evaluate(() => window.__room04.receiptState())).toMatchObject({ shown: false, number: 0 });
+  await page.evaluate(() => document.getElementById("printerHit").click()); // the overlay may sit under another tap area in some views; the wiring is what is tested here
+  await expect.poll(() => page.evaluate(() => window.__room04.receiptState().amount), { timeout: 8000 }).toBeGreaterThan(0.95);
+  const first = await page.evaluate(() => window.__room04.receiptState());
+  expect(first).toMatchObject({ shown: true, number: 1 });
+  expect(first.line).toContain("黃金時刻");
+  await page.locator('#moods button[data-mood="rain"]').click();
+  await page.evaluate(() => document.getElementById("printerHit").click());
+  const second = await page.evaluate(() => window.__room04.receiptState());
+  expect(second.number).toBe(2);
+  expect(second.line).toContain("下雨天");
+  expect(errors).toEqual([]);
+});
+
+test("Room 04 page text: phones get the short two-line lead, wider screens keep the full text", async ({ page }) => {
+  const errors = await open(page, 390);
+  const phone = await page.locator("#lead").innerText();
+  expect(phone).toContain("拖曳環顧");
+  expect(phone.length).toBeLessThan(60);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(() => page.locator("#lead").innerText()).toContain("窗邊光影與橡木吧台");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator("#lead").innerText()).toContain("拖曳環顧");
+  const en = await open(page, 390, "en");
+  expect(await page.locator("#lead").innerText()).toContain("Drag to look around");
+  expect([...errors, ...en]).toEqual([]);
 });

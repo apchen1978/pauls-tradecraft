@@ -684,6 +684,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const afterFirstFrame = [];
   const catRef = { group: null, setSun: null }; // the cat, once it has loaded; setSun(level 0..1) is set by the cat corner and called by the mood code
   let tabletRig = null; // its lit screen and pulse, built with the lounge
+  let printerRig = null; // the counter's receipt printer: print(), screen(), state() (2026-12-26)
   let phoneScreen = null; // the phone on the side table: one lit line per mood, and nothing to tap (Paul: keep it lighter than the tablet)
   const atlasRef = { mesh: null, scan: null, half: null }; // the scan-code and latte atlas: its latte half is drawn on the marble Lounge cup (set when the Lounge is built)
   const tabletRef = { at: null }; // the tablet on the marble lounge table: where it lies (set where the table is built)
@@ -726,7 +727,24 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85 }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xbfa77e, map: brushedSteel, roughness: 0.3, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.006, metalness: 0.92, emissive: 0x2a2010, emissiveIntensity: 0.3 }), // Paul 2026-11-18: the checkout stand, a light brushed champagne metal like a retail tablet stand
-    stone: new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.44 }),
+    stone: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.32 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vStoneWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvStoneWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vStoneWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _warp = sin(vStoneWP.x * 9.5 - vStoneWP.z * 7.8) * .65 + cos(vStoneWP.x * 18. + vStoneWP.z * 14.) * .28;
+            float _v1 = 1. - smoothstep(.0, .14, abs(sin(vStoneWP.x * 6.2 + vStoneWP.z * 4.9 + _warp * 1.35)));
+            float _v2 = 1. - smoothstep(.0, .18, abs(sin(vStoneWP.x * 11.4 - vStoneWP.z * 8.6 - _warp * .95)));
+            float _cloud = .5 + .5 * sin(vStoneWP.x * 4.1 - vStoneWP.z * 3.6 + _warp * .7);
+            vec3 _marble = mix(vec3(.94, .925, .905), vec3(1.), _cloud);
+            _marble = mix(_marble, vec3(.72, .69, .655), clamp(_v1 * .52 + _v2 * .26, 0., .64));
+            diffuseColor.rgb *= _marble;`);
+      };
+      mat.customProgramCacheKey = () => "room04-stone-marble-vein-v2";
+      return mat;
+    })(),
     trim: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.7 }),
     chalk: new THREE.MeshStandardMaterial({ color: COLORS.chalk, roughness: 0.95 }),
     plant: new THREE.MeshStandardMaterial({ color: COLORS.plant, roughness: 0.9 }),
@@ -750,25 +768,79 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     robotBody: new THREE.MeshPhysicalMaterial({ color: 0xf7f5ef, roughness: 0.30, clearcoat: 1, clearcoatRoughness: 0.10 }),
     robotDark: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.30, metalness: 0.70 }),
     robotGlow: new THREE.MeshBasicMaterial({ vertexColors: true }),
-    scarf: new THREE.MeshStandardMaterial({ color: 0x66763f, roughness: 0.92 }),
+    scarf: new THREE.MeshPhysicalMaterial({ color: 0x66763f, roughness: 0.90, bumpMap: fabric.bump, bumpScale: 1.5, sheen: 0.55, sheenRoughness: 0.70, sheenColor: new THREE.Color(0xd5dab8) }),
     coffee: new THREE.MeshStandardMaterial({ color: 0x3b2418, roughness: 0.35 }),
     mugGlaze: new THREE.MeshStandardMaterial({ color: 0xb0533c, roughness: 0.30 }), // Room 03's brick-red glaze (the record-corner mug)
     warm: new THREE.MeshBasicMaterial({ color: 0xffe0aa }),
   });
   Object.assign(materials, {
     // The new lamps: one translucent glowing material coloured per part with vertex colours (leaves, globes, rings), and a woven bamboo one.
-    lampGlow: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.55, emissive: 0xffc77a, emissiveIntensity: 0.12, transparent: true, opacity: 0.93, side: THREE.DoubleSide, depthWrite: false }),
+    lampGlow: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.74, emissive: 0xffb866, emissiveIntensity: 0.12, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vLampWN;\nvarying vec3 vLampWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvLampWN = normalize(mat3(modelMatrix) * objectNormal);\nvLampWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vLampWN;\nvarying vec3 vLampWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _paperFibre = .93 + .07 * sin(vLampWP.y * 260. + vLampWP.x * 140. + vLampWP.z * 110.);
+            float _topShade = smoothstep(-.15, .55, vLampWN.y);
+            float _coreMask = step(.93, vColor.b);
+            diffuseColor.rgb *= mix(mix(vec3(1., .96, .88), vec3(.78, .70, .58), _topShade) * _paperFibre, vec3(1.), _coreMask);`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            float _under = smoothstep(.35, -.42, vLampWN.y);
+            float _coreOrb = step(.93, vColor.b);
+            float _paperWeave = .92 + .08 * sin(vLampWP.y * 260. + vLampWP.x * 140. + vLampWP.z * 110.);
+            vec3 _tierTint = mix(vec3(.16, .10, .05), vec3(.86, .62, .34), _under);
+            totalEmissiveRadiance *= mix(_tierTint * _paperWeave, vec3(1.12, .88, .58), _coreOrb);`);
+      };
+      mat.customProgramCacheKey = () => "room04-paper-ring-pendant-v2";
+      return mat;
+    })(),
     floorShade: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, map: makeLinenShadeTexture(), roughness: 0.92, emissive: 0xffc77a, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     bamboo: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: makeBambooTexture(), roughness: 0.85, emissive: 0xffb866, emissiveIntensity: 0.1, side: THREE.DoubleSide }),
     pendantShade: new THREE.MeshStandardMaterial({ color: 0xd9bb82, roughness: 0.85, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
-    sconceGlow: new THREE.MeshStandardMaterial({ color: 0xf3e2c2, roughness: 0.8, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide }),
+    sconceGlow: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2, map: makeLinenShadeTexture(), roughness: 0.88, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vSconceWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvSconceWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vSconceWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _sh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
+            float _hem = smoothstep(0., .12, _sh) * smoothstep(1., .88, _sh);
+            diffuseColor.rgb *= mix(vec3(.86, .78, .68), vec3(1., .97, .92), _hem);`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            float _bh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
+            float _bulb = exp(-pow((_bh - .44) * 2.2, 2.));
+            float _slub = .95 + .05 * sin(vSconceWP.y * 300. + vSconceWP.z * 180.);
+            vec3 _hue = mix(vec3(.46, .30, .16), vec3(.90, .74, .52), _bulb);
+            totalEmissiveRadiance *= _hue * (.26 + .62 * _bulb) * _slub;`);
+      };
+      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v1";
+      return mat;
+    })(),
     leather: new THREE.MeshStandardMaterial({ color: 0xb5583a, roughness: 0.5 }),
     leatherBlack: new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.6 }),
     kraft: new THREE.MeshStandardMaterial({ color: 0xc9a272, roughness: 0.85 }),
     lid: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.6 }),
     tablet: new THREE.MeshStandardMaterial({ color: 0x1d2a33, roughness: 0.25, emissive: 0x9fc5d6, emissiveIntensity: 0.35 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xe2bd74, roughness: 0.3, metalness: 0.78, emissive: 0x4d3812, emissiveIntensity: 0.7 }), // metalness 1 rendered black here (nothing but the small reflection map to light it), so a little diffuse stays
-    paleOak: new THREE.MeshStandardMaterial({ color: 0xd8b886, roughness: 0.6 }), // Paul 2026-11-22: the pale, silky oak of the curved-back bar stools
+    paleOak: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xd8b886, roughness: 0.58 }); // Paul 2026-11-22: the pale, silky oak of the curved-back bar stools
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vPaleWP;\nvarying vec3 vPaleWN;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvPaleWP = (modelMatrix * vec4(transformed, 1.)).xyz;\nvPaleWN = normalize(mat3(modelMatrix) * objectNormal);");
+        sh.fragmentShader = "varying vec3 vPaleWP;\nvarying vec3 vPaleWN;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _horiz = smoothstep(.35, .85, abs(vPaleWN.y));
+            float _ring = mix(vPaleWP.x * 78. + vPaleWP.z * 78. + sin(vPaleWP.y * 16.) * 2.2, vPaleWP.x * 46. + sin(vPaleWP.z * 28.) * 1.8, _horiz);
+            float _grain = .5 + .5 * sin(_ring + sin(_ring * .35) * 1.4);
+            float _pore = .5 + .5 * sin(vPaleWP.y * 190. + vPaleWP.x * 160.);
+            diffuseColor.rgb *= mix(.90, 1.06, _grain * .78 + _pore * .22);`);
+      };
+      mat.customProgramCacheKey = () => "room04-pale-oak-grain-v1";
+      return mat;
+    })(),
     cane: new THREE.MeshStandardMaterial({ color: 0xcaa66b, roughness: 0.85, bumpMap: makeCaneBumpTexture(), bumpScale: 0.018 }),
     bentwood: new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.55 }),
     loungeSeat: new THREE.MeshPhysicalMaterial({ color: LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0], vertexColors: true, roughness: 0.93, map: fabric.map, bumpMap: fabric.bump, bumpScale: 2.8, sheen: 0.65, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xf1e2cb) }),
@@ -809,7 +881,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     leafDark: new THREE.MeshStandardMaterial({ color: 0x3f6a33, roughness: 0.8, side: THREE.DoubleSide }),
     bloom: new THREE.MeshStandardMaterial({ color: 0xf3f1e6, roughness: 0.9 }),
     soil: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
-    pot: new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.6 }),
+    pot: (() => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.44 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = "varying vec3 vPotWP;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvPotWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
+        sh.fragmentShader = "varying vec3 vPotWP;\n" + sh.fragmentShader
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            float _wheel = .975 + .025 * sin(vPotWP.y * 145.);
+            float _speck = smoothstep(.78, .96, sin(vPotWP.x * 310. + vPotWP.y * 190.) * cos(vPotWP.z * 290. - vPotWP.y * 230.));
+            float _base = mix(.86, 1.03, smoothstep(.02, .44, vPotWP.y));
+            diffuseColor.rgb *= _wheel * _base * mix(1., .84, _speck * .45);`);
+      };
+      mat.customProgramCacheKey = () => "room04-stoneware-pot-v1";
+      return mat;
+    })(),
     iron: new THREE.MeshStandardMaterial({ color: 0x25272a, roughness: 0.5, metalness: 0.35 }),
     water: new THREE.MeshStandardMaterial({ color: 0xcfe0e4, roughness: 0.05, transparent: true, opacity: 0.45, depthWrite: false }),
   });
@@ -906,7 +992,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       diffuseColor.a = .075 + .34 * grazing * grazing + .09 * strip;
       #include <opaque_fragment>`);
   };
-  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.48, frame: 0.5, black: 0.32, iron: 0.55 };
+  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, pot: 0.42, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.62, frame: 0.5, black: 0.32, iron: 0.55 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -1263,24 +1349,42 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       add("machine-panel-face", new THREE.PlaneGeometry(0.225, 0.094).rotateX(screenTilt).translate(mx + lift.x, screenY + lift.y, screenZ + lift.z), new THREE.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.25, color: 0x888888 }), 0, 0, 0, { cast: false });
     }
     for (const dx of [-0.17, 0.17]) part("warm", new THREE.SphereGeometry(0.008, 8, 6).translate(mx + dx, y0 + H - 0.025, front + 0.011), { tile: 1 });
-    // Front face: two group heads with portafilters (black handles pointing at the room), a gauge and four buttons.
+    // Front face: two group heads with portafilters (turned walnut handles pointing at the room), a cream-dial gauge and chrome-ringed brew buttons.
+    const portafilterHandle = (from, to) => {
+      const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), len = dir.length();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      const grip = weldSmooth(new THREE.LatheGeometry([
+        [0.007, 0], [0.011, 0.014], [0.0125, 0.036], [0.0155, len * 0.76], [0.015, len * 0.92], [0.010, len], [0.0005, len],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 16)).applyQuaternion(q).translate(...from);
+      part("oakDark", grip, { tile: 1 });
+      part("steel", new THREE.CylinderGeometry(0.012, 0.010, 0.016, 14).translate(0, 0.008, 0).applyQuaternion(q).translate(...from), { tile: 1 });
+      part("gold", new THREE.CylinderGeometry(0.011, 0.0125, 0.006, 14).translate(0, len - 0.004, 0).applyQuaternion(q).translate(...from), { tile: 1 });
+    };
     for (const dx of [-0.17, 0.17]) {
-      part("steel", new THREE.CylinderGeometry(0.034, 0.034, 0.05, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.02), { tile: 1 });
+      part("steel", new THREE.CylinderGeometry(0.036, 0.036, 0.052, 24).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.02), { tile: 1 });
+      part("steel", new THREE.TorusGeometry(0.036, 0.003, 6, 24).translate(mx + dx, y0 + 0.27, front + 0.046), { tile: 1 });
       part("black", new THREE.CylinderGeometry(0.031, 0.027, 0.03, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.265, front + 0.06), { tile: 1 });
-      if (dx < 0) part("black", rodGeometry([mx + dx, y0 + 0.265, front + 0.07], [mx + dx - 0.045, y0 + 0.22, front + 0.19], 0.012), { tile: 1 });
-      for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.222, front + 0.058], [mx + dx + sx, y0 + 0.195, front + 0.078], 0.004, 6), { tile: 1 });
+      if (dx < 0) portafilterHandle([mx + dx, y0 + 0.265, front + 0.072], [mx + dx - 0.048, y0 + 0.218, front + 0.205]);
+      for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.222, front + 0.058], [mx + dx + sx, y0 + 0.195, front + 0.078], 0.0042, 6), { tile: 1 });
     }
-    // The second portafilter rests on a side cradle, at the same slight downward angle.
+    // The second portafilter rests on a side cradle, with a matching turned walnut handle.
     slab("steel", [mx + 0.24, mx + 0.34], [y0 + 0.13, y0 + 0.138], [front + 0.04, front + 0.11], { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.018, 16).rotateX(Math.PI / 2).translate(mx + 0.29, y0 + 0.15, front + 0.08), { tile: 1 });
-    part("black", rodGeometry([mx + 0.29, y0 + 0.15, front + 0.08], [mx + 0.315, y0 + 0.10, front + 0.19], 0.011), { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.034, 0.034, 0.014, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.006), { tile: 1 });
-    part("black", new THREE.CylinderGeometry(0.028, 0.028, 0.004, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.014), { tile: 1 });
-    part("steel", rodGeometry([mx - 0.27, y0 + 0.31, front + 0.018], [mx - 0.257, y0 + 0.327, front + 0.019], 0.002, 5), { tile: 1 });
-    for (let i = 0; i < 4; i++) part("black", new THREE.CylinderGeometry(0.01, 0.01, 0.008, 12).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.004), { tile: 1 });
-    // Steam wand at the front right corner: a tap on the front, a tube that runs out and down, a tip in the milk pitcher the barista holds.
-    part("black", new THREE.SphereGeometry(0.014, 12, 8).translate(mx + W / 2 - 0.05, y0 + 0.25, front + 0.01), { tile: 1 });
+    part("steel", new THREE.CylinderGeometry(0.028, 0.026, 0.020, 18).rotateX(Math.PI / 2).translate(mx + 0.29, y0 + 0.15, front + 0.08), { tile: 1 });
+    portafilterHandle([mx + 0.29, y0 + 0.15, front + 0.088], [mx + 0.318, y0 + 0.098, front + 0.205]);
+    // Dual-look Italian pressure gauge: chrome barrel, brass bezel ring, ivory dial face, dark indicator needle and center pin.
+    part("steel", new THREE.CylinderGeometry(0.035, 0.035, 0.014, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.006), { tile: 1 });
+    part("gold", new THREE.TorusGeometry(0.032, 0.0028, 6, 24).translate(mx - 0.27, y0 + 0.31, front + 0.014), { tile: 1 });
+    part("paper", new THREE.CylinderGeometry(0.029, 0.029, 0.003, 24).rotateX(Math.PI / 2).translate(mx - 0.27, y0 + 0.31, front + 0.0135), { tile: 1 });
+    part("black", rodGeometry([mx - 0.27, y0 + 0.31, front + 0.016], [mx - 0.252, y0 + 0.326, front + 0.0165], 0.0018, 5), { tile: 1 });
+    part("gold", new THREE.SphereGeometry(0.0035, 8, 6).translate(mx - 0.27, y0 + 0.31, front + 0.0165), { tile: 1 });
+    for (let i = 0; i < 4; i++) {
+      part("steel", new THREE.CylinderGeometry(0.0125, 0.013, 0.006, 14).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.003), { tile: 1 });
+      part("black", new THREE.CylinderGeometry(0.009, 0.009, 0.009, 12).rotateX(Math.PI / 2).translate(mx - 0.1 + i * 0.07, y0 + 0.33, front + 0.006), { tile: 1 });
+    }
+    // Steam wand at the front right corner: swivel collar, cool-touch rubber grip sleeve, stainless wand and tip in the milk pitcher.
+    part("steel", new THREE.SphereGeometry(0.015, 12, 8).translate(mx + W / 2 - 0.05, y0 + 0.25, front + 0.01), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 - 0.05, y0 + 0.25, front + 0.01], [mx + W / 2 + 0.02, y0 + 0.25, front + 0.06], 0.0065), { tile: 1 });
+    part("black", rodGeometry([mx + W / 2 + 0.018, y0 + 0.25, front + 0.058], [mx + W / 2 + 0.028, y0 + 0.205, front + 0.094], 0.0095), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 + 0.02, y0 + 0.25, front + 0.06], [mx + W / 2 + 0.035, y0 + 0.17, front + 0.12], 0.006), { tile: 1 });
     part("steel", rodGeometry([mx + W / 2 + 0.035, y0 + 0.17, front + 0.12], [mx + W / 2 + 0.04, y0 + 0.13, front + 0.125], 0.0052), { tile: 1 });
     // Drip tray with a grille, and four feet.
@@ -1334,12 +1438,26 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // Cards 58 + 53 P2: a workable service run between grinder, wash area, prep cups and small glassware.
   {
     const z = BACK + 0.25, y = barTop;
-    // Knock box, tamper and brush sit in the small gap between the grinder and machine.
-    part("black", new THREE.CylinderGeometry(0.055, 0.06, 0.09, 14).translate(-1.69, y + 0.045, z + 0.03), { tile: 1 });
-    part("steel", rodGeometry([-1.73, y + 0.07, z - 0.015], [-1.65, y + 0.07, z + 0.075], 0.005, 6), { tile: 1 });
-    part("steel", new THREE.CylinderGeometry(0.026, 0.026, 0.009, 14).translate(-1.72, y + 0.005, z - 0.12), { tile: 1 });
-    part("black", new THREE.CylinderGeometry(0.013, 0.016, 0.055, 12).translate(-1.72, y + 0.038, z - 0.12), { tile: 1 });
-    part("oak", rodGeometry([-1.57, y + 0.006, z - 0.12], [-1.48, y + 0.006, z - 0.13], 0.003, 5), { tile: 1 });
+    // Knock box, turned walnut tamper and bristle brush on a silicone tamping mat between the grinder and espresso machine.
+    const matY = y + 0.004;
+    slab("black", [-1.86, -1.60], [y, matY], [z - 0.16, z + 0.12], { tile: 1 });
+    registerSupport("tamping-mat-on-backbar", "rest", { base: { x: -1.73, y, z: z - 0.02, radius: 0.12 }, surface: backBarSupport });
+    // Hollow knock box with a dark coffee-puck bed and rubber-sleeved knock bar.
+    part("black", weldSmooth(new THREE.LatheGeometry([
+      [0, 0], [0.054, 0], [0.060, 0.012], [0.057, 0.092], [0.052, 0.095], [0.050, 0.088], [0.050, 0.032], [0, 0.032],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 20)).translate(-1.73, matY, z + 0.04), { tile: 1 });
+    part("steel", new THREE.TorusGeometry(0.054, 0.0024, 6, 24).rotateX(Math.PI / 2).translate(-1.73, matY + 0.094, z + 0.04), { tile: 1 });
+    part("beans", new THREE.CylinderGeometry(0.048, 0.048, 0.012, 16).translate(-1.73, matY + 0.038, z + 0.04), { tile: 1 });
+    part("black", rodGeometry([-1.78, matY + 0.074, z - 0.002], [-1.68, matY + 0.074, z + 0.082], 0.0065, 8), { tile: 1 });
+    // Polished steel tamper with turned walnut handle.
+    part("steel", new THREE.CylinderGeometry(0.029, 0.029, 0.011, 20).translate(-1.77, matY + 0.0055, z - 0.105), { tile: 1 });
+    part("oakDark", weldSmooth(new THREE.LatheGeometry([
+      [0.011, 0], [0.010, 0.016], [0.018, 0.044], [0.017, 0.064], [0.009, 0.074], [0.0005, 0.076],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 16)).translate(-1.77, matY + 0.011, z - 0.105), { tile: 1 });
+    // Counter sweep brush: oak handle with flared pale bristle fan.
+    part("oak", rodGeometry([-1.67, matY + 0.006, z - 0.11], [-1.62, matY + 0.006, z - 0.125], 0.0045, 6), { tile: 1 });
+    part("steel", rodGeometry([-1.63, matY + 0.006, z - 0.122], [-1.615, matY + 0.006, z - 0.126], 0.0055, 6), { tile: 1 });
+    part("kraft", new THREE.ConeGeometry(0.011, 0.024, 10).rotateZ(Math.PI / 2 + 0.25).translate(-1.605, matY + 0.007, z - 0.128), { tile: 1 });
     // Pour-over kettle on a small induction hob, to the right of the barista robot, kept behind the visitor counter (Paul 2026-12-21: the little stove right of the record player, finer).
     // The hob is a 26 x 22 cm black body with a slim steel rim and front trim, four feet, two thin burner rings, a steel knob and a small lit dot; the gooseneck kettle stands on it: a belly with a base ring and a
     // steel band, a long arched spout, a lid with a wooden knob and a black handle held by two rivets.
@@ -1363,11 +1481,74 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       part("black", new THREE.TorusGeometry(0.044, 0.0065, 6, 20, Math.PI).rotateZ(-Math.PI / 2).translate(hx + 0.058, hy + 0.066, z), { tile: 1 }); // the handle
       for (const dy of [0.03, 0.102]) part("steel", new THREE.SphereGeometry(0.0045, 8, 6).translate(hx + 0.064, hy + dy, z), { tile: 1 }); // its two rivets
     }
-    part("glass", new THREE.CylinderGeometry(0.038, 0.044, 0.08, 14, 1, true).translate(0.36, y + 0.04, z), { tile: 1 });
-    part("steel", new THREE.ConeGeometry(0.052, 0.07, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.125, z), { tile: 1 });
-    part("paper", new THREE.ConeGeometry(0.044, 0.063, 14, 1, true).rotateX(Math.PI).translate(0.36, y + 0.13, z), { tile: 1 });
-    // Cups progress from espresso to mug; the third is glass. Handles face right but each leans its own few degrees (Paul 2026-12-14: more natural), and no two are on the same line.
-    for (const [x, scale, material, yaw, dz] of [[0.58, 0.9, "ceramic", 0.2, 0.004], [0.72, 1.1, "ceramic", -0.3, -0.005], [0.88, 1.22, "glass", 0.35, 0.003], [1.05, 1.32, "ceramic", -0.15, -0.004]]) ceramicCup({ x, y, z: z + dz, scale, saucer: false, spoon: false, material, detail: "small", yaw });
+    // Pour-over station: digital coffee scale, tapered glass range server with brewed coffee, and ribbed cream V60 ceramic dripper.
+    {
+      const px = 0.38, scaleH = 0.015, sy = y + scaleH;
+      slab("black", [px - 0.065, px + 0.065], [y, sy - 0.002], [z - 0.072, z + 0.072], { tile: 1 });
+      slab("steel", [px - 0.056, px + 0.056], [sy - 0.002, sy], [z - 0.056, z + 0.048], { tile: 1 });
+      slab("visor", [px - 0.045, px + 0.045], [sy - 0.002, sy + 0.0005], [z + 0.052, z + 0.068], { tile: 1 });
+      part("warm", new THREE.BoxGeometry(0.028, 0.001, 0.004).translate(px, sy + 0.0006, z + 0.06), { tile: 1 });
+      registerSupport("pourover-scale-on-backbar", "rest", { base: { x: px, y, z, radius: 0.065 }, surface: backBarSupport });
+      // Tapered glass carafe with curved handle and amber-dark coffee brew inside.
+      part("glass", weldSmooth(new THREE.LatheGeometry([
+        [0, 0.001], [0.045, 0.001], [0.051, 0.012], [0.049, 0.042], [0.038, 0.082], [0.039, 0.094], [0.042, 0.097], [0.037, 0.097], [0.035, 0.082],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 24)).translate(px, sy, z), { tile: 1 });
+      part("glass", tubeGeometry([[px + 0.038, sy + 0.082, z], [px + 0.064, sy + 0.076, z], [px + 0.066, sy + 0.044, z], [px + 0.049, sy + 0.022, z]], 0.0042, 12, 6), { tile: 1 });
+      part("coffee", new THREE.LatheGeometry([[0, 0.003], [0.047, 0.005], [0.047, 0.038], [0, 0.038]].map(([r, h]) => new THREE.Vector2(r, h)), 20).translate(px, sy, z), { tile: 1 });
+      // Fluted ceramic V60 dripper with collar base, handle ring, folded paper filter and dark coffee grounds bed.
+      const dy = sy + 0.095;
+      part("ceramic", new THREE.CylinderGeometry(0.047, 0.048, 0.006, 24).translate(px, dy + 0.003, z), { tile: 1 });
+      part("ceramic", weldSmooth(new THREE.LatheGeometry([
+        [0.015, 0.004], [0.054, 0.066], [0.056, 0.068], [0.051, 0.068], [0.013, 0.006],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 24)).translate(px, dy, z), { tile: 1 });
+      part("ceramic", new THREE.TorusGeometry(0.018, 0.0038, 6, 16, Math.PI * 1.4).rotateZ(-Math.PI * 0.7).translate(px + 0.048, dy + 0.042, z), { tile: 1 });
+      part("paper", new THREE.ConeGeometry(0.054, 0.074, 20, 1, true).rotateX(Math.PI).translate(px, dy + 0.042, z), { tile: 1 });
+      part("beans", new THREE.CylinderGeometry(0.032, 0.016, 0.016, 16).translate(px, dy + 0.032, z), { tile: 1 });
+    }
+    // Charcoal silicone barista prep mat with drainage ribs so the white ceramic prep cups read crisply off the marble back bar.
+    const prepMatY = y + 0.004;
+    slab("black", [0.51, 1.13], [y, prepMatY], [z - 0.082, z + 0.082], { tile: 1 });
+    for (const bx of [0.51, 1.124]) slab("black", [bx, bx + 0.006], [prepMatY, prepMatY + 0.0025], [z - 0.082, z + 0.082], { tile: 1 });
+    for (const bz of [z - 0.082, z + 0.076]) slab("black", [0.51, 1.13], [prepMatY, prepMatY + 0.0025], [bz, bz + 0.006], { tile: 1 });
+    for (let r = 0; r < 3; r++) {
+      const rz = z - 0.034 + r * 0.034;
+      slab("black", [0.525, 1.115], [prepMatY, prepMatY + 0.0008], [rz - 0.002, rz + 0.002], { tile: 1 });
+    }
+    registerSupport("barista-prep-mat-on-backbar", "rest", { base: { x: 0.82, y, z, radius: 0.08 }, surface: backBarSupport });
+    // Natural barista prep layout: (1) two nested espresso demitasses stacked on the left, (2) a wide tulip latte bowl resting upside-down to drain, (3) a smooth glass tasting cup, and (4) a straight-sided mug on the right.
+    {
+      const addPrepCup = (pts, segs, cx, cy, cz, { mat = "ceramic", flip = false, handlePts = null, yaw = 0 } = {}) => {
+        const g = weldSmooth(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), segs));
+        if (flip) g.rotateX(Math.PI);
+        part(mat, g.translate(cx, cy, cz), { tile: 1 });
+        if (handlePts) {
+          const curve = new THREE.CatmullRomCurve3(handlePts.map(([dx, dy]) => {
+            const hy = flip ? -dy : dy;
+            return new THREE.Vector3(cx + dx * Math.cos(yaw), cy + hy, cz + dx * Math.sin(yaw));
+          }));
+          part(mat, new THREE.TubeGeometry(curve, 14, 0.0042, 8, false), { tile: 1 });
+        }
+      };
+      // 1. Stacked espresso pair (demitasse profile, 24 segments)
+      const espPts = [[0, 0.001], [0.017, 0.001], [0.0195, 0.004], [0.022, 0.012], [0.0275, 0.044], [0.0285, 0.049], [0.0268, 0.051], [0.0245, 0.049], [0.020, 0.015], [0.015, 0.009], [0, 0.009]];
+      const espGrip = [[0.026, 0.041], [0.040, 0.042], [0.048, 0.033], [0.046, 0.020], [0.036, 0.014], [0.023, 0.017]];
+      addPrepCup(espPts, 24, 0.585, prepMatY, z + 0.008, { handlePts: espGrip, yaw: 0.42 });
+      addPrepCup(espPts, 24, 0.587, prepMatY + 0.030, z + 0.005, { handlePts: espGrip, yaw: -0.48 });
+
+      // 2. Inverted wide-bowl latte cup draining rim-down on the mat
+      const lattePts = [[0, 0.002], [0.021, 0.002], [0.0225, 0.0004], [0.025, 0.0004], [0.0265, 0.004], [0.035, 0.017], [0.043, 0.036], [0.0455, 0.054], [0.045, 0.058], [0.0428, 0.059], [0.0408, 0.057], [0.0385, 0.038], [0.030, 0.020], [0.021, 0.012], [0, 0.011]];
+      const latteGrip = [[0.042, 0.048], [0.056, 0.050], [0.065, 0.041], [0.063, 0.027], [0.051, 0.019], [0.036, 0.021]];
+      addPrepCup(lattePts, 24, 0.77, prepMatY + 0.059, z - 0.007, { flip: true, handlePts: latteGrip, yaw: 2.38 });
+
+      // 3. Smooth 24-segment flared glass tasting cup (handleless, with thick glass base)
+      const glassPts = [[0, 0.001], [0.024, 0.001], [0.0255, 0.004], [0.030, 0.058], [0.0325, 0.064], [0.0305, 0.0655], [0.0285, 0.0635], [0.0245, 0.014], [0.020, 0.010], [0, 0.010]];
+      addPrepCup(glassPts, 24, 0.945, prepMatY, z + 0.012, { mat: "glass" });
+
+      // 4. Straight-sided cylindrical stoneware mug on the right
+      const mugPts = [[0, 0.001], [0.031, 0.001], [0.0335, 0.004], [0.0345, 0.078], [0.0355, 0.082], [0.0335, 0.0835], [0.0312, 0.0815], [0.030, 0.012], [0.026, 0.008], [0, 0.008]];
+      const mugGrip = [[0.034, 0.068], [0.052, 0.069], [0.059, 0.054], [0.059, 0.032], [0.050, 0.020], [0.033, 0.022]];
+      addPrepCup(mugPts, 24, 1.062, prepMatY, z - 0.008, { handlePts: mugGrip, yaw: 2.72 });
+    }
     for (let i = 0; i < 3; i++) part("ceramic", new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.061, 0.008], [0.062, 0.012]].map(([r, h]) => new THREE.Vector2(r, h)), 16).translate(1.2, y + i * 0.012, z), { tile: 1 });
     part("ceramic", new THREE.CylinderGeometry(0.023, 0.023, 0.075, 12, 1, true).translate(1.34, y + 0.038, z), { tile: 1 });
     for (let i = 0; i < 5; i++) part("steel", rodGeometry([1.33 + i * 0.004, y + 0.015, z], [1.30 + i * 0.01, y + 0.13, z + 0.006], 0.0015, 5), { tile: 1 });
@@ -1390,10 +1571,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     slab("paper", [1.41, 1.52], [y + 0.002, y + 0.009], [z + 0.055, z + 0.14], { tile: 1 });
     // Three water glasses at the far right, spaced away from the wash basin.
     for (const x of [2.28, 2.47, 2.66]) part("glass", new THREE.CylinderGeometry(0.038, 0.031, 0.085, 12, 1, true).translate(x, y + 0.043, z), { tile: 1 });
-    // A dry wiping cloth and two hooks below the menus, above the countertop.
-    for (const x of [0.52, 0.72]) { part("black", rodGeometry([x, 1.4, BACK + 0.018], [x, 1.4, BACK + 0.07], 0.005, 6), { tile: 1 }); }
-    slab("paper", [0.49, 0.56], [1.2, 1.39], [BACK + 0.07, BACK + 0.083]);
-    slab("leafDark", [0.69, 0.77], [1.24, 1.39], [BACK + 0.07, BACK + 0.083]);
+    // Draped, softly pleated barista wiping towels hanging on brass-tipped pegs below the menus.
+    for (const [tx, matKey, stripeKey, drop, phase] of [[0.52, "paper", "scarf", 0.215, 0.4], [0.72, "scarf", "paper", 0.195, 1.9]]) {
+      part("black", new THREE.CylinderGeometry(0.011, 0.012, 0.008, 12).rotateX(Math.PI / 2).translate(tx, 1.40, BACK + 0.012), { tile: 1 });
+      part("black", rodGeometry([tx, 1.40, BACK + 0.014], [tx, 1.40, BACK + 0.058], 0.0045, 8), { tile: 1 });
+      part("gold", new THREE.SphereGeometry(0.007, 10, 6).translate(tx, 1.40, BACK + 0.061), { tile: 1 });
+      const towelGeo = (yStart, yEnd, zBias) => {
+        const g = new THREE.PlaneGeometry(1, 1, 10, 12), pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) * 2; // -1..1 across width
+          const t = 0.5 - pos.getY(i); // 0 at hook, 1 at bottom hem
+          const frac = yStart + t * (yEnd - yStart);
+          const halfW = 0.009 + Math.pow(frac, 0.65) * 0.036;
+          const fold = Math.sin(u * Math.PI * 1.65 + phase) * 0.0075 * Math.pow(frac, 0.8) + Math.cos(u * Math.PI * 2.8 - phase) * 0.0025 * frac;
+          const hangZ = BACK + 0.044 + (1 - Math.pow(frac, 0.5)) * 0.014 + fold + zBias;
+          pos.setXYZ(i, tx + u * halfW, 1.396 - frac * drop, hangZ);
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      part(matKey, towelGeo(0, 1, 0), { tile: 1 });
+      part(stripeKey, towelGeo(0.84, 0.90, 0.0012), { tile: 1 });
+    }
     // A small lidded waste bin sits beside the back bar, outside the robots' floor clearance.
     part("steel", new THREE.CylinderGeometry(0.115, 0.105, 0.34, 16, 1, true).translate(2.75, 0.17, -1.44), { tile: 1 });
     part("black", new THREE.CylinderGeometry(0.118, 0.118, 0.018, 16).translate(2.75, 0.349, -1.44), { tile: 1 });
@@ -1749,9 +1948,34 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const glow = (geometry, hex) => add2("robotGlow", colorize(geometry, hex));
     const CYAN = 0xbff0ff, AMBER = 0xffc15a;
     add2("robotBody", eggGeometry());
-    // Panel seams: a ring under the head, a ring above the hips, and a seam down each side, hairline grooves in dark metal.
+    // Panel seams: a ring under the head, a ring above the hips, and a side seam that terminates flush at the head ring (no overshoot).
     for (const y of [0.075, 0.5]) { const ring = new THREE.TorusGeometry(eggRadius(y) + 0.0015, 0.0013, 4, 40); ring.rotateX(Math.PI / 2); add2("robotDark", ring).position.y = y; }
-    for (const side of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = 0.08 + (i / 14) * 0.46; pts.push(new THREE.Vector3(side * (eggRadius(y) + 0.0015), y, 0)); } add2("robotDark", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0012, 4, false)); }
+    for (const side of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = 0.075 + (i / 14) * 0.425; pts.push(new THREE.Vector3(side * (eggRadius(y) + 0.0015), y, 0)); } add2("robotDark", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0012, 4, false)); }
+    // Rear service details on the back (-Z) of the shell, clear of the scarf (0.295-0.339) and terracotta waist (0.142-0.187):
+    // three sleek horizontal pill-shaped cooling slots above the scarf and a matching rounded charge-bar pill below it.
+    {
+      const backStrip = (yc, halfH, halfAng, lift) => {
+        const g = new THREE.PlaneGeometry(1, 1, 12, 4), pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) * 2, v = pos.getY(i) * 2;
+          const cap = Math.sqrt(Math.max(0.15, 1 - Math.pow(Math.max(0, Math.abs(u) - 0.72) / 0.28, 2)));
+          const ang = Math.PI + u * halfAng;
+          const y = yc + v * halfH * cap;
+          const r = eggRadius(y) + lift;
+          pos.setXYZ(i, r * Math.sin(ang), y, r * Math.cos(ang));
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      // Three slim curved cooling vent slots above the scarf (flush, no boxy outline)
+      for (const [vy, span] of [[0.422, 0.14], [0.406, 0.17], [0.390, 0.14]]) {
+        add2("robotDark", backStrip(vy, 0.0038, span, 0.0024));
+      }
+      // Sleek pill-shaped charge/status bar in the lower torso (mirrors the front chest status capsule)
+      add2("robotDark", backStrip(0.242, 0.0135, 0.17, 0.0026));
+      glow(backStrip(0.242, 0.0044, 0.11, 0.0040), CYAN);
+      glow(backStrip(0.242, 0.0044, 0.025, 0.0043).rotateY(0.115), AMBER);
+    }
     // The visor: a dark glass screen with a hairline warm rim. The face (eyes and smile) is its own texture, projected flat from the front (see robotFace above).
     const visorGeometry = new THREE.SphereGeometry(1, 28, 16);
     { const vp = visorGeometry.attributes.position, vu = visorGeometry.attributes.uv; for (let i = 0; i < vp.count; i++) vu.setXY(i, 0.5 + 0.5 * vp.getX(i), 0.5 + 0.5 * vp.getY(i)); }
@@ -1766,12 +1990,15 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       .translate(0, visor.position.y, visor.position.z);
     graphite(lensFrame(turn([[132, -85], [146, -14], [143, 1], [135, 6], [126, 4]], 32)));
     glow(lensFrame(turn([[139, 3], [137, 6], [134, 6]], 32)), 0xffcf87);
-    // Ear modules like a headset: a dark disc on each side of the head with a lit ring, and a short antenna with an amber tip.
+    // Ear modules like a headset: stepped chamfered graphite cups with a lit cyan ring, plus a collared antenna mast with an amber tip.
     for (const sx of [-1, 1]) {
-      const disc = new THREE.CylinderGeometry(0.03, 0.03, 0.022, 14); disc.rotateZ(Math.PI / 2); disc.translate(sx * (eggRadius(0.42) + 0.006), 0.42, -0.006); add2("robotDark", disc);
-      const ring = new THREE.TorusGeometry(0.019, 0.0028, 5, 16); ring.rotateY(Math.PI / 2); ring.translate(sx * (eggRadius(0.42) + 0.0175), 0.42, -0.006); glow(ring, CYAN);
+      const cup = turn([[26, -6], [33, -2], [33, 12], [29, 18], [24, 19], [20, 15], [0, 15]], 20);
+      cup.rotateZ(-sx * Math.PI / 2).translate(sx * (eggRadius(0.42) + 0.001), 0.42, -0.006);
+      graphite(cup);
+      const ring = new THREE.TorusGeometry(0.020, 0.0028, 6, 20); ring.rotateY(Math.PI / 2); ring.translate(sx * (eggRadius(0.42) + 0.019), 0.42, -0.006); glow(ring, CYAN);
     }
-    add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.06, 8).translate(0.02, 0.62, -0.01));
+    graphite(turn([[10, -4], [9, 6], [6, 12], [3.5, 16]], 12).translate(0.02, 0.588, -0.01));
+    add2("robotDark", new THREE.CylinderGeometry(0.0032, 0.0032, 0.056, 8).translate(0.02, 0.624, -0.01));
     glow(new THREE.SphereGeometry(0.0095, 10, 6).translate(0.02, 0.655, -0.01), AMBER);
     // Wrap the collar, piping and waist trim around the same shell as the face.
     const trim = (profile) => weldSmooth(new THREE.LatheGeometry(profile.map(([h, offset]) =>
@@ -1780,20 +2007,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     graphite(trim([[181, 0], [182, 3], [186, 3], [187, -3]]));
     add2("scarf", trim([[295, -4], [296, 6], [301, 12], [315, 14], [332, 11], [338, 6], [339, -4]]));
     glow(trim([[302, 12.6], [304, 13.3]]), 0xffcf87);
-    // Two overlapped silk points sweep down the left side. Map the whole fold to the egg.
+    // Two overlapped silk points sweep down the left side. Map the whole fold smoothly to the egg with gentle vertical cloth ripples.
     for (const layer of [0, 1]) {
       const drape = (u, t, offset = 0) => {
         const angle = -0.53 + t * (layer ? -0.25 : 0.09) + u * (0.077 + t * 0.024);
         const y = 0.314 - t * (layer ? 0.081 : 0.105) - u * t * 0.012;
-        const r = eggRadius(y) + 0.005 + layer * 0.009 + (1 - u * u) * 0.005 + t ** 3 * 0.007 + offset;
+        const ripple = Math.sin(u * Math.PI * 1.4) * 0.0018 * t;
+        const r = eggRadius(y) + 0.005 + layer * 0.009 + (1 - u * u) * 0.005 + t ** 3 * 0.007 + ripple + offset;
         return new THREE.Vector3(r * Math.sin(angle), y, r * Math.cos(angle));
       };
-      const fold = new THREE.PlaneGeometry(1, 1, 4, 5), pos = fold.attributes.position;
+      const fold = new THREE.PlaneGeometry(1, 1, 8, 9), pos = fold.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const p = drape(pos.getX(i) * 2, 0.5 - pos.getY(i));
         pos.setXYZ(i, p.x, p.y, p.z);
       }
-      const hem = new THREE.PlaneGeometry(1, 1, 4, 1), edge = hem.attributes.position;
+      const hem = new THREE.PlaneGeometry(1, 1, 8, 1), edge = hem.attributes.position;
       for (let i = 0; i < edge.count; i++) {
         const p = drape(edge.getX(i) * 2, 0.91 - edge.getY(i) * 0.026, 0.0006);
         edge.setXYZ(i, p.x, p.y, p.z);
@@ -2277,8 +2505,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     addContactShadow(x, z, 0.48, 0.48, 0.015);
   };
-  chair(SEAT.x, SEAT.z + 0.62, Math.PI);
-  chair(SEAT.x + 0.62, SEAT.z, -Math.PI / 2);
+  chair(SEAT.x - 0.18, SEAT.z + 0.56, Math.PI - 0.30);
+  chair(SEAT.x + 0.50, SEAT.z - 0.12, -Math.PI / 2 - 0.28);
   // Table: a 60 cm oak top with a rounded edge on a black cast pedestal and a three-foot base.
   part("oak", place(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 48).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
   part("oak", place(new THREE.TorusGeometry(0.3, 0.0105, 8, 48).rotateX(Math.PI / 2).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
@@ -2765,6 +2993,75 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       addContactShadow(bX, bZ, 0.095, 0.095, top + 0.0006);
       registerSupport("bar-service-bell", "rest", { base: { x: bX, y: top, z: bZ, radius: 0.0322 },
         surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: top } });
+
+    // 2026-12-26 (Paul's "4"): a small receipt printer on the staff half of the counter, left of the record player and in plain view (it first stood behind the checkout stand, which hid it), facing the guests.
+    // Tap it and a slim receipt feeds out of the slot on top, printed with the mood's slow line, a running number and the wall-clock time; it hangs a few seconds and
+    // slips back. The body joins the existing black / champagne / paper / gold batches (no new mesh); only the paper strip is its own mesh, hidden until printed.
+    // Clear of its neighbours: the record player's left edge is at x 0.34 (printer to 0.245), the stoneware jar on the left ends near x 0.03. The counter has swung a few cm here, so it takes the wave's shift at its x.
+    {
+      const PX = 0.19, W = 0.11, D = 0.14, H = 0.085, RW = 0.058, RL = 0.17, SH = counterShift(PX), PZ = -0.82 + SH; // PZ includes the wave's shift (about -4 cm here)
+      slab("black", [PX - W / 2, PX + W / 2], [top, top + H], [PZ - D / 2, PZ + D / 2], { tile: 1 });
+      slab("champagne", [PX - 0.05, PX + 0.05], [top + H, top + H + 0.008], [PZ - 0.062, PZ + 0.05], { tile: 1 }); // the lid over the paper roll
+      slab("paper", [PX - 0.032, PX + 0.032], [top + H, top + H + 0.003], [PZ + 0.052, PZ + 0.068], { tile: 1 }); // the paper edge showing in the slot
+      slab("champagne", [PX - 0.045, PX - 0.03], [top + 0.048, top + 0.054], [PZ + D / 2, PZ + D / 2 + 0.002], { tile: 1 }); // the feed button
+      slab("gold", [PX + 0.034, PX + 0.044], [top + 0.049, top + 0.053], [PZ + D / 2, PZ + D / 2 + 0.002], { tile: 1 }); // the status light
+      addContactShadow(PX, PZ, W + 0.03, D + 0.03, top + 0.0006);
+      registerSupport("counter-receipt-printer", "rest", { base: { x: PX, y: top, z: PZ, radius: Math.hypot(W / 2, D / 2) },
+        surface: { shape: "rect", x0: c.x0, x1: c.x1, z0: c.z0 + SH, z1: c.z1 + SH, y: top } });
+
+      const RECEIPT_MOODS = { morning: ["早安 · 剛開店", "Good morning · just open"], noon: ["午後 · 慢慢來", "Afternoon · take your time"], golden: ["黃金時刻 · 慢一點", "Golden hour · slow down"],
+        rain: ["下雨天 · 多坐一會", "Rainy day · stay a little longer"], closing: ["打烊後 · 明天見", "After closing · see you tomorrow"], series: ["追劇夜 · 再一集", "Series night · one more episode"] };
+      const receiptCanvas = document.createElement("canvas"); receiptCanvas.width = 256; receiptCanvas.height = 750;
+      const receiptTexture = new THREE.CanvasTexture(receiptCanvas); receiptTexture.colorSpace = THREE.SRGBColorSpace; receiptTexture.anisotropy = 4;
+      const receipt = new THREE.Mesh(new THREE.PlaneGeometry(RW, RL).translate(0, RL / 2, 0), new THREE.MeshStandardMaterial({ map: receiptTexture, roughness: 0.92, side: THREE.DoubleSide, emissive: 0x3a3328, emissiveMap: receiptTexture, emissiveIntensity: 0.5 }));
+      receipt.name = "counter-receipt-paper"; receipt.position.set(PX, top + H + 0.002, PZ + 0.06); receipt.rotation.x = -0.22; // leans back a little, so its printed face looks up and out to the guest
+      receipt.scale.y = 0.001; receipt.visible = false; receipt.castShadow = false; receipt.receiveShadow = false; scene.add(receipt);
+      let receiptNo = 0, receiptRun = 0, receiptLine = "";
+      const drawReceipt = () => {
+        const g = receiptCanvas.getContext("2d"), w = receiptCanvas.width, h = receiptCanvas.height, font = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif";
+        const [zh, en] = RECEIPT_MOODS[currentMood] ?? RECEIPT_MOODS.golden; receiptLine = `${zh} / ${en}`;
+        const now = new Date(), clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        g.fillStyle = "#f7f1e3"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a2018"; g.strokeStyle = "#2a2018"; g.textBaseline = "middle";
+        g.textAlign = "center"; g.font = "700 32px Georgia, serif"; g.fillText("SH · SLOWLY", w / 2, 52);
+        g.font = `700 22px ${font}`; g.fillText("上海慢板咖啡館", w / 2, 90);
+        const rule = (y) => { g.lineWidth = 2; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(18, y); g.lineTo(w - 18, y); g.stroke(); g.setLineDash([]); };
+        rule(122);
+        g.textAlign = "left"; g.font = `20px ${font}`; g.fillText(`No. ${String(receiptNo).padStart(4, "0")}`, 22, 154); g.textAlign = "right"; g.fillText(clock, w - 22, 154);
+        rule(186);
+        g.textAlign = "center"; g.font = `700 27px ${font}`; g.fillText(zh, w / 2, 232);
+        g.font = "20px Georgia, serif"; const words = en.split(" · "); g.fillText(words[0], w / 2, 274); g.fillText(words[1] ?? "", w / 2, 304);
+        rule(340);
+        g.textAlign = "left"; g.font = `20px ${font}`; g.fillText("1 × 慢一點", 22, 380); g.textAlign = "right"; g.fillText("Take it slow", w - 22, 380);
+        g.textAlign = "left"; g.fillText("合計 TOTAL", 22, 424); g.textAlign = "right"; g.font = `700 22px ${font}`; g.fillText("0.00", w - 22, 424);
+        rule(462);
+        g.textAlign = "center"; g.font = `20px ${font}`; g.fillText("謝謝光臨", w / 2, 504); g.font = "18px Georgia, serif"; g.fillText("Thank you · come again", w / 2, 536);
+        // a plain barcode, drawn from the receipt number so every receipt differs a little
+        let seed = receiptNo * 9301 + 49297; for (let x = 28; x < w - 28;) { seed = (seed * 9301 + 49297) % 233280; const bar = 2 + Math.floor((seed / 233280) * 4); g.fillRect(x, 580, bar, 92); x += bar + 2 + (seed % 3); }
+        g.font = `14px ${font}`; g.textAlign = "center"; g.fillText(`SH-${String(receiptNo).padStart(4, "0")}-${currentMood}`, w / 2, 702);
+        receiptTexture.needsUpdate = true;
+      };
+      const showAmount = (e) => { receipt.scale.y = Math.max(0.001, e); receiptTexture.repeat.set(1, Math.max(0.001, e)); receiptTexture.offset.set(0, 1 - Math.max(0.001, e)); }; // the strip shows the top part of the print, so lines appear at the slot and move up
+      // The scene is drawn only while the strip moves (feeding out, tucking back); while it hangs there nothing redraws.
+      const print = () => {
+        const run = ++receiptRun; receiptNo += 1; drawReceipt(); receipt.visible = true;
+        const calm = reducedMotion(), ease = (k) => k * k * (3 - 2 * k);
+        const animate = (from, to, ms, done) => {
+          const t0 = performance.now();
+          const frame = (now) => {
+            if (run !== receiptRun) return;
+            const k = ms ? Math.min(1, (now - t0) / ms) : 1;
+            showAmount(from + (to - from) * ease(k)); render();
+            if (k < 1) requestAnimationFrame(frame); else done();
+          };
+          requestAnimationFrame(frame);
+        };
+        const tuck = () => animate(1, 0, calm ? 0 : 800, () => { if (run === receiptRun) { receipt.visible = false; render(); } });
+        animate(0, 1, calm ? 0 : 1600, () => setTimeout(() => { if (run === receiptRun) tuck(); }, 9000));
+        return receiptNo;
+      };
+      const printerBox = new THREE.Box3(new THREE.Vector3(PX - W / 2, top, PZ - D / 2), new THREE.Vector3(PX + W / 2, top + H + 0.01, PZ + D / 2));
+      printerRig = { print, screen: () => projectBounds(printerBox), state: () => ({ shown: receipt.visible, amount: receipt.scale.y, number: receiptNo, line: receiptLine }) };
+    }
     // Paul 2026-11-23: it stood beside the checkout and clipped the robots' name card (x 1.02), so it moves left of the cup
     // board, on the barista robot's side of the bar. It takes the counter's own curve shift at its x (the lesson from the
     // biscuit plate and the cup board: a fixed world z floats or sinks on this curved counter), and the spot was checked
@@ -3090,9 +3387,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         };
       }
     }
-    const hx = DOOR.x1 - stile - 0.045; // a long D-pull bar on the latch side, standing off the glass on two posts
-    part("black", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
-    for (const y of [0.99, 1.51]) part("black", rodGeometry([hx, y, dz - 0.03], [hx, y, dz - 0.07], 0.01, 8), { tile: 1 });
+    const hx = DOOR.x1 - stile - 0.045; // a long brushed-brass D-pull bar on the latch side, matching the doormat inlay and storage pull
+    part("brassRail", rodGeometry([hx, 0.95, dz - 0.07], [hx, 1.55, dz - 0.07], 0.014, 10), { tile: 1 });
+    for (const y of [0.99, 1.51]) part("brassRail", rodGeometry([hx, y, dz - 0.03], [hx, y, dz - 0.07], 0.01, 8), { tile: 1 });
     for (const y of [0.4, 1.1, 1.8]) part("black", new THREE.CylinderGeometry(0.014, 0.014, 0.05, 10).rotateX(Math.PI / 2).translate(DOOR.x0 + 0.02, y, dz - 0.04), { tile: 1 }); // hinge knuckles
     // The street behind it: the painted Xintiandi view, tinted with the mood, on a big plane 1.6 m outside the wall.
     const street2 = add("front-street-view", new THREE.PlaneGeometry(7.2, 4.8), materials.streetFront, -0.5, 1.6, FW + T + 1.6, { cast: false, receive: false });
@@ -3769,16 +4066,21 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     throwCloth.setIndex(throwIndices); throwCloth.computeVertexNormals();
     part("loungeThrow", throwCloth);
 
-    const ax = 1.60, az = 2.28;
-    const chairPart = (key, g) => part(key, place(g, ax, az, Math.PI, 0.012));
+    const ax = 1.68, az = 2.32, aYaw = Math.PI + 0.32;
+    const chairPart = (key, g) => part(key, place(g, ax, az, aYaw, 0.012));
     const armchairLegTips = [];
+    const rotArmchair = (px, py, pz) => ({
+      x: ax + px * Math.cos(aYaw) + pz * Math.sin(aYaw),
+      y: py + 0.012,
+      z: az - px * Math.sin(aYaw) + pz * Math.cos(aYaw),
+    });
     for (const side of [-1, 1]) {
       for (const end of [-1, 1]) {
         const upper = [side * 0.265, 0.35, end * 0.241];
         const leg = chairPart("oakDeep", rodGeometry([side * 0.304, 0.003, end * 0.287], upper, 0.025));
         leg.computeBoundingBox();
         const label = `lounge-armchair-leg-${side}-${end}`;
-        armchairLegTips.push({ name: `${label}-seat`, tip: { x: ax - upper[0], y: upper[1] + 0.012, z: az - upper[2] } });
+        armchairLegTips.push({ name: `${label}-seat`, tip: rotArmchair(upper[0], upper[1], upper[2]) });
         registerSupport(`${label}-ground`, "ground", { bottomY: leg.boundingBox.min.y, floorY: 0.012, tolerance: 0.006 });
       }
       chairPart("oakDeep", tubeGeometry([[side * 0.31, 0.34, 0.23], [side * 0.343, 0.61, 0.22],
@@ -3790,7 +4092,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       z0: armchairSeat.boundingBox.min.z, z1: armchairSeat.boundingBox.max.z, y: armchairSeat.boundingBox.min.y };
     for (const { name, tip } of armchairLegTips) registerSupport(name, "embed", { tip, surface: armchairSupport });
     chairPart("loungeChair", cushionGeometry(0.615, 0.105, 0.55, 0.009).translate(0, 0.377, 0.026));
-    detail(cushionWeltGeometry(0.615, 0.55, 0.381, ax, az - 0.026, 0.0045), LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0]);
+    detail(place(cushionWeltGeometry(0.615, 0.55, 0.381, 0, 0.026, 0.0045), ax, az, aYaw, 0), LOOK_GROUPS.lounge[DEFAULT_LOOK.lounge][0]);
     chairPart("loungeChair", roundedBox(0.615, 0.43, 0.118, 0.061, 0.035).rotateX(-0.12).translate(0, 0.574, -0.264));
     // Paul 2026-11-22 (finer lounge detail, redone): the armchair uses the bench's real upholstery detail in its own petrol colours with a cream wool yarn: four buttoned channel seams on the back
     // front, three plain ones on the REAR of the back (so it looks finished from behind), a centre crease with a ladder stitch down the seat.
@@ -4354,21 +4656,28 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const BASKET_FLOOR_TOP = NOOK_FLOOR + 0.02 * NS, CUSHION_TOP = BASKET_FLOOR_TOP + 0.05 * NS, CAT_BOTTOM = CUSHION_TOP - 0.008; // the cat sinks 8 mm into the cushion
     const lathe = (profile, segments, x, y, z) => new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * NS, h * NS)), segments).translate(x, y, z);
     part("cane", lathe([[0, 0], [0.26, 0], [0.29, 0.012], [0.305, 0.075], [0.30, 0.138], [0.29, 0.15], [0.278, 0.14], [0.283, 0.075], [0.268, 0.032], [0, 0.02]], 28, CAT_NOOK.x, NOOK_FLOOR, CAT_NOOK.z), { tile: 0.35 });
+    // Rolled braided basket rim and darker base ring for handcrafted depth
+    part("cane", new THREE.TorusGeometry(0.289 * NS, 0.0155 * NS, 10, 40).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.147 * NS, CAT_NOOK.z), { tile: 0.35 });
+    part("oakDeep", new THREE.TorusGeometry(0.287 * NS, 0.0055 * NS, 6, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, NOOK_FLOOR + 0.012 * NS, CAT_NOOK.z), { tile: 1 });
     part("loungeSeat", colorize(lathe([[0, 0], [0.25, 0], [0.262, 0.012], [0.26, 0.036], [0.24, 0.05], [0, 0.052]], 28, CAT_NOOK.x, BASKET_FLOOR_TOP, CAT_NOOK.z), 0xffffff), { tile: 0.5 });
+    part("loungeDetail", colorize(new THREE.TorusGeometry(0.245 * NS, 0.0052 * NS, 7, 36).rotateX(Math.PI / 2).translate(CAT_NOOK.x, BASKET_FLOOR_TOP + 0.044 * NS, CAT_NOOK.z), 0x8f6b4b), { tile: 1 });
     registerSupport("cat-basket-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
     registerSupport("cat-cushion-in-basket", "ground", { bottomY: BASKET_FLOOR_TOP, floorY: BASKET_FLOOR_TOP });
     registerSupport("cat-on-cushion", "ground", { bottomY: CAT_BOTTOM, floorY: CUSHION_TOP, tolerance: 0.010 }); // it lies in the soft cushion, 8 mm deep
-    // the mat and the two bowls (right of the basket, in front of the street window)
+    // the mat and the two bowls (right of the basket, in front of the street window), with a raised silicone spill-guard lip
     const MAT = { x: -2.06, z: 3.30, w: 0.48, d: 0.30, t: 0.004 }, MAT_TOP = NOOK_FLOOR + MAT.t;
     part("olive", new THREE.BoxGeometry(MAT.w, MAT.t, MAT.d).translate(MAT.x, NOOK_FLOOR + MAT.t / 2, MAT.z), { tile: 0.6 });
+    for (const sx of [-1, 1]) part("olive", new THREE.BoxGeometry(0.010, 0.0035, MAT.d).translate(MAT.x + sx * (MAT.w / 2 - 0.005), MAT_TOP + 0.00175, MAT.z), { tile: 0.6 });
+    for (const sz of [-1, 1]) part("olive", new THREE.BoxGeometry(MAT.w, 0.0035, 0.010).translate(MAT.x, MAT_TOP + 0.00175, MAT.z + sz * (MAT.d / 2 - 0.005)), { tile: 0.6 });
     registerSupport("cat-mat-ground", "ground", { bottomY: NOOK_FLOOR, floorY: NOOK_FLOOR });
     addContactShadow(CAT_NOOK.x, CAT_NOOK.z, 0.76, 0.76, NOOK_FLOOR + 0.001);
     addContactShadow(MAT.x, MAT.z, 0.52, 0.34, NOOK_FLOOR + 0.001);
     const matSurface = { shape: "rect", x0: MAT.x - MAT.w / 2, x1: MAT.x + MAT.w / 2, z0: MAT.z - MAT.d / 2, z1: MAT.z + MAT.d / 2, y: MAT_TOP };
     const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]]; // outer wall, rolled rim, inner wall, inner floor
     const foodBowl = { x: -2.17, z: 3.30, scale: 1 }, waterBowl = { x: -1.955, z: 3.30, scale: 1.15 };
-    for (const [name, key, bowl] of [["food", "ceramic", foodBowl], ["water", "terracotta", waterBowl]]) { // brown kibble reads best in a white bowl
+    for (const [name, key, bowl, rimHex] of [["food", "ceramic", foodBowl, 0x8c7056], ["water", "terracotta", waterBowl, 0x6e4332]]) { // brown kibble reads best in a white bowl
       part(key, lathe(BOWL.map(([r, h]) => [r * bowl.scale, h * bowl.scale]), 22, bowl.x, MAT_TOP, bowl.z), { tile: 0.5 });
+      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0615 * bowl.scale * NS, 0.0026 * NS, 6, 28).rotateX(Math.PI / 2).translate(bowl.x, MAT_TOP + 0.0455 * bowl.scale * NS, bowl.z), rimHex), { tile: 1 });
       registerSupport(`cat-${name}-bowl-on-mat`, "rest", { base: { x: bowl.x, y: MAT_TOP, z: bowl.z, radius: 0.046 * bowl.scale * NS }, surface: matSurface });
     }
     // kibble: a small mound of 22 pieces on the inner floor of the food bowl, its top 5 mm or more under the rim
@@ -4419,23 +4728,30 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         for (const side of [-1, 1]) parts.push(new THREE.SphereGeometry(1, 10, 8).scale(0.013, 0.015, 0.0035).rotateX(side * 0.5).translate(0.020, 0.046, side * 0.019));
         const body = parts.map((g) => colorize(g, 0x9a9fa8)), ear = body.splice(1, 2).map((g) => g);
         const nose = colorize(new THREE.SphereGeometry(0.0052, 8, 6).translate(0.051, 0.025, 0), 0xe3a09c);
+        const eyes = [-1, 1].map((side) => colorize(new THREE.SphereGeometry(0.0032, 8, 6).translate(0.036, 0.032, side * 0.014), 0x1d1d22));
+        const whiskers = [-1, 1].flatMap((side) => [
+          colorize(rodGeometry([0.043, 0.024, side * 0.008], [0.052, 0.027, side * 0.032], 0.0007, 4), 0xe8e2d8),
+          colorize(rodGeometry([0.043, 0.022, side * 0.008], [0.051, 0.019, side * 0.031], 0.0007, 4), 0xe8e2d8),
+        ]);
         const tail = colorize(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.050, 0.014, 0), new THREE.Vector3(-0.086, 0.007, 0.022), new THREE.Vector3(-0.118, 0.0035, -0.012)]), 12, 0.0022, 5), 0xd1928f);
-        for (const g of [...body, nose, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
+        for (const g of [...body, nose, ...eyes, ...whiskers, tail]) things.push(g.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z));
         for (const g of ear) { const pink = colorize(g, 0xd9a6a2); things.push(pink.rotateY(MOUSE.yaw).translate(MOUSE.x, F0, MOUSE.z)); }
         registerSupport("cat-felt-mouse-ground", "ground", { bottomY: F0, floorY: F0 }); }
-      // the treat jar: a cream stoneware body, a teal band, a wooden lid with a knob and a small paw print facing the room
+      // the treat jar: a cream stoneware body, a teal band, a silicone gasket ring, a wooden lid with a knob and a small paw print facing the room
       { const J = { x: -1.62, z: 3.34, yaw: 2.356 };
         tint(new THREE.LatheGeometry([[0, 0], [0.046, 0], [0.052, 0.010], [0.054, 0.070], [0.050, 0.115], [0.040, 0.125], [0, 0.125]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xefe3cc);
         tint(new THREE.CylinderGeometry(0.0548, 0.0548, 0.022, 24, 1, true).translate(J.x, F0 + 0.044, J.z), 0x4f7f7a);
+        tint(new THREE.TorusGeometry(0.0425, 0.0024, 6, 24).rotateX(Math.PI / 2).translate(J.x, F0 + 0.1245, J.z), 0xe6d9be);
         tint(new THREE.LatheGeometry([[0, 0.125], [0.043, 0.125], [0.045, 0.133], [0.036, 0.139], [0, 0.139]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(J.x, F0, J.z), 0xb07a45);
         tint(new THREE.SphereGeometry(0.0105, 10, 8).translate(J.x, F0 + 0.148, J.z), 0xb07a45);
         const paw = [[0, 0.0, 0.0085, 0.0062], [-0.0105, 0.0105, 0.0042, 0.0042], [-0.0035, 0.0145, 0.0042, 0.0042], [0.0035, 0.0145, 0.0042, 0.0042], [0.0105, 0.0105, 0.0042, 0.0042]];
         for (const [dx, dy, sx, sy] of paw) tint(new THREE.SphereGeometry(1, 8, 6).scale(sx, sy, 0.0016).translate(dx, dy - 0.004, 0.0552).rotateY(J.yaw).translate(J.x, F0 + 0.090, J.z), 0x3d3a36);
         registerSupport("cat-treat-jar-ground", "ground", { bottomY: F0, floorY: F0 }); }
       add("cat-corner-things", mergeGeometries(things), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), 0, 0, 0, { cast: false });
-      // the pot of cat grass: a small terracotta pot on the floor against the left wall, soil and about forty blades
-      { const P = { x: -3.02, z: 2.62 }, soilY = F0 + 0.096;
-        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0, P.z), { tile: 0.5 });
+      // the pot of cat grass: a small terracotta pot on a matching drip saucer against the left wall, soil and about forty blades
+      { const P = { x: -3.02, z: 2.62 }, saucerH = 0.012, soilY = F0 + saucerH + 0.096;
+        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.064, 0], [0.071, 0.006], [0.074, 0.016], [0.068, 0.016], [0.063, 0.009], [0, 0.009]].map(([r, h]) => new THREE.Vector2(r, h)), 24).translate(P.x, F0, P.z), { tile: 0.5 });
+        part("terracotta", new THREE.LatheGeometry([[0, 0], [0.050, 0], [0.058, 0.012], [0.074, 0.100], [0.080, 0.108], [0.080, 0.116], [0.074, 0.116], [0.070, 0.104], [0, 0.092]].map(([r, h]) => new THREE.Vector2(r, h)), 22).translate(P.x, F0 + saucerH, P.z), { tile: 0.5 });
         part("soil", new THREE.CylinderGeometry(0.069, 0.069, 0.004, 20).translate(P.x, soilY, P.z), { tile: 0.5 });
         let seed = 4107; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
         for (let i = 0; i < 40; i++) {
@@ -4605,7 +4921,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let ensureStool = () => {};
   const buildEveryLook = () => { for (const k of Object.keys(clockSets)) ensureClock(k); for (const k of Object.keys(lampSets)) ensureLamp(k); for (const k of Object.keys(stoolSets)) ensureStool(k); };
   {
-    const POS = [[-1.2, 0.18, 0.3], [-0.45, 0.2, -0.4], [0.65, 0.18, 0.1], [1.75, 0.2, -0.3]]; // x, z, yaw
+    const POS = [[-1.12, 0.20, 0.18], [-0.36, 0.20, -0.18], [0.44, 0.19, 0.08], [1.26, 0.20, -0.22]]; // x, z, yaw: evenly spaced along the curve, clear of the window chair and Lounge edge
     const rail = (r, y) => r - (0.055 * y) / 0.63; // the legs splay: 20.5 cm radius at the floor, 15 cm under the seat
     const buildStool = (kind) => {
       const lb = lampBuilder();
@@ -4664,7 +4980,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     ensureStool(DEFAULT_LOOK.stool);
   }
   scene.add(...Object.values(stoolSets)); for (const [name, set] of Object.entries(stoolSets)) set.visible = name === DEFAULT_LOOK.stool;
-  for (const [x, z] of [[-1.2, 0.18], [-0.45, 0.2], [0.65, 0.18], [1.75, 0.2]]) addContactShadow(x, z + counterShift(x), 0.46, 0.46);
+  for (const [x, z] of [[-1.12, 0.20], [-0.36, 0.20], [0.44, 0.19], [1.26, 0.20]]) addContactShadow(x, z + counterShift(x), 0.46, 0.46);
   const shadowPieces = [...bigContactPlanes, ...contactShadowPlanes.map((geometry) => ({ geometry, opacity: 0.6 }))].map(({ geometry, opacity }) => {
     const g = geometry.index ? geometry : geometry; const n = g.attributes.position.count, rgba = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) rgba[i * 4 + 3] = opacity;
@@ -4874,7 +5190,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     sun.intensity = live.sun; sun.color.copy(live.sunColor); sun.position.copy(live.sunPosition);
     hemi.intensity = live.hemi; hemi.color.copy(live.hemiSky); hemi.groundColor.copy(live.hemiGround);
     ambient.intensity = live.ambient; lamp.intensity = live.lamp;
-    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = eveningGlowMaterial.visible = on; haloBig.opacity = live.glow * 0.9; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; eveningGlowMaterial.opacity = live.glow * 0.58; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
+    { const on = live.glow > 0.02; haloBig.visible = haloSmall.visible = glowDecalMaterial.visible = eveningGlowMaterial.visible = on; haloBig.opacity = live.glow * 0.42; haloSmall.opacity = live.glow * 0.8; glowDecalMaterial.opacity = live.glow * 0.7; eveningGlowMaterial.opacity = live.glow * 0.58; haloCool.visible = live.tv > 0.45; haloCool.opacity = Math.min(1, (live.tv - 0.4) * 1.1); } // the light atmosphere
     for (const spot of trackLights) { spot.intensity = live.track; spot.color.copy(live.trackColor); }
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
@@ -4889,7 +5205,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = Math.max(live.pendant * 1.5, (live.lounge || 0) * 1.5); materials.lampGlow.emissiveIntensity = 0.12 + live.pendant * 1.1; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = Math.max(live.pendant * 1.5, (live.lounge || 0) * 1.5); materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
@@ -5259,7 +5575,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     recordScreen: () => projectBox(platterPivot),
     dripScreen: () => projectBounds(dripBounds),
     dustState: () => ({ visible: dust.visible, opacity: dust.material.opacity, count: DUST_COUNT, sample: [dustPositions[0], dustPositions[1], dustPositions[2]] }),
-    tabletScreen: () => (tabletRig ? projectBox(tabletRig.screen) : null), tabletState: () => tabletRig?.state() ?? null, pokeTablet: () => tabletRig?.poke(),
+    tabletScreen: () => (tabletRig ? projectBox(tabletRig.screen) : null), printReceipt: () => printerRig?.print(), printerScreen: () => printerRig?.screen() ?? null, receiptState: () => printerRig?.state() ?? null, tabletState: () => tabletRig?.state() ?? null, pokeTablet: () => tabletRig?.poke(),
   // Paul 2026-11-23: the phone answers a tap the way the tablet does. The screen rect lets the page float a 44 px tap
   // target over it on a phone, where the screen itself is only 5 cm of 3D.
   phoneScreen: () => (phoneScreen ? projectBox(phoneScreen.mesh) : null), pokePhone: () => phoneScreen?.tap(), phoneState: () => phoneScreen?.state() ?? null,

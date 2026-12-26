@@ -75,3 +75,48 @@ test("a broken or blocked store never breaks the page", async ({ page }) => {
   await expect(page.locator("#kept")).toContainText("不讓網頁記住");
   await expect(page.locator("#text")).toContainText("毛巾");
 });
+
+for (const [width, lang] of [[1440, "zh"], [390, "en"], [320, "zh"]]) {
+  test(`the answer comes first, progress is counted, and a phone can go back to the questions · ${width} ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${R}deal/?lang=${lang}`);
+    await expect(page.locator("#progress")).toContainText("0 / 6");
+    const top = (s) => page.locator(s).evaluate((el) => el.getBoundingClientRect().top);
+    expect(await top("#next")).toBeLessThan(await top("#hex"));
+    await set(page, "reach", 5);
+    await set(page, "pay", 1);
+    await expect(page.locator("#progress")).toContainText("2 / 6");
+    await set(page, "pay", 0);
+    await expect(page.locator("#progress")).toContainText("1 / 6");
+    if (width < 900) {
+      await page.locator(".peek").click();
+      await expect(page.locator("#next .verdict")).toBeInViewport();
+      await page.locator(".back").click();
+      await expect(page.locator(".qs-head")).toBeInViewport();
+    } else await expect(page.locator(".back")).toBeHidden();
+    // Every part still sits where it belongs in the page.
+    await expect(page.locator("#app > section.more")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("a checked mark belongs to one answer: a different answer is a guess until it is checked again", async ({ page }) => {
+  await page.goto(`${R}deal/?lang=zh`);
+  for (const k of ["reach", "fit", "volume", "power", "reorder", "pay"]) await set(page, k, 5);
+  for (const k of ["fit", "volume", "power", "pay"]) await page.locator(`[data-known=${k}]`).check();
+  await expect(page.locator("#next .verdict")).toHaveClass(/go/);
+  // The same answer again changes nothing.
+  await set(page, "power", 5);
+  await expect(page.locator("[data-known=power]")).toBeChecked();
+  // To another answer, and back to the first: neither has been checked.
+  for (const v of [3, 5]) {
+    await set(page, "power", v);
+    await expect(page.locator("[data-known=power]")).not.toBeChecked();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("radar-deal")).six.power)).toEqual({ v, by: "guess" });
+  }
+  await expect(page.locator("#next .verdict")).toHaveClass(/ask/);
+  await expect(page.locator("[data-known=fit]")).toBeChecked(); // the other answers keep theirs
+  await page.locator("[data-known=power]").check();
+  await expect(page.locator("#next .verdict")).toHaveClass(/go/);
+});
