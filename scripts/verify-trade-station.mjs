@@ -103,7 +103,9 @@ test('the instruction asks for sources and leaves the sums to the program',()=>{
 })
 test('the page can reach only this site and the one AI address, and never stores a key',()=>{
   const at=f=>readFileSync(new URL('../public/prototype/trade-station/'+f,import.meta.url),'utf8')
-  assert.match(at('index.html'),/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com;/); assert.match(at('index.html'),/script-src 'self';/)
+  assert.match(at('index.html'),/connect-src 'self' https:\/\/generativelanguage\.googleapis\.com;/)
+  assert.equal(at('index.html').match(/script-src [^;]+;/)?.[0],
+    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/;")
   assert.doesNotMatch(at('app.js')+at('run.js')+at('case.js'),/localStorage|sessionStorage|document\.cookie|sendBeacon/)
 })
 
