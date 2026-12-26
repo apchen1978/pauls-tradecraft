@@ -22,9 +22,12 @@
   <link rel="stylesheet" href="workspace.css?v=15">
   <link rel="stylesheet" href="own-list.css?v=1">
   <link rel="stylesheet" href="radar-dial.css?v=2">
+  <link rel="stylesheet" href="easy.css?v=auto">
   <link rel="stylesheet" href="story-door.css?v=4">
   <link rel="stylesheet" href="next-answer.css?v=2">
+  <link rel="stylesheet" href="path.css?v=auto">
   <script type="module" src="story-door.js?v=5"></script>
+  <script type="module" src="path.js?v=auto"></script>
 </head>
 <body>
   <header><div class="wrap">
@@ -46,8 +49,9 @@
     <section id="firstOrder" hidden></section>
     <section id="hero"></section>
     <nav id="markets"></nav>
-    <p id="marketsHint" class="markets-hint"></p>
+    <div id="marketsFoot"><div id="viewPick" class="view-pick" role="group" hidden><button type="button" data-view="easy"></button><button type="button" data-view="full"></button></div><p id="marketsHint" class="markets-hint"></p></div>
     <nav id="steps" class="steps" hidden></nav>
+    <div id="easyMore" hidden></div>
     <section id="supplyDesk" hidden></section>
     <section id="petDesk" hidden></section>
     <section id="wallDesk" hidden></section>
@@ -68,6 +72,7 @@
       </section>
       <aside id="panel"></aside>
     </div>
+    <section id="dealPath" class="deal-path" data-at="radar"></section>
     <div class="story-pair"><a id="storyCard" class="story-card" href="story/"><img src="story/share.jpg" alt="" width="1200" height="630" loading="lazy"><span><b>秀琴姐的雷達</b><i>每家公司都有一套自己的雷達，只是長在老員工的腦袋裡。</i><em>看故事 →</em></span></a>
     <a id="storyCard2" class="story-card" href="story-xiaoqing/"><img src="story-xiaoqing/share.jpg" alt="" width="1200" height="630" loading="lazy"><span><b>小晴的雷達</b><i>爸爸閃到腰那天，公司的雷達也躺平了。</i><em>看故事 →</em></span></a></div>
     <a id="findCard" class="find-card" href="find/?lang=zh"><b>換一個詞，就能找你的客戶</b><i>把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。</i><em>試試看 →</em></a>

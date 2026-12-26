@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="LINE 客服瀏覽器模擬：不用 LINE 帳號、不連 AI。問價、問售完、殺價，再看轉給真人後機器人怎麼安靜下來。 A browser simulation of a LINE shop assistant: no LINE account, no AI connection.">
+  <title>LINE 客服模擬｜雲霧茶室 · Paul's Tradecraft</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=auto">
+  <script src="lang.js?v=auto"></script>
+  <script type="module" src="app.js?v=auto"></script>
+</head>
+<body>
+<header class="top">
+  <a id="back" href="../?lang=zh"><span data-l="zh">← 回到雲霧茶室</span><span data-l="en">← Back to Cloud Mist Tea House</span></a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" class="lang-btn" data-lang-set="zh" aria-pressed="true">繁中</button>
+    <button type="button" class="lang-btn" data-lang-set="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="badge"><span data-l="zh">瀏覽器模擬 · Simulation</span><span data-l="en">Browser simulation</span></p>
+    <h1 data-l="zh">LINE 客服會怎麼回？先在這裡試一次</h1>
+    <h1 data-l="en">How would a LINE shop assistant reply? Try it here first</h1>
+    <p class="lede" data-l="zh">這是一頁模擬：在瀏覽器裡跑一間示範茶行的客服規則。您當客人，問價錢、問售完的、殺價；看它把這一題交給真人之後，怎麼安靜下來。</p>
+    <p class="lede" data-l="en">This page is a simulation: a sample tea shop's service rules running in your browser. You play the shopper: ask a price, ask about a sold-out tea, haggle, then watch the assistant go quiet once the question is handed to a person.</p>
+    <ul class="facts">
+      <li data-l="zh">不需要您的 LINE 或任何帳號</li><li data-l="en">No LINE or any other account needed</li>
+      <li data-l="zh">沒有連 Gemini（AI）</li><li data-l="en">No Gemini (AI) connection</li>
+      <li data-l="zh">沒有任何訊息送到真正的 LINE</li><li data-l="en">No message goes to real LINE</li>
+    </ul>
+    <nav>
+      <a class="btn" href="#try"><span data-l="zh">開始試</span><span data-l="en">Start the demo</span></a>
+      <a href="#checked"><span data-l="zh">哪些測過、哪些沒有</span><span data-l="en">What is and isn't tested</span></a>
+    </nav>
+  </section>
+
+  <section id="try" aria-labelledby="try-h">
+    <h2 id="try-h"><span data-l="zh">您當客人：四步走一遍</span><span data-l="en">You are the shopper: four steps</span></h2>
+    <p data-l="zh">依序點下面四個問題，或自己輸入。第三步會把問題交給真人，第四步看機器人還會不會回。價錢和庫存都是示範資料。</p>
+    <p data-l="en">Tap the four questions in order, or type your own. Step 3 hands the question to a person; step 4 shows whether the assistant still answers. Prices and stock are sample data.</p>
+    <p class="soft" data-l="en">The assistant itself reads Traditional Chinese. On this page your English is turned into the Chinese question it reads, and its reply is shown in English line by line; the numbers come straight from its calculation.</p>
+
+    <div class="bench">
+      <div class="col">
+        <div class="phone">
+          <div class="phone-top"><span data-l="zh">雲霧茶室（模擬聊天）</span><span data-l="en">Cloud Mist Tea House (simulated chat)</span></div>
+          <div id="log" class="log" role="log" aria-live="polite"></div>
+          <div id="chips" class="chips"></div>
+          <form id="ask"><label class="sr" for="q" id="q-label"></label><input id="q" autocomplete="off" maxlength="200"><button class="btn" id="send"></button></form>
+        </div>
+        <div class="controls">
+          <button type="button" id="owner-reply" class="ghost"></button>
+          <button type="button" id="skip" class="ghost"></button>
+          <button type="button" id="reset" class="ghost"></button>
+        </div>
+        <p id="hint" class="soft"></p>
+      </div>
+
+      <aside class="col status" aria-labelledby="st-h">
+        <h3 id="st-h"><span data-l="zh">現在的狀態（模擬）</span><span data-l="en">Current status (simulated)</span></h3>
+        <p class="state" id="state" role="status"></p>
+        <h4><span data-l="zh">負責人的手機（模擬）</span><span data-l="en">The owner's phone (simulated)</span></h4>
+        <p id="notice-empty" class="soft"></p>
+        <ul id="notices"></ul>
+        <p class="soft src" data-l="zh">這些狀態是本頁用範本的規則自己演出來的：轉真人後暫停 2 小時，只通知負責人一次，通知裡不放客人說的話。沒有真的負責人、真的客人，也沒有讀任何真實的 LINE 帳號、資料庫或手機。</p>
+        <p class="soft src" data-l="en">These statuses are acted out by this page using the template's rules: after a handoff the assistant pauses for 2 hours and sends the owner one notice that doesn't include the customer's words. There is no real owner, no real customer, and nothing is read from a real LINE account, database or phone.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="checked" aria-labelledby="checked-h">
+    <h2 id="checked-h"><span data-l="zh">哪些測過、哪些沒有</span><span data-l="en">What is and isn't tested</span></h2>
+    <table class="matrix">
+      <thead><tr><th scope="col"><span data-l="zh">層次</span><span data-l="en">Layer</span></th><th scope="col"><span data-l="zh">狀態</span><span data-l="en">Status</span></th><th scope="col"><span data-l="zh">意思</span><span data-l="en">What it means</span></th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-l="zh">這一頁的瀏覽器模擬</span><span data-l="en">This page's browser simulation</span></th><td class="ok"><span data-l="zh">可以現在試</span><span data-l="en">Try it now</span></td><td><span data-l="zh">回答規則與價格計算是範本的同一份程式；暫停與通知是本頁照規則演出。</span><span data-l="en">Answers and price maths use the same code as the template; pause and notice are acted out by this page following its rules.</span></td></tr>
+        <tr><th scope="row"><span data-l="zh">程式與模擬 webhook 測試</span><span data-l="en">Code and simulated-webhook tests</span></th><td class="ok"><span data-l="zh">已在電腦上跑過</span><span data-l="en">Run on a developer machine</span></td><td><span data-l="zh">用假的 LINE 和記憶體裡的資料庫，檢查報價、簽章被拒、轉真人的順序、通知失敗、重複訊息。這不是真實 LINE 測試，也不在這個頁面裡執行；沒有測 AI（Gemini）那條路。</span><span data-l="en">A stand-in for LINE plus an in-memory database check quotes, rejected signatures, handoff order, a failed notice and repeated messages. This is not a real LINE test and doesn't run on this page. The AI (Gemini) path wasn't exercised.</span></td></tr>
+        <tr><th scope="row"><span data-l="zh">真實 LINE 手機、官方帳號、Cloudflare</span><span data-l="en">Real LINE phone, Official Account, Cloudflare</span></th><td class="no"><span data-l="zh">尚未進行</span><span data-l="en">Not performed</span></td><td><span data-l="zh">還沒有用真的手機、測試用官方帳號走過一次。上線前必須由您自己做。</span><span data-l="en">Nobody has yet run it end to end on a real phone with a test Official Account. You must do this yourself before any real customer.</span></td></tr>
+      </tbody>
+    </table>
+    <div class="warn">
+      <h3><span data-l="zh">已知問題：還不能接真的客人</span><span data-l="en">Known issue: not ready for real customers</span></h3>
+      <p data-l="zh">我們自己的壓力模擬跑了 300 次，其中 3 次出現：已經在算的報價，在暫停開始之後才送到客人手上；也可能重複通知負責人一次。這一頁沒有重跑，也還沒修。</p>
+      <p data-l="en">In our own simulated stress run of 300 runs, 3 showed a quote that was already being prepared arriving after the pause had started, and the owner may be notified twice. This page didn't re-run it, and it is not fixed.</p>
+      <p data-l="zh">所以請不要說這份範本已經可以上線。它是教學範本，不保證能正常運作；真的要用，先用另一個測試帳號，並自己用手機驗證。</p>
+      <p data-l="en">So please don't call this template production-ready. It is an educational template with no guarantee that it works; if you build on it, use a separate test account and verify on your own phone first.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h"><span data-l="zh">想自己做一個？以下是進階內容</span><span data-l="en">Want to build your own? Optional details</span></h2>
+
+    <details id="edit">
+      <summary><span data-l="zh">改商品表和問答，再問一次</span><span data-l="en">Edit the catalog and FAQ, then ask again</span></summary>
+      <div class="inner">
+        <p data-l="zh">改價格或庫存，回到上面再問，答案會跟著變。這裡不會存檔，重新整理就回到範例。</p>
+        <p data-l="en">Change a price or stock level, ask again above, and the answer follows. Nothing is saved; reloading brings back the sample.</p>
+        <table class="goods-t"><thead><tr><th scope="col"><span data-l="zh">商品</span><span data-l="en">Item</span></th><th scope="col"><span data-l="zh">價格</span><span data-l="en">Price</span></th><th scope="col"><span data-l="zh">庫存</span><span data-l="en">Stock</span></th></tr></thead><tbody id="goods"></tbody></table>
+        <h3><span data-l="zh">它答不出來的題目</span><span data-l="en">Questions it couldn't answer</span></h3>
+        <p id="gaps-empty" class="soft"></p>
+        <ul id="gaps"></ul>
+        <p class="soft" data-l="zh">您補一次答案，它就多會一題（會重新開始對話再問一次）。</p>
+        <p class="soft" data-l="en">Add an answer and it learns that one (the chat restarts and asks it again).</p>
+      </div>
+    </details>
+
+    <details id="how">
+      <summary><span data-l="zh">一句話進來，誰做什麼</span><span data-l="en">Who does what when a message arrives</span></summary>
+      <ol class="flow inner">
+        <li data-l="zh"><b>LINE</b>把客人的話送到您的程式</li><li data-l="en"><b>LINE</b> sends the customer's words to your program</li>
+        <li data-l="zh"><b>程式</b>確認真的是 LINE 送來的，再打開商品表</li><li data-l="en"><b>The program</b> checks the message really came from LINE, then opens the catalog</li>
+        <li data-l="zh"><b>AI（選用）</b>聽懂「想送長輩，淡一點的，兩罐」是哪一款、幾罐。這一頁沒有用 AI，是用關鍵字找答案。</li><li data-l="en"><b>AI (optional)</b> works out which tea and how many from "a mild one for my parents, two tins". This page uses no AI; it matches keywords.</li>
+        <li data-l="zh"><b>程式</b>照表算價錢、運費，看庫存夠不夠</li><li data-l="en"><b>The program</b> calculates price and shipping from the table and checks stock</li>
+        <li data-l="zh"><b>您</b>處理折扣、大量、退貨、身體狀況的問題</li><li data-l="en"><b>You</b> handle discounts, bulk orders, returns and health questions</li>
+      </ol>
+    </details>
+
+    <details id="steps">
+      <summary><span data-l="zh">八個步驟、程式與商品表</span><span data-l="en">Eight steps, the code and the catalog</span></summary>
+      <div class="inner">
+        <p class="note" data-l="zh">先說清楚：請用另外開的測試官方帳號，不要直接用有客人的帳號。真實手機驗證這份範本還沒做過，要由您自己做。</p>
+        <p class="note" data-l="en">Be clear first: use a separate test Official Account, not one that already has customers. Real-phone validation hasn't been done for this template; you have to do it yourself.</p>
+        <p class="soft" data-l="zh">不用在電腦安裝東西。畫面上的按鈕名稱偶爾會改，找不到時把畫面截圖問 AI，記得先遮住密碼。</p>
+        <p class="soft" data-l="en">Nothing to install on your computer. Button names change now and then; if you can't find one, screenshot the page and ask an AI, after hiding any passwords. The shop's replies stay in Traditional Chinese unless you translate the program.</p>
+        <ol class="steps">
+          <li><h3 data-l="zh">整理一張商品表</h3><h3 data-l="en">Prepare a catalog</h3>
+            <p data-l="zh">用 Google 試算表，第一列照抄這七個欄位。數字欄只填數字。</p><p data-l="en">Use a Google Sheet; copy these seven column names into row one. Number columns hold numbers only.</p>
+            <pre>id, name, keywords, price, spec, stock, note</pre>
+            <p><a href="products.csv" download><span data-l="zh">下載範例商品表</span><span data-l="en">Download the sample catalog</span></a>　<a href="faq.csv" download><span data-l="zh">下載範例問答表</span><span data-l="en">Download the sample FAQ</span></a></p>
+            <p data-l="zh">選「檔案 → 共用 → 發布到網路」，選那一張工作表和 CSV，把網址留著。拿到網址的人都看得到這張表，所以成本、客人姓名和電話不要放進來。</p>
+            <p data-l="en">Choose File → Share → Publish to web, pick that sheet and CSV, and keep the URL. Anyone with the URL can read the sheet, so keep costs, customer names and phone numbers out of it.</p></li>
+          <li><h3 data-l="zh">申請 LINE 官方帳號</h3><h3 data-l="en">Create a LINE Official Account</h3>
+            <p data-l="zh">到 <a href="https://manager.line.biz/" rel="noopener" target="_blank">LINE 官方帳號管理後台</a>。想先試，就另外開一個測試帳號。</p>
+            <p data-l="en">Go to the <a href="https://manager.line.biz/" rel="noopener" target="_blank">LINE Official Account Manager</a>. To experiment, open a separate test account.</p></li>
+          <li><h3 data-l="zh">開啟 Messaging API，拿兩組密碼</h3><h3 data-l="en">Turn on the Messaging API and get two secrets</h3>
+            <p data-l="zh">在管理後台的設定裡啟用 Messaging API，會請您選「提供者」（Provider），選了以後不能換。再到 <a href="https://developers.line.biz/console/" rel="noopener" target="_blank">LINE Developers</a>：Basic settings 有 <code>Channel secret</code>；Messaging API 分頁最下面可以發出 <code>Channel access token</code>。</p>
+            <p data-l="en">Enable the Messaging API in the Manager settings; you'll choose a Provider, which can't be changed later. Then open <a href="https://developers.line.biz/console/" rel="noopener" target="_blank">LINE Developers</a>: Basic settings shows the <code>Channel secret</code>; the bottom of the Messaging API tab can issue a <code>Channel access token</code>.</p></li>
+          <li><h3 data-l="zh">找一個地方放程式</h3><h3 data-l="en">Find a place to run the code</h3>
+            <p data-l="zh">到 <a href="https://dash.cloudflare.com/" rel="noopener" target="_blank">Cloudflare</a> 的 Workers &amp; Pages，Create application → Start with Hello World! → Deploy。再按 Edit code，把內容全部換成這份程式，按 Deploy。</p>
+            <p data-l="en">In <a href="https://dash.cloudflare.com/" rel="noopener" target="_blank">Cloudflare</a> Workers &amp; Pages choose Create application → Start with Hello World! → Deploy. Then Edit code, replace everything with this program, and Deploy.</p>
+            <p><button id="copy-code" class="btn" type="button"></button> <a href="worker.js" target="_blank"><span data-l="zh">先看看內容</span><span data-l="en">Read it first</span></a></p>
+            <p data-l="zh">店名、免運門檻、哪些字要轉真人，都在程式最上面，改成您的。</p>
+            <p data-l="en">Shop name, free-shipping threshold and the words that force a handoff are at the top of the program; change them to yours.</p></li>
+          <li><h3 data-l="zh">把密碼放進保險箱</h3><h3 data-l="en">Put the secrets in the vault</h3>
+            <p data-l="zh">在 Worker 的 Settings → Variables and Secrets，類型選 Secret，一個一個加。不要寫在程式裡，也不要貼到聊天室。</p>
+            <p data-l="en">In the Worker's Settings → Variables and Secrets, add each one with type Secret. Never write them in the code or paste them in a chat.</p>
+            <table><tbody>
+              <tr><th scope="row"><code>LINE_CHANNEL_SECRET</code></th><td data-l="zh">必填</td><td data-l="en">Required</td></tr>
+              <tr><th scope="row"><code>LINE_ACCESS_TOKEN</code></th><td data-l="zh">必填</td><td data-l="en">Required</td></tr>
+              <tr><th scope="row"><code>GEMINI_API_KEY</code></th><td data-l="zh">第一次先不填，等前面都通了再加</td><td data-l="en">Leave empty at first; add it once everything else works</td></tr>
+              <tr><th scope="row"><code>PRODUCTS_CSV_URL</code></th><td data-l="zh">步驟 1 的網址，類型選 Text</td><td data-l="en">The URL from step 1, type Text</td></tr>
+              <tr><th scope="row"><code>FAQ_CSV_URL</code></th><td data-l="zh">同上，放問答表</td><td data-l="en">Same, for the FAQ sheet</td></tr>
+              <tr><th scope="row"><code>OWNER_USER_ID</code></th><td data-l="zh">必填。LINE Developers 的 Basic settings 裡的 Your user ID。您自己的 LINE 也要加這個帳號好友</td><td data-l="en">Required. "Your user ID" in LINE Developers Basic settings. Your own LINE must also be a friend of this account</td></tr>
+              <tr><th scope="row"><code>BOT_MODE</code></th><td data-l="zh">先不要填。沒有填，每一句前面都會標【測試】</td><td data-l="en">Leave empty for now; while empty every reply starts with 【測試】 (test)</td></tr>
+            </tbody></table>
+            <p data-l="zh"><b>再給它一個記事本。</b>在 Cloudflare 的 D1 SQL database 按 Create Database，回到 Worker 的 Bindings → Add binding → D1 database，變數名稱填 <code>MEMORY</code>。它記得誰在等您、最近三句話；超過三小時的，下次有人傳訊息時會刪掉。</p>
+            <p data-l="en"><b>Give it a notebook.</b> Create a D1 SQL database in Cloudflare, then in the Worker's Bindings add a D1 database named <code>MEMORY</code>. It remembers who is waiting for you and the last three exchanges; anything older than three hours is deleted when the next message arrives.</p>
+            <p data-l="zh">打開 Worker 的網址，看到 <code>READY (test)</code> 才算設好。缺 <code>MEMORY</code> 或 <code>OWNER_USER_ID</code>，它不會回答客人。轉給您的時候，它先停下來，再通知您，那位客人兩小時內它都不出聲。通知算在每月可以主動發的則數裡。LINE 不會告訴程式您已經回話，所以兩小時是固定的，時間到了它會再開口。</p>
+            <p data-l="en">Open the Worker's address; seeing <code>READY (test)</code> means it is set up. Without <code>MEMORY</code> or <code>OWNER_USER_ID</code> it won't answer customers. On a handoff it pauses first, then notifies you, and stays silent for that customer for two hours. The notice counts toward your monthly push messages. LINE doesn't tell the program you've replied, so the two hours are fixed and it speaks again afterwards.</p></li>
+          <li><h3 data-l="zh">讓 LINE 找到您的程式</h3><h3 data-l="en">Point LINE at your program</h3>
+            <p data-l="zh">回到 LINE Developers 的 Messaging API 分頁，把 Worker 的網址貼進 Webhook URL，按 Verify。出現 Success 後，打開 Use webhook。</p>
+            <p data-l="en">Back on the Messaging API tab, paste the Worker's address into Webhook URL and press Verify. After Success, turn on Use webhook.</p></li>
+          <li><h3 data-l="zh">關掉罐頭回覆，留下聊天</h3><h3 data-l="en">Turn off canned replies, keep chat</h3>
+            <p data-l="zh">在管理後台的「回應設定」把「自動回應訊息」關掉，不然客人會收到兩份回答。「聊天」保持開啟，您才能在手機上親自回；提醒設定裡的「聊天」也要打開。</p>
+            <p data-l="en">In Response settings turn off Auto-response messages, or customers get two answers. Keep Chat on so you can reply personally from your phone, and turn on Chat in the notification settings too.</p></li>
+          <li><h3 data-l="zh">自己先當十次客人</h3><h3 data-l="en">Be the customer ten times yourself</h3>
+            <p data-l="zh">用自己的手機加測試帳號好友，問價錢、問售完的、殺價、問它不該知道的。都答對了，再請兩三位熟客試。這一步就是這份範本還沒做的真實手機驗證。</p>
+            <p data-l="en">Add the test account on your own phone and ask a price, a sold-out item, a bargain, and something it shouldn't know. Only when all are right, invite two or three regulars. This step is the real-phone validation that hasn't been done for this template.</p></li>
+        </ol>
+      </div>
+    </details>
+
+    <details id="remix">
+      <summary><span data-l="zh">不是賣茶？請 AI 幫您改</span><span data-l="en">Not selling tea? Ask an AI to adapt it</span></summary>
+      <div class="inner">
+        <p data-l="zh">把程式和下面這段話一起貼給您常用的 AI。先改括號裡的字。</p>
+        <p data-l="en">Paste the program together with this text into the AI you use. Edit the words in brackets first. (The prompt is in Chinese, the language of the template.)</p>
+        <textarea id="prompt" rows="11" aria-label="Prompt"></textarea>
+        <p><button id="copy-prompt" class="btn" type="button"></button></p>
+      </div>
+    </details>
+
+    <details id="cost">
+      <summary><span data-l="zh">要花多少錢、這一版還不會的</span><span data-l="en">What it costs, and what it can't do yet</span></summary>
+      <div class="inner">
+        <table class="cost"><thead><tr><th scope="col"><span data-l="zh">項目</span><span data-l="en">Item</span></th><th scope="col"><span data-l="zh">免費範圍</span><span data-l="en">Free range</span></th><th scope="col"><span data-l="zh">什麼時候要付</span><span data-l="en">When you pay</span></th></tr></thead><tbody>
+          <tr><th scope="row"><span data-l="zh">LINE 官方帳號</span><span data-l="en">LINE Official Account</span></th><td data-l="zh">客人先問、您再答的回覆，不算則數。另外每月可以主動發 200 則。</td><td data-l="en">Replies to customers who wrote first don't count. You also get 200 push messages a month.</td><td data-l="zh">主動發訊息超過 200 則：每月 NT$1,000（3,000 則）或 NT$1,400（6,000 則），未稅。</td><td data-l="en">Beyond 200 pushes: NT$1,000 a month (3,000 messages) or NT$1,400 (6,000), before tax.</td></tr>
+          <tr><th scope="row">Cloudflare Workers</th><td data-l="zh">每天 10 萬次</td><td data-l="en">100,000 requests a day</td><td data-l="zh">一般小店不容易超過</td><td data-l="en">A small shop rarely exceeds it</td></tr>
+          <tr><th scope="row">Gemini API</th><td data-l="zh">有免費額度，但內容可能被 Google 人員查看、用來改進產品</td><td data-l="en">Has a free tier, but content may be read by Google staff and used to improve products</td><td data-l="zh">接待真的客人，請改用付費方案，按用量計費</td><td data-l="en">For real customers, switch to a paid plan billed by usage</td></tr>
+        </tbody></table>
+        <p class="soft" data-l="zh">2026 年 12 月 24 日查。來源：<a href="https://tw.linebiz.com/column/LINEOA-2026-Price-Plan/" rel="noopener" target="_blank">LINE 台灣方案公告</a>、<a href="https://developers.cloudflare.com/workers/platform/limits/" rel="noopener" target="_blank">Cloudflare 用量限制</a>、<a href="https://ai.google.dev/gemini-api/terms" rel="noopener" target="_blank">Gemini API 條款</a>、<a href="https://developers.line.biz/en/docs/messaging-api/building-bot/" rel="noopener" target="_blank">LINE 開發文件</a>。</p>
+        <p class="soft" data-l="en">Checked 24 December 2026. Sources: <a href="https://tw.linebiz.com/column/LINEOA-2026-Price-Plan/" rel="noopener" target="_blank">LINE Taiwan plans</a>, <a href="https://developers.cloudflare.com/workers/platform/limits/" rel="noopener" target="_blank">Cloudflare limits</a>, <a href="https://ai.google.dev/gemini-api/terms" rel="noopener" target="_blank">Gemini API terms</a>, <a href="https://developers.line.biz/en/docs/messaging-api/building-bot/" rel="noopener" target="_blank">LINE developer docs</a>.</p>
+        <h3><span data-l="zh">這一版還不會的</span><span data-l="en">What this version can't do</span></h3>
+        <ul class="plain">
+          <li data-l="zh">不收款，也不會自動扣庫存。賣掉了，表上的數字要您改。</li><li data-l="en">It takes no payments and doesn't reduce stock. When something sells, you edit the table.</li>
+          <li data-l="zh">不看圖片、不聽語音，也不在群組裡說話。</li><li data-l="en">It doesn't read pictures, hear voice messages, or speak in groups.</li>
+          <li data-l="zh">AI 仍可能聽錯。它寫了表裡沒有的數字，或答應折扣，程式會擋下來轉給您；語氣和推薦對不對，要您定期看對話。</li><li data-l="en">An AI can still mishear. If it writes a number that isn't in the table, or promises a discount, the program blocks it and hands over to you; tone and recommendations are yours to review regularly.</li>
+          <li data-l="zh">請讓客人知道回話的是 AI，也告訴他們怎麼找到真人。</li><li data-l="en">Tell customers an AI is replying, and how to reach a person.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

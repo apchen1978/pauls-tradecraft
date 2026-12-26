@@ -189,7 +189,8 @@ for (const lang of ["zh", "en"]) {
     }
     await page.goto(`/prototype/trade-radar/?guide=0&lang=${lang}&product=de`);
     const talk = page.locator(".buyer-rehearsal:visible");
-    await talk.locator("[data-rh=start]").click();
+    await page.locator("[data-ez=finished]").click();
+    await page.locator("#steps [data-step-do=talk]").click();
     await talk.locator("[data-rh-reply]").first().click();
     await talk.locator("[data-rh-reply]").first().click();
     await talk.locator(".door-station").click();

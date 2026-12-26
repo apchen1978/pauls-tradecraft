@@ -27,7 +27,7 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, c
     <p class="guide-demo">${t(guide.demo)}</p>
     <div class="guide-actions">
       <button class="guide-go" data-guide="${inWalkthrough?'close':'walkthrough'}">${t(inWalkthrough?guide.go:guide.start)}</button>
-      ${inWalkthrough?'':`<button class="guide-list" data-guide="close">${t(guide.list)}</button>`}
+      ${inWalkthrough?'':`<button class="guide-list" data-guide="close" data-view="full">${t(guide.list)}</button>`}
     </div></div>`
   dialog.onclick = e => {
     const preset = e.target.closest('[data-guide-preset]')?.dataset.guidePreset

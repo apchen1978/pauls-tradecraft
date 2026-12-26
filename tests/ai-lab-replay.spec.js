@@ -93,3 +93,23 @@ for (const width of [390, 1440]) test(`Run record ${width}: a link into the page
     expect(await gap()).toBeLessThan(120);
   }
 });
+
+for (const lang of ["zh", "en"]) test(`Checking desk ${lang}: every result stays up long enough to be read`, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${PAGE}?lang=${lang}&guide=0`);
+  await expect(page.locator(".replay-again")).toBeVisible(); // it is built once the log has loaded
+  // Time each result from the moment it is told to the moment the next scene speaks.
+  const shown = await page.evaluate(() => new Promise((done) => {
+    const box = document.querySelector(".replay"), more = box.querySelectorAll(".replay-say p")[1], line = more.previousSibling, out = [];
+    let from = 0, text = "";
+    new MutationObserver(() => {
+      const now = performance.now();
+      if (more.textContent && !text) { text = `${line.textContent} ${more.textContent}`; from = now; }
+      else if (!more.textContent && text) { out.push({ text, s: (now - from) / 1000 }); text = ""; if (out.length === 4) done(out); }
+    }).observe(box.querySelector(".replay-say"), { childList: true, characterData: true, subtree: true });
+    box.querySelector(".replay-again").click(); // skip whatever was playing
+    if (box.dataset.state === "rest") box.querySelector(".replay-again").click();
+  }));
+  // At most 9 Chinese characters or 3.6 English words a second.
+  for (const { text, s } of shown) expect(s, text).toBeGreaterThanOrEqual(lang === "zh" ? text.length / 9 : text.split(/\s+/).length / 3.6);
+});

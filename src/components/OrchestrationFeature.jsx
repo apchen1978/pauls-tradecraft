@@ -43,7 +43,7 @@ export default function OrchestrationFeature() {
               [en ? "Checked → shortlisted" : "通過查核 → 人工保留", "8 → 6"],
             ].map(([label, value]) => (
               <div key={value}>
-                <dt className="text-xs text-ondark">{label}</dt>
+                <dt className="text-[.8125rem] text-ondark">{label}</dt>
                 <dd className="mt-1 text-xl font-semibold text-gold md:text-2xl">{value}</dd>
               </div>
             ))}
@@ -57,7 +57,7 @@ export default function OrchestrationFeature() {
             <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
               {en ? "Review the evidence" : "查看退件與覆核紀錄"} <ArrowRight aria-hidden="true" />
             </span>
-            <span className="text-xs text-ondark/80">{en ? "Names withheld · No emails sent" : "公司已匿名 · 未寄出信件"}</span>
+            <span className="text-[.8125rem] text-ondark/90">{en ? "Names withheld · No emails sent" : "公司已匿名 · 未寄出信件"}</span>
           </div>
         </div>
       </a>

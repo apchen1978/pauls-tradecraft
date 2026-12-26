@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+import { fullDesk } from './radar-full-desk.js'
+
+test.use(fullDesk)
 
 test('Manager order is visible without overriding the gate and a brief cites the checked row',async({page})=>{
   await page.goto('/prototype/trade-radar/?lang=en')

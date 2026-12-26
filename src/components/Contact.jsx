@@ -28,7 +28,7 @@ export default function Contact() {
           >
             {t.contact.headline}
           </motion.h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-moss">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--folio-secondary)]">
             {lang === "en"
               ? "Hiring or exploring a project? Tell me about the role or a decision your team needs help with. Please leave out customer names and quotes."
               : "想談職缺或團隊合作？來信說說角色，或一個需要主管拍板的決定。請勿附客戶名單或報價單。"}

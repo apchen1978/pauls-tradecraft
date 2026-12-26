@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fullDesk } from "./radar-full-desk.js";
+
+test.use(fullDesk);
 
 // On a phone the supply terms start folded.
 const openTerms = async (page) => {

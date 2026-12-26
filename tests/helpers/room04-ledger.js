@@ -8,14 +8,15 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 262500, meshes: 146 }),
+  scene: Object.freeze({ vertices: 270673, meshes: 149 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 75, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
   // Paul, 2026-12-21: the vertex cap may rise when a change needs it; raised 260,000 to 263,000 for the kettle hob (mesh and draw-call caps unchanged).
-  caps: Object.freeze({ vertices: 263000, meshes: 150, desktopCalls: 115, phoneCalls: 105 }),
+  // Paul, 2026-12-26: loosen the budget (the scene sat at 262,500 of 263,000 vertices and 146 of 150 meshes). Vertices 263,000 -> 290,000 and meshes 150 -> 160 (about +10%); the draw-call caps stay (opening 75 / 65 against 115 / 105).
+  caps: Object.freeze({ vertices: 290000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -156,5 +157,10 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-24", change: "red-brick shelves: real cafe sizes and clustered props, hollow welded mugs, and a tighter bottle-glass mask so pothos leaves stay matte; same batches, +558 vertices, meshes and opening draw calls unchanged", vertices: 262448, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "shelf defect pass: canister and mug bands sit outside the lathe walls, books show cloth spines, and the upper-right water station no longer overlaps the pothos, tumbler or bud vase; +44 vertices, meshes and opening draw calls unchanged", vertices: 262492, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-24", change: "cat corner: the golden-hour floor sun patch is a softer amber dapple on the open wood in front of the basket, and the rattan basket and olive food mat join the existing contact-shadow batch; +8 vertices, meshes and opening draw calls unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "caps raised by Paul (vertices 263,000 -> 290,000, meshes 150 -> 160); no scene change, so the measured totals are unchanged", vertices: 262500, meshes: 146, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "barista robots and back-bar workbench craft pass (Paul): terminate robot side seams flush at the head ring, add curved pill rear cooling vents and charge indicator bar, chamfered ear cups, antenna collar and woven scarf drape; upgrade espresso machine with turned walnut portafilter handles, cream brass-bezel pressure gauge, chrome button rims and steam-wand grip; add silicone tamping mat, hollow knock box with coffee bed, turned walnut tamper and bristle brush; add digital coffee scale, glass server with brewed coffee, ceramic V60 dripper, charcoal barista prep mat and softly pleated hanging linen towels (+5,351 vertices, +2 merged batches for back-bar beans/scarf, opening draw calls unchanged at 75 / 65)", vertices: 267851, meshes: 148, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "counter receipt printer (Paul: tap it and a slim receipt prints, with the mood line): a black body, champagne lid, feed button and status light join the existing batches, plus one paper-strip mesh that stays hidden until printed; +128 vertices, +1 mesh, opening draw calls unchanged", vertices: 267979, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "back-bar prep cups natural layout (Paul): replace the four equal-spaced scaled cups with two stacked 24-segment espresso demitasses, an inverted wide-bowl latte cup draining rim-down, a 24-segment flared glass tasting cup and a straight-sided ceramic mug on a ribbed silicone prep mat (+598 vertices, meshes and opening draw calls unchanged at 149 / 75 / 65)", vertices: 268577, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
+  { date: "2026-12-26", change: "chair layout and cat corner craft pass (Paul): evenly space the four bar stools along the counter curve clear of the window seat and Lounge edge, angle both window bentwood chairs naturally toward the table, turn the Lounge armchair gently into the conversation group, and enrich the cat corner with a braided basket rim and base ring, cushion piping, raised silicone mat lip, glazed bowl rims, mouse eyes and whiskers, treat jar gasket ring and cat-grass terracotta drip saucer (+2,096 vertices, meshes and opening draw calls unchanged at 149 / 75 / 65)", vertices: 270673, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
 ]),
 });

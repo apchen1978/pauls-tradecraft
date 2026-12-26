@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { fullDesk } from "./radar-full-desk.js";
+
+test.use(fullDesk);
 
 for (const [width, lang] of [[1440, "zh"], [390, "en"]]) {
   test(`every product: one question, each reply leads somewhere, a company can be put aside and brought back · ${width} ${lang}`, async ({ page }) => {

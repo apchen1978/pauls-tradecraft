@@ -1,5 +1,7 @@
 // The answer first: who to look for, the first question and why, then one thing to do next. Reads and presses
 // what is already on the page; owns no terms and no scores.
+import {easyTop} from './easy.js?v=1'
+
 const steps=[['Product','選產品'],['Supply terms','改條件'],['First company','看先找誰'],['Buyer practice','和買家練習']]
 
 // term: the one change that tells each market's story. ask: a real line from that buyer's conversation.
@@ -23,35 +25,50 @@ export function markStep(step,market=current){
   seen.get(market).add(step)
 }
 export const forgetSteps=()=>seen.clear()
+// The products whose terms were changed in this visit, in that order.
+export const triedMarkets=()=>[...seen].filter(([,s])=>s.has(2)).map(([k])=>k)
 
-// state: {market, zh, lead:{name,where,role,tier,tierText,ask}|null, complete, terms, why (trusted), fits, paused}
+// state: {market, zh, easy, peek:{name,text}|null, brief, lead:{name,where,role,tier,tierText,ask}|null, complete, terms, why (trusted), fits, fit:{ok,of,was}|null, paused}
 export function renderSteps(host,card,state){
-  const {market,zh,lead,paused}=state, g=guides[market]
+  const {market,zh,lead,paused,easy}=state, g=guides[market]
   current=market??null
   host.hidden=!g
   card.hidden=!g
   if(!g) return
   markStep(1)
   const t=(en,cn)=>zh?cn:en, p=pair=>esc(pair[zh?1:0]), done=seen.get(market)
-  const now=[2,3,4].find(n=>!done.has(n))??5
+  // The easy view already shows the first company, so its step is done as soon as a term has changed.
+  const now=[2,3,4].find(n=>!done.has(n)&&!(easy&&n===3&&lead))??5
+  // The fixed rehearsal is a separate simulated buyer, not a new recommendation.
+  const separatePractice=Boolean(lead&&lead.name!==g.firm)
   const [text,act]={
     2:[p(g.try),'try'],
     3:lead?[t('Open this company','打開這家公司'),'open']:[t('Reset the terms','還原條件'),'reset'],
-    4:[t(`Practise with ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
+    4:[t(`${separatePractice?'Separate practice:':'Practise with'} ${p(g.name)}<span class="ans-firm"> (${esc(g.firm)})</span>`,separatePractice?`獨立模擬：${esc(g.firm)} 的 ${p(g.name)}`:`和 ${esc(g.firm)} 的 ${p(g.name)} 練習`),'talk'],
     5:[t('Next product','下一個產品'),'next']
   }[now]
   const cell=(cls,k,v)=>`<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`
+  // What the last change cost or won, as a number: one mark for each company the desk tested.
+  const f=state.fit, moved=f&&f.was!=null&&f.was!==f.ok, n=moved?`${f.was} → ${f.ok}`:f?.ok
+  const count=f?`<span class="ans-fit${moved?' is-moved':''}">${t(`<b>${n}</b> of ${f.of} tested fit`,`試算 ${f.of} 家，符合 <b>${n}</b> 家`)}<i aria-hidden="true">${Array.from({length:f.of},(_,i)=>`<u class="${i<f.ok?'on':moved&&i<f.was?'lost':''}"></u>`).join('')}</i></span>`:''
   const answer=lead?
-      cell('ans-who',t(`${p(g.item)}: look for`,`${p(g.item)}，先找`),`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span><span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span></span>`)
+      cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${count}`,`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span>${easy?'':`<span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span>`}</span>`)
       +cell('ans-ask',t('First question','第一句問'),esc(lead.ask))
-      +cell('ans-why',t('Why','為什麼'),state.why||esc(state.fits))
-    :cell('ans-who',t(`${p(g.item)}: look for`,`${p(g.item)}，先找`),`<strong>${state.complete?t('Nobody yet','目前沒有合適的對象'):t('Not ready','還不能判斷')}</strong>`)
+      +cell('ans-why',t('Why','為什麼'),(easy?state.brief:state.why)||esc(state.fits))
+      +(easy?cell('ans-peek',state.peek?esc(state.peek.name):t('And the others?','別家呢？'),state.peek?esc(state.peek.text):t('Press a dot on the radar to see why it sits there.','點雷達上的圓點，看它為什麼排在那裡。')):'')
+    :cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${state.complete?count:''}`,`<strong>${state.complete?t('Nobody yet','目前沒有合適的對象'):t('Not ready','還不能判斷')}</strong>`)
       +cell('ans-ask',t('Next','下一步'),state.complete?t('It is fine to hold. Change one term, or keep the lead and wait. Do not quote yet.','可以先暫緩。改一項條件，或先留著線索，暫時不要報價。'):t('Hold for now. Fill in the missing number first.','先暫緩，把空白的數字補上。'))
       +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')
-  const html=`<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
+  const html=`${easy?easyTop(market,zh,done.has(2)):''}<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
     <dl role="status">${answer}</dl>
-    <div class="ans-do"><button type="button" data-step-do="${act}">${text}</button>${now===5?`<small>${t('One full round done.','走完一輪了。')}</small>`:`<small>${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
-  if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
+    <div class="ans-do">${easy&&act==='try'?'':`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${act==='talk'&&separatePractice?t('Practice buyer differs from the recommendation. ','練習對象與上方推薦不同。'):''}${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
+  host.dataset.market=market
+  if(host.dataset.html!==html){
+    // The card is written anew, so the choice that was pressed gets the keyboard back.
+    const held=host.contains(document.activeElement)&&document.activeElement.dataset.ez
+    host.dataset.html=html;host.innerHTML=html
+    if(held) host.querySelector(`[data-ez="${held}"]`)?.focus({preventScroll:true})
+  }
   host.setAttribute('aria-label',t('The answer, and what to do next','先看答案，再看下一步'))
   const talk=`<img src="${g.art}-neutral-480.webp" width="56" height="56" alt=""><div><small>${t('Simulated buyer','模擬買家')} · ${esc(g.firm)}</small><b>${p(g.name)}</b><p>${t('“','「')}${esc((s=>s[0].toUpperCase()+s.slice(1))(g.ask[zh?1:0]))}${t('”','」')}</p></div>
     <button type="button" data-step-do="talk" ${paused?'disabled':''}>${paused?t('Company excluded','公司已排除'):t('Practise','開始練習')}</button>`
