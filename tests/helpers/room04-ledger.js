@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 286236, meshes: 151 }),
+  scene: Object.freeze({ vertices: 287417, meshes: 154 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 77, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -163,5 +163,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-26", change: "back-bar prep cups natural layout (Paul): replace the four equal-spaced scaled cups with two stacked 24-segment espresso demitasses, an inverted wide-bowl latte cup draining rim-down, a 24-segment flared glass tasting cup and a straight-sided ceramic mug on a ribbed silicone prep mat (+598 vertices, meshes and opening draw calls unchanged at 149 / 75 / 65)", vertices: 268577, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-26", change: "chair layout and cat corner craft pass (Paul): evenly space the four bar stools along the counter curve clear of the window seat and Lounge edge, angle both window bentwood chairs naturally toward the table, turn the Lounge armchair gently into the conversation group, and enrich the cat corner with a braided basket rim and base ring, cushion piping, raised silicone mat lip, glazed bowl rims, mouse eyes and whiskers, treat jar gasket ring and cat-grass terracotta drip saucer (+2,096 vertices, meshes and opening draw calls unchanged at 149 / 75 / 65)", vertices: 270673, meshes: 149, desktopCalls: 75, phoneCalls: 65 },
   { date: "2026-12-26", change: "cat corner boutique sanctuary pass (Paul): hand-woven rattan cat basket with front entry dip, braided rim and side-ear handles (cat-basket-rattan, +1 mesh), plush cream-oat cushion with draped terracotta knit corner, woven oatmeal oval rug with fringe (cat-nook-rug, +1 mesh), rounded olive spill-guard mat, honey-oak elevated twin-bowl feeder stand with cutouts and water meniscus glint, glossy ceramic treat jar with oak lid, mini oak-and-sisal scratching post with dangling pom-pom, pale pebbles and denser cat grass, richer yarn ball/felt mouse/wooden teaser wand, and tabby cat inner-ear shading, cream tail tip, whisker-pad dots and 3D whiskers (cat.js); +15,563 vertices, +2 meshes, desktop opening calls 75 -> 77, phone unchanged at 65", vertices: 286236, meshes: 151, desktopCalls: 77, phoneCalls: 65 },
+  { date: "2026-12-26", change: "Room 04 robots personality pass (Paul): pearl-ceramic shell shader (room04-robot-shell-v1), 4-state warm expressive visor (default/rain/sleepy/happy with rosy cheeks and mood glyphs) synced across all 3 robots, gold ear/antenna accent rings, greeter raised welcoming wave clear of the turntable, barista crossed-back apron straps with brass rivet, SH-04 · YU curved nameplate badge (+1 mesh) and slightly turned stance, and Lounge companion wireless charging dock with amber ring light; +1,181 vertices, +3 meshes, opening draw calls unchanged at 77 / 65", vertices: 287417, meshes: 154, desktopCalls: 77, phoneCalls: 65 },
 ]),
 });
