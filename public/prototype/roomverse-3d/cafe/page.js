@@ -18,6 +18,10 @@ const COPY = {
     fullScreen: "全螢幕", exitFullScreen: "退出", portal: "傳送門", viewsLabel: "選擇視角",
     enter: "進來咖啡廳坐坐", loading: "房間準備中…", failed: "這台裝置無法開啟 3D 場景。", canvas: "Room 04 上海咖啡廳的 3D 房間", moodsLabel: "選擇時段與天氣",
     robotLabel: "咖啡師機器人：點我說話", noteLabel: "吧台上的小便條：點開讀", printerLabel: "小票機：點一下印一張慢板小票", recordLabel: "唱機：點一下播放，再點一下停止", morningLine: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。再點一下就停。", waltzLine: "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點一下就換下一首。", trainLine: "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點一下就停。", goldenLine: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點一下就停。", dayLine: "♪ 午後上行。🎹 一個小主題慢慢長大，bossa 的鼓在後面輕推。再點一下就停。", epicLine: "♪ 追劇夜。🎻 低音鋼琴、顫音弦樂和銅管慢慢堆高，像一部電影的片頭。再點一下就停。", recordLines: ["♪ 慢板，三十三轉。🎷 開著聲音聽聽看。", "♪ 午後弄堂，四十五轉。🎶 四首會一直接著放，點唱盤就停。", "♪ 夜色外灘，七十八轉。🌃 霓虹和老爵士。", "♪ 十里洋場，七十八轉。🎺 單簧管和小號的搖擺樂，開心地喝杯咖啡！"], recordHint: "點一下唱盤，聽聽音樂 🎷", dripLabel: "冰滴塔：點一下開始，再點一下停止", dripLine: "冰滴，一滴一滴慢慢來。", robotLine: "早安，歡迎光臨。要來一杯嗎？", robotChoose: "看看其他房間",
+    guideTitle: "先試這三個", guideClose: "知道了 ×", guideOpen: "再看一次玩法提示",
+    guideTips: ["下方換個時段，試試「黃金時刻」。", "點吧台的機器人咖啡師，聽它說話。", "按「隨機搭一間咖啡廳」，換一間新的店。"],
+    splitPaul: "Paul 決定：方向、品味、要不要上線。", splitAi: "AI 做：概念圖、3D、程式和曲子。", splitHow: "看完整製作過程 →",
+    moreSwaps: "更多搭配",
     randomLook: "隨機搭一間咖啡廳", resetLook: "回到預設搭配", swapsTitle: "換搭配", randomDone: "已幫你搭了一間新的咖啡廳。",
     groups: {
       brick: ["磚牆", { red: "老紅磚", umber: "赭褐磚", grey: "灰磚", dusty: "灰粉磚", white: "白磚（刷白老磚）", dark: "深色老磚" }],
@@ -68,6 +72,10 @@ const COPY = {
     fullScreen: "Full screen", exitFullScreen: "Exit", portal: "Travel", viewsLabel: "Choose a view",
     enter: "Come sit in the cafe", loading: "Preparing the room…", failed: "This device cannot open the 3D scene.", canvas: "3D room of the Room 04 Shanghai cafe", moodsLabel: "Choose a time and weather",
     robotLabel: "Barista robot: tap to talk", noteLabel: "The little note on the counter: tap to read", printerLabel: "Receipt printer: tap to print a slow receipt", recordLabel: "Record player: tap to play, tap again to stop", morningLine: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone. Tap again to stop.", waltzLine: "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap again for the next one.", trainLine: "♪ First Train After Rain. Nylon strings in the morning light. Tap again to stop.", goldenLine: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808. Tap again to stop.", dayLine: "♪ Afternoon Ascending. 🎹 A small theme that slowly grows over a bossa kit. Tap again to stop.", epicLine: "♪ Series Night. 🎻 Low piano, tremolo strings and brass build like a film's opening titles. Tap again to stop.", recordLines: ["♪ Slow tempo, thirty-three and a third. 🎷 Turn the sound on.", "♪ Lane in the afternoon, forty-five. 🎶 The four records play on; tap the player to stop.", "♪ Night on the Bund, seventy-eight. 🌃 Neon and old jazz.", "♪ Bund Swing (十里洋場), seventy-eight. 🎺 Clarinet and trumpet swing: a happy cup of coffee!"], recordHint: "Tap the record to hear some music 🎷", dripLabel: "Cold drip tower: tap to start, tap again to stop", dripLine: "Cold drip, one drop at a time.", robotLine: "Good morning, welcome. Can I get you something?", robotChoose: "See the other rooms",
+    guideTitle: "Try these three", guideClose: "Got it ×", guideOpen: "Show the tips again",
+    guideTips: ["Below, change the time of day. Try Golden hour.", "Tap the robot barista at the counter to hear it talk.", "Press Build me a random cafe for a brand-new look."],
+    splitPaul: "Paul decides: the direction, the taste, and whether it goes live.", splitAi: "AI does: the concept art, the 3D, the code and the music.", splitHow: "See how it was made →",
+    moreSwaps: "More options",
     randomLook: "Build me a random cafe", resetLook: "Back to the default look", swapsTitle: "Swap the look", randomDone: "A new cafe, just for you.",
     groups: {
       brick: ["Brick wall", { red: "Old red brick", umber: "Umber brick", grey: "Grey brick", dusty: "Dusty pink brick", white: "Whitewashed brick", dark: "Dark old brick" }],
@@ -127,10 +135,13 @@ function syncLookUrl() {
   for (const group of LOOK_KEYS) { if (look[group] && look[group] !== room?.lookDefaults?.[group]) url.searchParams.set(group, look[group]); else url.searchParams.delete(group); }
   history.replaceState(history.state, "", url);
 }
+const FIRST_SWAPS = 5;
+let moreSwapsOpen = false;
 function renderSwaps() {
   const copy = COPY[lang], root = $("swapGroups");
   $("swapsTitle").textContent = copy.swapsTitle; $("randomLook").textContent = copy.randomLook; $("resetLook").textContent = copy.resetLook;
-  root.replaceChildren(...LOOK_KEYS.map((group) => {
+  // The first five groups stay in view; the other twelve wait under "More options" so the list does not swamp a first visit.
+  const groups = LOOK_KEYS.map((group) => {
     const [title, options] = copy.groups[group], wrap = document.createElement("div"), h = document.createElement("h3"), row = document.createElement("div");
     wrap.className = "swap-group"; h.textContent = title; row.className = "swap-options"; row.setAttribute("role", "group"); row.setAttribute("aria-label", title);
     for (const [key, label] of Object.entries(options)) {
@@ -139,8 +150,38 @@ function renderSwaps() {
       row.append(button);
     }
     wrap.append(h, row); return wrap;
-  }));
+  });
+  const more = document.createElement("details"), summary = document.createElement("summary");
+  more.className = "swaps-more"; more.open = moreSwapsOpen; summary.textContent = lang === "en" ? `${copy.moreSwaps} (${groups.length - FIRST_SWAPS})` : `${copy.moreSwaps}（${groups.length - FIRST_SWAPS} 組）`;
+  more.addEventListener("toggle", () => { moreSwapsOpen = more.open; });
+  more.append(summary, ...groups.slice(FIRST_SWAPS));
+  root.replaceChildren(...groups.slice(0, FIRST_SWAPS), more);
 }
+// Inside the room, the long paragraph gives way to three things to try; "Got it" folds it to one small link that brings it back.
+let guideClosed = false;
+try { guideClosed = localStorage.getItem("room04-guide") === "closed"; } catch { /* private browsing */ }
+function renderGuide(welcome) {
+  const copy = COPY[lang];
+  $("guideTitle").textContent = copy.guideTitle;
+  $("guideClose").textContent = copy.guideClose;
+  $("guideOpen").setAttribute("aria-label", copy.guideOpen); $("guideOpen").title = copy.guideOpen;
+  $("guideTips").replaceChildren(...copy.guideTips.map((tip) => { const li = document.createElement("li"); li.textContent = tip; return li; }));
+  $("splitPaul").textContent = copy.splitPaul; $("splitAi").textContent = copy.splitAi;
+  $("splitHow").textContent = copy.splitHow; $("splitHow").href = `/ai-lab/how-made/?lang=${lang}`;
+  $("splitBox").setAttribute("aria-label", lang === "en" ? "Who did what" : "人機分工");
+  $("lead").hidden = !welcome;
+  $("roomGuide").hidden = welcome || guideClosed;
+  $("guideOpen").hidden = welcome || !guideClosed;
+  document.body.classList.toggle("room-in", !welcome);
+}
+function setGuideClosed(closed) {
+  guideClosed = closed;
+  try { localStorage.setItem("room04-guide", closed ? "closed" : "open"); } catch { /* private browsing */ }
+  renderGuide(document.body.classList.contains("welcome"));
+  (closed ? $("guideOpen") : $("guideClose")).focus({ preventScroll: true });
+}
+$("guideClose").addEventListener("click", () => setGuideClosed(true));
+$("guideOpen").addEventListener("click", () => setGuideClosed(false));
 function lookIsDefault() { return LOOK_KEYS.every((g) => look[g] === room?.lookDefaults?.[g]); }
 let catLine = -1, baristaLine = -1, tabletLine = -1, recordTrackShown = 0, recordHintDone = false, recordHintTimer = 0;
 let room = null, mood = "golden", bubbleOwner = "robot", bubbleTimer = 0, dripTimer = 0, moodLineKey = "golden", phoneLineShown = null;
@@ -185,6 +226,7 @@ function renderCopy() {
   $("subtitle").textContent = copy.subtitle;
   // Phones get a two-line lead so the room starts higher on the screen (2026-12-26); the full text stays on wider screens.
   $("lead").textContent = welcome ? copy.welcome : (phoneLead.matches ? copy.leadShort : copy.lead);
+  renderGuide(welcome);
   $("note").textContent = copy.note;
   $("lang").textContent = copy.lang; $("lang").setAttribute("aria-label", copy.languageLabel);
   const others = $("otherRooms"); others.textContent = copy.otherRooms; others.setAttribute("aria-label", copy.otherRoomsLabel); others.href = `/prototype/roomverse-3d/?lang=${lang}`;
