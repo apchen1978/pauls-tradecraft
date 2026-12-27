@@ -299,8 +299,10 @@ function placeUi() {
   placeTarget($("printerHit"), room.printerScreen ? room.printerScreen() : null); placeTarget($("catHit"), catRect); placeTarget($("baristaHit"), baristaRect); placeTarget($("companionHit"), companionRect); placeTarget($("tabletHit"), tabletRect); placeTarget($("phoneHit"), phoneRect); placeTarget($("menuHit"), menuRect); placeTarget($("robotHit"), robotRect); placeTarget($("noteHit"), noteRect); placeTarget($("recordHit"), recordRect); placeTarget($("dripHit"), dripRect);
   const bubble = $("bubble"), anchor = bubbleOwner === "recordHint" ? recordRect : bubbleOwner === "tablet" ? tabletRect : bubbleOwner === "phone" ? ($("phoneHit").hidden ? phoneRect : $("phoneHit").getBoundingClientRect()) : bubbleOwner === "companion" ? companionRect : bubbleOwner === "barista" ? baristaRect : bubbleOwner === "cat" ? catRect : bubbleOwner === "menu" ? menuRect : bubbleOwner === "note" ? noteRect : bubbleOwner === "record" ? recordRect : bubbleOwner === "drip" ? dripRect : robotRect;
   watchRecordHint(); placeRecordRing(recordRect);
-  bubble.style.pointerEvents = bubbleOwner === "recordHint" ? "none" : "";
+  // A short mood line can overlap the chalkboard. Keep its close button usable without blocking menu taps.
+  bubble.style.pointerEvents = bubbleOwner === "recordHint" || bubbleOwner === "mood" ? "none" : "";
   const closeButton = bubble.querySelector("[data-close]"); if (closeButton) closeButton.hidden = bubbleOwner === "recordHint"; // the hint lets taps through and goes away by itself
+  if (closeButton) closeButton.style.pointerEvents = bubbleOwner === "mood" ? "auto" : "";
   if (bubble.hidden) return;
   if (!anchor) { bubble.hidden = true; return; }
   const stageRect = $("stage").getBoundingClientRect(), half = bubble.offsetWidth / 2 + 8;

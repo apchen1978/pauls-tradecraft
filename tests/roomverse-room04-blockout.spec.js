@@ -285,7 +285,7 @@ test("Room 04 lounge upholstery swaps preserve drawing cost", async ({ page }) =
   }
 });
 
-test("Room 04 lounge plant grows from its soil and stays clear of the wall and banquette", async ({ page }) => {
+test("Room 04 lounge plants grow from their soil and clear the wainscot and sofa", async ({ page }) => {
   await open(page, 1440);
   const { loungePlantFit: plant } = await page.evaluate(() => window.__room04.info());
   expect(plant.stemRoots).toHaveLength(7);
@@ -302,6 +302,16 @@ test("Room 04 lounge plant grows from its soil and stays clear of the wall and b
   expect(plant.leafPrototypeVertices).toBe(70);
   expect(plant.leafBoundsMm.xMax).toBeLessThanOrEqual(3195); // right wall is x = 3200 mm
   expect(plant.leafBoundsMm.zMin).toBeGreaterThan(2150); // banquette ends near z = 2130 mm
+  // The oak cap of the 3.2 m wall projects 60 mm. The nearest point
+  // of the rolled arm is z = .335 - .105 * 1.06, or 223.7 mm.
+  for (const pot of [plant, plant.autumn]) {
+    expect(Math.abs(pot.footGapMm)).toBeLessThan(.5);
+    expect(pot.leafBoundsMm.xMax).toBeLessThan(3135);
+  }
+  expect(plant.autumn.leafCount).toBe(192);
+  expect(plant.autumn.rootDepthMm).toHaveLength(6);
+  expect(Math.min(...plant.autumn.rootDepthMm)).toBeGreaterThan(15);
+  expect(plant.autumn.leafBoundsMm.zMax).toBeLessThan(215);
 });
 
 test("Room 04 skips the shadow pass when nothing shadow-casting changes", async ({ page }) => {
@@ -714,6 +724,10 @@ test("Room 04 menu boards: a tap on the chalk board makes the robot recommend a 
   await expect(page.locator("#bubble [data-line]")).toContainText("hot chocolate");
   await page.locator("#lang").click();
   await expect(page.locator("#menuHit")).toHaveAttribute("aria-label", /菜單/);
+  await page.locator('[data-mood="noon"]').click();
+  await expect(page.locator("#bubble")).toBeVisible();
+  await page.locator("#bubble [data-close]").click();
+  await expect(page.locator("#bubble")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
