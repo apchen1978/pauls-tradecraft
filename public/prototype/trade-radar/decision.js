@@ -57,7 +57,7 @@ export function marketCode(row) {
   if (id.startsWith('pet')) return 'jp'
   if (id.startsWith('pack-')) return 'sg'
   const prefix = id.slice(0, 2)
-  return ['ae', 'de', 'us', 'sg', 'jp', 'uk'].includes(prefix) ? prefix : 'generic'
+  return ['ae', 'de', 'us', 'sg', 'jp', 'uk', 'au'].includes(prefix) ? prefix : 'generic'
 }
 
 const checkCatalog = {
@@ -70,6 +70,11 @@ const checkCatalog = {
     entity: ['Verified company registry and ready-made curtain lines', '已核對公司登記與成品窗簾銷售品項'],
     authority: ['Confirmed whether store or central buying approves new curtains', '已確認由門市或集團採購核准新款上架'],
     terms: ['Confirmed fabric/wash test reports and seasonal listing window', '已確認布料／水洗測試報告與換季上架時程']
+  },
+  au: {
+    entity: ['Verified the operator and insulated bottle line','已核對交易主體和保溫瓶系列'],
+    authority: ['Verified who approves suppliers and colour samples','已核對選廠與色樣核准權'],
+    terms: ['Checked lid minimums and written liability for the balance','已核對蓋色底量與餘量承購文件']
   },
   us: {
     entity: ['Verified brand operator and finished carry-on range', '已核對品牌營運主體與硬殼登機箱產品線'],

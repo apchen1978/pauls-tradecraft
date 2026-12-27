@@ -8,7 +8,7 @@ const t=(a,b)=>zh?a:b
 const PRODUCTS=[['旅行背包','travel backpacks'],['茶葉','tea'],['毛巾','towels'],['陶瓷杯','ceramic mugs']],MARKETS=[['新加坡','Singapore'],['日本','Japan'],['中國大陸','mainland China'],['德國','Germany'],['美國','the United States']]
 // After each question: one work where the same thing is done from start to finish.
 const SHOW={
-  trust:l=>['../?lang='+l,['一家公司要查哪些事，看六個市場怎麼做','What to check about a company, in six markets'],['海外商機雷達','TradeRadar']],
+  trust:l=>['../?lang='+l,['一家公司要查哪些事，看七個市場怎麼做','What to check about a company, in seven markets'],['海外商機雷達','TradeRadar']],
   profile:l=>['../walk/?lang='+l,['走八步，看一位客戶的六個角怎麼長出來','Eight steps: watch the six corners of one client take shape'],['這位客戶，值得積極聯絡嗎？','Is this client worth going after?']],
   first:l=>['../../trade-show-samples/?lang='+l,['手上三張名片，先聯絡誰','Three business cards. Who comes first?'],['展後送樣決策','The Sample Decision']],
   reply:l=>['../../the-unanswered-email/?lang='+l,['客戶問了一句，沒人回，後來怎麼了','A client asked, nobody answered. What happened next?'],['那封沒有回的信','The Email Nobody Answered']],

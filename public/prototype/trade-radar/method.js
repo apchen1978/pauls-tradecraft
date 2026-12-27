@@ -1,4 +1,10 @@
 const cases = {
+  au: [
+    ['能分批出貨，誰來承購餘量？','Split deliveries. Who commits to the balance?'],
+    ['同一款保溫瓶 250 支起，指定色瓶蓋卻要 1,000 個。','One bottle listing starts at 250 units. A matched lid requires 1,000.'],
+    ['分開查瓶身和蓋子的門檻。倉庫可以代發，不能據此認定它會買貨。','Check both minimums. A warehouse can release stock without buying it.'],
+    ['若明年換品牌色，誰核准處理剩下的蓋子？','Who signs off on leftover lids if the brand colour changes?']
+  ],
   ae: [
     ['牆飾經銷商也賣壁紙嗎？','Does this wall décor dealer sell wallpaper?'],
     ['兩份經銷名錄都列出同一家店。','Two dealer directories list the same shop.'],

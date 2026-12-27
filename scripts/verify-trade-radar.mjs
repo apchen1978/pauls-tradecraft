@@ -6,7 +6,7 @@ import { assess, discover, weights, csv, researchBrief } from '../public/prototy
 import { comparePet } from '../public/prototype/trade-radar/pet.js'
 
 const q={product:'Wallpaper',country:'UAE',type:'distributor',limit:100}
-for(const market of markets.filter(m=>['ae','de','us','sg','uk'].includes(m.id))) {
+for(const market of markets.filter(m=>['ae','de','us','sg','uk','au'].includes(m.id))) {
   test(market.id+' filters noise, merges www alias, keeps uncertainty visible',async()=>{
     const query={...q,product:market.synonyms[0],country:market.country[1]}
     const {rows,duplicates}=await discover(query)
@@ -95,7 +95,7 @@ test('backpack ranking applies the same route without changing the default fit o
 })
 
 test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
-  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk'])
+  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk','au'])
   const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
   for(const [quantity,mixed,expected] of [[100,true,'pet0'],[121,true,'pet2'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
     const routes=comparePet(quantity,mixed)
@@ -124,7 +124,7 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
 })
 
 test('every preset carries a plain who-buys line in both languages',()=>{
-  assert.equal(markets.length,6)
+  assert.equal(markets.length,7)
   for(const m of markets){
     assert.equal(m.who?.length,2,m.id)
     for(const line of m.who) assert.ok(line.length>20&&line.length<=140,m.id+': '+line)
@@ -133,7 +133,7 @@ test('every preset carries a plain who-buys line in both languages',()=>{
   }
 })
 
-test('method examples cover all six presets in both languages and clear unknown markets', async()=>{
+test('method examples cover all seven presets in both languages and clear unknown markets', async()=>{
   const {showMethod}=await import('../public/prototype/trade-radar/method.js')
   const panel={hidden:true,open:true,innerHTML:'',replaceChildren(){this.innerHTML=''}}
   for(const market of markets) for(const zh of [true,false]){
@@ -866,7 +866,7 @@ test('US luggage trial: each preset has its own first check, the default keeps t
 test('Buyer card questions are real lines from each conversation, in both languages', async()=>{
   const {readFileSync}=await import('node:fs')
   const {teasers}=await import('../public/prototype/trade-radar/steps.js')
-  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella'}
+  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella',au:'flask'}
   assert.deepEqual(Object.keys(teasers),markets.map(m=>m.id))
   for(const [id,[en,zh]] of Object.entries(teasers)){
     const text=readFileSync(new URL(`../public/prototype/trade-radar/${files[id]}-dialogue.js`,import.meta.url),'utf8')
@@ -879,7 +879,7 @@ test('After-talk sums: worked by hand, both languages, both sides of the edge, h
   const {existsSync}=await import('node:fs')
   assert.deepEqual(Object.keys(doors).sort(),markets.map(m=>m.id).sort())
   const en=(a)=>a, zh=(a,b)=>b
-  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{}}
+  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{},au:{route:"lids",firm:300}}
   const run=(id,change={},r=re[id],t=en)=>doors[id].solve({...valuesOf(id),...change},r,t)
   // (4.2 - 2.8) x 120 - 180 = -12; x 300 = 240; break-even 180 / 1.4 = 128.6; 2.8 + 180/120 = 4.30
   assert.match(run('jp').answer,/120 units lose US\$12$/); assert.equal(run('jp').bad,true)

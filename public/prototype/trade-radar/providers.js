@@ -7,6 +7,7 @@ export const types = {
   contractor: ['Project contractor', '工程承包商'], other: ['Other', '其他'],
 }
 export const sizes = ['1–49','50–249','250+']
+import {flaskMarket} from './flask-routes.js?v=auto'
 export const markets = [
   {
     id:'ae', country:['United Arab Emirates','阿拉伯聯合大公國'], aliases:['UAE','阿聯酋','阿聯','杜拜','Dubai'],
@@ -167,6 +168,7 @@ export const markets = [
       9:['When assembling business travel kits, does your team approve the umbrella factory directly or buy through a local wholesaler?','組裝商旅禮盒時，是由貴公司直接核准傘廠，還是向本地批發商拿貨？'],
     },
   },
+  flaskMarket,
 ]
 export const channels = {
   trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],
