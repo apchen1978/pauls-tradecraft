@@ -1,13 +1,16 @@
 import { compare, cuts, rehearsal, usd } from './model.js?v=auto'
 import { readBook, writeBook, markdown, limit } from './book.js?v=auto'
 import { relayUrl } from '../relay.js?v=auto'
+import {brief} from './briefs.js?v=auto'
+import {products,ranges} from './terms.js?v=auto'
+import {sceneHtml,showFigures,match,respond,promptFor,describe} from './scene.js?v=auto'
 
 const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
 let zh=query.get('lang')!=='en'
 const t=(cn,en)=>zh?cn:en
 const language=()=>zh?'zh':'en'
-const templates=[
+const auTemplates=[
   [
     ['買方用年度預估量要求首批折扣','A buyer asks for a first-order discount against a forecast'],
     ['核對首批訂單、餘貨承購數量與付款責任。','Check the first order, the committed balance and who pays for it.'],
@@ -24,8 +27,8 @@ const templates=[
 ]
 const fields=['when','check','hold']
 const fieldNames=()=>[t('遇到什麼情況','When this happens'),t('請 AI 先查什麼','Ask AI to check'),t('什麼情況要停下來，由人決定','When to stop for a human decision')]
-const titles=()=>[t('折扣交換','Discounts'),t('代存責任','Custody'),t('零件底量','Minimums'),t('自己寫','My own')]
-const questions=[
+const titles=()=>c?[...c.lines.map(line=>line[0]),t('自己寫','My own')]:[t('折扣交換','Discounts'),t('代存責任','Custody'),t('零件底量','Minimums'),t('自己寫','My own')]
+const auQuestions=[
   'If the programme ends, who pays for the 700 unused lids, and when?',
   'Can you store the remaining 700 lids until our next delivery?',
   'Would you cover US$0.80 per unused lid if the brand colour changes?'
@@ -33,6 +36,29 @@ const questions=[
 const book=readBook()
 let sample, cut=cuts.includes(query.get('offer'))?query.get('offer'):'5', share=100
 let draft={preset:0,edited:false}, question='', reply='', editing=null, deleting=null
+let market=Object.hasOwn(ranges,query.get('case'))?query.get('case'):'au'
+let c,questions,mode=0,value=ranges[market]?.start
+const sessions=new Map()
+function switchCase(id){
+  if(id===market||!Object.hasOwn(products,id))return
+  sessions.set(market,{draft,question,reply,mode,value})
+  market=id
+  const next=sessions.get(id)
+  draft=next?.draft??{preset:0,edited:false}
+  question=next?.question??''
+  reply=next?.reply??''
+  mode=next?.mode??0
+  value=next?.value??ranges[id]?.start
+  const url=new URL(location.href)
+  url.search='?lang='+language()+(id==='au'?'':'&case='+id)
+  url.hash=''
+  history.replaceState(null,'',url)
+  draw()
+}
+$('casePick').onchange=e=>{
+  switchCase(e.target.value)
+  window.scrollTo(0,0)
+}
 const calc=()=>compare(sample,cut,share)
 const message=(key)=>({
   blocked:t('瀏覽器無法儲存，請複製或下載備份。','Browser storage unavailable. Copy or download a backup.'),
@@ -42,10 +68,15 @@ const message=(key)=>({
   invalid:t('請完成三欄，每欄最多 360 字。','Fill all three fields, up to 360 characters each.')
 })[key]||''
 function blankFields(){
-  const preset=templates[draft.preset]
+  if(c)return Object.fromEntries(fields.map((key,i)=>[key,c.lines[draft.preset]?.[5+i]||'']))
+  const preset=auTemplates[draft.preset]
   return Object.fromEntries(fields.map((key,i)=>[key,preset?t(...preset[i]):'']))
 }
 function capture(){
+  if(c)return {
+    id:crypto.randomUUID(),lang:language(),...readFields($('ruleForm')),question:question.trim(),
+    caseId:market,mode,value
+  }
   const r=calc()
   return {
     id:crypto.randomUUID(),lang:language(),...readFields($('ruleForm')),question:question.trim(),
@@ -60,10 +91,15 @@ function draw(){
   const l=language()
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title=t('談判的第二步','The Counteroffer')+' · TradeRadar'
-  $('back').href='../?product=au&lang='+l
+  c=brief(market,t)
+  questions=c?c.lines.map(line=>line[2]):auQuestions
+  $('casePick').innerHTML=Object.entries(products).map(([id,label])=>`<option value="${id}">${t(...label)}</option>`).join('')
+  $('casePick').value=market
+  $('casePick').setAttribute('aria-label',t('切換談判情境','Switch negotiation'))
+  $('back').href='../?product='+market+'&lang='+l
   $('lang').textContent=t('EN','中文')
   $('count').textContent=book.rows.length
-  $('studio').innerHTML=`
+  $('studio').innerHTML=`${c?sceneHtml(market,c,t):`
   <section class="hero">
     <img src="desk-800.webp" srcset="desk-800.webp 800w, desk-1600.webp 1600w" sizes="(max-width: 1280px) 100vw,1240px" width="1600" height="533" alt="">
     <div class="hero-text">
@@ -114,16 +150,16 @@ function draw(){
       <div class="row"><a class="primary" href="#playbook">${t('寫進我的談判手冊','Write my rule')} ↓</a>
         <button id="reset">${t('重設試算','Reset figures')}</button></div>
     </section>
-  </div>
+  </div>`}
   <section class="practice" id="practice">
     <div><small>03　/　${t('換你談','YOUR TURN')}</small>
-    <h2>${t('你會怎麼追問 Mia？','What would you ask Mia?')}</h2>
+    <h2>${c?t('你會怎麼追問'+c.buyer+'？','What would you ask '+c.buyer+'?'):t('你會怎麼追問 Mia？','What would you ask Mia?')}</h2>
     <p>${t('先寫一句，或參考下方問法。只做本機關鍵詞比對，回應為預寫示範，不會寄出訊息。','Write one question or borrow a line below. Local keyword matching and scripted replies only. Nothing is sent.')}</p>
     <details><summary>${t('參考三種英文問法','Three ways to ask')}</summary>
       ${questions.map((q,i)=>`<button class="example" data-example="${i}" lang="en">${q}</button>`).join('')}
     </details></div>
     <div><label for="question">${t('我的追問 · 中英文皆可','My question · English or Chinese')}</label>
-    <textarea id="question" maxlength="360" rows="3" placeholder="${t('如果專案取消，誰會……','If the programme is cancelled, who will…')}"></textarea>
+    <textarea id="question" maxlength="360" rows="3" placeholder="${c?t('寫一句你會問買方的話…','Ask the buyer a question…'):t('如果專案取消，誰會……','If the programme is cancelled, who will…')}"></textarea>
     <div class="row"><button id="rehearse" class="primary">${t('預演買方回應','Rehearse reply')}</button><button id="copyQuestion">${t('複製追問','Copy question')}</button></div>
     <div id="response" role="status"></div>
     <button type="button" id="takeQuestion" hidden>${t('帶著這句追問寫準則','Turn this question into a rule')} ↓</button>
@@ -141,7 +177,7 @@ function draw(){
     <div class="jacket">
       <small>TRADE RADAR　 /　 ${t('個人談判手冊','FIELD NOTES')}</small>
       <h2>My Trade<br><i>Playbook</i></h2>
-      <p>${t('下次客戶再拿年量談折扣，你要讓 AI 先查什麼？','Next time someone trades a forecast for a discount, what should your AI check first?')}</p>
+      <p>${c?t('下次遇到類似來信，你會請 AI 先查什麼？','What should your AI check next time this comes up?'):t('下次客戶再拿年量談折扣，你要讓 AI 先查什麼？','Next time someone trades a forecast for a discount, what should your AI check first?')}</p>
       <button id="shelfOpen" aria-haspopup="dialog"></button>
     </div>
     <form id="ruleForm">
@@ -158,7 +194,7 @@ function draw(){
     <span>${t('示範不構成報價、訂單或核准。','No quote, order or approval is issued.')}</span></footer>`
   fill($('ruleForm'),draft.edited?draft.values:blankFields())
   $('question').value=question
-  $('prompt').value=t(
+  $('prompt').value=c?promptFor(c,t):t(
     '進行英文談判模擬。你是雪梨禮贈品採購主管 Mia。保溫瓶年預估 1,200 支，首批訂 300 支，另有 700 個備蓋，每個 US$0.80。你只提出代存，要求首批降價 5%，沒有承諾補償或承購。等我提出追問後，用一句自然的商務英文回應。再以教練身分指出我有沒有釐清付款人、換色或取消的責任、金額和期限。指出一處可能過度承諾的用字，給我一個更準確的英文問法。沒有依據的條件留待主管核准。不要發信。',
     'Run a negotiation rehearsal in English. You are Mia, a Sydney merchandise buyer. Forecast 1,200 bottles, first order 300, 700 spare lids at US$0.80 each. You offered storage only and want 5% off the first lot. You have not agreed to reimburse or take the surplus. Wait for my question, then respond in one natural business sentence. As a coach, check whether I established the payer, liability on cancellation or a colour change, amount and due date. Flag any unsupported commitment and suggest one clearer question. Leave unapproved terms open. Do not send anything.')
   $('ruleForm').oninput=()=>{
@@ -175,7 +211,11 @@ function draw(){
     $('qNotice').textContent=''
     bindNote()
   }
-  $('recovery').oninput=e=>{share=Number(e.target.value);update()}
+  $('recovery').oninput=e=>{
+    if(c)value=Number(e.target.value)
+    else share=Number(e.target.value)
+    update()
+  }
   $('saveStatus').textContent=message(book.error)
   showReply()
   update()
@@ -188,15 +228,17 @@ function updateCount(){
 }
 function bindNote(){
   $('draftBackup')?.remove()
-  $('bind').textContent=t('同時保存試算快照','Include scenario')+' · '+cut+'% '+t('讓價','discount')+' / '+share+'% '+t('補償','recovered')+
+  $('bind').textContent=t('同時保存試算快照','Include scenario')+' · '+(c?describe({caseId:market,mode,value},t):
+    cut+'% '+t('讓價','discount')+' / '+share+'% '+t('補償','recovered'))+
     (question.trim()?t('，含上方追問草稿。',' and the question above.'):'')
   $('saveStatus').textContent=message(book.error)
 }
 function update(){
+  for(const b of document.querySelectorAll('[data-topic]'))b.setAttribute('aria-pressed',String(+b.dataset.topic===draft.preset))
+  if(c){showFigures(market,c,mode,value,t);bindNote();return}
   const r=calc()
   for(const b of document.querySelectorAll('[data-offer]'))b.setAttribute('aria-pressed',String(b.dataset.offer===cut))
   for(const b of document.querySelectorAll('[data-pct]'))b.setAttribute('aria-pressed',String(+b.dataset.pct===share))
-  for(const b of document.querySelectorAll('[data-topic]'))b.setAttribute('aria-pressed',String(+b.dataset.topic===draft.preset))
   $('recovery').value=share
   $('percentage').textContent=share+'%'
   $('recovery').setAttribute('aria-valuetext',share+'% · '+usd(r.recovered))
@@ -226,6 +268,7 @@ function showReply(){
   const box=$('response')
   box.replaceChildren()
   $('takeQuestion').hidden=!question.trim()||!reply
+  if(c)return respond(c,reply,box,t)
   $('face').src='../lawson-review-480.webp'
   if(!reply)return
   const phrasing={
@@ -278,7 +321,8 @@ function previewDraft(){
 function saveNew(){
   const r=capture()
   const status=$('saveStatus')
-  if(book.rows.some(x=>fields.every(k=>x[k]===r[k])&&x.question===r.question&&x.share===share&&x.cut===cut)){
+  if(book.rows.some(x=>fields.every(k=>x[k]===r[k])&&x.question===r.question&&x.caseId===r.caseId&&
+    (c?x.mode===mode&&x.value===value:x.share===share&&x.cut===cut))){
     status.textContent=t('手冊已收藏這條準則及試算。','This rule and scenario are already saved.')
     return
   }
@@ -324,11 +368,14 @@ function renderShelf(){
     </div>
     <button id="newRule">${t('回到準則編輯區','Back to the rule editor')} →</button>`
   $('bookStatus').textContent=message(book.error)
-  if(!rows.length)$('entries').textContent=t('還沒有收藏。從「折扣交換」開始，寫下你的第一條準則。','No saved rules yet. Start with a discount rule below.')
+  if(!rows.length)$('entries').textContent=t('還沒有收藏。從下方挑一條準則開始。','No saved rules yet. Start with a rule below.')
   rows.forEach((r,i)=>{
     const entry=document.createElement('article')
     entry.dataset.id=r.id
-    entry.innerHTML=`<small>${String(i+1).padStart(2,'0')}　/　${r.cut}% ${t('讓價','discount')} · ${r.share}% ${t('補償','recovery')} · ${t('剩餘','left')} ${usd(r.netCents)}</small>`
+    const summary=document.createElement('small')
+    summary.textContent=String(i+1).padStart(2,'0')+'　/　'+(r.caseId?describe(r,t):
+      t(...products.au)+' · '+r.cut+'% '+t('讓價','discount')+' · '+r.share+'% '+t('補償','recovery')+' · '+t('剩餘','left')+' '+usd(r.netCents))
+    entry.append(summary)
     if(editing===r.id){
       const form=document.createElement('form')
       form.innerHTML=inputs()+`<label>${t('追問草稿','Question draft')}<textarea name="question" rows="3" maxlength="360"></textarea></label>
@@ -385,8 +432,9 @@ $('shelf').addEventListener('click',e=>{
   const id=item?.dataset.id
   if(b.hasAttribute('data-replay')){
     const saved=book.rows.find(x=>x.id===id)
-    cut=saved.cut
-    share=saved.share
+    switchCase(saved.caseId||'au')
+    if(saved.caseId){mode=saved.mode;value=saved.value}
+    else {cut=saved.cut;share=saved.share}
     update()
     $('shelf').close()
     $('recovery').focus({preventScroll:true})
@@ -428,6 +476,17 @@ $('studio').addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button)return
   const {offer,pct,topic,example}=button.dataset
+  if(c&&(button.dataset.mode!==undefined||button.dataset.val!==undefined||['reset','asWritten'].includes(button.id))){
+    if(button.dataset.mode!==undefined)mode=Number(button.dataset.mode)
+    else if(button.dataset.val!==undefined)value=Number(button.dataset.val)
+    else {mode=0;value=ranges[market].start}
+    update()
+    if(button.id==='asWritten'){
+      $('recovery').focus({preventScroll:true})
+      $('outcome').scrollIntoView({block:'center'})
+    }
+    return
+  }
   if(button.id==='asWritten'){
     cut='5'
     share=0
@@ -454,13 +513,13 @@ $('studio').addEventListener('click',e=>{
     $('question').focus()
   }
   if(button.id==='rehearse'){
-    reply=rehearsal(question)
+    reply=c?match(c,question):rehearsal(question)
     showReply()
     $('response').scrollIntoView({block:'nearest'})
   }
   if(button.id==='takeQuestion'){
     if(!draft.edited){
-      draft.preset=['store','liability','cost'].includes(reply)?1:0
+      draft.preset=c?(/^[012]$/.test(reply)?Number(reply):3):(['store','liability','cost'].includes(reply)?1:0)
       fill($('ruleForm'),blankFields())
       update()
     }

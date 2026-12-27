@@ -111,7 +111,7 @@ export function renderDoor(host,id,re,zh){
     <details class="door-edit"><summary>${t('Use your own numbers','換成你的數字')}</summary><div class="door-fields">${d.fields.map(([k,en,cn,,step,min])=>`<label>${esc(t(en,cn))}<input type="number" data-door-field="${k}" min="${min}" step="${step}" inputmode="decimal"></label>`).join('')}</div></details>
     <a class="door-next" href="${esc(d.next.href(l))}"${d.next.out?' target="_blank" rel="noopener"':''}><span>${esc(t(d.next.en,d.next.zh))}</span><b>${esc(p(d.next.name))} ${d.next.out?'↗':'→'}</b></a>
     <a class="door-english door-station" href="${id==='au'?relayUrl(id,zh,'0',scenarioFor(re.terms)):'/prototype/trade-station/?lang='+l+'&case='+stationCase[id]}">${id==='au'?t('See the lid scenario at the production stop →','帶蓋色與承購情境去看首批損益 →'):t('See this product through all six stops →','看這款產品走完六站 →')}</a>
-    ${id==='au'?`<a class="door-english" href="negotiation/?lang=${l}" target="_blank" rel="noopener noreferrer">${t('The Counteroffer · Read Mia’s message and save a rule ↗','談判的第二步 · 讀 Mia 的來信，收藏談判準則 ↗')}</a>`:''}
+    <a class="door-english" href="negotiation/?lang=${l}${id==='au'?'':'&case='+id}" target="_blank" rel="noopener noreferrer">${id==='au'?t('The Counteroffer · Read Mia’s message and save a rule ↗','談判的第二步 · 讀 Mia 的來信，收藏談判準則 ↗'):t('The Counteroffer · Practise and save a rule ↗','談判的第二步 · 練習追問，收藏談判準則 ↗')}</a>
     <a class="door-english" href="${ENGLISH}" target="_blank" rel="noopener">${t('Say it in English: practise a negotiation in Well Said ↗','用英文談一次：Well Said 談判實戰室 ↗')}</a>
     <small class="door-note">${t('Each work uses its own sample order.','每件作品各用自己的示範訂單。')}</small>`
   const out=host.querySelector('.door-out')

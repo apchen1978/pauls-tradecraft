@@ -199,3 +199,22 @@ body:has(dialog[open]){overflow:hidden}
   .outcome{display:block}
   .outcome div+div{max-width:none;text-align:left;margin-top:6px}
 }
+#casePick{background:transparent;color:var(--pine);font-family:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+#casePick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:17px}
+.modes button{min-width:0;line-height:1.35;padding:9px 4px;font-size:14px}
+.scenario .slide button{min-width:44px}
+.scenario .row{margin-top:20px}
+.scenario .outcome strong{font-variant-numeric:tabular-nums}
+.scenario #comparison>div:last-child{color:var(--ink);font-weight:400}
+.scenario #comparison b{text-align:right}
+@media(max-width:740px){
+  html{scroll-padding-top:112px}
+  .hero h1{font-size:clamp(26px,8vw,36px)}
+  .hero p{max-width:11em}
+  nav{flex-wrap:wrap;padding:4px 0 0}
+  #casePick{order:3;width:100%;background:#fffefa;margin-bottom:6px}
+  .modes button{font-size:13px}
+  .scenario .outcome{display:block}
+  .scenario .outcome div+div{max-width:none;text-align:left;margin-top:7px}
+}
