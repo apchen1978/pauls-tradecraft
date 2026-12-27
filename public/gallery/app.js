@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks3";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks4";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -267,10 +267,10 @@ function makePainting(piece, index) {
 // Group by city, keeping one catalogue index and the existing lightbox order.
 const cityGroups = new Map();
 const cityWorks = PIECES.filter(p => p.city);
-$("city-title").textContent = english ? "Fourteen cities in watercolor" : "十四城，水彩漫步";
+$("city-title").textContent = english ? "Fifteen cities in watercolor" : "十五城，水彩漫步";
 $("city-note").textContent = english
-  ? "From a London café to a street musician in São Paulo. Choose a city to see its Well Said scenes."
-  : "從倫敦的咖啡館到聖保羅的街頭吉他聲。選一座城，看看 Well Said 會話裡的風景。";
+  ? "From a London café to a weaving stall in Cape Town. Choose a city to see its Well Said scenes."
+  : "從倫敦的咖啡館到開普敦的織品攤位。選一座城，看看 Well Said 會話裡的風景。";
 function selectCity(name) {
   for (const [city, {wall, button}] of cityGroups) {
     wall.hidden = city !== name;
@@ -315,7 +315,7 @@ PIECES.forEach((piece, index) => {
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
-selectCity("São Paulo");
+selectCity("Cape Town");
 
 // Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
 LYRICS_COVERS.forEach((id) => {

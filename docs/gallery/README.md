@@ -2,9 +2,9 @@
 
 獨立雙語靜態頁 `/gallery/?lang=zh|en`；入口只在 AI Lab「最後」末尾。首頁作品資料、OnePager、ROOMVERSE 與其他互動作品不變。
 
-## Well Said 十四城
+## Well Said 十五城
 
-從 Well Said 的 codex/images 沿用 56 幅城市場景，以及米蘭、深圳各四幅空間研究。工作檔仍保留在來源專案。畫廊大圖逐位元複製 WebP，不放大原圖。寬度大於 800px 的插畫另供 800px 版本，504px 插畫三個用途共用同一檔案。清單內 well-said/ 開頭的來源路徑相對於同名專案。日期為收錄版本日。入口為 /gallery/?lang=zh#city-walks，單幅可用 #ws-shenzhen 等作品代碼開啟。
+從 Well Said 的 codex/images 沿用 60 幅城市場景，以及米蘭、深圳、開普敦各四幅空間研究。工作檔仍保留在來源專案。畫廊大圖逐位元複製 WebP，不放大原圖。寬度大於 800px 的插畫另供 800px 版本，504px 插畫三個用途共用同一檔案。清單內 well-said/ 開頭的來源路徑相對於同名專案。日期為收錄版本日。入口為 /gallery/?lang=zh#city-walks，單幅可用 #ws-shenzhen 等作品代碼開啟。
 
 ## 新增畫作
 
