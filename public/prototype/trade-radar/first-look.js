@@ -2,8 +2,7 @@
 // and one real search. It owns no terms and no scores; the verdict rows come from the desk's own comparison.
 import {RUN,TALLY} from './find/tea-run.js?v=auto'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
-const calm=matchMedia('(prefers-reduced-motion: reduce)')
-const glide=()=>calm.matches?'auto':'smooth'
+const glide=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
 const put=(host,html)=>{if(host.dataset.html===html) return false;host.dataset.html=html;host.innerHTML=html;return true}
 
 export function renderPitch(host,zh,many){
