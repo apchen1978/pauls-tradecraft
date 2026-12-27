@@ -687,6 +687,10 @@ function makeVersionRow(track) {
     link.textContent = lang === "en" ? "View cover in Gallery" : "到畫廊看封面";
     text.append(link);
   }
+  const made = document.createElement("p");
+  made.className = "track-made";
+  made.textContent = track.made[lang];
+  text.append(made);
   row.append(text, actions, status);
   return row;
 }

@@ -55,9 +55,9 @@ test('the next step moves in the order of a deal and never skips an unknown',()=
   setApproval(c,true); assert.deepEqual([next(c).stop,openItems(c).length],['ship',3])
   c.choices.closed=c.open.map(o=>o.id); assert.equal(next(c).key,'done')
 })
-const IDS=['jp-pet-bowl','de-curtain','ae-wallpaper','us-carryon','sg-backpack','uk-umbrella']
+const IDS=['jp-pet-bowl','de-curtain','ae-wallpaper','us-carryon','sg-backpack','uk-umbrella','au-flask']
 const each=(id,l='')=>JSON.parse(readFileSync(new URL(`../public/prototype/trade-station/cases/${id}${l}.json`,import.meta.url),'utf8'))
-test('six cases: complete, same numbers in both languages, no real company, no forbidden words',()=>{
+test('seven cases: complete, same numbers in both languages, no real company, no forbidden words',()=>{
   for(const id of IDS){
     const a=each(id),b=each(id,'.en')
     for(const c of [a,b]){assert.deepEqual(check(c),[],id);assert.ok(c.product.moq>0&&c.inputs.qty.v>=c.product.moq,id);assert.equal(c.masked,true);assert.ok(money(c).left>0,id);assert.ok(c.inputs.price.v<=ceiling(c),id+' price is above what the buyer can pay')}

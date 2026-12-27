@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=businesscovers1";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks3";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -264,7 +264,45 @@ function makePainting(piece, index) {
   }
   return article;
 }
+// Group by city, keeping one catalogue index and the existing lightbox order.
+const cityGroups = new Map();
+const cityWorks = PIECES.filter(p => p.city);
+$("city-title").textContent = english ? "Fourteen cities in watercolor" : "十四城，水彩漫步";
+$("city-note").textContent = english
+  ? "From a London café to a street musician in São Paulo. Choose a city to see its Well Said scenes."
+  : "從倫敦的咖啡館到聖保羅的街頭吉他聲。選一座城，看看 Well Said 會話裡的風景。";
+function selectCity(name) {
+  for (const [city, {wall, button}] of cityGroups) {
+    wall.hidden = city !== name;
+    button.setAttribute("aria-pressed", String(city === name));
+  }
+  const wall = cityGroups.get(name).wall;
+  const label = wall.getAttribute("aria-label");
+  $("city-status").textContent = english
+    ? label + " · " + wall.childElementCount + " of " + cityWorks.length + " works"
+    : label + " · " + wall.childElementCount + " 幅／系列共 " + cityWorks.length + " 幅";
+}
+function addCityPainting(piece, index) {
+  const name = piece.city.en;
+  if (!cityGroups.has(name)) {
+    const button = document.createElement("button");
+    const wall = document.createElement("div");
+    wall.id = "walk-" + piece.id;
+    wall.setAttribute("role", "group");
+    wall.setAttribute("aria-label", piece.city[lang]);
+    button.type = "button";
+    button.textContent = piece.city[lang];
+    button.setAttribute("aria-controls", wall.id);
+    button.addEventListener("click", () => selectCity(name));
+    $("city-picker").append(button);
+    $("city-wall").append(wall);
+    cityGroups.set(name, {wall, button});
+  }
+  cityGroups.get(name).wall.append(makePainting(piece,index));
+}
+
 PIECES.forEach((piece, index) => {
+  if (piece.city) return addCityPainting(piece, index);
   if (piece.id.startsWith("lyrics-")) return;
   if (piece.id.startsWith("business-cover-")) {
     $("business-cover-wall").append(makePainting(piece, index));
@@ -277,6 +315,8 @@ PIECES.forEach((piece, index) => {
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
+selectCity("São Paulo");
+
 // Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
 // Only the 13 new covers show here; the other 14 already hang in the sections above (Paul 2026-12-25 review).
 LYRICS_COVERS.filter((id) => id.startsWith("lyrics-")).forEach((id) => {
@@ -356,7 +396,7 @@ for (const row of document.querySelectorAll(".art-grid:not(.solo-grid,.harbours)
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
@@ -378,6 +418,7 @@ function showExhibition() {
   }
   document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || sections.has(slug) ? location.hash : ""; });
   if (paintingIndex >= 0) {
+    if (PIECES[paintingIndex].city) selectCity(PIECES[paintingIndex].city.en);
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
     openPainting(paintingIndex, button);

@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(87);
+  expect(PIECES).toHaveLength(151);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -219,6 +219,8 @@ for (const width of [390, 768, 1440]) {
       expect(artwork.length).toBeGreaterThanOrEqual(2);
       for (const path of artwork) expect(path).toMatch(/-thumb\.webp$/);
       for (const image of await page.locator(".art-button img").all()) {
+        const city = await image.evaluate(img => img.closest("#city-wall > div[hidden]")?.getAttribute("aria-label"));
+        if (city) await page.locator("#city-picker").getByRole("button", {name:city, exact:true}).click();
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
       }
@@ -257,6 +259,10 @@ for (const width of [390, 768, 1440]) {
       await expect(page.getByRole("dialog")).not.toBeVisible();
       await expect(first).toBeFocused();
       for (let i = 0; i < PIECES.length; i++) {
+        if (PIECES[i].city) {
+          const city = page.locator("#city-picker").getByRole("button", {name: PIECES[i].city[lang], exact:true});
+          if (await city.getAttribute("aria-pressed") !== "true") await city.click();
+        }
         const area = PIECES[i].id.startsWith("lyrics-") ? "#lyrics" : "section:not(#lyrics-covers)";
         await page.locator(area).getByRole("button", { name: openName(lang, i), exact: true }).click();
         await loaded(page);

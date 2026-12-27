@@ -1,8 +1,9 @@
 // Local snapshot only. No company records, contact details or customer storage are read here.
-const photos={us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack'}
-const destinations={us:['美國','USA'],de:['德國','Germany'],uk:['英國','UK'],jp:['日本','Japan'],ae:['阿聯','UAE'],sg:['新加坡／阿聯','Singapore / UAE']}
-const products={us:['登機箱','Carry-on'],de:['遮光窗簾','Curtains'],uk:['摺疊傘','Umbrellas'],jp:['寵物摺疊水碗','Pet bowls'],ae:['壁紙','Wallpaper'],sg:['旅行背包','Backpacks']}
+const photos={au:'flask',us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack'}
+const destinations={au:['澳洲','Australia'],us:['美國','USA'],de:['德國','Germany'],uk:['英國','UK'],jp:['日本','Japan'],ae:['阿聯','UAE'],sg:['新加坡／阿聯','Singapore / UAE']}
+const products={au:['保溫瓶','Insulated bottle'],us:['登機箱','Carry-on'],de:['遮光窗簾','Curtains'],uk:['摺疊傘','Umbrellas'],jp:['寵物摺疊水碗','Pet bowls'],ae:['壁紙','Wallpaper'],sg:['旅行背包','Backpacks']}
 const evidence={
+ au:['查瓶蓋起訂量與餘貨承購文件。','Check lid minimums and written commitments for surplus stock.'],
  us:['核對保固頁適用型號、備品責任及郵資。','Check eligible models, spare parts and who pays postage.'],
  de:['核對每色起訂量、染批和洗滌報告涵蓋的品項。','Check the minimum per colour, dye lots and what was wash-tested.'],
  uk:['分開核對傘和背包的樣品、批樣人及交期。','Check both samples, their approvers and separate delivery dates.'],
@@ -13,6 +14,7 @@ const evidence={
 // A stop condition is a question to verify, not a finding about the buyer.
 function pauseAt({id,spares,supply,gift},L){
  switch(id){
+  case 'au':return L('餘貨責任、蓋色或批樣權未釐清前，不排產。','Hold production until stock liability, lid colour and sign-off are clear.')
   case 'us':return spares==='none'?L('若對方要求提供備品，先暫緩。','Pause if spare parts are required.'):
     spares==='request'?L('若備品必須隨貨附上，先暫緩。','Pause if parts must ship with the order.'):
     L('若保固或郵資責任未談妥，先不承諾。','Do not commit before agreeing coverage and postage.')
@@ -28,6 +30,7 @@ function pauseAt({id,spares,supply,gift},L){
 }
 
 function secondQuestion(id,gift,L){
+ if(id==='au')return L('首批過後，後續提貨日及付款條件由誰核准？','Who approves future releases and payment terms?')
  if(id==='uk'){
   if(gift==='stock')return L('現貨原本就有指定滾邊和拉鍊傘套嗎？','Does the stock item already have the trim and zipped sleeve?')
   if(gift==='made')return L('100 把是整批數量，還是每個顏色的起訂量？','Is 100 the total order or the minimum for each colour?')

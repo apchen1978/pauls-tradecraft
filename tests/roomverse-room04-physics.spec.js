@@ -16,6 +16,34 @@ test("Room 04 audits registered support, joints, container walls and barriers", 
   const result = await page.evaluate(() => ({ info: window.__room04.info(), checks: window.__room04.physicsAudit() })); // the counts first: the audit builds every look
   expect(result.info.vertices).toBe(LEDGER.scene.vertices);
   expect(result.info.meshes).toBe(LEDGER.scene.meshes);
+  const { seats: pads, buttons, feet } = result.info.chesterfieldFit;
+  expect(pads).toHaveLength(3);
+  for (const seat of pads) {
+    expect(seat.gapMm).toBeGreaterThanOrEqual(-6);
+    expect(seat.gapMm).toBeLessThanOrEqual(0);
+  }
+  expect(buttons).toHaveLength(17);
+  for (const button of buttons) {
+    expect(button.embedMm).toBeGreaterThan(1);
+    expect(button.revealMm).toBeGreaterThan(8);
+  }
+  expect(feet).toHaveLength(4);
+  for (const foot of feet) {
+    expect(Math.abs(foot.soleGapMm), foot.tag).toBeLessThan(.1);
+    expect(foot.clearanceMm, foot.tag).toBeGreaterThan(1);
+    expect(foot.embedMm, foot.tag).toBeGreaterThan(1);
+  }
+  const pillows = await page.evaluate(() => window.__room04.scatterFit());
+  expect(pillows).toHaveLength(2);
+  for (const p of pillows) {
+    // The hem is settled 4 mm into the compressible pad. The curved back only just yields.
+    expect(p.seatMm).toBeGreaterThanOrEqual(-6);
+    expect(p.seatMm).toBeLessThanOrEqual(-2);
+    expect(p.resting).toBeGreaterThan(50);
+    expect(p.backMm).toBeGreaterThanOrEqual(-4);
+    expect(p.backMm).toBeLessThanOrEqual(1);
+    expect(Math.min(p.leftMm, p.rightMm)).toBeGreaterThan(10);
+  }
   const stock = result.info.takeawayLidStock;
   expect(stock).toMatchObject({ count: 7, radius: 0.041, thickness: 0.006, baseY: 1.05 });
   expect(stock.nearestCupClearanceMm).toBeGreaterThanOrEqual(20);

@@ -95,7 +95,7 @@ for(const [width,least] of [[1440,3],[500,2],[390,2]]) test(`The front-runners c
     const m=await import(performance.getEntriesByType('resource').find(e=>e.name.includes('/radar-dial.js')).name), at=s=>{const e=document.querySelector(s);return {x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
     return {names:m.names(),caption:at('.dial p'),wide:document.querySelector('.dial canvas').clientWidth}
   })
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     await expect(page.locator('.dial')).toBeVisible()
     for(const change of [false,true]){
