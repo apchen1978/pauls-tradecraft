@@ -48,7 +48,7 @@ export function useReveal() {
           el.style.removeProperty("--reveal-delay");
         }, 900 + Math.min(index, MAX_STAGGER) * STAGGER_MS);
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px 60px 0px", threshold: 0.01 });
 
     const waiting = new Set();
     const consider = (el) => {
@@ -70,7 +70,7 @@ export function useReveal() {
       settleTimer = window.setTimeout(() => {
         for (const el of waiting) {
           if (!el.isConnected) { waiting.delete(el); continue; }
-          if (el.getBoundingClientRect().bottom < 0) {
+          if (el.getBoundingClientRect().top < window.innerHeight) {
             io.unobserve(el);
             el.classList.remove("reveal-wait", "reveal-in");
             waiting.delete(el);

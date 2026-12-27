@@ -5,6 +5,7 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width} keeps three features and links to the full collections`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto("/?lang=" + lang);
+      await expect(page.locator("#business-stories > section")).toHaveCount(3);
       const ids = await page.locator("#business-stories > section").evaluateAll(nodes => nodes.map(el => el.id));
       expect(ids).toEqual(["trade-radar", "multi-agent-run", "before-sailing"]);
       await expect(page.locator(".hero-start")).toHaveAttribute("href", "/prototype/trade-radar/?lang=" + lang);

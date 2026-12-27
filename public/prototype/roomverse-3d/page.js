@@ -4,16 +4,16 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "台北，傍晚六點。", roomTitle: "大安的客廳", roomNo: "Room 01 · 台北客廳",
-    lead: "巷口的車燈亮了，沙發上還留著夕陽。進來挑張唱片，陪台北一起入夜。",
-    guide: "拖曳轉動房間，點窗邊的小機器人聽音樂。",
+    leadCover: "巷口的車燈亮了，沙發上還留著夕陽。點下方進客廳，挑張唱片，陪台北一起入夜。",
+    lead: "拖一下轉動房間，或點「看電視牆」。點窗邊的小機器人聽音樂。",
     enter: "進來客廳坐坐", loading: "正在打開客廳的燈…", failed: "這台裝置打不開 3D。先看看這張房間圖，或在 YouTube 看完整影片。",
     note: "插畫示意。這間客廳是對 2027 年台北生活的想像，家具與織品為 3D 設計習作。",
     home: "⌂ 作品集首頁", homeLabel: "回到作品集首頁", portal: "看看其他房間", portalHint: "選一間繼續逛。", lang: "EN", open: "換個風格 ▸", close: "收起 ◂", fullScreen: "全螢幕", exitFullScreen: "退出",
   },
   en: {
     title: "Taipei at Dusk", roomTitle: "A living room in Da’an", roomNo: "Room 01 · Taipei",
-    lead: "Headlights flicker on below. The last light of day rests on the sofa. Put on a record and watch Taipei slip into evening.",
-    guide: "Drag to look around. Tap the robot by the window for music.",
+    leadCover: "The last light of day rests on the sofa. Enter the living room below. Put on a record and watch Taipei slip into evening.",
+    lead: "Drag to turn the room, or tap ‘Turn to the TV wall’. Tap the robot by the window for music.",
     enter: "Come sit in the living room", loading: "Switching on the lights…", failed: "3D can't open on this device. See the room in this picture, or watch the full film on YouTube.",
     note: "Illustrated study of an imagined Taipei home in 2027. The furniture and textiles are original 3D studies.",
     home: "⌂ Portfolio home", homeLabel: "Back to portfolio home", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", lang: "中", open: "Restyle ▸", close: "Hide ◂", fullScreen: "Full screen", exitFullScreen: "Exit",
@@ -62,7 +62,7 @@ function updatePaintingLink() {
 function describeRoom() {
   const c = COPY[lang], cover = document.body.classList.contains("welcome");
   $("title").textContent = cover ? c.title : c.roomTitle;
-  $("lead").textContent = cover ? c.lead : c.guide;
+  $("lead").textContent = cover ? c.leadCover : c.lead;
   $("roomNo").textContent = c.roomNo;
   updatePaintingLink();
 }

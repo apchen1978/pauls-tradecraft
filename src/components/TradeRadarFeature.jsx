@@ -19,7 +19,7 @@ export default function TradeRadarFeature() {
             width="1200"
             height="600"
             alt={en ? "An unmarked cargo aircraft banking toward a golden dawn bay above misty ocean trade routes" : "晨曦微光下飛向遠方海灣的無塗裝貨機，下方海面映著細緻的跨國航線光軌"}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />

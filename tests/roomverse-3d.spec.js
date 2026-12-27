@@ -399,16 +399,18 @@ for (const width of [390, 1440]) {
       await expect(page.locator("#title")).toHaveText(lang === "zh" ? "台北，傍晚六點。" : "Taipei at Dusk");
       await expect(page.locator(".place")).toContainText("2027");
       await expect(page.locator("#lead")).toContainText(lang === "zh" ? "挑張唱片" : "Put on a record");
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點下方進客廳" : "Enter the living room below");
       expect(glb, "nothing heavy loads before the visitor asks").toEqual([]);
       const note = await page.locator("#note").textContent();
       expect(note).toContain(lang === "zh" ? "插畫示意" : "Illustrated study");
 
       await page.locator("#enter").click();
       await page.waitForFunction(() => window.__room, null, { timeout: 60000 });
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "拖一下轉動房間，或點「看電視牆」" : "Drag to turn the room, or tap ‘Turn to the TV wall’");
       await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
       await expect(page.locator("#panel")).toBeVisible();
       await expect(page.locator("#stage canvas")).toBeVisible();
-      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "拖曳轉動房間" : "Drag to look around");
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點窗邊的小機器人" : "Tap the robot by the window");
       await expect(page.locator("#title")).toHaveText(lang === "zh" ? "大安的客廳" : "A living room in Da’an");
       // Twelve models on entry: the nine of the first rooms, the coffee mug (#517), the campus backpack and the popcorn bowl. The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
       expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
