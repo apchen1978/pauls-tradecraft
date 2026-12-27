@@ -1,3 +1,4 @@
+import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstTrain } from "/music-lounge/first-train.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js";
@@ -2569,7 +2570,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   // Keep the synth fallback on its own four scores. The recording has no synth equivalent.
   const trainSide = titles.length + 4;
   const landingSide = trainSide + 1;
-  const extras = new Map([[trainSide, firstTrain], [landingSide, landing]]);
+  const baySide = landingSide + 1;
+  const extras = new Map([[trainSide, firstTrain], [landingSide, landing], [baySide, bayWindows]]);
   const mediaOrder = [...ROOM04_ORDER, ...extras.keys()];
   const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
@@ -2655,7 +2657,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (currentMood === "series") { player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "epic"; epicOn = epicNight.start(0, { playlist: true }); usingSynth = epicOn; if (epicOn) { recordTrack = 2; syncRecordPlayback(true); announceRecord(2); } return epicOn; }
     if (media.index >= 0) player.play();
     else {
-      const round = [...mediaOrder, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // six recordings, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
+      const round = [...mediaOrder, titles.length, titles.length + 1, titles.length + 2, titles.length + 3]; // seven recordings, then Afternoon Ascending, Morning Pour, Sunday Waltz, Golden Tide
       recordTrack = recordTrack < 0 && ["closing", "series"].includes(currentMood) ? 2 : round[(round.indexOf(recordTrack) + 1) % round.length];
       if (recordTrack === titles.length) {
         player.stop(); roomSound.stop(); morningPour.stop(); waltz.stop(); goldenTide.stop(); synthKind = "day"; epicOn = epicNight.start(1, { playlist: true }); usingSynth = epicOn;
@@ -2691,7 +2693,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
     const track = Math.max(0, index >= 0 ? mediaOrder[index] : recordTrack);
-    return { playing, pending, currentTime, track, train: track === trainSide, landing: track === landingSide, title: extras.get(track)?.title ?? titles[track], playlist: index >= 0,
+    return { playing, pending, currentTime, track, train: track === trainSide, landing: track === landingSide, bayWindows: track === baySide, title: extras.get(track)?.title ?? titles[track], playlist: index >= 0,
       context: "none", bars: 0, notes: Math.floor(currentTime * 100), rain: rainBed.state().rain, backend: "media" };
   }
 

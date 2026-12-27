@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "175 幅畫作，從港口的第一束光，到十七座城市的日常。",
+    title: "人機協作畫廊", subtitle: "176 幅畫作，從港口的第一束光，到十七座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -25,7 +25,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "175 artworks, from first light at the harbour to everyday life in seventeen cities.",
+    title: "The Human–AI Gallery", subtitle: "176 artworks, from first light at the harbour to everyday life in seventeen cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -627,6 +627,14 @@ export const PIECES = [
     alt: { zh: "樹下一盞路燈照亮雨後的石岸。對岸的鐘樓和穹頂映著金光，一道朱紅倒影伸向江心。", en: "A lamp lights the wet stone promenade beneath a tree. A clock tower and dome glow across the river, and a crimson reflection reaches into the water." },
     caption: { zh: "江邊只亮一盞燈，對岸的紅光拉得很長。", en: "One lamp on this bank, a long red reflection from the other." },
     made: { zh: "深藍的江面上，幾筆厚塗的金色和朱紅隨水波散開。", en: "Small strokes of thick gold and vermilion break across the deep blue water." },
+  },
+  {
+    id: "sleeve-windows-at-the-bay", track: "windows-at-the-bay", date: "2026-12-27", frame: "walnut-gold", width: 1000, height: 1000,
+    image: "assets/sleeve-windows-at-the-bay.webp", imageSmall: "assets/sleeve-windows-at-the-bay-mobile.webp", thumbnail: "assets/sleeve-windows-at-the-bay-thumb.webp",
+    title: { zh: "海灣傍晚的窗", en: "Windows at the Bay" },
+    alt: { zh: "廚房吊燈照著一杯熱飲。窗外的帆船駛過海灣，遠處的橋和山坡上的屋子亮起燈。", en: "A pendant lamp lights a steaming mug. Beyond the kitchen window, a sailboat crosses the bay as lights come on along the bridge and hillside." },
+    caption: { zh: "杯口還冒著熱氣，對岸的窗已經一扇扇亮了。", en: "Steam still rises from the mug as windows light up across the bay." },
+    made: { zh: "窗框把晚霞收進廚房。吊燈映在玻璃上，和水面細碎的金光連成一線。", en: "The window frames a strip of sunset. A reflection of the kitchen lamp on the glass echoes the flecks of gold on the water." },
   },
   {
     id: "lyrics-first-dream", date: "2026-12-22", frame: "ebony-brass", width: 1254, height: 1254,

@@ -72,7 +72,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
-  { id: "recent", ids: ["lights-at-the-landing", "first-train", "a-light-left-on", "rain-at-the-shikumen", "one-listen-stardust"] },
+  { id: "recent", ids: ["windows-at-the-bay", "lights-at-the-landing", "first-train", "a-light-left-on", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
@@ -463,6 +463,7 @@ const exhibitTracks = new Map([
 
 // Some covers and their room paintings are different works. Keep both destinations.
 const coverArt = new Map([
+  ["windows-at-the-bay", "sleeve-windows-at-the-bay"],
   ["lights-at-the-landing", "sleeve-lights-at-the-landing"],
   ["first-train", "sleeve-first-train"],
   ["brooklyn-windowsill", "sleeve-brooklyn-windowsill"],

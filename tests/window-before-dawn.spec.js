@@ -11,9 +11,9 @@ for (const lang of ["zh", "en"]) {
       await page.goto("/music-lounge/?lang=" + lang + "#lights-at-the-landing");
       const card = page.locator("#lights-at-the-landing");
       await expect(page.locator(".track-card")).toHaveCount(TRACKS.length - 3); // three other takes sit inside their track's card
-      expect(TRACKS.length).toBe(22);
-      await expect(card.getByRole("heading")).toHaveText(TRACKS[0].title[lang]);
-      await expect(page.locator("#recent-list .track-card").first()).toHaveAttribute("id", "lights-at-the-landing");
+      expect(TRACKS.length).toBe(23);
+      await expect(card.getByRole("heading")).toHaveText(TRACKS.find(t => t.id === "lights-at-the-landing").title[lang]);
+      await expect(page.locator("#recent-list .track-card").nth(1)).toHaveAttribute("id", "lights-at-the-landing");
       await expect.poll(() => card.locator("img").evaluate(i => i.complete && i.naturalWidth)).toBe(800);
       await card.screenshot({ path: testInfo.outputPath("cover-and-player.png") });
       expect(hits).toEqual([]);
