@@ -2545,8 +2545,8 @@ let lanternMat = null;
   // coffee table, table lamp, plant: Codex's single-item drawings → image-to-3D → colours from the drawing
   // (lamp and plant coloured by measured height zones; see Desktop trial tools/zone_colors.py)
   const vcol = (opts) => () => new THREE.MeshStandardMaterial({ vertexColors: true, ...opts });
-  // Give the table six percent more room in plan while keeping the top and feet at their original heights.
-  const coffeeWidth = 1.06;
+  // Give the table generous room in plan so the afternoon-tea plate sits comfortably inside the rim, keeping top and feet heights.
+  const coffeeWidth = 1.16;
   coffee.scene.scale.multiply(new THREE.Vector3(coffeeWidth, 1, coffeeWidth));
   const coffeeObj = place(coffee, { width: coffeeWidth, x: SX, z: SZ + 1.05 });
   const coffeeWoodMat = new THREE.MeshStandardMaterial({ color: "#e3d0b9", vertexColors: true, roughness: .52 });
@@ -2631,7 +2631,7 @@ let lanternMat = null;
     }
     return mugMaterials.get(key);
   });
-  let coffeeMugSteam = null;
+  let coffeeMugSteam = null, sideboardMugSteam = null;
   // The coffee is hot: let a quiet wisp drift from its open surface using the same particle motion as the red side-table mug.
   {
     const COUNT = 22, bounds = new THREE.Box3().setFromObject(mugObj), center = bounds.getCenter(new THREE.Vector3());
@@ -2696,7 +2696,7 @@ let lanternMat = null;
       q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
       teaParts.push(q);
     };
-    const px = SX - .05, pz = SZ + 1.33;
+    const px = SX - .05, pz = SZ + 1.31;
     const platePts = [[0, .001], [.048, .001], [.054, 0], [.058, .003], [.078, .011], [.080, .014], [.076, .0145], [.054, .007], [.044, .0055], [0, .0055]].map(([r, y]) => new THREE.Vector2(r, y));
     addT(new THREE.LatheGeometry(platePts, 16).translate(px, coffeeTop, pz), 0xdce4da);
     addT(new THREE.TorusGeometry(.078, .0013, 4, 18).rotateX(Math.PI / 2).translate(px, coffeeTop + .014, pz), 0xd8b46e);
@@ -3889,6 +3889,33 @@ let lanternMat = null;
       const coaster = tint(new THREE.CylinderGeometry(.048, .050, .0045, 20), 0xb88a5a);
       coaster.translate(mugAt.x, mugY + .002, mugAt.z);
       propParts.push(coaster);
+      // Hot coffee surface with a subtle crema rim inside the sideboard mug.
+      const coffeeFill = tint(new THREE.CylinderGeometry(.0366, .0366, .003, 18), 0x4e2e1d);
+      coffeeFill.translate(mugAt.x, mugY + .081, mugAt.z);
+      propParts.push(coffeeFill);
+      const cremaRim = tint(new THREE.TorusGeometry(.0325, .0016, 4, 18).rotateX(Math.PI / 2), 0x8c5930);
+      cremaRim.translate(mugAt.x, mugY + .0825, mugAt.z);
+      propParts.push(cremaRim);
+      // Rising steam wisp matching Room 01's coffee-table and side-table mugs.
+      {
+        const COUNT = 22;
+        const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
+        for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .13 * Math.sin(i * 4.7)) % 1;
+        const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
+        const puff = canvasTex(64, 64, (ctx, w, h) => { const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.5, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); });
+        const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: puff, size: .058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
+        points.name = "sideboard-mug-steam"; points.frustumCulled = false; points.raycast = () => {}; scene.add(points);
+        const rim = { x: mugAt.x, y: mugY + .095, z: mugAt.z };
+        const update = (t) => {
+          for (let i = 0; i < COUNT; i++) {
+            const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
+            data.pos[i * 3] = rim.x + sway + spread + life * .014; data.pos[i * 3 + 1] = rim.y + life * .16; data.pos[i * 3 + 2] = rim.z + Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
+            const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97;
+          }
+          geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
+        };
+        update(3.7); sideboardMugSteam = { points, update };
+      }
     }
     // Paper-napkin pack: a cream wrapper over a 190 x 105 mm stack, a muted clay band and a folded sheet.
     // Paul 2026-11-18: the record player takes this end of the sideboard, so the pack moves to the coffee table: the first free spot (clear of the laptop, mug,
@@ -5031,7 +5058,7 @@ let lanternMat = null;
       if (ambientFrozen || document.hidden || still || now - lastTouch > 30000) dustLast = 0;
       else {
         const dt = dustLast ? Math.min(.25, (now - dustLast) / 1000) : .1; dustLast = now;
-        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); coffeeMugSteam.update(now / 1000); /* both mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
+        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); coffeeMugSteam.update(now / 1000); sideboardMugSteam?.update(now / 1000); /* mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
       }
     } catch { /* the room is still starting up */ }
     setTimeout(ambientTick, Math.max(100, cost * 3)); // a slow device draws less often (at most a third of the time spent drawing), so the ambient motion never starves the rest of the page

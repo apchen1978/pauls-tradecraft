@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 283289, meshes: 415 }),
+  scene: Object.freeze({ vertices: 283937, meshes: 415 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 141, phone: 110 }),
+  openingDrawCalls: Object.freeze({ desktop: 142, phone: 111 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 138, family: 138, tech: 139, chic: 138, slow: 143, golden: 141, tv: 144 }),
-    phone: Object.freeze({ rain: 107, family: 107, tech: 108, chic: 107, slow: 112, golden: 110, tv: 113 }),
+    desktop: Object.freeze({ rain: 139, family: 139, tech: 140, chic: 139, slow: 144, golden: 142, tv: 145 }),
+    phone: Object.freeze({ rain: 108, family: 108, tech: 109, chic: 108, slow: 113, golden: 111, tv: 114 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -79,6 +79,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-27", change: "Taipei window, sculptural lighting, vase, chair and companion. Frame and contact details share batches.", vertices: 276732, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
     { date: "2026-12-27", change: "TradeRadar amber backpack beside the red case, with a rounded leather boot and pocket umbrella.", vertices: 276489, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
     { date: "2026-12-27", change: "Room 01 Taipei story props: cork coaster under sideboard mug & adjusted plaque/bottles spacing, celadon pineapple-cake tea plate & Oolong teacup on coffee table, TV-wall ceramic cat & lying books with mini brass hourglass, woven rattan magazine basket by the entry banquette (+6 meshes, +6,800 vertices, +1 opening draw call).", vertices: 283289, meshes: 415, desktopCalls: 141, phoneCalls: 110 },
+    { date: "2026-12-27", change: "Enlarge Room 01 coffee table plan width (1.06 to 1.16) and tuck tea plate inward 2 cm so it sits solidly inside the rim; add espresso coffee fill, crema rim and 22-point rising steam to the sideboard white mug next to the record player (+648 vertices, 0 meshes, +1 opening draw call).", vertices: 283937, meshes: 415, desktopCalls: 142, phoneCalls: 111 },
 ]),
 });
 
