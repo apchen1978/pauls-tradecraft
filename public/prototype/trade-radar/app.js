@@ -1,6 +1,7 @@
 import { renderFollowUp } from './follow-up-ui.js?v=auto'
 import { storageKey as followUpKey } from './follow-up.js?v=auto'
 import {openCard} from './opportunity.js?v=auto'
+import {showRelay} from './relay.js?v=auto'
 import {flaskDesk, resetFlask, clearFlaskBuyer, flaskScope, flaskAssumption, flaskRisk, exploreFlask} from './flask.js?v=auto'
 import {openTrial, researchTask} from './trial.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
@@ -786,8 +787,9 @@ function terms() {
   const order=[...rows].map(r=>r.id+r.score).join()
   if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
   const dot=easy&&peek&&rows.find(r=>r.id===peek.id)
+  const paused=gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0',au:'au0'}[id])
   renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,fromStory:applied&&params.get('product')===id&&params.get('story')===({de:'xiu',uk:'qing',us:'zhe'})[id],peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
-    paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0',au:'au0'}[id])})
+    paused})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
@@ -797,6 +799,10 @@ function terms() {
   const followUp = $('followUp')
   if (easy) $('cardLaunch').before(followUp)
   else $('results').closest('.grid').after(followUp)
+  const relay = $('orderRelay')
+  const anchor = easy ? $('cardLaunch') : followUp
+  if(anchor.nextElementSibling!==relay)anchor.after(relay)
+  showRelay(relay,{id:guided&&applied&&lead&&!paused?id:null,zh,scope:flaskScope()})
   renderFollowUp(followUp, {
     market: guided && applied ? id : null, lead, t, esc,
     showStage(stage) {
@@ -1298,6 +1304,7 @@ document.addEventListener('click',async e=>{
     resetUmbrella()
     resetLuggage()
     resetFlask()
+    showRelay($('orderRelay'),{id:null})
     forgetSteps()
     forgetDoors()
     ownList?.forgetOwnList()
