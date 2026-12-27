@@ -124,8 +124,9 @@ test("Gallery zoom: the zoom stops before a painting turns soft (3x at most, les
   const small = await phone.evaluate(async () => {
     const pieces = (await import("/gallery/pieces.js")).PIECES;
     const piece = pieces.reduce((least, next) => (next.width < least.width ? next : least));
-    return { id: piece.id, title: piece.title.en, width: piece.width };
+    return { id: piece.id, title: piece.title.en, width: piece.width, city: piece.city?.en };
   });
+  if (small.city) await phone.locator("#city-picker").getByRole("button", {name:small.city, exact:true}).click();
   await phone.locator(".painting", { has: phone.locator(`[aria-label*="${small.title}"]`) }).locator(".art-button").click();
   await phone.locator("#zoom-open").click();
   await expect.poll(() => phone.locator("#zoom-image").evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
