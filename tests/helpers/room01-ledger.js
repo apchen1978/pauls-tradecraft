@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 280265, meshes: 423 }),
+  scene: Object.freeze({ vertices: 276732, meshes: 409 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 137, phone: 109 }),
+  openingDrawCalls: Object.freeze({ desktop: 140, phone: 109 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 135, family: 135, tech: 136, chic: 135, slow: 140, golden: 137, tv: 141 }),
-    phone: Object.freeze({ rain: 107, family: 107, tech: 108, chic: 107, slow: 112, golden: 109, tv: 113 }),
+    desktop: Object.freeze({ rain: 137, family: 137, tech: 138, chic: 137, slow: 142, golden: 140, tv: 143 }),
+    phone: Object.freeze({ rain: 106, family: 106, tech: 107, chic: 106, slow: 111, golden: 109, tv: 112 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -76,6 +76,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the switched-off TV mirrors the room faintly (one additive plane in front of the screen: +1 mesh, +4 vertices, one more draw call where the TV is in view), a marker doodle on the lower half of the home board (picture only), and the Shepherd plaque moves 2 cm away from the record player", vertices: 275031, meshes: 417, desktopCalls: 136, phoneCalls: 108 },
     { date: "2026-12-23", change: "the shoe cabinet by the door, third pass (Paul: more refined, more real): a wall-hung walnut cabinet with three equal reeded flaps in slim frames, softened board edges, brushed-brass lips, a travertine top on a shadow gap and a warm light under it; five more meshes (brass, stone, gap, light, wash), +3,932 vertices", vertices: 278963, meshes: 422, desktopCalls: 136, phoneCalls: 108 },
     { date: "2026-12-23", change: "fuller side walls (Paul: they felt thinner than Room 02's): Room 02's plaster finish on the painted walls, softly darker corners (vertex colours on a finer plane) and pools of ceiling light on both side walls (one additive mesh, +1 draw call)", vertices: 280265, meshes: 423, desktopCalls: 137, phoneCalls: 109 },
+    { date: "2026-12-27", change: "Taipei window, sculptural lighting, vase, chair and companion. Frame and contact details share batches.", vertices: 276732, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
 ]),
 });
 

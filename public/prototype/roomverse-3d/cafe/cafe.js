@@ -860,17 +860,18 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           .replace("#include <project_vertex>", "#include <project_vertex>\nvSconceWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
         sh.fragmentShader = "varying vec3 vSconceWP;\n" + sh.fragmentShader
           .replace("#include <color_fragment>", `#include <color_fragment>
-            float _sh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
-            float _hem = smoothstep(0., .12, _sh) * smoothstep(1., .88, _sh);
+            float _sh = clamp((vSconceWP.y - 1.782) / .236, 0., 1.);
+            float _hem = smoothstep(0., .12, _sh) * (1. - smoothstep(.88, 1., _sh));
             diffuseColor.rgb *= mix(vec3(.86, .78, .68), vec3(1., .97, .92), _hem);`)
           .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-            float _bh = clamp((vSconceWP.y - 1.825) / .15, 0., 1.);
-            float _bulb = exp(-pow((_bh - .44) * 2.2, 2.));
+            float _bh = clamp((vSconceWP.y - 1.782) / .236, 0., 1.);
+            float _d = (_bh - .46) * 2.2;
+            float _bulb = exp(-_d * _d);
             float _slub = .95 + .05 * sin(vSconceWP.y * 300. + vSconceWP.z * 180.);
             vec3 _hue = mix(vec3(.46, .30, .16), vec3(.90, .74, .52), _bulb);
             totalEmissiveRadiance *= _hue * (.26 + .62 * _bulb) * _slub;`);
       };
-      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v1";
+      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v2";
       return mat;
     })(),
     leather: new THREE.MeshStandardMaterial({ color: 0xb5583a, roughness: 0.5 }),
@@ -3085,12 +3086,26 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     for (let z = z0w + 0.15; z < z1w - 0.05; z += 0.3) slab("wainscotTrim", [wx - 0.036, wx - 0.024], [0.11, 1.08], [z - 0.025, z + 0.025], { tile: 1 });
     slab("oak", [wx - 0.06, wx], [1.08, 1.115], [z0w, z1w], { grain: "z" });
     slab("oak", [wx - 0.03, wx], [0.08, 0.11], [z0w, z1w], { grain: "z" });
-    // Two wall sconces: a black arm and a drum shade that glows in the dim moods.
-    for (const sz of [-0.85, 1.3]) {
-      slab("black", [wx - 0.02, wx], [1.86, 1.94], [sz - 0.04, sz + 0.04], { tile: 1 });
-      part("black", rodGeometry([wx - 0.02, 1.9, sz], [wx - 0.17, 1.9, sz], 0.008), { tile: 1 });
-      part("sconceGlow", new THREE.CylinderGeometry(0.075, 0.095, 0.15, 24, 1, true).translate(wx - 0.2, 1.9, sz), { tile: 1 });
-      part("black", new THREE.CylinderGeometry(0.078, 0.078, 0.006, 24).translate(wx - 0.2, 1.978, sz), { tile: 1 });
+    // Taipei's pleated linen half shades, mirrored for the right wall.
+    // The two lips trap the folds and meet a narrow brass spine at the back.
+    for (const sz of [-.85, 1.3]) {
+      const cx = wx - .13, cy = 1.9, r = .074, pleats = 16;
+      part("black", rodGeometry([wx, cy, sz], [wx - .014, cy, sz], .042, 14));
+      part("brassRail", rodGeometry([wx - .014, cy, sz], [cx, cy, sz], .007));
+      slab("brassRail", [cx - .002, cx + .002], [cy - .12, cy + .12], [sz - .009, sz + .009]);
+      const shade = new THREE.CylinderGeometry(r, r, .236, pleats * 4, 1, true, Math.PI, Math.PI);
+      const pos = shade.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), z = pos.getZ(i);
+        const fold = 1 + .075 * Math.cos(pleats * 2 * Math.atan2(x, z));
+        pos.setXYZ(i, x * fold, pos.getY(i), z * fold);
+      }
+      shade.computeVertexNormals();
+      part("sconceGlow", shade.translate(cx, cy, sz), { tile: 1 });
+      for (const sign of [-1, 1]) {
+        const hem = new THREE.CylinderGeometry(.082, .082, .006, 16, 1, false, Math.PI, Math.PI);
+        part("brassRail", hem.translate(cx, cy + sign * .12, sz));
+      }
     }
     // (the wall clock is built below, in three designs)
   }
@@ -3836,8 +3851,8 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
   }
   // ---------- the lamps (Codex card 50): four designs, each with a glowing part ----------
-  // A window-seat lamp (the plane-leaf branch A or the bamboo cloud C, switched by the "lamp" look), two lattice-and-glass globes over the counter (B), and a stack of paper
-  // rings by the door (D). Each set is merged by material into a few meshes with the glow material taking its colours from vertex colours.
+  // The default pairs the window bamboo cloud with twin paper globes.
+  // The alternate keeps paper rings at the window and bamboo over the counter.
   const lampSets = { bamboo: new THREE.Group(), rings: new THREE.Group() };
   const lampCommon = new THREE.Group(); // what does not change with the look: the floor lamp and the track light rings
   const lampBuilder = () => {
@@ -3863,6 +3878,69 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     return g;
   };
 
+  // Room 01's original 306 mm paper globe. Two sockets share the paper
+  // and the turned bamboo rib geometry. The lowest rib clears the menu.
+  const paperRadius = .153;
+  const counterLights = [[-.4, 2.53, -.65], [.8, 2.53, -.65]];
+  const washi = (() => {
+    const canvas = document.createElement("canvas"), w = 256, h = 256;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    const tone = ctx.createLinearGradient(0, 0, 0, h);
+    tone.addColorStop(0, "#d5ab76");
+    tone.addColorStop(.48, "#ffedcc");
+    tone.addColorStop(1, "#d9ae72");
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, 0, w, h);
+    let seed = 77;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let n = 0; n < 700; n++) {
+      const x = rnd() * w, y = rnd() * h;
+      const dx = (rnd() - .5) * 13, dy = 2 + rnd() * 9;
+      ctx.strokeStyle = `rgba(134,103,64,${.06 + rnd() * .1})`;
+      ctx.lineWidth = .45 + rnd() * .5;
+      // Wrap fibers across the UV seam so the globe has no vertical break.
+      ctx.beginPath();
+      for (const offset of [-w, 0, w]) {
+        ctx.moveTo(x + offset, y);
+        ctx.lineTo(x + offset + dx, y + dy);
+      }
+      ctx.stroke();
+    }
+    const paper = new THREE.CanvasTexture(canvas);
+    paper.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({
+      map: paper, emissiveMap: paper, emissive: 0xffbe74, roughness: .94,
+    });
+  })();
+  const counterGlobes = (lp, group) => {
+    const r = paperRadius;
+    const latitudes = [-.8, -.55, -.28, 0, .28, .55, .8];
+    const shades = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 40, 26), washi, counterLights.length);
+    const ribs = new THREE.InstancedMesh(new THREE.TorusGeometry(r * 1.006, .0025, 6, 40),
+      new THREE.MeshStandardMaterial({ color: 0xd3b285, roughness: .74 }),
+      counterLights.length * (latitudes.length + 2));
+    shades.name = "lamp-washi"; ribs.name = "lamp-bamboo-ribs";
+    const pose = new THREE.Object3D();
+    let next = 0;
+    counterLights.forEach(([x, y, z], i) => {
+      shades.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, y, z));
+      for (const angle of latitudes) {
+        pose.position.set(x, y + r * Math.sin(angle), z);
+        pose.rotation.set(Math.PI / 2, 0, 0);
+        pose.scale.setScalar(Math.cos(angle));
+        pose.updateMatrix(); ribs.setMatrixAt(next++, pose.matrix);
+      }
+      for (const yaw of [0, Math.PI / 2]) {
+        pose.position.set(x, y, z); pose.rotation.set(0, yaw, 0); pose.scale.setScalar(1);
+        pose.updateMatrix(); ribs.setMatrixAt(next++, pose.matrix);
+      }
+      lp("black", new THREE.CylinderGeometry(.017, .026, .03, 12).translate(x, y + r + .006, z));
+      cord(lp, x, z, y + r + .018, ROOM.height - .018);
+      canopy(lp, x, z, .052);
+    });
+    group.add(shades, ribs);
+  };
   // D: a stack of paper rings, six tilted rings shrinking upward round a soft core, like a roll of paper opened out. k scales it; (dx, dz, dy) is its bottom ring.
   // Round 2 of the lamps: each ring was a flat RingGeometry sheet. It is now a shallow paper cone with a real wall (about 3 mm), a rolled outer rim and a rolled inner edge,
   // darker on its upper face and lighter underneath, so the stack reads as layered paper shades.
@@ -3934,7 +4012,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const haloCool = haloMaterial(1.9); haloCool.color.setRGB(0.75, 1.1, 2.0); haloCool.visible = false;
   scene.add(makeHalos([[X1 - 0.03, 1.5, 0.45]], haloCool));
   const SET_HALOS = { // where the glowing lamps of each set hang (the centre of each cluster)
-    bamboo: [[LX, 2.0, LZ], [-0.4, 2.52, -0.65], [0.8, 2.52, -0.65]],
+    bamboo: [[LX, 2.0, LZ], ...counterLights],
     rings: [[LX, 1.9, LZ], [-0.4, 2.28, -0.65], [0.8, 2.28, -0.65]],
   };
   const glowDecalMaterial = new THREE.MeshBasicMaterial({ map: glowTexture, color: new THREE.Color(1.7, 1.1, 0.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
@@ -3971,9 +4049,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   let ensureLamp = () => {};
   {
     const buildLamp = {
-      bamboo: () => { // Look "bamboo": the bamboo cloud over the window seat, two paper-ring lamps over the counter.
+      bamboo: () => { // Look "bamboo": the bamboo cloud over the window seat, two Taipei paper globes over the counter.
         const b = lampBuilder(); bambooLamp(b.lp, LX, LZ, 1);
-        ringsLamp(b.lp, -0.4, -0.65, 2.4, 0.9); ringsLamp(b.lp, 0.8, -0.65, 2.4, 0.9); b.build(lampSets.bamboo); // above the menu boards (their top edge is 2.34 m), not in front of them
+        counterGlobes(b.lp, lampSets.bamboo);
+        b.build(lampSets.bamboo);
       },
       rings: () => { // Look "rings": a large paper-ring lamp over the window seat, two small bamboo clouds over the counter.
         const b = lampBuilder(); ringsLamp(b.lp, LX, LZ, 1.72, 1.45);
@@ -3985,7 +4064,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     ensureLamp("bamboo");
   }
   scene.add(lampCommon, ...Object.values(lampSets)); for (const [name, set] of Object.entries(lampSets)) set.visible = name === "bamboo";
-  lampCommon.add(makeHalos([[-2.88, 1.56, 2.0], [X1 - 0.2, 1.9, -0.85], [X1 - 0.2, 1.9, 1.3]], haloSmall)); // the standing lamp's shade and the two sconces
+  lampCommon.add(makeHalos([[-2.88, 1.56, 2.0], [X1 - .08, 1.9, -.85], [X1 - .08, 1.9, 1.3]], haloSmall)); // the standing lamp's shade and the two sconces
   // A big flat TV on the right wall for series night (like Rooms 01 and 03): a thin black frame, a screen that only glows in the "series" mood, and a cool light that falls
   // on the wall and the floor. Its picture is a stand-in cinematic still (a night street) until Codex paints one.
   const tvTexture = (() => {
@@ -6295,7 +6374,13 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     neonSign.material.opacity = live.neon; neonSign.visible = live.neon > 0.02; neonHalo.material.opacity = live.neon * 0.8; neonHalo.visible = neonSign.visible;
     dust.material.opacity = Math.min(1, live.shaft * 6); dust.material.color.copy(live.sunColor); dust.visible = dust.material.opacity > 0.03;
     sunShafts.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), SUN_TARGET.clone().sub(live.sunPosition).normalize());
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.sconceGlow.emissiveIntensity = Math.max(live.pendant * 1.5, (live.lounge || 0) * 1.5); materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
+    // The counter is sunlit by day. Keep the bamboo legible as the room
+    // darkens, even during the strong closing-time boost to the other lamps.
+    const closing = THREE.MathUtils.smoothstep(live.pendant, 1.1, 2.5);
+    washi.color.setScalar(.72 - .53 * closing);
+    washi.emissiveIntensity = .36 + .94 * Math.min(.72, live.pendant) - .40 * closing;
+    materials.sconceGlow.emissiveIntensity = Math.min(1.65, 1.5 * Math.max(live.pendant, live.lounge || 0));
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = 0.1 + live.pendant * 0.95; materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
@@ -6558,7 +6643,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const aim = (position, target) => { const dx = target[0] - position[0], dy = target[1] - position[1], dz = target[2] - position[2]; return { yaw: Math.atan2(dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
   const station = (position, target, fov) => ({ position: new THREE.Vector3(...position), ...aim(position, target), fov });
   const STATIONS = {
-    // Paul 2026-12-13 (polish): the two paper-ring pendants over the counter were cut by the top edge (desktop) or hidden behind the view buttons (phone). The target lifts a few
+    // Paul 2026-12-13 (polish): the two paper pendants over the counter were cut by the top edge (desktop) or hidden behind the view buttons (phone). The target lifts a few
     // centimetres (1.52 to 1.70 desktop, 1.78 phone), about 3.5 and 5.4 degrees, so each pendant shows whole with its cord; the counter, robots and both menu boards stay in frame.
     counter: compact ? station([1.9, 1.5, 1.55], [0.65, 1.78, -0.7], 62) : station([1.7, 1.5, 1.45], [0.2, 1.70, -0.7], 50),
     // A close look at the turntable and the cup beside it (Paul 2026-11-17, like Room 03's "Record player" view): the camera comes round to the visitor side of the counter.
@@ -6571,7 +6656,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // On a phone it faces the counter so both robots and both menu boards are whole (Paul, 2026-11-16: the greeter was cut in half; the room now opens in the middle, which shows the windows).
     // Just inside the door (Paul, 2026-11-15: a standing view like Rooms 01 and 03, turning smoothly all the way round): the classic first look, the whole counter ahead,
     // the street window on the left, the lounge on the right and the door behind. It stands 0.6 m clear of the front wall so turning to the door never puts the camera in the glass.
-    // Paul 2026-12-14 (polish, as the counter view): the two paper-ring pendants were cut by the top edge or hidden behind the view buttons. The target lifts (1.22 to 1.45 desktop,
+    // Paul 2026-12-14 (polish, as the counter view): the two paper pendants were cut by the top edge or hidden behind the view buttons. The target lifts (1.22 to 1.45 desktop,
     // 1.18 to 1.62 phone), about 5 and 10 degrees, so each pendant shows whole; the counter, both robots and both menu boards stay in frame.
     entry: compact ? station([0.5, 1.55, 1.75], [-0.2, 1.62, -0.7], 72) : station([0.5, 1.55, 1.75], [-0.4, 1.45, -0.7], 64),
     // Paul 2026-12-14: on a phone the room opens here and the cat's corner (now with its yarn, mouse, cat grass and treat jar) was small with half the picture bare floor. The phone camera

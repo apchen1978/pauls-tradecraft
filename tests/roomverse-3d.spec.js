@@ -396,6 +396,9 @@ for (const width of [390, 1440]) {
       await page.goto(`${PAGE}?lang=${lang}`);
       await expect(page.locator("#home")).toHaveAttribute("href", `/?lang=${lang}`);
       await expect(page.locator("#enter")).toBeVisible();
+      await expect(page.locator("#title")).toHaveText(lang === "zh" ? "台北，傍晚六點。" : "Taipei at Dusk");
+      await expect(page.locator(".place")).toContainText("2027");
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "挑張唱片" : "Put on a record");
       await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點下方進客廳" : "Enter the living room below");
       expect(glb, "nothing heavy loads before the visitor asks").toEqual([]);
       const note = await page.locator("#note").textContent();
@@ -407,6 +410,8 @@ for (const width of [390, 1440]) {
       await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
       await expect(page.locator("#panel")).toBeVisible();
       await expect(page.locator("#stage canvas")).toBeVisible();
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點窗邊的小機器人" : "Tap the robot by the window");
+      await expect(page.locator("#title")).toHaveText(lang === "zh" ? "大安的客廳" : "A living room in Da’an");
       // Twelve models on entry: the nine of the first rooms, the coffee mug (#517), the campus backpack and the popcorn bowl. The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
       expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
       expect(glb.some((url) => url.endsWith("/low-chair.glb"))).toBe(true);
@@ -430,7 +435,7 @@ test("switching language updates the page text and the home link", async ({ page
   await page.goto(`${PAGE}?lang=zh`);
   await page.locator("#lang").click();
   await expect(page.locator("#home")).toHaveAttribute("href", "/?lang=en");
-  await expect(page.locator("#title")).toHaveText("One room, many ways to come home");
+  await expect(page.locator("#title")).toHaveText("Taipei at Dusk");
 });
 
 test("Feeling First links restore six story-matched ROOMVERSE presets at 390px", async ({ page }) => {
@@ -755,7 +760,7 @@ test("new wall paint QA: all feelings, four responsive screenshots and the Engli
   await mkdir(moodReview, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${PAGE}?lang=en`);
-  await expect(page.locator("#title")).toHaveText("One room, many ways to come home");
+  await expect(page.locator("#title")).toHaveText("Taipei at Dusk");
   await expect(page.locator('meta[property="og:description"]')).not.toHaveAttribute("content", /三種表情/);
   await page.screenshot({ path: `${output}/english-1440-first-screen.png` });
   await page.locator("#enter").click();
@@ -1485,6 +1490,21 @@ test("Room 01 enters at golden hour from the home cover and still lets visitors 
   await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="rain"]')).toHaveAttribute("aria-pressed", "true");
 });
 
+test("Room 01 retries the missing night view on the next tour", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/window/taipei-night-v1.webp", route => ++requests === 1 ? route.abort() : route.continue());
+  await page.goto(`${PAGE}?lang=zh&mood=golden`);
+  await page.locator("#enter").click();
+  await page.waitForFunction(() => window.__room);
+  if (await page.locator("#panelToggle").isVisible()) await page.locator("#panelToggle").click();
+  await page.locator(".director").click();
+  await expect(page.getByText("窗景暫時無法載入，請再試一次。")).toHaveCount(1, { timeout: 15000 });
+  await page.locator(".director").click();
+  await page.waitForFunction(() => window.__room.director().playing, null, { timeout: 15000 });
+  expect(requests).toBe(2);
+  await page.locator(".director-stop").click();
+});
+
 test("Room 01 honours a valid mood explicitly supplied with the home route", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh&from=home&mood=rain`); await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
   await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="rain"]')).toHaveAttribute("aria-pressed", "true");
@@ -1493,7 +1513,8 @@ test("Room 01 honours a valid mood explicitly supplied with the home route", asy
 test("a direct Room 01 visit opens at golden hour", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh`); await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
   await expect(page.locator('#panel .opts[aria-label="感覺"] button[data-key="golden"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('#panel .opts button[data-key="botanical"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#panel .opts button[data-key="sagewash"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#panel .opts button[data-key="alishan-tea-mist"]')).toHaveAttribute("aria-pressed", "true");
   expect((await page.evaluate(() => window.__room.musicState())).playing).toBe(false);
   const tap = async () => {
     const point = await page.evaluate(() => window.__room.robotPoint());
@@ -1611,6 +1632,9 @@ test("Room 01 the lantern is the light source: the room's fill light sits at the
   await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
   const info = await page.evaluate(() => window.__room.lanternInfo());
   expect(info.globe, "the lantern exists").not.toBeNull();
+  expect(info.diameterMm).toBeGreaterThan(500);
+  expect(info.headroom).toBeGreaterThan(2.2);
+  expect(Math.abs(info.ceilingGapMm)).toBeLessThan(.1);
   for (let axis = 0; axis < 3; axis++) expect(info.fill[axis], `fill light axis ${axis}`).toBeCloseTo(info.globe[axis], 3);
   expect(info.globe[1]).toBeGreaterThan(1.9); expect(info.globe[1]).toBeLessThan(2.7); // it hangs from the ceiling, above head height
   expect(errors).toEqual([]);
@@ -1638,7 +1662,7 @@ test("Room 01 the music plays on: one tap keeps the piece going on the real pian
   expect(errors).toEqual([]);
 });
 
-test("Room 01 golden hour opens with the leaf wallpaper behind the sofa and plain painted side walls; the stripes pair with the leaf wallpaper in the other moods", async ({ page }) => {
+test("Room 01 golden hour opens with sage limewash behind the sofa and plain painted side walls; the stripes pair with the leaf wallpaper in the other moods", async ({ page }) => {
   test.setTimeout(90000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${PAGE}?lang=zh&mood=golden`);
@@ -1646,12 +1670,12 @@ test("Room 01 golden hour opens with the leaf wallpaper behind the sofa and plai
   await expect.poll(async () => (await page.evaluate(() => window.__room.wallInfo())).backMap, { timeout: 20000, message: "the wallpaper loads" }).toBe(true);
   const info = async () => page.evaluate(() => window.__room.wallInfo());
   let now = await info();
-  expect(now.wall).toBe("botanical"); expect(now.backRepeat, "the leaf pattern is 20 percent larger (one tile per 1.8 m)").toBeCloseTo(1 / 1.8, 3); expect(now.sideMap, "golden hour keeps plain painted side walls").toBe(false); expect(now.entrySideMap).toBe(false);
+  expect(now.wall).toBe("sagewash"); expect(now.backRepeat).toBeCloseTo(1 / 2.4, 3); expect(now.sideMap, "golden hour keeps plain painted side walls").toBe(false); expect(now.entrySideMap).toBe(false);
   await page.evaluate(() => window.__room.set("mood", "slow")); // another mood, its own default wall
   await page.evaluate(() => window.__room.set("wall", "botanical"));
   now = await info(); expect(now.sideMap, "with the leaf wallpaper in another mood the side walls take the stripes").toBe(true); expect(now.entrySideMap).toBe(true);
   await page.evaluate(() => window.__room.set("mood", "golden"));
-  now = await info(); expect(now.wall).toBe("botanical"); expect(now.sideMap, "back to golden hour: plain again").toBe(false);
+  now = await info(); expect(now.wall).toBe("botanical"); expect(now.backRepeat).toBeCloseTo(1 / 1.8, 3); expect(now.sideMap, "back to golden hour: plain again").toBe(false);
   await page.evaluate(() => window.__room.set("mood", "slow")); await page.evaluate(() => window.__room.set("wall", "softwhite"));
   now = await info(); expect(now.backMap).toBe(false); expect(now.sideMap).toBe(false);
   expect(errors).toEqual([]);

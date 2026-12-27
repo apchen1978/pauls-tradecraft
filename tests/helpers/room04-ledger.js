@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 289608, meshes: 153 }),
+  scene: Object.freeze({ vertices: 289970, meshes: 154 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 77, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -172,5 +172,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-27", change: "Chesterfield: align covered buttons with the diamond lattice, turn arm scrolls and integral seat welts, fit a kilim square and a striped lumbar in one cloth batch (+2,705 vertices and one mesh, no new opening draw)", vertices: 287486, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Room 04 window bistro & Lounge tabletop craft pass (Paul, free rein): add an antique-brass bevel rim around the 74 cm oak window bistro table and a plated golden butter croissant with brass pastry fork beside the red cup; add matching brass edge inlay and fluted-column collar rings plus a brass-footed amber votive candle to the Lounge marble table; add antique-brass foot ferrules and a plated caramelized canelé & berry tartlet with brass fork to the smoked-sage Lounge table; and add brass edge inlay and pedestal base collar to the Lounge oak side table (+2,403 vertices, same material batches, meshes 153 and opening draw calls unchanged at 77 / 65)", vertices: 289889, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Window table: separate the pastry plate from the notebook, fold a continuous croissant, join the fork and jug handle, and grow cream hydrangeas around the stem tips (281 fewer vertices, same batches and opening calls)", vertices: 289608, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
+  { date: "2026-12-27", change: "Two instanced Taipei washi globes with raised bamboo ribs and a pair of pleated brass-edged sconces. One extra mesh, same opening draws.", vertices: 289970, meshes: 154, desktopCalls: 77, phoneCalls: 65 },
 ]),
 });

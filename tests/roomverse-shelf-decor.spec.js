@@ -73,7 +73,7 @@ test("framed pictures stay distinct across feelings, walls and prints", async ({
   const moods = ["rain", "family", "tech", "chic", "slow", "tv"];
   const walls = ["original", "sand", "olive", "blush", "mist", "pine", "dusk", "wine", "stripe", "botanical"];
   const prints = ["hills", "moon", "rain"];
-  const windowFile = { rain: "window-rain-v1.webp", family: "window-family-v1.webp", tech: "window-tech-v1.webp", chic: "window-chic-v1.webp", slow: "window-family-v1.webp", tv: "window-tech-v1.webp" };
+  const windowFile = { rain: "taipei-rain-v1.webp", family: "taipei-day-v1.webp", tech: "taipei-night-v1.webp", chic: "taipei-day-v1.webp", slow: "taipei-day-v1.webp", tv: "taipei-night-v1.webp" };
   for (const mood of moods) {
     for (const wall of walls) {
       for (const print of prints) {

@@ -63,7 +63,7 @@ test("Room 01 coffee stool stands clear on the floor; the popcorn bowl shows on 
   expect(errors).toEqual([]);
 });
 
-// Paul 2026-11-21: Room 03's phone lies on the side table (no glow, no message), and a globe wall sconce hangs on the left wall above the plant; the sconce glows more in the evening moods and has no real light.
+// Paul 2026-11-21: Room 03's phone lies on the side table (no glow, no message), and a curved picture light hangs on the left wall above the plant; the sconce glows more in the evening moods and has no real light.
 test("Room 01 phone on the side table is clear of its neighbours and inside the edge; the wall sconce follows the mood", async ({ page }) => {
   test.setTimeout(200000);
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
@@ -74,6 +74,7 @@ test("Room 01 phone on the side table is clear of its neighbours and inside the 
   expect(p.radialMm, "wholly inside the table's edge").toBeLessThanOrEqual(p.tableRadiusMm - 10);
   for (const [k, gap] of Object.entries(p.gaps)) expect(gap, `clear of the ${k} (-1 means they overlap)`).toBeGreaterThanOrEqual(0);
   const golden = await page.evaluate(() => window.__room.sconceInfo());
+  expect(Math.abs(golden.wallGapMm)).toBeLessThan(.1);
   expect(golden.x, "on the left wall").toBeCloseTo(-2.6, 2);
   expect(golden.globeX - golden.x, "the shade stands 8 to 16 cm off the wall").toBeGreaterThan(.08); expect(golden.globeX - golden.x).toBeLessThan(.16);
   expect(golden.y, "hung high, above the pictures").toBeGreaterThanOrEqual(2.0);

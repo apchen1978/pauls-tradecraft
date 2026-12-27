@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 224918, meshes: 188 }),
+  scene: Object.freeze({ vertices: 227489, meshes: 190 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 113, phone: 112 }),
+  openingDrawCalls: Object.freeze({ desktop: 115, phone: 114 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 113, golden: 113, movie: 114, night: 113, dinner: 113, sunday: 114, thanksgiving: 118 }),
-    phone: Object.freeze({ daylight: 112, golden: 112, movie: 113, night: 112, dinner: 110, sunday: 113, thanksgiving: 115 }),
+    desktop: Object.freeze({ daylight: 115, golden: 115, movie: 116, night: 115, dinner: 115, sunday: 116, thanksgiving: 120 }),
+    phone: Object.freeze({ daylight: 114, golden: 114, movie: 115, night: 114, dinner: 112, sunday: 115, thanksgiving: 117 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -126,6 +126,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the Meyer lemon tree (Paul): 224 modelled leaves on real twigs instead of 132 alpha-cut cards with ragged edges, seven lemons hanging from their own twigs (one used to float against the trunk); the 84 KB leaf picture is no longer downloaded: +9,077 vertices, meshes and draw calls unchanged (Thanksgiving 255,967)", vertices: 217553, meshes: 182, desktopCalls: 111, phoneCalls: 112 },
     { date: "2026-12-23", change: "the blue cup on the everyday table and its steam (Paul: make them look real): a hand-thrown mug and saucer (blue glaze breaking to brown at the lip, iron specks, bare clay foot, strap handle) in one mesh, coffee with a paler rim and a few bubbles, a soft contact shadow; the steam of both cups is drawn by a small shader instead of a repainted canvas: +7,460 vertices, +1 mesh, opening draw calls +1 desktop and -1 phone (Thanksgiving 263,427)", vertices: 225013, meshes: 183, desktopCalls: 112, phoneCalls: 111 },
     { date: "2026-12-23", change: "small stove, rebased onto main: 6 mm induction glass with a canvas zone/touch print, dark ring under the wok, thinner carbon-steel rim, warmer stir-fry, quiet steam, and an emissive under-hood LED with halo (no extra true light); vertices 225,013 -> 224,918, meshes 183 -> 188, opening draw calls +1 desktop and phone", vertices: 224918, meshes: 188, desktopCalls: 113, phoneCalls: 112 },
+    { date: "2026-12-27", change: "Transplanted the autumn pot from Room 01 with one instanced leaf mesh and one stoneware and stem mesh. Refined companion.", vertices: 227489, meshes: 190, desktopCalls: 115, phoneCalls: 114 },
 ]),
 });
 

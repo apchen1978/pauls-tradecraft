@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { LEDGER } from "./helpers/room04-ledger.js";
 
-// GrokBot 2026-12-14 (Paul: can the pendant lamps look more three-dimensional?): the paper-ring pendants and the bamboo cloud are built
-// from lathes with a real wall and rim instead of flat sheets and knife-edged squashed spheres. The lamps are merged by material, so the
-// check reads the merged lamp meshes: the glowing paper parts and the bamboo parts carry vertex colours that shade the top darker than the
-// underside, the cords and canopies are in the black batch, and the budget stays flat.
-test("Room 04 pendants: paper rings and bamboo ovals are shaded solid forms inside the scene budget", async ({ page }) => {
+test("Room 04 pendants: twin Taipei globes clear the menu and keep the bamboo option", async ({ page }) => {
   test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -17,15 +13,23 @@ test("Room 04 pendants: paper rings and bamboo ovals are shaded solid forms insi
   const info = await page.evaluate(() => window.__room04.info());
   expect(info.meshes).toBe(LEDGER.scene.meshes);
   expect(info.vertices).toBeLessThanOrEqual(LEDGER.caps.vertices);
-  const rows = await page.evaluate(() => window.__room04.meshInventory().filter((m) => m.name.startsWith("lamp-")).map((m) => ({ name: m.name, vertices: m.vertices })));
-  const names = rows.map((r) => r.name);
-  expect(names).toContain("lamp-lampGlow");
-  expect(names).toContain("lamp-bamboo");
-  expect(names).toContain("lamp-black");
-  const verts = Object.fromEntries(rows.map((r) => [r.name, r.vertices]));
-  // lathe lenses with a rounded rim (was 1,508 as four 28x12 squashed spheres); the arrival set is the bamboo cloud plus two paper-ring lamps
-  expect(verts["lamp-bamboo"]).toBe(540);
-  expect(verts["lamp-lampGlow"]).toBe(1520);
+  const inventory = () => page.evaluate(() => window.__room04.meshInventory().filter(m => m.shown && m.name.startsWith("lamp-")));
+  const rows = await inventory();
+  const globes = rows.find(m => m.name === "lamp-washi");
+  const ribs = rows.find(m => m.name === "lamp-bamboo-ribs");
+  expect(globes.kind).toBe("instanced");
+  expect(ribs.kind).toBe("instanced");
+  expect(ribs.at).toEqual(globes.at);
+  expect(globes.size).toEqual([1.51, .31, .31]);
+  expect(globes.at[1] - globes.size[1] / 2, "bottom above the 2.34 m menu tops").toBeGreaterThan(2.36);
+  expect(rows.find(m => m.name === "lamp-bamboo").vertices).toBe(540);
+  expect(rows.some(m => m.name === "lamp-black")).toBe(true);
+  await page.evaluate(() => window.__room04.setLook("lamp", "rings"));
+  const alternate = await inventory();
+  expect(alternate.some(m => m.name === "lamp-washi")).toBe(false);
+  expect(alternate.some(m => m.name === "lamp-lampGlow")).toBe(true);
+  await page.evaluate(() => window.__room04.setLook("lamp", "bamboo"));
+  expect((await inventory()).filter(m => m.name === "lamp-washi")).toHaveLength(1);
   const audit = await page.evaluate(() => window.__room04.physicsAudit());
   expect(audit.filter(({ ok }) => !ok).map(({ name }) => name)).toEqual([]);
   expect(errors).toEqual([]);
