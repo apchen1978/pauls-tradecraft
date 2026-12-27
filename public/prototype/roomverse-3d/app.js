@@ -959,6 +959,39 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       band.castShadow = false; band.receiveShadow = true; wine.add(band);
       place(wine, "right-lower", WINE_DX, .085, .085);
     }
+    // 3) TV inset shelves balance: chubby ceramic cat on left-middle & lying hardbacks + mini brass hourglass on right-upper.
+    {
+      const cat = new THREE.Group(); cat.name = "shelf-ceramic-cat";
+      const catParts = [];
+      const addC = (g, hex) => catParts.push(painted(g, hex));
+      addC(new THREE.SphereGeometry(1, 10, 8).scale(.036, .042, .034).translate(0, .042, 0), 0xf4ede0);
+      addC(new THREE.SphereGeometry(.029, 10, 8).translate(0, .092, .004), 0xf6f0e4);
+      for (const sx of [-1, 1]) {
+        addC(new THREE.ConeGeometry(.010, .022, 6).rotateZ(-sx * .2).translate(sx * .019, .118, .004), sx < 0 ? 0xcf7a44 : 0xf4ede0);
+        addC(new THREE.SphereGeometry(.0028, 5, 4).translate(sx * .010, .096, .031), 0x261f1b);
+      }
+      addC(new THREE.TorusGeometry(.026, .0055, 5, 12).rotateX(Math.PI / 2).translate(0, .064, .003), 0xc4432f); // red collar
+      addC(new THREE.SphereGeometry(.0055, 6, 5).translate(0, .062, .032), 0xe2b65a); // gold bell
+      const catGeo = mergeGeometries(catParts, false); catParts.forEach((g) => g.dispose()); catGeo.computeVertexNormals();
+      mesh(cat, catGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35 }), 0, 0, 0);
+      cat.rotation.y = Math.PI;
+      place(cat, "left-middle", -.145, .085, .085);
+
+      const accent = new THREE.Group(); accent.name = "shelf-right-upper-accent";
+      const accParts = [];
+      let y0 = 0;
+      for (const [len, thick, d, cover, yaw] of [[.19, .030, .086, 0x3b585c, .04], [.165, .025, .082, 0xb2643d, -.05]]) {
+        accParts.push(bookGeometry(thick, len, d, cover).rotateZ(Math.PI / 2).translate(0, y0 + thick / 2, 0).rotateY(yaw));
+        y0 += thick;
+      }
+      // Mini antique-brass hourglass resting on the top book
+      const hgPts = [[0, 0], [.018, 0], [.018, .005], [.015, .016], [.004, .036], [.015, .056], [.018, .067], [.018, .072], [0, .072]].map(([r, y]) => new THREE.Vector2(r, y));
+      accParts.push(painted(new THREE.LatheGeometry(hgPts, 10).translate(0, y0, 0), 0xd8b56c));
+      accParts.push(painted(new THREE.CylinderGeometry(.014, .014, .004, 10).translate(0, y0 + .006, 0), 0xe6cfa4));
+      const accGeo = mergeGeometries(accParts, false); accParts.forEach((g) => g.dispose()); accGeo.computeVertexNormals();
+      mesh(accent, accGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .18 }), 0, 0, 0);
+      place(accent, "right-upper", -.105, .20, .095);
+    }
     shelfDecorReady = true;
   }
   let consoleDecorPromise = null, consoleDecorLoaded = false, consoleArtLoaded = false;
@@ -2512,8 +2545,8 @@ let lanternMat = null;
   // coffee table, table lamp, plant: Codex's single-item drawings → image-to-3D → colours from the drawing
   // (lamp and plant coloured by measured height zones; see Desktop trial tools/zone_colors.py)
   const vcol = (opts) => () => new THREE.MeshStandardMaterial({ vertexColors: true, ...opts });
-  // Give the table six percent more room in plan while keeping the top and feet at their original heights.
-  const coffeeWidth = 1.06;
+  // Give the table generous room in plan so the afternoon-tea plate sits comfortably inside the rim, keeping top and feet heights.
+  const coffeeWidth = 1.16;
   coffee.scene.scale.multiply(new THREE.Vector3(coffeeWidth, 1, coffeeWidth));
   const coffeeObj = place(coffee, { width: coffeeWidth, x: SX, z: SZ + 1.05 });
   const coffeeWoodMat = new THREE.MeshStandardMaterial({ color: "#e3d0b9", vertexColors: true, roughness: .52 });
@@ -2598,7 +2631,7 @@ let lanternMat = null;
     }
     return mugMaterials.get(key);
   });
-  let coffeeMugSteam = null;
+  let coffeeMugSteam = null, sideboardMugSteam = null;
   // The coffee is hot: let a quiet wisp drift from its open surface using the same particle motion as the red side-table mug.
   {
     const COUNT = 22, bounds = new THREE.Box3().setFromObject(mugObj), center = bounds.getCenter(new THREE.Vector3());
@@ -2652,6 +2685,36 @@ let lanternMat = null;
     return add(mergeGeometries(pieces), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .89 }), SX - .12, coffeeTop, SZ + 1.02);
   })();
   coffeeBook.name = "coffee-table-book";
+  // Paul 2026-12-27: Taiwanese afternoon tea plate (celadon dish with gold rim, two golden pineapple cakes & tiny matching teacup) echoing the Alishan tea painting.
+  {
+    const teaParts = [];
+    const addT = (g, hex) => {
+      const q = g.index ? g.toNonIndexed() : g;
+      if (q.attributes.uv) q.deleteAttribute("uv");
+      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      teaParts.push(q);
+    };
+    const px = SX - .05, pz = SZ + 1.31;
+    const platePts = [[0, .001], [.048, .001], [.054, 0], [.058, .003], [.078, .011], [.080, .014], [.076, .0145], [.054, .007], [.044, .0055], [0, .0055]].map(([r, y]) => new THREE.Vector2(r, y));
+    addT(new THREE.LatheGeometry(platePts, 16).translate(px, coffeeTop, pz), 0xdce4da);
+    addT(new THREE.TorusGeometry(.078, .0013, 4, 18).rotateX(Math.PI / 2).translate(px, coffeeTop + .014, pz), 0xd8b46e);
+    // Two golden rectangular pineapple cakes resting on the celadon plate
+    for (const [dx, dz, yaw] of [[-.022, -.008, .22], [.024, .010, -.18]]) {
+      addT(new THREE.BoxGeometry(.040, .018, .028).rotateY(yaw).translate(px + dx, coffeeTop + .0145, pz + dz), 0xd9a046);
+      addT(new THREE.BoxGeometry(.034, .003, .022).rotateY(yaw).translate(px + dx, coffeeTop + .024, pz + dz), 0xe8bc68);
+    }
+    // Tiny matching celadon Oolong teacup right beside the plate
+    const tx = px - .095, tz = pz - .055;
+    const cupPts = [[0, 0], [.018, 0], [.024, .008], [.028, .036], [.026, .042], [.023, .042], [.021, .008], [0, .008]].map(([r, y]) => new THREE.Vector2(r, y));
+    addT(new THREE.LatheGeometry(cupPts, 12).translate(tx, coffeeTop, tz), 0xcfdcd0);
+    addT(new THREE.CylinderGeometry(.023, .022, .002, 10).translate(tx, coffeeTop + .034, tz), 0xc47b2c); // golden Oolong tea
+    const teaMesh = add(mergeGeometries(teaParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42 }), 0, 0, 0);
+    teaMesh.name = "coffee-table-tea-plate";
+    teaMesh.castShadow = true; teaMesh.receiveShadow = true;
+    teaParts.forEach((g) => g.dispose());
+  }
   const sideTop = new THREE.Box3().setFromObject(tableObj).max.y;
   const tableLampObj = place(tableLamp, { height: .45, x: TX, z: TZ, baseY: sideTop });
   const tableGlow = { value: .45 };
@@ -3822,6 +3885,37 @@ let lanternMat = null;
       handle.rotateZ(-Math.PI / 2); handle.rotateY(handleYaw);
       handle.translate(mugAt.x + Math.cos(handleYaw) * (MUG.radius - .002), mugY + .052, mugAt.z - Math.sin(handleYaw) * (MUG.radius - .002));
       propParts.push(handle);
+      // Slim cork coaster beneath the sideboard white mug.
+      const coaster = tint(new THREE.CylinderGeometry(.048, .050, .0045, 20), 0xb88a5a);
+      coaster.translate(mugAt.x, mugY + .002, mugAt.z);
+      propParts.push(coaster);
+      // Hot coffee surface with a subtle crema rim inside the sideboard mug.
+      const coffeeFill = tint(new THREE.CylinderGeometry(.0366, .0366, .003, 18), 0x4e2e1d);
+      coffeeFill.translate(mugAt.x, mugY + .081, mugAt.z);
+      propParts.push(coffeeFill);
+      const cremaRim = tint(new THREE.TorusGeometry(.0325, .0016, 4, 18).rotateX(Math.PI / 2), 0x8c5930);
+      cremaRim.translate(mugAt.x, mugY + .0825, mugAt.z);
+      propParts.push(cremaRim);
+      // Rising steam wisp matching Room 01's coffee-table and side-table mugs.
+      {
+        const COUNT = 22;
+        const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
+        for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .13 * Math.sin(i * 4.7)) % 1;
+        const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
+        const puff = canvasTex(64, 64, (ctx, w, h) => { const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.5, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); });
+        const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: puff, size: .058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
+        points.name = "sideboard-mug-steam"; points.frustumCulled = false; points.raycast = () => {}; scene.add(points);
+        const rim = { x: mugAt.x, y: mugY + .095, z: mugAt.z };
+        const update = (t) => {
+          for (let i = 0; i < COUNT; i++) {
+            const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
+            data.pos[i * 3] = rim.x + sway + spread + life * .014; data.pos[i * 3 + 1] = rim.y + life * .16; data.pos[i * 3 + 2] = rim.z + Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
+            const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97;
+          }
+          geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
+        };
+        update(3.7); sideboardMugSteam = { points, update };
+      }
     }
     // Paper-napkin pack: a cream wrapper over a 190 x 105 mm stack, a muted clay band and a folded sheet.
     // Paul 2026-11-18: the record player takes this end of the sideboard, so the pack moves to the coffee table: the first free spot (clear of the laptop, mug,
@@ -3908,7 +4002,7 @@ let lanternMat = null;
     // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
     // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
     // foreground occlusion on both desktop and phone record views.
-    const plaqueAt = { x: -2.42, z: .794, yaw: Math.PI / 2 - .14 };
+    const plaqueAt = { x: -2.415, z: .85, yaw: Math.PI / 2 - .10 };
     const shepherdPlaque = buildShepherdPlaque({
       THREE,
       mergeGeometries,
@@ -3965,7 +4059,7 @@ let lanternMat = null;
     // Paul 2026-11-20: keep the bottles' original footprint, lift them slightly, and give each a distinct vivid label.
     // Paul 2026-11-20 (second pass): the two waters were twins. One is clear water with a thin cream label; the other is a cola-style drink: dark brown liquid, a tall cream label with an orange and
     // a brown stripe (no words, no brand) and a dark cap, a little shorter and plumper. The same shell profile, so no new modelling; the palette is cream, deep brown and orange.
-    const waterAt = { x: -2.54, z: .555 }, water2At = { x: -2.548, z: .64 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
+    const waterAt = { x: -2.545, z: .515 }, water2At = { x: -2.545, z: .605 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
     const shellProfile = [[0, .001], [.030, .001], [.038, .004], [.0415, .012], [.042, .030], [.0395, .040], [.042, .050], [.042, .150], [.0395, .160], [.042, .170],
       [.042, .196], [.039, .214], [.031, .236], [.022, .256], [.0165, .272], [.0155, .280], [.018, .283], [.018, .286], [.0155, .288], [0, .288]];
     const makeWater = ({ at, sR, sV, fillColor, fillOpacity, label, capColor, tag }) => { // sR scales the radii, sV the heights; label bands are { y, h } in profile units
@@ -4964,7 +5058,7 @@ let lanternMat = null;
       if (ambientFrozen || document.hidden || still || now - lastTouch > 30000) dustLast = 0;
       else {
         const dt = dustLast ? Math.min(.25, (now - dustLast) / 1000) : .1; dustLast = now;
-        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); coffeeMugSteam.update(now / 1000); /* both mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
+        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); coffeeMugSteam.update(now / 1000); sideboardMugSteam?.update(now / 1000); /* mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
       }
     } catch { /* the room is still starting up */ }
     setTimeout(ambientTick, Math.max(100, cost * 3)); // a slow device draws less often (at most a third of the time spent drawing), so the ambient motion never starves the rest of the page
@@ -6227,6 +6321,35 @@ let lanternMat = null;
   }
 
   const entryBanquette = buildEntryBanquette();
+  // Paul 2026-12-27: Woven rattan magazine basket with two rolled magazines and a folded plaid throw beside the entry banquette.
+  {
+    const bParts = [];
+    const addB = (g, hex) => {
+      const q = g.index ? g.toNonIndexed() : g;
+      if (q.attributes.uv) q.deleteAttribute("uv");
+      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      bParts.push(q);
+    };
+    const bx = 2.18, bz = 0.68; // tucked cleanly beside the door end of the 2-seater banquette
+    const basketPts = [[0, 0], [.13, 0], [.155, .14], [.170, .24], [.176, .252], [.162, .255], [.152, .240], [.128, .020], [0, .016]].map(([r, y]) => new THREE.Vector2(r, y));
+    addB(new THREE.LatheGeometry(basketPts, 14).translate(bx, 0, bz), 0xb88b5a);
+    addB(new THREE.TorusGeometry(.169, .009, 5, 16).rotateX(Math.PI / 2).translate(bx, .252, bz), 0x9c7244); // braided rim
+    // Two rolled magazines leaning out of the basket
+    for (const [dx, dz, rx, rz, hex] of [[-.055, -.025, .18, .22, 0xe8dfd0], [-.022, .042, -.16, .18, 0x567378]]) {
+      addB(new THREE.CylinderGeometry(.028, .028, .28, 10).rotateX(rx).rotateZ(rz).translate(bx + dx, .20, bz + dz), hex);
+      addB(new THREE.CylinderGeometry(.016, .016, .282, 8).rotateX(rx).rotateZ(rz).translate(bx + dx, .20, bz + dz), 0x6f5a45);
+    }
+    // Folded warm terracotta-and-oat throw draped over one side of the basket rim
+    addB(new THREE.BoxGeometry(.16, .10, .09).rotateY(.35).rotateZ(-.18).translate(bx + .065, .245, bz - .015), 0xc56b48);
+    addB(new THREE.BoxGeometry(.164, .016, .094).rotateY(.35).rotateZ(-.18).translate(bx + .065, .265, bz - .015), 0xeadfce);
+    const basketMesh = new THREE.Mesh(mergeGeometries(bParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 }));
+    basketMesh.name = "entry-magazine-basket";
+    basketMesh.castShadow = true; basketMesh.receiveShadow = true;
+    scene.add(basketMesh);
+    bParts.forEach((g) => g.dispose());
+  }
   const autumnPlant = buildFlowerVase();
   // Keep the TradeRadar bag optional and in view beside the red suitcase.
   let casualBackpack = null, casualBackpackError = null;
