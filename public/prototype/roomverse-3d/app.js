@@ -6227,49 +6227,21 @@ let lanternMat = null;
 
   const entryBanquette = buildEntryBanquette();
   const autumnPlant = buildFlowerVase();
-  // Reuse the original Room 02 procedural backpack; optional loading must not block the room.
+  // Keep the TradeRadar bag optional and in view beside the red suitcase.
   let casualBackpack = null, casualBackpackError = null;
-  loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-    // Paul 2026-12-27: tucked in the front-left corner beside the coat rack & left TV-wall bookcase, leaving clear breathing room for the red suitcase closer to the living room.
-    const bagX = -1.78, bagZ = 2.04;
-    const bag=place(asset,{height:.42,x:bagX,z:bagZ});
-    bag.rotation.y=Math.PI - .28; bag.updateMatrixWorld(true);
-    const b=new THREE.Box3().setFromObject(bag); const c=b.getCenter(new THREE.Vector3());
-    bag.position.add(new THREE.Vector3(bagX-c.x,-b.min.y,bagZ-c.z));
-    const palette={body:'#a86070',strap:'#714b50',zip:'#b99d80',base:'#70494c'};
-    // The source has four untextured materials. Bake their colours and local transforms into
-    // one mesh so the backpack keeps its palette without four separate draw calls.
-    bag.updateMatrixWorld(true); const inverse=bag.matrixWorld.clone().invert(), parts=[];
-    bag.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
-      geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,o.matrixWorld));
-      if (o.material.name === 'body') { const p=geo.attributes.position; geo.computeBoundingBox(); const box=geo.boundingBox, h=Math.max(.001,box.max.y-box.min.y); for(let i=0;i<p.count;i++){const t=(p.getY(i)-box.min.y)/h; p.setX(i,p.getX(i)+.012*Math.sin(Math.PI*t));} p.needsUpdate=true; } /* 2026-12-23: the model's own smooth normals stay; recomputing them on the unindexed copy shaded every triangle flat (visible facets) */
-      const col=new THREE.Color(palette[o.material.name] || '#bb566c'), values=new Float32Array(geo.attributes.position.count*3);
-      // Subtle uneven fading and darker lower fabric give the bag a lived-in cloth finish.
-      geo.computeBoundingBox(); const pos=geo.attributes.position, bounds=geo.boundingBox;
-      for(let i=0;i<pos.count;i++) {
-        const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
-        const height=(y-bounds.min.y)/Math.max(bounds.max.y-bounds.min.y,.001);
-        const variation=o.material.name==='body' ? .91 + .075*height + .022*Math.sin(x*27+z*19)*Math.sin(y*31) : .96;
-        values[i*3]=col.r*variation; values[i*3+1]=col.g*variation; values[i*3+2]=col.b*variation;
-      }
-      geo.setAttribute('color',new THREE.BufferAttribute(values,3));parts.push(geo);
-    });
-    // Fine cross-woven texture is evaluated in local space, avoiding extra image downloads.
-    const bagMaterial = new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
-    bagMaterial.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBagLocal;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBagLocal = position;');
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBagLocal;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat weave = sin(vBagLocal.y * 190.0) * sin((vBagLocal.x + vBagLocal.z) * 190.0);\ndiffuseColor.rgb *= 0.965 + 0.035 * weave;');
-    };
-    bagMaterial.customProgramCacheKey = () => 'room01-bag-weave-v1';
-    const merged=new THREE.Mesh(softMerge(parts),bagMaterial);
-    merged.name='room01-backpack-mesh';merged.castShadow=true;merged.receiveShadow=true;bag.clear();bag.add(merged);
-    bag.name='room01-casual-backpack';scene.add(bag);casualBackpack=bag;
+  import("./radar-backpack.js?v=auto").then(({ createRadarBackpack }) => {
+    const bagX = -1.33, bagZ = 1.94;
+    const bag = createRadarBackpack({ height: .42 });
+    bag.rotation.y = Math.PI - .73;
+    bag.position.set(bagX, 0, bagZ);
+    bag.name = "room01-casual-backpack";
+    scene.add(bag); casualBackpack = bag;
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
   // Paul 2026-11-18: the floor under the 福杯滿溢 scroll and the home board was empty. A second copy of Room 02's campus backpack (the same model, 1.15x its
   // 46 cm, so about 53 cm tall) stands there, back to the left wall, front to the room, set on the floor by its measured lowest point (0.5 mm in) and its back
-  // 2 mm off the skirting face, in a cobalt-and-cream colourway since 2026-11-22 (it was mustard and olive; Room 02's is navy, the bag by the door is rose). A small mint bear charm hangs on its front,
+  // 2 mm off the skirting face, in a cobalt-and-cream colourway since 2026-11-22 (the bag by the door is orange; Room 02 has the olive colourway). A small mint bear charm hangs on its front,
   // touching the fabric. The bag is one vertex-coloured mesh; the charm another.
   let wallBackpack = null, wallBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
@@ -6844,10 +6816,12 @@ let lanternMat = null;
     },
     casualBackpackInfo() {
       if (!casualBackpack) return {ready:false,error:casualBackpackError};
-      scene.updateMatrixWorld(true);const bag=new THREE.Box3().setFromObject(casualBackpack),suit=new THREE.Box3().setFromObject(soft.suitcaseGroup),plant=new THREE.Box3().setFromObject(autumnPlant.group);
+      scene.updateMatrixWorld(true);const bag=new THREE.Box3().setFromObject(casualBackpack,true),suit=new THREE.Box3().setFromObject(soft.suitcaseGroup),plant=new THREE.Box3().setFromObject(autumnPlant.group);
       const initial=doorSwing.rotation.y;let doorHits=0;for(let i=0;i<=40;i++){doorSwing.rotation.y=-DOOR_OPEN*i/40;scene.updateMatrixWorld(true);if(new THREE.Box3().setFromObject(doorSwing).intersectsBox(bag))doorHits++;}doorSwing.rotation.y=initial;scene.updateMatrixWorld(true);
       let vertices=0;casualBackpack.traverse(o=>{if(o.isMesh)vertices+=o.geometry.attributes.position.count});
-      return {ready:true,bounds:{min:bag.min.toArray(),max:bag.max.toArray()},floorGapMm:bag.min.y*1000,suitcaseHit:bag.intersectsBox(suit),plantHit:bag.intersectsBox(plant),doorHits,vertices};
+      const furniture = ["tv-console", "hall-stand-base"].map(name => new THREE.Box3().setFromObject(scene.getObjectByName(name), true));
+      const gaps = furniture.map(b => 1000 * Math.hypot(...["x","z"].map(k => Math.max(0,b.min[k]-bag.max[k],bag.min[k]-b.max[k]))));
+      return {colour:casualBackpack.userData.colour,furnitureClearanceMm:Math.min(...gaps),ready:true,bounds:{min:bag.min.toArray(),max:bag.max.toArray()},floorGapMm:bag.min.y*1000,suitcaseHit:bag.intersectsBox(suit),plantHit:bag.intersectsBox(plant),doorHits,vertices};
     },
     taipeiFit() {
       scene.updateMatrixWorld(true);

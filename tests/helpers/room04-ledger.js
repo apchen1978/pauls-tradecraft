@@ -8,15 +8,16 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 289563, meshes: 155 }),
+  scene: Object.freeze({ vertices: 296838, meshes: 158 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
-  openingDrawCalls: Object.freeze({ desktop: 78, phone: 65 }),
+  openingDrawCalls: Object.freeze({ desktop: 80, phone: 66 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
   // Paul, 2026-12-21: the vertex cap may rise when a change needs it; raised 260,000 to 263,000 for the kettle hob (mesh and draw-call caps unchanged).
   // Paul, 2026-12-26: loosen the budget (the scene sat at 262,500 of 263,000 vertices and 146 of 150 meshes). Vertices 263,000 -> 290,000 and meshes 150 -> 160 (about +10%); the draw-call caps stay (opening 75 / 65 against 115 / 105).
-  caps: Object.freeze({ vertices: 290000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
+  // Allow the full-size woven commuter and the open 16 cm bowl. Keep rendering and mesh limits unchanged.
+  caps: Object.freeze({ vertices: 300000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -174,5 +175,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-27", change: "Window table: separate the pastry plate from the notebook, fold a continuous croissant, join the fork and jug handle, and grow cream hydrangeas around the stem tips (281 fewer vertices, same batches and opening calls)", vertices: 289608, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Two instanced Taipei washi globes with raised bamboo ribs and a pair of pleated brass-edged sconces. One extra mesh, same opening draws.", vertices: 289970, meshes: 154, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Window bamboo lattice with opal liners, walnut reading lamp and cat basket. One shared sisal surface replaces 26 individual coils.", vertices: 289563, meshes: 155, desktopCalls: 78, phoneCalls: 65 },
+  { date: "2026-12-27", change: "TradeRadar amber commuter by the lounge rug with a sky blue travel bowl at the feeder and the white horse flask beside the counter robots. Vertex cap 290,000 to 300,000 with approval.", vertices: 296838, meshes: 158, desktopCalls: 80, phoneCalls: 66 },
 ]),
 });
