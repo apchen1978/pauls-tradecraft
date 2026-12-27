@@ -1017,8 +1017,8 @@ test("Room 04 the records play on: one tap plays the four one after another with
   await expect.poll(async () => (await state()).playing).toBe(false);
   // The fourth record (Paul 2026-11-18): a joyful old-Shanghai swing with its own cover; it is in the loop, and it plays notes.
   expect(await page.evaluate(() => window.__room04.soundTracks())).toEqual(titles);
-  // Since 2026-11-30 Bund Swing plays second, so the record may already rest on it: keep tapping until it is playing.
-  for (let i = 0; i < 6 && !((await state()).playing && (await state()).title === "十里洋場"); i++) { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(true); if ((await state()).title !== "十里洋場") { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(false); } }
+  // Bund Swing remains second. Search at most one complete round of all eleven manual sides, not the old six-side bound.
+  for (let i = 0; i < 11 && !((await state()).playing && (await state()).title === "十里洋場"); i++) { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(true); if ((await state()).title !== "十里洋場") { await page.locator("#recordHit").dispatchEvent("click"); await expect.poll(async () => (await state()).playing).toBe(false); } }
   expect((await state()).title).toBe("十里洋場");
   await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   await expect.poll(async () => page.locator("#bubble [data-cover]").evaluate((img) => img.complete && img.naturalWidth > 0), { timeout: 15000, message: "the fourth cover loads" }).toBe(true);
