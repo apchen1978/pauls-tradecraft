@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 298953, meshes: 158 }),
+  scene: Object.freeze({ vertices: 299097, meshes: 158 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 80, phone: 66 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -177,5 +177,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-27", change: "Window bamboo lattice with opal liners, walnut reading lamp and cat basket. One shared sisal surface replaces 26 individual coils.", vertices: 289563, meshes: 155, desktopCalls: 78, phoneCalls: 65 },
   { date: "2026-12-27", change: "TradeRadar amber commuter by the lounge rug with a sky blue travel bowl at the feeder and the white horse flask beside the counter robots. Vertex cap 290,000 to 300,000 with approval.", vertices: 296838, meshes: 158, desktopCalls: 80, phoneCalls: 66 },
   { date: "2026-12-27", change: "Role-specific counter robot shells, folded pastries, veined Lounge plants and tabby fur. Same mesh count and opening draws.", vertices: 298953, meshes: 158, desktopCalls: 80, phoneCalls: 66 },
+  { date: "2026-12-27", change: "Room 04 open barista milk pitcher: replace closed top cap with hollow double-walled stainless-steel rim (24 radial segments) and lower milk disc slightly below lip so steam wand dips cleanly into milk (+144 vertices, 0 meshes, 0 opening draw calls).", vertices: 299097, meshes: 158, desktopCalls: 80, phoneCalls: 66 },
 ]),
 });
