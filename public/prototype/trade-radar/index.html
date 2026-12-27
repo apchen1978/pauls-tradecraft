@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="opportunity.css?v=auto">
   <link rel="stylesheet" href="trial.css?v=auto">
   <link rel="stylesheet" href="relay.css?v=auto">
+  <link rel="stylesheet" href="diagnostic.css?v=auto">
 </head>
 <body>
   <header><div class="wrap">
@@ -53,6 +54,7 @@
   <main class="wrap">
     <section id="firstOrder" hidden></section>
     <section id="hero"></section>
+    <section id="diagnosticEngine" class="diag-desk" hidden></section>
     <section id="pitch" aria-labelledby="pitchTitle"></section>
     <nav id="markets"></nav>
     <div id="marketsFoot"><div id="viewPick" class="view-pick" role="group" hidden><button type="button" data-view="easy"></button><button type="button" data-view="full"></button></div><p id="marketsHint" class="markets-hint"></p></div>
@@ -94,6 +96,7 @@
     <dialog id="guide" class="guide"></dialog>
     <dialog id="apiDialog" class="api-dialog" aria-labelledby="apiDialogTitle"></dialog>
     <section id="sideTools" class="more-tools" aria-labelledby="sideToolsTitle"><h2 id="sideToolsTitle">更多工具</h2><div>
+      <button id="diagnosticOpen" type="button" aria-pressed="false">實戰診斷引擎</button>
       <button id="dayCase" data-day="reset" type="button"></button>
       <button id="executive-open" type="button" aria-haspopup="dialog"></button>
       <button id="director-open" type="button" aria-haspopup="dialog"></button>
