@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BUYERS, BOOKS, BUDGET, freight, outcome, nextDay, spent, summary } from "../public/prototype/seven-days/model.js";
+import { BUYERS, BOOKS, BUDGET, freight, outcome, nextDay, spent, summary, CLUES, rank, asText } from "../public/prototype/seven-days/model.js";
 
 const all = pick => Object.fromEntries(BUYERS.map(b => [b.id, pick(b)]));
 
@@ -29,4 +29,15 @@ test("empty days are skipped and the week always ends", () => {
   while (day < 7 && steps++ < 7) day = nextDay(plan, day);
   assert.equal(day, 7);
   assert.equal(steps, 2);
+});
+
+test("the visitor's cards: more known comes first, only-asks-how goes last, order is stable", () => {
+  const keys = CLUES.map(([k]) => k);
+  const rows = rank([{ name: "a", has: [] }, { name: "b", has: [...keys, "how"] }, { name: "c", has: keys }, { name: "d", has: ["use"] }, { name: "e", has: ["date"] }, { name: "f", has: [] }]);
+  assert.deepEqual(rows.map(r => r.name), ["c", "e", "d", "a", "f", "b"]);
+  assert.match(rows[0].next, /試單/);
+  assert.equal(rows.find(r => r.name === "d").next, "先問時間");
+  assert.equal(rows.find(r => r.name === "a").next, "先問用途");
+  assert.match(rows.at(-1).next, /他是誰/);
+  assert.match(asText(rank([{ name: "", has: [] }])), /^1\. 第 1 張：先問用途/);
 });
