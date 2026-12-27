@@ -1,3 +1,4 @@
+import { deliveryReview } from "./delivery-ui.js?v=auto";
 import { PRODUCTS, CHANNELS, GATE_ITEMS, buildPack, evaluatePackGate } from './pack-data.js?v=8';
 
 const $ = id => document.getElementById(id);
@@ -179,9 +180,22 @@ function calloutHero(pack) {
     </figure>`;
 }
 
+const review = deliveryReview($('deliveryReview'), () => {
+  checkedGate = [];
+  openGate();
+});
+
+function openGate() {
+  activeTab = 'gate';
+  renderStage();
+  document.querySelector('[data-tab="gate"]').focus({ preventScroll: true });
+  $('packTabs').scrollIntoView({ block: 'start' });
+}
+
 function renderStage() {
   const pack = buildPack(productId, channelId, custom, lang);
-  const gate = evaluatePackGate(checkedGate, lang);
+  review.render(pack.product, pack.channel, lang);
+  const gate = review.gate(evaluatePackGate(checkedGate, lang));
   const next = gate.level === 'hold'
     ? t('先整理規格卡供內部核對。確認買方身分與測報前，暫緩報價與寄樣。',
         'Prepare the spec sheet for internal review. Verify the buyer and test reports before quoting or sending samples.')
@@ -261,7 +275,8 @@ function renderStage() {
           <span>${esc(item.label[lang === 'zh' ? 1 : 0])}</span>
         </label>`;
       }).join('')}
-    </div>`;
+    </div>
+    ${review.list()}`;
 }
 
 function renderChrome() {
@@ -291,7 +306,7 @@ function renderChrome() {
 
 function buildPrintHtml() {
   const pack = buildPack(productId, channelId, custom, lang);
-  const gate = evaluatePackGate(checkedGate, lang);
+  const gate = review.gate(evaluatePackGate(checkedGate, lang));
   return `
     <div class="pr-cover">
       <div class="pr-kicker">PAUL’S TRADECRAFT · ${esc(t('COMMERCIAL PACK · 示範交付包', 'COMMERCIAL PACK · DEMO BRIEF'))}</div>
@@ -325,6 +340,7 @@ function buildPrintHtml() {
       <ul class="pr-list">
         ${GATE_ITEMS.map(item => `<li>[${gate.valid.includes(item.id) ? 'X' : ' '}] ${esc(item.label[lang === 'zh' ? 1 : 0])}</li>`).join('')}
       </ul>
+      ${review.list(true)}
     </section>
     <div class="pr-foot">${esc(t('合成示範交付包：僅供內部審核與提案架構展示，未經核准不作為正式報價或交期承諾。', 'Synthetic demo Commercial Pack: for internal review and structure demonstration only; not a binding quote.'))}</div>`;
 }
@@ -346,11 +362,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (btn.id === 'checkRelease' || btn.id === 'channelChecks') {
-    activeTab = 'gate';
-    renderStage();
-    const tab = document.querySelector('[data-tab="gate"]');
-    tab.focus({ preventScroll: true });
-    $('packTabs').scrollIntoView({ block: 'start' });
+    openGate();
     return;
   }
   if (btn.dataset.product) {
@@ -377,6 +389,7 @@ document.addEventListener('click', e => {
   if (btn.id === 'resetCustom') {
     custom = { brand: '', market: '', moq: '', leadTime: '' };
     checkedGate = [];
+    review.reset();
     render();
     notify(t('已重設為範本預設值', 'Reset to template defaults'));
     return;
@@ -408,10 +421,18 @@ document.addEventListener('input', e => {
   else if (id === 'inLead') custom.leadTime = e.target.value;
   else return;
   checkedGate = [];
+  review.reset();
   renderStage();
 });
 
 document.addEventListener('change', e => {
+  const extra = e.target.dataset?.delivery;
+  if (extra) {
+    review.mark(extra, e.target.checked);
+    renderStage();
+    document.querySelector(`[data-delivery="${extra}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   const gateId = e.target.dataset?.gate;
   if (!gateId) return;
   const set = new Set(checkedGate);
