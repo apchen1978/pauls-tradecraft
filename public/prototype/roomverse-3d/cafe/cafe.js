@@ -2454,11 +2454,14 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       barista.local.add(badge);
     }
     scene.add(baristaRobot);
-    // The milk pitcher in the hand (steel, with a handle) and a white milk surface at its mouth.
-    part("steel", new THREE.LatheGeometry([[0.0005, 0], [0.028, 0], [0.037, 0.08], [0.033, 0.09], [0.0005, 0.09]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(PITCHER.x, PITCHER.y - 0.05, PITCHER.z), { tile: 1 });
+    // The milk pitcher in the hand: hollow stainless-steel walls with an open rim so the milk surface shows inside beneath the steam wand.
+    part("steel", new THREE.LatheGeometry([
+      [0.0005, 0], [0.028, 0], [0.037, 0.08], [0.033, 0.09],
+      [0.030, 0.09], [0.029, 0.088], [0.0335, 0.079], [0.025, 0.004], [0.0005, 0.004],
+    ].map((p) => new THREE.Vector2(p[0], p[1])), 24).translate(PITCHER.x, PITCHER.y - 0.05, PITCHER.z), { tile: 1 });
     part("steel", new THREE.TorusGeometry(handleRadius, 0.005, 6, 12, Math.PI + 0.5).rotateZ(-Math.PI / 2 - 0.25)
       .rotateY(-Math.PI / 2).translate(handleCenter.x, handleCenter.y, handleCenter.z), { tile: 1 });
-    part("lid", new THREE.CylinderGeometry(0.03, 0.03, 0.003, 20).translate(PITCHER.x, PITCHER.y + 0.036, PITCHER.z), { tile: 1 });
+    part("lid", new THREE.CylinderGeometry(0.031, 0.031, 0.003, 24).translate(PITCHER.x, PITCHER.y + 0.030, PITCHER.z), { tile: 1 });
   }
 
   // A 36 x 28 cm oak turntable on the customer counter, toward the middle of it (Paul: near the main robot, easy to see, and the checkout screen goes over to the pastry case). It stands at the
